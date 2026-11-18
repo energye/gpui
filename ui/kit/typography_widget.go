@@ -25,6 +25,9 @@ func BuildTypography(ctx scope.Ctx, p TypographyProps) (*TypographyInstance, *sc
 	res := ResolveTypography(c.Theme, p, disabled)
 
 	label := rendering.NewRenderText(p.Value)
+	if p.MaxWidth > 0 {
+		label.SetMaxWidth(p.MaxWidth)
+	}
 	if p.Face != nil {
 		label.SetFace(p.Face)
 	}

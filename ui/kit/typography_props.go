@@ -113,6 +113,8 @@ type TypographyEllipsis struct {
 type TypographyProps struct {
 	Kind  TypographyKind
 	Value string
+	// MaxWidth clamps wrap/ellipsis width (0 = unbounded).
+	MaxWidth float64
 	// Level picks the Title size step 1..5 (Title only; default 1).
 	Level int
 	Type  TypographyType

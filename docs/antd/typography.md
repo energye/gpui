@@ -847,6 +847,7 @@ host (Flex row；无操作时可为内容本身)
 | --- | --- | --- | --- | --- |
 | Kind | TypographyKind（Text/Title/Paragraph/Link） | Text | Theme 段换算字号/色 | Text/Title/Paragraph/Link 四组件 |
 | Value | string | "" | Render 段 NewLabel | children |
+| MaxWidth | float64 | 0（不约束） | Render 段 SetMaxWidth，供固定列宽换行/省略 | —（P6 无壳摆位扩展） |
 | Level | int 1..5 | 1 | Theme 段 fontSizeHeading 阶梯 | level |
 | Type | TypographyType（Default/Secondary/Success/Warning/Danger） | Default | Theme 段语义色 | type |
 | Copyable | TypographyCopyable{On,Text,OnCopy} | off | State 段触发 + 宿主剪贴板 | copyable |

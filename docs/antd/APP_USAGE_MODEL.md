@@ -612,7 +612,7 @@ func (w *Window) OnResize(fn func(width, height float64))
 | P4 | `examples/kit/hello` | **已实现，待用户过目**：只 import ui/kit；单窗 auto-only（3 次点击 + resize 回 800×600 + dark 主题）；截图入 testdata |
 | P5 | `examples/kit/divider` | 用户过目 + 双后端 Golden 签字 |
 | P5 | Divider 组件 + `examples/kit/divider` | **已实现，待用户过目**：五段 + 12 参数 + 8 demo + 21 探针 + native/GL Golden 0.0000% + 三主题截图 |
-| P6 | 迁 icon/typography/f0 六窗 | 六窗回归 + 金图人工过目 |
+| P6 | 迁 icon/typography/f0 六窗 | typography 无壳迁移完成（2026-11-18，11/11 + Golden 0，新基线确认）；icon + f0 六窗待迁 |
 | P7 | 高级窗口功能（多窗/拖放/IME/剪贴板/光标等） | 逐项真测 |
 
 **Divider 组件任务暂停**，等 P3 使用层就绪后按新 API 实现；§6 四表（docs/antd/divider.md）保留，届时直接套用。
