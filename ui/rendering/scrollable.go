@@ -225,6 +225,44 @@ func (s *Scrollable) JoinPointer(m *gestures.GestureArenaManager, pointerID int,
 	s.pan.AddPointer(pointerID, e)
 }
 
+// HandleInputPointer applies a normalized pointer sample. Wheel samples are
+// consumed; drag samples are left to the arena path (JoinPointer). Returns
+// true when this scrollable changed its offset.
+func (s *Scrollable) HandleInputPointer(ev input.PointerEvent) bool {
+	if s == nil || s.Viewport == nil {
+		return false
+	}
+	before := s.Viewport.ScrollOffset()
+	if ev.Kind == input.PointerScroll {
+		s.applyWheel(ev.ScrollX, ev.ScrollY)
+	} else {
+		pev := platform.Event{Type: platform.EventPointer, X: ev.X, Y: ev.Y, Button: ev.Button, ScrollX: ev.ScrollX, ScrollY: ev.ScrollY}
+		switch ev.Kind {
+		case input.PointerDown:
+			pev.Pointer = platform.PointerDown
+		case input.PointerUp:
+			pev.Pointer = platform.PointerUp
+		case input.PointerMove:
+			pev.Pointer = platform.PointerMove
+		case input.PointerCancel:
+			pev.Pointer = platform.PointerCancel
+		case input.PointerEnter:
+			pev.Pointer = platform.PointerEnter
+		case input.PointerLeave:
+			pev.Pointer = platform.PointerLeave
+		default:
+			return false
+		}
+		if !s.HandlePointer(pev) {
+			return false
+		}
+	}
+	after := s.Viewport.ScrollOffset()
+	// A frame is demanded only when the visible scroll position changed or a
+	// fling is now running. Pointer down/up on inert content must not repaint.
+	return after != before || s.Viewport.HasBallistic()
+}
+
 // HandlePointer updates scroll from pointer events (logical coords).
 // Returns true if the event was consumed.
 func (s *Scrollable) HandlePointer(ev platform.Event) bool {

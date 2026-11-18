@@ -10,6 +10,12 @@
 
 package kit
 
+import (
+	"fmt"
+
+	"github.com/energye/gpui/ui/theme"
+)
+
 // ColorModelFormat selects the display/parse format.
 type ColorModelFormat string
 
@@ -127,9 +133,11 @@ func DefaultColorModelProps() ColorModelProps {
 	}
 }
 
-// DefaultColorModelColor returns opaque blue #1677ff.
+// DefaultColorModelColor returns the theme primary as an opaque color.
 func DefaultColorModelColor() ColorModelColor {
-	c, _ := ParseColorModelColor("#1677ff")
+	t := theme.DefaultTokens().Primary
+	hex := fmt.Sprintf("#%02x%02x%02x", int(t.R*255+0.5), int(t.G*255+0.5), int(t.B*255+0.5))
+	c, _ := ParseColorModelColor(hex)
 	return c
 }
 

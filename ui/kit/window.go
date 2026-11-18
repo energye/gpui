@@ -1,0 +1,691 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+import (
+	"errors"
+	"sync"
+
+	"github.com/energye/gpui/ui/application"
+	"github.com/energye/gpui/ui/embedder"
+	"github.com/energye/gpui/ui/focus"
+	"github.com/energye/gpui/ui/input"
+	"github.com/energye/gpui/ui/kit/internal/scope"
+	"github.com/energye/gpui/ui/platform"
+	"github.com/energye/gpui/ui/rendering"
+)
+
+// Window is the kit user-facing window: a stable render root, the widget
+// Element tree, and the application window controls.
+type Window struct {
+	app *App
+	aw  *application.Window
+
+	tree    *elementTree
+	root    *rendering.AbsoluteBox
+	content rendering.RenderObject
+	widget  Widget
+
+	mu          sync.Mutex
+	flushing    bool
+	closed      bool
+	scrollables []*rendering.Scrollable
+	lastStats   FrameStats
+
+	onCloseRequested func() bool
+	onResize         func(width, height float64)
+	onScale          func(scale float64)
+	onKey            func(input.KeyEvent)
+	onPointer        func(input.PointerEvent)
+	onEvent          func(platform.Event)
+}
+
+func newKitWindow(a *App, aw *application.Window, root Widget) (*Window, error) {
+	if a == nil || aw == nil {
+		return nil, errors.New("kit: nil app/window")
+	}
+	ctx, face := a.context()
+	w := &Window{app: a, aw: aw, widget: root}
+	w.tree = newElementTreeFor(ctx, face, w, a, root)
+	w.root = rendering.NewAbsoluteBox(0, 0)
+	w.root.SetDebugName("kit-root")
+	w.setBackground(ctx)
+	if ro := w.tree.RenderObject(); ro != nil {
+		w.root.Place(ro, 0, 0)
+		w.content = ro
+	}
+
+	// Input router: the pipeline binds its hit test to this window; key and
+	// pointer observers are chained through the application window callbacks.
+	fm := focus.NewManager()
+	aw.SetInput(embedder.NewInputRouter(nil, fm))
+	aw.OnCloseRequested(func() bool {
+		w.mu.Lock()
+		fn := w.onCloseRequested
+		w.mu.Unlock()
+		if fn == nil {
+			return true
+		}
+		return fn()
+	})
+	aw.OnResize(w.handleResize)
+	aw.OnScale(w.handleScale)
+	aw.OnKey(func(ev input.KeyEvent) {
+		w.mu.Lock()
+		fn := w.onKey
+		w.mu.Unlock()
+		if fn != nil {
+			fn(ev)
+		}
+	})
+	aw.OnPointer(w.dispatchPointer)
+	aw.OnEvent(func(ev platform.Event) {
+		if ev.Type == platform.EventClose {
+			w.cleanup()
+		}
+		w.mu.Lock()
+		fn := w.onEvent
+		w.mu.Unlock()
+		if fn != nil {
+			fn(ev)
+		}
+	})
+	w.tree.SetOnSchedule(w.onTreeSchedule)
+	if err := aw.SetRoot(w.root); err != nil {
+		w.tree.Unmount()
+		return nil, err
+	}
+	// The pipeline is on-demand: initial layout alone does not present. Ask
+	// for the first frame here, otherwise the window stays on the clear color
+	// until a pointer/resize event wakes the loop.
+	aw.Invalidate()
+	return w, nil
+}
+
+func (a *App) context() (scope.Ctx, Face) {
+	if a == nil {
+		return scope.DefaultCtx(), nil
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.scope, a.cfg.Face
+}
+
+func (w *Window) setBackground(ctx scope.Ctx) {
+	if w == nil || w.root == nil {
+		return
+	}
+	c := ctx.Theme.ColorBgContainer
+	w.root.Background = &rendering.Color{R: c.R, G: c.G, B: c.B, A: c.A}
+}
+
+// onTreeSchedule flushes pending builds immediately on the UI thread and
+// updates the stable render root. Nested schedules during a build are folded
+// into the outer Flush loop.
+func (w *Window) onTreeSchedule() {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	if w.flushing || w.closed {
+		w.mu.Unlock()
+		return
+	}
+	w.flushing = true
+	w.mu.Unlock()
+
+	w.tree.Flush()
+	w.syncContent()
+
+	w.mu.Lock()
+	w.flushing = false
+	w.mu.Unlock()
+	if w.aw != nil {
+		w.aw.Invalidate()
+	}
+}
+
+func (w *Window) syncContent() {
+	if w == nil || w.root == nil || w.tree == nil {
+		return
+	}
+	ro := w.tree.RenderObject()
+	if ro == w.content {
+		return
+	}
+	if w.content != nil {
+		w.root.RemoveChild(w.content)
+	}
+	w.content = ro
+	if ro != nil {
+		w.root.Place(ro, 0, 0)
+	}
+	w.root.MarkNeedsLayout()
+}
+
+func (w *Window) applyScopePreservingScroll(ctx scope.Ctx, face Face) {
+	offsets := w.takeScrollOffsets()
+	w.applyScope(ctx, face)
+	w.restoreScrollOffsets(offsets)
+}
+
+func (w *Window) takeScrollOffsets() []rendering.Point {
+	w.mu.Lock()
+	scrollers := w.scrollables
+	w.scrollables = nil
+	w.mu.Unlock()
+	offsets := make([]rendering.Point, len(scrollers))
+	for i, s := range scrollers {
+		if s != nil && s.Viewport != nil {
+			offsets[i] = s.Viewport.ScrollOffset()
+		}
+	}
+	return offsets
+}
+
+func (w *Window) restoreScrollOffsets(offsets []rendering.Point) {
+	if len(offsets) == 0 {
+		return
+	}
+	w.mu.Lock()
+	scrollers := append([]*rendering.Scrollable{}, w.scrollables...)
+	w.mu.Unlock()
+	for i, s := range scrollers {
+		if i >= len(offsets) {
+			break
+		}
+		if s != nil && s.Viewport != nil {
+			s.Viewport.SetScrollOffset(offsets[i].X, offsets[i].Y)
+		}
+	}
+	if w.aw != nil {
+		w.aw.Invalidate()
+	}
+}
+
+func (w *Window) applyScope(ctx scope.Ctx, face Face) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	if w.closed || w.flushing {
+		w.mu.Unlock()
+		return
+	}
+	w.flushing = true
+	w.mu.Unlock()
+
+	w.tree.face = face
+	w.tree.SetCtx(ctx)
+	w.tree.Flush()
+	w.syncContent()
+	w.setBackground(ctx)
+
+	w.mu.Lock()
+	w.flushing = false
+	w.mu.Unlock()
+	if w.aw != nil && !w.aw.Closed() {
+		w.aw.Invalidate()
+	}
+}
+
+func (w *Window) handleResize(width, height float64) {
+	if w == nil {
+		return
+	}
+	ctx, face := w.app.context()
+	w.applyScopePreservingScroll(ctx, face)
+	w.mu.Lock()
+	fn := w.onResize
+	w.mu.Unlock()
+	if fn != nil {
+		fn(width, height)
+	}
+}
+
+func (w *Window) handleScale(scale float64) {
+	if w == nil {
+		return
+	}
+	ctx, face := w.app.context()
+	w.applyScopePreservingScroll(ctx, face)
+	w.mu.Lock()
+	fn := w.onScale
+	w.mu.Unlock()
+	if fn != nil {
+		fn(scale)
+	}
+}
+
+// SetContent replaces the widget tree root. Safe after Run on the UI thread.
+func (w *Window) SetContent(root Widget) error {
+	if w == nil {
+		return errors.New("kit: nil window")
+	}
+	w.mu.Lock()
+	if w.closed || w.aw == nil || w.aw.Closed() {
+		w.mu.Unlock()
+		return errors.New("kit: window closed")
+	}
+	w.flushing = true
+	w.scrollables = nil
+	w.mu.Unlock()
+
+	w.tree.SetRoot(root)
+	w.widget = root
+	w.syncContent()
+	w.setBackground(w.tree.ctx)
+
+	w.mu.Lock()
+	w.flushing = false
+	w.mu.Unlock()
+	w.aw.Invalidate()
+	return nil
+}
+
+// Content returns the current root widget.
+func (w *Window) Content() Widget {
+	if w == nil {
+		return nil
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.widget
+}
+
+// Invalidate requests the next frame.
+func (w *Window) Invalidate() {
+	if w != nil && w.aw != nil {
+		w.aw.Invalidate()
+	}
+}
+
+// Post queues fn on this window's UI thread.
+func (w *Window) Post(fn func()) {
+	if w != nil && w.aw != nil {
+		w.aw.Post(fn)
+	}
+}
+
+// ---- events ----
+
+// OnCloseRequested gates the platform close request; false keeps the window.
+func (w *Window) OnCloseRequested(fn func() bool) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	w.onCloseRequested = fn
+	w.mu.Unlock()
+}
+
+// OnResize observes client-area resizes (after the tree re-layout).
+func (w *Window) OnResize(fn func(width, height float64)) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	w.onResize = fn
+	w.mu.Unlock()
+}
+
+// OnScale observes device-pixel-ratio changes.
+func (w *Window) OnScale(fn func(scale float64)) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	w.onScale = fn
+	w.mu.Unlock()
+}
+
+// OnKey observes key events (chained after the input router).
+func (w *Window) OnKey(fn func(input.KeyEvent)) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	w.onKey = fn
+	w.mu.Unlock()
+}
+
+// addScrollable registers a scroll adapter for wheel handling. Deduped by
+// pointer; a static page registers once at build time.
+func (w *Window) addScrollable(s *rendering.Scrollable) {
+	if w == nil || s == nil {
+		return
+	}
+	w.mu.Lock()
+	for _, old := range w.scrollables {
+		if old == s {
+			w.mu.Unlock()
+			return
+		}
+	}
+	w.scrollables = append(w.scrollables, s)
+	w.mu.Unlock()
+}
+
+// dispatchPointer routes wheel samples to registered scrollables, then to the
+// user observer. Drag scroll remains on the arena path (JoinPointer).
+func (w *Window) dispatchPointer(ev input.PointerEvent) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	scrollers := append([]*rendering.Scrollable{}, w.scrollables...)
+	fn := w.onPointer
+	w.mu.Unlock()
+	changed := false
+	for _, s := range scrollers {
+		if s != nil && s.HandleInputPointer(ev) {
+			changed = true
+		}
+	}
+	if changed {
+		w.Invalidate()
+	}
+	if fn != nil {
+		fn(ev)
+	}
+}
+
+// FrameStats is a lock-free snapshot for idle/inert acceptance gates.
+type FrameStats struct {
+	Frames    int64
+	Presents  int64
+	Schedules int64
+}
+
+// FrameStats returns completed frames, presents and frame requests.
+func (w *Window) FrameStats() FrameStats {
+	if w == nil || w.aw == nil {
+		return FrameStats{}
+	}
+	p := w.aw.Pipeline()
+	if p == nil {
+		w.mu.Lock()
+		defer w.mu.Unlock()
+		return w.lastStats
+	}
+	c := p.FrameCounters()
+	s := FrameStats{Frames: c.Frames, Presents: c.Presents, Schedules: c.Schedules}
+	w.mu.Lock()
+	w.lastStats = s
+	w.mu.Unlock()
+	return s
+}
+
+// OnPointer observes pointer events (chained after the input router).
+func (w *Window) OnPointer(fn func(input.PointerEvent)) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	w.onPointer = fn
+	w.mu.Unlock()
+}
+
+// OnEvent is the raw platform-event observer.
+func (w *Window) OnEvent(fn func(platform.Event)) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	w.onEvent = fn
+	w.mu.Unlock()
+}
+
+// cleanup releases the widget tree when the native window is already gone.
+func (w *Window) cleanup() {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	if w.closed {
+		w.mu.Unlock()
+		return
+	}
+	w.closed = true
+	w.mu.Unlock()
+	if w.tree != nil {
+		w.tree.Unmount()
+	}
+}
+
+// Close tears down the element tree and the native window. Idempotent.
+func (w *Window) Close() {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	if w.closed {
+		w.mu.Unlock()
+		return
+	}
+	w.closed = true
+	w.mu.Unlock()
+	if w.tree != nil {
+		w.tree.Unmount()
+	}
+	if w.aw != nil {
+		w.aw.Close()
+	}
+}
+
+// Closed reports whether Close was called (or the native window is gone).
+func (w *Window) Closed() bool {
+	if w == nil {
+		return true
+	}
+	w.mu.Lock()
+	closed := w.closed
+	w.mu.Unlock()
+	if closed {
+		return true
+	}
+	return w.aw == nil || w.aw.Closed()
+}
+
+// ---- window controls (delegate to application.Window) ----
+
+// SetTitle updates the window title.
+func (w *Window) SetTitle(title string) {
+	if w != nil && w.aw != nil {
+		w.aw.SetTitle(title)
+	}
+}
+
+// Title returns the current title.
+func (w *Window) Title() string {
+	if w == nil || w.aw == nil {
+		return ""
+	}
+	return w.aw.Title()
+}
+
+// SetSize requests a client-area size.
+func (w *Window) SetSize(width, height int) {
+	if w != nil && w.aw != nil {
+		w.aw.SetSize(width, height)
+	}
+}
+
+// Size returns the client-area size.
+func (w *Window) Size() (width, height int) {
+	if w == nil || w.aw == nil {
+		return 0, 0
+	}
+	return w.aw.Size()
+}
+
+// SetPosition moves the window (X11).
+func (w *Window) SetPosition(x, y int) error {
+	if w == nil || w.aw == nil {
+		return platform.ErrUnsupported
+	}
+	return w.aw.SetPosition(x, y)
+}
+
+// Position returns the client-area top-left.
+func (w *Window) Position() (x, y int, ok bool) {
+	if w == nil || w.aw == nil {
+		return 0, 0, false
+	}
+	return w.aw.Position()
+}
+
+// SetMinSize sets the minimum client-area size.
+func (w *Window) SetMinSize(width, height int) {
+	if w != nil && w.aw != nil {
+		w.aw.SetMinSize(width, height)
+	}
+}
+
+// SetMaxSize sets the maximum client-area size.
+func (w *Window) SetMaxSize(width, height int) {
+	if w != nil && w.aw != nil {
+		w.aw.SetMaxSize(width, height)
+	}
+}
+
+// SetResizable toggles user resizing.
+func (w *Window) SetResizable(v bool) {
+	if w != nil && w.aw != nil {
+		w.aw.SetResizable(v)
+	}
+}
+
+// IsResizable reports the effective state.
+func (w *Window) IsResizable() bool {
+	return w != nil && w.aw != nil && w.aw.IsResizable()
+}
+
+// SetDecorations toggles system chrome.
+func (w *Window) SetDecorations(v bool) error {
+	if w == nil || w.aw == nil {
+		return platform.ErrUnsupported
+	}
+	return w.aw.SetDecorations(v)
+}
+
+// IsDecorated reports the effective decoration state.
+func (w *Window) IsDecorated() bool {
+	return w != nil && w.aw != nil && w.aw.IsDecorated()
+}
+
+// SetFullscreen enters/exits fullscreen.
+func (w *Window) SetFullscreen(v bool) {
+	if w != nil && w.aw != nil {
+		w.aw.SetFullscreen(v)
+	}
+}
+
+// IsFullscreen reports fullscreen state.
+func (w *Window) IsFullscreen() bool {
+	return w != nil && w.aw != nil && w.aw.IsFullscreen()
+}
+
+// Maximize maximizes the window.
+func (w *Window) Maximize() {
+	if w != nil && w.aw != nil {
+		w.aw.Maximize()
+	}
+}
+
+// Unmaximize restores a maximized window.
+func (w *Window) Unmaximize() {
+	if w != nil && w.aw != nil {
+		w.aw.Unmaximize()
+	}
+}
+
+// IsMaximized reports maximized state.
+func (w *Window) IsMaximized() bool {
+	return w != nil && w.aw != nil && w.aw.IsMaximized()
+}
+
+// Minimize iconifies the window.
+func (w *Window) Minimize() {
+	if w != nil && w.aw != nil {
+		w.aw.Minimize()
+	}
+}
+
+// IsMinimized reports minimized state.
+func (w *Window) IsMinimized() bool {
+	return w != nil && w.aw != nil && w.aw.IsMinimized()
+}
+
+// Show maps the window.
+func (w *Window) Show() error {
+	if w == nil || w.aw == nil {
+		return platform.ErrUnsupported
+	}
+	return w.aw.Show()
+}
+
+// Hide unmaps the window.
+func (w *Window) Hide() error {
+	if w == nil || w.aw == nil {
+		return platform.ErrUnsupported
+	}
+	return w.aw.Hide()
+}
+
+// IsVisible reports mapped state.
+func (w *Window) IsVisible() bool {
+	return w != nil && w.aw != nil && w.aw.IsVisible()
+}
+
+// Focus requests keyboard focus.
+func (w *Window) Focus() error {
+	if w == nil || w.aw == nil {
+		return platform.ErrUnsupported
+	}
+	return w.aw.Focus()
+}
+
+// IsFocused reports keyboard focus.
+func (w *Window) IsFocused() bool {
+	return w != nil && w.aw != nil && w.aw.IsFocused()
+}
+
+// SetAlwaysOnTop pins the window.
+func (w *Window) SetAlwaysOnTop(on bool) error {
+	if w == nil || w.aw == nil {
+		return platform.ErrUnsupported
+	}
+	return w.aw.SetAlwaysOnTop(on)
+}
+
+// RequestMove starts an interactive move.
+func (w *Window) RequestMove() error {
+	if w == nil || w.aw == nil {
+		return platform.ErrUnsupported
+	}
+	return w.aw.RequestMove()
+}
+
+// RequestResize starts an interactive edge resize.
+func (w *Window) RequestResize(edge platform.WindowEdge) error {
+	if w == nil || w.aw == nil {
+		return platform.ErrUnsupported
+	}
+	return w.aw.RequestResize(edge)
+}
+
+// SetCursor changes the pointer cursor.
+func (w *Window) SetCursor(cursor platform.Cursor) {
+	if w != nil && w.aw != nil {
+		w.aw.SetCursor(cursor)
+	}
+}

@@ -254,321 +254,289 @@ import { Divider } from 'antd';
 
 ## 6. 1:1 产品需求增量（gpui 验收规格）
 
-> 本章把 antd **Divider** 补成 **可开发、可测试、可验收** 的产品规格。  
-> **1:1 含义**：与 Ant Design **6.5.1** 官网截图 99.99% 相似（见 ACCEPTANCE 对齐定义）。只允字体光栅亚像素差；颜色/尺寸/圆角/间距/边框/阴影/布局任一项肉眼可见差异即不算对齐。  
-> **手写对齐** [Button §6](./button.md#6-11-产品需求增量gpui-验收规格) 模板细度（度量档、状态机规则 ID、chrome、P0/P1、可测用例、Go API、DoD）。  
-> 源码：`/home/yanghy/app/projects/ant-design/components/divider/`（`index.zh-CN.md` + `style/` + 组件实现）。
+> 本章按 `WIDGET_MODEL.md` §7 新模板重写工程部分：**Props 表 / State 表 / 拼装图 / Token 表**。§1–§3 仍是产品真值；旧 Go 签名（New/Set 系）、旧用例号（DIV-xx）、旧 L1–L4 分层已删除，不再作为实现或验收依据。
+> **1:1 口径**：与 antd **6.5.1** 官网截图 99.99% 相似（ACCEPTANCE 对齐定义）；只允字体光栅亚像素差，颜色/尺寸/圆角/间距/边框/阴影/布局任一项肉眼可见差异即不算对齐。
+> 源码真值：`/home/yanghy/app/projects/ant-design/components/divider/`（`style/index.ts` + `divider.tsx` + `index.zh-CN.md` + demo）。
 
-### 6.1 对齐级别定义（Divider）
+### 6.1 验收对象与边界
 
-| 级别 | 名称 | 本控件含义 | 验收方式 |
-| --- | --- | --- | --- |
-| **L1** | 行为 | 布局参数驱动子项几何正确 | Headless / behavior 测试 |
-| **L2** | Token / 几何 | 尺寸与颜色走 Theme；符合 §6.2 | Token 断言 / 布局测 |
-| **L3** | showcase 大图 + 官网并排 | showcase大图进testdata按§6.8摆全多种式样（CPU容差内比对）+ 与官网同示例截图并排验收（颜色/尺寸/圆角/间距/边框/阴影/布局任一项肉眼可见差异即挂，只允字体光栅亚像素差） | showcase/官网并排 |
-| **L4** | 官网并排必验（非可选） | 建/大改基线时与官网截图并排验收并留验收记录（见L3），CI比showcase基线，人眼签官网并排 | 建/大改基线必验 |
+- 官方 9 个 demo：**8 个非 debug 全部进真窗**——horizontal / with-text / size / plain / vertical / customize-style / variant / style-class；`component-token` 标记 debug，不进窗、不验收。
+- 三证据缺一不可：逻辑探针 + 像素断言 + Golden（ACCEPTANCE 第一条第四款）。
+- 不做：浏览器逐字节哈希一致；浏览器-only 且桌面无等价映射的能力（见 §6.9）。
 
-**明确不做（Divider）：**
+### 6.2 度量基线（产品增量）
 
-- 与官网截图逐字节哈希一致（只要求 99.99% 相似，允字体光栅亚像素差）。  
-- 为抠图破坏 `hit == layout == paint` 边界。  
-- 浏览器-only 且桌面无等价映射的 API（见 §6.7，单测Skip写清平台原因）。  
-- 官方 **debug** 示例不验收（仅参考）。  
+#### 6.2.1 几何与排版
 
-> 控件说明：区隔内容的分割线。
-
-### 6.2 度量与 Design Token（L2 基线）
-
-数值以 **Ant Design 默认算法 + 本库 Theme 默认** 为准（`scale=1`，常用种子：`fontSize=14`、`fontSizeLG=16`、`lineWidth=1`）。实现必须通过 Token / `DefaultDivider*` 读取；下表为 Token 未覆盖时的回落。  
-源码：`components/divider/style/index.ts`（`prepareComponentToken` + `genSharedDividerStyle` + `genSizeDividerStyle`）。
-
-#### 6.2.1 几何与组件 Token
-
-| 项 | 默认值 | Token / 来源 |
+| 项 | 值 | 来源 / 说明 |
 | --- | --- | --- |
-| 水平无 size / size=large `marginBlock` | **24** | antd `marginLG`（无 `-sm`/`-md` class 时的默认） |
-| size=medium（兼容 middle）`marginBlock` | **16** | antd `margin`（`-md` class） |
-| size=small `marginBlock` | **8** | antd `marginXS`（`-sm` class） |
-| 带文字水平 `marginBlock` 基线 | **16** | `dividerHorizontalWithTextGutterMargin` = `margin`；size class 仍可覆盖 |
+| 水平（size 未设 / large）`marginBlock` | **24** | antd `marginLG`；无 size class |
+| 水平 size=medium（兼容 middle）`marginBlock` | **16** | antd `margin` |
+| 水平 size=small `marginBlock` | **8** | antd `marginXS` |
+| 带文字水平 `marginBlock` 基线 | **16** | `dividerHorizontalWithTextGutterMargin = margin`；size 显式时按档覆盖 |
 | 线宽 | **1** | `lineWidth` |
-| 标题默认字号（非 plain） | **16** | `fontSizeLG`；字重视觉≈500（kit 可用常规面 + 字号） |
-| 标题 plain 字号 | **14** | `fontSize`；字重 normal；色 `colorText` |
-| 标题 `paddingInline` | **1em** | 组件 Token `textPaddingInline` |
-| `titlePlacement` start/end 默认轨宽比 | **0.05** | 组件 Token `orientationMargin`（近侧轨 `0.05*100%`，远侧 `0.95*100%`） |
-| 垂直线高度 | **0.9em** | 相对当前正文字号（≈`0.9 * fontSize`） |
-| 垂直线 `marginInline` | **8** | 组件 Token `verticalMarginInline` = antd `marginXS` |
-| 垂直线垂直偏移 | **-0.06em** | 光学对齐（P0 可近似 0，L3 再抠） |
+| 标题字号（非 plain） | **16** | `fontSizeLG` |
+| 标题字号（plain） | **14** | `fontSize` |
+| 标题字重（非 plain / plain） | **500 / 400** | antd CSS `font-weight: 500` / `normal` |
+| 标题色（非 plain / plain） | `colorTextHeading` / `colorText` | §6.2.2 |
+| 标题行高 | 字号 × `lineHeight`（1.5714285714285714） | antd CSS 继承行高；kit 用 `seed.LineHeight` 重算 |
+| 标题 `paddingInline` | **1em** | 组件 Token `textPaddingInline`；随标题字号：非 plain 16 / plain 14 |
+| start/end 默认近侧轨比 | **0.05 / 0.95** | 组件 Token `orientationMargin` |
+| 显式 `orientationMargin` | 近侧轨 **0**、远侧 **100%**；标题近侧 padding **0**、margin=显式值 | antd `no-default-orientation-margin-*` 分支 |
+| 垂直高度 | **0.9em**（× 当前正文字号 14 = 12.6） | antd `height: 0.9em` |
+| 垂直 `marginInline` | **8** | 组件 Token `verticalMarginInline = marginXS` |
+| 垂直光学偏移 | **-0.06em**（×14 = -0.84） | antd `top: -0.06em`；P0 可近似 0，P1 必做 |
+| 垂直 `marginBlock` | **0** | antd 垂直态清零 |
 
-> **size 未设置**：antd 不挂 size class → 水平 `marginBlock=24`。  
-> **size 仅水平有效**；垂直忽略 size。  
-> **children + vertical**：antd 忽略文字（warning）；kit 同样不画标题。
+> `size` 仅水平有效；垂直忽略 `size`。`children + vertical` 时 antd 忽略文字（development warning），kit 同样不画标题。
 
-#### 6.2.2 颜色 Token（语义）
+#### 6.2.2 颜色（语义）
 
-| 用途 | Token 建议 | 备注 |
+| 用途 | Token | 浅色默认值 |
 | --- | --- | --- |
-| 分割线色 | `colorSplit` | 默认皮；未注册时回落 `colorBorderSecondary` / fill 浅色 |
-| kit `Tokens.Border` | → `colorSplit` 回落 | kit 侧边框语义统一走 `colorSplit` 解析，见 `LineColor()` |
-| 标题默认色 | `colorTextHeading` 或 `colorText` | 非 plain |
-| 标题 plain 色 | `colorText` | |
-| 次级文本 | `colorTextSecondary` | 适用者 |
-| 容器底 | `colorBgContainer` | 页面背景，非线色 |
+| 分割线色 | `colorSplit` | `rgba(0,0,0,0.06)`（白底合成 `#f0f0f0`；antd alias `getAlphaColor(colorBorderSecondary, colorBgContainer)`） |
+| 标题色（非 plain） | `colorTextHeading` | `rgba(0,0,0,0.88)` |
+| 标题色（plain） | `colorText` | `rgba(0,0,0,0.88)` |
+| 页面容器底 | `colorBgContainer` | `#ffffff`（页面背景，不是线色） |
 
-禁止硬编码品牌色（如 `#1677FF`）作为唯一默认线色。
+禁止把品牌主色（如 `#1677ff`）当作分割线默认色。
 
-### 6.3 关键配置与语义
+### 6.3 Props 表（12 个官方参数一个不少）
 
-下列为 **产品关键配置**（完整以 §3 / 官方 API 为准）。分类：**布局**。
+Go 类型（枚举值原样抄 antd，不自创名字）：
 
-| 配置 | 说明 | 类型（摘录） | 默认 |
-| --- | --- | --- | --- |
-| `children` / Title | 嵌套标题（水平 with-text） | string / Node | 空 = 纯线 |
-| `orientation` | 水平或垂直 | `horizontal` \| `vertical` | `horizontal` |
-| `vertical` | 是否垂直；与 `orientation` 同时配置时 **orientation 优先** | boolean | false |
-| `size` | 水平 `marginBlock` 档位 | `small` \| `medium` \| `large` | 未设 → 24（等同 large 节奏） |
-| `variant` | 实线 / 虚线 / 点线 | `solid` \| `dashed` \| `dotted` | `solid` |
-| `dashed` | 虚线糖；`variant=solid` 时仍可出虚线 | boolean | false |
-| `plain` | 标题用正文字号/字重 | boolean | false |
-| `titlePlacement` | 标题位置 | `start` \| `end` \| `center`（兼容 left/right） | `center` |
-| `orientationMargin` | start/end 近侧比例或绝对边距（legacy） | number | 组件 Token 0.05 |
-| `classNames` / `styles` | 语义钩子 root/rail/content | — | **P1** |
-
-**有效线型：** `variant=dotted` > `variant=dashed` \|\| `dashed` > `solid`。  
-**配置优先级（通用）：** 显式 props > 组件默认 > ConfigProvider（P1）。
-
-### 6.4 交互状态机（L1）
-
-```text
-mount ──► orientation=horizontal|vertical
-             ├── variant solid|dashed|dotted（dashed 糖）
-             ├── children? + titlePlacement ──► rail-start · content · rail-end
-             ├── plain ──► 标题 fontSize=14 / colorText
-             ├── size ──► 水平 marginBlock（8/16/24）
-             └── 无 hover / press / focus / loading 态
+```go
+type DividerOrientation string   // "" 未设 | horizontal | vertical
+type DividerSize int             // 0 未设 | Small | Medium | Large
+type DividerVariant string       // solid | dashed | dotted
+type DividerTitlePlacement string // center | start | end（left/right 兼容映射）
 ```
 
-| 规则 ID | 规则 | 期望 |
+| # | antd 参数 | Go 字段 | 类型 | 默认值 | 走哪个 Token | 说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `children` | `Children` | string | `""` | 无（内容）；排版走 `DividerTitleFontSize/Weight/Color` + `DividerTextPaddingInline` | 空 = 纯线；vertical 时忽略 |
+| 2 | `classNames` | `ClassNames` | map[string]string | nil | 无（语义钩子） | 键 root / rail / content；桌面无 CSS 类，只作语义节点标记与测试查询 |
+| 3 | `dashed` | `Dashed` | bool | false | `DividerLineStyle`（有效线型） | 糖：variant=solid 时仍切 dashed |
+| 4 | `orientation` | `Orientation` | DividerOrientation | `""`（有效 horizontal） | 无（布局选择） | horizontal / vertical；优先级最高 |
+| 5 | `orientationMargin` | `OrientationMargin` | string | `""`（未设） | `DividerOrientationMargin` = 0.05 | 仅 start/end 生效，center 忽略；纯数字=px，支持 `"20"` / `"2em"` / `"10%"` |
+| 6 | `plain` | `Plain` | bool | false | `DividerTitleFontSize/Weight/Color`（plain 档） | 正文字号标题 |
+| 7 | `styles` | `Styles` | DividerStyles | 零值 | 覆盖 Resolve 结果，不改结构 | 键 root / rail / content；字段见下 |
+| 8 | `size` | `Size` | DividerSize | `DividerSizeUnset` | `DividerMarginBlock*` | small=8 / medium=16 / large=24 / 未设=24；仅水平 |
+| 9 | `titlePlacement` | `TitlePlacement` | DividerTitlePlacement | `Center` | `DividerOrientationMargin`（start/end 轨比） | center / start / end；left→start、right→end |
+| 10 | `type` | `Type` | DividerOrientation | `""`（deprecated） | 同 orientation | 优先级最低；orientation > vertical > type |
+| 11 | `variant` | `Variant` | DividerVariant | `Solid` | `DividerLineStyle` / `DividerDashPattern` / `DividerDotPattern` | solid / dashed / dotted |
+| 12 | `vertical` | `Vertical` + `VerticalSet` | bool + bool | false / 未设 | 同 orientation | 显式 false 也压过 type；orientation 合法时以 orientation 为准 |
+
+**有效值规则：**
+
+- 有效方向：`Orientation` 合法 → `Vertical` 显式（VerticalSet）→ `Type` 合法 → horizontal。
+- 有效线型：`Variant=dotted` > (`Variant=dashed` 或 `Dashed`) > solid。
+- 有效 `marginBlock`：vertical 忽略；带文字且 size 未设 = 16；其余按 size 档（未设 = 24）。
+
+**kit 扩展参数（不属于 antd 12 参数，单独列出）：**
+
+| Go 字段 | 类型 | 默认值 | 用途 |
+| --- | --- | --- | --- |
+| `AriaLabel` | string | `""` | 非空时 role=separator + 无障碍名；空 = 纯装饰，不进读屏流 |
+| `Face` | text.Face | nil | 真字 face；窗侧用 `wrkit.FaceAt` 传入，避免 CJK 丢字/拉丁回退 |
+| — | — | — | **不提供 Disabled**：antd Divider 没有 disabled 参数，纯装饰件没有可禁用行为（见 §6.4） |
+
+**`Styles` 的 Go 映射（语义键 → 类型化字段，不做 CSS 字符串透传）：**
+
+| 语义键 | 字段 | 对应 antd style | 覆盖的 demo |
+| --- | --- | --- | --- |
+| root | `LineColor` / `LineWidth` / `LineStyle` / `Background` / `Opacity` / `Height` | borderColor / borderWidth / borderStyle / background / opacity / height | customize-style、style-class、variant |
+| rail | `LineColor` / `Opacity` | borderColor / opacity | style-class |
+| content | `Color` / `FontSize` / `Italic` / `Margin`（1–4 值） | color / fontSize / fontStyle / margin | with-text、style-class、plain |
+
+> `Styles.Content.Margin` 与 `OrientationMargin` 同时给时，`Styles.Content.Margin` 优先（antd 的弃用路径：`styles.content.margin` 取代 `orientationMargin`）。
+
+### 6.4 State 表（Divider 无状态，如实声明）
+
+| 项 | 结论 | 说明 |
 | --- | --- | --- |
-| DIV-S1 | 默认 | 水平实线；`marginBlock≈24`；线宽 1；色 colorSplit |
-| DIV-S2 | vertical / orientation=vertical | 行内竖线高≈0.9em；`marginInline≈8` |
-| DIV-S3 | `dashed` 或 `variant=dashed` | 虚线轨 |
-| DIV-S4 | `variant=dotted` | 点线轨 |
-| DIV-S5 | 标题 + center（默认） | 双轨 flex 等分；标题居中 |
-| DIV-S6 | `titlePlacement=start` | 近侧轨短（默认比 0.05）、远侧长 |
-| DIV-S6b | `titlePlacement=end` | 近侧（右）轨短、远侧长 |
-| DIV-S7 | plain | 标题字号≈14、字重 normal |
-| DIV-S7b | 非 plain 标题 | 字号≈16（fontSizeLG） |
-| DIV-S8 | size=small | `marginBlock≈8` |
-| DIV-S8b | size=medium | `marginBlock≈16` |
-| DIV-S8c | size=large / 未设 | `marginBlock≈24` |
-| DIV-S9 | 线宽 | 1（Token lineWidth） |
-| DIV-S10 | 线色 | colorSplit（Theme） |
-| DIV-S11 | role | `separator`（装饰分隔） |
+| 交互状态 | **无** | antd Divider 是非交互装饰件：无 hover / pressed / focused / loading / error / selected / expanded |
+| `Disabled` | **不适用** | 没有 Disabled 参数；`Ctx.Disabled` 不改变线色、字色、间距或布局。**不伪造 Disabled 状态位**，也不建空 StateResolver 假装覆盖 |
+| `StateResolver` | 不使用 | 外观只由 Props + seed 解析，没有按状态取值的表 |
+| 状态位 | **0** | 实例不持有 `WidgetState` 位 |
+| `DirtyClassOf` | 交互状态恒 `DirtyNone` | 无状态位；仅 Props/Ctx 更新用内部位声明 `DirtyLayout`，不伪造 Disabled/交互状态 |
+| `SetState` | **不提供** | 纯展示件没有状态机；不写空实现充数 |
+| 唯一脏路径 | Props 更新 / Ctx 更新 | `Update` 换 Props 快照：内容/尺寸/线型/方向变化 → relay 标 Layout；仅线色/字色变化 → Paint。`UpdateCtx` 重解析 Theme/Size/Dir 后同样走 relay |
+| 订阅 aspects | `Theme` / `Size` / `Dir` | 不订阅 Disabled / Locale / Motion：无禁用视觉差、无文案、无动效 |
+| 动效 / Ticker | **无** | 无 loading、无入场动画；不进调度器 |
 
-### 6.5 视觉 chrome 规则（L2 摘要）
+**门禁口径（纯展示件）：**
 
-| 态 | 规则 |
+- Props / 接线 / Token / 绑定契约照常过；绑定契约要求 Mount / UpdateCtx / Unmount / Node / DirtyClassOf 五件齐，Build 尾 `scope.Attach`，`Update` 走 relay 标脏，挂树 `Registry.Subscribe` 登记 above aspects。
+- State 查不按交互件判：单测断言「无状态位 + `DirtyClassOf=DirtyNone` + 无 StateResolver 表」，窗 JSON 记 `state_check:"stateless"`。现有 `gate.CheckState` 强制要求 Disabled 位，**不适用于 Divider**；要么在 gate 补一个无状态声明口，要么窗侧明确跳过并留痕（开工前定，见 §6.10）。
+
+### 6.5 拼装图（只用 L1 / L2）
+
+**水平无标题：**
+
+```text
+DividerRoot（prim.PadBox：top/bottom = MarginBlock）
+└─ prim.Rule（horizontal，厚 = LineWidth，色 = LineColor，pattern = EffectiveVariant）
+```
+
+**水平带标题：**
+
+```text
+DividerRoot（prim.PadBox：top/bottom = MarginBlock）
+└─ prim.FlexLayout（row，crossCenter，gap = 0）
+   ├─ prim.Rule  flex = 近侧权重   [rail-start]
+   ├─ prim.NewPadBox（horizontal = TextPaddingInline）
+   │    └─ prim.NewLabel（Children，Face，FontSize/Weight/Color，maxLines=1）
+   └─ prim.Rule  flex = 远侧权重   [rail-end]
+
+权重：Center 50/50；Start 5/95；End 95/5；
+显式 OrientationMargin → 近侧 0 / 远侧 100%，标题近侧 padding 0、margin = 显式值。
+```
+
+**垂直：**
+
+```text
+DividerRoot（prim.PadBox：inline left/right = VerticalMarginInline）
+└─ prim.Rule（vertical，宽 = LineWidth，高 = 0.9 × 正文字号，
+              offsetY = -0.06 × 正文字号，色 = LineColor，pattern = EffectiveVariant）
+```
+
+**L1 件（prim）：**
+
+| 件 | 用途 |
 | --- | --- |
-| default | 符合 §6.2 Token；轨 + 可选标题 |
-| hover/active/focus | **不适用**（非交互控件，无 ring / 无 press chrome） |
-| disabled / loading | **不适用** |
-| 主题切换 | 线色 / 字色 / 间距随 Theme 更新 |
+| `prim.PadBox` / `prim.NewSizedBox` | marginBlock / marginInline 与线盒尺寸 |
+| `prim.FlexLayout` | rail-start + content + rail-end 三件与 0.05/0.95 权重 |
+| **`prim.Rule`（本次补）** | 水平/垂直线基础件：solid / dashed / dotted，线宽/色/长度；产品层不写绘制 |
+| `prim.NewLabel`（补 Weight） | 标题文字，Face 可选，字号/字重/颜色/单行 |
+| `prim.DecoratedBox` | `Styles.Root.Background` |
+| `prim.NewOpacity` | `Styles.Root.Opacity` / `Styles.Rail.Opacity` |
 
-**动效：** 无入场动画要求；P0 瞬时。
+**L2 / scope：**
 
-### 6.6 无障碍（a11y）最低要求
+| 件 | 用途 |
+| --- | --- |
+| `behavior` 语义审计 | role=separator / aria 名；纯装饰不挂节点 |
+| `scope` | Ctx（Theme/Size/Dir）、Attach、Registry.Subscribe |
+
+**不使用：** Interactive、Field、Focus、Overlay、Motion、Ticker。Divider 不抢焦点、无手势、无浮层、无动效。
+
+### 6.6 Token 表（组件 Token 名与值）
+
+组件 Token 由 `DividerTheme` 承载，`ResolveDivider(seed, props) → ResolvedDivider` 是唯一合并点；三级顺序：**Props.Styles > Ctx 组件主题（暂无覆盖表）> seed**。
+
+| 组件 Token | 浅色值 | 来源 |
+| --- | --- | --- |
+| `DividerLineColor` | `rgba(0,0,0,0.06)` | 全局 alias `colorSplit`（`ui/theme` 新增字段） |
+| `DividerLineWidth` | 1 | `seed.LineWidth` |
+| `DividerMarginBlockUnset` | 24 | `seed.MarginLG` |
+| `DividerMarginBlockLarge` | 24 | `seed.MarginLG` |
+| `DividerMarginBlockMedium` | 16 | `seed.Margin` |
+| `DividerMarginBlockSmall` | 8 | `seed.MarginXS` |
+| `DividerMarginBlockWithText` | 16 | `seed.Margin` |
+| `DividerVerticalHeightEm` | 0.9 | 组件常量（antd `height: 0.9em`） |
+| `DividerVerticalMarginInline` | 8 | `seed.MarginXS` |
+| `DividerVerticalOffsetEm` | -0.06 | 组件常量（antd `top: -0.06em`） |
+| `DividerTextPaddingInlineEm` | 1 | 组件 Token `textPaddingInline` |
+| `DividerTitleFontSize` | 16 | `seed.FontSizeLG` |
+| `DividerTitleFontSizePlain` | 14 | `seed.FontSize` |
+| `DividerTitleWeight` | 500 | 组件常量（antd `font-weight: 500`） |
+| `DividerTitleWeightPlain` | 400 | 组件常量（normal） |
+| `DividerTitleColor` | `rgba(0,0,0,0.88)` | `seed.ColorTextHeading` |
+| `DividerTitleColorPlain` | `rgba(0,0,0,0.88)` | `seed.ColorText` |
+| `DividerTitleLineHeight` | 1.5714285714285714 | `seed.LineHeight`（乘标题字号） |
+| `DividerOrientationMargin` | 0.05 | 组件 Token `orientationMargin` |
+| `DividerContentEdgePadding` | 0 | 组件计算 Token `sizePaddingEdgeHorizontal` |
+| `DividerDashPattern` | `[4,3]` | 组件常量（P0 近似；P1 对浏览器纹样） |
+| `DividerDotPattern` | `[1,2]` | 组件常量（P0 近似；P1 对浏览器纹样） |
+
+> **深色说明**：线色与字色都跟主题种子走；当前 `ui/theme` 只有浅色种子，深色截图需要先补 dark 种子（见 §6.10）。
+
+### 6.7 无障碍（产品增量）
 
 | 项 | 要求 |
 | --- | --- |
-| role | 根节点 `role=separator` |
-| 装饰分隔 | 默认无强制可聚焦；可选 `AriaLabel`；纯装饰不抢焦点 |
-| 键盘 | 不适用（无激活键） |
+| role | 根节点 `separator` |
+| 名字 | `AriaLabel` 非空时作为无障碍名 |
+| 纯装饰 | `AriaLabel` 为空 = 纯装饰：不挂语义节点（等价 `aria-hidden`），不出现在读屏流 |
+| 焦点 | 不参与 Tab、不抢焦点、无键盘激活 |
+| 命中 | 装饰件不接受点击；命中不改变任何状态 |
 
-### 6.7 平台边界（gpui vs 浏览器 antd）
-
-| 能力 | 策略 | 级别 |
-| --- | --- | --- |
-| 主路径行为（§6.1 L1） | **对等** | P0 L1 |
-| 尺寸/色 Token（§6.2） | **对等** | P0 L2 |
-| dashed/dotted 像素纹样 | **近似** stroke dash | P0 可见区分；像素级 P1 |
-| 垂直 `-0.06em` 光学偏移 | **近似** | P0 可 0 |
-| Semantic classNames/styles | kit 语义钩子 / Style 覆盖 | **P1**（gallery 可示意结构） |
-| ConfigProvider 全局默认 | 随 ConfigProvider | P1 |
-| 官网截图相似（99.99%） | **不做** | — |
+测试文件 `divider_a11y_test.go` 断言：有名字 → `RoleSeparator + Label`；无名字 → `nil`；`TabStop=false`。
 
 ### 6.8 能力范围（P0 / P1 全做）
 
-#### P0（本阶段必须 1:1，与P1一次做完）
+#### P0（本阶段必须 1:1，与 P1 一次做完）
 
 | 配置 / 能力 | 说明 |
 | --- | --- |
-| `orientation` / `vertical` | 水平 + 垂直；orientation 优先 |
+| `orientation` / `vertical` / `type` | 水平 + 垂直；orientation > vertical > type |
 | `size` | small / medium / large / 未设 |
 | `variant` + `dashed` | solid / dashed / dotted |
-| `children` / Title | 带文字分割线 |
+| `children` / 标题 | 带文字分割线 |
 | `titlePlacement` | start / end / center |
 | `plain` | 正文字号标题 |
-| 官方主路径示例 | horizontal、with-text、size、plain、vertical、variant；style-class / _semantic **结构可挂载**（深度 P1） |
-| 度量 §6.2 | Token / Default 断言 |
-| a11y §6.6 | role=separator |
-| §6.9 中 L1/L2 用例 | 测试通过 |
+| 官方主路径示例 | horizontal、with-text、size、plain、vertical、variant |
+| 度量 §6.2 | Token / 默认值断言 |
+| a11y §6.7 | role=separator |
+| 三证据 | 逻辑探针 + 像素断言 + Golden |
 
-#### P1（本阶段必须 1:1，与 P0 同标准；真做不了的单测 Skip 写清平台原因）
+#### P1（本阶段必须 1:1，与 P0 同标准；真做不了的单测 Skip 写清原因）
 
 | 配置 / 能力 | 说明 |
 | --- | --- |
-| semantic classNames/styles 深度（root/rail/content 函数式） | P1 必做；P0+P1 可用 `Style` 做线色等一锤子覆盖 |
-| `orientationMargin` 绝对 px + styles.content.margin 全矩阵 | P1 必做；P0+P1 默认比例 0.05 |
-| 垂直光学 top:-0.06em 像素级 | P1 必做 |
-| dashed/dotted 与浏览器纹样逐像素 | P1 必做 |
+| semantic classNames / styles 深度（root/rail/content 函数式） | P1 必做；Go 侧用类型化 `DividerStyles` 覆盖 |
+| `orientationMargin` 绝对 px + `styles.content.margin` 全矩阵 | P1 必做；默认比例 0.05 |
+| 垂直光学 `top:-0.06em` 像素级 | P1 必做 |
+| dashed / dotted 与浏览器纹样逐像素 | P1 必做（当前 `[4,3]` / `[1,2]` 近似） |
+| `styles.content.fontStyle: italic` | 当前字段可解析但不改字形（RenderText 无斜体面）；style-class demo 用线色/字色/透明度代替 |
 | ConfigProvider 全局 Divider 默认 | P1 必做 |
 | debug 示例 | 不验收（仅参考） |
 
-**9 例→P0/P1 范围对应表**（§2.4 全量；P0+P1=§6.8 非debug 6+2 例一次做完，1 例 debug 不验收（仅参考））：
+**9 例 → 范围对应表：**
 
 | 示例 | 范围 | 原因 |
 | --- | --- | --- |
-| 水平分割线/带文字/间距大小/正文样式/垂直分割线/变体 | P0 | 方向+标题+尺寸+线型主路径，gallery 必备 |
-| 样式自定义 | P1 | style 一锤子覆盖深度（线色/字号覆盖能力已验） |
-| 自定义语义结构的样式和类 | P1 | semantic 深度（结构可挂载见 DIV-21） |
-| 组件 Token | 不计 | Token 预览内部用例 |
+| 水平分割线 / 带文字 / 间距大小 / 正文样式 / 垂直分割线 / 变体 | P0 | 方向 + 标题 + 尺寸 + 线型主路径，真窗必备 |
+| 样式自定义 | P1 | Styles 覆盖深度（线色/线宽/高度/底色） |
+| 自定义语义结构的样式和类 | P1 | semantic 深度（结构可挂载） |
+| 组件 Token | 不计 | debug 内部用例，不进窗 |
 
-### 6.9 验收用例表（可测）
+### 6.9 平台边界（gpui vs 浏览器 antd）
 
-> 测试名建议：`TestDivider_PRD_<ID>` 或 gallery 场景 ID。  
-> **P0+P1 相关用例全部通过** 才可宣称 Divider 完成 1:1。  
-> L3/L4 与 P1 不阻塞本阶段 DoD。
+| 能力 | 策略 | 级别 |
+| --- | --- | --- |
+| 主路径行为 | **对等** | P0 |
+| 尺寸 / 色 Token | **对等** | P0 |
+| dashed / dotted 像素纹样 | **近似** stroke dash（P0 可见区分；P1 逐像素） | P0 / P1 |
+| 垂直 `-0.06em` 光学偏移 | **近似**（P0 可为 0；P1 必做） | P0 / P1 |
+| `classNames` | 桌面无 CSS 类：只作语义节点标记，不产生样式 | P1 |
+| `styles` | Go 类型化覆盖（root/rail/content 字段），不做 CSS 字符串透传 | P1 |
+| `orientationMargin` 字符串 | 解析 `px` / `em` / `%`；纯数字按 px | P1 |
+| ConfigProvider 全局默认 | 随 Ctx 组件主题 | P1 |
+| 与官网截图 99.99% 相似 | **验收目标**（ACCEPTANCE 对齐定义） | — |
 
-| ID | 级别 | 步骤 | 期望 |
-| --- | --- | --- | --- |
-| DIV-01 | L1 | `NewDivider()` | 不崩溃；默认 orientation=horizontal、variant=solid、size 未设、plain=false、titlePlacement=center |
-| DIV-02 | L1 | 默认布局 | 水平实线；`marginBlock≈24`；线宽 1 |
-| DIV-03 | L1 | `SetVertical(true)` 或 `SetOrientation(vertical)` | 竖线；高≈0.9×fontSize；`marginInline≈8` |
-| DIV-04 | L1 | `SetDashed(true)` 或 `SetVariant(dashed)` | 有效线型 dashed |
-| DIV-05 | L1 | `SetVariant(dotted)` | 有效线型 dotted |
-| DIV-06 | L1 | `SetTitle("Text")` 默认 placement | 线-文-线；双轨 grow 等分 |
-| DIV-07 | L1 | `titlePlacement=start` | 近侧轨 grow 比 0.05 / 远侧 0.95 |
-| DIV-08 | L1 | `titlePlacement=end` | 近侧（右）轨短 |
-| DIV-09 | L1 | plain + Title | 标题字号≈14 |
-| DIV-10 | L1 | 非 plain + Title | 标题字号≈16 |
-| DIV-11 | L1 | size=small / medium / large | marginBlock≈8 / 16 / 24 |
-| DIV-12 | L1 | 线宽 | Thickness / lineWidth = 1 |
-| DIV-13 | L1 | 线色 | 走 Theme colorSplit（或回落），非硬编码品牌主色 |
-| DIV-14 | L1 | a11y | 根 `Role=separator` |
-| DIV-15 | L1 | 官方 horizontal 组合（实线+dashed） | 可挂树布局；无 panic |
-| DIV-16 | L1 | 官方 with-text 组合 | center/start/end 可挂树 |
-| DIV-17 | L1 | 官方 size 组合 | 三档 margin 可断言 |
-| DIV-18 | L1 | 官方 plain 组合 | 字号 14 |
-| DIV-19 | L1 | 官方 vertical 组合 | 行内竖线可挂树 |
-| DIV-20 | L1 | 官方 variant 组合 | solid/dotted/dashed 可区分 |
-| DIV-21 | L1 | style-class / _semantic | 结构可挂载（深度 P1，不测 class 字符串） |
-| DIV-22 | L2 | §6.2 关键 margin / 字号 / 线宽 | ±0.5px |
-| DIV-23 | L2 | 默认皮颜色 | Theme Token；无硬编码 `#1677FF` 线色 |
-| DIV-24 | L3 | 关键态 golden | 与仓库基线一致（AA）；本阶段可选 |
-| DIV-25 | L4 | 与 ant.design 并排 | 人眼签字 |
-| DIV-26 | P1 | §6.8 P1 任一能力 | 单独用例；Notes 标明 |
+### 6.10 三证据与门禁
 
-### 6.10 产品 API 契约（Go kit 侧）
-
-> 允许 **breaking** 旧 API（`SetText` / 仅 `Root *primitive.Divider` 等）；以下为产品契约。
-
-```text
-type DividerOrientation  // Horizontal | Vertical
-type DividerSize         // SizeUnset(0) | Small | Medium | Large  （Medium 兼容 middle）
-type DividerVariant      // Solid | Dashed | Dotted
-type DividerTitlePlacement // Center | Start | End  （Left→Start, Right→End）
-
-NewDivider() *Divider
-NewDividerWithTitle(title string) *Divider   // 可选糖
-
-// 配置（P0）
-SetOrientation(DividerOrientation)
-SetVertical(bool)                 // orientation 已设时以 Orientation 为准
-SetSize(DividerSize)
-SetVariant(DividerVariant)
-SetDashed(bool)                   // 糖：true 时若 variant=solid 则按 dashed 画
-SetPlain(bool)
-SetTitle(string)                  // children；空=纯线
-SetTitleNode(core.Node)           // 可选；优先于 Title 字符串
-SetTitlePlacement(DividerTitlePlacement)
-SetOrientationMargin(ratio float64) // 0→默认 0.05；仅 start/end
-
-// 主题 / 覆盖
-SetTheme(*core.Theme)
-SetStyle(Style)                   // Border→线色；Text→标题色；FontSize→标题字号
-SetFace(text.Face)
-SetAriaLabel(string)
-
-// 查询（测试 / 组合）
-EffectiveOrientation() DividerOrientation
-EffectiveVariant() DividerVariant   // dotted > dashed|Dashed > solid
-IsVertical() bool
-MarginBlock() float64               // 水平上下外边距
-LineWidth() float64
-LineColor() render.RGBA             // 解析后 Token 色
-
-// 挂树
-Node() core.Node                    // 始终同一根，rebuild 替换子树
-ChromeNode() core.Node              // 轨或 with-text 根（测试）
-```
-
-**默认值（未 Set 时）：**
-
-| 字段 | 默认 |
+| 证据 | 内容 |
 | --- | --- |
-| Orientation | Horizontal |
-| Vertical | false |
-| Size | 未设（marginBlock=24） |
-| Variant | Solid |
-| Dashed | false |
-| Plain | false |
-| Title | "" |
-| TitlePlacement | Center |
-| OrientationMargin | 0 → 0.05 |
-| 其余 | 对齐 antd 6.5 §3 |
+| 逻辑探针 | 12 参数默认值与优先级、`Resolve` Token 值、布局矩阵（Exact/Min/Max）、轨比 0.05/0.95、字号 16/14、margin 8/16/24、垂直 0.9em/±0.5px、无障碍 |
+| 像素断言 | 线色（白底合成 `#f0f0f0`）、线位置、标题墨量、垂直高度、dashed/dotted 可见区分、三档间距 |
+| Golden | native `testdata/showcase_divider_base.png`；GL `testdata/showcase_divider_base_go.png`；首播 `GPUI_ACCEPT_GOLDEN=1` 两后端各一次 → 人工过目 → 再跑两后端必须 `0.0000%` |
+| 三主题截图 | `testdata/showcase_divider_theme_default.png` / `_dark.png` / `_compact.png`；**dark 缺口**：`ui/theme` 当前只有浅色种子，开工前确认补 `DarkTokens()` 还是窗侧演示主题 |
+| 窗侧门禁 | `gate.CheckProps`（12/12）、`gate.CheckWiring`、`gate.CheckToken`、绑定契约查；State 查走 §6.4 的无状态声明 |
+| 运行 | `GPUI_BACKEND=native|go RUN_SECONDS=6 go run ./examples/kit/divider -auto-only`；基线 1200×800，做一次调大小回基线 |
 
-### 6.11 结构与绘制分层（实现提示）
+### 6.11 完成定义（DoD）
 
-```text
-// 水平无标题
-Box/Flex root (padding = marginBlock 上下)
-  └─ primitive.Divider  (rail, ColorToken=colorSplit, Dash?)
-
-// 水平 with-text
-Flex row root (padding = marginBlock 上下; CrossCenter; Gap≈0)
-  ├─ Flexible(growStart) → primitive.Divider rail-start
-  ├─ Text / TitleNode      (paddingInline ≈ 1em)
-  └─ Flexible(growEnd)   → primitive.Divider rail-end
-
-// 垂直
-Box root (marginInline; Height≈0.9em)
-  └─ primitive.Divider Vertical
-```
-
-- 组合 `ui/primitive` + `ui/core`；禁止第二套 Hit / 帧循环。  
-- `rebuild()` 只读 Default / 字段 / Token；线型进 `primitive.Divider` Dash。  
-- `hit == layout == paint`；根 `HitTransparent` 或 `HitDefer`（装饰）。  
-- 无 Ticker（无 loading）。  
-
-### 6.12 完成定义（DoD）
-
-同时满足即可宣布 **Divider 1:1 完成**：
-
-1. §6.8 **P0+P1** 全部实现（官方非debug一个不少，真做不了的单测Skip写清平台原因）。  
-2. §6.9 中 **P0+P1** 用例全部通过。
-3. L2 度量与 Token 断言通过（§6.2 关键数字）。  
-4. L3 showcase大图+官网并排验收通过（控件可见时必需，见§6.1）。
-5. **示例程序** [`examples/ui_polish_gallery`](../../examples/ui_polish_gallery)：Divider 页覆盖 horizontal / with-text / size / plain / vertical / variant；style-class 仅示意。  
-6. `coverage.go` Notes：P0+P1 已对齐 `docs/antd/divider.md` §6；P1 显式列出。  
+1. §6.3 的 12 个官方参数全部有 Go 字段、默认值与单测（12/12）。
+2. §6.4 无状态声明成立：无状态位、`DirtyClassOf=DirtyNone`、无 StateResolver；绑定契约五件齐。
+3. §6.6 Token 值全部有单测（浅色默认；三主题按确认方案）。
+4. §6.8 P0+P1 全部实现；8 个非 debug demo 进真窗，debug 不进。
+5. 三证据齐：逻辑探针全绿 + 像素断言全绿 + 双后端 Golden `0.0000%`；调大小回 1200×800。
+6. 真窗按 KIT_WINDOW_STANDARD：白底整窗、无壳、官网页四件套、retained、文字挂 face、滚动视口。
+7. 人工看过真窗并签字；PROGRESS.md 对应行更新为 🟩，签字后改 ✅ 并记验证 commit。
 
 ---
 
-**本章用法**：实现 `ui/kit` Divider 时以 **§6 为需求与验收**；§1–§3 为 antd 能力全集；§6.8 为范围定义（无裁剪）。细度样板见 [Button §6](./button.md#6-11-产品需求增量gpui-验收规格)。
-
-**本轮 §6 修订说明（相对批量模板）：**  
-- **§6.2**：按 antd `style/index.ts` 重写 margin 档（未设/large=24、medium=16、small=8）、标题字号 LG/plain、orientationMargin=0.05、vertical 0.9em；去掉无关 controlHeight/focus ring/圆角。  
-- **§6.3 / §6.4**：补 effective variant 规则、DIV-S* 细则、role=separator。  
-- **§6.5 / §6.6**：明确非交互、无 focus ring / disabled。  
-- **§6.7 / §6.8**：semantic / orientationMargin 深度 / 光学偏移 标 P1。  
-- **§6.9**：用例改为可断言的 L1/L2；style-class 深度 P1。  
-- **§6.10 / §6.11**：具体 Go API 与 rail/content 分层。
+**本章用法**：实现 `ui/kit/divider_*.go` 与 `examples/kit/divider/` 时以本章四表为准；§1–§3 是 antd 能力全集，§6.8 是范围定义（不裁剪）。

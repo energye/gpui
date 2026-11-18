@@ -1,0 +1,100 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+import "github.com/energye/gpui/ui/rendering"
+
+// Widget is the UI description marker. The framework dispatches by concrete
+// interface:
+//
+//	multiChildRenderWidget -> singleChildRenderWidget -> RenderWidget ->
+//	StatefulWidget -> StatelessWidget
+//
+// User components normally implement StatelessWidget (Build) or
+// StatefulWidget (CreateState); the built-in layout/widget constructors in
+// this package implement the render interfaces.
+type Widget interface{}
+
+// StatelessWidget builds a child widget from its configuration and the
+// current BuildContext.
+type StatelessWidget interface {
+	Widget
+	Build(ctx BuildContext) Widget
+}
+
+// StatefulWidget creates a State object that survives rebuilds.
+type StatefulWidget interface {
+	Widget
+	CreateState() State
+}
+
+// RenderWidget produces a render node directly. Built-in leaf widgets
+// (Text/Icon/...) implement it; user components normally use StatelessWidget.
+type RenderWidget interface {
+	Widget
+	Render(ctx BuildContext) rendering.RenderObject
+}
+
+// Key identifies a widget across rebuilds. Elements are reused only when the
+// concrete widget type and the key match.
+type Key string
+
+// KeyedWidget carries a Key.
+type KeyedWidget interface {
+	Widget
+	WidgetKey() Key
+}
+
+// Stateless adapts a build function to a StatelessWidget.
+func Stateless(build func(ctx BuildContext) Widget) Widget {
+	return statelessFunc{build: build}
+}
+
+// Stateful adapts a state factory to a StatefulWidget.
+func Stateful(create func() State) Widget {
+	return statefulFunc{create: create}
+}
+
+type statelessFunc struct {
+	build func(ctx BuildContext) Widget
+}
+
+func (w statelessFunc) Build(ctx BuildContext) Widget {
+	if w.build == nil {
+		return nil
+	}
+	return w.build(ctx)
+}
+
+type statefulFunc struct {
+	create func() State
+}
+
+func (w statefulFunc) CreateState() State {
+	if w.create == nil {
+		return nil
+	}
+	return w.create()
+}
+
+// singleChildRenderWidget is a built-in container that wraps one child.
+type singleChildRenderWidget interface {
+	Widget
+	childWidget() Widget
+	renderWithChild(ctx BuildContext, child rendering.RenderObject) rendering.RenderObject
+}
+
+// multiChildRenderWidget is a built-in container that wraps many children.
+type multiChildRenderWidget interface {
+	Widget
+	childWidgets() []Widget
+	renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject
+}

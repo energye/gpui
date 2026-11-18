@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/energye/gpui/render"
+	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/scheduler"
@@ -45,7 +45,7 @@ type AnimatedImageInstance struct {
 
 	mu      sync.Mutex
 	node    *rendering.RenderImage // 渲染节点（显示与解码器所有权都在它那）
-	anim    *render.AnimatedImage  // 解码器元数据的只读引用（显示归 node）
+	anim    *prim.AnimatedImage    // 解码器元数据的只读引用（显示归 node）
 	elapsed float64                // 当前帧已播秒数（倍速归一后）
 	idx     int                    // 时间轴当前帧（已请求推进的帧；显示帧滞后到 Paint 才跟上）
 	rounds  int                    // 已完成的整轮数（对照容器的额外播放数）
@@ -55,7 +55,7 @@ type AnimatedImageInstance struct {
 
 // newAnimatedImageInstance 建状态机；解码器交给渲染节点接管（所有权），本实例
 // 只留一个元数据只读引用。props 的尺寸已由 BuildAnimatedImage 回填为非零。
-func newAnimatedImageInstance(ctx ScopeCtx, anim *render.AnimatedImage, props AnimatedImageProps, node *rendering.RenderImage) *AnimatedImageInstance {
+func newAnimatedImageInstance(ctx ScopeCtx, anim *prim.AnimatedImage, props AnimatedImageProps, node *rendering.RenderImage) *AnimatedImageInstance {
 	return &AnimatedImageInstance{
 		props:   props,
 		ctx:     ctx.Normalize(),

@@ -37,6 +37,10 @@ type TextStyle struct {
 	Color    theme.Color
 	HasColor bool
 	LineMult float64
+	// Weight selects the font cut (0 = face default).
+	Weight text.FontWeight
+	// Family optionally selects a named font family (code blocks).
+	Family string
 }
 
 // Merge overlays child over parent: set child fields win, unset fields
@@ -52,6 +56,12 @@ func (c TextStyle) Merge(parent TextStyle) TextStyle {
 	}
 	if c.LineMult > 0 {
 		out.LineMult = c.LineMult
+	}
+	if c.Weight > 0 {
+		out.Weight = c.Weight
+	}
+	if c.Family != "" {
+		out.Family = c.Family
 	}
 	return out
 }
@@ -155,6 +165,12 @@ func NewLabel(p LabelProps) *rendering.RenderText {
 	}
 	if st.LineMult > 0 {
 		t.LineSpacing = st.LineMult
+	}
+	if st.Weight > 0 {
+		t.SetFontWeight(st.Weight)
+	}
+	if st.Family != "" {
+		_ = t.SetFontFamily(st.Family)
 	}
 	if p.ApproxW > 0 {
 		t.ApproxCharW = p.ApproxW

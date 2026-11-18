@@ -16,6 +16,7 @@ import (
 	"image"
 	"image/png"
 	"os"
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -67,6 +68,12 @@ type PipelineOptions struct {
 	// before Close. Use for AA/pixel verification windows: xwd reads the X11
 	// backing store, which can lag/diverge from the composited GPU content.
 	SnapshotPath string
+	// CloseRequested, when set, is consulted for EventCloseRequested
+	// before the loop quits. Return false to keep the window open
+	// (application-level close interception). EventClose (already
+	// destroyed) is never interceptable. nil keeps the historical
+	// behavior (close-requested quits the loop).
+	CloseRequested func() bool
 }
 
 // boundaryFrameSnap is the last paintPresentTree frame's boundary cache counters.
@@ -129,8 +136,9 @@ type PipelineApp struct {
 	// frames counts completed raster jobs (MaxFrames). presents counts only
 	// frames that actually hit the swapchain (idle plans present nothing), so
 	// fps/present metrics cannot hide a frozen window behind job completions.
-	frames  atomic.Int64
-	frameID atomic.Uint64
+	frames    atomic.Int64
+	schedules atomic.Int64
+	frameID   atomic.Uint64
 	// lastStats holds the last raster-thread dirty-layer stats (T2: written
 	// on raster, read on UI via LastRasterStats — guarded, never bare).
 	lastStatsMu sync.Mutex
@@ -934,6 +942,26 @@ func (a *PipelineApp) LayoutFlushCount() int64 {
 	return a.layoutFrames.Load()
 }
 
+// FrameCounters is a lock-free snapshot for acceptance/idle gates.
+type FrameCounters struct {
+	Frames    int64
+	Presents  int64
+	Schedules int64
+}
+
+// FrameCounters returns completed frames, swapchain presents, and frame
+// requests since Open. Callers compare two snapshots to measure an interval.
+func (a *PipelineApp) FrameCounters() FrameCounters {
+	if a == nil {
+		return FrameCounters{}
+	}
+	return FrameCounters{
+		Frames:    a.frames.Load(),
+		Presents:  a.presents.Load(),
+		Schedules: a.schedules.Load(),
+	}
+}
+
 // PresentCount returns presents that actually reached the swapchain (idle
 // plans present nothing and are excluded; the synchronous warm-up path counts
 // when it really presents). Use CompletedFrameID / frame_count for raster jobs.
@@ -1018,6 +1046,19 @@ func cloneFrameBudget(shared *rendering.SaveLayerBudget) *rendering.SaveLayerBud
 func (a *PipelineApp) ScheduleFrame() {
 	if a == nil {
 		return
+	}
+	a.schedules.Add(1)
+	if os.Getenv("GPUI_FRAME_CAUSE") == "1" {
+		var pcs [6]uintptr
+		n := runtime.Callers(2, pcs[:])
+		frames := runtime.CallersFrames(pcs[:n])
+		for i := 0; i < 4; i++ {
+			f, more := frames.Next()
+			fmt.Fprintf(os.Stderr, "GPUI schedule[%d] %s:%d\n", i, f.Function, f.Line)
+			if !more {
+				break
+			}
+		}
 	}
 	flipped := a.sched.ScheduleFrame()
 	// Only a fresh idle→pending flip needs a cross-thread wake. Demand is a
@@ -1393,6 +1434,10 @@ func (a *PipelineApp) Run() error {
 			// frame scheduling); the rest goes through the router (dedicated
 			// paths for pointer/key/text/IME, OnEvent observer for window
 			// Move/Scale/Focus/StateChanged/Drop/Drag/Touch/Device/Stylus/Modifiers).
+			if os.Getenv("GPUI_FRAME_DBG") == "1" && (ev.Type == platform.EventPointer || ev.Type == platform.EventKey || ev.Type == platform.EventResize) {
+				fmt.Fprintf(os.Stderr, "GPUI input type=%v pointer=%v key=%d x=%.1f y=%.1f resize=%dx%d scale=%.3f\n",
+					ev.Type, ev.Pointer, ev.KeyCode, ev.X, ev.Y, ev.Width, ev.Height, ev.Scale)
+			}
 			if a.input != nil && (ev.Type == platform.EventPointer || ev.Type == platform.EventKey || ev.Type == platform.EventIME ||
 				ev.Type == platform.EventTouch || ev.Type == platform.EventStateChanged ||
 				ev.Type == platform.EventMove || ev.Type == platform.EventScale ||
@@ -1416,6 +1461,9 @@ func (a *PipelineApp) Run() error {
 			}
 			if a.opts.OnEvent != nil {
 				a.opts.OnEvent(ev)
+			}
+			if ev.Type == platform.EventCloseRequested && a.opts.CloseRequested != nil && !a.opts.CloseRequested() {
+				continue
 			}
 			if EventQuits(ev) {
 				a.quit.Store(true)
@@ -1644,13 +1692,26 @@ func (a *PipelineApp) Run() error {
 			force = true
 		}
 		compositeOnly := a.useRetained.Load() && !force && !a.inFullRecovery()
-		packetPath := a.useRetained.Load() && !a.inFullRecovery()
+		// Full recovery changes present policy (clear/damage), not the paint
+		// path. Keep building the retained packet during resize/recovery too:
+		// a packet-less live walk during recovery rasterizes text differently
+		// from the steady retained frame (the one-shot coarse-text frame).
+		packetPath := a.useRetained.Load()
 
 		t0 := time.Now()
 		frameID := a.frameID.Add(1)
 		scale = a.host.ScaleFactor()
 		if scale <= 0 {
 			scale = 1
+		}
+		if os.Getenv("GPUI_FRAME_DBG") == "1" {
+			tw, th, ts := 0, 0, 0.0
+			if a.target != nil {
+				tw, th = a.target.LogicalSize()
+				ts = a.target.Scale()
+			}
+			fmt.Fprintf(os.Stderr, "GPUI frame=%d host=%dx%d scale=%.3f force=%v comp=%v recovery=%v packet=%v target=%dx%d/%.3f full=%d\n",
+				frameID, w, h, scale, force, compositeOnly, a.inFullRecovery(), packetPath, tw, th, ts, a.forceFullPresent.Load())
 		}
 		// R3b compositing-bits flush (Flutter updateCompositingBits runs before
 		// paint): propagate needsCompositing bottom-up.

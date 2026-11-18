@@ -11,7 +11,7 @@
 package kit
 
 import (
-	"github.com/energye/gpui/render"
+	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
 )
 
@@ -33,7 +33,7 @@ type AnimatedImageBox struct {
 // props: 尺寸与倍速；尺寸零值用解码画布尺寸。
 //
 // 装配后第 0 帧在节点首个 Paint 期显示；播放从 Inst.Play() 开始（节奏归消费者）。
-func BuildAnimatedImage(ctx ScopeCtx, anim *render.AnimatedImage, props AnimatedImageProps) *AnimatedImageBox {
+func BuildAnimatedImage(ctx ScopeCtx, anim *prim.AnimatedImage, props AnimatedImageProps) *AnimatedImageBox {
 	node := rendering.NewRenderImage(props.Width, props.Height)
 	if anim != nil {
 		// 装图前先让节点拿到正确的画布尺寸（props 零值回填写回 props）。

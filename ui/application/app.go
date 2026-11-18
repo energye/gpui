@@ -37,6 +37,7 @@ import (
 	"time"
 
 	"github.com/energye/gpui/ui/embedder"
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/platform"
 	"github.com/energye/gpui/ui/rendering"
 )
@@ -69,7 +70,19 @@ type Config struct {
 	// OnEvent is called for each platform event (all windows) before
 	// default handling.
 	OnEvent func(ev platform.Event)
+
+	// OnReady runs once before the first window loop starts.
+	OnReady func(*App)
+	// OnExit runs once after all window loops exit (also when Run returns
+	// an error).
+	OnExit func(*App)
+	// OnError receives the first window-loop error and non-fatal window
+	// control failures (e.g. unsupported always-on-top).
+	OnError func(error)
 }
+
+// Point is a window position in logical screen pixels.
+type Point struct{ X, Y int }
 
 // WindowOptions configures one window.
 type WindowOptions struct {
@@ -82,6 +95,23 @@ type WindowOptions struct {
 	// Resizable controls whether the user can resize the window
 	// (min==max size hints when false). Pass true for resizable windows.
 	Resizable bool
+
+	// Position is the desired initial top-left (X11 only; Wayland cannot
+	// position windows). nil = window manager decides.
+	Position *Point
+	// MinWidth/MinHeight and MaxWidth/MaxHeight are logical-pixel size
+	// constraints (0 = unconstrained).
+	MinWidth, MinHeight int
+	MaxWidth, MaxHeight int
+	// Visible controls initial visibility. nil = visible (default).
+	Visible *bool
+	// Fullscreen requests a fullscreen window at creation.
+	Fullscreen bool
+	// Maximized requests a maximized window at creation.
+	Maximized bool
+	// AlwaysOnTop pins the window after creation. Unsupported platforms
+	// report through Config.OnError and keep the window open.
+	AlwaysOnTop bool
 }
 
 // App is the multi-window application shell.
@@ -114,6 +144,14 @@ func New(cfg Config) *App {
 		cfg.ClearR, cfg.ClearG, cfg.ClearB, cfg.ClearA = 0.10, 0.12, 0.16, 1
 	}
 	return &App{cfg: cfg}
+}
+
+// reportError forwards a non-fatal error to Config.OnError (nil-safe).
+func (a *App) reportError(err error) {
+	if err == nil || a == nil || a.cfg.OnError == nil {
+		return
+	}
+	a.cfg.OnError(err)
 }
 
 // Config returns the app configuration (immutable snapshot).
@@ -152,6 +190,10 @@ func (a *App) NewWindow(opts WindowOptions) (*Window, error) {
 		}
 		plat = platform.WrapHost(h)
 	} else {
+		var pos *platform.Point
+		if opts.Position != nil {
+			pos = &platform.Point{X: opts.Position.X, Y: opts.Position.Y}
+		}
 		p, err := platform.Open(platform.Options{
 			Width:       opts.Width,
 			Height:      opts.Height,
@@ -159,11 +201,29 @@ func (a *App) NewWindow(opts WindowOptions) (*Window, error) {
 			Backend:     a.cfg.Backend,
 			Decorations: opts.Decorations,
 			Resizable:   opts.Resizable,
+			MinWidth:    opts.MinWidth,
+			MinHeight:   opts.MinHeight,
+			MaxWidth:    opts.MaxWidth,
+			MaxHeight:   opts.MaxHeight,
+			Position:    pos,
+			Visible:     opts.Visible,
+			Fullscreen:  opts.Fullscreen,
+			Maximized:   opts.Maximized,
 		})
 		if err != nil {
 			return nil, fmt.Errorf("application: open window: %w", err)
 		}
 		plat = p
+	}
+
+	if opts.AlwaysOnTop {
+		if ctl := plat.Controls(); ctl != nil {
+			if err := ctl.SetAlwaysOnTop(true); err != nil {
+				a.reportError(fmt.Errorf("application: always-on-top: %w", err))
+			}
+		} else {
+			a.reportError(fmt.Errorf("application: always-on-top: %w", platform.ErrUnsupported))
+		}
 	}
 
 	a.mu.Lock()
@@ -244,6 +304,14 @@ func (a *App) Run() error {
 	}
 	a.running = true
 	a.mu.Unlock()
+	defer func() {
+		if a.cfg.OnExit != nil {
+			a.cfg.OnExit(a)
+		}
+	}()
+	if a.cfg.OnReady != nil {
+		a.cfg.OnReady(a)
+	}
 
 	// Drive initial plus late-registered windows until none remain alive.
 	// Each loop runs on its own goroutine; every exit wakes this waiter,
@@ -316,12 +384,20 @@ func (a *App) runWindow(w *Window) {
 	// The loop is done: drop this window's own surface/frame resources
 	// now (snapshot already saved inside pipe.Run before it returned).
 	w.Close()
+	// Main-window exit (close, RunFor, error) ends the whole app: secondary
+	// windows must not stay mapped after the main window is gone.
+	if w.main {
+		a.Quit()
+	}
 	if err != nil {
+		var report error
 		a.errMu.Lock()
 		if a.firstErr == nil {
 			a.firstErr = fmt.Errorf("window %q: %w", title, err)
+			report = a.firstErr
 		}
 		a.errMu.Unlock()
+		a.reportError(report)
 	}
 	a.mu.Lock()
 	a.active--
@@ -380,6 +456,20 @@ func (a *App) Running() bool {
 	return a.running
 }
 
+// Post queues fn to run on the UI thread of the first open window. Safe
+// from any goroutine; dropped when no window is open.
+func (a *App) Post(fn func()) {
+	if a == nil || fn == nil {
+		return
+	}
+	for _, w := range a.Windows() {
+		if w != nil && !w.Closed() {
+			w.Post(fn)
+			return
+		}
+	}
+}
+
 // Quit requests all windows to exit their event loops. Safe to call from any
 // goroutine (e.g. an event handler). Idempotent.
 func (a *App) Quit() {
@@ -431,8 +521,22 @@ type Window struct {
 	// started marks a loop started at least once since Run began
 	// (guarded by App.mu; touched with Window.mu held).
 	started bool
-	// onEvent is the per-window event observer (guarded by Window.mu).
+	// onEvent is the per-window raw event observer (guarded by Window.mu).
 	onEvent func(ev platform.Event)
+	// onCloseRequested decides whether a close request may proceed
+	// (nil = allow). Returning false keeps the window open.
+	onCloseRequested func() bool
+	// Common per-window callbacks (guarded by Window.mu).
+	onResize  func(width, height float64)
+	onScale   func(scale float64)
+	onKey     func(input.KeyEvent)
+	onPointer func(input.PointerEvent)
+	// posted holds UI-thread functions queued by Post; drained at the top
+	// of every event dispatch (guarded by Window.mu).
+	posted []func()
+	// inputWrapped marks the router observers as installed so SetInput is
+	// idempotent for the same router.
+	inputWrapped bool
 }
 
 // Main reports whether this is the first (main) window.
@@ -472,12 +576,23 @@ func (w *Window) Clipboard() platform.Clipboard {
 	return w.plat.Clipboard()
 }
 
-// Options returns the window creation options.
+// Options returns a copy of the window creation options.
 func (w *Window) Options() WindowOptions {
 	if w == nil {
 		return WindowOptions{}
 	}
-	return w.opts
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	opts := w.opts
+	if opts.Position != nil {
+		p := *opts.Position
+		opts.Position = &p
+	}
+	if opts.Visible != nil {
+		v := *opts.Visible
+		opts.Visible = &v
+	}
+	return opts
 }
 
 // SetRoot attaches the render-object tree (kit content) to the window and
@@ -498,48 +613,71 @@ func (w *Window) SetRoot(root rendering.RenderObject) error {
 	w.root = root
 	cfg := w.app.cfg
 	w.pipe = embedder.NewPipelineAppWithPhase(w.plat.Host(), root, w.phaseSeq, embedder.PipelineOptions{
-		ClearR:       cfg.ClearR,
-		ClearG:       cfg.ClearG,
-		ClearB:       cfg.ClearB,
-		ClearA:       cfg.ClearA,
-		WarmUp:       cfg.WarmUp,
-		MaxFrames:    cfg.MaxFrames,
-		RunFor:       cfg.RunFor,
-		Input:        w.input,
-		IME:          w.plat.IME(),
-		SnapshotPath: cfg.SnapshotPath,
-		OnEvent: func(ev platform.Event) {
-			if cfg.OnEvent != nil {
-				cfg.OnEvent(ev)
-			}
-			w.mu.Lock()
-			fn := w.onEvent
-			w.mu.Unlock()
-			if fn != nil {
-				fn(ev)
-			}
-			// Main window close (requested or destroyed) → quit the whole app.
-			if embedder.EventQuits(ev) && w.main {
-				w.app.Quit()
-			}
-		},
+		ClearR:         cfg.ClearR,
+		ClearG:         cfg.ClearG,
+		ClearB:         cfg.ClearB,
+		ClearA:         cfg.ClearA,
+		WarmUp:         cfg.WarmUp,
+		MaxFrames:      cfg.MaxFrames,
+		RunFor:         cfg.RunFor,
+		Input:          w.input,
+		IME:            w.plat.IME(),
+		SnapshotPath:   cfg.SnapshotPath,
+		CloseRequested: w.allowClose,
+		OnEvent:        w.dispatchPlatformEvent,
 	})
 	return nil
 }
 
-// Call before
-// SetRoot so the pipeline is wired with it. The router's hit-test is bound
-// to this window's HitTestPointer automatically by NewPipelineApp.
+// Root returns the render root attached by SetRoot (nil before SetRoot or
+// after Close).
+func (w *Window) Root() rendering.RenderObject {
+	if w == nil {
+		return nil
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.root
+}
+
+// SetInput installs the per-window input router. Call before SetRoot so the
+// pipeline is wired with it; the router's hit-test is bound to this window's
+// HitTestPointer automatically by NewPipelineApp. OnKey/OnPointer observers
+// registered on the window are chained after any existing router callback.
 func (w *Window) SetInput(r *embedder.InputRouter) {
 	if w == nil {
 		return
 	}
 	w.mu.Lock()
-	defer w.mu.Unlock()
+	if w.input == r && w.inputWrapped {
+		w.mu.Unlock()
+		return
+	}
 	if w.pipe != nil {
 		w.pipe.SetInputRouter(r)
 	}
 	w.input = r
+	w.mu.Unlock()
+	if r == nil {
+		return
+	}
+	prevKey := r.OnKey
+	r.OnKey = func(ev input.KeyEvent) {
+		if prevKey != nil {
+			prevKey(ev)
+		}
+		w.emitKey(ev)
+	}
+	prevPointer := r.OnPointer
+	r.OnPointer = func(ev input.PointerEvent, target rendering.RenderObject) {
+		if prevPointer != nil {
+			prevPointer(ev, target)
+		}
+		w.emitPointer(ev)
+	}
+	w.mu.Lock()
+	w.inputWrapped = true
+	w.mu.Unlock()
 }
 
 // ScheduleFrame requests a frame on this window.
@@ -581,6 +719,445 @@ func (w *Window) SetEventObserver(fn func(ev platform.Event)) {
 	w.onEvent = fn
 }
 
+// OnEvent installs a raw per-window event observer. It is the same hook as
+// SetEventObserver (kept for the Flutter-style Window.OnEvent spelling).
+func (w *Window) OnEvent(fn func(ev platform.Event)) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	w.onEvent = fn
+	w.mu.Unlock()
+}
+
+// OnCloseRequested installs the close-request gate. Returning false keeps
+// the window open (the platform close request is ignored); nil allows close.
+// The callback runs on the window's UI thread.
+func (w *Window) OnCloseRequested(fn func() bool) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	w.onCloseRequested = fn
+	w.mu.Unlock()
+}
+
+// OnResize installs a client-area resize callback (logical pixels).
+func (w *Window) OnResize(fn func(width, height float64)) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	w.onResize = fn
+	w.mu.Unlock()
+}
+
+// OnScale installs a device-pixel-ratio change callback.
+func (w *Window) OnScale(fn func(scale float64)) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	w.onScale = fn
+	w.mu.Unlock()
+}
+
+// OnKey installs a key observer. With an InputRouter attached the callback
+// is chained after the router's own OnKey; without one it receives the raw
+// platform key events.
+func (w *Window) OnKey(fn func(input.KeyEvent)) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	w.onKey = fn
+	w.mu.Unlock()
+}
+
+// OnPointer installs a pointer observer. With an InputRouter attached the
+// callback is chained after the router's own OnPointer.
+func (w *Window) OnPointer(fn func(input.PointerEvent)) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	w.onPointer = fn
+	w.mu.Unlock()
+}
+
+// Post queues fn to run on this window's UI thread. Safe from any goroutine;
+// it wakes the event loop. The queue is drained at the top of the next event
+// dispatch, in FIFO order.
+func (w *Window) Post(fn func()) {
+	if w == nil || fn == nil {
+		return
+	}
+	w.mu.Lock()
+	w.posted = append(w.posted, fn)
+	host := w.Host()
+	w.mu.Unlock()
+	if host != nil {
+		host.WakeUp()
+	}
+}
+
+// Invalidate requests a repaint on the next frame (thread-safe).
+func (w *Window) Invalidate() {
+	w.ScheduleFrame()
+}
+
+// allowClose is the PipelineOptions.CloseRequested gate: exactly one call
+// per platform close request, outside the window lock.
+func (w *Window) allowClose() bool {
+	if w == nil {
+		return true
+	}
+	w.mu.Lock()
+	fn := w.onCloseRequested
+	w.mu.Unlock()
+	if fn == nil {
+		return true
+	}
+	return fn()
+}
+
+// dispatchPlatformEvent is the single per-window event entry: drain posted
+// work, run the App-wide + window observers, then the typed callbacks.
+func (w *Window) dispatchPlatformEvent(ev platform.Event) {
+	if w == nil {
+		return
+	}
+	w.drainPosted()
+	if w.app != nil && w.app.cfg.OnEvent != nil {
+		w.app.cfg.OnEvent(ev)
+	}
+	w.mu.Lock()
+	raw := w.onEvent
+	onResize := w.onResize
+	onScale := w.onScale
+	onKey := w.onKey
+	onPointer := w.onPointer
+	hasInput := w.input != nil
+	w.mu.Unlock()
+	if raw != nil {
+		raw(ev)
+	}
+	switch ev.Type {
+	case platform.EventResize:
+		if onResize != nil && ev.Width > 0 && ev.Height > 0 {
+			onResize(float64(ev.Width), float64(ev.Height))
+		}
+	case platform.EventScale:
+		scale := ev.Scale
+		if scale <= 0 {
+			if h := w.Host(); h != nil {
+				scale = h.ScaleFactor()
+			}
+		}
+		if onScale != nil && scale > 0 {
+			onScale(scale)
+		}
+	case platform.EventKey:
+		if !hasInput && onKey != nil {
+			onKey(input.FromPlatform(ev, input.Modifiers{}).Key)
+		}
+	case platform.EventPointer:
+		if !hasInput && onPointer != nil {
+			onPointer(input.FromPlatform(ev, input.Modifiers{}).Pointer)
+		}
+	case platform.EventClose:
+		// Already destroyed; cannot be intercepted. A main-window close ends
+		// the app (secondary windows must not stay mapped).
+		if w.main && w.app != nil {
+			w.app.Quit()
+		}
+	case platform.EventCloseRequested:
+		// Allow/deny is decided by allowClose through PipelineOptions
+		// (exactly one call); this observer path must not quit on its own.
+	}
+}
+
+func (w *Window) emitKey(ev input.KeyEvent) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	fn := w.onKey
+	w.mu.Unlock()
+	if fn != nil {
+		fn(ev)
+	}
+}
+
+func (w *Window) emitPointer(ev input.PointerEvent) {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	fn := w.onPointer
+	w.mu.Unlock()
+	if fn != nil {
+		fn(ev)
+	}
+}
+
+func (w *Window) drainPosted() {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	posted := w.posted
+	w.posted = nil
+	w.mu.Unlock()
+	for _, fn := range posted {
+		if fn != nil {
+			fn()
+		}
+	}
+}
+
+// controls returns the platform window-control SPI (nil = unsupported).
+func (w *Window) controls() platform.WindowController {
+	if w == nil || w.plat == nil {
+		return nil
+	}
+	return w.plat.Controls()
+}
+
+// ---- common window controls (nil-safe; unsupported = no-op or ErrUnsupported) ----
+
+// SetTitle updates the window title.
+func (w *Window) SetTitle(title string) {
+	if w == nil {
+		return
+	}
+	if ctl := w.controls(); ctl != nil {
+		ctl.SetTitle(title)
+		return
+	}
+	w.mu.Lock()
+	w.opts.Title = title
+	w.mu.Unlock()
+}
+
+// Title returns the current window title.
+func (w *Window) Title() string {
+	if w == nil {
+		return ""
+	}
+	if ctl := w.controls(); ctl != nil {
+		return ctl.Title()
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.opts.Title
+}
+
+// SetSize requests a client-area size in logical pixels.
+func (w *Window) SetSize(width, height int) {
+	if ctl := w.controls(); ctl != nil {
+		ctl.SetSize(width, height)
+	}
+}
+
+// Size returns the client-area size in logical pixels.
+func (w *Window) Size() (width, height int) {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.Size()
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.opts.Width, w.opts.Height
+}
+
+// SetMinSize sets the minimum client-area size (0 = unconstrained).
+func (w *Window) SetMinSize(width, height int) {
+	if ctl := w.controls(); ctl != nil {
+		ctl.SetMinSize(width, height)
+	}
+}
+
+// SetMaxSize sets the maximum client-area size (0 = unconstrained).
+func (w *Window) SetMaxSize(width, height int) {
+	if ctl := w.controls(); ctl != nil {
+		ctl.SetMaxSize(width, height)
+	}
+}
+
+// SetResizable toggles user resizing.
+func (w *Window) SetResizable(resizable bool) {
+	if ctl := w.controls(); ctl != nil {
+		ctl.SetResizable(resizable)
+	}
+}
+
+// IsResizable reports the effective resizable state.
+func (w *Window) IsResizable() bool {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.IsResizable()
+	}
+	return false
+}
+
+// SetDecorations toggles system/title-bar chrome (Wayland may reject it).
+func (w *Window) SetDecorations(decorated bool) error {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.SetDecorations(decorated)
+	}
+	return platform.ErrUnsupported
+}
+
+// IsDecorated reports the effective decoration state.
+func (w *Window) IsDecorated() bool {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.IsDecorated()
+	}
+	return false
+}
+
+// Position returns the client-area top-left in screen coordinates.
+func (w *Window) Position() (x, y int, ok bool) {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.Position()
+	}
+	return 0, 0, false
+}
+
+// SetPosition moves the window (X11; Wayland returns ErrUnsupported).
+func (w *Window) SetPosition(x, y int) error {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.SetPosition(x, y)
+	}
+	return platform.ErrUnsupported
+}
+
+// Minimize iconifies the window.
+func (w *Window) Minimize() {
+	if ctl := w.controls(); ctl != nil {
+		ctl.Minimize()
+	}
+}
+
+// IsMinimized reports the minimized state.
+func (w *Window) IsMinimized() bool {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.IsMinimized()
+	}
+	return false
+}
+
+// Maximize maximizes the window.
+func (w *Window) Maximize() {
+	if ctl := w.controls(); ctl != nil {
+		ctl.Maximize()
+	}
+}
+
+// Unmaximize restores a maximized window.
+func (w *Window) Unmaximize() {
+	if ctl := w.controls(); ctl != nil {
+		ctl.Unmaximize()
+	}
+}
+
+// IsMaximized reports the maximized state.
+func (w *Window) IsMaximized() bool {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.IsMaximized()
+	}
+	return false
+}
+
+// SetFullscreen enters or exits fullscreen.
+func (w *Window) SetFullscreen(fullscreen bool) {
+	if ctl := w.controls(); ctl != nil {
+		ctl.SetFullscreen(fullscreen)
+	}
+}
+
+// IsFullscreen reports the fullscreen state.
+func (w *Window) IsFullscreen() bool {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.IsFullscreen()
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.opts.Fullscreen
+}
+
+// Show maps the window.
+func (w *Window) Show() error {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.Show()
+	}
+	return platform.ErrUnsupported
+}
+
+// Hide unmaps the window.
+func (w *Window) Hide() error {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.Hide()
+	}
+	return platform.ErrUnsupported
+}
+
+// IsVisible reports the mapped state.
+func (w *Window) IsVisible() bool {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.IsVisible()
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.opts.Visible == nil || *w.opts.Visible
+}
+
+// Focus requests keyboard focus.
+func (w *Window) Focus() error {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.Focus()
+	}
+	return platform.ErrUnsupported
+}
+
+// IsFocused reports keyboard focus.
+func (w *Window) IsFocused() bool {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.IsFocused()
+	}
+	return false
+}
+
+// SetAlwaysOnTop pins the window above others.
+func (w *Window) SetAlwaysOnTop(on bool) error {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.SetAlwaysOnTop(on)
+	}
+	return platform.ErrUnsupported
+}
+
+// RequestMove starts an interactive window move (frameless windows).
+func (w *Window) RequestMove() error {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.RequestMove()
+	}
+	return platform.ErrUnsupported
+}
+
+// RequestResize starts an interactive edge resize (frameless windows).
+func (w *Window) RequestResize(edge platform.WindowEdge) error {
+	if ctl := w.controls(); ctl != nil {
+		return ctl.RequestResize(edge)
+	}
+	return platform.ErrUnsupported
+}
+
+// SetCursor changes the pointer cursor for the window.
+func (w *Window) SetCursor(cursor platform.Cursor) {
+	if ctl := w.controls(); ctl != nil {
+		ctl.SetCursor(cursor)
+	}
+}
+
 // Close tears this window down: rendering pipeline (GPU present target)
 // first, then the native platform window. Idempotent. The window stays
 // registered (never resurrected, never double freed), but its heavy
@@ -602,6 +1179,12 @@ func (w *Window) Close() {
 	w.root = nil
 	w.input = nil
 	w.onEvent = nil
+	w.onCloseRequested = nil
+	w.onResize = nil
+	w.onScale = nil
+	w.onKey = nil
+	w.onPointer = nil
+	w.posted = nil
 	w.mu.Unlock()
 
 	if pipe != nil {

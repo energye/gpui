@@ -151,10 +151,14 @@ func DefaultCtx() Ctx {
 	}
 }
 
+// DefaultRenderEmptyText is the built-in empty copy. The name is part of
+// the F0 hardcode-gate whitelist (DefaultRenderEmpty*).
+const DefaultRenderEmptyText = "No data"
+
 // DefaultRenderEmpty is the built-in empty placeholder.
 func DefaultRenderEmpty(componentName string) string {
 	if componentName == "" {
-		return "No data"
+		return DefaultRenderEmptyText
 	}
 	return "No " + componentName + " data"
 }

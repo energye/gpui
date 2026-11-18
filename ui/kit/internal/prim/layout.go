@@ -201,16 +201,14 @@ func (o Offstage) HitEnabled() bool { return !o.Hidden }
 
 // ---- Flex: Row / Column / Expanded / Flexible / Spacer ----
 
-// FlexSpec is one flex child. FixedW/FixedH carry the measured natural
-// size of a non-flex child; Flex > 0 shares leftover main space; Tight
-// mirrors Expanded (must fill share) versus Flexible (may be smaller);
-// IsSpacer marks empty space with no content.
-type FlexSpec struct {
-	FixedW, FixedH float64
-	Flex           int
-	Tight          bool
-	IsSpacer       bool
-}
+// FlexSpec is one flex child (rendering layout vocabulary).
+type FlexSpec = rendering.FlexSpec
+
+// FlexPlacement is the computed geometry of one flex child.
+type FlexPlacement = rendering.FlexPlacement
+
+// FlexResult is the full flex geometry: outer size plus per-child boxes.
+type FlexResult = rendering.FlexResult
 
 // FixedSpec wraps a measured child with no flex factor.
 func FixedSpec(w, h float64) FlexSpec { return FlexSpec{FixedW: w, FixedH: h} }
@@ -239,223 +237,88 @@ func SpacerSpec(flex int) FlexSpec {
 	return FlexSpec{Flex: flex, Tight: true, IsSpacer: true}
 }
 
-// FlexPlacement is the computed geometry of one flex child.
-type FlexPlacement struct {
-	W, H float64
-	X, Y float64
-}
-
-// FlexResult is the full flex geometry: outer size plus per-child boxes.
-type FlexResult struct {
-	Outer rendering.Size
-	Boxes []FlexPlacement
-}
-
-// FlexLayout computes Row (horizontal=true) or Column geometry.
-// mainMax/crossMax come from the parent constraints; spacing arrives
-// from theme; dir mirrors Ctx.Dir for Row RTL.
+// FlexLayout computes Row (horizontal=true) or Column geometry. The
+// algorithm lives in ui/rendering so RenderFlex shares the exact same math.
 func FlexLayout(horizontal bool, mainMax, crossMax, spacing float64, dir Direction, cross CrossAlign, items []FlexSpec) FlexResult {
-	if spacing < 0 {
-		spacing = 0
-	}
-	if mainMax >= rendering.Unbounded/2 {
-		mainMax = 1e9
-	}
-	bounded := mainMax < 1e9/2
-	n := len(items)
-	sizes := make([]FlexPlacement, n)
-	// Fixed pass.
-	var usedMain float64
-	var totalFlex float64
-	isFlex := make([]bool, n)
-	for i, it := range items {
-		if it.Flex > 0 {
-			isFlex[i] = true
-			totalFlex += float64(it.Flex)
-			continue
-		}
-		if horizontal {
-			sizes[i] = FlexPlacement{W: it.FixedW, H: it.FixedH}
-			usedMain += it.FixedW
-		} else {
-			sizes[i] = FlexPlacement{W: it.FixedW, H: it.FixedH}
-			usedMain += it.FixedH
-		}
-	}
-	gaps := 0.0
-	if n > 1 {
-		gaps = spacing * float64(n-1)
-	}
-	leftover := 0.0
-	if bounded {
-		leftover = mainMax - usedMain - gaps
-		if leftover < 0 {
-			leftover = 0
-		}
-	}
-	for i, it := range items {
-		if !isFlex[i] {
-			continue
-		}
-		share := 0.0
-		if totalFlex > 0 {
-			share = leftover * float64(it.Flex) / totalFlex
-		}
-		if horizontal {
-			sizes[i].W = share
-			if !it.IsSpacer {
-				sizes[i].H = 0
-			}
-		} else {
-			sizes[i].H = share
-			if !it.IsSpacer {
-				sizes[i].W = 0
-			}
-		}
-	}
-	// Cross extent is the max child cross (callers stretch when asked).
-	crossUsed := 0.0
-	for i, it := range items {
-		if isFlex[i] && !it.IsSpacer {
-			continue
-		}
-		c := it.FixedH
-		if horizontal {
-			c = it.FixedH
-		} else {
-			c = it.FixedW
-		}
-		_ = i
-		if c > crossUsed {
-			crossUsed = c
-		}
-	}
-	if cross == CrossStretch && crossMax < rendering.Unbounded/2 {
-		crossUsed = crossMax
-	}
-	// Outer: bounded main fills max, else wrap content.
-	mainUsed := gaps
-	for i, it := range items {
-		if isFlex[i] {
-			if horizontal {
-				mainUsed += sizes[i].W
-			} else {
-				mainUsed += sizes[i].H
-			}
-		} else if horizontal {
-			mainUsed += it.FixedW
-		} else {
-			mainUsed += it.FixedH
-		}
-	}
-	var outer rendering.Size
-	if horizontal {
-		w := mainUsed
-		if bounded {
-			w = mainMax
-		}
-		outer = rendering.Size{Width: w, Height: crossUsed}
-	} else {
-		h := mainUsed
-		if bounded {
-			h = mainMax
-		}
-		outer = rendering.Size{Width: crossUsed, Height: h}
-	}
-	// Positions; Row mirrors under RTL.
-	order := make([]int, n)
-	for i := range order {
-		order[i] = i
-	}
-	if horizontal && dir == DirRTL {
-		for i, j := 0, n-1; i < j; i, j = i+1, j-1 {
-			order[i], order[j] = order[j], order[i]
-		}
-	}
-	cursor := 0.0
-	crossExtent := outer.Height
-	if !horizontal {
-		crossExtent = outer.Width
-	}
-	for _, oi := range order {
-		if horizontal {
-			sizes[oi].X = cursor
-			sizes[oi].Y = crossOffset(cross, crossExtent, sizes[oi].H)
-			cursor += sizes[oi].W + spacing
-		} else {
-			sizes[oi].Y = cursor
-			sizes[oi].X = crossOffset(cross, crossExtent, sizes[oi].W)
-			cursor += sizes[oi].H + spacing
-		}
-	}
-	return FlexResult{Outer: outer, Boxes: sizes}
+	return rendering.ComputeFlexLayout(horizontal, mainMax, crossMax, spacing, dir == DirRTL, flexAlignOf(cross), items)
 }
 
-func crossOffset(cross CrossAlign, extent, child float64) float64 {
-	if cross == CrossCenter && extent > child {
-		return (extent - child) / 2
+func flexAlignOf(c CrossAlign) rendering.FlexAlign {
+	switch c {
+	case CrossCenter:
+		return rendering.FlexAlignCenter
+	case CrossStretch:
+		return rendering.FlexAlignStretch
+	default:
+		return rendering.FlexAlignStart
 	}
-	return 0
 }
 
 // ---- Stack / Positioned / IndexedStack ----
 
-// StackSpec is one stack layer. Positioned layers carry explicit offsets
-// and optional sizes (<= 0 wraps content); others stack at origin.
-type StackSpec struct {
-	W, H       float64 // measured content size
-	Positioned bool
-	X, Y       float64
-	Width      float64
-	Height     float64
-}
+// StackSpec is one stack layer (rendering layout vocabulary).
+type StackSpec = rendering.StackSpec
+
+// StackResult is the stack outer size plus per-layer offsets.
+type StackResult = rendering.StackResult
 
 // StackedSpec wraps a normal layer at origin.
-func StackedSpec(w, h float64) StackSpec { return StackSpec{W: w, H: h} }
+func StackedSpec(w, h float64) StackSpec { return rendering.StackedSpec(w, h) }
 
 // PositionedSpec wraps a layer with explicit offsets and optional size.
 func PositionedSpec(w, h, x, y, pw, ph float64) StackSpec {
-	return StackSpec{W: w, H: h, Positioned: true, X: x, Y: y, Width: pw, Height: ph}
+	return rendering.PositionedSpec(w, h, x, y, pw, ph)
 }
 
-// StackResult is the stack outer size plus per-layer offsets.
-type StackResult struct {
-	Outer rendering.Size
-	Boxes []FlexPlacement
-}
-
-// StackLayout sizes to the largest non-positioned layer; positioned
-// layers keep their offsets.
+// StackLayout sizes to the largest non-positioned layer; positioned layers
+// keep their offsets. The algorithm lives in ui/rendering.
 func StackLayout(parent rendering.Constraints, layers []StackSpec) StackResult {
-	var maxW, maxH float64
-	for _, l := range layers {
-		if l.Positioned {
-			continue
-		}
-		if l.W > maxW {
-			maxW = l.W
-		}
-		if l.H > maxH {
-			maxH = l.H
-		}
+	return rendering.ComputeStackLayout(parent, layers)
+}
+
+// StackChild is one layer for NewStackBox.
+type StackChild = rendering.StackItem
+
+// EdgeInsets is a four-side logical-pixel padding.
+type EdgeInsets = rendering.Insets
+
+// NewFlexBox builds a Row/Column container; the layout math is the one
+// FlexLayout exposes (single implementation in ui/rendering).
+func NewFlexBox(horizontal bool, spacing float64, cross CrossAlign, dir Direction, children []rendering.RenderObject) *rendering.RenderFlex {
+	return newFlexBox(horizontal, spacing, cross, dir, children, false)
+}
+
+// NewFlexBoxMin is NewFlexBox with MainAxisSize.min (shrink to content).
+func NewFlexBoxMin(horizontal bool, spacing float64, cross CrossAlign, dir Direction, children []rendering.RenderObject) *rendering.RenderFlex {
+	return newFlexBox(horizontal, spacing, cross, dir, children, true)
+}
+
+// FlexItem is one render flex child (fixed or flex share).
+type FlexItem = rendering.FlexItem
+
+// NewFlexBoxItems builds a flex container with explicit flex shares.
+func NewFlexBoxItems(horizontal bool, spacing float64, cross CrossAlign, dir Direction, items []FlexItem) *rendering.RenderFlex {
+	return rendering.NewRenderFlex(horizontal, spacing, flexAlignOf(cross), dir == DirRTL, items)
+}
+
+func newFlexBox(horizontal bool, spacing float64, cross CrossAlign, dir Direction, children []rendering.RenderObject, mainMin bool) *rendering.RenderFlex {
+	items := make([]rendering.FlexItem, len(children))
+	for i, ch := range children {
+		items[i] = rendering.FlexItem{Child: ch}
 	}
-	outer := parent.Tighten(rendering.Size{Width: maxW, Height: maxH})
-	boxes := make([]FlexPlacement, len(layers))
-	for i, l := range layers {
-		if !l.Positioned {
-			boxes[i] = FlexPlacement{W: l.W, H: l.H}
-			continue
-		}
-		w, h := l.Width, l.Height
-		if w <= 0 {
-			w = l.W
-		}
-		if h <= 0 {
-			h = l.H
-		}
-		boxes[i] = FlexPlacement{W: w, H: h, X: l.X, Y: l.Y}
-	}
-	return StackResult{Outer: outer, Boxes: boxes}
+	f := rendering.NewRenderFlex(horizontal, spacing, flexAlignOf(cross), dir == DirRTL, items)
+	f.MainMin = mainMin
+	return f
+}
+
+// NewStackBox builds a Stack container.
+func NewStackBox(children []StackChild) *rendering.RenderStack {
+	return rendering.NewRenderStack(children)
+}
+
+// NewPaddingBox builds a four-side padding container.
+func NewPaddingBox(insets EdgeInsets, child rendering.RenderObject) *rendering.RenderPadding {
+	return rendering.NewRenderPadding(insets, child)
 }
 
 // IndexedOuter sizes an IndexedStack to the largest page.

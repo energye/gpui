@@ -130,6 +130,8 @@ type TypographyProps struct {
 	Keyboard  bool
 
 	Disabled bool
+	// Face overrides the app font; nil = use BuildContext.Face().
+	Face Face
 	// ActionsPlacement orders the operator row (default end).
 	ActionsPlacement TypographyActionsPlacement
 

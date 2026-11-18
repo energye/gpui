@@ -122,10 +122,13 @@ type Tokens struct {
 	// Borders and fills.
 	ColorBorder          Color
 	ColorBorderSecondary Color
-	ColorFill            Color
-	ColorFillSecondary   Color
-	ColorFillTertiary    Color
-	ColorFillQuaternary  Color
+	// ColorSplit is the antd alias for divider/split lines
+	// (getAlphaColor(colorBorderSecondary, colorBgContainer)).
+	ColorSplit          Color
+	ColorFill           Color
+	ColorFillSecondary  Color
+	ColorFillTertiary   Color
+	ColorFillQuaternary Color
 
 	// Primary #1677ff -> hover #4096ff active #0958d9.
 	ColorPrimaryHover   Color
@@ -292,6 +295,7 @@ func DefaultTokens() Tokens {
 
 		ColorBorder:          Hex("#d9d9d9"),
 		ColorBorderSecondary: Hex("#f0f0f0"),
+		ColorSplit:           RGBA(0, 0, 0, 0.06),
 		ColorFill:            RGBA(0, 0, 0, 0.15),
 		ColorFillSecondary:   RGBA(0, 0, 0, 0.06),
 		ColorFillTertiary:    RGBA(0, 0, 0, 0.04),

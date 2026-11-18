@@ -24,6 +24,7 @@ const (
 	RoleCheckbox   Role = "checkbox"
 	RoleSwitch     Role = "switch"
 	RoleDialog     Role = "dialog"
+	RoleSeparator  Role = "separator"
 	RoleNavigation Role = "navigation"
 	RoleGeneric    Role = "generic"
 )

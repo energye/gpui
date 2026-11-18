@@ -25,6 +25,9 @@ func BuildTypography(ctx scope.Ctx, p TypographyProps) (*TypographyInstance, *sc
 	res := ResolveTypography(c.Theme, p, disabled)
 
 	label := rendering.NewRenderText(p.Value)
+	if p.Face != nil {
+		label.SetFace(p.Face)
+	}
 	if st := res.TypographyLabelStyle(); st.FontSize > 0 {
 		label.SetFontSize(st.FontSize)
 		label.SetColor(st.Color.R, st.Color.G, st.Color.B, st.Color.A)
