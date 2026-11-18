@@ -558,14 +558,26 @@ func (w *Window) OnResize(fn func(width, height float64))
 
 ## 9. 示例迁移
 
+### 9.0 示例窗组成白名单（2026-11-18 起，硬）
+
+所有 `examples/kit/<name>` 组件示例窗按 [`KIT_WINDOW_STANDARD`](./KIT_WINDOW_STANDARD.md) 重设计：
+
+- 只允许出现当前被测组件；
+- 只允许基础布局/装饰容器：`Row`、`Column`、`Stack`、`Positioned`、`Padding`、`SizedBox`、`Center`、`DecoratedBox`；
+- 内容超出窗口时只加 `ScrollView`/`Viewport`；
+- 段标题/描述/Go 用法用基础 `Text`，不用其它文本组件；
+- 禁止其它组件参与包装、分组、提示、装饰或补位；
+- 示例只调当前组件公开 API；缺基础能力先补 `ui/kit`；
+- 存量示例窗全部按该白名单复审，旧「官网页形态/icon 样板」规则不再作为豁免依据。
+
 ### 9.1 顺序
 
 | 批次 | 示例 | 验收 |
 | --- | --- | --- |
 | S1 | `examples/kit/hello`（已建，只用 ui/kit + theme） | 单窗 `-auto-only` 5s 自退绿；default/dark 截图入 testdata；点击/主题/resize 人工过目（待签字） |
 | S2 | `examples/kit/divider`（按 KIT_WINDOW_STANDARD） | 8 段 + 探针 + 双后端 Golden 0.0000% |
-| S3 | `examples/kit/icon`、`typography` | 保留内容/门禁；只换创建壳与摆位；Golden 重播种人工过目 |
-| S4 | `examples/kit/f0-scope/layout/decor/content/interact/motion` | 同上；六窗回归全绿 |
+| S3 | `examples/kit/icon`、`typography` | 按 §9.0 白名单重设计；保留组件证据；Golden 重播种人工过目 |
+| S4 | `examples/kit/f0-scope/layout/decor/content/interact/motion` | 按 §9.0 白名单重设计；六窗回归全绿 |
 
 ### 9.2 迁移边界
 
