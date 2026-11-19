@@ -47,10 +47,13 @@ func ResolveIcon(seed theme.Tokens, p IconProps) IconResolved {
 	if main.A <= 0 {
 		if twoToneImplied {
 			gPrimary, _, _ := getTwoToneGlobals()
-			if g := parseIconColor(gPrimary); g.A > 0 {
-				main = g
-			} else {
-				main = parseIconColor("#333")
+			switch {
+			case parseIconColor(gPrimary).A > 0:
+				main = parseIconColor(gPrimary)
+			case seed.ColorPrimary.A > 0:
+				main = seed.ColorPrimary
+			default:
+				main = seed.ColorText
 			}
 		} else {
 			main = seed.ColorText
@@ -71,19 +74,14 @@ func ResolveIcon(seed theme.Tokens, p IconProps) IconResolved {
 		hasSecond = second.A > 0
 	}
 	if twoTone && !hasSecond && !p.TwoToneSet {
-		// No explicit pair: use global secondary when set, else official
-		// default '#E6E6E6' (never derive from near-black ColorText).
-		_, gSecond, gSet := getTwoToneGlobals()
-		if gSecond != "" {
+		// No explicit pair: honor an explicit global secondary, otherwise
+		// leave HasSecond false so prim derives generate(primary)[0]
+		// (icon.md §6.2.2) instead of a second hardcoded literal.
+		if _, gSecond, _ := getTwoToneGlobals(); gSecond != "" {
 			if s := parseIconColor(gSecond); s.A > 0 {
 				second, hasSecond = s, true
 			}
 		}
-		if !hasSecond && !gSet {
-			second, hasSecond = parseIconColor("#E6E6E6"), true
-		}
-		// When global was explicitly set to a single primary, leave
-		// HasSecond false so prim derives generate(primary)[0].
 	}
 	return IconResolved{Main: main, Secondary: second, HasSecond: hasSecond, TwoTone: twoTone, Size: size}
 }

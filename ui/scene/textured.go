@@ -121,6 +121,12 @@ type PictureTextureCache struct {
 	// EndFrame resets them serialized with the composite below.
 	FrameRerecord atomic.Int64
 	FrameSkip     atomic.Int64
+	// sliceBackdrop is the embedder-owned window clear color (SetSliceBackdrop)
+	// the damage-slice repaint writes before drawing layers (Flutter
+	// partial-repaint backdrop semantics). nil = unset (snapshot replays):
+	// the slice keeps the LoadOpLoad persistence semantics. Raster-thread
+	// confined like every other per-frame field on this cache.
+	sliceBackdrop *[4]float64
 	// Evictions is the cumulative count of entries dropped by the capacity
 	// LRU in evictForNew. Guarded by mu.
 	Evictions int64
@@ -633,39 +639,11 @@ func (c *PictureTextureCache) BeginFrame() {
 	c.stamp++ // advance the LRU clock once per composite frame
 	c.oversized = nil
 	c.refused = nil
-	if len(c.liveKeys) > 0 && c.dc != nil {
-		// P6 damage completeness: a cached layer that leaves the tree (or is
-		// replaced under a new cache key) leaves its last painted footprint on
-		// a persistent composite surface. The逐层事件 model emits no damage
-		// for a layer that is no longer drawn, so without this report the old
-		// pixels survive every later damage-scissored frame (ghost labels when
-		// a virtual list rebinds/repositions cards). Flutter's DiffContext
-		// covers layer removal via the prev-vs-current tree diff; mirror the
-		// same effect by reporting each gone entry's lastBlit once, then
-		// dropping hasBlit so the report is not repeated forever.
-		for id, e := range c.entries {
-			if e == nil || !e.hasBlit || e.lastBlit.Empty() {
-				if e != nil && os.Getenv("WR_GONE") == "1" {
-					if _, live := c.liveKeys[id]; !live && !e.bounds.Empty() {
-						fmt.Fprintf(os.Stderr, "GONE_SKIP key=%d hasBlit=%v lastBlit=%v bounds=%v recFrame=%d\n",
-							id, e.hasBlit, e.lastBlit, e.bounds, e.recordedIn)
-					}
-				}
-				continue
-			}
-			if _, ok := c.liveKeys[id]; ok {
-				continue
-			}
-			if os.Getenv("WR_GONE") == "1" {
-				fmt.Fprintf(os.Stderr, "GONE key=%d lastBlit=%v bounds=%v recFrame=%d\n",
-					id, e.lastBlit, e.bounds, e.recordedIn)
-			}
-			c.dc.TrackDamageRect(e.lastBlit)
-			e.hasBlit = false
-		}
-		// Sweep admission counts for layers that left the tree (no live
-		// info yet — e.g. unit tests compositing without SetLiveKeys —
-		// keeps everything: under-counting only delays admission).
+	if len(c.liveKeys) > 0 {
+		// O4 bookkeeping sweeps need no dc: admission counters and the
+		// diagnostics attribution map are pure per-key state. They used to
+		// sit inside the dc-gated block below, which skipped them entirely
+		// for dc-less caches (unit tests) and let dead keys grow forever.
 		for k := range c.stable {
 			if _, ok := c.liveKeys[k]; !ok {
 				delete(c.stable, k)
@@ -692,6 +670,37 @@ func (c *PictureTextureCache) BeginFrame() {
 				}
 			}
 			c.rerecordOrder = kept
+		}
+		if c.dc != nil {
+			// P6 damage completeness: a cached layer that leaves the tree (or is
+			// replaced under a new cache key) leaves its last painted footprint on
+			// a persistent composite surface. The逐层事件 model emits no damage
+			// for a layer that is no longer drawn, so without this report the old
+			// pixels survive every later damage-scissored frame (ghost labels when
+			// a virtual list rebinds/repositions cards). Flutter's DiffContext
+			// covers layer removal via the prev-vs-current tree diff; mirror the
+			// same effect by reporting each gone entry's lastBlit once, then
+			// dropping hasBlit so the report is not repeated forever.
+			for id, e := range c.entries {
+				if e == nil || !e.hasBlit || e.lastBlit.Empty() {
+					if e != nil && os.Getenv("WR_GONE") == "1" {
+						if _, live := c.liveKeys[id]; !live && !e.bounds.Empty() {
+							fmt.Fprintf(os.Stderr, "GONE_SKIP key=%d hasBlit=%v lastBlit=%v bounds=%v recFrame=%d\n",
+								id, e.hasBlit, e.lastBlit, e.bounds, e.recordedIn)
+						}
+					}
+					continue
+				}
+				if _, ok := c.liveKeys[id]; ok {
+					continue
+				}
+				if os.Getenv("WR_GONE") == "1" {
+					fmt.Fprintf(os.Stderr, "GONE key=%d lastBlit=%v bounds=%v recFrame=%d\n",
+						id, e.lastBlit, e.bounds, e.recordedIn)
+				}
+				c.dc.TrackDamageRect(e.lastBlit)
+				e.hasBlit = false
+			}
 		}
 	}
 	c.drainDeferred(c.recordFrame)
@@ -1314,10 +1323,10 @@ func (c *PictureTextureCache) blit(id uint64) bool {
 	// stale glyph shards at the corners when the composite scissors to
 	// damage (P1 persistent surface) — P0's full repaint and the OS 4-frame
 	// buffer-age union both masked it.
-	if s.w > 0 && s.h > 0 {
-		q := image.Rect(int(math.Floor(ox)), int(math.Floor(oy)),
-			int(math.Floor(ox))+s.w, int(math.Floor(oy))+s.h)
-		cur := transformBounds4(c.dc, q)
+		if s.w > 0 && s.h > 0 {
+			q := image.Rect(int(math.Floor(ox)), int(math.Floor(oy)),
+				int(math.Floor(ox))+s.w, int(math.Floor(oy))+s.h)
+			cur := transformBounds4(c.dc, q)
 		// Rotating blits move continuously: integer-AABB equality misses
 		// sub-pixel motion (stuck-then-jump frames), so a rotated blit
 		// always damages old ∪ new. Static rotation still converges: with
@@ -1849,6 +1858,38 @@ func CompositeFramePacketTextured(pkt *FramePacket, dc *render.Context, tex *Pic
 	// skipped entirely — Flutter Preroll(clip_rect) + canvas.ClipRect parity.
 	// Intersecting layers are ALL painted (never dirty-only).
 	gate := planCompositeClip(dc, acc)
+	// Gate inactive = the composite drew EVERY layer uncapped; the swapchain
+	// FBO is fully correct even where the tracked damage has holes. The
+	// present must copy the full window (a partial scissored copy strands
+	// mid-scroll content in the window buffer — the scroll ghost).
+	if !gate.active {
+		dc.MarkCompositeFull()
+	} else if !gate.union.Empty() {
+		// P6 P2 damage-slice repaint (Flutter partial-repaint contract): the
+		// clipped slice is repainted from scratch — backdrop write first, then
+		// every layer intersecting the slice. Two invariants this upholds:
+		//
+		//  1. The slice ends up holding EXACTLY this frame's content, even
+		//     where the tree paints no opaque backdrop: under LoadOpLoad the
+		//     pixels a layer vacated used to keep their old content (alpha
+		//     text/icons never wash them), so the surface accumulated
+		//     mixed-offset copies — the scroll ghost.
+		//  2. The present damage must be a SUPERSET of the surface change
+		//     set. The change set is the slice (phase 2 never draws outside
+		//     the clip), but per-layer emissions have holes: the full-window
+		//     backdrop blit and layers that left the viewport clip and
+		//     returned at the same device position both see cur == lastBlit
+		//     and emit no move damage. Tracking the slice closes those holes;
+		//     the GL/EGL present unions it with the buffer-age history, so a
+		//     holed history can no longer strand stale back-buffer regions.
+		//
+		// The backdrop write replaces pixels (opaque: source-over with A=1;
+		// translucent: BlendCopy) so the slice never blends against stale
+		// content. Embedder windows set the color via SetSliceBackdrop;
+		// unset (snapshot replays) keeps the old persistence semantics.
+		tex.writeSliceBackdrop(dc, gate.union)
+		dc.TrackDamageRect(gate.union)
+	}
 	if os.Getenv("WR_P2DBG") == "1" {
 		fmt.Fprintf(os.Stderr, "P2DBG unbounded=%v rects=%d union=%v clipSafe=%v projId=%v win=%dx%d gate=%v\n",
 			acc.unbounded, len(acc.rects), acc.union, dc.CompositeClipSafe(),

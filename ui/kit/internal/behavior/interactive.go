@@ -39,6 +39,12 @@ type Interactive struct {
 	node   *focus.FocusNode
 	mgr    *focus.FocusManager
 
+	// onChange fires after a VISIBLE state bit flips (hover/pressed/
+	// disabled/loading). Hosts drive paint-time state reads with it: the
+	// machine itself never draws, so without the hook a hover flip would
+	// change bits nobody re-reads.
+	onChange func()
+
 	clicks      int
 	activations int
 }
@@ -152,20 +158,47 @@ func (in *Interactive) JoinArena(m *gestures.GestureArenaManager, id int, e gest
 	in.tap.AddPointer(id, e)
 }
 
+// SetChangeHook installs the visible-state-change callback (hover/pressed/
+// disabled/loading flips). One hook per machine; nil clears.
+func (in *Interactive) SetChangeHook(fn func()) {
+	if in == nil {
+		return
+	}
+	in.onChange = fn
+}
+
+// notifyChange runs the change hook after a visible bit flip.
+func (in *Interactive) notifyChange() {
+	if in == nil || in.onChange == nil {
+		return
+	}
+	in.onChange()
+}
+
 // SetHover tracks pointer enter and leave. Disabled clears hover.
 func (in *Interactive) SetHover(over bool) bool {
 	if in == nil {
 		return false
 	}
+	was := in.states.Has(scope.StateHover)
 	if in.states.Has(scope.StateDisabled) {
 		in.states = in.states.Without(scope.StateHover | scope.StatePressed)
+		if was {
+			in.notifyChange()
+		}
 		return false
 	}
 	if over {
 		in.states = in.states.With(scope.StateHover)
+		if !was {
+			in.notifyChange()
+		}
 		return true
 	}
 	in.states = in.states.Without(scope.StateHover)
+	if was {
+		in.notifyChange()
+	}
 	return false
 }
 
@@ -174,15 +207,25 @@ func (in *Interactive) SetPressed(down bool) bool {
 	if in == nil {
 		return false
 	}
+	was := in.states.Has(scope.StatePressed)
 	if in.states.Has(scope.StateDisabled) {
 		in.states = in.states.Without(scope.StatePressed)
+		if was {
+			in.notifyChange()
+		}
 		return false
 	}
 	if down {
 		in.states = in.states.With(scope.StatePressed)
+		if !was {
+			in.notifyChange()
+		}
 		return true
 	}
 	in.states = in.states.Without(scope.StatePressed)
+	if was {
+		in.notifyChange()
+	}
 	return false
 }
 

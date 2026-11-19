@@ -324,6 +324,14 @@ func (b *Base) AddChild(child RenderObject) {
 	}
 	b.MarkNeedsLayout()
 	b.MarkNeedsCompositingBitsUpdate()
+	// Close the paint-dirty bubbling hole: a fresh subtree carries Init
+	// needsPaint=true that never bubbled (MarkNeedsPaint early-returns on
+	// already-dirty nodes), so without this mark the receiving chain's
+	// boundary could stay clean while dirty leaves sit below it. The
+	// bubbling invariant "a dirty leaf always has a dirty boundary ancestor"
+	// is what lets ConsumeNeedsPaint cut its walk at clean boundaries
+	// (O(dirty) consume instead of O(tree) per frame).
+	b.MarkNeedsPaint()
 }
 
 // RemoveChild detaches child if present.

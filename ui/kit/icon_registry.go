@@ -25,13 +25,13 @@ type iconSource struct {
 var iconRegistryMu sync.Mutex
 var iconSources []iconSource
 
-// iconGlobalTwoTone follows the official IconBase defaults:
-// primary '#333', secondary '#E6E6E6' (never theme blue).
-// SetTwoToneColorGlobal overrides primary and derives secondary via
+// iconGlobalTwoTone is empty until SetTwoToneColorGlobal is called: the
+// component default follows Theme colorPrimary (icon.md §6.2.2), never a
+// hardcoded brand color. Secondary stays empty so the painter derives
 // generate(primary)[0], matching setTwoToneColor(primary).
-var iconGlobalTwoTone = "#333"
+var iconGlobalTwoTone = ""
 var iconGlobalTwoToneSet = false
-var iconGlobalTwoToneSecondary = "#E6E6E6"
+var iconGlobalTwoToneSecondary = ""
 
 // RegisterIconSource adds an offline source; later sources override
 // same names (matches antd multi scriptUrl order). Same-source
@@ -151,3 +151,13 @@ func parseIconColor(s string) theme.Color {
 	}
 	return theme.Hex(s)
 }
+
+// resetIconTwoToneGlobals restores the unset defaults (tests only).
+func resetIconTwoToneGlobals() {
+	iconRegistryMu.Lock()
+	defer iconRegistryMu.Unlock()
+	iconGlobalTwoTone = ""
+	iconGlobalTwoToneSet = false
+	iconGlobalTwoToneSecondary = ""
+}
+

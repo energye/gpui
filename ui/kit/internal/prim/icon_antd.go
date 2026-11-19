@@ -11,6 +11,7 @@
 package prim
 
 import (
+	"strconv"
 	"strings"
 	"sync"
 
@@ -27,7 +28,39 @@ var (
 	antdIndex     map[string]*IconAntdEntry
 	antdParseOnce sync.Once
 	antdParsed    map[string][]antdParsedPath
+	antdViewBox   map[string]antdViewBoxRect
 )
+
+// antdViewBoxRect is a parsed svg viewBox in user units.
+type antdViewBoxRect struct{ X, Y, W, H float64 }
+
+// DefaultAntdViewBox is the viewBox antd writes on most official icons.
+const DefaultAntdViewBox = "64 64 896 896"
+
+// parseAntdViewBox parses "minX minY width height"; invalid input falls back
+// to DefaultAntdViewBox so a typo cannot silently drop a glyph.
+func parseAntdViewBox(s string) antdViewBoxRect {
+	def := antdViewBoxRect{X: 64, Y: 64, W: 896, H: 896}
+	if s == "" {
+		return def
+	}
+	fields := strings.Fields(s)
+	if len(fields) != 4 {
+		return def
+	}
+	var v [4]float64
+	for i, f := range fields {
+		n, err := strconv.ParseFloat(f, 64)
+		if err != nil {
+			return def
+		}
+		v[i] = n
+	}
+	if v[2] <= 0 || v[3] <= 0 {
+		return def
+	}
+	return antdViewBoxRect{X: v[0], Y: v[1], W: v[2], H: v[3]}
+}
 
 type antdParsedPath struct {
 	path *render.Path
@@ -77,6 +110,7 @@ func parsedAntdPaths() map[string][]antdParsedPath {
 	antdParseOnce.Do(func() {
 		antdIndexOnce.Do(buildAntdIndex)
 		antdParsed = make(map[string][]antdParsedPath, len(IconAntdEntries))
+		antdViewBox = make(map[string]antdViewBoxRect, len(IconAntdEntries))
 		for i := range IconAntdEntries {
 			e := &IconAntdEntries[i]
 			key := e.Name + "|" + e.Theme
@@ -90,6 +124,7 @@ func parsedAntdPaths() map[string][]antdParsedPath {
 			}
 			if len(list) > 0 {
 				antdParsed[key] = list
+				antdViewBox[key] = parseAntdViewBox(e.ViewBox)
 			}
 		}
 	})
@@ -128,8 +163,12 @@ func paintAntdVector(pc *rendering.PaintContext, size float64, name, th string, 
 	if !ok || len(list) == 0 {
 		return false
 	}
-	scale := size / 896.0
-	base := render.Translate(0, 0).Multiply(render.Scale(scale, scale)).Multiply(render.Translate(-64, -64))
+	vb, ok := antdViewBox[name+"|"+th]
+	if !ok || vb.W <= 0 || vb.H <= 0 {
+		vb = antdViewBoxRect{X: 64, Y: 64, W: 896, H: 896}
+	}
+	scale := size / vb.W
+	base := render.Translate(-vb.X*scale, -vb.Y*scale).Multiply(render.Scale(scale, scale))
 	for _, pp := range list {
 		var r, g, b, a float64
 		switch pp.fill {

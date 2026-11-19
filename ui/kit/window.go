@@ -21,6 +21,7 @@ import (
 	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/platform"
 	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/scheduler"
 )
 
 // Window is the kit user-facing window: a stable render root, the widget
@@ -37,8 +38,10 @@ type Window struct {
 	mu          sync.Mutex
 	flushing    bool
 	closed      bool
-	scrollables []*rendering.Scrollable
-	lastStats   FrameStats
+	scrollables    []*rendering.Scrollable
+	focusMgr       *focus.FocusManager
+	pendingTickers []scheduler.Ticker
+	lastStats      FrameStats
 
 	onCloseRequested func() bool
 	onResize         func(width, height float64)
@@ -65,8 +68,8 @@ func newKitWindow(a *App, aw *application.Window, root Widget) (*Window, error) 
 
 	// Input router: the pipeline binds its hit test to this window; key and
 	// pointer observers are chained through the application window callbacks.
-	fm := focus.NewManager()
-	aw.SetInput(embedder.NewInputRouter(nil, fm))
+	w.focusMgr = focus.NewManager()
+	aw.SetInput(embedder.NewInputRouter(nil, w.focusMgr))
 	aw.OnCloseRequested(func() bool {
 		w.mu.Lock()
 		fn := w.onCloseRequested
@@ -103,6 +106,7 @@ func newKitWindow(a *App, aw *application.Window, root Widget) (*Window, error) 
 		w.tree.Unmount()
 		return nil, err
 	}
+	w.flushPendingTickers()
 	// The pipeline is on-demand: initial layout alone does not present. Ask
 	// for the first frame here, otherwise the window stays on the clear color
 	// until a pointer/resize event wakes the loop.
@@ -644,6 +648,68 @@ func (w *Window) Hide() error {
 // IsVisible reports mapped state.
 func (w *Window) IsVisible() bool {
 	return w != nil && w.aw != nil && w.aw.IsVisible()
+}
+
+// FocusManager exposes the per-window keyboard focus manager for controls
+// that own a focus scope (radio groups, fields, menus).
+func (w *Window) FocusManager() *focus.FocusManager {
+	if w == nil {
+		return nil
+	}
+	return w.focusMgr
+}
+
+// AddTicker registers a component-owned frame ticker. Tickers must remove
+// themselves when their animation stops.
+func (w *Window) AddTicker(t scheduler.Ticker) {
+	if w == nil || t == nil {
+		return
+	}
+	if w.aw != nil {
+		if p := w.aw.Pipeline(); p != nil {
+			p.Scheduler().Tickers().Add(t)
+			return
+		}
+	}
+	// Component Build runs before aw.SetRoot; queue until the pipeline exists.
+	w.mu.Lock()
+	w.pendingTickers = append(w.pendingTickers, t)
+	w.mu.Unlock()
+}
+
+// RemoveTicker unregisters a component-owned frame ticker.
+func (w *Window) RemoveTicker(t scheduler.Ticker) {
+	if w == nil || t == nil {
+		return
+	}
+	w.mu.Lock()
+	for i, x := range w.pendingTickers {
+		if x == t {
+			w.pendingTickers = append(w.pendingTickers[:i], w.pendingTickers[i+1:]...)
+			break
+		}
+	}
+	w.mu.Unlock()
+	if w.aw != nil {
+		if p := w.aw.Pipeline(); p != nil {
+			p.Scheduler().Tickers().Remove(t)
+		}
+	}
+}
+
+func (w *Window) flushPendingTickers() {
+	w.mu.Lock()
+	tickers := append([]scheduler.Ticker(nil), w.pendingTickers...)
+	w.pendingTickers = nil
+	w.mu.Unlock()
+	if w.aw == nil {
+		return
+	}
+	if p := w.aw.Pipeline(); p != nil {
+		for _, t := range tickers {
+			p.Scheduler().Tickers().Add(t)
+		}
+	}
 }
 
 // Focus requests keyboard focus.

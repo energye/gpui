@@ -593,6 +593,12 @@ CreateFromIconfont(IconfontOptions) *IconfontFamily
 // family.Register(typeName, IconDef | Painter)
 // family.NewIcon(typeName) *Icon
 RegisterIconSource(sourceID string, icons map[string]primitive.IconDef)
+
+// —— 图标目录卡（官方 icon 总览页交互，2026-11-19 新增）——
+IconCard(props IconCardProps) Widget
+// IconCardProps{Name, Variant, Label, Size, CardW, CardH, OnClick(name), Disabled, AriaLabel, Face}
+// hover/pressed/tap 走 behavior 五态机；外观绘制时读状态，无子树重建。
+BuildIconCard(ctx scope.Ctx, p IconCardProps) *IconCardInstance
 ```
 
 **默认值（未 Set 时）：**
@@ -648,6 +654,15 @@ iconHost (RepaintBoundary 可选；OnMount/OnUnmount 绑 Ticker)
 
 | 日期 | 内容 |
 | --- | --- |
+| 2026-11-20 | **滚动残影已修（截图 3 收口，问题③最终根因）**：逐帧插桩+84fps 连拍对账定位——合成面（GL 持久 FBO / wgpu 合成面）每帧都画对（窗口白背景层整幅 blit 洗刷，探针 `BGBLIT w=1202 h=802 emit=false`），残影在**呈现拷贝清单**：损伤发射不是「窗口与合成面实际差异」的超集——①整窗背景 blit `cur==lastBlit` 零发射；②滚出视口再回原位的层 `cur==lastBlit` 零发射；settle 序列（run3 f=1163-1167）合成 union 从 y15 起而 present union 从 y110/158 起，顶部段画了没拷，GL/EGL buffer-age 历史同样有洞，旋转后缓冲顶部永不再刷。修复（P6 P2 契约对齐 Flutter partial repaint，`ui/scene/textured.go` gate 段）：gate 活跃时合成剪裁区按「损伤片重刷」处理——`writeSliceBackdrop` 先铺窗口底色（不透明 source-over/半透明 BlendCopy，`PictureTextureCache.SetSliceBackdrop` 由 embedder 每帧传入）再画相交层，union 片 `TrackDamageRect` 整体报备（发射从此 ⊇ 表面变化集）。验证：滚轮 20+20 往返两轮、8+8+混合、拖拽+惯性甩动+滚回顶三种模式 XGetImage 对基准差值 134/132px（纯 spin 相位+1px AA 线，残影 0）；icon 双后端 golden 0.0000%；ui/scene 33 文件全绿（顺带修存量红 `textured_rerecord_by_test.go`：O4 归账清扫移出 `dc!=nil` 门，dc-less 缓存也扫死键）；ui/embedder 14 文件全绿；divider 抽查 0.5008% 与 HEAD 同值=存量漂移非本次引入。探针（GHOST*/BGDBG/WR_GHOSTDUMP 转储）按修完即删全部清除。 |
+| 2026-11-19 | 滚动残影（截图 3，未修，两轮收窄）：**可靠复现**——深滚动往返（滚轮 20 格下+20 格上 ≈960px，与用户"方向性图标满屏后再滚半屏"吻合）后，顶部 y30-200 残留中间偏移（scrollY≈220）的整段内容，XGetImage 差值 3294-4912px 稳定不消退；滚轮/拖拽均有。**已排除**：纹理 LRU 逐出（WR_GONE 全程零逐出）、损伤覆盖洞（WR_DAMAGE_DBG 全量矩形对残影覆盖 100%）、呈现剪裁拷贝（compositeFullFrame→全量呈现修复落地后残影不变 3374/4912——呈现路径排除，修复保留：全量合成帧整窗呈现本就正确）、命中/Element 层。**已收窄到**：合成输出本身携带残影——滚动帧的层树滚动偏移或合成绘制时序存在不一致（全量合成帧画出的内容含中间偏移状态）。**下轮排查**：up-scroll 期间逐帧合成面转储+帧号对账（抓残影形成的那一帧），对照该帧 layer build 读到的 ScrollOffset 与 raster 收到的 packet；复现脚本 `/tmp/ghost_repro.py` 模式+放大差值定位法已验证。 |
+| 2026-11-19 | 单旋转图标 CPU（问题②）：现象 一个 spin 图标常驻 60fps，4 核整机 ~10%（单核 50%，每帧 8.3ms）；定位 pprof 显示 `memoSubtreeNeedsPaint` 32%（每帧为 848 图标页建 ~万条目 dirtyMemo 哈希表）+ `ConsumeNeedsPaint` 全树走 9.8%+`baseOf` 13%；修复 ① memo 走查替换为边界自身脏标记（MarkNeedsPaint 冒泡停在最近 RepaintBoundary，边界 flag 本就涵盖子树非边界脏；像素正确性由 picture 级 NeedsRaster 独立驱动），② Consume 走查接口化（baseOf 断言消除），③ AddChild 补 MarkNeedsPaint 关闭新挂载冒泡孔；验证 三轮 pprof 42.4%→22.9%→19.6%（单核），渲染/kit 全测试绿，UI 线程热点只剩 GPU 提交。 |
+| 2026-11-19 | 拖拽/滚动偶发渲染重叠（问题③，已解决）：初版三轮 XTEST 复现未果后，用户截图锁定真因——页面卡目录重复 331 张（见上行 covered 键口径）+ 滚轮 hoverPath 替换卡死（见上行 Leave-diff）叠加，滚动/悬停时新旧两份实例与残影交错；两项修复 + rest 组去重后，滚动往返页面顶部零重叠、全卡高亮填充 0。诊断教训：xwd 截图对 damage-present 窗有条纹伪影，像素证据一律用 XGetImage 直读。 |
+| 2026-11-19 | 目录卡交互（问题①）：新增 `kit.IconCard`（icon_card_props/state/render/widget + 单测 ICO-C1..C4），官方总览页交互对齐——hover 底 `ColorPrimaryBg`+边框/字形/标签 `ColorPrimary`，press `ColorPrimaryBgHover`，tap 回调带图标名；外观绘制时读五态机状态（hover 翻转只重录该卡两小图，无子树重建）；示例层只传演示数据（组件示例边界合规）。顺带修 `InteractiveRegion.hitLocal` 坐标空间洞：旧实现拿窗口逻辑坐标对比父局部 offset，滚动页内 hover/pressed 永不翻转（tap 靠竞技场不受影响），现改用本轮命中下降的 region 局部点（Flutter localPosition 语义），全部 GestureDetector 消费者受益。XTEST 真窗验证 hover 翻转/press/tap/leave 五态与像素（XGetImage 直读 hover 填充=#e6f4ff 逐位干净）。 |
+| 2026-11-19 | 目录卡交互（第二次重播种）：顺带修正旧组合缺陷——旧 `SizedBox(184,96)+DecoratedBox` 里 DecoratedBox 内容自适应收缩 ~86×76，边框只画内容盒，卡片右/下大片无框白底；kit 卡按声明尺寸画完整边框（槽位/行距/字形/标签位置逐位不动）。双后端重播种 0.0000%，SHA 见 `examples/kit/icon/README.md`；**人工过目待签**。 |
+| 2026-11-18 | 滚动内容消失（视口裁剪坐标洞）：现象 `examples/kit/icon` 滚动时卡片字形整页消失；根因 新增视口裁剪用父局部 offset 对比内容空间 clip，嵌套行在 scrollY 超过其局部高度后被整体裁掉；修复 引擎层 `ui/rendering/flex.go` `cullChild` 与 `ui/rendering/layer_build.go` `outsideLayerClip` 统一改为父绝对内容原点参与对比；验证 XTEST 真窗驱动 native/GL 双后端轻滚+快滚 fling+拖拽+往返 100+ 帧内容零丢失，裁剪单测 `TestViewport_Cull*`/`TestBuildLayerTree_ViewportCull*` 绿。 |
+| 2026-11-18 | Golden 重播种（auto-only 双后端 0.0000%）：三处前进式差异随新基线入库——① rotate=180 修复（旧旋转角叠加两次→360°，ICO-S6 现在真倒置）；② 双色默认色去硬编码，走 colorPrimary + generate 派生（实测像素 `#1677ff`/`#e6f4ff`，对齐 §6.2.2 与官方）；③ 32 个官方 `viewBox="0 0 1024 1024"` 图标按官方 viewBox 缩放（旧按 896 盒映射字形放大出格）。SHA-256 与验证记录见 `examples/kit/icon/README.md`；**人工过目待签**。 |
+| 2026-11-18 | 跨线落位（文本线待办）：`ui/rendering/m1_noquadratic_test.go` `TestBoxesForRange_FullLinear_M1` 稳定红（2000 行 104µs→20000 行 2.19ms，比值 21.1/16.9 > 门禁 15），BoxesForRange 全文查询超线性；非本线（Icon），归文本排版线处理。2026-11-19 补记：同族时序门禁 `m1_paint`（逐字X查表 341>300）、`shaping_runs`（1.81>1.5）在机器高负载（pprof/压测并行）下抖动红、空闲连跑两轮全绿——同为文本线待办，与 Icon 线改动无关。 |
 | 2026-09-15 | E5 落位（待修，见下）；验证 `TestEVerify_E5_IdleIconStaysRegistered`（`ui/kit/icon/e_verify_e5_test.go`）通过 = 问题存在，修完需反转期望。 |
 | 2026-09-15 | 新增公开 API `PaintGlyph`（实现层：按钮前导图标/转圈复用，与 Icon 逐像素一致；未知名画占位不断墨）；新增注册字形 poweroff/download/ellipsis/ant-design（`p0Glyphs`）；锁 `icon_test` 全绿 + E5 验证见上行。 |
 | 2026-09-15 | E5 已修：`Tick` 在 `!spin \|\| reduceMotion` 时回 false（`ui/kit/icon/icon.go:620`），`TickAll` 当场摘除；验证 `TestEVerify_E5_IdleIconAutoDrop`（`ui/kit/icon/e_verify_e5_test.go`，闲摘除/转着留/关转摘除/省动态不占位四断言）绿；图标包全绿。 |

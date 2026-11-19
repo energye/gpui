@@ -47,6 +47,12 @@ type PaintContext struct {
 	DebugRepaint bool
 	// DebugRepaintDraws counts overlay strokes this walk (optional metrics).
 	DebugRepaintDraws *int64
+
+	// ViewportClip is the visible content-local rectangle supplied by a
+	// scrolling viewport. Containers may use it to cull offscreen children;
+	// it is inherited unchanged by the content subtree.
+	ViewportClipX, ViewportClipY, ViewportClipW, ViewportClipH float64
+	HasViewportClip                                            bool
 }
 
 // normalizeCanvas collapses a typed nil (a nil *render.Context boxed into the
@@ -103,6 +109,11 @@ func (pc *PaintContext) WithOrigin(absX, absY float64) *PaintContext {
 		UseBoundaryCache:  pc.UseBoundaryCache,
 		DebugRepaint:      pc.DebugRepaint,
 		DebugRepaintDraws: pc.DebugRepaintDraws,
+		ViewportClipX:     pc.ViewportClipX,
+		ViewportClipY:     pc.ViewportClipY,
+		ViewportClipW:     pc.ViewportClipW,
+		ViewportClipH:     pc.ViewportClipH,
+		HasViewportClip:   pc.HasViewportClip,
 	}
 }
 

@@ -10,7 +10,12 @@
 
 package rendering
 
-import "math"
+import (
+	"fmt"
+	"os"
+
+	"math"
+)
 
 // ScrollAware is implemented by content that must rebinding when the viewport scrolls
 // (e.g. VirtualList). Called with content-space scroll offset and viewport height.
@@ -40,7 +45,9 @@ type RenderViewport struct {
 	FixedWidth  float64
 	FixedHeight float64
 	// maxScrollY optional clamp; if < 0, derived from content height when known.
-	maxScrollY float64
+	maxScrollY    float64
+	contentHeight float64
+	ShowScrollbar bool
 	// Physics applies boundary + ballistic fling (nil = hard clamp only).
 	Physics ScrollPhysics
 	// ballistic is the active fling simulation (vertical); nil when idle.
@@ -285,6 +292,7 @@ func (v *RenderViewport) Layout(c Constraints) Size {
 			MinHeight: 0, MaxHeight: Unbounded,
 		}
 		csz := ch.Layout(inner)
+		v.contentHeight = csz.Height
 		ch.SetOffset(Point{}) // paint applies scroll
 		// Auto max scroll from content.
 		maxY := csz.Height - out.Height
@@ -294,6 +302,9 @@ func (v *RenderViewport) Layout(c Constraints) Size {
 		v.maxScrollY = maxY
 		if v.scrollY > maxY {
 			v.scrollY = maxY
+		}
+		if os.Getenv("GPUI_SCROLL_DBG") == "1" {
+			fmt.Fprintf(os.Stderr, "DBG viewport layout size=%vx%v content=%v max=%v\n", out.Width, out.Height, csz.Height, v.maxScrollY)
 		}
 		v.notifyContentScroll()
 	}
@@ -347,6 +358,9 @@ func (v *RenderViewport) Paint(pc *PaintContext) {
 			pc.DC.Translate(pc.OriginX-v.scrollX, pc.OriginY-v.scrollY)
 		}
 		childPC := pc.WithOrigin(0, 0)
+		childPC.ViewportClipX, childPC.ViewportClipY = v.scrollX, v.scrollY
+		childPC.ViewportClipW, childPC.ViewportClipH = sz.Width, sz.Height
+		childPC.HasViewportClip = true
 		if paintSelf {
 			// Content must redraw at the new scroll position even if its
 			// NeedsPaint was false (the transform moved it).
@@ -367,9 +381,37 @@ func (v *RenderViewport) Paint(pc *PaintContext) {
 		}
 		popClip(pc)
 	}
+	if v.ShowScrollbar {
+		v.paintScrollbar(pc, sz)
+	}
 	if paintSelf {
 		v.clearPaintDirty()
 	}
+}
+
+// paintScrollbar draws a lightweight vertical scrollbar overlay. The wheel and
+// drag adapters remain the interaction path; this only makes overflow visible.
+func (v *RenderViewport) paintScrollbar(pc *PaintContext, sz Size) {
+	if pc == nil || pc.DC == nil || v.contentHeight <= sz.Height+1 || sz.Height < 24 {
+		return
+	}
+	trackX, trackW := sz.Width-10, 6
+	trackY, trackH := 4, int(sz.Height-8)
+	FillRoundRect(pc, float64(trackX), float64(trackY), float64(trackW), float64(trackH), 3, 0, 0, 0, 0.08)
+	maxY := v.maxScrollY
+	if maxY <= 0 {
+		return
+	}
+	thumbH := int(float64(trackH) * sz.Height / v.contentHeight)
+	if thumbH < 24 {
+		thumbH = 24
+	}
+	if thumbH > trackH {
+		thumbH = trackH
+	}
+	maxThumbY := trackH - thumbH
+	thumbY := trackY + int(float64(maxThumbY)*(v.scrollY/maxY))
+	FillRoundRect(pc, float64(trackX), float64(thumbY), float64(trackW), float64(thumbH), 3, 0, 0, 0, 0.25)
 }
 
 // HitTest implements RenderObject.

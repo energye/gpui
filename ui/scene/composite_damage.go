@@ -88,6 +88,40 @@ func (a *damageAccumulator) markUnbounded() {
 	}
 }
 
+// SetSliceBackdrop records the embedder-owned window clear color (the same
+// RGBA the force-frame clear uses) as the damage-slice backdrop. Called per
+// present from the raster job before the composite; nil-safe.
+func (c *PictureTextureCache) SetSliceBackdrop(r, g, b, a float64) {
+	if c == nil {
+		return
+	}
+	c.sliceBackdrop = &[4]float64{r, g, b, a}
+}
+
+// writeSliceBackdrop repaints the damage slice's backdrop in place: the
+// slice must hold exactly this frame's content, so its base is the window
+// clear color — not whatever pixels the slice happened to carry (Flutter
+// partial repaint clears the damage region first). Opaque backdrops write
+// through source-over (A=1 replaces); translucent ones need literal
+// replacement (BlendCopy) so the slice base is the color itself, not a blend
+// against stale content. Unset backdrop (snapshot replays) writes nothing.
+func (c *PictureTextureCache) writeSliceBackdrop(dc *render.Context, u image.Rectangle) {
+	if c == nil || c.sliceBackdrop == nil || dc == nil || u.Empty() {
+		return
+	}
+	col := c.sliceBackdrop
+	dc.SetRGBA(col[0], col[1], col[2], col[3])
+	if col[3] < 1 {
+		dc.SetBlendMode(render.BlendCopy)
+	}
+	dc.DrawRectangle(float64(u.Min.X), float64(u.Min.Y),
+		float64(u.Dx()), float64(u.Dy()))
+	_ = dc.Fill()
+	if col[3] < 1 {
+		dc.SetBlendMode(render.BlendNormal)
+	}
+}
+
 // BlitFootprint returns an entry's previous blit footprint (the logical
 // surface rect of the texture quad as last drawn). False when the entry has
 // never blitted — nothing of it lives on the surface yet, so a first blit

@@ -208,3 +208,57 @@ func TestCompositeLayerMatrix_MatchesPushOrder(t *testing.T) {
 		t.Fatalf("pivot rotate/scale mirror: got (%g,%g) want (%g,%g)", got2.X, got2.Y, wantX, wantY)
 	}
 }
+
+// P6 P2 slice repaint (2026-11-20): the damage slice is repainted from
+// scratch — the backdrop write must REPLACE the slice pixels, not blend into
+// whatever the persistent surface carried (the scroll ghost class). Opaque
+// backdrops go through source-over (A=1 replaces); translucent ones must use
+// BlendCopy so the slice base is the color itself. Unset backdrop (snapshot
+// replays) and empty slices write nothing.
+func TestWriteSliceBackdrop_ReplacesSlice(t *testing.T) {
+	dc := render.NewContext(64, 48)
+	defer dc.Close()
+	dc.BeginFrame()
+	dc.ClearWithColor(render.White)
+	at := func(x, y int) (r, g, b uint32) {
+		rr, gg, bb, _ := dc.Image().At(x, y).RGBA()
+		return rr, gg, bb
+	}
+
+	tex := &PictureTextureCache{}
+	// Unset backdrop: a no-op — pixels stay.
+	tex.writeSliceBackdrop(dc, image.Rect(4, 4, 20, 16))
+	r, g, b := at(8, 8)
+	if r < 0xC000 || g < 0xC000 || b < 0xC000 {
+		t.Fatalf("unset backdrop must write nothing: (8,8)=#%04x%04x%04x", r, g, b)
+	}
+
+	// Opaque backdrop: source-over with A=1 replaces the slice.
+	tex.SetSliceBackdrop(1, 0, 0, 1)
+	tex.writeSliceBackdrop(dc, image.Rect(4, 4, 20, 16))
+	r, g, b = at(8, 8)
+	if r < 0xC000 || g > 0x4000 || b > 0x4000 {
+		t.Fatalf("opaque slice (8,8)=#%04x%04x%04x want red", r, g, b)
+	}
+	r, g, b = at(40, 30)
+	if r < 0xC000 || g < 0xC000 || b < 0xC000 {
+		t.Fatalf("outside slice (40,30)=#%04x%04x%04x want untouched white", r, g, b)
+	}
+
+	// Translucent backdrop: BlendCopy writes the color literally. RGBA() is
+	// premultiplied, so literal (0,0,1,0.5) reads back b=0.5·0xFFFF — src-over
+	// against the white base would instead lift it to 0xFFFF.
+	tex.SetSliceBackdrop(0, 0, 1, 0.5)
+	tex.writeSliceBackdrop(dc, image.Rect(24, 4, 40, 16))
+	r, g, b = at(32, 8)
+	if r > 0x0800 || g > 0x0800 || b < 0x7000 || b > 0x8800 {
+		t.Fatalf("translucent slice (32,8)=#%04x%04x%04x want premultiplied half-blue (copy, not over)", r, g, b)
+	}
+
+	// Empty slice: no-op.
+	tex.writeSliceBackdrop(dc, image.Rect(0, 0, 0, 0))
+	r, g, b = at(32, 8)
+	if r > 0x0800 || g > 0x0800 || b < 0x7000 || b > 0x8800 {
+		t.Fatalf("empty slice must not repaint: (32,8)=#%04x%04x%04x", r, g, b)
+	}
+}

@@ -382,6 +382,9 @@ func (f *RenderFlex) Paint(pc *PaintContext) {
 	if !pc.CompositeOnly || f.NeedsPaint() {
 		for _, ch := range f.Children() {
 			off := ch.Offset()
+			if pc.HasViewportClip && cullChild(pc, off, ch.Size()) {
+				continue
+			}
 			ch.Paint(pc.WithOrigin(pc.OriginX+off.X, pc.OriginY+off.Y))
 		}
 		f.clearPaintDirty()
@@ -392,6 +395,9 @@ func (f *RenderFlex) Paint(pc *PaintContext) {
 			continue
 		}
 		off := ch.Offset()
+		if pc.HasViewportClip && cullChild(pc, off, ch.Size()) {
+			continue
+		}
 		ch.Paint(pc.WithOrigin(pc.OriginX+off.X, pc.OriginY+off.Y))
 	}
 }
@@ -643,4 +649,23 @@ func subClamp(v, sub float64) float64 {
 		return 0
 	}
 	return v
+}
+
+// cullChild reports whether a child's layout bounds are wholly outside the
+// current viewport clip. Bounds are conservative: special paints that draw
+// outside layout bounds must either disable culling or handle their own clip.
+//
+// off is parent-local; the viewport clip lives in viewport-content space, so
+// the child rect must be lifted by the parent's absolute origin first. Using
+// the raw offset culls every nested row once scrollY exceeds its local
+// height (the icon page lost all card glyphs while scrolling).
+func cullChild(pc *PaintContext, off Point, size Size) bool {
+	if pc == nil || !pc.HasViewportClip || pc.ViewportClipW <= 0 || pc.ViewportClipH <= 0 {
+		return false
+	}
+	x, y := pc.OriginX+off.X, pc.OriginY+off.Y
+	return x >= pc.ViewportClipX+pc.ViewportClipW ||
+		y >= pc.ViewportClipY+pc.ViewportClipH ||
+		x+size.Width <= pc.ViewportClipX ||
+		y+size.Height <= pc.ViewportClipY
 }

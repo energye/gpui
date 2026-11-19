@@ -18,20 +18,104 @@ import (
 
 // ---- Icon ----
 
-type iconWidget struct{ props IconProps }
+type iconStatefulWidget struct{ props IconProps }
 
-// Icon builds an official icon as a Widget (static; spin ticker is P4).
-func Icon(props IconProps) Widget { return iconWidget{props: props} }
+// Icon builds an official icon as a Widget. Spin is owned by the component:
+// the state registers a ticker only while motion is enabled and the icon is
+// actually spinning.
+func Icon(props IconProps) Widget { return iconStatefulWidget{props: props} }
 
-func (w iconWidget) Render(ctx BuildContext) rendering.RenderObject {
-	box := BuildIconBox(ctx.ScopeCtx(), w.props, 0, "")
-	if box == nil {
-		return nil
-	}
-	return box.Outer
+func (w iconStatefulWidget) CreateState() State { return &iconState{props: w.props} }
+
+type iconState struct {
+	StateBase
+	props  IconProps
+	box    *IconBox
+	ticker *iconSpinTicker
 }
 
-// ---- Typography ----
+func (s *iconState) Build(ctx BuildContext) Widget {
+	if s.box == nil {
+		s.buildBox(ctx)
+	} else {
+		s.updateBox(ctx)
+	}
+	if s.box == nil {
+		return nil
+	}
+	return renderObjectWidget{ro: s.box.Outer}
+}
+
+func (s *iconState) buildBox(ctx BuildContext) {
+	s.disposeTicker()
+	s.box = BuildIconBox(ctx.ScopeCtx(), s.props, 0, "")
+	s.syncTicker(ctx)
+}
+
+func (s *iconState) updateBox(ctx BuildContext) {
+	if s.box == nil || s.box.Inst == nil {
+		s.buildBox(ctx)
+		return
+	}
+	oldSize := s.box.Inst.EffectiveSize()
+	s.box.Inst.Update(ctx.ScopeCtx(), s.props)
+	newSize := s.box.Inst.EffectiveSize()
+	if oldSize != newSize {
+		s.buildBox(ctx)
+		return
+	}
+	s.box.SyncIconTransform()
+	s.box.Outer.MarkNeedsPaint()
+	s.syncTicker(ctx)
+}
+
+func (s *iconState) syncTicker(ctx BuildContext) {
+	spin := s.box != nil && s.box.Inst != nil && s.box.Inst.IsSpinning()
+	if spin && s.ticker == nil {
+		s.ticker = &iconSpinTicker{state: s}
+		ctx.Window().AddTicker(s.ticker)
+	}
+	if !spin && s.ticker != nil {
+		ctx.Window().RemoveTicker(s.ticker)
+		s.ticker = nil
+	}
+}
+
+func (s *iconState) Dispose() { s.disposeTicker() }
+
+func (s *iconState) disposeTicker() {
+	if s.ticker == nil {
+		return
+	}
+	if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+		ctx.Window().RemoveTicker(s.ticker)
+	}
+	s.ticker = nil
+}
+
+// iconSpinTicker adapts IconInstance to the shared frame scheduler.
+type iconSpinTicker struct{ state *iconState }
+
+func (t *iconSpinTicker) Tick(dt float64) bool {
+	if t == nil || t.state == nil || t.state.box == nil {
+		return false
+	}
+	cont := t.state.box.Inst.Tick(dt)
+	if cont {
+		t.state.box.SyncIconTransform()
+		t.state.box.Outer.MarkNeedsPaint()
+	}
+	return cont
+}
+
+func (t *iconSpinTicker) WantsFrame() bool {
+	if t == nil || t.state == nil || t.state.box == nil || t.state.box.Inst == nil {
+		return false
+	}
+	return t.state.box.Inst.IsSpinning()
+}
+
+// ---- Typography ----// ---- Typography ----
 
 type typographyWidget struct{ props TypographyProps }
 
@@ -127,6 +211,7 @@ func (w scrollViewWidget) childWidget() Widget { return w.child }
 
 func (w scrollViewWidget) renderWithChild(ctx BuildContext, child rendering.RenderObject) rendering.RenderObject {
 	vp := rendering.NewRenderViewport(child)
+	vp.ShowScrollbar = true
 	if win := ctx.Window(); win != nil {
 		win.addScrollable(rendering.NewScrollable(vp))
 	}

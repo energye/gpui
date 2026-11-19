@@ -351,6 +351,16 @@ func (o *PipelineOwner) UpdateCompositingBits() {
 // tree (BuildLayerTree records leaf display lists) and rasterized to cached
 // textures, so no live FlushPaint runs and the needs-paint marks must not keep
 // scheduling frames forever.
+//
+// The walk goes through the RenderObject interface directly
+// (clearPaintDirty/Children are interface methods): a baseOf type assertion
+// per node measured 13% of a 60fps spin frame's CPU on the 848-icon page.
+// Deliberately NO clean-boundary cut: a clean boundary may still contain
+// DIRTY CHILD BOUNDARIES (child dirt stops at the child — e.g. a spinning
+// icon boundary under a clean content column), and skipping the subtree
+// would strand those flags true forever. The full walk costs ~0.7ms/frame
+// on the 848-icon page; the O(1) boundary-flag read in the layer build is
+// where the big win lives.
 func (o *PipelineOwner) ConsumeNeedsPaint() {
 	if o == nil || o.root == nil {
 		return
@@ -363,9 +373,7 @@ func (o *PipelineOwner) ConsumeNeedsPaint() {
 		if n == nil {
 			return
 		}
-		if b, ok := baseOf(n); ok {
-			b.clearPaintDirty()
-		}
+		n.clearPaintDirty()
 		for _, c := range n.Children() {
 			walk(c)
 		}

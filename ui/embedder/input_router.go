@@ -602,8 +602,13 @@ func (r *InputRouter) routePointer(ev input.Event) {
 	// Hover-exit synthesis (Flutter MouseTracker semantics): a handler that
 	// was on the previous hit path but is not on this one gets a synthetic
 	// PointerLeave, so hover clears even though nothing hit it this frame.
-	// Tracked only on moves; enter/leave kinds already carry the edge.
-	if ev.Pointer.Kind == input.PointerMove && r.hoverPath != nil {
+	// The diff runs on EVERY routed pointer event that re-ran the hit
+	// descent — not just moves. A wheel scroll relocates content under a
+	// stationary pointer exactly like a move does: skipping the diff there
+	// overwrites hoverPath with the new path and strays the old handlers
+	// hovered forever (observed as catalog cards stuck highlighted after
+	// scrolling with the pointer over the grid).
+	if r.hoverPath != nil {
 		for ph := range r.hoverPath {
 			if !seen[ph] {
 				leave := ev.Pointer
@@ -787,6 +792,22 @@ func mapFocusKeyCode(k input.Key, r rune) int {
 		return 0xffe9 // Alt_L keysym
 	case input.KeyMeta:
 		return 0xffeb // Super_L keysym
+	case input.KeyHome:
+		return 0xff50 // Home
+	case input.KeyEnd:
+		return 0xff57 // End
+	case input.KeyPageUp:
+		return 0xff55 // Page_Up
+	case input.KeyPageDown:
+		return 0xff56 // Page_Down
+	case input.KeyArrowLeft:
+		return 0xff51 // Left
+	case input.KeyArrowUp:
+		return 0xff52 // Up
+	case input.KeyArrowRight:
+		return 0xff53 // Right
+	case input.KeyArrowDown:
+		return 0xff54 // Down
 	}
 	if r != 0 {
 		return int(r)

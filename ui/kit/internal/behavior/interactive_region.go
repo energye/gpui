@@ -40,8 +40,20 @@ type InteractiveRegion struct {
 	ctl *Interactive
 	tap *gestures.TapGestureRecognizer
 
+	// hitX/hitY record the region-LOCAL point of the most recent successful
+	// hit-test descent. The router dispatches pointer events with
+	// window-logical coords; this box's Offset() is parent-local, and under
+	// a scrolled viewport the two spaces differ by the whole ancestor chain
+	// plus the scroll offset — hitLocal must judge against the descent's
+	// local point (Flutter PointerEvent.localPosition semantics), not the
+	// window coords.
+	hitX, hitY float64
+
 	// OnTap fires once per arena-winning tap (up within slop).
 	OnTap func()
+	// OnStateChange fires after a visible state bit flips (hover/pressed);
+	// hosts repaint their state-resolved appearance from it.
+	OnStateChange func()
 }
 
 // NewInteractiveRegion wraps child with arena participation. cfg feeds the
@@ -65,11 +77,19 @@ func NewInteractiveRegion(cfg InteractiveConfig, child rendering.RenderObject) *
 			r.OnTap()
 		}
 	}
+	r.ctl.SetChangeHook(func() {
+		if r.OnStateChange != nil {
+			r.OnStateChange()
+		}
+	})
 	return r
 }
 
 // HitTest resolves self-hits to the region (not the embedded box) so the
-// router's handler walk starts from a node that carries OnPointer.
+// router's handler walk starts from a node that carries OnPointer. A
+// successful descent also records the region-local point for hitLocal:
+// every routed pointer event re-runs the descent before dispatch, so the
+// stored point is fresh for the OnPointer that follows.
 func (r *InteractiveRegion) HitTest(p rendering.Point) rendering.RenderObject {
 	if r == nil || r.RenderBox == nil {
 		return nil
@@ -78,6 +98,7 @@ func (r *InteractiveRegion) HitTest(p rendering.Point) rendering.RenderObject {
 	if ch == nil {
 		return nil
 	}
+	r.hitX, r.hitY = p.X, p.Y
 	if ch == r.RenderBox {
 		return r
 	}
@@ -162,12 +183,15 @@ func (r *InteractiveRegion) hoverOn() bool {
 	return r.ctl.States().Has(scope.StateHover)
 }
 
-// hitLocal maps a window-space pointer sample into this box's bounds.
-// Offset is set by the parent's Layout; before layout (unit-built trees)
-// offset is zero and the box size is the fixed preference.
+// hitLocal judges the pointer against this box's bounds using the
+// region-local point recorded by the hit-test descent of THIS event (see
+// hitX/hitY): a pointer outside the box never reaches this region's
+// OnPointer through the hit path, so no fresh point means no hit — false.
 func (r *InteractiveRegion) hitLocal(ev input.PointerEvent) bool {
-	off := r.Offset()
-	sz := r.Size()
-	x, y := ev.X-off.X, ev.Y-off.Y
+	if r == nil || r.RenderBox == nil {
+		return false
+	}
+	sz := r.RenderBox.Size()
+	x, y := r.hitX, r.hitY
 	return x >= 0 && y >= 0 && x < sz.Width && y < sz.Height
 }

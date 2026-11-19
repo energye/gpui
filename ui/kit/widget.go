@@ -98,3 +98,10 @@ type multiChildRenderWidget interface {
 	childWidgets() []Widget
 	renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject
 }
+
+// renderObjectWidget adapts an already-built render object to the Widget
+// tree. It is for component render segments whose Build returns a prepared
+// render host (e.g. Icon transform layers).
+type renderObjectWidget struct{ ro rendering.RenderObject }
+
+func (w renderObjectWidget) Render(ctx BuildContext) rendering.RenderObject { return w.ro }

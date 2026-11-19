@@ -75,6 +75,22 @@ type buildWire struct {
 	lc     *LayerCache
 }
 
+// layerClip is the visible content-local rectangle of the nearest scrolling
+// viewport. The retained layer build uses it to skip fully offscreen subtrees,
+// matching the paint-walk cull introduced for large direct-scroll pages.
+type layerClip struct {
+	x, y, w, h float64
+}
+
+func outsideLayerClip(clip *layerClip, ox, oy float64, n RenderObject) bool {
+	if clip == nil || n == nil || clip.w <= 0 || clip.h <= 0 {
+		return false
+	}
+	sz := n.Size()
+	return ox >= clip.x+clip.w || oy >= clip.y+clip.h ||
+		ox+sz.Width <= clip.x || oy+sz.Height <= clip.y
+}
+
 func buildLayerTreeWired(root RenderObject, wire *buildWire) (*scene.LayerBuilder, FrameBuildStats) {
 	b := scene.NewLayerBuilder()
 	var st FrameBuildStats
@@ -87,51 +103,30 @@ func buildLayerTreeWired(root RenderObject, wire *buildWire) (*scene.LayerBuilde
 		// owner left the tree (scrolled-out cells, unmounted subtrees).
 		wire.lc.BeginFrame()
 	}
-	appendNode(root, b, wire, 0, &st, make(dirtyMemo, 256))
+	appendNode(root, b, wire, 0, &st, nil, 0, 0)
 	if wire != nil && wire.lc != nil {
 		wire.lc.Prune()
 	}
 	return b, st
 }
 
-// dirtyMemo caches one build's subtree-dirty answers so the layer build
-// visits each node once. Without it every appendNode pays its own
-// memoSubtreeNeedsPaint walk (O(depth) per node, O(nodes*depth) per frame
-// at 60fps for one dirty leaf). Fresh per build: NeedsPaint flags mutate
-// between frames and are consumed after the build.
-type dirtyMemo map[RenderObject]bool
-
-// memoSubtreeNeedsPaint is the layer-build dirty check: like
-// SubtreeNeedsPaint but stops at nested repaint boundaries. A child
-// boundary's dirty state produces its own DirtyLayerID — it re-records
-// independently, and the ancestor only re-composites by blitting the child's
-// updated texture (Flutter RepaintBoundary semantics; BoundaryCache.tryReplay
-// documents the same contract). Without the stop the inner boundary's every
-// repaint forces every nested ancestor into DirtyLayerIDs → needless full
-// re-record (texture churn, RSS growth). Paint-walk callers keep the
-// penetrating SubtreeNeedsPaint (they must walk in to inspect child
-// boundaries), so this helper is layer-build only.
-func memoSubtreeNeedsPaint(n RenderObject, m dirtyMemo) bool {
-	if n == nil {
-		return false
-	}
-	if v, ok := m[n]; ok {
-		return v
-	}
-	v := n.NeedsPaint()
-	if !v {
-		for _, c := range n.Children() {
-			if c.IsRepaintBoundary() {
-				continue // child boundary re-records itself; ancestor only re-composites
-			}
-			if memoSubtreeNeedsPaint(c, m) {
-				v = true
-				break
-			}
-		}
-	}
-	m[n] = v
-	return v
+// Boundary dirty check for the layer build. The former memoSubtreeNeedsPaint
+// walked every non-boundary descendant under a boundary through a per-frame
+// hash map (O(subtree) node visits + mapassign per node — measured 32% of a
+// 60fps spin frame's CPU on the 848-icon page). The walk is redundant by the
+// MarkNeedsPaint bubbling contract: paint dirt bubbles through non-boundary
+// ancestors and STOPS at the nearest RepaintBoundary, marking that boundary
+// itself — so a boundary's own needsPaint flag already covers every
+// non-boundary dirty descendant inside it, and child-boundary dirt is
+// deliberately excluded (the child re-records independently; the ancestor
+// only re-composites by blitting the child texture — Flutter RepaintBoundary
+// semantics). Fresh-attached subtrees keep their Init needsPaint into their
+// picture layers' NeedsRaster (AddPicture(n.NeedsPaint())), which is the
+// pixel-correctness driver; DirtyLayerIDs from boundary flags feed stats and
+// filter fingerprints only. Paint-walk callers keep the penetrating
+// SubtreeNeedsPaint (they must walk in to inspect child boundaries).
+func boundaryNeedsPaint(n RenderObject) bool {
+	return n.NeedsPaint()
 }
 
 // appendNode walks one render node, counting repaint boundaries and text
@@ -139,8 +134,16 @@ func memoSubtreeNeedsPaint(n RenderObject, m dirtyMemo) bool {
 // Boundary depth only nests at boundaries — same rule as
 // CountRepaintBoundaries. Text stats are read after the node's own content
 // is recorded (see FrameBuildStats).
-func appendNode(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bdepth int, st *FrameBuildStats, m dirtyMemo) {
+func appendNode(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bdepth int, st *FrameBuildStats, clip *layerClip, ox, oy float64) {
 	if n == nil || b == nil {
+		return
+	}
+	// ox/oy is the parent's content-space origin; the node's own offset must
+	// join it before testing against the viewport clip, otherwise nested rows
+	// are tested at the parent origin and every child past the first clipped
+	// screen falls out of the retained tree.
+	off := n.Offset()
+	if outsideLayerClip(clip, ox+off.X, oy+off.Y, n) {
 		return
 	}
 	if st != nil && n.IsRepaintBoundary() {
@@ -150,7 +153,7 @@ func appendNode(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bdepth i
 			st.BoundaryMaxDepth = bdepth
 		}
 	}
-	appendNodeInner(n, b, wire, bdepth, st, m)
+	appendNodeInner(n, b, wire, bdepth, st, clip, ox, oy)
 	if st != nil {
 		if t, ok := n.(*RenderText); ok {
 			h, miss := t.MeasureCacheStats()
@@ -160,7 +163,7 @@ func appendNode(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bdepth i
 	}
 }
 
-func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bdepth int, st *FrameBuildStats, m dirtyMemo) {
+func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bdepth int, st *FrameBuildStats, clip *layerClip, ox, oy float64) {
 	off := n.Offset()
 	// One child-list fetch per node (E2): the branches below used to call
 	// Children() twice (len check + range). The tree structure is not
@@ -174,10 +177,10 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 		sz := n.Size()
 		cx, cy := sz.Width*0.5, sz.Height*0.5
 		if n.IsRepaintBoundary() {
-			b.PushBoundary(off.X, off.Y, "transform", memoSubtreeNeedsPaint(n, m))
+			b.PushBoundary(off.X, off.Y, "transform", boundaryNeedsPaint(n))
 			b.PushTransform(0, 0, rot, sx, sy).SetPivot(cx, cy)
 			for _, ch := range kids {
-				appendNode(ch, b, wire, bdepth, st, m)
+				appendNode(ch, b, wire, bdepth, st, clip, ox+off.X, oy+off.Y)
 			}
 			if len(kids) == 0 {
 				addLeafPicture(b, n, wire)
@@ -191,7 +194,7 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 			addLeafPicture(b, n, wire)
 		}
 		for _, ch := range kids {
-			appendNode(ch, b, wire, bdepth, st, m)
+			appendNode(ch, b, wire, bdepth, st, clip, ox+off.X, oy+off.Y)
 		}
 		b.Pop()
 		return
@@ -205,14 +208,14 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 	if ro, ok := n.(*RenderOpacity); ok {
 		op := ro.OpacityParams()
 		pushOp := op > 0 && op < 1
-		dirty := memoSubtreeNeedsPaint(n, m)
+		dirty := boundaryNeedsPaint(n)
 		if n.IsRepaintBoundary() {
 			b.PushBoundary(off.X, off.Y, "opacity", dirty)
 			if pushOp {
 				b.PushOpacity(op)
 			}
 			for _, ch := range kids {
-				appendNode(ch, b, wire, bdepth, st, m)
+				appendNode(ch, b, wire, bdepth, st, clip, ox+off.X, oy+off.Y)
 			}
 			if len(kids) == 0 {
 				addLeafPicture(b, n, wire)
@@ -231,7 +234,7 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 			addLeafPicture(b, n, wire)
 		}
 		for _, ch := range kids {
-			appendNode(ch, b, wire, bdepth, st, m)
+			appendNode(ch, b, wire, bdepth, st, clip, ox+off.X, oy+off.Y)
 		}
 		if pushOp {
 			b.Pop() // opacity
@@ -247,14 +250,14 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 	if cf, ok := n.(*RenderColorFilter); ok {
 		matrix := cf.ColorMatrix()
 		pushFilter := !cf.isIdentity()
-		dirty := memoSubtreeNeedsPaint(n, m)
+		dirty := boundaryNeedsPaint(n)
 		if n.IsRepaintBoundary() {
 			b.PushBoundary(off.X, off.Y, "color_filter", dirty)
 			if pushFilter {
 				b.PushColorFilter(matrix).SetCacheKey(cf.EnsureCacheID())
 			}
 			for _, ch := range kids {
-				appendNode(ch, b, wire, bdepth, st, m)
+				appendNode(ch, b, wire, bdepth, st, clip, ox+off.X, oy+off.Y)
 			}
 			if len(kids) == 0 {
 				addLeafPicture(b, n, wire)
@@ -273,7 +276,7 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 			addLeafPicture(b, n, wire)
 		}
 		for _, ch := range kids {
-			appendNode(ch, b, wire, bdepth, st, m)
+			appendNode(ch, b, wire, bdepth, st, clip, ox+off.X, oy+off.Y)
 		}
 		if pushFilter {
 			b.Pop() // color_filter
@@ -287,14 +290,14 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 	if imf, ok := n.(*RenderImageFilter); ok {
 		radius := imf.BlurParams()
 		pushFilter := radius > 0
-		dirty := memoSubtreeNeedsPaint(n, m)
+		dirty := boundaryNeedsPaint(n)
 		if n.IsRepaintBoundary() {
 			b.PushBoundary(off.X, off.Y, "image_filter", dirty)
 			if pushFilter {
 				b.PushImageFilter(radius).SetCacheKey(imf.EnsureCacheID())
 			}
 			for _, ch := range kids {
-				appendNode(ch, b, wire, bdepth, st, m)
+				appendNode(ch, b, wire, bdepth, st, clip, ox+off.X, oy+off.Y)
 			}
 			if len(kids) == 0 {
 				addLeafPicture(b, n, wire)
@@ -313,7 +316,7 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 			addLeafPicture(b, n, wire)
 		}
 		for _, ch := range kids {
-			appendNode(ch, b, wire, bdepth, st, m)
+			appendNode(ch, b, wire, bdepth, st, clip, ox+off.X, oy+off.Y)
 		}
 		if pushFilter {
 			b.Pop() // image_filter
@@ -326,12 +329,12 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 	// Offset establishes local origin; clip is (0,0,w,h) in that space so children nest under it.
 	if cr, ok := n.(*RenderClipRRect); ok {
 		w, h, radius := cr.ClipRRectParams()
-		dirty := memoSubtreeNeedsPaint(n, m)
+		dirty := boundaryNeedsPaint(n)
 		if n.IsRepaintBoundary() {
 			b.PushBoundary(off.X, off.Y, "clip_rrect", dirty)
 			b.PushClipRRect(0, 0, w, h, radius)
 			for _, ch := range kids {
-				appendNode(ch, b, wire, bdepth, st, m)
+				appendNode(ch, b, wire, bdepth, st, clip, ox+off.X, oy+off.Y)
 			}
 			if len(kids) == 0 {
 				addLeafPicture(b, n, wire)
@@ -346,7 +349,7 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 			addLeafPicture(b, n, wire)
 		}
 		for _, ch := range kids {
-			appendNode(ch, b, wire, bdepth, st, m)
+			appendNode(ch, b, wire, bdepth, st, clip, ox+off.X, oy+off.Y)
 		}
 		b.Pop() // clip_rrect
 		b.Pop() // offset
@@ -360,7 +363,7 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 	// record into bounds-sized textures under the clip, not the surface.
 	if v, ok := n.(*RenderViewport); ok {
 		sz := n.Size()
-		bl := b.PushBoundary(off.X, off.Y, "viewport", memoSubtreeNeedsPaint(n, m))
+		bl := b.PushBoundary(off.X, off.Y, "viewport", boundaryNeedsPaint(n))
 		bl.Shell = v.IsShellBoundary()
 		b.PushClipRect(0, 0, sz.Width, sz.Height)
 		// Scroll translation (Flutter ViewportLayer): content coordinates
@@ -370,8 +373,9 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 		so := v.ScrollOffset()
 		b.PushTransform(-so.X, -so.Y, 0, 1, 1)
 		addOwnContent(b, n, wire)
+		vpClip := &layerClip{x: so.X, y: so.Y, w: sz.Width, h: sz.Height}
 		for _, ch := range kids {
-			appendNode(ch, b, wire, bdepth, st, m)
+			appendNode(ch, b, wire, bdepth, st, vpClip, 0, 0)
 		}
 		if len(kids) == 0 {
 			addLeafPicture(b, n, wire)
@@ -383,13 +387,13 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 	}
 
 	if n.IsRepaintBoundary() {
-		bl := b.PushBoundary(off.X, off.Y, typeName(n), memoSubtreeNeedsPaint(n, m))
+		bl := b.PushBoundary(off.X, off.Y, typeName(n), boundaryNeedsPaint(n))
 		if bse, ok := baseOf(n); ok {
 			bl.Shell = bse.IsShellBoundary()
 		}
 		addOwnContent(b, n, wire)
 		for _, ch := range kids {
-			appendNode(ch, b, wire, bdepth, st, m)
+			appendNode(ch, b, wire, bdepth, st, clip, ox+off.X, oy+off.Y)
 		}
 		// Leaf content inside boundary: ensure a picture slot when no children.
 		if len(kids) == 0 {
@@ -404,7 +408,7 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 		addLeafPicture(b, n, wire)
 	}
 	for _, ch := range kids {
-		appendNode(ch, b, wire, bdepth, st, m)
+		appendNode(ch, b, wire, bdepth, st, clip, ox+off.X, oy+off.Y)
 	}
 	b.Pop()
 }

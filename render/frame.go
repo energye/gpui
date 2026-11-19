@@ -91,6 +91,7 @@ func (c *Context) BeginFrame() {
 	// (hit uses layout offsets; paint must share the same Y-down origin).
 	c.Identity()
 	c.ResetFrameDamage()
+	c.compositeFullFrame = false
 	// per-frame flush metric (F.03).
 	c.pathStats.FrameFlushes = 0
 	// Frame boundary: free previous GPU command buffers + reset LoadOp state.
@@ -135,6 +136,14 @@ func (c *Context) MarkFullRedraw() {
 func (c *Context) PlanPresent(surfaceW, surfaceH int) FramePresentPlan {
 	if c == nil {
 		return FramePresentPlan{Mode: PresentModeIdle}
+	}
+	// A full (uncapped) composite redrew every layer: the tracked damage can
+	// have holes, so the present must copy the whole window. A partial
+	// scissored copy would strand mid-scroll content in the window buffer
+	// (scroll ghost, 2026-11-19 icon session).
+	if c.compositeFullFrame {
+		full := image.Rect(0, 0, surfaceW, surfaceH)
+		return FramePresentPlan{Mode: PresentModeFull, Rects: []image.Rectangle{full}, Union: full}
 	}
 	return PlanFramePresent(c.FrameDamage(), surfaceW, surfaceH)
 }

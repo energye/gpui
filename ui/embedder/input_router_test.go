@@ -575,3 +575,19 @@ func TestRouterOnEventSkipsHandled(t *testing.T) {
 		t.Fatalf("dedicated kinds must not reach OnEvent: %d calls", calls)
 	}
 }
+
+func TestMapFocusKeyCodeArrows(t *testing.T) {
+	cases := map[input.Key]int{
+		input.KeyArrowLeft:  0xff51,
+		input.KeyArrowUp:    0xff52,
+		input.KeyArrowRight: 0xff53,
+		input.KeyArrowDown:  0xff54,
+		input.KeyHome:       0xff50,
+		input.KeyEnd:        0xff57,
+	}
+	for in, want := range cases {
+		if got := mapFocusKeyCode(in, 0); got != want {
+			t.Fatalf("%v mapped to %#x, want %#x", in, got, want)
+		}
+	}
+}

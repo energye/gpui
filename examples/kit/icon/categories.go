@@ -233,4 +233,3 @@ var catLogo = []string{
 	"Baidu",
 	"HarmonyOS",
 }
-

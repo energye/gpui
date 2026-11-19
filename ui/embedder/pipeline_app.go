@@ -1435,8 +1435,8 @@ func (a *PipelineApp) Run() error {
 			// paths for pointer/key/text/IME, OnEvent observer for window
 			// Move/Scale/Focus/StateChanged/Drop/Drag/Touch/Device/Stylus/Modifiers).
 			if os.Getenv("GPUI_FRAME_DBG") == "1" && (ev.Type == platform.EventPointer || ev.Type == platform.EventKey || ev.Type == platform.EventResize) {
-				fmt.Fprintf(os.Stderr, "GPUI input type=%v pointer=%v key=%d x=%.1f y=%.1f resize=%dx%d scale=%.3f\n",
-					ev.Type, ev.Pointer, ev.KeyCode, ev.X, ev.Y, ev.Width, ev.Height, ev.Scale)
+				fmt.Fprintf(os.Stderr, "GPUI input type=%v pointer=%v key=%d x=%.1f y=%.1f resize=%dx%d scale=%.3f scroll=(%.3f,%.3f)\n",
+					ev.Type, ev.Pointer, ev.KeyCode, ev.X, ev.Y, ev.Width, ev.Height, ev.Scale, ev.ScrollX, ev.ScrollY)
 			}
 			if a.input != nil && (ev.Type == platform.EventPointer || ev.Type == platform.EventKey || ev.Type == platform.EventIME ||
 				ev.Type == platform.EventTouch || ev.Type == platform.EventStateChanged ||
@@ -1710,8 +1710,8 @@ func (a *PipelineApp) Run() error {
 				tw, th = a.target.LogicalSize()
 				ts = a.target.Scale()
 			}
-			fmt.Fprintf(os.Stderr, "GPUI frame=%d host=%dx%d scale=%.3f force=%v comp=%v recovery=%v packet=%v target=%dx%d/%.3f full=%d\n",
-				frameID, w, h, scale, force, compositeOnly, a.inFullRecovery(), packetPath, tw, th, ts, a.forceFullPresent.Load())
+			fmt.Fprintf(os.Stderr, "GPUI frame=%d host=%dx%d scale=%.3f force=%v comp=%v recovery=%v packet=%v target=%dx%d/%.3f full=%d elapsed=%.1fms\n",
+				frameID, w, h, scale, force, compositeOnly, a.inFullRecovery(), packetPath, tw, th, ts, a.forceFullPresent.Load(), time.Since(a.firstPresentT0).Seconds()*1000)
 		}
 		// R3b compositing-bits flush (Flutter updateCompositingBits runs before
 		// paint): propagate needsCompositing bottom-up.
@@ -2278,6 +2278,10 @@ func presentPacketTextured(target *render.PresentTarget, pkt *scene.FramePacket,
 	// pictureTex (only serialized FrameJobs write it), so RetainedSnapshot can
 	// replay the exact content that reached the screen without a lock.
 	a.lastTexturedPkt = pkt
+	// The damage-slice repaint writes the window clear color as its backdrop
+	// (Flutter partial-repaint backdrop semantics); force frames clear with
+	// the same RGBA below. Raster-thread confined like the cache itself.
+	tex.SetSliceBackdrop(cr, cg, cb, ca)
 	var st scene.TexturedStats
 	draw := func(d *render.Context) {
 		// Force frames (first frame, resize, recovery) own the whole surface:

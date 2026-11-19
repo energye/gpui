@@ -27,12 +27,15 @@ type IconBox struct {
 	Inst  *IconInstance
 }
 
-// IconTransformAngleRad reports the outer layer angle for in (radians).
-func IconTransformAngleRad(in *IconInstance) float64 {
+// IconSpinAngleRad reports the outer layer angle for in (radians). The
+// static Rotate is already baked into the inner glyph recording, so the outer
+// transform must carry the spin phase only; feeding it EffectiveAngle applies
+// Rotate twice (rotate=180 becomes 360 and the glyph looks unrotated).
+func IconSpinAngleRad(in *IconInstance) float64 {
 	if in == nil {
 		return 0
 	}
-	return in.EffectiveAngle() * math.Pi / 180
+	return in.SpinPhase() * 2 * math.Pi
 }
 
 // BuildIconBox builds one icon render box: static paint inside, transform
@@ -53,7 +56,7 @@ func BuildIconBox(ctx ScopeCtx, props IconProps, size float64, debug string) *Ic
 	if debug != "" {
 		inner.SetDebugName(debug)
 	}
-	outer := PrimNewTransformed(IconTransformAngleRad(in), 1, 1, inner)
+	outer := PrimNewTransformed(IconSpinAngleRad(in), 1, 1, inner)
 	if debug != "" {
 		outer.SetDebugName(debug + "-rot")
 	}
@@ -68,7 +71,7 @@ func (b *IconBox) SyncIconTransform() {
 	if b == nil || b.Outer == nil || b.Inst == nil {
 		return
 	}
-	b.Outer.SetRotation(IconTransformAngleRad(b.Inst))
+	b.Outer.SetRotation(IconSpinAngleRad(b.Inst))
 }
 
 // ResolveStaticIconPaintSpec snapshots instance paint inputs with the

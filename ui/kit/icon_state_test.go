@@ -61,3 +61,20 @@ func TestIcon_PRD_State(t *testing.T) {
 		t.Fatalf("idle tick must return false")
 	}
 }
+
+func TestIconSpinTickerAdvancesAndMarksPaint(t *testing.T) {
+	props := DefaultIconProps("sync")
+	props.Spin = true
+	st := &iconState{props: props}
+	st.box = BuildIconBox(scope.DefaultCtx(), props, 0, "test-spin")
+	tk := &iconSpinTicker{state: st}
+	if !tk.Tick(0.45) {
+		t.Fatal("spin ticker stopped")
+	}
+	if st.box.Inst.SpinPhase() == 0 {
+		t.Fatalf("spin phase = %v", st.box.Inst.SpinPhase())
+	}
+	if !st.box.Outer.NeedsPaint() {
+		t.Fatal("spin tick did not mark paint")
+	}
+}

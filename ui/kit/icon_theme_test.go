@@ -38,14 +38,20 @@ func TestIcon_PRD_Theme(t *testing.T) {
 	if !rt.TwoTone || !rt.HasSecond || rt.Main.A <= 0 || rt.Secondary.A <= 0 {
 		t.Fatalf("two-tone must carry both colors: %+v", rt)
 	}
-	// Official IconBase defaults: primary '#333', secondary '#E6E6E6'.
-	oldPrimary := GetTwoToneColorGlobal()
-	SetTwoToneColorsGlobal("#333", "#E6E6E6")
+	// Default two-tone primary follows Theme colorPrimary; the secondary is
+	// derived by the painter (generate(primary)[0]), never a literal.
+	resetIconTwoToneGlobals()
 	defTT := ResolveIcon(seed, IconProps{Name: "smile", Variant: "twotone"})
-	if defTT.Main != theme.Hex("#333") || !defTT.HasSecond || defTT.Secondary != theme.Hex("#E6E6E6") {
-		t.Fatalf("two-tone default must be #333/#E6E6E6, got %+v", defTT)
+	if defTT.Main != seed.ColorPrimary || defTT.HasSecond {
+		t.Fatalf("two-tone default must follow colorPrimary and defer secondary, got %+v", defTT)
 	}
-	SetTwoToneColorsGlobal(oldPrimary, "")
+	// Global primary overrides the theme and still defers the secondary.
+	SetTwoToneColorGlobal("#eb2f96")
+	defTT = ResolveIcon(seed, IconProps{Name: "smile", Variant: "twotone"})
+	if defTT.Main != theme.Hex("#eb2f96") || defTT.HasSecond {
+		t.Fatalf("global two-tone primary not honored: %+v", defTT)
+	}
+	resetIconTwoToneGlobals()
 	// Single primary form derives secondary via official palette.
 	sp := IconProps{Name: "smile", Variant: "twotone", TwoToneSet: true, TwoTonePrimary: "#eb2f96"}
 	rs2 := ResolveIcon(seed, sp)

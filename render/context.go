@@ -186,6 +186,15 @@ type Context struct {
 	surfacePersistent   bool
 	surfaceContentValid bool
 
+	// compositeFullFrame records that THIS frame's scene composite ran
+	// uncapped (P6 P2 gate inactive — every layer drew). The tracked damage
+	// can still have holes (blit damage emission depends on per-entry state),
+	// so the present must copy the full window; a partial scissored copy
+	// would leave mid-scroll content in the window buffer (scroll ghost).
+	// Set by the scene composite, consumed by PlanPresent, reset in
+	// BeginFrame — raster-thread confined like surfaceContentValid.
+	compositeFullFrame bool
+
 	// P6 P3 composite surface (non-persistent surfaces, e.g. wgpu): the
 	// render layer composites into a screen-sized offscreen it owns, with the
 	// same P1 carry semantics, then blits it onto the acquired swapchain
@@ -251,6 +260,15 @@ type Context struct {
 
 	// Lifecycle
 	closed bool // Indicates whether Close has been called
+}
+
+// MarkCompositeFull records the frame's scene composite ran uncapped (every
+// layer drew); PlanPresent promotes the present to the full window.
+func (c *Context) MarkCompositeFull() {
+	if c == nil {
+		return
+	}
+	c.compositeFullFrame = true
 }
 
 // RenderPathStats counts how draw operations were routed for this Context.
