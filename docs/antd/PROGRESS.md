@@ -153,5 +153,7 @@
 ### 模式换代记录（2026-11-21）
 
 - 开发模式规范收编为 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md)（唯一干法真源）；master plan 流程章替换为指向 DEV_MODE；SPEC_PRIMITIVES 换代为断言集 v2 映射表（`pixel:(x,y)` 绝对坐标废弃、golden 退役一次性存档）。
-- 官方完整形态机器盘点落地：`spectools ingest` → 72 份 `official.json`（API 2119 / demo 1125 / 选择器 2538 / token 806 / 测试用例 3074 / 动效 85 / 语义节点 258），作为对标卡底稿与双向对账基准。
-- 阶段 0 文档换代完成；阶段 1 缺口基建（锚机制/断言集 v2/审计执行器/全量回归/G 系列/locale/easing token+dark·compact seed）与阶段 2 试点重认证（divider spec v2）待开工。
+- 官方完整形态机器盘点落地：`spectools ingest` → 72 份 `official.json`（API 2119 / demo 1125 / 选择器 2538 / token 806 / 测试用例 3074 / 动效 85 / 语义节点 258），作为对标卡底稿与双向对账基准（018ee345）。
+- **阶段 0 文档换代完成**（8642ef94）；**阶段 1 缺口基建完成**（0034298b + 1993a805）：锚机制（交互/被动/index 三件套）、断言集 v2（十五类+扫描线+色占比）、audit 执行器核心（模板/内置清理/证据帧/退出码=失败数）、全量回归脚本（双车道+真窗红线门只认显式 opt-in）、G 系列生成器、locale 机制层（antd zh_CN/en_US 文案镜像）、8 条缓动 token 黄金值。
+- 阶段 1 遗留归位：dark/compact seed 派生归独立轮（主题引擎改动+§6 全量回归）；divider spec.json 遗留 performance 块随阶段 2 spec v2 重做处置。
+- 阶段 2 试点重认证（divider spec v2 + 真窗 Driver 接线）开工。

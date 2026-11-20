@@ -27,6 +27,8 @@ func DividerRole(p DividerProps) string {
 }
 
 // BuildDividerNode assembles the Divider render tree from L1 primitives.
+// Anchors (DEV_MODE §1#5, official semantic names root/rail/content):
+// "divider"=root(passive), "divider-rail"=rail(两段 index 0/1), "divider-content"=inner-text.
 func BuildDividerNode(ctx scope.Ctx, p DividerProps) rendering.RenderObject {
 	res := ResolveDivider(ctx.Theme, p)
 	var node rendering.RenderObject
@@ -46,12 +48,12 @@ func BuildDividerNode(ctx scope.Ctx, p DividerProps) rendering.RenderObject {
 	if res.RootOpacity < 1 {
 		node = prim.NewOpacity(res.RootOpacity, node)
 	}
-	return node
+	return TagAnchor(node, "divider", AnchorPassive)
 }
 
 func buildDividerPlain(res DividerResolved) rendering.RenderObject {
 	rule := buildDividerRule(res, true, 0)
-	return prim.NewPaddingBox(prim.EdgeInsets{Top: res.MarginBlock, Bottom: res.MarginBlock}, rule)
+	return prim.NewPaddingBox(prim.EdgeInsets{Top: res.MarginBlock, Bottom: res.MarginBlock}, TagAnchor(rule, "divider-rail", AnchorPassive))
 }
 
 func buildDividerVertical(res DividerResolved) rendering.RenderObject {
@@ -63,9 +65,9 @@ func buildDividerVertical(res DividerResolved) rendering.RenderObject {
 		FixedLength: res.VerticalHeight,
 		OffsetY:     res.VerticalOffset,
 	})
-	var child rendering.RenderObject = rule
+	var child rendering.RenderObject = TagAnchor(rule, "divider-rail", AnchorPassive)
 	if res.RailOpacity < 1 {
-		child = prim.NewOpacity(res.RailOpacity, rule)
+		child = prim.NewOpacity(res.RailOpacity, child)
 	}
 	return prim.NewPaddingBox(prim.EdgeInsets{
 		Left: res.VerticalMarginInline, Right: res.VerticalMarginInline,
@@ -94,9 +96,9 @@ func buildDividerWithText(ctx scope.Ctx, p DividerProps, res DividerResolved) re
 	start := buildDividerRail(res, res.RailStartFlex)
 	end := buildDividerRail(res, res.RailEndFlex)
 	flex := prim.NewFlexBoxItems(true, 0, prim.CrossCenter, ctx.Dir, []prim.FlexItem{
-		{Child: start, Flex: res.RailStartFlex, Tight: true},
-		{Child: content},
-		{Child: end, Flex: res.RailEndFlex, Tight: true},
+		{Child: TagAnchor(start, "divider-rail", AnchorPassive), Flex: res.RailStartFlex, Tight: true},
+		{Child: TagAnchor(content, "divider-content", AnchorPassive)},
+		{Child: TagAnchor(end, "divider-rail", AnchorPassive), Flex: res.RailEndFlex, Tight: true},
 	})
 	return prim.NewPaddingBox(prim.EdgeInsets{Top: res.MarginBlock, Bottom: res.MarginBlock}, flex)
 }
