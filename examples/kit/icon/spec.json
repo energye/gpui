@@ -1,0 +1,626 @@
+{
+  "component": "icon",
+  "behaviorPrefix": "ICON",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/icon/index.zh-CN.md#api",
+      "style": "components/style/index.tsx(.anticon resetIcon + anticon-spin)",
+      "demos": [
+        "basic",
+        "two-tone",
+        "custom",
+        "iconfont",
+        "scriptUrl"
+      ],
+      "semantic": "components/icon/index.zh-CN.md#about-svg-icons",
+      "tests": "@ant-design/icons(独立包;行为契约经 icon.md §6.9 溯源)"
+    }
+  },
+  "api": [
+    {
+      "name": "className",
+      "type": "string",
+      "status": "active",
+      "kit": "IconProps.ClassName(语义钩子,无 CSS 引擎)"
+    },
+    {
+      "name": "rotate",
+      "type": "number",
+      "status": "active",
+      "kit": "IconProps.Rotate"
+    },
+    {
+      "name": "spin",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "kit": "IconProps.Spin(Ticker,1s/圈 linear)"
+    },
+    {
+      "name": "style",
+      "type": "CSSProperties(fontSize/color)",
+      "status": "active",
+      "kit": "IconProps.Size/Color"
+    },
+    {
+      "name": "twoToneColor",
+      "type": "string|[string,string]",
+      "status": "active",
+      "kit": "IconProps.TwoTonePrimary/TwoToneSecondary"
+    },
+    {
+      "name": "component",
+      "type": "ComponentType<CustomIconComponentProps>",
+      "status": "active",
+      "kit": "IconProps.CustomPainter/CustomPainterID(离线注册)"
+    },
+    {
+      "name": "createFromIconfontCN",
+      "type": "(options)=>IconFont",
+      "status": "active",
+      "note": "scriptUrl 离线映射(多源覆盖序)",
+      "kit": "CreateFromIconfont + RegisterIconSource"
+    },
+    {
+      "name": "getTwoToneColor",
+      "type": "()=>string|[string,string]",
+      "status": "active",
+      "kit": "GetTwoToneColorGlobal"
+    },
+    {
+      "name": "setTwoToneColor",
+      "type": "(color)=>void",
+      "status": "active",
+      "kit": "SetTwoToneColorGlobal / SetTwoToneColorsGlobal"
+    },
+    {
+      "name": "extraCommonProps",
+      "type": "Record<string,any>",
+      "status": "active",
+      "since": "4.x",
+      "note": "P1:DOM 透传,桌面无等价",
+      "kit": "Notes.p1"
+    },
+    {
+      "name": "fill",
+      "type": "currentColor(svg 属性)",
+      "status": "active",
+      "kit": "单色=宿主文字色;双色=primaryColor 路径分派"
+    },
+    {
+      "name": "width",
+      "type": "1em(svg 属性)",
+      "status": "active",
+      "kit": "IconProps.Size"
+    },
+    {
+      "name": "height",
+      "type": "1em(svg 属性)",
+      "status": "active",
+      "kit": "IconProps.Size"
+    },
+    {
+      "name": "scriptUrl",
+      "type": "string|string[]",
+      "status": "active",
+      "since": "4.1.0",
+      "note": "离线多源映射;网络加载 P1",
+      "kit": "IconfontOptions.Sources"
+    },
+    {
+      "name": "type",
+      "type": "string(iconfont type)",
+      "status": "active",
+      "note": "createFromIconfontCN 组件的 type 字面量;经离线 source 解析为 painter",
+      "kit": "IconProps.Name(source 解析)"
+    }
+  ],
+  "semanticDom": [
+    "span.anticon",
+    "svg"
+  ],
+  "variants": [
+    {
+      "key": "variant",
+      "values": [
+        "outlined",
+        "filled",
+        "twotone"
+      ]
+    },
+    {
+      "key": "spin",
+      "values": [
+        false,
+        true
+      ]
+    },
+    {
+      "key": "rotate",
+      "values": [
+        0,
+        180
+      ]
+    },
+    {
+      "key": "twoTone",
+      "values": [
+        false,
+        true
+      ]
+    },
+    {
+      "key": "size",
+      "values": [
+        0,
+        24
+      ]
+    },
+    {
+      "key": "disabled",
+      "values": [
+        false,
+        true
+      ]
+    },
+    {
+      "key": "theme",
+      "values": [
+        "light",
+        "dark",
+        "compact"
+      ]
+    },
+    {
+      "key": "rtl",
+      "values": [
+        false,
+        true
+      ]
+    }
+  ],
+  "matrix": {
+    "exclude": [
+      {
+        "when": {
+          "spin": true,
+          "rotate": 180
+        },
+        "drop": [
+          "rotate"
+        ],
+        "why": "官方 CSS 动画覆盖静态 transform(§6.5 已声明叠加语义,矩阵仍按声明断言有效角,rotate 值在 spin 格不产生独立断言)"
+      },
+      {
+        "when": {
+          "variant": "twotone",
+          "twoTone": true
+        },
+        "drop": [
+          "twoTone"
+        ],
+        "why": "twotone 主题即双色"
+      },
+      {
+        "when": {
+          "variant": "outlined"
+        },
+        "drop": [
+          "twoTone"
+        ],
+        "why": "官方 twoToneColor 仅适用双色图标"
+      },
+      {
+        "when": {
+          "variant": "filled"
+        },
+        "drop": [
+          "twoTone"
+        ],
+        "why": "官方 twoToneColor 仅适用双色图标"
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "probe": "fact:known",
+      "expect": true,
+      "when": {
+        "variant": "outlined"
+      }
+    },
+    {
+      "probe": "fact:size",
+      "expect": 16,
+      "when": {
+        "size": 0
+      }
+    },
+    {
+      "probe": "fact:size",
+      "expect": 24,
+      "when": {
+        "size": 24
+      }
+    },
+    {
+      "probe": "fact:angle",
+      "expect": 180,
+      "when": {
+        "rotate": 180
+      }
+    },
+    {
+      "probe": "fact:spin_phase_advance",
+      "expect": true,
+      "when": {
+        "spin": true
+      }
+    },
+    {
+      "probe": "fact:two_tone",
+      "expect": true,
+      "when": {
+        "variant": "twotone"
+      }
+    },
+    {
+      "probe": "fact:two_tone",
+      "expect": false,
+      "when": {
+        "variant": "outlined"
+      }
+    },
+    {
+      "probe": "fact:color",
+      "expect": "token:colorText",
+      "when": {
+        "variant": "outlined",
+        "disabled": false
+      }
+    },
+    {
+      "probe": "fact:color",
+      "expect": "token:colorTextDisabled",
+      "when": {
+        "disabled": true
+      }
+    },
+    {
+      "probe": "a11y:tab_stop",
+      "expect": false
+    },
+    {
+      "probe": "a11y:hit_defer",
+      "expect": true
+    },
+    {
+      "golden": "per-cell"
+    }
+  ],
+  "styleRules": [
+    {
+      "selector": "span.anticon",
+      "css": {
+        "display": "inline-flex",
+        "alignItems": "center",
+        "color": "inherit",
+        "lineHeight": 0,
+        "textAlign": "center",
+        "verticalAlign": "-0.125em"
+      },
+      "assert": "probe fact:size(边长即盒;基线偏移由文本流宿主处理)",
+      "diff": "DIFF-003"
+    },
+    {
+      "selector": ".anticon-spin",
+      "css": {
+        "animationDuration": "1s",
+        "animationIterationCount": "infinite",
+        "animationTimingFunction": "linear"
+      },
+      "assert": "probe fact:spin_phase_advance"
+    },
+    {
+      "selector": "svg",
+      "css": {
+        "display": "inline-block",
+        "fill": "currentColor"
+      },
+      "assert": "probe fact:color(单色继承宿主文字色=theme colorText)"
+    },
+    {
+      "selector": "svg[twotone]",
+      "css": {
+        "fill": "primaryColor",
+        "path[secondaryColor]": "getSecondaryColor(primary)=generate(primary)[0]"
+      },
+      "assert": "probe fact:secondary_derived"
+    }
+  ],
+  "demos": [
+    {
+      "id": "basic",
+      "official": "demo/basic.tsx",
+      "scenario": "HomeOutlined/SettingFilled/SmileOutlined/SyncOutlined spin/SmileOutlined rotate=180/LoadingOutlined",
+      "assert": [
+        "fact:known",
+        "fact:size",
+        "fact:angle"
+      ]
+    },
+    {
+      "id": "two-tone",
+      "official": "demo/two-tone.tsx",
+      "scenario": "SmileTwoTone 默认色/HeartTwoTone #eb2f96/CheckCircleTwoTone #52c41a",
+      "assert": [
+        "fact:two_tone",
+        "fact:secondary_derived"
+      ]
+    },
+    {
+      "id": "custom",
+      "official": "demo/custom.tsx",
+      "scenario": "component 自定义 heart/panda + iconfont type",
+      "assert": [
+        "fact:custom_painter"
+      ]
+    },
+    {
+      "id": "iconfont",
+      "official": "demo/iconfont.tsx",
+      "scenario": "createFromIconfontCN 单源 type 解析",
+      "assert": [
+        "fact:iconfont_type"
+      ]
+    },
+    {
+      "id": "scriptUrl",
+      "official": "demo/scriptUrl.tsx",
+      "scenario": "多 scriptUrl 后源覆盖同名",
+      "assert": [
+        "fact:iconfont_override"
+      ]
+    }
+  ],
+  "behavior": [
+    {
+      "id": "ICON-S1",
+      "when": [
+        {
+          "setProps": {
+            "Name": "home"
+          }
+        }
+      ],
+      "then": [
+        "fact:known == true"
+      ]
+    },
+    {
+      "id": "ICON-S2",
+      "when": [
+        {
+          "setProps": {
+            "Name": "no-such-icon-xyz"
+          }
+        }
+      ],
+      "then": [
+        "fact:known == false"
+      ]
+    },
+    {
+      "id": "ICON-S3",
+      "when": [
+        {
+          "setProps": {
+            "Size": 24
+          }
+        }
+      ],
+      "then": [
+        "fact:size == 24"
+      ]
+    },
+    {
+      "id": "ICON-S4",
+      "when": [
+        {
+          "setProps": {
+            "Spin": true
+          }
+        }
+      ],
+      "then": [
+        "fact:spin_phase_advance == true"
+      ]
+    },
+    {
+      "id": "ICON-S5",
+      "when": [
+        {
+          "setProps": {
+            "Rotate": 180
+          }
+        }
+      ],
+      "then": [
+        "fact:angle == 180"
+      ]
+    },
+    {
+      "id": "ICON-S6",
+      "when": [
+        {
+          "setProps": {
+            "Variant": "twotone",
+            "TwoTonePrimary": "#eb2f96"
+          }
+        }
+      ],
+      "then": [
+        "fact:two_tone == true",
+        "fact:secondary_derived == true"
+      ]
+    },
+    {
+      "id": "ICON-S7",
+      "when": [
+        {
+          "setProps": {
+            "Disabled": true
+          }
+        }
+      ],
+      "then": [
+        "fact:color == token:colorTextDisabled"
+      ]
+    },
+    {
+      "id": "ICON-S8",
+      "when": [
+        {
+          "setProps": {
+            "Color": "#08c"
+          }
+        }
+      ],
+      "then": [
+        "fact:color == #08c"
+      ]
+    },
+    {
+      "id": "ICON-S9",
+      "when": [
+        {
+          "setProps": {
+            "AriaLabel": "star"
+          }
+        }
+      ],
+      "then": [
+        "a11y:label == star",
+        "a11y:role == img"
+      ]
+    },
+    {
+      "id": "ICON-S10",
+      "when": [
+        {
+          "setProps": {
+            "CustomPainter": "heart",
+            "CustomPainterID": "heart"
+          }
+        }
+      ],
+      "then": [
+        "fact:custom_painter == true"
+      ]
+    },
+    {
+      "id": "ICON-S11",
+      "when": [
+        {
+          "setTheme": "dark"
+        }
+      ],
+      "then": [
+        "fact:color == token:colorText(dark)"
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "defaultSize",
+      "src": "style.fontSize≈1em(产品固定)",
+      "value": 16
+    },
+    {
+      "name": "spinDuration",
+      "src": "animationDuration",
+      "value": 1,
+      "unitless": true
+    },
+    {
+      "name": "verticalAlign",
+      "src": "-0.125em",
+      "value": -0.125,
+      "unitless": true
+    }
+  ],
+  "a11y": [
+    {
+      "item": "decorative default",
+      "assert": "a11y:tab_stop == false;hit_defer == true"
+    },
+    {
+      "item": "labeled",
+      "assert": "a11y:role == img when AriaLabel 非空(§6.6 口径,官方恒 role=img)"
+    }
+  ],
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/icon/testdata/spec_golden/",
+    "cellSnapshot": true,
+    "seedSignoff": "待官网并排播种签字(848 全量目录金图已历四次播种)"
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/icon_props.go",
+      "ui/kit/icon_state.go",
+      "ui/kit/icon_render.go",
+      "ui/kit/icon_theme.go",
+      "ui/kit/icon_widget.go",
+      "ui/kit/icon_registry.go",
+      "ui/kit/icon_box.go",
+      "ui/kit/internal/prim/icon_antd.go"
+    ],
+    "window": "icon",
+    "state": "spec"
+  },
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "createFromIconfontCN 网络加载",
+      "official": "scriptUrl 运行时拉取",
+      "kit": "离线 Register 多源(不拉 CDN)",
+      "why": "桌面离线;§6.7 平台边界"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "spin+rotate 并存",
+      "official": "CSS 动画覆盖静态 rotate",
+      "kit": "rotate 烤内层+spin 外层叠加",
+      "why": "icon.md §6.5 声明"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "vertical-align -0.125em 基线偏移",
+      "official": "文本流内 CSS 对齐",
+      "kit": "无文字基线概念,由宿主布局对齐",
+      "why": "平台边界"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "role 渲染",
+      "official": "恒 role=img",
+      "kit": "AriaLabel 非空才 img",
+      "why": "icon.md §6.6 声明"
+    }
+  ],
+  "notes": {
+    "p1": [
+      "extraCommonProps DOM 透传",
+      "远程 scriptUrl 网络加载",
+      "全量官方字形之外的运行时 SVG 注入"
+    ],
+    "skip": []
+  }
+}

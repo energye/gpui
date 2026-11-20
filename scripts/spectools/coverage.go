@@ -233,7 +233,7 @@ func runCoverage(specPath string) *CoverageResult {
 		for _, a := range s.API {
 			specAPI[a.Name] = true
 		}
-		missing := diffSets(docProps, specAPI)
+		missing := diffStems(docProps, specAPI)
 		if len(missing) > 0 {
 			sort.Strings(missing)
 			res.Fails = append(res.Fails, fmt.Sprintf("docsync: doc config props missing from spec: %v", missing))
@@ -280,7 +280,7 @@ func apiTableNames(md string) []string {
 			continue
 		}
 		name := cleanPropName(m[1])
-		if name == "" || name == "参数" || name == "Parameter" {
+		if name == "" || name == "参数" || name == "Parameter" || name == "字段" || name == "说明" {
 			continue
 		}
 		set[name] = true
@@ -410,6 +410,34 @@ func docTableProps(docPath string) []string {
 		return nil
 	}
 	return sortedKeys(set)
+}
+
+// propStem normalizes a doc prop name for stem-level reconciliation:
+// "createFromIconfontCN` + `scriptUrl" → createFromIconfontcn,
+// "style.fontSize" → style, "type / 图标名" → type.
+func propStem(name string) string {
+	n := strings.ReplaceAll(name, "`", "")
+	n = strings.TrimSpace(strings.Split(n, "+")[0])
+	n = strings.TrimSpace(strings.Split(n, "/")[0])
+	n = strings.TrimSpace(strings.Split(n, ".")[0])
+	return strings.ToLower(n)
+}
+
+// diffStems reconciles doc names against spec names at stem level: a doc
+// name is covered when any spec name shares its stem (style.fontSize ↔
+// style; createFromIconfontCN ↔ createFromIconfontCN).
+func diffStems(docNames []string, specNames map[string]bool) []string {
+	specStems := map[string]bool{}
+	for n := range specNames {
+		specStems[propStem(n)] = true
+	}
+	var missing []string
+	for _, n := range docNames {
+		if !specStems[propStem(n)] {
+			missing = append(missing, n)
+		}
+	}
+	return missing
 }
 
 // sortedKeys returns the map keys in stable order.

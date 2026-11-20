@@ -35,8 +35,12 @@ type rect struct{ x, y, w, h float64 }
 
 func main() {
 	auto := flag.Bool("auto-only", false, "5s gate run, JSON on stdout")
+	specAuto := flag.Bool("spec-auto", false, "headless spec matrix verification (JSON verdict on stdout)")
 	snapshot := flag.String("snapshot", os.Getenv("GPUI_SNAPSHOT"), "save final frame PNG")
 	flag.Parse()
+	if *specAuto {
+		os.Exit(runIconSpecAuto(filepath.Join("examples", "kit", "icon", "spec.json"), os.Stdout))
+	}
 
 	secs := 0
 	if v := os.Getenv("RUN_SECONDS"); v != "" {

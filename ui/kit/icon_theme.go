@@ -11,6 +11,7 @@
 package kit
 
 import (
+	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -89,4 +90,11 @@ func ResolveIcon(seed theme.Tokens, p IconProps) IconResolved {
 // ResolveIconCtx resolves with Ctx theme seed.
 func ResolveIconCtx(ctx scope.Ctx, p IconProps) IconResolved {
 	return ResolveIcon(ctx.Normalize().Theme, p)
+}
+
+// IconSecondaryForMain derives the official two-tone secondary color
+// (generate(primary)[0], opaque) — spec-auto and hosts use it to verify the
+// palette chain.
+func IconSecondaryForMain(main theme.Color) theme.Color {
+	return prim.AntdSecondaryForMain(main)
 }
