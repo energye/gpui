@@ -299,6 +299,19 @@ func (c *Context) flushGPUWithViewCoreImpl(view gpucontext.TextureView, width, h
 	return err
 }
 
+// FlushGPUWithViewOffscreen flushes pending GPU operations into an ISOLATED
+// offscreen RT: the pass always clears the target transparent and never
+// loads its previous content. This is the raster-cache record contract
+// (Skia/Flutter RasterCache parity): a cache texture is a pure function of
+// its recording, so a re-record must re-rasterize from scratch — the
+// session's "returning to a view rendered earlier this frame" LoadOpLoad
+// rule (nested layer RT round-trips) must not apply, or pooled slots
+// re-record text/glyphs ON TOP of their previous rasterization and the
+// cached content darkens with every dirty cycle.
+func (c *Context) FlushGPUWithViewOffscreen(view gpucontext.TextureView, width, height uint32) error {
+	return c.flushGPUWithViewCoreImpl(view, width, height, nil, "FlushGPUWithViewOffscreen", false, true)
+}
+
 // FlushGPUWithView flushes pending GPU operations, resolving directly to the
 // given texture view instead of reading back to CPU. The view is passed
 // through GPURenderTarget.View so the render session uses it as the per-pass

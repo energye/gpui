@@ -33,7 +33,6 @@ func BuildIconCard(ctx scope.Ctx, p IconCardProps) *IconCardInstance {
 	w := p.iconCardW()
 	h := p.iconCardH()
 	edge := p.iconCardSize()
-	pad := 8.0
 
 	// Glyph specs: idle tokens + hover primary. The static Rotate stays
 	// baked (ResolveStaticIconPaintSpec); spin never enters cards.
@@ -83,15 +82,23 @@ func BuildIconCard(ctx scope.Ctx, p IconCardProps) *IconCardInstance {
 		Seed:     c.Theme,
 	})
 
-	// Place: mirrors the current catalog composition — glyph slot (edge+4,
-	// the 36px slot around a 32px glyph) at the padding origin, caption
-	// 6px below the slot (left-aligned column look).
+	// Place: official icon-overview slot semantics — glyph horizontally
+	// centered with its bottom pinned above the caption, caption centered
+	// by its measured width below (pre-rewrite 184x100 catalog geometry:
+	// the highlight fills the whole card, so the glyph must sit inside it,
+	// not at the padding origin).
+	ix := (w - edge) / 2
+	const iconBottom = 52.0
+	const nameY = 66.0
 	canvas := rendering.NewAbsoluteBox(w, h)
 	canvas.Place(in.bg, 0, 0)
-	canvas.Place(in.glyph, pad, pad)
-	slot := edge + 4
-	nameY := pad + slot + 6
-	canvas.Place(in.label, pad, nameY)
+	canvas.Place(in.glyph, ix, iconBottom-edge)
+	nw := in.label.MeasureWidth(labelText)
+	nx := (w - nw) / 2
+	if nx < 0 {
+		nx = 0
+	}
+	canvas.Place(in.label, nx, nameY)
 
 	// Rounded clip: parity with prim.NewDecoratedBox — the rrect clip crops
 	// the border stroke's outer AA so the idle pixels stay bit-identical to

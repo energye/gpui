@@ -175,7 +175,26 @@ func TestX11RealWindow_SyncRequestAdvancesCounter(t *testing.T) {
 				syncSeen = true
 			case EventResize:
 				if e.Width == wantW && e.Height == wantH {
-					host.NotifyFrameDrawn() // the painted frame advances the counter
+					if st.presentOK {
+						// A non-idle frame defers the advance to its
+						// PresentCompleteNotify (none arrives here): the
+						// counter must stay below the request serial and the
+						// FIFO release accounting must arm.
+						host.NotifyFrameDrawn(false)
+						st.mu.Lock()
+						cnt0, pend0, sub0, req0 := st.syncCounter, st.pendingSync, st.frameSubmitCount, st.syncReqSubmit
+						st.mu.Unlock()
+						if cnt0 >= serial+1 {
+							t.Fatalf("counter = %d after non-idle NotifyFrameDrawn, want deferred (< %d)", cnt0, serial+1)
+						}
+						if pend0 != serial {
+							t.Fatalf("pendingSync = %d, want %d (request held until completion)", pend0, serial)
+						}
+						if sub0 != req0+1 {
+							t.Fatalf("frameSubmitCount = %d, want %d (request snapshot + 1)", sub0, req0)
+						}
+					}
+					host.NotifyFrameDrawn(true) // idle frame advances immediately
 					st.mu.Lock()
 					cnt := st.syncCounter
 					pend := st.pendingSync

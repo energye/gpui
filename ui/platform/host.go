@@ -373,8 +373,14 @@ type DisplayRefreshReporter interface {
 // the app's live frames are never shown until the drag ends.
 type FrameSync interface {
 	// NotifyFrameDrawn is called after a frame has been submitted for
-	// presentation.
-	NotifyFrameDrawn()
+	// presentation. idle reports that the frame presented NOTHING (content
+	// already current): the resize-sync counter may then advance
+	// immediately. For a non-idle frame the host defers the counter advance
+	// to the frame's PresentCompleteNotify — the compositor unstretches
+	// against ON-SCREEN content instead of an in-flight frame (an early
+	// advance grows the X window while the new-size buffer is still being
+	// rendered, exposing black bands until the frame lands).
+	NotifyFrameDrawn(idle bool)
 }
 
 // SurfacePresenter is optional; a Host implementing it is notified as soon

@@ -139,10 +139,31 @@ func (c *Context) ensureCompositeSurface(w, h int) (gpucontext.TextureView, bool
 		if p, ok := rc.(interface {
 			EnsureCompositeSurface(w, h int) (gpucontext.TextureView, bool, error)
 		}); ok {
-			return p.EnsureCompositeSurface(w, h)
+			view, recreated, err := p.EnsureCompositeSurface(w, h)
+			if err == nil {
+				c.compositeSurfW, c.compositeSurfH = w, h
+			}
+			return view, recreated, err
 		}
 	}
 	return gpucontext.TextureView{}, false, fmt.Errorf("render: composite surface unavailable")
+}
+
+// compositeSurfaceStale reports whether the composite surface is UNDEFINED
+// for this frame's physical size: either it does not hold a complete frame
+// (recreated/resized/recovered) or its recorded size predates the pending
+// resize. The composite-surface recreation happens AFTER the draw callback
+// encoded this frame's composite (present acquires and checks the extent
+// late), so the gate decision inside the draw must consult this — a
+// damage-scissored composite whose target is recreated mid-frame renders
+// only the damage region over undefined content: the full-black page with a
+// lone spinner (the interactive-resize black flash).
+func (c *Context) compositeSurfaceStale(physW, physH int) bool {
+	if c == nil || !c.compositeSurfaceEnabled() {
+		return false
+	}
+	return !c.compositeSurfaceValid ||
+		c.compositeSurfW != physW || c.compositeSurfH != physH
 }
 
 // blitCompositeSurfaceTo forwards to the per-context GPU layer: copy the

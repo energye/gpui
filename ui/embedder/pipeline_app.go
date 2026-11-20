@@ -1877,7 +1877,7 @@ func (a *PipelineApp) Run() error {
 				// event pump thread (Xlib is not thread-safe).
 				if err == nil {
 					if fs, ok := a.host.(platform.FrameSync); ok {
-						fs.NotifyFrameDrawn()
+						fs.NotifyFrameDrawn(out.Idle)
 					}
 					// Compositor frame-presented notice (块2): request the
 					// next "frame shown" notice so pacing follows the display

@@ -180,6 +180,7 @@
 |------|------|------|------|
 | `BeginFrame/Invalidate/MarkFullRedraw/ResetFrameDamage` | 帧生命周期：重置统计、标记损伤、强制全量重绘 | 帧生命周期 | ✅ |
 | `MarkCompositeFull`（context.go） | 标记本帧场景合成为无剪裁全量（gate 不活跃），`PlanPresent` 据此强制整窗呈现——损伤可留洞时呈现不得部分拷贝（2026-11-19 滚动残影修复） | 帧生命周期 | ✅ |
+| `FlushGPUWithViewOffscreen`（context_gpu.go） | 隔离离屏 flush：pass 恒清透明、永不加载目标旧内容——栅格缓存记录契约（Skia/Flutter RasterCache 对齐：缓存纹理是录制的纯函数），杜绝池化槽重录叠旧像素（2026-11-20 hover 文字变粗不恢复修复） | 离屏隔离 | ✅ |
 | `PresentFrame/PresentFrameDamage/PresentFrameDamageRects`（present.go） | 提交 GPU 内容到视图并调用 present（带单/多损伤区） | 呈现提交 | ✅ |
 | `PresentFrameAuto/PresentFrameFull`（frame.go） | 自动选路径 / 强制全帧呈现 | 自动/全帧呈现 | ✅（PresentFrameAuto 内部用；2026-10-21 GL 后端经 `EndFrameWithDamage` 走 EGL 局部提交——三扩展齐备且 FBO 1:1 时 `SetDamageRegionKHR` + 剪刀 blit + `SwapBuffersWithDamage`，缺一/大损伤/首帧全量兜底；wgpu-native 仍全量。原子验证 `TestPresentDamageX11`） |
 | `PlanFramePresent/PlanPresent/FramePresentPlan/PresentOutcome/PresentMode` | 依据损伤区与 surface 尺寸规划呈现策略 | 呈现策略规划 | ✅（2026-10-31 P2.4e e4 单计划化：`PlanFramePresent` 唯一决策，新增 **`Context.PresentFramePlan`** 直通分发，`PresentFrameAuto` 变薄壳，平行 `clipPresentDamage` 删除） |

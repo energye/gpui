@@ -809,9 +809,17 @@ type x11State struct {
 	// frame counter; pendingSync is the latest request serial awaiting a
 	// painted frame; syncDirty marks a property write owed to the X thread
 	// (X calls must stay on the event pump thread, hence the flag).
-	syncCounter uint64
-	pendingSync uint64
-	syncDirty   bool
+	// frameSubmitCount / frameCompleteCount count non-idle presents and
+	// their PresentCompleteNotify events (strict FIFO); a pending sync
+	// request releases when the completing frame was submitted AFTER the
+	// request (frameCompleteCount > syncReqSubmit) — a pre-request frame's
+	// completion must never release a newer request's stretch.
+	syncCounter      uint64
+	pendingSync      uint64
+	syncDirty        bool
+	frameSubmitCount uint64
+	syncReqSubmit    uint64
+	frameCompleteCnt uint64
 	// xChangeProperty is bound at Create for the event thread flush.
 	xChangeProperty func(dpy uintptr, win uintptr, property, typ uintptr, format int, mode int, data *byte, nelements int) int
 
@@ -1071,18 +1079,11 @@ func (h *x11Host) RequestFrameNotify() {
 	}
 }
 
-// NotifyFrameDrawn advances the _NET_WM_SYNC_REQUEST counter after a frame
-// has been submitted for presentation (FrameSync). The compositor samples
-// the counter to stop stretching stale content during interactive resize
-// drags; without this the visible content freezes at the pre-drag size
-// until the mouse is released. The actual X property write is deferred to
-// the event pump thread via syncDirty (Xlib is not thread-safe).
-func (h *x11Host) NotifyFrameDrawn() {
-	if h == nil || h.st == nil || h.st.atSyncCounter == 0 {
-		return
-	}
-	st := h.st
-	st.mu.Lock()
+// advanceSyncCounter bumps _NET_WM_SYNC_REQUEST_COUNTER past any pending
+// request serial (mu held by caller). Marks syncDirty for the pump-thread
+// property write; returns the new counter value so an inline write (pump
+// thread owns X calls) can use it directly.
+func (st *x11State) advanceSyncCounter() uint64 {
 	next := st.syncCounter + 1
 	if st.pendingSync != 0 && st.pendingSync+1 > next {
 		next = st.pendingSync + 1
@@ -1090,6 +1091,35 @@ func (h *x11Host) NotifyFrameDrawn() {
 	st.syncCounter = next
 	st.pendingSync = 0
 	st.syncDirty = true
+	return next
+}
+
+// NotifyFrameDrawn handles the _NET_WM_SYNC_REQUEST counter after a frame
+// (FrameSync). idle=false frames defer the advance to their
+// PresentCompleteNotify (drainX): the compositor samples the counter to stop
+// stretching stale content during interactive resize drags, and advancing at
+// submit time unstretches while the new-size buffer is still being rendered
+// — the X window grows over an in-flight frame and the exposed band shows
+// black until the frame lands (the interactive-resize black flash). With
+// XPresent unavailable (no completion notices) or an idle frame (nothing was
+// presented; content already current) the advance happens immediately, the
+// pre-PresentComplete behavior. The actual X property write is deferred to
+// the event pump thread via syncDirty (Xlib is not thread-safe).
+func (h *x11Host) NotifyFrameDrawn(idle bool) {
+	if h == nil || h.st == nil || h.st.atSyncCounter == 0 {
+		return
+	}
+	st := h.st
+	st.mu.Lock()
+	if idle || !st.presentOK {
+		st.advanceSyncCounter()
+	} else {
+		// FIFO completion-release accounting: this present's
+		// PresentCompleteNotify releases a pending request only when it is
+		// the first completion AFTER the request (frameCompleteCount >
+		// syncReqSubmit) — see the PresentCompleteNotify case in drainX.
+		st.frameSubmitCount++
+	}
 	st.mu.Unlock()
 	h.WakeUp()
 }
@@ -1363,6 +1393,29 @@ func (h *x11Host) drainX() []Event {
 		switch t {
 		case st.presentBase: // PresentCompleteNotify (event base + 0): a frame was shown
 			if st.presentOK && uintptr(readU64(buf[:], xevPresentWindowOff)) == st.window {
+				// The presented frame just reached the screen. Release a
+				// pending resize-sync here — NOT at submit time — so the
+				// compositor unstretches against on-screen content (see
+				// NotifyFrameDrawn). Release only when this completion is
+				// the first AFTER the request (FIFO: the k-th submitted
+				// frame's completion is the k-th completion) — a
+				// pre-request frame's completion must never release a
+				// newer request. The property write happens INLINE (pump
+				// thread owns X calls): deferring it to the next drainX
+				// could block in poll with no further events, starving the
+				// final unstretch.
+				st.mu.Lock()
+				st.frameCompleteCnt++
+				if st.pendingSync != 0 && st.frameCompleteCnt > st.syncReqSubmit {
+					next := st.advanceSyncCounter()
+					if h.st.xChangeProperty != nil {
+						var v [2]int64
+						v[0] = int64(next)
+						v[1] = int64(next >> 32)
+						h.st.xChangeProperty(st.display, st.window, st.atSyncCounter, st.atCardinal, 32, 0, (*byte)(unsafe.Pointer(&v[0])), 2)
+					}
+				}
+				st.mu.Unlock()
 				out = append(out, Event{Type: EventFramePresented})
 			}
 		case st.rrBase: // RRScreenChangeNotify (base + 0): outputs/modes changed
@@ -1561,6 +1614,10 @@ func (h *x11Host) drainX() []Event {
 					serial := (uint64(uint32(readU64(buf[:], xevClientData0Off+32))) << 32) | uint64(uint32(raw))
 					st.mu.Lock()
 					st.pendingSync = serial
+					// The stretch may only release when a frame submitted
+					// AFTER this request completes (FIFO accounting, see
+					// NotifyFrameDrawn).
+					st.syncReqSubmit = st.frameSubmitCount
 					st.mu.Unlock()
 					out = append(out, Event{Type: EventResizeSync})
 					if sw > 0 && sh > 0 && h.setSize(sw, sh) {

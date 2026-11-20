@@ -35,9 +35,9 @@ type Window struct {
 	content rendering.RenderObject
 	widget  Widget
 
-	mu          sync.Mutex
-	flushing    bool
-	closed      bool
+	mu             sync.Mutex
+	flushing       bool
+	closed         bool
 	scrollables    []*rendering.Scrollable
 	focusMgr       *focus.FocusManager
 	pendingTickers []scheduler.Ticker
@@ -245,8 +245,14 @@ func (w *Window) handleResize(width, height float64) {
 	if w == nil {
 		return
 	}
-	ctx, face := w.app.context()
-	w.applyScopePreservingScroll(ctx, face)
+	// Resize is a LAYOUT concern, not a scope change (Flutter: MediaQuery
+	// rebuilds only subscribed widgets; the render tree re-layouts under the
+	// new viewport constraints). The scope ctx/face are unchanged here, and
+	// SetCtx unconditionally rebuilds the whole widget tree — on a
+	// catalog-sized page that meant a full 848-card rebuild per coalesced
+	// resize frame (0.5–1.2s measured), starving the resize-sync protocol
+	// until the compositor unstretches against stale content (black flash).
+	// The render root re-layouts against the host size at the next frame.
 	w.mu.Lock()
 	fn := w.onResize
 	w.mu.Unlock()

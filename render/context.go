@@ -202,7 +202,14 @@ type Context struct {
 	// complete frame; create/resize/recovery clear it so the next composite
 	// re-seeds full. raster-thread confined like surfaceContentValid.
 	compositeSurfaceValid bool
-	gpuFallbackWarned     bool // true after first global fallback warning (avoid log spam)
+	// compositeSurfW/H is the PHYSICAL size the composite surface was last
+	// created at (ensureCompositeSurface). A mismatch against the current
+	// frame's physical size means the surface is about to be recreated —
+	// undefined content under this frame's recording — so the composite must
+	// run uncapped (compositeSurfaceStale).
+	compositeSurfW    int
+	compositeSurfH    int
+	gpuFallbackWarned bool // true after first global fallback warning (avoid log spam)
 
 	pathStats RenderPathStats
 

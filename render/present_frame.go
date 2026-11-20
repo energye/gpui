@@ -289,6 +289,25 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 		// repaint). Clear the validity gate before the flush.
 		t.dc.setSurfaceContentValid(false)
 	}
+	// P6 P3 composite surface: the scene gate inside the draw below reads
+	// compositeSurfaceValid, but the surface is only (re)created at the flush
+	// — after the draw encoded this frame's composite. When the recorded size
+	// no longer matches this frame's physical size, the flush WILL recreate
+	// the surface at the acquired extent, and the scissored composite lands
+	// on undefined (black) content: a big-step resize to a small window makes
+	// that frame's damage empty or tiny (spinner below the fold), presents
+	// black full-screen, and the idle frames after it cannot heal. Retire the
+	// gate up front so the frame composites full onto the recreated surface.
+	if pw0, ph0 := physicalSize(t.logicW, t.logicH, t.scale); t.dc.compositeSurfaceStale(int(pw0), int(ph0)) {
+		t.dc.setCompositeSurfaceValid(false)
+	}
+	// WR_STORM_DBG: snapshot the scene-gate state this frame's draw encodes
+	// with (CompositeClipSafe on the composite-surface flow) so recreate
+	// events below can be correlated against black frames.
+	stormGateOn := false
+	if os.Getenv("WR_STORM_DBG") == "1" && t.dc.compositeSurfaceEnabled() {
+		stormGateOn = t.dc.CompositeClipSafe()
+	}
 
 	if t.device != nil {
 		t.device.FlushCallbacks()
@@ -409,6 +428,9 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 		if os.Getenv("WR_RESIZE_DBG") == "1" {
 			fmt.Fprintf(os.Stderr, "DBG sc.frame stale %dx%d want %dx%d (force reconfig)\n", frame.Width, frame.Height, pw, ph)
 		}
+		if os.Getenv("WR_STORM_DBG") == "1" {
+			fmt.Fprintf(os.Stderr, "STORMDBG @%.3f extent-stale acquired=%dx%d want=%dx%d\n", float64(time.Now().UnixNano())/1e9, frame.Width, frame.Height, pw, ph)
+		}
 		t.sc.DiscardFrame(frame)
 		var rApply time.Time
 		if os.Getenv("WR_RESIZE_DBG") == "1" {
@@ -473,6 +495,10 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 			presentView = cv
 			blitComposite = true
 			if recreated {
+				if os.Getenv("WR_STORM_DBG") == "1" {
+					fmt.Fprintf(os.Stderr, "STORMDBG @%.3f recreate frame=%dx%d phys=%dx%d gateOn=%v plan=%v postResizeFull=%d\n",
+						float64(time.Now().UnixNano())/1e9, int(frame.Width), int(frame.Height), int(pw), int(ph), stormGateOn, plan.Mode, t.postResizeFull)
+				}
 				// (Re)allocated: content undefined → next composite re-seeds full.
 				t.dc.setCompositeSurfaceValid(false)
 			}

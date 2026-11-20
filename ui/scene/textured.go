@@ -925,7 +925,7 @@ func (c *PictureTextureCache) record(id uint64, rec *recording.Recording) (image
 			return image.Rectangle{}, false
 		}
 	}
-	err := c.dc.FlushGPUWithView(e.slots[e.contentSlot].view, uint32(c.width), uint32(c.height)) //nolint:gosec
+	err := c.dc.FlushGPUWithViewOffscreen(e.slots[e.contentSlot].view, uint32(c.width), uint32(c.height))
 	c.dc.SetDamageTracking(true)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "TXFLUSHERR id=%d w=%d h=%d err=%#v\n", id, c.width, c.height, err)
@@ -1116,7 +1116,7 @@ func (c *PictureTextureCache) recordLocal(id uint64, rec *recording.Recording, b
 			return image.Rectangle{}, false
 		}
 	}
-	err := c.dc.FlushGPUWithView(e.slots[e.contentSlot].view, uint32(w), uint32(h)) //nolint:gosec
+	err := c.dc.FlushGPUWithViewOffscreen(e.slots[e.contentSlot].view, uint32(w), uint32(h))
 	c.dc.SetDamageTracking(true)
 	c.dc.Pop()
 	if err != nil {
@@ -1323,10 +1323,10 @@ func (c *PictureTextureCache) blit(id uint64) bool {
 	// stale glyph shards at the corners when the composite scissors to
 	// damage (P1 persistent surface) — P0's full repaint and the OS 4-frame
 	// buffer-age union both masked it.
-		if s.w > 0 && s.h > 0 {
-			q := image.Rect(int(math.Floor(ox)), int(math.Floor(oy)),
-				int(math.Floor(ox))+s.w, int(math.Floor(oy))+s.h)
-			cur := transformBounds4(c.dc, q)
+	if s.w > 0 && s.h > 0 {
+		q := image.Rect(int(math.Floor(ox)), int(math.Floor(oy)),
+			int(math.Floor(ox))+s.w, int(math.Floor(oy))+s.h)
+		cur := transformBounds4(c.dc, q)
 		// Rotating blits move continuously: integer-AABB equality misses
 		// sub-pixel motion (stuck-then-jump frames), so a rotated blit
 		// always damages old ∪ new. Static rotation still converges: with
