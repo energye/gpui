@@ -228,12 +228,22 @@ type Tokens struct {
 	MotionDurationFast string
 	MotionDurationMid  string
 	MotionDurationSlow string
-	ZIndexBase         float64
-	ZIndexPopupBase    float64
-	SizePopupArrow     float64
-	BoxShadow          string
-	BoxShadowSecondary string
-	BoxShadowTertiary  string
+	// Motion easing curves mirror the antd 6.5.1 seed verbatim (DEV_MODE
+	// §1#2 动效 token 入层; cubic-bezier strings).
+	MotionEaseOutCirc   string
+	MotionEaseInOutCirc string
+	MotionEaseOut       string
+	MotionEaseInOut     string
+	MotionEaseOutBack   string
+	MotionEaseInBack    string
+	MotionEaseInQuint   string
+	MotionEaseOutQuint  string
+	ZIndexBase          float64
+	ZIndexPopupBase     float64
+	SizePopupArrow      float64
+	BoxShadow           string
+	BoxShadowSecondary  string
+	BoxShadowTertiary   string
 }
 
 // Space returns n × Spacing.
@@ -386,11 +396,20 @@ func DefaultTokens() Tokens {
 		MotionDurationFast: "0.1s",
 		MotionDurationMid:  "0.2s",
 		MotionDurationSlow: "0.3s",
-		ZIndexBase:         0,
-		ZIndexPopupBase:    1000,
-		SizePopupArrow:     16,
-		BoxShadow:          "0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05)",
-		BoxShadowSecondary: "0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05)",
-		BoxShadowTertiary:  "0 1px 2px 0 rgba(0, 0, 0, 0.05), 0 1px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px 0 rgba(0, 0, 0, 0.03)",
+		// antd seed.ts motion easing curves (verbatim).
+		MotionEaseOutCirc:   "cubic-bezier(0.08, 0.82, 0.17, 1)",
+		MotionEaseInOutCirc: "cubic-bezier(0.78, 0.14, 0.15, 0.86)",
+		MotionEaseOut:       "cubic-bezier(0.215, 0.61, 0.355, 1)",
+		MotionEaseInOut:     "cubic-bezier(0.645, 0.045, 0.355, 1)",
+		MotionEaseOutBack:   "cubic-bezier(0.12, 0.4, 0.29, 1.46)",
+		MotionEaseInBack:    "cubic-bezier(0.71, -0.46, 0.88, 0.6)",
+		MotionEaseInQuint:   "cubic-bezier(0.755, 0.05, 0.855, 0.06)",
+		MotionEaseOutQuint:  "cubic-bezier(0.23, 1, 0.32, 1)",
+		ZIndexBase:          0,
+		ZIndexPopupBase:     1000,
+		SizePopupArrow:      16,
+		BoxShadow:           "0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05)",
+		BoxShadowSecondary:  "0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05)",
+		BoxShadowTertiary:   "0 1px 2px 0 rgba(0, 0, 0, 0.05), 0 1px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px 0 rgba(0, 0, 0, 0.03)",
 	}
 }

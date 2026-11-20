@@ -90,4 +90,30 @@ func TestSeed_DefaultMatchesAnt(t *testing.T) {
 	if got.MotionDurationFast != "0.1s" || got.BoxShadow == "" {
 		t.Fatalf("motion/shadow missing")
 	}
+	// 动效缓动曲线黄金值（antd 6.5.1 seed.ts 原文，DEV_MODE §1#2/§1#3）。
+	easing := map[string]string{
+		"MotionEaseOutCirc":   got.MotionEaseOutCirc,
+		"MotionEaseInOutCirc": got.MotionEaseInOutCirc,
+		"MotionEaseOut":       got.MotionEaseOut,
+		"MotionEaseInOut":     got.MotionEaseInOut,
+		"MotionEaseOutBack":   got.MotionEaseOutBack,
+		"MotionEaseInBack":    got.MotionEaseInBack,
+		"MotionEaseInQuint":   got.MotionEaseInQuint,
+		"MotionEaseOutQuint":  got.MotionEaseOutQuint,
+	}
+	easingWant := map[string]string{
+		"MotionEaseOutCirc":   "cubic-bezier(0.08, 0.82, 0.17, 1)",
+		"MotionEaseInOutCirc": "cubic-bezier(0.78, 0.14, 0.15, 0.86)",
+		"MotionEaseOut":       "cubic-bezier(0.215, 0.61, 0.355, 1)",
+		"MotionEaseInOut":     "cubic-bezier(0.645, 0.045, 0.355, 1)",
+		"MotionEaseOutBack":   "cubic-bezier(0.12, 0.4, 0.29, 1.46)",
+		"MotionEaseInBack":    "cubic-bezier(0.71, -0.46, 0.88, 0.6)",
+		"MotionEaseInQuint":   "cubic-bezier(0.755, 0.05, 0.855, 0.06)",
+		"MotionEaseOutQuint":  "cubic-bezier(0.23, 1, 0.32, 1)",
+	}
+	for name, val := range easing {
+		if val != easingWant[name] {
+			t.Fatalf("%s = %q, want %q (antd seed verbatim)", name, val, easingWant[name])
+		}
+	}
 }

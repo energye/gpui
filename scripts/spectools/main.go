@@ -35,8 +35,12 @@ func run() int {
 		return cmdCoverage(os.Args[2:])
 	case "ingest":
 		return cmdIngest(os.Args[2:])
+	case "regression":
+		return cmdRegression(os.Args[2:])
+	case "gcase":
+		return cmdGCase(os.Args[2:])
 	default:
-		fmt.Fprintf(os.Stderr, "unknown subcommand %q (want validate|coverage|ingest)\n", os.Args[1])
+		fmt.Fprintf(os.Stderr, "unknown subcommand %q (want validate|coverage|ingest|regression|gcase)\n", os.Args[1])
 		return 2
 	}
 }

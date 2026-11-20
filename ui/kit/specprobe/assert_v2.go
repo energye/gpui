@@ -57,7 +57,8 @@ type AssertionV2 struct {
 	Color      string   `json:"color,omitempty"`
 	Tolerance  float64  `json:"tolerance,omitempty"` // 通道容差 (0-255)
 	MinRatio   *float64 `json:"min_ratio,omitempty"` // colorRatio 下限
-	MaxDelta   *float64 `json:"max_delta,omitempty"` // colorDelta 上限 (0-255 均差)
+	MaxDelta   *float64 `json:"max_delta,omitempty"` // colorDelta 上限(禁用零变化反向断言)
+	MinDelta   *float64 `json:"min_delta,omitempty"` // colorDelta 下限(hover/按压必须变化,G-03/G-04)
 	BorderEdge string   `json:"border_edge,omitempty"`
 	BorderW    *float64 `json:"border_w,omitempty"` // borderWidth 期望宽 ±0.5px
 
@@ -377,6 +378,9 @@ func evalColorDelta(a *AssertionV2, ctx *EvalContext) Result {
 	delta, ok := regionMeanAbsDelta(ctx.Baseline, ctx.Snapshot, region)
 	if !ok {
 		return Result{Skip: "region empty or out of frame"}
+	}
+	if a.MinDelta != nil && delta < *a.MinDelta {
+		return Result{Value: fmt.Sprintf("%.3f", delta), OK: false}
 	}
 	max := 2.0
 	if a.MaxDelta != nil {

@@ -1,0 +1,361 @@
+{
+  "id": "tag-g-series",
+  "structure": {
+    "sections": [
+      "animation",
+      "basic",
+      "checkable",
+      "colorful",
+      "component-token",
+      "control",
+      "customize",
+      "disabled",
+      "draggable",
+      "icon",
+      "status",
+      "style-class"
+    ],
+    "api_rows": 22,
+    "min_elements": 3
+  },
+  "sections": [
+    {
+      "name": "animation",
+      "cases": [
+        {
+          "name": "G-01 存在+主形态几何",
+          "then": [
+            {
+              "kind": "exists",
+              "anchor": "tag"
+            },
+            {
+              "kind": "geometry",
+              "anchor": "tag",
+              "size_min": 0,
+              "size_max": 0,
+              "note": "⟦源码落定⟧ 主形态宽高区间从官方样式源码回填"
+            }
+          ]
+        },
+        {
+          "name": "G-02 默认文本渲染",
+          "then": [
+            {
+              "kind": "text",
+              "anchor": "tag",
+              "note": "⟦源码落定⟧ 组件默认文本子串;无默认文本的组件声明不适用+理由"
+            }
+          ]
+        },
+        {
+          "name": "G-03 hover 反馈",
+          "when": [
+            {
+              "hover": {
+                "anchor": "tag"
+              }
+            }
+          ],
+          "then": [
+            {
+              "kind": "colorDelta",
+              "anchor": "tag",
+              "min_delta": 0.5,
+              "note": "⟦实测⟧ hover 必须改变画面(基线帧→hover 帧)"
+            }
+          ]
+        },
+        {
+          "name": "G-04 按压反馈",
+          "when": [
+            {
+              "click": {
+                "anchor": "tag"
+              }
+            }
+          ],
+          "then": [
+            {
+              "kind": "colorDelta",
+              "anchor": "tag",
+              "min_delta": 0.5,
+              "note": "⟦实测⟧ 按压反馈(button-press 模板待压住帧 op 接入)"
+            }
+          ]
+        },
+        {
+          "name": "G-05 禁用 noOp+禁用专色",
+          "then": [
+            {
+              "kind": "",
+              "template": "disabled-no-op",
+              "params": {
+                "target": "tag"
+              }
+            },
+            {
+              "kind": "color",
+              "anchor": "tag",
+              "color": "token:colorTextDisabled",
+              "tolerance": 8,
+              "note": "⟦源码落定⟧ 禁用态专色(仅可禁用组件适用)"
+            }
+          ]
+        },
+        {
+          "name": "G-06 键盘聚焦",
+          "when": [
+            {
+              "key": "Tab"
+            }
+          ],
+          "then": [
+            {
+              "kind": "focus",
+              "focus_name": "tag",
+              "note": "⟦组件特例⟧ focusable 组件适用;不可聚焦声明不适用+理由"
+            }
+          ]
+        },
+        {
+          "name": "G-07 尺寸三档",
+          "then": [
+            {
+              "kind": "geometry",
+              "anchor": "tag",
+              "size_min": 0,
+              "size_max": 0,
+              "note": "⟦源码落定⟧ 三档尺寸逐档断言(有 size API 的组件适用)"
+            }
+          ]
+        },
+        {
+          "name": "G-08 暗色主题 token 跟随",
+          "then": [
+            {
+              "kind": "color",
+              "anchor": "tag",
+              "color": "token:colorText",
+              "tolerance": 8,
+              "note": "⟦待 dark/compact seed 派生落地⟧ 切暗主题后 token 跟随"
+            }
+          ]
+        },
+        {
+          "name": "G-09 回调证据",
+          "then": [
+            {
+              "kind": "exists",
+              "anchor": "tag",
+              "note": "⟦组件特例⟧ 每个事件回调配一条行为证据用例(文本回显/计数/浮层)"
+            }
+          ]
+        },
+        {
+          "name": "G-10 多实例独立性",
+          "then": [
+            {
+              "kind": "count",
+              "anchor": "tag",
+              "min": 3,
+              "note": "⟦窗口摆 ≥3 实例后启用⟧ 实例互不串状态"
+            }
+          ]
+        },
+        {
+          "name": "G-11 边界卡",
+          "then": [
+            {
+              "kind": "exists",
+              "anchor": "tag",
+              "note": "⟦demo 卡⟧ 长文本/溢出/空态边界卡各一条"
+            }
+          ]
+        },
+        {
+          "name": "G-12 静止窗零逐帧差",
+          "when": [
+            {
+              "waitFor": "frames:30"
+            }
+          ],
+          "then": [
+            {
+              "kind": "colorDelta",
+              "anchor": "tag",
+              "max_delta": 0,
+              "note": "反向断言: 静止窗无意外常驻动画"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "basic",
+      "cases": [
+        {
+          "name": "basic 形态存在",
+          "then": [
+            {
+              "kind": "exists",
+              "anchor": "tag",
+              "note": "⟦源码落定⟧ 该 demo 场景专属断言按官方 demo 源码补齐"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "checkable",
+      "cases": [
+        {
+          "name": "checkable 形态存在",
+          "then": [
+            {
+              "kind": "exists",
+              "anchor": "tag",
+              "note": "⟦源码落定⟧ 该 demo 场景专属断言按官方 demo 源码补齐"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "colorful",
+      "cases": [
+        {
+          "name": "colorful 形态存在",
+          "then": [
+            {
+              "kind": "exists",
+              "anchor": "tag",
+              "note": "⟦源码落定⟧ 该 demo 场景专属断言按官方 demo 源码补齐"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "component-token",
+      "cases": [
+        {
+          "name": "component-token 形态存在",
+          "then": [
+            {
+              "kind": "exists",
+              "anchor": "tag",
+              "note": "⟦源码落定⟧ 该 demo 场景专属断言按官方 demo 源码补齐"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "control",
+      "cases": [
+        {
+          "name": "control 形态存在",
+          "then": [
+            {
+              "kind": "exists",
+              "anchor": "tag",
+              "note": "⟦源码落定⟧ 该 demo 场景专属断言按官方 demo 源码补齐"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "customize",
+      "cases": [
+        {
+          "name": "customize 形态存在",
+          "then": [
+            {
+              "kind": "exists",
+              "anchor": "tag",
+              "note": "⟦源码落定⟧ 该 demo 场景专属断言按官方 demo 源码补齐"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "disabled",
+      "cases": [
+        {
+          "name": "disabled 形态存在",
+          "then": [
+            {
+              "kind": "exists",
+              "anchor": "tag",
+              "note": "⟦源码落定⟧ 该 demo 场景专属断言按官方 demo 源码补齐"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "draggable",
+      "cases": [
+        {
+          "name": "draggable 形态存在",
+          "then": [
+            {
+              "kind": "exists",
+              "anchor": "tag",
+              "note": "⟦源码落定⟧ 该 demo 场景专属断言按官方 demo 源码补齐"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "icon",
+      "cases": [
+        {
+          "name": "icon 形态存在",
+          "then": [
+            {
+              "kind": "exists",
+              "anchor": "tag",
+              "note": "⟦源码落定⟧ 该 demo 场景专属断言按官方 demo 源码补齐"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "status",
+      "cases": [
+        {
+          "name": "status 形态存在",
+          "then": [
+            {
+              "kind": "exists",
+              "anchor": "tag",
+              "note": "⟦源码落定⟧ 该 demo 场景专属断言按官方 demo 源码补齐"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "style-class",
+      "cases": [
+        {
+          "name": "style-class 形态存在",
+          "then": [
+            {
+              "kind": "exists",
+              "anchor": "tag",
+              "note": "⟦源码落定⟧ 该 demo 场景专属断言按官方 demo 源码补齐"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exemptions": null
+}

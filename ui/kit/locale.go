@@ -1,0 +1,100 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+//----------------------------------------
+
+package kit
+
+// Locale mechanism (COMPONENT_DEV_MODE §1#10): component built-in copy comes
+// from locale tables, never hardcoded; the language tag rides scope.Ctx.Locale
+// (already threaded) and the table lookup falls back zh-CN defaults → key.
+// Copy is assertable through the v2 text assertion (G-02/G-09 channels).
+//
+// 默认文案逐条镜像 antd 6.5.1 components/locale/zh_CN.ts（组件内置文案的对齐
+// 口径与外观一致：写死即缺陷）。
+
+import (
+	"fmt"
+	"strings"
+	"sync"
+)
+
+// LocaleTable maps dotted keys ("Modal.okText") to copy. Values may carry
+// {placeholder} templates.
+type LocaleTable map[string]string
+
+var (
+	localeMu     sync.RWMutex
+	localeTables = map[string]LocaleTable{}
+)
+
+// RegisterLocale registers/overrides a language table (thread-safe).
+func RegisterLocale(lang string, table LocaleTable) {
+	localeMu.Lock()
+	defer localeMu.Unlock()
+	localeTables[lang] = table
+}
+
+// builtinZhCN mirrors the antd zh_CN component copy the kit consumes.
+var builtinZhCN = LocaleTable{
+	"Modal.okText":               "确定",
+	"Modal.cancelText":           "取消",
+	"Popconfirm.okText":          "确定",
+	"Popconfirm.cancelText":      "取消",
+	"Empty.description":          "暂无数据",
+	"Pagination.totalText":       "共 {total} 条记录",
+	"Pagination.prevText":        "上一页",
+	"Pagination.nextText":        "下一页",
+	"Table.filterConfirm":        "确定",
+	"Table.filterReset":          "重置",
+	"Transfer.searchPlaceholder": "请输入搜索内容",
+	"Transfer.notFoundContent":   "暂无数据",
+}
+
+// builtinEnUS mirrors the antd en_US counterparts for switching tests.
+var builtinEnUS = LocaleTable{
+	"Modal.okText":               "OK",
+	"Modal.cancelText":           "Cancel",
+	"Popconfirm.okText":          "OK",
+	"Popconfirm.cancelText":      "Cancel",
+	"Empty.description":          "No data",
+	"Pagination.totalText":       "Total {total} items",
+	"Pagination.prevText":        "Previous Page",
+	"Pagination.nextText":        "Next Page",
+	"Table.filterConfirm":        "OK",
+	"Table.filterReset":          "Reset",
+	"Transfer.searchPlaceholder": "Please enter search content",
+	"Transfer.notFoundContent":   "No data",
+}
+
+func init() {
+	RegisterLocale("zh-CN", builtinZhCN)
+	RegisterLocale("en-US", builtinEnUS)
+}
+
+// LocaleText resolves one key for the language tag (scope.Ctx.Locale field)
+// with placeholder substitution: lang table → zh-CN fallback → key itself
+// (缺表兜底, 不吞错误：未注册键返回 key 让缺失可见可断言).
+func LocaleText(lang string, key string, args ...any) string {
+	if lang == "" {
+		lang = "zh-CN"
+	}
+	localeMu.RLock()
+	table := localeTables[lang]
+	fallback := localeTables["zh-CN"]
+	localeMu.RUnlock()
+	text, ok := table[key]
+	if !ok {
+		text, ok = fallback[key]
+	}
+	if !ok {
+		return key // 未注册键原样返回，缺失可见
+	}
+	for i := 0; i+1 < len(args); i += 2 {
+		text = strings.ReplaceAll(text, "{"+fmt.Sprint(args[i])+"}", fmt.Sprint(args[i+1]))
+	}
+	return text
+}
