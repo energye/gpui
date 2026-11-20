@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/kit/internal/scope"
 )
 
 func TestIcon_PRD_Render(t *testing.T) {
@@ -59,5 +60,35 @@ func TestIcon_PRD_Render(t *testing.T) {
 	// Line width follows 16px clamp.
 	if w := prim.IconLineWidth(16); w < 1.6 || w > 2.5 {
 		t.Fatalf("line width %v outside 1.6..2.5", w)
+	}
+}
+
+// ICO-10 (PRD §6.9): the official basic demo matrix — multiple names,
+// spin, and rotate coexist without panic; every glyph resolves a painter.
+func TestIcon_PRD_ICO10_BasicDemoMatrix(t *testing.T) {
+	resetIconSources()
+	mk := func(name, variant string, spin bool, rotate float64) {
+		p := DefaultIconProps(name)
+		p.Variant = variant
+		p.Spin = spin
+		p.Rotate = rotate
+		in := BuildIcon(scope.DefaultCtx(), p)
+		if IconPainterForSpec(in.ResolveIconPaintSpec()) == nil {
+			t.Fatalf("%s/%s failed to resolve a painter", name, variant)
+		}
+	}
+	mk("home", "outlined", false, 0)
+	mk("setting", "filled", false, 0)
+	mk("smile", "outlined", false, 0)
+	mk("sync", "outlined", true, 0)
+	mk("smile", "outlined", false, 180)
+	mk("loading", "outlined", false, 0)
+}
+
+// ICO-15 (PRD §6.9, L2): no explicit size → layout exactly the default 16.
+func TestIcon_PRD_ICO15_DefaultLayout(t *testing.T) {
+	lay := ComputeIconLayout(ResolveIconSize(IconProps{}))
+	if lay.Edge < 15.5 || lay.Edge > 16.5 {
+		t.Fatalf("default layout edge = %v, want 16 (±0.5)", lay.Edge)
 	}
 }

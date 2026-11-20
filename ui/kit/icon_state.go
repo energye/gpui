@@ -15,6 +15,7 @@ import (
 
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
+	"github.com/energye/gpui/ui/theme"
 )
 
 // IconInstance owns one mounted icon (WIDGET_MODEL State segment).
@@ -124,6 +125,20 @@ func (in *IconInstance) EffectiveSize() float64 {
 	return ResolveIconSize(in.props)
 }
 
+// EffectiveColor reports the resolved paint color: explicit Color >
+// global two-tone primary > theme colorText (twotone: colorPrimary);
+// Disabled maps to colorTextDisabled — contract §6.10 EffectiveColor.
+func (in *IconInstance) EffectiveColor() theme.Color {
+	if in == nil {
+		return theme.Color{}
+	}
+	in.mu.Lock()
+	props := in.props
+	ctx := in.ctx
+	in.mu.Unlock()
+	return ResolveIconCtx(ctx, props).Main
+}
+
 // EffectiveAngle reports rotate + spinPhase*360 in degrees.
 func (in *IconInstance) EffectiveAngle() float64 {
 	if in == nil {
@@ -158,7 +173,9 @@ func (in *IconInstance) Tick(dt float64) bool {
 	if in.ctx.Motion.ReducedMotion || !in.ctx.Motion.Enabled {
 		return false
 	}
-	in.spinPhase += dt / 0.9
+	// 1s per revolution, linear — antd official .anticon-spin
+	// (components/style/index.tsx: animationDuration '1s', linear, infinite).
+	in.spinPhase += dt / 1.0
 	for in.spinPhase >= 1 {
 		in.spinPhase -= 1
 	}

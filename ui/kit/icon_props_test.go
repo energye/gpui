@@ -50,3 +50,19 @@ func TestIcon_PRD_Props(t *testing.T) {
 		t.Errorf("default edge != 16")
 	}
 }
+
+// ICO-01 (PRD §6.9): default creation never panics; Size 0→default edge,
+// Spin false, Rotate 0, Decorative true.
+func TestIcon_PRD_ICO01_DefaultCreate(t *testing.T) {
+	in := NewIcon("check")
+	if in == nil {
+		t.Fatal("NewIcon must return an instance")
+	}
+	if in.EffectiveSize() != DefaultIconSize {
+		t.Fatalf("default size = %v, want %v", in.EffectiveSize(), DefaultIconSize)
+	}
+	p := DefaultIconProps("check")
+	if p.Spin || p.Rotate != 0 || !p.Decorative {
+		t.Fatalf("defaults: spin=%v rotate=%v decorative=%v", p.Spin, p.Rotate, p.Decorative)
+	}
+}

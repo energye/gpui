@@ -25,7 +25,11 @@ import (
 //
 // Sources (fetched 2026-10-05):
 //   icons@6.0.0 lib/utils.js getSecondaryColor/normalizeTwoToneColors,
-//   IconBase.js defaults (primary '#333', secondary '#E6E6E6'),
+//   IconBase.js internal defaults (primary '#333', secondary '#E6E6E6' —
+//   NOTE: these are the pre-init values inside IconBase; the package index
+//   overrides them at import time via setTwoToneColor(blue.primary), so the
+//   RUNTIME default is the theme primary (#1677ff family) — the kit maps the
+//   same way through Theme colorPrimary, see icon_theme.go ResolveIcon),
 //   colors@7.2.1 lib/generate.js (hueStep 2, sat/bright steps below).
 // Never derive secondary as translucent primary over background.
 
