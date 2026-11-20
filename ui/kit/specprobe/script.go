@@ -122,6 +122,11 @@ func (e *ScriptEngine) RunRule(b BehaviorRule) *ScenarioResult {
 					continue
 				}
 				e.Driver.Pointer(st.Pointer, st.Target)
+				// 注入后重建 Subject：then 断言读到的是注入后状态，
+				// 不是注入前构建的旧状态（重建洞修复，声明式重推导）。
+				if !rebuild() {
+					return false
+				}
 			case st.Key != "":
 				if e.Driver == nil {
 					res.Skips = append(res.Skips, fmt.Sprintf("key %q needs a driver (headless)", st.Key))
@@ -129,6 +134,9 @@ func (e *ScriptEngine) RunRule(b BehaviorRule) *ScenarioResult {
 					continue
 				}
 				e.Driver.Key(st.Key)
+				if !rebuild() {
+					return false
+				}
 			case st.WaitFor != "":
 				if e.Driver != nil {
 					e.Driver.WaitFor(st.WaitFor)

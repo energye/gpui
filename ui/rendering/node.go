@@ -89,6 +89,12 @@ type Base struct {
 	// debugName is a stable hit-test identity tag; empty = unnamed.
 	debugName string
 
+	// anchorName/anchorKind tag the node for declarative-case targeting
+	// (anchor.go: 交互锚/被动锚/index 锚, DEV_MODE §1#5). Pure metadata —
+	// no layout/paint/hit behavior change.
+	anchorName string
+	anchorKind AnchorKind
+
 	// lastConstraints for ShouldRelayout early-out.
 	lastConstraints Constraints
 	hasLast         bool
