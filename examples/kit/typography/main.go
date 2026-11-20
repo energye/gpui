@@ -42,8 +42,12 @@ var scripted = map[string]bool{}
 
 func main() {
 	autoOnly := flag.Bool("auto-only", false, "gate mode: scripted run, JSON on stdout, exit 1 on fail")
+	specAuto := flag.Bool("spec-auto", false, "headless spec matrix verification (JSON verdict on stdout)")
 	snapshot := flag.String("snapshot", os.Getenv("GPUI_SNAPSHOT"), "save final frame PNG")
 	flag.Parse()
+	if *specAuto {
+		os.Exit(runTypoSpecAuto(filepath.Join("examples", "kit", "typography", "spec.json"), os.Stdout))
+	}
 
 	secs := 0
 	if v := os.Getenv("RUN_SECONDS"); v != "" {

@@ -113,6 +113,10 @@
           "kit": {
             "type": "string",
             "description": "kit 桌面映射(Props 字段/方法)"
+          },
+          "parent": {
+            "type": "string",
+            "description": "子对象字段归属(如 editable/copyable/ellipsis);顶层行无此字段"
           }
         }
       }
@@ -527,6 +531,10 @@
             "per-cell",
             "full"
           ]
+        },
+        "note": {
+          "type": "string",
+          "description": "断言注释(如官方 CSS 特异性依据)"
         }
       }
     },

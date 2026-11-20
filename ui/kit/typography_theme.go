@@ -46,6 +46,13 @@ type ResolvedTypography struct {
 	CollapseCopy string
 }
 
+// Typography decoration bits (prim facade re-export for spec hosts).
+const (
+	TypographyDecorationNone = prim.DecorationNone
+	TypographyDecorationUnderline = prim.DecorationUnderline
+	TypographyDecorationLineThrough = prim.DecorationLineThrough
+)
+
 // ResolveTypography merges the three tiers. There is no per-component
 // theme override table yet (F0 seed only), so this is props-over-seed;
 // the merge point stays here so component tokens slot in without touching

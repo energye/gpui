@@ -323,7 +323,9 @@ func officialDemoIDs(dir string) []string {
 	set := map[string]bool{}
 	for _, e := range entries {
 		name := e.Name()
-		if strings.HasSuffix(name, ".tsx") && !strings.HasPrefix(name, "_") {
+		// Official debug demos are exempt from acceptance (master plan §2
+		// source mirror follows the non-debug acceptance set).
+		if strings.HasSuffix(name, ".tsx") && !strings.HasPrefix(name, "_") && !strings.Contains(name, "-debug") {
 			set[strings.TrimSuffix(name, ".tsx")] = true
 		}
 	}

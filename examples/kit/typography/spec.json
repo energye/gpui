@@ -1,0 +1,1092 @@
+{
+  "component": "typography",
+  "behaviorPrefix": "TYPO",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/typography/index.zh-CN.md(Text/Title/Paragraph 三段 API)",
+      "style": "components/typography/style/index.ts",
+      "demos": [
+        "base",
+        "Title",
+        "Text",
+        "Paragraph",
+        "ellipsis",
+        "copyable",
+        "editable",
+        "async-copyable-state-control",
+        "debug",
+        "text-editor"
+      ],
+      "semantic": "components/typography/index.zh-CN.md#semantic-dom",
+      "tests": "components/typography/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "code",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "kit": "TypographyProps.Code"
+    },
+    {
+      "name": "copyable",
+      "type": "bool|[copyable]",
+      "default": false,
+      "status": "active",
+      "kit": "TypographyProps.Copyable{On,...}"
+    },
+    {
+      "name": "delete",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "kit": "TypographyProps.Delete"
+    },
+    {
+      "name": "disabled",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "kit": "TypographyProps.Disabled"
+    },
+    {
+      "name": "editable",
+      "type": "bool|[editable]",
+      "default": false,
+      "status": "active",
+      "kit": "TypographyProps.Editable{On,...}"
+    },
+    {
+      "name": "ellipsis",
+      "type": "bool|[ellipsis]",
+      "default": false,
+      "status": "active",
+      "kit": "TypographyProps.Ellipsis{On,Rows,Expandable,...}"
+    },
+    {
+      "name": "italic",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "since": "4.16.0",
+      "kit": "TypographyProps.Italic"
+    },
+    {
+      "name": "keyboard",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "since": "4.3.0",
+      "kit": "TypographyProps.Keyboard"
+    },
+    {
+      "name": "mark",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "kit": "TypographyProps.Mark"
+    },
+    {
+      "name": "strong",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "kit": "TypographyProps.Strong"
+    },
+    {
+      "name": "type",
+      "type": "secondary|success|warning|danger",
+      "default": "",
+      "status": "active",
+      "since": "success:4.6.0",
+      "kit": "TypographyProps.Type"
+    },
+    {
+      "name": "underline",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "kit": "TypographyProps.Underline"
+    },
+    {
+      "name": "level",
+      "type": "number(1-5)",
+      "default": 1,
+      "status": "active",
+      "note": "Title 专属",
+      "kit": "TypographyProps.Level"
+    },
+    {
+      "name": "actions",
+      "type": "[actions]",
+      "status": "active",
+      "since": "6.4.0",
+      "kit": "TypographyProps.ActionsPlacement(操作栏排序)"
+    },
+    {
+      "name": "prefix",
+      "type": "ReactNode→string",
+      "status": "active",
+      "kit": "Value 前缀(桌面文本拼接)"
+    },
+    {
+      "name": "suffix",
+      "type": "ReactNode→string",
+      "status": "active",
+      "kit": "Value 后缀(桌面文本拼接)"
+    },
+    {
+      "name": "onClick",
+      "type": "(event)=>void",
+      "status": "active",
+      "kit": "TypographyProps.OnClick(Link/操作符)"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<SemanticDOM,string>",
+      "status": "active",
+      "since": "6.4.0",
+      "kit": "TypographyProps.ClassNames"
+    },
+    {
+      "name": "styles",
+      "type": "Record<SemanticDOM,CSSProperties>",
+      "status": "active",
+      "since": "6.4.0",
+      "kit": "TypographyProps.Styles"
+    },
+    {
+      "name": "editing",
+      "parent": "editable",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "kit": "Edit.Editing 状态位"
+    },
+    {
+      "name": "onStart",
+      "parent": "editable",
+      "type": "()=>void",
+      "status": "active",
+      "kit": "Edit 状态机进入回调"
+    },
+    {
+      "name": "onChange",
+      "parent": "editable",
+      "type": "(value)=>void",
+      "status": "active",
+      "kit": "Edit 提交回调"
+    },
+    {
+      "name": "onEnd",
+      "parent": "editable",
+      "type": "()=>void",
+      "status": "active",
+      "kit": "Edit 状态机退出回调"
+    },
+    {
+      "name": "onCancel",
+      "parent": "editable",
+      "type": "()=>void",
+      "status": "active",
+      "kit": "Edit 取消回调"
+    },
+    {
+      "name": "text",
+      "parent": "editable",
+      "type": "string",
+      "status": "active",
+      "kit": "Edit.Text(受控编辑值)"
+    },
+    {
+      "name": "triggerType",
+      "parent": "editable",
+      "type": "icon|text",
+      "default": "icon",
+      "status": "active",
+      "kit": "Edit 触发方式"
+    },
+    {
+      "name": "icon",
+      "parent": "editable",
+      "type": "ReactNode",
+      "status": "active",
+      "note": "图标面,桌面用内置编辑图标",
+      "kit": "内置编辑图标"
+    },
+    {
+      "name": "enterIcon",
+      "parent": "editable",
+      "type": "ReactNode",
+      "status": "active",
+      "note": "P1:DOM 面",
+      "kit": "Notes.p1"
+    },
+    {
+      "name": "tooltip",
+      "parent": "editable",
+      "type": "string|bool",
+      "status": "active",
+      "note": "tooltip 形态挂 Tooltip 组件",
+      "kit": "Notes.p1"
+    },
+    {
+      "name": "placement",
+      "parent": "editable",
+      "type": "string",
+      "status": "active",
+      "kit": "编辑框摆位"
+    },
+    {
+      "name": "text",
+      "parent": "copyable",
+      "type": "string",
+      "status": "active",
+      "kit": "Copy.Text(拷贝内容覆盖)"
+    },
+    {
+      "name": "tooltips",
+      "parent": "copyable",
+      "type": "[string,string]",
+      "status": "active",
+      "note": "P1:tooltip 形态",
+      "kit": "Notes.p1"
+    },
+    {
+      "name": "onCopy",
+      "parent": "copyable",
+      "type": "()=>void",
+      "status": "active",
+      "kit": "Copy 回调"
+    },
+    {
+      "name": "icon",
+      "parent": "copyable",
+      "type": "ReactNode|[ReactNode,ReactNode]",
+      "status": "active",
+      "note": "图标面,桌面用内置复制/勾图标",
+      "kit": "内置复制图标"
+    },
+    {
+      "name": "rows",
+      "parent": "ellipsis",
+      "type": "number",
+      "default": 1,
+      "status": "active",
+      "kit": "Ellipsis.Rows"
+    },
+    {
+      "name": "expandable",
+      "parent": "ellipsis",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "kit": "Ellipsis.Expandable"
+    },
+    {
+      "name": "suffix",
+      "parent": "ellipsis",
+      "type": "string",
+      "status": "active",
+      "kit": "Ellipsis 后缀(桌面文本拼接)"
+    },
+    {
+      "name": "onEllipsis",
+      "parent": "ellipsis",
+      "type": "(ellipsis)=>void",
+      "status": "active",
+      "kit": "省略状态回调"
+    },
+    {
+      "name": "onExpand",
+      "parent": "ellipsis",
+      "type": "()=>void",
+      "status": "active",
+      "kit": "展开回调"
+    },
+    {
+      "name": "tooltip",
+      "parent": "ellipsis",
+      "type": "bool|ReactNode",
+      "status": "active",
+      "note": "P1:tooltip 形态",
+      "kit": "Notes.p1"
+    },
+    {
+      "name": "symbol",
+      "parent": "ellipsis",
+      "type": "(expanded)=>ReactNode",
+      "status": "active",
+      "kit": "展开符号渲染(桌面文本)"
+    },
+    {
+      "name": "autoSize",
+      "parent": "paragraph",
+      "type": "bool|[AutoSize]",
+      "default": false,
+      "status": "active",
+      "kit": "段落自适应高度(v1 文本流自然换行,Notes.p1)"
+    },
+    {
+      "name": "maxLength",
+      "parent": "paragraph",
+      "type": "number",
+      "status": "active",
+      "kit": "段落字符上限(Notes.p1)"
+    },
+    {
+      "name": "tabIndex",
+      "parent": "paragraph",
+      "type": "number",
+      "status": "active",
+      "kit": "Paragraph.Tab 索引"
+    },
+    {
+      "name": "expanded",
+      "parent": "ellipsis",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "kit": "Ellipsis 展开受控态"
+    },
+    {
+      "name": "defaultExpanded",
+      "parent": "ellipsis",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "kit": "Ellipsis 展开默认态"
+    },
+    {
+      "name": "format",
+      "parent": "copyable",
+      "type": "'text/plain'|'text/html'",
+      "default": "",
+      "status": "active",
+      "since": "4.21.0",
+      "kit": "Copy 剪贴板 Mime(桌面 text/plain)"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "content",
+    "operator-copy",
+    "operator-edit"
+  ],
+  "variants": [
+    {
+      "key": "kind",
+      "values": [
+        "text",
+        "title",
+        "paragraph",
+        "link"
+      ]
+    },
+    {
+      "key": "level",
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "key": "type",
+      "values": [
+        "default",
+        "secondary",
+        "success",
+        "warning",
+        "danger"
+      ]
+    },
+    {
+      "key": "disabled",
+      "values": [
+        false,
+        true
+      ]
+    },
+    {
+      "key": "theme",
+      "values": [
+        "light",
+        "dark",
+        "compact"
+      ]
+    },
+    {
+      "key": "rtl",
+      "values": [
+        false,
+        true
+      ]
+    }
+  ],
+  "matrix": {
+    "exclude": [
+      {
+        "when": {
+          "kind": "text"
+        },
+        "drop": [
+          "level"
+        ],
+        "why": "level 仅 Title"
+      },
+      {
+        "when": {
+          "kind": "paragraph"
+        },
+        "drop": [
+          "level"
+        ],
+        "why": "level 仅 Title"
+      },
+      {
+        "when": {
+          "kind": "link"
+        },
+        "drop": [
+          "level"
+        ],
+        "why": "level 仅 Title"
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "probe": "fact:font_size",
+      "expect": 38,
+      "when": {
+        "kind": "title",
+        "level": 1
+      }
+    },
+    {
+      "probe": "fact:font_size",
+      "expect": 30,
+      "when": {
+        "kind": "title",
+        "level": 2
+      }
+    },
+    {
+      "probe": "fact:font_size",
+      "expect": 24,
+      "when": {
+        "kind": "title",
+        "level": 3
+      }
+    },
+    {
+      "probe": "fact:font_size",
+      "expect": 20,
+      "when": {
+        "kind": "title",
+        "level": 4
+      }
+    },
+    {
+      "probe": "fact:font_size",
+      "expect": 16,
+      "when": {
+        "kind": "title",
+        "level": 5
+      }
+    },
+    {
+      "probe": "fact:font_size",
+      "expect": 14,
+      "when": {
+        "kind": "text",
+        "level": 1
+      }
+    },
+    {
+      "probe": "fact:color",
+      "expect": "token:colorText",
+      "when": {
+        "kind": "text",
+        "type": "default",
+        "disabled": false
+      }
+    },
+    {
+      "probe": "fact:color",
+      "expect": "token:colorTextSecondary",
+      "when": {
+        "kind": "text",
+        "type": "secondary",
+        "disabled": false
+      },
+      "note": "Link+type 组合官方 CSS 特异性 a{colorLink} 胜语义色类,Link 格断 colorLink(DIFF-004)"
+    },
+    {
+      "probe": "fact:color",
+      "expect": "token:colorSuccess",
+      "when": {
+        "type": "success",
+        "disabled": false,
+        "kind": "text"
+      },
+      "note": "Link+type 组合官方 CSS 特异性 a{colorLink} 胜语义色类,Link 格断 colorLink(DIFF-004)"
+    },
+    {
+      "probe": "fact:color",
+      "expect": "token:colorWarning",
+      "when": {
+        "type": "warning",
+        "disabled": false,
+        "kind": "text"
+      },
+      "note": "Link+type 组合官方 CSS 特异性 a{colorLink} 胜语义色类,Link 格断 colorLink(DIFF-004)"
+    },
+    {
+      "probe": "fact:color",
+      "expect": "token:colorError",
+      "when": {
+        "type": "danger",
+        "disabled": false,
+        "kind": "text"
+      },
+      "note": "Link+type 组合官方 CSS 特异性 a{colorLink} 胜语义色类,Link 格断 colorLink(DIFF-004)"
+    },
+    {
+      "probe": "fact:color",
+      "expect": "token:colorLink",
+      "when": {
+        "kind": "link",
+        "disabled": false
+      }
+    },
+    {
+      "probe": "fact:color",
+      "expect": "token:colorTextDisabled",
+      "when": {
+        "disabled": true
+      }
+    },
+    {
+      "probe": "fact:color",
+      "expect": "token:colorTextHeading",
+      "when": {
+        "kind": "title",
+        "type": "default",
+        "disabled": false
+      }
+    },
+    {
+      "probe": "fact:decoration.underline",
+      "expect": false,
+      "when": {
+        "kind": "text",
+        "level": 1
+      }
+    },
+    {
+      "probe": "fact:bold",
+      "expect": false,
+      "when": {
+        "kind": "text",
+        "level": 1
+      }
+    },
+    {
+      "golden": "per-cell"
+    }
+  ],
+  "styleRules": [
+    {
+      "selector": "root",
+      "css": {
+        "fontSize": "kind 阶梯继承",
+        "margin": "title marginBlock"
+      },
+      "assert": "probe fact:font_size;semantic root"
+    },
+    {
+      "selector": "Title h1..h5",
+      "css": {
+        "fontSize": "38/30/24/20/16",
+        "margin": "0",
+        "fontWeight": 600
+      },
+      "assert": "probe fact:font_size(阶梯)"
+    },
+    {
+      "selector": "type=secondary",
+      "css": {
+        "color": "colorTextSecondary"
+      },
+      "assert": "probe fact:color"
+    },
+    {
+      "selector": "type=success",
+      "css": {
+        "color": "colorSuccess"
+      },
+      "assert": "probe fact:color"
+    },
+    {
+      "selector": "type=warning",
+      "css": {
+        "color": "colorWarning"
+      },
+      "assert": "probe fact:color"
+    },
+    {
+      "selector": "type=danger",
+      "css": {
+        "color": "colorError"
+      },
+      "assert": "probe fact:color"
+    },
+    {
+      "selector": "a(link)",
+      "css": {
+        "color": "colorLink"
+      },
+      "assert": "probe fact:color"
+    },
+    {
+      "selector": "disabled",
+      "css": {
+        "color": "colorTextDisabled",
+        "cursor": "not-allowed"
+      },
+      "assert": "probe fact:color(disabled or 规则胜 type/kind)"
+    },
+    {
+      "selector": "code",
+      "css": {
+        "borderRadius": 3,
+        "background": "colorFillSecondary",
+        "border": "colorBorderSecondary"
+      },
+      "assert": "behavior TYPO-S6"
+    },
+    {
+      "selector": "mark",
+      "css": {
+        "background": "gold-2 #ffe58f"
+      },
+      "assert": "behavior TYPO-S7"
+    },
+    {
+      "selector": "underline / delete",
+      "css": {
+        "textDecoration": "underline/line-through"
+      },
+      "assert": "behavior TYPO-S5"
+    },
+    {
+      "selector": "content",
+      "css": {
+        "whiteSpace": "nowrap(with-text)/normal"
+      },
+      "assert": "semantic content;probe fact:color"
+    }
+  ],
+  "demos": [
+    {
+      "id": "base",
+      "official": "demo/base.tsx",
+      "scenario": "基础文本(type 语义色+装饰)",
+      "assert": [
+        "fact:color",
+        "fact:decoration.underline"
+      ]
+    },
+    {
+      "id": "Title",
+      "official": "demo/Title.tsx",
+      "scenario": "标题阶梯 h1..h5",
+      "assert": [
+        "fact:font_size 阶梯"
+      ]
+    },
+    {
+      "id": "Text",
+      "official": "demo/Text.tsx",
+      "scenario": "Text 组合",
+      "assert": [
+        "fact:color"
+      ]
+    },
+    {
+      "id": "Paragraph",
+      "official": "demo/Paragraph.tsx",
+      "scenario": "段落",
+      "assert": [
+        "fact:font_size=14"
+      ]
+    },
+    {
+      "id": "ellipsis",
+      "official": "demo/ellipsis.tsx",
+      "scenario": "省略(rows/expandable/middle/suffix)",
+      "assert": [
+        "behavior TYPO-S8(headless 可断子集)"
+      ]
+    },
+    {
+      "id": "copyable",
+      "official": "demo/copyable.tsx",
+      "scenario": "拷贝操作符",
+      "assert": [
+        "behavior TYPO-S9(需 Driver)",
+        "semantic operator-copy"
+      ]
+    },
+    {
+      "id": "editable",
+      "official": "demo/editable.tsx",
+      "scenario": "编辑状态机",
+      "assert": [
+        "behavior TYPO-S10(需 Driver)",
+        "semantic operator-edit"
+      ]
+    },
+    {
+      "id": "basic",
+      "official": "basic.tsx",
+      "scenario": "官方场景(全量镜像)",
+      "assert": [
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "title",
+      "official": "title.tsx",
+      "scenario": "官方场景(全量镜像)",
+      "assert": [
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "text",
+      "official": "text.tsx",
+      "scenario": "官方场景(全量镜像)",
+      "assert": [
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "table",
+      "official": "table.tsx",
+      "scenario": "官方场景(全量镜像)",
+      "assert": [
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "suffix",
+      "official": "suffix.tsx",
+      "scenario": "官方场景(全量镜像)",
+      "assert": [
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "ellipsis-middle",
+      "official": "ellipsis-middle.tsx",
+      "scenario": "官方场景(全量镜像)",
+      "assert": [
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "ellipsis-controlled",
+      "official": "ellipsis-controlled.tsx",
+      "scenario": "官方场景(全量镜像)",
+      "assert": [
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "componentToken",
+      "official": "componentToken.tsx",
+      "scenario": "官方场景(全量镜像)",
+      "assert": [
+        "golden: per-cell"
+      ]
+    }
+  ],
+  "behavior": [
+    {
+      "id": "TYPO-S1",
+      "when": [
+        {
+          "setProps": {
+            "Kind": "title",
+            "Level": 3
+          }
+        }
+      ],
+      "then": [
+        "fact:font_size == 24"
+      ]
+    },
+    {
+      "id": "TYPO-S2",
+      "when": [
+        {
+          "setProps": {
+            "Type": "danger"
+          }
+        }
+      ],
+      "then": [
+        "fact:color == token:colorError"
+      ]
+    },
+    {
+      "id": "TYPO-S3",
+      "when": [
+        {
+          "setProps": {
+            "Type": "success",
+            "Disabled": true
+          }
+        }
+      ],
+      "then": [
+        "fact:color == token:colorTextDisabled(disabled or 规则胜)"
+      ]
+    },
+    {
+      "id": "TYPO-S4",
+      "when": [
+        {
+          "setProps": {
+            "Underline": true,
+            "Delete": true
+          }
+        }
+      ],
+      "then": [
+        "fact:decoration.underline == true",
+        "fact:decoration.line_through == true"
+      ]
+    },
+    {
+      "id": "TYPO-S5",
+      "when": [
+        {
+          "setProps": {
+            "Strong": true
+          }
+        }
+      ],
+      "then": [
+        "fact:bold == true"
+      ]
+    },
+    {
+      "id": "TYPO-S6",
+      "when": [
+        {
+          "setProps": {
+            "Code": true
+          }
+        }
+      ],
+      "then": [
+        "fact:chip_radius == 3",
+        "fact:chip_bg == token:colorFillSecondary"
+      ]
+    },
+    {
+      "id": "TYPO-S7",
+      "when": [
+        {
+          "setProps": {
+            "Mark": true
+          }
+        }
+      ],
+      "then": [
+        "fact:mark_bg == #ffe58f(gold-2)"
+      ]
+    },
+    {
+      "id": "TYPO-S8",
+      "when": [
+        {
+          "setProps": {
+            "Ellipsis": {
+              "On": true,
+              "Rows": 2
+            }
+          }
+        }
+      ],
+      "then": [
+        "fact:ellipsis_rows == 2"
+      ]
+    },
+    {
+      "id": "TYPO-S9",
+      "when": [
+        {
+          "setProps": {
+            "Copyable": {
+              "On": true
+            }
+          }
+        },
+        {
+          "pointer": "down",
+          "target": "operator-copy"
+        }
+      ],
+      "then": [
+        "fact:copied == true(需 Driver)"
+      ]
+    },
+    {
+      "id": "TYPO-S10",
+      "when": [
+        {
+          "setProps": {
+            "Editable": {
+              "On": true
+            }
+          }
+        },
+        {
+          "pointer": "down",
+          "target": "operator-edit"
+        }
+      ],
+      "then": [
+        "fact:editing == true(需 Driver)"
+      ]
+    },
+    {
+      "id": "TYPO-S11",
+      "when": [
+        {
+          "setTheme": "dark"
+        }
+      ],
+      "then": [
+        "fact:color == token:colorText(dark)"
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "headingLadder",
+      "src": "fontSizeHeading1..5",
+      "value": "38/30/24/20/16"
+    },
+    {
+      "name": "markBg",
+      "src": "gold-2",
+      "value": "#ffe58f"
+    },
+    {
+      "name": "chipRadius",
+      "src": "code/kbd style",
+      "value": 3
+    },
+    {
+      "name": "operatorGap",
+      "src": "marginXXS",
+      "value": 4
+    },
+    {
+      "name": "expandCopy",
+      "src": "locale 默认",
+      "value": "展开"
+    },
+    {
+      "name": "titleMarginTop",
+      "src": "titleMarginTop",
+      "value": 1.22
+    },
+    {
+      "name": "titleMarginBottom",
+      "src": "titleMarginBottom",
+      "value": 0.5
+    }
+  ],
+  "a11y": [
+    {
+      "item": "disabled text",
+      "assert": "fact:color == token:colorTextDisabled"
+    },
+    {
+      "item": "operator focusable",
+      "assert": "操作符可聚焦(宿主 Button 承载)"
+    }
+  ],
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/typography/testdata/spec_golden/",
+    "cellSnapshot": true,
+    "seedSignoff": "待官网并排播种签字(现有金图 593024px 历两次播种)"
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/typography_props.go",
+      "ui/kit/typography_state.go",
+      "ui/kit/typography_theme.go",
+      "ui/kit/typography_widget.go",
+      "ui/kit/typography_ellipsis.go"
+    ],
+    "window": "typography",
+    "state": "spec"
+  },
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "prefix/suffix ReactNode",
+      "official": "ReactNode",
+      "kit": "文本拼接",
+      "why": "桌面文本等价"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "copy/edit 状态机驱动",
+      "official": "DOM 事件",
+      "kit": "合成事件(Driver)/headless 跳过",
+      "why": "阶段 0 剧本执行器边界"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "actions 配置栏",
+      "official": "actions 数组(6.4)",
+      "kit": "ActionsPlacement 排序面",
+      "why": "操作栏内容由宿主 Button 组合"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "Link+type 组合的颜色",
+      "official": "CSS 特异性 .ant-typography a(colorLink)胜语义色类——type 视觉无效",
+      "kit": "or 规则 Link 分支先于 type——Link 色胜",
+      "why": "与官方渲染结果一致(链路验证)"
+    }
+  ],
+  "notes": {
+    "p1": [
+      "远程字体/完整 CSS",
+      "editable 的 textarea 形态"
+    ],
+    "skip": [
+      "copy/edit 点击状态机 headless 跳过(需 Driver,真窗阶段跑)"
+    ]
+  }
+}
