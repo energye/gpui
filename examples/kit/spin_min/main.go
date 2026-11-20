@@ -28,15 +28,17 @@ const (
 )
 
 type ticker struct {
-	box  *kit.IconBox
-	app  *embedder.PipelineApp
-	proc *scheduler.ProcessTracker
+	box   *kit.IconBox
+	phase float64
+	app   *embedder.PipelineApp
+	proc  *scheduler.ProcessTracker
 }
 
 func (t *ticker) Tick(dt float64) bool {
-	if t.box.Inst.Tick(dt) {
-		t.box.SyncIconTransform()
-	}
+	// Declarative: the phase is the tick owner's accumulator; the transform
+	// layer syncs paint-only (the glyph never re-records).
+	t.phase = kit.IconPhaseAfter(t.phase, dt)
+	t.box.SyncIconTransform(t.phase)
 	t.app.ScheduleFrame()
 	t.proc.Sample()
 	return true

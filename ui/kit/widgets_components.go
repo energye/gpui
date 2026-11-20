@@ -31,6 +31,7 @@ type iconState struct {
 	StateBase
 	props  IconProps
 	box    *IconBox
+	phase  float64 // spin accumulator 0..1; State owns it (W3)
 	ticker *iconSpinTicker
 }
 
@@ -53,24 +54,15 @@ func (s *iconState) buildBox(ctx BuildContext) {
 }
 
 func (s *iconState) updateBox(ctx BuildContext) {
-	if s.box == nil || s.box.Inst == nil {
-		s.buildBox(ctx)
-		return
-	}
-	oldSize := s.box.Inst.EffectiveSize()
-	s.box.Inst.Update(ctx.ScopeCtx(), s.props)
-	newSize := s.box.Inst.EffectiveSize()
-	if oldSize != newSize {
-		s.buildBox(ctx)
-		return
-	}
-	s.box.SyncIconTransform()
+	// Declarative: rebuild from the accumulated configuration. The phase is
+	// State-owned and survives; the glyph re-derives from props.
+	s.buildBox(ctx)
+	s.box.SyncIconTransform(s.phase)
 	s.box.Outer.MarkNeedsPaint()
-	s.syncTicker(ctx)
 }
 
 func (s *iconState) syncTicker(ctx BuildContext) {
-	spin := s.box != nil && s.box.Inst != nil && s.box.Inst.IsSpinning()
+	spin := IconSpins(s.props, ctx.ScopeCtx().Motion)
 	if spin && s.ticker == nil {
 		s.ticker = &iconSpinTicker{state: s}
 		ctx.Window().AddTicker(s.ticker)
@@ -100,19 +92,20 @@ func (t *iconSpinTicker) Tick(dt float64) bool {
 	if t == nil || t.state == nil || t.state.box == nil {
 		return false
 	}
-	cont := t.state.box.Inst.Tick(dt)
-	if cont {
-		t.state.box.SyncIconTransform()
-		t.state.box.Outer.MarkNeedsPaint()
+	s := t.state
+	if !s.props.Spin {
+		return false
 	}
-	return cont
+	// Transform layer only — the inner glyph never re-records (spin perf
+	// contract: rotation rides the outer transform, no subtree rebuild).
+	s.phase = IconPhaseAfter(s.phase, dt)
+	s.box.SyncIconTransform(s.phase)
+	s.box.Outer.MarkNeedsPaint()
+	return true
 }
 
 func (t *iconSpinTicker) WantsFrame() bool {
-	if t == nil || t.state == nil || t.state.box == nil || t.state.box.Inst == nil {
-		return false
-	}
-	return t.state.box.Inst.IsSpinning()
+	return t != nil && t.state != nil && t.state.props.Spin
 }
 
 // ---- Typography ----// ---- Typography ----

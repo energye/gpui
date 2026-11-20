@@ -22,8 +22,10 @@ func buildSpinScene() *sceneSpec {
 	spin := kit.BuildIconBox(ctx, props, 64, "ruler-parity-spin-sync")
 	root.Place(spin.Outer, float64(winSpinW)/2-32, float64(winSpinH)/2-32)
 
+	var scenePhase float64
 	return &sceneSpec{
 		name:   sceneSpin,
+		phase:  0,
 		ref:    "tools/ruler_flutter RULER_SCENE=spin",
 		winW:   winSpinW,
 		winH:   winSpinH,
@@ -31,9 +33,10 @@ func buildSpinScene() *sceneSpec {
 		root:   root,
 		clearR: colBg.R, clearG: colBg.G, clearB: colBg.B,
 		tick: func(dt float64) bool {
-			if spin.Inst.Tick(dt) {
-				spin.SyncIconTransform()
-			}
+			// Declarative: phase accumulator + transform-only sync (the
+			// closure owns the accumulator).
+			scenePhase = kit.IconPhaseAfter(scenePhase, dt)
+			spin.SyncIconTransform(scenePhase)
 			return true
 		},
 		goldenRects: []wrkit.GoldenRect{{X: 0, Y: 0, W: winSpinW, H: winSpinH}},

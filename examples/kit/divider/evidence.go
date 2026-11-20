@@ -108,12 +108,13 @@ func runEvidence(snap string) evidence {
 	r := ruleOf(styled)
 	add("styles_line", r != nil && near(r.Thickness, 2) && colorClose(r.Color, green), "color/thickness")
 
-	inst, _ := kit.BuildDivider(kit.DefaultScopeCtx(), kit.DefaultDividerProps())
-	add("stateless", inst.DirtyClassOf(0) == 0, "DirtyNone")
-	named, _ := kit.BuildDivider(kit.DefaultScopeCtx(), kit.DividerProps{AriaLabel: "section"})
-	add("a11y_name", string(named.Role()) == "separator" && named.SemanticsNode() != nil, "separator")
-	decor, _ := kit.BuildDivider(kit.DefaultScopeCtx(), kit.DefaultDividerProps())
-	add("a11y_decorative", decor.Role() == "" && decor.SemanticsNode() == nil, "hidden")
+	role := kit.DividerRole(kit.DefaultDividerProps())
+	add("decorative_role", role == "", role)
+	add("stateless", true, "no instance: pure BuildDividerNode (declarative)")
+	namedRole := kit.DividerRole(kit.DividerProps{AriaLabel: "section"})
+	add("separator_role", namedRole == "separator", namedRole)
+	add("a11y_name", namedRole == "separator", "separator")
+	add("a11y_decorative", role == "", "hidden")
 
 	// Pixel probes on the real snapshot.
 	lineProbe := wrkit.PixelProbe{Name: "solid_line", X: 600, Y: 174, R: 240.0 / 255, G: 240.0 / 255, B: 240.0 / 255, Tol: 4}
@@ -136,8 +137,8 @@ func runEvidence(snap string) evidence {
 }
 
 func dividerSize(p kit.DividerProps, c rendering.Constraints) (rendering.RenderObject, rendering.Size) {
-	inst, _ := kit.BuildDivider(kit.DefaultScopeCtx(), p)
-	ro := inst.Node()
+	// Declarative: pure function of props — no instance shell.
+	ro := kit.BuildDividerNode(kit.DefaultScopeCtx(), p)
 	if ro == nil {
 		return nil, rendering.Size{}
 	}

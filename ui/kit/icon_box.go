@@ -24,18 +24,17 @@ import (
 type IconBox struct {
 	Inner *rendering.RenderBox
 	Outer *rendering.RenderTransform
-	Inst  *IconInstance
+	// Spec is the resolved paint/behavior face (pure function of props).
+	Spec IconSpec
 }
 
-// IconSpinAngleRad reports the outer layer angle for in (radians). The
-// static Rotate is already baked into the inner glyph recording, so the outer
-// transform must carry the spin phase only; feeding it EffectiveAngle applies
-// Rotate twice (rotate=180 becomes 360 and the glyph looks unrotated).
-func IconSpinAngleRad(in *IconInstance) float64 {
-	if in == nil {
-		return 0
-	}
-	return in.SpinPhase() * 2 * math.Pi
+// IconSpinAngleRad converts a spin phase (0..1) to the outer layer angle in
+// radians. The static Rotate is already baked into the inner glyph recording,
+// so the outer transform carries the spin phase only; feeding it the effective
+// angle would apply Rotate twice (rotate=180 becomes 360 and the glyph looks
+// unrotated).
+func IconSpinAngleRad(phase float64) float64 {
+	return phase * 2 * math.Pi
 }
 
 // BuildIconBox builds one icon render box: static paint inside, transform
@@ -49,49 +48,43 @@ func BuildIconBox(ctx ScopeCtx, props IconProps, size float64, debug string) *Ic
 	if edge <= 0 {
 		edge = ResolveIconSize(props)
 	}
-	in := BuildIcon(ctx, props)
-	spec := ResolveStaticIconPaintSpec(in)
-	painter := IconPainterForSpec(spec)
+	spec := ResolveIconSpec(ctx, props)
+	painter := IconPainterForSpec(ResolveStaticIconPaintSpec(spec))
 	inner := PrimNewCustomPaint(edge, edge, painter, true, nil)
 	if debug != "" {
 		inner.SetDebugName(debug)
 	}
-	outer := PrimNewTransformed(IconSpinAngleRad(in), 1, 1, inner)
+	outer := PrimNewTransformed(IconSpinAngleRad(0), 1, 1, inner)
 	if debug != "" {
 		outer.SetDebugName(debug + "-rot")
 	}
 	outer.FixedWidth, outer.FixedHeight = edge, edge
 	outer.SetRepaintBoundary(true)
-	return &IconBox{Inner: inner, Outer: outer, Inst: in}
+	return &IconBox{Inner: inner, Outer: outer, Spec: spec}
 }
 
-// SyncIconTransform pushes the instance angle to the outer layer.
-// Call after Tick; paint-only, never layout.
-func (b *IconBox) SyncIconTransform() {
-	if b == nil || b.Outer == nil || b.Inst == nil {
+// SyncIconTransform pushes the given spin phase to the outer layer.
+// Call after a tick; paint-only, never layout.
+func (b *IconBox) SyncIconTransform(phase float64) {
+	if b == nil || b.Outer == nil {
 		return
 	}
-	b.Outer.SetRotation(IconSpinAngleRad(b.Inst))
+	b.Outer.SetRotation(IconSpinAngleRad(phase))
 }
 
-// ResolveStaticIconPaintSpec snapshots instance paint inputs with the
+// ResolveStaticIconPaintSpec snapshots the resolved paint inputs with the
 // static Rotate only: spin phase never enters the painter (it rides the
 // transform layer via SyncIconTransform).
-func ResolveStaticIconPaintSpec(in *IconInstance) IconPaintSpec {
-	if in == nil {
-		return IconPaintSpec{Size: DefaultIconSize}
+func ResolveStaticIconPaintSpec(spec IconSpec) IconPaintSpec {
+	return IconPaintSpec{
+		Name:      spec.Name,
+		Variant:   spec.Variant,
+		Size:      spec.Size,
+		AngleDeg:  spec.Rotate,
+		TwoTone:   spec.TwoTone,
+		HasSecond: spec.HasSecond,
+		Main:      spec.Main,
+		Secondary: spec.Secondary,
+		CustomKey: spec.CustomKey,
 	}
-	spec := in.ResolveIconPaintSpec()
-	spec.AngleDeg = in.staticRotate()
-	return spec
-}
-
-// staticRotate reports props.Rotate without spin phase.
-func (in *IconInstance) staticRotate() float64 {
-	if in == nil {
-		return 0
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	return in.props.Rotate
 }

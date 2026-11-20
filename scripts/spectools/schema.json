@@ -507,6 +507,57 @@
       "type": "string",
       "pattern": "^[A-Z][A-Z0-9]*$",
       "description": "behavior 规则 id 前缀(如 DIV);behavior.id 必须以 <prefix>-S<n> 命名"
+    },
+    "performance": {
+      "type": "array",
+      "description": "性能规则(真窗模式执行;headless 报告标 pending-real-window);数值由所属域真源写死",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric",
+          "op",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "type": "string",
+            "enum": [
+              "fps_interval",
+              "interval_p95_ms",
+              "frame_raster_p95_ms",
+              "first_present_ms",
+              "rss_slope_kb_per_min",
+              "cpu_pct_avg",
+              "idle_presents_vs_schedules"
+            ]
+          },
+          "op": {
+            "enum": [
+              ">=",
+              "<=",
+              "=="
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "window": {
+            "type": "string",
+            "description": "测量窗(如 6s)"
+          },
+          "mode": {
+            "enum": [
+              "real-window",
+              "any"
+            ],
+            "description": "real-window=开窗测量;any=headless 也可判"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "definitions": {

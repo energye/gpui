@@ -48,8 +48,8 @@ type ResolvedTypography struct {
 
 // Typography decoration bits (prim facade re-export for spec hosts).
 const (
-	TypographyDecorationNone = prim.DecorationNone
-	TypographyDecorationUnderline = prim.DecorationUnderline
+	TypographyDecorationNone        = prim.DecorationNone
+	TypographyDecorationUnderline   = prim.DecorationUnderline
 	TypographyDecorationLineThrough = prim.DecorationLineThrough
 )
 

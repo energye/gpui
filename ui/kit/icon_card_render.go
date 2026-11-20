@@ -39,8 +39,7 @@ func BuildIconCard(ctx scope.Ctx, p IconCardProps) *IconCardInstance {
 	idleProps := DefaultIconProps(p.Name)
 	idleProps.Variant = p.Variant
 	idleProps.Size, idleProps.SizeSet = edge, true
-	idleInst := BuildIcon(c, idleProps)
-	in.idleSpec = ResolveStaticIconPaintSpec(idleInst)
+	in.idleSpec = ResolveStaticIconPaintSpec(ResolveIconSpec(c, idleProps))
 	hoverSpec := in.idleSpec
 	hoverSpec.Main = in.pal.hoverGlyph
 	hoverSpec.HasSecond = false

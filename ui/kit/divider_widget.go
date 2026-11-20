@@ -23,9 +23,7 @@ func (w dividerWidget) Render(ctx BuildContext) rendering.RenderObject {
 	if p.Face == nil {
 		p.Face = ctx.Face()
 	}
-	in, _ := BuildDivider(ctx.ScopeCtx(), p)
-	if in == nil {
-		return nil
-	}
-	return in.Node()
+	// Declarative: pure function of (props, ctx) — no instance shell, no
+	// private dirty relay. The Element tree owns update/rebuild.
+	return BuildDividerNode(ctx.ScopeCtx(), p)
 }

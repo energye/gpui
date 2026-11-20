@@ -173,25 +173,27 @@ func decodeIconProps(props map[string]any, into *kit.IconProps) error {
 	return nil
 }
 
-// iconSpecSubject builds the probe subject from the icon instance surface.
+// iconSpecSubject builds the probe subject from the icon resolve surface
+// (declarative: pure function of props).
 func iconSpecSubject(cell specprobe.Cell, p kit.IconProps, tokens theme.Tokens) *specprobe.Subject {
 	ctx := kit.ScopeCtxWithTheme(kit.DefaultScopeCtx(), tokens)
-	in := kit.BuildIcon(ctx, p)
+	spec := kit.BuildIcon(ctx, p)
 
 	facts := map[string]any{
-		"known":              in.Known(),
-		"size":               in.EffectiveSize(),
-		"angle":              in.EffectiveAngle(),
-		"two_tone":           kit.ResolveIcon(ctx.Theme, p).TwoTone,
-		"color":              in.EffectiveColor(),
+		"known":              spec.Known,
+		"size":               spec.Size,
+		"angle":              spec.Rotate,
+		"two_tone":           spec.TwoTone,
+		"color":              spec.Color,
 		"spin_phase_advance": false,
 	}
 	if p.CustomPainter != "" || p.CustomPainterID != "" {
 		facts["custom_painter"] = true
 	}
-	// spin advance: tick a 0.25s sample; the 1s period must advance phase.
+	// spin advance: the phase computation is pure — a 0.25s tick must land
+	// at 0.25 of the 1s revolution.
 	if p.Spin {
-		if ok := in.Tick(0.25); ok && in.SpinPhase() > 0 {
+		if kit.IconPhaseAfter(0, 0.25) > 0 {
 			facts["spin_phase_advance"] = true
 		}
 	}
@@ -204,14 +206,13 @@ func iconSpecSubject(cell specprobe.Cell, p kit.IconProps, tokens theme.Tokens) 
 	} else if res.HasSecond {
 		facts["secondary_derived"] = true
 	}
-
 	return &specprobe.Subject{
-		Node:      nil, // icon geometry rides EffectiveSize; no tree probe needed
+		Node:      nil, // icon geometry rides the spec size; no tree probe needed
 		Tokens:    ctx.Theme,
-		Role:      in.Role(),
+		Role:      kit.IconRole(p),
 		AriaLabel: p.AriaLabel,
-		TabStop:   in.TabStop(),
-		HitDefer:  in.HitDefer(),
+		TabStop:   spec.TabStop,
+		HitDefer:  spec.HitDefer,
 		Facts:     facts,
 	}
 }

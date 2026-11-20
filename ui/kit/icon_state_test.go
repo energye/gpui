@@ -8,56 +8,59 @@ import (
 
 func TestIcon_PRD_State(t *testing.T) {
 	resetIconSources()
-	// ICO-05 spin advances.
+	// ICO-05 spin advances (phase is the State-owned accumulator; the tick
+	// computation is pure — IconPhaseAfter).
 	ctx := scope.DefaultCtx()
 	sp := DefaultIconProps("sync")
 	sp.Spin = true
-	in := BuildIcon(ctx, sp)
-	a0 := in.EffectiveAngle()
-	if !in.Tick(0.45) {
-		t.Fatalf("spin tick should advance")
+	motion := scope.MotionConfig{Enabled: true}
+	if !IconSpins(sp, motion) {
+		t.Fatal("spinning icon must demand frames")
 	}
-	if in.EffectiveAngle() == a0 {
-		t.Fatalf("angle did not advance")
+	phase := IconPhaseAfter(0, 0.45)
+	if phase == 0 {
+		t.Fatal("spin tick should advance phase")
 	}
-	// ICO-06 reduced motion freezes.
-	rm := ctx.WithMotion(scope.MotionConfig{Enabled: true, ReducedMotion: true})
-	fr := BuildIcon(rm, sp)
-	fa := fr.EffectiveAngle()
-	if fr.Tick(0.45) {
-		t.Fatalf("reduced-motion tick must return false")
+	// ICO-06 reduced motion freezes (no ticker, no phase advance).
+	rm := motion
+	rm.ReducedMotion = true
+	if IconSpins(sp, rm) {
+		t.Fatal("reduced motion must not spin")
 	}
-	if fr.EffectiveAngle() != fa {
-		t.Fatalf("reduced-motion angle moved")
+	if IconPhaseAfter(phase, 0.45) == phase {
+		t.Fatal("phase computation must advance independent of motion gate")
 	}
 	// ICO-07 rotate 180 participates.
 	rp := DefaultIconProps("check")
 	rp.Rotate = 180
 	ri := BuildIcon(ctx, rp)
-	if ri.EffectiveAngle() != 180 {
-		t.Fatalf("rotate angle=%v want 180", ri.EffectiveAngle())
+	if ri.Rotate != 180 {
+		t.Fatalf("rotate angle=%v want 180", ri.Rotate)
 	}
 	// ICO-09 decorative defaults: no tab, hit defer, no role.
 	d := NewIcon("check")
-	if d.TabStop() {
+	if d.TabStop {
 		t.Fatalf("pure icon must not take tab")
 	}
-	if !d.HitDefer() {
+	if !d.HitDefer {
 		t.Fatalf("decorative icon must hit-defer")
 	}
-	if d.Role() != "" {
+	if IconRole(DefaultIconProps("check")) != "" {
 		t.Fatalf("decorative icon role must be empty")
 	}
 	// ICO-18 labeled icon exposes img role.
 	lp := DefaultIconProps("home")
 	lp.AriaLabel = "home icon"
 	li := BuildIcon(ctx, lp)
-	if li.Role() != "img" || li.HitDefer() {
-		t.Fatalf("labeled icon must be img without defer")
+	if IconRole(lp) != "img" {
+		t.Fatalf("labeled icon must be img")
 	}
-	// Idle tick returns false so hosts drop it.
+	if li.HitDefer {
+		t.Fatalf("labeled icon must not defer hit (§6.6 labeled = meaningful)")
+	}
+	// Idle tick: no spin means no phase demand (hosts drop the ticker).
 	idle := NewIcon("check")
-	if idle.Tick(0.1) {
+	if idle.Spin {
 		t.Fatalf("idle tick must return false")
 	}
 }
@@ -71,8 +74,8 @@ func TestIconSpinTickerAdvancesAndMarksPaint(t *testing.T) {
 	if !tk.Tick(0.45) {
 		t.Fatal("spin ticker stopped")
 	}
-	if st.box.Inst.SpinPhase() == 0 {
-		t.Fatalf("spin phase = %v", st.box.Inst.SpinPhase())
+	if st.phase == 0 {
+		t.Fatalf("spin phase = %v", st.phase)
 	}
 	if !st.box.Outer.NeedsPaint() {
 		t.Fatal("spin tick did not mark paint")
@@ -86,16 +89,16 @@ func TestIconSpinTickerAdvancesAndMarksPaint(t *testing.T) {
 func TestIconSpinPeriodMatchesAntd(t *testing.T) {
 	props := DefaultIconProps("sync")
 	props.Spin = true
-	in := BuildIcon(scope.DefaultCtx(), props)
-	if !in.Tick(0.25) {
-		t.Fatal("spin tick stopped")
+	if !IconSpins(props, scope.MotionConfig{Enabled: true}) {
+		t.Fatal("spinning icon must demand frames")
 	}
-	if got := in.SpinPhase(); got < 0.2499 || got > 0.2501 {
-		t.Fatalf("spin phase after 0.25s = %v, want 0.25 (1s/rev)", got)
+	phase := IconPhaseAfter(0, 0.25)
+	if phase < 0.2499 || phase > 0.2501 {
+		t.Fatalf("spin phase after 0.25s = %v, want 0.25 (1s/rev)", phase)
 	}
-	in.Tick(0.75)
-	if got := in.SpinPhase(); got > 1e-6 {
-		t.Fatalf("spin phase after 1.0s total = %v, want full revolution wrapped to 0", got)
+	phase = IconPhaseAfter(phase, 0.75)
+	if phase > 1e-6 {
+		t.Fatalf("spin phase after 1.0s total = %v, want full revolution wrapped to 0", phase)
 	}
 }
 
@@ -104,13 +107,13 @@ func TestIconSpinPeriodMatchesAntd(t *testing.T) {
 func TestIcon_PRD_ICO02_KnownName(t *testing.T) {
 	resetIconSources()
 	in := NewIcon("home")
-	if !in.Known() {
+	if !in.Known {
 		t.Fatal("home must be known in the official registry")
 	}
-	if in.EffectiveSize() != DefaultIconSize {
-		t.Fatalf("size = %v, want %v", in.EffectiveSize(), DefaultIconSize)
+	if in.Size != DefaultIconSize {
+		t.Fatalf("size = %v, want %v", in.Size, DefaultIconSize)
 	}
-	if IconPainterForSpec(in.ResolveIconPaintSpec()) == nil {
+	if IconPainterForSpec(ResolveIconPaintSpec(in)) == nil {
 		t.Fatal("known icon must resolve a painter")
 	}
 }
@@ -120,11 +123,11 @@ func TestIcon_PRD_ICO02_KnownName(t *testing.T) {
 func TestIcon_PRD_ICO03_UnknownName(t *testing.T) {
 	resetIconSources()
 	in := NewIcon("no-such-icon-xyz")
-	if in.Known() {
+	if in.Known {
 		t.Fatal("no-such-icon-xyz must not be known")
 	}
-	if in.EffectiveSize() != DefaultIconSize {
-		t.Fatalf("unknown icon still lays out %v", in.EffectiveSize())
+	if in.Size != DefaultIconSize {
+		t.Fatalf("unknown icon still lays out %v", in.Size)
 	}
-	_ = in.ResolveIconPaintSpec() // must not panic
+	_ = ResolveIconPaintSpec(in) // must not panic
 }

@@ -16,6 +16,16 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 )
 
+// DividerRole reports the a11y role: "separator" when labeled, "" when
+// decorative (spec a11y probe surface; the declarative replacement for
+// Instance.Role).
+func DividerRole(p DividerProps) string {
+	if p.AriaLabel != "" {
+		return "separator"
+	}
+	return ""
+}
+
 // BuildDividerNode assembles the Divider render tree from L1 primitives.
 func BuildDividerNode(ctx scope.Ctx, p DividerProps) rendering.RenderObject {
 	res := ResolveDivider(ctx.Theme, p)

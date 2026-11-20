@@ -58,6 +58,10 @@ type sceneSpec struct {
 	clearR, clearG, clearB float64
 	fullPaint              bool
 
+	// phase carries a per-scene animation accumulator (spin scene owns it;
+	// declarative: the tick closure reads/writes only this field).
+	phase float64
+
 	// tick advances a live scene. nil means the scene is static after the
 	// first frame (the Flutter text arm).
 	tick func(dt float64) bool

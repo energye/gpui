@@ -47,38 +47,20 @@ type IconPaintSpec struct {
 	CustomKey string
 }
 
-// ResolveIconPaintSpec snapshots instance paint inputs.
-func (in *IconInstance) ResolveIconPaintSpec() IconPaintSpec {
-	if in == nil {
-		return IconPaintSpec{Size: DefaultIconSize}
-	}
-	in.mu.Lock()
-	props := in.props
-	phase := in.spinPhase
-	custom := in.customKey
-	ctx := in.ctx
-	in.mu.Unlock()
-	res := ResolveIconCtx(ctx, props)
-	name := props.Name
-	if custom != "" {
-		name = "__custom__" + custom
-	}
-	variant := props.Variant
-	if variant == "" {
-		variant = "outlined"
-	}
-	// Two-tone variant implies two-tone paint even without explicit set.
-	twoTone := res.TwoTone || variant == "twotone"
+// ResolveIconPaintSpec derives the paint inputs from the resolved spec
+// (declarative: pure function of props). AngleDeg carries the static Rotate
+// only — spin phase rides the transform layer via SyncIconTransform.
+func ResolveIconPaintSpec(spec IconSpec) IconPaintSpec {
 	return IconPaintSpec{
-		Name:      name,
-		Variant:   variant,
-		Size:      res.Size,
-		AngleDeg:  props.Rotate + phase*360,
-		TwoTone:   twoTone,
-		HasSecond: res.HasSecond,
-		Main:      res.Main,
-		Secondary: res.Secondary,
-		CustomKey: custom,
+		Name:      spec.Name,
+		Variant:   spec.Variant,
+		Size:      spec.Size,
+		AngleDeg:  spec.Rotate,
+		TwoTone:   spec.TwoTone,
+		HasSecond: spec.HasSecond,
+		Main:      spec.Main,
+		Secondary: spec.Secondary,
+		CustomKey: spec.CustomKey,
 	}
 }
 

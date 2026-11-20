@@ -306,6 +306,22 @@ func tokenField(t theme.Tokens, name string) (any, bool) {
 		return t.Margin, true
 	case "marginLG":
 		return t.MarginLG, true
+	case "colorTextSecondary":
+		return t.ColorTextSecondary, true
+	case "colorSuccess":
+		return t.ColorSuccess, true
+	case "colorWarning":
+		return t.ColorWarning, true
+	case "colorError":
+		return t.ColorError, true
+	case "colorLink":
+		return t.ColorLink, true
+	case "colorFillSecondary":
+		return t.ColorFillSecondary, true
+	case "colorBorderSecondary":
+		return t.ColorBorderSecondary, true
+	case "colorBgContainer":
+		return t.ColorBgContainer, true
 	}
 	return nil, false
 }

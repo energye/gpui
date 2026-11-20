@@ -18,12 +18,12 @@ func TestIcon_PRD_Render(t *testing.T) {
 		t.Fatalf("hit must equal layout square")
 	}
 	// ICO-12 custom painter wins over name.
-	in := NewIcon("custom-heart")
-	in.SetState(func(i *IconInstance) {
-		i.props.CustomPainter, i.props.CustomPainterID = "heart-key", "heart-key"
-		i.customKey = "heart-key"
-	})
-	spec := in.ResolveIconPaintSpec()
+	p := DefaultIconProps("custom-heart")
+	p.CustomPainter, p.CustomPainterID = "heart-key", "heart-key"
+	in := NewIcon(p.Name)
+	_ = in
+	in2 := BuildIcon(DefaultScopeCtx(), p)
+	spec := ResolveIconPaintSpec(in2)
 	if spec.CustomKey == "" {
 		t.Fatalf("custom key must survive resolve")
 	}
@@ -73,7 +73,7 @@ func TestIcon_PRD_ICO10_BasicDemoMatrix(t *testing.T) {
 		p.Spin = spin
 		p.Rotate = rotate
 		in := BuildIcon(scope.DefaultCtx(), p)
-		if IconPainterForSpec(in.ResolveIconPaintSpec()) == nil {
+		if IconPainterForSpec(ResolveIconPaintSpec(in)) == nil {
 			t.Fatalf("%s/%s failed to resolve a painter", name, variant)
 		}
 	}

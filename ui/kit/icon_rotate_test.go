@@ -63,8 +63,8 @@ func TestIcon_StaticRotateAppliedOnce(t *testing.T) {
 	spin := base
 	spin.Spin = true
 	spinBox := BuildIconBox(scope.DefaultCtx(), spin, 0, "")
-	spinBox.Inst.SetState(func(in *IconInstance) { in.spinPhase = 0.25 })
-	spinBox.SyncIconTransform()
+	// State-owned phase at 0.25 (headless simulation); transform sync is pure.
+	spinBox.SyncIconTransform(0.25)
 	if got, want := spinBox.Outer.Rotation, math.Pi/2; math.Abs(got-want) > 1e-9 {
 		t.Fatalf("outer spin rotation=%v want %v", got, want)
 	}

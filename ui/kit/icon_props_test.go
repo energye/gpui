@@ -41,8 +41,8 @@ func TestIcon_PRD_Props(t *testing.T) {
 		}
 		if c.Known != nil {
 			in := NewIcon(c.Name)
-			if in.Known() != *c.Known {
-				t.Errorf("%s: known=%v want %v", c.ID, in.Known(), *c.Known)
+			if in.Known != *c.Known {
+				t.Errorf("%s: known=%v want %v", c.ID, in.Known, *c.Known)
 			}
 		}
 	}
@@ -55,11 +55,9 @@ func TestIcon_PRD_Props(t *testing.T) {
 // Spin false, Rotate 0, Decorative true.
 func TestIcon_PRD_ICO01_DefaultCreate(t *testing.T) {
 	in := NewIcon("check")
-	if in == nil {
-		t.Fatal("NewIcon must return an instance")
-	}
-	if in.EffectiveSize() != DefaultIconSize {
-		t.Fatalf("default size = %v, want %v", in.EffectiveSize(), DefaultIconSize)
+	_ = in
+	if in.Size != DefaultIconSize {
+		t.Fatalf("default size = %v, want %v", in.Size, DefaultIconSize)
 	}
 	p := DefaultIconProps("check")
 	if p.Spin || p.Rotate != 0 || !p.Decorative {
