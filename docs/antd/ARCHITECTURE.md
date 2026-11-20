@@ -52,7 +52,7 @@ L4 组合与全局：Form+Table+Modal 联动、App、ConfigProvider（ui/kit/app
 
 硬规矩（违反即打回）：
 
-- 窗口/事件/资源归引擎层（`ui/embedder` + 窗侧 shell）：窗口创建、事件循环、事件分发、后台冻结、资源释放全归引擎；kit 只收回调（点按/悬停/焦点/值变），`Mount/Update/Unmount` 由窗侧调（见 `WIDGET_MODEL.md` §3），组件不自建窗口、不自起常驻 goroutine。
+- 窗口/事件/资源归引擎层（`ui/embedder` + 窗侧 shell）：窗口创建、事件循环、事件分发、后台冻结、资源释放全归引擎；kit 只收回调（点按/悬停/焦点/值变）；组件生命周期由 **Element 树统一管理**（W1-W7 声明式，见 MASTER_PLAN §2.1 与换代后的 `WIDGET_MODEL.md` v3），组件不自建窗口、不自起常驻 goroutine。
 
 - 产品组件（L3）**禁止** `import gpu`，**禁止**直调 `render` 画布，只能 import `prim/behavior/scope` + `ui/theme`；`render` 公开 API 只许 `prim` 调，L3 要句柄走 `prim` 转调。
 - 产品组件**禁止**自写布局、手势识别、焦点管理、浮层定位算法，一律调 L1/L2；不够用先补 L1/L2，再给产品用（能力在实际所在位置实现，见 AGENTS.md）。
@@ -104,15 +104,15 @@ Seed（种子，原样抄 antd 6.5.1 默认浅色）：主色 #1677ff、成功/�
 
 每个类在 `WIDGET_MODEL.md` 里各有一个清单（必须接哪些 L1/L2、状态有哪些、测试重点看什么），开工照单抓药，不许自创。
 
-## 5. 依赖与开工顺序（新波次，旧 W0–W5 作废）
+## 5. 依赖与开工顺序（新波次，旧 W0–W5 作废；**排期单源 = MASTER_PLAN §8，本表只保留依赖序逻辑**）
 
 旧 W0–W5 是按“谁被谁复用”排的，不管“地基稳不稳”，这正是返工的根。新波次按 Flutter 地基顺序排，前一波不绿，后一波不开工：
 
 | 波 | 做什么 | 内容 | 绿的标准 |
 | --- | --- | --- | --- |
 | F0 | 主题与范围 | Seed/Alias 全量对数（跟 antd 6.5.1 种子逐项对）、`Ctx` + `StateResolver` + L1/L2 空架子先立 + G1–G7 七个大件并行单独立项（见 F0 §6.5，不挡小组件） | 主题单测全绿（种子值与官网一致），空架子可 `import` |
-| F1 | 基础显示 A | Icon（最底层，多方引用）→ Typography/Divider/Tag/Badge/Avatar/Card/Empty/Result… | 每个有独立真窗（只摆自己），截图 Golden 入库 |
-| F2 | 基础交互 B | Button 先单做签字定标杆 → Switch/Checkbox/Radio/Rate/Slider/Segmented/FloatButton | Button 官网并排人眼签字，其余状态机单测 + 真窗点一遍 |
+| F1 | 基础显示 A | Icon（最底层，多方引用）→ Typography/Divider/Tag/Badge/Avatar/Card/Empty/Result… | 每个有独立真窗（只摆自己），`--audit` 用例验收 + 一次性基线播种（V1，DEV_MODE §10） |
+| F2 | 基础交互 B | Button 先单做签字定标杆 → Switch/Checkbox/Radio/Rate/Slider/Segmented/FloatButton | Button 基线官网并排签字（一次性，V1），其余状态机单测 + `--audit` 全绿 |
 | F3 | 输入受控 C | Input/Select 先（被复用最多）→ 其余输入件 | 受控/非受控/校验/键盘/输入法逐项真测 |
 | F4 | 浮层触发 D | Tooltip 先（定位底座验证）→ Popover/Dropdown/Menu/Modal/Drawer/Message/Notification/Tour | 十二方向/翻转/外点关/焦点锁/Esc 逐项真测 |
 | F5 | 结构导航 E | 布局排版先 → Table/List/Tree/Transfer（虚拟化）→ Calendar/Form 联调 | 长列表只画可见行（滚动帧率门禁），Form 联调全链路 |
@@ -129,5 +129,5 @@ Button 仍是第一个标杆（和原来一样），但标杆的内容变了：�
 
 ## 7. 验收方向（三证据不变，门禁要按新模型改）
 
-像素三证据（逻辑探针 + 像素断言 + Golden）不变，见 `ACCEPTANCE.md` 与 `UI_PIXEL_ASSERTION_STANDARD.md`。
+像素断言口径按 V1 换代：扫描线/几何/逐帧差数值断言 + 一次性基线存档（见 `COMPONENT_DEV_MODE.md` §10 与 `UI_PIXEL_ASSERTION_STANDARD.md`）。
 但三道机器门禁（中央/画廊/独立真窗）是按旧 §6（P0 用例号、旧签名）写的，新模型落地后必须改成查四件事：Props 是否全覆盖、State 是否全流转、是否只调 L1/L2（禁直调 render/gpu、禁自写定位）、Token 是否全走主题。门禁改完之前，F0–F1 不开工（否则一边写一边改门禁，必返工）。

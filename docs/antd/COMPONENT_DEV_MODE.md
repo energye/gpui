@@ -28,7 +28,7 @@
 | 1 | **对标基准锚定** | 权威规范 + 版本写死进总账文档头；一切"对齐"判定以该版本源码数值为准 | antd 6.5.1 钉死（master plan 头部） | ✅ |
 | 2 | **主题 token 层** | 色/圆角/字号/间距全 token 化；三套主题算法（默认/暗/紧凑）同键换值；**动效 token（时长+缓动）入层** | `ui/theme`（seed 三算法已有；MotionDurationFast/Mid/Slow 已有；**easing token 补建；dark/compact seed 派生补落**） | 🟡 |
 | 3 | **token 黄金值测试** | 逐值锁定基准主题关键值（含 alpha 原始值），注释标注官方十六进制 | `ui/theme/seed_ant_test.go` | ✅ |
-| 4 | **demo 窗框架** | 一组件一演示窗；分区卡标题=用例分区名（同源）；支持无头构建与逐窗运行 | `examples/kit/<name>/`（一窗一组件✅；本规范"三段式"与既有"四件套"等价映射：何时使用↔是什么、演示↔实物演示、API 表↔怎么用/效果说明，分区卡标题必须与用例分区同源） | ✅ |
+| 4 | **demo 窗框架** | 一组件一演示窗，窗组成五件：**布局容器 + 当前组件 + 滚动视口 + 说明文本 + 功能 API 表格**（API 表行数 ≥ official.json API 数 = audit L1 `apiRows` 断言数据源）；分区卡标题=用例分区名（同源）；支持无头构建与逐窗运行 | `examples/kit/<name>/`（一窗一组件✅；五件全走 AGENTS.md 白名单件；分区卡标题必须与用例分区同源） | ✅ |
 | 5 | **定位锚机制** | 交互锚（参与命中）+ 被动锚（仅路径不挡交互）+ index 锚（同锚第 n 个，序=构建顺序）；kebab-case、组件名前缀 | **待建**（`ui/kit` 锚注册 + specprobe target 解析 label/text/index/frac） | ❌ |
 | 6 | **审计执行器** | 事件注入（与宿主输入归一化同构）→ 像素采样（持锁快照）→ 求值用例 → 逐 case 报告（pass/fail/evidence，失败自动落前后帧）→ **退出码=失败数** | **待建**（真窗 `--audit`；注入底层 `kit.Window.dispatchPointer` 已有；采样从 `examples/wrkit/golden.go` 归位到可复用层；headless spec-auto 通道并存） | ❌ |
 | 7 | **headless 探针** | 无窗口渲染（挂载→单帧→取帧）：性能计时、缺陷最小复现、一次性基准 | divider headless spec-auto 已通 | ✅ |
@@ -143,7 +143,7 @@
 10. **缺口清单**：本轮不做、如实标注
 11. **实现要点**：本组件已知坑、复用判定（组合复用原语 vs 原语自绘 + 理由，C4）
 
-### 5.2 原型实例要点（收录自原规范，试点参照）
+### 5.2 原型实例要点（收录自原规范，试点参照；**示例数值出自 antd 5 教学样本，一律按 6.5.1 ⟦源码落定⟧ 重生成，不沿用**）
 
 - **Button（录入原型）**：五种 type 状态矩阵逐格断言；icon-only 宽=高；loading 忽略点击且旋转（D2 逐帧差）；ghost 全程透明；href 不适用标注。
 - **Tag（状态复合原型，F1 下一件）**：默认=灰底 colorFillQuaternary+描边+深字；显式 Color=浅底 40%+同色文字+淡描边；checkable 选中=主色实底白字；**× 热区=右缘 16px，复合控件热区一律根节点 Opaque+局部坐标分流（A1）**；closable 真实移除（absent）+ checkable 切换。
@@ -386,13 +386,13 @@ HALT:   任一门禁两次修不绿 → 停下汇报卡点，不自行扩大改�
 
 ```
 ☑ Step 1  锚定对标基准（antd 6.5.1 写死进 master plan 头）
-☑ Step 2  主题 token 层（三套算法 + 黄金值测试）｜余项：easing token、dark/compact 派生
+☑ Step 2  主题 token 层（三套算法 + 黄金值测试 + easing token 黄金值）｜余项：dark/compact seed 派生（独立轮）
 ☑ Step 3  demo 窗框架（一窗一组件 + 分区卡；分区标题↔用例分区同源自 v2 用例块起强制）
-☑ Step 4  定位锚机制 —— ❌ 待建（阶段 1）
-☑ Step 5  审计执行器 —— ❌ 待建（阶段 1）
-☑ Step 6  headless 探针 ✅ ＋ 全量回归脚本 ❌ 待建（阶段 1）
-☑ Step 7  组件基座（声明式等价）✅ ＋ locale 层 ❌ 待建（阶段 1，前置 F1 前）＋ 图标管线 ✅ ＋ 对标总账 ✅
-□ Step 8  试点轮：divider 按新用例模型重做 spec v2 → 七步闭环 → 审计 failed=0（阶段 2）
+☑ Step 4  定位锚机制 ✅（0034298b：rendering 锚元数据 + CollectAnchors + kit 门面）
+☑ Step 5  审计执行器 ✅（0034298b：audit 包核心 + 四模板；真窗 Driver 接线在 Step 8 试点）
+☑ Step 6  headless 探针 ✅ ＋ 全量回归脚本 ✅（1993a805：spectools regression 双车道+真窗红线门）
+☑ Step 7  组件基座（声明式等价）✅ ＋ locale 层 ✅（1993a805：zh_CN/en_US 镜像）＋ 图标管线 ✅ ＋ 对标总账 ✅
+□ Step 8  试点轮（进行中）：divider 锚已声明（e54b3a02）→ spec v2 重做 → 真窗 Driver 接线 → 审计 failed=0
 □ Step 9  复盘试点轮 → 对照 §7 规则注册表逐条检查 → 修订本项目规则细则
 □ Step 10 批次铺开（F1 Tag 起），每轮固定 §8 协议 + DoD（阶段 3）
 ```

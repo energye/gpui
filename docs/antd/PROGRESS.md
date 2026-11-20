@@ -3,7 +3,7 @@
 > **首要目标（2026-11-20 起）**：全部组件按 [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) 开发——与 antd 6.5.1 官方完全一样（spec v2 三块 + `--audit` 全自动验证 + 四象限完整形态对齐）；组件标绿前置条件：spec 落地 + 门禁全绿 + 基线播种签字（golden 按 V1 退役为一次性存档）。
 > **开发模式（2026-11-21 收编）**：立项/实现/验收/回归干法一律按 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md)（七步闭环 + 六类轮次 + 规则注册表）；每轮完成按文末轮次记录模板追加记录。
 
-> 地位：本表是“干到哪了”的唯一答案。`ARCHITECTURE.md` §5 的波次和 `F0_FOUNDATION_PLAN.md` §7–§8 只写“要干什么”，“干完没”只认本表。
+> 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
 > 当前全表 ⬜：旧代码已清（`c79a141`），F0-1 尚未开工。
 
@@ -39,7 +39,7 @@
 
 ## 2. F1–F6 组件（每行一组件，源码对不上即假绿）
 
-证据模板（每行通用）：源码 `ui/kit/<前缀>_*.go`（五段齐，多词前缀一律小写下划线）→ 单测 `ui/kit/<前缀>_*_test.go` + `testdata/` → 真窗 `examples/kit/<短横线名>/`（源码下划线、目录短横线，如 `float_button_*.go` ↔ `examples/kit/float-button/`；带限定词的拆窗规则见行备注）→ Golden `testdata/showcase*`。
+证据模板（每行通用）：源码 `ui/kit/<前缀>_*.go`（五段齐，多词前缀一律小写下划线）→ 单测 `ui/kit/<前缀>_*_test.go` + `testdata/` → 真窗 `examples/kit/<短横线名>/`（源码下划线、目录短横线，如 `float_button_*.go` ↔ `examples/kit/float-button/`；带限定词的拆窗规则见行备注）→ 验收：`--audit` 用例报告 failed=0（DEV_MODE §9）+ 组件级性能四阈值 + 一次性基线播种签字（V1 退役存档；历史行的 Golden 证据保留不动）。
 
 | 波 | 组件 | 源码前缀 | 真窗目录 | 状态 | 验证 commit | 备注 |
 | --- | --- | --- | --- | --- | --- |

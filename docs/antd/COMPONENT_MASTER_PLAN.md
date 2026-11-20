@@ -199,10 +199,10 @@ button         ✗(未建)
 
 ## 9. 现有体系迁移路径
 
-- 48 个现有真窗的探针/Golden **渐进迁移**:每组件 spec 化时切换,旧 `-auto-only` 与新 `-spec-auto` 并存一个过渡期(组件切换完成即删旧路径)
-- `ICO-xx` / `DIV-xx` 用例表并入 `spec.behavior[]`(保留 ID 可追溯)
+- 存量真窗**双车道渐进迁移**(`spectools regression` 记车道):headless 车道(`-spec-auto`)全量即跑;真窗车道(`-auto-only`)逐窗原子替换为 `--audit`(迁移一个切一个,不在单窗内留双轨)
+- v1 spec(三试点)按用例块重做进 v2;`ICO-xx`/`DIV-xx` 旧用例表随重做并入用例块(保留 ID 可追溯)
 - `PROGRESS.md` 组件行备注追加 spec 指针(`spec: examples/kit/<comp>/spec.json`)
-- F0 地基/八大件的既有验收不重跑,spec 化以**增量**为先(已有断言平移进 JSON)
+- F0 地基/八大件的既有验收不重跑,重认证走 `--audit` 通道(DEV_MODE §13)
 
 ---
 

@@ -1,10 +1,21 @@
 # Ant Design 6.5.x → gpui 控件规格文档
 
 > 依据 [Ant Design 6.5.x](https://ant.design/components/overview) 官方文档整理。
-> **新架构（2026-09-20 起唯一真源）**：先读 [`ARCHITECTURE.md`](./ARCHITECTURE.md)（需求架构，Flutter 对齐）+ [`WIDGET_MODEL.md`](./WIDGET_MODEL.md)（实现模型，三件套 Go 版），再看本目录各组件 §1–§3。
-> 旧 `ui/kit` 实现已推翻作废；各组件 §6 旧实现清单、旧 P0 用例号、旧波次 W0–W5 看板全部冻结备查，不指导开工；新波次 F0–F6 见 `ARCHITECTURE.md` §5。  
+> **真源层级表（2026-11-21 定，一处一件事，冲突按下表优先级裁决）**：
+>
+> | 层 | 唯一真源 | 管什么 |
+> | --- | --- | --- |
+> | 产品真值 | 本目录各组件 §1 外观/§2 功能/§3 API（照 antd 6.5.1 抄） | 组件长什么样、有哪些参数 |
+> | 架构 | [ARCHITECTURE.md](./ARCHITECTURE.md) + [WIDGET_MODEL.md](./WIDGET_MODEL.md)（v3 声明式） | 分层/组件模型/生命周期 |
+> | 干法 | [COMPONENT_DEV_MODE.md](./COMPONENT_DEV_MODE.md) | 立项/验收/回归怎么干（七步闭环/审计/规则注册表） |
+> | 计划 | [COMPONENT_MASTER_PLAN.md](./COMPONENT_MASTER_PLAN.md) | 总目标/六源镜像/波次 F1-F6 |
+> | 状态 | [PROGRESS.md](./PROGRESS.md) | 干到哪了（唯一状态事实源） |
+> | API 总账 | [API_LEDGER.md](./API_LEDGER.md) | ui 域四包公开 API 逐条记账 |
+> | 验证完整性 | `spectools coverage` 总账 | spec↔official.json 双向对账 |
+>
+> 旧 `ui/kit` Instance 实现已删（c16c060b 声明式重写）；旧流程文档（START_PROCESS/ACCEPTANCE/OPEN_PROMPTS/KIT_FRAME_BINDING_PLAN/F0_FOUNDATION_PLAN/
+> F0_GATE_CHECK/COMPONENT_SUPPORT_MATRIX/ROUND2_CONVERGENCE/ARCH_REVIEW 共九份）**已删除**（2026-11-21 收敛，git 历史可查）；各组件 §6 旧实现清单冻结备查。新波次排期单源 = MASTER_PLAN §8。  
 > **每个控件一份 Markdown**，细度对齐 `button.md`（外观 / 功能 / 完整 API / 实现要点）。  
-> 用于产品控件的功能规格与验收清单。  
 > **渲染架构**见上级 [`ENGINE_FLUTTER_SKIA_ARCH.md`](../ENGINE_FLUTTER_SKIA_ARCH.md)（控件实现后置 P7，禁止绕过 Layer/直触 GPU）。
 
 ## 文档结构（与 Button 同级）
