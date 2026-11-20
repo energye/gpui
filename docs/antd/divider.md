@@ -129,7 +129,7 @@
   | 值 | 外观/语义 |
   | --- | --- |
   | `dashed` | 虚线边框 |
-  | `dotted` | 官方取值 `dotted` |
+  | `dotted` | 官方取值 `dotted`;画法=**圆点串**(点直径=lineWidth、等径间隙,浏览器 `border-style: dotted` 视觉对齐;2026-11-20 由方短划修正,像素断言 ui/rendering/rule_test.go TestRuleDottedRoundDots) |
   | `solid` | 实心填充 |
 
 #### `vertical`

@@ -10,7 +10,11 @@
 
 package rendering
 
-import "github.com/energye/gpui/render"
+import (
+	"math"
+
+	"github.com/energye/gpui/render"
+)
 
 // RulePattern selects the stroke pattern of a divider rail.
 type RulePattern int
@@ -134,14 +138,50 @@ func (r *RenderRule) strokeAt(dc render.Canvas, x1, y1, x2, y2 float64) {
 	switch r.Pattern {
 	case RuleDashed:
 		dc.SetDash(4*maxFloat(r.Thickness, 1), 3*maxFloat(r.Thickness, 1))
+		dc.DrawLine(x1, y1, x2, y2)
+		_ = dc.Stroke()
+		dc.ClearDash()
 	case RuleDotted:
-		dc.SetDash(maxFloat(r.Thickness, 1), 2*maxFloat(r.Thickness, 1))
+		r.dottedDots(dc, x1, y1, x2, y2)
 	default:
 		dc.ClearDash()
+		dc.DrawLine(x1, y1, x2, y2)
+		_ = dc.Stroke()
+		dc.ClearDash()
 	}
-	dc.DrawLine(x1, y1, x2, y2)
-	_ = dc.Stroke()
-	dc.ClearDash()
+}
+
+// dottedDots paints border-style:dotted as ROUND dots: dot diameter equals
+// the border width with equal gaps (browser/Chrome visual parity for the
+// antd dotted divider; the previous dash-stroke drew square ticks). Dots
+// stay fully inside [start, end].
+func (r *RenderRule) dottedDots(dc render.Canvas, x1, y1, x2, y2 float64) {
+	radius := r.Thickness / 2
+	if radius <= 0 {
+		radius = 0.5
+	}
+	step := r.Thickness * 2 // dot diameter + equal gap
+	if math.Abs(x2-x1) >= math.Abs(y2-y1) {
+		y := (y1 + y2) / 2
+		dir := 1.0
+		if x2 < x1 {
+			dir = -1.0
+		}
+		for cx := x1 + dir*radius; dir*(cx+radius) <= dir*x2+1e-9; cx += dir*step {
+			dc.DrawCircle(cx, y, radius)
+			_ = dc.Fill()
+		}
+		return
+	}
+	x := (x1 + x2) / 2
+	dir := 1.0
+	if y2 < y1 {
+		dir = -1.0
+	}
+	for cy := y1 + dir*radius; dir*(cy+radius) <= dir*y2+1e-9; cy += dir*step {
+		dc.DrawCircle(x, cy, radius)
+		_ = dc.Fill()
+	}
 }
 
 func maxFloat(a, b float64) float64 {
