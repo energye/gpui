@@ -33,8 +33,10 @@ func run() int {
 		return cmdValidate(os.Args[2:])
 	case "coverage":
 		return cmdCoverage(os.Args[2:])
+	case "ingest":
+		return cmdIngest(os.Args[2:])
 	default:
-		fmt.Fprintf(os.Stderr, "unknown subcommand %q (want validate)\n", os.Args[1])
+		fmt.Fprintf(os.Stderr, "unknown subcommand %q (want validate|coverage|ingest)\n", os.Args[1])
 		return 2
 	}
 }
@@ -160,5 +162,50 @@ func cmdCoverage(args []string) int {
 		return 1
 	}
 	fmt.Printf("\nall %d components pass coverage\n", len(files))
+	return 0
+}
+
+// cmdIngest extracts official complete forms: --component <name> (repeatable)
+// or --all.
+func cmdIngest(args []string) int {
+	var comps []string
+	all := false
+	i := 0
+	for i < len(args) {
+		switch args[i] {
+		case "--component":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "--component needs a name")
+				return 2
+			}
+			comps = append(comps, args[i+1])
+			i += 2
+		case "--all":
+			all = true
+			i++
+		default:
+			fmt.Fprintf(os.Stderr, "unexpected arg %q\n", args[i])
+			return 2
+		}
+	}
+	home := antdHome()
+	if all {
+		comps = officialComponentDirs(home)
+	}
+	if len(comps) == 0 {
+		fmt.Fprintln(os.Stderr, "no components given (--component / --all)")
+		return 2
+	}
+	bad := 0
+	for _, c := range comps {
+		if code := ingestComponent(home, c, os.Stdout); code != 0 {
+			bad++
+		}
+	}
+	if bad > 0 {
+		fmt.Printf("\n%d/%d components failed to ingest\n", bad, len(comps))
+		return 1
+	}
+	fmt.Printf("\nall %d components ingested\n", len(comps))
 	return 0
 }

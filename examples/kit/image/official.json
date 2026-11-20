@@ -1,0 +1,2074 @@
+{
+  "component": "image",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:15",
+  "source_dir": "components/image",
+  "api": [
+    {
+      "name": "alt",
+      "type": "string",
+      "default": "-",
+      "table": "Image",
+      "parent": "image",
+      "desc": "图像描述"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "Image",
+      "parent": "image",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "fallback",
+      "type": "string",
+      "default": "-",
+      "table": "Image",
+      "parent": "image",
+      "desc": "加载失败容错地址"
+    },
+    {
+      "name": "height",
+      "type": "string | number",
+      "default": "-",
+      "table": "Image",
+      "parent": "image",
+      "desc": "图像高度"
+    },
+    {
+      "name": "placeholder",
+      "type": "[PlaceholderType](#placeholdertype)",
+      "default": "-",
+      "table": "Image",
+      "parent": "image",
+      "desc": "加载占位，支持 ReactNode 或配置对象"
+    },
+    {
+      "name": "preview",
+      "type": "boolean | [PreviewType](#previewtype)",
+      "default": "true",
+      "table": "Image",
+      "parent": "image",
+      "desc": "预览参数，为 `false` 时禁用"
+    },
+    {
+      "name": "src",
+      "type": "string",
+      "default": "-",
+      "table": "Image",
+      "parent": "image",
+      "desc": "图片地址"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "Image",
+      "parent": "image",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "width",
+      "type": "string | number",
+      "default": "-",
+      "table": "Image",
+      "parent": "image",
+      "desc": "图像宽度"
+    },
+    {
+      "name": "onError",
+      "type": "(event: Event) =\u003e void",
+      "default": "-",
+      "table": "Image",
+      "parent": "image",
+      "desc": "加载错误回调"
+    },
+    {
+      "name": "progress",
+      "type": "boolean | [ImageProgressConfig](#imageprogressconfig)",
+      "default": "-",
+      "table": "PlaceholderType",
+      "parent": "placeholdertype",
+      "desc": "进度配置，设置为 `true` 显示渐变动画，设置 `{ percent: number }` 显示进度，`render` 自定义渲染"
+    },
+    {
+      "name": "percent",
+      "type": "number",
+      "default": "-",
+      "table": "ImageProgressConfig",
+      "parent": "imageprogressconfig",
+      "desc": "进度值"
+    },
+    {
+      "name": "render",
+      "type": "(progress: React.ReactNode, percent: number) =\u003e React.ReactNode",
+      "default": "-",
+      "table": "ImageProgressConfig",
+      "parent": "imageprogressconfig",
+      "desc": "自定义渲染，接收默认的进度 UI 和百分比"
+    },
+    {
+      "name": "actionsRender",
+      "type": "(originalNode: React.ReactElement, info: ToolbarRenderInfoType) =\u003e React.ReactNode",
+      "default": "-",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "自定义工具栏渲染"
+    },
+    {
+      "name": "closeIcon",
+      "type": "React.ReactNode",
+      "default": "-",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "自定义关闭 Icon"
+    },
+    {
+      "name": "cover",
+      "type": "React.ReactNode | [CoverConfig](#coverconfig)",
+      "default": "-",
+      "since": "CoverConfig v6.0 开始支持",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "自定义预览遮罩"
+    },
+    {
+      "name": "focusTrap",
+      "type": "boolean",
+      "default": "true",
+      "since": "6.4.0",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "预览打开时是否在预览内捕获焦点"
+    },
+    {
+      "name": "destroyOnClose",
+      "type": "boolean",
+      "default": "false",
+      "deprecated": true,
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "关闭预览时销毁子元素，已移除，不再支持"
+    },
+    {
+      "name": "forceRender",
+      "type": "boolean",
+      "default": "-",
+      "deprecated": true,
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "强制渲染预览图，已移除，不再支持"
+    },
+    {
+      "name": "getContainer",
+      "type": "string | HTMLElement | (() =\u003e HTMLElement) | false",
+      "default": "-",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "指定预览挂载的节点，但依旧为全屏展示，false 为挂载在当前位置"
+    },
+    {
+      "name": "imageRender",
+      "type": "(originalNode: React.ReactElement, info: { transform: [TransformType](#transformtype), image: [ImgInfo](#imginfo) }) =\u003e React.ReactNode",
+      "default": "-",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "自定义预览内容"
+    },
+    {
+      "name": "mask",
+      "type": "boolean | { enabled?: boolean, blur?: boolean, closable?: boolean }",
+      "default": "true",
+      "since": "mask.closable: 6.4.0",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "预览遮罩效果"
+    },
+    {
+      "name": "maskClassName",
+      "type": "string",
+      "default": "-",
+      "deprecated": true,
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "缩略图遮罩类名，请使用 `classNames.cover` 替换"
+    },
+    {
+      "name": "maxScale",
+      "type": "number",
+      "default": "50",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "最大缩放倍数"
+    },
+    {
+      "name": "minScale",
+      "type": "number",
+      "default": "1",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "最小缩放倍数"
+    },
+    {
+      "name": "movable",
+      "type": "boolean",
+      "default": "true",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "预览图片大于视口时是否可拖拽移动"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "-",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "是否显示预览"
+    },
+    {
+      "name": "rootClassName",
+      "type": "string",
+      "default": "-",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "预览图的根 DOM 类名，会同时作用在图片和预览层最外侧"
+    },
+    {
+      "name": "scaleStep",
+      "type": "number",
+      "default": "0.5",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "`1 + scaleStep` 为缩放放大的每步倍数"
+    },
+    {
+      "name": "src",
+      "type": "string",
+      "default": "-",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "自定义预览 src"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "自定义语义化结构样式"
+    },
+    {
+      "name": "toolbarRender",
+      "type": "(originalNode: React.ReactElement, info: Omit\u003cToolbarRenderInfoType, 'current' | 'total'\u003e) =\u003e React.ReactNode",
+      "default": "-",
+      "deprecated": true,
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "自定义工具栏，请使用 `actionsRender` 替换"
+    },
+    {
+      "name": "visible",
+      "type": "boolean",
+      "default": "-",
+      "deprecated": true,
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "是否显示，请使用 `open` 替换"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(visible: boolean) =\u003e void",
+      "default": "-",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "预览打开状态变化的回调"
+    },
+    {
+      "name": "onTransform",
+      "type": "{ transform: [TransformType](#transformtype), action: [TransformAction](#transformaction) }",
+      "default": "-",
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "预览图 transform 变化的回调"
+    },
+    {
+      "name": "onVisibleChange",
+      "type": "(visible: boolean, prevVisible: boolean) =\u003e void",
+      "default": "-",
+      "deprecated": true,
+      "table": "PreviewType",
+      "parent": "previewtype",
+      "desc": "当 `visible` 发生改变时的回调，请使用 `onOpenChange` 替换"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "PreviewGroup",
+      "parent": "previewgroup",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "fallback",
+      "type": "string",
+      "default": "-",
+      "table": "PreviewGroup",
+      "parent": "previewgroup",
+      "desc": "加载失败容错地址"
+    },
+    {
+      "name": "items",
+      "type": "string[] | { src: string, crossOrigin: string, ... }[]",
+      "default": "-",
+      "table": "PreviewGroup",
+      "parent": "previewgroup",
+      "desc": "预览数组"
+    },
+    {
+      "name": "preview",
+      "type": "boolean | [PreviewGroupType](#previewgrouptype)",
+      "default": "true",
+      "table": "PreviewGroup",
+      "parent": "previewgroup",
+      "desc": "预览参数，为 `false` 时禁用"
+    },
+    {
+      "name": "actionsRender",
+      "type": "(originalNode: React.ReactElement, info: ToolbarRenderInfoType) =\u003e React.ReactNode",
+      "default": "-",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "自定义工具栏渲染"
+    },
+    {
+      "name": "closeIcon",
+      "type": "React.ReactNode",
+      "default": "-",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "自定义关闭 Icon"
+    },
+    {
+      "name": "countRender",
+      "type": "(current: number, total: number) =\u003e React.ReactNode",
+      "default": "-",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "自定义预览计数内容"
+    },
+    {
+      "name": "focusTrap",
+      "type": "boolean",
+      "default": "true",
+      "since": "6.4.0",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "预览打开时是否在预览内捕获焦点"
+    },
+    {
+      "name": "current",
+      "type": "number",
+      "default": "-",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "当前预览图的 index"
+    },
+    {
+      "name": "forceRender",
+      "type": "boolean",
+      "default": "-",
+      "deprecated": true,
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "强制渲染预览图，已移除，不再支持"
+    },
+    {
+      "name": "getContainer",
+      "type": "string | HTMLElement | (() =\u003e HTMLElement) | false",
+      "default": "-",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "指定预览挂载的节点，但依旧为全屏展示，false 为挂载在当前位置"
+    },
+    {
+      "name": "imageRender",
+      "type": "(originalNode: React.ReactElement, info: { transform: [TransformType](#transformtype), image: [ImgInfo](#imginfo), current: number }) =\u003e React.ReactNode",
+      "default": "-",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "自定义预览内容"
+    },
+    {
+      "name": "mask",
+      "type": "boolean | { enabled?: boolean, blur?: boolean, closable?: boolean }",
+      "default": "true",
+      "since": "mask.closable: 6.4.0",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "预览遮罩效果"
+    },
+    {
+      "name": "maskClassName",
+      "type": "string",
+      "default": "-",
+      "deprecated": true,
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "缩略图遮罩类名，请使用 `classNames.cover` 替换"
+    },
+    {
+      "name": "minScale",
+      "type": "number",
+      "default": "1",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "最小缩放倍数"
+    },
+    {
+      "name": "maxScale",
+      "type": "number",
+      "default": "50",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "最大放大倍数"
+    },
+    {
+      "name": "movable",
+      "type": "boolean",
+      "default": "true",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "预览图片大于视口时是否可拖拽移动"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "-",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "是否显示预览"
+    },
+    {
+      "name": "rootClassName",
+      "type": "string",
+      "default": "-",
+      "deprecated": true,
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "预览图的根 DOM 类名，会同时作用在图片和预览层最外侧，请使用 `classNames.root` 替换"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "自定义语义化结构样式"
+    },
+    {
+      "name": "scaleStep",
+      "type": "number",
+      "default": "0.5",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "`1 + scaleStep` 为缩放放大的每步倍数"
+    },
+    {
+      "name": "toolbarRender",
+      "type": "(originalNode: React.ReactElement, info: ToolbarRenderInfoType) =\u003e React.ReactNode",
+      "default": "-",
+      "deprecated": true,
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "自定义工具栏，请使用 `actionsRender` 替换"
+    },
+    {
+      "name": "visible",
+      "type": "boolean",
+      "default": "-",
+      "deprecated": true,
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "是否显示，请使用 `open` 替换"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(visible: boolean, info: { current: number }) =\u003e void",
+      "default": "-",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "预览打开状态变化回调，额外携带当前预览图索引"
+    },
+    {
+      "name": "onChange",
+      "type": "(current: number, prevCurrent: number) =\u003e void",
+      "default": "-",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "切换预览图的回调"
+    },
+    {
+      "name": "onTransform",
+      "type": "{ transform: [TransformType](#transformtype), action: [TransformAction](#transformaction) }",
+      "default": "-",
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "预览图 transform 变化的回调"
+    },
+    {
+      "name": "onVisibleChange",
+      "type": "(visible: boolean, prevVisible: boolean, current: number) =\u003e void",
+      "default": "-",
+      "deprecated": true,
+      "table": "PreviewGroupType",
+      "parent": "previewgrouptype",
+      "desc": "当 `visible` 发生改变时的回调，请使用 `onOpenChange` 替换"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，设置相对定位和行内块布局样式"
+    },
+    {
+      "name": "image",
+      "desc": "图片元素，设置宽度、高度和垂直对齐样式"
+    },
+    {
+      "name": "cover",
+      "desc": "悬浮图片显示的提示元素，设置绝对定位、背景色、透明度和过渡动画样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "controlled-preview",
+      "file": "demo/controlled-preview.tsx",
+      "has_md": true
+    },
+    {
+      "id": "coverPlacement",
+      "file": "demo/coverPlacement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fallback",
+      "file": "demo/fallback.tsx",
+      "has_md": true
+    },
+    {
+      "id": "imageRender",
+      "file": "demo/imageRender.tsx",
+      "has_md": true
+    },
+    {
+      "id": "mask",
+      "file": "demo/mask.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nested",
+      "file": "demo/nested.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placeholder",
+      "file": "demo/placeholder.tsx",
+      "has_md": true
+    },
+    {
+      "id": "preview-group",
+      "file": "demo/preview-group.tsx",
+      "has_md": true
+    },
+    {
+      "id": "preview-group-top-progress",
+      "file": "demo/preview-group-top-progress.tsx",
+      "has_md": true
+    },
+    {
+      "id": "preview-group-visible",
+      "file": "demo/preview-group-visible.tsx",
+      "has_md": true
+    },
+    {
+      "id": "preview-imgInfo",
+      "file": "demo/preview-imgInfo.tsx",
+      "has_md": true
+    },
+    {
+      "id": "preview-mask",
+      "file": "demo/preview-mask.tsx",
+      "has_md": true
+    },
+    {
+      "id": "previewSrc",
+      "file": "demo/previewSrc.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "toolbarRender",
+      "file": "demo/toolbarRender.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-image",
+    "tokens": [
+      {
+        "name": "zIndexPopup",
+        "type": "number",
+        "desc": "z-index of preview popup",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "previewOperationSize",
+        "type": "number",
+        "desc": "Size of preview operation icon",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "previewOperationColor",
+        "type": "string",
+        "desc": "Color of preview operation icon",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "previewOperationHoverColor",
+        "type": "string",
+        "desc": "Color of hovered preview operation icon",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "previewOperationColorDisabled",
+        "type": "string",
+        "desc": "Disabled color of preview operation icon",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "progressAnimationDuration",
+        "type": "string",
+        "desc": "Base duration of loading animation",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "previewCls",
+        "type": "string",
+        "desc": "Preview class name",
+        "src": "ImageToken"
+      },
+      {
+        "name": "imagePreviewSwitchSize",
+        "type": "number",
+        "desc": "Size of preview switch button",
+        "src": "ImageToken"
+      }
+    ],
+    "token_defaults": [
+      {
+        "key": "zIndexPopup",
+        "value": "token.zIndexPopupBase + 80"
+      },
+      {
+        "key": "previewOperationColor",
+        "value": "new FastColor(token.colorTextLightSolid).setA(0.65).toRgbString()"
+      },
+      {
+        "key": "previewOperationHoverColor",
+        "value": "new FastColor(token.colorTextLightSolid).setA(0.85).toRgbString()"
+      },
+      {
+        "key": "previewOperationColorDisabled",
+        "value": "new FastColor(token.colorTextLightSolid).setA(0.25).toRgbString()"
+      },
+      {
+        "key": "previewOperationSize",
+        "value": "token.fontSizeIcon * 1.5"
+      },
+      {
+        "key": "progressAnimationDuration",
+        "value": "'3s'"
+      }
+    ],
+    "merged_tokens": [
+      {
+        "key": "previewCls",
+        "value": ""
+      },
+      {
+        "key": "imagePreviewSwitchSize",
+        "value": "token.controlHeightLG"
+      }
+    ],
+    "unitless": null,
+    "style_fns": [
+      "genImageStyle",
+      "genImageCoverStyle",
+      "genImageProgressStyle",
+      "genImagePreviewStyle",
+      "genPreviewMotion"
+    ],
+    "selectors": [
+      {
+        "selector": "${token.componentCls}-preview-fade",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "`opacity ${motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}-preview-fade-appear",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}-preview-fade-appear ${token.componentCls}-preview-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'scale(0)'"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}-preview-fade-appear-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}-preview-fade-appear-active ${token.componentCls}-preview-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'scale(1)'"
+          },
+          {
+            "key": "transition",
+            "value": "`transform ${motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}-preview-fade-enter",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}-preview-fade-enter ${token.componentCls}-preview-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'scale(0)'"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}-preview-fade-enter-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}-preview-fade-enter-active ${token.componentCls}-preview-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'scale(1)'"
+          },
+          {
+            "key": "transition",
+            "value": "`transform ${motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}-preview-fade-leave",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}-preview-fade-leave-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}-preview-fade-leave-active ${token.componentCls}-preview-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'scale(0)'"
+          },
+          {
+            "key": "transition",
+            "value": "`transform ${motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          }
+        ],
+        "includes": [
+          "genFocusStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-image .ant-image-cover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "inset",
+            "value": "0"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          },
+          {
+            "key": "color",
+            "value": "colorTextLightSolid"
+          },
+          {
+            "key": "background",
+            "value": "new FastColor('#000').setA(0.3).toRgbString()"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "transition",
+            "value": "`opacity ${motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image .ant-image-cover-bottom",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "inset",
+            "value": "'auto 0 0 0'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image .ant-image-cover-top",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "inset",
+            "value": "'0 0 auto 0'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image .ant-image-img",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "'auto'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image .ant-image-img-placeholder",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainerDisabled"
+          },
+          {
+            "key": "backgroundImage",
+            "value": "\"url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTQuNSAyLjVoLTEzQS41LjUgMCAwIDAgMSAzdjEwYS41LjUgMCAwIDAgLjUuNWgxM2EuNS41IDAgMCAwIC41LS41VjNhLjUuNSAwIDAgMC0uNS0uNXpNNS4yODEgNC43NWExIDEgMCAwIDEgMCAyIDEgMSAwIDAgMSAwLTJ6bTguMDMgNi44M2EuMTI3LjEyNyAwIDAgMS0uMDgxLjAzSDIuNzY5YS4xMjUuMTI1IDAgMCAxLS4wOTYtLjIwN2wyLjY2MS0zLjE1NmEuMTI2LjEyNiAwIDAgMSAuMTc3LS4wMTZsLjAxNi4wMTZMNy4wOCAxMC4wOWwyLjQ3LTIuOTNhLjEyNi4xMjYgMCAwIDEgLjE3Ny0uMDE2bC4wMTUuMDE2IDMuNTg4IDQuMjQ0YS4xMjcuMTI3IDAgMCAxLS4wMi4xNzV6IiBmaWxsPSIjOEM4QzhDIiBmaWxsLXJ1bGU9Im5vbnplcm8iLz48L3N2Zz4=')\""
+          },
+          {
+            "key": "backgroundRepeat",
+            "value": "'no-repeat'"
+          },
+          {
+            "key": "backgroundPosition",
+            "value": "'center center'"
+          },
+          {
+            "key": "backgroundSize",
+            "value": "'30%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image .ant-image-placeholder",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genBoxStyle()"
+        ]
+      },
+      {
+        "selector": ".ant-image-preview",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "inset",
+            "value": "0"
+          },
+          {
+            "key": "position",
+            "value": "'fixed'"
+          },
+          {
+            "key": "userSelect",
+            "value": "'none'"
+          },
+          {
+            "key": "zIndex",
+            "value": "zIndexPopup"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-actions",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "gap",
+            "value": "paddingSM"
+          },
+          {
+            "key": "padding",
+            "value": "`0 ${unit(paddingLG)}`"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "operationBg.toRgbString()"
+          },
+          {
+            "key": "borderRadius",
+            "value": "100"
+          },
+          {
+            "key": "fontSize",
+            "value": "previewOperationSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-actions-action",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "'inherit'"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "font",
+            "value": "'inherit'"
+          },
+          {
+            "key": "padding",
+            "value": "paddingSM"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${motionDurationSlow}`"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "\u0026:focus-visible",
+            "value": "genFocusOutline(token)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-actions-action-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "previewOperationColorDisabled"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-actions-action:not(${token.componentCls}-preview-actions-action-disabled):hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "previewOperationHoverColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "pointer-events",
+            "value": "'none'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          }
+        ],
+        "includes": [
+          "genBoxStyle()"
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-body \u003e *",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "pointerEvents",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-footer",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "bottom",
+            "value": "marginXL"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "color",
+            "value": "token.previewOperationColor"
+          },
+          {
+            "key": "transform",
+            "value": "'translateX(-50%)'"
+          },
+          {
+            "key": "gap",
+            "value": "margin"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-footer left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "'50%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-img",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "maxWidth",
+            "value": "'100%'"
+          },
+          {
+            "key": "maxHeight",
+            "value": "'70%'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          },
+          {
+            "key": "transform",
+            "value": "'scale3d(1, 1, 1)'"
+          },
+          {
+            "key": "transition",
+            "value": "`transform ${motionDurationSlow} ${motionEaseOut} 0s`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-mask",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "inset",
+            "value": "0"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "background",
+            "value": "colorBgMask"
+          },
+          {
+            "key": "backdropFilter",
+            "value": "'blur(0px)'"
+          },
+          {
+            "key": "transition",
+            "value": "`backdrop-filter ${motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-mask.ant-image-preview-mask-blur",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backdropFilter",
+            "value": "'blur(4px)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-mask.ant-image-preview-mask-hidden",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-switch",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "transform",
+            "value": "`translateY(-50%)`"
+          }
+        ],
+        "includes": [
+          "singleBtn"
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-switch-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "previewOperationColorDisabled"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-switch-disabled:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "previewOperationColorDisabled"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-switch-disabled:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "previewOperationColorDisabled"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-switch-next",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineEnd",
+            "value": "marginSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-switch-prev",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineStart",
+            "value": "marginSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview-movable ${token.componentCls}-preview-img",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'grab'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview-moving ${token.componentCls}-preview-img",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'grabbing'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-progress-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "'inherit'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgBase"
+          },
+          {
+            "key": "backdropFilter",
+            "value": "'blur(8px)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-progress-wrapper .ant-image-progress-content",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "left",
+            "value": "0"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(-50%)'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "paddingInline",
+            "value": "token.paddingLG"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.fontSize"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextSecondary"
+          },
+          {
+            "key": "zIndex",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-progress-wrapper .ant-image-progress-indicator",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginTop",
+            "value": "token.marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-progress-wrapper .ant-image-progress-ink-1",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "`radial-gradient(ellipse 65% 55% at 25% 30%, rgba(100, 180, 255, 0.98) 0%, transparent 55%)`"
+          },
+          {
+            "key": "animationName",
+            "value": "inkFlow1"
+          },
+          {
+            "key": "animationDuration",
+            "value": "progressAnimationDuration"
+          },
+          {
+            "key": "filter",
+            "value": "'blur(40px)'"
+          }
+        ],
+        "includes": [
+          "inkBaseStyle"
+        ]
+      },
+      {
+        "selector": ".ant-image-progress-wrapper .ant-image-progress-ink-1::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "background",
+            "value": "`radial-gradient(ellipse 55% 50% at 50% 70%, rgba(100, 220, 220, 0.9) 0%, transparent 45%)`"
+          },
+          {
+            "key": "animationName",
+            "value": "inkFlow3"
+          },
+          {
+            "key": "animationDuration",
+            "value": "`calc(${progressAnimationDuration} + 0.5s)`"
+          },
+          {
+            "key": "animationDelay",
+            "value": "'-2s'"
+          },
+          {
+            "key": "filter",
+            "value": "'blur(38px)'"
+          }
+        ],
+        "includes": [
+          "inkBaseStyle"
+        ]
+      },
+      {
+        "selector": ".ant-image-progress-wrapper .ant-image-progress-ink-1::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "background",
+            "value": "`radial-gradient(ellipse 60% 65% at 75% 45%, rgba(180, 140, 255, 0.95) 0%, transparent 50%)`"
+          },
+          {
+            "key": "animationName",
+            "value": "inkFlow2"
+          },
+          {
+            "key": "animationDuration",
+            "value": "`calc(${progressAnimationDuration} + 2s)`"
+          },
+          {
+            "key": "animationDelay",
+            "value": "'-1s'"
+          },
+          {
+            "key": "filter",
+            "value": "'blur(45px)'"
+          }
+        ],
+        "includes": [
+          "inkBaseStyle"
+        ]
+      },
+      {
+        "selector": ".ant-image-progress-wrapper .ant-image-progress-ink-2",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "`radial-gradient(ellipse 45% 40% at 60% 20%, rgba(255, 150, 200, 0.88) 0%, transparent 45%)`"
+          },
+          {
+            "key": "animationName",
+            "value": "inkFlow3"
+          },
+          {
+            "key": "animationDuration",
+            "value": "`calc(${progressAnimationDuration} + 1.5s)`"
+          },
+          {
+            "key": "animationDelay",
+            "value": "'-3s'"
+          },
+          {
+            "key": "filter",
+            "value": "'blur(42px)'"
+          }
+        ],
+        "includes": [
+          "inkBaseStyle"
+        ]
+      },
+      {
+        "selector": ".ant-image-progress-wrapper .ant-image-progress-ink-2::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "background",
+            "value": "`radial-gradient(ellipse 50% 55% at 20% 75%, rgba(160, 190, 255, 0.88) 0%, transparent 50%)`"
+          },
+          {
+            "key": "animationName",
+            "value": "inkFlow1"
+          },
+          {
+            "key": "animationDuration",
+            "value": "`calc(${progressAnimationDuration} + 2.5s)`"
+          },
+          {
+            "key": "animationDelay",
+            "value": "'-2.5s'"
+          },
+          {
+            "key": "filter",
+            "value": "'blur(35px)'"
+          }
+        ],
+        "includes": [
+          "inkBaseStyle"
+        ]
+      },
+      {
+        "selector": ".ant-image-progress-wrapper .ant-image-progress-rail",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "6"
+          },
+          {
+            "key": "marginTop",
+            "value": "token.marginSM"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "'rgba(255, 255, 255, 0.5)'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadiusXS"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "backdropFilter",
+            "value": "'blur(4px)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-progress-wrapper .ant-image-progress-rail::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "width",
+            "value": "'var(--progress-percent, 0%)'"
+          },
+          {
+            "key": "background",
+            "value": "'linear-gradient(90deg, rgba(120, 170, 255, 0.85) 0%, rgba(160, 150, 245, 0.85) 40%, rgba(130, 200, 220, 0.85) 60%, rgba(120, 170, 255, 0.85) 100%)'"
+          },
+          {
+            "key": "backgroundSize",
+            "value": "'200% 100%'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadiusXS / 2"
+          },
+          {
+            "key": "transition",
+            "value": "`width ${motionDurationMid} ease`"
+          },
+          {
+            "key": "animationName",
+            "value": "progressActive"
+          },
+          {
+            "key": "animationDuration",
+            "value": "progressAnimationDuration"
+          },
+          {
+            "key": "animationTimingFunction",
+            "value": "'linear'"
+          },
+          {
+            "key": "animationIterationCount",
+            "value": "'infinite'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image:focus-visible .ant-image-cover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image:hover .ant-image-cover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-image-preview ${token.componentCls}-preview-close",
+        "file": "index.ts",
+        "line": 3,
+        "css": [
+          {
+            "key": "top",
+            "value": "marginSM"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "marginSM"
+          }
+        ],
+        "includes": [
+          "singleBtn"
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 7
+      },
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 416
+      }
+    ],
+    "files": [
+      "index.ts",
+      "progressAnimation.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/deprecated.test.tsx",
+      "describes": [
+        "Image.Deprecated",
+        "onVisibleChange"
+      ],
+      "cases": [
+        {
+          "title": "visible",
+          "expects": 2
+        },
+        {
+          "title": "Image",
+          "expects": 2
+        },
+        {
+          "title": "PreviewGroup",
+          "expects": 2
+        },
+        {
+          "title": "mask",
+          "expects": 2
+        },
+        {
+          "title": "preview.rootClassName",
+          "expects": 2
+        },
+        {
+          "title": "forceRender",
+          "expects": 1
+        },
+        {
+          "title": "destroyOnClose",
+          "expects": 1
+        },
+        {
+          "title": "wrapperStyle",
+          "expects": 1
+        },
+        {
+          "title": "toolbarRender",
+          "expects": 1
+        }
+      ],
+      "expects": 14
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Image image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Image",
+        "Image mask blur className",
+        "Image mask closable",
+        "placeholder"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "Image preview props set false",
+          "expects": 1
+        },
+        {
+          "title": "Group preview props set false",
+          "expects": 1
+        },
+        {
+          "title": "Default preview props",
+          "expects": 1
+        },
+        {
+          "title": "Default Group preview props",
+          "expects": 2
+        },
+        {
+          "title": "Customize preview props",
+          "expects": 2
+        },
+        {
+          "title": "Customize Group preview props",
+          "expects": 1
+        },
+        {
+          "title": "ConfigProvider getPopupContainer",
+          "expects": 1
+        },
+        {
+          "title": "Preview should support rootClassName",
+          "expects": 1
+        },
+        {
+          "title": "Image.PreviewGroup preview in a nested modal where z-index Settings should be correct",
+          "expects": 2
+        },
+        {
+          "title": "should support cover placement",
+          "expects": 3
+        },
+        {
+          "title": "${index === 0 ? 'Image:' : 'Image.PreviewGroup'} imageMask = %s configMask = %s ,mask blur = %s",
+          "each": true,
+          "expects": 4
+        },
+        {
+          "title": "should not trigger onOpenChange when Image preview.mask.closable is false",
+          "expects": 1
+        },
+        {
+          "title": "should not trigger onOpenChange when Image.PreviewGroup preview.mask.closable is false",
+          "expects": 1
+        },
+        {
+          "title": "should not trigger onOpenChange when ConfigProvider image.preview.mask.closable is false for Image",
+          "expects": 1
+        },
+        {
+          "title": "should not trigger onOpenChange when ConfigProvider image.preview.mask.closable is false for Image.PreviewGroup",
+          "expects": 1
+        },
+        {
+          "title": "should use Image preview.mask.closable over ConfigProvider image.preview.mask.closable",
+          "expects": 1
+        },
+        {
+          "title": "should use Image.PreviewGroup preview.mask.closable over ConfigProvider image.preview.mask.closable",
+          "expects": 1
+        },
+        {
+          "title": "should show ReactNode placeholder when src is not provided",
+          "expects": 2
+        },
+        {
+          "title": "should show ReactNode placeholder when src is empty string",
+          "expects": 2
+        },
+        {
+          "title": "should still render with src and placeholder",
+          "expects": 1
+        }
+      ],
+      "expects": 30
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Image.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "support classnames and styles",
+          "expects": 18
+        },
+        {
+          "title": "support classNames and styles as functions",
+          "expects": 13
+        },
+        {
+          "title": "should render with classNames and styles when passed as functions to PreviewGroup",
+          "expects": 1
+        },
+        {
+          "title": "should render with custom classNames and styles when passed to PreviewGroup",
+          "expects": 1
+        }
+      ],
+      "expects": 33
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 63,
+    "demos": 18,
+    "selectors": 53,
+    "tokens": 8,
+    "test_files": 8,
+    "test_cases": 33,
+    "semantic": 3
+  },
+  "warnings": null
+}

@@ -1,0 +1,2294 @@
+{
+  "component": "steps",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:16",
+  "source_dir": "components/steps",
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "current",
+      "type": "number",
+      "default": "0",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "指定当前步骤，从 0 开始记数。在子 Step 元素中，可以通过 `status` 属性覆盖状态"
+    },
+    {
+      "name": "direction",
+      "type": "string",
+      "default": "`horizontal`",
+      "deprecated": true,
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "指定步骤条方向。目前支持水平（`horizontal`）和竖直（`vertical`）两种方向"
+    },
+    {
+      "name": "iconRender",
+      "type": "(oriNode, info: { index, active, item }) =\u003e ReactNode",
+      "default": "-",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "自定义渲染图标，请优先使用 `items.icon`"
+    },
+    {
+      "name": "initial",
+      "type": "number",
+      "default": "0",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "起始序号，从 0 开始记数"
+    },
+    {
+      "name": "labelPlacement",
+      "type": "string",
+      "default": "`horizontal`",
+      "deprecated": true,
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "指定标签放置位置，默认水平放图标右侧，可选 `vertical` 放图标下方"
+    },
+    {
+      "name": "maxCount",
+      "type": "number",
+      "default": "-",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "最大可见步骤项数量（`\u003e= 3`）。超出数量的步骤区间会聚合成禁用的省略号步骤。"
+    },
+    {
+      "name": "orientation",
+      "type": "string",
+      "default": "`horizontal`",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "指定步骤条方向。目前支持水平（`horizontal`）和竖直（`vertical`）两种方向"
+    },
+    {
+      "name": "percent",
+      "type": "number",
+      "default": "-",
+      "since": "4.5.0",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "当前 `process` 步骤显示的进度条进度（只对基本类型的 Steps 生效）"
+    },
+    {
+      "name": "progressDot",
+      "type": "boolean | (iconDot, { index, status, title, content }) =\u003e ReactNode",
+      "default": "false",
+      "deprecated": true,
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "点状步骤条，可以设置为一个 function，请使用 `type=\"dot\"` 替代。`titlePlacement` 将强制为 `vertical`"
+    },
+    {
+      "name": "responsive",
+      "type": "boolean",
+      "default": "true",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "当屏幕宽度小于 `532px` 时自动变为垂直模式"
+    },
+    {
+      "name": "size",
+      "type": "string",
+      "default": "`medium`",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "指定大小，目前支持普通（`medium`）和迷你（`small`）"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "default": "`process`",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "指定当前步骤的状态，可选 `wait` `process` `finish` `error`"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "titlePlacement",
+      "type": "string",
+      "default": "`horizontal`",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "指定标签放置位置，默认水平放图标右侧，可选 `vertical` 放图标下方"
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "default": "`default`",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "步骤条类型，可选 `default` `dot` `inline` `navigation` `panel`"
+    },
+    {
+      "name": "variant",
+      "type": "`filled` | `outlined`",
+      "default": "`filled`",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "设置样式变体"
+    },
+    {
+      "name": "onChange",
+      "type": "(current) =\u003e void",
+      "default": "-",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "点击切换步骤时触发"
+    },
+    {
+      "name": "items",
+      "type": "[StepItem](#stepitem)",
+      "default": "[]",
+      "since": "4.24.0",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "配置选项卡内容"
+    },
+    {
+      "name": "content",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "StepItem",
+      "parent": "stepitem",
+      "desc": "步骤的详情描述，可选"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "default": "-",
+      "deprecated": true,
+      "table": "StepItem",
+      "parent": "stepitem",
+      "desc": "步骤的详情描述，可选"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "StepItem",
+      "parent": "stepitem",
+      "desc": "禁用点击"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "StepItem",
+      "parent": "stepitem",
+      "desc": "步骤图标的类型，可选"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "default": "`wait`",
+      "table": "StepItem",
+      "parent": "stepitem",
+      "desc": "指定状态。当不配置该属性时，会使用 Steps 的 `current` 来自动指定状态。可选：`wait` `process` `finish` `error`"
+    },
+    {
+      "name": "subTitle",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "StepItem",
+      "parent": "stepitem",
+      "desc": "子标题"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "StepItem",
+      "parent": "stepitem",
+      "desc": "标题"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，包含 flex 布局、禁止换行、对齐方式、CSS 变量等步骤条容器的基础样式"
+    },
+    {
+      "name": "item",
+      "desc": "步骤项元素，包含 flex 布局、相对定位等单个步骤项的基础容器样式"
+    },
+    {
+      "name": "itemWrapper",
+      "desc": "步骤项内裹元素，包含 flex 布局、禁止换行、顶部内边距等步骤项内容的包装样式"
+    },
+    {
+      "name": "itemIcon",
+      "desc": "步骤项图标元素，包含图标的尺寸、定位、字体大小等图标显示相关样式"
+    },
+    {
+      "name": "itemHeader",
+      "desc": "步骤项头部元素，包含 flex 布局、禁止换行、对齐方式等头部区域的布局样式"
+    },
+    {
+      "name": "itemTitle",
+      "desc": "步骤项标题元素，包含颜色、字体大小、行高、文字换行、过渡动画等标题文字样式"
+    },
+    {
+      "name": "itemSubtitle",
+      "desc": "步骤项副标题元素，包含颜色、字体权重、字体大小、行高、外边距、文字换行等副标题样式"
+    },
+    {
+      "name": "itemSection",
+      "desc": "步骤项区域元素，包含步骤项内容区域的布局和样式"
+    },
+    {
+      "name": "itemContent",
+      "desc": "步骤项内容元素，包含颜色、字体大小、行高、文字换行、过渡动画等内容文字样式"
+    },
+    {
+      "name": "itemRail",
+      "desc": "步骤项连接线元素，包含边框样式、边框宽度、过渡动画等连接线的样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "_semantic_items",
+      "file": "demo/_semantic_items.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "clickable",
+      "file": "demo/clickable.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customized-progress-dot",
+      "file": "demo/customized-progress-dot.tsx",
+      "has_md": true
+    },
+    {
+      "id": "error",
+      "file": "demo/error.tsx",
+      "has_md": true
+    },
+    {
+      "id": "icon",
+      "file": "demo/icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "inline",
+      "file": "demo/inline.tsx",
+      "has_md": true
+    },
+    {
+      "id": "inline-variant",
+      "file": "demo/inline-variant.tsx",
+      "has_md": true
+    },
+    {
+      "id": "max-count",
+      "file": "demo/max-count.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nav",
+      "file": "demo/nav.tsx",
+      "has_md": true
+    },
+    {
+      "id": "panel",
+      "file": "demo/panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "progress",
+      "file": "demo/progress.tsx",
+      "has_md": true
+    },
+    {
+      "id": "progress-debug",
+      "file": "demo/progress-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "progress-dot",
+      "file": "demo/progress-dot.tsx",
+      "has_md": true
+    },
+    {
+      "id": "simple",
+      "file": "demo/simple.tsx",
+      "has_md": true
+    },
+    {
+      "id": "step-next",
+      "file": "demo/step-next.tsx",
+      "has_md": true
+    },
+    {
+      "id": "steps-in-steps",
+      "file": "demo/steps-in-steps.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "title-placement",
+      "file": "demo/title-placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "variant-debug",
+      "file": "demo/variant-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "vertical",
+      "file": "demo/vertical.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-steps",
+    "tokens": [
+      {
+        "name": "descriptionMaxWidth",
+        "type": "number",
+        "desc": "Max width of description area",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "customIconSize",
+        "type": "number",
+        "desc": "Size of custom icon container",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "customIconTop",
+        "type": "number",
+        "desc": "Top of custom icon",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "customIconFontSize",
+        "type": "number",
+        "desc": "Font size of custom icon",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "iconSize",
+        "type": "number",
+        "desc": "Size of icon container",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "iconTop",
+        "type": "number",
+        "desc": "Top of icon",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "iconFontSize",
+        "type": "number",
+        "desc": "Size of icon",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dotSize",
+        "type": "number",
+        "desc": "Size of dot",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dotCurrentSize",
+        "type": "number",
+        "desc": "Current size of dot",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "navArrowColor",
+        "type": "string",
+        "desc": "Color of arrow in nav",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "navContentMaxWidth",
+        "type": "CSSProperties['maxWidth']",
+        "desc": "Max width of nav content",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "iconSizeSM",
+        "type": "number | string",
+        "desc": "Size of small steps icon",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "titleLineHeight",
+        "type": "number | string",
+        "desc": "Line height of title",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "inlineDotSize",
+        "type": "number",
+        "src": "StepsToken"
+      }
+    ],
+    "token_defaults": [
+      {
+        "key": "titleLineHeight",
+        "value": "token.controlHeight"
+      },
+      {
+        "key": "customIconSize",
+        "value": "token.controlHeight"
+      },
+      {
+        "key": "customIconTop",
+        "value": "0"
+      },
+      {
+        "key": "customIconFontSize",
+        "value": "token.controlHeightSM"
+      },
+      {
+        "key": "iconSize",
+        "value": "token.controlHeight"
+      },
+      {
+        "key": "iconTop",
+        "value": "-0.5"
+      },
+      {
+        "key": "iconFontSize",
+        "value": "token.fontSize"
+      },
+      {
+        "key": "iconSizeSM",
+        "value": "token.fontSizeHeading3"
+      },
+      {
+        "key": "dotSize",
+        "value": "token.controlHeight / 4"
+      },
+      {
+        "key": "dotCurrentSize",
+        "value": "token.controlHeightLG / 4"
+      },
+      {
+        "key": "navArrowColor",
+        "value": "token.colorTextDisabled"
+      },
+      {
+        "key": "navContentMaxWidth",
+        "value": "'unset'"
+      },
+      {
+        "key": "descriptionMaxWidth",
+        "value": "undefined"
+      },
+      {
+        "key": "waitIconColor",
+        "value": "token.wireframe ? token.colorTextDisabled : token.colorTextLabel"
+      },
+      {
+        "key": "waitIconBgColor",
+        "value": "token.wireframe ? token.colorBgContainer : token.colorFillContent"
+      },
+      {
+        "key": "waitIconBorderColor",
+        "value": "token.wireframe ? token.colorTextDisabled : 'transparent'"
+      },
+      {
+        "key": "finishIconBgColor",
+        "value": "token.wireframe ? token.colorBgContainer : token.controlItemBgActive"
+      },
+      {
+        "key": "finishIconBorderColor",
+        "value": "token.wireframe ? token.colorPrimary : token.controlItemBgActive"
+      }
+    ],
+    "merged_tokens": [
+      {
+        "key": "inlineDotSize",
+        "value": "6"
+      }
+    ],
+    "unitless": null,
+    "style_fns": [
+      "genBasicStyle",
+      "genIconStyle",
+      "genVerticalStyle",
+      "genHorizontalStyle",
+      "genLabelPlacementStyle",
+      "genSmallStyle",
+      "genDotStyle",
+      "genStatusStyle",
+      "genLegacyNavStyle",
+      "genPanelStyle",
+      "genInlineStyle",
+      "genMaxCountStyle",
+      "genStepsProgressStyle",
+      "genRTLStyle"
+    ],
+    "selectors": [
+      {
+        "selector": ".ant-steps-horizontal \u003e .ant-steps-item",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'1 1 auto'"
+          },
+          {
+            "key": "minWidth",
+            "value": "token.iconSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-horizontal \u003e .ant-steps-item .ant-steps-item-rail",
+        "file": "horizontal.ts",
+        "line": 3,
+        "css": [
+          {
+            "key": "[varName('horizontal-rail-margin')]",
+            "value": "`calc(${varRef('icon-size-max')} / 2 - ${varRef('rail-size')} / 2 + ${varRef('item-wrapper-padding-top')})`"
+          },
+          {
+            "key": "position",
+            "value": "'static'"
+          },
+          {
+            "key": "marginTop",
+            "value": "varRef('horizontal-rail-margin')"
+          },
+          {
+            "key": "width",
+            "value": "'auto'"
+          },
+          {
+            "key": "borderBlockStartWidth",
+            "value": "varRef('rail-size')"
+          },
+          {
+            "key": "flex",
+            "value": "1"
+          },
+          {
+            "key": "minWidth",
+            "value": "0"
+          },
+          {
+            "key": "alignSelf",
+            "value": "'flex-start'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps",
+        "file": "icon.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('icon-size')]",
+            "value": "iconSize"
+          },
+          {
+            "key": "[varName('icon-border-width')]",
+            "value": "lineWidth"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps .ant-steps-item-custom .ant-steps-item-icon",
+        "file": "icon.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "'none'"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "fontSize",
+            "value": "customIconFontSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps .ant-steps-item-icon",
+        "file": "icon.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "varRef('icon-size')"
+          },
+          {
+            "key": "height",
+            "value": "varRef('icon-size')"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.iconFontSize"
+          },
+          {
+            "key": "fontFamily",
+            "value": "token.fontFamily"
+          },
+          {
+            "key": "lineHeight",
+            "value": "varRef('icon-size')"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "varRef('icon-size')"
+          },
+          {
+            "key": "border",
+            "value": "`${varRef('icon-border-width')} ${lineType} transparent`"
+          },
+          {
+            "key": "transition",
+            "value": "['background-color', 'border', 'color', 'inset', 'transform']"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('title-font-size')]",
+            "value": "token.fontSizeLG"
+          },
+          {
+            "key": "[varName('title-line-height')]",
+            "value": "token.lineHeightLG"
+          },
+          {
+            "key": "[varName('subtitle-font-size')]",
+            "value": "token.fontSize"
+          },
+          {
+            "key": "[varName('subtitle-line-height')]",
+            "value": "token.lineHeight"
+          },
+          {
+            "key": "[varName('item-wrapper-padding-top')]",
+            "value": "'0px'"
+          },
+          {
+            "key": "[varName('rail-size')]",
+            "value": "token.lineWidth"
+          },
+          {
+            "key": "[varName('rail-line-style')]",
+            "value": "token.lineType"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexWrap",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'flex-start'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-steps .ant-steps-item",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "position",
+            "value": "'relative'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps .ant-steps-item-content",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDescription"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.fontSize"
+          },
+          {
+            "key": "lineHeight",
+            "value": "token.lineHeight"
+          },
+          {
+            "key": "wordBreak",
+            "value": "'break-word'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps .ant-steps-item-header",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexWrap",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps .ant-steps-item-rail",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderStyle",
+            "value": "varRef('rail-line-style')"
+          },
+          {
+            "key": "borderWidth",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps .ant-steps-item-subtitle",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDescription"
+          },
+          {
+            "key": "fontWeight",
+            "value": "'normal'"
+          },
+          {
+            "key": "fontSize",
+            "value": "varRef('subtitle-font-size')"
+          },
+          {
+            "key": "lineHeight",
+            "value": "varRef('subtitle-line-height')"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "token.marginXS"
+          },
+          {
+            "key": "wordBreak",
+            "value": "'break-word'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps .ant-steps-item-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorText"
+          },
+          {
+            "key": "fontSize",
+            "value": "varRef('title-font-size')"
+          },
+          {
+            "key": "lineHeight",
+            "value": "varRef('title-line-height')"
+          },
+          {
+            "key": "wordBreak",
+            "value": "'break-word'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps .ant-steps-item-title, .ant-steps-item-subtitle, .ant-steps-item-content, .ant-steps-item-rail",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps .ant-steps-item-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexWrap",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "paddingTop",
+            "value": "varRef('item-wrapper-padding-top')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps .ant-steps-item[role='button']:not(.ant-steps-item-active):hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-ellipsis",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[`${itemCls}-title, ${itemCls}-subtitle, ${itemCls}-content`]",
+            "value": "textEllipsis"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-inline",
+        "file": "inline.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('items-offset')]",
+            "value": "'0'"
+          },
+          {
+            "key": "[varName('item-wrapper-padding-top')]",
+            "value": "containerPaddingTop"
+          },
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-inline .ant-steps-item-content",
+        "file": "inline.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-inline .ant-steps-item-icon .ant-steps-item-icon-dot:after",
+        "file": "inline.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-inline .ant-steps-item-title",
+        "file": "inline.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontWeight",
+            "value": "'normal'"
+          },
+          {
+            "key": "whiteSpace",
+            "value": "'nowrap'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-inline .ant-steps-item-wrapper",
+        "file": "inline.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInline",
+            "value": "token.paddingXXS"
+          },
+          {
+            "key": "marginInline",
+            "value": "token.calc(token.marginXXS).div(2).equal()"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadiusSM"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "`background-color ${token.motionDurationMid}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-inline .ant-steps-item-wrapper:hover",
+        "file": "inline.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.controlItemBgHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-inline:before",
+        "file": "inline.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "flex",
+            "value": "varRef('items-offset')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-inline .ant-steps-item",
+        "file": "inline.ts",
+        "line": 4,
+        "css": [
+          {
+            "key": "[varName('title-vertical-row-gap')]",
+            "value": "paddingXS"
+          },
+          {
+            "key": "[varName('icon-size')]",
+            "value": "inlineDotSize"
+          },
+          {
+            "key": "[varName('icon-size-active')]",
+            "value": "inlineDotSize"
+          },
+          {
+            "key": "[varName('title-font-size')]",
+            "value": "token.fontSizeSM"
+          },
+          {
+            "key": "[varName('title-line-height')]",
+            "value": "token.lineHeightSM"
+          },
+          {
+            "key": "[varName('item-title-color')]",
+            "value": "token.colorTextSecondary"
+          },
+          {
+            "key": "[varName('subtitle-font-size')]",
+            "value": "token.fontSizeSM"
+          },
+          {
+            "key": "[varName('subtitle-line-height')]",
+            "value": "token.lineHeightSM"
+          },
+          {
+            "key": "[varName('item-subtitle-color')]",
+            "value": "token.colorTextQuaternary"
+          },
+          {
+            "key": "[varName('rail-size')]",
+            "value": "token.lineWidth"
+          },
+          {
+            "key": "[varName('title-horizontal-rail-gap')]",
+            "value": "'0px'"
+          },
+          {
+            "key": "flex",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps .ant-steps-item-icon",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginBlockStart",
+            "value": "`calc((${varRef('heading-height')} - ${varRef('icon-size')}) / 2)`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-horizontal",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('title-horizontal-item-margin')]",
+            "value": "margin"
+          },
+          {
+            "key": "[varName('title-horizontal-rail-margin')]",
+            "value": "margin"
+          },
+          {
+            "key": "[varName('title-horizontal-title-height')]",
+            "value": "fontHeightLG"
+          },
+          {
+            "key": "[varName('heading-height')]",
+            "value": "`max(${varRef('icon-size')}, ${varRef('title-horizontal-title-height')})`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-horizontal .ant-steps-item-content",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "maxWidth",
+            "value": "descriptionMaxWidth"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-horizontal .ant-steps-item-header",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minHeight",
+            "value": "varRef('heading-height')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-horizontal .ant-steps-item-section",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "1"
+          },
+          {
+            "key": "minWidth",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-horizontal .ant-steps-item-subtitle",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'0 9999 auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-horizontal .ant-steps-item-title",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'0 1 auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-horizontal.ant-steps-horizontal .ant-steps-item-rail",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('item-wrapper-padding-top')]",
+            "value": "'0px'"
+          },
+          {
+            "key": "flex",
+            "value": "'1 1 0%'"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "varRef('title-horizontal-rail-margin')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-horizontal.ant-steps-horizontal, \u0026.ant-steps-horizontal-alternate .ant-steps-item-wrapper",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "columnGap",
+            "value": "token.marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-horizontal.ant-steps-horizontal, \u0026.ant-steps-horizontal-alternate .ant-steps-item:last-child",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'0 1 auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-horizontal.ant-steps-horizontal, \u0026.ant-steps-horizontal-alternate .ant-steps-item:not(:first-child)",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "varRef('title-horizontal-item-margin')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-horizontal.ant-steps-vertical .ant-steps-item-empty-header .ant-steps-item-content",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginTop",
+            "value": "calc(varRef('heading-height')).sub(token.fontHeight).div(2).equal()"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-horizontal.ant-steps-vertical .ant-steps-item-empty-header .ant-steps-item-header",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minHeight",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-horizontal.ant-steps-vertical .ant-steps-item-wrapper",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "columnGap",
+            "value": "token.margin"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-vertical",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('title-vertical-row-gap')]",
+            "value": "paddingSM"
+          },
+          {
+            "key": "[varName('title-horizontal-rail-gap')]",
+            "value": "marginXXS"
+          },
+          {
+            "key": "[varName('heading-height')]",
+            "value": "varRef('icon-size-max')"
+          }
+        ],
+        "includes": [
+          "getItemWithWidthStyle(token, marginXS, {\n        [`${itemCls}:last-child`]: {\n          flex: 'none',\n        },\n\n        // Icon\n        [`${itemCls}-icon`]: {\n          alignSelf: 'flex-start',\n        },\n\n        // Section\n        [`${itemCls}-section`]: {\n          width: descriptionMaxWidth,\n        },\n      })"
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-vertical \u003e .ant-steps-item",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'1 1 0%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-vertical \u003e .ant-steps-item .ant-steps-item-header",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-vertical \u003e .ant-steps-item .ant-steps-item-rail",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "width",
+            "value": "`calc(100% - ${varRef('icon-size')} - ${varRef('title-horizontal-rail-gap')} * 2)`"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "`calc(50% + ${varRef('icon-size')} / 2 + ${varRef('title-horizontal-rail-gap')})`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-vertical \u003e .ant-steps-item .ant-steps-item-section",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "alignSelf",
+            "value": "'stretch'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-vertical \u003e .ant-steps-item .ant-steps-item-subtitle",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-vertical \u003e .ant-steps-item .ant-steps-item-title, .ant-steps-item-subtitle, .ant-steps-item-content",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "maxWidth",
+            "value": "'100%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-title-vertical \u003e .ant-steps-item .ant-steps-item-wrapper",
+        "file": "label-placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "rowGap",
+            "value": "varRef('title-vertical-row-gap')"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps",
+        "file": "label-placement.ts",
+        "line": 4,
+        "css": [
+          {
+            "key": "[varName('icon-size-max')]",
+            "value": "`max(${varRef('icon-size')}, ${varRef('icon-size-active', varRef('icon-size'))})`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-max-count .ant-steps-item-ellipsis .ant-steps-item-title, .ant-steps-item-subtitle, .ant-steps-item-content",
+        "file": "max-count.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDescription"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation itemCls.repeat(4)",
+        "file": "nav.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          },
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "flex",
+            "value": "1"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation itemCls.repeat(4) .ant-steps-item-rail",
+        "file": "nav.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation itemCls.repeat(4) .ant-steps-item-section",
+        "file": "nav.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "maxWidth",
+            "value": "navContentMaxWidth"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation itemCls.repeat(4) .ant-steps-item-wrapper",
+        "file": "nav.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingBlock",
+            "value": "token.paddingSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation itemCls.repeat(4).ant-steps-item-active",
+        "file": "nav.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('item-content-active-color')]",
+            "value": "varRef('item-content-color')"
+          },
+          {
+            "key": "[varName('item-icon-active-bg-color')]",
+            "value": "varRef('item-icon-bg-color')"
+          },
+          {
+            "key": "[varName('item-icon-active-border-color')]",
+            "value": "varRef('item-icon-border-color')"
+          },
+          {
+            "key": "[varName('item-icon-active-text-color')]",
+            "value": "varRef('item-icon-text-color')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation itemCls.repeat(4):before",
+        "file": "nav.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "stepsNavActiveColor"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${motionDurationSlow}`"
+          },
+          {
+            "key": "transitionTimingFunction",
+            "value": "'ease-out'"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation itemCls.repeat(4):not(:last-child):after",
+        "file": "nav.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "borderTop",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${navArrowColor}`"
+          },
+          {
+            "key": "borderBottom",
+            "value": "'none'"
+          },
+          {
+            "key": "borderInlineStart",
+            "value": "'none'"
+          },
+          {
+            "key": "borderInlineEnd",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${navArrowColor}`"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation.ant-steps-horizontal .ant-steps-item.ant-steps-item-active:before",
+        "file": "nav.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation.ant-steps-horizontal .ant-steps-item:before",
+        "file": "nav.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "'50%'"
+          },
+          {
+            "key": "width",
+            "value": "0"
+          },
+          {
+            "key": "height",
+            "value": "token.lineWidthBold"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation.ant-steps-horizontal .ant-steps-item:not(:last-child):after",
+        "file": "nav.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "`50%`"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "calc(fontSizeIcon).div(2).mul(-1).add('100%').equal()"
+          },
+          {
+            "key": "width",
+            "value": "fontSizeIcon"
+          },
+          {
+            "key": "height",
+            "value": "fontSizeIcon"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(-50%) rotate(45deg)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation.ant-steps-vertical itemCls.repeat(4) .ant-steps-item-content",
+        "file": "nav.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation.ant-steps-vertical itemCls.repeat(4).ant-steps-item-active::before",
+        "file": "nav.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation.ant-steps-vertical itemCls.repeat(4):before",
+        "file": "nav.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineEnd",
+            "value": "0"
+          },
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "width",
+            "value": "token.lineWidthBold"
+          },
+          {
+            "key": "height",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation.ant-steps-vertical itemCls.repeat(4):not(:last-child):after left",
+        "file": "nav.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "'50%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-navigation.ant-steps-vertical itemCls.repeat(4):not(:last-child):after",
+        "file": "nav.ts",
+        "line": 6,
+        "css": [
+          {
+            "key": "top",
+            "value": "'100%'"
+          },
+          {
+            "key": "width",
+            "value": "calc(fontSizeIcon).div(3).mul(2).equal()"
+          },
+          {
+            "key": "height",
+            "value": "calc(fontSizeIcon).div(3).mul(2).equal()"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(-50%) translateX(-50%) rotate(135deg)'"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "panel.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[`${componentCls}${componentCls}-panel`]",
+            "value": "[\n      // ==========================================================\n      // ==                       Clean up                       ==\n      // ==========================================================\n      {\n        // ====================== Shared ======================\n        [`${itemCls}-rail`]: {\n          display: 'none',\n        },\n\n        // ==================== Horizontal ====================\n        [`\u0026${componentCls}-horizontal`]: {\n          alignItems: 'stretch',\n\n          [itemCls]: {\n            flex: 1,\n            margin: 0,\n          },\n        },\n      },\n\n      // ==========================================================\n      // ==                       Template                       ==\n      // ==========================================================\n      {\n        '\u0026': {\n          [varName('panel-padding')]: paddingSM,\n          [varName('item-border-radius')]: borderRadius,\n\n          [itemCls]: {\n            // Panel background\n            [varName('panel-bg-color')]: varRef('item-icon-bg-color'),\n            [varName('panel-border-color')]: varRef('item-icon-border-color'),\n            [varName('panel-active-bg-color')]: varRef('item-icon-active-bg-color'),\n            [varName('panel-active-border-color')]: varRef('item-icon-active-border-color'),\n\n            [varName('panel-title-height')]:\n              `calc(${varRef('title-font-size')} * ${varRef('title-line-height')})`,\n            // Base height = padding * 2 + iconSize + contentHeight\n            [varName('item-base-height')]: calc(varRef('panel-padding'))\n              .mul(2)\n              .add(varRef('icon-size'))\n              .add(varRef('panel-title-height'))\n              .equal(),\n            [varName('item-base-width')]: `calc(${varRef('item-base-height')} * 0.7071)`,\n\n            transition: `background-color ${motionDurationMid}`,\n          },\n        },\n\n        // ======================= Icon =======================\n        [`${itemCls}-icon`]: {\n          display: 'none',\n        },\n\n        // ====================== Header ======================\n        [`${itemCls}-header`]: {\n          minHeight: 'auto',\n        },\n\n        // ====================== Arrow =======================\n        [`${componentCls}-panel-arrow`]: {\n          position: 'absolute',\n          top: calc(lineWidthBold).mul(-1).equal(),\n          insetInlineStart: '100%',\n          zIndex: 1,\n          height: calc(lineWidthBold).mul(2).add('100%').equal(),\n          width: varRef('item-base-width'),\n          overflow: 'visible',\n          strokeLinecap: 'round',\n\n          path: {\n            fill: varRef('panel-bg-color'),\n            stroke: varRef('panel-border-color'),\n            strokeWidth: lineWidthBold,\n            vectorEffect: 'non-scaling-stroke',\n            transition: `fill ${motionDurationMid}`,\n          },\n        },\n\n        [`${itemCls}:last-child ${componentCls}-panel-arrow`]: {\n          display: 'none',\n        },\n\n        // ======================= Item =======================\n        [itemCls]: {\n          padding: varRef('panel-padding'),\n          background: varRef('panel-bg-color'),\n          position: 'relative',\n          borderBlock: borderStyle,\n\n          '\u0026:not(:first-child)': {\n            paddingInlineStart: `calc(${varRef('panel-padding')} + ${varRef('item-base-width')})`,\n          },\n\n          '\u0026:first-child': {\n            borderInlineStart: borderStyle,\n            borderStartStartRadius: varRef('item-border-radius'),\n            borderEndStartRadius: varRef('item-border-radius'),\n          },\n\n          '\u0026:last-child': {\n            borderInlineEnd: borderStyle,\n            borderStartEndRadius: varRef('item-border-radius'),\n            borderEndEndRadius: varRef('item-border-radius'),\n          },\n\n          '\u0026-active': {\n            background: varRef('panel-active-bg-color'),\n            borderColor: varRef('panel-active-border-color'),\n\n            [`${componentCls}-panel-arrow`]: {\n              path: {\n                fill: varRef('panel-active-bg-color'),\n                stroke: varRef('panel-active-border-color'),\n              },\n            },\n\n            [`${itemCls}-title, ${itemCls}-subtitle, ${itemCls}-content`]: {\n              color: varRef('item-icon-active-text-color'),\n            },\n          },\n        },\n      },\n\n      // ==========================================================\n      // ==                         Size                         ==\n      // ==========================================================\n      {\n        [`\u0026${componentCls}-small`]: {\n          [varName('panel-padding')]: paddingXS,\n          [varName('item-border-radius')]: borderRadiusSM,\n        },\n      },\n\n      // ==========================================================\n      // ==                        Filled                        ==\n      // ==========================================================\n      {\n        [`\u0026${componentCls}-filled`]: {\n          [itemCls]: {\n            '\u0026:not(:first-child)': {\n              clipPath: `polygon(${[\n                `${unit(lineWidthBold)} 0`,\n                `calc(100% + ${varRef('item-base-width')}) 0`,\n                `calc(100% + ${varRef('item-base-width')}) 100%`,\n                `${unit(lineWidthBold)} 100%`,\n                `calc(${varRef('item-base-width')} + ${unit(lineWidthBold)}) 50%`,\n              ].join(',')})`,\n            },\n          },\n        },\n      },\n\n      // ==========================================================\n      // ==                       Outlined                       ==\n      // ==========================================================\n      {\n        [`\u0026${componentCls}-outlined`]: {\n          [`${componentCls}-panel-arrow`]: {\n            top: calc(lineWidthBold).div(2).mul(-1).equal(),\n            height: calc(lineWidthBold).add('100%').equal(),\n          },\n        },\n      },\n    ]"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-dot",
+        "file": "progress-dot.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('icon-size-active')]",
+            "value": "dotCurrentSize"
+          },
+          {
+            "key": "[varName('icon-size')]",
+            "value": "dotSize"
+          },
+          {
+            "key": "[varName('dot-icon-size')]",
+            "value": "dotSize"
+          },
+          {
+            "key": "[varName('dot-icon-border-width')]",
+            "value": "lineWidthBold"
+          },
+          {
+            "key": "[varName('rail-size')]",
+            "value": "lineWidthBold"
+          },
+          {
+            "key": "[varName('icon-border-width')]",
+            "value": "lineWidthBold"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-dot .ant-steps-item-active .ant-steps-item-icon",
+        "file": "progress-dot.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('icon-size')]",
+            "value": "varRef('icon-size-active')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-dot .ant-steps-item-custom .ant-steps-item-icon",
+        "file": "progress-dot.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "fontSizeSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-dot .ant-steps-item-icon",
+        "file": "progress-dot.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-dot .ant-steps-item-icon:after",
+        "file": "progress-dot.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "width",
+            "value": "iconSize"
+          },
+          {
+            "key": "height",
+            "value": "iconSize"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "transform",
+            "value": "'translate(-50%, -50%)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-dot .ant-steps-item-icon:after left",
+        "file": "progress-dot.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "'50%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-dot.ant-steps-horizontal",
+        "file": "progress-dot.ts",
+        "line": 3,
+        "css": [
+          {
+            "key": "[`\u0026, \u0026${componentCls}-small`]",
+            "value": "getItemWithWidthStyle(token, marginXXS)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-with-progress",
+        "file": "progress.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('item-wrapper-padding-top')]",
+            "value": "enhanceSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-with-progress .ant-steps-item-progress-icon-circle",
+        "file": "progress.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "lineHeight",
+            "value": "varRef('icon-size-ptg-unitless')"
+          },
+          {
+            "key": "strokeWidth",
+            "value": "calc(varRef('icon-size-ptg-unitless')).mul(lineWidthBold).equal()"
+          },
+          {
+            "key": "[varName('progress-radius')]",
+            "value": "calc(varRef('svg-size'))"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-with-progress .ant-steps-item-progress-icon-svg",
+        "file": "progress.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('svg-size')]",
+            "value": "calc(enhanceSize).mul(2).add(varRef('icon-size')).equal()"
+          },
+          {
+            "key": "[varName('icon-size-ptg-unitless')]",
+            "value": "`calc(100 / tan(atan2(${varRef('svg-size')}, 1px)))`"
+          },
+          {
+            "key": "fontSize",
+            "value": "varRef('svg-size')"
+          },
+          {
+            "key": "lineHeight",
+            "value": "varRef('icon-size-ptg-unitless')"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "inset",
+            "value": "calc(enhanceSize).mul(-1).equal()"
+          },
+          {
+            "key": "width",
+            "value": "'auto'"
+          },
+          {
+            "key": "height",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-with-progress .ant-steps-item.ant-steps-item-process .ant-steps-item-icon",
+        "file": "progress.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-rtl",
+        "file": "rtl.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-rtl.ant-steps-navigation.ant-steps-horizontal .ant-steps-item:after",
+        "file": "rtl.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'translateY(-50%) rotate(-45deg)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-rtl.ant-steps-panel .ant-steps-panel-arrow",
+        "file": "rtl.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "`scaleX(-1)`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-rtl.ant-steps-panel.ant-steps-filled .ant-steps-item:not(:first-child)",
+        "file": "rtl.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "clipPath",
+            "value": "`polygon(${[\n                `calc(0px - ${varRef('item-base-width')}) 0px`,\n                `calc(100% - ${unit(lineWidthBold)}) 0px`,\n                `calc(100% - ${varRef('item-base-width')} - ${unit(lineWidthBold)}) 50%`,\n                `calc(100% - ${unit(lineWidthBold)}) 100%`,\n                `calc(0px - ${varRef('item-base-width')}) 100%`,\n              ].join(',')})`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps.ant-steps-small",
+        "file": "small.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('icon-size')]",
+            "value": "iconSizeSM"
+          },
+          {
+            "key": "[varName('title-horizontal-item-margin')]",
+            "value": "marginSM"
+          },
+          {
+            "key": "[varName('title-vertical-row-gap')]",
+            "value": "paddingXS"
+          },
+          {
+            "key": "[varName('title-font-size')]",
+            "value": "fontSize"
+          },
+          {
+            "key": "[varName('title-line-height')]",
+            "value": "lineHeight"
+          },
+          {
+            "key": "[varName('title-horizontal-rail-margin')]",
+            "value": "marginXS"
+          },
+          {
+            "key": "[varName('title-horizontal-title-height')]",
+            "value": "fontHeight"
+          },
+          {
+            "key": "[`\u0026${componentCls}-horizontal${componentCls}-title-vertical`]",
+            "value": "getItemWithWidthStyle(\n        token,\n        marginXS,\n      )"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "status.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[componentCls]",
+            "value": "[\n      {\n        // ========================= Variable =========================\n        [itemCls]: {\n          // Normal\n          // \u003e\u003e\u003e line\n          [varName('item-solid-line-color')]: '#000',\n\n          // \u003e\u003e\u003e text\n          [varName('item-title-color')]: '#000',\n          [varName('item-content-color')]: '#000',\n          [varName('item-subtitle-color')]: varRef('item-content-color'),\n\n          // \u003e\u003e\u003e icon\n          [varName('item-icon-custom-color')]: '#000',\n          [varName('item-icon-bg-color')]: '#000',\n          [varName('item-icon-border-color')]: '#000',\n          [varName('item-icon-text-color')]: '#fff',\n\n          // \u003e\u003e\u003e dot\n          [varName('item-icon-dot-color')]: '#000',\n          [varName('item-icon-dot-bg-color')]: varRef('item-icon-dot-color'),\n          [varName('item-icon-dot-border-color')]: varRef('item-icon-dot-color'),\n\n          // Hover\n          // \u003e\u003e\u003e text\n          [varName('item-text-hover-color')]: '#000',\n\n          // \u003e\u003e\u003e icon\n          [varName('item-icon-bg-hover-color')]: varRef('item-icon-bg-color'),\n          [varName('item-icon-border-hover-color')]: varRef('item-icon-border-color'),\n          [varName('item-icon-text-hover-color')]: varRef('item-icon-text-color'),\n\n          // Active\n          // \u003e\u003e\u003e text\n          [varName('item-content-active-color')]: varRef('item-content-color'),\n\n          // \u003e\u003e\u003e icon\n          [varName('item-icon-active-bg-color')]: varRef('item-icon-bg-color'),\n          [varName('item-icon-active-border-color')]: varRef('item-icon-border-color'),\n          [varName('item-icon-active-text-color')]: varRef('item-icon-text-color'),\n\n          // Status\n          [varName('item-process-rail-line-style')]: lineType,\n        },\n\n        // ========================= Template =========================\n        // Normal\n        // \u003e\u003e\u003e line\n        [`${itemCls}-rail`]: {\n          borderColor: varRef('item-solid-line-color'),\n        },\n\n        // \u003e\u003e\u003e icon\n        [`${itemCls}-custom ${itemCls}-icon`]: {\n          color: varRef('item-icon-custom-color'),\n        },\n\n        // \u003e\u003e\u003e text\n        [`${itemCls}-title`]: {\n          color: varRef('item-title-color'),\n        },\n\n        [`${itemCls}-subtitle`]: {\n          color: varRef('item-subtitle-color'),\n        },\n\n        [`${itemCls}-content`]: {\n          color: varRef('item-content-color'),\n        },\n\n        // Active\n        // \u003e\u003e\u003e icon\n        [`${itemCls}-active ${itemCls}-icon`]: {\n          //\n        },\n\n        // \u003e\u003e\u003e text\n        [`${itemCls}-active ${itemCls}-content`]: {\n          color: varRef('item-content-active-color'),\n        },\n\n        // Hover\n        // \u003e\u003e\u003e text\n        [`${itemCls}[role='button']:not(${itemCls}-active):hover`]: {\n          [`${itemCls}-title, ${itemCls}-content`]: {\n            color: varRef('item-text-hover-color'),\n          },\n        },\n\n        // Not dot\n        [`\u0026:not(${componentCls}-dot)`]: {\n          [`${itemCls}:not(${itemCls}-custom)`]: {\n            [`${itemCls}-icon`]: {\n              background: varRef('item-icon-bg-color'),\n              borderColor: varRef('item-icon-border-color'),\n              color: varRef('item-icon-text-color'),\n            },\n\n            // Hover\n            [`\u0026[role='button']:not(${itemCls}-active):hover`]: {\n              [`${itemCls}-icon`]: {\n                background: varRef('item-icon-bg-hover-color'),\n                borderColor: varRef('item-icon-border-hover-color'),\n                color: varRef('item-icon-text-hover-color'),\n              },\n            },\n\n            // Active\n            [`\u0026${itemCls}-active`]: {\n              [`${itemCls}-icon`]: {\n                background: varRef('item-icon-active-bg-color'),\n                borderColor: varRef('item-icon-active-border-color'),\n                color: varRef('item-icon-active-text-color'),\n              },\n            },\n          },\n        },\n\n        // Dot\n        [`\u0026${componentCls}-dot`]: {\n          [`${itemCls}-icon`]: {\n            background: varRef('item-icon-dot-bg-color'),\n            borderColor: varRef('item-icon-dot-border-color'),\n            color: varRef('item-icon-dot-color'),\n            [`\u0026${itemCls}-icon-dot-custom`]: {\n              background: 'transparent',\n              border: 'none',\n            },\n          },\n        },\n      },\n      {\n        // ========================== Shared ==========================\n        // Wait\n        [`${itemCls}-${STATUS_WAIT}`]: {\n          [varName('item-icon-custom-color')]: colorTextDisabled,\n          [varName('item-title-color')]: colorTextDescription,\n          [varName('item-content-color')]: colorTextDescription,\n          [varName('item-content-active-color')]: colorText,\n          [varName('item-text-hover-color')]: colorPrimaryHover,\n        },\n        [`${itemCls}-rail-${STATUS_WAIT}`]: {\n          [varName('item-solid-line-color')]: colorTextDisabled,\n        },\n\n        // Process\n        [`${itemCls}-${STATUS_PROCESS}`]: {\n          [varName('item-icon-custom-color')]: colorPrimary,\n          [varName('item-title-color')]: colorText,\n          [varName('item-content-color')]: colorTextDescription,\n          [varName('item-content-active-color')]: colorText,\n          [varName('item-text-hover-color')]: colorPrimaryHover,\n        },\n        [`${itemCls}-rail-${STATUS_PROCESS}`]: {\n          [varName('item-solid-line-color')]: colorPrimary,\n\n          // Special for Timeline usage\n          [varName('rail-line-style')]: varRef('item-process-rail-line-style'),\n        },\n\n        // Finish\n        [`${itemCls}-${STATUS_FINISH}`]: {\n          [varName('item-icon-custom-color')]: colorPrimary,\n          [varName('item-title-color')]: colorText,\n          [varName('item-content-color')]: colorTextDescription,\n          [varName('item-content-active-color')]: colorText,\n          [varName('item-text-hover-color')]: colorPrimaryHover,\n        },\n        [`${itemCls}-rail-${STATUS_FINISH}`]: {\n          [varName('item-solid-line-color')]: colorPrimary,\n        },\n\n        // Error\n        [`${itemCls}-${STATUS_ERROR}`]: {\n          [varName('item-icon-custom-color')]: colorError,\n          [varName('item-title-color')]: colorError,\n          [varName('item-content-color')]: colorError,\n          [varName('item-content-active-color')]: colorError,\n          [varName('item-text-hover-color')]: colorErrorHover,\n        },\n        [`${itemCls}-rail-${STATUS_ERROR}`]: {\n          [varName('item-solid-line-color')]: colorError,\n        },\n      },\n      {\n        // ========================== Filled ==========================\n        [`\u0026${componentCls}-filled`]: {\n          [itemCls]: {\n            [varName('item-icon-dot-border-color')]: 'transparent',\n          },\n\n          // Wait\n          [`${itemCls}-${STATUS_WAIT}`]: {\n            [varName('item-icon-bg-color')]: colorFillTertiary,\n            [varName('item-icon-border-color')]: 'transparent',\n            [varName('item-icon-text-color')]: colorTextLabel,\n            [varName('item-icon-dot-bg-color')]: colorTextDisabled,\n            // Hover\n            [varName('item-icon-bg-hover-color')]: colorPrimaryBgHover,\n            [varName('item-icon-border-hover-color')]: 'transparent',\n            [varName('item-icon-text-hover-color')]: colorPrimary,\n            // Active\n            [varName('item-icon-active-bg-color')]: colorPrimary,\n            [varName('item-icon-active-border-color')]: 'transparent',\n            [varName('item-icon-active-text-color')]: colorTextLightSolid,\n          },\n\n          // Finish \u0026 Process\n          [`${itemCls}-${STATUS_PROCESS}, ${itemCls}-${STATUS_FINISH}`]: {\n            [varName('item-icon-bg-color')]: colorPrimaryBg,\n            [varName('item-icon-border-color')]: 'transparent',\n            [varName('item-icon-text-color')]: colorPrimary,\n            [varName('item-icon-dot-bg-color')]: colorPrimary,\n            // Hover\n            [varName('item-icon-bg-hover-color')]: colorPrimaryBgHover,\n            [varName('item-icon-border-hover-color')]: 'transparent',\n            [varName('item-icon-text-hover-color')]: colorPrimary,\n            // Active\n            [varName('item-icon-active-bg-color')]: colorPrimary,\n            [varName('item-icon-active-border-color')]: 'transparent',\n            [varName('item-icon-active-text-color')]: colorTextLightSolid,\n          },\n\n          // Error\n          [`${itemCls}-${STATUS_ERROR}`]: {\n            [varName('item-icon-bg-color')]: colorErrorBg,\n            [varName('item-icon-border-color')]: 'transparent',\n            [varName('item-icon-text-color')]: colorError,\n            [varName('item-icon-dot-bg-color')]: colorError,\n            // Hover\n            [varName('item-icon-bg-hover-color')]: colorErrorBgFilledHover,\n            [varName('item-icon-border-hover-color')]: 'transparent',\n            [varName('item-icon-text-hover-color')]: colorError,\n            // Active\n            [varName('item-icon-active-bg-color')]: colorError,\n            [varName('item-icon-active-border-color')]: 'transparent',\n            [varName('item-icon-active-text-color')]: colorTextLightSolid,\n          },\n        },\n      },\n      {\n        // ========================= Outlined =========================\n        [`\u0026${componentCls}-outlined`]: {\n          [itemCls]: {\n            [varName('item-icon-dot-bg-color')]: 'transparent',\n          },\n\n          // Wait\n          [`${itemCls}-${STATUS_WAIT}`]: {\n            [varName('item-icon-bg-color')]: colorBgContainer,\n            [varName('item-icon-border-color')]: colorTextDisabled,\n            [varName('item-icon-text-color')]: colorTextDisabled,\n            [varName('item-icon-dot-color')]: colorTextDisabled,\n            // Hover\n            [varName('item-icon-bg-hover-color')]: 'transparent',\n            [varName('item-icon-border-hover-color')]: colorPrimaryHover,\n            [varName('item-icon-text-hover-color')]: colorPrimaryHover,\n            // Active\n            [varName('item-icon-active-bg-color')]: colorFillTertiary,\n          },\n\n          // Finish \u0026 Process\n          [`${itemCls}-${STATUS_PROCESS}, ${itemCls}-${STATUS_FINISH}`]: {\n            [varName('item-icon-bg-color')]: colorBgContainer,\n            [varName('item-icon-border-color')]: colorPrimary,\n            [varName('item-icon-text-color')]: colorPrimary,\n            [varName('item-icon-dot-color')]: colorPrimary,\n            // Hover\n            [varName('item-icon-bg-hover-color')]: 'transparent',\n            [varName('item-icon-border-hover-color')]: colorPrimaryHover,\n            [varName('item-icon-text-hover-color')]: colorPrimaryHover,\n            // Active\n            [varName('item-icon-active-bg-color')]: colorPrimaryBg,\n          },\n\n          // Error\n          [`${itemCls}-${STATUS_ERROR}`]: {\n            [varName('item-icon-bg-color')]: colorBgContainer,\n            [varName('item-icon-border-color')]: colorError,\n            [varName('item-icon-text-color')]: colorError,\n            [varName('item-icon-dot-color')]: colorError,\n            // Hover\n            [varName('item-icon-bg-hover-color')]: 'transparent',\n            [varName('item-icon-border-hover-color')]: colorErrorHover,\n            [varName('item-icon-text-hover-color')]: colorErrorHover,\n            // Active\n            [varName('item-icon-active-bg-color')]: colorErrorBg,\n          },\n        },\n      },\n    ]"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "util.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[`@container style(${withoutVar(descriptionMaxWidth)})`]",
+            "value": "[\n      {\n        // Icon\n        [`${itemCls}-icon`]: {\n          marginInlineStart: calc(descriptionMaxWidth).sub(varRef('icon-size')).div(2).equal(),\n        },\n\n        // \u003e\u003e\u003e Rail\n        [`${itemCls}-rail`]: {\n          width: 'auto',\n          insetInlineStart: calc(descriptionMaxWidth)\n            .add(varRef('icon-size'))\n            .div(2)\n            .add(marginSize)\n            .equal(),\n          insetInlineEnd: calc(descriptionMaxWidth)\n            .sub(varRef('icon-size'))\n            .div(2)\n            .sub(marginSize)\n            .mul(-1)\n            .equal(),\n        },\n      },\n      optionalStyle,\n    ]"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-vertical",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('vertical-rail-margin')]",
+            "value": "calc(marginXXS).mul(1.5).equal()"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'stretch'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-vertical \u003e .ant-steps-item",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minHeight",
+            "value": "calc(controlHeight).mul(1.5).equal()"
+          },
+          {
+            "key": "paddingBottom",
+            "value": "paddingSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-vertical \u003e .ant-steps-item .ant-steps-item-icon",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "`calc((${varRef('icon-size-max')} - ${varRef('icon-size')}) / 2)`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-vertical \u003e .ant-steps-item .ant-steps-item-rail",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('rail-offset')]",
+            "value": "calc(varRef('heading-height'))"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-steps-vertical \u003e .ant-steps-item:last-child",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingBottom",
+            "value": "0"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "horizontal.ts",
+      "icon.ts",
+      "index.ts",
+      "inline.ts",
+      "label-placement.ts",
+      "max-count.ts",
+      "nav.ts",
+      "panel.ts",
+      "progress-dot.ts",
+      "progress.ts",
+      "rtl.ts",
+      "small.ts",
+      "status.ts",
+      "util.ts",
+      "vertical.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Steps image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Steps"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should render correct",
+          "expects": 1
+        },
+        {
+          "title": "items out of render function",
+          "expects": 2
+        },
+        {
+          "title": "deprecated warning",
+          "expects": 5
+        },
+        {
+          "title": "Steps should inherit the size from ConfigProvider if the componentSize is set ",
+          "expects": 1
+        },
+        {
+          "title": "no tooltip if inline item not have content",
+          "expects": 2
+        },
+        {
+          "title": "iconRender",
+          "expects": 3
+        }
+      ],
+      "expects": 14
+    },
+    {
+      "name": "__tests__/maxCount.test.tsx",
+      "describes": [
+        "Steps maxCount"
+      ],
+      "cases": [
+        {
+          "title": "should be correct when current=${current}",
+          "expects": 2
+        },
+        {
+          "title": "renders original items when maxCount is not applied",
+          "expects": 1
+        },
+        {
+          "title": "warns and renders original items when maxCount is less than 3",
+          "expects": 2
+        },
+        {
+          "title": "renders collapsed steps when current is out of range",
+          "expects": 2
+        },
+        {
+          "title": "renders hidden error status on ellipsis",
+          "expects": 1
+        },
+        {
+          "title": "uses item key to reconcile visible steps",
+          "expects": 1
+        },
+        {
+          "title": "triggers onChange with original step index",
+          "expects": 1
+        }
+      ],
+      "expects": 10
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Steps.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "semantic structure",
+          "expects": 3
+        },
+        {
+          "title": "semantic structure with function classNames and styles",
+          "expects": 3
+        }
+      ],
+      "expects": 6
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 26,
+    "demos": 22,
+    "selectors": 87,
+    "tokens": 14,
+    "test_files": 8,
+    "test_cases": 15,
+    "semantic": 10
+  },
+  "warnings": null
+}

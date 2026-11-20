@@ -1,0 +1,3433 @@
+{
+  "component": "tabs",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:16",
+  "source_dir": "components/tabs",
+  "api": [
+    {
+      "name": "activeKey",
+      "type": "string",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "当前激活 tab 面板的 key"
+    },
+    {
+      "name": "addIcon",
+      "type": "ReactNode",
+      "default": "`\u003cPlusOutlined /\u003e`",
+      "since": "4.4.0",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "自定义添加按钮，设置 `type=\"editable-card\"` 时有效"
+    },
+    {
+      "name": "animated",
+      "type": "boolean| { inkBar: boolean, tabPane: boolean }",
+      "default": "{ inkBar: true, tabPane: false }",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "是否使用动画切换 Tabs"
+    },
+    {
+      "name": "centered",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.4.0",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "标签居中展示"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "defaultActiveKey",
+      "type": "string",
+      "default": "`第一个面板的 key`",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "初始化选中面板的 key，如果没有设置 activeKey"
+    },
+    {
+      "name": "hideAdd",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "是否隐藏加号图标，在 `type=\"editable-card\"` 时有效"
+    },
+    {
+      "name": "indicator",
+      "type": "{ size?: number | (origin: number) =\u003e number; align: `start` | `center` | `end`; }",
+      "default": "-",
+      "since": "5.13.0",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "自定义指示条的长度和对齐方式"
+    },
+    {
+      "name": "items",
+      "type": "[TabItemType](#tabitemtype)",
+      "default": "[]",
+      "since": "4.23.0",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "配置选项卡内容"
+    },
+    {
+      "name": "more",
+      "type": "[MoreProps](#moreprops)",
+      "default": "{ icon: `\u003cEllipsisOutlined /\u003e` , trigger: 'hover' }",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "自定义折叠菜单属性"
+    },
+    {
+      "name": "removeIcon",
+      "type": "ReactNode",
+      "default": "`\u003cCloseOutlined /\u003e`",
+      "since": "5.15.0",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "自定义删除按钮，设置 `type=\"editable-card\"` 时有效"
+    },
+    {
+      "name": "popupClassName",
+      "type": "string",
+      "default": "-",
+      "since": "4.21.0",
+      "deprecated": true,
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "更多菜单的 `className`, 请使用 `classNames.popup` 替换"
+    },
+    {
+      "name": "renderTabBar",
+      "type": "(props: DefaultTabBarProps, DefaultTabBar: React.ComponentClass) =\u003e React.ReactElement",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "替换 TabBar，用于二次封装标签头"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "`medium`",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "大小，提供 `large` `medium` 和 `small` 三种大小"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "tabBarExtraContent",
+      "type": "ReactNode | {left?: ReactNode, right?: ReactNode}",
+      "default": "-",
+      "since": "object: 4.6.0",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "tab bar 上额外的元素"
+    },
+    {
+      "name": "tabBarGutter",
+      "type": "number",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "tabs 之间的间隙"
+    },
+    {
+      "name": "tabBarStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "tab bar 的样式对象"
+    },
+    {
+      "name": "tabPlacement",
+      "type": "`top` | `end` | `bottom` | `start`",
+      "default": "`top`",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "页签位置，可选值有 `top` `end` `bottom` `start`"
+    },
+    {
+      "name": "tabPosition",
+      "type": "`top` | `right` | `bottom` | `left`",
+      "default": "`top`",
+      "deprecated": true,
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "页签位置，可选值有 `top` `right` `bottom` `left`，请使用 `tabPlacement` 替换"
+    },
+    {
+      "name": "destroyInactiveTabPane",
+      "type": "boolean",
+      "default": "false",
+      "deprecated": true,
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "被隐藏时是否销毁 DOM 结构，使用 `destroyOnHidden` 代替"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.25.0",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "被隐藏时是否销毁 DOM 结构"
+    },
+    {
+      "name": "type",
+      "type": "`line` | `card` | `editable-card`",
+      "default": "`line`",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "页签的基本样式，可选 `line`、`card` `editable-card` 类型"
+    },
+    {
+      "name": "onChange",
+      "type": "(activeKey: string) =\u003e void",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "切换面板的回调"
+    },
+    {
+      "name": "onEdit",
+      "type": "(action === 'add' ? event : targetKey, action) =\u003e void",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "新增和删除页签的回调，在 `type=\"editable-card\"` 时有效"
+    },
+    {
+      "name": "onTabClick",
+      "type": "(key: string, event: MouseEvent) =\u003e void",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "tab 被点击的回调"
+    },
+    {
+      "name": "onTabScroll",
+      "type": "({ direction: `left` | `right` | `top` | `bottom` }) =\u003e void",
+      "default": "-",
+      "since": "4.3.0",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "tab 滚动时触发"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "自定义关闭图标，在 `type=\"editable-card\"` 时有效。5.7.0：设置为 `null` 或 `false` 时隐藏关闭按钮"
+    },
+    {
+      "name": "destroyInactiveTabPane",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.11.0",
+      "deprecated": true,
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "被隐藏时是否销毁 DOM 结构，使用 `destroyOnHidden` 代替"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.25.0",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "被隐藏时是否销毁 DOM 结构"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "禁用某一项"
+    },
+    {
+      "name": "forceRender",
+      "type": "boolean",
+      "default": "false",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "被隐藏时是否渲染 DOM 结构"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "对应 activeKey"
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "选项卡头部文字元素"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "5.12.0",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "选项卡头部图标元素"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "选项卡内容元素"
+    },
+    {
+      "name": "closable",
+      "type": "boolean",
+      "default": "true",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "是否显示选项卡的关闭按钮，在 `type=\"editable-card\"` 时有效"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "MoreProps",
+      "parent": "moreprops",
+      "desc": "自定义折叠图标"
+    },
+    {
+      "name": "[DropdownProps](/components/dropdown-cn#api)",
+      "table": "MoreProps",
+      "parent": "moreprops",
+      "desc": ""
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，包含标签页容器的基础样式、布局和方向控制"
+    },
+    {
+      "name": "header",
+      "desc": "头部元素，包含标签页头部导航的布局、背景、边框等样式"
+    },
+    {
+      "name": "item",
+      "desc": "Item 元素，包含相对定位、内边距、颜色、文本省略、圆角、过渡动画等标签项的样式和交互效果"
+    },
+    {
+      "name": "remove",
+      "desc": "删除按钮元素，包含可编辑标签页关闭按钮的尺寸、颜色、悬浮态和交互反馈等样式"
+    },
+    {
+      "name": "indicator",
+      "desc": "指示器元素，包含指示条的颜色、位置、尺寸、过渡动画等活跃状态指示样式"
+    },
+    {
+      "name": "body",
+      "desc": "内容区域元素，包含标签页面板容器的布局、动画和尺寸控制"
+    },
+    {
+      "name": "content",
+      "desc": "内容元素，包含单个标签页面板的布局、内边距等内容展示样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "animated",
+      "file": "demo/animated.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "card",
+      "file": "demo/card.tsx",
+      "has_md": true
+    },
+    {
+      "id": "card-top",
+      "file": "demo/card-top.tsx",
+      "has_md": true
+    },
+    {
+      "id": "centered",
+      "file": "demo/centered.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-add-trigger",
+      "file": "demo/custom-add-trigger.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-indicator",
+      "file": "demo/custom-indicator.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-tab-bar",
+      "file": "demo/custom-tab-bar.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-tab-bar-node",
+      "file": "demo/custom-tab-bar-node.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "editable-card",
+      "file": "demo/editable-card.tsx",
+      "has_md": true
+    },
+    {
+      "id": "extra",
+      "file": "demo/extra.tsx",
+      "has_md": true
+    },
+    {
+      "id": "icon",
+      "file": "demo/icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nest",
+      "file": "demo/nest.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "slide",
+      "file": "demo/slide.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-tabs",
+    "tokens": [
+      {
+        "name": "zIndexPopup",
+        "type": "number",
+        "desc": "z-index of dropdown menu",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cardBg",
+        "type": "string",
+        "desc": "Background color of card tab",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cardHeight",
+        "type": "number",
+        "desc": "Height of card tab",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cardHeightSM",
+        "type": "number",
+        "desc": "Height of small card tab",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cardHeightLG",
+        "type": "number",
+        "desc": "Height of large card tab",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cardPadding",
+        "type": "string",
+        "desc": "Padding of card tab",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cardPaddingSM",
+        "type": "string",
+        "desc": "Padding of small card tab",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cardPaddingLG",
+        "type": "string",
+        "desc": "Padding of large card tab",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "titleFontSize",
+        "type": "number",
+        "desc": "Font size of title",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "titleFontSizeLG",
+        "type": "number",
+        "desc": "Font size of large title",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "titleFontSizeSM",
+        "type": "number",
+        "desc": "Font size of small title",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "inkBarColor",
+        "type": "string",
+        "desc": "Color of indicator",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "horizontalMargin",
+        "type": "string",
+        "desc": "Horizontal margin of horizontal tab",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "horizontalItemGutter",
+        "type": "number",
+        "desc": "Horizontal gutter of horizontal tab",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "horizontalItemMargin",
+        "type": "string",
+        "desc": "Horizontal margin of horizontal tab item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "horizontalItemMarginRTL",
+        "type": "string",
+        "desc": "Horizontal margin of horizontal tab item (RTL)",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "horizontalItemPadding",
+        "type": "string",
+        "desc": "Horizontal padding of horizontal tab item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "horizontalItemPaddingLG",
+        "type": "string",
+        "desc": "Horizontal padding of large horizontal tab item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "horizontalItemPaddingSM",
+        "type": "string",
+        "desc": "Horizontal padding of small horizontal tab item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "verticalItemPadding",
+        "type": "string",
+        "desc": "Vertical padding of vertical tab item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "verticalItemMargin",
+        "type": "string",
+        "desc": "Vertical margin of vertical tab item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemColor",
+        "type": "string",
+        "desc": "Text color of tab",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemActiveColor",
+        "type": "string",
+        "desc": "Text color of active tab",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemHoverColor",
+        "type": "string",
+        "desc": "Text color of hover tab",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemSelectedColor",
+        "type": "string",
+        "desc": "Text color of selected tab",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cardGutter",
+        "type": "number",
+        "desc": "Gutter of card tab",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "tabsCardPadding",
+        "type": "string",
+        "src": "TabsToken"
+      },
+      {
+        "name": "dropdownEdgeChildVerticalPadding",
+        "type": "number",
+        "src": "TabsToken"
+      },
+      {
+        "name": "tabsNavWrapPseudoWidth",
+        "type": "number",
+        "src": "TabsToken"
+      },
+      {
+        "name": "tabsDropdownHeight",
+        "type": "number | string",
+        "src": "TabsToken"
+      },
+      {
+        "name": "tabsDropdownWidth",
+        "type": "number | string",
+        "src": "TabsToken"
+      },
+      {
+        "name": "tabsHorizontalItemMargin",
+        "type": "string",
+        "src": "TabsToken"
+      },
+      {
+        "name": "tabsHorizontalItemMarginRTL",
+        "type": "string",
+        "src": "TabsToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "tabsCardPadding",
+        "value": "token.cardPadding"
+      },
+      {
+        "key": "dropdownEdgeChildVerticalPadding",
+        "value": "token.paddingXXS"
+      },
+      {
+        "key": "tabsDropdownHeight",
+        "value": "200"
+      },
+      {
+        "key": "tabsDropdownWidth",
+        "value": "120"
+      },
+      {
+        "key": "tabsHorizontalItemMargin",
+        "value": "`0 0 0 ${unit(token.horizontalItemGutter)}`"
+      },
+      {
+        "key": "tabsHorizontalItemMarginRTL",
+        "value": "`0 0 0 ${unit(token.horizontalItemGutter)}`"
+      }
+    ],
+    "unitless": null,
+    "style_fns": [
+      "genSizeStyle",
+      "genRtlStyle",
+      "genPositionStyle",
+      "genDropdownStyle",
+      "genCardStyle",
+      "genTabsStyle",
+      "genMotionStyle"
+    ],
+    "selectors": [
+      {
+        "selector": ".ant-tabs-rtl.ant-tabs-card.ant-tabs-top, \u0026.ant-tabs-card.ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab + .ant-tabs-tab marginLeft",
+        "file": "index.ts",
+        "line": 1,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndexPopup",
+            "value": "token.zIndexPopupBase + 50"
+          },
+          {
+            "key": "cardBg",
+            "value": "token.colorFillAlter"
+          },
+          {
+            "key": "cardHeight",
+            "value": "mergedCardHeight"
+          },
+          {
+            "key": "cardHeightSM",
+            "value": "mergedCardHeightSM"
+          },
+          {
+            "key": "cardHeightLG",
+            "value": "mergedCardHeightLG"
+          },
+          {
+            "key": "cardPadding",
+            "value": "`${\n      (mergedCardHeight - token.fontHeight) / 2 - token.lineWidth\n    }px ${token.padding}px`"
+          },
+          {
+            "key": "cardPaddingSM",
+            "value": "`${\n      (mergedCardHeightSM - token.fontHeight) / 2 - token.lineWidth\n    }px ${token.paddingXS}px`"
+          },
+          {
+            "key": "cardPaddingLG",
+            "value": "`${\n      (mergedCardHeightLG - token.fontHeightLG) / 2 - token.lineWidth\n    }px ${token.padding}px`"
+          },
+          {
+            "key": "titleFontSize",
+            "value": "token.fontSize"
+          },
+          {
+            "key": "titleFontSizeLG",
+            "value": "token.fontSizeLG"
+          },
+          {
+            "key": "titleFontSizeSM",
+            "value": "token.fontSize"
+          },
+          {
+            "key": "inkBarColor",
+            "value": "token.colorPrimary"
+          },
+          {
+            "key": "horizontalMargin",
+            "value": "`0 0 ${token.margin}px 0`"
+          },
+          {
+            "key": "horizontalItemGutter",
+            "value": "32"
+          },
+          {
+            "key": "horizontalItemMargin",
+            "value": "``"
+          },
+          {
+            "key": "horizontalItemMarginRTL",
+            "value": "``"
+          },
+          {
+            "key": "horizontalItemPadding",
+            "value": "`${token.paddingSM}px 0`"
+          },
+          {
+            "key": "horizontalItemPaddingSM",
+            "value": "`${token.paddingXS}px 0`"
+          },
+          {
+            "key": "horizontalItemPaddingLG",
+            "value": "`${token.padding}px 0`"
+          },
+          {
+            "key": "verticalItemPadding",
+            "value": "`${token.paddingXS}px ${token.paddingLG}px`"
+          },
+          {
+            "key": "verticalItemMargin",
+            "value": "`${token.margin}px 0 0 0`"
+          },
+          {
+            "key": "itemColor",
+            "value": "token.colorText"
+          },
+          {
+            "key": "itemSelectedColor",
+            "value": "token.colorPrimary"
+          },
+          {
+            "key": "itemHoverColor",
+            "value": "token.colorPrimaryHover"
+          },
+          {
+            "key": "itemActiveColor",
+            "value": "token.colorPrimaryActive"
+          },
+          {
+            "key": "cardGutter",
+            "value": "token.marginXXS / 2"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)",
+          "genTabStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-body-holder",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'auto'"
+          },
+          {
+            "key": "minWidth",
+            "value": "0"
+          },
+          {
+            "key": "minHeight",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-content",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genFocusStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-content-hidden",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-extra-content",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-ink-bar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "background",
+            "value": "token.inkBarColor"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-add",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minWidth",
+            "value": "cardHeight"
+          },
+          {
+            "key": "minHeight",
+            "value": "cardHeight"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${colorBorderSecondary}`"
+          },
+          {
+            "key": "borderRadius",
+            "value": "`${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)} 0 0`"
+          },
+          {
+            "key": "outline",
+            "value": "'none'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "color",
+            "value": "token.colorText"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationSlow} ${token.motionEaseInOut}`"
+          }
+        ],
+        "includes": [
+          "genFocusStyle(token, -3)"
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-add marginLeft",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "cardGutter"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-add:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemActiveColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-add:focus:not(:focus-visible)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemActiveColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-add:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemHoverColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-list",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "transition",
+            "value": "`opacity ${token.motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-more",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "padding",
+            "value": "tabsCardPadding"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "color",
+            "value": "token.colorText"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-more::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "height",
+            "value": "token.calc(token.controlHeightLG).div(8).equal()"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(100%)'"
+          },
+          {
+            "key": "content",
+            "value": "\"''\""
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-more::after left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-more::after right",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-operations",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignSelf",
+            "value": "'stretch'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-operations-hidden",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "visibility",
+            "value": "'hidden'"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flex",
+            "value": "'auto'"
+          },
+          {
+            "key": "alignSelf",
+            "value": "'stretch'"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "whiteSpace",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "transform",
+            "value": "'translate(0)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "zIndex",
+            "value": "1"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "transition",
+            "value": "`opacity ${token.motionDurationSlow}`"
+          },
+          {
+            "key": "content",
+            "value": "\"''\""
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "zIndex",
+            "value": "1"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "transition",
+            "value": "`opacity ${token.motionDurationSlow}`"
+          },
+          {
+            "key": "content",
+            "value": "\"''\""
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-bottom \u003e .ant-tabs-body-holder, \u003e div \u003e .ant-tabs-body-holder",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "order",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "order",
+            "value": "1"
+          },
+          {
+            "key": "marginTop",
+            "value": "margin"
+          },
+          {
+            "key": "marginBottom",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-ink-bar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-ink-bar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "visibility",
+            "value": "'hidden'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "padding",
+            "value": "tabsCardPadding"
+          },
+          {
+            "key": "background",
+            "value": "cardBg"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${colorBorderSecondary}`"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationSlow} ${token.motionEaseInOut}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemSelectedColor"
+          },
+          {
+            "key": "background",
+            "value": "token.colorBgContainer"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab.ant-tabs-tab-focus .ant-tabs-tab-btn:focus-visible",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "outline",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "`0 0 ${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderTopColor",
+            "value": "token.colorBgContainer"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-large \u003e .ant-tabs-nav .ant-tabs-nav-add",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minWidth",
+            "value": "cardHeightLG"
+          },
+          {
+            "key": "minHeight",
+            "value": "cardHeightLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-large \u003e .ant-tabs-nav .ant-tabs-tab",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "cardPaddingLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-left \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab borderRadius",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "`${unit(token.borderRadiusLG)} 0 0 ${unit(token.borderRadiusLG)}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-left \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab-active borderRightColor",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "token.colorBgContainer"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-left, \u0026.ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab + .ant-tabs-tab",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginTop",
+            "value": "unit(cardGutter)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab borderRadius",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "`0 ${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)} 0`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab-active borderLeftColor",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "token.colorBgContainer"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-small \u003e .ant-tabs-nav .ant-tabs-nav-add",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minWidth",
+            "value": "cardHeightSM"
+          },
+          {
+            "key": "minHeight",
+            "value": "cardHeightSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-small \u003e .ant-tabs-nav .ant-tabs-tab",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "cardPaddingSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-small.ant-tabs-bottom \u003e .ant-tabs-nav .ant-tabs-tab",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "`0 0 ${unit(token.borderRadius)} ${unit(token.borderRadius)}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-small.ant-tabs-left \u003e .ant-tabs-nav .ant-tabs-tab borderRadius",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "`${unit(token.borderRadius)} 0 0 ${unit(token.borderRadius)}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-small.ant-tabs-right \u003e .ant-tabs-nav .ant-tabs-tab borderRadius",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "`0 ${unit(token.borderRadius)} ${unit(token.borderRadius)} 0`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-small.ant-tabs-top \u003e .ant-tabs-nav .ant-tabs-tab",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "`${unit(token.borderRadius)} ${unit(token.borderRadius)} 0 0`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-top \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "`${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)} 0 0`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-top \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottomColor",
+            "value": "token.colorBgContainer"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card.ant-tabs-top, \u0026.ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab + .ant-tabs-tab marginLeft",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "unit(cardGutter)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-centered \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap:not([class*='.ant-tabs-nav-wrap-ping']) \u003e .ant-tabs-nav-list",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "-9999"
+          },
+          {
+            "key": "zIndex",
+            "value": "token.zIndexPopup"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown .ant-tabs-dropdown-menu",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "maxHeight",
+            "value": "token.tabsDropdownHeight"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "padding",
+            "value": "`${unit(dropdownEdgeChildVerticalPadding)} 0`"
+          },
+          {
+            "key": "overflowX",
+            "value": "'hidden'"
+          },
+          {
+            "key": "overflowY",
+            "value": "'auto'"
+          },
+          {
+            "key": "listStyleType",
+            "value": "'none'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainer"
+          },
+          {
+            "key": "backgroundClip",
+            "value": "'padding-box'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadiusLG"
+          },
+          {
+            "key": "outline",
+            "value": "'none'"
+          },
+          {
+            "key": "boxShadow",
+            "value": "token.boxShadowSecondary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown .ant-tabs-dropdown-menu textAlign",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "'left'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown .ant-tabs-dropdown-menu-item",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "minWidth",
+            "value": "token.tabsDropdownWidth"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "padding",
+            "value": "`${unit(token.paddingXXS)} ${unit(token.paddingSM)}`"
+          },
+          {
+            "key": "color",
+            "value": "token.colorText"
+          },
+          {
+            "key": "fontWeight",
+            "value": "'normal'"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.fontSize"
+          },
+          {
+            "key": "lineHeight",
+            "value": "token.lineHeight"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationSlow}`"
+          }
+        ],
+        "includes": [
+          "textEllipsis"
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown .ant-tabs-dropdown-menu-item \u003e span",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "1"
+          },
+          {
+            "key": "whiteSpace",
+            "value": "'nowrap'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown .ant-tabs-dropdown-menu-item-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown .ant-tabs-dropdown-menu-item-disabled:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown .ant-tabs-dropdown-menu-item-remove",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "color",
+            "value": "token.colorIcon"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.fontSizeSM"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown .ant-tabs-dropdown-menu-item-remove marginLeft",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "token.marginSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown .ant-tabs-dropdown-menu-item-remove:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemHoverColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown .ant-tabs-dropdown-menu-item:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.controlItemBgHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "-9999"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown-hidden",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown.ant-tabs-slide-down-enter.ant-tabs-slide-down-enter-active.ant-tabs-dropdown-placement-bottomLeft,\n        \u0026.ant-tabs-slide-down-appear.ant-tabs-slide-down-appear-active.ant-tabs-dropdown-placement-bottomLeft,\n        \u0026.ant-tabs-slide-down-enter.ant-tabs-slide-down-enter-active.ant-tabs-dropdown-placement-bottom,\n        \u0026.ant-tabs-slide-down-appear.ant-tabs-slide-down-appear-active.ant-tabs-dropdown-placement-bottom,\n        \u0026.ant-tabs-slide-down-enter.ant-tabs-slide-down-enter-active.ant-tabs-dropdown-placement-bottomRight,\n        \u0026.ant-tabs-slide-down-appear.ant-tabs-slide-down-appear-active.ant-tabs-dropdown-placement-bottomRight",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "animationName",
+            "value": "slideUpIn"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown.ant-tabs-slide-down-leave.ant-tabs-slide-down-leave-active.ant-tabs-dropdown-placement-bottomLeft,\n        \u0026.ant-tabs-slide-down-leave.ant-tabs-slide-down-leave-active.ant-tabs-dropdown-placement-bottom,\n        \u0026.ant-tabs-slide-down-leave.ant-tabs-slide-down-leave-active.ant-tabs-dropdown-placement-bottomRight",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "animationName",
+            "value": "slideUpOut"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown.ant-tabs-slide-up-enter.ant-tabs-slide-up-enter-active.ant-tabs-dropdown-placement-topLeft,\n        \u0026.ant-tabs-slide-up-appear.ant-tabs-slide-up-appear-active.ant-tabs-dropdown-placement-topLeft,\n        \u0026.ant-tabs-slide-up-enter.ant-tabs-slide-up-enter-active.ant-tabs-dropdown-placement-top,\n        \u0026.ant-tabs-slide-up-appear.ant-tabs-slide-up-appear-active.ant-tabs-dropdown-placement-top,\n        \u0026.ant-tabs-slide-up-enter.ant-tabs-slide-up-enter-active.ant-tabs-dropdown-placement-topRight,\n        \u0026.ant-tabs-slide-up-appear.ant-tabs-slide-up-appear-active.ant-tabs-dropdown-placement-topRight",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "animationName",
+            "value": "slideDownIn"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-dropdown.ant-tabs-slide-up-leave.ant-tabs-slide-up-leave-active.ant-tabs-dropdown-placement-topLeft,\n        \u0026.ant-tabs-slide-up-leave.ant-tabs-slide-up-leave-active.ant-tabs-dropdown-placement-top,\n        \u0026.ant-tabs-slide-up-leave.ant-tabs-slide-up-leave-active.ant-tabs-dropdown-placement-topRight",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "animationName",
+            "value": "slideDownOut"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-large \u003e .ant-tabs-nav .ant-tabs-tab",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "horizontalItemPaddingLG"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.titleFontSizeLG"
+          },
+          {
+            "key": "lineHeight",
+            "value": "token.lineHeightLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left \u003e .ant-tabs-body-holder, \u003e div \u003e .ant-tabs-body-holder \u003e .ant-tabs-body \u003e .ant-tabs-content paddingLeft",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "token.paddingLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left \u003e .ant-tabs-body-holder, \u003e div \u003e .ant-tabs-body-holder borderLeft",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${token.colorBorder}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left \u003e .ant-tabs-body-holder, \u003e div \u003e .ant-tabs-body-holder marginLeft",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "unit(calc(token.lineWidth).mul(-1).equal())"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-ink-bar right",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "minWidth",
+            "value": "calc(token.controlHeight).mul(1.25).equal()"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-ink-bar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "token.lineWidthBold"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-ink-bar-animated",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "['height', 'top'].map((prop) =\u003e `${prop} ${motionDurationSlow}`).join(', ')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-list, .ant-tabs-nav-operations",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'1 0 auto'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap.ant-tabs-nav-wrap-ping-bottom::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap.ant-tabs-nav-wrap-ping-top::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap::after left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap::after right",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap::before left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap::before right",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "verticalItemPadding"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab + .ant-tabs-tab",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "verticalItemMargin"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-menu-item .ant-tabs-dropdown-rtl textAlign",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "'right'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-right \u003e .ant-tabs-body-holder, \u003e div \u003e .ant-tabs-body-holder",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "order",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-right \u003e .ant-tabs-body-holder, \u003e div \u003e .ant-tabs-body-holder \u003e .ant-tabs-body \u003e .ant-tabs-content paddingRight",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "token.paddingLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-right \u003e .ant-tabs-body-holder, \u003e div \u003e .ant-tabs-body-holder borderRight",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${token.colorBorder}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-right \u003e .ant-tabs-body-holder, \u003e div \u003e .ant-tabs-body-holder marginRight",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "calc(token.lineWidth).mul(-1).equal()"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "order",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-ink-bar left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-rtl .ant-tabs-nav .ant-tabs-tab .ant-tabs marginLeft",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "token.marginSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-rtl .ant-tabs-nav .ant-tabs-tab .ant-tabs marginRight",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-rtl .ant-tabs-nav .ant-tabs-tab .ant-tabs-tab-remove .ant-tabs",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-rtl .ant-tabs-nav .ant-tabs-tab .ant-tabs-tab-remove marginLeft",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "calc(token.marginXXS).mul(-1).equal()"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-rtl .ant-tabs-nav .ant-tabs-tab .ant-tabs-tab-remove marginRight",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "token.marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-rtl .ant-tabs-nav .ant-tabs-tab .ant-tabs-tab:last-of-type marginLeft",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-rtl .ant-tabs-nav .ant-tabs-tab margin",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "tabsHorizontalItemMarginRTL"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-rtl.ant-tabs-card.ant-tabs-top, \u0026.ant-tabs-card.ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-tab + .ant-tabs-tab marginRight",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "cardGutter"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-rtl.ant-tabs-left \u003e .ant-tabs-body-holder",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "order",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-rtl.ant-tabs-left \u003e .ant-tabs-nav",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "order",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-rtl.ant-tabs-right \u003e .ant-tabs-body-holder",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "order",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-rtl.ant-tabs-right \u003e .ant-tabs-nav",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "order",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-small \u003e .ant-tabs-nav .ant-tabs-tab",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "horizontalItemPaddingSM"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.titleFontSizeSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "WebkitTouchCallout",
+            "value": "'none'"
+          },
+          {
+            "key": "WebkitTapHighlightColor",
+            "value": "'transparent'"
+          },
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "padding",
+            "value": "horizontalItemPadding"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.titleFontSize"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "outline",
+            "value": "'none'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "color",
+            "value": "itemColor"
+          },
+          {
+            "key": "[`\u0026${tabCls}-focus ${tabCls}-btn:focus-visible`]",
+            "value": "genFocusOutline(token)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab + .ant-tabs-tab margin",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "tabsHorizontalItemMargin"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab .ant-tabs-tab-remove .ant-tabs",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab .ant-tabs:not(:last-child) marginRight",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "token.marginSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab-btn",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "outline",
+            "value": "'none'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab-btn .ant-tabs-tab-icon:not(:last-child)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineEnd",
+            "value": "token.marginSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab-btn:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemActiveColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab-btn:focus:not(:focus-visible)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemActiveColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab-remove",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "lineHeight",
+            "value": "1"
+          },
+          {
+            "key": "color",
+            "value": "token.colorIcon"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.fontSizeSM"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "border",
+            "value": "'none'"
+          },
+          {
+            "key": "outline",
+            "value": "'none'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationSlow}`"
+          }
+        ],
+        "includes": [
+          "genFocusStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab-remove marginLeft",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "token.marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab-remove marginRight",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "token.calc(token.marginXXS).mul(-1).equal()"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab-remove:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemActiveColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab-remove:focus:not(:focus-visible)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemActiveColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab-remove:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextHeading"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemSelectedColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab.ant-tabs-tab-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab.ant-tabs-tab-disabled .ant-tabs-tab-btn, \u0026.ant-tabs-tab-disabled .ant-tabs-remove:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab.ant-tabs-tab-disabled .ant-tabs-tab-btn, \u0026.ant-tabs-tab-disabled .ant-tabs-remove:focus",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-tab:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemHoverColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top \u003e .ant-tabs-nav,\n        \u003e div \u003e .ant-tabs-nav .ant-tabs-ink-bar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "bottom",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top \u003e .ant-tabs-nav,\n        \u003e div \u003e .ant-tabs-nav::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "bottom",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top, .ant-tabs-bottom",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top, .ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "horizontalMargin"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top, .ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-ink-bar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "token.lineWidthBold"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top, .ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-ink-bar-animated",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "['width', 'left', 'right']"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top, .ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap.ant-tabs-nav-wrap-ping-left::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top, .ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap.ant-tabs-nav-wrap-ping-right::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top, .ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "width",
+            "value": "token.controlHeight"
+          },
+          {
+            "key": "boxShadow",
+            "value": "token.boxShadowTabsOverflowRight"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top, .ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap::after right",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top, .ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "width",
+            "value": "token.controlHeight"
+          },
+          {
+            "key": "boxShadow",
+            "value": "token.boxShadowTabsOverflowLeft"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top, .ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap::before left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top, .ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "borderBottom",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${colorBorderSecondary}`"
+          },
+          {
+            "key": "content",
+            "value": "\"''\""
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top, .ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav::before left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-top, .ant-tabs-bottom \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav::before right",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap::after",
+        "file": "index.ts",
+        "line": 10,
+        "css": [
+          {
+            "key": "height",
+            "value": "token.controlHeight"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "boxShadow",
+            "value": "token.boxShadowTabsOverflowBottom"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-left, .ant-tabs-right \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav .ant-tabs-nav-wrap::before",
+        "file": "index.ts",
+        "line": 10,
+        "css": [
+          {
+            "key": "height",
+            "value": "token.controlHeight"
+          },
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "boxShadow",
+            "value": "token.boxShadowTabsOverflowTop"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs-card \u003e .ant-tabs-nav, \u003e div \u003e .ant-tabs-nav",
+        "file": "index.ts",
+        "line": 15,
+        "css": [
+          {
+            "key": "[`${componentCls}-tab-focus:has(${componentCls}-tab-btn:focus-visible)`]",
+            "value": "genFocusOutline(\n          token,\n          -3,\n        )"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-switch-appear",
+        "file": "motion.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-switch-appear-active",
+        "file": "motion.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          },
+          {
+            "key": "transition",
+            "value": "`opacity ${motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-switch-appear-start",
+        "file": "motion.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-switch-enter",
+        "file": "motion.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-switch-enter-active",
+        "file": "motion.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          },
+          {
+            "key": "transition",
+            "value": "`opacity ${motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-switch-enter-start",
+        "file": "motion.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-switch-leave",
+        "file": "motion.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "transition",
+            "value": "'none'"
+          },
+          {
+            "key": "inset",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-switch-leave-active",
+        "file": "motion.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "transition",
+            "value": "`opacity ${motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tabs .ant-tabs-switch-leave-start",
+        "file": "motion.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 4
+      },
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 794
+      },
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 1046
+      },
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 1077
+      },
+      {
+        "name": "initSlideMotion",
+        "file": "style/motion.ts",
+        "line": 2
+      },
+      {
+        "name": "initSlideMotion",
+        "file": "style/motion.ts",
+        "line": 42
+      },
+      {
+        "name": "initSlideMotion",
+        "file": "style/motion.ts",
+        "line": 42
+      }
+    ],
+    "files": [
+      "index.ts",
+      "motion.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/animated.test.tsx",
+      "describes": [
+        "Tabs.Animated"
+      ],
+      "cases": [
+        {
+          "title": "boolean: false",
+          "expects": 1
+        },
+        {
+          "title": "boolean: true",
+          "expects": 1
+        },
+        {
+          "title": "config",
+          "expects": 1
+        }
+      ],
+      "expects": 3
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Tabs image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Tabs",
+        "editable-card",
+        "tabPosition",
+        "renderTabBar",
+        "Tabs placement transformation"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "add card",
+          "expects": 1
+        },
+        {
+          "title": "remove card",
+          "expects": 1
+        },
+        {
+          "title": "validateElement",
+          "expects": 1
+        },
+        {
+          "title": "remove card",
+          "expects": 1
+        },
+        {
+          "title": "custom-tab-bar",
+          "expects": 1
+        },
+        {
+          "title": "warning for onNextClick",
+          "expects": 1
+        },
+        {
+          "title": "tabBarGutter should work",
+          "expects": 2
+        },
+        {
+          "title": "deprecated warning",
+          "expects": 2
+        },
+        {
+          "title": "indicator in ConfigProvider should work",
+          "expects": 3
+        },
+        {
+          "title": "warning for indicatorSize",
+          "expects": 1
+        },
+        {
+          "title": "support classnames and styles",
+          "expects": 12
+        },
+        {
+          "title": "%s",
+          "each": true,
+          "expects": 3
+        },
+        {
+          "title": "should support ref",
+          "expects": 3
+        }
+      ],
+      "expects": 32
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Tabs.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "support classnames and styles",
+          "expects": 14
+        },
+        {
+          "title": "support function classNames and styles",
+          "expects": 2
+        },
+        {
+          "title": "should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 16
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 39,
+    "demos": 20,
+    "selectors": 155,
+    "tokens": 33,
+    "test_files": 8,
+    "test_cases": 19,
+    "semantic": 7
+  },
+  "warnings": null
+}

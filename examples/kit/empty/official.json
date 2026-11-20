@@ -1,0 +1,459 @@
+{
+  "component": "empty",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:15",
+  "source_dir": "components/empty",
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义描述内容"
+    },
+    {
+      "name": "image",
+      "type": "ReactNode",
+      "default": "`Empty.PRESENTED_IMAGE_DEFAULT`",
+      "table": "API",
+      "parent": "",
+      "desc": "设置显示图片，为 string 时表示自定义图片地址。"
+    },
+    {
+      "name": "imageStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "图片样式，请使用 `styles.image` 替代"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，设置文本对齐、字体和行高样式"
+    },
+    {
+      "name": "image",
+      "desc": "图标元素，设置高度、透明度、边距和图片样式"
+    },
+    {
+      "name": "description",
+      "desc": "描述元素，设置文本颜色样式"
+    },
+    {
+      "name": "footer",
+      "desc": "底部元素，设置顶部边距和操作按钮样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "config-provider",
+      "file": "demo/config-provider.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customize",
+      "file": "demo/customize.tsx",
+      "has_md": true
+    },
+    {
+      "id": "description",
+      "file": "demo/description.tsx",
+      "has_md": true
+    },
+    {
+      "id": "simple",
+      "file": "demo/simple.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-empty",
+    "tokens": [
+      {
+        "name": "emptyImgCls",
+        "type": "string",
+        "desc": "Class name for empty state image",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "emptyImgHeight",
+        "type": "number | string",
+        "desc": "Height of empty state image",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "emptyImgHeightSM",
+        "type": "number | string",
+        "desc": "Height of small empty state image",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "emptyImgHeightMD",
+        "type": "number | string",
+        "desc": "Height of medium empty state image",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "emptyImgCls",
+        "value": "`${componentCls}-img`"
+      },
+      {
+        "key": "emptyImgHeight",
+        "value": "calc(controlHeightLG).mul(2.5).equal()"
+      },
+      {
+        "key": "emptyImgHeightMD",
+        "value": "controlHeightLG"
+      },
+      {
+        "key": "emptyImgHeightSM",
+        "value": "calc(controlHeightLG).mul(0.875).equal()"
+      }
+    ],
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": ".ant-empty",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInline",
+            "value": "marginXS"
+          },
+          {
+            "key": "fontSize",
+            "value": ""
+          },
+          {
+            "key": "lineHeight",
+            "value": ""
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-empty .ant-empty-description",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDescription"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-empty .ant-empty-footer",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginTop",
+            "value": "margin"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-empty .ant-empty-image",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "token.emptyImgHeight"
+          },
+          {
+            "key": "marginBottom",
+            "value": "marginXS"
+          },
+          {
+            "key": "opacity",
+            "value": "token.opacityImage"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-empty .ant-empty-image img",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "'100%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-empty .ant-empty-image svg",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "maxWidth",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "margin",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-empty-normal",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginBlock",
+            "value": "marginXL"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextDescription"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-empty-normal .ant-empty-description",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDescription"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-empty-normal .ant-empty-image",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "token.emptyImgHeightMD"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-empty-small",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginBlock",
+            "value": "marginXS"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextDescription"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-empty-small .ant-empty-image",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "token.emptyImgHeightSM"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Empty image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Empty"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "image size should change",
+          "expects": 1
+        },
+        {
+          "title": "description can be false",
+          "expects": 1
+        },
+        {
+          "title": "should render in RTL direction",
+          "expects": 1
+        },
+        {
+          "title": "dark mode compatible",
+          "expects": 2
+        },
+        {
+          "title": "CSS variables compatible",
+          "expects": 2
+        },
+        {
+          "title": "PRESENTED_IMAGE_SIMPLE CSS variables compatible",
+          "expects": 2
+        },
+        {
+          "title": "PRESENTED_IMAGE_SIMPLE should render default description when locale description is empty",
+          "expects": 1
+        },
+        {
+          "title": "PRESENTED_IMAGE_SIMPLE should render default description when locale is missing",
+          "expects": 1
+        },
+        {
+          "title": "Default image should render default description when locale description is empty",
+          "expects": 1
+        },
+        {
+          "title": "should apply custom styles to Empty",
+          "expects": 8
+        },
+        {
+          "title": "support ConfigProvider image",
+          "expects": 1
+        }
+      ],
+      "expects": 21
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Empty.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "should apply dynamic classNames and styles from props function",
+          "expects": 4
+        },
+        {
+          "title": "should apply object classNames and styles",
+          "expects": 2
+        },
+        {
+          "title": "should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 6
+    }
+  ],
+  "locale": {
+    "uses": true,
+    "files": [
+      "empty.tsx",
+      "index.tsx",
+      "simple.tsx"
+    ]
+  },
+  "counts": {
+    "api": 5,
+    "demos": 7,
+    "selectors": 11,
+    "tokens": 4,
+    "test_files": 7,
+    "test_cases": 14,
+    "semantic": 4
+  },
+  "warnings": null
+}

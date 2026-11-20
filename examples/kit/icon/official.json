@@ -1,0 +1,154 @@
+{
+  "component": "icon",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:15",
+  "source_dir": "components/icon",
+  "api": [
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "通用图标",
+      "parent": "通用图标",
+      "desc": "设置图标的样式名"
+    },
+    {
+      "name": "rotate",
+      "type": "number",
+      "default": "-",
+      "table": "通用图标",
+      "parent": "通用图标",
+      "desc": "图标旋转角度（IE9 无效）"
+    },
+    {
+      "name": "spin",
+      "type": "boolean",
+      "default": "false",
+      "table": "通用图标",
+      "parent": "通用图标",
+      "desc": "是否有旋转动画"
+    },
+    {
+      "name": "style",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "通用图标",
+      "parent": "通用图标",
+      "desc": "设置图标的样式，例如 `fontSize` 和 `color`"
+    },
+    {
+      "name": "twoToneColor",
+      "type": "string | \\[string, string]",
+      "default": "-",
+      "table": "通用图标",
+      "parent": "通用图标",
+      "desc": "仅适用双色图标。设置双色图标的主要颜色，或主要颜色和次要颜色"
+    },
+    {
+      "name": "component",
+      "type": "ComponentType\u0026lt;CustomIconComponentProps\u003e",
+      "default": "-",
+      "table": "自定义 Icon",
+      "parent": "自定义 icon",
+      "desc": "控制如何渲染图标，通常是一个渲染根标签为 `\u003csvg\u003e` 的 React 组件"
+    },
+    {
+      "name": "rotate",
+      "type": "number",
+      "default": "-",
+      "table": "自定义 Icon",
+      "parent": "自定义 icon",
+      "desc": "图标旋转角度（IE9 无效）"
+    },
+    {
+      "name": "spin",
+      "type": "boolean",
+      "default": "false",
+      "table": "自定义 Icon",
+      "parent": "自定义 icon",
+      "desc": "是否有旋转动画"
+    },
+    {
+      "name": "style",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "自定义 Icon",
+      "parent": "自定义 icon",
+      "desc": "设置图标的样式，例如 `fontSize` 和 `color`"
+    },
+    {
+      "name": "extraCommonProps",
+      "type": "{ \\[key: string]: any }",
+      "default": "{}",
+      "table": "自定义 font 图标",
+      "parent": "自定义 font 图标",
+      "desc": "给所有的 `svg` 图标 `\u003cIcon /\u003e` 组件设置额外的属性"
+    },
+    {
+      "name": "scriptUrl",
+      "type": "string | string\\[]",
+      "default": "-",
+      "table": "自定义 font 图标",
+      "parent": "自定义 font 图标",
+      "desc": "[iconfont.cn](https://iconfont.cn/) 项目在线生成的 js 地址，`@ant-design/icons@4.1.0` 之后支持 `string[]` 类型"
+    }
+  ],
+  "semantic": null,
+  "demos": [
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom",
+      "file": "demo/custom.tsx",
+      "has_md": true
+    },
+    {
+      "id": "iconfont",
+      "file": "demo/iconfont.tsx",
+      "has_md": true
+    },
+    {
+      "id": "scriptUrl",
+      "file": "demo/scriptUrl.tsx",
+      "has_md": true
+    },
+    {
+      "id": "two-tone",
+      "file": "demo/two-tone.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": "",
+    "tokens": null,
+    "token_defaults": null,
+    "merged_tokens": null,
+    "unitless": null,
+    "style_fns": null,
+    "selectors": null,
+    "motion": null,
+    "files": null
+  },
+  "tests": null,
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 11,
+    "demos": 5,
+    "selectors": 0,
+    "tokens": 0,
+    "test_files": 0,
+    "test_cases": 0,
+    "semantic": 0
+  },
+  "warnings": [
+    "semantic: no demo/_semantic.tsx",
+    "style: style/ unreadable",
+    "tests: __tests__/ unreadable"
+  ]
+}

@@ -1,0 +1,1836 @@
+{
+  "component": "drawer",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:15",
+  "source_dir": "components/drawer",
+  "api": [
+    {
+      "name": "afterOpenChange",
+      "type": "function(open)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "切换抽屉时动画结束后的回调"
+    },
+    {
+      "name": "bodyStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉内容区域样式，请使用 `styles.body` 替代"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "Drawer 容器外层 className 设置，如果需要设置最外层，请使用 rootClassName"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义 Drawer 组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "closable",
+      "type": "boolean | { closeIcon?: React.ReactNode; disabled?: boolean; placement?: 'start' | 'end' }",
+      "default": "true",
+      "since": "placement: 5.28.0",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示关闭按钮。可通过 `placement` 配置其位置"
+    },
+    {
+      "name": "contentWrapperStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉包裹层样式，请使用 `styles.wrapper` 替代"
+    },
+    {
+      "name": "destroyOnClose",
+      "type": "boolean",
+      "default": "false",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "关闭时销毁 Drawer 里的子元素"
+    },
+    {
+      "name": "destroyInactivePanel",
+      "type": "boolean",
+      "default": "false",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "关闭时销毁 Drawer 里的子元素，请使用 `destroyOnHidden` 替代"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.25.0",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭时销毁 Drawer 里的子元素"
+    },
+    {
+      "name": "drawerStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉面板样式，请使用 `styles.section` 替代"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "4.17.0",
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉右上角的操作区域"
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉的页脚"
+    },
+    {
+      "name": "footerStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉底部样式，请使用 `styles.footer` 替代"
+    },
+    {
+      "name": "forceRender",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "预渲染 Drawer 内元素"
+    },
+    {
+      "name": "focusable",
+      "type": "`{ trap?: boolean, focusTriggerAfterClose?: boolean }`",
+      "default": "-",
+      "since": "6.2.0",
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉内焦点管理的配置"
+    },
+    {
+      "name": "getContainer",
+      "type": "HTMLElement | () =\u003e HTMLElement | Selectors | false",
+      "default": "body",
+      "table": "API",
+      "parent": "",
+      "desc": "指定 Drawer 挂载的节点，**并在容器内展现**，`false` 为挂载在当前位置"
+    },
+    {
+      "name": "headerStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉头部的样式，请使用 `styles.header` 替换"
+    },
+    {
+      "name": "height",
+      "type": "string | number",
+      "default": "378",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "高度，在 `placement` 为 `top` 或 `bottom` 时使用，请使用 `size` 替换"
+    },
+    {
+      "name": "keyboard",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否支持键盘 esc 关闭"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.17.0",
+      "table": "API",
+      "parent": "",
+      "desc": "显示骨架屏"
+    },
+    {
+      "name": "mask",
+      "type": "boolean | `{ enabled?: boolean, blur?: boolean, closable?: boolean }`",
+      "default": "true",
+      "since": "mask.closable: 6.3.0",
+      "table": "API",
+      "parent": "",
+      "desc": "遮罩效果"
+    },
+    {
+      "name": "maskClosable",
+      "type": "boolean",
+      "default": "true",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "点击蒙层是否允许关闭"
+    },
+    {
+      "name": "maskStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉遮罩样式，请使用 `styles.mask` 替代"
+    },
+    {
+      "name": "maxSize",
+      "type": "number",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "API",
+      "parent": "",
+      "desc": "可拖拽的最大尺寸（宽度或高度，取决于 `placement`）"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "Drawer 是否可见"
+    },
+    {
+      "name": "placement",
+      "type": "`top` | `right` | `bottom` | `left`",
+      "default": "`right`",
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉的方向"
+    },
+    {
+      "name": "push",
+      "type": "boolean | { distance: string | number }",
+      "default": "{ distance: 180 }",
+      "since": "4.5.0+",
+      "table": "API",
+      "parent": "",
+      "desc": "用于设置多层 Drawer 的推动行为"
+    },
+    {
+      "name": "resizable",
+      "type": "boolean | [ResizableConfig](#resizableconfig)",
+      "default": "-",
+      "since": "boolean: 6.1.0",
+      "table": "API",
+      "parent": "",
+      "desc": "是否启用拖拽改变尺寸"
+    },
+    {
+      "name": "rootStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "可用于设置 Drawer 最外层容器的样式，和 `style` 的区别是作用节点包括 `mask`"
+    },
+    {
+      "name": "size",
+      "type": "'default' | 'large' | number | string",
+      "default": "'default'",
+      "since": "4.17.0, string: 6.2.0",
+      "table": "API",
+      "parent": "",
+      "desc": "预设抽屉宽度（或高度），default `378px` 和 large `736px`，或自定义数字"
+    },
+    {
+      "name": "style",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "Drawer 面板的样式，如需仅配置 body 部分，请使用 `styles.body`"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义 Drawer 组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "标题"
+    },
+    {
+      "name": "width",
+      "type": "string | number",
+      "default": "378",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "宽度，请使用 `size` 替换"
+    },
+    {
+      "name": "zIndex",
+      "type": "number",
+      "default": "1000",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 Drawer 的 `z-index`"
+    },
+    {
+      "name": "onClose",
+      "type": "function(e)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击遮罩层或左上角叉或取消按钮的回调"
+    },
+    {
+      "name": "drawerRender",
+      "type": "(node: ReactNode) =\u003e ReactNode",
+      "default": "-",
+      "since": "5.18.0",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义渲染抽屉"
+    },
+    {
+      "name": "onResizeStart",
+      "type": "() =\u003e void",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "ResizableConfig",
+      "parent": "resizableconfig",
+      "desc": "开始拖拽调整大小时的回调"
+    },
+    {
+      "name": "onResize",
+      "type": "(size: number) =\u003e void",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "ResizableConfig",
+      "parent": "resizableconfig",
+      "desc": "拖拽调整大小时的回调"
+    },
+    {
+      "name": "onResizeEnd",
+      "type": "() =\u003e void",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "ResizableConfig",
+      "parent": "resizableconfig",
+      "desc": "结束拖拽调整大小时的回调"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，包含固定定位、层级控制、指针事件、颜色等抽屉容器的基础样式和布局控制"
+    },
+    {
+      "name": "mask",
+      "desc": "遮罩层元素，包含绝对定位、层级、背景色、指针事件等遮罩层的样式和交互控制"
+    },
+    {
+      "name": "section",
+      "desc": "Drawer 容器元素，包含flex布局、宽高、溢出控制、背景色、指针事件等抽屉主体的样式"
+    },
+    {
+      "name": "header",
+      "desc": "头部元素，包含flex布局、对齐方式、内边距、字体大小、行高、下边框等头部区域的样式"
+    },
+    {
+      "name": "title",
+      "desc": "标题元素，包含flex占比、外边距、字体权重、字体大小、行高等标题文字的样式"
+    },
+    {
+      "name": "extra",
+      "desc": "额外元素，包含flex固定布局等额外操作内容的样式控制"
+    },
+    {
+      "name": "body",
+      "desc": "内容元素，包含flex占比、最小尺寸、内边距、溢出滚动等内容区域的展示和布局样式"
+    },
+    {
+      "name": "footer",
+      "desc": "底部元素，包含flex收缩、内边距、上边框等底部操作区域的样式"
+    },
+    {
+      "name": "dragger",
+      "desc": "拖拽元素，用于调整抽屉大小的拖拽手柄，包含绝对定位、背景透明、指针事件控制、hover状态样式、拖拽状态样式等"
+    },
+    {
+      "name": "close",
+      "desc": "关闭按钮元素，包含按钮的基础样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic-right",
+      "file": "demo/basic-right.tsx",
+      "has_md": true
+    },
+    {
+      "id": "closable-placement",
+      "file": "demo/closable-placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "config-provider",
+      "file": "demo/config-provider.tsx",
+      "has_md": true
+    },
+    {
+      "id": "extra",
+      "file": "demo/extra.tsx",
+      "has_md": true
+    },
+    {
+      "id": "form-in-drawer",
+      "file": "demo/form-in-drawer.tsx",
+      "has_md": true
+    },
+    {
+      "id": "loading",
+      "file": "demo/loading.tsx",
+      "has_md": true
+    },
+    {
+      "id": "mask",
+      "file": "demo/mask.tsx",
+      "has_md": true
+    },
+    {
+      "id": "multi-level-drawer",
+      "file": "demo/multi-level-drawer.tsx",
+      "has_md": true
+    },
+    {
+      "id": "no-mask",
+      "file": "demo/no-mask.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-in-current",
+      "file": "demo/render-in-current.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "resizable",
+      "file": "demo/resizable.tsx",
+      "has_md": true
+    },
+    {
+      "id": "scroll-debug",
+      "file": "demo/scroll-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "user-profile",
+      "file": "demo/user-profile.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-drawer",
+    "tokens": [
+      {
+        "name": "zIndexPopup",
+        "type": "number",
+        "desc": "z-index of drawer",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "footerPaddingBlock",
+        "type": "number",
+        "desc": "Vertical padding of footer",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "footerPaddingInline",
+        "type": "number",
+        "desc": "Horizontal padding of footer",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "draggerSize",
+        "type": "number",
+        "desc": "Size of resize handle",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": [
+      {
+        "key": "zIndexPopup",
+        "value": "token.zIndexPopupBase"
+      },
+      {
+        "key": "footerPaddingBlock",
+        "value": "token.paddingXS"
+      },
+      {
+        "key": "footerPaddingInline",
+        "value": "token.padding"
+      },
+      {
+        "key": "draggerSize",
+        "value": "4"
+      }
+    ],
+    "merged_tokens": null,
+    "unitless": null,
+    "style_fns": [
+      "genDrawerStyle",
+      "genMotionStyle"
+    ],
+    "selectors": [
+      {
+        "selector": ".ant-drawer",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'fixed'"
+          },
+          {
+            "key": "inset",
+            "value": "0"
+          },
+          {
+            "key": "zIndex",
+            "value": "zIndexPopup"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          },
+          {
+            "key": "color",
+            "value": "colorText"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "1"
+          },
+          {
+            "key": "minWidth",
+            "value": "0"
+          },
+          {
+            "key": "minHeight",
+            "value": "0"
+          },
+          {
+            "key": "padding",
+            "value": "paddingLG"
+          },
+          {
+            "key": "overflow",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-body .ant-drawer-body-skeleton",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-close",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          },
+          {
+            "key": "width",
+            "value": "calc(fontSizeLG).add(paddingXS).equal()"
+          },
+          {
+            "key": "height",
+            "value": "calc(fontSizeLG).add(paddingXS).equal()"
+          },
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusSM"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "color",
+            "value": "colorIcon"
+          },
+          {
+            "key": "fontWeight",
+            "value": "fontWeightStrong"
+          },
+          {
+            "key": "fontSize",
+            "value": "fontSizeLG"
+          },
+          {
+            "key": "fontStyle",
+            "value": "'normal'"
+          },
+          {
+            "key": "lineHeight",
+            "value": "1"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "textTransform",
+            "value": "'none'"
+          },
+          {
+            "key": "textDecoration",
+            "value": "'none'"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${motionDurationMid}`"
+          },
+          {
+            "key": "textRendering",
+            "value": "'auto'"
+          }
+        ],
+        "includes": [
+          "genFocusStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-close.ant-drawer-close-end",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-close:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "colorBgTextActive"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-close:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorIconHover"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "colorBgTextHover"
+          },
+          {
+            "key": "textDecoration",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-close:not(.ant-drawer-close-end)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineEnd",
+            "value": "marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-content-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "zIndex",
+            "value": "zIndexPopup"
+          },
+          {
+            "key": "maxWidth",
+            "value": "'100vw'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-content-wrapper-dragging",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "userSelect",
+            "value": "'none'"
+          },
+          {
+            "key": "transition",
+            "value": "'none'"
+          },
+          {
+            "key": "willChange",
+            "value": "'width, height'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-content-wrapper-dragging .ant-drawer-content",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-content-wrapper-dragging .ant-drawer-section",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-content-wrapper-hidden",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-extra",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-footer",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flexShrink",
+            "value": "0"
+          },
+          {
+            "key": "padding",
+            "value": "`${unit(footerPaddingBlock)} ${unit(footerPaddingInline)}`"
+          },
+          {
+            "key": "borderTop",
+            "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-header",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flex",
+            "value": "0"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "padding",
+            "value": "`${unit(padding)} ${unit(paddingLG)}`"
+          },
+          {
+            "key": "fontSize",
+            "value": "fontSizeLG"
+          },
+          {
+            "key": "lineHeight",
+            "value": "lineHeightLG"
+          },
+          {
+            "key": "borderBottom",
+            "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-header-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flex",
+            "value": "1"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "minWidth",
+            "value": "0"
+          },
+          {
+            "key": "minHeight",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-mask",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "inset",
+            "value": "0"
+          },
+          {
+            "key": "zIndex",
+            "value": "zIndexPopup"
+          },
+          {
+            "key": "background",
+            "value": "colorBgMask"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-mask.ant-drawer-mask-blur",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backdropFilter",
+            "value": "'blur(4px)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-resizable-dragger",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "zIndex",
+            "value": "1"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          },
+          {
+            "key": "userSelect",
+            "value": "'none'"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-resizable-dragger-bottom",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInline",
+            "value": "0"
+          },
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "height",
+            "value": "draggerSize"
+          },
+          {
+            "key": "cursor",
+            "value": "'row-resize'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-resizable-dragger-dragging",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorPrimary"
+          },
+          {
+            "key": "opacity",
+            "value": "0.3"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-resizable-dragger-left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "width",
+            "value": "draggerSize"
+          },
+          {
+            "key": "cursor",
+            "value": "'col-resize'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-resizable-dragger-left right",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-resizable-dragger-right",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "width",
+            "value": "draggerSize"
+          },
+          {
+            "key": "cursor",
+            "value": "'col-resize'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-resizable-dragger-right left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-resizable-dragger-top",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInline",
+            "value": "0"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "height",
+            "value": "draggerSize"
+          },
+          {
+            "key": "cursor",
+            "value": "'row-resize'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-resizable-dragger:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorPrimary"
+          },
+          {
+            "key": "opacity",
+            "value": "0.2"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-section",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "overflow",
+            "value": "'auto'"
+          },
+          {
+            "key": "background",
+            "value": "colorBgElevated"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer .ant-drawer-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "1"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "fontWeight",
+            "value": "token.fontWeightStrong"
+          },
+          {
+            "key": "fontSize",
+            "value": "fontSizeLG"
+          },
+          {
+            "key": "lineHeight",
+            "value": "lineHeightLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer-bottom \u003e .ant-drawer-content-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "insetInline",
+            "value": "0"
+          },
+          {
+            "key": "boxShadow",
+            "value": "token.boxShadowDrawerDown"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer-inline",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer-left \u003e .ant-drawer-content-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "boxShadow",
+            "value": "token.boxShadowDrawerLeft"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer-left \u003e .ant-drawer-content-wrapper left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer-pure",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "background",
+            "value": "colorBgElevated"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer-pure.ant-drawer-bottom",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxShadow",
+            "value": "token.boxShadowDrawerDown"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer-pure.ant-drawer-left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxShadow",
+            "value": "token.boxShadowDrawerLeft"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer-pure.ant-drawer-right",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxShadow",
+            "value": "token.boxShadowDrawerRight"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer-pure.ant-drawer-top",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxShadow",
+            "value": "token.boxShadowDrawerUp"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer-right \u003e .ant-drawer-content-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "boxShadow",
+            "value": "token.boxShadowDrawerRight"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer-right \u003e .ant-drawer-content-wrapper right",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-drawer-top \u003e .ant-drawer-content-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "insetInline",
+            "value": "0"
+          },
+          {
+            "key": "boxShadow",
+            "value": "token.boxShadowDrawerUp"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "motion.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "left",
+            "value": "`translateX(-${value})`"
+          },
+          {
+            "key": "right",
+            "value": "`translateX(${value})`"
+          },
+          {
+            "key": "top",
+            "value": "`translateY(-${value})`"
+          },
+          {
+            "key": "bottom",
+            "value": "`translateY(${value})`"
+          },
+          {
+            "key": "[`\u0026-${direction}`]",
+            "value": "getPanelMotionStyles(direction as Direction, motionDurationSlow)"
+          }
+        ],
+        "includes": [
+          "obj"
+        ]
+      },
+      {
+        "selector": ".ant-drawer",
+        "file": "motion.ts",
+        "line": 3,
+        "css": [
+          {
+            "key": "[`${componentCls}-mask-motion`]",
+            "value": "getFadeStyle(0, motionDurationSlow)"
+          },
+          {
+            "key": "[`${componentCls}-panel-motion`]",
+            "value": "['left', 'right', 'top', 'bottom'].reduce(\n        (obj, direction) =\u003e {\n          return {\n            ...obj,\n            [`\u0026-${direction}`]: getPanelMotionStyles(direction as Direction, motionDurationSlow),\n          };\n        },\n        {},\n      )"
+          }
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 4
+      },
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 227
+      }
+    ],
+    "files": [
+      "index.ts",
+      "motion.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/Drawer.test.tsx",
+      "describes": [
+        "Drawer",
+        "Drawer loading",
+        "style migrate",
+        "Drawer mask blur className"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "render correctly",
+          "expects": 1
+        },
+        {
+          "title": "render correctly with size default",
+          "expects": 1
+        },
+        {
+          "title": "render correctly with size large",
+          "expects": 1
+        },
+        {
+          "title": "render correctly with size string",
+          "expects": 2
+        },
+        {
+          "title": "getContainer return undefined",
+          "expects": 2
+        },
+        {
+          "title": "render top drawer",
+          "expects": 1
+        },
+        {
+          "title": "have a title",
+          "expects": 1
+        },
+        {
+          "title": "closable is false",
+          "expects": 1
+        },
+        {
+          "title": "destroyOnHidden is true",
+          "expects": 1
+        },
+        {
+          "title": "className is test_drawer",
+          "expects": 1
+        },
+        {
+          "title": "style/drawerStyle/headerStyle/bodyStyle should work",
+          "expects": 1
+        },
+        {
+          "title": "have a footer",
+          "expects": 1
+        },
+        {
+          "title": "forceRender works",
+          "expects": 2
+        },
+        {
+          "title": "have a spinner",
+          "expects": 1
+        },
+        {
+          "title": "have a custom loading",
+          "expects": 1
+        },
+        {
+          "title": "support closeIcon",
+          "expects": 1
+        },
+        {
+          "title": "support closable placement",
+          "expects": 1
+        },
+        {
+          "title": "ConfigProvider should not warning",
+          "expects": 1
+        },
+        {
+          "title": "zIndex should work",
+          "expects": 1
+        },
+        {
+          "title": "not warning with getContainer",
+          "expects": 1
+        },
+        {
+          "title": "not warning with getContainer false",
+          "expects": 1
+        },
+        {
+          "title": "warning with getContainer \u0026 style",
+          "expects": 1
+        },
+        {
+          "title": "warning with deprecated width prop",
+          "expects": 1
+        },
+        {
+          "title": "warning with deprecated height prop",
+          "expects": 1
+        },
+        {
+          "title": "should hide close button when closeIcon is null or false",
+          "expects": 11
+        },
+        {
+          "title": "match between styles and deprecated style prop",
+          "expects": 5
+        },
+        {
+          "title": "should support aria-* and closeIcon by closable",
+          "expects": 3
+        },
+        {
+          "title": "drawerRender",
+          "expects": 1
+        },
+        {
+          "title": "focusable default config should pass to classNames",
+          "expects": 1
+        },
+        {
+          "title": "should support focusable global config",
+          "expects": 1
+        },
+        {
+          "title": "should prefer focusable prop over global config",
+          "expects": 1
+        },
+        {
+          "title": "drawerMask = %s configMask = %s ,mask blur = %s",
+          "each": true,
+          "expects": 4
+        },
+        {
+          "title": "should support closable placement with start",
+          "expects": 4
+        },
+        {
+          "title": "should support closable placement with end",
+          "expects": 3
+        },
+        {
+          "title": "should have aria-labelledby on drawer content when title is provided",
+          "expects": 3
+        },
+        {
+          "title": "should support closable placement config from ConfigProvider",
+          "expects": 6
+        }
+      ],
+      "expects": 70
+    },
+    {
+      "name": "__tests__/DrawerEvent.test.tsx",
+      "describes": [
+        "Drawer"
+      ],
+      "cases": [
+        {
+          "title": "render correctly",
+          "expects": 3
+        },
+        {
+          "title": "mask trigger onClose",
+          "expects": 1
+        },
+        {
+          "title": "close button trigger onClose",
+          "expects": 1
+        },
+        {
+          "title": "maskClosable no trigger onClose",
+          "expects": 1
+        },
+        {
+          "title": "mask.closable no trigger onClose",
+          "expects": 1
+        },
+        {
+          "title": "mask.closable no trigger onClose by ConfigProvider's drawer config",
+          "expects": 1
+        },
+        {
+          "title": "mask.closable no trigger onClose when maskClosable is false and ConfigProvider's drawer config is true",
+          "expects": 1
+        },
+        {
+          "title": "mask.closable trigger onClose when maskClosable is true and ConfigProvider's drawer config is false",
+          "expects": 1
+        },
+        {
+          "title": "dom should be removed after close when destroyOnHidden is true",
+          "expects": 2
+        },
+        {
+          "title": "dom should be existed after close when destroyOnHidden is false",
+          "expects": 2
+        },
+        {
+          "title": "dom should be existed after close twice when getContainer is false",
+          "expects": 5
+        },
+        {
+          "title": "test afterOpenChange",
+          "expects": 1
+        },
+        {
+          "title": "should support children ref",
+          "expects": 2
+        }
+      ],
+      "expects": 22
+    },
+    {
+      "name": "__tests__/MultiDrawer.test.tsx",
+      "describes": [
+        "Drawer"
+      ],
+      "cases": [
+        {
+          "title": "render right MultiDrawer",
+          "expects": 2
+        },
+        {
+          "title": "render left MultiDrawer",
+          "expects": 3
+        },
+        {
+          "title": "render top MultiDrawer",
+          "expects": 2
+        },
+        {
+          "title": "render MultiDrawer is child in unmount",
+          "expects": 3
+        },
+        {
+          "title": "custom MultiDrawer push distance",
+          "expects": 1
+        },
+        {
+          "title": "custom MultiDrawer push with true",
+          "expects": 1
+        },
+        {
+          "title": "custom MultiDrawer push with false",
+          "expects": 1
+        }
+      ],
+      "expects": 13
+    },
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.tsx",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Drawer image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Drawer.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "should apply custom classnames \u0026 styles to Drawer",
+          "expects": 18
+        },
+        {
+          "title": "should apply custom classnames \u0026 styles function to Drawer",
+          "expects": 36
+        },
+        {
+          "title": "warning with both deprecated classNames.content and styles.content props",
+          "expects": 1
+        }
+      ],
+      "expects": 55
+    },
+    {
+      "name": "__tests__/type.test.tsx",
+      "describes": [
+        "Drawer.typescript"
+      ],
+      "cases": [
+        {
+          "title": "Drawer",
+          "expects": 1
+        },
+        {
+          "title": "deprecated style props",
+          "expects": 1
+        },
+        {
+          "title": "style and styles props",
+          "expects": 1
+        }
+      ],
+      "expects": 3
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 40,
+    "demos": 19,
+    "selectors": 45,
+    "tokens": 4,
+    "test_files": 10,
+    "test_cases": 62,
+    "semantic": 10
+  },
+  "warnings": null
+}

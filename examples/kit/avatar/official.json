@@ -1,0 +1,658 @@
+{
+  "component": "avatar",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:15",
+  "source_dir": "components/avatar",
+  "api": [
+    {
+      "name": "alt",
+      "type": "string",
+      "default": "-",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "图像无法显示时的替代文本"
+    },
+    {
+      "name": "gap",
+      "type": "number",
+      "default": "4",
+      "since": "4.3.0",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "字符类型距离左右两侧边界单位像素"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "设置头像的自定义图标"
+    },
+    {
+      "name": "shape",
+      "type": "`circle` | `square`",
+      "default": "`circle`",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "指定头像的形状"
+    },
+    {
+      "name": "size",
+      "type": "number | `large` | `medium` | `small` | { xs: number, sm: number, ...}",
+      "default": "`medium`",
+      "since": "4.7.0",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "设置头像的大小"
+    },
+    {
+      "name": "src",
+      "type": "string | ReactNode",
+      "default": "-",
+      "since": "ReactNode: 4.8.0",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "图片类头像的资源地址或者图片元素"
+    },
+    {
+      "name": "srcSet",
+      "type": "string",
+      "default": "-",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "设置图片类头像响应式资源地址"
+    },
+    {
+      "name": "draggable",
+      "type": "boolean | `'true'` | `'false'`",
+      "default": "true",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "图片是否允许拖动"
+    },
+    {
+      "name": "crossOrigin",
+      "type": "`'anonymous'` | `'use-credentials'` | `''`",
+      "default": "-",
+      "since": "4.17.0",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "CORS 属性设置"
+    },
+    {
+      "name": "onError",
+      "type": "() =\u003e boolean",
+      "default": "-",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "图片加载失败的事件，返回 false 会关闭组件默认的 fallback 行为"
+    },
+    {
+      "name": "max",
+      "type": "`{ count?: number; style?: CSSProperties; popover?: PopoverProps }`",
+      "default": "-",
+      "since": "5.18.0",
+      "table": "Avatar.Group \u003cBadge\u003e4.5.0+\u003c/Badge\u003e",
+      "parent": "avatar.group \u003cbadge\u003e4.5.0+\u003c/badge\u003e",
+      "desc": "设置最多显示相关配置"
+    },
+    {
+      "name": "maxCount",
+      "type": "number",
+      "default": "-",
+      "deprecated": true,
+      "table": "Avatar.Group \u003cBadge\u003e4.5.0+\u003c/Badge\u003e",
+      "parent": "avatar.group \u003cbadge\u003e4.5.0+\u003c/badge\u003e",
+      "desc": "已废弃，请使用 `max={{ count: number }}`"
+    },
+    {
+      "name": "maxPopoverPlacement",
+      "type": "`top` | `bottom`",
+      "default": "`top`",
+      "deprecated": true,
+      "table": "Avatar.Group \u003cBadge\u003e4.5.0+\u003c/Badge\u003e",
+      "parent": "avatar.group \u003cbadge\u003e4.5.0+\u003c/badge\u003e",
+      "desc": "已废弃，请使用 `max={{ popover: PopoverProps }}`"
+    },
+    {
+      "name": "maxPopoverTrigger",
+      "type": "`hover` | `focus` | `click`",
+      "default": "`hover`",
+      "deprecated": true,
+      "table": "Avatar.Group \u003cBadge\u003e4.5.0+\u003c/Badge\u003e",
+      "parent": "avatar.group \u003cbadge\u003e4.5.0+\u003c/badge\u003e",
+      "desc": "已废弃，请使用 `max={{ popover: PopoverProps }}`"
+    },
+    {
+      "name": "maxStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "deprecated": true,
+      "table": "Avatar.Group \u003cBadge\u003e4.5.0+\u003c/Badge\u003e",
+      "parent": "avatar.group \u003cbadge\u003e4.5.0+\u003c/badge\u003e",
+      "desc": "已废弃，请使用 `max={{ style: CSSProperties }}`"
+    },
+    {
+      "name": "size",
+      "type": "number | `large` | `medium` | `small` | { xs: number, sm: number, ...}",
+      "default": "`medium`",
+      "since": "4.8.0",
+      "table": "Avatar.Group \u003cBadge\u003e4.5.0+\u003c/Badge\u003e",
+      "parent": "avatar.group \u003cbadge\u003e4.5.0+\u003c/badge\u003e",
+      "desc": "设置头像的大小"
+    },
+    {
+      "name": "shape",
+      "type": "`circle` | `square`",
+      "default": "`circle`",
+      "since": "5.8.0",
+      "table": "Avatar.Group \u003cBadge\u003e4.5.0+\u003c/Badge\u003e",
+      "parent": "avatar.group \u003cbadge\u003e4.5.0+\u003c/badge\u003e",
+      "desc": "设置头像的形状"
+    }
+  ],
+  "semantic": null,
+  "demos": [
+    {
+      "id": "badge",
+      "file": "demo/badge.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic",
+      "file": "demo/dynamic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fallback",
+      "file": "demo/fallback.tsx",
+      "has_md": true
+    },
+    {
+      "id": "group",
+      "file": "demo/group.tsx",
+      "has_md": true
+    },
+    {
+      "id": "responsive",
+      "file": "demo/responsive.tsx",
+      "has_md": true
+    },
+    {
+      "id": "toggle-debug",
+      "file": "demo/toggle-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "type",
+      "file": "demo/type.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-avatar",
+    "tokens": [
+      {
+        "name": "containerSize",
+        "type": "number",
+        "desc": "Size of Avatar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "containerSizeLG",
+        "type": "number",
+        "desc": "Size of large Avatar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "containerSizeSM",
+        "type": "number",
+        "desc": "Size of small Avatar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "textFontSize",
+        "type": "number",
+        "desc": "Font size of Avatar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "textFontSizeLG",
+        "type": "number",
+        "desc": "Font size of large Avatar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "textFontSizeSM",
+        "type": "number",
+        "desc": "Font size of small Avatar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "iconFontSize",
+        "type": "number",
+        "desc": "Font size of Avatar icon",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "iconFontSizeLG",
+        "type": "number | string",
+        "desc": "Font size of large Avatar icon",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "iconFontSizeSM",
+        "type": "number",
+        "desc": "Font size of small Avatar icon",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "groupSpace",
+        "type": "number",
+        "desc": "Spacing between avatars in a group",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "groupOverlapping",
+        "type": "number",
+        "desc": "Overlapping of avatars in a group",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "groupBorderColor",
+        "type": "string",
+        "desc": "Border color of avatars in a group",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "avatarBg",
+        "value": "colorTextPlaceholder"
+      },
+      {
+        "key": "avatarColor",
+        "value": "colorTextLightSolid"
+      }
+    ],
+    "unitless": null,
+    "style_fns": [
+      "genBaseStyle",
+      "genGroupStyle"
+    ],
+    "selectors": [
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "containerSize",
+            "value": "controlHeight"
+          },
+          {
+            "key": "containerSizeLG",
+            "value": "controlHeightLG"
+          },
+          {
+            "key": "containerSizeSM",
+            "value": "controlHeightSM"
+          },
+          {
+            "key": "textFontSize",
+            "value": "fontSize"
+          },
+          {
+            "key": "textFontSizeLG",
+            "value": "fontSize"
+          },
+          {
+            "key": "textFontSizeSM",
+            "value": "fontSize"
+          },
+          {
+            "key": "iconFontSize",
+            "value": "Math.round((fontSizeLG + fontSizeXL) / 2)"
+          },
+          {
+            "key": "iconFontSizeLG",
+            "value": "fontSizeHeading3"
+          },
+          {
+            "key": "iconFontSizeSM",
+            "value": "fontSize"
+          },
+          {
+            "key": "groupSpace",
+            "value": "marginXXS"
+          },
+          {
+            "key": "groupOverlapping",
+            "value": "-marginXS"
+          },
+          {
+            "key": "groupBorderColor",
+            "value": "colorBorderBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-avatar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "color",
+            "value": "avatarColor"
+          },
+          {
+            "key": "whiteSpace",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          },
+          {
+            "key": "background",
+            "value": "avatarBg"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(lineWidth)} ${lineType} transparent`"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)",
+          "avatarSizeStyle(containerSize, textFontSize, iconFontSize, borderRadius)"
+        ]
+      },
+      {
+        "selector": ".ant-avatar .ant-avatar-image-img",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-avatar \u003e img",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "objectFit",
+            "value": "'cover'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-avatar-group",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-avatar-group .ant-avatar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "groupBorderColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-avatar-group \u003e *:not(:first-child)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "groupOverlapping"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-avatar-group-popover .ant-avatar + .ant-avatar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "groupSpace"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-avatar-image",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-avatar-lg",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "avatarSizeStyle(containerSizeLG, textFontSizeLG, iconFontSizeLG, borderRadiusLG)"
+        ]
+      },
+      {
+        "selector": ".ant-avatar-sm",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "avatarSizeStyle(containerSizeSM, textFontSizeSM, iconFontSizeSM, borderRadiusSM)"
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/Avatar.test.tsx",
+      "describes": [
+        "Avatar Render"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "Render long string correctly",
+          "expects": 1
+        },
+        {
+          "title": "should render fallback string correctly",
+          "expects": 2
+        },
+        {
+          "title": "should handle onError correctly",
+          "expects": 3
+        },
+        {
+          "title": "should show image on success after a failure state",
+          "expects": 5
+        },
+        {
+          "title": "should calculate scale of avatar children correctly",
+          "expects": 2
+        },
+        {
+          "title": "should calculate scale of avatar children correctly with gap",
+          "expects": 1
+        },
+        {
+          "title": "should warning when pass a string as icon props",
+          "expects": 2
+        },
+        {
+          "title": "support size is number",
+          "expects": 1
+        },
+        {
+          "title": "adjusts component size to ${value} when window size is ${key}",
+          "expects": 1
+        },
+        {
+          "title": "support onMouseEnter",
+          "expects": 1
+        },
+        {
+          "title": "fallback",
+          "expects": 1
+        },
+        {
+          "title": "should exist crossorigin attribute",
+          "expects": 2
+        },
+        {
+          "title": "should not exist crossorigin attribute",
+          "expects": 2
+        },
+        {
+          "title": "clickable",
+          "expects": 1
+        },
+        {
+          "title": "Avatar.Group support shape props",
+          "expects": 4
+        },
+        {
+          "title": "should apply the componentSize of CP",
+          "expects": 2
+        },
+        {
+          "title": "Avatar.Group support max series props and prompt to deprecated",
+          "expects": 8
+        },
+        {
+          "title": "Avatar.Group support max object props",
+          "expects": 6
+        }
+      ],
+      "expects": 45
+    },
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.tsx",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Avatar image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 17,
+    "demos": 9,
+    "selectors": 11,
+    "tokens": 12,
+    "test_files": 5,
+    "test_cases": 18,
+    "semantic": 0
+  },
+  "warnings": [
+    "semantic: no demo/_semantic.tsx"
+  ]
+}

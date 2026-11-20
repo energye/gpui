@@ -1,0 +1,1410 @@
+{
+  "component": "card",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:15",
+  "source_dir": "components/card",
+  "api": [
+    {
+      "name": "actions",
+      "type": "Array\u0026lt;ReactNode\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片操作组，位置在卡片底部"
+    },
+    {
+      "name": "activeTabKey",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当前激活页签的 key"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "true",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "是否有边框, 请使用 `variant` 替换"
+    },
+    {
+      "name": "bodyStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "卡片内容区域样式，请使用 `styles.body` 替代"
+    },
+    {
+      "name": "variant",
+      "type": "`outlined` | `borderless`",
+      "default": "`outlined`",
+      "since": "5.24.0",
+      "table": "API",
+      "parent": "",
+      "desc": "形态变体"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "cover",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片封面"
+    },
+    {
+      "name": "defaultActiveTabKey",
+      "type": "string",
+      "default": "`第一个页签的 key`",
+      "table": "API",
+      "parent": "",
+      "desc": "初始化选中页签的 key，如果没有设置 activeTabKey"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片右上角的操作区域"
+    },
+    {
+      "name": "hoverable",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "鼠标移过时可浮起"
+    },
+    {
+      "name": "headStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "卡片头部样式，请使用 `styles.header` 替代"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "当卡片内容还在加载中时，可以用 loading 展示一个占位"
+    },
+    {
+      "name": "size",
+      "type": "`medium` | `small`",
+      "default": "`medium`",
+      "table": "API",
+      "parent": "",
+      "desc": "card 的尺寸"
+    },
+    {
+      "name": "tabBarExtraContent",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "tab bar 上额外的元素"
+    },
+    {
+      "name": "tabList",
+      "type": "[TabItemType](/components/tabs-cn#tabitemtype)[]",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "页签标题列表"
+    },
+    {
+      "name": "tabProps",
+      "type": "-",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "[Tabs](/components/tabs-cn#tabs)"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片标题"
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片类型，可设置为 `inner` 或 不设置"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "onTabChange",
+      "type": "(key) =\u003e void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "页签切换的回调"
+    },
+    {
+      "name": "hoverable",
+      "type": "boolean",
+      "default": "true",
+      "table": "Card.Grid",
+      "parent": "card.grid",
+      "desc": "鼠标移过时可浮起"
+    },
+    {
+      "name": "avatar",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Card.Meta",
+      "parent": "card.meta",
+      "desc": "头像/图标"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Card.Meta",
+      "parent": "card.meta",
+      "desc": "描述内容"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Card.Meta",
+      "parent": "card.meta",
+      "desc": "标题内容"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "卡片根元素，包含位置定位、背景色、边框、圆角、阴影、内边距等卡片容器的基础样式"
+    },
+    {
+      "name": "header",
+      "desc": "卡片头部区域，包含 flex 布局、最小高度、内边距、文字颜色、字体权重、字体大小、背景色、下边框、顶部圆角等样式"
+    },
+    {
+      "name": "title",
+      "desc": "卡片标题，包含行内块布局、flex 占比、文本省略等标题显示样式"
+    },
+    {
+      "name": "extra",
+      "desc": "卡片右上角的操作区域，包含额外内容的文字颜色和布局样式"
+    },
+    {
+      "name": "cover",
+      "desc": "标题封面，包含封面图片的显示和布局样式"
+    },
+    {
+      "name": "body",
+      "desc": "卡片内容区域，包含内边距、字体大小等内容展示的基础样式"
+    },
+    {
+      "name": "actions",
+      "desc": "卡片底部操作组，包含 flex 布局、列表样式重置、背景色、上边框、底部圆角等操作按钮容器样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "_semantic_meta",
+      "file": "demo/_semantic_meta.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "border-less",
+      "file": "demo/border-less.tsx",
+      "has_md": true
+    },
+    {
+      "id": "button-alignment-debug",
+      "file": "demo/button-alignment-debug.tsx",
+      "debug": true,
+      "has_md": false
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "flexible-content",
+      "file": "demo/flexible-content.tsx",
+      "has_md": true
+    },
+    {
+      "id": "grid-card",
+      "file": "demo/grid-card.tsx",
+      "has_md": true
+    },
+    {
+      "id": "in-column",
+      "file": "demo/in-column.tsx",
+      "has_md": true
+    },
+    {
+      "id": "inner",
+      "file": "demo/inner.tsx",
+      "has_md": true
+    },
+    {
+      "id": "loading",
+      "file": "demo/loading.tsx",
+      "has_md": true
+    },
+    {
+      "id": "meta",
+      "file": "demo/meta.tsx",
+      "has_md": true
+    },
+    {
+      "id": "no-body-debug",
+      "file": "demo/no-body-debug.tsx",
+      "debug": true,
+      "has_md": false
+    },
+    {
+      "id": "simple",
+      "file": "demo/simple.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tabs",
+      "file": "demo/tabs.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-card",
+    "tokens": [
+      {
+        "name": "headerBg",
+        "type": "string",
+        "desc": "Background color of card header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerFontSize",
+        "type": "number | string",
+        "desc": "Font size of card header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerFontSizeSM",
+        "type": "number | string",
+        "desc": "Font size of small card header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerHeight",
+        "type": "number | string",
+        "desc": "Height of card header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerHeightSM",
+        "type": "number | string",
+        "desc": "Height of small card header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "bodyPaddingSM",
+        "type": "number",
+        "desc": "Padding of small card body",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerPaddingSM",
+        "type": "number",
+        "desc": "Padding of small card head",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "bodyPadding",
+        "type": "number",
+        "desc": "Padding of card body",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerPadding",
+        "type": "number",
+        "desc": "Padding of card head",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "actionsBg",
+        "type": "string",
+        "desc": "Background color of card actions",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "actionsLiMargin",
+        "type": "string",
+        "desc": "Margin of each item in card actions",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "tabsMarginBottom",
+        "type": "number",
+        "desc": "Margin bottom of tabs component",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "extraColor",
+        "type": "string",
+        "desc": "Text color of extra area",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cardShadow",
+        "type": "string",
+        "desc": "Shadow of card",
+        "src": "CardToken"
+      },
+      {
+        "name": "cardHeadPadding",
+        "type": "number",
+        "desc": "Padding of card header",
+        "src": "CardToken"
+      },
+      {
+        "name": "cardPaddingBase",
+        "type": "number",
+        "desc": "Padding of base card",
+        "src": "CardToken"
+      },
+      {
+        "name": "cardActionsIconSize",
+        "type": "number",
+        "desc": "Size of card actions icon",
+        "src": "CardToken"
+      }
+    ],
+    "token_defaults": [
+      {
+        "key": "headerBg",
+        "value": "'transparent'"
+      },
+      {
+        "key": "headerFontSize",
+        "value": "token.fontSizeLG"
+      },
+      {
+        "key": "headerFontSizeSM",
+        "value": "token.fontSize"
+      },
+      {
+        "key": "headerHeight",
+        "value": "token.fontSizeLG * token.lineHeightLG + token.padding * 2"
+      },
+      {
+        "key": "headerHeightSM",
+        "value": "token.fontSize * token.lineHeight + token.paddingXS * 2"
+      },
+      {
+        "key": "actionsBg",
+        "value": "token.colorBgContainer"
+      },
+      {
+        "key": "actionsLiMargin",
+        "value": "`${token.paddingSM}px 0`"
+      },
+      {
+        "key": "tabsMarginBottom",
+        "value": "-token.padding - token.lineWidth"
+      },
+      {
+        "key": "extraColor",
+        "value": "token.colorText"
+      },
+      {
+        "key": "bodyPaddingSM",
+        "value": "12"
+      },
+      {
+        "key": "headerPaddingSM",
+        "value": "12"
+      },
+      {
+        "key": "bodyPadding",
+        "value": "token.bodyPadding ?? token.paddingLG"
+      },
+      {
+        "key": "headerPadding",
+        "value": "token.headerPadding ?? token.paddingLG"
+      }
+    ],
+    "merged_tokens": [
+      {
+        "key": "cardShadow",
+        "value": "token.boxShadowCard"
+      },
+      {
+        "key": "cardHeadPadding",
+        "value": "token.padding"
+      },
+      {
+        "key": "cardPaddingBase",
+        "value": "token.paddingLG"
+      },
+      {
+        "key": "cardActionsIconSize",
+        "value": "token.fontSize"
+      }
+    ],
+    "unitless": null,
+    "style_fns": [
+      "genCardStyle",
+      "genCardSizeStyle"
+    ],
+    "selectors": [
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "minHeight",
+            "value": "headerHeight"
+          },
+          {
+            "key": "marginBottom",
+            "value": "-1"
+          },
+          {
+            "key": "padding",
+            "value": "`0 ${unit(headerPadding)}`"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextHeading"
+          },
+          {
+            "key": "fontWeight",
+            "value": "token.fontWeightStrong"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.headerFontSize"
+          },
+          {
+            "key": "background",
+            "value": "token.headerBg"
+          },
+          {
+            "key": "borderBottom",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${token.colorBorderSecondary}`"
+          },
+          {
+            "key": "borderRadius",
+            "value": "`${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)} 0 0`"
+          },
+          {
+            "key": "width",
+            "value": "'33.33%'"
+          },
+          {
+            "key": "padding",
+            "value": "cardPaddingBase"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "borderRadius",
+            "value": "0"
+          },
+          {
+            "key": "boxShadow",
+            "value": "`\n      ${unit(lineWidth)} 0 0 0 ${colorBorderSecondary},\n      0 ${unit(lineWidth)} 0 0 ${colorBorderSecondary},\n      ${unit(lineWidth)} ${unit(lineWidth)} 0 0 ${colorBorderSecondary},\n      ${unit(lineWidth)} 0 0 0 ${colorBorderSecondary} inset,\n      0 ${unit(lineWidth)} 0 0 ${colorBorderSecondary} inset;\n    `"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationMid}`"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "listStyle",
+            "value": "'none'"
+          },
+          {
+            "key": "background",
+            "value": "actionsBg"
+          },
+          {
+            "key": "borderTop",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${colorBorderSecondary}`"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "`0 0 ${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)}`"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "[`${componentCls}-type-inner`]",
+            "value": "genCardTypeInnerStyle(token)"
+          },
+          {
+            "key": "[`${componentCls}-loading`]",
+            "value": "genCardLoadingStyle(token)"
+          }
+        ],
+        "includes": [
+          "clearFix()",
+          "clearFix()"
+        ]
+      },
+      {
+        "selector": " \u003e li",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "actionsLiMargin"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextDescription"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": " \u003e li \u003e span",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "minWidth",
+            "value": "token.calc(token.cardActionsIconSize).mul(2).equal()"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.fontSize"
+          },
+          {
+            "key": "lineHeight",
+            "value": "token.lineHeight"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          }
+        ]
+      },
+      {
+        "selector": " \u003e li \u003e span \u003e .ant-card",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "cardActionsIconSize"
+          },
+          {
+            "key": "lineHeight",
+            "value": "unit(token.calc(cardActionsIconSize).mul(token.lineHeight).equal())"
+          }
+        ]
+      },
+      {
+        "selector": " \u003e li \u003e span a:not(.ant-card-btn), \u003e .ant-card",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "color",
+            "value": "token.colorIcon"
+          },
+          {
+            "key": "lineHeight",
+            "value": "unit(token.fontHeight)"
+          },
+          {
+            "key": "transition",
+            "value": "`color ${token.motionDurationMid}`"
+          }
+        ]
+      },
+      {
+        "selector": " \u003e li \u003e span a:not(.ant-card-btn), \u003e .ant-card:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": " \u003e li \u003e span:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorPrimary"
+          },
+          {
+            "key": "transition",
+            "value": "`color ${token.motionDurationMid}`"
+          }
+        ]
+      },
+      {
+        "selector": " \u003e li:not(:last-child)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderInlineEnd",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${colorBorderSecondary}`"
+          }
+        ]
+      },
+      {
+        "selector": "-hoverable:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "zIndex",
+            "value": "1"
+          },
+          {
+            "key": "boxShadow",
+            "value": "cardShadow"
+          }
+        ]
+      },
+      {
+        "selector": "-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "flex",
+            "value": "1"
+          }
+        ],
+        "includes": [
+          "textEllipsis"
+        ]
+      },
+      {
+        "selector": "-title \n          \u003e .ant-card-typography,\n          \u003e .ant-card-typography-edit-content\n        ",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "marginTop",
+            "value": "0"
+          },
+          {
+            "key": "marginBottom",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": "-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "background",
+            "value": "token.colorBgContainer"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadiusLG"
+          },
+          {
+            "key": "[`${componentCls}-head`]",
+            "value": "genCardHeadStyle(token)"
+          },
+          {
+            "key": "[`${componentCls}-grid`]",
+            "value": "genCardGridStyle(token)"
+          },
+          {
+            "key": "[`${componentCls}-actions`]",
+            "value": "genCardActionsStyle(token)"
+          },
+          {
+            "key": "[`${componentCls}-meta`]",
+            "value": "genCardMetaStyle(token)"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-card .ant-card-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "bodyPadding"
+          },
+          {
+            "key": "borderRadius",
+            "value": "`0 0 ${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card .ant-card-body:first-child",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderStartStartRadius",
+            "value": "token.borderRadiusLG"
+          },
+          {
+            "key": "borderStartEndRadius",
+            "value": "token.borderRadiusLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card .ant-card-body:not(:last-child)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderEndStartRadius",
+            "value": "0"
+          },
+          {
+            "key": "borderEndEndRadius",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card .ant-card-cover \u003e *",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "`${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)} 0 0`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "`${unit(token.padding)} ${unit(bodyPadding)}`"
+          },
+          {
+            "key": "userSelect",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-bordered",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "border",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${colorBorderSecondary}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-bordered .ant-card-cover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginTop",
+            "value": "-1"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "-1"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "-1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-contain-grid",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "`${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)} 0 0 `"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-contain-grid .ant-card-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexWrap",
+            "value": "'wrap'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-contain-grid:not(.ant-card-loading) .ant-card-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginBlockStart",
+            "value": "token.calc(token.lineWidth).mul(-1).equal()"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "token.calc(token.lineWidth).mul(-1).equal()"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-contain-grid:not(:has(\u003e .ant-card-head))",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-contain-tabs \u003e div.ant-card-head",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minHeight",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-contain-tabs \u003e div.ant-card-head .ant-card-head-title, .ant-card-extra",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingTop",
+            "value": "cardHeadPadding"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-head",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "`0 ${unit(headerPadding)}`"
+          },
+          {
+            "key": "background",
+            "value": "colorFillAlter"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-head-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "token.fontSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-hoverable",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "[`box-shadow`, `border-color`]"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-small \u003e .ant-card-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "bodyPaddingSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-small \u003e .ant-card-head",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minHeight",
+            "value": "headerHeightSM"
+          },
+          {
+            "key": "padding",
+            "value": "`0 ${unit(headerPaddingSM)}`"
+          },
+          {
+            "key": "fontSize",
+            "value": "headerFontSizeSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-small \u003e .ant-card-head \u003e .ant-card-head-wrapper \u003e .ant-card-extra",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "token.fontSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-small.ant-card-contain-tabs \u003e .ant-card-head .ant-card-head-title, .ant-card-extra",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingTop",
+            "value": "0"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-tabs-top",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "clear",
+            "value": "'both'"
+          },
+          {
+            "key": "marginBottom",
+            "value": "tabsMarginBottom"
+          },
+          {
+            "key": "color",
+            "value": "token.colorText"
+          },
+          {
+            "key": "fontWeight",
+            "value": "'normal'"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.fontSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card-tabs-top-bar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottom",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${token.colorBorderSecondary}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card:not(.ant-card-bordered)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxShadow",
+            "value": "boxShadowTertiary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-card .ant-card-extra",
+        "file": "index.ts",
+        "line": 3,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "'auto'"
+          },
+          {
+            "key": "color",
+            "value": "extraColor"
+          },
+          {
+            "key": "fontWeight",
+            "value": "'normal'"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.fontSize"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Card image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Card"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should still have padding when card which set padding to 0 is loading",
+          "expects": 1
+        },
+        {
+          "title": "title should be vertically aligned",
+          "expects": 1
+        },
+        {
+          "title": "onTabChange should work",
+          "expects": 1
+        },
+        {
+          "title": "should not render when actions is number",
+          "expects": 1
+        },
+        {
+          "title": "with tab props",
+          "expects": 1
+        },
+        {
+          "title": "tab size extend card size",
+          "expects": 2
+        },
+        {
+          "title": "get ref of card",
+          "expects": 1
+        },
+        {
+          "title": "should show tab when tabList is empty",
+          "expects": 2
+        },
+        {
+          "title": "correct pass tabList props",
+          "expects": 1
+        },
+        {
+          "title": "should support custom styles",
+          "expects": 14
+        },
+        {
+          "title": "should support custom styles for Card.Meta",
+          "expects": 9
+        },
+        {
+          "title": "ConfigProvider support variant for card",
+          "expects": 3
+        },
+        {
+          "title": "should support left and right properties for tabBarExtraContent props",
+          "expects": 1
+        }
+      ],
+      "expects": 38
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Card.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "should support useMergeSemantic with mergedProps",
+          "expects": 13
+        },
+        {
+          "title": "should support function-based semantic classNames and styles",
+          "expects": 12
+        },
+        {
+          "title": "Card should follow root style priority",
+          "expects": 0
+        },
+        {
+          "title": "Card.Meta should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 25
+    },
+    {
+      "name": "__tests__/type.test.tsx",
+      "describes": [
+        "Card.typescript"
+      ],
+      "cases": [
+        {
+          "title": "ref",
+          "expects": 1
+        }
+      ],
+      "expects": 1
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 24,
+    "demos": 16,
+    "selectors": 38,
+    "tokens": 17,
+    "test_files": 8,
+    "test_cases": 18,
+    "semantic": 7
+  },
+  "warnings": null
+}

@@ -1,0 +1,2199 @@
+{
+  "component": "color-picker",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:15",
+  "source_dir": "components/color-picker",
+  "api": [
+    {
+      "name": ":--",
+      "type": ":--",
+      "default": ":--",
+      "since": ":--",
+      "table": "API",
+      "parent": "",
+      "desc": ":--"
+    },
+    {
+      "name": "allowClear",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "允许清除选择的颜色"
+    },
+    {
+      "name": "arrow",
+      "type": "`boolean | { pointAtCenter: boolean }`",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "配置弹出的箭头"
+    },
+    {
+      "name": "children",
+      "type": "React.ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "颜色选择器的触发器"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "defaultValue",
+      "type": "[ColorType](#colortype)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "颜色默认的值"
+    },
+    {
+      "name": "defaultFormat",
+      "type": "`rgb` | `hex` | `hsb`",
+      "default": "`hex`",
+      "since": "5.9.0",
+      "table": "API",
+      "parent": "",
+      "desc": "颜色格式默认的值"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "禁用颜色选择器"
+    },
+    {
+      "name": "disabledAlpha",
+      "type": "boolean",
+      "default": "-",
+      "since": "5.8.0",
+      "table": "API",
+      "parent": "",
+      "desc": "禁用透明度"
+    },
+    {
+      "name": "disabledFormat",
+      "type": "boolean",
+      "default": "-",
+      "since": "5.22.0",
+      "table": "API",
+      "parent": "",
+      "desc": "禁用选择颜色格式"
+    },
+    {
+      "name": "destroyTooltipOnHide",
+      "type": "`boolean`",
+      "default": "false",
+      "since": "5.7.0",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "关闭后是否销毁弹窗"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "`boolean`",
+      "default": "false",
+      "since": "5.25.0",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭后是否销毁弹窗"
+    },
+    {
+      "name": "format",
+      "type": "`rgb` | `hex` | `hsb`",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "颜色格式"
+    },
+    {
+      "name": "mode",
+      "type": "`'single' | 'gradient' | ('single' | 'gradient')[]`",
+      "default": "`single`",
+      "since": "5.20.0",
+      "table": "API",
+      "parent": "",
+      "desc": "选择器模式，用于配置单色与渐变"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示弹出窗口"
+    },
+    {
+      "name": "presets",
+      "type": "[PresetColorType](#presetcolortype)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "预设的颜色"
+    },
+    {
+      "name": "placement",
+      "type": "同 `Tooltips` 组件的 [placement](/components/tooltip-cn/#api) 参数设计",
+      "default": "`bottomLeft`",
+      "table": "API",
+      "parent": "",
+      "desc": "弹出窗口的位置"
+    },
+    {
+      "name": "panelRender",
+      "type": "`(panel: React.ReactNode, extra: { components: { Picker: FC; Presets: FC } }) =\u003e React.ReactNode`",
+      "default": "-",
+      "since": "5.7.0",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义渲染面板"
+    },
+    {
+      "name": "showText",
+      "type": "boolean | `(color: Color) =\u003e React.ReactNode`",
+      "default": "-",
+      "since": "5.7.0",
+      "table": "API",
+      "parent": "",
+      "desc": "显示颜色文本"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "`medium`",
+      "since": "5.7.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置触发器大小"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "trigger",
+      "type": "`hover` | `click`",
+      "default": "`click`",
+      "table": "API",
+      "parent": "",
+      "desc": "颜色选择器的触发模式"
+    },
+    {
+      "name": "value",
+      "type": "[ColorType](#colortype)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "颜色的值"
+    },
+    {
+      "name": "onChange",
+      "type": "`(value: Color, css: string) =\u003e void`",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "颜色变化的回调"
+    },
+    {
+      "name": "onChangeComplete",
+      "type": "`(value: Color) =\u003e void`",
+      "default": "-",
+      "since": "5.7.0",
+      "table": "API",
+      "parent": "",
+      "desc": "颜色选择完成的回调，通过 `onChangeComplete` 对 `value` 受控时拖拽不会改变展示颜色"
+    },
+    {
+      "name": "onFormatChange",
+      "type": "`(format: 'hex' | 'rgb' | 'hsb') =\u003e void`",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "颜色格式变化的回调"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "`(open: boolean) =\u003e void`",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当 `open` 被改变时的回调"
+    },
+    {
+      "name": "onClear",
+      "type": "`() =\u003e void`",
+      "default": "-",
+      "since": "5.6.0",
+      "table": "API",
+      "parent": "",
+      "desc": "清除的回调"
+    },
+    {
+      "name": ":--",
+      "type": ":--",
+      "since": ":--",
+      "table": "Color",
+      "parent": "color",
+      "desc": ":--"
+    },
+    {
+      "name": "toCssString",
+      "type": "`() =\u003e string`",
+      "since": "5.20.0",
+      "table": "Color",
+      "parent": "color",
+      "desc": "转换成 CSS 支持的格式"
+    },
+    {
+      "name": "toHex",
+      "type": "`() =\u003e string`",
+      "since": "-",
+      "table": "Color",
+      "parent": "color",
+      "desc": "转换成 `hex` 格式字符，返回格式如：`1677ff`"
+    },
+    {
+      "name": "toHexString",
+      "type": "`() =\u003e string`",
+      "since": "-",
+      "table": "Color",
+      "parent": "color",
+      "desc": "转换成 `hex` 格式颜色字符串，返回格式如：`#1677ff`"
+    },
+    {
+      "name": "toHsb",
+      "type": "`() =\u003e ({ h: number, s: number, b: number, a: number })`",
+      "since": "-",
+      "table": "Color",
+      "parent": "color",
+      "desc": "转换成 `hsb` 对象"
+    },
+    {
+      "name": "toHsbString",
+      "type": "`() =\u003e string`",
+      "since": "-",
+      "table": "Color",
+      "parent": "color",
+      "desc": "转换成 `hsb` 格式颜色字符串，返回格式如：`hsb(215, 91%, 100%)`"
+    },
+    {
+      "name": "toRgb",
+      "type": "`() =\u003e ({ r: number, g: number, b: number, a: number })`",
+      "since": "-",
+      "table": "Color",
+      "parent": "color",
+      "desc": "转换成 `rgb` 对象"
+    },
+    {
+      "name": "toRgbString",
+      "type": "`() =\u003e string`",
+      "since": "-",
+      "table": "Color",
+      "parent": "color",
+      "desc": "转换成 `rgb` 格式颜色字符串，返回格式如：`rgb(22, 119, 255)`"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "触发器容器，包含边框样式、过渡动画、尺寸控制等样式，显示颜色块和文本内容"
+    },
+    {
+      "name": "body",
+      "desc": "色块容器，包含底色、边框等样式"
+    },
+    {
+      "name": "content",
+      "desc": "色块颜色元素，包含实际选择的颜色样式"
+    },
+    {
+      "name": "description",
+      "desc": "描述文本内容，包含字体样式、颜色等样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "allowClear",
+      "file": "demo/allowClear.tsx",
+      "has_md": true
+    },
+    {
+      "id": "base",
+      "file": "demo/base.tsx",
+      "has_md": true
+    },
+    {
+      "id": "controlled",
+      "file": "demo/controlled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled-alpha",
+      "file": "demo/disabled-alpha.tsx",
+      "has_md": true
+    },
+    {
+      "id": "format",
+      "file": "demo/format.tsx",
+      "has_md": true
+    },
+    {
+      "id": "line-gradient",
+      "file": "demo/line-gradient.tsx",
+      "has_md": true
+    },
+    {
+      "id": "panel-render",
+      "file": "demo/panel-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "presets",
+      "file": "demo/presets.tsx",
+      "has_md": true
+    },
+    {
+      "id": "presets-line-gradient",
+      "file": "demo/presets-line-gradient.tsx",
+      "has_md": true
+    },
+    {
+      "id": "pure-panel",
+      "file": "demo/pure-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "text-render",
+      "file": "demo/text-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "trigger",
+      "file": "demo/trigger.tsx",
+      "has_md": true
+    },
+    {
+      "id": "trigger-event",
+      "file": "demo/trigger-event.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-color-picker",
+    "tokens": [
+      {
+        "name": "colorPickerWidth",
+        "type": "number",
+        "desc": "Width of ColorPicker",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorPickerInsetShadow",
+        "type": "string",
+        "desc": "Inset shadow of ColorPicker",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorPickerHandlerSize",
+        "type": "number",
+        "desc": "Handler size of ColorPicker",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorPickerHandlerSizeSM",
+        "type": "number",
+        "desc": "Small handler size of ColorPicker",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorPickerSliderHeight",
+        "type": "number",
+        "desc": "Slider height of ColorPicker",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorPickerPreviewSize",
+        "type": "number",
+        "desc": "Preview size of ColorPicker",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorPickerAlphaInputWidth",
+        "type": "number",
+        "desc": "Alpha input width of ColorPicker",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorPickerInputNumberHandleWidth",
+        "type": "number",
+        "desc": "Input number handle width of ColorPicker",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorPickerPresetColorSize",
+        "type": "number",
+        "desc": "Preset color size of ColorPicker",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "colorPickerWidth",
+        "value": "234"
+      },
+      {
+        "key": "colorPickerHandlerSize",
+        "value": "16"
+      },
+      {
+        "key": "colorPickerHandlerSizeSM",
+        "value": "12"
+      },
+      {
+        "key": "colorPickerAlphaInputWidth",
+        "value": "44"
+      },
+      {
+        "key": "colorPickerInputNumberHandleWidth",
+        "value": "16"
+      },
+      {
+        "key": "colorPickerPresetColorSize",
+        "value": "24"
+      },
+      {
+        "key": "colorPickerInsetShadow",
+        "value": "`inset 0 0 1px 0 ${colorTextQuaternary}`"
+      },
+      {
+        "key": "colorPickerSliderHeight",
+        "value": ""
+      },
+      {
+        "key": "colorPickerPreviewSize",
+        "value": "token"
+      }
+    ],
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": ".ant-color-picker-color-block",
+        "file": "color-block.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusSM"
+          },
+          {
+            "key": "width",
+            "value": "size"
+          },
+          {
+            "key": "height",
+            "value": "size"
+          },
+          {
+            "key": "boxShadow",
+            "value": "colorPickerInsetShadow"
+          },
+          {
+            "key": "flex",
+            "value": "'none'"
+          }
+        ],
+        "includes": [
+          "getTransBg('50%', token.colorFillSecondary)"
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-color-block .ant-color-picker-color-block-inner",
+        "file": "color-block.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "boxShadow",
+            "value": "`inset 0 0 0 ${unit(lineWidth)} ${colorFillSecondary}`"
+          },
+          {
+            "key": "borderRadius",
+            "value": "'inherit'"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "focusElCls",
+            "value": "`${componentCls}-trigger-active`"
+          }
+        ]
+      },
+      {
+        "selector": "-rtl .ant-color-picker-clear::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'ltr'"
+          }
+        ]
+      },
+      {
+        "selector": "-rtl .ant-color-picker-presets-color::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'ltr'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker .ant-color-picker-inner .ant-color-picker-operation",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'space-between'"
+          },
+          {
+            "key": "marginBottom",
+            "value": "marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker .ant-color-picker-inner .ant-color-picker-panel",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genPickerStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-color-picker .ant-color-picker-inner-content",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "width",
+            "value": "colorPickerWidth"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker .ant-color-picker-inner-content \u003e .ant-color-picker-divider",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "`${unit(marginSM)} 0 ${unit(marginXS)}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-clear",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "size"
+          },
+          {
+            "key": "height",
+            "value": "size"
+          },
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusSM"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+          },
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "cursor",
+            "value": "'inherit'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationFast}`"
+          }
+        ],
+        "includes": [
+          "extraStyle"
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-clear::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "token.calc(lineWidth).mul(-1).equal()"
+          },
+          {
+            "key": "top",
+            "value": "token.calc(lineWidth).mul(-1).equal()"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "width",
+            "value": "40"
+          },
+          {
+            "key": "height",
+            "value": "2"
+          },
+          {
+            "key": "transformOrigin",
+            "value": "`calc(100% - 1px) 1px`"
+          },
+          {
+            "key": "transform",
+            "value": "'rotate(-45deg)'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "red6"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-clear:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "colorBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-lg",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minWidth",
+            "value": "controlHeightLG"
+          },
+          {
+            "key": "minHeight",
+            "value": "controlHeightLG"
+          },
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-lg .ant-color-picker-color-block, .ant-color-picker-clear",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "controlHeight"
+          },
+          {
+            "key": "height",
+            "value": "controlHeight"
+          },
+          {
+            "key": "borderRadius",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-lg .ant-color-picker-trigger-text",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "fontSizeLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-sm",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minWidth",
+            "value": "controlHeightSM"
+          },
+          {
+            "key": "minHeight",
+            "value": "controlHeightSM"
+          },
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-sm .ant-color-picker-color-block, .ant-color-picker-clear",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "controlHeightXS"
+          },
+          {
+            "key": "height",
+            "value": "controlHeightXS"
+          },
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-sm .ant-color-picker-trigger-text",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "lineHeight",
+            "value": "unit(controlHeightXS)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-status-error",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "colorError"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-status-error.ant-color-picker-trigger-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genActiveStyle(token, colorError, colorErrorOutline)"
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-status-error:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "colorErrorHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-status-warning",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "colorWarning"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-status-warning.ant-color-picker-trigger-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genActiveStyle(token, colorWarning, colorWarningOutline)"
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-status-warning:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "colorWarningHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-trigger",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minWidth",
+            "value": "controlHeight"
+          },
+          {
+            "key": "minHeight",
+            "value": "controlHeight"
+          },
+          {
+            "key": "borderRadius",
+            "value": ""
+          },
+          {
+            "key": "border",
+            "value": "`${unit(lineWidth)} ${lineType} ${colorBorder}`"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'flex-start'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${motionDurationMid}`"
+          },
+          {
+            "key": "background",
+            "value": "colorBgElevated"
+          },
+          {
+            "key": "padding",
+            "value": "token.calc(paddingXXS).sub(lineWidth).equal()"
+          }
+        ],
+        "includes": [
+          "genClearStyle(token, controlHeightSM)",
+          "genColorBlockStyle(token, controlHeightSM)",
+          "genStatusStyle(token)",
+          "genSizeStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-trigger .ant-color-picker-trigger-text",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "marginXS"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "token"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-trigger-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextDisabled"
+          },
+          {
+            "key": "background",
+            "value": "colorBgContainerDisabled"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-trigger-disabled .ant-color-picker-trigger-text",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-trigger-disabled:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "colorBgTextActive"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-trigger.ant-color-picker-trigger-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genActiveStyle(token, colorPrimary, controlOutline)"
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-trigger:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "colorPrimaryHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker .ant-color-picker-inner",
+        "file": "index.ts",
+        "line": 15,
+        "css": null,
+        "includes": [
+          "genSliderStyle(token)",
+          "genColorBlockStyle(token, colorPickerPreviewSize)",
+          "genInputStyle(token)",
+          "genPresetsStyle(token)",
+          "genClearStyle(token, colorPickerPresetColorSize, {\n            marginInlineStart: 'auto',\n          })"
+        ]
+      },
+      {
+        "selector": ".ant-color-picker",
+        "file": "index.ts",
+        "line": 86,
+        "css": null,
+        "includes": [
+          "genRtlStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-format-select.ant-color-picker-select",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineEnd",
+            "value": "marginXS"
+          },
+          {
+            "key": "width",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-format-select.ant-color-picker-select-single .ant-color-picker-select-arrow",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineEnd",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-format-select.ant-color-picker-select-single .ant-color-picker-select-dropdown .ant-color-picker-select-item",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minHeight",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-format-select.ant-color-picker-select-single .ant-color-picker-select-item-option-content",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "fontSizeSM"
+          },
+          {
+            "key": "lineHeight",
+            "value": "lineHeightSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-format-select.ant-color-picker-select-single .ant-color-picker-select-selection-item",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineEnd",
+            "value": "token.calc(fontSizeIcon).add(marginXXS).equal()"
+          },
+          {
+            "key": "fontSize",
+            "value": "fontSizeSM"
+          },
+          {
+            "key": "lineHeight",
+            "value": "unit(controlHeightSM)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-format-select.ant-color-picker-select-single .ant-color-picker-select-selector",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-input",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "gap",
+            "value": "marginXXS"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "flex",
+            "value": "1"
+          },
+          {
+            "key": "width",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-input .ant-color-picker-hex-input.ant-color-picker-input-affix-wrapper",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "1"
+          },
+          {
+            "key": "padding",
+            "value": "`0 ${unit(paddingXS)}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-input .ant-color-picker-hex-input.ant-color-picker-input-affix-wrapper .ant-color-picker-input",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "fontSizeSM"
+          },
+          {
+            "key": "textTransform",
+            "value": "'uppercase'"
+          },
+          {
+            "key": "lineHeight",
+            "value": "unit(token.calc(controlHeightSM).sub(token.calc(lineWidth).mul(2)).equal())"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-input .ant-color-picker-hex-input.ant-color-picker-input-affix-wrapper .ant-color-picker-input-prefix",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextPlaceholder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-input .ant-color-picker-hsb-input,.ant-color-picker-rgb-input",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "controlHeightSM"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "gap",
+            "value": "marginXXS"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-input .ant-color-picker-steppers",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-steppers.ant-color-picker-alpha-input",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "`0 0 ${unit(colorPickerAlphaInputWidth)}`"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "marginXXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-steppers.ant-color-picker-input-number",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "fontSizeSM"
+          },
+          {
+            "key": "lineHeight",
+            "value": "lineHeightSM"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-steppers.ant-color-picker-input-number .ant-color-picker-input-number-handler-wrap",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "colorPickerInputNumberHandleWidth"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-input-container .ant-color-picker-steppers.ant-color-picker-input-number .ant-color-picker-input-number-input",
+        "file": "input.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineStart",
+            "value": "paddingXXS"
+          },
+          {
+            "key": "paddingInlineEnd",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "picker.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "userSelect",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-handler",
+        "file": "picker.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "colorPickerHandlerSize"
+          },
+          {
+            "key": "height",
+            "value": "colorPickerHandlerSize"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(lineWidthBold)} solid ${colorBgElevated}`"
+          },
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "'50%'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "boxShadow",
+            "value": "`${colorPickerInsetShadow}, 0 0 0 1px ${colorFillSecondary}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-select .ant-color-picker-palette",
+        "file": "picker.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minHeight",
+            "value": "token.calc(controlHeightLG).mul(4).equal()"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-select .ant-color-picker-saturation",
+        "file": "picker.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "'inherit'"
+          },
+          {
+            "key": "boxShadow",
+            "value": "colorPickerInsetShadow"
+          },
+          {
+            "key": "inset",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-select",
+        "file": "picker.ts",
+        "line": 13,
+        "css": [
+          {
+            "key": "marginBottom",
+            "value": "marginSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-presets .ant-color-picker-collapse",
+        "file": "presets.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "gap",
+            "value": "marginXXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-presets .ant-color-picker-collapse-item \u003e .ant-color-picker-collapse-header",
+        "file": "presets.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-presets .ant-color-picker-collapse-item \u003e .ant-color-picker-collapse-header .ant-color-picker-collapse-expand-icon",
+        "file": "presets.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "fontHeightSM"
+          },
+          {
+            "key": "color",
+            "value": "colorTextQuaternary"
+          },
+          {
+            "key": "paddingInlineEnd",
+            "value": "paddingXXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-presets .ant-color-picker-collapse-item \u003e .ant-color-picker-collapse-panel \u003e .ant-color-picker-collapse-body",
+        "file": "presets.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "`${unit(paddingXS)} 0`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-presets-empty",
+        "file": "presets.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "fontSizeSM"
+          },
+          {
+            "key": "color",
+            "value": "colorTextQuaternary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-presets-items",
+        "file": "presets.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexWrap",
+            "value": "'wrap'"
+          },
+          {
+            "key": "gap",
+            "value": "token.calc(marginXXS).mul(1.5).equal()"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-presets-items .ant-color-picker-presets-color",
+        "file": "presets.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "width",
+            "value": "colorPickerPresetColorSize"
+          },
+          {
+            "key": "height",
+            "value": "colorPickerPresetColorSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-presets-items .ant-color-picker-presets-color.ant-color-picker-presets-color-checked.ant-color-picker-presets-color-bright::after",
+        "file": "presets.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "'rgba(0, 0, 0, 0.45)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-presets-items .ant-color-picker-presets-color.ant-color-picker-presets-color-checked::after",
+        "file": "presets.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          },
+          {
+            "key": "borderColor",
+            "value": "colorWhite"
+          },
+          {
+            "key": "transform",
+            "value": "'rotate(45deg) scale(1) translate(-50%,-50%)'"
+          },
+          {
+            "key": "transition",
+            "value": "`transform ${token.motionDurationMid} ${token.motionEaseOutBack} ${token.motionDurationFast}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-presets-items .ant-color-picker-presets-color::after",
+        "file": "presets.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "'21.5%'"
+          },
+          {
+            "key": "display",
+            "value": "'table'"
+          },
+          {
+            "key": "width",
+            "value": "token.calc(colorPickerPresetColorSize).div(13).mul(5).equal()"
+          },
+          {
+            "key": "height",
+            "value": "token.calc(colorPickerPresetColorSize).div(13).mul(8).equal()"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(token.lineWidthBold)} solid ${token.colorWhite}`"
+          },
+          {
+            "key": "borderTop",
+            "value": "0"
+          },
+          {
+            "key": "borderInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "transform",
+            "value": "'rotate(45deg) scale(0) translate(-50%,-50%)'"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationFast} ${token.motionEaseInBack}, opacity ${token.motionDurationFast}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-presets-items .ant-color-picker-presets-color::before",
+        "file": "presets.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          },
+          {
+            "key": "width",
+            "value": "token.calc(colorPickerPresetColorSize).add(token.calc(lineWidth).mul(4)).equal()"
+          },
+          {
+            "key": "height",
+            "value": "token"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-presets-items .ant-color-picker-presets-color:hover::before",
+        "file": "presets.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "colorFill"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-presets-label",
+        "file": "presets.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "fontSizeSM"
+          },
+          {
+            "key": "color",
+            "value": "colorText"
+          },
+          {
+            "key": "lineHeight",
+            "value": "lineHeightSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-gradient-slider",
+        "file": "slider.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginBottom",
+            "value": "marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-gradient-slider .ant-color-picker-slider-handle:after",
+        "file": "slider.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'scale(0.8)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-slider-container",
+        "file": "slider.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "gap",
+            "value": "marginSM"
+          },
+          {
+            "key": "marginBottom",
+            "value": "marginSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-slider-container .ant-color-picker-slider-group",
+        "file": "slider.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "1"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'space-between'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-slider-container .ant-color-picker-slider-group-disabled-alpha",
+        "file": "slider.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "slider.ts",
+        "line": 3,
+        "css": [
+          {
+            "key": "[`${componentCls}-slider`]",
+            "value": "[\n      getTransBg(unit(colorPickerSliderHeight), token.colorFillSecondary),\n      {\n        margin: 0,\n        padding: 0,\n        height: colorPickerSliderHeight,\n        borderRadius: token.calc(colorPickerSliderHeight).div(2).equal(),\n\n        '\u0026-rail': {\n          height: colorPickerSliderHeight,\n          borderRadius: token.calc(colorPickerSliderHeight).div(2).equal(),\n          boxShadow: colorPickerInsetShadow,\n        },\n\n        [`\u0026 ${componentCls}-slider-handle`]: {\n          width: handleInnerSize,\n          height: handleInnerSize,\n          top: 0,\n          borderRadius: '100%',\n\n          '\u0026:before': {\n            display: 'block',\n            position: 'absolute',\n            background: 'transparent',\n            left: {\n              _skip_check_: true,\n              value: '50%',\n            },\n            top: '50%',\n            transform: 'translate(-50%, -50%)',\n            width: handleHoverSize,\n            height: handleHoverSize,\n            borderRadius: '100%',\n          },\n\n          '\u0026:after': {\n            width: colorPickerHandlerSizeSM,\n            height: colorPickerHandlerSizeSM,\n            border: `${unit(lineWidthBold)} solid ${colorBgElevated}`,\n            boxShadow: `${colorPickerInsetShadow}, 0 0 0 1px ${colorFillSecondary}`,\n            outline: 'none',\n            insetInlineStart: token.calc(lineWidthBold).mul(-1).equal(),\n            top: token.calc(lineWidthBold).mul(-1).equal(),\n            background: 'transparent',\n            transition: 'none',\n          },\n\n          '\u0026:focus': activeHandleStyle,\n        },\n      },\n    ]"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-color-picker-gradient-slider .ant-color-picker-slider-handle",
+        "file": "slider.ts",
+        "line": 6,
+        "css": [
+          {
+            "key": "\u0026-active, \u0026:focus",
+            "value": "activeHandleStyle"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "color-block.ts",
+      "index.ts",
+      "input.ts",
+      "picker.ts",
+      "presets.ts",
+      "slider.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/components.test.tsx",
+      "describes": [
+        "ColorPicker Components test"
+      ],
+      "cases": [
+        {
+          "title": "Should ColorSteppers work correct",
+          "expects": 3
+        },
+        {
+          "title": "Should ColorAlphaInput work correct",
+          "expects": 3
+        },
+        {
+          "title": "Should ColorHexInput work correct",
+          "expects": 3
+        },
+        {
+          "title": "Should ColorHsbInput work correct",
+          "expects": 5
+        },
+        {
+          "title": "Should ColorRgbInput work correct",
+          "expects": 5
+        },
+        {
+          "title": "Should update input value when external value changes",
+          "expects": 2
+        },
+        {
+          "title": "Should handle user input correctly and maintain state when value prop does not change",
+          "expects": 5
+        }
+      ],
+      "expects": 26
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.tsx",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/gradient.test.tsx",
+      "describes": [
+        "ColorPicker.gradient"
+      ],
+      "cases": [
+        {
+          "title": "switch",
+          "expects": 1
+        },
+        {
+          "title": "change color position",
+          "expects": 1
+        },
+        {
+          "title": "change color hex",
+          "expects": 1
+        },
+        {
+          "title": "new color",
+          "expects": 2
+        },
+        {
+          "title": "remove color",
+          "expects": 2
+        },
+        {
+          "title": "invalid not crash",
+          "expects": 0
+        },
+        {
+          "title": "change to single",
+          "expects": 1
+        },
+        {
+          "title": "not crash when pass gradient color",
+          "expects": 1
+        },
+        {
+          "title": "mode fallback",
+          "expects": 1
+        },
+        {
+          "title": "change color 2 should not be color 1",
+          "expects": 1
+        },
+        {
+          "title": "preset color",
+          "expects": 3
+        }
+      ],
+      "expects": 14
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "ColorPicker image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "ColorPicker",
+        "preset collapsed",
+        "default clearValue should be changed",
+        "transparent to valuable",
+        "controlled with ",
+        "should disable colorInput"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "Should component render correct",
+          "expects": 1
+        },
+        {
+          "title": "Should component defaultValue work",
+          "expects": 1
+        },
+        {
+          "title": "Should component custom trigger work",
+          "expects": 3
+        },
+        {
+          "title": "Should popup open work",
+          "expects": 2
+        },
+        {
+          "title": "Should disabled work",
+          "expects": 3
+        },
+        {
+          "title": "Should allowClear and onClear work",
+          "expects": 5
+        },
+        {
+          "title": "Should allowClear work with keyboard",
+          "expects": 1
+        },
+        {
+          "title": "Should render trigger work",
+          "expects": 4
+        },
+        {
+          "title": "Should preset color work",
+          "expects": 11
+        },
+        {
+          "title": "Should default collapsed work",
+          "expects": 1
+        },
+        {
+          "title": "Should collapsed work",
+          "expects": 1
+        },
+        {
+          "title": "Should format change work",
+          "expects": 3
+        },
+        {
+          "title": "Should hex input work",
+          "expects": 1
+        },
+        {
+          "title": "Should rgb input work",
+          "expects": 1
+        },
+        {
+          "title": "Should hsb input work",
+          "expects": 1
+        },
+        {
+          "title": "Should not trigger onChange when click clear after clearing",
+          "expects": 2
+        },
+        {
+          "title": "Should fix hover boundary issues",
+          "expects": 2
+        },
+        {
+          "title": "Should work at dark mode",
+          "expects": 1
+        },
+        {
+          "title": "Should showText as render function work",
+          "expects": 2
+        },
+        {
+          "title": "showText with transparent",
+          "expects": 1
+        },
+        {
+          "title": "Should showText work",
+          "expects": 4
+        },
+        {
+          "title": "Should size work",
+          "expects": 2
+        },
+        {
+          "title": "Should panelRender work",
+          "expects": 7
+        },
+        {
+          "title": "Should null work as expect",
+          "expects": 3
+        },
+        {
+          "title": "should support valid in form",
+          "expects": 3
+        },
+        {
+          "title": "Should onChangeComplete work",
+          "expects": 3
+        },
+        {
+          "title": "Should disabledAlpha work",
+          "expects": 3
+        },
+        {
+          "title": "Should disabledAlpha work with value",
+          "expects": 3
+        },
+        {
+          "title": "Should warning work when set disabledAlpha true and color is alpha color",
+          "expects": 1
+        },
+        {
+          "title": "Should not show popup when disabled",
+          "expects": 1
+        },
+        {
+          "title": "Should defaultFormat work",
+          "expects": 1
+        },
+        {
+          "title": "Should clear show when value not set",
+          "expects": 1
+        },
+        {
+          "title": "When controlled and without an initial value, then changing the controlled value to valid color should be reflected correctly on the DOM. [${String(\n      value,\n    )}]",
+          "expects": 1
+        },
+        {
+          "title": "When controlled and has an initial value, then changing the controlled value to cleared color should be reflected correctly on the DOM. [${String(\n      value,\n    )}]",
+          "expects": 1
+        },
+        {
+          "title": "Controlled string value should work with allowClear correctly",
+          "expects": 3
+        },
+        {
+          "title": "Controlled value should work with allowClear correctly",
+          "expects": 3
+        },
+        {
+          "title": "normal",
+          "expects": 1
+        },
+        {
+          "title": "strict",
+          "expects": 1
+        },
+        {
+          "title": "default undefined, normal",
+          "expects": 1
+        },
+        {
+          "title": "default undefined, strict",
+          "expects": 1
+        },
+        {
+          "title": "toHex",
+          "expects": 1
+        },
+        {
+          "title": "init with hue",
+          "expects": 1
+        },
+        {
+          "title": "init with alpha",
+          "expects": 1
+        },
+        {
+          "title": "onChangeComplete with default empty color should not be alpha",
+          "expects": 2
+        },
+        {
+          "title": "lock value",
+          "expects": 5
+        },
+        {
+          "title": "input precision",
+          "expects": 1
+        },
+        {
+          "title": "test the same key",
+          "expects": 1
+        },
+        {
+          "title": "Should defaultValue work with disabledFormat",
+          "expects": 2
+        },
+        {
+          "title": "Should rgb input work with disabledFormat",
+          "expects": 2
+        },
+        {
+          "title": "default value with preset name color",
+          "expects": 1
+        },
+        {
+          "title": "support classNames and styles",
+          "expects": 4
+        }
+      ],
+      "expects": 112
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "ColorPicker.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "support classNames and styles",
+          "expects": 4
+        },
+        {
+          "title": "support classNames and styles as functions",
+          "expects": 4
+        }
+      ],
+      "expects": 8
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 36,
+    "demos": 17,
+    "selectors": 75,
+    "tokens": 9,
+    "test_files": 9,
+    "test_cases": 71,
+    "semantic": 4
+  },
+  "warnings": null
+}

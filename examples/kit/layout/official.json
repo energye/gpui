@@ -1,0 +1,706 @@
+{
+  "component": "layout",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:15",
+  "source_dir": "components/layout",
+  "api": [
+    {
+      "name": "hasSider",
+      "type": "boolean",
+      "default": "-",
+      "table": "Layout",
+      "parent": "layout",
+      "desc": "表示子元素里有 Sider，一般不用指定。可用于服务端渲染时避免样式闪动"
+    },
+    {
+      "name": "breakpoint",
+      "type": "`xs` | `sm` | `md` | `lg` | `xl` | `xxl` | `xxxl`",
+      "default": "-",
+      "since": "xxxl: 6.3.0",
+      "table": "Layout.Sider",
+      "parent": "layout.sider",
+      "desc": "触发响应式布局的[断点](/components/grid-cn#col)"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "Layout.Sider",
+      "parent": "layout.sider",
+      "desc": "用于自定义 Sider 组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "collapsed",
+      "type": "boolean",
+      "default": "-",
+      "table": "Layout.Sider",
+      "parent": "layout.sider",
+      "desc": "当前收起状态"
+    },
+    {
+      "name": "collapsedWidth",
+      "type": "number",
+      "default": "80",
+      "table": "Layout.Sider",
+      "parent": "layout.sider",
+      "desc": "收缩宽度，设置为 0 会出现特殊 trigger"
+    },
+    {
+      "name": "collapsible",
+      "type": "boolean",
+      "default": "false",
+      "table": "Layout.Sider",
+      "parent": "layout.sider",
+      "desc": "是否可收起"
+    },
+    {
+      "name": "defaultCollapsed",
+      "type": "boolean",
+      "default": "false",
+      "table": "Layout.Sider",
+      "parent": "layout.sider",
+      "desc": "是否默认收起"
+    },
+    {
+      "name": "reverseArrow",
+      "type": "boolean",
+      "default": "false",
+      "table": "Layout.Sider",
+      "parent": "layout.sider",
+      "desc": "翻转折叠提示箭头的方向，当 Sider 在右边时可以使用"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "Layout.Sider",
+      "parent": "layout.sider",
+      "desc": "用于自定义 Sider 组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "theme",
+      "type": "`light` | `dark`",
+      "default": "`dark`",
+      "table": "Layout.Sider",
+      "parent": "layout.sider",
+      "desc": "主题颜色"
+    },
+    {
+      "name": "trigger",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Layout.Sider",
+      "parent": "layout.sider",
+      "desc": "自定义 trigger，设置为 null 时隐藏 trigger"
+    },
+    {
+      "name": "width",
+      "type": "number | string",
+      "default": "200",
+      "table": "Layout.Sider",
+      "parent": "layout.sider",
+      "desc": "宽度"
+    },
+    {
+      "name": "zeroWidthTriggerStyle",
+      "type": "object",
+      "default": "-",
+      "table": "Layout.Sider",
+      "parent": "layout.sider",
+      "desc": "指定当 `collapsedWidth` 为 0 时出现的特殊 trigger 的样式"
+    },
+    {
+      "name": "onBreakpoint",
+      "type": "(broken) =\u003e {}",
+      "default": "-",
+      "table": "Layout.Sider",
+      "parent": "layout.sider",
+      "desc": "触发响应式布局[断点](/components/grid-cn#api)时的回调"
+    },
+    {
+      "name": "onCollapse",
+      "type": "(collapsed, type) =\u003e {}",
+      "default": "-",
+      "table": "Layout.Sider",
+      "parent": "layout.sider",
+      "desc": "展开-收起时的回调函数，有点击 trigger 以及响应式反馈两种方式可以触发"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，包含 Sider 的布局、主题、宽度和折叠状态样式"
+    },
+    {
+      "name": "body",
+      "desc": "内容包裹元素，包含 Sider 子内容的布局和展示样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "collapsible-overlay",
+      "file": "demo/collapsible-overlay.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-trigger",
+      "file": "demo/custom-trigger.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-trigger-debug",
+      "file": "demo/custom-trigger-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "fixed",
+      "file": "demo/fixed.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fixed-sider",
+      "file": "demo/fixed-sider.tsx",
+      "has_md": true
+    },
+    {
+      "id": "responsive",
+      "file": "demo/responsive.tsx",
+      "has_md": true
+    },
+    {
+      "id": "side",
+      "file": "demo/side.tsx",
+      "has_md": true
+    },
+    {
+      "id": "top",
+      "file": "demo/top.tsx",
+      "has_md": true
+    },
+    {
+      "id": "top-side",
+      "file": "demo/top-side.tsx",
+      "has_md": true
+    },
+    {
+      "id": "top-side-2",
+      "file": "demo/top-side-2.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-layout",
+    "tokens": [
+      {
+        "name": "colorBgHeader",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorBgBody",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorBgTrigger",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "bodyBg",
+        "type": "string",
+        "desc": "Background Color of body",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerBg",
+        "type": "string",
+        "desc": "Background Color of header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerHeight",
+        "type": "number | string",
+        "desc": "Height of header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerPadding",
+        "type": "CSSProperties['padding']",
+        "desc": "Padding of header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerColor",
+        "type": "string",
+        "desc": "Text color of header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "footerPadding",
+        "type": "CSSProperties['padding']",
+        "desc": "Padding of footer",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "footerBg",
+        "type": "string",
+        "desc": "Background Color of footer",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "siderBg",
+        "type": "string",
+        "desc": "Background Color of sider",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "triggerHeight",
+        "type": "number | string",
+        "desc": "Height of sider trigger",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "triggerBg",
+        "type": "string",
+        "desc": "Background Color of sider trigger",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "triggerColor",
+        "type": "string",
+        "desc": "Color of sider trigger",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "zeroTriggerWidth",
+        "type": "number",
+        "desc": "Width of sider trigger when collapse is 0",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "zeroTriggerHeight",
+        "type": "number",
+        "desc": "Height of sider trigger when collapse is 0",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "lightSiderBg",
+        "type": "string",
+        "desc": "Background Color of light theme sider",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "lightTriggerBg",
+        "type": "string",
+        "desc": "Background Color of light theme sider trigger",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "lightTriggerColor",
+        "type": "string",
+        "desc": "Color of light theme sider trigger",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": null,
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": ".ant-layout",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flex",
+            "value": "'auto'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "minHeight",
+            "value": "0"
+          },
+          {
+            "key": "background",
+            "value": "bodyBg"
+          },
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-layout *",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-layout .ant-layout-header, \u0026.ant-layout-footer",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'0 0 auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-layout-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-layout.ant-layout-has-sider",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flexDirection",
+            "value": "'row'"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 3,
+        "css": [
+          {
+            "key": "colorBgHeader",
+            "value": "'#001529'"
+          },
+          {
+            "key": "colorBgBody",
+            "value": "colorBgLayout"
+          },
+          {
+            "key": "colorBgTrigger",
+            "value": "'#002140'"
+          },
+          {
+            "key": "bodyBg",
+            "value": "colorBgLayout"
+          },
+          {
+            "key": "headerBg",
+            "value": "'#001529'"
+          },
+          {
+            "key": "headerHeight",
+            "value": "controlHeight * 2"
+          },
+          {
+            "key": "headerPadding",
+            "value": "`0 ${paddingInline}px`"
+          },
+          {
+            "key": "headerColor",
+            "value": "colorText"
+          },
+          {
+            "key": "footerPadding",
+            "value": "`${controlHeightSM}px ${paddingInline}px`"
+          },
+          {
+            "key": "footerBg",
+            "value": "colorBgLayout"
+          },
+          {
+            "key": "siderBg",
+            "value": "'#001529'"
+          },
+          {
+            "key": "triggerHeight",
+            "value": "controlHeightLG + marginXXS * 2"
+          },
+          {
+            "key": "triggerBg",
+            "value": "'#002140'"
+          },
+          {
+            "key": "triggerColor",
+            "value": "colorTextLightSolid"
+          },
+          {
+            "key": "zeroTriggerWidth",
+            "value": "controlHeightLG"
+          },
+          {
+            "key": "zeroTriggerHeight",
+            "value": "controlHeightLG"
+          },
+          {
+            "key": "lightSiderBg",
+            "value": "colorBgContainer"
+          },
+          {
+            "key": "lightTriggerBg",
+            "value": "colorBgContainer"
+          },
+          {
+            "key": "lightTriggerColor",
+            "value": "colorText"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-layout.ant-layout-has-sider \u003e .ant-layout, \u003e .ant-layout-content",
+        "file": "index.ts",
+        "line": 3,
+        "css": [
+          {
+            "key": "width",
+            "value": "0"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts",
+      "sider.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/dynamic-breakpoint.test.tsx",
+      "cases": [
+        {
+          "title": "Dynamic breakpoint in Sider component",
+          "expects": 6
+        }
+      ],
+      "expects": 6
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Layout image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Layout",
+        "zeroWidth",
+        "should collapsible",
+        "Sider"
+      ],
+      "helpers": [
+        "mountTest",
+        "mountTest",
+        "mountTest",
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "detect the sider as children",
+          "expects": 1
+        },
+        {
+          "title": "umount from multiple siders",
+          "expects": 3
+        },
+        {
+          "title": "detect the sider inside the children",
+          "expects": 1
+        },
+        {
+          "title": "detect ant-layout-sider-has-trigger class in sider when ant-layout-sider-trigger div tag exists",
+          "expects": 1
+        },
+        {
+          "title": "should have 50% width of sidebar",
+          "expects": 1
+        },
+        {
+          "title": "detect ant-layout-sider-zero-width class in sider when its width is 0%",
+          "expects": 1
+        },
+        {
+          "title": "uncontrolled",
+          "expects": 1
+        },
+        {
+          "title": "controlled",
+          "expects": 2
+        },
+        {
+          "title": "detect ant-layout-sider-dark as default theme",
+          "expects": 1
+        },
+        {
+          "title": "detect ant-layout-sider-light when set light theme",
+          "expects": 1
+        },
+        {
+          "title": "renders string width correctly",
+          "expects": 1
+        },
+        {
+          "title": "should be controlled by collapsed",
+          "expects": 2
+        },
+        {
+          "title": "should customize root and body with semantic classNames and styles",
+          "expects": 5
+        },
+        {
+          "title": "should pass merged state to semantic classNames and styles callbacks",
+          "expects": 4
+        },
+        {
+          "title": "should not add ant-layout-has-sider when `hasSider` is `false`",
+          "expects": 1
+        },
+        {
+          "title": "render correct with Tooltip",
+          "expects": 2
+        },
+        {
+          "title": "Header used standalone should apply cssVar class",
+          "expects": 1
+        },
+        {
+          "title": "should trigger onBreakpoint",
+          "expects": 1
+        },
+        {
+          "title": "should controlled collapse work when using with Layout.Sider",
+          "expects": 3
+        },
+        {
+          "title": "zeroWidthTriggerStyle should work",
+          "expects": 1
+        },
+        {
+          "title": "should be able to customize zero width trigger by trigger prop",
+          "expects": 1
+        },
+        {
+          "title": "should get ${tag} element from ref",
+          "expects": 1
+        },
+        {
+          "title": "auto check hasSider",
+          "expects": 1
+        }
+      ],
+      "expects": 37
+    },
+    {
+      "name": "__tests__/token.test.tsx",
+      "describes": [
+        "Layout.Token"
+      ],
+      "cases": [
+        {
+          "title": "legacy theme should work",
+          "expects": 2
+        },
+        {
+          "title": "theme should work",
+          "expects": 2
+        }
+      ],
+      "expects": 4
+    },
+    {
+      "name": "__tests__/warning.test.tsx",
+      "describes": [
+        "Layout.Warning"
+      ],
+      "cases": [
+        {
+          "title": "not warning of non-element attr on ${tag}",
+          "expects": 1
+        }
+      ],
+      "expects": 1
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 15,
+    "demos": 13,
+    "selectors": 7,
+    "tokens": 19,
+    "test_files": 8,
+    "test_cases": 27,
+    "semantic": 2
+  },
+  "warnings": null
+}

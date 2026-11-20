@@ -1,0 +1,871 @@
+{
+  "component": "timeline",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:16",
+  "source_dir": "components/timeline",
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "Timeline",
+      "parent": "timeline",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "items",
+      "type": "[Items](#items)[]",
+      "default": "-",
+      "table": "Timeline",
+      "parent": "timeline",
+      "desc": "选项配置"
+    },
+    {
+      "name": "mode",
+      "type": "`start` | `alternate` | `end`",
+      "default": "`start`",
+      "table": "Timeline",
+      "parent": "timeline",
+      "desc": "通过设置 `mode` 可以改变时间轴和内容的相对位置"
+    },
+    {
+      "name": "orientation",
+      "type": "`vertical` | `horizontal`",
+      "default": "`vertical`",
+      "table": "Timeline",
+      "parent": "timeline",
+      "desc": "设置时间轴的方向"
+    },
+    {
+      "name": "pending",
+      "type": "ReactNode",
+      "default": "false",
+      "deprecated": true,
+      "table": "Timeline",
+      "parent": "timeline",
+      "desc": "指定最后一个幽灵节点是否存在或内容，请使用 `item.loading` 代替"
+    },
+    {
+      "name": "pendingDot",
+      "type": "ReactNode",
+      "default": "\u0026lt;LoadingOutlined /\u0026gt;",
+      "deprecated": true,
+      "table": "Timeline",
+      "parent": "timeline",
+      "desc": "当最后一个幽灵节点存在時，指定其时间图点，请使用 `item.icon` 代替"
+    },
+    {
+      "name": "reverse",
+      "type": "boolean",
+      "default": "false",
+      "table": "Timeline",
+      "parent": "timeline",
+      "desc": "节点排序"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "Timeline",
+      "parent": "timeline",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "titleSpan",
+      "type": "number | string",
+      "default": "12",
+      "table": "Timeline",
+      "parent": "timeline",
+      "desc": "设置标题占比空间，为到 dot 中心点距离 \u003cInlinePopover previewURL=\"https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*1NJISa7bpqgAAAAAR5AAAAgAerJ8AQ/original\"\u003e\u003c/InlinePopover\u003e"
+    },
+    {
+      "name": "variant",
+      "type": "`filled` | `outlined`",
+      "default": "`outlined`",
+      "table": "Timeline",
+      "parent": "timeline",
+      "desc": "设置样式变体"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "`blue`",
+      "table": "Items",
+      "parent": "items",
+      "desc": "指定圆圈颜色 `blue`、`red`、`green`、`gray`，或自定义的色值"
+    },
+    {
+      "name": "content",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Items",
+      "parent": "items",
+      "desc": "设置内容"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "-",
+      "deprecated": true,
+      "table": "Items",
+      "parent": "items",
+      "desc": "设置内容，请使用 `content` 替换"
+    },
+    {
+      "name": "dot",
+      "type": "ReactNode",
+      "default": "-",
+      "deprecated": true,
+      "table": "Items",
+      "parent": "items",
+      "desc": "自定义时间轴点，请使用 `icon` 替换"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Items",
+      "parent": "items",
+      "desc": "自定义节点图标"
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "-",
+      "deprecated": true,
+      "table": "Items",
+      "parent": "items",
+      "desc": "设置标签，请使用 `title` 替换"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "table": "Items",
+      "parent": "items",
+      "desc": "设置加载状态"
+    },
+    {
+      "name": "placement",
+      "type": "`start` | `end`",
+      "default": "-",
+      "table": "Items",
+      "parent": "items",
+      "desc": "自定义节点位置"
+    },
+    {
+      "name": "position",
+      "type": "`start` | `end`",
+      "default": "-",
+      "deprecated": true,
+      "table": "Items",
+      "parent": "items",
+      "desc": "自定义节点位置，请使用 `placement` 替换"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Items",
+      "parent": "items",
+      "desc": "设置标题"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，设置时间轴容器的列表样式重置、垂直布局、点状图标、轮廓样式、交替布局等基础容器样式"
+    },
+    {
+      "name": "item",
+      "desc": "节点元素，设置单个时间节点的相对定位、外边距、内边距、字体大小、完成状态、颜色主题、布局方向等节点基础样式"
+    },
+    {
+      "name": "itemWrapper",
+      "desc": "节点包装元素，设置时间节点内容的包装容器样式"
+    },
+    {
+      "name": "itemIcon",
+      "desc": "节点图标元素，设置节点头部图标的绝对定位、宽高尺寸、背景色、边框、圆角、波纹动画等图标样式"
+    },
+    {
+      "name": "itemSection",
+      "desc": "节点区域元素，设置包含头部和内容的区域容器的Flex布局、换行、间距等布局样式"
+    },
+    {
+      "name": "itemHeader",
+      "desc": "节点头部元素，设置包含标题和连接线的头部区域布局、对齐方式、文本方向等样式"
+    },
+    {
+      "name": "itemTitle",
+      "desc": "节点标题元素，设置节点标题文字的字体大小、行高、颜色等文本样式"
+    },
+    {
+      "name": "itemContent",
+      "desc": "节点内容元素，设置节点详细内容的相对定位、顶部偏移、左侧外边距、文字颜色、词汇换行等内容样式"
+    },
+    {
+      "name": "itemRail",
+      "desc": "节点连接线元素，设置连接时间节点的轨道线条的绝对定位、顶部偏移、左侧偏移、高度、边框颜色、宽度、样式等连接线样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "_semantic_items",
+      "file": "demo/_semantic_items.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "alternate",
+      "file": "demo/alternate.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom",
+      "file": "demo/custom.tsx",
+      "has_md": true
+    },
+    {
+      "id": "end",
+      "file": "demo/end.tsx",
+      "has_md": true
+    },
+    {
+      "id": "horizontal",
+      "file": "demo/horizontal.tsx",
+      "has_md": true
+    },
+    {
+      "id": "horizontal-debug",
+      "file": "demo/horizontal-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "pending",
+      "file": "demo/pending.tsx",
+      "has_md": true
+    },
+    {
+      "id": "pending-legacy",
+      "file": "demo/pending-legacy.tsx",
+      "has_md": true
+    },
+    {
+      "id": "semantic",
+      "file": "demo/semantic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "title",
+      "file": "demo/title.tsx",
+      "has_md": true
+    },
+    {
+      "id": "title-span",
+      "file": "demo/title-span.tsx",
+      "has_md": true
+    },
+    {
+      "id": "variant",
+      "file": "demo/variant.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-timeline",
+    "tokens": [
+      {
+        "name": "tailColor",
+        "type": "string",
+        "desc": "Line color",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "tailWidth",
+        "type": "number | string",
+        "desc": "Line width",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dotBorderWidth",
+        "type": "number | string",
+        "desc": "Border width of node",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dotSize",
+        "type": "number | string",
+        "desc": "Node size",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dotBg",
+        "type": "string",
+        "desc": "Background color of node",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemPaddingBottom",
+        "type": "number",
+        "desc": "Bottom padding of item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemHeadSize",
+        "type": "number",
+        "src": "TimelineToken"
+      },
+      {
+        "name": "customHeadPaddingVertical",
+        "type": "number",
+        "src": "TimelineToken"
+      },
+      {
+        "name": "paddingInlineEnd",
+        "type": "number",
+        "src": "TimelineToken"
+      }
+    ],
+    "token_defaults": [
+      {
+        "key": "tailColor",
+        "value": "token.colorSplit"
+      },
+      {
+        "key": "tailWidth",
+        "value": "token.lineWidthBold"
+      },
+      {
+        "key": "dotBorderWidth",
+        "value": "token.lineWidthBold"
+      },
+      {
+        "key": "dotBg",
+        "value": "undefined"
+      },
+      {
+        "key": "dotSize",
+        "value": "undefined"
+      },
+      {
+        "key": "itemPaddingBottom",
+        "value": "token.padding * 1.25"
+      }
+    ],
+    "merged_tokens": [
+      {
+        "key": "itemHeadSize",
+        "value": "10"
+      },
+      {
+        "key": "customHeadPaddingVertical",
+        "value": "token.paddingXXS"
+      },
+      {
+        "key": "paddingInlineEnd",
+        "value": "2"
+      }
+    ],
+    "unitless": null,
+    "style_fns": [
+      "genTimelineStyle",
+      "genVerticalStyle",
+      "genHorizontalStyle"
+    ],
+    "selectors": [
+      {
+        "selector": ".ant-timeline-horizontal",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[stepsVarName('title-vertical-row-gap')]",
+            "value": "paddingXS"
+          },
+          {
+            "key": "[timelineVarName('content-height')]",
+            "value": "unit(fontHeight)"
+          },
+          {
+            "key": "alignItems",
+            "value": "'stretch'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal.ant-timeline-layout-alternate .ant-timeline-item .ant-timeline-item-content",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "transform",
+            "value": "'translateX(-50%)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal.ant-timeline-layout-alternate .ant-timeline-item .ant-timeline-item-content left",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "'50%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal.ant-timeline-layout-alternate .ant-timeline-item .ant-timeline-item-icon",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal.ant-timeline-layout-alternate .ant-timeline-item .ant-timeline-item-icon, .ant-timeline-item-rail",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(-50%)'"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal.ant-timeline-layout-alternate .ant-timeline-item .ant-timeline-item-title",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "transform",
+            "value": "'translateX(-50%)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal.ant-timeline-layout-alternate .ant-timeline-item .ant-timeline-item-title left",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "'50%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal.ant-timeline-layout-alternate .ant-timeline-item .ant-timeline-item-title, .ant-timeline-item-subtitle, .ant-timeline-item-content",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "whiteSpace",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "maxWidth",
+            "value": "'unset'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal.ant-timeline-layout-alternate .ant-timeline-item-placement-end .ant-timeline-item-content",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "bottom",
+            "value": "timelineVarRef('alternate-content-offset')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal.ant-timeline-layout-alternate .ant-timeline-item-placement-end .ant-timeline-item-title",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "timelineVarRef('alternate-content-offset')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal.ant-timeline-layout-alternate .ant-timeline-item-placement-start .ant-timeline-item-content",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "timelineVarRef('alternate-content-offset')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal.ant-timeline-layout-alternate .ant-timeline-item-placement-start .ant-timeline-item-title",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "bottom",
+            "value": "timelineVarRef('alternate-content-offset')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal:not(.ant-timeline-layout-alternate) .ant-timeline-item-placement-end",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'flex-end'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal:not(.ant-timeline-layout-alternate) .ant-timeline-item-placement-end .ant-timeline-item-rail",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "'auto'"
+          },
+          {
+            "key": "bottom",
+            "value": "stepsVarRef('horizontal-rail-margin')"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(50%)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal:not(.ant-timeline-layout-alternate) .ant-timeline-item-placement-end .ant-timeline-item-wrapper",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'auto'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column-reverse'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline-horizontal.ant-timeline-layout-alternate .ant-timeline-item .ant-timeline-item-wrapper",
+        "file": "horizontal.ts",
+        "line": 3,
+        "css": [
+          {
+            "key": "[timelineVarName('alternate-content-offset')]",
+            "value": "`calc(${timelineVarRef('content-height')} + ${stepsVarRef('title-vertical-row-gap')} * 2 + ${stepsVarRef('icon-size-max')})`"
+          },
+          {
+            "key": "height",
+            "value": "`calc(${timelineVarRef('content-height')} * 2 + ${stepsVarRef('title-vertical-row-gap')} * 2 + ${stepsVarRef('icon-size-max')})`"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[componentCls]",
+            "value": "[\n      // ==============================================================\n      // ==                           Item                           ==\n      // ==============================================================\n      {\n        ...resetComponent(token),\n\n        [itemCls]: {\n          [varName('title-horizontal-title-height')]: fontHeight,\n          [varName('vertical-rail-margin')]: '0px',\n          [varName('title-horizontal-rail-gap')]: '0px',\n\n          // Root Level: Record Steps icon size and support fallback\n          [varName('icon-dot-size-origin')]: varRef('icon-size-active'),\n          [varName('icon-dot-size-custom')]: dotSize,\n\n          // Item Level: Record Steps icon color and support fallback\n          [varName('item-icon-dot-bg-color-origin')]: varRef('item-icon-dot-bg-color'),\n          [varName('item-icon-dot-bg-color-custom')]: dotBg,\n\n          [varName('icon-size')]: varRef('icon-dot-size-custom', varRef('icon-dot-size-origin')),\n\n          // Icon\n          [`${itemCls}-icon`]: {\n            [varName('dot-icon-border-width')]: dotBorderWidth,\n            [varName('dot-icon-size')]: varRef('icon-size'),\n            [varName('item-icon-dot-bg-color')]: varRef(\n              'item-icon-dot-bg-color-custom',\n              varRef('item-icon-dot-bg-color-origin'),\n            ),\n          },\n\n          // Title\n          [`${itemCls}-title`]: {\n            fontSize,\n            lineHeight,\n          },\n\n          // Content\n          [`${itemCls}-content`]: {\n            color: colorText,\n          },\n\n          // Rail\n          [`${itemCls}-rail`]: {\n            [varName('item-solid-line-color')]: tailColor,\n            [varName('rail-size')]: tailWidth,\n          },\n        },\n      },\n\n      // ==============================================================\n      // ==                          Status                          ==\n      // ==============================================================\n      {\n        [itemCls]: {\n          [varName('item-process-rail-line-style')]: 'dotted',\n        },\n\n        [`${itemCls}${itemCls}${itemCls}-color`]: {\n          '\u0026-blue': {\n            [varName('item-icon-dot-color')]: colorPrimary,\n          },\n\n          '\u0026-red': {\n            [varName('item-icon-dot-color')]: colorError,\n          },\n\n          '\u0026-green': {\n            [varName('item-icon-dot-color')]: colorSuccess,\n          },\n\n          '\u0026-gray': {\n            [varName('item-icon-dot-color')]: colorTextDisabled,\n          },\n        },\n      },\n    ]"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline:not(.ant-timeline-horizontal)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[timelineVarName('head-span')]",
+            "value": "'12'"
+          },
+          {
+            "key": "[timelineVarName('head-span-ptg')]",
+            "value": "`calc(${timelineVarRef('head-span')} / 24 * 100%)`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline:not(.ant-timeline-horizontal).ant-timeline-layout-alternate .ant-timeline-item",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[timelineVarName('alternate-gap')]",
+            "value": "calc(margin)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline:not(.ant-timeline-horizontal):not(.ant-timeline-layout-alternate) .ant-timeline-item-placement-end",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "textAlign",
+            "value": "'end'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline:not(.ant-timeline-horizontal):not(.ant-timeline-layout-alternate) .ant-timeline-item-placement-end .ant-timeline-item-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "order",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-timeline:not(.ant-timeline-horizontal):not(.ant-timeline-layout-alternate) .ant-timeline-item-placement-end .ant-timeline-item-rail",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineStart",
+            "value": "'auto'"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "`calc(${stepsVarRef('icon-size')} / 2)`"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "`calc(${stepsVarRef('rail-size')} / -2)`"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "horizontal.ts",
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Timeline image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "TimeLine",
+        "render TimeLine.Item",
+        "the item rendering sequence is controlled by reverse",
+        "prop: color",
+        "Timeline placement compatibility"
+      ],
+      "helpers": [
+        "mountTest",
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "TimeLine.Item should correctly",
+          "expects": 2
+        },
+        {
+          "title": "legacy pending",
+          "expects": 4
+        },
+        {
+          "title": "has no pending dot if without passing a truthy 'pending' prop",
+          "expects": 1
+        },
+        {
+          "title": "loading status",
+          "expects": 1
+        },
+        {
+          "title": "items is in order when prop reverse is false",
+          "expects": 1
+        },
+        {
+          "title": "items is reversed when prop reverse is true",
+          "expects": 1
+        },
+        {
+          "title": "renders Timeline item with label correctly",
+          "expects": 2
+        },
+        {
+          "title": "TimeLine className should correctly",
+          "expects": 2
+        },
+        {
+          "title": "TimeLineItem className should correctly",
+          "expects": 1
+        },
+        {
+          "title": "className should have a preset color ${color}",
+          "expects": 1
+        },
+        {
+          "title": "className should not have a non-preset color ${color}",
+          "expects": 1
+        },
+        {
+          "title": "legacy mode",
+          "expects": 3
+        },
+        {
+          "title": "%s",
+          "each": true,
+          "expects": 3
+        },
+        {
+          "title": "support classNames and styles as objects",
+          "expects": 12
+        }
+      ],
+      "expects": 35
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Timeline.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "semantic structure",
+          "expects": 3
+        },
+        {
+          "title": "support classNames and styles as functions",
+          "expects": 10
+        }
+      ],
+      "expects": 13
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 20,
+    "demos": 16,
+    "selectors": 22,
+    "tokens": 9,
+    "test_files": 7,
+    "test_cases": 16,
+    "semantic": 9
+  },
+  "warnings": null
+}

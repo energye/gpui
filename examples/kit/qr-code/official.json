@@ -1,0 +1,586 @@
+{
+  "component": "qr-code",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:16",
+  "source_dir": "components/qr-code",
+  "api": [
+    {
+      "name": ":--",
+      "type": ":--",
+      "default": ":--",
+      "since": ":--",
+      "table": "API",
+      "parent": "",
+      "desc": ":--"
+    },
+    {
+      "name": "value",
+      "type": "`string | string[]`",
+      "default": "-",
+      "since": "`string[]`: 5.28.0",
+      "table": "API",
+      "parent": "",
+      "desc": "扫描后的文本"
+    },
+    {
+      "name": "type",
+      "type": "`canvas | svg`",
+      "default": "`canvas`",
+      "since": "5.6.0",
+      "table": "API",
+      "parent": "",
+      "desc": "渲染类型"
+    },
+    {
+      "name": "icon",
+      "type": "string",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "二维码中图片的地址（目前只支持图片地址）"
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "default": "160",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "二维码大小"
+    },
+    {
+      "name": "iconSize",
+      "type": "number | { width: number; height: number }",
+      "default": "40",
+      "since": "5.19.0",
+      "table": "API",
+      "parent": "",
+      "desc": "二维码中图片的大小"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "`#000`",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "二维码颜色"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "bgColor",
+      "type": "string",
+      "default": "`transparent`",
+      "since": "5.5.0",
+      "table": "API",
+      "parent": "",
+      "desc": "二维码背景颜色"
+    },
+    {
+      "name": "marginSize",
+      "type": "number",
+      "default": "`0`",
+      "since": "6.2.0",
+      "table": "API",
+      "parent": "",
+      "desc": "留白（安静区）大小（单位为模块数），`0` 表示无留白"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "true",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "是否有边框"
+    },
+    {
+      "name": "errorLevel",
+      "type": "`'L' | 'M' | 'Q' | 'H'`",
+      "default": "`M`",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "二维码纠错等级"
+    },
+    {
+      "name": "boostLevel",
+      "type": "`boolean`",
+      "default": "true",
+      "since": "5.28.0",
+      "table": "API",
+      "parent": "",
+      "desc": "如果启用，自动提升纠错等级，结果的纠错级别可能会高于指定的纠错级别"
+    },
+    {
+      "name": "status",
+      "type": "`active | expired | loading | scanned`",
+      "default": "`active`",
+      "since": "scanned: 5.13.0",
+      "table": "API",
+      "parent": "",
+      "desc": "二维码状态"
+    },
+    {
+      "name": "statusRender",
+      "type": "(info: [StatusRenderInfo](/components/qr-code-cn#statusrenderinfo)) =\u003e React.ReactNode",
+      "default": "-",
+      "since": "5.20.0",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义状态渲染器"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，设置flex布局、内边距、背景色、边框、圆角和相对定位样式"
+    },
+    {
+      "name": "cover",
+      "desc": "遮罩层元素，设置绝对定位、层级、背景色和加载状态覆盖样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "Popover",
+      "file": "demo/Popover.tsx",
+      "has_md": true
+    },
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "base",
+      "file": "demo/base.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customColor",
+      "file": "demo/customColor.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customSize",
+      "file": "demo/customSize.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customStatusRender",
+      "file": "demo/customStatusRender.tsx",
+      "has_md": true
+    },
+    {
+      "id": "download",
+      "file": "demo/download.tsx",
+      "has_md": true
+    },
+    {
+      "id": "errorlevel",
+      "file": "demo/errorlevel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "icon",
+      "file": "demo/icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "status",
+      "file": "demo/status.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "type",
+      "file": "demo/type.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-qr-code",
+    "tokens": [
+      {
+        "name": "QRCodeTextColor",
+        "type": "string",
+        "desc": "Text color of QRCode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "QRCodeCoverBackgroundColor",
+        "type": "string",
+        "desc": "Cover background color of QRCode",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": [
+      {
+        "key": "QRCodeCoverBackgroundColor",
+        "value": "new FastColor(token.colorBgContainer).setA(0.96).toRgbString()"
+      }
+    ],
+    "merged_tokens": [
+      {
+        "key": "QRCodeTextColor",
+        "value": "token.colorText"
+      }
+    ],
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": ".ant-qr-code",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "padding",
+            "value": "token.paddingSM"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorWhite"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadiusLG"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+          },
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-qr-code \u003e .ant-qr-code-cover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "insetBlockStart",
+            "value": "0"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "zIndex",
+            "value": "10"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "color",
+            "value": "token.colorText"
+          },
+          {
+            "key": "lineHeight",
+            "value": "token.lineHeight"
+          },
+          {
+            "key": "background",
+            "value": "token.QRCodeCoverBackgroundColor"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-qr-code \u003e .ant-qr-code-cover \u003e .ant-qr-code-expired, \u0026 \u003e .ant-qr-code-scanned",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.QRCodeTextColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-qr-code \u003e canvas",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "alignSelf",
+            "value": "'stretch'"
+          },
+          {
+            "key": "flex",
+            "value": "'auto'"
+          },
+          {
+            "key": "minWidth",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-qr-code-borderless",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "'transparent'"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "borderRadius",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-qr-code-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginBlockEnd",
+            "value": "token.marginXS"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.controlHeight"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "QRCode image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "QRCode test"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should correct render",
+          "expects": 2
+        },
+        {
+          "title": "should render `null` and console Error when value not exist",
+          "expects": 3
+        },
+        {
+          "title": "support custom icon",
+          "expects": 1
+        },
+        {
+          "title": "support custom size",
+          "expects": 2
+        },
+        {
+          "title": "support refresh",
+          "expects": 1
+        },
+        {
+          "title": "support click",
+          "expects": 1
+        },
+        {
+          "title": "support loading",
+          "expects": 2
+        },
+        {
+          "title": "support bordered",
+          "expects": 1
+        },
+        {
+          "title": "should console Error when icon exist \u0026\u0026 errorLevel is `L`",
+          "expects": 1
+        },
+        {
+          "title": "correct style for wrapper \u0026 canvas",
+          "expects": 2
+        },
+        {
+          "title": "custom status render",
+          "expects": 5
+        },
+        {
+          "title": "should pass aria and data props to qrcode element",
+          "expects": 1
+        },
+        {
+          "title": "should not pass other props to qrcode element",
+          "expects": 2
+        },
+        {
+          "title": "should work with both canvas and svg type",
+          "expects": 2
+        },
+        {
+          "title": "should respect custom marginSize for SVG",
+          "expects": 2
+        }
+      ],
+      "expects": 28
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "QRCode.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "should apply custom styles to QRCode",
+          "expects": 4
+        },
+        {
+          "title": "support classNames and styles as functions",
+          "expects": 8
+        }
+      ],
+      "expects": 12
+    }
+  ],
+  "locale": {
+    "uses": true,
+    "files": [
+      "index.tsx"
+    ]
+  },
+  "counts": {
+    "api": 16,
+    "demos": 12,
+    "selectors": 6,
+    "tokens": 2,
+    "test_files": 7,
+    "test_cases": 17,
+    "semantic": 2
+  },
+  "warnings": null
+}

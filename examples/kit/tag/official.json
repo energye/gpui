@@ -1,0 +1,1247 @@
+{
+  "component": "tag",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:16",
+  "source_dir": "components/tag",
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "false",
+      "since": "4.4.0",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "自定义关闭按钮。5.7.0：设置为 `null` 或 `false` 时隐藏关闭按钮"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "`variant=\"solid\"` 时为 `default`",
+      "since": "`solid` 默认颜色: 6.4.0",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "标签色"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "since": "6.0.0",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "是否禁用标签"
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "点击跳转的地址，指定此属性`tag`组件会渲染成 `\u003ca\u003e` 标签"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "设置图标"
+    },
+    {
+      "name": "onClose",
+      "type": "(e: React.MouseEvent\u003cHTMLElement, MouseEvent\u003e) =\u003e void",
+      "default": "-",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "关闭时的回调（可通过 `e.preventDefault()` 来阻止默认行为）"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "相当于 a 标签的 target 属性，href 存在时生效"
+    },
+    {
+      "name": "variant",
+      "type": "`'filled' | 'solid' | 'outlined'`",
+      "default": "`'filled'`",
+      "since": "6.0.0",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "标签变体"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "true",
+      "since": "-",
+      "deprecated": true,
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "是否带边框，请使用 `variant=\"filled\"` 替代"
+    },
+    {
+      "name": "checked",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tag.CheckableTag",
+      "parent": "tag.checkabletag",
+      "desc": "设置标签的选中状态"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "5.27.0",
+      "table": "Tag.CheckableTag",
+      "parent": "tag.checkabletag",
+      "desc": "设置图标"
+    },
+    {
+      "name": "onChange",
+      "type": "(checked) =\u003e void",
+      "default": "-",
+      "table": "Tag.CheckableTag",
+      "parent": "tag.checkabletag",
+      "desc": "点击标签时触发的回调"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-group), string\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-group), string\u003e",
+      "default": "-",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "defaultValue",
+      "type": "`string | number | Array\u003cstring | number\u003e | null`",
+      "default": "-",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "初始选中值"
+    },
+    {
+      "name": "disabled",
+      "type": "`boolean`",
+      "default": "-",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "禁用选中"
+    },
+    {
+      "name": "multiple",
+      "type": "`boolean`",
+      "default": "-",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "多选模式"
+    },
+    {
+      "name": "options",
+      "type": "`Array\u003c{ className?: string; label: ReactNode; style?: CSSProperties; value: string | number } | string | number\u003e`",
+      "default": "-",
+      "since": "`className` 和 `style`: 6.4.0",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "选项列表。对象类型的选项支持为每一项单独设置 `className` 和 `style`"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-group), CSSProperties\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-group), CSSProperties\u003e",
+      "default": "-",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "value",
+      "type": "`string | number | Array\u003cstring | number\u003e | null`",
+      "default": "-",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "选中值"
+    },
+    {
+      "name": "onChange",
+      "type": "`(value: string | number | Array\u003cstring | number\u003e | null) =\u003e void`",
+      "default": "-",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "点击标签时触发的回调"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，包含行内块布局、自动高度、内边距、字体大小、行高、禁止换行、背景色、边框、圆角、透明度、过渡动画、文本对齐、相对定位等标签的基础样式"
+    },
+    {
+      "name": "icon",
+      "desc": "图标元素，包含字体大小、颜色、光标样式、过渡动画等图标的显示样式"
+    },
+    {
+      "name": "content",
+      "desc": "内容元素，包含文本内容的颜色、字体样式等内容区域的样式"
+    },
+    {
+      "name": "close",
+      "desc": "关闭元素，包含关闭按钮的布局、光标样式、过渡动画等交互样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "_semantic_group",
+      "file": "demo/_semantic_group.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "animation",
+      "file": "demo/animation.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "checkable",
+      "file": "demo/checkable.tsx",
+      "has_md": true
+    },
+    {
+      "id": "colorful",
+      "file": "demo/colorful.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "control",
+      "file": "demo/control.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customize",
+      "file": "demo/customize.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "draggable",
+      "file": "demo/draggable.tsx",
+      "has_md": true
+    },
+    {
+      "id": "icon",
+      "file": "demo/icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "status",
+      "file": "demo/status.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-tag",
+    "tokens": [
+      {
+        "name": "defaultBg",
+        "type": "string",
+        "desc": "Default background color",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "defaultColor",
+        "type": "string",
+        "desc": "Default text color",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "solidTextColor",
+        "type": "string",
+        "desc": "Default text color for solid tag.",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "tagFontSize",
+        "type": "number",
+        "src": "TagToken"
+      },
+      {
+        "name": "tagLineHeight",
+        "type": "React.CSSProperties['lineHeight']",
+        "src": "TagToken"
+      },
+      {
+        "name": "tagIconSize",
+        "type": "number | string",
+        "src": "TagToken"
+      },
+      {
+        "name": "tagPaddingHorizontal",
+        "type": "number",
+        "src": "TagToken"
+      },
+      {
+        "name": "tagBorderlessBg",
+        "type": "string",
+        "src": "TagToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "tagFontSize",
+        "value": ""
+      },
+      {
+        "key": "tagLineHeight",
+        "value": "unit(calc(token.lineHeightSM).mul(tagFontSize).equal())"
+      },
+      {
+        "key": "tagIconSize",
+        "value": "calc(fontSizeIcon).sub(calc(lineWidth).mul(2)).equal()"
+      },
+      {
+        "key": "tagPaddingHorizontal",
+        "value": "8"
+      },
+      {
+        "key": "tagBorderlessBg",
+        "value": "token.defaultBg"
+      }
+    ],
+    "unitless": null,
+    "style_fns": [
+      "genTagStatusStyle",
+      "genTagStatusStyle",
+      "genTagStatusStyle",
+      "genTagStatusStyle"
+    ],
+    "selectors": [
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "defaultBg",
+            "value": "new FastColor(token.colorFillTertiary)"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}-solid",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "'transparent'"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextLightSolid"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgSolid"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}-solid.ant-tag-default",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.solidTextColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "height",
+            "value": "'auto'"
+          },
+          {
+            "key": "paddingInline",
+            "value": ""
+          },
+          {
+            "key": "fontSize",
+            "value": "token.tagFontSize"
+          },
+          {
+            "key": "lineHeight",
+            "value": "token.tagLineHeight"
+          },
+          {
+            "key": "whiteSpace",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.defaultBg"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${token.colorBorder}`"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadiusSM"
+          },
+          {
+            "key": "opacity",
+            "value": "1"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationMid}`"
+          },
+          {
+            "key": "textAlign",
+            "value": "'start'"
+          },
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "color",
+            "value": "token.defaultColor"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-tag .ant-tag-close-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "iconMarginInline"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.tagIconSize"
+          },
+          {
+            "key": "color",
+            "value": "token.colorIcon"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationMid}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag .ant-tag-close-icon:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextHeading"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag \u003e ${token.iconCls} + span, \u003e span + ${token.iconCls}, \u003e svg + span, \u003e span + svg",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "paddingInline"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag \u003e svg",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          },
+          {
+            "key": "marginBlockEnd",
+            "value": "'0.2em'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag a",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.defaultColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag a:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.defaultColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-checkable",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          },
+          {
+            "key": "borderColor",
+            "value": "'transparent'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-checkable-checked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextLightSolid"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-checkable-checked:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorPrimaryHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-checkable-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-checkable-disabled.ant-tag-checkable-checked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainerDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-checkable-disabled:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainerDisabled"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-checkable-disabled:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainerDisabled"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-checkable-disabled:not(.ant-tag-checkable-checked)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-checkable-disabled:not(.ant-tag-checkable-checked):hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-checkable-group",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexWrap",
+            "value": "'wrap'"
+          },
+          {
+            "key": "gap",
+            "value": "token.paddingXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-checkable:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextLightSolid"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorPrimaryActive"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-checkable:not(.ant-tag-checkable-checked):hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorPrimary"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorFillSecondary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainerDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-disabled .ant-tag-close-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-disabled .ant-tag-close-icon:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-disabled a",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-disabled a\u0026:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-disabled a\u0026:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-disabled a:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-disabled.ant-tag-outlined",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorBorderDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-disabled.ant-tag-solid, \u0026.ant-tag-filled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-disabled.ant-tag-solid, \u0026.ant-tag-filled .ant-tag-close-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-filled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "'transparent'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.tagBorderlessBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag-hidden",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tag.ant-tag-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}${token.componentCls}-${status}:not(${token.componentCls}-disabled)${token.componentCls}-filled",
+        "file": "statusCmp.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token[`color${capitalizedCssVariableType}Bg`]"
+          },
+          {
+            "key": "color",
+            "value": "token[`color${cssVariableType}`]"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}${token.componentCls}-${status}:not(${token.componentCls}-disabled)${token.componentCls}-outlined",
+        "file": "statusCmp.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token[`color${capitalizedCssVariableType}Bg`]"
+          },
+          {
+            "key": "borderColor",
+            "value": "token[`color${capitalizedCssVariableType}Border`]"
+          },
+          {
+            "key": "color",
+            "value": "token[`color${cssVariableType}`]"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}${token.componentCls}-${status}:not(${token.componentCls}-disabled)${token.componentCls}-solid",
+        "file": "statusCmp.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token[`color${cssVariableType}`]"
+          },
+          {
+            "key": "borderColor",
+            "value": "token[`color${cssVariableType}`]"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts",
+      "presetCmp.ts",
+      "statusCmp.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.tsx",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Tag image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Tag",
+        "disabled",
+        "CheckableTag",
+        "CheckableTagGroup"
+      ],
+      "helpers": [
+        "mountTest",
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should be closable",
+          "expects": 4
+        },
+        {
+          "title": "should not be closed when prevent default",
+          "expects": 3
+        },
+        {
+          "title": "should prevent navigation when closing a link tag",
+          "expects": 3
+        },
+        {
+          "title": "show close button by closeIcon",
+          "expects": 3
+        },
+        {
+          "title": "should trigger onClick on Tag",
+          "expects": 1
+        },
+        {
+          "title": "should trigger onClick on Tag.CheckableTag",
+          "expects": 1
+        },
+        {
+          "title": "should not trigger onClick when click close icon",
+          "expects": 2
+        },
+        {
+          "title": "should only render icon when no children",
+          "expects": 1
+        },
+        {
+          "title": "should not trigger onClick when disabled",
+          "expects": 1
+        },
+        {
+          "title": "should not trigger onClose when disabled",
+          "expects": 1
+        },
+        {
+          "title": "should prevent children's event when disabled",
+          "expects": 1
+        },
+        {
+          "title": "should render correctly when disabled",
+          "expects": 1
+        },
+        {
+          "title": "should not trigger onClose and onClick when click closeIcon and disabled",
+          "expects": 2
+        },
+        {
+          "title": "support onChange",
+          "expects": 1
+        },
+        {
+          "title": "should have checkbox aria attributes",
+          "expects": 3
+        },
+        {
+          "title": "should trigger onChange by Space key",
+          "expects": 1
+        },
+        {
+          "title": "should not trigger onChange when key event is prevented",
+          "expects": 2
+        },
+        {
+          "title": "should support ref",
+          "expects": 4
+        },
+        {
+          "title": "should render icon",
+          "expects": 1
+        },
+        {
+          "title": "should render custom icon",
+          "expects": 1
+        },
+        {
+          "title": "not render icon",
+          "expects": 1
+        },
+        {
+          "title": "should not trigger onChange when disabled",
+          "expects": 1
+        },
+        {
+          "title": "should render correctly for disabled CheckableTag",
+          "expects": 3
+        },
+        {
+          "title": "should handle context disabled state",
+          "expects": 2
+        },
+        {
+          "title": "should onClick is undefined",
+          "expects": 1
+        },
+        {
+          "title": "should support aria-* in closable",
+          "expects": 3
+        },
+        {
+          "title": "should close by %s key",
+          "each": true,
+          "expects": 5
+        },
+        {
+          "title": "should not close when closeIcon key event is prevented",
+          "expects": 2
+        },
+        {
+          "title": "should apply classNames and styles correctly",
+          "expects": 4
+        },
+        {
+          "title": "should handle invalid icon gracefully",
+          "expects": 2
+        },
+        {
+          "title": "should have variant className",
+          "expects": 1
+        },
+        {
+          "title": "solid variant should provide default color",
+          "expects": 2
+        },
+        {
+          "title": "ConfigProvider tag variant should provide default color",
+          "expects": 2
+        },
+        {
+          "title": "non-solid variant should not provide default color",
+          "expects": 2
+        },
+        {
+          "title": "legacy color inverse",
+          "expects": 1
+        },
+        {
+          "title": "should check single tag in group",
+          "expects": 3
+        },
+        {
+          "title": "should check multiple tag in group",
+          "expects": 3
+        },
+        {
+          "title": "should apply option className and style in single mode",
+          "expects": 6
+        },
+        {
+          "title": "should apply option className and style in multiple mode",
+          "expects": 6
+        },
+        {
+          "title": "should allow option style to override group item styles",
+          "expects": 2
+        },
+        {
+          "title": "should still support primitive options in multiple mode",
+          "expects": 2
+        },
+        {
+          "title": "id",
+          "expects": 1
+        },
+        {
+          "title": "dark theme default",
+          "expects": 1
+        },
+        {
+          "title": "legacy bordered={false}",
+          "expects": 1
+        },
+        {
+          "title": "should not override aria-label in custom closeIcon",
+          "expects": 1
+        },
+        {
+          "title": "support classNames and styles as objects",
+          "expects": 11
+        }
+      ],
+      "expects": 106
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Tag.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "support classNames and styles as objects",
+          "expects": 13
+        },
+        {
+          "title": "support classNames and styles as functions",
+          "expects": 13
+        },
+        {
+          "title": "checkableTagGroup support classNames and styles as objects",
+          "expects": 4
+        },
+        {
+          "title": "checkableTagGroup support classNames and styles as functions",
+          "expects": 6
+        },
+        {
+          "title": "checkableTagGroup should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 36
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 22,
+    "demos": 14,
+    "selectors": 38,
+    "tokens": 8,
+    "test_files": 7,
+    "test_cases": 51,
+    "semantic": 4
+  },
+  "warnings": null
+}

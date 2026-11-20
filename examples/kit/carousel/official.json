@@ -1,0 +1,1641 @@
+{
+  "component": "carousel",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:15",
+  "source_dir": "components/carousel",
+  "api": [
+    {
+      "name": "arrows",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.17.0",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示箭头"
+    },
+    {
+      "name": "autoplay",
+      "type": "boolean | { dotDuration?: boolean }",
+      "default": "false",
+      "since": "dotDuration: 5.24.0",
+      "table": "API",
+      "parent": "",
+      "desc": "是否自动切换，如果为 object 可以指定 `dotDuration` 来展示指示点进度条"
+    },
+    {
+      "name": "autoplaySpeed",
+      "type": "number",
+      "default": "3000",
+      "table": "API",
+      "parent": "",
+      "desc": "自动切换的间隔（毫秒）"
+    },
+    {
+      "name": "adaptiveHeight",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "高度自适应"
+    },
+    {
+      "name": "dotPlacement",
+      "type": "string",
+      "default": "`bottom`",
+      "table": "API",
+      "parent": "",
+      "desc": "面板指示点位置，可选 `top` `bottom` `start` `end`"
+    },
+    {
+      "name": "dotPosition",
+      "type": "string",
+      "default": "`bottom`",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "面板指示点位置，可选 `top` `bottom` `left` `right` `start` `end`，请使用 `dotPlacement` 替换"
+    },
+    {
+      "name": "dots",
+      "type": "boolean | { className?: string }",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示面板指示点，如果为 `object` 则可以指定 `dotsClass`"
+    },
+    {
+      "name": "draggable",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否启用拖拽切换"
+    },
+    {
+      "name": "fade",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "使用渐变切换动效"
+    },
+    {
+      "name": "infinite",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否无限循环切换（实现方式是复制两份 children 元素，如果子元素有副作用则可能会引发 bug）"
+    },
+    {
+      "name": "speed",
+      "type": "number",
+      "default": "500",
+      "table": "API",
+      "parent": "",
+      "desc": "切换动效的时间（毫秒）"
+    },
+    {
+      "name": "easing",
+      "type": "string",
+      "default": "`linear`",
+      "table": "API",
+      "parent": "",
+      "desc": "动画效果"
+    },
+    {
+      "name": "effect",
+      "type": "`scrollx` | `fade`",
+      "default": "`scrollx`",
+      "table": "API",
+      "parent": "",
+      "desc": "动画效果函数"
+    },
+    {
+      "name": "afterChange",
+      "type": "(current: number) =\u003e void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "切换面板的回调"
+    },
+    {
+      "name": "beforeChange",
+      "type": "(current: number, next: number) =\u003e void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "切换面板的回调"
+    },
+    {
+      "name": "waitForAnimate",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否等待切换动画"
+    }
+  ],
+  "semantic": null,
+  "demos": [
+    {
+      "id": "arrows",
+      "file": "demo/arrows.tsx",
+      "has_md": true
+    },
+    {
+      "id": "autoplay",
+      "file": "demo/autoplay.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dot-duration",
+      "file": "demo/dot-duration.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fade",
+      "file": "demo/fade.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-carousel",
+    "tokens": [
+      {
+        "name": "dotWidth",
+        "type": "number | string",
+        "desc": "Width of indicator",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dotHeight",
+        "type": "number | string",
+        "desc": "Height of indicator",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dotGap",
+        "type": "number",
+        "desc": "gap between indicator",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dotOffset",
+        "type": "number",
+        "desc": "dot offset to Carousel edge",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dotWidthActive",
+        "type": "number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dotActiveWidth",
+        "type": "number | string",
+        "desc": "Width of active indicator",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "arrowSize",
+        "type": "number",
+        "desc": "Size of arrows",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "arrowOffset",
+        "type": "number",
+        "desc": "arrows offset to Carousel edge",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": null,
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "arrowSize",
+            "value": "16"
+          },
+          {
+            "key": "arrowOffset",
+            "value": "token.marginXS"
+          },
+          {
+            "key": "dotWidth",
+            "value": "16"
+          },
+          {
+            "key": "dotHeight",
+            "value": "3"
+          },
+          {
+            "key": "dotGap",
+            "value": "token.marginXXS"
+          },
+          {
+            "key": "dotOffset",
+            "value": "12"
+          },
+          {
+            "key": "dotWidthActive",
+            "value": "dotActiveWidth"
+          },
+          {
+            "key": "dotActiveWidth",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-dots",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "0"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "zIndex",
+            "value": "15"
+          },
+          {
+            "key": "display",
+            "value": "'flex !important'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          },
+          {
+            "key": "paddingInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "listStyle",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-dots li",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "flex",
+            "value": "'0 1 auto'"
+          },
+          {
+            "key": "boxSizing",
+            "value": "'content-box'"
+          },
+          {
+            "key": "width",
+            "value": "dotWidth"
+          },
+          {
+            "key": "height",
+            "value": "dotHeight"
+          },
+          {
+            "key": "marginInline",
+            "value": "dotGap"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "textIndent",
+            "value": "-999"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'top'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${motionDurationSlow}`"
+          },
+          {
+            "key": "borderRadius",
+            "value": "dotHeight"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-dots li button",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "dotHeight"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "color",
+            "value": "'transparent'"
+          },
+          {
+            "key": "fontSize",
+            "value": "0"
+          },
+          {
+            "key": "background",
+            "value": "colorBgContainer"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "borderRadius",
+            "value": "dotHeight"
+          },
+          {
+            "key": "outline",
+            "value": "'none'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "opacity",
+            "value": "0.2"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${motionDurationSlow}`"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-dots li button::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "inset",
+            "value": "token.calc(dotGap).mul(-1).equal()"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-dots li button:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0.75"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-dots li.slick-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "token.dotActiveWidth"
+          },
+          {
+            "key": "position",
+            "value": "'relative'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-dots li.slick-active::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "colorBgContainer"
+          },
+          {
+            "key": "animationName",
+            "value": "animation"
+          },
+          {
+            "key": "animationDuration",
+            "value": "`var(${DotDuration})`"
+          },
+          {
+            "key": "animationTimingFunction",
+            "value": "'ease-out'"
+          },
+          {
+            "key": "animationFillMode",
+            "value": "'forwards'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-dots li.slick-active:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-dots li::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "width",
+            "value": "0"
+          },
+          {
+            "key": "height",
+            "value": "dotHeight"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "dotHeight"
+          },
+          {
+            "key": "opacity",
+            "value": "1"
+          },
+          {
+            "key": "outline",
+            "value": "'none'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-dots-bottom",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "bottom",
+            "value": "dotOffset"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-dots-top",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "dotOffset"
+          },
+          {
+            "key": "bottom",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-initialized .slick-slide",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-list",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-list .slick-slide",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-list .slick-slide \u003e div \u003e div",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "verticalAlign",
+            "value": "'bottom'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-list .slick-slide input.ant-carousel-radio-input, input.ant-carousel-checkbox-input",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "visibility",
+            "value": "'hidden'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-list .slick-slide.slick-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "pointerEvents",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-list .slick-slide.slick-active input.ant-carousel-radio-input, input.ant-carousel-checkbox-input",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "visibility",
+            "value": "'visible'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-list.dragging",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-list:focus",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "outline",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-next",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "width",
+            "value": "arrowSize"
+          },
+          {
+            "key": "height",
+            "value": "arrowSize"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(-50%)'"
+          },
+          {
+            "key": "color",
+            "value": "'#fff'"
+          },
+          {
+            "key": "opacity",
+            "value": "0.4"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "lineHeight",
+            "value": "0"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "outline",
+            "value": "'none'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "zIndex",
+            "value": "1"
+          },
+          {
+            "key": "transition",
+            "value": "`opacity ${motionDurationSlow}`"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "arrowOffset"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-next.slick-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-next::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "token.calc(arrowSize).sub(arrowLength).div(2).equal()"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "token.calc(arrowSize).sub(arrowLength).div(2).equal()"
+          },
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "width",
+            "value": "arrowLength"
+          },
+          {
+            "key": "height",
+            "value": "arrowLength"
+          },
+          {
+            "key": "border",
+            "value": "`0 solid currentcolor`"
+          },
+          {
+            "key": "borderInlineStartWidth",
+            "value": "2"
+          },
+          {
+            "key": "borderBlockStartWidth",
+            "value": "2"
+          },
+          {
+            "key": "borderRadius",
+            "value": "1"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "transform",
+            "value": "'rotate(135deg)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-next:focus",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-next:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-prev",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "width",
+            "value": "arrowSize"
+          },
+          {
+            "key": "height",
+            "value": "arrowSize"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(-50%)'"
+          },
+          {
+            "key": "color",
+            "value": "'#fff'"
+          },
+          {
+            "key": "opacity",
+            "value": "0.4"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "lineHeight",
+            "value": "0"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "outline",
+            "value": "'none'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "zIndex",
+            "value": "1"
+          },
+          {
+            "key": "transition",
+            "value": "`opacity ${motionDurationSlow}`"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "arrowOffset"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-prev.slick-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-prev::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "token.calc(arrowSize).sub(arrowLength).div(2).equal()"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "token.calc(arrowSize).sub(arrowLength).div(2).equal()"
+          },
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "width",
+            "value": "arrowLength"
+          },
+          {
+            "key": "height",
+            "value": "arrowLength"
+          },
+          {
+            "key": "border",
+            "value": "`0 solid currentcolor`"
+          },
+          {
+            "key": "borderInlineStartWidth",
+            "value": "2"
+          },
+          {
+            "key": "borderBlockStartWidth",
+            "value": "2"
+          },
+          {
+            "key": "borderRadius",
+            "value": "1"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "transform",
+            "value": "'rotate(-45deg)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-prev:focus",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-prev:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-slide",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          },
+          {
+            "key": "float",
+            "value": "'left'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "minHeight",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-slide img",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-slide.dragging img",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-slider",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          },
+          {
+            "key": "touchAction",
+            "value": "'pan-y'"
+          },
+          {
+            "key": "WebkitTouchCallout",
+            "value": "'none'"
+          },
+          {
+            "key": "WebkitTapHighlightColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-slider .slick-list",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'translate3d(0, 0, 0)'"
+          },
+          {
+            "key": "touchAction",
+            "value": "'pan-y'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-slider .slick-track",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'translate3d(0, 0, 0)'"
+          },
+          {
+            "key": "touchAction",
+            "value": "'pan-y'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-track",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-track::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'table'"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "clear",
+            "value": "'both'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-track::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'table'"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel .slick-vertical .slick-slide",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "height",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel-vertical .slick-dots",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "bottom",
+            "value": "'auto'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "width",
+            "value": "token.dotHeight"
+          },
+          {
+            "key": "height",
+            "value": "'auto'"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(-50%)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel-vertical .slick-dots .ant-carousel-rtl\u0026",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel-vertical .slick-dots li.slick-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "token.dotActiveWidth"
+          }
+        ],
+        "includes": [
+          "reverseSizeOfDot"
+        ]
+      },
+      {
+        "selector": ".ant-carousel-vertical .slick-dots li.slick-active button",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "token.dotActiveWidth"
+          }
+        ],
+        "includes": [
+          "reverseSizeOfDot"
+        ]
+      },
+      {
+        "selector": ".ant-carousel-vertical .slick-dots li.slick-active::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "animationName",
+            "value": "animation"
+          },
+          {
+            "key": "animationDuration",
+            "value": "`var(${DotDuration})`"
+          },
+          {
+            "key": "animationTimingFunction",
+            "value": "'ease-out'"
+          },
+          {
+            "key": "animationFillMode",
+            "value": "'forwards'"
+          }
+        ],
+        "includes": [
+          "reverseSizeOfDot"
+        ]
+      },
+      {
+        "selector": ".ant-carousel-vertical .slick-dots li::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "0"
+          }
+        ],
+        "includes": [
+          "reverseSizeOfDot"
+        ]
+      },
+      {
+        "selector": ".ant-carousel-vertical .slick-dots-end",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineEnd",
+            "value": "dotOffset"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel-vertical .slick-dots-start",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineEnd",
+            "value": "'auto'"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "dotOffset"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel-vertical .slick-next",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineStart",
+            "value": "'50%'"
+          },
+          {
+            "key": "marginBlockStart",
+            "value": "'unset'"
+          },
+          {
+            "key": "transform",
+            "value": "'translateX(-50%)'"
+          },
+          {
+            "key": "insetBlockStart",
+            "value": "'auto'"
+          },
+          {
+            "key": "insetBlockEnd",
+            "value": "arrowOffset"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel-vertical .slick-next::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'rotate(-135deg)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel-vertical .slick-prev",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineStart",
+            "value": "'50%'"
+          },
+          {
+            "key": "marginBlockStart",
+            "value": "'unset'"
+          },
+          {
+            "key": "transform",
+            "value": "'translateX(-50%)'"
+          },
+          {
+            "key": "insetBlockStart",
+            "value": "arrowOffset"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "'50%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel-vertical .slick-prev::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'rotate(45deg)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-carousel-vertical .slick-dots li",
+        "file": "index.ts",
+        "line": 3,
+        "css": [
+          {
+            "key": "margin",
+            "value": "`${unit(marginXXS)} 0`"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'baseline'"
+          },
+          {
+            "key": "button",
+            "value": "reverseSizeOfDot"
+          }
+        ],
+        "includes": [
+          "reverseSizeOfDot"
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Carousel image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Carousel",
+        "should works for dotPosition",
+        "should active when children change",
+        "dots precise control by plain object",
+        "should works for dotDuration",
+        "Carousel dot placement",
+        "vertical calculation",
+        "RTL Direction"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should has innerSlider",
+          "expects": 1
+        },
+        {
+          "title": "should support id property",
+          "expects": 1
+        },
+        {
+          "title": "should has prev, next and go function",
+          "expects": 7
+        },
+        {
+          "title": "should trigger autoPlay after window resize",
+          "expects": 2
+        },
+        {
+          "title": "cancel resize listener when unmount",
+          "expects": 2
+        },
+        {
+          "title": "should active",
+          "expects": 2
+        },
+        {
+          "title": "should keep initialSlide",
+          "expects": 1
+        },
+        {
+          "title": "use dots to provide dotsClass",
+          "expects": 1
+        },
+        {
+          "title": "should not wait for the animation",
+          "expects": 7
+        },
+        {
+          "title": "no dom recognize warning",
+          "expects": 1
+        },
+        {
+          "title": "should not show dot duration",
+          "expects": 1
+        },
+        {
+          "title": "should show dot duration with default autoplaySpeed",
+          "expects": 1
+        },
+        {
+          "title": "should show dot duration with custom autoplaySpeed",
+          "expects": 6
+        },
+        {
+          "title": "should trigger correct slide change when clicking arrows in RTL",
+          "expects": 6
+        }
+      ],
+      "expects": 39
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 16,
+    "demos": 7,
+    "selectors": 56,
+    "tokens": 8,
+    "test_files": 5,
+    "test_cases": 14,
+    "semantic": 0
+  },
+  "warnings": [
+    "semantic: no demo/_semantic.tsx"
+  ]
+}

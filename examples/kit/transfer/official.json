@@ -1,0 +1,1626 @@
+{
+  "component": "transfer",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:16",
+  "source_dir": "components/transfer",
+  "api": [
+    {
+      "name": "actions",
+      "type": "ReactNode\\[]",
+      "default": "\\[`\u003e`, `\u003c`]",
+      "since": "6.0.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "操作文案集合，顺序从上至下。当为字符串数组时使用默认的按钮，当为 ReactNode 数组时直接使用自定义元素"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "dataSource",
+      "type": "[RecordType extends TransferItem = TransferItem](https://github.com/ant-design/ant-design/blob/1bf0bab2a7bc0a774119f501806e3e0e3a6ba283/components/transfer/index.tsx#L12)\\[]",
+      "default": "\\[]",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "数据源，其中的数据将会被渲染到左边一栏中，`targetKeys` 中指定的除外"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "是否禁用"
+    },
+    {
+      "name": "selectionsIcon",
+      "type": "React.ReactNode",
+      "since": "5.8.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "自定义下拉菜单图标"
+    },
+    {
+      "name": "filterOption",
+      "type": "(inputValue, option, direction: `left` | `right`): boolean",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "根据搜索内容进行筛选，接收 `inputValue` `option` `direction` 三个参数，(`direction` 自5.9.0+支持)，当 `option` 符合筛选条件时，应返回 true，反之则返回 false"
+    },
+    {
+      "name": "footer",
+      "type": "(props, { direction }) =\u003e ReactNode",
+      "default": "-",
+      "since": "direction: 4.17.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "底部渲染函数"
+    },
+    {
+      "name": "listStyle",
+      "type": "object|({direction: `left` | `right`}) =\u003e object",
+      "default": "-",
+      "deprecated": true,
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "两个穿梭框的自定义样式，使用 `styles.section` 代替"
+    },
+    {
+      "name": "locale",
+      "type": "{ itemUnit: string; itemsUnit: string; searchPlaceholder: string; notFoundContent: ReactNode | ReactNode[]; }",
+      "default": "{ itemUnit: `项`, itemsUnit: `项`, searchPlaceholder: `请输入搜索内容` }",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "各种语言"
+    },
+    {
+      "name": "oneWay",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.3.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "展示为单向样式"
+    },
+    {
+      "name": "operations",
+      "type": "string\\[]",
+      "default": "\\[`\u003e`, `\u003c`]",
+      "deprecated": true,
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "操作文案集合，顺序从上至下。使用 `actions` 代替"
+    },
+    {
+      "name": "operationStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "deprecated": true,
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "操作栏的自定义样式，使用 `styles.actions` 代替"
+    },
+    {
+      "name": "pagination",
+      "type": "boolean | { pageSize: number, simple: boolean, showSizeChanger?: boolean, showLessItems?: boolean }",
+      "default": "false",
+      "since": "4.3.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "使用分页样式，自定义渲染列表下无效"
+    },
+    {
+      "name": "render",
+      "type": "(record) =\u003e ReactNode",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "每行数据渲染函数，该函数的入参为 `dataSource` 中的项，返回值为 ReactElement。或者返回一个普通对象，其中 `label` 字段为 ReactElement，`value` 字段为 title"
+    },
+    {
+      "name": "selectAllLabels",
+      "type": "(ReactNode | (info: { selectedCount: number, totalCount: number }) =\u003e ReactNode)\\[]",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "自定义顶部多选框标题的集合"
+    },
+    {
+      "name": "selectedKeys",
+      "type": "string\\[] | number\\[]",
+      "default": "\\[]",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "设置哪些项应该被选中"
+    },
+    {
+      "name": "showSearch",
+      "type": "boolean | { placeholder:string,defaultValue:string }",
+      "default": "false",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "是否显示搜索框，或可对两侧搜索框进行配置"
+    },
+    {
+      "name": "showSelectAll",
+      "type": "boolean",
+      "default": "true",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "是否展示全选勾选框"
+    },
+    {
+      "name": "status",
+      "type": "'error' | 'warning'",
+      "default": "-",
+      "since": "4.19.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "设置校验状态"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "targetKeys",
+      "type": "string\\[] | number\\[]",
+      "default": "\\[]",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "显示在右侧框数据的 key 集合"
+    },
+    {
+      "name": "titles",
+      "type": "ReactNode\\[]",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "标题集合，顺序从左至右"
+    },
+    {
+      "name": "onChange",
+      "type": "(targetKeys, direction, moveKeys): void",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "选项在两栏之间转移时的回调函数"
+    },
+    {
+      "name": "onScroll",
+      "type": "(direction, event): void",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "选项列表滚动时的回调函数"
+    },
+    {
+      "name": "onSearch",
+      "type": "(direction: `left` | `right`, value: string): void",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "搜索框内容时改变时的回调函数"
+    },
+    {
+      "name": "onSelectChange",
+      "type": "(sourceSelectedKeys, targetSelectedKeys): void",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "选中项发生改变时的回调函数"
+    },
+    {
+      "name": "direction",
+      "type": "`left` | `right`",
+      "table": "Render Props",
+      "parent": "render props",
+      "desc": "渲染列表的方向"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "table": "Render Props",
+      "parent": "render props",
+      "desc": "是否禁用列表"
+    },
+    {
+      "name": "filteredItems",
+      "type": "RecordType\\[]",
+      "table": "Render Props",
+      "parent": "render props",
+      "desc": "过滤后的数据"
+    },
+    {
+      "name": "selectedKeys",
+      "type": "string\\[] | number\\[]",
+      "table": "Render Props",
+      "parent": "render props",
+      "desc": "选中的条目"
+    },
+    {
+      "name": "onItemSelect",
+      "type": "(key: string | number, selected: boolean)",
+      "table": "Render Props",
+      "parent": "render props",
+      "desc": "勾选条目"
+    },
+    {
+      "name": "onItemSelectAll",
+      "type": "(keys: string\\[] | number\\[], selected: boolean)",
+      "table": "Render Props",
+      "parent": "render props",
+      "desc": "勾选一组条目"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，设置flex布局、穿梭框容器的基础样式和布局控制"
+    },
+    {
+      "name": "section",
+      "desc": "区域元素，设置flex布局、宽度、高度、最小高度、边框、圆角等单侧穿梭框的容器样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "actions",
+      "file": "demo/actions.tsx",
+      "has_md": true
+    },
+    {
+      "id": "advanced",
+      "file": "demo/advanced.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-item",
+      "file": "demo/custom-item.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-select-all-labels",
+      "file": "demo/custom-select-all-labels.tsx",
+      "has_md": true
+    },
+    {
+      "id": "large-data",
+      "file": "demo/large-data.tsx",
+      "has_md": true
+    },
+    {
+      "id": "oneWay",
+      "file": "demo/oneWay.tsx",
+      "has_md": true
+    },
+    {
+      "id": "search",
+      "file": "demo/search.tsx",
+      "has_md": true
+    },
+    {
+      "id": "status",
+      "file": "demo/status.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "table-transfer",
+      "file": "demo/table-transfer.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tree-transfer",
+      "file": "demo/tree-transfer.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-transfer",
+    "tokens": [
+      {
+        "name": "listWidth",
+        "type": "number | string",
+        "desc": "Width of list",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "listWidthLG",
+        "type": "number | string",
+        "desc": "Width of large list",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "listHeight",
+        "type": "number | string",
+        "desc": "Height of list",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemHeight",
+        "type": "number | string",
+        "desc": "Height of list item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemPaddingBlock",
+        "type": "number | string",
+        "desc": "Vertical padding of list item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerHeight",
+        "type": "number | string",
+        "desc": "Height of header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "transferHeaderVerticalPadding",
+        "type": "number",
+        "src": "TransferToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": null,
+    "unitless": null,
+    "style_fns": [
+      "genTransferStyle",
+      "genTransferCustomizeStyle",
+      "genTransferStatusStyle",
+      "genTransferRTLStyle"
+    ],
+    "selectors": [
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "width",
+            "value": "listWidth"
+          },
+          {
+            "key": "height",
+            "value": "listHeight"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(lineWidth)} ${lineType} ${colorBorder}`"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadiusLG"
+          },
+          {
+            "key": "listWidth",
+            "value": "180"
+          },
+          {
+            "key": "listHeight",
+            "value": "200"
+          },
+          {
+            "key": "listWidthLG",
+            "value": "250"
+          },
+          {
+            "key": "headerHeight",
+            "value": "controlHeightLG"
+          },
+          {
+            "key": "itemHeight",
+            "value": "controlHeight"
+          },
+          {
+            "key": "itemPaddingBlock",
+            "value": "(controlHeight - fontHeight)"
+          }
+        ]
+      },
+      {
+        "selector": "-with-pagination",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "listWidthLG"
+          },
+          {
+            "key": "height",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'stretch'"
+          },
+          {
+            "key": "[`${componentCls}-section`]",
+            "value": "genTransferListStyle(token)"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-transfer .ant-transfer-actions",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "alignSelf",
+            "value": "'center'"
+          },
+          {
+            "key": "margin",
+            "value": "`0 ${unit(marginXS)}`"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          },
+          {
+            "key": "gap",
+            "value": "marginXXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer .ant-transfer-actions .ant-transfer-btn .ant-transfer",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "fontSizeIcon"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer .ant-transfer-disabled .ant-transfer-section",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "colorBgContainerDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-customize-list .ant-transfer-input[disabled]",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-customize-list .ant-transfer-section",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'1 1 50%'"
+          },
+          {
+            "key": "width",
+            "value": "'auto'"
+          },
+          {
+            "key": "height",
+            "value": "'auto'"
+          },
+          {
+            "key": "minHeight",
+            "value": "listHeight"
+          },
+          {
+            "key": "minWidth",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-customize-list .ant-transfer-table-wrapper .ant-transfer-table-pagination.ant-transfer-table-pagination",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "padding",
+            "value": "token.paddingXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-customize-list .ant-transfer-table-wrapper .ant-transfer-table-small",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "borderRadius",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-customize-list .ant-transfer-table-wrapper .ant-transfer-table-small .ant-transfer-table-selection-column",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "controlHeightLG"
+          },
+          {
+            "key": "minWidth",
+            "value": "controlHeightLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flex",
+            "value": "'auto'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.fontSize"
+          },
+          {
+            "key": "minHeight",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-body-not-found",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "margin",
+            "value": "'auto 0'"
+          },
+          {
+            "key": "color",
+            "value": "colorTextDisabled"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-body-search-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "padding",
+            "value": "paddingSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-checkbox",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "lineHeight",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-content",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'auto'"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "overflow",
+            "value": "'auto'"
+          },
+          {
+            "key": "listStyle",
+            "value": "'none'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "`0 0 ${contentBorderRadius} ${contentBorderRadius}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-content-item",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "minHeight",
+            "value": "itemHeight"
+          },
+          {
+            "key": "padding",
+            "value": "`${unit(itemPaddingBlock)} ${unit(paddingSM)}`"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-content-item \u003e *",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-content-item \u003e *:not(:last-child)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineEnd",
+            "value": "marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-content-item-checked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "controlItemBgActive"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-content-item-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextDisabled"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-content-item-remove",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorBorder"
+          }
+        ],
+        "includes": [
+          "operationUnit(token)"
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-content-item-remove:disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextDisabled"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-content-item-remove:focus",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextSecondary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-content-item-remove:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextSecondary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-content-item-text",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'auto'"
+          }
+        ],
+        "includes": [
+          "textEllipsis"
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-content-item:not(.ant-transfer-list-content-item-disabled).ant-transfer-list-content-item-checked:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "controlItemBgActiveHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-content-item:not(.ant-transfer-list-content-item-disabled):hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "controlItemBgHover"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-content-show-remove .ant-transfer-list-content-item:not(.ant-transfer-list-content-item-disabled):hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "cursor",
+            "value": "'default'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-footer",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderTop",
+            "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-header",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "height",
+            "value": "headerHeight"
+          },
+          {
+            "key": "padding",
+            "value": "`${unit(token.calc(transferHeaderVerticalPadding).sub(lineWidth).equal())} ${unit(\n          paddingSM,\n        )} ${unit(transferHeaderVerticalPadding)}`"
+          },
+          {
+            "key": "color",
+            "value": "colorText"
+          },
+          {
+            "key": "background",
+            "value": "colorBgContainer"
+          },
+          {
+            "key": "borderBottom",
+            "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+          },
+          {
+            "key": "borderRadius",
+            "value": "`${unit(borderRadiusLG)} ${unit(borderRadiusLG)} 0 0`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-header \u003e *",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-header \u003e *:not(:last-child)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineEnd",
+            "value": "4"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-header-dropdown",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "fontSizeIcon"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(10%)'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          }
+        ],
+        "includes": [
+          "resetIcon()"
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-header-dropdown[disabled]",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-header-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'0 1 auto'"
+          },
+          {
+            "key": "textAlign",
+            "value": "'end'"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "'auto'"
+          }
+        ],
+        "includes": [
+          "textEllipsis"
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-pagination",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "token.paddingXS"
+          },
+          {
+            "key": "textAlign",
+            "value": "'end'"
+          },
+          {
+            "key": "borderTop",
+            "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-pagination .ant-transfer-pagination-options",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineEnd",
+            "value": "token.paddingXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-list-search .ant-transfer-search",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-section",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "color"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-section .ant-transfer-list-search:not([disabled])",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "colorBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-transfer-status-error",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genTransferStatusColor(token, token.colorError)"
+        ]
+      },
+      {
+        "selector": ".ant-transfer-status-warning",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genTransferStatusColor(token, token.colorWarning)"
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/actions.test.tsx",
+      "describes": [
+        "Actions"
+      ],
+      "cases": [
+        {
+          "title": "should handle custom button click correctly via actions",
+          "expects": 2
+        },
+        {
+          "title": "should preserve disabled state of custom actions",
+          "expects": 1
+        },
+        {
+          "title": "should prevent default behavior of disabled custom actions",
+          "expects": 1
+        },
+        {
+          "title": "should prevent click handlers of disabled custom actions",
+          "expects": 2
+        },
+        {
+          "title": "should accept multiple actions \u003e= 3",
+          "expects": 3
+        },
+        {
+          "title": "should accept multiple actions \u003e= 2 when it is oneWay",
+          "expects": 2
+        },
+        {
+          "title": "should accept operations for compatibility",
+          "expects": 2
+        }
+      ],
+      "expects": 13
+    },
+    {
+      "name": "__tests__/customize.test.tsx",
+      "describes": [
+        "Transfer.Customize",
+        "deprecated function"
+      ],
+      "cases": [
+        {
+          "title": "props#body does not work anymore",
+          "expects": 2
+        },
+        {
+          "title": "should not exist in render props",
+          "expects": 6
+        },
+        {
+          "title": "warning if use `pagination`",
+          "expects": 1
+        }
+      ],
+      "expects": 9
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/dropdown.test.tsx",
+      "describes": [
+        "Transfer.Dropdown",
+        "select invert",
+        "oneWay to remove"
+      ],
+      "cases": [
+        {
+          "title": "select all",
+          "expects": 1
+        },
+        {
+          "title": "select current page",
+          "expects": 1
+        },
+        {
+          "title": "should hide checkbox and dropdown icon when showSelectAll={false}",
+          "expects": 2
+        },
+        {
+          "title": "with pagination",
+          "expects": 2
+        },
+        {
+          "title": "without pagination",
+          "expects": 2
+        }
+      ],
+      "expects": 8
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Transfer image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Transfer",
+        "pagination",
+        "form disabled",
+        "immutable data"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should render correctly",
+          "expects": 1
+        },
+        {
+          "title": "should only forward data and aria attributes to root element",
+          "expects": 4
+        },
+        {
+          "title": "should move selected keys to corresponding list",
+          "expects": 1
+        },
+        {
+          "title": "should move selected keys to left list",
+          "expects": 1
+        },
+        {
+          "title": "should move selected keys expect disabled to corresponding list",
+          "expects": 1
+        },
+        {
+          "title": "should uncheck checkbox when click on checked item",
+          "expects": 1
+        },
+        {
+          "title": "should check checkbox when click on unchecked item",
+          "expects": 1
+        },
+        {
+          "title": "multiple select/deselect by hold down the shift key",
+          "expects": 3
+        },
+        {
+          "title": "multiple select targetKeys by hold down the shift key",
+          "expects": 3
+        },
+        {
+          "title": "reset last select key after deselect",
+          "expects": 4
+        },
+        {
+          "title": "should not check checkbox when component disabled",
+          "expects": 1
+        },
+        {
+          "title": "should not check checkbox when click on disabled item",
+          "expects": 1
+        },
+        {
+          "title": "should check all item when click on check all",
+          "expects": 1
+        },
+        {
+          "title": "should uncheck all item when click on uncheck all",
+          "expects": 1
+        },
+        {
+          "title": "should call `filterOption` when use input in search box",
+          "expects": 1
+        },
+        {
+          "title": "should display the correct count of items when filter by input",
+          "expects": 1
+        },
+        {
+          "title": "should display the correct locale",
+          "expects": 3
+        },
+        {
+          "title": "should display the correct locale and ignore old API",
+          "expects": 3
+        },
+        {
+          "title": "should display the correct items unit",
+          "expects": 1
+        },
+        {
+          "title": "should display the correct notFoundContent",
+          "expects": 2
+        },
+        {
+          "title": "should just check the filtered item when click on check all after search by input",
+          "expects": 1
+        },
+        {
+          "title": "should transfer just the filtered item after search by input",
+          "expects": 1
+        },
+        {
+          "title": "should check correctly when there is a search text",
+          "expects": 3
+        },
+        {
+          "title": "should show sorted targetKey",
+          "expects": 1
+        },
+        {
+          "title": "should apply custom styles when their props are provided",
+          "expects": 4
+        },
+        {
+          "title": "should apply custom classNames and styles to Transfer",
+          "expects": 12
+        },
+        {
+          "title": "should support classNames and styles as functions",
+          "expects": 4
+        },
+        {
+          "title": "should support onScroll",
+          "expects": 2
+        },
+        {
+          "title": "support rowKey",
+          "expects": 2
+        },
+        {
+          "title": "should support render value and label in item",
+          "expects": 1
+        },
+        {
+          "title": "should render correct checkbox label when checkboxLabel is defined",
+          "expects": 1
+        },
+        {
+          "title": "should render correct checkbox label when checkboxLabel is a function",
+          "expects": 1
+        },
+        {
+          "title": "should disable transfer operation button when some items are set to selected but also disabled",
+          "expects": 1
+        },
+        {
+          "title": "boolean",
+          "expects": 0
+        },
+        {
+          "title": "object",
+          "expects": 1
+        },
+        {
+          "title": "not exceed max size",
+          "expects": 1
+        },
+        {
+          "title": "should support change pageSize",
+          "expects": 1
+        },
+        {
+          "title": "should be used first when pagination has pagesize",
+          "expects": 1
+        },
+        {
+          "title": "remove by click icon",
+          "expects": 1
+        },
+        {
+          "title": "control mode select all should not throw warning",
+          "expects": 1
+        },
+        {
+          "title": "it checks correctly after changing the dataSource",
+          "expects": 1
+        },
+        {
+          "title": "showSearch with single object",
+          "expects": 3
+        },
+        {
+          "title": "should be no class name for the selected state,when transfer is disabled",
+          "expects": 1
+        },
+        {
+          "title": "should support Form disabled",
+          "expects": 1
+        },
+        {
+          "title": "set Transfer enabled when ConfigProvider componentDisabled is false",
+          "expects": 2
+        },
+        {
+          "title": "prioritize using the disabled property of the Transfer component",
+          "expects": 12
+        },
+        {
+          "title": "dataSource is frozen",
+          "expects": 1
+        },
+        {
+          "title": "prevent error when reset data in some cases",
+          "expects": 4
+        }
+      ],
+      "expects": 100
+    },
+    {
+      "name": "__tests__/search.test.tsx",
+      "describes": [
+        "Transfer.Search"
+      ],
+      "cases": [
+        {
+          "title": "should show cross icon when input value exists",
+          "expects": 2
+        },
+        {
+          "title": "onSearch",
+          "expects": 2
+        },
+        {
+          "title": "legacy props#onSearchChange does not work anymore",
+          "expects": 2
+        },
+        {
+          "title": "typing space should trigger filterOption",
+          "expects": 1
+        },
+        {
+          "title": "The filterOption parameter is correct when use input in search box",
+          "expects": 3
+        }
+      ],
+      "expects": 10
+    },
+    {
+      "name": "__tests__/section.test.tsx",
+      "describes": [
+        "Transfer.List"
+      ],
+      "cases": [
+        {
+          "title": "should render correctly",
+          "expects": 1
+        },
+        {
+          "title": "should check top Checkbox while all available items are checked",
+          "expects": 1
+        },
+        {
+          "title": "should render correctly when dataSource is not exists",
+          "expects": 1
+        },
+        {
+          "title": "Checkbox should disabled when dataSource is empty",
+          "expects": 2
+        },
+        {
+          "title": "Checkbox should not disabled when dataSource not is empty",
+          "expects": 2
+        },
+        {
+          "title": "should disabled all select checkbox when each item of dataSource is disabled",
+          "expects": 2
+        },
+        {
+          "title": "support custom dropdown Icon",
+          "expects": 1
+        },
+        {
+          "title": "onItemSelect should be called correctly",
+          "expects": 1
+        },
+        {
+          "title": "should fallback to number key as text when render result is non-text",
+          "expects": 1
+        },
+        {
+          "title": "should fallback to empty string text when render result is non-text",
+          "expects": 2
+        }
+      ],
+      "expects": 14
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Transfer.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "semantic structure",
+          "expects": 2
+        },
+        {
+          "title": "semantic source and target sections",
+          "expects": 8
+        },
+        {
+          "title": "should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 10
+    }
+  ],
+  "locale": {
+    "uses": true,
+    "files": [
+      "ListItem.tsx",
+      "index.tsx"
+    ]
+  },
+  "counts": {
+    "api": 32,
+    "demos": 14,
+    "selectors": 44,
+    "tokens": 7,
+    "test_files": 12,
+    "test_cases": 81,
+    "semantic": 2
+  },
+  "warnings": null
+}

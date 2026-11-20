@@ -1,0 +1,212 @@
+{
+  "component": "app",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:15",
+  "source_dir": "components/app",
+  "api": [
+    {
+      "name": "component",
+      "type": "ComponentType | false",
+      "default": "div",
+      "since": "5.11.0",
+      "table": "App",
+      "parent": "app",
+      "desc": "设置渲染元素，为 `false` 则不创建 DOM 节点"
+    },
+    {
+      "name": "message",
+      "type": "[MessageConfig](/components/message-cn/#messageconfig)",
+      "default": "-",
+      "since": "5.3.0",
+      "table": "App",
+      "parent": "app",
+      "desc": "App 内 Message 的全局配置"
+    },
+    {
+      "name": "notification",
+      "type": "[NotificationConfig](/components/notification-cn/#notificationconfig)",
+      "default": "-",
+      "since": "5.3.0",
+      "table": "App",
+      "parent": "app",
+      "desc": "App 内 Notification 的全局配置"
+    }
+  ],
+  "semantic": null,
+  "demos": [
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "config",
+      "file": "demo/config.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-app",
+    "tokens": null,
+    "token_defaults": null,
+    "merged_tokens": null,
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": ".ant-app",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorText"
+          },
+          {
+            "key": "fontSize",
+            "value": ""
+          },
+          {
+            "key": "lineHeight",
+            "value": ""
+          },
+          {
+            "key": "fontFamily",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "selector": ".ant-app.ant-app-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "app"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "App",
+        "restIcon style",
+        "component"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "single",
+          "expects": 2
+        },
+        {
+          "title": "should work as message and notification config configured in app",
+          "expects": 4
+        },
+        {
+          "title": "should be a merged config configured in nested app",
+          "expects": 4
+        },
+        {
+          "title": "should respect config from props in priority",
+          "expects": 2
+        },
+        {
+          "title": "should respect notification placement config from props in priority",
+          "expects": 3
+        },
+        {
+          "title": "support className",
+          "expects": 1
+        },
+        {
+          "title": "support style",
+          "expects": 1
+        },
+        {
+          "title": "should work by default",
+          "expects": 2
+        },
+        {
+          "title": "replace",
+          "expects": 1
+        },
+        {
+          "title": "should warn if component is false and cssVarCls is not empty",
+          "expects": 1
+        },
+        {
+          "title": "should warn if component is false and ref is not empty",
+          "expects": 1
+        },
+        {
+          "title": "App should support Ref",
+          "expects": 1
+        }
+      ],
+      "expects": 23
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 3,
+    "demos": 2,
+    "selectors": 2,
+    "tokens": 0,
+    "test_files": 5,
+    "test_cases": 12,
+    "semantic": 0
+  },
+  "warnings": [
+    "semantic: no demo/_semantic.tsx"
+  ]
+}

@@ -1,0 +1,1593 @@
+{
+  "component": "splitter",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:16",
+  "source_dir": "components/splitter",
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "collapsible",
+      "type": "`{ motion?: boolean; icon?: { start?: ReactNode; end?: ReactNode } }`",
+      "default": "-",
+      "since": "6.4.0",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "`motion` 是否开启折叠动画，`icon` 自定义折叠图标"
+    },
+    {
+      "name": "collapsibleIcon",
+      "type": "`{start?: ReactNode; end?: ReactNode}`",
+      "default": "-",
+      "since": "6.0.0",
+      "deprecated": true,
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "折叠图标"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "`boolean`",
+      "default": "`false`",
+      "since": "6.4.0",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "折叠时（size 为 0）销毁面板内容，应用于所有面板，可在单个面板上覆盖"
+    },
+    {
+      "name": "draggerIcon",
+      "type": "`ReactNode`",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "拖拽图标"
+    },
+    {
+      "name": "layout",
+      "type": "`horizontal` | `vertical`",
+      "default": "`horizontal`",
+      "since": "-",
+      "deprecated": true,
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "布局方向"
+    },
+    {
+      "name": "lazy",
+      "type": "`boolean`",
+      "default": "`false`",
+      "since": "5.23.0",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "延迟渲染模式"
+    },
+    {
+      "name": "onCollapse",
+      "type": "`(collapsed: boolean[], sizes: number[]) =\u003e void`",
+      "default": "-",
+      "since": "5.28.0",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "展开-收起时回调"
+    },
+    {
+      "name": "orientation",
+      "type": "`horizontal` | `vertical`",
+      "default": "`horizontal`",
+      "since": "-",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "布局方向"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "vertical",
+      "type": "boolean",
+      "default": "`false`",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "排列方向，与 `orientation` 同时存在，以 `orientation` 优先"
+    },
+    {
+      "name": "onDraggerDoubleClick",
+      "type": "`(index: number) =\u003e void`",
+      "default": "-",
+      "since": "6.3.0",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "双击拖拽条回调"
+    },
+    {
+      "name": "onResize",
+      "type": "`(sizes: number[]) =\u003e void`",
+      "default": "-",
+      "since": "-",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "面板大小变化回调"
+    },
+    {
+      "name": "onResizeEnd",
+      "type": "`(sizes: number[]) =\u003e void`",
+      "default": "-",
+      "since": "-",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "拖拽结束回调"
+    },
+    {
+      "name": "onResizeStart",
+      "type": "`(sizes: number[]) =\u003e void`",
+      "default": "-",
+      "since": "-",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "开始拖拽之前回调"
+    },
+    {
+      "name": "collapsible",
+      "type": "`boolean | { start?: boolean; end?: boolean; showCollapsibleIcon?: boolean | 'auto' }`",
+      "default": "`false`",
+      "since": "showCollapsibleIcon: 5.27.0",
+      "table": "Panel",
+      "parent": "panel",
+      "desc": "快速折叠"
+    },
+    {
+      "name": "defaultSize",
+      "type": "`number | string`",
+      "default": "-",
+      "since": "-",
+      "table": "Panel",
+      "parent": "panel",
+      "desc": "初始面板大小，支持数字 px 或者文字 '百分比%' 类型"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "`boolean`",
+      "default": "-",
+      "since": "6.4.0",
+      "table": "Panel",
+      "parent": "panel",
+      "desc": "折叠时（size 为 0）销毁面板内容，覆盖 Splitter 的 `destroyOnHidden`"
+    },
+    {
+      "name": "max",
+      "type": "`number | string`",
+      "default": "-",
+      "since": "-",
+      "table": "Panel",
+      "parent": "panel",
+      "desc": "最大阈值，支持数字 px 或者文字 '百分比%' 类型"
+    },
+    {
+      "name": "min",
+      "type": "`number | string`",
+      "default": "-",
+      "since": "-",
+      "table": "Panel",
+      "parent": "panel",
+      "desc": "最小阈值，支持数字 px 或者文字 '百分比%' 类型"
+    },
+    {
+      "name": "resizable",
+      "type": "`boolean`",
+      "default": "`true`",
+      "since": "-",
+      "table": "Panel",
+      "parent": "panel",
+      "desc": "是否开启拖拽伸缩"
+    },
+    {
+      "name": "size",
+      "type": "`number | string`",
+      "default": "-",
+      "since": "-",
+      "table": "Panel",
+      "parent": "panel",
+      "desc": "受控面板大小，支持数字 px 或者文字 '百分比%' 类型"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，设置flex布局、宽度高度、对齐方式和拉伸样式"
+    },
+    {
+      "name": "panel",
+      "desc": "面板元素，设置flex基础值、增长比例和面板容器样式"
+    },
+    {
+      "name": "dragger",
+      "desc": "拖拽控制元素，设置绝对定位、用户选择、层级、居中对齐、背景色、悬停态和激活态样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "collapsible",
+      "file": "demo/collapsible.tsx",
+      "has_md": true
+    },
+    {
+      "id": "collapsibleIcon",
+      "file": "demo/collapsibleIcon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "control",
+      "file": "demo/control.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customize",
+      "file": "demo/customize.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug",
+      "file": "demo/debug.tsx",
+      "has_md": true
+    },
+    {
+      "id": "group",
+      "file": "demo/group.tsx",
+      "has_md": true
+    },
+    {
+      "id": "lazy",
+      "file": "demo/lazy.tsx",
+      "has_md": true
+    },
+    {
+      "id": "multiple",
+      "file": "demo/multiple.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nested-in-tabs",
+      "file": "demo/nested-in-tabs.tsx",
+      "has_md": true
+    },
+    {
+      "id": "reset",
+      "file": "demo/reset.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size-mix",
+      "file": "demo/size-mix.tsx",
+      "has_md": false
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "vertical",
+      "file": "demo/vertical.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-splitter",
+    "tokens": [
+      {
+        "name": "resizeSpinnerSize",
+        "type": "number",
+        "desc": "Drag and drop the identity element size",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "splitBarDraggableSize",
+        "type": "number",
+        "desc": "Drag and drop the identity element size",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "splitBarSize",
+        "type": "number",
+        "desc": "Drag the element display size",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "splitTriggerSize",
+        "type": "number",
+        "desc": "Drag and drop trigger area size",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": null,
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "splitBarSize",
+            "value": ""
+          },
+          {
+            "key": "splitTriggerSize",
+            "value": ""
+          },
+          {
+            "key": "splitBarDraggableSize",
+            "value": ""
+          },
+          {
+            "key": "resizeSpinnerSize",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'stretch'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-splitter .ant-splitter-mask",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'fixed'"
+          },
+          {
+            "key": "zIndex",
+            "value": "token.zIndexPopupBase"
+          },
+          {
+            "key": "inset",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter .ant-splitter-mask-horizontal",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'col-resize'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter .ant-splitter-mask-vertical",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'row-resize'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter .ant-splitter-panel",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "overflow",
+            "value": "'auto'"
+          },
+          {
+            "key": "scrollbarWidth",
+            "value": "'thin'"
+          },
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter .ant-splitter-panel-hidden",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter .ant-splitter-panel-transition",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "`flex-basis ${token.motionDurationSlow} ${token.motionEaseInOut}`"
+          }
+        ],
+        "includes": [
+          "genNoMotionStyle()"
+        ]
+      },
+      {
+        "selector": ".ant-splitter .ant-splitter-panel:has(.ant-splitter:only-child)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "userSelect",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndex",
+            "value": "token.zIndexPopupBase"
+          },
+          {
+            "key": "background",
+            "value": "controlItemBgHover"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.fontSizeSM"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadiusXS"
+          },
+          {
+            "key": "color",
+            "value": "token.colorText"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          }
+        ],
+        "includes": [
+          "centerStyle"
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar .ant-splitter-bar-collapse-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar-always-hidden",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar-always-visible",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar-customize",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar-hover-only",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar:active:not(.ant-splitter-bar-collapse-bar-customize)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "controlItemBgActiveHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar:hover:not(.ant-splitter-bar-collapse-bar-customize)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "controlItemBgActive"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndex",
+            "value": "1"
+          }
+        ],
+        "includes": [
+          "centerStyle"
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndex",
+            "value": "2"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger-active.ant-splitter-bar-dragger-customize .ant-splitter-bar-dragger-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger-active::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "controlItemBgActiveHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger-customize .ant-splitter-bar-dragger-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "color",
+            "value": "colorFill"
+          }
+        ],
+        "includes": [
+          "centerStyle"
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger-customize::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger-disabled.ant-splitter-bar-dragger",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndex",
+            "value": "0"
+          },
+          {
+            "key": "cursor",
+            "value": "'default'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger-disabled.ant-splitter-bar-dragger .ant-splitter-bar-dragger-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger-disabled.ant-splitter-bar-dragger-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'default'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger-disabled.ant-splitter-bar-dragger-active::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "controlItemBgHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger-disabled.ant-splitter-bar-dragger::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger-disabled.ant-splitter-bar-dragger::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "controlItemBgHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger-disabled.ant-splitter-bar-dragger:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'default'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger-disabled.ant-splitter-bar-dragger:hover::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "controlItemBgHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "background",
+            "value": "colorFill"
+          }
+        ],
+        "includes": [
+          "centerStyle"
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "background",
+            "value": "controlItemBgHover"
+          }
+        ],
+        "includes": [
+          "centerStyle"
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar .ant-splitter-bar-dragger:hover:not(.ant-splitter-bar-dragger-active)::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "controlItemBgActive"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar:active .ant-splitter-bar-collapse-bar-hover-only",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar:focus-within .ant-splitter-bar-collapse-bar-hover-only",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter \u003e .ant-splitter-bar:hover .ant-splitter-bar-collapse-bar-hover-only",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-horizontal",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flexDirection",
+            "value": "'row'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-horizontal \u003e .ant-splitter-bar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-horizontal \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "token.fontSizeSM"
+          },
+          {
+            "key": "height",
+            "value": "token.controlHeightSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-horizontal \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar-end left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "halfTriggerSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-horizontal \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar-end right",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-horizontal \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar-start left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-horizontal \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar-start right",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "halfTriggerSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-horizontal \u003e .ant-splitter-bar .ant-splitter-bar-dragger",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'col-resize'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "width",
+            "value": "splitTriggerSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-horizontal \u003e .ant-splitter-bar .ant-splitter-bar-dragger::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "splitBarDraggableSize"
+          },
+          {
+            "key": "width",
+            "value": "splitBarSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-horizontal \u003e .ant-splitter-bar .ant-splitter-bar-dragger::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "width",
+            "value": "splitBarSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-horizontal \u003e .ant-splitter-bar .ant-splitter-bar-preview",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "width",
+            "value": "splitBarSize"
+          }
+        ],
+        "includes": [
+          "splitterBarPreviewStyle"
+        ]
+      },
+      {
+        "selector": ".ant-splitter-horizontal \u003e .ant-splitter-bar .ant-splitter-bar-preview.ant-splitter-bar-preview-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "transform",
+            "value": "`translate3d(${varRef('bar-preview-offset')}, 0, 0)`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-vertical",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-vertical \u003e .ant-splitter-bar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-vertical \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "token.fontSizeSM"
+          },
+          {
+            "key": "width",
+            "value": "token.controlHeightSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-vertical \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar-end",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "halfTriggerSize"
+          },
+          {
+            "key": "bottom",
+            "value": "'auto'"
+          },
+          {
+            "key": "transform",
+            "value": "'translateX(-50%)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-vertical \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar-start",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "'auto'"
+          },
+          {
+            "key": "bottom",
+            "value": "halfTriggerSize"
+          },
+          {
+            "key": "transform",
+            "value": "'translateX(-50%)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-vertical \u003e .ant-splitter-bar .ant-splitter-bar-dragger",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'row-resize'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "splitTriggerSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-vertical \u003e .ant-splitter-bar .ant-splitter-bar-dragger::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "splitBarDraggableSize"
+          },
+          {
+            "key": "height",
+            "value": "splitBarSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-vertical \u003e .ant-splitter-bar .ant-splitter-bar-dragger::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "splitBarSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-vertical \u003e .ant-splitter-bar .ant-splitter-bar-preview",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "splitBarSize"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          }
+        ],
+        "includes": [
+          "splitterBarPreviewStyle"
+        ]
+      },
+      {
+        "selector": ".ant-splitter-vertical \u003e .ant-splitter-bar .ant-splitter-bar-preview.ant-splitter-bar-preview-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "transform",
+            "value": "`translate3d(0, ${varRef('bar-preview-offset')}, 0)`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-horizontal \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar-end",
+        "file": "index.ts",
+        "line": 10,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'translateY(-50%)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-splitter-horizontal \u003e .ant-splitter-bar .ant-splitter-bar-collapse-bar-start",
+        "file": "index.ts",
+        "line": 10,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'translateY(-50%)'"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Splitter image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Splitter",
+        "onDraggerDoubleClick",
+        "drag",
+        "collapsible",
+        "customize",
+        "orientation attribute"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should correct render",
+          "expects": 3
+        },
+        {
+          "title": "should correct render panel size",
+          "expects": 3
+        },
+        {
+          "title": "should trigger onDraggerDoubleClick when clicking within 300ms",
+          "expects": 2
+        },
+        {
+          "title": "should NOT trigger onDraggerDoubleClick when time gap \u003e 300ms",
+          "expects": 1
+        },
+        {
+          "title": "should trigger with correct index for multiple splitters",
+          "expects": 1
+        },
+        {
+          "title": "should stop propagation to allow nested splitter usage",
+          "expects": 2
+        },
+        {
+          "title": "should prevent drag start (return early) when mouse down happens within 300ms",
+          "expects": 2
+        },
+        {
+          "title": "The layout should work fine",
+          "expects": 2
+        },
+        {
+          "title": "The resizable should work fine",
+          "expects": 4
+        },
+        {
+          "title": "Splitter.Panel is syntactic sugar",
+          "expects": 2
+        },
+        {
+          "title": "The mousemove should work fine",
+          "expects": 6
+        },
+        {
+          "title": "The touchMove should work fine",
+          "expects": 5
+        },
+        {
+          "title": "with min",
+          "expects": 2
+        },
+        {
+          "title": "with max",
+          "expects": 2
+        },
+        {
+          "title": "both panel has min and max",
+          "expects": 4
+        },
+        {
+          "title": "rtl",
+          "expects": 2
+        },
+        {
+          "title": "[true, 0, true] can be move left",
+          "expects": 2
+        },
+        {
+          "title": "[false, 0, true] can not be move left",
+          "expects": 2
+        },
+        {
+          "title": "aria-valuemin/aria-valuemax should not set NaN When container's width be setting zero",
+          "expects": 3
+        },
+        {
+          "title": "should render percentage-based aria value range before resize",
+          "expects": 1
+        },
+        {
+          "title": "Basic",
+          "expects": 5
+        },
+        {
+          "title": "collapsible - true",
+          "expects": 2
+        },
+        {
+          "title": "collapsible - start:true",
+          "expects": 4
+        },
+        {
+          "title": "collapsible - end:true",
+          "expects": 4
+        },
+        {
+          "title": "collapsible - showCollapsibleIcon:true",
+          "expects": 10
+        },
+        {
+          "title": "collapsible - showCollapsibleIcon:false",
+          "expects": 2
+        },
+        {
+          "title": "collapsible - showCollapsibleIcon:auto",
+          "expects": 3
+        },
+        {
+          "title": "both collapsible",
+          "expects": 2
+        },
+        {
+          "title": "collapsible with cache",
+          "expects": 9
+        },
+        {
+          "title": "collapsible with fallback",
+          "expects": 6
+        },
+        {
+          "title": "collapsible with min",
+          "expects": 6
+        },
+        {
+          "title": "should trigger onCollapse when collapse button clicked",
+          "expects": 4
+        },
+        {
+          "title": "should trigger onCollapse when collapse button keydown",
+          "expects": 4
+        },
+        {
+          "title": "should apply transition when motion is true",
+          "expects": 1
+        },
+        {
+          "title": "auto resize",
+          "expects": 1
+        },
+        {
+          "title": "customize draggerIcon",
+          "expects": 3
+        },
+        {
+          "title": "customize collapsibleIcon (deprecated)",
+          "expects": 1
+        },
+        {
+          "title": "customize collapsible.icon",
+          "expects": 6
+        },
+        {
+          "title": "styles",
+          "expects": 9
+        },
+        {
+          "title": "with args %j should have %s node",
+          "each": true,
+          "expects": 2
+        },
+        {
+          "title": "destroyOnHidden",
+          "expects": 9
+        }
+      ],
+      "expects": 144
+    },
+    {
+      "name": "__tests__/lazy.test.tsx",
+      "describes": [
+        "Splitter lazy"
+      ],
+      "cases": [
+        {
+          "title": "should only update after mouse up when lazy is true",
+          "expects": 4
+        },
+        {
+          "title": "should not move preview when adjacent panels have zero size",
+          "expects": 3
+        },
+        {
+          "title": "should work with touch events when lazy",
+          "expects": 2
+        },
+        {
+          "title": "should work with vertical splitter",
+          "expects": 4
+        }
+      ],
+      "expects": 13
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Splitter.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "should support classNames as function",
+          "expects": 4
+        },
+        {
+          "title": "should support styles as function",
+          "expects": 4
+        },
+        {
+          "title": "should support both function and object classNames/styles",
+          "expects": 6
+        },
+        {
+          "title": "should work with complex dragger classNames as function",
+          "expects": 2
+        },
+        {
+          "title": "should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 16
+    },
+    {
+      "name": "__tests__/size.test.tsx",
+      "describes": [
+        "useSizes"
+      ],
+      "cases": [
+        {
+          "title": "case 1: mixed size, min, max values",
+          "expects": 1
+        },
+        {
+          "title": "case 2: all items with min values",
+          "expects": 1
+        },
+        {
+          "title": "case 3: items with min and max values",
+          "expects": 1
+        },
+        {
+          "title": "case 4: impossible case, just average fill",
+          "expects": 1
+        },
+        {
+          "title": "should average if size total is not 100%",
+          "expects": 1
+        },
+        {
+          "title": "should correct when all size is 0",
+          "expects": 1
+        },
+        {
+          "title": "should set defined panel sizes correctly when some panels have undefined `size`",
+          "expects": 1
+        }
+      ],
+      "expects": 7
+    },
+    {
+      "name": "__tests__/ssr.test.tsx",
+      "describes": [
+        "Splitter.SSR"
+      ],
+      "cases": [
+        {
+          "title": "px value",
+          "expects": 2
+        },
+        {
+          "title": "ptg value",
+          "expects": 2
+        }
+      ],
+      "expects": 4
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 22,
+    "demos": 15,
+    "selectors": 62,
+    "tokens": 4,
+    "test_files": 10,
+    "test_cases": 59,
+    "semantic": 3
+  },
+  "warnings": null
+}

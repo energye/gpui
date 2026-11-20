@@ -1,0 +1,1140 @@
+{
+  "component": "skeleton",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:16",
+  "source_dir": "components/skeleton",
+  "api": [
+    {
+      "name": "active",
+      "type": "boolean",
+      "default": "false",
+      "table": "Skeleton",
+      "parent": "skeleton",
+      "desc": "是否展示动画效果"
+    },
+    {
+      "name": "avatar",
+      "type": "boolean | [SkeletonAvatar](#skeletonavatar)",
+      "default": "false",
+      "table": "Skeleton",
+      "parent": "skeleton",
+      "desc": "是否显示头像占位图"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "-",
+      "table": "Skeleton",
+      "parent": "skeleton",
+      "desc": "为 true 时，显示占位图。反之则直接展示子组件"
+    },
+    {
+      "name": "paragraph",
+      "type": "boolean | [SkeletonParagraphProps](#skeletonparagraphprops)",
+      "default": "true",
+      "table": "Skeleton",
+      "parent": "skeleton",
+      "desc": "是否显示段落占位图"
+    },
+    {
+      "name": "round",
+      "type": "boolean",
+      "default": "false",
+      "table": "Skeleton",
+      "parent": "skeleton",
+      "desc": "为 true 时，段落和标题显示圆角"
+    },
+    {
+      "name": "title",
+      "type": "boolean | [SkeletonTitleProps](#skeletontitleprops)",
+      "default": "true",
+      "table": "Skeleton",
+      "parent": "skeleton",
+      "desc": "是否显示标题占位图"
+    },
+    {
+      "name": "width",
+      "type": "number | string",
+      "default": "-",
+      "table": "SkeletonTitleProps",
+      "parent": "skeletontitleprops",
+      "desc": "设置标题占位图的宽度"
+    },
+    {
+      "name": "rows",
+      "type": "number",
+      "default": "-",
+      "table": "SkeletonParagraphProps",
+      "parent": "skeletonparagraphprops",
+      "desc": "设置段落占位图的行数"
+    },
+    {
+      "name": "width",
+      "type": "number | string | Array\u0026lt;number | string\u003e",
+      "default": "-",
+      "table": "SkeletonParagraphProps",
+      "parent": "skeletonparagraphprops",
+      "desc": "设置段落占位图的宽度，若为数组时则为对应的每行宽度，反之则是最后一行的宽度"
+    },
+    {
+      "name": "active",
+      "type": "boolean",
+      "default": "false",
+      "table": "Skeleton.Avatar",
+      "parent": "skeleton.avatar",
+      "desc": "是否展示动画效果，只在独立使用头像时有效"
+    },
+    {
+      "name": "shape",
+      "type": "`circle` | `square`",
+      "default": "`circle`",
+      "table": "Skeleton.Avatar",
+      "parent": "skeleton.avatar",
+      "desc": "指定头像的形状"
+    },
+    {
+      "name": "size",
+      "type": "number | `large` | `medium` | `small`",
+      "default": "`medium`",
+      "table": "Skeleton.Avatar",
+      "parent": "skeleton.avatar",
+      "desc": "设置头像占位图的大小"
+    },
+    {
+      "name": "active",
+      "type": "boolean",
+      "default": "false",
+      "table": "Skeleton.Button",
+      "parent": "skeleton.button",
+      "desc": "是否展示动画效果"
+    },
+    {
+      "name": "block",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.17.0",
+      "table": "Skeleton.Button",
+      "parent": "skeleton.button",
+      "desc": "将按钮宽度调整为其父宽度的选项"
+    },
+    {
+      "name": "shape",
+      "type": "`circle` | `round` | `square` | `default`",
+      "default": "-",
+      "table": "Skeleton.Button",
+      "parent": "skeleton.button",
+      "desc": "指定按钮的形状"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "`medium`",
+      "table": "Skeleton.Button",
+      "parent": "skeleton.button",
+      "desc": "设置按钮的大小"
+    },
+    {
+      "name": "active",
+      "type": "boolean",
+      "default": "false",
+      "table": "Skeleton.Input",
+      "parent": "skeleton.input",
+      "desc": "是否展示动画效果"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "`medium`",
+      "table": "Skeleton.Input",
+      "parent": "skeleton.input",
+      "desc": "设置输入框的大小"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，包含表格显示、宽度、动画效果、圆角等骨架屏容器的基础样式"
+    },
+    {
+      "name": "header",
+      "desc": "头部元素，包含表格单元格、内边距、垂直对齐等头像占位区域的布局样式"
+    },
+    {
+      "name": "section",
+      "desc": "区块元素，包含骨架屏内容区域的布局样式"
+    },
+    {
+      "name": "avatar",
+      "desc": "头像元素，包含行内块显示、垂直对齐、背景色、尺寸、圆角等头像占位的样式"
+    },
+    {
+      "name": "title",
+      "desc": "标题元素，包含宽度、高度、背景色、圆角等标题占位的样式"
+    },
+    {
+      "name": "paragraph",
+      "desc": "段落元素，包含内边距、列表项样式、背景色、圆角等段落占位的样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "_semantic_element",
+      "file": "demo/_semantic_element.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "active",
+      "file": "demo/active.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "children",
+      "file": "demo/children.tsx",
+      "has_md": true
+    },
+    {
+      "id": "complex",
+      "file": "demo/complex.tsx",
+      "has_md": true
+    },
+    {
+      "id": "componentToken",
+      "file": "demo/componentToken.tsx",
+      "has_md": true
+    },
+    {
+      "id": "element",
+      "file": "demo/element.tsx",
+      "has_md": true
+    },
+    {
+      "id": "list",
+      "file": "demo/list.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-skeleton",
+    "tokens": [
+      {
+        "name": "color",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorGradientEnd",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "gradientFromColor",
+        "type": "string",
+        "desc": "Start color of gradient",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "gradientToColor",
+        "type": "string",
+        "desc": "End color of gradient",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "titleHeight",
+        "type": "number | string",
+        "desc": "Height of title skeleton",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "blockRadius",
+        "type": "number",
+        "desc": "Border radius of skeleton",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "paragraphMarginTop",
+        "type": "number",
+        "desc": "Margin top of paragraph skeleton",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "paragraphLiHeight",
+        "type": "number",
+        "desc": "Line height of paragraph skeleton",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "skeletonAvatarCls",
+        "type": "string",
+        "src": "SkeletonToken"
+      },
+      {
+        "name": "skeletonTitleCls",
+        "type": "string",
+        "src": "SkeletonToken"
+      },
+      {
+        "name": "skeletonParagraphCls",
+        "type": "string",
+        "src": "SkeletonToken"
+      },
+      {
+        "name": "skeletonButtonCls",
+        "type": "string",
+        "src": "SkeletonToken"
+      },
+      {
+        "name": "skeletonInputCls",
+        "type": "string",
+        "src": "SkeletonToken"
+      },
+      {
+        "name": "skeletonNodeCls",
+        "type": "string",
+        "src": "SkeletonToken"
+      },
+      {
+        "name": "skeletonImageCls",
+        "type": "string",
+        "src": "SkeletonToken"
+      },
+      {
+        "name": "imageSizeBase",
+        "type": "number | string",
+        "src": "SkeletonToken"
+      },
+      {
+        "name": "skeletonLoadingBackground",
+        "type": "string",
+        "src": "SkeletonToken"
+      },
+      {
+        "name": "skeletonLoadingMotionDuration",
+        "type": "string",
+        "src": "SkeletonToken"
+      },
+      {
+        "name": "borderRadius",
+        "type": "number",
+        "src": "SkeletonToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "skeletonAvatarCls",
+        "value": "`${componentCls}-avatar`"
+      },
+      {
+        "key": "skeletonTitleCls",
+        "value": "`${componentCls}-title`"
+      },
+      {
+        "key": "skeletonParagraphCls",
+        "value": "`${componentCls}-paragraph`"
+      },
+      {
+        "key": "skeletonButtonCls",
+        "value": "`${componentCls}-button`"
+      },
+      {
+        "key": "skeletonInputCls",
+        "value": "`${componentCls}-input`"
+      },
+      {
+        "key": "skeletonNodeCls",
+        "value": "`${componentCls}-node`"
+      },
+      {
+        "key": "skeletonImageCls",
+        "value": "`${componentCls}-image`"
+      },
+      {
+        "key": "imageSizeBase",
+        "value": "calc(token.controlHeight).mul(1.5).equal()"
+      },
+      {
+        "key": "borderRadius",
+        "value": "100"
+      },
+      {
+        "key": "skeletonLoadingBackground",
+        "value": "`linear-gradient(90deg, ${token.gradientFromColor} 25%, ${token.gradientToColor} 37%, ${token.gradientFromColor} 63%)`"
+      },
+      {
+        "key": "skeletonLoadingMotionDuration",
+        "value": "'1.4s'"
+      }
+    ],
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          },
+          {
+            "key": "background",
+            "value": "gradientFromColor"
+          },
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusSM"
+          },
+          {
+            "key": "color",
+            "value": "gradientFromColor"
+          },
+          {
+            "key": "colorGradientEnd",
+            "value": "gradientToColor"
+          },
+          {
+            "key": "gradientFromColor",
+            "value": ""
+          },
+          {
+            "key": "gradientToColor",
+            "value": ""
+          },
+          {
+            "key": "titleHeight",
+            "value": "token.controlHeight / 2"
+          },
+          {
+            "key": "blockRadius",
+            "value": "token.borderRadiusSM"
+          },
+          {
+            "key": "paragraphMarginTop",
+            "value": "token.marginLG + token.marginXXS"
+          },
+          {
+            "key": "paragraphLiHeight",
+            "value": "token.controlHeight / 2"
+          }
+        ],
+        "includes": [
+          "genSkeletonElementSize(calc(imageSizeBase).mul(2).equal())",
+          "genSkeletonElementButtonShape(token, controlHeight, skeletonButtonCls)",
+          "genSkeletonElementButtonShape(token, controlHeightLG, `${skeletonButtonCls}-lg`)",
+          "genSkeletonElementButtonShape(token, controlHeightSM, `${skeletonButtonCls}-sm`)"
+        ]
+      },
+      {
+        "selector": "${buttonCls}.ant-skeleton-circle",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "size"
+          },
+          {
+            "key": "minWidth",
+            "value": "size"
+          },
+          {
+            "key": "borderRadius",
+            "value": "'50%'"
+          }
+        ]
+      },
+      {
+        "selector": "${buttonCls}.ant-skeleton-round",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "size"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'top'"
+          },
+          {
+            "key": "background",
+            "value": "gradientFromColor"
+          },
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'top'"
+          },
+          {
+            "key": "background",
+            "value": "gradientFromColor"
+          },
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusSM"
+          },
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'top'"
+          },
+          {
+            "key": "background",
+            "value": "gradientFromColor"
+          },
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusSM"
+          },
+          {
+            "key": "width",
+            "value": "calc(controlHeight).mul(2).equal()"
+          },
+          {
+            "key": "minWidth",
+            "value": "calc(controlHeight).mul(2).equal()"
+          },
+          {
+            "key": "display",
+            "value": "'table'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          }
+        ],
+        "includes": [
+          "genSkeletonElementSize(controlHeight)",
+          "genSkeletonElementInputSize(controlHeight, calc)",
+          "genSkeletonElementShape(token)",
+          "genSkeletonElementButtonSize(controlHeight, calc)"
+        ]
+      },
+      {
+        "selector": ".ant-skeleton .ant-skeleton-header",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'table-cell'"
+          },
+          {
+            "key": "paddingInlineEnd",
+            "value": "padding"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'top'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton .ant-skeleton-header .ant-skeleton",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'top'"
+          },
+          {
+            "key": "background",
+            "value": "gradientFromColor"
+          }
+        ],
+        "includes": [
+          "genSkeletonElementSize(controlHeight)"
+        ]
+      },
+      {
+        "selector": ".ant-skeleton .ant-skeleton-header .ant-skeleton-circle",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "'50%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton .ant-skeleton-header .ant-skeleton-lg",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genSkeletonElementSize(controlHeightLG)"
+        ]
+      },
+      {
+        "selector": ".ant-skeleton .ant-skeleton-header .ant-skeleton-sm",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genSkeletonElementSize(controlHeightSM)"
+        ]
+      },
+      {
+        "selector": ".ant-skeleton .ant-skeleton-path",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fill",
+            "value": "'#bfbfbf'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton .ant-skeleton-section",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'table-cell'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'top'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton .ant-skeleton-section .ant-skeleton",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "titleHeight"
+          },
+          {
+            "key": "background",
+            "value": "gradientFromColor"
+          },
+          {
+            "key": "borderRadius",
+            "value": "blockRadius"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton .ant-skeleton-section .ant-skeleton + .ant-skeleton",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginBlockStart",
+            "value": "controlHeightSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton .ant-skeleton-section .ant-skeleton \u003e li",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "paragraphLiHeight"
+          },
+          {
+            "key": "listStyle",
+            "value": "'none'"
+          },
+          {
+            "key": "background",
+            "value": "gradientFromColor"
+          },
+          {
+            "key": "borderRadius",
+            "value": "blockRadius"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton .ant-skeleton-section .ant-skeleton \u003e li + li",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginBlockStart",
+            "value": "controlHeightXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton .ant-skeleton-section .ant-skeleton\u003e li:last-child:not(:first-child):not(:nth-child(2))",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'61%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton .ant-skeleton-svg",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "maxWidth",
+            "value": "calc(imageSizeBase).mul(4).equal()"
+          },
+          {
+            "key": "maxHeight",
+            "value": "calc(imageSizeBase).mul(4).equal()"
+          }
+        ],
+        "includes": [
+          "genSkeletonElementSize(imageSizeBase)"
+        ]
+      },
+      {
+        "selector": ".ant-skeleton .ant-skeleton-svg.ant-skeleton-svg-circle",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "'50%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton-lg",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genSkeletonElementInputSize(controlHeightLG, calc)",
+          "genSkeletonElementButtonSize(controlHeightLG, calc)"
+        ]
+      },
+      {
+        "selector": ".ant-skeleton-round .ant-skeleton-section .ant-skeleton, .ant-skeleton \u003e li",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton-sm",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genSkeletonElementInputSize(controlHeightSM, calc)",
+          "genSkeletonElementButtonSize(controlHeightSM, calc)"
+        ]
+      },
+      {
+        "selector": ".ant-skeleton-with-avatar .ant-skeleton-section .ant-skeleton",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginBlockStart",
+            "value": "marginSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton-with-avatar .ant-skeleton-section .ant-skeleton + .ant-skeleton",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginBlockStart",
+            "value": "paragraphMarginTop"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton.ant-skeleton-active \n        .ant-skeleton,\n        .ant-skeleton \u003e li,\n        .ant-skeleton,\n        .ant-skeleton,\n        .ant-skeleton,\n        .ant-skeleton,\n        .ant-skeleton\n      ",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genSkeletonColor(token)"
+        ]
+      },
+      {
+        "selector": ".ant-skeleton.ant-skeleton-block",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'100%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton.ant-skeleton-block .ant-skeleton",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton.ant-skeleton-circle",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "'50%'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "'50%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-skeleton.ant-skeleton-element",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "width",
+            "value": "'auto'"
+          }
+        ],
+        "includes": [
+          "genSkeletonElementButton(token)",
+          "genSkeletonElementAvatar(token)",
+          "genSkeletonElementInput(token)",
+          "genSkeletonElementNode(token)",
+          "genSkeletonElementImage(token)"
+        ]
+      },
+      {
+        "selector": ".ant-skeleton.ant-skeleton-lg",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genSkeletonElementSize(controlHeightLG)"
+        ]
+      },
+      {
+        "selector": ".ant-skeleton.ant-skeleton-sm",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genSkeletonElementSize(controlHeightSM)"
+        ]
+      },
+      {
+        "selector": "token.skeletonNodeCls",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genSkeletonElementShape(token)"
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.tsx",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Skeleton image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Skeleton",
+        "avatar",
+        "title",
+        "paragraph",
+        "button element",
+        "avatar element",
+        "input element",
+        "componentSize from ConfigProvider",
+        "image element",
+        "custom node element"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should without avatar and paragraph",
+          "expects": 1
+        },
+        {
+          "title": "should square avatar",
+          "expects": 1
+        },
+        {
+          "title": "should round title and paragraph",
+          "expects": 1
+        },
+        {
+          "title": "should display without children and falsy loading props",
+          "expects": 1
+        },
+        {
+          "title": "should display with empty children and falsy loading props",
+          "expects": 1
+        },
+        {
+          "title": "should display children",
+          "expects": 1
+        },
+        {
+          "title": "size",
+          "expects": 4
+        },
+        {
+          "title": "shape",
+          "expects": 2
+        },
+        {
+          "title": "width",
+          "expects": 1
+        },
+        {
+          "title": "rows",
+          "expects": 1
+        },
+        {
+          "title": "width",
+          "expects": 2
+        },
+        {
+          "title": "active",
+          "expects": 1
+        },
+        {
+          "title": "block",
+          "expects": 1
+        },
+        {
+          "title": "size",
+          "expects": 3
+        },
+        {
+          "title": "shape",
+          "expects": 3
+        },
+        {
+          "title": "active",
+          "expects": 1
+        },
+        {
+          "title": "size",
+          "expects": 4
+        },
+        {
+          "title": "shape",
+          "expects": 2
+        },
+        {
+          "title": "active",
+          "expects": 1
+        },
+        {
+          "title": "size",
+          "expects": 3
+        },
+        {
+          "title": "should apply componentSize to skeleton elements",
+          "expects": 6
+        },
+        {
+          "title": "explicit size should override componentSize",
+          "expects": 6
+        },
+        {
+          "title": "should render normal",
+          "expects": 1
+        },
+        {
+          "title": "should render normal",
+          "expects": 2
+        },
+        {
+          "title": "should support style",
+          "expects": 1
+        },
+        {
+          "title": "Elements should apply custom styles to semantic elements",
+          "expects": 20
+        }
+      ],
+      "expects": 71
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Skeleton.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "Skeleton should apply custom styles to semantic elements",
+          "expects": 12
+        },
+        {
+          "title": "Skeleton should apply custom styles function to semantic elements",
+          "expects": 24
+        },
+        {
+          "title": "should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 36
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 18,
+    "demos": 10,
+    "selectors": 31,
+    "tokens": 19,
+    "test_files": 7,
+    "test_cases": 29,
+    "semantic": 6
+  },
+  "warnings": null
+}

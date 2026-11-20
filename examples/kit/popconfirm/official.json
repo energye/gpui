@@ -1,0 +1,562 @@
+{
+  "component": "popconfirm",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:16",
+  "source_dir": "components/popconfirm",
+  "api": [
+    {
+      "name": "cancelButtonProps",
+      "type": "[ButtonProps](/components/button-cn#api)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "cancel 按钮 props"
+    },
+    {
+      "name": "cancelText",
+      "type": "string",
+      "default": "`取消`",
+      "table": "API",
+      "parent": "",
+      "desc": "取消按钮文字"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "阻止点击 Popconfirm 子元素时弹出确认框"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "\u0026lt;ExclamationCircleFilled /\u003e",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义弹出气泡 Icon 图标"
+    },
+    {
+      "name": "okButtonProps",
+      "type": "[ButtonProps](/components/button-cn#api)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "ok 按钮 props"
+    },
+    {
+      "name": "okText",
+      "type": "string",
+      "default": "`确定`",
+      "table": "API",
+      "parent": "",
+      "desc": "确认按钮文字"
+    },
+    {
+      "name": "okType",
+      "type": "string",
+      "default": "`primary`",
+      "table": "API",
+      "parent": "",
+      "desc": "确认按钮类型"
+    },
+    {
+      "name": "showCancel",
+      "type": "boolean",
+      "default": "true",
+      "since": "4.18.0",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示取消按钮"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode | () =\u003e ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "确认框标题"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode | () =\u003e ReactNode",
+      "default": "-",
+      "since": "5.1.0",
+      "table": "API",
+      "parent": "",
+      "desc": "确认内容的详细描述"
+    },
+    {
+      "name": "onCancel",
+      "type": "function(e)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击取消的回调"
+    },
+    {
+      "name": "onConfirm",
+      "type": "function(e)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击确认的回调"
+    },
+    {
+      "name": "onPopupClick",
+      "type": "function(e)",
+      "default": "-",
+      "since": "5.5.0",
+      "table": "API",
+      "parent": "",
+      "desc": "弹出气泡点击事件"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，设置绝对定位、层级、变换原点、箭头指向和弹层容器样式"
+    },
+    {
+      "name": "container",
+      "desc": "容器元素，设置背景色、内边距、圆角、阴影、边框和内容展示样式"
+    },
+    {
+      "name": "icon",
+      "desc": "图标元素，设置确认图标的尺寸、颜色和布局样式"
+    },
+    {
+      "name": "title",
+      "desc": "标题元素，设置标题文本样式和间距"
+    },
+    {
+      "name": "content",
+      "desc": "描述元素，设置描述文本样式和布局"
+    },
+    {
+      "name": "arrow",
+      "desc": "箭头元素，设置宽高、位置、颜色和边框样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "async",
+      "file": "demo/async.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic-trigger",
+      "file": "demo/dynamic-trigger.tsx",
+      "has_md": true
+    },
+    {
+      "id": "icon",
+      "file": "demo/icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "locale",
+      "file": "demo/locale.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "promise",
+      "file": "demo/promise.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "shift",
+      "file": "demo/shift.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "wireframe",
+      "file": "demo/wireframe.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-popconfirm",
+    "tokens": [
+      {
+        "name": "zIndexPopup",
+        "type": "number",
+        "desc": "z-index of Popconfirm",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": null,
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndexPopup",
+            "value": "zIndexPopupBase + 60"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndex",
+            "value": "zIndexPopup"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-buttons",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "textAlign",
+            "value": "'end'"
+          },
+          {
+            "key": "whiteSpace",
+            "value": "'nowrap'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-buttons button",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-message",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginBottom",
+            "value": "marginXS"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexWrap",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'start'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-message .ant-popconfirm-description",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginTop",
+            "value": "marginXXS"
+          },
+          {
+            "key": "color",
+            "value": "colorText"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-message .ant-popconfirm-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontWeight",
+            "value": "fontWeightStrong"
+          },
+          {
+            "key": "color",
+            "value": "colorTextHeading"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-message .ant-popconfirm-title:only-child",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontWeight",
+            "value": "'normal'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-message \u003e .ant-popconfirm-message-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorWarning"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-message \u003e .ant-popconfirm-message-icon .ant-popconfirm",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": ""
+          },
+          {
+            "key": "lineHeight",
+            "value": "1"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm.ant-popconfirm-popover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": ""
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.tsx",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Popconfirm image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Popconfirm"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should popup Popconfirm dialog",
+          "expects": 3
+        },
+        {
+          "title": "should show overlay when trigger is clicked",
+          "expects": 4
+        },
+        {
+          "title": "shows content for render functions",
+          "expects": 4
+        },
+        {
+          "title": "should be controlled by open",
+          "expects": 4
+        },
+        {
+          "title": "should render title when it is the number 0",
+          "expects": 2
+        },
+        {
+          "title": "should trigger onConfirm and onCancel",
+          "expects": 4
+        },
+        {
+          "title": "should support onConfirm to return Promise",
+          "expects": 2
+        },
+        {
+          "title": "should support customize icon",
+          "expects": 1
+        },
+        {
+          "title": "should prefixCls correctly",
+          "expects": 2
+        },
+        {
+          "title": "should support defaultOpen",
+          "expects": 1
+        },
+        {
+          "title": "should not open in disabled",
+          "expects": 1
+        },
+        {
+          "title": "should be closed by pressing ESC",
+          "expects": 2
+        },
+        {
+          "title": "should not warn memory leaking if setState in async callback",
+          "expects": 2
+        },
+        {
+          "title": "should trigger onPopupClick",
+          "expects": 1
+        },
+        {
+          "title": "okText \u0026 cancelText could be empty",
+          "expects": 2
+        },
+        {
+          "title": "should apply custom styles to Popconfirm",
+          "expects": 4
+        },
+        {
+          "title": "ConfigProvider support arrow props",
+          "expects": 2
+        },
+        {
+          "title": "ConfigProvider with arrow set to false, Tooltip arrow controlled by prop",
+          "expects": 3
+        },
+        {
+          "title": "should warn when onOpenChange has more than one argument",
+          "expects": 1
+        },
+        {
+          "title": "ConfigProvider tooltip config should not leak into Popconfirm",
+          "expects": 2
+        }
+      ],
+      "expects": 47
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Popconfirm.semantic"
+      ],
+      "cases": [
+        {
+          "title": "should support static classNames and styles",
+          "expects": 6
+        },
+        {
+          "title": "should support function-based classNames and styles",
+          "expects": 6
+        }
+      ],
+      "expects": 12
+    },
+    {
+      "name": "__tests__/type.test.tsx",
+      "describes": [
+        "Popconfirm.typescript"
+      ],
+      "cases": [
+        {
+          "title": "Popconfirm.okType",
+          "expects": 1
+        }
+      ],
+      "expects": 1
+    }
+  ],
+  "locale": {
+    "uses": true,
+    "files": [
+      "PurePanel.tsx"
+    ]
+  },
+  "counts": {
+    "api": 13,
+    "demos": 12,
+    "selectors": 11,
+    "tokens": 1,
+    "test_files": 8,
+    "test_cases": 23,
+    "semantic": 6
+  },
+  "warnings": null
+}

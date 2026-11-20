@@ -1,0 +1,3162 @@
+{
+  "component": "menu",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:15",
+  "source_dir": "components/menu",
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "defaultOpenKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "初始展开的 SubMenu 菜单项 key 数组"
+    },
+    {
+      "name": "defaultSelectedKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "初始选中的菜单项 key 数组"
+    },
+    {
+      "name": "expandIcon",
+      "type": "ReactNode | `(props: SubMenuProps \u0026 { isSubMenu: boolean }) =\u003e ReactNode`",
+      "default": "-",
+      "since": "4.9.0",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "自定义展开图标"
+    },
+    {
+      "name": "forceSubMenuRender",
+      "type": "boolean",
+      "default": "false",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "在子菜单展示之前就渲染进 DOM"
+    },
+    {
+      "name": "inlineCollapsed",
+      "type": "boolean",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "inline 时菜单是否收起状态"
+    },
+    {
+      "name": "inlineIndent",
+      "type": "number",
+      "default": "24",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "inline 模式的菜单缩进宽度"
+    },
+    {
+      "name": "items",
+      "type": "[ItemType\\[\\]](#itemtype)",
+      "default": "-",
+      "since": "4.20.0",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "菜单内容"
+    },
+    {
+      "name": "mode",
+      "type": "`vertical` | `horizontal` | `inline`",
+      "default": "`vertical`",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "菜单类型，现在支持垂直、水平、和内嵌模式三种"
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "default": "false",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "是否允许多选"
+    },
+    {
+      "name": "openKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "当前展开的 SubMenu 菜单项 key 数组"
+    },
+    {
+      "name": "overflowedIndicator",
+      "type": "ReactNode",
+      "default": "`\u003cEllipsisOutlined /\u003e`",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "用于自定义 Menu 水平空间不足时的省略收缩的图标"
+    },
+    {
+      "name": "selectable",
+      "type": "boolean",
+      "default": "true",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "是否允许选中"
+    },
+    {
+      "name": "selectedKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "当前选中的菜单项 key 数组"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom) , CSSProperties\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom) , CSSProperties\u003e",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "subMenuCloseDelay",
+      "type": "number",
+      "default": "0.1",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "用户鼠标离开子菜单后关闭延时，单位：秒"
+    },
+    {
+      "name": "subMenuOpenDelay",
+      "type": "number",
+      "default": "0",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "用户鼠标进入子菜单后开启延时，单位：秒"
+    },
+    {
+      "name": "tooltip",
+      "type": "false | TooltipProps",
+      "default": "-",
+      "since": "6.3.0",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "配置 inline 折叠时的 MenuItem 悬浮提示，设为 `false` 可关闭"
+    },
+    {
+      "name": "theme",
+      "type": "`light` | `dark`",
+      "default": "`light`",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "主题颜色"
+    },
+    {
+      "name": "triggerSubMenuAction",
+      "type": "`hover` | `click`",
+      "default": "`hover`",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "SubMenu 展开/关闭的触发行为"
+    },
+    {
+      "name": "onClick",
+      "type": "function({ key, keyPath, domEvent, itemData })",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "点击 MenuItem 调用此函数"
+    },
+    {
+      "name": "onDeselect",
+      "type": "function({ key, keyPath, selectedKeys, domEvent, itemData })",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "取消选中时调用，仅在 multiple 生效"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "function(openKeys: string\\[])",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "SubMenu 展开/关闭的回调"
+    },
+    {
+      "name": "onSelect",
+      "type": "function({ key, keyPath, selectedKeys, domEvent, itemData })",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "被选中时调用"
+    },
+    {
+      "name": "popupRender",
+      "type": "(node: ReactElement, props: { item: SubMenuProps; keys: string[] }) =\u003e ReactElement",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "自定义子菜单的弹出框"
+    },
+    {
+      "name": "danger",
+      "type": "boolean",
+      "default": "false",
+      "table": "MenuItemType",
+      "parent": "menuitemtype",
+      "desc": "展示错误状态样式"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "MenuItemType",
+      "parent": "menuitemtype",
+      "desc": "是否禁用"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "5.21.0",
+      "table": "MenuItemType",
+      "parent": "menuitemtype",
+      "desc": "额外节点"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "MenuItemType",
+      "parent": "menuitemtype",
+      "desc": "菜单图标"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "table": "MenuItemType",
+      "parent": "menuitemtype",
+      "desc": "item 的唯一标志"
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "MenuItemType",
+      "parent": "menuitemtype",
+      "desc": "菜单项标题"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "default": "-",
+      "table": "MenuItemType",
+      "parent": "menuitemtype",
+      "desc": "设置收缩时展示的悬浮标题"
+    },
+    {
+      "name": "children",
+      "type": "[ItemType\\[\\]](#itemtype)",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "子菜单的菜单项"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "是否禁用"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "菜单图标"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "唯一标志"
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "菜单项标题"
+    },
+    {
+      "name": "popupClassName",
+      "type": "string",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "子菜单样式，`mode=\"inline\"` 时无效"
+    },
+    {
+      "name": "popupOffset",
+      "type": "\\[number, number]",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "子菜单偏移量，`mode=\"inline\"` 时无效"
+    },
+    {
+      "name": "onTitleClick",
+      "type": "function({ key, domEvent })",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "点击子菜单标题"
+    },
+    {
+      "name": "theme",
+      "type": "`light` | `dark`",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "设置子菜单的主题，默认从 Menu 上继承"
+    },
+    {
+      "name": "popupRender",
+      "type": "(node: ReactElement, props: { item: SubMenuProps; keys: string[] }) =\u003e ReactElement",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "自定义当前子菜单的弹出框"
+    },
+    {
+      "name": "children",
+      "type": "[MenuItemType\\[\\]](#menuitemtype)",
+      "default": "-",
+      "table": "MenuItemGroupType",
+      "parent": "menuitemgrouptype",
+      "desc": "分组的菜单项"
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "MenuItemGroupType",
+      "parent": "menuitemgrouptype",
+      "desc": "分组标题"
+    },
+    {
+      "name": "dashed",
+      "type": "boolean",
+      "default": "false",
+      "table": "MenuDividerType",
+      "parent": "menudividertype",
+      "desc": "是否虚线"
+    }
+  ],
+  "semantic": null,
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "collapsed-icon-debug",
+      "file": "demo/collapsed-icon-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-popup-render",
+      "file": "demo/custom-popup-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "extra-collapsed-debug",
+      "file": "demo/extra-collapsed-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "extra-style",
+      "file": "demo/extra-style.tsx",
+      "has_md": true
+    },
+    {
+      "id": "horizontal",
+      "file": "demo/horizontal.tsx",
+      "has_md": true
+    },
+    {
+      "id": "horizontal-dark",
+      "file": "demo/horizontal-dark.tsx",
+      "has_md": true
+    },
+    {
+      "id": "inline",
+      "file": "demo/inline.tsx",
+      "has_md": true
+    },
+    {
+      "id": "inline-collapsed",
+      "file": "demo/inline-collapsed.tsx",
+      "has_md": true
+    },
+    {
+      "id": "menu-v4",
+      "file": "demo/menu-v4.tsx",
+      "has_md": true
+    },
+    {
+      "id": "sider-current",
+      "file": "demo/sider-current.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-debug",
+      "file": "demo/style-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "submenu-theme",
+      "file": "demo/submenu-theme.tsx",
+      "has_md": true
+    },
+    {
+      "id": "switch-mode",
+      "file": "demo/switch-mode.tsx",
+      "has_md": true
+    },
+    {
+      "id": "theme",
+      "file": "demo/theme.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tooltip",
+      "file": "demo/tooltip.tsx",
+      "has_md": true
+    },
+    {
+      "id": "vertical",
+      "file": "demo/vertical.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-menu",
+    "tokens": [
+      {
+        "name": "dropdownWidth",
+        "type": "number | string",
+        "desc": "Width of popup menu",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "zIndexPopup",
+        "type": "number",
+        "desc": "z-index of popup menu",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorGroupTitle",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "groupTitleColor",
+        "type": "string",
+        "desc": "Color of group title text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "groupTitleLineHeight",
+        "type": "string | number",
+        "desc": "line-height of group title",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "groupTitleFontSize",
+        "type": "number",
+        "desc": "font-size of group title",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "radiusItem",
+        "type": "number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemBorderRadius",
+        "type": "number",
+        "desc": "Radius of menu item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "radiusSubMenuItem",
+        "type": "number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "subMenuItemBorderRadius",
+        "type": "number",
+        "desc": "Radius of sub-menu item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorItemText",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemColor",
+        "type": "string",
+        "desc": "Color of menu item text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorItemTextHover",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemHoverColor",
+        "type": "string",
+        "desc": "Hover color of menu item text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorItemTextHoverHorizontal",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "horizontalItemHoverColor",
+        "type": "string",
+        "desc": "Hover color of horizontal menu item text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorItemTextSelected",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemSelectedColor",
+        "type": "string",
+        "desc": "Color of selected menu item text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "subMenuItemSelectedColor",
+        "type": "string",
+        "desc": "Color of submenu title when submenu has selected item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorItemTextSelectedHorizontal",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "horizontalItemSelectedColor",
+        "type": "string",
+        "desc": "Color of selected horizontal menu item text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorItemTextDisabled",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemDisabledColor",
+        "type": "string",
+        "desc": "Color of disabled menu item text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorDangerItemText",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dangerItemColor",
+        "type": "string",
+        "desc": "Color of danger menu item text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorDangerItemTextHover",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dangerItemHoverColor",
+        "type": "string",
+        "desc": "Hover color of danger menu item text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorDangerItemTextSelected",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dangerItemSelectedColor",
+        "type": "string",
+        "desc": "Color of selected danger menu item text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorDangerItemBgActive",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dangerItemActiveBg",
+        "type": "string",
+        "desc": "Background color of danger menu item when active",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorDangerItemBgSelected",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dangerItemSelectedBg",
+        "type": "string",
+        "desc": "Background color of selected danger menu item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorItemBg",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemBg",
+        "type": "string",
+        "desc": "菜单项背景色",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorItemBgHover",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemHoverBg",
+        "type": "string",
+        "desc": "Background color of menu item when hover",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorSubItemBg",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "subMenuItemBg",
+        "type": "string",
+        "desc": "Background color of sub-menu item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorItemBgActive",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemActiveBg",
+        "type": "string",
+        "desc": "Background color of menu item when active",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorItemBgSelected",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemSelectedBg",
+        "type": "string",
+        "desc": "Background color of menu item when selected",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorItemBgSelectedHorizontal",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "horizontalItemSelectedBg",
+        "type": "string",
+        "desc": "Background color of horizontal menu item when selected",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorActiveBarWidth",
+        "type": "number | string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "activeBarWidth",
+        "type": "number | string",
+        "desc": "Width of menu item active bar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorActiveBarHeight",
+        "type": "number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "activeBarHeight",
+        "type": "number",
+        "desc": "Height of menu item active bar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorActiveBarBorderSize",
+        "type": "number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "activeBarBorderWidth",
+        "type": "number | string",
+        "desc": "Border width of menu item active bar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemMarginInline",
+        "type": "number",
+        "desc": "Horizontal margin of menu item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "horizontalItemHoverBg",
+        "type": "string",
+        "desc": "Background color of horizontal menu item when hover",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "horizontalItemBorderRadius",
+        "type": "number",
+        "desc": "Border radius of horizontal menu item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemHeight",
+        "type": "number | string",
+        "desc": "Height of menu item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "collapsedWidth",
+        "type": "number | string",
+        "desc": "Width when collapsed",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "popupBg",
+        "type": "string",
+        "desc": "Background color of popup",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemMarginBlock",
+        "type": "CSSProperties['marginBlock']",
+        "desc": "margin-block of menu item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemPaddingInline",
+        "type": "CSSProperties['paddingInline']",
+        "desc": "padding-inline of menu item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "horizontalLineHeight",
+        "type": "CSSProperties['lineHeight']",
+        "desc": "LineHeight of horizontal menu item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "iconMarginInlineEnd",
+        "type": "CSSProperties['marginInlineEnd']",
+        "desc": "Spacing between icon and text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "iconSize",
+        "type": "number",
+        "desc": "Size of icon",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "collapsedIconSize",
+        "type": "number",
+        "desc": "Size of icon when collapsed",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkPopupBg",
+        "type": "string",
+        "desc": "The background color of the overlay menu in dark mode.",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkItemColor",
+        "type": "string",
+        "desc": "Color of menu item text in dark mode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkDangerItemColor",
+        "type": "string",
+        "desc": "Color of danger menu item text in dark mode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkItemBg",
+        "type": "string",
+        "desc": "Background of menu item in dark mode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkSubMenuItemBg",
+        "type": "string",
+        "desc": "Background of submenu item in dark mode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkItemSelectedColor",
+        "type": "string",
+        "desc": "Color of selected menu item in dark mode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkItemSelectedBg",
+        "type": "string",
+        "desc": "Background of active menu item in dark mode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkItemHoverBg",
+        "type": "string",
+        "desc": "Background of hovered menu item in dark mode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkGroupTitleColor",
+        "type": "string",
+        "desc": "Color of group title text in dark mode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkItemHoverColor",
+        "type": "string",
+        "desc": "Color of hovered menu item in dark mode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkItemDisabledColor",
+        "type": "string",
+        "desc": "Color of disabled menu item in dark mode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkDangerItemSelectedBg",
+        "type": "string",
+        "desc": "Background of active danger menu item in dark mode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkDangerItemHoverColor",
+        "type": "string",
+        "desc": "Background of hovered danger menu item in dark mode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkDangerItemSelectedColor",
+        "type": "string",
+        "desc": "Color of selected danger menu item in dark mode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "darkDangerItemActiveBg",
+        "type": "string",
+        "desc": "Background of active danger menu item in dark mode",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemWidth",
+        "type": "number | string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "menuHorizontalHeight",
+        "type": "number | string",
+        "desc": "Height of horizontal menu",
+        "src": "MenuToken"
+      },
+      {
+        "name": "menuArrowSize",
+        "type": "number | string",
+        "desc": "Size of menu arrow",
+        "src": "MenuToken"
+      },
+      {
+        "name": "menuArrowOffset",
+        "type": "number | string",
+        "desc": "Offset of menu arrow",
+        "src": "MenuToken"
+      },
+      {
+        "name": "menuSubMenuBg",
+        "type": "string",
+        "desc": "Background color of sub-menu",
+        "src": "MenuToken"
+      },
+      {
+        "name": "darkPopupBg",
+        "type": "string",
+        "desc": "Background color of popup menu in dark mode",
+        "src": "MenuToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "menuArrowSize",
+        "value": ""
+      },
+      {
+        "key": "menuHorizontalHeight",
+        "value": "token.calc(controlHeightLG).mul(1.15).equal()"
+      },
+      {
+        "key": "menuArrowOffset",
+        "value": "token.calc(menuArrowSize).mul(0.25).equal()"
+      },
+      {
+        "key": "menuSubMenuBg",
+        "value": "colorBgElevated"
+      },
+      {
+        "key": "calc",
+        "value": "token.calc"
+      },
+      {
+        "key": "popupBg",
+        "value": ""
+      }
+    ],
+    "unitless": [
+      "groupTitleLineHeight"
+    ],
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": ".ant-menu-horizontal",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "lineHeight",
+            "value": "horizontalLineHeight"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "borderBottom",
+            "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+          },
+          {
+            "key": "boxShadow",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-horizontal .ant-menu-item, .ant-menu-submenu",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'bottom'"
+          },
+          {
+            "key": "paddingInline",
+            "value": "itemPaddingInline"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-horizontal .ant-menu-item, .ant-menu-submenu-title",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "[`border-color`, `background-color`]"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-horizontal .ant-menu-submenu-arrow",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-horizontal \u003e .ant-menu-item:hover,\n        \u003e .ant-menu-item-active,\n        \u003e .ant-menu-submenu .ant-menu-submenu-title:hover",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-horizontal::after",
+        "file": "horizontal.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "clear",
+            "value": "'both'"
+          },
+          {
+            "key": "height",
+            "value": "0"
+          },
+          {
+            "key": "content",
+            "value": "'\"\\\\20\"'"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "dropdownWidth",
+            "value": "160"
+          },
+          {
+            "key": "zIndexPopup",
+            "value": "token.zIndexPopupBase + 50"
+          },
+          {
+            "key": "radiusItem",
+            "value": "token.borderRadiusLG"
+          },
+          {
+            "key": "itemBorderRadius",
+            "value": "token.borderRadiusLG"
+          },
+          {
+            "key": "radiusSubMenuItem",
+            "value": "token.borderRadiusSM"
+          },
+          {
+            "key": "subMenuItemBorderRadius",
+            "value": "token.borderRadiusSM"
+          },
+          {
+            "key": "colorItemText",
+            "value": "colorText"
+          },
+          {
+            "key": "itemColor",
+            "value": "colorText"
+          },
+          {
+            "key": "colorItemTextHover",
+            "value": "colorText"
+          },
+          {
+            "key": "itemHoverColor",
+            "value": "colorText"
+          },
+          {
+            "key": "colorItemTextHoverHorizontal",
+            "value": "colorPrimary"
+          },
+          {
+            "key": "horizontalItemHoverColor",
+            "value": "colorPrimary"
+          },
+          {
+            "key": "colorGroupTitle",
+            "value": "colorTextDescription"
+          },
+          {
+            "key": "groupTitleColor",
+            "value": "colorTextDescription"
+          },
+          {
+            "key": "colorItemTextSelected",
+            "value": "colorPrimary"
+          },
+          {
+            "key": "itemSelectedColor",
+            "value": "colorPrimary"
+          },
+          {
+            "key": "subMenuItemSelectedColor",
+            "value": "colorPrimary"
+          },
+          {
+            "key": "colorItemTextSelectedHorizontal",
+            "value": "colorPrimary"
+          },
+          {
+            "key": "horizontalItemSelectedColor",
+            "value": "colorPrimary"
+          },
+          {
+            "key": "colorItemBg",
+            "value": "colorBgContainer"
+          },
+          {
+            "key": "itemBg",
+            "value": "colorBgContainer"
+          },
+          {
+            "key": "colorItemBgHover",
+            "value": "colorBgTextHover"
+          },
+          {
+            "key": "itemHoverBg",
+            "value": "colorBgTextHover"
+          },
+          {
+            "key": "colorItemBgActive",
+            "value": "colorFillContent"
+          },
+          {
+            "key": "itemActiveBg",
+            "value": "controlItemBgActive"
+          },
+          {
+            "key": "colorSubItemBg",
+            "value": "colorFillAlter"
+          },
+          {
+            "key": "subMenuItemBg",
+            "value": "colorFillAlter"
+          },
+          {
+            "key": "colorItemBgSelected",
+            "value": "controlItemBgActive"
+          },
+          {
+            "key": "itemSelectedBg",
+            "value": "controlItemBgActive"
+          },
+          {
+            "key": "colorItemBgSelectedHorizontal",
+            "value": "'transparent'"
+          },
+          {
+            "key": "horizontalItemSelectedBg",
+            "value": "'transparent'"
+          },
+          {
+            "key": "colorActiveBarWidth",
+            "value": "0"
+          },
+          {
+            "key": "activeBarWidth",
+            "value": ""
+          },
+          {
+            "key": "colorActiveBarHeight",
+            "value": "lineWidthBold"
+          },
+          {
+            "key": "activeBarHeight",
+            "value": "lineWidthBold"
+          },
+          {
+            "key": "colorActiveBarBorderSize",
+            "value": "lineWidth"
+          },
+          {
+            "key": "activeBarBorderWidth",
+            "value": ""
+          },
+          {
+            "key": "colorItemTextDisabled",
+            "value": "colorTextDisabled"
+          },
+          {
+            "key": "itemDisabledColor",
+            "value": "colorTextDisabled"
+          },
+          {
+            "key": "colorDangerItemText",
+            "value": "colorError"
+          },
+          {
+            "key": "dangerItemColor",
+            "value": "colorError"
+          },
+          {
+            "key": "colorDangerItemTextHover",
+            "value": "colorError"
+          },
+          {
+            "key": "dangerItemHoverColor",
+            "value": "colorError"
+          },
+          {
+            "key": "colorDangerItemTextSelected",
+            "value": "colorError"
+          },
+          {
+            "key": "dangerItemSelectedColor",
+            "value": "colorError"
+          },
+          {
+            "key": "colorDangerItemBgActive",
+            "value": "colorErrorBg"
+          },
+          {
+            "key": "dangerItemActiveBg",
+            "value": "colorErrorBg"
+          },
+          {
+            "key": "colorDangerItemBgSelected",
+            "value": "colorErrorBg"
+          },
+          {
+            "key": "dangerItemSelectedBg",
+            "value": "colorErrorBg"
+          },
+          {
+            "key": "itemMarginInline",
+            "value": ""
+          },
+          {
+            "key": "horizontalItemBorderRadius",
+            "value": "0"
+          },
+          {
+            "key": "horizontalItemHoverBg",
+            "value": "'transparent'"
+          },
+          {
+            "key": "itemHeight",
+            "value": "controlHeightLG"
+          },
+          {
+            "key": "groupTitleLineHeight",
+            "value": "lineHeight"
+          },
+          {
+            "key": "collapsedWidth",
+            "value": "controlHeightLG * 2"
+          },
+          {
+            "key": "popupBg",
+            "value": "colorBgElevated"
+          },
+          {
+            "key": "itemMarginBlock",
+            "value": "marginXXS"
+          },
+          {
+            "key": "itemPaddingInline",
+            "value": "padding"
+          },
+          {
+            "key": "horizontalLineHeight",
+            "value": "`${controlHeightLG * 1.15}px`"
+          },
+          {
+            "key": "iconSize",
+            "value": "fontSize"
+          },
+          {
+            "key": "iconMarginInlineEnd",
+            "value": "controlHeightSM - fontSize"
+          },
+          {
+            "key": "collapsedIconSize",
+            "value": "fontSizeLG"
+          },
+          {
+            "key": "groupTitleFontSize",
+            "value": "fontSize"
+          },
+          {
+            "key": "darkItemDisabledColor",
+            "value": "new FastColor(colorTextLightSolid).setA(0.25).toRgbString()"
+          },
+          {
+            "key": "darkItemColor",
+            "value": "colorTextDark"
+          },
+          {
+            "key": "darkDangerItemColor",
+            "value": "colorError"
+          },
+          {
+            "key": "darkItemBg",
+            "value": "'#001529'"
+          },
+          {
+            "key": "darkPopupBg",
+            "value": "'#001529'"
+          },
+          {
+            "key": "darkSubMenuItemBg",
+            "value": "'#000c17'"
+          },
+          {
+            "key": "darkItemSelectedColor",
+            "value": "colorTextLightSolid"
+          },
+          {
+            "key": "darkItemSelectedBg",
+            "value": "colorPrimary"
+          },
+          {
+            "key": "darkDangerItemSelectedBg",
+            "value": "colorError"
+          },
+          {
+            "key": "darkItemHoverBg",
+            "value": "'transparent'"
+          },
+          {
+            "key": "darkGroupTitleColor",
+            "value": "colorTextDark"
+          },
+          {
+            "key": "darkItemHoverColor",
+            "value": "colorTextLightSolid"
+          },
+          {
+            "key": "darkDangerItemHoverColor",
+            "value": "colorErrorHover"
+          },
+          {
+            "key": "darkDangerItemSelectedColor",
+            "value": "colorTextLightSolid"
+          },
+          {
+            "key": "darkDangerItemActiveBg",
+            "value": "colorError"
+          },
+          {
+            "key": "itemWidth",
+            "value": "activeBarWidth"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-item, .ant-menu-submenu-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "whiteSpace",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "[\n        `border-color ${motionDurationSlow}`,\n        `background-color ${motionDurationSlow}`,\n        `padding calc(${motionDurationSlow} + 0.1s) ${motionEaseInOut}`,\n      ].join(',')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-item, .ant-menu-submenu-title .ant-menu-item-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "resetIcon()"
+        ]
+      },
+      {
+        "selector": ".ant-menu-item, .ant-menu-submenu-title .ant-menu-item-icon, .ant-menu",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minWidth",
+            "value": "iconSize"
+          },
+          {
+            "key": "fontSize",
+            "value": "iconSize"
+          },
+          {
+            "key": "transition",
+            "value": "[\n          `font-size ${motionDurationMid} ${motionEaseOut}`,\n          `margin ${motionDurationSlow} ${motionEaseInOut}`,\n          `color ${motionDurationSlow}`,\n        ].join(',')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-item, .ant-menu-submenu-title .ant-menu-item-icon, .ant-menu + span",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "iconMarginInlineEnd"
+          },
+          {
+            "key": "opacity",
+            "value": "1"
+          },
+          {
+            "key": "transition",
+            "value": "[\n            `opacity ${motionDurationSlow} ${motionEaseInOut}`,\n            `margin ${motionDurationSlow}`,\n            `color ${motionDurationSlow}`,\n          ].join(',')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-item, .ant-menu-submenu-title.ant-menu-item-only-child \u003e .ant-menu, \u003e .ant-menu-item-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineEnd",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-item-disabled, .ant-menu-submenu-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "'none !important'"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-item-disabled, .ant-menu-submenu-disabled \u003e .ant-menu-submenu-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "'inherit !important'"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-item-disabled, .ant-menu-submenu-disabled a",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "'inherit !important'"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-item-disabled, .ant-menu-submenu-disabled::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "'transparent !important'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-submenu-arrow",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "token.margin"
+          },
+          {
+            "key": "width",
+            "value": "menuArrowSize"
+          },
+          {
+            "key": "color",
+            "value": "'currentcolor'"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(-50%)'"
+          },
+          {
+            "key": "transition",
+            "value": "['transform', 'opacity']"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-submenu-arrow::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "width",
+            "value": "token.calc(menuArrowSize).mul(0.6).equal()"
+          },
+          {
+            "key": "height",
+            "value": "token.calc(menuArrowSize).mul(0.15).equal()"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "'currentcolor'"
+          },
+          {
+            "key": "borderRadius",
+            "value": ""
+          },
+          {
+            "key": "transition",
+            "value": "[`background-color`, `transform`, `top`, `color`]"
+          },
+          {
+            "key": "transform",
+            "value": "`rotate(-45deg) translateY(${unit(menuArrowOffset)})`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-submenu-arrow::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "width",
+            "value": "token.calc(menuArrowSize).mul(0.6).equal()"
+          },
+          {
+            "key": "height",
+            "value": "token.calc(menuArrowSize).mul(0.15).equal()"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "'currentcolor'"
+          },
+          {
+            "key": "borderRadius",
+            "value": ""
+          },
+          {
+            "key": "transition",
+            "value": "[`background-color`, `transform`, `top`, `color`]"
+          },
+          {
+            "key": "transform",
+            "value": "`rotate(45deg) translateY(${unit(\n            token.calc(menuArrowOffset).mul(-1).equal(),\n          )})`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-submenu-expand-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "token.margin"
+          },
+          {
+            "key": "width",
+            "value": "menuArrowSize"
+          },
+          {
+            "key": "color",
+            "value": "'currentcolor'"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(-50%)'"
+          },
+          {
+            "key": "transition",
+            "value": "['transform', 'opacity']"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemColor"
+          },
+          {
+            "key": "background",
+            "value": "itemBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item a",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "'inherit'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item a:hover",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "'inherit'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item, .ant-menu-submenu-title",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item, .ant-menu-submenu-title:not(.ant-menu-item-disabled):focus-visible",
+        "file": "theme.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "accessibilityFocus(token)"
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item-danger",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "dangerItemColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item-danger.ant-menu-item:active",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "dangerItemActiveBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item-danger.ant-menu-item:hover:not(.ant-menu-item-selected):not(.ant-menu-submenu-selected)",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "dangerItemHoverColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item-disabled, .ant-menu-submenu-disabled",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "`${itemDisabledColor} !important`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item-extra",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "groupTitleColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item-group-title",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "groupTitleColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item-selected",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemSelectedColor"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "itemSelectedBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item-selected a",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "'inherit'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item-selected a:hover",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "'inherit'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item-selected.ant-menu-item-danger",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "dangerItemSelectedColor"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "dangerItemSelectedBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-item:not(.ant-menu-item-selected):not(.ant-menu-submenu-selected):hover, \u003e .ant-menu-submenu-title:hover",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemHoverColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-submenu-selected \u003e .ant-menu-submenu-title",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "subMenuItemSelectedColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu .ant-menu-submenu:not(.ant-menu-submenu-selected) \u003e .ant-menu-submenu-title:hover",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "itemHoverColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-horizontal",
+        "file": "theme.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "(themeSuffix === 'dark'\n          ? {\n              borderBottom: 0,\n            }\n          : {})"
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-horizontal \u003e .ant-menu-item, \u003e .ant-menu-submenu",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "activeBarBorderWidth"
+          },
+          {
+            "key": "marginTop",
+            "value": "token.calc(activeBarBorderWidth).mul(-1).equal()"
+          },
+          {
+            "key": "marginBottom",
+            "value": "0"
+          },
+          {
+            "key": "borderRadius",
+            "value": "horizontalItemBorderRadius"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-horizontal \u003e .ant-menu-item, \u003e .ant-menu-submenu-active",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "horizontalItemHoverBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-horizontal \u003e .ant-menu-item, \u003e .ant-menu-submenu-active::after",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottomWidth",
+            "value": "activeBarHeight"
+          },
+          {
+            "key": "borderBottomColor",
+            "value": "horizontalItemSelectedColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-horizontal \u003e .ant-menu-item, \u003e .ant-menu-submenu-open",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "horizontalItemHoverBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-horizontal \u003e .ant-menu-item, \u003e .ant-menu-submenu-open::after",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottomWidth",
+            "value": "activeBarHeight"
+          },
+          {
+            "key": "borderBottomColor",
+            "value": "horizontalItemSelectedColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-horizontal \u003e .ant-menu-item, \u003e .ant-menu-submenu-selected",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "horizontalItemSelectedColor"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "horizontalItemSelectedBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-horizontal \u003e .ant-menu-item, \u003e .ant-menu-submenu-selected::after",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottomWidth",
+            "value": "activeBarHeight"
+          },
+          {
+            "key": "borderBottomColor",
+            "value": "horizontalItemSelectedColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-horizontal \u003e .ant-menu-item, \u003e .ant-menu-submenu-selected:hover",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "horizontalItemSelectedBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-horizontal \u003e .ant-menu-item, \u003e .ant-menu-submenu::after",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "insetInline",
+            "value": "itemPaddingInline"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "borderBottom",
+            "value": "`${unit(activeBarHeight)} solid transparent`"
+          },
+          {
+            "key": "transition",
+            "value": "`border-color ${motionDurationSlow} ${motionEaseInOut}`"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-horizontal \u003e .ant-menu-item, \u003e .ant-menu-submenu:hover",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "horizontalItemHoverBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-horizontal \u003e .ant-menu-item, \u003e .ant-menu-submenu:hover::after",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottomWidth",
+            "value": "activeBarHeight"
+          },
+          {
+            "key": "borderBottomColor",
+            "value": "horizontalItemSelectedColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-inline .ant-menu-item",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-inline .ant-menu-item.ant-menu-item-danger::after",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderInlineEndColor",
+            "value": "dangerItemSelectedColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-inline .ant-menu-item::after",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "insetBlock",
+            "value": "0"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "0"
+          },
+          {
+            "key": "borderInlineEnd",
+            "value": "`${unit(activeBarWidth)} solid ${itemSelectedColor}`"
+          },
+          {
+            "key": "transform",
+            "value": "'scaleY(0.0001)'"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "transition",
+            "value": "[`transform`, `opacity`]"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-inline .ant-menu-selected, .ant-menu-item-selected::after",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'scaleY(1)'"
+          },
+          {
+            "key": "opacity",
+            "value": "1"
+          },
+          {
+            "key": "transition",
+            "value": "[`transform`, `opacity`]"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-inline .ant-menu-sub.ant-menu-inline",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "subMenuItemBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-popup \u003e .ant-menu",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "popupBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-root.ant-menu-inline, \u0026.ant-menu-vertical",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderInlineEnd",
+            "value": "`${unit(activeBarBorderWidth)} ${lineType} ${colorSplit}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-root:focus-visible",
+        "file": "theme.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "accessibilityFocus(token)"
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-submenu \u003e .ant-menu",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "menuSubMenuBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu.ant-menu-submenu-popup \u003e .ant-menu",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "popupBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):active",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "itemActiveBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):hover",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "itemHoverBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu:not(.ant-menu-horizontal) .ant-menu-submenu-title:active",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "itemActiveBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-${themeSuffix}, .ant-menu-${themeSuffix} \u003e .ant-menu:not(.ant-menu-horizontal) .ant-menu-submenu-title:hover",
+        "file": "theme.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "itemHoverBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline .ant-menu-sub.ant-menu-inline",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "borderRadius",
+            "value": "0"
+          },
+          {
+            "key": "boxShadow",
+            "value": "'none'"
+          },
+          {
+            "key": "[`\u0026 \u003e ${componentCls}-submenu \u003e ${componentCls}-submenu-title`]",
+            "value": "inlineItemStyle"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline .ant-menu-sub.ant-menu-inline .ant-menu-item-group-title",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineStart",
+            "value": "paddingXL"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline-collapsed",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "collapsedWidth"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline-collapsed .ant-menu-item-group-title",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInline",
+            "value": "paddingXS"
+          }
+        ],
+        "includes": [
+          "textEllipsis"
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline-collapsed .ant-menu-item-icon, .ant-menu",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline-collapsed \u003e .ant-menu-item,\n          \u003e .ant-menu-item-group \u003e .ant-menu-item-group-list \u003e .ant-menu-item,\n          \u003e .ant-menu-item-group \u003e .ant-menu-item-group-list \u003e .ant-menu-submenu \u003e .ant-menu-submenu-title,\n          \u003e .ant-menu-submenu \u003e .ant-menu-submenu-title",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'flex-start'"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "paddingInline",
+            "value": "`calc(50% - ${unit(token.calc(collapsedIconSize).div(2).equal())} - ${unit(\n            itemMarginInline,\n          )})`"
+          },
+          {
+            "key": "textOverflow",
+            "value": "'clip'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline-collapsed \u003e .ant-menu-item,\n          \u003e .ant-menu-item-group \u003e .ant-menu-item-group-list \u003e .ant-menu-item,\n          \u003e .ant-menu-item-group \u003e .ant-menu-item-group-list \u003e .ant-menu-submenu \u003e .ant-menu-submenu-title,\n          \u003e .ant-menu-submenu \u003e .ant-menu-submenu-title \n            .ant-menu-submenu-arrow,\n            .ant-menu-submenu-expand-icon\n          ",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline-collapsed \u003e .ant-menu-item,\n          \u003e .ant-menu-item-group \u003e .ant-menu-item-group-list \u003e .ant-menu-item,\n          \u003e .ant-menu-item-group \u003e .ant-menu-item-group-list \u003e .ant-menu-submenu \u003e .ant-menu-submenu-title,\n          \u003e .ant-menu-submenu \u003e .ant-menu-submenu-title .ant-menu-item-icon, .ant-menu",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "fontSize",
+            "value": "collapsedIconSize"
+          },
+          {
+            "key": "lineHeight",
+            "value": "unit(itemHeight)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline-collapsed \u003e .ant-menu-item,\n          \u003e .ant-menu-item-group \u003e .ant-menu-item-group-list \u003e .ant-menu-item,\n          \u003e .ant-menu-item-group \u003e .ant-menu-item-group-list \u003e .ant-menu-submenu \u003e .ant-menu-submenu-title,\n          \u003e .ant-menu-submenu \u003e .ant-menu-submenu-title .ant-menu-item-icon, .ant-menu + span",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "width",
+            "value": "0"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline-collapsed \u003e .ant-menu-item,\n          \u003e .ant-menu-item-group \u003e .ant-menu-item-group-list \u003e .ant-menu-item,\n          \u003e .ant-menu-item-group \u003e .ant-menu-item-group-list \u003e .ant-menu-submenu \u003e .ant-menu-submenu-title,\n          \u003e .ant-menu-submenu \u003e .ant-menu-submenu-title \u003e .ant-menu-title-content",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "0"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline-collapsed-tooltip",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline-collapsed-tooltip .ant-menu-item-extra",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineStart",
+            "value": "padding"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline-collapsed-tooltip .ant-menu-item-icon, .ant-menu",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline-collapsed-tooltip a",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextLightSolid"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline-collapsed-tooltip a:hover",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextLightSolid"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline-collapsed.ant-menu-root .ant-menu-item, .ant-menu-submenu .ant-menu-submenu-title \u003e .ant-menu-inline-collapsed-noicon",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "fontSizeLG"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline.ant-menu-root",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxShadow",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline.ant-menu-root .ant-menu-item, .ant-menu-submenu-title",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "transition",
+            "value": "[\n              `border-color ${motionDurationSlow}`,\n              `background-color ${motionDurationSlow}`,\n              `padding ${motionDurationFast} ${motionEaseOut}`,\n            ].join(',')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline.ant-menu-root .ant-menu-item, .ant-menu-submenu-title \u003e *",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline.ant-menu-root .ant-menu-item, .ant-menu-submenu-title \u003e .ant-menu-title-content",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'auto'"
+          },
+          {
+            "key": "minWidth",
+            "value": "0"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "textOverflow",
+            "value": "'ellipsis'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-item",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-item, .ant-menu-submenu-title",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "itemHeight"
+          },
+          {
+            "key": "lineHeight",
+            "value": "unit(itemHeight)"
+          },
+          {
+            "key": "paddingInline",
+            "value": "itemPaddingInline"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "textOverflow",
+            "value": "'ellipsis'"
+          },
+          {
+            "key": "marginInline",
+            "value": "itemMarginInline"
+          },
+          {
+            "key": "marginBlock",
+            "value": "itemMarginBlock"
+          },
+          {
+            "key": "width",
+            "value": "itemWidth"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-item-group-list .ant-menu-submenu-title,\n            .ant-menu-submenu-title",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineEnd",
+            "value": "paddingWithArrow"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-submenu-popup .ant-menu-vertical",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxShadow",
+            "value": "boxShadowSecondary"
+          }
+        ],
+        "includes": [
+          "getVerticalInlineStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-menu-submenu-popup .ant-menu-vertical.ant-menu-sub",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minWidth",
+            "value": "dropdownWidth"
+          },
+          {
+            "key": "maxHeight",
+            "value": "`calc(100vh - ${unit(token.calc(controlHeightLG).mul(2.5).equal())})`"
+          },
+          {
+            "key": "padding",
+            "value": "'0'"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "borderInlineEnd",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-submenu-popup .ant-menu-vertical.ant-menu-sub:not([class*='-active'])",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "overflowX",
+            "value": "'hidden'"
+          },
+          {
+            "key": "overflowY",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-vertical.ant-menu-root",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxShadow",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": "\u003e .ant-menu-item,\n            \u003e .ant-menu-submenu \u003e .ant-menu-submenu-title",
+        "file": "vertical.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "itemHeight"
+          },
+          {
+            "key": "lineHeight",
+            "value": "unit(itemHeight)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-menu-inline",
+        "file": "vertical.ts",
+        "line": 6,
+        "css": [
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "[`${componentCls}-item`]",
+            "value": "inlineItemStyle"
+          }
+        ],
+        "includes": [
+          "getVerticalInlineStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-menu-vertical",
+        "file": "vertical.ts",
+        "line": 6,
+        "css": null,
+        "includes": [
+          "getVerticalInlineStyle(token)"
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "name": "initZoomMotion",
+        "file": "style/index.ts",
+        "line": 8
+      },
+      {
+        "name": "initZoomMotion",
+        "file": "style/index.ts",
+        "line": 1070
+      },
+      {
+        "name": "initSlideMotion",
+        "file": "style/index.ts",
+        "line": 8
+      },
+      {
+        "name": "initSlideMotion",
+        "file": "style/index.ts",
+        "line": 1068
+      },
+      {
+        "name": "initSlideMotion",
+        "file": "style/index.ts",
+        "line": 1069
+      },
+      {
+        "name": "genCollapseMotion",
+        "file": "style/index.ts",
+        "line": 8
+      },
+      {
+        "name": "genCollapseMotion",
+        "file": "style/index.ts",
+        "line": 1066
+      }
+    ],
+    "files": [
+      "horizontal.ts",
+      "index.ts",
+      "rtl.ts",
+      "theme.ts",
+      "vertical.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/cached-context.test.tsx",
+      "cases": [
+        {
+          "title": "Rendering on Menu without changed MenuContext won't trigger rendering on child component.",
+          "expects": 4
+        }
+      ],
+      "expects": 4
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.tsx",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Menu image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Menu",
+        "allows the overriding of theme at the popup submenu level",
+        "open submenu when click submenu title"
+      ],
+      "helpers": [
+        "mountTest",
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "If has select nested submenu item ,the menu items on the grandfather level should be highlight",
+          "expects": 1
+        },
+        {
+          "title": "forceSubMenuRender",
+          "expects": 2
+        },
+        {
+          "title": "should accept defaultOpenKeys in mode horizontal",
+          "expects": 1
+        },
+        {
+          "title": "should accept defaultOpenKeys in mode inline",
+          "expects": 1
+        },
+        {
+          "title": "should accept defaultOpenKeys in mode vertical",
+          "expects": 1
+        },
+        {
+          "title": "should accept openKeys in mode horizontal",
+          "expects": 1
+        },
+        {
+          "title": "should accept openKeys in mode inline",
+          "expects": 1
+        },
+        {
+          "title": "should accept openKeys in mode vertical",
+          "expects": 1
+        },
+        {
+          "title": "test submenu in mode horizontal",
+          "expects": 0
+        },
+        {
+          "title": "test submenu in mode inline",
+          "expects": 0
+        },
+        {
+          "title": "test submenu in mode vertical",
+          "expects": 0
+        },
+        {
+          "title": "when menu is mode ${menuMode}",
+          "expects": 2
+        },
+        {
+          "title": "pr #4677 and issue #4692",
+          "expects": 0
+        },
+        {
+          "title": "should always follow openKeys when mode is switched",
+          "expects": 3
+        },
+        {
+          "title": "should always follow openKeys when inlineCollapsed is switched",
+          "expects": 5
+        },
+        {
+          "title": "inlineCollapsed should works well when specify a not existed default openKeys",
+          "expects": 5
+        },
+        {
+          "title": "inlineCollapsed Menu.Item Tooltip can be removed",
+          "expects": 4
+        },
+        {
+          "title": "inlineCollapsed Menu.Item Tooltip can be disabled by prop",
+          "expects": 1
+        },
+        {
+          "title": "inlineCollapsed Menu.Item Tooltip should support custom props",
+          "expects": 4
+        },
+        {
+          "title": "inlineCollapsed Menu.Item Tooltip should support classNames function",
+          "expects": 3
+        },
+        {
+          "title": "Menu.Item should not render Tooltip when inlineCollapsed is false even with tooltip prop",
+          "expects": 1
+        },
+        {
+          "title": "inline",
+          "expects": 0
+        },
+        {
+          "title": "inline menu collapseMotion should be triggered",
+          "expects": 2
+        },
+        {
+          "title": "vertical with hover(default)",
+          "expects": 0
+        },
+        {
+          "title": "vertical with click",
+          "expects": 0
+        },
+        {
+          "title": "horizontal with hover(default)",
+          "expects": 0
+        },
+        {
+          "title": "horizontal with click",
+          "expects": 0
+        },
+        {
+          "title": "inline title",
+          "expects": 1
+        },
+        {
+          "title": "render correctly when using with Layout.Sider",
+          "expects": 4
+        },
+        {
+          "title": "onMouseEnter should work",
+          "expects": 1
+        },
+        {
+          "title": "MenuItem should not render Tooltip when inlineCollapsed is false",
+          "expects": 1
+        },
+        {
+          "title": "MenuItem should render icon and icon should be the first child when icon exists",
+          "expects": 1
+        },
+        {
+          "title": "should controlled collapse work",
+          "expects": 2
+        },
+        {
+          "title": "not title if not collapsed",
+          "expects": 1
+        },
+        {
+          "title": "props#onOpen and props#onClose do not warn anymore",
+          "expects": 4
+        },
+        {
+          "title": "should keep selectedKeys in state when collapsed to 0px",
+          "expects": 4
+        },
+        {
+          "title": "Menu.Item with icon children auto wrap span",
+          "expects": 1
+        },
+        {
+          "title": "should trigger onOpenChange when collapse inline menu",
+          "expects": 1
+        },
+        {
+          "title": "Use first char as Icon when collapsed",
+          "expects": 2
+        },
+        {
+          "title": "divider should show",
+          "expects": 2
+        },
+        {
+          "title": "should support ref",
+          "expects": 2
+        },
+        {
+          "title": "expandIcon",
+          "expects": 1
+        },
+        {
+          "title": "all types must be available in the \"items\" syntax",
+          "expects": 1
+        },
+        {
+          "title": "should not warning deprecated message when items={undefined}",
+          "expects": 1
+        },
+        {
+          "title": "expandIconClassName",
+          "expects": 1
+        },
+        {
+          "title": "should not show icon when inlineCollapsed",
+          "expects": 2
+        },
+        {
+          "title": "Overflow indicator className should not override menu class",
+          "expects": 1
+        },
+        {
+          "title": "hide expand icon when pass null or false into expandIcon",
+          "expects": 5
+        },
+        {
+          "title": "menu item with extra prop",
+          "expects": 2
+        },
+        {
+          "title": "should prevent click events when disabled MenuItem with link",
+          "expects": 2
+        },
+        {
+          "title": "test classNames for popup",
+          "expects": 1
+        },
+        {
+          "title": "should pass itemData in onClick with items config",
+          "expects": 1
+        },
+        {
+          "title": "should pass itemData in onClick with children",
+          "expects": 1
+        }
+      ],
+      "expects": 85
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Menu.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "support classNames and styles",
+          "expects": 13
+        },
+        {
+          "title": "support function classNames and styles",
+          "expects": 4
+        },
+        {
+          "title": "support MenuItem style",
+          "expects": 2
+        },
+        {
+          "title": "should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 19
+    },
+    {
+      "name": "__tests__/type.test.tsx",
+      "describes": [
+        "Menu.typescript"
+      ],
+      "cases": [
+        {
+          "title": "Menu.items",
+          "expects": 1
+        },
+        {
+          "title": "Menu.items should accept custom item type",
+          "expects": 1
+        },
+        {
+          "title": "MenuItem.props should accept custom props",
+          "expects": 1
+        }
+      ],
+      "expects": 3
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 45,
+    "demos": 19,
+    "selectors": 94,
+    "tokens": 84,
+    "test_files": 9,
+    "test_cases": 61,
+    "semantic": 0
+  },
+  "warnings": [
+    "semantic: semantics[] block not found"
+  ]
+}

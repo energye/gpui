@@ -1,0 +1,1131 @@
+{
+  "component": "switch",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:16",
+  "source_dir": "components/switch",
+  "api": [
+    {
+      "name": "checked",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "指定当前是否选中"
+    },
+    {
+      "name": "checkedChildren",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "选中时的内容"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "defaultChecked",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "初始是否选中"
+    },
+    {
+      "name": "defaultValue",
+      "type": "boolean",
+      "default": "-",
+      "since": "5.12.0",
+      "table": "API",
+      "parent": "",
+      "desc": "`defaultChecked` 的别名"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否禁用"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "加载中的开关"
+    },
+    {
+      "name": "size",
+      "type": "`'medium'` | `'small'`",
+      "default": "`medium`",
+      "table": "API",
+      "parent": "",
+      "desc": "开关大小，可选值：`medium` `small`"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "unCheckedChildren",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "非选中时的内容"
+    },
+    {
+      "name": "value",
+      "type": "boolean",
+      "default": "-",
+      "since": "5.12.0",
+      "table": "API",
+      "parent": "",
+      "desc": "`checked` 的别名"
+    },
+    {
+      "name": "onChange",
+      "type": "function(checked: boolean, event: Event)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "变化时的回调函数"
+    },
+    {
+      "name": "onClick",
+      "type": "function(checked: boolean, event: Event)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击时的回调函数"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，包含最小宽度、高度、行高、垂直对齐、背景色、边框、圆角、光标样式、过渡动画、用户选择等开关容器的基础样式"
+    },
+    {
+      "name": "content",
+      "desc": "内容元素，包含块级显示、溢出隐藏、圆角、高度、内边距、过渡动画等开关内容区域的布局和样式"
+    },
+    {
+      "name": "indicator",
+      "desc": "指示器元素,包含绝对定位、宽度、高度、背景色、圆角、阴影、过渡动画等开关把手的样式和交互效果"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "loading",
+      "file": "demo/loading.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "text",
+      "file": "demo/text.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-switch",
+    "tokens": [
+      {
+        "name": "trackHeight",
+        "type": "number | string",
+        "desc": "Height of Switch",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "trackHeightSM",
+        "type": "number | string",
+        "desc": "Height of small Switch",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "trackMinWidth",
+        "type": "number | string",
+        "desc": "Minimum width of Switch",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "trackMinWidthSM",
+        "type": "number | string",
+        "desc": "Minimum width of small Switch",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "trackPadding",
+        "type": "number",
+        "desc": "Padding of Switch",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "handleBg",
+        "type": "string",
+        "desc": "Background color of Switch handle",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "handleShadow",
+        "type": "string",
+        "desc": "Shadow of Switch handle",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "handleSize",
+        "type": "number",
+        "desc": "Size of Switch handle",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "handleSizeSM",
+        "type": "number",
+        "desc": "Size of small Switch handle",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "innerMinMargin",
+        "type": "number",
+        "desc": "Minimum margin of content area",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "innerMaxMargin",
+        "type": "number",
+        "desc": "Maximum margin of content area",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "innerMinMarginSM",
+        "type": "number",
+        "desc": "Minimum margin of content area of small Switch",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "innerMaxMarginSM",
+        "type": "number",
+        "desc": "Maximum margin of content area of small Switch",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "switchDuration",
+        "type": "string",
+        "src": "SwitchToken"
+      },
+      {
+        "name": "switchColor",
+        "type": "string",
+        "src": "SwitchToken"
+      },
+      {
+        "name": "switchDisabledOpacity",
+        "type": "number",
+        "src": "SwitchToken"
+      },
+      {
+        "name": "switchLoadingIconSize",
+        "type": "number | string",
+        "src": "SwitchToken"
+      },
+      {
+        "name": "switchLoadingIconColor",
+        "type": "string",
+        "src": "SwitchToken"
+      },
+      {
+        "name": "switchHandleActiveInset",
+        "type": "string",
+        "src": "SwitchToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "switchDuration",
+        "value": "token.motionDurationMid"
+      },
+      {
+        "key": "switchColor",
+        "value": "token.colorPrimary"
+      },
+      {
+        "key": "switchDisabledOpacity",
+        "value": "token.opacityLoading"
+      },
+      {
+        "key": "switchLoadingIconSize",
+        "value": "token.calc(token.fontSizeIcon).mul(0.75).equal()"
+      }
+    ],
+    "unitless": null,
+    "style_fns": [
+      "genSwitchStyle",
+      "genSwitchInnerStyle",
+      "genSwitchHandleStyle",
+      "genSwitchLoadingStyle",
+      "genSwitchSmallStyle"
+    ],
+    "selectors": [
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "trackHeight",
+            "value": "height"
+          },
+          {
+            "key": "trackHeightSM",
+            "value": "heightSM"
+          },
+          {
+            "key": "trackMinWidth",
+            "value": "handleSize * 2 + padding * 4"
+          },
+          {
+            "key": "trackMinWidthSM",
+            "value": "handleSizeSM * 2 + padding * 2"
+          },
+          {
+            "key": "trackPadding",
+            "value": "padding"
+          },
+          {
+            "key": "handleBg",
+            "value": "colorWhite"
+          },
+          {
+            "key": "handleSize",
+            "value": ""
+          },
+          {
+            "key": "handleSizeSM",
+            "value": ""
+          },
+          {
+            "key": "handleShadow",
+            "value": "`0 2px 4px 0 ${new FastColor('#00230b').setA(0.2).toRgbString()}`"
+          },
+          {
+            "key": "innerMinMargin",
+            "value": "handleSize / 2"
+          },
+          {
+            "key": "innerMaxMargin",
+            "value": "handleSize + padding + padding * 2"
+          },
+          {
+            "key": "innerMinMarginSM",
+            "value": "handleSizeSM / 2"
+          },
+          {
+            "key": "innerMaxMarginSM",
+            "value": "handleSizeSM + padding + padding * 2"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          },
+          {
+            "key": "minWidth",
+            "value": "trackMinWidth"
+          },
+          {
+            "key": "height",
+            "value": "trackHeight"
+          },
+          {
+            "key": "lineHeight",
+            "value": "unit(trackHeight)"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          },
+          {
+            "key": "background",
+            "value": "token.colorTextQuaternary"
+          },
+          {
+            "key": "border",
+            "value": "'0'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "100"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationMid}`"
+          },
+          {
+            "key": "userSelect",
+            "value": "'none'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)",
+          "genNoMotionStyle()",
+          "genFocusStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-switch .ant-switch-handle",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "trackPadding"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "trackPadding"
+          },
+          {
+            "key": "width",
+            "value": "handleSize"
+          },
+          {
+            "key": "height",
+            "value": "handleSize"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.switchDuration} ease-in-out`"
+          }
+        ],
+        "includes": [
+          "genNoMotionStyle()"
+        ]
+      },
+      {
+        "selector": ".ant-switch .ant-switch-handle::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "0"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "handleBg"
+          },
+          {
+            "key": "borderRadius",
+            "value": "calc(handleSize).div(2).equal()"
+          },
+          {
+            "key": "boxShadow",
+            "value": "handleShadow"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.switchDuration} ease-in-out`"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          }
+        ],
+        "includes": [
+          "genNoMotionRawStyle()"
+        ]
+      },
+      {
+        "selector": ".ant-switch .ant-switch-inner",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "100"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "paddingInlineStart",
+            "value": "innerMaxMargin"
+          },
+          {
+            "key": "paddingInlineEnd",
+            "value": "innerMinMargin"
+          },
+          {
+            "key": "transition",
+            "value": "[`padding-inline-start`, `padding-inline-end`]"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch .ant-switch-loading-icon${token.iconCls}",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "top",
+            "value": "calc(calc(handleSize).sub(token.fontSize)).div(2).equal()"
+          },
+          {
+            "key": "color",
+            "value": "token.switchLoadingIconColor"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'top'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-checked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.switchColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-checked .ant-switch-handle",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineStart",
+            "value": "`calc(100% - ${unit(calc(handleSize).add(trackPadding).equal())})`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-checked .ant-switch-inner",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineStart",
+            "value": "innerMinMargin"
+          },
+          {
+            "key": "paddingInlineEnd",
+            "value": "innerMaxMargin"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-checked .ant-switch-inner .ant-switch-inner-checked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-checked .ant-switch-inner .ant-switch-inner-unchecked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "`calc(100% - ${trackPaddingCalc} + ${innerMaxMarginCalc})`"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "`calc(-100% + ${trackPaddingCalc} - ${innerMaxMarginCalc})`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-checked .ant-switch-loading-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.switchColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-checked:hover:not(.ant-switch-disabled)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.colorPrimaryHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-loading, \u0026.ant-switch-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          },
+          {
+            "key": "opacity",
+            "value": "token.switchDisabledOpacity"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-loading, \u0026.ant-switch-disabled *",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxShadow",
+            "value": "'none'"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-small",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minWidth",
+            "value": "trackMinWidthSM"
+          },
+          {
+            "key": "height",
+            "value": "trackHeightSM"
+          },
+          {
+            "key": "lineHeight",
+            "value": "unit(trackHeightSM)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-small .ant-switch-handle",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "handleSizeSM"
+          },
+          {
+            "key": "height",
+            "value": "handleSizeSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-small .ant-switch-inner",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineStart",
+            "value": "innerMaxMarginSM"
+          },
+          {
+            "key": "paddingInlineEnd",
+            "value": "innerMinMarginSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-small .ant-switch-inner .ant-switch-inner-checked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "`calc(-100% + ${trackPaddingCalc} - ${innerMaxMarginCalc})`"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "`calc(100% - ${trackPaddingCalc} + ${innerMaxMarginCalc})`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-small .ant-switch-inner .ant-switch-inner-checked, .ant-switch-inner-unchecked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minHeight",
+            "value": "trackHeightSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-small .ant-switch-inner .ant-switch-inner-unchecked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginTop",
+            "value": "calc(trackHeightSM).mul(-1).equal()"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-small .ant-switch-loading-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "calc(calc(handleSizeSM).sub(token.switchLoadingIconSize)).div(2).equal()"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.switchLoadingIconSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-small.ant-switch-checked .ant-switch-handle",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineStart",
+            "value": "`calc(100% - ${unit(calc(handleSizeSM).add(trackPadding).equal())})`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-small.ant-switch-checked .ant-switch-inner",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineStart",
+            "value": "innerMinMarginSM"
+          },
+          {
+            "key": "paddingInlineEnd",
+            "value": "innerMaxMarginSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-small.ant-switch-checked .ant-switch-inner .ant-switch-inner-checked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-small.ant-switch-checked .ant-switch-inner .ant-switch-inner-unchecked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "`calc(100% - ${trackPaddingCalc} + ${innerMaxMarginCalc})`"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "`calc(-100% + ${trackPaddingCalc} - ${innerMaxMarginCalc})`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-small:not(.ant-switch-disabled):active.ant-switch-checked .ant-switch-inner .ant-switch-inner-checked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "calc(token.marginXXS).mul(-1).div(2).equal()"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "calc(token.marginXXS).div(2).equal()"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch.ant-switch-small:not(.ant-switch-disabled):active:not(.ant-switch-checked) .ant-switch-inner .ant-switch-inner-unchecked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "calc(token.marginXXS).div(2).equal()"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "calc(token.marginXXS).mul(-1).div(2).equal()"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch:hover:not(.ant-switch-disabled)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.colorTextTertiary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch:not(.ant-switch-disabled):active .ant-switch-handle::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineEnd",
+            "value": "token.switchHandleActiveInset"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch:not(.ant-switch-disabled):active.ant-switch-checked .ant-switch-handle::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineEnd",
+            "value": "0"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "token.switchHandleActiveInset"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch:not(.ant-switch-disabled):active.ant-switch-checked .ant-switch-inner .ant-switch-inner-checked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "calc(trackPadding).mul(-1).mul(2).equal()"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "calc(trackPadding).mul(2).equal()"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-switch:not(.ant-switch-disabled):active:not(.ant-switch-checked) .ant-switch-inner .ant-switch-inner-unchecked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "calc(trackPadding).mul(2).equal()"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "calc(trackPadding).mul(-1).mul(2).equal()"
+          }
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 5
+      },
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 361
+      }
+    ],
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Switch image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Switch"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should has click wave effect",
+          "expects": 1
+        },
+        {
+          "title": "should be controlled by value",
+          "expects": 4
+        },
+        {
+          "title": "should be uncontrolled by defaultValue",
+          "expects": 4
+        },
+        {
+          "title": "have static property for type detecting",
+          "expects": 1
+        },
+        {
+          "title": "inner element have min-height",
+          "expects": 2
+        },
+        {
+          "title": "support styles and classNames",
+          "expects": 4
+        }
+      ],
+      "expects": 16
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Switch style-class demo"
+      ],
+      "cases": [
+        {
+          "title": "should render classNames function correctly with small size",
+          "expects": 2
+        },
+        {
+          "title": "should render classNames function correctly without small size",
+          "expects": 2
+        },
+        {
+          "title": "should render styles object correctly",
+          "expects": 2
+        },
+        {
+          "title": "should render the complete demo structure",
+          "expects": 4
+        },
+        {
+          "title": "should call classNames function with correct parameters",
+          "expects": 1
+        },
+        {
+          "title": "should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 11
+    },
+    {
+      "name": "__tests__/wave.test.tsx",
+      "describes": [
+        "click wave effect"
+      ],
+      "cases": [
+        {
+          "title": "should have click wave effect",
+          "expects": 1
+        }
+      ],
+      "expects": 1
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 13,
+    "demos": 8,
+    "selectors": 34,
+    "tokens": 19,
+    "test_files": 8,
+    "test_cases": 13,
+    "semantic": 3
+  },
+  "warnings": null
+}

@@ -1,0 +1,2028 @@
+{
+  "component": "notification",
+  "version": "6.5.1",
+  "generated": "2026-11-20T23:38:16",
+  "source_dir": "components/notification",
+  "api": [
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "5.24.0",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义按钮组"
+    },
+    {
+      "name": "btn",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "自定义按钮组，请使用 `actions` 替换"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义 CSS class"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "closable",
+      "type": "boolean | [ClosableType](#closabletype)",
+      "default": "true",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示右上角的关闭按钮"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "true",
+      "since": "5.7.0：设置为 null 或 false 时隐藏关闭按钮",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义关闭图标"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "通知提醒内容，必选"
+    },
+    {
+      "name": "duration",
+      "type": "number | false",
+      "default": "4.5",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "默认 4.5 秒后自动关闭，配置为 `0 | false` 则不会自动关闭"
+    },
+    {
+      "name": "showProgress",
+      "type": "boolean",
+      "since": "5.18.0",
+      "table": "API",
+      "parent": "",
+      "desc": "显示自动关闭通知框的进度条"
+    },
+    {
+      "name": "pauseOnHover",
+      "type": "boolean",
+      "default": "true",
+      "since": "5.18.0",
+      "table": "API",
+      "parent": "",
+      "desc": "悬停时是否暂停计时器"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义图标"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当前通知唯一标志"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "API",
+      "parent": "",
+      "desc": "通知提醒标题"
+    },
+    {
+      "name": "message",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "通知提醒标题，请使用 `title` 替换"
+    },
+    {
+      "name": "placement",
+      "type": "string",
+      "default": "`topRight`",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "弹出位置，可选 `top` | `topLeft` | `topRight` | `bottom` | `bottomLeft` | `bottomRight`"
+    },
+    {
+      "name": "role",
+      "type": "`alert | status`",
+      "default": "`alert`",
+      "since": "5.6.0",
+      "table": "API",
+      "parent": "",
+      "desc": "供屏幕阅读器识别的通知内容语义，默认为 `alert`。此情况下屏幕阅读器会立即打断当前正在阅读的其他内容，转而阅读通知内容"
+    },
+    {
+      "name": "style",
+      "type": "[CSSProperties](https://github.com/DefinitelyTyped/DefinitelyTyped/blob/e434515761b36830c3e58a970abf5186f005adac/types/react/index.d.ts#L794)",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义内联样式"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "onClick",
+      "type": "function",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击通知时触发的回调函数"
+    },
+    {
+      "name": "onClose",
+      "type": "function",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当通知关闭时触发"
+    },
+    {
+      "name": "props",
+      "type": "Object",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "透传至通知 `div` 上的 props 对象，支持传入 `data-*` `aria-*` 或 `role` 作为对象的属性。需要注意的是，虽然在 TypeScript 类型中声明的类型支持传入 `data-*` 作为对象的属性，但目前只允许传入 `data-testid` 作为对象的属性。 详见 https://github.com/microsoft/TypeScript/issues/28960"
+    },
+    {
+      "name": "bottom",
+      "type": "number",
+      "default": "24",
+      "table": "API",
+      "parent": "",
+      "desc": "消息从底部弹出时，距离底部的位置，单位像素"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "true",
+      "since": "5.7.0：设置为 null 或 false 时隐藏关闭按钮",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义关闭图标"
+    },
+    {
+      "name": "getContainer",
+      "type": "() =\u003e HTMLNode",
+      "default": "() =\u003e document.body",
+      "table": "API",
+      "parent": "",
+      "desc": "配置渲染节点的输出位置"
+    },
+    {
+      "name": "placement",
+      "type": "string",
+      "default": "`topRight`",
+      "table": "API",
+      "parent": "",
+      "desc": "弹出位置，可选 `top` | `topLeft` | `topRight` | `bottom` | `bottomLeft` | `bottomRight`"
+    },
+    {
+      "name": "showProgress",
+      "type": "boolean",
+      "since": "5.18.0",
+      "table": "API",
+      "parent": "",
+      "desc": "显示自动关闭通知框的进度条"
+    },
+    {
+      "name": "pauseOnHover",
+      "type": "boolean",
+      "default": "true",
+      "since": "5.18.0",
+      "table": "API",
+      "parent": "",
+      "desc": "悬停时是否暂停计时器"
+    },
+    {
+      "name": "rtl",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否开启 RTL 模式"
+    },
+    {
+      "name": "stack",
+      "type": "boolean | `{ threshold: number }`",
+      "default": "`{ threshold: 3 }`",
+      "since": "5.10.0",
+      "table": "API",
+      "parent": "",
+      "desc": "堆叠模式，超过阈值时会将所有消息收起"
+    },
+    {
+      "name": "top",
+      "type": "number",
+      "default": "24",
+      "table": "API",
+      "parent": "",
+      "desc": "消息从顶部弹出时，距离顶部的位置，单位像素"
+    },
+    {
+      "name": "maxCount",
+      "type": "number",
+      "default": "-",
+      "since": "4.17.0",
+      "table": "API",
+      "parent": "",
+      "desc": "最大显示数，超过限制时，最早的消息会被自动关闭"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "undefined",
+      "since": "-",
+      "table": "ClosableType",
+      "parent": "closabletype",
+      "desc": "自定义关闭图标"
+    },
+    {
+      "name": "onClose",
+      "type": "function",
+      "default": "-",
+      "since": "-",
+      "table": "ClosableType",
+      "parent": "closabletype",
+      "desc": "当通知关闭时触发"
+    },
+    {
+      "name": "bottom",
+      "type": "number",
+      "default": "24",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "消息从底部弹出时，距离底部的位置，单位像素"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "true",
+      "since": "5.7.0：设置为 null 或 false 时隐藏关闭按钮",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "自定义关闭图标"
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "default": "4.5",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "默认自动关闭延时，单位秒"
+    },
+    {
+      "name": "showProgress",
+      "type": "boolean",
+      "since": "5.18.0",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "显示自动关闭通知框的进度条"
+    },
+    {
+      "name": "pauseOnHover",
+      "type": "boolean",
+      "default": "true",
+      "since": "5.18.0",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "悬停时是否暂停计时器"
+    },
+    {
+      "name": "getContainer",
+      "type": "() =\u003e HTMLNode",
+      "default": "() =\u003e document.body",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "配置渲染节点的输出位置，但依旧为全屏展示"
+    },
+    {
+      "name": "placement",
+      "type": "string",
+      "default": "`topRight`",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "弹出位置，可选 `top` `topLeft` `topRight` `bottom` `bottomLeft` `bottomRight`"
+    },
+    {
+      "name": "rtl",
+      "type": "boolean",
+      "default": "false",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "是否开启 RTL 模式"
+    },
+    {
+      "name": "top",
+      "type": "number",
+      "default": "24",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "消息从顶部弹出时，距离顶部的位置，单位像素"
+    },
+    {
+      "name": "maxCount",
+      "type": "number",
+      "default": "-",
+      "since": "4.17.0",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "最大显示数，超过限制时，最早的消息会被自动关闭"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "通知项根元素，设置背景色、圆角、阴影、内边距和动画样式"
+    },
+    {
+      "name": "wrapper",
+      "desc": "图标与内容的包裹元素，设置内容布局样式"
+    },
+    {
+      "name": "icon",
+      "desc": "图标元素，设置绝对定位、字体大小、行高和状态颜色样式"
+    },
+    {
+      "name": "section",
+      "desc": "内容区域元素，包含标题和描述内容"
+    },
+    {
+      "name": "title",
+      "desc": "标题元素，设置颜色、字体大小、行高和外边距样式"
+    },
+    {
+      "name": "description",
+      "desc": "描述元素，设置字体大小、颜色和外边距样式"
+    },
+    {
+      "name": "close",
+      "desc": "关闭按钮元素，设置位置、尺寸和交互样式"
+    },
+    {
+      "name": "actions",
+      "desc": "操作组元素，设置右浮动、上边距和操作按钮布局样式"
+    },
+    {
+      "name": "progress",
+      "desc": "进度条元素，设置自动关闭通知的进度样式"
+    },
+    {
+      "name": "list",
+      "desc": "通知列表根元素，设置定位、层级、宽度、滚动区域和位置样式"
+    },
+    {
+      "name": "listContent",
+      "desc": "通知列表内容元素，设置通知项排列、间距和高度动画样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-icon",
+      "file": "demo/custom-icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "duration",
+      "file": "demo/duration.tsx",
+      "has_md": true
+    },
+    {
+      "id": "hooks",
+      "file": "demo/hooks.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "progress-color",
+      "file": "demo/progress-color.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "show-with-progress",
+      "file": "demo/show-with-progress.tsx",
+      "has_md": true
+    },
+    {
+      "id": "stack",
+      "file": "demo/stack.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "update",
+      "file": "demo/update.tsx",
+      "has_md": true
+    },
+    {
+      "id": "with-btn",
+      "file": "demo/with-btn.tsx",
+      "has_md": true
+    },
+    {
+      "id": "with-icon",
+      "file": "demo/with-icon.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-notification",
+    "tokens": [
+      {
+        "name": "zIndexPopup",
+        "type": "number",
+        "desc": "z-index of Notification",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "width",
+        "type": "number | string",
+        "desc": "Width of Notification",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "progressBg",
+        "type": "string",
+        "desc": "Background color of Notification progress bar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorSuccessBg",
+        "type": "string",
+        "desc": "Background color of success notification container",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorErrorBg",
+        "type": "string",
+        "desc": "Background color of error notification container",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorInfoBg",
+        "type": "string",
+        "desc": "Background color of info notification container",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "colorWarningBg",
+        "type": "string",
+        "desc": "Background color of warning notification container",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "notificationBg",
+        "type": "string",
+        "desc": "Background color of Notification",
+        "src": "NotificationToken"
+      },
+      {
+        "name": "notificationPadding",
+        "type": "string",
+        "desc": "Padding of Notification",
+        "src": "NotificationToken"
+      },
+      {
+        "name": "notificationPaddingVertical",
+        "type": "number | string",
+        "desc": "Vertical padding of Notification",
+        "src": "NotificationToken"
+      },
+      {
+        "name": "notificationPaddingHorizontal",
+        "type": "number",
+        "desc": "Horizontal padding of Notification",
+        "src": "NotificationToken"
+      },
+      {
+        "name": "notificationIconSize",
+        "type": "number | string",
+        "desc": "Icon size of Notification",
+        "src": "NotificationToken"
+      },
+      {
+        "name": "notificationCloseButtonSize",
+        "type": "number | string",
+        "desc": "Close button size of Notification",
+        "src": "NotificationToken"
+      },
+      {
+        "name": "notificationMarginBottom",
+        "type": "number",
+        "desc": "Bottom margin of Notification",
+        "src": "NotificationToken"
+      },
+      {
+        "name": "notificationMarginEdge",
+        "type": "number",
+        "desc": "Edge margin of Notification",
+        "src": "NotificationToken"
+      },
+      {
+        "name": "notificationProgressHeight",
+        "type": "number",
+        "desc": "Height of Notification progress bar",
+        "src": "NotificationToken"
+      },
+      {
+        "name": "notificationMotionOffset",
+        "type": "number",
+        "desc": "Motion offset of Notification",
+        "src": "NotificationToken"
+      },
+      {
+        "name": "width",
+        "type": "number | string",
+        "src": "NotificationItemSharedStyleConfig"
+      },
+      {
+        "name": "iconFontSize",
+        "type": "number | string",
+        "src": "NotificationItemSharedStyleConfig"
+      },
+      {
+        "name": "titleFontSize",
+        "type": "number | string",
+        "src": "NotificationItemSharedStyleConfig"
+      },
+      {
+        "name": "titleLineHeight",
+        "type": "number | string",
+        "src": "NotificationItemSharedStyleConfig"
+      },
+      {
+        "name": "contentStyle",
+        "type": "CSSObject",
+        "src": "NotificationItemSharedStyleConfig"
+      },
+      {
+        "name": "noticeStyle",
+        "type": "CSSObject",
+        "src": "NotificationItemSharedStyleConfig"
+      },
+      {
+        "name": "typeStyle",
+        "type": "boolean",
+        "src": "NotificationItemSharedStyleConfig"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "notificationBg",
+        "value": "token.colorBgElevated"
+      },
+      {
+        "key": "notificationPaddingVertical",
+        "value": ""
+      },
+      {
+        "key": "notificationPaddingHorizontal",
+        "value": ""
+      },
+      {
+        "key": "notificationIconSize",
+        "value": "token.calc(token.fontSizeLG).mul(token.lineHeightLG).equal()"
+      },
+      {
+        "key": "notificationCloseButtonSize",
+        "value": "token.calc(token.controlHeightLG).mul(0.55).equal()"
+      },
+      {
+        "key": "notificationMarginBottom",
+        "value": "token.margin"
+      },
+      {
+        "key": "notificationPadding",
+        "value": "`${unit(token.paddingMD)} ${unit(token.paddingContentHorizontalLG)}`"
+      },
+      {
+        "key": "notificationMarginEdge",
+        "value": "token.marginLG"
+      },
+      {
+        "key": "notificationProgressHeight",
+        "value": "2"
+      },
+      {
+        "key": "notificationMotionOffset",
+        "value": "64"
+      }
+    ],
+    "unitless": null,
+    "style_fns": [
+      "genNotificationListStyle",
+      "genNotificationPlacementStyle"
+    ],
+    "selectors": [
+      {
+        "selector": "${componentCls}-list-content",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexShrink",
+            "value": "0"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "gap",
+            "value": "token.notificationMarginBottom"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "willChange",
+            "value": "'height, transform'"
+          },
+          {
+            "key": "transition",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": "${componentCls}-list-content.ant-notification-list-content-decrease",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "`height calc(${motionDurationSlow} * 2) ${motionEaseInOut} ${motionDurationMid}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[notificationMarginEdgeVar]",
+            "value": "unit(notificationMarginEdge)"
+          },
+          {
+            "key": "position",
+            "value": "'fixed'"
+          },
+          {
+            "key": "zIndex",
+            "value": "token.zIndexPopup"
+          },
+          {
+            "key": "width",
+            "value": "listWidth"
+          },
+          {
+            "key": "maxWidth",
+            "value": "'100vw'"
+          },
+          {
+            "key": "height",
+            "value": "'100vh'"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "overscrollBehavior",
+            "value": "'contain'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)",
+          "genNotificationListContentStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-notification .ant-notification-hook-holder",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-fade",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backfaceVisibility",
+            "value": "'hidden'"
+          },
+          {
+            "key": "willChange",
+            "value": "'transform, opacity'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-rtl .ant-notification-notice-actions",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "float",
+            "value": "'left'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification.ant-notification-list",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "maxHeight",
+            "value": "'100vh'"
+          },
+          {
+            "key": "padding",
+            "value": "`var(${notificationMarginEdgeVar})`"
+          },
+          {
+            "key": "overflowX",
+            "value": "'hidden'"
+          },
+          {
+            "key": "overflowY",
+            "value": "'auto'"
+          },
+          {
+            "key": "overscrollBehavior",
+            "value": "'contain'"
+          },
+          {
+            "key": "scrollbarWidth",
+            "value": "'none'"
+          },
+          {
+            "key": "msOverflowStyle",
+            "value": "'none'"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification.ant-notification-list::-webkit-scrollbar",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          },
+          {
+            "key": "width",
+            "value": "0"
+          },
+          {
+            "key": "height",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification.ant-notification-stack .ant-notification-notice",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "clipPath",
+            "value": "stackNoticeClipPath"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification.ant-notification-stack:not(.ant-notification-stack-expanded) ${componentCls}-notice:nth-last-child(n + ${\n    stackVisibleCount + 1\n  })",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification.ant-notification-stack:not(.ant-notification-stack-expanded) .ant-notification-notice",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "--notification-scale",
+            "value": "'calc(1 - min(var(--notification-index, 0), 2) * 0.06)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification.ant-notification-stack:not(.ant-notification-stack-expanded) .ant-notification-notice:not(.ant-notification-notice-stack-in-threshold)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification.ant-notification-stack:not(.ant-notification-stack-expanded)",
+        "file": "index.ts",
+        "line": 4,
+        "css": [
+          {
+            "key": "as",
+            "value": "CSSObject"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'scale(var(--notification-scale, 1))'"
+          },
+          {
+            "key": "transition",
+            "value": "['transform', 'inset', 'clip-path', 'opacity']"
+          },
+          {
+            "key": "[componentCls]",
+            "value": "genNotificationItemStyle(token)"
+          }
+        ],
+        "includes": [
+          "genListItemSharedStyle(token, {\n      width,\n      iconFontSize: notificationIconSize,\n      titleFontSize: fontSizeLG,\n      titleLineHeight: lineHeightLG,\n      contentStyle: {\n        alignItems: 'flex-start',\n        gap: marginSM,\n      },\n      typeStyle: true,\n    })"
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-actions",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "float",
+            "value": "'right'"
+          },
+          {
+            "key": "marginTop",
+            "value": "marginSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-closable .ant-notification-notice-title + .ant-notification-notice-description",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineEnd",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-closable .ant-notification-notice-title, .ant-notification-notice-description",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineEnd",
+            "value": "paddingLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-close",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "notificationPaddingVertical"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "notificationPaddingHorizontal"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          },
+          {
+            "key": "width",
+            "value": "notificationCloseButtonSize"
+          },
+          {
+            "key": "height",
+            "value": "notificationCloseButtonSize"
+          },
+          {
+            "key": "color",
+            "value": "colorIcon"
+          },
+          {
+            "key": "background",
+            "value": "'none'"
+          },
+          {
+            "key": "border",
+            "value": "'none'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusSM"
+          },
+          {
+            "key": "outline",
+            "value": "'none'"
+          },
+          {
+            "key": "transition",
+            "value": "['color', 'background-color']"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-description",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorText"
+          },
+          {
+            "key": "fontSize",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-icon",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "fontSize",
+            "value": "varRef('icon-font-size')"
+          },
+          {
+            "key": "lineHeight",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-icon.ant-notification-notice-icon-error",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorError"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-icon.ant-notification-notice-icon-info, \u0026.ant-notification-notice-icon-loading",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorInfo"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-icon.ant-notification-notice-icon-success",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorSuccess"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-icon.ant-notification-notice-icon-warning",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorWarning"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-progress",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "appearance",
+            "value": "'none'"
+          },
+          {
+            "key": "inlineSize",
+            "value": "`calc(100% - ${unit(borderRadiusLG)} * 2)`"
+          },
+          {
+            "key": "blockSize",
+            "value": "notificationProgressHeight"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusLG"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "'rgba(0, 0, 0, 0.04)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-progress left",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "borderRadiusLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-progress right",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "borderRadiusLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-progress::-moz-progress-bar",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "progressBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-progress::-webkit-progress-bar",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusLG"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "'rgba(0, 0, 0, 0.04)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-progress::-webkit-progress-value",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusLG"
+          },
+          {
+            "key": "background",
+            "value": "progressBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-pure-panel",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": ""
+          },
+          {
+            "key": "maxWidth",
+            "value": "'100%'"
+          }
+        ],
+        "includes": [
+          "notificationItemStyle"
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-pure-panel ${componentCls}-notice-actions",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "float",
+            "value": "'none'"
+          },
+          {
+            "key": "textAlign",
+            "value": "'end'"
+          }
+        ],
+        "includes": [
+          "(notificationItemStyle[actionsCls] as CSSObject)"
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-pure-panel .ant-notification-notice",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "maxWidth",
+            "value": "'100%'"
+          }
+        ],
+        "includes": [
+          "(notificationItemStyle[noticeCls] as CSSObject)"
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-section",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "flex",
+            "value": "'auto'"
+          },
+          {
+            "key": "gap",
+            "value": "marginXS"
+          },
+          {
+            "key": "minWidth",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-title",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextHeading"
+          },
+          {
+            "key": "fontSize",
+            "value": "varRef('title-font-size')"
+          },
+          {
+            "key": "lineHeight",
+            "value": "varRef('title-line-height')"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice-wrapper",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          }
+        ],
+        "includes": [
+          "config.contentStyle"
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice::after",
+        "file": "notification.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "insetInline",
+            "value": "0"
+          },
+          {
+            "key": "top",
+            "value": "calc(margin).mul(-1).equal()"
+          },
+          {
+            "key": "height",
+            "value": "margin"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-notice",
+        "file": "notification.ts",
+        "line": 3,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "width",
+            "value": "config.width"
+          },
+          {
+            "key": "maxWidth",
+            "value": "`calc(100vw - ${unit(calc(notificationMarginEdge).mul(2).equal())})`"
+          },
+          {
+            "key": "padding",
+            "value": "notificationPadding"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'auto'"
+          },
+          {
+            "key": "[varName('icon-font-size')]",
+            "value": "config.iconFontSize"
+          },
+          {
+            "key": "[varName('title-font-size')]",
+            "value": "config.titleFontSize"
+          },
+          {
+            "key": "[varName('title-line-height')]",
+            "value": "config.titleLineHeight"
+          },
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          },
+          {
+            "key": "color",
+            "value": "colorText"
+          },
+          {
+            "key": "background",
+            "value": "notificationBg"
+          },
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusLG"
+          },
+          {
+            "key": "boxShadow",
+            "value": ""
+          },
+          {
+            "key": "fontSize",
+            "value": ""
+          },
+          {
+            "key": "lineHeight",
+            "value": ""
+          },
+          {
+            "key": "wordWrap",
+            "value": "'break-word'"
+          },
+          {
+            "key": "overflow",
+            "value": "'visible'"
+          }
+        ],
+        "includes": [
+          "genNotificationItemMotionStyle(token)",
+          "config.noticeStyle",
+          "(config.typeStyle \u0026\u0026 {\n        '\u0026-success': {\n          background: varRef('color-success-bg', notificationBg),\n        },\n        '\u0026-error': {\n          background: varRef('color-error-bg', notificationBg),\n        },\n        '\u0026-info': {\n          background: varRef('color-info-bg', notificationBg),\n        },\n        '\u0026-warning': {\n          background: varRef('color-warning-bg', notificationBg),\n        },\n      })"
+        ]
+      },
+      {
+        "selector": "",
+        "file": "placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "placement",
+            "value": ""
+          },
+          {
+            "key": "vertical",
+            "value": ""
+          },
+          {
+            "key": "blockEnd",
+            "value": ""
+          },
+          {
+            "key": "horizontal",
+            "value": ""
+          },
+          {
+            "key": "inlineEnd",
+            "value": ""
+          },
+          {
+            "key": "motionOffset",
+            "value": "isCenterPlacement ? { x: '-50%'"
+          },
+          {
+            "key": "y",
+            "value": "offset } : { x: offset }"
+          },
+          {
+            "key": "baseMotionOffset",
+            "value": "isCenterPlacement ? { x: '-50%' } : undefined"
+          },
+          {
+            "key": "isCenterPlacement",
+            "value": ""
+          },
+          {
+            "key": "[componentCls]",
+            "value": "genNotificationPlacementRootStyle(token)"
+          }
+        ],
+        "includes": [
+          "placements.reduce\u003cCSSObject\u003e(\n      (styles, placement) =\u003e ({\n        ...styles,\n        ...genPlacementStyle(token, getPlacementStyleConfig(placement, motionOffset)),\n      }),\n      {},\n    )"
+        ]
+      },
+      {
+        "selector": ".ant-notification-${placement}",
+        "file": "placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[vertical]",
+            "value": "getPlacementInset(vertical)"
+          },
+          {
+            "key": "[blockEnd]",
+            "value": "'auto'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "getPlacementFlexDirection(vertical)"
+          }
+        ],
+        "includes": [
+          "(isCenterPlacement\n        ? {\n            marginInline: 0,\n            left: '50%',\n            right: 'auto',\n            transform: 'translateX(-50%)',\n          }\n        : {\n            [horizontal]: 0,\n            [inlineEnd]: 'auto',\n          })"
+        ]
+      },
+      {
+        "selector": ".ant-notification-${placement} ${componentCls}-notice.ant-notification-fade-appear-active, ${componentCls}-notice.ant-notification-fade-enter-active",
+        "file": "placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          },
+          {
+            "key": "transform",
+            "value": "baseTransform"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-${placement} ${componentCls}-notice.ant-notification-fade-appear-prepare, ${componentCls}-notice.ant-notification-fade-enter-prepare",
+        "file": "placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "transform",
+            "value": "enterTransform"
+          },
+          {
+            "key": "transition",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-${placement} ${componentCls}-notice.ant-notification-fade-appear-start, ${componentCls}-notice.ant-notification-fade-enter-start",
+        "file": "placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "transform",
+            "value": "enterTransform"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-${placement} ${componentCls}-notice.ant-notification-fade-leave-active",
+        "file": "placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "transform",
+            "value": "enterTransform"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-${placement} ${componentCls}-notice.ant-notification-fade-leave-start",
+        "file": "placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          },
+          {
+            "key": "transform",
+            "value": "baseTransform"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-${placement} .ant-notification-notice",
+        "file": "placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[vertical]",
+            "value": "'var(--notification-y, 0)'"
+          },
+          {
+            "key": "transformOrigin",
+            "value": ""
+          }
+        ],
+        "includes": [
+          "(isCenterPlacement\n          ? {\n              left: '50%',\n              transform: baseTransform,\n            }\n          : {\n              [horizontal]: 'var(--notification-x, 0)',\n            })"
+        ]
+      },
+      {
+        "selector": ".ant-notification-${placement}.ant-notification-stack:not(.ant-notification-stack-expanded) .ant-notification-notice",
+        "file": "placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "clipPath",
+            "value": "getPlacementStackClipPath(token, vertical)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-notification-${placement}.ant-notification-stack:not(.ant-notification-stack-expanded) .ant-notification-notice[data-notification-index='0']",
+        "file": "placement.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "clipPath",
+            "value": "getStackNoticeClipPath(token)"
+          }
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "name": "genFocusStyle",
+        "file": "style/notification.ts",
+        "line": 4
+      },
+      {
+        "name": "genFocusStyle",
+        "file": "style/notification.ts",
+        "line": 241
+      }
+    ],
+    "files": [
+      "index.ts",
+      "notification.ts",
+      "placement.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/config.test.tsx",
+      "describes": [
+        "notification.config"
+      ],
+      "cases": [
+        {
+          "title": "should be able to config maxCount",
+          "expects": 3
+        },
+        {
+          "title": "should be able to config holderRender",
+          "expects": 4
+        },
+        {
+          "title": "should be able to config holderRender config rtl",
+          "expects": 3
+        },
+        {
+          "title": "should be able to config holderRender and static config",
+          "expects": 3
+        },
+        {
+          "title": "should be able to config holderRender use App",
+          "expects": 1
+        }
+      ],
+      "expects": 14
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/hooks.test.tsx",
+      "describes": [
+        "notification.hooks",
+        "not break in effect"
+      ],
+      "cases": [
+        {
+          "title": "should work",
+          "expects": 2
+        },
+        {
+          "title": "should work with success",
+          "expects": 3
+        },
+        {
+          "title": "should be same hook",
+          "expects": 1
+        },
+        {
+          "title": "basic",
+          "expects": 1
+        },
+        {
+          "title": "warning if user call update in render",
+          "expects": 2
+        },
+        {
+          "title": "not export style in SSR",
+          "expects": 1
+        },
+        {
+          "title": "disable stack",
+          "expects": 1
+        },
+        {
+          "title": "support duration",
+          "expects": 2
+        },
+        {
+          "title": "should hide close btn when closeIcon setting to null or false",
+          "expects": 4
+        }
+      ],
+      "expects": 17
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Notification image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "notification",
+        "When closeIcon is null, there is no close button"
+      ],
+      "cases": [
+        {
+          "title": "not duplicate create holder",
+          "expects": 1
+        },
+        {
+          "title": "should be able to hide manually",
+          "expects": 3
+        },
+        {
+          "title": "should be able to destroy globally",
+          "expects": 4
+        },
+        {
+          "title": "should be able to destroy after config",
+          "expects": 0
+        },
+        {
+          "title": "should be able to config rtl",
+          "expects": 1
+        },
+        {
+          "title": "should be able to global config rootPrefixCls",
+          "expects": 3
+        },
+        {
+          "title": "should be able to config prefixCls",
+          "expects": 2
+        },
+        {
+          "title": "should be able to open with icon",
+          "expects": 1
+        },
+        {
+          "title": "should be able to add parent class for different notification types",
+          "expects": 1
+        },
+        {
+          "title": "trigger onClick",
+          "expects": 2
+        },
+        {
+          "title": "support closeIcon",
+          "expects": 1
+        },
+        {
+          "title": "support config closeIcon",
+          "expects": 2
+        },
+        {
+          "title": "support config closable",
+          "expects": 4
+        },
+        {
+          "title": "should call both closable.onClose and onClose when close button clicked",
+          "expects": 2
+        },
+        {
+          "title": "closeIcon should be update",
+          "expects": 1
+        },
+        {
+          "title": "support config duration",
+          "expects": 1
+        },
+        {
+          "title": "support icon",
+          "expects": 1
+        },
+        {
+          "title": "support props",
+          "expects": 1
+        },
+        {
+          "title": "support role",
+          "expects": 1
+        },
+        {
+          "title": "should hide close btn when closeIcon setting to null or false",
+          "expects": 4
+        },
+        {
+          "title": "style.width could be override",
+          "expects": 1
+        },
+        {
+          "title": "support classnames",
+          "expects": 5
+        },
+        {
+          "title": "message API compatibility test",
+          "expects": 2
+        },
+        {
+          "title": "dom should be correct when description is null",
+          "expects": 1
+        },
+        {
+          "title": "Notification method",
+          "expects": 2
+        },
+        {
+          "title": "PurePanel",
+          "expects": 2
+        }
+      ],
+      "expects": 49
+    },
+    {
+      "name": "__tests__/placement.test.tsx",
+      "describes": [
+        "Notification.placement",
+        "placement",
+        "mountNode"
+      ],
+      "cases": [
+        {
+          "title": "can be configured globally using the `config` method",
+          "expects": 6
+        },
+        {
+          "title": "can be configured globally using the `config` method",
+          "expects": 3
+        }
+      ],
+      "expects": 9
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "notification semantic styles and classNames"
+      ],
+      "cases": [
+        {
+          "title": "should support custom classNames and styles",
+          "expects": 5
+        },
+        {
+          "title": "should apply dynamic classNames and styles from function",
+          "expects": 4
+        },
+        {
+          "title": "should respect ConfigProvider notification config",
+          "expects": 10
+        },
+        {
+          "title": "should merge classNames and styles with correct priority",
+          "expects": 6
+        },
+        {
+          "title": "should handle empty classNames and styles gracefully",
+          "expects": 2
+        },
+        {
+          "title": "should merge multiple style sources correctly",
+          "expects": 6
+        }
+      ],
+      "expects": 33
+    },
+    {
+      "name": "__tests__/static-warning.test.tsx",
+      "describes": [
+        "notification static warning"
+      ],
+      "cases": [
+        {
+          "title": "no warning",
+          "expects": 2
+        },
+        {
+          "title": "warning if use theme",
+          "expects": 2
+        }
+      ],
+      "expects": 4
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 43,
+    "demos": 15,
+    "selectors": 49,
+    "tokens": 24,
+    "test_files": 11,
+    "test_cases": 50,
+    "semantic": 11
+  },
+  "warnings": null
+}
