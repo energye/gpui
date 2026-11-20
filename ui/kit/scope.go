@@ -114,6 +114,12 @@ func DefaultScopeCtx() ScopeCtx {
 	return scope.DefaultCtx()
 }
 
+// ScopeCtxWithTheme returns ctx with the theme seed replaced (spec-auto
+// theme dimension; F0 skins ride the same entry).
+func ScopeCtxWithTheme(ctx ScopeCtx, t theme.Tokens) ScopeCtx {
+	return ctx.WithTheme(t)
+}
+
 // ScopeChangedAspects reports which aspects differ.
 func ScopeChangedAspects(before, after ScopeCtx) []ScopeAspect {
 	return scope.ChangedAspects(before, after)

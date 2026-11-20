@@ -1,0 +1,891 @@
+{
+  "component": "divider",
+  "behaviorPrefix": "DIV",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/divider/index.zh-CN.md#api",
+      "style": "components/divider/style/index.ts",
+      "demos": [
+        "component-token",
+        "customize-style",
+        "horizontal",
+        "plain",
+        "size",
+        "style-class",
+        "variant",
+        "vertical",
+        "with-text"
+      ],
+      "semantic": "components/divider/index.zh-CN.md#semantic-dom",
+      "tests": "components/divider/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "children",
+      "type": "ReactNode→string",
+      "default": "",
+      "status": "active",
+      "kit": "DividerProps.Children"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<SemanticDOM,string>",
+      "status": "active",
+      "since": "6.0.0",
+      "kit": "DividerProps.ClassNames(对象形式)"
+    },
+    {
+      "name": "dashed",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "kit": "DividerProps.Dashed(variant 糖)"
+    },
+    {
+      "name": "orientation",
+      "type": "horizontal|vertical",
+      "default": "horizontal",
+      "status": "active",
+      "kit": "DividerProps.Orientation"
+    },
+    {
+      "name": "orientationMargin",
+      "type": "string|number",
+      "default": "",
+      "status": "deprecated",
+      "note": "官方废弃;组件 Token 仍在(0.05);替代 styles.content.margin",
+      "kit": "DividerProps.OrientationMargin"
+    },
+    {
+      "name": "plain",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "since": "4.2.0",
+      "kit": "DividerProps.Plain"
+    },
+    {
+      "name": "styles",
+      "type": "Record<SemanticDOM,CSSProperties>",
+      "status": "active",
+      "since": "6.0.0",
+      "kit": "DividerProps.Styles(对象形式)"
+    },
+    {
+      "name": "size",
+      "type": "small|medium|large",
+      "default": "",
+      "status": "active",
+      "since": "5.25.0",
+      "kit": "DividerProps.Size"
+    },
+    {
+      "name": "titlePlacement",
+      "type": "start|end|center",
+      "default": "center",
+      "status": "active",
+      "kit": "DividerProps.TitlePlacement"
+    },
+    {
+      "name": "type",
+      "type": "horizontal|vertical",
+      "default": "horizontal",
+      "status": "deprecated",
+      "note": "orientation 优先",
+      "kit": "DividerProps.Type(别名保留)"
+    },
+    {
+      "name": "variant",
+      "type": "dashed|dotted|solid",
+      "default": "solid",
+      "status": "active",
+      "since": "5.20.0",
+      "kit": "DividerProps.Variant"
+    },
+    {
+      "name": "vertical",
+      "type": "bool",
+      "default": false,
+      "status": "active",
+      "note": "与 orientation 同时配置以 orientation 优先",
+      "kit": "DividerProps.Vertical"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "rail-start",
+    "rail-end",
+    "inner-text"
+  ],
+  "variants": [
+    {
+      "key": "orientation",
+      "values": [
+        "horizontal",
+        "vertical"
+      ]
+    },
+    {
+      "key": "variant",
+      "values": [
+        "solid",
+        "dashed",
+        "dotted"
+      ]
+    },
+    {
+      "key": "titlePlacement",
+      "values": [
+        "none",
+        "center",
+        "start",
+        "end"
+      ]
+    },
+    {
+      "key": "size",
+      "values": [
+        "unset",
+        "small",
+        "medium",
+        "large"
+      ]
+    },
+    {
+      "key": "plain",
+      "values": [
+        false,
+        true
+      ]
+    },
+    {
+      "key": "theme",
+      "values": [
+        "light",
+        "dark",
+        "compact"
+      ]
+    },
+    {
+      "key": "rtl",
+      "values": [
+        false,
+        true
+      ]
+    },
+    {
+      "key": "withTitle",
+      "values": [
+        false,
+        true
+      ]
+    }
+  ],
+  "matrix": {
+    "exclude": [
+      {
+        "when": {
+          "orientation": "vertical"
+        },
+        "drop": [
+          "titlePlacement",
+          "size",
+          "plain",
+          "withTitle"
+        ],
+        "why": "官方 vertical 不渲染标题、size 仅水平、plain 是标题样式"
+      },
+      {
+        "when": {
+          "titlePlacement": "none"
+        },
+        "drop": [
+          "withTitle"
+        ],
+        "why": "无标题格没有 children;withTitle 只对带标题格有意义"
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "probe": "fact:root.margin_block",
+      "expect": 24,
+      "when": {
+        "orientation": "horizontal",
+        "size": "unset",
+        "titlePlacement": "none"
+      }
+    },
+    {
+      "probe": "fact:root.margin_block",
+      "expect": 16,
+      "when": {
+        "orientation": "horizontal",
+        "size": "unset",
+        "titlePlacement": "center",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:root.margin_block",
+      "expect": 8,
+      "when": {
+        "orientation": "horizontal",
+        "size": "small",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:root.margin_block",
+      "expect": 16,
+      "when": {
+        "orientation": "horizontal",
+        "size": "medium",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:root.margin_block",
+      "expect": 24,
+      "when": {
+        "orientation": "horizontal",
+        "size": "large",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:root.margin_block",
+      "expect": 8,
+      "when": {
+        "orientation": "horizontal",
+        "size": "small",
+        "titlePlacement": "none"
+      }
+    },
+    {
+      "probe": "fact:root.margin_block",
+      "expect": 16,
+      "when": {
+        "orientation": "horizontal",
+        "size": "medium",
+        "titlePlacement": "none"
+      }
+    },
+    {
+      "probe": "fact:root.margin_block",
+      "expect": 24,
+      "when": {
+        "orientation": "horizontal",
+        "size": "large",
+        "titlePlacement": "none"
+      }
+    },
+    {
+      "probe": "fact:line.color",
+      "expect": "token:colorSplit"
+    },
+    {
+      "probe": "fact:line.thickness",
+      "expect": 1
+    },
+    {
+      "probe": "fact:title.fontSize",
+      "expect": 16,
+      "when": {
+        "plain": false,
+        "titlePlacement": "center",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:title.weight",
+      "expect": 500,
+      "when": {
+        "plain": false,
+        "titlePlacement": "center",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:title.color",
+      "expect": "token:colorTextHeading",
+      "when": {
+        "plain": false,
+        "titlePlacement": "center",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:title.fontSize",
+      "expect": 14,
+      "when": {
+        "plain": true,
+        "titlePlacement": "center",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:title.weight",
+      "expect": 400,
+      "when": {
+        "plain": true,
+        "titlePlacement": "center",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:title.color",
+      "expect": "token:colorText",
+      "when": {
+        "plain": true,
+        "titlePlacement": "center",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:text.padding_inline",
+      "expect": 16,
+      "when": {
+        "plain": false,
+        "titlePlacement": "center",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:text.padding_inline",
+      "expect": 14,
+      "when": {
+        "plain": true,
+        "titlePlacement": "center",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:rail_start.width_ratio",
+      "expect": 0.05,
+      "when": {
+        "titlePlacement": "start",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:rail_end.width_ratio",
+      "expect": 0.95,
+      "when": {
+        "titlePlacement": "start",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:rail_start.width_ratio",
+      "expect": 0.95,
+      "when": {
+        "titlePlacement": "end",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:rail_end.width_ratio",
+      "expect": 0.05,
+      "when": {
+        "titlePlacement": "end",
+        "withTitle": true
+      }
+    },
+    {
+      "probe": "fact:vertical.height_em",
+      "expect": 0.9,
+      "when": {
+        "orientation": "vertical"
+      }
+    },
+    {
+      "probe": "fact:vertical.offset_em",
+      "expect": -0.06,
+      "when": {
+        "orientation": "vertical"
+      }
+    },
+    {
+      "probe": "fact:vertical.margin_inline",
+      "expect": 8,
+      "when": {
+        "orientation": "vertical"
+      }
+    },
+    {
+      "probe": "fact:line.pattern",
+      "expect": "solid",
+      "when": {
+        "variant": "solid"
+      }
+    },
+    {
+      "probe": "fact:line.pattern",
+      "expect": "dashed",
+      "when": {
+        "variant": "dashed"
+      }
+    },
+    {
+      "probe": "fact:line.pattern",
+      "expect": "dotted",
+      "when": {
+        "variant": "dotted"
+      }
+    },
+    {
+      "golden": "per-cell"
+    }
+  ],
+  "styleRules": [
+    {
+      "selector": "horizontal",
+      "css": {
+        "display": "flex",
+        "width": "100%",
+        "margin": "24px 0"
+      },
+      "assert": [
+        "probe geometry(root).margin.block=24",
+        "probe geometry(root).display=flex_row"
+      ]
+    },
+    {
+      "selector": "vertical",
+      "css": {
+        "position": "relative",
+        "top": "-0.06em",
+        "height": "0.9em",
+        "marginInline": "marginXS",
+        "borderInlineStart": "1px solid colorSplit"
+      },
+      "assert": [
+        "probe geometry(vertical).{height,offsetY,marginInline}=0.9em/-0.06em/8"
+      ]
+    },
+    {
+      "selector": "horizontal.with-text",
+      "css": {
+        "alignItems": "center",
+        "margin": "16px 0",
+        "color": "colorTextHeading",
+        "fontWeight": 500,
+        "fontSize": "fontSizeLG",
+        "whiteSpace": "nowrap"
+      },
+      "assert": [
+        "probe geometry(root).margin.block=16",
+        "probe text_metrics={16,500,colorTextHeading}"
+      ]
+    },
+    {
+      "selector": "horizontal.with-text.start",
+      "css": {
+        "railStart": "calc(0.05*100%)",
+        "railEnd": "calc(100% - 0.05*100%)"
+      },
+      "assert": [
+        "probe geometry(rail-start).width_ratio=0.05",
+        "probe geometry(rail-end).width_ratio=0.95"
+      ]
+    },
+    {
+      "selector": "horizontal.with-text.end",
+      "css": {
+        "railStart": "calc(100% - 0.05*100%)",
+        "railEnd": "calc(0.05*100%)"
+      },
+      "assert": [
+        "probe geometry(rail-start).width_ratio=0.95",
+        "probe geometry(rail-end).width_ratio=0.05"
+      ]
+    },
+    {
+      "selector": "inner-text",
+      "css": {
+        "paddingInline": "1em"
+      },
+      "assert": [
+        "probe geometry(text).paddingInline=1em"
+      ]
+    },
+    {
+      "selector": "plain.with-text",
+      "css": {
+        "color": "colorText",
+        "fontWeight": "normal",
+        "fontSize": "fontSize"
+      },
+      "assert": [
+        "probe text_metrics={14,400,colorText}",
+        "diff:DIFF-001"
+      ]
+    },
+    {
+      "selector": "dashed",
+      "css": {
+        "borderStyle": "dashed",
+        "borderWidth": "1px 0 0"
+      },
+      "assert": [
+        "probe pattern(line)=dashed"
+      ]
+    },
+    {
+      "selector": "dotted",
+      "css": {
+        "borderStyle": "dotted",
+        "borderWidth": "1px 0 0"
+      },
+      "assert": [
+        "probe pattern(line)=dotted_round{diameter:1,gap:1}",
+        "diff:DIFF-002"
+      ]
+    },
+    {
+      "selector": "size.sm/md",
+      "css": {
+        "marginBlock": "marginXS/margin"
+      },
+      "assert": [
+        "probe geometry(root).margin.block=8|16"
+      ]
+    },
+    {
+      "selector": "with-text.start.no-default-orientation-margin-start",
+      "css": {
+        "railStart": 0,
+        "railEnd": "100%",
+        "innerPaddingStart": "sizePaddingEdgeHorizontal=0"
+      },
+      "assert": [
+        "probe geometry(rail-start).width=0",
+        "probe geometry(text).paddingStart=margin"
+      ],
+      "diff": "DIFF-003"
+    }
+  ],
+  "demos": [
+    {
+      "id": "horizontal",
+      "official": "demo/horizontal.tsx",
+      "scenario": "默认水平分割线",
+      "assert": [
+        "probe geometry(root).margin.block=24",
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "with-text",
+      "official": "demo/with-text.tsx",
+      "scenario": "带文字的分割线(center/自定文字)",
+      "assert": [
+        "probe text_metrics",
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "vertical",
+      "official": "demo/vertical.tsx",
+      "scenario": "垂直分割线",
+      "assert": [
+        "probe geometry(vertical)",
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "variant",
+      "official": "demo/variant.tsx",
+      "scenario": "solid/dashed/dotted 三变体",
+      "assert": [
+        "probe pattern(line)",
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "plain",
+      "official": "demo/plain.tsx",
+      "scenario": "普通正文样式标题",
+      "assert": [
+        "probe text_metrics={14,400}",
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "size",
+      "official": "demo/size.tsx",
+      "scenario": "small/medium/large 间距档",
+      "assert": [
+        "probe geometry(root).margin.block=8|16|24",
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "customize-style",
+      "official": "demo/customize-style.tsx",
+      "scenario": "自定义样式(颜色/线型)",
+      "assert": [
+        "probe color(line)=custom",
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "style-class",
+      "official": "demo/style-class.tsx",
+      "scenario": "classNames/styles 语义化自定义",
+      "assert": [
+        "probe semantic override",
+        "golden: per-cell"
+      ]
+    },
+    {
+      "id": "component-token",
+      "official": "demo/component-token.tsx",
+      "scenario": "组件 Token 定制(textPaddingInline 等)",
+      "assert": [
+        "probe token override",
+        "golden: per-cell"
+      ]
+    }
+  ],
+  "behavior": [
+    {
+      "id": "DIV-S1",
+      "when": [
+        {
+          "setProps": {
+            "variant": "dashed"
+          }
+        }
+      ],
+      "then": [
+        "probe pattern(line)=dashed"
+      ]
+    },
+    {
+      "id": "DIV-S2",
+      "when": [
+        {
+          "setProps": {
+            "dashed": true
+          }
+        }
+      ],
+      "then": [
+        "probe pattern(line)=dashed(variant 糖)"
+      ]
+    },
+    {
+      "id": "DIV-S3",
+      "when": [
+        {
+          "setProps": {
+            "variant": "dotted",
+            "dashed": true
+          }
+        }
+      ],
+      "then": [
+        "probe pattern(line)=dotted(dotted 优先)"
+      ]
+    },
+    {
+      "id": "DIV-S4",
+      "when": [
+        {
+          "setProps": {
+            "orientation": "vertical",
+            "vertical": false
+          }
+        }
+      ],
+      "then": [
+        "probe orientation=vertical(orientation 优先)"
+      ]
+    },
+    {
+      "id": "DIV-S5",
+      "when": [
+        {
+          "setProps": {
+            "vertical": true
+          }
+        }
+      ],
+      "then": [
+        "probe orientation=vertical",
+        "probe title=empty"
+      ]
+    },
+    {
+      "id": "DIV-S6",
+      "when": [
+        {
+          "setProps": {
+            "type": "vertical"
+          }
+        }
+      ],
+      "then": [
+        "probe orientation=vertical(废弃别名生效)"
+      ]
+    },
+    {
+      "id": "DIV-S7",
+      "when": [
+        {
+          "setProps": {
+            "titlePlacement": "start",
+            "orientationMargin": "20"
+          }
+        }
+      ],
+      "then": [
+        "probe geometry(rail-start).width=0",
+        "probe geometry(text).paddingStart=20px(marginInlineStart)"
+      ]
+    },
+    {
+      "id": "DIV-S8",
+      "when": [
+        {
+          "setProps": {
+            "titlePlacement": "left"
+          }
+        }
+      ],
+      "then": [
+        "probe title_placement=start(left 别名)"
+      ]
+    },
+    {
+      "id": "DIV-S9",
+      "when": [
+        {
+          "setProps": {
+            "children": "",
+            "titlePlacement": "center"
+          }
+        }
+      ],
+      "then": [
+        "probe layout=plain(无标题回退)"
+      ]
+    },
+    {
+      "id": "DIV-S10",
+      "when": [
+        {
+          "setTheme": "dark"
+        }
+      ],
+      "then": [
+        "probe color(line)=token:colorSplit(dark)",
+        "probe text_metrics.color=token:colorTextHeading(dark)"
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "textPaddingInline",
+      "src": "1em",
+      "value": 16
+    },
+    {
+      "name": "orientationMargin",
+      "src": "0.05",
+      "value": 0.05,
+      "unitless": true
+    },
+    {
+      "name": "verticalMarginInline",
+      "src": "marginXS",
+      "value": 8
+    },
+    {
+      "name": "dividerHorizontalWithTextGutterMargin",
+      "src": "margin",
+      "value": 16
+    },
+    {
+      "name": "sizePaddingEdgeHorizontal",
+      "src": "0",
+      "value": 0
+    },
+    {
+      "name": "marginLG",
+      "src": "marginLG",
+      "value": 24
+    },
+    {
+      "name": "lineWidth",
+      "src": "lineWidth",
+      "value": 1
+    },
+    {
+      "name": "fontSizeLG",
+      "src": "fontSizeLG",
+      "value": 16
+    }
+  ],
+  "a11y": [
+    {
+      "item": "separator",
+      "assert": "a11y(role)=separator when AriaLabel 非空;装饰默认无强制 Role"
+    }
+  ],
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/divider/testdata/spec_golden/",
+    "cellSnapshot": true,
+    "seedSignoff": "待官网并排播种签字(2026-11-20)"
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/divider_props.go",
+      "ui/kit/divider_state.go",
+      "ui/kit/divider_render.go",
+      "ui/kit/divider_theme.go",
+      "ui/kit/divider_widget.go"
+    ],
+    "window": "divider",
+    "state": "spec"
+  },
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "children 类型",
+      "official": "ReactNode(任意节点)",
+      "kit": "string(桌面文本)",
+      "why": "桌面文本渲染等价;富节点由组合 Widget 承载"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "dotted 画法",
+      "official": "浏览器 border-style:dotted(圆点串,点径=lineWidth)",
+      "kit": "rendering 圆点序列(点径=lineWidth、等径间隙,rule.go 2026-11-20)",
+      "why": "已按浏览器视觉对齐;非 CSS 引擎原生"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "with-text rail 宽度口径",
+      "official": "rail width=容器百分比(calc)精确;文字压缩时 flex 收缩",
+      "kit": "flex 权重按剩余空间分配;0.05 默认精确(flex 1:19),任意 ratio 以 20 格量化(±2.5% 容器宽)",
+      "why": "kit FlexBox 权重模型;默认档与官方视觉一致"
+    }
+  ],
+  "notes": {
+    "p1": [
+      "classNames/styles 函数形式 (info)=>Record(当前仅对象形式)"
+    ],
+    "skip": []
+  }
+}

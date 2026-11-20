@@ -24,8 +24,12 @@ const windowW, windowH = 1200, 800
 
 func main() {
 	auto := flag.Bool("auto-only", false, "gate mode: 6s, JSON on stdout")
+	specAuto := flag.Bool("spec-auto", false, "headless spec matrix verification (JSON verdict on stdout)")
 	snapshot := flag.String("snapshot", os.Getenv("GPUI_SNAPSHOT"), "save final frame PNG")
 	flag.Parse()
+	if *specAuto {
+		os.Exit(runSpecAuto(filepath.Join("examples", "kit", "divider", "spec.json"), os.Stdout))
+	}
 	if *auto && *snapshot == "" {
 		*snapshot = filepath.Join("examples", "kit", "divider", "testdata", "showcase_divider.png")
 	}
