@@ -1,8 +1,9 @@
 # 组件库开发总计划(首要目标)
 
-> **地位**:本计划是组件库当前阶段的首要目标与开发目标。全部组件开发活动以本计划为准;
-> 波次与逐组件状态仍以 `PROGRESS.md` 台账为准,本计划定义**标准与流水线**,不重复记状态。
-> 立项:2026-11-20。spec 格式:**JSON**。
+> **地位**:本计划管**总目标、官方六源镜像定义、组件清单、波次**。开发模式(立项/实现/
+> 验收/回归的干法)一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 为唯一真源,
+> 两处冲突以 DEV_MODE 为准;波次与逐组件状态以 `PROGRESS.md` 台账为准。
+> 立项:2026-11-20;模式收编:2026-11-21(v1 spec 形态退役,见 §3/§8 换代波次)。spec 格式:**JSON**。
 
 ---
 
@@ -14,8 +15,8 @@
 
 **"完全一样"由"无未声明的差异"定义**:任何做不到 1:1 的点必须写入 spec 的
 `differences` 并给出原因;没有声明过的差异 = 缺陷。
-**"100% 正确"的口径 = 全自动验收全绿**(spec 六源覆盖全 + 矩阵格数全过 +
-双后端 Golden 0 差异 + behavior 剧本全过)——门禁说了算,不靠人眼。
+**"100% 正确"的口径 = 全自动验收全绿**(spec↔official.json 双向对账全绿 +
+四象限全绿(DEV_MODE §2.4) + `--audit` failed=0 + 性能四阈值达标)——门禁说了算,不靠人眼。
 
 **范式硬要求(2026-11-20 起)**:组件设计与使用 **对齐 Flutter 声明式**——
 Widget 是不可变配置、`Build(ctx)` 纯函数产出子 Widget 树、状态走
@@ -39,12 +40,14 @@ spec 的输入源 = **官方组件目录的全部信息面**,六个源缺一不�
 | 5 | **官方测试全部** | `components/<name>/__tests__/*.test.tsx`(每条断言 = 官方定义的行为契约) | `spec.behavior[]`(逐条映射,或声明桌面不可验证+原因) |
 | 6 | **状态空间全部** | 文档示例 + 样式态(hover/active/focus/disabled)× 参数空间 × 主题(light/dark/compact)× RTL | `spec.stateMatrix`(笛卡尔积 + 显式 exclude + 原因) |
 
-**覆盖判定(机器校验,漏即红)**:
-- `api_coverage`:官方 API 表行数 ≤ `spec.api[]` 行数(逐名匹配,含废弃)
-- `demo_coverage`:官方 demo 数 ≤ `spec.demos[]`(逐 id 匹配)
-- `style_coverage`:官方样式规则逐条有断言或 `differences` 声明
-- `matrix_coverage`:矩阵展开格数 == 真窗实际渲染格数(漏格红)
-- `semantic_coverage`:语义节点逐个有外观断言
+**覆盖判定(机器校验,双向,漏即红)**:
+- 六源由 `spectools ingest` 机器提取为 `examples/kit/<name>/official.json`
+  (API 全表/demo 全集/样式选择器全量/Semantic/官方测试用例/动效/locale),
+  作为对账基准——**对账的"官方侧"是机器提取的完整形态清单,不是人肉读文档**;
+- spec ↔ official.json **双向逐条对账**:漏官方行=红、spec 冗余行=红、
+  样式漏选择器=红、behavior 漏官方用例=红(或显式 differences/豁免声明);
+- 全量盘点基线(2026-11-21 ingest 实测):API **2119** 行 / demo **1125** /
+  选择器 **2538** / 组件 token **806** / 测试用例 **3074** / 动效 **85** / 语义节点 **258**。
 
 ### 2.1 声明式范式(硬,Flutter 对齐)
 
@@ -64,152 +67,66 @@ spec 的输入源 = **官方组件目录的全部信息面**,六个源缺一不�
 
 ---
 
-## 3. spec JSON 规范
+## 3. spec JSON 规范(v2,2026-11-21 换代)
 
 **位置**:**`examples/kit/<name>/spec.json`**(每组件一份,UTF-8,与该组件的
-示例窗同目录——spec、窗、golden、需求文档四位一体)。
-**schema 校验**:`scripts/spectools`(validate / matrix / coverage / report)。
+示例窗同目录——spec、窗、基线、需求文档四位一体)。
+**schema 校验**:`scripts/spectools validate`(schema v2)。
 
-```jsonc
-{
-  "component": "divider",
-  "antd": {
-    "version": "6.5.1",
-    "sources": {                       // 六源声明(路径或官方仓库相对路径)
-      "api": "components/divider/index.zh-CN.md#api",
-      "style": "components/divider/style/index.ts",
-      "demos": ["basic", "vertical", "horizontal-with-text", "..."],
-      "semantic": "components/divider/index.zh-CN.md#semantic-dom",
-      "tests": "components/divider/__tests__"
-    }
-  },
+**v2 = 一份 spec.json 三块**(v1 的 variants/matrix/assertions[]/behavior[] 形态
+随试点重做退役,不留双轨):
 
-  "api": [                             // 官方 API 全表镜像(逐行)
-    { "name": "variant", "type": "dashed|dotted|solid", "default": "solid",
-      "status": "active", "since": "5.20.0", "kit": "DividerVariant" },
-    { "name": "type", "status": "deprecated",
-      "note": "orientation 优先", "kit": "Type 别名保留" }
-    // ...逐行;kit=桌面映射字段/方法
-  ],
+1. **六源镜像块**:api/semanticDom/demos/styleRules/tokens/a11y/notes 逐条
+   镜像 `official.json`(`spectools ingest` 机器底稿),双向对账(§2);
+2. **对标卡块**:状态矩阵/几何/交互规则/demo 覆盖表/缺口清单(DEV_MODE §3);
+3. **用例块**:structure/sections/cases——target 用**定位锚 + frac 相对坐标**
+   (铁律:禁绝对坐标,v1 `pixel:(x,y)` 原语废弃)、when 操作集、then 断言集
+   (DEV_MODE §6.3)、交互模板、G 系列通用用例、豁免表(DEV_MODE §6)。
 
-  "semanticDom": ["root", "rail-start", "rail-end", "inner-text"],
+**golden 角色(V1)**:`golden` 块只声明一次性基线(播种+官网并排签字),
+播种后退役为存档;日常门禁 = 三层可执行断言(DEV_MODE §10),不再逐位比对。
 
-  "variants": [                        // 外观矩阵维度
-    { "key": "variant",        "values": ["solid", "dashed", "dotted"] },
-    { "key": "titlePlacement", "values": ["none", "center", "start", "end"] },
-    { "key": "size",           "values": ["unset", "small", "medium", "large"] },
-    { "key": "theme",          "values": ["light", "dark", "compact"] },
-    { "key": "rtl",            "values": [false, true] }
-  ],
-  "matrix": {
-    "exclude": [                       // 显式不做组合 + 官方依据
-      { "when": { "orientation": "vertical" },
-        "drop": ["titlePlacement", "size"],
-        "why": "官方 vertical 无标题、size 仅水平" }
-    ]
-  },
-
-  "assertions": [                      // 每格断言(逐条可执行)
-    { "probe": "margin_block", "expect": 24,
-      "when": { "size": "unset", "withTitle": false } },
-    { "probe": "title_font", "expect": { "size": 16, "weight": 500 } },
-    { "probe": "line_color", "expect": "colorSplit" },
-    { "golden": "per-cell" }           // 每格像素快照(双后端 0 容差)
-  ],
-
-  "styleRules": [                      // 官方样式规则逐条映射(源 3)
-    { "selector": "horizontal",         "css": { "margin": "24px 0" },
-      "assert": "probe margin_block=24" },
-    { "selector": "horizontal.with-text", "css": { "fontWeight": 500,
-      "fontSize": "fontSizeLG", "color": "colorTextHeading" },
-      "assert": "probe title_font" }
-    // ...逐条;桌面不可映射的写 differences
-  ],
-
-  "demos": [                           // 官方 demo 全镜像(源 2)
-    { "id": "basic", "official": "demo/basic.tsx",
-      "behavior": ["render 5 dividers per official source"],
-      "appearance": ["probe per divider"] }
-    // ...逐个
-  ],
-
-  "behavior": [                        // 功能规则(源 5/6,可测)
-    { "id": "DIV-S1", "when": ["props variant=dashed"],
-      "then": ["probe rule_pattern=dashed"] },
-    { "id": "DIV-S2", "when": ["props vertical=true"],
-      "then": ["probe height=0.9em", "probe title=empty"] }
-    // ...逐条
-  ],
-
-  "tokens": [                          // 度量表(源 3 prepareComponentToken)
-    { "name": "textPaddingInline", "src": "1em", "value": 16 },
-    { "name": "orientationMargin", "src": "0.05", "unitless": true },
-    { "name": "verticalMarginInline", "src": "marginXS", "value": 8 }
-  ],
-
-  "a11y": [ { "item": "separator", "assert": "role=separator when labeled" } ],
-
-  "golden": { "backend": ["native", "gl"], "tolerance": 0,
-              "baseline": "examples/kit/<name>/testdata/spec_golden/",
-              "seedSignoff": "首次播种需官网并排人工过目(一次性)" },
-
-  "differences": [                     // 与官方差异声明(无声明差异=缺陷)
-    { "item": "children 类型", "official": "ReactNode",
-      "kit": "string", "why": "桌面文本等价" }
-  ],
-
-  "notes": { "p1": ["远程资源加载等 P1 项"], "skip": [] }
-}
-```
+**differences**:与官方差异声明(无声明差异=缺陷);每条必须带官方依据的原因。
 
 **人类文档**:`docs/antd/<comp>.md` 保留叙述层(官方来源说明、桌面映射说明、
-差异声明的展开),并在头部声明与 `spec/<comp>.spec.json` 的对应关系。
-`scripts/spectools docsync` 校验 md 声明的对照表与 JSON 一致(防漂移)。
+差异声明的展开),并在头部声明与 `spec.json` 的对应关系。
+`spectools docsync` 校验 md 声明的对照表与 JSON 一致(防漂移)。
 
 ---
 
-## 4. 开发全自动:spec 是开发与校验的共同输入
+## 4. 开发驱动(spec 是开发与校验的共同输入)
 
-spec 不是验证的附属品,而是**开发的驱动源**——开发流程由它自动推进:
+开发流程(对标卡 → 用例先行 red → 实现 → 审计修绿 → 性能验证 → 回归 → 收尾,
+七步闭环)与用例生成规则(G 系列/S 系列/补充维度/受控回调证据/豁免表/组合场景)
+**一律按 [DEV_MODE](COMPONENT_DEV_MODE.md) §2.3/§6.7 执行**,本节不另立流程。
 
-1. **摄取阶段(人工一次性)**:按官方六源(本地 antd 目录
-   `/home/yanghy/app/projects/ant-design/components/<name>/` 的 API 表 / demo /
-   style 源码 / semantic / tests)+ 需求文档(`docs/antd/<comp>.md`)撰写
-   `spec.json`;`spectools validate` 校验 schema 与六源覆盖。
-2. **开发阶段(spec → 骨架)**:由 spec 自动产出——
-   - `api[]` ↔ Props 字段对照清单(缺字段/多字段即红);
-   - `variants × matrix` 自动生成示例窗**矩阵页**(无需手摆组合);
-   - `styleRules/tokens` 自动生成探针断言代码桩(逐条挂探针点);
-   - `behavior[]` 自动生成交互剧本(事件序列→断言)。
-   实现者只填引擎逻辑,骨架与断言由 spec 驱动生成。
-3. **校验阶段(spec → 门禁)**:`-spec-auto` 按 spec 全量执行,JSON 报告,
-   机器判 PASS/FAIL;`spectools docsync` 校验需求文档与 spec 一致。
-4. **实现与官方的差距追踪**:断言失败的每一项反查 spec 源条目
-   (官方源文件+行),差距可见、可修、可声明。
+`official.json`(`spectools ingest` 机器底稿)是对标卡的提取源与双向对账基准;
+spec 是实现的驱动源:用例先行让断言先红,实现只填引擎逻辑。
 
 ## 5. 验证流水线(每组件一个独立真窗)
 
-### 5.1 窗口模式
+### 5.1 窗口模式(按 DEV_MODE §9)
 
-每组件一个独立真窗(既有硬规则:一窗一组件、白名单组成、retained 策略),
-窗口新增 **`-spec-auto`** 模式:
-
-1. **读 spec**:`examples/kit/<comp>/spec.json`
-2. **外观矩阵页**:按 `variants × matrix` 笛卡尔积(减 exclude)渲染全部组合格;
-   每格执行 `assertions`(探针),整窗按格分段 Golden(native/GL 双后端)
-3. **交互剧本**:`behavior[].when` 事件序列由窗口自驱动(合成事件注入)→ 断言 `then`
-4. **报告**:出 JSON(`covered_cells / excluded / failed / probes / fps / rss /
-   backend`),退出码判 PASS/FAIL;门禁脚本零人工
-5. **人工仅剩基线播种**:golden 首次播种时与官网并排过目并签字(一次性;
-   之后 diff 全自动)
+- **单窗审计**:`--audit`——用例为主(锚+frac 定位),启发式兜底标 heuristic,
+  每 case pass/fail/evidence,失败自动落前后证据帧,**退出码=用例失败数**;
+- **headless 逻辑门禁**:`-spec-auto` 并存,跑 L4 数值层(fact/geometry/token);
+- **golden**:播种+官网并排签字一次性(DEV_MODE §10/V1),退役为存档,
+  日常门禁走三层可执行断言;
+- 一窗一组件、白名单组成、retained 策略等窗硬规照旧(AGENTS.md);
+  **组合验证窗独立类别**(DEV_MODE §6.7-6),不占组件真窗白名单口径。
 
 ### 5.2 门禁命令(统一)
 
 ```bash
-go run ./examples/kit/<name> -spec-auto            # 出 JSON,退出码判定
-scripts/spectools validate --spec examples/kit/<name>/spec.json
-scripts/spectools coverage                          # 全组件总账
+go run ./examples/kit/<name> --audit               # 真窗审计,退出码=失败数(建成后)
+go run ./examples/kit/<name> -spec-auto            # headless 逻辑门禁(L4)
+scripts/spectools validate --spec examples/kit/<name>/spec.json   # schema v2
+scripts/spectools coverage                          # spec↔official.json 双向对账总账
+scripts/spectools regression                        # 全窗聚合回归(建成后)
 ```
+
+过渡期:`-auto-only` 旧门禁逐窗原子替换为 `--audit`(迁移一个切一个,
+台账记车道,不在单窗内留双轨)。
 
 ---
 
@@ -247,9 +164,20 @@ button         ✗(未建)
 
 ## 8. 分期与节奏
 
+**模式换代波次(2026-11-21 立项,先行于组件批次)**:
+
+| 阶段 | 内容 | 验收 |
+| --- | --- | --- |
+| **0 文档换代** | DEV_MODE 收编 + master plan/SPEC_PRIMITIVES/AGENTS.md/PROGRESS 对齐 | 单向真源,无双轨口径 |
+| **1 缺口基建** | 锚机制/断言集 v2/审计执行器 `--audit`/全量回归脚本/G 系列生成器/locale 层/easing token + dark·compact seed | 各设施独立可验证 |
+| **2 试点重认证** | divider spec v2 → `--audit` failed=0 + 四阈值 + 全窗回归 → 规则注册表复盘 → Icon/Typography 跟进 | 试点定稿 |
+| **3 批次铺开** | F1(Tag 起)按七步闭环跑,组合场景窗随批次立项 | 每组件 DoD |
+
+组件分期(换代完成后按此继续):
+
 | 阶段 | 内容 | 产出 | 验收 |
 | --- | --- | --- | --- |
-| **0 工具链** | spec schema + `spectools`(validate/matrix/coverage/docsync)+ 真窗 `-spec-auto` 模式 | 可跑骨架 | Divider spec 试跑 |
+| **0 工具链** | spec schema + `spectools`(validate/matrix/coverage/docsync)+ headless `-spec-auto` 模式 | 可跑骨架 | Divider spec 试跑 |
 | ↳ 产物 A | **spec JSON Schema**:`scripts/spectools/schema.json`(已落,字段/类型/必填/差异声明全部钉死) | schema 冻结 | divider.spec.json 作 schema 测试数据 |
 | ↳ 产物 B | **探针原语清单**:`docs/antd/SPEC_PRIMITIVES.md`(已落:12 类原语,Available/Adapter 17 条/NEW 10 条,阶段 0 施工顺序 6 步) | 原语冻结 | spec 断言只能引用清单内原语 |
 | **1 试点定稿** | **Divider** 全量 spec(最小组件先固化模板)+ **Icon** spec 化(迁移 ICO-01~21) | 模板定稿,两组件 PASS | 门禁绿 + 官网并排签字 |
@@ -263,11 +191,9 @@ button         ✗(未建)
 | **7 F6 基建** | Util/ConfigProvider/App/Theme/Locale + BorderBeam | 同上 | 同上 |
 
 **每组件标准流**(进入台账执行时按此跑):
-1. 读官方六源 → 写 `spec/<comp>.spec.json`(逐行对照)
-2. 实现/补齐 `ui/kit/<comp>_*.go`(五段,对齐官方 style 源码逐行)
-3. 真窗矩阵页 + `-spec-auto` 全绿(双后端)
-4. golden 播种 + 官网并排签字
-5. 台账更新 + `spectools coverage` 总账绿
+按 [DEV_MODE](COMPONENT_DEV_MODE.md) §2.3 七步闭环执行(①对标卡 → ②用例先行 red →
+③实现 → ④demo 窗 → ⑤审计修绿 → ⑥性能验证 → ⑦回归·文档·提交),DoD 见 DEV_MODE §8;
+旧五步标准流废止。
 
 ---
 
@@ -282,10 +208,10 @@ button         ✗(未建)
 
 ## 10. 完成定义(总 DoD)
 
-1. 74 行组件全部有 `spec/*.spec.json`,六源覆盖校验全绿
-2. 每组件独立真窗 `-spec-auto` 全绿(双后端,矩阵格数=展开数)
-3. `spectools coverage` 总账全绿(无未建 spec、无漏官方项)
-4. 全部 golden 基线完成官网并排签字(一次性)
+1. 74 行组件全部有 `spec.json`(v2 三块),spec↔official.json 双向对账全绿
+2. 每组件独立真窗 `--audit` failed=0(四象限全绿,DEV_MODE §2.4)
+3. `spectools coverage` 总账全绿(无未建 spec、无漏官方项、无 spec 冗余项)
+4. 全部基线完成官网并排签字(一次性;V1:播种后退役为存档,日常门禁走三层断言)
 5. `differences` 之外的零差异;有差异项全部有官方依据的原因声明
 6. 底层改动已按 §6 全量回归并通过(每次底层改动留痕)
 
@@ -307,5 +233,11 @@ button         ✗(未建)
 | antd 版本 | **钉死 6.5.1**(本地 ant-design 目录);官方目录升级触发 spec 重对账,不自动跟随 |
 | 组件范式 | **Flutter 式声明式**(§2.1 W1-W7):Widget 不可变、Build 纯函数、State+SetState、示例声明式 |
 | 存量重写 | Icon/Typography/Divider/G1-G8 现有命令式 Instance 形态全部重写为声明式 |
-| "100% 正确" | = 全自动验收全绿(spec 六源覆盖 + 矩阵格数 + 双后端 Golden 0 + behavior 全过),门禁口径 |
+| "100% 正确" | = 全自动验收全绿(双向对账 + 四象限 + `--audit` failed=0 + 性能四阈值),门禁口径(2026-11-21 起) |
 | 台账 | `PROGRESS.md` 记状态,本计划记标准,总账记验证完整性 |
+| **模式收编(2026-11-21)** | 开发模式全量收编为 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 唯一真源;七步闭环/六类轮次/四象限 DoD 取代旧五步标准流 |
+| **golden 裁决(2026-11-21)** | V1 严格采纳:golden 播种+官网并排签字保留,退役为一次性基线存档;日常门禁走三层可执行断言;AGENTS.md 像素级断言条款同步修订 |
+| **定位坐标(2026-11-21)** | `pixel:(x,y)` 绝对坐标原语废弃;用例定位一律锚 + frac 相对坐标 |
+| **locale 时序(2026-11-21)** | locale 机制层前置到 F1 之前(DEV_MODE §1#10) |
+| **组合验证窗(2026-11-21)** | 独立类别,不占"一窗一种"组件真窗白名单口径(DEV_MODE §6.7-6) |
+| **性能阈值(2026-11-21)** | 组件级四阈值(mount≤50ms/首帧≤50ms/稳态≤2ms/重绘≤16ms+批量≥100)入组件 spec 性能预算;窗级指标保留为窗验收项 |
