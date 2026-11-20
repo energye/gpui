@@ -58,6 +58,11 @@ type wlSeatState struct {
 	selfPtr  uintptr
 	capsSeen bool
 	capsMask uint32
+	// actualVer is the wl_seat resource version the server created (min of
+	// the bind request and the advertised version). get_pointer and friends
+	// inherit it — pointer ≥5 capability (frame/axis_discrete) derives from
+	// this, not from the client-side proxy version marker.
+	actualVer uint32
 	// seatName is the compositor seat name (wl_seat.name, usually "seat0").
 	// Used as Event.DeviceName: the protocol reports capability bits only,
 	// never per-device names.
@@ -83,13 +88,20 @@ func (w *wlWin) bindSeat() *wlSeatState {
 	}
 	st := &wlSeatState{lib: w.lib, win: w}
 	st.selfPtr = uintptr(unsafe.Pointer(st))
-	// Bind v2 when advertised to receive wl_seat.name (used as
-	// Event.DeviceName); v1 has capabilities only. Higher versions add no
-	// new seat events we listen to, so v2 is sufficient and safest.
-	var ver uint32 = 1
-	if w.seatVer >= 2 {
-		ver = 2
+	// Bind v7 when advertised: the SERVER creates get_pointer/get_keyboard/
+	// get_touch sub-resources at the SEAT resource's version (libwayland
+	// carries no version on those requests), so a v2 seat pins wl_pointer
+	// at v2 — no wl_pointer.frame / axis_discrete (v5+) ever arrives and
+	// wheel aggregation starves (observed 2026-11-20: axis events flowed,
+	// frame never did, wheel dead on GNOME/mutter). v7 keeps every
+	// sub-resource's event set inside the existing listener tables
+	// (pointer 9, keyboard 6, touch 7 events at v7); wl_seat itself gains
+	// no events after name (v2).
+	var ver uint32 = w.seatVer
+	if ver > 7 {
+		ver = 7
 	}
+	st.actualVer = ver
 	st.seat = w.bind(w.registry, w.seatName, w.lib.ifaceSeat, ver)
 	if st.seat == 0 {
 		return nil
@@ -101,6 +113,21 @@ func (w *wlWin) bindSeat() *wlSeatState {
 		return nil
 	}
 	return st
+}
+
+// subResourceVersion is the version to request for get_pointer/get_keyboard/
+// get_touch (and their ctor markers): the seat resource's actual bound
+// version clamped to 7. The server creates sub-resources at the seat
+// resource's version (those requests carry no version on the wire); v8+
+// adds value120 events beyond the fixed listener tables, so 7 is the cap.
+func (st *wlSeatState) subResourceVersion() uint32 {
+	if st == nil || st.actualVer == 0 {
+		return 1
+	}
+	if st.actualVer > 7 {
+		return 7
+	}
+	return st.actualVer
 }
 
 func (st *wlSeatState) destroy() {

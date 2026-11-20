@@ -129,6 +129,23 @@ type wlPointerState struct {
 	lastLeaveOurs bool
 	// lastLeaveSerial is the serial of the deferred leave (cursor restore).
 	lastLeaveSerial uintptr
+
+	// wheelAxis aggregates one wl_pointer frame's axis samples: continuous
+	// values (axis, wl_fixed logical px) and discrete notch counts
+	// (axis_discrete, wheel clicks). The Scroll event fires on
+	// wl_pointer.frame — discrete arrives AFTER axis in the same frame, so
+	// applying axis directly drops the notch count and the wheel scrolls by
+	// the raw continuous value (10px/notch) instead of the discrete step
+	// (observed: Wayland wheel steps 4.8× shorter than X11, 2026-11-20).
+	// Index 0 = vertical axis, 1 = horizontal axis.
+	wheelAxis    [2]float64
+	wheelAxisSet [2]bool
+	wheelDisc    [2]int
+	// frameCapable is true when the negotiated wl_pointer version is ≥ 5
+	// (frame + axis_discrete exist). False (v1-v4) keeps the legacy
+	// per-axis direct dispatch: a pre-v5 pointer never receives frame
+	// events, and waiting for one would silently starve the wheel.
+	frameCapable bool
 }
 
 // bindPointer creates a wl_pointer from the seat and adds the listener.
@@ -140,8 +157,20 @@ func (w *wlWin) bindPointer() *wlPointerState {
 	st := &wlPointerState{lib: w.lib, win: w}
 	st.selfPtr = uintptr(unsafe.Pointer(st))
 	// seat.get_pointer(new_id wl_pointer) — opcode 1 on wl_seat.
+	// The SERVER creates this resource at the seat resource's version (the
+	// get_pointer request carries no version on the wire) — the ctor version
+	// below only marks the client proxy. At seat ≥5 the compositor sends
+	// wl_pointer.frame + axis_discrete (wheel notch counts — Scrollable.
+	// wheelToScroll needs them to match the X11 48px/notch step); a pre-v5
+	// seat pins the pointer pre-v5 and wheel aggregation starves (observed
+	// 2026-11-20: axis events flowed, frame never did, wheel dead). Version
+	// 7 is the highest wl_pointer with exactly 9 events — the listener table
+	// below has 9 slots and MUST match event_count (v8+ adds
+	// axis_value120/axis_discrete_v120 → 10/11 events, out-of-bounds
+	// listener reads). wl_pointer.release (opcode 1) exists since v3.
+	seatVer := w.seatState.subResourceVersion()
 	args := []wlArg{argNewID()}
-	st.ptr = w.lib.proxyMarshalArrayCtor(w.seat, wlSeatGetPointer, &args[0], w.lib.ifacePointer, 1)
+	st.ptr = w.lib.proxyMarshalArrayCtor(w.seat, wlSeatGetPointer, &args[0], w.lib.ifacePointer, seatVer)
 	if st.ptr == 0 {
 		return nil
 	}
@@ -149,6 +178,12 @@ func (w *wlWin) bindPointer() *wlPointerState {
 	// the manager global was advertised; nil → callers fall back to the
 	// wl_cursor_theme path.
 	w.cursors = w.bindCursors(st.ptr)
+	// Wheel aggregation needs wl_pointer.frame + axis_discrete (v5+). The
+	// server-side pointer version follows the seat resource (see above), so
+	// capability derives from the seat's actual bound version — NOT
+	// proxyGetVersion, which only reflects our local ctor marker. Below v5
+	// the axis path falls back to direct dispatch (see wlPtrAxisCB).
+	st.frameCapable = seatVer >= 5
 	// All 9 wl_pointer events must have a slot.
 	st.listener[wlPtrEnter] = purego.NewCallback(wlPtrEnterCB)
 	st.listener[wlPtrLeave] = purego.NewCallback(wlPtrLeaveCB)
@@ -473,26 +508,84 @@ func wlPtrButtonCB(data, ptr, serial, time, button, state uintptr) {
 }
 
 // wlPtrAxisCB: axis(time, axis, value_fixed). axis 0=vertical, 1=horizontal.
-// We do not wait for frame; apply per-axis directly (sufficient for wheel).
+// v5+ pointers: the value is cached for the frame — axis_discrete (sent
+// after axis in the same frame) upgrades the sample to discrete notches and
+// wl_pointer.frame flushes one Scroll event per axis set. Pre-v5 pointers
+// (no frame event exists) keep the legacy direct dispatch.
 func wlPtrAxisCB(data, ptr, time, axis, value uintptr) {
 	st := ptrFrom(data)
 	if st == nil || st.win == nil {
 		return
 	}
-	v := wlFixedToDouble(value)
-	ev := Event{Type: EventPointer, Pointer: PointerScroll}
-	if axis == 0 {
-		ev.ScrollY = v
-	} else {
-		ev.ScrollX = v
+	if axis > 1 {
+		return
 	}
-	st.win.pushPtr(ev)
+	v := wlFixedToDouble(value)
+	if !st.frameCapable {
+		ev := Event{Type: EventPointer, Pointer: PointerScroll}
+		if axis == 0 {
+			ev.ScrollY = v
+		} else {
+			ev.ScrollX = v
+		}
+		st.win.pushPtr(ev)
+		return
+	}
+	st.wheelAxis[axis] = v
+	st.wheelAxisSet[axis] = true
 }
 
-func wlPtrFrameCB(data, ptr uintptr)                        {}
-func wlPtrAxisSourceCB(data, ptr, source uintptr)           {}
-func wlPtrAxisStopCB(data, ptr, time, axis uintptr)         {}
-func wlPtrAxisDiscreteCB(data, ptr, axis, discrete uintptr) {}
+// wlPtrFrameCB ends one atomic group of pointer events. Cached axis samples
+// flush here: discrete notch counts (wheel) win over the continuous value
+// — integer notches reach Scrollable.wheelToScroll, which scales them by
+// WheelStepPx exactly like X11's ±1 button events (48px/notch). Continuous
+// values without discrete (touchpad smooth scroll) pass through unscaled
+// for pixel-level scrolling (Flutter/GTK Wayland parity).
+func wlPtrFrameCB(data, ptr uintptr) {
+	st := ptrFrom(data)
+	if st == nil || st.win == nil {
+		return
+	}
+	var ev Event
+	ev.Type = EventPointer
+	ev.Pointer = PointerScroll
+	emitted := false
+	for axis := 0; axis < 2; axis++ {
+		if !st.wheelAxisSet[axis] {
+			continue
+		}
+		emitted = true
+		v := st.wheelAxis[axis]
+		if st.wheelDisc[axis] != 0 {
+			v = float64(st.wheelDisc[axis]) // integer notches, wheel semantics
+		}
+		if axis == 0 {
+			ev.ScrollY = v
+		} else {
+			ev.ScrollX = v
+		}
+		st.wheelAxis[axis] = 0
+		st.wheelAxisSet[axis] = false
+		st.wheelDisc[axis] = 0
+	}
+	if emitted {
+		st.win.pushPtr(ev)
+	}
+}
+
+func wlPtrAxisSourceCB(data, ptr, source uintptr)   {}
+func wlPtrAxisStopCB(data, ptr, time, axis uintptr) {}
+
+// wlPtrAxisDiscreteCB: axis_discrete(time, axis, discrete i32) — wheel notch
+// count for the axis sample in this frame (libinput wheel: 1 per click;
+// touchpads never send it). Accumulates for multi-notch wheel reports.
+func wlPtrAxisDiscreteCB(data, ptr, axis, discrete uintptr) {
+	st := ptrFrom(data)
+	if st == nil || axis > 1 {
+		return
+	}
+	st.wheelDisc[axis] += int(int32(discrete))
+}
 
 // pushPtr queues a pointer event for the next poll (thread-safe).
 func (w *wlWin) pushPtr(ev Event) {

@@ -55,6 +55,14 @@ type InputRouter struct {
 	// hoverPath remembers the previous move's PointerHandler set for
 	// exit synthesis: handlers dropped from the path get PointerLeave.
 	hoverPath map[input.PointerHandler]bool
+	// downPaths remembers, per pointer id, the PointerHandler chain captured
+	// at PointerDown (deepest first). Flutter GestureBinding dispatches
+	// up/cancel to the DOWN-time hit test result, not a re-hit-test: a
+	// press-drag that relocates the pointer (scroll drag, slider) would
+	// otherwise leave the origin handler without an Up and stick its pressed
+	// bit (observed: icon catalog cards stuck highlighted after a drag).
+	// Cleared when that pointer's Up/Cancel routes.
+	downPaths map[int][]input.PointerHandler
 
 	// OnPointer receives every pointer/touch/scroll sample plus the
 	// hit-tested target (nil when nothing hit). Handy for gesture arenas.
@@ -587,10 +595,23 @@ func (r *InputRouter) routePointer(ev input.Event) {
 	// which mirrors GestureBinding.dispatchEvent → handleEvent → arena.add.
 	// Move/Up route through the arena so the winner receives them.
 	seen := make(map[input.PointerHandler]bool)
+	// upChain is the DOWN-time hit path (Flutter GestureBinding: up/cancel
+	// dispatch against the down-time hit test result). Collected before the
+	// descent so the walk can skip already-delivered members.
+	upChain := r.downPaths[ev.Pointer.ID]
+	if ev.Pointer.Kind == input.PointerUp || ev.Pointer.Kind == input.PointerCancel {
+		delete(r.downPaths, ev.Pointer.ID)
+	}
+	upSent := make(map[input.PointerHandler]bool, len(upChain))
+	var downChain []input.PointerHandler
 	for n := target; n != nil; {
 		if ph, ok := n.(input.PointerHandler); ok {
 			ph.OnPointer(ev.Pointer)
 			seen[ph] = true
+			upSent[ph] = true
+			if ev.Pointer.Kind == input.PointerDown {
+				downChain = append(downChain, ph)
+			}
 		}
 		if ev.Pointer.Kind == input.PointerDown {
 			if pt, ok := n.(gestures.PointerTarget); ok && r.arena != nil {
@@ -598,6 +619,28 @@ func (r *InputRouter) routePointer(ev input.Event) {
 			}
 		}
 		n = n.Parent()
+	}
+	if ev.Pointer.Kind == input.PointerDown {
+		if r.downPaths == nil {
+			r.downPaths = make(map[int][]input.PointerHandler)
+		}
+		r.downPaths[ev.Pointer.ID] = downChain
+	}
+	// Up/Cancel to handlers that LEFT the path between Down and Up: a
+	// press-drag (scroll drag, slider slop-cancel) relocates the pointer, so
+	// the origin handler is no longer on the current hit path and would never
+	// see the release — its pressed bit sticks (icon catalog highlight stuck
+	// after a drag, 2026-11-20). Flutter dispatches up to the down-time path.
+	// Move keeps the current-path dispatch: hover upkeep (hitLocal reads the
+	// descent point) and the text-select auto-scroll rely on it, and the
+	// down-time replay here must not double-fire moves into the origin.
+	if ev.Pointer.Kind == input.PointerUp || ev.Pointer.Kind == input.PointerCancel {
+		for _, ph := range upChain {
+			if ph != nil && !upSent[ph] {
+				ph.OnPointer(ev.Pointer)
+				upSent[ph] = true
+			}
+		}
 	}
 	// Hover-exit synthesis (Flutter MouseTracker semantics): a handler that
 	// was on the previous hit path but is not on this one gets a synthetic
@@ -624,8 +667,10 @@ func (r *InputRouter) routePointer(ev input.Event) {
 	} else if r.arena != nil {
 		r.arena.Route(gestures.PointerEvent(ev.Pointer))
 	}
-	// 拖选时鼠标移出框外，hit 已不在框上，但仍需让获焦的文本框收到 Move/Up 以实现自动滚动选区（Flutter RenderEditable 行为）
-	if ev.Pointer.Kind == input.PointerMove || ev.Pointer.Kind == input.PointerUp {
+	// 拖选时鼠标移出框外，hit 已不在框上，但仍需让获焦的文本框收到 Move 以实现自动滚动选区（Flutter RenderEditable 行为）。
+	// Up 不走这里：Up/Cancel 已按 down 时的命中路径补发（上方 upChain，Flutter
+	// GestureBinding 语义），文本框作为 down 路径成员会收到收尾 Up——这里再发会重复。
+	if ev.Pointer.Kind == input.PointerMove {
 		if cur := r.currentTarget(); cur != nil {
 			if ph, ok := cur.(input.PointerHandler); ok {
 				hitContains := false

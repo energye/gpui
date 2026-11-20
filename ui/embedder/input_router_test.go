@@ -70,6 +70,119 @@ func TestRouterRoutesPointerToHandler(t *testing.T) {
 	}
 }
 
+// kindTarget records the ordered pointer kinds it received (down-path
+// dispatch tests).
+type kindTarget struct {
+	*rendering.RenderBox
+	kinds []input.PointerKind
+}
+
+func newKindTarget() *kindTarget {
+	return &kindTarget{RenderBox: rendering.NewRenderBox()}
+}
+
+func (t *kindTarget) OnPointer(ev input.PointerEvent) {
+	t.kinds = append(t.kinds, ev.Kind)
+}
+func (t *kindTarget) OnKey(ev input.KeyEvent)   {}
+func (t *kindTarget) OnText(ev input.TextEvent) {}
+func (t *kindTarget) OnIME(ev input.IMEEvent)   {}
+
+// pathHit routes hits to a or nil by the b flag (simulating a press-drag
+// that relocates the pointer off the origin card).
+func pathHit(a, b rendering.RenderObject, onB *bool) HitTestFunc {
+	return func(x, y float64) (overlay.Band, rendering.RenderObject, *overlay.Entry) {
+		if *onB {
+			return overlay.BandNone, b, nil
+		}
+		return overlay.BandNone, a, nil
+	}
+}
+
+// TestRouterUpDispatchesToDownPath is the 2026-11-20 drag-stuck-highlight
+// fix: Flutter GestureBinding dispatches up/cancel to the DOWN-time hit
+// path, not a re-hit-test. A press-drag that moves the pointer off the
+// origin handler must still deliver the Up, or the pressed bit sticks
+// (icon catalog card stuck highlighted after a drag).
+func TestRouterUpDispatchesToDownPath(t *testing.T) {
+	a, b := newKindTarget(), newKindTarget()
+	onB := false
+	r := NewInputRouter(pathHit(a, b, &onB), nil)
+
+	// Down on A.
+	r.RoutePlatform(platform.Event{Type: platform.EventPointer, Pointer: platform.PointerDown, Button: 1})
+	if len(a.kinds) != 1 || a.kinds[0] != input.PointerDown {
+		t.Fatalf("A kinds = %v, want [down]", a.kinds)
+	}
+	// Press-drag: content scrolls, pointer ends over B.
+	onB = true
+	r.RoutePlatform(platform.Event{Type: platform.EventPointer, Pointer: platform.PointerMove})
+	// A gets the synthetic Leave (hover diff); B gets the move.
+	if len(a.kinds) != 2 || a.kinds[1] != input.PointerLeave {
+		t.Fatalf("A kinds = %v, want [down leave]", a.kinds)
+	}
+	if len(b.kinds) != 1 || b.kinds[0] != input.PointerMove {
+		t.Fatalf("B kinds = %v, want [move]", b.kinds)
+	}
+	// Release over B: BOTH B (current path) and A (down path) get the Up.
+	r.RoutePlatform(platform.Event{Type: platform.EventPointer, Pointer: platform.PointerUp})
+	if len(a.kinds) != 3 || a.kinds[2] != input.PointerUp {
+		t.Fatalf("A kinds = %v, want [down leave up] — origin handler lost its Up", a.kinds)
+	}
+	if len(b.kinds) != 2 || b.kinds[1] != input.PointerUp {
+		t.Fatalf("B kinds = %v, want [move up]", b.kinds)
+	}
+	// The down path is consumed: a stray second Up re-hits B only.
+	r.RoutePlatform(platform.Event{Type: platform.EventPointer, Pointer: platform.PointerUp})
+	if len(a.kinds) != 3 {
+		t.Fatalf("A kinds = %v after stray up, want unchanged [down leave up]", a.kinds)
+	}
+}
+
+// TestRouterUpOnceWhenStillOnPath guards the duplicate-dispatch edge: when
+// the pointer releases on the same handler it pressed, the down-path
+// replay must NOT double-deliver the Up.
+func TestRouterUpOnceWhenStillOnPath(t *testing.T) {
+	a := newKindTarget()
+	onB := false
+	r := NewInputRouter(pathHit(a, nil, &onB), nil)
+
+	r.RoutePlatform(platform.Event{Type: platform.EventPointer, Pointer: platform.PointerDown, Button: 1})
+	r.RoutePlatform(platform.Event{Type: platform.EventPointer, Pointer: platform.PointerUp})
+	want := []input.PointerKind{input.PointerDown, input.PointerUp}
+	if len(a.kinds) != len(want) {
+		t.Fatalf("A kinds = %v, want %v (no duplicate up)", a.kinds, want)
+	}
+	for i, k := range want {
+		if a.kinds[i] != k {
+			t.Fatalf("A kinds = %v, want %v", a.kinds, want)
+		}
+	}
+}
+
+// TestRouterCancelDispatchesToDownPath: grab loss sends PointerCancel with
+// the pointer wherever it happens to be — the down path still gets it.
+func TestRouterCancelDispatchesToDownPath(t *testing.T) {
+	a := newKindTarget()
+	onB := false
+	r := NewInputRouter(pathHit(a, nil, &onB), nil)
+
+	r.RoutePlatform(platform.Event{Type: platform.EventPointer, Pointer: platform.PointerDown, Button: 1})
+	onB = true // pointer has left A entirely; nothing hits
+	r.RoutePlatform(platform.Event{Type: platform.EventPointer, Pointer: platform.PointerCancel})
+	// Cancel releases the pressed bit via the down-path replay; the hover
+	// diff (same walk as Up) then synthesizes Leave for the vacated path.
+	want := []input.PointerKind{input.PointerDown, input.PointerCancel, input.PointerLeave}
+	if len(a.kinds) != len(want) {
+		t.Fatalf("A kinds = %v, want %v", a.kinds, want)
+	}
+	for i, k := range want {
+		if a.kinds[i] != k {
+			t.Fatalf("A kinds = %v, want %v", a.kinds, want)
+		}
+	}
+}
+
 func TestRouterRoutesScrollToCallback(t *testing.T) {
 	var got atomic.Int32
 	var dy atomic.Int64

@@ -149,10 +149,18 @@ func TestIcon_AntdBarsHonorsViewBox(t *testing.T) {
 		for x := 0; x < size; x++ {
 			r, g, b, _ := img.At(x, y).RGBA()
 			if r < 0xf000 || g < 0xf000 || b < 0xf000 {
-				if x < x0 { x0 = x }
-				if y < y0 { y0 = y }
-				if x > x1 { x1 = x }
-				if y > y1 { y1 = y }
+				if x < x0 {
+					x0 = x
+				}
+				if y < y0 {
+					y0 = y
+				}
+				if x > x1 {
+					x1 = x
+				}
+				if y > y1 {
+					y1 = y
+				}
 			}
 		}
 	}
@@ -160,7 +168,6 @@ func TestIcon_AntdBarsHonorsViewBox(t *testing.T) {
 		t.Fatalf("bars bbox=(%d,%d)-(%d,%d): 1024 viewBox must leave the official ~4px margin", x0, y0, x1, y1)
 	}
 }
-
 
 // TestIcon_AntdAllGlyphsPaint guards the whole official set: every entry must
 // put ink inside its box. A wrong viewBox or a dropped path shows up as an
@@ -194,4 +201,3 @@ func TestIcon_AntdAllGlyphsPaint(t *testing.T) {
 		t.Fatalf("%d official glyphs paint nothing: %v", len(empty), empty[:min(10, len(empty))])
 	}
 }
-

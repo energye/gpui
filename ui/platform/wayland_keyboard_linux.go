@@ -174,9 +174,14 @@ func (w *wlWin) bindKeyboard() *wlKeyboardState {
 	}
 	st := &wlKeyboardState{lib: w.lib, win: w, xkb: loadXKB()}
 	st.selfPtr = uintptr(unsafe.Pointer(st))
-	// seat.get_keyboard(new_id wl_keyboard)
+	// seat.get_keyboard(new_id wl_keyboard) — the server creates the
+	// resource at the seat resource's version; the ctor version is only the
+	// client-side marker. Keep them aligned to the actual seat version.
+	// wl_keyboard gains no events after repeat_info (v4): 6 events at v7,
+	// matching the listener table below.
+	seatVer := w.seatState.subResourceVersion()
 	args := []wlArg{argNewID()}
-	st.kbd = w.lib.proxyMarshalArrayCtor(w.seat, wlSeatGetKeyboard, &args[0], w.lib.ifaceKeyboard, 1)
+	st.kbd = w.lib.proxyMarshalArrayCtor(w.seat, wlSeatGetKeyboard, &args[0], w.lib.ifaceKeyboard, seatVer)
 	if st.kbd == 0 {
 		return nil
 	}

@@ -135,9 +135,11 @@ func TestNested_WheelBubble(t *testing.T) {
 	childVP.SetScrollOffset(0, 0)
 	parentVP.SetScrollOffset(0, 50)
 	// Wheel down (ScrollY+) moves content in scroll space: child at top
-	// consumes the whole delta; parent stays put.
+	// consumes the whole delta; parent stays put. Fractional delta = the
+	// continuous-pixel semantics (integer deltas are wheel notches since the
+	// 2026-11-20 wheel contract); 40.5px keeps the bubble math below as-is.
 	childSC.HandlePointer(platform.Event{
-		Type: platform.EventPointer, Pointer: platform.PointerScroll, ScrollY: 40,
+		Type: platform.EventPointer, Pointer: platform.PointerScroll, ScrollY: 40.5,
 	})
 	if got := childVP.ScrollOffset().Y; got < 39.5 || got > 40.5 {
 		t.Fatalf("child Y=%v want ~40", got)
@@ -152,9 +154,10 @@ func TestNested_WheelBubble_AtBottom(t *testing.T) {
 	maxC := childVP.MaxScrollY()
 	childVP.SetScrollOffset(0, maxC)
 	parentVP.SetScrollOffset(0, 50)
-	// Child at bottom: wheel down residual bubbles to parent.
+	// Child at bottom: wheel down residual bubbles to parent (continuous
+	// 40.5px delta — fractional values pass through unscaled).
 	childSC.HandlePointer(platform.Event{
-		Type: platform.EventPointer, Pointer: platform.PointerScroll, ScrollY: 40,
+		Type: platform.EventPointer, Pointer: platform.PointerScroll, ScrollY: 40.5,
 	})
 	if got := childVP.ScrollOffset().Y; got != maxC {
 		t.Fatalf("child Y=%v want max %v", got, maxC)

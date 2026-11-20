@@ -328,9 +328,11 @@ func (b *Base) AddChild(child RenderObject) {
 	// needsPaint=true that never bubbled (MarkNeedsPaint early-returns on
 	// already-dirty nodes), so without this mark the receiving chain's
 	// boundary could stay clean while dirty leaves sit below it. The
-	// bubbling invariant "a dirty leaf always has a dirty boundary ancestor"
-	// is what lets ConsumeNeedsPaint cut its walk at clean boundaries
-	// (O(dirty) consume instead of O(tree) per frame).
+	// invariant "a dirty leaf always has a dirty boundary ancestor" is what
+	// the O(1) boundary-flag reads downstream rely on (layer build, cache
+	// admission); ConsumeNeedsPaint deliberately does NOT cut at clean
+	// boundaries (a clean boundary may hold dirty child boundaries — see
+	// pipeline.go), so correctness rests on this mark, not on a walk cut.
 	b.MarkNeedsPaint()
 }
 

@@ -160,4 +160,3 @@ func resetIconTwoToneGlobals() {
 	iconGlobalTwoToneSet = false
 	iconGlobalTwoToneSecondary = ""
 }
-

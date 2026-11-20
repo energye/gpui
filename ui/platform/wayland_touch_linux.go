@@ -80,9 +80,12 @@ func (w *wlWin) bindTouch() *wlTouchState {
 	}
 	st := &wlTouchState{lib: w.lib, win: w, points: make(map[uint32]wlTouchPoint)}
 	st.selfPtr = uintptr(unsafe.Pointer(st))
-	// seat.get_touch(new_id wl_touch) — opcode 2 on wl_seat.
+	// seat.get_touch(new_id wl_touch) — opcode 2 on wl_seat. Server resource
+	// version follows the seat; wl_touch at v7 carries shape (v6) = 7
+	// events, matching the listener table below (orientation is v8+).
+	seatVer := w.seatState.subResourceVersion()
 	args := []wlArg{argNewID()}
-	st.touch = w.lib.proxyMarshalArrayCtor(w.seat, wlSeatGetTouch, &args[0], w.lib.ifaceTouch, 1)
+	st.touch = w.lib.proxyMarshalArrayCtor(w.seat, wlSeatGetTouch, &args[0], w.lib.ifaceTouch, seatVer)
 	if st.touch == 0 {
 		return nil
 	}

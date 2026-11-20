@@ -149,9 +149,10 @@ func (s *Scrollable) applyScrollDelta(dx, dy float64) {
 // Wheel deltas arrive in scroll space: wheel down (ScrollY+) moves content
 // up (offset+). Do NOT negate (drag uses finger space and negates there;
 // wheel must not copy that convention).
-// Discrete notches (backends report exactly ±1 per notch: X11 buttons
-// 4/5/6/7) convert to WheelStepPx; continuous valuators (Wayland axis
-// values, trackpads) already arrive in logical pixels and pass through.
+// Discrete notches arrive as integer deltas — X11 buttons 4/5/6/7 report
+// exactly ±1 per notch, Wayland reports the frame's notch count — and scale
+// by WheelStepPx; continuous valuators (Wayland touchpad axis values,
+// trackpads) already arrive in logical pixels as fractions and pass through.
 func (s *Scrollable) applyWheel(scrollX, scrollY float64) {
 	if s == nil || s.Viewport == nil {
 		return
@@ -169,12 +170,14 @@ func (s *Scrollable) applyWheel(scrollX, scrollY float64) {
 }
 
 // WheelStepPx converts one discrete wheel notch to logical pixels
-// (3-line convention: 3 × 16px base line). Applies only to exact ±1
-// notches; continuous valuators pass through unscaled.
+// (3-line convention: 3 × 16px base line). Integer deltas are discrete
+// notches (X11 buttons report ±1; Wayland reports the frame's notch count)
+// and scale by the step; fractional values are continuous smooth-scroll
+// pixels (trackpads) and pass through unscaled.
 const WheelStepPx = 48.0
 
 func wheelToScroll(v float64) float64 {
-	if v == 1 || v == -1 {
+	if v == float64(int64(v)) {
 		return v * WheelStepPx
 	}
 	return v
