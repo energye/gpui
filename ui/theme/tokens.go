@@ -122,6 +122,9 @@ type Tokens struct {
 	// Borders and fills.
 	ColorBorder          Color
 	ColorBorderSecondary Color
+	// ColorShadow is the antd map token shadows derive from
+	// (light #000, dark rgba(255,255,255,0.2)).
+	ColorShadow Color
 	// ColorSplit is the antd alias for divider/split lines
 	// (getAlphaColor(colorBorderSecondary, colorBgContainer)).
 	ColorSplit          Color
@@ -136,6 +139,7 @@ type Tokens struct {
 	ColorPrimaryBg      Color
 	ColorPrimaryBgHover Color
 	ColorPrimaryBorder  Color
+	ColorPrimaryBorderHover Color
 	// Danger/error #ff4d4f -> hover #ff7875 active #d9363e.
 	ColorErrorHover         Color
 	ColorErrorActive        Color
@@ -254,162 +258,11 @@ func (t Tokens) Space(n float64) float64 {
 	return n * t.Spacing
 }
 
-// DefaultTokens returns the Ant Design v6.5.1 default (light) seed.
-//
-// Source: components/theme/themes/seed.ts + shared derivatives
-// (font/size/radius/control) + util/alias.ts (padding/margin/shadow).
+// DefaultTokens returns the Ant Design v6.5.1 default (light) token set,
+// derived by the official algorithm pipeline (DefaultAlgorithm over
+// DefaultSeed) — single implementation, no hardcoded transcription.
+// Golden-verified field-by-field against the node-extracted official
+// runtime values (testdata/tokens_default.json, see algorithm_test.go).
 func DefaultTokens() Tokens {
-	primary := Hex("#1677ff")
-	return Tokens{
-		Primary:    primary,
-		OnPrimary:  Hex("#ffffff"),
-		Surface:    Hex("#ffffff"),
-		OnSurface:  RGBA(0, 0, 0, 0.88),
-		Border:     Hex("#d9d9d9"),
-		Danger:     Hex("#ff4d4f"),
-		FontSize:   14,
-		FontSizeSM: 12,
-		FontSizeLG: 16,
-		// antd genFontSizes(14) ladder positions 6/5/4/3/2 (E-curve, even
-		// floor): 38/30/24/20/16 — verified against genFontSizes.ts.
-		FontSizeHeading1: 38,
-		FontSizeHeading2: 30,
-		FontSizeHeading3: 24,
-		FontSizeHeading4: 20,
-		FontSizeHeading5: 16,
-		Spacing:          8,
-		Radius:           6,
-
-		ColorPrimary: primary,
-		ColorSuccess: Hex("#52c41a"),
-		ColorWarning: Hex("#faad14"),
-		ColorError:   Hex("#ff4d4f"),
-		ColorInfo:    Hex("#1677ff"),
-		ColorLink:    Hex("#1677ff"),
-		ColorWhite:   Hex("#ffffff"),
-
-		ColorText:            RGBA(0, 0, 0, 0.88),
-		ColorTextSecondary:   RGBA(0, 0, 0, 0.65),
-		ColorTextTertiary:    RGBA(0, 0, 0, 0.45),
-		ColorTextQuaternary:  RGBA(0, 0, 0, 0.25),
-		ColorTextPlaceholder: RGBA(0, 0, 0, 0.25),
-		ColorTextDisabled:    RGBA(0, 0, 0, 0.25),
-		ColorTextHeading:     RGBA(0, 0, 0, 0.88),
-
-		ColorBgBase:      Hex("#ffffff"),
-		ColorBgLayout:    Hex("#f5f5f5"),
-		ColorBgContainer: Hex("#ffffff"),
-		ColorBgElevated:  Hex("#ffffff"),
-		ColorBgSpotlight: RGBA(0, 0, 0, 0.85),
-		ColorBgMask:      RGBA(0, 0, 0, 0.45),
-
-		ColorBorder:          Hex("#d9d9d9"),
-		ColorBorderSecondary: Hex("#f0f0f0"),
-		ColorSplit:           RGBA(0, 0, 0, 0.06),
-		ColorFill:            RGBA(0, 0, 0, 0.15),
-		ColorFillSecondary:   RGBA(0, 0, 0, 0.06),
-		ColorFillTertiary:    RGBA(0, 0, 0, 0.04),
-		ColorFillQuaternary:  RGBA(0, 0, 0, 0.02),
-
-		ColorPrimaryHover:        Hex("#4096ff"),
-		ColorPrimaryActive:       Hex("#0958d9"),
-		ColorPrimaryBg:           Hex("#e6f4ff"),
-		ColorPrimaryBgHover:      Hex("#bae0ff"),
-		ColorPrimaryBorder:       Hex("#91caff"),
-		ColorErrorHover:          Hex("#ff7875"),
-		ColorErrorActive:         Hex("#d9363e"),
-		ColorErrorBg:             Hex("#fff2f0"),
-		ColorErrorBgHover:        Hex("#fff1f0"),
-		ColorErrorBgFilledHover:  Hex("#ffdfdc"),
-		ColorErrorBgActive:       Hex("#ffccc7"),
-		ColorErrorBorder:         Hex("#ffa39e"),
-		ColorSuccessHover:        Hex("#95de64"),
-		ColorSuccessActive:       Hex("#389e0d"),
-		ColorSuccessBg:           Hex("#f6ffed"),
-		ColorSuccessBgHover:      Hex("#d9f7be"),
-		ColorSuccessBorder:       Hex("#b7eb8f"),
-		ColorWarningHover:        Hex("#ffd666"),
-		ColorWarningActive:       Hex("#d48806"),
-		ColorWarningBg:           Hex("#fffbe6"),
-		ColorWarningBgHover:      Hex("#fff1b8"),
-		ColorWarningBorder:       Hex("#ffe58f"),
-		ColorLinkHover:           Hex("#69b1ff"),
-		ColorLinkActive:          Hex("#0958d9"),
-		ColorBgSolid:             Hex("#000000"),
-		ColorBgSolidHover:        RGBA(0, 0, 0, 0.75),
-		ColorBgSolidActive:       RGBA(0, 0, 0, 0.95),
-		ColorBgContainerDisabled: RGBA(0, 0, 0, 0.04),
-
-		FontSizeXL:   20,
-		LineHeight:   1.5714285714285714,
-		LineHeightSM: 1.6666666666666667,
-		LineHeightLG: 1.5,
-		FontHeight:   22,
-		FontHeightSM: 20,
-		FontHeightLG: 24,
-
-		SizeXXL: 48,
-		SizeXL:  32,
-		SizeLG:  24,
-		SizeMD:  20,
-		SizeMS:  16,
-		Size:    16,
-		SizeSM:  12,
-		SizeXS:  8,
-		SizeXXS: 4,
-
-		ControlHeight:   32,
-		ControlHeightSM: 24,
-		ControlHeightXS: 16,
-		ControlHeightLG: 40,
-
-		RadiusXS:    2,
-		RadiusSM:    4,
-		RadiusLG:    8,
-		RadiusOuter: 4,
-
-		PaddingXXS: 4,
-		PaddingXS:  8,
-		PaddingSM:  12,
-		Padding:    16,
-		PaddingMD:  20,
-		PaddingLG:  24,
-		PaddingXL:  32,
-		MarginXXS:  4,
-		MarginXS:   8,
-		MarginSM:   12,
-		Margin:     16,
-		MarginMD:   20,
-		MarginLG:   24,
-		MarginXL:   32,
-		MarginXXL:  48,
-
-		LineWidth:              1,
-		LineWidthBold:          2,
-		LineWidthFocus:         3,
-		ControlOutlineWidth:    2,
-		ControlInteractiveSize: 16,
-		FontWeightStrong:       600,
-		FontSizeIcon:           12,
-		OpacityLoading:         0.65,
-
-		MotionDurationFast: "0.1s",
-		MotionDurationMid:  "0.2s",
-		MotionDurationSlow: "0.3s",
-		// antd seed.ts motion easing curves (verbatim).
-		MotionEaseOutCirc:   "cubic-bezier(0.08, 0.82, 0.17, 1)",
-		MotionEaseInOutCirc: "cubic-bezier(0.78, 0.14, 0.15, 0.86)",
-		MotionEaseOut:       "cubic-bezier(0.215, 0.61, 0.355, 1)",
-		MotionEaseInOut:     "cubic-bezier(0.645, 0.045, 0.355, 1)",
-		MotionEaseOutBack:   "cubic-bezier(0.12, 0.4, 0.29, 1.46)",
-		MotionEaseInBack:    "cubic-bezier(0.71, -0.46, 0.88, 0.6)",
-		MotionEaseInQuint:   "cubic-bezier(0.755, 0.05, 0.855, 0.06)",
-		MotionEaseOutQuint:  "cubic-bezier(0.23, 1, 0.32, 1)",
-		ZIndexBase:          0,
-		ZIndexPopupBase:     1000,
-		SizePopupArrow:      16,
-		BoxShadow:           "0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05)",
-		BoxShadowSecondary:  "0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05)",
-		BoxShadowTertiary:   "0 1px 2px 0 rgba(0, 0, 0, 0.05), 0 1px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px 0 rgba(0, 0, 0, 0.03)",
-	}
+	return DefaultAlgorithm(DefaultSeed())
 }
