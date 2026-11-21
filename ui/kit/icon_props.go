@@ -37,12 +37,10 @@ type IconProps struct {
 	// Empty means outlined (antd default).
 	Variant string
 	// Decorative defaults true (aria-hidden equivalent).
-	Decorative   bool
-	DecorSet     bool
-	Disabled     bool
-	AriaLabel    string
-	ClassName    string
-	RegistryName string
+	Decorative bool
+	DecorSet   bool
+	Disabled   bool
+	AriaLabel  string
 }
 
 // DefaultIconProps returns antd-aligned defaults: size 0->16,

@@ -71,6 +71,27 @@ func lookupIconSource(typeName string) (string, bool) {
 	return "", false
 }
 
+// lookupIconSourceScoped resolves typeName within the family's declared
+// sources only (scriptUrl[] order semantics: later source overrides same
+// type). Sources is the offline equivalent of the official scriptUrl list.
+func lookupIconSourceScoped(typeName string, sources []string) (string, bool) {
+	iconRegistryMu.Lock()
+	defer iconRegistryMu.Unlock()
+	var found string
+	ok := false
+	for _, sid := range sources {
+		for _, s := range iconSources {
+			if s.id != sid {
+				continue
+			}
+			if v, has := s.icons[typeName]; has {
+				found, ok = v, true
+			}
+		}
+	}
+	return found, ok
+}
+
 // resetIconSources clears offline sources (tests only).
 func resetIconSources() {
 	iconRegistryMu.Lock()
@@ -98,35 +119,41 @@ func (f *IconfontFamily) Register(sourceID, typeName, painterKey string) {
 	RegisterIconSource(sourceID, map[string]string{typeName: painterKey})
 }
 
-// NewIcon builds props resolving typeName via offline sources.
+// NewIcon builds props resolving typeName via the family's declared
+// sources (scoped, last-wins); empty Sources falls back to all sources.
 func (f *IconfontFamily) NewIcon(typeName string) IconProps {
-	if key, ok := lookupIconSource(typeName); ok {
+	var key string
+	var ok bool
+	if len(f.options.Sources) > 0 {
+		key, ok = lookupIconSourceScoped(typeName, f.options.Sources)
+	} else {
+		key, ok = lookupIconSource(typeName)
+	}
+	if ok {
 		return IconProps{Name: typeName, CustomPainter: key, CustomPainterID: key, Decorative: true}
 	}
 	return IconProps{Name: typeName, Decorative: true}
 }
 
-// SetTwoToneColorGlobal sets the global double-color default.
-// Single primary form derives secondary via the official palette
-// generate(primary)[0]; use SetTwoToneColorsGlobal for explicit pair.
+// SetTwoToneColorGlobal sets the global double-color default (official
+// setTwoToneColor semantics: direct assignment; "" clears back to theme
+// default). Single primary form derives secondary via the official palette
+// generate(primary)[0]; use SetTwoToneColorsGlobal for an explicit pair.
 func SetTwoToneColorGlobal(c string) {
 	iconRegistryMu.Lock()
 	defer iconRegistryMu.Unlock()
-	if c != "" {
-		iconGlobalTwoTone = c
-		iconGlobalTwoToneSet = true
-		iconGlobalTwoToneSecondary = ""
-	}
+	iconGlobalTwoTone = c
+	iconGlobalTwoToneSet = c != ""
+	iconGlobalTwoToneSecondary = ""
 }
 
-// SetTwoToneColorsGlobal sets an explicit global primary+secondary pair.
+// SetTwoToneColorsGlobal sets an explicit global primary+secondary pair
+// (official setTwoToneColor([primary, secondary]) form; "" primary clears).
 func SetTwoToneColorsGlobal(primary, secondary string) {
 	iconRegistryMu.Lock()
 	defer iconRegistryMu.Unlock()
-	if primary != "" {
-		iconGlobalTwoTone = primary
-		iconGlobalTwoToneSet = true
-	}
+	iconGlobalTwoTone = primary
+	iconGlobalTwoToneSet = primary != ""
 	iconGlobalTwoToneSecondary = secondary
 }
 

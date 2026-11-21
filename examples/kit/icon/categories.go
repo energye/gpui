@@ -1,5 +1,11 @@
 package main
 
+import (
+	"strings"
+
+	"github.com/energye/gpui/ui/kit"
+)
+
 var catDirection = []string{
 	"StepBackward",
 	"StepForward",
@@ -232,4 +238,91 @@ var catLogo = []string{
 	"Docker",
 	"Baidu",
 	"HarmonyOS",
+}
+
+// ---- 目录分组（官方 icon 总览页分类；注册表基名 PascalCase 口径） ----
+
+type catalogIcon struct {
+	name, theme string
+}
+
+type catalogGroup struct {
+	name  string
+	icons []catalogIcon
+}
+
+func catalogGroups() []catalogGroup {
+	byNameTheme := map[string]map[string]catalogIcon{}
+	var bases []string
+	for i := 0; i < kit.PrimAntdIconCount(); i++ {
+		key, name, themeName, ok := kit.PrimAntdIconEntry(i)
+		if !ok {
+			continue
+		}
+		suffix := map[string]string{"outlined": "Outlined", "filled": "Filled", "twotone": "TwoTone"}[themeName]
+		if suffix == "" || !strings.HasSuffix(key, suffix) {
+			continue
+		}
+		base := strings.TrimSuffix(key, suffix)
+		if _, exists := byNameTheme[base]; !exists {
+			byNameTheme[base] = map[string]catalogIcon{}
+			bases = append(bases, base)
+		}
+		byNameTheme[base][themeName] = catalogIcon{name: name, theme: themeName}
+	}
+
+	groups := []catalogGroup{
+		{"方向性图标", iconsForBases(catDirection, byNameTheme)},
+		{"提示建议性图标", iconsForBases(catSuggestion, byNameTheme)},
+		{"编辑类图标", iconsForBases(catEditor, byNameTheme)},
+		{"数据类图标", iconsForBases(catData, byNameTheme)},
+		{"品牌和标识", iconsForBases(catLogo, byNameTheme)},
+	}
+	covered := map[string]bool{}
+	// covered 以注册表基名（PascalCase）为键：命名分组的 bases 与 rest 组的
+	// 枚举键必须同一口径。旧实现存 kebab 名（ic.name）却按基名查询，永远
+	// 查不中 → rest 组把命名分组的图标全部重复编入（331 张重复卡）。
+	for _, base := range catDirection {
+		covered[base] = true
+	}
+	for _, base := range catSuggestion {
+		covered[base] = true
+	}
+	for _, base := range catEditor {
+		covered[base] = true
+	}
+	for _, base := range catData {
+		covered[base] = true
+	}
+	for _, base := range catLogo {
+		covered[base] = true
+	}
+	ignore := map[string]bool{"CopyrightCircle": true, "DollarCircle": true}
+	var rest []catalogIcon
+	for _, base := range bases {
+		if covered[base] || ignore[base] {
+			continue
+		}
+		for _, th := range []string{"outlined", "filled", "twotone"} {
+			if ic, ok := byNameTheme[base][th]; ok {
+				rest = append(rest, ic)
+			}
+		}
+	}
+	return append(groups, catalogGroup{"网站通用图标", rest})
+}
+
+func iconsForBases(bases []string, byNameTheme map[string]map[string]catalogIcon) []catalogIcon {
+	var out []catalogIcon
+	for _, base := range bases {
+		if base == "CopyrightCircle" || base == "DollarCircle" {
+			continue
+		}
+		for _, th := range []string{"outlined", "filled", "twotone"} {
+			if ic, ok := byNameTheme[base][th]; ok {
+				out = append(out, ic)
+			}
+		}
+	}
+	return out
 }

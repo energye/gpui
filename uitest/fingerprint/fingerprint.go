@@ -26,6 +26,7 @@ import (
 	"image"
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -134,6 +135,11 @@ func WriteBaseline(path string, t Table) error {
 	raw, err := json.MarshalIndent(t, "", " ")
 	if err != nil {
 		return err
+	}
+	if dir := filepath.Dir(path); dir != "" && dir != "." {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return err
+		}
 	}
 	return os.WriteFile(path, append(raw, '\n'), 0o644)
 }

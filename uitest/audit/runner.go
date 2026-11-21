@@ -43,6 +43,9 @@ type CaseReport struct {
 	Status   string   `json:"status"` // pass | fail | skip | warn
 	Failures []string `json:"failures,omitempty"`
 	Skips    []string `json:"skips,omitempty"`
+	// Assertions 逐断言求值证据（V2 报告明细必查：pass 用例也落值，
+	// 证明断言真求值而非静默空过；DEV_MODE §9 每 case pass/fail/evidence）。
+	Assertions []AssertionEvidence `json:"assertions,omitempty"`
 	Evidence []string `json:"evidence,omitempty"`
 }
 
@@ -105,6 +108,15 @@ func (r *Runner) tally(rep *Report) {
 	rep.Pass = rep.Failed == 0
 }
 
+// AssertionEvidence is one evaluated assertion's audit trail (V2 明细).
+type AssertionEvidence struct {
+	Label string `json:"label"`
+	Kind  string `json:"kind"`
+	Value any    `json:"value,omitempty"`
+	OK    bool   `json:"ok"`
+	Skip  string `json:"skip,omitempty"`
+}
+
 // runCase executes one case with executor-builtin cleanup around it.
 func (r *Runner) runCase(section string, c Case) CaseReport {
 	rep := CaseReport{Section: section, Name: c.Name}
@@ -145,6 +157,10 @@ func (r *Runner) runCase(section string, c Case) CaseReport {
 				ctx.Baseline = baseline.Snapshot
 			}
 			res := specprobe.EvalV2(st.assertion, ctx)
+			rep.Assertions = append(rep.Assertions, AssertionEvidence{
+				Label: st.label, Kind: st.assertion.Kind,
+				Value: res.Value, OK: res.OK, Skip: res.Skip,
+			})
 			if res.Skip != "" {
 				rep.Skips = append(rep.Skips, fmt.Sprintf("%s: %s", st.label, res.Skip))
 				continue

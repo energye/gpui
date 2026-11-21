@@ -160,12 +160,12 @@ scripts/spectools regression                        # 全窗聚合回归(建成�
 ```
 component      spec   api覆盖   demo覆盖   token覆盖  用例数   状态        指纹对账
 divider        v2     12/12    9→10      3→5       23      PASS(🟩)    ✓(官方DOM读数112行0红)
-typography     v2     42/42    10→15     2/2       40      PASS(🟩)    ✓(自基线Δ=0;官方读数对账待工具通用化)
-icon           v1     11/15    5/5       SKIP      384格(旧) 待重认证    —
+typography     v2     42/42    10→15     2/2       40      PASS(🟩)    ✓(自基线Δ=0;官方读数对账待补)
+icon           v2     11/18    5/5       0(产品固定) 27      PASS(🟩)    ✓(官方DOM读数20行0红+自基线Δ=0)
 button         ✗(未建)
 ```
 
-（2026-11-21 `spectools coverage --dir examples/kit` 实测；demo/token 覆盖 = 官方数→spec 镜像数，missing 均 0；icon 为 v1 legacy 车道，重认证后按 v2 口径重计）
+（2026-11-22 Icon 重认证后实测；demo/token 覆盖 = 官方数→spec 镜像数，missing 均 0；icon api 18=官方 11 镜像+7 文档扩展）
 
 - 总账进 CI 判定:已有组件 spec 不齐 = 红;新组件无 spec = 台账不得标绿
 - 与 `PROGRESS.md` 的关系:台账记状态,总账记**验证完整性**,两者互链

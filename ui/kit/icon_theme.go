@@ -27,9 +27,10 @@ type IconResolved struct {
 
 // ResolveIcon merges explicit props > global two-tone > theme seed.
 // Empty color string falls back to theme colorText; disabled maps to
-// colorTextDisabled. Two-tone defaults follow the official IconBase:
-// primary '#333', secondary '#E6E6E6'; setTwoToneColor(primary) switches
-// to primary + generate(primary)[0] (derived in prim painter).
+// colorTextDisabled. Two-tone defaults follow antd 6.x official rendering
+// (DOM 读数实证 2026-11-22): primary = theme colorPrimary (#1677ff),
+// secondary = generate(primary)[0] (derived in prim painter);
+// setTwoToneColor(primary) switches primary + derived secondary.
 func ResolveIcon(seed theme.Tokens, p IconProps) IconResolved {
 	size := ResolveIconSize(p)
 	twoToneImplied := p.TwoToneSet || p.Variant == "twotone"

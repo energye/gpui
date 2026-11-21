@@ -173,6 +173,25 @@ func (d *genericRealDriver) waitForFrames(n int64, timeout time.Duration) error 
 	}
 }
 
+// waitForPresents 等呈现帧（上屏可观测信号）：快照读合成面，构建帧
+// （Frames）≠上屏帧——状态改变注入（hover/press）必须等呈现落地，
+// 否则快照读到注入前帧（icon hover colorRatio=0 偶发 flake 根因，
+// 2026-11-22 证据明细暴露；DEV_MODE flake 治理:等待落可观测信号）。
+func (d *genericRealDriver) waitForPresents(n int64, timeout time.Duration) error {
+	start := d.win.FrameStats().Presents
+	deadline := time.Now().Add(timeout)
+	for {
+		if d.win.FrameStats().Presents-start >= n {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("present wait timeout (%d presents)", n)
+		}
+		d.win.Invalidate()
+		time.Sleep(16 * time.Millisecond)
+	}
+}
+
 func (d *genericRealDriver) EvalContext() *specprobe.EvalContext {
 	var root rendering.RenderObject
 	_ = d.onUI(func() { root = d.win.RootNode() })
@@ -332,7 +351,7 @@ func (d *genericRealDriver) injectClick(t audit.TargetRef) error {
 	}); err != nil {
 		return err
 	}
-	if err := d.waitForFrames(2, 2*time.Second); err != nil {
+	if err := d.waitForPresents(1, 2*time.Second); err != nil {
 		return err
 	}
 	if err := d.onUI(func() {
@@ -340,7 +359,7 @@ func (d *genericRealDriver) injectClick(t audit.TargetRef) error {
 	}); err != nil {
 		return err
 	}
-	if err := d.waitForFrames(2, 2*time.Second); err != nil {
+	if err := d.waitForPresents(1, 2*time.Second); err != nil {
 		return err
 	}
 	if err := d.onUI(func() {
@@ -348,7 +367,7 @@ func (d *genericRealDriver) injectClick(t audit.TargetRef) error {
 	}); err != nil {
 		return err
 	}
-	return d.waitForFrames(2, 2*time.Second)
+	return d.waitForPresents(1, 2*time.Second)
 }
 
 func (d *genericRealDriver) injectHover(t audit.TargetRef) error {
@@ -364,7 +383,7 @@ func (d *genericRealDriver) injectHover(t audit.TargetRef) error {
 	}); err != nil {
 		return err
 	}
-	return d.waitForFrames(2, 2*time.Second)
+	return d.waitForPresents(1, 2*time.Second)
 }
 
 // SaveEvidence writes the failed case's frame as a NUMERIC fingerprint JSON

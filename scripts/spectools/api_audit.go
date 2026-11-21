@@ -118,6 +118,48 @@ func consumedGrep(implFiles []string, field string) (bool, string) {
 	return false, ""
 }
 
+// funcConsumed 检查包级函数 API 的定义+调用链：定义行（func Name(）必须
+// 存在于 kitFiles；调用命中扫 kitFiles + examples/kit/<comp>（非测试）。
+func funcConsumed(implFiles []string, comp, name string) (string, string) {
+	defRe := regexp.MustCompile(`^func ` + regexp.QuoteMeta(name) + `\(`)
+	callRe := regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\(`)
+	scan := append([]string{}, implFiles...)
+	if matches, _ := filepath.Glob(filepath.Join("examples", "kit", comp, "*.go")); len(matches) > 0 {
+		for _, m := range matches {
+			if !strings.HasSuffix(m, "_test.go") {
+				scan = append(scan, m)
+			}
+		}
+	}
+	defined := false
+	evidence := ""
+	for _, path := range scan {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			continue
+		}
+		for i, line := range strings.Split(string(raw), "\n") {
+			if c := strings.Index(line, "//"); c >= 0 && strings.Index(line, name) > c {
+				continue
+			}
+			if defRe.MatchString(line) {
+				defined = true
+				continue
+			}
+			if evidence == "" && callRe.MatchString(line) {
+				evidence = fmt.Sprintf("%s:%d: %s", filepath.Base(path), i+1, strings.TrimSpace(line))
+			}
+		}
+	}
+	if !defined {
+		return "unknown-field", "函数 " + name + " 未在 kitFiles 定义"
+	}
+	if evidence == "" {
+		return "shell", "函数 " + name + " 无调用方（kitFiles+示例窗范围）"
+	}
+	return "implemented", evidence
+}
+
 func cmdAPIAudit(args []string) int {
 	var comp, specPath string
 	i := 0
@@ -167,7 +209,9 @@ func cmdAPIAudit(args []string) int {
 	}
 
 	// props struct 字段面（kitFiles 里主 Props + config struct，AST 解析）。
-	var propsPath string
+	// 多 props 文件组件（如 icon: IconProps + IconCardProps）：逐文件找主
+	// struct，取命中者（旧实现取最后一个 _props.go 会误中副组件）。
+	var propsCandidates []string
 	var implFiles []string
 	for _, kf := range spec.Implementation.KitFiles {
 		if _, err := os.Stat(kf); err != nil {
@@ -177,21 +221,29 @@ func cmdAPIAudit(args []string) int {
 			continue
 		}
 		if strings.HasSuffix(kf, "_props.go") {
-			propsPath = kf
+			propsCandidates = append(propsCandidates, kf)
 		}
 		implFiles = append(implFiles, kf) // props 文件也在内：字段在归一化/派生里的内部消费是真实消费
 	}
-	if propsPath == "" {
+	if len(propsCandidates) == 0 {
 		fmt.Fprintln(os.Stderr, "no *_props.go in kitFiles")
 		return 2
 	}
-	propsSrc, _ := os.ReadFile(propsPath)
 
 	// 找主 Props struct（名字 = 组件名 Pascalcased + "Props"）与 config structs。
 	main := pascal(comp) + "Props"
-	mainFields := structFields(string(propsSrc), main)
-	if mainFields == nil {
-		fmt.Fprintf(os.Stderr, "struct %s not found in %s\n", main, propsPath)
+	var propsPath string
+	var propsSrc []byte
+	var mainFields []string
+	for _, c := range propsCandidates {
+		src, _ := os.ReadFile(c)
+		if f := structFields(string(src), main); f != nil {
+			propsPath, propsSrc, mainFields = c, src, f
+			break
+		}
+	}
+	if propsPath == "" {
+		fmt.Fprintf(os.Stderr, "struct %s not found in any of %v\n", main, propsCandidates)
 		return 2
 	}
 	fset := token.NewFileSet()
@@ -266,6 +318,21 @@ func cmdAPIAudit(args []string) int {
 				r.State = "shell"
 				r.Note = "absent 未在 differences/gaps 记载"
 			}
+		case strings.HasPrefix(kit, "Func."):
+			// 包级函数 API（createFromIconfontCN/getTwoToneColor 等）：
+			// 定义存在 + 调用方（kitFiles 或本组件示例窗——函数型 API 的
+			// 消费证据=接线调用，示例窗是原子验证消费者）。
+			seg := kit[len("Func."):]
+			name := strings.FieldsFunc(seg, func(r rune) bool { return r == '(' || r == ' ' || r == '/' || r == ',' })[0]
+			r.State, r.Evidence = funcConsumed(implFiles, comp, name)
+		case strings.Contains(kit, "Options."):
+			// 配置结构字段（IconfontOptions.Sources 等）：消费链 grep
+			// （.Field 命中即消费；字段不存在则无命中=shell，自校验）。
+			seg := kit[strings.Index(kit, "Options.")+len("Options."):]
+			field := strings.FieldsFunc(seg, func(r rune) bool { return r == '(' || r == ' ' || r == '/' || r == ',' })[0]
+			consumed, ev := consumedGrep(implFiles, field)
+			r.State = tri(consumed)
+			r.Evidence = ev
 		case strings.Contains(kit, "Props."):
 			// 提取首段字段名："Props.Children(...)" → Children；"Props.Copyable.text" → Copyable.text 子字段
 			seg := kit[strings.Index(kit, "Props.")+len("Props."):]

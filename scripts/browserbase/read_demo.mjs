@@ -147,7 +147,7 @@ if (profile === 'divider') {
       'borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius',
       'boxShadow', 'opacity', 'display', 'position', 'top', 'right', 'bottom', 'left',
       'transform', 'overflow', 'zIndex', 'gap', 'flexDirection', 'justifyContent', 'alignItems',
-      'whiteSpace', 'wordBreak', 'textOverflow', 'verticalAlign',
+      'whiteSpace', 'wordBreak', 'textOverflow', 'verticalAlign', 'fill',
     ];
     const PSEUDO_PROPS = [
       'content', 'display', 'width', 'height', 'backgroundColor',

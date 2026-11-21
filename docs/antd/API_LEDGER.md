@@ -164,3 +164,16 @@
 | scripts | `scripts/browserbase`（bundle_demo.mjs/read_demo.mjs 新） | 通用打包器（官方 index.md demo 目录解析+四主题）+ 通用读数器（generic 55 项 computed style+伪元素+结构树 / divider 旧契约+card 字段）+ chromium 缓存回退 | 任意组件官方侧数字真值；divider 专用版退役（bundle_divider/entry_divider/read_divider git rm） |
 | kit示例 | `examples/kit/divider`（fp_restyle.go） | 卡感知配对（matchKey +card）+ 豁免按卡名/实例文本挂（marginExempt/titleColorExempt），删全局索引硬编码 | demo 顺序无关（官方序/旧序双跑 red=0/112 行实证）；DIFF-013/014 语义不变 |
 | kit 示例 | `examples/kit/{divider,icon}/testdata` | official_dom_default.json（divider +dark） | 官方侧 DOM 读数真值入 testdata（对账可复跑，零截图） |
+
+## 2026-11-22 修订（Icon v2 重认证轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（icon_props.go） | IconProps **删** ClassName/RegistryName（接口全量切换） | 零消费空壳（C9/C11：className=web CSS 钩子 DIFF-005；RegistryName 死字段）；全仓零引用实证 |
+| kit | `ui/kit`（icon_registry.go） | NewIcon 作用域解析（lookupIconSourceScoped 新内部函数）；SetTwoToneColorGlobal/SetTwoToneColorsGlobal 直赋语义（行为修订） | IconfontOptions.Sources 消费（scriptUrl[] 序 last-wins，旧全局查找越界）；全局色空串清空 bug 修（官方 setTwoToneColor 直赋） |
+| uitest | `uitest/audit`（runner.go） | CaseReport +`Assertions []AssertionEvidence`（逐断言 kind/value/ok/skip） | V2 报告明细必查落地：pass 用例也落证据值（旧报告仅 status 无法核读断言真求值） |
+| uitest | `uitest`（run.go） | waitForPresents 新内部函数；injectHover/injectClick 改等呈现帧（行为修订） | 状态改变注入等 Presents（上屏可观测信号）而非 Frames（构建）——快照新鲜度 flake 根因修（DEV_MODE V13） |
+| uitest | `uitest/fingerprint`（fingerprint.go） | WriteBaseline 自建目录 | 新组件首播种不再因目录缺失红 |
+| scripts | `scripts/spectools`（api_audit.go） | Func./Options. 标注分支 + 多 props 文件主 struct 定位 | 函数型/配置结构型 API 消费链对账；多组件 props 文件（IconProps+IconCardProps）取含主 struct 者 |
+| scripts | `scripts/spectools`（specgen.go） | 骨架键名 tokenDefaults/styleFns（camelCase 修） | 旧 snake_case 产物 schema 校验红 |
+| kit 示例 | `examples/kit/icon` |窗 v2 重写（doc.Page 五件套+fixtures 单源 20+842+API 表 13 行+fp/restyle 车道）；specauto v1 退役 | 第三个 🟩 v2 组件；官方 DOM 对账 20 行 0 红（fp_restyle.go 新，嵌套 span 矩形去重） |

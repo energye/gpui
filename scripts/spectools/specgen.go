@@ -37,9 +37,9 @@ type specV2Skeleton struct {
 	Demos          []DemoRef        `json:"demos"`
 	Selectors      []SelectorMirror `json:"selectors"`
 	Tokens         []TokenField     `json:"tokens"`
-	TokenDefaults  []KV             `json:"token_defaults"`
+	TokenDefaults  []KV             `json:"tokenDefaults"`
 	Unitless       []string         `json:"unitless"`
-	StyleFns       []string         `json:"style_fns"`
+	StyleFns       []string         `json:"styleFns"`
 	Tests          []TestMapRow     `json:"tests"`
 	A11y           []A11yStub       `json:"a11y"`
 	Differences    []struct{}       `json:"differences"`

@@ -1,376 +1,186 @@
-// Command icon is the P6 no-shell Icon example window.
+//----------------------------------------
 //
-// It contains only Icon instances, basic layout containers, static Text and
-// a ScrollView. The official five demos are followed by the full registry.
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+// Icon 示例窗（唯一用户层代码）：应用创建 + doc 标准窗 + 组件使用（fixtures
+// 单源摆盘）+ 审计接线（uitest 通用入口）。验收文件 = spec.json（唯一），
+// 目录只含应用/代码/spec.json（V1：无图片、无产物落盘；审计报告走临时目录）。
+//
+// 窗组成：说明卡 + 官方 5 demo 卡（basic/two-tone/custom/iconfont/scriptUrl，
+// iconfont 网络源以离线 Register 等价=DIFF-001）+ 图标目录扩展卡（848 全量
+// 注册表，官方 icon 总览页形态，IconCard 五态交互）+ 功能 API 表。
+//
+//	go run ./examples/kit/icon                       # 人工看窗
+//	go run ./examples/kit/icon -spec-auto            # headless 审计（JSON）
+//	go run ./examples/kit/icon --audit               # 真窗全自动审计
+//	go run ./examples/kit/icon -fp baseline|check    # 数值指纹基线
+
 package main
 
 import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"image"
 	"os"
 	"path/filepath"
-	"runtime/pprof"
-	"strconv"
-	"strings"
 	"time"
 
-	"github.com/energye/gpui/ui/kit"
-	"github.com/energye/gpui/ui/theme"
-
+	"github.com/energye/gpui/examples/internal/doc"
 	_ "github.com/energye/gpui/render/gpu"
+	"github.com/energye/gpui/ui/input"
+	"github.com/energye/gpui/ui/kit"
+	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
+	"github.com/energye/gpui/uitest"
+	"github.com/energye/gpui/uitest/fingerprint"
 )
 
 const (
-	winW, winH = 1200, 800
-	pad        = 24.0
-	pageW      = 1152.0
-	cardW      = 184.0
-	cardH      = 96.0
-	cols       = 6
+	windowW, windowH = 1200, 800
+	cardW, cardH     = 184.0, 96.0
+	cols             = 6
 )
 
-type rect struct{ x, y, w, h float64 }
+// ---- 卡片标题（与官方 index.zh-CN.md demo 卡同源，stale 即红） ----
 
-func main() {
-	auto := flag.Bool("auto-only", false, "5s gate run, JSON on stdout")
-	specAuto := flag.Bool("spec-auto", false, "headless spec matrix verification (JSON verdict on stdout)")
-	snapshot := flag.String("snapshot", os.Getenv("GPUI_SNAPSHOT"), "save final frame PNG")
-	flag.Parse()
-	if *specAuto {
-		os.Exit(runIconSpecAuto(filepath.Join("examples", "kit", "icon", "spec.json"), os.Stdout))
-	}
+const (
+	cardBasic     = "基本用法"
+	cardTwoTone   = "多色图标"
+	cardCustom    = "自定义图标"
+	cardIconfont  = "使用 iconfont.cn"
+	cardScriptURL = "使用 iconfont.cn 的多个资源"
+	cardCatalog   = "图标目录"
+)
 
-	secs := 0
-	if v := os.Getenv("RUN_SECONDS"); v != "" {
-		if n, err := strconv.Atoi(v); err == nil && n > 0 {
-			secs = n
-		}
-	}
-	if *auto {
-		secs = 5
-	}
-	if *snapshot == "" && *auto {
-		*snapshot = filepath.Join("examples", "kit", "icon", "testdata", "showcase_icon.png")
-	}
-	if *snapshot != "" {
-		_ = os.MkdirAll(filepath.Dir(*snapshot), 0o755)
-	}
+// ---- 实例定位（fixtures 单源，窗渲染与审计共用） ----
 
-	registerCustomSVGs()
-
-	if cpu := os.Getenv("GPUI_CPUPROFILE"); cpu != "" {
-		f, err := os.Create(cpu)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "cpuprofile:", err)
-			os.Exit(1)
-		}
-		if err := pprof.StartCPUProfile(f); err != nil {
-			fmt.Fprintln(os.Stderr, "cpuprofile:", err)
-			os.Exit(1)
-		}
-		defer pprof.StopCPUProfile()
-	}
-	cfg := kit.AppConfig{Name: "kit-icon"}
-	if secs > 0 {
-		cfg.RunFor = time.Duration(secs) * time.Second
-	}
-	cfg.SnapshotPath = *snapshot
-	app := kit.NewApp(cfg)
-	defer app.Close()
-	_, err := app.NewWindow(kit.WindowOptions{
-		Title:       "gpui kit icon — official demos and catalog",
-		Width:       winW,
-		Height:      winH,
-		Decorations: true,
-		Resizable:   true,
-	}, iconPage{static: *auto})
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "icon: window:", err)
-		os.Exit(1)
-	}
-	if err := app.Run(); err != nil {
-		fmt.Fprintln(os.Stderr, "icon: run:", err)
-		os.Exit(1)
-	}
-	if !*auto {
-		fmt.Printf("{\"ability\":\"F1-icon\",\"ok\":true,\"registry\":%d}\n", kit.PrimAntdIconCount())
-		return
-	}
-
-	total := kit.PrimAntdIconCount()
-	suffix := ""
-	if strings.EqualFold(os.Getenv("GPUI_BACKEND"), "go") {
-		suffix = "_go"
-	}
-	base := filepath.Join("examples", "kit", "icon", "testdata", "showcase_icon_base"+suffix+".png")
-	diff, totalPx, seeded, gerr := golden(*snapshot, base, []rect{{0, 0, winW, winH}})
-	ok := total == 848 && (seeded || (gerr == nil && diff == 0))
-	report := map[string]any{
-		"ability": "F1-icon", "ok": ok, "registry": total,
-		"pixel_golden_diff_pct": diff, "pixel_golden_total_px": totalPx,
-		"golden_seeded": seeded, "snapshot": *snapshot,
-	}
-	raw, _ := json.Marshal(report)
-	fmt.Println(string(raw))
-	if !ok {
-		if gerr != nil {
-			fmt.Fprintln(os.Stderr, "golden:", gerr)
-		}
-		os.Exit(1)
-	}
+type iconFixture struct {
+	ID    string // "icon#<全局序>"（TrackedRect 登记名）
+	Card  string
+	Props kit.IconProps
 }
 
-type iconPage struct{ static bool }
+// iconFixtures lists the 20 official-demo instances in build order
+// (官方5 demo 逐例镜像；iconfont/scriptUrl 网络源=离线 Register 等价)。
+func iconFixtures() []iconFixture {
+	all := []iconFixture{
+		// ---- 基本用法（demo/basic.tsx） ----
+		{Card: cardBasic, Props: ic("home", "outlined")},
+		{Card: cardBasic, Props: ic("setting", "filled")},
+		{Card: cardBasic, Props: ic("smile", "outlined")},
+		{Card: cardBasic, Props: icSpin("sync")},
+		{Card: cardBasic, Props: icRotate("smile", 180)},
+		{Card: cardBasic, Props: ic("loading", "outlined")},
+		// ---- 多色图标（demo/two-tone.tsx） ----
+		{Card: cardTwoTone, Props: ic("smile", "twotone")},
+		{Card: cardTwoTone, Props: icTwoTone("heart", "#eb2f96")},
+		{Card: cardTwoTone, Props: icTwoTone("check-circle", "#52c41a")},
+		// ---- 自定义图标（demo/custom.tsx） ----
+		{Card: cardCustom, Props: icCustomColor("custom-heart", "#ff69b4")},
+		{Card: cardCustom, Props: icCustomSize("custom-panda", 32)},
+		{Card: cardCustom, Props: icCustom("home")},
+		{Card: cardCustom, Props: ic("home", "outlined")},
+		// ---- 使用 iconfont.cn（demo/iconfont.tsx，离线源 DIFF-001） ----
+		{Card: cardIconfont, Props: iconFont("f1-s1", "icon-tuichu")},
+		{Card: cardIconfont, Props: icColor(iconFont("f1-s1", "icon-facebook"), "#1877F2")},
+		{Card: cardIconfont, Props: iconFont("f1-s1", "icon-twitter")},
+		// ---- 使用 iconfont.cn 的多个资源（demo/scriptUrl.tsx，后源覆盖） ----
+		{Card: cardScriptURL, Props: iconFont("f1-s1", "icon-javascript")},
+		{Card: cardScriptURL, Props: iconFont("f1-s1", "icon-java")},
+		{Card: cardScriptURL, Props: iconFont("f1-s2", "icon-shoppingcart")},
+		{Card: cardScriptURL, Props: iconFont("f1-s2", "icon-python")},
+	}
+	for i := range all {
+		all[i].ID = fmt.Sprintf("icon#%d", i)
+	}
+	return all
+}
 
-func (pg iconPage) Build(ctx kit.BuildContext) kit.Widget {
-	t := ctx.Theme()
-	items := make([]kit.Widget, 0, 1024)
+type catalogFixture struct {
+	ID      string // "card#<全局序>"
+	Group   string
+	Name    string
+	Variant string
+	Label   string
+}
 
-	title := func(s string) kit.Widget {
-		return kit.Text(s, kit.TextSize(15), kit.TextColor(t.ColorTextHeading))
-	}
-	desc := func(s string) kit.Widget {
-		return kit.Text(s, kit.TextSize(11), kit.TextColor(t.ColorTextSecondary))
-	}
-	section := func(name, text string, demo kit.Widget) kit.Widget {
-		return kit.ColumnSpacing(6, title(name), desc(text), demo)
-	}
-	icon := func(name, variant string, size float64) kit.Widget {
-		p := kit.DefaultIconProps(name)
-		p.Variant = variant
-		if size > 0 {
-			p.Size, p.SizeSet = size, true
-		}
-		return kit.Icon(p)
-	}
-	row := func(children ...kit.Widget) kit.Widget {
-		return kit.RowSpacing(10, children...)
-	}
-
-	items = append(items,
-		title("图标 Icon"),
-		desc("语义化的矢量图形。官方 demo 按文档顺序展示；下方是全量注册表目录。"),
-		section("基本用法", "HomeOutlined / SettingFilled / SmileOutlined / SyncOutlined spin / SmileOutlined rotate=180 / LoadingOutlined。",
-			row(
-				icon("home", "outlined", 0),
-				icon("setting", "filled", 0),
-				icon("smile", "outlined", 0),
-				func() kit.Widget {
-					p := kit.DefaultIconProps("sync")
-					p.Variant = "outlined"
-					p.Spin = !pg.static
-					return kit.Icon(p)
-				}(),
-				func() kit.Widget {
-					p := kit.DefaultIconProps("smile")
-					p.Variant = "outlined"
-					p.Rotate = 180
-					return kit.Icon(p)
-				}(),
-				icon("loading", "outlined", 0),
-			)),
-		section("多色图标", "SmileTwoTone / HeartTwoTone #eb2f96 / CheckCircleTwoTone #52c41a。",
-			row(
-				icon("smile", "twotone", 0),
-				func() kit.Widget {
-					p := kit.DefaultIconProps("heart")
-					p.Variant = "twotone"
-					p.TwoTonePrimary, p.TwoToneSet = "#eb2f96", true
-					return kit.Icon(p)
-				}(),
-				func() kit.Widget {
-					p := kit.DefaultIconProps("check-circle")
-					p.Variant = "twotone"
-					p.TwoTonePrimary, p.TwoToneSet = "#52c41a", true
-					return kit.Icon(p)
-				}(),
-			)),
-		section("自定义图标", "自定义 HeartIcon / PandaIcon / component=HomeOutlined / HomeOutlined。",
-			row(
-				func() kit.Widget {
-					p := kit.DefaultIconProps("custom-heart")
-					p.CustomPainter, p.CustomPainterID = "custom-heart", "custom-heart"
-					p.Color, p.ColorSet = "#ff69b4", true
-					return kit.Icon(p)
-				}(),
-				func() kit.Widget {
-					p := kit.DefaultIconProps("custom-panda")
-					p.CustomPainter, p.CustomPainterID = "custom-panda", "custom-panda"
-					p.Size, p.SizeSet = 32, true
-					return kit.Icon(p)
-				}(),
-				func() kit.Widget {
-					p := kit.DefaultIconProps("home")
-					p.Variant = "outlined"
-					p.CustomPainter, p.CustomPainterID = "home", "home"
-					return kit.Icon(p)
-				}(),
-				icon("home", "outlined", 0),
-			)),
-		section("使用 iconfont.cn", "离线 iconfont 族：icon-tuichu / icon-facebook #1877F2 / icon-twitter。",
-			row(
-				func() kit.Widget {
-					p := iconFont("f1-s1", "icon-tuichu")
-					return kit.Icon(p)
-				}(),
-				func() kit.Widget {
-					p := iconFont("f1-s1", "icon-facebook")
-					p.Color, p.ColorSet = "#1877F2", true
-					return kit.Icon(p)
-				}(),
-				func() kit.Widget {
-					p := iconFont("f1-s1", "icon-twitter")
-					return kit.Icon(p)
-				}(),
-			)),
-		section("使用 iconfont.cn 的多个资源", "多源注册，后源覆盖同名类型：javascript / java / shoppingcart / python。",
-			row(
-				func() kit.Widget { return kit.Icon(iconFont("f1-s1", "icon-javascript")) }(),
-				func() kit.Widget { return kit.Icon(iconFont("f1-s1", "icon-java")) }(),
-				func() kit.Widget { return kit.Icon(iconFont("f1-s2", "icon-shoppingcart")) }(),
-				func() kit.Widget { return kit.Icon(iconFont("f1-s2", "icon-python")) }(),
-			)),
-		kit.SizedBox(0, 10, title("图标列表")),
-		desc(fmt.Sprintf("注册表 %d 个图标；按官方分类顺序全部直接入页，窗口滚动查看。", kit.PrimAntdIconCount())),
-	)
-
-	for _, group := range catalogGroups() {
-		items = append(items, kit.SizedBox(0, 10,
-			kit.Text(group.name, kit.TextSize(13), kit.TextColor(t.ColorTextHeading))))
-		for i := 0; i < len(group.icons); i += cols {
-			end := i + cols
-			if end > len(group.icons) {
-				end = len(group.icons)
+// catalogFixtures lists all 848 registry icons in official category order
+// (官方 icon 总览页目录；categories.go 分组数据)。
+func catalogFixtures() []catalogFixture {
+	var out []catalogFixture
+	for _, g := range catalogGroups() {
+		for _, ic := range g.icons {
+			label := ic.name
+			if len(label) > 22 {
+				label = label[:21] + "…"
 			}
-			cards := make([]kit.Widget, 0, end-i)
-			for _, ic := range group.icons[i:end] {
-				cards = append(cards, iconCard(ic, t))
-			}
-			items = append(items, kit.RowSpacing(8, cards...))
+			out = append(out, catalogFixture{Group: g.name, Name: ic.name, Variant: ic.theme, Label: label})
 		}
 	}
-
-	return kit.Padding(kit.EdgeInsetsAll(pad),
-		kit.ScrollView(kit.ColumnSpacing(14, items...)))
-}
-
-type catalogIcon struct {
-	name, theme string
-}
-
-type catalogGroup struct {
-	name  string
-	icons []catalogIcon
-}
-
-func catalogGroups() []catalogGroup {
-	byNameTheme := map[string]map[string]catalogIcon{}
-	var bases []string
-	for i := 0; i < kit.PrimAntdIconCount(); i++ {
-		key, name, themeName, ok := kit.PrimAntdIconEntry(i)
-		if !ok {
-			continue
-		}
-		suffix := map[string]string{"outlined": "Outlined", "filled": "Filled", "twotone": "TwoTone"}[themeName]
-		if suffix == "" || !strings.HasSuffix(key, suffix) {
-			continue
-		}
-		base := strings.TrimSuffix(key, suffix)
-		if _, exists := byNameTheme[base]; !exists {
-			byNameTheme[base] = map[string]catalogIcon{}
-			bases = append(bases, base)
-		}
-		byNameTheme[base][themeName] = catalogIcon{name: name, theme: themeName}
-	}
-
-	groups := []catalogGroup{
-		{"方向性图标", iconsForBases(catDirection, byNameTheme)},
-		{"提示建议性图标", iconsForBases(catSuggestion, byNameTheme)},
-		{"编辑类图标", iconsForBases(catEditor, byNameTheme)},
-		{"数据类图标", iconsForBases(catData, byNameTheme)},
-		{"品牌和标识", iconsForBases(catLogo, byNameTheme)},
-	}
-	covered := map[string]bool{}
-	// covered 以注册表基名（PascalCase）为键：命名分组的 bases 与 rest 组的
-	// 枚举键必须同一口径。旧实现存 kebab 名（ic.name）却按基名查询，永远
-	// 查不中 → rest 组把命名分组的图标全部重复编入（331 张重复卡）。
-	for _, base := range catDirection {
-		covered[base] = true
-	}
-	for _, base := range catSuggestion {
-		covered[base] = true
-	}
-	for _, base := range catEditor {
-		covered[base] = true
-	}
-	for _, base := range catData {
-		covered[base] = true
-	}
-	for _, base := range catLogo {
-		covered[base] = true
-	}
-	ignore := map[string]bool{"CopyrightCircle": true, "DollarCircle": true}
-	var rest []catalogIcon
-	for _, base := range bases {
-		if covered[base] || ignore[base] {
-			continue
-		}
-		for _, th := range []string{"outlined", "filled", "twotone"} {
-			if ic, ok := byNameTheme[base][th]; ok {
-				rest = append(rest, ic)
-			}
-		}
-	}
-	return append(groups, catalogGroup{"网站通用图标", rest})
-}
-
-func iconsForBases(bases []string, byNameTheme map[string]map[string]catalogIcon) []catalogIcon {
-	var out []catalogIcon
-	for _, base := range bases {
-		if base == "CopyrightCircle" || base == "DollarCircle" {
-			continue
-		}
-		for _, th := range []string{"outlined", "filled", "twotone"} {
-			if ic, ok := byNameTheme[base][th]; ok {
-				out = append(out, ic)
-			}
-		}
+	for i := range out {
+		out[i].ID = fmt.Sprintf("card#%d", i)
 	}
 	return out
 }
 
-func antdEntry(i int) (name, themeName string, ok bool) {
-	key, name, themeName, valid := kit.PrimAntdIconEntry(i)
-	if !valid {
-		return "", "", false
-	}
-	_ = key
-	return name, themeName, true
+// ---- props 速记（每例一组，与官方 demo 参数逐项对应） ----
+
+func ic(name, variant string) kit.IconProps {
+	p := kit.DefaultIconProps(name)
+	p.Variant = variant
+	return p
+}
+func icSpin(name string) kit.IconProps {
+	p := ic(name, "outlined")
+	p.Spin = true
+	return p
+}
+func icRotate(name string, deg float64) kit.IconProps {
+	p := ic(name, "outlined")
+	p.Rotate = deg
+	return p
+}
+func icTwoTone(name, primary string) kit.IconProps {
+	p := ic(name, "twotone")
+	p.TwoTonePrimary, p.TwoToneSet = primary, true
+	return p
+}
+func icColor(p kit.IconProps, color string) kit.IconProps {
+	p.Color, p.ColorSet = color, true
+	return p
+}
+func icCustomColor(key, color string) kit.IconProps {
+	p := kit.DefaultIconProps(key)
+	p.CustomPainter, p.CustomPainterID = key, key
+	return icColor(p, color)
+}
+func icCustomSize(key string, size float64) kit.IconProps {
+	p := kit.DefaultIconProps(key)
+	p.CustomPainter, p.CustomPainterID = key, key
+	p.Size, p.SizeSet = size, true
+	return p
+}
+func icCustom(painterKey string) kit.IconProps {
+	p := kit.DefaultIconProps("home")
+	p.Variant = "outlined"
+	p.CustomPainter, p.CustomPainterID = painterKey, painterKey
+	return p
 }
 
-func iconCard(ic catalogIcon, t theme.Tokens) kit.Widget {
-	label := ic.name
-	if len(label) > 22 {
-		label = label[:21] + "…"
-	}
-	_ = t
-	// 官方 icon 总览页交互（hover 高亮 / 点击回调）在组件层实现；
-	// 示例只传演示数据。
-	return kit.IconCard(kit.IconCardProps{
-		Name:    ic.name,
-		Variant: ic.theme,
-		Label:   label,
-		Size:    32,
-		CardW:   cardW,
-		CardH:   cardH,
-		OnClick: func(name string) {
-			fmt.Printf("icon click: %s\n", name)
-		},
-	})
-}
+// 真窗交互证据（audit fact 通道）：目录卡点击计数/末次名由 OnClick 写入。
+var (
+	demoCardClicks int
+	demoCardLast   string
+)
 
+// iconFont 离线 iconfont 族（官方 createFromIconfontCN 等价，DIFF-001）：
+// 多源注册，后源覆盖同名类型（scriptUrl[] 序语义）。
 func iconFont(sourceID, typeName string) kit.IconProps {
 	fam := kit.CreateFromIconfont(kit.IconfontOptions{Sources: []string{"f1-s1", "f1-s2"}})
 	switch typeName {
@@ -393,6 +203,7 @@ func iconFont(sourceID, typeName string) kit.IconProps {
 	return fam.NewIcon(typeName)
 }
 
+// registerCustomSVGs 注册官方 custom demo 的 heart/panda SVG（真源路径）。
 func registerCustomSVGs() {
 	kit.PrimRegisterCustomSVG(kit.PrimCustomSVGEntry{
 		Key: "custom-heart", W: 1024, H: 1024,
@@ -417,58 +228,317 @@ func registerCustomSVGs() {
 	})
 }
 
-func golden(cur, base string, rects []rect) (float64, int64, bool, error) {
-	if _, err := os.Stat(base); err != nil {
-		if os.Getenv("GPUI_ACCEPT_GOLDEN") != "1" {
-			return 100, 0, false, fmt.Errorf("baseline missing: %s", base)
-		}
-		data, err := os.ReadFile(cur)
-		if err != nil {
-			return 100, 0, false, err
-		}
-		if err := os.WriteFile(base, data, 0o644); err != nil {
-			return 100, 0, false, err
-		}
-		return 0, 0, true, nil
+// ---- 组件公开 API 读数（审计 Facts 面） ----
+
+func iconFacts(tokens theme.Tokens, p kit.IconProps) map[string]any {
+	ctx := kit.ScopeCtxWithTheme(kit.DefaultScopeCtx(), tokens)
+	spec := kit.ResolveIconSpec(ctx, p)
+	res := kit.ResolveIcon(tokens, p)
+	secondaryDerived := false
+	if res.TwoTone && !res.HasSecond {
+		sec := kit.IconSecondaryForMain(res.Main)
+		secondaryDerived = sec.A > 0 && sec != res.Main
+	} else if res.HasSecond {
+		secondaryDerived = true
 	}
-	return comparePNG(base, cur, rects)
+	return map[string]any{
+		"known":              spec.Known,
+		"size":               spec.Size,
+		"angle":              spec.Rotate,
+		"spin":               spec.Spin,
+		"spin_phase_advance": spec.Spin && kit.IconPhaseAfter(0, 0.25) > 0,
+		"two_tone":           spec.TwoTone,
+		"color":              spec.Color,
+		"secondary_derived":  secondaryDerived,
+		"custom_painter":     spec.CustomKey != "",
+		"painter_key":        spec.CustomKey,
+	}
 }
 
-func loadImage(path string) image.Image {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil
-	}
-	defer f.Close()
-	img, _, err := image.Decode(f)
-	if err != nil {
-		return nil
-	}
-	return img
+// twoToneGlobalProbe 逻辑探针：官方 setTwoToneColor/getTwoToneColor 往返
+// （直赋语义，空串清空）。瞬时置位即复位（registry 互斥锁保护；像素用例
+// 只打显式色实例，不受全局瞬时态影响）。
+func twoToneGlobalProbe() string {
+	kit.SetTwoToneColorGlobal("#eb2f96")
+	v := kit.GetTwoToneColorGlobal()
+	kit.SetTwoToneColorGlobal("")
+	return v
 }
 
-func comparePNG(basePath, curPath string, rects []rect) (float64, int64, bool, error) {
-	a, b := loadImage(basePath), loadImage(curPath)
-	if a == nil || b == nil {
-		return 100, 0, false, fmt.Errorf("load image")
+func namespacedFacts(tokens theme.Tokens) map[string]any {
+	out := map[string]any{}
+	for i, f := range iconFixtures() {
+		for k, v := range iconFacts(tokens, f.Props) {
+			out[fmt.Sprintf("icon#%d.%s", i, k)] = v
+		}
 	}
-	var diffPx, allPx int64
-	for _, rc := range rects {
-		for y := int(rc.y); y < int(rc.y+rc.h) && y < a.Bounds().Dy(); y++ {
-			for x := int(rc.x); x < int(rc.x+rc.w) && x < a.Bounds().Dx(); x++ {
-				ar, ag, ab, _ := a.At(x, y).RGBA()
-				br, bg, bb, _ := b.At(x, y).RGBA()
-				allPx++
-				if ar != br || ag != bg || ab != bb {
-					diffPx++
-				}
+	for i, c := range catalogFixtures() {
+		out[fmt.Sprintf("card#%d.name", i)] = c.Name
+		out[fmt.Sprintf("card#%d.variant", i)] = c.Variant
+	}
+	out["demo.two_tone_global_probe"] = theme.Hex(twoToneGlobalProbe()) // 类型化 Color（expect "#…" 解析为 Color 对账）
+	out["demo.two_tone_global"] = kit.GetTwoToneColorGlobal()
+	return out
+}
+
+// ---- 审计 Controller（uitest 消费面） ----
+
+// headless 控制器：Facts 走组件公开 API，无注入。
+type headlessController struct{ tokens theme.Tokens }
+
+func (c headlessController) Facts() map[string]any {
+	out := namespacedFacts(c.tokens)
+	out["demo.card_clicks"] = 0.0
+	out["demo.card_last"] = ""
+	return out
+}
+func (c headlessController) ScrollY() float64                 { return 0 }
+func (c headlessController) InjectPointer(input.PointerEvent) {}
+func (c headlessController) InjectKey(input.KeyEvent)         {}
+
+// real 控制器：活窗注入 + 滚动真值 + 交互证据。
+type realController struct{ win *kit.Window }
+
+func (c realController) Facts() map[string]any {
+	out := namespacedFacts(theme.DefaultTokens())
+	out["demo.card_clicks"] = float64(demoCardClicks)
+	out["demo.card_last"] = demoCardLast
+	return out
+}
+func (c realController) ScrollY() float64                    { return c.win.PageScrollY() }
+func (c realController) InjectPointer(ev input.PointerEvent) { c.win.InjectPointer(ev) }
+func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(ev) }
+
+// ---- 窗与 meta（应用创建 + 组件使用） ----
+
+type iconPage struct{ static bool } // static=fp 基线变体（spin 冻结，相位确定性）
+
+func (pg iconPage) Build(ctx kit.BuildContext) kit.Widget {
+	return doc.Page(iconMeta(pg.static))
+}
+
+func fixtureInstances(card string) []iconFixture {
+	var out []iconFixture
+	for _, f := range iconFixtures() {
+		if f.Card == card {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+func iconMeta(static bool) doc.Meta {
+	return doc.Meta{
+		ID:    "icon",
+		Title: "Icon 图标",
+		What: []string{
+			"语义化的矢量图形（对齐 antd Icon / @ant-design/icons 6.x）",
+			"三种主题：outlined/filled/twotone；spin 旋转动画（1s/圈 linear）、rotate 静态角度、size/color 类型化直出",
+			"自定义图标 component（离线 SVG 注册）；createFromIconfontCN 离线多源（后源覆盖同名，DIFF-001 网络加载平台边界）",
+			"双色默认主色=theme colorPrimary，次要色=generate(primary)[0] 派生；setTwoToneColor 全局链",
+			"图标目录：842 目录图标（全量注册表 848，CopyrightCircle/DollarCircle 不入目录；官方 icon 总览页形态，IconCard 五态交互）",
+		},
+		Demos: []doc.Demo{
+			{Title: cardBasic, Note: "官方 basic：HomeOutlined / SettingFilled / SmileOutlined / SyncOutlined spin / SmileOutlined rotate=180 / LoadingOutlined。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return demoRow(cardBasic, static)
+			}},
+			{Title: cardTwoTone, Note: "官方 two-tone：SmileTwoTone 默认色 / HeartTwoTone #eb2f96 / CheckCircleTwoTone #52c41a。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return demoRow(cardTwoTone, static)
+			}},
+			{Title: cardCustom, Note: "官方 custom：自定义 HeartIcon(hotpink) / PandaIcon(32px) / component=HomeOutlined / HomeOutlined。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return demoRow(cardCustom, static)
+			}},
+			{Title: cardIconfont, Note: "官方 iconfont：createFromIconfontCN 单源 type 解析（离线 Register 等价，DIFF-001）。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return demoRow(cardIconfont, static)
+			}},
+			{Title: cardScriptURL, Note: "官方 scriptUrl：多源注册，后源覆盖同名类型（javascript/java/shoppingcart/python）。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return demoRow(cardScriptURL, static)
+			}},
+			{Title: cardCatalog, Note: "842 目录图标（注册表 848，官方分类顺序，IconCard 五态交互，滚动查看）。", Build: catalogBuild},
+		},
+		API: iconAPITable(),
+	}
+}
+
+// demoRow 摆一个官方 demo 卡的 tracked 实例（官方 Space 横排）。
+func demoRow(card string, static bool) kit.Widget {
+	fx := fixtureInstances(card)
+	items := make([]kit.Widget, 0, len(fx))
+	for _, f := range fx {
+		p := f.Props
+		if static {
+			p.Spin = false // fp 基线确定性（spin 动效由 G-17 审计逐帧差断言）
+		}
+		items = append(items, kit.TrackedRect(f.ID, kit.Icon(p)))
+	}
+	return kit.RowSpacing(10, items...)
+}
+
+// catalogBuild 目录卡摆盘（分组标题 + 6 列网格，fixtures 单源 ID）。
+func catalogBuild(ctx kit.BuildContext) kit.Widget {
+	t := ctx.Theme()
+	fx := catalogFixtures()
+	var sections []kit.Widget
+	group := ""
+	var row []kit.Widget
+	flush := func() {
+		if len(row) > 0 {
+			sections = append(sections, kit.RowSpacing(8, row...))
+			row = nil
+		}
+	}
+	for i, c := range fx {
+		if c.Group != group {
+			flush()
+			group = c.Group
+			sections = append(sections, kit.Text(group, kit.TextSize(13), kit.TextColor(t.ColorTextHeading)))
+		}
+		row = append(row, kit.TrackedRect(c.ID, kit.IconCard(kit.IconCardProps{
+			Name:    c.Name,
+			Variant: c.Variant,
+			Label:   c.Label,
+			Size:    32,
+			CardW:   cardW,
+			CardH:   cardH,
+			OnClick: func(name string) {
+				demoCardClicks++
+				demoCardLast = name
+			},
+		})))
+		if len(row) == cols || i == len(fx)-1 {
+			flush()
+		}
+	}
+	flush()
+	return kit.ColumnSpacing(8, sections...)
+}
+
+// ---- 入口 ----
+
+func main() {
+	specAuto := flag.Bool("spec-auto", false, "headless audit verification (JSON verdict on stdout)")
+	auditReal := flag.Bool("audit", false, "real-window audit: injections+scroll+frames on the live window (report JSON)")
+	fpMode := flag.String("fp", "", "fingerprint lane (DEV_MODE §10.1 回归基线): \"baseline\"=capture, \"check\"=numeric diff")
+	flag.Parse()
+	specPath := filepath.Join("examples", "kit", "icon", "spec.json")
+
+	registerCustomSVGs()
+
+	if *fpMode != "" {
+		const fpPath = "examples/kit/icon/testdata/spec_golden/icon_frame.json"
+		switch *fpMode {
+		case "baseline", "check":
+			fpRunIcon(*fpMode, fpPath)
+			return
+		case "restyle":
+			// 官方↔我方计算样式对账（官方 JSON 由 spectools styletruth 产出）
+			off := os.Getenv("GPUI_OFFICIAL_JSON")
+			if off == "" {
+				fmt.Fprintln(os.Stderr, "-fp restyle: GPUI_OFFICIAL_JSON=<path> required")
+				os.Exit(2)
 			}
+			fpRestyle(off)
+			return
+		default:
+			fmt.Fprintln(os.Stderr, "-fp: want baseline|check")
+			os.Exit(2)
 		}
 	}
-	if allPx == 0 {
-		return 100, 0, false, fmt.Errorf("no comparison pixels")
+
+	if *specAuto {
+		os.Exit(uitest.RunHeadless(headlessController{tokens: theme.DefaultTokens()},
+			func() (rendering.RenderObject, func()) {
+				return kit.HeadlessTree(iconPage{}, windowW, windowH)
+			}, specPath, os.Stdout))
 	}
-	return float64(diffPx) / float64(allPx) * 100, allPx, false, nil
+
+	cfg := kit.AppConfig{Name: "kit-icon"}
+	app := kit.NewApp(cfg)
+	defer app.Close()
+	win, err := app.NewWindow(kit.WindowOptions{
+		Title:       "gpui kit icon — 5 official demos + 842 catalog + API 表",
+		Width:       windowW,
+		Height:      windowH,
+		Decorations: true,
+		Resizable:   true,
+	}, iconPage{})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "icon: window:", err)
+		os.Exit(1)
+	}
+
+	reportPath := ""
+	if *auditReal {
+		// 审计报告只走临时目录（示例目录不留任何产物；报告随 stdout 全量打印）
+		if d, err := os.MkdirTemp("", "gpui-icon-audit"); err == nil {
+			reportPath = filepath.Join(d, "audit_report.json")
+		} else {
+			reportPath = filepath.Join(os.TempDir(), "audit_report.json")
+		}
+		go func() {
+			for i := 0; i < 100; i++ {
+				if win.RootNode() != nil && win.FrameStats().Frames >= 1 {
+					break
+				}
+				time.Sleep(100 * time.Millisecond)
+			}
+			rep, err := uitest.RunReal(win, realController{win: win}, specPath, reportPath)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "audit:", err)
+				os.Exit(2)
+			}
+			fmt.Printf("real-window audit: pass=%v failed=%d skipped=%d warn=%d report=%s\n",
+				rep.Pass, rep.Failed, rep.Skipped, rep.Warn, reportPath)
+			app.Quit()
+		}()
+	}
+
+	if err := app.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "icon: run:", err)
+		os.Exit(1)
+	}
+
+	if *auditReal {
+		raw, err := os.ReadFile(reportPath)
+		if err != nil {
+			os.Exit(2)
+		}
+		fmt.Println(string(raw))
+		var rep struct {
+			Pass   bool `json:"pass"`
+			Failed int  `json:"failed"`
+		}
+		if json.Unmarshal(raw, &rep) != nil || !rep.Pass {
+			os.Exit(1)
+		}
+		return
+	}
+	raw, _ := json.Marshal(map[string]any{"ability": "F1-icon", "ok": true, "demos": 5, "registry": kit.PrimAntdIconCount(), "spec": "v2"})
+	fmt.Println(string(raw))
 }
 
-var _ = strings.TrimSpace
+// ---- 指纹基线车道（DEV_MODE §10.1，通用 Lane 见 uitest/fingerprint） ----
+
+func fpRunIcon(mode, fpPath string) {
+	cfg := kit.AppConfig{Name: "kit-icon-fp"}
+	app := kit.NewApp(cfg)
+	defer app.Close()
+	win, err := app.NewWindow(kit.WindowOptions{
+		Title:       "gpui kit icon — fingerprint",
+		Width:       windowW,
+		Height:      windowH,
+		Decorations: true,
+		Resizable:   false,
+	}, iconPage{static: true})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "icon fp: window:", err)
+		os.Exit(1)
+	}
+	go func() {
+		os.Exit(fingerprint.Lane(win, mode, fpPath))
+	}()
+	if err := app.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "icon fp: run:", err)
+		os.Exit(1)
+	}
+}

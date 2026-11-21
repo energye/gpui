@@ -37,15 +37,18 @@ func TestIcon_PRD_Render(t *testing.T) {
 	if off.CustomPainter == "" {
 		t.Fatalf("iconfont type must map to painter")
 	}
-	// ICO-14 multi source: last wins; same-source second register
-	// must not drop the earlier key (window font+dup share s1).
-	fam.Register("s1", "icon-dup", "check")
-	fam.Register("s2", "icon-dup", "close")
-	dup := fam.NewIcon("icon-dup")
+	// ICO-14 multi source: last declared wins (scriptUrl[] order semantics);
+	// same-source second register must not drop the earlier key. Family must
+	// declare both sources — scoped resolution (Sources 消费修复 2026-11-22，
+	// 旧实现 Sources 死字段、全局查找越界解析他源字形)。
+	mfam := CreateFromIconfont(IconfontOptions{Sources: []string{"s1", "s2"}})
+	mfam.Register("s1", "icon-dup", "check")
+	mfam.Register("s2", "icon-dup", "close")
+	dup := mfam.NewIcon("icon-dup")
 	if dup.CustomPainter != "close" {
 		t.Fatalf("multi source last must win, got %q", dup.CustomPainter)
 	}
-	if again := fam.NewIcon("icon-example"); again.CustomPainter != "check" {
+	if again := mfam.NewIcon("icon-example"); again.CustomPainter != "check" {
 		t.Fatalf("same-source merge dropped icon-example, got %q", again.CustomPainter)
 	}
 	// Built-in registry covers all 24 P0 names.

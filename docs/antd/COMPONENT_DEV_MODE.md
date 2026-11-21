@@ -334,6 +334,7 @@ click（按下→按住帧→抬起，与真实点击同构）/ typeText / key /
 ### 呈现/合成（2026-11-21 K2 残影家族轮增补，来源：divider 五症状+上游 06 §3/§7）
 - **V11 模板自包含**：使用 `template` 的用例 `when` 必须留空——同时写 `when.click`+`template` 会双重点击（toggle 切两次状态错位，上游试点实测）。
 - **V12 通道序钉死**：绝对色断言的通道序（BGRA→RGBA）必须在执行器单测里钉死——通道颠倒时"变化量"判据无感，绝对色断言才暴露（上游 #BAE0FF→#FFE0BA 实测）。
+- **V13 状态改变注入等呈现帧**：hover/click 等状态改变注入后必须等 Presents（上屏）而非 Frames（构建）——快照读合成面，构建帧≠上屏帧，等构建帧会偶发读到注入前帧（icon hover colorRatio=0 flake 根因，2026-11-22 证据明细暴露；waitForPresents）。静态无损伤等待（settled）仍用帧数+尽力呈现追平，防零损伤窗超时。
 - **L6 1px 边框断言必须走 borderColor 扫描线**：frac 带采样会被整数截断与设备像素对齐位移剪掉 crisp 行（divider API 表格线教训）。
 - **L7 层偏移/滚动偏移按物理像素取整**：分数偏移把已对齐的描边/字形挪小数余量→AA 半覆盖糊化（表格线 234/241 vs 217 实测；Flutter snapOffsetToPixel）。
 - **L8 垂直视口水平偏移恒 0**：水平 pan 的 dx 不得驱动 scrollX（内容整列拖出视口=贴边残留，Flutter 垂直 ScrollView 语义）。
