@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-22 Badge 闭环后）：Divider/Typography/Icon/Tag/Badge 五家 🟩 ×四主题全绿（五窗默认车道全绿 + Badge 四主题 8/8 + 官方对账 612 行 0 红 + api-audit 5/5）。**下一项 = F1 Avatar（波次顺序）**；存量重认证批次余 15 窗 f0-*/G 大件 + 15 组件。
+> 当前态（2026-11-22 Avatar 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar 六家 🟩 ×四主题全绿（六窗默认车道全绿 + 官方对账 663 行 0 红 + api-audit 6/6）。**下一项 = F1 Card（波次顺序）**；存量重认证批次余 15 窗 f0-*/G 大件 + 14 组件。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -51,7 +51,7 @@
 | F1 | Divider | `divider_` | `examples/kit/divider/` | 🟩已绿（自动验收齐：spec v2+双车道 failed=0+api-audit red=0+数值指纹基线对账绿——官方↔我方 DOM 读数对账 112 行 0 红, §10.1 首个全链实例） | 517cd388（试点）/ e7ad9819（合规复查）/ c45e562f（标绿） | **v2 试点重认证（2026-11-21，DEV_MODE Step 8）**：spec v2 三块（六源镜像 api12/语义官方名 root·rail·content/29 选择器全量/5 token/14 官方用例映射 + 对标卡 + 用例块 11 分区 27 用例）+ 窗翻新五件 + fixtures 单源表 33 实例 + 漂移守卫 + 单文件收敛。**双车道终态（2026-11-21 深夜）**：headless 27 用例 24 过+3 显式真窗跳过（pass=true）；**真窗 27 用例 failed=0 全绿**（K1 快照通道修复后回绿：骑线 inkBand 垂直居中实证/滚轮往返位移 9.853 实证/API 表滚动可达；此前 1 诚实红系 K1 阻塞）。本轮引擎修复同步落地：文本行盒语义 CSS/Flutter 对齐（墨迹骑线居中）+ 字重链装族（500→Noto Medium 真切/600+→真切 Bold）。机器面：uitest 通用入口 + kit.Window 注入面 + ScrollToRect + inkBand 新原语 + colorDelta 上限语义修正。G-03/04/05/06/09 展示组件不适用已按 SKIP 纪律记档；**遗留：数值指纹基线自动生成（Step 8.5 工单，标绿前置）、dark/compact seed 派生（独立轮）、apiRows 机器断言** |
 | F1 | Tag | `tag_` | `examples/kit/tag/` | 🟩已绿（自动验收齐：spec v2+四主题双车道 failed=0+api-audit red=0（23 implemented+5 diff）+指纹四主题 Δ=0+官方 DOM 对账 355 行 0 红——第四个 🟩 v2 组件，Tag/CheckableTag/CheckableTagGroup 全家族） | 本批提交 | **v2 新组件七步闭环（2026-11-22）**：spec v2（api 28=官方 22 镜像+6 文档扩展；33 用例 13 分区；DIFF-001..005）+ 组件五段（variant×color×disabled 全矩阵 resolve+close 动画+完全受控 checkable+单/多选 Group）+ doc.Page 窗（11 官方 demo 卡，draggable C12 挂账）+ 性能达标（mount 6.8ms/批量 2.5ms/单实例 0.057ms）；**轮内修复 4 个引擎/工具洞**：viewport 祖先刷新重建→持久化（renderChildUpdater）、受控 props 不流→DidUpdateWidget(old,new)、WaitFor 解析只认 frames:30→通用 frames:N+ms:N、Window.Rebuild 宿主控制动词；详见轮次记录 |
 | F1 | Badge | `badge_` | `examples/kit/badge/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0+官方 DOM 对账 125 行 0 红——第五个 🟩，Badge+Ribbon） | 本批提交 | **v2 新组件（2026-11-22）**：count/dot/status/colorful 四形态×预设/自定义色（CSS 全色语法 hex/rgb/hsl/hwb）×medium/small+封顶 overflow+showZero+processing 脉冲动画（1.2s）+Ribbon 缎带折角；theme +ParseCSSColor；kit +Interactive widget 原语；包裹件白名单占位 DIFF-004（组合窗另案）；性能 mount 5.2ms/批量 1.5ms；详见轮次记录 |
-| F1 | Avatar | `avatar_` | `examples/kit/avatar/` | ⬜未开 | — | 组popover走D类 |
+| F1 | Avatar | `avatar_` | `examples/kit/avatar/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0+官方 DOM 对账 51 行 0 红——第六个 🟩，Avatar+Group） | 本批提交 | **v2 新组件（2026-11-22）**：shape×size（含自定义数值）×icon/text 形态+文本自适应缩放+Styles 覆盖+Group 重叠-maxCount；fixtures 精确镜像官方 basic10/type5/dynamic/responsive；src 图像窗演示挂账 DIFF-006（禁图资产，SrcBuf 能力已建）+onError 回退链；responsive 断点 DIFF-007；Group maxPopover 待 F4；性能 mount 3.7ms；详见轮次记录 |
 | F1 | Card | `card_` | `examples/kit/card/` | ⬜未开 | — | — |
 | F1 | Empty | `empty_` | `examples/kit/empty/` | ⬜未开 | — | — |
 | F1 | Result | `result_` | `examples/kit/result/` | ⬜未开 | — | — |
@@ -381,4 +381,13 @@
 - **验证**：四主题 headless 4/4+真窗 4/4+指纹 4/4 Δ=0；api-audit red=0；官方 DOM 对账 125 行 0 红 0 unmatched（colorful status-dot 形态修+CSS 色解析修）；性能 mount 5.2ms/批量 1.5ms/单实例 0.059ms。
 - **全量回归**：17 包逐文件绿（ui/rendering m1_paint 负载抖动单跑绿放行，本轮零改动）+ 五窗默认车道全绿 + 官方对账 divider112/icon20/tag355/badge125 行 0 红。
 - **未做**：zoom enter/leave 动画待回填；Switch/Input 待 F2/F3；ConfigProvider 待 F6；包裹件自动测量（显式 ChildW/H 等价）；RTL。
+- **提交**：本提交。
+### Avatar v2 新组件闭环轮（2026-11-22，第六个 🟩）
+
+- **对标卡**：Avatar+Group；containerSize=controlHeight 32/40/24；iconFontSize 18/24/14；bg=colorTextPlaceholder text=#fff；circle radius=size/2，square=borderRadius token（不随数值尺寸变）；Group overlapping=-marginXS=-8 border=colorBorderBg。
+- **实现**：avatar_props/theme/state；AvatarStyles（Bg/Color 类型化）；文本自适应缩放 AvatarTextScale（avail=size-2gap）；onError 回退链（nil buf→OnError→icon/text）；Group 重叠负 spacing+maxCount+N。
+- **窗**：6 卡，fixtures 精确镜像官方（basic 10=5尺寸×circle/square、type 5 含 styles 覆盖、dynamic large gap4、responsive 1200视口 xl=80）；src 图像窗演示挂账 DIFF-006（禁图纪律无图片资产，SrcBuf+RenderImage 能力已建）；badge 组合窗另案。
+- **验证**：四主题 headless 4/4+真窗 4/4+指纹 4/4 Δ=0；api-audit red=0（alt 无消费面 C9 删字段挂 DIFF-006）；官方 DOM 对账 51 行 0 红 0 unmatched（百分比 radius 换算+src 形态过滤）；性能 mount 3.7ms/批量 1.7ms/单实例 0.091ms。
+- **全量回归**：17 包逐文件绿 + 六窗默认车道全绿。
+- **未做**：src 图像窗演示（禁图资产）；Group maxPopover 待 F4；responsive 断点系统（DIFF-007 桌面固定）；ConfigProvider 待 F6；RTL。
 - **提交**：本提交。

@@ -209,3 +209,10 @@
 | kit | `ui/kit`（interactive_widget.go 新） | `Interactive` widget 原语 | GestureDetector 语义 widget 面（链接徽标/可点击件复用） |
 | theme | `ui/theme`（algorithm.go） | `ParseCSSColor` 公开 | hex/rgb/rgba/hsl/hsla/hwb 全 CSS 色语法（FastColor 等价；官方 colorful hsl/hwb 真值） |
 | kit 示例 | `examples/kit/badge`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第五个 🟩；官方对账 125 行 0 红 |
+
+## 2026-11-22 修订（Avatar v2 新组件闭环轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（avatar_props/theme/state 新） | Avatar/AvatarGroup 公开 API | AvatarProps（shape/size/sizeNum/icon/children/SrcBuf/gap/onError/Styles）；AvatarStyles（Bg/Color）；ResolveAvatar/AvatarTextScale/ResolveAvatarGroup；square radius=borderRadius token（不随数值尺寸变） |
+| kit 示例 | `examples/kit/avatar`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第六个 🟩；官方对账 51 行 0 红；fixtures 精确镜像官方 demo |

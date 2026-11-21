@@ -1,0 +1,1241 @@
+{
+  "specVersion": 2,
+  "component": "avatar",
+  "behaviorPrefix": "AVATAR",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/avatar/index.zh-CN.md#api（Avatar/Group）",
+      "style": "components/avatar/style/index.ts",
+      "demos": [
+        "badge",
+        "basic",
+        "component-token",
+        "dynamic",
+        "fallback",
+        "group",
+        "responsive",
+        "toggle-debug",
+        "type"
+      ],
+      "semantic": "无 _semantic.tsx",
+      "tests": "components/avatar/__tests__（5 文件 22 例）"
+    }
+  },
+  "api": [
+    {
+      "name": "alt",
+      "type": "string",
+      "default": "-",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "图像无法显示时的替代文本",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "gap",
+      "type": "number",
+      "default": "4",
+      "since": "4.3.0",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "字符类型距离左右两侧边界单位像素",
+      "kit": "AvatarProps.Gap"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "设置头像的自定义图标",
+      "kit": "AvatarProps.Icon"
+    },
+    {
+      "name": "shape",
+      "type": "`circle` | `square`",
+      "default": "`circle`",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "指定头像的形状",
+      "kit": "AvatarProps.Shape"
+    },
+    {
+      "name": "size",
+      "type": "number | `large` | `medium` | `small` | { xs: number, sm: number, ...}",
+      "default": "`medium`",
+      "since": "4.7.0",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "设置头像的大小",
+      "kit": "AvatarProps.Size"
+    },
+    {
+      "name": "src",
+      "type": "string | ReactNode",
+      "default": "-",
+      "since": "ReactNode: 4.8.0",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "图片类头像的资源地址或者图片元素",
+      "kit": "AvatarProps.SrcBuf"
+    },
+    {
+      "name": "srcSet",
+      "type": "string",
+      "default": "-",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "设置图片类头像响应式资源地址",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "draggable",
+      "type": "boolean | `'true'` | `'false'`",
+      "default": "true",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "图片是否允许拖动",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "crossOrigin",
+      "type": "`'anonymous'` | `'use-credentials'` | `''`",
+      "default": "-",
+      "since": "4.17.0",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "CORS 属性设置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onError",
+      "type": "() => boolean",
+      "default": "-",
+      "table": "Avatar",
+      "parent": "avatar",
+      "desc": "图片加载失败的事件，返回 false 会关闭组件默认的 fallback 行为",
+      "kit": "AvatarProps.OnError"
+    },
+    {
+      "name": "max",
+      "type": "`{ count?: number; style?: CSSProperties; popover?: PopoverProps }`",
+      "default": "-",
+      "since": "5.18.0",
+      "table": "Avatar.Group <Badge>4.5.0+</Badge>",
+      "parent": "avatar.group <badge>4.5.0+</badge>",
+      "desc": "设置最多显示相关配置",
+      "kit": "AvatarGroupProps.MaxCount"
+    },
+    {
+      "name": "maxCount",
+      "type": "number",
+      "default": "-",
+      "deprecated": true,
+      "table": "Avatar.Group <Badge>4.5.0+</Badge>",
+      "parent": "avatar.group <badge>4.5.0+</badge>",
+      "desc": "已废弃，请使用 `max={{ count: number }}`",
+      "kit": "AvatarGroupProps.MaxCount"
+    },
+    {
+      "name": "maxPopoverPlacement",
+      "type": "`top` | `bottom`",
+      "default": "`top`",
+      "deprecated": true,
+      "table": "Avatar.Group <Badge>4.5.0+</Badge>",
+      "parent": "avatar.group <badge>4.5.0+</badge>",
+      "desc": "已废弃，请使用 `max={{ popover: PopoverProps }}`",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "maxPopoverTrigger",
+      "type": "`hover` | `focus` | `click`",
+      "default": "`hover`",
+      "deprecated": true,
+      "table": "Avatar.Group <Badge>4.5.0+</Badge>",
+      "parent": "avatar.group <badge>4.5.0+</badge>",
+      "desc": "已废弃，请使用 `max={{ popover: PopoverProps }}`",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "maxStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "deprecated": true,
+      "table": "Avatar.Group <Badge>4.5.0+</Badge>",
+      "parent": "avatar.group <badge>4.5.0+</badge>",
+      "desc": "已废弃，请使用 `max={{ style: CSSProperties }}`",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "size",
+      "type": "number | `large` | `medium` | `small` | { xs: number, sm: number, ...}",
+      "default": "`medium`",
+      "since": "4.8.0",
+      "table": "Avatar.Group <Badge>4.5.0+</Badge>",
+      "parent": "avatar.group <badge>4.5.0+</badge>",
+      "desc": "设置头像的大小",
+      "kit": "AvatarProps.Size"
+    },
+    {
+      "name": "shape",
+      "type": "`circle` | `square`",
+      "default": "`circle`",
+      "since": "5.8.0",
+      "table": "Avatar.Group <Badge>4.5.0+</Badge>",
+      "parent": "avatar.group <badge>4.5.0+</badge>",
+      "desc": "设置头像的形状",
+      "kit": "AvatarProps.Shape"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[Avatar 文档扩展] 文本",
+      "kit": "AvatarProps.Children"
+    },
+    {
+      "name": "sizeNum",
+      "type": "number",
+      "default": "-",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[Avatar 文档扩展] 自定义尺寸",
+      "kit": "AvatarProps.SizeNum"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[Group 文档扩展] 头像列表",
+      "kit": "AvatarGroupProps.Avatars"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "demos": [
+    {
+      "id": "badge",
+      "file": "demo/badge.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic",
+      "file": "demo/dynamic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fallback",
+      "file": "demo/fallback.tsx",
+      "has_md": true
+    },
+    {
+      "id": "group",
+      "file": "demo/group.tsx",
+      "has_md": true
+    },
+    {
+      "id": "responsive",
+      "file": "demo/responsive.tsx",
+      "has_md": true
+    },
+    {
+      "id": "toggle-debug",
+      "file": "demo/toggle-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "type",
+      "file": "demo/type.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "containerSize",
+          "value": "controlHeight"
+        },
+        {
+          "key": "containerSizeLG",
+          "value": "controlHeightLG"
+        },
+        {
+          "key": "containerSizeSM",
+          "value": "controlHeightSM"
+        },
+        {
+          "key": "textFontSize",
+          "value": "fontSize"
+        },
+        {
+          "key": "textFontSizeLG",
+          "value": "fontSize"
+        },
+        {
+          "key": "textFontSizeSM",
+          "value": "fontSize"
+        },
+        {
+          "key": "iconFontSize",
+          "value": "Math.round((fontSizeLG + fontSizeXL) / 2)"
+        },
+        {
+          "key": "iconFontSizeLG",
+          "value": "fontSizeHeading3"
+        },
+        {
+          "key": "iconFontSizeSM",
+          "value": "fontSize"
+        },
+        {
+          "key": "groupSpace",
+          "value": "marginXXS"
+        },
+        {
+          "key": "groupOverlapping",
+          "value": "-marginXS"
+        },
+        {
+          "key": "groupBorderColor",
+          "value": "colorBorderBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-avatar",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'center'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "color",
+          "value": "avatarColor"
+        },
+        {
+          "key": "whiteSpace",
+          "value": "'nowrap'"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'middle'"
+        },
+        {
+          "key": "background",
+          "value": "avatarBg"
+        },
+        {
+          "key": "border",
+          "value": "`${unit(lineWidth)} ${lineType} transparent`"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)",
+        "avatarSizeStyle(containerSize, textFontSize, iconFontSize, borderRadius)"
+      ]
+    },
+    {
+      "selector": ".ant-avatar .ant-avatar-image-img",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'block'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-avatar > img",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "height",
+          "value": "'100%'"
+        },
+        {
+          "key": "objectFit",
+          "value": "'cover'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-avatar-group",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-avatar-group .ant-avatar",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "groupBorderColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-avatar-group > *:not(:first-child)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "groupOverlapping"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-avatar-group-popover .ant-avatar + .ant-avatar",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "groupSpace"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-avatar-image",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "'transparent'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-avatar-lg",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "avatarSizeStyle(containerSizeLG, textFontSizeLG, iconFontSizeLG, borderRadiusLG)"
+      ]
+    },
+    {
+      "selector": ".ant-avatar-sm",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "avatarSizeStyle(containerSizeSM, textFontSizeSM, iconFontSizeSM, borderRadiusSM)"
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "containerSize",
+      "type": "number",
+      "desc": "Size of Avatar",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "containerSizeLG",
+      "type": "number",
+      "desc": "Size of large Avatar",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "containerSizeSM",
+      "type": "number",
+      "desc": "Size of small Avatar",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "textFontSize",
+      "type": "number",
+      "desc": "Font size of Avatar",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "textFontSizeLG",
+      "type": "number",
+      "desc": "Font size of large Avatar",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "textFontSizeSM",
+      "type": "number",
+      "desc": "Font size of small Avatar",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "iconFontSize",
+      "type": "number",
+      "desc": "Font size of Avatar icon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "iconFontSizeLG",
+      "type": "number | string",
+      "desc": "Font size of large Avatar icon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "iconFontSizeSM",
+      "type": "number",
+      "desc": "Font size of small Avatar icon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "groupSpace",
+      "type": "number",
+      "desc": "Spacing between avatars in a group",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "groupOverlapping",
+      "type": "number",
+      "desc": "Overlapping of avatars in a group",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "groupBorderColor",
+      "type": "string",
+      "desc": "Border color of avatars in a group",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "containerSize",
+      "value": "controlHeight=32"
+    },
+    {
+      "key": "containerSizeLG",
+      "value": "controlHeightLG=40"
+    },
+    {
+      "key": "containerSizeSM",
+      "value": "controlHeightSM=24"
+    },
+    {
+      "key": "textFontSize",
+      "value": "fontSize=14"
+    },
+    {
+      "key": "iconFontSize",
+      "value": "round((fontSizeLG+fontSizeXL)/2)=18"
+    },
+    {
+      "key": "iconFontSizeLG",
+      "value": "fontSizeHeading3=24"
+    },
+    {
+      "key": "iconFontSizeSM",
+      "value": "fontSize=14"
+    },
+    {
+      "key": "groupSpace",
+      "value": "marginXXS=4"
+    },
+    {
+      "key": "groupOverlapping",
+      "value": "-marginXS=-8"
+    },
+    {
+      "key": "groupBorderColor",
+      "value": "colorBorderBg"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "Render long string correctly",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "should render fallback string correctly",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "should handle onError correctly",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "should show image on success after a failure state",
+      "expects": 5,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "should calculate scale of avatar children correctly",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "should calculate scale of avatar children correctly with gap",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "should warning when pass a string as icon props",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "support size is number",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "adjusts component size to ${value} when window size is ${key}",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "support onMouseEnter",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "fallback",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "should exist crossorigin attribute",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "should not exist crossorigin attribute",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "clickable",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "Avatar.Group support shape props",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "should apply the componentSize of CP",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "Avatar.Group support max series props and prompt to deprecated",
+      "expects": 8,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Avatar.test.tsx",
+      "title": "Avatar.Group support max object props",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.tsx",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "avatar",
+      "assert": "alt 文本（桌面 Alt）；装饰性头像不进 Tab"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "srcSet",
+      "official": "img srcset",
+      "kit": "无对应（C11）",
+      "why": "web 专属"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "crossOrigin",
+      "official": "CORS",
+      "kit": "无对应（C11）",
+      "why": "web 专属"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "draggable",
+      "official": "DOM draggable",
+      "kit": "无对应（C11）",
+      "why": "web 专属"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "maxStyle",
+      "official": "CSSProperties",
+      "kit": "MaxStyle AvatarProps 类型化",
+      "why": "C11 等价"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "maxPopover",
+      "official": "Popover 弹出",
+      "kit": "待 F4 Popover（C12 挂账，+N 计数已实现）",
+      "why": "依赖未建"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "src 图像",
+      "official": "URL 图片",
+      "kit": "SrcBuf ImageBuf（禁图纪律无图片资产，窗演示挂账）",
+      "why": "平台纪律"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "responsive 断点尺寸",
+      "official": "size={xs:24...xxl:100} 断点对象",
+      "kit": "桌面固定尺寸（无断点系统）",
+      "why": "平台边界"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "shape(circle/square)×size(large/medium/small/num)×mode(icon/text/image/empty)×theme(4)",
+    "geometry": {
+      "container": "32/40/24=controlHeight/LG/SM",
+      "icon": "18/24/14",
+      "radius": "circle=size/2; square=borderRadius 6/8/4",
+      "group": "overlapping=-marginXS=-8 / border=colorBorderBg lineWidth"
+    },
+    "interactionRules": "头像装饰性非交互；文本自适应缩放（avail=size-2gap）；Group +N popover 待 F4",
+    "demoCoverage": "6/9 official（badge 组合窗另案；toggle-debug 不入窗；fallback/dynamic-src 待图像通道；src 窗演示挂账 DIFF-006）",
+    "fixtures": "19 avatar+2 group 见 main.go（单源，漂移守卫）",
+    "gaps": [
+      "src 图像窗演示（禁图资产）",
+      "Group maxPopover 待 F4",
+      "ConfigProvider 待 F6",
+      "fallback onError 触发待图像通道",
+      "RTL"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": {
+        "mount_全页": "avg 3.7ms ✓（≤50ms；19 avatar+2 group）",
+        "mount_100实例": "avg 1.7ms ✓（亚线性）",
+        "组件失效重绘": "单实例上界 avg 0.091ms ✓（≤16ms）",
+        "稳态帧": "静态 retained 0 帧 ✓"
+      }
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "类型",
+        "自动调整字符大小",
+        "响应式尺寸",
+        "Avatar.Group",
+        "组件 Token",
+        "功能 API 表"
+      ],
+      "apiRows": 20,
+      "minElements": 21
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "avatar",
+                "min": 19
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "AV-b1 默认几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#0.size",
+                "expect": 64
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#0.radius",
+                "expect": 32
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#0.shape",
+                "expect": "circle"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#0.bg",
+                "expect": "token:colorTextPlaceholder"
+              }
+            ]
+          },
+          {
+            "name": "AV-b2 square",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#5.shape",
+                "expect": "square"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#5.radius",
+                "expect": 6
+              }
+            ]
+          },
+          {
+            "name": "AV-b3 text",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#11.mode",
+                "expect": "text"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#11.font_size",
+                "expect": 14
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差（真窗）",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "avatar#0",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返（真窗）",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色 token 跟随",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#2.bg",
+                "expect": "token:colorTextPlaceholder"
+              }
+            ]
+          },
+          {
+            "name": "G-08 紧凑 token 跟随",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#2.size",
+                "expect": 28,
+                "note": "controlHeight 紧凑 28"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#2.icon_size",
+                "expect": 15
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "类型",
+        "cases": [
+          {
+            "name": "AV-t1 large/small",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#1.size",
+                "expect": 40
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#3.size",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#12.size",
+                "expect": 40
+              }
+            ]
+          },
+          {
+            "name": "AV-ty styles 覆盖",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#13.bg",
+                "expect": "#fde3cf"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#13.text",
+                "expect": "#f56a00"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#14.bg",
+                "expect": "#87d068"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自动调整字符大小",
+        "cases": [
+          {
+            "name": "AV-d1 文本形态",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#15.mode",
+                "expect": "text"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#15.gap",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#15.bg",
+                "expect": "#f56a00"
+              }
+            ]
+          },
+          {
+            "name": "AV-d2 长文本自适应墨带（真窗）",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "avatar#15",
+                "min_ratio": 0.02,
+                "tolerance": 24,
+                "note": "长文本缩放后仍在容器内渲染"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "响应式尺寸",
+        "cases": [
+          {
+            "name": "AV-r1 三档",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#16.size",
+                "expect": 80
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Avatar.Group",
+        "cases": [
+          {
+            "name": "AV-g1 重叠+封顶",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:agroup#0.overlapping",
+                "expect": -8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:agroup#0.overflow",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:agroup#1.overflow",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:agroup#1.border",
+                "expect": "token:colorBgContainer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "组件 Token",
+        "cases": [
+          {
+            "name": "AV-ct1 自定义尺寸",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#17.size",
+                "expect": 64
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#18.size",
+                "expect": 48
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "G-API 逐名",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "alt"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "gap"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "icon"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "shape"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "size"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "src"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "onError"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "children"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "sizeNum"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "maxCount"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "maxStyle"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "maxPopoverPlacement"
+              }
+            ]
+          },
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "exemptions": []
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "G-03/G-04 头像装饰性非交互",
+      "G-06 键盘不进 Tab",
+      "G-16 resize 独立轮"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/avatar_props.go",
+      "ui/kit/avatar_theme.go",
+      "ui/kit/avatar_state.go"
+    ],
+    "window": "avatar",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/avatar/testdata/spec_golden/avatar_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件）"
+  }
+}
