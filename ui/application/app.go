@@ -675,6 +675,15 @@ func (w *Window) CompositeSurfaceImage() (image.Image, bool) {
 	return w.pipe.CompositeSurfaceImage()
 }
 
+// SurfaceImage returns the presented back buffer IN MEMORY (post-blit) —
+// resize-time rendering quality verification channel (V1: no image files).
+func (w *Window) SurfaceImage() (image.Image, bool) {
+	if w == nil || w.pipe == nil {
+		return nil, false
+	}
+	return w.pipe.SurfaceImage()
+}
+
 func (w *Window) SetInput(r *embedder.InputRouter) {
 	if w == nil {
 		return

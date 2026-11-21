@@ -489,6 +489,31 @@ func (a *PipelineApp) replayComposite(consume func(dc *render.Context) bool) boo
 	return finished && done.Load()
 }
 
+// SurfaceImage returns the PRESENTED back buffer in memory (the pixels the
+// window actually shows, post-blit) — the numeric verification channel for
+// resize-time rendering quality (V1: no image files, 2026-11-21). Runs the
+// readback on the GL/raster thread like SaveSurfacePNG.
+func (a *PipelineApp) SurfaceImage() (image.Image, bool) {
+	if a == nil || a.target == nil {
+		return nil, false
+	}
+	var img image.Image
+	var done atomic.Bool
+	a.runOnGL(func() {
+		data, w, h, ok := a.target.ReadSurfacePixels()
+		if !ok || w <= 0 || h <= 0 || len(data) < w*h*4 {
+			return
+		}
+		m := image.NewRGBA(image.Rect(0, 0, w, h))
+		for y := 0; y < h; y++ {
+			copy(m.Pix[y*m.Stride:(y+1)*m.Stride], data[y*w*4:(y+1)*w*4])
+		}
+		img = m
+		done.Store(true)
+	})
+	return img, done.Load() && img != nil
+}
+
 // CompositeSurfaceImage returns the render-owned composite surface (the
 // pixels the window actually presents) as an IN-MEMORY image — the numeric
 // evidence channel for present-surface holes (ghosts/damage emission gaps;

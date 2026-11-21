@@ -434,6 +434,16 @@ func (w *Window) CompositeSurfaceImage() (image.Image, bool) {
 	return w.aw.CompositeSurfaceImage()
 }
 
+// SurfaceImage returns the PRESENTED back buffer IN MEMORY (post-blit, what
+// the window actually shows) — resize-time rendering quality verification
+// channel (V1: no image files, 2026-11-21).
+func (w *Window) SurfaceImage() (image.Image, bool) {
+	if w == nil || w.aw == nil {
+		return nil, false
+	}
+	return w.aw.SurfaceImage()
+}
+
 // SnapshotImage returns the current retained composite frame IN MEMORY
 // (no image file is produced — V1 数字证据通道: 审计/诊断像素证据一律
 // 内存读回数字输出, 2026-11-21 用户裁决; see application.Window.SnapshotImage).
