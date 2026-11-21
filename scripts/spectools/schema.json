@@ -1,28 +1,30 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "gpui/antd-component-spec",
-  "title": "antd 组件 1:1 验收 spec(schema v1,2026-11-20)",
-  "description": "每组件一份:六源镜像(API/demo/样式/Semantic/官方测试/状态矩阵)的完整记录与全自动验证声明。位置:examples/kit/<name>/spec.json。校验:scripts/spectools validate。",
+  "$id": "gpui/antd-component-spec-v2",
+  "title": "antd 组件 1:1 验收 spec(schema v2,2026-11-21)",
+  "description": "v2 三块:六源镜像块(对账 official.json 双向)+对标卡块+用例块(audit 执行)。位置:examples/kit/<name>/spec.json。校验:scripts/spectools validate。",
   "type": "object",
   "required": [
     "component",
     "antd",
     "api",
-    "variants",
-    "matrix",
-    "assertions",
-    "styleRules",
-    "demos",
-    "behavior",
-    "golden",
+    "benchmark",
+    "case",
     "differences"
   ],
   "additionalProperties": false,
   "properties": {
+    "specVersion": {
+      "type": "integer",
+      "const": 2
+    },
     "component": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*$",
-      "description": "组件短横线名,与示例目录名一致"
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "behaviorPrefix": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*$"
     },
     "antd": {
       "type": "object",
@@ -33,8 +35,7 @@
       "additionalProperties": false,
       "properties": {
         "version": {
-          "const": "6.5.1",
-          "description": "官方版本钉死"
+          "const": "6.5.1"
         },
         "sources": {
           "type": "object",
@@ -48,28 +49,23 @@
           "additionalProperties": false,
           "properties": {
             "api": {
-              "type": "string",
-              "description": "官方 API 表源(文件#锚点)"
+              "type": "string"
             },
             "style": {
-              "type": "string",
-              "description": "官方样式源码路径"
+              "type": "string"
             },
             "demos": {
               "type": "array",
               "minItems": 1,
               "items": {
                 "type": "string"
-              },
-              "description": "全部 demo id,与官方 demo 文件 1:1"
+              }
             },
             "semantic": {
-              "type": "string",
-              "description": "Semantic DOM 声明源"
+              "type": "string"
             },
             "tests": {
-              "type": "string",
-              "description": "官方测试目录源"
+              "type": "string"
             }
           }
         }
@@ -78,12 +74,11 @@
     "api": {
       "type": "array",
       "minItems": 1,
-      "description": "官方 API 表逐行镜像(含 deprecated);kit 字段=桌面映射;漏官方一行=覆盖校验红",
+      "description": "官方 API 全表逐行镜像(含 deprecated/子对象表);kit=桌面映射",
       "items": {
         "type": "object",
         "required": [
-          "name",
-          "status"
+          "name"
         ],
         "additionalProperties": false,
         "properties": {
@@ -91,32 +86,39 @@
             "type": "string"
           },
           "type": {
-            "type": "string",
-            "description": "官方类型表述(如 dashed|dotted|solid / bool / string|number)"
+            "type": "string"
           },
           "default": {
-            "description": "官方默认值(原样)"
-          },
-          "status": {
-            "enum": [
-              "active",
-              "deprecated"
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
             ]
           },
           "since": {
             "type": "string"
           },
-          "note": {
-            "type": "string",
-            "description": "废弃说明/替代项"
+          "deprecated": {
+            "type": "boolean"
           },
-          "kit": {
-            "type": "string",
-            "description": "kit 桌面映射(Props 字段/方法)"
+          "status": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
           },
           "parent": {
-            "type": "string",
-            "description": "子对象字段归属(如 editable/copyable/ellipsis);顶层行无此字段"
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "kit": {
+            "type": "string"
           }
         }
       }
@@ -124,245 +126,194 @@
     "semanticDom": {
       "type": "array",
       "minItems": 1,
-      "description": "Semantic DOM 语义节点全量(每节点须有对应外观断言)",
       "items": {
         "type": "string"
       }
     },
-    "variants": {
-      "type": "array",
-      "minItems": 1,
-      "description": "外观矩阵维度(全部维度;theme/rtl 为默认必含)",
-      "items": {
-        "type": "object",
-        "required": [
-          "key",
-          "values"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "key": {
-            "type": "string"
-          },
-          "values": {
-            "type": "array",
-            "minItems": 1
-          }
-        }
-      }
-    },
-    "matrix": {
+    "semanticAliases": {
       "type": "object",
-      "required": [
-        "exclude"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "exclude": {
-          "type": "array",
-          "description": "显式不做组合+官方依据;无依据的 exclude = 红",
-          "items": {
-            "type": "object",
-            "required": [
-              "when",
-              "drop",
-              "why"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "when": {
-                "type": "object",
-                "description": "触发条件(维度键→值)"
-              },
-              "drop": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "被剔除的维度键"
-              },
-              "why": {
-                "type": "string",
-                "description": "官方依据(源文件/行为)"
-              }
-            }
-          }
-        }
-      }
-    },
-    "assertions": {
-      "type": "array",
-      "minItems": 1,
-      "description": "每格断言;probe/golden 二选一或组合;when 缺省=全格适用",
-      "items": {
-        "$ref": "#/definitions/assertion"
-      }
-    },
-    "styleRules": {
-      "type": "array",
-      "minItems": 1,
-      "description": "官方 style 源码逐条规则镜像(选择器+CSS+断言);桌面不可映射的进 differences",
-      "items": {
-        "type": "object",
-        "required": [
-          "selector",
-          "css",
-          "assert"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "selector": {
-            "type": "string",
-            "description": "官方类选择器/组合态"
-          },
-          "css": {
-            "type": "object",
-            "description": "该选择器下的官方 CSS(逐条)"
-          },
-          "assert": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            ],
-            "description": "探针断言(原语表达式,见 SPEC_PRIMITIVES.md);桌面不可映射写 \"differences:<id>\""
-          },
-          "diff": {
-            "type": "string",
-            "description": "不可映射时的 differences 引用 id"
-          }
-        }
+      "description": "语义节点→官方类名别名(semantic_coverage 对账用)",
+      "additionalProperties": {
+        "type": "string"
       }
     },
     "demos": {
       "type": "array",
       "minItems": 1,
-      "description": "官方 demo 全镜像(逐个场景)",
       "items": {
         "type": "object",
         "required": [
           "id",
-          "official",
-          "scenario",
-          "assert"
+          "file"
         ],
         "additionalProperties": false,
         "properties": {
           "id": {
             "type": "string"
           },
-          "official": {
-            "type": "string",
-            "description": "官方 demo 文件名"
+          "file": {
+            "type": "string"
           },
-          "scenario": {
-            "type": "string",
-            "description": "场景描述(中文)"
+          "debug": {
+            "type": "boolean"
           },
-          "behavior": {
-            "type": "array",
-            "items": {
-              "$ref": "#/definitions/step"
-            },
-            "description": "场景动作序列"
+          "semantic": {
+            "type": "boolean"
           },
-          "assert": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            ]
+          "has_md": {
+            "type": "boolean"
           }
         }
       }
     },
-    "behavior": {
+    "selectors": {
       "type": "array",
-      "description": "功能规则(事件→断言);id 规则 <COMP>-S<n>,迁移自既有用例表保留 ID",
+      "description": "官方样式选择器全量镜像(逐条 verbatim CSS);assert=回填断言,diff=不可映射差异引用",
       "items": {
         "type": "object",
         "required": [
-          "id",
-          "when",
-          "then"
+          "selector",
+          "file",
+          "css"
         ],
         "additionalProperties": false,
         "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[A-Z]+-S[0-9]+$"
+          "selector": {
+            "type": "string"
           },
-          "given": {
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "css": {
             "type": "array",
             "items": {
-              "$ref": "#/definitions/step"
-            },
-            "description": "前置(缺省=默认态)"
-          },
-          "when": {
-            "type": "array",
-            "items": {
-              "$ref": "#/definitions/step"
+              "type": "object",
+              "required": [
+                "key",
+                "value"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
             }
           },
-          "then": {
+          "includes": {
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "description": "探针断言表达式"
+            }
+          },
+          "assert": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diff": {
+            "type": "string"
           }
         }
       }
     },
     "tokens": {
       "type": "array",
-      "description": "组件 Token 度量表(官方 prepareComponentToken 逐项)",
+      "description": "组件 token 接口逐字段镜像(官方 prepareComponentToken 之前)",
       "items": {
         "type": "object",
         "required": [
           "name",
-          "src",
-          "value"
+          "src"
         ],
         "additionalProperties": false,
         "properties": {
           "name": {
             "type": "string"
           },
+          "type": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
           "src": {
-            "type": "string",
-            "description": "官方来源(token 名或字面量)"
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tokenDefaults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string"
           },
           "value": {
-            "description": "kit 侧数值(解析后)"
+            "type": "string"
+          }
+        }
+      }
+    },
+    "unitless": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "styleFns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tests": {
+      "type": "array",
+      "description": "官方测试用例逐条映射(可溯源)",
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "title",
+          "mapped"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string"
           },
-          "unitless": {
-            "type": "boolean"
+          "title": {
+            "type": "string"
+          },
+          "expects": {
+            "type": "integer"
+          },
+          "mapped": {
+            "type": "string"
           }
         }
       }
     },
     "a11y": {
       "type": "array",
-      "description": "无障碍断言",
       "items": {
         "type": "object",
         "required": [
-          "item",
-          "assert"
+          "item"
         ],
         "additionalProperties": false,
         "properties": {
@@ -396,45 +347,45 @@
         },
         "tolerance": {
           "type": "number",
-          "maximum": 0,
-          "description": "容差;外观 99.99% 口径下固定 0"
+          "maximum": 0
         },
         "baseline": {
-          "type": "string",
-          "description": "基线目录(examples/kit/<name>/testdata/spec_golden/)"
+          "type": "string"
         },
         "cellSnapshot": {
-          "type": "boolean",
-          "description": "逐格快照(默认 true)"
+          "type": "boolean"
         },
-        "seedSignoff": {
-          "type": "string",
-          "description": "首次播种官网并排签字记录(日期+结论)"
+        "fingerprints": {
+          "type": "array",
+          "description": "数值指纹基线清单(分区色值网格/墨迹占比/语义节点矩形表;无头浏览器官方参考与真窗帧同提取器对比)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "type": "string"
         }
-      }
+      },
+      "description": "基线=数值指纹(自动生成+自动对账,零截图零签字)"
     },
     "implementation": {
       "type": "object",
-      "description": "实现元数据(开发输入)",
       "additionalProperties": false,
       "properties": {
         "depends": {
           "type": "array",
           "items": {
             "type": "string"
-          },
-          "description": "依赖的兄弟组件/大件(短横线名)"
+          }
         },
         "kitFiles": {
           "type": "array",
           "items": {
             "type": "string"
-          },
-          "description": "ui/kit/<comp>_*.go 五段文件"
+          }
         },
         "window": {
-          "type": "string",
-          "description": "示例目录名"
+          "type": "string"
         },
         "state": {
           "enum": [
@@ -447,9 +398,15 @@
         }
       }
     },
+    "benchmark": {
+      "type": "object",
+      "description": "对标卡块(DEV_MODE §3):状态矩阵/几何/交互规则/demo 覆盖/缺口——自由结构,人写"
+    },
+    "case": {
+      "$ref": "#/definitions/caseFile"
+    },
     "differences": {
       "type": "array",
-      "description": "与官方差异声明(无声明差异=缺陷);每条必须带官方依据的原因",
       "items": {
         "type": "object",
         "required": [
@@ -469,16 +426,13 @@
             "type": "string"
           },
           "official": {
-            "type": "string",
-            "description": "官方行为"
+            "type": "string"
           },
           "kit": {
-            "type": "string",
-            "description": "kit 行为"
+            "type": "string"
           },
           "why": {
-            "type": "string",
-            "description": "原因(桌面等价/平台边界/官方依据)"
+            "type": "string"
           }
         }
       }
@@ -491,26 +445,18 @@
           "type": "array",
           "items": {
             "type": "string"
-          },
-          "description": "P1 显式清单"
+          }
         },
         "skip": {
           "type": "array",
           "items": {
             "type": "string"
-          },
-          "description": "桌面不可验证项+原因"
+          }
         }
       }
     },
-    "behaviorPrefix": {
-      "type": "string",
-      "pattern": "^[A-Z][A-Z0-9]*$",
-      "description": "behavior 规则 id 前缀(如 DIV);behavior.id 必须以 <prefix>-S<n> 命名"
-    },
     "performance": {
       "type": "array",
-      "description": "性能规则(真窗模式执行;headless 报告标 pending-real-window);数值由所属域真源写死",
       "items": {
         "type": "object",
         "required": [
@@ -521,12 +467,15 @@
         "additionalProperties": false,
         "properties": {
           "metric": {
-            "type": "string",
             "enum": [
               "fps_interval",
               "interval_p95_ms",
               "frame_raster_p95_ms",
               "first_present_ms",
+              "mount_ms",
+              "steady_frame_ms",
+              "invalidation_ms",
+              "batch_100",
               "rss_slope_kb_per_min",
               "cpu_pct_avg",
               "idle_presents_vs_schedules"
@@ -543,15 +492,13 @@
             "type": "number"
           },
           "window": {
-            "type": "string",
-            "description": "测量窗(如 6s)"
+            "type": "string"
           },
           "mode": {
             "enum": [
               "real-window",
               "any"
-            ],
-            "description": "real-window=开窗测量;any=headless 也可判"
+            ]
           },
           "note": {
             "type": "string"
@@ -561,74 +508,285 @@
     }
   },
   "definitions": {
-    "assertion": {
+    "caseFile": {
       "type": "object",
+      "required": [
+        "structure",
+        "sections"
+      ],
       "additionalProperties": false,
       "properties": {
-        "when": {
+        "structure": {
           "type": "object",
-          "description": "适用条件(维度键→值);缺省=全格"
+          "required": [
+            "sections"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sections": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "apiRows": {
+              "type": "integer"
+            },
+            "minElements": {
+              "type": "integer"
+            }
+          }
         },
-        "probe": {
-          "type": "string",
-          "description": "探针原语表达式(见 docs/antd/SPEC_PRIMITIVES.md):geometry/color/text/state/a11y/token/pixel/structure"
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "cases"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "cases": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/definitions/case"
+                }
+              }
+            }
+          }
         },
-        "expect": {
-          "description": "期望值(数值/对象/Token 名/表达式)"
-        },
-        "golden": {
-          "type": "string",
-          "enum": [
-            "per-cell",
-            "full"
-          ]
-        },
-        "note": {
-          "type": "string",
-          "description": "断言注释(如官方 CSS 特异性依据)"
+        "exemptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "case",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "case": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     },
-    "step": {
+    "case": {
+      "type": "object",
+      "required": [
+        "name",
+        "then"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "given": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "scrollTo": {
+              "type": "string"
+            },
+            "closeOverlays": {
+              "type": "boolean"
+            }
+          }
+        },
+        "target": {
+          "$ref": "#/definitions/targetRef"
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/op"
+          }
+        },
+        "then": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/thenItem"
+          }
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "any",
+            "real-window"
+          ],
+          "description": "real-window=语义需要真帧泵(注入/滚动),headless 车道显式跳过"
+        }
+      }
+    },
+    "targetRef": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "setProps": {
-          "type": "object",
-          "description": "props 变更(键→值)"
+        "anchor": {
+          "type": "string"
         },
-        "pointer": {
-          "type": "string",
-          "enum": [
-            "down",
-            "up",
-            "move",
-            "enter",
-            "leave",
-            "scroll"
-          ],
-          "description": "指针动作"
+        "index": {
+          "type": "integer"
         },
-        "target": {
-          "type": "string",
-          "description": "动作目标(语义节点/格 id)"
+        "frac": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "op": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "click": {
+          "$ref": "#/definitions/targetRef"
+        },
+        "typeText": {
+          "type": "string"
         },
         "key": {
-          "type": "string",
-          "description": "键盘动作(keysym 名)"
+          "type": "string"
+        },
+        "wheel": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "dy": {
+              "type": "number"
+            },
+            "target": {
+              "$ref": "#/definitions/targetRef"
+            }
+          }
+        },
+        "hover": {
+          "$ref": "#/definitions/targetRef"
+        },
+        "moveOut": {
+          "type": "boolean"
         },
         "waitFor": {
-          "type": "string",
-          "description": "等待条件(frames|settled|ms 数)"
+          "type": "string"
         },
-        "setTheme": {
-          "type": "string",
-          "enum": [
-            "light",
-            "dark",
-            "compact"
-          ],
-          "description": "切换主题(断言随主题变化的 token/外观)"
+        "closeOverlays": {
+          "type": "boolean"
+        },
+        "scrollTo": {
+          "type": "string"
+        }
+      }
+    },
+    "thenItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "expr": {
+          "type": "string"
+        },
+        "expect": {},
+        "anchor": {
+          "type": "string"
+        },
+        "index": {
+          "type": "integer"
+        },
+        "region": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "ref": {
+          "type": "string"
+        },
+        "relation": {
+          "type": "string"
+        },
+        "gap": {
+          "type": "number"
+        },
+        "in_view": {
+          "type": "boolean"
+        },
+        "size_min": {
+          "type": "number"
+        },
+        "size_max": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string"
+        },
+        "tolerance": {
+          "type": "number"
+        },
+        "min_ratio": {
+          "type": "number"
+        },
+        "max_delta": {
+          "type": "number"
+        },
+        "min_delta": {
+          "type": "number"
+        },
+        "border_edge": {
+          "type": "string"
+        },
+        "border_w": {
+          "type": "number"
+        },
+        "substr": {
+          "type": "string"
+        },
+        "focus_name": {
+          "type": "string"
+        },
+        "band": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "min": {
+          "type": "integer"
+        },
+        "note": {
+          "type": "string"
+        },
+        "template": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       }
     }

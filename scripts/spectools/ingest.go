@@ -194,10 +194,39 @@ func officialComponentDirs(home string) []string {
 
 // ingestComponent extracts one component's complete official form.
 func ingestComponent(home, comp string, out io.Writer) int {
+	form, err := extractOfficialForm(home, comp)
+	if err != nil {
+		fmt.Fprintln(out, err)
+		return 2
+	}
+
+	dest := filepath.Join("examples", "kit", comp, "official.json")
+	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
+		fmt.Fprintf(out, "mkdir: %v\n", err)
+		return 2
+	}
+	data, err := json.MarshalIndent(form, "", "  ")
+	if err != nil {
+		fmt.Fprintf(out, "marshal: %v\n", err)
+		return 2
+	}
+	if err := os.WriteFile(dest, append(data, '\n'), 0o644); err != nil {
+		fmt.Fprintf(out, "write: %v\n", err)
+		return 2
+	}
+	fmt.Fprintf(out, "ingested %-14s api=%d demos=%d semantic=%d selectors=%d tokens=%d tests=%d/%d motion=%d -> %s\n",
+		comp, form.Counts.API, form.Counts.Demos, form.Counts.Semantic,
+		form.Counts.Selectors, form.Counts.Tokens, form.Counts.TestFiles, form.Counts.TestCases,
+		len(form.Style.Motion), dest)
+	return 0
+}
+
+// extractOfficialForm builds the complete official form in memory (tools like
+// gcase/specgen consume it directly — official.json 不落示例目录, 2026-11-21 收敛).
+func extractOfficialForm(home, comp string) (*OfficialForm, error) {
 	dir := filepath.Join(home, "components", comp)
 	if _, err := os.Stat(dir); err != nil {
-		fmt.Fprintf(out, "official dir missing: %s\n", dir)
-		return 2
+		return nil, fmt.Errorf("official dir missing: %s", dir)
 	}
 	form := &OfficialForm{
 		Component: comp,
@@ -224,26 +253,7 @@ func ingestComponent(home, comp string, out io.Writer) int {
 	for _, f := range form.Tests {
 		form.Counts.TestCases += len(f.Cases)
 	}
-
-	dest := filepath.Join("examples", "kit", comp, "official.json")
-	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
-		fmt.Fprintf(out, "mkdir: %v\n", err)
-		return 2
-	}
-	data, err := json.MarshalIndent(form, "", "  ")
-	if err != nil {
-		fmt.Fprintf(out, "marshal: %v\n", err)
-		return 2
-	}
-	if err := os.WriteFile(dest, append(data, '\n'), 0o644); err != nil {
-		fmt.Fprintf(out, "write: %v\n", err)
-		return 2
-	}
-	fmt.Fprintf(out, "ingested %-14s api=%d demos=%d semantic=%d selectors=%d tokens=%d tests=%d/%d motion=%d -> %s\n",
-		comp, form.Counts.API, form.Counts.Demos, form.Counts.Semantic,
-		form.Counts.Selectors, form.Counts.Tokens, form.Counts.TestFiles, form.Counts.TestCases,
-		len(form.Style.Motion), dest)
-	return 0
+	return form, nil
 }
 
 // ---------------------------------------------------------------- md (API tables)

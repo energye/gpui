@@ -1,0 +1,393 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+//----------------------------------------
+
+package uitest
+
+// Generic audit entry (COMPONENT_DEV_MODE §9): one case file + one Controller
+// (example-supplied, 组件公开 API 的事实/摆盘面) → dual-lane verdict. The
+// example window wires: build tree closure (headless) or live window (real);
+// everything else — rects/texts/counts/scroll/frames/injection — is generic.
+
+import (
+	"encoding/json"
+	"fmt"
+	"image"
+	"image/png"
+	"io"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/energye/gpui/ui/input"
+	"github.com/energye/gpui/ui/kit"
+	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
+	"github.com/energye/gpui/uitest/audit"
+	"github.com/energye/gpui/uitest/specprobe"
+)
+
+// Controller is the example-supplied surface (全部经组件公开 API + TrackedRect 登记).
+// 实现方: examples/internal/doc.Controller。注入走窗口层(input 归一化同构)。
+type Controller interface {
+	// Facts: 组件 resolve 事实（"divider#N.margin_block"）——组件公开 API 读数。
+	Facts() map[string]any
+	// ScrollY: 页面级滚动偏移真值（窗口层）。
+	ScrollY() float64
+	// InjectPointer/InjectKey: 窗口层注入（headless 控制器为 no-op）。
+	InjectPointer(ev input.PointerEvent)
+	InjectKey(ev input.KeyEvent)
+}
+
+// RunHeadless: headless lane — buildTree closure builds+lays out the page
+// (kit.HeadlessTree); exit code = case failures.
+func RunHeadless(controller Controller, buildTree func() (rendering.RenderObject, func()), specPath string, out io.Writer) int {
+	caseFile, err := loadCaseFile(specPath)
+	if err != nil {
+		fmt.Fprintf(out, "case load: %v\n", err)
+		return 2
+	}
+	root, release := buildTree()
+	defer release()
+	if root == nil {
+		fmt.Fprintln(out, "headless tree nil")
+		return 2
+	}
+	driver := &genericDriver{controller: controller, root: root, tokens: theme.DefaultTokens()}
+	runner := audit.Runner{Component: caseFileID(caseFile), File: caseFile, Driver: driver, Mode: "headless"}
+	rep := runner.Run()
+	writeReport(out, rep)
+	if !rep.Pass {
+		return 1
+	}
+	return 0
+}
+
+// RunReal: real-window lane — live window + injection + frames; report lands
+// at reportPath. Call from a driver goroutine while the window pumps.
+// **首呈门禁（L0）**：窗口必须在就绪超时内真实上屏（presents≥1）——一个从未
+// 显示的窗口在强制重绘快照下能骗过所有其他断言，本门禁专堵这个洞
+// （2026-11-21 用户实查 divider 窗不显示而门禁全绿暴露）。
+func RunReal(win *kit.Window, controller Controller, specPath, reportPath string) (*audit.Report, error) {
+	caseFile, err := loadCaseFile(specPath)
+	if err != nil {
+		return nil, err
+	}
+	// 首呈门禁：在驱动泵帧之前，窗口必须已自行完成首呈。
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		if win.FrameStats().Presents >= 1 {
+			break
+		}
+		if time.Now().After(deadline) {
+			return nil, fmt.Errorf("L0 首呈门禁失败: 窗口 %d 帧完成但 0 次呈现——内容从未上屏（呈现通道洞,见 PROGRESS K1）", win.FrameStats().Frames)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	driver := &genericRealDriver{controller: controller, win: win, tokens: theme.DefaultTokens()}
+	runner := audit.Runner{Component: caseFileID(caseFile), File: caseFile, Driver: driver, Mode: "real-window"}
+	rep := runner.Run()
+	if data, err := json.MarshalIndent(rep, "", "  "); err == nil {
+		_ = os.WriteFile(reportPath, append(data, '\n'), 0o644)
+	}
+	return rep, nil
+}
+
+// ---- generic headless driver ----
+
+type genericDriver struct {
+	controller Controller
+	root       rendering.RenderObject
+	tokens     theme.Tokens
+}
+
+func (d *genericDriver) surface() *specprobe.EvalContext {
+	rects := kit.TrackedRects(d.root)
+	texts := map[string]string{}
+	for id, node := range kit.TrackedNodes() {
+		if node != nil {
+			texts[id] = specprobe.CollectText(node)
+		}
+	}
+	facts := map[string]any{}
+	if d.controller != nil {
+		for k, v := range d.controller.Facts() {
+			facts[k] = v
+		}
+	}
+	counts := map[string]int{}
+	return &specprobe.EvalContext{
+		Rects:    rects,
+		Texts:    texts,
+		Counts:   counts,
+		Tokens:   d.tokens,
+		Facts:    facts,
+		Overlays: map[string]int{},
+	}
+}
+
+func (d *genericDriver) EvalContext() *specprobe.EvalContext { return d.surface() }
+
+func (d *genericDriver) Apply(op audit.Op) error {
+	return nil // headless: 无注入; 真窗专用用例由 case.mode 显式跳过
+}
+
+func (d *genericDriver) SaveEvidence(dir, name string) (string, error) {
+	return "", os.ErrInvalid
+}
+
+// ---- generic real driver ----
+
+type genericRealDriver struct {
+	controller Controller
+	win        *kit.Window
+	tokens     theme.Tokens
+}
+
+func (d *genericRealDriver) onUI(fn func()) error {
+	done := make(chan struct{})
+	d.win.Post(func() { fn(); close(done) })
+	select {
+	case <-done:
+		return nil
+	case <-time.After(3 * time.Second):
+		return fmt.Errorf("ui marshal timeout")
+	}
+}
+
+func (d *genericRealDriver) waitForFrames(n int64, timeout time.Duration) error {
+	start := d.win.FrameStats().Frames
+	deadline := time.Now().Add(timeout)
+	for {
+		if d.win.FrameStats().Frames-start >= n {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("frame wait timeout (%d frames)", n)
+		}
+		d.win.Invalidate() // retained 静态窗主动泵帧
+		time.Sleep(16 * time.Millisecond)
+	}
+}
+
+func (d *genericRealDriver) EvalContext() *specprobe.EvalContext {
+	var root rendering.RenderObject
+	_ = d.onUI(func() { root = d.win.RootNode() })
+	if root == nil {
+		return &specprobe.EvalContext{Tokens: d.tokens, Overlays: map[string]int{}}
+	}
+	rects := kit.TrackedRects(root)
+	texts := map[string]string{}
+	for id, node := range kit.TrackedNodes() {
+		if node != nil {
+			texts[id] = specprobe.CollectText(node)
+		}
+	}
+	facts := map[string]any{}
+	if d.controller != nil {
+		for k, v := range d.controller.Facts() {
+			facts[k] = v
+		}
+	}
+	return &specprobe.EvalContext{
+		Rects:    rects,
+		Texts:    texts,
+		Snapshot: d.captureFrame(),
+		Tokens:   d.tokens,
+		Facts:    facts,
+		Overlays: map[string]int{},
+		ScrollY:  d.controller.ScrollY(),
+	}
+}
+
+func (d *genericRealDriver) captureFrame() image.Image {
+	tmp := filepath.Join(os.TempDir(), fmt.Sprintf("uitest-frame-%d.png", time.Now().UnixNano()))
+	if !d.win.Snapshot(tmp) {
+		return nil
+	}
+	f, err := os.Open(tmp)
+	if err != nil {
+		return nil
+	}
+	dec, perr := png.Decode(f)
+	f.Close()
+	os.Remove(tmp)
+	if perr != nil {
+		return nil
+	}
+	return dec
+}
+
+func (d *genericRealDriver) Apply(op audit.Op) error {
+	switch {
+	case op.Click != nil:
+		return d.injectClick(*op.Click)
+	case op.Hover != nil:
+		return d.injectHover(*op.Hover)
+	case op.Key != "":
+		return d.onUI(func() { d.win.InjectKey(input.KeyEvent{}) })
+	case op.WaitFor != "":
+		n := int64(3)
+		if op.WaitFor == "frames:30" {
+			n = 30
+		}
+		return d.waitForFrames(n, 15*time.Second)
+	case op.ScrollTo != "":
+		var rect rendering.Rect
+		found := false
+		err := d.onUI(func() {
+			root := d.win.RootNode()
+			if root == nil {
+				return
+			}
+			r, ok := specprobe.ResolveRect(kit.TrackedRects(root), op.ScrollTo, -1)
+			if ok {
+				rect, found = r, true
+			}
+		})
+		if err != nil {
+			return err
+		}
+		if !found {
+			return fmt.Errorf("scrollTo %q not found", op.ScrollTo)
+		}
+		ok := false
+		_ = d.onUI(func() { ok = d.win.ScrollToRect(rect, 24) })
+		if !ok {
+			return fmt.Errorf("scrollTo %q: no scrollable can reveal it", op.ScrollTo)
+		}
+		return d.waitForFrames(3, 2*time.Second)
+	case op.MoveOut:
+		return d.onUI(func() { d.win.InjectPointer(input.PointerEvent{Kind: input.PointerMove, X: 6, Y: 6}) })
+	case op.CloseOverlays:
+		return nil
+	case op.Wheel != nil:
+		ev := input.PointerEvent{Kind: input.PointerScroll, ScrollY: op.Wheel.Dy}
+		if op.Wheel.Target != nil {
+			pt, ok, err := d.resolvePoint(*op.Wheel.Target)
+			if err != nil {
+				return err
+			}
+			if !ok {
+				return fmt.Errorf("wheel anchor %q not found", op.Wheel.Target.Anchor)
+			}
+			ev.X, ev.Y = pt.X, pt.Y
+		}
+		return d.onUI(func() { d.win.InjectPointer(ev) })
+	case op.TypeText != "":
+		return nil // 键盘序列随 F3 输入件接线
+	}
+	return nil
+}
+
+func (d *genericRealDriver) resolvePoint(t audit.TargetRef) (rendering.Point, bool, error) {
+	var (
+		p     rendering.Point
+		found bool
+	)
+	err := d.onUI(func() {
+		root := d.win.RootNode()
+		if root == nil {
+			return
+		}
+		r, ok := specprobe.ResolveRect(kit.TrackedRects(root), t.Anchor, t.Index)
+		if !ok {
+			return
+		}
+		fx, fy := 0.5, 0.5
+		if t.Frac != nil {
+			fx, fy = t.Frac[0], t.Frac[1]
+		}
+		p.X = r.Min.X + fx*(r.Max.X-r.Min.X)
+		p.Y = r.Min.Y + fy*(r.Max.Y-r.Min.Y)
+		found = true
+	})
+	return p, found, err
+}
+
+func (d *genericRealDriver) injectClick(t audit.TargetRef) error {
+	p, ok, err := d.resolvePoint(t)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return fmt.Errorf("anchor %q not found", t.Anchor)
+	}
+	if err := d.onUI(func() {
+		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerMove, X: p.X, Y: p.Y})
+	}); err != nil {
+		return err
+	}
+	if err := d.waitForFrames(2, 2*time.Second); err != nil {
+		return err
+	}
+	if err := d.onUI(func() {
+		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerDown, X: p.X, Y: p.Y, Button: 1, Buttons: 1})
+	}); err != nil {
+		return err
+	}
+	if err := d.waitForFrames(2, 2*time.Second); err != nil {
+		return err
+	}
+	if err := d.onUI(func() {
+		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerUp, X: p.X, Y: p.Y, Button: 1})
+	}); err != nil {
+		return err
+	}
+	return d.waitForFrames(2, 2*time.Second)
+}
+
+func (d *genericRealDriver) injectHover(t audit.TargetRef) error {
+	p, ok, err := d.resolvePoint(t)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return fmt.Errorf("anchor %q not found", t.Anchor)
+	}
+	if err := d.onUI(func() {
+		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerMove, X: p.X, Y: p.Y})
+	}); err != nil {
+		return err
+	}
+	return d.waitForFrames(2, 2*time.Second)
+}
+
+func (d *genericRealDriver) SaveEvidence(dir, name string) (string, error) {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+	p := filepath.Join(dir, name+".png")
+	if !d.win.Snapshot(p) {
+		return "", fmt.Errorf("snapshot failed")
+	}
+	return p, nil
+}
+
+// ---- helpers ----
+
+func loadCaseFile(specPath string) (*audit.CaseFile, error) {
+	raw, err := os.ReadFile(specPath)
+	if err != nil {
+		return nil, err
+	}
+	var spec struct {
+		Component string         `json:"component"`
+		Case      audit.CaseFile `json:"case"`
+	}
+	if err := json.Unmarshal(raw, &spec); err != nil {
+		return nil, err
+	}
+	return &spec.Case, nil
+}
+
+func caseFileID(cf *audit.CaseFile) string { return cf.ID }
+
+func writeReport(out io.Writer, rep *audit.Report) {
+	data, _ := json.MarshalIndent(rep, "", "  ")
+	fmt.Fprintln(out, string(data))
+}

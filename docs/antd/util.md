@@ -240,7 +240,7 @@ internal/util/  纯函数（colors/is/toList/transKeys/…）
 1. §6.8 **P0+P1** 全部实现（官方非debug一个不少，真做不了的单测Skip写清平台原因）。  
 2. §6.9 中 **P0+P1** 用例全部通过。
 3. L2 度量与 Token 断言：**N/A**（无 UI，见 §6.2）。  
-4. L3 showcase大图+官网并排验收通过（控件可见时必需，见§6.1）。
+4. L3 指纹基线对账绿（控件可见时必需，见§6.1）。
 5. **示例程序**：Util 无运行时 UI，**豁免** gallery（见 [README · ui_polish_gallery](./README.md#示例程序examplesui_polish_gallery强制)）；在 `coverage.go` Notes 标明「无 UI」。
 6. `coverage.go` Notes：P0+P1 已对齐 `docs/antd/util.md` §6；P1 显式列出。  
 

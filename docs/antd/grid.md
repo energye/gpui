@@ -269,7 +269,7 @@ import { Grid } from 'antd';
 ## 6. 1:1 产品需求增量（gpui 验收规格）
 
 > 本章把 antd **Grid** 补成 **可开发、可测试、可验收** 的产品规格。  
-> **1:1 含义**：与 Ant Design **6.5.1** 官网截图 99.99% 相似（见 ACCEPTANCE 对齐定义）。只允字体光栅亚像素差；颜色/尺寸/圆角/间距/边框/阴影/布局任一项肉眼可见差异即不算对齐。  
+> **1:1 含义**：与 Ant Design **6.5.1** 官方 demo 渲染对齐——数值指纹基线自动生成与对账（DEV_MODE §6.8，零截图零签字，差异以数字报告）。判色色占比、判形几何断言；颜色/尺寸/圆角/间距/边框/阴影/布局任一项数值差异超容差即不算对齐。  
 > **手写对齐** [Button §6](./button.md#6-11-产品需求增量gpui-验收规格) 模板细度（度量档、状态机规则 ID、chrome、P0/P1、可测用例、Go API、DoD）。  
 > 源码：`/home/yanghy/app/projects/ant-design/components/grid/`（`index.zh-CN.md` + `style/` + 组件实现）。
 
@@ -279,12 +279,12 @@ import { Grid } from 'antd';
 | --- | --- | --- | --- |
 | **L1** | 行为 | 布局参数驱动子项几何正确 | Headless / behavior 测试 |
 | **L2** | Token / 几何 | 尺寸与颜色走 Theme；符合 §6.2 | Token 断言 / 布局测 |
-| **L3** | showcase 大图 + 官网并排 | showcase大图进testdata按§6.8摆全多种式样（CPU容差内比对）+ 与官网同示例截图并排验收（颜色/尺寸/圆角/间距/边框/阴影/布局任一项肉眼可见差异即挂，只允字体光栅亚像素差） | showcase/官网并排 |
-| **L4** | 官网并排必验（非可选） | 建/大改基线时与官网截图并排验收并留验收记录（见L3），CI比showcase基线，人眼签官网并排 | 建/大改基线必验 |
+| **L3** | showcase 基线 | showcase多种式样按§6.8摆全进真窗；基线=数值指纹自动生成与对账（判色色占比/判形几何断言，差异以数字报告） | showcase/指纹对账 |
+| **L4** | 官方对账必验（非可选） | 建/大改基线时跑指纹基线对账：无头浏览器渲染官方 demo 与真窗帧同提取器数值对比（DEV_MODE §6.8，零截图零签字） | 建/大改基线必验 |
 
 **明确不做（Grid）：**
 
-- 与官网截图逐字节哈希一致（只要求 99.99% 相似，允字体光栅亚像素差）。  
+- 与官方渲染逐字节哈希一致（不做——数值指纹按容差对账，允字体光栅亚像素差）。  
 - 为抠图破坏 `hit == layout == paint` 边界。  
 - 浏览器-only 且桌面无等价映射的 API（见 §6.7，单测Skip写清平台原因）。  
 - 官方 **debug** 示例不验收（仅参考）。  
@@ -388,7 +388,7 @@ gutter 间距
 | gutter/align/justify 响应式对象与 CSS 字符串 | P1 必做 | P1 |
 | Semantic classNames/styles | kit 语义钩子 | P1 |
 | ConfigProvider 全局默认 | 随 ConfigProvider | P1 |
-| 官网截图相似（99.99%） | **不做** | — |
+| 官网渲染对齐（指纹对账） | **不做** | — |
 
 ### 6.8 能力范围（P0 / P1 全做）
 
@@ -420,7 +420,7 @@ gutter 间距
 | useBreakpoint Hook / 栅格配置器 playground | P1 必做 |
 | 官方示例：响应式布局、Flex 响应式、其他属性响应式 | P1 必做 |
 | semantic classNames/styles、ConfigProvider 全局 | P1 必做 |
-| 动画像素级、官网截图相似（99.99%） | P1 必做 |
+| 动画像素级、官网渲染对齐（指纹对账） | P1 必做 |
 
 **13 例→P0/P1 范围对应表**（§2.4 全量；P0+P1=§6.8 非debug 8+5 例一次做完，官方无 debug 示例）：
 
@@ -459,8 +459,8 @@ gutter 间距
 | GRD-17 | L2 | 默认皮颜色 | 无自有颜色；无硬编码品牌色 |
 | GRD-18 | L2 | disabled 外观 | **不适用**（纯布局无禁用态） |
 | GRD-19 | L1 | 键盘/焦点主路径 | **不适用**（容器不聚焦；子项自理） |
-| GRD-20 | L3 | 关键态 golden 截图 | 与showcase基线一致（容差内）+官网并排验收通过 |
-| GRD-21 | L4 | 与 ant.design 并排 | 官网并排验收记录（必验） |
+| GRD-20 | L3 | 关键态基线 | 数值指纹基线对账绿 |
+| GRD-21 | L4 | 与 ant.design 并排 | 指纹基线对账记录（必验） |
 | GRD-22 | P1 | §6.8 P1 任一能力（若做） | 单独用例；Notes 标明 |
 ### 6.10 产品 API 契约（Go kit 侧）
 
@@ -527,7 +527,7 @@ Row (custom flex-like packer, ExpandMax width)
 1. §6.8 **P0+P1** 全部实现（官方非debug一个不少，真做不了的单测Skip写清平台原因）。  
 2. §6.9 中 **P0+P1** 用例全部通过。
 3. L2 度量与 Token 断言通过（§6.2 关键数字）。  
-4. L3 showcase大图+官网并排验收通过（控件可见时必需，见§6.1）。
+4. L3 指纹基线对账绿（控件可见时必需，见§6.1）。
 5. **示例程序** [`examples/ui_polish_gallery`](../../examples/ui_polish_gallery)：在对应控件页**增加或更新**示例，覆盖 **§6.8 P0+P1** 全部（官方非 debug 一个不少；细则见 [README · ui_polish_gallery](./README.md#示例程序examplesui_polish_gallery强制)）；P1 必须进 gallery，真做不了的单测 Skip 写清平台原因。
 6. `coverage.go` Notes：P0+P1 已对齐 `docs/antd/grid.md` §6；P1 显式列出。  
 

@@ -20,7 +20,7 @@ import (
 	"os"
 
 	"github.com/energye/gpui/ui/kit"
-	"github.com/energye/gpui/ui/kit/specprobe"
+	"github.com/energye/gpui/uitest/specprobe"
 	"github.com/energye/gpui/ui/theme"
 )
 

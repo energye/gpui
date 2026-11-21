@@ -234,12 +234,12 @@ import { BorderBeam } from 'antd';
 | --- | --- | --- | --- |
 | **L1** | 行为 | 展示形态与可选交互（复制/预览/关闭） | Headless / behavior 测试 |
 | **L2** | Token / 几何 | 尺寸与颜色走 Theme；符合 §6.2 | Token 断言 / 布局测 |
-| **L3** | showcase 大图 + 官网并排 | showcase大图进testdata按§6.8摆全多种式样（CPU容差内比对）+ 与官网同示例截图并排验收（颜色/尺寸/圆角/间距/边框/阴影/布局任一项肉眼可见差异即挂，只允字体光栅亚像素差） | showcase/官网并排 |
-| **L4** | 官网并排必验（非可选） | 建/大改基线时与官网截图并排验收并留验收记录（见L3），CI比showcase基线，人眼签官网并排 | 建/大改基线必验 |
+| **L3** | showcase 基线 | showcase多种式样按§6.8摆全进真窗；基线=数值指纹自动生成与对账（判色色占比/判形几何断言，差异以数字报告） | showcase/指纹对账 |
+| **L4** | 官方对账必验（非可选） | 建/大改基线时跑指纹基线对账：无头浏览器渲染官方 demo 与真窗帧同提取器数值对比（DEV_MODE §6.8，零截图零签字） | 建/大改基线必验 |
 
 **明确不做（BorderBeam）：**
 
-- 与官网截图逐字节哈希一致（只要求 99.99% 相似，允字体光栅亚像素差）。  
+- 与官方渲染逐字节哈希一致（不做——数值指纹按容差对账，允字体光栅亚像素差）。  
 - 为抠图破坏 `hit == layout == paint` 边界。  
 - 浏览器-only 且桌面无等价映射的 API（见 §6.7，单测Skip写清平台原因）。  
 - **debug** 示例不验收（仅参考）。  
@@ -352,7 +352,7 @@ mount ──► running（Tick 推进 phase 0→1 循环）
 | 插入真实 DOM / portal 进 children | **映射**：kit 叠 beam 层于 host 内 | P0 |
 | 读 computed border-radius 持续监听 | **映射**：显式 `SetBorderRadius` + 默认 Token | P0 近似 |
 | `mask-composite` + `offset-path` 环形轨迹 | 源码真实存在（`style/index.ts` `@supports`）：P0 用沿周长短段描边近似，像素级对齐为 P1 | P0 近似 / P1 像素级 |
-| 官网逐字节哈希 | 不做（只要求 99.99% 相似） | — |
+| 官网逐字节哈希 | 不做（数值指纹按容差对账即可） | — |
 | semantic classNames/styles | kit Style 钩子 | P1 |
 | ConfigProvider `borderBeam` 全局 | 随 ConfigProvider | P1 |
 | debug 示例（non-uniform-radius / component-token） | 不验收（仅参考） | P1 |
@@ -413,8 +413,8 @@ mount ──► running（Tick 推进 phase 0→1 循环）
 | BB-15 | L2 | 默认皮颜色 | 默认 stops 来自 Theme primary（非写死唯一皮） |
 | BB-16 | L2 | disabled（不适用） | N/A — 跳过 |
 | BB-17 | L1 | 键盘/焦点（不适用） | N/A — beam 不聚焦；children 自理 |
-| BB-18 | L3 | 关键态 golden | 可选；有则与基线 AA 容差 |
-| BB-19 | L4 | 与本库示例基线并排 | 人眼签字 |
+| BB-18 | L3 | 关键态基线 | 可选；数值指纹基线对账（AA 容差） |
+| BB-19 | L4 | 与本库示例基线并排 | 数值指纹基线自动对账（零签字，DEV_MODE §6.8） |
 | BB-20 | P1 | §6.8 P1 任一能力（若做） | 单独用例；Notes 标明 |
 
 ### 6.10 产品 API 契约（Go kit 侧）
@@ -495,7 +495,7 @@ borderBeamHost（HitDefer · layout = children 盒）
 1. §6.8 **P0+P1** 全部实现（官方非debug一个不少，真做不了的单测Skip写清平台原因）。  
 2. §6.9 中 **P0+P1** 用例全部通过。
 3. L2 度量与 Token 断言通过（§6.2 关键数字）。  
-4. L3 showcase大图+官网并排验收通过（控件可见时必需，见§6.1）。
+4. L3 指纹基线对账绿（控件可见时必需，见§6.1）。
 5. **示例程序** [`examples/ui_polish_gallery`](../../examples/ui_polish_gallery)：BorderBeam 页覆盖 **§6.8 P0** 自有非 debug 七例。  
 6. `coverage.go` Notes：P0+P1 已对齐 `docs/antd/border-beam.md` §6；P1 显式列出。  
 

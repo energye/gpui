@@ -104,8 +104,9 @@ func (s *buttonState) SetState(ctx BuildContext, changed WidgetState) { /* 标�
 - 绘制：底、边、字、图标、波纹、转圈，全是 L1 基础件；Build 段里不许出现 `render.New*` 直调，缺能力先补 L1（无例外）。
 - 合成：转圈、波纹、骨架闪光标独立重画（对标 `RepaintBoundary`）；静止底不动。loading 整钮 `opacity 0.65` 一次合成。
 - 波纹（抄 `WaveEffect`）：点完才散开；颜色跟边框走、无边跟底色；字按钮链按钮/转圈/禁用/关波纹/省动效 = 无波纹。
-- **锚声明（DEV_MODE §1#5）**：Build 输出里用 `TagAnchor(node, "<comp>-<语义名>", AnchorInteractive|AnchorPassive)`
-  打语义锚（官方 Semantic DOM 命名），供 `--audit` 用例定位；参照 `divider_render.go`。
+- **定位登记（DEV_MODE §1#5，零侵入）**：组件实现**零测试代码**——定位由示例层
+  `kit.TrackedRect(id, child)` 登记（fixtures 单源表逐实例包裹），审计经
+  `uitest` 按 id 寻址；组件 Build 内不出现任何测试/登记调用。
 
 ## 5. Ctx（上下文，对标 InheritedWidget：显式传）
 
@@ -175,8 +176,8 @@ L1/L2 接了没（无直调 render/gpu、无自写定位）、锚+用例块齐�
 
 - 单测：Props 默认值（跟官网默认值逐项对）、`Resolve` 各状态值（跟官网调色板对）、状态机流转、受控/非受控（C 类）、约束矩阵。
 - headless：`-spec-auto` 跑 L4 数值层（fact/geometry/token 断言，矩阵全格）。
-- 真窗：`--audit` 跑用例块（G 系列 + S 系列，锚+frac 定位，退出码=失败数）；失败自动落证据帧。
-- 基线：播种 + 官网并排签字一次性（V1，退役存档，不作为日常门禁）。
+- 真窗：`--audit` 跑用例块（G 系列 + S 系列，TrackedRect id+frac 定位，退出码=失败数）；失败自动落证据帧。
+- 基线：数值指纹自动生成 + 对账（零截图零签字，DEV_MODE §6.8/§10）。
 - 测试数据一律 `testdata/`，临时文件只许 `t.TempDir()`，不许硬编码本机路径、不许循环生成标准数据（AGENTS.md 硬规矩）。
 
 ## 10. 旧代码处理

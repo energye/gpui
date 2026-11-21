@@ -39,8 +39,10 @@ func run() int {
 		return cmdRegression(os.Args[2:])
 	case "gcase":
 		return cmdGCase(os.Args[2:])
+	case "specgen":
+		return cmdSpecGen(os.Args[2:])
 	default:
-		fmt.Fprintf(os.Stderr, "unknown subcommand %q (want validate|coverage|ingest|regression|gcase)\n", os.Args[1])
+		fmt.Fprintf(os.Stderr, "unknown subcommand %q (want validate|coverage|ingest|regression|gcase|specgen)\n", os.Args[1])
 		return 2
 	}
 }

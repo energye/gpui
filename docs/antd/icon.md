@@ -357,7 +357,7 @@ import { HomeOutlined } from '@ant-design/icons';
 ## 6. 1:1 产品需求增量（gpui 验收规格）
 
 > 本章把 antd **Icon**（`@ant-design/icons` 产品面）补成 **可开发、可测试、可验收** 的产品规格。  
-> **1:1 含义**：与 Ant Design **6.5.1** 官网截图 99.99% 相似（见 ACCEPTANCE 对齐定义）。只允字体光栅亚像素差；颜色/尺寸/圆角/间距/边框/阴影/布局任一项肉眼可见差异即不算对齐。  
+> **1:1 含义**：与 Ant Design **6.5.1** 官方 demo 渲染对齐——数值指纹基线自动生成与对账（DEV_MODE §6.8，零截图零签字，差异以数字报告）。判色色占比、判形几何断言；颜色/尺寸/圆角/间距/边框/阴影/布局任一项数值差异超容差即不算对齐。  
 > **手写对齐** [Button §6](./button.md#6-11-产品需求增量gpui-验收规格) 模板细度（度量档、状态机规则 ID、chrome、P0/P1、可测用例、Go API、DoD）。  
 > 源码：`/home/yanghy/app/projects/ant-design/components/icon/`（`index.zh-CN.md` + demos）；图标实现来自 `@ant-design/icons`（antd 4+ 不再内置）。
 
@@ -367,12 +367,12 @@ import { HomeOutlined } from '@ant-design/icons';
 | --- | --- | --- | --- |
 | **L1** | 行为 | 注册名解析、尺寸、旋转、spin、双色、自定义绘制、离线 iconfont 映射 | Headless / behavior 测试 |
 | **L2** | Token / 几何 | 默认尺寸与颜色走 Theme；符合 §6.2 | Token 断言 / 布局测 |
-| **L3** | showcase 大图 + 官网并排 | showcase大图进testdata按§6.8摆全多种式样（CPU容差内比对）+ 与官网同示例截图并排验收（颜色/尺寸/圆角/间距/边框/阴影/布局任一项肉眼可见差异即挂，只允字体光栅亚像素差） | showcase/官网并排 |
-| **L4** | 官网并排必验（非可选） | 建/大改基线时与官网截图并排验收并留验收记录（见L3），CI比showcase基线，人眼签官网并排 | 建/大改基线必验 |
+| **L3** | showcase 基线 | showcase多种式样按§6.8摆全进真窗；基线=数值指纹自动生成与对账（判色色占比/判形几何断言，差异以数字报告） | showcase/指纹对账 |
+| **L4** | 官方对账必验（非可选） | 建/大改基线时跑指纹基线对账：无头浏览器渲染官方 demo 与真窗帧同提取器数值对比（DEV_MODE §6.8，零截图零签字） | 建/大改基线必验 |
 
 **明确不做（Icon）：**
 
-- 与官网截图逐字节哈希一致（只要求 99.99% 相似，允字体光栅亚像素差）。  
+- 与官方渲染逐字节哈希一致（不做——数值指纹按容差对账，允字体光栅亚像素差）。  
 - 为抠图破坏 `hit == layout == paint` 边界。  
 - 浏览器-only 且桌面无等价映射的 API（见 §6.7 / §6.8 P1）。  
 - 官方 **debug** 示例不验收（仅参考）。  
@@ -482,7 +482,7 @@ spin=false ───────────────► 相位冻结；仅 s
 | `extraCommonProps` / DOM 透传 | **不做** | P1 |
 | 全量 ant icons SVG Path | 注册表扩展；真 SVG Path 引擎 | P1 |
 | ConfigProvider 全局默认 | P1 必做 | P1 |
-| 官网截图相似（99.99%） | **不做** | — |
+| 官网渲染对齐（指纹对账） | **不做** | — |
 
 ### 6.8 能力范围（P0 / P1 全做）
 
@@ -510,7 +510,7 @@ spin=false ───────────────► 相位冻结；仅 s
 | 远程 iconfont.cn `scriptUrl` 网络加载 | P1 必做 |
 | `extraCommonProps` / 真 DOM classNames | P1 必做 |
 | 全量 SVG Path / 上千官方字形 | P1 必做 |
-| spin 动画像素级 / 官网截图相似（99.99%） | P1 必做 |
+| spin 动画像素级 / 官网渲染对齐（指纹对账） | P1 必做 |
 | ConfigProvider 全局 Icon 默认 | P1 必做 |
 | 可聚焦交互 Icon（非装饰） | 宿主控件负责；纯 Icon 不做 |
 
@@ -545,8 +545,8 @@ spin=false ───────────────► 相位冻结；仅 s
 | ICO-16 | L2 | 默认皮颜色 | `EffectiveColor` 走 Theme `colorText`（非硬编码品牌） |
 | ICO-17 | L2 | `SetDisabled(true)` | 有效色为禁用文本 Token |
 | ICO-18 | L1 | 有意义名 | `SetAriaLabel` → Role=img + Label |
-| ICO-19 | L3 | 关键态 golden | 基线一致（另测 / 可选） |
-| ICO-20 | L4 | 与 ant.design 并排 | 人眼签字 |
+| ICO-19 | L3 | 关键态基线 | 数值指纹基线对账（另测 / 可选） |
+| ICO-20 | L4 | 与 ant.design 并排 | 数值指纹基线自动对账（零签字，DEV_MODE §6.8） |
 | ICO-21 | P1 | 远程 scriptUrl / 全量 SVG 等 | Notes 标明；本阶段不做 |
 
 > **P0 测试范围：** ICO-01…ICO-18（L1/L2）。ICO-19/20 为 L3/L4；ICO-21 为 P1。
@@ -632,7 +632,7 @@ iconHost (RepaintBoundary 可选；OnMount/OnUnmount 绑 Ticker)
 1. §6.8 **P0+P1** 全部实现（官方非debug一个不少，真做不了的单测Skip写清平台原因）。  
 2. §6.9 中 **P0+P1** 用例全部通过。
 3. L2 度量与 Token 断言通过（默认边长 16、默认色走 Theme）。  
-4. L3 showcase大图+官网并排验收通过（控件可见时必需，见§6.1）。
+4. L3 指纹基线对账绿（控件可见时必需，见§6.1）。
 5. **示例程序** [`examples/ui_polish_gallery`](../../examples/ui_polish_gallery)：Icon 页覆盖 **§6.8 P0** 主路径（基本 / spin+rotate / two-tone / custom / iconfont 多源）。  
 6. `coverage.go` Notes：P0+P1 已对齐 `docs/antd/icon.md` §6；P1 显式列出。  
 

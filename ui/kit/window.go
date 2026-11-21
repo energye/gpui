@@ -40,6 +40,7 @@ type Window struct {
 	closed         bool
 	scrollables    []*rendering.Scrollable
 	focusMgr       *focus.FocusManager
+	router         *embedder.InputRouter
 	pendingTickers []scheduler.Ticker
 	lastStats      FrameStats
 
@@ -69,7 +70,8 @@ func newKitWindow(a *App, aw *application.Window, root Widget) (*Window, error) 
 	// Input router: the pipeline binds its hit test to this window; key and
 	// pointer observers are chained through the application window callbacks.
 	w.focusMgr = focus.NewManager()
-	aw.SetInput(embedder.NewInputRouter(nil, w.focusMgr))
+	w.router = embedder.NewInputRouter(nil, w.focusMgr)
+	aw.SetInput(w.router)
 	aw.OnCloseRequested(func() bool {
 		w.mu.Lock()
 		fn := w.onCloseRequested
@@ -299,6 +301,126 @@ func (w *Window) SetContent(root Widget) error {
 	w.mu.Unlock()
 	w.aw.Invalidate()
 	return nil
+}
+
+// RootNode returns the current laid-out render root (audit/inspection
+// read-only access; nil before first layout or after close).
+func (w *Window) RootNode() rendering.RenderObject {
+	if w == nil {
+		return nil
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.content
+}
+
+// InjectPointer routes a synthetic pointer sample through the same input
+// router the host input uses (归一化同构，DEV_MODE §1#6)。
+func (w *Window) InjectPointer(ev input.PointerEvent) {
+	if w == nil || w.router == nil {
+		return
+	}
+	w.router.Route(input.Event{Kind: input.KindPointer, Pointer: ev})
+}
+
+// InjectKey routes a synthetic key event through the same router.
+func (w *Window) InjectKey(ev input.KeyEvent) {
+	if w == nil || w.router == nil {
+		return
+	}
+	w.router.Route(input.Event{Kind: input.KindKey, Key: ev})
+}
+
+// ScrollToView scrolls the largest registered scrollable (页面级，DEV_MODE §9)
+// so the anchor rect is fully visible with margin. Anchor rects from
+// CollectAnchors are content-space; scroll math maps them to viewport coords.
+// Returns false when no scrollable can reveal the anchor.
+// pageScrollable returns the largest registered scrollable (页面级滚动容器,
+// DEV_MODE §9: 滚轮默认作用于面积最大的滚动节点). Callers must not retain.
+func (w *Window) pageScrollable() *rendering.Scrollable {
+	if w == nil {
+		return nil
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	var best *rendering.Scrollable
+	bestArea := 0.0
+	for _, s := range w.scrollables {
+		if s == nil || s.Viewport == nil {
+			continue
+		}
+		sz := s.Viewport.Size()
+		area := sz.Width * sz.Height
+		if area > bestArea {
+			bestArea, best = area, s
+		}
+	}
+	return best
+}
+
+// PageScrollable returns the page-level scrollable (audit probe/scroll ops;
+// read-only use, do not retain).
+func (w *Window) PageScrollable() *rendering.Scrollable { return w.pageScrollable() }
+
+// PageScrollY returns the page-level scroll offset (scroll 断言通道真值).
+func (w *Window) PageScrollY() float64 {
+	s := w.pageScrollable()
+	if s == nil || s.Viewport == nil {
+		return 0
+	}
+	return s.Viewport.ScrollOffset().Y
+}
+
+func (w *Window) ScrollToRect(r rendering.Rect, margin float64) bool {
+	if w == nil {
+		return false
+	}
+	best := w.pageScrollable()
+	if best == nil || best.Viewport == nil {
+		return false
+	}
+	vp := best.Viewport
+	vh := vp.Size().Height
+	content := 0.0
+	if c := vp.Content(); c != nil {
+		content = c.Size().Height
+	}
+	if vh <= 0 {
+		return false
+	}
+	off := vp.ScrollOffset().Y
+	target := off
+	if r.Min.Y < off+margin {
+		target = r.Min.Y - margin
+	}
+	if r.Max.Y > off+vh-margin {
+		target = r.Max.Y - vh + margin
+	}
+	maxOff := content - vh
+	if maxOff < 0 {
+		maxOff = 0
+	}
+	if target < 0 {
+		target = 0
+	}
+	if target > maxOff {
+		target = maxOff
+	}
+	if target == off {
+		return true
+	}
+	vp.SetScrollOffset(vp.ScrollOffset().X, target)
+	w.Invalidate()
+	return true
+}
+
+// Snapshot captures the current frame to path (PNG; audit evidence/pixel
+// assertions). Safe from non-UI threads.
+func (w *Window) Snapshot(path string) bool {
+	if w == nil || w.aw == nil {
+		return false
+	}
+	return w.aw.Snapshot(path)
 }
 
 // Content returns the current root widget.

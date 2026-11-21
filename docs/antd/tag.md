@@ -270,7 +270,7 @@ import { Tag } from 'antd';
 ## 6. 1:1 产品需求增量（gpui 验收规格）
 
 > 本章把 antd **Tag** 补成 **可开发、可测试、可验收** 的产品规格。  
-> **1:1 含义**：与 Ant Design **6.5.1** 官网截图 99.99% 相似（见 ACCEPTANCE 对齐定义）。只允字体光栅亚像素差；颜色/尺寸/圆角/间距/边框/阴影/布局任一项肉眼可见差异即不算对齐。  
+> **1:1 含义**：与 Ant Design **6.5.1** 官方 demo 渲染对齐——数值指纹基线自动生成与对账（DEV_MODE §6.8，零截图零签字，差异以数字报告）。判色色占比、判形几何断言；颜色/尺寸/圆角/间距/边框/阴影/布局任一项数值差异超容差即不算对齐。  
 > **手写对齐** [Button §6](./button.md#6-11-产品需求增量gpui-验收规格) 模板细度（度量档、状态机规则 ID、chrome、P0/P1、可测用例、Go API、DoD）。  
 > 源码：`/home/yanghy/app/projects/ant-design/components/tag/`（`index.zh-CN.md` + `style/index.ts` + `presetCmp.ts` + `statusCmp.ts` + CheckableTag / CheckableTagGroup）。  
 > **修订说明（2026-07-25）**：修正 §6.2 误用 controlHeight 档（Tag 无 size 档；高约 22）；拆清 Tag / CheckableTag / CheckableTagGroup 配置；P0 补 `color`/`closable`/`onClose`/`bordered` 遗漏；§6.10 写明 Go 契约。
@@ -281,12 +281,12 @@ import { Tag } from 'antd';
 | --- | --- | --- | --- |
 | **L1** | 行为 | 关闭、Checkable 切换、Group 选中、禁用、键盘激活 | Headless / behavior 测试 |
 | **L2** | Token / 几何 | 字号/圆角/padding/边线与色皮走 Theme + §6.2 | Token 断言 / 布局测 |
-| **L3** | showcase 大图 + 官网并排 | showcase大图进testdata按§6.8摆全多种式样（CPU容差内比对）+ 与官网同示例截图并排验收（颜色/尺寸/圆角/间距/边框/阴影/布局任一项肉眼可见差异即挂，只允字体光栅亚像素差） | showcase/官网并排 |
-| **L4** | 官网并排必验（非可选） | 建/大改基线时与官网截图并排验收并留验收记录（见L3），CI比showcase基线，人眼签官网并排 | 建/大改基线必验 |
+| **L3** | showcase 基线 | showcase多种式样按§6.8摆全进真窗；基线=数值指纹自动生成与对账（判色色占比/判形几何断言，差异以数字报告） | showcase/指纹对账 |
+| **L4** | 官方对账必验（非可选） | 建/大改基线时跑指纹基线对账：无头浏览器渲染官方 demo 与真窗帧同提取器数值对比（DEV_MODE §6.8，零截图零签字） | 建/大改基线必验 |
 
 **明确不做（Tag）：**
 
-- 与官网截图逐字节哈希一致（只要求 99.99% 相似，允字体光栅亚像素差）。  
+- 与官方渲染逐字节哈希一致（不做——数值指纹按容差对账，允字体光栅亚像素差）。  
 - 为抠图破坏 `hit == layout == paint` 边界。  
 - 浏览器-only 且桌面无等价映射的 API（见 §6.7，单测Skip写清平台原因）。  
 - 官方 **debug** 示例（customize / component-token / disabled 文档页）不验收（仅参考）。  
@@ -461,7 +461,7 @@ CheckableTagGroup
 | dnd-kit 拖拽库（`draggable.tsx`） | **组合** gallery 重排示意 | P0 示意 / P1 完整 |
 | semantic classNames/styles | kit 浅钩子 | P1 |
 | ConfigProvider 全局 tag | 随 ConfigProvider | P1 |
-| 官网截图相似（99.99%） | **不做** | — |
+| 官网渲染对齐（指纹对账） | **不做** | — |
 
 ### 6.8 能力范围（P0 / P1 全做）
 
@@ -485,7 +485,7 @@ CheckableTagGroup
 | href/target 真链接、ConfigProvider 全局 | P1 必做 |
 | motion 入场退场像素级、完整 dnd-kit | P1 必做 |
 | debug：customize / component-token / disabled 文档页 | 不验收（仅参考） |
-| 官网截图相似（99.99%） | 不做 |
+| 官网渲染对齐（指纹对账） | 不做 |
 
 ### 6.9 验收用例表（可测）
 
@@ -513,8 +513,8 @@ CheckableTagGroup
 | TAG-17 | L2 | 默认皮颜色 | 走 Theme；无硬编码品牌色当默认 |
 | TAG-18 | L2 | disabled 标签外观（`disabled.tsx` 文档页，P1 备注） | 禁用底/字；不触发 close/change |
 | TAG-19 | L1 | Checkable 键盘：Space/Enter 切换 | Tab 可达；ring 可见 |
-| TAG-20 | L3 | 关键态 golden | 基线（可后补） |
-| TAG-21 | L4 | 与 ant.design 并排 | 人眼签字 |
+| TAG-20 | L3 | 关键态基线 | 数值指纹基线对账（可后补） |
+| TAG-21 | L4 | 与 ant.design 并排 | 数值指纹基线自动对账（零签字，DEV_MODE §6.8） |
 | TAG-22 | P1 | §6.8 P1 任一能力 | 单独用例；Notes 标明 |
 
 ### 6.10 产品 API 契约（Go kit 侧）
@@ -598,7 +598,7 @@ CheckableTagGroup:
 1. §6.8 **P0+P1** 全部实现（官方非debug一个不少，真做不了的单测Skip写清平台原因）。  
 2. §6.9 中 **P0+P1** 用例全部通过。
 3. L2 度量与 Token 断言通过（§6.2 关键数字）。  
-4. L3 showcase大图+官网并排验收通过（控件可见时必需，见§6.1）。
+4. L3 指纹基线对账绿（控件可见时必需，见§6.1）。
 5. **示例程序** [`examples/ui_polish_gallery`](../../examples/ui_polish_gallery)：覆盖 **§6.8 P0** 主路径。  
 6. `coverage.go` Notes：P0+P1 已对齐 `docs/antd/tag.md` §6；P1 显式列出。  
 

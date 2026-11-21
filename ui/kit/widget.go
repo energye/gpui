@@ -10,7 +10,10 @@
 
 package kit
 
-import "github.com/energye/gpui/ui/rendering"
+import (
+	"github.com/energye/gpui/ui/kit/internal/scope"
+	"github.com/energye/gpui/ui/rendering"
+)
 
 // Widget is the UI description marker. The framework dispatches by concrete
 // interface:
@@ -22,6 +25,20 @@ import "github.com/energye/gpui/ui/rendering"
 // StatefulWidget (CreateState); the built-in layout/widget constructors in
 // this package implement the render interfaces.
 type Widget interface{}
+
+// WidgetState is the widget state-bit surface (W3; alias of the scope bit
+// plane — 组件状态位是 widget 模型的公开面).
+type WidgetState = scope.WidgetState
+
+// State bits (aliases).
+const (
+	StateHover    = scope.StateHover
+	StatePressed  = scope.StatePressed
+	StateFocused  = scope.StateFocused
+	StateDisabled = scope.StateDisabled
+	StateLoading  = scope.StateLoading
+	StateSelected = scope.StateSelected
+)
 
 // StatelessWidget builds a child widget from its configuration and the
 // current BuildContext.

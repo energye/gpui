@@ -447,7 +447,7 @@ import { Button } from 'antd';
 ## 6. 1:1 产品需求增量（gpui 验收规格）
 
 > 本章把 antd 文档补成 **可开发、可测试、可验收** 的产品规格。  
-> **1:1 含义**：与 Ant Design **6.5.1** 官网截图 99.99% 相似（见 ACCEPTANCE 对齐定义）。只允字体光栅亚像素差；颜色/尺寸/圆角/间距/边框/阴影/布局任一项肉眼可见差异即不算对齐。  
+> **1:1 含义**：与 Ant Design **6.5.1** 官方 demo 渲染对齐——数值指纹基线自动生成与对账（DEV_MODE §6.8，零截图零签字，差异以数字报告）。判色色占比、判形几何断言；颜色/尺寸/圆角/间距/边框/阴影/布局任一项数值差异超容差即不算对齐。  
 > 本章为 **全库控件 1:1 增量规格的样板**（最细）。其它控件已按同级结构补齐 §6；实现时以各控件自己的 §6 为验收，复杂处可回看本章。
 
 ### 6.1 对齐级别定义（Button）
@@ -456,12 +456,12 @@ import { Button } from 'antd';
 | --- | --- | --- | --- |
 | **L1** | 行为 | 点击、禁用、loading 吞事件、键盘激活、type/color/variant 语义切换正确 | Headless / behavior 测试 |
 | **L2** | Token / 几何 | 高度、字号、圆角、水平 padding、主色/边框/禁用色读 Theme，与下表基线一致 | `ant_style_test` + 读 Token 断言 |
-| **L3** | showcase 大图 + 官网并排 | showcase大图进testdata按§6.8摆全多种式样（CPU容差内比对）+ 与官网同示例截图并排验收（颜色/尺寸/圆角/间距/边框/阴影/布局任一项肉眼可见差异即挂，只允字体光栅亚像素差） | showcase/官网并排 |
-| **L4** | 官网并排必验（非可选） | 建/大改基线时与官网截图并排验收并留验收记录（见L3），CI比showcase基线，人眼签官网并排 | 建/大改基线必验 |
+| **L3** | showcase 基线 | showcase多种式样按§6.8摆全进真窗；基线=数值指纹自动生成与对账（判色色占比/判形几何断言，差异以数字报告） | showcase/指纹对账 |
+| **L4** | 官方对账必验（非可选） | 建/大改基线时跑指纹基线对账：无头浏览器渲染官方 demo 与真窗帧同提取器数值对比（DEV_MODE §6.8，零截图零签字） | 建/大改基线必验 |
 
 **明确不做（Button）：**
 
-- 与官网截图逐字节哈希一致（只要求 99.99% 相似，允字体光栅亚像素差）。  
+- 与官方渲染逐字节哈希一致（不做——数值指纹按容差对账，允字体光栅亚像素差）。  
 - 依赖 CSS 的复杂渐变波纹算法 100% 复刻（可用等价反馈，见 §6.7）。  
 - 原生 HTML `submit`/`reset` 表单语义以外的浏览器默认行为。
 
@@ -486,7 +486,7 @@ import { Button } from 'antd';
 | 仅图标 + `shape=circle` | 宽=高=h | 内容水平垂直居中 |
 | `shape=round` | 胶囊 | 圆角 ≈ h/2（或 token 大圆角） |
 | `block=true` | 宽=父容器 | 高度仍按 size |
-| Focus ring | 只键盘亮 | 宽 3（`lineWidthFocus`）、色 `#91caff`（`colorPrimaryBorder`）、偏 1；鼠标点不亮，禁用不亮（见 ACCEPTANCE 第六节通用数） |
+| Focus ring | 只键盘亮 | 宽 3（`lineWidthFocus`）、色 `#91caff`（`colorPrimaryBorder`）、偏 1；鼠标点不亮，禁用不亮 |
 
 #### 6.2.2 颜色 Token（语义）
 
@@ -567,7 +567,7 @@ import { Button } from 'antd';
 **渐变按钮（官方 demo linear-gradient）**：属 **P1**——允许业务 `Style` 覆盖背景；不强制内置渐变 API。
 
 **波纹 wave**：属 **P1**——点完才散开的影子（影子 0 长到 6，0.4 秒散完，2 秒褪干净，一开始两成深），
-颜色跟边框走、边框没有才跟底色；字按钮链按钮没波纹，转圈灰关波纹省动效都没波纹（见 ACCEPTANCE 第六节通用数）。
+颜色跟边框走、边框没有才跟底色；字按钮链按钮没波纹，转圈灰关波纹省动效都没波纹。
 转圈要真转（走调度器 `Tick`，`WantsFrame` 没活就歇）。
 
 ### 6.6 无障碍（a11y）最低要求
@@ -739,8 +739,8 @@ import { Button } from 'antd';
 | BTN-18 | L1 | icon + label，placement end | 图标在文字后 |
 | BTN-19 | L1 | type 与 variant 同时设 | variant 优先 |
 | BTN-20 | L1 | color+variant 矩阵抽测 | solid/outlined × primary/default/danger |
-| BTN-21 | L3 | primary middle 截图 | 与showcase基线一致（容差内）+官网并排验收通过 |
-| BTN-22 | L4 | 与 ant.design 并排 | 官网并排验收记录（必验） |
+| BTN-21 | L3 | primary middle 截图 | 数值指纹基线对账绿 |
+| BTN-22 | L4 | 与 ant.design 并排 | 指纹基线对账记录（必验） |
 | BTN-23 | L1 | 仅图标无 label | 必须设 AriaLabel 否则测试失败 |
 | BTN-24 | L2 | disabled 外观 | 禁用色，无 hover 高亮 |
 | BTN-25 | P1 | loading delay | 延迟后才显示 spinner |
@@ -814,7 +814,7 @@ Pressable（命中、hover/press/focus、键盘）
 1. §6.8 **P0+P1** 全部实现（官方非debug一个不少，真做不了的单测Skip写清平台原因）。  
 2. §6.9 中 **P0+P1** 用例全部通过。
 3. L2 度量与 Token 断言通过（高度档位等）。  
-4. L3 showcase大图+官网并排验收通过（控件可见时必需，见§6.1）。
+4. L3 指纹基线对账绿（控件可见时必需，见§6.1）。
 5. **示例程序** [`examples/ui_polish_gallery`](../../examples/ui_polish_gallery)：在对应控件页**增加或更新**示例，覆盖 **§6.8 P0+P1** 全部（官方非 debug 一个不少；细则见 [README · ui_polish_gallery](./README.md#示例程序examplesui_polish_gallery强制)）；P1 必须进 gallery，真做不了的单测 Skip 写清平台原因。
 6. `coverage.go` Notes 更新为：P0 已对齐 docs/antd/button.md §6；P1 项显式列出。
 

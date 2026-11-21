@@ -8,7 +8,10 @@
 >
 > 范围：**只覆盖 UI kit 组件库及其示例（`examples/kit/*`）**。engine / render / video 示例不在本模型内，不改。
 >
-> 状态：**P1–P5 已实现，P4/P5 待用户过目签字**。P5 = Divider 组件 + 8 段真窗 + 双后端 Golden。
+> 状态注记（2026-11-21）：声明式重写（W1-W7，c16c060b）完成后，本文与
+> [WIDGET_MODEL.md](./WIDGET_MODEL.md) v3 冲突处以 v3 + kit 代码为准；文中
+> Instance/StateBase 残留示例仅历史参考。现状：divider 试点已按 DEV_MODE
+> 单文件标准收敛（main.go/main_test.go/spec.json，22 审计用例，见 PROGRESS.md）。
 
 ---
 
@@ -574,17 +577,17 @@ func (w *Window) OnResize(fn func(width, height float64))
 
 | 批次 | 示例 | 验收 |
 | --- | --- | --- |
-| S1 | `examples/kit/hello`（已建，只用 ui/kit + theme） | 单窗 `-auto-only` 5s 自退绿；default/dark 截图入 testdata；点击/主题/resize 人工过目（待签字） |
-| S2 | `examples/kit/divider`（按 KIT_WINDOW_STANDARD） | 8 段 + 探针 + 双后端 Golden 0.0000% |
-| S3 | `examples/kit/icon`、`typography` | 按 §9.0 白名单重设计；保留组件证据；Golden 重播种人工过目 |
-| S4 | `examples/kit/f0-scope/layout/decor/content/interact/motion` | 按 §9.0 白名单重设计；六窗回归全绿 |
+| S1 | `examples/kit/hello`（已建，只用 ui/kit + theme） | 单窗 `-auto-only` 5s 自退绿；default/dark 截图入 testdata —— **已完成（2026-11-18）** |
+| S2 | `examples/kit/divider`（按 KIT_WINDOW_STANDARD） | 旧制 8 段 + 探针 + Golden 完成；**2026-11-21 已按 DEV_MODE 重认证为 spec v2 双车道试点（`--audit`）** |
+| S3 | `examples/kit/icon`、`typography` | 按 §9.0 白名单重设计；保留组件证据；基线走数值指纹自动对账 —— **已完成（2026-11-18）** |
+| S4 | `examples/kit/f0-scope/layout/decor/content/interact/motion` | 按 §9.0 白名单重设计；六窗回归全绿 —— 待迁（仍 wrkit 壳） |
 
 ### 9.2 迁移边界
 
 - **只换创建壳与摆位**：窗口创建、事件循环、资源释放、主题/字体、输入路由改走 kit；组件内容、探针、Golden 掩码、门禁数字不变。
 - 需要与原来像素一致的地方用 `Stack + Positioned` 精确摆位；f0 的自定义绘制用 `CustomPaint` 逃生口，不把绘制逻辑搬进示例。
 - 迁移后示例不得 import `platform/embedder/rendering/scheduler`（`wrkit/wrgate` 仅保留证据上报，且要通过 kit 提供的测量选项接线）。
-- 每窗迁移后单独跑 `-auto-only` + Golden；金图变化需人工过目并重播种。
+- 每窗迁移后跑自动门禁；基线差异走数值指纹自动生成与对账（零截图零签字，DEV_MODE §6.8）。
 
 ---
 
@@ -600,7 +603,7 @@ func (w *Window) OnResize(fn func(width, height float64))
 ### 10.2 真窗
 
 - hello：白底、内容、主题切换、点击计数、resize 回基线。
-- divider：KIT_WINDOW_STANDARD 四件套 + 8 段 + retained + 双后端 Golden。
+- divider：窗组成五件 + spec v2 双车道审计（headless + 真窗，DEV_MODE §9）。
 - 迁移窗：原门禁全绿 + Golden 0。
 
 ### 10.3 门禁
@@ -621,13 +624,13 @@ func (w *Window) OnResize(fn func(width, height float64))
 | P1 | `ui/application` 标准层：Config/WindowOptions/生命周期/关闭拦截/窗口控制/Post | API 签名确认 + 单测绿 |
 | P2 | kit Widget/Element/BuildContext/Stateless/Stateful/State/Key + L1 Flex/Stack 容器 | **已实现，待确认**：Flex/Stack/Padding 在 ui/rendering，prim 包装；Widget 单测 7 例 + 容器单测 8 例 + race 绿 |
 | P3 | kit.NewApp/Window + BuildContext.Window/App + 字体/主题/输入路由 + Typography/Icon/GestureDetector 适配 | **已实现，待确认**：App/Window 单测 8 例、适配单测、race 绿；Divider 适配随 P5 |
-| P4 | `examples/kit/hello` | **已实现，待用户过目**：只 import ui/kit；单窗 auto-only（3 次点击 + resize 回 800×600 + dark 主题）；截图入 testdata |
-| P5 | `examples/kit/divider` | 用户过目 + 双后端 Golden 签字 |
-| P5 | Divider 组件 + `examples/kit/divider` | **已实现，待用户过目**：五段 + 12 参数 + 8 demo + 21 探针 + native/GL Golden 0.0000% + 三主题截图 |
-| P6 | 迁 icon/typography/f0 六窗 | typography 无壳迁移完成（2026-11-18，11/11 + Golden 0，新基线确认）；icon 白名单窗重设计完成（848 卡片入页，native/GL Golden 0，新基线待确认，2026-11-18 滚动真窗验证+重播种见 `examples/kit/icon/README.md`）；f0 六窗待迁 |
+| P4 | `examples/kit/hello` | **已完成**：只 import ui/kit；单窗 auto-only（3 次点击 + resize 回 800×600 + dark 主题）；截图入 testdata |
+| P5 | `examples/kit/divider` | 旧制完成；2026-11-21 起 divider 示例按 DEV_MODE spec v2 双车道验收 |
+| P5 | Divider 组件 + `examples/kit/divider` | **已完成**：五段 + 12 参数 + 8 demo + 21 探针 + 三主题截图；验收转 spec v2（见 P5 上行） |
+| P6 | 迁 icon/typography/f0 六窗 | typography 无壳迁移完成（2026-11-18，11/11 探针）；icon 白名单窗重设计完成（848 卡片入页，2026-11-18 滚动真窗验证+重播种见 `examples/kit/icon/README.md`）；f0 六窗待迁 |
 | P7 | 高级窗口功能（多窗/拖放/IME/剪贴板/光标等） | 逐项真测 |
 
-**Divider 组件任务暂停**，等 P3 使用层就绪后按新 API 实现；§6 四表（docs/antd/divider.md）保留，届时直接套用。
+**Divider v2 试点已落**（2026-11-21）：实现与验收以 `examples/kit/divider/spec.json` + [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 为准；`divider.md` §1–§3 产品真值继续有效，§6 旧实现章冻结备查。
 
 ---
 
@@ -656,3 +659,4 @@ func (w *Window) OnResize(fn func(width, height float64))
 | 2026-11-18 | P4 修复首帧黑窗：`kit.Window` 挂载后主动 `Invalidate()`；pipeline on-demand 初始 layout 不自发 present。无操作开窗立即显示内容；单测 `TestWindowRequestsInitialFrame` + 单窗复验通过。 |
 | 2026-11-18 | P5 落地：Divider 五段（props/state/render/theme/widget）+ 12 参数 + 无状态/无障碍；L1 新增 Rule 字重/ColorSplit；8 个非 debug demo 一窗 + ScrollView 滚轮/拖拽；auto-only 21 探针 + 像素 + native/GL Golden 0.0000%；三主题截图。 |
 | 2026-11-18 | 修复 resize：滚动页重建后恢复 Scrollable 偏移（单测 `TestResizePreservesScroll`）；resize/recovery 统一走 retained packet（full 只改 present 策略），避免 packet-less full 帧造成的一次性粗字；新增 `GPUI_FRAME_DBG` 只读帧日志。 |
+| 2026-11-21 | 旧制口径清理：§9 迁移批次按真况标完成态；验收改数值指纹自动对账（零截图零签字，DEV_MODE §6.8）；§11 分期停点的过目/签字停点退役；Divider 状态更新为 v2 试点重认证（spec.json + 双车道）。 |

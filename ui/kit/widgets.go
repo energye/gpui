@@ -19,10 +19,12 @@ import (
 // ---- Text ----
 
 type textWidget struct {
-	value  string
-	size   float64
-	color  *theme.Color
-	family string
+	value     string
+	size      float64
+	color     *theme.Color
+	family    string
+	weight    prim.FontWeight
+	hasWeight bool
 }
 
 // TextOption configures Text.
@@ -39,6 +41,10 @@ func TextColor(c theme.Color) TextOption {
 }
 
 // TextFamily selects a named family (code blocks use the code face).
+func TextWeight(weight prim.FontWeight) TextOption {
+	return func(w *textWidget) { w.weight, w.hasWeight = weight, true }
+}
+
 func TextFamily(family string) TextOption {
 	return func(w *textWidget) { w.family = family }
 }
@@ -65,6 +71,9 @@ func (w textWidget) Render(ctx BuildContext) rendering.RenderObject {
 	}
 	if w.family != "" {
 		st.Family = w.family
+	}
+	if w.hasWeight {
+		st.Weight = w.weight
 	}
 	return prim.NewLabel(prim.LabelProps{Text: w.value, Style: st, Seed: ctx.Theme(), Face: ctx.Face()})
 }

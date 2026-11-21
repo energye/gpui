@@ -1,0 +1,124 @@
+{
+  "component": "",
+  "mode": "real-window",
+  "started_at": "2026-11-21T04:08:26+08:00",
+  "cases": [
+    {
+      "section": "说明",
+      "name": "说明卡渲染(何时使用/未实现声明)",
+      "status": "pass"
+    },
+    {
+      "section": "水平分割线",
+      "name": "G-01 存在+主形态几何",
+      "status": "pass"
+    },
+    {
+      "section": "水平分割线",
+      "name": "G-10 多实例独立性",
+      "status": "pass"
+    },
+    {
+      "section": "水平分割线",
+      "name": "G-12 静止窗零逐帧差",
+      "status": "pass"
+    },
+    {
+      "section": "水平分割线",
+      "name": "DIV-S-h1 默认水平度量",
+      "status": "pass"
+    },
+    {
+      "section": "水平分割线",
+      "name": "DIV-S-h2 dashed 糖",
+      "status": "pass"
+    },
+    {
+      "section": "水平分割线",
+      "name": "DIV-S-h3 注入链路验证(点击非交互件零变化)",
+      "status": "pass"
+    },
+    {
+      "section": "水平分割线",
+      "name": "DIV-S-h4 滚轮注入→滚动偏移真实变化+边界回滚",
+      "status": "fail",
+      "failures": [
+        "scroll-roundtrip: 画面真实位移(全帧像素判定——渲染洞在此暴露): got 0.000"
+      ]
+    },
+    {
+      "section": "带文字的分割线",
+      "name": "G-02 默认文本渲染",
+      "status": "pass"
+    },
+    {
+      "section": "带文字的分割线",
+      "name": "DIV-S-t1 center 文本度量",
+      "status": "pass"
+    },
+    {
+      "section": "带文字的分割线",
+      "name": "DIV-S-t2 start rail 0.05/0.95",
+      "status": "pass"
+    },
+    {
+      "section": "带文字的分割线",
+      "name": "DIV-S-t3 content margin=0 不动 rail(官方语义)",
+      "status": "pass"
+    },
+    {
+      "section": "带文字的分割线",
+      "name": "DIV-S-t4 end rail 0.95/0.05",
+      "status": "pass"
+    },
+    {
+      "section": "设置分割线的间距大小",
+      "name": "G-07 尺寸三档 margin",
+      "status": "pass"
+    },
+    {
+      "section": "分割文字使用正文样式",
+      "name": "DIV-S-p1 plain 文本度量",
+      "status": "pass"
+    },
+    {
+      "section": "垂直分割线",
+      "name": "DIV-S-v1 垂直度量",
+      "status": "pass"
+    },
+    {
+      "section": "垂直分割线",
+      "name": "DIV-S-v2 vertical 别名等价",
+      "status": "pass"
+    },
+    {
+      "section": "样式自定义",
+      "name": "DIV-S-c1 Styles 覆盖线色/宽/高",
+      "status": "pass"
+    },
+    {
+      "section": "变体",
+      "name": "DIV-S-var 三变体",
+      "status": "pass"
+    },
+    {
+      "section": "自定义语义结构的样式和类",
+      "name": "DIV-S-sc styles object 三节点覆盖",
+      "status": "pass"
+    },
+    {
+      "section": "组件 Token",
+      "name": "DIV-S-ct Styles 等价映射(lineWidth 5/colorSplit 蓝)",
+      "status": "pass"
+    },
+    {
+      "section": "功能 API 表",
+      "name": "API 表渲染(12 行逐行镜像官方)",
+      "status": "pass"
+    }
+  ],
+  "failed": 1,
+  "skipped": 0,
+  "warn": 0,
+  "pass": false
+}

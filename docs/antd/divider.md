@@ -255,13 +255,13 @@ import { Divider } from 'antd';
 ## 6. 1:1 产品需求增量（gpui 验收规格）
 
 > 本章按 `WIDGET_MODEL.md` §7 新模板重写工程部分：**Props 表 / State 表 / 拼装图 / Token 表**。§1–§3 仍是产品真值；旧 Go 签名（New/Set 系）、旧用例号（DIV-xx）、旧 L1–L4 分层已删除，不再作为实现或验收依据。
-> **1:1 口径**：与 antd **6.5.1** 官网截图 99.99% 相似（ACCEPTANCE 对齐定义）；只允字体光栅亚像素差，颜色/尺寸/圆角/间距/边框/阴影/布局任一项肉眼可见差异即不算对齐。
+> **1:1 口径**：与 antd **6.5.1** 官方 demo 渲染对齐——数值指纹基线自动生成与对账（DEV_MODE §6.8，零截图零签字）；判色色占比、判形几何断言；颜色/尺寸/圆角/间距/边框/阴影/布局任一项数值差异超容差即不算对齐。
 > 源码真值：`/home/yanghy/app/projects/ant-design/components/divider/`（`style/index.ts` + `divider.tsx` + `index.zh-CN.md` + demo）。
 
 ### 6.1 验收对象与边界
 
 - 官方 9 个 demo：**8 个非 debug 全部进真窗**——horizontal / with-text / size / plain / vertical / customize-style / variant / style-class；`component-token` 标记 debug，不进窗、不验收。
-- 三证据缺一不可：逻辑探针 + 像素断言 + Golden（ACCEPTANCE 第一条第四款）。
+- 三证据合证缺一不可：逻辑探针 + 数值断言 + 交互注入断言（AGENTS 像素级断言规范 2026-11-21 终稿；golden/ACCEPTANCE 已退役）。
 - 不做：浏览器逐字节哈希一致；浏览器-only 且桌面无等价映射的能力（见 §6.9）。
 
 ### 6.2 度量基线（产品增量）
@@ -514,7 +514,7 @@ DividerRoot（prim.PadBox：inline left/right = VerticalMarginInline）
 | `styles` | Go 类型化覆盖（root/rail/content 字段），不做 CSS 字符串透传 | P1 |
 | `orientationMargin` 字符串 | 解析 `px` / `em` / `%`；纯数字按 px | P1 |
 | ConfigProvider 全局默认 | 随 Ctx 组件主题 | P1 |
-| 与官网截图 99.99% 相似 | **验收目标**（ACCEPTANCE 对齐定义） | — |
+| 与官方 demo 渲染对齐 | **验收目标**（DEV_MODE §6.8 指纹对账） | — |
 
 ### 6.10 三证据与门禁
 
@@ -522,7 +522,7 @@ DividerRoot（prim.PadBox：inline left/right = VerticalMarginInline）
 | --- | --- |
 | 逻辑探针 | 12 参数默认值与优先级、`Resolve` Token 值、布局矩阵（Exact/Min/Max）、轨比 0.05/0.95、字号 16/14、margin 8/16/24、垂直 0.9em/±0.5px、无障碍 |
 | 像素断言 | 线色（白底合成 `#f0f0f0`）、线位置、标题墨量、垂直高度、dashed/dotted 可见区分、三档间距 |
-| Golden | native `testdata/showcase_divider_base.png`；GL `testdata/showcase_divider_base_go.png`；首播 `GPUI_ACCEPT_GOLDEN=1` 两后端各一次 → 人工过目 → 再跑两后端必须 `0.0000%` |
+| 基线 | golden PNG 已按 V1 退役；基线 = 数值指纹自动生成与对账（零截图零签字，DEV_MODE §6.8） |
 | 三主题截图 | `testdata/showcase_divider_theme_default.png` / `_dark.png` / `_compact.png`；**dark 缺口**：`ui/theme` 当前只有浅色种子，开工前确认补 `DarkTokens()` 还是窗侧演示主题 |
 | 窗侧门禁 | `gate.CheckProps`（12/12）、`gate.CheckWiring`、`gate.CheckToken`、绑定契约查；State 查走 §6.4 的无状态声明 |
 | 运行 | `GPUI_BACKEND=native|go RUN_SECONDS=6 go run ./examples/kit/divider -auto-only`；基线 1200×800，做一次调大小回基线 |
@@ -533,10 +533,10 @@ DividerRoot（prim.PadBox：inline left/right = VerticalMarginInline）
 2. §6.4 无状态声明成立：无状态位、`DirtyClassOf=DirtyNone`、无 StateResolver；绑定契约五件齐。
 3. §6.6 Token 值全部有单测（浅色默认；三主题按确认方案）。
 4. §6.8 P0+P1 全部实现；8 个非 debug demo 进真窗，debug 不进。
-5. 三证据齐：逻辑探针全绿 + 像素断言全绿 + 双后端 Golden `0.0000%`；调大小回 1200×800。
-6. 真窗按 KIT_WINDOW_STANDARD：白底整窗、无壳、官网页四件套、retained、文字挂 face、滚动视口。
-7. 人工看过真窗并签字；PROGRESS.md 对应行更新为 🟩，签字后改 ✅ 并记验证 commit。
+5. 验收齐：spec v2 `--audit` 双车道（headless + 真窗）failed=0 + 数值指纹基线对账绿（DEV_MODE §9/§6.8）；调大小回 1200×800。
+6. 真窗按 KIT_WINDOW_STANDARD：白底整窗、无壳、窗组成五件、retained、文字挂 face、滚动视口。
+7. 自动验收全绿（零签字，DEV_MODE §9）；PROGRESS.md 对应行更新状态并记验证 commit。
 
 ---
 
-**本章用法**：实现 `ui/kit/divider_*.go` 与 `examples/kit/divider/` 时以本章四表为准；§1–§3 是 antd 能力全集，§6.8 是范围定义（不裁剪）。
+**本章状态（2026-11-21）**：v1 实现章已被 spec v2 试点取代——实现与验收以 `examples/kit/divider/spec.json` + [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 为准；§1–§3 产品真值继续有效，本章四表冻结备查。

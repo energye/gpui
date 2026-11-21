@@ -1,6 +1,7 @@
 {
+  "specVersion": 2,
   "component": "divider",
-  "behaviorPrefix": "DIV",
+  "behaviorPrefix": "DIVIDER",
   "antd": {
     "version": "6.5.1",
     "sources": {
@@ -24,811 +25,797 @@
   "api": [
     {
       "name": "children",
-      "type": "ReactNode→string",
-      "default": "",
-      "status": "active",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "嵌套的标题",
       "kit": "DividerProps.Children"
     },
     {
       "name": "classNames",
-      "type": "Record<SemanticDOM,string>",
-      "status": "active",
-      "since": "6.0.0",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
       "kit": "DividerProps.ClassNames(对象形式)"
     },
     {
       "name": "dashed",
-      "type": "bool",
-      "default": false,
-      "status": "active",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否虚线",
       "kit": "DividerProps.Dashed(variant 糖)"
     },
     {
       "name": "orientation",
-      "type": "horizontal|vertical",
-      "default": "horizontal",
-      "status": "active",
+      "type": "`horizontal` | `vertical`",
+      "default": "`horizontal`",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "水平或垂直类型",
       "kit": "DividerProps.Orientation"
     },
     {
       "name": "orientationMargin",
-      "type": "string|number",
-      "default": "",
-      "status": "deprecated",
-      "note": "官方废弃;组件 Token 仍在(0.05);替代 styles.content.margin",
+      "type": "string | number",
+      "default": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "标题和最近 left/right 边框之间的距离，去除了分割线，同时 `titlePlacement` 不能为 `center`。如果传入 `string` 类型的数字且不带单位，默认单位是 px",
       "kit": "DividerProps.OrientationMargin"
     },
     {
       "name": "plain",
-      "type": "bool",
-      "default": false,
-      "status": "active",
+      "type": "boolean",
+      "default": "false",
       "since": "4.2.0",
+      "table": "API",
+      "parent": "",
+      "desc": "文字是否显示为普通正文样式",
       "kit": "DividerProps.Plain"
     },
     {
       "name": "styles",
-      "type": "Record<SemanticDOM,CSSProperties>",
-      "status": "active",
-      "since": "6.0.0",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
       "kit": "DividerProps.Styles(对象形式)"
     },
     {
       "name": "size",
-      "type": "small|medium|large",
-      "default": "",
-      "status": "active",
+      "type": "`small` | `medium` | `large`",
+      "default": "-",
       "since": "5.25.0",
+      "table": "API",
+      "parent": "",
+      "desc": "间距大小，仅对水平布局有效",
       "kit": "DividerProps.Size"
     },
     {
       "name": "titlePlacement",
-      "type": "start|end|center",
-      "default": "center",
-      "status": "active",
+      "type": "`start` | `end` | `center`",
+      "default": "`center`",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "分割线标题的位置",
       "kit": "DividerProps.TitlePlacement"
     },
     {
       "name": "type",
-      "type": "horizontal|vertical",
-      "default": "horizontal",
-      "status": "deprecated",
-      "note": "orientation 优先",
+      "type": "`horizontal` | `vertical`",
+      "default": "`horizontal`",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "水平还是垂直类型",
       "kit": "DividerProps.Type(别名保留)"
     },
     {
       "name": "variant",
-      "type": "dashed|dotted|solid",
+      "type": "`dashed` | `dotted` | `solid`",
       "default": "solid",
-      "status": "active",
       "since": "5.20.0",
+      "table": "API",
+      "parent": "",
+      "desc": "分割线是虚线、点线还是实线",
       "kit": "DividerProps.Variant"
     },
     {
       "name": "vertical",
-      "type": "bool",
-      "default": false,
-      "status": "active",
-      "note": "与 orientation 同时配置以 orientation 优先",
+      "type": "boolean",
+      "default": "false",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "是否垂直，和 orientation 同时配置以 orientation 优先",
       "kit": "DividerProps.Vertical"
     }
   ],
   "semanticDom": [
     "root",
-    "rail-start",
-    "rail-end",
-    "inner-text"
-  ],
-  "variants": [
-    {
-      "key": "orientation",
-      "values": [
-        "horizontal",
-        "vertical"
-      ]
-    },
-    {
-      "key": "variant",
-      "values": [
-        "solid",
-        "dashed",
-        "dotted"
-      ]
-    },
-    {
-      "key": "titlePlacement",
-      "values": [
-        "none",
-        "center",
-        "start",
-        "end"
-      ]
-    },
-    {
-      "key": "size",
-      "values": [
-        "unset",
-        "small",
-        "medium",
-        "large"
-      ]
-    },
-    {
-      "key": "plain",
-      "values": [
-        false,
-        true
-      ]
-    },
-    {
-      "key": "theme",
-      "values": [
-        "light",
-        "dark",
-        "compact"
-      ]
-    },
-    {
-      "key": "rtl",
-      "values": [
-        false,
-        true
-      ]
-    },
-    {
-      "key": "withTitle",
-      "values": [
-        false,
-        true
-      ]
-    }
-  ],
-  "matrix": {
-    "exclude": [
-      {
-        "when": {
-          "orientation": "vertical"
-        },
-        "drop": [
-          "titlePlacement",
-          "size",
-          "plain",
-          "withTitle"
-        ],
-        "why": "官方 vertical 不渲染标题、size 仅水平、plain 是标题样式"
-      },
-      {
-        "when": {
-          "titlePlacement": "none"
-        },
-        "drop": [
-          "withTitle"
-        ],
-        "why": "无标题格没有 children;withTitle 只对带标题格有意义"
-      }
-    ]
-  },
-  "assertions": [
-    {
-      "probe": "fact:root.margin_block",
-      "expect": 24,
-      "when": {
-        "orientation": "horizontal",
-        "size": "unset",
-        "titlePlacement": "none"
-      }
-    },
-    {
-      "probe": "fact:root.margin_block",
-      "expect": 16,
-      "when": {
-        "orientation": "horizontal",
-        "size": "unset",
-        "titlePlacement": "center",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:root.margin_block",
-      "expect": 8,
-      "when": {
-        "orientation": "horizontal",
-        "size": "small",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:root.margin_block",
-      "expect": 16,
-      "when": {
-        "orientation": "horizontal",
-        "size": "medium",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:root.margin_block",
-      "expect": 24,
-      "when": {
-        "orientation": "horizontal",
-        "size": "large",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:root.margin_block",
-      "expect": 8,
-      "when": {
-        "orientation": "horizontal",
-        "size": "small",
-        "titlePlacement": "none"
-      }
-    },
-    {
-      "probe": "fact:root.margin_block",
-      "expect": 16,
-      "when": {
-        "orientation": "horizontal",
-        "size": "medium",
-        "titlePlacement": "none"
-      }
-    },
-    {
-      "probe": "fact:root.margin_block",
-      "expect": 24,
-      "when": {
-        "orientation": "horizontal",
-        "size": "large",
-        "titlePlacement": "none"
-      }
-    },
-    {
-      "probe": "fact:line.color",
-      "expect": "token:colorSplit"
-    },
-    {
-      "probe": "fact:line.thickness",
-      "expect": 1
-    },
-    {
-      "probe": "fact:title.fontSize",
-      "expect": 16,
-      "when": {
-        "plain": false,
-        "titlePlacement": "center",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:title.weight",
-      "expect": 500,
-      "when": {
-        "plain": false,
-        "titlePlacement": "center",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:title.color",
-      "expect": "token:colorTextHeading",
-      "when": {
-        "plain": false,
-        "titlePlacement": "center",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:title.fontSize",
-      "expect": 14,
-      "when": {
-        "plain": true,
-        "titlePlacement": "center",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:title.weight",
-      "expect": 400,
-      "when": {
-        "plain": true,
-        "titlePlacement": "center",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:title.color",
-      "expect": "token:colorText",
-      "when": {
-        "plain": true,
-        "titlePlacement": "center",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:text.padding_inline",
-      "expect": 16,
-      "when": {
-        "plain": false,
-        "titlePlacement": "center",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:text.padding_inline",
-      "expect": 14,
-      "when": {
-        "plain": true,
-        "titlePlacement": "center",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:rail_start.width_ratio",
-      "expect": 0.05,
-      "when": {
-        "titlePlacement": "start",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:rail_end.width_ratio",
-      "expect": 0.95,
-      "when": {
-        "titlePlacement": "start",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:rail_start.width_ratio",
-      "expect": 0.95,
-      "when": {
-        "titlePlacement": "end",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:rail_end.width_ratio",
-      "expect": 0.05,
-      "when": {
-        "titlePlacement": "end",
-        "withTitle": true
-      }
-    },
-    {
-      "probe": "fact:vertical.height_em",
-      "expect": 0.9,
-      "when": {
-        "orientation": "vertical"
-      }
-    },
-    {
-      "probe": "fact:vertical.offset_em",
-      "expect": -0.06,
-      "when": {
-        "orientation": "vertical"
-      }
-    },
-    {
-      "probe": "fact:vertical.margin_inline",
-      "expect": 8,
-      "when": {
-        "orientation": "vertical"
-      }
-    },
-    {
-      "probe": "fact:line.pattern",
-      "expect": "solid",
-      "when": {
-        "variant": "solid"
-      }
-    },
-    {
-      "probe": "fact:line.pattern",
-      "expect": "dashed",
-      "when": {
-        "variant": "dashed"
-      }
-    },
-    {
-      "probe": "fact:line.pattern",
-      "expect": "dotted",
-      "when": {
-        "variant": "dotted"
-      }
-    },
-    {
-      "golden": "per-cell"
-    }
-  ],
-  "styleRules": [
-    {
-      "selector": "horizontal",
-      "css": {
-        "display": "flex",
-        "width": "100%",
-        "margin": "24px 0"
-      },
-      "assert": [
-        "probe geometry(root).margin.block=24",
-        "probe geometry(root).display=flex_row"
-      ]
-    },
-    {
-      "selector": "vertical",
-      "css": {
-        "position": "relative",
-        "top": "-0.06em",
-        "height": "0.9em",
-        "marginInline": "marginXS",
-        "borderInlineStart": "1px solid colorSplit"
-      },
-      "assert": [
-        "probe geometry(vertical).{height,offsetY,marginInline}=0.9em/-0.06em/8"
-      ]
-    },
-    {
-      "selector": "horizontal.with-text",
-      "css": {
-        "alignItems": "center",
-        "margin": "16px 0",
-        "color": "colorTextHeading",
-        "fontWeight": 500,
-        "fontSize": "fontSizeLG",
-        "whiteSpace": "nowrap"
-      },
-      "assert": [
-        "probe geometry(root).margin.block=16",
-        "probe text_metrics={16,500,colorTextHeading}"
-      ]
-    },
-    {
-      "selector": "horizontal.with-text.start",
-      "css": {
-        "railStart": "calc(0.05*100%)",
-        "railEnd": "calc(100% - 0.05*100%)"
-      },
-      "assert": [
-        "probe geometry(rail-start).width_ratio=0.05",
-        "probe geometry(rail-end).width_ratio=0.95"
-      ]
-    },
-    {
-      "selector": "horizontal.with-text.end",
-      "css": {
-        "railStart": "calc(100% - 0.05*100%)",
-        "railEnd": "calc(0.05*100%)"
-      },
-      "assert": [
-        "probe geometry(rail-start).width_ratio=0.95",
-        "probe geometry(rail-end).width_ratio=0.05"
-      ]
-    },
-    {
-      "selector": "inner-text",
-      "css": {
-        "paddingInline": "1em"
-      },
-      "assert": [
-        "probe geometry(text).paddingInline=1em"
-      ]
-    },
-    {
-      "selector": "plain.with-text",
-      "css": {
-        "color": "colorText",
-        "fontWeight": "normal",
-        "fontSize": "fontSize"
-      },
-      "assert": [
-        "probe text_metrics={14,400,colorText}",
-        "diff:DIFF-001"
-      ]
-    },
-    {
-      "selector": "dashed",
-      "css": {
-        "borderStyle": "dashed",
-        "borderWidth": "1px 0 0"
-      },
-      "assert": [
-        "probe pattern(line)=dashed"
-      ]
-    },
-    {
-      "selector": "dotted",
-      "css": {
-        "borderStyle": "dotted",
-        "borderWidth": "1px 0 0"
-      },
-      "assert": [
-        "probe pattern(line)=dotted_round{diameter:1,gap:1}",
-        "diff:DIFF-002"
-      ]
-    },
-    {
-      "selector": "size.sm/md",
-      "css": {
-        "marginBlock": "marginXS/margin"
-      },
-      "assert": [
-        "probe geometry(root).margin.block=8|16"
-      ]
-    },
-    {
-      "selector": "with-text.start.no-default-orientation-margin-start",
-      "css": {
-        "railStart": 0,
-        "railEnd": "100%",
-        "innerPaddingStart": "sizePaddingEdgeHorizontal=0"
-      },
-      "assert": [
-        "probe geometry(rail-start).width=0",
-        "probe geometry(text).paddingStart=margin"
-      ],
-      "diff": "DIFF-003"
-    }
+    "rail",
+    "content"
   ],
   "demos": [
     {
-      "id": "horizontal",
-      "official": "demo/horizontal.tsx",
-      "scenario": "默认水平分割线",
-      "assert": [
-        "probe geometry(root).margin.block=24",
-        "golden: per-cell"
-      ]
-    },
-    {
-      "id": "with-text",
-      "official": "demo/with-text.tsx",
-      "scenario": "带文字的分割线(center/自定文字)",
-      "assert": [
-        "probe text_metrics",
-        "golden: per-cell"
-      ]
-    },
-    {
-      "id": "vertical",
-      "official": "demo/vertical.tsx",
-      "scenario": "垂直分割线",
-      "assert": [
-        "probe geometry(vertical)",
-        "golden: per-cell"
-      ]
-    },
-    {
-      "id": "variant",
-      "official": "demo/variant.tsx",
-      "scenario": "solid/dashed/dotted 三变体",
-      "assert": [
-        "probe pattern(line)",
-        "golden: per-cell"
-      ]
-    },
-    {
-      "id": "plain",
-      "official": "demo/plain.tsx",
-      "scenario": "普通正文样式标题",
-      "assert": [
-        "probe text_metrics={14,400}",
-        "golden: per-cell"
-      ]
-    },
-    {
-      "id": "size",
-      "official": "demo/size.tsx",
-      "scenario": "small/medium/large 间距档",
-      "assert": [
-        "probe geometry(root).margin.block=8|16|24",
-        "golden: per-cell"
-      ]
-    },
-    {
-      "id": "customize-style",
-      "official": "demo/customize-style.tsx",
-      "scenario": "自定义样式(颜色/线型)",
-      "assert": [
-        "probe color(line)=custom",
-        "golden: per-cell"
-      ]
-    },
-    {
-      "id": "style-class",
-      "official": "demo/style-class.tsx",
-      "scenario": "classNames/styles 语义化自定义",
-      "assert": [
-        "probe semantic override",
-        "golden: per-cell"
-      ]
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
     },
     {
       "id": "component-token",
-      "official": "demo/component-token.tsx",
-      "scenario": "组件 Token 定制(textPaddingInline 等)",
-      "assert": [
-        "probe token override",
-        "golden: per-cell"
-      ]
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customize-style",
+      "file": "demo/customize-style.tsx",
+      "has_md": true
+    },
+    {
+      "id": "horizontal",
+      "file": "demo/horizontal.tsx",
+      "has_md": true
+    },
+    {
+      "id": "plain",
+      "file": "demo/plain.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "variant",
+      "file": "demo/variant.tsx",
+      "has_md": true
+    },
+    {
+      "id": "vertical",
+      "file": "demo/vertical.tsx",
+      "has_md": true
+    },
+    {
+      "id": "with-text",
+      "file": "demo/with-text.tsx",
+      "has_md": true
     }
   ],
-  "behavior": [
+  "selectors": [
     {
-      "id": "DIV-S1",
-      "when": [
+      "selector": ".ant-divider",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
         {
-          "setProps": {
-            "variant": "dashed"
-          }
+          "key": "borderBlockStart",
+          "value": "`${unit(lineWidth)} solid ${colorSplit}`"
         }
       ],
-      "then": [
-        "probe pattern(line)=dashed"
+      "includes": [
+        "resetComponent(token)"
       ]
     },
     {
-      "id": "DIV-S2",
-      "when": [
+      "selector": ".ant-divider .ant-divider-inner-text",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
         {
-          "setProps": {
-            "dashed": true
-          }
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "paddingBlock",
+          "value": "0"
+        },
+        {
+          "key": "paddingInline",
+          "value": "textPaddingInline"
         }
-      ],
-      "then": [
-        "probe pattern(line)=dashed(variant 糖)"
       ]
     },
     {
-      "id": "DIV-S3",
-      "when": [
+      "selector": ".ant-divider .ant-divider-rail",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
         {
-          "setProps": {
-            "variant": "dotted",
-            "dashed": true
-          }
+          "key": "borderBlockStart",
+          "value": "`${unit(lineWidth)} solid ${colorSplit}`"
         }
-      ],
-      "then": [
-        "probe pattern(line)=dotted(dotted 优先)"
       ]
     },
     {
-      "id": "DIV-S4",
-      "when": [
+      "selector": ".ant-divider-dashed",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
         {
-          "setProps": {
-            "orientation": "vertical",
-            "vertical": false
-          }
+          "key": "background",
+          "value": "'none'"
+        },
+        {
+          "key": "borderColor",
+          "value": "colorSplit"
+        },
+        {
+          "key": "borderStyle",
+          "value": "'dashed'"
+        },
+        {
+          "key": "borderWidth",
+          "value": "`${unit(lineWidth)} 0 0`"
         }
-      ],
-      "then": [
-        "probe orientation=vertical(orientation 优先)"
       ]
     },
     {
-      "id": "DIV-S5",
-      "when": [
+      "selector": ".ant-divider-dashed .ant-divider-rail",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
         {
-          "setProps": {
-            "vertical": true
-          }
+          "key": "borderBlockStart",
+          "value": "`${unit(lineWidth)} dashed ${colorSplit}`"
         }
-      ],
-      "then": [
-        "probe orientation=vertical",
-        "probe title=empty"
       ]
     },
     {
-      "id": "DIV-S6",
-      "when": [
+      "selector": ".ant-divider-dotted",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
         {
-          "setProps": {
-            "type": "vertical"
-          }
+          "key": "background",
+          "value": "'none'"
+        },
+        {
+          "key": "borderColor",
+          "value": "colorSplit"
+        },
+        {
+          "key": "borderStyle",
+          "value": "'dotted'"
+        },
+        {
+          "key": "borderWidth",
+          "value": "`${unit(lineWidth)} 0 0`"
         }
-      ],
-      "then": [
-        "probe orientation=vertical(废弃别名生效)"
       ]
     },
     {
-      "id": "DIV-S7",
-      "when": [
+      "selector": ".ant-divider-dotted .ant-divider-rail",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
         {
-          "setProps": {
-            "titlePlacement": "start",
-            "orientationMargin": "20"
-          }
+          "key": "borderBlockStart",
+          "value": "`${unit(lineWidth)} dotted ${colorSplit}`"
         }
-      ],
-      "then": [
-        "probe geometry(rail-start).width=0",
-        "probe geometry(text).paddingStart=20px(marginInlineStart)"
       ]
     },
     {
-      "id": "DIV-S8",
-      "when": [
+      "selector": ".ant-divider-horizontal",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
         {
-          "setProps": {
-            "titlePlacement": "left"
-          }
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "clear",
+          "value": "'both'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "minWidth",
+          "value": "'100%'"
+        },
+        {
+          "key": "margin",
+          "value": "`${unit(token.marginLG)} 0`"
         }
-      ],
-      "then": [
-        "probe title_placement=start(left 别名)"
       ]
     },
     {
-      "id": "DIV-S9",
-      "when": [
+      "selector": ".ant-divider-horizontal.ant-divider-md",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
         {
-          "setProps": {
-            "children": "",
-            "titlePlacement": "center"
-          }
+          "key": "marginBlock",
+          "value": "token.margin"
         }
-      ],
-      "then": [
-        "probe layout=plain(无标题回退)"
       ]
     },
     {
-      "id": "DIV-S10",
-      "when": [
+      "selector": ".ant-divider-horizontal.ant-divider-sm",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
         {
-          "setTheme": "dark"
+          "key": "marginBlock",
+          "value": "token.marginXS"
         }
-      ],
-      "then": [
-        "probe color(line)=token:colorSplit(dark)",
-        "probe text_metrics.color=token:colorTextHeading(dark)"
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "margin",
+          "value": "`${unit(token.dividerHorizontalWithTextGutterMargin)} 0`"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextHeading"
+        },
+        {
+          "key": "fontWeight",
+          "value": "500"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSizeLG"
+        },
+        {
+          "key": "whiteSpace",
+          "value": "'nowrap'"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "borderBlockStart",
+          "value": "`0 ${colorSplit}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text .ant-divider-rail-start, .ant-divider-rail-end",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'50%'"
+        },
+        {
+          "key": "borderBlockStartColor",
+          "value": "'inherit'"
+        },
+        {
+          "key": "borderBlockEnd",
+          "value": "0"
+        },
+        {
+          "key": "content",
+          "value": "\"''\""
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text-end .ant-divider-rail-end",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "`calc(${orientationMargin} * 100%)`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text-end .ant-divider-rail-start",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "`calc(100% - ${orientationMargin} * 100%)`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text-end.ant-divider-no-default-orientation-margin-end .ant-divider-inner-text",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingInlineEnd",
+          "value": "sizePaddingEdgeHorizontal"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text-end.ant-divider-no-default-orientation-margin-end .ant-divider-rail-end",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text-end.ant-divider-no-default-orientation-margin-end .ant-divider-rail-start",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text-start .ant-divider-rail-end",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "`calc(100% - ${orientationMargin} * 100%)`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text-start .ant-divider-rail-start",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "`calc(${orientationMargin} * 100%)`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text-start.ant-divider-no-default-orientation-margin-start .ant-divider-inner-text",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingInlineStart",
+          "value": "sizePaddingEdgeHorizontal"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text-start.ant-divider-no-default-orientation-margin-start .ant-divider-rail-end",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text-start.ant-divider-no-default-orientation-margin-start .ant-divider-rail-start",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text.ant-divider-dashed .ant-divider-rail-start, .ant-divider-rail-end",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStyle",
+          "value": "'dashed none none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text.ant-divider-dotted::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStyle",
+          "value": "'dotted none none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-horizontal.ant-divider-with-text.ant-divider-dotted::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStyle",
+          "value": "'dotted none none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-plain.ant-divider-with-text",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorText"
+        },
+        {
+          "key": "fontWeight",
+          "value": "'normal'"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-vertical",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "top",
+          "value": "'-0.06em'"
+        },
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "height",
+          "value": "'0.9em'"
+        },
+        {
+          "key": "marginInline",
+          "value": "verticalMarginInline"
+        },
+        {
+          "key": "marginBlock",
+          "value": "0"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'middle'"
+        },
+        {
+          "key": "borderTop",
+          "value": "0"
+        },
+        {
+          "key": "borderInlineStart",
+          "value": "`${unit(lineWidth)} solid ${colorSplit}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-vertical.ant-divider-dashed",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderInlineStartWidth",
+          "value": "lineWidth"
+        },
+        {
+          "key": "borderInlineEnd",
+          "value": "0"
+        },
+        {
+          "key": "borderBlockStart",
+          "value": "0"
+        },
+        {
+          "key": "borderBlockEnd",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-divider-vertical.ant-divider-dotted",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderInlineStartWidth",
+          "value": "lineWidth"
+        },
+        {
+          "key": "borderInlineEnd",
+          "value": "0"
+        },
+        {
+          "key": "borderBlockStart",
+          "value": "0"
+        },
+        {
+          "key": "borderBlockEnd",
+          "value": "0"
+        }
       ]
     }
   ],
   "tokens": [
     {
       "name": "textPaddingInline",
-      "src": "1em",
-      "value": 16
+      "type": "CSSProperties['paddingInline']",
+      "desc": "Horizontal padding of text",
+      "src": "ComponentToken"
     },
     {
       "name": "orientationMargin",
-      "src": "0.05",
-      "value": 0.05,
-      "unitless": true
+      "type": "number",
+      "desc": "Distance between text and edge, which should be a number between 0 and 1.",
+      "src": "ComponentToken"
     },
     {
       "name": "verticalMarginInline",
-      "src": "marginXS",
-      "value": 8
-    },
-    {
-      "name": "dividerHorizontalWithTextGutterMargin",
-      "src": "margin",
-      "value": 16
+      "type": "CSSProperties['marginInline']",
+      "desc": "Horizontal margin of vertical Divider",
+      "src": "ComponentToken"
     },
     {
       "name": "sizePaddingEdgeHorizontal",
-      "src": "0",
-      "value": 0
+      "type": "number | string",
+      "desc": "Size padding edge horizontal",
+      "src": "DividerToken"
     },
     {
-      "name": "marginLG",
-      "src": "marginLG",
-      "value": 24
+      "name": "dividerHorizontalWithTextGutterMargin",
+      "type": "number | string",
+      "desc": "Horizontal margin of divider with text",
+      "src": "DividerToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "textPaddingInline",
+      "value": "'1em'"
     },
     {
-      "name": "lineWidth",
-      "src": "lineWidth",
-      "value": 1
+      "key": "orientationMargin",
+      "value": "0.05"
     },
     {
-      "name": "fontSizeLG",
-      "src": "fontSizeLG",
-      "value": 16
+      "key": "verticalMarginInline",
+      "value": "token.marginXS"
+    }
+  ],
+  "unitless": [
+    "orientationMargin"
+  ],
+  "styleFns": [
+    "genSharedDividerStyle",
+    "genSizeDividerStyle"
+  ],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "not show children when vertical",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support string orientationMargin",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support bool dashed",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support string variant",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should apply the componentSize of ConfigProvider",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support vertical size",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "with args %j should have %s node",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "not show children when vertical",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support function classNames/styles with merged props",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
     }
   ],
   "a11y": [
@@ -844,8 +831,12 @@
     ],
     "tolerance": 0,
     "baseline": "examples/kit/divider/testdata/spec_golden/",
-    "cellSnapshot": true,
-    "seedSignoff": "待官网并排播种签字(2026-11-20)"
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线(自动生成+对账,零截图零签字)"
   },
   "implementation": {
     "depends": [],
@@ -882,10 +873,493 @@
       "why": "kit FlexBox 权重模型;默认档与官方视觉一致"
     }
   ],
+  "benchmark": {
+    "stateMatrix": "展示组件无交互态;视觉态=orientation×variant×size×plain×titlePlacement×theme×rtl(官方 demo 全集即验收组合集)",
+    "geometry": {
+      "marginBlock": "marginLG 24(无标题)/margin 16(带标题)/marginXS 8(small)/margin 16(medium)/marginLG 24(large)",
+      "vertical": "height 0.9em / offset -0.06em / marginInline marginXS",
+      "rail": "默认占比 0.05/0.95(flex 1:19);orientationMargin 显式值时近轨归零",
+      "textPaddingInline": "1em(16)"
+    },
+    "interactionRules": "非交互组件:无 hover/press/focus/disabled/loading;G-03/04/05/06/09 不适用(官方 API 无此面)",
+    "demoCoverage": "9/9 official 非 debug demo(component-token 以 Styles 等价映射渲染,ConfigProvider token 注入待 F6)",
+    "fixtures": "33 实例见 examples/kit/divider/fixtures.go(单源表,audit 漂移守卫=锚计数==表长)",
+    "gaps": [
+      "rtl 维度待真窗镜像断言(阶段 2 真窗接线后补)",
+      "dark/compact 主题待 seed 派生(独立轮)",
+      "ConfigProvider token 注入待 F6"
+    ]
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "水平分割线",
+        "带文字的分割线",
+        "设置分割线的间距大小",
+        "分割文字使用正文样式",
+        "垂直分割线",
+        "样式自定义",
+        "变体",
+        "自定义语义结构的样式和类",
+        "组件 Token",
+        "功能 API 表"
+      ],
+      "apiRows": 12,
+      "minElements": 33
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "说明卡渲染(何时使用/未实现声明)",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "sec-what",
+                "substr": "对齐 antd Divider"
+              },
+              {
+                "kind": "text",
+                "anchor": "sec-what",
+                "substr": "未实现",
+                "note": "未实现声明可见(SKIP 纪律的窗内呈现)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "水平分割线",
+        "cases": [
+          {
+            "name": "G-01 存在+主形态几何",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "divider",
+                "min": 1
+              },
+              {
+                "kind": "geometry",
+                "anchor": "divider",
+                "index": 0,
+                "size_min": 1.0,
+                "note": "⟦源码落定⟧ 高度=marginBlock×2+线厚,宽度=容器 100%"
+              }
+            ]
+          },
+          {
+            "name": "G-10 多实例独立性",
+            "then": [
+              {
+                "kind": "count",
+                "anchor": "divider",
+                "min": 30
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止窗零逐帧差",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "divider",
+                "max_delta": 0,
+                "note": "反向断言: 静止窗无意外常驻动画(real-window)"
+              }
+            ],
+            "mode": "real-window"
+          },
+          {
+            "name": "DIV-S-h1 默认水平度量",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:divider#0.root.margin_block",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#0.line.color",
+                "expect": "token:colorSplit"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#0.line.thickness",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "DIV-S-h2 dashed 糖",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:divider#1.line.pattern",
+                "expect": "dashed"
+              }
+            ]
+          },
+          {
+            "name": "DIV-S-h3 注入链路验证(点击非交互件零变化)",
+            "when": [
+              {
+                "click": {
+                  "anchor": "divider",
+                  "index": 0
+                }
+              },
+              {
+                "waitFor": "frames:5"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "divider",
+                "index": 0,
+                "max_delta": 0,
+                "note": "展示组件点击无外观变化(基准语义);用例本身验证注入链路 move→down→帧→up 全通"
+              }
+            ]
+          },
+          {
+            "name": "DIV-S-h4 滚轮注入→滚动偏移真实变化+边界回滚",
+            "when": [],
+            "then": [
+              {
+                "template": "scroll-roundtrip",
+                "params": {
+                  "dy_down": "120",
+                  "dy_up": "-100000",
+                  "min": "1"
+                },
+                "note": "滚轮注入效果可观测: 下滚偏移>0(送达证据)+上滚回顶归零(clamp)"
+              }
+            ],
+            "mode": "real-window"
+          }
+        ]
+      },
+      {
+        "name": "带文字的分割线",
+        "cases": [
+          {
+            "name": "G-02 默认文本渲染",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "sec-demo-1",
+                "index": 0,
+                "substr": "Left Text"
+              }
+            ]
+          },
+          {
+            "name": "DIV-S-t1 center 文本度量",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:divider#2.title.fontSize",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#2.title.weight",
+                "expect": 500
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#2.title.color",
+                "expect": "token:colorTextHeading"
+              }
+            ]
+          },
+          {
+            "name": "DIV-S-t2 start rail 0.05/0.95",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:divider#3.rail_start.width_ratio",
+                "expect": 0.05
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#3.rail_end.width_ratio",
+                "expect": 0.95
+              }
+            ]
+          },
+          {
+            "name": "DIV-S-t3 content margin=0 不动 rail(官方语义)",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:divider#5.rail_start.width_ratio",
+                "expect": 0.05,
+                "note": "官方 styles.content.margin 语义: 文本 margin 0 不改 rail 占比(仍 0.05)"
+              }
+            ]
+          },
+          {
+            "name": "DIV-S-t4 end rail 0.95/0.05",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:divider#4.rail_start.width_ratio",
+                "expect": 0.95
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#4.rail_end.width_ratio",
+                "expect": 0.05
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "设置分割线的间距大小",
+        "cases": [
+          {
+            "name": "G-07 尺寸三档 margin",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:divider#7.root.margin_block",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#8.root.margin_block",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#9.root.margin_block",
+                "expect": 24
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "分割文字使用正文样式",
+        "cases": [
+          {
+            "name": "DIV-S-p1 plain 文本度量",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:divider#10.title.fontSize",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#10.title.weight",
+                "expect": 400
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#10.title.color",
+                "expect": "token:colorText"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "垂直分割线",
+        "cases": [
+          {
+            "name": "DIV-S-v1 垂直度量",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:divider#13.vertical.height_em",
+                "expect": 0.9
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#13.vertical.offset_em",
+                "expect": -0.06
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#13.vertical.margin_inline",
+                "expect": 8
+              }
+            ]
+          },
+          {
+            "name": "DIV-S-v2 vertical 别名等价",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:divider#14.vertical.height_em",
+                "expect": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "样式自定义",
+        "cases": [
+          {
+            "name": "DIV-S-c1 Styles 覆盖线色/宽/高",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:divider#15.line.color",
+                "expect": "#7cb305"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#15.line.thickness",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#18.vertical.height",
+                "expect": 60
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "变体",
+        "cases": [
+          {
+            "name": "DIV-S-var 三变体",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:divider#21.line.pattern",
+                "expect": "solid"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#22.line.pattern",
+                "expect": "dotted"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#23.line.pattern",
+                "expect": "dashed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义语义结构的样式和类",
+        "cases": [
+          {
+            "name": "DIV-S-sc styles object 三节点覆盖",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:divider#26.line.color",
+                "expect": "#1677ff"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#26.line.thickness",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#26.line.pattern",
+                "expect": "dashed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "组件 Token",
+        "cases": [
+          {
+            "name": "DIV-S-ct Styles 等价映射(lineWidth 5/colorSplit 蓝)",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:divider#28.line.color",
+                "expect": "#1677ff"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#28.line.thickness",
+                "expect": 5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#30.root.margin_block",
+                "expect": 16,
+                "note": "⟦源码落定⟧ 官方 token margin=24 档走 ConfigProvider,待 F6 接入后本断言切 token 通道"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表渲染(12 行逐行镜像官方)",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "orientation",
+                "note": "关键字段在表中可见"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "titlePlacement"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "已废弃",
+                "note": "废弃行保留"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "exemptions": []
+  },
   "notes": {
     "p1": [
-      "classNames/styles 函数形式 (info)=>Record(当前仅对象形式)"
+      "classNames/styles 函数形式 (info)=>Record(当前仅对象形式)",
+      "rtl 镜像断言待真窗接线"
     ],
-    "skip": []
+    "skip": [
+      "G-03 hover 反馈: 展示组件无 hover 态(官方样式无 hover 规则)",
+      "G-04 按压反馈: 同上",
+      "G-05 禁用 noOp+禁用专色: 官方 API 无 disabled",
+      "G-06 键盘聚焦: 官方无焦点语义(sep 角色不进 Tab)",
+      "G-09 回调证据: 官方 API 无事件回调",
+      "G-11 边界卡: 长文本标题经 margin0/margin50 实例覆盖,独立边界卡随 demo 卡扩展",
+      "G-08 暗色主题: dark/compact seed 派生待独立轮",
+      "golden 一次性基线播种: 待官网并排签字(V1)"
+    ]
+  },
+  "semanticAliases": {
+    "root": "divider",
+    "rail": "rail",
+    "content": "inner-text"
   }
 }

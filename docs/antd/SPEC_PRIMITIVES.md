@@ -62,21 +62,20 @@ expect 语义:标量 ==(数值容差 1e-6)、`a|b|c` 备选集、`token:<name>` 
 | 废弃项 | 替代 |
 | --- | --- |
 | `pixel:(x,y).ink/.color[...]` | color/colorRatio(colorDelta) + 锚 rect |
-| `golden: per-cell` 断言 | 一次性基线播种+签字(V1),退役存档 |
+| 像素 PNG 基线 | 数值指纹基线（自动生成+自动对账,零截图零签字) |
 | `geometry:<node>.pos` Skip 态 | 锚渲染坐标(阶段 1 补) |
 | 行为剧本自由文本 `probe x=y(注)` | `<path> <op> <expect>` + note 字段 |
 
-## 5. 阶段 1 施工顺序(按依赖)
+## 5. 施工状态（2026-11-21 零侵入归位后）
 
-1. **采样归位**:wrkit golden.go 的持锁快照/比对能力上移到可复用层
-   (ui/kit 或 embedder 桥),供 color/colorRatio/扫描线/证据帧共用;
-2. **锚机制**:ui/kit 锚注册(交互/被动/index)+ 渲染坐标查询 + specprobe target 解析;
-3. **断言类实现**:exists/count/geometry 参照方位 → color/colorRatio/colorDelta →
-   borderWidth/borderColor → overlay/scroll/centeredIn/sideIn → template;
-4. **审计执行器**:真窗 `--audit`(事件注入→采样→求值→逐 case 报告→退出码=失败数,
-   稳定性内置:清浮层/moveOut/按住帧 60ms/四重信号);headless spec-auto 并存跑 L4;
-5. **G 系列生成器**:official.json → G-01~G-12 骨架(demo 卡分区同源);
-6. **全量回归脚本**:spectools regression 逐窗聚合退出码(双车道:legacy/migrated)。
+1. ✅ **采样归位**:`application.Window.Snapshot`(RetainedSnapshot 重放)+`kit.Window` 面收拢;
+2. ✅ **定位**:kit.TrackedRect 生产原语(示例层登记)+`uitest` id 寻址(组件实现零测试代码);
+3. ✅ **断言类实现**:exists/count/geometry 参照方位/color/colorRatio/colorDelta/
+   borderWidth/borderColor/overlay/scroll/centeredIn/sideIn/text/focus 全部落地(uitest/specprobe);
+4. ✅ **审计执行器**:uitest/audit(runner+五模板)+uitest/run.go 双车道通用入口;
+5. ✅ **G 系列生成器**:spectools gcase(官方形态即时提取);
+6. ✅ **全量回归脚本**:spectools regression(双车道+真窗红线门)。
+遗留:K1 渲染洞(滚动重绘,渲染线)、apiRows 机器断言、dark/compact seed。
 
 > 原 v1 清单(geometry 节点级探针/ink_region/pattern_dots/状态色 NEW 等)并入本表
 > 对应类;v1 原文见 git 历史。divider 试点重做时按本表写用例。

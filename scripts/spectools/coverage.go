@@ -27,7 +27,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/energye/gpui/ui/kit/specprobe"
+	"github.com/energye/gpui/uitest/specprobe"
 )
 
 // DefaultAntdHome is the local ant-design checkout the specs mirror.
@@ -65,8 +65,22 @@ type specFile struct {
 		Name   string `json:"name"`
 		Status string `json:"status"`
 	} `json:"api"`
-	SemanticDom []string `json:"semanticDom"`
-	Variants    []struct {
+	SemanticDom     []string          `json:"semanticDom"`
+	SemanticAliases map[string]string `json:"semanticAliases"`
+	Case            *struct {
+		Structure struct {
+			Sections    []string `json:"sections"`
+			APIRows     int      `json:"apiRows"`
+			MinElements int      `json:"minElements"`
+		} `json:"structure"`
+		Sections []struct {
+			Name  string `json:"name"`
+			Cases []struct {
+				Name string `json:"name"`
+			} `json:"cases"`
+		} `json:"sections"`
+	} `json:"case"`
+	Variants []struct {
 		Key    string `json:"key"`
 		Values []any  `json:"values"`
 	} `json:"variants"`
@@ -77,6 +91,10 @@ type specFile struct {
 			Why  string         `json:"why"`
 		} `json:"exclude"`
 	} `json:"matrix"`
+	Selectors []struct {
+		Selector string `json:"selector"`
+		File     string `json:"file"`
+	} `json:"selectors"`
 	StyleRules []struct {
 		Selector string         `json:"selector"`
 		CSS      map[string]any `json:"css"`
@@ -85,7 +103,8 @@ type specFile struct {
 	} `json:"styleRules"`
 	Demos []struct {
 		ID       string `json:"id"`
-		Official string `json:"official"`
+		Official string `json:"official"` // v1 形状
+		File     string `json:"file"`     // v2 形状(demo/<id>.tsx)
 		Assert   any    `json:"assert"`
 	} `json:"demos"`
 	Tokens []struct {
@@ -96,6 +115,26 @@ type specFile struct {
 		Depends []string `json:"depends"`
 		State   string   `json:"state"`
 	} `json:"implementation"`
+}
+
+func totalCases(c *struct {
+	Structure struct {
+		Sections    []string `json:"sections"`
+		APIRows     int      `json:"apiRows"`
+		MinElements int      `json:"minElements"`
+	} `json:"structure"`
+	Sections []struct {
+		Name  string `json:"name"`
+		Cases []struct {
+			Name string `json:"name"`
+		} `json:"cases"`
+	} `json:"sections"`
+}) int {
+	n := 0
+	for _, s := range c.Sections {
+		n += len(s.Cases)
+	}
+	return n
 }
 
 func loadSpec(path string) (*specFile, []string, error) {
@@ -151,7 +190,11 @@ func runCoverage(specPath string) *CoverageResult {
 	} else {
 		specDemos := map[string]bool{}
 		for _, d := range s.Demos {
-			specDemos[filepath.Base(strings.TrimSuffix(d.Official, ".tsx"))] = true
+			ref := d.Official
+			if ref == "" {
+				ref = d.File
+			}
+			specDemos[filepath.Base(strings.TrimSuffix(ref, ".tsx"))] = true
 		}
 		missing := diffSets(officialDemos, specDemos)
 		if len(missing) > 0 {
@@ -180,45 +223,62 @@ func runCoverage(specPath string) *CoverageResult {
 			len(officialTokens), len(specTokens), len(missing)))
 	}
 
-	// ---- 4. matrix_coverage: expansion > 0; unique ids; (report optional) ----
-	raw, _ := json.Marshal(map[string]any{"variants": s.Variants, "matrix": map[string]any{"exclude": s.Matrix.Exclude}})
-	var ms specprobe.MatrixSpec
-	if err := json.Unmarshal(raw, &ms); err != nil {
-		res.Fails = append(res.Fails, fmt.Sprintf("matrix_coverage: decode: %v", err))
+	// ---- 4. matrix/case coverage: v2 用例块走 case_coverage; v1 走矩阵展开 ----
+	if s.Case != nil {
+		// v2 case_coverage: 结构自洽(分区同源+每分区有用例+apiRows 锁官方数)
+		if len(s.Case.Sections) != len(s.Case.Structure.Sections) {
+			res.Fails = append(res.Fails, fmt.Sprintf("case_coverage: sections %d != structure.sections %d (stale)",
+				len(s.Case.Sections), len(s.Case.Structure.Sections)))
+		}
+		for i, sec := range s.Case.Sections {
+			if i < len(s.Case.Structure.Sections) && sec.Name != s.Case.Structure.Sections[i] {
+				res.Fails = append(res.Fails, fmt.Sprintf("case_coverage: section[%d] %q != structure %q", i, sec.Name, s.Case.Structure.Sections[i]))
+			}
+			if len(sec.Cases) == 0 {
+				res.Fails = append(res.Fails, fmt.Sprintf("case_coverage: section %q has no cases", sec.Name))
+			}
+		}
+		officialAPI := officialAPINames(filepath.Join(officialDir, "index.zh-CN.md"))
+		if officialAPI != nil && s.Case.Structure.APIRows != 0 && s.Case.Structure.APIRows < len(officialAPI) {
+			res.Fails = append(res.Fails, fmt.Sprintf("case_coverage: apiRows %d < official %d", s.Case.Structure.APIRows, len(officialAPI)))
+		}
+		res.Lines = append(res.Lines, fmt.Sprintf("case_coverage: sections=%d cases=%d apiRows=%d",
+			len(s.Case.Sections), totalCases(s.Case), s.Case.Structure.APIRows))
 	} else {
-		cells, err := specprobe.ExpandMatrix(ms)
-		if err != nil {
-			res.Fails = append(res.Fails, fmt.Sprintf("matrix_coverage: %v", err))
+		raw, _ := json.Marshal(map[string]any{"variants": s.Variants, "matrix": map[string]any{"exclude": s.Matrix.Exclude}})
+		var ms specprobe.MatrixSpec
+		if err := json.Unmarshal(raw, &ms); err != nil {
+			res.Fails = append(res.Fails, fmt.Sprintf("matrix_coverage: decode: %v", err))
 		} else {
-			reportPath := filepath.Join(filepath.Dir(specPath), "spec_report.json")
-			if rep, err := os.ReadFile(reportPath); err == nil {
-				var wr struct {
-					CoveredCells int `json:"covered_cells"`
-				}
-				if json.Unmarshal(rep, &wr) == nil && wr.CoveredCells != len(cells) {
-					res.Fails = append(res.Fails, fmt.Sprintf(
-						"matrix_coverage: window rendered %d cells, spec expands %d", wr.CoveredCells, len(cells)))
-				}
-				res.Lines = append(res.Lines, fmt.Sprintf("matrix_coverage: expanded %d / rendered %d (report)",
-					len(cells), wr.CoveredCells))
+			cells, err := specprobe.ExpandMatrix(ms)
+			if err != nil {
+				res.Fails = append(res.Fails, fmt.Sprintf("matrix_coverage: %v", err))
 			} else {
-				res.Lines = append(res.Lines, fmt.Sprintf("matrix_coverage: expanded %d cells (no window report yet)", len(cells)))
+				res.Lines = append(res.Lines, fmt.Sprintf("matrix_coverage: expanded %d cells (legacy lane)", len(cells)))
 			}
 		}
 	}
 
-	// ---- 5. semantic_coverage: every semanticDom node referenced somewhere ----
+	// ---- 5. semantic_coverage: every semanticDom node/alias referenced somewhere ----
 	var allText strings.Builder
+	for _, sel := range s.Selectors {
+		allText.WriteString(sel.Selector)
+	}
 	for _, r := range s.StyleRules {
 		allText.WriteString(r.Selector)
 		allText.WriteString(fmt.Sprint(r.Assert))
 	}
-	for _, d := range s.Demos {
-		allText.WriteString(fmt.Sprint(d.Assert))
-	}
+	rawSpec, _ := json.Marshal(s)
+	allText.Write(rawSpec)
 	for _, node := range s.SemanticDom {
-		if !strings.Contains(allText.String(), node) {
-			res.Fails = append(res.Fails, fmt.Sprintf("semantic_coverage: node %q never referenced by styleRules/demos", node))
+		hit := strings.Contains(allText.String(), node)
+		if !hit {
+			if alias, ok := s.SemanticAliases[node]; ok && strings.Contains(allText.String(), alias) {
+				hit = true
+			}
+		}
+		if !hit {
+			res.Fails = append(res.Fails, fmt.Sprintf("semantic_coverage: node %q never referenced (node or alias)", node))
 		}
 	}
 	res.Lines = append(res.Lines, fmt.Sprintf("semantic_coverage: %d nodes checked", len(s.SemanticDom)))

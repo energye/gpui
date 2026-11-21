@@ -50,8 +50,12 @@ func TestLaneModeGating(t *testing.T) {
 	if _, ok := laneCommand(laneAutoOnly, "headless"); ok {
 		t.Fatal("auto-only must NOT run in headless mode")
 	}
-	if _, ok := laneCommand(laneAudit, "headless"); ok {
-		t.Fatal("audit must NOT run in headless mode")
+	// v2 用例块窗在 headless 模式跑 -spec-auto（headless 审计通道）。
+	if args, ok := laneCommand(laneAudit, "headless"); !ok || args[0] != "-spec-auto" {
+		t.Fatalf("audit lane headless must run -spec-auto, got %v ok=%v", args, ok)
+	}
+	if args, ok := laneCommand(laneAudit, "real"); !ok || args[0] != "-audit" {
+		t.Fatalf("audit lane real must run -audit, got %v ok=%v", args, ok)
 	}
 	if _, ok := laneCommand(laneAutoOnly, "real"); !ok {
 		t.Fatal("auto-only runs in real mode (isolated env)")

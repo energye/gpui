@@ -1,105 +1,407 @@
-// Command divider is the F1 Divider showcase window: the eight non-debug
-// antd demos, each with title/description/usage/demo, in one scroll page.
+//----------------------------------------
 //
-//	go run ./examples/kit/divider
-//	GPUI_SNAPSHOT=tmp/divider.png RUN_SECONDS=5 go run ./examples/kit/divider
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+//----------------------------------------
+
+// Divider 示例窗（唯一用户层代码）：应用创建 + doc 标准窗 + 组件使用（fixtures
+// 单源摆盘）+ 审计接线（uitest 通用入口）。验收文件 = spec.json（唯一）。
+//
+//	go run ./examples/kit/divider                       # 人工看窗
+//	go run ./examples/kit/divider -spec-auto            # headless 审计（JSON）
+//	go run ./examples/kit/divider -audit                # 真窗全自动审计
+//	GPUI_SNAPSHOT=x.png go run ./examples/kit/divider   # 单窗快照
+
 package main
 
 import (
-	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
-	"strconv"
 	"time"
 
-	"github.com/energye/gpui/ui/kit"
-	"github.com/energye/gpui/ui/theme"
+	"encoding/json"
 
+	"github.com/energye/gpui/examples/internal/doc"
 	_ "github.com/energye/gpui/render/gpu"
+	"github.com/energye/gpui/ui/input"
+	"github.com/energye/gpui/ui/kit"
+	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
+	"github.com/energye/gpui/uitest"
 )
 
 const windowW, windowH = 1200, 800
 
-func main() {
-	auto := flag.Bool("auto-only", false, "gate mode: 6s, JSON on stdout")
-	specAuto := flag.Bool("spec-auto", false, "headless spec matrix verification (JSON verdict on stdout)")
-	snapshot := flag.String("snapshot", os.Getenv("GPUI_SNAPSHOT"), "save final frame PNG")
-	flag.Parse()
-	if *specAuto {
-		os.Exit(runSpecAuto(filepath.Join("examples", "kit", "divider", "spec.json"), os.Stdout))
+// ---- 卡片/实例定位（fixtures 单源，窗渲染与审计共用） ----
+
+const (
+	cardHorizontal   = "水平分割线"
+	cardWithText     = "带文字的分割线"
+	cardSize         = "设置分割线的间距大小"
+	cardPlain        = "分割文字使用正文样式"
+	cardVertical     = "垂直分割线"
+	cardCustomize    = "样式自定义"
+	cardVariant      = "变体"
+	cardStyleClass   = "自定义语义结构的样式和类"
+	cardComponentTok = "组件 Token"
+)
+
+type dividerFixture struct {
+	ID    string // "divider#<全局序>"（TrackedRect 登记名）
+	Card  string
+	Props kit.DividerProps
+}
+
+// dividerFixtures lists every rendered instance in build order.
+func dividerFixtures() []dividerFixture {
+	green := theme.Hex("#7cb305")
+	bg := theme.RGBA(0, 255, 0, 0.05)
+	h60 := 60.0
+	blue := theme.Hex("#1677ff")
+	w2 := 2.0
+	w5 := 5.0
+	opacity := 0.85
+	smallOpacity := 0.6
+	smallBg := theme.Hex("#fafafa")
+	smallBorder := theme.Hex("#d9d9d9")
+	all := []dividerFixture{
+		{Card: cardHorizontal, Props: kit.DefaultDividerProps()},
+		{Card: cardHorizontal, Props: kit.DividerProps{Variant: kit.DividerDashed}},
+		{Card: cardWithText, Props: kit.DividerProps{Children: "Text"}},
+		{Card: cardWithText, Props: kit.DividerProps{Children: "Left Text", TitlePlacement: kit.DividerTitleStart}},
+		{Card: cardWithText, Props: kit.DividerProps{Children: "Right Text", TitlePlacement: kit.DividerTitleEnd}},
+		{Card: cardWithText, Props: kit.DividerProps{Children: "Left Text margin with 0", TitlePlacement: kit.DividerTitleStart,
+			Styles: kit.DividerStyles{Content: kit.DividerStyleOverride{ContentMargin: marginPtr(0)}}}},
+		{Card: cardWithText, Props: kit.DividerProps{Children: "Right Text margin with 50px", TitlePlacement: kit.DividerTitleEnd,
+			Styles: kit.DividerStyles{Content: kit.DividerStyleOverride{ContentMargin: marginPtr(50)}}}},
+		{Card: cardSize, Props: kit.DividerProps{Size: kit.DividerSizeSmall}},
+		{Card: cardSize, Props: kit.DividerProps{Size: kit.DividerSizeMedium}},
+		{Card: cardSize, Props: kit.DividerProps{Size: kit.DividerSizeLarge}},
+		{Card: cardPlain, Props: kit.DividerProps{Children: "Text", Plain: true}},
+		{Card: cardPlain, Props: kit.DividerProps{Children: "Left Text", Plain: true, TitlePlacement: kit.DividerTitleStart}},
+		{Card: cardPlain, Props: kit.DividerProps{Children: "Right Text", Plain: true, TitlePlacement: kit.DividerTitleEnd}},
+		{Card: cardVertical, Props: kit.DividerProps{Orientation: kit.DividerVertical}},
+		{Card: cardVertical, Props: kit.DividerProps{Vertical: true, VerticalSet: true}},
+		{Card: cardCustomize, Props: kit.DividerProps{Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{
+			LineColor: &green, LineWidth: &w2}}}},
+		{Card: cardCustomize, Props: kit.DividerProps{Variant: kit.DividerDashed,
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &green}}}},
+		{Card: cardCustomize, Props: kit.DividerProps{Children: "Text", Variant: kit.DividerDashed,
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &green}}}},
+		{Card: cardCustomize, Props: kit.DividerProps{Orientation: kit.DividerVertical,
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &green, Height: &h60}}}},
+		{Card: cardCustomize, Props: kit.DividerProps{Orientation: kit.DividerVertical, Variant: kit.DividerDashed,
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &green, Height: &h60}}}},
+		{Card: cardCustomize, Props: kit.DividerProps{Children: "Text", TitlePlacement: kit.DividerTitleStart,
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{Background: &bg}}}},
+		{Card: cardVariant, Props: kit.DividerProps{Children: "Solid",
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &blue}}}},
+		{Card: cardVariant, Props: kit.DividerProps{Children: "Dotted", Variant: kit.DividerDotted,
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &blue}}}},
+		{Card: cardVariant, Props: kit.DividerProps{Children: "Dashed", Variant: kit.DividerDashed, Dashed: true,
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &blue}}}},
+		{Card: cardStyleClass, Props: kit.DividerProps{Children: "classNames Object",
+			ClassNames: map[string]string{"root": "demo-divider-root", "content": "demo-divider-content", "rail": "demo-divider-rail"}}},
+		{Card: cardStyleClass, Props: kit.DividerProps{Children: "classNames Function", TitlePlacement: kit.DividerTitleStart,
+			ClassNames: map[string]string{"root": "demo-divider-root--start"}}},
+		{Card: cardStyleClass, Props: kit.DividerProps{Children: "styles Object",
+			Styles: kit.DividerStyles{
+				Root:    kit.DividerStyleOverride{LineColor: &blue, LineWidth: &w2, LineStyle: variantPtr(kit.DividerDashed)},
+				Content: kit.DividerStyleOverride{ContentColor: &blue},
+				Rail:    kit.DividerStyleOverride{Opacity: &opacity},
+			}}},
+		{Card: cardStyleClass, Props: kit.DividerProps{Children: "styles Function", Size: kit.DividerSizeSmall,
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{
+				Background: &smallBg, LineColor: &smallBorder, Opacity: &smallOpacity}}}},
+		{Card: cardComponentTok, Props: kit.DividerProps{Children: "Text",
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &blue, LineWidth: &w5}}}},
+		{Card: cardComponentTok, Props: kit.DividerProps{Children: "Left Text", TitlePlacement: kit.DividerTitleStart,
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &blue, LineWidth: &w5}}}},
+		{Card: cardComponentTok, Props: kit.DividerProps{Children: "Right Text", TitlePlacement: kit.DividerTitleEnd,
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &blue, LineWidth: &w5}}}},
+		{Card: cardComponentTok, Props: kit.DividerProps{Children: "Left Text margin with 0", TitlePlacement: kit.DividerTitleStart,
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &blue, LineWidth: &w5},
+				Content: kit.DividerStyleOverride{ContentMargin: marginPtr(0)}}}},
+		{Card: cardComponentTok, Props: kit.DividerProps{Children: "Right Text margin with 50px", TitlePlacement: kit.DividerTitleEnd,
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &blue, LineWidth: &w5},
+				Content: kit.DividerStyleOverride{ContentMargin: marginPtr(50)}}}},
 	}
-	if *auto && *snapshot == "" {
-		*snapshot = filepath.Join("examples", "kit", "divider", "testdata", "showcase_divider.png")
+	for i := range all {
+		all[i].ID = fmt.Sprintf("divider#%d", i)
 	}
-	secs := 0
-	if *auto {
-		secs = 6
-	} else if v := os.Getenv("RUN_SECONDS"); v != "" {
-		if n, err := strconv.Atoi(v); err == nil && n > 0 {
-			secs = n
+	return all
+}
+
+type DividerInstance struct {
+	ID    string
+	Props kit.DividerProps
+}
+
+func fixtureInstances(card string) []DividerInstance {
+	var out []DividerInstance
+	for _, f := range dividerFixtures() {
+		if f.Card == card {
+			out = append(out, DividerInstance{ID: f.ID, Props: f.Props})
 		}
 	}
-	cfg := kit.AppConfig{Name: "kit-divider", Theme: themeFor(os.Getenv("THEME"))}
-	if secs > 0 {
-		cfg.RunFor = time.Duration(secs) * time.Second
+	return out
+}
+
+func marginPtr(v float64) *float64 { return &v }
+
+func variantPtr(v kit.DividerVariant) *kit.DividerVariant { return &v }
+
+// ---- 组件公开 API 读数（审计 Facts 面） ----
+
+func dividerFacts(tokens theme.Tokens, props kit.DividerProps) map[string]any {
+	res := kit.ResolveDivider(tokens, props)
+	fs := 14.0
+	if tokens.FontSize > 0 {
+		fs = tokens.FontSize
 	}
-	if *snapshot != "" {
-		cfg.SnapshotPath = *snapshot
+	em := fs
+	total := res.RailStartFlex + res.RailEndFlex
+	railRatio := func(start bool) float64 {
+		if total == 0 {
+			return 0
+		}
+		if start {
+			return float64(res.RailStartFlex) / float64(total)
+		}
+		return float64(res.RailEndFlex) / float64(total)
 	}
-	var finalStats kit.FrameStats
-	var winRef *kit.Window
-	cfg.OnExit = func(*kit.App) {
-		if winRef != nil {
-			finalStats = winRef.FrameStats()
+	pattern := "solid"
+	switch res.Variant {
+	case kit.DividerDashed:
+		pattern = "dashed"
+	case kit.DividerDotted:
+		pattern = "dotted"
+	}
+	return map[string]any{
+		"root.margin_block":      res.MarginBlock,
+		"line.color":             res.LineColor,
+		"line.thickness":         res.LineWidth,
+		"line.pattern":           pattern,
+		"rail_start.width_ratio": railRatio(true),
+		"rail_end.width_ratio":   railRatio(false),
+		"vertical.height_em":     res.VerticalHeight / em,
+		"vertical.offset_em":     res.VerticalOffset / em,
+		"vertical.margin_inline": res.VerticalMarginInline,
+		"vertical.height":        res.VerticalHeight,
+		"title.fontSize":         res.TitleFontSize,
+		"title.weight":           float64(res.TitleWeight),
+		"title.color":            res.TitleColor,
+	}
+}
+
+func namespacedFacts(tokens theme.Tokens) map[string]any {
+	out := map[string]any{}
+	for i, f := range dividerFixtures() {
+		for k, v := range dividerFacts(tokens, f.Props) {
+			out[fmt.Sprintf("divider#%d.%s", i, k)] = v
 		}
 	}
-	app := kit.NewApp(cfg)
-	defer app.Close()
-	win, err := app.NewWindow(kit.WindowOptions{
-		Title:       "gpui kit divider — 8 official demos",
-		Width:       windowW,
-		Height:      windowH,
-		Decorations: true,
-		Resizable:   true,
-	}, dividerPage{})
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "divider: window:", err)
-		os.Exit(1)
+	return out
+}
+
+// ---- 审计 Controller（uitest 消费面） ----
+
+// headless 控制器：Facts 走组件公开 API，无注入。
+type headlessController struct{ tokens theme.Tokens }
+
+func (c headlessController) Facts() map[string]any            { return namespacedFacts(c.tokens) }
+func (c headlessController) ScrollY() float64                 { return 0 }
+func (c headlessController) InjectPointer(input.PointerEvent) {}
+func (c headlessController) InjectKey(input.KeyEvent)         {}
+
+// real 控制器：活窗注入 + 滚动真值。
+type realController struct{ win *kit.Window }
+
+func (c realController) Facts() map[string]any               { return namespacedFacts(theme.DefaultTokens()) }
+func (c realController) ScrollY() float64                    { return c.win.PageScrollY() }
+func (c realController) InjectPointer(ev input.PointerEvent) { c.win.InjectPointer(ev) }
+func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(ev) }
+
+// ---- 窗与 meta（应用创建 + 组件使用） ----
+
+type dividerPage struct{}
+
+func (dividerPage) Build(ctx kit.BuildContext) kit.Widget {
+	return doc.Page(dividerMeta())
+}
+
+func dividerMeta() doc.Meta {
+	return doc.Meta{
+		ID:    "divider",
+		Title: "Divider 分割线",
+		What: []string{
+			"区分内容，对文字/段落/章节做视觉切分（对齐 antd Divider）",
+			"水平/垂直两种方向；solid/dashed/dotted 三种变体",
+			"带文字（titlePlacement center/start/end）、plain 正文样式、size 三档间距",
+			"classNames/styles 语义化自定义；组件 Token 经 ConfigProvider 定制（桌面走 Styles 等价映射，token 注入待 F6）",
+			"未实现：children 富节点（桌面文本等价，见 spec DIFF-001）、RTL 真窗镜像断言待接线",
+		},
+		Demos: []doc.Demo{
+			{Title: cardHorizontal, Note: "默认为水平分割线，可在中间加入文字。", Build: func(ctx kit.BuildContext) kit.Widget {
+				t := ctx.Theme()
+				fx := fixtureInstances(cardHorizontal)
+				return kit.ColumnSpacing(8,
+					paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
+					kit.TrackedRect(fx[0].ID, kit.Divider(fx[0].Props)),
+					paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
+					kit.TrackedRect(fx[1].ID, kit.Divider(fx[1].Props)),
+					paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
+				)
+			}},
+			{Title: cardWithText, Note: "分割线中带有文字，可以用 titlePlacement 指定文字位置。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return withTextDemo(ctx.Theme())
+			}},
+			{Title: cardSize, Note: "间距的大小。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return sizeDemo(ctx.Theme())
+			}},
+			{Title: cardPlain, Note: "使用 plain 可以设置为更轻量的分割文字样式。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return plainDemo(ctx.Theme())
+			}},
+			{Title: cardVertical, Note: "使用 orientation=\"vertical\" 或者 vertical 设置为行内的垂直分割线。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return verticalDemo(ctx.Theme())
+			}},
+			{Title: cardCustomize, Note: "测试一些 style 修改样式的行为。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return customizeDemo(ctx.Theme())
+			}},
+			{Title: cardVariant, Note: "分隔线默认为 solid（实线）变体。您可以将其更改为 dashed（虚线）或 dotted（点线）。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return variantDemo(ctx.Theme())
+			}},
+			{Title: cardStyleClass, Note: "通过 classNames 和 styles 传入对象/函数可以自定义分割线的语义化结构样式。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return styleClassDemo(ctx.Theme())
+			}},
+			{Title: cardComponentTok, Note: "通过 ConfigProvider 定制组件 Token（margin/lineWidth/colorSplit/textPaddingInline/orientationMargin）；桌面以 Styles 等价映射渲染，token 注入待 F6。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return componentTokenDemo(ctx.Theme())
+			}},
+		},
+		API: []doc.APIRow{
+			{Name: "children", Type: "ReactNode→string", Default: "-", Desc: "分割线内文字（桌面文本等价，DIFF-001）"},
+			{Name: "classNames", Type: "Record<SemanticDOM,string>", Default: "-", Desc: "语义化结构 class，对象形式（6.0.0）"},
+			{Name: "dashed", Type: "boolean", Default: "false", Desc: "是否虚线（variant 糖）"},
+			{Name: "orientation", Type: "horizontal | vertical", Default: "horizontal", Desc: "水平或垂直"},
+			{Name: "orientationMargin", Type: "string | number", Default: "-", Desc: "已废弃（styles.content.margin 替代）"},
+			{Name: "plain", Type: "boolean", Default: "false", Desc: "文字显示为正文样式（4.2.0）"},
+			{Name: "styles", Type: "Record<SemanticDOM,CSSProperties>", Default: "-", Desc: "语义化结构行内 style（6.0.0）"},
+			{Name: "size", Type: "small | medium | large", Default: "-", Desc: "间距大小，仅水平（5.25.0）"},
+			{Name: "titlePlacement", Type: "start | end | center", Default: "center", Desc: "分割线标题位置"},
+			{Name: "type", Type: "horizontal | vertical", Default: "horizontal", Desc: "已废弃（orientation 优先）"},
+			{Name: "variant", Type: "dashed | dotted | solid", Default: "solid", Desc: "虚线/点线/实线（5.20.0）"},
+			{Name: "vertical", Type: "boolean", Default: "false", Desc: "垂直，与 orientation 同配以 orientation 优先"},
+		},
 	}
-	winRef = win
-	if *auto {
-		go func() { autoIdle <- probeIdleFrames(win, 1500*time.Millisecond, 1000*time.Millisecond) }()
-	}
-	if err := app.Run(); err != nil {
-		fmt.Fprintln(os.Stderr, "divider: run:", err)
-		os.Exit(1)
-	}
-	if *auto {
-		ev := runEvidence(*snapshot)
-		if finalStats.Frames == 0 && finalStats.Presents == 0 && finalStats.Schedules == 0 {
-			finalStats = win.FrameStats()
-		}
-		ev.Frames, ev.Presents, ev.Schedules = finalStats.Frames, finalStats.Presents, finalStats.Schedules
-		select {
-		case idle := <-autoIdle:
-			ev.IdleFrames, ev.IdlePresents, ev.IdleSchedules = idle.frames, idle.presents, idle.schedules
-			if idle.frames != 0 || idle.presents != 0 || idle.schedules != 0 {
-				ev.OK = false
-			}
-		case <-time.After(2 * time.Second):
-			ev.OK = false
-		}
-		raw, _ := json.Marshal(ev)
-		fmt.Println(string(raw))
-		if !ev.OK {
-			os.Exit(1)
-		}
-		return
-	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F1-divider", "ok": true, "demos": 8})
-	fmt.Println(string(raw))
+}
+
+func paragraph(t theme.Tokens, s string) kit.Widget {
+	return kit.Text(s, kit.TextSize(14), kit.TextColor(t.ColorText))
+}
+
+func codeBlock(t theme.Tokens, code string) kit.Widget {
+	return kit.DecoratedBox(kit.PrimDecorSpec{
+		Bg:          t.ColorFillTertiary,
+		Border:      t.ColorBorderSecondary,
+		BorderWidth: 1,
+		Radius:      4,
+	}, kit.Padding(kit.EdgeInsetsSymmetric(6, 4),
+		kit.Text(code, kit.TextSize(11), kit.TextFamily("monospace"), kit.TextColor(t.ColorTextSecondary)),
+	))
+}
+
+func withTextDemo(t theme.Tokens) kit.Widget {
+	fx := fixtureInstances(cardWithText)
+	return kit.ColumnSpacing(8,
+		kit.TrackedRect(fx[0].ID, kit.Divider(fx[0].Props)),
+		kit.TrackedRect(fx[1].ID, kit.Divider(fx[1].Props)),
+		kit.TrackedRect(fx[2].ID, kit.Divider(fx[2].Props)),
+		kit.TrackedRect(fx[3].ID, kit.Divider(fx[3].Props)),
+		kit.TrackedRect(fx[4].ID, kit.Divider(fx[4].Props)),
+	)
+}
+
+func sizeDemo(t theme.Tokens) kit.Widget {
+	fx := fixtureInstances(cardSize)
+	return kit.ColumnSpacing(8,
+		kit.TrackedRect(fx[0].ID, kit.Divider(fx[0].Props)),
+		kit.TrackedRect(fx[1].ID, kit.Divider(fx[1].Props)),
+		kit.TrackedRect(fx[2].ID, kit.Divider(fx[2].Props)),
+	)
+}
+
+func plainDemo(t theme.Tokens) kit.Widget {
+	fx := fixtureInstances(cardPlain)
+	return kit.ColumnSpacing(8,
+		kit.TrackedRect(fx[0].ID, kit.Divider(fx[0].Props)),
+		kit.TrackedRect(fx[1].ID, kit.Divider(fx[1].Props)),
+		kit.TrackedRect(fx[2].ID, kit.Divider(fx[2].Props)),
+	)
+}
+
+func verticalDemo(t theme.Tokens) kit.Widget {
+	fx := fixtureInstances(cardVertical)
+	return kit.RowSpacing(8,
+		kit.TrackedRect(fx[0].ID, kit.Divider(fx[0].Props)),
+		kit.TrackedRect(fx[1].ID, kit.Divider(fx[1].Props)),
+	)
+}
+
+func customizeDemo(t theme.Tokens) kit.Widget {
+	fx := fixtureInstances(cardCustomize)
+	return kit.ColumnSpacing(8,
+		kit.TrackedRect(fx[0].ID, kit.Divider(fx[0].Props)),
+		kit.TrackedRect(fx[1].ID, kit.Divider(fx[1].Props)),
+		kit.TrackedRect(fx[2].ID, kit.Divider(fx[2].Props)),
+		kit.RowSpacing(8,
+			kit.TrackedRect(fx[3].ID, kit.Divider(fx[3].Props)),
+			kit.TrackedRect(fx[4].ID, kit.Divider(fx[4].Props)),
+		),
+		kit.TrackedRect(fx[5].ID, kit.Divider(fx[5].Props)),
+	)
+}
+
+func variantDemo(t theme.Tokens) kit.Widget {
+	fx := fixtureInstances(cardVariant)
+	return kit.ColumnSpacing(8,
+		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
+		kit.TrackedRect(fx[0].ID, kit.Divider(fx[0].Props)),
+		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
+		kit.TrackedRect(fx[1].ID, kit.Divider(fx[1].Props)),
+		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
+		kit.TrackedRect(fx[2].ID, kit.Divider(fx[2].Props)),
+		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
+	)
+}
+
+func styleClassDemo(t theme.Tokens) kit.Widget {
+	fx := fixtureInstances(cardStyleClass)
+	return kit.ColumnSpacing(8,
+		kit.TrackedRect(fx[0].ID, kit.Divider(fx[0].Props)),
+		kit.TrackedRect(fx[1].ID, kit.Divider(fx[1].Props)),
+		kit.TrackedRect(fx[2].ID, kit.Divider(fx[2].Props)),
+		kit.TrackedRect(fx[3].ID, kit.Divider(fx[3].Props)),
+	)
+}
+
+func componentTokenDemo(t theme.Tokens) kit.Widget {
+	fx := fixtureInstances(cardComponentTok)
+	return kit.ColumnSpacing(8,
+		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
+		kit.TrackedRect(fx[0].ID, kit.Divider(fx[0].Props)),
+		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
+		kit.TrackedRect(fx[1].ID, kit.Divider(fx[1].Props)),
+		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
+		kit.TrackedRect(fx[2].ID, kit.Divider(fx[2].Props)),
+		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
+		kit.TrackedRect(fx[3].ID, kit.Divider(fx[3].Props)),
+		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
+		kit.TrackedRect(fx[4].ID, kit.Divider(fx[4].Props)),
+	)
 }
 
 func themeFor(name string) theme.Tokens {
@@ -129,206 +431,115 @@ func themeFor(name string) theme.Tokens {
 	}
 }
 
-var autoIdle = make(chan idleSample, 1)
+// ---- 入口 ----
 
-type dividerPage struct{}
+func main() {
+	specAuto := flag.Bool("spec-auto", false, "headless audit verification (JSON verdict on stdout)")
+	auditReal := flag.Bool("audit", false, "real-window audit: injections+scroll+frames on the live window (report JSON)")
+	snapshot := flag.String("snapshot", os.Getenv("GPUI_SNAPSHOT"), "save final frame PNG")
+	flag.Parse()
+	specPath := filepath.Join("examples", "kit", "divider", "spec.json")
 
-func (dividerPage) Build(ctx kit.BuildContext) kit.Widget {
-	t := ctx.Theme()
-	w := windowW
-	if win := ctx.Window(); win != nil {
-		if cw, _ := win.Size(); cw > 0 {
-			w = cw
+	if os.Getenv("GPUI_PROBE_PLAIN") == "1" {
+		cfg := kit.AppConfig{Name: "divider-probe-plain"}
+		app := kit.NewApp(cfg)
+		defer app.Close()
+		win, err := app.NewWindow(kit.WindowOptions{Title: "plain probe", Width: 400, Height: 300},
+			kit.SizedBox(400, 300, kit.DecoratedBox(kit.PrimDecorSpec{Bg: theme.Hex("#1677ff")}, nil)))
+		if err != nil {
+			fmt.Println("window:", err)
+			return
 		}
+		go func() {
+			time.Sleep(3 * time.Second)
+			st := win.FrameStats()
+			fmt.Printf("[plain-probe] frames=%d presents=%d schedules=%d\n", st.Frames, st.Presents, st.Schedules)
+			app.Quit()
+		}()
+		if err := app.Run(); err != nil {
+			fmt.Println("run:", err)
+		}
+		return
 	}
-	pageW := float64(w) - 48
-	if pageW < 200 {
-		pageW = 200
+
+	if *specAuto {
+		os.Exit(uitest.RunHeadless(headlessController{tokens: theme.DefaultTokens()},
+			func() (rendering.RenderObject, func()) {
+				return kit.HeadlessTree(dividerPage{}, windowW, 6000)
+			}, specPath, os.Stdout))
 	}
-	body := kit.ColumnSpacing(22,
-		dividerSection(t, "水平分割线",
-			"默认为水平分割线，可在中间加入文字。",
-			`kit.Divider(kit.DefaultDividerProps())`,
-			kit.ColumnSpacing(8,
-				paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-				kit.Divider(kit.DefaultDividerProps()),
-				paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-				kit.Divider(kit.DividerProps{Variant: kit.DividerDashed}),
-				paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-			)),
-		dividerSection(t, "带文字的分割线",
-			"分割线中带有文字，可以用 titlePlacement 指定文字位置。",
-			`kit.Divider(kit.DividerProps{Children: "Text"})`,
-			withTextDemo(t)),
-		dividerSection(t, "设置分割线的间距大小",
-			"间距的大小。",
-			`kit.Divider(kit.DividerProps{Size: kit.DividerSizeSmall})`,
-			sizeDemo(t)),
-		dividerSection(t, "分割文字使用正文样式",
-			"使用 plain 可以设置为更轻量的分割文字样式。",
-			`kit.Divider(kit.DividerProps{Children: "Text", Plain: true})`,
-			plainDemo(t)),
-		dividerSection(t, "垂直分割线",
-			"使用 orientation=\"vertical\" 或者 vertical 设置为行内的垂直分割线。",
-			`kit.Divider(kit.DividerProps{Orientation: kit.DividerVertical})`,
-			verticalDemo(t)),
-		dividerSection(t, "样式自定义",
-			"测试一些 style 修改样式的行为。",
-			`kit.Divider(kit.DividerProps{Styles: kit.DividerStyles{Root: ...}})`,
-			customizeDemo(t)),
-		dividerSection(t, "变体",
-			"分隔线默认为 solid（实线）变体。您可以将其更改为 dashed（虚线）或 dotted（点线）。",
-			`kit.Divider(kit.DividerProps{Variant: kit.DividerDotted})`,
-			variantDemo(t)),
-		dividerSection(t, "自定义语义结构的样式和类",
-			"通过 classNames 和 styles 传入对象/函数可以自定义分割线的语义化结构样式。",
-			`kit.Divider(kit.DividerProps{Styles: ..., ClassNames: ...})`,
-			styleClassDemo(t)),
-	)
-	return kit.Padding(kit.EdgeInsetsAll(24),
-		kit.ScrollView(kit.SizedBox(pageW, 0, body)),
-	)
+
+	cfg := kit.AppConfig{Name: "kit-divider", Theme: themeFor(os.Getenv("THEME"))}
+	if *snapshot != "" {
+		cfg.SnapshotPath = *snapshot
+	}
+	app := kit.NewApp(cfg)
+	defer app.Close()
+	win, err := app.NewWindow(kit.WindowOptions{
+		Title:       "gpui kit divider — 9 official demos + API 表",
+		Width:       windowW,
+		Height:      windowH,
+		Decorations: true,
+		Resizable:   true,
+	}, dividerPage{})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "divider: window:", err)
+		os.Exit(1)
+	}
+
+	if os.Getenv("GPUI_PROBE") == "1" {
+		go func() {
+			time.Sleep(3 * time.Second)
+			st := win.FrameStats()
+			root := win.RootNode() != nil
+			fmt.Fprintf(os.Stderr, "[probe] frames=%d presents=%d schedules=%d root=%v scrollY=%.1f\n",
+				st.Frames, st.Presents, st.Schedules, root, win.PageScrollY())
+			app.Quit()
+		}()
+	}
+
+	reportPath := filepath.Join("examples", "kit", "divider", "testdata", "audit_report.json")
+	if *auditReal {
+		go func() {
+			for i := 0; i < 100; i++ {
+				if win.RootNode() != nil && win.FrameStats().Frames >= 1 {
+					break
+				}
+				time.Sleep(100 * time.Millisecond)
+			}
+			rep, err := uitest.RunReal(win, realController{win: win}, specPath, reportPath)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "audit:", err)
+				os.Exit(2)
+			}
+			fmt.Printf("real-window audit: pass=%v failed=%d skipped=%d warn=%d report=%s\n",
+				rep.Pass, rep.Failed, rep.Skipped, rep.Warn, reportPath)
+			app.Quit()
+		}()
+	}
+
+	if err := app.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "divider: run:", err)
+		os.Exit(1)
+	}
+
+	if *auditReal {
+		raw, err := os.ReadFile(reportPath)
+		if err != nil {
+			os.Exit(2)
+		}
+		fmt.Println(string(raw))
+		var rep struct {
+			Pass   bool `json:"pass"`
+			Failed int  `json:"failed"`
+		}
+		if json.Unmarshal(raw, &rep) != nil || !rep.Pass {
+			os.Exit(1)
+		}
+		return
+	}
+	if *snapshot == "" {
+		raw, _ := json.Marshal(map[string]any{"ability": "F1-divider", "ok": true, "demos": 9, "spec": "v2"})
+		fmt.Println(string(raw))
+	}
 }
-
-func dividerSection(t theme.Tokens, title, desc, code string, demo kit.Widget) kit.Widget {
-	return kit.ColumnSpacing(6,
-		kit.Text(title, kit.TextSize(13), kit.TextColor(t.ColorTextHeading)),
-		kit.Text(desc, kit.TextSize(11), kit.TextColor(t.ColorTextSecondary)),
-		codeBlock(t, code),
-		demo,
-	)
-}
-
-func codeBlock(t theme.Tokens, code string) kit.Widget {
-	return kit.DecoratedBox(kit.PrimDecorSpec{
-		Bg:          t.ColorFillTertiary,
-		Border:      t.ColorBorderSecondary,
-		BorderWidth: 1,
-		Radius:      4,
-	}, kit.Padding(kit.EdgeInsetsSymmetric(6, 4),
-		kit.Text(code, kit.TextSize(11), kit.TextFamily("monospace"), kit.TextColor(t.ColorTextSecondary)),
-	))
-}
-
-func paragraph(t theme.Tokens, s string) kit.Widget {
-	return kit.Text(s, kit.TextSize(14), kit.TextColor(t.ColorText))
-}
-
-func withTextDemo(t theme.Tokens) kit.Widget {
-	margin0 := 0.0
-	margin50 := 50.0
-	return kit.ColumnSpacing(8,
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-		kit.Divider(kit.DividerProps{Children: "Text"}),
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-		kit.Divider(kit.DividerProps{Children: "Left Text", TitlePlacement: kit.DividerTitleStart}),
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-		kit.Divider(kit.DividerProps{Children: "Right Text", TitlePlacement: kit.DividerTitleEnd}),
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-		kit.Divider(kit.DividerProps{Children: "Left Text margin with 0", TitlePlacement: kit.DividerTitleStart,
-			Styles: kit.DividerStyles{Content: kit.DividerStyleOverride{ContentMargin: &margin0}}}),
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-		kit.Divider(kit.DividerProps{Children: "Right Text margin with 50px", TitlePlacement: kit.DividerTitleEnd,
-			Styles: kit.DividerStyles{Content: kit.DividerStyleOverride{ContentMargin: &margin50}}}),
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-	)
-}
-
-func sizeDemo(t theme.Tokens) kit.Widget {
-	return kit.ColumnSpacing(8,
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-		kit.Divider(kit.DividerProps{Size: kit.DividerSizeSmall}),
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-		kit.Divider(kit.DividerProps{Size: kit.DividerSizeMedium}),
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-		kit.Divider(kit.DividerProps{Size: kit.DividerSizeLarge}),
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-	)
-}
-
-func plainDemo(t theme.Tokens) kit.Widget {
-	return kit.ColumnSpacing(8,
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-		kit.Divider(kit.DividerProps{Children: "Text", Plain: true}),
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-		kit.Divider(kit.DividerProps{Children: "Left Text", Plain: true, TitlePlacement: kit.DividerTitleStart}),
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-		kit.Divider(kit.DividerProps{Children: "Right Text", Plain: true, TitlePlacement: kit.DividerTitleEnd}),
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-	)
-}
-
-func verticalDemo(t theme.Tokens) kit.Widget {
-	return kit.RowSpacing(8,
-		kit.Text("Text", kit.TextSize(14), kit.TextColor(t.ColorText)),
-		kit.Divider(kit.DividerProps{Orientation: kit.DividerVertical}),
-		kit.Text("Link", kit.TextSize(14), kit.TextColor(t.ColorLink)),
-		kit.Divider(kit.DividerProps{Vertical: true, VerticalSet: true}),
-		kit.Text("Link", kit.TextSize(14), kit.TextColor(t.ColorLink)),
-	)
-}
-
-func customizeDemo(t theme.Tokens) kit.Widget {
-	green := theme.Hex("#7cb305")
-	bg := theme.RGBA(0, 255, 0, 0.05)
-	h60 := 60.0
-	return kit.ColumnSpacing(8,
-		kit.Divider(kit.DividerProps{Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{
-			LineColor: &green, LineWidth: floatPtr(2)}}}),
-		kit.Divider(kit.DividerProps{Variant: kit.DividerDashed,
-			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &green}}}),
-		kit.Divider(kit.DividerProps{Children: "Text", Variant: kit.DividerDashed,
-			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &green}}}),
-		kit.RowSpacing(8,
-			kit.Divider(kit.DividerProps{Orientation: kit.DividerVertical,
-				Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &green, Height: &h60}}}),
-			kit.Divider(kit.DividerProps{Orientation: kit.DividerVertical, Variant: kit.DividerDashed,
-				Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &green, Height: &h60}}}),
-		),
-		kit.Divider(kit.DividerProps{Children: "Text", TitlePlacement: kit.DividerTitleStart,
-			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{Background: &bg}}}),
-	)
-}
-
-func variantDemo(t theme.Tokens) kit.Widget {
-	green := theme.Hex("#7cb305")
-	return kit.ColumnSpacing(8,
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-		kit.Divider(kit.DividerProps{Children: "Solid",
-			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &green}}}),
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-		kit.Divider(kit.DividerProps{Children: "Dotted", Variant: kit.DividerDotted,
-			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &green}}}),
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-		kit.Divider(kit.DividerProps{Children: "Dashed", Variant: kit.DividerDashed, Dashed: true,
-			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &green}}}),
-		paragraph(t, "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-	)
-}
-
-func styleClassDemo(t theme.Tokens) kit.Widget {
-	blue := theme.Hex("#1677ff")
-	opacity := 0.85
-	smallOpacity := 0.6
-	smallBg := theme.Hex("#fafafa")
-	smallBorder := theme.Hex("#d9d9d9")
-	return kit.ColumnSpacing(8,
-		kit.Divider(kit.DividerProps{Children: "classNames Object",
-			ClassNames: map[string]string{"root": "demo-divider-root", "content": "demo-divider-content", "rail": "demo-divider-rail"}}),
-		kit.Divider(kit.DividerProps{Children: "classNames Function", TitlePlacement: kit.DividerTitleStart,
-			ClassNames: map[string]string{"root": "demo-divider-root--start"}}),
-		kit.Divider(kit.DividerProps{Children: "styles Object",
-			Styles: kit.DividerStyles{
-				Root:    kit.DividerStyleOverride{LineColor: &blue, LineWidth: floatPtr(2), LineStyle: variantPtr(kit.DividerDashed)},
-				Content: kit.DividerStyleOverride{ContentColor: &blue},
-				Rail:    kit.DividerStyleOverride{Opacity: &opacity},
-			}}),
-		kit.Divider(kit.DividerProps{Children: "styles Function", Size: kit.DividerSizeSmall,
-			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{
-				Background: &smallBg, LineColor: &smallBorder, Opacity: &smallOpacity}}}),
-	)
-}
-
-func floatPtr(v float64) *float64 { return &v }
-
-func variantPtr(v kit.DividerVariant) *kit.DividerVariant { return &v }

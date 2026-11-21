@@ -30,6 +30,9 @@ import (
 //go:embed schema.json
 var schemaJSON []byte
 
+//go:embed schema_legacy.json
+var schemaLegacyJSON []byte
+
 // ValidateSpecFile loads one spec.json and returns schema + consistency
 // errors (empty slice = valid).
 func ValidateSpecFile(path string) []string {
@@ -41,8 +44,13 @@ func ValidateSpecFile(path string) []string {
 	if err := json.Unmarshal(raw, &inst); err != nil {
 		return []string{fmt.Sprintf("parse: %v", err)}
 	}
+	// 双车道: specVersion==2 用 v2 schema;其余(未迁移存量)用 legacy schema。
 	var schema any
-	if err := json.Unmarshal(schemaJSON, &schema); err != nil {
+	schemaSrc := schemaJSON
+	if !strings.Contains(string(raw), `"specVersion": 2`) {
+		schemaSrc = schemaLegacyJSON
+	}
+	if err := json.Unmarshal(schemaSrc, &schema); err != nil {
 		return []string{fmt.Sprintf("parse embedded schema: %v", err)}
 	}
 
@@ -229,6 +237,9 @@ func typeMatches(inst any, want string) bool {
 	case "boolean":
 		_, ok := inst.(bool)
 		return ok
+	case "integer":
+		f, ok := inst.(float64)
+		return ok && f == float64(int64(f))
 	}
 	return false
 }

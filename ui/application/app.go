@@ -644,6 +644,16 @@ func (w *Window) Root() rendering.RenderObject {
 // pipeline is wired with it; the router's hit-test is bound to this window's
 // HitTestPointer automatically by NewPipelineApp. OnKey/OnPointer observers
 // registered on the window are chained after any existing router callback.
+// Snapshot writes the most recent retained composite to path (PNG). Audit
+// frame capture (DEV_MODE §1#6); safe to call from non-UI threads — the
+// pipeline queues the readback on the raster thread.
+func (w *Window) Snapshot(path string) bool {
+	if w == nil || w.pipe == nil {
+		return false
+	}
+	return w.pipe.RetainedSnapshot(path)
+}
+
 func (w *Window) SetInput(r *embedder.InputRouter) {
 	if w == nil {
 		return

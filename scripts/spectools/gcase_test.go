@@ -18,7 +18,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/energye/gpui/ui/kit/audit"
+	"github.com/energye/gpui/uitest/audit"
 )
 
 func TestGseriesSkeletonDivider(t *testing.T) {

@@ -65,7 +65,12 @@ func laneCommand(lane windowLane, mode string) ([]string, bool) {
 	case laneSpecAuto:
 		return []string{"-spec-auto"}, true // headless-safe in any mode
 	case laneAudit:
-		return []string{"-audit"}, mode == "real"
+		// v2 用例块窗：headless 模式跑 -spec-auto（headless 审计通道）；
+		// real 模式跑 -audit（真窗审计，隔离环境）。
+		if mode == "headless" {
+			return []string{"-spec-auto"}, true
+		}
+		return []string{"-audit"}, true
 	case laneAutoOnly:
 		return []string{"-auto-only"}, mode == "real"
 	}

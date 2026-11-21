@@ -111,14 +111,14 @@ Seed（种子，原样抄 antd 6.5.1 默认浅色）：主色 #1677ff、成功/�
 | 波 | 做什么 | 内容 | 绿的标准 |
 | --- | --- | --- | --- |
 | F0 | 主题与范围 | Seed/Alias 全量对数（跟 antd 6.5.1 种子逐项对）、`Ctx` + `StateResolver` + L1/L2 空架子先立 + G1–G7 七个大件并行单独立项（见 F0 §6.5，不挡小组件） | 主题单测全绿（种子值与官网一致），空架子可 `import` |
-| F1 | 基础显示 A | Icon（最底层，多方引用）→ Typography/Divider/Tag/Badge/Avatar/Card/Empty/Result… | 每个有独立真窗（只摆自己），`--audit` 用例验收 + 一次性基线播种（V1，DEV_MODE §10） |
-| F2 | 基础交互 B | Button 先单做签字定标杆 → Switch/Checkbox/Radio/Rate/Slider/Segmented/FloatButton | Button 基线官网并排签字（一次性，V1），其余状态机单测 + `--audit` 全绿 |
+| F1 | 基础显示 A | Icon（最底层，多方引用）→ Typography/Divider/Tag/Badge/Avatar/Card/Empty/Result… | 每个有独立真窗（只摆自己），`--audit` 用例验收 + 指纹基线对账（全自动） |
+| F2 | 基础交互 B | Button 先单做定标杆 → Switch/Checkbox/Radio/Rate/Slider/Segmented/FloatButton | Button 指纹基线对账（全自动），其余状态机单测 + `--audit` 全绿 |
 | F3 | 输入受控 C | Input/Select 先（被复用最多）→ 其余输入件 | 受控/非受控/校验/键盘/输入法逐项真测 |
 | F4 | 浮层触发 D | Tooltip 先（定位底座验证）→ Popover/Dropdown/Menu/Modal/Drawer/Message/Notification/Tour | 十二方向/翻转/外点关/焦点锁/Esc 逐项真测 |
 | F5 | 结构导航 E | 布局排版先 → Table/List/Tree/Transfer（虚拟化）→ Calendar/Form 联调 | 长列表只画可见行（滚动帧率门禁），Form 联调全链路 |
 | F6 | 全局 F | ConfigProvider/App/Theme 切换/Locale | 换肤、整树禁用、尺寸切换一处改全局生效 |
 
-Button 仍是第一个标杆（和原来一样），但标杆的内容变了：原来只验“按钮像不像”，现在要验“**三件套 + 主题三级 + 状态解析 + L1/L2 接线**”这套模子行不行。模子不行，后面 70 个全返工，所以 F2 的 Button 必须先签字。
+Button 仍是第一个标杆（和原来一样），但标杆的内容变了：原来只验“按钮像不像”，现在要验“**三件套 + 主题三级 + 状态解析 + L1/L2 接线**”这套模子行不行。模子不行，后面 70 个全返工，所以 F2 的 Button 必须先按 DEV_MODE 走完全套自动验收（`--audit` + 指纹基线，零签字）。
 
 ## 6. 文档结构（以后每个组件文档都长这样）
 

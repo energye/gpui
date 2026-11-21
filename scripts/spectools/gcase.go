@@ -22,8 +22,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/energye/gpui/ui/kit/audit"
-	"github.com/energye/gpui/ui/kit/specprobe"
+	"github.com/energye/gpui/uitest/audit"
+	"github.com/energye/gpui/uitest/specprobe"
 )
 
 func cmdGCase(args []string) int {
@@ -46,19 +46,13 @@ func cmdGCase(args []string) int {
 		fmt.Fprintln(os.Stderr, "--component required")
 		return 2
 	}
-	offPath := fmt.Sprintf("examples/kit/%s/official.json", comp)
-	raw, err := os.ReadFile(offPath)
+	off, err := extractOfficialForm(antdHome(), comp)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "official.json missing (run: spectools ingest --component %s): %v\n", comp, err)
-		return 2
-	}
-	var off OfficialForm
-	if err := json.Unmarshal(raw, &off); err != nil {
-		fmt.Fprintf(os.Stderr, "official.json parse: %v\n", err)
+		fmt.Fprintf(os.Stderr, "official form extract: %v\n", err)
 		return 2
 	}
 
-	skel := gseriesSkeleton(&off, comp)
+	skel := gseriesSkeleton(off, comp)
 	data, err := json.MarshalIndent(skel, "", "  ")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "marshal:", err)
@@ -150,8 +144,8 @@ func gseriesSkeleton(off *OfficialForm, comp string) *audit.CaseFile {
 	return &audit.CaseFile{
 		ID: comp + "-g-series",
 		Structure: audit.Structure{
-			Sections:   sectionNames,
-			APIRows:    off.Counts.API,
+			Sections:    sectionNames,
+			APIRows:     off.Counts.API,
 			MinElements: 3,
 		},
 		Sections: sections,

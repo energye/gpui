@@ -10,12 +10,12 @@
 ## 1. 首要目标(一句话)
 
 把全部 UI 组件做到 **与 antd 6.5.1 官方完全一样**(版本钉死,不随官方目录升级漂移;
-外观 99.99% 相似、能力语义 1:1 复刻),每个组件一份 **JSON spec** 完整记录其全部外观与功能,
-每个组件 **一个独立真窗** 通过 **spec 全自动验证**——机器判 PASS/FAIL,人只签基线播种。
+外观逐项对齐官方(数值指纹容差内对账,§3)、能力语义 1:1 复刻),每个组件一份 **JSON spec** 完整记录其全部外观与功能,
+每个组件 **一个独立真窗** 通过 **spec 全自动验证**——机器判 PASS/FAIL,**无人工签字环节**(基线=数值指纹自动生成与对账,§3)。
 
 **"完全一样"由"无未声明的差异"定义**:任何做不到 1:1 的点必须写入 spec 的
 `differences` 并给出原因;没有声明过的差异 = 缺陷。
-**"100% 正确"的口径 = 全自动验收全绿**(spec↔official.json 双向对账全绿 +
+**"100% 正确"的口径 = 全自动验收全绿**(spec↔官方完整形态(ingest 即时提取)双向对账全绿 +
 四象限全绿(DEV_MODE §2.4) + `--audit` failed=0 + 性能四阈值达标)——门禁说了算,不靠人眼。
 
 **范式硬要求(2026-11-20 起)**:组件设计与使用 **对齐 Flutter 声明式**——
@@ -41,11 +41,11 @@ spec 的输入源 = **官方组件目录的全部信息面**,六个源缺一不�
 | 6 | **状态空间全部** | 文档示例 + 样式态(hover/active/focus/disabled)× 参数空间 × 主题(light/dark/compact)× RTL | `spec.stateMatrix`(笛卡尔积 + 显式 exclude + 原因) |
 
 **覆盖判定(机器校验,双向,漏即红)**:
-- 六源由 `spectools ingest` 机器提取为 `examples/kit/<name>/official.json`
-  (API 全表/demo 全集/样式选择器全量/Semantic/官方测试用例/动效/locale),
-  作为对账基准——**对账的"官方侧"是机器提取的完整形态清单,不是人肉读文档**;
-- spec ↔ official.json **双向逐条对账**:漏官方行=红、spec 冗余行=红、
-  样式漏选择器=红、behavior 漏官方用例=红(或显式 differences/豁免声明);
+- 六源由 `spectools ingest` **即时机器提取**（不落示例目录——示例目录唯一
+  验收文件 = spec.json；2026-11-21 收敛）,作为对账基准——**对账的"官方侧"是
+  机器提取的完整形态清单,不是人肉读文档**;
+- spec ↔ 官方完整形态(**ingest 即时提取,不落示例目录——示例目录唯一验收文件
+  = spec.json**)双向逐条对账:漏官方行=红、spec 冗余行=红、样式漏选择器=红;
 - 全量盘点基线(2026-11-21 ingest 实测):API **2119** 行 / demo **1125** /
   选择器 **2538** / 组件 token **806** / 测试用例 **3074** / 动效 **85** / 语义节点 **258**。
 
@@ -77,14 +77,13 @@ spec 的输入源 = **官方组件目录的全部信息面**,六个源缺一不�
 随试点重做退役,不留双轨):
 
 1. **六源镜像块**:api/semanticDom/demos/styleRules/tokens/a11y/notes 逐条
-   镜像 `official.json`(`spectools ingest` 机器底稿),双向对账(§2);
+   镜像官方完整形态(`spectools ingest` 即时提取),双向对账(§2);
 2. **对标卡块**:状态矩阵/几何/交互规则/demo 覆盖表/缺口清单(DEV_MODE §3);
 3. **用例块**:structure/sections/cases——target 用**定位锚 + frac 相对坐标**
    (铁律:禁绝对坐标,v1 `pixel:(x,y)` 原语废弃)、when 操作集、then 断言集
    (DEV_MODE §6.3)、交互模板、G 系列通用用例、豁免表(DEV_MODE §6)。
 
-**golden 角色(V1)**:`golden` 块只声明一次性基线(播种+官网并排签字),
-播种后退役为存档;日常门禁 = 三层可执行断言(DEV_MODE §10),不再逐位比对。
+**基线角色(2026-11-21 定稿)**:基线 = **数值指纹**（无头浏览器渲染官方 demo 与真窗帧跑同一指纹提取器,输出分区色值网格/墨迹占比/语义节点矩形表——同构数值 diff,AI 只读数字不读图）。指纹基线自动生成、自动对账,**无截图、无人工签字**;日常门禁 = 三层可执行断言(DEV_MODE §10)。
 
 **differences**:与官方差异声明(无声明差异=缺陷);每条必须带官方依据的原因。
 
@@ -100,17 +99,17 @@ spec 的输入源 = **官方组件目录的全部信息面**,六个源缺一不�
 七步闭环)与用例生成规则(G 系列/S 系列/补充维度/受控回调证据/豁免表/组合场景)
 **一律按 [DEV_MODE](COMPONENT_DEV_MODE.md) §2.3/§6.7 执行**,本节不另立流程。
 
-`official.json`(`spectools ingest` 机器底稿)是对标卡的提取源与双向对账基准;
+官方完整形态(`spectools ingest` 即时提取)是对标卡的提取源与双向对账基准;
 spec 是实现的驱动源:用例先行让断言先红,实现只填引擎逻辑。
 
 ## 5. 验证流水线(每组件一个独立真窗)
 
 ### 5.1 窗口模式(按 DEV_MODE §9)
 
-- **单窗审计**:`--audit`——用例为主(锚+frac 定位),启发式兜底标 heuristic,
+- **单窗审计**:`--audit`——用例为主(TrackedRect id+frac 定位),启发式兜底标 heuristic,
   每 case pass/fail/evidence,失败自动落前后证据帧,**退出码=用例失败数**;
 - **headless 逻辑门禁**:`-spec-auto` 并存,跑 L4 数值层(fact/geometry/token);
-- **golden**:播种+官网并排签字一次性(DEV_MODE §10/V1),退役为存档,
+- **基线**:数值指纹自动生成+对账(DEV_MODE §6.8/§10),无人工签字,
   日常门禁走三层可执行断言;
 - 一窗一组件、白名单组成、retained 策略等窗硬规照旧(AGENTS.md);
   **组合验证窗独立类别**(DEV_MODE §6.7-6),不占组件真窗白名单口径。
@@ -121,7 +120,7 @@ spec 是实现的驱动源:用例先行让断言先红,实现只填引擎逻辑�
 go run ./examples/kit/<name> --audit               # 真窗审计,退出码=失败数(建成后)
 go run ./examples/kit/<name> -spec-auto            # headless 逻辑门禁(L4)
 scripts/spectools validate --spec examples/kit/<name>/spec.json   # schema v2
-scripts/spectools coverage                          # spec↔official.json 双向对账总账
+scripts/spectools coverage                          # spec↔官方完整形态双向对账总账
 scripts/spectools regression                        # 全窗聚合回归(建成后)
 ```
 
@@ -140,7 +139,7 @@ scripts/spectools regression                        # 全窗聚合回归(建成�
    每个已实现组件的 `-spec-auto` 全绿 + Golden 双后端 0.0000%;
 2. **判定**:任一组件的任一断言/格变红 = 底层改动打回(或修底层,
    或在该组件 spec `differences` 里声明为官方对齐的有意变更);
-3. **跳过清单**:GPU 设备类测试按桌面红线走隔离环境;真窗人工签字不受影响;
+3. **跳过清单**:GPU 设备类测试按桌面红线走隔离环境;
 4. **记录**:回归结果(全部组件 × PASS/FAIL)随底层改动同批提交留痕。
 
 > 依据:底层是全部组件的共同地基,token/布局/渲染语义的微调会静默改变
@@ -151,7 +150,7 @@ scripts/spectools regression                        # 全窗聚合回归(建成�
 `scripts/spectools coverage` 输出全组件总账(消费 `spec/*.spec.json` + 真窗报告):
 
 ```
-component      spec   api覆盖  demo覆盖  style覆盖  矩阵格数  状态    签字
+component      spec   api覆盖  demo覆盖  style覆盖  矩阵格数  状态    指纹对账
 divider        ✓      11/11    4/4       12/12      38        PASS    ✓
 icon           ✓      ...                                       PENDING
 button         ✗(未建)
@@ -180,7 +179,7 @@ button         ✗(未建)
 | **0 工具链** | spec schema + `spectools`(validate/matrix/coverage/docsync)+ headless `-spec-auto` 模式 | 可跑骨架 | Divider spec 试跑 |
 | ↳ 产物 A | **spec JSON Schema**:`scripts/spectools/schema.json`(已落,字段/类型/必填/差异声明全部钉死) | schema 冻结 | divider.spec.json 作 schema 测试数据 |
 | ↳ 产物 B | **探针原语清单**:`docs/antd/SPEC_PRIMITIVES.md`(已落:12 类原语,Available/Adapter 17 条/NEW 10 条,阶段 0 施工顺序 6 步) | 原语冻结 | spec 断言只能引用清单内原语 |
-| **1 试点定稿** | **Divider** 全量 spec(最小组件先固化模板)+ **Icon** spec 化(迁移 ICO-01~21) | 模板定稿,两组件 PASS | 门禁绿 + 官网并排签字 |
+| **1 试点定稿** | **Divider** 全量 spec(最小组件先固化模板)+ **Icon** spec 化(迁移 ICO-01~21) | 模板定稿,两组件 PASS | 门禁绿 + 指纹基线对账(全自动) |
 | **1 已达成(headless)** | 2026-11-20:divider `-spec-auto` headless 全链路通——矩阵 1026 格(342 light 覆盖+684 dark/compact 显式 skip),**1596 断言全过 0 失败**;dark/compact seed 派生进引擎需求清单;golden 播种待真机单窗 | spec.json+specauto.go+TestDividerSpecAuto | TestDividerSpecAuto 绿 |
 | **1.5 声明式重写** | 按 §2.1 W1-W7 重写存量:Divider/Icon/Typography 三组件先行(与 1 试点同批),G1-G8 大件随后;示例层改声明式组合 | 全库单一范式 | 声明式检查清单 + 全量回归绿 |
 | **2 F1 批量** | F1 剩余(Tag/Badge/Avatar/Card/Empty/Result/Statistic/Descriptions/Timeline/Image) | 每组件 spec+窗 | 流水线全绿 |
@@ -208,10 +207,10 @@ button         ✗(未建)
 
 ## 10. 完成定义(总 DoD)
 
-1. 74 行组件全部有 `spec.json`(v2 三块),spec↔official.json 双向对账全绿
+1. 74 行组件全部有 `spec.json`(v2 三块),spec↔官方完整形态双向对账全绿
 2. 每组件独立真窗 `--audit` failed=0(四象限全绿,DEV_MODE §2.4)
 3. `spectools coverage` 总账全绿(无未建 spec、无漏官方项、无 spec 冗余项)
-4. 全部基线完成官网并排签字(一次性;V1:播种后退役为存档,日常门禁走三层断言)
+4. 全部基线由指纹自动生成并与官方参考对账(无人工签字;差异以数字报告)
 5. `differences` 之外的零差异;有差异项全部有官方依据的原因声明
 6. 底层改动已按 §6 全量回归并通过(每次底层改动留痕)
 
@@ -224,7 +223,7 @@ button         ✗(未建)
 | spec 格式 | **JSON**(`examples/kit/<comp>/spec.json`) |
 | "全部"口径 | 官方组件目录六源信息镜像(§2),不是基础子集 |
 | 验证载体 | 每组件一个独立真窗,`-spec-auto` 机器判 |
-| 人工环节 | 仅 golden 首次播种官网并排签字(一次性) |
+| 人工环节 | 无——基线/对账全自动;人工只发批次启动指令与读差异报告 |
 | 差异处理 | `differences[]` 显式声明;未声明差异 = 缺陷 |
 | 试点 | Divider(最小固模板)→ Icon(迁移存量)→ F1 批量 |
 | spec 位置 | **组件示例目录内** `examples/kit/<name>/spec.json`(与窗/golden/需求文档同目录) |
@@ -236,7 +235,7 @@ button         ✗(未建)
 | "100% 正确" | = 全自动验收全绿(双向对账 + 四象限 + `--audit` failed=0 + 性能四阈值),门禁口径(2026-11-21 起) |
 | 台账 | `PROGRESS.md` 记状态,本计划记标准,总账记验证完整性 |
 | **模式收编(2026-11-21)** | 开发模式全量收编为 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 唯一真源;七步闭环/六类轮次/四象限 DoD 取代旧五步标准流 |
-| **golden 裁决(2026-11-21)** | V1 严格采纳:golden 播种+官网并排签字保留,退役为一次性基线存档;日常门禁走三层可执行断言;AGENTS.md 像素级断言条款同步修订 |
+| **基线裁决(2026-11-21 终稿)** | 基线=数值指纹(无头浏览器渲染官方 demo 与真窗帧同提取器对比),全自动无签字;V1 截图禁令保留;AGENTS.md 同步修订 |
 | **定位坐标(2026-11-21)** | `pixel:(x,y)` 绝对坐标原语废弃;用例定位一律锚 + frac 相对坐标 |
 | **locale 时序(2026-11-21)** | locale 机制层前置到 F1 之前(DEV_MODE §1#10) |
 | **组合验证窗(2026-11-21)** | 独立类别,不占"一窗一种"组件真窗白名单口径(DEV_MODE §6.7-6) |

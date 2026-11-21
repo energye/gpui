@@ -1,0 +1,223 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+//----------------------------------------
+
+package audit
+
+// Runner: executes a CaseFile against a Driver and produces the JSON report
+// whose failure count IS the process exit code (DEV_MODE §9). Stability ops
+// (close overlays / move-out / settle) are executor-builtin around every
+// case; evidence frames land automatically on failure.
+
+import (
+	"encoding/json"
+	"fmt"
+	"image"
+	"image/png"
+	"os"
+	"time"
+
+	"github.com/energye/gpui/uitest/specprobe"
+)
+
+// Report is the audit JSON verdict.
+type Report struct {
+	Component string       `json:"component"`
+	Mode      string       `json:"mode"` // real-window | fake (tests)
+	StartedAt string       `json:"started_at"`
+	Cases     []CaseReport `json:"cases"`
+	Failed    int          `json:"failed"` // 用例失败数(退出码)
+	Skipped   int          `json:"skipped"`
+	Warn      int          `json:"warn"` // 豁免命中/启发式
+	Pass      bool         `json:"pass"` // Failed == 0
+}
+
+// CaseReport is one case's verdict.
+type CaseReport struct {
+	Section  string   `json:"section"`
+	Name     string   `json:"name"`
+	Status   string   `json:"status"` // pass | fail | skip | warn
+	Failures []string `json:"failures,omitempty"`
+	Skips    []string `json:"skips,omitempty"`
+	Evidence []string `json:"evidence,omitempty"`
+}
+
+// Runner executes a case file.
+type Runner struct {
+	Component     string
+	File          *CaseFile
+	Driver        Driver
+	Evidence      string // evidence dir ("" = no evidence capture)
+	Mode          string
+	StaleSections []string // L1: demo 卡与用例分区不同源的分区名
+}
+
+// Run executes all sections/cases; the returned Report.Failed is the exit code.
+func (r *Runner) Run() *Report {
+	rep := &Report{Component: r.Component, Mode: r.Mode, StartedAt: time.Now().Format(time.RFC3339)}
+	// L1 structure gate first (stale case file = one failure, not per-case noise).
+	if errs := r.File.Validate(); len(errs) > 0 {
+		for _, e := range errs {
+			rep.Cases = append(rep.Cases, CaseReport{Section: "structure", Name: "L1 同源校验", Status: "fail", Failures: []string{e}})
+		}
+		r.tally(rep)
+		return rep
+	}
+	for _, sec := range r.File.Sections {
+		if r.isStale(sec.Name) {
+			rep.Cases = append(rep.Cases, CaseReport{Section: sec.Name, Name: "(分区)", Status: "fail",
+				Failures: []string{fmt.Sprintf("分区 %q 与 demo 卡标题不同源 (stale)", sec.Name)}})
+			continue
+		}
+		for _, c := range sec.Cases {
+			cr := r.runCase(sec.Name, c)
+			rep.Cases = append(rep.Cases, cr)
+		}
+	}
+	r.tally(rep)
+	return rep
+}
+
+func (r *Runner) isStale(section string) bool {
+	for _, s := range r.StaleSections {
+		if s == section {
+			return true
+		}
+	}
+	return false
+}
+
+func (r *Runner) tally(rep *Report) {
+	for _, c := range rep.Cases {
+		switch c.Status {
+		case "fail":
+			rep.Failed++
+		case "skip":
+			rep.Skipped++
+		case "warn":
+			rep.Warn++
+		}
+	}
+	rep.Pass = rep.Failed == 0
+}
+
+// runCase executes one case with executor-builtin cleanup around it.
+func (r *Runner) runCase(section string, c Case) CaseReport {
+	rep := CaseReport{Section: section, Name: c.Name}
+	if c.Mode == "real-window" && r.Mode != "real-window" {
+		rep.Status = "skip"
+		rep.Skips = append(rep.Skips, "case mode=real-window (headless lane)")
+		return rep
+	}
+	fail := func(msg string) {
+		rep.Status = "fail"
+		rep.Failures = append(rep.Failures, msg)
+	}
+	// Cleanup before (executor-builtin).
+	for _, op := range cleanupOps() {
+		if err := r.Driver.Apply(op); err != nil {
+			fail(fmt.Sprintf("cleanup: %v", err))
+			return rep
+		}
+	}
+	steps, err := linearize(c)
+	if err != nil {
+		fail(err.Error())
+		return rep
+	}
+	// Baseline frame for colorDelta assertions (case 起始帧).
+	baseline := r.Driver.EvalContext()
+	for _, st := range steps {
+		switch {
+		case st.op != nil:
+			if err := r.Driver.Apply(*st.op); err != nil {
+				fail(fmt.Sprintf("%s: %v", st.label, err))
+				r.captureEvidence(&rep, c.Name)
+				return rep
+			}
+		case st.assertion != nil:
+			ctx := r.Driver.EvalContext()
+			if st.assertion.Kind == "colorDelta" && baseline != nil {
+				ctx.Baseline = baseline.Snapshot
+			}
+			res := specprobe.EvalV2(st.assertion, ctx)
+			if res.Skip != "" {
+				rep.Skips = append(rep.Skips, fmt.Sprintf("%s: %s", st.label, res.Skip))
+				continue
+			}
+			if !res.OK {
+				fail(fmt.Sprintf("%s: got %v", st.label, res.Value))
+				continue
+			}
+		}
+	}
+	// Cleanup after (executor-builtin).
+	for _, op := range cleanupOps() {
+		_ = r.Driver.Apply(op)
+	}
+	switch {
+	case len(rep.Failures) > 0:
+		// 豁免命中 → warn(不计入退出码); 组件缺陷禁止入豁免 (豁免判定在 spec 侧).
+		if _, ok := r.File.Exempted(c.Name); ok {
+			rep.Status = "warn"
+		} else {
+			rep.Status = "fail"
+			r.captureEvidence(&rep, c.Name)
+		}
+	case len(rep.Skips) > 0:
+		rep.Status = "skip"
+	default:
+		rep.Status = "pass"
+	}
+	return rep
+}
+
+// captureEvidence saves before/after frames on failure (自动落证据帧).
+func (r *Runner) captureEvidence(rep *CaseReport, caseName string) {
+	if r.Evidence == "" || r.Driver == nil {
+		return
+	}
+	if err := os.MkdirAll(r.Evidence, 0o755); err != nil {
+		return
+	}
+	safe := sanitizeCaseName(caseName)
+	if p, err := r.Driver.SaveEvidence(r.Evidence, safe+"_after"); err == nil {
+		rep.Evidence = append(rep.Evidence, p)
+	}
+}
+
+func sanitizeCaseName(s string) string {
+	out := make([]byte, 0, len(s))
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_' {
+			out = append(out, c)
+		} else {
+			out = append(out, '_')
+		}
+	}
+	return string(out)
+}
+
+// Write renders the report JSON to path.
+func (rep *Report) Write(path string) error {
+	data, err := json.MarshalIndent(rep, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(data, '\n'), 0o644)
+}
+
+// pngSave is the shared evidence writer (frame → PNG file).
+func pngSave(img image.Image, path string) error {
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	return png.Encode(f, img)
+}
