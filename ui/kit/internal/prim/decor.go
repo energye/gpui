@@ -138,26 +138,26 @@ type DecorSpec struct {
 	// 「SizedBox 包 DecoratedBox」结构里 SizedBox 的 FixedWidth 只约束自身、
 	// 给 child 的是 loosened 约束，decor 会收缩成文本宽的小块（API 表格线
 	// 缺失+色块碎片的根因，2026-11-21）。
-	FixedW       float64
-	FixedH       float64
+	FixedW float64
+	FixedH float64
 	// NoSides 要跳过的边框边（[4]bool：上/右/下/左，CSS TRBL 序）。零值=四边全画。
 	// 相邻单元格共享边界线（CSS border-collapse: collapse 语义）：表格实现里
 	// 每格画上+左、末行补下、末列补右，每个行界/列界恰好一条线（否则相邻两行
 	// 的边框叠成两条线，2026-11-21 用户报障）。
-	NoSides      [4]bool
-	Bg           theme.Color
-	Border       theme.Color
-	BorderWidth  float64
+	NoSides     [4]bool
+	Bg          theme.Color
+	Border      theme.Color
+	BorderWidth float64
 	// BorderBottomWidth (>BorderWidth) 单独加粗底边（antd kbd 键帽
 	// borderBottomWidth 2 语义；<=0 时与 BorderWidth 一致）。
 	BorderBottomWidth float64
-	Radius       float64
-	ShadowColor  theme.Color
-	ShadowDX     float64
-	ShadowDY     float64
-	GradientFrom theme.Color
-	GradientTo   theme.Color
-	HasGradient  bool
+	Radius            float64
+	ShadowColor       theme.Color
+	ShadowDX          float64
+	ShadowDY          float64
+	GradientFrom      theme.Color
+	GradientTo        theme.Color
+	HasGradient       bool
 }
 
 // DecorProps carries optional call-site overrides.

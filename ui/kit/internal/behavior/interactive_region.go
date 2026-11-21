@@ -11,10 +11,12 @@
 package behavior
 
 import (
+	"fmt"
 	"github.com/energye/gpui/ui/gestures"
 	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
+	"os"
 )
 
 // InteractiveRegion is the Listener/InkWell hit target (KIT_FRAME_BINDING_PLAN
@@ -94,15 +96,22 @@ func (r *InteractiveRegion) HitTest(p rendering.Point) rendering.RenderObject {
 	if r == nil || r.RenderBox == nil {
 		return nil
 	}
+	if os.Getenv("GPUI_HITDBG") == "1" && r.ctl != nil && r.ctl.cfg.Label == "typography-link" {
+		fmt.Println("[hitdbg] region.HitTest at", p, "size", r.Size())
+	}
 	ch := r.RenderBox.HitTest(p)
 	if ch == nil {
 		return nil
 	}
 	r.hitX, r.hitY = p.X, p.Y
-	if ch == r.RenderBox {
-		return r
+	// 区域语义（Flutter GestureDetector）：bounds 内命中一律归 region——
+	// 否则 child 是 Text 这类自命中叶子时（ch=Text≠RenderBox）region 被
+	// 跳过，router 的 handler walk 起点不带 tap，点击全部落空（typography
+	// Link/操作符实测）。嵌套 region 由下行顺序自然让内层优先。
+	if _, ok := ch.(*InteractiveRegion); ok {
+		return ch
 	}
-	return ch
+	return r
 }
 
 // JoinPointer implements gestures.PointerTarget: the router calls this on

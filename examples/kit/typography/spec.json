@@ -2614,6 +2614,83 @@
         "expect": "token:colorText"
        }
       ]
+     },
+     {
+      "name": "TY-v2 Link 点击→回调计数（真窗交互注入）",
+      "given": {
+       "scrollTo": "sec-demo-2"
+      },
+      "when": [
+       {
+        "click": {
+         "anchor": "typography#34",
+         "frac": [
+          0.5,
+          0.5
+         ]
+        }
+       }
+      ],
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:demo.link_count",
+        "expect": 1,
+        "note": "InteractiveRegion tap→OnClick（Flutter GestureDetector 语义）"
+       }
+      ],
+      "mode": "real-window"
+     },
+     {
+      "name": "TY-v3 mark 金底色占比（真窗外观对标 antd gold-2）",
+      "given": {
+       "scrollTo": "sec-demo-2"
+      },
+      "then": [
+       {
+        "kind": "colorRatio",
+        "anchor": "typography#27",
+        "color": "#ffe58f",
+        "min_ratio": 0.2,
+        "tolerance": 12,
+        "note": "mark chip 底带=gold-2 #ffe58f（装饰渲染真窗事实）"
+       }
+      ],
+      "mode": "real-window"
+     },
+     {
+      "name": "TY-v4 code chip 底框色占比（真窗外观对标 rgba(150,150,150,0.1)）",
+      "given": {
+       "scrollTo": "sec-demo-2"
+      },
+      "then": [
+       {
+        "kind": "colorRatio",
+        "anchor": "typography#28",
+        "color": "#e9e9e9",
+        "min_ratio": 0.2,
+        "tolerance": 14,
+        "note": "code chip bg=白底混合后 ≈#e9e9e9+边框 1px"
+       }
+      ],
+      "mode": "real-window"
+     },
+     {
+      "name": "TY-v5 keyboard 键帽底色占比（真窗外观对标 rgba(150,150,150,0.06)）",
+      "given": {
+       "scrollTo": "sec-demo-2"
+      },
+      "then": [
+       {
+        "kind": "colorRatio",
+        "anchor": "typography#29",
+        "color": "#f4f4f4",
+        "min_ratio": 0.2,
+        "tolerance": 12,
+        "note": "kbd bg=白底混合 ≈#f4f4f4+底边 2px"
+       }
+      ],
+      "mode": "real-window"
      }
     ]
    },
@@ -2693,6 +2770,32 @@
         "note": "Copy()/OnCopy 状态机经 kit 单测 PRD_04;窗内无操作符 chrome(DIFF-002)"
        }
       ]
+     },
+     {
+      "name": "TY-v1 copy 操作符点击→剪贴板回调计数（真窗交互注入）",
+      "given": {
+       "scrollTo": "sec-demo-4"
+      },
+      "when": [
+       {
+        "click": {
+         "anchor": "typography#38",
+         "frac": [
+          0.99,
+          0.5
+         ]
+        }
+       }
+      ],
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:demo.copy_count",
+        "expect": 1,
+        "note": "操作符点击→Copy()→OnCopy 计数（Controller fact 通道）；图标 14px+gap 贴行右缘，frac 0.99 命中钮中心"
+       }
+      ],
+      "mode": "real-window"
      }
     ]
    },
@@ -2774,6 +2877,38 @@
         "note": "ExpandedCtl 受控初值 false=收起;翻转经宿主控制动词+kit 单测 PRD_12"
        }
       ]
+     },
+     {
+      "name": "TY-v6 expand 操作符点击→受控翻转（真窗交互注入）",
+      "given": {
+       "scrollTo": "sec-demo-6"
+      },
+      "when": [
+       {
+        "click": {
+         "anchor": "typography#46",
+         "frac": [
+          0.99,
+          0.5
+         ]
+        }
+       }
+      ],
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:demo.ctl_expanded",
+        "expect": 1,
+        "note": "expand 钮→ToggleExpand→受控 OnExpand→宿主翻指针→Update MaxLines 解除"
+       },
+       {
+        "kind": "geometry",
+        "anchor": "typography#46",
+        "size_min": 1.0,
+        "note": "点击后实例仍有效（展开后行数增加布局落定）"
+       }
+      ],
+      "mode": "real-window"
      }
     ]
    },
@@ -2819,6 +2954,28 @@
         "expect": 1
        }
       ]
+     },
+     {
+      "name": "TY-v7 suffix 尾段墨带（真窗外观：suffix 不被截断始终可见）",
+      "given": {
+       "scrollTo": "sec-demo-8"
+      },
+      "then": [
+       {
+        "kind": "inkBand",
+        "anchor": "typography#49",
+        "region": [
+         0.5,
+         0,
+         0.5,
+         1
+        ],
+        "min_ratio": 0.02,
+        "tolerance": 24,
+        "note": "实例右端 18% 区域=--William Shakespeare 尾段墨迹"
+       }
+      ],
+      "mode": "real-window"
      }
     ]
    },

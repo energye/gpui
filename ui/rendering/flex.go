@@ -10,7 +10,9 @@
 
 package rendering
 
-import "github.com/energye/gpui/render"
+import (
+	"github.com/energye/gpui/render"
+)
 
 // FlexAlign selects cross-axis placement inside a flex container.
 type FlexAlign int
@@ -290,7 +292,19 @@ func (f *RenderFlex) Layout(c Constraints) Size {
 	if sz, ok := f.LayoutSkipIfClean(c); ok {
 		return sz
 	}
-	inner := Constraints{MinWidth: 0, MaxWidth: c.MaxWidth, MinHeight: 0, MaxHeight: c.MaxHeight}
+	// Flutter RenderFlex.performLayout: non-flex children measure with an
+	// unconstrained MAIN axis — nested Row/Column shrink-wraps to content
+	// instead of stretching to the parent's max（否则嵌套 Flex 的布局宽被
+	// 记成自然宽，flex share 被吃光、固定子项排到队首——typography 操作符
+	// 行实测）。Flex children get the leftover below; cross axis stays bounded.
+	inner := Constraints{MinWidth: 0, MinHeight: 0}
+	if f.Horizontal {
+		inner.MaxWidth = Unbounded
+		inner.MaxHeight = c.MaxHeight
+	} else {
+		inner.MaxWidth = c.MaxWidth
+		inner.MaxHeight = Unbounded
+	}
 	specs := make([]FlexSpec, len(f.items))
 	for i, it := range f.items {
 		if it.Flex > 0 || ManualLayoutOf(it.Child) {
@@ -412,6 +426,7 @@ func (f *RenderFlex) Record(rec render.Canvas, ox, oy, scale float64) {
 
 // HitTest implements RenderObject (children front-to-back reverse).
 func (f *RenderFlex) HitTest(p Point) RenderObject {
+
 	kids := f.Children()
 	for i := len(kids) - 1; i >= 0; i-- {
 		ch := kids[i]

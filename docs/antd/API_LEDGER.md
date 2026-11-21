@@ -134,3 +134,11 @@
 | kit | `ui/kit`（typography_theme.go） | ChipBg/ChipBorder 对齐官方 getResetStyles 常量 + KbdBg 新字段 | rgba(150,150,150,0.1/0.06)+border rgba(100,100,100,0.2) |
 | kit | `ui/kit`（typography_state.go） | TypographyInstance +root/lastEllipsed；Node() 返回组装根；applyExpansion/applyResolved MaxLines+Italic 双向同步 | 绑定 relay 打组装根 |
 | uitest | `uitest/fingerprint`（lane.go 新） | `Lane`（通用基线车道：就绪等待+帧缓冲读回+基线/check） | divider fpRun 重构接入；typography 基线首采 31 墨带 Δ=0 |
+
+## 2026-11-21 修订（typography 真窗交互对标轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| rendering | `ui/rendering`（flex.go） | Flex.Layout 非 flex 子项 main 轴 **Unbounded** 测量（行为修订） | Flutter RenderFlex.performLayout 对齐：嵌套 Flex 收缩取自然宽，flex share 不被拉伸宽吃光（typography 操作符行实测） |
+| behavior | `ui/kit/internal/behavior`（interactive_region.go） | InteractiveRegion.HitTest 区域语义修正（行为修订） | bounds 内命中一律归 region（Flutter GestureDetector）；嵌套 region 内层优先；纯 OnPaint 盒 bounds 自命中 |
+| kit | `ui/kit`（typography_state.go） | 受控 ToggleExpand 的 OnExpand 改传目标态（行为修订） | antd onExpand info.expanded=点击后目标值 |

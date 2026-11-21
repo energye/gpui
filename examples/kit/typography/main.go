@@ -99,6 +99,13 @@ var (
 // 受控翻转走宿主控制动词，窗内摆初始态）。
 var typoCtlExpanded = false
 
+// 真窗交互证据（audit fact 通道）：操作符/链接点击计数由回调写入，
+// realController.Facts() 透出给断言层。
+var (
+	demoCopyCount int
+	demoLinkCount int
+)
+
 // typographyFixtures lists every rendered instance in build order
 // (官方 demo 逐卡逐例镜像；debug 例与 icon/tooltip 定制例不入窗，见 spec differences).
 func typographyFixtures() []typographyFixture {
@@ -201,6 +208,7 @@ func tpLink(s string) kit.TypographyProps {
 	p := kit.DefaultTypographyProps()
 	p.Kind = kit.TypographyLink
 	p.Value = s
+	p.OnClick = func() { demoLinkCount++ }
 	return p
 }
 
@@ -245,7 +253,7 @@ func tpTitleEditable(level int, s string) kit.TypographyProps {
 
 func tpParaCopyable(s string) kit.TypographyProps {
 	p := tpPara(s)
-	p.Copyable = kit.TypographyCopyable{On: true}
+	p.Copyable = kit.TypographyCopyable{On: true, OnCopy: func(string) { demoCopyCount++ }}
 	return p
 }
 func tpParaCopyText(s, payload string) kit.TypographyProps {
@@ -291,6 +299,7 @@ func tpParaCtlEllipsis(s string, ctl *bool) kit.TypographyProps {
 	p.Ellipsis.Expandable = true
 	p.Ellipsis.Collapsible = true
 	p.Ellipsis.ExpandedCtl = ctl
+	p.Ellipsis.OnExpand = func(v bool) { *ctl = v } // 操作符点击→宿主翻指针（受控语义）
 	p.Copyable = kit.TypographyCopyable{On: true}
 	return p
 }
@@ -375,7 +384,17 @@ func (c headlessController) InjectKey(input.KeyEvent)         {}
 // real 控制器：活窗注入 + 滚动真值。
 type realController struct{ win *kit.Window }
 
-func (c realController) Facts() map[string]any               { return namespacedFacts(theme.DefaultTokens()) }
+func (c realController) Facts() map[string]any {
+	out := namespacedFacts(theme.DefaultTokens())
+	out["demo.copy_count"] = float64(demoCopyCount)
+	out["demo.link_count"] = float64(demoLinkCount)
+	if typoCtlExpanded {
+		out["demo.ctl_expanded"] = 1.0
+	} else {
+		out["demo.ctl_expanded"] = 0.0
+	}
+	return out
+}
 func (c realController) ScrollY() float64                    { return c.win.PageScrollY() }
 func (c realController) InjectPointer(ev input.PointerEvent) { c.win.InjectPointer(ev) }
 func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(ev) }

@@ -65,11 +65,11 @@ const (
 func ResolveTypography(seed theme.Tokens, p TypographyProps, disabled bool) ResolvedTypography {
 	r := ResolvedTypography{
 		FontSize:     seed.FontSize,
-		MarkBg:       theme.Hex("#ffe58f"), // antd gold-2, component constant
-		ChipRadius:   3,                    // antd code/kbd radius, style constant
-		ChipBg:       theme.RGBA(150.0/255, 150.0/255, 150.0/255, 0.1),  // code bg: rgba(150,150,150,0.1) 官方 getResetStyles
+		MarkBg:       theme.Hex("#ffe58f"),                             // antd gold-2, component constant
+		ChipRadius:   3,                                                // antd code/kbd radius, style constant
+		ChipBg:       theme.RGBA(150.0/255, 150.0/255, 150.0/255, 0.1), // code bg: rgba(150,150,150,0.1) 官方 getResetStyles
 		ChipBorder:   theme.RGBA(100.0/255, 100.0/255, 100.0/255, 0.2), // code/kbd border: rgba(100,100,100,0.2)
-		OperatorGap:  4, // marginXXS
+		OperatorGap:  4,                                                // marginXXS
 		ExpandCopy:   "展开",
 		CollapseCopy: "收起",
 	}

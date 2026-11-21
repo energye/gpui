@@ -369,11 +369,12 @@ func (in *TypographyInstance) ToggleExpand() {
 		return
 	}
 	if p.Ellipsis.ExpandedCtl != nil {
-		final := in.expanded
+		// antd onExpand info.expanded 语义：回调携带点击后的目标态
+		// （宿主翻指针→props Update→受控镜像）；受控分支不主动改渲染。
+		target := !in.expanded
 		in.mu.Unlock()
-		in.applyExpansion(p, final)
 		if onExpand := p.Ellipsis.OnExpand; onExpand != nil {
-			onExpand(final)
+			onExpand(target)
 		}
 		if relay != nil {
 			relay.MarkStateDirty(typographyStateExpanded)
