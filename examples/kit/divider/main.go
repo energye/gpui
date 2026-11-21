@@ -220,9 +220,12 @@ func (c headlessController) InjectPointer(input.PointerEvent) {}
 func (c headlessController) InjectKey(input.KeyEvent)         {}
 
 // real 控制器：活窗注入 + 滚动真值。
-type realController struct{ win *kit.Window }
+type realController struct {
+	win    *kit.Window
+	tokens theme.Tokens
+}
 
-func (c realController) Facts() map[string]any               { return namespacedFacts(theme.DefaultTokens()) }
+func (c realController) Facts() map[string]any               { return namespacedFacts(c.tokens) }
 func (c realController) ScrollY() float64                    { return c.win.PageScrollY() }
 func (c realController) InjectPointer(ev input.PointerEvent) { c.win.InjectPointer(ev) }
 func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(ev) }
@@ -405,49 +408,26 @@ func componentTokenDemo(t theme.Tokens) kit.Widget {
 	)
 }
 
-func themeFor(name string) theme.Tokens {
-	switch name {
-	case "dark":
-		t := theme.DefaultTokens()
-		t.ColorBgContainer = theme.Hex("#141414")
-		t.ColorText = theme.RGBA(255, 255, 255, 0.85)
-		t.ColorTextHeading = theme.RGBA(255, 255, 255, 0.92)
-		t.ColorTextSecondary = theme.RGBA(255, 255, 255, 0.65)
-		t.ColorTextTertiary = theme.RGBA(255, 255, 255, 0.45)
-		t.ColorBorderSecondary = theme.RGBA(255, 255, 255, 0.12)
-		t.ColorSplit = theme.RGBA(255, 255, 255, 0.12)
-		t.ColorLink = theme.Hex("#69b1ff")
-		t.ColorFillTertiary = theme.RGBA(255, 255, 255, 0.04)
-		return t
-	case "compact":
-		t := theme.DefaultTokens()
-		t.FontSize = 12
-		t.FontSizeLG = 14
-		t.Margin = 12
-		t.MarginLG = 18
-		t.MarginXS = 6
-		return t
-	default:
-		return theme.DefaultTokens()
-	}
-}
-
 // ---- 入口 ----
 
 func main() {
 	specAuto := flag.Bool("spec-auto", false, "headless audit verification (JSON verdict on stdout)")
 	auditReal := flag.Bool("audit", false, "real-window audit: injections+scroll+frames on the live window (report JSON)")
 	fpMode := flag.String("fp", "", "fingerprint lane (DEV_MODE §10.1 回归基线): \"baseline\"=capture, \"check\"=numeric diff vs testdata/spec_golden")
+	themeName := flag.String("theme", "default", "theme lane: default|dark|compact|dark-compact (G-08 四象限×三主题)")
 	flag.Parse()
 	specPath := filepath.Join("examples", "kit", "divider", "spec.json")
 
 	// 指纹基线车道：真窗帧缓冲内存读回 → 三数字表（色值网格/墨迹行带）→
 	// 基线落盘或对账。全程无图片落盘（JSON only，§10.1）。
 	if *fpMode != "" {
-		const fpPath = "examples/kit/divider/testdata/spec_golden/divider_frame.json"
+		fpPath := "examples/kit/divider/testdata/spec_golden/divider_frame.json"
+		if *themeName != "" && *themeName != "default" {
+			fpPath = "examples/kit/divider/testdata/spec_golden/divider_frame_" + *themeName + ".json"
+		}
 		switch *fpMode {
 		case "baseline", "check":
-			fpRun(*fpMode, fpPath)
+			fpRun(*fpMode, fpPath, *themeName)
 			return
 		case "restyle":
 			// 官方↔我方计算样式对账（官方 JSON 由 browserbase 读数器产出）
@@ -487,13 +467,13 @@ func main() {
 	}
 
 	if *specAuto {
-		os.Exit(uitest.RunHeadless(headlessController{tokens: theme.DefaultTokens()},
+		os.Exit(uitest.RunHeadless(headlessController{tokens: uitest.ThemeTokens(*themeName)},
 			func() (rendering.RenderObject, func()) {
-				return kit.HeadlessTree(dividerPage{}, windowW, 6000)
-			}, specPath, os.Stdout))
+				return kit.HeadlessTreeWithTheme(dividerPage{}, uitest.ThemeTokens(*themeName), windowW, 6000)
+			}, specPath, *themeName, os.Stdout))
 	}
 
-	cfg := kit.AppConfig{Name: "kit-divider", Theme: themeFor(os.Getenv("THEME"))}
+	cfg := kit.AppConfig{Name: "kit-divider", Theme: uitest.ThemeTokens(*themeName)}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
@@ -536,7 +516,7 @@ func main() {
 				}
 				time.Sleep(100 * time.Millisecond)
 			}
-			rep, err := uitest.RunReal(win, realController{win: win}, specPath, reportPath)
+			rep, err := uitest.RunReal(win, realController{win: win, tokens: uitest.ThemeTokens(*themeName)}, specPath, reportPath, *themeName)
 			if err != nil {
 				fmt.Fprintln(os.Stderr, "audit:", err)
 				os.Exit(2)
@@ -574,8 +554,8 @@ func main() {
 // ---- 指纹基线车道（DEV_MODE §10.1，通用 Lane 见 uitest/fingerprint） ----
 
 // fpRun runs the fingerprint lane on the divider window.
-func fpRun(mode, fpPath string) {
-	cfg := kit.AppConfig{Name: "kit-divider-fp"}
+func fpRun(mode, fpPath, themeName string) {
+	cfg := kit.AppConfig{Name: "kit-divider-fp", Theme: uitest.ThemeTokens(themeName)}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{

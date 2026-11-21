@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-22 Icon 重认证后）：Divider/Typography/Icon 三家 🟩（v2 组件，默认主题口径——组件暗色用例待回填）。换代阶段 0/1/2/2.6/2.7 全部完成，**阶段 3 批次铺开就绪：下一项 = F1 Tag（新组件七步闭环）**；存量重认证批次余 15 窗 f0-*/G 大件 + 17 组件（顺序见深夜十轮记录）。
+> 当前态（2026-11-22 主题回填轮后）：Divider/Typography/Icon 三家 🟩 **×四主题全绿**（headless 12/12 + 真窗 12/12 +指纹 12/12，G-08 暗色/紧凑/暗+紧凑用例回填完成）。阶段 3 批次铺开就绪：**下一项 = F1 Tag（新组件七步闭环）**；存量重认证批次余 15 窗 f0-*/G 大件 + 17 组件。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -353,4 +353,12 @@
 - **验证（全链）**：headless 27 用例 failed=0（7 真窗用例显式 skip）+ 真窗 27/27 failed=0 skipped=0（spin 逐帧差 24.195/双色像素 0.082/hover 0.9389/点击 count=1+step-backward/滚轮 5787→0证据核读）+ api-audit red=0 + fp baseline/check Δ=0 双跑 + **官方 DOM 对账 20 行 0 红 0 unmatched**（fontSize×13+双色主/次要色×6+显式色×1；嵌套 span 矩形去重——Icon component=XXX 双层 anticon）+ 性能四阈值（mount 862 实例 avg 27.6ms max 41.7ms≤50 / 批量 1000.42ms 亚线性 / 组件失效 spin 单实例 0.067ms≤16 / 稳态静态 0 帧+spin 0.067ms≤2ms）。
 - **回归（§6 底层全量）**：ui/kit+internal 四包+uitest 四包+spectools 逐文件全绿 + ui/rendering RecordCoverage 绿 + **三窗双车道 failed=0 + 三窗 fp Δ=0 + divider 官方 112 行/icon 官方 20 行 0 红**（runner 时序改动全量复验）。
 - **未做（如实标注）**：dark/compact 组件级 G-08 用例回填（主题算法已建，headless 面可补，独立小轮）；RTL；iconfont/scriptUrl 官方在线 demo 读数对账（外网字体依赖，离线等价断言覆盖=DIFF-001）；G-16 resize 重排（uitest 无 resize 操作集，独立轮）；typography 官方 DOM 对账补建（工具就绪）。
-- **提交**：等负责人指令。
+- **提交**：7f64e066。
+### 三家暗色/紧凑用例回填轮（2026-11-22，四象限×三主题落地，用户裁决全自动推进）
+
+- **主题车道机制**：uitest.ThemeTokens（四主题解析）+ RunHeadless/RunReal theme 参数（接口全量切换 8 调用方）+ Case.Theme 门控（""=任意/default/dark/compact/dark-compact）+ Runner.Theme；三窗 -theme flag三车道通用（headless/真窗/fp，fp 基线按主题分文件）；**divider themeFor 手工部分覆盖退役**（v1 遗留 ColorTextHeading 0.92/ColorSplit 0.12 错值，收敛算法派生）。
+- **用例**：三家 G-08 dark/compact/dark-compact headless fact 用例 +9；暗色真窗像素用例 +3（divider 线 #303030 混合/icon hover #15325b/typography 标题墨带）；主题敏感像素用例 default 门控（typography chip 混合×3 + icon 默认 hover）；**23 处字面量期望 token 化**（主题泛化——token期望按车道主题解析，用例成为全主题 token 接线证明）。
+- **根因修复（3 项，探针/证据驱动，非猜测）**：①tokenField 硬编码白名单漏 fontSizeHeading*/marginXXS 致 token 期望静默不解析→**反射通用映射**（一次覆盖全部 Tokens 字段）；②MoveOut 零等待/ScrollTo 等构建帧/Wheel 零等待→V13 扩全族（状态改变/滚动等呈现帧，偏移变化可观测判据，no-op 不等）；③**colorDelta 基线在 given scrollTo 之前取**（与滚动帧竞态——icon 主题车道 hover 恢复 delta 8.8；逐步帧均色探针证明手动序列正确→定位 runner 基线时机）→基线移到 given 后。
+- **验证（36 车道全绿）**：headless 12/12 + 真窗 12/12 + fp 12/12（默认 3 + 主题 9 播种 Δ=0）；包级逐文件全绿（uitest 四包+spectools+三窗测试）；官方对账 divider 112 行/icon 20 行 0 红复验。
+- **未做（如实标注）**：typography 暗色 chip 混合像素用例（混合真值需官方 dark 读数，styletruth --theme dark 可提，下一小轮）；RTL；G-16 resize。
+- **提交**：本提交。

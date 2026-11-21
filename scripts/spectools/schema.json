@@ -1,797 +1,808 @@
 {
- "$schema": "http://json-schema.org/draft-07/schema#",
- "$id": "gpui/antd-component-spec-v2",
- "title": "antd 组件 1:1 验收 spec(schema v2,2026-11-21)",
- "description": "v2 三块:六源镜像块(对账 official.json 双向)+对标卡块+用例块(audit 执行)。位置:examples/kit/<name>/spec.json。校验:scripts/spectools validate。",
- "type": "object",
- "required": [
-  "component",
-  "antd",
-  "api",
-  "benchmark",
-  "case",
-  "differences"
- ],
- "additionalProperties": false,
- "properties": {
-  "specVersion": {
-   "type": "integer",
-   "const": 2
-  },
-  "component": {
-   "type": "string",
-   "pattern": "^[a-z][a-z0-9-]*$"
-  },
-  "behaviorPrefix": {
-   "type": "string",
-   "pattern": "^[A-Z][A-Z0-9]*$"
-  },
-  "antd": {
-   "type": "object",
-   "required": [
-    "version",
-    "sources"
-   ],
-   "additionalProperties": false,
-   "properties": {
-    "version": {
-     "const": "6.5.1"
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "gpui/antd-component-spec-v2",
+  "title": "antd 组件 1:1 验收 spec(schema v2,2026-11-21)",
+  "description": "v2 三块:六源镜像块(对账 official.json 双向)+对标卡块+用例块(audit 执行)。位置:examples/kit/<name>/spec.json。校验:scripts/spectools validate。",
+  "type": "object",
+  "required": [
+    "component",
+    "antd",
+    "api",
+    "benchmark",
+    "case",
+    "differences"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "specVersion": {
+      "type": "integer",
+      "const": 2
     },
-    "sources": {
-     "type": "object",
-     "required": [
-      "api",
-      "style",
-      "demos",
-      "semantic",
-      "tests"
-     ],
-     "additionalProperties": false,
-     "properties": {
-      "api": {
-       "type": "string"
-      },
-      "style": {
-       "type": "string"
-      },
-      "demos": {
-       "type": "array",
-       "minItems": 1,
-       "items": {
-        "type": "string"
-       }
-      },
-      "semantic": {
-       "type": "string"
-      },
-      "tests": {
-       "type": "string"
-      }
-     }
-    }
-   }
-  },
-  "api": {
-   "type": "array",
-   "minItems": 1,
-   "description": "官方 API 全表逐行镜像(含 deprecated/子对象表);kit=桌面映射",
-   "items": {
-    "type": "object",
-    "required": [
-     "name"
-    ],
-    "additionalProperties": false,
-    "properties": {
-     "name": {
-      "type": "string"
-     },
-     "type": {
-      "type": "string"
-     },
-     "default": {
-      "type": [
-       "string",
-       "number",
-       "boolean",
-       "null"
-      ]
-     },
-     "since": {
-      "type": "string"
-     },
-     "deprecated": {
-      "type": "boolean"
-     },
-     "status": {
-      "type": "string"
-     },
-     "table": {
-      "type": "string"
-     },
-     "parent": {
-      "type": "string"
-     },
-     "desc": {
-      "type": "string"
-     },
-     "note": {
-      "type": "string"
-     },
-     "kit": {
-      "type": "string"
-     }
-    }
-   }
-  },
-  "semanticDom": {
-   "type": "array",
-   "minItems": 1,
-   "items": {
-    "type": "string"
-   }
-  },
-  "semanticAliases": {
-   "type": "object",
-   "description": "语义节点→官方类名别名(semantic_coverage 对账用)",
-   "additionalProperties": {
-    "type": "string"
-   }
-  },
-  "demos": {
-   "type": "array",
-   "minItems": 1,
-   "items": {
-    "type": "object",
-    "required": [
-     "id",
-     "file"
-    ],
-    "additionalProperties": false,
-    "properties": {
-     "id": {
-      "type": "string"
-     },
-     "file": {
-      "type": "string"
-     },
-     "debug": {
-      "type": "boolean"
-     },
-     "semantic": {
-      "type": "boolean"
-     },
-     "has_md": {
-      "type": "boolean"
-     }
-    }
-   }
-  },
-  "selectors": {
-   "type": "array",
-   "description": "官方样式选择器全量镜像(逐条 verbatim CSS);assert=回填断言,diff=不可映射差异引用",
-   "items": {
-    "type": "object",
-    "required": [
-     "selector",
-     "file",
-     "css"
-    ],
-    "additionalProperties": false,
-    "properties": {
-     "selector": {
-      "type": "string"
-     },
-     "file": {
-      "type": "string"
-     },
-     "line": {
-      "type": "integer"
-     },
-     "css": {
-      "type": "array",
-      "items": {
-       "type": "object",
-       "required": [
-        "key",
-        "value"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "key": {
-         "type": "string"
-        },
-        "value": {
-         "type": "string"
-        }
-       }
-      }
-     },
-     "includes": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "assert": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "diff": {
-      "type": "string"
-     }
-    }
-   }
-  },
-  "tokens": {
-   "type": "array",
-   "description": "组件 token 接口逐字段镜像(官方 prepareComponentToken 之前)",
-   "items": {
-    "type": "object",
-    "required": [
-     "name",
-     "src"
-    ],
-    "additionalProperties": false,
-    "properties": {
-     "name": {
-      "type": "string"
-     },
-     "type": {
-      "type": "string"
-     },
-     "desc": {
-      "type": "string"
-     },
-     "src": {
-      "type": "string"
-     }
-    }
-   }
-  },
-  "tokenDefaults": {
-   "type": "array",
-   "items": {
-    "type": "object",
-    "required": [
-     "key",
-     "value"
-    ],
-    "additionalProperties": false,
-    "properties": {
-     "key": {
-      "type": "string"
-     },
-     "value": {
-      "type": "string"
-     }
-    }
-   }
-  },
-  "unitless": {
-   "type": "array",
-   "items": {
-    "type": "string"
-   }
-  },
-  "styleFns": {
-   "type": "array",
-   "items": {
-    "type": "string"
-   }
-  },
-  "tests": {
-   "type": "array",
-   "description": "官方测试用例逐条映射(可溯源)",
-   "items": {
-    "type": "object",
-    "required": [
-     "file",
-     "title",
-     "mapped"
-    ],
-    "additionalProperties": false,
-    "properties": {
-     "file": {
-      "type": "string"
-     },
-     "title": {
-      "type": "string"
-     },
-     "expects": {
-      "type": "integer"
-     },
-     "mapped": {
-      "type": "string"
-     }
-    }
-   }
-  },
-  "a11y": {
-   "type": "array",
-   "items": {
-    "type": "object",
-    "required": [
-     "item"
-    ],
-    "additionalProperties": false,
-    "properties": {
-     "item": {
-      "type": "string"
-     },
-     "assert": {
-      "type": "string"
-     }
-    }
-   }
-  },
-  "golden": {
-   "type": "object",
-   "required": [
-    "backend",
-    "tolerance",
-    "baseline"
-   ],
-   "additionalProperties": false,
-   "properties": {
-    "backend": {
-     "type": "array",
-     "minItems": 1,
-     "items": {
-      "enum": [
-       "native",
-       "gl"
-      ]
-     }
-    },
-    "tolerance": {
-     "type": "number",
-     "maximum": 0
-    },
-    "baseline": {
-     "type": "string"
-    },
-    "cellSnapshot": {
-     "type": "boolean"
-    },
-    "fingerprints": {
-     "type": "array",
-     "description": "数值指纹基线清单(分区色值网格/墨迹占比/语义节点矩形表;无头浏览器官方参考与真窗帧同提取器对比)",
-     "items": {
-      "type": "string"
-     }
-    },
-    "description": {
-     "type": "string"
-    }
-   },
-   "description": "基线=数值指纹(自动生成+自动对账,零截图零签字)"
-  },
-  "implementation": {
-   "type": "object",
-   "additionalProperties": false,
-   "properties": {
-    "depends": {
-     "type": "array",
-     "items": {
-      "type": "string"
-     }
-    },
-    "kitFiles": {
-     "type": "array",
-     "items": {
-      "type": "string"
-     }
-    },
-    "window": {
-     "type": "string"
-    },
-    "state": {
-     "enum": [
-      "spec",
-      "implementing",
-      "verifying",
-      "pass",
-      "signed"
-     ]
-    }
-   }
-  },
-  "benchmark": {
-   "type": "object",
-   "description": "对标卡块(DEV_MODE §3):状态矩阵/几何/交互规则/demo 覆盖/缺口——自由结构,人写"
-  },
-  "case": {
-   "$ref": "#/definitions/caseFile"
-  },
-  "differences": {
-   "type": "array",
-   "items": {
-    "type": "object",
-    "required": [
-     "id",
-     "item",
-     "official",
-     "kit",
-     "why"
-    ],
-    "additionalProperties": false,
-    "properties": {
-     "id": {
+    "component": {
       "type": "string",
-      "pattern": "^DIFF-[0-9]+$"
-     },
-     "item": {
-      "type": "string"
-     },
-     "official": {
-      "type": "string"
-     },
-     "kit": {
-      "type": "string"
-     },
-     "why": {
-      "type": "string"
-     }
-    }
-   }
-  },
-  "notes": {
-   "type": "object",
-   "additionalProperties": false,
-   "properties": {
-    "p1": {
-     "type": "array",
-     "items": {
-      "type": "string"
-     }
+      "pattern": "^[a-z][a-z0-9-]*$"
     },
-    "skip": {
-     "type": "array",
-     "items": {
-      "type": "string"
-     }
-    }
-   }
-  },
-  "performance": {
-   "type": "array",
-   "items": {
-    "type": "object",
-    "required": [
-     "metric",
-     "op",
-     "value"
-    ],
-    "additionalProperties": false,
-    "properties": {
-     "metric": {
-      "enum": [
-       "fps_interval",
-       "interval_p95_ms",
-       "frame_raster_p95_ms",
-       "first_present_ms",
-       "mount_ms",
-       "steady_frame_ms",
-       "invalidation_ms",
-       "batch_100",
-       "rss_slope_kb_per_min",
-       "cpu_pct_avg",
-       "idle_presents_vs_schedules"
-      ]
-     },
-     "op": {
-      "enum": [
-       ">=",
-       "<=",
-       "=="
-      ]
-     },
-     "value": {
-      "type": "number"
-     },
-     "window": {
-      "type": "string"
-     },
-     "mode": {
-      "enum": [
-       "real-window",
-       "any"
-      ]
-     },
-     "note": {
-      "type": "string"
-     }
-    }
-   }
-  }
- },
- "definitions": {
-  "caseFile": {
-   "type": "object",
-   "required": [
-    "structure",
-    "sections"
-   ],
-   "additionalProperties": false,
-   "properties": {
-    "structure": {
-     "type": "object",
-     "required": [
-      "sections"
-     ],
-     "additionalProperties": false,
-     "properties": {
-      "sections": {
-       "type": "array",
-       "minItems": 1,
-       "items": {
-        "type": "string"
-       }
-      },
-      "apiRows": {
-       "type": "integer"
-      },
-      "minElements": {
-       "type": "integer"
-      }
-     }
+    "behaviorPrefix": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*$"
     },
-    "sections": {
-     "type": "array",
-     "minItems": 1,
-     "items": {
+    "antd": {
       "type": "object",
       "required": [
-       "name",
-       "cases"
+        "version",
+        "sources"
       ],
       "additionalProperties": false,
       "properties": {
-       "name": {
-        "type": "string"
-       },
-       "cases": {
-        "type": "array",
-        "minItems": 1,
-        "items": {
-         "$ref": "#/definitions/case"
+        "version": {
+          "const": "6.5.1"
+        },
+        "sources": {
+          "type": "object",
+          "required": [
+            "api",
+            "style",
+            "demos",
+            "semantic",
+            "tests"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "api": {
+              "type": "string"
+            },
+            "style": {
+              "type": "string"
+            },
+            "demos": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "semantic": {
+              "type": "string"
+            },
+            "tests": {
+              "type": "string"
+            }
+          }
         }
-       }
       }
-     }
     },
-    "exemptions": {
-     "type": "array",
-     "items": {
+    "api": {
+      "type": "array",
+      "minItems": 1,
+      "description": "官方 API 全表逐行镜像(含 deprecated/子对象表);kit=桌面映射",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "default": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "since": {
+            "type": "string"
+          },
+          "deprecated": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "kit": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "semanticDom": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "semanticAliases": {
+      "type": "object",
+      "description": "语义节点→官方类名别名(semantic_coverage 对账用)",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "demos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "file"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "debug": {
+            "type": "boolean"
+          },
+          "semantic": {
+            "type": "boolean"
+          },
+          "has_md": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "selectors": {
+      "type": "array",
+      "description": "官方样式选择器全量镜像(逐条 verbatim CSS);assert=回填断言,diff=不可映射差异引用",
+      "items": {
+        "type": "object",
+        "required": [
+          "selector",
+          "file",
+          "css"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "selector": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "css": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "value"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "includes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "assert": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diff": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tokens": {
+      "type": "array",
+      "description": "组件 token 接口逐字段镜像(官方 prepareComponentToken 之前)",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "src"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "src": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tokenDefaults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "unitless": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "styleFns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tests": {
+      "type": "array",
+      "description": "官方测试用例逐条映射(可溯源)",
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "title",
+          "mapped"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "expects": {
+            "type": "integer"
+          },
+          "mapped": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "a11y": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "item"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "assert": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "golden": {
       "type": "object",
       "required": [
-       "case",
-       "reason"
+        "backend",
+        "tolerance",
+        "baseline"
       ],
       "additionalProperties": false,
       "properties": {
-       "case": {
-        "type": "string"
-       },
-       "reason": {
-        "type": "string"
-       }
-      }
-     }
-    }
-   }
-  },
-  "case": {
-   "type": "object",
-   "required": [
-    "name",
-    "then"
-   ],
-   "additionalProperties": false,
-   "properties": {
-    "name": {
-     "type": "string"
-    },
-    "given": {
-     "type": "object",
-     "additionalProperties": false,
-     "properties": {
-      "scrollTo": {
-       "type": "string"
+        "backend": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "native",
+              "gl"
+            ]
+          }
+        },
+        "tolerance": {
+          "type": "number",
+          "maximum": 0
+        },
+        "baseline": {
+          "type": "string"
+        },
+        "cellSnapshot": {
+          "type": "boolean"
+        },
+        "fingerprints": {
+          "type": "array",
+          "description": "数值指纹基线清单(分区色值网格/墨迹占比/语义节点矩形表;无头浏览器官方参考与真窗帧同提取器对比)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "type": "string"
+        }
       },
-      "closeOverlays": {
-       "type": "boolean"
+      "description": "基线=数值指纹(自动生成+自动对账,零截图零签字)"
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "depends": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "kitFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "window": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "spec",
+            "implementing",
+            "verifying",
+            "pass",
+            "signed"
+          ]
+        }
       }
-     }
     },
-    "target": {
-     "$ref": "#/definitions/targetRef"
+    "benchmark": {
+      "type": "object",
+      "description": "对标卡块(DEV_MODE §3):状态矩阵/几何/交互规则/demo 覆盖/缺口——自由结构,人写"
     },
-    "when": {
-     "type": "array",
-     "items": {
-      "$ref": "#/definitions/op"
-     }
+    "case": {
+      "$ref": "#/definitions/caseFile"
     },
-    "then": {
-     "type": "array",
-     "minItems": 1,
-     "items": {
-      "$ref": "#/definitions/thenItem"
-     }
-    },
-    "mode": {
-     "type": "string",
-     "enum": [
-      "any",
-      "real-window"
-     ],
-     "description": "real-window=语义需要真帧泵(注入/滚动),headless 车道显式跳过"
-    }
-   }
-  },
-  "targetRef": {
-   "type": "object",
-   "additionalProperties": false,
-   "properties": {
-    "anchor": {
-     "type": "string"
-    },
-    "index": {
-     "type": "integer"
-    },
-    "frac": {
-     "type": "array",
-     "items": {
-      "type": "number"
-     },
-     "minItems": 2,
-     "maxItems": 2
-    },
-    "text": {
-     "type": "string"
-    }
-   }
-  },
-  "op": {
-   "type": "object",
-   "additionalProperties": false,
-   "properties": {
-    "click": {
-     "$ref": "#/definitions/targetRef"
-    },
-    "typeText": {
-     "type": "string"
-    },
-    "key": {
-     "type": "string"
-    },
-    "wheel": {
-     "type": "object",
-     "additionalProperties": false,
-     "properties": {
-      "dy": {
-       "type": "number"
-      },
-      "target": {
-       "$ref": "#/definitions/targetRef"
+    "differences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "item",
+          "official",
+          "kit",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^DIFF-[0-9]+$"
+          },
+          "item": {
+            "type": "string"
+          },
+          "official": {
+            "type": "string"
+          },
+          "kit": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          }
+        }
       }
-     }
     },
-    "hover": {
-     "$ref": "#/definitions/targetRef"
+    "notes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "p1": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "skip": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     },
-    "moveOut": {
-     "type": "boolean"
-    },
-    "waitFor": {
-     "type": "string"
-    },
-    "closeOverlays": {
-     "type": "boolean"
-    },
-    "scrollTo": {
-     "type": "string"
+    "performance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric",
+          "op",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "enum": [
+              "fps_interval",
+              "interval_p95_ms",
+              "frame_raster_p95_ms",
+              "first_present_ms",
+              "mount_ms",
+              "steady_frame_ms",
+              "invalidation_ms",
+              "batch_100",
+              "rss_slope_kb_per_min",
+              "cpu_pct_avg",
+              "idle_presents_vs_schedules"
+            ]
+          },
+          "op": {
+            "enum": [
+              ">=",
+              "<=",
+              "=="
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "window": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "real-window",
+              "any"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
     }
-   }
   },
-  "thenItem": {
-   "type": "object",
-   "additionalProperties": false,
-   "properties": {
-    "kind": {
-     "type": "string"
+  "definitions": {
+    "caseFile": {
+      "type": "object",
+      "required": [
+        "structure",
+        "sections"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "structure": {
+          "type": "object",
+          "required": [
+            "sections"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sections": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "apiRows": {
+              "type": "integer"
+            },
+            "minElements": {
+              "type": "integer"
+            }
+          }
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "cases"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "cases": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/definitions/case"
+                }
+              }
+            }
+          }
+        },
+        "exemptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "case",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "case": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
     },
-    "expr": {
-     "type": "string"
+    "case": {
+      "type": "object",
+      "required": [
+        "name",
+        "then"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "given": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "scrollTo": {
+              "type": "string"
+            },
+            "closeOverlays": {
+              "type": "boolean"
+            }
+          }
+        },
+        "target": {
+          "$ref": "#/definitions/targetRef"
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/op"
+          }
+        },
+        "then": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/thenItem"
+          }
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "any",
+            "real-window"
+          ],
+          "description": "real-window=语义需要真帧泵(注入/滚动),headless 车道显式跳过"
+        },
+        "theme": {
+          "type": "string",
+          "enum": [
+            "",
+            "default",
+            "dark",
+            "compact",
+            "dark-compact"
+          ],
+          "description": "主题车道门控（\"\"=任意车道；G-08 四象限×三主题）"
+        }
+      }
     },
-    "expect": {},
-    "anchor": {
-     "type": "string"
+    "targetRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "anchor": {
+          "type": "string"
+        },
+        "index": {
+          "type": "integer"
+        },
+        "frac": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "text": {
+          "type": "string"
+        }
+      }
     },
-    "index": {
-     "type": "integer"
+    "op": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "click": {
+          "$ref": "#/definitions/targetRef"
+        },
+        "typeText": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "wheel": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "dy": {
+              "type": "number"
+            },
+            "target": {
+              "$ref": "#/definitions/targetRef"
+            }
+          }
+        },
+        "hover": {
+          "$ref": "#/definitions/targetRef"
+        },
+        "moveOut": {
+          "type": "boolean"
+        },
+        "waitFor": {
+          "type": "string"
+        },
+        "closeOverlays": {
+          "type": "boolean"
+        },
+        "scrollTo": {
+          "type": "string"
+        }
+      }
     },
-    "region": {
-     "type": "array",
-     "items": {
-      "type": "number"
-     },
-     "minItems": 4,
-     "maxItems": 4
-    },
-    "ref": {
-     "type": "string"
-    },
-    "relation": {
-     "type": "string"
-    },
-    "gap": {
-     "type": "number"
-    },
-    "in_view": {
-     "type": "boolean"
-    },
-    "size_min": {
-     "type": "number"
-    },
-    "size_max": {
-     "type": "number"
-    },
-    "color": {
-     "type": "string"
-    },
-    "tolerance": {
-     "type": "number"
-    },
-    "min_ratio": {
-     "type": "number"
-    },
-    "max_delta": {
-     "type": "number"
-    },
-    "min_delta": {
-     "type": "number"
-    },
-    "border_edge": {
-     "type": "string"
-    },
-    "border_w": {
-     "type": "number"
-    },
-    "substr": {
-     "type": "string"
-    },
-    "focus_name": {
-     "type": "string"
-    },
-    "band": {
-     "type": "string"
-    },
-    "count": {
-     "type": "integer"
-    },
-    "min": {
-     "type": "integer"
-    },
-    "note": {
-     "type": "string"
-    },
-    "template": {
-     "type": "string"
-    },
-    "params": {
-     "type": "object",
-     "additionalProperties": {
-      "type": "string"
-     }
-    },
-    "max_offset": {
-     "type": "number"
+    "thenItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "expr": {
+          "type": "string"
+        },
+        "expect": {},
+        "anchor": {
+          "type": "string"
+        },
+        "index": {
+          "type": "integer"
+        },
+        "region": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "ref": {
+          "type": "string"
+        },
+        "relation": {
+          "type": "string"
+        },
+        "gap": {
+          "type": "number"
+        },
+        "in_view": {
+          "type": "boolean"
+        },
+        "size_min": {
+          "type": "number"
+        },
+        "size_max": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string"
+        },
+        "tolerance": {
+          "type": "number"
+        },
+        "min_ratio": {
+          "type": "number"
+        },
+        "max_delta": {
+          "type": "number"
+        },
+        "min_delta": {
+          "type": "number"
+        },
+        "border_edge": {
+          "type": "string"
+        },
+        "border_w": {
+          "type": "number"
+        },
+        "substr": {
+          "type": "string"
+        },
+        "focus_name": {
+          "type": "string"
+        },
+        "band": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "min": {
+          "type": "integer"
+        },
+        "note": {
+          "type": "string"
+        },
+        "template": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "max_offset": {
+          "type": "number"
+        }
+      }
     }
-   }
   }
- }
 }

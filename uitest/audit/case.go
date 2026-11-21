@@ -47,7 +47,8 @@ type Section struct {
 // explicitly (不假绿不误红).
 type Case struct {
 	Name   string     `json:"name"`
-	Mode   string     `json:"mode,omitempty"` // ""=any | "real-window"
+	Mode   string     `json:"mode,omitempty"`  // ""=any | "real-window"
+	Theme  string     `json:"theme,omitempty"` // ""=any | dark|compact|dark-compact（主题车道门控）
 	Given  *Given     `json:"given,omitempty"`
 	Target *TargetRef `json:"target,omitempty"` // case 级 target（断言级可覆盖）
 	When   []Op       `json:"when,omitempty"`

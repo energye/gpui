@@ -297,10 +297,13 @@ func (c headlessController) InjectPointer(input.PointerEvent) {}
 func (c headlessController) InjectKey(input.KeyEvent)         {}
 
 // real 控制器：活窗注入 + 滚动真值 + 交互证据。
-type realController struct{ win *kit.Window }
+type realController struct {
+	win    *kit.Window
+	tokens theme.Tokens
+}
 
 func (c realController) Facts() map[string]any {
-	out := namespacedFacts(theme.DefaultTokens())
+	out := namespacedFacts(c.tokens)
 	out["demo.card_clicks"] = float64(demoCardClicks)
 	out["demo.card_last"] = demoCardLast
 	return out
@@ -419,16 +422,20 @@ func main() {
 	specAuto := flag.Bool("spec-auto", false, "headless audit verification (JSON verdict on stdout)")
 	auditReal := flag.Bool("audit", false, "real-window audit: injections+scroll+frames on the live window (report JSON)")
 	fpMode := flag.String("fp", "", "fingerprint lane (DEV_MODE §10.1 回归基线): \"baseline\"=capture, \"check\"=numeric diff")
+	themeName := flag.String("theme", "default", "theme lane: default|dark|compact|dark-compact (G-08 四象限×三主题)")
 	flag.Parse()
 	specPath := filepath.Join("examples", "kit", "icon", "spec.json")
 
 	registerCustomSVGs()
 
 	if *fpMode != "" {
-		const fpPath = "examples/kit/icon/testdata/spec_golden/icon_frame.json"
+		fpPath := "examples/kit/icon/testdata/spec_golden/icon_frame.json"
+		if *themeName != "" && *themeName != "default" {
+			fpPath = "examples/kit/icon/testdata/spec_golden/icon_frame_" + *themeName + ".json"
+		}
 		switch *fpMode {
 		case "baseline", "check":
-			fpRunIcon(*fpMode, fpPath)
+			fpRunIcon(*fpMode, fpPath, *themeName)
 			return
 		case "restyle":
 			// 官方↔我方计算样式对账（官方 JSON 由 spectools styletruth 产出）
@@ -446,13 +453,13 @@ func main() {
 	}
 
 	if *specAuto {
-		os.Exit(uitest.RunHeadless(headlessController{tokens: theme.DefaultTokens()},
+		os.Exit(uitest.RunHeadless(headlessController{tokens: uitest.ThemeTokens(*themeName)},
 			func() (rendering.RenderObject, func()) {
-				return kit.HeadlessTree(iconPage{}, windowW, windowH)
-			}, specPath, os.Stdout))
+				return kit.HeadlessTreeWithTheme(iconPage{}, uitest.ThemeTokens(*themeName), windowW, windowH)
+			}, specPath, *themeName, os.Stdout))
 	}
 
-	cfg := kit.AppConfig{Name: "kit-icon"}
+	cfg := kit.AppConfig{Name: "kit-icon", Theme: uitest.ThemeTokens(*themeName)}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
@@ -482,7 +489,7 @@ func main() {
 				}
 				time.Sleep(100 * time.Millisecond)
 			}
-			rep, err := uitest.RunReal(win, realController{win: win}, specPath, reportPath)
+			rep, err := uitest.RunReal(win, realController{win: win, tokens: uitest.ThemeTokens(*themeName)}, specPath, reportPath, *themeName)
 			if err != nil {
 				fmt.Fprintln(os.Stderr, "audit:", err)
 				os.Exit(2)
@@ -519,8 +526,8 @@ func main() {
 
 // ---- 指纹基线车道（DEV_MODE §10.1，通用 Lane 见 uitest/fingerprint） ----
 
-func fpRunIcon(mode, fpPath string) {
-	cfg := kit.AppConfig{Name: "kit-icon-fp"}
+func fpRunIcon(mode, fpPath, themeName string) {
+	cfg := kit.AppConfig{Name: "kit-icon-fp", Theme: uitest.ThemeTokens(themeName)}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{

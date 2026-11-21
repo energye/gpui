@@ -177,3 +177,13 @@
 | scripts | `scripts/spectools`（api_audit.go） | Func./Options. 标注分支 + 多 props 文件主 struct 定位 | 函数型/配置结构型 API 消费链对账；多组件 props 文件（IconProps+IconCardProps）取含主 struct 者 |
 | scripts | `scripts/spectools`（specgen.go） | 骨架键名 tokenDefaults/styleFns（camelCase 修） | 旧 snake_case 产物 schema 校验红 |
 | kit 示例 | `examples/kit/icon` |窗 v2 重写（doc.Page 五件套+fixtures 单源 20+842+API 表 13 行+fp/restyle 车道）；specauto v1 退役 | 第三个 🟩 v2 组件；官方 DOM 对账 20 行 0 红（fp_restyle.go 新，嵌套 span 矩形去重） |
+
+## 2026-11-22 修订（三家暗色/紧凑用例回填轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| uitest | `uitest`（run.go） | `ThemeTokens(name)` 新；`RunHeadless`/`RunReal` +themeName 参数（接口全量切换）；MoveOut/ScrollTo/Wheel 等呈现帧（行为修订，V13 扩全族） | 四主题车道；滚动/状态改变注入等 Presents（偏移变化判据，no-op 不等） |
+| uitest | `uitest/audit`（case.go/runner.go） | Case +`Theme`；Runner +`Theme`；runCase given 前置先执行再取 colorDelta 基线（行为修订） | 用例主题门控；基线竞态根因修（given 前取基线读到滚动前帧） |
+| uitest | `uitest/specprobe`（specprobe.go） | tokenField 硬编码白名单→反射通用映射（行为修订） | camelCase→Tokens 字段全量覆盖（旧白名单漏 fontSizeHeading*/marginXXS 致期望静默不解析） |
+| kit 示例 | `examples/kit/{divider,typography,icon}` | -theme flag三车道通用 + fp 主题基线分文件；divider themeFor 手工覆盖**删除**（收敛算法派生） | 四象限×三主题：headless 12/12+真窗 12/12+fp 12/12 全绿 |
+| kit 示例 | `examples/kit/*/spec.json` | G-08 主题用例 +9 + 暗色真窗像素 +3；23 处字面量期望 token 化；主题敏感像素用例 default 门控 | schema case.theme 字段（enum 含 default） |

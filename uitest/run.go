@@ -42,9 +42,25 @@ type Controller interface {
 	InjectKey(ev input.KeyEvent)
 }
 
+// ThemeTokens 解析主题车道名 → token 集（四套主题算法，ui/theme 派生）。
+// ""/default = 默认；dark/compact/dark-compact = 派生主题。
+func ThemeTokens(name string) theme.Tokens {
+	switch name {
+	case "dark":
+		return theme.DarkTokens()
+	case "compact":
+		return theme.CompactTokens()
+	case "dark-compact":
+		return theme.DarkCompactTokens()
+	default:
+		return theme.DefaultTokens()
+	}
+}
+
 // RunHeadless: headless lane — buildTree closure builds+lays out the page
-// (kit.HeadlessTree); exit code = case failures.
-func RunHeadless(controller Controller, buildTree func() (rendering.RenderObject, func()), specPath string, out io.Writer) int {
+// (kit.HeadlessTree); exit code = case failures. themeName = 车道主题
+//（""=default；case.Theme 门控非本主题用例）。
+func RunHeadless(controller Controller, buildTree func() (rendering.RenderObject, func()), specPath, themeName string, out io.Writer) int {
 	caseFile, err := loadCaseFile(specPath)
 	if err != nil {
 		fmt.Fprintf(out, "case load: %v\n", err)
@@ -56,8 +72,8 @@ func RunHeadless(controller Controller, buildTree func() (rendering.RenderObject
 		fmt.Fprintln(out, "headless tree nil")
 		return 2
 	}
-	driver := &genericDriver{controller: controller, root: root, tokens: theme.DefaultTokens()}
-	runner := audit.Runner{Component: caseFileID(caseFile), File: caseFile, Driver: driver, Mode: "headless"}
+	driver := &genericDriver{controller: controller, root: root, tokens: ThemeTokens(themeName)}
+	runner := audit.Runner{Component: caseFileID(caseFile), File: caseFile, Driver: driver, Mode: "headless", Theme: themeName}
 	rep := runner.Run()
 	writeReport(out, rep)
 	if !rep.Pass {
@@ -71,7 +87,7 @@ func RunHeadless(controller Controller, buildTree func() (rendering.RenderObject
 // **首呈门禁（L0）**：窗口必须在就绪超时内真实上屏（presents≥1）——一个从未
 // 显示的窗口在强制重绘快照下能骗过所有其他断言，本门禁专堵这个洞
 // （2026-11-21 用户实查 divider 窗不显示而门禁全绿暴露）。
-func RunReal(win *kit.Window, controller Controller, specPath, reportPath string) (*audit.Report, error) {
+func RunReal(win *kit.Window, controller Controller, specPath, reportPath, themeName string) (*audit.Report, error) {
 	caseFile, err := loadCaseFile(specPath)
 	if err != nil {
 		return nil, err
@@ -87,8 +103,8 @@ func RunReal(win *kit.Window, controller Controller, specPath, reportPath string
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
-	driver := &genericRealDriver{controller: controller, win: win, tokens: theme.DefaultTokens()}
-	runner := audit.Runner{Component: caseFileID(caseFile), File: caseFile, Driver: driver, Mode: "real-window"}
+	driver := &genericRealDriver{controller: controller, win: win, tokens: ThemeTokens(themeName)}
+	runner := audit.Runner{Component: caseFileID(caseFile), File: caseFile, Driver: driver, Mode: "real-window", Theme: themeName}
 	rep := runner.Run()
 	if data, err := json.MarshalIndent(rep, "", "  "); err == nil {
 		_ = os.WriteFile(reportPath, append(data, '\n'), 0o644)
@@ -142,6 +158,7 @@ func (d *genericDriver) SaveEvidence(dir, name string) (string, error) {
 // ---- generic real driver ----
 
 type genericRealDriver struct {
+	lastHover bool // 指针曾在交互件上（MoveOut 等呈现帧判据，V13）
 	controller Controller
 	win        *kit.Window
 	tokens     theme.Tokens
@@ -278,14 +295,31 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 		if !found {
 			return fmt.Errorf("scrollTo %q not found", op.ScrollTo)
 		}
+		before := d.controller.ScrollY()
 		ok := false
 		_ = d.onUI(func() { ok = d.win.ScrollToRect(rect, 24) })
 		if !ok {
 			return fmt.Errorf("scrollTo %q: no scrollable can reveal it", op.ScrollTo)
 		}
-		return d.waitForFrames(3, 2*time.Second)
+		// V13：滚动位移=损伤帧，等呈现落地再取基线/断言（旧等构建帧，
+		// 基线竞态读到滚动前帧——icon 主题车道 hover 恢复 delta 8.8 根因）。
+		// 已在视口=no-op 零损伤，不等（防超时）。
+		if d.controller.ScrollY() != before {
+			return d.waitForPresents(1, 2*time.Second)
+		}
+		return nil
 	case op.MoveOut:
-		return d.onUI(func() { d.win.InjectPointer(input.PointerEvent{Kind: input.PointerMove, X: 6, Y: 6}) })
+		if err := d.onUI(func() { d.win.InjectPointer(input.PointerEvent{Kind: input.PointerMove, X: 6, Y: 6}) }); err != nil {
+			return err
+		}
+		// V13：hover 清除=状态改变，等呈现帧落地再断言（旧实现零等待，
+		// 快照读到 moveOut 前帧——icon 主题车道 hover 恢复 delta 8.8 根因）。
+		// 无 hover 历史=零损伤，不等（防静态窗超时）。
+		if d.lastHover {
+			d.lastHover = false
+			return d.waitForPresents(1, 2*time.Second)
+		}
+		return nil
 	case op.CloseOverlays:
 		return nil
 	case op.Wheel != nil:
@@ -300,7 +334,15 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 			}
 			ev.X, ev.Y = pt.X, pt.Y
 		}
-		return d.onUI(func() { d.win.InjectPointer(ev) })
+		before := d.controller.ScrollY()
+		if err := d.onUI(func() { d.win.InjectPointer(ev) }); err != nil {
+			return err
+		}
+		// V13：滚轮位移等呈现帧；边界零位移=no-op 不等。
+		if d.controller.ScrollY() != before {
+			return d.waitForPresents(1, 2*time.Second)
+		}
+		return nil
 	case op.TypeText != "":
 		return nil // 键盘序列随 F3 输入件接线
 	}
@@ -339,6 +381,7 @@ func (d *genericRealDriver) resolvePoint(t audit.TargetRef) (rendering.Point, bo
 }
 
 func (d *genericRealDriver) injectClick(t audit.TargetRef) error {
+	d.lastHover = true
 	p, ok, err := d.resolvePoint(t)
 	if err != nil {
 		return err
@@ -371,6 +414,7 @@ func (d *genericRealDriver) injectClick(t audit.TargetRef) error {
 }
 
 func (d *genericRealDriver) injectHover(t audit.TargetRef) error {
+	d.lastHover = true
 	p, ok, err := d.resolvePoint(t)
 	if err != nil {
 		return err

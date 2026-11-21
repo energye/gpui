@@ -19,6 +19,7 @@ import (
 	"image"
 	"image/png"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/energye/gpui/uitest/specprobe"
@@ -46,7 +47,7 @@ type CaseReport struct {
 	// Assertions 逐断言求值证据（V2 报告明细必查：pass 用例也落值，
 	// 证明断言真求值而非静默空过；DEV_MODE §9 每 case pass/fail/evidence）。
 	Assertions []AssertionEvidence `json:"assertions,omitempty"`
-	Evidence []string `json:"evidence,omitempty"`
+	Evidence   []string            `json:"evidence,omitempty"`
 }
 
 // Runner executes a case file.
@@ -56,6 +57,7 @@ type Runner struct {
 	Driver        Driver
 	Evidence      string // evidence dir ("" = no evidence capture)
 	Mode          string
+	Theme         string   // 车道主题（""=default；case.Theme 门控）
 	StaleSections []string // L1: demo 卡与用例分区不同源的分区名
 }
 
@@ -120,6 +122,15 @@ type AssertionEvidence struct {
 // runCase executes one case with executor-builtin cleanup around it.
 func (r *Runner) runCase(section string, c Case) CaseReport {
 	rep := CaseReport{Section: section, Name: c.Name}
+	if c.Theme != "" && c.Theme != r.Theme {
+		rep.Status = "skip"
+		lane := r.Theme
+		if lane == "" {
+			lane = "default"
+		}
+		rep.Skips = append(rep.Skips, fmt.Sprintf("case theme=%s (lane=%s)", c.Theme, lane))
+		return rep
+	}
 	if c.Mode == "real-window" && r.Mode != "real-window" {
 		rep.Status = "skip"
 		rep.Skips = append(rep.Skips, "case mode=real-window (headless lane)")
@@ -141,9 +152,19 @@ func (r *Runner) runCase(section string, c Case) CaseReport {
 		fail(err.Error())
 		return rep
 	}
-	// Baseline frame for colorDelta assertions (case 起始帧).
+	// given 前置（scrollTo 等）先执行，再取 colorDelta 基线帧——基线必须
+	// 是"前置后、交互前"帧；given 前取基线会与滚动帧竞态（icon 主题车道
+	// hover 恢复 delta 8.8 根因，2026-11-22 探针定位）。
+	gi := 0
+	for gi < len(steps) && strings.HasPrefix(steps[gi].label, "given:") {
+		if err := r.Driver.Apply(*steps[gi].op); err != nil {
+			fail(fmt.Sprintf("%s: %v", steps[gi].label, err))
+			return rep
+		}
+		gi++
+	}
 	baseline := r.Driver.EvalContext()
-	for _, st := range steps {
+	for _, st := range steps[gi:] {
 		switch {
 		case st.op != nil:
 			if err := r.Driver.Apply(*st.op); err != nil {

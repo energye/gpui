@@ -30,7 +30,7 @@ func TestDividerAuditHeadless(t *testing.T) {
 		func() (rendering.RenderObject, func()) {
 			return kit.HeadlessTree(dividerPage{}, windowW, 6000)
 		},
-		"spec.json", &out)
+		"spec.json", "", &out)
 
 	var full struct {
 		Pass    bool `json:"pass"`

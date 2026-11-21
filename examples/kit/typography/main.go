@@ -395,10 +395,13 @@ func (c headlessController) InjectPointer(input.PointerEvent) {}
 func (c headlessController) InjectKey(input.KeyEvent)         {}
 
 // real 控制器：活窗注入 + 滚动真值。
-type realController struct{ win *kit.Window }
+type realController struct {
+	win    *kit.Window
+	tokens theme.Tokens
+}
 
 func (c realController) Facts() map[string]any {
-	out := namespacedFacts(theme.DefaultTokens())
+	out := namespacedFacts(c.tokens)
 	out["demo.copy_count"] = float64(demoCopyCount)
 	out["demo.clipboard_last"] = demoClipboardLast
 	out["demo.link_count"] = float64(demoLinkCount)
@@ -494,14 +497,18 @@ func main() {
 	specAuto := flag.Bool("spec-auto", false, "headless audit verification (JSON verdict on stdout)")
 	auditReal := flag.Bool("audit", false, "real-window audit: injections+scroll+frames on the live window (report JSON)")
 	fpMode := flag.String("fp", "", "fingerprint lane (DEV_MODE §10.1 回归基线): \"baseline\"=capture, \"check\"=numeric diff")
+	themeName := flag.String("theme", "default", "theme lane: default|dark|compact|dark-compact (G-08 四象限×三主题)")
 	flag.Parse()
 	specPath := filepath.Join("examples", "kit", "typography", "spec.json")
 
 	if *fpMode != "" {
-		const fpPath = "examples/kit/typography/testdata/spec_golden/typography_frame.json"
+		fpPath := "examples/kit/typography/testdata/spec_golden/typography_frame.json"
+		if *themeName != "" && *themeName != "default" {
+			fpPath = "examples/kit/typography/testdata/spec_golden/typography_frame_" + *themeName + ".json"
+		}
 		switch *fpMode {
 		case "baseline", "check":
-			fpRunTypo(*fpMode, fpPath)
+			fpRunTypo(*fpMode, fpPath, *themeName)
 			return
 		default:
 			fmt.Fprintln(os.Stderr, "-fp: want baseline|check")
@@ -532,13 +539,13 @@ func main() {
 	}
 
 	if *specAuto {
-		os.Exit(uitest.RunHeadless(headlessController{tokens: theme.DefaultTokens()},
+		os.Exit(uitest.RunHeadless(headlessController{tokens: uitest.ThemeTokens(*themeName)},
 			func() (rendering.RenderObject, func()) {
-				return kit.HeadlessTree(typographyPage{}, windowW, 9000)
-			}, specPath, os.Stdout))
+				return kit.HeadlessTreeWithTheme(typographyPage{}, uitest.ThemeTokens(*themeName), windowW, 9000)
+			}, specPath, *themeName, os.Stdout))
 	}
 
-	cfg := kit.AppConfig{Name: "kit-typography"}
+	cfg := kit.AppConfig{Name: "kit-typography", Theme: uitest.ThemeTokens(*themeName)}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
@@ -583,7 +590,7 @@ func main() {
 				}
 				time.Sleep(100 * time.Millisecond)
 			}
-			rep, err := uitest.RunReal(win, realController{win: win}, specPath, reportPath)
+			rep, err := uitest.RunReal(win, realController{win: win, tokens: uitest.ThemeTokens(*themeName)}, specPath, reportPath, *themeName)
 			if err != nil {
 				fmt.Fprintln(os.Stderr, "audit:", err)
 				os.Exit(2)
@@ -620,8 +627,8 @@ func main() {
 
 // ---- 指纹基线车道（DEV_MODE §10.1，通用 Lane 见 uitest/fingerprint） ----
 
-func fpRunTypo(mode, fpPath string) {
-	cfg := kit.AppConfig{Name: "kit-typography-fp"}
+func fpRunTypo(mode, fpPath, themeName string) {
+	cfg := kit.AppConfig{Name: "kit-typography-fp", Theme: uitest.ThemeTokens(themeName)}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{

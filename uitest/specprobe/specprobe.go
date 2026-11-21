@@ -29,6 +29,7 @@ import (
 	"fmt"
 	"image"
 	"math"
+	"reflect"
 	"strconv"
 	"strings"
 
@@ -282,48 +283,19 @@ func readToken(path string, s *Subject) (any, string) {
 	return cur, ""
 }
 
+// tokenField 通用 token 名→字段映射（camelCase→首字母大写反射查找，
+// 覆盖全部 Tokens 字段；旧硬编码白名单漏 fontSizeHeading*/marginXXS 等
+// 致 G-08 token 化期望静默不解析，2026-11-22 修）。
 func tokenField(t theme.Tokens, name string) (any, bool) {
-	switch name {
-	case "colorSplit":
-		return t.ColorSplit, true
-	case "colorText":
-		return t.ColorText, true
-	case "colorTextHeading":
-		return t.ColorTextHeading, true
-	case "colorTextDisabled":
-		return t.ColorTextDisabled, true
-	case "colorPrimary":
-		return t.ColorPrimary, true
-	case "fontSize":
-		return t.FontSize, true
-	case "fontSizeLG":
-		return t.FontSizeLG, true
-	case "lineWidth":
-		return t.LineWidth, true
-	case "marginXS":
-		return t.MarginXS, true
-	case "margin":
-		return t.Margin, true
-	case "marginLG":
-		return t.MarginLG, true
-	case "colorTextSecondary":
-		return t.ColorTextSecondary, true
-	case "colorSuccess":
-		return t.ColorSuccess, true
-	case "colorWarning":
-		return t.ColorWarning, true
-	case "colorError":
-		return t.ColorError, true
-	case "colorLink":
-		return t.ColorLink, true
-	case "colorFillSecondary":
-		return t.ColorFillSecondary, true
-	case "colorBorderSecondary":
-		return t.ColorBorderSecondary, true
-	case "colorBgContainer":
-		return t.ColorBgContainer, true
+	if name == "" {
+		return nil, false
 	}
-	return nil, false
+	field := strings.ToUpper(name[:1]) + name[1:]
+	v := reflect.ValueOf(t).FieldByName(field)
+	if !v.IsValid() {
+		return nil, false
+	}
+	return v.Interface(), true
 }
 
 func colorField(c theme.Color, name string) (any, bool) {

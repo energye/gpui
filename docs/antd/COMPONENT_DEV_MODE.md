@@ -334,7 +334,7 @@ click（按下→按住帧→抬起，与真实点击同构）/ typeText / key /
 ### 呈现/合成（2026-11-21 K2 残影家族轮增补，来源：divider 五症状+上游 06 §3/§7）
 - **V11 模板自包含**：使用 `template` 的用例 `when` 必须留空——同时写 `when.click`+`template` 会双重点击（toggle 切两次状态错位，上游试点实测）。
 - **V12 通道序钉死**：绝对色断言的通道序（BGRA→RGBA）必须在执行器单测里钉死——通道颠倒时"变化量"判据无感，绝对色断言才暴露（上游 #BAE0FF→#FFE0BA 实测）。
-- **V13 状态改变注入等呈现帧**：hover/click 等状态改变注入后必须等 Presents（上屏）而非 Frames（构建）——快照读合成面，构建帧≠上屏帧，等构建帧会偶发读到注入前帧（icon hover colorRatio=0 flake 根因，2026-11-22 证据明细暴露；waitForPresents）。静态无损伤等待（settled）仍用帧数+尽力呈现追平，防零损伤窗超时。
+- **V13 状态改变/滚动注入等呈现帧**：hover/click/moveOut（有 hover 历史）/scrollTo/wheel（偏移真变化）后必须等 Presents（上屏）而非 Frames（构建）——快照读合成面，构建帧≠上屏帧（icon hover colorRatio=0 flake + 主题车道 hover 恢复 delta 8.8 根因，2026-11-22）。滚动类以偏移变化为可观测判据，边界 no-op 零损伤不等（防超时）。**colorDelta 基线帧必须在 given 前置（scrollTo）之后取**——given 前取基线与滚动帧竞态（探针逐步帧均色定位）。静态无损伤等待（settled）仍用帧数，防零损伤窗超时。
 - **L6 1px 边框断言必须走 borderColor 扫描线**：frac 带采样会被整数截断与设备像素对齐位移剪掉 crisp 行（divider API 表格线教训）。
 - **L7 层偏移/滚动偏移按物理像素取整**：分数偏移把已对齐的描边/字形挪小数余量→AA 半覆盖糊化（表格线 234/241 vs 217 实测；Flutter snapOffsetToPixel）。
 - **L8 垂直视口水平偏移恒 0**：水平 pan 的 dx 不得驱动 scrollX（内容整列拖出视口=贴边残留，Flutter 垂直 ScrollView 语义）。
@@ -378,6 +378,7 @@ HALT:   任一门禁两次修不绿 → 停下汇报卡点，不自行扩大改�
 ## 9. 用例执行与门禁
 
 - 单窗审计：`go run ./examples/kit/<name> --audit`（存在用例文件时**以用例为主**；枚举到但未被用例覆盖的元素走启发式兜底，结果标 heuristic）。headless 逻辑门禁（spec-auto）并存，跑逻辑层 L4。
+- **主题车道（2026-11-22 落地，四象限×三主题）**：`-theme default|dark|compact|dark-compact` 三车道通用（-spec-auto/--audit/-fp）；用例 `theme` 字段门控（""=任意车道，"default"=仅默认，dark/compact/dark-compact=仅对应主题车道）；fp 基线按主题分文件（<name>_frame_<theme>.json）；token 期望（token:xxx）按车道主题解析——G-08 暗色/紧凑用例断言 token 跟随，主题泛化用例期望一律 token 引用不写字面量。
 - **API 实现面对账（C10，2026-11-21 起 `spectools api-audit` 机器执法）**：`go run ./scripts/spectools api-audit --component <name>`——spec.api 逐行 ↔ kit props 字段+消费链三态对账；props-shell（有字段无消费链）= 红，diff 行必须挂 DIFF-x，absent 行必须进 differences/gaps。**非零退出=轮次未完成**。apiRows 断言（表渲染）与本条（实现面）缺一不可。
 - **交互断言验可感知末端（C13，2026-11-21 起）**：真窗交互用例的断言对象=**用户可感知的结果**——copy 断言剪贴板内容（宿主接线后）、edit 断言编辑态渲染出现、浮层断言真弹出；**回调计数只是中间证据**，不得单独作为功能实现的凭据。功能末端未接线时，相应交互用例=SKIP（挂 DIFF 待回填），窗内不摆虚假交互件。
 - 报告：每 case 含 pass/fail/evidence；失败自动落"点击前/后"两帧；**退出码=用例失败数**（启发式失败计 warn 不改退出码，防偶发抖动阻塞门禁）。

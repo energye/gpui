@@ -590,6 +590,64 @@
                 "note": "帧号增长(waitFor)+区域像素差双判据；spin 1s/圈，40 帧≈0.66圈相位差显著"
               }
             ]
+          },
+          {
+            "name": "G-08 暗色 token 跟随",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:icon#0.color",
+                "expect": "token:colorText",
+                "note": "暗色单色=白 0.85"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:icon#6.color",
+                "expect": "token:colorPrimary",
+                "note": "双色默认主色=暗色 colorPrimary #1668dc"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:icon#6.secondary_derived",
+                "expect": true,
+                "note": "次要色 generate(primary)[0] 暗色链"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:icon#7.color",
+                "expect": "#eb2f96",
+                "note": "显式色不随主题变"
+              }
+            ]
+          },
+          {
+            "name": "G-08 紧凑尺寸不变",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:icon#0.size",
+                "expect": 16,
+                "note": "icon 尺寸产品固定 1em=16，不随紧凑 fontSize 变"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗+紧凑叠加",
+            "theme": "dark-compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:icon#0.color",
+                "expect": "token:colorText"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:icon#6.color",
+                "expect": "token:colorPrimary"
+              }
+            ]
           }
         ]
       },
@@ -870,7 +928,8 @@
                 "tolerance": 12,
                 "note": "hover bg=colorPrimaryBg #e6f4ff（token 黄金值）"
               }
-            ]
+            ],
+            "theme": "default"
           },
           {
             "name": "G-14 hover 移出恢复",
@@ -938,6 +997,35 @@
             "then": [
               {
                 "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色目录卡 hover（真窗）",
+            "theme": "dark",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "card#0"
+            },
+            "when": [
+              {
+                "hover": {
+                  "anchor": "card#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "card#0",
+                "color": "#15325b",
+                "min_ratio": 0.3,
+                "tolerance": 12,
+                "note": "暗色 hover bg=dark colorPrimaryBg #15325b（=colorPrimaryBorder，issue #30524 覆盖）"
               }
             ]
           }

@@ -35,7 +35,7 @@ func TestTypographyAuditHeadless(t *testing.T) {
 		func() (rendering.RenderObject, func()) {
 			return kit.HeadlessTree(typographyPage{}, windowW, 9000)
 		},
-		"spec.json", &out)
+		"spec.json", "", &out)
 
 	var full struct {
 		Pass    bool `json:"pass"`
