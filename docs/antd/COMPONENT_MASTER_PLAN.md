@@ -143,7 +143,8 @@ scripts/spectools regression                        # 全窗聚合回归(建成�
    每个 v2 已认证组件的 `--audit` failed=0 + `-spec-auto` 全绿;
    旧制窗在 v2 重认证前以 spec-auto 为准(Golden 已按 V1 退役);
 2. **判定**:任一组件的任一断言/格变红 = 底层改动打回(或修底层,
-   或在该组件 spec `differences` 里声明为官方对齐的有意变更);
+   或在该组件 spec `differences` 里声明为官方对齐的有意变更)——
+   滚动位移帧由视口 clip 层 FullAreaDamage 发全区域 damage(露出区不漏);
 3. **跳过清单**:GPU 设备类测试按桌面红线走隔离环境;
 4. **记录**:回归结果(全部组件 × PASS/FAIL)随底层改动同批提交留痕。
 
@@ -231,9 +232,9 @@ button         ✗(未建)
 | 人工环节 | 无——基线/对账全自动;人工只发批次启动指令与读差异报告 |
 | 差异处理 | `differences[]` 显式声明;未声明差异 = 缺陷 |
 | 试点 | Divider(最小固模板)→ Icon(迁移存量)→ F1 批量 |
-| spec 位置 | **组件示例目录内** `examples/kit/<name>/spec.json`(与窗/golden/需求文档同目录) |
+| spec 位置 | **组件示例目录内** `examples/kit/<name>/spec.json`(与窗/需求文档同目录;禁止图片类产物) |
 | 开发驱动 | spec 是开发输入:矩阵页/断言桩/交互骨架由 spec 生成,实现只填引擎逻辑 |
-| 底层回归 | 组件库底层修改 → 全量回归所有已实现组件(spec-auto+Golden),红即打回 |
+| 底层回归 | 组件库底层修改 → 全量回归所有已实现组件(headless spec-auto 全窗 + 真窗隔离环境 audit,v2 已认证窗),红即打回(Golden 已按 V1 退役) |
 | antd 版本 | **钉死 6.5.1**(本地 ant-design 目录);官方目录升级触发 spec 重对账,不自动跟随 |
 | 组件范式 | **Flutter 式声明式**(§2.1 W1-W7):Widget 不可变、Build 纯函数、State+SetState、示例声明式 |
 | 存量重写 | Icon/Typography/Divider/G1-G8 现有命令式 Instance 形态全部重写为声明式 |

@@ -193,6 +193,7 @@
 ## 当前环境（硬）
 
 - 有真机环境时，可运行真窗测试；但 GPU 真窗与压测必须先遵守上一条“GPU 真窗与压测安全”。
+- **kit 窗/探针运行环境**：`LD_LIBRARY_PATH=$PWD/lib WGPU_NATIVE_PATH=$PWD/lib/libwgpu_native.so`（缺失=libwgpu 加载失败直接死，X1 规则）。
 - **X11 环境要测 Wayland 真窗，走 `/gpui-wayland-nested`**：这条只负责提醒，具体步骤与坑归 skill + `docs/ENGINE_WAYLAND_NESTED_TEST.md` 管，不在这里展开。
 - **真窗必须自测 + 人工二合一（2026-11-21 裁决：组件库域真窗例外）**：需人工看效果的真窗，先跑自动自检（断言 + 出 JSON），再常驻等人工操作（收真事件即打日志并改标题显示状态，关窗或 `-manual-seconds` 超时后出汇总 + JSON）；**跑完即关的一次性验收窗不能代替常驻人工窗**。**组件库域真窗按 DEV_MODE 通道验收**（`--audit` 自动门禁 + 数值指纹基线自动对账，无人工签字，人工只读差异报告与做例外裁决），不适用常驻人工窗要求；本条的旧 `-auto-only` 门禁语义由 DEV_MODE §9 的 `--audit`/`-spec-auto` 承接。
 

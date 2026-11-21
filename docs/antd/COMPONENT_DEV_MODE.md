@@ -202,6 +202,18 @@ click（按下→按住帧→抬起，与真实点击同构）/ typeText / key /
 | 组合 | template | 展开标准交互断言组（§6.4） | `uitest/audit` 模板展开（toggle/overlay-dismiss/disabled-no-op/select-open-close/scroll-roundtrip） | ✅ |
 | L4 数值 | fact / token / state / a11y（v1 保留通道） | 组件 resolve 面/Token 值/状态位/无障碍 | specprobe 现有文法原样保留 | ✅ |
 
+> **扫描线/采样配方细节（上游 06-COMPONENT-TEST-SPEC §3 全文吸收，2026-11-21）**
+> ——写边框/色断言前必读；实现细节以 `uitest/specprobe` 为准（上游参数名/默认值
+> 是参考，本实现已按本会话语义修正 colorDelta 上限）：
+> - `borderColor` 扫描线：参考色取**边框后、文字前**的窄带；横向取 **25%..75%**
+>   避开圆角弧区；**1px 边框颜色断言必须用 borderColor**——frac 带采样会被
+>   整数截断与设备像素对齐位移剪掉 crisp 行（divider API 表格线教训实证）；
+> - `borderWidth`：扫描线测顶部边框宽度，差异最大的行=边框行；
+> - 绝对色断言的**通道序（BGRA→RGBA）必须在执行器单测里钉死**——通道颠倒时
+>   "变化量"判据无感，但绝对色断言会暴露（上游实测 #BAE0FF 被读成 #FFE0BA）；
+> - 细弧线小相位差：阈值计数必漏，观察窗多次采样取最大 meanAbsDiff
+>   （spinner-spin 模板细节）。
+
 ### 6.4 交互模板库（按原型选配，§4）
 
 | 模板 | 适用 | 展开断言要点 |
@@ -312,6 +324,18 @@ click（按下→按住帧→抬起，与真实点击同构）/ typeText / key /
 - **D1 死动画禁令**：构建期算一次相位烘焙进节点属性=死动画——相位必须在**渲染闭包内按墙钟实时算**+组件级动画声明。
 - **D2 动画断言=逐帧差**：声明动画≠动画生效——一律逐像素平均绝对差+帧号增长双判据。
 
+### 呈现/合成（2026-11-21 K2 残影家族轮增补，来源：divider 五症状+上游 06 §3/§7）
+- **V11 模板自包含**：使用 `template` 的用例 `when` 必须留空——同时写 `when.click`+`template` 会双重点击（toggle 切两次状态错位，上游试点实测）。
+- **V12 通道序钉死**：绝对色断言的通道序（BGRA→RGBA）必须在执行器单测里钉死——通道颠倒时"变化量"判据无感，绝对色断言才暴露（上游 #BAE0FF→#FFE0BA 实测）。
+- **L6 1px 边框断言必须走 borderColor 扫描线**：frac 带采样会被整数截断与设备像素对齐位移剪掉 crisp 行（divider API 表格线教训）。
+- **L7 层偏移/滚动偏移按物理像素取整**：分数偏移把已对齐的描边/字形挪小数余量→AA 半覆盖糊化（表格线 234/241 vs 217 实测；Flutter snapOffsetToPixel）。
+- **L8 垂直视口水平偏移恒 0**：水平 pan 的 dx 不得驱动 scrollX（内容整列拖出视口=贴边残留，Flutter 垂直 ScrollView 语义）。
+- **A7 滚动位移帧发全区域 damage**：滚动以 transform 表达、内容录制不重录——位移露出区不发全区域 damage 即成残影（ClipRectLayer.FullAreaDamage）。
+- **C7 滚动条 overlay 层 key=0 全矢量重放**：thumb 随滚动每帧变，纹理缓存必陈旧（divider 滑块不显示根因）。
+- **C8 key=0/noCache 图片层必须补 phase1 damage 预测**：否则 P2 gate 活跃时该层被裁掉（滑块不显示根因之二）。
+- **D3 快照/无上一帧表面回放必须全量合成+全矢量**：MarkFullRedraw 播种 + 全矢量重放（GPU blit→CPU 回读管线不通；黑帧+回放缺字教训）。
+- **X1 运行环境**：kit 窗/探针运行必须带 `LD_LIBRARY_PATH=$PWD/lib WGPU_NATIVE_PATH=$PWD/lib/libwgpu_native.so`（缺失=libwgpu 加载失败，探针直接死）。
+
 ---
 
 ## 8. 全自动执行协议（AI 会话 / 新成员按此逐条执行）
@@ -337,7 +361,9 @@ EXIT:   七步全过 + 三证齐全（视觉断言绿 + 性能达标 + 回归绿
 HALT:   任一门禁两次修不绿 → 停下汇报卡点，不自行扩大改动面
 ```
 
-**完成定义（DoD）**：□对标卡 □用例 red→green □实现（规则全过）□demo 卡 □审计 failed=0（明细查过）□性能阈值 □单测+门禁+全窗回归 □探针已删 □文档三处 □轮次汇报。
+**完成定义（DoD）**：□对标卡 □用例 red→green □实现（规则全过）□demo 卡 □审计 failed=0（明细查过）□性能阈值 □单测+门禁+全窗回归 □探针已删 □文档三处 □轮次汇报 □**人工交互验收**（滚动/悬停/resize 各一遍——感知类缺陷无数字代理，机器验收测不出，2026-11-21 resize 发虚实证）。
+
+> **六源→spec 组装工具链（STEP 1/2，2026-11-21 实跑验证）**：①`spectools specgen --component <name>`——从 official.json 生成 spec v2 六源镜像骨架（api/semanticDom/demos/selectors/tokens/tests/a11y + 空 benchmark/case 块骨架），对标卡与用例块在此骨架上人工完成；已有 spec.json 永不覆盖（除非 --force）。②`--audit=draft`（逐屏枚举用例初稿）**待实现**——实现前用例按 §6.7 骨架手写。
 
 ---
 
@@ -403,6 +429,9 @@ HALT:   任一门禁两次修不绿 → 停下汇报卡点，不自行扩大改�
 - **脚本坑**：shell heredoc 写源码 `\n` 会被吃成真换行——长代码一律文件写入工具。
 - **新窗口 = 新用例**：无用例的窗自动退回启发式并标记，倒逼补齐。
 - **flake 治理**：交互断言的等待必须落在可观测信号上（帧号增长/浮层计数），固定 sleep 是与负载耦合的赌注；全量回归偶发 FAIL → 复跑 2 次全绿可记录放行，连续两轮同一位置 FAIL 按缺陷处理。
+- **L0 门禁失败应对**（presents=0 竞态，K1 留观察）：真窗审计 presents=0 → **重试 2 次**（间隔 2s）；两轮都失败 → 上报渲染线（K1 行），**不自行扩大调试面**——首帧空计划的机制属嵌入线。
+- **`--audit=draft`**（逐屏枚举用例初稿）：**待实现**——实现前用例按 §6.7 骨架手写；实现后补本条状态。
+- **帧泵证伪路**（不重开）：单 outstanding 帧泵、墙钟相位、capture 自愈等是**已实证约束**（上游 ARCHITECTURE ①–⑰ 契约）——排帧链类问题先读契约再动手。
 
 ---
 
