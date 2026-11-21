@@ -65,3 +65,24 @@
 | --- | --- |
 | 2026-11-21 | 初版：收录锚机制/断言集 v2/audit/locale/easing token 五批公开 API（0034298b、1993a805、e54b3a02） |
 | 2026-11-21 | **零侵入归位重写**：测试机器迁 uitest；rendering/kit 锚 API 清退；TrackedRect/窗口平台能力入账（本批） |
+
+
+## 2026-11-21 修订（K2 呈现面/表格线/滚动条轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| rendering | `ui/rendering`（draw.go） | +`StrokeRectBorder`（函数） | CSS border-box 内缩+绝对坐标物理网格对齐的直角/圆角边框描边（L3 crisp-border 原语；decor/icon_card 已切用） |
+| rendering | `ui/rendering`（draw.go） | +`FillBorderBands`（函数） | 逐边边框填充带（设备像素对齐 + skip 四边——border-collapse 语义） |
+| rendering | `ui/rendering`（layer_build.go） | viewport 层构建 +滚动条 overlay 层 | 非导出；视口右缘 10px 滑块/轨道（key=0 全矢量重放），修"滑块不显示" |
+| rendering | `ui/rendering`（scrollable.go） | Scrollable +`handleScrollbarDrag`（非导出方法）+ thumbDrag/thumbGrabDY 字段（非导出） | 滑块拖拽+轨道点击跳转交互 |
+| rendering | `ui/rendering`（viewport.go） | RenderViewport +builtScrollX/Y/builtScrollValid（非导出）；SetScrollOffset X 恒 0（行为修订） | 垂直视口水平偏移恒 0（Flutter 垂直 ScrollView 语义） |
+| scene | `ui/scene`（layer.go） | ClipRectLayer +`FullAreaDamage` 字段 | 滚动位移帧全区域 damage 预测标记 |
+| scene | `ui/scene`（textured.go） | +`snapTranslateX/Y`（非导出函数）；光栅期纯平移物理取整 | Flutter snapOffsetToPixel 语义 |
+| prim | `ui/kit/internal/prim`（decor.go） | DecorSpec +`NoSides`/`FixedW`/`FixedH` 字段；边框分支改 FillBorderBands（直角） | 逐边边框 + 装饰盒尺寸钉住 |
+| embedder | `ui/embedder`（pipeline_app.go） | PipelineApp +`RetainedSnapshotImage`/`CompositeSurfaceImage`（方法）；RetainedSnapshot 抽 replayComposite 共享闭包 | 内存读帧（V1 禁图证据通道）+ 滚动帧全区域 damage |
+| application | `ui/application`（app.go） | Window +`SnapshotImage`/`CompositeSurfaceImage`（方法） | 透传 |
+| kit | `ui/kit`（window.go） | Window +`SnapshotImage`/`CompositeSurfaceImage`（方法） | 透传 |
+| uitest | `uitest/run.go` | Driver.SaveEvidence 语义改数字指纹 JSON；captureFrame 内存读帧 | 禁图硬规（用户裁决） |
+| 示例框架 | `examples/internal/doc`（doc.go） | tableRow +lastRow 参数与 NoSides 摆边；API 行文本 | border-collapse 语义 |
+
+行为修订（API 面零增删）：①`ui/rendering` 行盒语义切 CSS/Flutter（见 RENDER_API_CATALOG render/text 行 2026-11-21 注）；②字重链装族（同上）；③垂直视口 scrollX 恒 0；④光栅期纯平移物理取整。

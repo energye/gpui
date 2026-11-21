@@ -45,7 +45,7 @@
 | --- | --- | --- | --- | --- | --- |
 | F1 | Icon | `icon_` | `examples/kit/icon/` | 🟨旧制已绿 | 本次提交 | 五段齐+官方848全量1:1（icons-svg4.6.0 o447/f251/t150）+单测7文件逐文件绿+真窗可滚目录149行全tour+4探针+Golden结构零差异+resize回1200x800+retained/damage0.0003+8s自检两后端绿（native fps60/p95-18，go fps59.7/p95-17.8）+双色悬停选中走绿+卡片绿底绿边+列表跟窗（list_follows_window）+图标标题14px；**P6 白名单重设计 2026-11-18**：`examples/kit/icon` 改为无壳白名单页，官方 5 demo + 848 全量普通滚动目录，移除旧虚拟列表/tour/hover-select门禁；native/GL Golden 960000px 0.0000%；组件 1:1 行为补齐另行进行；**Spin 修在组件层**：`kit.Icon` state 自注册 ticker，Tick 只同步 transform+paint，auto-only 冻结 Spin 保 Golden；**滚动卡顿**：`RenderFlex` 增加 viewport clip culling，离屏卡片不进 paint walk；**滚动条**：`RenderViewport` 增加可见 overlay scrollbar；CPU profile 显示主要成本仍在 GPU present/纹理合成，不在示例业务逻辑；**滚动消失修复验证 2026-11-18**：XTEST 真窗驱动 native/GL 双后端轻滚+快滚 fling+拖拽+往返 100+ 帧内容零丢失（裁剪用绝对内容原点，`ui/rendering/flex.go` cullChild / `layer_build.go` outsideLayerClip）；**Golden 重播种**：三处前进式差异（rotate=180、双色官方调色板 #1677ff/#e6f4ff、32 个 1024-viewBox 尺寸）入库；**2026-11-19 三问题收口**：① 单 spin 图标 CPU 50%→19.6% 单核（dirtyMemo 哈希表→边界脏标记 O(1)、ConsumeNeedsPaint 接口化、AddChild 补 paint 冒泡），② 用户截图 1 渲染重叠根因=页面卡目录重复 331 张（catalogGroups covered 键口径错误，rest 组重复编入命名分组图标）已去重，③ 用户截图 2 高亮成对不消失根因=重复卡实例互相干扰 + 滚轮替换 hoverPath 后 Leave 合成不跑（routePointer Leave-diff 扩到全部命中重算事件）+ hitLocal 坐标空间洞修复；目录卡改 `kit.IconCard` 五态交互；第三次重播种 native `1335ae45…` / GL `5a08cd83…` 双后端 0.0000%；**2026-11-20 滚动残影收口（用户截图 3）**：根因=呈现损伤发射对「窗口↔合成面实际差异」有洞（整窗背景 blit/滚出视口回原位层 `cur==lastBlit` 零发射，settle 帧 present union 缺顶部段），合成面本身每帧画对；修复=P6 gate 活跃分支改损伤片重刷（先铺窗口底色再画相交层 + union 片整体报备，Flutter partial-repaint 契约，见 ENGINE_PHASE_P6_DAMAGE_COMPOSITE.md 修订表）；滚轮往返/混合/拖拽惯性三模式 XGetImage 对基准 134/132px=纯 spin 相位残影 0，双后端 golden 0.0000%，ui/scene 33 文件+ui/embedder 14 文件全绿（顺带修存量红 textured_rerecord_by_test）；**2026-11-20 重写后三问题收口**：①IconCard 摆位回归修复（glyph 居中+label 测宽居中，官方 slot 对齐）；②resize 黑闪两层修复——层1 kit 窗 handleResize 不再 SetCtx 整树重建（帧间隔 p90 662→181ms、帧数×7）；层2 平台 sync 时序：_NET_WM_SYNC_REQUEST 计数器推进从 submit 挂到 PresentCompleteNotify（帧真上屏才解拉伸，FIFO 计数防竞态，x11_linux.go），黑闪机制消除；批提交优化尝试经二分确证引入滚动字形残缺已回退（发现归渲染线）；③hover 文字变粗修复（新增 render.FlushGPUWithViewOffscreen，栅格缓存槽重录恒清透明，4 周期墨量零差）；金图第四次重播种 native 0d87fdcc / GL 443c0bc1 双 0.0000%；**2026-11-20 复检三修复全收口**：①拖拽后高亮残留=pressed 位残留（Up/Cancel 只发当前 hit path，press-drag 后原卡收不到 Up）——InputRouter 按指针 id 记录 Down 命中链、Up/Cancel 对离链成员补发（Flutter GestureBinding 语义，embedder 层全窗口受益）；②Wayland 滚轮步长 4.8× 短=wl_pointer v1 无 frame/axis_discrete（连续值 ±10 直通）——axis/discrete 按 frame 聚合，整数格×WheelStepPx 48px 与 X11 对齐、触摸板连续直通；③收口②后滚轮全失效回归=server 子资源版本跟随 seat 资源（seat 只绑 v2→pointer 实际 v2 无 frame）——seat 绑定 2→7 三子资源 listener 表精确匹配，frameCapable 改用 seat 实际版本、<5 回退直发；真窗验收 GNOME Wayland 探针：axis 65→frame 65→push 整数格 65（+30/−35）→kit dispatch 65 逐格 1:1，内容确认滚动；探针修完即删；wayland_wheel_test.go 七用例+embedder 三用例全绿（详见 antd/icon.md 修订表）|
 | F1 | Typography | `typography_` | `examples/kit/typography/` | 🟨旧制已绿 | 本次提交 | 库层 3a02b235 + 真窗 e6138554；五段+件1绑定契约（scope.Instance+Attach，SetState 走 relay expanded→Layout/copied·editing→Paint）+Token 阶梯 38/30/24/20/16 对数钉死（genFontSizes(14) 公式复算一致）+prim 装饰线门面；单测 13 绿（PRD 映射+省略二分 TYP-S4/S5+绑定负向）+真窗 11/11 探针绿（copy/edit 状态机+title 阶梯+六卡墨量）+Golden 两跑逐位 0.0000%（593024px）+resize 回基线；官方 10 例一窗（P0 8+P1 后缀/表格）；金图播种（title 重叠/middle 横穿/段落越界四处摆盘修正后）；剪贴板宿主写入后补（状态机已验）；**P6 无壳迁移 2026-11-18**：kit App/Window + ScrollView/Stack，旧 HUD/shell 移除；11/11 探针 + 全窗 Golden 960000px 0.0000%，新基线 sha256 `7c59094c…`；旧深色壳基线移出仓库 |
-| F1 | Divider | `divider_` | `examples/kit/divider/` | 🟡进行中（v2 试点） | 6cb08f7e 前批 + 本批 | **v2 试点重认证（2026-11-21，DEV_MODE Step 8）**：spec v2 三块（六源镜像 api12/语义官方名 root·rail·content/29 选择器全量/5 token/14 官方用例映射 + 对标卡 + 用例块 10 分区 19 用例）+ 窗翻新五件（功能 API 表 12 行 + 9 官方 demo 卡 + 滚动 + 说明文本，示例层 TrackedRect 登记）+ fixtures 单源表 33 实例（全局 id=窗渲染与审计共用）+ 漂移守卫（登记数==表长）+ **单文件收敛（main.go/main_test.go/spec.json 三件，official.json/skeleton/探针/v1 残留全删）**。**双车道终态（2026-11-21）**：headless 22 用例 19 过+3 显式真窗跳过；真窗 21 过 **1 诚实红**（DIV-S-h4 滚轮往返被 K1 渲染洞阻塞：ScrollBy 400→presents 4/40 帧→画面字节级零变化，全帧 colorDelta=0——用例如实暴露不假绿）。机器面：uitest 通用入口（RunHeadless/RunReal+Controller=组件公开 API+窗口平台能力）+ kit.Window 注入面（InjectPointer/InjectKey 归一化同构）+ ScrollToRect（视口外自动滚入全显示）+ retained 静态窗主动泵帧。旧 v1 矩阵门禁退役（git 历史）；G-03/04/05/06/09 展示组件不适用已按 SKIP 纪律记档；遗留：K1 渲染洞（渲染线）、apiRows 机器断言、dark/compact、指纹基线自动生成（无签字） |
+| F1 | Divider | `divider_` | `examples/kit/divider/` | 🟡进行中（v2 试点；真窗车道已回绿，差指纹基线） | 6cb08f7e 前批 + 本批 | **v2 试点重认证（2026-11-21，DEV_MODE Step 8）**：spec v2 三块（六源镜像 api12/语义官方名 root·rail·content/29 选择器全量/5 token/14 官方用例映射 + 对标卡 + 用例块 11 分区 27 用例）+ 窗翻新五件 + fixtures 单源表 33 实例 + 漂移守卫 + 单文件收敛。**双车道终态（2026-11-21 深夜）**：headless 27 用例 24 过+3 显式真窗跳过（pass=true）；**真窗 27 用例 failed=0 全绿**（K1 快照通道修复后回绿：骑线 inkBand 垂直居中实证/滚轮往返位移 9.853 实证/API 表滚动可达；此前 1 诚实红系 K1 阻塞）。本轮引擎修复同步落地：文本行盒语义 CSS/Flutter 对齐（墨迹骑线居中）+ 字重链装族（500→Noto Medium 真切/600+→真切 Bold）。机器面：uitest 通用入口 + kit.Window 注入面 + ScrollToRect + inkBand 新原语 + colorDelta 上限语义修正。G-03/04/05/06/09 展示组件不适用已按 SKIP 纪律记档；**遗留：数值指纹基线自动生成（Step 8.5 工单，标绿前置）、dark/compact seed 派生（独立轮）、apiRows 机器断言** |
 | F1 | Tag | `tag_` | `examples/kit/tag/` | ⬜未开 | — | — |
 | F1 | Badge | `badge_` | `examples/kit/badge/` | ⬜未开 | — | — |
 | F1 | Avatar | `avatar_` | `examples/kit/avatar/` | ⬜未开 | — | 组popover走D类 |
@@ -142,7 +142,8 @@
 
 | # | 问题 | 证据链 | 归属线 | 状态 |
 | --- | --- | --- | --- | --- |
-| K1 | **呈现通道系统性洞（2026-11-21 终态定稿）**：①新窗首帧 idle 空计划→0 present→排帧链饿死→**窗口不显示**（divider `go run` 实报，用户确认）；②滚动偏移变化→呈现帧**纯黑**（RetainedSnapshot=1200×800 纯黑 PNG 实证，强制重绘快照却有完整内容——**呈现路径与内容录制路径分裂**）。另修复两个伴生 bug：divider main.go 重写丢失 `_ "render/gpu"` 注册（无 GPU 后端→永不呈现，已修）；示例目录 6 个死锁僵尸进程（SIGTERM 无效，强制清理后显存回到 4MiB）。**L0 首呈门禁已建**（uitest.RunReal: presents≥1 否则硬失败） | 最小复现：①纯色盒 400×300/1200×800 窗 → frames=1 presents=0（确定×3）；②wheel 注入 → PageScrollY 388 变化确认、presents 2→6、RetainedSnapshot 前后**字节级相同（纯黑）**、强制重绘快照同窗有完整内容；③二分：HEAD 提交态 presents=1 ×2 vs 同源码副本 presents=0 ×3（时序竞态） | 渲染/嵌入线（present/retained-packet 路径：为什么常规呈现帧内容为空——walkPresentTree 非强制的 needs-paint 判定对首帧/滚动脏的覆盖） | 🔴 未修——**调试必须迁隔离嵌套环境**（真桌面经今日几十窗已状态退化：HEAD 二进制亦开始挂死，真机继续测违反桌面安全红线）；L0 门禁保持诚实红，修复后回绿 |
+| K1 | **呈现通道洞（2026-11-21 深夜快照通道已修，回绿；遗留两子项见状态）**：①新窗首帧 idle 空计划→0 present→排帧链饿死→**窗口不显示**（真桌面偶发竞态，嵌套环境未复现，留观察）；②滚动偏移变化→呈现帧**纯黑**；③静置窗 RetainedSnapshot **纯黑**。**根因链（隔离嵌套环境 llvmpipe/Vulkan 实证）**：RetainedSnapshot 在交换链当前 buffer 上做 damage 驱动回放——packet 已被 live 帧消费为 clean、无 FrameDamage → P2 gate 以空并集激活 → **全部层被 cull** → 画空（黑帧；多缓冲下快照还可能 acquire 到从未画过的 buffer）；滚动帧 damage 覆盖全窗所以快照恰好完整（对照组 246.6）。**修复（两项）**：`RetainedSnapshot` 合成前 `MarkFullRedraw` 播种全幅 damage（gate 失活→全量合成，BeginFrame 重置保证种子帧内自洽）+ 快照通道改 `CompositeFramePacketTexturedFullVector` 全矢量重放（矢量 ops 直落 pixmap；GPU 纹理 blit→pixmap 回读管线不通是另一洞：blits=31 像素全白实证，暂不铺开）。**验证**：嵌套 3 连跑静置快照非白 2935/72 墨行（此前 0）、逐字节稳定；divider 真窗 `--audit` failed=0 全绿（27 用例，骑线 inkBand/滚轮往返/API 表可达全过）；embedder/scene/uitest 全包绿。**伴生修复**：`evalColorDelta` 隐式默认上限 2.0 误杀 MinDelta-only 断言（位移类 9.853>2.0），改上限仅显式生效。另修复两个更早伴生 bug：divider main.go 重写丢失 `_ "render/gpu"` 注册（已修）；示例目录 6 个死锁僵尸进程（已清）。**L0 首呈门禁已建**（uitest.RunReal: presents≥1 否则硬失败） | 最小复现：①纯色盒 400×300/1200×800 窗 → frames=1 presents=0（真桌面确定×3，嵌套未复现）；②wheel 注入 → PageScrollY 388 变化、RetainedSnapshot 字节级相同（纯黑）；③嵌套探针：静置快照全黑（均亮度 25/非黑 0）vs 滚动快照 246.6（同帧链）；修复后 3 连静置非白 2935/墨行 72 稳定 | 渲染/嵌入线 | 🟡 快照通道回绿（divider 真窗审计 failed=0）；遗留：①排帧链饿死竞态（真桌面偶发，嵌套未复现，留观察）＋GPU blit→pixmap 回读管线（快照走全矢量绕过，直拍纹理通道的洞另轮） |
+| K2 | **呈现面残影+表格线+滚动条（2026-11-21 立项，用户报障五症状，全部收口）**：①API 表"色块无线条"——**已修实证（三重根因链）**：(a) decor 描边未内缩+未对齐 → `rendering.StrokeRectBorder`（CSS border-box 内缩+**绝对坐标物理网格对齐**——局部坐标 snap 对分数原点无效）；(b) **DecorSpec 收缩**：SizedBox 的 FixedWidth 只约束自身、给 child loosened 约束 → DecoratedBox 收缩成文本宽小块（布局树实测 clip 宽 28.1 vs cell 180）→ `DecorSpec.FixedW/FixedH`（Flutter Container tight 语义）+ doc.go tableRow 传 FixedW，修后布局树 clip 180/250/140/480 ✓；**(d) 相邻行边框叠双线**（用户报"两行挨着的边框是两条线"）→ `DecorSpec.NoSides` 逐边跳过（CSS border-collapse: collapse 语义）+ `rendering.FillBorderBands`（直角边框逐边填充带、设备像素对齐）+ tableRow 每格画上+左、末行补下、末列补右——每界恰好 1 条线（实测 13 条 1px 单线值 220 满覆盖，27px 等距）；**(e) 竖线 2px 粗（与横线宽不一）**——NoSides 跳边方向写反（skip右=非末列→列界右格左边+左格右边两带相邻叠放）→ 一字修正 skip右=(i!=末列)（右带仅末列画，补齐右缘线 x=[1073,1074)），修后竖线 5 条每条 1px 值 220 与横线一致；(c) **滚动偏移分数糊化**：scroll transform 带分数余量把全部对齐描边/字形挪 0.03px → AA 半覆盖（实测线 234/241 vs 217）→ 光栅合成期纯平移物理取整（snapTranslateX/Y，Flutter snapOffsetToPixel 语义，仅纯平移、旋缩不动），修后呈现面边框像素 **220≈217 满覆盖**+全宽灰段 [24,1074) ✓；④滚动条滑块——**已修+已实现拖拽**：(a) 不显示双根因（包构建 viewport.Paint 从不执行+key=0 层缺 phase1 预测）→ 滚动条 overlay 层（CacheKey=0 全矢量重放）+ phase1 bounds 预测，呈现面轨道 605 行+滑块 187 行几何正确；(b) **滑块拖拽+轨道点击跳转实现**（Scrollable.handleScrollbarDrag：Down 命中滚动条带绕过内容 pan 竞技场、Move 按 thumb 比例映射 scrollY、轨道点击滑块中心跳转），功能实测拖滑块 512.9/拖回 0.0/点击跳 1292.5 ✓；**⑤"贴窗口边的边框残留"（水平拖拽驱动 scrollX）——已修实证**：用户澄清触发操作=按住内容左右划动——垂直视口的 SetScrollOffset 对 X 只钳下限无上限，水平 pan 的 dx 把内容整列拖出视口（左缘暴露，残留逐轮累积变深 206→141→97）→ 修复=垂直视口 scrollX 恒 0（Flutter 垂直 ScrollView 语义），修后左右划 3 轮左缘全程 0 非白 ✓；**②③顶部/边线残留（含“说明显示半截”）——已修（发射点对账轮）**：根因=滚动以 transform 表达、内容录制不重录，**滚动位移帧的 damage 并集不含位移露出区**——合成面持久保留，旧像素永久残留（平滑全程滚动 10/10 复现）→ 修复=滚动偏移变化帧视口 clip 层发**全区域 damage**（ClipRectLayer.FullAreaDamage → 光栅期 acc 预测全 clip 区域，滚动帧内容整体位移故全视口 damage≈实际变化区域），修后混合操作 8 轮 r1-r7 全部 0 残留（边缘环/x=20 列/顶带三通道）+ audit failed=0；r0 首次交互帧小残留被下一滚动帧清除（press/hover 帧缺口同族收敛观察）。**伴生**：SavePNG syncViewFlushIntoPixmap 覆盖 pixmap（go test 黑 vs go run 绿实证）→ 全库内存读帧三层穿透+失败证据帧数字指纹 JSON——禁图硬规落档（用户裁决） | 问题①：0 线→呈现面全宽 [24,1074) 行界+边框像素 220 满覆盖；问题④：thumb 187 行+拖拽三态功能实测 ✓；问题⑤：水平划 3 轮 left=0 全程（修复前 148 累积）；audit failed=0 | 渲染/嵌入线 | 🟩 ①④⑤+滑块拖拽+②③发射点对账全部收口（8 轮混合操作 r1-r7 全净实证）；遗留：首次交互帧小缺口（下一滚动帧自愈，同族收敛观察） |
 
 ## 5. 轮次记录（DEV_MODE 附录模板，每轮一条追加）
 
@@ -164,3 +165,77 @@
 - 阶段 1 遗留归位：dark/compact seed 派生归独立轮（主题引擎改动+§6 全量回归）；divider spec.json 遗留 performance 块随阶段 2 spec v2 重做处置。
 - 阶段 2 试点重认证（divider spec v2 + 真窗 Driver 接线）开工。
 - **状态图例换代（2026-11-21）**：`✅已签字` 退役——标绿 = 自动验收齐（spec v2 + `--audit` failed=0 + 数值指纹基线对账，零签字）；旧制全绿行改 `🟨旧制已绿`，按 DEV_MODE 重认证后改 `🟩`；Divider v2 试点按真况改 `🟡进行中`（真窗 1 例诚实红被 K1 阻塞）。`F0_SIGNOFF.md` 同批删除（签字单随签字制退役，缺口记账留本表 F0-6 备注）。
+- **golden PNG 快照清仓（2026-11-21）**：`examples/kit` 全部 45 张 showcase/hello 快照与 `_base` 基线删除（V1 无图片纪律落底；对账载体只剩数值指纹）。影响面：老窗 legacy `-auto-only` golden 对比缺基线=红（不静默重播种，已核实 f0-scope/icon 逻辑），该车道按 master plan §9 不重跑、重认证一律走 `--audit`；icon 窗一处未提交的 showcase_icon.png 工作区改动随删除一并消失。
+- **示例目录组成收口（2026-11-21）**：`examples/kit/<name>/` 只留应用/代码 + spec.json——20 个 README.md 与 divider 生成产物 audit_report.json 删除；divider 审计报告改临时目录落盘（stdout 仍全量打印）；KIT_WINDOW_STANDARD §3 落硬规（目录组成 + 图片禁令）。
+- **渲染线轮：文本行盒语义 + 字重链（2026-11-21，divider 三问题复盘触发的引擎洞修复）**
+  - **问题1（文本墨迹相对行盒偏上 8.7~9.4px，divider 骑线暴露；对照实验证明引擎级：纯 Center 文本/多行段落/divider 三摆法同值偏移）**：`ui/rendering` 行盒语义切 CSS/Flutter——①行高单源 `lineHeightFor`：显式乘数=fontSize×mult（旧 native×mult 双计字体自带行距，14pt/1.5714 由 21→16.8）、未设=字体原生（CSS normal，NewRenderText 默认 1.2→0）；②基线=行顶+半行距+ascent（旧=行顶+ascent，半行距上下均分，墨迹落行盒中心）；消费点一次切齐：单式 paint/runs paint/虚拟 paint/录制（虚拟+非虚拟+runs 三份旧公式副本全删）/drawTextWrapped/TextLayout 回退传 face；③增量路径行顶与直建逐位一致（patchIndex 旧 hshift 减法顺延在非精确行高下漂 1ulp，改累加；行高未变跳过保持击键 O(1)，G1 比值 0.69-1.35 门禁绿）；④HeightMap O(1) 乘法 vs 直建逐加的 1ulp 位级差按 1e-6px 容差断言（两近似皆合法，旧公式 21 精确整数偶然掩盖）。数值断言 5 例（text_line_metrics_test.go）。**ui/rendering 107 测试文件全绿。**
+  - **问题2（标题 fontWeight 500 渲染 ≡400 常规体；600/700 合成加粗发虚）**：字重解析机制（FontFamily.pick CSS 匹配）本已实现但系统扫描从不挂族——`loadFaceFromCandidates` 改按族名收集同族字重档装族（DejaVu Bold/Noto CJK Medium·Bold·Black 收入链），三平台候选表补字重档（Linux 全、Windows/macOS 独立档文件收，集合内多字重按 index 枚举待后续，原因已记）；解析成本实测全档 <6ms（首帧预算内）。黄金值集成测试 2 例（system_family_test.go）：700→DejaVu 真切（Embolden=false、advance 变）、500→Noto CJK Medium 真切（WeightClass 断言；CJK 等宽字 advance 不随字重变，advance 判定不适用已修正）。
+  - **门禁补强**：断言集 v2 新增 `inkBand` 原语（锚矩形逐行墨迹占比→带中心 vs 矩形中心，扫描线判形无绝对坐标）——divider spec 加骑线居中用例（headless 无帧诚实 Skip）；API 表加"滚动可达+视口内可见"真窗用例（旧断言全树文本不看可见性，表在 y=3270 用户经 K1 滚不到）；spec 台账清理（golden 签字行、fixtures.go 路径）。
+  - **诚实复盘（三缺口进 Step 9 试点复盘候选）**：①断言面停在 resolve 层 fact 不落到墨迹（垂直居中漏）；②字重只断言数字不断言笔画（500≡400 绿着过）；③全树可达断言不看用户可见性（API 表绿着不可达）。共性=只有逻辑指标绿=假绿，规则候选："每个 fact 断言配一条画面证据链断言"（待用户裁决进注册表）。
+  - **回归留痕**：ui/rendering 全包 107 文件绿；ui/kit 全包绿；render/text **逐文件 123/123 全绿**（zz_b1_vf 长跑双测单独验证 PASS：286s+233s，首跑 FAIL 为 1800s 预算不够非断言红）；发现**存量顺序脆弱测试 2 例**（`TestFontFileSharedAcrossCacheKeys`/`TestPurgeFontSourceCacheKeepsHandedOutMappings`：全局 fontFileTable 假设干净态，HEAD 全量跑即红=13 条目，本轮族源驻留 13→18，advance_cache_test 的 LoadDefaultFace 装族后每调多开 Bold 档=产品语义正确，测试卫生归 render/text 测试线另轮处理）；divider/typography/icon `-spec-auto` headless 车道全绿；divider 真窗 `--audit` 单窗验收（当前桌面一轮一窗标准关闭×3）failed=2 同根 K1（DIV-S-h4 滚轮通道 + DIV-S-t5 inkBand 黑帧无墨），API 表滚动可达用例过（ScrollToRect 编程滚动通道正常）；divider#2 行盒高 57.1=16×2+25.14 实测（CSS 行高语义真窗生效）。**存量顺序脆弱测试 2 例已如实记账，不在本轮修（render/text 测试线另轮）。**
+  - 未做（如实标注）：K1 渲染洞仍红（渲染/嵌入线，§4.5，静置黑帧新证据已记，下一轮修）；指纹基线自动生成（Step 8.5 工单）未建，全量回归走 `-spec-auto` headless 车道；dark/compact seed 独立轮；存量顺序脆弱测试另轮修。
+
+### K1 轮：呈现通道洞修复（渲染/嵌入线，2026-11-21 深夜）
+- **复现（隔离嵌套环境，llvmpipe/Vulkan，按桌面安全红线迁出真桌面）**：三症状中②③稳定复现——静置窗 RetainedSnapshot 全黑（均亮度 25/非黑采样 0）vs 同帧链滚动后快照 246.6（对照组）；症状①（首帧 presents=0 竞态）嵌套未复现。
+- **根因**：RetainedSnapshot 在交换链当前 buffer 上做 damage 驱动回放；packet 被 live 帧消费为 clean、无 FrameDamage → P2 gate 空并集激活 → 全层 cull → 画空。多缓冲下快照 acquire 到从未画过的 buffer 加剧。
+- **修复**：①快照合成前 `MarkFullRedraw` 播种全幅 damage（gate 失活→全量合成；BeginFrame 重置保证帧内自洽）；②快照通道改全矢量重放 `CompositeFramePacketTexturedFullVector`（新增导出变体，`forceVector` 参数化 `allNoCache`）——GPU 纹理 blit→pixmap 回读管线不通是独立洞（blits=31 像素全白实证），快照证据通道正确性优先走矢量，直拍纹理通道另轮。
+- **伴生修复**：`evalColorDelta` 隐式默认上限 2.0 误杀 MinDelta-only 断言（DIV-S-h4 got 9.853>2.0），上限改仅显式生效；现有 max_delta 用例全部显式传值不受影响。
+- **验证**：嵌套 3 连跑静置快照非白 2935/墨行 72（范围 y=27..783）、逐字节稳定；**divider 真窗 `--audit` failed=0 全绿**（27 用例：骑线 inkBand/滚轮往返/API 表可达全过）——Divider v2 试点真窗车道回绿；ui/scene、ui/embedder、uitest 全包绿；divider `-spec-auto` 绿。
+- **回归留痕**：render 包发现 5 例存量红（AAProbe_CircleDiag/F14_EffectSurface/BackdropLayer×3），HEAD worktree 同名同红实证=存量，本轮未触碰 render 包源码，记账归 render 线；ui/rendering/ui/kit 深夜轮次后复跑绿。
+- **坑与教训**：①快照回放表面"无上一帧可保留"——damage 驱动合成必须按表面语义选模式（持久面=切片重刷，一次性面=全量合成），force 通道已有 MarkFullRedraw 播种先例；②帧差类断言（colorDelta 恒 0 差）对黑帧不设防，绝对像素断言（inkBand）才是黑帧哨兵——门禁设计要配对使用；③本轮二连"黑帧假设→内容假设→blit 回读假设"全部靠数字证据逐轮收敛，无一步猜测修。
+- **未做（如实标注）**：①排帧链饿死竞态（真桌面偶发，嵌套未复现，留观察，L0 门禁在）；GPU blit→pixmap 回读管线（快照已绕过）；render 包 5 例存量红（HEAD 同红，归 render 线另轮）。
+- **提交**：等负责人指令（本轮改动：ui/embedder/pipeline_app.go、ui/scene/textured.go、uitest/specprobe/assert_v2.go + 前一轮文本行盒/字重链全量改动）。
+
+### 三问题轮：表格线条修复 + 呈现面残影坐实 + 禁图硬规（2026-11-21 深夜二）
+- **用户报障三症状**：①API 表色块无线条；②连续拖拽滚动时内容最外边线残留；③滚到中部再滚回顶部偶发文本残留。
+- **违规纠正（用户裁决，先行落档）**：诊断过程产生 PNG 探针图违反 V1——AGENTS/KIT_WINDOW_STANDARD 禁图硬规补强（验收/诊断/调试/探针/证据帧全部禁图，一张不许产生），审计机器同步去图片化：SnapshotImage 内存读帧三层穿透（embedder.RetainedSnapshotImage→application→kit，回放闭包抽 replayComposite 共享）、失败证据帧改数字指纹 JSON（dims/mean_rgb/带墨量）、captureFrame 去临时 PNG；全部探针 PNG 已删。
+- **问题1修（L3 对齐）**：decor.go:213/icon_card_render.go:57 描边未内缩半线宽+未像素对齐（DPR+GPU 路径把 1px 线稀释到不可见）——新增 `rendering.StrokeRectBorder`（CSS border-box 内缩+四边物理网格对齐），桌面数字读回 0 线→6 横+4 竖。
+- **问题2/3坐实（未修）**：合成面数字读回穿透 API（CompositeSurfaceImage 四层）+ 真实拖拽模拟双通道对账——逻辑层全程干净 vs 呈现面残留（顶部 48px 灰竖条 x=20 与层纹理 record bounds (-2,-2) 外扩吻合；右缘 763px 全高恒定）。根因层=层纹理外扩 blit 对齐+damage 发射对账（icon 2026-11-20 同类洞的合成面残留），另轮做发射点逐一对账。
+- **伴生修复**：SavePNG syncViewFlushIntoPixmap 用 GPU 面覆盖 pixmap 矢量内容（go test 黑 vs go run 绿同机实证）——内存读帧绕开；`TestRenderText_WeightKeepsAdvance` 按 V9 改双分支语义（装族后 700 选真切 Bold，advance 按真切度量）。
+- **验证**：divider 真窗 audit failed=0（终态复跑）；ui/kit、ui/rendering 全包（107+文件）、ui/scene、ui/embedder、uitest、render/text 逐文件 123/123；render 包 5 例存量红（HEAD 同红，记账）；3 例 perf 抖动单独复跑全绿。
+- **未做（如实标注）**：问题②③发射点对账（另轮）；render 包存量红；排帧链饿死竞态留观察。
+- **提交**：等负责人指令（累计改动：文本行盒/字重链/呈现通道/禁图机器/表格描边 + 文档五份 + 快照 README 清仓 66 删除）。
+
+### 边框残留轮（2026-11-21 深夜五，用户一句澄清终结三报障）
+- **用户澄清**："贴窗口边的边框残留"的触发操作=**按住内容左右划动**——不是垂直滚动/拖拽，是水平拖拽。
+- **复现与根因（一轮锁定）**：垂直视口的 SetScrollOffset 对 X 只钳下限无上限——水平 pan 的 dx 直接驱动 scrollX，内容整列被拖出视口（左缘暴露内容/边框），拖回后 damage 缺口残留累积（左缘墨迹逐轮变深 206→141→97，实测 148px）。antd 网页语义：垂直滚动容器水平拖不滚动。
+- **修复**：垂直视口 scrollX 恒 0（Flutter 垂直 ScrollView 语义）。实证：左右划 3 轮左缘全程 0 非白（修复前 148 累积）；混合操作（滚轮+拖拽）边缘环 0 非白；audit failed=0。
+- **连带收口**：问题②③（顶部/边线残留）主体随本修消失（此前观察到的 x=20 线/顶部带残影与水平拖出同源——内容列被水平拖出时左缘暴露的正是这些），留观察。
+- **教训**：用户的操作复现描述比探针穷举更值钱——"左右划动"一句话就把三轮没定位的触发条件锁死了；探针穷举错操作序列时永远复现不了。
+- **回归**：五包绿（rendering perf 抖动单独复跑绿）+ audit failed=0 复跑确认。
+- **未做（如实标注）**：render 包 5 例存量红；排帧链饿死竞态留观察；指纹基线自动生成（Step 8.5）。
+- **提交**：等负责人指令（累计改动清单见 K2 行）。
+
+### 表格双线轮（2026-11-21 深夜七，border-collapse 语义）
+- **用户报障**：相邻两行的边框在行界叠成两条线（上行底边框+下行顶边框各画一根）。
+- **根因**：每格 DecoratedBox 各画四边框 + RowSpacing(0) 相邻紧贴 → 行界两根 1px 线相邻叠放（CSS 表格默认 collapse，我们缺这个语义）。
+- **修复**：`DecorSpec.NoSides`（逐边跳过，零值=四边全画不影响存量）+ `rendering.FillBorderBands`（直角边框逐边填充带、物理像素对齐，圆角保留描边路径）+ doc.go tableRow 按 border-collapse 摆边（每格上+左、末行补下、末列补右）。
+- **实证**：呈现面 13 条行界线、每界恰好 1 条 1px 线、值 220-221 满覆盖、27px 等距。
+- **回归**：五包绿（rendering perf 抖动单独复跑绿）+ audit failed=0。
+- **提交**：等负责人指令。
+
+### 发射点对账轮（2026-11-21 深夜六，残影家族系统性修复）
+- **机制收敛**：三份独立报障（贴边残留/x=20 线/顶部文字半截）统一根因=滚动以 transform 表达、内容录制不重录，**滚动位移帧的 damage 并集不含位移露出区**——合成面持久保留，旧像素永久残留（平滑全程滚动 10/10 稳定复现）。
+- **修复（Flutter scroll 语义）**：滚动偏移变化帧，视口 clip 层发**全区域 damage**（ClipRectLayer.FullAreaDamage → 光栅期 acc 预测全 clip 区域）——滚动帧内容整体位移，全视口 damage≈实际变化区域，代价≈零。
+- **实证**：混合操作 8 轮（滚轮全程+左右划+滚回顶）r1-r7 全部 0 残留（边缘环/x=20 列/顶带三通道）；r0 首次交互帧小残留被下一滚动帧清除（press/hover 帧缺口同族，量级收敛，观察）；audit failed=0。
+- **回归**：五包绿（rendering 的 caret 性能门禁为并行包负载敏感型——`-p 1` 与单测 4/4 绿，按 DEV_MODE flake 治理记录放行）。
+- **未做**：press/hover 帧的残留缺口收敛观察；滚轮平滑动画（功能项待立项）；render 包 5 例存量红。
+- **提交**：等负责人指令。
+
+### 表格线+滚动条轮（2026-11-21 深夜四，用户逐条验收驱动）
+- **用户反馈链**：滑块可见 ✓ 但不能拖 ✗；表格线仍没有 ✗。
+- **问题1真根因（三重叠加，前两轮各修了一层）**：(a) 描边未内缩未对齐（上轮修的对齐方向还反了——路径压整数格=半覆盖 238）；(b) **DecorSpec 收缩**（本轮新发现：布局树实测 DecoratedBox clip 宽 28.1 vs cell 180——SizedBox 的 FixedWidth 只约束自身不传 child，decor 缩成文本宽小块，"色块加深"就是这些小块）；(c) **滚动偏移分数糊化**（scroll 2585.03 的分数余量把对齐描边整体挪 0.03px）。三修齐发：StrokeRectBorder 绝对坐标物理对齐 + DecorSpec.FixedW/FixedH（Flutter Container tight 语义）+ 光栅期纯平移 snapTranslateX/Y（Flutter snapOffsetToPixel，仅纯平移）。终态实证：呈现面全宽行界 [24,1074) + 边框像素 220≈217 满覆盖。
+- **问题4续（滑块拖拽实现）**：Scrollable.handleScrollbarDrag——Down 命中滚动条带（视口右缘 10px）绕过内容 pan 竞技场、Move 按 thumb 比例映射 scrollY、轨道点击滑块中心跳转；功能实测拖滑块 512.9 / 拖回 0.0 / 点击跳 1292.5。
+- **教训**：①"修好了"必须用**呈现面通道**（CompositeSurfaceImage）验证而非逻辑重放——两通道本轮多次结论相左；②表格线问题查了三轮才见真根因（描边对齐方向→decor 收缩→滚动糊化），每轮数字证据都真实但都只剥开一层——多层叠加缺陷需要逐层剥而不是一轮定论；③用户逐条验收反馈是最有效的定位输入（滑块可见与否一句话就区分了两轮修复）。
+- **未做（如实标注）**：②③残影发射点对账；render 包 5 例存量红；排帧链饿死竞态留观察。
+- **提交**：等负责人指令。
+
+### 四问题轮：表格线定案 + 滚动条滑块修复 + 残影触发条件锁定（2026-11-21 深夜三）
+- **用户澄清复现口径**：②"内容边线"=最贴近窗口的边线；滚动方式=滚轮/按住内容拖；新报④滚动条滑块在窗口里没显示。
+- **验证通道纠偏（方法论教训）**：此前"修好"的验证走 SnapshotImage（全矢量重放），用户看的是呈现面（合成面）——两通道自此全部双跑对账，呈现面读回（CompositeSurfaceImage）才是用户所见真相源。
+- **问题1定案（修复成立）**：逐行灰占比 profile——12 条等距横线（27px 步进：77/104/131/…/377）+4 竖线全在位；最初"6 条"是检测器口径（desc 文字干扰）。待用户重跑窗口肉眼确认。
+- **问题4修（滚动条滑块不显示，双根因）**：①retained 包构建路径 viewport.Paint 从不执行（结构化节点只录内容子树）→滚动条画不进任何录制；②key=0 图片层缺 phase1 damage 预测→gate 活跃时滑块区域被裁掉。修复=viewport 分支加滚动条 overlay 层（viewport 坐标系、scroll transform 外、clip 内、CacheKey=0 全矢量重放——thumb 随 scrollY 每帧变，纹理缓存必然陈旧，6×800px ops 重放零成本）+ textured.go 补 key=0/noCache 层 phase1 bounds 预测。实证：呈现面轨道 605 行+滑块 187 行（y=[4,190]→中部 y=[133,319] 几何正确），双通道一致；scene/rendering 全包绿。
+- **问题2/3残影触发条件锁定（未修）**：仅指针流 0、仅滚动 0、**指针+滚动交织 7~800 行**（x=20-21 灰竖线+顶部带，量随序列=用户"偶发"）。机制链：hover/press 触发层重录→重录纹理 record bounds (-2,-2) 外扩→blit 错位→合成面残留→damage 不覆盖。发射点逐一对账另轮。
+- **附带发现**：滚动条滑块不可拖（paint-only，缺失功能，用户用滚轮/内容拖不受影响，待立项）；`StrokeRectBorder`/滚动条层改动全过回归（kit/rendering/scene/embedder/uitest 绿+audit failed=0）。
+- **未做（如实标注）**：②③发射点对账修复；滚动条拖拽交互；render 包 6 例存量红（HEAD worktree 同名同红逐例实证）。
+- **提交**：等负责人指令。
