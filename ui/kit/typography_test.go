@@ -182,9 +182,11 @@ func TestTypography_PRD_12_ControlledExpanded(t *testing.T) {
 		OnExpand:    func(v bool) { events = append(events, v) },
 	}
 	inst, _ := BuildTypography(typoCtx(), p)
-	inst.ToggleExpand() // controlled: mirrors value, reports the same value
-	if len(events) != 1 || events[0] != false {
-		t.Fatalf("controlled toggle reported %v", events)
+	// antd onExpand info.expanded 语义：受控点击回调携带点击后的目标态
+	// （ellipsis-controlled demo: setExpanded(info.expanded)）。
+	inst.ToggleExpand()
+	if len(events) != 1 || events[0] != true {
+		t.Fatalf("controlled toggle reported %v, want target true", events)
 	}
 	inst.SetExpanded(true)
 	if len(events) != 2 || events[1] != true || !inst.Expanded() {

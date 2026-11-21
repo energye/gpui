@@ -660,6 +660,15 @@ func (w *Window) Closed() bool {
 
 // ---- window controls (delegate to application.Window) ----
 
+// Clipboard returns the platform clipboard capability (host wiring for
+// copyable components——组件层不依赖 Window，宿主组合层接线剪贴板末端).
+func (w *Window) Clipboard() platform.Clipboard {
+	if w == nil || w.aw == nil {
+		return nil
+	}
+	return w.aw.Clipboard()
+}
+
 // SetTitle updates the window title.
 func (w *Window) SetTitle(title string) {
 	if w != nil && w.aw != nil {

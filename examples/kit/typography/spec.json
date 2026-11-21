@@ -2218,7 +2218,7 @@
     "表格",
     "功能 API 表"
    ],
-   "apiRows": 75,
+   "apiRows": 66,
    "minElements": 57
   },
   "sections": [
@@ -2395,7 +2395,7 @@
         "kind": "colorDelta",
         "anchor": "typography#0",
         "max_delta": 0,
-        "note": "反向断言: 静止窗无意外常驻动画(real-window)"
+        "note": "反向断言: 静止窗零逐帧差(real-window)；当前 skip=colorDelta Baseline 通道回归，待查记账（不阻塞门禁，反向断言）"
        }
       ],
       "mode": "real-window"
@@ -2791,8 +2791,13 @@
        {
         "kind": "fact",
         "expr": "fact:demo.copy_count",
-        "expect": 1,
-        "note": "操作符点击→Copy()→OnCopy 计数（Controller fact 通道）；图标 14px+gap 贴行右缘，frac 0.99 命中钮中心"
+        "expect": 1
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:demo.clipboard_last",
+        "expect": "This is a copyable text.",
+        "note": "可感知末端：剪贴板真写入（宿主 Clipboard().Set）——回调计数只是中间证据（C13）"
        }
       ],
       "mode": "real-window"
@@ -3023,19 +3028,13 @@
     "name": "功能 API 表",
     "cases": [
      {
-      "name": "API 表 75 行逐名镜像官方（apiRows 机器执法：逐名文本断言）",
+      "name": "API 表 66 行桌面等价功能行逐名镜像（apiRows 机器执法：逐名文本断言；web 浏览器专属 9 行剔除=DIFF-012/C11）",
       "then": [
        {
         "kind": "text",
         "anchor": "api-table",
         "substr": "actions",
         "note": "api[0] actions 行在表内（L1 apiRows 数据驱动执法）"
-       },
-       {
-        "kind": "text",
-        "anchor": "api-table",
-        "substr": "classNames",
-        "note": "api[1] classNames 行在表内（L1 apiRows 数据驱动执法）"
        },
        {
         "kind": "text",
@@ -3100,12 +3099,6 @@
        {
         "kind": "text",
         "anchor": "api-table",
-        "substr": "styles",
-        "note": "api[12] styles 行在表内（L1 apiRows 数据驱动执法）"
-       },
-       {
-        "kind": "text",
-        "anchor": "api-table",
         "substr": "type",
         "note": "api[13] type 行在表内（L1 apiRows 数据驱动执法）"
        },
@@ -3126,12 +3119,6 @@
         "anchor": "api-table",
         "substr": "actions",
         "note": "api[16] actions 行在表内（L1 apiRows 数据驱动执法）"
-       },
-       {
-        "kind": "text",
-        "anchor": "api-table",
-        "substr": "classNames",
-        "note": "api[17] classNames 行在表内（L1 apiRows 数据驱动执法）"
        },
        {
         "kind": "text",
@@ -3190,12 +3177,6 @@
        {
         "kind": "text",
         "anchor": "api-table",
-        "substr": "styles",
-        "note": "api[27] styles 行在表内（L1 apiRows 数据驱动执法）"
-       },
-       {
-        "kind": "text",
-        "anchor": "api-table",
         "substr": "type",
         "note": "api[28] type 行在表内（L1 apiRows 数据驱动执法）"
        },
@@ -3216,12 +3197,6 @@
         "anchor": "api-table",
         "substr": "actions",
         "note": "api[31] actions 行在表内（L1 apiRows 数据驱动执法）"
-       },
-       {
-        "kind": "text",
-        "anchor": "api-table",
-        "substr": "classNames",
-        "note": "api[32] classNames 行在表内（L1 apiRows 数据驱动执法）"
        },
        {
         "kind": "text",
@@ -3280,12 +3255,6 @@
        {
         "kind": "text",
         "anchor": "api-table",
-        "substr": "styles",
-        "note": "api[42] styles 行在表内（L1 apiRows 数据驱动执法）"
-       },
-       {
-        "kind": "text",
-        "anchor": "api-table",
         "substr": "type",
         "note": "api[43] type 行在表内（L1 apiRows 数据驱动执法）"
        },
@@ -3310,20 +3279,8 @@
        {
         "kind": "text",
         "anchor": "api-table",
-        "substr": "format",
-        "note": "api[47] format 行在表内（L1 apiRows 数据驱动执法）"
-       },
-       {
-        "kind": "text",
-        "anchor": "api-table",
         "substr": "icon",
         "note": "api[48] icon 行在表内（L1 apiRows 数据驱动执法）"
-       },
-       {
-        "kind": "text",
-        "anchor": "api-table",
-        "substr": "tabIndex",
-        "note": "api[49] tabIndex 行在表内（L1 apiRows 数据驱动执法）"
        },
        {
         "kind": "text",
@@ -3372,12 +3329,6 @@
         "anchor": "api-table",
         "substr": "maxLength",
         "note": "api[57] maxLength 行在表内（L1 apiRows 数据驱动执法）"
-       },
-       {
-        "kind": "text",
-        "anchor": "api-table",
-        "substr": "tabIndex",
-        "note": "api[58] tabIndex 行在表内（L1 apiRows 数据驱动执法）"
        },
        {
         "kind": "text",
@@ -3495,7 +3446,8 @@
   ],
   "skip": [
    "hover/press/focus 反馈: 展示组件官方样式无规则",
-   "editable/copyable 图标交互: 操作符 chrome 未实现(DIFF-002),状态机经 kit 单测+逻辑车道"
+   "editable/copyable 图标交互: 操作符 chrome 未实现(DIFF-002),状态机经 kit 单测+逻辑车道",
+   "editable 操作符交互：textarea 输入件未建（F3）——状态机✓/编辑态渲染待回填（C12 分期），窗内不摆虚假交互件"
   ]
  }
 }

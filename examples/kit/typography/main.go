@@ -100,10 +100,13 @@ var (
 var typoCtlExpanded = false
 
 // 真窗交互证据（audit fact 通道）：操作符/链接点击计数由回调写入，
-// realController.Facts() 透出给断言层。
+// realController.Facts() 透出给断言层。demoWin 为宿主接线句柄
+// （剪贴板末端写入——组件层不依赖 Window，宿主组合层接线）。
 var (
-	demoCopyCount int
-	demoLinkCount int
+	demoCopyCount     int
+	demoLinkCount     int
+	demoClipboardLast string
+	demoWin           *kit.Window
 )
 
 // typographyFixtures lists every rendered instance in build order
@@ -253,7 +256,17 @@ func tpTitleEditable(level int, s string) kit.TypographyProps {
 
 func tpParaCopyable(s string) kit.TypographyProps {
 	p := tpPara(s)
-	p.Copyable = kit.TypographyCopyable{On: true, OnCopy: func(string) { demoCopyCount++ }}
+	p.Copyable = kit.TypographyCopyable{On: true, OnCopy: func(text string) {
+		demoCopyCount++
+		// 可感知末端（C13）：宿主剪贴板真写入
+		if demoWin != nil {
+			if cb := demoWin.Clipboard(); cb != nil {
+				if err := cb.Set("text/plain", text); err == nil {
+					demoClipboardLast = text
+				}
+			}
+		}
+	}}
 	return p
 }
 func tpParaCopyText(s, payload string) kit.TypographyProps {
@@ -387,6 +400,7 @@ type realController struct{ win *kit.Window }
 func (c realController) Facts() map[string]any {
 	out := namespacedFacts(theme.DefaultTokens())
 	out["demo.copy_count"] = float64(demoCopyCount)
+	out["demo.clipboard_last"] = demoClipboardLast
 	out["demo.link_count"] = float64(demoLinkCount)
 	if typoCtlExpanded {
 		out["demo.ctl_expanded"] = 1.0
@@ -471,7 +485,7 @@ func instanceColumn(card string) kit.Widget {
 	for _, f := range fx {
 		items = append(items, kit.TrackedRect(f.ID, kit.Typography(f.Props)))
 	}
-	return kit.ColumnSpacing(10, items...)
+	return kit.ColumnSpacing(12, items...)
 }
 
 // ---- 入口 ----
@@ -538,6 +552,8 @@ func main() {
 		fmt.Fprintln(os.Stderr, "typography: window:", err)
 		os.Exit(1)
 	}
+
+	demoWin = win // 宿主接线句柄（剪贴板末端）
 
 	if os.Getenv("GPUI_PROBE") == "1" {
 		go func() {

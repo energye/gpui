@@ -72,9 +72,11 @@ func buildTypographyRoot(in *TypographyInstance, disabled bool, p TypographyProp
 	if p.Copyable.On && !disabled {
 		ops = append(ops, newTypoIconButton(in, p, res, "copy", func() { in.Copy() }))
 	}
-	if p.Editable.On && !disabled {
-		ops = append(ops, newTypoIconButton(in, p, res, "edit", func() { in.StartEditing() }))
-	}
+	// edit 操作符待回填（C12 分期）：编辑态渲染依赖 textarea 输入件（F3
+	// 未建）——点了编辑框不出现=虚假交互，输入件回补后按 spec 开放。
+	// if p.Editable.On && !disabled {
+	// 	ops = append(ops, newTypoIconButton(in, p, res, "edit", func() { in.StartEditing() }))
+	// }
 	if p.Ellipsis.On && p.Ellipsis.Expandable {
 		ops = append(ops, newTypoExpandButton(in, p, res))
 	}

@@ -10,13 +10,15 @@ package main
 
 import "github.com/energye/gpui/examples/internal/doc"
 
-// typographyAPITable mirrors antd 6.5.1 官方 API 全表逐行（75 行 =
+// typographyAPITable 渲染 antd 6.5.1 官方 API 的**桌面等价形态**功能行
+// （官方 75 行镜像在 spec.api 保留对账；web 浏览器专属行剔除：classNames/
+// styles=CSS 钩子 DIFF-012、tabIndex=DOM 焦点、format=剪贴板 MIME 枚举，
+// C11 裁决）。[前缀] 标注所属分节（官方子表）。
 // official.json api 数，机器提取于 components/typography/index.zh-CN.md，
 // audit L1 apiRows 断言数据源；[前缀] 标注所属分节（官方子表）。
 func typographyAPITable() []doc.APIRow {
 	return []doc.APIRow{
 		{Name: "actions", Type: "actions", Default: "-", Desc: "[Text] 配置操作栏"},
-		{Name: "classNames", Type: "Record | (info: { props })=> Record", Default: "-", Desc: "[Text] 用于自定义组件内部各语义化结构的 class，支持对象或函数"},
 		{Name: "code", Type: "boolean", Default: "false", Desc: "[Text] 添加代码样式"},
 		{Name: "copyable", Type: "boolean | copyable", Default: "false", Desc: "[Text] 是否可拷贝，为对象时可进行各种自定义"},
 		{Name: "delete", Type: "boolean", Default: "false", Desc: "[Text] 添加删除线样式"},
@@ -27,12 +29,10 @@ func typographyAPITable() []doc.APIRow {
 		{Name: "keyboard", Type: "boolean", Default: "false", Desc: "[Text] 添加键盘样式"},
 		{Name: "mark", Type: "boolean", Default: "false", Desc: "[Text] 添加标记样式"},
 		{Name: "strong", Type: "boolean", Default: "false", Desc: "[Text] 是否加粗"},
-		{Name: "styles", Type: "Record | (info: { props })=> Record", Default: "-", Desc: "[Text] 用于自定义组件内部各语义化结构的行内 style，支持对象或函数"},
 		{Name: "type", Type: "`secondary` | `success` | `warning` | `danger`", Default: "-", Desc: "[Text] 文本类型"},
 		{Name: "underline", Type: "boolean", Default: "false", Desc: "[Text] 添加下划线样式"},
 		{Name: "onClick", Type: "(event) => void", Default: "-", Desc: "[Text] 点击 Text 时的回调"},
 		{Name: "actions", Type: "actions", Default: "-", Desc: "[Title] 配置操作栏"},
-		{Name: "classNames", Type: "Record | (info: { props })=> Record", Default: "-", Desc: "[Title] 用于自定义组件内部各语义化结构的 class，支持对象或函数"},
 		{Name: "code", Type: "boolean", Default: "false", Desc: "[Title] 添加代码样式"},
 		{Name: "copyable", Type: "boolean | copyable", Default: "false", Desc: "[Title] 是否可拷贝，为对象时可进行各种自定义"},
 		{Name: "delete", Type: "boolean", Default: "false", Desc: "[Title] 添加删除线样式"},
@@ -42,12 +42,10 @@ func typographyAPITable() []doc.APIRow {
 		{Name: "italic", Type: "boolean", Default: "false", Desc: "[Title] 是否斜体"},
 		{Name: "level", Type: "number: 1, 2, 3, 4, 5", Default: "1", Desc: "[Title] 重要程度，相当于 `h1`、`h2`、`h3`、`h4`、`h5`"},
 		{Name: "mark", Type: "boolean", Default: "false", Desc: "[Title] 添加标记样式"},
-		{Name: "styles", Type: "Record | (info: { props })=> Record", Default: "-", Desc: "[Title] 用于自定义组件内部各语义化结构的行内 style，支持对象或函数"},
 		{Name: "type", Type: "`secondary` | `success` | `warning` | `danger`", Default: "-", Desc: "[Title] 文本类型"},
 		{Name: "underline", Type: "boolean", Default: "false", Desc: "[Title] 添加下划线样式"},
 		{Name: "onClick", Type: "(event) => void", Default: "-", Desc: "[Title] 点击 Title 时的回调"},
 		{Name: "actions", Type: "actions", Default: "-", Desc: "[Paragraph] 配置操作栏"},
-		{Name: "classNames", Type: "Record | (info: { props })=> Record", Default: "-", Desc: "[Paragraph] 用于自定义组件内部各语义化结构的 class，支持对象或函数"},
 		{Name: "code", Type: "boolean", Default: "false", Desc: "[Paragraph] 添加代码样式"},
 		{Name: "copyable", Type: "boolean | copyable", Default: "false", Desc: "[Paragraph] 是否可拷贝，为对象时可进行各种自定义"},
 		{Name: "delete", Type: "boolean", Default: "false", Desc: "[Paragraph] 添加删除线样式"},
@@ -57,14 +55,11 @@ func typographyAPITable() []doc.APIRow {
 		{Name: "italic", Type: "boolean", Default: "false", Desc: "[Paragraph] 是否斜体"},
 		{Name: "mark", Type: "boolean", Default: "false", Desc: "[Paragraph] 添加标记样式"},
 		{Name: "strong", Type: "boolean", Default: "false", Desc: "[Paragraph] 是否加粗"},
-		{Name: "styles", Type: "Record | (info: { props })=> Record", Default: "-", Desc: "[Paragraph] 用于自定义组件内部各语义化结构的行内 style，支持对象或函数"},
 		{Name: "type", Type: "`secondary` | `success` | `warning` | `danger`", Default: "-", Desc: "[Paragraph] 文本类型"},
 		{Name: "underline", Type: "boolean", Default: "false", Desc: "[Paragraph] 添加下划线样式"},
 		{Name: "onClick", Type: "(event) => void", Default: "-", Desc: "[Paragraph] 点击 Paragraph 时的回调"},
 		{Name: "placement", Type: "`start` | `end`", Default: "`end`", Desc: "[actions 配置] 设置操作栏相对于文本的位置"},
-		{Name: "format", Type: "'text/plain' | 'text/html'", Default: "-", Desc: "[copyable 配置] 剪切板数据的 Mime Type"},
 		{Name: "icon", Type: "\\[ReactNode, ReactNode]", Default: "-", Desc: "[copyable 配置] 自定义拷贝图标：\\[默认图标, 拷贝后的图标]"},
-		{Name: "tabIndex", Type: "number", Default: "0", Desc: "[copyable 配置] 自定义复制按钮的 tabIndex"},
 		{Name: "text", Type: "string", Default: "-", Desc: "[copyable 配置] 拷贝到剪切板里的文本"},
 		{Name: "tooltips", Type: "\\[ReactNode, ReactNode]", Default: "\\[`复制`, `复制成功`]", Desc: "[copyable 配置] 自定义提示文案，为 false 时隐藏文案"},
 		{Name: "onCopy", Type: "function", Default: "-", Desc: "[copyable 配置] 拷贝成功的回调函数"},
@@ -73,7 +68,6 @@ func typographyAPITable() []doc.APIRow {
 		{Name: "enterIcon", Type: "ReactNode", Default: "``", Desc: "[editable 配置] 在编辑段中自定义'enter'图标（传递'null'将删除图标）"},
 		{Name: "icon", Type: "ReactNode", Default: "&lt;EditOutlined />", Desc: "[editable 配置] 自定义编辑图标"},
 		{Name: "maxLength", Type: "number", Default: "-", Desc: "[editable 配置] 编辑中文本域最大长度"},
-		{Name: "tabIndex", Type: "number", Default: "0", Desc: "[editable 配置] 自定义编辑按钮的 tabIndex"},
 		{Name: "text", Type: "string", Default: "-", Desc: "[editable 配置] 显式地指定编辑文案，为空时将隐式地使用 children"},
 		{Name: "tooltip", Type: "ReactNode", Default: "`编辑`", Desc: "[editable 配置] 自定义提示文本，为 false 时关闭"},
 		{Name: "triggerType", Type: "Array&lt;`icon`|`text`>", Default: "\\[`icon`]", Desc: "[editable 配置] 编辑模式触发器类型，图标、文本或者两者都设置（不设置图标作为触发器时它会隐藏）"},

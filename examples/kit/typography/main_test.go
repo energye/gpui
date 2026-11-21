@@ -109,8 +109,8 @@ func docSections() []string {
 // apiRows 数据源一致性）。
 func TestTypographyAPITableRows(t *testing.T) {
 	rows := typographyAPITable()
-	if len(rows) != 75 {
-		t.Fatalf("api rows = %d, want 75 (official.json api 数)", len(rows))
+	if len(rows) != 66 {
+		t.Fatalf("api rows = %d, want 66 (桌面等价功能行; 官方 75 镜像在 spec.api 对账)", len(rows))
 	}
 	for i, r := range rows {
 		if r.Name == "" || r.Desc == "" {
