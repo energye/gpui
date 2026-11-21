@@ -155,3 +155,12 @@
 | theme | `ui/theme`（tokens.go） | Tokens +`ColorShadow` +`ColorPrimaryBorderHover` 字段 | 官方 map token 补全（阴影派生源/暗色 primaryBgHover 源） |
 | theme | `ui/theme`（tokens.go） | `DefaultTokens()` 硬编码字面量→算法派生（行为修订） | 单一实现收敛；全字段对官方 node 提取值 130/130 匹配；修正三处存量转录误差：colorSplit rgba(0,0,0,0.06)→rgba(5,5,5,0.06)（util/getAlphaColor 反解混合）、colorErrorBorder #ffa39e→#ffccc7（官方 errorColors[3]）、boxShadow 改官方多行原文格式；渲染像素零漂移（divider/typography fp Δ=0） |
 | theme | `ui/theme`（testdata/） | tokens_{default,dark,compact,dark_compact}.json + seed.json | node 跑真实 antd 6.5.1 包提取（scripts/browserbase/extract_tokens.mjs，styletruth token 层首实例）；黄金值测试 algorithm_test.go 逐字段对账 |
+
+## 2026-11-22 修订（官方对账工具通用化轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| scripts | `scripts/spectools`（styletruth.go 新） | `styletruth` 子命令（--tokens / --component [--theme/--demos/--profile/--width/--selector/--out]） | DEV_MODE §6.8 官方真值提取编排入口；token 层+DOM 计算样式读数层；产物落 testdata/official_dom_<theme>.json |
+| scripts | `scripts/browserbase`（bundle_demo.mjs/read_demo.mjs 新） | 通用打包器（官方 index.md demo 目录解析+四主题）+ 通用读数器（generic 55 项 computed style+伪元素+结构树 / divider 旧契约+card 字段）+ chromium 缓存回退 | 任意组件官方侧数字真值；divider 专用版退役（bundle_divider/entry_divider/read_divider git rm） |
+| kit示例 | `examples/kit/divider`（fp_restyle.go） | 卡感知配对（matchKey +card）+ 豁免按卡名/实例文本挂（marginExempt/titleColorExempt），删全局索引硬编码 | demo 顺序无关（官方序/旧序双跑 red=0/112 行实证）；DIFF-013/014 语义不变 |
+| kit 示例 | `examples/kit/{divider,icon}/testdata` | official_dom_default.json（divider +dark） | 官方侧 DOM 读数真值入 testdata（对账可复跑，零截图） |

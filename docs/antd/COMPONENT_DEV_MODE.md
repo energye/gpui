@@ -276,9 +276,9 @@ click（按下→按住帧→抬起，与真实点击同构）/ typeText / key /
 | API 实现面层 | official.json api 逐行 | kit props 字段+消费链（grep 实证） | **三态逐行对账**（`spectools api-audit`）：implemented（有字段有消费链）/ diff（语义等价或缺口，必须挂 DIFF-x）/ absent（无字段）；**props-shell（有字段无消费链）不许进 diff、直接红——假面≠语义等价**（2026-11-21 typography OnClick/OnEllipsis/ClassNames/Styles 四空壳实测入规） |
 
 配套工具（状态 2026-11-21 台账修复轮实测）：
-1. `spectools styletruth`：node 执行 antd style/seed → token/CSS 计算值 JSON（token 黄金值测试基准自动生成）——**token 层已落地**（scripts/browserbase/extract_tokens.mjs，主题派生轮首实例）；组件 CSS 计算值层待建（排期 Icon 重认证前，MASTER_PLAN §8 阶段 2.7）
+1. `spectools styletruth`：node 执行 antd style/seed → token/CSS 计算值 JSON——**已落地**（`--tokens` token 层=extract_tokens.mjs 跑真实 antd 主题算法；`--component` DOM 计算样式读数层=bundle_demo+read_demo 编排，四主题可选；CSS 值层真值=浏览器 computed style 读数，§10 口径）
 2. `spectools domtruth`：官方 __snapshots__ 解析 → 结构断言骨架自动生成——**未建**
-3. `scripts/browserbase`：无头浏览器（playwright）渲染 antd demo → DOM 数值读数基线——**已落地但仅 divider 专用版**（bundle_divider/read_divider/entry_divider；通用化排期 Icon 重认证前）
+3. `scripts/browserbase`：无头浏览器（playwright）渲染 antd demo → DOM 数值读数基线——**已通用化**（bundle_demo.mjs 任意组件/demo 子集/四主题 + read_demo.mjs generic/divider 双 profile + chromium 缓存回退；编排入口 `spectools styletruth`；divider 专用版已退役，卡感知对账顺序无关）
 4. `spectools typegen`：antd .d.ts → Props 字段核对清单（API 面 1:1 由类型系统保证）——**未建**
 5. `uitest/seqgen`：官方测试 fireEvent 序列 → when[] 步骤半自动转译——**未建**
 6. `spectools api-audit`：spec.api 逐行 ↔ kit 实现面三态对账（**已落地**，见 §9 门禁）
@@ -466,7 +466,7 @@ HALT:   任一门禁两次修不绿 → 停下汇报卡点，不自行扩大改�
 ☑ Step 7  组件基座（声明式等价）✅ ＋ locale 层 ✅（1993a805：zh_CN/en_US 镜像）＋ 图标管线 ✅ ＋ 对标总账 ✅
 ✅ Step 4-7：零侵入归位完成——specprobe/audit 迁 `uitest/` 独立包（组件库/引擎/组件实现零测试代码）、`kit.TrackedRect` 生产原语、`application.Window.Snapshot`、示例单文件收敛（main.go/main_test.go/spec.json 三件，official.json/skeleton/探针/v1 残留全删）
 ☑ Step 8 试点收尾：divider 双车道 27 用例 failed=0（K1 修复回绿）+ api-audit red=0 + 官方 DOM 读数对账 112 行 0 红（c45e562f）；Typography 跟进完成 40 用例 failed=0（c52dda78/c501fe41）——前两个 🟩 v2 组件（默认主题口径）
-🟡 Step 8.5 官方真相源五层自动化（§6.8 六工具）：api-audit ✅ / browserbase ✅（divider 专用版，通用化待建）/ styletruth、domtruth、typegen、seqgen 未建——通用化 + styletruth 排期 Icon 重认证前（MASTER_PLAN §8 阶段 2.7）
+🟡 Step 8.5 官方真相源五层自动化（§6.8 六工具）：api-audit ✅ / browserbase ✅ 通用化（任意组件/四主题/双 profile）/ styletruth ✅（token 层+DOM 读数层，spectools 编排）/ domtruth、typegen、seqgen 未建
 □ Step 9  复盘试点轮 → 对照 §7 规则注册表逐条检查 → 修订本项目规则细则
 □ Step 10 批次铺开（F1 Tag 起），每轮固定 §8 协议 + DoD（阶段 3）
 ```

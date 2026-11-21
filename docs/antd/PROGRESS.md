@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-21 主题派生轮后）：Divider/Typography 已先后 🟩（前两个 v2 组件，**默认主题口径**——组件暗色/紧凑用例待各轮回填）；**dark/compact 主题算法已建**（四套主题×130 token 对官方 node 提取值全匹配，DefaultTokens 收敛为算法派生）。下一项 = 官方对账工具通用化（browserbase 通用化 + styletruth）→ Icon v2 重认证 → F1 批量铺开（Tag 起）。F0/G 大件待按 DEV_MODE 重认证。
+> 当前态（2026-11-22 工具通用化轮后）：Divider/Typography 🟩（默认主题口径，组件暗色用例待回填）；dark/compact 主题算法已建；**官方对账工具已通用化**（spectools styletruth：任意组件×四主题官方 DOM 读数 + token 层；卡感知对账顺序无关）。下一项 = **Icon v2 重认证**（前置全部就绪）→ F1 批量铺开（Tag 起）。F0/G 大件待按 DEV_MODE 重认证。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -335,3 +335,11 @@
 - **回归（§6 底层全量）**：ui/theme 三文件逐文件绿；ui/kit+internal 四包逐文件全绿（60+ 文件）；uitest 四包逐文件绿；divider/typography headless failed=0 + 真窗 --audit failed=0（一轮一窗标准关闭）+ fp Δ=0；spectools validate/api-audit 双组件 ok。
 - **未做（如实标注）**：divider/typography 组件级暗色/紧凑用例（G-08）回填=各组件轮工作（🟩 保持默认主题口径）；RTL 独立轮；ConfigProvider token 注入随 F6；typography TY-r1 skip 归 K3 待查（存量，非本轮引入）。
 - **提交**：6d39dedf（代码）+ 文档同批。
+### 官方对账工具通用化轮（2026-11-22，MASTER_PLAN §8 阶段 2.7，Icon 重认证前置）
+
+- **实现**：①`bundle_demo.mjs` 通用打包器——demo 清单解析官方 index.zh-CN.md `<code src>` 目录（与 ingest 同源），任意组件/demo 有序子集/四主题（default/dark/compact/dark-compact，ConfigProvider algorithm 真切换）；②`read_demo.mjs` 通用读数器——generic profile（逐卡元素扫描：tag/cls/rect/text + 55 项 computed style + ::before/::after + 结构树，--selector 过滤 +元素上限）/ divider profile（旧契约 + **card 归属字段**）；chromium 缓存版本回退（playwright 升级不失配）；③`spectools styletruth` 编排入口（--tokens token 层 / --component DOM 读数层，产物落 examples/kit/<name>/testdata/official_dom_<theme>.json）；④**fp_restyle 卡感知重构**：配对键=卡名+四元组、豁免按卡名+实例文本挂（DIFF-014=组件 Token 卡 margin/DIFF-013=styles Object title.color），删除全局索引硬编码——demo 顺序无关。
+- **退役**：bundle_divider.mjs/entry_divider.jsx/read_divider.mjs（git rm）+ divider_bundle.js/divider_page.html 构建产物——通用路径双向顺序证明等价后收敛单一实现。
+- **验证**：divider 官方 index.md 序 + 旧序双跑 restyle **red=0/112 行**（修复前官方序 red=6=索引豁免错位，根因定位后修）；styletruth 四路端到端（divider 默认/暗色、icon generic、tokens）；icon 3 demo 14 元素通用读数成功；**暗色官方读数线色 rgba(253,253,253,0.12) 与我方派生 dark ColorSplit 精确一致**（主题轮↔工具轮交叉实证）；spectools 五测试文件逐文件绿（含 styletruth 参数解析新测）；divider headless failed=0 + fp Δ=0 + 真窗 audit failed=0。
+- **落盘 testdata**：divider official_dom_default/dark.json + icon official_dom_default.json（官方侧真值入 testdata，对账可复跑）。
+- **未做（如实标注）**：domtruth/typegen/seqgen 三工具未建（§6.8 剩余）；icon 官方读数仅 basic/two-tone/custom 三 offline demo（iconfont/scriptUrl 依赖外网字体/脚本，Icon 重认证轮处置）；typography 官方侧 DOM 读数对账待补（其 🟩 外观证据=spec 断言+自基线，工具已就绪可补）。
+- **提交**：本提交（工具+对账修复+testdata+文档单提交）。

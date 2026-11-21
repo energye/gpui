@@ -9,7 +9,8 @@
 package main
 
 // fp_restyle.go — 官方↔我方样式对账（DEV_MODE §10.1 四层数字 diff 之
-// 计算样式层/布局层）：官方 DOM 读数 JSON（read_divider.mjs 产物，全数字）
+// 计算样式层/布局层）：官方 DOM 读数 JSON（spectools styletruth --component
+// divider --profile divider 产物，全数字）
 // ↔ 我方 ResolveDivider fact 面，四元组（orientation×dashed×plain×text）
 // 逐实例匹配后数值 diff。官方侧无像素（§10.1）。
 
@@ -25,9 +26,10 @@ import (
 	"github.com/energye/gpui/uitest/fingerprint"
 )
 
-// officialDivider is one entry of read_divider.mjs output.
+// officialDivider is one entry of read_demo.mjs --profile divider output.
 type officialDivider struct {
 	Cls  string `json:"cls"`
+	Card string `json:"card"`
 	Text string `json:"text"`
 	Rect struct {
 		X, Y, W, H float64
@@ -84,9 +86,10 @@ func px1(s string) float64 {
 	return v
 }
 
-// matchKey identifies one divider by its semantic quad (对齐键).
-func matchKey(orientation string, dashed, plain bool, text string) string {
-	return fmt.Sprintf("%s|%t|%t|%s", orientation, dashed, plain, strings.TrimSpace(text))
+// matchKey identifies one divider by card + semantic quad (对齐键).
+// Card-aware so pairing is independent of demo catalog order.
+func matchKey(card, orientation string, dashed, plain bool, text string) string {
+	return fmt.Sprintf("%s|%s|%t|%t|%s", card, orientation, dashed, plain, strings.TrimSpace(text))
 }
 
 // fpRestyle diffs official computed styles against our Resolve surface.
@@ -109,6 +112,7 @@ func fpRestyle(officialPath string) {
 	// 我方 fixtures 四元组索引
 	type mine struct {
 		id     string
+		card   string
 		orient string
 		dashed bool
 		plain  bool
@@ -123,6 +127,7 @@ func fpRestyle(officialPath string) {
 		dashed := f.Props.Dashed || f.Props.Variant == kit.DividerDashed
 		mineList = append(mineList, mine{
 			id:     fmt.Sprintf("divider#%d", i),
+			card:   f.Card,
 			orient: orient,
 			dashed: dashed,
 			plain:  f.Props.Plain,
@@ -131,14 +136,14 @@ func fpRestyle(officialPath string) {
 	}
 	mineByKey := map[string][]mine{}
 	for _, m := range mineList {
-		k := matchKey(m.orient, m.dashed, m.plain, m.text)
+		k := matchKey(m.card, m.orient, m.dashed, m.plain, m.text)
 		mineByKey[k] = append(mineByKey[k], m)
 	}
 
 	var rows []fingerprint.StyleRow
 	unmatched := 0
 	for i, od := range doc.Dividers {
-		k := matchKey(od.Style.Orientation, od.Style.Dashed, od.Style.Plain, od.Text)
+		k := matchKey(od.Card, od.Style.Orientation, od.Style.Dashed, od.Style.Plain, od.Text)
 		list := mineByKey[k]
 		if len(list) == 0 {
 			unmatched++
@@ -170,6 +175,7 @@ func fpRestyle(officialPath string) {
 					Prop: fmt.Sprintf("#%d title.color", i), Kind: "color",
 					Official: t.Color, OfficialN: 0,
 					Mine: factRaw(facts, m.id, "title.color"), MineN: 0,
+					Exempt: titleColorExempt(od),
 				})
 			}
 			rows = append(rows, fingerprint.StyleRow{
@@ -177,6 +183,7 @@ func fpRestyle(officialPath string) {
 				Official: od.Style.MarginBlock, OfficialN: px1(od.Style.MarginBlock),
 				Mine:  fmt.Sprintf("%v", factNum(facts, m.id, "root.margin_block")),
 				MineN: factNum(facts, m.id, "root.margin_block"),
+				Exempt: marginExempt(od.Card),
 			})
 			continue
 		}
@@ -226,24 +233,10 @@ func fpRestyle(officialPath string) {
 			OfficialN: px1(od.Style.MarginBlock),
 			Mine:      fmt.Sprintf("%v", factNum(facts, m.id, "root.margin_block")),
 			MineN:     factNum(facts, m.id, "root.margin_block"),
+			Exempt:    marginExempt(od.Card),
 		})
 	}
 
-	// 已知语义差异挂账（C10：DIFF 态必须挂 DIFF-x；豁免行进报告不红）
-	for i := range rows {
-		r := &rows[i]
-		if strings.HasPrefix(r.Prop, "#26 ") && strings.HasSuffix(r.Prop, "title.color") {
-			r.Exempt = "DIFF-013"
-		}
-		if strings.HasSuffix(r.Prop, "root.margin_block") {
-			// component-token 卡（divider#28..32）：官方 demo 经 ConfigProvider
-			// token margin=24，桌面 Styles 等价映射未含 margin token——F6 接入后收口
-			id := strings.TrimSuffix(strings.TrimPrefix(r.Prop, "#"), " root.margin_block")
-			if n, e := strconv.Atoi(id); e == nil && n >= 28 && n <= 32 {
-				r.Exempt = "DIFF-014"
-			}
-		}
-	}
 	out, red, lines := fingerprint.CompareStyles(rows)
 	rawOut, _ := json.Marshal(map[string]any{
 		"pass": red == 0, "red": red, "rows": out,
@@ -254,6 +247,27 @@ func fpRestyle(officialPath string) {
 	if red > 0 {
 		os.Exit(1)
 	}
+}
+
+//已知语义差异挂账（C10：DIFF 态必须挂 DIFF-x；豁免行进报告不红）。
+// 按卡名 + 实例文本挂，与 demo 目录顺序无关。
+
+// marginExempt: component-token 卡官方 demo 经 ConfigProvider token
+// margin=24，桌面 Styles 等价映射未含 margin token——F6 接入后收口。
+func marginExempt(card string) string {
+	if card == cardComponentTok {
+		return "DIFF-014"
+	}
+	return ""
+}
+
+// titleColorExempt: styles Object 实例官方 styles content 覆盖与桌面
+// 类型化 Styles 摆盘等价（DIFF-013）。
+func titleColorExempt(od officialDivider) string {
+	if od.Card == cardStyleClass && strings.TrimSpace(od.Text) == "styles Object" {
+		return "DIFF-013"
+	}
+	return ""
 }
 
 // factNum / factRaw pull numeric / raw values from the namespaced facts map.

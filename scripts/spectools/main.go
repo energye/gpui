@@ -43,8 +43,10 @@ func run() int {
 		return cmdSpecGen(os.Args[2:])
 	case "api-audit":
 		return cmdAPIAudit(os.Args[2:])
+	case "styletruth":
+		return cmdStyleTruth(os.Args[2:])
 	default:
-		fmt.Fprintf(os.Stderr, "unknown subcommand %q (want validate|coverage|ingest|regression|gcase|specgen|api-audit)\n", os.Args[1])
+		fmt.Fprintf(os.Stderr, "unknown subcommand %q (want validate|coverage|ingest|regression|gcase|specgen|api-audit|styletruth)\n", os.Args[1])
 		return 2
 	}
 }

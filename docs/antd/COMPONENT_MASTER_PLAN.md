@@ -182,7 +182,7 @@ button         ✗(未建)
 | **1 缺口基建** | 锚机制/断言集 v2/审计执行器 `--audit`/全量回归脚本/G 系列生成器/locale 层/easing token + dark·compact seed | 各设施独立可验证 |
 | **2 试点重认证** | divider spec v2 → `--audit` failed=0 + 四阈值 + 全窗回归 → 规则注册表复盘 → Typography 跟进（**☑ 两家已完成 2026-11-21，前两个 🟩，默认主题口径**；Icon 待重认证） | 试点定稿 |
 | **2.6 主题派生轮** | dark/compact seed 派生（antd 6.5.1 theme 算法 1:1）+ 黄金值测试 + 全窗回归——**F1 铺开前置**（否则全窗 G-08 暗色用例 SKIP、四象限三主题口径不成立；2026-11-21 用户裁决提前） | **☑ 完成 2026-11-21**：三套算法可用，四套主题×130 token 官方全匹配，DefaultTokens 收敛算法派生 |
-| **2.7 官方对账工具通用化** | browserbase 从 divider 专用改任意组件通用 + styletruth 落地（node 执行 antd style → CSS 计算值）——**Icon 重认证前置**（2026-11-21 用户裁决） | 任意组件可自动生成官方侧读数基线 |
+| **2.7 官方对账工具通用化** | browserbase 从 divider 专用改任意组件通用 + styletruth 落地（node 执行 antd style → CSS 计算值）——**Icon 重认证前置**（2026-11-21 用户裁决） | **☑ 完成 2026-11-22**：bundle_demo/read_demo 通用化（四主题+双 profile）+ spectools styletruth 编排 +卡感知对账顺序无关 + divider 专用版退役 |
 | **3 批次铺开** | F1(Tag 起)按七步闭环跑,组合场景窗随批次立项 | 每组件 DoD |
 
 组件分期(换代完成后按此继续):

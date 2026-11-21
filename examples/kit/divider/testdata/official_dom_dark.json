@@ -1,0 +1,1703 @@
+{
+ "page": "divider",
+ "width": 1200,
+ "dividers": [
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-rail",
+   "card": "水平分割线",
+   "text": "",
+   "rect": {
+    "x": 32,
+    "y": 122,
+    "w": 1136,
+    "h": 1
+   },
+   "style": {
+    "borderTopWidth": "1px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "solid",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "24px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": null,
+   "pseudo": {
+    "borderTopWidth": "1px",
+    "borderStyle": "solid",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "1px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-dashed ant-divider-rail",
+   "card": "水平分割线",
+   "text": "",
+   "rect": {
+    "x": 32,
+    "y": 189,
+    "w": 1136,
+    "h": 1
+   },
+   "style": {
+    "borderTopWidth": "1px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "dashed",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "24px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": true,
+    "plain": false
+   },
+   "title": null,
+   "pseudo": {
+    "borderTopWidth": "1px",
+    "borderStyle": "dashed",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "1px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-center",
+   "card": "带文字的分割线",
+   "text": "Text",
+   "rect": {
+    "x": 32,
+    "y": 325,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "Text",
+    "rect": {
+     "x": 569.33,
+     "y": 325,
+     "w": 61.34,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-start",
+   "card": "带文字的分割线",
+   "text": "Left Text",
+   "rect": {
+    "x": 32,
+    "y": 400.14,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "Left Text",
+    "rect": {
+     "x": 84.19,
+     "y": 400.14,
+     "w": 92.19,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-end",
+   "card": "带文字的分割线",
+   "text": "Right Text",
+   "rect": {
+    "x": 32,
+    "y": 475.28,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "Right Text",
+    "rect": {
+     "x": 1013.48,
+     "y": 475.28,
+     "w": 102.86,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-start",
+   "card": "带文字的分割线",
+   "text": "Left Text margin with 0",
+   "rect": {
+    "x": 32,
+    "y": 550.42,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "Left Text margin with 0",
+    "rect": {
+     "x": 79.2,
+     "y": 550.42,
+     "w": 191.78,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-end",
+   "card": "带文字的分割线",
+   "text": "Right Text margin with 50px",
+   "rect": {
+    "x": 32,
+    "y": 625.56,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "Right Text margin with 50px",
+    "rect": {
+     "x": 849.36,
+     "y": 625.56,
+     "w": 228.25,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-sm ant-divider-rail",
+   "card": "设置分割线的间距大小",
+   "text": "",
+   "rect": {
+    "x": 32,
+    "y": 777.7,
+    "w": 1136,
+    "h": 1
+   },
+   "style": {
+    "borderTopWidth": "1px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "solid",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "8px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": null,
+   "pseudo": {
+    "borderTopWidth": "1px",
+    "borderStyle": "solid",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "1px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-md ant-divider-rail",
+   "card": "设置分割线的间距大小",
+   "text": "",
+   "rect": {
+    "x": 32,
+    "y": 828.7,
+    "w": 1136,
+    "h": 1
+   },
+   "style": {
+    "borderTopWidth": "1px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "solid",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": null,
+   "pseudo": {
+    "borderTopWidth": "1px",
+    "borderStyle": "solid",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "1px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-rail",
+   "card": "设置分割线的间距大小",
+   "text": "",
+   "rect": {
+    "x": 32,
+    "y": 887.7,
+    "w": 1136,
+    "h": 1
+   },
+   "style": {
+    "borderTopWidth": "1px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "solid",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "24px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": null,
+   "pseudo": {
+    "borderTopWidth": "1px",
+    "borderStyle": "solid",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "1px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-center ant-divider-plain",
+   "card": "分割文字使用正文样式",
+   "text": "Text",
+   "rect": {
+    "x": 32,
+    "y": 1023.7,
+    "w": 1136,
+    "h": 22
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": true
+   },
+   "title": {
+    "text": "Text",
+    "rect": {
+     "x": 573.16,
+     "y": 1023.7,
+     "w": 53.69,
+     "h": 22
+    },
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "22px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-start ant-divider-plain",
+   "card": "分割文字使用正文样式",
+   "text": "Left Text",
+   "rect": {
+    "x": 32,
+    "y": 1095.7,
+    "w": 1136,
+    "h": 22
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": true
+   },
+   "title": {
+    "text": "Left Text",
+    "rect": {
+     "x": 84.77,
+     "y": 1095.7,
+     "w": 80.67,
+     "h": 22
+    },
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "22px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-end ant-divider-plain",
+   "card": "分割文字使用正文样式",
+   "text": "Right Text",
+   "rect": {
+    "x": 32,
+    "y": 1167.7,
+    "w": 1136,
+    "h": 22
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": true
+   },
+   "title": {
+    "text": "Right Text",
+    "rect": {
+     "x": 1025.7,
+     "y": 1167.7,
+     "w": 90,
+     "h": 22
+    },
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "22px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-vertical ant-divider-rail",
+   "card": "垂直分割线",
+   "text": "",
+   "rect": {
+    "x": 68.2,
+    "y": 1282.91,
+    "w": 1,
+    "h": 12.59
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "1px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(255, 255, 255, 0.85)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1px",
+    "marginBlock": "0px",
+    "marginInline": "8px",
+    "orientation": "vertical",
+    "dashed": false,
+    "plain": false
+   },
+   "title": null,
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(255, 255, 255, 0.85)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "12.5938px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-vertical ant-divider-rail",
+   "card": "垂直分割线",
+   "text": "",
+   "rect": {
+    "x": 115.42,
+    "y": 1282.91,
+    "w": 1,
+    "h": 12.59
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "1px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(255, 255, 255, 0.85)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1px",
+    "marginBlock": "0px",
+    "marginInline": "8px",
+    "orientation": "vertical",
+    "dashed": false,
+    "plain": false
+   },
+   "title": null,
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(255, 255, 255, 0.85)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "12.5938px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-rail",
+   "card": "样式自定义",
+   "text": "",
+   "rect": {
+    "x": 32,
+    "y": 1364.7,
+    "w": 1136,
+    "h": 2
+   },
+   "style": {
+    "borderTopWidth": "2px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "solid",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "24px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": null,
+   "pseudo": {
+    "borderTopWidth": "2px",
+    "borderStyle": "solid",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "2px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-dashed ant-divider-rail",
+   "card": "样式自定义",
+   "text": "",
+   "rect": {
+    "x": 32,
+    "y": 1390.7,
+    "w": 1136,
+    "h": 1
+   },
+   "style": {
+    "borderTopWidth": "1px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "dashed",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "24px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": true,
+    "plain": false
+   },
+   "title": null,
+   "pseudo": {
+    "borderTopWidth": "1px",
+    "borderStyle": "dashed",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "1px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-center ant-divider-dashed",
+   "card": "样式自定义",
+   "text": "Text",
+   "rect": {
+    "x": 32,
+    "y": 1415.7,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": true,
+    "plain": false
+   },
+   "title": {
+    "text": "Text",
+    "rect": {
+     "x": 569.33,
+     "y": 1415.7,
+     "w": 61.34,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-vertical ant-divider-rail",
+   "card": "样式自定义",
+   "text": "",
+   "rect": {
+    "x": 40,
+    "y": 1456.02,
+    "w": 1,
+    "h": 60
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "1px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1px",
+    "marginBlock": "0px",
+    "marginInline": "8px",
+    "orientation": "vertical",
+    "dashed": false,
+    "plain": false
+   },
+   "title": null,
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "60px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-vertical ant-divider-dashed ant-divider-rail",
+   "card": "样式自定义",
+   "text": "",
+   "rect": {
+    "x": 57,
+    "y": 1456.02,
+    "w": 1,
+    "h": 60
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "1px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1px",
+    "marginBlock": "0px",
+    "marginInline": "8px",
+    "orientation": "vertical",
+    "dashed": true,
+    "plain": false
+   },
+   "title": null,
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "60px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-start",
+   "card": "样式自定义",
+   "text": "Text",
+   "rect": {
+    "x": 32,
+    "y": 1532.84,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 255, 0, 0.05)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "Text",
+    "rect": {
+     "x": 85.73,
+     "y": 1532.84,
+     "w": 61.34,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 255, 0, 0.05)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r1 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-center",
+   "card": "组件 Token",
+   "text": "Text",
+   "rect": {
+    "x": 32,
+    "y": 1667.84,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(22, 119, 255)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "24px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "Text",
+    "rect": {
+     "x": 569.33,
+     "y": 1667.84,
+     "w": 61.34,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(22, 119, 255)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r1 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-start",
+   "card": "组件 Token",
+   "text": "Left Text",
+   "rect": {
+    "x": 32,
+    "y": 1758.98,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(22, 119, 255)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "24px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "Left Text",
+    "rect": {
+     "x": 240.75,
+     "y": 1758.98,
+     "w": 92.19,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(22, 119, 255)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r1 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-end",
+   "card": "组件 Token",
+   "text": "Right Text",
+   "rect": {
+    "x": 32,
+    "y": 1850.13,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(22, 119, 255)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "24px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "Right Text",
+    "rect": {
+     "x": 858.52,
+     "y": 1850.13,
+     "w": 102.86,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(22, 119, 255)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r1 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-start",
+   "card": "组件 Token",
+   "text": "Left Text margin with 0",
+   "rect": {
+    "x": 32,
+    "y": 1941.27,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(22, 119, 255)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "24px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "Left Text margin with 0",
+    "rect": {
+     "x": 220.84,
+     "y": 1941.27,
+     "w": 191.78,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(22, 119, 255)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r1 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-end",
+   "card": "组件 Token",
+   "text": "Right Text margin with 50px",
+   "rect": {
+    "x": 32,
+    "y": 2032.41,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(22, 119, 255)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "24px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "Right Text margin with 50px",
+    "rect": {
+     "x": 728.2,
+     "y": 2032.41,
+     "w": 228.25,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(22, 119, 255)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-center",
+   "card": "变体",
+   "text": "Solid",
+   "rect": {
+    "x": 32,
+    "y": 2192.55,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "Solid",
+    "rect": {
+     "x": 566.22,
+     "y": 2192.55,
+     "w": 67.58,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-center ant-divider-dotted",
+   "card": "变体",
+   "text": "Dotted",
+   "rect": {
+    "x": 32,
+    "y": 2267.69,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "Dotted",
+    "rect": {
+     "x": 560.44,
+     "y": 2267.69,
+     "w": 79.14,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-center ant-divider-dashed",
+   "card": "变体",
+   "text": "Dashed",
+   "rect": {
+    "x": 32,
+    "y": 2342.83,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": true,
+    "plain": false
+   },
+   "title": {
+    "text": "Dashed",
+    "rect": {
+     "x": 556.42,
+     "y": 2342.83,
+     "w": 87.16,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgb(124, 179, 5)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-center demo-divider-root",
+   "card": "自定义语义结构的样式和类",
+   "text": "classNames Object",
+   "rect": {
+    "x": 32,
+    "y": 2460.97,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "classNames Object",
+    "rect": {
+     "x": 515.09,
+     "y": 2460.97,
+     "w": 169.83,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-start demo-divider-root--start",
+   "card": "自定义语义结构的样式和类",
+   "text": "classNames Function",
+   "rect": {
+    "x": 32,
+    "y": 2502.11,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "classNames Function",
+    "rect": {
+     "x": 79.55,
+     "y": 2502.11,
+     "w": 184.95,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-center",
+   "card": "自定义语义结构的样式和类",
+   "text": "styles Object",
+   "rect": {
+    "x": 32,
+    "y": 2543.25,
+    "w": 1136,
+    "h": 29.14
+   },
+   "style": {
+    "borderTopWidth": "2px",
+    "borderLeftWidth": "2px",
+    "borderStyle": "dashed",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "16px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "styles Object",
+    "rect": {
+     "x": 538.2,
+     "y": 2545.25,
+     "w": 123.59,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "2px",
+    "borderStyle": "dashed",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "29.1406px"
+   }
+  },
+  {
+   "cls": "ant-divider css-dev-only-do-not-override-ry7cab css-var-r0 ant-divider-horizontal ant-divider-with-text ant-divider-with-text-center ant-divider-sm",
+   "card": "自定义语义结构的样式和类",
+   "text": "styles Function",
+   "rect": {
+    "x": 32,
+    "y": 2588.39,
+    "w": 1136,
+    "h": 25.14
+   },
+   "style": {
+    "borderTopWidth": "0px",
+    "borderLeftWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "width": "1136px",
+    "marginBlock": "8px",
+    "marginInline": "0px",
+    "orientation": "horizontal",
+    "dashed": false,
+    "plain": false
+   },
+   "title": {
+    "text": "styles Function",
+    "rect": {
+     "x": 530.64,
+     "y": 2588.39,
+     "w": 138.72,
+     "h": 25.14
+    },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   },
+   "pseudo": {
+    "borderTopWidth": "0px",
+    "borderStyle": "none",
+    "borderTopColor": "rgba(253, 253, 253, 0.12)",
+    "background": "rgba(0, 0, 0, 0)",
+    "height": "25.1406px"
+   }
+  }
+ ],
+ "titles": [
+  {
+   "text": "Text",
+   "rect": {
+    "x": 569.33,
+    "y": 325,
+    "w": 61.34,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Left Text",
+   "rect": {
+    "x": 84.19,
+    "y": 400.14,
+    "w": 92.19,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Right Text",
+   "rect": {
+    "x": 1013.48,
+    "y": 475.28,
+    "w": 102.86,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Left Text margin with 0",
+   "rect": {
+    "x": 79.2,
+    "y": 550.42,
+    "w": 191.78,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Right Text margin with 50px",
+   "rect": {
+    "x": 849.36,
+    "y": 625.56,
+    "w": 228.25,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Text",
+   "rect": {
+    "x": 573.16,
+    "y": 1023.7,
+    "w": 53.69,
+    "h": 22
+   },
+   "style": {
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Left Text",
+   "rect": {
+    "x": 84.77,
+    "y": 1095.7,
+    "w": 80.67,
+    "h": 22
+   },
+   "style": {
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Right Text",
+   "rect": {
+    "x": 1025.7,
+    "y": 1167.7,
+    "w": 90,
+    "h": 22
+   },
+   "style": {
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Text",
+   "rect": {
+    "x": 569.33,
+    "y": 1415.7,
+    "w": 61.34,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Text",
+   "rect": {
+    "x": 85.73,
+    "y": 1532.84,
+    "w": 61.34,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Text",
+   "rect": {
+    "x": 569.33,
+    "y": 1667.84,
+    "w": 61.34,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Left Text",
+   "rect": {
+    "x": 240.75,
+    "y": 1758.98,
+    "w": 92.19,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Right Text",
+   "rect": {
+    "x": 858.52,
+    "y": 1850.13,
+    "w": 102.86,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Left Text margin with 0",
+   "rect": {
+    "x": 220.84,
+    "y": 1941.27,
+    "w": 191.78,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Right Text margin with 50px",
+   "rect": {
+    "x": 728.2,
+    "y": 2032.41,
+    "w": 228.25,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Solid",
+   "rect": {
+    "x": 566.22,
+    "y": 2192.55,
+    "w": 67.58,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Dotted",
+   "rect": {
+    "x": 560.44,
+    "y": 2267.69,
+    "w": 79.14,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "Dashed",
+   "rect": {
+    "x": 556.42,
+    "y": 2342.83,
+    "w": 87.16,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "classNames Object",
+   "rect": {
+    "x": 515.09,
+    "y": 2460.97,
+    "w": 169.83,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "classNames Function",
+   "rect": {
+    "x": 79.55,
+    "y": 2502.11,
+    "w": 184.95,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "styles Object",
+   "rect": {
+    "x": 538.2,
+    "y": 2545.25,
+    "w": 123.59,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  },
+  {
+   "text": "styles Function",
+   "rect": {
+    "x": 530.64,
+    "y": 2588.39,
+    "w": 138.72,
+    "h": 25.14
+   },
+   "style": {
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "color": "rgba(255, 255, 255, 0.85)"
+   }
+  }
+ ],
+ "cards": [
+  {
+   "card": "水平分割线",
+   "rect": {
+    "x": 32,
+    "y": 45,
+    "w": 1136,
+    "h": 187
+   }
+  },
+  {
+   "card": "带文字的分割线",
+   "rect": {
+    "x": 32,
+    "y": 256,
+    "w": 1136,
+    "h": 428.7
+   }
+  },
+  {
+   "card": "设置分割线的间距大小",
+   "rect": {
+    "x": 32,
+    "y": 708.7,
+    "w": 1136,
+    "h": 222
+   }
+  },
+  {
+   "card": "分割文字使用正文样式",
+   "rect": {
+    "x": 32,
+    "y": 954.7,
+    "w": 1136,
+    "h": 269
+   }
+  },
+  {
+   "card": "垂直分割线",
+   "rect": {
+    "x": 32,
+    "y": 1247.7,
+    "w": 1136,
+    "h": 50
+   }
+  },
+  {
+   "card": "样式自定义",
+   "rect": {
+    "x": 32,
+    "y": 1321.7,
+    "w": 1136,
+    "h": 245.14
+   }
+  },
+  {
+   "card": "组件 Token",
+   "rect": {
+    "x": 32,
+    "y": 1590.84,
+    "w": 1136,
+    "h": 508.7
+   }
+  },
+  {
+   "card": "变体",
+   "rect": {
+    "x": 32,
+    "y": 2123.55,
+    "w": 1136,
+    "h": 278.42
+   }
+  },
+  {
+   "card": "自定义语义结构的样式和类",
+   "rect": {
+    "x": 32,
+    "y": 2425.97,
+    "w": 1136,
+    "h": 187.56
+   }
+  }
+ ],
+ "body": {
+  "bg": "rgba(0, 0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "fontSize": "16px"
+ },
+ "count": 33
+}
