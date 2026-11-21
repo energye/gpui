@@ -25,7 +25,7 @@ import (
 
 // AssertionV2 is one structured then[] assertion (spec.json 用例块).
 type AssertionV2 struct {
-	Kind string `json:"kind"` // exists|absent|count|geometry|color|colorRatio|colorDelta|borderWidth|borderColor|text|focus|overlay|scroll|centeredIn|sideIn|fact|token|state|a11y
+	Kind string `json:"kind"` // exists|absent|count|geometry|color|colorRatio|colorDelta|borderWidth|borderColor|text|focus|overlay|scroll|centeredIn|sideIn|inkBand|fact|token|state|a11y
 	// L4 数值通道: Kind=fact|token|state|a11y 时 Expr = 探针路径, Expect = 期望值。
 	Expr   string `json:"expr,omitempty"`
 	Expect any    `json:"expect,omitempty"`
@@ -45,6 +45,7 @@ type AssertionV2 struct {
 	MinRatio   *float64    `json:"min_ratio,omitempty"`
 	MaxDelta   *float64    `json:"max_delta,omitempty"`
 	MinDelta   *float64    `json:"min_delta,omitempty"`
+	MaxOffset  *float64    `json:"max_offset,omitempty"` // inkBand: 墨带中心-矩形中心容差(px)
 	BorderEdge string      `json:"border_edge,omitempty"`
 	BorderW    *float64    `json:"border_w,omitempty"`
 	Substr     string      `json:"substr,omitempty"`
@@ -101,6 +102,8 @@ func EvalV2(a *AssertionV2, ctx *EvalContext) Result {
 		return evalColorRatio(a, ctx)
 	case "colorDelta":
 		return evalColorDelta(a, ctx)
+	case "inkBand":
+		return evalInkBand(a, ctx)
 	case "borderWidth":
 		return evalBorderWidth(a, ctx)
 	case "borderColor":
@@ -184,6 +187,85 @@ func regionOf(r rendering.Rect, reg *[4]float64) rendering.Rect {
 	w := reg[2] * (r.Max.X - r.Min.X)
 	h := reg[3] * (r.Max.Y - r.Min.Y)
 	return rendering.Rect{Min: rendering.Point{X: x, Y: y}, Max: rendering.Point{X: x + w, Y: y + h}}
+}
+
+// evalInkBand 扫描线判形:锚矩形内逐行统计"墨迹占比"(与背景色偏离 > inkTol
+// 的像素),占比 ≥ minInk 的行构成墨迹带,带中心须落在矩形垂直中心 ± maxOffset
+// 内——文字骑线/垂直居中语义的几何通道(2026-11-21 新增: divider 骑线用例,
+// 旧断言面只有 resolve 层 fact,量不到墨迹位置,V2/假绿复盘补的判形原语)。
+func evalInkBand(a *AssertionV2, ctx *EvalContext) Result {
+	if ctx.Snapshot == nil {
+		return Result{Skip: "inkBand needs a snapshot (headless)"}
+	}
+	r, ok := anchorRect(ctx, a.Anchor, a.Index)
+	if !ok {
+		return Result{Skip: fmt.Sprintf("anchor %q not found", a.Anchor)}
+	}
+	region := regionOf(r, a.Region)
+	x0, y0, x1, y1 := clampRegion(ctx.Snapshot, region)
+	if x0 >= x1 || y0 >= y1 {
+		return Result{Skip: "region empty or out of frame"}
+	}
+	// 背景基准 = 区域四角像素均值(骑线场景角上是纯底色;分段底色仍以角为准)
+	var bg [3]float64
+	corners := [4][2]int{{x0, y0}, {x1 - 1, y0}, {x0, y1 - 1}, {x1 - 1, y1 - 1}}
+	for _, c := range corners {
+		rr, gg, bb, _ := ctx.Snapshot.At(c[0], c[1]).RGBA()
+		bg[0] += float64(rr >> 8)
+		bg[1] += float64(gg >> 8)
+		bg[2] += float64(bb >> 8)
+	}
+	for i := range bg {
+		bg[i] /= float64(len(corners))
+	}
+	inkTol := 24.0
+	if a.Tolerance > 0 {
+		inkTol = a.Tolerance
+	}
+	minInk := 0.02
+	if a.MinRatio != nil {
+		minInk = *a.MinRatio
+	}
+	first, last := -1, -1
+	w := x1 - x0
+	for y := y0; y < y1; y++ {
+		ink := 0
+		for x := x0; x < x1; x++ {
+			rr, gg, bb, aa := ctx.Snapshot.At(x, y).RGBA()
+			if aa == 0 {
+				continue
+			}
+			got := [3]float64{float64(rr >> 8), float64(gg >> 8), float64(bb >> 8)}
+			if !colorNear(got, bg, inkTol) {
+				ink++
+			}
+		}
+		if float64(ink)/float64(w) >= minInk {
+			if first < 0 {
+				first = y
+			}
+			last = y
+		}
+	}
+	if first < 0 {
+		return Result{Value: "no ink rows", OK: false}
+	}
+	center := float64(first+last+1) / 2
+	rectCenter := (region.Min.Y + region.Max.Y) / 2
+	off := center - rectCenter
+	if off < 0 {
+		off = -off
+	}
+	maxOff := 4.0
+	if a.MaxOffset != nil {
+		maxOff = *a.MaxOffset
+	}
+	if off > maxOff {
+		return Result{Value: fmt.Sprintf("ink band [%.1f,%.1f] center=%.1f rect center=%.1f off=%.2f",
+			float64(first), float64(last+1), center, rectCenter, off), OK: false}
+	}
+	return Result{Value: fmt.Sprintf("ink band [%.1f,%.1f] center=%.1f rect center=%.1f off=%.2f",
+		float64(first), float64(last+1), center, rectCenter, off), OK: true}
 }
 
 // ---- 结构类 ----
@@ -400,11 +482,10 @@ func evalColorDelta(a *AssertionV2, ctx *EvalContext) Result {
 	if a.MinDelta != nil && delta < *a.MinDelta {
 		return Result{Value: fmt.Sprintf("%.3f", delta), OK: false}
 	}
-	max := 2.0
-	if a.MaxDelta != nil {
-		max = *a.MaxDelta
-	}
-	if delta > max {
+	// 上限只在显式设置时生效: 位移/动效类断言只设 MinDelta(期望大变化),
+	// 隐式默认上限会把它们误杀(9.853 > 隐式 2.0, DIV-S-h4 2026-11-21)。
+	// 显式 MaxDelta 的用例(G-12 静止零差/H3 noOp)语义不变。
+	if a.MaxDelta != nil && delta > *a.MaxDelta {
 		return Result{Value: fmt.Sprintf("%.3f", delta), OK: false}
 	}
 	return Result{Value: fmt.Sprintf("%.3f", delta), OK: true}

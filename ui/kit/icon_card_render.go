@@ -54,7 +54,7 @@ func BuildIconCard(ctx scope.Ctx, p IconCardProps) *IconCardInstance {
 		bg, border := in.cardBgBorder()
 		rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, in.radius,
 			bg.R, bg.G, bg.B, bg.A)
-		rendering.StrokeRoundRect(pc, 0, 0, size.Width, size.Height, in.radius,
+		rendering.StrokeRectBorder(pc, 0, 0, size.Width, size.Height, in.radius,
 			1, border.R, border.G, border.B, border.A)
 	}, false, nil)
 	in.bg.SetDebugName("f1-icon-card-bg")

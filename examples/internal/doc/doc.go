@@ -141,22 +141,24 @@ func apiTable(ctx kit.BuildContext, rows []APIRow) kit.Widget {
 	grid := make([]kit.Widget, 0, len(rows)+1)
 	grid = append(grid, tableRow(ctx,
 		[]string{"参数", "类型", "默认值", "说明"},
-		true,
+		true, false,
 	))
-	for _, r := range rows {
+	for i, r := range rows {
 		def := r.Default
 		if def == "" {
 			def = "-"
 		}
 		grid = append(grid, tableRow(ctx,
 			[]string{r.Name, r.Type, def, r.Desc},
-			false,
+			false, i == len(rows)-1,
 		))
 	}
 	return kit.ColumnSpacing(0, grid...)
 }
 
-func tableRow(ctx kit.BuildContext, cells []string, header bool) kit.Widget {
+// tableRow 一行表格（border-collapse 语义：每格画 上+左，末行补下、末列补右
+// ——相邻行共享一条行界线，不再叠成两条线，2026-11-21 用户报障修复）。
+func tableRow(ctx kit.BuildContext, cells []string, header, lastRow bool) kit.Widget {
 	t := ctx.Theme()
 	widths := []float64{apiColName, apiColType, apiColDefault, apiColDesc}
 	row := make([]kit.Widget, 0, len(cells))
@@ -175,6 +177,10 @@ func tableRow(ctx kit.BuildContext, cells []string, header bool) kit.Widget {
 		}
 		row = append(row, kit.SizedBox(widths[i], 0,
 			kit.DecoratedBox(kit.PrimDecorSpec{
+				// FixedW 钉住装饰盒宽度（否则 decor 收缩成文本宽小块，
+				// 表格线只在文本周围碎裂——2026-11-21 修）
+				FixedW:      widths[i],
+				NoSides:     [4]bool{false, i != len(cells)-1, !lastRow, false}, // 上/右/下/左：右只有末列画
 				Bg:          bg,
 				Border:      t.ColorBorder,
 				BorderWidth: t.LineWidth,

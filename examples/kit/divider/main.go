@@ -7,12 +7,12 @@
 //----------------------------------------
 
 // Divider 示例窗（唯一用户层代码）：应用创建 + doc 标准窗 + 组件使用（fixtures
-// 单源摆盘）+ 审计接线（uitest 通用入口）。验收文件 = spec.json（唯一）。
+// 单源摆盘）+ 审计接线（uitest 通用入口）。验收文件 = spec.json（唯一），
+// 目录只含应用/代码/spec.json（V1：无图片、无产物落盘；审计报告走临时目录）。
 //
 //	go run ./examples/kit/divider                       # 人工看窗
 //	go run ./examples/kit/divider -spec-auto            # headless 审计（JSON）
 //	go run ./examples/kit/divider -audit                # 真窗全自动审计
-//	GPUI_SNAPSHOT=x.png go run ./examples/kit/divider   # 单窗快照
 
 package main
 
@@ -436,7 +436,6 @@ func themeFor(name string) theme.Tokens {
 func main() {
 	specAuto := flag.Bool("spec-auto", false, "headless audit verification (JSON verdict on stdout)")
 	auditReal := flag.Bool("audit", false, "real-window audit: injections+scroll+frames on the live window (report JSON)")
-	snapshot := flag.String("snapshot", os.Getenv("GPUI_SNAPSHOT"), "save final frame PNG")
 	flag.Parse()
 	specPath := filepath.Join("examples", "kit", "divider", "spec.json")
 
@@ -470,9 +469,6 @@ func main() {
 	}
 
 	cfg := kit.AppConfig{Name: "kit-divider", Theme: themeFor(os.Getenv("THEME"))}
-	if *snapshot != "" {
-		cfg.SnapshotPath = *snapshot
-	}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
@@ -498,7 +494,15 @@ func main() {
 		}()
 	}
 
-	reportPath := filepath.Join("examples", "kit", "divider", "testdata", "audit_report.json")
+	reportPath := ""
+	if *auditReal {
+		// 审计报告只走临时目录（示例目录不留任何产物；报告随 stdout 全量打印）
+		if d, err := os.MkdirTemp("", "gpui-divider-audit"); err == nil {
+			reportPath = filepath.Join(d, "audit_report.json")
+		} else {
+			reportPath = filepath.Join(os.TempDir(), "audit_report.json")
+		}
+	}
 	if *auditReal {
 		go func() {
 			for i := 0; i < 100; i++ {
@@ -538,8 +542,6 @@ func main() {
 		}
 		return
 	}
-	if *snapshot == "" {
-		raw, _ := json.Marshal(map[string]any{"ability": "F1-divider", "ok": true, "demos": 9, "spec": "v2"})
-		fmt.Println(string(raw))
-	}
+	raw, _ := json.Marshal(map[string]any{"ability": "F1-divider", "ok": true, "demos": 9, "spec": "v2"})
+	fmt.Println(string(raw))
 }

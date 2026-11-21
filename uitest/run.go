@@ -17,7 +17,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"image"
-	"image/png"
 	"io"
 	"os"
 	"path/filepath"
@@ -204,22 +203,14 @@ func (d *genericRealDriver) EvalContext() *specprobe.EvalContext {
 	}
 }
 
+// captureFrame reads the current frame IN MEMORY (V1 数字证据通道:
+// 禁止产生任何图片文件, 2026-11-21 用户裁决).
 func (d *genericRealDriver) captureFrame() image.Image {
-	tmp := filepath.Join(os.TempDir(), fmt.Sprintf("uitest-frame-%d.png", time.Now().UnixNano()))
-	if !d.win.Snapshot(tmp) {
+	img, ok := d.win.SnapshotImage()
+	if !ok {
 		return nil
 	}
-	f, err := os.Open(tmp)
-	if err != nil {
-		return nil
-	}
-	dec, perr := png.Decode(f)
-	f.Close()
-	os.Remove(tmp)
-	if perr != nil {
-		return nil
-	}
-	return dec
+	return img
 }
 
 func (d *genericRealDriver) Apply(op audit.Op) error {
@@ -357,13 +348,72 @@ func (d *genericRealDriver) injectHover(t audit.TargetRef) error {
 	return d.waitForFrames(2, 2*time.Second)
 }
 
+// SaveEvidence writes the failed case's frame as a NUMERIC fingerprint JSON
+// (dims + per-channel means + band ink counts) — V1 数字证据通道: 失败证据
+// 不落任何图片文件, 2026-11-21 用户裁决.
 func (d *genericRealDriver) SaveEvidence(dir, name string) (string, error) {
+	img, ok := d.win.SnapshotImage()
+	if !ok {
+		return "", fmt.Errorf("snapshot failed")
+	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	p := filepath.Join(dir, name+".png")
-	if !d.win.Snapshot(p) {
-		return "", fmt.Errorf("snapshot failed")
+	p := filepath.Join(dir, name+".evidence.json")
+	b := img.Bounds()
+	w, h := b.Dx(), b.Dy()
+	var mean [3]float64
+	nonWhite, top, left, right, bottom := 0, 0, 0, 0, 0
+	n := 0
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			r0, g0, b0, _ := img.At(x, y).RGBA()
+			r, g, bl := float64(r0>>8), float64(g0>>8), float64(b0>>8)
+			mean[0] += r
+			mean[1] += g
+			mean[2] += bl
+			n++
+			nw := func() bool {
+				return r < 245 || g < 245 || bl < 245
+			}
+			if nw() {
+				nonWhite++
+				if y < b.Min.Y+24 {
+					top++
+				}
+				if x < b.Min.X+24 {
+					left++
+				}
+				if x >= b.Max.X-24 {
+					right++
+				}
+				if y >= b.Max.Y-24 {
+					bottom++
+				}
+			}
+		}
+	}
+	if n > 0 {
+		mean[0] /= float64(n)
+		mean[1] /= float64(n)
+		mean[2] /= float64(n)
+	}
+	ev := map[string]any{
+		"w": w, "h": h,
+		"mean_rgb":   [3]float64{mean[0], mean[1], mean[2]},
+		"non_white":  nonWhite,
+		"band_top":   top,
+		"band_left":  left,
+		"band_right": right,
+		"band_bottom": bottom,
+		"note":       "numeric evidence fingerprint (V1: no image files)",
+	}
+	raw, err := json.MarshalIndent(ev, "", "  ")
+	if err != nil {
+		return "", err
+	}
+	if err := os.WriteFile(p, raw, 0o644); err != nil {
+		return "", err
 	}
 	return p, nil
 }

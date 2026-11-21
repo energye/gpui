@@ -883,11 +883,12 @@
     },
     "interactionRules": "非交互组件:无 hover/press/focus/disabled/loading;G-03/04/05/06/09 不适用(官方 API 无此面)",
     "demoCoverage": "9/9 official 非 debug demo(component-token 以 Styles 等价映射渲染,ConfigProvider token 注入待 F6)",
-    "fixtures": "33 实例见 examples/kit/divider/fixtures.go(单源表,audit 漂移守卫=锚计数==表长)",
+    "fixtures": "33 实例见 examples/kit/divider/main.go dividerFixtures(单源表,audit 漂移守卫=锚计数==表长)",
     "gaps": [
       "rtl 维度待真窗镜像断言(阶段 2 真窗接线后补)",
       "dark/compact 主题待 seed 派生(独立轮)",
-      "ConfigProvider token 注入待 F6"
+      "ConfigProvider token 注入待 F6",
+      "字重渲染像素断言:引擎层已有真切黄金值(render/text/system_family_test.go);窗级 600 标题墨量对比断言待评估原语(脆弱,暂不加)"
     ]
   },
   "case": {
@@ -1122,6 +1123,21 @@
                 "expect": 0.05
               }
             ]
+          },
+          {
+            "name": "DIV-S-t5 骑线垂直居中(墨带中心=矩形中心)",
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "divider",
+                "index": 2,
+                "max_offset": 4,
+                "min_ratio": 0.005,
+                "tolerance": 24,
+                "note": "文本墨迹带中心与锚矩形中心差≤4px;线为 colorSplit 浅灰,低于 inkTol 不计入墨带(扫描线判形,2026-11-21 新增原语——旧断言面只有 resolve 层 fact,量不到墨迹位置,骑线偏上 8.7px 未被门禁发现的缺口补上)"
+              }
+            ],
+            "mode": "real-window"
           }
         ]
       },
@@ -1335,6 +1351,26 @@
                 "note": "废弃行保留"
               }
             ]
+          },
+          {
+            "name": "API 表滚动可达且视口内可见",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true,
+                "note": "滚到表后表必须落在视口内(官方文档位=demos 后 API 表;K1 修复前本例如实红)"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "vertical"
+              }
+            ],
+            "mode": "real-window"
           }
         ]
       }
@@ -1353,8 +1389,7 @@
       "G-06 键盘聚焦: 官方无焦点语义(sep 角色不进 Tab)",
       "G-09 回调证据: 官方 API 无事件回调",
       "G-11 边界卡: 长文本标题经 margin0/margin50 实例覆盖,独立边界卡随 demo 卡扩展",
-      "G-08 暗色主题: dark/compact seed 派生待独立轮",
-      "golden 一次性基线播种: 待官网并排签字(V1)"
+      "G-08 暗色主题: dark/compact seed 派生待独立轮"
     ]
   },
   "semanticAliases": {

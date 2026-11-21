@@ -210,3 +210,54 @@ func TestV2L4FactChannel(t *testing.T) {
 	mustSkip(t, &AssertionV2{Kind: "fact", Expr: "fact:nope.key", Expect: 1}, ctx, "missing fact skips")
 	mustOK(t, &AssertionV2{Kind: "token", Expr: "token:colorSplit", Expect: "token:colorSplit"}, ctx, "token self-equality")
 }
+
+// inkBand: 锚矩形内墨迹带中心 vs 矩形中心(骑线居中判形,2026-11-21 新增)。
+func TestV2InkBand(t *testing.T) {
+	// 60x40 白底;矩形 (0,0)-(60,40);墨带 [17,22](高6,中心20=矩形中心) → 过
+	img := image.NewRGBA(image.Rect(0, 0, 60, 40))
+	bg := color.RGBA{R: 0xff, G: 0xff, B: 0xff, A: 0xff}
+	ink := color.RGBA{R: 0x20, G: 0x20, B: 0x20, A: 0xff}
+	for y := 0; y < 40; y++ {
+		for x := 0; x < 60; x++ {
+			img.Set(x, y, bg)
+		}
+	}
+	for y := 17; y < 23; y++ {
+		for x := 5; x < 55; x++ {
+			img.Set(x, y, ink)
+		}
+	}
+	ctx := &EvalContext{Rects: map[string]rendering.Rect{
+		"div#0": {Min: rendering.Point{X: 0, Y: 0}, Max: rendering.Point{X: 60, Y: 40}},
+	}, Snapshot: img}
+	mustOK(t, &AssertionV2{Kind: "inkBand", Anchor: "div", Index: 0}, ctx, "居中墨带")
+
+	// 墨带 [5,10](中心8,矩形中心20,偏12) → 失败
+	img2 := image.NewRGBA(image.Rect(0, 0, 60, 40))
+	for y := 0; y < 40; y++ {
+		for x := 0; x < 60; x++ {
+			img2.Set(x, y, bg)
+		}
+	}
+	for y := 5; y < 11; y++ {
+		for x := 5; x < 55; x++ {
+			img2.Set(x, y, ink)
+		}
+	}
+	ctx2 := &EvalContext{Rects: ctx.Rects, Snapshot: img2}
+	mustFail(t, &AssertionV2{Kind: "inkBand", Anchor: "div", Index: 0}, ctx2, "墨带偏上")
+
+	// 全背景无墨 → 失败(不假绿)
+	img3 := image.NewRGBA(image.Rect(0, 0, 60, 40))
+	for y := 0; y < 40; y++ {
+		for x := 0; x < 60; x++ {
+			img3.Set(x, y, bg)
+		}
+	}
+	ctx3 := &EvalContext{Rects: ctx.Rects, Snapshot: img3}
+	mustFail(t, &AssertionV2{Kind: "inkBand", Anchor: "div", Index: 0}, ctx3, "无墨迹")
+
+	// headless 无帧 → Skip
+	mustSkip(t, &AssertionV2{Kind: "inkBand", Anchor: "div", Index: 0},
+		&EvalContext{Rects: ctx.Rects}, "无快照")
+}

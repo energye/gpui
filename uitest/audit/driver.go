@@ -22,8 +22,9 @@ type Driver interface {
 	// Apply performs one operation. Target resolution failures return an
 	// error (the runner records it as a case failure, never a silent pass).
 	Apply(op Op) error
-	// SaveEvidence writes the current frame to dir/name.png and returns the
-	// path (evidence frames for failures).
+	// SaveEvidence writes the failed case's frame as a NUMERIC fingerprint
+	// JSON (dims/means/band ink counts — no image files, V1 数字证据通道,
+	// 2026-11-21) and returns the path.
 	SaveEvidence(dir, name string) (string, error)
 }
 

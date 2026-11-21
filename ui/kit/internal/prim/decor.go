@@ -133,6 +133,18 @@ func Colored(w, h float64, c theme.Color) *rendering.RenderColorBox {
 // shadow offset and an optional two-stop linear gradient. Empty
 // gradient (both stops alpha 0 and RGB 0) means solid fill.
 type DecorSpec struct {
+	// FixedW/FixedH (>0) 钉住装饰盒自身的布局尺寸（Flutter Container 在 tight
+	// 约束下的行为）：bg/border 铺满该尺寸而不是收缩到内容宽度。tableRow 等
+	// 「SizedBox 包 DecoratedBox」结构里 SizedBox 的 FixedWidth 只约束自身、
+	// 给 child 的是 loosened 约束，decor 会收缩成文本宽的小块（API 表格线
+	// 缺失+色块碎片的根因，2026-11-21）。
+	FixedW       float64
+	FixedH       float64
+	// NoSides 要跳过的边框边（[4]bool：上/右/下/左，CSS TRBL 序）。零值=四边全画。
+	// 相邻单元格共享边界线（CSS border-collapse: collapse 语义）：表格实现里
+	// 每格画上+左、末行补下、末列补右，每个行界/列界恰好一条线（否则相邻两行
+	// 的边框叠成两条线，2026-11-21 用户报障）。
+	NoSides      [4]bool
 	Bg           theme.Color
 	Border       theme.Color
 	BorderWidth  float64
@@ -187,6 +199,12 @@ func ResolveDecor(props DecorProps, ctheme *DecorSpec, seed theme.Tokens) DecorS
 func NewDecoratedBox(w, h float64, spec DecorSpec, child rendering.RenderObject) *rendering.RenderClipRRect {
 	inner := rendering.NewRenderBox()
 	inner.FixedWidth, inner.FixedHeight = w, h
+	if spec.FixedW > 0 {
+		inner.FixedWidth = spec.FixedW
+	}
+	if spec.FixedH > 0 {
+		inner.FixedHeight = spec.FixedH
+	}
 	if child != nil {
 		inner.AddChild(child)
 	}
@@ -210,7 +228,13 @@ func NewDecoratedBox(w, h float64, spec DecorSpec, child rendering.RenderObject)
 		}
 		if specCopy.BorderWidth > 0 {
 			bd := specCopy.Border
-			rendering.StrokeRoundRect(pc, 0, 0, size.Width, size.Height, specCopy.Radius, specCopy.BorderWidth, bd.R, bd.G, bd.B, bd.A)
+			if specCopy.Radius > 0 {
+				rendering.StrokeRectBorder(pc, 0, 0, size.Width, size.Height, specCopy.Radius, specCopy.BorderWidth, bd.R, bd.G, bd.B, bd.A)
+			} else {
+				// 直角边框走逐边填充带（设备像素对齐 + NoSides 跳边——
+				// border-collapse 相邻共线语义）
+				rendering.FillBorderBands(pc, 0, 0, size.Width, size.Height, specCopy.BorderWidth, bd, specCopy.NoSides)
+			}
 		}
 	}
 	clip := rendering.NewRenderClipRRect(inner)
