@@ -7,6 +7,9 @@
 
 ---
 
+
+> **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
+
 ## 1. 首要目标(一句话)
 
 把全部 UI 组件做到 **与 antd 6.5.1 官方完全一样**(版本钉死,不随官方目录升级漂移;
@@ -135,8 +138,10 @@ scripts/spectools regression                        # 全窗聚合回归(建成�
 `ui/kit/internal/*`(prim/behavior/scope/gate)、`ui/rendering`、`render`、
 `ui/scheduler`、`ui/platform` 交互路径——必须**全量回归所有已实现组件**:
 
-1. **跑法**:`spectools coverage --all`(或逐窗批量,同 261 窗批量方式)——
-   每个已实现组件的 `-spec-auto` 全绿 + Golden 双后端 0.0000%;
+1. **跑法**:`spectools regression` 全量(headless 车道全窗 spec-auto;
+   真窗车道走隔离环境 `GPUI_REGRESSION_ISOLATED=1`,桌面红线)——
+   每个 v2 已认证组件的 `--audit` failed=0 + `-spec-auto` 全绿;
+   旧制窗在 v2 重认证前以 spec-auto 为准(Golden 已按 V1 退役);
 2. **判定**:任一组件的任一断言/格变红 = 底层改动打回(或修底层,
    或在该组件 spec `differences` 里声明为官方对齐的有意变更);
 3. **跳过清单**:GPU 设备类测试按桌面红线走隔离环境;

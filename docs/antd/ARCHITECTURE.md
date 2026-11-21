@@ -8,6 +8,9 @@
 > 各文档 **§6 实现要点/验收清单（旧 DoD、旧 P0 用例号、旧 Go 签名、旧波次备注）全部冻结作废**，后续按本文 + `WIDGET_MODEL.md` 重写 §6。
 > `docs/antd/README.md` 看板与 `ui/kit/coverage.go` 的旧状态（首批完/重写中）同样冻结，仅备查，不指导开工。
 
+
+> **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
+
 ## 0. 一句话：新架构长什么样
 
 Flutter 做组件库的核心就三句话，后面所有 antd 组件都照这三句做：

@@ -152,6 +152,7 @@
 ## 每次新上下文
 
 - 先读 AGENTS.md（本文），再读 `docs/` 真源，再执行。
+- **kit 组件工作的文档入口（防旧文档误导）**：干法=COMPONENT_DEV_MODE.md、状态=PROGRESS.md、窗标准=KIT_WINDOW_STANDARD.md、该组件 spec=examples/kit/<name>/spec.json；docs/antd/<comp>.md 只读**产品真值**（其 v1 实现章已统一冻结——文件头有「本章状态」声明，v1 实现验收描述一律作废）；渲染问题查 ENGINE_*.md 域文档。
 - 所有状态以真源为准，不凭记忆。
 
 ## API 文档同步纪律（硬）

@@ -10,6 +10,9 @@
 > 前置：先读 `ARCHITECTURE.md` §0–§2。语言说明：Go 无继承、无 JSX，下面的
 > `Widget/State/RenderObject` 都是"职责名"，不是要照抄 Dart 类名。
 
+
+> **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
+
 ## 1. 一个组件 = kit 包下多个文件（同属 package kit，不单建包）
 
 ```

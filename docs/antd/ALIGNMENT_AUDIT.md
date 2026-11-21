@@ -4,6 +4,9 @@
 > 方法：逐个跟 Flutter 源码比（类名后注出处），再看 gpui 本体（包名后注文件:行号，均为本机实测）。
 > 处置只三档：**直接复用** / **包一层复用**（F0 门面）/ **退回底层**（走底层 skill 修，不在 `ui/kit` 里手写）。
 
+
+> **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
+
 ## 1. 动画：部分对齐（能转，但曲线不全）
 
 - Flutter：`animation/curves.dart`（`Curves.linear/decelerate/ease/easeIn/easeOut/easeInOut/elasticInOut/bounce…` 二十多种 + `Cubic/Interval/Threshold/SawTooth/Flipped`）+ `AnimationController`（前进后退循环绑 vsync）+ `implicit_animations.dart:604` 起自动画件 + `transitions.dart` 过渡件。
