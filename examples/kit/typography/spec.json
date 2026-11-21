@@ -1,1092 +1,3343 @@
 {
-  "component": "typography",
-  "behaviorPrefix": "TYPO",
-  "antd": {
-    "version": "6.5.1",
-    "sources": {
-      "api": "components/typography/index.zh-CN.md(Text/Title/Paragraph 三段 API)",
-      "style": "components/typography/style/index.ts",
-      "demos": [
-        "base",
-        "Title",
-        "Text",
-        "Paragraph",
-        "ellipsis",
-        "copyable",
-        "editable",
-        "async-copyable-state-control",
-        "debug",
-        "text-editor"
-      ],
-      "semantic": "components/typography/index.zh-CN.md#semantic-dom",
-      "tests": "components/typography/__tests__"
-    }
-  },
-  "api": [
-    {
-      "name": "code",
-      "type": "bool",
-      "default": false,
-      "status": "active",
-      "kit": "TypographyProps.Code"
-    },
-    {
-      "name": "copyable",
-      "type": "bool|[copyable]",
-      "default": false,
-      "status": "active",
-      "kit": "TypographyProps.Copyable{On,...}"
-    },
-    {
-      "name": "delete",
-      "type": "bool",
-      "default": false,
-      "status": "active",
-      "kit": "TypographyProps.Delete"
-    },
-    {
-      "name": "disabled",
-      "type": "bool",
-      "default": false,
-      "status": "active",
-      "kit": "TypographyProps.Disabled"
-    },
-    {
-      "name": "editable",
-      "type": "bool|[editable]",
-      "default": false,
-      "status": "active",
-      "kit": "TypographyProps.Editable{On,...}"
-    },
-    {
-      "name": "ellipsis",
-      "type": "bool|[ellipsis]",
-      "default": false,
-      "status": "active",
-      "kit": "TypographyProps.Ellipsis{On,Rows,Expandable,...}"
-    },
-    {
-      "name": "italic",
-      "type": "bool",
-      "default": false,
-      "status": "active",
-      "since": "4.16.0",
-      "kit": "TypographyProps.Italic"
-    },
-    {
-      "name": "keyboard",
-      "type": "bool",
-      "default": false,
-      "status": "active",
-      "since": "4.3.0",
-      "kit": "TypographyProps.Keyboard"
-    },
-    {
-      "name": "mark",
-      "type": "bool",
-      "default": false,
-      "status": "active",
-      "kit": "TypographyProps.Mark"
-    },
-    {
-      "name": "strong",
-      "type": "bool",
-      "default": false,
-      "status": "active",
-      "kit": "TypographyProps.Strong"
-    },
-    {
-      "name": "type",
-      "type": "secondary|success|warning|danger",
-      "default": "",
-      "status": "active",
-      "since": "success:4.6.0",
-      "kit": "TypographyProps.Type"
-    },
-    {
-      "name": "underline",
-      "type": "bool",
-      "default": false,
-      "status": "active",
-      "kit": "TypographyProps.Underline"
-    },
-    {
-      "name": "level",
-      "type": "number(1-5)",
-      "default": 1,
-      "status": "active",
-      "note": "Title 专属",
-      "kit": "TypographyProps.Level"
-    },
-    {
-      "name": "actions",
-      "type": "[actions]",
-      "status": "active",
-      "since": "6.4.0",
-      "kit": "TypographyProps.ActionsPlacement(操作栏排序)"
-    },
-    {
-      "name": "prefix",
-      "type": "ReactNode→string",
-      "status": "active",
-      "kit": "Value 前缀(桌面文本拼接)"
-    },
-    {
-      "name": "suffix",
-      "type": "ReactNode→string",
-      "status": "active",
-      "kit": "Value 后缀(桌面文本拼接)"
-    },
-    {
-      "name": "onClick",
-      "type": "(event)=>void",
-      "status": "active",
-      "kit": "TypographyProps.OnClick(Link/操作符)"
-    },
-    {
-      "name": "classNames",
-      "type": "Record<SemanticDOM,string>",
-      "status": "active",
-      "since": "6.4.0",
-      "kit": "TypographyProps.ClassNames"
-    },
-    {
-      "name": "styles",
-      "type": "Record<SemanticDOM,CSSProperties>",
-      "status": "active",
-      "since": "6.4.0",
-      "kit": "TypographyProps.Styles"
-    },
-    {
-      "name": "editing",
-      "parent": "editable",
-      "type": "bool",
-      "default": false,
-      "status": "active",
-      "kit": "Edit.Editing 状态位"
-    },
-    {
-      "name": "onStart",
-      "parent": "editable",
-      "type": "()=>void",
-      "status": "active",
-      "kit": "Edit 状态机进入回调"
-    },
-    {
-      "name": "onChange",
-      "parent": "editable",
-      "type": "(value)=>void",
-      "status": "active",
-      "kit": "Edit 提交回调"
-    },
-    {
-      "name": "onEnd",
-      "parent": "editable",
-      "type": "()=>void",
-      "status": "active",
-      "kit": "Edit 状态机退出回调"
-    },
-    {
-      "name": "onCancel",
-      "parent": "editable",
-      "type": "()=>void",
-      "status": "active",
-      "kit": "Edit 取消回调"
-    },
-    {
-      "name": "text",
-      "parent": "editable",
-      "type": "string",
-      "status": "active",
-      "kit": "Edit.Text(受控编辑值)"
-    },
-    {
-      "name": "triggerType",
-      "parent": "editable",
-      "type": "icon|text",
-      "default": "icon",
-      "status": "active",
-      "kit": "Edit 触发方式"
-    },
-    {
-      "name": "icon",
-      "parent": "editable",
-      "type": "ReactNode",
-      "status": "active",
-      "note": "图标面,桌面用内置编辑图标",
-      "kit": "内置编辑图标"
-    },
-    {
-      "name": "enterIcon",
-      "parent": "editable",
-      "type": "ReactNode",
-      "status": "active",
-      "note": "P1:DOM 面",
-      "kit": "Notes.p1"
-    },
-    {
-      "name": "tooltip",
-      "parent": "editable",
-      "type": "string|bool",
-      "status": "active",
-      "note": "tooltip 形态挂 Tooltip 组件",
-      "kit": "Notes.p1"
-    },
-    {
-      "name": "placement",
-      "parent": "editable",
-      "type": "string",
-      "status": "active",
-      "kit": "编辑框摆位"
-    },
-    {
-      "name": "text",
-      "parent": "copyable",
-      "type": "string",
-      "status": "active",
-      "kit": "Copy.Text(拷贝内容覆盖)"
-    },
-    {
-      "name": "tooltips",
-      "parent": "copyable",
-      "type": "[string,string]",
-      "status": "active",
-      "note": "P1:tooltip 形态",
-      "kit": "Notes.p1"
-    },
-    {
-      "name": "onCopy",
-      "parent": "copyable",
-      "type": "()=>void",
-      "status": "active",
-      "kit": "Copy 回调"
-    },
-    {
-      "name": "icon",
-      "parent": "copyable",
-      "type": "ReactNode|[ReactNode,ReactNode]",
-      "status": "active",
-      "note": "图标面,桌面用内置复制/勾图标",
-      "kit": "内置复制图标"
-    },
-    {
-      "name": "rows",
-      "parent": "ellipsis",
-      "type": "number",
-      "default": 1,
-      "status": "active",
-      "kit": "Ellipsis.Rows"
-    },
-    {
-      "name": "expandable",
-      "parent": "ellipsis",
-      "type": "bool",
-      "default": false,
-      "status": "active",
-      "kit": "Ellipsis.Expandable"
-    },
-    {
-      "name": "suffix",
-      "parent": "ellipsis",
-      "type": "string",
-      "status": "active",
-      "kit": "Ellipsis 后缀(桌面文本拼接)"
-    },
-    {
-      "name": "onEllipsis",
-      "parent": "ellipsis",
-      "type": "(ellipsis)=>void",
-      "status": "active",
-      "kit": "省略状态回调"
-    },
-    {
-      "name": "onExpand",
-      "parent": "ellipsis",
-      "type": "()=>void",
-      "status": "active",
-      "kit": "展开回调"
-    },
-    {
-      "name": "tooltip",
-      "parent": "ellipsis",
-      "type": "bool|ReactNode",
-      "status": "active",
-      "note": "P1:tooltip 形态",
-      "kit": "Notes.p1"
-    },
-    {
-      "name": "symbol",
-      "parent": "ellipsis",
-      "type": "(expanded)=>ReactNode",
-      "status": "active",
-      "kit": "展开符号渲染(桌面文本)"
-    },
-    {
-      "name": "autoSize",
-      "parent": "paragraph",
-      "type": "bool|[AutoSize]",
-      "default": false,
-      "status": "active",
-      "kit": "段落自适应高度(v1 文本流自然换行,Notes.p1)"
-    },
-    {
-      "name": "maxLength",
-      "parent": "paragraph",
-      "type": "number",
-      "status": "active",
-      "kit": "段落字符上限(Notes.p1)"
-    },
-    {
-      "name": "tabIndex",
-      "parent": "paragraph",
-      "type": "number",
-      "status": "active",
-      "kit": "Paragraph.Tab 索引"
-    },
-    {
-      "name": "expanded",
-      "parent": "ellipsis",
-      "type": "bool",
-      "default": false,
-      "status": "active",
-      "kit": "Ellipsis 展开受控态"
-    },
-    {
-      "name": "defaultExpanded",
-      "parent": "ellipsis",
-      "type": "bool",
-      "default": false,
-      "status": "active",
-      "kit": "Ellipsis 展开默认态"
-    },
-    {
-      "name": "format",
-      "parent": "copyable",
-      "type": "'text/plain'|'text/html'",
-      "default": "",
-      "status": "active",
-      "since": "4.21.0",
-      "kit": "Copy 剪贴板 Mime(桌面 text/plain)"
-    }
-  ],
-  "semanticDom": [
-    "root",
-    "content",
-    "operator-copy",
-    "operator-edit"
-  ],
-  "variants": [
-    {
-      "key": "kind",
-      "values": [
-        "text",
-        "title",
-        "paragraph",
-        "link"
-      ]
-    },
-    {
-      "key": "level",
-      "values": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ]
-    },
-    {
-      "key": "type",
-      "values": [
-        "default",
-        "secondary",
-        "success",
-        "warning",
-        "danger"
-      ]
-    },
-    {
-      "key": "disabled",
-      "values": [
-        false,
-        true
-      ]
-    },
-    {
-      "key": "theme",
-      "values": [
-        "light",
-        "dark",
-        "compact"
-      ]
-    },
-    {
-      "key": "rtl",
-      "values": [
-        false,
-        true
-      ]
-    }
-  ],
-  "matrix": {
-    "exclude": [
-      {
-        "when": {
-          "kind": "text"
-        },
-        "drop": [
-          "level"
-        ],
-        "why": "level 仅 Title"
-      },
-      {
-        "when": {
-          "kind": "paragraph"
-        },
-        "drop": [
-          "level"
-        ],
-        "why": "level 仅 Title"
-      },
-      {
-        "when": {
-          "kind": "link"
-        },
-        "drop": [
-          "level"
-        ],
-        "why": "level 仅 Title"
-      }
-    ]
-  },
-  "assertions": [
-    {
-      "probe": "fact:font_size",
-      "expect": 38,
-      "when": {
-        "kind": "title",
-        "level": 1
-      }
-    },
-    {
-      "probe": "fact:font_size",
-      "expect": 30,
-      "when": {
-        "kind": "title",
-        "level": 2
-      }
-    },
-    {
-      "probe": "fact:font_size",
-      "expect": 24,
-      "when": {
-        "kind": "title",
-        "level": 3
-      }
-    },
-    {
-      "probe": "fact:font_size",
-      "expect": 20,
-      "when": {
-        "kind": "title",
-        "level": 4
-      }
-    },
-    {
-      "probe": "fact:font_size",
-      "expect": 16,
-      "when": {
-        "kind": "title",
-        "level": 5
-      }
-    },
-    {
-      "probe": "fact:font_size",
-      "expect": 14,
-      "when": {
-        "kind": "text",
-        "level": 1
-      }
-    },
-    {
-      "probe": "fact:color",
-      "expect": "token:colorText",
-      "when": {
-        "kind": "text",
-        "type": "default",
-        "disabled": false
-      }
-    },
-    {
-      "probe": "fact:color",
-      "expect": "token:colorTextSecondary",
-      "when": {
-        "kind": "text",
-        "type": "secondary",
-        "disabled": false
-      },
-      "note": "Link+type 组合官方 CSS 特异性 a{colorLink} 胜语义色类,Link 格断 colorLink(DIFF-004)"
-    },
-    {
-      "probe": "fact:color",
-      "expect": "token:colorSuccess",
-      "when": {
-        "type": "success",
-        "disabled": false,
-        "kind": "text"
-      },
-      "note": "Link+type 组合官方 CSS 特异性 a{colorLink} 胜语义色类,Link 格断 colorLink(DIFF-004)"
-    },
-    {
-      "probe": "fact:color",
-      "expect": "token:colorWarning",
-      "when": {
-        "type": "warning",
-        "disabled": false,
-        "kind": "text"
-      },
-      "note": "Link+type 组合官方 CSS 特异性 a{colorLink} 胜语义色类,Link 格断 colorLink(DIFF-004)"
-    },
-    {
-      "probe": "fact:color",
-      "expect": "token:colorError",
-      "when": {
-        "type": "danger",
-        "disabled": false,
-        "kind": "text"
-      },
-      "note": "Link+type 组合官方 CSS 特异性 a{colorLink} 胜语义色类,Link 格断 colorLink(DIFF-004)"
-    },
-    {
-      "probe": "fact:color",
-      "expect": "token:colorLink",
-      "when": {
-        "kind": "link",
-        "disabled": false
-      }
-    },
-    {
-      "probe": "fact:color",
-      "expect": "token:colorTextDisabled",
-      "when": {
-        "disabled": true
-      }
-    },
-    {
-      "probe": "fact:color",
-      "expect": "token:colorTextHeading",
-      "when": {
-        "kind": "title",
-        "type": "default",
-        "disabled": false
-      }
-    },
-    {
-      "probe": "fact:decoration.underline",
-      "expect": false,
-      "when": {
-        "kind": "text",
-        "level": 1
-      }
-    },
-    {
-      "probe": "fact:bold",
-      "expect": false,
-      "when": {
-        "kind": "text",
-        "level": 1
-      }
-    },
-    {
-      "golden": "per-cell"
-    }
-  ],
-  "styleRules": [
-    {
-      "selector": "root",
-      "css": {
-        "fontSize": "kind 阶梯继承",
-        "margin": "title marginBlock"
-      },
-      "assert": "probe fact:font_size;semantic root"
-    },
-    {
-      "selector": "Title h1..h5",
-      "css": {
-        "fontSize": "38/30/24/20/16",
-        "margin": "0",
-        "fontWeight": 600
-      },
-      "assert": "probe fact:font_size(阶梯)"
-    },
-    {
-      "selector": "type=secondary",
-      "css": {
-        "color": "colorTextSecondary"
-      },
-      "assert": "probe fact:color"
-    },
-    {
-      "selector": "type=success",
-      "css": {
-        "color": "colorSuccess"
-      },
-      "assert": "probe fact:color"
-    },
-    {
-      "selector": "type=warning",
-      "css": {
-        "color": "colorWarning"
-      },
-      "assert": "probe fact:color"
-    },
-    {
-      "selector": "type=danger",
-      "css": {
-        "color": "colorError"
-      },
-      "assert": "probe fact:color"
-    },
-    {
-      "selector": "a(link)",
-      "css": {
-        "color": "colorLink"
-      },
-      "assert": "probe fact:color"
-    },
-    {
-      "selector": "disabled",
-      "css": {
-        "color": "colorTextDisabled",
-        "cursor": "not-allowed"
-      },
-      "assert": "probe fact:color(disabled or 规则胜 type/kind)"
-    },
-    {
-      "selector": "code",
-      "css": {
-        "borderRadius": 3,
-        "background": "colorFillSecondary",
-        "border": "colorBorderSecondary"
-      },
-      "assert": "behavior TYPO-S6"
-    },
-    {
-      "selector": "mark",
-      "css": {
-        "background": "gold-2 #ffe58f"
-      },
-      "assert": "behavior TYPO-S7"
-    },
-    {
-      "selector": "underline / delete",
-      "css": {
-        "textDecoration": "underline/line-through"
-      },
-      "assert": "behavior TYPO-S5"
-    },
-    {
-      "selector": "content",
-      "css": {
-        "whiteSpace": "nowrap(with-text)/normal"
-      },
-      "assert": "semantic content;probe fact:color"
-    }
-  ],
-  "demos": [
-    {
-      "id": "base",
-      "official": "demo/base.tsx",
-      "scenario": "基础文本(type 语义色+装饰)",
-      "assert": [
-        "fact:color",
-        "fact:decoration.underline"
-      ]
-    },
-    {
-      "id": "Title",
-      "official": "demo/Title.tsx",
-      "scenario": "标题阶梯 h1..h5",
-      "assert": [
-        "fact:font_size 阶梯"
-      ]
-    },
-    {
-      "id": "Text",
-      "official": "demo/Text.tsx",
-      "scenario": "Text 组合",
-      "assert": [
-        "fact:color"
-      ]
-    },
-    {
-      "id": "Paragraph",
-      "official": "demo/Paragraph.tsx",
-      "scenario": "段落",
-      "assert": [
-        "fact:font_size=14"
-      ]
-    },
-    {
-      "id": "ellipsis",
-      "official": "demo/ellipsis.tsx",
-      "scenario": "省略(rows/expandable/middle/suffix)",
-      "assert": [
-        "behavior TYPO-S8(headless 可断子集)"
-      ]
-    },
-    {
-      "id": "copyable",
-      "official": "demo/copyable.tsx",
-      "scenario": "拷贝操作符",
-      "assert": [
-        "behavior TYPO-S9(需 Driver)",
-        "semantic operator-copy"
-      ]
-    },
-    {
-      "id": "editable",
-      "official": "demo/editable.tsx",
-      "scenario": "编辑状态机",
-      "assert": [
-        "behavior TYPO-S10(需 Driver)",
-        "semantic operator-edit"
-      ]
-    },
-    {
-      "id": "basic",
-      "official": "basic.tsx",
-      "scenario": "官方场景(全量镜像)",
-      "assert": [
-        "golden: per-cell"
-      ]
-    },
-    {
-      "id": "title",
-      "official": "title.tsx",
-      "scenario": "官方场景(全量镜像)",
-      "assert": [
-        "golden: per-cell"
-      ]
-    },
-    {
-      "id": "text",
-      "official": "text.tsx",
-      "scenario": "官方场景(全量镜像)",
-      "assert": [
-        "golden: per-cell"
-      ]
-    },
-    {
-      "id": "table",
-      "official": "table.tsx",
-      "scenario": "官方场景(全量镜像)",
-      "assert": [
-        "golden: per-cell"
-      ]
-    },
-    {
-      "id": "suffix",
-      "official": "suffix.tsx",
-      "scenario": "官方场景(全量镜像)",
-      "assert": [
-        "golden: per-cell"
-      ]
-    },
-    {
-      "id": "ellipsis-middle",
-      "official": "ellipsis-middle.tsx",
-      "scenario": "官方场景(全量镜像)",
-      "assert": [
-        "golden: per-cell"
-      ]
-    },
-    {
-      "id": "ellipsis-controlled",
-      "official": "ellipsis-controlled.tsx",
-      "scenario": "官方场景(全量镜像)",
-      "assert": [
-        "golden: per-cell"
-      ]
-    },
-    {
-      "id": "componentToken",
-      "official": "componentToken.tsx",
-      "scenario": "官方场景(全量镜像)",
-      "assert": [
-        "golden: per-cell"
-      ]
-    }
-  ],
-  "behavior": [
-    {
-      "id": "TYPO-S1",
-      "when": [
-        {
-          "setProps": {
-            "Kind": "title",
-            "Level": 3
-          }
-        }
-      ],
-      "then": [
-        "fact:font_size == 24"
-      ]
-    },
-    {
-      "id": "TYPO-S2",
-      "when": [
-        {
-          "setProps": {
-            "Type": "danger"
-          }
-        }
-      ],
-      "then": [
-        "fact:color == token:colorError"
-      ]
-    },
-    {
-      "id": "TYPO-S3",
-      "when": [
-        {
-          "setProps": {
-            "Type": "success",
-            "Disabled": true
-          }
-        }
-      ],
-      "then": [
-        "fact:color == token:colorTextDisabled(disabled or 规则胜)"
-      ]
-    },
-    {
-      "id": "TYPO-S4",
-      "when": [
-        {
-          "setProps": {
-            "Underline": true,
-            "Delete": true
-          }
-        }
-      ],
-      "then": [
-        "fact:decoration.underline == true",
-        "fact:decoration.line_through == true"
-      ]
-    },
-    {
-      "id": "TYPO-S5",
-      "when": [
-        {
-          "setProps": {
-            "Strong": true
-          }
-        }
-      ],
-      "then": [
-        "fact:bold == true"
-      ]
-    },
-    {
-      "id": "TYPO-S6",
-      "when": [
-        {
-          "setProps": {
-            "Code": true
-          }
-        }
-      ],
-      "then": [
-        "fact:chip_radius == 3",
-        "fact:chip_bg == token:colorFillSecondary"
-      ]
-    },
-    {
-      "id": "TYPO-S7",
-      "when": [
-        {
-          "setProps": {
-            "Mark": true
-          }
-        }
-      ],
-      "then": [
-        "fact:mark_bg == #ffe58f(gold-2)"
-      ]
-    },
-    {
-      "id": "TYPO-S8",
-      "when": [
-        {
-          "setProps": {
-            "Ellipsis": {
-              "On": true,
-              "Rows": 2
-            }
-          }
-        }
-      ],
-      "then": [
-        "fact:ellipsis_rows == 2"
-      ]
-    },
-    {
-      "id": "TYPO-S9",
-      "when": [
-        {
-          "setProps": {
-            "Copyable": {
-              "On": true
-            }
-          }
-        },
-        {
-          "pointer": "down",
-          "target": "operator-copy"
-        }
-      ],
-      "then": [
-        "fact:copied == true(需 Driver)"
-      ]
-    },
-    {
-      "id": "TYPO-S10",
-      "when": [
-        {
-          "setProps": {
-            "Editable": {
-              "On": true
-            }
-          }
-        },
-        {
-          "pointer": "down",
-          "target": "operator-edit"
-        }
-      ],
-      "then": [
-        "fact:editing == true(需 Driver)"
-      ]
-    },
-    {
-      "id": "TYPO-S11",
-      "when": [
-        {
-          "setTheme": "dark"
-        }
-      ],
-      "then": [
-        "fact:color == token:colorText(dark)"
-      ]
-    }
-  ],
-  "tokens": [
-    {
-      "name": "headingLadder",
-      "src": "fontSizeHeading1..5",
-      "value": "38/30/24/20/16"
-    },
-    {
-      "name": "markBg",
-      "src": "gold-2",
-      "value": "#ffe58f"
-    },
-    {
-      "name": "chipRadius",
-      "src": "code/kbd style",
-      "value": 3
-    },
-    {
-      "name": "operatorGap",
-      "src": "marginXXS",
-      "value": 4
-    },
-    {
-      "name": "expandCopy",
-      "src": "locale 默认",
-      "value": "展开"
-    },
-    {
-      "name": "titleMarginTop",
-      "src": "titleMarginTop",
-      "value": 1.22
-    },
-    {
-      "name": "titleMarginBottom",
-      "src": "titleMarginBottom",
-      "value": 0.5
-    }
-  ],
-  "a11y": [
-    {
-      "item": "disabled text",
-      "assert": "fact:color == token:colorTextDisabled"
-    },
-    {
-      "item": "operator focusable",
-      "assert": "操作符可聚焦(宿主 Button 承载)"
-    }
-  ],
-  "golden": {
-    "backend": [
-      "native",
-      "gl"
-    ],
-    "tolerance": 0,
-    "baseline": "examples/kit/typography/testdata/spec_golden/",
-    "cellSnapshot": true,
-    "seedSignoff": "待官网并排播种签字(现有金图 593024px 历两次播种)"
-  },
-  "implementation": {
-    "depends": [],
-    "kitFiles": [
-      "ui/kit/typography_props.go",
-      "ui/kit/typography_state.go",
-      "ui/kit/typography_theme.go",
-      "ui/kit/typography_widget.go",
-      "ui/kit/typography_ellipsis.go"
-    ],
-    "window": "typography",
-    "state": "spec"
-  },
-  "differences": [
-    {
-      "id": "DIFF-001",
-      "item": "prefix/suffix ReactNode",
-      "official": "ReactNode",
-      "kit": "文本拼接",
-      "why": "桌面文本等价"
-    },
-    {
-      "id": "DIFF-002",
-      "item": "copy/edit 状态机驱动",
-      "official": "DOM 事件",
-      "kit": "合成事件(Driver)/headless 跳过",
-      "why": "阶段 0 剧本执行器边界"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "actions 配置栏",
-      "official": "actions 数组(6.4)",
-      "kit": "ActionsPlacement 排序面",
-      "why": "操作栏内容由宿主 Button 组合"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "Link+type 组合的颜色",
-      "official": "CSS 特异性 .ant-typography a(colorLink)胜语义色类——type 视觉无效",
-      "kit": "or 规则 Link 分支先于 type——Link 色胜",
-      "why": "与官方渲染结果一致(链路验证)"
-    }
-  ],
-  "notes": {
-    "p1": [
-      "远程字体/完整 CSS",
-      "editable 的 textarea 形态"
-    ],
-    "skip": [
-      "copy/edit 点击状态机 headless 跳过(需 Driver,真窗阶段跑)"
-    ]
+ "specVersion": 2,
+ "component": "typography",
+ "behaviorPrefix": "TYPO",
+ "antd": {
+  "version": "6.5.1",
+  "sources": {
+   "api": "components/typography/index.zh-CN.md#api",
+   "style": "components/typography/style/index.ts + mixins.ts",
+   "demos": [
+    "_semantic",
+    "basic",
+    "componentToken-debug",
+    "copyable",
+    "editable",
+    "ellipsis",
+    "ellipsis-controlled",
+    "ellipsis-debug",
+    "ellipsis-middle",
+    "link-danger-debug",
+    "paragraph-debug",
+    "suffix",
+    "table",
+    "text",
+    "title"
+   ],
+   "tests": "components/typography/__tests__",
+   "semantic": "components/typography/demo/_semantic.tsx"
   }
+ },
+ "api": [
+  {
+   "name": "actions",
+   "type": "[actions](#actions)",
+   "default": "-",
+   "since": "6.4.0",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "配置操作栏",
+   "kit": "diff:DIFF-003"
+  },
+  {
+   "name": "classNames",
+   "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+   "default": "-",
+   "since": "6.4.0",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+   "kit": "diff:DIFF-012"
+  },
+  {
+   "name": "code",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "添加代码样式",
+   "kit": "Props.Code"
+  },
+  {
+   "name": "copyable",
+   "type": "boolean | [copyable](#copyable)",
+   "default": "false",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "是否可拷贝，为对象时可进行各种自定义",
+   "kit": "Props.Copyable"
+  },
+  {
+   "name": "delete",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "添加删除线样式",
+   "kit": "Props.Delete"
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "禁用文本",
+   "kit": "Props.Disabled"
+  },
+  {
+   "name": "editable",
+   "type": "boolean | [editable](#editable)",
+   "default": "false",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "是否可编辑，为对象时可对编辑进行控制",
+   "kit": "Props.Editable"
+  },
+  {
+   "name": "ellipsis",
+   "type": "boolean | [Omit<ellipsis, 'expandable' | 'rows' | 'onExpand'>](#ellipsis)",
+   "default": "false",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "自动溢出省略，为对象时不能设置省略行数、是否可展开、onExpand 展开事件。不同于 Typography.Paragraph，Text 组件自身不带 100% 宽度样式，因而默认情况下初次缩略后宽度便不再变化。如果需要自适应宽度，请手动配置宽度样式",
+   "kit": "Props.Ellipsis"
+  },
+  {
+   "name": "italic",
+   "type": "boolean",
+   "default": "false",
+   "since": "4.16.0",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "是否斜体",
+   "kit": "Props.Italic"
+  },
+  {
+   "name": "keyboard",
+   "type": "boolean",
+   "default": "false",
+   "since": "4.3.0",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "添加键盘样式",
+   "kit": "Props.Keyboard"
+  },
+  {
+   "name": "mark",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "添加标记样式",
+   "kit": "Props.Mark"
+  },
+  {
+   "name": "strong",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "是否加粗",
+   "kit": "Props.Strong"
+  },
+  {
+   "name": "styles",
+   "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+   "default": "-",
+   "since": "6.4.0",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+   "kit": "diff:DIFF-012"
+  },
+  {
+   "name": "type",
+   "type": "`secondary` | `success` | `warning` | `danger`",
+   "default": "-",
+   "since": "success: 4.6.0",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "文本类型",
+   "kit": "Props.Type"
+  },
+  {
+   "name": "underline",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "添加下划线样式",
+   "kit": "Props.Underline"
+  },
+  {
+   "name": "onClick",
+   "type": "(event) => void",
+   "default": "-",
+   "table": "Typography.Text",
+   "parent": "text",
+   "desc": "点击 Text 时的回调",
+   "kit": "Props.OnClick"
+  },
+  {
+   "name": "actions",
+   "type": "[actions](#actions)",
+   "default": "-",
+   "since": "6.4.0",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "配置操作栏",
+   "kit": "diff:DIFF-003"
+  },
+  {
+   "name": "classNames",
+   "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+   "default": "-",
+   "since": "6.4.0",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+   "kit": "diff:DIFF-012"
+  },
+  {
+   "name": "code",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "添加代码样式",
+   "kit": "Props.Code"
+  },
+  {
+   "name": "copyable",
+   "type": "boolean | [copyable](#copyable)",
+   "default": "false",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "是否可拷贝，为对象时可进行各种自定义",
+   "kit": "Props.Copyable"
+  },
+  {
+   "name": "delete",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "添加删除线样式",
+   "kit": "Props.Delete"
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "禁用文本",
+   "kit": "Props.Disabled"
+  },
+  {
+   "name": "editable",
+   "type": "boolean | [editable](#editable)",
+   "default": "false",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "是否可编辑，为对象时可对编辑进行控制",
+   "kit": "Props.Editable"
+  },
+  {
+   "name": "ellipsis",
+   "type": "boolean | [ellipsis](#ellipsis)",
+   "default": "false",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "自动溢出省略，为对象时可设置省略行数、是否可展开、添加后缀等",
+   "kit": "Props.Ellipsis"
+  },
+  {
+   "name": "italic",
+   "type": "boolean",
+   "default": "false",
+   "since": "4.16.0",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "是否斜体",
+   "kit": "Props.Italic"
+  },
+  {
+   "name": "level",
+   "type": "number: 1, 2, 3, 4, 5",
+   "default": "1",
+   "since": "5: 4.6.0",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "重要程度，相当于 `h1`、`h2`、`h3`、`h4`、`h5`",
+   "kit": "Props.Level"
+  },
+  {
+   "name": "mark",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "添加标记样式",
+   "kit": "Props.Mark"
+  },
+  {
+   "name": "styles",
+   "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+   "default": "-",
+   "since": "6.4.0",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+   "kit": "diff:DIFF-012"
+  },
+  {
+   "name": "type",
+   "type": "`secondary` | `success` | `warning` | `danger`",
+   "default": "-",
+   "since": "success: 4.6.0",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "文本类型",
+   "kit": "Props.Type"
+  },
+  {
+   "name": "underline",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "添加下划线样式",
+   "kit": "Props.Underline"
+  },
+  {
+   "name": "onClick",
+   "type": "(event) => void",
+   "default": "-",
+   "table": "Typography.Title",
+   "parent": "title",
+   "desc": "点击 Title 时的回调",
+   "kit": "Props.OnClick"
+  },
+  {
+   "name": "actions",
+   "type": "[actions](#actions)",
+   "default": "-",
+   "since": "6.4.0",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "配置操作栏",
+   "kit": "diff:DIFF-003"
+  },
+  {
+   "name": "classNames",
+   "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+   "default": "-",
+   "since": "6.4.0",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+   "kit": "diff:DIFF-012"
+  },
+  {
+   "name": "code",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "添加代码样式",
+   "kit": "Props.Code"
+  },
+  {
+   "name": "copyable",
+   "type": "boolean | [copyable](#copyable)",
+   "default": "false",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "是否可拷贝，为对象时可进行各种自定义",
+   "kit": "Props.Copyable"
+  },
+  {
+   "name": "delete",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "添加删除线样式",
+   "kit": "Props.Delete"
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "禁用文本",
+   "kit": "Props.Disabled"
+  },
+  {
+   "name": "editable",
+   "type": "boolean | [editable](#editable)",
+   "default": "false",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "是否可编辑，为对象时可对编辑进行控制",
+   "kit": "Props.Editable"
+  },
+  {
+   "name": "ellipsis",
+   "type": "boolean | [ellipsis](#ellipsis)",
+   "default": "false",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "自动溢出省略，为对象时可设置省略行数、是否可展开、添加后缀等",
+   "kit": "Props.Ellipsis"
+  },
+  {
+   "name": "italic",
+   "type": "boolean",
+   "default": "false",
+   "since": "4.16.0",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "是否斜体",
+   "kit": "Props.Italic"
+  },
+  {
+   "name": "mark",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "添加标记样式",
+   "kit": "Props.Mark"
+  },
+  {
+   "name": "strong",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "是否加粗",
+   "kit": "Props.Strong"
+  },
+  {
+   "name": "styles",
+   "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+   "default": "-",
+   "since": "6.4.0",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+   "kit": "diff:DIFF-012"
+  },
+  {
+   "name": "type",
+   "type": "`secondary` | `success` | `warning` | `danger`",
+   "default": "-",
+   "since": "success: 4.6.0",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "文本类型",
+   "kit": "Props.Type"
+  },
+  {
+   "name": "underline",
+   "type": "boolean",
+   "default": "false",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "添加下划线样式",
+   "kit": "Props.Underline"
+  },
+  {
+   "name": "onClick",
+   "type": "(event) => void",
+   "default": "-",
+   "table": "Typography.Paragraph",
+   "parent": "paragraph",
+   "desc": "点击 Paragraph 时的回调",
+   "kit": "Props.OnClick"
+  },
+  {
+   "name": "placement",
+   "type": "`start` | `end`",
+   "default": "`end`",
+   "since": "6.4.0",
+   "table": "actions",
+   "parent": "actions",
+   "desc": "设置操作栏相对于文本的位置",
+   "kit": "Props.ActionsPlacement"
+  },
+  {
+   "name": "format",
+   "type": "'text/plain' | 'text/html'",
+   "default": "-",
+   "since": "4.21.0",
+   "table": "copyable",
+   "parent": "copyable",
+   "desc": "剪切板数据的 Mime Type",
+   "kit": "absent"
+  },
+  {
+   "name": "icon",
+   "type": "\\[ReactNode, ReactNode]",
+   "default": "-",
+   "since": "4.6.0",
+   "table": "copyable",
+   "parent": "copyable",
+   "desc": "自定义拷贝图标：\\[默认图标, 拷贝后的图标]",
+   "kit": "absent"
+  },
+  {
+   "name": "tabIndex",
+   "type": "number",
+   "default": "0",
+   "since": "5.17.0",
+   "table": "copyable",
+   "parent": "copyable",
+   "desc": "自定义复制按钮的 tabIndex",
+   "kit": "absent"
+  },
+  {
+   "name": "text",
+   "type": "string",
+   "default": "-",
+   "table": "copyable",
+   "parent": "copyable",
+   "desc": "拷贝到剪切板里的文本",
+   "kit": "Props.Copyable.Text"
+  },
+  {
+   "name": "tooltips",
+   "type": "\\[ReactNode, ReactNode]",
+   "default": "\\[`复制`, `复制成功`]",
+   "since": "4.4.0",
+   "table": "copyable",
+   "parent": "copyable",
+   "desc": "自定义提示文案，为 false 时隐藏文案",
+   "kit": "absent"
+  },
+  {
+   "name": "onCopy",
+   "type": "function",
+   "default": "-",
+   "table": "copyable",
+   "parent": "copyable",
+   "desc": "拷贝成功的回调函数",
+   "kit": "Props.Copyable.OnCopy"
+  },
+  {
+   "name": "autoSize",
+   "type": "boolean | { minRows: number, maxRows: number }",
+   "default": "-",
+   "since": "4.4.0",
+   "table": "editable",
+   "parent": "editable",
+   "desc": "自动 resize 文本域",
+   "kit": "absent"
+  },
+  {
+   "name": "editing",
+   "type": "boolean",
+   "default": "false",
+   "table": "editable",
+   "parent": "editable",
+   "desc": "控制是否是编辑中状态",
+   "kit": "Props.Editable.EditingCtl"
+  },
+  {
+   "name": "enterIcon",
+   "type": "ReactNode",
+   "default": "`<EnterOutlined />`",
+   "since": "4.17.0",
+   "table": "editable",
+   "parent": "editable",
+   "desc": "在编辑段中自定义\"enter\"图标（传递\"null\"将删除图标）",
+   "kit": "absent"
+  },
+  {
+   "name": "icon",
+   "type": "ReactNode",
+   "default": "&lt;EditOutlined />",
+   "since": "4.6.0",
+   "table": "editable",
+   "parent": "editable",
+   "desc": "自定义编辑图标",
+   "kit": "absent"
+  },
+  {
+   "name": "maxLength",
+   "type": "number",
+   "default": "-",
+   "since": "4.4.0",
+   "table": "editable",
+   "parent": "editable",
+   "desc": "编辑中文本域最大长度",
+   "kit": "Props.Editable.MaxLength"
+  },
+  {
+   "name": "tabIndex",
+   "type": "number",
+   "default": "0",
+   "since": "5.17.0",
+   "table": "editable",
+   "parent": "editable",
+   "desc": "自定义编辑按钮的 tabIndex",
+   "kit": "absent"
+  },
+  {
+   "name": "text",
+   "type": "string",
+   "default": "-",
+   "since": "4.24.0",
+   "table": "editable",
+   "parent": "editable",
+   "desc": "显式地指定编辑文案，为空时将隐式地使用 children",
+   "kit": "Props.Copyable.Text"
+  },
+  {
+   "name": "tooltip",
+   "type": "ReactNode",
+   "default": "`编辑`",
+   "since": "4.6.0",
+   "table": "editable",
+   "parent": "editable",
+   "desc": "自定义提示文本，为 false 时关闭",
+   "kit": "absent"
+  },
+  {
+   "name": "triggerType",
+   "type": "Array&lt;`icon`|`text`>",
+   "default": "\\[`icon`]",
+   "table": "editable",
+   "parent": "editable",
+   "desc": "编辑模式触发器类型，图标、文本或者两者都设置（不设置图标作为触发器时它会隐藏）",
+   "kit": "absent"
+  },
+  {
+   "name": "onCancel",
+   "type": "function",
+   "default": "-",
+   "table": "editable",
+   "parent": "editable",
+   "desc": "按 ESC 退出编辑状态时触发",
+   "kit": "Props.Editable.OnCancel"
+  },
+  {
+   "name": "onChange",
+   "type": "function(value: string)",
+   "default": "-",
+   "table": "editable",
+   "parent": "editable",
+   "desc": "文本域编辑时触发",
+   "kit": "Props.Editable.OnChange"
+  },
+  {
+   "name": "onEnd",
+   "type": "function",
+   "default": "-",
+   "since": "4.14.0",
+   "table": "editable",
+   "parent": "editable",
+   "desc": "按 ENTER 结束编辑状态时触发",
+   "kit": "Props.Editable.OnEnd"
+  },
+  {
+   "name": "onStart",
+   "type": "function",
+   "default": "-",
+   "table": "editable",
+   "parent": "editable",
+   "desc": "进入编辑中状态时触发",
+   "kit": "Props.Editable.OnStart"
+  },
+  {
+   "name": "defaultExpanded",
+   "type": "boolean",
+   "since": "5.16.0",
+   "table": "ellipsis",
+   "parent": "ellipsis",
+   "desc": "默认展开或收起",
+   "kit": "Props.Ellipsis.DefaultExpanded"
+  },
+  {
+   "name": "expandable",
+   "type": "boolean | 'collapsible'",
+   "default": "-",
+   "since": "`collapsible`: 5.16.0",
+   "table": "ellipsis",
+   "parent": "ellipsis",
+   "desc": "是否可展开",
+   "kit": "Props.Ellipsis.Expandable"
+  },
+  {
+   "name": "expanded",
+   "type": "boolean",
+   "since": "5.16.0",
+   "table": "ellipsis",
+   "parent": "ellipsis",
+   "desc": "展开或收起",
+   "kit": "Props.Ellipsis.ExpandedCtl"
+  },
+  {
+   "name": "rows",
+   "type": "number",
+   "default": "-",
+   "table": "ellipsis",
+   "parent": "ellipsis",
+   "desc": "最多显示的行数",
+   "kit": "Props.Ellipsis.Rows"
+  },
+  {
+   "name": "suffix",
+   "type": "string",
+   "default": "-",
+   "table": "ellipsis",
+   "parent": "ellipsis",
+   "desc": "自定义省略内容后缀",
+   "kit": "Props.Ellipsis.Suffix"
+  },
+  {
+   "name": "symbol",
+   "type": "ReactNode | ((expanded: boolean) => ReactNode)",
+   "default": "`展开` `收起`",
+   "table": "ellipsis",
+   "parent": "ellipsis",
+   "desc": "自定义展开描述文案",
+   "kit": "absent"
+  },
+  {
+   "name": "tooltip",
+   "type": "ReactNode | [TooltipProps](/components/tooltip-cn/#api)",
+   "default": "-",
+   "since": "4.11.0",
+   "table": "ellipsis",
+   "parent": "ellipsis",
+   "desc": "省略时，展示提示信息",
+   "kit": "absent"
+  },
+  {
+   "name": "onEllipsis",
+   "type": "function(ellipsis)",
+   "default": "-",
+   "since": "4.2.0",
+   "table": "ellipsis",
+   "parent": "ellipsis",
+   "desc": "触发省略时的回调",
+   "kit": "Props.Ellipsis.OnEllipsis"
+  },
+  {
+   "name": "onExpand",
+   "type": "function(event, { expanded: boolean })",
+   "default": "-",
+   "since": "`info`: 5.16.0",
+   "table": "ellipsis",
+   "parent": "ellipsis",
+   "desc": "点击展开或收起时的回调",
+   "kit": "Props.Ellipsis.OnExpand"
+  }
+ ],
+ "semanticDom": [
+  "root",
+  "actions",
+  "action",
+  "textarea"
+ ],
+ "demos": [
+  {
+   "id": "_semantic",
+   "file": "demo/_semantic.tsx",
+   "semantic": true,
+   "has_md": false
+  },
+  {
+   "id": "basic",
+   "file": "demo/basic.tsx",
+   "has_md": true
+  },
+  {
+   "id": "componentToken-debug",
+   "file": "demo/componentToken-debug.tsx",
+   "debug": true,
+   "has_md": true
+  },
+  {
+   "id": "copyable",
+   "file": "demo/copyable.tsx",
+   "has_md": true
+  },
+  {
+   "id": "editable",
+   "file": "demo/editable.tsx",
+   "has_md": true
+  },
+  {
+   "id": "ellipsis",
+   "file": "demo/ellipsis.tsx",
+   "has_md": true
+  },
+  {
+   "id": "ellipsis-controlled",
+   "file": "demo/ellipsis-controlled.tsx",
+   "has_md": true
+  },
+  {
+   "id": "ellipsis-debug",
+   "file": "demo/ellipsis-debug.tsx",
+   "debug": true,
+   "has_md": true
+  },
+  {
+   "id": "ellipsis-middle",
+   "file": "demo/ellipsis-middle.tsx",
+   "has_md": true
+  },
+  {
+   "id": "link-danger-debug",
+   "file": "demo/link-danger-debug.tsx",
+   "debug": true,
+   "has_md": true
+  },
+  {
+   "id": "paragraph-debug",
+   "file": "demo/paragraph-debug.tsx",
+   "debug": true,
+   "has_md": true
+  },
+  {
+   "id": "suffix",
+   "file": "demo/suffix.tsx",
+   "has_md": true
+  },
+  {
+   "id": "table",
+   "file": "demo/table.tsx",
+   "has_md": true
+  },
+  {
+   "id": "text",
+   "file": "demo/text.tsx",
+   "has_md": true
+  },
+  {
+   "id": "title",
+   "file": "demo/title.tsx",
+   "has_md": true
+  }
+ ],
+ "selectors": [
+  {
+   "selector": ".ant-typography",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "color",
+     "value": "token.colorText"
+    },
+    {
+     "key": "wordBreak",
+     "value": "'break-word'"
+    },
+    {
+     "key": "lineHeight",
+     "value": "token.lineHeight"
+    }
+   ],
+   "includes": [
+    "getTitleStyles(token)",
+    "getResetStyles(token)",
+    "getLinkStyles(token)",
+    "getEditableStyles(token)",
+    "getCopyableStyles(token)",
+    "getEllipsisStyles()"
+   ]
+  },
+  {
+   "selector": ".ant-typography \n        .ant-typography-expand,\n        .ant-typography-collapse,\n        .ant-typography-edit,\n        .ant-typography-copy\n      ",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginInlineStart",
+     "value": "token.marginXXS"
+    }
+   ],
+   "includes": [
+    "operationUnit(token)"
+   ]
+  },
+  {
+   "selector": ".ant-typography + h1.ant-typography, & + h2.ant-typography, & + h3.ant-typography, & + h4.ant-typography, & + h5.ant-typography",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography .ant-typography-actions",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "display",
+     "value": "'inline'"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography .ant-typography-actions-start \n          .ant-typography-expand,\n          .ant-typography-collapse,\n          .ant-typography-edit,\n          .ant-typography-copy:not(.ant-typography-copy-icon-only)\n        ",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginInlineStart",
+     "value": "0"
+    },
+    {
+     "key": "marginInlineEnd",
+     "value": "token.marginXXS"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography div + h1",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography div + h2",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography div + h3",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography div + h4",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography div + h5",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography div&",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginBottom",
+     "value": "'1em'"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h1 + h1",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h1 + h2",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h1 + h3",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h1 + h4",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h1 + h5",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h2 + h1",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h2 + h2",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h2 + h3",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h2 + h4",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h2 + h5",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h3 + h1",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h3 + h2",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h3 + h3",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h3 + h4",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h3 + h5",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h4 + h1",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h4 + h2",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h4 + h3",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h4 + h4",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h4 + h5",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h5 + h1",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h5 + h2",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h5 + h3",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h5 + h4",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography h5 + h5",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography li + h1",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography li + h2",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography li + h3",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography li + h4",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography li + h5",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography p",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginBottom",
+     "value": "'1em'"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography p + h1",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography p + h2",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography p + h3",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography p + h4",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography p + h5",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography ul + h1",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography ul + h2",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography ul + h3",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography ul + h4",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography ul + h5",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginTop",
+     "value": "titleMarginTop"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography-rtl",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "direction",
+     "value": "'rtl'"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography.ant-typography-danger, &.ant-typography-link.ant-typography-danger",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "color",
+     "value": "token.colorErrorText"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography.ant-typography-danger, &.ant-typography-link.ant-typography-danger.ant-typography-link:active, &.ant-typography-link:focus",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "color",
+     "value": "token.colorErrorTextActive"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography.ant-typography-danger, &.ant-typography-link.ant-typography-danger.ant-typography-link:hover",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "color",
+     "value": "token.colorErrorTextHover"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography.ant-typography-disabled",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "color",
+     "value": "token.colorTextDisabled"
+    },
+    {
+     "key": "cursor",
+     "value": "'not-allowed'"
+    },
+    {
+     "key": "userSelect",
+     "value": "'none'"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography.ant-typography-secondary, &.ant-typography-link.ant-typography-secondary",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "color",
+     "value": "token.colorTextDescription"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography.ant-typography-success, &.ant-typography-link.ant-typography-success",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "color",
+     "value": "token.colorSuccessText"
+    }
+   ]
+  },
+  {
+   "selector": ".ant-typography.ant-typography-warning, &.ant-typography-link.ant-typography-warning",
+   "file": "index.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "color",
+     "value": "token.colorWarningText"
+    }
+   ]
+  },
+  {
+   "selector": "",
+   "file": "mixins.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "marginBottom",
+     "value": "titleMarginBottom"
+    },
+    {
+     "key": "color",
+     "value": ""
+    },
+    {
+     "key": "fontWeight",
+     "value": "fontWeightStrong"
+    },
+    {
+     "key": "fontSize",
+     "value": ""
+    },
+    {
+     "key": "lineHeight",
+     "value": ""
+    }
+   ]
+  },
+  {
+   "selector": "-edit-content",
+   "file": "mixins.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "position",
+     "value": "'relative'"
+    }
+   ]
+  },
+  {
+   "selector": "-edit-content .ant-typography-edit-content-confirm",
+   "file": "mixins.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "position",
+     "value": "'absolute'"
+    },
+    {
+     "key": "insetInlineEnd",
+     "value": "token.calc(token.marginXS).add(2).equal()"
+    },
+    {
+     "key": "insetBlockEnd",
+     "value": "token.marginXS"
+    },
+    {
+     "key": "color",
+     "value": "token.colorIcon"
+    },
+    {
+     "key": "fontWeight",
+     "value": "'normal'"
+    },
+    {
+     "key": "fontSize",
+     "value": "token.fontSize"
+    },
+    {
+     "key": "fontStyle",
+     "value": "'normal'"
+    },
+    {
+     "key": "pointerEvents",
+     "value": "'none'"
+    }
+   ]
+  },
+  {
+   "selector": "-edit-content div&",
+   "file": "mixins.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "insetInlineStart",
+     "value": "token.calc(token.paddingSM).mul(-1).equal()"
+    },
+    {
+     "key": "insetBlockStart",
+     "value": "token.calc(inputShift).div(-2).add(1).equal()"
+    },
+    {
+     "key": "marginBottom",
+     "value": "token.calc(inputShift).div(2).sub(2).equal()"
+    }
+   ]
+  },
+  {
+   "selector": "-edit-content textarea",
+   "file": "mixins.ts",
+   "line": 2,
+   "css": [
+    {
+     "key": "margin",
+     "value": "'0!important'"
+    },
+    {
+     "key": "MozTransition",
+     "value": "'none'"
+    },
+    {
+     "key": "height",
+     "value": "'1em'"
+    }
+   ]
+  }
+ ],
+ "tokens": [
+  {
+   "name": "titleMarginTop",
+   "type": "number | string",
+   "desc": "Margin top of title",
+   "src": "ComponentToken"
+  },
+  {
+   "name": "titleMarginBottom",
+   "type": "number | string",
+   "desc": "Margin bottom of title",
+   "src": "ComponentToken"
+  }
+ ],
+ "tokenDefaults": [
+  {
+   "key": "titleMarginTop",
+   "value": "1.2em"
+  },
+  {
+   "key": "titleMarginBottom",
+   "value": "0.5em"
+  }
+ ],
+ "unitless": [],
+ "styleFns": [
+  "genTypographyStyle",
+  "getTitleStyles",
+  "getLinkStyles",
+  "getResetStyles",
+  "getEditableStyles",
+  "getCopyableStyles",
+  "getEllipsisStyles"
+ ],
+ "tests": [
+  {
+   "file": "__tests__/a11y.test.ts",
+   "title": "(helper 套件: accessibilityDemoTest)",
+   "expects": 0,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/copy.test.tsx",
+   "title": "copy click event stopPropagation",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/copy.test.tsx",
+   "title": "the first parameter of onCopy is the click event",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/copy.test.tsx",
+   "title": "copy to clipboard",
+   "expects": 2,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/copy.test.tsx",
+   "title": "copy by async",
+   "expects": 3,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/copy.test.tsx",
+   "title": "useCopyClick error",
+   "expects": 2,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/copy.test.tsx",
+   "title": "not block copy text change",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/copy.test.tsx",
+   "title": "dynamic set editable",
+   "expects": 2,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/copy.test.tsx",
+   "title": "tabIndex of copy button",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/copy.test.tsx",
+   "title": "action bar placement",
+   "expects": 8,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/copy.test.tsx",
+   "title": "locale text for button tooltip",
+   "expects": 2,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/copy.test.tsx",
+   "title": "copy array children",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/demo-extend.test.ts",
+   "title": "(helper 套件: extendTest)",
+   "expects": 0,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/demo-semantic.test.tsx",
+   "title": "(helper 套件: semanticDemoTest)",
+   "expects": 0,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/demo.test.tsx",
+   "title": "(helper 套件: demoTest)",
+   "expects": 0,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/editable.test.tsx",
+   "title": "should use editConfig.text over children in editing mode ",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/editable.test.tsx",
+   "title": "should use children as the fallback of editConfig.text in editing mode",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/editable.test.tsx",
+   "title": "dynamic set editable",
+   "expects": 2,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/editable.test.tsx",
+   "title": "tabIndex of edit button",
+   "expects": 2,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "should trigger update",
+   "expects": 6,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "support css multiple lines",
+   "expects": 2,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "should skip native ellipsis measure when tooltip is not configured",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "string with parentheses",
+   "expects": 2,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "should middle ellipsis",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "should front or middle ellipsis",
+   "expects": 3,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "connect children",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "should expandable work",
+   "expects": 2,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "should collapsible work",
+   "expects": 3,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "should have custom expand style",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "can use css ellipsis",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "Tooltip should recheck on parent visible change",
+   "expects": 3,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "should calculate padding",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "boolean",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "customize",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "tooltip props",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "tooltip title true",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "tooltip element",
+   "expects": 2,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "should show",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "should not show",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "js ellipsis should show aria-label",
+   "expects": 2,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "should display tooltip if line clamp",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "dynamic to be ellipsis should show tooltip",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "not force single line if expanded",
+   "expects": 2,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "no dead loop",
+   "expects": 0,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "Switch locale",
+   "expects": 3,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "copyable + ellipsis: ellipsis tooltip hides when hovering copy, shows when hovering text",
+   "expects": 4,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/ellipsis.test.tsx",
+   "title": "copyable with start action bar placement + ellipsis: ellipsis tooltip hides when hovering copy, shows when hovering text",
+   "expects": 4,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/image.test.ts",
+   "title": "(helper 套件: imageDemoTest)",
+   "expects": 0,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/index.test.tsx",
+   "title": "warning if `level` not correct",
+   "expects": 39,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/index.test.tsx",
+   "title": "should trigger onEnd when type Enter",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/index.test.tsx",
+   "title": "should trigger onStart when type Start",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/index.test.tsx",
+   "title": "should trigger onCancel when type ESC",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/index.test.tsx",
+   "title": "should only trigger focus on the first time",
+   "expects": 3,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/index.test.tsx",
+   "title": "should focus at the end of textarea",
+   "expects": 2,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/index.test.tsx",
+   "title": "no italic warning",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/index.test.tsx",
+   "title": "should get HTMLHeadingElement ref from Title",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/index.test.tsx",
+   "title": "should get HTMLDivElement ref from Paragraph",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/index.test.tsx",
+   "title": "should get HTMLSpanElement ref from Text",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/index.test.tsx",
+   "title": "should trigger callback when press {enter}",
+   "expects": 4,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/index.test.tsx",
+   "title": "${propName} prop can be changed dynamically",
+   "expects": 4,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/prefixCls.test.tsx",
+   "title": "should support className when has prefix",
+   "expects": 1,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/semantic.test.tsx",
+   "title": "should support classNames and styles for root, actions, and action",
+   "expects": 14,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/semantic.test.tsx",
+   "title": "should merge context and component classNames and styles",
+   "expects": 5,
+   "mapped": "⟦回填⟧"
+  },
+  {
+   "file": "__tests__/semantic.test.tsx",
+   "title": "should support classNames and styles for textarea in editing mode",
+   "expects": 4,
+   "mapped": "⟦回填⟧"
+  }
+ ],
+ "a11y": [
+  {
+   "item": "text",
+   "assert": "a11y(AriaLabel 非空时文本语义可达);操作符 chrome 未实现(DIFF-002)故 action/textarea 槽位待回填"
+  }
+ ],
+ "golden": {
+  "backend": [
+   "native",
+   "gl"
+  ],
+  "tolerance": 0,
+  "baseline": "examples/kit/typography/testdata/spec_golden/",
+  "fingerprints": [
+   "layout:sec-*",
+   "colorgrid:page",
+   "inkrows:text"
+  ],
+  "description": "数值指纹基线(自动生成+对账,零截图零签字;Step 8.5 工具链落地后回填 sha256)"
+ },
+ "implementation": {
+  "depends": [],
+  "kitFiles": [
+   "ui/kit/typography_props.go",
+   "ui/kit/typography_state.go",
+   "ui/kit/typography_theme.go",
+   "ui/kit/typography_ellipsis.go",
+   "ui/kit/typography_widget.go"
+  ],
+  "window": "typography",
+  "state": "spec"
+ },
+ "differences": [
+  {
+   "id": "DIFF-001",
+   "item": "prefix/suffix ReactNode",
+   "official": "ReactNode",
+   "kit": "文本拼接",
+   "why": "桌面文本等价"
+  },
+  {
+   "id": "DIFF-002",
+   "item": "copy/edit/expand 操作符 chrome",
+   "official": "DOM 图标+事件",
+   "kit": "状态机公开 API(StartEditing/Copy/ToggleExpand);窗内无图标",
+   "why": "操作符图标待组件线落地;状态机已验(kit 单测+逻辑车道)"
+  },
+  {
+   "id": "DIFF-003",
+   "item": "actions 配置栏",
+   "official": "actions 数组(6.4)",
+   "kit": "ActionsPlacement 排序面",
+   "why": "操作栏内容由宿主 Button 组合"
+  },
+  {
+   "id": "DIFF-004",
+   "item": "Link+type 组合的颜色",
+   "official": "CSS 特异性 .ant-typography a(colorLink)胜语义色类——type 视觉无效",
+   "kit": "or 规则 Link 分支先于 type——Link 色胜",
+   "why": "与官方渲染结果一致(链路验证)"
+  },
+  {
+   "id": "DIFF-005",
+   "item": "italic 渲染面",
+   "official": "font-style italic",
+   "kit": "props 已声明无渲染面(render/text AxisItalic 轴待接线,渲染线工单)",
+   "why": "底层能力缺口如实暴露,不在组件层绕"
+  },
+  {
+   "id": "DIFF-006",
+   "item": "Paragraph 内嵌 Text 混排",
+   "official": "JSX 内嵌 strong/code/mark",
+   "kit": "官方文案逐行拆摆(strong/code/mark 独立实例)",
+   "why": "富文本内嵌待 RichLabel 面接入"
+  },
+  {
+   "id": "DIFF-007",
+   "item": "blockquote/pre/ul 元素",
+   "official": "官方 basic demo 含引用/代码块/列表",
+   "kit": "不入窗(非组件白名单/kit 无 kind)",
+   "why": "示例窗组成白名单硬规"
+  },
+  {
+   "id": "DIFF-008",
+   "item": "标题 margin 链",
+   "official": "titleMarginTop 1.2em(相邻)/titleMarginBottom 0.5em",
+   "kit": "卡内 ColumnSpacing 等价排布",
+   "why": "文档流 margin 链待排版线;间距语义由摆盘承担"
+  },
+  {
+   "id": "DIFF-009",
+   "item": "ellipsis tooltip",
+   "official": "省略时 Tooltip 提示",
+   "kit": "无浮层(Tooltip 组件待 F 期)",
+   "why": "依赖组件未建"
+  },
+  {
+   "id": "DIFF-010",
+   "item": "copyable format/icon/tooltips/async",
+   "official": "Mime/自定义图标/异步 payload",
+   "kit": "Text payload 同步拷贝",
+   "why": "剪贴板宿主面已验(状态机);图标定制待操作符 chrome"
+  },
+  {
+   "id": "DIFF-011",
+   "item": "editable/ellipsis/copyable 配置定制面",
+   "official": "autoSize/enterIcon/icon/triggerType/tooltip/tabIndex/text(显式编辑文案)/symbol(展开文案)/ellipsis tooltip",
+   "kit": "无对应 props 字段（编辑状态机+省略核心面已实现）",
+   "why": "操作符 chrome/textarea 面随 DIFF-002 批次落地；tooltip 依赖浮层组件(DIFF-009)"
+  },
+  {
+   "id": "DIFF-012",
+   "item": "classNames/styles（web CSS 钩子）",
+   "official": "Record<SemanticDOM,string> class / CSSProperties 行内样式",
+   "kit": "无对应 props（原照抄字段已删，C11）；语义结构样式经类型化 props/token 直出",
+   "why": "Flutter 语义无 CSS class 对应物——禁止在 Go 侧造 CSS/DOM 对应物（DEV_MODE C11）"
+  }
+ ],
+ "benchmark": {
+  "stateMatrix": "展示组件无交互态;视觉态=kind×type×装饰族×ellipsis(rows/suffix/middle/expandable)×copyable/editable×theme(官方 demo 全集即验收组合集)",
+  "geometry": {
+   "titleLadder": "38/30/24/20/16(genFontSizes(14) 对数公式)+lineHeight (fs+8)/fs+weight 600(fontWeightStrong)",
+   "body": "14/colorText;secondary/success/warning/danger/disabled 语义色 or 规则",
+   "mark": "gold-2 #ffe58f 组件常量",
+   "chip": "code/kbd radius 3;operator gap marginXXS 4"
+  },
+  "interactionRules": "展示组件:无 hover/press/focus 反馈(官方样式无规则);copy/edit/expand 状态机经公开 API 驱动(DIFF-002);G 交互模板按 skip 清单豁免",
+  "demoCoverage": "10/10 official 非 debug demo(basic 走读裁剪 Divider/blockquote/pre=DIFF-007;editable/copyable 摆子集=DIFF-002/010)",
+  "fixtures": "57 实例见 examples/kit/typography/main.go typographyFixtures(单源表,audit 漂移守卫=锚计数==表长)",
+  "gaps": [
+   "italic 渲染面(render/text AxisItalic 轴接线,渲染线工单 DIFF-005)",
+   "操作符 chrome(copy/edit/expand 图标)待组件线 DIFF-002",
+   "内嵌混排待 RichLabel 面 DIFF-006",
+   "数值指纹基线自动生成(Step 8.5 工具链)落地后 golden.baseline 回填",
+   "rtl/dark 主题维度待独立轮"
+  ],
+  "performance": {
+   "thresholds": "DEV_MODE §11.1：mount≤50ms / 首帧≤50ms / 稳态帧≤2ms / 失效重绘≤16ms / 批量≥100",
+   "measured": {
+    "mount_57实例页": "11.16ms ✓（阈值 50ms，DEV_MODE §11.1）",
+    "mount_100实例批量": "3.24ms ✓（批量≥100；单行批量页 vs 57 实例混排页，无 O(n) 每帧退化）",
+    "稳态帧": "0 帧 ✓（静态组件 retained 策略，无常驻动画——TY-r1 反向断言已证）",
+    "滚动帧构建": "内容不变不重画（PresentPolicyRetained），滚动只平移层"
+   }
+  }
+ },
+ "case": {
+  "structure": {
+   "sections": [
+    "说明",
+    "基本",
+    "标题组件",
+    "文本与超链接组件",
+    "可编辑",
+    "可复制",
+    "省略号",
+    "受控省略展开/收起",
+    "省略中间",
+    "后缀",
+    "表格",
+    "功能 API 表"
+   ],
+   "apiRows": 75,
+   "minElements": 57
+  },
+  "sections": [
+   {
+    "name": "说明",
+    "cases": [
+     {
+      "name": "TY-what-0 说明卡渲染(何时使用/未实现声明)",
+      "then": [
+       {
+        "kind": "text",
+        "anchor": "sec-what",
+        "substr": "对齐 antd Typography"
+       },
+       {
+        "kind": "text",
+        "anchor": "sec-what",
+        "substr": "未实现",
+        "note": "未实现声明可见(SKIP 纪律的窗内呈现)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "基本",
+    "cases": [
+     {
+      "name": "TY-b1 官方走读渲染(标题/段落/装饰/链接)",
+      "then": [
+       {
+        "kind": "exists",
+        "anchor": "typography#0",
+        "min": 1
+       },
+       {
+        "kind": "exists",
+        "anchor": "typography#1",
+        "min": 1
+       },
+       {
+        "kind": "count",
+        "anchor": "sec-demo-1",
+        "min": 1
+       }
+      ]
+     },
+     {
+      "name": "TY-b2 标题度量(38/600/colorTextHeading)",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#0.font_size",
+        "expect": 38
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#0.weight",
+        "expect": 600
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#0.color",
+        "expect": "token:colorTextHeading"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#9.font_size",
+        "expect": 38,
+        "note": "中文标题同档"
+       }
+      ]
+     },
+     {
+      "name": "TY-b3 段落度量(14/colorText)",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#1.font_size",
+        "expect": 14
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#1.color",
+        "expect": "token:colorText"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#1.weight",
+        "expect": 0,
+        "note": "正文=face default"
+       }
+      ]
+     },
+     {
+      "name": "TY-b4 strong 加粗(fontWeightStrong 600)",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#3.weight",
+        "expect": 600
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#13.weight",
+        "expect": 600
+       }
+      ]
+     },
+     {
+      "name": "TY-b5 code/keyboard chip 常量(3/marginXXS 4)",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#6.chip_radius",
+        "expect": 3
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#7.operator_gap",
+        "expect": 4
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#6.font_size",
+        "expect": 14,
+        "note": "code 85% 官方 % 相对：桌面等价 14 保留待 DIFF 回填"
+       }
+      ]
+     },
+     {
+      "name": "TY-b6 link 色",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#8.color",
+        "expect": "token:colorLink"
+       }
+      ]
+     },
+     {
+      "name": "TY-b7 mark 底色(gold-2 #ffe58f)",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#12.mark_bg",
+        "expect": "#ffe58f"
+       }
+      ]
+     },
+     {
+      "name": "TY-b8 中文段落文本",
+      "then": [
+       {
+        "kind": "text",
+        "anchor": "sec-demo-0",
+        "substr": "蚂蚁的企业级产品"
+       }
+      ],
+      "mode": "real-window",
+      "given": {
+       "scrollTo": "sec-demo-0"
+      }
+     },
+     {
+      "name": "TY-r1 静止窗零逐帧差",
+      "when": [
+       {
+        "waitFor": "frames:30"
+       }
+      ],
+      "then": [
+       {
+        "kind": "colorDelta",
+        "anchor": "typography#0",
+        "max_delta": 0,
+        "note": "反向断言: 静止窗无意外常驻动画(real-window)"
+       }
+      ],
+      "mode": "real-window"
+     },
+     {
+      "name": "TY-r2 滚轮注入→滚动偏移真实变化+边界回滚",
+      "when": [],
+      "then": [
+       {
+        "template": "scroll-roundtrip",
+        "params": {
+         "dy_down": "120",
+         "dy_up": "-100000",
+         "min": "1"
+        },
+        "note": "滚轮注入效果可观测: 下滚偏移>0(送达证据)+上滚回顶归零(clamp)"
+       }
+      ],
+      "mode": "real-window"
+     },
+     {
+      "name": "TY-r3 段落墨带(渲染事实)",
+      "then": [
+       {
+        "kind": "inkBand",
+        "anchor": "typography#1",
+        "min_ratio": 0.005,
+        "tolerance": 24,
+        "note": "段落文本墨迹带存在(扫描线判形): 本轮底层文本大改(行盒/字重链)后的真窗渲染事实"
+       }
+      ],
+      "mode": "real-window"
+     },
+     {
+      "name": "TY-r4 标题墨带(h1 38px 加粗渲染事实)",
+      "then": [
+       {
+        "kind": "inkBand",
+        "anchor": "typography#16",
+        "min_ratio": 0.02,
+        "tolerance": 24,
+        "note": "标题墨迹带存在: 字重 600 接线后标题笔画密度高于正文(min_ratio 抬高)"
+       }
+      ],
+      "mode": "real-window",
+      "given": {
+       "scrollTo": "sec-demo-1"
+      }
+     }
+    ]
+   },
+   {
+    "name": "标题组件",
+    "cases": [
+     {
+      "name": "TY-t1 五档阶梯(38/30/24/20/16 × weight600)",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#16.font_size",
+        "expect": 38
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#17.font_size",
+        "expect": 30
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#18.font_size",
+        "expect": 24
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#19.font_size",
+        "expect": 20
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#20.font_size",
+        "expect": 16
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#16.weight",
+        "expect": 600
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#17.weight",
+        "expect": 600
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#18.weight",
+        "expect": 600
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#19.weight",
+        "expect": 600
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#20.weight",
+        "expect": 600
+       }
+      ]
+     },
+     {
+      "name": "TY-t2 标题色统一 colorTextHeading",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#16.color",
+        "expect": "token:colorTextHeading"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#17.color",
+        "expect": "token:colorTextHeading"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#18.color",
+        "expect": "token:colorTextHeading"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#19.color",
+        "expect": "token:colorTextHeading"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#20.color",
+        "expect": "token:colorTextHeading"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "文本与超链接组件",
+    "cases": [
+     {
+      "name": "TY-x1 语义色四型",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#22.color",
+        "expect": "token:colorTextSecondary"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#23.color",
+        "expect": "token:colorSuccess"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#24.color",
+        "expect": "token:colorWarning"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#25.color",
+        "expect": "token:colorError"
+       }
+      ]
+     },
+     {
+      "name": "TY-x2 disabled 专色",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#26.color",
+        "expect": "token:colorTextDisabled"
+       }
+      ]
+     },
+     {
+      "name": "TY-x3 装饰线 underline/delete/strong",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#30.decoration",
+        "expect": "underline"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#31.decoration",
+        "expect": "line-through"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#32.weight",
+        "expect": 600
+       }
+      ]
+     },
+     {
+      "name": "TY-x4 link 色",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#34.color",
+        "expect": "token:colorLink"
+       }
+      ]
+     },
+     {
+      "name": "TY-x5 默认正文色",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#21.color",
+        "expect": "token:colorText"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "可编辑",
+    "cases": [
+     {
+      "name": "TY-e1 编辑实例 resolve 面(形态/字号)",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#35.kind",
+        "expect": "paragraph"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#35.font_size",
+        "expect": 14
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#37.font_size",
+        "expect": 38,
+        "note": "editable h1 标题档"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#37.weight",
+        "expect": 600
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#35.kind",
+        "expect": "paragraph",
+        "note": "操作符 chrome 未实现(DIFF-002)：编辑状态机经 headless 逻辑车道 + kit 单测(PRD_07)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "可复制",
+    "cases": [
+     {
+      "name": "TY-c1 复制实例 resolve 面",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#38.kind",
+        "expect": "paragraph"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#38.font_size",
+        "expect": 14
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#41.kind",
+        "expect": "text",
+        "note": "Text 无内容 copyable 官方例"
+       }
+      ]
+     },
+     {
+      "name": "TY-c2 复制状态机(kit 单测覆盖声明)",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#38.color",
+        "expect": "token:colorText"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#38.kind",
+        "expect": "paragraph",
+        "note": "Copy()/OnCopy 状态机经 kit 单测 PRD_04;窗内无操作符 chrome(DIFF-002)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "省略号",
+    "cases": [
+     {
+      "name": "TY-el1 rows 断言(1/2)",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#42.ellipsis_rows",
+        "expect": 1
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#43.ellipsis_rows",
+        "expect": 2
+       }
+      ]
+     },
+     {
+      "name": "TY-el2 段落无后缀",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#42.suffix",
+        "expect": ""
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#42.ellipsis_mid",
+        "expect": false
+       }
+      ]
+     },
+     {
+      "name": "TY-el3 单行 Text 宽度 200",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#44.max_width",
+        "expect": 200
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#45.max_width",
+        "expect": 200
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "受控省略展开/收起",
+    "cases": [
+     {
+      "name": "TY-ctl1 受控实例(rows2+展开文案)",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#46.ellipsis_rows",
+        "expect": 2
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#46.expand_copy",
+        "expect": "展开"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#46.kind",
+        "expect": "paragraph"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#46.ellipsis_rows",
+        "expect": 2,
+        "note": "ExpandedCtl 受控初值 false=收起;翻转经宿主控制动词+kit 单测 PRD_12"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "省略中间",
+    "cases": [
+     {
+      "name": "TY-m1 尾部 suffix 保留(官方 start+suffix 语义)",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#47.suffix",
+        "expect": "development."
+       }
+      ]
+     },
+     {
+      "name": "TY-m2 head+tail 中间裁切(kit 扩展面)",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#48.ellipsis_mid",
+        "expect": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "后缀",
+    "cases": [
+     {
+      "name": "TY-s1 后缀+单行+可展开",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#49.suffix",
+        "expect": "--William Shakespeare"
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#49.ellipsis_rows",
+        "expect": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "表格",
+    "cases": [
+     {
+      "name": "TY-tab1 表标题 level4(20/600)",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#50.font_size",
+        "expect": 20
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#50.weight",
+        "expect": 600
+       }
+      ]
+     },
+     {
+      "name": "TY-tab2 表头 strong(600)",
+      "then": [
+       {
+        "kind": "fact",
+        "expr": "fact:typography#51.weight",
+        "expect": 600
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#52.weight",
+        "expect": 600
+       },
+       {
+        "kind": "fact",
+        "expr": "fact:typography#53.weight",
+        "expect": 600
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "功能 API 表",
+    "cases": [
+     {
+      "name": "API 表 75 行逐名镜像官方（apiRows 机器执法：逐名文本断言）",
+      "then": [
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "actions",
+        "note": "api[0] actions 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "classNames",
+        "note": "api[1] classNames 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "code",
+        "note": "api[2] code 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "copyable",
+        "note": "api[3] copyable 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "delete",
+        "note": "api[4] delete 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "disabled",
+        "note": "api[5] disabled 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "editable",
+        "note": "api[6] editable 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "ellipsis",
+        "note": "api[7] ellipsis 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "italic",
+        "note": "api[8] italic 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "keyboard",
+        "note": "api[9] keyboard 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "mark",
+        "note": "api[10] mark 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "strong",
+        "note": "api[11] strong 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "styles",
+        "note": "api[12] styles 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "type",
+        "note": "api[13] type 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "underline",
+        "note": "api[14] underline 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "onClick",
+        "note": "api[15] onClick 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "actions",
+        "note": "api[16] actions 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "classNames",
+        "note": "api[17] classNames 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "code",
+        "note": "api[18] code 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "copyable",
+        "note": "api[19] copyable 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "delete",
+        "note": "api[20] delete 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "disabled",
+        "note": "api[21] disabled 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "editable",
+        "note": "api[22] editable 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "ellipsis",
+        "note": "api[23] ellipsis 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "italic",
+        "note": "api[24] italic 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "level",
+        "note": "api[25] level 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "mark",
+        "note": "api[26] mark 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "styles",
+        "note": "api[27] styles 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "type",
+        "note": "api[28] type 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "underline",
+        "note": "api[29] underline 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "onClick",
+        "note": "api[30] onClick 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "actions",
+        "note": "api[31] actions 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "classNames",
+        "note": "api[32] classNames 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "code",
+        "note": "api[33] code 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "copyable",
+        "note": "api[34] copyable 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "delete",
+        "note": "api[35] delete 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "disabled",
+        "note": "api[36] disabled 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "editable",
+        "note": "api[37] editable 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "ellipsis",
+        "note": "api[38] ellipsis 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "italic",
+        "note": "api[39] italic 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "mark",
+        "note": "api[40] mark 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "strong",
+        "note": "api[41] strong 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "styles",
+        "note": "api[42] styles 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "type",
+        "note": "api[43] type 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "underline",
+        "note": "api[44] underline 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "onClick",
+        "note": "api[45] onClick 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "placement",
+        "note": "api[46] placement 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "format",
+        "note": "api[47] format 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "icon",
+        "note": "api[48] icon 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "tabIndex",
+        "note": "api[49] tabIndex 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "text",
+        "note": "api[50] text 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "tooltips",
+        "note": "api[51] tooltips 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "onCopy",
+        "note": "api[52] onCopy 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "autoSize",
+        "note": "api[53] autoSize 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "editing",
+        "note": "api[54] editing 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "enterIcon",
+        "note": "api[55] enterIcon 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "icon",
+        "note": "api[56] icon 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "maxLength",
+        "note": "api[57] maxLength 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "tabIndex",
+        "note": "api[58] tabIndex 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "text",
+        "note": "api[59] text 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "tooltip",
+        "note": "api[60] tooltip 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "triggerType",
+        "note": "api[61] triggerType 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "onCancel",
+        "note": "api[62] onCancel 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "onChange",
+        "note": "api[63] onChange 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "onEnd",
+        "note": "api[64] onEnd 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "onStart",
+        "note": "api[65] onStart 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "defaultExpanded",
+        "note": "api[66] defaultExpanded 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "expandable",
+        "note": "api[67] expandable 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "expanded",
+        "note": "api[68] expanded 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "rows",
+        "note": "api[69] rows 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "suffix",
+        "note": "api[70] suffix 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "symbol",
+        "note": "api[71] symbol 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "tooltip",
+        "note": "api[72] tooltip 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "onEllipsis",
+        "note": "api[73] onEllipsis 行在表内（L1 apiRows 数据驱动执法）"
+       },
+       {
+        "kind": "text",
+        "anchor": "api-table",
+        "substr": "onExpand",
+        "note": "api[74] onExpand 行在表内（L1 apiRows 数据驱动执法）"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "exemptions": [
+   {
+    "case": "hover 文本",
+    "reason": "基准语义：展示组件无 hover 态(官方样式无 hover 规则)"
+   }
+  ]
+ },
+ "notes": {
+  "p1": [
+   "操作符 chrome 图标面(DIFF-002)",
+   "italic 渲染面(渲染线工单 DIFF-005)",
+   "内嵌混排 RichLabel(DIFF-006)"
+  ],
+  "skip": [
+   "hover/press/focus 反馈: 展示组件官方样式无规则",
+   "editable/copyable 图标交互: 操作符 chrome 未实现(DIFF-002),状态机经 kit 单测+逻辑车道"
+  ]
+ }
 }

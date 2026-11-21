@@ -89,3 +89,38 @@
 | 示例框架 | `examples/internal/doc`（doc.go） | tableRow +lastRow 参数与 NoSides 摆边；API 行文本 | border-collapse 语义 |
 
 行为修订（API 面零增删）：①`ui/rendering` 行盒语义切 CSS/Flutter（见 RENDER_API_CATALOG render/text 行 2026-11-21 注）；②字重链装族（同上）；③垂直视口 scrollX 恒 0；④光栅期纯平移物理取整。
+
+## 2026-11-21 修订（typography v2 回归补齐轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（typography_theme.go） | ResolvedTypography：`Bold bool` **删除**，+`Weight text.FontWeight` | 字重真源接线：Title/Strong→600（antd fontWeightStrong=600，typography mixins getTitleStyle）；其余 0=face default。Bold 原字段零消费者，接口全量切换制一次切换 |
+| kit | `ui/kit`（typography_widget.go/typography_state.go） | BuildTypography/applyResolved 接线 `SetFontWeight`（非导出调用面） | applyResolved 无条件双向往返（0=face default 是真实目标态，Strong true→false 必须去粗） |
+| uitest | `uitest/run.go` | genericRealDriver.EvalContext/resolvePoint 锚矩形视口换算（行为修订，API 面零增删） | 布局树 Offset=页面坐标、Snapshot/指针注入=视口坐标——滚动后快照扫描与点击注入统一减 ScrollY（typography TY-r4 暴露的执行器洞） |
+
+行为修订（API 面零增删）：①typography 窗内 Title/Strong 真切 600 字重（依赖既有字重链）；②uitest 真窗断言坐标系统一为视口系（headless ScrollY=0 不受影响）。
+
+## 2026-11-21 修订（旧标准废止 + api-audit 执法轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 工具 | `scripts/spectools`（api_audit.go） | +`cmdAPIAudit`（api-audit 子命令） | spec.api 逐行 ↔ kit props 字段+消费链三态对账（C10）；props-shell=红不是 DIFF |
+| 文档 | DEV_MODE §6.8/C9/C10/§9、MASTER_PLAN、AGENTS | API 实现面层第六真相源 + 两条规则 + 门禁执法行；旧验收制废止声明 | 计划层堵"镜像≠落实"假绿洞（typography 空壳实测入规） |
+
+行为修订（API 面零增删）：旧验收制（-auto-only/PNG-Golden/探针）废止删除，历史组件一律 v2 重认证。
+
+## 2026-11-21 修订（Flutter 语义口径轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（typography_props.go） | TypographyProps **删除** `ClassNames`/`Styles`（map） | web CSS 钩子照抄字段（C11 裁决）；原零消费空壳，语义结构样式经 token 直出 |
+| kit | `ui/kit`（divider_props.go） | DividerProps **删除** `ClassNames`（map） | 同上；类型化 DividerStyles 保留（正确的 Flutter 语义覆盖面） |
+| 工具 | `scripts/spectools`（api_audit.go） | api-audit diff 态承接 web-only 语义等价标注（DIFF-012） | divider api-audit red=0；typography 17 红=真欠账（Flutter 语义修复批次） |
+
+## 2026-11-21 修订（divider 标绿轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| uitest | `uitest/fingerprint`（新包） | `Extract`/`WriteBaseline`/`LoadBaseline`/`Diff`/`CompareStyles`/`RectDiff`/`StyleRow`（色值网格/墨迹行带/基线对账/样式对账） | §10.1 数字证据提取器；位图只在管道内消化 |
+| examples | `examples/kit/divider`（fp_restyle.go 新） | `-fp baseline/check/restyle` 三通道 | 我方回归基线+官方↔我方对账入口 |
+| scripts | `scripts/browserbase/`（新） | entry_divider.jsx/bundle_divider.mjs/read_divider.mjs | 官方 demo esbuild 打包+playwright DOM 读数器（node_modules 不入库） |

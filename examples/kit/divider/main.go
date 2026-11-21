@@ -32,6 +32,7 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 	"github.com/energye/gpui/uitest"
+	"github.com/energye/gpui/uitest/fingerprint"
 )
 
 const windowW, windowH = 1200, 800
@@ -104,10 +105,10 @@ func dividerFixtures() []dividerFixture {
 			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &blue}}}},
 		{Card: cardVariant, Props: kit.DividerProps{Children: "Dashed", Variant: kit.DividerDashed, Dashed: true,
 			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &blue}}}},
-		{Card: cardStyleClass, Props: kit.DividerProps{Children: "classNames Object",
-			ClassNames: map[string]string{"root": "demo-divider-root", "content": "demo-divider-content", "rail": "demo-divider-rail"}}},
-		{Card: cardStyleClass, Props: kit.DividerProps{Children: "classNames Function", TitlePlacement: kit.DividerTitleStart,
-			ClassNames: map[string]string{"root": "demo-divider-root--start"}}},
+		{Card: cardStyleClass, Props: kit.DividerProps{Children: "styles content color",
+			Styles: kit.DividerStyles{Content: kit.DividerStyleOverride{ContentColor: &blue}}}},
+		{Card: cardStyleClass, Props: kit.DividerProps{Children: "styles rail opacity", TitlePlacement: kit.DividerTitleStart,
+			Styles: kit.DividerStyles{Rail: kit.DividerStyleOverride{Opacity: &smallOpacity}}}},
 		{Card: cardStyleClass, Props: kit.DividerProps{Children: "styles Object",
 			Styles: kit.DividerStyles{
 				Root:    kit.DividerStyleOverride{LineColor: &blue, LineWidth: &w2, LineStyle: variantPtr(kit.DividerDashed)},
@@ -242,7 +243,7 @@ func dividerMeta() doc.Meta {
 			"区分内容，对文字/段落/章节做视觉切分（对齐 antd Divider）",
 			"水平/垂直两种方向；solid/dashed/dotted 三种变体",
 			"带文字（titlePlacement center/start/end）、plain 正文样式、size 三档间距",
-			"classNames/styles 语义化自定义；组件 Token 经 ConfigProvider 定制（桌面走 Styles 等价映射，token 注入待 F6）",
+			"styles 语义化自定义（classNames 为 web CSS 钩子，桌面等价经类型化 styles，DIFF-012）；组件 Token 经 ConfigProvider 定制（桌面走 Styles 等价映射，token 注入待 F6）",
 			"未实现：children 富节点（桌面文本等价，见 spec DIFF-001）、RTL 真窗镜像断言待接线",
 		},
 		Demos: []doc.Demo{
@@ -275,7 +276,7 @@ func dividerMeta() doc.Meta {
 			{Title: cardVariant, Note: "分隔线默认为 solid（实线）变体。您可以将其更改为 dashed（虚线）或 dotted（点线）。", Build: func(ctx kit.BuildContext) kit.Widget {
 				return variantDemo(ctx.Theme())
 			}},
-			{Title: cardStyleClass, Note: "通过 classNames 和 styles 传入对象/函数可以自定义分割线的语义化结构样式。", Build: func(ctx kit.BuildContext) kit.Widget {
+			{Title: cardStyleClass, Note: "通过 styles 传入对象/函数可以自定义分割线的语义化结构样式（classNames 为 web CSS 钩子，桌面语义等价经类型化 styles，DIFF-012）。", Build: func(ctx kit.BuildContext) kit.Widget {
 				return styleClassDemo(ctx.Theme())
 			}},
 			{Title: cardComponentTok, Note: "通过 ConfigProvider 定制组件 Token（margin/lineWidth/colorSplit/textPaddingInline/orientationMargin）；桌面以 Styles 等价映射渲染，token 注入待 F6。", Build: func(ctx kit.BuildContext) kit.Widget {
@@ -436,8 +437,32 @@ func themeFor(name string) theme.Tokens {
 func main() {
 	specAuto := flag.Bool("spec-auto", false, "headless audit verification (JSON verdict on stdout)")
 	auditReal := flag.Bool("audit", false, "real-window audit: injections+scroll+frames on the live window (report JSON)")
+	fpMode := flag.String("fp", "", "fingerprint lane (DEV_MODE §10.1 回归基线): \"baseline\"=capture, \"check\"=numeric diff vs testdata/spec_golden")
 	flag.Parse()
 	specPath := filepath.Join("examples", "kit", "divider", "spec.json")
+
+	// 指纹基线车道：真窗帧缓冲内存读回 → 三数字表（色值网格/墨迹行带）→
+	// 基线落盘或对账。全程无图片落盘（JSON only，§10.1）。
+	if *fpMode != "" {
+		const fpPath = "examples/kit/divider/testdata/spec_golden/divider_frame.json"
+		switch *fpMode {
+		case "baseline", "check":
+			fpRun(*fpMode, fpPath)
+			return
+		case "restyle":
+			// 官方↔我方计算样式对账（官方 JSON 由 browserbase 读数器产出）
+			off := os.Getenv("GPUI_OFFICIAL_JSON")
+			if off == "" {
+				fmt.Fprintln(os.Stderr, "-fp restyle: GPUI_OFFICIAL_JSON=<path> required")
+				os.Exit(2)
+			}
+			fpRestyle(off)
+			return
+		default:
+			fmt.Fprintln(os.Stderr, "-fp: want baseline|check")
+			os.Exit(2)
+		}
+	}
 
 	if os.Getenv("GPUI_PROBE_PLAIN") == "1" {
 		cfg := kit.AppConfig{Name: "divider-probe-plain"}
@@ -544,4 +569,83 @@ func main() {
 	}
 	raw, _ := json.Marshal(map[string]any{"ability": "F1-divider", "ok": true, "demos": 9, "spec": "v2"})
 	fmt.Println(string(raw))
+}
+
+// ---- 指纹基线车道（DEV_MODE §10.1） ----
+
+// fpRun runs the fingerprint lane: real window → in-memory frame readback →
+// three numeric tables → baseline write or numeric diff. 只走帧缓冲读回，
+// 位图在管道内消化，落盘只有 JSON。
+func fpRun(mode, fpPath string) {
+	cfg := kit.AppConfig{Name: "kit-divider-fp"}
+	app := kit.NewApp(cfg)
+	defer app.Close()
+	win, err := app.NewWindow(kit.WindowOptions{
+		Title:       "gpui kit divider — fingerprint",
+		Width:       windowW,
+		Height:      windowH,
+		Decorations: true,
+		Resizable:   false,
+	}, dividerPage{})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "divider fp: window:", err)
+		os.Exit(1)
+	}
+	var rep map[string]any
+	go func() {
+		defer app.Quit()
+		// 等首帧落地（presents≥1，L0 首呈门禁同语义）
+		ready := false
+		for i := 0; i < 100; i++ {
+			if win.RootNode() != nil && win.FrameStats().Presents >= 1 {
+				ready = true
+				break
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+		if !ready {
+			rep = map[string]any{"pass": false, "fail": "window never presented"}
+			return
+		}
+		time.Sleep(300 * time.Millisecond) // settle（无动画，静置即稳）
+		img, ok := win.SnapshotImage()
+		if !ok {
+			rep = map[string]any{"pass": false, "fail": "snapshot readback failed"}
+			return
+		}
+		b := img.Bounds()
+		corner := func(x, y int) [3]float64 {
+			r, g, bl, _ := img.At(x, y).RGBA()
+			return [3]float64{float64(r >> 8), float64(g >> 8), float64(bl >> 8)}
+		}
+		c1, c2 := corner(2, 2), corner(b.Dx()-3, 2)
+		bg := [3]float64{(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2, (c1[2] + c2[2]) / 2}
+		tbl := fingerprint.Extract(img, 16, bg, 24, 0.005)
+		if mode == "baseline" {
+			if err := fingerprint.WriteBaseline(fpPath, tbl); err != nil {
+				rep = map[string]any{"pass": false, "fail": err.Error()}
+				return
+			}
+			rep = map[string]any{"pass": true, "mode": "baseline", "path": fpPath,
+				"ink_bands": len(tbl.InkBands), "grid_cells": tbl.Grid.Cells,
+				"bg": fmt.Sprintf("#%02x%02x%02x", int(bg[0]), int(bg[1]), int(bg[2]))}
+			return
+		}
+		base, err := fingerprint.LoadBaseline(fpPath)
+		if err != nil {
+			rep = map[string]any{"pass": false, "fail": "baseline missing: " + err.Error()}
+			return
+		}
+		lines, red := fingerprint.Diff(base, tbl, 8, 3)
+		rep = map[string]any{"pass": red == 0, "mode": "check", "red": red, "lines": lines}
+	}()
+	if err := app.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "divider fp: run:", err)
+		os.Exit(1)
+	}
+	raw, _ := json.Marshal(rep)
+	fmt.Println(string(raw))
+	if v, ok := rep["pass"].(bool); !ok || !v {
+		os.Exit(1)
+	}
 }
