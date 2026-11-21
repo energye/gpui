@@ -70,7 +70,9 @@ func TestTextViewport_MatchesFullLayout(t *testing.T) {
 			t.Fatalf("line %d got [%d,%d) w=%.2f h=%.2f want [%d,%d) w=%.2f h=%.2f",
 				i, wl.Start, wl.End, wl.Width, wl.Height, fs, fe, fw, fh)
 		}
-		if view.LineTop(i) != full.LineTop(i) {
+		// HeightMap 未测行顶 = i×estimate(O(1) 虚滚动契约),直建为逐行累加——
+		// 两者都是 Σh 的近似,位级可差 1ulp;语义等价按 1e-6px 容差断言.
+		if d := view.LineTop(i) - full.LineTop(i); d < -1e-6 || d > 1e-6 {
 			t.Fatalf("line %d top=%.2f want %.2f", i, view.LineTop(i), full.LineTop(i))
 		}
 	}

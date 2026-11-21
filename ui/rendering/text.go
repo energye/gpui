@@ -11,6 +11,8 @@
 package rendering
 
 import (
+	"fmt"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -220,8 +222,10 @@ func (t *RenderText) paintVirtual(pc *PaintContext) {
 	}
 	fs := t.fontSize()
 	ascent := fs * 0.8
+	descent := fs * 0.2
 	if m, ok := t.Metrics(); ok && m.Ascent > 0 {
 		ascent = m.Ascent
+		descent = m.Descent
 	}
 	for i := first; i <= last; i++ {
 		vl, ok := t.vtext.Line(i)
@@ -234,7 +238,8 @@ func (t *RenderText) paintVirtual(pc *PaintContext) {
 			if row == "" {
 				continue
 			}
-			y := ascent + top + vl.Layout.LineTop(r)
+			halfLead := (vl.Layout.LineHeight(r) - (ascent + descent)) / 2
+			y := top + vl.Layout.LineTop(r) + halfLead + ascent
 			t.paintTextLine(pc, face, vl.Layout, r, row, y, a)
 		}
 	}
@@ -250,7 +255,8 @@ func NewRenderText(textStr string) *RenderText {
 		hasNewline: strings.IndexByte(textStr, '\n') >= 0,
 		R:          0.9, G: 0.9, B: 0.9, A: 1,
 		ApproxCharW: 0.55,
-		LineSpacing: 1.2,
+		// LineSpacing unset → CSS `normal` (the font's native line height).
+		LineSpacing: 0,
 		Align:       render.AlignLeft,
 		Overflow:    TextOverflowClip,
 	}
@@ -563,8 +569,8 @@ func (t *RenderText) approxCharW() float64 {
 }
 
 func (t *RenderText) lineSpacing() float64 {
-	if t == nil || t.LineSpacing <= 0 {
-		return 1.2
+	if t == nil {
+		return 0
 	}
 	return t.LineSpacing
 }
@@ -604,18 +610,12 @@ func (t *RenderText) effectiveFace() text.Face {
 	return ef
 }
 
-// lineHeightLogical is the per-line advance used for layout height and multi-line paint.
+// lineHeightLogical is the per-line advance used for layout height and
+// multi-line paint. Single-source via lineHeightFor (CSS unitless
+// line-height / Flutter TextStyle.height semantics: explicit multiplier →
+// fontSize × multiplier; unset → the font's native line height).
 func (t *RenderText) lineHeightLogical() float64 {
-	fs := t.fontSize()
-	ls := t.lineSpacing()
-	if face := t.effectiveFace(); face != nil {
-		m := face.Metrics()
-		lh := m.LineHeight()
-		if lh > 0 {
-			return lh * ls
-		}
-	}
-	return fs * 1.25 * ls
+	return lineHeightFor(t.effectiveFace(), t.fontSize(), t.lineSpacing())
 }
 
 func (t *RenderText) measureLine(s string) float64 {
@@ -1307,12 +1307,18 @@ func (t *RenderText) Paint(pc *PaintContext) {
 			if pc.DC != nil {
 				pc.DC.SetRGBA(t.R, t.G, t.B, a)
 			}
-			// Flutter SkParagraph 行盒语义：行高按该行最大 run 撑开，基线 = 行顶 + 最大 ascent
-			// 单字号时退化为 lh = ascent+descent(+gap)，与 caret 的 lineTop/lineHeight 同源。
+			// CSS/Flutter(SkParagraph even leading) 行盒语义：基线 = 行顶 + 半行距 + ascent。
+			// 半行距 = (行高 − (ascent+descent))/2，把乘数行高相对字身框的余量上下均分，
+			// 墨迹落在行盒中心（divider 骑线等参照场景的垂直居中语义，2026-11-21 修）。
+			if os.Getenv("WR_TEXT_COLOR_DBG") == "1" && strings.HasPrefix(t.Text, "chil") {
+				fmt.Fprintf(os.Stderr, "TEXTCDBG paint %q R=%.2f G=%.2f B=%.2f A=%.2f runs=%v\n", t.Text, t.R, t.G, t.B, t.A, t.hasRuns())
+			}
 			fs := t.fontSize()
 			ascent := fs * 0.8
+			descent := fs * 0.2
 			if m, ok := t.Metrics(); ok && m.Ascent > 0 {
 				ascent = m.Ascent
+				descent = m.Descent
 			}
 			rowLo, rowHi := 0, lay.LineCount()
 			if t.hasViewportHintY {
@@ -1325,7 +1331,8 @@ func (t *RenderText) Paint(pc *PaintContext) {
 				if i < rowLo || i >= rowHi {
 					continue
 				}
-				y := ascent + lay.LineTop(i)
+				halfLead := (lay.LineHeight(i) - (ascent + descent)) / 2
+				y := lay.LineTop(i) + halfLead + ascent
 				t.paintTextLine(pc, face, lay, i, line, y, a)
 			}
 			if pc.DC != nil {
@@ -1706,30 +1713,34 @@ func (t *RenderText) paintRuns(pc *PaintContext) {
 			lineTop += ln.Height
 			continue
 		}
-		// 行内最大 ascent 决定基线（Flutter SkParagraph：行盒按最大 run 撑开，基线 = 行顶 + 最大 ascent）
-		maxAscent := 0.0
+		// 行内最大 ascent/descent 撑开字身框；基线 = 行顶 + 半行距 + 最大 ascent
+		// （CSS/Flutter even leading：乘数行高相对字身框的余量上下均分，墨迹落行盒中心）。
+		maxAscent, maxDescent := 0.0, 0.0
 		for _, sp := range ln.Spans {
-			a := sp.FontSize * 0.8
+			a, d := sp.FontSize*0.8, sp.FontSize*0.2
 			if sp.Face != nil {
 				if m := sp.Face.Metrics(); m.Ascent > 0 {
 					a = m.Ascent
+					d = m.Descent
 				}
-			} else if m, ok := t.Metrics(); ok && m.Ascent > 0 {
-				// Fallback to parent metrics when span has no face.
-				_ = m
 			}
 			if a > maxAscent {
 				maxAscent = a
+			}
+			if d > maxDescent {
+				maxDescent = d
 			}
 		}
 		if maxAscent == 0 {
 			if m, ok := t.Metrics(); ok && m.Ascent > 0 {
 				maxAscent = m.Ascent
+				maxDescent = m.Descent
 			} else {
 				maxAscent = t.fontSize() * 0.8
+				maxDescent = t.fontSize() * 0.2
 			}
 		}
-		baseline := lineTop + maxAscent
+		baseline := lineTop + (ln.Height-(maxAscent+maxDescent))/2 + maxAscent
 		for _, sp := range ln.Spans {
 			if sp.Text == "" {
 				continue

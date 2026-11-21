@@ -11,6 +11,7 @@
 package rendering
 
 import (
+
 	"github.com/energye/gpui/render"
 	"github.com/energye/gpui/render/text"
 )
@@ -77,8 +78,10 @@ func recordRenderText(dc render.Canvas, t *RenderText, ox, oy float64) {
 	face := t.effectiveFace()
 	if t.virtual && t.vtext != nil && t.hasViewportHintY {
 		ascent := t.fontSize() * 0.8
+		descent := t.fontSize() * 0.2
 		if m, ok := t.Metrics(); ok && m.Ascent > 0 {
 			ascent = m.Ascent
+			descent = m.Descent
 		}
 		first, last := t.vtext.Prepare(t.viewportScrollY, t.viewportHeight)
 		if last >= first {
@@ -87,13 +90,14 @@ func recordRenderText(dc render.Canvas, t *RenderText, ox, oy float64) {
 				if !ok || vl.Layout == nil {
 					continue
 				}
-				top := oy + ascent + t.vtext.LineTop(i)
+				top := oy + t.vtext.LineTop(i)
 				for r := 0; r < vl.Layout.LineCount(); r++ {
 					row := LineRowText(vl.Layout, r)
 					if row == "" {
 						continue
 					}
-					y := top + vl.Layout.LineTop(r)
+					halfLead := (vl.Layout.LineHeight(r) - (ascent + descent)) / 2
+					y := top + vl.Layout.LineTop(r) + halfLead + ascent
 					if recordShapedRow(dc, t, vl.Layout, r, ox, y, face, a) {
 						continue
 					}
@@ -107,8 +111,10 @@ func recordRenderText(dc render.Canvas, t *RenderText, ox, oy float64) {
 	lay := t.ensureLayout()
 	lines := t.DisplayLines()
 	ascent := t.fontSize() * 0.8
+	descent := t.fontSize() * 0.2
 	if m, ok := t.Metrics(); ok && m.Ascent > 0 {
 		ascent = m.Ascent
+		descent = m.Descent
 	}
 	rowLo, rowHi := 0, len(lines)
 	culledY := false
@@ -129,11 +135,12 @@ func recordRenderText(dc render.Canvas, t *RenderText, ox, oy float64) {
 		if line == "" {
 			continue
 		}
-		y := oy + ascent
+		// 基线 = 行顶 + 半行距 + ascent(与 live paint 同源语义,录制必须逐位一致)
+		halfLead := (t.lineHeightLogical() - (ascent + descent)) / 2
+		y := oy + float64(i)*t.lineHeightLogical() + halfLead + ascent
 		if lay != nil && i < lay.LineCount() {
-			y = oy + ascent + lay.LineTop(i)
-		} else if lay != nil {
-			y = oy + ascent + float64(i)*t.lineHeightLogical()
+			halfLead = (lay.LineHeight(i) - (ascent + descent)) / 2
+			y = oy + lay.LineTop(i) + halfLead + ascent
 		}
 		if lay != nil && i < lay.LineCount() && recordShapedRow(dc, t, lay, i, ox, y, face, a) {
 			continue
@@ -341,26 +348,33 @@ func recordRunsInto(dc render.Canvas, t *RenderText, ox, oy float64) {
 			lineTop += ln.Height
 			continue
 		}
-		maxAscent := 0.0
+		maxAscent, maxDescent := 0.0, 0.0
 		for _, sp := range ln.Spans {
-			asc := sp.FontSize * 0.8
+			asc, dsc := sp.FontSize*0.8, sp.FontSize*0.2
 			if sp.Face != nil {
 				if m := sp.Face.Metrics(); m.Ascent > 0 {
 					asc = m.Ascent
+					dsc = m.Descent
 				}
 			}
 			if asc > maxAscent {
 				maxAscent = asc
 			}
+			if dsc > maxDescent {
+				maxDescent = dsc
+			}
 		}
 		if maxAscent == 0 {
 			if m, ok := t.Metrics(); ok && m.Ascent > 0 {
 				maxAscent = m.Ascent
+				maxDescent = m.Descent
 			} else {
 				maxAscent = t.fontSize() * 0.8
+				maxDescent = t.fontSize() * 0.2
 			}
 		}
-		baseline := oy + lineTop + maxAscent
+		// 基线 = 行顶 + 半行距 + 最大 ascent(与 live paintRuns 同源语义)
+		baseline := oy + lineTop + (ln.Height-(maxAscent+maxDescent))/2 + maxAscent
 		for _, sp := range ln.Spans {
 			if sp.Text == "" {
 				continue

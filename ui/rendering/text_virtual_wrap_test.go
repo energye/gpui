@@ -72,9 +72,13 @@ func TestRenderText_VirtualWrappedRowsRecorded(t *testing.T) {
 	}
 
 	first, last := view.Prepare(scrollY, visH)
+	// 期望 Y 与引擎同源(CSS/Flutter even leading): 基线 = 行顶 + 半行距 + ascent
+	// (2026-11-21 行盒语义切换,旧公式 基线=行顶+ascent 已退役)。
 	ascent := rt.fontSize() * 0.8
+	descent := rt.fontSize() * 0.2
 	if m, ok := rt.Metrics(); ok && m.Ascent > 0 {
 		ascent = m.Ascent
+		descent = m.Descent
 	}
 	want := map[int]bool{}
 	rows := 0
@@ -87,7 +91,8 @@ func TestRenderText_VirtualWrappedRowsRecorded(t *testing.T) {
 			if LineRowText(vl.Layout, r) == "" {
 				continue
 			}
-			y := ascent + view.LineTop(i) + vl.Layout.LineTop(r)
+			halfLead := (vl.Layout.LineHeight(r) - (ascent + descent)) / 2
+			y := view.LineTop(i) + vl.Layout.LineTop(r) + halfLead + ascent
 			want[int(math.Round(y*10))] = true
 			rows++
 		}

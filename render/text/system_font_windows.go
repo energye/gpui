@@ -29,12 +29,19 @@ func platformSystemFontCandidates(b FontRole) []string {
 	}
 	switch b {
 	case FontRoleLatin:
+		// 字重档紧跟 Regular(同族同名,loadFaceFromCandidates 按族名收集装族)
 		return join(
 			"segoeui.ttf",
+			"segoeuisb.ttf",
+			"segoeuib.ttf",
 			"arial.ttf",
+			"arialbd.ttf",
 			"calibri.ttf",
+			"calibrib.ttf",
 			"tahoma.ttf",
+			"tahomabd.ttf",
 			"verdana.ttf",
+			"verdanab.ttf",
 		)
 	case FontRoleCJK:
 		// YaHei / JhengHei / Malgun / Yu Gothic / Meiryo — cover zh/ja/ko on typical installs.

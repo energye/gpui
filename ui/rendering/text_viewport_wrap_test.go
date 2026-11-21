@@ -60,8 +60,9 @@ func TestTextViewport_WrappedMatchesFullLayout(t *testing.T) {
 			t.Fatalf("line %d Rows=%d want %d", i, vl.Rows, rows)
 		}
 		wantTop := full.LineTop(row)
-		if vlTop := view.LineTop(i); vlTop != wantTop {
-			t.Fatalf("line %d top=%.3f want %.3f (rows above=%d)", i, vlTop, wantTop, row)
+		// HeightMap O(1) 乘法 vs 直建逐加:Σh 近似位级可差 1ulp,按 1e-6px 容差断言.
+		if d := view.LineTop(i) - wantTop; d < -1e-6 || d > 1e-6 {
+			t.Fatalf("line %d top=%.3f want %.3f (rows above=%d)", i, view.LineTop(i), wantTop, row)
 		}
 		maxRowW := 0.0
 		for r := 0; r < rows; r++ {
@@ -73,7 +74,7 @@ func TestTextViewport_WrappedMatchesFullLayout(t *testing.T) {
 			if fs != src.starts[i]+ps || fe != src.starts[i]+pe {
 				t.Fatalf("line %d row %d range [%d,%d) want [%d,%d)", i, r, fs, fe, src.starts[i]+ps, src.starts[i]+pe)
 			}
-			if full.LineTop(row+r) != view.LineTop(i)+per.LineTop(r) {
+			if d := full.LineTop(row+r) - (view.LineTop(i) + per.LineTop(r)); d < -1e-6 || d > 1e-6 {
 				t.Fatalf("line %d row %d top=%.3f want %.3f", i, r, full.LineTop(row+r), view.LineTop(i)+per.LineTop(r))
 			}
 			if fh != per.LineHeight(r) {
@@ -222,7 +223,7 @@ func TestTextViewport_InvalidateDropsMeasuredHeights(t *testing.T) {
 	if view.MeasuredCount() != 0 {
 		t.Fatalf("InvalidateLine kept %d measured heights", view.MeasuredCount())
 	}
-	if view.TotalHeight() != 2*view.estimate {
+	if d := view.TotalHeight() - 2*view.estimate; d < -1e-6 || d > 1e-6 {
 		t.Fatalf("TotalHeight=%.2f want %.2f", view.TotalHeight(), 2*view.estimate)
 	}
 	if _, ok := view.Line(0); !ok || view.MeasuredCount() != 1 {

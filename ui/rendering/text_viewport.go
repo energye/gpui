@@ -53,9 +53,8 @@ func NewWrappedTextViewport(src LineSource, face text.Face, fontSize, lineSpacin
 	if fontSize <= 0 {
 		fontSize = 14
 	}
-	if lineSpacing <= 0 {
-		lineSpacing = 1.2
-	}
+	// lineSpacing <= 0 = unset: lineHeightFor resolves CSS `normal` (native /
+	// estimate). No 1.2 floor — single source semantics.
 	if maxCache <= 0 {
 		maxCache = 512
 	}

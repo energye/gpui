@@ -257,15 +257,7 @@ func (t *RenderText) measureRunString(r TextRun, s string) float64 {
 }
 
 func (t *RenderText) runLineHeight(r TextRun) float64 {
-	fs := t.runFontSize(r)
-	ls := t.lineSpacing()
-	if face := t.runFace(r); face != nil {
-		m := face.Metrics()
-		if lh := m.LineHeight(); lh > 0 {
-			return lh * ls
-		}
-	}
-	return fs * 1.25 * ls
+	return lineHeightFor(t.runFace(r), t.runFontSize(r), t.lineSpacing())
 }
 
 // layoutRunLines places runs left-to-right with soft wrap at MaxWidth.

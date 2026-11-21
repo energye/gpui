@@ -29,7 +29,9 @@ func TestRenderText_VirtualPaint(t *testing.T) {
 	src := &countingLineSource{constLineSource: constLineSource{n: 1000000, text: text, width: len(text) + 1}}
 	rt := NewRenderText("")
 	rt.SetVirtualSource(src)
-	lh := lineHeightFor(nil, 14, 1.2)
+	// 滚动 Y 用 rt 自身 spacing 换算(默认已改 CSS normal,与 1.2 不再同值)——
+	// 夹具与被测对象同源,期望窗口落在 500000 行附近.
+	lh := lineHeightFor(nil, 14, rt.LineSpacing)
 	scrollY := 500000 * lh
 	rt.SetViewportRect(0, 800, scrollY, 600)
 	dc := render.NewContext(800, 600)

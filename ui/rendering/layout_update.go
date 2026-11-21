@@ -455,10 +455,11 @@ func (c *layoutCache) compactOffsets() {
 	lv.shift = nil
 }
 
-// patchIndex同步行索引:影响区替换,后续区起止平移,行顶按新增高度顺延
-// (影响区新高度与旧高度之差累加到后续行顶;行高均匀时行数不变则差为0).
-// removedH为被替换行的原高度和(调用方在splice前算好传入).
-// 行数不变时原地改数组(零分配,值与重建逐项一致);行数变才重建.
+// patchIndex同步行索引:影响区替换,后续区起止平移,行顶按行高逐项累加顺延.
+// 行高变化时 tail 从影响区终点按 lv.rows 的最终行高重新累加——与直建
+// (buildLineIndex)逐位一致。旧实现的 hshift=(新高-旧高) 减法顺延在非精确
+// 行高(fs×1.5714 等)下漂 1ulp,行高语义切换(CSS×fontSize)后暴露;
+// 2026-11-21 改累加。行高未变时 tail 逐位不变直接跳过——击键 O(1) 主路径.
 func (c *layoutCache) patchIndex(lo, hi int, fresh []TextLayoutLine, removedH float64, delta int) {
 	lv := &c.live
 	old := lv.idx
@@ -478,22 +479,22 @@ func (c *layoutCache) patchIndex(lo, hi int, fresh []TextLayoutLine, removedH fl
 			top = old.tops[lo]
 		}
 		freshH := 0.0
-		for _, r := range fresh {
-			freshH += r.Height
-		}
-		shift := freshH - removedH
-		old.totalH -= removedH
 		for k, r := range fresh {
 			i := lo + k
 			old.tops[i] = top
 			top += r.Height
-			old.totalH += r.Height
+			freshH += r.Height
 		}
-		if shift != 0 {
-			// 行偏移走rowShift后缀增量,这里只处理行高变化对行顶的影响.
+		if freshH != removedH {
 			for i := hi + 1; i < old.n; i++ {
-				old.tops[i] += shift
+				old.tops[i] = top
+				if i < len(lv.rows) {
+					top += lv.rows[i].Height
+				}
 			}
+			old.totalH = top
+		} else {
+			old.totalH = old.totalH - removedH + freshH
 		}
 		old.first = old.starts[0]
 		old.last = old.starts[old.n-1]
@@ -531,13 +532,20 @@ func (c *layoutCache) patchIndex(lo, hi int, fresh []TextLayoutLine, removedH fl
 		top += r.Height
 		freshH += r.Height
 	}
-	if hshift := freshH - removedH; hshift != 0 {
+	// tail行顶按最终行高逐项累加(与直建逐位一致,见函数头注释);
+	// 高度未变时跳过(tail 已随 splice 平移,值逐位不变).
+	if freshH != removedH {
 		for i := lo + f; i < n; i++ {
-			old.tops[i] += hshift
+			old.tops[i] = top
+			if i < len(lv.rows) {
+				top += lv.rows[i].Height
+			}
 		}
+		old.totalH = top
+	} else {
+		old.totalH = old.totalH - removedH + freshH
 	}
 	old.n = n
-	old.totalH = old.totalH - removedH + freshH
 	if n > 0 {
 		old.first = old.starts[0]
 		old.last = old.starts[n-1]

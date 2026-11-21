@@ -8,8 +8,10 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// TestRenderText_WeightKeepsAdvance: synthetic bold never moves layout;
-// measure and layout stay equal, width identical to regular.
+// TestRenderText_WeightKeepsAdvance: 合成加粗永不移动布局(measure==layout,
+// advance 与 regular 逐位相同)。2026-11-21 字重链装族后双分支: 系统字体有
+// 真切档时 700 选真实 Bold cut——advance 按真切度量(与 regular 可不同,
+// 这正是装族的目的, CSS/Flutter 语义); 无真切时走合成, 保持 advance 不变。
 func TestRenderText_WeightKeepsAdvance(t *testing.T) {
 	face := loadTestFace(t, 16)
 	plain := rendering.NewRenderText("AB")
@@ -25,11 +27,18 @@ func TestRenderText_WeightKeepsAdvance(t *testing.T) {
 	_ = bold.Layout(rendering.Loose(400, 80))
 	boldW := spacedLineWidth(t, bold)
 
-	if boldW != plainW {
-		t.Fatalf("bold width=%v plain=%v want equal (synthetic advance unchanged)", boldW, plainW)
-	}
 	if m := bold.MeasureWidth("AB"); m != boldW {
 		t.Fatalf("bold measure=%v layout=%v want equal", m, boldW)
+	}
+	// 与 RenderText.effectiveFace 同构的派生: SetFace(face)+WeightBold → DeriveFace
+	if boldFace := text.DeriveFace(face, 16, text.WeightBold); boldFace != nil && boldFace.Embolden() {
+		// 合成加粗分支: advance 逐位不变
+		if boldW != plainW {
+			t.Fatalf("synthetic bold width=%v plain=%v want equal (advance unchanged)", boldW, plainW)
+		}
+	} else {
+		// 真切分支: 与 regular 可不同(DejaVu Bold advance 更宽是正常度量)
+		t.Logf("real Bold cut selected: bold=%v plain=%v (family assembly active)", boldW, plainW)
 	}
 }
 

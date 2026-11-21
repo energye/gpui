@@ -19,7 +19,9 @@ func platformSystemFontCandidates(b FontRole) []string {
 	case FontRoleLatin:
 		return []string{
 			"/System/Library/Fonts/Supplemental/Arial.ttf",
+			"/System/Library/Fonts/Supplemental/Arial Bold.ttf",
 			"/Library/Fonts/Arial.ttf",
+			"/Library/Fonts/Arial Bold.ttf",
 			"/System/Library/Fonts/Helvetica.ttc",
 			"/System/Library/Fonts/SFNS.ttf",
 			"/System/Library/Fonts/SFNSText.ttf",

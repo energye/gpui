@@ -22,6 +22,7 @@ package text
 import (
 	"fmt"
 	"os"
+	"strings"
 	"sync"
 )
 
@@ -258,14 +259,23 @@ func assembleFaces(points float64, chain []FontRole, candidates func(FontRole) [
 
 	var faces []Face
 	var paths []string
+	dupKey := func(path string) string {
+		// family 装配的 desc 以 " + " 连接多档,主文件路径为首段;
+		// 跨角色去重按主文件(同一族重复入链无增益)。
+		if i := strings.Index(path, " + "); i > 0 {
+			return path[:i]
+		}
+		return path
+	}
 	for _, role := range chain {
 		f, path, err := loadFaceFromCandidates(points, candidates(role))
 		if err != nil || f == nil {
 			continue
 		}
+		key := dupKey(path)
 		dup := false
 		for _, p := range paths {
-			if p == path {
+			if dupKey(p) == key {
 				dup = true
 				break
 			}
@@ -327,8 +337,21 @@ func warmHbFonts(faces []Face) {
 	}
 }
 
+// loadFaceFromCandidates probes candidates in order. The first readable
+// source is the primary cut; every other candidate whose OpenType family
+// name matches the primary is collected as a weight cut of the same family
+// (CSS/Flutter font-family model: DejaVu Sans Book+Bold, Noto Sans CJK
+// Regular/Medium/Bold/Black, ...). When >= 2 distinct weight classes
+// resolve, a FontFamily is built so weight requests select real cuts via
+// FontFamily.pick (CSS matching) instead of rendering 400/500 identically
+// or falling back to synthetic embolden. Later different-family fallbacks
+// in the list (DroidSansFallback, wqy, ...) are skipped by name; duplicate
+// weight classes keep the first source. Parse cost per cut is microseconds
+// (table headers only at construction), within the first-frame budget.
 func loadFaceFromCandidates(points float64, candidates []string) (Face, string, error) {
 	var lastErr error
+	var primary *FontSource
+	primaryPath := ""
 	for _, path := range candidates {
 		if path == "" {
 			continue
@@ -341,12 +364,64 @@ func loadFaceFromCandidates(points float64, candidates []string) (Face, string, 
 			lastErr = err
 			continue
 		}
-		return src.Face(points), path, nil
+		primary, primaryPath = src, path
+		break
 	}
-	if lastErr != nil {
-		return nil, "", lastErr
+	if primary == nil {
+		if lastErr != nil {
+			return nil, "", lastErr
+		}
+		return nil, "", fmt.Errorf("text: no font in candidate list")
 	}
-	return nil, "", fmt.Errorf("text: no font in candidate list")
+	name := primary.Name()
+	sources := []*FontSource{primary}
+	paths := []string{primaryPath}
+	if name != "" {
+		seen := map[string]bool{primaryPath: true}
+		weights := map[FontWeight]bool{primary.WeightClass(): true}
+		for _, path := range candidates {
+			if path == "" || seen[path] {
+				continue
+			}
+			seen[path] = true
+			if _, err := os.Stat(path); err != nil {
+				continue
+			}
+			src, err := NewFontSourceFromFile(path)
+			if err != nil {
+				continue
+			}
+			if !strings.EqualFold(src.Name(), name) {
+				_ = src.Close()
+				continue
+			}
+			w := src.WeightClass()
+			if weights[w] {
+				_ = src.Close()
+				continue
+			}
+			weights[w] = true
+			sources = append(sources, src)
+			paths = append(paths, path)
+		}
+	}
+	if len(sources) == 1 {
+		return primary.Face(points), primaryPath, nil
+	}
+	fam, err := NewFontFamily(sources...)
+	if err != nil {
+		// Inconsistent family (should not happen after weight dedupe):
+		// keep the primary cut usable.
+		return primary.Face(points), primaryPath, nil
+	}
+	desc := ""
+	for i, p := range paths {
+		if i > 0 {
+			desc += " + "
+		}
+		desc += p
+	}
+	return fam.Face(points), desc, nil
 }
 
 func dedupeStrings(in []string) []string {

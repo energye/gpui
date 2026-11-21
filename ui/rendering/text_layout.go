@@ -186,20 +186,29 @@ func (l *TextLayout) index() *lineIndex {
 	return l.idx
 }
 
+// lineHeightFor is the single source of line-box height (CSS unitless
+// line-height / Flutter TextStyle.height semantics):
+//
+//   - explicit multiplier (lineSpacing > 0): line box = fontSize × multiplier
+//     (CSS multiplies font-size, NOT the font's own line metrics — the old
+//     native×multiplier double-counted the font's built-in leading);
+//   - unset (lineSpacing <= 0): the font's native line height (CSS `normal`,
+//     Flutter null height), falling back to the fontSize×1.25 estimate when
+//     no face is available.
 func lineHeightFor(face text.Face, fontSize, lineSpacing float64) float64 {
-	if lineSpacing <= 0 {
-		lineSpacing = 1.2
-	}
 	if fontSize <= 0 {
 		fontSize = 14
+	}
+	if lineSpacing > 0 {
+		return fontSize * lineSpacing
 	}
 	if face != nil {
 		m := face.Metrics()
 		if lh := m.LineHeight(); lh > 0 {
-			return lh * lineSpacing
+			return lh
 		}
 	}
-	return fontSize * 1.25 * lineSpacing
+	return fontSize * 1.25
 }
 
 // textLayoutGen是全局自增计数器(I9语义不变),原子操作保跨线程自增.
@@ -254,9 +263,8 @@ func BuildTextLayoutExWithSpacing(textStr string, face text.Face, fontSize float
 	if fontSize <= 0 {
 		fontSize = 14
 	}
-	if lineSpacing <= 0 {
-		lineSpacing = 1.2
-	}
+	// lineSpacing <= 0 = unset: lineHeightFor resolves CSS `normal` (native
+	// line height / estimate). No 1.2 floor here — single source semantics.
 	lh := lineHeightFor(face, fontSize, lineSpacing)
 	var lines []TextLayoutLine
 	var wrapped []text.WrapResult
@@ -628,14 +636,14 @@ func (l *TextLayout) LineTop(idx int) float64 {
 // LineHeight returns the height of line idx, falling back to uniform calculation.
 func (l *TextLayout) LineHeight(idx int) float64 {
 	if l == nil || len(l.lines) == 0 {
-		return lineHeightFor(nil, l.FontSize, l.LineSpacing)
+		return lineHeightFor(l.Face, l.FontSize, l.LineSpacing)
 	}
 	if idx >= 0 && idx < len(l.lines) {
 		if h := l.lines[idx].Height; h > 0 {
 			return h
 		}
 	}
-	return lineHeightFor(nil, l.FontSize, l.LineSpacing)
+	return lineHeightFor(l.Face, l.FontSize, l.LineSpacing)
 }
 
 func buildCaretsForLine(line string, face text.Face) ([]GlyphCaret, float64, []text.ShapedGlyph) {

@@ -446,9 +446,6 @@ func drawTextWrapped(pc *PaintContext, s string, x, y, width, lineSpacing float6
 	if pc == nil || pc.DC == nil || s == "" || width <= 0 {
 		return
 	}
-	if lineSpacing <= 0 {
-		lineSpacing = 1.2
-	}
 	ax, ay := pc.Abs(x, y)
 	pc.DC.SetRGBA(r, g, b, a)
 	face := pc.DC.Font()
@@ -465,9 +462,12 @@ func drawTextWrapped(pc *PaintContext, s string, x, y, width, lineSpacing float6
 	if len(lines) == 0 {
 		return
 	}
+	// 行高单源 lineHeightFor（显式乘数→fs×mult，未设→字体原生）+ 半行距均分基线，
+	// 与 RenderText 行盒语义一致（2026-11-21 修）。
 	metrics := face.Metrics()
-	fh := metrics.LineHeight()
-	yBase := ay + metrics.Ascent // ay=0 → first baseline = top + ascent
+	fh := lineHeightFor(face, face.Size(), lineSpacing)
+	halfLead := (fh - (metrics.Ascent + metrics.Descent)) / 2
+	yBase := ay + halfLead + metrics.Ascent // ay=0 → first baseline = top + halfLead + ascent
 	xBase := ax
 	switch align {
 	case render.AlignCenter:
@@ -486,7 +486,7 @@ func drawTextWrapped(pc *PaintContext, s string, x, y, width, lineSpacing float6
 			drawX = xBase - lw
 		}
 		pc.DC.DrawString(line.Text, drawX, yBase)
-		yBase += fh * lineSpacing
+		yBase += fh
 	}
 }
 
