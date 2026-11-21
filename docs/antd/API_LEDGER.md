@@ -142,3 +142,16 @@
 | rendering | `ui/rendering`（flex.go） | Flex.Layout 非 flex 子项 main 轴 **Unbounded** 测量（行为修订） | Flutter RenderFlex.performLayout 对齐：嵌套 Flex 收缩取自然宽，flex share 不被拉伸宽吃光（typography 操作符行实测） |
 | behavior | `ui/kit/internal/behavior`（interactive_region.go） | InteractiveRegion.HitTest 区域语义修正（行为修订） | bounds 内命中一律归 region（Flutter GestureDetector）；嵌套 region 内层优先；纯 OnPaint 盒 bounds 自命中 |
 | kit | `ui/kit`（typography_state.go） | 受控 ToggleExpand 的 OnExpand 改传目标态（行为修订） | antd onExpand info.expanded=点击后目标值 |
+
+## 2026-11-21 修订（dark/compact 主题派生轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| theme | `ui/theme`（seed.go 新） | `Seed` 类型 + `DefaultSeed()` | antd 6.5.1 seed.ts 逐字镜像（13 预设色+颜色/字体/线/动效/圆角/尺寸/控件/zIndex/开关种子） |
+| theme | `ui/theme`（algorithm.go 新） | `DefaultAlgorithm(Seed) Tokens` / `DarkAlgorithm(Seed, Tokens) Tokens` / `CompactAlgorithm(Seed, Tokens) Tokens` | 官方派生流水线 1:1（themes/{default,dark,compact}/index.ts + shared/gen*.ts + util/alias.ts）；生产（DefaultTokens 经此派生，kit 全量消费） |
+| theme | `ui/theme`（algorithm.go） | `DarkTokens()` / `CompactTokens()` / `DarkCompactTokens()` | 三套主题便捷入口（暗/紧凑/暗+紧凑叠加）；已验证待接线（组件暗色用例随各组件轮回填，theme_dark_test.go 消费断言绿） |
+| theme | `ui/theme`（palette.go 新） | `GeneratePalette(Color, dark bool) [10]Color` + `PresetBaseColors` | @ant-design/colors generate() 1:1 移植（HSV 阶梯+暗色 darkColorMap 混色）；生产（genColorMap 消费）；PresetBaseColors 待 Tag 等组件消费；260 预设调色板值对官方 JSON 全匹配 |
+| theme | `ui/theme`（fastcolor.go 新） | 内部 fc 颜色数学（不公开） | @ant-design/fast-color 等价（HSL/HSV 转换/lighten/darken/mix/setA/格式化，jsRound=Math.round 语义） |
+| theme | `ui/theme`（tokens.go） | Tokens +`ColorShadow` +`ColorPrimaryBorderHover` 字段 | 官方 map token 补全（阴影派生源/暗色 primaryBgHover 源） |
+| theme | `ui/theme`（tokens.go） | `DefaultTokens()` 硬编码字面量→算法派生（行为修订） | 单一实现收敛；全字段对官方 node 提取值 130/130 匹配；修正三处存量转录误差：colorSplit rgba(0,0,0,0.06)→rgba(5,5,5,0.06)（util/getAlphaColor 反解混合）、colorErrorBorder #ffa39e→#ffccc7（官方 errorColors[3]）、boxShadow 改官方多行原文格式；渲染像素零漂移（divider/typography fp Δ=0） |
+| theme | `ui/theme`（testdata/） | tokens_{default,dark,compact,dark_compact}.json + seed.json | node 跑真实 antd 6.5.1 包提取（scripts/browserbase/extract_tokens.mjs，styletruth token 层首实例）；黄金值测试 algorithm_test.go 逐字段对账 |

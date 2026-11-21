@@ -29,7 +29,7 @@
 | # | 设施 | 职责 | 本项目落点 | 状态 |
 |---|---|---|---|---|
 | 1 | **对标基准锚定** | 权威规范 + 版本写死进总账文档头；一切"对齐"判定以该版本源码数值为准 | antd 6.5.1 钉死（master plan 头部） | ✅ |
-| 2 | **主题 token 层** | 色/圆角/字号/间距全 token 化；三套主题算法（默认/暗/紧凑）同键换值；**动效 token（时长+缓动）入层** | `ui/theme`（seed 三算法已有；MotionDurationFast/Mid/Slow 已有；**easing token 补建；dark/compact seed 派生补落**） | 🟡 |
+| 2 | **主题 token 层** | 色/圆角/字号/间距全 token 化；三套主题算法（默认/暗/紧凑）同键换值；**动效 token（时长+缓动）入层** | `ui/theme`（**三套算法已建**：DefaultAlgorithm/DarkAlgorithm/CompactAlgorithm，antd 6.5.1 派生流水线 1:1，四套主题×130 token 对官方 node 提取值全匹配；DefaultTokens 收敛为算法派生；easing 8 条黄金值已有） | ✅ |
 | 3 | **token 黄金值测试** | 逐值锁定基准主题关键值（含 alpha 原始值），注释标注官方十六进制 | `ui/theme/seed_ant_test.go` | ✅ |
 | 4 | **demo 窗框架** | 一组件一演示窗，窗组成五件：**布局容器 + 当前组件 + 滚动视口 + 说明文本 + 功能 API 表格**（API 表行数 ≥ 官方 API 表行数[ingest 即时提取] = audit L1 `apiRows` 断言数据源）；分区卡标题=用例分区名（同源）；支持无头构建与逐窗运行 | `examples/kit/<name>/`（一窗一组件✅；五件全走 AGENTS.md 白名单件；分区卡标题必须与用例分区同源） | ✅ |
 | 5 | **定位锚机制** | 交互锚（参与命中）+ 被动锚（仅路径不挡交互）+ index 锚（同锚第 n 个，序=构建顺序）；kebab-case、组件名前缀 | ✅ **零侵入形态（2026-11-21）**：`kit.TrackedRect` 生产原语（示例层登记）+ `uitest` 结构寻址（id=组件名#序），**组件实现零测试代码** |
@@ -196,7 +196,7 @@ click（按下→按住帧→抬起，与真实点击同构）/ typeText / key /
 | 描边 | borderWidth / borderColor | 扫描线测边框宽/行均色（1px 边框唯一可靠通道） | `uitest/specprobe` scanBorderWidth/Color | ✅ |
 | 文本 | text | 节点子树文本子串 | `uitest/specprobe` Texts（TrackedRect 子树收集） | ✅ |
 | 焦点 | focus | 焦点归属 | FocusedAnchor（驱动采集） | ✅ |
-| 浮层 | overlay | 浮层计数（popup/tooltip/modal/toast 分带） | modal-host/notice-queue 栈计数口 | ❌ 建 |
+| 浮层 | overlay | 浮层计数（popup/tooltip/modal/toast 分带） | 求值器 ✅（evalOverlay）；**宿主计数采集 ❌建**（run.go Overlays 恒空 map，G1/G2 栈计数口未接线，PROGRESS §4.5 K4） | 🟡 |
 | 滚动 | scroll | 页面级滚动偏移变化 | Window.PageScrollY | ✅ |
 | 对齐 | centeredIn / sideIn | 图标居中/方位 | `uitest/specprobe` 派生 | ✅ |
 | 组合 | template | 展开标准交互断言组（§6.4） | `uitest/audit` 模板展开（toggle/overlay-dismiss/disabled-no-op/select-open-close/scroll-roundtrip） | ✅ |
@@ -275,12 +275,12 @@ click（按下→按住帧→抬起，与真实点击同构）/ typeText / key /
 | 视觉指纹层 | 官方侧无像素（视觉真值=CSS 计算值层，见上） | 真窗帧帧缓冲读回→提取器→数字 | 我方回归基线自我 diff（跨引擎字体/抗锯齿不可逐像素比） |
 | API 实现面层 | official.json api 逐行 | kit props 字段+消费链（grep 实证） | **三态逐行对账**（`spectools api-audit`）：implemented（有字段有消费链）/ diff（语义等价或缺口，必须挂 DIFF-x）/ absent（无字段）；**props-shell（有字段无消费链）不许进 diff、直接红——假面≠语义等价**（2026-11-21 typography OnClick/OnEllipsis/ClassNames/Styles 四空壳实测入规） |
 
-配套工具（阶段 2 工单）：
-1. `spectools styletruth`：node 执行 antd style/seed → token/CSS 计算值 JSON（token 黄金值测试基准自动生成）
-2. `spectools domtruth`：官方 __snapshots__ 解析 → 结构断言骨架自动生成
-3. `uitest/browserbase`：无头浏览器（playwright）渲染 antd demo → 逐 demo 指纹基线自动生成
-4. `spectools typegen`：antd .d.ts → Props 字段核对清单（API 面 1:1 由类型系统保证）
-5. `uitest/seqgen`：官方测试 fireEvent 序列 → when[] 步骤半自动转译
+配套工具（状态 2026-11-21 台账修复轮实测）：
+1. `spectools styletruth`：node 执行 antd style/seed → token/CSS 计算值 JSON（token 黄金值测试基准自动生成）——**token 层已落地**（scripts/browserbase/extract_tokens.mjs，主题派生轮首实例）；组件 CSS 计算值层待建（排期 Icon 重认证前，MASTER_PLAN §8 阶段 2.7）
+2. `spectools domtruth`：官方 __snapshots__ 解析 → 结构断言骨架自动生成——**未建**
+3. `scripts/browserbase`：无头浏览器（playwright）渲染 antd demo → DOM 数值读数基线——**已落地但仅 divider 专用版**（bundle_divider/read_divider/entry_divider；通用化排期 Icon 重认证前）
+4. `spectools typegen`：antd .d.ts → Props 字段核对清单（API 面 1:1 由类型系统保证）——**未建**
+5. `uitest/seqgen`：官方测试 fireEvent 序列 → when[] 步骤半自动转译——**未建**
 6. `spectools api-audit`：spec.api 逐行 ↔ kit 实现面三态对账（**已落地**，见 §9 门禁）
 
 **人工环节归零**：基线采集/对比/报告全自动；人工只保留两个动作——**发批次启动指令**与**读差异报告**。
@@ -458,15 +458,15 @@ HALT:   任一门禁两次修不绿 → 停下汇报卡点，不自行扩大改�
 
 ```
 ☑ Step 1  锚定对标基准（antd 6.5.1 写死进 master plan 头）
-☑ Step 2  主题 token 层（三套算法 + 黄金值测试 + easing token 黄金值）｜余项：dark/compact seed 派生（独立轮）
+☑ Step 2  主题 token 层（三套算法 + 黄金值测试 + easing token 黄金值）——dark/compact 派生轮完成（2026-11-21，四套主题×130 token 官方 node 提取值全匹配）；余项：组件级暗色用例随各组件轮回填
 ☑ Step 3  demo 窗框架（一窗一组件 + 分区卡；分区标题↔用例分区同源自 v2 用例块起强制）
 ☑ Step 4  定位机制 ✅（零侵入归位：kit.TrackedRect 生产原语 + uitest id 寻址，组件实现零测试代码）
 ☑ Step 5  审计执行器 ✅（0034298b：audit 包核心 + 四模板；真窗 Driver 接线在 Step 8 试点）
 ☑ Step 6  headless 探针 ✅ ＋ 全量回归脚本 ✅（1993a805：spectools regression 双车道+真窗红线门）
 ☑ Step 7  组件基座（声明式等价）✅ ＋ locale 层 ✅（1993a805：zh_CN/en_US 镜像）＋ 图标管线 ✅ ＋ 对标总账 ✅
 ✅ Step 4-7：零侵入归位完成——specprobe/audit 迁 `uitest/` 独立包（组件库/引擎/组件实现零测试代码）、`kit.TrackedRect` 生产原语、`application.Window.Snapshot`、示例单文件收敛（main.go/main_test.go/spec.json 三件，official.json/skeleton/探针/v1 残留全删）
-□ Step 8 试点收尾：divider headless 22 用例全绿；真窗 21 过 + 1 诚实红（K1 渲染洞：滚动偏移变化后画面零位移，归渲染线，见 PROGRESS §4.5）——K1 修复后滚动用例回绿即定稿
-□ Step 8.5 官方真相源五层自动化（§6.8 五工具）：styletruth/domtruth/browserbase/typegen/seqgen
+☑ Step 8 试点收尾：divider 双车道 27 用例 failed=0（K1 修复回绿）+ api-audit red=0 + 官方 DOM 读数对账 112 行 0 红（c45e562f）；Typography 跟进完成 40 用例 failed=0（c52dda78/c501fe41）——前两个 🟩 v2 组件（默认主题口径）
+🟡 Step 8.5 官方真相源五层自动化（§6.8 六工具）：api-audit ✅ / browserbase ✅（divider 专用版，通用化待建）/ styletruth、domtruth、typegen、seqgen 未建——通用化 + styletruth 排期 Icon 重认证前（MASTER_PLAN §8 阶段 2.7）
 □ Step 9  复盘试点轮 → 对照 §7 规则注册表逐条检查 → 修订本项目规则细则
 □ Step 10 批次铺开（F1 Tag 起），每轮固定 §8 协议 + DoD（阶段 3）
 ```
