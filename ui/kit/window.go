@@ -12,6 +12,7 @@ package kit
 
 import (
 	"errors"
+	"image"
 	"sync"
 
 	"github.com/energye/gpui/ui/application"
@@ -421,6 +422,26 @@ func (w *Window) Snapshot(path string) bool {
 		return false
 	}
 	return w.aw.Snapshot(path)
+}
+
+// CompositeSurfaceImage returns the window's composite surface (the pixels
+// actually presented) IN MEMORY — present-surface numeric evidence channel
+// (V1: no image files, 2026-11-21).
+func (w *Window) CompositeSurfaceImage() (image.Image, bool) {
+	if w == nil || w.aw == nil {
+		return nil, false
+	}
+	return w.aw.CompositeSurfaceImage()
+}
+
+// SnapshotImage returns the current retained composite frame IN MEMORY
+// (no image file is produced — V1 数字证据通道: 审计/诊断像素证据一律
+// 内存读回数字输出, 2026-11-21 用户裁决; see application.Window.SnapshotImage).
+func (w *Window) SnapshotImage() (image.Image, bool) {
+	if w == nil || w.aw == nil {
+		return nil, false
+	}
+	return w.aw.SnapshotImage()
 }
 
 // Content returns the current root widget.

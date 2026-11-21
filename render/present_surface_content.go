@@ -12,6 +12,7 @@ package render
 
 import (
 	"fmt"
+	"image"
 	"os"
 
 	gpucontext "github.com/energye/gpui/gpu/context"
@@ -195,6 +196,24 @@ func (c *Context) CompositeClipSafe() bool {
 		return c.surfaceContentValid
 	}
 	return c.compositeSurfaceEnabled() && c.compositeSurfaceValid
+}
+
+// CompositeSurfaceImage returns the render-owned composite surface (P6 P3 —
+// the pixels the window actually presents) as an IN-MEMORY image. This is the
+// numeric evidence channel for the PRESENT surface (V1: no image files;
+// 残影/呈现洞诊断一律内存读回数字输出, 2026-11-21). Returns ok=false when the
+// composite-surface flow is inactive or the readback fails.
+func (c *Context) CompositeSurfaceImage() (image.Image, bool) {
+	if c == nil {
+		return nil, false
+	}
+	px, w, h, ok := c.readCompositeSurfacePixels()
+	if !ok || w <= 0 || h <= 0 || len(px) < w*h*4 {
+		return nil, false
+	}
+	img := image.NewRGBA(image.Rect(0, 0, w, h))
+	copy(img.Pix, px[:w*h*4])
+	return img, true
 }
 
 // readCompositeSurfacePixels forwards to the per-context GPU layer: read the

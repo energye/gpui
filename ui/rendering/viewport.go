@@ -38,6 +38,9 @@ type ScrollAware interface {
 type RenderViewport struct {
 	Base
 	scrollX, scrollY float64
+	// builtScrollX/Y 上次进入层构建时的滚动偏移（变化→本帧边界层 FullAreaDamage）
+	builtScrollX, builtScrollY float64
+	builtScrollValid           bool
 	// FixedWidth/FixedHeight are optional exact sizes that override the
 	// constraint-derived size when > 0. An unset height grows the viewport to
 	// the constraint max (full window under an AbsoluteBox), which can overlap
@@ -147,10 +150,10 @@ func (v *RenderViewport) setScrollOffset(x, y float64, cancelBallistic bool) {
 			y = maxY
 		}
 	}
-	if x < 0 {
-		x = 0
-	}
-	// X: hard clamp only (MVP vertical nesting).
+	// X: 垂直视口水平滚动范围恒 0（内容宽度=视口宽度，Flutter 垂直
+	// ScrollView 语义）。水平 pan 的 dx 不驱动 scrollX——旧实现只钳下限，
+	// 水平拖拽把内容整列拖出视口（左缘暴露+残留累积，2026-11-21）。
+	x = 0
 	if x == v.scrollX && y == v.scrollY {
 		return
 	}
@@ -355,7 +358,12 @@ func (v *RenderViewport) Paint(pc *PaintContext) {
 		// coordinates (origin 0,0), so their recordings never contain scroll.
 		if pc.DC != nil {
 			pc.DC.Push()
-			pc.DC.Translate(pc.OriginX-v.scrollX, pc.OriginY-v.scrollY)
+			// 滚动偏移按物理像素取整（同 layer_build，Flutter snapOffsetToPixel）
+			s := pc.Scale
+			if s <= 0 {
+				s = 1
+			}
+			pc.DC.Translate(pc.OriginX-math.Floor(v.scrollX*s+0.5)/s, pc.OriginY-math.Floor(v.scrollY*s+0.5)/s)
 		}
 		childPC := pc.WithOrigin(0, 0)
 		childPC.ViewportClipX, childPC.ViewportClipY = v.scrollX, v.scrollY

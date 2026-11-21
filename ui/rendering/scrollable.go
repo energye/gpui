@@ -65,6 +65,11 @@ type Scrollable struct {
 	lastPanAt time.Time
 	lastPanDY float64 // finger dy of last update
 	velY      float64 // estimated scroll velocity (px/s), finger→scroll already negated in apply
+
+	// 滚动条滑块拖拽状态（2026-11-21）：Down 落在滚动条带（视口右缘 10px）时
+	// 进入滑块拖拽模式，绕过内容 pan 手势；Move 按 thumb 比例映射 scrollY。
+	thumbDrag    bool
+	thumbGrabDY  float64 // 按下点相对滑块顶的偏移（视口坐标）
 }
 
 // NewScrollable wraps a viewport with default nested-handoff enabled.
@@ -228,6 +233,109 @@ func (s *Scrollable) JoinPointer(m *gestures.GestureArenaManager, pointerID int,
 	s.pan.AddPointer(pointerID, e)
 }
 
+// scrollbarGeom 镜像 paintScrollbar 的几何（track/thumb 位置，视口坐标）。
+// ok=false = 滚动条未显示（无滑块可拖）。
+func (s *Scrollable) scrollbarGeom() (vw, vh, trackY, trackH, thumbY, thumbH float64, ok bool) {
+	v := s.Viewport
+	if v == nil {
+		return 0, 0, 0, 0, 0, 0, false
+	}
+	sz := v.Size()
+	if !v.ShowScrollbar || v.contentHeight <= sz.Height+1 || sz.Height < 24 || v.maxScrollY <= 0 {
+		return 0, 0, 0, 0, 0, 0, false
+	}
+	vw, vh = sz.Width, sz.Height
+	trackY, trackH = 4, vh-8
+	thumbH = trackH * vh / v.contentHeight
+	if thumbH < 24 {
+		thumbH = 24
+	}
+	if thumbH > trackH {
+		thumbH = trackH
+	}
+	maxThumbY := trackH - thumbH
+	thumbY = trackY + maxThumbY*(v.scrollY/v.maxScrollY)
+	return vw, vh, trackY, trackH, thumbY, thumbH, true
+}
+
+// handleScrollbarDrag 处理滚动条带内的按下/拖动/抬起（滑块拖拽 + 轨道点击跳转）。
+// 事件坐标为视口坐标（视口占满窗口的标准页式布局下与窗口坐标一致）。
+// 返回 true = 事件被滚动条消费。
+func (s *Scrollable) handleScrollbarDrag(ev input.PointerEvent) bool {
+	v := s.Viewport
+	if v == nil {
+		return false
+	}
+	vw, vh, trackY, trackH, thumbY, thumbH, ok := s.scrollbarGeom()
+	if !ok {
+		s.thumbDrag = false
+		return false
+	}
+	// 滚动条带 = 视口右缘 10px（与 paintScrollbar 的 trackX 对齐）
+	inBand := ev.X >= vw-10 && ev.X <= vw && ev.Y >= 0 && ev.Y <= vh
+	if ev.Kind == input.PointerDown {
+		if !inBand {
+			s.thumbDrag = false
+			return false
+		}
+		inThumb := ev.Y >= thumbY && ev.Y <= thumbY+thumbH
+		if inThumb {
+			// 按住滑块：记录抓取偏移
+			s.thumbDrag = true
+			s.thumbGrabDY = ev.Y - thumbY
+		} else {
+			// 轨道点击：滑块中心跳到点击处，随后进入拖拽
+			page := v.contentHeight
+			maxThumbY := trackH - thumbH
+			clickFrac := (ev.Y - trackY - thumbH/2) / maxThumbY
+			if clickFrac < 0 {
+				clickFrac = 0
+			}
+			if clickFrac > 1 {
+				clickFrac = 1
+			}
+			v.SetScrollOffset(0, clickFrac * (page - vh))
+			s.thumbDrag = true
+			s.thumbGrabDY = ev.Y - s.scrollbarGeomThumbY()
+		}
+		return true
+	}
+	if !s.thumbDrag {
+		return false
+	}
+	switch ev.Kind {
+	case input.PointerMove:
+		_, _, _, _, _, th, _ := s.scrollbarGeom()
+		maxThumbY := trackH - th
+		thumbTop := ev.Y - s.thumbGrabDY - trackY
+		frac := 0.0
+		if maxThumbY > 0 {
+			frac = thumbTop / maxThumbY
+		}
+		if frac < 0 {
+			frac = 0
+		}
+		if frac > 1 {
+			frac = 1
+		}
+		v.SetScrollOffset(0, frac * (v.contentHeight - vh))
+		return true
+	case input.PointerUp, input.PointerCancel:
+		s.thumbDrag = false
+		return true
+	}
+	return false
+}
+
+// scrollbarGeomThumbY 返回当前滑块顶（拖拽起点修正用）。
+func (s *Scrollable) scrollbarGeomThumbY() float64 {
+	_, _, _, _, thumbY, _, ok := s.scrollbarGeom()
+	if !ok {
+		return 0
+	}
+	return thumbY
+}
+
 // HandleInputPointer applies a normalized pointer sample. Wheel samples are
 // consumed; drag samples are left to the arena path (JoinPointer). Returns
 // true when this scrollable changed its offset.
@@ -238,6 +346,8 @@ func (s *Scrollable) HandleInputPointer(ev input.PointerEvent) bool {
 	before := s.Viewport.ScrollOffset()
 	if ev.Kind == input.PointerScroll {
 		s.applyWheel(ev.ScrollX, ev.ScrollY)
+	} else if s.handleScrollbarDrag(ev) {
+		// 滚动条带内的事件由滑块拖拽消费（不进内容 pan 竞技场）
 	} else {
 		pev := platform.Event{Type: platform.EventPointer, X: ev.X, Y: ev.Y, Button: ev.Button, ScrollX: ev.ScrollX, ScrollY: ev.ScrollY}
 		switch ev.Kind {

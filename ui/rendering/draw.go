@@ -11,7 +11,10 @@
 package rendering
 
 import (
+	"math"
+
 	"github.com/energye/gpui/render"
+	"github.com/energye/gpui/ui/theme"
 )
 
 // Geometry / Paint draw helpers on PaintContext (Flutter Canvas draw* subset).
@@ -83,6 +86,104 @@ func StrokeRoundRect(pc *PaintContext, x, y, w, h, radius, lineWidth, r, g, b, a
 		pc.DC.DrawRoundedRectangle(ax, ay, w, h, radius)
 	}
 	_ = pc.DC.Stroke()
+}
+
+// FillBorderBands fills per-side border bands (top/right/bottom/left) with
+// device-pixel snapped edges. skip[t/r/b/l] omits that side — the table
+// border-collapse pattern: adjacent cells share one boundary line (each cell
+// paints top+left; last row adds bottom; last column adds right).
+func FillBorderBands(pc *PaintContext, x, y, w, h, lw float64, c theme.Color, skip [4]bool) {
+	if pc == nil || pc.DC == nil || w <= 0 || h <= 0 || lw <= 0 {
+		return
+	}
+	s := pc.Scale
+	if s <= 0 {
+		s = 1
+	}
+	bw := math.Max(1, math.Round(lw*s))
+	ax, ay := pc.Abs(x, y)
+	ax2, ay2 := pc.Abs(x+w, y+h)
+	devL := math.Floor(ax*s + 0.5)
+	devT := math.Floor(ay*s + 0.5)
+	devR := math.Floor(ax2*s + 0.5)
+	devB := math.Floor(ay2*s + 0.5)
+	// 设备带 → 逻辑矩形（FillRect 内部再做 Abs，转回局部）
+	toLocalX := func(dev float64) float64 { return dev/s - pc.OriginX }
+	toLocalY := func(dev float64) float64 { return dev/s - pc.OriginY }
+	set := func() { pc.DC.SetRGBA(c.R, c.G, c.B, c.A) }
+	if !skip[0] { // top: [devT, devT+bw)
+		pc.DC.DrawRectangle(toLocalX(devL), toLocalY(devT), (devR-devL)/s, bw/s)
+		set()
+		_ = pc.DC.Fill()
+	}
+	if !skip[2] { // bottom: [devB-bw, devB)
+		pc.DC.DrawRectangle(toLocalX(devL), toLocalY(devB-bw), (devR-devL)/s, bw/s)
+		set()
+		_ = pc.DC.Fill()
+	}
+	if !skip[3] { // left: [devL, devL+bw)
+		pc.DC.DrawRectangle(toLocalX(devL), toLocalY(devT), bw/s, (devB-devT)/s)
+		set()
+		_ = pc.DC.Fill()
+	}
+	if !skip[1] { // right: [devR-bw, devR)
+		pc.DC.DrawRectangle(toLocalX(devR-bw), toLocalY(devT), bw/s, (devB-devT)/s)
+		set()
+		_ = pc.DC.Fill()
+	}
+}
+
+// StrokeRectBorder strokes a CSS border-box border for an element at
+// (x, y, w, h) — the L3 crisp-border primitive (2026-11-21):
+//
+//  1. the stroke path is inset by half the line width, so the full border
+//     paints INSIDE the element bounds (CSS border-box semantics; the old
+//     bounds-centered StrokeRoundRect path put half the stroke outside the
+//     node, which DPR scaling + GPU texture blits then washed out — the
+//     divider API 表 "色块无线条" hole);
+//  2. the four stroke-band edges are snapped to the device-pixel grid, so a
+//     1px border covers exactly lineWidth device pixels per side and stays
+//     crisp across fractional scales (1.25/1.5) instead of smearing across
+//     two physical pixel rows.
+func StrokeRectBorder(pc *PaintContext, x, y, w, h, radius, lineWidth, r, g, b, a float64) {
+	if pc == nil || pc.DC == nil || w <= 0 || h <= 0 {
+		return
+	}
+	if lineWidth <= 0 {
+		lineWidth = 1
+	}
+	s := pc.Scale
+	if s <= 0 {
+		s = 1
+	}
+	// 物理像素对齐（Skia/Flutter crisp-border 语义）：以**绝对逻辑坐标**（Origin+
+	// local，节点原点常为分数）换算设备像素——每条描边带在设备像素上起始于整数
+	// 格、宽度取整到 ≥1 物理像素，描边路径（带中心）落在「整数+半线宽」处，
+	// 1px 线恰好填满一个物理像素行/列（#d9d9d9=217 满覆盖）。局部坐标 snap 对
+	// 分数原点无效（节点原点分数 → 带整体错位 → 50% 覆盖 234，肉眼不可见
+	// ——divider API 表 "无线条" 的最终根因，2026-11-21）。
+	bwDev := math.Max(1, math.Round(lineWidth*s)) // 描边带设备宽度
+	ax, ay := pc.Abs(x, y)
+	ax2, ay2 := pc.Abs(x+w, y+h)
+	devL := math.Floor(ax*s + 0.5)             // 左带起始（设备 px）
+	devT := math.Floor(ay*s + 0.5)             // 顶带起始
+	devR := math.Floor(ax2*s+0.5) - bwDev      // 右带起始（带在右缘内侧）
+	devB := math.Floor(ay2*s+0.5) - bwDev      // 底带起始
+	if devR < devL || devB < devT {
+		return
+	}
+	// 设备带 → 逻辑路径矩形（描边中心 = 带中心），线宽 = 带设备宽/s；
+	// 转回局部坐标交给 StrokeRoundRect（其内部再做 Abs）。
+	pathL := (devL+bwDev/2)/s - pc.OriginX
+	pathT := (devT+bwDev/2)/s - pc.OriginY
+	pathW := (devR - devL) / s
+	pathH := (devB - devT) / s
+	pathLW := bwDev / s
+	rad := radius - lineWidth/2
+	if rad < 0 {
+		rad = 0
+	}
+	StrokeRoundRect(pc, pathL, pathT, pathW, pathH, rad, pathLW, r, g, b, a)
 }
 
 // --- Line / Circle / Oval / Arc ---

@@ -365,12 +365,23 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 		sz := n.Size()
 		bl := b.PushBoundary(off.X, off.Y, "viewport", boundaryNeedsPaint(n))
 		bl.Shell = v.IsShellBoundary()
-		b.PushClipRect(0, 0, sz.Width, sz.Height)
+		// 滚动偏移变化帧：视口 clip 层发全区域 damage（内容以 transform 整体
+		// 位移，内容录制不重录——位移的露出区若不发会被 damage 缺口留成残影）
+		scrollChanged := !v.builtScrollValid || v.builtScrollX != v.scrollX || v.builtScrollY != v.scrollY
+		if scrollChanged {
+			v.builtScrollX, v.builtScrollY = v.scrollX, v.scrollY
+			v.builtScrollValid = true
+		}
+		if cl := b.PushClipRect(0, 0, sz.Width, sz.Height); cl != nil && scrollChanged {
+			cl.FullAreaDamage = true
+		}
 		// Scroll translation (Flutter ViewportLayer): content coordinates
 		// shift by -scroll inside the clip so the retained path can express
 		// scroll position. Without it rows drift out of the clip and are
 		// never replaced from below (C4 一行一行消失).
 		so := v.ScrollOffset()
+		// 滚动偏移的物理像素取整在光栅合成期做（scene/textured.go TransformLayer
+		// 平移处，设备尺度只在 raster 可得；Flutter snapOffsetToPixel 语义）。
 		b.PushTransform(-so.X, -so.Y, 0, 1, 1)
 		addOwnContent(b, n, wire)
 		vpClip := &layerClip{x: so.X, y: so.Y, w: sz.Width, h: sz.Height}
@@ -381,6 +392,21 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 			addLeafPicture(b, n, wire)
 		}
 		b.Pop() // scroll transform
+		// Scrollbar overlay (Flutter ScrollbarLayer semantics): viewport-local
+		// coordinates, OUTSIDE the scroll transform, INSIDE the viewport clip —
+		// the thumb follows scrollY so it must not live in the content
+		// recording (which is scroll-independent by contract). CacheKey stays
+		// 0 → phase 2 vector-replays it every frame (6×~800px of ops, free)
+		// and the thumb can never go stale. Without this layer the scrollbar
+		// NEVER reached the screen in retained mode: viewport.Paint runs only
+		// in live walks, and the packet build records the content subtree only
+		// (divider 滑块不显示, 2026-11-21).
+		if v.ShowScrollbar && v.maxScrollY > 0 {
+			pl := b.AddPicture(n.NeedsPaint())
+			pl.SetRecording(recordLayerContent(sz, wire, func(pc *PaintContext, sz Size) {
+				v.paintScrollbar(pc, sz)
+			}))
+		}
 		b.Pop() // clip_rect
 		b.Pop() // boundary
 		return

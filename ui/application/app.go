@@ -32,6 +32,7 @@ package application
 import (
 	"errors"
 	"fmt"
+	"image"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -652,6 +653,26 @@ func (w *Window) Snapshot(path string) bool {
 		return false
 	}
 	return w.pipe.RetainedSnapshot(path)
+}
+
+// SnapshotImage returns the most recent retained composite frame IN MEMORY
+// (no image file — V1 数字证据通道; audit/诊断一律内存读回数字输出,
+// 2026-11-21 用户裁决). Safe to call from non-UI threads.
+func (w *Window) SnapshotImage() (image.Image, bool) {
+	if w == nil || w.pipe == nil {
+		return nil, false
+	}
+	return w.pipe.RetainedSnapshotImage()
+}
+
+// CompositeSurfaceImage returns the window's render-owned composite surface
+// (the pixels actually presented) IN MEMORY — present-surface numeric
+// evidence channel (V1: no image files). Raster-confined.
+func (w *Window) CompositeSurfaceImage() (image.Image, bool) {
+	if w == nil || w.pipe == nil {
+		return nil, false
+	}
+	return w.pipe.CompositeSurfaceImage()
 }
 
 func (w *Window) SetInput(r *embedder.InputRouter) {

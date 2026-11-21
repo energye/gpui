@@ -410,8 +410,44 @@ func (a *PipelineApp) RetainedSnapshot(path string) bool {
 	if a == nil || path == "" {
 		return false
 	}
+	ok := false
+	if !a.replayComposite(func(dc *render.Context) bool {
+		if err := dc.SavePNG(path); err != nil {
+			fmt.Fprintf(os.Stderr, "embedder: retained snapshot %s: %v\n", path, err)
+			return false
+		}
+		ok = true
+		return true
+	}) {
+		return false
+	}
+	return ok
+}
+
+// RetainedSnapshotImage replays the last retained composite and returns the
+// frame IN MEMORY (no image file is ever produced — V1 数字证据通道:
+// UI 组件开发全程禁图, 证据/诊断一律内存读回数字输出, 2026-11-21 用户裁决).
+func (a *PipelineApp) RetainedSnapshotImage() (image.Image, bool) {
+	if a == nil {
+		return nil, false
+	}
+	var img image.Image
+	if !a.replayComposite(func(dc *render.Context) bool {
+		img = dc.Image()
+		return img != nil
+	}) {
+		return nil, false
+	}
+	return img, img != nil
+}
+
+// replayComposite queues the snapshot replay on the raster thread: full
+// composite of the last retained packet (MarkFullRedraw seeds full-surface
+// damage so the P2 gate cannot cull everything — K1 symptom-③ fix,
+// 2026-11-21) on the window surface, then consume(dc) inside the replay.
+func (a *PipelineApp) replayComposite(consume func(dc *render.Context) bool) bool {
 	var done atomic.Bool
-	// A packet replay is a full composite plus a PNG write on the window
+	// A packet replay is a full composite plus a readback on the window
 	// surface: give it a longer bound than the two-vsync default, or the caller
 	// would see a timeout line while the replay still lands seconds later.
 	finished := a.queueSnapshot(func() {
@@ -428,9 +464,21 @@ func (a *PipelineApp) RetainedSnapshot(path string) bool {
 			tex = scene.NewPictureTextureCache(dc, 0)
 		}
 		dc.BeginFrame()
-		scene.CompositeFramePacketTextured(pkt, dc, tex)
-		if err := dc.SavePNG(path); err != nil {
-			fmt.Fprintf(os.Stderr, "embedder: retained snapshot %s: %v\n", path, err)
+		// Snapshot replays composite FULL: the replay surface has no
+		// "previous complete frame" to keep — when the packet is already
+		// clean (live frames consumed the dirty flags) the damage accumulator
+		// is empty and the P2 gate activates with an empty union, culling
+		// EVERY layer and producing a blank frame. MarkFullRedraw seeds
+		// full-surface damage so the gate deactivates and every layer
+		// composites, identical to force-frame semantics. BeginFrame resets
+		// the damage, so the seed stays confined to this snapshot frame.
+		dc.MarkFullRedraw()
+		st := scene.CompositeFramePacketTexturedFullVector(pkt, dc, tex)
+		if os.Getenv("WR_SNAP_DBG") == "1" {
+			fmt.Fprintf(os.Stderr, "SNAPDBG layers=%d blits=%d ops=%d culled=%d rerecord=%d rejected=%v\n",
+				st.LayersVisited, st.BlitsIssued, st.ReplayedOps, st.LayersCulled, st.RasterLayerCount, st.RejectedUnsealed)
+		}
+		if !consume(dc) {
 			return
 		}
 		done.Store(true)
@@ -439,6 +487,34 @@ func (a *PipelineApp) RetainedSnapshot(path string) bool {
 	// the atomic is what makes that late write safe to observe here. A timeout
 	// reports failure even if the closure lands afterwards.
 	return finished && done.Load()
+}
+
+// CompositeSurfaceImage returns the render-owned composite surface (the
+// pixels the window actually presents) as an IN-MEMORY image — the numeric
+// evidence channel for present-surface holes (ghosts/damage emission gaps;
+// V1: no image files, 2026-11-21). Raster-confined like snapshot replay.
+func (a *PipelineApp) CompositeSurfaceImage() (image.Image, bool) {
+	if a == nil {
+		return nil, false
+	}
+	var img image.Image
+	var done atomic.Bool
+	finished := a.queueSnapshot(func() {
+		if a.target == nil {
+			return
+		}
+		dc := a.target.Context()
+		if dc == nil {
+			return
+		}
+		i, ok := dc.CompositeSurfaceImage()
+		if !ok {
+			return
+		}
+		img = i
+		done.Store(true)
+	}, 3*time.Second)
+	return img, finished && done.Load() && img != nil
 }
 
 // SetPresentPolicy sets window present strategy and metrics present_policy.

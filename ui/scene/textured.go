@@ -1574,6 +1574,21 @@ type TexturedStats struct {
 // layers) fall back to direct vector replay in phase 2 — the frame may then
 // leave blit-only (honest degradation: MSAA full clear, content still correct).
 func CompositeFramePacketTextured(pkt *FramePacket, dc *render.Context, tex *PictureTextureCache) TexturedStats {
+	return compositeFramePacketTextured(pkt, dc, tex, false)
+}
+
+// CompositeFramePacketTexturedFullVector composites with texture blits
+// disabled — every picture layer vector-replays its recording. The snapshot
+// evidence channel (RetainedSnapshot → SavePNG) uses this: vector ops land in
+// the CPU pixmap directly, while GPU texture blits depend on the composite-
+// surface readback plumbing to reach the pixmap (K1: blits issued, pixels
+// never synced → blank evidence frames, 2026-11-21). Correctness over cost:
+// snapshots are one-shot captures with a 3s budget.
+func CompositeFramePacketTexturedFullVector(pkt *FramePacket, dc *render.Context, tex *PictureTextureCache) TexturedStats {
+	return compositeFramePacketTextured(pkt, dc, tex, true)
+}
+
+func compositeFramePacketTextured(pkt *FramePacket, dc *render.Context, tex *PictureTextureCache, forceVector bool) TexturedStats {
 	st := TexturedStats{}
 	if pkt == nil || dc == nil || tex == nil {
 		return st
@@ -1677,6 +1692,15 @@ func CompositeFramePacketTextured(pkt *FramePacket, dc *render.Context, tex *Pic
 				// on pixels outside any provable bound (P6 doc P2-4:
 				// backdrop 全量).
 				acc.markUnbounded()
+			case *ClipRectLayer:
+				if t.FullAreaDamage && t.W > 0 && t.H > 0 {
+					// 滚动位移帧：视口 clip 全区域计入 damage 预测（内容以
+					// transform 整体位移、录制不重录——位移露出区不发会被
+					// damage 缺口留成残影，2026-11-21）
+					r := image.Rect(int(math.Floor(t.X)), int(math.Floor(t.Y)),
+						int(math.Ceil(t.X+t.W)), int(math.Ceil(t.Y+t.H)))
+					acc.add(transformRectByMatrix(compM, r))
+				}
 			default:
 				switch l.(type) {
 				case *ContainerLayer, *OffsetLayer, *BoundaryLayer,
@@ -1688,6 +1712,17 @@ func CompositeFramePacketTextured(pkt *FramePacket, dc *render.Context, tex *Pic
 					// bounds unprovable → full composite this frame.
 					acc.markUnbounded()
 				}
+			}
+		}
+		if isPic && (noCache || pl.CacheKey == 0) {
+			// Key-less / noCache pictures: phase 2 vector-replays them every
+			// frame with self-tracking damage, but the P2 gate plans from
+			// THIS phase's accumulator — without a prediction here the gate
+			// union misses the replay region and an active gate clips the
+			// replay out (scrollbar invisible under an active gate,
+			// 2026-11-21 滑块不显示根因之二).
+			if b, haveBounds := pictureRecordBounds(pl); haveBounds && !b.Empty() {
+				acc.add(transformRectByMatrix(compM, b))
 			}
 		}
 		if isPic && !noCache && pl.CacheKey != 0 {
@@ -1838,7 +1873,8 @@ func CompositeFramePacketTextured(pkt *FramePacket, dc *render.Context, tex *Pic
 		}
 		popCompositeCTM(dc, pushCtx)
 	}
-	allNoCache := os.Getenv("WR_NOCACHE") == "1"
+	// forceVector（快照证据通道）强制全矢量重放；WR_NOCACHE 保留为调试开关。
+	allNoCache := forceVector || os.Getenv("WR_NOCACHE") == "1"
 	rasterWalk(pkt.Root, 0, allNoCache, false, render.Identity())
 	rasterWalk(pkt.Overlay, 0, allNoCache, false, render.Identity())
 
@@ -2191,6 +2227,27 @@ func nonTranslating(l Layer) int {
 // pushCompositeCTM applies the layer's canvas-state effect (translate / clip /
 // transform) for the textured walks. Returns a restore func. Leaf layers apply
 // nothing.
+
+// snapTranslateX/Y 把纯平移取整到物理像素格（Flutter snapOffsetToPixel 语义）：
+// 层偏移是分数时（内容高度累加、滚动偏移），落在该层内的全部已对齐描边/字形
+// 会被整体挪动小数余量 → AA 半覆盖糊化（表格线 234/241、文字发虚，
+// 2026-11-21）。旋转/缩放层不取整（保角度，由调用方分支保证）。
+func snapTranslateX(dc *render.Context, v float64) float64 {
+	ds := dc.DeviceScale()
+	if ds <= 0 {
+		return v
+	}
+	return math.Floor(v*ds+0.5) / ds
+}
+
+func snapTranslateY(dc *render.Context, v float64) float64 {
+	ds := dc.DeviceScale()
+	if ds <= 0 {
+		return v
+	}
+	return math.Floor(v*ds+0.5) / ds
+}
+
 func pushCompositeCTM(dc *render.Context, l Layer) func() {
 	if dc == nil || l == nil {
 		return func() {}
@@ -2198,11 +2255,11 @@ func pushCompositeCTM(dc *render.Context, l Layer) func() {
 	switch t := l.(type) {
 	case *OffsetLayer:
 		dc.Push()
-		dc.Translate(t.DX, t.DY)
+		dc.Translate(snapTranslateX(dc, t.DX), snapTranslateY(dc, t.DY))
 		return dc.Pop
 	case *BoundaryLayer:
 		dc.Push()
-		dc.Translate(t.DX, t.DY)
+		dc.Translate(snapTranslateX(dc, t.DX), snapTranslateY(dc, t.DY))
 		return dc.Pop
 	case *ClipRectLayer:
 		if t.W > 0 && t.H > 0 {
@@ -2224,7 +2281,14 @@ func pushCompositeCTM(dc *render.Context, l Layer) func() {
 		sx, sy := t.EffectiveScale()
 		dc.Push()
 		if t.TX != 0 || t.TY != 0 {
-			dc.Translate(t.TX, t.TY)
+			// 纯平移按物理像素取整（Flutter snapOffsetToPixel）：分数滚动偏移
+			// 会把全部已对齐的描边/字形挪动小数余量 → AA 半覆盖糊化（表格线
+			// 234/241、文字发虚，2026-11-21）。带旋转/缩放的平移不动（保角度）。
+			if t.Rotation == 0 && sx == 1 && sy == 1 {
+				dc.Translate(snapTranslateX(dc, t.TX), snapTranslateY(dc, t.TY))
+			} else {
+				dc.Translate(t.TX, t.TY)
+			}
 		}
 		// Pivot rotation/scale around the subtree center (CX,CY) — identical
 		// to RenderTransform.Paint's vector path. Rotating about the layer
@@ -2258,7 +2322,12 @@ func pushRecordCTM(dc *render.Context, l Layer) func() {
 	if t, ok := l.(*TransformLayer); ok {
 		dc.Push()
 		if t.TX != 0 || t.TY != 0 {
-			dc.Translate(t.TX, t.TY)
+			sx0, sy0 := t.EffectiveScale()
+			if t.Rotation == 0 && sx0 == 1 && sy0 == 1 {
+				dc.Translate(snapTranslateX(dc, t.TX), snapTranslateY(dc, t.TY))
+			} else {
+				dc.Translate(t.TX, t.TY)
+			}
 		}
 		return dc.Pop
 	}

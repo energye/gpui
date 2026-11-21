@@ -118,6 +118,10 @@ func (o *OpacityLayer) Kind() string { return "opacity" }
 type ClipRectLayer struct {
 	ContainerLayer
 	X, Y, W, H float64
+	// FullAreaDamage：本 clip 的内容在本帧整体位移（滚动偏移变化帧）——
+	// 光栅期把 clip 全区域计入 damage 预测（滚动以 transform 表达、内容录制
+	// 不重录，位移露出区不发会被 damage 缺口留成残影，2026-11-21）。
+	FullAreaDamage bool
 }
 
 // NewClipRectLayer creates a clip layer.
