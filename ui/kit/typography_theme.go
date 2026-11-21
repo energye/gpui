@@ -41,6 +41,8 @@ type ResolvedTypography struct {
 	// ChipBg / ChipBorder dress code and keyboard chrome.
 	ChipBg     theme.Color
 	ChipBorder theme.Color
+	// KbdBg is the keyboard chip background (rgba(150,150,150,0.06)).
+	KbdBg theme.Color
 	// OperatorGap is the operator spacing (marginXXS = 4).
 	OperatorGap float64
 	// ExpandCopy / CollapseCopy are the locale-driven operator labels
@@ -65,12 +67,15 @@ func ResolveTypography(seed theme.Tokens, p TypographyProps, disabled bool) Reso
 		FontSize:     seed.FontSize,
 		MarkBg:       theme.Hex("#ffe58f"), // antd gold-2, component constant
 		ChipRadius:   3,                    // antd code/kbd radius, style constant
-		ChipBg:       seed.ColorFillSecondary,
-		ChipBorder:   seed.ColorBorderSecondary,
+		ChipBg:       theme.RGBA(150.0/255, 150.0/255, 150.0/255, 0.1),  // code bg: rgba(150,150,150,0.1) 官方 getResetStyles
+		ChipBorder:   theme.RGBA(100.0/255, 100.0/255, 100.0/255, 0.2), // code/kbd border: rgba(100,100,100,0.2)
 		OperatorGap:  4, // marginXXS
 		ExpandCopy:   "展开",
 		CollapseCopy: "收起",
 	}
+	// kbd 底色 rgba(150,150,150,0.06)+底边 2px（getResetStyles kbd）：
+	// 沿用 ChipBg/Border 通道但保留差异由渲染段区分（kbd 用 KbdBg）。
+	r.KbdBg = theme.RGBA(150.0/255, 150.0/255, 150.0/255, 0.06)
 	// Size ladder: Title picks the heading token for its level (1..5,
 	// clamped), everything else keeps the body size.
 	if p.Kind == TypographyTitle {

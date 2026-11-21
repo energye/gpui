@@ -2067,13 +2067,13 @@
    "gl"
   ],
   "tolerance": 0,
-  "baseline": "examples/kit/typography/testdata/spec_golden/",
+  "baseline": "examples/kit/typography/testdata/spec_golden/typography_frame.json",
   "fingerprints": [
    "layout:sec-*",
    "colorgrid:page",
    "inkrows:text"
   ],
-  "description": "数值指纹基线(自动生成+对账,零截图零签字;Step 8.5 工具链落地后回填 sha256)"
+  "description": "数值指纹基线(已落地: -fp baseline/check 我方回归基线 31 墨带 Δ=0; api-audit red=0; 零位图零签字, DEV_MODE §10.1)"
  },
  "implementation": {
   "depends": [],
@@ -2082,7 +2082,8 @@
    "ui/kit/typography_state.go",
    "ui/kit/typography_theme.go",
    "ui/kit/typography_ellipsis.go",
-   "ui/kit/typography_widget.go"
+   "ui/kit/typography_widget.go",
+   "ui/kit/typography_render.go"
   ],
   "window": "typography",
   "state": "spec"

@@ -39,6 +39,7 @@ func BuildTypography(ctx scope.Ctx, p TypographyProps) (*TypographyInstance, *sc
 		label.SetFontWeight(res.Weight)
 	}
 	label.SetDecoration(res.Decoration)
+	label.SetItalic(p.Italic)
 	// Ellipsis quick path: rows cap + overflow mark (binary cut lands with
 	// the measure leg; single-line overflow uses the render-level mark).
 	if p.Ellipsis.On && !p.Ellipsis.Middle {
@@ -49,6 +50,9 @@ func BuildTypography(ctx scope.Ctx, p TypographyProps) (*TypographyInstance, *sc
 	}
 
 	inst := newTypographyInstance(c, p, label)
+	// 组装根（chips/operators/suffix/click 区）：Attach 的绑定目标；
+	// 无任何包装件时 buildTypographyRoot 返回裸 label（旧形态）。
+	inst.root = buildTypographyRoot(inst, disabled, p, res, label)
 	node := scope.Attach(inst, TypographySubscribedAspects()...)
 	inst.Mount(c, node)
 	return inst, node

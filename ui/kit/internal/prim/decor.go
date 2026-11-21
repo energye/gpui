@@ -148,6 +148,9 @@ type DecorSpec struct {
 	Bg           theme.Color
 	Border       theme.Color
 	BorderWidth  float64
+	// BorderBottomWidth (>BorderWidth) 单独加粗底边（antd kbd 键帽
+	// borderBottomWidth 2 语义；<=0 时与 BorderWidth 一致）。
+	BorderBottomWidth float64
 	Radius       float64
 	ShadowColor  theme.Color
 	ShadowDX     float64
@@ -234,6 +237,10 @@ func NewDecoratedBox(w, h float64, spec DecorSpec, child rendering.RenderObject)
 				// 直角边框走逐边填充带（设备像素对齐 + NoSides 跳边——
 				// border-collapse 相邻共线语义）
 				rendering.FillBorderBands(pc, 0, 0, size.Width, size.Height, specCopy.BorderWidth, bd, specCopy.NoSides)
+				if bw := specCopy.BorderBottomWidth; bw > specCopy.BorderWidth {
+					// 单独加粗底边（kbd 键帽）：加粗段覆盖默认底带
+					rendering.FillBorderBands(pc, 0, size.Height-bw, size.Width, size.Height, bw, bd, [4]bool{true, true, false, true})
+				}
 			}
 		}
 	}

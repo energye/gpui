@@ -70,7 +70,10 @@ type RenderText struct {
 	// variable font with wght axis resolves to real outlines, otherwise
 	// grade>=600 renders synthetic embolden (advance unchanged).
 	FontWeight text.FontWeight
-	Align      render.Align
+	// Italic requests synthetic oblique (paint skew −0.25, Flutter's
+	// synthetic-italic fallback when no real italic cut is selected).
+	Italic bool
+	Align  render.Align
 	// MaxLines caps visible lines; 0 = unlimited.
 	MaxLines int
 	// RenderCap / ShapeCap are the two independent D1 long-line caps in
@@ -552,6 +555,55 @@ func (t *RenderText) SetFontWeight(w text.FontWeight) {
 	t.invalidateMeasureCache()
 	t.MarkNeedsLayout()
 	t.MarkNeedsPaint()
+}
+
+// SetItalic requests synthetic oblique rendering; dirties paint (skew does
+// not change advances/layout — Flutter synthetic italic keeps metrics).
+func (t *RenderText) SetItalic(v bool) {
+	if t == nil || t.Italic == v {
+		return
+	}
+	t.Italic = v
+	t.MarkNeedsPaint()
+}
+
+// italicSkew applies the synthetic-oblique transform to the canvas and
+// returns a restore func (no-op when the node is upright).
+func italicSkew(dc render.Canvas, t *RenderText) func() {
+	if dc == nil || t == nil || !t.Italic {
+		return func() {}
+	}
+	prev := dc.GetTransform()
+	dc.Transform(render.Matrix{A: 1, C: -0.25, D: 1})
+	return func() { dc.SetTransform(prev) }
+}
+
+// IsOverflowed reports whether the content exceeded its box: MaxLines
+// truncation (TextLayout.Truncated) or MaxWidth ellipsis (natural width of
+// any hard line exceeding the box). 查询即确保布局（幂等，缓存命中）。
+func (t *RenderText) IsOverflowed() bool {
+	if t == nil {
+		return false
+	}
+	lay := t.ensureLayout()
+	if lay != nil && lay.Truncated {
+		return true
+	}
+	if t.MaxWidth > 0 && t.Overflow == TextOverflowEllipsis {
+		return t.naturalWidth() > t.MaxWidth
+	}
+	return false
+}
+
+// naturalWidth is the widest unwrapped hard-line width (wrap-pre truth).
+func (t *RenderText) naturalWidth() float64 {
+	max := 0.0
+	for _, seg := range strings.Split(t.Text, "\n") {
+		if w := t.measureLine(seg); w > max {
+			max = w
+		}
+	}
+	return max
 }
 
 func (t *RenderText) fontSize() float64 {
@@ -1276,6 +1328,7 @@ func (t *RenderText) Paint(pc *PaintContext) {
 	if pc == nil {
 		return
 	}
+	defer italicSkew(pc.DC, t)() // synthetic oblique（paint 路）
 	if pc.CompositeOnly && !t.NeedsPaint() && !t.virtual {
 		// 虚拟模式的行窗口由 Box 驱动,录制时不能因节点“干净”而跳过;
 		// 否则 retained 包会缺失文本(窗口空白而 SnapshotPath 有字).
@@ -1693,6 +1746,7 @@ func cullRangeForWindow(glyphs []text.ShapedGlyph, loX, hiX float64) (start, end
 }
 
 func (t *RenderText) paintRuns(pc *PaintContext) {
+	defer italicSkew(pc.DC, t)()
 	lines := t.layoutRunLines()
 	if len(lines) == 0 {
 		return

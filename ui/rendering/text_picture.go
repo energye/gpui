@@ -11,7 +11,6 @@
 package rendering
 
 import (
-
 	"github.com/energye/gpui/render"
 	"github.com/energye/gpui/render/text"
 )
@@ -67,6 +66,7 @@ func recordRenderText(dc render.Canvas, t *RenderText, ox, oy float64) {
 	// one band-limited row is enough to require scroll expiry).
 	t.noteRecordedBand(false)
 	t.noteRecordedBandY(false)
+	defer italicSkew(dc, t)() // synthetic oblique（record 路）
 	if t.hasRuns() {
 		recordRunsInto(dc, t, ox, oy)
 		return

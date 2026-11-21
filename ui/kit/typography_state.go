@@ -26,9 +26,14 @@ type TypographyInstance struct {
 	ctx   scope.Ctx
 	mu    sync.Mutex
 
-	// node is the render root produced by the build (the content label;
-	// operators attach beside it, the binding dirties through here).
+	// node is the content label (the state-owned RenderText; the assembly
+	// wraps it and the binding dirties through the assembled root).
 	node *rendering.RenderText
+	// root is the assembled render root (chips/operators/suffix/click
+	// region) — the binding contract target. nil = 裸 label（旧形态）。
+	root rendering.RenderObject
+	// lastEllipsed is the previous ellipsis state (OnEllipsis change edge).
+	lastEllipsed bool
 	// relay is the WidgetNode dirty tail; nil until Mount.
 	relay scope.DirtyRelay
 
@@ -86,10 +91,14 @@ func newTypographyInstance(ctx scope.Ctx, p TypographyProps, node *rendering.Ren
 
 // ---- framework face (scope.Instance) ----
 
-// Node returns the render root (binding contract).
+// Node returns the render root (binding contract): the assembled root
+// when present, else the bare label.
 func (in *TypographyInstance) Node() rendering.RenderObject {
 	if in == nil {
 		return nil
+	}
+	if in.root != nil {
+		return in.root
 	}
 	return in.node
 }
@@ -179,6 +188,7 @@ func (in *TypographyInstance) Update(ctx scope.Ctx, next TypographyProps) {
 		in.node.SetText(next.Value)
 	}
 	in.applyResolved(relay, next, in.ctx)
+	in.detectEllipsis()
 }
 
 // applyResolved pushes the resolved look onto the node (Update/UpdateCtx
@@ -196,6 +206,14 @@ func (in *TypographyInstance) applyResolved(relay scope.DirtyRelay, p Typography
 	// Weight sets both ways: 0 = face default is a real target state
 	// (Strong true→false must un-bold); SetFontWeight no-ops on equal value.
 	in.node.SetFontWeight(st.Weight)
+	// Ellipsis rows set both ways (Update 时 Rows 变化；expanded 翻转另在
+	// ToggleExpand 处理)。Italic 同步（无渲染面差异，skew paint only）。
+	if p.Ellipsis.On && !p.Ellipsis.Middle && p.Ellipsis.Rows > 0 && !in.expanded {
+		in.node.SetMaxLines(p.Ellipsis.Rows)
+	} else {
+		in.node.SetMaxLines(0)
+	}
+	in.node.SetItalic(p.Italic)
 	in.node.SetColor(st.Color.R, st.Color.G, st.Color.B, st.Color.A)
 	in.node.SetDecoration(res.Decoration)
 	if relay != nil {
@@ -353,22 +371,41 @@ func (in *TypographyInstance) ToggleExpand() {
 	if p.Ellipsis.ExpandedCtl != nil {
 		final := in.expanded
 		in.mu.Unlock()
+		in.applyExpansion(p, final)
 		if onExpand := p.Ellipsis.OnExpand; onExpand != nil {
 			onExpand(final)
 		}
 		if relay != nil {
 			relay.MarkStateDirty(typographyStateExpanded)
 		}
+		in.detectEllipsis()
 		return
 	}
 	in.expanded = !in.expanded
 	final := in.expanded
 	onExpand := p.Ellipsis.OnExpand
 	in.mu.Unlock()
+	in.applyExpansion(p, final)
 	if onExpand != nil {
 		onExpand(final)
 	}
 	in.SetState(func(*TypographyInstance) {}, typographyStateExpanded)
+	in.detectEllipsis()
+}
+
+// applyExpansion flips the rendered line cap: expanded = unlimited lines,
+// collapsed = ellipsis rows (expanded 的渲染效果落点)。
+func (in *TypographyInstance) applyExpansion(p TypographyProps, expanded bool) {
+	if in.node == nil || !p.Ellipsis.On {
+		return
+	}
+	if expanded || p.Ellipsis.Middle {
+		in.node.SetMaxLines(0)
+	} else if rows := p.Ellipsis.Rows; rows > 0 {
+		in.node.SetMaxLines(rows)
+	} else {
+		in.node.SetMaxLines(0)
+	}
 }
 
 // Expanded reports the current expansion state (受控优先).

@@ -124,3 +124,13 @@
 | uitest | `uitest/fingerprint`（新包） | `Extract`/`WriteBaseline`/`LoadBaseline`/`Diff`/`CompareStyles`/`RectDiff`/`StyleRow`（色值网格/墨迹行带/基线对账/样式对账） | §10.1 数字证据提取器；位图只在管道内消化 |
 | examples | `examples/kit/divider`（fp_restyle.go 新） | `-fp baseline/check/restyle` 三通道 | 我方回归基线+官方↔我方对账入口 |
 | scripts | `scripts/browserbase/`（新） | entry_divider.jsx/bundle_divider.mjs/read_divider.mjs | 官方 demo esbuild 打包+playwright DOM 读数器（node_modules 不入库） |
+
+## 2026-11-21 修订（typography 清红标绿轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| rendering | `ui/rendering`（text.go/text_picture.go） | RenderText +`Italic` 字段/`SetItalic`/`IsOverflowed`；italicSkew 三路挂载（paint/record/paintRuns） | 合成斜体（Flutter fallback 口径 skew −0.25，advance 不变）+省略状态查询（Truncated+MaxWidth 自然宽双判定） |
+| kit | `ui/kit`（typography_render.go 新） | buildTypographyRoot 组装根 + 操作符钮/展开钮/suffix 文本/Link 点击区 | Flutter 组合语义：chip=DecoratedBox 收缩、操作符=InteractiveRegion+antd 图标（copy/edit/check）、Copied 态切勾 |
+| kit | `ui/kit`（typography_theme.go） | ChipBg/ChipBorder 对齐官方 getResetStyles 常量 + KbdBg 新字段 | rgba(150,150,150,0.1/0.06)+border rgba(100,100,100,0.2) |
+| kit | `ui/kit`（typography_state.go） | TypographyInstance +root/lastEllipsed；Node() 返回组装根；applyExpansion/applyResolved MaxLines+Italic 双向同步 | 绑定 relay 打组装根 |
+| uitest | `uitest/fingerprint`（lane.go 新） | `Lane`（通用基线车道：就绪等待+帧缓冲读回+基线/check） | divider fpRun 重构接入；typography 基线首采 31 墨带 Δ=0 |

@@ -571,11 +571,9 @@ func main() {
 	fmt.Println(string(raw))
 }
 
-// ---- 指纹基线车道（DEV_MODE §10.1） ----
+// ---- 指纹基线车道（DEV_MODE §10.1，通用 Lane 见 uitest/fingerprint） ----
 
-// fpRun runs the fingerprint lane: real window → in-memory frame readback →
-// three numeric tables → baseline write or numeric diff. 只走帧缓冲读回，
-// 位图在管道内消化，落盘只有 JSON。
+// fpRun runs the fingerprint lane on the divider window.
 func fpRun(mode, fpPath string) {
 	cfg := kit.AppConfig{Name: "kit-divider-fp"}
 	app := kit.NewApp(cfg)
@@ -591,61 +589,11 @@ func fpRun(mode, fpPath string) {
 		fmt.Fprintln(os.Stderr, "divider fp: window:", err)
 		os.Exit(1)
 	}
-	var rep map[string]any
 	go func() {
-		defer app.Quit()
-		// 等首帧落地（presents≥1，L0 首呈门禁同语义）
-		ready := false
-		for i := 0; i < 100; i++ {
-			if win.RootNode() != nil && win.FrameStats().Presents >= 1 {
-				ready = true
-				break
-			}
-			time.Sleep(100 * time.Millisecond)
-		}
-		if !ready {
-			rep = map[string]any{"pass": false, "fail": "window never presented"}
-			return
-		}
-		time.Sleep(300 * time.Millisecond) // settle（无动画，静置即稳）
-		img, ok := win.SnapshotImage()
-		if !ok {
-			rep = map[string]any{"pass": false, "fail": "snapshot readback failed"}
-			return
-		}
-		b := img.Bounds()
-		corner := func(x, y int) [3]float64 {
-			r, g, bl, _ := img.At(x, y).RGBA()
-			return [3]float64{float64(r >> 8), float64(g >> 8), float64(bl >> 8)}
-		}
-		c1, c2 := corner(2, 2), corner(b.Dx()-3, 2)
-		bg := [3]float64{(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2, (c1[2] + c2[2]) / 2}
-		tbl := fingerprint.Extract(img, 16, bg, 24, 0.005)
-		if mode == "baseline" {
-			if err := fingerprint.WriteBaseline(fpPath, tbl); err != nil {
-				rep = map[string]any{"pass": false, "fail": err.Error()}
-				return
-			}
-			rep = map[string]any{"pass": true, "mode": "baseline", "path": fpPath,
-				"ink_bands": len(tbl.InkBands), "grid_cells": tbl.Grid.Cells,
-				"bg": fmt.Sprintf("#%02x%02x%02x", int(bg[0]), int(bg[1]), int(bg[2]))}
-			return
-		}
-		base, err := fingerprint.LoadBaseline(fpPath)
-		if err != nil {
-			rep = map[string]any{"pass": false, "fail": "baseline missing: " + err.Error()}
-			return
-		}
-		lines, red := fingerprint.Diff(base, tbl, 8, 3)
-		rep = map[string]any{"pass": red == 0, "mode": "check", "red": red, "lines": lines}
+		os.Exit(fingerprint.Lane(win, mode, fpPath))
 	}()
 	if err := app.Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "divider fp: run:", err)
-		os.Exit(1)
-	}
-	raw, _ := json.Marshal(rep)
-	fmt.Println(string(raw))
-	if v, ok := rep["pass"].(bool); !ok || !v {
 		os.Exit(1)
 	}
 }

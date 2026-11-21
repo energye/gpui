@@ -32,6 +32,7 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 	"github.com/energye/gpui/uitest"
+	"github.com/energye/gpui/uitest/fingerprint"
 )
 
 const windowW, windowH = 1200, 800
@@ -459,8 +460,21 @@ func instanceColumn(card string) kit.Widget {
 func main() {
 	specAuto := flag.Bool("spec-auto", false, "headless audit verification (JSON verdict on stdout)")
 	auditReal := flag.Bool("audit", false, "real-window audit: injections+scroll+frames on the live window (report JSON)")
+	fpMode := flag.String("fp", "", "fingerprint lane (DEV_MODE §10.1 回归基线): \"baseline\"=capture, \"check\"=numeric diff")
 	flag.Parse()
 	specPath := filepath.Join("examples", "kit", "typography", "spec.json")
+
+	if *fpMode != "" {
+		const fpPath = "examples/kit/typography/testdata/spec_golden/typography_frame.json"
+		switch *fpMode {
+		case "baseline", "check":
+			fpRunTypo(*fpMode, fpPath)
+			return
+		default:
+			fmt.Fprintln(os.Stderr, "-fp: want baseline|check")
+			os.Exit(2)
+		}
+	}
 
 	if os.Getenv("GPUI_PROBE_PLAIN") == "1" {
 		cfg := kit.AppConfig{Name: "typography-probe-plain"}
@@ -567,4 +581,30 @@ func main() {
 	}
 	raw, _ := json.Marshal(map[string]any{"ability": "F1-typography", "ok": true, "demos": 10, "spec": "v2"})
 	fmt.Println(string(raw))
+}
+
+// ---- 指纹基线车道（DEV_MODE §10.1，通用 Lane 见 uitest/fingerprint） ----
+
+func fpRunTypo(mode, fpPath string) {
+	cfg := kit.AppConfig{Name: "kit-typography-fp"}
+	app := kit.NewApp(cfg)
+	defer app.Close()
+	win, err := app.NewWindow(kit.WindowOptions{
+		Title:       "gpui kit typography — fingerprint",
+		Width:       windowW,
+		Height:      windowH,
+		Decorations: true,
+		Resizable:   false,
+	}, typographyPage{})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "typography fp: window:", err)
+		os.Exit(1)
+	}
+	go func() {
+		os.Exit(fingerprint.Lane(win, mode, fpPath))
+	}()
+	if err := app.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "typography fp: run:", err)
+		os.Exit(1)
+	}
 }
