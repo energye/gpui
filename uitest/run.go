@@ -180,6 +180,19 @@ func (d *genericRealDriver) EvalContext() *specprobe.EvalContext {
 		return &specprobe.EvalContext{Tokens: d.tokens, Overlays: map[string]int{}}
 	}
 	rects := kit.TrackedRects(root)
+	// 视口换算: 布局树 Offset 是页面坐标（viewport 滚动走绘制平移，不改
+	// 布局），Snapshot 是当前帧（视口）——滚动后快照扫描断言（inkBand/
+	// colorRatio/…）必须同一坐标系。执行器统一换算，用例层免写偏移。
+	// （2026-11-21 typography TY-r4 滚动后墨带 skip 暴露；headless 车道
+	// ScrollY=0 不受影响；scroll 类断言走 ctx.ScrollY 值通道，不经 rects。）
+	if sy := d.controller.ScrollY(); sy != 0 {
+		for id, r := range rects {
+			rects[id] = rendering.Rect{
+				Min: rendering.Point{X: r.Min.X, Y: r.Min.Y - sy},
+				Max: rendering.Point{X: r.Max.X, Y: r.Max.Y - sy},
+			}
+		}
+	}
 	texts := map[string]string{}
 	for id, node := range kit.TrackedNodes() {
 		if node != nil {
@@ -288,6 +301,12 @@ func (d *genericRealDriver) resolvePoint(t audit.TargetRef) (rendering.Point, bo
 		r, ok := specprobe.ResolveRect(kit.TrackedRects(root), t.Anchor, t.Index)
 		if !ok {
 			return
+		}
+		// 视口换算（与 EvalContext 同一规则）：指针注入是屏幕坐标，锚矩形
+		// 是页面坐标——滚动后不换算则点击/hover 全部错位。
+		if sy := d.controller.ScrollY(); sy != 0 {
+			r.Min.Y -= sy
+			r.Max.Y -= sy
 		}
 		fx, fy := 0.5, 0.5
 		if t.Frac != nil {

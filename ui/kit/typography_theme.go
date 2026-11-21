@@ -11,6 +11,7 @@
 package kit
 
 import (
+	"github.com/energye/gpui/render/text"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -29,8 +30,10 @@ type ResolvedTypography struct {
 	// Decoration carries underline / line-through from the modifier props
 	// (prim facade enum).
 	Decoration prim.TextDecorationAlias
-	// Bold marks the strong modifier (weight handled by the face path).
-	Bold bool
+	// Weight is the requested stroke-thickness grade: Title and Strong both
+	// resolve to fontWeightStrong (antd 600, alias.ts); other forms stay 0
+	// (face default, normal).
+	Weight text.FontWeight
 	// MarkBg is the mark highlight background (gold[2] component constant).
 	MarkBg theme.Color
 	// ChipRadius is the code/keyboard corner radius (component constant 3).
@@ -111,7 +114,12 @@ func ResolveTypography(seed theme.Tokens, p TypographyProps, disabled bool) Reso
 	if p.Delete {
 		r.Decoration |= prim.DecorationLineThrough
 	}
-	r.Bold = p.Strong
+	// Stroke weight: Title and Strong both render fontWeightStrong (antd
+	// alias fontWeightStrong=600, typography mixins getTitleStyle/getOps):
+	// real cuts first (family member), synthetic embolden as fallback.
+	if p.Kind == TypographyTitle || p.Strong {
+		r.Weight = 600
+	}
 	return r
 }
 
@@ -131,5 +139,6 @@ func (r ResolvedTypography) TypographyLabelStyle() prim.TextStyle {
 		FontSize: r.FontSize,
 		Color:    r.Color,
 		HasColor: true,
+		Weight:   r.Weight,
 	}
 }

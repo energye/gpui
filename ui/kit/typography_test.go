@@ -54,6 +54,26 @@ func TestTypography_PRD_02_TitleLadder(t *testing.T) {
 	if res.FontSize != 38 {
 		t.Fatalf("level 9 clamp = %v want 38", res.FontSize)
 	}
+	// Title stroke weight = fontWeightStrong (antd 600, typography mixins
+	// getTitleStyle): real family cut first, synthetic embolden fallback.
+	if res.Weight != 600 {
+		t.Fatalf("title weight = %v want 600 (fontWeightStrong)", res.Weight)
+	}
+}
+
+// TYP-W: Strong resolves fontWeightStrong too; body stays face default (0);
+// strong un-set returns to default (un-bold both ways).
+func TestTypography_WeightStrong(t *testing.T) {
+	sp := DefaultTypographyProps()
+	sp.Strong = true
+	res := ResolveTypography(typoCtx().Theme, sp, false)
+	if res.Weight != 600 {
+		t.Fatalf("strong weight = %v want 600 (fontWeightStrong)", res.Weight)
+	}
+	body := ResolveTypography(typoCtx().Theme, DefaultTypographyProps(), false)
+	if body.Weight != 0 {
+		t.Fatalf("body weight = %v want 0 (face default)", body.Weight)
+	}
 }
 
 // TYP-03: type semantic colors from tokens.

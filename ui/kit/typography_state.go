@@ -193,6 +193,9 @@ func (in *TypographyInstance) applyResolved(relay scope.DirtyRelay, p Typography
 	if st.FontSize > 0 {
 		in.node.SetFontSize(st.FontSize)
 	}
+	// Weight sets both ways: 0 = face default is a real target state
+	// (Strong true→false must un-bold); SetFontWeight no-ops on equal value.
+	in.node.SetFontWeight(st.Weight)
 	in.node.SetColor(st.Color.R, st.Color.G, st.Color.B, st.Color.A)
 	in.node.SetDecoration(res.Decoration)
 	if relay != nil {

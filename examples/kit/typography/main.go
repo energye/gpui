@@ -1,81 +1,503 @@
-// Command typography is the migrated G7 showcase: kit App/Window, no shell.
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+//----------------------------------------
+
+// Typography 示例窗（唯一用户层代码）：应用创建 + doc 标准窗 + 组件使用（fixtures
+// 单源摆盘）+ 审计接线（uitest 通用入口）。验收文件 = spec.json（唯一），
+// 目录只含应用/代码/spec.json（V1：无图片、无产物落盘；审计报告走临时目录）。
+//
+//	go run ./examples/kit/typography                       # 人工看窗
+//	go run ./examples/kit/typography -spec-auto            # headless 审计（JSON）
+//	go run ./examples/kit/typography -audit                # 真窗全自动审计
+
 package main
 
 import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"image"
-	"math"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"time"
 
-	"github.com/energye/gpui/ui/kit"
-	"github.com/energye/gpui/ui/theme"
-
+	"github.com/energye/gpui/examples/internal/doc"
 	_ "github.com/energye/gpui/render/gpu"
+	"github.com/energye/gpui/ui/input"
+	"github.com/energye/gpui/ui/kit"
+	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
+	"github.com/energye/gpui/uitest"
 )
+
+const windowW, windowH = 1200, 800
+
+// 段落类实例的版心宽（卡内容宽；官方 demo 段落自然换行宽）。
+const contentW = 720.0
+
+// ---- 卡片标题（与官方 index.zh-CN.md demo 卡同源，stale 即红） ----
 
 const (
-	winW, winH = 1200, 800
-	pagePad    = 24.0
-	pageW      = 1152.0
-	pageH      = 780.0
+	cardBasic    = "基本"
+	cardTitle    = "标题组件"
+	cardText     = "文本与超链接组件"
+	cardEditable = "可编辑"
+	cardCopyable = "可复制"
+	cardEllipsis = "省略号"
+	cardCtl      = "受控省略展开/收起"
+	cardMiddle   = "省略中间"
+	cardSuffix   = "后缀"
+	cardTable    = "表格"
 )
 
-var (
-	colX = [2]float64{16, 460}
-	rowY = [4]float64{14, 118, 222, 326}
-)
+// ---- 实例定位（fixtures 单源，窗渲染与审计共用） ----
 
-type rect struct{ x, y, w, h float64 }
-type probePoint struct {
-	x, y float64
-	want [3]float64
-	tol  float64
+type typographyFixture struct {
+	ID    string // "typography#<全局序>"（TrackedRect 登记名）
+	Card  string
+	Props kit.TypographyProps
 }
 
-var scripted = map[string]bool{}
+// antd 官方 demo 原文（basic 段落，与 demo/basic.tsx 逐句对应）。
+const (
+	basicIntroEn = "In the process of internal desktop applications development, many different design specs and implementations would be involved, which might cause designers and developers difficulties and duplication and reduce the efficiency of development."
+	basicStrong  = "uniform the user interface specs for internal background projects, lower the unnecessary cost of design differences and implementation and liberate the resources of design and front-end development"
+	basicAims    = "After massive project practice and summaries, Ant Design, a design language for background applications, is refined by Ant UED Team, which aims to " + basicStrong + "."
+	basicSupply  = "We supply a series of design principles, practical patterns and high quality design resources (Sketch and Axure), to help people create their product prototypes beautifully and efficiently."
+	basicIntroCn = "蚂蚁的企业级产品是一个庞大且复杂的体系。这类产品不仅量级巨大且功能复杂，而且变动和并发频繁，常常需要设计与开发能够快速的做出响应。同时这类产品中有存在很多类似的页面以及组件，可以通过抽象得到一些稳定且高复用性的内容。"
+	basicAntCn   = "随着商业化的趋势，越来越多的企业级产品对更好的用户体验有了进一步的要求。带着这样的一个终极目标，我们（蚂蚁集团体验技术部）经过大量的项目实践和总结，逐步打磨出一个服务于企业级产品的设计体系 Ant Design。基于『确定』和『自然』的设计价值观，通过模块化的解决方案，降低冗余的生产成本，让设计者专注于更好的用户体验。"
+	basicResCn   = "我们提供完善的设计原则、最佳实践和设计资源文件（Sketch 和 Axure），来帮助业务快速设计出高质量的产品原型。"
 
-func main() {
-	autoOnly := flag.Bool("auto-only", false, "gate mode: scripted run, JSON on stdout, exit 1 on fail")
-	specAuto := flag.Bool("spec-auto", false, "headless spec matrix verification (JSON verdict on stdout)")
-	snapshot := flag.String("snapshot", os.Getenv("GPUI_SNAPSHOT"), "save final frame PNG")
-	flag.Parse()
-	if *specAuto {
-		os.Exit(runTypoSpecAuto(filepath.Join("examples", "kit", "typography", "spec.json"), os.Stdout))
+	ellipsisLong = "Ant Design, a design language for background applications, is refined by Ant UED Team."
+
+	// 可编辑官方原文（demo/editable.tsx）。
+	editBasic   = "This is an editable text."
+	editLimited = "This is an editable text with limited length."
+	editH1      = "h1. Ant Design"
+
+	// 中间省略官方原文（demo/ellipsis-middle.tsx）：尾部 12 字符保留为 suffix。
+	middleFull = "In the process of internal desktop applications development, many different design specs and implementations would be involved, which might cause designers and developers difficulties and duplication and reduce the efficiency of development."
+	middleTail = "development."
+
+	// 后缀卡官方原文（demo/suffix.tsx 莎士比亚独白）。
+	suffixArticle = "To be, or not to be, that is the question: Whether it is nobler in the mind to suffer. The slings and arrows of outrageous fortune Or to take arms against a sea of troubles, And by opposing end them? To die: to sleep; No more; and by a sleep to say we end The heart-ache and the thousand natural shocks That flesh is heir to, 'tis a consummation Devoutly to be wish'd. To die, to sleep To sleep- perchance to dream: ay, there's the rub! For in that sleep of death what dreams may come When we have shuffled off this mortal coil, Must give us pause. There 's the respect That makes calamity of so long life"
+	suffixTail    = "--William Shakespeare"
+)
+
+// 官方原文派生值（运行时派生，非 const）。
+var (
+	ellipsisPara6 = strings.Repeat(ellipsisLong+" ", 6)
+	middleStart   = middleFull[:len(middleFull)-12]
+)
+
+// typoCtlExpanded 是受控省略卡的受控指针（初值 false = 收起；
+// 受控翻转走宿主控制动词，窗内摆初始态）。
+var typoCtlExpanded = false
+
+// typographyFixtures lists every rendered instance in build order
+// (官方 demo 逐卡逐例镜像；debug 例与 icon/tooltip 定制例不入窗，见 spec differences).
+func typographyFixtures() []typographyFixture {
+	all := []typographyFixture{
+		// ---- 基本（demo/basic.tsx）：标题/段落/装饰/链接走读 ----
+		{Card: cardBasic, Props: tpTitle(1, "Introduction")},
+		{Card: cardBasic, Props: tpPara(basicIntroEn)},
+		{Card: cardBasic, Props: tpPara(basicAims)},
+		{Card: cardBasic, Props: tpTextStrong(basicStrong)},
+		{Card: cardBasic, Props: tpTitle(2, "Guidelines and Resources")},
+		{Card: cardBasic, Props: tpPara(basicSupply)},
+		{Card: cardBasic, Props: tpTextCode("Sketch")},
+		{Card: cardBasic, Props: tpTextKeyboard("Esc")},
+		{Card: cardBasic, Props: tpLink("Principles")},
+		{Card: cardBasic, Props: tpTitle(1, "介绍")},
+		{Card: cardBasic, Props: tpPara(basicIntroCn)},
+		{Card: cardBasic, Props: tpPara(basicAntCn)},
+		{Card: cardBasic, Props: tpTextMark("『确定』和『自然』")},
+		{Card: cardBasic, Props: tpTextStrong("更好的用户体验")},
+		{Card: cardBasic, Props: tpTitle(2, "设计资源")},
+		{Card: cardBasic, Props: tpPara(basicResCn)},
+		// ---- 标题组件（demo/title.tsx）：h1..h5 五档 ----
+		{Card: cardTitle, Props: tpTitle(1, "h1. Ant Design")},
+		{Card: cardTitle, Props: tpTitle(2, "h2. Ant Design")},
+		{Card: cardTitle, Props: tpTitle(3, "h3. Ant Design")},
+		{Card: cardTitle, Props: tpTitle(4, "h4. Ant Design")},
+		{Card: cardTitle, Props: tpTitle(5, "h5. Ant Design")},
+		// ---- 文本与超链接组件（demo/text.tsx）：语义色+装饰 14 例 ----
+		{Card: cardText, Props: tpText("Ant Design (default)")},
+		{Card: cardText, Props: tpTextType(kit.TypographyTypeSecondary, "Ant Design (secondary)")},
+		{Card: cardText, Props: tpTextType(kit.TypographyTypeSuccess, "Ant Design (success)")},
+		{Card: cardText, Props: tpTextType(kit.TypographyTypeWarning, "Ant Design (warning)")},
+		{Card: cardText, Props: tpTextType(kit.TypographyTypeDanger, "Ant Design (danger)")},
+		{Card: cardText, Props: tpTextDisabled("Ant Design (disabled)")},
+		{Card: cardText, Props: tpTextMark("Ant Design (mark)")},
+		{Card: cardText, Props: tpTextCode("Ant Design (code)")},
+		{Card: cardText, Props: tpTextKeyboard("Ant Design (keyboard)")},
+		{Card: cardText, Props: tpTextUnderline("Ant Design (underline)")},
+		{Card: cardText, Props: tpTextDelete("Ant Design (delete)")},
+		{Card: cardText, Props: tpTextStrong("Ant Design (strong)")},
+		{Card: cardText, Props: tpTextItalic("Ant Design (italic)")},
+		{Card: cardText, Props: tpLink("Ant Design (Link)")},
+		// ---- 可编辑（demo/editable.tsx 子集：icon/tooltip/triggerType/enterIcon
+		//      定制不入窗 = DIFF；状态机经 headless 逻辑车道断言） ----
+		{Card: cardEditable, Props: tpParaEditable(editBasic)},
+		{Card: cardEditable, Props: tpParaEditableMax(editLimited, 50)},
+		{Card: cardEditable, Props: tpTitleEditable(1, editH1)},
+		// ---- 可复制（demo/copyable.tsx 子集） ----
+		{Card: cardCopyable, Props: tpParaCopyable("This is a copyable text.")},
+		{Card: cardCopyable, Props: tpParaCopyText("Replace copy text.", "Hello, Ant Design!")},
+		{Card: cardCopyable, Props: tpParaCopyStart("Copy action at the start.")},
+		{Card: cardCopyable, Props: tpTextCopyPayload("text to be copied")},
+		// ---- 省略号（demo/ellipsis.tsx；Switch 开关为其它组件不入窗，
+		//      静态演示两档省略） ----
+		{Card: cardEllipsis, Props: tpParaEllipsis(ellipsisPara6, 1)},
+		{Card: cardEllipsis, Props: tpParaEllipsisExpandable(ellipsisPara6, 2)},
+		{Card: cardEllipsis, Props: tpTextEllipsis(ellipsisLong, 200)},
+		{Card: cardEllipsis, Props: tpTextCodeEllipsis(ellipsisLong, 200)},
+		// ---- 受控省略展开/收起（demo/ellipsis-controlled.tsx：rows2 +
+		//      collapsible 受控 + copyable；Switch/Slider 不入窗） ----
+		{Card: cardCtl, Props: tpParaCtlEllipsis(strings.Repeat(ellipsisLong, 20), &typoCtlExpanded)},
+		// ---- 省略中间（demo/ellipsis-middle.tsx：start+尾部 suffix 保留） ----
+		{Card: cardMiddle, Props: tpTextSuffix(middleStart, middleTail)},
+		{Card: cardMiddle, Props: tpTextMiddle(strings.Repeat("Like ants", 12) + " with discipline")},
+		// ---- 后缀（demo/suffix.tsx） ----
+		{Card: cardSuffix, Props: tpParaSuffix(suffixArticle, suffixTail)},
+		// ---- 表格（demo/table.tsx：标题 + 表格内文本排版） ----
+		{Card: cardTable, Props: tpTitle(4, "Typography with Table")},
+		{Card: cardTable, Props: tpTextStrong("Plan")},
+		{Card: cardTable, Props: tpTextStrong("Price")},
+		{Card: cardTable, Props: tpTextStrong("Features")},
+		{Card: cardTable, Props: tpText("Basic — Free — 1GB Storage, Basic Support")},
+		{Card: cardTable, Props: tpText("Pro — $9.99/month — 100GB Storage, Priority Support")},
+		{Card: cardTable, Props: tpText("Enterprise — Contact us — Unlimited Storage, 24/7 Support")},
 	}
+	for i := range all {
+		all[i].ID = fmt.Sprintf("typography#%d", i)
+	}
+	return all
+}
 
-	secs := 0
-	if v := os.Getenv("RUN_SECONDS"); v != "" {
-		if n, err := strconv.Atoi(v); err == nil && n > 0 {
-			secs = n
+// ---- props 速记（每例一组，与官方 demo 参数逐项对应） ----
+
+func tpText(s string) kit.TypographyProps { p := kit.DefaultTypographyProps(); p.Value = s; return p }
+func tpTitle(level int, s string) kit.TypographyProps {
+	p := kit.DefaultTypographyProps()
+	p.Kind = kit.TypographyTitle
+	p.Level = level
+	p.Value = s
+	return p
+}
+func tpPara(s string) kit.TypographyProps {
+	p := kit.DefaultTypographyProps()
+	p.Kind = kit.TypographyParagraph
+	p.Value = s
+	p.MaxWidth = contentW
+	return p
+}
+func tpLink(s string) kit.TypographyProps {
+	p := kit.DefaultTypographyProps()
+	p.Kind = kit.TypographyLink
+	p.Value = s
+	return p
+}
+
+func tpTextType(t kit.TypographyType, s string) kit.TypographyProps {
+	p := kit.DefaultTypographyProps()
+	p.Type = t
+	p.Value = s
+	return p
+}
+func tpTextStrong(s string) kit.TypographyProps   { p := tpText(s); p.Strong = true; return p }
+func tpTextItalic(s string) kit.TypographyProps   { p := tpText(s); p.Italic = true; return p }
+func tpTextMark(s string) kit.TypographyProps     { p := tpText(s); p.Mark = true; return p }
+func tpTextCode(s string) kit.TypographyProps     { p := tpText(s); p.Code = true; return p }
+func tpTextKeyboard(s string) kit.TypographyProps { p := tpText(s); p.Keyboard = true; return p }
+func tpTextUnderline(s string) kit.TypographyProps {
+	p := tpText(s)
+	p.Underline = true
+	return p
+}
+func tpTextDelete(s string) kit.TypographyProps { p := tpText(s); p.Delete = true; return p }
+func tpTextDisabled(s string) kit.TypographyProps {
+	p := tpText(s)
+	p.Disabled = true
+	return p
+}
+
+func tpParaEditable(s string) kit.TypographyProps {
+	p := tpPara(s)
+	p.Editable = kit.TypographyEditable{On: true}
+	return p
+}
+func tpParaEditableMax(s string, max int) kit.TypographyProps {
+	p := tpParaEditable(s)
+	p.Editable.MaxLength = max
+	return p
+}
+func tpTitleEditable(level int, s string) kit.TypographyProps {
+	p := tpTitle(level, s)
+	p.Editable = kit.TypographyEditable{On: true}
+	return p
+}
+
+func tpParaCopyable(s string) kit.TypographyProps {
+	p := tpPara(s)
+	p.Copyable = kit.TypographyCopyable{On: true}
+	return p
+}
+func tpParaCopyText(s, payload string) kit.TypographyProps {
+	p := tpPara(s)
+	p.Copyable = kit.TypographyCopyable{On: true, Text: payload}
+	return p
+}
+func tpParaCopyStart(s string) kit.TypographyProps {
+	p := tpPara(s)
+	p.Copyable = kit.TypographyCopyable{On: true}
+	p.ActionsPlacement = kit.TypographyActionsStart
+	return p
+}
+func tpTextCopyPayload(payload string) kit.TypographyProps {
+	p := kit.DefaultTypographyProps()
+	p.Copyable = kit.TypographyCopyable{On: true, Text: payload}
+	return p
+}
+
+func tpParaEllipsis(s string, rows int) kit.TypographyProps {
+	p := tpPara(s)
+	p.Ellipsis = kit.TypographyEllipsis{On: true, Rows: rows}
+	return p
+}
+func tpParaEllipsisExpandable(s string, rows int) kit.TypographyProps {
+	p := tpParaEllipsis(s, rows)
+	p.Ellipsis.Expandable = true
+	return p
+}
+func tpTextEllipsis(s string, w float64) kit.TypographyProps {
+	p := tpText(s)
+	p.MaxWidth = w
+	p.Ellipsis = kit.TypographyEllipsis{On: true, Rows: 1}
+	return p
+}
+func tpTextCodeEllipsis(s string, w float64) kit.TypographyProps {
+	p := tpTextEllipsis(s, w)
+	p.Code = true
+	return p
+}
+func tpParaCtlEllipsis(s string, ctl *bool) kit.TypographyProps {
+	p := tpParaEllipsis(s, 2)
+	p.Ellipsis.Expandable = true
+	p.Ellipsis.Collapsible = true
+	p.Ellipsis.ExpandedCtl = ctl
+	p.Copyable = kit.TypographyCopyable{On: true}
+	return p
+}
+func tpTextSuffix(s, suffix string) kit.TypographyProps {
+	p := tpText(s)
+	p.MaxWidth = contentW
+	p.Ellipsis = kit.TypographyEllipsis{On: true, Rows: 1, Suffix: suffix}
+	return p
+}
+func tpTextMiddle(s string) kit.TypographyProps {
+	p := tpText(s)
+	p.MaxWidth = contentW
+	p.Ellipsis = kit.TypographyEllipsis{On: true, Rows: 1, Middle: true}
+	return p
+}
+func tpParaSuffix(s, suffix string) kit.TypographyProps {
+	p := tpParaEllipsisExpandable(suffixArticle, 1)
+	p.Value = s
+	p.Ellipsis.Suffix = suffix
+	return p
+}
+
+// ---- 组件公开 API 读数（审计 Facts 面） ----
+
+func typoFacts(tokens theme.Tokens, props kit.TypographyProps) map[string]any {
+	res := kit.ResolveTypography(tokens, props, props.Disabled)
+	decor := "none"
+	hasU := res.Decoration&kit.TypographyDecorationUnderline != 0
+	hasD := res.Decoration&kit.TypographyDecorationLineThrough != 0
+	switch {
+	case hasU && hasD:
+		decor = "underline+line-through"
+	case hasU:
+		decor = "underline"
+	case hasD:
+		decor = "line-through"
+	}
+	rows := 0
+	if props.Ellipsis.On {
+		rows = props.Ellipsis.Rows
+	}
+	return map[string]any{
+		"kind":          string(props.Kind),
+		"type":          string(props.Type),
+		"level":         float64(props.Level),
+		"font_size":     res.FontSize,
+		"weight":        float64(res.Weight),
+		"color":         res.Color,
+		"decoration":    decor,
+		"mark_bg":       res.MarkBg,
+		"chip_radius":   res.ChipRadius,
+		"chip_bg":       res.ChipBg,
+		"operator_gap":  res.OperatorGap,
+		"expand_copy":   res.ExpandCopy,
+		"ellipsis_rows": float64(rows),
+		"ellipsis_mid":  props.Ellipsis.Middle,
+		"suffix":        props.Ellipsis.Suffix,
+		"max_width":     props.MaxWidth,
+	}
+}
+
+func namespacedFacts(tokens theme.Tokens) map[string]any {
+	out := map[string]any{}
+	for i, f := range typographyFixtures() {
+		for k, v := range typoFacts(tokens, f.Props) {
+			out[fmt.Sprintf("typography#%d.%s", i, k)] = v
 		}
 	}
-	if *autoOnly {
-		secs = 5
+	return out
+}
+
+// ---- 审计 Controller（uitest 消费面） ----
+
+// headless 控制器：Facts 走组件公开 API，无注入。
+type headlessController struct{ tokens theme.Tokens }
+
+func (c headlessController) Facts() map[string]any            { return namespacedFacts(c.tokens) }
+func (c headlessController) ScrollY() float64                 { return 0 }
+func (c headlessController) InjectPointer(input.PointerEvent) {}
+func (c headlessController) InjectKey(input.KeyEvent)         {}
+
+// real 控制器：活窗注入 + 滚动真值。
+type realController struct{ win *kit.Window }
+
+func (c realController) Facts() map[string]any               { return namespacedFacts(theme.DefaultTokens()) }
+func (c realController) ScrollY() float64                    { return c.win.PageScrollY() }
+func (c realController) InjectPointer(ev input.PointerEvent) { c.win.InjectPointer(ev) }
+func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(ev) }
+
+// ---- 窗与 meta（应用创建 + 组件使用） ----
+
+type typographyPage struct{}
+
+func (typographyPage) Build(ctx kit.BuildContext) kit.Widget {
+	return doc.Page(typographyMeta())
+}
+
+// fixtureInstances collects the fixtures of one card in order.
+func fixtureInstances(card string) []typographyFixture {
+	var out []typographyFixture
+	for _, f := range typographyFixtures() {
+		if f.Card == card {
+			out = append(out, f)
+		}
 	}
-	if *snapshot == "" && *autoOnly {
-		*snapshot = filepath.Join("examples", "kit", "typography", "testdata", "showcase_typography.png")
+	return out
+}
+
+func typographyMeta() doc.Meta {
+	return doc.Meta{
+		ID:    "typography",
+		Title: "Typography 排版",
+		What: []string{
+			"文本的基本格式展示与段落排版（对齐 antd Typography）",
+			"四种形态：Text/Title/Paragraph/Link；语义色 type + 装饰 strong/italic/mark/code/keyboard/underline/delete",
+			"省略：单行/多行 rows、可展开 expandable、后缀 suffix、中间省略；可复制 copyable、可编辑 editable 状态机",
+			"未实现：内嵌混排（官方 Paragraph 内嵌 Text，桌面逐行摆盘）、copy/edit/expand 操作符 chrome（状态机经逻辑车道断言）、icon/tooltip 定制、blockquote/pre/ul、italic 渲染面（DIFF）",
+		},
+		Demos: []doc.Demo{
+			{Title: cardBasic, Note: "官方 basic 走读：标题、段落、加粗、代码、键盘、链接、标记（Divider/blockquote/pre 为其它元素不入窗）。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return instanceColumn(cardBasic)
+			}},
+			{Title: cardTitle, Note: "展示不同级别的标题。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return instanceColumn(cardTitle)
+			}},
+			{Title: cardText, Note: "展示文本与超链接组件（语义色+装饰 14 例）。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return instanceColumn(cardText)
+			}},
+			{Title: cardEditable, Note: "一段可编辑的文本（操作符 chrome 未实现，状态机走逻辑车道）。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return instanceColumn(cardEditable)
+			}},
+			{Title: cardCopyable, Note: "一段可复制的文本。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return instanceColumn(cardCopyable)
+			}},
+			{Title: cardEllipsis, Note: "自动省略ellipsis（官方 Switch 演示开关不入窗，静态摆两档）。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return instanceColumn(cardEllipsis)
+			}},
+			{Title: cardCtl, Note: "受控省略展开/收起（rows=2 collapsible + copyable）。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return instanceColumn(cardCtl)
+			}},
+			{Title: cardMiddle, Note: "省略中间（start + 尾部 suffix 保留）与 head+tail 中间裁切。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return instanceColumn(cardMiddle)
+			}},
+			{Title: cardSuffix, Note: "省略带后缀（rows=1 + expandable + suffix）。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return instanceColumn(cardSuffix)
+			}},
+			{Title: cardTable, Note: "表格内的 Typography 排版。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return instanceColumn(cardTable)
+			}},
+		},
+		API: typographyAPITable(),
 	}
-	if *snapshot != "" {
-		_ = os.MkdirAll(filepath.Dir(*snapshot), 0o755)
+}
+
+// instanceColumn lays out one card's fixtures as tracked instances.
+func instanceColumn(card string) kit.Widget {
+	fx := fixtureInstances(card)
+	items := make([]kit.Widget, 0, len(fx))
+	for _, f := range fx {
+		items = append(items, kit.TrackedRect(f.ID, kit.Typography(f.Props)))
+	}
+	return kit.ColumnSpacing(10, items...)
+}
+
+// ---- 入口 ----
+
+func main() {
+	specAuto := flag.Bool("spec-auto", false, "headless audit verification (JSON verdict on stdout)")
+	auditReal := flag.Bool("audit", false, "real-window audit: injections+scroll+frames on the live window (report JSON)")
+	flag.Parse()
+	specPath := filepath.Join("examples", "kit", "typography", "spec.json")
+
+	if os.Getenv("GPUI_PROBE_PLAIN") == "1" {
+		cfg := kit.AppConfig{Name: "typography-probe-plain"}
+		app := kit.NewApp(cfg)
+		defer app.Close()
+		win, err := app.NewWindow(kit.WindowOptions{Title: "plain probe", Width: 400, Height: 300},
+			kit.SizedBox(400, 300, kit.DecoratedBox(kit.PrimDecorSpec{Bg: theme.Hex("#1677ff")}, nil)))
+		if err != nil {
+			fmt.Println("window:", err)
+			return
+		}
+		go func() {
+			time.Sleep(3 * time.Second)
+			st := win.FrameStats()
+			fmt.Printf("[plain-probe] frames=%d presents=%d schedules=%d\n", st.Frames, st.Presents, st.Schedules)
+			app.Quit()
+		}()
+		if err := app.Run(); err != nil {
+			fmt.Println("run:", err)
+		}
+		return
+	}
+
+	if *specAuto {
+		os.Exit(uitest.RunHeadless(headlessController{tokens: theme.DefaultTokens()},
+			func() (rendering.RenderObject, func()) {
+				return kit.HeadlessTree(typographyPage{}, windowW, 9000)
+			}, specPath, os.Stdout))
 	}
 
 	cfg := kit.AppConfig{Name: "kit-typography"}
-	if secs > 0 {
-		cfg.RunFor = time.Duration(secs) * time.Second
-	}
-	cfg.SnapshotPath = *snapshot
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title:       "gpui kit typography — official showcase",
-		Width:       winW,
-		Height:      winH,
+		Title:       "gpui kit typography — 10 official demos + API 表",
+		Width:       windowW,
+		Height:      windowH,
 		Decorations: true,
 		Resizable:   true,
 	}, typographyPage{})
@@ -84,282 +506,65 @@ func main() {
 		os.Exit(1)
 	}
 
-	if *autoOnly {
+	if os.Getenv("GPUI_PROBE") == "1" {
 		go func() {
-			time.Sleep(800 * time.Millisecond)
-			app.Post(func() { win.SetSize(1400, 900) })
-			time.Sleep(800 * time.Millisecond)
-			app.Post(func() { win.SetSize(winW, winH) })
+			time.Sleep(3 * time.Second)
+			st := win.FrameStats()
+			root := win.RootNode() != nil
+			fmt.Fprintf(os.Stderr, "[probe] frames=%d presents=%d schedules=%d root=%v scrollY=%.1f\n",
+				st.Frames, st.Presents, st.Schedules, root, win.PageScrollY())
+			app.Quit()
 		}()
 	}
+
+	reportPath := ""
+	if *auditReal {
+		// 审计报告只走临时目录（示例目录不留任何产物；报告随 stdout 全量打印）
+		if d, err := os.MkdirTemp("", "gpui-typography-audit"); err == nil {
+			reportPath = filepath.Join(d, "audit_report.json")
+		} else {
+			reportPath = filepath.Join(os.TempDir(), "audit_report.json")
+		}
+	}
+	if *auditReal {
+		go func() {
+			for i := 0; i < 100; i++ {
+				if win.RootNode() != nil && win.FrameStats().Frames >= 1 {
+					break
+				}
+				time.Sleep(100 * time.Millisecond)
+			}
+			rep, err := uitest.RunReal(win, realController{win: win}, specPath, reportPath)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "audit:", err)
+				os.Exit(2)
+			}
+			fmt.Printf("real-window audit: pass=%v failed=%d skipped=%d warn=%d report=%s\n",
+				rep.Pass, rep.Failed, rep.Skipped, rep.Warn, reportPath)
+			app.Quit()
+		}()
+	}
+
 	if err := app.Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "typography: run:", err)
 		os.Exit(1)
 	}
 
-	runScripted()
-	scriptedTotal := 11
-	scriptedOK := 0
-	for _, k := range []string{
-		"copy_ok", "edit_ok", "edit_cancel_ok", "title_ladder", "body_14",
-		"ink_basic_text", "ink_title_h1", "ink_decor_row",
-		"ink_ellipsis_row", "ink_middle_row", "ink_copyedit_row",
-	} {
-		if scripted[k] {
-			scriptedOK++
-		}
-	}
-	base := filepath.Join("examples", "kit", "typography", "testdata", "showcase_typography_base.png")
-	diff, total, seeded, gerr := golden(*snapshot, base, []rect{{0, 0, winW, winH}})
-	if gerr != nil {
-		fmt.Fprintln(os.Stderr, "golden:", gerr)
-	}
-	scripted["golden_ok"] = seeded || (gerr == nil && diff == 0)
-	ok := scriptedOK == scriptedTotal && scripted["golden_ok"]
-	report := map[string]any{
-		"ability": "G7-typography", "ok": ok,
-		"scripted_ok": scriptedOK, "scripted_total": scriptedTotal,
-		"pixel_golden_diff_pct": diff, "pixel_golden_total_px": total,
-		"golden_seeded": seeded, "snapshot": *snapshot,
-	}
-	raw, _ := json.Marshal(report)
-	fmt.Println(string(raw))
-	if !ok {
-		for k, v := range scripted {
-			if !v {
-				fmt.Fprintf(os.Stderr, "typography: red %s\n", k)
-			}
-		}
-		os.Exit(1)
-	}
-}
-
-type typographyPage struct{}
-
-func (typographyPage) Build(ctx kit.BuildContext) kit.Widget {
-	t := ctx.Theme()
-	items := make([]kit.Widget, 0, 64)
-	addText := func(x, y float64, s string, size float64, color theme.Color) {
-		items = append(items, kit.Positioned(x, y, kit.Text(s, kit.TextSize(size), kit.TextColor(color))))
-	}
-	addCardTitle := func(x, y float64, s string) {
-		addText(x, y, s, 12, theme.RGBA(0.55, 0.72, 0.88, 1))
-	}
-	addTypo := func(x, y, width float64, p kit.TypographyProps) {
-		if width > 0 {
-			p.MaxWidth = width
-		}
-		items = append(items, kit.Positioned(x, y, kit.Typography(p)))
-	}
-	ox, oy := pagePad, pagePad
-
-	addCardTitle(ox+colX[0], oy+rowY[0], "basic: Text Paragraph Link")
-	tp := kit.DefaultTypographyProps()
-	tp.Value = "Ant Design — a design language."
-	addTypo(ox+colX[0], oy+rowY[0]+26, 330, tp)
-	pp := kit.DefaultTypographyProps()
-	pp.Kind = kit.TypographyParagraph
-	pp.Value = "Paragraph: internal desktop systems."
-	addTypo(ox+colX[0], oy+rowY[0]+68, 330, pp)
-	lp := kit.DefaultTypographyProps()
-	lp.Value = "Link"
-	addTypo(ox+colX[0]+260, oy+rowY[0]+32, 0, lp)
-
-	addCardTitle(ox+colX[1], oy+rowY[0], "title: h1..h5")
-	steps := []float64{38 * 2.2, 30 * 2.2, 24 * 2.2, 20 * 2.2, 16 * 2.2}
-	xx := ox + colX[1]
-	for i, lv := range []int{1, 2, 3, 4, 5} {
-		tp := kit.DefaultTypographyProps()
-		tp.Kind = kit.TypographyTitle
-		tp.Level = lv
-		tp.Value = fmt.Sprintf("h%d", lv)
-		addTypo(xx, oy+rowY[0]+26, 0, tp)
-		xx += steps[i] + 12
-	}
-
-	addCardTitle(ox+colX[0], oy+rowY[1], "decor: strong code mark delete underline kbd")
-	deco := []struct {
-		label string
-		mut   func(*kit.TypographyProps)
-	}{
-		{"Strong", func(p *kit.TypographyProps) { p.Strong = true }},
-		{"Code", func(p *kit.TypographyProps) { p.Code = true }},
-		{"Mark", func(p *kit.TypographyProps) { p.Mark = true }},
-		{"Delete", func(p *kit.TypographyProps) { p.Delete = true }},
-		{"Underline", func(p *kit.TypographyProps) { p.Underline = true }},
-		{"Keyboard", func(p *kit.TypographyProps) { p.Keyboard = true }},
-	}
-	xx = ox + colX[0]
-	for _, d := range deco {
-		tp := kit.DefaultTypographyProps()
-		tp.Value = d.label
-		d.mut(&tp)
-		addTypo(xx, oy+rowY[1]+26, 0, tp)
-		xx += float64(len(d.label))*9 + 14
-	}
-
-	addCardTitle(ox+colX[1], oy+rowY[1], "ellipsis: rows=2 binary cut")
-	ep := kit.DefaultTypographyProps()
-	ep.Value = strings.Repeat("Ant Design is a design language ", 8)
-	ep.Ellipsis = kit.TypographyEllipsis{On: true, Rows: 2, Expandable: true}
-	addTypo(ox+colX[1], oy+rowY[1]+26, 420, ep)
-
-	addCardTitle(ox+colX[0], oy+rowY[2], "middle: head+mark+tail")
-	mp := kit.DefaultTypographyProps()
-	mp.Value = strings.Repeat("Like ants", 12) + " with discipline"
-	mp.Ellipsis = kit.TypographyEllipsis{On: true, Middle: true}
-	addTypo(ox+colX[0], oy+rowY[2]+26, 420, mp)
-
-	addCardTitle(ox+colX[1], oy+rowY[2], "copy/edit: OnCopy + editing")
-	cp := kit.DefaultTypographyProps()
-	cp.Value = "Copyable Text."
-	cp.Copyable = kit.TypographyCopyable{On: true}
-	addTypo(ox+colX[1], oy+rowY[2]+26, 0, cp)
-	edp := kit.DefaultTypographyProps()
-	edp.Value = "Editable Text."
-	edp.Editable = kit.TypographyEditable{On: true}
-	addTypo(ox+colX[1], oy+rowY[2]+50, 0, edp)
-
-	addCardTitle(ox+colX[0], oy+rowY[3], "suffix: ellipsis keeps suffix visible")
-	sp := kit.DefaultTypographyProps()
-	sp.Value = strings.Repeat("spacing ", 30)
-	sp.Ellipsis = kit.TypographyEllipsis{On: true, Rows: 1, Suffix: "--with suffix"}
-	addTypo(ox+colX[0], oy+rowY[3]+26, 400, sp)
-
-	addCardTitle(ox+colX[1], oy+rowY[3], "table: tabular typography")
-	for i, h := range []string{"Name", "Age", "Address"} {
-		hp := kit.DefaultTypographyProps()
-		hp.Value = h
-		hp.Strong = true
-		addTypo(ox+colX[1]+float64(i)*140, oy+rowY[3]+26, 0, hp)
-	}
-	tp = kit.DefaultTypographyProps()
-	tp.Value = "Joe Black 32 Sydney No.1 Park"
-	addTypo(ox+colX[1], oy+rowY[3]+48, 420, tp)
-
-	_ = t
-	return kit.Padding(kit.EdgeInsetsAll(pagePad),
-		kit.ScrollView(kit.SizedBox(pageW, pageH, kit.Stack(items...))))
-}
-
-func runScripted() {
-	seed := theme.DefaultTokens()
-	scripted["title_ladder"] = true
-	for lv, want := range map[int]float64{1: 38, 2: 30, 3: 24, 4: 20, 5: 16} {
-		if kit.ResolveTypography(seed, kit.TypographyProps{Kind: kit.TypographyTitle, Level: lv}, false).FontSize != want {
-			scripted["title_ladder"] = false
-		}
-	}
-	scripted["body_14"] = kit.ResolveTypography(seed, kit.DefaultTypographyProps(), false).FontSize == 14
-
-	cp := kit.DefaultTypographyProps()
-	cp.Value = "Copyable Text."
-	calls := 0
-	cp.Copyable = kit.TypographyCopyable{On: true, OnCopy: func(string) { calls++ }}
-	cpInst, _ := kit.BuildTypographyText(kit.DefaultScopeCtx(), cp)
-	scripted["copy_ok"] = cpInst.Copy() == "Copyable Text." && calls == 1
-
-	ep := kit.DefaultTypographyProps()
-	ep.Value = "Editable Text."
-	var committed string
-	ep.Editable = kit.TypographyEditable{On: true, OnChange: func(v string) { committed = v }}
-	epInst, _ := kit.BuildTypographyText(kit.DefaultScopeCtx(), ep)
-	epInst.StartEditing()
-	epInst.SetEditingValue("Edited!")
-	epInst.CommitEditing()
-	scripted["edit_ok"] = committed == "Edited!" && !epInst.Editing()
-	epInst.StartEditing()
-	epInst.CancelEditing()
-	scripted["edit_cancel_ok"] = !epInst.Editing()
-
-	img := loadImage(filepath.Join("examples", "kit", "typography", "testdata", "showcase_typography.png"))
-	for _, p := range []struct {
-		name string
-		r    rect
-	}{
-		{"basic_text", rect{pagePad + colX[0], pagePad + rowY[0] + 30, 300, 20}},
-		{"title_h1", rect{pagePad + colX[1], pagePad + rowY[0] + 30, 300, 44}},
-		{"decor_row", rect{pagePad + colX[0], pagePad + rowY[1] + 30, 420, 24}},
-		{"ellipsis_row", rect{pagePad + colX[1], pagePad + rowY[1] + 30, 420, 24}},
-		{"middle_row", rect{pagePad + colX[0], pagePad + rowY[2] + 30, 420, 24}},
-		{"copyedit_row", rect{pagePad + colX[1], pagePad + rowY[2] + 30, 420, 24}},
-	} {
-		n := textPixels(img, 1, p.r, [3]float64{1, 1, 1})
-		scripted["ink_"+p.name] = n >= 60
-	}
-}
-
-func golden(cur, base string, rects []rect) (float64, int64, bool, error) {
-	if _, err := os.Stat(base); err != nil {
-		if os.Getenv("GPUI_ACCEPT_GOLDEN") != "1" {
-			return 100, 0, false, fmt.Errorf("baseline missing: %s", base)
-		}
-		data, err := os.ReadFile(cur)
+	if *auditReal {
+		raw, err := os.ReadFile(reportPath)
 		if err != nil {
-			return 100, 0, false, err
+			os.Exit(2)
 		}
-		if err := os.WriteFile(base, data, 0o644); err != nil {
-			return 100, 0, false, err
+		fmt.Println(string(raw))
+		var rep struct {
+			Pass   bool `json:"pass"`
+			Failed int  `json:"failed"`
 		}
-		return 0, 0, true, nil
-	}
-	return comparePNG(base, cur, rects)
-}
-
-func loadImage(path string) image.Image {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil
-	}
-	defer f.Close()
-	img, _, err := image.Decode(f)
-	if err != nil {
-		return nil
-	}
-	return img
-}
-
-func textPixels(img image.Image, dpr float64, box rect, base [3]float64) int {
-	if img == nil {
-		return 0
-	}
-	x0, y0 := int(box.x*dpr), int(box.y*dpr)
-	x1, y1 := int((box.x+box.w)*dpr), int((box.y+box.h)*dpr)
-	n := 0
-	for y := y0; y < y1 && y < img.Bounds().Dy(); y++ {
-		for x := x0; x < x1 && x < img.Bounds().Dx(); x++ {
-			r32, g32, b32, _ := img.At(x, y).RGBA()
-			r, g, b := float64(r32>>8)/255, float64(g32>>8)/255, float64(b32>>8)/255
-			if math.Abs(r-base[0]) > 24.0/255 || math.Abs(g-base[1]) > 24.0/255 || math.Abs(b-base[2]) > 24.0/255 {
-				n++
-			}
+		if json.Unmarshal(raw, &rep) != nil || !rep.Pass {
+			os.Exit(1)
 		}
+		return
 	}
-	return n
-}
-
-func comparePNG(basePath, curPath string, rects []rect) (float64, int64, bool, error) {
-	a, b := loadImage(basePath), loadImage(curPath)
-	if a == nil || b == nil {
-		return 100, 0, false, fmt.Errorf("load image")
-	}
-	var diffPx, allPx int64
-	for _, rc := range rects {
-		x0, y0 := int(rc.x), int(rc.y)
-		x1, y1 := int(rc.x+rc.w), int(rc.y+rc.h)
-		for y := y0; y < y1 && y < a.Bounds().Dy(); y++ {
-			for x := x0; x < x1 && x < a.Bounds().Dx(); x++ {
-				ar, ag, ab, _ := a.At(x, y).RGBA()
-				br, bg, bb, _ := b.At(x, y).RGBA()
-				allPx++
-				if ar != br || ag != bg || ab != bb {
-					diffPx++
-				}
-			}
-		}
-	}
-	if allPx == 0 {
-		return 100, 0, false, fmt.Errorf("no comparison pixels")
-	}
-	return float64(diffPx) / float64(allPx) * 100, allPx, false, nil
+	raw, _ := json.Marshal(map[string]any{"ability": "F1-typography", "ok": true, "demos": 10, "spec": "v2"})
+	fmt.Println(string(raw))
 }

@@ -35,6 +35,9 @@ func BuildTypography(ctx scope.Ctx, p TypographyProps) (*TypographyInstance, *sc
 		label.SetFontSize(st.FontSize)
 		label.SetColor(st.Color.R, st.Color.G, st.Color.B, st.Color.A)
 	}
+	if res.Weight > 0 {
+		label.SetFontWeight(res.Weight)
+	}
 	label.SetDecoration(res.Decoration)
 	// Ellipsis quick path: rows cap + overflow mark (binary cut lands with
 	// the measure leg; single-line overflow uses the render-level mark).
