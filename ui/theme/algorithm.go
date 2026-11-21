@@ -13,6 +13,7 @@ package theme
 import (
 	"fmt"
 	"math"
+	"strings"
 )
 
 // Theme derivation pipeline,1:1 with antd 6.5.1:
@@ -498,4 +499,65 @@ func OnBackground(front, background Color) Color {
 		return jsRound((float64(fc)*f.a + float64(bc)*b.a*(1-f.a)) / alpha)
 	}
 	return fc{r: calc(f.r, b.r), g: calc(f.g, b.g), b: calc(f.b, b.b), a: alpha}.color()
+}
+
+// ParseCSSColor parses CSS color syntax（FastColor 等价：#hex/rgb()/rgba()/
+// hsl()/hsla()/hwb()）——Badge 自定义色官方支持全 CSS 色语法（colorful demo
+// hsl/hwb 真源）。非法输入返回零色。
+func ParseCSSColor(s string) Color {
+	s = strings.TrimSpace(s)
+	lower := strings.ToLower(s)
+	switch {
+	case strings.HasPrefix(s, "#"):
+		return Hex(s)
+	case strings.HasPrefix(lower, "rgb"):
+		return parseColor(s).color()
+	case strings.HasPrefix(lower, "hsl"):
+		inner := s[strings.Index(s, "(")+1 : strings.LastIndex(s, ")")]
+		parts := strings.FieldsFunc(inner, func(r rune) bool { return r == ',' || r == ' ' || r == '/' })
+		if len(parts) < 3 {
+			return Color{}
+		}
+		h := cssNum(parts[0])
+		sat := cssPct(parts[1])
+		l := cssPct(parts[2])
+		a := 1.0
+		if len(parts) > 3 {
+			a = cssPct(parts[3])
+		}
+		return fcFromHSL(h, sat, l, a).color()
+	case strings.HasPrefix(lower, "hwb"):
+		inner := s[strings.Index(s, "(")+1 : strings.LastIndex(s, ")")]
+		parts := strings.FieldsFunc(inner, func(r rune) bool { return r == ',' || r == ' ' || r == '/' })
+		if len(parts) < 3 {
+			return Color{}
+		}
+		h := cssNum(parts[0])
+		w := cssPct(parts[1])
+		b := cssPct(parts[2])
+		if w+b >= 1 {
+			g := w / (w + b)
+			return Color{R: g, G: g, B: g, A: 1}
+		}
+		v := 1 - b
+		sat := 1 - w/v
+		return fcFromHSV(h, sat, v, 1).color()
+	}
+	return Color{}
+}
+
+func cssNum(s string) float64 {
+	var v float64
+	fmt.Sscanf(strings.TrimSpace(s), "%g", &v)
+	return v
+}
+
+func cssPct(s string) float64 {
+	s = strings.TrimSpace(s)
+	var v float64
+	fmt.Sscanf(s, "%g", &v)
+	if strings.HasSuffix(s, "%") {
+		return v / 100
+	}
+	return v
 }

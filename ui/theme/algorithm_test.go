@@ -351,3 +351,22 @@ func TestDarkCompact_Surface(t *testing.T) {
 		t.Fatalf("dark+compact compose: %+v", dc)
 	}
 }
+
+// CSS 色语法解析（官方 colorful demo hsl/hwb 真值）。
+func TestParseCSSColor(t *testing.T) {
+	cases := []struct {
+		in   string
+		want string
+	}{
+		{"#f50", "#ff5500"},
+		{"rgb(45, 183, 245)", "#2db7f5"},
+		{"hsl(102, 53%, 61%)", "#86d067"},
+		{"hwb(205 6% 9%)", "#0f8ee8"},
+	}
+	for _, tc := range cases {
+		got := colorString(ParseCSSColor(tc.in))
+		if got != tc.want {
+			t.Errorf("ParseCSSColor(%q) = %s want %s", tc.in, got, tc.want)
+		}
+	}
+}

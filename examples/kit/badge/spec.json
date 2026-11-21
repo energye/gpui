@@ -1,0 +1,2418 @@
+{
+  "specVersion": 2,
+  "component": "badge",
+  "behaviorPrefix": "BADGE",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/badge/index.zh-CN.md#api（Badge/Ribbon 两表）",
+      "style": "components/badge/style/index.ts + ribbon.ts",
+      "demos": [
+        "basic",
+        "change",
+        "colorful",
+        "colorful-with-count-debug",
+        "component-token",
+        "dot",
+        "link",
+        "mix",
+        "no-wrapper",
+        "offset",
+        "overflow",
+        "ribbon",
+        "ribbon-debug",
+        "size",
+        "status",
+        "style-class",
+        "title"
+      ],
+      "semantic": "components/badge/demo/_semantic.tsx（root/indicator）",
+      "tests": "components/badge/__tests__（8 文件 33 例）"
+    }
+  },
+  "api": [
+    {
+      "name": "color",
+      "type": "string",
+      "default": "-",
+      "table": "Badge",
+      "parent": "badge",
+      "desc": "自定义小圆点的颜色",
+      "kit": "BadgeProps.Color"
+    },
+    {
+      "name": "count",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Badge",
+      "parent": "badge",
+      "desc": "展示的数字，大于 overflowCount 时显示为 `${overflowCount}+`，为 0 时隐藏",
+      "kit": "BadgeProps.Count"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Badge",
+      "parent": "badge",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "dot",
+      "type": "boolean",
+      "default": "false",
+      "table": "Badge",
+      "parent": "badge",
+      "desc": "不展示数字，只有一个小红点",
+      "kit": "BadgeProps.Dot"
+    },
+    {
+      "name": "offset",
+      "type": "\\[number, number]",
+      "default": "-",
+      "table": "Badge",
+      "parent": "badge",
+      "desc": "设置状态点的位置偏移",
+      "kit": "BadgeProps.Offset"
+    },
+    {
+      "name": "overflowCount",
+      "type": "number",
+      "default": "99",
+      "table": "Badge",
+      "parent": "badge",
+      "desc": "展示封顶的数字值",
+      "kit": "BadgeProps.OverflowCount"
+    },
+    {
+      "name": "showZero",
+      "type": "boolean",
+      "default": "false",
+      "table": "Badge",
+      "parent": "badge",
+      "desc": "当数值为 0 时，是否展示 Badge",
+      "kit": "BadgeProps.ShowZero"
+    },
+    {
+      "name": "size",
+      "type": "`medium` | `small`",
+      "default": "-",
+      "since": "-",
+      "table": "Badge",
+      "parent": "badge",
+      "desc": "在设置了 `count` 的前提下有效，设置小圆点的大小",
+      "kit": "BadgeProps.Size"
+    },
+    {
+      "name": "status",
+      "type": "`success` | `processing` | `default` | `error` | `warning`",
+      "default": "-",
+      "table": "Badge",
+      "parent": "badge",
+      "desc": "设置 Badge 为状态点",
+      "kit": "BadgeProps.Status"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Badge",
+      "parent": "badge",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "text",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Badge",
+      "parent": "badge",
+      "desc": "在设置了 `status` 的前提下有效，设置状态点的文本",
+      "kit": "BadgeProps.Text"
+    },
+    {
+      "name": "title",
+      "type": "string | null | false",
+      "default": "-",
+      "since": "6.5.0",
+      "table": "Badge",
+      "parent": "badge",
+      "desc": "设置鼠标放在状态点上时显示的文字。设置为 `null` 或 `false` 时移除原生 tooltip",
+      "kit": "BadgeProps.Title"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Badge.Ribbon",
+      "parent": "badge.ribbon",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "-",
+      "table": "Badge.Ribbon",
+      "parent": "badge.ribbon",
+      "desc": "自定义缎带的颜色",
+      "kit": "BadgeProps.Color"
+    },
+    {
+      "name": "placement",
+      "type": "`start` | `end`",
+      "default": "`end`",
+      "table": "Badge.Ribbon",
+      "parent": "badge.ribbon",
+      "desc": "缎带的位置，`start` 和 `end` 随文字方向（RTL 或 LTR）变动",
+      "kit": "RibbonProps.Placement"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Badge.Ribbon",
+      "parent": "badge.ribbon",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "text",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Badge.Ribbon",
+      "parent": "badge.ribbon",
+      "desc": "缎带中填入的内容",
+      "kit": "BadgeProps.Text"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[Badge 文档扩展] 包裹件",
+      "kit": "BadgeProps.Child"
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "default": "-",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[Badge 文档扩展] 链接（OnLinkClick 回调 DIFF-003）",
+      "kit": "BadgeProps.Href"
+    },
+    {
+      "name": "countIcon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[Badge 文档扩展] 自定义计数图标",
+      "kit": "BadgeProps.CountIcon"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[Ribbon 文档扩展] 包裹件",
+      "kit": "RibbonProps.Child"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "indicator"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "_semantic_ribbon",
+      "file": "demo/_semantic_ribbon.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "change",
+      "file": "demo/change.tsx",
+      "has_md": true
+    },
+    {
+      "id": "colorful",
+      "file": "demo/colorful.tsx",
+      "has_md": true
+    },
+    {
+      "id": "colorful-with-count-debug",
+      "file": "demo/colorful-with-count-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dot",
+      "file": "demo/dot.tsx",
+      "has_md": true
+    },
+    {
+      "id": "link",
+      "file": "demo/link.tsx",
+      "has_md": true
+    },
+    {
+      "id": "mix",
+      "file": "demo/mix.tsx",
+      "has_md": true
+    },
+    {
+      "id": "no-wrapper",
+      "file": "demo/no-wrapper.tsx",
+      "has_md": true
+    },
+    {
+      "id": "offset",
+      "file": "demo/offset.tsx",
+      "has_md": true
+    },
+    {
+      "id": "overflow",
+      "file": "demo/overflow.tsx",
+      "has_md": true
+    },
+    {
+      "id": "ribbon",
+      "file": "demo/ribbon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "ribbon-debug",
+      "file": "demo/ribbon-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "status",
+      "file": "demo/status.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "title",
+      "file": "demo/title.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "indicatorZIndex",
+          "value": "'auto'"
+        },
+        {
+          "key": "indicatorHeight",
+          "value": "Math.round(fontSize * lineHeight) - 2 * lineWidth"
+        },
+        {
+          "key": "indicatorHeightSM",
+          "value": "fontSize"
+        },
+        {
+          "key": "dotSize",
+          "value": "fontSizeSM / 2"
+        },
+        {
+          "key": "textFontSize",
+          "value": "fontSizeSM"
+        },
+        {
+          "key": "textFontSizeSM",
+          "value": "fontSizeSM"
+        },
+        {
+          "key": "textFontWeight",
+          "value": "'normal'"
+        },
+        {
+          "key": "statusSize",
+          "value": "fontSizeSM / 2"
+        },
+        {
+          "key": "paddingInline",
+          "value": "paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "width",
+          "value": "'fit-content'"
+        },
+        {
+          "key": "lineHeight",
+          "value": "1"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)",
+        "colorPreset"
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-count",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'center'"
+        },
+        {
+          "key": "zIndex",
+          "value": "token.indicatorZIndex"
+        },
+        {
+          "key": "minWidth",
+          "value": "indicatorHeight"
+        },
+        {
+          "key": "height",
+          "value": "indicatorHeight"
+        },
+        {
+          "key": "color",
+          "value": "token.badgeTextColor"
+        },
+        {
+          "key": "fontWeight",
+          "value": "textFontWeight"
+        },
+        {
+          "key": "fontSize",
+          "value": "textFontSize"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(indicatorHeight)"
+        },
+        {
+          "key": "whiteSpace",
+          "value": "'nowrap'"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "background",
+          "value": "token.badgeColor"
+        },
+        {
+          "key": "borderRadius",
+          "value": "calc(indicatorHeight).div(2).equal()"
+        },
+        {
+          "key": "boxShadow",
+          "value": "`0 0 0 ${unit(badgeShadowSize)} ${token.badgeShadowColor}`"
+        },
+        {
+          "key": "transition",
+          "value": "`background-color ${token.motionDurationMid}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-count a",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.badgeTextColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-count a:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.badgeTextColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-count a:hover &",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "token.badgeColorHover"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-count, .ant-badge-dot, .ant-badge-scroll-number-custom-component",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "0"
+        },
+        {
+          "key": "transform",
+          "value": "'translate(50%, -50%)'"
+        },
+        {
+          "key": "transformOrigin",
+          "value": "'100% 0%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-count, .ant-badge-dot, .ant-badge-scroll-number-custom-component.ant-badge-spin",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "animationName",
+          "value": "antBadgeLoadingCircle"
+        },
+        {
+          "key": "animationDuration",
+          "value": "'1s'"
+        },
+        {
+          "key": "animationIterationCount",
+          "value": "'infinite'"
+        },
+        {
+          "key": "animationTimingFunction",
+          "value": "'linear'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-count-sm",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minWidth",
+          "value": "indicatorHeightSM"
+        },
+        {
+          "key": "height",
+          "value": "indicatorHeightSM"
+        },
+        {
+          "key": "fontSize",
+          "value": "textFontSizeSM"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(indicatorHeightSM)"
+        },
+        {
+          "key": "borderRadius",
+          "value": "calc(indicatorHeightSM).div(2).equal()"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-dot",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "zIndex",
+          "value": "token.indicatorZIndex"
+        },
+        {
+          "key": "width",
+          "value": "dotSize"
+        },
+        {
+          "key": "minWidth",
+          "value": "dotSize"
+        },
+        {
+          "key": "height",
+          "value": "dotSize"
+        },
+        {
+          "key": "background",
+          "value": "token.badgeColor"
+        },
+        {
+          "key": "borderRadius",
+          "value": "'100%'"
+        },
+        {
+          "key": "boxShadow",
+          "value": "`0 0 0 ${unit(badgeShadowSize)} ${token.badgeShadowColor}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-multiple-words",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingInline",
+          "value": "token.paddingInline"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-multiple-words bdi",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "unicodeBidi",
+          "value": "'plaintext'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-scroll-number",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${token.motionDurationMid} ${token.motionEaseOutBack}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-scroll-number .ant-badge-scroll-number-only",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "height",
+          "value": "indicatorHeight"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${token.motionDurationSlow} ${token.motionEaseOutBack}`"
+        },
+        {
+          "key": "WebkitTransformStyle",
+          "value": "'preserve-3d'"
+        },
+        {
+          "key": "WebkitBackfaceVisibility",
+          "value": "'hidden'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-scroll-number .ant-badge-scroll-number-only > p.ant-badge-scroll-number-only-unit",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "indicatorHeight"
+        },
+        {
+          "key": "margin",
+          "value": "0"
+        },
+        {
+          "key": "WebkitTransformStyle",
+          "value": "'preserve-3d'"
+        },
+        {
+          "key": "WebkitBackfaceVisibility",
+          "value": "'hidden'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-scroll-number .ant-badge-scroll-number-symbol",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "verticalAlign",
+          "value": "'top'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-zoom-appear, .ant-badge-zoom-enter",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "animationName",
+          "value": "antZoomBadgeIn"
+        },
+        {
+          "key": "animationDuration",
+          "value": "token.motionDurationSlow"
+        },
+        {
+          "key": "animationTimingFunction",
+          "value": "token.motionEaseOutBack"
+        },
+        {
+          "key": "animationFillMode",
+          "value": "'both'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge .ant-badge-zoom-leave",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "animationName",
+          "value": "antZoomBadgeOut"
+        },
+        {
+          "key": "animationDuration",
+          "value": "token.motionDurationSlow"
+        },
+        {
+          "key": "animationTimingFunction",
+          "value": "token.motionEaseOutBack"
+        },
+        {
+          "key": "animationFillMode",
+          "value": "'both'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge-rtl .ant-badge-count, .ant-badge-dot, .ant-badge-scroll-number-custom-component",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'translate(-50%, -50%)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge.ant-badge-not-a-wrapper .ant-badge-scroll-number-custom-component, .ant-badge-count",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge.ant-badge-not-a-wrapper .ant-badge-scroll-number-custom-component, .ant-badge-scroll-number",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "top",
+          "value": "'auto'"
+        },
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "transformOrigin",
+          "value": "'50% 50%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge.ant-badge-not-a-wrapper .ant-badge-zoom-appear, .ant-badge-zoom-enter",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "animationName",
+          "value": "antNoWrapperZoomBadgeIn"
+        },
+        {
+          "key": "animationDuration",
+          "value": "token.motionDurationSlow"
+        },
+        {
+          "key": "animationTimingFunction",
+          "value": "token.motionEaseOutBack"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge.ant-badge-not-a-wrapper .ant-badge-zoom-leave",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "animationName",
+          "value": "antNoWrapperZoomBadgeOut"
+        },
+        {
+          "key": "animationDuration",
+          "value": "token.motionDurationSlow"
+        },
+        {
+          "key": "animationTimingFunction",
+          "value": "token.motionEaseOutBack"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge.ant-badge-not-a-wrapper:not(.ant-badge-status)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "verticalAlign",
+          "value": "'middle'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge.ant-badge-status",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "lineHeight",
+          "value": "'inherit'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'baseline'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge.ant-badge-status .ant-badge-status-default",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token.colorTextPlaceholder"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge.ant-badge-status .ant-badge-status-dot",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "top",
+          "value": "-1"
+        },
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "width",
+          "value": "statusSize"
+        },
+        {
+          "key": "height",
+          "value": "statusSize"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'middle'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "'50%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge.ant-badge-status .ant-badge-status-error",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token.colorError"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge.ant-badge-status .ant-badge-status-processing",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "overflow",
+          "value": "'visible'"
+        },
+        {
+          "key": "color",
+          "value": "token.colorInfoTextHover"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.colorInfo"
+        },
+        {
+          "key": "borderColor",
+          "value": "'currentcolor'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge.ant-badge-status .ant-badge-status-processing::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "height",
+          "value": "'100%'"
+        },
+        {
+          "key": "borderWidth",
+          "value": "badgeShadowSize"
+        },
+        {
+          "key": "borderStyle",
+          "value": "'solid'"
+        },
+        {
+          "key": "borderColor",
+          "value": "'inherit'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "'50%'"
+        },
+        {
+          "key": "animationName",
+          "value": "antStatusProcessing"
+        },
+        {
+          "key": "animationDuration",
+          "value": "token.badgeProcessingDuration"
+        },
+        {
+          "key": "animationIterationCount",
+          "value": "'infinite'"
+        },
+        {
+          "key": "animationTimingFunction",
+          "value": "'ease-in-out'"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge.ant-badge-status .ant-badge-status-success",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token.colorSuccess"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge.ant-badge-status .ant-badge-status-text",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "marginXS"
+        },
+        {
+          "key": "color",
+          "value": "token.colorText"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge.ant-badge-status .ant-badge-status-warning",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token.colorWarning"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge-ribbon",
+      "file": "ribbon.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "marginXS"
+        },
+        {
+          "key": "padding",
+          "value": "`0 ${unit(token.paddingXS)}`"
+        },
+        {
+          "key": "color",
+          "value": "token.colorPrimary"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(badgeFontHeight)"
+        },
+        {
+          "key": "whiteSpace",
+          "value": "'nowrap'"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.colorPrimary"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusSM"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)",
+        "statusRibbonPreset"
+      ]
+    },
+    {
+      "selector": ".ant-badge-ribbon .ant-badge-ribbon-content",
+      "file": "ribbon.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.badgeTextColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge-ribbon .ant-badge-ribbon-corner",
+      "file": "ribbon.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "'100%'"
+        },
+        {
+          "key": "width",
+          "value": "badgeRibbonOffset"
+        },
+        {
+          "key": "height",
+          "value": "badgeRibbonOffset"
+        },
+        {
+          "key": "color",
+          "value": "'currentcolor'"
+        },
+        {
+          "key": "border",
+          "value": "`${unit(calc(badgeRibbonOffset).div(2).equal())} solid`"
+        },
+        {
+          "key": "transform",
+          "value": "token.badgeRibbonCornerTransform"
+        },
+        {
+          "key": "transformOrigin",
+          "value": "'top'"
+        },
+        {
+          "key": "filter",
+          "value": "token.badgeRibbonCornerFilter"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge-ribbon-rtl",
+      "file": "ribbon.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge-ribbon-wrapper",
+      "file": "ribbon.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge-ribbon.ant-badge-ribbon-placement-end",
+      "file": "ribbon.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineEnd",
+          "value": "calc(badgeRibbonOffset).mul(-1).equal()"
+        },
+        {
+          "key": "borderEndEndRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge-ribbon.ant-badge-ribbon-placement-end .ant-badge-ribbon-corner",
+      "file": "ribbon.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineEnd",
+          "value": "0"
+        },
+        {
+          "key": "borderInlineEndColor",
+          "value": "'transparent'"
+        },
+        {
+          "key": "borderBlockEndColor",
+          "value": "'transparent'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge-ribbon.ant-badge-ribbon-placement-start",
+      "file": "ribbon.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineStart",
+          "value": "calc(badgeRibbonOffset).mul(-1).equal()"
+        },
+        {
+          "key": "borderEndStartRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-badge-ribbon.ant-badge-ribbon-placement-start .ant-badge-ribbon-corner",
+      "file": "ribbon.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "borderBlockEndColor",
+          "value": "'transparent'"
+        },
+        {
+          "key": "borderInlineStartColor",
+          "value": "'transparent'"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "indicatorZIndex",
+      "type": "number | string",
+      "desc": "z-index of badge",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "indicatorHeight",
+      "type": "number | string",
+      "desc": "Height of badge",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "indicatorHeightSM",
+      "type": "number | string",
+      "desc": "Height of small badge",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotSize",
+      "type": "number",
+      "desc": "Size of dot badge",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "textFontSize",
+      "type": "number",
+      "desc": "Font size of badge text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "textFontSizeSM",
+      "type": "number",
+      "desc": "Font size of small badge text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "textFontWeight",
+      "type": "number | string",
+      "desc": "Font weight of badge text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "statusSize",
+      "type": "number",
+      "desc": "Size of status badge",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "paddingInline",
+      "type": "number | string",
+      "desc": "Inline padding of multiple words badge",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "badgeFontHeight",
+      "type": "number",
+      "desc": "Font height of badge",
+      "src": "BadgeToken"
+    },
+    {
+      "name": "badgeTextColor",
+      "type": "string",
+      "desc": "Text color of badge",
+      "src": "BadgeToken"
+    },
+    {
+      "name": "badgeColor",
+      "type": "string",
+      "desc": "Color of badge",
+      "src": "BadgeToken"
+    },
+    {
+      "name": "badgeColorHover",
+      "type": "string",
+      "desc": "Hover color of badge",
+      "src": "BadgeToken"
+    },
+    {
+      "name": "badgeShadowSize",
+      "type": "number",
+      "desc": "Shadow size of badge",
+      "src": "BadgeToken"
+    },
+    {
+      "name": "badgeShadowColor",
+      "type": "string",
+      "desc": "Shadow color of badge",
+      "src": "BadgeToken"
+    },
+    {
+      "name": "badgeProcessingDuration",
+      "type": "string",
+      "desc": "Processing duration of badge",
+      "src": "BadgeToken"
+    },
+    {
+      "name": "badgeRibbonOffset",
+      "type": "number",
+      "desc": "Ribbon offset of badge",
+      "src": "BadgeToken"
+    },
+    {
+      "name": "badgeRibbonCornerTransform",
+      "type": "string",
+      "desc": "Ribbon corner transform of badge",
+      "src": "BadgeToken"
+    },
+    {
+      "name": "badgeRibbonCornerFilter",
+      "type": "string",
+      "desc": "Ribbon corner filter of badge",
+      "src": "BadgeToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "indicatorHeight",
+      "value": "round(fontSize×lineHeight)-2×lineWidth = 20"
+    },
+    {
+      "key": "indicatorHeightSM",
+      "value": "fontSize = 14"
+    },
+    {
+      "key": "dotSize",
+      "value": "fontSizeSM/2 = 6"
+    },
+    {
+      "key": "textFontSize",
+      "value": "fontSizeSM = 12"
+    },
+    {
+      "key": "textFontWeight",
+      "value": "normal"
+    },
+    {
+      "key": "statusSize",
+      "value": "fontSizeSM/2 = 6"
+    },
+    {
+      "key": "paddingInline",
+      "value": "paddingXS = 8"
+    },
+    {
+      "key": "badgeColor",
+      "value": "colorError"
+    },
+    {
+      "key": "badgeTextColor",
+      "value": "colorTextLightSolid = #fff"
+    },
+    {
+      "key": "badgeShadowColor",
+      "value": "colorBorderBg = colorBgContainer"
+    },
+    {
+      "key": "badgeProcessingDuration",
+      "value": "1.2s"
+    },
+    {
+      "key": "badgeRibbonOffset",
+      "value": "marginXS = 8"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.tsx",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "no strict warning",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "badge dot not scaling count > 9",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "badge should support float number",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "badge dot not showing count == 0",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should have an overridden title attribute",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not render title attribute when title is null or false",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should be composable with Tooltip",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render when count is changed",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should be compatible with borderColor style",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support offset when count is a ReactNode",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should color style  works on Badge",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render correct with negative number",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render Badge status/color when contains children",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Badge should work when status/color is empty string",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Badge should display count when color and count are both exist",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Badge not render status-text when text is empty string",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should display custom color and number is 0",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should display custom color and number is 0 when showZero is false visibility",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support ref when exist status & text",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/ribbon.test.tsx",
+      "title": "works with `start` & `end` placement",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/ribbon.test.tsx",
+      "title": "works with preset color",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/ribbon.test.tsx",
+      "title": "works with custom color",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/ribbon.test.tsx",
+      "title": "works with string",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/ribbon.test.tsx",
+      "title": "works with element",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/ribbon.test.tsx",
+      "title": "should apply custom styles to Badge.Ribbon",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/ribbon.test.tsx",
+      "title": "should support function-based classNames and styles",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support classNames and styles",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support function-based semantic classNames and styles",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "count",
+      "assert": "title 悬停文本（桌面 Title prop）；徽标装饰性不进 Tab"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "classNames",
+      "official": "语义 CSS 类名钩子",
+      "kit": "不入面（C11）",
+      "why": "C11 裁决"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "styles",
+      "official": "CSSProperties map",
+      "kit": "BadgeStyles 类型化（IndicatorBg/IndicatorColor）",
+      "why": "C11 语义等价"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "href 导航",
+      "official": "<a> 导航",
+      "kit": "OnLinkClick 回调（桌面无导航）",
+      "why": "平台边界"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "包裹件",
+      "official": "Avatar/Card 等任意组件",
+      "kit": "Child Widget + 显式 ChildW/H（官方自动测量；窗用白名单占位，组合验证窗另案）",
+      "why": "一窗一种白名单 + 桌面显式尺寸"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "count ReactNode",
+      "official": "任意节点",
+      "kit": "int + CountIcon（图标名）",
+      "why": "桌面类型化"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "mode(count/dot/status/hidden) × color(default/13预设/自定义) × size(medium/small) × status(5) × showZero × overflow × theme(4)",
+    "geometry": {
+      "indicator": "height=round(fontSize×lineHeight)-2=20 / small=fontSize14 / radius=h/2 / fontSize=fontSizeSM 12 / fontWeight400",
+      "dot": "dotSize=statusSize=fontSizeSM/2=6",
+      "ribbon": "height=fontHeight 22 / paddingH=paddingXS 8 / radius=borderRadiusSM 4 / offset=marginXS 8 / corner brightness75%"
+    },
+    "interactionRules": "徽标装饰性非交互（link 除外 OnLinkClick）；processing 脉冲 ring scale0.8→2.4 opacity 0.5→0 / 1.2s ease-in-out；zoom enter/leave motionDurationSlow easeOutBack（待回填）",
+    "demoCoverage": "15/17 official 非 debug demo（ribbon-debug/colorful-with-count-debug 不入窗；动态/独立 Switch/Input 待 F2/F3 静态摆态）",
+    "fixtures": "55 badge + 4 ribbon 见 main.go badgeFixtures/ribbonFixtures（单源，漂移守卫）",
+    "gaps": [
+      "zoom enter/leave 动画（count 变化）待回填",
+      "Switch/Input 动态控制待 F2/F3",
+      "ConfigProvider token 待 F6",
+      "包裹件自动测量（显式 ChildW/H 等价）",
+      "RTL"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": {
+        "mount_全页": "avg 5.2ms / max 7.8ms ✓（≤50ms；55 badge+4 ribbon）",
+        "mount_100实例": "avg 1.5ms ✓（亚线性）",
+        "组件失效重绘": "单实例上界 avg 0.059ms ✓（≤16ms）",
+        "稳态帧": "静态 retained 0 帧 ✓；processing 脉冲 1.2s 常驻动画 G-17 证真跑"
+      }
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "独立使用",
+        "封顶数字",
+        "讨嫌的小红点",
+        "大小",
+        "状态点",
+        "多彩徽标",
+        "缎带",
+        "自定义位置偏移",
+        "自定义标题",
+        "自定义语义结构的样式和类",
+        "组件 Token",
+        "动态",
+        "可点击",
+        "各种混用的情况",
+        "功能 API 表"
+      ],
+      "apiRows": 17,
+      "minElements": 59
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "badge",
+                "min": 55
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "BAD-b1 count5 几何色",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#0.mode",
+                "expect": "count"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#0.overflow_text",
+                "expect": "5"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#0.bg",
+                "expect": "token:colorError"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#0.indicator_height",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#0.font_size",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#0.radius",
+                "expect": 10
+              }
+            ]
+          },
+          {
+            "name": "BAD-b2 showZero",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#1.mode",
+                "expect": "count"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#1.overflow_text",
+                "expect": "0"
+              }
+            ]
+          },
+          {
+            "name": "BAD-b3 自定义计数图标",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#2.mode",
+                "expect": "count"
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差（真窗）",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "badge#0",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返（真窗）",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色 token 跟随",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#0.bg",
+                "expect": "token:colorError"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#15.bg",
+                "expect": "token:colorSuccess"
+              }
+            ]
+          },
+          {
+            "name": "G-08 紧凑 token 跟随",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#0.indicator_height",
+                "expect": 18,
+                "note": "round(12×1.6667)-2=18"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#0.font_size",
+                "expect": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "独立使用",
+        "cases": [
+          {
+            "name": "BAD-s1 独立徽标",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#3.color_kind",
+                "expect": "custom"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#3.bg",
+                "expect": "#faad14"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#4.overflow_text",
+                "expect": "25"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#6.bg",
+                "expect": "#52c41a"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "封顶数字",
+        "cases": [
+          {
+            "name": "BAD-o1 封顶",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#7.overflow_text",
+                "expect": "99"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#8.overflow_text",
+                "expect": "99+"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#8.multiple_words",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#9.overflow_text",
+                "expect": "10+"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#10.overflow_text",
+                "expect": "999+"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "讨嫌的小红点",
+        "cases": [
+          {
+            "name": "BAD-d1 dot",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#11.mode",
+                "expect": "dot"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#11.dot_size",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#11.bg",
+                "expect": "token:colorError"
+              }
+            ]
+          },
+          {
+            "name": "BAD-d2 链接点击（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "badge#12"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "badge#12",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:demo.link_count",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "大小",
+        "cases": [
+          {
+            "name": "BAD-z1 medium/small",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#13.indicator_height",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#14.indicator_height",
+                "expect": 14
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "状态点",
+        "cases": [
+          {
+            "name": "BAD-st1 状态色",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#15.bg",
+                "expect": "token:colorSuccess"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#16.bg",
+                "expect": "token:colorError"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#17.bg",
+                "expect": "token:colorTextPlaceholder"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#18.bg",
+                "expect": "token:colorInfo"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#18.processing",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#19.bg",
+                "expect": "token:colorWarning"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#15.status_size",
+                "expect": 6
+              }
+            ]
+          },
+          {
+            "name": "G-17 processing 脉冲逐帧差（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "badge#18"
+            },
+            "when": [
+              {
+                "waitFor": "frames:40"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "badge#18",
+                "min_delta": 0.1,
+                "note": "ring scale/opacity 1.2s 脉冲"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "多彩徽标",
+        "cases": [
+          {
+            "name": "BAD-c1 预设色",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#31.bg",
+                "expect": "#1677ff",
+                "note": "blue pal[5]"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#31.color_kind",
+                "expect": "preset"
+              }
+            ]
+          },
+          {
+            "name": "BAD-c2 自定义色",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#38.bg",
+                "expect": "#ff5500"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#38.color_kind",
+                "expect": "custom"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "缎带",
+        "cases": [
+          {
+            "name": "BAD-r1 ribbon",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ribbon#0.bg",
+                "expect": "token:colorPrimary"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ribbon#0.placement",
+                "expect": "end"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ribbon#0.height",
+                "expect": 22
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ribbon#1.color_kind",
+                "expect": "preset"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ribbon#3.placement",
+                "expect": "start"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义位置偏移",
+        "cases": [
+          {
+            "name": "BAD-of1 offset",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#42.offset_x",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#42.offset_y",
+                "expect": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义标题",
+        "cases": [
+          {
+            "name": "BAD-t1 负数",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#44.overflow_text",
+                "expect": "-5"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#43.mode",
+                "expect": "count"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义语义结构的样式和类",
+        "cases": [
+          {
+            "name": "BAD-sc1 styles",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#45.bg",
+                "expect": "#e6f7ff"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#46.text",
+                "expect": "#1677ff"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "组件 Token",
+        "cases": [
+          {
+            "name": "BAD-ct1 token 等价",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#47.bg",
+                "expect": "#f9f0ff"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#47.text",
+                "expect": "#4b34d3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "动态",
+        "cases": [
+          {
+            "name": "BAD-ch1 静态摆态",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#49.overflow_text",
+                "expect": "5"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#50.overflow_text",
+                "expect": "99"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "可点击",
+        "cases": [
+          {
+            "name": "BAD-l1 链接（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "badge#51"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "badge#51",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:demo.link_count",
+                "expect": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "各种混用的情况",
+        "cases": [
+          {
+            "name": "BAD-m1 混用",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:badge#52.mode",
+                "expect": "dot"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#53.overflow_text",
+                "expect": "25"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:badge#54.mode",
+                "expect": "status"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "G-API 逐名",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "color"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "count"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "dot"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "offset"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "overflowCount"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "showZero"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "size"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "status"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "text"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "title"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "children"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "href"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "countIcon"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "placement"
+              }
+            ]
+          },
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "exemptions": []
+  },
+  "notes": {
+    "p1": [
+      "远程资源"
+    ],
+    "skip": [
+      "G-03/G-04 徽标本体 hover/按压：装饰性非交互",
+      "G-06 键盘：装饰不进 Tab",
+      "G-16 resize：独立轮"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/badge_props.go",
+      "ui/kit/badge_theme.go",
+      "ui/kit/badge_render.go",
+      "ui/kit/badge_state.go"
+    ],
+    "window": "badge",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/badge/testdata/spec_golden/badge_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件；零位图零签字）"
+  }
+}

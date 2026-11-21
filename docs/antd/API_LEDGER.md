@@ -200,3 +200,12 @@
 | uitest | `uitest`（run.go） | WaitFor 通用 frames:N + ms:N（行为修订） | 旧只认 frames:30 其余落 3 帧——动画时长等待假红根因 |
 | scripts | `scripts/spectools`（api_audit.go） | Struct.Field 通用标注面（props 文件任意导出 struct） | 组件家族多 Props 对账（Tag 四 struct；旧只认主 Props） |
 | kit 示例 | `examples/kit/tag`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 + scroll_rebuild 回归守卫 | 第四个 🟩；官方对账 355 行 0 红 |
+
+## 2026-11-22 修订（Badge v2 新组件闭环轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（badge_props/theme/render/state 新） | Badge/Ribbon 公开 API | BadgeProps（count/dot/status/color/size/overflow/showZero/offset/title/text/Child+ChildW/H/Styles/Href+OnLinkClick）；RibbonProps（text/color/placement/Child）；ResolveBadge/ResolveRibbon fact 面 |
+| kit | `ui/kit`（interactive_widget.go 新） | `Interactive` widget 原语 | GestureDetector 语义 widget 面（链接徽标/可点击件复用） |
+| theme | `ui/theme`（algorithm.go） | `ParseCSSColor` 公开 | hex/rgb/rgba/hsl/hsla/hwb 全 CSS 色语法（FastColor 等价；官方 colorful hsl/hwb 真值） |
+| kit 示例 | `examples/kit/badge`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第五个 🟩；官方对账 125 行 0 红 |
