@@ -118,3 +118,27 @@ func TrackedRects(root rendering.RenderObject) map[string]rendering.Rect {
 	walk(root, 0, 0)
 	return out
 }
+
+// TrackNode registers a render node directly under a stable id — the
+// component-internal anchor face of the measurement primitive (e.g.
+// CheckableTagGroup option hot zones). Callers own lifecycle: UntrackNode
+// on dispose. Same registry as TrackedRect (TrackedRects/audit 共用).
+func TrackNode(name string, node rendering.RenderObject) {
+	if name == "" {
+		return
+	}
+	trackMu.Lock()
+	defer trackMu.Unlock()
+	if node == nil {
+		delete(trackNodes, name)
+		return
+	}
+	trackNodes[name] = node
+}
+
+// UntrackNode deregisters a component-internal anchor.
+func UntrackNode(name string) {
+	trackMu.Lock()
+	defer trackMu.Unlock()
+	delete(trackNodes, name)
+}

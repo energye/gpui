@@ -323,7 +323,7 @@ func (e *statefulElement) update(next Widget) {
 	old := e.widget
 	e.widget = next
 	if u, ok := e.state.(StateWithUpdate); ok {
-		u.DidUpdateWidget(old)
+		u.DidUpdateWidget(old, next)
 	}
 	e.build()
 }
@@ -423,6 +423,12 @@ func (e *singleChildElement) refreshRender() {
 	var cro rendering.RenderObject
 	if e.child != nil {
 		cro = e.child.RenderObject()
+	}
+	if e.ro != nil {
+		if u, ok := w.(renderChildUpdater); ok {
+			e.ro = u.updateRenderChild(e.ctx, e.ro, cro)
+			return
+		}
 	}
 	e.ro = w.renderWithChild(e.ctx, cro)
 }

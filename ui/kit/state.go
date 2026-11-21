@@ -76,5 +76,5 @@ type StateWithDispose interface {
 // StateWithUpdate is an optional lifecycle hook: the State's widget was
 // replaced by a new instance of the same type/key.
 type StateWithUpdate interface {
-	DidUpdateWidget(old Widget)
+	DidUpdateWidget(old, next Widget)
 }

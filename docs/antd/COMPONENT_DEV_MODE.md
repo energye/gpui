@@ -488,3 +488,6 @@ HALT:   任一门禁两次修不绿 → 停下汇报卡点，不自行扩大改�
 - **未做（如实标注）**：____
 - **提交**：[<Comp>] 提交号
 ```
+- **V14 祖先刷新不得重建有状态渲染对象**：elementTree.Flush 上行 refreshRender 必须走 renderChildUpdater 复用持久 render object（ScrollView viewport 等），不得 renderWithChild 新建——新建丢 scroll 状态+命中失同步+适配器泄漏（tag close 重建后 checkable 点击全失效根因，2026-11-22 双 viewport scrollY 实证；Flutter Scrollable 持久化语义）。
+- **V15 受控组件 props 必须流到 State**：statefulElement.update 经 StateWithUpdate.DidUpdateWidget(old,next) 刷新 state.props——宿主翻指针+Rebuild 后组件不更新 props 则二次交互方向反（Tag Group 单选取消实证）。宿主受控翻指针后调 Window.Rebuild 刷 props 流。
+- **V16 动画等待用墙钟 ms:N**：退出/入场动画完成等待用 ms:N（时长确定），不用帧数（帧率不定）；WaitFor 通用 frames:N/ms:N（旧只认 frames:30 其余落 3 帧致假红）。

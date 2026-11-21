@@ -94,13 +94,15 @@ type Tokens struct {
 	Radius  float64
 
 	// Seed colors.
-	ColorPrimary Color
-	ColorSuccess Color
-	ColorWarning Color
-	ColorError   Color
-	ColorInfo    Color
-	ColorLink    Color
-	ColorWhite   Color
+	ColorPrimary    Color
+	ColorSuccess    Color
+	ColorWarning    Color
+	ColorError      Color
+	ColorInfo       Color
+	ColorInfoBg     Color
+	ColorInfoBorder Color
+	ColorLink       Color
+	ColorWhite      Color
 
 	// Text hierarchy (black base with alpha).
 	ColorText            Color
@@ -122,6 +124,7 @@ type Tokens struct {
 	// Borders and fills.
 	ColorBorder          Color
 	ColorBorderSecondary Color
+	ColorBorderDisabled  Color
 	// ColorShadow is the antd map token shadows derive from
 	// (light #000, dark rgba(255,255,255,0.2)).
 	ColorShadow Color
@@ -134,11 +137,11 @@ type Tokens struct {
 	ColorFillQuaternary Color
 
 	// Primary #1677ff -> hover #4096ff active #0958d9.
-	ColorPrimaryHover   Color
-	ColorPrimaryActive  Color
-	ColorPrimaryBg      Color
-	ColorPrimaryBgHover Color
-	ColorPrimaryBorder  Color
+	ColorPrimaryHover       Color
+	ColorPrimaryActive      Color
+	ColorPrimaryBg          Color
+	ColorPrimaryBgHover     Color
+	ColorPrimaryBorder      Color
 	ColorPrimaryBorderHover Color
 	// Danger/error #ff4d4f -> hover #ff7875 active #d9363e.
 	ColorErrorHover         Color

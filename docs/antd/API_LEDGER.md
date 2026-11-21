@@ -187,3 +187,16 @@
 | uitest | `uitest/specprobe`（specprobe.go） | tokenField 硬编码白名单→反射通用映射（行为修订） | camelCase→Tokens 字段全量覆盖（旧白名单漏 fontSizeHeading*/marginXXS 致期望静默不解析） |
 | kit 示例 | `examples/kit/{divider,typography,icon}` | -theme flag三车道通用 + fp 主题基线分文件；divider themeFor 手工覆盖**删除**（收敛算法派生） | 四象限×三主题：headless 12/12+真窗 12/12+fp 12/12 全绿 |
 | kit 示例 | `examples/kit/*/spec.json` | G-08 主题用例 +9 + 暗色真窗像素 +3；23 处字面量期望 token 化；主题敏感像素用例 default 门控 | schema case.theme 字段（enum 含 default） |
+
+## 2026-11-22 修订（Tag v2 新组件闭环轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（tag_props/tag_theme/tag_render/tag_state/tag_widget 新） | Tag/CheckableTag/CheckableTagGroup 全家族公开 API | TagProps（variant/color/closable/closeIcon/onClose prevent/disabled/href+OnLinkClick/Styles/MotionEntrance/TrackID）；CheckableTagProps 完全受控；GroupProps 单/多选×受控/非受控；ResolveTag/ResolveCheckableTag/GroupToggle/GroupChecked fact 面 |
+| theme | `ui/theme`（algorithm.go） | `OnBackground`/`WithLightness`/`BlendAlphaColor` 公开 + Tokens +ColorInfoBg/ColorInfoBorder/ColorBorderDisabled | FastColor.onBackground 合成/HSL l=0.95 自定义色底/getAlphaColor 反解；三官方 map token 补全（黄金对账 133 字段） |
+| kit | `ui/kit`（track.go） | `TrackNode`/`UntrackNode` 公开 | 测量原语 render 层面（组件内部锚：close 热区/Group 选项） |
+| kit | `ui/kit`（window.go） | `Window.Rebuild` 公开 + pageScrollable 跳 detached | 宿主受控翻指针后刷 props 流（Flutter 宿主 setState 等价）；detached viewport 泄漏防护 |
+| kit | `ui/kit`（widget.go/element.go/state.go/widgets_components.go） | renderChildUpdater 接口 + singleChildElement.refreshRender updater 分支 + StateWithUpdate.DidUpdateWidget(old,next)（签名全量切换）+ ScrollView.updateRenderChild | **viewport 持久化修复**：祖先刷新不再重建 viewport（scroll 状态存活+命中同步+Scrollable 不泄漏）；受控 props 流到 State |
+| uitest | `uitest`（run.go） | WaitFor 通用 frames:N + ms:N（行为修订） | 旧只认 frames:30 其余落 3 帧——动画时长等待假红根因 |
+| scripts | `scripts/spectools`（api_audit.go） | Struct.Field 通用标注面（props 文件任意导出 struct） | 组件家族多 Props 对账（Tag 四 struct；旧只认主 Props） |
+| kit 示例 | `examples/kit/tag`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 + scroll_rebuild 回归守卫 | 第四个 🟩；官方对账 355 行 0 红 |

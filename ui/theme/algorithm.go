@@ -71,10 +71,10 @@ func defaultMap(seed Seed) Tokens {
 		ColorError:   Hex(seed.ColorError),
 		ColorInfo:    Hex(seed.ColorInfo),
 
-		LineWidth:         seed.LineWidth,
-		MotionDurationFast: motionDuration(seed.MotionBase + seed.MotionUnit),
-		MotionDurationMid:  motionDuration(seed.MotionBase + seed.MotionUnit*2),
-		MotionDurationSlow: motionDuration(seed.MotionBase + seed.MotionUnit*3),
+		LineWidth:           seed.LineWidth,
+		MotionDurationFast:  motionDuration(seed.MotionBase + seed.MotionUnit),
+		MotionDurationMid:   motionDuration(seed.MotionBase + seed.MotionUnit*2),
+		MotionDurationSlow:  motionDuration(seed.MotionBase + seed.MotionUnit*3),
 		MotionEaseOutCirc:   seed.MotionEaseOutCirc,
 		MotionEaseInOutCirc: seed.MotionEaseInOutCirc,
 		MotionEaseOut:       seed.MotionEaseOut,
@@ -186,6 +186,7 @@ func genColorMap(t *Tokens, seed Seed, dark bool) {
 		t.ColorBgLayout = solid(0)
 		t.ColorBgSpotlight = solid(26)
 		t.ColorBorder = solid(26)
+		t.ColorBorderDisabled = solid(26)
 		t.ColorBorderSecondary = solid(19)
 	} else {
 		t.ColorBgLayout = solid(4)
@@ -193,6 +194,7 @@ func genColorMap(t *Tokens, seed Seed, dark bool) {
 		t.ColorBgElevated = solid(0)
 		t.ColorBgSpotlight = alpha(text, 0.85)
 		t.ColorBorder = solid(15)
+		t.ColorBorderDisabled = solid(15)
 		t.ColorBorderSecondary = solid(6)
 	}
 	t.ColorBgBase = bg.color()
@@ -233,6 +235,8 @@ func genColorMap(t *Tokens, seed Seed, dark bool) {
 	t.ColorWarningActive = warning[6]
 
 	t.ColorInfo = info[5]
+	t.ColorInfoBg = info[0]
+	t.ColorInfoBorder = info[2]
 
 	t.ColorLinkHover = link[3]
 	t.ColorLink = link[5]
@@ -462,4 +466,36 @@ func blendAlphaColor(front, background Color) Color {
 		}
 	}
 	return fc{r: f.r, g: f.g, b: f.b, a: 1}.color()
+}
+
+// BlendAlphaColor exposes the official util/getAlphaColor blend (smallest
+// alpha whose un-premultiplied foreground stays in gamut over background).
+// Consumed by component token derivation (Tag defaultBg = colorFillTertiary
+// onBackground colorBgContainer).
+func BlendAlphaColor(front, background Color) Color {
+	return blendAlphaColor(front, background)
+}
+
+// WithLightness returns c with HSL lightness set to l (0..1), hue and
+// HSL saturation preserved — the antd custom-color Tag background rule
+// (useColor: hsl.l = 0.95).
+func WithLightness(c Color, l float64) Color {
+	f := fcFromColor(c)
+	return fcFromHSL(f.hue(), f.hslS(), l, c.A).color()
+}
+
+// OnBackground mirrors FastColor.onBackground: alpha-composite front over
+// background (premultiplied sum / result alpha, channels rounded). Consumed
+// by Tag defaultBg (prepareComponentToken: colorFillTertiary.onBackground
+// (colorBgContainer)).
+func OnBackground(front, background Color) Color {
+	f, b := fcFromColor(front), fcFromColor(background)
+	alpha := f.a + b.a*(1-f.a)
+	if alpha <= 0 {
+		return Color{}
+	}
+	calc := func(fc, bc int) int {
+		return jsRound((float64(fc)*f.a + float64(bc)*b.a*(1-f.a)) / alpha)
+	}
+	return fc{r: calc(f.r, b.r), g: calc(f.g, b.g), b: calc(f.b, b.b), a: alpha}.color()
 }

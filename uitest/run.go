@@ -20,6 +20,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/energye/gpui/ui/input"
@@ -59,7 +61,7 @@ func ThemeTokens(name string) theme.Tokens {
 
 // RunHeadless: headless lane — buildTree closure builds+lays out the page
 // (kit.HeadlessTree); exit code = case failures. themeName = 车道主题
-//（""=default；case.Theme 门控非本主题用例）。
+// （""=default；case.Theme 门控非本主题用例）。
 func RunHeadless(controller Controller, buildTree func() (rendering.RenderObject, func()), specPath, themeName string, out io.Writer) int {
 	caseFile, err := loadCaseFile(specPath)
 	if err != nil {
@@ -158,7 +160,7 @@ func (d *genericDriver) SaveEvidence(dir, name string) (string, error) {
 // ---- generic real driver ----
 
 type genericRealDriver struct {
-	lastHover bool // 指针曾在交互件上（MoveOut 等呈现帧判据，V13）
+	lastHover  bool // 指针曾在交互件上（MoveOut 等呈现帧判据，V13）
 	controller Controller
 	win        *kit.Window
 	tokens     theme.Tokens
@@ -271,9 +273,18 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 	case op.Key != "":
 		return d.onUI(func() { d.win.InjectKey(input.KeyEvent{}) })
 	case op.WaitFor != "":
+		// ms:N 墙钟等待（动画完成等时长场景）；frames:N 帧数等待；settled=3帧。
+		if strings.HasPrefix(op.WaitFor, "ms:") {
+			if ms, err := strconv.ParseInt(strings.TrimPrefix(op.WaitFor, "ms:"), 10, 64); err == nil {
+				time.Sleep(time.Duration(ms) * time.Millisecond)
+			}
+			return nil
+		}
 		n := int64(3)
-		if op.WaitFor == "frames:30" {
-			n = 30
+		if strings.HasPrefix(op.WaitFor, "frames:") {
+			if v, err := strconv.ParseInt(strings.TrimPrefix(op.WaitFor, "frames:"), 10, 64); err == nil {
+				n = v
+			}
 		}
 		return d.waitForFrames(n, 15*time.Second)
 	case op.ScrollTo != "":
@@ -482,13 +493,13 @@ func (d *genericRealDriver) SaveEvidence(dir, name string) (string, error) {
 	}
 	ev := map[string]any{
 		"w": w, "h": h,
-		"mean_rgb":   [3]float64{mean[0], mean[1], mean[2]},
-		"non_white":  nonWhite,
-		"band_top":   top,
-		"band_left":  left,
-		"band_right": right,
+		"mean_rgb":    [3]float64{mean[0], mean[1], mean[2]},
+		"non_white":   nonWhite,
+		"band_top":    top,
+		"band_left":   left,
+		"band_right":  right,
 		"band_bottom": bottom,
-		"note":       "numeric evidence fingerprint (V1: no image files)",
+		"note":        "numeric evidence fingerprint (V1: no image files)",
 	}
 	raw, err := json.MarshalIndent(ev, "", "  ")
 	if err != nil {

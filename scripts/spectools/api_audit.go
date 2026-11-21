@@ -160,6 +160,9 @@ func funcConsumed(implFiles []string, comp, name string) (string, string) {
 	return "implemented", evidence
 }
 
+// structFieldRe matches "Struct.Field" kit annotations (通用结构字段面).
+var structFieldRe = regexp.MustCompile(`^[A-Z][A-Za-z0-9]*\.[A-Za-z]`)
+
 func cmdAPIAudit(args []string) int {
 	var comp, specPath string
 	i := 0
@@ -248,6 +251,29 @@ func cmdAPIAudit(args []string) int {
 	}
 	fset := token.NewFileSet()
 	pf, _ := parser.ParseFile(fset, propsPath, propsSrc, 0)
+	// allStructs: props 文件全部导出 struct（组件家族多 Props：Tag/
+	// CheckableTag/CheckableTagGroup/CheckableTagOption 等，2026-11-22 泛化）。
+	allStructs := map[string][]string{}
+	ast.Inspect(pf, func(n ast.Node) bool {
+		ts, ok := n.(*ast.TypeSpec)
+		if !ok || !ts.Name.IsExported() {
+			return true
+		}
+		st, ok := ts.Type.(*ast.StructType)
+		if !ok {
+			return true
+		}
+		var names []string
+		for _, fl := range st.Fields.List {
+			for _, id := range fl.Names {
+				if id.IsExported() {
+					names = append(names, id.Name)
+				}
+			}
+		}
+		allStructs[ts.Name.Name] = names
+		return true
+	})
 	configFields := map[string][]string{} // 属性访问名 → 字段（嵌套 config）
 	ast.Inspect(pf, func(n ast.Node) bool {
 		ts, ok := n.(*ast.TypeSpec)
@@ -333,9 +359,26 @@ func cmdAPIAudit(args []string) int {
 			consumed, ev := consumedGrep(implFiles, field)
 			r.State = tri(consumed)
 			r.Evidence = ev
-		case strings.Contains(kit, "Props."):
-			// 提取首段字段名："Props.Children(...)" → Children；"Props.Copyable.text" → Copyable.text 子字段
-			seg := kit[strings.Index(kit, "Props.")+len("Props."):]
+		case structFieldRe.MatchString(kit):
+			// Struct.Field 通用面："Props.X"=主 Props 别名；"CheckableTagProps.X"/
+			// "CheckableTagOption.X"=props 文件任意导出 struct（组件家族）。
+			dot := strings.Index(kit, ".")
+			structName := kit[:dot]
+			fields := mainFields
+			if structName != "Props" {
+				var okS bool
+				fields, okS = allStructs[structName]
+				if !okS {
+					r.State = "unknown-field"
+					r.Note = "struct " + structName + " 不在 props 文件"
+					break
+				}
+			}
+			fieldByLowerS := map[string]string{}
+			for _, f := range fields {
+				fieldByLowerS[lower(f)] = f
+			}
+			seg := kit[dot+1:]
 			seg = strings.FieldsFunc(seg, func(r rune) bool { return r == '(' || r == ' ' || r == '/' || r == ',' })[0]
 			parts := strings.Split(seg, ".")
 			field := parts[0]
@@ -356,9 +399,9 @@ func cmdAPIAudit(args []string) int {
 					break
 				}
 			}
-			if _, ok := fieldByLower[lower(field)]; !ok {
+			if _, ok := fieldByLowerS[lower(field)]; !ok {
 				r.State = "unknown-field"
-				r.Note = "标注字段 " + field + " 不在 " + main
+				r.Note = "标注字段 " + field + " 不在 " + structName
 			} else {
 				consumed, ev := consumedGrep(implFiles, field)
 				r.State = tri(consumed)

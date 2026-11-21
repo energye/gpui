@@ -1,0 +1,2457 @@
+{
+  "specVersion": 2,
+  "component": "tag",
+  "behaviorPrefix": "TAG",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/tag/index.zh-CN.md#api（Tag/CheckableTag/CheckableTagGroup 三表）",
+      "style": "components/tag/style/index.ts + presetCmp.ts + statusCmp.ts + hooks/useColor.ts",
+      "demos": [
+        "animation",
+        "basic",
+        "checkable",
+        "colorful",
+        "component-token",
+        "control",
+        "customize",
+        "disabled",
+        "draggable",
+        "icon",
+        "status",
+        "style-class"
+      ],
+      "semantic": "components/tag/demo/_semantic.tsx（root/icon/content/close）",
+      "tests": "components/tag/__tests__（7 文件 56 例）"
+    }
+  },
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "false",
+      "since": "4.4.0",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "自定义关闭按钮。5.7.0：设置为 `null` 或 `false` 时隐藏关闭按钮",
+      "kit": "TagProps.CloseIcon"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "`variant=\"solid\"` 时为 `default`",
+      "since": "`solid` 默认颜色: 6.4.0",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "标签色",
+      "kit": "TagProps.Color"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "since": "6.0.0",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "是否禁用标签",
+      "kit": "TagProps.Disabled"
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "点击跳转的地址，指定此属性`tag`组件会渲染成 `<a>` 标签",
+      "kit": "TagProps.Href",
+      "note": "桌面 OnLinkClick 回调等价（DIFF-004）"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "设置图标",
+      "kit": "TagProps.Icon"
+    },
+    {
+      "name": "onClose",
+      "type": "(e: React.MouseEvent<HTMLElement, MouseEvent>) => void",
+      "default": "-",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "关闭时的回调（可通过 `e.preventDefault()` 来阻止默认行为）",
+      "kit": "TagProps.OnClose"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "相当于 a 标签的 target 属性，href 存在时生效",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "variant",
+      "type": "`'filled' | 'solid' | 'outlined'`",
+      "default": "`'filled'`",
+      "since": "6.0.0",
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "标签变体",
+      "kit": "TagProps.Variant"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "true",
+      "since": "-",
+      "deprecated": true,
+      "table": "Tag",
+      "parent": "tag",
+      "desc": "是否带边框，请使用 `variant=\"filled\"` 替代",
+      "kit": "TagProps.Bordered"
+    },
+    {
+      "name": "checked",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tag.CheckableTag",
+      "parent": "tag.checkabletag",
+      "desc": "设置标签的选中状态",
+      "kit": "CheckableTagProps.Checked"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "5.27.0",
+      "table": "Tag.CheckableTag",
+      "parent": "tag.checkabletag",
+      "desc": "设置图标",
+      "kit": "TagProps.Icon"
+    },
+    {
+      "name": "onChange",
+      "type": "(checked) => void",
+      "default": "-",
+      "table": "Tag.CheckableTag",
+      "parent": "tag.checkabletag",
+      "desc": "点击标签时触发的回调",
+      "kit": "CheckableTagProps.OnChange"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-group), string> | (info: { props }) => Record<[SemanticDOM](#semantic-group), string>",
+      "default": "-",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "defaultValue",
+      "type": "`string | number | Array<string | number> | null`",
+      "default": "-",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "初始选中值",
+      "kit": "CheckableTagGroupProps.DefaultValue"
+    },
+    {
+      "name": "disabled",
+      "type": "`boolean`",
+      "default": "-",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "禁用选中",
+      "kit": "TagProps.Disabled"
+    },
+    {
+      "name": "multiple",
+      "type": "`boolean`",
+      "default": "-",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "多选模式",
+      "kit": "CheckableTagGroupProps.Multiple"
+    },
+    {
+      "name": "options",
+      "type": "`Array<{ className?: string; label: ReactNode; style?: CSSProperties; value: string | number } | string | number>`",
+      "default": "-",
+      "since": "`className` 和 `style`: 6.4.0",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "选项列表。对象类型的选项支持为每一项单独设置 `className` 和 `style`",
+      "kit": "CheckableTagGroupProps.Options"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-group), CSSProperties> | (info: { props }) => Record<[SemanticDOM](#semantic-group), CSSProperties>",
+      "default": "-",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "value",
+      "type": "`string | number | Array<string | number> | null`",
+      "default": "-",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "选中值",
+      "kit": "CheckableTagGroupProps.Value"
+    },
+    {
+      "name": "onChange",
+      "type": "`(value: string | number | Array<string | number> | null) => void`",
+      "default": "-",
+      "table": "Tag.CheckableTagGroup",
+      "parent": "tag.checkabletaggroup",
+      "desc": "点击标签时触发的回调",
+      "kit": "CheckableTagProps.OnChange"
+    },
+    {
+      "name": "closable",
+      "type": "boolean | {closeIcon, aria-label}",
+      "default": "false",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[Tag 文档扩展] 可关闭（basic demo 真源）",
+      "kit": "TagProps.Closable"
+    },
+    {
+      "name": "onClick",
+      "type": "(e) => void",
+      "default": "-",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[CheckableTag 文档扩展] 点击回调（源码真源）",
+      "kit": "CheckableTagProps.OnChange"
+    },
+    {
+      "name": "onKeyDown",
+      "type": "(e) => void",
+      "default": "-",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[CheckableTag 文档扩展] 键盘 Space 切换（源码真源）",
+      "kit": "CheckableTagProps.OnChange"
+    },
+    {
+      "name": "option.value",
+      "type": "string | number",
+      "default": "-",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[Group options 子字段] 选项值",
+      "kit": "CheckableTagOption.Value"
+    },
+    {
+      "name": "option.label",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[Group options 子字段] 选项文案",
+      "kit": "CheckableTagOption.Label"
+    },
+    {
+      "name": "option.disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[Group options 子字段] 选项禁用",
+      "kit": "CheckableTagOption.Disabled"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "icon",
+    "content",
+    "close"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "_semantic_group",
+      "file": "demo/_semantic_group.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "animation",
+      "file": "demo/animation.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "checkable",
+      "file": "demo/checkable.tsx",
+      "has_md": true
+    },
+    {
+      "id": "colorful",
+      "file": "demo/colorful.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "control",
+      "file": "demo/control.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customize",
+      "file": "demo/customize.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "draggable",
+      "file": "demo/draggable.tsx",
+      "has_md": true
+    },
+    {
+      "id": "icon",
+      "file": "demo/icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "status",
+      "file": "demo/status.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "defaultBg",
+          "value": "new FastColor(token.colorFillTertiary)"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-solid",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "'transparent'"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextLightSolid"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.colorBgSolid"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-solid.ant-tag-default",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.solidTextColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "height",
+          "value": "'auto'"
+        },
+        {
+          "key": "paddingInline",
+          "value": ""
+        },
+        {
+          "key": "fontSize",
+          "value": "token.tagFontSize"
+        },
+        {
+          "key": "lineHeight",
+          "value": "token.tagLineHeight"
+        },
+        {
+          "key": "whiteSpace",
+          "value": "'nowrap'"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.defaultBg"
+        },
+        {
+          "key": "border",
+          "value": "`${unit(token.lineWidth)} ${token.lineType} ${token.colorBorder}`"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusSM"
+        },
+        {
+          "key": "opacity",
+          "value": "1"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${token.motionDurationMid}`"
+        },
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        },
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "color",
+          "value": "token.defaultColor"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)"
+      ]
+    },
+    {
+      "selector": ".ant-tag .ant-tag-close-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "iconMarginInline"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.tagIconSize"
+        },
+        {
+          "key": "color",
+          "value": "token.colorIcon"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${token.motionDurationMid}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag .ant-tag-close-icon:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextHeading"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag > ${token.iconCls} + span, > span + ${token.iconCls}, > svg + span, > span + svg",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "paddingInline"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag > svg",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "verticalAlign",
+          "value": "'middle'"
+        },
+        {
+          "key": "marginBlockEnd",
+          "value": "'0.2em'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag a",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.defaultColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag a:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.defaultColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-checkable",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "'transparent'"
+        },
+        {
+          "key": "borderColor",
+          "value": "'transparent'"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-checkable-checked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextLightSolid"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-checkable-checked:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token.colorPrimaryHover"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-checkable-disabled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-checkable-disabled.ant-tag-checkable-checked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.colorBgContainerDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-checkable-disabled:active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token.colorBgContainerDisabled"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-checkable-disabled:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token.colorBgContainerDisabled"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-checkable-disabled:not(.ant-tag-checkable-checked)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-checkable-disabled:not(.ant-tag-checkable-checked):hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "'transparent'"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-checkable-group",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexWrap",
+          "value": "'wrap'"
+        },
+        {
+          "key": "gap",
+          "value": "token.paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-checkable:active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextLightSolid"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.colorPrimaryActive"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-checkable:not(.ant-tag-checkable-checked):hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorPrimary"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.colorFillSecondary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-disabled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.colorBgContainerDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-disabled .ant-tag-close-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-disabled .ant-tag-close-icon:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-disabled a",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        },
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-disabled a&:active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-disabled a&:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-disabled a:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-disabled.ant-tag-outlined",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "token.colorBorderDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-disabled.ant-tag-solid, &.ant-tag-filled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-disabled.ant-tag-solid, &.ant-tag-filled .ant-tag-close-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-filled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "'transparent'"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.tagBorderlessBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag-hidden",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tag.ant-tag-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}${token.componentCls}-${status}:not(${token.componentCls}-disabled)${token.componentCls}-filled",
+      "file": "statusCmp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token[`color${capitalizedCssVariableType}Bg`]"
+        },
+        {
+          "key": "color",
+          "value": "token[`color${cssVariableType}`]"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}${token.componentCls}-${status}:not(${token.componentCls}-disabled)${token.componentCls}-outlined",
+      "file": "statusCmp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token[`color${capitalizedCssVariableType}Bg`]"
+        },
+        {
+          "key": "borderColor",
+          "value": "token[`color${capitalizedCssVariableType}Border`]"
+        },
+        {
+          "key": "color",
+          "value": "token[`color${cssVariableType}`]"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}${token.componentCls}-${status}:not(${token.componentCls}-disabled)${token.componentCls}-solid",
+      "file": "statusCmp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token[`color${cssVariableType}`]"
+        },
+        {
+          "key": "borderColor",
+          "value": "token[`color${cssVariableType}`]"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "defaultBg",
+      "type": "string",
+      "desc": "Default background color",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "defaultColor",
+      "type": "string",
+      "desc": "Default text color",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "solidTextColor",
+      "type": "string",
+      "desc": "Default text color for solid tag.",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "tagFontSize",
+      "type": "number",
+      "src": "TagToken"
+    },
+    {
+      "name": "tagLineHeight",
+      "type": "React.CSSProperties['lineHeight']",
+      "src": "TagToken"
+    },
+    {
+      "name": "tagIconSize",
+      "type": "number | string",
+      "src": "TagToken"
+    },
+    {
+      "name": "tagPaddingHorizontal",
+      "type": "number",
+      "src": "TagToken"
+    },
+    {
+      "name": "tagBorderlessBg",
+      "type": "string",
+      "src": "TagToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "defaultBg",
+      "value": "colorFillTertiary.onBackground(colorBgContainer)"
+    },
+    {
+      "key": "defaultColor",
+      "value": "colorText"
+    },
+    {
+      "key": "solidTextColor",
+      "value": "isBright(colorBgSolid) ? '#000' : '#fff'"
+    },
+    {
+      "key": "tagFontSize",
+      "value": "fontSizeSM"
+    },
+    {
+      "key": "tagLineHeight",
+      "value": "lineHeightSM × tagFontSize"
+    },
+    {
+      "key": "tagIconSize",
+      "value": "fontSizeIcon - 2×lineWidth"
+    },
+    {
+      "key": "tagPaddingHorizontal",
+      "value": "8"
+    },
+    {
+      "key": "tagBorderlessBg",
+      "value": "defaultBg"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [
+    "genTagStatusStyle",
+    "genTagStatusStyle",
+    "genTagStatusStyle",
+    "genTagStatusStyle"
+  ],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.tsx",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should be closable",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not be closed when prevent default",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should prevent navigation when closing a link tag",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "show close button by closeIcon",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should trigger onClick on Tag",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should trigger onClick on Tag.CheckableTag",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not trigger onClick when click close icon",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should only render icon when no children",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not trigger onClick when disabled",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not trigger onClose when disabled",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should prevent children's event when disabled",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render correctly when disabled",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not trigger onClose and onClick when click closeIcon and disabled",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support onChange",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should have checkbox aria attributes",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should trigger onChange by Space key",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not trigger onChange when key event is prevented",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support ref",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render icon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render custom icon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "not render icon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not trigger onChange when disabled",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render correctly for disabled CheckableTag",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should handle context disabled state",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should onClick is undefined",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support aria-* in closable",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should close by %s key",
+      "expects": 5,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not close when closeIcon key event is prevented",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should apply classNames and styles correctly",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should handle invalid icon gracefully",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should have variant className",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "solid variant should provide default color",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "ConfigProvider tag variant should provide default color",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "non-solid variant should not provide default color",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "legacy color inverse",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should check single tag in group",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should check multiple tag in group",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should apply option className and style in single mode",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should apply option className and style in multiple mode",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should allow option style to override group item styles",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should still support primitive options in multiple mode",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "id",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "dark theme default",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "legacy bordered={false}",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not override aria-label in custom closeIcon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support classNames and styles as objects",
+      "expects": 11,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "support classNames and styles as objects",
+      "expects": 13,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "support classNames and styles as functions",
+      "expects": 13,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "checkableTagGroup support classNames and styles as objects",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "checkableTagGroup support classNames and styles as functions",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "checkableTagGroup should follow root style priority",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "close button",
+      "assert": "close 热区 role=button + aria-label（官方 tabIndex/Enter/Space 桌面键盘通道待完善）"
+    },
+    {
+      "item": "checkable",
+      "assert": "CheckableTag Focusable=true（Space 切换源码语义）"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "classNames",
+      "official": "语义结构 CSS 类名钩子",
+      "kit": "字段不入面（C11 web 专属；样式经 TagStyles 类型化直出）",
+      "why": "C11 裁决 2026-11-21"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "styles",
+      "official": "语义结构 CSSProperties map",
+      "kit": "TagStyles 类型化等价（RootBg/RootBorderColor/RootRadius/IconColor/ContentColor/CloseColor）",
+      "why": "C11 语义等价"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "target",
+      "official": "<a> target 属性",
+      "kit": "桌面无导航语义（href 以 OnLinkClick 回调等价）",
+      "why": "C11 平台边界"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "href 导航",
+      "official": "<a href> 浏览器导航",
+      "kit": "TagProps.Href 标记链接态 + OnLinkClick 回调（桌面无导航）",
+      "why": "平台边界（Button.href 同口径）"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "退出动画 width 折叠",
+      "official": "exit opacity→0 width→0 scale→0（0.2s）",
+      "kit": "opacity→0 + scale→0（transform 层 paint-only；width 折叠≈scale 视觉等价）",
+      "why": "桌面 transform 语义"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "variant(filled/solid/outlined) × color(default/11预设/4状态/自定义) × disabled × closable × checkable(checked/hover/pressed/disabled) × theme(light/dark/compact)；官方 demo 全集=验收组合集",
+    "geometry": {
+      "tag": "fontSize=fontSizeSM 12 / lineHeight=lineHeightSM×12=20px / paddingInline=8-lineWidth=7 / iconSize=fontSizeIcon-2=10 / radius=borderRadiusSM 4 / closeMargin=paddingXXS-1=3",
+      "group": "gap=paddingXS 8（flex wrap 待引擎能力，窗按行摆盘）"
+    },
+    "interactionRules": "Tag 本体非交互（link 除外）；close 热区独立 region（A1 分流）→ onClose preventDefault 链 → 退出动画 → hidden；CheckableTag 完全受控 click→OnChange(!checked) + Space；Group 单选可取消/多选 toggle × 受控/非受控",
+    "demoCoverage": "11/12 official demo（draggable 依赖拖拽排序能力未建=C12 挂账不入窗；_semantic×2 不入窗；control/animation 的 Input 添加部分待 F3 回填，关闭/动画真实可交互）",
+    "fixtures": "94 tag + 7 checkable + 3 group（12 选项锚）见 examples/kit/tag/main.go tagFixtures/chkFixtures（单源表，漂移守卫）",
+    "gaps": [
+      "拖拽排序（draggable demo）依赖拖拽能力未建（C12 待回填）",
+      "动态添加 Input 部分待 F3",
+      "ConfigProvider token 注入待 F6（Styles 等价演示）",
+      "Group flex wrap 待引擎能力",
+      "RTL 独立轮"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1：mount≤50ms / 首帧≤50ms / 稳态帧≤2ms / 失效重绘≤16ms / 批量≥100",
+      "measured": {
+        "mount_全页": "avg 6.8ms / max 9.8ms ✓（≤50ms；94 tag+7 checkable+3 group）",
+        "mount_100实例批量": "avg 2.5ms ✓（亚线性，无 O(n) 每帧全局成本）",
+        "组件失效重绘": "单实例上界 avg 0.057ms / max 0.09ms ✓（≤16ms）",
+        "稳态帧": "静态 retained 0 帧 ✓；processing spin 常驻动画由 G-17 逐帧差证真跑"
+      }
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "多彩标签",
+        "预设状态的标签",
+        "图标按钮",
+        "可选择标签",
+        "动态添加和删除",
+        "禁用标签",
+        "自定义关闭按钮",
+        "添加动画",
+        "组件 Token",
+        "自定义语义结构的样式和类",
+        "功能 API 表"
+      ],
+      "apiRows": 23,
+      "minElements": 120
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在+主形态几何",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "tag",
+                "min": 94
+              },
+              {
+                "kind": "geometry",
+                "anchor": "tag",
+                "index": 0,
+                "size_min": 1.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "TAG-b1 默认几何真值",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tag#0.font_size",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#0.line_height_px",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#0.padding_inline",
+                "expect": 7
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#0.radius",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#0.bg",
+                "expect": "#f5f5f5",
+                "note": "defaultBg=colorFillTertiary.onBackground(colorBgContainer)"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#0.show_border",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#0.variant",
+                "expect": "filled"
+              }
+            ]
+          },
+          {
+            "name": "TAG-b2 link 回调（真窗）",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "tag#1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:demo.link_count",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "TAG-b3 preventDefault 保持打开（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tag#2"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "close#2",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "tag#2",
+                "size_min": 1.0,
+                "note": "preventDefault→不关闭"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:demo.close_count",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "TAG-b4 关闭移除（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tag#3"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "close#3",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:demo.closed.basic-tag2",
+                "expect": true
+              },
+              {
+                "kind": "absent",
+                "anchor": "tag#3",
+                "note": "退出动画后 hidden=display none"
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止窗零逐帧差（真窗静态区）",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "tag#0",
+                "max_delta": 0,
+                "note": "静态 tag 区零差（spin 在状态卡另案）"
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮注入往返（真窗）",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色 token 跟随",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tag#0.text",
+                "expect": "token:colorText"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#75.bg",
+                "expect": "token:colorBgContainerDisabled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:chk#4.bg",
+                "expect": "token:colorPrimary",
+                "note": "checked 暗色主色"
+              }
+            ]
+          },
+          {
+            "name": "G-08 紧凑 token 跟随",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tag#0.font_size",
+                "expect": 10,
+                "note": "紧凑 fontSizeSM=10"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#0.line_height_px",
+                "expect": 18,
+                "note": "紧凑 lineHeightSM(10)=1.8 ×10=18px"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "多彩标签",
+        "cases": [
+          {
+            "name": "TAG-c1 预设色三变体（blue 黄金值）",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tag#14.bg",
+                "expect": "#e6f4ff",
+                "note": "blue filled=pal[0]"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#14.text",
+                "expect": "#0958d9",
+                "note": "text=pal[6]"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#25.bg",
+                "expect": "#1677ff",
+                "note": "blue solid=pal[5]"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#25.text",
+                "expect": "#ffffff"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#36.border",
+                "expect": "#91caff",
+                "note": "blue outlined border=pal[2]"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#36.show_border",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "TAG-c2 自定义色（useColor hsl.l=0.95）",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tag#39.color_kind",
+                "expect": "custom"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#39.text",
+                "expect": "#ff5500"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#43.bg",
+                "expect": "#ff5500",
+                "note": "custom solid=原色底"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#47.border",
+                "expect": "#ff5500",
+                "note": "custom outlined=原色框"
+              }
+            ]
+          },
+          {
+            "name": "TAG-c3 变体边框矩阵",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tag#6.show_border",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#17.show_border",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#28.show_border",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "TAG-c4 自定义色底像素（真窗）",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "tag#39",
+                "color": "#ffeee6",
+                "min_ratio": 0.3,
+                "tolerance": 12,
+                "note": "#f50 HSL l=0.95 底（修绿轮实测校准）"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "预设状态的标签",
+        "cases": [
+          {
+            "name": "TAG-s1 状态色 token 跟随",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tag#51.bg",
+                "expect": "token:colorSuccessBg"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#51.text",
+                "expect": "token:colorSuccess"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#52.bg",
+                "expect": "token:colorInfoBg",
+                "note": "processing→Info"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#59.bg",
+                "expect": "token:colorError",
+                "note": "error solid"
+              }
+            ]
+          },
+          {
+            "name": "G-17 processing spin 逐帧差（真窗）",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:40"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "tag#52",
+                "min_delta": 0.3,
+                "note": "SyncOutlined spin 1s/圈"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "图标按钮",
+        "cases": [
+          {
+            "name": "TAG-i1 品牌图标自定义色",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tag#66.color_kind",
+                "expect": "custom"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#66.text",
+                "expect": "#55acee"
+              }
+            ]
+          },
+          {
+            "name": "TAG-i2 checkable 图标切换（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "chk#1"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "chk#1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:chk#1.checked",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "可选择标签",
+        "cases": [
+          {
+            "name": "TAG-k0 group 初值 facts",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:gopt-single#1.checked",
+                "expect": true,
+                "note": "Books 单选初值"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gopt-multi#0.checked",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gopt-multi#2.checked",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gopt-multi#1.checked",
+                "expect": false
+              }
+            ]
+          },
+          {
+            "name": "TAG-k1 完全受控切换（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "chk#4"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "chk#4",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:chk#4.checked",
+                "expect": false,
+                "note": "Yes checked→OnChange(false)→宿主翻指针"
+              }
+            ]
+          },
+          {
+            "name": "TAG-k2 单选迁移（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "group-single"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "gopt-single#2",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:gopt-single#2.checked",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gopt-single#1.checked",
+                "expect": false
+              }
+            ]
+          },
+          {
+            "name": "TAG-k3 单选点击已选取消（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "group-single"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "gopt-single#2",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:gopt-single#2.checked",
+                "expect": false,
+                "note": "单选点击已选中→null"
+              }
+            ]
+          },
+          {
+            "name": "TAG-k4 多选 toggle（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "group-multi"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "gopt-multi#3",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:gopt-multi#3.checked",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gopt-multi#0.checked",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "动态添加和删除",
+        "cases": [
+          {
+            "name": "TAG-ctrl 关闭移除（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tag#73"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "close#73",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
+            "then": [
+              {
+                "kind": "absent",
+                "anchor": "tag#73"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:demo.closed.control-tag2",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用标签",
+        "cases": [
+          {
+            "name": "TAG-d1 禁用 token 跟随",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tag#75.disabled",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#75.text",
+                "expect": "token:colorTextDisabled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#75.bg",
+                "expect": "token:colorBgContainerDisabled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#80.text",
+                "expect": "token:colorTextDisabled",
+                "note": "solid disabled"
+              }
+            ]
+          },
+          {
+            "name": "TAG-d2 禁用 close noOp（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tag#79"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "close#79",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "tag#79",
+                "size_min": 1.0,
+                "note": "禁用不关闭"
+              },
+              {
+                "kind": "colorDelta",
+                "anchor": "tag#79",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "TAG-d3 禁用 checkable noOp（真窗）",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "chk#5",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:chk#5.checked",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义关闭按钮",
+        "cases": [
+          {
+            "name": "TAG-cu 文本 closeIcon 关闭（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tag#81"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "close#81",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
+            "then": [
+              {
+                "kind": "absent",
+                "anchor": "tag#81"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:demo.closed.customize-text",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "添加动画",
+        "cases": [
+          {
+            "name": "TAG-a1 退出动画逐帧差（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tag#83"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "close#83",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "tag#83",
+                "min_delta": 0.3,
+                "note": "exit opacity/scale 0.2s（DIFF-005）"
+              }
+            ]
+          },
+          {
+            "name": "TAG-a2 动画后移除（真窗）",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "ms:300"
+              }
+            ],
+            "then": [
+              {
+                "kind": "absent",
+                "anchor": "tag#83"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:demo.closed.anim-tag1",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "组件 Token",
+        "cases": [
+          {
+            "name": "TAG-ct Styles 覆盖",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tag#86.bg",
+                "expect": "#f9f0ff"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#86.text",
+                "expect": "#4b34d3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义语义结构的样式和类",
+        "cases": [
+          {
+            "name": "TAG-sc 语义 styles",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tag#90.bg",
+                "expect": "#e6f7ff"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#91.icon_color",
+                "expect": "#52c41a"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tag#92.text",
+                "expect": "#262626"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "G-API 表行数+逐名",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "closeIcon"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "color"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "disabled"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "href"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "icon"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "onClose"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "variant"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "bordered"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "closable"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "checked"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "onChange"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "onClick"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "onKeyDown"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "defaultValue"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "multiple"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "options"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "value"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "option.value"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "option.label"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "option.disabled"
+              }
+            ]
+          },
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "exemptions": []
+  },
+  "notes": {
+    "p1": [
+      "远程资源加载（桌面离线）"
+    ],
+    "skip": [
+      "G-03/G-04 Tag 本体 hover/按压：官方 Tag 非交互（link/close 另案）",
+      "G-06 键盘聚焦：CheckableTag Focusable 已建，键盘 Space 用例待键盘注入通道完善",
+      "G-16 resize：uitest 无 resize 操作集（独立轮）"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/tag_props.go",
+      "ui/kit/tag_theme.go",
+      "ui/kit/tag_render.go",
+      "ui/kit/tag_state.go",
+      "ui/kit/tag_widget.go"
+    ],
+    "window": "tag",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/tag/testdata/spec_golden/tag_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（-fp baseline/check +主题分文件；零位图零签字）"
+  }
+}

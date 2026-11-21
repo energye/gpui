@@ -211,6 +211,16 @@ func (w scrollViewWidget) renderWithChild(ctx BuildContext, child rendering.Rend
 	return vp
 }
 
+// updateRenderChild keeps the viewport (and its scroll offset + registered
+// Scrollable) across descendant rebuilds; only the content child is swapped.
+func (w scrollViewWidget) updateRenderChild(ctx BuildContext, ro rendering.RenderObject, child rendering.RenderObject) rendering.RenderObject {
+	if vp, ok := ro.(*rendering.RenderViewport); ok {
+		vp.SetContent(child)
+		return vp
+	}
+	return w.renderWithChild(ctx, child)
+}
+
 // ---- DecoratedBox / CustomPaint ----
 
 type decoratedBoxWidget struct {

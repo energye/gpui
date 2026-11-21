@@ -109,6 +109,16 @@ type singleChildRenderWidget interface {
 	renderWithChild(ctx BuildContext, child rendering.RenderObject) rendering.RenderObject
 }
 
+// renderChildUpdater is an optional singleChildRenderWidget face: ancestor
+// refreshRender (elementTree.Flush 上行重收集) calls it instead of
+// renderWithChild so persistent render objects (ScrollView viewport) survive
+// descendant rebuilds with their state (scroll offset) intact — Flutter
+// Scrollable 持久化语义。旧路径每次 refresh 新建 viewport→scroll 归零+旧
+// Scrollable 泄漏（tag close 重建后命中失同步根因，2026-11-22 探针定位）。
+type renderChildUpdater interface {
+	updateRenderChild(ctx BuildContext, ro rendering.RenderObject, child rendering.RenderObject) rendering.RenderObject
+}
+
 // multiChildRenderWidget is a built-in container that wraps many children.
 type multiChildRenderWidget interface {
 	Widget

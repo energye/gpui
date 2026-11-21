@@ -347,8 +347,8 @@ func (w *Window) pageScrollable() *rendering.Scrollable {
 	var best *rendering.Scrollable
 	bestArea := 0.0
 	for _, s := range w.scrollables {
-		if s == nil || s.Viewport == nil {
-			continue
+		if s == nil || s.Viewport == nil || s.Viewport.Parent() == nil {
+			continue // detached viewport（历史重建泄漏）不参与页面滚动判定
 		}
 		sz := s.Viewport.Size()
 		area := sz.Width * sz.Height
@@ -465,6 +465,32 @@ func (w *Window) Content() Widget {
 }
 
 // Invalidate requests the next frame.
+// Rebuild re-runs the page widget tree so host-controlled state flips flow
+// fresh props into controlled components（受控组件宿主控制动词：宿主翻指针
+// 后调此刷新 props 流；UI 线程调用，Flutter 宿主 setState 等价）。
+func (w *Window) Rebuild() {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	if w.closed || w.flushing || w.tree == nil || w.widget == nil {
+		w.mu.Unlock()
+		return
+	}
+	w.flushing = true
+	page := w.widget
+	w.mu.Unlock()
+	w.tree.SetRoot(page)
+	w.tree.Flush()
+	w.syncContent()
+	w.mu.Lock()
+	w.flushing = false
+	w.mu.Unlock()
+	if w.aw != nil && !w.aw.Closed() {
+		w.aw.Invalidate()
+	}
+}
+
 func (w *Window) Invalidate() {
 	if w != nil && w.aw != nil {
 		w.aw.Invalidate()
