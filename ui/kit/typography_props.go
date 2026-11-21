@@ -141,11 +141,6 @@ type TypographyProps struct {
 	OnClick func()
 	// AriaLabel overrides the accessible name.
 	AriaLabel string
-
-	// ClassNames/Styles are the escape hatches; merged at the same tier
-	// as the component theme, never replacing the token structure.
-	ClassNames map[string]string
-	Styles     map[string]string
 }
 
 // DefaultTypographyProps returns the antd defaults: Text form, level 1,

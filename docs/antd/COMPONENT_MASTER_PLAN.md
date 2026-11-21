@@ -127,8 +127,10 @@ scripts/spectools coverage                          # spec↔官方完整形态�
 scripts/spectools regression                        # 全窗聚合回归(建成后)
 ```
 
-过渡期:`-auto-only` 旧门禁逐窗原子替换为 `--audit`(迁移一个切一个,
-台账记车道,不在单窗内留双轨)。
+无过渡期（2026-11-21 裁决）：旧验收制（`-auto-only` 门禁、PNG/Golden 基线、
+探针/墨量验收）**已废止**，历史实现组件一律按 v2 重认证（重认证 = spec v2 三块 +
+双车道 `--audit`/`-spec-auto` + api-audit 三态对账）；重认证前 = 未验收状态，
+旧门禁绿不构成任何验收证据。
 
 ---
 
@@ -141,7 +143,7 @@ scripts/spectools regression                        # 全窗聚合回归(建成�
 1. **跑法**:`spectools regression` 全量(headless 车道全窗 spec-auto;
    真窗车道走隔离环境 `GPUI_REGRESSION_ISOLATED=1`,桌面红线)——
    每个 v2 已认证组件的 `--audit` failed=0 + `-spec-auto` 全绿;
-   旧制窗在 v2 重认证前以 spec-auto 为准(Golden 已按 V1 退役);
+   v2 重认证未完成的组件按未验收记账(旧验收已废止,不构成证据);
 2. **判定**:任一组件的任一断言/格变红 = 底层改动打回(或修底层,
    或在该组件 spec `differences` 里声明为官方对齐的有意变更)——
    滚动位移帧由视口 clip 层 FullAreaDamage 发全区域 damage(露出区不漏);
@@ -204,7 +206,7 @@ button         ✗(未建)
 
 ## 9. 现有体系迁移路径
 
-- 存量真窗**双车道渐进迁移**(`spectools regression` 记车道):headless 车道(`-spec-auto`)全量即跑;真窗车道(`-auto-only`)逐窗原子替换为 `--audit`(迁移一个切一个,不在单窗内留双轨)
+- 存量组件**一律 v2 重认证**（2026-11-21 裁决，无过渡期）：旧验收制废止；重认证 = spec v2 三块 + 双车道 + api-audit 三态对账（C10），重认证前未验收
 - v1 spec(三试点)按用例块重做进 v2;`ICO-xx`/`DIV-xx` 旧用例表随重做并入用例块(保留 ID 可追溯)
 - `PROGRESS.md` 组件行备注追加 spec 指针(`spec: examples/kit/<comp>/spec.json`)
 - F0 地基/八大件的既有验收不重跑,重认证走 `--audit` 通道(DEV_MODE §13)

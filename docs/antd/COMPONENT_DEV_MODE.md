@@ -130,7 +130,7 @@
 ## 5. 组件 spec（spec.json v2，每组件一份验收规格）
 
 > 立项时建、实现中维护、轮次结束时如实。**位置不变：`examples/kit/<name>/spec.json`**，与窗/基线/需求文档四位一体。
-> v2 = 三块：**六源镜像块**（对账官方完整形态，双向）+ **对标卡块** + **用例块**（§6 模型）。v1 的 assertions[]/variants/matrix/behavior[] 形态随试点重做退役，不留双轨。
+> v2 = 三块：**六源镜像块**（对账官方完整形态，双向）+ **对标卡块** + **用例块**（§6 模型）。v1 的 assertions[]/variants/matrix/behavior[] 形态与旧验收制（`-auto-only` 门禁、PNG/Golden 基线、探针/墨量验收）**已废止删除，全仓只存 v2 一套标准**（2026-11-21 裁决：不留过渡期、不留双轨）——历史实现的组件一律按 v2 重认证，重认证前 = **未验收状态**（旧门禁绿不构成任何验收证据）。
 
 ### 5.1 11 字段模板（对标卡块+用例块的人类层）
 
@@ -272,7 +272,8 @@ click（按下→按住帧→抬起，与真实点击同构）/ typeText / key /
 | CSS 值层 | node 执行组件 style 函数 → 每类名计算后 CSS | ResolveXxx 值 | 断言值↔官方计算值逐条 diff（**问题一"spec 正确性"的机器保证**） |
 | 结构层 | __snapshots__/demo.test.ts.snap → 官方渲染 DOM 树+className 序列 | 我方节点树转同构描述 | 逐节点 diff（层级/类名语义/顺序——结构 1:1，像素前发现错误） |
 | 布局层 | 无头浏览器渲染官方 demo → getBoundingClientRect 逐元素 | TrackedRects 矩形表 | 逐元素 rect diff（布局 1:1） |
-| 视觉指纹层 | 无头浏览器截图 → 分区色值网格+墨迹占比 | 真窗帧同提取器 | 数值 diff（**替代 PNG 截图基线**——跨引擎字体/抗锯齿不可逐像素比，指纹是唯一正确的跨引擎对比） |
+| 视觉指纹层 | 官方侧无像素（视觉真值=CSS 计算值层，见上） | 真窗帧帧缓冲读回→提取器→数字 | 我方回归基线自我 diff（跨引擎字体/抗锯齿不可逐像素比） |
+| API 实现面层 | official.json api 逐行 | kit props 字段+消费链（grep 实证） | **三态逐行对账**（`spectools api-audit`）：implemented（有字段有消费链）/ diff（语义等价或缺口，必须挂 DIFF-x）/ absent（无字段）；**props-shell（有字段无消费链）不许进 diff、直接红——假面≠语义等价**（2026-11-21 typography OnClick/OnEllipsis/ClassNames/Styles 四空壳实测入规） |
 
 配套工具（阶段 2 工单）：
 1. `spectools styletruth`：node 执行 antd style/seed → token/CSS 计算值 JSON（token 黄金值测试基准自动生成）
@@ -280,6 +281,7 @@ click（按下→按住帧→抬起，与真实点击同构）/ typeText / key /
 3. `uitest/browserbase`：无头浏览器（playwright）渲染 antd demo → 逐 demo 指纹基线自动生成
 4. `spectools typegen`：antd .d.ts → Props 字段核对清单（API 面 1:1 由类型系统保证）
 5. `uitest/seqgen`：官方测试 fireEvent 序列 → when[] 步骤半自动转译
+6. `spectools api-audit`：spec.api 逐行 ↔ kit 实现面三态对账（**已落地**，见 §9 门禁）
 
 **人工环节归零**：基线采集/对比/报告全自动；人工只保留两个动作——**发批次启动指令**与**读差异报告**。
 
@@ -319,6 +321,9 @@ click（按下→按住帧→抬起，与真实点击同构）/ typeText / key /
 - **C4 组合复用判据**：**组合级组件复用原语、原语图形自绘**（Flutter 哲学佐证：CheckboxListTile 组合 Checkbox、AlertDialog.actions 传 TextButton）；自绘须写理由。
 - **C5 浮层规则**：Esc/外点/锚消失三关闭通道齐；关闭回调复位句柄；浮层内坐标依赖同步布局写；高度自适应考虑 Show 当帧内容未布局；通栏形态需要引擎暴露视口查询。
 - **C6 新字段零值语义**：复合字面量新字段零值陷阱——给构造器设安全零值。
+- **C9 props 入面纪律（2026-11-21，typography 空壳轮增补）**：props 新增字段必须**同时**有消费链才能进公开面——预留字段禁止入面。Go 编译器/vet 对"导出字段无消费者"静默（OnClick/OnEllipsis/ClassNames/Styles 四空壳实测），本条是源码规则兜底；合入前 api-audit（§9）props-shell 即红。
+- **C10 API 实现面三态对账（2026-11-21，typography 空壳轮增补）**：spec.api 每行必须标注 kit 面三态——implemented（有字段有消费链）/ diff（语义等价或缺口，**必须挂 DIFF-x 编号**）/ absent（无字段，官方功能未做）；**props-shell（有字段无消费链）不许进 diff、直接红**。apiRows 断言只证明"官方行渲染进表"，本条执法"行 ↔ 实现面"——镜像≠落实（typography 75 行表全绿而实现面是子集的假绿实测）。
+- **C11 web 专属面口径（2026-11-21，Flutter 语义裁决增补）**：本项目以 **Flutter 语义实现 antd 的外观/功能/行为**——antd web 的**实现方式专属 API**（CSS class 钩子 classNames、CSSProperties 行内样式 map、DOM tabIndex、剪贴板 MIME format、ReactNode 图标/文案定制等）在 Flutter 语义下**无对应物**，处置=spec 标 diff 挂 DIFF-x 写明语义等价（样式经类型化 props/token 直出，如 DividerStyles），**禁止为其在 Go 侧造 CSS/DOM 对应物**；照抄 web API 名进 props 前先问 Flutter 语义对应物是什么，无对应物的抄名字段一律删除（接口全量切换制）。antd 的外观/功能/行为本体（装饰效果、省略、复制/编辑、点击、语义色）仍全部按真源实现。
 
 ### 动画
 - **D1 死动画禁令**：构建期算一次相位烘焙进节点属性=死动画——相位必须在**渲染闭包内按墙钟实时算**+组件级动画声明。
@@ -370,6 +375,7 @@ HALT:   任一门禁两次修不绿 → 停下汇报卡点，不自行扩大改�
 ## 9. 用例执行与门禁
 
 - 单窗审计：`go run ./examples/kit/<name> --audit`（存在用例文件时**以用例为主**；枚举到但未被用例覆盖的元素走启发式兜底，结果标 heuristic）。headless 逻辑门禁（spec-auto）并存，跑逻辑层 L4。
+- **API 实现面对账（C10，2026-11-21 起 `spectools api-audit` 机器执法）**：`go run ./scripts/spectools api-audit --component <name>`——spec.api 逐行 ↔ kit props 字段+消费链三态对账；props-shell（有字段无消费链）= 红，diff 行必须挂 DIFF-x，absent 行必须进 differences/gaps。**非零退出=轮次未完成**。apiRows 断言（表渲染）与本条（实现面）缺一不可。
 - 报告：每 case 含 pass/fail/evidence；失败自动落"点击前/后"两帧；**退出码=用例失败数**（启发式失败计 warn 不改退出码，防偶发抖动阻塞门禁）。
 - 稳定性铁律（执行器内置）：点击前清残留浮层、点击后移出指针清 hover、按住帧 60ms、判定用"区域/全帧/中心/按住"四重信号，**不看出帧计数**（hover 重算也会出帧）。
 - 嵌套滚动：滚轮默认作用于页面级滚动容器（按面积最大的滚动节点）；驱动内嵌滚动器必须用 target 指定。
@@ -386,9 +392,19 @@ HALT:   任一门禁两次修不绿 → 停下汇报卡点，不自行扩大改�
 | 组件层 | 数值断言 | 声明式用例的 colorRatio/borderColor/geometry/text/fact/token… |
 | 状态层 | 交互注入断言 | 审计执行器事件驱动 + 模板 + 无头功能测试 |
 
-**基线 = 数值指纹（2026-11-21 定稿，零截图零签字）**：渲染正确性判定不走 PNG 截图比对（跨引擎字体/抗锯齿不可逐像素比，且截图消耗上下文）——改用**引擎无关的数值指纹**：对官方参考渲染（无头浏览器跑 antd demo）与我方渲染（真窗帧）跑同一个指纹提取器，输出同构数值（分区色值网格/墨迹占比/语义节点矩形表），**对账=数字 diff，AI 全程只读数字不读图**。`pixel:(x,y)` 绝对坐标原语废弃，定位走 TrackedRect id + frac。
+**基线 = 数值指纹（2026-11-21 定稿；2026-11-21 深夜按禁令立法原意修正）**：**禁图纪律的根本目的=证据必须以数字形态到达 AI（图片进上下文即 token 爆炸），故官方参考侧连位图都不产生**——官方侧走无头浏览器 **DOM 数值读数**（getComputedStyle 计算样式 / getBoundingClientRect 矩形 / DOM 结构树，playwright 仅作读数器，截图 API 不出现）；我方侧真窗帧经 Go 提取器在管道内消化为数字（色值网格/墨迹行带），位图不进 AI 上下文。对账矩阵：官方计算样式↔我方 Resolve 值（token/CSS 值层）、官方矩形↔我方 TrackedRects（布局层）、官方 DOM 树↔我方语义结构（结构层）；**像素级指纹（色值网格/墨迹行带）仅做我方回归基线**（自己对自己 diff，捕捉渲染回归），不与官方像素对比（官方视觉真值=CSS 计算值层——跨引擎字体/抗锯齿本就不可逐像素比）。`pixel:(x,y)` 绝对坐标原语废弃，定位走 TrackedRect id + frac。
 
 ---
+
+### 10.1 无图参考调试替代方案（禁令的唯一目的是：证据以数字到达 AI，图片即 token 爆炸）
+
+| 用途 | 数字通道 |
+| --- | --- |
+| 看官方 | demo 源码 + style 源码数值 + 浏览器 DOM 读数（computed style / rects / 结构树，只读数不截图） |
+| 看自己渲染 | 真窗帧帧缓冲内存读回 → 色值网格 / 墨迹行带 / TrackedRect 矩形表 |
+| 官方↔我方对照 | 数值 diff 四层：token 值 / 计算样式↔Resolve 值 / 归一化矩形 / 结构树（像素指纹仅做我方回归基线） |
+| 呈现面调试 | CompositeSurfaceImage / SurfaceImage 内存读回 |
+| 动画 / 布局 | 逐帧差数字+帧号 / TrackedRects 布局树读回 |
 
 ## 11. 性能预算（组件实现规则，强制）
 

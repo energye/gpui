@@ -13,12 +13,13 @@ func TestDividerPropsDefaults(t *testing.T) {
 	if p.Children != "" || p.OrientationMargin != "" || p.AriaLabel != "" {
 		t.Fatalf("defaults = %+v", p)
 	}
-	// All 12 official params are represented on the struct.
-	p.Children, p.ClassNames, p.Dashed = "T", map[string]string{"root": "r"}, true
+	// Official params on the struct: 11 props 面 + classNames（web CSS 钩子
+	// 经 DIFF-012 无 props 面，C11）。
+	p.Children, p.Dashed = "T", true
 	p.Orientation, p.OrientationMargin, p.Plain = DividerVertical, "20", true
 	p.Size, p.TitlePlacement, p.Type = DividerSizeSmall, DividerTitleEnd, DividerHorizontal
 	p.Variant, p.Vertical, p.VerticalSet = DividerDotted, true, true
-	if p.Children != "T" || p.ClassNames["root"] != "r" || !p.Dashed ||
+	if p.Children != "T" || !p.Dashed ||
 		p.Orientation != DividerVertical || p.OrientationMargin != "20" || !p.Plain ||
 		p.Size != DividerSizeSmall || p.TitlePlacement != DividerTitleEnd ||
 		p.Type != DividerHorizontal || p.Variant != DividerDotted ||

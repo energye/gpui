@@ -84,7 +84,6 @@ type DividerStyles struct {
 // DividerProps is the immutable Divider configuration.
 type DividerProps struct {
 	Children          string
-	ClassNames        map[string]string
 	Dashed            bool
 	Orientation       DividerOrientation
 	OrientationMargin string
