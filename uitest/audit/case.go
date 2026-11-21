@@ -31,7 +31,7 @@ type CaseFile struct {
 // Structure is the L1 structural contract (每窗必备).
 type Structure struct {
 	Sections    []string `json:"sections"`               // 必须与页面 demo 卡标题同源
-	APIRows     int      `json:"api_rows,omitempty"`     // API 表行数下限
+	APIRows     int      `json:"apiRows,omitempty"`      // API 表行数下限（与 spec 字段名一致）
 	MinElements int      `json:"min_elements,omitempty"` // 可交互元素枚举下限
 }
 

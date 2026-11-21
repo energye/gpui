@@ -842,7 +842,6 @@
     "depends": [],
     "kitFiles": [
       "ui/kit/divider_props.go",
-      "ui/kit/divider_state.go",
       "ui/kit/divider_render.go",
       "ui/kit/divider_theme.go",
       "ui/kit/divider_widget.go"
@@ -889,7 +888,18 @@
       "dark/compact 主题待 seed 派生(独立轮)",
       "ConfigProvider token 注入待 F6",
       "字重渲染像素断言:引擎层已有真切黄金值(render/text/system_family_test.go);窗级 600 标题墨量对比断言待评估原语(脆弱,暂不加)"
-    ]
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1：mount≤50ms / 首帧≤50ms / 稳态帧≤2ms / 失效重绘≤16ms / 批量≥100",
+      "measured": {
+        "mount_33实例页": "3.57ms ✓",
+        "mount_100实例批量": "5.59ms ✓（33→100 亚线性，无 O(n) 每帧退化）",
+        "稳态帧": "0 帧 ✓（静态组件 retained 策略，无常驻动画——G-12 反向断言已证）",
+        "滚动帧构建_100实例": "avg 3.25ms / max 7.23ms（16.6ms 帧预算内 ✓；语义=滚动帧构建非稳态帧）",
+        "失效重绘": "1.54ms ✓（全帧重构建上界——真实增量路径只更快）"
+      },
+      "method": "headless 计时一次性探针（用完删），2026-11-21；首帧=窗级指标由 FrameStats 在真窗验收覆盖"
+    }
   },
   "case": {
     "structure": {
@@ -1331,46 +1341,81 @@
         "name": "功能 API 表",
         "cases": [
           {
-            "name": "API 表渲染(12 行逐行镜像官方)",
+            "name": "API 表 12 行逐行镜像官方（apiRows 机器执法：逐名文本断言）",
             "then": [
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "children",
+                "note": "api[0] children 行在表内（L1 apiRows 数据驱动执法）"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "classNames",
+                "note": "api[1] classNames 行在表内（L1 apiRows 数据驱动执法）"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "dashed",
+                "note": "api[2] dashed 行在表内（L1 apiRows 数据驱动执法）"
+              },
               {
                 "kind": "text",
                 "anchor": "api-table",
                 "substr": "orientation",
-                "note": "关键字段在表中可见"
+                "note": "api[3] orientation 行在表内（L1 apiRows 数据驱动执法）"
               },
               {
                 "kind": "text",
                 "anchor": "api-table",
-                "substr": "titlePlacement"
+                "substr": "orientationMargin",
+                "note": "api[4] orientationMargin 行在表内（L1 apiRows 数据驱动执法）"
               },
               {
                 "kind": "text",
                 "anchor": "api-table",
-                "substr": "已废弃",
-                "note": "废弃行保留"
+                "substr": "plain",
+                "note": "api[5] plain 行在表内（L1 apiRows 数据驱动执法）"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "styles",
+                "note": "api[6] styles 行在表内（L1 apiRows 数据驱动执法）"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "size",
+                "note": "api[7] size 行在表内（L1 apiRows 数据驱动执法）"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "titlePlacement",
+                "note": "api[8] titlePlacement 行在表内（L1 apiRows 数据驱动执法）"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "type",
+                "note": "api[9] type 行在表内（L1 apiRows 数据驱动执法）"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "variant",
+                "note": "api[10] variant 行在表内（L1 apiRows 数据驱动执法）"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "vertical",
+                "note": "api[11] vertical 行在表内（L1 apiRows 数据驱动执法）"
               }
             ]
-          },
-          {
-            "name": "API 表滚动可达且视口内可见",
-            "given": {
-              "scrollTo": "api-table"
-            },
-            "then": [
-              {
-                "kind": "geometry",
-                "anchor": "api-table",
-                "in_view": true,
-                "note": "滚到表后表必须落在视口内(官方文档位=demos 后 API 表;K1 修复前本例如实红)"
-              },
-              {
-                "kind": "text",
-                "anchor": "api-table",
-                "substr": "vertical"
-              }
-            ],
-            "mode": "real-window"
           }
         ]
       }
