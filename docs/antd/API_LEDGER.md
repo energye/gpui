@@ -258,3 +258,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（descriptions_props/theme/widget 新） | Descriptions 公开 API | DescriptionsProps（Title/Extra/Bordered/Column/Layout/Size/Colon 三态/Items/Styles/TrackID）；DescriptionsItem（Label/Content/ContentWidget/Span）；ResolveDescriptions+splitDescriptionsRows；等分 flex 行=官方 table fixed 像素等价 |
 | kit 示例 | `examples/kit/descriptions`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十一个 🟩；官方对账 42 行 0 红（段式配对） |
+
+## 2026-11-22 修订（Timeline v2 新组件闭环轮——第十二个 🟩）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（timeline_props/theme/widget 新） | Timeline 公开 API | TimelineProps（Mode 三态/Pending/PendingDot/Reverse/Items）；TimelineItem（Color 四态/Content/ContentWidget/Dot 图标名/Label/Loading）；ResolveTimeline+TimelineItemColor；head 列 Column flex（dot 固定+rail 吃满行高=官方 tail 语义） |
+| kit 示例 | `examples/kit/timeline`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十二个 🟩；官方对账 10 行 0 红 0 unmatched |
