@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-22 Empty 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card/Empty 八家 🟩 ×四主题全绿（八窗默认车道全绿 + 官方对账 697 行 0 红 + api-audit 8/8）。**下一项 = F1 Result（波次顺序）**；存量重认证批次余 15 窗 f0-*/G 大件 + 14 组件。
+> 当前态（2026-11-22 Result 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card/Empty/Result 九家 🟩 ×四主题全绿（九窗默认车道全绿 + 官方对账 730 行 0 红 + api-audit 9/9）。**下一项 = F1 Statistic（波次顺序）**；存量重认证批次余 15 窗 f0-*/G 大件 + 14 组件。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -413,4 +413,15 @@
 - **全量回归**：触及包逐文件 194 PASS（shaping_runs 顺序敏感性能比抖动单跑绿放行，PROGRESS 已记档同类）+ 八窗默认车道 headless 全绿 + 八窗指纹 check 全过（tag Δ=±1 格边缘抖动复跑 Δ=0 放行）。
 - **坑与教训**：①官方 demo 中文标题与 demo id 不同名（simple→"选择图片"），restyle 对账按官方 card 名匹配；②主题敏感几何断言必须 theme 门控（compact controlHeightLG=35 → img 87.5，token 驱动正确 spec 硬编码即红）；③antd-style 第三方依赖 demo 不可 bundle，官方读数面靠 facts 补。
 - **未做（如实标注）**：外源 image URL（禁图资产，SrcBuf 已建可后补）；styles.filter（C11）；footer Button 形态（F2）；ConfigProvider renderEmpty（F6）；RTL。
+- **提交**：本提交。
+
+### Result v2 新组件闭环轮（2026-11-22，第九个 🟩）
+
+- **对标卡（官方 result/style/index.ts 数值）**：api 7 镜像+2 扩展=9 表行；titleFontSize=fontSizeHeading3=24+lineHeightHeading3=(24+8)/24；iconFontSize=fontSizeHeading3×3=72；root padding `paddingLG×2=48 paddingXL=sizeXL=32`（官方 util/alias.ts:126 paddingXL=sizeXL）；body marginTop paddingLG 24+padding `24/padding×2.5=40`+bg colorFillAlter；extraMargin `paddingLG 0 0 0`+子项间距 paddingXS；四态 icon=CheckCircleFilled/CloseCircleFilled/ExclamationCircleFilled 色走 colorSuccess/Error/Info/Warning。
+- **实现**：result_props（Status 七态/Icon 名覆盖/Title/SubTitle/Extra/Children/Styles）/result_theme（ResolveResult+resultImageFit 250×295 盒等比内缩）/result_image（glyph painter：evenodd fill+stroke verbatim，path 走 Empty 同款包级缓存）/result_illustrations（**404/500/403 官方 tsx verbatim 机械化提取**：52/60/52 glyph 实色产品插画，无位图资产）/result_widget（shrink 高 cross-center root 同 Empty）；theme +LineHeightHeading1/2/3 三 token（genFontSizes heights[4..6] 黄金对账进 officialMap）；kit +TextLineHeight Text option。
+- **窗**：doc.Page 五件套 8 官方 demo 卡（_semantic 工具/component-token F6/style-class C11 挂账不入窗）；fixtures 8 单源（官方 demo h3 标题 Success/Info/Warning 等英文主体 verbatim）；extra 用静态文本保语义面（Button DIFF-004）；API 表 9 行≥官方 7。
+- **验证（全链）**：spec v2 14 用例 10 分区；四主题 headless 4/4+真窗 4/4 failed=0+指纹 4/4 Δ=0；api-audit red=0（6 implemented+2 diff）；官方 DOM 对账 33 行 0 红 0 unmatched（icon 色 rgb 三态逐位/title 24px/subtitle 45%/插画态无 icon 色行语义正确；error demo 官方读数 antd-style 依赖不入 styletruth，facts 面断言）；性能 mount 2.33ms/批量 100 5.72ms/首帧 warm 3.12ms/单实例 0.662ms/稳态 0 帧。
+- **全量回归**：触及包逐文件 195 PASS（m1_paint 负载抖动单跑绿放行，已知坑⑦）+ 九窗默认车道 headless 全绿 + 九窗指纹 check 全过。
+- **坑与教训**：①官方 paddingXL=sizeXL=32 非 48（spec 猜值与实现不符时以官方 alias 真源为准）；②三幅插画尺寸各异（252/254/251×294），403 等比值≠404；③compact fontSizeHeading3=20（icon 60 非 66），紧凑阶梯 token 驱动实测校准；④spec demos 键缺失=coverage 假红（Empty 轮同坑复踩，已两次）。
+- **未做（如实标注）**：extra Button 形态（F2）；component-token CP 注入（F6）；style-class classNames（C11）；RTL。
 - **提交**：本提交。

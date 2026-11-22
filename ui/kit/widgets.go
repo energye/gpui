@@ -19,12 +19,13 @@ import (
 // ---- Text ----
 
 type textWidget struct {
-	value     string
-	size      float64
-	color     *theme.Color
-	family    string
-	weight    prim.FontWeight
-	hasWeight bool
+	value      string
+	size       float64
+	color      *theme.Color
+	family     string
+	weight     prim.FontWeight
+	hasWeight  bool
+	lineHeight float64
 }
 
 // TextOption configures Text.
@@ -47,6 +48,12 @@ func TextWeight(weight prim.FontWeight) TextOption {
 
 func TextFamily(family string) TextOption {
 	return func(w *textWidget) { w.family = family }
+}
+
+// TextLineHeight sets an explicit CSS line-height multiplier（heading 面：
+// Result title lineHeightHeading3 等；0/未设 = seed 默认）.
+func TextLineHeight(mult float64) TextOption {
+	return func(w *textWidget) { w.lineHeight = mult }
 }
 
 // Text builds a single-style text run.
@@ -75,7 +82,11 @@ func (w textWidget) Render(ctx BuildContext) rendering.RenderObject {
 	if w.hasWeight {
 		st.Weight = w.weight
 	}
-	return prim.NewLabel(prim.LabelProps{Text: w.value, Style: st, Seed: ctx.Theme(), Face: ctx.Face()})
+	lp := prim.LabelProps{Text: w.value, Style: st, Seed: ctx.Theme(), Face: ctx.Face()}
+	if w.lineHeight > 0 {
+		lp.LineMult = w.lineHeight
+	}
+	return prim.NewLabel(lp)
 }
 
 // ---- Row / Column ----

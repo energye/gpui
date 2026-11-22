@@ -201,6 +201,9 @@ func officialMap(t Tokens) map[string]any {
 	putS("boxShadowTertiary", normShadow(t.BoxShadowTertiary))
 	putS("boxShadowCard", normShadow(t.BoxShadowCard))
 	putN("opacityImage", t.OpacityImage)
+	putN("lineHeightHeading3", t.LineHeightHeading3)
+	putN("lineHeightHeading2", t.LineHeightHeading2)
+	putN("lineHeightHeading1", t.LineHeightHeading1)
 	return m
 }
 

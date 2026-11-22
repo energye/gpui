@@ -235,3 +235,12 @@
 | kit | `ui/kit`（empty_props/theme/image/widget 新） | Empty 公开 API | EmptyProps（Image 内置矢量枚举/Description/DescriptionSet/Footer/Styles/TrackID）；EmptyStyles（RootBg/RootRadius/ImageHeight/DescriptionColor/FooterMarginTop）；EmptyImageDefault/EmptyImageSimple 常量；ResolveEmpty；内置插图 painter（path-d verbatim+包级缓存） |
 | kit | `ui/kit`（theme tokens） | +OpacityImage | seed opacityImage=1（官方黄金对账进 officialMap） |
 | kit 示例 | `examples/kit/empty`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第八个 🟩；官方对账 12 行 0 红 0 unmatched |
+
+## 2026-11-22 修订（Result v2 新组件闭环轮——第九个 🟩）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（result_props/theme/image/illustrations/widget 新） | Result 公开 API | ResultProps（Status 七态/Icon/Title/SubTitle/Extra/Children/Styles/TrackID）；ResultStyles（IconColor）；ResultStatus* 七常量；ResolveResult+resultImageFit；404/500/403 插画 tsx verbatim 矢量数据（160 glyph）+painter |
+| kit | `ui/kit`（widgets.go） | +`TextLineHeight`（TextOption） | 显式 CSS 行高倍率（heading 面 Result title 等；LabelProps.LineMult 透传） |
+| kit | `ui/kit`（theme tokens） | +LineHeightHeading1/2/3 | genFontSizes heights[4..6]（heading 阶梯行高；官方黄金对账进 officialMap） |
+| kit 示例 | `examples/kit/result`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第九个 🟩；官方对账 33 行 0 红 0 unmatched |

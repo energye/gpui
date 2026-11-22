@@ -1,0 +1,979 @@
+{
+  "specVersion": 2,
+  "component": "result",
+  "behaviorPrefix": "RESULT",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/result/index.zh-CN.md#api",
+      "style": "components/result/style/index.ts",
+      "demos": [
+        "403",
+        "404",
+        "500",
+        "_semantic",
+        "component-token",
+        "customIcon",
+        "error",
+        "info",
+        "style-class",
+        "success",
+        "warning"
+      ],
+      "semantic": "官方 semantic root/icon/title/subTitle/extra/body 六节点",
+      "tests": "components/result/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "status",
+      "type": "success | error | info | warning | 404 | 403 | 500",
+      "default": "info",
+      "table": "API",
+      "parent": "",
+      "desc": "结果状态，决定图标与颜色",
+      "kit": "ResultProps.Status"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "标题",
+      "kit": "ResultProps.Title"
+    },
+    {
+      "name": "subTitle",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "副标题",
+      "kit": "ResultProps.SubTitle"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义图标",
+      "kit": "ResultProps.Icon"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "操作区",
+      "kit": "ResultProps.Extra"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "body 内容区",
+      "kit": "ResultProps.Children"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<SemanticDOM,string> | (info)=>Record",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义类名",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "styles",
+      "type": "Record<SemanticDOM,CSSProperties> | (info)=>Record",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义样式",
+      "kit": "diff:DIFF-003"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "icon",
+    "title",
+    "subTitle",
+    "extra",
+    "body"
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "titleFontSize",
+          "value": "fontSizeHeading3"
+        },
+        {
+          "key": "subtitleFontSize",
+          "value": "fontSize"
+        },
+        {
+          "key": "iconFontSize",
+          "value": "isNumber(fontSizeHeading3)"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(token.calc(paddingLG).mul(2).equal())} ${unit(paddingXL)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result .ant-result-body",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginTop",
+          "value": "paddingLG"
+        },
+        {
+          "key": "padding",
+          "value": "`${unit(paddingLG)} ${unit(token.calc(padding).mul(2.5).equal())}`"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.colorFillAlter"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result .ant-result-extra",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "margin",
+          "value": "token.extraMargin"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result .ant-result-extra > *",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineEnd",
+          "value": "paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result .ant-result-extra > *:last-child",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineEnd",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result .ant-result-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginBottom",
+          "value": "paddingLG"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result .ant-result-icon > .ant-result",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fontSize",
+          "value": "token.iconFontSize"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result .ant-result-image",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "token.imageWidth"
+        },
+        {
+          "key": "height",
+          "value": "token.imageHeight"
+        },
+        {
+          "key": "margin",
+          "value": "'auto'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result .ant-result-subtitle",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDescription"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.subtitleFontSize"
+        },
+        {
+          "key": "lineHeight",
+          "value": ""
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result .ant-result-title",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextHeading"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.titleFontSize"
+        },
+        {
+          "key": "lineHeight",
+          "value": "lineHeightHeading3"
+        },
+        {
+          "key": "marginBlock",
+          "value": "marginXS"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result-error .ant-result-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.resultErrorIconColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result-info .ant-result-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.resultInfoIconColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result-success .ant-result-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.resultSuccessIconColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-result-warning .ant-result-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.resultWarningIconColor"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "titleFontSize",
+      "type": "number | string",
+      "desc": "Title font size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "subtitleFontSize",
+      "type": "number",
+      "desc": "Subtitle font size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "iconFontSize",
+      "type": "number | string",
+      "desc": "Icon size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "extraMargin",
+      "type": "CSSProperties['margin']",
+      "desc": "Margin of extra area",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "imageWidth",
+      "type": "number | string",
+      "src": "ResultToken"
+    },
+    {
+      "name": "imageHeight",
+      "type": "number | string",
+      "src": "ResultToken"
+    },
+    {
+      "name": "resultInfoIconColor",
+      "type": "string",
+      "src": "ResultToken"
+    },
+    {
+      "name": "resultSuccessIconColor",
+      "type": "string",
+      "src": "ResultToken"
+    },
+    {
+      "name": "resultWarningIconColor",
+      "type": "string",
+      "src": "ResultToken"
+    },
+    {
+      "name": "resultErrorIconColor",
+      "type": "string",
+      "src": "ResultToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "titleFontSize",
+      "value": "fontSizeHeading3=24"
+    },
+    {
+      "key": "subtitleFontSize",
+      "value": "fontSize=14"
+    },
+    {
+      "key": "iconFontSize",
+      "value": "fontSizeHeading3×3=72"
+    },
+    {
+      "key": "extraMargin",
+      "value": "paddingLG 0 0 0"
+    },
+    {
+      "key": "imageWidth",
+      "value": "250"
+    },
+    {
+      "key": "imageHeight",
+      "value": "295"
+    },
+    {
+      "key": "resultSuccessIconColor",
+      "value": "colorSuccess"
+    },
+    {
+      "key": "resultErrorIconColor",
+      "value": "colorError"
+    },
+    {
+      "key": "resultInfoIconColor",
+      "value": "colorInfo"
+    },
+    {
+      "key": "resultWarningIconColor",
+      "value": "colorWarning"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [
+    "genBaseStyle",
+    "genStatusIconStyle"
+  ],
+  "tests": [
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render 404 png image correctly",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render 404 image correctly",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render 500 image correctly",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render 403 image correctly",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render success image correctly",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "warning status should has warning className",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "extra should be rendered",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "result",
+      "assert": "静态反馈页无交互区；title/subTitle 真字挂 face"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "404/403/500 插画",
+      "official": "内联 SVG 组件（noFound/serverError/unauthorized.tsx）",
+      "kit": "官方 tsx verbatim 机械化提取矢量直绘（result_illustrations.go，实色产品插画）",
+      "why": "矢量直绘"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "classNames",
+      "official": "语义 CSS 类名钩子",
+      "kit": "不入面（C11 裁决）",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "styles 剩余 CSS 面",
+      "official": "任意 CSSProperties",
+      "kit": "类型化最小面（IconColor）",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "extra 按钮",
+      "official": "Button 组件",
+      "kit": "待 F2 Button（C12 挂账）；语义面（extraMargin/子项间距）保真",
+      "why": "依赖未建"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "component-token demo",
+      "official": "ConfigProvider 组件 token 覆盖",
+      "kit": "待 F6 ConfigProvider（Result token 面无 props 等价）",
+      "why": "依赖未建"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "style-class demo",
+      "official": "classNames 对象/函数",
+      "kit": "C11 不入面（classNames 面）",
+      "why": "C11"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "status(icon 四态/插画三态)×icon 覆盖×title/subTitle/extra/body×theme(4)",
+    "geometry": {
+      "title": "fontSizeHeading3=24+lineHeightHeading3=(24+8)/24",
+      "icon": "fontSizeHeading3×3=72",
+      "root": "paddingLG×2=32 竖/paddingXL=48 横",
+      "body": "marginTop paddingLG=24+padding 24/40+bg colorFillAlter",
+      "image": "250×295 盒内等比内缩（252×294 → 250×291.7）"
+    },
+    "interactionRules": "静态反馈页无交互；icon 色=status 色（success/error/info/warning）",
+    "demoCoverage": "8/11 official（error 官方读数 antd-style 依赖不入 styletruth 但入窗；_semantic 工具不入窗；component-token F6/style-class C11 挂账）",
+    "fixtures": "8 result 见 main.go resultFixtures（单源，漂移守卫）",
+    "gaps": [
+      "extra Button F2",
+      "component-token F6",
+      "style-class classNames C11",
+      "RTL"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": {
+        "mount_全页": "avg 2.33ms ✓（≤50ms；8 fixtures+API 表）",
+        "mount_100实例": "avg 5.72ms ✓（亚线性；含 33 幅 404 插画）",
+        "首帧paint": "warm avg 3.12ms ✓（≤50ms；cold 254ms 为进程字体冷加载，组件外）",
+        "组件失效重绘": "单实例上界 avg 0.662ms ✓（≤16ms；404 插画 160 glyph path 缓存）",
+        "稳态帧": "静态 retained 0 帧 ✓（G-12 双车道）"
+      }
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "Success",
+        "Error",
+        "Info",
+        "Warning",
+        "403",
+        "404",
+        "500",
+        "自定义 icon",
+        "功能 API 表"
+      ],
+      "apiRows": 9,
+      "minElements": 9
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "result",
+                "min": 8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Success",
+        "cases": [
+          {
+            "name": "R-s1 四态几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:result#0.kind",
+                "expect": "icon"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#0.icon_name",
+                "expect": "check-circle"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#0.icon_color",
+                "expect": "token:colorSuccess"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#0.icon_font_size",
+                "expect": 72
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#0.title_font_size",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#0.title_line_height",
+                "expect": 1.3333333333333333
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#0.root_pad_v",
+                "expect": 48,
+                "note": "paddingLG×2=48（竖）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#0.root_pad_h",
+                "expect": 32,
+                "note": "paddingXL=sizeXL=32（横，官方 util/alias.ts:126）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#0.extra_margin_top",
+                "expect": 24
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "result#0",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:result#0.icon_color",
+                "expect": "token:colorSuccess"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#0.title_color",
+                "expect": "token:colorTextHeading"
+              }
+            ]
+          },
+          {
+            "name": "G-08 紧凑",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:result#0.icon_font_size",
+                "expect": 60,
+                "note": "compact fontSizeHeading3=20×3=60"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Error",
+        "cases": [
+          {
+            "name": "R-e1 error",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:result#1.icon_color",
+                "expect": "token:colorError"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Info",
+        "cases": [
+          {
+            "name": "R-i1 info 默认",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:result#2.icon_color",
+                "expect": "token:colorInfo"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Warning",
+        "cases": [
+          {
+            "name": "R-w1 warning",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:result#3.icon_color",
+                "expect": "token:colorWarning"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "403",
+        "cases": [
+          {
+            "name": "R-403 插画",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:result#5.kind",
+                "expect": "image"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#5.image_w",
+                "expect": 250
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#5.image_h",
+                "expect": 292.82868525896413,
+                "note": "unauthorized 251×294 → 250 宽等比"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "404",
+        "cases": [
+          {
+            "name": "R-404 插画",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:result#4.kind",
+                "expect": "image"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#4.image_h",
+                "expect": 291.6666666666667
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "500",
+        "cases": [
+          {
+            "name": "R-500 插画",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:result#6.kind",
+                "expect": "image"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义 icon",
+        "cases": [
+          {
+            "name": "R-c1 icon 覆盖",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:result#7.icon_name",
+                "expect": "smile"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#7.kind",
+                "expect": "icon"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "_semantic 语义工具 demo 不入窗（前例口径）",
+      "component-token demo 待 F6（DIFF-005）",
+      "style-class demo classNames 面 C11 挂账（DIFF-006）",
+      "G-06 装饰不进 Tab",
+      "G-16 resize 独立轮"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "icon"
+    ],
+    "kitFiles": [
+      "ui/kit/result_props.go",
+      "ui/kit/result_theme.go",
+      "ui/kit/result_image.go",
+      "ui/kit/result_illustrations.go",
+      "ui/kit/result_widget.go"
+    ],
+    "window": "result",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/result/testdata/spec_golden/result_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件）"
+  },
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx"
+    },
+    {
+      "id": "403",
+      "file": "demo/403.tsx"
+    },
+    {
+      "id": "404",
+      "file": "demo/404.tsx"
+    },
+    {
+      "id": "500",
+      "file": "demo/500.tsx"
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx"
+    },
+    {
+      "id": "customIcon",
+      "file": "demo/customIcon.tsx"
+    },
+    {
+      "id": "error",
+      "file": "demo/error.tsx"
+    },
+    {
+      "id": "info",
+      "file": "demo/info.tsx"
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx"
+    },
+    {
+      "id": "success",
+      "file": "demo/success.tsx"
+    },
+    {
+      "id": "warning",
+      "file": "demo/warning.tsx"
+    }
+  ]
+}

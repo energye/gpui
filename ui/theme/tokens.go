@@ -179,6 +179,10 @@ type Tokens struct {
 	LineHeight   float64
 	LineHeightSM float64
 	LineHeightLG float64
+	// Heading ladder (genFontSizes heights[4..6]；Result title 等 heading 面消费).
+	LineHeightHeading3 float64
+	LineHeightHeading2 float64
+	LineHeightHeading1 float64
 	FontHeight   float64
 	FontHeightSM float64
 	FontHeightLG float64
