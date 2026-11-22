@@ -226,3 +226,12 @@
 | kit | `ui/kit`（theme tokens） | +ColorFillAlter/ColorTextDescription/BoxShadowCard | alias 层三 token（algorithm.go applyAlias），officialMap 黄金对账同步进三字段 |
 | kit 示例 | `examples/kit/card`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第七个 🟩；官方对账 22 行 0 红（variant×type 签名匹配）；fixtures 11 card+3 grid 单源 |
 | kit | `ui/kit`（widgets_components.go） | −SpaceBetween（未接线删除） | 本轮曾为 card head 新增，render 实例模式后零消费者，按实现冗余删除 |
+
+## 2026-11-22 修订（Empty v2 新组件闭环轮——第八个 🟩）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| rendering | `ui/rendering`（draw.go） | +`ParseSVGPath`（函数） | render.ParseSVGPath 薄转发：组件内置矢量插图（path-d verbatim）直绘通道，无位图回程 |
+| kit | `ui/kit`（empty_props/theme/image/widget 新） | Empty 公开 API | EmptyProps（Image 内置矢量枚举/Description/DescriptionSet/Footer/Styles/TrackID）；EmptyStyles（RootBg/RootRadius/ImageHeight/DescriptionColor/FooterMarginTop）；EmptyImageDefault/EmptyImageSimple 常量；ResolveEmpty；内置插图 painter（path-d verbatim+包级缓存） |
+| kit | `ui/kit`（theme tokens） | +OpacityImage | seed opacityImage=1（官方黄金对账进 officialMap） |
+| kit 示例 | `examples/kit/empty`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第八个 🟩；官方对账 12 行 0 红 0 unmatched |

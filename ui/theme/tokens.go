@@ -232,6 +232,7 @@ type Tokens struct {
 	FontWeightStrong       float64
 	FontSizeIcon           float64
 	OpacityLoading         float64
+	OpacityImage           float64
 
 	// Motion, zIndex, arrows (CSS-ish values kept as strings/numbers).
 	MotionDurationFast string

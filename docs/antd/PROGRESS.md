@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-22 Card 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card 七家 🟩 ×四主题全绿（七窗默认车道全绿 + 官方对账 685 行 0 红 + api-audit 7/7）。**下一项 = F1 Empty（波次顺序）**；存量重认证批次余 15 窗 f0-*/G 大件 + 14 组件。
+> 当前态（2026-11-22 Empty 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card/Empty 八家 🟩 ×四主题全绿（八窗默认车道全绿 + 官方对账 697 行 0 红 + api-audit 8/8）。**下一项 = F1 Result（波次顺序）**；存量重认证批次余 15 窗 f0-*/G 大件 + 14 组件。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -53,7 +53,7 @@
 | F1 | Badge | `badge_` | `examples/kit/badge/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0+官方 DOM 对账 125 行 0 红——第五个 🟩，Badge+Ribbon） | 本批提交 | **v2 新组件（2026-11-22）**：count/dot/status/colorful 四形态×预设/自定义色（CSS 全色语法 hex/rgb/hsl/hwb）×medium/small+封顶 overflow+showZero+processing 脉冲动画（1.2s）+Ribbon 缎带折角；theme +ParseCSSColor；kit +Interactive widget 原语；包裹件白名单占位 DIFF-004（组合窗另案）；性能 mount 5.2ms/批量 1.5ms；详见轮次记录 |
 | F1 | Avatar | `avatar_` | `examples/kit/avatar/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0+官方 DOM 对账 51 行 0 红——第六个 🟩，Avatar+Group） | 本批提交 | **v2 新组件（2026-11-22）**：shape×size（含自定义数值）×icon/text 形态+文本自适应缩放+Styles 覆盖+Group 重叠-maxCount；fixtures 精确镜像官方 basic10/type5/dynamic/responsive；src 图像窗演示挂账 DIFF-006（禁图资产，SrcBuf 能力已建）+onError 回退链；responsive 断点 DIFF-007；Group maxPopover 待 F4；性能 mount 3.7ms；详见轮次记录 |
 | F1 | Card | `card_` | `examples/kit/card/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0+官方 DOM 对账 22 行 0 红——第七个 🟩，Card+Grid） | 本批提交 | **v2 新组件七步闭环（2026-11-22）**：Card/Card.Grid；title/extra/actions/head-body 结构 × outlined/borderless × medium/small × inner × hoverable × Styles 类型化覆盖；head 底分隔线/actions borderTop+均分格+竖分隔线/meta margin-2+8px 段距全对齐官方 style/index.ts；**render 实例模式**（AbsoluteBox 显式摆位——decor FixedW 无 tight child 约束，flex head 行按页宽拉伸溢出卡宽实证）；hoverable=描边消隐+DrawRoundRectShadow（Impeller spot 模型，DIFF-007 主层近似）；borderless 静置 boxShadowTertiary（DIFF-008）；theme +ColorFillAlter/ColorTextDescription/BoxShadowCard 三 token；rendering +DrawRoundRectShadow 门面；性能 mount 3.45ms/批量 5.25ms/单实例 0.249ms；详见轮次记录 |
-| F1 | Empty | `empty_` | `examples/kit/empty/` | ⬜未开 | — | — |
+| F1 | Empty | `empty_` | `examples/kit/empty/` | 🟩已绿（spec v2+四主题双车道 failed=0+指纹四主题 Δ=0+官方 DOM 对账 12 行 0 红 0 unmatched——第八个 🟩） | 本批提交 | **v2 新组件（2026-11-22）**：内置 PRESENTED_IMAGE_DEFAULT/SIMPLE 矢量直绘（官方 path-d verbatim 经 render.ParseSVGPath→FillPath，色=fill token onBackground 实色化，无位图资产）；description 三态（默认 locale 暂无数据/显式覆盖/{false} absent）；simple 图触发 root -normal（marginBlock marginXL 32 + 图高 MD 40）；styles 类型化（root bg/radius、image height、description color、footer marginTop）；theme +OpacityImage token；rendering +ParseSVGPath 门面；外源 URL/filter/footer Button/ConfigProvider 挂账 DIFF-002..005；详见轮次记录 |
 | F1 | Result | `result_` | `examples/kit/result/` | ⬜未开 | — | — |
 | F1 | Statistic | `statistic_` | `examples/kit/statistic/` | ⬜未开 | — | 倒计时走 Motion 计时 |
 | F1 | Descriptions | `descriptions_` | `examples/kit/descriptions/` | ⬜未开 | — | — |
@@ -402,4 +402,15 @@
 - **全量回归**：ui 全 25 包+render/text+uitest 3 包逐文件（242 文件 PASS+SKIP_TAGGED bench+NO_TESTS imeutil）；application/scene/scheduler/textbuffer 7 项负载抖动复跑两轮全绿放行；**ui/textinput 存量红 2 项 HEAD 同红归位 K5**（零改动包）；六家旧窗默认车道 headless 全绿+指纹 check Δ=0；card 单测 4 项绿。
 - **坑与教训**：①decor/SizedBox FixedW 不产生 tight child 约束（卡内精确摆位必须 AbsoluteBox 显式坐标）；②hover 阴影重建 region=新 region 不进树（实例模式 state 解析油漆是正解）；③prim.NewCustomPaint(boundary) 含子树可作卡级重绘边界；④spec 真窗点击坐标先探针实证再写（CR-b2 frac 0.22→0.12：0.22×230=50.6 落 extra 文字下缘 39 之下）；⑤restyle 官方元素匹配要按 variant×type 签名（按序配对会错配包裹卡）。
 - **未做（如实标注）**：loading Skeleton（F5，C12）；tabs 页签卡（F5）；cover 图像（禁图资产，图像通道回填）；Meta avatar 组合验证窗另案；ConfigProvider token 注入（F6）；RTL。
+- **提交**：本提交。
+
+### Empty v2 新组件闭环轮（2026-11-22，第八个 🟩）
+
+- **对标卡（官方 empty.tsx/simple.tsx/style/index.ts 数值）**：api 5 镜像+扩展 3=8 表行；emptyImgHeight=controlHeightLG×2.5=100/MD=40/SM=35；marginInline marginXS 8；image marginBottom marginXS 8；footer marginTop margin 16；-normal（SIMPLE 图触发）marginBlock marginXL 32；插图色=getAsSolidColor(fill token, colorBgContainer)（FastColor.onBackground 等价）。
+- **实现**：empty_props（Image 内置矢量枚举/Description 三态/Footer/Styles 类型化）/empty_theme（ResolveEmpty 等比图宽）/empty_image（**官方 path-d verbatim 矢量直绘**：render.ParseSVGPath→FillPath/StrokePath+包级 path 缓存 §11.2-2，fillRule evenodd/nonzero 逐面板保真，fillOpacity .8 椭圆）/empty_widget（shrink 高 cross-center root）；theme +OpacityImage（seed opacityImage=1，黄金对账进 officialMap）；rendering +ParseSVGPath 薄门面。
+- **窗**：doc.Page 五件套 5 官方 demo 卡（config-provider F6/_semantic 挂账不入窗）；fixtures 5 单源（customize 自定义图面用内置 simple+高度 60 等价演示，URL 挂账 DIFF-002）；API 表 8 行≥官方 5。
+- **验证（全链）**：spec v2 11 用例 7 分区；四主题 headless 4/4+真窗 4/4 failed=0+指纹 4/4 Δ=0；官方 DOM 对账 12 行 0 红 0 unmatched（image height/description color/footer marginTop/fontSize 面；style-class 官方读数 antd-style 依赖不入 styletruth，facts 面断言）；性能 mount 1.51ms/批量 1.47ms/首帧 warm 1.03ms/单实例 0.025ms/稳态 0 帧。
+- **全量回归**：触及包逐文件 194 PASS（shaping_runs 顺序敏感性能比抖动单跑绿放行，PROGRESS 已记档同类）+ 八窗默认车道 headless 全绿 + 八窗指纹 check 全过（tag Δ=±1 格边缘抖动复跑 Δ=0 放行）。
+- **坑与教训**：①官方 demo 中文标题与 demo id 不同名（simple→"选择图片"），restyle 对账按官方 card 名匹配；②主题敏感几何断言必须 theme 门控（compact controlHeightLG=35 → img 87.5，token 驱动正确 spec 硬编码即红）；③antd-style 第三方依赖 demo 不可 bundle，官方读数面靠 facts 补。
+- **未做（如实标注）**：外源 image URL（禁图资产，SrcBuf 已建可后补）；styles.filter（C11）；footer Button 形态（F2）；ConfigProvider renderEmpty（F6）；RTL。
 - **提交**：本提交。

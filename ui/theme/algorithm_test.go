@@ -200,6 +200,7 @@ func officialMap(t Tokens) map[string]any {
 	putS("boxShadowSecondary", normShadow(t.BoxShadowSecondary))
 	putS("boxShadowTertiary", normShadow(t.BoxShadowTertiary))
 	putS("boxShadowCard", normShadow(t.BoxShadowCard))
+	putN("opacityImage", t.OpacityImage)
 	return m
 }
 

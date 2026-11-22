@@ -202,6 +202,14 @@ func DrawRoundRectShadow(pc *PaintContext, x, y, w, h, radius, elevation float64
 	pc.DC.DrawShadow(p, render.RGBA{R: r, G: g, B: b, A: a}, elevation, false)
 }
 
+// ParseSVGPath parses one SVG path-data string ("d" attribute subset:
+// M/L/H/V/Q/q/C/c/S/A/a/Z) into a render.Path — thin forward to
+// render.ParseSVGPath so components embed official vector art verbatim
+// without a bitmap round-trip (真矢量直绘).
+func ParseSVGPath(d string) (*render.Path, error) {
+	return render.ParseSVGPath(d)
+}
+
 // --- Line / Circle / Oval / Arc ---
 
 // StrokeLine draws a segment (FC-DRAW-LINE).

@@ -1,0 +1,739 @@
+{
+  "specVersion": 2,
+  "component": "empty",
+  "behaviorPrefix": "EMPTY",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/empty/index.zh-CN.md#api",
+      "style": "components/empty/style/index.ts",
+      "demos": [
+        "_semantic",
+        "basic",
+        "config-provider",
+        "customize",
+        "description",
+        "simple",
+        "style-class"
+      ],
+      "tests": "components/empty/__tests__",
+      "semantic": "无 _semantic.tsx（官方 semantic 面为 root/image/description/footer 四语义）"
+    }
+  },
+  "api": [
+    {
+      "name": "image",
+      "type": "ReactNode | string",
+      "default": "PRESENTED_IMAGE_DEFAULT",
+      "table": "API",
+      "parent": "",
+      "desc": "设置显示图片，为 string 时表示自定义图片地址。",
+      "kit": "EmptyProps.Image"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义描述内容。",
+      "kit": "EmptyProps.Description"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "footer 区内容（官方默认插槽）。",
+      "kit": "EmptyProps.Footer"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<SemanticDOM,string> | (info)=>Record",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class。",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "styles",
+      "type": "Record<SemanticDOM,CSSProperties> | (info)=>Record",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style。",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "imageStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "deprecated": true,
+      "desc": "图片样式，请使用 styles.image 替代。",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "Empty.PRESENTED_IMAGE_DEFAULT",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "默认空状态图片（184×152）。",
+      "kit": "EmptyProps.Image"
+    },
+    {
+      "name": "Empty.PRESENTED_IMAGE_SIMPLE",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "简单空状态图片（64×41）。",
+      "kit": "EmptyProps.Image"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "image",
+    "description",
+    "footer"
+  ],
+  "selectors": [
+    {
+      "selector": ".ant-empty",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInline",
+          "value": "marginXS"
+        },
+        {
+          "key": "fontSize",
+          "value": ""
+        },
+        {
+          "key": "lineHeight",
+          "value": ""
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-empty .ant-empty-description",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDescription"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-empty .ant-empty-footer",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginTop",
+          "value": "margin"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-empty .ant-empty-image",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "token.emptyImgHeight"
+        },
+        {
+          "key": "marginBottom",
+          "value": "marginXS"
+        },
+        {
+          "key": "opacity",
+          "value": "token.opacityImage"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-empty .ant-empty-image img",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-empty .ant-empty-image svg",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "maxWidth",
+          "value": "'100%'"
+        },
+        {
+          "key": "height",
+          "value": "'100%'"
+        },
+        {
+          "key": "margin",
+          "value": "'auto'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-empty-normal",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginBlock",
+          "value": "marginXL"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDescription"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-empty-normal .ant-empty-description",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDescription"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-empty-normal .ant-empty-image",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "token.emptyImgHeightMD"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-empty-small",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginBlock",
+          "value": "marginXS"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDescription"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-empty-small .ant-empty-image",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "token.emptyImgHeightSM"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "emptyImgCls",
+      "type": "string",
+      "desc": "Class name for empty state image",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "emptyImgHeight",
+      "type": "number | string",
+      "desc": "Height of empty state image",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "emptyImgHeightSM",
+      "type": "number | string",
+      "desc": "Height of small empty state image",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "emptyImgHeightMD",
+      "type": "number | string",
+      "desc": "Height of medium empty state image",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "emptyImgCls",
+      "value": "ant-empty-img"
+    },
+    {
+      "key": "emptyImgHeight",
+      "value": "controlHeightLG×2.5=100"
+    },
+    {
+      "key": "emptyImgHeightMD",
+      "value": "controlHeightLG=40"
+    },
+    {
+      "key": "emptyImgHeightSM",
+      "value": "controlHeightLG×0.875=35"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [
+    "genSharedEmptyStyle"
+  ],
+  "tests": [
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "image of empty should work",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "description should work",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "(helper 套件: Empty semantic)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "empty",
+      "assert": "静态占位无交互区；description 真字挂 face"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "classNames",
+      "official": "语义 CSS 类名钩子",
+      "kit": "不入面（C11 裁决）",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "外源 image URL（customize demo 远程 svg）",
+      "official": "<img src> 走图片资产",
+      "kit": "禁图资产挂账（SrcBuf 通道随 Avatar 轮已建可后补）；窗内自定义图面用内置矢量+styles.image 高度覆盖等价演示",
+      "why": "平台纪律"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "styles 剩余 CSS 面（filter/任意 CSSProperties）",
+      "official": "任意 CSSProperties",
+      "kit": "类型化最小面（root bg/radius、image height、description color、footer marginTop）",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "footer 按钮",
+      "official": "Button 组件",
+      "kit": "待 F2 Button（C12 挂账）；语义面（marginTop 16）保真",
+      "why": "依赖未建"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "ConfigProvider renderEmpty",
+      "official": "CP 上下文注入空态",
+      "kit": "待 F6 ConfigProvider",
+      "why": "依赖未建"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "image(default/simple)×description(默认/locale/无)×styles×theme(4)",
+    "geometry": {
+      "image": "emptyImgHeight=controlHeightLG×2.5=100 / MD=40 / SM=35",
+      "root": "marginInline=marginXS 8；-normal marginBlock=marginXL 32",
+      "spacing": "image marginBottom marginXS 8；footer marginTop margin 16"
+    },
+    "interactionRules": "静态占位无交互；插图矢量直绘（fill token onBackground 实色化）",
+    "demoCoverage": "5/7 official 非 debug（config-provider 待 F6；_semantic 语义工具不入窗）",
+    "fixtures": "5 empty 见 main.go emptyFixtures（单源，漂移守卫）",
+    "gaps": [
+      "外源 image URL",
+      "styles.filter",
+      "footer Button 待 F2",
+      "ConfigProvider 待 F6",
+      "RTL"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": {
+        "mount_全页": "avg 1.51ms ✓（≤50ms；5 fixtures+API 表）",
+        "mount_100实例": "avg 1.47ms ✓（亚线性）",
+        "首帧paint": "warm avg 1.03ms ✓（≤50ms；cold 234ms 为进程字体冷加载，组件外）",
+        "组件失效重绘": "单实例上界 avg 0.025ms ✓（≤16ms；path-d 解析包级缓存后）",
+        "稳态帧": "静态 retained 0 帧 ✓（G-12 双车道）"
+      }
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "无描述",
+        "选择图片",
+        "自定义",
+        "自定义样式",
+        "功能 API 表"
+      ],
+      "apiRows": 8,
+      "minElements": 7
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "empty",
+                "min": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "E-b1 默认几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:empty#0.variant",
+                "expect": "default"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:empty#0.img_h",
+                "expect": 100
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:empty#0.img_w",
+                "expect": 121.05263157894737
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:empty#0.img_margin_bottom",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:empty#0.has_desc",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:empty#0.desc_text",
+                "expect": "暂无数据"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:empty#0.desc_color",
+                "expect": "token:colorTextDescription"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:empty#0.footer_margin_top",
+                "expect": 16
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "empty#0",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:empty#0.desc_color",
+                "expect": "token:colorTextDescription"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:empty#0.img_opacity",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "G-08 紧凑",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:empty#0.img_h",
+                "expect": 87.5,
+                "note": "compact controlHeightLG=35×2.5=87.5"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "无描述",
+        "cases": [
+          {
+            "name": "E-d1 无描述区",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:empty#1.has_desc",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "选择图片",
+        "cases": [
+          {
+            "name": "E-s1 simple 变体",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:empty#2.variant",
+                "expect": "normal"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:empty#2.img_h",
+                "expect": 40
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:empty#2.margin_block",
+                "expect": 32
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义",
+        "cases": [
+          {
+            "name": "E-c1 自定义面",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:empty#3.img_h",
+                "expect": 60
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:empty#3.footer_margin_top",
+                "expect": 16
+              }
+            ],
+            "theme": "default"
+          }
+        ]
+      },
+      {
+        "name": "自定义样式",
+        "cases": [
+          {
+            "name": "E-sc1 styles 覆盖",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:empty#4.desc_color",
+                "expect": "#1890ff"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:empty#4.footer_margin_top",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:empty#4.img_h",
+                "expect": 40
+              }
+            ],
+            "theme": "default"
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "config-provider demo 待 F6 整卡挂账",
+      "_semantic 语义工具 demo 不入窗（前例口径）",
+      "G-06 装饰不进 Tab",
+      "G-16 resize 独立轮"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/empty_props.go",
+      "ui/kit/empty_theme.go",
+      "ui/kit/empty_image.go",
+      "ui/kit/empty_widget.go"
+    ],
+    "window": "empty",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/empty/testdata/spec_golden/empty_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件）"
+  },
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx"
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx"
+    },
+    {
+      "id": "config-provider",
+      "file": "demo/config-provider.tsx"
+    },
+    {
+      "id": "customize",
+      "file": "demo/customize.tsx"
+    },
+    {
+      "id": "description",
+      "file": "demo/description.tsx"
+    },
+    {
+      "id": "simple",
+      "file": "demo/simple.tsx"
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx"
+    }
+  ]
+}

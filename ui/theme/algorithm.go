@@ -405,6 +405,7 @@ func applyAlias(t Tokens, seed Seed) Tokens {
 	t.ControlInteractiveSize = t.ControlHeight / 2
 	t.FontWeightStrong = 600
 	t.OpacityLoading = 0.65
+	t.OpacityImage = 1 // antd seed opacityImage=1（Empty 插图透明度）
 
 	t.PaddingXXS = t.SizeXXS
 	t.PaddingXS = t.SizeXS
