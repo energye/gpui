@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-22 Result 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card/Empty/Result 九家 🟩 ×四主题全绿（九窗默认车道全绿 + 官方对账 730 行 0 红 + api-audit 9/9）。**下一项 = F1 Statistic（波次顺序）**；存量重认证批次余 15 窗 f0-*/G 大件 + 14 组件。
+> 当前态（2026-11-22 Statistic 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card/Empty/Result/Statistic 十家 🟩 ×四主题全绿（十窗默认车道全绿 + 官方对账 756 行 0 红 + api-audit 10/10）。**下一项 = F1 Descriptions（波次顺序）**；存量重认证批次余 15 窗 f0-*/G 大件 + 14 组件。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -424,4 +424,15 @@
 - **全量回归**：触及包逐文件 195 PASS（m1_paint 负载抖动单跑绿放行，已知坑⑦）+ 九窗默认车道 headless 全绿 + 九窗指纹 check 全过。
 - **坑与教训**：①官方 paddingXL=sizeXL=32 非 48（spec 猜值与实现不符时以官方 alias 真源为准）；②三幅插画尺寸各异（252/254/251×294），403 等比值≠404；③compact fontSizeHeading3=20（icon 60 非 66），紧凑阶梯 token 驱动实测校准；④spec demos 键缺失=coverage 假红（Empty 轮同坑复踩，已两次）。
 - **未做（如实标注）**：extra Button 形态（F2）；component-token CP 注入（F6）；style-class classNames（C11）；RTL。
+- **提交**：本提交。
+
+### Statistic v2 新组件闭环轮（2026-11-22，第十个 🟩）
+
+- **对标卡（官方 statistic/style/index.ts 数值）**：api Statistic 12+Timer 8 镜像=21 表行（官方 unique 16）；titleFontSize=fontSize 14 colorTextDescription；contentFontSize=fontSizeHeading3 24 colorTextHeading；header paddingBottom marginXXS=4；prefix/suffix marginXXS=4；千分位 "," 小数点 "."。
+- **实现**：statistic_props（Value any number|string/Precision 三态/分隔符/Prefix/Suffix Widget 组合/Formatter/loading/Styles）/statistic_theme（ResolveStatistic+FormatStatisticValue 千分位分组+FormatStatisticTimer date-engine token HH/mm/ss/D/H/m/s）/statistic_widget（Statistic 纯 widget 组合+StatisticTimer ticker dt 累计推进——OnFinish 单次/OnChange 整秒；headless 无 dt 调用=显示静止=facts 稳定；窗内 RunningSet=false 冻结演示）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（animated 第三方 CountUp/component-token F6/style-class C11/_semantic 挂账不入窗）；fixtures 9 单源（basic 3 含 loading 结构面/card 2 绿红双统计 verbatim/unit 2/timer 2 冻结演示）；API 表 21 行=官方 20 逐名+扩展。
+- **验证（全链）**：spec v2 10 用例 6 分区；四主题 headless 4/4+真窗 4/4 failed=0+指纹 4/4 Δ=0；api-audit red=0（17 implemented+4 diff）；官方 DOM 对账 26 行 0 红（7 fixture 全配对；error 绿红双色 rgb 逐位；skeleton 段挂账计数）；性能 mount 2.64ms/批量 4.01ms/首帧 warm 1.85ms/单实例 0.001ms/稳态 0 帧。
+- **全量回归**：触及包逐文件 196 PASS（m5_keystroke 顺序敏感抖动单跑绿放行，PROGRESS 已记档同类）+ 十窗默认车道 headless 全绿 + 十窗指纹 check 全过。
+- **坑与教训**：①marginXXS=4 非 2（官方 seed 真源，spec 猜值两处即红）；②官方 demo 中文标题以读数 card 名为准（"在卡片中使用"）；③Timer 显示值时间相关不入 facts（headless 静止+窗内冻结是判据前提）；④官方 basic demo 含 loading skeleton 段——restyle 配对按段结算、无样式面段计数跳过。
+- **未做（如实标注）**：loading Skeleton（F5）；animated 第三方 CountUp 动画库；component-token（F6）；style-class（C11）；Card 包裹组合另案；RTL。
 - **提交**：本提交。

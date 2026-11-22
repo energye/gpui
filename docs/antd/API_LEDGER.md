@@ -244,3 +244,10 @@
 | kit | `ui/kit`（widgets.go） | +`TextLineHeight`（TextOption） | 显式 CSS 行高倍率（heading 面 Result title 等；LabelProps.LineMult 透传） |
 | kit | `ui/kit`（theme tokens） | +LineHeightHeading1/2/3 | genFontSizes heights[4..6]（heading 阶梯行高；官方黄金对账进 officialMap） |
 | kit 示例 | `examples/kit/result`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第九个 🟩；官方对账 33 行 0 红 0 unmatched |
+
+## 2026-11-22 修订（Statistic v2 新组件闭环轮——第十个 🟩）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（statistic_props/theme/widget 新） | Statistic/StatisticTimer 公开 API | StatisticProps（Value any/Precision 三态/GroupSeparator/DecimalSeparator/Prefix/Suffix/Formatter/loading/Styles）；StatisticTimerProps（ValueMs/Format date-engine token HH/mm/ss/D/H/m/s/Type countdown·countup/RunningSet 演示冻结/OnFinish/OnChange）；FormatStatisticValue/FormatStatisticTimer；ResolveStatistic |
+| kit 示例 | `examples/kit/statistic`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十个 🟩；官方对账 26 行 0 红（段式配对含 skeleton 段计数） |

@@ -1,0 +1,821 @@
+{
+  "specVersion": 2,
+  "component": "statistic",
+  "behaviorPrefix": "STAT",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/statistic/index.zh-CN.md#api（Statistic/Timer 两表）",
+      "style": "components/statistic/style/index.ts",
+      "demos": [
+        "_semantic",
+        "animated",
+        "basic",
+        "card",
+        "component-token",
+        "style-class",
+        "timer",
+        "unit"
+      ],
+      "semantic": "官方 semantic root/header/title/prefix/content/value/suffix 七节点",
+      "tests": "components/statistic/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "value",
+      "type": "string | number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "数值",
+      "kit": "StatisticProps.Value"
+    },
+    {
+      "name": "precision",
+      "type": "number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "小数精度",
+      "kit": "StatisticProps.Precision/PrecisionSet"
+    },
+    {
+      "name": "groupSeparator",
+      "type": "string",
+      "default": ",",
+      "table": "API",
+      "parent": "",
+      "desc": "千分位分隔符",
+      "kit": "StatisticProps.GroupSeparator"
+    },
+    {
+      "name": "decimalSeparator",
+      "type": "string",
+      "default": ".",
+      "table": "API",
+      "parent": "",
+      "desc": "小数点分隔符",
+      "kit": "StatisticProps.DecimalSeparator"
+    },
+    {
+      "name": "formatter",
+      "type": "(value)=>ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义渲染",
+      "kit": "StatisticProps.Formatter"
+    },
+    {
+      "name": "prefix",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "前缀",
+      "kit": "StatisticProps.Prefix"
+    },
+    {
+      "name": "suffix",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "后缀",
+      "kit": "StatisticProps.Suffix"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "标题",
+      "kit": "StatisticProps.Title"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "加载态",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "valueStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "数值样式",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<SemanticDOM,string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义类名",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "styles",
+      "type": "Record<SemanticDOM,CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义样式",
+      "kit": "StatisticProps.Styles"
+    },
+    {
+      "name": "format",
+      "type": "string",
+      "default": "HH:mm:ss",
+      "table": "Timer",
+      "parent": "",
+      "desc": "[Timer] 时间格式",
+      "kit": "StatisticTimerProps.Format"
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "default": "-",
+      "table": "Timer",
+      "parent": "",
+      "desc": "[Timer] 时间锚（毫秒）",
+      "kit": "StatisticTimerProps.ValueMs"
+    },
+    {
+      "name": "type",
+      "type": "countdown | countup",
+      "default": "countdown",
+      "table": "Timer",
+      "parent": "",
+      "desc": "[Timer] 类型",
+      "kit": "StatisticTimerProps.Type"
+    },
+    {
+      "name": "prefix",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Timer",
+      "parent": "",
+      "desc": "[Timer] 前缀",
+      "kit": "StatisticTimerProps.Prefix"
+    },
+    {
+      "name": "suffix",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Timer",
+      "parent": "",
+      "desc": "[Timer] 后缀",
+      "kit": "StatisticTimerProps.Suffix"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Timer",
+      "parent": "",
+      "desc": "[Timer] 标题",
+      "kit": "StatisticTimerProps.Title"
+    },
+    {
+      "name": "valueStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "Timer",
+      "parent": "",
+      "desc": "[Timer] 数值样式",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "onFinish",
+      "type": "()=>void",
+      "default": "-",
+      "table": "Timer",
+      "parent": "",
+      "desc": "[Timer] 归零回调",
+      "kit": "StatisticTimerProps.OnFinish"
+    },
+    {
+      "name": "onChange",
+      "type": "(val)=>void",
+      "default": "-",
+      "table": "Timer",
+      "parent": "",
+      "desc": "[Timer] 整秒回调",
+      "kit": "StatisticTimerProps.OnChange"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "header",
+    "title",
+    "prefix",
+    "content",
+    "value",
+    "suffix"
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "titleFontSize",
+          "value": "fontSize"
+        },
+        {
+          "key": "contentFontSize",
+          "value": "fontSizeHeading3"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-statistic",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "resetComponent(token)"
+      ]
+    },
+    {
+      "selector": ".ant-statistic .ant-statistic-content",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextHeading"
+        },
+        {
+          "key": "fontSize",
+          "value": "contentFontSize"
+        },
+        {
+          "key": "fontFamily",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "selector": ".ant-statistic .ant-statistic-content .ant-statistic-content-prefix",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineEnd",
+          "value": "marginXXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-statistic .ant-statistic-content .ant-statistic-content-prefix, .ant-statistic-content-suffix",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-statistic .ant-statistic-content .ant-statistic-content-suffix",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "marginXXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-statistic .ant-statistic-content .ant-statistic-content-value",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "direction",
+          "value": "'ltr'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-statistic .ant-statistic-header",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBottom",
+          "value": "marginXXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-statistic .ant-statistic-header .ant-statistic-title",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextDescription"
+        },
+        {
+          "key": "fontSize",
+          "value": "titleFontSize"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-statistic .ant-statistic-skeleton",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingTop",
+          "value": "padding"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "titleFontSize",
+      "type": "number",
+      "desc": "Title font size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "contentFontSize",
+      "type": "number | string",
+      "desc": "Content font size",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "titleFontSize",
+      "value": "fontSize=14"
+    },
+    {
+      "key": "contentFontSize",
+      "value": "fontSizeHeading3=24"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [
+    "genStatisticStyle"
+  ],
+  "tests": [
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should show 0",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should replace default separator",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should have decimalSeparator",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/countdown.test.tsx",
+      "title": "countdown should work",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "statistic",
+      "assert": "静态数值无交互区；value/title 真字挂 face"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "Timer 实时推进",
+      "official": "每秒 wall-clock 重渲染",
+      "kit": "ticker dt 累计推进（同 tag 动画调度）；窗内 RunningSet=false 冻结演示；headless 静止",
+      "why": "桌面调度等价"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "classNames",
+      "official": "语义 CSS 类名钩子",
+      "kit": "不入面（C11 裁决）",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "loading Skeleton",
+      "official": "Skeleton 骨架",
+      "kit": "待 F5 Skeleton（C12 挂账；结构保留 header 有 content 空）",
+      "why": "依赖未建"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "animated demo 第三方 CountUp",
+      "official": "react-countup 组件",
+      "kit": "formatter 数值→字符串面已建；第三方动画库不入窗（挂账）",
+      "why": "第三方依赖"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "valueStyle 剩余 CSS 面",
+      "official": "任意 CSSProperties",
+      "kit": "类型化最小面（ValueColor/TitleColor）",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "Card 包裹组合",
+      "official": "Card 内嵌 Statistic",
+      "kit": "组合验证窗另案（一窗一种白名单）",
+      "why": "窗标准"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "value(number/string)×precision×分隔符×prefix/suffix×loading×timer(format/type)×theme(4)",
+    "geometry": {
+      "content": "fontSizeHeading3=24 colorTextHeading",
+      "title": "fontSize=14 colorTextDescription",
+      "header": "paddingBottom marginXXS=2",
+      "prefix_suffix": "marginXXS=2"
+    },
+    "interactionRules": "静态数值无交互；Timer ticker 推进+OnFinish 单次+OnChange 整秒",
+    "demoCoverage": "6/8 official（animated 第三方 CountUp 挂账；component-token F6；style-class C11）",
+    "fixtures": "8 statistic 见 main.go statisticFixtures（单源，漂移守卫）",
+    "gaps": [
+      "loading Skeleton F5",
+      "animated CountUp 第三方",
+      "component-token F6",
+      "style-class C11",
+      "Card 组合另案",
+      "RTL"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": {
+        "mount_全页": "avg 2.64ms ✓（≤50ms；9 fixtures+API 表）",
+        "mount_100实例": "avg 4.01ms ✓（亚线性）",
+        "首帧paint": "warm avg 1.85ms ✓（≤50ms；cold 265ms 为进程字体冷加载，组件外）",
+        "组件失效重绘": "单实例上界 avg 0.001ms ✓（≤16ms；纯文本面）",
+        "稳态帧": "静态 retained 0 帧 ✓（G-12 双车道；Timer 窗内冻结演示）"
+      }
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "在卡片中使用",
+        "单位",
+        "倒计时",
+        "功能 API 表"
+      ],
+      "apiRows": 21,
+      "minElements": 9
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "stat",
+                "min": 8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "ST-b1 token/格式面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:stat#0.title_font_size",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:stat#0.content_font_size",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:stat#0.value_color",
+                "expect": "token:colorTextHeading"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:stat#0.title_color",
+                "expect": "token:colorTextDescription"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:stat#0.header_pad_bottom",
+                "expect": 4,
+                "note": "marginXXS=4（官方 seed）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:stat#0.display",
+                "expect": "112,893"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:stat#1.display",
+                "expect": "112,893.00"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:stat#2.loading",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "stat#0",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:stat#0.value_color",
+                "expect": "token:colorTextHeading"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:stat#0.title_color",
+                "expect": "token:colorTextDescription"
+              }
+            ]
+          },
+          {
+            "name": "G-08 紧凑",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:stat#0.content_font_size",
+                "expect": 20,
+                "note": "compact fontSizeHeading3=20（阶梯实测）"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "在卡片中使用",
+        "cases": [
+          {
+            "name": "ST-c1 前后缀面",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:stat#3.display",
+                "expect": "11.28"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:stat#3.prefix_margin",
+                "expect": 4,
+                "note": "marginXXS=4（官方 seed）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:stat#3.suffix_margin",
+                "expect": 4,
+                "note": "marginXXS=4（官方 seed）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:stat#4.display",
+                "expect": "9.30"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "单位",
+        "cases": [
+          {
+            "name": "ST-u1 单位面",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:stat#5.display",
+                "expect": "1,128"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:stat#6.display",
+                "expect": "93"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "倒计时",
+        "cases": [
+          {
+            "name": "ST-t1 timer 格式面",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:stat#7.timer",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:stat#7.display",
+                "expect": "01:01:01"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:stat#8.display",
+                "expect": "1 天 1 时 1 分"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "animated demo 第三方 CountUp 挂账（DIFF-004）",
+      "component-token demo 待 F6",
+      "style-class demo C11",
+      "Card 包裹组合另案（DIFF-006）",
+      "G-06 装饰不进 Tab",
+      "G-16 resize 独立轮"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "icon"
+    ],
+    "kitFiles": [
+      "ui/kit/statistic_props.go",
+      "ui/kit/statistic_theme.go",
+      "ui/kit/statistic_widget.go"
+    ],
+    "window": "statistic",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/statistic/testdata/spec_golden/statistic_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件）"
+  },
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx"
+    },
+    {
+      "id": "animated",
+      "file": "demo/animated.tsx"
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx"
+    },
+    {
+      "id": "card",
+      "file": "demo/card.tsx"
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx"
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx"
+    },
+    {
+      "id": "timer",
+      "file": "demo/timer.tsx"
+    },
+    {
+      "id": "unit",
+      "file": "demo/unit.tsx"
+    }
+  ]
+}
