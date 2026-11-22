@@ -176,6 +176,7 @@ alert          v2     17/20    4/16      6/10      11      PASS(🟩)    ✓(官
 button         v2     22/26    22/23     25/69     12      PASS(🟩)    ✓(官方DOM读数25行0红+四主题指纹Δ=0；preset 13 色 ladder 已接入)
 skeleton       v2     9/17     10/10     6/19      12      PASS(🟩)    ✓(四主题指纹Δ=0；独立子组件挂账 DIFF-003)
 switch         v2     13/14    8/8       34/34     19      PASS(🟩)    ✓(官方DOM读数42行0红+四主题指纹Δ=0；children 图标组合挂账 DIFF-002)
+checkbox       v2     20/22    12/12     23/23     18      PASS(🟩)    ✓(官方DOM读数42行0红+四主题指纹Δ=0；children 图标组合挂账 DIFF-002)
 ```
 
 （2026-11-22 Skeleton 闭环后实测；demo/token 覆盖 = 官方数→spec 镜像数，missing 均 0；icon api 18=官方 11+7 扩展；tag api 28=官方 22+6 扩展，demo 11/12=draggable C12 挂账）

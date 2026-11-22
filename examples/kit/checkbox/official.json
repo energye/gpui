@@ -1,0 +1,998 @@
+{
+  "component": "checkbox",
+  "version": "6.5.1",
+  "generated": "2026-11-22T20:37:19",
+  "source_dir": "components/checkbox",
+  "api": [
+    {
+      "name": "checked",
+      "type": "boolean",
+      "default": "false",
+      "table": "Checkbox",
+      "parent": "checkbox",
+      "desc": "指定当前是否选中"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "Checkbox",
+      "parent": "checkbox",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "defaultChecked",
+      "type": "boolean",
+      "default": "false",
+      "table": "Checkbox",
+      "parent": "checkbox",
+      "desc": "初始是否选中"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Checkbox",
+      "parent": "checkbox",
+      "desc": "失效状态"
+    },
+    {
+      "name": "indeterminate",
+      "type": "boolean",
+      "default": "false",
+      "table": "Checkbox",
+      "parent": "checkbox",
+      "desc": "设置 indeterminate 状态，只负责样式控制"
+    },
+    {
+      "name": "onChange",
+      "type": "(e: CheckboxChangeEvent) =\u003e void",
+      "default": "-",
+      "table": "Checkbox",
+      "parent": "checkbox",
+      "desc": "变化时的回调函数"
+    },
+    {
+      "name": "onBlur",
+      "type": "function()",
+      "default": "-",
+      "table": "Checkbox",
+      "parent": "checkbox",
+      "desc": "失去焦点时的回调"
+    },
+    {
+      "name": "onFocus",
+      "type": "function()",
+      "default": "-",
+      "table": "Checkbox",
+      "parent": "checkbox",
+      "desc": "获得焦点时的回调"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "Checkbox",
+      "parent": "checkbox",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "defaultValue",
+      "type": "(string | number)\\[]",
+      "default": "\\[]",
+      "table": "Checkbox.Group",
+      "parent": "checkbox.group",
+      "desc": "默认选中的选项"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Checkbox.Group",
+      "parent": "checkbox.group",
+      "desc": "整组失效"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "default": "-",
+      "table": "Checkbox.Group",
+      "parent": "checkbox.group",
+      "desc": "CheckboxGroup 下所有 `input[type=\"checkbox\"]` 的 `name` 属性"
+    },
+    {
+      "name": "options",
+      "type": "string\\[] | number\\[] | Option\\[]",
+      "default": "\\[]",
+      "table": "Checkbox.Group",
+      "parent": "checkbox.group",
+      "desc": "指定可选项"
+    },
+    {
+      "name": "value",
+      "type": "(string | number | boolean)\\[]",
+      "default": "\\[]",
+      "table": "Checkbox.Group",
+      "parent": "checkbox.group",
+      "desc": "指定选中的选项"
+    },
+    {
+      "name": "title",
+      "type": "`string`",
+      "default": "-",
+      "table": "Checkbox.Group",
+      "parent": "checkbox.group",
+      "desc": "选项的 title"
+    },
+    {
+      "name": "className",
+      "type": "`string`",
+      "default": "-",
+      "since": "5.25.0",
+      "table": "Checkbox.Group",
+      "parent": "checkbox.group",
+      "desc": "选项的类名"
+    },
+    {
+      "name": "style",
+      "type": "`React.CSSProperties`",
+      "default": "-",
+      "table": "Checkbox.Group",
+      "parent": "checkbox.group",
+      "desc": "选项的样式"
+    },
+    {
+      "name": "onChange",
+      "type": "(checkedValue: T[]) =\u003e void",
+      "default": "-",
+      "table": "Checkbox.Group",
+      "parent": "checkbox.group",
+      "desc": "变化时的回调函数"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，包含行内 flex 布局、基线对齐、光标样式、重置样式等复选框容器的基础样式"
+    },
+    {
+      "name": "icon",
+      "desc": "选中框元素，包含尺寸、方向、背景色、边框、圆角、过渡动画，以及选中状态的勾选标记样式"
+    },
+    {
+      "name": "label",
+      "desc": "文本元素，包含文本的内边距和与复选框的间距样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "check-all",
+      "file": "demo/check-all.tsx",
+      "has_md": true
+    },
+    {
+      "id": "controller",
+      "file": "demo/controller.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-line-width",
+      "file": "demo/custom-line-width.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug-disable-popover",
+      "file": "demo/debug-disable-popover.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug-group-width",
+      "file": "demo/debug-group-width.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug-line",
+      "file": "demo/debug-line.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "group",
+      "file": "demo/group.tsx",
+      "has_md": true
+    },
+    {
+      "id": "layout",
+      "file": "demo/layout.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-checkbox",
+    "tokens": [
+      {
+        "name": "checkboxCls",
+        "type": "string",
+        "desc": "Checkbox class name",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "checkboxSize",
+        "type": "number",
+        "desc": "Size of Checkbox",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "checkboxCls",
+        "value": "`.${prefixCls}`"
+      },
+      {
+        "key": "checkboxSize",
+        "value": "token.controlInteractiveSize"
+      }
+    ],
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": ".ant-checkbox",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "whiteSpace",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "lineHeight",
+            "value": "1"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "alignSelf",
+            "value": "'center'"
+          },
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "width",
+            "value": "checkboxSize"
+          },
+          {
+            "key": "height",
+            "value": "checkboxSize"
+          },
+          {
+            "key": "direction",
+            "value": "'ltr'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainer"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(lineWidth)} ${token.lineType} ${token.colorBorder}`"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadiusSM"
+          },
+          {
+            "key": "borderCollapse",
+            "value": "'separate'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationSlow}`"
+          },
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "[`\u0026:has(${checkboxCls}-input:focus-visible)`]",
+            "value": "genFocusOutline(token)"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)",
+          "genNoMotionStyle()"
+        ]
+      },
+      {
+        "selector": ".ant-checkbox + span",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineStart",
+            "value": "token.paddingXS"
+          },
+          {
+            "key": "paddingInlineEnd",
+            "value": "token.paddingXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox .ant-checkbox-input",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "inset",
+            "value": "`calc(-1 * (${lineWidth}))`"
+          },
+          {
+            "key": "zIndex",
+            "value": "1"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-checked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorPrimary"
+          },
+          {
+            "key": "borderColor",
+            "value": "token.colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-checked hoverMediaQuery:not(.ant-checkbox-disabled):hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorPrimaryHover"
+          },
+          {
+            "key": "borderColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-checked:after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          },
+          {
+            "key": "transform",
+            "value": "'rotate(45deg) scale(1) translate(-50%,-50%)'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationMid} ${token.motionEaseOutBack} ${token.motionDurationFast}`"
+          }
+        ],
+        "includes": [
+          "genNoMotionRawStyle()"
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-disabled + span",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-disabled, .ant-checkbox-input",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-disabled.ant-checkbox-indeterminate::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-disabled:after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-group",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          },
+          {
+            "key": "flexWrap",
+            "value": "'wrap'"
+          },
+          {
+            "key": "columnGap",
+            "value": "token.marginXS"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-group \u003e ${token.antCls}-row",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-indeterminate",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainer"
+          },
+          {
+            "key": "borderColor",
+            "value": "token.colorBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-indeterminate hoverMediaQuery:not(.ant-checkbox-disabled):hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainer"
+          },
+          {
+            "key": "borderColor",
+            "value": "token.colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-indeterminate:after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "'50%'"
+          },
+          {
+            "key": "width",
+            "value": "token.calc(token.fontSizeLG).div(2).equal()"
+          },
+          {
+            "key": "height",
+            "value": "token.calc(token.fontSizeLG).div(2).equal()"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorPrimary"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "transform",
+            "value": "'translate(-50%, -50%) scale(1)'"
+          },
+          {
+            "key": "opacity",
+            "value": "1"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'baseline'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-wrapper + .ant-checkbox-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-wrapper-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-wrapper:after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "width",
+            "value": "0"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "content",
+            "value": "\"'\\\\a0'\""
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox:after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "`calc(${checkboxSize} / 2 - ${lineWidth})`"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "`calc(${checkboxSize} / 4 - ${lineWidth})`"
+          },
+          {
+            "key": "display",
+            "value": "'table'"
+          },
+          {
+            "key": "width",
+            "value": "token.calc(checkboxSize).div(14).mul(5).equal()"
+          },
+          {
+            "key": "height",
+            "value": "token.calc(checkboxSize).div(14).mul(8).equal()"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(token.lineWidthBold)} solid ${token.colorWhite}`"
+          },
+          {
+            "key": "borderTop",
+            "value": "0"
+          },
+          {
+            "key": "borderInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "transform",
+            "value": "'rotate(45deg) scale(0) translate(-50%,-50%)'"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationFast} ${token.motionEaseInBack}, opacity ${token.motionDurationFast}`"
+          }
+        ],
+        "includes": [
+          "genNoMotionRawStyle()"
+        ]
+      },
+      {
+        "selector": "hoverMediaQuery \n          .ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled),\n          .ant-checkbox:not(.ant-checkbox-disabled)\n        :hover .ant-checkbox",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": "hoverMediaQuery .ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled):hover .ant-checkbox-checked:not(.ant-checkbox-disabled)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorPrimaryHover"
+          },
+          {
+            "key": "borderColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-checkbox-disabled",
+        "file": "index.ts",
+        "line": 11,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.colorBgContainerDisabled"
+          },
+          {
+            "key": "borderColor",
+            "value": "token.colorBorder"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/checkbox.test.tsx",
+      "describes": [
+        "Checkbox"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "responses hover events",
+          "expects": 2
+        },
+        {
+          "title": "warning if set `value`",
+          "expects": 1
+        },
+        {
+          "title": "onFocus / onBlur",
+          "expects": 2
+        },
+        {
+          "title": "should reflect indeterminate state correctly",
+          "expects": 2
+        },
+        {
+          "title": "event bubble should not trigger twice",
+          "expects": 6
+        }
+      ],
+      "expects": 13
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.tsx",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/group.test.tsx",
+      "describes": [
+        "CheckboxGroup",
+        "role prop"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should work basically",
+          "expects": 4
+        },
+        {
+          "title": "does not trigger onChange callback of both Checkbox and CheckboxGroup when CheckboxGroup is disabled",
+          "expects": 2
+        },
+        {
+          "title": "does not prevent onChange callback from Checkbox when CheckboxGroup is not disabled",
+          "expects": 2
+        },
+        {
+          "title": "all children should have a name property",
+          "expects": 1
+        },
+        {
+          "title": "passes prefixCls down to checkbox",
+          "expects": 1
+        },
+        {
+          "title": "should be controlled by value",
+          "expects": 2
+        },
+        {
+          "title": "should trigger onChange in sub Checkbox",
+          "expects": 2
+        },
+        {
+          "title": "onChange should filter removed value",
+          "expects": 1
+        },
+        {
+          "title": "checkbox should register value again after value changed",
+          "expects": 1
+        },
+        {
+          "title": "onChange should keep the order of the original values",
+          "expects": 4
+        },
+        {
+          "title": "should work when checkbox is wrapped by other components",
+          "expects": 2
+        },
+        {
+          "title": "skipGroup",
+          "expects": 1
+        },
+        {
+          "title": "Table rowSelection",
+          "expects": 1
+        },
+        {
+          "title": "should get div ref",
+          "expects": 1
+        },
+        {
+          "title": "should support number option",
+          "expects": 1
+        },
+        {
+          "title": "should store latest checkbox value if changed",
+          "expects": 3
+        },
+        {
+          "title": "options support id",
+          "expects": 1
+        },
+        {
+          "title": "should set default role",
+          "expects": 1
+        },
+        {
+          "title": "should set passed role",
+          "expects": 1
+        }
+      ],
+      "expects": 32
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Checkbox image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Checkbox.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "should support custom styles",
+          "expects": 6
+        },
+        {
+          "title": "should support function-based classNames and styles",
+          "expects": 6
+        },
+        {
+          "title": "should get correct checked prop when defaultChecked is true",
+          "expects": 1
+        },
+        {
+          "title": "should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 13
+    },
+    {
+      "name": "__tests__/type.test.tsx",
+      "describes": [
+        "Checkbox.typescript"
+      ],
+      "cases": [
+        {
+          "title": "Checkbox",
+          "expects": 1
+        },
+        {
+          "title": "Checkbox.Group",
+          "expects": 1
+        },
+        {
+          "title": "Checkbox.Group defaultValue",
+          "expects": 1
+        }
+      ],
+      "expects": 3
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 18,
+    "demos": 12,
+    "selectors": 23,
+    "tokens": 2,
+    "test_files": 9,
+    "test_cases": 31,
+    "semantic": 3
+  },
+  "warnings": null
+}

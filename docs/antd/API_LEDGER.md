@@ -287,6 +287,13 @@
 | rendering | `ui/rendering`（box.go） | +`RenderBox.TightChild`（导出字段） | Layout 时 FixedW/H>0 对 child 传 tight(固定-pad) 约束（Flutter SizedBox tighten 语义）；opt-in（NewSizedBox 启用）——默认 loosened 保嵌套视口/滚动宿主可用空间语义 |
 | kit | `ui/kit/alert_widget.go` | Alert root 切铺满 | section flex:1 + close 贴右缘（K6 通后官方块级语义达成） |
 
+## 2026-11-22 修订（Checkbox v2 新组件闭环轮——第十八个 🟩，F2 第三件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（checkbox_props/theme/render/state 新） | Checkbox 公开 API | CheckboxProps（Checked/CheckedSet 三态/DefaultChecked/Indeterminate/Disabled/Label 文本等价/Value/OnChange/Styles.BoxBg·BoxBorderColor·LabelColor/TrackID）；CheckboxOption/CheckboxGroupProps（Options/Value·ValueSet/DefaultCheckedValues/Disabled/OnChange）；ResolveCheckbox 官方 genCheckboxStyle verbatim（box=controlInteractiveSize、勾笔 lineWidthBold、半选 fontSizeLG/2、文案 paddingXS、组列距 marginXS）+CheckMarkSegs 折线；CheckboxInstance 实例模式 + checkboxGroupState toggleOption 值列表（受控不落库） |
+| kit 示例 | `examples/kit/checkbox`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十八个 🟩；官方对账 42 行 0 红 0 unmatched（勾笔 ::after 5.7×9.14/半选 8px 方块逐位）；坑记档：字符串替换改 fixture 时括号数错位静默失配（cb#7 活值镜像/cb#9 TrackID 两处）——python 批量改码必须核对替换命中数 |
+
 ## 2026-11-22 修订（Switch v2 新组件闭环轮——第十七个 🟩，F2 第二件）
 
 | 域 | 包 | 新增/变更 | 说明 |
