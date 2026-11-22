@@ -1,0 +1,223 @@
+{
+  "specVersion": 2,
+  "component": "notice-queue",
+  "behaviorPrefix": "G2",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "宿主基建（无官方组件对标——对标卡=自身行为规格：K2 记录的队列语义）",
+      "style": "无（F4 渲染集成时补）",
+      "demos": [
+        "窗内 G2 queue 演示（宿主行为规格窗，无官方 demo 对标）"
+      ],
+      "semantic": "无",
+      "tests": "ui/kit/notice_queue_*_test.go"
+    }
+  },
+  "api": [
+    {
+      "name": "Messages",
+      "type": "()=>[]Entry",
+      "default": "-",
+      "table": "宿主",
+      "parent": "",
+      "desc": "消息栈快照",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "Notifications",
+      "type": "()=>[]Entry",
+      "default": "-",
+      "table": "宿主",
+      "parent": "",
+      "desc": "通知栈快照",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "MessageInfo/Success/Error/Warning/Loading",
+      "type": "(content)=>Handle",
+      "default": "-",
+      "table": "宿主",
+      "parent": "",
+      "desc": "开消息",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "OpenMessage/OpenNotification",
+      "type": "(cfg)=>Handle",
+      "default": "-",
+      "table": "宿主",
+      "parent": "",
+      "desc": "配置面开栈",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "MaxCount",
+      "type": "number",
+      "default": "0",
+      "table": "宿主",
+      "parent": "",
+      "desc": "上限丢最旧",
+      "kit": "NoticeQueueProps.MaxCount"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "selectors": [],
+  "tokens": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "ui/kit/notice_queue_props_test.go",
+      "title": "props 矩阵",
+      "expects": 1,
+      "mapped": "✅已有单测"
+    },
+    {
+      "file": "ui/kit/notice_queue_state_test.go",
+      "title": "队列语义单测",
+      "expects": 1,
+      "mapped": "✅已有单测"
+    },
+    {
+      "file": "ui/kit/notice_queue_render_test.go",
+      "title": "渲染面单测",
+      "expects": 1,
+      "mapped": "✅已有单测"
+    },
+    {
+      "file": "ui/kit/notice_queue_theme_test.go",
+      "title": "主题单测",
+      "expects": 1,
+      "mapped": "✅已有单测"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "notice-queue",
+      "assert": "队列语义（顶/上限/同 key 更新/悬停冻结）"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "渲染树集成",
+      "official": "-",
+      "kit": "F4 Message/Notification 组件接入时统一渲染集成",
+      "why": "F4 依赖"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "api-audit 函数消费链/真窗 audit",
+      "official": "-",
+      "kit": "RunReal 需 kit.Window + 审计示例窗扫描范围泛化挂账（tools 线）",
+      "why": "工具适配"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "像素指纹车道",
+      "official": "-",
+      "kit": "挂账（呈现像素面=K2 真窗探针链证据）",
+      "why": "呈现通道"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "消息栈(3)×top 读取",
+    "geometry": {
+      "top": "384 宽 corner 24（K2 记录）"
+    },
+    "interactionRules": "OpenMessage/OpenNotification 开栈；MaxCount 丢最旧；同 key 更新；悬停冻结",
+    "demoCoverage": "行为规格窗（G2 queue 演示）",
+    "fixtures": "队列实例单",
+    "gaps": [
+      "F4 渲染集成",
+      "真窗 audit wrkit 适配",
+      "像素指纹"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": "逻辑队列无渲染成本（栈操作 O(1)）；窗级 fps 归 K2 呈现链"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "队列语义"
+      ],
+      "apiRows": 5,
+      "minElements": 1
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:g2.depth",
+                "expect": 3,
+                "note": "宿主语义 facts（无渲染树锚——facts 断言）"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "队列语义",
+        "cases": [
+          {
+            "name": "G2-s1 三条消息栈",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:g2.depth",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:g2.top",
+                "expect": "G2 warning"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "渲染树集成 F4（DIFF-001）",
+      "真窗 audit wrkit 适配（DIFF-002）",
+      "像素指纹（DIFF-003）"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/notice_queue_props.go",
+      "ui/kit/notice_queue_state.go",
+      "ui/kit/notice_queue_render.go",
+      "ui/kit/notice_queue_theme.go",
+      "ui/kit/notice_queue_widget.go"
+    ],
+    "window": "notice-queue",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "facts"
+    ],
+    "baseline": "",
+    "fingerprints": [
+      "facts:g2.*"
+    ],
+    "description": "语义状态机 facts 断言（无渲染树；像素面归 K2 链）",
+    "tolerance": 0
+  }
+}

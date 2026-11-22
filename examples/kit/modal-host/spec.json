@@ -1,0 +1,281 @@
+{
+  "specVersion": 2,
+  "component": "modal-host",
+  "behaviorPrefix": "G1",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "宿主基建（无官方组件对标——对标卡=自身行为规格：K1/K2 记录的栈语义）",
+      "style": "无（F4 渲染集成时补）",
+      "demos": [
+        "窗内 G1 stack 演示（宿主行为规格窗，无官方 demo 对标）"
+      ],
+      "semantic": "无",
+      "tests": "ui/kit/modal_host_*_test.go"
+    }
+  },
+  "api": [
+    {
+      "name": "Depth",
+      "type": "()=>int",
+      "default": "-",
+      "table": "宿主",
+      "parent": "",
+      "desc": "栈深",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "Entries",
+      "type": "()=>[]Entry",
+      "default": "-",
+      "table": "宿主",
+      "parent": "",
+      "desc": "栈快照（底→顶）",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "Confirm/Info/Success/Error/Warning",
+      "type": "(cfg)=>Handle",
+      "default": "-",
+      "table": "宿主",
+      "parent": "",
+      "desc": "开栈",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "ClickMask",
+      "type": "(id)=>bool",
+      "default": "-",
+      "table": "宿主",
+      "parent": "",
+      "desc": "蒙层点击关",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "ZIndexBase",
+      "type": "number",
+      "default": "1000",
+      "table": "宿主",
+      "parent": "",
+      "desc": "z 基数（步进 10）",
+      "kit": "ModalHostProps.ZIndexBase"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "selectors": [],
+  "tokens": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "ui/kit/modal_host_props_test.go",
+      "title": "props 矩阵",
+      "expects": 1,
+      "mapped": "✅已有单测"
+    },
+    {
+      "file": "ui/kit/modal_host_state_test.go",
+      "title": "栈语义单测",
+      "expects": 1,
+      "mapped": "✅已有单测"
+    },
+    {
+      "file": "ui/kit/modal_host_render_test.go",
+      "title": "渲染面单测",
+      "expects": 1,
+      "mapped": "✅已有单测"
+    },
+    {
+      "file": "ui/kit/modal_host_theme_test.go",
+      "title": "主题单测",
+      "expects": 1,
+      "mapped": "✅已有单测"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "modal-host",
+      "assert": "栈序/单关保序语义（宿主基建，F4 组件接入时补组件级 a11y）"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "渲染树集成",
+      "official": "-",
+      "kit": "宿主为语义状态机；渲染卡片为窗内演示（F4 Modal/Drawer 组件接入时统一渲染集成）",
+      "why": "F4 依赖"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "真窗 audit 车道",
+      "official": "-",
+      "kit": "RunReal 需 kit.Window——wrkit 宿主适配挂账；facts 断言已全量进 spec-auto",
+      "why": "工具适配"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "像素指纹车道",
+      "official": "-",
+      "kit": "挂账（呈现像素面=K1/K2 真窗探针链证据）",
+      "why": "呈现通道"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "栈序(3)×单关保序×mask 合并×主题皮肤",
+    "geometry": {
+      "panel": "416 宽 centered（ComputeModalHostPanel）"
+    },
+    "interactionRules": "Confirm/Info/Warning 三类开栈；ClickMask 合并蒙层关；finish 单关保序",
+    "demoCoverage": "行为规格窗（G1 stack 演示）",
+    "fixtures": "宿主实例双（default+skin #722ed1）",
+    "gaps": [
+      "F4 渲染集成",
+      "真窗 audit wrkit 适配",
+      "像素指纹"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": "逻辑宿主无渲染成本（栈操作 O(1)）；窗级 fps 归 K1/K2 呈现链"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "栈序",
+        "单关保序",
+        "主题皮肤"
+      ],
+      "apiRows": 5,
+      "minElements": 1
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:g1.depth",
+                "expect": 3,
+                "note": "宿主语义 facts（无渲染树锚——facts 断言）"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "栈序",
+        "cases": [
+          {
+            "name": "G1-s1 三层栈序",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:g1.depth",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:g1.entry0.z",
+                "expect": 1000
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:g1.entry1.z",
+                "expect": 1010
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:g1.entry2.z",
+                "expect": 1020
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:g1.entry0.open",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "单关保序",
+        "cases": [
+          {
+            "name": "G1-s2 kind 序",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:g1.entry0.kind",
+                "expect": "confirm"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:g1.entry1.kind",
+                "expect": "info"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:g1.entry2.kind",
+                "expect": "warning"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "主题皮肤",
+        "cases": [
+          {
+            "name": "G1-t1 皮肤宿主独立",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:g1.depth",
+                "expect": 3,
+                "note": "skin 宿主独立实例（0 栈）不混栈"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "渲染树集成 F4（DIFF-001）",
+      "真窗 audit wrkit 适配（DIFF-002）",
+      "像素指纹（DIFF-003）"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/modal_host_props.go",
+      "ui/kit/modal_host_state.go",
+      "ui/kit/modal_host_render.go",
+      "ui/kit/modal_host_theme.go",
+      "ui/kit/modal_host_widget.go"
+    ],
+    "window": "modal-host",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "facts"
+    ],
+    "tolerance": 0,
+    "baseline": "",
+    "fingerprints": [
+      "facts:g1.*"
+    ],
+    "description": "语义状态机 facts 断言（无渲染树；像素面归 K1/K2 链）"
+  }
+}

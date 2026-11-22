@@ -121,7 +121,9 @@ func consumedGrep(implFiles []string, field string) (bool, string) {
 // funcConsumed 检查包级函数 API 的定义+调用链：定义行（func Name(）必须
 // 存在于 kitFiles；调用命中扫 kitFiles + examples/kit/<comp>（非测试）。
 func funcConsumed(implFiles []string, comp, name string) (string, string) {
-	defRe := regexp.MustCompile(`^func ` + regexp.QuoteMeta(name) + `\(`)
+	// 函数+方法两种定义形态（语义宿主控制面为 receiver 方法，如
+	// ModalHostInstance.Depth()——2026-11-22 泛化）。
+	defRe := regexp.MustCompile(`^func (` + regexp.QuoteMeta(name) + `\(|(?:\([^)]*\) )` + regexp.QuoteMeta(name) + `\()`)
 	callRe := regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\(`)
 	scan := append([]string{}, implFiles...)
 	if matches, _ := filepath.Glob(filepath.Join("examples", "kit", comp, "*.go")); len(matches) > 0 {
@@ -274,6 +276,56 @@ func cmdAPIAudit(args []string) int {
 		allStructs[ts.Name.Name] = names
 		return true
 	})
+	// 语义宿主泛化（2026-11-22）：implFiles（state/render/widget 等非 props
+	// 文件）的导出 struct 字段 + 方法也入消费链面——宿主控制面（如
+	// ModalHostInstance.Depth()/Entries()）是真实消费，不宜误标 unknown。
+	for _, f := range implFiles {
+		if f == propsPath {
+			continue
+		}
+		src, err := os.ReadFile(f)
+		if err != nil {
+			continue
+		}
+		pf2, _ := parser.ParseFile(fset, f, src, 0)
+		ast.Inspect(pf2, func(n ast.Node) bool {
+			ts, ok := n.(*ast.TypeSpec)
+			if !ok || !ts.Name.IsExported() {
+				return true
+			}
+			if st, okS := ts.Type.(*ast.StructType); okS {
+				var names []string
+				for _, fl := range st.Fields.List {
+					for _, id := range fl.Names {
+						if id.IsExported() {
+							names = append(names, id.Name)
+						}
+					}
+				}
+				allStructs[ts.Name.Name] = append(allStructs[ts.Name.Name], names...)
+			}
+			return true
+		})
+		ast.Inspect(pf2, func(n ast.Node) bool {
+			fd, ok := n.(*ast.FuncDecl)
+			if !ok || fd.Recv == nil || !fd.Name.IsExported() {
+				return true
+			}
+			if len(fd.Recv.List) == 0 {
+				return true
+			}
+			star, okS := fd.Recv.List[0].Type.(*ast.StarExpr)
+			if !okS {
+				return true
+			}
+			ident, okI := star.X.(*ast.Ident)
+			if !okI || !ident.IsExported() {
+				return true
+			}
+			allStructs[ident.Name] = append(allStructs[ident.Name], fd.Name.Name)
+			return true
+		})
+	}
 	configFields := map[string][]string{} // 属性访问名 → 字段（嵌套 config）
 	ast.Inspect(pf, func(n ast.Node) bool {
 		ts, ok := n.(*ast.TypeSpec)

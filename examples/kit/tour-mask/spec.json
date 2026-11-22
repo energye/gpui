@@ -1,0 +1,246 @@
+{
+  "specVersion": 2,
+  "component": "tour-mask",
+  "behaviorPrefix": "G3",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "宿主基建（无官方组件对标——对标卡=自身行为规格：K3 记录的洞几何/步进语义）",
+      "style": "无（F4 渲染集成时补）",
+      "demos": [
+        "窗内 G3 漫游演示（宿主行为规格窗，无官方 demo 对标）"
+      ],
+      "semantic": "无",
+      "tests": "ui/kit/tour_mask_*_test.go"
+    }
+  },
+  "api": [
+    {
+      "name": "Current",
+      "type": "()=>int",
+      "default": "-",
+      "table": "宿主",
+      "parent": "",
+      "desc": "当前步",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "StepCount",
+      "type": "()=>int",
+      "default": "-",
+      "table": "宿主",
+      "parent": "",
+      "desc": "步数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "CurrentStep",
+      "type": "()=>(Step,bool)",
+      "default": "-",
+      "table": "宿主",
+      "parent": "",
+      "desc": "当前步快照",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "ComputeTourMaskHole",
+      "type": "(target,gap)=>HoleRect",
+      "default": "-",
+      "table": "宿主",
+      "parent": "",
+      "desc": "洞几何（gap 扩展）",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "ComputeTourMaskPanel",
+      "type": "(viewport,hole,target,placement,z)=>PanelRect",
+      "default": "-",
+      "table": "宿主",
+      "parent": "",
+      "desc": "面板摆位",
+      "kit": "diff:DIFF-002"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "selectors": [],
+  "tokens": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "ui/kit/tour_mask_props_test.go",
+      "title": "props 矩阵",
+      "expects": 1,
+      "mapped": "✅已有单测"
+    },
+    {
+      "file": "ui/kit/tour_mask_state_test.go",
+      "title": "步进状态机单测",
+      "expects": 1,
+      "mapped": "✅已有单测"
+    },
+    {
+      "file": "ui/kit/tour_mask_render_test.go",
+      "title": "洞几何单测",
+      "expects": 1,
+      "mapped": "✅已有单测"
+    },
+    {
+      "file": "ui/kit/tour_mask_theme_test.go",
+      "title": "主题单测",
+      "expects": 1,
+      "mapped": "✅已有单测"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "tour-mask",
+      "assert": "洞跟目标+步进语义（宿主基建）"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "渲染树集成",
+      "official": "-",
+      "kit": "F4 Tour 组件接入时统一渲染集成",
+      "why": "F4 依赖"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "api-audit 函数消费链/真窗 audit",
+      "official": "-",
+      "kit": "RunReal 需 kit.Window + 审计示例窗扫描范围泛化挂账（tools 线）",
+      "why": "工具适配"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "像素指纹车道",
+      "official": "-",
+      "kit": "挂账（呈现像素面=K3 真窗探针链证据）",
+      "why": "呈现通道"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "步进(3)×placement(bottom/right/top)×洞几何",
+    "geometry": {
+      "hole": "target+gap 扩展（gap6/r2 K3 记录）",
+      "panel": "520 宽/z1001"
+    },
+    "interactionRules": "受控 current 步进；mask 关仍绘洞",
+    "demoCoverage": "行为规格窗（G3 漫游演示）",
+    "fixtures": "mask 实例单",
+    "gaps": [
+      "F4 渲染集成",
+      "真窗 audit wrkit 适配",
+      "像素指纹"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": "逻辑状态机无渲染成本；窗级 fps 归 K3 呈现链"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "洞几何与步进"
+      ],
+      "apiRows": 5,
+      "minElements": 1
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:g3.step_count",
+                "expect": 3,
+                "note": "宿主语义 facts（无渲染树锚——facts 断言）"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "洞几何与步进",
+        "cases": [
+          {
+            "name": "G3-s1 步进与洞几何",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:g3.current",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:g3.step_count",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:g3.hole_x",
+                "expect": 94,
+                "note": "target 100-gap6"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:g3.hole_y",
+                "expect": 94
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:g3.hole_w",
+                "expect": 212,
+                "note": "200+gap6×2"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:g3.hole_h",
+                "expect": 92
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "渲染树集成 F4（DIFF-001）",
+      "真窗 audit wrkit 适配（DIFF-002）",
+      "像素指纹（DIFF-003）"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/tour_mask_props.go",
+      "ui/kit/tour_mask_state.go",
+      "ui/kit/tour_mask_render.go",
+      "ui/kit/tour_mask_theme.go",
+      "ui/kit/tour_mask_widget.go"
+    ],
+    "window": "tour-mask",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "facts"
+    ],
+    "tolerance": 0,
+    "baseline": "",
+    "fingerprints": [
+      "facts:g3.*"
+    ],
+    "description": "洞几何/步进 facts 断言（无渲染树；像素面归 K3 链）"
+  }
+}
