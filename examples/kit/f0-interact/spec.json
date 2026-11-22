@@ -1,0 +1,166 @@
+{
+  "specVersion": 2,
+  "component": "f0-interact",
+  "behaviorPrefix": "F0IN",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "引擎基建验证窗（无官方组件对标——对标卡=F0-4 记录的五态机/手势面规格，与 NewInteractiveRegion 纯逻辑同源）",
+      "style": "无",
+      "demos": [
+        "窗内交互演示"
+      ],
+      "semantic": "无",
+      "tests": "像素探针面挂账（呈现链）"
+    }
+  },
+  "api": [
+    {
+      "name": "NewInteractiveRegion",
+      "type": "(cfg,child)=>Region",
+      "default": "-",
+      "table": "behavior",
+      "parent": "",
+      "desc": "五态 region",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "InteractiveConfig",
+      "type": "struct",
+      "default": "-",
+      "table": "behavior",
+      "parent": "",
+      "desc": "五态配置（Disabled/Loading/Focusable/Label）",
+      "kit": "diff:DIFF-002"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "selectors": [],
+  "tokens": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "像素探针面",
+      "title": "-auto-only 探针（开发工具，非验收）",
+      "expects": 0,
+      "mapped": "挂账呈现链"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "interact",
+      "assert": "五态语义（disabled/loading 预置态）"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "像素探针面",
+      "official": "-",
+      "kit": "呈现证据归 K1/K2 链",
+      "why": "呈现通道"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "api-audit behavior 函数面挂账",
+      "official": "-",
+      "kit": "behavior internal 面泛化同 G 窗（tools 线）",
+      "why": "工具适配"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "五态机（hover/pressed/focus/disabled/loading）预置态",
+    "geometry": {
+      "region": "bounds 即命中"
+    },
+    "interactionRules": "disabled 阻断、loading 阻断、tap 竞技场",
+    "demoCoverage": "F0-4 交互窗",
+    "fixtures": "五态机单源",
+    "gaps": [
+      "像素面挂账"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": "状态机 O(1)"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "五态预置"
+      ],
+      "apiRows": 2,
+      "minElements": 1
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:interact.idle_states",
+                "expect": 0,
+                "note": "idle 全零态（facts 断言）"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "五态预置",
+        "cases": [
+          {
+            "name": "F0IN-s1 预置态",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:interact.disabled_states",
+                "expect": 8,
+                "note": "disabled 位 1<<3"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:interact.loading_states",
+                "expect": 16,
+                "note": "loading 位 1<<4"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "像素探针面挂账呈现链（DIFF-001）"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/internal/behavior/interactive.go",
+      "ui/kit/internal/behavior/interactive_region.go"
+    ],
+    "window": "f0-interact",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "facts"
+    ],
+    "tolerance": 0,
+    "baseline": "",
+    "fingerprints": [
+      "facts:interact.*"
+    ],
+    "description": "五态机 facts 断言（像素面挂账呈现链）"
+  }
+}

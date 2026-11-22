@@ -1,0 +1,173 @@
+{
+  "specVersion": 2,
+  "component": "f0-motion",
+  "behaviorPrefix": "F0MO",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "引擎基建验证窗（无官方组件对标——对标卡=F0-5 记录的动效开关/减动效/缓动 token 规格，与 ScopeMotionConfig 纯逻辑同源）",
+      "style": "无",
+      "demos": [
+        "窗内动效演示"
+      ],
+      "semantic": "无",
+      "tests": "像素探针面挂账（呈现链）"
+    }
+  },
+  "api": [
+    {
+      "name": "ScopeMotionConfig",
+      "type": "struct",
+      "default": "-",
+      "table": "scope",
+      "parent": "",
+      "desc": "动效开关（Enabled/ReducedMotion）",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "MotionEnabled",
+      "type": "()=>bool",
+      "default": "-",
+      "table": "scope",
+      "parent": "",
+      "desc": "Enabled&&!ReducedMotion",
+      "kit": "diff:DIFF-002"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "selectors": [],
+  "tokens": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "像素探针面",
+      "title": "-auto-only 探针（开发工具，非验收）",
+      "expects": 0,
+      "mapped": "挂账呈现链"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "motion",
+      "assert": "减动效语义（ReducedMotion 停动）"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "像素探针面",
+      "official": "-",
+      "kit": "呈现证据归 K1/K2 链",
+      "why": "呈现通道"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "api-audit scope 函数面挂账",
+      "official": "-",
+      "kit": "scope 方法面泛化同 G 窗（tools 线）",
+      "why": "工具适配"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "motion(3)×duration token",
+    "geometry": {
+      "duration": "motionDurationMid/Fast token"
+    },
+    "interactionRules": "Enabled&&!ReducedMotion=可动",
+    "demoCoverage": "F0-5 动效窗",
+    "fixtures": "动效开关单源",
+    "gaps": [
+      "像素面挂账"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": "开关 O(1)"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "动效开关"
+      ],
+      "apiRows": 2,
+      "minElements": 1
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:motion.on_enabled",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "动效开关",
+        "cases": [
+          {
+            "name": "F0MO-m1 三态",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:motion.on_enabled",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:motion.off_enabled",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:motion.reduced_enabled",
+                "expect": 0,
+                "note": "减动效停动"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:motion.duration_mid",
+                "expect": "0.2s"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "像素探针面挂账呈现链（DIFF-001）"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/internal/scope/ctx.go"
+    ],
+    "window": "f0-motion",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "facts"
+    ],
+    "tolerance": 0,
+    "baseline": "",
+    "fingerprints": [
+      "facts:motion.*"
+    ],
+    "description": "动效开关 facts 断言（像素面挂账呈现链）"
+  }
+}

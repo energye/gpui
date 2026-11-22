@@ -1,0 +1,209 @@
+{
+  "specVersion": 2,
+  "component": "f0-scope",
+  "behaviorPrefix": "F0SC",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "引擎基建验证窗（无官方组件对标——对标卡=F0-1 记录的主题/尺寸/方向解析链规格）",
+      "style": "无",
+      "demos": [
+        "窗内三主题列演示"
+      ],
+      "semantic": "无",
+      "tests": "像素探针面挂账（呈现链）"
+    }
+  },
+  "api": [
+    {
+      "name": "WithTheme",
+      "type": "(tokens)=>Ctx",
+      "default": "-",
+      "table": "scope",
+      "parent": "",
+      "desc": "主题替换（props>ctx>seed 链）",
+      "kit": "scope.Ctx.WithTheme"
+    },
+    {
+      "name": "WithSize",
+      "type": "(size)=>Ctx",
+      "default": "-",
+      "table": "scope",
+      "parent": "",
+      "desc": "尺寸档",
+      "kit": "scope.Ctx.WithSize"
+    },
+    {
+      "name": "WithDir",
+      "type": "(dir)=>Ctx",
+      "default": "-",
+      "table": "scope",
+      "parent": "",
+      "desc": "方向",
+      "kit": "scope.Ctx.WithDir"
+    },
+    {
+      "name": "WithDisabled",
+      "type": "(b)=>Ctx",
+      "default": "-",
+      "table": "scope",
+      "parent": "",
+      "desc": "子树禁用",
+      "kit": "scope.Ctx.WithDisabled"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "selectors": [],
+  "tokens": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "像素探针面",
+      "title": "-auto-only 探针（开发工具，非验收）",
+      "expects": 0,
+      "mapped": "挂账呈现链"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "scope",
+      "assert": "解析链语义"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "像素探针面",
+      "official": "-",
+      "kit": "呈现证据归 K1/K2 链；-auto-only 保留为开发工具非验收",
+      "why": "呈现通道"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "api-audit scope 面挂账",
+      "official": "-",
+      "kit": "scope.Ctx 方法面泛化同 G 窗（tools 线）",
+      "why": "工具适配"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "theme(seed/skin)×size(3)×dir(2)×disabled",
+    "geometry": {
+      "fontSize": "small 档 fontSize 跟随"
+    },
+    "interactionRules": "解析链 props>ctx>seed",
+    "demoCoverage": "F0-1 主题范围窗",
+    "fixtures": "scope 链单源",
+    "gaps": [
+      "像素面挂账"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": "解析链 O(1)（ctx copy 语义）"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "主题解析链",
+        "尺寸方向链"
+      ],
+      "apiRows": 4,
+      "minElements": 1
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:scope.seed_primary",
+                "expect": "22,119,255",
+                "note": "seed primary 默认蓝（facts 断言）"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "主题解析链",
+        "cases": [
+          {
+            "name": "F0SC-t1 皮肤覆盖",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:scope.skin_primary",
+                "expect": "114,46,209",
+                "note": "#722ed1 皮肤覆盖 seed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "尺寸方向链",
+        "cases": [
+          {
+            "name": "F0SC-s1 链传递",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:scope.small_size",
+                "expect": "small"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:scope.small_font_size",
+                "expect": 14,
+                "note": "small 档字号随 theme seed（14），档位只改 Size 标记"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:scope.rtl_dir",
+                "expect": "rtl"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:scope.disabled",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "像素探针面挂账呈现链（DIFF-001）"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/internal/scope/ctx.go"
+    ],
+    "window": "f0-scope",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "facts"
+    ],
+    "tolerance": 0,
+    "baseline": "",
+    "fingerprints": [
+      "facts:scope.*"
+    ],
+    "description": "解析链 facts 断言（像素面挂账呈现链）"
+  }
+}

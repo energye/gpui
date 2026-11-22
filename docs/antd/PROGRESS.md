@@ -33,12 +33,12 @@
 
 | 步骤 | 源码证据（必须存在） | 单测证据 | 真窗证据 | 状态 | 验证 commit | 备注 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F0-1 主题与范围 | `ui/theme/seed*.go` + `ui/kit/internal/scope/{ctx,states,resolve}.go` + `ui/kit/scope.go` 公开门面 | `seed_ant_test.go`、`scope` 各 `_test.go` 全绿（逐文件跑） | `examples/kit/f0-scope/`（三套主题一切换全局生效；-auto-only 全绿 + Golden 差异0 + 调大小回基线） | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 本次提交 | 种子与 antd 6.5.1 逐项对；真窗第二跑 3/3 + Golden 0 + resize 回 1200x800 |
-| F0-2 布局+装饰 | `ui/kit/internal/prim/{layout,decor}.go` + `ui/kit/prim.go` 公开门面 | `layout_test.go` 约束矩阵、`layout_edge_test.go` 边界、`decor_test.go` 混合公式（逐文件跑全绿） | `examples/kit/f0-layout/`、`examples/kit/f0-decor/`（-auto-only 全绿 + Golden 差异0 + 调大小回基线；F0-1 scope 回归绿） | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 本次提交 | layout 3/3探针+bind8/1000+fps57；decor 3/3探针+混合公式+fps采而不判（静态正确性，F0-5再判）；未动他线文件 |
-| F0-3 内容 | `ui/kit/internal/prim/content.go` + `ui/kit/prim.go` 内容门面 | `content_test.go`（估算+合并+三态+图标，逐文件跑全绿） | `examples/kit/f0-content/`（-auto-only 全绿 6/6 + Golden 差异0 + 调大小回基线；F0-1/F0-2回归绿） | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 本次提交 | 文字三区墨量≥60+图片到图报错各只标脏一格+fps58；未动他线文件 |
-| F0-4 交互+触发 | `ui/kit/internal/behavior/{interactive,field,overlay_trigger}.go` + `ui/kit/behavior.go` 公开门面 | 三个 `_test.go`（五态/受控/外点关，逐文件跑全绿） | `examples/kit/f0-interact/`（-auto-only 全绿 15/15 + Golden 差异0 + 调大小回基线；F0-1/F0-2/F0-3回归绿） | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 本次提交 | 点击计1/禁用0/防重0+受控只回调+拼写提交一次+四向精确翻转+外点关Esc+焦点锁+环只键盘亮+命中一致+浮层只脏一格+fps58；未动他线文件 |
-| F0-5 动效语义性能方向+门禁 | `ui/kit/internal/behavior/{motion,semantics,performance,direction}.go` + `ui/kit/internal/gate/{props,state,wiring,token}.go` + `ui/kit/{behavior,gate}.go` 门面 + `ui/scheduler/ticker.go` 收尾合并修 + `docs/antd/F0_GATE_CHECK.md` 门禁命令 | 五个 `_test.go` + `ticker_late_add_test.go`（逐文件跑全绿）+ 门禁自检（接线ok/自有硬编码ok/构建ok） | `examples/kit/f0-motion/`（-auto-only 全绿 17/17 + Golden 差异0 + 调大小回基线 + 省画retained/damage_union/damage0.09 + 光栅0.22ms；F0-1~F0-4回归绿） | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 本次提交 | 转圈真转+省动效全停+波纹点后散+有名有角色+RTL镜像+四门禁自检+fps59.7；底层修在调度器收尾合并处；未动他线文件 |
-| F0-6 六窗全绿收口 | 六窗 `main.go` + Golden 基线（各窗 `testdata/showcase_*_base.png` 已入库） | — | 六窗 `-auto-only` 全绿（scope3/3、layout3/3、decor3/3、content6/6、interact15/15、motion17/17，Golden全0差异，调大小回基线）+ 主题三套各10/10三张Golden + Wayland嵌套首跑（backend=wayland验明正身，fps10.6门禁红非窗问题） | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 本次提交 | 缺口记账：Wayland门禁口径+尺寸对齐未定；未动他线文件 |
+| F0-1 主题与范围 | `ui/theme/seed*.go` + `ui/kit/internal/scope/{ctx,states,resolve}.go` + `ui/kit/scope.go` 公开门面 | `seed_ant_test.go`、`scope` 各 `_test.go` 全绿（逐文件跑） | `examples/kit/f0-scope/`（三套主题一切换全局生效；-auto-only 全绿 + Golden 差异0 + 调大小回基线） | 🟩已重认证（2026-11-22：spec v2 facts 车道（解析链/布局数学/装饰混合/文本三态/五态机/动效开关与 token.ts 同源）+spec-auto 四主题全绿+api-audit ok；像素探针面挂账呈现链 DIFF-001） | 本次提交 | 种子与 antd 6.5.1 逐项对；真窗第二跑 3/3 + Golden 0 + resize 回 1200x800 |
+| F0-2 布局+装饰 | `ui/kit/internal/prim/{layout,decor}.go` + `ui/kit/prim.go` 公开门面 | `layout_test.go` 约束矩阵、`layout_edge_test.go` 边界、`decor_test.go` 混合公式（逐文件跑全绿） | `examples/kit/f0-layout/`、`examples/kit/f0-decor/`（-auto-only 全绿 + Golden 差异0 + 调大小回基线；F0-1 scope 回归绿） | 🟩已重认证（2026-11-22：spec v2 facts 车道（解析链/布局数学/装饰混合/文本三态/五态机/动效开关与 token.ts 同源）+spec-auto 四主题全绿+api-audit ok；像素探针面挂账呈现链 DIFF-001） | 本次提交 | layout 3/3探针+bind8/1000+fps57；decor 3/3探针+混合公式+fps采而不判（静态正确性，F0-5再判）；未动他线文件 |
+| F0-3 内容 | `ui/kit/internal/prim/content.go` + `ui/kit/prim.go` 内容门面 | `content_test.go`（估算+合并+三态+图标，逐文件跑全绿） | `examples/kit/f0-content/`（-auto-only 全绿 6/6 + Golden 差异0 + 调大小回基线；F0-1/F0-2回归绿） | 🟩已重认证（2026-11-22：spec v2 facts 车道（解析链/布局数学/装饰混合/文本三态/五态机/动效开关与 token.ts 同源）+spec-auto 四主题全绿+api-audit ok；像素探针面挂账呈现链 DIFF-001） | 本次提交 | 文字三区墨量≥60+图片到图报错各只标脏一格+fps58；未动他线文件 |
+| F0-4 交互+触发 | `ui/kit/internal/behavior/{interactive,field,overlay_trigger}.go` + `ui/kit/behavior.go` 公开门面 | 三个 `_test.go`（五态/受控/外点关，逐文件跑全绿） | `examples/kit/f0-interact/`（-auto-only 全绿 15/15 + Golden 差异0 + 调大小回基线；F0-1/F0-2/F0-3回归绿） | 🟩已重认证（2026-11-22：spec v2 facts 车道（解析链/布局数学/装饰混合/文本三态/五态机/动效开关与 token.ts 同源）+spec-auto 四主题全绿+api-audit ok；像素探针面挂账呈现链 DIFF-001） | 本次提交 | 点击计1/禁用0/防重0+受控只回调+拼写提交一次+四向精确翻转+外点关Esc+焦点锁+环只键盘亮+命中一致+浮层只脏一格+fps58；未动他线文件 |
+| F0-5 动效语义性能方向+门禁 | `ui/kit/internal/behavior/{motion,semantics,performance,direction}.go` + `ui/kit/internal/gate/{props,state,wiring,token}.go` + `ui/kit/{behavior,gate}.go` 门面 + `ui/scheduler/ticker.go` 收尾合并修 + `docs/antd/F0_GATE_CHECK.md` 门禁命令 | 五个 `_test.go` + `ticker_late_add_test.go`（逐文件跑全绿）+ 门禁自检（接线ok/自有硬编码ok/构建ok） | `examples/kit/f0-motion/`（-auto-only 全绿 17/17 + Golden 差异0 + 调大小回基线 + 省画retained/damage_union/damage0.09 + 光栅0.22ms；F0-1~F0-4回归绿） | 🟩已重认证（2026-11-22：spec v2 facts 车道（解析链/布局数学/装饰混合/文本三态/五态机/动效开关与 token.ts 同源）+spec-auto 四主题全绿+api-audit ok；像素探针面挂账呈现链 DIFF-001） | 本次提交 | 转圈真转+省动效全停+波纹点后散+有名有角色+RTL镜像+四门禁自检+fps59.7；底层修在调度器收尾合并处；未动他线文件 |
+| F0-6 六窗全绿收口 | 六窗 `main.go` + Golden 基线（各窗 `testdata/showcase_*_base.png` 已入库） | — | 六窗 `-auto-only` 全绿（scope3/3、layout3/3、decor3/3、content6/6、interact15/15、motion17/17，Golden全0差异，调大小回基线）+ 主题三套各10/10三张Golden + Wayland嵌套首跑（backend=wayland验明正身，fps10.6门禁红非窗问题） | 🟩已重认证（2026-11-22：六窗 facts spec v2+spec-auto 四主题 24 车道全绿+api-audit ok） | 本次提交 | 缺口记账：Wayland门禁口径+尺寸对齐未定；未动他线文件 |
 
 ## 2. F1–F6 组件（每行一组件，源码对不上即假绿）
 
@@ -500,4 +500,13 @@
 - **全量回归**：触及包逐文件 + 十五窗默认车道 headless 全绿 + 十五窗指纹 check 全过。
 - **坑与教训**：①ghost 组合语义：官方 background-ghost 实证 primary ghost=bg 透明+primary 字/边（solid 组合转 outlined 式）——文字/边框仅 color=default 走 container 白；②link 变体恒 colorLink 系（后置覆盖 per-color triple）——per-color 分支不可提前 return，须统一尾部覆盖；③官方 basic demo h3="语法糖"（五变体清单）。
 - **未做（如实标注）**：preset 20 色（DIFF-004 色阶基建另轮）；href 链接/Group legacy/danger legacy 别名/loading delay/htmlType/prefixCls（DIFF-006）；wave 动效（DIFF-007）；linear-gradient（DIFF-007）；component-token（F6）；style-class（C11）；RTL。
+- **提交**：本提交。
+
+### F0 六窗存量重认证轮（2026-11-22，引擎基建窗 facts 车道）
+
+- **范围**：f0-scope/f0-layout/f0-decor/f0-content/f0-interact/f0-motion 六窗（旧 -auto-only+Golden 制废止后未验收状态）。
+- **落法**：每窗 spec v2（对标卡=F0 记录的引擎能力规格——主题解析链/flex-stack-wrap 布局数学/装饰 resolve+混合公式/文本三态合并+估算宽/五态机预置态/动效开关+缓动 token，全部与 prim/scope 纯函数同源）+ specauto.go facts 车道接线 + 像素探针面挂账呈现链（DIFF-001，-auto-only 保留为开发工具非验收）。
+- **验证**：六窗 spec-auto **四主题 24 车道全绿**；api-audit ok（G/F0 窗无 props 文件的 audit 面挂账 DIFF-002）；resolve/flex/估算值逐位实证（scope skin #722ed1、flex 100/200 分配、估算 9.9px/字）。
+- **坑与教训**：①small 档字号随 theme seed（14）非自动缩档——档位只改 Size 标记；②estimation 公式实测 CJK 9.9px/Latin 7.7px（14px 字号）；③radiusLG seed 派生=6 非 8。
+- **未做（如实标注）**：像素面挂账呈现链（DIFF-001，各窗 -auto-only 探针保留为开发工具）。
 - **提交**：本提交。

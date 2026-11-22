@@ -1,0 +1,181 @@
+{
+  "specVersion": 2,
+  "component": "f0-decor",
+  "behaviorPrefix": "F0DE",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "引擎基建验证窗（无官方组件对标——对标卡=F0-2 记录的装饰 resolve/混合公式规格，与 ResolveDecor/BlendAlphaColor 纯函数同源）",
+      "style": "无",
+      "demos": [
+        "窗内装饰演示"
+      ],
+      "semantic": "无",
+      "tests": "像素探针面挂账（呈现链）"
+    }
+  },
+  "api": [
+    {
+      "name": "PrimResolveDecor",
+      "type": "(props,ctheme,seed)=>DecorSpec",
+      "default": "-",
+      "table": "prim",
+      "parent": "",
+      "desc": "装饰 resolve",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "BlendAlphaColor",
+      "type": "(front,bg)=>Color",
+      "default": "-",
+      "table": "prim",
+      "parent": "",
+      "desc": "alpha 混合公式",
+      "kit": "diff:DIFF-002"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "selectors": [],
+  "tokens": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "像素探针面",
+      "title": "-auto-only 探针（开发工具，非验收）",
+      "expects": 0,
+      "mapped": "挂账呈现链"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "decor",
+      "assert": "装饰 resolve/混合"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "像素探针面",
+      "official": "-",
+      "kit": "呈现证据归 K1/K2 链",
+      "why": "呈现通道"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "api-audit prim 函数面挂账",
+      "official": "-",
+      "kit": "prim 方法面泛化同 G 窗（tools 线）",
+      "why": "工具适配"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "props 覆盖×混合公式",
+    "geometry": {
+      "resolve": "props>ctheme>seed"
+    },
+    "interactionRules": "纯函数",
+    "demoCoverage": "F0-2 装饰窗",
+    "fixtures": "装饰数学单源",
+    "gaps": [
+      "像素面挂账"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": "resolve/混合 O(1)"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "装饰 resolve",
+        "混合公式"
+      ],
+      "apiRows": 2,
+      "minElements": 1
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:decor.radius_default",
+                "expect": 6,
+                "note": "default radiusLG=6（seed 派生）"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "装饰 resolve",
+        "cases": [
+          {
+            "name": "F0DE-r1 props 覆盖",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:decor.props_bg",
+                "expect": "22,119,255"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:decor.props_border_width",
+                "expect": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "混合公式",
+        "cases": [
+          {
+            "name": "F0DE-m1 黑白混合",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:decor.blend_black_on_white",
+                "expect": "0,0,0",
+                "note": "alpha1 黑叠白=黑"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "像素探针面挂账呈现链（DIFF-001）"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/internal/prim/decor.go",
+      "ui/theme/algorithm.go"
+    ],
+    "window": "f0-decor",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "facts"
+    ],
+    "tolerance": 0,
+    "baseline": "",
+    "fingerprints": [
+      "facts:decor.*"
+    ],
+    "description": "装饰数学 facts 断言（像素面挂账呈现链）"
+  }
+}

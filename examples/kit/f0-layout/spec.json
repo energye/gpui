@@ -1,0 +1,204 @@
+{
+  "specVersion": 2,
+  "component": "f0-layout",
+  "behaviorPrefix": "F0LA",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "引擎基建验证窗（无官方组件对标——对标卡=F0-2 记录的 flex/stack/wrap 布局数学规格，与 PrimFlexLayout 纯函数同源）",
+      "style": "无",
+      "demos": [
+        "窗内 flex/stack/wrap 演示"
+      ],
+      "semantic": "无",
+      "tests": "像素探针面挂账（呈现链）"
+    }
+  },
+  "api": [
+    {
+      "name": "PrimFlexLayout",
+      "type": "(horizontal,mainMax,crossMax,spacing,dir,cross,items)=>FlexResult",
+      "default": "-",
+      "table": "prim",
+      "parent": "",
+      "desc": "flex 数学",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "PrimStackLayout",
+      "type": "(constraints,layers)=>StackResult",
+      "default": "-",
+      "table": "prim",
+      "parent": "",
+      "desc": "stack 数学",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "PrimWrapLayout",
+      "type": "(constraints,spacing,runSpacing,cross,sizes)=>WrapResult",
+      "default": "-",
+      "table": "prim",
+      "parent": "",
+      "desc": "wrap 换行数学",
+      "kit": "diff:DIFF-002"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "selectors": [],
+  "tokens": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "像素探针面",
+      "title": "-auto-only 探针（开发工具，非验收）",
+      "expects": 0,
+      "mapped": "挂账呈现链"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "layout",
+      "assert": "布局数学"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "像素探针面",
+      "official": "-",
+      "kit": "呈现证据归 K1/K2 链",
+      "why": "呈现通道"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "api-audit prim 函数面挂账",
+      "official": "-",
+      "kit": "scope/prim 方法面泛化同 G 窗（tools 线）",
+      "why": "工具适配"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "flex(fixed+flex 混排)×column×wrap 换行",
+    "geometry": {
+      "row": "420 宽 fixed100+gap10×2 → flex 段 300 按 1:2=100/200",
+      "wrap": "420 宽三 150 盒两行"
+    },
+    "interactionRules": "纯函数布局数学（与渲染 RenderFlex 同一算法源）",
+    "demoCoverage": "F0-2 布局窗",
+    "fixtures": "布局数学单源",
+    "gaps": [
+      "像素面挂账"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": "布局数学 O(n)"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "flex 数学",
+        "wrap 换行"
+      ],
+      "apiRows": 3,
+      "minElements": 1
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:layout.row_total_w",
+                "expect": 420
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "flex 数学",
+        "cases": [
+          {
+            "name": "F0LA-f1 混排分配",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:layout.row_total_w",
+                "expect": 420
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:layout.row_flex1_w",
+                "expect": 100
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:layout.row_flex2_w",
+                "expect": 200
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:layout.col_total_h",
+                "expect": 130
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "wrap 换行",
+        "cases": [
+          {
+            "name": "F0LA-w1 两行",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:layout.wrap_boxes",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:layout.wrap_box2_y",
+                "expect": 60,
+                "note": "行高 50+runSpacing 10"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "像素探针面挂账呈现链（DIFF-001）"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/internal/prim/layout.go"
+    ],
+    "window": "f0-layout",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "facts"
+    ],
+    "tolerance": 0,
+    "baseline": "",
+    "fingerprints": [
+      "facts:layout.*"
+    ],
+    "description": "布局数学 facts 断言（像素面挂账呈现链）"
+  }
+}

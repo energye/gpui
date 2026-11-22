@@ -97,7 +97,12 @@ func themeColumn(ctx kit.ScopeCtx, title string, bg theme.Color) *rendering.Abso
 
 func main() {
 	autoOnly := flag.Bool("auto-only", false, "gate mode: scripted run, JSON on stdout, exit 1 on fail")
+	specAuto := flag.Bool("spec-auto", false, "headless audit (JSON) — v2 重认证车道")
+	themeName := flag.String("theme", "default", "theme lane")
 	flag.Parse()
+	if *specAuto {
+		os.Exit(runF0ScopeSpecAuto(*themeName, os.Stdout))
+	}
 	secs, secsSet := wrkit.RunSecondsOpt()
 	if secsSet {
 		wrkit.RequireMinRun(secs, "F0-scope")

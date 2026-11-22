@@ -1,0 +1,180 @@
+{
+  "specVersion": 2,
+  "component": "f0-content",
+  "behaviorPrefix": "F0CO",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "引擎基建验证窗（无官方组件对标——对标卡=F0-3 记录的文本三态合并/估算宽规格，与 ResolveLabel/MeasureWidth 同源）",
+      "style": "无",
+      "demos": [
+        "窗内内容演示"
+      ],
+      "semantic": "无",
+      "tests": "像素探针面挂账（呈现链）"
+    }
+  },
+  "api": [
+    {
+      "name": "PrimNewLabel",
+      "type": "(props)=>RenderText",
+      "default": "-",
+      "table": "prim",
+      "parent": "",
+      "desc": "单样式文本（三态合并+估算宽）",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "PrimResolveTextStyle",
+      "type": "(seed,chain)=>TextStyle",
+      "default": "-",
+      "table": "prim",
+      "parent": "",
+      "desc": "继承链合并",
+      "kit": "diff:DIFF-002"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "selectors": [],
+  "tokens": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "像素探针面",
+      "title": "-auto-only 探针（开发工具，非验收）",
+      "expects": 0,
+      "mapped": "挂账呈现链"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "content",
+      "assert": "文本三态/估算"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "像素探针面",
+      "official": "-",
+      "kit": "呈现证据归 K1/K2 链",
+      "why": "呈现通道"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "api-audit prim 函数面挂账",
+      "official": "-",
+      "kit": "prim 方法面泛化同 G 窗（tools 线）",
+      "why": "工具适配"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "三态合并×估算宽",
+    "geometry": {
+      "merged": "style 18 覆盖 seed 14"
+    },
+    "interactionRules": "纯函数",
+    "demoCoverage": "F0-3 内容窗",
+    "fixtures": "文本数学单源",
+    "gaps": [
+      "像素面挂账"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": "估算 O(n)"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "三态合并",
+        "估算宽"
+      ],
+      "apiRows": 2,
+      "minElements": 1
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:content.merged_font_size",
+                "expect": 18
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "三态合并",
+        "cases": [
+          {
+            "name": "F0CO-m1 style 覆盖 seed",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:content.merged_font_size",
+                "expect": 18
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "估算宽",
+        "cases": [
+          {
+            "name": "F0CO-e1 CJK/Latin",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:content.est_cjk3_14",
+                "expect": 29.7,
+                "note": "CJK 估算 9.9px/字（估算公式实测）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:content.est_latin3_14",
+                "expect": 23.1,
+                "note": "Latin 估算 7.7px/字（估算公式实测）"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "像素探针面挂账呈现链（DIFF-001）"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/internal/prim/content.go"
+    ],
+    "window": "f0-content",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "facts"
+    ],
+    "tolerance": 0,
+    "baseline": "",
+    "fingerprints": [
+      "facts:content.*"
+    ],
+    "description": "文本数学 facts 断言（像素面挂账呈现链）"
+  }
+}
