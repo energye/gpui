@@ -1,0 +1,1246 @@
+{
+  "specVersion": 2,
+  "component": "alert",
+  "behaviorPrefix": "ALERT",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/alert/index.zh-CN.md#api",
+      "style": "components/alert/style/index.ts",
+      "demos": [
+        "_semantic",
+        "action",
+        "banner",
+        "basic",
+        "closable",
+        "component-token",
+        "custom-icon",
+        "custom-title-alignment",
+        "description",
+        "error-boundary",
+        "filled",
+        "icon",
+        "loop-banner",
+        "smooth-closed",
+        "style",
+        "style-class"
+      ],
+      "semantic": "官方 semantic root/icon/section/title/description/actions/close 七节点",
+      "tests": "components/alert/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "type",
+      "type": "string",
+      "default": "info（banner 下 warning）",
+      "table": "API",
+      "parent": "",
+      "desc": "类型",
+      "kit": "AlertProps.Type"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "主文案",
+      "kit": "AlertProps.Title"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "描述",
+      "kit": "AlertProps.Description"
+    },
+    {
+      "name": "showIcon",
+      "type": "boolean",
+      "default": "false（banner true）",
+      "table": "API",
+      "parent": "",
+      "desc": "显示图标",
+      "kit": "AlertProps.ShowIcon"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义图标",
+      "kit": "AlertProps.Icon"
+    },
+    {
+      "name": "successIcon",
+      "type": "ReactNode",
+      "default": "CheckCircleFilled",
+      "table": "API",
+      "parent": "",
+      "desc": "success 图标",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "infoIcon",
+      "type": "ReactNode",
+      "default": "InfoCircleFilled",
+      "table": "API",
+      "parent": "",
+      "desc": "info 图标",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "warningIcon",
+      "type": "ReactNode",
+      "default": "ExclamationCircleFilled",
+      "table": "API",
+      "parent": "",
+      "desc": "warning 图标",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "errorIcon",
+      "type": "ReactNode",
+      "default": "CloseCircleFilled",
+      "table": "API",
+      "parent": "",
+      "desc": "error 图标",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "closable",
+      "type": "boolean | ClosableType",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "可关闭",
+      "kit": "AlertProps.Closable"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭图标",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "closeText",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭文本",
+      "kit": "AlertProps.CloseText"
+    },
+    {
+      "name": "onClose",
+      "type": "(e)=>void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭回调",
+      "kit": "AlertProps.OnClose"
+    },
+    {
+      "name": "afterClose",
+      "type": "()=>void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭动画完成",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "variant",
+      "type": "outlined | filled",
+      "default": "outlined",
+      "table": "API",
+      "parent": "",
+      "desc": "变体",
+      "kit": "AlertProps.Variant"
+    },
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "操作区",
+      "kit": "AlertProps.Action"
+    },
+    {
+      "name": "banner",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "横幅模式",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<SemanticDOM,string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义类名",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "styles",
+      "type": "Record<SemanticDOM,CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义样式",
+      "kit": "AlertProps.Styles"
+    },
+    {
+      "name": "message",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "主文案（legacy 名，同 title）",
+      "kit": "AlertProps.Title"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "icon",
+    "section",
+    "title",
+    "description",
+    "actions",
+    "close"
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "withDescriptionIconSize",
+          "value": "token.fontSizeHeading3"
+        },
+        {
+          "key": "defaultPadding",
+          "value": "`${token.paddingContentVerticalSM}px ${paddingHorizontal}px`"
+        },
+        {
+          "key": "withDescriptionPadding",
+          "value": "`${token.paddingMD}px ${token.paddingContentHorizontalLG}px`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "padding",
+          "value": "defaultPadding"
+        },
+        {
+          "key": "wordWrap",
+          "value": "'break-word'"
+        },
+        {
+          "key": "borderRadius",
+          "value": ""
+        },
+        {
+          "key": "borderWidth",
+          "value": "unit(lineWidth)"
+        },
+        {
+          "key": "borderStyle",
+          "value": "lineType"
+        },
+        {
+          "key": "&-success",
+          "value": "genAlertTypeStyle(colorSuccessBg, colorSuccess, componentCls)"
+        },
+        {
+          "key": "&-info",
+          "value": "genAlertTypeStyle(colorInfoBg, colorInfo, componentCls)"
+        },
+        {
+          "key": "&-warning",
+          "value": "genAlertTypeStyle(colorWarningBg, colorWarning, componentCls)"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)"
+      ]
+    },
+    {
+      "selector": ".ant-alert .ant-alert-actions",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "marginXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert .ant-alert-close-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "marginXS"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "fontSize",
+          "value": "fontSizeIcon"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(fontSizeIcon)"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "'transparent'"
+        },
+        {
+          "key": "border",
+          "value": "'none'"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        }
+      ],
+      "includes": [
+        "genFocusStyle(token)"
+      ]
+    },
+    {
+      "selector": ".ant-alert .ant-alert-close-icon .ant-alert-close",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorIcon"
+        },
+        {
+          "key": "transition",
+          "value": "`color ${motionDurationMid}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert .ant-alert-close-icon .ant-alert-close:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorIconHover"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert .ant-alert-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineEnd",
+          "value": "marginXS"
+        },
+        {
+          "key": "lineHeight",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert .ant-alert-section",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "1"
+        },
+        {
+          "key": "minWidth",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert-close-text",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorIcon"
+        },
+        {
+          "key": "transition",
+          "value": "`color ${motionDurationMid}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert-close-text:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorIconHover"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert-description",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        },
+        {
+          "key": "fontSize",
+          "value": ""
+        },
+        {
+          "key": "lineHeight",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert-error",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "genAlertTypeStyle(colorErrorBg, colorError, componentCls)"
+      ]
+    },
+    {
+      "selector": ".ant-alert-error .ant-alert-description > pre",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "margin",
+          "value": "0"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert-title",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextHeading"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert.ant-alert-banner",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginBottom",
+          "value": "0"
+        },
+        {
+          "key": "border",
+          "value": "'0 !important'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert.ant-alert-error",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "colorErrorBorder"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert.ant-alert-filled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "'transparent'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert.ant-alert-info",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "colorInfoBorder"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert.ant-alert-motion-leave",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "opacity",
+          "value": "1"
+        },
+        {
+          "key": "transition",
+          "value": "[`max-height`, `opacity`, `padding-top`, `padding-bottom`, `margin-bottom`]"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert.ant-alert-motion-leave-active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "maxHeight",
+          "value": "0"
+        },
+        {
+          "key": "marginBottom",
+          "value": "'0 !important'"
+        },
+        {
+          "key": "paddingTop",
+          "value": "0"
+        },
+        {
+          "key": "paddingBottom",
+          "value": "0"
+        },
+        {
+          "key": "opacity",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert.ant-alert-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert.ant-alert-success",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "colorSuccessBorder"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert.ant-alert-warning",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "colorWarningBorder"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert.ant-alert-with-description",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "alignItems",
+          "value": "'flex-start'"
+        },
+        {
+          "key": "padding",
+          "value": "withDescriptionPadding"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert.ant-alert-with-description .ant-alert-description",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "color",
+          "value": "colorText"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert.ant-alert-with-description .ant-alert-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineEnd",
+          "value": "marginSM"
+        },
+        {
+          "key": "fontSize",
+          "value": "withDescriptionIconSize"
+        },
+        {
+          "key": "lineHeight",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-alert.ant-alert-with-description .ant-alert-title",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "marginBottom",
+          "value": "marginXS"
+        },
+        {
+          "key": "color",
+          "value": "colorTextHeading"
+        },
+        {
+          "key": "fontSize",
+          "value": "fontSizeLG"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "defaultPadding",
+      "type": "CSSProperties['padding']",
+      "desc": "Default padding",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "withDescriptionPadding",
+      "type": "CSSProperties['padding']",
+      "desc": "Padding with description",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "withDescriptionIconSize",
+      "type": "number | string",
+      "desc": "Icon size with description",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "withDescriptionIconSize",
+      "value": "fontSizeHeading3=24"
+    },
+    {
+      "key": "defaultPadding",
+      "value": "paddingContentVerticalSM(sizeXS)=8 12"
+    },
+    {
+      "key": "withDescriptionPadding",
+      "value": "paddingMD(sizeMD)=20 paddingContentHorizontalLG(sizeLG)=24"
+    },
+    {
+      "key": "四态",
+      "value": "bg colorXxxBg + icon colorXxx + border colorXxxBorder（filled 透明）"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [
+    "genBaseStyle",
+    "genTypeStyle",
+    "genActionStyle"
+  ],
+  "tests": [
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render with close icon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "can be closed",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "custom close text",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "alert",
+      "assert": "role 语义（桌面 TrackID 锚）；closable 为真交互面（点击移除+OnClose）"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "smooth-closed 动效",
+      "official": "max-height/opacity 过渡收起",
+      "kit": "关闭即移除（动效回填）",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "classNames",
+      "official": "语义 CSS 类名钩子",
+      "kit": "不入面（C11 裁决）",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "styles 剩余 CSS 面",
+      "official": "任意 CSSProperties",
+      "kit": "类型化最小面（Bg/IconColor）",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "error-boundary demo",
+      "official": "React ErrorBoundary 集成",
+      "kit": "桌面无 React 边界语义（挂账）",
+      "why": "平台差异"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "banner/loop-banner",
+      "official": "顶部横幅模式+循环滚动",
+      "kit": "挂账另轮（loop 依赖滚动动画）",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "custom-title-alignment/icon 自定义 ReactNode",
+      "official": "任意 ReactNode",
+      "kit": "图标名类型化；对齐面挂账",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "afterClose",
+      "official": "关闭动画完成回调",
+      "kit": "关闭即移除无动画",
+      "why": "随 DIFF-001"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "type(4)×variant(2)×showIcon×description×closable×closeText×action×theme(4)",
+    "geometry": {
+      "defaultPadding": "paddingContentVerticalSM(sizeXS)=8 12",
+      "withDescriptionPadding": "paddingMD=16 sizeLG=24",
+      "icon": "fontSizeIcon=16 / with-description fontSizeHeading3=24 marginSM",
+      "title": "fontSize（desc 面 fontSizeLG）"
+    },
+    "interactionRules": "closable 点击移除+OnClose（真交互面）；静态其余无交互",
+    "demoCoverage": "4/16 official 非 debug（banner/loop-banner DIFF-005；error-boundary DIFF-004；smooth-closed DIFF-001；component-token F6；style-class C11；custom-icon/custom-title-alignment DIFF-006；action demo 随 Widget 面入窗）",
+    "fixtures": "16 alert 见 main.go alertFixtures+closableFixtures（单源，漂移守卫）",
+    "gaps": [
+      "banner/loop-banner",
+      "error-boundary",
+      "smooth-closed 动效",
+      "component-token F6",
+      "style-class C11",
+      "RTL"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": {
+        "mount_全页": "avg 3.32ms ✓（≤50ms；16 fixtures+API 表）",
+        "mount_100实例": "avg 4.11ms ✓（亚线性）",
+        "首帧paint": "warm avg 2.01ms ✓（≤50ms；cold 226ms 为进程字体冷加载，组件外）",
+        "组件失效重绘": "单实例上界 avg 0.040ms ✓（≤16ms）",
+        "稳态帧": "静态 retained 0 帧 ✓（G-12 双车道）"
+      }
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "含有辅助性文字介绍",
+        "图标",
+        "无边框",
+        "功能 API 表"
+      ],
+      "apiRows": 20,
+      "minElements": 16
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "alert",
+                "min": 16
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "A-b1 token/四态面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:alert#0.type",
+                "expect": "success"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#0.bg",
+                "expect": "token:colorSuccessBg"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#0.pad_v",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#0.pad_h",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#0.icon_size",
+                "expect": 12,
+                "note": "fontSizeIcon=fontSizeSM=12（官方 alias）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#1.type",
+                "expect": "info"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#2.type",
+                "expect": "warning"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#3.type",
+                "expect": "error"
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "alert#0",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:alert#0.bg",
+                "expect": "token:colorSuccessBg"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#0.icon_color",
+                "expect": "token:colorSuccess"
+              }
+            ]
+          },
+          {
+            "name": "G-08 紧凑",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:alert#0.pad_v",
+                "expect": 4,
+                "note": "compact sizeXS=4"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#4.desc_pad_v",
+                "expect": 16,
+                "note": "compact sizeMD=16"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "含有辅助性文字介绍",
+        "cases": [
+          {
+            "name": "A-d1 desc 面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:alert#4.has_desc",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#4.desc_pad_v",
+                "expect": 20,
+                "note": "paddingMD=sizeMD=20（官方 alias 派生）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#4.desc_pad_h",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#4.desc_icon_size",
+                "expect": 24
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "图标",
+        "cases": [
+          {
+            "name": "A-i1 icon 四态色",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:alert#8.icon_color",
+                "expect": "token:colorSuccess"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#9.icon_color",
+                "expect": "token:colorInfo"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#10.icon_color",
+                "expect": "token:colorWarning"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#11.icon_color",
+                "expect": "token:colorError"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#14.closable",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "A-cl1 closable 点击",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "alert-close#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "alert-close#0-close-icon",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ],
+                  "note": "close 紧随内容（引擎洞 K6：块级铺满待 tight child 约束回填）"
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:alert.close_count",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "无边框",
+        "cases": [
+          {
+            "name": "A-f1 filled",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:alert#13.type",
+                "expect": "info"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "banner/loop-banner DIFF-005",
+      "error-boundary DIFF-004",
+      "smooth-closed DIFF-001",
+      "component-token F6",
+      "style-class C11",
+      "custom-icon/custom-title-alignment DIFF-006",
+      "action demo 随 Widget 面",
+      "G-06 装饰不进 Tab",
+      "G-16 resize 独立轮"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "icon"
+    ],
+    "kitFiles": [
+      "ui/kit/alert_props.go",
+      "ui/kit/alert_theme.go",
+      "ui/kit/alert_widget.go"
+    ],
+    "window": "alert",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/alert/testdata/spec_golden/alert_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件）"
+  },
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx"
+    },
+    {
+      "id": "action",
+      "file": "demo/action.tsx"
+    },
+    {
+      "id": "banner",
+      "file": "demo/banner.tsx"
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx"
+    },
+    {
+      "id": "closable",
+      "file": "demo/closable.tsx"
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx"
+    },
+    {
+      "id": "custom-icon",
+      "file": "demo/custom-icon.tsx"
+    },
+    {
+      "id": "custom-title-alignment",
+      "file": "demo/custom-title-alignment.tsx"
+    },
+    {
+      "id": "description",
+      "file": "demo/description.tsx"
+    },
+    {
+      "id": "error-boundary",
+      "file": "demo/error-boundary.tsx"
+    },
+    {
+      "id": "filled",
+      "file": "demo/filled.tsx"
+    },
+    {
+      "id": "icon",
+      "file": "demo/icon.tsx"
+    },
+    {
+      "id": "loop-banner",
+      "file": "demo/loop-banner.tsx"
+    },
+    {
+      "id": "smooth-closed",
+      "file": "demo/smooth-closed.tsx"
+    },
+    {
+      "id": "style",
+      "file": "demo/style.tsx"
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx"
+    }
+  ]
+}

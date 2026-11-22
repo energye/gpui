@@ -36,7 +36,7 @@ const borderlessShadowElevation = 1.0
 //
 // 摆位全部走 AbsoluteBox 显式坐标：decor FixedW/SizedBox 只钉自身尺寸不产生
 // tight child 约束，widget 组合的 flex head 行按上级 max（页宽）拉伸溢出卡宽
-//（extra region x=1117 vs 卡 x=24 实证 2026-11-22）。几何全部对齐官方
+// （extra region x=1117 vs 卡 x=24 实证 2026-11-22）。几何全部对齐官方
 // components/card/style/index.ts（6.5.1）：head minHeight+paddingLG+底部
 // 1px 分隔、body paddingLG、inner body 竖 padding 横 bodyPadding、meta
 // margin -2px 0 + 8px 段距、actions borderTop + li margin 8px 0 + 均分格 +
@@ -49,9 +49,9 @@ type CardInstance struct {
 	res   ResolvedCard
 	w, h  float64
 
-	canvas *rendering.AbsoluteBox     // 内容根（身份稳定）
-	clip   *rendering.RenderClipRRect // 圆角裁剪（裁 border AA，同 decor 语义）
-	shadow *rendering.RenderBox       // 阴影层（clip 外：圆角裁剪会截掉卡外阴影）
+	canvas *rendering.AbsoluteBox      // 内容根（身份稳定）
+	clip   *rendering.RenderClipRRect  // 圆角裁剪（裁 border AA，同 decor 语义）
+	shadow *rendering.RenderBox        // 阴影层（clip 外：圆角裁剪会截掉卡外阴影）
 	region *behavior.InteractiveRegion // hoverable 五态机
 	outer  rendering.RenderObject
 	bg     *rendering.RenderBox // 状态解析背景油漆（fill+border）
@@ -60,7 +60,7 @@ type CardInstance struct {
 }
 
 // BuildCard constructs one card render subtree. face 来自 BuildContext.Face()
-//（nil 走默认字回退，同 Tag）。
+// （nil 走默认字回退，同 Tag）。
 func BuildCard(ctx scope.Ctx, p CardProps, face Face) *CardInstance {
 	c := ctx.Normalize()
 	in := &CardInstance{props: p, ctx: c, face: face, res: ResolveCard(c.Theme, p)}

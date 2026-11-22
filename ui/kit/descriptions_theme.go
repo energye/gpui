@@ -18,29 +18,29 @@ import (
 // ResolvedDescriptions is the theme-resolved Descriptions face（官方
 // descriptions/style/index.ts prepareComponentToken verbatim）.
 type ResolvedDescriptions struct {
-	LabelBg         theme.Color // colorFillAlter
-	LabelColor      theme.Color // colorTextTertiary
-	TitleColor      theme.Color // colorText
-	ContentColor    theme.Color // colorText
-	ExtraColor      theme.Color // colorText
+	LabelBg            theme.Color // colorFillAlter
+	LabelColor         theme.Color // colorTextTertiary
+	TitleColor         theme.Color // colorText
+	ContentColor       theme.Color // colorText
+	ExtraColor         theme.Color // colorText
 	BorderedLabelColor theme.Color // colorTextSecondary
 
-	TitleFontSize   float64 // fontSizeLG
-	TitleMarginBottom float64 // fontSizeSM×lineHeightSM
-	ItemPaddingBottom float64 // padding（medium paddingSM / small paddingXS）
-	ItemPaddingEnd    float64 // padding
+	TitleFontSize      float64 // fontSizeLG
+	TitleMarginBottom  float64 // fontSizeSM×lineHeightSM
+	ItemPaddingBottom  float64 // padding（medium paddingSM / small paddingXS）
+	ItemPaddingEnd     float64 // padding
 	CellPadV, CellPadH float64 // bordered：padding/paddingLG（medium 8/24，small 4/16）
-	ColonMarginLeft  float64 // marginXXS/2=2
-	ColonMarginRight float64 // marginXS=8
-	LineWidth        float64
-	SplitColor       theme.Color
-	ContentBg        theme.Color
-	Radius           float64
-	FontSize         float64
-	LineHeight       float64
-	Colon            bool
-	Bordered         bool
-	Vertical         bool
+	ColonMarginLeft    float64 // marginXXS/2=2
+	ColonMarginRight   float64 // marginXS=8
+	LineWidth          float64
+	SplitColor         theme.Color
+	ContentBg          theme.Color
+	Radius             float64
+	FontSize           float64
+	LineHeight         float64
+	Colon              bool
+	Bordered           bool
+	Vertical           bool
 }
 
 // ResolveDescriptions merges props > theme seed.

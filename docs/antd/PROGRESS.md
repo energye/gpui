@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-22 Image 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card/Empty/Result/Statistic/Descriptions/Timeline/Image 十三家 🟩 ×四主题全绿（十三窗默认车道全绿 + 官方对账 798 行 0 红 + api-audit 13/13）。**下一项 = F1 Alert（波次顺序）**；存量重认证批次余 15 窗 f0-*/G 大件 + 14 组件。
+> 当前态（2026-11-22 Alert 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card/Empty/Result/Statistic/Descriptions/Timeline/Image/Alert 十四家 🟩 ×四主题全绿（十四窗默认车道全绿 + 官方对账 835 行 0 红 + api-audit 14/14）。**F1 展示批量七件（Card→Alert）全部闭环**；下一批 = F1 余量（Button 系 F2 前置）/存量重认证 15 窗 f0-*/G 大件 + 14 组件。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -468,4 +468,15 @@
 - **全量回归**：触及包逐文件 + 十三窗默认车道 headless 全绿 + 十三窗指纹 check 全过。
 - **坑与教训**：①官方 demo h3（基本用法/容错处理/渐进加载）——渐进加载 demo 有图（placeholder 垫层在图下层，加载后被盖）；②preview 全家桶 29 API 逐名镜像后 api-audit/coverage 才过（族名合并镜像不认）；③props 空壳 C9 红必须接消费链（alt→debug name）。
 - **未做（如实标注）**：preview 全家桶（F4 Modal/浮层整面）；PreviewGroup；外源 URL（图像通道）；渐进动画；component-token（F6）；style-class（C11）；RTL。
+- **提交**：本提交。
+
+### Alert v2 新组件闭环轮（2026-11-22，第十四个 🟩，F1 展示批量收官）
+
+- **对标卡（官方 alert/style/index.ts prepareComponentToken verbatim）**：api 17+2 镜像=20 表行；defaultPadding=`paddingContentVerticalSM(sizeXS)=8 12`（横 12 官方固定值）；withDescriptionPadding=`paddingMD(sizeMD)=20 sizeLG=24`；withDescriptionIconSize=fontSizeHeading3=24；四态 bg colorXxxBg + icon colorXxx + border colorXxxBorder（filled 透明）；icon 默认 CheckCircle/InfoCircle/ExclamationCircle/CloseCircle Filled；close=CloseOutlined colorIcon。
+- **实现**：alert_props（Type 四态/Title/Description/ShowIcon/Icon 图标名/Closable/CloseText/Variant/Action/OnClose/Styles）/alert_theme（ResolveAlert 四态色映射+AlertDefaultIconName）/alert_widget（root flex center 行+icon/section(title+desc 双段)/action/close 四段；close=Interactive 真交互（点击移除+OnClose）+TrackedRect 独立锚）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（demo h3 verbatim：基本/含有辅助性文字介绍/图标/无边框）；fixtures 16 单源（含 closable 2 交互件：OnClose 计数）；API 表 20 行=官方 17 逐名+扩展。
+- **验证（全链）**：spec v2 11 用例 6 分区（含 A-cl1 closable 点击真窗断言 close_count=1）；四主题 headless 4/4+真窗 4/4 failed=0+指纹 4/4 Δ=0；api-audit red=0（12 implemented+8 diff）；官方 DOM 对账 37 行 0 红（段式配对：四态 bg/icon 色 rgb 逐位）；性能 mount 3.32ms/批量 4.11ms/首帧 warm 2.01ms/单实例 0.040ms/稳态 0 帧。
+- **全量回归**：触及包逐文件 + 十四窗默认车道 headless 全绿 + 十四窗指纹 check 全过。
+- **坑与教训（重要）**：①**引擎洞 K6 记账**：RenderBox FixedW（SizedBox/DecoratedBox）不产生 tight child 约束——官方块级铺满 root 的 close 贴右缘语义桌面无法直接铺满（内容溢出到页宽 1152 实证），本轮组件层收缩语义等价（close 紧随内容）+close 图标 TrackedRect 独立锚（点击无 frac 猜值）；②真窗点击 y 超窗（页面 y=1262>800 视口）必须 scrollTo+视口换算（审计 scrollTo/ScrollY 链已建，探针复用同链）；③**v6 spacing 全派生自 size map**：paddingMD=sizeMD=20/paddingSM=sizeSM=12/paddingXS=sizeXS=8/compact sizeLG=16（三轮连续踩，spec 猜值必红，token 真值以 alias.ts 派生为准）；④icon_size=fontSizeIcon=fontSizeSM=12 非 16。
+- **未做（如实标注）**：banner/loop-banner（DIFF-005）；error-boundary（DIFF-004）；smooth-closed 动效（DIFF-001）；afterClose 回调（随动效）；component-token（F6）；style-class（C11）；RTL。
 - **提交**：本提交。

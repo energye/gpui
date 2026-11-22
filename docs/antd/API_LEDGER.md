@@ -272,3 +272,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（image_props/theme/widget 新） | Image 公开 API | ImageProps（SrcBuf 内存缓冲/FallbackBuf/Width/Height/Alt→debug 消费/Placeholder 垫层/Preview 面挂账/Styles.Radius）；ResolveImage 尺寸推导；RenderImage 节点+error→fallback 链 |
 | kit 示例 | `examples/kit/image`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十三个 🟩；官方对账 6 行 0 红 0 unmatched；缓冲程序生成（禁图资产落法） |
+
+## 2026-11-22 修订（Alert v2 新组件闭环轮——第十四个 🟩，F1 展示批量收官）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（alert_props/theme/widget 新） | Alert 公开 API | AlertProps（Type 四态/Title/Description/ShowIcon/Icon/Closable/CloseText/Variant/Action/OnClose/Styles/TrackID）；AlertType*/AlertVariant* 常量；ResolveAlert 四态色映射+AlertDefaultIconName；close=Interactive 真交互+TrackedRect 独立锚 |
+| kit 示例 | `examples/kit/alert`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十四个 🟩；官方对账 37 行 0 红（段式配对）；closable 点击真窗断言 |

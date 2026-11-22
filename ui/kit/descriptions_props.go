@@ -47,11 +47,11 @@ type DescriptionsProps struct {
 	Layout string // horizontal (default) | vertical
 	Size   string // large (default) | medium | small
 	// Colon renders the ":" suffix after labels（默认 true；bordered 恒无）.
-	Colon     bool
-	ColonSet  bool
-	Items     []DescriptionsItem
-	Styles    DescriptionsStyles
-	TrackID   string
+	Colon    bool
+	ColonSet bool
+	Items    []DescriptionsItem
+	Styles   DescriptionsStyles
+	TrackID  string
 }
 
 // DescriptionsStyles typed semantic overrides（C11 contentStyle/labelStyle
