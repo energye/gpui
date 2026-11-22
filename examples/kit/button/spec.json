@@ -1215,10 +1215,10 @@
     },
     {
       "id": "DIFF-004",
-      "item": "preset 20 色（magenta/purple/... 全色阶）",
-      "official": "PresetColors 全色阶 color1/2/3/6/Hover/Active",
-      "kit": "主色三件（default/primary/danger）全矩阵已建；preset 色阶基建另轮",
-      "why": "能力增量"
+      "item": "preset 色阶基建",
+      "official": "PresetColors 13 色阶（generateColorPalettes 1..10 映射+Hover=pal[5]/Active=pal[7]）",
+      "kit": "✅已接入（GeneratePalette 同一算法源：base=pal[5]/hover=pal[4]/active=pal[6]/light 系=pal[0]/[1]/[2]）",
+      "why": "已实现"
     },
     {
       "id": "DIFF-005",
@@ -1285,10 +1285,11 @@
         "不可用状态",
         "加载中状态",
         "尺寸",
+        "预设色彩",
         "功能 API 表"
       ],
       "apiRows": 26,
-      "minElements": 15
+      "minElements": 19
     },
     "sections": [
       {
@@ -1518,6 +1519,41 @@
                 "kind": "fact",
                 "expr": "fact:btn#14.font_size",
                 "expect": 14
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "预设色彩",
+        "cases": [
+          {
+            "name": "B-pc1 preset 面族",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:btn#15.bg",
+                "expect": "#faad14",
+                "note": "gold solid bg=base（pal[5]）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:btn#16.border",
+                "expect": "#722ed1",
+                "note": "purple outlined 边=base"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:btn#17.bg",
+                "expect": "#fff0f6",
+                "note": "magenta filled 底=light（pal[0]）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:btn#18.text",
+                "expect": "#fa541c",
+                "note": "volcano text 字=base"
               }
             ]
           }

@@ -517,3 +517,13 @@
 - **验证**：七窗 spec-auto 全绿（date-engine G-01/能力语义逐位：2026-11-22 格式化 YYYY-MM-DD 逐位）。
 - **未做**：像素面挂账；api-audit 函数消费链（tools 线泛化）。
 - **提交**：本提交。
+
+### preset 色阶基建+Button 接入轮（2026-11-22，DIFF-004 清账）
+
+- **色阶算法对齐**：buttonPresetFace（GeneratePalette 同一算法源）——base=pal[5]/hover=pal[4]/active=pal[6]/light 系=pal[0]/[1]/[2]（generateColorPalettes 映射 1..10→colors[0,1,2,3,4,5,6,4,5,6] 官方映射同源）；IsButtonPresetColor 13 色名面（pink=magenta alias 合并）。
+- **Button preset 接入**：buttonFaceFor default 分支→buttonPresetFace 全矩阵（solid/outlined/filled/text 各 variant 消费）+ 4 fixtures（gold solid/purple outlined/magenta filled/volcano text）+ spec 用例（hex 逐位：#faad14/#722ed1/#fff0f6/#fa541c）。
+- **重构**：buttonFaceFor 统一结构（per-color triple 设置 + variant 消费 + 尾部 link 覆盖）——主色/danger/preset 三分支消重复。
+- **验证**：Button 全套双车道（四主题 headless/audit/指纹/restyle/api-audit/coverage 15/15）+ preset 单测逐位（solid bg=pal[5] 字白边透明/outlined text+border=pal[5] hover=pal[4]/filled bg=pal[0] text=pal[5]/text hoverBg=pal[0]）+ 13 preset solid 面可达。
+- **坑与教训**：①gold text hoverBg=pal[0]（color-light 面首值）非 pal[1]（variant-text bg-hover=color-light 官方语义）；②ghost 组合语义：primary ghost=bg 透明+primary 字/边（solid 组合转 outlined 式）；③ability spec 的 coverage 对比撞官方组件——upload spec 补全 52 API 逐名镜像+25 demo 全挂账（DIFF-002 上传本体 F3/F5）。
+- **未做（如实标注）**：upload 组件本体（F3/F5）；linear-gradient 渐变底（DIFF-007）。
+- **提交**：本提交。

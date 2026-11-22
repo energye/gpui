@@ -37,6 +37,7 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
+	btnPreset    = "预设色彩"
 	btnBasic     = "语法糖"
 	btnGhost     = "幽灵按钮"
 	btnDanger    = "危险按钮"
@@ -71,6 +72,10 @@ func btnFixtures() []btnFixture {
 		{Demo: btnSize, Props: kit.ButtonProps{Color: kit.ButtonColorPrimary, Title: "Large", Size: kit.ButtonSizeLarge, TrackID: "btn#12"}},
 		{Demo: btnSize, Props: kit.ButtonProps{Color: kit.ButtonColorPrimary, Title: "Middle", TrackID: "btn#13"}},
 		{Demo: btnSize, Props: kit.ButtonProps{Color: kit.ButtonColorPrimary, Title: "Small", Size: kit.ButtonSizeSmall, TrackID: "btn#14"}},
+		{Demo: btnPreset, Props: kit.ButtonProps{Color: "gold", Variant: kit.ButtonVariantSolid, Title: "Gold", TrackID: "btn#15"}},
+		{Demo: btnPreset, Props: kit.ButtonProps{Color: "purple", Variant: kit.ButtonVariantOutlined, Title: "Purple", TrackID: "btn#16"}},
+		{Demo: btnPreset, Props: kit.ButtonProps{Color: "magenta", Variant: kit.ButtonVariantFilled, Title: "Magenta", TrackID: "btn#17"}},
+		{Demo: btnPreset, Props: kit.ButtonProps{Color: "volcano", Variant: kit.ButtonVariantText, Title: "Volcano", TrackID: "btn#18"}},
 	}
 	for i := range fx {
 		if fx[i].ID == "" {
@@ -135,6 +140,7 @@ func buttonPageMeta() doc.Meta {
 			{Title: btnDisabled, Note: "官方 disabled：禁用双态。", Build: func(ctx kit.BuildContext) kit.Widget { return btnCol(btnDisabled) }},
 			{Title: btnLoading, Note: "官方 loading：spin+阻断。", Build: func(ctx kit.BuildContext) kit.Widget { return btnCol(btnLoading) }},
 			{Title: btnSize, Note: "官方 size：三档。", Build: func(ctx kit.BuildContext) kit.Widget { return btnCol(btnSize) }},
+			{Title: btnPreset, Note: "官方 preset：金色阶/紫描边/品红填充/火山文字。", Build: func(ctx kit.BuildContext) kit.Widget { return btnCol(btnPreset) }},
 		},
 		API: buttonAPITable(),
 	}
@@ -194,7 +200,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit button — 6 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit button — 7 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, buttonPage{})
 	if err != nil {
@@ -247,7 +253,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F2-button", "ok": true, "demos": 6, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F2-button", "ok": true, "demos": 7, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

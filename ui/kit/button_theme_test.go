@@ -120,3 +120,45 @@ func TestResolveButton_Disabled(t *testing.T) {
 		t.Fatalf("text disabled face = %v/%v", rt.Face.DisabledBg, rt.Face.DisabledBorder)
 	}
 }
+
+func TestResolveButton_PresetColors(t *testing.T) {
+	seed := theme.DefaultTokens()
+	if !IsButtonPresetColor("gold") || IsButtonPresetColor("nope") {
+		t.Fatalf("preset membership broken")
+	}
+	// gold solid：bg=colorGold6（pal[5]=base）、字白、边透明。
+	r := ResolveButton(seed, ButtonProps{Color: "gold", Variant: ButtonVariantSolid})
+	pal := theme.GeneratePalette(theme.Hex(theme.PresetBaseColors["gold"]), false)
+	if r.Face.Bg != pal[5] {
+		t.Fatalf("gold solid bg = %v want pal[5] %v", r.Face.Bg, pal[5])
+	}
+	if r.Face.Text != seed.ColorTextLightSolid {
+		t.Fatalf("gold solid text = %v", r.Face.Text)
+	}
+	// gold outlined：text/border=base、hover=pal[4]（colorKeyHover）。
+	ro := ResolveButton(seed, ButtonProps{Color: "gold", Variant: ButtonVariantOutlined})
+	if ro.Face.Text != pal[5] || ro.Face.Border != pal[5] {
+		t.Fatalf("gold outlined = %v/%v", ro.Face.Text, ro.Face.Border)
+	}
+	if ro.Face.HoverText != pal[4] {
+		t.Fatalf("gold hover = %v want pal[4]", ro.Face.HoverText)
+	}
+	// gold filled：bg=pal[0]（colorKey1）。
+	rf := ResolveButton(seed, ButtonProps{Color: "gold", Variant: ButtonVariantFilled})
+	if rf.Face.Bg != pal[0] || rf.Face.Text != pal[5] {
+		t.Fatalf("gold filled = %v/%v", rf.Face.Bg, rf.Face.Text)
+	}
+	// gold text：hover bg=color-light=pal[0]（官方 variant-text bg-hover=color-light）。
+	rt := ResolveButton(seed, ButtonProps{Color: "gold", Variant: ButtonVariantText})
+	if rt.Face.HoverBg != pal[0] {
+		t.Fatalf("gold text hoverBg = %v want pal[0]", rt.Face.HoverBg)
+	}
+	// 全 13 preset solid 面可达（色阶生成不死）。
+	for _, c := range []string{"blue", "purple", "cyan", "green", "magenta", "pink", "red",
+		"orange", "yellow", "volcano", "geekblue", "lime", "gold"} {
+		pr := ResolveButton(seed, ButtonProps{Color: c, Variant: ButtonVariantSolid})
+		if pr.Face.Bg.A == 0 {
+			t.Fatalf("preset %s solid bg empty", c)
+		}
+	}
+}

@@ -112,9 +112,9 @@ func buttonFaceFor(seed theme.Tokens, color, variant string) buttonFace {
 	var solidBg, solidBgHover, solidBgActive theme.Color
 	textOverride := false
 	var textOverrideC [3]theme.Color
-	fillBg := false
 	switch color {
 	case ButtonColorPrimary, ButtonColorDanger, ButtonColorDangerous:
+		// 主色三元组（danger/Dangerous legacy 别名同 error 系）。
 		if color == ButtonColorPrimary {
 			base, hoverC, activeC = seed.ColorPrimary, seed.ColorPrimaryHover, seed.ColorPrimaryActive
 			light, lightHover, lightActive = seed.ColorPrimaryBg, seed.ColorPrimaryBgHover, seed.ColorPrimaryBorder
@@ -123,80 +123,52 @@ func buttonFaceFor(seed theme.Tokens, color, variant string) buttonFace {
 			light, lightHover, lightActive = seed.ColorErrorBg, seed.ColorErrorBgFilledHover, seed.ColorErrorBgActive
 		}
 		shadowText = seed.ColorTextLightSolid
-		f := defaultFace(seed)
-		switch variant {
-		case ButtonVariantSolid:
-			f.Bg, f.HoverBg, f.ActiveBg = base, hoverC, activeC
-			f.Text, f.HoverText, f.ActiveText = shadowText, shadowText, shadowText
-			f.Border = theme.Color{}
-			f.HoverBorder, f.ActiveBorder = theme.Color{}, theme.Color{}
-			f.DisabledBg = seed.ColorBgContainerDisabled
-			f.DisabledText = seed.ColorTextDisabled
-			f.DisabledBorder = theme.Color{}
-		case ButtonVariantFilled:
-			f.Bg, f.HoverBg, f.ActiveBg = light, lightHover, lightActive
-			f.Text, f.HoverText, f.ActiveText = base, base, base
-			f.Border = theme.Color{}
-			f.HoverBorder, f.ActiveBorder = theme.Color{}, theme.Color{}
-			f.DisabledBg = seed.ColorBgContainerDisabled
-			f.DisabledText = seed.ColorTextDisabled
-			f.DisabledBorder = theme.Color{}
-		case ButtonVariantText:
-			f.Text, f.HoverText, f.ActiveText = base, hoverC, activeC
-			f.Bg, f.HoverBg, f.ActiveBg = theme.Color{}, theme.Color{}, theme.Color{}
-			f.HoverBg, f.ActiveBg = light, lightActive
-			f.Border, f.HoverBorder, f.ActiveBorder = theme.Color{}, theme.Color{}, theme.Color{}
-			f.DisabledBg, f.DisabledBorder = theme.Color{}, theme.Color{}
-			f.DisabledText = seed.ColorTextDisabled
-		default: // outlined/dashed
-			f.Text, f.HoverText, f.ActiveText = base, hoverC, activeC
-			f.Border, f.HoverBorder, f.ActiveBorder = base, hoverC, activeC
-			f.DisabledBg = seed.ColorBgContainerDisabled
-			f.DisabledText = seed.ColorTextDisabled
-			f.DisabledBorder = seed.ColorBorderDisabled
-		}
 	case ButtonColorDefault:
+		// default：边框色三元组 + solid 走 colorBgSolid 系 + text 恒 colorText
+		// （hover 边/字=colorPrimaryHover/Active 官方 default 面覆盖）。
 		base, hoverC, activeC = seed.ColorBorder, seed.ColorPrimaryHover, seed.ColorPrimaryActive
 		light, lightHover, lightActive = seed.ColorFillTertiary, seed.ColorFillSecondary, seed.ColorFill
 		solidBg, solidBgHover, solidBgActive = seed.ColorBgSolid, seed.ColorBgSolidHover, seed.ColorBgSolidActive
 		customSolidBg = true
 		textOverrideC = [3]theme.Color{seed.ColorText, seed.ColorPrimaryHover, seed.ColorPrimaryActive}
 		textOverride = true
-		fillBg = true
 	default:
+		if IsButtonPresetColor(color) {
+			// preset：per-color ladder 三元组+light 系（buttonPresetFace 全矩阵）。
+			return buttonPresetFace(seed, color, variant)
+		}
 		base, hoverC, activeC = seed.ColorPrimary, seed.ColorPrimaryHover, seed.ColorPrimaryActive
 		light, lightHover, lightActive = seed.ColorPrimaryBg, seed.ColorPrimaryBgHover, seed.ColorPrimaryBorder
 		shadowText = seed.ColorTextLightSolid
 	}
+	// variant 消费（per-color triple 统一覆盖；solid customBg 特例前置）。
 	f := defaultFace(seed)
+	if customSolidBg && variant == ButtonVariantSolid {
+		f.Bg, f.HoverBg, f.ActiveBg = solidBg, solidBgHover, solidBgActive
+		if seedIsBright(seed.ColorBgSolid) {
+			f.Text = theme.Color{R: 0, G: 0, B: 0, A: 1}
+		} else {
+			f.Text = theme.Color{R: 1, G: 1, B: 1, A: 1}
+		}
+		f.HoverText, f.ActiveText = f.Text, f.Text
+		f.Border, f.HoverBorder, f.ActiveBorder = theme.Color{}, theme.Color{}, theme.Color{}
+		f.DisabledBg = seed.ColorBgContainerDisabled
+		f.DisabledText = seed.ColorTextDisabled
+		f.DisabledBorder = theme.Color{}
+		return f
+	}
 	switch variant {
 	case ButtonVariantSolid:
-		if customSolidBg {
-			f.Bg, f.HoverBg, f.ActiveBg = solidBg, solidBgHover, solidBgActive
-			f.Text = seed.ColorText
-			if seedIsBright(seed.ColorBgSolid) {
-				f.Text = theme.Color{R: 0, G: 0, B: 0, A: 1}
-			} else {
-				f.Text = theme.Color{R: 1, G: 1, B: 1, A: 1}
-			}
-			f.HoverText, f.ActiveText = f.Text, f.Text
-		} else {
-			f.Bg, f.HoverBg, f.ActiveBg = base, hoverC, activeC
-			f.Text, f.HoverText, f.ActiveText = shadowText, shadowText, shadowText
-		}
-		f.Border = theme.Color{}
-		f.HoverBorder, f.ActiveBorder = theme.Color{}, theme.Color{}
+		f.Bg, f.HoverBg, f.ActiveBg = base, hoverC, activeC
+		f.Text, f.HoverText, f.ActiveText = shadowText, shadowText, shadowText
+		f.Border, f.HoverBorder, f.ActiveBorder = theme.Color{}, theme.Color{}, theme.Color{}
 		f.DisabledBg = seed.ColorBgContainerDisabled
 		f.DisabledText = seed.ColorTextDisabled
 		f.DisabledBorder = theme.Color{}
 	case ButtonVariantOutlined, ButtonVariantDashed:
-		f.Bg = seed.ColorBgContainer
-		f.HoverBg, f.ActiveBg = seed.ColorBgContainer, seed.ColorBgContainer
-		if color == ButtonColorDefault {
-			f.HoverBg, f.ActiveBg = seed.ColorBgContainer, seed.ColorBgContainer
-			if textOverride {
-				f.Text, f.HoverText, f.ActiveText = textOverrideC[0], textOverrideC[1], textOverrideC[2]
-			}
+		f.Bg, f.HoverBg, f.ActiveBg = seed.ColorBgContainer, seed.ColorBgContainer, seed.ColorBgContainer
+		if color == ButtonColorDefault && textOverride {
+			f.Text, f.HoverText, f.ActiveText = textOverrideC[0], textOverrideC[1], textOverrideC[2]
 		} else {
 			f.Text, f.HoverText, f.ActiveText = base, hoverC, activeC
 		}
@@ -220,15 +192,12 @@ func buttonFaceFor(seed theme.Tokens, color, variant string) buttonFace {
 			f.Text, f.HoverText, f.ActiveText = seed.ColorText, seed.ColorText, seed.ColorText
 		}
 		f.Bg = theme.Color{}
-		if fillBg {
-			f.HoverBg, f.ActiveBg = light, lightActive
-		} else {
-			f.HoverBg, f.ActiveBg = light, lightActive
-		}
+		f.HoverBg, f.ActiveBg = light, lightActive
 		f.Border, f.HoverBorder, f.ActiveBorder = theme.Color{}, theme.Color{}, theme.Color{}
 		f.DisabledBg, f.DisabledBorder = theme.Color{}, theme.Color{}
 		f.DisabledText = seed.ColorTextDisabled
 	case ButtonVariantLink:
+		// link 恒 colorLink 系（官方后置覆盖 per-color triple）。
 		f.Text, f.HoverText, f.ActiveText = seed.ColorLink, seed.ColorLinkHover, seed.ColorLinkActive
 		f.Bg, f.HoverBg, f.ActiveBg = theme.Color{}, theme.Color{}, theme.Color{}
 		f.Border, f.HoverBorder, f.ActiveBorder = theme.Color{}, theme.Color{}, theme.Color{}
@@ -261,4 +230,64 @@ func defaultFace(seed theme.Tokens) buttonFace {
 func seedIsBright(c theme.Color) bool {
 	lum := 0.299*c.R + 0.587*c.G + 0.114*c.B
 	return lum > 0.6
+}
+
+// buttonPresetColors mirrors antd PresetColors（pink=magenta deprecated alias
+// 合并——同一色阶）。
+var buttonPresetColors = []string{
+	"blue", "purple", "cyan", "green", "magenta", "pink", "red",
+	"orange", "yellow", "volcano", "geekblue", "lime", "gold",
+}
+
+// IsButtonPresetColor reports whether color is an official preset key.
+func IsButtonPresetColor(color string) bool {
+	for _, k := range buttonPresetColors {
+		if k == color {
+			return true
+		}
+	}
+	return false
+}
+
+// buttonPresetFace builds the per preset-color paint face（官方 PresetColors
+// ladder：base=colorKey6=pal[5]、hover=colorKeyHover=pal[4]、active=
+// colorKeyActive=pal[6]、light 系=colorKey1/2/3=pal[0]/[1]/[2]——
+// generateColorPalettes 映射 1..10→colors[0,1,2,3,4,5,6,4,5,6]）.
+func buttonPresetFace(seed theme.Tokens, color, variant string) buttonFace {
+	base := theme.Hex(theme.PresetBaseColors[color])
+	pal := theme.GeneratePalette(base, false)
+	baseC, hoverC, activeC := pal[5], pal[4], pal[6]
+	light, lightHover, lightActive := pal[0], pal[1], pal[2]
+	f := defaultFace(seed)
+	switch variant {
+	case ButtonVariantSolid:
+		f.Bg, f.HoverBg, f.ActiveBg = baseC, hoverC, activeC
+		f.Text, f.HoverText, f.ActiveText = seed.ColorTextLightSolid, seed.ColorTextLightSolid, seed.ColorTextLightSolid
+		f.Border = theme.Color{}
+		f.HoverBorder, f.ActiveBorder = theme.Color{}, theme.Color{}
+		f.DisabledBg = seed.ColorBgContainerDisabled
+		f.DisabledText = seed.ColorTextDisabled
+		f.DisabledBorder = theme.Color{}
+	case ButtonVariantFilled:
+		f.Bg, f.HoverBg, f.ActiveBg = light, lightHover, lightActive
+		f.Text, f.HoverText, f.ActiveText = baseC, baseC, baseC
+		f.Border, f.HoverBorder, f.ActiveBorder = theme.Color{}, theme.Color{}, theme.Color{}
+		f.DisabledBg = seed.ColorBgContainerDisabled
+		f.DisabledText = seed.ColorTextDisabled
+		f.DisabledBorder = theme.Color{}
+	case ButtonVariantText:
+		f.Text, f.HoverText, f.ActiveText = baseC, hoverC, activeC
+		f.Bg = theme.Color{}
+		f.HoverBg, f.ActiveBg = light, lightActive
+		f.Border, f.HoverBorder, f.ActiveBorder = theme.Color{}, theme.Color{}, theme.Color{}
+		f.DisabledBg, f.DisabledBorder = theme.Color{}, theme.Color{}
+		f.DisabledText = seed.ColorTextDisabled
+	default: // outlined/dashed
+		f.Text, f.HoverText, f.ActiveText = baseC, hoverC, activeC
+		f.Border, f.HoverBorder, f.ActiveBorder = baseC, hoverC, activeC
+		f.DisabledBg = seed.ColorBgContainerDisabled
+		f.DisabledText = seed.ColorTextDisabled
+		f.DisabledBorder = seed.ColorBorderDisabled
+	}
+	return f
 }
