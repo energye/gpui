@@ -1,0 +1,285 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// radio_render.go — Radio 实例模式（Checkbox 同款：region 五态机 + 状态解析
+// 油漆——圆盒/圆点/按钮面读活态，hover/toggle 零重建）。Radio.Button 面的
+// 组内首尾圆角与相邻边框折叠由 Group 摆位层消费。
+
+import (
+	"github.com/energye/gpui/ui/kit/internal/behavior"
+	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/kit/internal/scope"
+	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
+)
+
+// RadioInstance owns one mounted Radio render tree.
+type RadioInstance struct {
+	props   RadioProps
+	grp     RadioGroupProps
+	ctx     ScopeCtx
+	r       ResolvedRadio
+	checked bool // 非受控活态（受控/Group 时读 props.Checked）
+
+	box    *rendering.RenderBox  // 状态解析油漆（圆盒+圆点 / 按钮面）
+	label  *rendering.RenderText // 文案（SetColor 活态）
+	region *behavior.InteractiveRegion
+	outer  rendering.RenderObject
+}
+
+// BuildRadio constructs one radio render subtree（grp 供 Button 面消费；
+// 独立 Radio 传零值）.
+func BuildRadio(ctx ScopeCtx, p RadioProps, grp RadioGroupProps) *RadioInstance {
+	c := ctx.Normalize()
+	in := &RadioInstance{props: p, grp: grp, ctx: c}
+	if p.Button {
+		in.r = ResolveRadioButtonFace(c.Theme, grp, p)
+	} else {
+		in.r = ResolveRadio(c.Theme, p)
+	}
+	in.checked = p.DefaultChecked
+	in.refresh()
+	return in
+}
+
+// Checked reports the live checked face.
+func (in *RadioInstance) Checked() bool {
+	if in.props.CheckedSet {
+		return in.props.Checked
+	}
+	return in.checked
+}
+
+// hoverActive reports the live region hover state.
+func (in *RadioInstance) hoverActive() bool {
+	return in.region != nil && in.region.States().Has(scope.StateHover)
+}
+
+// refresh rebuilds all paint surfaces（根链身份稳定，只内容重建）.
+func (in *RadioInstance) refresh() {
+	p := in.props
+	r := in.r
+	seed := in.ctx.Theme
+
+	if p.Label != "" {
+		color := r.LabelColor
+		if p.Disabled {
+			color = r.LabelColorDisabled
+		}
+		font := r.TextFontSize
+		if p.Button {
+			font = r.BtnTextFontSize
+		}
+		in.label = prim.NewLabel(prim.LabelProps{
+			Text:  p.Label,
+			Style: prim.TextStyle{FontSize: font, Color: color, HasColor: true, Weight: 400, LineMult: seed.LineHeight},
+			Seed:  seed,
+		})
+		in.label.SetDebugName("radio-label-" + p.TrackID)
+	} else {
+		in.label = nil
+	}
+
+	var w, h float64
+	if p.Button {
+		w, h = radioButtonSize(seed, r, p.Label)
+	} else {
+		w, h = radioWrapSize(seed, r, p.Label)
+	}
+	canvas := rendering.NewAbsoluteBox(w, h)
+	if in.label != nil {
+		if p.Button {
+			canvas.Place(in.label, r.BtnPadInline, (h-r.BtnTextFontSize*seed.LineHeight)/2)
+		} else {
+			canvas.Place(in.label, r.RadioSize+r.LabelPad, (h-seed.FontSize*seed.LineHeight)/2)
+		}
+	}
+	in.box = prim.NewCustomPaint(w, h, in.paintBox, true, canvas)
+	in.box.SetDebugName("radio-box-" + p.TrackID)
+
+	outer := rendering.RenderObject(in.box)
+	if !p.Disabled {
+		in.region = behavior.NewInteractiveRegion(behavior.InteractiveConfig{
+			Label: p.TrackID, Disabled: false,
+		}, in.box)
+		in.region.SetDebugName("radio-" + p.TrackID)
+		in.region.OnTap = in.toggle
+		in.region.OnStateChange = in.repaintState
+		outer = in.region
+	}
+	in.outer = outer
+}
+
+// paintBox draws the circle+dot or button face per live state（官方
+// getRadioBasicStyle/getRadioButtonStyle）.
+func (in *RadioInstance) paintBox(pc *rendering.PaintContext, size rendering.Size) {
+	if pc == nil || pc.DC == nil {
+		return
+	}
+	r := in.r
+	checked := in.Checked()
+	hover := in.hoverActive()
+	if in.props.Button {
+		in.paintButton(pc, size, checked, hover)
+		return
+	}
+
+	// 圆盒：未选 container/colorBorder（hover 边 primary）；已选
+	// radioBgColor=colorPrimary 底 + colorPrimary 边（hover bg primaryHover
+	// + 边透明）；失效 containerDisabled/colorBorder。
+	bg := r.BoxBg
+	border := r.BoxBorder
+	if in.props.Disabled {
+		bg = r.BoxBgDisabled
+	} else if checked {
+		bg = r.BoxBgChecked
+		border = r.BoxBorderChecked
+		if hover {
+			bg = r.BoxBgCheckedHover
+			border = theme.Color{}
+		}
+	} else if hover {
+		border = r.BoxBorderChecked
+	}
+	rendering.FillCircle(pc, r.RadioSize/2, r.RadioSize/2, r.RadioSize/2, bg.R, bg.G, bg.B, bg.A)
+	if border.A > 0 {
+		rendering.StrokeCircle(pc, r.RadioSize/2, r.RadioSize/2, (r.RadioSize-r.LineWidth)/2,
+			r.LineWidth, border.R, border.G, border.B, border.A)
+	}
+	// 圆点：checked 实心 radioColor=colorWhite；失效 dotColorDisabled。
+	if checked {
+		c := r.DotColor
+		if in.props.Disabled {
+			c = r.DotColorDisabled
+		}
+		rendering.FillCircle(pc, r.RadioSize/2, r.RadioSize/2, r.DotSize/2, c.R, c.G, c.B, c.A)
+	}
+}
+
+// paintButton draws the Radio.Button face（官方 outline/solid checked 消费
+// + disabled/checked-disabled 面）.
+func (in *RadioInstance) paintButton(pc *rendering.PaintContext, size rendering.Size, checked, hover bool) {
+	r := in.r
+	bg := r.BtnBg
+	color := r.BtnColor
+	border := r.BtnBorder
+	if in.props.Disabled {
+		color = r.BtnDisabledColor
+		bg = r.BtnDisabledBg
+		if checked {
+			// checked+disabled：controlItemBgActiveDisabled 底 + textDisabled 字。
+			color = r.BtnCheckedDisabledColor
+			bg = r.BtnCheckedDisabledBg
+		}
+	} else if checked {
+		if r.Solid {
+			bg = r.BtnSolidCheckedBg
+			color = r.BtnSolidCheckedColor
+			border = r.BtnSolidCheckedBg
+			if hover {
+				bg = r.BoxBgCheckedHover
+				border = r.BoxBgCheckedHover
+			}
+		} else {
+			// outline checked：bg container + text/border primary。
+			bg = r.BtnCheckedBg
+			color = r.BtnCheckedColor
+			border = r.BtnCheckedColor
+			if hover {
+				color = r.BoxBgCheckedHover
+				border = r.BoxBgCheckedHover
+			}
+		}
+	} else if hover {
+		color = r.BtnCheckedColor
+	}
+	// 位次圆角：首项圆左角（UL/LL）、末项圆右角（UR/LR）、中项方角、
+	// 独立/单选项四角全圆（官方 border-start/End-radius 面）。
+	rad := [4]float64{}
+	if in.props.BtnFirst && in.props.BtnLast {
+		rad = [4]float64{r.BtnRadius, r.BtnRadius, r.BtnRadius, r.BtnRadius}
+	} else if in.props.BtnFirst {
+		rad = [4]float64{r.BtnRadius, 0, 0, r.BtnRadius}
+	} else if in.props.BtnLast {
+		rad = [4]float64{0, r.BtnRadius, r.BtnRadius, 0}
+	}
+	if bg.A > 0 {
+		rendering.FillRRectRadii(pc, 0, 0, size.Width, size.Height, rad, bg.R, bg.G, bg.B, bg.A)
+	}
+	if border.A > 0 {
+		rendering.StrokeRRectRadii(pc, 0, 0, size.Width, size.Height, rad, r.LineWidth,
+			border.R, border.G, border.B, border.A)
+	}
+	if in.label != nil {
+		if color != r.BtnColor && color != r.LabelColor {
+			c := color
+			in.label.SetColor(c.R, c.G, c.B, c.A)
+		}
+	}
+}
+
+// toggle selects this radio and fires the callbacks（官方 changeHandler：
+// 单选恒真——next 恒 true；受控/Group 只回调不落库）.
+func (in *RadioInstance) toggle() {
+	if in.Checked() {
+		return // 单选已选中：重复点击不重复回调（rc 语义）
+	}
+	if !in.props.CheckedSet {
+		in.checked = true
+	}
+	if in.props.OnChange != nil {
+		in.props.OnChange(true)
+	}
+	in.repaintState()
+}
+
+// repaintState repaints paint-only faces on hover/active flip.
+func (in *RadioInstance) repaintState() {
+	if in.box != nil {
+		in.box.MarkNeedsPaint()
+	}
+	if in.label != nil && !in.props.Button {
+		color := in.r.LabelColor
+		if in.props.Disabled {
+			color = in.r.LabelColorDisabled
+		}
+		in.label.SetColor(color.R, color.G, color.B, color.A)
+	}
+}
+
+// Outer returns the render root.
+func (in *RadioInstance) Outer() rendering.RenderObject {
+	if in == nil {
+		return nil
+	}
+	return in.outer
+}
+
+// Size reports the wrapper edges.
+func (in *RadioInstance) Size() (float64, float64) {
+	if in.props.Button {
+		return radioButtonSize(in.ctx.Theme, in.r, in.props.Label)
+	}
+	return radioWrapSize(in.ctx.Theme, in.r, in.props.Label)
+}
+
+// updateProps swaps props and refreshes.
+func (in *RadioInstance) updateProps(p RadioProps, grp RadioGroupProps) {
+	in.props = p
+	in.grp = grp
+	if p.Button {
+		in.r = ResolveRadioButtonFace(in.ctx.Theme, grp, p)
+	} else {
+		in.r = ResolveRadio(in.ctx.Theme, p)
+	}
+	in.refresh()
+}

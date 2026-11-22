@@ -287,6 +287,15 @@
 | rendering | `ui/rendering`（box.go） | +`RenderBox.TightChild`（导出字段） | Layout 时 FixedW/H>0 对 child 传 tight(固定-pad) 约束（Flutter SizedBox tighten 语义）；opt-in（NewSizedBox 启用）——默认 loosened 保嵌套视口/滚动宿主可用空间语义 |
 | kit | `ui/kit/alert_widget.go` | Alert root 切铺满 | section flex:1 + close 贴右缘（K6 通后官方块级语义达成） |
 
+## 2026-11-22 修订（Radio v2 新组件闭环轮——第十九个 🟩，F2 第四件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（radio_props/theme/render/state 新） | Radio 公开 API | RadioProps（Checked/CheckedSet 三态/DefaultChecked/Disabled/Label/Value/Button/BtnFirst·BtnLast 位次旗标/OnChange/Styles.DotColor·LabelColor）；RadioOption/RadioGroupProps（Options/Value·ValueSet/DefaultValue/Disabled/ButtonStyle outline·solid/OptionType default·button/Size 三档/OnChange）；ResolveRadio 官方 prepareComponentToken verbatim（radioSize=fontSizeLG、dotSize=-(4+lineWidth)*2 非 wireframe）+ResolveRadioButtonFace（三档高/圆角/内距+outline/solid 消费+位次圆角）；RadioInstance 实例模式（圆盒/圆点/按钮面读活态零重建）+radioGroupState selectOption 单值 |
+| rendering | `ui/rendering/draw.go` | +FillRRectRadii/StrokeRRectRadii | per-corner 圆角 rrect 填充/描边门面（render.NewRRectRadii 薄转发——Radio.Button 组内首尾圆角语义；官方 border-start/End-radius 面） |
+| theme | `ui/theme` | +ControlItemBgActiveDisabled | 官方 alias.ts:99=colorFill 派生；黄金对账进 officialMap（Radio.Button checked-disabled 底色） |
+| kit 示例 | `examples/kit/radio`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十九个 🟩；官方对账 20 行 0 红 0 unmatched（large 首钮 TL/BL=8 radiusLG 读数；单选组合 icon 组合卡 DIFF-002 豁免）；checkbox 四主题指纹重播种（卡过滤修复后窗内容变化合法重播种）+冷缓存首跑栅格抖动复跑 3/3 绿放行记档 |
+
 ## 2026-11-22 修订（Checkbox v2 新组件闭环轮——第十八个 🟩，F2 第三件）
 
 | 域 | 包 | 新增/变更 | 说明 |

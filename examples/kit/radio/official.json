@@ -1,0 +1,1484 @@
+{
+  "component": "radio",
+  "version": "6.5.1",
+  "generated": "2026-11-22T21:08:36",
+  "source_dir": "components/radio",
+  "api": [
+    {
+      "name": "checked",
+      "type": "boolean",
+      "default": "false",
+      "table": "Radio/Radio.Button",
+      "parent": "radio/radio.button",
+      "desc": "指定当前是否选中"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Radio/Radio.Button",
+      "parent": "radio/radio.button",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "defaultChecked",
+      "type": "boolean",
+      "default": "false",
+      "table": "Radio/Radio.Button",
+      "parent": "radio/radio.button",
+      "desc": "初始是否选中"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Radio/Radio.Button",
+      "parent": "radio/radio.button",
+      "desc": "禁用 Radio"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Radio/Radio.Button",
+      "parent": "radio/radio.button",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "value",
+      "type": "any",
+      "default": "-",
+      "table": "Radio/Radio.Button",
+      "parent": "radio/radio.button",
+      "desc": "根据 value 进行比较，判断是否选中"
+    },
+    {
+      "name": "block",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.21.0",
+      "table": "Radio.Group",
+      "parent": "radio.group",
+      "desc": "将 RadioGroup 宽度调整为其父宽度的选项"
+    },
+    {
+      "name": "buttonStyle",
+      "type": "`outline` | `solid`",
+      "default": "`outline`",
+      "table": "Radio.Group",
+      "parent": "radio.group",
+      "desc": "RadioButton 的风格样式，目前有描边和填色两种风格"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Radio.Group",
+      "parent": "radio.group",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "defaultValue",
+      "type": "any",
+      "default": "-",
+      "table": "Radio.Group",
+      "parent": "radio.group",
+      "desc": "默认选中的值"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Radio.Group",
+      "parent": "radio.group",
+      "desc": "禁选所有子单选器"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "default": "-",
+      "table": "Radio.Group",
+      "parent": "radio.group",
+      "desc": "RadioGroup 下所有 `input[type=\"radio\"]` 的 `name` 属性。若未设置，则将回退到随机生成的名称"
+    },
+    {
+      "name": "options",
+      "type": "string\\[] | number\\[] | Array\u0026lt;[CheckboxOptionType](#checkboxoptiontype)\u003e",
+      "default": "-",
+      "table": "Radio.Group",
+      "parent": "radio.group",
+      "desc": "以配置形式设置子元素"
+    },
+    {
+      "name": "optionType",
+      "type": "`default` | `button`",
+      "default": "`default`",
+      "since": "4.4.0",
+      "table": "Radio.Group",
+      "parent": "radio.group",
+      "desc": "用于设置 Radio `options` 类型"
+    },
+    {
+      "name": "orientation",
+      "type": "`horizontal` | `vertical`",
+      "default": "`horizontal`",
+      "table": "Radio.Group",
+      "parent": "radio.group",
+      "desc": "排列方向"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "-",
+      "table": "Radio.Group",
+      "parent": "radio.group",
+      "desc": "大小，只对按钮样式生效"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Radio.Group",
+      "parent": "radio.group",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "value",
+      "type": "any",
+      "default": "-",
+      "table": "Radio.Group",
+      "parent": "radio.group",
+      "desc": "用于设置当前选中的值"
+    },
+    {
+      "name": "vertical",
+      "type": "boolean",
+      "default": "false",
+      "table": "Radio.Group",
+      "parent": "radio.group",
+      "desc": "值为 true，Radio Group 为垂直方向。与 `orientation` 同时存在，以 `orientation` 优先"
+    },
+    {
+      "name": "onChange",
+      "type": "function(e:Event)",
+      "default": "-",
+      "table": "Radio.Group",
+      "parent": "radio.group",
+      "desc": "选项变化时的回调函数"
+    },
+    {
+      "name": "label",
+      "type": "`string`",
+      "default": "-",
+      "since": "4.4.0",
+      "table": "CheckboxOptionType",
+      "parent": "checkboxoptiontype",
+      "desc": "用于作为 Radio 选项展示的文本"
+    },
+    {
+      "name": "value",
+      "type": "`string` | `number` | `boolean`",
+      "default": "-",
+      "since": "4.4.0",
+      "table": "CheckboxOptionType",
+      "parent": "checkboxoptiontype",
+      "desc": "关联 Radio 选项的值"
+    },
+    {
+      "name": "style",
+      "type": "`React.CSSProperties`",
+      "default": "-",
+      "since": "4.4.0",
+      "table": "CheckboxOptionType",
+      "parent": "checkboxoptiontype",
+      "desc": "应用到 Radio 选项的 style"
+    },
+    {
+      "name": "className",
+      "type": "`string`",
+      "default": "-",
+      "since": "5.25.0",
+      "table": "CheckboxOptionType",
+      "parent": "checkboxoptiontype",
+      "desc": "Radio 选项的类名"
+    },
+    {
+      "name": "disabled",
+      "type": "`boolean`",
+      "default": "`false`",
+      "since": "4.4.0",
+      "table": "CheckboxOptionType",
+      "parent": "checkboxoptiontype",
+      "desc": "指定 Radio 选项是否要禁用"
+    },
+    {
+      "name": "title",
+      "type": "`string`",
+      "default": "-",
+      "since": "4.4.0",
+      "table": "CheckboxOptionType",
+      "parent": "checkboxoptiontype",
+      "desc": "添加 Title 属性值"
+    },
+    {
+      "name": "id",
+      "type": "`string`",
+      "default": "-",
+      "since": "4.4.0",
+      "table": "CheckboxOptionType",
+      "parent": "checkboxoptiontype",
+      "desc": "添加 Radio Id 属性值"
+    },
+    {
+      "name": "onChange",
+      "type": "`(e: CheckboxChangeEvent) =\u003e void;`",
+      "default": "-",
+      "since": "4.4.0",
+      "table": "CheckboxOptionType",
+      "parent": "checkboxoptiontype",
+      "desc": "当 Radio Group 的值发送改变时触发"
+    },
+    {
+      "name": "required",
+      "type": "`boolean`",
+      "default": "`false`",
+      "since": "4.4.0",
+      "table": "CheckboxOptionType",
+      "parent": "checkboxoptiontype",
+      "desc": "指定 Radio 选项是否必填"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，包含布局样式、鼠标样式、禁用状态文字颜色等基础容器样式"
+    },
+    {
+      "name": "icon",
+      "desc": "选中框元素，包含圆角样式、过渡动画、边框样式、悬停状态、焦点状态等交互样式"
+    },
+    {
+      "name": "label",
+      "desc": "文本元素，包含内边距、文字颜色、禁用状态、对齐方式等文本样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "badge",
+      "file": "demo/badge.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug-group-width",
+      "file": "demo/debug-group-width.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug-upload",
+      "file": "demo/debug-upload.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "radiobutton",
+      "file": "demo/radiobutton.tsx",
+      "has_md": true
+    },
+    {
+      "id": "radiobutton-solid",
+      "file": "demo/radiobutton-solid.tsx",
+      "has_md": true
+    },
+    {
+      "id": "radiogroup",
+      "file": "demo/radiogroup.tsx",
+      "has_md": true
+    },
+    {
+      "id": "radiogroup-block",
+      "file": "demo/radiogroup-block.tsx",
+      "has_md": true
+    },
+    {
+      "id": "radiogroup-more",
+      "file": "demo/radiogroup-more.tsx",
+      "has_md": true
+    },
+    {
+      "id": "radiogroup-options",
+      "file": "demo/radiogroup-options.tsx",
+      "has_md": true
+    },
+    {
+      "id": "radiogroup-with-name",
+      "file": "demo/radiogroup-with-name.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "wireframe",
+      "file": "demo/wireframe.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-radio",
+    "tokens": [
+      {
+        "name": "radioSize",
+        "type": "number",
+        "desc": "Radio size",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dotSize",
+        "type": "number",
+        "desc": "Size of Radio dot",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "dotColorDisabled",
+        "type": "string",
+        "desc": "Color of disabled Radio dot",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "buttonBg",
+        "type": "string",
+        "desc": "Background color of Radio button",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "buttonCheckedBg",
+        "type": "string",
+        "desc": "Background color of checked Radio button",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "buttonColor",
+        "type": "string",
+        "desc": "Color of Radio button text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "buttonPaddingInline",
+        "type": "number",
+        "desc": "Horizontal padding of Radio button",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "buttonCheckedBgDisabled",
+        "type": "string",
+        "desc": "Background color of checked and disabled Radio button",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "buttonCheckedColorDisabled",
+        "type": "string",
+        "desc": "Color of checked and disabled Radio button text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "buttonSolidCheckedColor",
+        "type": "string",
+        "desc": "Color of checked solid Radio button text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "buttonSolidCheckedBg",
+        "type": "string",
+        "desc": "Background color of checked solid Radio button text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "buttonSolidCheckedHoverBg",
+        "type": "string",
+        "desc": "Background color of checked solid Radio button text when hover",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "buttonSolidCheckedActiveBg",
+        "type": "string",
+        "desc": "Background color of checked solid Radio button text when active",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "wrapperMarginInlineEnd",
+        "type": "number",
+        "desc": "Margin right of Radio button",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "radioColor",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "radioBgColor",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "radioFocusShadow",
+        "type": "string",
+        "desc": "Focus shadow of Radio",
+        "src": "RadioToken"
+      },
+      {
+        "name": "radioButtonFocusShadow",
+        "type": "string",
+        "desc": "Focus shadow of Radio button",
+        "src": "RadioToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "radioFocusShadow",
+        "value": ""
+      },
+      {
+        "key": "radioButtonFocusShadow",
+        "value": ""
+      }
+    ],
+    "unitless": [
+      "radioSize",
+      "dotSize"
+    ],
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": ".ant-radio-button-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "height",
+            "value": "controlHeight"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "paddingInline",
+            "value": "buttonPaddingInline"
+          },
+          {
+            "key": "paddingBlock",
+            "value": "0"
+          },
+          {
+            "key": "color",
+            "value": "buttonColor"
+          },
+          {
+            "key": "fontSize",
+            "value": ""
+          },
+          {
+            "key": "lineHeight",
+            "value": "unit(calc(controlHeight).sub(calc(lineWidth).mul(2)).equal())"
+          },
+          {
+            "key": "background",
+            "value": "buttonBg"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(lineWidth)} ${lineType} ${colorBorder}`"
+          },
+          {
+            "key": "borderBlockStartWidth",
+            "value": "calc(lineWidth).add(0.02).equal()"
+          },
+          {
+            "key": "borderInlineEndWidth",
+            "value": "lineWidth"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "[`color`, `background-color`, `box-shadow`]"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-group",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "fontSize",
+            "value": "0"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-radio-group .ant-radio-badge .ant-radio-badge-count",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndex",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-group \u003e .ant-radio-badge:not(:first-child) \u003e .ant-radio-button-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderInlineStart",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-group-vertical",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "rowGap",
+            "value": "token.marginXS"
+          }
+        ],
+        "includes": [
+          "genVerticalBadgeButtonStyle(borderRadius)"
+        ]
+      },
+      {
+        "selector": ".ant-radio-group-vertical .ant-radio-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineEnd",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-group-vertical.ant-radio-group-large",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genVerticalBadgeButtonStyle(borderRadiusLG)"
+        ]
+      },
+      {
+        "selector": ".ant-radio-group-vertical.ant-radio-group-small",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genVerticalBadgeButtonStyle(borderRadiusSM)"
+        ]
+      },
+      {
+        "selector": ".ant-radio-group-vertical:has(\u003e .ant-radio-button-wrapper, \u003e .ant-radio-badge \u003e .ant-radio-button-wrapper)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "rowGap",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-group.ant-radio-group-block",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-group.ant-radio-group-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'baseline'"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "wrapperMarginInlineEnd"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper .ant-radio",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "whiteSpace",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "lineHeight",
+            "value": "1"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "alignSelf",
+            "value": "'center'"
+          },
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "width",
+            "value": "`calc(${radioSize} * 1px)`"
+          },
+          {
+            "key": "height",
+            "value": "`calc(${radioSize} * 1px)`"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "colorBgContainer"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(lineWidth)} ${lineType} ${colorBorder}`"
+          },
+          {
+            "key": "borderRadius",
+            "value": "'50%'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${motionDurationMid}`"
+          },
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "[`\u0026:has(${componentCls}-input:focus-visible)`]",
+            "value": "genFocusOutline(token)"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper .ant-radio .ant-radio-input",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "inset",
+            "value": "0"
+          },
+          {
+            "key": "zIndex",
+            "value": "1"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper .ant-radio-checked",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "radioBgColor"
+          },
+          {
+            "key": "borderColor",
+            "value": "colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper .ant-radio-checked::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "`translate(-50%, -50%)`"
+          },
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper .ant-radio-disabled + span",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextDisabled"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper .ant-radio-disabled, .ant-radio-input",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper .ant-radio-disabled::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "dotColorDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper .ant-radio:after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "left",
+            "value": "'50%'"
+          },
+          {
+            "key": "transform",
+            "value": "'translate(-50%, -50%) scale(0)'"
+          },
+          {
+            "key": "width",
+            "value": "`calc(${dotSize} * 1px)`"
+          },
+          {
+            "key": "height",
+            "value": "`calc(${dotSize} * 1px)`"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "radioColor"
+          },
+          {
+            "key": "borderRadius",
+            "value": "'50%'"
+          },
+          {
+            "key": "transformOrigin",
+            "value": "'50% 50%'"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${motionDurationSlow} ${motionEaseInOutCirc}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper span.ant-radio + *",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineStart",
+            "value": "paddingXS"
+          },
+          {
+            "key": "paddingInlineEnd",
+            "value": "paddingXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper-block",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "1"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper.ant-radio-wrapper-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "width",
+            "value": "0"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "content",
+            "value": "'\"\\\\a0\"'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper:hover .ant-radio-checked:not(.ant-radio-disabled)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "colorPrimaryHover"
+          },
+          {
+            "key": "borderColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper:hover:not(.ant-radio-wrapper-disabled) .ant-radio",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper:last-child",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineEnd",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 3,
+        "css": [
+          {
+            "key": "radioSize",
+            "value": ""
+          },
+          {
+            "key": "dotSize",
+            "value": "radioDotSize"
+          },
+          {
+            "key": "dotColorDisabled",
+            "value": "colorTextDisabled"
+          },
+          {
+            "key": "buttonSolidCheckedColor",
+            "value": "colorTextLightSolid"
+          },
+          {
+            "key": "buttonSolidCheckedBg",
+            "value": "colorPrimary"
+          },
+          {
+            "key": "buttonSolidCheckedHoverBg",
+            "value": "colorPrimaryHover"
+          },
+          {
+            "key": "buttonSolidCheckedActiveBg",
+            "value": "colorPrimaryActive"
+          },
+          {
+            "key": "buttonBg",
+            "value": "colorBgContainer"
+          },
+          {
+            "key": "buttonCheckedBg",
+            "value": "colorBgContainer"
+          },
+          {
+            "key": "buttonColor",
+            "value": "colorText"
+          },
+          {
+            "key": "buttonCheckedBgDisabled",
+            "value": "controlItemBgActiveDisabled"
+          },
+          {
+            "key": "buttonCheckedColorDisabled",
+            "value": "colorTextDisabled"
+          },
+          {
+            "key": "buttonPaddingInline",
+            "value": "padding - lineWidth"
+          },
+          {
+            "key": "wrapperMarginInlineEnd",
+            "value": "marginXS"
+          },
+          {
+            "key": "radioColor",
+            "value": "wireframe ? colorPrimary : colorWhite"
+          },
+          {
+            "key": "radioBgColor",
+            "value": "wireframe ? colorBgContainer : colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-radio-wrapper .ant-radio-disabled",
+        "file": "index.ts",
+        "line": 10,
+        "css": [
+          {
+            "key": "background",
+            "value": "colorBgContainerDisabled"
+          },
+          {
+            "key": "borderColor",
+            "value": "colorBorder"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.tsx",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/group.test.tsx",
+      "describes": [
+        "Radio Group",
+        "value is null or undefined",
+        "FormItem complex NamePath conversion",
+        "orientation attribute and vertical",
+        "role prop"
+      ],
+      "cases": [
+        {
+          "title": "responses hover events",
+          "expects": 2
+        },
+        {
+          "title": "fire change events when value changes",
+          "expects": 1
+        },
+        {
+          "title": "both of radio and radioGroup will trigger onchange event when they exists",
+          "expects": 2
+        },
+        {
+          "title": "Trigger onChange when both of radioButton and radioGroup exists",
+          "expects": 1
+        },
+        {
+          "title": "should only trigger once when in group with options",
+          "expects": 1
+        },
+        {
+          "title": "won't fire change events when value not changes",
+          "expects": 1
+        },
+        {
+          "title": "optional should correct render",
+          "expects": 1
+        },
+        {
+          "title": "all children should have a name property",
+          "expects": 1
+        },
+        {
+          "title": "passes prefixCls down to radio",
+          "expects": 1
+        },
+        {
+          "title": "should forward ref",
+          "expects": 1
+        },
+        {
+          "title": "should support data-* or aria-* props",
+          "expects": 2
+        },
+        {
+          "title": "Radio type should not be override",
+          "expects": 2
+        },
+        {
+          "title": "use `defaultValue` when `value` is undefined",
+          "expects": 1
+        },
+        {
+          "title": "should set value back when value change back to ${newValue}",
+          "expects": 2
+        },
+        {
+          "title": "onBlur \u0026 onFocus should work",
+          "expects": 2
+        },
+        {
+          "title": "options support id",
+          "expects": 1
+        },
+        {
+          "title": "options support title",
+          "expects": 3
+        },
+        {
+          "title": "should use FormItem name",
+          "expects": 2
+        },
+        {
+          "title": "should prioritize FormItem name over RadioGroup name prop",
+          "expects": 1
+        },
+        {
+          "title": "should convert array NamePath to valid HTML name attribute",
+          "expects": 1
+        },
+        {
+          "title": "should convert number NamePath to valid HTML name attribute",
+          "expects": 1
+        },
+        {
+          "title": "should work with Form.List dynamic fields",
+          "expects": 1
+        },
+        {
+          "title": "vertical=true orientation=horizontal, result orientation=horizontal",
+          "expects": 2
+        },
+        {
+          "title": "vertical=true, result orientation=vertical",
+          "expects": 1
+        },
+        {
+          "title": "should set default role",
+          "expects": 1
+        },
+        {
+          "title": "should set passed role",
+          "expects": 1
+        }
+      ],
+      "expects": 36
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Radio image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/radio-button.test.tsx",
+      "describes": [
+        "Radio Button",
+        "Radio Group",
+        "value is null or undefined"
+      ],
+      "cases": [
+        {
+          "title": "should render correctly",
+          "expects": 1
+        },
+        {
+          "title": "responses hover events",
+          "expects": 2
+        },
+        {
+          "title": "responses hover events",
+          "expects": 2
+        },
+        {
+          "title": "fire change events when value changes",
+          "expects": 1
+        },
+        {
+          "title": "both of radio and radioGroup will trigger onchange event when they exists",
+          "expects": 2
+        },
+        {
+          "title": "Trigger onChange when both of Button and radioGroup exists",
+          "expects": 1
+        },
+        {
+          "title": "should only trigger once when in group with options",
+          "expects": 1
+        },
+        {
+          "title": "won't fire change events when value not changes",
+          "expects": 1
+        },
+        {
+          "title": "all children should have a name property",
+          "expects": 1
+        },
+        {
+          "title": "passes prefixCls down to radio",
+          "expects": 1
+        },
+        {
+          "title": "should forward ref",
+          "expects": 1
+        },
+        {
+          "title": "should support data-* or aria-* props",
+          "expects": 2
+        },
+        {
+          "title": "Radio type should not be override",
+          "expects": 2
+        },
+        {
+          "title": "use `defaultValue` when `value` is undefined",
+          "expects": 1
+        },
+        {
+          "title": "should set value back when value change back to ${newValue}",
+          "expects": 2
+        }
+      ],
+      "expects": 21
+    },
+    {
+      "name": "__tests__/radio.test.tsx",
+      "describes": [
+        "Radio"
+      ],
+      "helpers": [
+        "mountTest",
+        "mountTest",
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should render correctly",
+          "expects": 1
+        },
+        {
+          "title": "should support uncontrolled checked state",
+          "expects": 3
+        },
+        {
+          "title": "responses hover events",
+          "expects": 2
+        },
+        {
+          "title": "should use own disabled status first",
+          "expects": 1
+        },
+        {
+          "title": "should obtained correctly disabled status",
+          "expects": 1
+        },
+        {
+          "title": "have static property for type detecting",
+          "expects": 1
+        },
+        {
+          "title": "event bubble should not trigger twice",
+          "expects": 6
+        },
+        {
+          "title": "should support custom classNames",
+          "expects": 3
+        },
+        {
+          "title": "should support custom styles",
+          "expects": 3
+        },
+        {
+          "title": "should support both classNames and styles",
+          "expects": 6
+        }
+      ],
+      "expects": 27
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Radio.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "should merge semantic styles with context styles",
+          "expects": 1
+        },
+        {
+          "title": "should apply semantic styles to radio without label",
+          "expects": 3
+        },
+        {
+          "title": "should get correct checked prop when value matches group value",
+          "expects": 2
+        },
+        {
+          "title": "should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 6
+    },
+    {
+      "name": "__tests__/type.test.tsx",
+      "describes": [
+        "Radio.typescript"
+      ],
+      "cases": [
+        {
+          "title": "Radio",
+          "expects": 1
+        },
+        {
+          "title": "Radio.Group",
+          "expects": 1
+        }
+      ],
+      "expects": 2
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 29,
+    "demos": 17,
+    "selectors": 30,
+    "tokens": 18,
+    "test_files": 10,
+    "test_cases": 57,
+    "semantic": 3
+  },
+  "warnings": null
+}

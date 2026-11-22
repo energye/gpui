@@ -165,10 +165,10 @@ func StrokeRectBorder(pc *PaintContext, x, y, w, h, radius, lineWidth, r, g, b, 
 	bwDev := math.Max(1, math.Round(lineWidth*s)) // 描边带设备宽度
 	ax, ay := pc.Abs(x, y)
 	ax2, ay2 := pc.Abs(x+w, y+h)
-	devL := math.Floor(ax*s + 0.5)             // 左带起始（设备 px）
-	devT := math.Floor(ay*s + 0.5)             // 顶带起始
-	devR := math.Floor(ax2*s+0.5) - bwDev      // 右带起始（带在右缘内侧）
-	devB := math.Floor(ay2*s+0.5) - bwDev      // 底带起始
+	devL := math.Floor(ax*s + 0.5)        // 左带起始（设备 px）
+	devT := math.Floor(ay*s + 0.5)        // 顶带起始
+	devR := math.Floor(ax2*s+0.5) - bwDev // 右带起始（带在右缘内侧）
+	devB := math.Floor(ay2*s+0.5) - bwDev // 底带起始
 	if devR < devL || devB < devT {
 		return
 	}
@@ -225,6 +225,45 @@ func StrokeLine(pc *PaintContext, x1, y1, x2, y2, lineWidth, r, g, b, a float64)
 	pc.DC.SetRGBA(r, g, b, a)
 	pc.DC.SetLineWidth(lineWidth)
 	pc.DC.DrawLine(ax1, ay1, ax2, ay2)
+	_ = pc.DC.Stroke()
+}
+
+// FillRRectRadii fills a rounded rect with per-corner radii (UL/UR/LR/LL,
+// 逻辑 px)——组内首尾圆角语义（官方 border-start/End-radius 面）。
+func FillRRectRadii(pc *PaintContext, x, y, w, h float64, radii [4]float64, r, g, b, a float64) {
+	if pc == nil || pc.DC == nil || (w <= 0 || h <= 0) {
+		return
+	}
+	rr := render.NewRRectRadii(render.Rect{Min: render.Pt(x, y), Max: render.Pt(x+w, y+h)},
+		[4]render.Point{
+			{X: radii[0], Y: radii[0]}, {X: radii[1], Y: radii[1]},
+			{X: radii[2], Y: radii[2]}, {X: radii[3], Y: radii[3]},
+		})
+	p := render.NewPath()
+	p.RRect(rr)
+	pc.DC.SetRGBA(r, g, b, a)
+	pc.DC.DrawPath(p)
+	_ = pc.DC.Fill()
+}
+
+// StrokeRRectRadii strokes a per-corner rounded rect (UL/UR/LR/LL, 逻辑 px).
+func StrokeRRectRadii(pc *PaintContext, x, y, w, h float64, radii [4]float64, lineWidth, r, g, b, a float64) {
+	if pc == nil || pc.DC == nil || (w <= 0 || h <= 0) {
+		return
+	}
+	if lineWidth <= 0 {
+		lineWidth = 1
+	}
+	rr := render.NewRRectRadii(render.Rect{Min: render.Pt(x, y), Max: render.Pt(x+w, y+h)},
+		[4]render.Point{
+			{X: radii[0], Y: radii[0]}, {X: radii[1], Y: radii[1]},
+			{X: radii[2], Y: radii[2]}, {X: radii[3], Y: radii[3]},
+		})
+	p := render.NewPath()
+	p.RRect(rr)
+	pc.DC.SetRGBA(r, g, b, a)
+	pc.DC.SetLineWidth(lineWidth)
+	pc.DC.DrawPath(p)
 	_ = pc.DC.Stroke()
 }
 

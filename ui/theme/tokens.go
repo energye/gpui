@@ -139,6 +139,7 @@ type Tokens struct {
 	ColorFillTertiary   Color
 	ColorFillQuaternary Color
 	ColorFillAlter      Color
+	ControlItemBgActiveDisabled Color
 
 	// Primary #1677ff -> hover #4096ff active #0958d9.
 	ColorPrimaryHover       Color

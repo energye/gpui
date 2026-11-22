@@ -397,6 +397,8 @@ func applyAlias(t Tokens, seed Seed) Tokens {
 	t.ColorBgContainerDisabled = t.ColorFillTertiary
 	t.ColorFillContent = t.ColorFillSecondary
 	t.ColorFillAlter = t.ColorFillQuaternary
+	// controlItemBgActiveDisabled（官方 alias.ts:99 = colorFill）。
+	t.ControlItemBgActiveDisabled = t.ColorFill
 	t.ColorSplit = blendAlphaColor(t.ColorBorderSecondary, t.ColorBgContainer)
 
 	t.ColorTextPlaceholder = t.ColorTextQuaternary

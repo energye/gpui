@@ -124,6 +124,7 @@ func officialMap(t Tokens) map[string]any {
 	putC("colorFillTertiary", t.ColorFillTertiary)
 	putC("colorFillQuaternary", t.ColorFillQuaternary)
 	putC("colorFillAlter", t.ColorFillAlter)
+	putC("controlItemBgActiveDisabled", t.ControlItemBgActiveDisabled)
 
 	putN("fontSize", t.FontSize)
 	putN("fontSizeSM", t.FontSizeSM)
