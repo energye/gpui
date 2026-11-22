@@ -39,3 +39,13 @@ func (w interactiveWidget) renderWithChild(ctx BuildContext, child rendering.Ren
 	r.OnTap = w.onTap
 	return r
 }
+
+// InteractiveConfigForTest/NewInteractiveRegionForTest expose the five-state
+// machine for headless facts assertions (F0-4 interact v2 recert lane).
+func InteractiveConfigForTest(label string, disabled, loading bool) behavior.InteractiveConfig {
+	return behavior.InteractiveConfig{Label: label, Disabled: disabled, Loading: loading}
+}
+
+func NewInteractiveRegionForTest(cfg behavior.InteractiveConfig) *behavior.InteractiveRegion {
+	return behavior.NewInteractiveRegion(cfg, rendering.NewRenderColorBox(10, 10, 1, 1, 1, 1))
+}

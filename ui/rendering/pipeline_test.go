@@ -343,3 +343,28 @@ func TestPipelineOwner_NeedsFrameHook(t *testing.T) {
 	// 属于违约用法，不进测试（KIT_RENDER_CONTRACT §线程归属）。
 	_ = root
 }
+
+// TestRenderBox_TightChild K6：FixedW 盒 opt-in TightChild 时 child 收 tight
+// 约束（Flutter SizedBox semantics）；默认盒保持 loosened。
+func TestRenderBox_TightChild(t *testing.T) {
+	child := rendering.NewRenderColorBox(40, 30, 0, 1, 0, 1)
+	root := rendering.NewRenderBox(child)
+	root.FixedWidth, root.FixedHeight = 100, 80
+	owner := rendering.NewPipelineOwner(root)
+	owner.FlushLayout(rendering.Size{Width: 200, Height: 200}, true)
+	// 默认 loosened：child 保持自身尺寸。
+	if child.Size().Width != 40 || child.Size().Height != 30 {
+		t.Fatalf("loosened child size=%v", child.Size())
+	}
+
+	child2 := rendering.NewRenderColorBox(40, 30, 0, 1, 0, 1)
+	root2 := rendering.NewRenderBox(child2)
+	root2.FixedWidth, root2.FixedHeight = 100, 80
+	root2.TightChild = true
+	owner2 := rendering.NewPipelineOwner(root2)
+	owner2.FlushLayout(rendering.Size{Width: 200, Height: 200}, true)
+	// tight：child 被强制到固定尺寸。
+	if child2.Size().Width != 100 || child2.Size().Height != 80 {
+		t.Fatalf("tight child size=%v", child2.Size())
+	}
+}
