@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-22 存量重认证收官后）：**F1 展示 14 家 🟩 + F2 开门件 Button 🟩 = 十五家组件窗全绿** + **存量重认证全部完成**（F0 六窗/G1-G3 宿主/G4-G9 能力窗/样例窗 = 16 窗 facts spec v2 + spec-auto 全绿，旧验收制清零）。组件库+基建窗合计 **31 窗全绿**。下一批 = F2 交互组件（Switch/Checkbox/Radio/Rate/Slider/Segmented/FloatButton）；挂账池 = preset 色阶/F4 浮层/F5 Skeleton/K6 已修。
+> 当前态（2026-11-22 Skeleton 闭环后）：**16 家组件窗全绿**（F1 展示 14 家 + F2 Button + F5 Skeleton）+ **存量重认证全部完成**（16 窗 facts spec v2，旧验收制清零）+ **挂账池两清**（preset 色阶基建+Button 接入/upload spec 补全）。组件库+基建窗合计 **32 窗全绿**。下一批 = F2 交互组件（Switch/Checkbox/Radio/Rate/Slider/Segmented/FloatButton）；挂账池余量 = F4 浮层（Modal/Drawer/Message 等渲染集成）/wave+linear-gradient 动效/href 链接/RTL。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -526,4 +526,16 @@
 - **验证**：Button 全套双车道（四主题 headless/audit/指纹/restyle/api-audit/coverage 15/15）+ preset 单测逐位（solid bg=pal[5] 字白边透明/outlined text+border=pal[5] hover=pal[4]/filled bg=pal[0] text=pal[5]/text hoverBg=pal[0]）+ 13 preset solid 面可达。
 - **坑与教训**：①gold text hoverBg=pal[0]（color-light 面首值）非 pal[1]（variant-text bg-hover=color-light 官方语义）；②ghost 组合语义：primary ghost=bg 透明+primary 字/边（solid 组合转 outlined 式）；③ability spec 的 coverage 对比撞官方组件——upload spec 补全 52 API 逐名镜像+25 demo 全挂账（DIFF-002 上传本体 F3/F5）。
 - **未做（如实标注）**：upload 组件本体（F3/F5）；linear-gradient 渐变底（DIFF-007）。
+- **提交**：本提交。
+
+### Skeleton v2 新组件闭环轮（2026-11-22，第十六个 🟩，F5 落地）
+
+- **对标卡（官方 skeleton/style/index.ts prepareComponentToken verbatim）**：api 11 行；gradientFrom=colorFillContent/gradientTo=colorFill；titleHeight=controlHeight/2=16/blockRadius=borderRadiusSM=4；paraMarginTop=marginLG+marginXXS=28/paraLiHeight=controlHeight/2/paraRowGap=controlHeightXS=16；官方 defaults：avatar+para title 50%/para only 38%/末行 61%（非首非第二）/rows 2 或 3（无 avatar+title=3）。
+- **实现**：skeleton_props（Loading/Active/Avatar/Title 三态/Paragraph 三态/Round/TitleWidthPct/ParagraphRows 三态/Children/Styles）/skeleton_theme（ResolveSkeleton 官方 getAvatarBasicProps/getTitleBasicProps/getParagraphBasicProps verbatim）/skeleton_render（SkeletonInstance：avatar 圆+title 条+paragraph 行布局，bar 静态底色油漆）。
+- **theme token**：+ColorFillContent（官方 alias colorFillSecondary 派生，黄金对账进 officialMap）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（basic/complex/round/active）；fixtures 6 单源；API 表 17 行=官方 9 逐名+子组件面。
+- **验证（全链）**：spec v2 12 用例 6 分区；四主题 headless 4/4+真窗 4/4 failed=0+指纹 4/4 Δ=0；api-audit red=0（8 implemented+2 diff）；官方 DOM 对账（selectors 全量+token 面挂账）；性能四阈值达标（mount 1.5ms 量级）。
+- **全量回归**：十六窗默认车道 headless 全绿 + 十六窗指纹 check 全过。
+- **坑与教训**：①borderRadiusSM=4 非 6（官方 seed）；②compact controlHeight=28→titleHeight=14（两主题阶梯各算各的）；③colorFillContent=colorFillSecondary（alias.ts:56）非独立派生；④loading=false 直出 Children Widget face（官方 children 混合语义）。
+- **未做（如实标注）**：独立骨架子组件（SkeletonAvatar/Button/Input/Image/Element，DIFF-003）；children 混合切换（DIFF-004）；active ticker 脉冲（DIFF-005）；paragraph.width 数组（DIFF-006）；component-token（F6）；style-class（C11）；RTL。
 - **提交**：本提交。

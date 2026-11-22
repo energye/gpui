@@ -1,0 +1,91 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+import "github.com/energye/gpui/ui/theme"
+
+// ResolvedSkeleton is the theme-resolved Skeleton face（官方
+// skeleton/style/index.ts prepareComponentToken + genBaseStyle verbatim）.
+type ResolvedSkeleton struct {
+	GradientFrom    theme.Color // colorFillContent
+	GradientTo      theme.Color // colorFill
+	TitleHeight     float64     // controlHeight/2=16
+	BlockRadius     float64     // borderRadiusSM（round→borderRadius）
+	ParaMarginTop   float64     // marginLG+marginXXS=28（avatar 面）
+	TitleGapSM      float64     // controlHeightSM=24（title+paragraph 非 avatar）
+	ParaLiHeight    float64     // controlHeight/2=16
+	ParaRowGap      float64     // controlHeightXS=16
+	AvatarSize      float64     // controlHeight=32
+	TitleWidthPct   float64     // 官方 defaults：avatar+para=50 / para only=38 / 0=auto
+	ParaRows        int         // 官方 defaults：no avatar+title=3 / else=2
+	ParaLastPct     float64     // 61（非首非第二行末行）
+	HasAvatar       bool
+	HasTitle        bool
+	HasParagraph    bool
+	TitleWidthFixed float64 // >0 = 官方 title width 显式 px
+}
+
+// ResolveSkeleton merges props > theme seed（官方 Skeleton.tsx
+// getAvatarBasicProps/getTitleBasicProps/getParagraphBasicProps verbatim）.
+func ResolveSkeleton(seed theme.Tokens, p SkeletonProps) ResolvedSkeleton {
+	r := ResolvedSkeleton{
+		GradientFrom:  seed.ColorFillContent,
+		GradientTo:    seed.ColorFill,
+		TitleHeight:   seed.ControlHeight / 2,
+		BlockRadius:   seed.RadiusSM,
+		ParaMarginTop: seed.MarginLG + seed.MarginXXS,
+		TitleGapSM:    seed.ControlHeightSM,
+		ParaLiHeight:  seed.ControlHeight / 2,
+		ParaRowGap:    seed.ControlHeightXS,
+		AvatarSize:    seed.ControlHeight,
+		HasAvatar:     p.Avatar,
+	}
+	hasTitle := true
+	if p.TitleSet {
+		hasTitle = p.Title
+	}
+	hasPara := true
+	if p.ParagraphSet {
+		hasPara = p.Paragraph
+	}
+	r.HasTitle, r.HasParagraph = hasTitle, hasPara
+	// 官方 defaults。
+	if p.Avatar {
+		if hasTitle && !hasPara {
+			r.TitleWidthPct = 0 // square avatar 无 title 宽
+		} else if hasPara {
+			r.TitleWidthPct = 50
+		}
+	} else if hasPara {
+		r.TitleWidthPct = 38
+	}
+	if !p.Avatar || !hasTitle {
+		r.ParaLastPct = 61
+	}
+	if !p.Avatar && hasTitle {
+		r.ParaRows = skeletonRowsWithoutAvatar
+	} else {
+		r.ParaRows = skeletonRowsWithAvatar
+	}
+	if p.ParagraphRowsSet && p.ParagraphRows > 0 {
+		r.ParaRows = p.ParagraphRows
+	}
+	if p.TitleWidthPct > 0 {
+		r.TitleWidthPct = p.TitleWidthPct
+	}
+	if p.Round {
+		r.BlockRadius = seed.RadiusLG
+	}
+	if p.Styles.Bg != nil {
+		r.GradientFrom = *p.Styles.Bg
+	}
+	return r
+}

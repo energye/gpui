@@ -395,6 +395,7 @@ func applyAlias(t Tokens, seed Seed) Tokens {
 	}
 
 	t.ColorBgContainerDisabled = t.ColorFillTertiary
+	t.ColorFillContent = t.ColorFillSecondary
 	t.ColorFillAlter = t.ColorFillQuaternary
 	t.ColorSplit = blendAlphaColor(t.ColorBorderSecondary, t.ColorBgContainer)
 

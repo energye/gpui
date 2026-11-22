@@ -134,6 +134,7 @@ type Tokens struct {
 	// (getAlphaColor(colorBorderSecondary, colorBgContainer)).
 	ColorSplit          Color
 	ColorFill           Color
+	ColorFillContent    Color
 	ColorFillSecondary  Color
 	ColorFillTertiary   Color
 	ColorFillQuaternary Color

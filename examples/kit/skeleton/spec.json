@@ -1,0 +1,1270 @@
+{
+  "specVersion": 2,
+  "component": "skeleton",
+  "behaviorPrefix": "SKEL",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/skeleton/index.zh-CN.md#api（Skeleton/SkeletonAvatar/SkeletonButton/SkeletonInput/SkeletonImage 五表）",
+      "style": "components/skeleton/style/index.ts",
+      "demos": [
+        "_semantic",
+        "_semantic_element",
+        "active",
+        "basic",
+        "children",
+        "complex",
+        "componentToken",
+        "element",
+        "list",
+        "style-class"
+      ],
+      "semantic": "官方 semantic root/header/section/avatar/title/paragraph 六节点",
+      "tests": "components/skeleton/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "加载态",
+      "kit": "SkeletonProps.Loading"
+    },
+    {
+      "name": "active",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "脉冲动画",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "avatar",
+      "type": "boolean | SkeletonAvatarProps",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "avatar 圆",
+      "kit": "SkeletonProps.Avatar"
+    },
+    {
+      "name": "title",
+      "type": "boolean | SkeletonTitleProps",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "title 条",
+      "kit": "SkeletonProps.Title/TitleSet/TitleWidthPct"
+    },
+    {
+      "name": "paragraph",
+      "type": "boolean | SkeletonParagraphProps",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "paragraph 行",
+      "kit": "SkeletonProps.Paragraph/ParagraphSet/ParagraphRows"
+    },
+    {
+      "name": "round",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "圆角",
+      "kit": "SkeletonProps.Round"
+    },
+    {
+      "name": "title.width",
+      "type": "number | string",
+      "default": "-",
+      "table": "SkeletonTitle",
+      "parent": "",
+      "desc": "宽百分比面",
+      "kit": "SkeletonProps.TitleWidthPct"
+    },
+    {
+      "name": "paragraph.rows",
+      "type": "number",
+      "default": "2/3",
+      "table": "SkeletonParagraph",
+      "parent": "",
+      "desc": "行数",
+      "kit": "SkeletonProps.ParagraphRows"
+    },
+    {
+      "name": "paragraph.width",
+      "type": "number | string | Array",
+      "default": "-",
+      "table": "SkeletonParagraph",
+      "parent": "",
+      "desc": "行宽数组",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "Avatar/Button/Input/Image/Element",
+      "type": "子组件",
+      "default": "-",
+      "table": "Avatar 等",
+      "parent": "",
+      "desc": "独立骨架子组件",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "loading=false 直出",
+      "kit": "SkeletonProps.Children"
+    },
+    {
+      "name": "block",
+      "type": "boolean",
+      "default": "false",
+      "table": "Avatar 等",
+      "parent": "",
+      "desc": "[Skeleton 子组件] block",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "rows",
+      "type": "number",
+      "default": "-",
+      "table": "Avatar 等",
+      "parent": "",
+      "desc": "[Skeleton 子组件] rows",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "shape",
+      "type": "circle | square | round | default",
+      "default": "-",
+      "table": "Avatar 等",
+      "parent": "",
+      "desc": "[Skeleton 子组件] shape",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "size",
+      "type": "number | large | medium | small",
+      "default": "medium",
+      "table": "Avatar 等",
+      "parent": "",
+      "desc": "[Skeleton 子组件] size",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "width",
+      "type": "number | string",
+      "default": "-",
+      "table": "Avatar 等",
+      "parent": "",
+      "desc": "[Skeleton 子组件] width",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "属性",
+      "type": "-",
+      "default": "-",
+      "table": "Avatar 等",
+      "parent": "",
+      "desc": "[Skeleton 子组件] 属性",
+      "kit": "diff:DIFF-003"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "header",
+    "section",
+    "avatar",
+    "title",
+    "paragraph"
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'center'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'middle'"
+        },
+        {
+          "key": "background",
+          "value": "gradientFromColor"
+        },
+        {
+          "key": "borderRadius",
+          "value": "borderRadiusSM"
+        },
+        {
+          "key": "color",
+          "value": "gradientFromColor"
+        },
+        {
+          "key": "colorGradientEnd",
+          "value": "gradientToColor"
+        },
+        {
+          "key": "gradientFromColor",
+          "value": ""
+        },
+        {
+          "key": "gradientToColor",
+          "value": ""
+        },
+        {
+          "key": "titleHeight",
+          "value": "token.controlHeight / 2"
+        },
+        {
+          "key": "blockRadius",
+          "value": "token.borderRadiusSM"
+        },
+        {
+          "key": "paragraphMarginTop",
+          "value": "token.marginLG + token.marginXXS"
+        },
+        {
+          "key": "paragraphLiHeight",
+          "value": "token.controlHeight / 2"
+        }
+      ],
+      "includes": [
+        "genSkeletonElementSize(calc(imageSizeBase).mul(2).equal())",
+        "genSkeletonElementButtonShape(token, controlHeight, skeletonButtonCls)",
+        "genSkeletonElementButtonShape(token, controlHeightLG, `${skeletonButtonCls}-lg`)",
+        "genSkeletonElementButtonShape(token, controlHeightSM, `${skeletonButtonCls}-sm`)"
+      ]
+    },
+    {
+      "selector": "${buttonCls}.ant-skeleton-circle",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "size"
+        },
+        {
+          "key": "minWidth",
+          "value": "size"
+        },
+        {
+          "key": "borderRadius",
+          "value": "'50%'"
+        }
+      ]
+    },
+    {
+      "selector": "${buttonCls}.ant-skeleton-round",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "size"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'top'"
+        },
+        {
+          "key": "background",
+          "value": "gradientFromColor"
+        },
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'top'"
+        },
+        {
+          "key": "background",
+          "value": "gradientFromColor"
+        },
+        {
+          "key": "borderRadius",
+          "value": "borderRadiusSM"
+        },
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'top'"
+        },
+        {
+          "key": "background",
+          "value": "gradientFromColor"
+        },
+        {
+          "key": "borderRadius",
+          "value": "borderRadiusSM"
+        },
+        {
+          "key": "width",
+          "value": "calc(controlHeight).mul(2).equal()"
+        },
+        {
+          "key": "minWidth",
+          "value": "calc(controlHeight).mul(2).equal()"
+        },
+        {
+          "key": "display",
+          "value": "'table'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ],
+      "includes": [
+        "genSkeletonElementSize(controlHeight)",
+        "genSkeletonElementInputSize(controlHeight, calc)",
+        "genSkeletonElementShape(token)",
+        "genSkeletonElementButtonSize(controlHeight, calc)"
+      ]
+    },
+    {
+      "selector": ".ant-skeleton .ant-skeleton-header",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'table-cell'"
+        },
+        {
+          "key": "paddingInlineEnd",
+          "value": "padding"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'top'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton .ant-skeleton-header .ant-skeleton",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'top'"
+        },
+        {
+          "key": "background",
+          "value": "gradientFromColor"
+        }
+      ],
+      "includes": [
+        "genSkeletonElementSize(controlHeight)"
+      ]
+    },
+    {
+      "selector": ".ant-skeleton .ant-skeleton-header .ant-skeleton-circle",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "'50%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton .ant-skeleton-header .ant-skeleton-lg",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "genSkeletonElementSize(controlHeightLG)"
+      ]
+    },
+    {
+      "selector": ".ant-skeleton .ant-skeleton-header .ant-skeleton-sm",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "genSkeletonElementSize(controlHeightSM)"
+      ]
+    },
+    {
+      "selector": ".ant-skeleton .ant-skeleton-path",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fill",
+          "value": "'#bfbfbf'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton .ant-skeleton-section",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'table-cell'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'top'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton .ant-skeleton-section .ant-skeleton",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "height",
+          "value": "titleHeight"
+        },
+        {
+          "key": "background",
+          "value": "gradientFromColor"
+        },
+        {
+          "key": "borderRadius",
+          "value": "blockRadius"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton .ant-skeleton-section .ant-skeleton + .ant-skeleton",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginBlockStart",
+          "value": "controlHeightSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton .ant-skeleton-section .ant-skeleton > li",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "height",
+          "value": "paragraphLiHeight"
+        },
+        {
+          "key": "listStyle",
+          "value": "'none'"
+        },
+        {
+          "key": "background",
+          "value": "gradientFromColor"
+        },
+        {
+          "key": "borderRadius",
+          "value": "blockRadius"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton .ant-skeleton-section .ant-skeleton > li + li",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginBlockStart",
+          "value": "controlHeightXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton .ant-skeleton-section .ant-skeleton> li:last-child:not(:first-child):not(:nth-child(2))",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'61%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton .ant-skeleton-svg",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "maxWidth",
+          "value": "calc(imageSizeBase).mul(4).equal()"
+        },
+        {
+          "key": "maxHeight",
+          "value": "calc(imageSizeBase).mul(4).equal()"
+        }
+      ],
+      "includes": [
+        "genSkeletonElementSize(imageSizeBase)"
+      ]
+    },
+    {
+      "selector": ".ant-skeleton .ant-skeleton-svg.ant-skeleton-svg-circle",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "'50%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton-lg",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "genSkeletonElementInputSize(controlHeightLG, calc)",
+        "genSkeletonElementButtonSize(controlHeightLG, calc)"
+      ]
+    },
+    {
+      "selector": ".ant-skeleton-round .ant-skeleton-section .ant-skeleton, .ant-skeleton > li",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton-sm",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "genSkeletonElementInputSize(controlHeightSM, calc)",
+        "genSkeletonElementButtonSize(controlHeightSM, calc)"
+      ]
+    },
+    {
+      "selector": ".ant-skeleton-with-avatar .ant-skeleton-section .ant-skeleton",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginBlockStart",
+          "value": "marginSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton-with-avatar .ant-skeleton-section .ant-skeleton + .ant-skeleton",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginBlockStart",
+          "value": "paragraphMarginTop"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton.ant-skeleton-active \n        .ant-skeleton,\n        .ant-skeleton > li,\n        .ant-skeleton,\n        .ant-skeleton,\n        .ant-skeleton,\n        .ant-skeleton,\n        .ant-skeleton\n      ",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "genSkeletonColor(token)"
+      ]
+    },
+    {
+      "selector": ".ant-skeleton.ant-skeleton-block",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton.ant-skeleton-block .ant-skeleton",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton.ant-skeleton-circle",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "'50%'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "'50%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-skeleton.ant-skeleton-element",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "width",
+          "value": "'auto'"
+        }
+      ],
+      "includes": [
+        "genSkeletonElementButton(token)",
+        "genSkeletonElementAvatar(token)",
+        "genSkeletonElementInput(token)",
+        "genSkeletonElementNode(token)",
+        "genSkeletonElementImage(token)"
+      ]
+    },
+    {
+      "selector": ".ant-skeleton.ant-skeleton-lg",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "genSkeletonElementSize(controlHeightLG)"
+      ]
+    },
+    {
+      "selector": ".ant-skeleton.ant-skeleton-sm",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "genSkeletonElementSize(controlHeightSM)"
+      ]
+    },
+    {
+      "selector": "token.skeletonNodeCls",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "genSkeletonElementShape(token)"
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "color",
+      "type": "string",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorGradientEnd",
+      "type": "string",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "gradientFromColor",
+      "type": "string",
+      "desc": "Start color of gradient",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "gradientToColor",
+      "type": "string",
+      "desc": "End color of gradient",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "titleHeight",
+      "type": "number | string",
+      "desc": "Height of title skeleton",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "blockRadius",
+      "type": "number",
+      "desc": "Border radius of skeleton",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "paragraphMarginTop",
+      "type": "number",
+      "desc": "Margin top of paragraph skeleton",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "paragraphLiHeight",
+      "type": "number",
+      "desc": "Line height of paragraph skeleton",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "skeletonAvatarCls",
+      "type": "string",
+      "src": "SkeletonToken"
+    },
+    {
+      "name": "skeletonTitleCls",
+      "type": "string",
+      "src": "SkeletonToken"
+    },
+    {
+      "name": "skeletonParagraphCls",
+      "type": "string",
+      "src": "SkeletonToken"
+    },
+    {
+      "name": "skeletonButtonCls",
+      "type": "string",
+      "src": "SkeletonToken"
+    },
+    {
+      "name": "skeletonInputCls",
+      "type": "string",
+      "src": "SkeletonToken"
+    },
+    {
+      "name": "skeletonNodeCls",
+      "type": "string",
+      "src": "SkeletonToken"
+    },
+    {
+      "name": "skeletonImageCls",
+      "type": "string",
+      "src": "SkeletonToken"
+    },
+    {
+      "name": "imageSizeBase",
+      "type": "number | string",
+      "src": "SkeletonToken"
+    },
+    {
+      "name": "skeletonLoadingBackground",
+      "type": "string",
+      "src": "SkeletonToken"
+    },
+    {
+      "name": "skeletonLoadingMotionDuration",
+      "type": "string",
+      "src": "SkeletonToken"
+    },
+    {
+      "name": "borderRadius",
+      "type": "number",
+      "src": "SkeletonToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "gradientFromColor",
+      "value": "colorFillContent"
+    },
+    {
+      "key": "gradientToColor",
+      "value": "colorFill"
+    },
+    {
+      "key": "titleHeight",
+      "value": "controlHeight/2=16"
+    },
+    {
+      "key": "blockRadius",
+      "value": "borderRadiusSM=6"
+    },
+    {
+      "key": "paragraphMarginTop",
+      "value": "marginLG+marginXXS=28"
+    },
+    {
+      "key": "paragraphLiHeight",
+      "value": "controlHeight/2=16"
+    },
+    {
+      "key": "title 默认宽",
+      "value": "avatar+para 50% / para only 38%"
+    },
+    {
+      "key": "paragraph 末行",
+      "value": "61%（非首非第二）"
+    },
+    {
+      "key": "rows",
+      "value": "无 avatar+title=3 / 否则 2"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [
+    "genBaseStyle",
+    "genSkeletonElementCommonSize"
+  ],
+  "tests": [
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render title and paragraph",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render avatar",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "skeleton",
+      "assert": "加载态无交互面；静态骨架条"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "active 脉冲动效",
+      "official": "CSS linear-gradient 90deg 25/37/63% 1.4s 循环",
+      "kit": "静态骨架条底色（gradientFrom 覆盖面已建；ticker 脉冲挂账）",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "styles 剩余 CSS 面",
+      "official": "任意 CSSProperties",
+      "kit": "类型化最小面（Bg）",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "独立骨架子组件",
+      "official": "SkeletonAvatar/SkeletonButton/SkeletonInput/SkeletonImage/SkeletonNode",
+      "kit": "挂账（avatar 圆面已建；独立子组件另轮）",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "children 混合",
+      "official": "loading=false 直出 children",
+      "kit": "Children Widget face 已建；混合切换挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "active ticker",
+      "official": "CSS animation 1.4s 循环",
+      "kit": "ticker 相位推进挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "paragraph.width 数组面",
+      "official": "Array<number|string> 逐行宽",
+      "kit": "rows/末行 61% 面已建；数组挂账",
+      "why": "能力增量"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "avatar×title×paragraph×round×active×theme(4)",
+    "geometry": {
+      "title": "height controlHeight/2=16 radius borderRadiusSM",
+      "paragraph": "li height controlHeight/2=16 rowGap controlHeightXS=16",
+      "avatar": "controlHeight=32 circle",
+      "title 默认宽": "avatar+para 50% / para only 38%",
+      "paragraph 末行": "61%"
+    },
+    "interactionRules": "静态骨架条无交互面；active 脉冲动效面挂账",
+    "demoCoverage": "4/10 official 非 debug（element 系 DIFF-003；children DIFF-004；style-class C11；_semantic 工具）",
+    "fixtures": "6 skeleton 见 main.go skelFixtures（单源，漂移守卫）",
+    "gaps": [
+      "独立子组件",
+      "active ticker",
+      "children 混合",
+      "component-token F6",
+      "style-class C11",
+      "RTL"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": "⟦回填⟧"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "组合",
+        "圆角",
+        "脉冲",
+        "功能 API 表"
+      ],
+      "apiRows": 17,
+      "minElements": 6
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "skel",
+                "min": 6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "SK-b1 token/defaults",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:skel#0.title_height",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:skel#0.block_radius",
+                "expect": 4,
+                "note": "borderRadiusSM=4（官方 seed）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:skel#0.para_rows",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:skel#0.title_width_pct",
+                "expect": 38
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:skel#0.para_last_pct",
+                "expect": 61
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:skel#0.gradient_from",
+                "expect": "token:colorFillContent"
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "skel#0",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:skel#0.gradient_from",
+                "expect": "token:colorFillContent"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:skel#0.title_height",
+                "expect": 16
+              }
+            ]
+          },
+          {
+            "name": "G-08 紧凑",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:skel#0.title_height",
+                "expect": 14,
+                "note": "compact controlHeight=28/2=14"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "组合",
+        "cases": [
+          {
+            "name": "SK-c1 avatar 组合",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:skel#1.has_avatar",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:skel#1.title_width_pct",
+                "expect": 50
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:skel#1.para_rows",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:skel#2.para_rows",
+                "expect": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "圆角",
+        "cases": [
+          {
+            "name": "SK-r1 round",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:skel#4.block_radius",
+                "expect": 8,
+                "note": "round → borderRadiusLG"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "脉冲",
+        "cases": [
+          {
+            "name": "SK-a1 active",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:skel#5.has_avatar",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "element 系 DIFF-003",
+      "children DIFF-004",
+      "active ticker DIFF-005",
+      "component-token F6",
+      "style-class C11",
+      "_semantic 两 demo 工具不入窗",
+      "G-06 装饰不进 Tab",
+      "G-16 resize 独立轮"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/skeleton_props.go",
+      "ui/kit/skeleton_theme.go",
+      "ui/kit/skeleton_render.go",
+      "ui/kit/skeleton_state.go"
+    ],
+    "window": "skeleton",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/skeleton/testdata/spec_golden/skeleton_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件）"
+  },
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx"
+    },
+    {
+      "id": "_semantic_element",
+      "file": "demo/_semantic_element.tsx"
+    },
+    {
+      "id": "active",
+      "file": "demo/active.tsx"
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx"
+    },
+    {
+      "id": "children",
+      "file": "demo/children.tsx"
+    },
+    {
+      "id": "complex",
+      "file": "demo/complex.tsx"
+    },
+    {
+      "id": "componentToken",
+      "file": "demo/componentToken.tsx"
+    },
+    {
+      "id": "element",
+      "file": "demo/element.tsx"
+    },
+    {
+      "id": "list",
+      "file": "demo/list.tsx"
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx"
+    }
+  ]
+}

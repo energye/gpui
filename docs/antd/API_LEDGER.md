@@ -294,3 +294,11 @@
 | kit | `ui/kit`（button_props/theme/render/state 新） | Button 公开 API | ButtonProps（Color 三主色/Variant 六态/Size 三档/Disabled/Loading/Block/Ghost/Icon/IconPlacement/AutoInsertSpace 三态/OnTap/Styles/TrackID）；ButtonVariant*/ButtonColor*/ButtonSize* 常量；ResolveButton color→三元组+variant 消费矩阵 verbatim；ButtonInstance（region 五态机+状态解析油漆零重建） |
 | kit | `ui/kit`（theme tokens） | +PaddingContentHorizontal/PaddingContentVerticalSM/PaddingContentHorizontalLG/ColorTextLightSolid | 官方 alias 派生（sizeLG/sizeXS/colorWhite），黄金对账进 officialMap |
 | kit 示例 | `examples/kit/button`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十五个 🟩；官方对账 25 行 0 红 0 unmatched（ghost 组合语义实证） |
+
+## 2026-11-22 修订（Skeleton v2 新组件闭环轮——第十六个 🟩，F5 落地）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（skeleton_props/theme/render/state 新） | Skeleton 公开 API | SkeletonProps（Loading/Active/Avatar/Title 三态/Paragraph 三态/Round/TitleWidthPct/ParagraphRows/Children/Styles/TrackID）；SkeletonStyles（Bg）；ResolveSkeleton 官方 defaults verbatim；SkeletonInstance（avatar 圆+title 条+paragraph 行布局） |
+| kit | `ui/kit`（theme tokens） | +ColorFillContent | 官方 alias colorFillSecondary 派生（黄金对账进 officialMap） |
+| kit 示例 | `examples/kit/skeleton`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第十六个 🟩；loading 面解锁（Card/Statistic/Alert loading face 可接） |
