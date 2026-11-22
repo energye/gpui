@@ -1,0 +1,587 @@
+{
+  "component": "rate",
+  "version": "6.5.1",
+  "generated": "2026-11-22T21:28:37",
+  "source_dir": "components/rate",
+  "api": [
+    {
+      "name": "allowClear",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否允许再次点击后清除"
+    },
+    {
+      "name": "allowHalf",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否允许半选"
+    },
+    {
+      "name": "character",
+      "type": "ReactNode | (RateProps) =\u003e ReactNode",
+      "default": "\u0026lt;StarFilled /\u003e",
+      "since": "function(): 4.4.0",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义字符"
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "default": "5",
+      "table": "API",
+      "parent": "",
+      "desc": "star 总数"
+    },
+    {
+      "name": "defaultValue",
+      "type": "number",
+      "default": "0",
+      "table": "API",
+      "parent": "",
+      "desc": "默认值"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "只读，无法进行交互"
+    },
+    {
+      "name": "keyboard",
+      "type": "boolean",
+      "default": "true",
+      "since": "5.18.0",
+      "table": "API",
+      "parent": "",
+      "desc": "支持使用键盘操作"
+    },
+    {
+      "name": "size",
+      "type": "'small' | 'medium' | 'large'",
+      "default": "'medium'",
+      "table": "API",
+      "parent": "",
+      "desc": "星星尺寸"
+    },
+    {
+      "name": "tooltips",
+      "type": "[TooltipProps](/components/tooltip-cn#api)[] | string\\[]",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义每项的提示信息"
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当前数，受控值"
+    },
+    {
+      "name": "onBlur",
+      "type": "function()",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "失去焦点时的回调"
+    },
+    {
+      "name": "onChange",
+      "type": "function(value: number)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "选择时的回调"
+    },
+    {
+      "name": "onFocus",
+      "type": "function()",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "获取焦点时的回调"
+    },
+    {
+      "name": "onHoverChange",
+      "type": "function(value: number)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "鼠标经过时数值变化的回调"
+    },
+    {
+      "name": "onKeyDown",
+      "type": "function(event)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "按键回调"
+    }
+  ],
+  "semantic": null,
+  "demos": [
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "character",
+      "file": "demo/character.tsx",
+      "has_md": true
+    },
+    {
+      "id": "character-function",
+      "file": "demo/character-function.tsx",
+      "has_md": true
+    },
+    {
+      "id": "clear",
+      "file": "demo/clear.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "half",
+      "file": "demo/half.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "text",
+      "file": "demo/text.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-rate",
+    "tokens": [
+      {
+        "name": "starColor",
+        "type": "string",
+        "desc": "Star color",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "starSize",
+        "type": "number",
+        "desc": "Star size",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "starSizeSM",
+        "type": "number",
+        "desc": "Small star size",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "starSizeLG",
+        "type": "number",
+        "desc": "Large star size",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "starHoverScale",
+        "type": "CSSObject['transform']",
+        "desc": "Scale of star when hover",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "starBg",
+        "type": "string",
+        "desc": "Star background color",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": [
+      {
+        "key": "starColor",
+        "value": "token.yellow6"
+      },
+      {
+        "key": "starSize",
+        "value": "token.controlHeight * 0.625"
+      },
+      {
+        "key": "starSizeSM",
+        "value": "token.controlHeightSM * 0.625"
+      },
+      {
+        "key": "starSizeLG",
+        "value": "token.controlHeightLG * 0.625"
+      },
+      {
+        "key": "starHoverScale",
+        "value": "'scale(1.1)'"
+      },
+      {
+        "key": "starBg",
+        "value": "token.colorFillContent"
+      }
+    ],
+    "merged_tokens": null,
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": ".ant-rate",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "color",
+            "value": "token.starColor"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.starSize"
+          },
+          {
+            "key": "lineHeight",
+            "value": "1"
+          },
+          {
+            "key": "listStyle",
+            "value": "'none'"
+          },
+          {
+            "key": "outline",
+            "value": "'none'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)",
+          "genRateStarStyle(token)",
+          "genRateRtlStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-rate-disabled.ant-rate .ant-rate-star",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'default'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-rate-disabled.ant-rate .ant-rate-star \u003e div:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'scale(1)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-rate-large",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "token.starSizeLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-rate-small",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "token.starSizeSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-rate-star",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "color",
+            "value": "'inherit'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-rate-star \u003e div",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationMid}, outline 0s`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-rate-star \u003e div:focus",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "outline",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-rate-star \u003e div:focus-visible",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "outline",
+            "value": "`${unit(token.lineWidth)} dashed ${token.starColor}`"
+          },
+          {
+            "key": "transform",
+            "value": "token.starHoverScale"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-rate-star \u003e div:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "token.starHoverScale"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-rate-star-first",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.starBg"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationMid}`"
+          },
+          {
+            "key": "userSelect",
+            "value": "'none'"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "width",
+            "value": "'50%'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-rate-star-half .ant-rate-star-first, \u0026-full .ant-rate-star-second",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "'inherit'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-rate-star-half .ant-rate-star-first, \u0026-half .ant-rate-star-second",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-rate-star-second",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.starBg"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationMid}`"
+          },
+          {
+            "key": "userSelect",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-rate-star:not(:last-child)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineEnd",
+            "value": "token.marginXS"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Rate image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Rate",
+        "size"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "size=small",
+          "expects": 1
+        },
+        {
+          "title": "size=large",
+          "expects": 1
+        }
+      ],
+      "expects": 2
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 15,
+    "demos": 9,
+    "selectors": 15,
+    "tokens": 6,
+    "test_files": 5,
+    "test_cases": 2,
+    "semantic": 0
+  },
+  "warnings": [
+    "semantic: no demo/_semantic.tsx"
+  ]
+}

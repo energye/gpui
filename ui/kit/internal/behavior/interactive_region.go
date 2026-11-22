@@ -53,6 +53,10 @@ type InteractiveRegion struct {
 
 	// OnTap fires once per arena-winning tap (up within slop).
 	OnTap func()
+	// OnTapAt fires with the region-LOCAL hit point (descent 命中点) on the
+	// same arena-winning tap——组合面控件按命中坐标解析语义（Rate 半区命中/
+	// Slider 吸附），比 OnTap 多带坐标的通道。
+	OnTapAt func(x, y float64)
 	// OnStateChange fires after a visible state bit flips (hover/pressed);
 	// hosts repaint their state-resolved appearance from it.
 	OnStateChange func()
@@ -75,8 +79,13 @@ func NewInteractiveRegion(cfg InteractiveConfig, child rendering.RenderObject) *
 	}
 	r.tap = gestures.NewTap()
 	r.tap.OnTap = func(gestures.PointerEvent) {
-		if r.ctl.activateFromPointer() && r.OnTap != nil {
-			r.OnTap()
+		if r.ctl.activateFromPointer() {
+			if r.OnTapAt != nil {
+				r.OnTapAt(r.hitX, r.hitY)
+			}
+			if r.OnTap != nil {
+				r.OnTap()
+			}
 		}
 	}
 	r.ctl.SetChangeHook(func() {
@@ -85,6 +94,24 @@ func NewInteractiveRegion(cfg InteractiveConfig, child rendering.RenderObject) *
 		}
 	})
 	return r
+}
+
+// ObserveTapAt injects a region-local hit point（test 门面：单测直接驱动
+// 半区命中/吸附语义——生产面走 router 命中下降）。
+func (r *InteractiveRegion) ObserveTapAt(x, y float64) {
+	if r == nil {
+		return
+	}
+	r.hitX, r.hitY = x, y
+}
+
+// HitPoint returns the most recent descent hit point (region-local;
+// -1,-1 before any hit).
+func (r *InteractiveRegion) HitPoint() (float64, float64) {
+	if r == nil {
+		return -1, -1
+	}
+	return r.hitX, r.hitY
 }
 
 // HitTest resolves self-hits to the region (not the embedded box) so the

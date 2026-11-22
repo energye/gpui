@@ -178,6 +178,7 @@ skeleton       v2     9/17     10/10     6/19      12      PASS(🟩)    ✓(四
 switch         v2     13/14    8/8       34/34     19      PASS(🟩)    ✓(官方DOM读数42行0红+四主题指纹Δ=0；children 图标组合挂账 DIFF-002)
 checkbox       v2     20/22    12/12     23/23     18      PASS(🟩)    ✓(官方DOM读数42行0红+四主题指纹Δ=0；children 图标组合挂账 DIFF-002)
 radio          v2     29/30    17/17     30/30     19      PASS(🟩)    ✓(官方DOM读数20行0红+四主题指纹Δ=0；图标组合挂账 DIFF-002/-1px 边框折叠 DIFF-010)
+rate           v2     15/17    9/9       15/15     19      PASS(🟩)    ✓(官方DOM读数24行0红+四主题指纹Δ=0；tooltips F4/hover 预览挂账 DIFF-001/002)
 ```
 
 （2026-11-22 Skeleton 闭环后实测；demo/token 覆盖 = 官方数→spec 镜像数，missing 均 0；icon api 18=官方 11+7 扩展；tag api 28=官方 22+6 扩展，demo 11/12=draggable C12 挂账）

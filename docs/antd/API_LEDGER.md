@@ -287,6 +287,14 @@
 | rendering | `ui/rendering`（box.go） | +`RenderBox.TightChild`（导出字段） | Layout 时 FixedW/H>0 对 child 传 tight(固定-pad) 约束（Flutter SizedBox tighten 语义）；opt-in（NewSizedBox 启用）——默认 loosened 保嵌套视口/滚动宿主可用空间语义 |
 | kit | `ui/kit/alert_widget.go` | Alert root 切铺满 | section flex:1 + close 贴右缘（K6 通后官方块级语义达成） |
 
+## 2026-11-22 修订（Rate v2 新组件闭环轮——第二十个 🟩，F2 第五件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（rate_props/theme/render/state 新） | Rate 公开 API | RateProps（Value/ValueSet 三态/DefaultValue/Count/AllowHalf/AllowClear·AllowClearSet/Disabled/CharacterIcon·CharacterText·CharacterIconsByIndex·CharacterTextsByIndex 四态字符面/Size 三档/OnChange/Styles.StarColor·StarBg）；ResolveRate 官方 prepareComponentToken verbatim（starSize=controlHeight*0.625 三档/starColor=yellow6=pal[5]/starBg=colorFillContent）+RateStarStep 半区命中解析+ColorHex/ColorRGBA 序列化门面；RateInstance 三层 opacity 活态（bg/active/左半 clip） |
+| behavior | `ui/kit/internal/behavior` | +OnTapAt/HitPoint/ObserveTapAt | InteractiveRegion 命中点通道（arena-winning tap 携 region-local 命中点——组合面控件按坐标解析语义：Rate 半区命中/Slider 吸附共用）；ObserveTapAt 为 test 门面 |
+| kit 示例 | `examples/kit/rate`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第二十个 🟩；官方对账 24 行 0 红 0 unmatched（starColor rgb(250,219,20) 同源/large 行盒 25.88=anticon inline line-box DIFF-007 豁免）；坑记档：Color fact 对非 token 期望须保留 Color 结构体（"#..." 期望被 resolveExpectValue 转 Color）/半透明 fill 色用 rgba 串（hex 丢 alpha）/per-theme 几何阶梯需 theme 门控（compact starSize 17.5 中心点击=星 4） |
+
 ## 2026-11-22 修订（Radio v2 新组件闭环轮——第十九个 🟩，F2 第四件）
 
 | 域 | 包 | 新增/变更 | 说明 |
