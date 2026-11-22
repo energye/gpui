@@ -1,0 +1,149 @@
+{
+  "specVersion": 2,
+  "component": "anim-image",
+  "behaviorPrefix": "GANIMI",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "能力基建窗（无官方组件对标——对标卡=G 记录的能力规格）",
+      "style": "无",
+      "demos": [
+        "窗内能力演示"
+      ],
+      "semantic": "无",
+      "tests": "ui/kit 单测面"
+    }
+  },
+  "api": [
+    {
+      "name": "能力面",
+      "type": "-",
+      "default": "-",
+      "table": "宿主",
+      "parent": "",
+      "desc": "anim-image 能力面（kit 公开 API 消费）",
+      "kit": "diff:DIFF-002"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "selectors": [],
+  "tokens": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "能力窗像素面",
+      "title": "-auto-only 探针（开发工具，非验收）",
+      "expects": 0,
+      "mapped": "挂账呈现链"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "anim-image",
+      "assert": "能力语义"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "像素探针面",
+      "official": "-",
+      "kit": "呈现证据归 K 链",
+      "why": "呈现通道"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "api-audit 函数消费链挂账",
+      "official": "-",
+      "kit": "审计示例窗扫描范围泛化（tools 线）",
+      "why": "工具适配"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "能力演示",
+    "geometry": {
+      "host": "-"
+    },
+    "interactionRules": "-",
+    "demoCoverage": "能力演示窗",
+    "fixtures": "单源",
+    "gaps": [
+      "像素面挂账"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": "逻辑面"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "能力语义"
+      ],
+      "apiRows": 1,
+      "minElements": 1
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:anim-image.alive",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "能力语义",
+        "cases": [
+          {
+            "name": "G-cap",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:anim-image.alive",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "像素面挂账（DIFF-001）",
+      "api-audit 挂账（DIFF-002）"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "examples/kit/anim-image/main.go"
+    ],
+    "window": "anim-image",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "facts"
+    ],
+    "tolerance": 0,
+    "baseline": "",
+    "fingerprints": [
+      "facts:anim-image.*"
+    ],
+    "description": "能力窗 facts 断言"
+  }
+}

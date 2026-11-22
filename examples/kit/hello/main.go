@@ -27,7 +27,12 @@ import (
 func main() {
 	autoOnly := flag.Bool("auto-only", false, "gate mode: run 5s, JSON on stdout")
 	snapshot := flag.String("snapshot", os.Getenv("GPUI_SNAPSHOT"), "save final frame PNG")
+	specAuto := flag.Bool("spec-auto", false, "headless audit (JSON) — v2 重认证车道")
+	themeName := flag.String("theme", "default", "theme lane")
 	flag.Parse()
+	if *specAuto {
+		os.Exit(runhelloSpecAuto(*themeName, os.Stdout))
+	}
 
 	secs := 0
 	if *autoOnly {

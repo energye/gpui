@@ -53,7 +53,12 @@ func main() {
 		}
 	}
 	flag.BoolVar(&autoOnly, "auto-only", true, "fail without GPU window")
+	specAuto := flag.Bool("spec-auto", false, "headless audit (JSON) — v2 重认证车道")
+	themeName := flag.String("theme", "default", "theme lane")
 	flag.Parse()
+	if *specAuto {
+		os.Exit(runspin_minSpecAuto(*themeName, os.Stdout))
+	}
 	if !autoOnly {
 		ok = false
 	}

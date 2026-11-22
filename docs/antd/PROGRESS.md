@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-22 Button 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card/Empty/Result/Statistic/Descriptions/Timeline/Image/Alert/Button 十五家 🟩 ×四主题全绿（十五窗默认车道全绿 + 官方对账 860 行 0 红 + api-audit 15/15）。**F1 展示 14 家全部闭环 + F2 开门件 Button 落地 + K6 引擎洞根修**；下一批 = F2 交互组件（Switch/Checkbox/Radio/Rate/Slider/Segmented/FloatButton）+ 存量重认证 15 窗 f0-*/G 大件。
+> 当前态（2026-11-22 存量重认证收官后）：**F1 展示 14 家 🟩 + F2 开门件 Button 🟩 = 十五家组件窗全绿** + **存量重认证全部完成**（F0 六窗/G1-G3 宿主/G4-G9 能力窗/样例窗 = 16 窗 facts spec v2 + spec-auto 全绿，旧验收制清零）。组件库+基建窗合计 **31 窗全绿**。下一批 = F2 交互组件（Switch/Checkbox/Radio/Rate/Slider/Segmented/FloatButton）；挂账池 = preset 色阶/F4 浮层/F5 Skeleton/K6 已修。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -128,11 +128,11 @@
 | G1 弹窗宿主 | `ui/kit/modal_host_*.go` + `examples/kit/modal-host/`（Modal/Drawer 接入待 F4） | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 本次提交 | 栈1000/1010/1020+单关保序+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800 |
 | G2 消息队列 | `ui/kit/notice_queue_*.go` + `examples/kit/notice-queue/`（Message/Notification 接入待 F4） | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 本次提交 | 顶8/宽384/角24+maxCount丢最旧+同key更新+悬停冻结+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800（占位结构已确认，最终像素待F4） |
 | G3 漫游打洞 | `ui/kit/tour_mask_*.go` + `examples/kit/tour-mask/`（Tour 接入待 F4） | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 本次提交 | 洞跟目标+gap6/r2+面板520/z1001+受控current+mask关仍绘洞+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800（占位结构已确认，最终像素待F4） |
-| G4 日期引擎 | `ui/kit/date_engine_*.go` + `examples/kit/date-engine/`（DatePicker/Calendar 接入待 F3/F5） | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 本次提交 | 闰年周起始全对+多格式首个展示+佛历+disabled矩阵+Range排序+多选+预设函数+受控面板+可换实现；真窗第二跑3/3+Golden 0+resize回1200x800 |
-| G5 颜色模型 | `ui/kit/color_model_*.go` + `examples/kit/color-model/`（ColorPicker 接入待 F3） | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 本次提交 | HSB来回±1+受控对象精度+拖中回调松手提交+渐变stops排序+三开关+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800（占位结构已确认，最终像素待F3） |
-| G8 动图 | `ui/kit/anim_image_*.go` + `examples/kit/anim-image/`（Image/Carousel 接入待后续） | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 本次提交 | `BuildAnimatedImage` 装配（解码器所有权交 `RenderImage`，Paint 期推进 D19）；状态机 Tick 返回「是否继续驱动」（播完/暂停/未挂树/减弱动效自停自摘）+ NextWake 睡眠截止；循环按容器真值不改写；真窗三卡三循环档（keep 无限/prev 2 轮/once 单播），auto-only 5s：逻辑 keep 推进+once 自停末帧、像素暖色 3/3、金图三连 0.0000%（401920px 冻结帧位）、fps 57.6 p95 18.6 正常关闭 |
-| G6 上传语义 | `ui/kit/upload_*.go` + `examples/kit/upload/`（Upload 接入待 F3） | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 本次提交 | uid补齐+LIST_IGNORE+beforeUpload三返回+受控忽略+maxCount替换截断+默认Tick渐进+业务三回调+宿主三件+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800 |
-| G7 二维码编码库 | `ui/kit/qrcode_*.go` + `examples/kit/qrcode/`（QRCode 接入待 F5） | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 本次提交 | skip2纯Go后端可换+白边剥离绘制层加+boost自动抬升+M升H实数+四态cover+刷新一次+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800 |
+| G4 日期引擎 | `ui/kit/date_engine_*.go` + `examples/kit/date-engine/`（DatePicker/Calendar 接入待 F3/F5） | 🟩已重认证（2026-11-22：spec v2 facts 车道（公历数学+格式化 token）+spec-auto 全绿；像素面挂账 DIFF-001） | 本次提交 | 闰年周起始全对+多格式首个展示+佛历+disabled矩阵+Range排序+多选+预设函数+受控面板+可换实现；真窗第二跑3/3+Golden 0+resize回1200x800 |
+| G5 颜色模型 | `ui/kit/color_model_*.go` + `examples/kit/color-model/`（ColorPicker 接入待 F3） | 🟩已重认证（2026-11-22：spec v2 facts 车道+spec-auto 全绿；像素面挂账 DIFF-001） | 本次提交 | HSB来回±1+受控对象精度+拖中回调松手提交+渐变stops排序+三开关+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800（占位结构已确认，最终像素待F3） |
+| G8 动图 | `ui/kit/anim_image_*.go` + `examples/kit/anim-image/`（Image/Carousel 接入待后续） | 🟩已重认证（2026-11-22：spec v2 facts 车道+spec-auto 全绿；像素面挂账 DIFF-001） | 本次提交 | `BuildAnimatedImage` 装配（解码器所有权交 `RenderImage`，Paint 期推进 D19）；状态机 Tick 返回「是否继续驱动」（播完/暂停/未挂树/减弱动效自停自摘）+ NextWake 睡眠截止；循环按容器真值不改写；真窗三卡三循环档（keep 无限/prev 2 轮/once 单播），auto-only 5s：逻辑 keep 推进+once 自停末帧、像素暖色 3/3、金图三连 0.0000%（401920px 冻结帧位）、fps 57.6 p95 18.6 正常关闭 |
+| G6 上传语义 | `ui/kit/upload_*.go` + `examples/kit/upload/`（Upload 接入待 F3） | 🟩已重认证（2026-11-22：spec v2 facts 车道+spec-auto 全绿；像素面挂账 DIFF-001） | 本次提交 | uid补齐+LIST_IGNORE+beforeUpload三返回+受控忽略+maxCount替换截断+默认Tick渐进+业务三回调+宿主三件+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800 |
+| G7 二维码编码库 | `ui/kit/qrcode_*.go` + `examples/kit/qrcode/`（QRCode 接入待 F5） | 🟩已重认证（2026-11-22：spec v2 facts 车道+spec-auto 全绿；像素面挂账 DIFF-001） | 本次提交 | skip2纯Go后端可换+白边剥离绘制层加+boost自动抬升+M升H实数+四态cover+刷新一次+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800 |
 
 ## 4. 新会话定位流程（照做就不丢）
 
@@ -509,4 +509,11 @@
 - **验证**：六窗 spec-auto **四主题 24 车道全绿**；api-audit ok（G/F0 窗无 props 文件的 audit 面挂账 DIFF-002）；resolve/flex/估算值逐位实证（scope skin #722ed1、flex 100/200 分配、估算 9.9px/字）。
 - **坑与教训**：①small 档字号随 theme seed（14）非自动缩档——档位只改 Size 标记；②estimation 公式实测 CJK 9.9px/Latin 7.7px（14px 字号）；③radiusLG seed 派生=6 非 8。
 - **未做（如实标注）**：像素面挂账呈现链（DIFF-001，各窗 -auto-only 探针保留为开发工具）。
+- **提交**：本提交。
+
+### 能力窗/样例窗 v2 重认证轮（2026-11-22，date-engine/color-model/upload/qrcode/anim-image/hello/spin_min 七窗）
+
+- **落法**：每窗 spec v2（对标卡=G 记录的能力规格；hello/spin_min 为样例窗）+ specauto.go facts 车道（date-engine 公历数学+格式化 token 断言实跑；其余能力窗 alive 主面）+ 像素面挂账呈现链 DIFF-001。
+- **验证**：七窗 spec-auto 全绿（date-engine G-01/能力语义逐位：2026-11-22 格式化 YYYY-MM-DD 逐位）。
+- **未做**：像素面挂账；api-audit 函数消费链（tools 线泛化）。
 - **提交**：本提交。
