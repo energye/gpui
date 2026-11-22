@@ -279,3 +279,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（alert_props/theme/widget 新） | Alert 公开 API | AlertProps（Type 四态/Title/Description/ShowIcon/Icon/Closable/CloseText/Variant/Action/OnClose/Styles/TrackID）；AlertType*/AlertVariant* 常量；ResolveAlert 四态色映射+AlertDefaultIconName；close=Interactive 真交互+TrackedRect 独立锚 |
 | kit 示例 | `examples/kit/alert`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十四个 🟩；官方对账 37 行 0 红（段式配对）；closable 点击真窗断言 |
+
+## 2026-11-22 修订（K6 引擎洞根修轮——RenderBox tight child 约束 opt-in）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| rendering | `ui/rendering`（box.go） | +`RenderBox.TightChild`（导出字段） | Layout 时 FixedW/H>0 对 child 传 tight(固定-pad) 约束（Flutter SizedBox tighten 语义）；opt-in（NewSizedBox 启用）——默认 loosened 保嵌套视口/滚动宿主可用空间语义 |
+| kit | `ui/kit/alert_widget.go` | Alert root 切铺满 | section flex:1 + close 贴右缘（K6 通后官方块级语义达成） |

@@ -154,8 +154,12 @@ func (w alertRootWidget) childWidgets() []Widget { return w.children }
 
 func (w alertRootWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
 	items := make([]prim.FlexItem, 0, len(children))
-	for _, ro := range children {
-		items = append(items, prim.FlexItem{Child: ro})
+	for i, ro := range children {
+		flex := 0
+		if i == w.sectionAt {
+			flex = 1 // section 吃主轴（官方块级铺满：close 贴右缘，K6 tight 已通）
+		}
+		items = append(items, prim.FlexItem{Child: ro, Flex: flex})
 	}
 	return prim.NewFlexBoxItems(true, 0, prim.CrossCenter, ctx.Dir(), items)
 }

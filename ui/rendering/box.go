@@ -20,6 +20,11 @@ type RenderBox struct {
 	FixedWidth, FixedHeight float64
 	// Pad is logical padding when laying out a single expanding child.
 	Pad float64
+	// TightChild forces the child to exactly the fixed size minus padding
+	// during layout (Flutter SizedBox tighten semantics). Opt-in: default
+	// boxes stay loosened so nested viewports/flex hosts keep their
+	// available-space semantics.
+	TightChild bool
 	// OnPaint optional custom paint under children.
 	OnPaint func(pc *PaintContext, size Size)
 }
@@ -65,7 +70,11 @@ func (b *RenderBox) Layout(c Constraints) Size {
 		return sz
 	}
 	pref := Size{Width: b.FixedWidth, Height: b.FixedHeight}
-	// Layout children with loosened inner constraints.
+	// Layout children with inner constraints (loosened by default). Boxes
+	// with TightChild set force the child to exactly the fixed size minus
+	// padding (Flutter RenderConstrainedBox.tighten / SizedBox semantics) —
+	// opt-in because nested viewports/flex hosts rely on the loosened max
+	// (K6: block-level fill is expressed by the tight variant, not here).
 	inner := Constraints{
 		MinWidth:  0,
 		MaxWidth:  c.MaxWidth,
@@ -82,6 +91,22 @@ func (b *RenderBox) Layout(c Constraints) Size {
 		inner.MaxHeight = c.MaxHeight - 2*b.Pad
 		if inner.MaxHeight < 0 {
 			inner.MaxHeight = 0
+		}
+	}
+	if b.TightChild {
+		if b.FixedWidth > 0 {
+			tw := b.FixedWidth - 2*b.Pad
+			if tw < 0 {
+				tw = 0
+			}
+			inner.MinWidth, inner.MaxWidth = tw, tw
+		}
+		if b.FixedHeight > 0 {
+			th := b.FixedHeight - 2*b.Pad
+			if th < 0 {
+				th = 0
+			}
+			inner.MinHeight, inner.MaxHeight = th, th
 		}
 	}
 	var maxW, maxH float64

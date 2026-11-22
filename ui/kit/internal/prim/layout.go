@@ -105,6 +105,9 @@ func AlignBox(child rendering.RenderObject, ax, ay float64) *rendering.RenderAli
 func NewSizedBox(w, h float64, child rendering.RenderObject) *rendering.RenderBox {
 	b := rendering.NewRenderBox()
 	b.FixedWidth, b.FixedHeight = w, h
+	// 官方 div 块级语义：显式尺寸盒的 child tight 到盒内区（K6——组件 root
+	// 在 fixtures 里铺满盒宽，close/贴右缘面成立）。
+	b.TightChild = true
 	if child != nil {
 		b.AddChild(child)
 	}

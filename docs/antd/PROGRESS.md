@@ -150,6 +150,7 @@
 | K3 | **colorDelta Baseline 通道回归待查**：typography 真窗审计 TY-r1「静止窗零逐帧差」skip，原因「colorDelta: region empty or out of frame」（锚区域空——疑锚 stale 或坐标换算，主题轮复证为存量非新引入：本轮只改色值、几何 token 130/130 不变）；c501fe41 提交说明已留「待查不阻塞」 |主题轮 --audit 实测 skip 明细；c501fe41 提交说明 | 断言机器线（uitest） | ⬜待查（动手修门槛：先复现定位再修） |
 | K4 | **overlay 断言采集未接线**：evalOverlay 求值器已实现（assert_v2.go:572，按 band 读 ctx.Overlays 计数），但 uitest/run.go 三处 Overlays 恒初始化为空 map——modal-host/notice-queue 栈计数口从未采集注入；F4 浮层组件（Modal/Drawer/Message/Notification/Tour）验收必用 | uitest/run.go:128/180/214 空 map 实证；DEV_MODE §6.3 原标 ❌建 半对（求值器✅/采集❌） | 断言机器线（uitest）+ G1/G2 宿主 | ⬜建（随 G1/G2 重认证或 F4 批次接线，接线前浮层用例按 SKIP 纪律记档） |
 | K5 | **ui/textinput 存量单测红 2 项（Card 轮全量回归发现，非本轮引入）**：TestBoxMatrix_SingleLineHorizontalScroll（4000 字符行末 scrollX=0 want>0）+ TestBoxResize_PropagatesToShells；`git stash` 回 HEAD 同红实证（stash 含本轮全部 tracked 改动后复跑 FAIL 不变）；本轮零改动该包（触及面 ui/kit+ui/rendering+ui/theme） | Card 轮 per-file-tests 批 2 两轮复跑均红 + HEAD 复跑红；ui/textinput 无本轮改动 | 输入线（ui/textinput） | ⬜待修（归属线另轮解决，与本轮无关故放行提交） |
+| K6 | **RenderBox FixedW 不产生 tight child 约束（引擎洞，Alert 轮二度实证）——已修（opt-in TightChild）**：根修=RenderBox.TightChild opt-in 字段（Layout 对 child 传 tight=固定尺寸-pad；Flutter RenderConstrainedBox.tighten/SizedBox 语义）。**全局 tight 不可行实证**：直改全局后 viewport/flex 嵌套 4 行为测试红（Nested 滚动 parentContent FixedH=500 内嵌 childVP 被强制 500 高、maxScroll=-100 塌）——嵌套视口/滚动宿主依赖 loosened max 的"可用空间"语义，故 opt-in。落法：NewSizedBox 启用（kit.SizedBox=官方 div 块级语义通道）；Alert root 切铺满（section flex 1+close 贴右缘 ABS=600 扫描命中 602,574 count=1）。验证：rendering 全包（4 行为红全消+2 已知抖动单跑绿）+ TightChild 单测 + 十四窗 headless/audit 全绿 + 指纹重播种 Δ=0 | Alert 探针：铺满前 close ABS=1152 溢出卡 624；铺满后 close ABS=600 贴右缘+扫描命中实证 | 渲染/布局线（ui/rendering） | 🟩 已修（opt-in 落法；全局 tight 的 viewport 语义差异另记账为已知边界） |
 
 ## 5. 轮次记录（DEV_MODE 附录模板，每轮一条追加）
 
@@ -479,4 +480,12 @@
 - **全量回归**：触及包逐文件 + 十四窗默认车道 headless 全绿 + 十四窗指纹 check 全过。
 - **坑与教训（重要）**：①**引擎洞 K6 记账**：RenderBox FixedW（SizedBox/DecoratedBox）不产生 tight child 约束——官方块级铺满 root 的 close 贴右缘语义桌面无法直接铺满（内容溢出到页宽 1152 实证），本轮组件层收缩语义等价（close 紧随内容）+close 图标 TrackedRect 独立锚（点击无 frac 猜值）；②真窗点击 y 超窗（页面 y=1262>800 视口）必须 scrollTo+视口换算（审计 scrollTo/ScrollY 链已建，探针复用同链）；③**v6 spacing 全派生自 size map**：paddingMD=sizeMD=20/paddingSM=sizeSM=12/paddingXS=sizeXS=8/compact sizeLG=16（三轮连续踩，spec 猜值必红，token 真值以 alias.ts 派生为准）；④icon_size=fontSizeIcon=fontSizeSM=12 非 16。
 - **未做（如实标注）**：banner/loop-banner（DIFF-005）；error-boundary（DIFF-004）；smooth-closed 动效（DIFF-001）；afterClose 回调（随动效）；component-token（F6）；style-class（C11）；RTL。
+- **提交**：本提交。
+
+### K6 引擎洞根修轮（2026-11-22，渲染/布局线：RenderBox tight child 约束 opt-in）
+
+- **问题（Alert 轮二度实证）**：RenderBox FixedW 对 child 恒传 loosened（Min=0）约束——官方块级组件（Alert close 贴右缘）在 widget 组合下内容溢出到页宽（close ABS=1152 vs 卡右缘 624）；Card 轮 AbsoluteBox、Alert 轮收缩语义+独立锚两次绕开。
+- **根修（对齐 Flutter 标准）**：RenderBox.TightChild opt-in 字段——Layout 时 FixedWidth/Height>0 对 child 传 tight(固定-pad) 约束（RenderConstrainedBox.tighten/SizedBox 语义）。**全局 tight 不可行实证**：直改全局后 Nested 滚动嵌套 4 行为测试红（parentContent FixedH=500 内嵌 childVP 被强制 500 高、maxScroll=-100 塌）——嵌套视口/滚动宿主依赖 loosened max 的"可用空间"语义（框架与 Flutter 的 viewport 约束体系差异是已知边界，另记账）。落法：prim.NewSizedBox 启用 TightChild（kit.SizedBox=官方 div 块级语义通道）；其它 RenderBox（直构/DecoratedBox/PadBox）保持 loosened。
+- **语义切换**：Alert root 切官方铺满（section flex:1，close 贴右缘 ABS=600，扫描命中 602,574 close_count=1 实证）。
+- **验证**：rendering 全包测试（4 个 tight 相关行为红全消+BoxesForRange/KeystrokeRatio 已知抖动单跑绿）+ TightChild 单测（loosened/tight 双断言）+ prim/kit 包绿 + 十四窗 headless/audit 全绿（布局正确性）+ 指纹重播种 Δ=0（十四窗全自动对账）+ RecordCoverage 绿。
 - **提交**：本提交。
