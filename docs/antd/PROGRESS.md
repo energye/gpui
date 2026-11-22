@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-22 Timeline 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card/Empty/Result/Statistic/Descriptions/Timeline 十二家 🟩 ×四主题全绿（十二窗默认车道全绿 + 官方对账 792 行 0 红 + api-audit 12/12）。**下一项 = F1 Image（波次顺序）**；存量重认证批次余 15 窗 f0-*/G 大件 + 14 组件。
+> 当前态（2026-11-22 Image 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card/Empty/Result/Statistic/Descriptions/Timeline/Image 十三家 🟩 ×四主题全绿（十三窗默认车道全绿 + 官方对账 798 行 0 红 + api-audit 13/13）。**下一项 = F1 Alert（波次顺序）**；存量重认证批次余 15 窗 f0-*/G 大件 + 14 组件。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -457,4 +457,15 @@
 - **全量回归**：触及包逐文件 + 十二窗默认车道 headless 全绿 + 十二窗指纹 check 全过。
 - **坑与教训**：①官方 demo h3 全中文（基本用法/交替展现/自定义时间轴点/另一侧时间轴点/等待及排序）——fixture 名以读数 card 名 verbatim 为准；②facts 面必须报实效值（mode 空=字面空，实效 start）；③compact itemPaddingBottom=8×1.25=10（compact padding=8 非 12，两主题阶梯各算各的）。
 - **未做（如实标注）**：horizontal orientation/titleSpan（DIFF-004，横向交错布局另轮）；per-item placement/position/variant（DIFF-006）；component-token（F6）；style-class（C11）；RTL。
+- **提交**：本提交。
+
+### Image v2 新组件闭环轮（2026-11-22，第十三个 🟩）
+
+- **对标卡（官方 image/style/index.ts 基础面）**：api 9+29 逐名镜像=40 表行（Preview/PreviewGroup 面族全量挂账 DIFF-003）；root 直角 inline-block；img width 100% height auto；官方 demo h3 verbatim（基本用法/容错处理/渐进加载）。
+- **实现**：image_props（SrcBuf 内存缓冲/FallbackBuf/Width/Height/Alt 接 debug 消费链/Placeholder 垫层/Styles.Radius）/image_theme（尺寸推导：显式>缓冲原始）/image_widget（RenderImage + error→fallback 链 + placeholder 垫层 Stack 层叠）。**禁图资产落法**：窗内 SrcBuf 用程序生成渐变缓冲（NewImageBuf+Data 运行时构造，无外源 URL 无文件）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡；fixtures 5 单源；API 表 40 行=官方 38 逐名+扩展。
+- **验证（全链）**：spec v2 9 用例 6 分区；四主题 headless 4/4+真窗 4/4 failed=0+指纹 4/4 Δ=0；api-audit red=0（7 implemented+33 diff——preview 全家桶面族挂账）；官方 DOM 对账 6 行 0 红 0 unmatched（root/img width 逐位）；性能 mount 5.88ms/批量 27.94ms（含缓冲生成）/首帧 warm 0.77ms/单实例 0.002ms/稳态 0 帧。
+- **全量回归**：触及包逐文件 + 十三窗默认车道 headless 全绿 + 十三窗指纹 check 全过。
+- **坑与教训**：①官方 demo h3（基本用法/容错处理/渐进加载）——渐进加载 demo 有图（placeholder 垫层在图下层，加载后被盖）；②preview 全家桶 29 API 逐名镜像后 api-audit/coverage 才过（族名合并镜像不认）；③props 空壳 C9 红必须接消费链（alt→debug name）。
+- **未做（如实标注）**：preview 全家桶（F4 Modal/浮层整面）；PreviewGroup；外源 URL（图像通道）；渐进动画；component-token（F6）；style-class（C11）；RTL。
 - **提交**：本提交。

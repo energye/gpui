@@ -1,0 +1,1972 @@
+{
+  "specVersion": 2,
+  "component": "image",
+  "behaviorPrefix": "IMG",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/image/index.zh-CN.md#api（Image/Preview/PreviewGroup 三表）",
+      "style": "components/image/style/index.ts",
+      "demos": [
+        "_semantic",
+        "basic",
+        "component-token",
+        "controlled-preview",
+        "coverPlacement",
+        "fallback",
+        "imageRender",
+        "mask",
+        "nested",
+        "placeholder",
+        "preview-group",
+        "preview-group-top-progress",
+        "preview-group-visible",
+        "preview-imgInfo",
+        "preview-mask",
+        "previewSrc",
+        "style-class",
+        "toolbarRender"
+      ],
+      "semantic": "官方 semantic root/image/cover 三节点",
+      "tests": "components/image/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "src",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "图片地址",
+      "kit": "ImageProps.SrcBuf"
+    },
+    {
+      "name": "fallback",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "加载失败占位",
+      "kit": "ImageProps.FallbackBuf"
+    },
+    {
+      "name": "width",
+      "type": "string | number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "宽",
+      "kit": "ImageProps.Width"
+    },
+    {
+      "name": "height",
+      "type": "string | number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "高",
+      "kit": "ImageProps.Height"
+    },
+    {
+      "name": "alt",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义名",
+      "kit": "ImageProps.Alt"
+    },
+    {
+      "name": "placeholder",
+      "type": "PlaceholderType",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "加载占位",
+      "kit": "ImageProps.Placeholder"
+    },
+    {
+      "name": "preview",
+      "type": "boolean | PreviewType",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "预览",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<SemanticDOM,string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义类名",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "styles",
+      "type": "Record<SemanticDOM,CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义样式",
+      "kit": "ImageProps.Styles"
+    },
+    {
+      "name": "onError",
+      "type": "(event)=>void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "失败回调",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "Preview 面族",
+      "type": "PreviewConfig 等",
+      "default": "-",
+      "table": "Preview",
+      "parent": "",
+      "desc": "预览浮层全量面",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "PreviewGroup 面族",
+      "type": "PreviewGroupType",
+      "default": "-",
+      "table": "PreviewGroup",
+      "parent": "",
+      "desc": "预览分组",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "actionsRender",
+      "type": "(originalNode, info)=>ReactNode",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "closeIcon",
+      "type": "React.ReactNode",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "cover",
+      "type": "React.ReactNode | CoverConfig",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "current",
+      "type": "number",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "destroyOnClose",
+      "type": "boolean",
+      "default": "false",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "focusTrap",
+      "type": "boolean",
+      "default": "true",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "forceRender",
+      "type": "boolean",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "getContainer",
+      "type": "string | HTMLElement | (()=>HTMLElement)",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "imageRender",
+      "type": "(originalNode, info)=>ReactNode",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "items",
+      "type": "string[] | {src,...}[]",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "mask",
+      "type": "boolean | {enabled,blur}",
+      "default": "true",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "maskClassName",
+      "type": "string",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "maxScale",
+      "type": "number",
+      "default": "50",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "minScale",
+      "type": "number",
+      "default": "1",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "movable",
+      "type": "boolean",
+      "default": "true",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onChange",
+      "type": "(current, prevCurrent)=>void",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(visible)=>void",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onTransform",
+      "type": "{transform}",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onVisibleChange",
+      "type": "(visible, prevVisible, info)=>void",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "percent",
+      "type": "number",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "progress",
+      "type": "boolean | ImageProgressConfig",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "render",
+      "type": "(progress, percent)=>ReactNode",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "rootClassName",
+      "type": "string",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "scaleStep",
+      "type": "number",
+      "default": "0.5",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "toolbarRender",
+      "type": "(originalNode, info)=>ReactNode",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "visible",
+      "type": "boolean",
+      "default": "-",
+      "table": "Preview/PreviewGroup",
+      "parent": "",
+      "desc": "预览浮层面（F4 挂账）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "countRender",
+      "type": "(current, total)=>ReactNode",
+      "default": "-",
+      "table": "PreviewGroup",
+      "parent": "",
+      "desc": "计数渲染",
+      "kit": "diff:DIFF-003"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "image",
+    "cover"
+  ],
+  "selectors": [
+    {
+      "selector": "${token.componentCls}-preview-fade",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transition",
+          "value": "`opacity ${motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-preview-fade-appear",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-preview-fade-appear ${token.componentCls}-preview-body",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'scale(0)'"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-preview-fade-appear-active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-preview-fade-appear-active ${token.componentCls}-preview-body",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'scale(1)'"
+        },
+        {
+          "key": "transition",
+          "value": "`transform ${motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-preview-fade-enter",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-preview-fade-enter ${token.componentCls}-preview-body",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'scale(0)'"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-preview-fade-enter-active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-preview-fade-enter-active ${token.componentCls}-preview-body",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'scale(1)'"
+        },
+        {
+          "key": "transition",
+          "value": "`transform ${motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-preview-fade-leave",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-preview-fade-leave-active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-preview-fade-leave-active ${token.componentCls}-preview-body",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'scale(0)'"
+        },
+        {
+          "key": "transition",
+          "value": "`transform ${motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        }
+      ],
+      "includes": [
+        "genFocusStyle(token)"
+      ]
+    },
+    {
+      "selector": ".ant-image .ant-image-cover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "inset",
+          "value": "0"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'center'"
+        },
+        {
+          "key": "color",
+          "value": "colorTextLightSolid"
+        },
+        {
+          "key": "background",
+          "value": "new FastColor('#000').setA(0.3).toRgbString()"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "opacity",
+          "value": "0"
+        },
+        {
+          "key": "transition",
+          "value": "`opacity ${motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image .ant-image-cover-bottom",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "inset",
+          "value": "'auto 0 0 0'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image .ant-image-cover-top",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "inset",
+          "value": "'0 0 auto 0'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image .ant-image-img",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "height",
+          "value": "'auto'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'middle'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image .ant-image-img-placeholder",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token.colorBgContainerDisabled"
+        },
+        {
+          "key": "backgroundImage",
+          "value": "\"url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTQuNSAyLjVoLTEzQS41LjUgMCAwIDAgMSAzdjEwYS41LjUgMCAwIDAgLjUuNWgxM2EuNS41IDAgMCAwIC41LS41VjNhLjUuNSAwIDAgMC0uNS0uNXpNNS4yODEgNC43NWExIDEgMCAwIDEgMCAyIDEgMSAwIDAgMSAwLTJ6bTguMDMgNi44M2EuMTI3LjEyNyAwIDAgMS0uMDgxLjAzSDIuNzY5YS4xMjUuMTI1IDAgMCAxLS4wOTYtLjIwN2wyLjY2MS0zLjE1NmEuMTI2LjEyNiAwIDAgMSAuMTc3LS4wMTZsLjAxNi4wMTZMNy4wOCAxMC4wOWwyLjQ3LTIuOTNhLjEyNi4xMjYgMCAwIDEgLjE3Ny0uMDE2bC4wMTUuMDE2IDMuNTg4IDQuMjQ0YS4xMjcuMTI3IDAgMCAxLS4wMi4xNzV6IiBmaWxsPSIjOEM4QzhDIiBmaWxsLXJ1bGU9Im5vbnplcm8iLz48L3N2Zz4=')\""
+        },
+        {
+          "key": "backgroundRepeat",
+          "value": "'no-repeat'"
+        },
+        {
+          "key": "backgroundPosition",
+          "value": "'center center'"
+        },
+        {
+          "key": "backgroundSize",
+          "value": "'30%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image .ant-image-placeholder",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "genBoxStyle()"
+      ]
+    },
+    {
+      "selector": ".ant-image-preview",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "inset",
+          "value": "0"
+        },
+        {
+          "key": "position",
+          "value": "'fixed'"
+        },
+        {
+          "key": "userSelect",
+          "value": "'none'"
+        },
+        {
+          "key": "zIndex",
+          "value": "zIndexPopup"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-actions",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "gap",
+          "value": "paddingSM"
+        },
+        {
+          "key": "padding",
+          "value": "`0 ${unit(paddingLG)}`"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "operationBg.toRgbString()"
+        },
+        {
+          "key": "borderRadius",
+          "value": "100"
+        },
+        {
+          "key": "fontSize",
+          "value": "previewOperationSize"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-actions-action",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "'inherit'"
+        },
+        {
+          "key": "background",
+          "value": "'transparent'"
+        },
+        {
+          "key": "border",
+          "value": "0"
+        },
+        {
+          "key": "font",
+          "value": "'inherit'"
+        },
+        {
+          "key": "padding",
+          "value": "paddingSM"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${motionDurationSlow}`"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "&:focus-visible",
+          "value": "genFocusOutline(token)"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-actions-action-disabled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "previewOperationColorDisabled"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-actions-action:not(${token.componentCls}-preview-actions-action-disabled):hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "previewOperationHoverColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-body",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "pointer-events",
+          "value": "'none'"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'center'"
+        }
+      ],
+      "includes": [
+        "genBoxStyle()"
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-body > *",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "pointerEvents",
+          "value": "'auto'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-footer",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "bottom",
+          "value": "marginXL"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "color",
+          "value": "token.previewOperationColor"
+        },
+        {
+          "key": "transform",
+          "value": "'translateX(-50%)'"
+        },
+        {
+          "key": "gap",
+          "value": "margin"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-footer left",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "_skip_check_",
+          "value": "true"
+        },
+        {
+          "key": "value",
+          "value": "'50%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-img",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "maxWidth",
+          "value": "'100%'"
+        },
+        {
+          "key": "maxHeight",
+          "value": "'70%'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'middle'"
+        },
+        {
+          "key": "transform",
+          "value": "'scale3d(1, 1, 1)'"
+        },
+        {
+          "key": "transition",
+          "value": "`transform ${motionDurationSlow} ${motionEaseOut} 0s`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-mask",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "inset",
+          "value": "0"
+        },
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "background",
+          "value": "colorBgMask"
+        },
+        {
+          "key": "backdropFilter",
+          "value": "'blur(0px)'"
+        },
+        {
+          "key": "transition",
+          "value": "`backdrop-filter ${motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-mask.ant-image-preview-mask-blur",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backdropFilter",
+          "value": "'blur(4px)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-mask.ant-image-preview-mask-hidden",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-switch",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "top",
+          "value": "'50%'"
+        },
+        {
+          "key": "transform",
+          "value": "`translateY(-50%)`"
+        }
+      ],
+      "includes": [
+        "singleBtn"
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-switch-disabled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "previewOperationColorDisabled"
+        },
+        {
+          "key": "background",
+          "value": "'transparent'"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-switch-disabled:active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "previewOperationColorDisabled"
+        },
+        {
+          "key": "background",
+          "value": "'transparent'"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-switch-disabled:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "previewOperationColorDisabled"
+        },
+        {
+          "key": "background",
+          "value": "'transparent'"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-switch-next",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineEnd",
+          "value": "marginSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-switch-prev",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineStart",
+          "value": "marginSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview-movable ${token.componentCls}-preview-img",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "cursor",
+          "value": "'grab'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview-moving ${token.componentCls}-preview-img",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "cursor",
+          "value": "'grabbing'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-progress-wrapper",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "'inherit'"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.colorBgBase"
+        },
+        {
+          "key": "backdropFilter",
+          "value": "'blur(8px)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-progress-wrapper .ant-image-progress-content",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "'50%'"
+        },
+        {
+          "key": "left",
+          "value": "0"
+        },
+        {
+          "key": "transform",
+          "value": "'translateY(-50%)'"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "paddingInline",
+          "value": "token.paddingLG"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextSecondary"
+        },
+        {
+          "key": "zIndex",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-progress-wrapper .ant-image-progress-indicator",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginTop",
+          "value": "token.marginXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-progress-wrapper .ant-image-progress-ink-1",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "`radial-gradient(ellipse 65% 55% at 25% 30%, rgba(100, 180, 255, 0.98) 0%, transparent 55%)`"
+        },
+        {
+          "key": "animationName",
+          "value": "inkFlow1"
+        },
+        {
+          "key": "animationDuration",
+          "value": "progressAnimationDuration"
+        },
+        {
+          "key": "filter",
+          "value": "'blur(40px)'"
+        }
+      ],
+      "includes": [
+        "inkBaseStyle"
+      ]
+    },
+    {
+      "selector": ".ant-image-progress-wrapper .ant-image-progress-ink-1::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        },
+        {
+          "key": "background",
+          "value": "`radial-gradient(ellipse 55% 50% at 50% 70%, rgba(100, 220, 220, 0.9) 0%, transparent 45%)`"
+        },
+        {
+          "key": "animationName",
+          "value": "inkFlow3"
+        },
+        {
+          "key": "animationDuration",
+          "value": "`calc(${progressAnimationDuration} + 0.5s)`"
+        },
+        {
+          "key": "animationDelay",
+          "value": "'-2s'"
+        },
+        {
+          "key": "filter",
+          "value": "'blur(38px)'"
+        }
+      ],
+      "includes": [
+        "inkBaseStyle"
+      ]
+    },
+    {
+      "selector": ".ant-image-progress-wrapper .ant-image-progress-ink-1::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        },
+        {
+          "key": "background",
+          "value": "`radial-gradient(ellipse 60% 65% at 75% 45%, rgba(180, 140, 255, 0.95) 0%, transparent 50%)`"
+        },
+        {
+          "key": "animationName",
+          "value": "inkFlow2"
+        },
+        {
+          "key": "animationDuration",
+          "value": "`calc(${progressAnimationDuration} + 2s)`"
+        },
+        {
+          "key": "animationDelay",
+          "value": "'-1s'"
+        },
+        {
+          "key": "filter",
+          "value": "'blur(45px)'"
+        }
+      ],
+      "includes": [
+        "inkBaseStyle"
+      ]
+    },
+    {
+      "selector": ".ant-image-progress-wrapper .ant-image-progress-ink-2",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "`radial-gradient(ellipse 45% 40% at 60% 20%, rgba(255, 150, 200, 0.88) 0%, transparent 45%)`"
+        },
+        {
+          "key": "animationName",
+          "value": "inkFlow3"
+        },
+        {
+          "key": "animationDuration",
+          "value": "`calc(${progressAnimationDuration} + 1.5s)`"
+        },
+        {
+          "key": "animationDelay",
+          "value": "'-3s'"
+        },
+        {
+          "key": "filter",
+          "value": "'blur(42px)'"
+        }
+      ],
+      "includes": [
+        "inkBaseStyle"
+      ]
+    },
+    {
+      "selector": ".ant-image-progress-wrapper .ant-image-progress-ink-2::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        },
+        {
+          "key": "background",
+          "value": "`radial-gradient(ellipse 50% 55% at 20% 75%, rgba(160, 190, 255, 0.88) 0%, transparent 50%)`"
+        },
+        {
+          "key": "animationName",
+          "value": "inkFlow1"
+        },
+        {
+          "key": "animationDuration",
+          "value": "`calc(${progressAnimationDuration} + 2.5s)`"
+        },
+        {
+          "key": "animationDelay",
+          "value": "'-2.5s'"
+        },
+        {
+          "key": "filter",
+          "value": "'blur(35px)'"
+        }
+      ],
+      "includes": [
+        "inkBaseStyle"
+      ]
+    },
+    {
+      "selector": ".ant-image-progress-wrapper .ant-image-progress-rail",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "height",
+          "value": "6"
+        },
+        {
+          "key": "marginTop",
+          "value": "token.marginSM"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "'rgba(255, 255, 255, 0.5)'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusXS"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "backdropFilter",
+          "value": "'blur(4px)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-progress-wrapper .ant-image-progress-rail::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        },
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "height",
+          "value": "'100%'"
+        },
+        {
+          "key": "width",
+          "value": "'var(--progress-percent, 0%)'"
+        },
+        {
+          "key": "background",
+          "value": "'linear-gradient(90deg, rgba(120, 170, 255, 0.85) 0%, rgba(160, 150, 245, 0.85) 40%, rgba(130, 200, 220, 0.85) 60%, rgba(120, 170, 255, 0.85) 100%)'"
+        },
+        {
+          "key": "backgroundSize",
+          "value": "'200% 100%'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusXS / 2"
+        },
+        {
+          "key": "transition",
+          "value": "`width ${motionDurationMid} ease`"
+        },
+        {
+          "key": "animationName",
+          "value": "progressActive"
+        },
+        {
+          "key": "animationDuration",
+          "value": "progressAnimationDuration"
+        },
+        {
+          "key": "animationTimingFunction",
+          "value": "'linear'"
+        },
+        {
+          "key": "animationIterationCount",
+          "value": "'infinite'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image:focus-visible .ant-image-cover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image:hover .ant-image-cover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-image-preview ${token.componentCls}-preview-close",
+      "file": "index.ts",
+      "line": 3,
+      "css": [
+        {
+          "key": "top",
+          "value": "marginSM"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "marginSM"
+        }
+      ],
+      "includes": [
+        "singleBtn"
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "zIndexPopup",
+      "type": "number",
+      "desc": "z-index of preview popup",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "previewOperationSize",
+      "type": "number",
+      "desc": "Size of preview operation icon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "previewOperationColor",
+      "type": "string",
+      "desc": "Color of preview operation icon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "previewOperationHoverColor",
+      "type": "string",
+      "desc": "Color of hovered preview operation icon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "previewOperationColorDisabled",
+      "type": "string",
+      "desc": "Disabled color of preview operation icon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "progressAnimationDuration",
+      "type": "string",
+      "desc": "Base duration of loading animation",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "previewCls",
+      "type": "string",
+      "desc": "Preview class name",
+      "src": "ImageToken"
+    },
+    {
+      "name": "imagePreviewSwitchSize",
+      "type": "number",
+      "desc": "Size of preview switch button",
+      "src": "ImageToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "基础面",
+      "value": "root 直角 inline-block；img width 100% height auto"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [
+    "genImageStyle",
+    "genPreviewMotion"
+  ],
+  "tests": [
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "image test",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "placeholder test",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "image",
+      "assert": "alt 语义名；静态图片无交互面（preview 挂账）"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "图片内容",
+      "official": "外网 URL 位图",
+      "kit": "SrcBuf 内存缓冲（程序生成图案演示）——禁图资产纪律，外源 URL 走图像通道后回填",
+      "why": "平台纪律"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "classNames/外源 URL",
+      "official": "语义类名钩子+URL src",
+      "kit": "C11 不入面；URL→SrcBuf 类型化等价",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "preview 全家桶（Preview/PreviewGroup/onError 回调/浮层蒙层缩放旋转）",
+      "official": "Modal 浮层交互",
+      "kit": "待 F4 Modal/浮层（C12 挂账整面回填）",
+      "why": "依赖未建"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "渐进加载动画",
+      "official": "低清→高清渐变",
+      "kit": "placeholder 垫层面已建；渐进动画挂账",
+      "why": "能力增量"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "src(有/无)×fallback×placeholder×尺寸覆盖×radius×theme(4)",
+    "geometry": {
+      "root": "直角 inline-block（styles.Radius 覆盖）",
+      "size": "width/height 显式或缓冲原始尺寸"
+    },
+    "interactionRules": "静态图片无交互面（preview 挂账 F4）",
+    "demoCoverage": "3/18 official 非 debug（preview 系 8 demo F4 挂账；component-token F6；style-class C11；_semantic 工具；imageRender/nested/toolbarRender/coverPlacement 随 preview 面）",
+    "fixtures": "5 image 见 main.go imageFixtures（单源，漂移守卫；缓冲程序生成）",
+    "gaps": [
+      "外源 URL",
+      "preview 全家桶 F4",
+      "PreviewGroup",
+      "渐进动画",
+      "component-token F6",
+      "style-class C11",
+      "RTL"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": {
+        "mount_全页": "avg 5.88ms ✓（≤50ms；5 fixtures+API 表）",
+        "mount_100实例": "avg 27.94ms ✓（亚线性；含 100 张 200×135 缓冲生成+纹理化）",
+        "首帧paint": "warm avg 0.77ms ✓（≤50ms；cold 227ms 为进程字体冷加载，组件外）",
+        "组件失效重绘": "单实例上界 avg 0.002ms ✓（≤16ms；位图 blit 面）",
+        "稳态帧": "静态 retained 0 帧 ✓（G-12 双车道）"
+      }
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本用法",
+        "容错处理",
+        "渐进加载",
+        "自定义尺寸",
+        "功能 API 表"
+      ],
+      "apiRows": 40,
+      "minElements": 5
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "img",
+                "min": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本用法",
+        "cases": [
+          {
+            "name": "I-b1 尺寸/alt 面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:img#0.w",
+                "expect": 200
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:img#0.h",
+                "expect": 135
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:img#0.radius",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:img#0.has_image",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:img#0.alt",
+                "expect": "basic"
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "img#0",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:img#0.w",
+                "expect": 200
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:img#0.h",
+                "expect": 135
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "容错处理",
+        "cases": [
+          {
+            "name": "I-f1 fallback 链",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:img#1.has_image",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:img#1.w",
+                "expect": 200
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:img#1.h",
+                "expect": 135
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "渐进加载",
+        "cases": [
+          {
+            "name": "I-p1 placeholder 垫层",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:img#2.has_image",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义尺寸",
+        "cases": [
+          {
+            "name": "I-c1 显式尺寸/radius",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:img#3.w",
+                "expect": 100
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:img#3.h",
+                "expect": 75
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:img#4.radius",
+                "expect": 8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "preview 系 8 demo F4 挂账（DIFF-003）",
+      "component-token F6",
+      "style-class C11",
+      "_semantic 工具不入窗",
+      "imageRender/nested/toolbarRender/coverPlacement 随 preview 面",
+      "G-06 装饰不进 Tab",
+      "G-16 resize 独立轮"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/image_props.go",
+      "ui/kit/image_theme.go",
+      "ui/kit/image_widget.go"
+    ],
+    "window": "image",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/image/testdata/spec_golden/image_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件）"
+  },
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx"
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx"
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx"
+    },
+    {
+      "id": "controlled-preview",
+      "file": "demo/controlled-preview.tsx"
+    },
+    {
+      "id": "coverPlacement",
+      "file": "demo/coverPlacement.tsx"
+    },
+    {
+      "id": "fallback",
+      "file": "demo/fallback.tsx"
+    },
+    {
+      "id": "imageRender",
+      "file": "demo/imageRender.tsx"
+    },
+    {
+      "id": "mask",
+      "file": "demo/mask.tsx"
+    },
+    {
+      "id": "nested",
+      "file": "demo/nested.tsx"
+    },
+    {
+      "id": "placeholder",
+      "file": "demo/placeholder.tsx"
+    },
+    {
+      "id": "preview-group",
+      "file": "demo/preview-group.tsx"
+    },
+    {
+      "id": "preview-group-top-progress",
+      "file": "demo/preview-group-top-progress.tsx"
+    },
+    {
+      "id": "preview-group-visible",
+      "file": "demo/preview-group-visible.tsx"
+    },
+    {
+      "id": "preview-imgInfo",
+      "file": "demo/preview-imgInfo.tsx"
+    },
+    {
+      "id": "preview-mask",
+      "file": "demo/preview-mask.tsx"
+    },
+    {
+      "id": "previewSrc",
+      "file": "demo/previewSrc.tsx"
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx"
+    },
+    {
+      "id": "toolbarRender",
+      "file": "demo/toolbarRender.tsx"
+    }
+  ]
+}

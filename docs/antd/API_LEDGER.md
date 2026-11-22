@@ -265,3 +265,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（timeline_props/theme/widget 新） | Timeline 公开 API | TimelineProps（Mode 三态/Pending/PendingDot/Reverse/Items）；TimelineItem（Color 四态/Content/ContentWidget/Dot 图标名/Label/Loading）；ResolveTimeline+TimelineItemColor；head 列 Column flex（dot 固定+rail 吃满行高=官方 tail 语义） |
 | kit 示例 | `examples/kit/timeline`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十二个 🟩；官方对账 10 行 0 红 0 unmatched |
+
+## 2026-11-22 修订（Image v2 新组件闭环轮——第十三个 🟩）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（image_props/theme/widget 新） | Image 公开 API | ImageProps（SrcBuf 内存缓冲/FallbackBuf/Width/Height/Alt→debug 消费/Placeholder 垫层/Preview 面挂账/Styles.Radius）；ResolveImage 尺寸推导；RenderImage 节点+error→fallback 链 |
+| kit 示例 | `examples/kit/image`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十三个 🟩；官方对账 6 行 0 红 0 unmatched；缓冲程序生成（禁图资产落法） |
