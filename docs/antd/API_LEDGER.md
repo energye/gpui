@@ -287,6 +287,13 @@
 | rendering | `ui/rendering`（box.go） | +`RenderBox.TightChild`（导出字段） | Layout 时 FixedW/H>0 对 child 传 tight(固定-pad) 约束（Flutter SizedBox tighten 语义）；opt-in（NewSizedBox 启用）——默认 loosened 保嵌套视口/滚动宿主可用空间语义 |
 | kit | `ui/kit/alert_widget.go` | Alert root 切铺满 | section flex:1 + close 贴右缘（K6 通后官方块级语义达成） |
 
+## 2026-11-22 修订（Switch v2 新组件闭环轮——第十七个 🟩，F2 第二件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（switch_props/theme/render/state 新） | Switch 公开 API | SwitchProps（Checked/CheckedSet 三态受控+value 别名合并/DefaultChecked 三态+defaultValue 别名合并/CheckedChildren/UncheckedChildren 文本等价/Disabled/Loading mergedDisabled/Size medium+small（legacy default 同 medium）/OnChange/OnClick/Styles.TrackBg/TrackID）；SwitchSize* 常量；ResolveSwitch 官方 prepareComponentToken verbatim（trackHeight=fontSize×lineHeight、padding=2 固定、innerMin/Max=handle/2 与 handle+padding×3）+MeasureSwitchTrackWidth 单一来源；SwitchInstance 实例模式（region 五态机+状态解析油漆：轨道四态底/把手位/按压 -30% 拉伸/文字摆位活移零重建；loading 把手 spinner 静态油漆） |
+| kit 示例 | `examples/kit/switch`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十七个 🟩；官方对账 42 行 0 红 0 unmatched（medium loading 图标根字号 14/small 9 DOM 实证）；样式类 demo antd-style 不可 bundle（Empty 轮同坑）走 demo 子集提取 |
+
 ## 2026-11-22 修订（Button v2 新组件闭环轮——第十五个 🟩，F2 开门件）
 
 | 域 | 包 | 新增/变更 | 说明 |
