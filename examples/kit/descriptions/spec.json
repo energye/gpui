@@ -1,0 +1,1407 @@
+{
+  "specVersion": 2,
+  "component": "descriptions",
+  "behaviorPrefix": "DESC",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/descriptions/index.zh-CN.md#api（Descriptions/DescriptionsItem 两表）",
+      "style": "components/descriptions/style/index.ts",
+      "demos": [
+        "_semantic",
+        "basic",
+        "block",
+        "border",
+        "component-token",
+        "jsx",
+        "padding",
+        "responsive",
+        "size",
+        "style",
+        "style-class",
+        "text",
+        "vertical",
+        "vertical-border"
+      ],
+      "semantic": "官方 semantic root/header/title/extra/label/content 六节点",
+      "tests": "components/descriptions/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "边框网格",
+      "kit": "DescriptionsProps.Bordered"
+    },
+    {
+      "name": "colon",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "label 冒号（bordered 恒无）",
+      "kit": "DescriptionsProps.Colon/ColonSet"
+    },
+    {
+      "name": "column",
+      "type": "number | Record<Breakpoint,number>",
+      "default": "3",
+      "table": "API",
+      "parent": "",
+      "desc": "每行列数",
+      "kit": "DescriptionsProps.Column"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "操作区",
+      "kit": "DescriptionsProps.Extra"
+    },
+    {
+      "name": "items",
+      "type": "DescriptionsItem[]",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "描述项",
+      "kit": "DescriptionsProps.Items"
+    },
+    {
+      "name": "layout",
+      "type": "horizontal | vertical",
+      "default": "horizontal",
+      "table": "API",
+      "parent": "",
+      "desc": "布局",
+      "kit": "DescriptionsProps.Layout"
+    },
+    {
+      "name": "size",
+      "type": "large | medium | small",
+      "default": "large",
+      "table": "API",
+      "parent": "",
+      "desc": "尺寸",
+      "kit": "DescriptionsProps.Size"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "标题",
+      "kit": "DescriptionsProps.Title"
+    },
+    {
+      "name": "labelStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "label 样式",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "contentStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "内容样式",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<SemanticDOM,string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义类名",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "styles",
+      "type": "Record<SemanticDOM,CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义样式",
+      "kit": "DescriptionsProps.Styles"
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "DescriptionsItem",
+      "parent": "",
+      "desc": "标签",
+      "kit": "DescriptionsItem.Label"
+    },
+    {
+      "name": "items[].children",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "DescriptionsItem",
+      "parent": "",
+      "desc": "内容",
+      "kit": "DescriptionsItem.Content/ContentWidget"
+    },
+    {
+      "name": "span",
+      "type": "number | filled",
+      "default": "1",
+      "table": "DescriptionsItem",
+      "parent": "",
+      "desc": "占列数",
+      "kit": "DescriptionsItem.Span"
+    },
+    {
+      "name": "items[].labelStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "DescriptionsItem",
+      "parent": "",
+      "desc": "label 样式",
+      "kit": "diff:DIFF-005"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "header",
+    "title",
+    "extra",
+    "label",
+    "content"
+  ],
+  "selectors": [
+    {
+      "selector": ".ant-descriptions",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "resetComponent(token)",
+        "genBorderedStyle(token)"
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-extra",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "'auto'"
+        },
+        {
+          "key": "color",
+          "value": "extraColor"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-header",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "marginBottom",
+          "value": "titleMarginBottom"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-item",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBottom",
+          "value": "0"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'top'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-item-container",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-item-container .ant-descriptions-item-content",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'baseline'"
+        },
+        {
+          "key": "minWidth",
+          "value": "'1em'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-item-container .ant-descriptions-item-label",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'baseline'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-item-content",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'table-cell'"
+        },
+        {
+          "key": "flex",
+          "value": "1"
+        },
+        {
+          "key": "color",
+          "value": "token.contentColor"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        },
+        {
+          "key": "lineHeight",
+          "value": "token.lineHeight"
+        },
+        {
+          "key": "wordBreak",
+          "value": "'break-word'"
+        },
+        {
+          "key": "overflowWrap",
+          "value": "'break-word'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-item-label",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.labelColor"
+        },
+        {
+          "key": "fontWeight",
+          "value": "'normal'"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        },
+        {
+          "key": "lineHeight",
+          "value": "token.lineHeight"
+        },
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-item-label.ant-descriptions-item-no-colon::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-item-label::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "content",
+          "value": "'\":\"'"
+        },
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "top",
+          "value": "-0.5"
+        },
+        {
+          "key": "marginInline",
+          "value": "`${unit(colonMarginLeft)} ${unit(colonMarginRight)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-item-no-label::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "margin",
+          "value": "0"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-row > td",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBottom",
+          "value": "itemPaddingBottom"
+        },
+        {
+          "key": "paddingInlineEnd",
+          "value": "itemPaddingEnd"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-row > td:last-child",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingInlineEnd",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-row > th",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBottom",
+          "value": "itemPaddingBottom"
+        },
+        {
+          "key": "paddingInlineEnd",
+          "value": "itemPaddingEnd"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-row > th:last-child",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingInlineEnd",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-row:last-child",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderBottom",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-row:last-child > td",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBottom",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-row:last-child > th",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBottom",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-title",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'auto'"
+        },
+        {
+          "key": "color",
+          "value": "token.titleColor"
+        },
+        {
+          "key": "fontWeight",
+          "value": "token.fontWeightStrong"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSizeLG"
+        },
+        {
+          "key": "lineHeight",
+          "value": "token.lineHeightLG"
+        }
+      ],
+      "includes": [
+        "textEllipsis"
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-view table",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minWidth",
+          "value": "'100%'"
+        },
+        {
+          "key": "tableLayout",
+          "value": "'fixed'"
+        },
+        {
+          "key": "borderCollapse",
+          "value": "'collapse'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-bordered > .ant-descriptions-view",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "border",
+          "value": "`${unit(token.lineWidth)} ${token.lineType} ${token.colorSplit}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-bordered > .ant-descriptions-view .ant-descriptions-row",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderBottom",
+          "value": "`${unit(token.lineWidth)} ${token.lineType} ${token.colorSplit}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-bordered > .ant-descriptions-view .ant-descriptions-row > .ant-descriptions-item-label",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextSecondary"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "labelBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-bordered > .ant-descriptions-view .ant-descriptions-row > .ant-descriptions-item-label, > .ant-descriptions-item-content",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(token.padding)} ${unit(token.paddingLG)}`"
+        },
+        {
+          "key": "borderInlineEnd",
+          "value": "`${unit(token.lineWidth)} ${token.lineType} ${token.colorSplit}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-bordered > .ant-descriptions-view .ant-descriptions-row > .ant-descriptions-item-label, > .ant-descriptions-item-content:last-child",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderInlineEnd",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-bordered > .ant-descriptions-view .ant-descriptions-row > .ant-descriptions-item-label::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-bordered > .ant-descriptions-view .ant-descriptions-row:first-child > td:first-child",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartStartRadius",
+          "value": "token.borderRadiusLG"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-bordered > .ant-descriptions-view .ant-descriptions-row:first-child > th:first-child",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartStartRadius",
+          "value": "token.borderRadiusLG"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-bordered > .ant-descriptions-view .ant-descriptions-row:last-child",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderBottom",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-bordered > .ant-descriptions-view .ant-descriptions-row:last-child > td:first-child",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderEndStartRadius",
+          "value": "token.borderRadiusLG"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-bordered > .ant-descriptions-view .ant-descriptions-row:last-child > th:first-child",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderEndStartRadius",
+          "value": "token.borderRadiusLG"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-bordered > .ant-descriptions-view > table",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "tableLayout",
+          "value": "'auto'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-bordered.ant-descriptions-medium .ant-descriptions-row > .ant-descriptions-item-label, > .ant-descriptions-item-content",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(token.paddingSM)} ${unit(token.paddingLG)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-bordered.ant-descriptions-small .ant-descriptions-row > .ant-descriptions-item-label, > .ant-descriptions-item-content",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(token.paddingXS)} ${unit(token.padding)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-medium .ant-descriptions-row > td",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBottom",
+          "value": "token.paddingSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-medium .ant-descriptions-row > th",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBottom",
+          "value": "token.paddingSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-small .ant-descriptions-row > td",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBottom",
+          "value": "token.paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions-small .ant-descriptions-row > th",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBottom",
+          "value": "token.paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-descriptions .ant-descriptions-view",
+      "file": "index.ts",
+      "line": 6,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusLG"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "labelBg",
+      "type": "string",
+      "desc": "Background color of label",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "labelColor",
+      "type": "string",
+      "desc": "Text color of label",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "titleColor",
+      "type": "string",
+      "desc": "Text color of title",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "titleMarginBottom",
+      "type": "number",
+      "desc": "Bottom margin of title",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemPaddingBottom",
+      "type": "number",
+      "desc": "Bottom padding of item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemPaddingEnd",
+      "type": "number",
+      "desc": "End padding of item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colonMarginRight",
+      "type": "number",
+      "desc": "Right margin of colon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colonMarginLeft",
+      "type": "number",
+      "desc": "Left margin of colon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "contentColor",
+      "type": "string",
+      "desc": "Text color of content",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "extraColor",
+      "type": "string",
+      "desc": "Text color of extra area",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "labelBg",
+      "value": "colorFillAlter"
+    },
+    {
+      "key": "labelColor",
+      "value": "colorTextTertiary"
+    },
+    {
+      "key": "titleColor",
+      "value": "colorText"
+    },
+    {
+      "key": "contentColor",
+      "value": "colorText"
+    },
+    {
+      "key": "extraColor",
+      "value": "colorText"
+    },
+    {
+      "key": "titleMarginBottom",
+      "value": "fontSizeSM 12×lineHeightSM 1.6667=20"
+    },
+    {
+      "key": "itemPaddingBottom",
+      "value": "padding=16（medium paddingSM/small paddingXS）"
+    },
+    {
+      "key": "itemPaddingEnd",
+      "value": "padding=16"
+    },
+    {
+      "key": "colonMarginRight",
+      "value": "marginXS=8"
+    },
+    {
+      "key": "colonMarginLeft",
+      "value": "marginXXS/2=2"
+    },
+    {
+      "key": "bordered cell padding",
+      "value": "padding/paddingLG=16/24（medium 12/24 small 8/16）"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [
+    "genBorderedStyle",
+    "genDescriptionStyles"
+  ],
+  "tests": [
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render correct colon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render bordered descriptions",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render vertical descriptions",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "descriptions",
+      "assert": "静态描述列表无交互区；label/content 真字挂 face"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "table fixed 布局",
+      "official": "HTML table tableLayout fixed",
+      "kit": "等分 flex 行（span 占 flex 份）——像素等价",
+      "why": "桌面布局等价"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "classNames",
+      "official": "语义 CSS 类名钩子",
+      "kit": "不入面（C11 裁决）",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "span=filled/ScreenSize",
+      "official": "跨全部剩余列",
+      "kit": "span 数值面已建；filled 挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "responsive 断点列数",
+      "official": "column Record<Breakpoint>",
+      "kit": "桌面固定列（断点系统挂账同 Avatar DIFF-007）",
+      "why": "断点未建"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "labelStyle/contentStyle 剩余 CSS 面",
+      "official": "任意 CSSProperties",
+      "kit": "类型化最小面（LabelBg/ContentBg/LabelColor/ContentColor）",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "item.labelStyle",
+      "official": "per-item 样式",
+      "kit": "全局 Styles 面已建；per-item 挂账",
+      "why": "能力增量"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "bordered×vertical×size(3)×colon×column×span×styles×theme(4)",
+    "geometry": {
+      "title": "fontSizeLG=16 fontWeightStrong + marginBottom fontSizeSM×lineHeightSM",
+      "label": "fontSize=14 colorTextTertiary（bordered 列 colorTextSecondary+colorFillAlter 底）",
+      "content": "fontSize=14 colorText",
+      "bordered cell": "padding/paddingLG=16/24（medium 8/24 small 4/16）",
+      "row": "非 bordered paddingBottom padding=16+paddingEnd 16（末列 0）"
+    },
+    "interactionRules": "静态描述列表无交互；colon : 拼进 label run（基线等价）",
+    "demoCoverage": "6/14 official（block/padding/text/jsx 同面不重复入窗；responsive DIFF-004；component-token F6；style-class C11；_semantic 工具）",
+    "fixtures": "7 descriptions 见 main.go descFixtures（单源，漂移守卫）",
+    "gaps": [
+      "responsive 断点",
+      "span filled",
+      "per-item 样式",
+      "component-token F6",
+      "style-class C11",
+      "RTL"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": {
+        "mount_全页": "avg 3.41ms ✓（≤50ms；7 fixtures+API 表）",
+        "mount_100实例": "avg 10.15ms ✓（亚线性；50 bordered 网格）",
+        "首帧paint": "warm avg 1.47ms ✓（≤50ms；cold 248ms 为进程字体冷加载，组件外）",
+        "组件失效重绘": "单实例上界 avg 0.039ms ✓（≤16ms；bordered 5×2 网格）",
+        "稳态帧": "静态 retained 0 帧 ✓（G-12 双车道）"
+      }
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "带边框的",
+        "垂直",
+        "垂直带边框的",
+        "自定义尺寸",
+        "自定义 label & wrapper 样式",
+        "功能 API 表"
+      ],
+      "apiRows": 16,
+      "minElements": 7
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "desc",
+                "min": 7
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "D-b1 token/colon 面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:desc#0.title_font_size",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#0.title_margin_bottom",
+                "expect": 20,
+                "note": "fontSizeSM 12×lineHeightSM 1.6667=20（genFontSizes heights[0]）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#0.item_padding_bottom",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#0.item_padding_end",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#0.label_color",
+                "expect": "token:colorTextTertiary"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#0.content_color",
+                "expect": "token:colorText"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#0.colon",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "desc#0",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:desc#0.label_color",
+                "expect": "token:colorTextTertiary"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#0.content_color",
+                "expect": "token:colorText"
+              }
+            ]
+          },
+          {
+            "name": "G-08 紧凑",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:desc#0.item_padding_bottom",
+                "expect": 8,
+                "note": "compact padding=8"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#0.title_font_size",
+                "expect": 14,
+                "note": "compact fontSizeLG=14"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "带边框的",
+        "cases": [
+          {
+            "name": "D-bd1 网格面",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:desc#1.label_bg",
+                "expect": "token:colorFillAlter"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#1.label_color",
+                "expect": "token:colorTextSecondary"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#1.cell_pad_v",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#1.cell_pad_h",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#1.colon",
+                "expect": false
+              }
+            ],
+            "theme": "default"
+          }
+        ]
+      },
+      {
+        "name": "垂直",
+        "cases": [
+          {
+            "name": "D-v1 垂直两态",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:desc#2.vertical",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#3.vertical",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#3.bordered",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "垂直带边框的",
+        "cases": [
+          {
+            "name": "D-vb1 垂直网格",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:desc#3.vertical",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#3.bordered",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#3.label_bg",
+                "expect": "token:colorFillAlter"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义尺寸",
+        "cases": [
+          {
+            "name": "D-s1 size 阶梯",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:desc#4.cell_pad_v",
+                "expect": 12,
+                "note": "medium paddingSM=sizeSM=12"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#4.cell_pad_h",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#5.cell_pad_v",
+                "expect": 8,
+                "note": "small paddingXS=sizeXS=8"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#5.cell_pad_h",
+                "expect": 16,
+                "note": "small padding=16"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#5.bordered",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义 label & wrapper 样式",
+        "cases": [
+          {
+            "name": "D-st1 styles 覆盖",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:desc#6.label_bg",
+                "expect": "#e6f4ff"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "block/padding/text/jsx demo 同面不重复入窗",
+      "responsive 断点 DIFF-004",
+      "component-token F6",
+      "style-class C11",
+      "_semantic 工具不入窗",
+      "G-06 装饰不进 Tab",
+      "G-16 resize 独立轮"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/descriptions_props.go",
+      "ui/kit/descriptions_theme.go",
+      "ui/kit/descriptions_widget.go"
+    ],
+    "window": "descriptions",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/descriptions/testdata/spec_golden/descriptions_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件）"
+  },
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx"
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx"
+    },
+    {
+      "id": "block",
+      "file": "demo/block.tsx"
+    },
+    {
+      "id": "border",
+      "file": "demo/border.tsx"
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx"
+    },
+    {
+      "id": "jsx",
+      "file": "demo/jsx.tsx"
+    },
+    {
+      "id": "padding",
+      "file": "demo/padding.tsx"
+    },
+    {
+      "id": "responsive",
+      "file": "demo/responsive.tsx"
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx"
+    },
+    {
+      "id": "style",
+      "file": "demo/style.tsx"
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx"
+    },
+    {
+      "id": "text",
+      "file": "demo/text.tsx"
+    },
+    {
+      "id": "vertical",
+      "file": "demo/vertical.tsx"
+    },
+    {
+      "id": "vertical-border",
+      "file": "demo/vertical-border.tsx"
+    }
+  ]
+}

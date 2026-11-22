@@ -251,3 +251,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（statistic_props/theme/widget 新） | Statistic/StatisticTimer 公开 API | StatisticProps（Value any/Precision 三态/GroupSeparator/DecimalSeparator/Prefix/Suffix/Formatter/loading/Styles）；StatisticTimerProps（ValueMs/Format date-engine token HH/mm/ss/D/H/m/s/Type countdown·countup/RunningSet 演示冻结/OnFinish/OnChange）；FormatStatisticValue/FormatStatisticTimer；ResolveStatistic |
 | kit 示例 | `examples/kit/statistic`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十个 🟩；官方对账 26 行 0 红（段式配对含 skeleton 段计数） |
+
+## 2026-11-22 修订（Descriptions v2 新组件闭环轮——第十一个 🟩）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（descriptions_props/theme/widget 新） | Descriptions 公开 API | DescriptionsProps（Title/Extra/Bordered/Column/Layout/Size/Colon 三态/Items/Styles/TrackID）；DescriptionsItem（Label/Content/ContentWidget/Span）；ResolveDescriptions+splitDescriptionsRows；等分 flex 行=官方 table fixed 像素等价 |
+| kit 示例 | `examples/kit/descriptions`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十一个 🟩；官方对账 42 行 0 红（段式配对） |

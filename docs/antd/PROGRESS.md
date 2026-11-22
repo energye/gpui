@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-22 Statistic 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card/Empty/Result/Statistic 十家 🟩 ×四主题全绿（十窗默认车道全绿 + 官方对账 756 行 0 红 + api-audit 10/10）。**下一项 = F1 Descriptions（波次顺序）**；存量重认证批次余 15 窗 f0-*/G 大件 + 14 组件。
+> 当前态（2026-11-22 Descriptions 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card/Empty/Result/Statistic/Descriptions 十一家 🟩 ×四主题全绿（十一窗默认车道全绿 + 官方对账 782 行 0 红 + api-audit 11/11）。**下一项 = F1 Timeline（波次顺序）**；存量重认证批次余 15 窗 f0-*/G 大件 + 14 组件。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -435,4 +435,15 @@
 - **全量回归**：触及包逐文件 196 PASS（m5_keystroke 顺序敏感抖动单跑绿放行，PROGRESS 已记档同类）+ 十窗默认车道 headless 全绿 + 十窗指纹 check 全过。
 - **坑与教训**：①marginXXS=4 非 2（官方 seed 真源，spec 猜值两处即红）；②官方 demo 中文标题以读数 card 名为准（"在卡片中使用"）；③Timer 显示值时间相关不入 facts（headless 静止+窗内冻结是判据前提）；④官方 basic demo 含 loading skeleton 段——restyle 配对按段结算、无样式面段计数跳过。
 - **未做（如实标注）**：loading Skeleton（F5）；animated 第三方 CountUp 动画库；component-token（F6）；style-class（C11）；Card 包裹组合另案；RTL。
+- **提交**：本提交。
+
+### Descriptions v2 新组件闭环轮（2026-11-22，第十一个 🟩）
+
+- **对标卡（官方 descriptions/style/index.ts prepareComponentToken verbatim）**：api 12+4 镜像=16 表行；labelBg=colorFillAlter/labelColor=colorTextTertiary（bordered 列 colorTextSecondary）/titleColor=contentColor=extraColor=colorText；titleMarginBottom=fontSizeSM×lineHeightSM=12×1.6667=20（genFontSizes heights[0] 官方同款 (s+8)/s 公式）；itemPaddingBottom/End=padding 16；colonMargin 2/8；bordered cell padding 16/24（medium 12/24 small 8/16——**v6 paddingSM=sizeSM=12/paddingXS=sizeXS=8 派生**）；bordered label::after 无 colon。
+- **实现**：descriptions_props（items label/Content/ContentWidget/Span）/descriptions_theme（ResolveDescriptions+splitDescriptionsRows——column 切行 span 占位累计满行换行）/descriptions_widget（等分 flex 行——官方 table fixed 桌面像素等价；span 占 flex 份；header flex center+extra 右端同 Card head 语义；bordered 网格 decor 边框带+label 列 bg；vertical label/content 两行）。
+- **窗**：doc.Page 五件套 6 官方 demo 卡（demo h3 标题 verbatim：基本/带边框的/垂直/垂直带边框的/自定义尺寸/自定义 label & wrapper 样式；size demo 第二段官方是非 bordered small——读数 bg=0 实证）；fixtures 7 单源；API 表 16 行。
+- **验证（全链）**：spec v2 11 用例 8 分区；四主题 headless 4/4+真窗 4/4 failed=0+指纹 4/4 Δ=0；api-audit red=0（12 implemented+4 diff）；官方 DOM 对账 42 行 0 红（段式配对 size 两 desc 段逐位）；性能 mount 3.41ms/批量 10.15ms/首帧 warm 1.47ms/单实例 0.039ms/稳态 0 帧。
+- **全量回归**：触及包逐文件 + 十一窗默认车道 headless 全绿 + 十一窗指纹 check 全过。
+- **坑与教训**：①**v6 spacing 派生与 v5 记忆不同**——paddingSM=sizeSM=12/paddingXS=sizeXS=8（util/alias.ts:121 派生 size map，非 v5 手写 8/4）；②lineHeightSM=genFontSizes heights[0]=(12+8)/12=1.6667 非 seed 字面 1.5714（genFontMapToken 从 map 解构）；③官方 demo 内多 descriptions root 段式配对（size demo medium+small 两段）；④style demo 的 labelStyle 只改 bg 不改 color（读数实证，猜值即红）。
+- **未做（如实标注）**：responsive 断点列数（断点系统挂账）；span filled（能力增量）；per-item labelStyle；component-token（F6）；style-class（C11）；RTL。
 - **提交**：本提交。
