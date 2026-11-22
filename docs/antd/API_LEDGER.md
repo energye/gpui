@@ -286,3 +286,11 @@
 | --- | --- | --- | --- |
 | rendering | `ui/rendering`（box.go） | +`RenderBox.TightChild`（导出字段） | Layout 时 FixedW/H>0 对 child 传 tight(固定-pad) 约束（Flutter SizedBox tighten 语义）；opt-in（NewSizedBox 启用）——默认 loosened 保嵌套视口/滚动宿主可用空间语义 |
 | kit | `ui/kit/alert_widget.go` | Alert root 切铺满 | section flex:1 + close 贴右缘（K6 通后官方块级语义达成） |
+
+## 2026-11-22 修订（Button v2 新组件闭环轮——第十五个 🟩，F2 开门件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（button_props/theme/render/state 新） | Button 公开 API | ButtonProps（Color 三主色/Variant 六态/Size 三档/Disabled/Loading/Block/Ghost/Icon/IconPlacement/AutoInsertSpace 三态/OnTap/Styles/TrackID）；ButtonVariant*/ButtonColor*/ButtonSize* 常量；ResolveButton color→三元组+variant 消费矩阵 verbatim；ButtonInstance（region 五态机+状态解析油漆零重建） |
+| kit | `ui/kit`（theme tokens） | +PaddingContentHorizontal/PaddingContentVerticalSM/PaddingContentHorizontalLG/ColorTextLightSolid | 官方 alias 派生（sizeLG/sizeXS/colorWhite），黄金对账进 officialMap |
+| kit 示例 | `examples/kit/button`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第十五个 🟩；官方对账 25 行 0 红 0 unmatched（ghost 组合语义实证） |

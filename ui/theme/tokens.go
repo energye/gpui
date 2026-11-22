@@ -102,6 +102,7 @@ type Tokens struct {
 	ColorInfoBg     Color
 	ColorInfoBorder Color
 	ColorLink       Color
+	ColorTextLightSolid Color
 	ColorWhite      Color
 
 	// Text hierarchy (black base with alpha).
@@ -213,6 +214,11 @@ type Tokens struct {
 	// Padding / margin (from size scale).
 	PaddingXXS float64
 	PaddingXS  float64
+	// Content paddings (alias: paddingContentHorizontal=sizeLG、
+	// paddingContentVerticalSM=sizeXS、Button defaultPadding 消费).
+	PaddingContentHorizontal    float64
+	PaddingContentVerticalSM    float64
+	PaddingContentHorizontalLG  float64
 	PaddingSM  float64
 	Padding    float64
 	PaddingMD  float64

@@ -1,0 +1,258 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// button_render.go — Button 实例模式（IconCard/Tag 同款：region 五态机 +
+// 状态解析油漆——bg/icon/text 读活态，hover/active 零重建）。
+
+import (
+	"github.com/energye/gpui/ui/kit/internal/behavior"
+	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/kit/internal/scope"
+	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
+)
+
+func isCJKPair(a, b rune) bool {
+	return isCJK(a) && isCJK(b)
+}
+
+func isCJK(r rune) bool {
+	return (r >= 0x4E00 && r <= 0x9FFF) || (r >= 0x3400 && r <= 0x4DBF)
+}
+
+// ButtonInstance owns one mounted Button render tree.
+type ButtonInstance struct {
+	props ButtonProps
+	ctx   ScopeCtx
+	r     ResolvedButton
+
+	bg     *rendering.RenderBox       // 状态解析油漆（bg+border）
+	text   *rendering.RenderText      // 标题（SetColor 活态）
+	icon   *rendering.RenderTransform // 图标（spec 活态选择）
+	region *behavior.InteractiveRegion
+	outer  rendering.RenderObject
+}
+
+// BuildButton constructs one button render subtree.
+func BuildButton(ctx ScopeCtx, p ButtonProps) *ButtonInstance {
+	c := ctx.Normalize()
+	in := &ButtonInstance{props: p, ctx: c, r: ResolveButton(c.Theme, p)}
+	in.refresh()
+	return in
+}
+
+// hoverActive reports the live region hover state.
+func (in *ButtonInstance) hoverActive() bool {
+	return in.region != nil && in.region.States().Has(scope.StateHover)
+}
+
+// pressedActive reports the live pressed state.
+func (in *ButtonInstance) pressedActive() bool {
+	return in.region != nil && in.region.States().Has(scope.StatePressed)
+}
+
+// faceNow picks the paint face per live state（rest/hover/active/disabled）.
+func (in *ButtonInstance) faceNow() buttonFace {
+	f := in.r.Face
+	if in.props.Disabled {
+		return buttonFace{
+			Bg: f.DisabledBg, Text: f.DisabledText, Border: f.DisabledBorder,
+			HoverBg: f.DisabledBg, HoverText: f.DisabledText, HoverBorder: f.DisabledBorder,
+			ActiveBg: f.DisabledBg, ActiveText: f.DisabledText, ActiveBorder: f.DisabledBorder,
+		}
+	}
+	if in.pressedActive() {
+		return buttonFace{Bg: f.ActiveBg, Text: f.ActiveText, Border: f.ActiveBorder,
+			HoverBg: f.ActiveBg, HoverText: f.ActiveText, HoverBorder: f.ActiveBorder}
+	}
+	if in.hoverActive() {
+		return buttonFace{Bg: f.HoverBg, Text: f.HoverText, Border: f.HoverBorder}
+	}
+	return f
+}
+
+// refresh rebuilds all paint surfaces（根链身份稳定，只内容重建）.
+func (in *ButtonInstance) refresh() {
+	p := in.props
+	r := in.r
+	seed := in.ctx.Theme
+
+	// 内容面。
+	title := p.Title
+	if !p.AutoInsertSpaceSet || p.AutoInsertSpace {
+		if runes := []rune(title); len(runes) == 2 && isCJKPair(runes[0], runes[1]) {
+			title = string(runes[0]) + " " + string(runes[1])
+		}
+	}
+	in.text = prim.NewLabel(prim.LabelProps{
+		Text:  title,
+		Style: prim.TextStyle{FontSize: r.FontSize, Color: r.Face.Text, HasColor: true, Weight: 400},
+		Seed:  seed,
+	})
+	in.text.SetDebugName("button-text")
+
+	var icon *rendering.RenderTransform
+	if p.Loading {
+		icon = buildStatefulIcon(in, "loading")
+	} else if p.Icon != "" {
+		icon = buildStatefulIcon(in, p.Icon)
+	}
+
+	// 行：icon + text（gap iconGap；iconPlacement end 反排）。
+	canvas := rendering.NewAbsoluteBox(buttonWidth(in), r.Height)
+	var cx float64
+	if icon != nil {
+		ix := r.PadH
+		if p.IconPlacement == "end" && title != "" {
+			ix = buttonWidth(in) - r.PadH - r.FontSize
+		}
+		canvas.Place(icon, ix, (r.Height-r.FontSize)/2)
+		cx = ix + r.FontSize + r.IconGap
+	}
+	if title != "" {
+		tx := r.PadH
+		if icon != nil {
+			if p.IconPlacement == "end" {
+				tx = r.PadH
+			} else {
+				tx = cx
+			}
+		}
+		canvas.Place(in.text, tx, (r.Height-textHeight(seed, r.FontSize))/2)
+	}
+	if p.Block {
+		// block：文字居中（内容宽<容器时）
+		if in.text != nil {
+			tw := in.text.MeasureWidth(title)
+			cx := (buttonWidth(in) - tw) / 2
+			if icon != nil && p.IconPlacement != "end" {
+				total := r.FontSize + r.IconGap + tw
+				cx = (buttonWidth(in) - total) / 2
+				canvas.Place(in.text, cx+r.FontSize+r.IconGap, (r.Height-textHeight(seed, r.FontSize))/2)
+				canvas.Place(icon, cx, (r.Height-r.FontSize)/2)
+			} else {
+				canvas.Place(in.text, cx, (r.Height-textHeight(seed, r.FontSize))/2)
+			}
+		}
+	}
+
+	// bg 油漆（状态解析：bg+border 读活态）。
+	in.bg = prim.NewCustomPaint(buttonWidth(in), r.Height, in.paintBg, true, canvas)
+	in.bg.SetDebugName("button-bg")
+
+	outer := rendering.RenderObject(in.bg)
+	if !p.Disabled {
+		in.region = behavior.NewInteractiveRegion(behavior.InteractiveConfig{
+			Label: p.TrackID, Disabled: false,
+		}, in.bg)
+		in.region.SetDebugName("button-" + p.TrackID)
+		in.region.OnTap = func() {
+			if p.OnTap != nil && !p.Loading {
+				p.OnTap()
+			}
+		}
+		in.region.OnStateChange = in.repaintState
+		outer = in.region
+	}
+	in.outer = outer
+}
+
+// buttonWidth computes the row width（内容宽+2×padH；icon-only=height；block=）.
+func buttonWidth(in *ButtonInstance) float64 {
+	r := in.r
+	if in.props.Block {
+		return r.Height // block 由外层 SizedBox 定宽——油漆以传入 size 为准
+	}
+	if r.IconOnly {
+		return r.Height
+	}
+	w := 2 * r.PadH
+	if in.props.Loading {
+		w += r.FontSize + r.IconGap
+	} else if in.props.Icon != "" {
+		w += r.FontSize + r.IconGap
+	}
+	if in.props.Title != "" {
+		w += in.text.MeasureWidth(buttonDisplayTitle(in))
+	}
+	return w
+}
+
+func buttonDisplayTitle(in *ButtonInstance) string {
+	title := in.props.Title
+	if !in.props.AutoInsertSpaceSet || in.props.AutoInsertSpace {
+		if runes := []rune(title); len(runes) == 2 && isCJKPair(runes[0], runes[1]) {
+			title = string(runes[0]) + " " + string(runes[1])
+		}
+	}
+	return title
+}
+
+func textHeight(seed theme.Tokens, fontSize float64) float64 {
+	return fontSize * seed.LineHeight
+}
+
+// buildStatefulIcon builds one state-resolved icon（painter 读活态色）.
+func buildStatefulIcon(in *ButtonInstance, name string) *rendering.RenderTransform {
+	ip := IconProps{Name: name, Variant: "outlined"}
+	ip.Size, ip.SizeSet = in.r.FontSize, true
+	ip.Color, ip.ColorSet = colorString(in.faceNow().Text), true
+	box := BuildIconBox(in.ctx, ip, in.r.FontSize, "")
+	return box.Outer
+}
+
+// paintBg draws bg+border per live state.
+func (in *ButtonInstance) paintBg(pc *rendering.PaintContext, size rendering.Size) {
+	if pc == nil || pc.DC == nil {
+		return
+	}
+	f := in.faceNow()
+	r := in.r
+	if f.Bg.A > 0 {
+		rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.Radius, f.Bg.R, f.Bg.G, f.Bg.B, f.Bg.A)
+	}
+	if f.Border.A > 0 {
+		rendering.StrokeRectBorder(pc, 0, 0, size.Width, size.Height, r.Radius, in.ctx.Theme.LineWidth, f.Border.R, f.Border.G, f.Border.B, f.Border.A)
+	}
+}
+
+// repaintState repaints paint-only faces on hover/active flip.
+func (in *ButtonInstance) repaintState() {
+	if in.bg != nil {
+		in.bg.MarkNeedsPaint()
+	}
+	if in.text != nil {
+		c := in.faceNow().Text
+		in.text.SetColor(c.R, c.G, c.B, c.A)
+	}
+}
+
+// Outer returns the render root.
+func (in *ButtonInstance) Outer() rendering.RenderObject {
+	if in == nil {
+		return nil
+	}
+	return in.outer
+}
+
+// Size reports the button edges.
+func (in *ButtonInstance) Size() (float64, float64) { return in.r.Height, in.r.Height }
+
+// updateProps swaps props and refreshes.
+func (in *ButtonInstance) updateProps(p ButtonProps) {
+	in.props = p
+	in.r = ResolveButton(in.ctx.Theme, p)
+	in.refresh()
+}
+
+// Button state bridge（widget 层）.
+//

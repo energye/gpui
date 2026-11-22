@@ -242,6 +242,7 @@ func genColorMap(t *Tokens, seed Seed, dark bool) {
 	t.ColorLinkHover = link[3]
 	t.ColorLink = link[5]
 	t.ColorLinkActive = link[6]
+	t.ColorTextLightSolid = t.ColorWhite
 }
 
 // genFontMap mirrors shared/genFontMapToken.ts + genFontSizes.ts.
@@ -412,6 +413,9 @@ func applyAlias(t Tokens, seed Seed) Tokens {
 
 	t.PaddingXXS = t.SizeXXS
 	t.PaddingXS = t.SizeXS
+	t.PaddingContentHorizontal = t.SizeLG
+	t.PaddingContentHorizontalLG = t.SizeLG
+	t.PaddingContentVerticalSM = t.SizeXS
 	t.PaddingSM = t.SizeSM
 	t.Padding = t.Size
 	t.PaddingMD = t.SizeMD

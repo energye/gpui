@@ -1,0 +1,122 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+import (
+	"testing"
+
+	"github.com/energye/gpui/ui/theme"
+)
+
+func TestResolveButton_Geometry(t *testing.T) {
+	seed := theme.DefaultTokens()
+	r := ResolveButton(seed, DefaultButtonProps())
+	if r.Height != seed.ControlHeight {
+		t.Fatalf("height = %v", r.Height)
+	}
+	// paddingInline = paddingContentHorizontal-lineWidth = 24-1=23。
+	if r.PadH != seed.PaddingContentHorizontal-seed.LineWidth {
+		t.Fatalf("padH = %v", r.PadH)
+	}
+	if r.FontWeight != 400 || r.IconGap != seed.MarginXS {
+		t.Fatalf("weight/gap = %v/%v", r.FontWeight, r.IconGap)
+	}
+	// 小号：controlHeightSM + paddingInlineSM=8-lineWidth + radiusSM。
+	rs := ResolveButton(seed, ButtonProps{Size: ButtonSizeSmall})
+	if rs.Height != seed.ControlHeightSM || rs.PadH != 8-seed.LineWidth || rs.Radius != seed.RadiusSM {
+		t.Fatalf("small = %v/%v/%v", rs.Height, rs.PadH, rs.Radius)
+	}
+	// 大号。
+	rl := ResolveButton(seed, ButtonProps{Size: ButtonSizeLarge})
+	if rl.Height != seed.ControlHeightLG || rl.FontSize != seed.FontSizeLG {
+		t.Fatalf("large = %v/%v", rl.Height, rl.FontSize)
+	}
+}
+
+func TestResolveButton_PrimarySolid(t *testing.T) {
+	seed := theme.DefaultTokens()
+	r := ResolveButton(seed, ButtonProps{Color: ButtonColorPrimary, Variant: ButtonVariantSolid})
+	// solid primary：bg=primary、字=白、边透明。
+	if r.Face.Bg != seed.ColorPrimary {
+		t.Fatalf("bg = %v", r.Face.Bg)
+	}
+	if r.Face.Text != seed.ColorTextLightSolid {
+		t.Fatalf("text = %v", r.Face.Text)
+	}
+	if r.Face.Border.A != 0 {
+		t.Fatalf("solid border must be transparent")
+	}
+	// hover：bg=primaryHover。
+	if r.Face.HoverBg != seed.ColorPrimaryHover {
+		t.Fatalf("hover bg = %v", r.Face.HoverBg)
+	}
+}
+
+func TestResolveButton_VariantMatrix(t *testing.T) {
+	seed := theme.DefaultTokens()
+	// primary outlined：bg container、text=primary、border=primary。
+	r := ResolveButton(seed, ButtonProps{Color: ButtonColorPrimary, Variant: ButtonVariantOutlined})
+	if r.Face.Bg != seed.ColorBgContainer || r.Face.Text != seed.ColorPrimary || r.Face.Border != seed.ColorPrimary {
+		t.Fatalf("primary outlined face = %v/%v/%v", r.Face.Bg, r.Face.Text, r.Face.Border)
+	}
+	// primary filled：bg=colorPrimaryBg、text=primary。
+	r = ResolveButton(seed, ButtonProps{Color: ButtonColorPrimary, Variant: ButtonVariantFilled})
+	if r.Face.Bg != seed.ColorPrimaryBg || r.Face.Text != seed.ColorPrimary {
+		t.Fatalf("primary filled face = %v/%v", r.Face.Bg, r.Face.Text)
+	}
+	// primary text：hover bg=colorPrimaryBg（color-light）。
+	r = ResolveButton(seed, ButtonProps{Color: ButtonColorPrimary, Variant: ButtonVariantText})
+	if r.Face.HoverBg != seed.ColorPrimaryBg {
+		t.Fatalf("primary text hoverBg = %v", r.Face.HoverBg)
+	}
+	// link：text 走 colorLink 系。
+	r = ResolveButton(seed, ButtonProps{Color: ButtonColorPrimary, Variant: ButtonVariantLink})
+	if r.Face.Text != seed.ColorLink || r.Face.HoverText != seed.ColorLinkHover {
+		t.Fatalf("link face = %v/%v", r.Face.Text, r.Face.HoverText)
+	}
+	// default outlined：bg container、text=colorText、border=colorBorder、
+	// hover text/border=colorPrimaryHover（官方 default 面）。
+	rd := ResolveButton(seed, ButtonProps{Color: ButtonColorDefault, Variant: ButtonVariantOutlined})
+	if rd.Face.Text != seed.ColorText || rd.Face.Border != seed.ColorBorder {
+		t.Fatalf("default outlined face = %v/%v", rd.Face.Text, rd.Face.Border)
+	}
+	if rd.Face.HoverText != seed.ColorPrimaryHover || rd.Face.HoverBorder != seed.ColorPrimaryHover {
+		t.Fatalf("default hover = %v/%v", rd.Face.HoverText, rd.Face.HoverBorder)
+	}
+	// default text：hover bg=fillTertiary、text 恒 colorText。
+	rdt := ResolveButton(seed, ButtonProps{Color: ButtonColorDefault, Variant: ButtonVariantText})
+	if rdt.Face.HoverBg != seed.ColorFillTertiary || rdt.Face.Text != seed.ColorText {
+		t.Fatalf("default text face = %v/%v", rdt.Face.HoverBg, rdt.Face.Text)
+	}
+	// danger solid：bg=colorError、字白。
+	rdg := ResolveButton(seed, ButtonProps{Color: ButtonColorDanger, Variant: ButtonVariantSolid})
+	if rdg.Face.Bg != seed.ColorError || rdg.Face.Text != seed.ColorTextLightSolid {
+		t.Fatalf("danger solid = %v/%v", rdg.Face.Bg, rdg.Face.Text)
+	}
+	// filled danger：bg=colorErrorBg。
+	rdgf := ResolveButton(seed, ButtonProps{Color: ButtonColorDanger, Variant: ButtonVariantFilled})
+	if rdgf.Face.Bg != seed.ColorErrorBg {
+		t.Fatalf("danger filled bg = %v", rdgf.Face.Bg)
+	}
+}
+
+func TestResolveButton_Disabled(t *testing.T) {
+	seed := theme.DefaultTokens()
+	r := ResolveButton(seed, ButtonProps{Color: ButtonColorPrimary, Variant: ButtonVariantSolid, Disabled: true})
+	if r.Face.DisabledBg != seed.ColorBgContainerDisabled || r.Face.DisabledText != seed.ColorTextDisabled {
+		t.Fatalf("disabled face = %v/%v", r.Face.DisabledBg, r.Face.DisabledText)
+	}
+	// text/link disabled：bg/border 透明。
+	rt := ResolveButton(seed, ButtonProps{Color: ButtonColorPrimary, Variant: ButtonVariantText, Disabled: true})
+	if rt.Face.DisabledBg.A != 0 || rt.Face.DisabledBorder.A != 0 {
+		t.Fatalf("text disabled face = %v/%v", rt.Face.DisabledBg, rt.Face.DisabledBorder)
+	}
+}

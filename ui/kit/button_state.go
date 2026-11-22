@@ -1,0 +1,41 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// Button builds one antd Button（render 实例模式）.
+func Button(props ButtonProps) Widget { return buttonWidget{props: props} }
+
+type buttonWidget struct{ props ButtonProps }
+
+func (w buttonWidget) CreateState() State { return &buttonState{props: w.props} }
+
+type buttonState struct {
+	StateBase
+	props ButtonProps
+	inst  *ButtonInstance
+}
+
+func (s *buttonState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(buttonWidget); ok {
+		s.props = w.props
+	}
+}
+
+func (s *buttonState) Build(ctx BuildContext) Widget {
+	if s.inst == nil {
+		s.inst = BuildButton(ctx.ScopeCtx(), s.props)
+	} else {
+		s.inst.updateProps(s.props)
+	}
+	return renderObjectWidget{ro: s.inst.Outer()}
+}
+
+func (s *buttonState) Dispose() { s.inst = nil }

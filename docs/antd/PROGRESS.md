@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-22 Alert 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card/Empty/Result/Statistic/Descriptions/Timeline/Image/Alert 十四家 🟩 ×四主题全绿（十四窗默认车道全绿 + 官方对账 835 行 0 红 + api-audit 14/14）。**F1 展示批量七件（Card→Alert）全部闭环**；下一批 = F1 余量（Button 系 F2 前置）/存量重认证 15 窗 f0-*/G 大件 + 14 组件。
+> 当前态（2026-11-22 Button 闭环后）：Divider/Typography/Icon/Tag/Badge/Avatar/Card/Empty/Result/Statistic/Descriptions/Timeline/Image/Alert/Button 十五家 🟩 ×四主题全绿（十五窗默认车道全绿 + 官方对账 860 行 0 红 + api-audit 15/15）。**F1 展示 14 家全部闭环 + F2 开门件 Button 落地 + K6 引擎洞根修**；下一批 = F2 交互组件（Switch/Checkbox/Radio/Rate/Slider/Segmented/FloatButton）+ 存量重认证 15 窗 f0-*/G 大件。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -488,4 +488,16 @@
 - **根修（对齐 Flutter 标准）**：RenderBox.TightChild opt-in 字段——Layout 时 FixedWidth/Height>0 对 child 传 tight(固定-pad) 约束（RenderConstrainedBox.tighten/SizedBox 语义）。**全局 tight 不可行实证**：直改全局后 Nested 滚动嵌套 4 行为测试红（parentContent FixedH=500 内嵌 childVP 被强制 500 高、maxScroll=-100 塌）——嵌套视口/滚动宿主依赖 loosened max 的"可用空间"语义（框架与 Flutter 的 viewport 约束体系差异是已知边界，另记账）。落法：prim.NewSizedBox 启用 TightChild（kit.SizedBox=官方 div 块级语义通道）；其它 RenderBox（直构/DecoratedBox/PadBox）保持 loosened。
 - **语义切换**：Alert root 切官方铺满（section flex:1，close 贴右缘 ABS=600，扫描命中 602,574 close_count=1 实证）。
 - **验证**：rendering 全包测试（4 个 tight 相关行为红全消+BoxesForRange/KeystrokeRatio 已知抖动单跑绿）+ TightChild 单测（loosened/tight 双断言）+ prim/kit 包绿 + 十四窗 headless/audit 全绿（布局正确性）+ 指纹重播种 Δ=0（十四窗全自动对账）+ RecordCoverage 绿。
+- **提交**：本提交。
+
+### Button v2 新组件闭环轮（2026-11-22，第十五个 🟩，F2 开门件）
+
+- **对标卡（官方 button/style/{index,token,variant}.ts 全矩阵）**：api 22+legacy 4 逐名镜像=26 表行；height=controlHeight 32/24/40；paddingInline=paddingContentHorizontal-lineWidth=23/SM=7；iconGap=marginXS 8；fontWeight 400；per-color triple（color-base/hover/active+color-light 系）：primary=colorPrimary 系+light=colorPrimaryBg 系、dangerous=colorError 系、default=边框色三元组+solid 走 colorBgSolid 系+text 恒 colorText（hover 边/字=colorPrimaryHover/Active）；preset 20 色=colorKey6/1/2/3/Hover/Active 六值（挂账 DIFF-004 色阶基建）。
+- **实现**：button_props（Color 三主色+legacy dangerous 别名/Variant 六态/Size 三档/Disabled/Loading/Block/Ghost/Icon/IconPlacement/AutoInsertSpace 三态/OnTap/Styles）/button_theme（ResolveButton color→三元组+variant 消费矩阵 verbatim：solid=bg 三元组+solid 字色+边透明、outlined/dashed=边框三元组+container 底、filled=light 底+base 字、text=base 字+light hover 底、link 恒 colorLink 系后置覆盖+disabled 面（containerDisabled/ContainerDisabled 边/textDisabled；text/link disabled bg/border 透明））/button_render（ButtonInstance 实例模式：region 五态机+状态解析油漆——bg/border/字色读活态零重建；loading spin 阻断点击；autoInsertSpace 两 CJK 插空格）/button_state。
+- **theme token**：+PaddingContentHorizontal/PaddingContentVerticalSM/PaddingContentHorizontalLG/ColorTextLightSolid 四 token（官方 alias 派生黄金对账进 officialMap）。
+- **窗**：doc.Page 五件套 6 官方 demo 卡（demo h3 verbatim：语法糖/危险按钮/幽灵按钮/不可用状态/加载中状态/尺寸）；fixtures 15 单源；API 表 26 行=官方 22 逐名+legacy。
+- **验证（全链）**：spec v2 12 用例 8 分区（含 B-tp1 点击回调真窗断言 tap_count=1）；四主题 headless 4/4+真窗 4/4 failed=0+指纹 4/4 Δ=0；api-audit red=0（15 implemented+11 diff）；官方 DOM 对账 25 行 0 红 0 unmatched（ghost primary 三线逐位——bg 透明+primary 字/边框，solid 组合转 outlined 式呈现实证）；性能 mount 2.77ms/批量 2.55ms/首帧 warm 2.61ms/单实例 0.002ms/稳态 0 帧。
+- **全量回归**：触及包逐文件 + 十五窗默认车道 headless 全绿 + 十五窗指纹 check 全过。
+- **坑与教训**：①ghost 组合语义：官方 background-ghost 实证 primary ghost=bg 透明+primary 字/边（solid 组合转 outlined 式）——文字/边框仅 color=default 走 container 白；②link 变体恒 colorLink 系（后置覆盖 per-color triple）——per-color 分支不可提前 return，须统一尾部覆盖；③官方 basic demo h3="语法糖"（五变体清单）。
+- **未做（如实标注）**：preset 20 色（DIFF-004 色阶基建另轮）；href 链接/Group legacy/danger legacy 别名/loading delay/htmlType/prefixCls（DIFF-006）；wave 动效（DIFF-007）；linear-gradient（DIFF-007）；component-token（F6）；style-class（C11）；RTL。
 - **提交**：本提交。
