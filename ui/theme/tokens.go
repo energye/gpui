@@ -112,6 +112,7 @@ type Tokens struct {
 	ColorTextPlaceholder Color
 	ColorTextDisabled    Color
 	ColorTextHeading     Color
+	ColorTextDescription Color
 
 	// Backgrounds.
 	ColorBgBase      Color
@@ -135,6 +136,7 @@ type Tokens struct {
 	ColorFillSecondary  Color
 	ColorFillTertiary   Color
 	ColorFillQuaternary Color
+	ColorFillAlter      Color
 
 	// Primary #1677ff -> hover #4096ff active #0958d9.
 	ColorPrimaryHover       Color
@@ -251,6 +253,7 @@ type Tokens struct {
 	BoxShadow           string
 	BoxShadowSecondary  string
 	BoxShadowTertiary   string
+	BoxShadowCard       string
 }
 
 // Space returns n × Spacing.

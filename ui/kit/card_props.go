@@ -1,0 +1,63 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+import "github.com/energye/gpui/ui/theme"
+
+// CardProps configures one antd Card. tabs/loading 依赖 Tabs/Skeleton（F5）
+// C12 挂账；cover 图像禁图资产挂账；Meta avatar 组合窗另案。
+type CardProps struct {
+	Title        string
+	Extra        string // 右上角文本/链接
+	ExtraHref    string
+	OnExtraClick func()
+	Actions      []string // 底部操作图标名列表
+	Bordered     *bool    // legacy（false → borderless）
+	Variant      string   // outlined (default) | borderless
+	Hoverable    bool
+	Size         string // medium (default) | small
+	Type         string // "" | inner
+	Loading      bool   // 待 F5 Skeleton（C12）
+	Children     string // body 文本
+	Body         Widget // body 自定义内容（优先于 Children）
+	Meta         *CardMetaProps
+	Styles       CardStyles
+	// W/H 卡盒显式尺寸（官方包裹自动撑满；桌面显式尺寸类型化等价）。
+	W       float64
+	H       float64
+	TrackID string
+}
+
+// CardMetaProps configures Card.Meta（avatar 组合窗另案）.
+type CardMetaProps struct {
+	Title       string
+	Description string
+}
+
+// CardStyles typed semantic overrides（C11 styles 等价）.
+type CardStyles struct {
+	HeaderBg    *theme.Color
+	BodyBg      *theme.Color
+	BorderColor *theme.Color
+}
+
+// DefaultCardProps returns official defaults (outlined, medium, bordered).
+func DefaultCardProps() CardProps { return CardProps{} }
+
+// CardGridProps configures Card.Grid（33.33% 网格单元）.
+type CardGridProps struct {
+	Children  string
+	Hoverable bool
+	TrackID   string
+}
+
+// DefaultCardGridProps returns official defaults.
+func DefaultCardGridProps() CardGridProps { return CardGridProps{} }

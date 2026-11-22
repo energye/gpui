@@ -391,11 +391,13 @@ func applyAlias(t Tokens, seed Seed) Tokens {
 	}
 
 	t.ColorBgContainerDisabled = t.ColorFillTertiary
+	t.ColorFillAlter = t.ColorFillQuaternary
 	t.ColorSplit = blendAlphaColor(t.ColorBorderSecondary, t.ColorBgContainer)
 
 	t.ColorTextPlaceholder = t.ColorTextQuaternary
 	t.ColorTextDisabled = t.ColorTextQuaternary
 	t.ColorTextHeading = t.ColorText
+	t.ColorTextDescription = t.ColorTextTertiary
 
 	t.FontSizeIcon = t.FontSizeSM
 	t.LineWidthFocus = t.LineWidth * 3
@@ -436,6 +438,11 @@ func applyAlias(t Tokens, seed Seed) Tokens {
       0 1px 6px -1px %s,
       0 2px 4px 0 %s
     `, shadowColor(0.05), shadowColor(0.03), shadowColor(0.03))
+	t.BoxShadowCard = fmt.Sprintf(`
+      0 1px 2px -2px %s,
+      0 3px 6px 0 %s,
+      0 5px 12px 4px %s
+    `, shadowColor(0.16), shadowColor(0.12), shadowColor(0.09))
 
 	// Compat shorthand follows the derived semantic tokens.
 	t.Primary = t.ColorPrimary

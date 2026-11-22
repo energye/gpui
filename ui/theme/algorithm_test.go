@@ -103,6 +103,7 @@ func officialMap(t Tokens) map[string]any {
 	putC("colorTextPlaceholder", t.ColorTextPlaceholder)
 	putC("colorTextDisabled", t.ColorTextDisabled)
 	putC("colorTextHeading", t.ColorTextHeading)
+	putC("colorTextDescription", t.ColorTextDescription)
 	putC("colorBgBase", t.ColorBgBase)
 	putC("colorBgLayout", t.ColorBgLayout)
 	putC("colorBgContainer", t.ColorBgContainer)
@@ -122,6 +123,7 @@ func officialMap(t Tokens) map[string]any {
 	putC("colorFillSecondary", t.ColorFillSecondary)
 	putC("colorFillTertiary", t.ColorFillTertiary)
 	putC("colorFillQuaternary", t.ColorFillQuaternary)
+	putC("colorFillAlter", t.ColorFillAlter)
 
 	putN("fontSize", t.FontSize)
 	putN("fontSizeSM", t.FontSizeSM)
@@ -197,6 +199,7 @@ func officialMap(t Tokens) map[string]any {
 	putS("boxShadow", normShadow(t.BoxShadow))
 	putS("boxShadowSecondary", normShadow(t.BoxShadowSecondary))
 	putS("boxShadowTertiary", normShadow(t.BoxShadowTertiary))
+	putS("boxShadowCard", normShadow(t.BoxShadowCard))
 	return m
 }
 

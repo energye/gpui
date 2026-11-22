@@ -186,6 +186,22 @@ func StrokeRectBorder(pc *PaintContext, x, y, w, h, radius, lineWidth, r, g, b, 
 	StrokeRoundRect(pc, pathL, pathT, pathW, pathH, rad, pathLW, r, g, b, a)
 }
 
+// DrawRoundRectShadow paints a Flutter-standard (Impeller directional spot
+// model) drop shadow for a rounded-rect occluder; the occluder itself is not
+// drawn. elevation is in logical pixels (lift + light-radius blur are derived
+// by render, matching Flutter's kShadowAlpha tonal contract — pass the CSS
+// shadow color premultiplied for the 0.25 spot factor). Paint it before the
+// occluder's own background so the fill covers the overlap.
+func DrawRoundRectShadow(pc *PaintContext, x, y, w, h, radius, elevation float64, r, g, b, a float64) {
+	if pc == nil || pc.DC == nil || w <= 0 || h <= 0 || elevation <= 0 || a <= 0 {
+		return
+	}
+	ax, ay := pc.Abs(x, y)
+	p := render.NewPath()
+	PathAddRRect(p, ax, ay, w, h, radius)
+	pc.DC.DrawShadow(p, render.RGBA{R: r, G: g, B: b, A: a}, elevation, false)
+}
+
 // --- Line / Circle / Oval / Arc ---
 
 // StrokeLine draws a segment (FC-DRAW-LINE).

@@ -1,0 +1,1991 @@
+{
+  "specVersion": 2,
+  "component": "card",
+  "behaviorPrefix": "CARD",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/card/index.zh-CN.md#api（Card/Meta 两表）",
+      "style": "components/card/style/index.ts",
+      "demos": [
+        "basic",
+        "border-less",
+        "button-alignment-debug",
+        "component-token",
+        "flexible-content",
+        "grid-card",
+        "in-column",
+        "inner",
+        "loading",
+        "meta",
+        "no-body-debug",
+        "simple",
+        "style-class",
+        "tabs"
+      ],
+      "semantic": "无独立 _semantic 主文件（_semantic.tsx/_semantic_meta.tsx）",
+      "tests": "components/card/__tests__（8 文件 23 例）"
+    }
+  },
+  "api": [
+    {
+      "name": "actions",
+      "type": "Array&lt;ReactNode>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片操作组，位置在卡片底部",
+      "kit": "CardProps.Actions"
+    },
+    {
+      "name": "activeTabKey",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当前激活页签的 key",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "true",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "是否有边框, 请使用 `variant` 替换",
+      "kit": "CardProps.Bordered"
+    },
+    {
+      "name": "bodyStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "卡片内容区域样式，请使用 `styles.body` 替代",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "variant",
+      "type": "`outlined` | `borderless`",
+      "default": "`outlined`",
+      "since": "5.24.0",
+      "table": "API",
+      "parent": "",
+      "desc": "形态变体",
+      "kit": "CardProps.Variant"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "cover",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片封面",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "defaultActiveTabKey",
+      "type": "string",
+      "default": "`第一个页签的 key`",
+      "table": "API",
+      "parent": "",
+      "desc": "初始化选中页签的 key，如果没有设置 activeTabKey",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片右上角的操作区域",
+      "kit": "CardProps.Extra"
+    },
+    {
+      "name": "hoverable",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "鼠标移过时可浮起",
+      "kit": "CardProps.Hoverable"
+    },
+    {
+      "name": "headStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "卡片头部样式，请使用 `styles.header` 替代",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "当卡片内容还在加载中时，可以用 loading 展示一个占位",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "size",
+      "type": "`medium` | `small`",
+      "default": "`medium`",
+      "table": "API",
+      "parent": "",
+      "desc": "card 的尺寸",
+      "kit": "CardProps.Size"
+    },
+    {
+      "name": "tabBarExtraContent",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "tab bar 上额外的元素",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "tabList",
+      "type": "[TabItemType](/components/tabs-cn#tabitemtype)[]",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "页签标题列表",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "tabProps",
+      "type": "-",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "[Tabs](/components/tabs-cn#tabs)",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片标题",
+      "kit": "CardMetaProps.Title"
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片类型，可设置为 `inner` 或 不设置",
+      "kit": "CardProps.Type"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "CardProps.Styles"
+    },
+    {
+      "name": "onTabChange",
+      "type": "(key) => void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "页签切换的回调",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "hoverable",
+      "type": "boolean",
+      "default": "true",
+      "table": "Card.Grid",
+      "parent": "card.grid",
+      "desc": "鼠标移过时可浮起",
+      "kit": "CardProps.Hoverable"
+    },
+    {
+      "name": "avatar",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Card.Meta",
+      "parent": "card.meta",
+      "desc": "头像/图标",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Card.Meta",
+      "parent": "card.meta",
+      "desc": "描述内容",
+      "kit": "CardMetaProps.Description"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Card.Meta",
+      "parent": "card.meta",
+      "desc": "标题内容",
+      "kit": "CardMetaProps.Title"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[Card 文档扩展] body 文本",
+      "kit": "CardProps.Children"
+    },
+    {
+      "name": "body",
+      "type": "Widget",
+      "default": "-",
+      "table": "文档扩展",
+      "parent": "",
+      "desc": "[Card 文档扩展] 自定义 body",
+      "kit": "CardProps.Body"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "head",
+    "body",
+    "actions",
+    "cover",
+    "title",
+    "extra"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "_semantic_meta",
+      "file": "demo/_semantic_meta.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "border-less",
+      "file": "demo/border-less.tsx",
+      "has_md": true
+    },
+    {
+      "id": "button-alignment-debug",
+      "file": "demo/button-alignment-debug.tsx",
+      "debug": true,
+      "has_md": false
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "flexible-content",
+      "file": "demo/flexible-content.tsx",
+      "has_md": true
+    },
+    {
+      "id": "grid-card",
+      "file": "demo/grid-card.tsx",
+      "has_md": true
+    },
+    {
+      "id": "in-column",
+      "file": "demo/in-column.tsx",
+      "has_md": true
+    },
+    {
+      "id": "inner",
+      "file": "demo/inner.tsx",
+      "has_md": true
+    },
+    {
+      "id": "loading",
+      "file": "demo/loading.tsx",
+      "has_md": true
+    },
+    {
+      "id": "meta",
+      "file": "demo/meta.tsx",
+      "has_md": true
+    },
+    {
+      "id": "no-body-debug",
+      "file": "demo/no-body-debug.tsx",
+      "debug": true,
+      "has_md": false
+    },
+    {
+      "id": "simple",
+      "file": "demo/simple.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tabs",
+      "file": "demo/tabs.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'center'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "minHeight",
+          "value": "headerHeight"
+        },
+        {
+          "key": "marginBottom",
+          "value": "-1"
+        },
+        {
+          "key": "padding",
+          "value": "`0 ${unit(headerPadding)}`"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextHeading"
+        },
+        {
+          "key": "fontWeight",
+          "value": "token.fontWeightStrong"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.headerFontSize"
+        },
+        {
+          "key": "background",
+          "value": "token.headerBg"
+        },
+        {
+          "key": "borderBottom",
+          "value": "`${unit(token.lineWidth)} ${token.lineType} ${token.colorBorderSecondary}`"
+        },
+        {
+          "key": "borderRadius",
+          "value": "`${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)} 0 0`"
+        },
+        {
+          "key": "width",
+          "value": "'33.33%'"
+        },
+        {
+          "key": "padding",
+          "value": "cardPaddingBase"
+        },
+        {
+          "key": "border",
+          "value": "0"
+        },
+        {
+          "key": "borderRadius",
+          "value": "0"
+        },
+        {
+          "key": "boxShadow",
+          "value": "`\n      ${unit(lineWidth)} 0 0 0 ${colorBorderSecondary},\n      0 ${unit(lineWidth)} 0 0 ${colorBorderSecondary},\n      ${unit(lineWidth)} ${unit(lineWidth)} 0 0 ${colorBorderSecondary},\n      ${unit(lineWidth)} 0 0 0 ${colorBorderSecondary} inset,\n      0 ${unit(lineWidth)} 0 0 ${colorBorderSecondary} inset;\n    `"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${token.motionDurationMid}`"
+        },
+        {
+          "key": "margin",
+          "value": "0"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        },
+        {
+          "key": "listStyle",
+          "value": "'none'"
+        },
+        {
+          "key": "background",
+          "value": "actionsBg"
+        },
+        {
+          "key": "borderTop",
+          "value": "`${unit(token.lineWidth)} ${token.lineType} ${colorBorderSecondary}`"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "`0 0 ${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)}`"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "[`${componentCls}-type-inner`]",
+          "value": "genCardTypeInnerStyle(token)"
+        },
+        {
+          "key": "[`${componentCls}-loading`]",
+          "value": "genCardLoadingStyle(token)"
+        }
+      ],
+      "includes": [
+        "clearFix()",
+        "clearFix()"
+      ]
+    },
+    {
+      "selector": " > li",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "margin",
+          "value": "actionsLiMargin"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDescription"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": " > li > span",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "minWidth",
+          "value": "token.calc(token.cardActionsIconSize).mul(2).equal()"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        },
+        {
+          "key": "lineHeight",
+          "value": "token.lineHeight"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        }
+      ]
+    },
+    {
+      "selector": " > li > span > .ant-card",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fontSize",
+          "value": "cardActionsIconSize"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(token.calc(cardActionsIconSize).mul(token.lineHeight).equal())"
+        }
+      ]
+    },
+    {
+      "selector": " > li > span a:not(.ant-card-btn), > .ant-card",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "color",
+          "value": "token.colorIcon"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(token.fontHeight)"
+        },
+        {
+          "key": "transition",
+          "value": "`color ${token.motionDurationMid}`"
+        }
+      ]
+    },
+    {
+      "selector": " > li > span a:not(.ant-card-btn), > .ant-card:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": " > li > span:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorPrimary"
+        },
+        {
+          "key": "transition",
+          "value": "`color ${token.motionDurationMid}`"
+        }
+      ]
+    },
+    {
+      "selector": " > li:not(:last-child)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderInlineEnd",
+          "value": "`${unit(token.lineWidth)} ${token.lineType} ${colorBorderSecondary}`"
+        }
+      ]
+    },
+    {
+      "selector": "-hoverable:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "zIndex",
+          "value": "1"
+        },
+        {
+          "key": "boxShadow",
+          "value": "cardShadow"
+        }
+      ]
+    },
+    {
+      "selector": "-title",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "flex",
+          "value": "1"
+        }
+      ],
+      "includes": [
+        "textEllipsis"
+      ]
+    },
+    {
+      "selector": "-title \n          > .ant-card-typography,\n          > .ant-card-typography-edit-content\n        ",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "marginTop",
+          "value": "0"
+        },
+        {
+          "key": "marginBottom",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": "-wrapper",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "background",
+          "value": "token.colorBgContainer"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusLG"
+        },
+        {
+          "key": "[`${componentCls}-head`]",
+          "value": "genCardHeadStyle(token)"
+        },
+        {
+          "key": "[`${componentCls}-grid`]",
+          "value": "genCardGridStyle(token)"
+        },
+        {
+          "key": "[`${componentCls}-actions`]",
+          "value": "genCardActionsStyle(token)"
+        },
+        {
+          "key": "[`${componentCls}-meta`]",
+          "value": "genCardMetaStyle(token)"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)"
+      ]
+    },
+    {
+      "selector": ".ant-card .ant-card-body",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "bodyPadding"
+        },
+        {
+          "key": "borderRadius",
+          "value": "`0 0 ${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card .ant-card-body:first-child",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartStartRadius",
+          "value": "token.borderRadiusLG"
+        },
+        {
+          "key": "borderStartEndRadius",
+          "value": "token.borderRadiusLG"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card .ant-card-body:not(:last-child)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderEndStartRadius",
+          "value": "0"
+        },
+        {
+          "key": "borderEndEndRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card .ant-card-cover > *",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "`${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)} 0 0`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-body",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(token.padding)} ${unit(bodyPadding)}`"
+        },
+        {
+          "key": "userSelect",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-bordered",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "border",
+          "value": "`${unit(token.lineWidth)} ${token.lineType} ${colorBorderSecondary}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-bordered .ant-card-cover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginTop",
+          "value": "-1"
+        },
+        {
+          "key": "marginInlineStart",
+          "value": "-1"
+        },
+        {
+          "key": "marginInlineEnd",
+          "value": "-1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-contain-grid",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "`${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)} 0 0 `"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-contain-grid .ant-card-body",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexWrap",
+          "value": "'wrap'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-contain-grid:not(.ant-card-loading) .ant-card-body",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginBlockStart",
+          "value": "token.calc(token.lineWidth).mul(-1).equal()"
+        },
+        {
+          "key": "marginInlineStart",
+          "value": "token.calc(token.lineWidth).mul(-1).equal()"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-contain-grid:not(:has(> .ant-card-head))",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-contain-tabs > div.ant-card-head",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minHeight",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-contain-tabs > div.ant-card-head .ant-card-head-title, .ant-card-extra",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingTop",
+          "value": "cardHeadPadding"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-head",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`0 ${unit(headerPadding)}`"
+        },
+        {
+          "key": "background",
+          "value": "colorFillAlter"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-head-title",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-hoverable",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "transition",
+          "value": "[`box-shadow`, `border-color`]"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-small > .ant-card-body",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "bodyPaddingSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-small > .ant-card-head",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minHeight",
+          "value": "headerHeightSM"
+        },
+        {
+          "key": "padding",
+          "value": "`0 ${unit(headerPaddingSM)}`"
+        },
+        {
+          "key": "fontSize",
+          "value": "headerFontSizeSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-small > .ant-card-head > .ant-card-head-wrapper > .ant-card-extra",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-small.ant-card-contain-tabs > .ant-card-head .ant-card-head-title, .ant-card-extra",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingTop",
+          "value": "0"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-tabs-top",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "clear",
+          "value": "'both'"
+        },
+        {
+          "key": "marginBottom",
+          "value": "tabsMarginBottom"
+        },
+        {
+          "key": "color",
+          "value": "token.colorText"
+        },
+        {
+          "key": "fontWeight",
+          "value": "'normal'"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card-tabs-top-bar",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderBottom",
+          "value": "`${unit(token.lineWidth)} ${token.lineType} ${token.colorBorderSecondary}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card:not(.ant-card-bordered)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "boxShadow",
+          "value": "boxShadowTertiary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-card .ant-card-extra",
+      "file": "index.ts",
+      "line": 3,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "'auto'"
+        },
+        {
+          "key": "color",
+          "value": "extraColor"
+        },
+        {
+          "key": "fontWeight",
+          "value": "'normal'"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "headerBg",
+      "type": "string",
+      "desc": "Background color of card header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerFontSize",
+      "type": "number | string",
+      "desc": "Font size of card header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerFontSizeSM",
+      "type": "number | string",
+      "desc": "Font size of small card header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerHeight",
+      "type": "number | string",
+      "desc": "Height of card header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerHeightSM",
+      "type": "number | string",
+      "desc": "Height of small card header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "bodyPaddingSM",
+      "type": "number",
+      "desc": "Padding of small card body",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerPaddingSM",
+      "type": "number",
+      "desc": "Padding of small card head",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "bodyPadding",
+      "type": "number",
+      "desc": "Padding of card body",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerPadding",
+      "type": "number",
+      "desc": "Padding of card head",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "actionsBg",
+      "type": "string",
+      "desc": "Background color of card actions",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "actionsLiMargin",
+      "type": "string",
+      "desc": "Margin of each item in card actions",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "tabsMarginBottom",
+      "type": "number",
+      "desc": "Margin bottom of tabs component",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "extraColor",
+      "type": "string",
+      "desc": "Text color of extra area",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cardShadow",
+      "type": "string",
+      "desc": "Shadow of card",
+      "src": "CardToken"
+    },
+    {
+      "name": "cardHeadPadding",
+      "type": "number",
+      "desc": "Padding of card header",
+      "src": "CardToken"
+    },
+    {
+      "name": "cardPaddingBase",
+      "type": "number",
+      "desc": "Padding of base card",
+      "src": "CardToken"
+    },
+    {
+      "name": "cardActionsIconSize",
+      "type": "number",
+      "desc": "Size of card actions icon",
+      "src": "CardToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "headerBg",
+      "value": "transparent"
+    },
+    {
+      "key": "headerFontSize",
+      "value": "fontSizeLG=16"
+    },
+    {
+      "key": "headerHeight",
+      "value": "fontSizeLG×lineHeightLG+padding×2=56"
+    },
+    {
+      "key": "headerHeightSM",
+      "value": "fontSize×lineHeight+paddingXS×2=38"
+    },
+    {
+      "key": "bodyPadding",
+      "value": "paddingLG=24"
+    },
+    {
+      "key": "bodyPaddingSM",
+      "value": "12"
+    },
+    {
+      "key": "headerPadding",
+      "value": "paddingLG=24"
+    },
+    {
+      "key": "headerPaddingSM",
+      "value": "12"
+    },
+    {
+      "key": "actionsBg",
+      "value": "colorBgContainer"
+    },
+    {
+      "key": "extraColor",
+      "value": "colorText"
+    },
+    {
+      "key": "cardShadow",
+      "value": "boxShadowCard"
+    },
+    {
+      "key": "cardPaddingBase",
+      "value": "paddingLG=24"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [
+    "genCardStyle",
+    "genCardSizeStyle"
+  ],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should still have padding when card which set padding to 0 is loading",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "title should be vertically aligned",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "onTabChange should work",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not render when actions is number",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "with tab props",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "tab size extend card size",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "get ref of card",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should show tab when tabList is empty",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "correct pass tabList props",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support custom styles",
+      "expects": 14,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support custom styles for Card.Meta",
+      "expects": 9,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "ConfigProvider support variant for card",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support left and right properties for tabBarExtraContent props",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support useMergeSemantic with mergedProps",
+      "expects": 13,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support function-based semantic classNames and styles",
+      "expects": 12,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "Card should follow root style priority",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "Card.Meta should follow root style priority",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "ref",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "card",
+      "assert": "title 语义（桌面 Text）；hoverable 可交互区 region"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "bodyStyle/headStyle",
+      "official": "CSSProperties",
+      "kit": "CardStyles 类型化（HeaderBg/BodyBg/BorderColor）",
+      "why": "C11 等价"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "classNames",
+      "official": "语义 CSS 类名钩子",
+      "kit": "不入面（C11）",
+      "why": "C11 裁决"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "cover",
+      "official": "图像/节点封面",
+      "kit": "禁图资产挂账（C12，图像通道后回填）",
+      "why": "平台纪律"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "Meta avatar",
+      "official": "Avatar 组件",
+      "kit": "组合验证窗另案（一窗一种白名单）",
+      "why": "窗标准"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "loading",
+      "official": "Skeleton 骨架",
+      "kit": "待 F5 Skeleton（C12 挂账）",
+      "why": "依赖未建"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "tabs 系列",
+      "official": "页签卡片",
+      "kit": "待 F5 Tabs（C12 挂账）",
+      "why": "依赖未建"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "hoverable 阴影",
+      "official": "多层 boxShadowCard",
+      "kit": "主层近似（0 1px 2px -2px rgba(0,0,0,0.16)）",
+      "why": "桌面单层阴影"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "variant(outlined/borderless)×size(medium/small)×type(inner)×hoverable×styles×theme(4)",
+    "geometry": {
+      "header": "fontSizeLG×lineHeightLG+padding×2=56 / SM=fontSize×lineHeight+paddingXS×2=38",
+      "body": "paddingLG=24 / SM=12",
+      "radius": "borderRadiusLG=8",
+      "grid": "paddingLG=24 / 33.33% 宽"
+    },
+    "interactionRules": "hoverable hover→cardShadow 阴影（主层近似 DIFF-007）；extra 链接 OnExtraClick；actions 图标 hover 色待交互通道",
+    "demoCoverage": "10/14 official 非 debug（loading/tabs 待 F5；no-body-debug/button-alignment-debug debug 不入窗）",
+    "fixtures": "11 card + 3 grid 见 main.go cardFixtures/gridFixtures（单源，漂移守卫）",
+    "gaps": [
+      "loading Skeleton 待 F5",
+      "tabs 待 F5",
+      "cover 图像待图像通道",
+      "Meta avatar 组合窗",
+      "RTL"
+    ],
+    "performance": {
+      "thresholds": "DEV_MODE §11.1",
+      "measured": {
+        "mount_全页": "avg 3.45ms ✓（≤50ms；11 card+3 grid+API 表）",
+        "mount_100实例": "avg 5.25ms ✓（亚线性）",
+        "首帧paint": "warm avg 6.02ms ✓（≤50ms；cold 1.7s 为进程字体冷加载，组件外）",
+        "组件失效重绘": "单实例上界 avg 0.249ms ✓（≤16ms）",
+        "稳态帧": "静态 retained 0 帧 ✓（G-12 双车道）"
+      }
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "典型卡片",
+        "无边框",
+        "简洁卡片",
+        "更灵活的内容展示",
+        "栅格卡片",
+        "网格型内嵌卡片",
+        "内部卡片",
+        "支持更多内容配置",
+        "自定义语义结构的样式和类",
+        "组件 Token",
+        "功能 API 表"
+      ],
+      "apiRows": 26,
+      "minElements": 27
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "card",
+                "min": 11
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "典型卡片",
+        "cases": [
+          {
+            "name": "CR-b1 默认几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:card#0.header_height",
+                "expect": 56
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:card#0.header_font_size",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:card#0.body_padding",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:card#0.radius",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:card#0.show_border",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:card#0.bg",
+                "expect": "token:colorBgContainer"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:card#0.border",
+                "expect": "token:colorBorderSecondary"
+              }
+            ]
+          },
+          {
+            "name": "CR-b2 extra 回调（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "card#1"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "card#1",
+                  "frac": [
+                    0.9,
+                    0.12
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:demo.extra_count",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "CR-b3 hoverable 阴影（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "card#2"
+            },
+            "when": [
+              {
+                "hover": {
+                  "anchor": "card#2",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "card#2",
+                "min_delta": 0.05,
+                "note": "hover 阴影出现（主层近似）"
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差（真窗）",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "card#0",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返（真窗）",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色 token 跟随",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:card#0.bg",
+                "expect": "token:colorBgContainer"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:card#0.border",
+                "expect": "token:colorBorderSecondary"
+              }
+            ]
+          },
+          {
+            "name": "G-08 紧凑 token 跟随",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:card#0.header_height",
+                "expect": 38,
+                "note": "compact fontSizeLG14×lineHeightLG1.5714+padding8×2=38"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:card#0.body_padding",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:card#0.header_font_size",
+                "expect": 14
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "无边框",
+        "cases": [
+          {
+            "name": "CR-b4 borderless",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:card#3.variant",
+                "expect": "borderless"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:card#3.show_border",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "简洁卡片",
+        "cases": [
+          {
+            "name": "CR-s1 无头",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:card#4.variant",
+                "expect": "outlined"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "更灵活的内容展示",
+        "cases": [
+          {
+            "name": "CR-f1 body",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:card#5.variant",
+                "expect": "outlined"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "栅格卡片",
+        "cases": [
+          {
+            "name": "CR-c1 栅格",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:card#6.variant",
+                "expect": "outlined"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "网格型内嵌卡片",
+        "cases": [
+          {
+            "name": "CR-g1 grid",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cgrid#0.padding",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cgrid#0.hoverable",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cgrid#2.hoverable",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "内部卡片",
+        "cases": [
+          {
+            "name": "CR-i1 inner",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:card#7.type",
+                "expect": "inner"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:card#7.inner_head_bg",
+                "expect": "token:colorFillAlter"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:card#7.header_font_size",
+                "expect": 14
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "支持更多内容配置",
+        "cases": [
+          {
+            "name": "CR-m1 meta",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:card#8.meta_title_weight",
+                "expect": 600
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:card#8.meta_title_size",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:card#8.meta_desc_color",
+                "expect": "token:colorTextDescription"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义语义结构的样式和类",
+        "cases": [
+          {
+            "name": "CR-sc1 styles",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:card#9.inner_head_bg",
+                "expect": "#f9f0ff"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "组件 Token",
+        "cases": [
+          {
+            "name": "CR-ct1 border 覆盖",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:card#10.border",
+                "expect": "#1677ff"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "G-API 逐名",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "actions"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "bordered"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "variant"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "cover"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "extra"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "hoverable"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "loading"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "size"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "title"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "type"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "styles"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "children"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "body"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "avatar"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "description"
+              }
+            ]
+          },
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "exemptions": []
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "G-03/04 卡本 hover 仅 hoverable（另案）",
+      "G-06 装饰不进 Tab",
+      "G-16 resize 独立轮"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/card_props.go",
+      "ui/kit/card_theme.go",
+      "ui/kit/card_state.go"
+    ],
+    "window": "card",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/card/testdata/spec_golden/card_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件）"
+  }
+}

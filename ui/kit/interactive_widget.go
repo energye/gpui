@@ -35,6 +35,7 @@ func (w interactiveWidget) renderWithChild(ctx BuildContext, child rendering.Ren
 		Disabled: w.disabled || ctx.Disabled(),
 		Label:    w.label,
 	}, child)
+	r.SetDebugName("interactive-" + w.label)
 	r.OnTap = w.onTap
 	return r
 }

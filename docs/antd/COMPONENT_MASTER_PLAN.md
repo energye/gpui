@@ -165,10 +165,11 @@ icon           v2     11/18    5/5       0(产品固定) 31      PASS(🟩)    �
 tag            v2     22/28    11/12     8/8       33      PASS(🟩)    ✓(官方DOM读数355行0红+四主题指纹Δ=0)
 badge          v2     17/21    15/17     19/19     27      PASS(🟩)    ✓(官方DOM读数125行0红+四主题指纹Δ=0)
 avatar         v2     17/20    6/9       12/12     17      PASS(🟩)    ✓(官方DOM读数51行0红+四主题指纹Δ=0)
+card           v2     22/24    12→16     13→17     19      PASS(🟩)    ✓(官方DOM读数22行0红+四主题指纹Δ=0)
 button         ✗(未建)
 ```
 
-（2026-11-22 Tag 闭环后实测；demo/token 覆盖 = 官方数→spec 镜像数，missing 均 0；icon api 18=官方 11+7 扩展；tag api 28=官方 22+6 扩展，demo 11/12=draggable C12 挂账）
+（2026-11-22 Card 闭环后实测；demo/token 覆盖 = 官方数→spec 镜像数，missing 均 0；icon api 18=官方 11+7 扩展；tag api 28=官方 22+6 扩展，demo 11/12=draggable C12 挂账）
 
 - 总账进 CI 判定:已有组件 spec 不齐 = 红;新组件无 spec = 台账不得标绿
 - 与 `PROGRESS.md` 的关系:台账记状态,总账记**验证完整性**,两者互链

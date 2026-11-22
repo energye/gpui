@@ -216,3 +216,13 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（avatar_props/theme/state 新） | Avatar/AvatarGroup 公开 API | AvatarProps（shape/size/sizeNum/icon/children/SrcBuf/gap/onError/Styles）；AvatarStyles（Bg/Color）；ResolveAvatar/AvatarTextScale/ResolveAvatarGroup；square radius=borderRadius token（不随数值尺寸变） |
 | kit 示例 | `examples/kit/avatar`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第六个 🟩；官方对账 51 行 0 红；fixtures 精确镜像官方 demo |
+
+## 2026-11-22 修订（Card v2 新组件闭环轮——第七个 🟩）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| rendering | `ui/rendering`（draw.go） | +`DrawRoundRectShadow`（函数） | Flutter 标准（Impeller spot 模型）圆角矩形投影门面：render.Canvas.DrawShadow 已在 Canvas 接口（P4.1），kit/组件侧由此统一走标准阴影，不再手写近似；elevation 逻辑像素、色传 0.25 spot 系数前值（黑 0.64→有效 0.16） |
+| kit | `ui/kit`（card_props/theme/render/state 新） | Card/CardGrid 公开 API | CardProps（Title/Extra/ExtraHref/OnExtraClick/Actions/Bordered/Variant/Hoverable/Size/Type/Loading/Children/Body/Meta/W/H/Styles/TrackID）；CardMetaProps（Title/Description）；CardStyles（HeaderBg/BodyBg/BorderColor 类型化 C11）；CardGridProps；DefaultCardProps/DefaultCardGridProps；ResolveCard/ResolveCardGrid→ResolvedCard/ResolvedCardGrid；BuildCard(ctx,props,face)→CardInstance（Outer/Size/updateProps 实例模式） |
+| kit | `ui/kit`（theme tokens） | +ColorFillAlter/ColorTextDescription/BoxShadowCard | alias 层三 token（algorithm.go applyAlias），officialMap 黄金对账同步进三字段 |
+| kit 示例 | `examples/kit/card`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第七个 🟩；官方对账 22 行 0 红（variant×type 签名匹配）；fixtures 11 card+3 grid 单源 |
+| kit | `ui/kit`（widgets_components.go） | −SpaceBetween（未接线删除） | 本轮曾为 card head 新增，render 实例模式后零消费者，按实现冗余删除 |
