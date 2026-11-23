@@ -85,10 +85,18 @@ type Op struct {
 	Key           string     `json:"key,omitempty"`
 	Wheel         *Wheel     `json:"wheel,omitempty"`
 	Hover         *TargetRef `json:"hover,omitempty"`
+	Drag          *DragRef   `json:"drag,omitempty"`
 	MoveOut       bool       `json:"moveOut,omitempty"`
 	WaitFor       string     `json:"waitFor,omitempty"` // frames:n | settled | ms:n
 	CloseOverlays bool       `json:"closeOverlays,omitempty"`
 	ScrollTo      string     `json:"scrollTo,omitempty"`
+}
+
+// DragRef is one press-drag-release operation（from→to 帧间步进插值——
+// Slider 拖动吸附等组合面控件的拖动断言通道）.
+type DragRef struct {
+	From TargetRef `json:"from"`
+	To   TargetRef `json:"to"`
 }
 
 // Wheel is a scroll operation at a target (nil target = page-level container,

@@ -68,9 +68,21 @@
 | --- | --- |
 | 2026-11-21 | 初版：收录锚机制/断言集 v2/audit/locale/easing token 五批公开 API（0034298b、1993a805、e54b3a02） |
 | 2026-11-21 | **零侵入归位重写**：测试机器迁 uitest；rendering/kit 锚 API 清退；TrackedRect/窗口平台能力入账（本批） |
+| 2026-11-23 | Slider v2（第二十一个 🟩）：kit slider 四件套 + behavior drag 通道（OnDragMove/OnDragEnd）+ uitest drag op（DragRef/injectDrag）+ spectools schema op.drag |
 
 
-## 2026-11-21 修订（K2 呈现面/表格线/滚动条轮）
+## 2026-11-23 修订（Slider v2 新组件闭环轮——第二十一个 🟩，F2 第六件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（slider_props/theme/render/state 新） | Slider 公开 API | SliderProps（Min/Max/Step/Value·ValueSet 三态受控/DefaultValue/Dots/Disabled/Width 显式轨道宽/OnChange/OnAfterChange/Styles.TrackColor·HandleColor/TrackID）；ResolveSlider 官方 slider/style/index.ts prepareComponentToken verbatim（handleSize=controlHeightLG/4=10/hover=controlHeightSM/2=12、railSize=4·dotSize=8·rootH=12 Fixed、handleLineWidth=lineWidth+1=2/hover+1.5、railBg=colorFillTertiary/trackBg=colorPrimaryBorder、disabled handle=FastColor onBackground 实色化）+SliderRange 归一化+SliderSnap 吸附（handle 中心对位 [handle/2,w-handle/2]→[min,max]→step 取整）+SliderHandleX 反算;SliderInstance 实例模式（rail/track/handle/dots 全 paint 面读活态零重建；OnTapAt 点击跳转+OnDragMove 拖动吸附+OnDragEnd 收尾三通道） |
+| behavior | `ui/kit/internal/behavior`（interactive_region.go） | +`InteractiveRegion.OnDragMove`/`OnDragEnd`（导出字段） | press-drag 通道：按下期间每次 Move 带 region-local 命中点（OnDragMove）+ up/cancel 收尾一次（OnDragEnd）；nil-gated（未设的存量组件零行为变化）；与 OnTapAt 同一 local 空间（Rate 半区命中/Slider 吸附共用底层命中点） |
+| uitest | `uitest/audit`（case.go） | +`DragRef`/`Op.Drag` | press-drag-release 操作（from→to TargetRef）；声明式用例拖动断言通道 |
+| uitest | `uitest`（run.go） | +`genericRealDriver.injectDrag`（行为修订） | from→to 8 步插值，每步等一帧 present（拖动吸附按真实 move 序列驱动），up 走 down-time path |
+| spectools | `scripts/spectools/schema.json` | +`op.drag`（from/to targetRef） | 声明式用例 schema 纳入 drag 操作 |
+| kit 示例 | `examples/kit/slider`（新） | doc.Page 窗 + spec v2 + fp/restyle 车道 | 第二十一个 🟩；官方对账 restyle red=0 unmatched=0；四主题 audit failed=0（default skipped=0；dark/compact/dark-compact 各 skipped=6=B-* theme 门控）；坑记档：spec 猜值必红第四度——点击中心 expect 160 实为 50（range 0..100，x=160→usable155/310=50%）、拖动终点 expect 192 实为 60；tap 的 mouseup 触发 onChangeComplete(=OnDragEnd) 一次（官方语义），after_count 按鼠标松开累计（B-sl1 tap 1 + B-sl2 drag 1 = 2） |
+
+
 
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |

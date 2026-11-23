@@ -706,6 +706,18 @@
         },
         "scrollTo": {
           "type": "string"
+        },
+        "drag": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "$ref": "#/definitions/targetRef"
+            },
+            "to": {
+              "$ref": "#/definitions/targetRef"
+            }
+          }
         }
       }
     },

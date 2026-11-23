@@ -57,6 +57,13 @@ type InteractiveRegion struct {
 	// same arena-winning tap——组合面控件按命中坐标解析语义（Rate 半区命中/
 	// Slider 吸附），比 OnTap 多带坐标的通道。
 	OnTapAt func(x, y float64)
+	// OnDragMove fires with the region-LOCAL point on each Move while
+	// pressed（press-drag 语义——Slider 拖动吸附/后续画布选区共用；up/cancel
+	// 后不再触发，配合 OnDragEnd 收尾）。
+	OnDragMove func(x, y float64)
+	// OnDragEnd fires once on up/cancel after a press（drag 收尾——
+	// Slider onAfterChange 语义）。
+	OnDragEnd func()
 	// OnStateChange fires after a visible state bit flips (hover/pressed);
 	// hosts repaint their state-resolved appearance from it.
 	OnStateChange func()
@@ -168,13 +175,23 @@ func (r *InteractiveRegion) OnPointer(ev input.PointerEvent) {
 			r.ctl.SetPressed(true)
 		}
 	case input.PointerUp:
+		wasPressed := r.ctl.States().Has(scope.StatePressed)
 		r.ctl.SetPressed(false)
+		if wasPressed && r.OnDragEnd != nil {
+			r.OnDragEnd()
+		}
 	case input.PointerEnter:
 		r.ctl.SetHover(true)
 	case input.PointerLeave:
 		r.ctl.SetHover(false)
 	case input.PointerMove:
 		r.ctl.SetHover(r.hitLocal(ev))
+		// press-drag：按下期间每次 move 带区域局部点（router move 沿当前
+		// hit path 分发——按住拖出后 origin 仍收 move，Slider 吸附语义；
+		// 点位用 descent 的 region-local 点，与 OnTapAt 同一空间）。
+		if r.ctl.States().Has(scope.StatePressed) && r.OnDragMove != nil && r.hitLocal(ev) {
+			r.OnDragMove(r.hitX, r.hitY)
+		}
 	}
 }
 

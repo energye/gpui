@@ -1,0 +1,302 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+// Slider 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
+// tooltip 浮层（DIFF-001 F4）/range 双值（DIFF-003）/vertical（DIFF-004）/
+// marks（DIFF-005）/reverse·draggableTrack·editable（DIFF-006）挂账。
+//
+//	go run ./examples/kit/slider [-spec-auto|--audit|-fp baseline|check|restyle] [-theme ...]
+
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/energye/gpui/examples/internal/doc"
+	_ "github.com/energye/gpui/render/gpu"
+	"github.com/energye/gpui/ui/input"
+	"github.com/energye/gpui/ui/kit"
+	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
+	"github.com/energye/gpui/uitest"
+	"github.com/energye/gpui/uitest/fingerprint"
+)
+
+const windowW, windowH = 1200, 800
+
+// 官方 demo h3 标题 verbatim（读数卡名）。
+const (
+	slBasic  = "基本"
+	slEvent  = "事件"
+	slTip    = "控制 ToolTip 的显示"
+	slHandle = "禁用指定滑块"
+)
+
+var slWidth = 320.0
+
+var (
+	slChanges  []float64 // sl#0 onChange 序列
+	slAfters   []float64 // sl#0 onAfterChange 序列
+	slTipCount int       // sl#2 onChange 计数
+	slDisabled = false   // 禁用卡联动开关（官方 Switch 跨组件不入窗——B-case 直接对失效件断言）
+	slLive0    float64
+	slLiveTip  float64
+	slWin      *kit.Window
+)
+
+func slRebuild() {
+	if slWin != nil {
+		slWin.Rebuild()
+	}
+}
+
+type slFixture struct {
+	ID    string
+	Demo  string
+	Props kit.SliderProps
+}
+
+func slFixtures() []slFixture {
+	return []slFixture{
+		// 基本：官方 basic 单值件（range 件挂账 DIFF-003 不入窗）。
+		{ID: "sl#0", Demo: slBasic, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
+			DefaultValue:  30,
+			OnChange:      func(v float64) { slChanges = append(slChanges, v); slLive0 = v },
+			OnAfterChange: func(v float64) { slAfters = append(slAfters, v) }}},
+		// 事件：官方 event（onChange/onChangeComplete；step 10 吸附件）。
+		{ID: "sl#1", Demo: slEvent, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 10,
+			DefaultValue: 30, OnChange: func(float64) {}}},
+		// 控制 ToolTip 的显示：官方 show-tooltip（tooltip 浮层挂账 DIFF-001）。
+		{ID: "sl#2", Demo: slTip, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
+			DefaultValue: 30,
+			OnChange:     func(v float64) { slTipCount++; slLiveTip = v }}},
+		// 禁用指定滑块：官方 disabled-handle（单值失效件；range 件挂账）。
+		{ID: "sl#3", Demo: slHandle, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
+			DefaultValue: 30, Disabled: true}},
+	}
+}
+
+func namespacedFacts(tokens theme.Tokens) map[string]any {
+	out := map[string]any{}
+	for i, f := range slFixtures() {
+		r := kit.ResolveSlider(tokens, f.Props)
+		id := fmt.Sprintf("sl#%d.", i)
+		out[id+"handle_size"] = r.HandleSize
+		out[id+"handle_size_hover"] = r.HandleSizeHover
+		out[id+"rail_size"] = r.RailSize
+		out[id+"dot_size"] = r.DotSize
+		out[id+"root_h"] = r.RootH
+		out[id+"handle_line_width"] = r.HandleLineWidth
+		out[id+"width"] = r.Width
+		out[id+"rail_bg"] = r.RailBg
+		out[id+"track_bg"] = r.TrackBg
+		out[id+"handle_color"] = r.HandleColor
+		out[id+"handle_disabled"] = kit.ColorRGBA(r.HandleDisabledC)
+		out[id+"track_disabled"] = r.TrackBgDisabled
+		out[id+"disabled"] = f.Props.Disabled
+		out[id+"step"] = f.Props.Step
+		out[id+"default_value"] = f.Props.DefaultValue
+		min, max := kit.SliderRange(f.Props)
+		out[id+"handle_x"] = r.SliderHandleX(f.Props.DefaultValue, min, max)
+	}
+	out["sl#0.value"] = slLive0
+	out["sl#2.value"] = slLiveTip
+	out["sl.changes"] = fmtFloats(slChanges)
+	out["sl.change_count"] = float64(len(slChanges))
+	out["sl.after_count"] = float64(len(slAfters))
+	out["sl.tip_count"] = float64(slTipCount)
+	return out
+}
+
+func fmtFloats(vs []float64) string {
+	s := ""
+	for i, v := range vs {
+		if i > 0 {
+			s += ","
+		}
+		s += fmt.Sprintf("%g", v)
+	}
+	return s
+}
+
+type headlessController struct{ tokens theme.Tokens }
+
+func (c headlessController) Facts() map[string]any            { return namespacedFacts(c.tokens) }
+func (c headlessController) ScrollY() float64                 { return 0 }
+func (c headlessController) InjectPointer(input.PointerEvent) {}
+func (c headlessController) InjectKey(input.KeyEvent)         {}
+
+type realController struct {
+	win    *kit.Window
+	tokens theme.Tokens
+}
+
+func (c realController) Facts() map[string]any               { return namespacedFacts(c.tokens) }
+func (c realController) ScrollY() float64                    { return c.win.PageScrollY() }
+func (c realController) InjectPointer(ev input.PointerEvent) { c.win.InjectPointer(ev) }
+func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(ev) }
+
+type sliderPage struct{}
+
+func (sliderPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(sliderPageMeta()) }
+
+func sliderPageMeta() doc.Meta {
+	return doc.Meta{
+		ID: "slider", Title: "Slider 滑动输入条",
+		What: []string{
+			"滑动输入条（对齐 antd Slider 6.5.1 单轨横向基础面：min/max/step 吸附/dots/disabled）",
+			"几何官方 prepareComponentToken verbatim：handleSize=controlHeightLG/4=10（hover 16）、railSize=4、dotSize=8、rootH=12、handleLineWidth=2（hover 2.5）",
+			"实例模式：rail/track/handle/dots 全 paint 面读活态零重建；OnTapAt 点击跳转+OnDragMove 拖动吸附+OnDragEnd 收尾三通道",
+			"未实现：range 双值/vertical/marks/tooltip 浮层/reverse/draggableTrack/editable",
+		},
+		Demos: []doc.Demo{
+			{Title: slBasic, Note: "官方 basic：单值件（range 件挂账 DIFF-003）。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slBasic) }},
+			{Title: slEvent, Note: "官方 event：step 10 吸附件。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slEvent) }},
+			{Title: slTip, Note: "官方 show-tooltip：tooltip 浮层挂账 DIFF-001。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slTip) }},
+			{Title: slHandle, Note: "官方 disabled-handle：单值失效件（range 件挂账）。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slHandle) }},
+		},
+		API: sliderAPITable(),
+	}
+}
+
+func slRow(demo string) kit.Widget {
+	var items []kit.Widget
+	for _, f := range slFixtures() {
+		if f.Demo != demo {
+			continue
+		}
+		items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(slWidth, 12, kit.Slider(f.Props))))
+	}
+	return kit.ColumnSpacing(32, items...)
+}
+
+func main() {
+	specAuto := flag.Bool("spec-auto", false, "headless audit (JSON)")
+	auditReal := flag.Bool("audit", false, "real-window audit (JSON)")
+	fpMode := flag.String("fp", "", "fingerprint lane: baseline|check|restyle")
+	themeName := flag.String("theme", "default", "theme lane")
+	flag.Parse()
+	specPath := filepath.Join("examples", "kit", "slider", "spec.json")
+
+	if *fpMode != "" {
+		fpPath := "examples/kit/slider/testdata/spec_golden/slider_frame.json"
+		if *themeName != "" && *themeName != "default" {
+			fpPath = "examples/kit/slider/testdata/spec_golden/slider_frame_" + *themeName + ".json"
+		}
+		switch *fpMode {
+		case "baseline", "check":
+			fpRunSlider(*fpMode, fpPath, *themeName)
+			return
+		case "restyle":
+			off := os.Getenv("GPUI_OFFICIAL_JSON")
+			if off == "" {
+				fmt.Fprintln(os.Stderr, "-fp restyle: GPUI_OFFICIAL_JSON=<path> required")
+				os.Exit(2)
+			}
+			fpRestyle(off)
+			return
+		default:
+			fmt.Fprintln(os.Stderr, "-fp: want baseline|check|restyle")
+			os.Exit(2)
+		}
+	}
+
+	if *specAuto {
+		os.Exit(uitest.RunHeadless(headlessController{tokens: uitest.ThemeTokens(*themeName)},
+			func() (rendering.RenderObject, func()) {
+				return kit.HeadlessTreeWithTheme(sliderPage{}, uitest.ThemeTokens(*themeName), windowW, 9000)
+			}, specPath, *themeName, os.Stdout))
+	}
+
+	cfg := kit.AppConfig{Name: "kit-slider", Theme: uitest.ThemeTokens(*themeName)}
+	app := kit.NewApp(cfg)
+	defer app.Close()
+	win, err := app.NewWindow(kit.WindowOptions{
+		Title: "gpui kit slider — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Decorations: true, Resizable: true,
+	}, sliderPage{})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "slider: window:", err)
+		os.Exit(1)
+	}
+	slWin = win
+
+	reportPath := ""
+	if *auditReal {
+		if d, err := os.MkdirTemp("", "gpui-sl-audit"); err == nil {
+			reportPath = filepath.Join(d, "audit_report.json")
+		} else {
+			reportPath = filepath.Join(os.TempDir(), "audit_report.json")
+		}
+		go func() {
+			for i := 0; i < 100; i++ {
+				if win.RootNode() != nil && win.FrameStats().Frames >= 1 {
+					break
+				}
+				time.Sleep(100 * time.Millisecond)
+			}
+			rep, err := uitest.RunReal(win, realController{win: win, tokens: uitest.ThemeTokens(*themeName)}, specPath, reportPath, *themeName)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "audit:", err)
+				os.Exit(2)
+			}
+			fmt.Printf("real-window audit: pass=%v failed=%d skipped=%d warn=%d report=%s\n",
+				rep.Pass, rep.Failed, rep.Skipped, rep.Warn, reportPath)
+			app.Quit()
+		}()
+	}
+
+	if err := app.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "slider: run:", err)
+		os.Exit(1)
+	}
+
+	if *auditReal {
+		raw, err := os.ReadFile(reportPath)
+		if err != nil {
+			os.Exit(2)
+		}
+		fmt.Println(string(raw))
+		var rep struct {
+			Pass   bool `json:"pass"`
+			Failed int  `json:"failed"`
+		}
+		if json.Unmarshal(raw, &rep) != nil || !rep.Pass {
+			os.Exit(1)
+		}
+		return
+	}
+	raw, _ := json.Marshal(map[string]any{"ability": "F2-slider", "ok": true, "demos": 4, "spec": "v2"})
+	fmt.Println(string(raw))
+}
+
+func fpRunSlider(mode, fpPath, themeName string) {
+	cfg := kit.AppConfig{Name: "kit-slider-fp", Theme: uitest.ThemeTokens(themeName)}
+	app := kit.NewApp(cfg)
+	defer app.Close()
+	win, err := app.NewWindow(kit.WindowOptions{
+		Title: "gpui kit slider — fingerprint", Width: windowW, Height: windowH,
+		Decorations: true, Resizable: false,
+	}, sliderPage{})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "slider fp: window:", err)
+		os.Exit(1)
+	}
+	go func() { os.Exit(fingerprint.Lane(win, mode, fpPath)) }()
+	if err := app.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "slider fp: run:", err)
+		os.Exit(1)
+	}
+}

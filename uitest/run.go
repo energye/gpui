@@ -268,6 +268,8 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 	switch {
 	case op.Click != nil:
 		return d.injectClick(*op.Click)
+	case op.Drag != nil:
+		return d.injectDrag(*op.Drag)
 	case op.Hover != nil:
 		return d.injectHover(*op.Hover)
 	case op.Key != "":
@@ -418,6 +420,60 @@ func (d *genericRealDriver) injectClick(t audit.TargetRef) error {
 	}
 	if err := d.onUI(func() {
 		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerUp, X: p.X, Y: p.Y, Button: 1})
+	}); err != nil {
+		return err
+	}
+	return d.waitForPresents(1, 2*time.Second)
+}
+
+// injectDrag 一次 press-drag-release（from→to 帧间 8 步插值——每步等一帧
+// present，拖动吸附语义按真实 move 序列驱动；up 走 down-time path）.
+func (d *genericRealDriver) injectDrag(t audit.DragRef) error {
+	from, ok, err := d.resolvePoint(t.From)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return fmt.Errorf("drag from anchor %q not found", t.From.Anchor)
+	}
+	to, ok, err := d.resolvePoint(t.To)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return fmt.Errorf("drag to anchor %q not found", t.To.Anchor)
+	}
+	if err := d.onUI(func() {
+		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerMove, X: from.X, Y: from.Y})
+	}); err != nil {
+		return err
+	}
+	if err := d.waitForPresents(1, 2*time.Second); err != nil {
+		return err
+	}
+	if err := d.onUI(func() {
+		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerDown, X: from.X, Y: from.Y, Button: 1, Buttons: 1})
+	}); err != nil {
+		return err
+	}
+	if err := d.waitForPresents(1, 2*time.Second); err != nil {
+		return err
+	}
+	const steps = 8
+	for i := 1; i <= steps; i++ {
+		x := from.X + (to.X-from.X)*float64(i)/steps
+		y := from.Y + (to.Y-from.Y)*float64(i)/steps
+		if err := d.onUI(func() {
+			d.win.InjectPointer(input.PointerEvent{Kind: input.PointerMove, X: x, Y: y, Button: 1, Buttons: 1})
+		}); err != nil {
+			return err
+		}
+		if err := d.waitForPresents(1, 2*time.Second); err != nil {
+			return err
+		}
+	}
+	if err := d.onUI(func() {
+		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerUp, X: to.X, Y: to.Y, Button: 1})
 	}); err != nil {
 		return err
 	}
