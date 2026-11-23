@@ -51,6 +51,10 @@ type Window struct {
 	onKey            func(input.KeyEvent)
 	onPointer        func(input.PointerEvent)
 	onEvent          func(platform.Event)
+	// overlayCounts is the per-window overlay band counter registry
+	// (production semantic: automated/remote/a11y read the live popup stack
+	// depth). Components register their band count at Build.
+	overlayCounts map[string]int
 }
 
 func newKitWindow(a *App, aw *application.Window, root Widget) (*Window, error) {
@@ -411,6 +415,27 @@ func (w *Window) ScrollToRect(r rendering.Rect, margin float64) bool {
 		return true
 	}
 	vp.SetScrollOffset(vp.ScrollOffset().X, target)
+	w.Invalidate()
+	return true
+}
+
+// ScrollToTop scrolls the page back to the top (FloatButton.BackTop semantic;
+// durationMs is the host animation budget — this drives an instant jump since
+// the scroll host owns the eased animation).
+func (w *Window) ScrollToTop(durationMs int) bool {
+	if w == nil {
+		return false
+	}
+	_ = durationMs
+	s := w.pageScrollable()
+	if s == nil || s.Viewport == nil {
+		return false
+	}
+	vp := s.Viewport
+	if vp.ScrollOffset().Y == 0 {
+		return true
+	}
+	vp.SetScrollOffset(vp.ScrollOffset().X, 0)
 	w.Invalidate()
 	return true
 }
@@ -851,6 +876,39 @@ func (w *Window) FocusManager() *focus.FocusManager {
 		return nil
 	}
 	return w.focusMgr
+}
+
+// SetOverlayCount registers the live popup stack depth for a band (production
+// semantic: automated/remote/a11y read the popup count). Components call this
+// at Build with their current overlay depth; 0 clears the band.
+func (w *Window) SetOverlayCount(band string, n int) {
+	if w == nil || band == "" {
+		return
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.overlayCounts == nil {
+		w.overlayCounts = map[string]int{}
+	}
+	if n <= 0 {
+		delete(w.overlayCounts, band)
+	} else {
+		w.overlayCounts[band] = n
+	}
+}
+
+// OverlayCounts returns a snapshot copy of the per-band popup counts.
+func (w *Window) OverlayCounts() map[string]int {
+	if w == nil {
+		return nil
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	out := make(map[string]int, len(w.overlayCounts))
+	for k, v := range w.overlayCounts {
+		out[k] = v
+	}
+	return out
 }
 
 // AddTicker registers a component-owned frame ticker. Tickers must remove

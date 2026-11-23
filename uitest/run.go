@@ -215,7 +215,7 @@ func (d *genericRealDriver) EvalContext() *specprobe.EvalContext {
 	var root rendering.RenderObject
 	_ = d.onUI(func() { root = d.win.RootNode() })
 	if root == nil {
-		return &specprobe.EvalContext{Tokens: d.tokens, Overlays: map[string]int{}}
+		return &specprobe.EvalContext{Tokens: d.tokens, Overlays: d.win.OverlayCounts()}
 	}
 	rects := kit.TrackedRects(root)
 	// 视口换算: 布局树 Offset 是页面坐标（viewport 滚动走绘制平移，不改
@@ -249,7 +249,7 @@ func (d *genericRealDriver) EvalContext() *specprobe.EvalContext {
 		Snapshot: d.captureFrame(),
 		Tokens:   d.tokens,
 		Facts:    facts,
-		Overlays: map[string]int{},
+		Overlays: d.win.OverlayCounts(),
 		ScrollY:  d.controller.ScrollY(),
 	}
 }
