@@ -1,0 +1,44 @@
+//----------------------------------------
+//
+// Copyright yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// select_state.go — Select 声明式 Widget（Flutter W1-W7）。
+
+// Select builds one antd Select（声明式入口）.
+func Select(props SelectProps) Widget { return selectWidget{props: props} }
+
+type selectWidget struct{ props SelectProps }
+
+func (w selectWidget) CreateState() State { return &selectState{props: w.props} }
+
+type selectState struct {
+	StateBase
+	props SelectProps
+	inst  *SelectInstance
+}
+
+func (s *selectState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(selectWidget); ok {
+		s.props = w.props
+	}
+}
+
+func (s *selectState) Build(ctx BuildContext) Widget {
+	if s.inst == nil {
+		s.inst = BuildSelect(ctx.ScopeCtx(), s.props)
+	} else {
+		s.inst.updateProps(s.props)
+	}
+	w, h := s.inst.Size()
+	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
+}
+
+func (s *selectState) Dispose() { s.inst = nil }

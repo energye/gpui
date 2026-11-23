@@ -1,0 +1,908 @@
+{
+  "specVersion": 2,
+  "component": "time-picker",
+  "behaviorPrefix": "TIMEPICKER",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/time-picker/index.zh-CN.md#api",
+      "style": "components/date-picker/style/index.ts",
+      "demos": [
+        "basic",
+        "value",
+        "size",
+        "disabled",
+        "status",
+        "variant",
+        "12hours",
+        "interval-options",
+        "hide-column"
+      ],
+      "semantic": "components/time-picker/demo/_semantic.tsx",
+      "tests": "components/time-picker/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "allowClear",
+      "type": "boolean | { clearIcon?: ReactNode }",
+      "default": "true",
+      "since": "5.8.0: 支持对象类型",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义清除按钮",
+      "kit": "TimePickerProps.AllowClear"
+    },
+    {
+      "name": "addon",
+      "type": "() => ReactNode",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "TimePicker 面板底部的附加内容渲染函数，请使用 `renderExtraFooter` 替代",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "cellRender",
+      "type": "(current: number, info: { originNode: React.ReactNode, today: dayjs, range?: 'start' | 'end', subType: 'hour' | 'minute' | 'second' | 'meridiem' }) => React.ReactNode",
+      "default": "-",
+      "since": "5.4.0",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义单元格的内容",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "changeOnScroll",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.14.0",
+      "table": "API",
+      "parent": "",
+      "desc": "在滚动时改变选择值",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "defaultValue",
+      "type": "[dayjs](http://day.js.org/)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "默认时间",
+      "kit": "TimePickerProps.DefaultValue/DefaultSet"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "禁用全部操作",
+      "kit": "TimePickerProps.Disabled"
+    },
+    {
+      "name": "disabledTime",
+      "type": "[DisabledTime](#disabledtime)",
+      "default": "-",
+      "since": "4.19.0",
+      "table": "API",
+      "parent": "",
+      "desc": "不可选择的时间",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "format",
+      "type": "string",
+      "default": "`HH:mm:ss`",
+      "table": "API",
+      "parent": "",
+      "desc": "展示的时间格式",
+      "kit": "TimePickerProps.Format"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "function(trigger)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "定义浮层的容器，默认为 body 上新建 div",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "hideDisabledOptions",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "隐藏禁止选择的选项",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "hourStep",
+      "type": "number",
+      "default": "1",
+      "table": "API",
+      "parent": "",
+      "desc": "小时选项间隔",
+      "kit": "TimePickerProps.HourStep"
+    },
+    {
+      "name": "inputReadOnly",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "设置输入框为只读（避免在移动设备上打开虚拟键盘）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "minuteStep",
+      "type": "number",
+      "default": "1",
+      "table": "API",
+      "parent": "",
+      "desc": "分钟选项间隔",
+      "kit": "TimePickerProps.MinuteStep"
+    },
+    {
+      "name": "needConfirm",
+      "type": "boolean",
+      "default": "-",
+      "since": "5.14.0",
+      "table": "API",
+      "parent": "",
+      "desc": "是否需要确认按钮，为 `false` 时失去焦点即代表选择",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "面板是否打开",
+      "kit": "TimePickerProps.Open/OpenSet"
+    },
+    {
+      "name": "placeholder",
+      "type": "string | \\[string, string]",
+      "default": "`请选择时间`",
+      "table": "API",
+      "parent": "",
+      "desc": "没有值的时候显示的内容",
+      "kit": "TimePickerProps.Placeholder"
+    },
+    {
+      "name": "placement",
+      "type": "`bottomLeft` `bottomRight` `topLeft` `topRight`",
+      "default": "bottomLeft",
+      "table": "API",
+      "parent": "",
+      "desc": "选择框弹出的位置",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "popupClassName",
+      "type": "string",
+      "default": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "弹出层类名，请使用 `classNames.popup` 替换",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "popupStyle",
+      "type": "object",
+      "default": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "弹出层样式对象, 请使用 `styles.popup` 替换",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "prefix",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "5.22.0",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义前缀",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "previewValue",
+      "type": "false | hover",
+      "default": "hover",
+      "since": "6.0.0",
+      "table": "API",
+      "parent": "",
+      "desc": "当用户选择时间悬停选项时，输入字段的值会发生临时更改",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "renderExtraFooter",
+      "type": "() => ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "选择框底部显示自定义的内容",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "secondStep",
+      "type": "number",
+      "default": "1",
+      "table": "API",
+      "parent": "",
+      "desc": "秒选项间隔",
+      "kit": "TimePickerProps.SecondStep"
+    },
+    {
+      "name": "showNow",
+      "type": "boolean",
+      "default": "-",
+      "since": "4.4.0",
+      "table": "API",
+      "parent": "",
+      "desc": "面板是否显示“此刻”按钮",
+      "kit": "TimePickerProps.ShowNow"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "输入框大小，`large` 高度为 40px，`small` 为 24px，默认是 32px",
+      "kit": "TimePickerProps.Size"
+    },
+    {
+      "name": "status",
+      "type": "'error' | 'warning' | 'success' | 'validating'",
+      "default": "-",
+      "since": "4.19.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置校验状态",
+      "kit": "TimePickerProps.Status"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "suffixIcon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义的选择框后缀图标",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "use12Hours",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "使用 12 小时制，为 true 时 `format` 默认为 `h:mm:ss a`",
+      "kit": "TimePickerProps.Use12Hours"
+    },
+    {
+      "name": "value",
+      "type": "[dayjs](http://day.js.org/)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当前时间",
+      "kit": "TimePickerProps.Value/ValueSet"
+    },
+    {
+      "name": "variant",
+      "type": "`outlined` | `borderless` | `filled` | `underlined`",
+      "default": "`outlined`",
+      "since": "5.13.0 | `underlined`: 5.24.0",
+      "table": "API",
+      "parent": "",
+      "desc": "形态变体",
+      "kit": "TimePickerProps.Variant/VariantSet"
+    },
+    {
+      "name": "onCalendarChange",
+      "type": "function(dates: \\[dayjs, dayjs], dateStrings: \\[string, string], info: { range:`start`|`end` })",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "待选日期发生变化的回调。`info` 参数自 4.4.0 添加",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onChange",
+      "type": "function(time: dayjs, timeString: string): void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "时间发生变化的回调",
+      "kit": "TimePickerProps.OnChange"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void",
+      "default": "-",
+      "since": "6.5.0",
+      "table": "API",
+      "parent": "",
+      "desc": "点击清除按钮时的回调",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "面板打开/关闭时的回调",
+      "kit": "TimePickerProps.OnOpenChange"
+    },
+    {
+      "name": "disabledTime",
+      "type": "[RangeDisabledTime](#rangedisabledtime)",
+      "default": "-",
+      "since": "4.19.0",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "不可选择的时间",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "order",
+      "type": "boolean",
+      "default": "true",
+      "since": "4.1.0",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "始末时间是否自动排序",
+      "kit": "diff:DIFF-003"
+    }
+  ],
+  "semanticDom": [
+    "input",
+    "popup",
+    "panel",
+    "column"
+  ],
+  "demos": [
+    {
+      "id": "12hours",
+      "file": "demo/12hours.tsx",
+      "has_md": true
+    },
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "addon",
+      "file": "demo/addon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "change-on-scroll",
+      "file": "demo/change-on-scroll.tsx",
+      "has_md": true
+    },
+    {
+      "id": "colored-popup",
+      "file": "demo/colored-popup.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "hide-column",
+      "file": "demo/hide-column.tsx",
+      "has_md": true
+    },
+    {
+      "id": "interval-options",
+      "file": "demo/interval-options.tsx",
+      "has_md": true
+    },
+    {
+      "id": "need-confirm",
+      "file": "demo/need-confirm.tsx",
+      "has_md": true
+    },
+    {
+      "id": "range-picker",
+      "file": "demo/range-picker.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "status",
+      "file": "demo/status.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "suffix",
+      "file": "demo/suffix.tsx",
+      "has_md": true
+    },
+    {
+      "id": "value",
+      "file": "demo/value.tsx",
+      "has_md": true
+    },
+    {
+      "id": "variant",
+      "file": "demo/variant.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokens": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.tsx",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "warning for addon",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "not render clean icon when allowClear is false",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "clearIcon should render correctly",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should trigger onClear when click clear button",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should trigger onClear in RangePicker when click clear button",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "prop locale should works",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should pass popupClassName prop to Picker as dropdownClassName prop",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should pass popupClassName prop to RangePicker as dropdownClassName prop",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support bordered",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support classNames and styles",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should merge context and component classNames and styles correctly",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/legacy.test.tsx",
+      "title": "compatible onSelect",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support semantic classNames and styles with useMergeSemantic",
+      "expects": 8,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "No need picker props",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "time-picker",
+      "assert": "根角色 combobox + AriaLabel；列 listbox"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "TimePicker.RangePicker",
+      "official": "时间范围双面板",
+      "kit": "挂账（range P1）",
+      "why": "range 面板 P1"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "disabledTime/needConfirm/renderExtraFooter",
+      "official": "禁选时间/确认/页脚",
+      "kit": "挂账",
+      "why": "高级交互 P1"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "web 专属/浮层",
+      "official": "cellRender/getPopupContainer/placement/12h 面板/滚动",
+      "kit": "无 DOM/函数渲染；面板固定",
+      "why": "桌面无 DOM + F4"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "locale/RTL",
+      "official": "多语言",
+      "kit": "默认 en",
+      "why": "locale P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "open×size×variant×status×disabled×12h×theme(4)",
+    "geometry": {
+      "timeColumnWidth": "controlHeightLG*1.4=56",
+      "timeCellHeight": "28",
+      "timeColumnHeight": "28*8=224",
+      "triggerHeight": "controlHeight（复用 Input）"
+    },
+    "interactionRules": "触发框点击展开；列格点击选时/分/秒；受控只回调",
+    "demoCoverage": "basic/value/size/disabled/status/variant/12hours/interval/hide-column 全实现",
+    "fixtures": "tp#0 基本 / tp#1 value / tp#2 size-small / tp#3 size-large / tp#4 disabled / tp#5 间隔 / tp#6 12h",
+    "gaps": [
+      "RangePicker(DIFF-001)",
+      "disabledTime/confirm(DIFF-002)",
+      "web 专属/浮层(DIFF-003)",
+      "locale(DIFF-004)"
+    ],
+    "perf": {
+      "mount_ms": 3.16,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "值",
+        "三种大小",
+        "禁用",
+        "间隔",
+        "12小时制",
+        "功能 API 表"
+      ],
+      "apiRows": 38,
+      "minElements": 7
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "tp",
+                "min": 7
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp#0.format",
+                "expect": "HH:mm:ss"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "TP-b1 几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp#0.time_cell_height",
+                "expect": 28
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp#0.time_column_width",
+                "expect": 56,
+                "note": "controlHeightLG*1.4"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp#0.height",
+                "expect": 32
+              }
+            ]
+          },
+          {
+            "name": "B-tp1 展开",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tp#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "tp#0",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp#0.is_open",
+                "expect": true
+              }
+            ],
+            "theme": "default"
+          }
+        ]
+      },
+      {
+        "name": "值",
+        "cases": [
+          {
+            "name": "TP-v1 value",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp#1.has_value",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "三种大小",
+        "cases": [
+          {
+            "name": "TP-z1 三档",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp#2.height",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp#3.height",
+                "expect": 40
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用",
+        "cases": [
+          {
+            "name": "TP-d1",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp#4.disabled",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "间隔",
+        "cases": [
+          {
+            "name": "TP-i1 step",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp#5.hour_step",
+                "expect": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "12小时制",
+        "cases": [
+          {
+            "name": "TP-12h",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp#6.use12",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "RangePicker DIFF-001",
+      "disabledTime DIFF-002",
+      "web 专属/浮层 DIFF-003",
+      "locale DIFF-004"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "input",
+      "date_engine"
+    ],
+    "kitFiles": [
+      "ui/kit/time_picker_props.go",
+      "ui/kit/time_picker_render.go",
+      "ui/kit/time_picker_state.go"
+    ],
+    "window": "time-picker",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

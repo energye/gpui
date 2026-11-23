@@ -1,0 +1,4622 @@
+{
+  "specVersion": 2,
+  "component": "date-picker",
+  "behaviorPrefix": "DATEPICKER",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/date-picker/index.zh-CN.md#api",
+      "style": "components/date-picker/style/index.ts",
+      "demos": [
+        "basic",
+        "format",
+        "disabled",
+        "disabled-date",
+        "size",
+        "status",
+        "variant",
+        "allow-empty",
+        "start-end"
+      ],
+      "semantic": "components/date-picker/demo/_semantic.tsx",
+      "tests": "components/date-picker/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "allowClear",
+      "type": "boolean | { clearIcon?: ReactNode }",
+      "default": "true",
+      "since": "5.8.0: 支持对象类型",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "自定义清除按钮",
+      "kit": "DatePickerProps.AllowClear"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "true",
+      "since": "-",
+      "deprecated": true,
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "是否带边框，请使用 `variant` 替代",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "选择器 className",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "dateRender",
+      "type": "function(currentDate: dayjs, today: dayjs) => React.ReactNode",
+      "default": "-",
+      "since": "< 5.4.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "自定义日期单元格的内容，5.4.0 起用 `cellRender` 代替",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "cellRender",
+      "type": "(current: dayjs, info: { originNode: React.ReactElement,today: DateType, range?: 'start' | 'end', type: PanelMode, locale?: Locale, subType?: 'hour' | 'minute' | 'second' | 'meridiem' }) => React.ReactNode",
+      "default": "-",
+      "since": "5.4.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "自定义单元格的内容",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "components",
+      "type": "Record<Panel | 'input', React.ComponentType>",
+      "default": "-",
+      "since": "5.14.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "自定义面板",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "是否默认展开控制弹层",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "禁用",
+      "kit": "DatePickerProps.Disabled"
+    },
+    {
+      "name": "disabledDate",
+      "type": "(currentDate: dayjs, info: { from?: dayjs, type: Picker }) => boolean",
+      "default": "-",
+      "since": "`info`: 5.14.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "不可选择的日期",
+      "kit": "DatePickerProps.DisabledDate"
+    },
+    {
+      "name": "dropdownClassName",
+      "type": "string",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "弹出日历的 className，请使用 `classNames.popup.root` 替代",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "format",
+      "type": "[formatType](#formattype)",
+      "default": "[@rc-component/picker](https://github.com/react-component/picker/blob/f512f18ed59d6791280d1c3d7d37abbb9867eb0b/src/utils/uiUtil.ts#L155-L177)",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "设置日期格式，为数组时支持多格式匹配，展示以第一个为准。配置参考 [dayjs#format](https://day.js.org/docs/zh-CN/display/format#%E6%94%AF%E6%8C%81%E7%9A%84%E6%A0%BC%E5%BC%8F%E5%8C%96%E5%8D%A0%E4%BD%8D%E7%AC%A6%E5%88%97%E8%A1%A8)。示例：[自定义格式](#date-picker-demo-format)",
+      "kit": "DatePickerProps.Format"
+    },
+    {
+      "name": "order",
+      "type": "boolean",
+      "default": "true",
+      "since": "5.14.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "多选、范围时是否自动排序",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "preserveInvalidOnBlur",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.14.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "失去焦点是否要清空输入框内无效内容",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "popupClassName",
+      "type": "string",
+      "default": "-",
+      "since": "4.23.0",
+      "deprecated": true,
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "额外的弹出日历 className，使用 `classNames.popup.root` 替代",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "function(trigger)",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "定义浮层的容器，默认为 body 上新建 div",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "inputReadOnly",
+      "type": "boolean",
+      "default": "false",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "设置输入框为只读（避免在移动设备上打开虚拟键盘）",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "locale",
+      "type": "object",
+      "default": "[默认配置](https://github.com/ant-design/ant-design/blob/master/components/date-picker/locale/example.json)",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "国际化配置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "minDate",
+      "type": "dayjs",
+      "default": "-",
+      "since": "5.14.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "最小日期，同样会限制面板的切换范围",
+      "kit": "DatePickerProps.MinDate"
+    },
+    {
+      "name": "maxDate",
+      "type": "dayjs",
+      "default": "-",
+      "since": "5.14.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "最大日期，同样会限制面板的切换范围",
+      "kit": "DatePickerProps.MaxDate"
+    },
+    {
+      "name": "mode",
+      "type": "`time` | `date` | `month` | `year` | `decade`",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "日期面板的状态（[设置后无法选择年份/月份？](/docs/react/faq#当我指定了-datepickerrangepicker-的-mode-属性后点击后无法选择年份月份)）",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "needConfirm",
+      "type": "boolean",
+      "default": "-",
+      "since": "5.14.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "是否需要确认按钮，为 `false` 时失去焦点即代表选择。当设置 `multiple` 时默认为 `false`",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "nextIcon",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "4.17.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "自定义下一个图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "控制弹层是否展开",
+      "kit": "DatePickerProps.Open/OpenSet"
+    },
+    {
+      "name": "panelRender",
+      "type": "(panelNode) => ReactNode",
+      "default": "-",
+      "since": "4.5.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "自定义渲染面板",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "picker",
+      "type": "`date` | `week` | `month` | `quarter` | `year`",
+      "default": "`date`",
+      "since": "`quarter`: 4.1.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "设置选择器类型",
+      "kit": "DatePickerProps.Picker/PickerSet"
+    },
+    {
+      "name": "placeholder",
+      "type": "string | \\[string, string]",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "输入框提示文字",
+      "kit": "DatePickerProps.Placeholder"
+    },
+    {
+      "name": "placement",
+      "type": "`bottomLeft` `bottomRight` `topLeft` `topRight`",
+      "default": "bottomLeft",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "选择框弹出的位置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "popupStyle",
+      "type": "CSSProperties",
+      "default": "{}",
+      "deprecated": true,
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "额外的弹出日历样式，使用 `styles.popup.root` 替代",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "prefix",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "5.22.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "自定义前缀",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "prevIcon",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "4.17.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "自定义上一个图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "previewValue",
+      "type": "false | hover",
+      "default": "hover",
+      "since": "6.0.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "当用户选择日期悬停选项时，输入字段的值会发生临时更改",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "presets",
+      "type": "{ label: React.ReactNode, value: Dayjs | (() => Dayjs) }\\[]",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "预设时间范围快捷选择, 自 `5.8.0` 起 value 支持函数返回值",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "输入框大小，`large` 高度为 40px，`small` 为 24px，默认是 32px",
+      "kit": "DatePickerProps.Size"
+    },
+    {
+      "name": "status",
+      "type": "'error' | 'warning'",
+      "default": "-",
+      "since": "4.19.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "设置校验状态",
+      "kit": "DatePickerProps.Status"
+    },
+    {
+      "name": "style",
+      "type": "CSSProperties",
+      "default": "{}",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "自定义输入框样式",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "suffixIcon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "自定义的选择框后缀图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "superNextIcon",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "4.17.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "自定义 `>>` 切换图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "superPrevIcon",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "4.17.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "自定义 `<<` 切换图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "clearIcon",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "×",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "（仅支持全局配置）自定义清除图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "variant",
+      "type": "`outlined` | `borderless` | `filled` | `underlined`",
+      "default": "`outlined`",
+      "since": "5.13.0 | `underlined`: 5.24.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "形态变体",
+      "kit": "DatePickerProps.Variant/VariantSet"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void",
+      "default": "-",
+      "since": "6.5.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "点击清除按钮时的回调",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "function(open)",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "弹出日历和关闭日历的回调",
+      "kit": "DatePickerProps.OnOpenChange"
+    },
+    {
+      "name": "onPanelChange",
+      "type": "function(value, mode)",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "日历面板切换的回调",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onSelect",
+      "type": "function(value)",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "选中日期时的回调，请使用 `onCalendarChange` 替代",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "defaultPickerValue",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "-",
+      "since": "5.14.0",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "默认面板日期，每次面板打开时会被重置到该日期",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "defaultValue",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "-",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "默认日期，如果开始时间或结束时间为 `null` 或者 `undefined`，日期范围将是一个开区间",
+      "kit": "DatePickerProps.DefaultValue/DefaultSet"
+    },
+    {
+      "name": "disabledTime",
+      "type": "function(date)",
+      "default": "-",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "不可选择的时间",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "format",
+      "type": "[formatType](#formattype)",
+      "default": "`YYYY-MM-DD`",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "展示的日期格式，配置参考 [dayjs#format](https://day.js.org/docs/zh-CN/display/format#%E6%94%AF%E6%8C%81%E7%9A%84%E6%A0%BC%E5%BC%8F%E5%8C%96%E5%8D%A0%E4%BD%8D%E7%AC%A6%E5%88%97%E8%A1%A8)。",
+      "kit": "DatePickerProps.Format"
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.14.0",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "是否为多选，不支持 `showTime`",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "pickerValue",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "-",
+      "since": "5.14.0",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "面板日期，可以用于受控切换面板所在日期。配合 `onPanelChange` 使用。",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "renderExtraFooter",
+      "type": "(mode) => React.ReactNode",
+      "default": "-",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "在面板中添加额外的页脚",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "showNow",
+      "type": "boolean",
+      "default": "-",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "显示当前日期时间的快捷选择",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "showTime",
+      "type": "Object | boolean",
+      "default": "[TimePicker Options](/components/time-picker-cn#api)",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "增加时间选择功能",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "showTime.defaultValue",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "dayjs()",
+      "since": "5.27.3",
+      "deprecated": true,
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "请使用 `showTime.defaultOpenValue`",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "showTime.defaultOpenValue",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "dayjs()",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "设置用户选择日期时默认的时分秒，[例子](#date-picker-demo-disabled-date)",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "showWeek",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.14.0",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "DatePicker 下展示当前周",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "value",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "-",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "日期",
+      "kit": "DatePickerProps.Value/ValueSet"
+    },
+    {
+      "name": "onChange",
+      "type": "function(date: dayjs | null, dateString: string | null)",
+      "default": "-",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "时间发生变化的回调",
+      "kit": "DatePickerProps.OnChange"
+    },
+    {
+      "name": "onOk",
+      "type": "function()",
+      "default": "-",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "点击确定按钮的回调",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onPanelChange",
+      "type": "function(value, mode)",
+      "default": "-",
+      "table": "DatePicker",
+      "parent": "datepicker",
+      "desc": "日期面板变化时的回调",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "defaultValue",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "-",
+      "table": "DatePicker\\[picker=year]",
+      "parent": "datepicker\\[picker=year]",
+      "desc": "默认日期",
+      "kit": "DatePickerProps.DefaultValue/DefaultSet"
+    },
+    {
+      "name": "format",
+      "type": "[formatType](#formattype)",
+      "default": "`YYYY`",
+      "table": "DatePicker\\[picker=year]",
+      "parent": "datepicker\\[picker=year]",
+      "desc": "展示的日期格式，配置参考 [dayjs#format](https://day.js.org/docs/zh-CN/display/format#%E6%94%AF%E6%8C%81%E7%9A%84%E6%A0%BC%E5%BC%8F%E5%8C%96%E5%8D%A0%E4%BD%8D%E7%AC%A6%E5%88%97%E8%A1%A8)。",
+      "kit": "DatePickerProps.Format"
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.14.0",
+      "table": "DatePicker\\[picker=year]",
+      "parent": "datepicker\\[picker=year]",
+      "desc": "是否为多选",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "renderExtraFooter",
+      "type": "() => React.ReactNode",
+      "default": "-",
+      "table": "DatePicker\\[picker=year]",
+      "parent": "datepicker\\[picker=year]",
+      "desc": "在面板中添加额外的页脚",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "tagRender",
+      "type": "(props) => ReactNode",
+      "default": "-",
+      "since": "6.4.0",
+      "table": "DatePicker\\[picker=year]",
+      "parent": "datepicker\\[picker=year]",
+      "desc": "自定义 tag 内容 render，仅在 `multiple` 模式下生效",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "value",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "-",
+      "table": "DatePicker\\[picker=year]",
+      "parent": "datepicker\\[picker=year]",
+      "desc": "日期",
+      "kit": "DatePickerProps.Value/ValueSet"
+    },
+    {
+      "name": "onChange",
+      "type": "function(date: dayjs | null, dateString: string | null)",
+      "default": "-",
+      "table": "DatePicker\\[picker=year]",
+      "parent": "datepicker\\[picker=year]",
+      "desc": "时间发生变化的回调，发生在用户选择时间时",
+      "kit": "DatePickerProps.OnChange"
+    },
+    {
+      "name": "defaultValue",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "-",
+      "table": "DatePicker\\[picker=quarter]",
+      "parent": "datepicker\\[picker=quarter]",
+      "desc": "默认日期",
+      "kit": "DatePickerProps.DefaultValue/DefaultSet"
+    },
+    {
+      "name": "format",
+      "type": "[formatType](#formattype)",
+      "default": "`YYYY-\\QQ`",
+      "table": "DatePicker\\[picker=quarter]",
+      "parent": "datepicker\\[picker=quarter]",
+      "desc": "展示的日期格式，配置参考 [dayjs#format](https://day.js.org/docs/zh-CN/display/format#%E6%94%AF%E6%8C%81%E7%9A%84%E6%A0%BC%E5%BC%8F%E5%8C%96%E5%8D%A0%E4%BD%8D%E7%AC%A6%E5%88%97%E8%A1%A8)。",
+      "kit": "DatePickerProps.Format"
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.14.0",
+      "table": "DatePicker\\[picker=quarter]",
+      "parent": "datepicker\\[picker=quarter]",
+      "desc": "是否为多选",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "renderExtraFooter",
+      "type": "() => React.ReactNode",
+      "default": "-",
+      "table": "DatePicker\\[picker=quarter]",
+      "parent": "datepicker\\[picker=quarter]",
+      "desc": "在面板中添加额外的页脚",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "tagRender",
+      "type": "(props) => ReactNode",
+      "default": "-",
+      "since": "6.4.0",
+      "table": "DatePicker\\[picker=quarter]",
+      "parent": "datepicker\\[picker=quarter]",
+      "desc": "自定义 tag 内容 render，仅在 `multiple` 模式下生效",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "value",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "-",
+      "table": "DatePicker\\[picker=quarter]",
+      "parent": "datepicker\\[picker=quarter]",
+      "desc": "日期",
+      "kit": "DatePickerProps.Value/ValueSet"
+    },
+    {
+      "name": "onChange",
+      "type": "function(date: dayjs | null, dateString: string | null)",
+      "default": "-",
+      "table": "DatePicker\\[picker=quarter]",
+      "parent": "datepicker\\[picker=quarter]",
+      "desc": "时间发生变化的回调，发生在用户选择时间时",
+      "kit": "DatePickerProps.OnChange"
+    },
+    {
+      "name": "defaultValue",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "-",
+      "table": "DatePicker\\[picker=month]",
+      "parent": "datepicker\\[picker=month]",
+      "desc": "默认日期",
+      "kit": "DatePickerProps.DefaultValue/DefaultSet"
+    },
+    {
+      "name": "format",
+      "type": "[formatType](#formattype)",
+      "default": "`YYYY-MM`",
+      "table": "DatePicker\\[picker=month]",
+      "parent": "datepicker\\[picker=month]",
+      "desc": "展示的日期格式，配置参考 [dayjs#format](https://day.js.org/docs/zh-CN/display/format#%E6%94%AF%E6%8C%81%E7%9A%84%E6%A0%BC%E5%BC%8F%E5%8C%96%E5%8D%A0%E4%BD%8D%E7%AC%A6%E5%88%97%E8%A1%A8)。",
+      "kit": "DatePickerProps.Format"
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.14.0",
+      "table": "DatePicker\\[picker=month]",
+      "parent": "datepicker\\[picker=month]",
+      "desc": "是否为多选",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "renderExtraFooter",
+      "type": "() => React.ReactNode",
+      "default": "-",
+      "table": "DatePicker\\[picker=month]",
+      "parent": "datepicker\\[picker=month]",
+      "desc": "在面板中添加额外的页脚",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "tagRender",
+      "type": "(props) => ReactNode",
+      "default": "-",
+      "since": "6.4.0",
+      "table": "DatePicker\\[picker=month]",
+      "parent": "datepicker\\[picker=month]",
+      "desc": "自定义 tag 内容 render，仅在 `multiple` 模式下生效",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "value",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "-",
+      "table": "DatePicker\\[picker=month]",
+      "parent": "datepicker\\[picker=month]",
+      "desc": "日期",
+      "kit": "DatePickerProps.Value/ValueSet"
+    },
+    {
+      "name": "onChange",
+      "type": "function(date: dayjs | null, dateString: string | null)",
+      "default": "-",
+      "table": "DatePicker\\[picker=month]",
+      "parent": "datepicker\\[picker=month]",
+      "desc": "时间发生变化的回调，发生在用户选择时间时",
+      "kit": "DatePickerProps.OnChange"
+    },
+    {
+      "name": "defaultValue",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "-",
+      "table": "DatePicker\\[picker=week]",
+      "parent": "datepicker\\[picker=week]",
+      "desc": "默认日期",
+      "kit": "DatePickerProps.DefaultValue/DefaultSet"
+    },
+    {
+      "name": "format",
+      "type": "[formatType](#formattype)",
+      "default": "`YYYY-wo`",
+      "table": "DatePicker\\[picker=week]",
+      "parent": "datepicker\\[picker=week]",
+      "desc": "展示的日期格式，配置参考 [dayjs#format](https://day.js.org/docs/zh-CN/display/format#%E6%94%AF%E6%8C%81%E7%9A%84%E6%A0%BC%E5%BC%8F%E5%8C%96%E5%8D%A0%E4%BD%8D%E7%AC%A6%E5%88%97%E8%A1%A8)。",
+      "kit": "DatePickerProps.Format"
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.14.0",
+      "table": "DatePicker\\[picker=week]",
+      "parent": "datepicker\\[picker=week]",
+      "desc": "是否为多选",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "renderExtraFooter",
+      "type": "(mode) => React.ReactNode",
+      "default": "-",
+      "table": "DatePicker\\[picker=week]",
+      "parent": "datepicker\\[picker=week]",
+      "desc": "在面板中添加额外的页脚",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "tagRender",
+      "type": "(props) => ReactNode",
+      "default": "-",
+      "since": "6.4.0",
+      "table": "DatePicker\\[picker=week]",
+      "parent": "datepicker\\[picker=week]",
+      "desc": "自定义 tag 内容 render，仅在 `multiple` 模式下生效",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "value",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "-",
+      "table": "DatePicker\\[picker=week]",
+      "parent": "datepicker\\[picker=week]",
+      "desc": "日期",
+      "kit": "DatePickerProps.Value/ValueSet"
+    },
+    {
+      "name": "onChange",
+      "type": "function(date: dayjs | null, dateString: string | null)",
+      "default": "-",
+      "table": "DatePicker\\[picker=week]",
+      "parent": "datepicker\\[picker=week]",
+      "desc": "时间发生变化的回调，发生在用户选择时间时",
+      "kit": "DatePickerProps.OnChange"
+    },
+    {
+      "name": "showWeek",
+      "type": "boolean",
+      "default": "true",
+      "since": "5.14.0",
+      "table": "DatePicker\\[picker=week]",
+      "parent": "datepicker\\[picker=week]",
+      "desc": "DatePicker 下展示当前周",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "allowEmpty",
+      "type": "\\[boolean, boolean]",
+      "default": "\\[false, false]",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "允许起始项部分为空",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "cellRender",
+      "type": "(current: dayjs, info: { originNode: React.ReactElement,today: DateType, range?: 'start' | 'end', type: PanelMode, locale?: Locale, subType?: 'hour' | 'minute' | 'second' | 'meridiem' }) => React.ReactNode",
+      "default": "-",
+      "since": "5.4.0",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "自定义单元格的内容。",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "dateRender",
+      "type": "function(currentDate: dayjs, today: dayjs) => React.ReactNode",
+      "default": "-",
+      "since": "< 5.4.0",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "自定义日期单元格的内容，5.4.0 起用 `cellRender` 代替",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "defaultPickerValue",
+      "type": "\\[[dayjs](https://day.js.org/), [dayjs](https://day.js.org/)]",
+      "default": "-",
+      "since": "5.14.0",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "默认面板日期，每次面板打开时会被重置到该日期",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "defaultValue",
+      "type": "\\[[dayjs](https://day.js.org/), [dayjs](https://day.js.org/)]",
+      "default": "-",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "默认日期",
+      "kit": "DatePickerProps.DefaultValue/DefaultSet"
+    },
+    {
+      "name": "disabled",
+      "type": "\\[boolean, boolean]",
+      "default": "-",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "禁用起始项",
+      "kit": "DatePickerProps.Disabled"
+    },
+    {
+      "name": "disabledTime",
+      "type": "function(date: dayjs, partial: `start` | `end`, info: { from?: dayjs })",
+      "default": "-",
+      "since": "`info.from`: 5.17.0",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "不可选择的时间",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "format",
+      "type": "[formatType](#formattype)",
+      "default": "`YYYY-MM-DD HH:mm:ss`",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "展示的日期格式，配置参考 [dayjs#format](https://day.js.org/docs/zh-CN/display/format#%E6%94%AF%E6%8C%81%E7%9A%84%E6%A0%BC%E5%BC%8F%E5%8C%96%E5%8D%A0%E4%BD%8D%E7%AC%A6%E5%88%97%E8%A1%A8)。",
+      "kit": "DatePickerProps.Format"
+    },
+    {
+      "name": "id",
+      "type": "{ start?: string, end?: string }",
+      "default": "-",
+      "since": "5.14.0",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "设置输入框 `id` 属性。",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "pickerValue",
+      "type": "\\[[dayjs](https://day.js.org/), [dayjs](https://day.js.org/)]",
+      "default": "-",
+      "since": "5.14.0",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "面板日期，可以用于受控切换面板所在日期。配合 `onPanelChange` 使用。",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "presets",
+      "type": "{ label: React.ReactNode, value: \\[(Dayjs | (() => Dayjs)), (Dayjs | (() => Dayjs))] }\\[]",
+      "default": "-",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "预设时间范围快捷选择，自 `5.8.0` 起 value 支持函数返回值",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "renderExtraFooter",
+      "type": "() => React.ReactNode",
+      "default": "-",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "在面板中添加额外的页脚",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "separator",
+      "type": "React.ReactNode",
+      "default": "`<SwapRightOutlined />`",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "设置分隔符",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "showTime",
+      "type": "Object|boolean",
+      "default": "[TimePicker Options](/components/time-picker-cn#api)",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "增加时间选择功能",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "showTime.defaultValue",
+      "type": "\\[[dayjs](https://day.js.org/), [dayjs](https://day.js.org/)]",
+      "default": "\\[dayjs(), dayjs()]",
+      "since": "5.27.3",
+      "deprecated": true,
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "请使用 `showTime.defaultOpenValue`",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "showTime.defaultOpenValue",
+      "type": "\\[[dayjs](https://day.js.org/), [dayjs](https://day.js.org/)]",
+      "default": "\\[dayjs(), dayjs()]",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "设置用户选择日期时默认的时分秒，[例子](#date-picker-demo-disabled-date)",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "value",
+      "type": "\\[[dayjs](https://day.js.org/), [dayjs](https://day.js.org/)]",
+      "default": "-",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "日期",
+      "kit": "DatePickerProps.Value/ValueSet"
+    },
+    {
+      "name": "onCalendarChange",
+      "type": "function(dates: \\[dayjs, dayjs], dateStrings: \\[string, string], info: { range:`start`|`end` })",
+      "default": "-",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "待选日期发生变化的回调。`info` 参数自 4.4.0 添加",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onChange",
+      "type": "function(dates: \\[dayjs, dayjs] | null, dateStrings: \\[string, string] | null)",
+      "default": "-",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "日期范围发生变化的回调",
+      "kit": "DatePickerProps.OnChange"
+    },
+    {
+      "name": "onFocus",
+      "type": "function(event, { range: 'start' | 'end' })",
+      "default": "-",
+      "since": "`range`: 5.14.0",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "聚焦时回调",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onBlur",
+      "type": "function(event, { range: 'start' | 'end' })",
+      "default": "-",
+      "since": "`range`: 5.14.0",
+      "table": "RangePicker",
+      "parent": "rangepicker",
+      "desc": "失焦时回调",
+      "kit": "diff:DIFF-002"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "input",
+    "popup",
+    "panel"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "allow-empty",
+      "file": "demo/allow-empty.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "buddhist-era",
+      "file": "demo/buddhist-era.tsx",
+      "has_md": true
+    },
+    {
+      "id": "cell-render",
+      "file": "demo/cell-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "components",
+      "file": "demo/components.tsx",
+      "has_md": true
+    },
+    {
+      "id": "date-range",
+      "file": "demo/date-range.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled-date",
+      "file": "demo/disabled-date.tsx",
+      "has_md": true
+    },
+    {
+      "id": "external-panel",
+      "file": "demo/external-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "extra-footer",
+      "file": "demo/extra-footer.tsx",
+      "has_md": true
+    },
+    {
+      "id": "filled-debug",
+      "file": "demo/filled-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "format",
+      "file": "demo/format.tsx",
+      "has_md": true
+    },
+    {
+      "id": "mask",
+      "file": "demo/mask.tsx",
+      "has_md": true
+    },
+    {
+      "id": "mode",
+      "file": "demo/mode.tsx",
+      "has_md": true
+    },
+    {
+      "id": "multiple",
+      "file": "demo/multiple.tsx",
+      "has_md": true
+    },
+    {
+      "id": "multiple-debug",
+      "file": "demo/multiple-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "needConfirm",
+      "file": "demo/needConfirm.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "preset-ranges",
+      "file": "demo/preset-ranges.tsx",
+      "has_md": true
+    },
+    {
+      "id": "range-picker",
+      "file": "demo/range-picker.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "select-in-range",
+      "file": "demo/select-in-range.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "start-end",
+      "file": "demo/start-end.tsx",
+      "has_md": true
+    },
+    {
+      "id": "status",
+      "file": "demo/status.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "suffix",
+      "file": "demo/suffix.tsx",
+      "has_md": true
+    },
+    {
+      "id": "suffixIcon-debug",
+      "file": "demo/suffixIcon-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "switchable",
+      "file": "demo/switchable.tsx",
+      "has_md": true
+    },
+    {
+      "id": "time",
+      "file": "demo/time.tsx",
+      "has_md": true
+    },
+    {
+      "id": "variant",
+      "file": "demo/variant.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(paddingBlock)} ${unit(paddingInline)}`"
+        },
+        {
+          "key": "[varName('affix-color')]",
+          "value": "'inherit'"
+        },
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "lineHeight",
+          "value": "1"
+        },
+        {
+          "key": "borderRadius",
+          "value": ""
+        },
+        {
+          "key": "transition",
+          "value": "[`border`, `box-shadow`, `background-color`]"
+        },
+        {
+          "key": "focusElCls",
+          "value": "`${token.componentCls}-focused`"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)",
+        "genPickerPadding(token.paddingBlock, token.paddingInline)"
+      ]
+    },
+    {
+      "selector": ".ant-date-picker:not(.ant-date-picker-disabled):not([disabled]).ant-date-picker-status-error",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('affix-color')]",
+          "value": "token.colorErrorAffix"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker:not(.ant-date-picker-disabled):not([disabled]).ant-date-picker-status-error .ant-date-picker-active-bar",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "colorError"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker:not(.ant-date-picker-disabled):not([disabled]).ant-date-picker-status-warning",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('affix-color')]",
+          "value": "token.colorWarningAffix"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker:not(.ant-date-picker-disabled):not([disabled]).ant-date-picker-status-warning .ant-date-picker-active-bar",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "colorWarning"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-multiple${suffixCls}",
+      "file": "multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBlock",
+          "value": "multipleSelectorUnit.containerPadding"
+        },
+        {
+          "key": "paddingInlineStart",
+          "value": "multipleSelectorUnit.basePadding"
+        },
+        {
+          "key": "minHeight",
+          "value": "controlHeight"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-multiple${suffixCls} .ant-date-picker-selection-item",
+      "file": "multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "multipleSelectorUnit.itemHeight"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(multipleSelectorUnit.itemLineHeight)"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker.ant-date-picker-multiple",
+      "file": "multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "cursor",
+          "value": "'text'"
+        }
+      ],
+      "includes": [
+        "genOverflowStyle(token)"
+      ]
+    },
+    {
+      "selector": ".ant-date-picker.ant-date-picker-multiple .ant-date-picker-multiple-input",
+      "file": "multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "0"
+        },
+        {
+          "key": "height",
+          "value": "0"
+        },
+        {
+          "key": "border",
+          "value": "0"
+        },
+        {
+          "key": "visibility",
+          "value": "'hidden'"
+        },
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "zIndex",
+          "value": "-1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker.ant-date-picker-multiple .ant-date-picker-selector",
+      "file": "multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'auto'"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        },
+        {
+          "key": "position",
+          "value": "'relative'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker.ant-date-picker-multiple .ant-date-picker-selector .ant-date-picker-selection-placeholder",
+      "file": "multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "'50%'"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "token.inputPaddingHorizontalBase"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "0"
+        },
+        {
+          "key": "transform",
+          "value": "'translateY(-50%)'"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${token.motionDurationSlow}`"
+        },
+        {
+          "key": "flex",
+          "value": "1"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextPlaceholder"
+        },
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        }
+      ],
+      "includes": [
+        "textEllipsis"
+      ]
+    },
+    {
+      "selector": ".ant-date-picker.ant-date-picker-multiple .ant-date-picker-selector:after",
+      "file": "multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "margin",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": "-disabled",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextDisabled"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": "-disabled .ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "'transparent'"
+        }
+      ]
+    },
+    {
+      "selector": "-disabled.ant-date-picker-today .ant-date-picker::before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": "-disabled::before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "cellBgDisabled"
+        }
+      ]
+    },
+    {
+      "selector": "-in-view.ant-date-picker-in-range,\n      &-in-view.ant-date-picker-range-start,\n      &-in-view.ant-date-picker-range-end",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        }
+      ]
+    },
+    {
+      "selector": "-in-view.ant-date-picker-in-range,\n      &-in-view.ant-date-picker-range-start,\n      &-in-view.ant-date-picker-range-end:not(.ant-date-picker-disabled):before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "cellActiveWithRangeBg"
+        }
+      ]
+    },
+    {
+      "selector": "-in-view.ant-date-picker-range-end:not(.ant-date-picker-disabled):before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineEnd",
+          "value": "'50%'"
+        }
+      ]
+    },
+    {
+      "selector": "-in-view.ant-date-picker-range-end:not(.ant-date-picker-range-start) .ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartStartRadius",
+          "value": "0"
+        },
+        {
+          "key": "borderEndStartRadius",
+          "value": "0"
+        },
+        {
+          "key": "borderStartEndRadius",
+          "value": "borderRadiusSM"
+        },
+        {
+          "key": "borderEndEndRadius",
+          "value": "borderRadiusSM"
+        }
+      ]
+    },
+    {
+      "selector": "-in-view.ant-date-picker-range-start:not(.ant-date-picker-disabled):before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineStart",
+          "value": "'50%'"
+        }
+      ]
+    },
+    {
+      "selector": "-in-view.ant-date-picker-range-start:not(.ant-date-picker-range-end) .ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartStartRadius",
+          "value": "borderRadiusSM"
+        },
+        {
+          "key": "borderEndStartRadius",
+          "value": "borderRadiusSM"
+        },
+        {
+          "key": "borderStartEndRadius",
+          "value": "0"
+        },
+        {
+          "key": "borderEndEndRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": "-in-view.ant-date-picker-selected,\n      &-in-view.ant-date-picker-range-start,\n      &-in-view.ant-date-picker-range-end.ant-date-picker-disabled .ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "colorFillSecondary"
+        }
+      ]
+    },
+    {
+      "selector": "-in-view.ant-date-picker-selected,\n      &-in-view.ant-date-picker-range-start,\n      &-in-view.ant-date-picker-range-end:not(.ant-date-picker-disabled) .ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextLightSolid"
+        },
+        {
+          "key": "background",
+          "value": "colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": "-in-view.ant-date-picker-today .ant-date-picker::before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "0"
+        },
+        {
+          "key": "bottom",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "zIndex",
+          "value": "1"
+        },
+        {
+          "key": "border",
+          "value": "`${unit(lineWidth)} ${lineType} ${colorPrimary}`"
+        },
+        {
+          "key": "borderRadius",
+          "value": "borderRadiusSM"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "zIndex",
+          "value": "2"
+        },
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "minWidth",
+          "value": "cellHeight"
+        },
+        {
+          "key": "height",
+          "value": "cellHeight"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(cellHeight)"
+        },
+        {
+          "key": "borderRadius",
+          "value": "borderRadiusSM"
+        },
+        {
+          "key": "transition",
+          "value": "`background-color ${motionDurationMid}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-cell",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(pickerCellPaddingVertical)} 0`"
+        },
+        {
+          "key": "color",
+          "value": "colorTextDisabled"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        }
+      ],
+      "includes": [
+        "genPickerCellInnerStyle(token)"
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-cell-in-view",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorText"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-content",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "tableLayout",
+          "value": "'fixed'"
+        },
+        {
+          "key": "borderCollapse",
+          "value": "'collapse'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-content td",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "minWidth",
+          "value": "cellHeight"
+        },
+        {
+          "key": "fontWeight",
+          "value": "'normal'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-content th",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "minWidth",
+          "value": "cellHeight"
+        },
+        {
+          "key": "fontWeight",
+          "value": "'normal'"
+        },
+        {
+          "key": "height",
+          "value": "token.calc(cellHeight).add(token.calc(pickerCellPaddingVertical).mul(2)).equal()"
+        },
+        {
+          "key": "color",
+          "value": "colorText"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'middle'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-date-panel",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "width",
+          "value": "pickerPanelWidth"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-date-panel .ant-date-picker-body",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(paddingXS)} ${unit(pickerDatePanelPaddingHorizontal)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-date-panel .ant-date-picker-content th",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "boxSizing",
+          "value": "'border-box'"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-date-panel-show-week .ant-date-picker-body",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(paddingXS)} ${unit(paddingSM)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-date-panel-show-week .ant-date-picker-content th",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'auto'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-datetime-panel",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-datetime-panel .ant-date-picker-date-panel,\n          .ant-date-picker-time-panel",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transition",
+          "value": "`opacity ${motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-datetime-panel .ant-date-picker-time-panel",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderInlineStart",
+          "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-datetime-panel-active .ant-date-picker-date-panel,\n            .ant-date-picker-time-panel",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "0.3"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-datetime-panel-active .ant-date-picker-date-panel,\n            .ant-date-picker-time-panel-active",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-decade-panel",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "width",
+          "value": "pickerPanelWidth"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-decade-panel .ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`0 ${unit(paddingXS)}`"
+        },
+        {
+          "key": "padding",
+          "value": "`0 ${unit(token.calc(paddingXS).div(2).equal())}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-decade-panel .ant-date-picker-cell::before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-decade-panel .ant-date-picker-content",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "token.calc(withoutTimeCellHeight).mul(4).equal()"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-dropdown .ant-date-picker-footer",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderTop",
+          "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-dropdown .ant-date-picker-footer-extra",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`0 ${unit(paddingSM)}`"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(token.calc(textHeight).sub(token.calc(lineWidth).mul(2)).equal())"
+        },
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-dropdown .ant-date-picker-footer-extra:not(:last-child)",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderBottom",
+          "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-dropdown .ant-date-picker-panels + .ant-date-picker-footer .ant-date-picker-ranges",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "justifyContent",
+          "value": "'space-between'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-dropdown .ant-date-picker-ranges",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginBlock",
+          "value": "0"
+        },
+        {
+          "key": "paddingInline",
+          "value": "unit(paddingSM)"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        },
+        {
+          "key": "listStyle",
+          "value": "'none'"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'center'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-dropdown .ant-date-picker-ranges .ant-date-picker-now-btn-disabled",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-dropdown .ant-date-picker-ranges .ant-date-picker-ok",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBlock",
+          "value": "token.calc(lineWidth).mul(2).equal()"
+        },
+        {
+          "key": "marginInlineStart",
+          "value": "'auto'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-dropdown .ant-date-picker-ranges .ant-date-picker-preset > .ant-date-picker-tag-blue",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorPrimary"
+        },
+        {
+          "key": "background",
+          "value": "cellActiveWithRangeBg"
+        },
+        {
+          "key": "borderColor",
+          "value": "colorPrimaryBorder"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-dropdown .ant-date-picker-ranges > li",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "lineHeight",
+          "value": "unit(token.calc(textHeight).sub(token.calc(lineWidth).mul(2)).equal())"
+        },
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-header",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "padding",
+          "value": "`0 ${unit(paddingXS)}`"
+        },
+        {
+          "key": "color",
+          "value": "colorTextHeading"
+        },
+        {
+          "key": "borderBottom",
+          "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-header > *",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-header > button",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minWidth",
+          "value": "'1.6em'"
+        },
+        {
+          "key": "fontSize",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-header > button:disabled",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "0.25"
+        },
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-header > button:hover",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorIconHover"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-header button",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "0"
+        },
+        {
+          "key": "color",
+          "value": "colorIcon"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(textHeight)"
+        },
+        {
+          "key": "background",
+          "value": "'transparent'"
+        },
+        {
+          "key": "border",
+          "value": "0"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "transition",
+          "value": "`color ${motionDurationMid}`"
+        },
+        {
+          "key": "fontSize",
+          "value": "'inherit'"
+        },
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-header button:empty",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-header-view",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'auto'"
+        },
+        {
+          "key": "fontWeight",
+          "value": "fontWeightStrong"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(textHeight)"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-header-view > button",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "'inherit'"
+        },
+        {
+          "key": "fontWeight",
+          "value": "'inherit'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'top'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-header-view > button:hover",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-header-view > button:not(:first-child)",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-month-panel",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "width",
+          "value": "pickerPanelWidth"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-month-panel .ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`0 ${unit(paddingXS)}`"
+        },
+        {
+          "key": "width",
+          "value": "pickerYearMonthCellWidth"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-month-panel .ant-date-picker-body",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`0 ${unit(paddingXS)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-month-panel .ant-date-picker-content",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "token.calc(withoutTimeCellHeight).mul(4).equal()"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-next-icon",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "width",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "height",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "transform",
+          "value": "'rotate(135deg)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-next-icon::before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "width",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "height",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "border",
+          "value": "`0 solid currentcolor`"
+        },
+        {
+          "key": "borderBlockStartWidth",
+          "value": "pickerControlIconBorderWidth"
+        },
+        {
+          "key": "borderInlineStartWidth",
+          "value": "pickerControlIconBorderWidth"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-panel",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "background",
+          "value": "colorBgContainer"
+        },
+        {
+          "key": "borderRadius",
+          "value": "borderRadiusLG"
+        },
+        {
+          "key": "outline",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-panel-focused",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-panel-rtl .ant-date-picker-next-icon,\n              .ant-date-picker-super-next-icon",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'rotate(-135deg)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-panel-rtl .ant-date-picker-prev-icon,\n              .ant-date-picker-super-prev-icon",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'rotate(45deg)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-panel-rtl .ant-date-picker-time-panel .ant-date-picker-content",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'ltr'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-panel-rtl .ant-date-picker-time-panel .ant-date-picker-content > *",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-prev-icon",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "width",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "height",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "transform",
+          "value": "'rotate(-45deg)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-prev-icon::before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "width",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "height",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "border",
+          "value": "`0 solid currentcolor`"
+        },
+        {
+          "key": "borderBlockStartWidth",
+          "value": "pickerControlIconBorderWidth"
+        },
+        {
+          "key": "borderInlineStartWidth",
+          "value": "pickerControlIconBorderWidth"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-quarter-panel",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "width",
+          "value": "pickerPanelWidth"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-quarter-panel .ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`0 ${unit(paddingXS)}`"
+        },
+        {
+          "key": "width",
+          "value": "pickerYearMonthCellWidth"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-quarter-panel .ant-date-picker-body",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`0 ${unit(paddingXS)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-quarter-panel .ant-date-picker-content",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "token.calc(withoutTimeCellHeight).mul(4).equal()"
+        },
+        {
+          "key": "height",
+          "value": "pickerQuarterPanelContentHeight"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-super-next-icon",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "width",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "height",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "transform",
+          "value": "'rotate(135deg)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-super-next-icon::after",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "pickerControlIconMargin"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "pickerControlIconMargin"
+        },
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "width",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "height",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "border",
+          "value": "'0 solid currentcolor'"
+        },
+        {
+          "key": "borderBlockStartWidth",
+          "value": "pickerControlIconBorderWidth"
+        },
+        {
+          "key": "borderInlineStartWidth",
+          "value": "pickerControlIconBorderWidth"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-super-next-icon::before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "width",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "height",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "border",
+          "value": "`0 solid currentcolor`"
+        },
+        {
+          "key": "borderBlockStartWidth",
+          "value": "pickerControlIconBorderWidth"
+        },
+        {
+          "key": "borderInlineStartWidth",
+          "value": "pickerControlIconBorderWidth"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-super-prev-icon",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "width",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "height",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "transform",
+          "value": "'rotate(-45deg)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-super-prev-icon::after",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "pickerControlIconMargin"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "pickerControlIconMargin"
+        },
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "width",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "height",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "border",
+          "value": "'0 solid currentcolor'"
+        },
+        {
+          "key": "borderBlockStartWidth",
+          "value": "pickerControlIconBorderWidth"
+        },
+        {
+          "key": "borderInlineStartWidth",
+          "value": "pickerControlIconBorderWidth"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-super-prev-icon::before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "width",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "height",
+          "value": "pickerControlIconSize"
+        },
+        {
+          "key": "border",
+          "value": "`0 solid currentcolor`"
+        },
+        {
+          "key": "borderBlockStartWidth",
+          "value": "pickerControlIconBorderWidth"
+        },
+        {
+          "key": "borderInlineStartWidth",
+          "value": "pickerControlIconBorderWidth"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-time-panel",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "width",
+          "value": "pickerPanelWidth"
+        },
+        {
+          "key": "width",
+          "value": "'auto'"
+        },
+        {
+          "key": "minWidth",
+          "value": "'auto'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-time-panel .ant-date-picker-content",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flex",
+          "value": "'auto'"
+        },
+        {
+          "key": "height",
+          "value": "timeColumnHeight"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-time-panel-column",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'1 0 auto'"
+        },
+        {
+          "key": "width",
+          "value": "timeColumnWidth"
+        },
+        {
+          "key": "margin",
+          "value": "`${unit(paddingXXS)} 0`"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        },
+        {
+          "key": "overflowY",
+          "value": "'auto'"
+        },
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        },
+        {
+          "key": "listStyle",
+          "value": "'none'"
+        },
+        {
+          "key": "transition",
+          "value": "`background-color ${motionDurationMid}`"
+        },
+        {
+          "key": "overflowX",
+          "value": "'hidden'"
+        },
+        {
+          "key": "scrollbarWidth",
+          "value": "'thin'"
+        },
+        {
+          "key": "scrollbarColor",
+          "value": "`${token.colorTextTertiary} transparent`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-time-panel-column > li",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "margin",
+          "value": "0"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-time-panel-column > li.ant-date-picker-time-panel-cell",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInline",
+          "value": "marginXXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-time-panel-column > li.ant-date-picker-time-panel-cell .ant-date-picker-time-panel-cell-inner",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "width",
+          "value": "token.calc(timeColumnWidth).sub(token.calc(marginXXS).mul(2)).equal()"
+        },
+        {
+          "key": "height",
+          "value": "timeCellHeight"
+        },
+        {
+          "key": "margin",
+          "value": "0"
+        },
+        {
+          "key": "paddingBlock",
+          "value": "0"
+        },
+        {
+          "key": "paddingInlineEnd",
+          "value": "0"
+        },
+        {
+          "key": "paddingInlineStart",
+          "value": "token.calc(timeColumnWidth).sub(timeCellHeight).div(2).equal()"
+        },
+        {
+          "key": "color",
+          "value": "colorText"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(timeCellHeight)"
+        },
+        {
+          "key": "borderRadius",
+          "value": "borderRadiusSM"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "transition",
+          "value": "`background-color ${motionDurationMid}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-time-panel-column > li.ant-date-picker-time-panel-cell .ant-date-picker-time-panel-cell-inner:hover",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "cellHoverBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-time-panel-column > li.ant-date-picker-time-panel-cell-disabled .ant-date-picker-time-panel-cell-inner",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextDisabled"
+        },
+        {
+          "key": "background",
+          "value": "'transparent'"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-time-panel-column > li.ant-date-picker-time-panel-cell-selected .ant-date-picker-time-panel-cell-inner",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "controlItemBgActive"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-time-panel-column-active",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "new FastColor(controlItemBgActive).setA(0.2).toHexString()"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-time-panel-column::-webkit-scrollbar",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "8"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "'transparent'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-time-panel-column::-webkit-scrollbar-thumb",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token.colorTextTertiary"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-time-panel-column::after",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "height",
+          "value": "`calc(100% - ${unit(timeCellHeight)})`"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-time-panel-column:not(:first-child)",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderInlineStart",
+          "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "width",
+          "value": "pickerPanelWidth"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel .ant-date-picker-body",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(paddingXS)} ${unit(paddingSM)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel .ant-date-picker-content th",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'auto'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row td:before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transition",
+          "value": "`background-color ${motionDurationMid}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row td:first-child:before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartStartRadius",
+          "value": "borderRadiusSM"
+        },
+        {
+          "key": "borderEndStartRadius",
+          "value": "borderRadiusSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row td:last-child:before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartEndRadius",
+          "value": "borderRadiusSM"
+        },
+        {
+          "key": "borderEndEndRadius",
+          "value": "borderRadiusSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row-hover td.ant-date-picker .ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextLightSolid"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row-hover td.ant-date-picker.ant-date-picker-cell-week",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "new FastColor(colorTextLightSolid).setA(0.5).toHexString()"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row-hover td.ant-date-picker:before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row-range-end td.ant-date-picker .ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextLightSolid"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row-range-end td.ant-date-picker.ant-date-picker-cell-week",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "new FastColor(colorTextLightSolid).setA(0.5).toHexString()"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row-range-end td.ant-date-picker:before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row-range-hover td:before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "controlItemBgActive"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row-range-start td.ant-date-picker .ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextLightSolid"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row-range-start td.ant-date-picker.ant-date-picker-cell-week",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "new FastColor(colorTextLightSolid).setA(0.5).toHexString()"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row-range-start td.ant-date-picker:before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row-selected td.ant-date-picker .ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextLightSolid"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row-selected td.ant-date-picker.ant-date-picker-cell-week",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "new FastColor(colorTextLightSolid).setA(0.5).toHexString()"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row-selected td.ant-date-picker:before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-week-panel-row:hover td:before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "cellHoverBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-year-panel",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "width",
+          "value": "pickerPanelWidth"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-year-panel .ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`0 ${unit(paddingXS)}`"
+        },
+        {
+          "key": "width",
+          "value": "pickerYearMonthCellWidth"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-year-panel .ant-date-picker-body",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`0 ${unit(paddingXS)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-date-picker-year-panel .ant-date-picker-content",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "token.calc(withoutTimeCellHeight).mul(4).equal()"
+        }
+      ]
+    },
+    {
+      "selector": "::before",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "'50%'"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "0"
+        },
+        {
+          "key": "zIndex",
+          "value": "1"
+        },
+        {
+          "key": "height",
+          "value": "cellHeight"
+        },
+        {
+          "key": "transform",
+          "value": "'translateY(-50%)'"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        },
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ":hover:not(.ant-date-picker-in-view):not(.ant-date-picker-disabled),\n    &:hover:not(.ant-date-picker-selected):not(.ant-date-picker-range-start):not(.ant-date-picker-range-end):not(.ant-date-picker-disabled) .ant-date-picker",
+      "file": "panel.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "cellHoverBg"
+        }
+      ]
+    },
+    {
+      "selector": "",
+      "file": "token.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "pickerCellCls",
+          "value": "`${componentCls}-cell`"
+        },
+        {
+          "key": "pickerCellInnerCls",
+          "value": "`${componentCls}-cell-inner`"
+        },
+        {
+          "key": "pickerYearMonthCellWidth",
+          "value": "token.calc(controlHeightLG).mul(1.5).equal()"
+        },
+        {
+          "key": "pickerQuarterPanelContentHeight",
+          "value": "token.calc(controlHeightLG).mul(1.4).equal()"
+        },
+        {
+          "key": "pickerCellPaddingVertical",
+          "value": "token.calc(paddingXXS).add(token.calc(paddingXXS).div(2)).equal()"
+        },
+        {
+          "key": "pickerCellBorderGap",
+          "value": "2"
+        },
+        {
+          "key": "pickerControlIconSize",
+          "value": "7"
+        },
+        {
+          "key": "pickerControlIconMargin",
+          "value": "4"
+        },
+        {
+          "key": "pickerControlIconBorderWidth",
+          "value": "1.5"
+        },
+        {
+          "key": "pickerDatePanelPaddingHorizontal",
+          "value": "token"
+        }
+      ]
+    },
+    {
+      "selector": "",
+      "file": "util.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "basePadding",
+          "value": ""
+        },
+        {
+          "key": "containerPadding",
+          "value": ""
+        },
+        {
+          "key": "itemHeight",
+          "value": "unit(multipleSelectItemHeight)"
+        },
+        {
+          "key": "itemLineHeight",
+          "value": "unit(\n      token.calc(multipleSelectItemHeight).sub(token.calc(token.lineWidth).mul(2)).equal(),\n    )"
+        }
+      ]
+    },
+    {
+      "selector": "",
+      "file": "variants.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[componentCls]",
+          "value": "[\n      {\n        ...genOutlinedStyle(token),\n        ...genUnderlinedStyle(token),\n        ...genFilledStyle(token),\n        ...genBorderlessStyle(token),\n      },\n      // ========================= Multiple =========================\n      {\n        '&-outlined': {\n          [`&${componentCls}-multiple ${componentCls}-selection-item`]: {\n            background: token.multipleItemBg,\n            border: `${unit(token.lineWidth)} ${token.lineType} ${token.multipleItemBorderColor}`,\n          },\n        },\n        '&-filled': {\n          [`&${componentCls}-multiple ${componentCls}-selection-item`]: {\n            background: token.colorBgContainer,\n            border: `${unit(token.lineWidth)} ${token.lineType} ${token.colorSplit}`,\n          },\n        },\n        '&-borderless': {\n          [`&${componentCls}-multiple ${componentCls}-selection-item`]: {\n            background: token.multipleItemBg,\n            border: `${unit(token.lineWidth)} ${token.lineType} ${token.multipleItemBorderColor}`,\n          },\n        },\n        '&-underlined': {\n          [`&${componentCls}-multiple ${componentCls}-selection-item`]: {\n            background: token.multipleItemBg,\n            border: `${unit(token.lineWidth)} ${token.lineType} ${token.multipleItemBorderColor}`,\n          },\n        },\n      },\n    ]"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "cellHoverBg",
+      "type": "string",
+      "desc": "Background color of cell hover state",
+      "src": "PanelComponentToken"
+    },
+    {
+      "name": "cellActiveWithRangeBg",
+      "type": "string",
+      "desc": "Background color of cell in range",
+      "src": "PanelComponentToken"
+    },
+    {
+      "name": "cellHoverWithRangeBg",
+      "type": "string",
+      "desc": "Background color of hovered cell in range",
+      "src": "PanelComponentToken"
+    },
+    {
+      "name": "cellBgDisabled",
+      "type": "string",
+      "desc": "Background color of disabled cell",
+      "src": "PanelComponentToken"
+    },
+    {
+      "name": "cellRangeBorderColor",
+      "type": "string",
+      "desc": "Border color of cell in range when picking",
+      "src": "PanelComponentToken"
+    },
+    {
+      "name": "timeColumnWidth",
+      "type": "number",
+      "desc": "Width of time column",
+      "src": "PanelComponentToken"
+    },
+    {
+      "name": "timeColumnHeight",
+      "type": "number",
+      "desc": "Height of time column",
+      "src": "PanelComponentToken"
+    },
+    {
+      "name": "timeCellHeight",
+      "type": "number",
+      "desc": "Height of time cell",
+      "src": "PanelComponentToken"
+    },
+    {
+      "name": "cellHeight",
+      "type": "number",
+      "desc": "Height of cell",
+      "src": "PanelComponentToken"
+    },
+    {
+      "name": "cellWidth",
+      "type": "number",
+      "desc": "Width of cell",
+      "src": "PanelComponentToken"
+    },
+    {
+      "name": "textHeight",
+      "type": "number",
+      "desc": "Height of cell text",
+      "src": "PanelComponentToken"
+    },
+    {
+      "name": "withoutTimeCellHeight",
+      "type": "number",
+      "desc": "Height of decade/year/quarter/month/week cell",
+      "src": "PanelComponentToken"
+    },
+    {
+      "name": "presetsWidth",
+      "type": "number",
+      "desc": "Width of preset area",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "presetsMaxWidth",
+      "type": "number",
+      "desc": "Max width of preset area",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "zIndexPopup",
+      "type": "number",
+      "desc": "z-index of popup",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "INTERNAL_FIXED_ITEM_MARGIN",
+      "type": "number",
+      "src": "PickerToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "prop locale should works",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "disabled date",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "placeholder",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "multiple tagRender should support custom remove logic",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "showTime={{ showHour: true, showMinute: true }}",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "showTime={{ showMinute: true, showSecond: true }}",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "showTime={{ showHour: true, showMinute: true, showSecond: true }}",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "showTime={{ showHour: true, showSecond: true }}",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "showTime={{ showSecond: true }}",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "showTime={{ showMinute: true }}",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "showTime={{ showHour: true }}",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "showTime={{ }} (no true args)",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "showTime should work correctly when format is custom function",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "showTime should work correctly when format is Array",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "12 hours",
+      "expects": 5,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "24 hours",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "DatePicker.RangePicker with defaultValue and showTime",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "DatePicker placement api work correctly",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "RangePicker placement api work correctly",
+      "expects": 8,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "legacy dropdownClassName & popupClassName",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "legacy popupStyle",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "support DatePicker.generatePicker",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "kk:mm format",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "allows or prohibits clearing as applicable",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "suffixIcon",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "should support deep merge locale with partial fields",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "should support suffixIcon prop",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "should support suffixIcon prop in config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "should prefer suffixIcon prop over config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "should support global colorErrorAffix token for error status suffix",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "should support global colorWarningAffix token for warning status suffix",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "should support allowClear prop",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "should support allowClear prop in config provider",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "should prefer allowClear prop over config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "should trigger onClear when click clear button",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "should support clearIcon prop",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "should support clearIcon prop in config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/DatePicker.test.tsx",
+      "title": "should prefer clearIcon prop over config provider",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/QuarterPicker.test.tsx",
+      "title": "should support style prop",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "should not throw error when value is reset to `[]`",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "customize separator",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "the left selection is before the right selection",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "the cell status is correct",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "RangePicker support preset ranges with Tags",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "placeholder",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "RangePicker picker quarter placeholder",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "should fall back to rangePlaceholder when locale omits range-variant placeholder",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "legacy dropdownClassName & popupClassName",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "legacy popupStyle",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "allows or prohibits clearing as applicable",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "should support deep merge locale with partial fields",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "should render custom suffixIcon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "should render global suffixIcon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "should prefer custom suffixIcon over global suffixIcon",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "should render custom clearIcon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "should render global clearIcon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "should prefer custom clearIcon over global clearIcon",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/RangePicker.test.tsx",
+      "title": "should trigger onClear when click clear button",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/WeekPicker.test.tsx",
+      "title": "should support style prop",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.tsx",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/mount.test.ts",
+      "title": "(helper 套件: mountTest,mountTest,mountTest,mountTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/other.test.tsx",
+      "title": "render MonthPicker",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/other.test.tsx",
+      "title": "render WeekPicker",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/other.test.tsx",
+      "title": "DatePicker",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/other.test.tsx",
+      "title": "RangePicker",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "DatePicker - Single",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "DatePicker - Multiple",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "TimePicker - Single",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "TimePicker - Multiple",
+      "expects": 10,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "DatePicker - Single",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "DatePicker - Multiple",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "TimePicker - Single",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "TimePicker - Multiple",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support semantic styles",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support semantic classNames as function",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support semantic styles as function",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "DatePicker ref methods",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "DatePicker ref methods with forwardRef",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "RangePicker ref methods",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "RangePicker ref methods with forwardRef",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "DatePicker and RangePicker supports popupClassName",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "DatePicker should accept only single value if multiple is false",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "DatePicker should accept only single value if multiple is explicitly false",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "DatePicker should accept only array value if multiple is true",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "DatePicker should accept only array value if multiple is explicitly true",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "DatePicker should support tagRender when multiple is true",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "date-picker",
+      "assert": "根角色 combobox + AriaLabel；面板 grid；disabled 无交互"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "RangePicker 双面板",
+      "official": "日期范围选择（双面板+范围高亮）",
+      "kit": "挂账（range 双面板 P1）",
+      "why": "range 面板整面 P1"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "month/year/week/quarter 面板 + web 专属",
+      "official": "多 picker 面板/panelRender/presets/cellRender/nextIcon 等",
+      "kit": "date 单面板已实现；其余面板+web 专属挂账",
+      "why": "多面板与函数渲染 P1"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "时间选择",
+      "official": "showTime 时分秒",
+      "kit": "挂账",
+      "why": "时间面板 P1"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "浮层定位",
+      "official": "12 向 placement",
+      "kit": "面板固定触发框下方",
+      "why": "依赖 F4 overlay"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "locale/RTL",
+      "official": "多语言月份星期",
+      "kit": "默认 en 文本",
+      "why": "locale 层接线 P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "picker(date)×open×size×variant×status×disabled×theme(4)",
+    "geometry": {
+      "cellWidth": "controlHeightSM*1.5=36",
+      "cellHeight": "controlHeightSM=24",
+      "textHeight": "controlHeightLG=40",
+      "timeCellHeight": "28",
+      "timeColumnWidth": "controlHeightLG*1.4=56",
+      "presetsWidth": "120",
+      "panelWidth": "cellWidth*7=252"
+    },
+    "interactionRules": "触发框点击展开；日历格点击选日期（disabled 忽略）；受控只回调",
+    "demoCoverage": "basic/format/disabled/disabled-date/size/status/variant 全实现；range/time/month/year 挂账",
+    "fixtures": "dp#0 基本 / dp#1 format / dp#2 disabled / dp#3 disabled-date / dp#4 size-small / dp#5 size-large",
+    "gaps": [
+      "RangePicker(DIFF-001)",
+      "多面板/web 专属(DIFF-002)",
+      "时间(DIFF-003)",
+      "浮层定位(DIFF-004)",
+      "locale(DIFF-005)"
+    ],
+    "perf": {
+      "mount_ms": 10.49,
+      "note": "headless 实测 2026-11-23"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "格式化",
+        "禁用",
+        "禁用日期",
+        "三种大小",
+        "功能 API 表"
+      ],
+      "apiRows": 112,
+      "minElements": 6
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "dp",
+                "min": 6
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp#0.picker",
+                "expect": "date"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "DP-b1 几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp#0.cell_width",
+                "expect": 36
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#0.cell_height",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#0.panel_width",
+                "expect": 252,
+                "note": "36*7"
+              }
+            ]
+          },
+          {
+            "name": "B-dp1 展开",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "dp#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "dp#0",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp#0.is_open",
+                "expect": true
+              }
+            ],
+            "theme": "default"
+          }
+        ]
+      },
+      {
+        "name": "格式化",
+        "cases": [
+          {
+            "name": "DP-f1 format",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp#1.format",
+                "expect": "YYYY/MM/DD"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用",
+        "cases": [
+          {
+            "name": "DP-d1 disabled",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp#2.disabled",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用日期",
+        "cases": [
+          {
+            "name": "DP-dd1 disabledDate",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp#3.has_disabled_date",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "三种大小",
+        "cases": [
+          {
+            "name": "DP-z1 三档",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp#4.height",
+                "expect": 24,
+                "note": "small"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#5.height",
+                "expect": 40,
+                "note": "large"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "RangePicker DIFF-001",
+      "多面板/web 专属 DIFF-002",
+      "时间 DIFF-003",
+      "浮层定位 F4 DIFF-004",
+      "locale DIFF-005",
+      "style-class/_semantic 工具不入窗"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "input",
+      "date_engine"
+    ],
+    "kitFiles": [
+      "ui/kit/date_picker_props.go",
+      "ui/kit/date_picker_theme.go",
+      "ui/kit/date_picker_render.go",
+      "ui/kit/date_picker_state.go"
+    ],
+    "window": "date-picker",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

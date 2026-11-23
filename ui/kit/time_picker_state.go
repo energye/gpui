@@ -1,0 +1,44 @@
+//----------------------------------------
+//
+// Copyright yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// time_picker_state.go — TimePicker 声明式 Widget（Flutter W1-W7）。
+
+// TimePicker builds one antd TimePicker（声明式入口）.
+func TimePicker(props TimePickerProps) Widget { return timePickerWidget{props: props} }
+
+type timePickerWidget struct{ props TimePickerProps }
+
+func (w timePickerWidget) CreateState() State { return &timePickerState{props: w.props} }
+
+type timePickerState struct {
+	StateBase
+	props TimePickerProps
+	inst  *TimePickerInstance
+}
+
+func (s *timePickerState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(timePickerWidget); ok {
+		s.props = w.props
+	}
+}
+
+func (s *timePickerState) Build(ctx BuildContext) Widget {
+	if s.inst == nil {
+		s.inst = BuildTimePicker(ctx.ScopeCtx(), s.props)
+	} else {
+		s.inst.updateProps(s.props)
+	}
+	w, h := s.inst.Size()
+	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
+}
+
+func (s *timePickerState) Dispose() { s.inst = nil }

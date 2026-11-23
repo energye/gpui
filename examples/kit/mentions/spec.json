@@ -1,0 +1,1071 @@
+{
+  "specVersion": 2,
+  "component": "mentions",
+  "behaviorPrefix": "MENTIONS",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/mentions/index.zh-CN.md#api",
+      "style": "components/mentions/style/index.ts",
+      "demos": [
+        "basic",
+        "prefix",
+        "autoSize",
+        "allowClear",
+        "status",
+        "variant",
+        "placement",
+        "readonly"
+      ],
+      "semantic": "components/mentions/demo/_semantic.tsx",
+      "tests": "components/mentions/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "allowClear",
+      "type": "boolean | { clearIcon?: ReactNode, disabled?: boolean }",
+      "default": "false",
+      "since": "5.13.0, disabled: 6.4.0",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "可以点击清除图标删除内容",
+      "kit": "MentionsProps.AllowClear"
+    },
+    {
+      "name": "autoSize",
+      "type": "boolean | object",
+      "default": "false",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "自适应内容高度，可设置为 true | false 或对象：{ minRows: 2, maxRows: 6 }",
+      "kit": "MentionsProps.Rows"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "default": "-",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "默认值",
+      "kit": "MentionsProps.DefaultValue"
+    },
+    {
+      "name": "filterOption",
+      "type": "false | (input: string, option: OptionProps) => boolean",
+      "default": "-",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "自定义过滤逻辑",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "() => HTMLElement",
+      "default": "-",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "指定建议框挂载的 HTML 节点",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "notFoundContent",
+      "type": "ReactNode",
+      "default": "`Not Found`",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "当下拉列表为空时显示的内容",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "placement",
+      "type": "`top` | `bottom`",
+      "default": "`bottom`",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "弹出层展示位置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "prefix",
+      "type": "string | string\\[]",
+      "default": "`@`",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "设置触发关键字",
+      "kit": "MentionsProps.Prefix"
+    },
+    {
+      "name": "split",
+      "type": "string",
+      "default": "` `",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "设置选中项前后分隔符",
+      "kit": "MentionsProps.Split"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "-",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "控件大小",
+      "kit": "MentionsProps.Size"
+    },
+    {
+      "name": "status",
+      "type": "'error' | 'warning' | 'success' | 'validating'",
+      "default": "-",
+      "since": "4.19.0",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "设置校验状态",
+      "kit": "MentionsProps.Status"
+    },
+    {
+      "name": "validateSearch",
+      "type": "(text: string, props: MentionsProps) => void",
+      "default": "-",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "自定义触发验证逻辑",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "default": "-",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "设置值",
+      "kit": "MentionsProps.Value/ValueSet"
+    },
+    {
+      "name": "variant",
+      "type": "`outlined` | `borderless` | `filled` | `underlined`",
+      "default": "`outlined`",
+      "since": "5.13.0 | `underlined`: 5.24.0",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "形态变体",
+      "kit": "MentionsProps.Variant/VariantSet"
+    },
+    {
+      "name": "onBlur",
+      "type": "() => void",
+      "default": "-",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "失去焦点时触发",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onChange",
+      "type": "(text: string) => void",
+      "default": "-",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "值改变时触发",
+      "kit": "MentionsProps.OnChange"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void",
+      "default": "-",
+      "since": "5.20.0",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "按下清除按钮的回调",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onFocus",
+      "type": "() => void",
+      "default": "-",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "获得焦点时触发",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onResize",
+      "type": "function({ width, height })",
+      "default": "-",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "resize 回调",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onSearch",
+      "type": "(text: string, prefix: string) => void",
+      "default": "-",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "搜索时触发",
+      "kit": "MentionsProps.OnSearch"
+    },
+    {
+      "name": "onSelect",
+      "type": "(option: OptionProps, prefix: string) => void",
+      "default": "-",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "选择选项时触发",
+      "kit": "MentionsProps.OnSelect"
+    },
+    {
+      "name": "onPopupScroll",
+      "type": "(event: Event) => void",
+      "default": "-",
+      "since": "5.23.0",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "滚动时触发",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "options",
+      "type": "[Options](#option)",
+      "default": "[]",
+      "since": "5.1.0",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "选项配置",
+      "kit": "MentionsProps.Options"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Mentions",
+      "parent": "mentions",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "default": "-",
+      "table": "Option",
+      "parent": "option",
+      "desc": "选择时填充的值",
+      "kit": "MentionsProps.Value/ValueSet"
+    },
+    {
+      "name": "label",
+      "type": "React.ReactNode",
+      "default": "-",
+      "table": "Option",
+      "parent": "option",
+      "desc": "选项的标题",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "table": "Option",
+      "parent": "option",
+      "desc": "选项的 key 值",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "-",
+      "table": "Option",
+      "parent": "option",
+      "desc": "是否可选",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "Option",
+      "parent": "option",
+      "desc": "css 类名",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "style",
+      "type": "React.CSSProperties",
+      "default": "-",
+      "table": "Option",
+      "parent": "option",
+      "desc": "选项样式",
+      "kit": "diff:DIFF-003"
+    }
+  ],
+  "semanticDom": [
+    "textarea",
+    "menu",
+    "option"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "allowClear",
+      "file": "demo/allowClear.tsx",
+      "has_md": true
+    },
+    {
+      "id": "async",
+      "file": "demo/async.tsx",
+      "has_md": true
+    },
+    {
+      "id": "autoSize",
+      "file": "demo/autoSize.tsx",
+      "has_md": true
+    },
+    {
+      "id": "autosize-textarea-debug",
+      "file": "demo/autosize-textarea-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "form",
+      "file": "demo/form.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "prefix",
+      "file": "demo/prefix.tsx",
+      "has_md": true
+    },
+    {
+      "id": "readonly",
+      "file": "demo/readonly.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "status",
+      "file": "demo/status.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "variant",
+      "file": "demo/variant.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[componentCls]",
+          "value": "[\n      // =========================== Common ===========================\n      resetComponent(token),\n      genBasicInputStyle(token, {\n        largeStyle: {\n          padding: 0,\n        },\n        smallStyle: {\n          padding: 0,\n        },\n      }),\n\n      // ========================== Variants ==========================\n      genOutlinedStyle(token),\n      genFilledStyle(token),\n      genBorderlessStyle(token),\n      genUnderlinedStyle(token),\n\n      // ========================== Mentions ==========================\n      {\n        [varName('padding-inline')]: token.paddingInline,\n        [varName('padding-block')]: token.paddingBlock,\n        [varName('control-height')]: token.controlHeight,\n\n        display: 'flex',\n        padding: 0,\n        whiteSpace: 'pre-wrap',\n\n        // ========================= Textarea =========================\n        '> textarea': [\n          resetComponent(token),\n          genPlaceholderStyle(token.colorTextPlaceholder),\n\n          {\n            background: 'transparent',\n            border: 'none',\n            borderRadius: 'inherit',\n            outline: 'none',\n            flex: 'auto',\n            minWidth: 0,\n            resize: 'none',\n\n            '&:disabled': {\n              color: colorTextDisabled,\n            },\n          },\n        ],\n\n        [`> textarea, ${componentCls}-measure`]: {\n          color: colorText,\n          boxSizing: 'border-box',\n          margin: 0,\n          minHeight: calc(varRef('control-height'))\n            .sub(calc(token.lineWidth).mul(2).equal())\n            .equal(),\n          paddingInline: varRef('padding-inline'),\n          paddingBlock: varRef('padding-block'),\n          overflow: 'inherit',\n          overflowX: 'hidden',\n          overflowY: 'auto',\n          fontWeight: 'inherit',\n          fontSize: 'inherit',\n          fontFamily: 'inherit',\n          fontStyle: 'inherit',\n          fontVariant: 'inherit',\n          fontSizeAdjust: 'inherit',\n          fontStretch: 'inherit',\n          lineHeight: 'inherit',\n          direction: 'inherit',\n          letterSpacing: 'inherit',\n          whiteSpace: 'inherit',\n          textAlign: 'inherit',\n          verticalAlign: 'top',\n          wordWrap: 'break-word',\n          wordBreak: 'inherit',\n          tabSize: 'inherit',\n        },\n\n        // ========================= Measure ==========================\n        [`${componentCls}-measure`]: {\n          position: 'absolute',\n          inset: 0,\n          zIndex: -1,\n          color: 'transparent',\n          pointerEvents: 'none',\n\n          '> span': {\n            display: 'inline-block',\n            minHeight: '1em',\n          },\n        },\n\n        // ========================== Suffix ==========================\n        [`${componentCls}-suffix`]: {\n          display: 'inline-flex',\n          alignItems: 'center',\n          flex: 'none',\n          color: token.colorTextQuaternary,\n          fontSize: token.fontSizeIcon,\n          lineHeight: 1,\n          position: 'absolute',\n          top: '50%',\n          transform: 'translateY(-50%)',\n          insetInlineEnd: varRef('padding-inline'),\n          columnGap: token.marginXS,\n\n          [`${componentCls}-clear-icon`]: {\n            // https://github.com/ant-design/ant-design/pull/18151\n            // https://codesandbox.io/s/wizardly-sun-u10br\n            cursor: 'pointer',\n            border: 0,\n            background: 'transparent',\n\n            '&:hover': {\n              color: token.colorIcon,\n            },\n\n            '&:active': {\n              color: token.colorText,\n            },\n\n            '&-hidden': {\n              visibility: 'hidden',\n            },\n          },\n\n          [`${antCls}-form-item-feedback-icon`]: {\n            display: 'inline-flex',\n            alignItems: 'center',\n            justifyContent: 'center',\n          },\n        },\n      },\n\n      // ========================= AllowClear =========================\n      {\n        '&-has-suffix': {\n          '> textarea': {\n            paddingInlineEnd: calc(token.paddingXXS)\n              .mul(1.5)\n              .add(token.fontSizeIcon)\n              .add(varRef('padding-inline'))\n              .equal(),\n          },\n        },\n      },\n\n      // ========================== Disabled ==========================\n      {\n        '&-disabled': {\n          '> textarea': {\n            ...genDisabledStyle(token),\n          },\n        },\n      },\n      {\n        '&-lg': {\n          [varName('padding-inline')]: token.paddingInlineLG,\n          [varName('padding-block')]: token.paddingBlockLG,\n          [varName('control-height')]: token.controlHeightLG,\n        },\n        '&-sm': {\n          [varName('padding-inline')]: token.paddingInlineSM,\n          [varName('padding-block')]: token.paddingBlockSM,\n          [varName('control-height')]: token.controlHeightSM,\n        },\n      },\n    ]"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-mentions-dropdown .ant-mentions-dropdown-menu",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "maxHeight",
+          "value": "token.dropdownHeight"
+        },
+        {
+          "key": "margin",
+          "value": "0"
+        },
+        {
+          "key": "paddingInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "overflow",
+          "value": "'auto'"
+        },
+        {
+          "key": "listStyle",
+          "value": "'none'"
+        },
+        {
+          "key": "outline",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-mentions-dropdown .ant-mentions-dropdown-menu-item",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "minWidth",
+          "value": "token.controlItemWidth"
+        },
+        {
+          "key": "padding",
+          "value": "`${unit(itemPaddingVertical)} ${unit(controlPaddingHorizontal)}`"
+        },
+        {
+          "key": "color",
+          "value": "colorText"
+        },
+        {
+          "key": "borderRadius",
+          "value": ""
+        },
+        {
+          "key": "fontWeight",
+          "value": "'normal'"
+        },
+        {
+          "key": "lineHeight",
+          "value": ""
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "transition",
+          "value": "`background-color ${motionDurationSlow} ease`"
+        }
+      ],
+      "includes": [
+        "textEllipsis"
+      ]
+    },
+    {
+      "selector": ".ant-mentions-dropdown .ant-mentions-dropdown-menu-item-active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "controlItemBgHover"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-mentions-dropdown .ant-mentions-dropdown-menu-item-disabled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextDisabled"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-mentions-dropdown .ant-mentions-dropdown-menu-item-disabled:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextDisabled"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "controlItemBgHover"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-mentions-dropdown .ant-mentions-dropdown-menu-item-selected",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorText"
+        },
+        {
+          "key": "fontWeight",
+          "value": "token.fontWeightStrong"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "controlItemBgHover"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-mentions-dropdown .ant-mentions-dropdown-menu-item:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "controlItemBgHover"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-mentions-dropdown-hidden",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-mentions-dropdown",
+      "file": "index.ts",
+      "line": 3,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "-9999"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "-9999"
+        },
+        {
+          "key": "zIndex",
+          "value": "token.zIndexPopup"
+        },
+        {
+          "key": "boxSizing",
+          "value": "'border-box'"
+        },
+        {
+          "key": "fontSize",
+          "value": ""
+        },
+        {
+          "key": "fontVariant",
+          "value": "'initial'"
+        },
+        {
+          "key": "padding",
+          "value": "paddingXXS"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "colorBgElevated"
+        },
+        {
+          "key": "borderRadius",
+          "value": "borderRadiusLG"
+        },
+        {
+          "key": "outline",
+          "value": "'none'"
+        },
+        {
+          "key": "boxShadow",
+          "value": "boxShadowSecondary"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)"
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "zIndexPopup",
+      "type": "number",
+      "desc": "z-index of popup",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dropdownHeight",
+      "type": "number | string",
+      "desc": "Height of popup",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "controlItemWidth",
+      "type": "number | string",
+      "desc": "Height of menu item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemPaddingVertical",
+      "type": "number",
+      "desc": "item padding vertical",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.tsx",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "getMentions",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "focus",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "loading",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "notFoundContent",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "allowClear",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support allowClear.disabled",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support custom clearIcon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should inherit allowClear from ConfigProvider when prop is undefined",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should override ConfigProvider allowClear when prop is false",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "warning if use Mentions.Option",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "do not lose label when use children Option",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "set Input enabled",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support classNames and styles",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "support classNames and styles as functions",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should follow root style priority",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "mentions",
+      "assert": "根角色 textbox + AriaLabel；下拉 listbox"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "下拉浮层定位",
+      "official": "rc-mentions 浮层定位",
+      "kit": "组件内叠层；overlay 栈 F4",
+      "why": "依赖 F4 overlay"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "placement 弹出位置",
+      "official": "top/bottom 弹出",
+      "kit": "下拉固定触发框下方",
+      "why": "P1 定位"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/web 专属",
+      "official": "语义 class/filterOption/getPopupContainer",
+      "kit": "无 CSS class/函数渲染",
+      "why": "桌面无 DOM"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "键盘导航/IME",
+      "official": "方向键+组合输入",
+      "kit": "文本输入已接；键盘导航挂账",
+      "why": "键盘导航 P1"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "Option 子表数据字段",
+      "official": "Option {label,key,disabled,className,style}",
+      "kit": "映射为 SelectOption（Label/Value/Disabled）；className/style 挂 C11",
+      "why": "Option 是数据源结构，非组件 props"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "size×variant×status×open×disabled×theme(4)",
+    "geometry": {
+      "dropdownHeight": "250",
+      "controlItemWidth": "100",
+      "itemPaddingVertical": "(controlHeight-fontHeight)/2",
+      "triggerHeight": "rows×lineHeight+2×padBlock"
+    },
+    "interactionRules": "@ 触发建议；点击选（拼接 prefix+name+split）；allowClear 清除",
+    "demoCoverage": "basic/prefix/autoSize/allowClear/status/variant/placement/readonly 全实现",
+    "fixtures": "men#0 基本 / men#1 自定义 prefix / men#2 多行 / men#3 清除 / men#4 disabled",
+    "gaps": [
+      "浮层定位(DIFF-001)",
+      "placement(DIFF-002)",
+      "classNames(DIFF-003)",
+      "键盘导航(DIFF-004)"
+    ],
+    "perf": {
+      "mount_ms": 2.22,
+      "note": "headless 实测 2026-11-23"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "自定义前缀",
+        "多行",
+        "清除",
+        "禁用",
+        "功能 API 表"
+      ],
+      "apiRows": 31,
+      "minElements": 5
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "men",
+                "min": 5
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#0.size",
+                "expect": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "MEN-b1 默认",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#0.prefix",
+                "expect": "@"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#0.option_count",
+                "expect": 3
+              }
+            ]
+          },
+          {
+            "name": "B-men1 @触发",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "men#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "men#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "men#0",
+                "min": 1
+              }
+            ],
+            "theme": "default"
+          }
+        ]
+      },
+      {
+        "name": "自定义前缀",
+        "cases": [
+          {
+            "name": "MEN-p1 prefix",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#1.option_count",
+                "expect": 3,
+                "note": "自定义前缀卡 3 选项"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "多行",
+        "cases": [
+          {
+            "name": "MEN-m1 多行",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#2.rows",
+                "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "清除",
+        "cases": [
+          {
+            "name": "MEN-c1 allowClear",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#3.allow_clear",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用",
+        "cases": [
+          {
+            "name": "MEN-d1",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#4.disabled",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "浮层定位 F4 DIFF-001",
+      "placement DIFF-002",
+      "classNames DIFF-003",
+      "键盘导航 DIFF-004"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "input",
+      "select"
+    ],
+    "kitFiles": [
+      "ui/kit/mentions_props.go",
+      "ui/kit/mentions_render.go",
+      "ui/kit/mentions_state.go"
+    ],
+    "window": "mentions",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

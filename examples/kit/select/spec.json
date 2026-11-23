@@ -1,0 +1,3076 @@
+{
+  "specVersion": 2,
+  "component": "select",
+  "behaviorPrefix": "SELECT",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/select/index.zh-CN.md#api",
+      "style": "components/select/style/index.ts",
+      "demos": [
+        "basic",
+        "multiple",
+        "tags",
+        "search",
+        "optgroup",
+        "size",
+        "status",
+        "variant",
+        "allowClear",
+        "maxCount",
+        "labelInValue"
+      ],
+      "semantic": "components/select/demo/_semantic.tsx",
+      "tests": "components/select/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "allowClear",
+      "type": "boolean | { clearIcon?: ReactNode }",
+      "default": "false",
+      "since": "5.8.0: 支持对象类型",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "自定义清除按钮",
+      "kit": "SelectProps.AllowClear"
+    },
+    {
+      "name": "autoClearSearchValue",
+      "type": "boolean",
+      "default": "true",
+      "deprecated": true,
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "是否在选中项后清空搜索框，只在 `mode` 为 `multiple` 或 `tags` 时有效",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "true",
+      "since": "-",
+      "deprecated": true,
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "是否带边框，请使用 `variant` 替代",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "用于自定义 Select 组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "defaultActiveFirstOption",
+      "type": "boolean",
+      "default": "true",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "是否默认高亮第一个选项",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "是否默认展开下拉菜单",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | string\\[] |<br />number | number\\[] | <br />LabeledValue | LabeledValue\\[]",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "指定默认选中的条目",
+      "kit": "SelectProps.DefaultValue/DefaultSet"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "是否禁用",
+      "kit": "SelectProps.Disabled"
+    },
+    {
+      "name": "dropdownClassName",
+      "type": "string",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "下拉菜单的 className 属性，请使用 `classNames.popup.root` 替代",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "dropdownMatchSelectWidth",
+      "type": "boolean | number",
+      "default": "true",
+      "since": "-",
+      "deprecated": true,
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "下拉菜单和选择器是否同宽，请使用 `popupMatchSelectWidth` 替代",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "popupClassName",
+      "type": "string",
+      "default": "-",
+      "since": "4.23.0",
+      "deprecated": true,
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "下拉菜单的 className 属性，使用 `classNames.popup.root` 替换",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "popupMatchSelectWidth",
+      "type": "boolean | number",
+      "default": "true",
+      "since": "5.5.0",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "下拉菜单和选择器同宽。默认将设置 `min-width`，当值小于选择框宽度时会被忽略。false 时会关闭虚拟滚动",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "dropdownRender",
+      "type": "(originNode: ReactNode) => ReactNode",
+      "default": "-",
+      "deprecated": true,
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "自定义下拉框内容，使用 `popupRender` 替换",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "popupRender",
+      "type": "(originNode: ReactNode) => ReactNode",
+      "default": "-",
+      "since": "5.25.0",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "自定义下拉框内容",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "dropdownStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "deprecated": true,
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "下拉菜单的 style 属性，使用 `styles.popup.root` 替换",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "fieldNames",
+      "type": "object",
+      "default": "{ label: `label`, value: `value`, options: `options`, groupLabel: `label` }",
+      "since": "4.17.0（`groupLabel` 在 5.6.0 新增）",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "自定义节点 label、value、options、groupLabel 的字段",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "filterOption",
+      "type": "boolean | function(inputValue, option)",
+      "default": "true",
+      "deprecated": true,
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "是否根据输入项进行筛选。当其为一个函数时，会接收 `inputValue` `option` 两个参数，当 `option` 符合筛选条件时，应返回 true，反之则返回 false。[示例](#select-demo-search)",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "filterSort",
+      "type": "(optionA: Option, optionB: Option, info: { searchValue: string }) => number",
+      "default": "-",
+      "since": "`searchValue`: 5.19.0",
+      "deprecated": true,
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "搜索时对筛选结果项的排序函数, 类似[Array.sort](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort)里的 compareFunction",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "function(triggerNode)",
+      "default": "() => document.body",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "菜单渲染父节点。默认渲染到 body 上，如果你遇到菜单滚动定位问题，试试修改为滚动的区域，并相对其定位。[示例](https://codesandbox.io/s/4j168r7jw0)",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "labelInValue",
+      "type": "boolean",
+      "default": "false",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "是否把每个选项的 label 包装到 value 中，会把 Select 的 value 类型从 `string` 变为 { value: string, label: ReactNode } 的格式",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "listHeight",
+      "type": "number",
+      "default": "256",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "设置弹窗滚动高度",
+      "kit": "SelectProps.ListHeight"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "加载中状态",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "loadingIcon",
+      "type": "ReactNode",
+      "default": "`<LoadingOutlined spin />`",
+      "since": "6.4.0",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "自定义的加载图标",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "maxCount",
+      "type": "number",
+      "default": "-",
+      "since": "5.13.0",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "指定可选中的最多 items 数量，仅在 `mode` 为 `multiple` 或 `tags` 时生效",
+      "kit": "SelectProps.MaxCount"
+    },
+    {
+      "name": "maxTagCount",
+      "type": "number | `responsive`",
+      "default": "-",
+      "since": "responsive: 4.10",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "最多显示多少个 tag，响应式模式会对性能产生损耗",
+      "kit": "SelectProps.MaxTagCount"
+    },
+    {
+      "name": "maxTagPlaceholder",
+      "type": "ReactNode | function(omittedValues)",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "隐藏 tag 时显示的内容",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "maxTagTextLength",
+      "type": "number",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "最大显示的 tag 文本长度",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "menuItemSelectedIcon",
+      "type": "ReactNode",
+      "default": "`<CheckOutlined />`",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "自定义多选时当前选中的条目图标",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "mode",
+      "type": "`multiple` | `tags`",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "设置 Select 的模式为多选或标签",
+      "kit": "SelectProps.Mode"
+    },
+    {
+      "name": "notFoundContent",
+      "type": "ReactNode",
+      "default": "`Not Found`",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "当下拉列表为空时显示的内容",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "是否展开下拉菜单",
+      "kit": "SelectProps.Open/OpenSet"
+    },
+    {
+      "name": "optionFilterProp",
+      "deprecated": true,
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "已废弃，见 `showSearch.optionFilterProp`",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "optionLabelProp",
+      "type": "string",
+      "default": "`children`",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "回填到选择框的 Option 的属性值，默认是 Option 的子元素。比如在子元素需要高亮效果时，此值可以设为 `value`。[示例](https://codesandbox.io/s/antd-reproduction-template-tk678)",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "options",
+      "type": "{ label, value }\\[]",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "数据化配置选项内容，相比 jsx 定义会获得更好的渲染性能",
+      "kit": "SelectProps.Options"
+    },
+    {
+      "name": "optionRender",
+      "type": "(option: FlattenOptionData\\<BaseOptionType\\> , info: { index: number }) => React.ReactNode",
+      "default": "-",
+      "since": "5.11.0",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "自定义渲染下拉选项",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "placeholder",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "选择框默认文本",
+      "kit": "SelectProps.Placeholder"
+    },
+    {
+      "name": "placement",
+      "type": "`bottomLeft` `bottomRight` `topLeft` `topRight`",
+      "default": "bottomLeft",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "选择框弹出的位置",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "prefix",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "5.22.0",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "自定义前缀",
+      "kit": "SelectProps.Prefix"
+    },
+    {
+      "name": "removeIcon",
+      "type": "ReactNode",
+      "default": "`<CloseOutlined />`",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "自定义的多选框清除图标",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "searchValue",
+      "type": "string",
+      "default": "-",
+      "deprecated": true,
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "控制搜索文本",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "showArrow",
+      "type": "boolean",
+      "default": "true",
+      "since": "-",
+      "deprecated": true,
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "是否显示箭头图标，请使用 `suffixIcon={null}` 替代",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "showSearch",
+      "type": "boolean | [Object](#showsearch)",
+      "default": "单选为 false，多选为 true",
+      "since": "Object: 6.0.0",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "配置是否可搜索",
+      "kit": "SelectProps.ShowSearch"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "`medium`",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "选择框大小",
+      "kit": "SelectProps.Size"
+    },
+    {
+      "name": "status",
+      "type": "'error' | 'warning'",
+      "default": "-",
+      "since": "4.19.0",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "设置校验状态",
+      "kit": "SelectProps.Status"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "用于自定义 Select 组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "suffixIcon",
+      "type": "ReactNode",
+      "default": "`<DownOutlined />`",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "自定义的选择框后缀图标。以防止图标被用于其他交互，替换的图标默认不会响应展开、收缩事件，可以通过添加 `pointer-events: none` 样式透传。",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "tagRender",
+      "type": "(props) => ReactNode",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "自定义 tag 内容 render，仅在 `mode` 为 `multiple` 或 `tags` 时生效",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "labelRender",
+      "type": "(props: LabelInValueType) => ReactNode",
+      "default": "-",
+      "since": "5.15.0",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "自定义当前选中的 label 内容 render （LabelInValueType的定义见 [LabelInValueType](https://github.com/react-component/select/blob/b39c28aa2a94e7754ebc570f200ab5fd33bd31e7/src/Select.tsx#L70)）",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "tokenSeparators",
+      "type": "string[] | ((input: string) => string[])",
+      "default": "-",
+      "since": "function: 6.5.0",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "自动分词的分隔符或自定义分词函数，仅在 `mode=\"tags\"` 或 `mode=\"multiple\"` 时生效",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "value",
+      "type": "string | string\\[] | <br />number | number\\[] | <br />LabeledValue | LabeledValue\\[]",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "指定当前选中的条目，多选时为一个数组。（value 数组引用未变化时，Select 不会更新）",
+      "kit": "SelectProps.Value/ValueSet"
+    },
+    {
+      "name": "variant",
+      "type": "`outlined` | `borderless` | `filled` | `underlined`",
+      "default": "`outlined`",
+      "since": "5.13.0 | `underlined`: 5.24.0",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "形态变体",
+      "kit": "SelectProps.Variant/VariantSet"
+    },
+    {
+      "name": "virtual",
+      "type": "boolean",
+      "default": "true",
+      "since": "4.1.0",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "设置 false 时关闭虚拟滚动",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "onActive",
+      "type": "function(value: string | number | LabeledValue)",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "键盘和鼠标交互时触发",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "onBlur",
+      "type": "function",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "失去焦点时回调",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "onChange",
+      "type": "function(value, option:Option | Array&lt;Option>)",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "选中 option，或 input 的 value 变化时，调用此函数",
+      "kit": "SelectProps.OnChange"
+    },
+    {
+      "name": "onClear",
+      "type": "function",
+      "default": "-",
+      "since": "4.6.0",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "清除内容时回调",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "onDeselect",
+      "type": "function(value: string | number | LabeledValue)",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "取消选中时调用，参数为选中项的 value (或 key) 值，仅在 `multiple` 或 `tags` 模式下生效",
+      "kit": "SelectProps.OnDeselect"
+    },
+    {
+      "name": "onDropdownVisibleChange",
+      "type": "(open: boolean) => void",
+      "default": "-",
+      "deprecated": true,
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "展开下拉菜单的回调，使用 `onOpenChange` 替换",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "展开下拉菜单的回调",
+      "kit": "SelectProps.OnOpenChange"
+    },
+    {
+      "name": "onFocus",
+      "type": "(event: FocusEvent) => void",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "获得焦点时回调",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "onInputKeyDown",
+      "type": "(event: KeyboardEvent) => void",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "按键按下时回调",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "onPopupScroll",
+      "type": "(event: UIEvent) => void",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "下拉列表滚动时的回调",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "onSearch",
+      "type": "function(value: string)",
+      "default": "-",
+      "deprecated": true,
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "文本框值变化时回调",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "onSelect",
+      "type": "function(value: string | number | LabeledValue, option: Option)",
+      "default": "-",
+      "table": "Select props",
+      "parent": "select props",
+      "desc": "被选中时调用，参数为选中项的 value (或 key) 值",
+      "kit": "SelectProps.OnSelect"
+    },
+    {
+      "name": "autoClearSearchValue",
+      "type": "boolean",
+      "default": "true",
+      "table": "showSearch",
+      "parent": "showsearch",
+      "desc": "是否在选中项后清空搜索框，只在 `mode` 为 `multiple` 或 `tags` 时有效",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "filterOption",
+      "type": "boolean | function(inputValue, option)",
+      "default": "true",
+      "table": "showSearch",
+      "parent": "showsearch",
+      "desc": "是否根据输入项进行筛选。当其为一个函数时，会接收 `inputValue` `option` 两个参数，当 `option` 符合筛选条件时，应返回 true，反之则返回 false。[示例](#select-demo-search)",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "filterSort",
+      "type": "(optionA: Option, optionB: Option, info: { searchValue: string }) => number",
+      "default": "-",
+      "since": "`searchValue`: 5.19.0",
+      "table": "showSearch",
+      "parent": "showsearch",
+      "desc": "搜索时对筛选结果项的排序函数, 类似[Array.sort](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort)里的 compareFunction",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "optionFilterProp",
+      "type": "string | string[]",
+      "default": "`value`",
+      "since": "`string[]`: 6.1.0",
+      "table": "showSearch",
+      "parent": "showsearch",
+      "desc": "搜索时过滤对应的 `option` 属性，如设置为 `children` 表示对内嵌内容进行搜索。<br/> 若通过 `options` 属性配置选项内容，建议设置 `optionFilterProp=\"label\"` 来对内容进行搜索。<br/> 当传入 `string[]` 时多个字段进行 OR 匹配搜索",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "searchValue",
+      "type": "string",
+      "default": "-",
+      "table": "showSearch",
+      "parent": "showsearch",
+      "desc": "控制搜索文本",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "onSearch",
+      "type": "function(value: string)",
+      "default": "-",
+      "table": "showSearch",
+      "parent": "showsearch",
+      "desc": "文本框值变化时回调",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "searchIcon",
+      "type": "ReactNode",
+      "default": "`<SearchOutlined />`",
+      "since": "6.4.0",
+      "table": "showSearch",
+      "parent": "showsearch",
+      "desc": "自定义的搜索图标",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "Option props",
+      "parent": "option props",
+      "desc": "Option 器类名",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Option props",
+      "parent": "option props",
+      "desc": "是否禁用",
+      "kit": "SelectProps.Disabled"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "default": "-",
+      "table": "Option props",
+      "parent": "option props",
+      "desc": "选项上的原生 title 提示",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "value",
+      "type": "string | number",
+      "default": "-",
+      "table": "Option props",
+      "parent": "option props",
+      "desc": "默认根据此属性值进行筛选",
+      "kit": "SelectProps.Value/ValueSet"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "table": "OptGroup props",
+      "parent": "optgroup props",
+      "desc": "Key",
+      "kit": "SelectOption.Value"
+    },
+    {
+      "name": "label",
+      "type": "React.ReactNode",
+      "default": "-",
+      "table": "OptGroup props",
+      "parent": "optgroup props",
+      "desc": "组名",
+      "kit": "SelectOption.Label"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "OptGroup props",
+      "parent": "optgroup props",
+      "desc": "Option 器类名",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "default": "-",
+      "table": "OptGroup props",
+      "parent": "optgroup props",
+      "desc": "选项上的原生 title 提示",
+      "kit": "diff:DIFF-003"
+    }
+  ],
+  "semanticDom": [
+    "selector",
+    "selection-item",
+    "selection-overflow",
+    "popup"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "automatic-tokenization",
+      "file": "demo/automatic-tokenization.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "big-data",
+      "file": "demo/big-data.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "coordinate",
+      "file": "demo/coordinate.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-dropdown-menu",
+      "file": "demo/custom-dropdown-menu.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-label-render",
+      "file": "demo/custom-label-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-tag-render",
+      "file": "demo/custom-tag-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-tokenization",
+      "file": "demo/custom-tokenization.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug",
+      "file": "demo/debug.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug-flip-shift",
+      "file": "demo/debug-flip-shift.tsx",
+      "has_md": true
+    },
+    {
+      "id": "filled-debug",
+      "file": "demo/filled-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "hide-selected",
+      "file": "demo/hide-selected.tsx",
+      "has_md": true
+    },
+    {
+      "id": "label-in-value",
+      "file": "demo/label-in-value.tsx",
+      "has_md": true
+    },
+    {
+      "id": "maxCount",
+      "file": "demo/maxCount.tsx",
+      "has_md": true
+    },
+    {
+      "id": "multiple",
+      "file": "demo/multiple.tsx",
+      "has_md": true
+    },
+    {
+      "id": "optgroup",
+      "file": "demo/optgroup.tsx",
+      "has_md": true
+    },
+    {
+      "id": "option-label-center",
+      "file": "demo/option-label-center.tsx",
+      "has_md": true
+    },
+    {
+      "id": "option-render",
+      "file": "demo/option-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement-debug",
+      "file": "demo/placement-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "responsive",
+      "file": "demo/responsive.tsx",
+      "has_md": true
+    },
+    {
+      "id": "search",
+      "file": "demo/search.tsx",
+      "has_md": true
+    },
+    {
+      "id": "search-filter-option",
+      "file": "demo/search-filter-option.tsx",
+      "has_md": true
+    },
+    {
+      "id": "search-multi-field",
+      "file": "demo/search-multi-field.tsx",
+      "has_md": true
+    },
+    {
+      "id": "search-sort",
+      "file": "demo/search-sort.tsx",
+      "has_md": true
+    },
+    {
+      "id": "select-users",
+      "file": "demo/select-users.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "status",
+      "file": "demo/status.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "suffix",
+      "file": "demo/suffix.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tags",
+      "file": "demo/tags.tsx",
+      "has_md": true
+    },
+    {
+      "id": "variant",
+      "file": "demo/variant.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "minHeight",
+          "value": "optionHeight"
+        },
+        {
+          "key": "padding",
+          "value": "optionPadding"
+        },
+        {
+          "key": "color",
+          "value": "token.colorText"
+        },
+        {
+          "key": "fontWeight",
+          "value": "'normal'"
+        },
+        {
+          "key": "fontSize",
+          "value": "optionFontSize"
+        },
+        {
+          "key": "lineHeight",
+          "value": "optionLineHeight"
+        },
+        {
+          "key": "boxSizing",
+          "value": "'border-box'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown \n          &.ant-select-slide-up-enter.ant-select-slide-up-enter-active.ant-select-dropdown-placement-bottomLeft,\n          &.ant-select-slide-up-appear.ant-select-slide-up-appear-active.ant-select-dropdown-placement-bottomLeft\n        ",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "animationName",
+          "value": "slideUpIn"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown \n          &.ant-select-slide-up-enter.ant-select-slide-up-enter-active.ant-select-dropdown-placement-topLeft,\n          &.ant-select-slide-up-appear.ant-select-slide-up-appear-active.ant-select-dropdown-placement-topLeft,\n          &.ant-select-slide-up-enter.ant-select-slide-up-enter-active.ant-select-dropdown-placement-topRight,\n          &.ant-select-slide-up-appear.ant-select-slide-up-appear-active.ant-select-dropdown-placement-topRight\n        ",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "animationName",
+          "value": "slideDownIn"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown \n          &.ant-select-slide-up-leave.ant-select-slide-up-leave-active.ant-select-dropdown-placement-topLeft,\n          &.ant-select-slide-up-leave.ant-select-slide-up-leave-active.ant-select-dropdown-placement-topRight\n        ",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "animationName",
+          "value": "slideDownOut"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown ${componentCls}-item-option-selected:has(+ ${componentCls}-item-option-selected)",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderEndStartRadius",
+          "value": "0"
+        },
+        {
+          "key": "borderEndEndRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown ${componentCls}-item-option-selected:has(+ ${componentCls}-item-option-selected) + .ant-select-item-option-selected",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartStartRadius",
+          "value": "0"
+        },
+        {
+          "key": "borderStartEndRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown .ant-select-item",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "transition",
+          "value": "`background-color ${token.motionDurationSlow} ease`"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusSM"
+        }
+      ],
+      "includes": [
+        "genItemStyle(token)"
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown .ant-select-item-empty",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ],
+      "includes": [
+        "genItemStyle(token)"
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown .ant-select-item-group",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDescription"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSizeSM"
+        },
+        {
+          "key": "cursor",
+          "value": "'default'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown .ant-select-item-option",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown .ant-select-item-option-active:not(.ant-select-item-option-disabled)",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token.optionActiveBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown .ant-select-item-option-content",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'auto'"
+        }
+      ],
+      "includes": [
+        "textEllipsis"
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown .ant-select-item-option-disabled.ant-select-item-option-selected",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token.colorBgContainerDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown .ant-select-item-option-grouped",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingInlineStart",
+          "value": "token.calc(token.controlPaddingHorizontal).mul(2).equal()"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown .ant-select-item-option-selected.ant-select-item-option-active:not(.ant-select-item-option-disabled)",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "token.controlItemBgActiveHover"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown .ant-select-item-option-selected:not(.ant-select-item-option-disabled)",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.optionSelectedColor"
+        },
+        {
+          "key": "fontWeight",
+          "value": "token.optionSelectedFontWeight"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.optionSelectedBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown .ant-select-item-option-selected:not(.ant-select-item-option-disabled) .ant-select-item-option-state",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown .ant-select-item-option-state",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'none'"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown-hidden",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown-rtl",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown.ant-select-slide-up-leave.ant-select-slide-up-leave-active.ant-select-dropdown-placement-bottomLeft",
+      "file": "dropdown.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "animationName",
+          "value": "slideUpOut"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown",
+      "file": "dropdown.ts",
+      "line": 3,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "-9999"
+        },
+        {
+          "key": "zIndex",
+          "value": "token.zIndexPopup"
+        },
+        {
+          "key": "boxSizing",
+          "value": "'border-box'"
+        },
+        {
+          "key": "padding",
+          "value": "token.paddingXXS"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        },
+        {
+          "key": "fontVariant",
+          "value": "'initial'"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.colorBgElevated"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusLG"
+        },
+        {
+          "key": "outline",
+          "value": "'none'"
+        },
+        {
+          "key": "boxShadow",
+          "value": "token.boxShadowSecondary"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)"
+      ]
+    },
+    {
+      "selector": ".ant-select-dropdown .ant-select-item-option-disabled",
+      "file": "dropdown.ts",
+      "line": 6,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "focusElCls",
+          "value": "`${componentCls}-focused`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "@media(hover:none)",
+          "value": "hoverShowClearStyle"
+        },
+        {
+          "key": "&:hover",
+          "value": "hoverShowClearStyle"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)"
+      ]
+    },
+    {
+      "selector": ".ant-select .ant-select-clear",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "'50%'"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "'auto'"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "inputPaddingHorizontalBase"
+        },
+        {
+          "key": "zIndex",
+          "value": "1"
+        },
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "width",
+          "value": "token.fontSizeIcon"
+        },
+        {
+          "key": "height",
+          "value": "token.fontSizeIcon"
+        },
+        {
+          "key": "marginTop",
+          "value": "token.calc(token.fontSizeIcon).mul(-1).div(2).equal()"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextQuaternary"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSizeIcon"
+        },
+        {
+          "key": "fontStyle",
+          "value": "'normal'"
+        },
+        {
+          "key": "lineHeight",
+          "value": "1"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "textTransform",
+          "value": "'none'"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "opacity",
+          "value": "0"
+        },
+        {
+          "key": "transition",
+          "value": "['color', 'opacity']"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select .ant-select-prefix",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'none'"
+        },
+        {
+          "key": "marginInlineEnd",
+          "value": "token.selectAffixPadding"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select .ant-select-selection-item",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "1"
+        },
+        {
+          "key": "fontWeight",
+          "value": "'normal'"
+        },
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "userSelect",
+          "value": "'none'"
+        }
+      ],
+      "includes": [
+        "textEllipsis"
+      ]
+    },
+    {
+      "selector": ".ant-select .ant-select-selection-item > .ant-select-typography",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-status-error.ant-select-has-feedback .ant-select-clear",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineEnd",
+          "value": "token"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-status-success.ant-select-has-feedback .ant-select-clear",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineEnd",
+          "value": "token"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-status-validating.ant-select-has-feedback .ant-select-clear",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineEnd",
+          "value": "token"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-status-warning.ant-select-has-feedback .ant-select-clear",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineEnd",
+          "value": "token"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select.ant-select-in-form-item",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-customize",
+      "file": "select-input-customize.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "border",
+          "value": "0"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        },
+        {
+          "key": "fontSize",
+          "value": "'inherit'"
+        },
+        {
+          "key": "lineHeight",
+          "value": "'inherit'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-customize .ant-select-content",
+      "file": "select-input-customize.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "margin",
+          "value": "0"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-customize .ant-select-content-value",
+      "file": "select-input-customize.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-customize .ant-select-placeholder",
+      "file": "select-input-customize.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-customize.ant-select-disabled .ant-select-content",
+      "file": "select-input-customize.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[disabledCustomizedInputSelector]",
+          "value": "transparentBackground"
+        },
+        {
+          "key": "input[disabled], textarea[disabled]",
+          "value": "transparentBackground"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-customize.ant-select-filled .ant-select-content",
+      "file": "select-input-customize.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[`${antCls}-input-filled`]",
+          "value": "transparentBackground"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('multi-item-background')]",
+          "value": "token.multipleItemBg"
+        },
+        {
+          "key": "[varName('multi-item-border-color')]",
+          "value": "'transparent'"
+        },
+        {
+          "key": "[varName('multi-item-border-radius')]",
+          "value": "token.borderRadiusSM"
+        },
+        {
+          "key": "[varName('multi-item-height')]",
+          "value": "token.multipleItemHeight"
+        },
+        {
+          "key": "[varName('multi-padding-base')]",
+          "value": "`calc((${varRef('height')} - ${varRef('multi-item-height')}) / 2)`"
+        },
+        {
+          "key": "[varName('multi-padding-vertical')]",
+          "value": "`calc(${varRef('multi-padding-base')} - ${INTERNAL_FIXED_ITEM_MARGIN} - ${lineWidth})`"
+        },
+        {
+          "key": "[varName('multi-item-padding-horizontal')]",
+          "value": "`calc(${inputPaddingHorizontalBase} - ${varRef('multi-padding-vertical')} - ${lineWidth} * 2)`"
+        },
+        {
+          "key": "paddingBlock",
+          "value": "varRef('multi-padding-vertical')"
+        },
+        {
+          "key": "paddingInlineStart",
+          "value": "`calc(${varRef('multi-padding-base')} - ${lineWidth})`"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple .ant-select-content",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flexWrap",
+          "value": "'wrap'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "lineHeight",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple .ant-select-content .ant-select-content-item-prefix + .ant-select-content-item-suffix,\n          .ant-select-content-item-suffix:first-child",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "varRef('multi-item-padding-horizontal')"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple .ant-select-content .ant-select-input",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "lineHeight",
+          "value": "calc(INTERNAL_FIXED_ITEM_MARGIN)"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple .ant-select-content .ant-select-selection-item",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "lineHeight",
+          "value": "`calc(${varRef('multi-item-height')} - ${lineWidth} * 2)`"
+        },
+        {
+          "key": "border",
+          "value": "`${lineWidth} ${lineType} ${varRef('multi-item-border-color')}`"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "marginBlock",
+          "value": "INTERNAL_FIXED_ITEM_MARGIN"
+        },
+        {
+          "key": "marginInlineEnd",
+          "value": "calc(INTERNAL_FIXED_ITEM_MARGIN).mul(2).equal()"
+        },
+        {
+          "key": "background",
+          "value": "varRef('multi-item-background')"
+        },
+        {
+          "key": "borderRadius",
+          "value": "varRef('multi-item-border-radius')"
+        },
+        {
+          "key": "paddingInlineStart",
+          "value": "paddingXS"
+        },
+        {
+          "key": "paddingInlineEnd",
+          "value": "paddingXXS"
+        },
+        {
+          "key": "transition",
+          "value": "['height', 'line-height', 'padding']"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple .ant-select-content-item",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "lineHeight",
+          "value": "1"
+        },
+        {
+          "key": "maxWidth",
+          "value": "`calc(100% - ${FIXED_INPUT_MIN_WIDTH}px)`"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple .ant-select-content-item-prefix",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "varRef('font-size')"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple .ant-select-placeholder",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "lineHeight",
+          "value": "varRef('line-height')"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "varRef('multi-item-padding-horizontal')"
+        },
+        {
+          "key": "width",
+          "value": "`calc(100% - ${varRef('multi-item-padding-horizontal')})`"
+        },
+        {
+          "key": "top",
+          "value": "'50%'"
+        },
+        {
+          "key": "transform",
+          "value": "'translateY(-50%)'"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple .ant-select-prefix",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "varRef('multi-item-padding-horizontal')"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple .ant-select-prefix + .ant-select-content .ant-select-content-item.ant-select-content-item-suffix",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple .ant-select-prefix + .ant-select-content .ant-select-placeholder",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple.ant-select-filled",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('multi-item-border-color')]",
+          "value": "token.colorSplit"
+        },
+        {
+          "key": "[varName('multi-item-background')]",
+          "value": "token.colorBgContainer"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple.ant-select-filled.ant-select-disabled",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('multi-item-border-color')]",
+          "value": "'transparent'"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple.ant-select-lg",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('multi-item-height')]",
+          "value": "token.multipleItemHeightLG"
+        },
+        {
+          "key": "[varName('multi-item-border-radius')]",
+          "value": "token.borderRadius"
+        }
+      ]
+    },
+    {
+      "selector": "-multiple.ant-select-sm",
+      "file": "select-input-multiple.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('multi-item-height')]",
+          "value": "token.multipleItemHeightSM"
+        },
+        {
+          "key": "[varName('multi-item-border-radius')]",
+          "value": "token.borderRadiusXS"
+        }
+      ]
+    },
+    {
+      "selector": "",
+      "file": "select-input.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('border-color')]",
+          "value": "border"
+        },
+        {
+          "key": "[varName('background-color')]",
+          "value": "baseBG"
+        },
+        {
+          "key": "[varName('affix-color')]",
+          "value": "colors.affixColor"
+        },
+        {
+          "key": "[`&${componentCls}-${variant}`]",
+          "value": "[\n      genSelectInputVariableStyle(token, colors),\n      {\n        [`&${componentCls}-status-error`]: genSelectInputVariableStyle(token, {\n          ...colors,\n          ...errorColors,\n        }),\n        [`&${componentCls}-status-warning`]: genSelectInputVariableStyle(token, {\n          ...colors,\n          ...warningColors,\n        }),\n      },\n      patchStyle,\n    ]"
+        },
+        {
+          "key": "[componentCls]",
+          "value": "[\n      {\n        // Border\n        [varName('border-radius')]: token.borderRadius,\n        [varName('border-color')]: '#000',\n        [varName('border-size')]: token.lineWidth,\n        // Background\n        [varName('background-color')]: token.colorBgContainer,\n        // Font\n        [varName('font-size')]: token.fontSize,\n        [varName('line-height')]: token.lineHeight,\n        [varName('font-height')]: fontHeight,\n        [varName('color')]: token.colorText,\n        [varName('affix-color')]: token.colorText,\n        // Size\n        [varName('height')]: controlHeight,\n\n        [varName('padding-horizontal')]: calc(token.paddingSM).sub(token.lineWidth).equal(),\n        [varName('padding-vertical')]:\n          `calc((${varRef('height')} - ${varRef('font-height')}) / 2 - ${varRef('border-size')})`,\n\n        // ==========================================================\n        // ==                         Base                         ==\n        // ==========================================================\n        ...resetComponent(token),\n\n        display: 'inline-flex',\n        // gap: calc(token.paddingXXS).mul(1.5).equal(),\n        flexWrap: 'nowrap',\n        position: 'relative',\n        transition: `all ${token.motionDurationSlow}`,\n        alignItems: 'flex-start',\n        outline: 0,\n\n        cursor: 'pointer',\n\n        // Border\n        borderRadius: varRef('border-radius'),\n        borderWidth: varRef('border-size'),\n        borderStyle: token.lineType,\n        borderColor: varRef('border-color'),\n\n        // Background\n        background: varRef('background-color'),\n\n        // Font\n        fontSize: varRef('font-size'),\n        lineHeight: varRef('line-height'),\n        color: varRef('color'),\n\n        // Padding\n        paddingInline: varRef('padding-horizontal'),\n        paddingBlock: varRef('padding-vertical'),\n        // ========================= Prefix =========================\n        [`${componentCls}-prefix`]: {\n          color: varRef('affix-color'),\n          flex: 'none',\n          lineHeight: 1,\n        },\n\n        // ====================== Placeholder =======================\n        [`${componentCls}-placeholder`]: {\n          ...textEllipsis,\n          color: token.colorTextPlaceholder,\n          pointerEvents: 'none',\n          zIndex: 1,\n        },\n\n        // ======================== Content =========================\n        [`${componentCls}-content`]: {\n          flex: 'auto',\n          minWidth: 0,\n          position: 'relative',\n          display: 'flex',\n          marginInlineEnd: contentMarginInlineEnd,\n\n          '&:before': {\n            content: '\"\\\\a0\"',\n            width: 0,\n            overflow: 'hidden',\n          },\n\n          // >>> Value\n          '&-value': {\n            visibility: 'inherit',\n          },\n\n          // >>> Input: should only take effect for not customize mode\n\n          // input element with readOnly use cursor pointer\n          'input[readonly]': {\n            cursor: 'inherit',\n            caretColor: 'transparent',\n          },\n        },\n\n        // ========================= Suffix =========================\n        [`${componentCls}-suffix`]: {\n          flex: 'none',\n          color: token.colorTextQuaternary,\n          fontSize: token.fontSizeIcon,\n          lineHeight: 1,\n\n          '> :not(:last-child)': {\n            marginInlineEnd: token.marginXS,\n          },\n        },\n\n        [`${componentCls}-prefix, ${componentCls}-suffix`]: {\n          alignSelf: 'center',\n\n          [iconCls]: {\n            verticalAlign: 'top',\n          },\n        },\n\n        // ==========================================================\n        // ==                       Disabled                       ==\n        // ==========================================================\n        '&-disabled': {\n          background: token.colorBgContainerDisabled,\n          color: token.colorTextDisabled,\n          cursor: 'not-allowed',\n\n          input: {\n            cursor: 'not-allowed',\n          },\n        },\n\n        // ==========================================================\n        // ==                         Size                         ==\n        // ==========================================================\n        '&-sm': {\n          [varName('height')]: token.controlHeightSM,\n          [varName('padding-horizontal')]: calc(token.paddingXS).sub(token.lineWidth).equal(),\n          [varName('border-radius')]: token.borderRadiusSM,\n\n          [`${componentCls}-clear`]: {\n            insetInlineEnd: varRef('padding-horizontal'),\n          },\n        },\n\n        '&-lg': {\n          [varName('height')]: token.controlHeightLG,\n          [varName('font-size')]: token.fontSizeLG,\n          [varName('line-height')]: token.lineHeightLG,\n          [varName('font-height')]: token.fontHeightLG,\n          [varName('border-radius')]: token.borderRadiusLG,\n        },\n      },\n\n      // ============================================================\n      // ==                         Input                          ==\n      // ============================================================\n      {\n        [`&:not(${componentCls}-customize)`]: {\n          [`${componentCls}-input`]: {\n            outline: 'none',\n            background: 'transparent',\n            appearance: 'none',\n            border: 0,\n            margin: 0,\n            padding: 0,\n            color: varRef('color'),\n            fontFamily: 'inherit',\n            fontSize: 'inherit',\n\n            '&::-webkit-search-cancel-button': {\n              display: 'none',\n              appearance: 'none',\n            },\n          },\n        },\n      },\n\n      // ============================================================\n      // ==                         Single                         ==\n      // ============================================================\n      {\n        [`&-single:not(${componentCls}-customize)`]: {\n          [`${componentCls}-input`]: {\n            position: 'absolute',\n            inset: 0,\n            lineHeight: 'inherit',\n          },\n\n          // Content center align\n          [`${componentCls}-content`]: {\n            ...textEllipsis,\n            alignSelf: 'center',\n\n            '&-has-value': {\n              display: 'block',\n\n              '&:before': {\n                display: 'none',\n              },\n            },\n\n            '&-has-search-value': {\n              color: 'transparent',\n\n              [`> *:not(${componentCls}-input)`]: {\n                opacity: 0,\n              },\n            },\n\n            // >>> Value\n            '&-value': {\n              transition: `all ${token.motionDurationMid} ${token.motionEaseInOut}`,\n              zIndex: 1,\n              opacity: 1,\n            },\n          },\n\n          // Dim the selected content while the dropdown is open. Shared by all select-like\n          // components (Select / Cascader / TreeSelect) since they render through the same\n          // `content` structure.\n          [`&${componentCls}-open ${componentCls}-content`]: {\n            '&-has-value': {\n              opacity: 0.25,\n            },\n\n            '&-has-search-value': {\n              opacity: 1,\n              transition: `opacity ${token.motionDurationMid} ${token.motionEaseInOut}`,\n              color: 'transparent',\n              [`> *:not(${componentCls}-input)`]: {\n                opacity: 0,\n              },\n            },\n          },\n        },\n      },\n\n      // ======================== Show Search =======================\n      {\n        [`&-show-search:not(${componentCls}-customize-input):not(${componentCls}-disabled)`]: {\n          cursor: 'text',\n        },\n      },\n\n      // ============================================================\n      // ==                        Multiple                        ==\n      // ============================================================\n      genSelectInputMultipleStyle(token),\n\n      // ========================= Variant ==========================\n      // >>> Outlined\n      genSelectInputVariantStyle(\n        token,\n        'outlined',\n        {\n          border: token.colorBorder,\n          borderHover: token.hoverBorderColor,\n          borderActive: token.activeBorderColor,\n          borderOutline: token.activeOutlineColor,\n          borderDisabled: token.colorBorderDisabled,\n        },\n        // Error\n        {\n          border: token.colorError,\n          borderHover: token.colorErrorBorderHover,\n          borderActive: token.colorError,\n          borderOutline: token.colorErrorOutline,\n          affixColor: token.colorErrorAffix,\n        },\n        // Warning\n        {\n          border: token.colorWarning,\n          borderHover: token.colorWarningHover,\n          borderActive: token.colorWarning,\n          borderOutline: token.colorWarningOutline,\n          affixColor: token.colorWarningAffix,\n        },\n      ),\n\n      // >>> Filled\n      genSelectInputVariantStyle(\n        token,\n        'filled',\n        {\n          border: 'transparent',\n          borderHover: 'transparent',\n          borderActive: token.activeBorderColor,\n          borderOutline: 'transparent',\n          borderDisabled: token.colorBorderDisabled,\n\n          background: token.colorFillTertiary,\n          backgroundHover: token.colorFillSecondary,\n          backgroundActive: token.colorBgContainer,\n        },\n        // Error\n        {\n          color: token.colorErrorText,\n          background: token.colorErrorBg,\n          backgroundHover: token.colorErrorBgHover,\n          borderActive: token.colorError,\n        },\n        // Warning\n        {\n          background: token.colorWarningBg,\n          backgroundHover: token.colorWarningBgHover,\n          borderActive: token.colorWarning,\n        },\n      ),\n\n      // >>> Borderless\n      genSelectInputVariantStyle(\n        token,\n        'borderless',\n        {\n          border: 'transparent',\n          borderHover: 'transparent',\n          borderActive: 'transparent',\n          borderOutline: 'transparent',\n\n          background: 'transparent',\n        },\n        {},\n        {},\n        {\n          [`&:not(${componentCls}-disabled):has(input:focus-visible), &:not(${componentCls}-disabled):has(textarea:focus-visible)`]:\n            genSelectInputFocusVisibleStyle(token, token.activeBorderColor),\n          [`&${componentCls}-status-error:not(${componentCls}-disabled):has(input:focus-visible), &${componentCls}-status-error:not(${componentCls}-disabled):has(textarea:focus-visible)`]:\n            genSelectInputFocusVisibleStyle(token, token.colorError),\n          [`&${componentCls}-status-warning:not(${componentCls}-disabled):has(input:focus-visible), &${componentCls}-status-warning:not(${componentCls}-disabled):has(textarea:focus-visible)`]:\n            genSelectInputFocusVisibleStyle(token, token.colorWarning),\n        },\n      ),\n\n      // Underlined\n      genSelectInputVariantStyle(\n        token,\n        'underlined',\n        {\n          border: token.colorBorder,\n          borderHover: token.hoverBorderColor,\n          borderActive: token.activeBorderColor,\n          borderOutline: 'transparent',\n        },\n        // Error\n        {\n          border: token.colorError,\n          borderHover: token.colorErrorBorderHover,\n          borderActive: token.colorError,\n        },\n        // Warning\n        {\n          border: token.colorWarning,\n          borderHover: token.colorWarningHover,\n          borderActive: token.colorWarning,\n        },\n        {\n          borderRadius: 0,\n          borderTopColor: 'transparent',\n          borderInlineColor: 'transparent',\n        },\n      ),\n\n      // ============================================================\n      // ==                         Custom                         ==\n      // ============================================================\n      genSelectInputCustomizeStyle(token),\n    ]"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-select-disabled",
+      "file": "select-input.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('border-color')]",
+          "value": "colors.borderDisabled || colors.border"
+        },
+        {
+          "key": "[varName('background-color')]",
+          "value": "colors.backgroundDisabled || colors.background"
+        }
+      ]
+    },
+    {
+      "selector": ":not(.ant-select-disabled).ant-select-focused",
+      "file": "select-input.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('border-color')]",
+          "value": "borderActive"
+        },
+        {
+          "key": "[varName('background-color')]",
+          "value": "colors.backgroundActive || baseBG"
+        },
+        {
+          "key": "boxShadow",
+          "value": "`0 0 0 ${unit(token.controlOutlineWidth)} ${borderOutline}`"
+        }
+      ]
+    },
+    {
+      "selector": ":not(.ant-select-disabled):hover",
+      "file": "select-input.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('border-color')]",
+          "value": "borderHover"
+        },
+        {
+          "key": "[varName('background-color')]",
+          "value": "colors.backgroundHover || baseBG"
+        }
+      ]
+    },
+    {
+      "selector": "",
+      "file": "token.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "INTERNAL_FIXED_ITEM_MARGIN",
+          "value": ""
+        },
+        {
+          "key": "zIndexPopup",
+          "value": "zIndexPopupBase + 50"
+        },
+        {
+          "key": "optionSelectedColor",
+          "value": "colorText"
+        },
+        {
+          "key": "optionSelectedFontWeight",
+          "value": "fontWeightStrong"
+        },
+        {
+          "key": "optionSelectedBg",
+          "value": "controlItemBgActive"
+        },
+        {
+          "key": "optionActiveBg",
+          "value": "controlItemBgHover"
+        },
+        {
+          "key": "optionPadding",
+          "value": "`${(controlHeight - fontSize * lineHeight) / 2}px ${controlPaddingHorizontal}px`"
+        },
+        {
+          "key": "optionFontSize",
+          "value": "fontSize"
+        },
+        {
+          "key": "optionLineHeight",
+          "value": "lineHeight"
+        },
+        {
+          "key": "optionHeight",
+          "value": "controlHeight"
+        },
+        {
+          "key": "selectorBg",
+          "value": "colorBgContainer"
+        },
+        {
+          "key": "clearBg",
+          "value": "colorBgContainer"
+        },
+        {
+          "key": "singleItemHeightLG",
+          "value": "controlHeightLG"
+        },
+        {
+          "key": "multipleItemBg",
+          "value": "colorFillSecondary"
+        },
+        {
+          "key": "multipleItemBorderColor",
+          "value": "'transparent'"
+        },
+        {
+          "key": "multipleItemHeight",
+          "value": ""
+        },
+        {
+          "key": "multipleItemHeightSM",
+          "value": ""
+        },
+        {
+          "key": "multipleItemHeightLG",
+          "value": ""
+        },
+        {
+          "key": "multipleSelectorBgDisabled",
+          "value": "colorBgContainerDisabled"
+        },
+        {
+          "key": "multipleItemColorDisabled",
+          "value": "colorTextDisabled"
+        },
+        {
+          "key": "multipleItemBorderColorDisabled",
+          "value": "'transparent'"
+        },
+        {
+          "key": "showArrowPaddingInlineEnd",
+          "value": "Math.ceil(token.fontSize * 1.25)"
+        },
+        {
+          "key": "hoverBorderColor",
+          "value": "colorPrimaryHover"
+        },
+        {
+          "key": "activeBorderColor",
+          "value": "colorPrimary"
+        },
+        {
+          "key": "activeOutlineColor",
+          "value": "controlOutline"
+        },
+        {
+          "key": "selectAffixPadding",
+          "value": "paddingXXS"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "border",
+      "type": "string",
+      "src": "VariableColors"
+    },
+    {
+      "name": "borderHover",
+      "type": "string",
+      "src": "VariableColors"
+    },
+    {
+      "name": "borderActive",
+      "type": "string",
+      "src": "VariableColors"
+    },
+    {
+      "name": "borderOutline",
+      "type": "string",
+      "src": "VariableColors"
+    },
+    {
+      "name": "borderDisabled",
+      "type": "string",
+      "src": "VariableColors"
+    },
+    {
+      "name": "background",
+      "type": "string",
+      "src": "VariableColors"
+    },
+    {
+      "name": "backgroundHover",
+      "type": "string",
+      "src": "VariableColors"
+    },
+    {
+      "name": "backgroundActive",
+      "type": "string",
+      "src": "VariableColors"
+    },
+    {
+      "name": "backgroundDisabled",
+      "type": "string",
+      "src": "VariableColors"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "src": "VariableColors"
+    },
+    {
+      "name": "affixColor",
+      "type": "string",
+      "src": "VariableColors"
+    },
+    {
+      "name": "multipleItemBg",
+      "type": "string",
+      "desc": "Background color of multiple tag",
+      "src": "MultipleSelectorToken"
+    },
+    {
+      "name": "multipleItemBorderColor",
+      "type": "string",
+      "desc": "Border color of multiple tag",
+      "src": "MultipleSelectorToken"
+    },
+    {
+      "name": "multipleItemHeight",
+      "type": "number",
+      "desc": "Height of multiple tag",
+      "src": "MultipleSelectorToken"
+    },
+    {
+      "name": "multipleItemHeightSM",
+      "type": "number",
+      "desc": "Height of multiple tag with small size",
+      "src": "MultipleSelectorToken"
+    },
+    {
+      "name": "multipleItemHeightLG",
+      "type": "number",
+      "desc": "Height of multiple tag with large size",
+      "src": "MultipleSelectorToken"
+    },
+    {
+      "name": "multipleSelectorBgDisabled",
+      "type": "string",
+      "desc": "Background color of multiple selector when disabled",
+      "src": "MultipleSelectorToken"
+    },
+    {
+      "name": "multipleItemColorDisabled",
+      "type": "string",
+      "desc": "Text color of multiple tag when disabled",
+      "src": "MultipleSelectorToken"
+    },
+    {
+      "name": "multipleItemBorderColorDisabled",
+      "type": "string",
+      "desc": "Border color of multiple tag when disabled",
+      "src": "MultipleSelectorToken"
+    },
+    {
+      "name": "zIndexPopup",
+      "type": "number",
+      "desc": "z-index of dropdown",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "optionSelectedColor",
+      "type": "string",
+      "desc": "Text color when option is selected",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "optionSelectedFontWeight",
+      "type": "CSSProperties['fontWeight']",
+      "desc": "Font weight when option is selected",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "optionSelectedBg",
+      "type": "string",
+      "desc": "Background color when option is selected",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "optionActiveBg",
+      "type": "string",
+      "desc": "Background color when option is active",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "optionPadding",
+      "type": "CSSProperties['padding']",
+      "desc": "Padding of option",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "optionFontSize",
+      "type": "number",
+      "desc": "Font size of option",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "optionLineHeight",
+      "type": "CSSProperties['lineHeight']",
+      "desc": "Line height of option",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "optionHeight",
+      "type": "number",
+      "desc": "Height of option",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "selectorBg",
+      "type": "string",
+      "desc": "Background color of selector",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "clearBg",
+      "type": "string",
+      "desc": "Background color of clear button",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "singleItemHeightLG",
+      "type": "number",
+      "desc": "Height of single selected item with large size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "showArrowPaddingInlineEnd",
+      "type": "number",
+      "desc": "Inline end padding of arrow",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "hoverBorderColor",
+      "type": "string",
+      "desc": "Hover border color",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "activeBorderColor",
+      "type": "string",
+      "desc": "Active border color",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "activeOutlineColor",
+      "type": "string",
+      "desc": "Active outline color",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "selectAffixPadding",
+      "type": "number | string",
+      "src": "SelectorToken"
+    },
+    {
+      "name": "inputPaddingHorizontalBase",
+      "type": "number | string",
+      "src": "SelectorToken"
+    },
+    {
+      "name": "multipleSelectItemHeight",
+      "type": "number",
+      "src": "SelectorToken"
+    },
+    {
+      "name": "selectHeight",
+      "type": "number",
+      "src": "SelectorToken"
+    },
+    {
+      "name": "rootPrefixCls",
+      "type": "string",
+      "src": "SelectToken"
+    },
+    {
+      "name": "INTERNAL_FIXED_ITEM_MARGIN",
+      "type": "number",
+      "src": "SelectToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.tsx",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should have default notFoundContent",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support set notFoundContent to null",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not have default notFoundContent when mode is combobox",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not have notFoundContent when mode is combobox and notFoundContent is set",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should be controlled by open prop",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should show search icon when showSearch and open",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support customized icons",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should inherit allowClear from ConfigProvider when prop is undefined",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should override ConfigProvider allowClear when prop is false",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should override ConfigProvider allowClear when prop is true (context is false)",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should inherit custom clearIcon from ConfigProvider",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "props custom icon should override ConfigProvider custom icon",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "normal",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "hasFeedback, has validateStatus",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "hasFeedback, no validateStatus",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should ignore mode=\"combobox\"",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "legacy popupClassName",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "legacy dropdownClassName",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "legacy dropdownStyle",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "legacy dropdownRender",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "legacy onDropdownVisibleChange",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "warning for legacy dropdownMatchSelectWidth",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "deprecate showArrow",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "deprecate bordered",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Select maxCount warning",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Select ContextIsolator",
+      "expects": 5,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support clearIcon prop",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support clearIcon prop in allowClear",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should prefer clearIcon from allowClear over clearIcon prop",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support clearIcon prop in config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support clearIcon prop in allowClear in config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should prefer clearIcon from allowClear over clearIcon prop in config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should prefer clearIcon from allowClear in config provider over config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support loadingIcon prop",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support loadingIcon prop in config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should prefer loadingIcon prop over config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support menuItemSelectedIcon prop",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support menuItemSelectedIcon prop in config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should prefer menuItemSelectedIcon prop over config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support removeIcon prop",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support removeIcon prop in config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should prefer removeIcon prop over config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support searchIcon prop in showSearch",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support searchIcon prop in showSearch in config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should prefer searchIcon from showSearch in config provider over config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support suffixIcon prop",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support suffixIcon prop in config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should prefer suffixIcon prop over config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "support classNames and styles",
+      "expects": 9,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "support multiple mode classNames and styles",
+      "expects": 18,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support function-based classNames and styles",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should follow root style priority",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "select",
+      "assert": "根角色 combobox + AriaLabel；下拉 listbox；disabled 无交互"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "下拉弹层定位/flip",
+      "official": "rc-select 浮层 12 向定位+flip",
+      "kit": "组件内 AbsoluteBox 叠层（下拉在触发框下方）；overlay 栈定位挂 F4",
+      "why": "依赖 F4 overlay 栈接线"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "虚拟滚动",
+      "official": "virtual 大列表按需建行",
+      "kit": "全量渲染（ListHeight 裁剪视口）",
+      "why": "虚拟滚动 P1"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/styles/className",
+      "official": "语义 class",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "suffixIcon/loadingIcon/menuItemSelectedIcon",
+      "official": "自定义图标 Node",
+      "kit": "内置箭头/勾选占位",
+      "why": "禁图资产，图标名等价"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "web 专属面",
+      "official": "getPopupContainer/fieldNames/optionRender/tagRender/tokenSeparators",
+      "kit": "无 DOM/函数渲染",
+      "why": "桌面无 DOM"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "onClear 回调",
+      "official": "清除回调",
+      "kit": "清除已实现（onChange nil）；onClear 挂账",
+      "why": "onClear 细分回调 P1"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "搜索键盘/IME",
+      "official": "输入过滤+方向键",
+      "kit": "搜索文本字段已接；键盘导航挂账",
+      "why": "键盘导航 P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "mode(single/multiple/tags)×open×size×variant×status×disabled×theme(4)",
+    "geometry": {
+      "triggerHeight": "controlHeight（32/24/40，复用 Input）",
+      "optionHeight": "controlHeight=32",
+      "optionFontSize": "fontSize=14",
+      "multipleItemHeight": "min(controlHeight-2*paddingXXS,controlHeight-2*lineWidth)=24",
+      "showArrowPad": "ceil(fontSize*1.25)=18",
+      "listHeight": "256"
+    },
+    "interactionRules": "触发框点击切换下拉；下拉行点击选/取消（mode 感知）；allowClear 清除；受控只回调",
+    "demoCoverage": "basic/multiple/tags/search/optgroup/size/status/variant/allowClear/maxCount/labelInValue 全实现",
+    "fixtures": "sel#0 基本 / sel#1 多选 / sel#2 tags / sel#3 搜索 / sel#4 清除 / sel#5 size-small / sel#6 size-large / sel#7 disabled",
+    "gaps": [
+      "浮层定位 flip(DIFF-001 F4)",
+      "虚拟滚动(DIFF-002)",
+      "classNames(DIFF-003)",
+      "自定义图标(DIFF-004)",
+      "web 专属(DIFF-005)",
+      "onClear(DIFF-006)",
+      "键盘导航(DIFF-007)"
+    ],
+    "perf": {
+      "mount_ms": 12.42,
+      "batch_100_ms": 4.79,
+      "steady_state_frames": 0,
+      "note": "headless 实测 2026-11-23"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "多选",
+        "标签",
+        "搜索",
+        "清除",
+        "三种大小",
+        "禁用",
+        "功能 API 表"
+      ],
+      "apiRows": 79,
+      "minElements": 8
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "sel",
+                "min": 8
+              }
+            ]
+          },
+          {
+            "name": "G-05 几何泛化（四主题）",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#0.mode",
+                "expect": "",
+                "note": "单选 mode 各主题不变"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#1.is_multiple",
+                "expect": true,
+                "note": "多选标志各主题不变"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "SEL-b1 默认",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#0.height",
+                "expect": 32
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#0.option_height",
+                "expect": 32
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#0.option_font_size",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#0.selector_bg",
+                "expect": "rgba(255,255,255,1)",
+                "note": "colorBgContainer"
+              }
+            ]
+          },
+          {
+            "name": "B-sel1 展开+选",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "sel#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sel#0",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#0.is_open",
+                "expect": true,
+                "note": "点击展开下拉"
+              }
+            ],
+            "theme": "default"
+          }
+        ]
+      },
+      {
+        "name": "多选",
+        "cases": [
+          {
+            "name": "SEL-m1 多选",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#1.is_multiple",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#1.multiple_item_height",
+                "expect": 24
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "标签",
+        "cases": [
+          {
+            "name": "SEL-t1 tags",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#2.mode",
+                "expect": "tags"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "搜索",
+        "cases": [
+          {
+            "name": "SEL-s1 showSearch",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#3.show_search",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "清除",
+        "cases": [
+          {
+            "name": "SEL-c1 allowClear",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#4.allow_clear",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "三种大小",
+        "cases": [
+          {
+            "name": "SEL-z1 三档",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#5.height",
+                "expect": 24,
+                "note": "small"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#6.height",
+                "expect": 40,
+                "note": "large"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用",
+        "cases": [
+          {
+            "name": "SEL-d1 disabled",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#7.disabled",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "浮层 flip F4 DIFF-001",
+      "虚拟滚动 DIFF-002",
+      "classNames C11 DIFF-003",
+      "自定义图标 DIFF-004",
+      "web 专属 DIFF-005",
+      "onClear DIFF-006",
+      "键盘导航 DIFF-007",
+      "style-class/_semantic 工具不入窗"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "icon",
+      "input"
+    ],
+    "kitFiles": [
+      "ui/kit/select_props.go",
+      "ui/kit/select_theme.go",
+      "ui/kit/select_render.go",
+      "ui/kit/select_state.go"
+    ],
+    "window": "select",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

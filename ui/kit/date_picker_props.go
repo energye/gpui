@@ -1,0 +1,98 @@
+//----------------------------------------
+//
+// Copyright yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// date_picker_props.go — DatePicker 配置面（官方 DatePickerProps，日期面板形态）。
+
+// DatePickerPicker selects the panel kind.
+type DatePickerPicker string
+
+const (
+	DatePickerPickerDate  DatePickerPicker = "date"
+	DatePickerPickerMonth DatePickerPicker = "month"
+	DatePickerPickerYear  DatePickerPicker = "year"
+	DatePickerPickerWeek  DatePickerPicker = "week"
+	DatePickerPickerQuarter DatePickerPicker = "quarter"
+)
+
+// DatePickerProps configures one DatePicker.
+type DatePickerProps struct {
+	Picker       DatePickerPicker
+	PickerSet    bool
+	Value        DateEngineDate
+	ValueSet     bool
+	DefaultValue DateEngineDate
+	DefaultSet   bool
+	Placeholder  string
+	Format       string // 显示格式（默认 YYYY-MM-DD）
+	Size         InputSize
+	Variant      InputVariant
+	VariantSet   bool
+	Status       InputStatus
+	Disabled     bool
+	AllowClear   bool
+	Open         bool
+	OpenSet      bool
+	Width        float64
+	MinDate      *DateEngineDate
+	MaxDate      *DateEngineDate
+	DisabledDate func(DateEngineDate) bool
+	OnChange     func(DateEngineDate)
+	OnOpenChange func(bool)
+	TrackID      string
+}
+
+// DefaultDatePickerProps returns antd 6.5.1 aligned defaults.
+func DefaultDatePickerProps() DatePickerProps {
+	return DefaultDatePickerProps2()
+}
+
+// DefaultDatePickerProps2 is the real default constructor (kept distinct to
+// avoid clashing with any future overloads).
+func DefaultDatePickerProps2() DatePickerProps {
+	return DatePickerProps{
+		Picker:  DatePickerPickerDate,
+		Size:    InputSizeMedium,
+		Variant: InputVariantOutlined,
+		Format:  "YYYY-MM-DD",
+		Width:   200,
+	}
+}
+
+// DatePickerPickerKind resolves the effective picker kind.
+func DatePickerPickerKind(p DatePickerProps) DatePickerPicker {
+	if p.PickerSet && p.Picker != "" {
+		return p.Picker
+	}
+	if p.Picker != "" {
+		return p.Picker
+	}
+	return DatePickerPickerDate
+}
+
+// DatePickerIsDateDisabled applies min/max + custom disabledDate.
+func DatePickerIsDateDisabled(p DatePickerProps, d DateEngineDate) bool {
+	if p.MinDate != nil && compareDate(d, *p.MinDate) < 0 {
+		return true
+	}
+	if p.MaxDate != nil && compareDate(d, *p.MaxDate) > 0 {
+		return true
+	}
+	if p.DisabledDate != nil && p.DisabledDate(d) {
+		return true
+	}
+	return false
+}
+
+// compareDate compares two dates by Y/M/D (std engine).
+func compareDate(a, b DateEngineDate) int {
+	return DefaultDateEngineGenerateConfig().Compare(a, b)
+}
