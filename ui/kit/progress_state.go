@@ -1,0 +1,43 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// progress_state.go — Progress 声明式 Widget（Flutter W1-W7）。
+
+// Progress builds one antd Progress（声明式入口）.
+func Progress(props ProgressProps) Widget { return progressWidget{props: props} }
+
+type progressWidget struct{ props ProgressProps }
+
+func (w progressWidget) CreateState() State { return &progressState{props: w.props} }
+
+type progressState struct {
+	StateBase
+	props ProgressProps
+	inst  *ProgressInstance
+}
+
+func (s *progressState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(progressWidget); ok {
+		s.props = w.props
+	}
+}
+
+func (s *progressState) Build(ctx BuildContext) Widget {
+	if s.inst == nil {
+		s.inst = BuildProgress(ctx.ScopeCtx(), s.props)
+	} else {
+		s.inst.updateProps(s.props)
+	}
+	return renderObjectWidget{ro: s.inst.Outer()}
+}
+
+func (s *progressState) Dispose() { s.inst = nil }

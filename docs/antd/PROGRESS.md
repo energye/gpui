@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-24 Steps 闭环后）：**53 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **69 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航系（Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps 已建）。下一项 = F5 Progress/Spin/Collapse/Carousel/Tabs/Splitter/Affix/Anchor/...；挂账池余量 = wave 动效/href/RTL。
+> 当前态（2026-11-24 Progress 闭环后）：**54 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **70 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈系（Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress 已建）。下一项 = F5 Spin/Collapse/Carousel/Tabs/Splitter/Affix/Anchor/...；挂账池余量 = wave 动效/href/RTL。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -110,7 +110,7 @@
 | F5 | Spin | `spin_` | `examples/kit/spin/` | ⬜未开 | — | — |
 | F5 | Skeleton | `skeleton_` | `examples/kit/skeleton/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（8 implemented+2 diff）+指纹四主题 Δ=0+官方 DOM 对账 selectors 全量+token 面挂账——第十六个 🟩，F5 落地） | 234ecdcd | **v2 新组件（2026-11-22）**：官方 defaults verbatim（avatar+para title 50%/para only 38%/末行 61%/rows 2 或 3）ResolveSkeleton+titleHeight=controlHeight/2=16+blockRadius=borderRadiusSM=4+paraMarginTop=marginLG+marginXXS=28；SkeletonInstance render 模式（avatar 圆+title 条+paragraph 行布局+bar 静态底色油漆）；loading=false 直出 Children face（官方 children 混合语义）；theme +ColorFillContent token（colorFillSecondary 派生）；性能四阈值达标（mount 1.5ms 量级）；挂账 独立骨架子组件（DIFF-003）/children 混合切换（DIFF-004）/active ticker 脉冲（DIFF-005）/paragraph.width 数组（DIFF-006）/component-token(F6)/style-class(C11)/RTL；详见轮次记录 |
 | F5 | Watermark | `watermark_` | `examples/kit/watermark/` | ⬜未开 | — | 平铺+守卫 |
-| F5 | Progress | `progress_` | `examples/kit/progress/` | ⬜未开 | — | — |
+| F5 | Progress | `progress_` | `examples/kit/progress/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十四个 🟩，F5 反馈） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Progress；line/circle/dashboard 三型 + 分段 steps + status(success/exception/normal/active) + success 段 + 信息文本；几何官方 prepareComponentToken verbatim（defaultColor=colorInfo、remainingColor=colorFillSecondary、lineBorderRadius=100、circleTextColor=colorText、line 高 medium 8/small 6、circle 直径 medium 120/small 80、strokeWidth 6%）；percent/type/status/showInfo/strokeColor/railColor/trailColor/strokeLinecap/size/success/steps/rounding/strokeWidth/gapDegree/gapPosition/format 全消费；性能 mount 0.01ms；挂账 DIFF-001..003（渐变/active 动效/classNames/percentPosition）；详见轮次记录 |
 | F5 | Masonry | `masonry_` | `examples/kit/masonry/` | ⬜未开 | — | 瀑布分配 |
 | F5 | Form（联调） | `form_` | `examples/kit/form/` | ⬜未开 | — | 校验时机+联动 |
 | F1 | QRCode | `qrcode_` | `examples/kit/qr-code/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（14 implemented+1 diff）+指纹四主题 Δ=0——第二十二个 🟩，F1 波次收官；命令式全重写为声明式） | 本批提交 | **v2 新组件（2026-11-23）**：声明式 Widget 重写（qrcodeState Build+CreateState，实例仅产 base paint 面，cover 层 Stack 组合，statusRender 返回 Widget）；value/size/color/bgColor/bordered/errorLevel/boostLevel/marginSize/icon/status/statusRender/type/styles 全消费；几何官方 genQRCodeStyle verbatim（pad=paddingSM=12、radius=borderRadiusLG=8、border=colorSplit 1px、cover=colorBgContainer@0.96、borderless pad0/radius0）；**locale 真值修正**（官方 zh「二维码过期/点击刷新/已扫描」）；icon 内存缓冲 excavate 贴图（禁图资产）；loading ticker 转圈；styles 类型化 RootBg/RootBorder/CoverBg/CoverColor；性能 mount 10.12ms/批量100 69.15ms/单实例失效重绘≈0；挂账 DIFF-001..005（download 宿主导出/Popover 容器 F4/classNames C11/HTTP icon 禁图/SVG 序列化）；详见轮次记录 |
@@ -985,4 +985,15 @@
 - **收敛（本轮 ⑦）**：无新引擎改动（纯自绘 paint）；无重复算法；引擎增量复盘=无。
 - **坑与教训**：①token 缺 5 个 wireframe 派生（finishIconBgColor 等）——补 spec；②api-audit 5 shell（initial/percent/responsive/content/icon 无消费链）——补真消费（序号偏移/进度条/小宽度转垂直/详情文本/图标带）；③StepsProps +Width 字段承载 responsive 判定。
 - **未做（如实标注）**：inline/navigation/panel 类型（DIFF-001）；maxCount 聚合（DIFF-002）；classNames/iconRender（DIFF-003）。
+- **提交**：本提交。
+
+### Progress v2 新组件闭环轮（2026-11-24，第五十四个 🟩，F5 反馈）
+
+- **对标卡（官方 prepareComponentToken verbatim）**：api 20 去重行（ProgressProps + Line/Circle/Dashboard）；defaultColor=colorInfo、remainingColor=colorFillSecondary、lineBorderRadius=100、circleTextColor=colorText、line 高 medium 8/small 6、circle 直径 medium 120/small 80、strokeWidth 6%。
+- **实现**：progress_props（ProgressProps+ProgressSuccess 消费面 + ProgressText/LineHeight/CircleDiameter/StrokeWidth/GapDegree 解析）/progress_theme（ResolveProgress verbatim + progressBarColor 状态色）/progress_render（ProgressInstance：line 轨道+填充条+steps 分段+success 段+信息文本、circle/dashboard 圆弧轨道+进度弧+中心信息，strokeLinecap 圆角、rounding 分段舍入、gapPosition 缺口方向）/progress_state（声明式 Progress Widget）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（线形/分段/环形/状态）；fixtures 4 单源（pr#0..3）；API 表 20 行=官方逐名；9 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.01ms。
+- **收敛（本轮 ⑦）**：无新引擎改动（纯自绘 paint，复用 FillRoundRect/StrokeArc）；无重复算法；引擎增量复盘=无。
+- **坑与教训**：①api-audit 4 shell（strokeLinecap/success/rounding/gapPosition 无消费链）——补真消费（圆角/成功段/分段舍入/缺口方向）；②circle/dashboard 用 StrokeArc 画弧（角度体系 -90 起）。
+- **未做（如实标注）**：渐变/active 动效（DIFF-001）；classNames/styles（DIFF-002）；percentPosition/gapPlacement（DIFF-003）。
 - **提交**：本提交。

@@ -101,7 +101,15 @@
 | 2026-11-24 | Breadcrumb v2（第五十一个 🟩，F5 导航）：kit breadcrumb_props/theme/render/state（项+分隔符 + 末项当前页 + 点击导航） |
 | 2026-11-24 | Pagination v2（第五十二个 🟩，F5 导航）：kit pagination_props/theme/render/state（页码列表+省略号+simple+size chip+showTotal） |
 | 2026-11-24 | Steps v2（第五十三个 🟩，F5 导航）：kit steps_props/theme/render/state（水平/垂直步骤条 + 四态图标 + dot + percent） |
+| 2026-11-24 | Progress v2（第五十四个 🟩，F5 反馈）：kit progress_props/theme/render/state（line/circle/dashboard + steps 分段 + success + status） |
 
+
+## 2026-11-24 修订（Progress v2 新组件闭环轮——第五十四个 🟩，F5 反馈）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（progress_props/theme/render/state 新） | Progress 公开 API | +`Progress(props)`（声明式）；`ProgressProps`（Percent/Type/Status/ShowInfo·ShowInfoSet/StrokeColor/RailColor/TrailColor/StrokeLinecap/Size·SizePx·SizePxSet/Format/Success/Steps/Rounding/StrokeWidth/GapDegree·GapDegreeSet/GapPosition/TrackID）；`ProgressSuccess`（Percent/StrokeColor）；`ProgressShowInfo`/`ProgressText`/`ProgressLineHeight`/`ProgressCircleDiameter`/`ProgressStrokeWidth`/`ProgressGapDegree`；`ResolveProgress` verbatim；`ProgressInstance`（line 轨道+填充+steps+success+信息/circle-dashboard 圆弧+中心信息，strokeLinecap/rounding/gapPosition 消费） |
+| kit 示例 | `examples/kit/progress`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第五十四个 🟩；4 官方 demo（线形/分段/环形/状态）；api 20 逐名；coverage PASS（token 9） |
 
 ## 2026-11-24 修订（Steps v2 新组件闭环轮——第五十三个 🟩，F5 导航）
 

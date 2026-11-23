@@ -1,0 +1,1347 @@
+{
+  "component": "progress",
+  "version": "6.5.1",
+  "generated": "2026-11-24T03:49:10",
+  "source_dir": "components/progress",
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "format",
+      "type": "function(percent, successPercent)",
+      "default": "(percent) =\u003e percent + `%`",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "内容的模板函数"
+    },
+    {
+      "name": "percent",
+      "type": "number",
+      "default": "0",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "百分比"
+    },
+    {
+      "name": "railColor",
+      "type": "string",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "未完成的分段的颜色"
+    },
+    {
+      "name": "showInfo",
+      "type": "boolean",
+      "default": "true",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示进度数值或状态图标"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "状态，可选：`success` `exception` `normal` `active`(仅限 line)"
+    },
+    {
+      "name": "strokeColor",
+      "type": "string",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "进度条的色彩"
+    },
+    {
+      "name": "strokeLinecap",
+      "type": "`round` | `butt` | `square`，区别详见 [stroke-linecap](https://developer.mozilla.org/docs/Web/SVG/Attribute/stroke-linecap)",
+      "default": "`round`",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "进度条的样式"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "success",
+      "type": "{ percent: number, strokeColor: string }",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "成功进度条相关配置"
+    },
+    {
+      "name": "trailColor",
+      "type": "string",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "未完成的分段的颜色。已废弃，请使用 `railColor`"
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "default": "`line`",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "类型，可选 `line` `circle` `dashboard`"
+    },
+    {
+      "name": "size",
+      "type": "number | \\[number | string, number] | { width: number, height: number } | \"small\" | \"medium\"",
+      "default": "\"medium\"",
+      "since": "5.3.0, Object: 5.18.0",
+      "table": "API",
+      "parent": "",
+      "desc": "进度条的尺寸"
+    },
+    {
+      "name": "steps",
+      "type": "number",
+      "default": "-",
+      "since": "-",
+      "table": "`type=\"line\"`",
+      "parent": "`type=\"line\"`",
+      "desc": "进度条总共步数"
+    },
+    {
+      "name": "rounding",
+      "type": "(step: number) =\u003e number",
+      "default": "Math.round",
+      "since": "5.24.0",
+      "table": "`type=\"line\"`",
+      "parent": "`type=\"line\"`",
+      "desc": "用于四舍五入数值的函数"
+    },
+    {
+      "name": "strokeColor",
+      "type": "string | string[] | { from: string; to: string; direction: string }",
+      "default": "-",
+      "since": "4.21.0: `string[]`",
+      "table": "`type=\"line\"`",
+      "parent": "`type=\"line\"`",
+      "desc": "进度条的色彩，传入 object 时为渐变。当有 `steps` 时支持传入一个数组。"
+    },
+    {
+      "name": "percentPosition",
+      "type": "{ align: string; type: string }",
+      "default": "{ align: \\\"end\\\", type: \\\"outer\\\" }",
+      "since": "5.18.0",
+      "table": "`type=\"line\"`",
+      "parent": "`type=\"line\"`",
+      "desc": "进度数值位置，传入对象，`align` 表示数值的水平位置，`type` 表示数值在进度条内部还是外部"
+    },
+    {
+      "name": "steps",
+      "type": "number | { count: number, gap: number }",
+      "default": "-",
+      "since": "5.16.0",
+      "table": "`type=\"circle\"`",
+      "parent": "`type=\"circle\"`",
+      "desc": "进度条总共步数，传入 object 时，count 指步数，gap 指间隔大小。传 number 类型时，gap 默认为 2。"
+    },
+    {
+      "name": "strokeColor",
+      "type": "string | { number%: string }",
+      "default": "-",
+      "since": "-",
+      "table": "`type=\"circle\"`",
+      "parent": "`type=\"circle\"`",
+      "desc": "圆形进度条线的色彩，传入 object 时为渐变"
+    },
+    {
+      "name": "strokeWidth",
+      "type": "number",
+      "default": "6",
+      "since": "-",
+      "table": "`type=\"circle\"`",
+      "parent": "`type=\"circle\"`",
+      "desc": "圆形进度条线的宽度，单位是进度条画布宽度的百分比"
+    },
+    {
+      "name": "steps",
+      "type": "number | { count: number, gap: number }",
+      "default": "-",
+      "since": "5.16.0",
+      "table": "`type=\"dashboard\"`",
+      "parent": "`type=\"dashboard\"`",
+      "desc": "进度条总共步数，传入 object 时，count 指步数，gap 指间隔大小。传 number 类型时，gap 默认为 2。"
+    },
+    {
+      "name": "gapDegree",
+      "type": "number",
+      "default": "75",
+      "since": "-",
+      "table": "`type=\"dashboard\"`",
+      "parent": "`type=\"dashboard\"`",
+      "desc": "仪表盘进度条缺口角度，可取值 0 ~ 295"
+    },
+    {
+      "name": "gapPlacement",
+      "type": "`top` | `bottom` | `start` | `end`",
+      "default": "`bottom`",
+      "since": "-",
+      "table": "`type=\"dashboard\"`",
+      "parent": "`type=\"dashboard\"`",
+      "desc": "仪表盘进度条缺口位置"
+    },
+    {
+      "name": "gapPosition",
+      "type": "`top` | `bottom` | `left` | `right`",
+      "default": "`bottom`",
+      "since": "-",
+      "deprecated": true,
+      "table": "`type=\"dashboard\"`",
+      "parent": "`type=\"dashboard\"`",
+      "desc": "仪表盘进度条缺口位置，请使用 `gapPlacement` 替换"
+    },
+    {
+      "name": "strokeWidth",
+      "type": "number",
+      "default": "6",
+      "since": "-",
+      "table": "`type=\"dashboard\"`",
+      "parent": "`type=\"dashboard\"`",
+      "desc": "仪表盘进度条线的宽度，单位是进度条画布宽度的百分比"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，设置相对定位和基础容器样式"
+    },
+    {
+      "name": "body",
+      "desc": "主体元素，设置进度条的布局和尺寸样式"
+    },
+    {
+      "name": "rail",
+      "desc": "导轨元素，设置背景轨道的颜色和圆角样式，steps 模式下没有该元素"
+    },
+    {
+      "name": "track",
+      "desc": "轨迹元素，设置进度填充部分的颜色和过渡动画样式"
+    },
+    {
+      "name": "indicator",
+      "desc": "指示器元素，设置百分比文本或图标的位置和字体样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "circle",
+      "file": "demo/circle.tsx",
+      "has_md": true
+    },
+    {
+      "id": "circle-micro",
+      "file": "demo/circle-micro.tsx",
+      "has_md": true
+    },
+    {
+      "id": "circle-mini",
+      "file": "demo/circle-mini.tsx",
+      "has_md": true
+    },
+    {
+      "id": "circle-steps",
+      "file": "demo/circle-steps.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dashboard",
+      "file": "demo/dashboard.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic",
+      "file": "demo/dynamic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "format",
+      "file": "demo/format.tsx",
+      "has_md": true
+    },
+    {
+      "id": "gradient-line",
+      "file": "demo/gradient-line.tsx",
+      "has_md": true
+    },
+    {
+      "id": "info-position",
+      "file": "demo/info-position.tsx",
+      "has_md": true
+    },
+    {
+      "id": "line",
+      "file": "demo/line.tsx",
+      "has_md": true
+    },
+    {
+      "id": "line-mini",
+      "file": "demo/line-mini.tsx",
+      "has_md": true
+    },
+    {
+      "id": "linecap",
+      "file": "demo/linecap.tsx",
+      "has_md": true
+    },
+    {
+      "id": "segment",
+      "file": "demo/segment.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "steps",
+      "file": "demo/steps.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-progress",
+    "tokens": [
+      {
+        "name": "defaultColor",
+        "type": "string",
+        "desc": "Default color of progress bar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "remainingColor",
+        "type": "string",
+        "desc": "Color of remaining part of progress bar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "circleTextColor",
+        "type": "string",
+        "desc": "Text color of circular progress bar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "lineBorderRadius",
+        "type": "number",
+        "desc": "Border radius of line progress bar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "circleTextFontSize",
+        "type": "string",
+        "desc": "Text size of circular progress bar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "circleIconFontSize",
+        "type": "string",
+        "desc": "Icon size of circular progress bar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "progressStepMinWidth",
+        "type": "number | string",
+        "desc": "Minimum width of progress step",
+        "src": "ProgressToken"
+      },
+      {
+        "name": "progressStepMarginInlineEnd",
+        "type": "number | string",
+        "desc": "Right margin of progress step",
+        "src": "ProgressToken"
+      },
+      {
+        "name": "progressActiveMotionDuration",
+        "type": "string",
+        "desc": "Duration of progress bar animation",
+        "src": "ProgressToken"
+      }
+    ],
+    "token_defaults": [
+      {
+        "key": "circleTextColor",
+        "value": "token.colorText"
+      },
+      {
+        "key": "defaultColor",
+        "value": "token.colorInfo"
+      },
+      {
+        "key": "remainingColor",
+        "value": "token.colorFillSecondary"
+      },
+      {
+        "key": "lineBorderRadius",
+        "value": "100"
+      },
+      {
+        "key": "circleTextFontSize",
+        "value": "'1em'"
+      },
+      {
+        "key": "circleIconFontSize",
+        "value": "`${token.fontSize / token.fontSizeSM}em`"
+      }
+    ],
+    "merged_tokens": [
+      {
+        "key": "progressStepMarginInlineEnd",
+        "value": ""
+      },
+      {
+        "key": "progressStepMinWidth",
+        "value": "progressStepMarginInlineEnd"
+      },
+      {
+        "key": "progressActiveMotionDuration",
+        "value": "'2.4s'"
+      }
+    ],
+    "unitless": null,
+    "style_fns": [
+      "genBaseStyle",
+      "genLineStyle",
+      "genCircleStyle",
+      "genStepStyle"
+    ],
+    "selectors": [
+      {
+        "selector": "${progressCls}-circle ${progressCls}-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "lineHeight",
+            "value": "1"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": "${progressCls}-circle ${progressCls}-body:not(${progressCls}-circle-gradient) ${progressCls}-circle-path",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "stroke",
+            "value": "token.defaultColor"
+          }
+        ]
+      },
+      {
+        "selector": "${progressCls}-circle ${progressCls}-circle-rail",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "stroke",
+            "value": "token.remainingColor"
+          }
+        ]
+      },
+      {
+        "selector": "${progressCls}-circle ${progressCls}-indicator",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "insetBlockStart",
+            "value": "'50%'"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "color",
+            "value": "token.circleTextColor"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.circleTextFontSize"
+          },
+          {
+            "key": "lineHeight",
+            "value": "1"
+          },
+          {
+            "key": "whiteSpace",
+            "value": "'normal'"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(-50%)'"
+          }
+        ]
+      },
+      {
+        "selector": "${progressCls}-circle ${progressCls}-indicator iconPrefixCls",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "token.circleIconFontSize"
+          }
+        ]
+      },
+      {
+        "selector": "${progressCls}-circle${progressCls}-status-exception ${progressCls}-body:not(${progressCls}-circle-gradient) ${progressCls}-circle-path",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "stroke",
+            "value": "token.colorError"
+          }
+        ]
+      },
+      {
+        "selector": "${progressCls}-circle${progressCls}-status-success ${progressCls}-body:not(${progressCls}-circle-gradient) ${progressCls}-circle-path",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "stroke",
+            "value": "token.colorSuccess"
+          }
+        ]
+      },
+      {
+        "selector": "${progressCls}-inline-circle",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "lineHeight",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": "${progressCls}-inline-circle ${progressCls}-inner",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "verticalAlign",
+            "value": "'bottom'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-progress-line",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.fontSize"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-progress-line .ant-progress-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "gap",
+            "value": "token.marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-progress-line .ant-progress-body-layout-bottom",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "gap",
+            "value": "token.marginXXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-progress-line .ant-progress-indicator-outer.ant-progress-indicator-start",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "order",
+            "value": "-1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-progress-line .ant-progress-indicator.ant-progress-indicator-inner",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorWhite"
+          },
+          {
+            "key": "paddingInline",
+            "value": "token.paddingXXS"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-progress-line .ant-progress-indicator.ant-progress-indicator-inner.ant-progress-indicator-bright",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "'rgba(0, 0, 0, 0.45)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-progress-line .ant-progress-indicator.ant-progress-indicator-inner.ant-progress-indicator-end",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "justifyContent",
+            "value": "'end'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-progress-line .ant-progress-indicator.ant-progress-indicator-inner.ant-progress-indicator-start",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "justifyContent",
+            "value": "'start'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-progress-line .ant-progress-rail",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'auto'"
+          },
+          {
+            "key": "background",
+            "value": "token.remainingColor"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.lineBorderRadius"
+          },
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-progress-line .ant-progress-track",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "insetBlock",
+            "value": "0"
+          },
+          {
+            "key": "borderRadius",
+            "value": "'inherit'"
+          },
+          {
+            "key": "background",
+            "value": "token.defaultColor"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationSlow} ${token.motionEaseInOutCirc}`"
+          },
+          {
+            "key": "minWidth",
+            "value": "'max-content'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-progress-line .ant-progress-track-success",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.colorSuccess"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-progress-line.ant-progress-status-active .ant-progress-track:after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "inset",
+            "value": "0"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainer"
+          },
+          {
+            "key": "borderRadius",
+            "value": "'inherit'"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "animationName",
+            "value": "genAntProgressActive()"
+          },
+          {
+            "key": "animationDuration",
+            "value": "token.progressActiveMotionDuration"
+          },
+          {
+            "key": "animationTimingFunction",
+            "value": "token.motionEaseOutQuint"
+          },
+          {
+            "key": "animationIterationCount",
+            "value": "'infinite'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-progress-line.ant-progress-status-exception .ant-progress-track",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.colorError"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-progress-line.ant-progress-status-success .ant-progress-track",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.colorSuccess"
+          }
+        ]
+      },
+      {
+        "selector": "progressCls",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": "progressCls ${progressCls}-indicator",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorText"
+          },
+          {
+            "key": "lineHeight",
+            "value": "1"
+          },
+          {
+            "key": "whiteSpace",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          },
+          {
+            "key": "wordBreak",
+            "value": "'normal'"
+          }
+        ]
+      },
+      {
+        "selector": "progressCls ${progressCls}-indicator iconPrefixCls",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "token.fontSize"
+          }
+        ]
+      },
+      {
+        "selector": "progressCls ${progressCls}-small\u0026-line, ${progressCls}-small\u0026-line ${progressCls}-indicator ${iconPrefixCls}",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "token.fontSizeSM"
+          }
+        ]
+      },
+      {
+        "selector": "progressCls ${progressCls}-steps",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          }
+        ]
+      },
+      {
+        "selector": "progressCls ${progressCls}-steps-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'row'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "gap",
+            "value": "token.progressStepMarginInlineEnd"
+          }
+        ]
+      },
+      {
+        "selector": "progressCls ${progressCls}-steps-body ${progressCls}-indicator",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "token.marginXS"
+          }
+        ]
+      },
+      {
+        "selector": "progressCls ${progressCls}-steps-item",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flexShrink",
+            "value": "0"
+          },
+          {
+            "key": "minWidth",
+            "value": "token.progressStepMinWidth"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.remainingColor"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": "progressCls ${progressCls}-steps-item-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.defaultColor"
+          }
+        ]
+      },
+      {
+        "selector": "progressCls${progressCls}-status-exception ${progressCls}-indicator",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorError"
+          }
+        ]
+      },
+      {
+        "selector": "progressCls${progressCls}-status-success ${progressCls}-indicator",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorSuccess"
+          }
+        ]
+      },
+      {
+        "selector": "progressCls-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Progress image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Progress",
+        "github issues",
+        "progress size"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "successPercent should decide the progress status when it exists",
+          "expects": 3
+        },
+        {
+          "title": "render out-of-range progress",
+          "expects": 1
+        },
+        {
+          "title": "render strokeWidth of progress",
+          "expects": 1
+        },
+        {
+          "title": "render out-of-range progress with info",
+          "expects": 1
+        },
+        {
+          "title": "render negative progress",
+          "expects": 1
+        },
+        {
+          "title": "render negative successPercent",
+          "expects": 1
+        },
+        {
+          "title": "render format",
+          "expects": 1
+        },
+        {
+          "title": "render strokeColor",
+          "expects": 3
+        },
+        {
+          "title": "render normal progress",
+          "expects": 1
+        },
+        {
+          "title": "render trailColor progress",
+          "expects": 2
+        },
+        {
+          "title": "render successColor progress",
+          "expects": 1
+        },
+        {
+          "title": "render successColor progress type=\"circle\"",
+          "expects": 1
+        },
+        {
+          "title": "render successColor progress type=\"dashboard\"",
+          "expects": 1
+        },
+        {
+          "title": "render dashboard zero gapDegree",
+          "expects": 1
+        },
+        {
+          "title": "render dashboard 295 gapDegree",
+          "expects": 1
+        },
+        {
+          "title": "render dashboard 296 gapDegree",
+          "expects": 1
+        },
+        {
+          "title": "get correct line-gradient",
+          "expects": 3
+        },
+        {
+          "title": "sort gradients correctly",
+          "expects": 2
+        },
+        {
+          "title": "should show success status when percent is 100",
+          "expects": 1
+        },
+        {
+          "title": "should show success status when percent is 100 and status is undefined",
+          "expects": 1
+        },
+        {
+          "title": "should show success status when status is invalid",
+          "expects": 1
+        },
+        {
+          "title": "should support steps",
+          "expects": 1
+        },
+        {
+          "title": "steps should be changeable",
+          "expects": 2
+        },
+        {
+          "title": "steps should be changeable when has strokeColor",
+          "expects": 3
+        },
+        {
+          "title": "steps should support trailColor",
+          "expects": 1
+        },
+        {
+          "title": "should display correct step",
+          "expects": 3
+        },
+        {
+          "title": "steps should have default percent 0",
+          "expects": 1
+        },
+        {
+          "title": "should warnning if use `width` prop",
+          "expects": 1
+        },
+        {
+          "title": "should warnning if use `strokeWidth` prop in type Line",
+          "expects": 1
+        },
+        {
+          "title": "should warnning if pass number[] into `size` in type Circle",
+          "expects": 1
+        },
+        {
+          "title": "should not warning if not pass the `size` prop in type Circle",
+          "expects": 1
+        },
+        {
+          "title": "should warnning if pass number[] into `size` in type dashboard",
+          "expects": 1
+        },
+        {
+          "title": "should warnning if pass object into `size` in type dashboard",
+          "expects": 1
+        },
+        {
+          "title": "should update the percentage based on the value of percent",
+          "expects": 2
+        },
+        {
+          "title": "Rendered more hooks than during the previous render",
+          "expects": 1
+        },
+        {
+          "title": "should not throw error when percent is null",
+          "expects": 12
+        },
+        {
+          "title": "no strict warning",
+          "expects": 1
+        },
+        {
+          "title": "should be accessible",
+          "expects": 4
+        },
+        {
+          "title": "circle progress should accept steps",
+          "expects": 1
+        },
+        {
+          "title": "circle progress steps can be number",
+          "expects": 1
+        },
+        {
+          "title": "should show inner info position",
+          "expects": 3
+        },
+        {
+          "title": "render inner info position",
+          "expects": 1
+        }
+      ],
+      "expects": 72
+    },
+    {
+      "name": "__tests__/placement.test.tsx",
+      "describes": [
+        "Progress gap placement"
+      ],
+      "cases": [
+        {
+          "title": "%s",
+          "each": true,
+          "expects": 3
+        }
+      ],
+      "expects": 3
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Progress classNames \u0026 styles function"
+      ],
+      "cases": [
+        {
+          "title": "should apply dynamic classNames and styles from props function",
+          "expects": 21
+        },
+        {
+          "title": "should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 21
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 25,
+    "demos": 18,
+    "selectors": 35,
+    "tokens": 9,
+    "test_files": 8,
+    "test_cases": 45,
+    "semantic": 5
+  },
+  "warnings": null
+}
