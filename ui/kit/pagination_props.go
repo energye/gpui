@@ -1,0 +1,96 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// pagination_props.go — Pagination 配置面（官方 PaginationProps）。
+
+// PaginationProps configures one Pagination (official PaginationProps).
+type PaginationProps struct {
+	Total           int
+	Current         int
+	CurrentSet      bool
+	DefaultCurrent  int
+	PageSize        int
+	PageSizeSet     bool
+	DefaultPageSize int
+	Size            string // large | medium | small
+	Simple          bool
+	ShowSizeChanger bool
+	ShowQuickJumper bool
+	ShowTotal       bool
+	ShowLessItems   bool
+	HideOnSinglePage bool
+	Disabled        bool
+	PageSizeOptions []int
+	Align           string // start | center | end
+	OnChange        func(page, pageSize int)
+	OnShowSizeChange func(current, size int)
+	TrackID         string
+}
+
+// DefaultPaginationProps returns antd 6.5.1 aligned defaults.
+func DefaultPaginationProps() PaginationProps {
+	return PaginationProps{
+		Size:            "medium",
+		DefaultCurrent:  1,
+		DefaultPageSize: 10,
+		PageSizeOptions: []int{10, 20, 50, 100},
+	}
+}
+
+// PaginationCurrent resolves the current page (controlled wins).
+func PaginationCurrent(p PaginationProps) int {
+	cur := p.DefaultCurrent
+	if p.CurrentSet {
+		cur = p.Current
+	}
+	if cur < 1 {
+		cur = 1
+	}
+	return cur
+}
+
+// PaginationPageSize resolves the page size (controlled wins).
+func PaginationPageSize(p PaginationProps) int {
+	ps := p.DefaultPageSize
+	if p.PageSizeSet {
+		ps = p.PageSize
+	}
+	if ps < 1 {
+		ps = 10
+	}
+	return ps
+}
+
+// PaginationPageCount returns the total number of pages.
+func PaginationPageCount(p PaginationProps) int {
+	ps := PaginationPageSize(p)
+	if ps <= 0 {
+		return 0
+	}
+	n := (p.Total + ps - 1) / ps
+	if n < 0 {
+		n = 0
+	}
+	return n
+}
+
+// PaginationItemSize resolves the item edge (itemSize=controlHeight etc).
+func PaginationItemSize(p PaginationProps, medium, small, large float64) float64 {
+	switch p.Size {
+	case "small":
+		return small
+	case "large":
+		return large
+	default:
+		return medium
+	}
+}

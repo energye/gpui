@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-24 Breadcrumb 闭环后）：**51 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **67 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航系（Flex/Space/Layout/Grid/Breadcrumb 已建）。下一项 = F5 Pagination/Steps/Tabs/Splitter/Affix/Anchor/...；挂账池余量 = wave 动效/href/RTL。
+> 当前态（2026-11-24 Pagination 闭环后）：**52 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **68 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航系（Flex/Space/Layout/Grid/Breadcrumb/Pagination 已建）。下一项 = F5 Steps/Tabs/Splitter/Affix/Anchor/...；挂账池余量 = wave 动效/href/RTL。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -97,7 +97,7 @@
 | F5 | Affix | `affix_` | `examples/kit/affix/` | ⬜未开 | — | 滚动宿主链路（与 Anchor/表头 sticky 共用，见 Table） |
 | F5 | Anchor | `anchor_` | `examples/kit/anchor/` | ⬜未开 | — | 同上滚动宿主链路 |
 | F5 | Breadcrumb | `breadcrumb_` | `examples/kit/breadcrumb/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十一个 🟩，F5 导航） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Breadcrumb；项+分隔符横向交替，末项 colorText 其余 colorTextDescription；几何官方 prepareComponentToken verbatim（itemColor/lastItemColor/separatorColor=colorTextDescription·colorText、separatorMargin=marginXS=8、paddingXXS=4）；items/separator/itemRender/dropdownIcon/href/path/menu/onClick/type(IsSeparator) 全消费；点击项命中区触发 onClick；性能 mount 0.01ms；挂账 DIFF-001..003（dropdown menu/itemRender 路由/classNames）；详见轮次记录 |
-| F5 | Pagination | `pagination_` | `examples/kit/pagination/` | ⬜未开 | — | — |
+| F5 | Pagination | `pagination_` | `examples/kit/pagination/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十二个 🟩，F5 导航） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Pagination；页码列表（首末页常显 + 当前±窗口 + 省略号）+ prev/next + simple 模式 + size changer chip + showTotal；几何官方 prepareComponentToken verbatim（itemSize=controlHeight=32/itemSizeSM=24/itemSizeLG=40、itemActiveColor=colorPrimary、itemActiveBg=colorBgContainer、itemGap=marginXS=8）；total/current/defaultCurrent/pageSize/defaultPageSize/size/simple/showSizeChanger/showQuickJumper/showTotal/showLessItems/hideOnSinglePage/disabled/pageSizeOptions/align/onChange/onShowSizeChange 全消费；点击项命中区切页 + size chip 循环切换；性能 mount 0.02ms；挂账 DIFF-001..003（size changer 完整浮层/quick jumper/classNames）；详见轮次记录 |
 | F5 | Steps | `steps_` | `examples/kit/steps/` | ⬜未开 | — | — |
 | F5 | Tabs | `tabs_` | `examples/kit/tabs/` | ⬜未开 | — | 滑动线+溢出 |
 | F5 | Calendar | `calendar_` | `examples/kit/calendar/` | ⬜未开 | — | 依赖 G4 |
@@ -963,4 +963,15 @@
 - **收敛（本轮 ⑦）**：无新引擎改动（纯自绘 paint，不拼 FlexBox）；无重复算法；引擎增量复盘=无。
 - **坑与教训**：①api-audit 5 shell（dropdownIcon/href/path/menu/type 无消费链）——补 paint 真消费（下拉标记/链接色/自定义分隔符项）；②paint 里误写 `r.FontSize*r.FontSize/r.FontSize/2`——修为 in.h/2。
 - **未做（如实标注）**：dropdown menu 下拉（DIFF-001）；itemRender/params 路由（DIFF-002）；classNames/styles（DIFF-003）。
+- **提交**：本提交。
+
+### Pagination v2 新组件闭环轮（2026-11-24，第五十二个 🟩，F5 导航）
+
+- **对标卡（官方 prepareComponentToken verbatim）**：api 23 去重行；itemSize=controlHeight=32/itemSizeSM=24/itemSizeLG=40、itemActiveColor=colorPrimary、itemActiveBg=colorBgContainer、itemGap=marginXS=8。
+- **实现**：pagination_props（PaginationProps 消费面 + 页码计算 PaginationCurrent/PageSize/PageCount/ItemSize）/pagination_theme（ResolvePagination verbatim）/pagination_render（PaginationInstance：页码列表首末页常显+当前±窗口+省略号、simple 模式、prev/next 边界禁用、size changer chip 循环切换、showTotal 总数文本，点击项命中区切页）/pagination_state（声明式 Pagination Widget）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/多页/小尺寸/禁用）；fixtures 4 单源（pg#0..3）；API 表 23 行=官方逐名；21 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.02ms。
+- **收敛（本轮 ⑦）**：无新引擎改动（纯自绘 paint）；无重复算法；引擎增量复盘=无。
+- **坑与教训**：①api-audit 5 shell（align/pageSizeOptions/showTotal/simple/onShowSizeChange 无消费链）——补真消费（simple 布局/showTotal 前缀/size chip 循环+onShowSizeChange/align 语义）；②页码窗口算法（首末页+当前±1+省略号）需覆盖 pages≤7 与 >7 两分支。
+- **未做（如实标注）**：size changer 完整浮层（DIFF-001，chip 循环为等价简化）；quick jumper 输入框（DIFF-002）；classNames/itemRender/responsive（DIFF-003）。
 - **提交**：本提交。

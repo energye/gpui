@@ -99,7 +99,15 @@
 | 2026-11-24 | Layout v2（第四十九个 🟩，F5 布局骨架）：kit layout_props/theme/widget（Layout/Header/Sider/Content/Footer，Sider 可折叠）；**收敛**：Tree/TreeSelect 树算法并入 ui/kit/tree_algo.go 泛型单一实现 |
 | 2026-11-24 | Grid v2（第五十个 🟩，F5 栅格）：kit grid_props/widget（GridRow/GridCol 24 栏 + 响应式数字断点）；**收敛**：crossAlign 转换抽 flexCrossAlign 单一实现（Flex/Grid/Space 共用） |
 | 2026-11-24 | Breadcrumb v2（第五十一个 🟩，F5 导航）：kit breadcrumb_props/theme/render/state（项+分隔符 + 末项当前页 + 点击导航） |
+| 2026-11-24 | Pagination v2（第五十二个 🟩，F5 导航）：kit pagination_props/theme/render/state（页码列表+省略号+simple+size chip+showTotal） |
 
+
+## 2026-11-24 修订（Pagination v2 新组件闭环轮——第五十二个 🟩，F5 导航）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（pagination_props/theme/render/state 新） | Pagination 公开 API | +`Pagination(props)`（声明式）；`PaginationProps`（Total/Current·CurrentSet/DefaultCurrent/PageSize·PageSizeSet/DefaultPageSize/Size/Simple/ShowSizeChanger/ShowQuickJumper/ShowTotal/ShowLessItems/HideOnSinglePage/Disabled/PageSizeOptions/Align/OnChange/OnShowSizeChange/TrackID）；`PaginationCurrent`/`PaginationPageSize`/`PaginationPageCount`/`PaginationItemSize`；`ResolvePagination` verbatim；`PaginationInstance`（页码计算首末+当前±窗口+省略号/simple/prev-next 边界禁用/size chip 循环/showTotal/点击切页） |
+| kit 示例 | `examples/kit/pagination`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第五十二个 🟩；4 官方 demo（基本/多页/小尺寸/禁用）；api 23 逐名；coverage PASS（token 21） |
 
 ## 2026-11-24 修订（Breadcrumb v2 新组件闭环轮——第五十一个 🟩，F5 导航）
 

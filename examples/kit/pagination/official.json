@@ -1,0 +1,2539 @@
+{
+  "component": "pagination",
+  "version": "6.5.1",
+  "generated": "2026-11-24T03:39:17",
+  "source_dir": "components/pagination",
+  "api": [
+    {
+      "name": "align",
+      "type": "start | center | end",
+      "default": "-",
+      "since": "5.19.0",
+      "table": "API",
+      "parent": "",
+      "desc": "对齐方式"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义组件内部各语义化结构的类名。支持对象或函数"
+    },
+    {
+      "name": "current",
+      "type": "number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当前页数"
+    },
+    {
+      "name": "defaultCurrent",
+      "type": "number",
+      "default": "1",
+      "table": "API",
+      "parent": "",
+      "desc": "默认的当前页数"
+    },
+    {
+      "name": "defaultPageSize",
+      "type": "number",
+      "default": "10",
+      "table": "API",
+      "parent": "",
+      "desc": "默认的每页条数"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "禁用分页"
+    },
+    {
+      "name": "hideOnSinglePage",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "只有一页时是否隐藏分页器"
+    },
+    {
+      "name": "itemRender",
+      "type": "(page, type: 'page' | 'prev' | 'next', originalElement) =\u003e React.ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义页码的结构，可用于优化 SEO"
+    },
+    {
+      "name": "pageSize",
+      "type": "number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "每页条数"
+    },
+    {
+      "name": "pageSizeOptions",
+      "type": "number\\[]",
+      "default": "\\[`10`, `20`, `50`, `100`]",
+      "table": "API",
+      "parent": "",
+      "desc": "指定每页可以显示多少条"
+    },
+    {
+      "name": "responsive",
+      "type": "boolean",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当 size 未指定时，根据屏幕宽度自动调整尺寸"
+    },
+    {
+      "name": "showLessItems",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示较少页面内容"
+    },
+    {
+      "name": "showQuickJumper",
+      "type": "boolean | { goButton: ReactNode }",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否可以快速跳转至某页"
+    },
+    {
+      "name": "showSizeChanger",
+      "type": "boolean | [SelectProps](/components/select-cn#api)",
+      "default": "-",
+      "since": "SelectProps: 5.21.0",
+      "table": "API",
+      "parent": "",
+      "desc": "是否展示 `pageSize` 切换器"
+    },
+    {
+      "name": "showTitle",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示原生 tooltip 页码提示"
+    },
+    {
+      "name": "showTotal",
+      "type": "function(total, range)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于显示数据总量和当前数据顺序"
+    },
+    {
+      "name": "simple",
+      "type": "boolean | { readOnly?: boolean }",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当添加该属性时，显示为简单分页"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "`medium`",
+      "table": "API",
+      "parent": "",
+      "desc": "组件尺寸"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义组件内部各语义化结构的内联样式。支持对象或函数"
+    },
+    {
+      "name": "total",
+      "type": "number",
+      "default": "0",
+      "table": "API",
+      "parent": "",
+      "desc": "数据总数"
+    },
+    {
+      "name": "totalBoundaryShowSizeChanger",
+      "type": "number",
+      "default": "50",
+      "table": "API",
+      "parent": "",
+      "desc": "当 `total` 大于该值时，`showSizeChanger` 默认为 true"
+    },
+    {
+      "name": "onChange",
+      "type": "function(page, pageSize)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "页码或 `pageSize` 改变的回调，参数是改变后的页码及每页条数"
+    },
+    {
+      "name": "onShowSizeChange",
+      "type": "function(current, size)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "pageSize 变化的回调"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，设置flex布局、对齐方式、换行和列表样式"
+    },
+    {
+      "name": "item",
+      "desc": "页码元素，设置尺寸、内边距、边框、背景色、悬停态和激活态样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "align",
+      "file": "demo/align.tsx",
+      "has_md": false
+    },
+    {
+      "id": "all",
+      "file": "demo/all.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "changer",
+      "file": "demo/changer.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "controlled",
+      "file": "demo/controlled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "itemRender",
+      "file": "demo/itemRender.tsx",
+      "has_md": true
+    },
+    {
+      "id": "jump",
+      "file": "demo/jump.tsx",
+      "has_md": true
+    },
+    {
+      "id": "mini",
+      "file": "demo/mini.tsx",
+      "has_md": true
+    },
+    {
+      "id": "more",
+      "file": "demo/more.tsx",
+      "has_md": true
+    },
+    {
+      "id": "simple",
+      "file": "demo/simple.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "total",
+      "file": "demo/total.tsx",
+      "has_md": true
+    },
+    {
+      "id": "variant-debug",
+      "file": "demo/variant-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "wireframe",
+      "file": "demo/wireframe.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-pagination",
+    "tokens": [
+      {
+        "name": "itemBg",
+        "type": "string",
+        "desc": "Background color of Pagination item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemSize",
+        "type": "number",
+        "desc": "Size of Pagination item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemSizeSM",
+        "type": "number",
+        "desc": "Size of small Pagination item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemSizeLG",
+        "type": "number",
+        "desc": "Size of large Pagination item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemActiveBg",
+        "type": "string",
+        "desc": "Background color of active Pagination item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemActiveColor",
+        "type": "string",
+        "desc": "Text color of active Pagination item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemActiveColorHover",
+        "type": "string",
+        "desc": "Text color of active Pagination item hover",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemLinkBg",
+        "type": "string",
+        "desc": "Background color of Pagination item link",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemActiveBgDisabled",
+        "type": "string",
+        "desc": "Background color of disabled active Pagination item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemActiveColorDisabled",
+        "type": "string",
+        "desc": "Text color of disabled active Pagination item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "itemInputBg",
+        "type": "string",
+        "desc": "Background color of input",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "miniOptionsSizeChangerTop",
+        "type": "number",
+        "desc": "Top of Pagination size changer",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "inputOutlineOffset",
+        "type": "number",
+        "desc": "Outline offset of input",
+        "src": "PaginationToken"
+      },
+      {
+        "name": "quickJumperInputWidth",
+        "type": "number | string",
+        "desc": "Width of quick jumper input",
+        "src": "PaginationToken"
+      },
+      {
+        "name": "paginationMiniOptionsMarginInlineStart",
+        "type": "number | string",
+        "desc": "Horizontal margin of mini options",
+        "src": "PaginationToken"
+      },
+      {
+        "name": "paginationMiniQuickJumperInputWidth",
+        "type": "number | string",
+        "desc": "Width of mini quick jumper input",
+        "src": "PaginationToken"
+      },
+      {
+        "name": "paginationItemPaddingInline",
+        "type": "number | string",
+        "desc": "Horizontal padding of Pagination item",
+        "src": "PaginationToken"
+      },
+      {
+        "name": "paginationEllipsisLetterSpacing",
+        "type": "number | string",
+        "desc": "Letter spacing of ellipsis",
+        "src": "PaginationToken"
+      },
+      {
+        "name": "paginationEllipsisTextIndent",
+        "type": "string",
+        "desc": "Text indent of ellipsis",
+        "src": "PaginationToken"
+      },
+      {
+        "name": "paginationSlashMarginInlineStart",
+        "type": "number",
+        "desc": "Horizontal margin of slash",
+        "src": "PaginationToken"
+      },
+      {
+        "name": "paginationSlashMarginInlineEnd",
+        "type": "number",
+        "desc": "Horizontal margin of slash",
+        "src": "PaginationToken"
+      }
+    ],
+    "token_defaults": [
+      {
+        "key": "itemBg",
+        "value": "token.colorBgContainer"
+      },
+      {
+        "key": "itemSize",
+        "value": "token.controlHeight"
+      },
+      {
+        "key": "itemSizeSM",
+        "value": "token.controlHeightSM"
+      },
+      {
+        "key": "itemSizeLG",
+        "value": "token.controlHeightLG"
+      },
+      {
+        "key": "itemActiveBg",
+        "value": "token.colorBgContainer"
+      },
+      {
+        "key": "itemActiveColor",
+        "value": "token.colorPrimary"
+      },
+      {
+        "key": "itemActiveColorHover",
+        "value": "token.colorPrimaryHover"
+      },
+      {
+        "key": "itemLinkBg",
+        "value": "token.colorBgContainer"
+      },
+      {
+        "key": "itemActiveColorDisabled",
+        "value": "token.colorTextDisabled"
+      },
+      {
+        "key": "itemActiveBgDisabled",
+        "value": "token.controlItemBgActiveDisabled"
+      },
+      {
+        "key": "itemInputBg",
+        "value": "token.colorBgContainer"
+      },
+      {
+        "key": "miniOptionsSizeChangerTop",
+        "value": "0"
+      }
+    ],
+    "merged_tokens": null,
+    "unitless": null,
+    "style_fns": [
+      "genPaginationStyle",
+      "genPaginationFocusStyle"
+    ],
+    "selectors": [
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered .ant-pagination-item",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.itemBg"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${token.colorBorder}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered .ant-pagination-item-active",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered .ant-pagination-item:hover:not(.ant-pagination-item-active)",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorPrimary"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.itemBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered .ant-pagination-item:hover:not(.ant-pagination-item-active) a",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered .ant-pagination-prev, .ant-pagination-next .ant-pagination-item-link",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.itemLinkBg"
+          },
+          {
+            "key": "borderColor",
+            "value": "token.colorBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered .ant-pagination-prev, .ant-pagination-next.ant-pagination-disabled .ant-pagination-item-link",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorBorder"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered .ant-pagination-prev, .ant-pagination-next:hover .ant-pagination-item-link",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorPrimary"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.itemBg"
+          },
+          {
+            "key": "color",
+            "value": "token.colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered .ant-pagination-prev, .ant-pagination-next:hover button",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorPrimaryHover"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.itemBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered.ant-pagination-disabled .ant-pagination-item, .ant-pagination-item-link",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainerDisabled"
+          },
+          {
+            "key": "borderColor",
+            "value": "token.colorBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered.ant-pagination-disabled .ant-pagination-item, .ant-pagination-item-link.ant-pagination-item-active",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.itemActiveBgDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered.ant-pagination-disabled .ant-pagination-item, .ant-pagination-item-link:hover:not(.ant-pagination-item-active)",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainerDisabled"
+          },
+          {
+            "key": "borderColor",
+            "value": "token.colorBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered.ant-pagination-disabled .ant-pagination-item, .ant-pagination-item-link:hover:not(.ant-pagination-item-active) a",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered.ant-pagination-disabled .ant-pagination-item-link",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered.ant-pagination-disabled .ant-pagination-prev, .ant-pagination-next .ant-pagination-item-link",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainerDisabled"
+          },
+          {
+            "key": "borderColor",
+            "value": "token.colorBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered.ant-pagination-disabled .ant-pagination-prev, .ant-pagination-next:hover button",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainerDisabled"
+          },
+          {
+            "key": "borderColor",
+            "value": "token.colorBorder"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered.ant-pagination-disabled:focus-visible .ant-pagination-item-link",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination.ant-pagination-bordered.ant-pagination-disabled:hover .ant-pagination-item-link",
+        "file": "bordered.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorBorder"
+          }
+        ]
+      },
+      {
+        "selector": "\n    .ant-pagination-prev,\n    .ant-pagination-jump-prev,\n    .ant-pagination-jump-next\n    ",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineEnd",
+            "value": "varRef(`item-spacing-actual`)"
+          }
+        ]
+      },
+      {
+        "selector": "\n    .ant-pagination-prev,\n    .ant-pagination-next,\n    .ant-pagination-jump-prev,\n    .ant-pagination-jump-next\n    ",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "minWidth",
+            "value": "varRef(`item-size-actual`)"
+          },
+          {
+            "key": "height",
+            "value": "varRef(`item-size-actual`)"
+          },
+          {
+            "key": "color",
+            "value": "token.colorText"
+          },
+          {
+            "key": "fontFamily",
+            "value": "token.fontFamily"
+          },
+          {
+            "key": "lineHeight",
+            "value": "varRef(`item-size-actual`)"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          },
+          {
+            "key": "listStyle",
+            "value": "'none'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadius"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationMid}`"
+          }
+        ]
+      },
+      {
+        "selector": "${token.componentCls}-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName(`item-size-actual`)]",
+            "value": "unit(token.itemSize)"
+          },
+          {
+            "key": "[varName(`item-spacing-actual`)]",
+            "value": "unit(token.marginXS)"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)",
+          "genPaginationItemStyle(token)",
+          "genPaginationJumpStyle(token)",
+          "genPaginationSimpleStyle(token)",
+          "genPaginationInputVariantStyle(token)",
+          "genPaginationSmallStyle(token)",
+          "genPaginationLargeStyle(token)",
+          "genPaginationDisabledStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-pagination .ant-pagination-total-text",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "height",
+            "value": "varRef(`item-size-actual`)"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "varRef(`item-spacing-actual`)"
+          },
+          {
+            "key": "lineHeight",
+            "value": "unit(token.calc(varRef(`item-size-actual`)).sub(2).equal())"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination @media only screen and (max-width: ${token.screenLG}px) .ant-pagination-item-after-jump-prev",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination @media only screen and (max-width: ${token.screenLG}px) .ant-pagination-item-before-jump-next",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination @media only screen and (max-width: ${token.screenSM}px) .ant-pagination-options",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination ol",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "listStyle",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination ul",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "listStyle",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-borderless .ant-pagination-options-quick-jumper input, .ant-pagination-simple-pager input",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "border",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-borderless .ant-pagination-options-quick-jumper input, .ant-pagination-simple-pager input:focus",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "outline",
+            "value": "'none'"
+          },
+          {
+            "key": "boxShadow",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-borderless .ant-pagination-options-quick-jumper input, .ant-pagination-simple-pager input[disabled]",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-center",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-item",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-item a",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          },
+          {
+            "key": "border",
+            "value": "'none'"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-item-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorBorder"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.itemActiveBgDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-item-active a",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.itemActiveColorDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-item-active:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.itemActiveBgDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-item-active:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.itemActiveBgDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-item-link",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-item-link .ant-pagination-simple\u0026",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-item-link .ant-pagination-simple\u0026:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-item-link .ant-pagination-simple\u0026:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-item-link:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-item-link:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-item:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-item:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-jump-prev, .ant-pagination-jump-next .ant-pagination-item-ellipsis",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-jump-prev, .ant-pagination-jump-next .ant-pagination-item-link-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled .ant-pagination-simple-pager",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled:focus-visible",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled:focus-visible .ant-pagination-item-link",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-disabled:hover .ant-pagination-item-link",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-end",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "justifyContent",
+            "value": "'end'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-filled .ant-pagination-options-quick-jumper input, .ant-pagination-simple-pager input",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.colorFillTertiary"
+          },
+          {
+            "key": "borderColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-filled .ant-pagination-options-quick-jumper input, .ant-pagination-simple-pager input:focus",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.activeBorderColor"
+          },
+          {
+            "key": "outline",
+            "value": "0"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.activeBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-filled .ant-pagination-options-quick-jumper input, .ant-pagination-simple-pager input:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.colorFillSecondary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-filled .ant-pagination-options-quick-jumper input, .ant-pagination-simple-pager input[disabled]",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genDisabledStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-pagination-item",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "minWidth",
+            "value": "varRef(`item-size-actual`)"
+          },
+          {
+            "key": "height",
+            "value": "varRef(`item-size-actual`)"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "varRef(`item-spacing-actual`)"
+          },
+          {
+            "key": "fontFamily",
+            "value": "token.fontFamily"
+          },
+          {
+            "key": "lineHeight",
+            "value": "unit(token.calc(varRef('item-size-actual')).sub(2).equal())"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          },
+          {
+            "key": "listStyle",
+            "value": "'none'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.itemBg"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} transparent`"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadius"
+          },
+          {
+            "key": "outline",
+            "value": "0"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "userSelect",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-item a",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "padding",
+            "value": "`0 ${unit(token.paginationItemPaddingInline)}`"
+          },
+          {
+            "key": "color",
+            "value": "token.colorText"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-item a:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "textDecoration",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-item-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontWeight",
+            "value": "token.fontWeightStrong"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.itemActiveBg"
+          },
+          {
+            "key": "borderColor",
+            "value": "token.colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-item-active a",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.itemActiveColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-item-active:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorPrimaryHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-item-active:hover a",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.itemActiveColorHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-item:not(.ant-pagination-item-active):active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgTextActive"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-item:not(.ant-pagination-item-active):hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationMid}`"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgTextHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-jump-prev, .ant-pagination-jump-next",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "outline",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-jump-prev, .ant-pagination-jump-next .ant-pagination-item-container",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-jump-prev, .ant-pagination-jump-next .ant-pagination-item-container .ant-pagination-item-ellipsis",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "inset",
+            "value": "0"
+          },
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "margin",
+            "value": "'auto'"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "opacity",
+            "value": "1"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationMid}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-jump-prev, .ant-pagination-jump-next .ant-pagination-item-container .ant-pagination-item-ellipsis .ant-pagination-ellipsis \u003e svg",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "sizeLG"
+          },
+          {
+            "key": "height",
+            "value": "sizeLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-jump-prev, .ant-pagination-jump-next .ant-pagination-item-container .ant-pagination-item-link-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorPrimary"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.fontSizeSM"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationMid}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-jump-prev, .ant-pagination-jump-next .ant-pagination-item-container .ant-pagination-item-link-icon-svg",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "0"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "margin",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-jump-prev, .ant-pagination-jump-next:hover .ant-pagination-item-ellipsis",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-jump-prev, .ant-pagination-jump-next:hover .ant-pagination-item-link-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-large",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName(`item-size-actual`)]",
+            "value": "unit(token.itemSizeLG)"
+          },
+          {
+            "key": "[varName(`item-spacing-actual`)]",
+            "value": "unit(token.marginSM)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-large .ant-pagination-options-quick-jumper input",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genInputLargeStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-pagination-options",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "token.margin"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-options-quick-jumper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "height",
+            "value": "varRef(`item-size-actual`)"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "token.marginXS"
+          },
+          {
+            "key": "lineHeight",
+            "value": "varRef(`item-size-actual`)"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'baseline'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-options-quick-jumper input",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "token.quickJumperInputWidth"
+          },
+          {
+            "key": "height",
+            "value": "varRef(`item-size-actual`)"
+          },
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          },
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "varRef(`item-spacing-actual`)"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "varRef(`item-spacing-actual`)"
+          }
+        ],
+        "includes": [
+          "genBasicInputStyle(token)",
+          "genBaseOutlinedStyle(token, {\n            borderColor: token.colorBorder,\n            hoverBorderColor: token.colorPrimaryHover,\n            activeBorderColor: token.colorPrimary,\n            activeShadow: token.activeShadow,\n          })"
+        ]
+      },
+      {
+        "selector": ".ant-pagination-options-quick-jumper input[disabled]",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genDisabledStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-pagination-options-size-changer, \u0026-size-changer.ant-pagination-options-size-changer-select",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-prev, .ant-pagination-next",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "outline",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-prev, .ant-pagination-next .ant-pagination-item-link",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.fontSizeSM"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} transparent`"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadius"
+          },
+          {
+            "key": "outline",
+            "value": "'none'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationMid}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-prev, .ant-pagination-next button",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorText"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "userSelect",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-prev, .ant-pagination-next.ant-pagination-disabled:hover .ant-pagination-item-link",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-prev, .ant-pagination-next:active .ant-pagination-item-link",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgTextActive"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-prev, .ant-pagination-next:hover .ant-pagination-item-link",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgTextHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-simple .ant-pagination-prev, .ant-pagination-next",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "varRef(`item-size-actual`)"
+          },
+          {
+            "key": "lineHeight",
+            "value": "varRef(`item-size-actual`)"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'top'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-simple .ant-pagination-prev, .ant-pagination-next .ant-pagination-item-link",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "varRef(`item-size-actual`)"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-simple .ant-pagination-prev, .ant-pagination-next .ant-pagination-item-link::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "varRef(`item-size-actual`)"
+          },
+          {
+            "key": "lineHeight",
+            "value": "varRef(`item-size-actual`)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-simple .ant-pagination-prev, .ant-pagination-next .ant-pagination-item-link:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgTextActive"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-simple .ant-pagination-prev, .ant-pagination-next .ant-pagination-item-link:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgTextHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-simple .ant-pagination-simple-pager",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "height",
+            "value": "varRef(`item-size-actual`)"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "varRef(`item-spacing-actual`)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-simple .ant-pagination-simple-pager input",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "width",
+            "value": "token.quickJumperInputWidth"
+          },
+          {
+            "key": "padding",
+            "value": "`0 ${unit(token.paginationItemPaddingInline)}`"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.itemInputBg"
+          },
+          {
+            "key": "border",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${token.colorBorder}`"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadius"
+          },
+          {
+            "key": "outline",
+            "value": "'none'"
+          },
+          {
+            "key": "transition",
+            "value": "`border-color ${token.motionDurationMid}`"
+          },
+          {
+            "key": "color",
+            "value": "'inherit'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-simple .ant-pagination-simple-pager input:focus",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorPrimaryHover"
+          },
+          {
+            "key": "boxShadow",
+            "value": "`${unit(token.inputOutlineOffset)} 0 ${unit(token.controlOutlineWidth)} ${\n              token.controlOutline\n            }`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-simple .ant-pagination-simple-pager input:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "token.colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-simple .ant-pagination-simple-pager input[disabled]",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgContainerDisabled"
+          },
+          {
+            "key": "borderColor",
+            "value": "token.colorBorder"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-simple.ant-pagination-disabled .ant-pagination-prev, .ant-pagination-next .ant-pagination-item-link:active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-simple.ant-pagination-disabled .ant-pagination-prev, .ant-pagination-next .ant-pagination-item-link:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-simple.ant-pagination-small .ant-pagination-simple-pager input",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "token.paginationMiniQuickJumperInputWidth"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-slash",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineEnd",
+            "value": "token.paginationSlashMarginInlineEnd"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "token.paginationSlashMarginInlineStart"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-small",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName(`item-size-actual`)]",
+            "value": "unit(token.itemSizeSM)"
+          },
+          {
+            "key": "[varName(`item-spacing-actual`)]",
+            "value": "unit(token.marginXXS)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-small .ant-pagination-options",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "token.paginationMiniOptionsMarginInlineStart"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-small .ant-pagination-options-quick-jumper input",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "token.paginationMiniQuickJumperInputWidth"
+          }
+        ],
+        "includes": [
+          "genInputSmallStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-pagination-start",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "justifyContent",
+            "value": "'start'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-underlined .ant-pagination-options-quick-jumper input, .ant-pagination-simple-pager input",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.colorBgContainer"
+          },
+          {
+            "key": "borderWidth",
+            "value": "`${unit(token.lineWidth)} 0`"
+          },
+          {
+            "key": "borderStyle",
+            "value": "`${token.lineType} none`"
+          },
+          {
+            "key": "borderColor",
+            "value": "`transparent transparent ${token.colorBorder} transparent`"
+          },
+          {
+            "key": "borderRadius",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-underlined .ant-pagination-options-quick-jumper input, .ant-pagination-simple-pager input:focus",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "`transparent transparent ${token.activeBorderColor} transparent`"
+          },
+          {
+            "key": "outline",
+            "value": "0"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.activeBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-underlined .ant-pagination-options-quick-jumper input, .ant-pagination-simple-pager input:hover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "`transparent transparent ${token.hoverBorderColor} transparent`"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.hoverBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination-underlined .ant-pagination-options-quick-jumper input, .ant-pagination-simple-pager input[disabled]",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          },
+          {
+            "key": "boxShadow",
+            "value": "'none'"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination::after",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "clear",
+            "value": "'both'"
+          },
+          {
+            "key": "height",
+            "value": "0"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "visibility",
+            "value": "'hidden'"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination:not(.ant-pagination-disabled) .ant-pagination-item",
+        "file": "index.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "genFocusStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-pagination:not(.ant-pagination-disabled) .ant-pagination-jump-prev, .ant-pagination-jump-next:focus-visible .ant-pagination-item-ellipsis",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination:not(.ant-pagination-disabled) .ant-pagination-jump-prev, .ant-pagination-jump-next:focus-visible .ant-pagination-item-link-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination:not(.ant-pagination-disabled) .ant-pagination-prev, .ant-pagination-next",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[`\u0026:focus-visible ${componentCls}-item-link`]",
+            "value": "genFocusOutline(token)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-pagination:not(.ant-pagination-disabled) .ant-pagination-jump-prev, .ant-pagination-jump-next:focus-visible",
+        "file": "index.ts",
+        "line": 8,
+        "css": null,
+        "includes": [
+          "genFocusOutline(token)"
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 13
+      },
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 750
+      }
+    ],
+    "files": [
+      "bordered.ts",
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Pagination image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Pagination",
+        "ConfigProvider",
+        "should support align props"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should pass disabled to prev and next buttons",
+          "expects": 1
+        },
+        {
+          "title": "should automatically be small when size is not specified",
+          "expects": 1
+        },
+        {
+          "title": "should onChange called when pageSize change",
+          "expects": 2
+        },
+        {
+          "title": "should support custom selectComponentClass",
+          "expects": 2
+        },
+        {
+          "title": "should be rendered correctly in RTL",
+          "expects": 1
+        },
+        {
+          "title": "should be rendered correctly when componentSize is large",
+          "expects": 2
+        },
+        {
+          "title": "should follow ConfigProvider variant for quick jumper input",
+          "expects": 2
+        },
+        {
+          "title": "should support align to start",
+          "expects": 1
+        },
+        {
+          "title": "should support align to center",
+          "expects": 1
+        },
+        {
+          "title": "should support align to end",
+          "expects": 1
+        },
+        {
+          "title": "showSizeChanger support showSearch=false",
+          "expects": 1
+        }
+      ],
+      "expects": 15
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Pagination.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "support classNames and styles",
+          "expects": 4
+        },
+        {
+          "title": "support function classNames and styles",
+          "expects": 8
+        },
+        {
+          "title": "should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 12
+    },
+    {
+      "name": "__tests__/simple.test.tsx",
+      "describes": [
+        "Pagination simple mode"
+      ],
+      "cases": [
+        {
+          "title": "should support showTotal in simple mode",
+          "expects": 1
+        }
+      ],
+      "expects": 1
+    },
+    {
+      "name": "__tests__/type.test.tsx",
+      "describes": [
+        "Pagination types"
+      ],
+      "cases": [
+        {
+          "title": "Pagination showSizeChanger could accept SelectProps",
+          "expects": 1
+        }
+      ],
+      "expects": 1
+    }
+  ],
+  "locale": {
+    "uses": true,
+    "files": [
+      "Pagination.tsx"
+    ]
+  },
+  "counts": {
+    "api": 23,
+    "demos": 16,
+    "selectors": 116,
+    "tokens": 21,
+    "test_files": 9,
+    "test_cases": 16,
+    "semantic": 2
+  },
+  "warnings": null
+}
