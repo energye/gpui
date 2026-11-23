@@ -1,0 +1,1203 @@
+{
+  "specVersion": 2,
+  "component": "float-button",
+  "behaviorPrefix": "FLOATBUTTON",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/float-button/index.zh-CN.md#api",
+      "style": "components/float-button/style/index.ts",
+      "demos": [
+        "basic",
+        "type",
+        "shape",
+        "content",
+        "tooltip",
+        "badge",
+        "group",
+        "group-menu",
+        "placement",
+        "controlled",
+        "back-top"
+      ],
+      "semantic": "components/float-button/demo/_semantic.tsx（root/icon/content 三节点）",
+      "tests": "components/float-button/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "自定义图标",
+      "kit": "FloatButtonProps.Icon"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "content",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "文字及其它内容",
+      "kit": "FloatButtonProps.Content"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "default": "-",
+      "deprecated": true,
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "请使用 `content` 代替",
+      "kit": "FloatButtonProps.Content"
+    },
+    {
+      "name": "tooltip",
+      "type": "ReactNode | [TooltipProps](/components/tooltip-cn#api)",
+      "default": "-",
+      "since": "TooltipProps: 5.25.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "气泡卡片的内容",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "type",
+      "type": "`default` | `primary`",
+      "default": "`default`",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "设置按钮类型",
+      "kit": "FloatButtonProps.Type"
+    },
+    {
+      "name": "shape",
+      "type": "`circle` | `square`",
+      "default": "`circle`",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "设置按钮形状",
+      "kit": "FloatButtonProps.Shape"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onClick",
+      "type": "(event) => void",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "点击按钮时的回调",
+      "kit": "FloatButtonProps.OnClick"
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "点击跳转的地址，指定此属性 button 的行为和 a 链接一致",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "相当于 a 标签的 target 属性，href 存在时生效",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "htmlType",
+      "type": "`submit` | `reset` | `button`",
+      "default": "`button`",
+      "since": "5.21.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "设置 `button` 原生的 `type` 值，可选值请参考 [HTML 标准](https://developer.mozilla.org/zh-CN/docs/Web/HTML/Element/button#type)",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "badge",
+      "type": "[BadgeProps](/components/badge-cn#api)",
+      "default": "-",
+      "since": "5.4.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "带徽标数字的悬浮按钮（不支持 `status` 以及相关属性）",
+      "kit": "FloatButtonProps.Badge"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "-",
+      "since": "6.4.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "按钮是否禁用",
+      "kit": "FloatButtonProps.Disabled"
+    },
+    {
+      "name": "shape",
+      "type": "`circle` | `square`",
+      "default": "`circle`",
+      "table": "FloatButton.Group",
+      "parent": "floatbutton.group",
+      "desc": "设置包含的 FloatButton 按钮形状",
+      "kit": "FloatButtonGroupProps.Shape"
+    },
+    {
+      "name": "trigger",
+      "type": "`click` | `hover`",
+      "default": "-",
+      "table": "FloatButton.Group",
+      "parent": "floatbutton.group",
+      "desc": "触发方式（有触发方式为菜单模式）",
+      "kit": "FloatButtonGroupProps.Trigger"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "-",
+      "table": "FloatButton.Group",
+      "parent": "floatbutton.group",
+      "desc": "受控展开，需配合 trigger 一起使用",
+      "kit": "FloatButtonGroupProps.Open/OpenSet"
+    },
+    {
+      "name": "closeIcon",
+      "type": "React.ReactNode",
+      "default": "`<CloseOutlined />`",
+      "table": "FloatButton.Group",
+      "parent": "floatbutton.group",
+      "desc": "自定义关闭按钮",
+      "kit": "FloatButtonGroupProps.CloseIcon"
+    },
+    {
+      "name": "placement",
+      "type": "`top` | `left` | `right` | `bottom`",
+      "default": "`top`",
+      "since": "5.21.0",
+      "table": "FloatButton.Group",
+      "parent": "floatbutton.group",
+      "desc": "自定义菜单弹出位置",
+      "kit": "FloatButtonGroupProps.Placement"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "default": "-",
+      "table": "FloatButton.Group",
+      "parent": "floatbutton.group",
+      "desc": "展开收起时的回调，需配合 trigger 一起使用",
+      "kit": "FloatButtonGroupProps.OnOpenChange"
+    },
+    {
+      "name": "onClick",
+      "type": "(event) => void",
+      "default": "-",
+      "since": "5.3.0",
+      "table": "FloatButton.Group",
+      "parent": "floatbutton.group",
+      "desc": "点击按钮时的回调（仅在菜单模式中有效）",
+      "kit": "FloatButtonGroupProps.OnOpenChange"
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "default": "450",
+      "table": "FloatButton.BackTop",
+      "parent": "floatbutton.backtop",
+      "desc": "回到顶部所需时间（ms）",
+      "kit": "FloatButtonBackTopProps.Duration"
+    },
+    {
+      "name": "target",
+      "type": "() => HTMLElement",
+      "default": "() => window",
+      "table": "FloatButton.BackTop",
+      "parent": "floatbutton.backtop",
+      "desc": "设置需要监听其滚动事件的元素",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "visibilityHeight",
+      "type": "number",
+      "default": "400",
+      "table": "FloatButton.BackTop",
+      "parent": "floatbutton.backtop",
+      "desc": "滚动高度达到此参数值才出现 BackTop",
+      "kit": "FloatButtonBackTopProps.VisibilityHeight"
+    },
+    {
+      "name": "onClick",
+      "type": "() => void",
+      "default": "-",
+      "table": "FloatButton.BackTop",
+      "parent": "floatbutton.backtop",
+      "desc": "点击按钮的回调函数",
+      "kit": "FloatButtonBackTopProps.OnClick"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "icon",
+    "content"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "_semantic_group",
+      "file": "demo/_semantic_group.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "back-top",
+      "file": "demo/back-top.tsx",
+      "has_md": true
+    },
+    {
+      "id": "badge",
+      "file": "demo/badge.tsx",
+      "has_md": true
+    },
+    {
+      "id": "badge-debug",
+      "file": "demo/badge-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "content",
+      "file": "demo/content.tsx",
+      "has_md": true
+    },
+    {
+      "id": "controlled",
+      "file": "demo/controlled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "draggable",
+      "file": "demo/draggable.tsx",
+      "has_md": true
+    },
+    {
+      "id": "group",
+      "file": "demo/group.tsx",
+      "has_md": true
+    },
+    {
+      "id": "group-menu",
+      "file": "demo/group-menu.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "shape",
+      "file": "demo/shape.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tooltip",
+      "file": "demo/tooltip.tsx",
+      "has_md": true
+    },
+    {
+      "id": "type",
+      "file": "demo/type.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "button.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[componentCls]",
+          "value": "[\n      // ==============================================================\n      // ==                         Variable                         ==\n      // ==============================================================\n      {\n        [varName('size')]: unit(floatButtonSize),\n      },\n\n      // ==============================================================\n      // ==                         Template                         ==\n      // ==============================================================\n      {\n        flexDirection: 'column',\n        margin: 0,\n        padding: `${unit(token.paddingXXS)} 0`,\n\n        width: varRef('size'),\n        minHeight: varRef('size'),\n        height: 'auto',\n        wordBreak: 'break-word',\n        whiteSpace: 'normal',\n        gap: token.calc(token.paddingXXS).div(2).equal(),\n\n        '&-rtl': {\n          direction: 'rtl',\n        },\n\n        // ======================== Individual ========================\n        // Not in group\n        [`&${componentCls}-individual`]: {\n          position: 'fixed',\n          zIndex: token.zIndexPopupBase,\n          insetInlineEnd: token.floatButtonInsetInlineEnd,\n          bottom: token.floatButtonInsetBlockEnd,\n          boxShadow: token.boxShadowSecondary,\n        },\n\n        // =========================== Pure ===========================\n        [`&${componentCls}-pure`]: {\n          position: 'relative',\n          inset: 'auto',\n        },\n\n        // ========================== Empty ===========================\n        '&:empty': {\n          display: 'none',\n        },\n\n        // =========================== Icon ===========================\n        [`${componentCls}-icon`]: {\n          lineHeight: 1,\n        },\n\n        // Icon Only will has large icon Size\n        [`&${componentCls}-icon-only`]: {\n          [iconCls]: {\n            fontSize: floatButtonIconSize,\n          },\n        },\n\n        // =========================== Desc ===========================\n        [`${componentCls}-content`]: {\n          fontSize: token.fontSizeSM,\n        },\n\n        // ========================== Badge ===========================\n        [badgeCls]: {\n          position: 'absolute',\n          top: 0,\n          insetInlineEnd: 0,\n\n          [`&:not(${badgeCls}-dot)`]: {\n            transform: 'translate(50%, -50%)',\n          },\n        },\n\n        // RTL\n        [`&-rtl ${badgeCls}:not(${badgeCls}-dot)`]: {\n          transform: 'translate(-50%, -50%)',\n        },\n\n        // Shape: square\n        '&-square': {\n          [`${badgeCls}-dot`]: {\n            marginTop: offsetSquare,\n            marginInlineEnd: offsetSquare,\n          },\n        },\n\n        // Shape: circle\n        '&-circle': {\n          [badgeCls]: {\n            marginTop: offsetCircle,\n            marginInlineEnd: offsetCircle,\n          },\n        },\n      },\n    ]"
+        }
+      ]
+    },
+    {
+      "selector": "",
+      "file": "group.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[groupCls]",
+          "value": "[\n      // ==============================================================\n      // ==                         Variable                         ==\n      // ==============================================================\n      {\n        [varName('list-transform-start')]: `translate(0,${unit(floatButtonSize)})`,\n        [varName('list-trigger-offset')]: `calc(${unit(floatButtonSize)} + ${unit(padding)})`,\n      },\n\n      // ==============================================================\n      // ==                         Template                         ==\n      // ==============================================================\n      {\n        ...resetComponent(token),\n        position: 'fixed',\n        zIndex: token.zIndexPopupBase,\n        insetInlineEnd: token.floatButtonInsetInlineEnd,\n        bottom: token.floatButtonInsetBlockEnd,\n        gap: padding,\n\n        '&-rtl': {\n          direction: 'rtl',\n        },\n\n        // =========================== Pure ===========================\n        [`&${componentCls}-pure`]: {\n          position: 'relative',\n          inset: 'auto',\n        },\n\n        // ========================== Button ==========================\n        [componentCls]: {\n          position: 'relative',\n          inset: 'auto',\n        },\n      },\n\n      // ==============================================================\n      // ==                           List                           ==\n      // ==============================================================\n      {\n        // ======================== Individual ========================\n        // Not in group\n        [`&:not(${groupCls}-individual) ${listCls}`]: {\n          boxShadow: token.boxShadowSecondary,\n        },\n\n        [`&${groupCls}-individual ${listCls}`]: {\n          gap: padding,\n        },\n\n        // =========================== Menu ===========================\n        [`&-menu-mode ${listCls}`]: {\n          position: 'absolute',\n        },\n\n        // ========================== Motion ==========================\n        [listCls]: {\n          borderRadius: token.borderRadiusLG,\n\n          '&-motion': {\n            transition: `all ${token.motionDurationSlow}`,\n\n            '&-enter, &-appear': {\n              opacity: 0,\n              transform: varRef('list-transform-start'),\n\n              '&-active': {\n                opacity: 1,\n                transform: `translate(0, 0)`,\n              },\n            },\n\n            '&-leave': {\n              '&-active': {\n                opacity: 0,\n                transform: varRef('list-transform-start'),\n              },\n            },\n          },\n        },\n\n        // ======================== Placements ========================\n        '&-top': {\n          [listCls]: {\n            bottom: varRef('list-trigger-offset'),\n          },\n        },\n\n        '&-bottom': {\n          [listCls]: {\n            [varName('list-transform-start')]: `translate(0, calc(${unit(floatButtonSize)} * -1))`,\n            top: varRef('list-trigger-offset'),\n          },\n        },\n\n        '&-left': {\n          [listCls]: {\n            [varName('list-transform-start')]: `translate(${unit(floatButtonSize)}, 0)`,\n            right: varRef('list-trigger-offset'),\n          },\n        },\n\n        '&-right': {\n          [listCls]: {\n            [varName('list-transform-start')]: `translate(calc(${unit(floatButtonSize)} * -1), 0)`,\n            left: varRef('list-trigger-offset'),\n          },\n        },\n      },\n    ]"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "floatButtonSize",
+      "type": "number",
+      "desc": "Size of FloatButton",
+      "src": "FloatButtonToken"
+    },
+    {
+      "name": "floatButtonIconSize",
+      "type": "number|string",
+      "desc": "Icon size of FloatButton",
+      "src": "FloatButtonToken"
+    },
+    {
+      "name": "floatButtonInsetBlockEnd",
+      "type": "number",
+      "desc": "Bottom inset",
+      "src": "FloatButtonToken"
+    },
+    {
+      "name": "floatButtonInsetInlineEnd",
+      "type": "number",
+      "desc": "Right inset",
+      "src": "FloatButtonToken"
+    },
+    {
+      "name": "order",
+      "type": "number",
+      "desc": "Style order (-998)",
+      "src": "FloatButtonToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/back-top.test.tsx",
+      "title": "should scroll to top after click it",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/back-top.test.tsx",
+      "title": "support onClick",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/back-top.test.tsx",
+      "title": "support invalid target",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/back-top.test.tsx",
+      "title": "pass style to float button",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/back-top.test.tsx",
+      "title": "no error when BackTop work",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/back-top.test.tsx",
+      "title": "supports ConfigProvider backTopIcon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should correct render",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "support shape",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "support onOpenChange for click",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "support onOpenChange for hover",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should not trigger open when hover menu is disabled",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "support click floatButtonGroup not close",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "support click out auto close",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "support onClick for floatButtonGroup",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "support click floatButtonGroup when children has onClick",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "warning if set `open` but not set `trigger`",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "menu should support badge",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "FloatButton.Group should support placement",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should apply dynamic classNames and styles from props function",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should apply object classNames and styles",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should correct render",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render <button> when href not exist",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render <a> when href exist",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support type",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support shape",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support disabled",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support onClick & onMouseEnter & onMouseLeave",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should console Error",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "tooltip should support number `0`",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "tooltip should support tooltipProps",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "getOffset should return 0 when radius is 0",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support badge number",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support badge dot",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support button htmlType",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should update classNames when props change (FloatButton)",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should update classNames when props change (Group)",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should apply dynamic classNames and styles from props function",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should apply object classNames and styles",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "float-button",
+      "assert": "根角色 button + AriaLabel；disabled 无交互面；Group 菜单 trigger 可聚焦"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "tooltip 浮层",
+      "official": "tooltip 悬停显示气泡",
+      "kit": "只存文案，浮层挂 F4",
+      "why": "依赖 F4 浮层"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "draggable 拖拽",
+      "official": "第三方 dnd-kit 拖动定位",
+      "kit": "不实现（示例用第三方库，非组件 API）",
+      "why": "draggable demo 用 dnd-kit 第三方库，非 FloatButton 本身能力"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/styles",
+      "official": "语义 class/style 钩子",
+      "kit": "styles 类型化已消费；classNames 挂 C11",
+      "why": "桌面无 CSS class 语义（C11）"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "href/target 链接",
+      "official": "href 存在时渲染 <a>",
+      "kit": "无 a 语义，点击回调等价",
+      "why": "桌面无 DOM <a>"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "htmlType 原生类型",
+      "official": "button type=submit/reset",
+      "kit": "无 form 原生类型",
+      "why": "桌面无原生 form 提交"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "BackTop target 滚动宿主",
+      "official": "监听自定义滚动元素",
+      "kit": "回顶滚动归宿主（示例层驱动）",
+      "why": "滚动宿主链路归宿主 API"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "菜单模式弹出动效",
+      "official": "list-motion fade+translate",
+      "kit": "展开瞬移",
+      "why": "动效 P1（motionDurationSlow 过渡）"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "type(default/primary)×shape(circle/square)×hover×active×disabled×badge(count/dot)×content×theme(4)",
+    "geometry": {
+      "size": "floatButtonSize=controlHeightLG=40",
+      "iconSize": "floatButtonIconSize=fontSizeIcon*1.5=18",
+      "padY": "paddingXXS=4",
+      "gap": "paddingXXS/2=2",
+      "radius": "circle=size/2=20；square=borderRadius=6",
+      "insetEnd": "floatButtonInsetInlineEnd=marginLG=24",
+      "insetBlock": "floatButtonInsetBlockEnd=marginXXL=48",
+      "contentFont": "fontSizeSM=12",
+      "groupGap": "padding=16"
+    },
+    "interactionRules": "FloatButton 点击回调；Group 菜单模式 click/hover 切换展开（受控 open 只回调）；BackTop 点击回顶",
+    "demoCoverage": "basic/type/shape/content/tooltip/badge/group/group-menu/placement/controlled/back-top 全实现",
+    "fixtures": "fb#0 default / fb#1 primary / fb#2 square / fb#3 content / fb#4 badge count / fb#5 badge dot / fb#6 disabled / grp#0 普通组 / grp#1 菜单 / bt#0 BackTop",
+    "gaps": [
+      "tooltip(DIFF-001)",
+      "draggable(DIFF-002)",
+      "classNames(DIFF-003)",
+      "href(DIFF-004)",
+      "htmlType(DIFF-005)",
+      "BackTop target(DIFF-006)",
+      "菜单动效(DIFF-007)"
+    ],
+    "perf": {
+      "mount_ms": 5.26,
+      "batch_100_ms": 3.06,
+      "batch_100_per_instance_ms": 0.0306,
+      "invalidation_ms": 0.0,
+      "steady_state_frames": 0,
+      "note": "headless 实测 2026-11-23"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "类型",
+        "形状",
+        "内容",
+        "徽标数",
+        "禁用",
+        "按钮组",
+        "菜单模式",
+        "弹出位置",
+        "受控模式",
+        "回到顶部",
+        "功能 API 表"
+      ],
+      "apiRows": 25,
+      "minElements": 10
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "fb",
+                "min": 7
+              }
+            ]
+          },
+          {
+            "name": "G-05 几何泛化（四主题）",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb#0.type",
+                "expect": "default",
+                "note": "type 各主题不变"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#0.shape",
+                "expect": "circle",
+                "note": "shape 各主题不变"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "FB-b1 默认",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb#0.type",
+                "expect": "default"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#0.shape",
+                "expect": "circle"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#0.size",
+                "expect": 40
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#0.icon_size",
+                "expect": 18,
+                "note": "fontSizeIcon*1.5"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#0.radius",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#0.inset_end",
+                "expect": 24,
+                "note": "marginLG"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#0.inset_block",
+                "expect": 48,
+                "note": "marginXXL"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#0.bg",
+                "expect": "rgba(255,255,255,1)",
+                "note": "colorBgElevated"
+              }
+            ]
+          },
+          {
+            "name": "B-fb1 点击回调",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "fb#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "fb#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb.click_count",
+                "expect": 1
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "fb#0",
+                "max_delta": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "类型",
+        "cases": [
+          {
+            "name": "FB-t1 primary",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb#1.type",
+                "expect": "primary"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#1.bg",
+                "expect": "rgba(22,119,255,1)",
+                "note": "colorPrimary"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "形状",
+        "cases": [
+          {
+            "name": "FB-s1 square",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb#2.shape",
+                "expect": "square"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#2.radius",
+                "expect": 6,
+                "note": "borderRadius"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "内容",
+        "cases": [
+          {
+            "name": "FB-c1 content",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb#3.content_font",
+                "expect": 12,
+                "note": "fontSizeSM"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "徽标数",
+        "cases": [
+          {
+            "name": "FB-bd1 count",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb#4.has_badge",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#4.badge_count",
+                "expect": 5
+              }
+            ]
+          },
+          {
+            "name": "FB-bd2 dot",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb#5.badge_dot",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用",
+        "cases": [
+          {
+            "name": "FB-d1 disabled",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb#6.disabled",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "按钮组",
+        "cases": [
+          {
+            "name": "FB-g1 普通组",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "grp#0",
+                "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "菜单模式",
+        "cases": [
+          {
+            "name": "FB-m1 click 展开",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "grp#0",
+                "min": 1
+              }
+            ]
+          },
+          {
+            "name": "B-fb2 展开回调",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "grp#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "grp#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb.open_count",
+                "expect": 1,
+                "note": "trigger 点击触发 onOpenChange"
+              }
+            ],
+            "theme": "default"
+          }
+        ]
+      },
+      {
+        "name": "弹出位置",
+        "cases": [
+          {
+            "name": "FB-p1 四向",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "grp-place-top",
+                "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "受控模式",
+        "cases": [
+          {
+            "name": "FB-ct1 受控 open",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "grp-ctrl",
+                "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "回到顶部",
+        "cases": [
+          {
+            "name": "FB-bt1 BackTop",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "bt#0",
+                "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "tooltip F4 DIFF-001",
+      "draggable 第三方 DIFF-002",
+      "classNames C11 DIFF-003",
+      "href DIFF-004",
+      "htmlType DIFF-005",
+      "BackTop target DIFF-006",
+      "菜单动效 DIFF-007",
+      "style-class/_semantic 工具不入窗"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "icon",
+      "badge"
+    ],
+    "kitFiles": [
+      "ui/kit/float_button_props.go",
+      "ui/kit/float_button_theme.go",
+      "ui/kit/float_button_render.go",
+      "ui/kit/float_button_state.go",
+      "ui/kit/float_button_group.go"
+    ],
+    "window": "float-button",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

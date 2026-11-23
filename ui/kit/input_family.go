@@ -1,0 +1,310 @@
+//----------------------------------------
+//
+// Copyright yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// input_family.go — Input 家族子组件：TextArea / Search / Password / OTP / Group
+// （声明式 Widget，复用 Input 外壳 + textinput 内核）。
+
+// InputTextArea builds one Input.TextArea.
+func InputTextArea(props InputTextAreaProps) Widget { return inputTextAreaWidget{props: props} }
+
+type inputTextAreaWidget struct{ props InputTextAreaProps }
+
+func (w inputTextAreaWidget) CreateState() State { return &inputTextAreaState{props: w.props} }
+
+type inputTextAreaState struct {
+	StateBase
+	props InputTextAreaProps
+	inst  *InputInstance
+}
+
+func (s *inputTextAreaState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(inputTextAreaWidget); ok {
+		s.props = w.props
+	}
+}
+
+func (s *inputTextAreaState) Build(ctx BuildContext) Widget {
+	p := s.props
+	// TextArea 复用 Input 外壳，多行 + 高度由 rows 决定。
+	ip := DefaultInputProps()
+	ip.Value = p.Value
+	ip.ValueSet = p.ValueSet
+	ip.DefaultValue = p.DefaultValue
+	ip.Placeholder = p.Placeholder
+	ip.Disabled = p.Disabled
+	ip.Width = p.Width
+	ip.ShowCount = p.ShowCount
+	ip.MaxLength = p.MaxLength
+	ip.OnChange = p.OnChange
+	ip.TrackID = p.TrackID
+	if s.inst == nil {
+		s.inst = BuildInput(ctx.ScopeCtx(), ip)
+	} else {
+		s.inst.updateProps(ip)
+	}
+	// 高度：显式 Height 优先；否则 autoSize 按 min/max rows 钳制，再否则 rows × 行高。
+	r := s.inst.r
+	h := p.Height
+	if h <= 0 {
+		rows := p.Rows
+		if p.AutoSize {
+			rows = p.MinRows
+			if rows <= 0 {
+				rows = 2
+			}
+			// autoSize 上限 maxRows（内容超出时滚动）。
+			if p.MaxRows > 0 && rows > p.MaxRows {
+				rows = p.MaxRows
+			}
+		}
+		if rows <= 0 {
+			rows = 3
+		}
+		h = float64(rows)*r.FontSize*ctx.Theme().LineHeight + r.PadBlock*2
+	}
+	w := p.Width
+	if w <= 0 {
+		w = 240
+	}
+	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
+}
+
+func (s *inputTextAreaState) Dispose() { s.inst = nil }
+
+// InputSearch builds one Input.Search.
+func InputSearch(props InputSearchProps) Widget { return inputSearchWidget{props: props} }
+
+type inputSearchWidget struct{ props InputSearchProps }
+
+func (w inputSearchWidget) CreateState() State { return &inputSearchState{props: w.props} }
+
+type inputSearchState struct {
+	StateBase
+	props InputSearchProps
+	inst  *InputInstance
+}
+
+func (s *inputSearchState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(inputSearchWidget); ok {
+		s.props = w.props
+	}
+}
+
+func (s *inputSearchState) Build(ctx BuildContext) Widget {
+	p := s.props
+	ip := p.InputProps
+	if ip.TrackID == "" {
+		ip.TrackID = p.TrackID
+	}
+	// Search 后缀是搜索图标；enterButton 非空时右侧加按钮宽；loading 用加载图标。
+	ip.Suffix = "search"
+	if p.Loading {
+		ip.Suffix = "loading"
+	}
+	if p.EnterButtonSet && p.EnterButton != "" {
+		// enterButton 按钮：右缘预留按钮宽（≈ 字数×字号 + 2×pad）。
+		fs := ctx.Theme().FontSize
+		ip.Width += float64(len([]rune(p.EnterButton)))*fs + 24
+	}
+	ip.OnPressEnter = func() {
+		if p.OnSearch != nil {
+			txt := ""
+			if s.inst != nil {
+				txt = s.inst.Text()
+			}
+			p.OnSearch(txt)
+		}
+	}
+	if s.inst == nil {
+		s.inst = BuildInput(ctx.ScopeCtx(), ip)
+	} else {
+		s.inst.updateProps(ip)
+	}
+	w, h := s.inst.Size()
+	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
+}
+
+func (s *inputSearchState) Dispose() { s.inst = nil }
+
+// InputPassword builds one Input.Password.
+func InputPassword(props InputPasswordProps) Widget { return inputPasswordWidget{props: props} }
+
+type inputPasswordWidget struct{ props InputPasswordProps }
+
+func (w inputPasswordWidget) CreateState() State { return &inputPasswordState{props: w.props} }
+
+type inputPasswordState struct {
+	StateBase
+	props InputPasswordProps
+	inst  *InputInstance
+}
+
+func (s *inputPasswordState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(inputPasswordWidget); ok {
+		s.props = w.props
+	}
+}
+
+func (s *inputPasswordState) Build(ctx BuildContext) Widget {
+	p := s.props
+	ip := p.InputProps
+	if ip.TrackID == "" {
+		ip.TrackID = p.TrackID
+	}
+	// 密码：显隐切换后缀（eye / eye-invisible 图标名）。VisibilityToggle 控制是否显示切换图标。
+	visible := p.VisibleSet && p.Visible
+	if p.VisibilityToggle {
+		if visible {
+			ip.Suffix = "eye"
+		} else {
+			ip.Suffix = "eye-invisible"
+		}
+		// 点后缀翻转显隐并回调 onVisibleChange（真消费）。
+		ip.OnSuffixTap = func() {
+			if p.OnVisibleChange != nil {
+				p.OnVisibleChange(!visible)
+			}
+		}
+	}
+	if s.inst == nil {
+		s.inst = BuildInput(ctx.ScopeCtx(), ip)
+	} else {
+		s.inst.updateProps(ip)
+	}
+	w, h := s.inst.Size()
+	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
+}
+
+func (s *inputPasswordState) Dispose() { s.inst = nil }
+
+// InputOTP builds one Input.OTP.
+func InputOTP(props InputOTPProps) Widget { return inputOTPWidget{props: props} }
+
+type inputOTPWidget struct{ props InputOTPProps }
+
+func (w inputOTPWidget) CreateState() State { return &inputOTPState{props: w.props} }
+
+type inputOTPState struct {
+	StateBase
+	props InputOTPProps
+}
+
+func (s *inputOTPState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(inputOTPWidget); ok {
+		s.props = w.props
+	}
+}
+
+func (s *inputOTPState) Build(ctx BuildContext) Widget {
+	p := s.props
+	n := p.Length
+	if n <= 0 {
+		n = 6
+	}
+	seed := ctx.Theme()
+	r := ResolveInput(seed, InputProps{Size: p.Size, Variant: p.Variant})
+	// 每格一个单字符 Input；separator 在指定索引后插分隔文本。
+	digits := make([]string, n)
+	initial := p.Value
+	if !p.ValueSet {
+		initial = p.DefaultValue
+	}
+	for i := 0; i < n && i < len(initial); i++ {
+		digits[i] = string(initial[i])
+	}
+	// mask：每格显示掩码字符（不改原始值）。
+	display := func(i int) string {
+		if p.Mask && digits[i] != "" {
+			return "•"
+		}
+		return digits[i]
+	}
+	var boxes []Widget
+	for i := 0; i < n; i++ {
+		ip := DefaultInputProps()
+		ip.Size = p.Size
+		ip.Variant = p.Variant
+		ip.Disabled = p.Disabled
+		ip.Width = r.Height // OTP 每格接近方形
+		ip.TrackID = p.TrackID + "-" + itoaInt(i)
+		ip.Value = display(i)
+		ip.ValueSet = true
+		idx := i
+		ip.OnChange = func(v string) {
+			if len([]rune(v)) > 1 {
+				v = string([]rune(v)[:1])
+			}
+			digits[idx] = v
+			if p.OnInput != nil {
+				p.OnInput(append([]string(nil), digits...))
+			}
+			// 满格触发 onChange（官方语义）。
+			full := ""
+			for _, d := range digits {
+				full += d
+			}
+			if len([]rune(full)) == n && p.OnChange != nil {
+				p.OnChange(full)
+			}
+		}
+		boxes = append(boxes, Input(ip))
+		if p.Separator != "" && i < n-1 && (i+1)%3 == 0 {
+			boxes = append(boxes, Text(p.Separator, TextSize(r.FontSize)))
+		}
+	}
+	return RowSpacing(seed.PaddingXS, boxes...)
+}
+
+// InputGroup builds one Input.Group (legacy; Space.Compact 语义).
+func InputGroup(props InputGroupProps) Widget { return inputGroupWidget{props: props} }
+
+type inputGroupWidget struct{ props InputGroupProps }
+
+func (w inputGroupWidget) CreateState() State { return &inputGroupState{props: w.props} }
+
+type inputGroupState struct {
+	StateBase
+	props InputGroupProps
+}
+
+func (s *inputGroupState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(inputGroupWidget); ok {
+		s.props = w.props
+	}
+}
+
+func (s *inputGroupState) Build(ctx BuildContext) Widget {
+	p := s.props
+	if p.Compact {
+		return RowSpacing(0, p.Children...)
+	}
+	return RowSpacing(ctx.Theme().PaddingXS, p.Children...)
+}
+
+func itoaInt(i int) string {
+	if i == 0 {
+		return "0"
+	}
+	neg := i < 0
+	if neg {
+		i = -i
+	}
+	var b []byte
+	for i > 0 {
+		b = append([]byte{byte('0' + i%10)}, b...)
+		i /= 10
+	}
+	if neg {
+		b = append([]byte{'-'}, b...)
+	}
+	return string(b)
+}

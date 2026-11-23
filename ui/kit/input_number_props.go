@@ -1,0 +1,82 @@
+//----------------------------------------
+//
+// Copyright yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// input_number_props.go — InputNumber 配置面（官方 InputNumberProps）。
+
+// InputNumberProps configures one InputNumber.
+type InputNumberProps struct {
+	Value        float64
+	ValueSet     bool
+	DefaultValue float64
+	DefaultSet   bool
+	Min          float64
+	MinSet       bool
+	Max          float64
+	MaxSet       bool
+	Step         float64
+	StepSet      bool
+	Precision    int
+	PrecisionSet bool
+	Controls     bool
+	ControlsSet  bool
+	Disabled     bool
+	ReadOnly     bool
+	Placeholder  string
+	Size         InputSize
+	Variant      InputVariant
+	VariantSet   bool
+	Status       InputStatus
+	Prefix       string
+	Suffix       string
+	DecimalSeparator string
+	Width        float64
+	OnChange     func(float64)
+	OnStep       func(float64, int, string) // value, offset, emitter
+	TrackID      string
+}
+
+// DefaultInputNumberProps returns antd 6.5.1 aligned defaults.
+func DefaultInputNumberProps() InputNumberProps {
+	return InputNumberProps{
+		Step:     1,
+		StepSet:  false,
+		Controls: true,
+		Width:    90,
+		Size:     InputSizeMedium,
+		Variant:  InputVariantOutlined,
+	}
+}
+
+// InputNumberStep returns the effective step (default 1).
+func InputNumberStep(p InputNumberProps) float64 {
+	if p.StepSet && p.Step != 0 {
+		return p.Step
+	}
+	if p.Step != 0 {
+		return p.Step
+	}
+	return 1
+}
+
+// InputNumberClamp clamps v into [min,max] then applies precision.
+func InputNumberClamp(p InputNumberProps, v float64) float64 {
+	if p.MinSet && v < p.Min {
+		v = p.Min
+	}
+	if p.MaxSet && v > p.Max {
+		v = p.Max
+	}
+	if p.PrecisionSet && p.Precision >= 0 {
+		v = roundToPrecision(v, p.Precision)
+	}
+	return v
+}

@@ -1,0 +1,1772 @@
+{
+  "specVersion": 2,
+  "component": "input-number",
+  "behaviorPrefix": "INPUTNUMBER",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/input-number/index.zh-CN.md#api",
+      "style": "components/input-number/style/index.ts",
+      "demos": [
+        "basic",
+        "size",
+        "controls",
+        "formatter",
+        "precision",
+        "status",
+        "variant",
+        "disabled",
+        "prefix",
+        "addon"
+      ],
+      "semantic": "components/input-number/demo/_semantic.tsx（root/input/handler 三节点）",
+      "tests": "components/input-number/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "addonAfter",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "4.17.0",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "带标签的 input，设置后置标签，请使用 Space.Compact 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "addonBefore",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "4.17.0",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "带标签的 input，设置前置标签，请使用 Space.Compact 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "changeOnBlur",
+      "type": "boolean",
+      "default": "true",
+      "since": "5.11.0",
+      "table": "API",
+      "parent": "",
+      "desc": "是否在失去焦点时，触发 `onChange` 事件（例如值超出范围时，重新限制回范围并触发事件）",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "changeOnWheel",
+      "type": "boolean",
+      "default": "-",
+      "since": "5.14.0",
+      "table": "API",
+      "parent": "",
+      "desc": "允许鼠标滚轮改变数值",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "controls",
+      "type": "boolean | { upIcon?: React.ReactNode; downIcon?: React.ReactNode; }",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示增减按钮，也可设置自定义箭头图标",
+      "kit": "InputNumberProps.Controls/ControlsSet"
+    },
+    {
+      "name": "decimalSeparator",
+      "type": "string",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "小数点",
+      "kit": "InputNumberProps.DecimalSeparator"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "占位符",
+      "kit": "InputNumberProps.Placeholder"
+    },
+    {
+      "name": "defaultValue",
+      "type": "number",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "初始值",
+      "kit": "InputNumberProps.DefaultValue/DefaultSet"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "禁用",
+      "kit": "InputNumberProps.Disabled"
+    },
+    {
+      "name": "formatter",
+      "type": "function(value: number | string, info: { userTyping: boolean, input: string }): string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "指定输入框展示值的格式",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "keyboard",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否启用键盘快捷行为",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "[Number.MAX_SAFE_INTEGER](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER)",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "最大值",
+      "kit": "InputNumberProps.Max/MaxSet"
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "default": "[Number.MIN_SAFE_INTEGER](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Number/MIN_SAFE_INTEGER)",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "最小值",
+      "kit": "InputNumberProps.Min/MinSet"
+    },
+    {
+      "name": "parser",
+      "type": "function(string): number",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "指定从 `formatter` 里转换回数字的方式，和 `formatter` 搭配使用",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "precision",
+      "type": "number",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "数值精度，配置 `formatter` 时会以 `formatter` 为准",
+      "kit": "InputNumberProps.Precision/PrecisionSet"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "default": "false",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "只读",
+      "kit": "InputNumberProps.ReadOnly"
+    },
+    {
+      "name": "status",
+      "type": "'error' | 'warning'",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "设置校验状态",
+      "kit": "InputNumberProps.Status"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "prefix",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "带有前缀图标的 input",
+      "kit": "InputNumberProps.Prefix"
+    },
+    {
+      "name": "suffix",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "5.20.0",
+      "table": "API",
+      "parent": "",
+      "desc": "带有后缀图标的 input",
+      "kit": "InputNumberProps.Suffix"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "输入框大小",
+      "kit": "InputNumberProps.Size"
+    },
+    {
+      "name": "step",
+      "type": "number | string",
+      "default": "1",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "每次改变步数，可以为小数",
+      "kit": "InputNumberProps.Step/StepSet"
+    },
+    {
+      "name": "stringMode",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.13.0",
+      "table": "API",
+      "parent": "",
+      "desc": "字符值模式，开启后支持高精度小数。同时 `onChange` 将返回 string 类型",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "mode",
+      "type": "`'input' | 'spinner'`",
+      "default": "`'input'`",
+      "table": "API",
+      "parent": "",
+      "desc": "展示输入框或拨轮",
+      "kit": "diff:DIFF-008"
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当前值",
+      "kit": "InputNumberProps.Value/ValueSet"
+    },
+    {
+      "name": "variant",
+      "type": "`outlined` | `borderless` | `filled` | `underlined`",
+      "default": "`outlined`",
+      "since": "5.13.0 | `underlined`: 5.24.0",
+      "table": "API",
+      "parent": "",
+      "desc": "形态变体",
+      "kit": "InputNumberProps.Variant/VariantSet"
+    },
+    {
+      "name": "onChange",
+      "type": "function(value: number | string | null)",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "变化回调",
+      "kit": "InputNumberProps.OnChange"
+    },
+    {
+      "name": "onPressEnter",
+      "type": "function(e)",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "按下回车的回调",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "onStep",
+      "type": "(value: number, info: { offset: number, type: 'up' | 'down', emitter: 'handler' | 'keydown' | 'wheel' }) => void",
+      "default": "-",
+      "since": "4.7.0",
+      "table": "API",
+      "parent": "",
+      "desc": "点击上下箭头、键盘、滚轮的回调",
+      "kit": "InputNumberProps.OnStep"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "true",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "是否带边框，请使用 `variant` 替代",
+      "kit": "diff:DIFF-003"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "input",
+    "handler"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "addon",
+      "file": "demo/addon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "borderless-height-debug",
+      "file": "demo/borderless-height-debug.tsx",
+      "debug": true,
+      "has_md": false
+    },
+    {
+      "id": "change-on-wheel",
+      "file": "demo/change-on-wheel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "controls",
+      "file": "demo/controls.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug-token",
+      "file": "demo/debug-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "digit",
+      "file": "demo/digit.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled-hover-debug",
+      "file": "demo/disabled-hover-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "feedback-suffix-debug",
+      "file": "demo/feedback-suffix-debug.tsx",
+      "debug": true,
+      "has_md": false
+    },
+    {
+      "id": "filled-debug",
+      "file": "demo/filled-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "focus",
+      "file": "demo/focus.tsx",
+      "has_md": true
+    },
+    {
+      "id": "formatter",
+      "file": "demo/formatter.tsx",
+      "has_md": true
+    },
+    {
+      "id": "keyboard",
+      "file": "demo/keyboard.tsx",
+      "has_md": true
+    },
+    {
+      "id": "out-of-range",
+      "file": "demo/out-of-range.tsx",
+      "has_md": true
+    },
+    {
+      "id": "presuffix",
+      "file": "demo/presuffix.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "spinner",
+      "file": "demo/spinner.tsx",
+      "has_md": true
+    },
+    {
+      "id": "status",
+      "file": "demo/status.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "variant",
+      "file": "demo/variant.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": ".ant-input-number",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('input-padding-block')]",
+          "value": "unit(paddingBlock)"
+        },
+        {
+          "key": "[varName('input-padding-inline')]",
+          "value": "unit(paddingInline)"
+        },
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "width",
+          "value": "controlWidth"
+        },
+        {
+          "key": "margin",
+          "value": "0"
+        },
+        {
+          "key": "paddingBlock",
+          "value": "0"
+        },
+        {
+          "key": "borderRadius",
+          "value": ""
+        }
+      ],
+      "includes": [
+        "resetComponent(token)",
+        "genBasicInputStyle(token)",
+        "genOutlinedStyle(token, {\n          [`${componentCls}-actions`]: {\n            background: handleBg,\n            [`${componentCls}-action-down`]: {\n              borderBlockStart: borderStyle,\n            },\n          },\n        })",
+        "genFilledStyle(token, {\n          [`${componentCls}-actions`]: {\n            background: filledHandleBg,\n            [`${componentCls}-action-down`]: {\n              borderBlockStart: borderStyle,\n            },\n          },\n          '&:focus-within': {\n            [`${componentCls}-actions`]: {\n              background: handleBg,\n            },\n          },\n        })",
+        "genUnderlinedStyle(token, {\n          [`${componentCls}-actions`]: {\n            background: handleBg,\n            [`${componentCls}-action-down`]: {\n              borderBlockStart: borderStyle,\n            },\n          },\n        })",
+        "genBorderlessStyle(token)"
+      ]
+    },
+    {
+      "selector": ".ant-input-number .ant-input-number-action",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "userSelect",
+          "value": "'none'"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "fontWeight",
+          "value": "'bold'"
+        },
+        {
+          "key": "lineHeight",
+          "value": "0"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${motionDurationMid} linear`"
+        }
+      ],
+      "includes": [
+        "resetIcon()"
+      ]
+    },
+    {
+      "selector": ".ant-input-number .ant-input-number-action.ant-input-number-action-up-disabled, &.ant-input-number-action-down-disabled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        },
+        {
+          "key": "color",
+          "value": "colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number .ant-input-number-action:active:not(.ant-input-number-action-up-disabled):not(.ant-input-number-action-down-disabled)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "handleActiveBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number .ant-input-number-action:hover:not(.ant-input-number-action-up-disabled):not(.ant-input-number-action-down-disabled)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "handleHoverColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number .ant-input-number-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "paddingBlock",
+          "value": "varRef('input-padding-block')"
+        },
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "'transparent'"
+        },
+        {
+          "key": "border",
+          "value": "0"
+        },
+        {
+          "key": "borderRadius",
+          "value": "0"
+        },
+        {
+          "key": "outline",
+          "value": "0"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${motionDurationMid} linear`"
+        },
+        {
+          "key": "appearance",
+          "value": "'textfield'"
+        },
+        {
+          "key": "fontSize",
+          "value": "'inherit'"
+        },
+        {
+          "key": "lineHeight",
+          "value": "'inherit'"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)",
+        "genPlaceholderStyle(token.colorTextPlaceholder)"
+      ]
+    },
+    {
+      "selector": ".ant-input-number .ant-input-number-input[type=\"number\"]::-webkit-inner-spin-button",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "margin",
+          "value": "0"
+        },
+        {
+          "key": "appearance",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number .ant-input-number-input[type=\"number\"]::-webkit-outer-spin-button",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "margin",
+          "value": "0"
+        },
+        {
+          "key": "appearance",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number .ant-input-number-prefix",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineEnd",
+          "value": "inputAffixPadding"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number .ant-input-number-prefix, .ant-input-number-suffix",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flex",
+          "value": "'none'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "alignSelf",
+          "value": "'center'"
+        },
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number .ant-input-number-suffix",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "'100%'"
+        },
+        {
+          "key": "marginInlineStart",
+          "value": "inputAffixPadding"
+        },
+        {
+          "key": "transition",
+          "value": "`margin ${motionDurationMid}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number-addon:has(.ant-input-number-select)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "border",
+          "value": "0"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number-disabled .ant-input-number-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number-lg",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('input-padding-block')]",
+          "value": "unit(paddingBlockLG)"
+        },
+        {
+          "key": "[varName('input-padding-inline')]",
+          "value": "unit(paddingInlineLG)"
+        },
+        {
+          "key": "paddingBlock",
+          "value": "0"
+        },
+        {
+          "key": "fontSize",
+          "value": "inputFontSizeLG"
+        },
+        {
+          "key": "lineHeight",
+          "value": "lineHeightLG"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number-mode-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number-mode-input .ant-input-number-action",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorIcon"
+        },
+        {
+          "key": "height",
+          "value": "'50%'"
+        },
+        {
+          "key": "borderInlineStart",
+          "value": "borderStyle"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number-mode-input .ant-input-number-action:hover:not(.ant-input-number-action-up-disabled):not(.ant-input-number-action-down-disabled)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "`60%`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number-mode-input .ant-input-number-actions",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "insetBlockStart",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "0"
+        },
+        {
+          "key": "width",
+          "value": "token.handleVisibleWidth"
+        },
+        {
+          "key": "opacity",
+          "value": "handleOpacity"
+        },
+        {
+          "key": "height",
+          "value": "'100%'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "0"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'stretch'"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${motionDurationMid}`"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number-mode-input .ant-input-number-actions .ant-input-number-action",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'center'"
+        },
+        {
+          "key": "flex",
+          "value": "'auto'"
+        },
+        {
+          "key": "height",
+          "value": "'40%'"
+        },
+        {
+          "key": "marginInlineEnd",
+          "value": "0"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.handleFontSize"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number-mode-input.ant-input-number-disabled, &.ant-input-number-readonly .ant-input-number-actions",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number-mode-input:hover .ant-input-number-actions, &-focused .ant-input-number-actions",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "token.handleWidth"
+        },
+        {
+          "key": "opacity",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number-rtl .ant-input-number-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number-sm",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('input-padding-block')]",
+          "value": "unit(paddingBlockSM)"
+        },
+        {
+          "key": "[varName('input-padding-inline')]",
+          "value": "unit(paddingInlineSM)"
+        },
+        {
+          "key": "paddingBlock",
+          "value": "0"
+        },
+        {
+          "key": "fontSize",
+          "value": "inputFontSizeSM"
+        },
+        {
+          "key": "borderRadius",
+          "value": "borderRadiusSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number.ant-input-number-borderless",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBlock",
+          "value": "0"
+        },
+        {
+          "key": "[varName('input-padding-block')]",
+          "value": "unit(token.calc(paddingBlock).add(lineWidth).equal())"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number.ant-input-number-borderless.ant-input-number-lg",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBlock",
+          "value": "0"
+        },
+        {
+          "key": "[varName('input-padding-block')]",
+          "value": "unit(token.calc(paddingBlockLG).add(lineWidth).equal())"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number.ant-input-number-borderless.ant-input-number-sm",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBlock",
+          "value": "0"
+        },
+        {
+          "key": "[varName('input-padding-block')]",
+          "value": "unit(token.calc(paddingBlockSM).add(lineWidth).equal())"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number.ant-input-number-mode-spinner",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "0"
+        },
+        {
+          "key": "width",
+          "value": "'auto'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number.ant-input-number-mode-spinner .ant-input-number-action",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'none'"
+        },
+        {
+          "key": "paddingInline",
+          "value": "varRef('input-padding-inline')"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number.ant-input-number-mode-spinner .ant-input-number-action-down",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderInlineEnd",
+          "value": "borderStyle"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number.ant-input-number-mode-spinner .ant-input-number-action-up",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderInlineStart",
+          "value": "borderStyle"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number.ant-input-number-mode-spinner .ant-input-number-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "paddingInline",
+          "value": "varRef('input-padding-inline')"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number.ant-input-number-out-of-range .ant-input-number-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorError"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number:hover .ant-input-number-handler-wrap, &-focused .ant-input-number-handler-wrap",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "token.handleWidth"
+        },
+        {
+          "key": "opacity",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-number:hover:not(.ant-input-number-without-controls) .ant-input-number-suffix",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineEnd",
+          "value": "token.handleWidth"
+        }
+      ]
+    },
+    {
+      "selector": "",
+      "file": "token.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "controlWidth",
+          "value": "90"
+        },
+        {
+          "key": "handleWidth",
+          "value": ""
+        },
+        {
+          "key": "handleFontSize",
+          "value": "token.fontSize / 2"
+        },
+        {
+          "key": "handleVisible",
+          "value": ""
+        },
+        {
+          "key": "handleActiveBg",
+          "value": "token.colorFillAlter"
+        },
+        {
+          "key": "handleBg",
+          "value": "token.colorBgContainer"
+        },
+        {
+          "key": "filledHandleBg",
+          "value": "new FastColor(token.colorFillSecondary)"
+        }
+      ],
+      "includes": [
+        "initComponentToken(token)"
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "controlWidth",
+      "type": "number",
+      "desc": "Width of input",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleWidth",
+      "type": "number",
+      "desc": "Width of control button",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleFontSize",
+      "type": "number",
+      "desc": "Icon size of control button",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleVisible",
+      "type": "'auto' | true",
+      "desc": "Handle visible",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleBg",
+      "type": "string",
+      "desc": "Background color of handle",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleActiveBg",
+      "type": "string",
+      "desc": "Active background color of handle",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleHoverColor",
+      "type": "string",
+      "desc": "Hover color of handle",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleBorderColor",
+      "type": "string",
+      "desc": "Border color of handle",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "filledHandleBg",
+      "type": "string",
+      "desc": "Background color of handle in filled variant",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleOpacity",
+      "type": "number",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleVisibleWidth",
+      "type": "number",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/addon.test.tsx",
+      "title": "disabled status when prefix is active",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/addon.test.tsx",
+      "title": "disabled status when addon is active",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/addon.test.tsx",
+      "title": "disabled status when prefix and addon is active",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.tsx",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should return null when blur a empty input number",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should call onStep when press up or down button",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "renders correctly when controls is boolean",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "renders correctly when controls is {}",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "renders correctly when controls has custom upIcon and downIcon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "renders spinner mode",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support className",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "renders correctly when the controlled mode number is out of range",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Deprecation and usage tips",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/prefix.test.tsx",
+      "title": "should support className when has prefix",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/prefix.test.tsx",
+      "title": "should trigger focus when prefix is clicked",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support classNames and styles",
+      "expects": 12,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should follow root style priority",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/style-class.test.tsx",
+      "title": "should merge classNames and styles correctly",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/style-class.test.tsx",
+      "title": "should work with context classNames and styles",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/style-class.test.tsx",
+      "title": "should support function for styles based on size",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/suffix.test.tsx",
+      "title": "should support suffix prop",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/suffix.test.tsx",
+      "title": "should trigger focus when suffix is clicked",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/suffix.test.tsx",
+      "title": "should not show the control buttons when inputNumber is %s",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "input-number",
+      "assert": "根角色 spinbutton + AriaLabel；disabled 不可编辑"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "Form.Item 联动",
+      "official": "Form 注入",
+      "kit": "无 Form（F5）",
+      "why": "依赖 F5 Form"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "addonBefore/After",
+      "official": "前后置标签",
+      "kit": "deprecated→Space.Compact（F5）",
+      "why": "官方废弃"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/bordered",
+      "official": "语义 class/bordered",
+      "kit": "styles 类型化；classNames C11",
+      "why": "桌面无 CSS class"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "changeOnBlur",
+      "official": "失焦触发 onChange",
+      "kit": "焦点回写挂账",
+      "why": "焦点回写 P1"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "键盘/滚轮",
+      "official": "上下键/滚轮改值",
+      "kit": "键盘/滚轮挂账",
+      "why": "键盘滚轮 P1"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "formatter/parser",
+      "official": "自定义格式化函数",
+      "kit": "内置 precision/separator；函数形态挂账",
+      "why": "函数形态 P1"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "stringMode",
+      "official": "高精度 string 值",
+      "kit": "float64 值",
+      "why": "stringMode P1"
+    },
+    {
+      "id": "DIFF-008",
+      "item": "spinner 拨轮模式",
+      "official": "mode=spinner 拨轮",
+      "kit": "仅 input 模式",
+      "why": "拨轮 P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "size(L/M/S)×variant(outlined/filled/borderless/underlined)×status×focus×disabled×controls×theme(4)",
+    "geometry": {
+      "controlWidth": "90",
+      "handleWidth": "controlHeightSM-lineWidth*2=22",
+      "handleFontSize": "fontSize/2=7",
+      "height": "controlHeight（32/24/40，复用 Input 几何）",
+      "handleBg": "colorBgContainer",
+      "handleActiveBg": "colorFillAlter",
+      "handleHoverColor": "colorPrimary",
+      "handleBorderColor": "colorBorder"
+    },
+    "interactionRules": "步进器上/下点击 stepBy（钳制 [min,max]+precision）；受控只回调；disabled 忽略",
+    "demoCoverage": "basic/size/controls/formatter/precision/status/variant/disabled/prefix/addon 全实现",
+    "fixtures": "inm#0 基本 / inm#1 带步进 / inm#2 size-small / inm#3 size-large / inm#4 precision / inm#5 范围 / inm#6 disabled",
+    "gaps": [
+      "Form.Item(DIFF-001)",
+      "addon(DIFF-002)",
+      "classNames(DIFF-003)",
+      "changeOnBlur(DIFF-004)",
+      "键盘滚轮(DIFF-005)",
+      "formatter函数(DIFF-006)",
+      "stringMode(DIFF-007)",
+      "spinner(DIFF-008)"
+    ],
+    "perf": {
+      "mount_ms": 3.06,
+      "batch_100_ms": 8.13,
+      "steady_state_frames": 0,
+      "note": "headless 实测 2026-11-23"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "步进器",
+        "三种大小",
+        "精度",
+        "范围",
+        "禁用",
+        "功能 API 表"
+      ],
+      "apiRows": 31,
+      "minElements": 7
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "inm",
+                "min": 7
+              }
+            ]
+          },
+          {
+            "name": "G-05 几何泛化（四主题）",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#0.control_width",
+                "expect": 90,
+                "note": "controlWidth 各主题均 90"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "INM-b1 默认",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#0.control_width",
+                "expect": 90
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#0.handle_width",
+                "expect": 22,
+                "note": "controlHeightSM-lineWidth*2"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#0.height",
+                "expect": 32
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#0.handle_bg",
+                "expect": "rgba(255,255,255,1)",
+                "note": "colorBgContainer"
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "inm#0",
+                "max_delta": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "步进器",
+        "cases": [
+          {
+            "name": "INM-s1 步进加",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "inm#1"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "inm#1",
+                  "frac": [
+                    0.95,
+                    0.25
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#1.value",
+                "expect": 11,
+                "note": "默认 10 + step1 上箭头"
+              }
+            ],
+            "theme": "default"
+          }
+        ]
+      },
+      {
+        "name": "三种大小",
+        "cases": [
+          {
+            "name": "INM-z1 三档",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#2.height",
+                "expect": 24,
+                "note": "small"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#3.height",
+                "expect": 40,
+                "note": "large"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "精度",
+        "cases": [
+          {
+            "name": "INM-p1 precision",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#4.precision",
+                "expect": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "范围",
+        "cases": [
+          {
+            "name": "INM-r1 min/max",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#5.min",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#5.max",
+                "expect": 100
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用",
+        "cases": [
+          {
+            "name": "INM-d1 disabled",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#6.disabled",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "Form.Item F5",
+      "addon deprecated",
+      "classNames C11",
+      "changeOnBlur",
+      "键盘滚轮",
+      "formatter函数",
+      "stringMode",
+      "spinner",
+      "style-class/_semantic 工具不入窗"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "icon",
+      "input"
+    ],
+    "kitFiles": [
+      "ui/kit/input_number_props.go",
+      "ui/kit/input_number_theme.go",
+      "ui/kit/input_number_render.go",
+      "ui/kit/input_number_state.go"
+    ],
+    "window": "input-number",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

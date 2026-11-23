@@ -1,0 +1,1730 @@
+{
+  "specVersion": 2,
+  "component": "segmented",
+  "behaviorPrefix": "SEGMENTED",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/segmented/index.zh-CN.md#api",
+      "style": "components/segmented/style/index.ts",
+      "demos": [
+        "basic",
+        "block",
+        "controlled",
+        "custom",
+        "disabled",
+        "dynamic",
+        "shape",
+        "size",
+        "vertical",
+        "with-icon",
+        "icon-only",
+        "with-name",
+        "style-class"
+      ],
+      "semantic": "components/segmented/demo/_semantic.tsx（root/item/label/icon 四节点）",
+      "tests": "components/segmented/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "block",
+      "type": "boolean",
+      "default": "false",
+      "table": "Segmented",
+      "parent": "segmented",
+      "desc": "将宽度调整为父元素宽度的选项",
+      "kit": "SegmentedProps.Block"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Segmented",
+      "parent": "segmented",
+      "desc": "用于自定义 Segmented 组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | number",
+      "default": "`options` 首项的值",
+      "table": "Segmented",
+      "parent": "segmented",
+      "desc": "默认选中的值",
+      "kit": "SegmentedProps.DefaultValue/DefaultSet"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Segmented",
+      "parent": "segmented",
+      "desc": "是否禁用",
+      "kit": "SegmentedProps.Disabled"
+    },
+    {
+      "name": "onChange",
+      "type": "function(value: string | number)",
+      "table": "Segmented",
+      "parent": "segmented",
+      "desc": "选项变化时的回调函数",
+      "kit": "SegmentedProps.OnChange"
+    },
+    {
+      "name": "options",
+      "type": "string\\[] | number\\[] | SegmentedItemType\\[]",
+      "default": "[]",
+      "table": "Segmented",
+      "parent": "segmented",
+      "desc": "数据化配置选项内容",
+      "kit": "SegmentedProps.Options"
+    },
+    {
+      "name": "orientation",
+      "type": "`horizontal` | `vertical`",
+      "default": "`horizontal`",
+      "table": "Segmented",
+      "parent": "segmented",
+      "desc": "排列方向",
+      "kit": "SegmentedProps.Orientation"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "`medium`",
+      "table": "Segmented",
+      "parent": "segmented",
+      "desc": "控件尺寸",
+      "kit": "SegmentedProps.Size"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom) , CSSProperties> | (info: { props }) => Record<[SemanticDOM](#semantic-dom) , CSSProperties>",
+      "default": "-",
+      "table": "Segmented",
+      "parent": "segmented",
+      "desc": "用于自定义 Segmented 组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "SegmentedProps.Styles"
+    },
+    {
+      "name": "vertical",
+      "type": "boolean",
+      "default": "`false`",
+      "since": "5.21.0",
+      "table": "Segmented",
+      "parent": "segmented",
+      "desc": "排列方向，与 `orientation` 同时存在，以 `orientation` 优先",
+      "kit": "SegmentedProps.Vertical"
+    },
+    {
+      "name": "value",
+      "type": "string | number",
+      "table": "Segmented",
+      "parent": "segmented",
+      "desc": "当前选中的值",
+      "kit": "SegmentedProps.Value/ValueSet"
+    },
+    {
+      "name": "shape",
+      "type": "`default` | `round`",
+      "default": "`default`",
+      "since": "5.24.0",
+      "table": "Segmented",
+      "parent": "segmented",
+      "desc": "形状",
+      "kit": "SegmentedProps.Shape"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "since": "5.23.0",
+      "table": "Segmented",
+      "parent": "segmented",
+      "desc": "Segmented 下所有 `input[type=\"radio\"]` 的 `name` 属性。若未设置，则将回退到随机生成的名称",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "SegmentedItemType",
+      "parent": "segmenteditemtype",
+      "desc": "",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "SegmentedItemType",
+      "parent": "segmenteditemtype",
+      "desc": "",
+      "kit": "SegmentedOption.Disabled"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "SegmentedItemType",
+      "parent": "segmenteditemtype",
+      "desc": "",
+      "kit": "SegmentedOption.Icon"
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "SegmentedItemType",
+      "parent": "segmenteditemtype",
+      "desc": "",
+      "kit": "SegmentedOption.Label"
+    },
+    {
+      "name": "tooltip",
+      "type": "string | [TooltipProps](../tooltip/index.zh-CN.md#api)",
+      "default": "-",
+      "table": "SegmentedItemType",
+      "parent": "segmenteditemtype",
+      "desc": "",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "value",
+      "type": "string | number",
+      "default": "-",
+      "table": "SegmentedItemType",
+      "parent": "segmenteditemtype",
+      "desc": "",
+      "kit": "SegmentedOption.Value"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "item",
+    "label",
+    "icon"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "block",
+      "file": "demo/block.tsx",
+      "has_md": true
+    },
+    {
+      "id": "componentToken",
+      "file": "demo/componentToken.tsx",
+      "has_md": true
+    },
+    {
+      "id": "controlled",
+      "file": "demo/controlled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "controlled-two",
+      "file": "demo/controlled-two.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom",
+      "file": "demo/custom.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic",
+      "file": "demo/dynamic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "icon-only",
+      "file": "demo/icon-only.tsx",
+      "has_md": true
+    },
+    {
+      "id": "shape",
+      "file": "demo/shape.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size-consistent",
+      "file": "demo/size-consistent.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "vertical",
+      "file": "demo/vertical.tsx",
+      "has_md": true
+    },
+    {
+      "id": "with-icon",
+      "file": "demo/with-icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "with-name",
+      "file": "demo/with-name.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "token.itemSelectedBg"
+        },
+        {
+          "key": "boxShadow",
+          "value": "token.boxShadowTertiary"
+        },
+        {
+          "key": "trackPadding",
+          "value": "lineWidthBold"
+        },
+        {
+          "key": "trackBg",
+          "value": "colorBgLayout"
+        },
+        {
+          "key": "itemColor",
+          "value": "colorTextLabel"
+        },
+        {
+          "key": "itemHoverColor",
+          "value": "colorText"
+        },
+        {
+          "key": "itemHoverBg",
+          "value": "colorFillSecondary"
+        },
+        {
+          "key": "itemSelectedBg",
+          "value": "colorBgElevated"
+        },
+        {
+          "key": "itemActiveBg",
+          "value": "colorFill"
+        },
+        {
+          "key": "itemSelectedColor",
+          "value": "colorText"
+        }
+      ]
+    },
+    {
+      "selector": "${cls}, ${cls}:hover, ${cls}:focus",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "padding",
+          "value": "token.trackPadding"
+        },
+        {
+          "key": "color",
+          "value": "token.itemColor"
+        },
+        {
+          "key": "background",
+          "value": "token.trackBg"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadius"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${motionDurationMid}`"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)",
+        "genFocusStyle(token)",
+        "getItemDisabledStyle(`&-disabled ${componentCls}-item`, token)",
+        "getItemDisabledStyle(`${componentCls}-item-disabled`, token)"
+      ]
+    },
+    {
+      "selector": ".ant-segmented .ant-segmented-group",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'stretch'"
+        },
+        {
+          "key": "justifyItems",
+          "value": "'flex-start'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'row'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented .ant-segmented-item",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "transition",
+          "value": "`color ${motionDurationMid}`"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusSM"
+        },
+        {
+          "key": "transform",
+          "value": "'translateZ(0)'"
+        },
+        {
+          "key": "&-focused",
+          "value": "genFocusOutline(token)"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented .ant-segmented-item-icon + *",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "token.calc(token.marginSM).div(2).equal()"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented .ant-segmented-item-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "insetBlockStart",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "width",
+          "value": "0"
+        },
+        {
+          "key": "height",
+          "value": "0"
+        },
+        {
+          "key": "opacity",
+          "value": "0"
+        },
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented .ant-segmented-item-label",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minHeight",
+          "value": "labelHeight"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(labelHeight)"
+        },
+        {
+          "key": "padding",
+          "value": "`0 ${unit(token.segmentedPaddingHorizontal)}`"
+        }
+      ],
+      "includes": [
+        "segmentedTextEllipsisCss"
+      ]
+    },
+    {
+      "selector": ".ant-segmented .ant-segmented-item-selected",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.itemSelectedColor"
+        }
+      ],
+      "includes": [
+        "getItemSelectedStyle(token)"
+      ]
+    },
+    {
+      "selector": ".ant-segmented .ant-segmented-item::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        },
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "zIndex",
+          "value": "-1"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "height",
+          "value": "'100%'"
+        },
+        {
+          "key": "top",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "borderRadius",
+          "value": "'inherit'"
+        },
+        {
+          "key": "opacity",
+          "value": "0"
+        },
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        },
+        {
+          "key": "transition",
+          "value": "['opacity', 'background-color']"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled):active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.itemHoverColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled):active::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "1"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.itemActiveBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled):hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.itemHoverColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled):hover::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "1"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.itemHoverBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented .ant-segmented-thumb",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "insetBlockStart",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "width",
+          "value": "0"
+        },
+        {
+          "key": "height",
+          "value": "'100%'"
+        },
+        {
+          "key": "padding",
+          "value": "`${unit(token.paddingXXS)} 0`"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusSM"
+        }
+      ],
+      "includes": [
+        "getItemSelectedStyle(token)"
+      ]
+    },
+    {
+      "selector": ".ant-segmented .ant-segmented-thumb ~ .ant-segmented-item:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled)::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "'transparent'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented .ant-segmented-thumb-motion-appear-active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "willChange",
+          "value": "'transform, width'"
+        },
+        {
+          "key": "transition",
+          "value": "[`transform`, `width`]"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented.ant-segmented-block",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented.ant-segmented-block .ant-segmented-item",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "1"
+        },
+        {
+          "key": "minWidth",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented.ant-segmented-lg",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusLG"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented.ant-segmented-lg .ant-segmented-item, .ant-segmented-thumb",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadius"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented.ant-segmented-lg .ant-segmented-item-label",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minHeight",
+          "value": "labelHeightLG"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(labelHeightLG)"
+        },
+        {
+          "key": "padding",
+          "value": "`0 ${unit(token.segmentedPaddingHorizontal)}`"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSizeLG"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented.ant-segmented-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented.ant-segmented-shape-round",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "9999"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented.ant-segmented-shape-round .ant-segmented-item, .ant-segmented-thumb",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "9999"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented.ant-segmented-sm",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented.ant-segmented-sm .ant-segmented-item, .ant-segmented-thumb",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented.ant-segmented-sm .ant-segmented-item-label",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minHeight",
+          "value": "labelHeightSM"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(labelHeightSM)"
+        },
+        {
+          "key": "padding",
+          "value": "`0 ${unit(token.segmentedPaddingHorizontalSM)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented.ant-segmented-vertical .ant-segmented-group",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-segmented.ant-segmented-vertical .ant-segmented-thumb",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "height",
+          "value": "0"
+        },
+        {
+          "key": "padding",
+          "value": "`0 ${unit(token.paddingXXS)}`"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "itemColor",
+      "type": "string",
+      "desc": "Text color of item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemHoverColor",
+      "type": "string",
+      "desc": "Text color of item when hover",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemHoverBg",
+      "type": "string",
+      "desc": "Background color of item when hover",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemActiveBg",
+      "type": "string",
+      "desc": "Background color of item when active",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemSelectedBg",
+      "type": "string",
+      "desc": "Background color of item when selected",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemSelectedColor",
+      "type": "string",
+      "desc": "Text color of item when selected",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "trackPadding",
+      "type": "string | number",
+      "desc": "Padding of Segmented container",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "trackBg",
+      "type": "string",
+      "desc": "Background of Segmented container",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "segmentedPaddingHorizontal",
+      "type": "number | string",
+      "src": "SegmentedToken"
+    },
+    {
+      "name": "segmentedPaddingHorizontalSM",
+      "type": "number | string",
+      "src": "SegmentedToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render empty segmented",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented ok",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render label with ReactNode",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented with defaultValue",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented with string options",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented with numeric options",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented with mixed options",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented with options: disabled",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented: disabled",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented with className and other html attributes",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented with ref",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented with controlled mode",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented with options null/undefined",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented with thumb",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented with `block`",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented with `size#small`",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render segmented with `size#large`",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render with icons",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "all children should have a name property",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "vertical=true orientation=horizontal, result orientation=horizontal",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "orientation=vertical, result orientation=vertical",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Configuring tooltip in the options should display the corresponding information",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "support function classNames and styles",
+      "expects": 16,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should apply custom styles to segmented",
+      "expects": 8,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should follow root style priority",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "segmented",
+      "assert": "根角色 group + AriaLabel；item 选中态语义；disabled 无交互面；仅图标项有名（value）"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "tooltip 浮层",
+      "official": "option.tooltip 悬停显示 Tooltip",
+      "kit": "只存文案，浮层挂 F4",
+      "why": "依赖 F4 浮层"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "thumb 滑动动效",
+      "official": "thumb transform+width 过渡 motionDurationSlow",
+      "kit": "选中块瞬移（P0 瞬时切皮）",
+      "why": "P0 允许瞬时；动效 P1（segmented.md §6.5）"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames 语义类名",
+      "official": "root/item/label/icon class 钩子",
+      "kit": "styles 类型化已消费；classNames 挂 C11",
+      "why": "桌面无 CSS class 语义（C11）"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "name radio input",
+      "official": "每项 input[type=radio] name 分组",
+      "kit": "Name 存字段无 input（桌面无表单 input）",
+      "why": "桌面无 DOM radio input"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "custom Node label",
+      "official": "label 为 ReactNode（Avatar/多行）",
+      "kit": "Label 文本等价（Icon+文本）",
+      "why": "桌面禁图资产，Node 降为文本+图标名等价"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "selected×hover×active×disabled × size(L/M/S) × shape(default/round) × block × vertical × theme(4)",
+    "geometry": {
+      "trackPadding": "lineWidthBold=2",
+      "labelHeight": "controlHeight-2*trackPadding（28/20/36）",
+      "padH": "controlPaddingHorizontal-lineWidth（11/7）",
+      "fontSize": "14/14/16",
+      "trackRadius": "6/4/8（borderRadius/LG/SM）",
+      "itemRadius": "4/2/6（borderRadiusSM/XS/Radius）",
+      "iconGap": "marginSM/2=6",
+      "outerHeight": "controlHeight（32/24/40）",
+      "round": "shape=round 圆角 9999"
+    },
+    "interactionRules": "OnTapAt 命中点→反查点击项→切换选中；再点已选不反选不回调；disabled 项/整体忽略；受控只回调",
+    "demoCoverage": "basic/block/controlled/custom/disabled/dynamic/shape/size/vertical/with-icon/icon-only/with-name/style-class 全实现",
+    "fixtures": "sg#0 基本 / sg#1 block / sg#2 受控 / sg#3 自定义 / sg#4 整体禁用 / sg#5 单项禁用 / sg#6 动态 / sg#7 胶囊 / sg#8-10 三档 / sg#11 垂直 / sg#12 label+icon / sg#13 icon-only / sg#14 name / sg#15 styles",
+    "gaps": [
+      "tooltip(DIFF-001)",
+      "thumb 滑动(DIFF-002)",
+      "classNames(DIFF-003)",
+      "name radio(DIFF-004)",
+      "custom Node label(DIFF-005)"
+    ],
+    "perf": {
+      "mount_ms": 3.88,
+      "batch_100_ms": 5.32,
+      "batch_100_per_instance_ms": 0.0532,
+      "invalidation_ms": 0.0001,
+      "steady_state_frames": 0,
+      "note": "headless 实测 2026-11-23；mount 全页 3.88ms/批量100 5.32ms/单实例失效重绘≈0（paint-only）"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "Block 分段选择器",
+        "受控模式",
+        "自定义渲染",
+        "不可用",
+        "动态数据",
+        "胶囊形状",
+        "三种大小",
+        "垂直方向",
+        "设置图标",
+        "只设置图标",
+        "配合 name 使用",
+        "自定义语义结构的样式和类",
+        "功能 API 表"
+      ],
+      "apiRows": 19,
+      "minElements": 16
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "sg",
+                "min": 16
+              }
+            ]
+          },
+          {
+            "name": "G-05 几何泛化（四主题）",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#0.track_padding",
+                "expect": 2,
+                "note": "lineWidthBold 各主题均 2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "SG-b1 默认选中首项",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#0.option_count",
+                "expect": 5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#0.selected_index",
+                "expect": 0,
+                "note": "首项 Daily"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#0.value",
+                "expect": "Daily"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#0.track_bg",
+                "expect": "rgba(245,245,245,1)",
+                "note": "colorBgLayout"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#0.selected_bg",
+                "expect": "rgba(255,255,255,1)",
+                "note": "colorBgElevated"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#0.item_color",
+                "expect": "rgba(0,0,0,0.65)",
+                "note": "colorTextLabel=colorTextSecondary"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#0.label_height",
+                "expect": 28,
+                "note": "default controlHeight32-4"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#0.outer_height",
+                "expect": 32
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#0.track_radius",
+                "expect": 6,
+                "note": "default borderRadius6"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#0.item_radius",
+                "expect": 4,
+                "note": "default borderRadiusSM4"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#0.icon_gap",
+                "expect": 6,
+                "note": "marginSM/2 default"
+              }
+            ]
+          },
+          {
+            "name": "B-sg1 点击切换",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "sg#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sg#0",
+                  "frac": [
+                    0.9,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#0.value",
+                "expect": "Yearly",
+                "note": "点最右项"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg.change_count",
+                "expect": 1
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "sg#0",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "scroll",
+                "expect": "restored"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Block 分段选择器",
+        "cases": [
+          {
+            "name": "SG-bl1 block 均分",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#1.block",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#1.option_count",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "受控模式",
+        "cases": [
+          {
+            "name": "SG-c1 受控 value",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#2.value",
+                "expect": "Transit",
+                "note": "受控 value=Transit"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#2.selected_index",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义渲染",
+        "cases": [
+          {
+            "name": "SG-cu1 多行文本",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#3.option_count",
+                "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "不可用",
+        "cases": [
+          {
+            "name": "SG-d1 整体禁用",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#4.disabled",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "SG-d2 单项禁用",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#5.disabled",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#5.option_count",
+                "expect": 5
+              }
+            ]
+          },
+          {
+            "name": "B-sg2 禁用项不切换",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "sg#5"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sg#5",
+                  "frac": [
+                    0.3,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg.change_count",
+                "expect": 1,
+                "note": "整体禁用卡点无效；此处计数维持 B-sg1 的 1"
+              }
+            ],
+            "theme": "default"
+          }
+        ]
+      },
+      {
+        "name": "动态数据",
+        "cases": [
+          {
+            "name": "SG-dy1 初始 3 项",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#6.option_count",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "胶囊形状",
+        "cases": [
+          {
+            "name": "SG-sh1 round 9999",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#7.shape",
+                "expect": "round"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#7.track_radius",
+                "expect": 9999,
+                "note": "胶囊"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "三种大小",
+        "cases": [
+          {
+            "name": "SG-z1 三档高度",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#8.outer_height",
+                "expect": 40,
+                "note": "large"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#9.outer_height",
+                "expect": 32,
+                "note": "medium"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#10.outer_height",
+                "expect": 24,
+                "note": "small"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#8.label_height",
+                "expect": 36
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sg#10.label_height",
+                "expect": 20
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "垂直方向",
+        "cases": [
+          {
+            "name": "SG-v1 vertical",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#11.vertical",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "设置图标",
+        "cases": [
+          {
+            "name": "SG-i1 label+icon",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#12.option_count",
+                "expect": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "只设置图标",
+        "cases": [
+          {
+            "name": "SG-io1 icon-only",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#13.option_count",
+                "expect": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "配合 name 使用",
+        "cases": [
+          {
+            "name": "SG-n1 name 字段",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#14.option_count",
+                "expect": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义语义结构的样式和类",
+        "cases": [
+          {
+            "name": "SG-sc1 styles",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sg#15.option_count",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "tooltip F4 DIFF-001",
+      "thumb 滑动 DIFF-002",
+      "classNames C11 DIFF-003",
+      "name radio DIFF-004",
+      "custom Node label DIFF-005",
+      "style-class/_semantic 工具不入窗"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "icon"
+    ],
+    "kitFiles": [
+      "ui/kit/segmented_props.go",
+      "ui/kit/segmented_theme.go",
+      "ui/kit/segmented_render.go",
+      "ui/kit/segmented_state.go"
+    ],
+    "window": "segmented",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

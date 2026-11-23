@@ -1,0 +1,171 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// input_props.go — Input 配置面（官方 Input / TextArea / Search / Password /
+// OTP / Group 家族）。
+
+// InputSize selects the control-size tier.
+type InputSize string
+
+const (
+	InputSizeLarge  InputSize = "large"
+	InputSizeMedium InputSize = "medium"
+	InputSizeSmall  InputSize = "small"
+)
+
+// InputVariant selects the form variant.
+type InputVariant string
+
+const (
+	InputVariantOutlined   InputVariant = "outlined"
+	InputVariantBorderless InputVariant = "borderless"
+	InputVariantFilled     InputVariant = "filled"
+	InputVariantUnderlined InputVariant = "underlined"
+)
+
+// InputStatus selects the validation status.
+type InputStatus string
+
+const (
+	InputStatusError   InputStatus = "error"
+	InputStatusWarning InputStatus = "warning"
+)
+
+// InputCountConfig is the character-count config (official CountConfig).
+type InputCountConfig struct {
+	Max       int
+	ShowCount bool
+}
+
+// InputStyles is the typed semantic override (官方 InputSemanticType).
+type InputStyles struct {
+	RootBg      *string
+	RootBorder  *string
+	InputColor  *string
+}
+
+// InputProps configures one Input.
+type InputProps struct {
+	Value        string
+	ValueSet     bool
+	DefaultValue string
+	Placeholder  string
+	Size         InputSize
+	Variant      InputVariant
+	VariantSet   bool
+	Status       InputStatus
+	Disabled     bool
+	AllowClear   bool
+	Prefix       string // 前缀图标名（禁图资产：图标名等价）
+	Suffix       string // 后缀图标名
+	ShowCount    bool
+	MaxLength    int
+	Count        *InputCountConfig
+	Width        float64 // 显式宽（0=按内容/默认 200）
+	OnChange     func(string)
+	OnPressEnter func()
+	OnClear      func()
+	OnSuffixTap  func() // 后缀图标点击（Password 显隐切换等）
+	Styles       InputStyles
+	TrackID      string
+}
+
+// DefaultInputProps returns antd 6.5.1 aligned defaults.
+func DefaultInputProps() InputProps {
+	return InputProps{
+		Size:    InputSizeMedium,
+		Variant: InputVariantOutlined,
+		Width:   200,
+	}
+}
+
+// InputResolveVariant returns the effective variant (VariantSet / bordered).
+func InputResolveVariant(p InputProps) InputVariant {
+	if p.VariantSet && p.Variant != "" {
+		return p.Variant
+	}
+	if p.Variant != "" {
+		return p.Variant
+	}
+	return InputVariantOutlined
+}
+
+// InputTextAreaProps configures one Input.TextArea.
+type InputTextAreaProps struct {
+	Value        string
+	ValueSet     bool
+	DefaultValue string
+	Placeholder  string
+	Disabled     bool
+	AutoSize     bool
+	MinRows      int
+	MaxRows      int
+	Rows         int
+	Width        float64
+	Height       float64
+	ShowCount    bool
+	MaxLength    int
+	OnChange     func(string)
+	TrackID      string
+}
+
+// DefaultInputTextAreaProps returns antd defaults.
+func DefaultInputTextAreaProps() InputTextAreaProps {
+	return InputTextAreaProps{Width: 240, Rows: 3, MinRows: 2, MaxRows: 6}
+}
+
+// InputSearchProps configures one Input.Search.
+type InputSearchProps struct {
+	InputProps
+	EnterButton   string // 空=仅图标；非空=按钮文字
+	EnterButtonSet bool
+	Loading       bool
+	OnSearch      func(string)
+}
+
+// InputPasswordProps configures one Input.Password.
+type InputPasswordProps struct {
+	InputProps
+	Visible          bool
+	VisibleSet       bool
+	VisibilityToggle bool
+	OnVisibleChange  func(bool)
+}
+
+// InputOTPProps configures one Input.OTP.
+type InputOTPProps struct {
+	Value        string
+	ValueSet     bool
+	DefaultValue string
+	Length       int
+	Size         InputSize
+	Variant      InputVariant
+	Disabled     bool
+	Mask         bool
+	Separator    string
+	OnChange     func(string)
+	OnInput      func([]string)
+	TrackID      string
+}
+
+// DefaultInputOTPProps returns antd defaults.
+func DefaultInputOTPProps() InputOTPProps {
+	return InputOTPProps{Length: 6, Size: InputSizeMedium, Variant: InputVariantOutlined}
+}
+
+// InputGroupProps configures one Input.Group (legacy; Space.Compact 语义).
+type InputGroupProps struct {
+	Compact bool
+	Size    InputSize
+	Children []Widget
+	TrackID string
+}

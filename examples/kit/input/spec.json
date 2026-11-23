@@ -1,0 +1,3745 @@
+{
+  "specVersion": 2,
+  "component": "input",
+  "behaviorPrefix": "INPUT",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/input/index.zh-CN.md#api",
+      "style": "components/input/style/index.ts",
+      "demos": [
+        "basic",
+        "size",
+        "presuffix",
+        "addon",
+        "allowClear",
+        "search-input",
+        "password-input",
+        "textarea",
+        "otp",
+        "status",
+        "variant",
+        "show-count"
+      ],
+      "semantic": "components/input/demo/_semantic_*.tsx（Input root/prefix/suffix/clear/input/count）",
+      "tests": "components/input/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "addonAfter",
+      "type": "ReactNode",
+      "default": "-",
+      "deprecated": true,
+      "table": "Input",
+      "parent": "input",
+      "desc": "带标签的 input，设置后置标签，请使用 Space.Compact 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "addonBefore",
+      "type": "ReactNode",
+      "default": "-",
+      "deprecated": true,
+      "table": "Input",
+      "parent": "input",
+      "desc": "带标签的 input，设置前置标签，请使用 Space.Compact 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "allowClear",
+      "type": "boolean | { clearIcon: ReactNode, disabled?: boolean }",
+      "default": "-",
+      "since": "disabled: 6.4.0",
+      "table": "Input",
+      "parent": "input",
+      "desc": "可以点击清除图标删除内容",
+      "kit": "InputProps.AllowClear"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "true",
+      "since": "4.5.0",
+      "deprecated": true,
+      "table": "Input",
+      "parent": "input",
+      "desc": "是否有边框, 请使用 `variant` 替换",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-input), string> | (info: { props })=> Record<[SemanticDOM](#semantic-input), string>",
+      "default": "-",
+      "since": "5.4.0",
+      "table": "Input",
+      "parent": "input",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "count",
+      "type": "[CountConfig](#countconfig)",
+      "default": "-",
+      "since": "5.10.0",
+      "table": "Input",
+      "parent": "input",
+      "desc": "字符计数配置",
+      "kit": "InputProps.Count"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "default": "-",
+      "table": "Input",
+      "parent": "input",
+      "desc": "输入框默认内容",
+      "kit": "InputProps.DefaultValue"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "since": "-",
+      "table": "Input",
+      "parent": "input",
+      "desc": "是否禁用状态，默认为 false",
+      "kit": "InputProps.Disabled"
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "default": "-",
+      "table": "Input",
+      "parent": "input",
+      "desc": "输入框的 id",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "maxLength",
+      "type": "number",
+      "default": "-",
+      "table": "Input",
+      "parent": "input",
+      "desc": "最大长度",
+      "kit": "InputProps.MaxLength"
+    },
+    {
+      "name": "prefix",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Input",
+      "parent": "input",
+      "desc": "带有前缀图标的 input",
+      "kit": "InputProps.Prefix"
+    },
+    {
+      "name": "showCount",
+      "type": "boolean | { formatter: (info: { value: string, count: number, maxLength?: number }) => ReactNode }",
+      "default": "false",
+      "since": "4.18.0 info.value: 4.23.0",
+      "table": "Input",
+      "parent": "input",
+      "desc": "是否展示字数",
+      "kit": "InputProps.ShowCount"
+    },
+    {
+      "name": "status",
+      "type": "'error' | 'warning'",
+      "default": "-",
+      "since": "4.19.0",
+      "table": "Input",
+      "parent": "input",
+      "desc": "设置校验状态",
+      "kit": "InputProps.Status"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-input), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-input), CSSProperties>",
+      "default": "-",
+      "since": "5.4.0",
+      "table": "Input",
+      "parent": "input",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "InputProps.Styles"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "-",
+      "table": "Input",
+      "parent": "input",
+      "desc": "控件大小。注：标准表单内的输入框大小限制为 `medium`",
+      "kit": "InputProps.Size"
+    },
+    {
+      "name": "suffix",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Input",
+      "parent": "input",
+      "desc": "带有后缀图标的 input",
+      "kit": "InputProps.Suffix"
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "default": "`text`",
+      "table": "Input",
+      "parent": "input",
+      "desc": "声明 input 类型，同原生 input 标签的 type 属性，见：[MDN](https://developer.mozilla.org/zh-CN/docs/Web/HTML/Element/input#属性)(请直接使用 `Input.TextArea` 代替 `type=\"textarea\"`)",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "default": "-",
+      "table": "Input",
+      "parent": "input",
+      "desc": "输入框内容",
+      "kit": "InputProps.Value/ValueSet"
+    },
+    {
+      "name": "variant",
+      "type": "`outlined` | `borderless` | `filled` | `underlined`",
+      "default": "`outlined`",
+      "since": "5.13.0 | `underlined`: 5.24.0",
+      "table": "Input",
+      "parent": "input",
+      "desc": "形态变体",
+      "kit": "InputProps.Variant/VariantSet"
+    },
+    {
+      "name": "onChange",
+      "type": "function(e)",
+      "default": "-",
+      "table": "Input",
+      "parent": "input",
+      "desc": "输入框内容变化时的回调",
+      "kit": "InputProps.OnChange"
+    },
+    {
+      "name": "onPressEnter",
+      "type": "function(e)",
+      "default": "-",
+      "table": "Input",
+      "parent": "input",
+      "desc": "按下回车的回调",
+      "kit": "InputProps.OnPressEnter"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void",
+      "default": "-",
+      "since": "5.20.0",
+      "table": "Input",
+      "parent": "input",
+      "desc": "按下清除按钮的回调",
+      "kit": "InputProps.OnClear"
+    },
+    {
+      "name": "autoSize",
+      "type": "boolean | object",
+      "default": "false",
+      "table": "Input.TextArea",
+      "parent": "input.textarea",
+      "desc": "自适应内容高度，可设置为 true | false 或对象：{ minRows: 2, maxRows: 6 }",
+      "kit": "InputTextAreaProps.AutoSize/MinRows/MaxRows"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-textarea), string> | (info: { props })=> Record<[SemanticDOM](#semantic-textarea), string>",
+      "default": "-",
+      "since": "5.4.0",
+      "table": "Input.TextArea",
+      "parent": "input.textarea",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-textarea) , CSSProperties> | (info: { props }) => Record<[SemanticDOM](#semantic-textarea) , CSSProperties>",
+      "default": "-",
+      "since": "5.4.0",
+      "table": "Input.TextArea",
+      "parent": "input.textarea",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-search), string> | (info: { props })=> Record<[SemanticDOM](#semantic-search), string>",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Input.Search",
+      "parent": "input.search",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "enterButton",
+      "type": "ReactNode",
+      "default": "false",
+      "table": "Input.Search",
+      "parent": "input.search",
+      "desc": "是否有确认按钮，可设为按钮文字。该属性会与 `addonAfter` 冲突。",
+      "kit": "InputSearchProps.EnterButton/EnterButtonSet"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "table": "Input.Search",
+      "parent": "input.search",
+      "desc": "搜索 loading",
+      "kit": "InputSearchProps.Loading"
+    },
+    {
+      "name": "onSearch",
+      "type": "function(value, event, { source: \"input\" | \"clear\" })",
+      "default": "-",
+      "table": "Input.Search",
+      "parent": "input.search",
+      "desc": "点击搜索图标、清除图标，或按下回车键时的回调",
+      "kit": "InputSearchProps.OnSearch"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-search) , CSSProperties> | (info: { props }) => Record<[SemanticDOM](#semantic-search) , CSSProperties>",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Input.Search",
+      "parent": "input.search",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "searchIcon",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "6.4.0",
+      "table": "Input.Search",
+      "parent": "input.search",
+      "desc": "自定义搜索图标",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-password), string>",
+      "default": "-",
+      "since": "5.4.0",
+      "table": "Input.Password",
+      "parent": "input.password",
+      "desc": "语义化结构 class",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "iconRender",
+      "type": "(visible) => ReactNode",
+      "default": "(visible) => (visible ? &lt;EyeOutlined /> : &lt;EyeInvisibleOutlined />)",
+      "since": "4.3.0",
+      "table": "Input.Password",
+      "parent": "input.password",
+      "desc": "自定义切换按钮",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-password), CSSProperties>",
+      "default": "-",
+      "since": "5.4.0",
+      "table": "Input.Password",
+      "parent": "input.password",
+      "desc": "语义化结构 style",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "visibilityToggle",
+      "type": "boolean | [VisibilityToggle](#visibilitytoggle)",
+      "default": "true",
+      "table": "Input.Password",
+      "parent": "input.password",
+      "desc": "是否显示切换按钮或者控制密码显隐",
+      "kit": "InputPasswordProps.VisibilityToggle/Visible/VisibleSet"
+    },
+    {
+      "name": "autoComplete",
+      "type": "string",
+      "default": "-",
+      "since": "6.3.0",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "输入元素的 autocomplete 属性，例如 `one-time-code` 可用于 OTP 自动填充",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-otp), string> | (info: { props })=> Record<[SemanticDOM](#semantic-otp), string>",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "default": "-",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "默认值",
+      "kit": "InputOTPProps.DefaultValue"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "是否禁用",
+      "kit": "InputOTPProps.Disabled"
+    },
+    {
+      "name": "formatter",
+      "type": "(value: string) => string",
+      "default": "-",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "格式化展示，留空字段会被 ` ` 填充",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "separator",
+      "type": "ReactNode |((i: number) => ReactNode)",
+      "default": "-",
+      "since": "5.24.0",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "分隔符，在指定索引的输入框后渲染分隔符",
+      "kit": "InputOTPProps.Separator"
+    },
+    {
+      "name": "mask",
+      "type": "boolean | string",
+      "default": "`false`",
+      "since": "`5.17.0`",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "自定义展示，和 `formatter` 的区别是不会修改原始值",
+      "kit": "InputOTPProps.Mask"
+    },
+    {
+      "name": "length",
+      "type": "number",
+      "default": "6",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "输入元素数量",
+      "kit": "InputOTPProps.Length"
+    },
+    {
+      "name": "status",
+      "type": "'error' | 'warning'",
+      "default": "-",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "设置校验状态",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-otp) , CSSProperties> | (info: { props }) => Record<[SemanticDOM](#semantic-otp) , CSSProperties>",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "size",
+      "type": "`small` | `medium` | `large`",
+      "default": "`medium`",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "输入框大小",
+      "kit": "InputOTPProps.Size"
+    },
+    {
+      "name": "variant",
+      "type": "`outlined` | `borderless` | `filled` | `underlined`",
+      "default": "`outlined`",
+      "since": "`underlined`: 5.24.0",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "形态变体",
+      "kit": "InputOTPProps.Variant"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "default": "-",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "输入框内容",
+      "kit": "InputOTPProps.Value/ValueSet"
+    },
+    {
+      "name": "onChange",
+      "type": "(value: string) => void",
+      "default": "-",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "当输入框内容全部填充时触发回调",
+      "kit": "InputOTPProps.OnChange"
+    },
+    {
+      "name": "onInput",
+      "type": "(value: string[]) => void",
+      "default": "-",
+      "since": "`5.22.0`",
+      "table": "Input.OTP",
+      "parent": "input.otp",
+      "desc": "输入值变化时触发的回调",
+      "kit": "InputOTPProps.OnInput"
+    },
+    {
+      "name": "tabIndex",
+      "type": "number",
+      "default": "0",
+      "since": "6.5.0",
+      "table": "VisibilityToggle",
+      "parent": "visibilitytoggle",
+      "desc": "设置切换按钮的 `tabIndex`",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "visible",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.24",
+      "table": "VisibilityToggle",
+      "parent": "visibilitytoggle",
+      "desc": "用于手动控制密码显隐",
+      "kit": "InputPasswordProps.Visible/VisibleSet"
+    },
+    {
+      "name": "onVisibleChange",
+      "type": "(visible) => void",
+      "default": "-",
+      "since": "4.24",
+      "table": "VisibilityToggle",
+      "parent": "visibilitytoggle",
+      "desc": "显隐密码的回调",
+      "kit": "InputPasswordProps.OnVisibleChange"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "prefix",
+    "suffix",
+    "clear",
+    "input",
+    "count"
+  ],
+  "demos": [
+    {
+      "id": "_semantic_input",
+      "file": "demo/_semantic_input.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "_semantic_otp",
+      "file": "demo/_semantic_otp.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "_semantic_password",
+      "file": "demo/_semantic_password.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "_semantic_search",
+      "file": "demo/_semantic_search.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "_semantic_textarea",
+      "file": "demo/_semantic_textarea.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "addon",
+      "file": "demo/addon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "advance-count",
+      "file": "demo/advance-count.tsx",
+      "has_md": true
+    },
+    {
+      "id": "align",
+      "file": "demo/align.tsx",
+      "has_md": true
+    },
+    {
+      "id": "allowClear",
+      "file": "demo/allowClear.tsx",
+      "has_md": true
+    },
+    {
+      "id": "autosize-textarea",
+      "file": "demo/autosize-textarea.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "borderless-debug",
+      "file": "demo/borderless-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "compact-style",
+      "file": "demo/compact-style.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug-addon",
+      "file": "demo/debug-addon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "filled-debug",
+      "file": "demo/filled-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "focus",
+      "file": "demo/focus.tsx",
+      "has_md": true
+    },
+    {
+      "id": "group",
+      "file": "demo/group.tsx",
+      "has_md": true
+    },
+    {
+      "id": "otp",
+      "file": "demo/otp.tsx",
+      "has_md": true
+    },
+    {
+      "id": "password-input",
+      "file": "demo/password-input.tsx",
+      "has_md": true
+    },
+    {
+      "id": "presuffix",
+      "file": "demo/presuffix.tsx",
+      "has_md": true
+    },
+    {
+      "id": "search-input",
+      "file": "demo/search-input.tsx",
+      "has_md": true
+    },
+    {
+      "id": "search-input-loading",
+      "file": "demo/search-input-loading.tsx",
+      "has_md": true
+    },
+    {
+      "id": "show-count",
+      "file": "demo/show-count.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "status",
+      "file": "demo/status.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "textarea",
+      "file": "demo/textarea.tsx",
+      "has_md": true
+    },
+    {
+      "id": "textarea-resize",
+      "file": "demo/textarea-resize.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tooltip",
+      "file": "demo/tooltip.tsx",
+      "has_md": true
+    },
+    {
+      "id": "variant",
+      "file": "demo/variant.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(paddingBlockLG)} ${unit(paddingInlineLG)}`"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.inputFontSizeLG"
+        },
+        {
+          "key": "lineHeight",
+          "value": "lineHeightLG"
+        },
+        {
+          "key": "borderRadius",
+          "value": "borderRadiusLG"
+        },
+        {
+          "key": "focus",
+          "value": "true"
+        },
+        {
+          "key": "focusElCls",
+          "value": "`${inputToken.componentCls}-affix-wrapper-focused`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "resetComponent(token)",
+        "genBasicInputStyle(token)",
+        "genOutlinedStyle(token)",
+        "genFilledStyle(token)",
+        "genBorderlessStyle(token)",
+        "genUnderlinedStyle(token)"
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        }
+      ],
+      "includes": [
+        "genBasicInputStyle(token)",
+        "genAllowClearStyle(token)"
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper .ant-input-password-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "color",
+          "value": "colorIcon"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper .ant-input-password-icon:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorIconHover"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper .ant-input-prefix",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flex",
+          "value": "'none'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "marginInlineEnd",
+          "value": "inputAffixPadding"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper .ant-input-prefix > *:not(:last-child)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineEnd",
+          "value": "token.paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper .ant-input-show-count-has-suffix",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineEnd",
+          "value": "token.paddingXXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper .ant-input-show-count-suffix",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextDescription"
+        },
+        {
+          "key": "direction",
+          "value": "'ltr'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper .ant-input-suffix",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flex",
+          "value": "'none'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "marginInlineStart",
+          "value": "inputAffixPadding"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper .ant-input-suffix > *:not(:last-child)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineEnd",
+          "value": "token.paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper > input.ant-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper > input.ant-input, > textarea.ant-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fontSize",
+          "value": "'inherit'"
+        },
+        {
+          "key": "border",
+          "value": "'none'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "0"
+        },
+        {
+          "key": "outline",
+          "value": "'none'"
+        },
+        {
+          "key": "background",
+          "value": "'transparent'"
+        },
+        {
+          "key": "color",
+          "value": "'inherit'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper > input.ant-input, > textarea.ant-input::-ms-reveal",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper > input.ant-input, > textarea.ant-input:focus",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "boxShadow",
+          "value": "'none !important'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper-disabled .ant-input-password-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorIcon"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper-disabled .ant-input-password-icon:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorIcon"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper-focused",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "zIndex",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "width",
+          "value": "0"
+        },
+        {
+          "key": "visibility",
+          "value": "'hidden'"
+        },
+        {
+          "key": "content",
+          "value": "'\"\\\\a0\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-affix-wrapper:focus",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "zIndex",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-clear-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "margin",
+          "value": "0"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        },
+        {
+          "key": "lineHeight",
+          "value": "0"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextQuaternary"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSizeIcon"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "-1"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "transition",
+          "value": "`color ${token.motionDurationSlow}`"
+        },
+        {
+          "key": "border",
+          "value": "'none'"
+        },
+        {
+          "key": "outline",
+          "value": "'none'"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "'transparent'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-clear-icon-has-suffix",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "margin",
+          "value": "`0 ${unit(token.inputAffixPadding)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-clear-icon-hidden",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "visibility",
+          "value": "'hidden'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-clear-icon:active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorText"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-clear-icon:focus-visible",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorIcon"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusSM"
+        }
+      ],
+      "includes": [
+        "genFocusOutline(token)"
+      ]
+    },
+    {
+      "selector": ".ant-input-clear-icon:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorIcon"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-group-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-group-wrapper",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'top'"
+        }
+      ],
+      "includes": [
+        "genOutlinedGroupStyle(token)",
+        "genFilledGroupStyle(token)"
+      ]
+    },
+    {
+      "selector": ".ant-input-group-wrapper-lg .ant-input-group-addon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "borderRadiusLG"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.inputFontSizeLG"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-group-wrapper-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-group-wrapper-sm .ant-input-group-addon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "borderRadiusSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-group-wrapper:not(.ant-input-compact-first-item).ant-input-compact-item .ant-input-affix-wrapper",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartStartRadius",
+          "value": "0"
+        },
+        {
+          "key": "borderEndStartRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-group-wrapper:not(.ant-input-compact-first-item).ant-input-compact-last-item .ant-input, .ant-input-group-addon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartStartRadius",
+          "value": "0"
+        },
+        {
+          "key": "borderEndStartRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-group-wrapper:not(.ant-input-compact-first-item):not(.ant-input-compact-last-item).ant-input-compact-item .ant-input, .ant-input-group-addon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-group-wrapper:not(.ant-input-compact-last-item).ant-input-compact-first-item .ant-input, .ant-input-group-addon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartEndRadius",
+          "value": "0"
+        },
+        {
+          "key": "borderEndEndRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-group-wrapper:not(.ant-input-compact-last-item).ant-input-compact-item .ant-input-affix-wrapper",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartEndRadius",
+          "value": "0"
+        },
+        {
+          "key": "borderEndEndRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-out-of-range, & input, & textarea, .ant-input-show-count-suffix, .ant-input-data-count",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorError"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-underlined",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input[type=\"color\"]",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "token.controlHeight"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input[type=\"color\"].ant-input-lg",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "token.controlHeightLG"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input[type=\"color\"].ant-input-sm",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "controlHeightSM"
+        },
+        {
+          "key": "paddingTop",
+          "value": "colorSmallPadding"
+        },
+        {
+          "key": "paddingBottom",
+          "value": "colorSmallPadding"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input[type=\"search\"]::-webkit-search-cancel-button",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "appearance",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input[type=\"search\"]::-webkit-search-decoration",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "appearance",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-group",
+      "file": "index.ts",
+      "line": 3,
+      "css": [],
+      "includes": [
+        "resetComponent(token)",
+        "genInputGroupStyle(token)"
+      ]
+    },
+    {
+      "selector": ".ant-input",
+      "file": "otp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "flexWrap",
+          "value": "'nowrap'"
+        },
+        {
+          "key": "columnGap",
+          "value": "paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input .ant-input-input",
+      "file": "otp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "paddingInline",
+          "value": "token.paddingXXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input .ant-input-input-wrapper",
+      "file": "otp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input .ant-input-input-wrapper .ant-input-mask-icon",
+      "file": "otp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "zIndex",
+          "value": "'1'"
+        },
+        {
+          "key": "top",
+          "value": "'50%'"
+        },
+        {
+          "key": "right",
+          "value": "'50%'"
+        },
+        {
+          "key": "transform",
+          "value": "'translate(50%, -50%)'"
+        },
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input .ant-input-input-wrapper .ant-input-mask-input",
+      "file": "otp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "'transparent'"
+        },
+        {
+          "key": "caretColor",
+          "value": "token.colorText"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input .ant-input-input-wrapper .ant-input-mask-input::selection",
+      "file": "otp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "'transparent'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input .ant-input-input-wrapper .ant-input-mask-input[type=number]",
+      "file": "otp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "-moz-appearance",
+          "value": "'textfield'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input .ant-input-input-wrapper .ant-input-mask-input[type=number]::-webkit-inner-spin-button",
+      "file": "otp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "-webkit-appearance",
+          "value": "'none'"
+        },
+        {
+          "key": "margin",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-rtl",
+      "file": "otp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input.ant-input-lg .ant-input-input",
+      "file": "otp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingInline",
+          "value": "token.paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input.ant-input-sm .ant-input-input",
+      "file": "otp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingInline",
+          "value": "token.calc(token.paddingXXS).div(2).equal()"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input",
+      "file": "search.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('btn-height')]",
+          "value": "unit(token.controlHeight)"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input .ant-input-btn",
+      "file": "search.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "varRef('btn-height')"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input .ant-input-btn-filled",
+      "file": "search.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "token.colorFillTertiary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input .ant-input-btn-filled:not(:disabled):active",
+      "file": "search.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "token.colorFill"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input .ant-input-btn-filled:not(:disabled):hover",
+      "file": "search.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "token.colorFillSecondary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input .ant-input-btn.ant-input-btn-icon-only",
+      "file": "search.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "varRef('btn-height')"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input .ant-input-btn:focus-visible",
+      "file": "search.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "zIndex",
+          "value": "5"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input.ant-input-large",
+      "file": "search.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('btn-height')]",
+          "value": "unit(token.controlHeightLG)"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input.ant-input-small",
+      "file": "search.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('btn-height')]",
+          "value": "unit(token.controlHeightSM)"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input.ant-input-small .ant-input-btn",
+      "file": "search.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minHeight",
+          "value": "smallButtonHeight"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input.ant-input-small .ant-input-btn${token.antCls}-btn-icon-only",
+      "file": "search.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minWidth",
+          "value": "smallButtonHeight"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-textarea",
+      "file": "textarea.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-textarea \n        &-allow-clear > .ant-input,\n        &-affix-wrapper.ant-input-textarea-has-feedback .ant-input\n      ",
+      "file": "textarea.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingInlineEnd",
+          "value": "paddingLG"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-textarea-affix-wrapper-resize-dirty",
+      "file": "textarea.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'auto'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-textarea-affix-wrapper.ant-input-affix-wrapper",
+      "file": "textarea.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-textarea-affix-wrapper.ant-input-affix-wrapper .ant-input-suffix",
+      "file": "textarea.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "margin",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-textarea-affix-wrapper.ant-input-affix-wrapper .ant-input-suffix .ant-input-clear-icon",
+      "file": "textarea.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "token.paddingInline"
+        },
+        {
+          "key": "insetBlockStart",
+          "value": "token.paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-textarea-affix-wrapper.ant-input-affix-wrapper .ant-input-suffix .ant-input-textarea-suffix",
+      "file": "textarea.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "token.paddingInline"
+        },
+        {
+          "key": "bottom",
+          "value": "0"
+        },
+        {
+          "key": "zIndex",
+          "value": "1"
+        },
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "margin",
+          "value": "'auto'"
+        },
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-textarea-affix-wrapper.ant-input-affix-wrapper .ant-input-suffix > *:not(:last-child)",
+      "file": "textarea.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInline",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-textarea-affix-wrapper.ant-input-affix-wrapper > textarea.ant-input",
+      "file": "textarea.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fontSize",
+          "value": "'inherit'"
+        },
+        {
+          "key": "border",
+          "value": "'none'"
+        },
+        {
+          "key": "outline",
+          "value": "'none'"
+        },
+        {
+          "key": "background",
+          "value": "'transparent'"
+        },
+        {
+          "key": "minHeight",
+          "value": "token"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-textarea-affix-wrapper.ant-input-affix-wrapper-rtl .ant-input-suffix .ant-input-data-count",
+      "file": "textarea.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'ltr'"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-textarea-affix-wrapper.ant-input-affix-wrapper-sm .ant-input-suffix .ant-input-clear-icon",
+      "file": "textarea.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineEnd",
+          "value": "token.paddingInlineSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-input-textarea-show-count .ant-input-data-count",
+      "file": "textarea.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "bottom",
+          "value": "token.calc(token.fontSize).mul(token.lineHeight).mul(-1).equal()"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "0"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDescription"
+        },
+        {
+          "key": "whiteSpace",
+          "value": "'nowrap'"
+        },
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": "textarea.ant-input",
+      "file": "textarea.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "maxWidth",
+          "value": "'100%'"
+        },
+        {
+          "key": "height",
+          "value": "'auto'"
+        },
+        {
+          "key": "minHeight",
+          "value": "token.controlHeight"
+        },
+        {
+          "key": "lineHeight",
+          "value": "token.lineHeight"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'bottom'"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${token.motionDurationSlow}`"
+        },
+        {
+          "key": "resize",
+          "value": "'vertical'"
+        }
+      ]
+    },
+    {
+      "selector": "textarea.ant-input.ant-input-mouse-active",
+      "file": "textarea.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transition",
+          "value": "`all ${token.motionDurationSlow}, height 0s, width 0s`"
+        }
+      ]
+    },
+    {
+      "selector": "",
+      "file": "token.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBlock",
+          "value": "Math.max(paddingBlock, 0)"
+        },
+        {
+          "key": "paddingBlockSM",
+          "value": "Math.max(paddingBlockSM, 0)"
+        },
+        {
+          "key": "paddingBlockLG",
+          "value": "Math.max(paddingBlockLG, 0)"
+        },
+        {
+          "key": "paddingInline",
+          "value": "paddingSM - lineWidth"
+        },
+        {
+          "key": "paddingInlineSM",
+          "value": "controlPaddingHorizontalSM - lineWidth"
+        },
+        {
+          "key": "paddingInlineLG",
+          "value": "controlPaddingHorizontal - lineWidth"
+        },
+        {
+          "key": "addonBg",
+          "value": "colorFillAlter"
+        },
+        {
+          "key": "activeBorderColor",
+          "value": "colorPrimary"
+        },
+        {
+          "key": "hoverBorderColor",
+          "value": "colorPrimaryHover"
+        },
+        {
+          "key": "activeShadow",
+          "value": "`0 0 0 ${controlOutlineWidth}px ${controlOutline}`"
+        },
+        {
+          "key": "errorActiveShadow",
+          "value": "`0 0 0 ${controlOutlineWidth}px ${colorErrorOutline}`"
+        },
+        {
+          "key": "warningActiveShadow",
+          "value": "`0 0 0 ${controlOutlineWidth}px ${colorWarningOutline}`"
+        },
+        {
+          "key": "hoverBg",
+          "value": "colorBgContainer"
+        },
+        {
+          "key": "activeBg",
+          "value": "colorBgContainer"
+        },
+        {
+          "key": "inputFontSize",
+          "value": "mergedFontSize"
+        },
+        {
+          "key": "inputFontSizeLG",
+          "value": "mergedFontSizeLG"
+        },
+        {
+          "key": "inputFontSizeSM",
+          "value": "mergedFontSizeSM"
+        }
+      ]
+    },
+    {
+      "selector": "-borderless",
+      "file": "variants.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "'transparent'"
+        },
+        {
+          "key": "border",
+          "value": "'none'"
+        },
+        {
+          "key": "paddingBlock",
+          "value": "token.calc(token.paddingBlock).add(token.lineWidth).equal()"
+        },
+        {
+          "key": "[borderlessFocusVisibleSelector]",
+          "value": "genBorderlessFocusVisibleStyle(\n        token,\n        token.activeBorderColor,\n      )"
+        },
+        {
+          "key": "[`&${componentCls}-status-error`]",
+          "value": "genBorderlessStatusStyle(token, {\n        color: token.colorError,\n        affixColor: token.colorErrorAffix,\n      })"
+        },
+        {
+          "key": "[`&${componentCls}-status-warning`]",
+          "value": "genBorderlessStatusStyle(token, {\n        color: token.colorWarning,\n        affixColor: token.colorWarningAffix,\n      })"
+        }
+      ],
+      "includes": [
+        "extraStyles"
+      ]
+    },
+    {
+      "selector": "-borderless.ant-input-disabled, &[disabled]",
+      "file": "variants.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": "-borderless.ant-input-lg, &.ant-input-affix-wrapper-lg",
+      "file": "variants.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBlock",
+          "value": "token.calc(token.paddingBlockLG).add(token.lineWidth).equal()"
+        }
+      ]
+    },
+    {
+      "selector": "-borderless.ant-input-sm, &.ant-input-affix-wrapper-sm",
+      "file": "variants.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBlock",
+          "value": "token.calc(token.paddingBlockSM).add(token.lineWidth).equal()"
+        }
+      ]
+    },
+    {
+      "selector": "-borderless:focus",
+      "file": "variants.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "outline",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": "-borderless:focus-within",
+      "file": "variants.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "outline",
+          "value": "'none'"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "paddingInline",
+      "type": "number",
+      "desc": "Horizontal padding of input",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "paddingInlineSM",
+      "type": "number",
+      "desc": "Horizontal padding of small input",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "paddingInlineLG",
+      "type": "number",
+      "desc": "Horizontal padding of large input",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "paddingBlock",
+      "type": "number",
+      "desc": "Vertical padding of input",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "paddingBlockSM",
+      "type": "number",
+      "desc": "Vertical padding of small input",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "paddingBlockLG",
+      "type": "number",
+      "desc": "Vertical padding of large input",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "addonBg",
+      "type": "string",
+      "desc": "Background color of addon",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "hoverBorderColor",
+      "type": "string",
+      "desc": "Hover border color",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "activeBorderColor",
+      "type": "string",
+      "desc": "Active border color",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "activeShadow",
+      "type": "string",
+      "desc": "Box-shadow when active",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "errorActiveShadow",
+      "type": "string",
+      "desc": "Box-shadow when active in error status",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "warningActiveShadow",
+      "type": "string",
+      "desc": "Box-shadow when active in warning status",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "hoverBg",
+      "type": "string",
+      "desc": "Background color when the input box hovers",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "activeBg",
+      "type": "string",
+      "desc": "Background color when the input box is activated",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "inputFontSize",
+      "type": "number",
+      "desc": "Font size",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "inputFontSizeLG",
+      "type": "number",
+      "desc": "Font size of large",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "inputFontSizeSM",
+      "type": "number",
+      "desc": "Font size of small",
+      "src": "SharedComponentToken"
+    },
+    {
+      "name": "inputAffixPadding",
+      "type": "number",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should get input element from ref",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should support size",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should change type when click",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "visibilityToggle should work",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should support tabIndex in visibilityToggle",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should not toggle visibility when disabled prop is true",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should toggle visibility on keyboard actions",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should keep focus state",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should not show value attribute in input element",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should not show value attribute in input element after blur it",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "could be unmount without errors",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should not contain value attribute in input element with defaultValue",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should not show value attribute in input element after toggle visibility",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should control password visible",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should call onPasswordVisibleChange when visible is changed",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should support suffix",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should support custom icon by suffix",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should support iconRender prop",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should support iconRender prop in config provider",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Password.test.tsx",
+      "title": "should prefer iconRender prop over config provider",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should support custom button",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should support custom Button",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should preserve custom Button className",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should support enterButton null",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should support ReactNode suffix without error",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should disable enter button when disabled prop is true",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should disable custom Button when disabled prop is true",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should disable custom native button when disabled prop is true",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should preserve disabled context for custom Button",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should disable custom native button with disabled context",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should set custom Button to loading when loading prop is true",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should disable custom native button when loading prop is true",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should disable search icon when disabled prop is true",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should trigger onSearch when click search icon",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should trigger onSearch when click search button",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should trigger onSearch when click search button with text",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should trigger onSearch when click search button with customize button",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should trigger onSearch when click search button of native",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should trigger onSearch when press enter",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should not trigger onSearch when press enter using chinese inputting method",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should support addonAfter",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should trigger onSearch when click clear icon",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should support loading",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should not trigger onSearch when press enter while loading",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should support addonAfter and suffix for loading",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should support invalid suffix",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should support invalid addonAfter",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should prevent search button mousedown event",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "not crash when use function ref",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "Search with allowClear should have one className only",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should trigger onPressEnter when press enter",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "support function classNames and styles",
+      "expects": 30,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should support custom searchIcon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should support ConfigProvider searchIcon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should prefer prop searchIcon over ConfigProvider searchIcon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/Search.test.tsx",
+      "title": "should support ConfigProvider className and style",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.tsx",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/focus.test.tsx",
+      "title": "start",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/focus.test.tsx",
+      "title": "end",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/focus.test.tsx",
+      "title": "all",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/focus.test.tsx",
+      "title": "disabled should reset focus",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support maxLength",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "select()",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support size",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support size in form",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "not trigger",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "trigger warning",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "click outside should also get focus",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "not get focus if out of component",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "set mouse cursor position",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "warning for Input.Group",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support className when has suffix",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support className when has prefix",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support hidden when has prefix or suffix",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should apply colorText token to filled variant without affix",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support colorErrorAffix token for error status affix",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support colorWarningAffix token for warning status affix",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support hidden when has prefix or suffix or showCount or allowClear or addonBefore or addonAfter",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should be reset when wrapped in form.getFieldDecorator without initialValue",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "maxLength",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "control exceed maxLength",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "count formatter",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "count",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support allowClear.disabled",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should change type when click",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not show icon if value is undefined, null or empty string",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not show icon if defaultValue is undefined, null or empty string",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should trigger event correctly",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should trigger event correctly on controlled mode",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should focus input after clear",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not support allowClear when it is ${prop}",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support className",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not lost focus when clear input",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should correctly when useState",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "not crash when value is number",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should display boolean value as string",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support custom clearIcon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "semantic dom snapshot",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "background should not be transparent",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "legacy bordered should work",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "legacy addon should work",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "InputProps type should support data-* attributes",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "triggerFocus correctly run when element is null",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "paste to fill all",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "fill step by step",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "backspace to delete",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "controlled",
+      "expects": 5,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "focus to selection",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "arrow key to switch",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "should not switch to next input when value is empty",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "fill last cell",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "formatter",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "support mask prop",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "should throw Error when mask.length > 1",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "should not throw Error when mask.length <= 1",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "support type",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "support autoComplete",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "should call onInput with a string array when input changes",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "disabled ctrl + z",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "renders separator between input fields",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "renders separator when separator is a string",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "renders separator when separator is a element",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/otp.test.tsx",
+      "title": "support function classNames and styles",
+      "expects": 12,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "input should support classNames and styles",
+      "expects": 12,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "textarea should support classNames and styles",
+      "expects": 8,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "search should support classNames and styles",
+      "expects": 18,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "password should support classNames and styles",
+      "expects": 12,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "otp should support classNames and styles",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should apply dynamic classNames and styles from props function",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "input should follow root style priority",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "textarea should follow root style priority",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "otp should follow root style priority",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should auto calculate height according to content length",
+      "expects": 5,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should support onPressEnter and onKeyDown",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should support disabled",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should support maxLength",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "maxLength should not block control",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should exceed maxLength when use IME",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "handleKeyDown",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should trigger onResize",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should disabled trigger onResize",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should works same as Input",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "maxLength",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "control exceed maxLength",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "className & style patch to outer",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "count formatter",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should support size",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "set mouse cursor position",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "support function classNames and styles",
+      "expects": 12,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should support allowClear.disabled",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should change type when click",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should not show icon if value is undefined, null or empty string",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should not show icon if defaultValue is undefined, null or empty string",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should trigger event correctly",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should trigger event correctly on controlled mode",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should focus textarea after clear",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should not support allowClear when it is disabled",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "not block input when `value` is undefined",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should display defaultValue when value is undefined",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "onChange event should return HTMLTextAreaElement",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should correctly when useState",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should not lost focus when clear input",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should focus text area after clear",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should display boolean value as string",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should focus when clearBtn is clicked in controlled case",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "should support custom clearIcon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "classNames and styles should work",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "legacy bordered should work",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "resize: both",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "basic",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/textarea.test.tsx",
+      "title": "with showCount",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "should support data-attributes",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "input",
+      "assert": "根角色 textbox + AriaLabel；disabled 不可编辑；焦点环可见"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "Form.Item 联动",
+      "official": "Form.Item 自动注入 id/value/status",
+      "kit": "无 Form 上下文（F5 Form 后接线）",
+      "why": "依赖 F5 Form"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "addonBefore/After",
+      "official": "前后置标签",
+      "kit": "deprecated→Space.Compact；未实现（DIFF）",
+      "why": "官方已废弃，Space.Compact 归 F5"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "bordered",
+      "official": "bordered=false",
+      "kit": "deprecated→variant=borderless",
+      "why": "用 variant 替代"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "clear 图标点击清除",
+      "official": "allowClear 点击清除图标",
+      "kit": "AllowClear 字段；图标点击区域挂账",
+      "why": "清除图标精确命中区 P1"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "classNames/styles",
+      "official": "语义 class/style",
+      "kit": "styles 类型化；classNames 挂 C11",
+      "why": "桌面无 CSS class（C11）"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "web 专属面",
+      "official": "id/type/htmlType/iconRender/autoComplete",
+      "kit": "无 DOM 属性",
+      "why": "桌面无 DOM input"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "OTP formatter/裁剪",
+      "official": "formatter/exceedFormatter 字符格式化",
+      "kit": "挂账",
+      "why": "OTP 高级格式化 P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "size(L/M/S)×variant(outlined/filled/borderless/underlined)×status(error/warning)×focus×disabled×theme(4)",
+    "geometry": {
+      "height": "controlHeight（32/24/40）",
+      "paddingBlock": "round((controlHeight-fontSize*lineHeight)/2)-lineWidth（4）",
+      "paddingInline": "paddingSM-lineWidth（11）/small 7/large 11",
+      "fontSize": "14/12/16",
+      "radius": "borderRadius（6/4/8）",
+      "affixPadding": "paddingXXS=4",
+      "focusRing": "controlOutlineWidth=2px 外扩"
+    },
+    "interactionRules": "焦点走 FocusManager（编辑内核 textinput.Box）；allowClear 清除；onPressEnter 回车；status 边框红/黄",
+    "demoCoverage": "basic/size/presuffix/addon/allowClear/search-input/password-input/textarea/otp/status/variant/show-count 全实现",
+    "fixtures": "in#0 基本 / in#1 large / in#2 small / in#3 prefix-suffix / in#4 allowClear / in#5 status-error / in#6 filled / in#7 disabled / ta#0 textarea / se#0 search / pw#0 password / otp#0 OTP",
+    "gaps": [
+      "Form.Item(DIFF-001)",
+      "addon(DIFF-002)",
+      "bordered(DIFF-003)",
+      "clear 图标命中(DIFF-004)",
+      "classNames(DIFF-005)",
+      "web 专属(DIFF-006)",
+      "OTP formatter(DIFF-007)"
+    ],
+    "perf": {
+      "mount_ms": 10.04,
+      "batch_100_ms": 4.52,
+      "batch_100_per_instance_ms": 0.0452,
+      "steady_state_frames": 0,
+      "note": "headless 实测 2026-11-23"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本使用",
+        "三种大小",
+        "带前缀/后缀",
+        "带移除图标",
+        "状态",
+        "变体",
+        "禁用",
+        "文本域",
+        "搜索框",
+        "密码框",
+        "一次性密码框",
+        "功能 API 表"
+      ],
+      "apiRows": 53,
+      "minElements": 8
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "in",
+                "min": 8
+              }
+            ]
+          },
+          {
+            "name": "G-05 几何泛化（四主题）",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:in#0.affix_padding",
+                "expect": 4,
+                "note": "paddingXXS 各主题均 4"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本使用",
+        "cases": [
+          {
+            "name": "IN-b1 默认",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:in#0.height",
+                "expect": 32,
+                "note": "controlHeight"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#0.pad_block",
+                "expect": 4,
+                "note": "round((32-14*1.571)/2)-1"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#0.pad_inline",
+                "expect": 11
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#0.font_size",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#0.radius",
+                "expect": 6,
+                "note": "borderRadius"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#0.variant",
+                "expect": "outlined"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#0.bg",
+                "expect": "rgba(255,255,255,1)",
+                "note": "colorBgContainer"
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "in#0",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "scroll",
+                "expect": "restored"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "三种大小",
+        "cases": [
+          {
+            "name": "IN-s1 三档高度",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:in#1.height",
+                "expect": 40,
+                "note": "large controlHeightLG"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#2.height",
+                "expect": 24,
+                "note": "small controlHeightSM"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#1.radius",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#2.radius",
+                "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "带前缀/后缀",
+        "cases": [
+          {
+            "name": "IN-a1 前后缀",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:in#3.affix_padding",
+                "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "带移除图标",
+        "cases": [
+          {
+            "name": "IN-c1 allowClear",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:in#4.allow_clear",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "状态",
+        "cases": [
+          {
+            "name": "IN-st1 error 边框",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:in#5.status",
+                "expect": "error"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#5.border",
+                "expect": "rgba(255,77,79,1)",
+                "note": "colorError"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "变体",
+        "cases": [
+          {
+            "name": "IN-v1 filled",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:in#6.variant",
+                "expect": "filled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#6.bg",
+                "expect": "rgba(0,0,0,0.02)",
+                "note": "colorFillAlter"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用",
+        "cases": [
+          {
+            "name": "IN-d1 disabled",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:in#7.disabled",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "文本域",
+        "cases": [
+          {
+            "name": "IN-ta1 textarea",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "ta#0",
+                "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "搜索框",
+        "cases": [
+          {
+            "name": "IN-se1 search",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "se#0",
+                "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "密码框",
+        "cases": [
+          {
+            "name": "IN-pw1 password",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "pw#0",
+                "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "一次性密码框",
+        "cases": [
+          {
+            "name": "IN-otp1 OTP",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "otp#0",
+                "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "Form.Item DIFF-001",
+      "addon DIFF-002",
+      "bordered DIFF-003",
+      "clear 图标 DIFF-004",
+      "classNames C11 DIFF-005",
+      "web 专属 DIFF-006",
+      "OTP formatter DIFF-007",
+      "style-class/_semantic 工具不入窗"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "icon"
+    ],
+    "kitFiles": [
+      "ui/kit/input_props.go",
+      "ui/kit/input_theme.go",
+      "ui/kit/input_render.go",
+      "ui/kit/input_state.go",
+      "ui/kit/input_family.go"
+    ],
+    "window": "input",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

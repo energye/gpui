@@ -1,0 +1,269 @@
+//----------------------------------------
+//
+// Copyright yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// input_render.go — Input 实例模式（外壳 paint 面画边框/底/焦点环 + 内嵌
+// textinput.Box 编辑内核 + 前后缀/清除/计数叠放；焦点走窗口 FocusManager）。
+
+import (
+	"github.com/energye/gpui/ui/kit/internal/behavior"
+	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/kit/internal/scope"
+	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/textinput"
+	"github.com/energye/gpui/ui/theme"
+)
+
+// InputInstance owns one mounted Input render tree.
+type InputInstance struct {
+	props  InputProps
+	ctx    ScopeCtx
+	r      InputResolved
+	box    *textinput.Box
+	region *behavior.InteractiveRegion
+	face   *rendering.RenderBox
+	canvas *rendering.AbsoluteBox
+	outer  rendering.RenderObject
+}
+
+// BuildInput constructs one Input render subtree.
+func BuildInput(ctx ScopeCtx, p InputProps) *InputInstance {
+	c := ctx.Normalize()
+	in := &InputInstance{props: p, ctx: c, r: ResolveInput(c.Theme, p)}
+	in.refresh()
+	return in
+}
+
+func (in *InputInstance) hoverActive() bool {
+	return in.region != nil && in.region.States().Has(scope.StateHover)
+}
+
+func (in *InputInstance) focused() bool {
+	return in.box != nil && in.box.IsFocused()
+}
+
+// width returns the control width.
+func (in *InputInstance) width() float64 {
+	if in.props.Width > 0 {
+		return in.props.Width
+	}
+	return 200
+}
+
+// refresh rebuilds the whole render tree.
+func (in *InputInstance) refresh() {
+	in.r = ResolveInput(in.ctx.Theme, in.props)
+	w := in.width()
+	h := in.r.Height
+
+	// 外壳 paint 面（边框/底/焦点环）。
+	in.face = prim.NewCustomPaint(w, h, in.paintShell, true, nil)
+	in.face.SetDebugName("input-" + in.props.TrackID)
+
+	// 编辑内核（textinput.Box）。
+	ed := textinput.New()
+	if in.props.ValueSet {
+		ed.SetTextSimple(in.props.Value)
+	} else if in.props.DefaultValue != "" {
+		ed.SetTextSimple(in.props.DefaultValue)
+	}
+	contentW := w - in.r.PadInline*2
+	contentH := h - in.r.PadBlock*2
+	in.box = textinput.NewInputBox(ed, contentW, contentH, in.r.FontSize)
+	in.box.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
+	if in.props.Placeholder != "" {
+		in.box.SetPlaceholder(in.props.Placeholder)
+	}
+	in.box.SetDisabled(in.props.Disabled)
+	if in.props.OnChange != nil {
+		ed.OnChange = func() {
+			in.props.OnChange(ed.Text())
+		}
+	}
+
+	// 叠放：外壳 paint → 编辑盒 → 前缀/后缀/清除/计数。
+	in.canvas = rendering.NewAbsoluteBox(w, h)
+	in.canvas.Place(in.face, 0, 0)
+	in.canvas.Place(in.box, in.r.PadInline, in.r.PadBlock)
+
+	outer := rendering.RenderObject(in.canvas)
+	in.region = nil
+	if !in.props.Disabled {
+		reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{
+			Label: in.props.TrackID,
+		}, in.canvas)
+		reg.SetDebugName("input-" + in.props.TrackID)
+		reg.OnStateChange = in.repaintShell
+		reg.OnTapAt = in.onTapAt
+		in.region = reg
+		outer = reg
+	}
+	in.outer = outer
+}
+
+// onTapAt routes suffix/clear-zone clicks（右缘命中→清除或后缀回调）.
+func (in *InputInstance) onTapAt(x, y float64) {
+	w := in.width()
+	r := in.r
+	right := w - r.PadInline
+	// 清除图标区（allowClear + 有值）。
+	if in.props.AllowClear && in.Text() != "" {
+		if x >= right-r.ClearIconSize && x <= right {
+			if in.props.OnClear != nil {
+				in.props.OnClear()
+			}
+			if ed := in.box.Editor(); ed != nil {
+				ed.SetTextSimple("")
+			}
+			if in.props.OnChange != nil {
+				in.props.OnChange("")
+			}
+			in.repaintShell()
+			return
+		}
+		right -= r.ClearIconSize + r.AffixPadding
+	}
+	// 后缀图标区。
+	if in.props.Suffix != "" {
+		if x >= right-r.ClearIconSize && x <= right {
+			if in.props.OnSuffixTap != nil {
+				in.props.OnSuffixTap()
+			}
+		}
+	}
+}
+
+// paintShell draws bg + border + focus ring + affix/clear/count per live state.
+func (in *InputInstance) paintShell(pc *rendering.PaintContext, size rendering.Size) {
+	if pc == nil || pc.DC == nil {
+		return
+	}
+	r := in.r
+	w, h := size.Width, size.Height
+	variant := InputResolveVariant(in.props)
+
+	// 底（filled/borderless/outlined 都有底；borderless 无边框）。
+	if r.Bg.A > 0 {
+		rendering.FillRoundRect(pc, 0, 0, w, h, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
+	}
+	// 边框（borderless 跳过）。
+	border := InputBorderColor(r, in.props, variant)
+	if variant != InputVariantBorderless && border.A > 0 {
+		bw := in.ctx.Theme.LineWidth
+		rendering.StrokeRectBorder(pc, 0, 0, w, h, r.Radius, bw, border.R, border.G, border.B, border.A)
+	}
+	// 焦点环（activeShadow：controlOutlineWidth 2px 外扩）。
+	if in.focused() && variant != InputVariantBorderless {
+		ring := InputActiveShadowColor(r, in.props)
+		ow := in.ctx.Theme.ControlOutlineWidth
+		rendering.StrokeRectBorder(pc, -ow, -ow, w+ow*2, h+ow*2, r.Radius+ow, ow, ring.R, ring.G, ring.B, ring.A)
+	}
+
+	// 前缀图标（左侧）。
+	if in.props.Prefix != "" {
+		in.paintGlyph(pc, in.r.PadInline, h/2, r.ClearIconSize, r.PlaceholderColor)
+	}
+	// 后缀图标（右侧）。
+	if in.props.Suffix != "" {
+		in.paintGlyph(pc, w-in.r.PadInline-r.ClearIconSize, h/2, r.ClearIconSize, r.PlaceholderColor)
+	}
+	// 清除图标（allowClear + 有值：右缘，后缀左侧）。
+	if in.props.AllowClear && in.Text() != "" && !in.props.Disabled {
+		cx := w - in.r.PadInline - r.ClearIconSize
+		if in.props.Suffix != "" {
+			cx -= r.ClearIconSize + r.AffixPadding
+		}
+		in.paintGlyph(pc, cx, h/2, r.ClearIconSize, r.PlaceholderColor)
+	}
+	// 计数（showCount/count：右缘小字）。
+	if in.props.ShowCount || in.props.Count != nil {
+		txt := inputCountText(in.props, in.Text())
+		if txt != "" {
+			in.paintCountText(pc, txt, w-in.r.PadInline, h/2, r.FontSize-2, r.PlaceholderColor)
+		}
+	}
+}
+
+// paintGlyph draws a small square placeholder glyph（禁图资产：图标名→色块）.
+func (in *InputInstance) paintGlyph(pc *rendering.PaintContext, x, cy, edge float64, col theme.Color) {
+	rendering.FillRect(pc, x, cy-edge/2, edge, edge, col.R, col.G, col.B, col.A*0.8)
+}
+
+// paintCountText draws right-aligned count text.
+func (in *InputInstance) paintCountText(pc *rendering.PaintContext, text string, rightX, cy, fontSize float64, col theme.Color) {
+	lbl := prim.NewLabel(prim.LabelProps{
+		Text:  text,
+		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
+		Seed:  in.ctx.Theme,
+	})
+	tw := lbl.MeasureWidth(text)
+	th := fontSize * in.ctx.Theme.LineHeight
+	lbl.SetOffset(rendering.Point{X: rightX - tw, Y: cy - th/2})
+	lbl.Paint(pc)
+}
+
+// inputCountText builds the count label (official showCount: count [/maxLength]).
+func inputCountText(p InputProps, text string) string {
+	n := len([]rune(text))
+	if p.Count != nil && p.Count.Max > 0 {
+		return itoaInt(n) + " / " + itoaInt(p.Count.Max)
+	}
+	if p.MaxLength > 0 {
+		return itoaInt(n) + " / " + itoaInt(p.MaxLength)
+	}
+	if p.ShowCount {
+		return itoaInt(n)
+	}
+	return ""
+}
+
+func (in *InputInstance) repaintShell() {
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+}
+
+// Outer returns the render root.
+func (in *InputInstance) Outer() rendering.RenderObject {
+	if in == nil {
+		return nil
+	}
+	return in.outer
+}
+
+// Size reports the control edges.
+func (in *InputInstance) Size() (float64, float64) { return in.width(), in.r.Height }
+
+// Text returns the live edit text.
+func (in *InputInstance) Text() string {
+	if in.box == nil || in.box.Editor() == nil {
+		return in.props.Value
+	}
+	return in.box.Editor().Text()
+}
+
+// FocusNode returns the edit focus node (host registers with FocusManager).
+func (in *InputInstance) FocusNode() any {
+	if in.box == nil {
+		return nil
+	}
+	return in.box.FocusNode()
+}
+
+// updateProps swaps props and refreshes.
+func (in *InputInstance) updateProps(p InputProps) {
+	in.props = p
+	in.r = ResolveInput(in.ctx.Theme, p)
+	in.refresh()
+}
+
+// inputBorderShadowColor exposes the resolved ring for facts.
+func inputRingColor(c theme.Color) string { return colorString(c) }
