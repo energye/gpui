@@ -103,7 +103,15 @@
 | 2026-11-24 | Steps v2（第五十三个 🟩，F5 导航）：kit steps_props/theme/render/state（水平/垂直步骤条 + 四态图标 + dot + percent） |
 | 2026-11-24 | Progress v2（第五十四个 🟩，F5 反馈）：kit progress_props/theme/render/state（line/circle/dashboard + steps 分段 + success + status） |
 | 2026-11-24 | Spin v2（第五十五个 🟩，F5 反馈）：kit spin_props/theme/render/state（圆弧环 + 描述 + percent + fullscreen + delay） |
+| 2026-11-24 | Collapse v2（第五十六个 🟩，F5 反馈）：kit collapse_props/theme/render/state（header+body 展开/收起 + 手风琴 + ghost + 尺寸） |
 
+
+## 2026-11-24 修订（Collapse v2 新组件闭环轮——第五十六个 🟩，F5 反馈）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（collapse_props/theme/render/state 新） | Collapse 公开 API | +`Collapse(props)`（声明式）；`CollapseProps`（Items/ActiveKey·ActiveKeySet/DefaultActiveKey/Accordion/Bordered·BorderedSet/Collapsible/Ghost/Size/ExpandIconPlacement/DestroyOnHidden/DestroyInactivePanel/OnChange/Width/TrackID）；`CollapseItem`（Key/Label/Children/Extra/ShowArrow·ShowArrowSet/ForceRender/Collapsible）；`CollapseBordered`/`CollapseHasKey`/`CollapseToggleKey`；`ResolveCollapse` verbatim；`CollapseInstance`（header+body 堆叠、header 点击切换、手风琴互斥、ghost/bordered、expandIconPlacement、extra、forceRender/destroyOnHidden） |
+| kit 示例 | `examples/kit/collapse`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第五十六个 🟩；4 官方 demo（基本/手风琴/幽灵/小尺寸）；api 23 逐名；coverage PASS（token 10） |
 
 ## 2026-11-24 修订（Spin v2 新组件闭环轮——第五十五个 🟩，F5 反馈）
 

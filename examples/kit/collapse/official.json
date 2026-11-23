@@ -1,0 +1,1197 @@
+{
+  "component": "collapse",
+  "version": "6.5.1",
+  "generated": "2026-11-24T03:58:07",
+  "source_dir": "components/collapse",
+  "api": [
+    {
+      "name": "accordion",
+      "type": "boolean",
+      "default": "false",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "手风琴模式"
+    },
+    {
+      "name": "activeKey",
+      "type": "string\\[] | string \u003cbr/\u003e number\\[] | number",
+      "default": "[手风琴模式](#collapse-demo-accordion)下默认第一个元素",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "当前激活 tab 面板的 key"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "true",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "带边框风格的折叠面板"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "collapsible",
+      "type": "`header` | `icon` | `disabled`",
+      "default": "-",
+      "since": "4.9.0",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "所有子面板是否可折叠或指定可折叠触发区域"
+    },
+    {
+      "name": "defaultActiveKey",
+      "type": "string\\[] | string\u003cbr/\u003e number\\[] | number",
+      "default": "-",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "初始化选中面板的 key"
+    },
+    {
+      "name": "destroyInactivePanel",
+      "type": "boolean",
+      "default": "false",
+      "deprecated": true,
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "销毁折叠隐藏的面板"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.25.0",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "销毁折叠隐藏的面板"
+    },
+    {
+      "name": "expandIcon",
+      "type": "(panelProps) =\u003e ReactNode",
+      "default": "-",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "自定义切换图标"
+    },
+    {
+      "name": "expandIconPlacement",
+      "type": "`start` | `end`",
+      "default": "`start`",
+      "since": "-",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "设置图标位置"
+    },
+    {
+      "name": "expandIconPosition",
+      "type": "`start` | `end`",
+      "default": "-",
+      "since": "4.21.0",
+      "deprecated": true,
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "设置图标位置，请使用 `expandIconPlacement` 替换"
+    },
+    {
+      "name": "ghost",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.4.0",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "使折叠面板透明且无边框"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "`medium`",
+      "since": "5.2.0",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "设置折叠面板大小"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "onChange",
+      "type": "function",
+      "default": "-",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "切换面板的回调"
+    },
+    {
+      "name": "items",
+      "type": "[ItemType](#itemtype)",
+      "default": "-",
+      "since": "5.6.0",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "折叠项目内容"
+    },
+    {
+      "name": "classNames",
+      "type": "[`Record\u003cheader | body, string\u003e`](#semantic-dom)",
+      "default": "-",
+      "since": "5.21.0",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "语义化结构 className"
+    },
+    {
+      "name": "collapsible",
+      "type": "`header` | `icon` | `disabled`",
+      "default": "-",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "是否可折叠或指定可折叠触发区域"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "body 区域内容"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "自定义渲染每个面板右上角的内容"
+    },
+    {
+      "name": "forceRender",
+      "type": "boolean",
+      "default": "false",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "被隐藏时是否渲染 body 区域 DOM 结构"
+    },
+    {
+      "name": "key",
+      "type": "string | number",
+      "default": "-",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "对应 activeKey"
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "-",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "面板标题"
+    },
+    {
+      "name": "showArrow",
+      "type": "boolean",
+      "default": "true",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "是否展示当前面板上的箭头（为 false 时，collapsible 不能设为 icon）"
+    },
+    {
+      "name": "styles",
+      "type": "[`Record\u003cheader | body, CSSProperties\u003e`](#semantic-dom)",
+      "default": "-",
+      "since": "5.21.0",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "语义化结构 style"
+    },
+    {
+      "name": "collapsible",
+      "type": "`header` | `icon` | `disabled`",
+      "default": "-",
+      "since": "4.9.0 (icon: 4.24.0)",
+      "table": "Collapse.Panel",
+      "parent": "collapse.panel",
+      "desc": "是否可折叠或指定可折叠触发区域"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Collapse.Panel",
+      "parent": "collapse.panel",
+      "desc": "自定义渲染每个面板右上角的内容"
+    },
+    {
+      "name": "forceRender",
+      "type": "boolean",
+      "default": "false",
+      "table": "Collapse.Panel",
+      "parent": "collapse.panel",
+      "desc": "被隐藏时是否渲染 body 区域 DOM 结构"
+    },
+    {
+      "name": "header",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Collapse.Panel",
+      "parent": "collapse.panel",
+      "desc": "面板标题"
+    },
+    {
+      "name": "key",
+      "type": "string | number",
+      "default": "-",
+      "table": "Collapse.Panel",
+      "parent": "collapse.panel",
+      "desc": "对应 activeKey"
+    },
+    {
+      "name": "showArrow",
+      "type": "boolean",
+      "default": "true",
+      "table": "Collapse.Panel",
+      "parent": "collapse.panel",
+      "desc": "是否展示当前面板上的箭头（为 false 时，collapsible 不能设为 icon）"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，包含折叠面板的边框、圆角、背景色等容器样式，控制面板的整体布局和外观"
+    },
+    {
+      "name": "header",
+      "desc": "头部元素，包含flex布局、内边距、颜色、行高、光标样式、过渡动画等面板头部的交互和样式"
+    },
+    {
+      "name": "icon",
+      "desc": "图标元素，包含字体大小、过渡动画、旋转变换等展开收起箭头的样式和动效"
+    },
+    {
+      "name": "title",
+      "desc": "标题元素，包含flex自适应布局、右边距等标题文字的布局和排版样式"
+    },
+    {
+      "name": "body",
+      "desc": "内容元素，包含内边距、颜色、背景色等面板内容区域的展示样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "accordion",
+      "file": "demo/accordion.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "borderless",
+      "file": "demo/borderless.tsx",
+      "has_md": true
+    },
+    {
+      "id": "collapsible",
+      "file": "demo/collapsible.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom",
+      "file": "demo/custom.tsx",
+      "has_md": true
+    },
+    {
+      "id": "extra",
+      "file": "demo/extra.tsx",
+      "has_md": true
+    },
+    {
+      "id": "ghost",
+      "file": "demo/ghost.tsx",
+      "has_md": true
+    },
+    {
+      "id": "mix",
+      "file": "demo/mix.tsx",
+      "has_md": true
+    },
+    {
+      "id": "noarrow",
+      "file": "demo/noarrow.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-collapse",
+    "tokens": [
+      {
+        "name": "headerPadding",
+        "type": "CSSProperties['padding']",
+        "desc": "Padding of header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerPaddingSM",
+        "type": "CSSProperties['padding']",
+        "desc": "Padding of small header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerPaddingLG",
+        "type": "CSSProperties['padding']",
+        "desc": "Padding of large header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerBg",
+        "type": "string",
+        "desc": "Background of header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "contentPadding",
+        "type": "CSSProperties['padding']",
+        "desc": "Padding of content",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "contentPaddingSM",
+        "type": "CSSProperties['padding']",
+        "desc": "Padding of small content",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "contentPaddingLG",
+        "type": "CSSProperties['padding']",
+        "desc": "Padding of large content",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "contentBg",
+        "type": "string",
+        "desc": "Background of content",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "borderlessContentPadding",
+        "type": "CSSProperties['padding']",
+        "desc": "Padding of content in borderless style",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "borderlessContentBg",
+        "type": "string",
+        "desc": "Background of content in borderless style",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "collapsePanelBorderRadius",
+        "value": "token.borderRadiusLG"
+      }
+    ],
+    "unitless": null,
+    "style_fns": [
+      "genBaseStyle",
+      "genBorderlessStyle",
+      "genGhostStyle",
+      "genArrowStyle",
+      "genCollapseMotion"
+    ],
+    "selectors": [
+      {
+        "selector": ".ant-collapse",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "headerBg"
+          },
+          {
+            "key": "border",
+            "value": "borderBase"
+          },
+          {
+            "key": "borderRadius",
+            "value": "collapsePanelBorderRadius"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-collapse .ant-collapse-item-disabled \u003e .ant-collapse-header",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextDisabled"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse .ant-collapse-item-disabled \u003e .ant-collapse-header \u003e .arrow",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextDisabled"
+          },
+          {
+            "key": "cursor",
+            "value": "'not-allowed'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse .ant-collapse-item:last-child",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottom",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse .ant-collapse-item:last-child \u003e .ant-collapse-panel",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "`0 0 ${unit(collapsePanelBorderRadius)} ${unit(collapsePanelBorderRadius)}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse .ant-collapse-panel",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorText"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "contentBg"
+          },
+          {
+            "key": "borderTop",
+            "value": "borderBase"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse .ant-collapse-panel \u003e .ant-collapse-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "contentPadding"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse .ant-collapse-panel-hidden",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse \u003e .ant-collapse-item",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottom",
+            "value": "borderBase"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse \u003e .ant-collapse-item .ant-collapse-collapsible-header",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'default'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse \u003e .ant-collapse-item .ant-collapse-collapsible-header .ant-collapse-expand-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse \u003e .ant-collapse-item .ant-collapse-collapsible-header .ant-collapse-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse \u003e .ant-collapse-item .ant-collapse-collapsible-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'unset'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse \u003e .ant-collapse-item .ant-collapse-collapsible-icon .ant-collapse-expand-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse \u003e .ant-collapse-item \u003e .ant-collapse-header",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexWrap",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'flex-start'"
+          },
+          {
+            "key": "padding",
+            "value": "headerPadding"
+          },
+          {
+            "key": "color",
+            "value": "colorTextHeading"
+          },
+          {
+            "key": "lineHeight",
+            "value": ""
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${motionDurationSlow}, visibility 0s`"
+          }
+        ],
+        "includes": [
+          "genFocusStyle(token)"
+        ]
+      },
+      {
+        "selector": ".ant-collapse \u003e .ant-collapse-item \u003e .ant-collapse-header .ant-collapse-arrow",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "fontSizeIcon"
+          },
+          {
+            "key": "transition",
+            "value": "`transform ${motionDurationSlow}`"
+          }
+        ],
+        "includes": [
+          "resetIcon()"
+        ]
+      },
+      {
+        "selector": ".ant-collapse \u003e .ant-collapse-item \u003e .ant-collapse-header .ant-collapse-arrow svg",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "`transform ${motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse \u003e .ant-collapse-item \u003e .ant-collapse-header .ant-collapse-expand-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "fontHeight"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "marginSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse \u003e .ant-collapse-item \u003e .ant-collapse-header .ant-collapse-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineEnd",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse \u003e .ant-collapse-item \u003e .ant-collapse-header \u003e .ant-collapse-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse \u003e .ant-collapse-item:first-child \n            \u0026,\n            \u0026 \u003e .ant-collapse-header",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "`${unit(collapsePanelBorderRadius)} ${unit(collapsePanelBorderRadius)} 0 0`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse \u003e .ant-collapse-item:last-child \n            \u0026,\n            \u0026 \u003e .ant-collapse-header",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "`0 0 ${unit(collapsePanelBorderRadius)} ${unit(\n              collapsePanelBorderRadius,\n            )}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-borderless",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "headerBg"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-borderless \n        \u003e .ant-collapse-item:last-child,\n        \u003e .ant-collapse-item:last-child .ant-collapse-header\n      ",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-borderless \u003e .ant-collapse-item",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottom",
+            "value": "`${unit(token.lineWidth)} ${token.lineType} ${colorBorder}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-borderless \u003e .ant-collapse-item \u003e .ant-collapse-panel",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "borderlessContentBg"
+          },
+          {
+            "key": "borderTop",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-borderless \u003e .ant-collapse-item \u003e .ant-collapse-panel \u003e .ant-collapse-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "borderlessContentPadding"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-borderless \u003e .ant-collapse-item:last-child",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottom",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-ghost",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-ghost \u003e .ant-collapse-item",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottom",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-ghost \u003e .ant-collapse-item \u003e .ant-collapse-panel",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent'"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-ghost \u003e .ant-collapse-item \u003e .ant-collapse-panel \u003e .ant-collapse-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingBlock",
+            "value": "paddingSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-large \u003e .ant-collapse-item",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "fontSizeLG"
+          },
+          {
+            "key": "lineHeight",
+            "value": "lineHeightLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-large \u003e .ant-collapse-item \u003e .ant-collapse-header",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "headerPaddingLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-large \u003e .ant-collapse-item \u003e .ant-collapse-header \u003e .ant-collapse-expand-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "fontHeightLG"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "token.calc(paddingLG).sub(padding).equal()"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-large \u003e .ant-collapse-item \u003e .ant-collapse-panel \u003e .ant-collapse-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "contentPaddingLG"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-rtl \u003e .ant-collapse-item \u003e .ant-collapse-header .ant-collapse-arrow",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "`rotate(180deg)`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-small \u003e .ant-collapse-item \u003e .ant-collapse-header",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "headerPaddingSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-small \u003e .ant-collapse-item \u003e .ant-collapse-panel \u003e .ant-collapse-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "contentPaddingSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse.ant-collapse-icon-placement-end \u003e .ant-collapse-item \u003e .ant-collapse-header .ant-collapse-expand-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "order",
+            "value": "1"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "0"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "marginSM"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-collapse-small \u003e .ant-collapse-item \u003e .ant-collapse-header \u003e .ant-collapse-expand-icon",
+        "file": "index.ts",
+        "line": 3,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "token.calc(paddingSM).sub(paddingXS).equal()"
+          }
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "name": "genCollapseMotion",
+        "file": "style/index.ts",
+        "line": 6
+      },
+      {
+        "name": "genCollapseMotion",
+        "file": "style/index.ts",
+        "line": 380
+      },
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 5
+      },
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 149
+      }
+    ],
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Collapse image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Collapse",
+        "expandIconPlacement and expandIconPosition behavior"
+      ],
+      "helpers": [
+        "mountTest",
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should support remove expandIcon",
+          "expects": 1
+        },
+        {
+          "title": "should be able to config size",
+          "expects": 2
+        },
+        {
+          "title": "should keep the className of the expandIcon",
+          "expects": 1
+        },
+        {
+          "title": "should render extra node of panel",
+          "expects": 1
+        },
+        {
+          "title": "could be expand and collapse",
+          "expects": 2
+        },
+        {
+          "title": "could override default openMotion",
+          "expects": 1
+        },
+        {
+          "title": "should not trigger warning when using items instead of children",
+          "expects": 1
+        },
+        {
+          "title": "should end motion when set activeKey while hiding",
+          "expects": 1
+        },
+        {
+          "title": "ref should work",
+          "expects": 3
+        },
+        {
+          "title": "Collapse.Panel usage",
+          "expects": 1
+        },
+        {
+          "title": "Check expandIcon aria-label value",
+          "expects": 2
+        },
+        {
+          "title": "should support borderlessContentBg component token",
+          "expects": 1
+        },
+        {
+          "title": "should support borderlessContentPadding component token",
+          "expects": 1
+        },
+        {
+          "title": "should render with $expectedClass for %j",
+          "each": true,
+          "expects": 3
+        }
+      ],
+      "expects": 21
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Collapse.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "should support styles and classNames",
+          "expects": 10
+        },
+        {
+          "title": "should support function-based classNames and styles",
+          "expects": 10
+        },
+        {
+          "title": "should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 20
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 31,
+    "demos": 13,
+    "selectors": 42,
+    "tokens": 10,
+    "test_files": 7,
+    "test_cases": 17,
+    "semantic": 5
+  },
+  "warnings": null
+}

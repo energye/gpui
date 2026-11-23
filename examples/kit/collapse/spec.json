@@ -1,0 +1,592 @@
+{
+  "specVersion": 2,
+  "component": "collapse",
+  "behaviorPrefix": "COLLAPSE",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/collapse/index.zh-CN.md#api",
+      "style": "components/collapse/style/index.ts",
+      "demos": [
+        "basic",
+        "accordion",
+        "ghost",
+        "size",
+        "borderless",
+        "collapsible",
+        "custom",
+        "extra",
+        "noarrow",
+        "mix"
+      ],
+      "semantic": "components/collapse/demo/_semantic.tsx",
+      "tests": "components/collapse/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "accordion",
+      "type": "boolean",
+      "default": "false",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "手风琴模式",
+      "kit": "Props.Accordion"
+    },
+    {
+      "name": "activeKey",
+      "type": "string\\[] | string <br/> number\\[] | number",
+      "default": "[手风琴模式](#collapse-demo-accordion)下默认第一个元素",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "当前激活 tab 面板的 key",
+      "kit": "Props.ActiveKey/ActiveKeySet"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "true",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "带边框风格的折叠面板",
+      "kit": "Props.Bordered/BorderedSet"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "collapsible",
+      "type": "`header` | `icon` | `disabled`",
+      "default": "-",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "所有子面板是否可折叠或指定可折叠触发区域",
+      "kit": "Props.Collapsible"
+    },
+    {
+      "name": "defaultActiveKey",
+      "type": "string\\[] | string<br/> number\\[] | number",
+      "default": "-",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "初始化选中面板的 key",
+      "kit": "Props.DefaultActiveKey"
+    },
+    {
+      "name": "destroyInactivePanel",
+      "type": "boolean",
+      "default": "false",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "销毁折叠隐藏的面板",
+      "kit": "Props.DestroyOnHidden"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "销毁折叠隐藏的面板",
+      "kit": "Props.DestroyOnHidden"
+    },
+    {
+      "name": "expandIcon",
+      "type": "(panelProps) => ReactNode",
+      "default": "-",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "自定义切换图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "expandIconPlacement",
+      "type": "`start` | `end`",
+      "default": "`start`",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "设置图标位置",
+      "kit": "Props.ExpandIconPlacement"
+    },
+    {
+      "name": "expandIconPosition",
+      "type": "`start` | `end`",
+      "default": "-",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "设置图标位置，请使用 `expandIconPlacement` 替换",
+      "kit": "Props.ExpandIconPlacement"
+    },
+    {
+      "name": "ghost",
+      "type": "boolean",
+      "default": "false",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "使折叠面板透明且无边框",
+      "kit": "Props.Ghost"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "`medium`",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "设置折叠面板大小",
+      "kit": "Props.Size"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onChange",
+      "type": "function",
+      "default": "-",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "切换面板的回调",
+      "kit": "Props.OnChange"
+    },
+    {
+      "name": "items",
+      "type": "[ItemType](#itemtype)",
+      "default": "-",
+      "table": "Collapse",
+      "parent": "collapse",
+      "desc": "折叠项目内容",
+      "kit": "Props.Items"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "body 区域内容",
+      "kit": "CollapseItem.Children"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "自定义渲染每个面板右上角的内容",
+      "kit": "CollapseItem.Extra"
+    },
+    {
+      "name": "forceRender",
+      "type": "boolean",
+      "default": "false",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "被隐藏时是否渲染 body 区域 DOM 结构",
+      "kit": "CollapseItem.ForceRender"
+    },
+    {
+      "name": "key",
+      "type": "string | number",
+      "default": "-",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "对应 activeKey",
+      "kit": "CollapseItem.Key"
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "面板标题",
+      "kit": "CollapseItem.Label"
+    },
+    {
+      "name": "showArrow",
+      "type": "boolean",
+      "default": "true",
+      "table": "ItemType",
+      "parent": "itemtype",
+      "desc": "是否展示当前面板上的箭头（为 false 时，collapsible 不能设为 icon）",
+      "kit": "CollapseItem.ShowArrow/ShowArrowSet"
+    },
+    {
+      "name": "header",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Collapse.Panel",
+      "parent": "collapse.panel",
+      "desc": "面板标题",
+      "kit": "diff:DIFF-003"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "header",
+    "icon",
+    "title",
+    "body"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "accordion",
+      "file": "demo/accordion.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "borderless",
+      "file": "demo/borderless.tsx",
+      "has_md": true
+    },
+    {
+      "id": "collapsible",
+      "file": "demo/collapsible.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom",
+      "file": "demo/custom.tsx",
+      "has_md": true
+    },
+    {
+      "id": "extra",
+      "file": "demo/extra.tsx",
+      "has_md": true
+    },
+    {
+      "id": "ghost",
+      "file": "demo/ghost.tsx",
+      "has_md": true
+    },
+    {
+      "id": "mix",
+      "file": "demo/mix.tsx",
+      "has_md": true
+    },
+    {
+      "id": "noarrow",
+      "file": "demo/noarrow.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tokens": [
+    {
+      "name": "headerPadding",
+      "type": "CSSProperties['padding']",
+      "desc": "Padding of header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerPaddingSM",
+      "type": "CSSProperties['padding']",
+      "desc": "Padding of small header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerPaddingLG",
+      "type": "CSSProperties['padding']",
+      "desc": "Padding of large header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerBg",
+      "type": "string",
+      "desc": "Background of header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "contentPadding",
+      "type": "CSSProperties['padding']",
+      "desc": "Padding of content",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "contentPaddingSM",
+      "type": "CSSProperties['padding']",
+      "desc": "Padding of small content",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "contentPaddingLG",
+      "type": "CSSProperties['padding']",
+      "desc": "Padding of large content",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "contentBg",
+      "type": "string",
+      "desc": "Background of content",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "borderlessContentPadding",
+      "type": "CSSProperties['padding']",
+      "desc": "Padding of content in borderless style",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "borderlessContentBg",
+      "type": "string",
+      "desc": "Background of content in borderless style",
+      "src": "ComponentToken"
+    }
+  ],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "collapse",
+      "assert": "header role=button；aria-expanded"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "展开动画",
+      "official": "高度过渡",
+      "kit": "瞬现",
+      "why": "动效 P1"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "custom icon/extra 渲染",
+      "official": "expandIcon/extra ReactNode",
+      "kit": "内置箭头+文本",
+      "why": "自定义渲染独立小件"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/styles",
+      "official": "语义 class/行内 style",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "active×accordion×bordered×ghost×size(3)×expandIconPlacement×theme(4)",
+    "geometry": {
+      "headerPadding": "paddingSM·padding=12·16",
+      "headerBg": "colorFillAlter",
+      "contentPadding": "padding·16",
+      "contentBg": "colorBgContainer",
+      "radius": "borderRadiusLG=8"
+    },
+    "interactionRules": "header 点击切换 active（手风琴互斥）；collapsible=disabled 不可折叠；展开项画 body",
+    "demoCoverage": "basic/accordion/ghost/size 全实现",
+    "fixtures": "cl#0 基本 / cl#1 手风琴 / cl#2 幽灵 / cl#3 小尺寸",
+    "gaps": [
+      "展开动画(DIFF-001)",
+      "custom icon/extra(DIFF-002)",
+      "classNames(DIFF-003)"
+    ],
+    "perf": {
+      "mount_ms": 0.01,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/collapse_props.go",
+      "ui/kit/collapse_theme.go",
+      "ui/kit/collapse_render.go",
+      "ui/kit/collapse_state.go"
+    ],
+    "window": "collapse",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "展开动画 DIFF-001",
+      "custom icon/extra DIFF-002",
+      "classNames DIFF-003"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "手风琴",
+        "幽灵",
+        "小尺寸",
+        "功能 API 表"
+      ],
+      "apiRows": 23,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cl",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cl#0.items",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "CL-b1 首项展开",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cl#0.active",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "手风琴",
+        "cases": [
+          {
+            "name": "CL-a1 accordion",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cl#1.accordion",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "幽灵",
+        "cases": [
+          {
+            "name": "CL-g1 ghost",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cl#2.ghost",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "小尺寸",
+        "cases": [
+          {
+            "name": "CL-s1 small",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cl#3.size",
+                "expect": "small"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
