@@ -1,0 +1,445 @@
+{
+  "specVersion": 2,
+  "component": "spin",
+  "behaviorPrefix": "SPIN",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/spin/index.zh-CN.md#api",
+      "style": "components/spin/style/index.ts",
+      "demos": [
+        "basic",
+        "tip",
+        "size",
+        "percent",
+        "fullscreen",
+        "nested",
+        "custom-indicator",
+        "delayAndDebounce"
+      ],
+      "semantic": "components/spin/demo/_semantic.tsx",
+      "tests": "components/spin/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "delay",
+      "type": "number (毫秒)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "延迟显示加载效果的时间（防止闪烁）",
+      "kit": "Props.Delay"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "可以自定义描述文案",
+      "kit": "Props.Description"
+    },
+    {
+      "name": "fullscreen",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "显示带有 `Spin` 组件的背景",
+      "kit": "Props.Fullscreen"
+    },
+    {
+      "name": "indicator",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "加载指示符",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "percent",
+      "type": "number | 'auto'",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "展示进度，当设置 `percent=\"auto\"` 时会预估一个永远不会停止的进度",
+      "kit": "Props.Percent/PercentSet"
+    },
+    {
+      "name": "size",
+      "type": "string",
+      "default": "`medium`",
+      "table": "API",
+      "parent": "",
+      "desc": "组件大小，可选值为 `small` `medium` `large`",
+      "kit": "Props.Size"
+    },
+    {
+      "name": "spinning",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否为加载中状态",
+      "kit": "Props.Spinning/SpinningSet"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "tip",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当作为包裹元素时，可以自定义描述文案。已废弃，请使用 `description`",
+      "kit": "Props.Tip"
+    },
+    {
+      "name": "wrapperClassName",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "包装器的类属性。已废弃，请使用 `classNames.root`",
+      "kit": "diff:DIFF-004"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "section",
+    "indicator",
+    "description",
+    "container"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-indicator",
+      "file": "demo/custom-indicator.tsx",
+      "has_md": true
+    },
+    {
+      "id": "delayAndDebounce",
+      "file": "demo/delayAndDebounce.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fullscreen",
+      "file": "demo/fullscreen.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nested",
+      "file": "demo/nested.tsx",
+      "has_md": true
+    },
+    {
+      "id": "percent",
+      "file": "demo/percent.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tip",
+      "file": "demo/tip.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tokens": [
+    {
+      "name": "contentHeight",
+      "type": "number | string",
+      "desc": "Height of content area",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotSize",
+      "type": "number",
+      "desc": "Loading icon size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotSizeSM",
+      "type": "number",
+      "desc": "Small loading icon size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotSizeLG",
+      "type": "number",
+      "desc": "Large loading icon size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "spinDotDefault",
+      "type": "string",
+      "desc": "",
+      "src": "SpinToken"
+    }
+  ],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "spin",
+      "assert": "role=progressbar；aria-busy=true"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "转圈动画",
+      "official": "旋转 keyframes",
+      "kit": "静态弧帧",
+      "why": "动效 P1"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "包裹内容/fullscreen",
+      "official": "包裹 children + fullscreen 遮罩",
+      "kit": "独立 spinner",
+      "why": "包裹容器+全屏遮罩独立小件"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "custom indicator",
+      "official": "indicator ReactNode",
+      "kit": "内置环",
+      "why": "自定义指示符独立小件"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "classNames/styles",
+      "official": "语义 class/行内 style",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "size(small/medium/large)×spinning×description×percent×theme(4)",
+    "geometry": {
+      "dotSize": "controlHeightLG/2=20",
+      "dotSizeSM": "controlHeightLG*0.35=14",
+      "dotSizeLG": "controlHeight=32",
+      "dotColor": "colorTextDescription"
+    },
+    "interactionRules": "纯展示：圆弧环 + 描述 + percent；spinning=false 不渲染；无交互",
+    "demoCoverage": "basic/tip/size/percent 全实现",
+    "fixtures": "sp#0 基本 / sp#1 带描述 / sp#2 尺寸 / sp#3 百分比",
+    "gaps": [
+      "转圈动画(DIFF-001)",
+      "包裹/fullscreen(DIFF-002)",
+      "custom indicator(DIFF-003)",
+      "classNames(DIFF-004)"
+    ],
+    "perf": {
+      "mount_ms": 0.01,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/spin_props.go",
+      "ui/kit/spin_theme.go",
+      "ui/kit/spin_render.go",
+      "ui/kit/spin_state.go"
+    ],
+    "window": "spin",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "转圈动画 DIFF-001",
+      "包裹/fullscreen DIFF-002",
+      "custom indicator DIFF-003",
+      "classNames DIFF-004"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "带描述",
+        "尺寸",
+        "百分比",
+        "功能 API 表"
+      ],
+      "apiRows": 11,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "sp",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sp#0.spinning",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "SP-b1 基本",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sp#0.size",
+                "expect": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "带描述",
+        "cases": [
+          {
+            "name": "SP-t1 spinning",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sp#1.spinning",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "尺寸",
+        "cases": [
+          {
+            "name": "SP-s1 large",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sp#2.size",
+                "expect": "large"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "百分比",
+        "cases": [
+          {
+            "name": "SP-p1 50%",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sp#3.percent",
+                "expect": 50
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

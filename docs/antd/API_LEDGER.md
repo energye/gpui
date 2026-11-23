@@ -102,7 +102,15 @@
 | 2026-11-24 | Pagination v2（第五十二个 🟩，F5 导航）：kit pagination_props/theme/render/state（页码列表+省略号+simple+size chip+showTotal） |
 | 2026-11-24 | Steps v2（第五十三个 🟩，F5 导航）：kit steps_props/theme/render/state（水平/垂直步骤条 + 四态图标 + dot + percent） |
 | 2026-11-24 | Progress v2（第五十四个 🟩，F5 反馈）：kit progress_props/theme/render/state（line/circle/dashboard + steps 分段 + success + status） |
+| 2026-11-24 | Spin v2（第五十五个 🟩，F5 反馈）：kit spin_props/theme/render/state（圆弧环 + 描述 + percent + fullscreen + delay） |
 
+
+## 2026-11-24 修订（Spin v2 新组件闭环轮——第五十五个 🟩，F5 反馈）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（spin_props/theme/render/state 新） | Spin 公开 API | +`Spin(props)`（声明式）；`SpinProps`（Spinning·SpinningSet/Size/Description/Tip/Percent·PercentSet/Fullscreen/Delay/Indicator/TrackID）；`SpinIsSpinning`/`SpinDescription`/`SpinDotSize`；`ResolveSpin` verbatim；`SpinInstance`（圆弧环 + 描述 + percent + fullscreen 遮罩底 + delay 延时门控，spinning=false 不渲染） |
+| kit 示例 | `examples/kit/spin`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第五十五个 🟩；4 官方 demo（基本/带描述/尺寸/百分比）；api 11 逐名；coverage PASS（token 5） |
 
 ## 2026-11-24 修订（Progress v2 新组件闭环轮——第五十四个 🟩，F5 反馈）
 
