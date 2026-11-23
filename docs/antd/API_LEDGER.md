@@ -69,6 +69,267 @@
 | 2026-11-21 | 初版：收录锚机制/断言集 v2/audit/locale/easing token 五批公开 API（0034298b、1993a805、e54b3a02） |
 | 2026-11-21 | **零侵入归位重写**：测试机器迁 uitest；rendering/kit 锚 API 清退；TrackedRect/窗口平台能力入账（本批） |
 | 2026-11-23 | Slider v2（第二十一个 🟩）：kit slider 四件套 + behavior drag 通道（OnDragMove/OnDragEnd）+ uitest drag op（DragRef/injectDrag）+ spectools schema op.drag |
+| 2026-11-23 | QRCode v2（第二十二个 🟩，F1 收官）：qrcode 命令式全重写为声明式（QRCode Widget + QRCodeProps.Styles/IconBuf/StatusRender→Widget + RenderType）；spectools isSepRow 对齐冒号 + api-audit pascal 缩写白名单 |
+| 2026-11-23 | Segmented v2（第二十三个 🟩，F2 第七件）：kit segmented 四件套（声明式 Widget + 单 paint 面）；theme +ColorTextLabel token |
+| 2026-11-23 | FloatButton v2（第二十四个 🟩，F2 收官）：kit float_button 五件套（FloatButton/Group/BackTop 声明式）；Window +ScrollToTop |
+| 2026-11-23 | Input v2（第二十五个 🟩，F3 开门）：kit input 五件套（Input/TextArea/Search/Password/OTP/Group 声明式）；theme +ControlOutline/ColorErrorOutline/ColorWarningOutline |
+| 2026-11-23 | InputNumber v2（第二十六个 🟩，F3 第二件）：kit input_number 四件套；spectools prepareComponentTokenKeys 读 token.ts |
+| 2026-11-23 | Select v2（第二十七个 🟩，F3 第三件）：kit select 四件套（声明式+下拉叠层）；theme +ControlItemBgHover/ControlItemBgActive |
+| 2026-11-23 | AutoComplete v2（第二十八个 🟩，F3 第四件）：kit auto_complete 三件套（可输入+建议下拉，复用 Select 几何） |
+| 2026-11-23 | Mentions v2（第二十九个 🟩，F3 第五件）：kit mentions 三件套（多行输入+@ 建议下拉，复用 Select 几何） |
+| 2026-11-23 | DatePicker v2（第三十个 🟩，F3 第六件）：kit date_picker 四件套（date 单面板+日历网格 G4 生成） |
+| 2026-11-24 | TimePicker v2（第三十一个 🟩，F3 第七件）：kit time_picker 三件套（时/分/秒三列选择，复用 DatePicker 面板 token） |
+| 2026-11-24 | ColorPicker v2（第三十二个 🟩，F3 第八件）：kit color_picker 四件套（饱和度方块+滑块+预设，复用 G5 ColorModelColor） |
+| 2026-11-24 | Upload v2（第三十三个 🟩，F3 第九件）：kit upload 声明式组件（复用 G6 UploadInstance）；G6 能力窗目录归位 upload→upload-semantics |
+| 2026-11-24 | Tooltip v2（第三十四个 🟩，F4 开门）：kit tooltip 四件套；Window +SetOverlayCount/OverlayCounts（K4 接线）；ingest/coverage embed 展开 |
+| 2026-11-24 | Popover v2（第三十五个 🟩，F4 第二件）：kit popover 四件套（title/content/wireframe 气泡，复用 Tooltip 共享面） |
+| 2026-11-24 | Popconfirm v2（第三十六个 🟩，F4 第三件）：kit popconfirm 三件套（title/description+确认取消按钮，复用 Popover 几何） |
+| 2026-11-24 | Dropdown v2（第三十七个 🟩，F4 第四件）：kit dropdown 三件套（菜单列表弹层+禁用/分隔线） |
+| 2026-11-24 | Menu v2（第三十八个 🟩，F4 第五件）：kit menu 三件套（vertical/inline/horizontal 列表+SubMenu 内嵌展开+多选）；84 token 镜像 |
+| 2026-11-24 | Modal v2（第三十九个 🟩，F4 第六件）：kit modal 三件套（遮罩+面板+页脚按钮，复用 G1 ComputeModalHostPanel）；modal band K4 采集 |
+| 2026-11-24 | Drawer v2（第四十个 🟩，F4 第七件）：kit drawer 三件套（遮罩+四向侧边面板+Esc 关闭）；drawer band K4 采集 |
+| 2026-11-24 | Message v2（第四十一个 🟩，F4 第八件）：kit message_props + MessageHost（复用 G2 NoticeQueue + OpenToast 投影）；message band K4 采集 |
+| 2026-11-24 | Notification v2（第四十二个 🟩，F4 第九件）：kit notification_props + NotificationHost（复用 G2 + OpenCard 投影）；notification band K4 采集 |
+| 2026-11-24 | Tour v2（第四十三个 🟩，F4 收官件）：kit tour_props/render/state（复用 G3 打洞语义 + TourToMaskProps 投影）；tour band K4 采集 |
+| 2026-11-24 | Tree v2（第四十四个 🟩，F5 树形件）：kit tree_props/theme/render/state（initComponentToken verbatim + 展平/展开/选中/勾选父子联动）；解锁 Cascader/TreeSelect |
+| 2026-11-24 | Cascader v2（第四十五个 🟩，F3 级联件）：kit cascader_props/theme/render/state（prepareComponentToken verbatim + 触发框复用 Input + 多列级联下拉） |
+| 2026-11-24 | TreeSelect v2（第四十六个 🟩，F3 树选择件）：kit tree_select_props/theme/render/state（Tree initComponentToken + 触发框复用 Input + 树下拉复用 Tree） |
+| 2026-11-24 | Flex v2（第四十七个 🟩，F5 布局件）：kit flex_props/widget；**引擎 ui/rendering/flex.go +FlexJustify（六态）+Wrap（多行）+RenderFlex.Justify/Wrap 字段**；prim +FlexLayoutJustify/NewFlexBoxJustify |
+| 2026-11-24 | Space v2（第四十八个 🟩，F5 布局件）：kit space_props/widget（复用 Flex + separator 插槽） |
+| 2026-11-24 | Layout v2（第四十九个 🟩，F5 布局骨架）：kit layout_props/theme/widget（Layout/Header/Sider/Content/Footer，Sider 可折叠）；**收敛**：Tree/TreeSelect 树算法并入 ui/kit/tree_algo.go 泛型单一实现 |
+
+
+## 2026-11-24 修订（Layout v2 新组件闭环轮——第四十九个 🟩，F5 布局骨架 + 收敛轮）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（layout_props/theme/widget 新） | Layout 公开 API | +`Layout`/`Header`/`Sider`/`Content`/`Footer`（声明式布局骨架）；`LayoutProps`（HasSider/TrackID）；`HeaderProps`/`ContentProps`/`FooterProps`；`SiderProps`（Width/CollapsedWidth/Collapsed·CollapsedSet/DefaultCollapsed/Collapsible/ReverseArrow/Theme/Trigger/TriggerSet/Breakpoint/ZeroWidthTriggerStyle/OnCollapse/OnBreakpoint/TrackID）；`ResolveLayout` verbatim；`SiderInstance`/`BuildSider`（可折叠 trigger 交互） |
+| kit | `ui/kit`（tree_algo.go 新） | **收敛**：树算法单一实现 | Tree 与 TreeSelect 的展平/全部键/勾选父子联动/半选/祖先补齐原为两份平行实现，收敛为泛型 `treeAllExpandableKeys`/`treePreorderKeys`/`treeCheckedAfterToggle`/`treeIsHalfChecked`/`treeWithAncestorsKeys`（访问器注入 key/kids/disableCheckbox）；两组件收敛为薄包装；节点类型（Key vs Value 官方差异）保留不合并 |
+| kit 示例 | `examples/kit/layout`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第四十九个 🟩；4 官方 demo（基本/侧边栏/浅色侧栏/可收起）；api 15 逐名；coverage PASS（token 19） |
+
+## 2026-11-24 修订（Space v2 新组件闭环轮——第四十八个 🟩，F5 布局件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（space_props/space_widget 新） | Space 公开 API | +`Space(props, children...)`（声明式间距容器）；`SpaceProps`（Size/SizePx·SizePxSet/Vertical/Orientation/Wrap/Align/Separator/Split/Block/TrackID）；`SpaceSize` 常量（small/middle/large）；`ResolveSpaceGap`（small=paddingXS/middle=padding/large=paddingLG）/`SpaceIsVertical`；children 间插入 separator 走 Flex 布局 |
+| kit 示例 | `examples/kit/space`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第四十八个 🟩；4 官方 demo（基本/大小/垂直/分隔符）；api 12 去重逐名；coverage PASS（token 3+resetStyle） |
+
+## 2026-11-24 修订（Flex v2 新组件闭环轮——第四十七个 🟩，F5 布局件；引擎 justify+wrap 补齐）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 引擎 | `ui/rendering`（flex.go） | +FlexJustify 枚举（Start/Center/End/SpaceBetween/SpaceAround/SpaceEvenly）+RenderFlex.Justify/Wrap 字段 +layoutWrap 多行流式布局 +ComputeFlexLayout justify 参数 | CSS justify-content + flex-wrap: wrap 引擎级实现；默认 Start/无 wrap=历史行为（向后兼容，现有 flex 测试零改动仍绿）；+7 条单测 |
+| prim | `ui/kit/internal/prim`（layout.go） | +FlexLayoutJustify/NewFlexBoxJustify | justify+wrap 的 kit 入口 |
+| kit | `ui/kit`（flex_props/flex_widget 新） | Flex 公开 API | +`Flex(props, children...)`（声明式布局容器）；`FlexProps`（Vertical/Orientation/Wrap/Justify·JustifySet/Align·AlignSet/Gap/GapPx·GapPxSet/Inline/Width/TrackID）；`FlexJustify`/`FlexAlign`/`FlexGapSize` 常量；`ResolveFlexGap`（small=paddingXS/medium=padding/large=paddingLG）/`FlexIsVertical` |
+| kit 示例 | `examples/kit/flex`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第四十七个 🟩；4 官方 demo（基本/对齐/间隙/换行）；api 8 逐名；coverage PASS（token 4） |
+
+## 2026-11-24 修订（TreeSelect v2 新组件闭环轮——第四十六个 🟩，F3 树选择件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（tree_select_props/theme/render/state 新） | TreeSelect 公开 API | +`TreeSelect(props)`（声明式）；`TreeSelectProps`（TreeData/Value·ValueSet/DefaultValue/Placeholder/Size/Variant·VariantSet/Status/Disabled/AllowClear·AllowClearSet/Multiple/TreeCheckable/TreeCheckStrictly/TreeDefaultExpandAll/TreeDefaultExpandedKeys/TreeExpandedKeys·TreeExpandedKeysSet/ShowSearch/ShowCheckedStrategy/ListHeight/Open·OpenSet/DefaultOpen/Prefix/Width/OnChange/OnOpenChange/TrackID）；`TreeSelectNode`（Value/Title/Children/Disabled/DisableCheckbox/Selectable·SelectableSet）；`ResolveTreeSelect` 复用 Tree initComponentToken；`TreeSelectInstance`（触发框复用 Input + 树下拉复用 Tree，switcher 展开/checkbox 勾选父子联动/单选多选/showCheckedStrategy 标签聚合） |
+| kit 示例 | `examples/kit/tree-select`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第四十六个 🟩；4 官方 demo（基本/可勾选/多选/默认展开）；api 71 去重逐名；coverage PASS（token 4） |
+
+## 2026-11-24 修订（Cascader v2 新组件闭环轮——第四十五个 🟩，F3 级联件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（cascader_props/theme/render/state 新） | Cascader 公开 API | +`Cascader(props)`（声明式）；`CascaderProps`（Options/Value·ValueSet/DefaultValue/Placeholder/Size/Variant·VariantSet/Status/Disabled/AllowClear·AllowClearSet/ChangeOnSelect/ExpandTrigger/Open·OpenSet/DefaultOpen/Multiple/ShowSearch/DisplayRender/Prefix/Width/OnChange/OnOpenChange/TrackID）；`CascaderOption`（Value/Label/Children/Disabled）；`CascaderResolveDisplay` 默认 "/" 拼接；`ResolveCascader` 官方 prepareComponentToken verbatim；`CascaderInstance`（触发框复用 Input 几何 + 多列级联下拉叠层，点击有子→展开列/叶子→取值关闭/changeOnSelect 每级取值/expandTrigger hover-click/allowClear） |
+| kit 示例 | `examples/kit/cascader`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第四十五个 🟩；4 官方 demo（基本/默认值/禁用选项/点选每级）；api 57 去重逐名；coverage PASS（token 8） |
+
+## 2026-11-24 修订（Tree v2 新组件闭环轮——第四十四个 🟩，F5 树形件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（tree_props/theme/render/state 新） | Tree 公开 API | +`Tree(props)`（声明式）；`TreeProps`（TreeData/Checkable/CheckStrictly/Selectable·SelectableSet/Multiple/DefaultExpandAll/DefaultExpandParent/DefaultExpandedKeys/ExpandedKeys·ExpandedKeysSet/DefaultSelectedKeys/SelectedKeys·SelectedKeysSet/DefaultCheckedKeys/CheckedKeys·CheckedKeysSet/BlockNode/ShowLine/ShowIcon/AutoExpandParent/Disabled/Width/OnSelect/OnCheck/OnExpand/TrackID）；`TreeNode`（Key/Title/Children/Disabled/DisableCheckbox/Selectable·SelectableSet/Icon）；`ResolveTree` 官方 initComponentToken verbatim；`TreeInstance`（展平可见行+switcher 展开+checkbox 勾选父子联动+选中底 blockNode/内容宽+showLine 连接线+autoExpandParent，OnTapAt 三通道命中） |
+| kit 示例 | `examples/kit/tree`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第四十四个 🟩；4 官方 demo（基本/受控/块级/连接线）；api 51 去重逐名；coverage PASS（token 9） |
+
+## 2026-11-24 修订（Tour v2 新组件闭环轮——第四十三个 🟩，F4 收官件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（tour_props/render/state 新） | Tour 公开 API | +`Tour(props)`（声明式）；`TourProps`（Open·OpenSet/Current·CurrentSet/Steps/Arrow·ArrowSet/CloseIcon·CloseIconSet/DisabledInteraction/Gap·GapSet/Keyboard·KeyboardSet/Placement·PlacementSet/Mask·MaskSet/MaskColor*/Type/ZIndex·ZIndexSet/ScrollIntoViewOptions/IndicatorsRender/ActionsRender/Locale/ViewportW·H/OnChange/OnClose/OnFinish/TrackID）；`TourStepProps`（Target·TargetSet/Arrow·ArrowSet/CloseIcon·CloseIconSet/Cover·CoverSet/Title/Description/Placement·PlacementSet/OnClose/Mask·MaskSet/Type·TypeSet/NextButtonProps/PrevButtonProps/ScrollIntoViewOptions）；`TourButtonProps`；`TourToMaskProps`/`TourStepsToMask` 投影 G3；`TourInstance`（打洞遮罩 FillDRRect + 卡片 title/description/cover/indicators/actions/close 分区，OnTapAt 路由 G3 Next/Prev/Close/ClickHole） |
+| kit 示例 | `examples/kit/tour`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第四十三个 🟩；4 官方 demo（基本/主色/无遮罩/右侧放置）；api 26 去重逐名；coverage PASS（token 9 含 arrow contentRadius/limitVerticalRadius） |
+
+## 2026-11-24 修订（Notification v2 新组件闭环轮——第四十二个 🟩，F4 第九件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（notification_props/render/state 新） | Notification 公开 API | +`NotificationHost(props)`（声明式）；`NotificationProps`（Title/Description/Type/Duration·DurationSet/Key/Placement·PlacementSet/Closable·ClosableSet/ShowProgress/PauseOnHover·PauseOnHoverSet/IconName/Actions/OnClose/Width）；`NotificationHostInstance.OpenCard` 投影到 G2 NoticeQueueNotificationConfig；角落卡片渲染 |
+| kit 示例 | `examples/kit/notification`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第四十二个 🟩；4 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..004 |
+
+
+## 2026-11-24 修订（Message v2 新组件闭环轮——第四十一个 🟩，F4 第八件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（message_props/render/state 新） | Message 公开 API | +`MessageHost(props)`（声明式）；`MessageProps`（Content/Duration·DurationSet/Type/IconName/Key/PauseOnHover·PauseOnHoverSet/OnClose/MaxCount/Width）；`MessageHostInstance.OpenToast(MessageProps)` 投影到 G2 NoticeQueueMessageConfig；顶部居中 toast 渲染 |
+| kit 示例 | `examples/kit/message`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第四十一个 🟩；4 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..004 |
+
+
+## 2026-11-24 修订（Drawer v2 新组件闭环轮——第四十个 🟩，F4 第七件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（drawer_props/render/state 新） | Drawer 公开 API | +`Drawer(props)`（声明式）；`DrawerProps`（Open·OpenSet/Title/Content/Footer/Extra/Placement/Size·SizeSet/Closable·ClosableSet/Mask·MaskSet/MaskClosable/Keyboard·KeyboardSet/ViewportW·ViewportH/OnClose/AfterOpenChange）；`DrawerPlacement`（right/left/top/bottom）；`DrawerSize`；实例全屏遮罩+侧边面板+Esc 关闭 |
+| kit 示例 | `examples/kit/drawer`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第四十个 🟩；4 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..004 |
+
+
+## 2026-11-24 修订（Modal v2 新组件闭环轮——第三十九个 🟩，F4 第六件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（modal_props/render/state 新） | Modal 公开 API | +`Modal(props)`（声明式）；`ModalProps`（Open·OpenSet/Title/Content/OkText/CancelText/OkType/Width·WidthSet/Centered/Closable·ClosableSet/Mask·MaskSet/MaskClosable/Keyboard·KeyboardSet/Footer·FooterSet/ConfirmLoading/ViewportW·ViewportH/OnOk/OnCancel/AfterClose）；`ModalToHostConfig` 投影到 G1 配置；实例全屏遮罩+面板 |
+| kit 示例 | `examples/kit/modal`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第三十九个 🟩；4 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..004 |
+
+
+## 2026-11-24 修订（Menu v2 新组件闭环轮——第三十八个 🟩，F4 第五件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（menu_props/render/state 新） | Menu 公开 API | +`Menu(props)`（声明式）；`MenuProps`（Items/Mode/Theme/Selectable·SelectableSet/Multiple/SelectedKeys·SelectedSet/DefaultSelectedKeys/OpenKeys·OpenSet/DefaultOpenKeys/InlineIndent/Width/OnClick/OnSelect/OnOpenChange）；`MenuItem`（Kind 四态/Key/Label/Icon/Disabled/Children）；`MenuMode`；实例菜单列表+SubMenu 内嵌展开+选中高亮 |
+| kit 示例 | `examples/kit/menu`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第三十八个 🟩；4 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..004 |
+
+
+## 2026-11-24 修订（Dropdown v2 新组件闭环轮——第三十七个 🟩，F4 第四件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（dropdown_props/render/state 新） | Dropdown 公开 API | +`Dropdown(props)`（声明式）；`DropdownProps`（Items/Arrow·ArrowSet/Disabled/Placement/Trigger/Open·OpenSet/Child/OnClick/OnOpenChange）；`DropdownMenuItem`（Key/Label/Icon/Disabled/Divider）；实例菜单列表弹层 |
+| kit 示例 | `examples/kit/dropdown`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第三十七个 🟩；4 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..004 |
+
+
+## 2026-11-24 修订（Popconfirm v2 新组件闭环轮——第三十六个 🟩，F4 第三件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（popconfirm_props/render/state 新） | Popconfirm 公开 API | +`Popconfirm(props)`（声明式）；`PopconfirmProps`（Title/Description/OkText/CancelText/OkType/ShowCancel·ShowCancelSet/Icon/Disabled/Placement/Open·OpenSet/DefaultOpen/Trigger/Child/OnConfirm/OnCancel/OnOpenChange）；`PopconfirmShowCancel`；实例气泡（图标+title+description+取消/确认按钮 OnTapAt 分区） |
+| kit 示例 | `examples/kit/popconfirm`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第三十六个 🟩；4 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..004 |
+
+
+## 2026-11-24 修订（Popover v2 新组件闭环轮——第三十五个 🟩，F4 第二件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（popover_props/theme/render/state 新） | Popover 公开 API | +`Popover(props)`（声明式）；`PopoverProps`（Title/Content/Placement/Arrow·ArrowSet/Color/Wireframe/Open·OpenSet/DefaultOpen/Trigger/MouseEnterDelay/MouseLeaveDelay/Child/OnOpenChange）；`ResolvePopover` 官方 prepareComponentToken verbatim；实例气泡（title 行+wireframe 分隔线+content 多行+arrow） |
+| kit 示例 | `examples/kit/popover`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第三十五个 🟩；4 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..004 |
+
+
+## 2026-11-24 修订（Tooltip v2 新组件闭环轮——第三十四个 🟩，F4 开门件 + K4 接线 + ingest embed 修复）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（tooltip_props/theme/render/state 新） | Tooltip 公开 API | +`Tooltip(props)`（声明式）；`TooltipProps`（Title/Placement/Arrow·ArrowSet/Color/Open·OpenSet/DefaultOpen/Trigger/MouseEnterDelay/MouseLeaveDelay/Child/OnOpenChange）；`TooltipPlacement`；`TooltipPlacementOf`/`TooltipArrowVisible`；`ResolveTooltip` 官方 prepareComponentToken verbatim；实例气泡面+placement 偏移 |
+| kit | `ui/kit`（window.go） | +`Window.SetOverlayCount(band,n)`/`OverlayCounts()` | 窗口级浮层计数注册表（生产语义：自动化/远程/a11y 读浮层栈深度）；K4 采集源 |
+| uitest | `uitest`（run.go） | real driver `Overlays` 从空 map 改 `d.win.OverlayCounts()` | K4 overlay 断言采集接线（Tooltip 首用） |
+| spectools | `scripts/spectools`（ingest.go/coverage.go） | `<embed src="./shared/...">` 就地展开 | tooltip/popover/popconfirm/skeleton 共享表纳入对账；skeleton spec 补 classNames/styles |
+| kit 示例 | `examples/kit/tooltip`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第三十四个 🟩；5 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..004 |
+
+
+## 2026-11-24 修订（Upload v2 新组件闭环轮——第三十三个 🟩，F3 第九件 + G6 目录归位）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（upload_kit_widget.go/upload_component.go 新） | Upload 声明式组件 | +`Upload(props)`（声明式，复用 G6 UploadProps）；`UploadInstanceWidget`/`BuildUploadWidget`/`ResolveUploadPaint`/`UploadPaintResolved`；text/picture-card 文件列表渲染+触发+移除+拖拽区 |
+| kit 示例 | `examples/kit/upload`（新，F3 组件窗）+ `examples/kit/upload-semantics`（G6 能力窗归位） | doc.Page 窗 + spec v2 + fp 车道 | 第三十三个 🟩；5 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..004 |
+
+
+## 2026-11-24 修订（ColorPicker v2 新组件闭环轮——第三十二个 🟩，F3 第八件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（color_picker_props/theme/render/state 新） | ColorPicker 公开 API | +`ColorPicker(props)`（声明式）；`ColorPickerProps`（Value·ValueSet/DefaultValue/Disabled/DisabledAlpha/AllowClear/ShowText/Format/Size/Variant/Status/Presets/Open·OpenSet/Width/OnChange/OnOpenChange）；`ColorPickerFormat`；`ColorPickerFormatString`；`ResolveColorPicker` 官方 mergeToken verbatim；实例颜色面板（饱和度方块点击取色+滑块+预设） |
+| kit 示例 | `examples/kit/color-picker`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第三十二个 🟩；6 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..004 |
+
+
+## 2026-11-24 修订（TimePicker v2 新组件闭环轮——第三十一个 🟩，F3 第七件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（time_picker_props/render/state 新） | TimePicker 公开 API | +`TimePicker(props)`（声明式）；`TimePickerProps`（Value·ValueSet/DefaultValue/Placeholder/Format/Size/Variant/Status/Disabled/AllowClear/Open·OpenSet/Use12Hours/HourStep/MinuteStep/SecondStep/ShowNow/Width/OnChange/OnOpenChange）；`TimePickerStep`；实例时/分/秒三列面板（复用 DatePicker time 几何） |
+| kit 示例 | `examples/kit/time-picker`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第三十一个 🟩；6 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..004 |
+
+
+## 2026-11-23 修订（DatePicker v2 新组件闭环轮——第三十个 🟩，F3 第六件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（date_picker_props/theme/render/state 新） | DatePicker 公开 API | +`DatePicker(props)`（声明式）；`DatePickerProps`（Picker/PickerSet/Value·ValueSet/DefaultValue/Placeholder/Format/Size/Variant/Status/Disabled/AllowClear/Open·OpenSet/Width/MinDate/MaxDate/DisabledDate/OnChange/OnOpenChange）；`DatePickerPicker`；`DatePickerPickerKind`/`DatePickerIsDateDisabled`；`ResolveDatePicker` 官方 initPanelComponentToken verbatim；实例日历面板 6×7 网格 |
+| kit 示例 | `examples/kit/date-picker`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第三十个 🟩；5 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..005 |
+
+
+## 2026-11-23 修订（Mentions v2 新组件闭环轮——第二十九个 🟩，F3 第五件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（mentions_props/render/state 新） | Mentions 公开 API | +`Mentions(props)`（声明式）；`MentionsProps`（Options/Value·ValueSet/DefaultValue/Placeholder/Size/Variant/Status/Disabled/AllowClear/Prefix/Split/Rows/Width/OnChange/OnSearch/OnSelect）；`MentionsPrefix`/`MentionsSplit`；实例多行输入内核+@ 触发建议下拉+选后拼接 prefix+name+split |
+| kit 示例 | `examples/kit/mentions`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第二十九个 🟩；5 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..005 |
+
+
+## 2026-11-23 修订（AutoComplete v2 新组件闭环轮——第二十八个 🟩，F3 第四件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（auto_complete_props/render/state 新） | AutoComplete 公开 API | +`AutoComplete(props)`（声明式）；`AutoCompleteProps`（Options/Value·ValueSet/DefaultValue/Placeholder/Size/Variant/Status/Disabled/AllowClear/Backfill/Open·OpenSet/DefaultOpen/ListHeight/Width/OnChange/OnSelect/OnOpenChange）；实例可输入触发框+建议下拉叠层+输入过滤+backfill |
+| kit 示例 | `examples/kit/auto-complete`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第二十八个 🟩；5 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..005 |
+
+
+## 2026-11-23 修订（Select v2 新组件闭环轮——第二十七个 🟩，F3 第三件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（select_props/theme/render/state 新） | Select 公开 API | +`Select(props)`（声明式）；`SelectProps`（Options/Value·ValueSet/DefaultValue/Mode/Placeholder/Size/Variant/Status/Disabled/AllowClear/ShowSearch/Open·OpenSet/MaxCount/MaxTagCount/Prefix/ListHeight/Width/OnChange/OnSelect/OnDeselect/OnOpenChange）；`SelectOption`；`SelectMode`（single/multiple/tags）；`ResolveSelect` 官方 prepareComponentToken verbatim；`SelectIsMultiple`/`SelectHas`/`SelectResolveValue` |
+| theme | `ui/theme`（tokens.go/algorithm.go） | +`Tokens.ControlItemBgHover`/`ControlItemBgActive` | antd alias.ts:96/97 = colorFillTertiary/colorPrimaryBg；Select optionActiveBg/optionSelectedBg 依赖 |
+| kit 示例 | `examples/kit/select`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第二十七个 🟩；7 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..007 |
+
+
+## 2026-11-23 修订（InputNumber v2 新组件闭环轮——第二十六个 🟩，F3 第二件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（input_number_props/theme/render/state 新） | InputNumber 公开 API | +`InputNumber(props)`（声明式）；`InputNumberProps`（Value/ValueSet/DefaultValue/Min/Max/Step/Precision/Controls/Disabled/ReadOnly/Placeholder/Size/Variant/Status/Prefix/Suffix/DecimalSeparator/Width/OnChange/OnStep）；`ResolveInputNumber` 官方 prepareComponentToken verbatim；`FormatInputNumber`/`InputNumberClamp`/`InputNumberStep`；实例步进器 stepBy |
+| spectools | `scripts/spectools/coverage.go` | `prepareComponentTokenKeys` 读 token.ts 回退 | style/index.ts 仅 import 转发时读同目录 token.ts（input-number/button token 定义在独立 token.ts） |
+| kit 示例 | `examples/kit/input-number`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第二十六个 🟩；6 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..008 |
+
+
+## 2026-11-23 修订（Input v2 新组件闭环轮——第二十五个 🟩，F3 开门件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（input_props/theme/render/state/family 新） | Input 公开 API | +`Input(props)`/`InputTextArea`/`InputSearch`/`InputPassword`/`InputOTP`/`InputGroup`（声明式）；`InputProps`（Value/ValueSet/DefaultValue/Placeholder/Size/Variant/Status/Disabled/AllowClear/Prefix/Suffix/ShowCount/MaxLength/Count/Width/OnChange/OnPressEnter/OnClear/OnSuffixTap/Styles）；`InputTextAreaProps`/`InputSearchProps`/`InputPasswordProps`/`InputOTPProps`/`InputGroupProps`；`ResolveInput` 官方 initComponentToken verbatim；`InputBorderColor`/`InputActiveShadowColor`；实例内嵌 textinput.Box 编辑内核 |
+| theme | `ui/theme`（tokens.go/algorithm.go） | +`Tokens.ControlOutline`/`ColorErrorOutline`/`ColorWarningOutline` | antd alias.ts getAlphaColor(colorXxxBg,colorBgContainer)；Input 焦点环依赖 |
+| kit 示例 | `examples/kit/input`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第二十五个 🟩；11 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..007 |
+
+
+## 2026-11-23 修订（FloatButton v2 新组件闭环轮——第二十四个 🟩，F2 波次收官）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（float_button_props/theme/render/state/group 新） | FloatButton 公开 API | +`FloatButton(props)`/`FloatButtonGroup(props)`/`FloatButtonBackTop(props)`（声明式）；`FloatButtonProps`（Type/Shape/Icon/Content/Disabled/Badge/OnClick/TrackID）；`FloatButtonGroupProps`（Shape/Type/Trigger/Open·OpenSet/Placement/CloseIcon/Disabled/Children/OnOpenChange）；`FloatButtonBackTopProps`（VisibilityHeight/Duration/OnClick）；`FloatButtonBadge`；`ResolveFloatButton` 官方 mergeToken verbatim；`FloatButtonIsMenuMode`/`FloatButtonBackTopVisible` |
+| kit | `ui/kit`（window.go） | +`Window.ScrollToTop(durationMs)` | FloatButton.BackTop 回顶语义（页面滚回 0） |
+| kit 示例 | `examples/kit/float-button`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第二十四个 🟩；11 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..007 |
+
+
+## 2026-11-23 修订（Segmented v2 新组件闭环轮——第二十三个 🟩，F2 第七件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（segmented_props/theme/render/state 新） | Segmented 公开 API | +`Segmented(props) Widget`（声明式）；`SegmentedProps`（Options/Value·ValueSet/DefaultValue·DefaultSet/Block/Disabled/Size/Vertical/Orientation/Shape/Name/OnChange/Styles/TrackID）；`SegmentedOption`（Label/Value/Icon/Disabled/Tooltip）；`SegmentedStyles`（RootBg/RootRadius/ItemBg/IconColor/LabelColor）；`SegmentedValue`（any）；`ResolveSegmented` 官方 genSegmentedStyle verbatim；`SegmentedInstance`（单 paint 面 + OnTapAt 命中反查）；`SegmentedValueEqual`/`SegmentedIsVertical`/`SegmentedResolveInitialValue` |
+| theme | `ui/theme`（tokens.go/algorithm.go） | +`Tokens.ColorTextLabel` 字段 | antd alias.ts:69 = colorTextSecondary（Segmented itemColor 依赖） |
+| kit 示例 | `examples/kit/segmented`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第二十三个 🟩；13 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..005 |
+
+
+## 2026-11-23 修订（QRCode v2 新组件闭环轮——第二十二个 🟩，F1 收官 + 命令式全重写）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（qrcode_state.go 重写） | +`QRCode(props) Widget`（声明式入口） | Flutter W1-W7：qrcodeWidget/CreateState/Build 纯函数；cover 层 Stack 组合；expired 整块 Interactive 刷新；loading ticker 推 spin |
+| kit | `ui/kit`（qrcode_props.go） | QRCodeProps +`Styles`/`IconBuf`/`TrackID` 字段；`QRCodeStatusRender` 签名 `func(info) Widget`（原 string）；+`QRCodeStyles`（RootBg/RootBorder/CoverBg/CoverColor）；`ResolveQRCodeLocale` zh 真值修正（二维码过期/点击刷新/已扫描） | 命令式全重写（用户裁决）；statusRender 扩 Node 形态 |
+| kit | `ui/kit`（qrcode_render.go） | `QRCodeInstance` 改产 base paint 面；+`RenderType()`/`Update`/`Values`/`Generate`/`CoverText`/`ClickRefresh`/`SetOnRefresh`/`HolderContent` 查询门面 | 声明式实例；base 画根框+矩阵+icon excavate，cover 归 widget 层 |
+| kit | `ui/kit`（qrcode_theme.go） | +`ResolveQRCodeStyled(seed, props)` | Styles 覆盖消费；border=colorSplit、root=colorWhite、cover@0.96 |
+| spectools | `scripts/spectools/coverage.go` | `isSepRow` 认对齐冒号（`:--`/`:---:`） | qr-code/color-picker 表头 `:--` 分隔行不泄漏为 prop |
+| spectools | `scripts/spectools/api_audit.go` | `pascal` 缩写白名单（qr→QR/ui→UI/id→ID/url→URL） | qr-code→QRCodeProps 与实现 struct 命名对齐 |
+| kit 示例 | `examples/kit/qr-code`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第二十二个 🟩；10 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；命令式全重写；挂账 DIFF-001..005 |
 
 
 ## 2026-11-23 修订（Slider v2 新组件闭环轮——第二十一个 🟩，F2 第六件）

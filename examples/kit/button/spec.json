@@ -1074,6 +1074,18 @@
       "type": "CSS",
       "desc": "官方 genButtonStyle CSS 面字色",
       "src": "Token"
+    },
+    {
+      "name": "groupBorderColor",
+      "type": "string",
+      "desc": "Group border color",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "defaultBorderColorDisabled",
+      "type": "string",
+      "desc": "Default border disabled",
+      "src": "ComponentToken"
     }
   ],
   "tokenDefaults": [

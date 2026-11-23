@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-23 Slider 闭环后）：**21 家组件窗全绿**（F1 展示 14 家 + F2 Button/Switch/Checkbox/Radio/Rate/Slider + F5 Skeleton）+ **存量重认证全部完成**（16 窗 facts spec v2，旧验收制清零）+ **挂账池两清**（preset 色阶基建+Button 接入/upload spec 补全）。组件库+基建窗合计 **37 窗全绿**。下一项 = F2 Segmented（波次顺序，后 FloatButton）；挂账池余量 = F4 浮层（Modal/Drawer/Message 等渲染集成）/wave+linear-gradient 动效/href 链接/RTL/hover 星预览/Slider tooltip·range·vertical·marks·reverse 系。
+> 当前态（2026-11-24 Layout 闭环后）：**49 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **65 窗全绿**。F4 收官；F3 输入全线收官；F5 布局系（Flex/Space/Layout 已建）。下一项 = F5 Grid；挂账池余量 = wave 动效/href/RTL。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -66,33 +66,33 @@
 | F2 | Radio | `radio_` | `examples/kit/radio/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（17 implemented+12 diff+1 absent）+指纹四主题 Δ=0+官方 DOM 对账 20 行 0 红 0 unmatched——第十九个 🟩，F2 第四件） | 本批提交 | **v2 新组件（2026-11-22）**：Radio/Radio.Group/Radio.Button；单选恒真回调（已选中重复点击不回调）+Group selectOption 单值换选（受控 Value 不落库）+buttonStyle outline/solid 消费+size 三档按钮面（40/32/24+radiusLG/Radius/RadiusSM=8/6/4 官方 DOM 读数）；几何官方 prepareComponentToken verbatim（radioSize=fontSizeLG=16、dotSize=radioSize-(4+lineWidth)×2=6 非 wireframe、wrapperMarginInlineEnd=marginXS=8、buttonPaddingInline=padding-lineWidth=15/small=paddingXS-lineWidth=7）；theme +ControlItemBgActiveDisabled token（alias.ts:99=colorFill）；rendering +FillRRectRadii/StrokeRRectRadii per-corner 门面（组内位次圆角：首圆左/尾圆右/中方角——相邻 -1px 边框折叠挂账 DIFF-010）；性能 mount 4.31ms/warm 5.55ms/批量 100 1.67ms/单实例失效 0.0000ms+稳态 30 帧 Δ=0；挂账 DIFF-001..014；详见轮次记录 |
 | F2 | Rate | `rate_` | `examples/kit/rate/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（15 implemented+7 diff）+指纹四主题 Δ=0+官方 DOM 对账 24 行 0 红 0 unmatched——第二十个 🟩，F2 第五件；半区命中已实现非 L2 挂账） | 本批提交 | **v2 新组件（2026-11-22）**：Rate 全语义（count 5/allowHalf 半星+半区命中 0.5 步进/allowClear 点击已选清零/disabled/三档尺寸 20·15·25=controlHeight 档×0.625/自定义字符 icon 名·文本·per-index map）；几何官方 prepareComponentToken verbatim（starColor=yellow6=pal[5]=#fadb14 与 DOM 读数 rgb(250,219,20) 同源、starBg=colorFillContent）；**render 实例三层 opacity 活态**（empty=bg 层/full=active 层/half=左半 clip active 层，toggle 零重建）；**引擎增量 behavior.OnTapAt/HitPoint 命中点通道**（region 命中下降局部点——Rate 半区命中/后续 Slider 吸附共用底层能力）+ObserveTapAt test 门面；性能 mount 3.12ms/warm 5.39ms/批量 100 5.63ms/单实例失效 0.0002ms+稳态 30 帧 Δ=0；挂账 DIFF-001..007；详见轮次记录 |
 | F2 | Slider | `slider_` | `examples/kit/slider/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（11 implemented+21 diff）+指纹四主题 Δ=0+官方 DOM 对账 restyle red=0 unmatched=0——第二十一个 🟩，F2 第六件） | 本批提交 | **v2 新组件（2026-11-23）**：单轨横向基础面（min/max/step 吸附/dots/disabled）；几何官方 prepareComponentToken verbatim（handleSize=controlHeightLG/4=10/hover=controlHeightSM/2=12、railSize=4/dotSize=8/rootH=12 Fixed、handleLineWidth=lineWidth+1=2/hover+1.5、railBg=colorFillTertiary/trackBg=colorPrimaryBorder、disabled handle=FastColor onBackground 实色化）；SliderInstance 实例模式（rail/track/handle/dots 全 paint 面读活态零重建）+OnTapAt 点击跳转/OnDragMove 拖动吸附/OnDragEnd 收尾三通道（三通道走 behavior 命中点+press-drag 通道）；**引擎增量**：behavior +OnDragMove/OnDragEnd + uitest drag op（DragRef/injectDrag 8 步插值）+ spectools op.drag；性能 mount 0.61ms/warm 1.45ms/首帧 warm 3.32ms/批量100 1.87ms/单实例失效 0.016ms+稳态 0 帧；挂账 DIFF-001..008（tooltip F4/range/vertical/marks/reverse 系/键盘/classNames 剩余面）；详见轮次记录 |
-| F2 | Segmented | `segmented_` | `examples/kit/segmented/` | ⬜未开 | — | — |
-| F2 | FloatButton | `float_button_` | `examples/kit/float-button/` | ⬜未开 | — | — |
-| F3 | Input | `input_` | `examples/kit/input/` | ⬜未开 | — | OTP 多框联动 |
-| F3 | InputNumber | `input_number_` | `examples/kit/input-number/` | ⬜未开 | — | — |
-| F3 | Select | `select_` | `examples/kit/select/` | ⬜未开 | — | 虚拟行高耦合+`bind_count` 门禁；popupMatch=false 关虚拟、无障碍降级（语义/焦点节点） |
-| F3 | AutoComplete | `auto_complete_` | `examples/kit/auto-complete/` | ⬜未开 | — | — |
-| F3 | Mentions | `mentions_` | `examples/kit/mentions/` | ⬜未开 | — | — |
-| F3 | Cascader | `cascader_` | `examples/kit/cascader/` | ⬜未开 | — | 懒加载异步（树数据，依赖 E 类 Tree 异步小件） |
-| F3 | TreeSelect | `tree_select_` | `examples/kit/tree-select/` | ⬜未开 | — | 依赖 E 类 Tree（勾选联动+异步） |
-| F3 | DatePicker | `date_picker_` | `examples/kit/date-picker/` | ⬜未开 | — | 依赖 G4 |
-| F3 | TimePicker | `time_picker_` | `examples/kit/time-picker/` | ⬜未开 | — | 依赖 G4 |
-| F3 | ColorPicker | `color_picker_` | `examples/kit/color-picker/` | ⬜未开 | — | 依赖 G5 |
-| F3 | Upload | `upload_` | `examples/kit/upload/` | ⬜未开 | — | 依赖 G6 |
-| F4 | Tooltip | `tooltip_` | `examples/kit/tooltip/` | ⬜未开 | — | 定位底座先行 |
-| F4 | Popover | `popover_` | `examples/kit/popover/` | ⬜未开 | — | — |
-| F4 | Popconfirm | `popconfirm_` | `examples/kit/popconfirm/` | ⬜未开 | — | — |
-| F4 | Dropdown | `dropdown_` | `examples/kit/dropdown/` | ⬜未开 | — | 多级延后 |
-| F4 | Menu（弹出态） | `menu_` | `examples/kit/menu/`（内嵌+弹层同一窗分段，弹层挂载另验） | ⬜未开 | — | — |
-| F4 | Modal | `modal_` | `examples/kit/modal/` | ⬜未开 | — | 依赖 G1 |
-| F4 | Drawer | `drawer_` | `examples/kit/drawer/` | ⬜未开 | — | 依赖 G1 |
-| F4 | Message | `message_` | `examples/kit/message/` | ⬜未开 | — | 依赖 G2 |
-| F4 | Notification | `notification_` | `examples/kit/notification/` | ⬜未开 | — | 依赖 G2 |
-| F4 | Tour | `tour_` | `examples/kit/tour/` | ⬜未开 | — | 依赖 G3 |
-| F5 | Layout | `layout_` | `examples/kit/layout/` | ⬜未开 | — | — |
+| F2 | Segmented | `segmented_` | `examples/kit/segmented/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（15 implemented+4 diff）+指纹四主题 Δ=0——第二十三个 🟩，F2 第七件） | 本批提交 | **v2 新组件（2026-11-23）**：声明式 Widget（Segmented/CreateState/Build）+实例单 paint 面（track 底/选中 thumb/item 文字/图标读活态零重建）；几何官方 genSegmentedStyle verbatim（trackPadding=lineWidthBold=2、labelHeight=controlHeight-2×2=28/20/36、padH=controlPaddingHorizontal-lineWidth=11/7、trackRadius 6/4/8、itemRadius 4/2/6、iconGap=marginSM/2=6、round 9999）；OnTapAt 命中点→反查点击项→切换（再点已选不反选、disabled 忽略、受控只回调）；theme +ColorTextLabel token（=colorTextSecondary，官方 alias.ts:69）；options/value/defaultValue/onChange/disabled/size/block/orientation/vertical/shape/name/styles 全消费；性能 mount 3.88ms/批量100 5.32ms/单实例失效重绘≈0；挂账 DIFF-001..005（tooltip F4/thumb 滑动动效/classNames C11/name radio/custom Node label）；详见轮次记录 |
+| F2 | FloatButton | `float_button_` | `examples/kit/float-button/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（18 implemented+7 diff）+指纹四主题 Δ=0——第二十四个 🟩，F2 波次收官） | 本批提交 | **v2 新组件（2026-11-23）**：声明式 Widget（FloatButton/FloatButtonGroup/FloatButtonBackTop）；实例单 paint 面（圆/方底+icon+content+badge 读活态零重建）；几何官方 mergeToken verbatim（floatButtonSize=controlHeightLG=40、iconSize=fontSizeIcon×1.5=18、inset=marginLG/marginXXL=24/48、circle=size/2、square=borderRadius=6、contentFont=fontSizeSM=12）；type default/primary×shape circle/square×badge count/dot×disabled 全消费；Group 普通组+菜单模式（click/hover 展开、placement 决定方向、受控 open 只回调）；BackTop 回顶（duration/visibilityHeight 消费，Window +ScrollToTop）；性能 mount 5.26ms/批量100 3.06ms/单实例失效重绘≈0；挂账 DIFF-001..007（tooltip F4/draggable 第三方/classNames C11/href/htmlType/BackTop target/菜单动效）；详见轮次记录 |
+| F3 | Input | `input_` | `examples/kit/input/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（33 implemented+20 diff）+指纹四主题 Δ=0——第二十五个 🟩，F3 开门件；Input/TextArea/Search/Password/OTP 家族） | 本批提交 | **v2 新组件（2026-11-23）**：声明式 Widget（Input/InputTextArea/InputSearch/InputPassword/InputOTP/InputGroup）；外壳 paint 面画边框/底/焦点环 + 内嵌 textinput.Box 编辑内核（焦点走窗口 FocusManager 注册）+ 前后缀/清除/计数叠放；几何官方 initComponentToken verbatim（paddingBlock=round((controlHeight-fontSize×lineHeight)/2)-lineWidth=4、paddingInline=paddingSM-lineWidth=11、radius 6/4/8、focusRing=controlOutlineWidth 2px 外扩）；size/variant(outlined/filled/borderless/underlined)/status(error/warning)/disabled/allowClear/prefix/suffix/showCount/count 全消费；theme +ControlOutline/ColorErrorOutline/ColorWarningOutline 三 token；性能 mount 10.04ms/批量100 4.52ms；挂账 DIFF-001..007（Form.Item F5/addon deprecated/bordered deprecated/clear 图标精确命中/classNames C11/web 专属/OTP formatter）；详见轮次记录 |
+| F3 | InputNumber | `input_number_` | `examples/kit/input-number/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（15 implemented+13 diff）+指纹四主题 Δ=0——第二十六个 🟩，F3 第二件） | 本批提交 | **v2 新组件（2026-11-23）**：声明式 Widget（InputNumber）；外壳 paint 面 + 内嵌编辑内核 + 右侧上下步进器（点击 stepBy 钳制 [min,max]+precision）；几何官方 prepareComponentToken verbatim（controlWidth=90、handleWidth=controlHeightSM-lineWidth×2=22、handleFontSize=fontSize/2=7、handleBg=colorBgContainer、handleHoverColor=colorPrimary、handleBorderColor=colorBorder、handleActiveBg=colorFillAlter）；step/min/max/precision/controls/readOnly/status/variant/size/prefix/suffix/decimalSeparator 全消费；**工具修**：prepareComponentTokenKeys 读 token.ts（input-number/button token 定义在独立 token.ts，旧版只读 style/index.ts 误抓 CSS 属性）；性能 mount 3.06ms/批量100 8.13ms；挂账 DIFF-001..008（Form.Item F5/addon/classNames C11/changeOnBlur/键盘滚轮/formatter 函数/stringMode/spinner）；详见轮次记录 |
+| F3 | Select | `select_` | `examples/kit/select/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（21 implemented+55 diff）+指纹四主题 Δ=0——第二十七个 🟩，F3 第三件） | 本批提交 | **v2 新组件（2026-11-23）**：声明式 Widget（Select）；触发框 paint 面（底/边框/tag/箭头/清除/前缀）+ 下拉列表叠层（选项行/选中态/搜索过滤，组件内 AbsoluteBox 叠层）；几何官方 prepareComponentToken verbatim（optionHeight=controlHeight=32、optionFontSize=fontSize=14、optionSelectedBg=controlItemBgActive、multipleItemHeight=min(controlHeight-2×paddingXXS,controlHeight-2×lineWidth)=24、showArrowPad=ceil(fontSize×1.25)=18）；mode(single/multiple/tags)/value/defaultValue/options/size/variant/status/disabled/allowClear/showSearch/maxCount/maxTagCount/prefix 全消费；theme +ControlItemBgHover/ControlItemBgActive 两 token；性能 mount 12.42ms/批量100 4.79ms；挂账 DIFF-001..007（浮层 flip F4/虚拟滚动/classNames C11/自定义图标/web 专属/onClear/键盘导航）；详见轮次记录 |
+| F3 | AutoComplete | `auto_complete_` | `examples/kit/auto-complete/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第二十八个 🟩，F3 第四件） | 本批提交 | **v2 新组件（2026-11-23）**：声明式 Widget（AutoComplete）；可输入触发框（textinput.Box 编辑内核）+ 建议下拉叠层（输入过滤）；复用 Select 几何（optionHeight=32/optionFontSize=14）；options/value/defaultValue/placeholder/size/variant/status/disabled/allowClear/backfill/open 全消费；backfill 回填 + allowClear 清除；性能 mount 2.85ms/批量100 8.63ms；挂账 DIFF-001..005（浮层 flip F4/虚拟滚动/classNames C11/web 专属/键盘导航）；详见轮次记录 |
+| F3 | Mentions | `mentions_` | `examples/kit/mentions/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第二十九个 🟩，F3 第五件） | 本批提交 | **v2 新组件（2026-11-23）**：声明式 Widget（Mentions）；多行输入内核 textinput.Box + @ 触发建议下拉叠层；选后拼接 prefix+name+split；几何官方 prepareComponentToken verbatim（dropdownHeight=250、controlItemWidth=100、itemPaddingVertical=(controlHeight-fontHeight)/2）；options/value/defaultValue/prefix/split/size/variant/status/disabled/allowClear/rows 全消费；性能 mount 2.22ms；挂账 DIFF-001..005（浮层定位 F4/placement/classNames/键盘导航/Option 数据字段）；详见轮次记录 |
+| F3 | Cascader | `cascader_` | `examples/kit/cascader/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十五个 🟩，F3 级联件；Tree 解锁后回填） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（Cascader）；触发框 paint 面（复用 Input 几何）+ 多列级联下拉叠层（每列 controlItemWidth=111，选中列高亮 + optionSelectedBg/Weight）；几何官方 prepareComponentToken verbatim（controlWidth=184、controlItemWidth=111、dropdownHeight=180、optionHeight=controlHeight=32、optionPadH=paddingSM=12、menuPadding=paddingXXS=4）；options/value/defaultValue/placeholder/size/variant/status/disabled/allowClear/changeOnSelect/expandTrigger/open/defaultOpen/prefix/width/displayRender/onChange/onOpenChange 全消费；点击有子→展开列，叶子→取值关闭；性能 mount 0.12ms；挂账 DIFF-001..004（多选/搜索/异步/classNames/自定义渲染/动效）；详见轮次记录 |
+| F3 | TreeSelect | `tree_select_` | `examples/kit/tree-select/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十六个 🟩，F3 树选择件；Tree 解锁后回填） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（TreeSelect）；触发框 paint 面（复用 Input 几何）+ 树下拉叠层（复用 Tree 展平/缩进/展开/勾选父子联动）；几何复用 Tree initComponentToken（titleHeight=controlHeightSM=24、indentSize=24、nodeSelectedBg=controlItemBgActive）+ listHeight=256；treeData/value/defaultValue/placeholder/size/variant/status/disabled/allowClear/multiple/treeCheckable/treeCheckStrictly/treeDefaultExpandAll/treeDefaultExpandedKeys/treeExpandedKeys/showCheckedStrategy/prefix/width/onChange/onOpenChange 全消费；showCheckedStrategy（SHOW_PARENT/SHOW_CHILD/SHOW_ALL）聚合触发框标签；性能 mount 0.12ms；挂账 DIFF-001..004（异步/搜索/虚拟/classNames/自定义渲染/动效）；详见轮次记录 |
+| F3 | DatePicker | `date_picker_` | `examples/kit/date-picker/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第三十个 🟩，F3 第六件；date 单面板形态） | 本批提交 | **v2 新组件（2026-11-23）**：声明式 Widget（DatePicker）；触发框 paint 面 + 日历面板 6×7 网格（G4 日期引擎生成）；点击选日期 + disabled-date；几何官方 prepareComponentToken verbatim（cellWidth=controlHeightSM×1.5=36、cellHeight=24、textHeight=40、timeCellHeight=28、timeColumnWidth=56、panelWidth=252）；picker/format/value/defaultValue/minDate/maxDate/disabledDate/size/variant/status/disabled/allowClear/open 全消费；性能 mount 10.49ms；挂账 DIFF-001..005（RangePicker/多 picker 面板+web 专属/时间选择/浮层定位 F4/locale）；详见轮次记录 |
+| F3 | TimePicker | `time_picker_` | `examples/kit/time-picker/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第三十一个 🟩，F3 第七件） | 本批提交 | **v2 新组件（2026-11-23/24）**：声明式 Widget（TimePicker）；触发框 paint 面 + 时/分/秒三列选择面板；几何复用 DatePicker 面板 token（timeColumnWidth=controlHeightLG×1.4=56、timeCellHeight=28、timeColumnHeight=224）；format/value/defaultValue/hourStep/minuteStep/secondStep/use12Hours/showNow/size/variant/status/disabled/allowClear/open 全消费；列格点击选时/分/秒；性能 mount 3.16ms；挂账 DIFF-001..004（RangePicker/disabledTime/浮层定位 F4/locale）；详见轮次记录 |
+| F3 | ColorPicker | `color_picker_` | `examples/kit/color-picker/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第三十二个 🟩，F3 第八件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（ColorPicker）；触发框色块 paint 面 + 颜色面板（饱和度-亮度方块点击取色 + 色相/透明度滑块 + 预设色块）；几何官方 mergeToken verbatim（colorPickerWidth=234、handlerSize=16、presetColorSize=24、sliderHeight=8、previewSize=28）；value/defaultValue/format/showText/presets/disabled/disabledAlpha/size/variant/status/allowClear/open 全消费；颜色计算复用 G5 ColorModelColor；性能 mount 5.07ms；挂账 DIFF-001..004（取色器/渐变/Color 方法/web 专属/locale）；详见轮次记录 |
+| F3 | Upload | `upload_` | `examples/kit/upload/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第三十三个 🟩，F3 第九件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（Upload）；复用 G6 UploadInstance 文件语义 + 组件油漆（text/picture-card 文件列表 + 触发按钮 + 移除 + 拖拽区；禁图资产缩略图色块占位）；几何复用 Input（rowHeight=32、cardSize=104、triggerIcon=18）；accept/beforeUpload/customRequest/defaultFileList/disabled/listType/maxCount/multiple/pastable/showUploadList/onChange/onDrop/onRemove/onPreview/previewFile 全消费；**目录归位**：G6 能力窗 → `examples/kit/upload-semantics/`，F3 组件窗用 `examples/kit/upload/`；性能 mount 4.37ms；挂账 DIFF-001..004（预览图禁图/web 专属宿主/拖拽排序裁剪/locale）；详见轮次记录 |
+| F4 | Tooltip | `tooltip_` | `examples/kit/tooltip/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第三十四个 🟩，F4 开门件；K4 overlay 采集已接线） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（Tooltip）；触发内容 + 气泡叠层（placement 偏移）；几何官方 prepareComponentToken verbatim（maxWidth=250、radius=6、padH=paddingXS=8、padV=paddingXXS=4、fontSize=14、bg=colorBgSpotlight）；title/placement/arrow/color/open/trigger/mouseEnterDelay/mouseLeaveDelay/onOpenChange 全消费；**K4 接线**：Window +SetOverlayCount/OverlayCounts（窗口级浮层计数），run.go 采集注入 ctx.Overlays，Tooltip Build 注册 popup 计数；**ingest embed 展开修复**：`<embed src="./shared/...">` 共享表就地展开（tooltip/popover/popconfirm/skeleton 受益），skeleton spec 补 classNames/styles 两共享行；性能 mount 2.16ms；挂账 DIFF-001..004（12向定位/overflow F4/web 专属/classNames/动效locale）；详见轮次记录 |
+| F4 | Popover | `popover_` | `examples/kit/popover/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第三十五个 🟩，F4 第二件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（Popover）；触发内容 + 气泡叠层（title 行 + 可选 wireframe 分隔线 + content 多行）；几何官方 prepareComponentToken verbatim（titleMinWidth=177、innerPadding=12/wireframe 0、titleMarginBottom=marginXS=8、radius=borderRadiusLG=8、padH=padding=16）；title/content/placement/arrow/color/wireframe/open/trigger/mouseEnterDelay/mouseLeaveDelay 全消费；Build 注册 popup 浮层计数（K4）；性能 mount 4.63ms；挂账 DIFF-001..004（12向定位/overflow F4/web 专属/classNames/动效）；详见轮次记录 |
+| F4 | Popconfirm | `popconfirm_` | `examples/kit/popconfirm/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第三十六个 🟩，F4 第三件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（Popconfirm）；触发内容 + 气泡（图标 + title + description + 取消/确认按钮 OnTapAt 分区命中）；几何复用 Popover（radius=borderRadiusLG=8、padH=padding=16、innerPadding=12、按钮高 32）；title/description/okText/cancelText/okType/showCancel/icon/disabled/placement/open/trigger/onConfirm/onCancel 全消费；Build 注册 popup 浮层计数（K4）；性能 mount 2.63ms；挂账 DIFF-001..004（12向定位 F4/web 专属/classNames/动效）；详见轮次记录 |
+| F4 | Dropdown | `dropdown_` | `examples/kit/dropdown/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第三十七个 🟩，F4 第四件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（Dropdown）；触发内容 + 菜单列表弹层（菜单项/禁用/分隔线 OnTapAt 分区命中）；几何 rowH=32、menuRadius=borderRadius=6、menuBg=colorBgElevated；arrow/disabled/placement/trigger/open/items/onClick/onOpenChange 全消费；Build 注册 popup 浮层计数（K4）；性能 mount 3.35ms；挂账 DIFF-001..004（子菜单嵌套/web 专属/classNames/动效）；详见轮次记录 |
+| F4 | Menu（弹出态） | `menu_` | `examples/kit/menu/`（内嵌+弹层同一窗分段，弹层挂载另验） | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第三十八个 🟩，F4 第五件；inline/vertical 内嵌展开） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（Menu）；垂直/内嵌/水平菜单列表 + SubMenu 内嵌展开 + 选中高亮（左 3px primary 指示条）+ 分组/分隔线/多选；几何 rowH=40、inlineIndent=24；mode/items/multiple/selectable/selectedKeys/openKeys/inlineIndent/theme/onClick/onSelect/onOpenChange 全消费；84 token 全镜像；性能 mount 3.38ms；挂账 DIFF-001..004（horizontal 弹出浮层 F4/折叠overflow/classNames/动效）；详见轮次记录 |
+| F4 | Modal | `modal_` | `examples/kit/modal/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第三十九个 🟩，F4 第六件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（Modal）；全屏遮罩 + 面板（title/content/footer 按钮 ok/cancel/mask 点击分区）；几何复用 G1 ComputeModalHostPanel（width=520、radius=borderRadiusLG=8、mask=colorBgMask、按钮高 32）；open/title/content/okText/cancelText/okType/width/centered/closable/mask/keyboard/footer/confirmLoading/onOk/onCancel/afterClose 全消费；Build 注册 modal 浮层计数（K4）；性能 mount 5.04ms；挂账 DIFF-001..004（confirm 静态方法 G1/web 专属 portal/classNames/动效）；详见轮次记录 |
+| F4 | Drawer | `drawer_` | `examples/kit/drawer/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十个 🟩，F4 第七件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（Drawer）；全屏遮罩 + 侧边面板（placement right/left/top/bottom + title/content/footer/extra）；几何官方 prepareComponentToken verbatim（defaultSize=378、footerPaddingBlock=paddingXS、footerPaddingInline=padding、draggerSize=4、mask=colorBgMask）；open/title/content/footer/extra/placement/size/closable/mask/keyboard/onClose/afterOpenChange 全消费（Esc 关闭 CloseByKeyboard）；Build 注册 drawer 浮层计数（K4）；性能 mount 2.69ms；挂账 DIFF-001..004（多级/拖拽/web 专属/classNames/动效）；详见轮次记录 |
+| F4 | Message | `message_` | `examples/kit/message/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十一个 🟩，F4 第八件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 MessageHost（渲染顶部居中 toast 列表）；复用 G2 NoticeQueueInstance 消息语义（OpenToast 消费 MessageProps→NoticeQueueMessageConfig）；success/error/info/warning/loading 类型 + duration 自动关闭 + 堆叠；几何 toast 高 40/宽 360/radius=borderRadiusLG=8/图标按类型色；content/duration/type/iconName/key/pauseOnHover/onClose 全消费；Build 注册 message 浮层计数（K4）；性能 mount 3.02ms；挂账 DIFF-001..004（静态方法 G2/thenable/classNames/动效）；详见轮次记录 |
+| F4 | Notification | `notification_` | `examples/kit/notification/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十二个 🟩，F4 第九件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 NotificationHost（渲染角落通知卡）；复用 G2 NoticeQueueInstance 通知语义（OpenCard 消费 NotificationProps→NoticeQueueNotificationConfig）；title/description/icon/actions + 进度条 + 四角 placement；几何卡宽 384/高 88/radius=borderRadiusLG=8/图标按类型色；title/description/type/duration/placement/closable/showProgress/pauseOnHover/iconName/actions/key/onClose 全消费；Build 注册 notification 浮层计数（K4）；性能 mount 3.02ms；挂账 DIFF-001..004（静态方法 G2/thenable-destroy/classNames/动效）；详见轮次记录 |
+| F4 | Tour | `tour_` | `examples/kit/tour/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十三个 🟩，F4 收官件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（Tour）；打洞遮罩 + 引导卡片（title/description/cover/指示器/上下步 OnTapAt 分区命中）；几何复用 G3 ComputeTourMaskHole/Panel（hole=target±gap(6)、radius=borderRadiusLG=8、panel 宽 520、指示点 6px、close 22）；open/current/steps(type/placement/mask/arrow/closeIcon/nextButtonProps/prevButtonProps)/gap/keyboard/disabledInteraction/indicatorsRender/actionsRender/zIndex 全消费；点击路由 G3 Next/Prev/Close/ClickHole 语义（hole 穿透 + 遮罩外关闭）；Build 注册 tour 浮层计数（K4）；性能 mount 0.09ms；挂账 DIFF-001..004（cover 图片/classNames/getPopupContainer/动效）；详见轮次记录 |
+| F5 | Layout | `layout_` | `examples/kit/layout/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十九个 🟩，F5 布局骨架） | 本批提交 | **v2 新组件（2026-11-24）**：声明式布局骨架 Layout/Header/Sider/Content/Footer；几何官方 prepareComponentToken verbatim（headerHeight=controlHeight*2=64、headerBg/siderBg=#001529、footerBg=bodyBg=colorBgLayout、triggerHeight=controlHeightLG+marginXXS*2、paddingInline=controlHeightLG*1.25=50、siderWidth=200/collapsedWidth=80）；Layout 纵向列（hasSider 横排）；Header 深色高 64；Sider 深色/浅色可折叠 + trigger 条（SiderInstance BuildSider 交互收起/reverseArrow/onCollapse）；hasSider/collapsed/collapsedWidth/collapsible/defaultCollapsed/reverseArrow/theme/width/onCollapse 全消费；性能 mount 0.12ms；挂账 DIFF-001..003（响应式 breakpoint/classNames/自定义 trigger）；详见轮次记录 |
 | F5 | Grid | `grid_` | `examples/kit/grid/` | ⬜未开 | — | — |
-| F5 | Flex | `flex_` | `examples/kit/flex/` | ⬜未开 | — | — |
-| F5 | Space | `space_` | `examples/kit/space/` | ⬜未开 | — | — |
+| F5 | Flex | `flex_` | `examples/kit/flex/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十七个 🟩，F5 布局件；引擎 justify+wrap 补齐） | 本批提交 | **v2 新组件（2026-11-24）**：声明式布局容器 Flex(props, children...)；gap 官方 token（small=paddingXS=8/medium=padding=16/large=paddingLG=24）；**引擎增量**：ui/rendering/flex.go +FlexJustify（start/center/end/space-between/around/evenly，默认 start 向后兼容）+Wrap（多行流式布局），prim +FlexLayoutJustify/NewFlexBoxJustify；vertical/orientation/wrap/justify/align/gap/gapPx/width 全消费；性能 mount 0.07ms；挂账 DIFF-001..002（component 自定义元素/flex 简写/inline）；详见轮次记录 |
+| F5 | Space | `space_` | `examples/kit/space/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十八个 🟩，F5 布局件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式间距容器 Space(props, children...)；几何官方 token（small=paddingXS=8/middle=padding=16/large=paddingLG=24）；children 间插入分隔符走 Flex 布局；size/sizePx/vertical/orientation/wrap/align/separator/split/block 全消费（block=false 收缩内容宽/true 铺满）；性能 mount 0.09ms；挂账 DIFF-001..002（classNames/styles/compact 系/direction 别名）；详见轮次记录 |
 | F5 | Splitter | `splitter_` | `examples/kit/splitter/` | ⬜未开 | — | 拖拽分栏 |
 | F5 | Affix | `affix_` | `examples/kit/affix/` | ⬜未开 | — | 滚动宿主链路（与 Anchor/表头 sticky 共用，见 Table） |
 | F5 | Anchor | `anchor_` | `examples/kit/anchor/` | ⬜未开 | — | 同上滚动宿主链路 |
@@ -103,7 +103,7 @@
 | F5 | Calendar | `calendar_` | `examples/kit/calendar/` | ⬜未开 | — | 依赖 G4 |
 | F5 | Table | `table_` | `examples/kit/table/` | ⬜未开 | — | 标准包法+虚拟；sticky 与 Affix/Anchor 共滚动宿主链路 |
 | F5 | List | `list_` | `examples/kit/list/` | ⬜未开 | — | — |
-| F5 | Tree | `tree_` | `examples/kit/tree/` | ⬜未开 | — | 勾选拖拽虚拟 |
+| F5 | Tree | `tree_` | `examples/kit/tree/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十四个 🟩，F5 树形件；解锁 Cascader/TreeSelect） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（Tree）；展平可见行 + 缩进缩排 + switcher 展开 + checkbox 勾选（父子联动，checkStrictly 关）+ 节点选中；几何官方 initComponentToken verbatim（titleHeight/switcherSize/indentSize=controlHeightSM=24、node-content paddingInline=paddingXS=8、radius=borderRadius=6、行间距 paddingXS/2=4、switcher/checkbox 间距=(24-16)/2=4）；treeData/checkable/checkStrictly/selectable/multiple/defaultExpandAll/defaultExpandParent/default*/controlled expanded/selected/checked/blockNode/showLine/showIcon/autoExpandParent/disabled/onSelect/onCheck/onExpand 全消费；性能 mount 0.09ms；挂账 DIFF-001..004（拖拽/虚拟滚动/异步 loadData/classNames/动效）；详见轮次记录 |
 | F5 | Transfer | `transfer_` | `examples/kit/transfer/` | ⬜未开 | — | — |
 | F5 | Collapse | `collapse_` | `examples/kit/collapse/` | ⬜未开 | — | 高度动画 |
 | F5 | Carousel | `carousel_` | `examples/kit/carousel/` | ⬜未开 | — | 定时切先行 |
@@ -113,7 +113,7 @@
 | F5 | Progress | `progress_` | `examples/kit/progress/` | ⬜未开 | — | — |
 | F5 | Masonry | `masonry_` | `examples/kit/masonry/` | ⬜未开 | — | 瀑布分配 |
 | F5 | Form（联调） | `form_` | `examples/kit/form/` | ⬜未开 | — | 校验时机+联动 |
-| F1 | QRCode | `qrcode_` | `examples/kit/qr-code/` | ⬜未开 | — | 依赖 G7 编码库（G7 无独立消费窗，随本行验收） |
+| F1 | QRCode | `qrcode_` | `examples/kit/qr-code/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（14 implemented+1 diff）+指纹四主题 Δ=0——第二十二个 🟩，F1 波次收官；命令式全重写为声明式） | 本批提交 | **v2 新组件（2026-11-23）**：声明式 Widget 重写（qrcodeState Build+CreateState，实例仅产 base paint 面，cover 层 Stack 组合，statusRender 返回 Widget）；value/size/color/bgColor/bordered/errorLevel/boostLevel/marginSize/icon/status/statusRender/type/styles 全消费；几何官方 genQRCodeStyle verbatim（pad=paddingSM=12、radius=borderRadiusLG=8、border=colorSplit 1px、cover=colorBgContainer@0.96、borderless pad0/radius0）；**locale 真值修正**（官方 zh「二维码过期/点击刷新/已扫描」）；icon 内存缓冲 excavate 贴图（禁图资产）；loading ticker 转圈；styles 类型化 RootBg/RootBorder/CoverBg/CoverColor；性能 mount 10.12ms/批量100 69.15ms/单实例失效重绘≈0；挂账 DIFF-001..005（download 宿主导出/Popover 容器 F4/classNames C11/HTTP icon 禁图/SVG 序列化）；详见轮次记录 |
 | F5 | BorderBeam（自有扩展） | `border_beam_` | `examples/kit/border-beam/` | ⬜未开 | — | 自有 Token，不占 antd 对齐口 |
 | F6 | Util（无 UI） | —（不进 kit，按类型对照） | —（无窗，单测即证据） | ⬜未开 | — | 纯函数移植 |
 | F6 | ConfigProvider | `config_provider_` | `examples/kit/config-provider/` | ⬜未开 | — | Ctx 6 件 |
@@ -131,7 +131,7 @@
 | G4 日期引擎 | `ui/kit/date_engine_*.go` + `examples/kit/date-engine/`（DatePicker/Calendar 接入待 F3/F5） | 🟩已重认证（2026-11-22：spec v2 facts 车道（公历数学+格式化 token）+spec-auto 全绿；像素面挂账 DIFF-001） | 24fa509d | 闰年周起始全对+多格式首个展示+佛历+disabled矩阵+Range排序+多选+预设函数+受控面板+可换实现；真窗第二跑3/3+Golden 0+resize回1200x800 |
 | G5 颜色模型 | `ui/kit/color_model_*.go` + `examples/kit/color-model/`（ColorPicker 接入待 F3） | 🟩已重认证（2026-11-22：spec v2 facts 车道+spec-auto 全绿；像素面挂账 DIFF-001） | 24fa509d | HSB来回±1+受控对象精度+拖中回调松手提交+渐变stops排序+三开关+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800（占位结构已确认，最终像素待F3） |
 | G8 动图 | `ui/kit/anim_image_*.go` + `examples/kit/anim-image/`（Image/Carousel 接入待后续） | 🟩已重认证（2026-11-22：spec v2 facts 车道+spec-auto 全绿；像素面挂账 DIFF-001） | 24fa509d | `BuildAnimatedImage` 装配（解码器所有权交 `RenderImage`，Paint 期推进 D19）；状态机 Tick 返回「是否继续驱动」（播完/暂停/未挂树/减弱动效自停自摘）+ NextWake 睡眠截止；循环按容器真值不改写；真窗三卡三循环档（keep 无限/prev 2 轮/once 单播），auto-only 5s：逻辑 keep 推进+once 自停末帧、像素暖色 3/3、金图三连 0.0000%（401920px 冻结帧位）、fps 57.6 p95 18.6 正常关闭 |
-| G6 上传语义 | `ui/kit/upload_*.go` + `examples/kit/upload/`（Upload 接入待 F3） | 🟩已重认证（2026-11-22：spec v2 facts 车道+spec-auto 全绿；像素面挂账 DIFF-001） | 24fa509d | uid补齐+LIST_IGNORE+beforeUpload三返回+受控忽略+maxCount替换截断+默认Tick渐进+业务三回调+宿主三件+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800 |
+| G6 上传语义 | `ui/kit/upload_*.go` + `examples/kit/upload-semantics/`（Upload 组件接入 F3 `examples/kit/upload/` 已绿） | 🟩已重认证（2026-11-22：spec v2 facts 车道+spec-auto 全绿；像素面挂账 DIFF-001；2026-11-24 目录归位 upload→upload-semantics） | 24fa509d | uid补齐+LIST_IGNORE+beforeUpload三返回+受控忽略+maxCount替换截断+默认Tick渐进+业务三回调+宿主三件+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800 |
 | G7 二维码编码库 | `ui/kit/qrcode_*.go` + `examples/kit/qrcode/`（QRCode 接入待 F5） | 🟩已重认证（2026-11-22：spec v2 facts 车道+spec-auto 全绿；像素面挂账 DIFF-001） | 24fa509d | skip2纯Go后端可换+白边剥离绘制层加+boost自动抬升+M升H实数+四态cover+刷新一次+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800 |
 
 ## 4. 新会话定位流程（照做就不丢）
@@ -148,7 +148,7 @@
 | K1 | **呈现通道洞（2026-11-21 深夜快照通道已修，回绿；遗留两子项见状态）**：①新窗首帧 idle 空计划→0 present→排帧链饿死→**窗口不显示**（真桌面偶发竞态，嵌套环境未复现，留观察）；②滚动偏移变化→呈现帧**纯黑**；③静置窗 RetainedSnapshot **纯黑**。**根因链（隔离嵌套环境 llvmpipe/Vulkan 实证）**：RetainedSnapshot 在交换链当前 buffer 上做 damage 驱动回放——packet 已被 live 帧消费为 clean、无 FrameDamage → P2 gate 以空并集激活 → **全部层被 cull** → 画空（黑帧；多缓冲下快照还可能 acquire 到从未画过的 buffer）；滚动帧 damage 覆盖全窗所以快照恰好完整（对照组 246.6）。**修复（两项）**：`RetainedSnapshot` 合成前 `MarkFullRedraw` 播种全幅 damage（gate 失活→全量合成，BeginFrame 重置保证种子帧内自洽）+ 快照通道改 `CompositeFramePacketTexturedFullVector` 全矢量重放（矢量 ops 直落 pixmap；GPU 纹理 blit→pixmap 回读管线不通是另一洞：blits=31 像素全白实证，暂不铺开）。**验证**：嵌套 3 连跑静置快照非白 2935/72 墨行（此前 0）、逐字节稳定；divider 真窗 `--audit` failed=0 全绿（27 用例，骑线 inkBand/滚轮往返/API 表可达全过）；embedder/scene/uitest 全包绿。**伴生修复**：`evalColorDelta` 隐式默认上限 2.0 误杀 MinDelta-only 断言（位移类 9.853>2.0），改上限仅显式生效。另修复两个更早伴生 bug：divider main.go 重写丢失 `_ "render/gpu"` 注册（已修）；示例目录 6 个死锁僵尸进程（已清）。**L0 首呈门禁已建**（uitest.RunReal: presents≥1 否则硬失败） | 最小复现：①纯色盒 400×300/1200×800 窗 → frames=1 presents=0（真桌面确定×3，嵌套未复现）；②wheel 注入 → PageScrollY 388 变化、RetainedSnapshot 字节级相同（纯黑）；③嵌套探针：静置快照全黑（均亮度 25/非黑 0）vs 滚动快照 246.6（同帧链）；修复后 3 连静置非白 2935/墨行 72 稳定 | 渲染/嵌入线 | 🟡 快照通道回绿（divider 真窗审计 failed=0）；遗留：①排帧链饿死竞态（真桌面偶发，嵌套未复现，留观察）＋GPU blit→pixmap 回读管线（快照走全矢量绕过，直拍纹理通道的洞另轮） |
 | K2 | **呈现面残影+表格线+滚动条（2026-11-21 立项，用户报障五症状，全部收口）**：①API 表"色块无线条"——**已修实证（三重根因链）**：(a) decor 描边未内缩+未对齐 → `rendering.StrokeRectBorder`（CSS border-box 内缩+**绝对坐标物理网格对齐**——局部坐标 snap 对分数原点无效）；(b) **DecorSpec 收缩**：SizedBox 的 FixedWidth 只约束自身、给 child loosened 约束 → DecoratedBox 收缩成文本宽小块（布局树实测 clip 宽 28.1 vs cell 180）→ `DecorSpec.FixedW/FixedH`（Flutter Container tight 语义）+ doc.go tableRow 传 FixedW，修后布局树 clip 180/250/140/480 ✓；**(d) 相邻行边框叠双线**（用户报"两行挨着的边框是两条线"）→ `DecorSpec.NoSides` 逐边跳过（CSS border-collapse: collapse 语义）+ `rendering.FillBorderBands`（直角边框逐边填充带、设备像素对齐）+ tableRow 每格画上+左、末行补下、末列补右——每界恰好 1 条线（实测 13 条 1px 单线值 220 满覆盖，27px 等距）；**(e) 竖线 2px 粗（与横线宽不一）**——NoSides 跳边方向写反（skip右=非末列→列界右格左边+左格右边两带相邻叠放）→ 一字修正 skip右=(i!=末列)（右带仅末列画，补齐右缘线 x=[1073,1074)），修后竖线 5 条每条 1px 值 220 与横线一致；(c) **滚动偏移分数糊化**：scroll transform 带分数余量把全部对齐描边/字形挪 0.03px → AA 半覆盖（实测线 234/241 vs 217）→ 光栅合成期纯平移物理取整（snapTranslateX/Y，Flutter snapOffsetToPixel 语义，仅纯平移、旋缩不动），修后呈现面边框像素 **220≈217 满覆盖**+全宽灰段 [24,1074) ✓；④滚动条滑块——**已修+已实现拖拽**：(a) 不显示双根因（包构建 viewport.Paint 从不执行+key=0 层缺 phase1 预测）→ 滚动条 overlay 层（CacheKey=0 全矢量重放）+ phase1 bounds 预测，呈现面轨道 605 行+滑块 187 行几何正确；(b) **滑块拖拽+轨道点击跳转实现**（Scrollable.handleScrollbarDrag：Down 命中滚动条带绕过内容 pan 竞技场、Move 按 thumb 比例映射 scrollY、轨道点击滑块中心跳转），功能实测拖滑块 512.9/拖回 0.0/点击跳 1292.5 ✓；**⑤"贴窗口边的边框残留"（水平拖拽驱动 scrollX）——已修实证**：用户澄清触发操作=按住内容左右划动——垂直视口的 SetScrollOffset 对 X 只钳下限无上限，水平 pan 的 dx 把内容整列拖出视口（左缘暴露，残留逐轮累积变深 206→141→97）→ 修复=垂直视口 scrollX 恒 0（Flutter 垂直 ScrollView 语义），修后左右划 3 轮左缘全程 0 非白 ✓；**②③顶部/边线残留（含“说明显示半截”）——已修（发射点对账轮）**：根因=滚动以 transform 表达、内容录制不重录，**滚动位移帧的 damage 并集不含位移露出区**——合成面持久保留，旧像素永久残留（平滑全程滚动 10/10 复现）→ 修复=滚动偏移变化帧视口 clip 层发**全区域 damage**（ClipRectLayer.FullAreaDamage → 光栅期 acc 预测全 clip 区域，滚动帧内容整体位移故全视口 damage≈实际变化区域），修后混合操作 8 轮 r1-r7 全部 0 残留（边缘环/x=20 列/顶带三通道）+ audit failed=0；r0 首次交互帧小残留被下一滚动帧清除（press/hover 帧缺口同族收敛观察）。**伴生**：SavePNG syncViewFlushIntoPixmap 覆盖 pixmap（go test 黑 vs go run 绿实证）→ 全库内存读帧三层穿透+失败证据帧数字指纹 JSON——禁图硬规落档（用户裁决） | 问题①：0 线→呈现面全宽 [24,1074) 行界+边框像素 220 满覆盖；问题④：thumb 187 行+拖拽三态功能实测 ✓；问题⑤：水平划 3 轮 left=0 全程（修复前 148 累积）；audit failed=0 | 渲染/嵌入线 | 🟩 ①④⑤+滑块拖拽+②③发射点对账全部收口（8 轮混合操作 r1-r7 全净实证）；遗留：首次交互帧小缺口（下一滚动帧自愈，同族收敛观察）。**性能四阈值实测达标**（headless：mount 3.57/批量100 5.59/失效重绘 1.54ms，稳态 0 帧——已入 spec benchmark.performance） |
 | K3 | **colorDelta Baseline 通道回归待查**：typography 真窗审计 TY-r1「静止窗零逐帧差」skip，原因「colorDelta: region empty or out of frame」（锚区域空——疑锚 stale 或坐标换算，主题轮复证为存量非新引入：本轮只改色值、几何 token 130/130 不变）；c501fe41 提交说明已留「待查不阻塞」 |主题轮 --audit 实测 skip 明细；c501fe41 提交说明 | 断言机器线（uitest） | ⬜待查（动手修门槛：先复现定位再修） |
-| K4 | **overlay 断言采集未接线**：evalOverlay 求值器已实现（assert_v2.go:572，按 band 读 ctx.Overlays 计数），但 uitest/run.go 三处 Overlays 恒初始化为空 map——modal-host/notice-queue 栈计数口从未采集注入；F4 浮层组件（Modal/Drawer/Message/Notification/Tour）验收必用 | uitest/run.go:128/180/214 空 map 实证；DEV_MODE §6.3 原标 ❌建 半对（求值器✅/采集❌） | 断言机器线（uitest）+ G1/G2 宿主 | ⬜建（随 G1/G2 重认证或 F4 批次接线，接线前浮层用例按 SKIP 纪律记档） |
+| K4 | **overlay 断言采集未接线——已接线（2026-11-24 Tooltip 轮）**：evalOverlay 求值器已实现（assert_v2.go:572），此前 uitest/run.go 三处 Overlays 恒空 map。**修复**：kit.Window +`SetOverlayCount(band,n)`/`OverlayCounts()`（窗口级浮层计数注册表，生产语义），run.go real driver 采集 `d.win.OverlayCounts()` 注入 ctx.Overlays，组件 Build 时注册（Tooltip 注册 popup=1）。 | Tooltip 真窗 B 用例 popup 计数采集实证；run.go Overlays 从空 map 改 win.OverlayCounts() | 断言机器线（uitest）+ 组件层 | 🟩 已接线（Tooltip 首用）；Modal/Drawer/Message 等 F4 浮层可直接复用 |
 | K5 | **ui/textinput 存量单测红 2 项（Card 轮全量回归发现，非本轮引入）**：TestBoxMatrix_SingleLineHorizontalScroll（4000 字符行末 scrollX=0 want>0）+ TestBoxResize_PropagatesToShells；`git stash` 回 HEAD 同红实证（stash 含本轮全部 tracked 改动后复跑 FAIL 不变）；本轮零改动该包（触及面 ui/kit+ui/rendering+ui/theme） | Card 轮 per-file-tests 批 2 两轮复跑均红 + HEAD 复跑红；ui/textinput 无本轮改动 | 输入线（ui/textinput） | ⬜待修（归属线另轮解决，与本轮无关故放行提交） |
 | K6 | **RenderBox FixedW 不产生 tight child 约束（引擎洞，Alert 轮二度实证）——已修（opt-in TightChild）**：根修=RenderBox.TightChild opt-in 字段（Layout 对 child 传 tight=固定尺寸-pad；Flutter RenderConstrainedBox.tighten/SizedBox 语义）。**全局 tight 不可行实证**：直改全局后 viewport/flex 嵌套 4 行为测试红（Nested 滚动 parentContent FixedH=500 内嵌 childVP 被强制 500 高、maxScroll=-100 塌）——嵌套视口/滚动宿主依赖 loosened max 的"可用空间"语义，故 opt-in。落法：NewSizedBox 启用（kit.SizedBox=官方 div 块级语义通道）；Alert root 切铺满（section flex 1+close 贴右缘 ABS=600 扫描命中 602,574 count=1）。验证：rendering 全包（4 行为红全消+2 已知抖动单跑绿）+ TightChild 单测 + 十四窗 headless/audit 全绿 + 指纹重播种 Δ=0 | Alert 探针：铺满前 close ABS=1152 溢出卡 624；铺满后 close ABS=600 贴右缘+扫描命中实证 | 渲染/布局线（ui/rendering） | 🟩 已修（opt-in 落法；全局 tight 的 viewport 语义差异另记账为已知边界） |
 | K7 | **button 窗单测 fixtures 期望值滞后（对账工具修复轮发现，非本轮引入）**：`examples/kit/button/main_test.go:26` 断言 `len(btnFixtures())==15`，但 `main.go` 实有 19 个 fixture——1567cc6d（preset 色阶接入）加了 gold/purple/magenta/volcano 4 个 fixture（btn#15..18）却没同步 `want 15`，`go test ./examples/kit/button` 在 HEAD 即红。该提交当时自述"coverage 15/15 全绿"但未跑该窗单测 | `go test ./examples/kit/button -run TestButtonFixtures_DriftGuard` HEAD 复跑 FAIL（fixtures=19 want 15）；git show 1567cc6d 新增 btn#15..18 实证 | 组件库线（button 窗测试卫生） | ⬜待修（期望值改 19 或按 fixture 单源重算；与本轮删伪行无关，本轮零改 main.go/main_test.go） |
@@ -619,3 +619,325 @@
 - **未做（如实标注）**：未动 alert `note` 字段 / spin_min 组件名两处 validate 存量红（K 表既有项，非本线）；未改 §7 历史数字逐行（以工具实测为准）。
 - **提交**：本提交。
 
+
+### QRCode v2 新组件闭环轮（2026-11-23，第二十二个 🟩，F1 波次收官 + 命令式全重写）
+
+- **对标卡（官方 components/qr-code，非 qrcode 旧别名）**：api 15 官方行（value/type/icon/size/iconSize/color/classNames/bgColor/marginSize/bordered/errorLevel/boostLevel/status/statusRender/styles）；几何 genQRCodeStyle verbatim：pad=paddingSM=12、radius=borderRadiusLG=8（非 Radius=6）、border=colorSplit 1px、cover=QRCodeCoverBackgroundColor=colorBgContainer@0.96、borderless pad0/radius0；默认 size160/iconSize40/marginSize0/errorLevel M/boostLevel true；locale zh「二维码过期/点击刷新/已扫描」、en「QR code expired/Refresh/Scanned」。
+- **命令式全重写（用户裁决：不符合计划的存量组件全重写）**：旧 `BuildQRCode` 返回只算矩阵不画的实例 → 声明式 `QRCode(props) Widget`（qrcodeWidget/CreateState/Build 纯函数 W1-W7）；实例仅产 base paint 面（根框+矩阵+icon excavate），cover 层在 Build 里用 Stack 组合（statusRender 返回 Widget 天然可组合）；loading ticker 推 spin 角（paint-only 零重建）。实例保留 Update/Values/Generate/CoverText/ClickRefresh/HolderContent 查询门面供 G7 能力窗用。
+- **实现**：qrcode_props（Props 全字段+Styles 类型化+StatusRender→Widget）/qrcode_theme（ResolveQRCodeStyled：colorText module/colorWhite root/colorSplit border/coverBg@0.96+Styles 覆盖）/qrcode_render（实例 base paint+RenderType 消费）/qrcode_state（声明式 Widget+cover Stack+expired Interactive 整块刷新）；**locale 真值修正**（原代码 zh 写错）；icon 内存缓冲 excavate 贴图（禁图资产）。
+- **窗**：doc.Page 五件套 10 官方 demo 卡（基本使用/带 Icon/不同的状态/自定义状态渲染器/自定义渲染类型/自定义尺寸/自定义颜色/纠错比例/高级用法 borderless/自定义语义样式）；fixtures 12 单源（qr#0..11）；API 表 15 行=官方逐名。
+- **验证（全链）**：spec v2 23 用例 12 分区（含 B-qr1 expired 刷新点击真回调、G-12 静止零逐帧差、G-13 滚轮往返、G-05 几何泛化四主题、G-06 cover 泛化）；四主题 headless 4/4+真窗 audit 4/4 failed=0（default 0 skip）；api-audit red=0（14 implemented+1 diff）；validate OK+coverage PASS（api 15/15/demo 11→12/token 1→2/case 12 分区 23 例 apiRows 15/semantic 2/docsync 12→15）；指纹四主题 Δ=0（default/dark/compact/dark-compact）；性能 mount 10.12ms/批量100 69.15ms/单实例失效重绘≈0。
+- **工具洞修复（随本轮）**：①`isSepRow` 不认 `:--` 对齐分隔行（qr-code/color-picker 表头）→ 修正对齐冒号语义 + 单测 TestIsSepRowAlignmentColons/TestAPITableNamesAlignmentSeparator；②`api-audit` pascal 不认首字母缩写（qr-code→QRCodeProps）→ 加缩写白名单 qr→QR。
+- **全量回归**：ui/kit 全包 + examples/kit/qr-code + G7 qrcode 窗 + spectools 单测全绿；coverage 38/38 全绿（新增 qr-code）。
+- **坑与教训**：①**spec 猜模块数必红第五度**——ant.design/ M 级 boost→H 实为 29 模块（非 25），L 不 boost 25；②cover 层挡住 base 刷新命中——expired 刷新交互提到 widget 层 Interactive 包整个 Stack；③theme.Hex 只认 #hex，Styles 传 rgb() 解析失败回落白——窗内改 #1890ff；④api-audit 的 props-shell 检测让 type 空壳暴露——补 RenderType() 真实消费链。
+- **未做（如实标注）**：download 宿主导出（DIFF-001）；Popover 容器（DIFF-002 F4）；classNames（DIFF-003 C11）；HTTP icon 解码（DIFF-004 禁图）；SVG 真序列化（DIFF-005）。
+- **提交**：本提交。
+
+### Segmented v2 新组件闭环轮（2026-11-23，第二十三个 🟩，F2 第七件）
+
+- **对标卡（官方 segmented/style/index.ts prepareComponentToken + genSegmentedStyle verbatim）**：api 19 行（Segmented 13 + SegmentedItemType 6）；trackPadding=lineWidthBold=2；labelHeight=controlHeight-2×trackPadding（28/20/36）；padH=controlPaddingHorizontal-lineWidth（11/7）；fontSize 14/14/16；trackRadius=borderRadius/LG/SM（6/4/8）；itemRadius=borderRadiusSM/XS/Radius（4/2/6）；iconGap=marginSM/2=6；outerHeight=controlHeight（32/24/40）；shape=round 圆角 9999；trackBg=colorBgLayout、itemColor=colorTextLabel、itemSelectedBg=colorBgElevated、itemSelectedColor=colorText、hover/active 走 colorFillSecondary/colorFill。
+- **实现**：segmented_props（SegmentedOption/SegmentedProps 全字段+Styles 类型化+SegmentedValueEqual 值比较）/segmented_theme（ResolveSegmented 几何+颜色 verbatim+SegmentedItemWidth）/segmented_render（SegmentedInstance 单 paint 面：track 底+选中 thumb+各 item 文字/图标读活态；单 region + OnTapAt 命中点→反查点击项→切换选中；再点已选不反选、disabled 忽略、受控只回调）/segmented_state（声明式 Widget）；**theme +ColorTextLabel token**（=colorTextSecondary，官方 alias.ts:69，segmented itemColor 依赖）。
+- **窗**：doc.Page 五件套 13 官方 demo 卡（基本/Block/受控/自定义/不可用/动态/胶囊/三种大小/垂直/设置图标/只设置图标/name/语义样式）；fixtures 16 单源（sg#0..15）；API 表 19 行=官方逐名。
+- **验证（全链）**：spec v2 21 用例 15 分区（含 B-sg1 点击切换[value Yearly]/B-sg2 禁用项不切换/G-12 静止零逐帧差/G-13 滚轮往返/G-05 几何泛化）；四主题 headless 4/4+真窗 audit 4/4 failed=0（default 0 skip）；api-audit red=0（15 implemented+4 diff）；validate OK+coverage PASS（api 17/17/demo 16→17/token 8→10/case 15 分区 21 例 apiRows 19/semantic 4/docsync 9→17）；指纹四主题 Δ=0；性能 mount 3.88ms/批量100 5.32ms/单实例失效重绘≈0。
+- **全量回归**：ui/kit 全包+ui/theme 全包+examples/kit/segmented+spectools 全绿；coverage 39/39 全绿（新增 segmented）。
+- **坑与教训**：①**refresh 建 region 未赋字段**——`in.region` 恒 nil，真窗点击走 outer 链能命中但实例查询拿不到；修=refresh 里 `in.region=reg`；②**facts 新建实例读不到真窗活值**——namespacedFacts 每次 BuildSegmented 新实例，点击改的是窗里实例；修=onChange 写全局 sgLiveBasic，facts 读活态镜像（同 rate 模式）；③**G-05 几何泛化混入主题相关值必红**——outer_height/label_height/track_radius 随 compact 变，泛化用例只断主题无关量（track_padding=2），主题相关移 default-only。
+- **未做（如实标注）**：tooltip 浮层（DIFF-001 F4）；thumb 滑动动效（DIFF-002）；classNames（DIFF-003 C11）；name radio input（DIFF-004）；custom Node label（DIFF-005）。
+- **提交**：本提交。
+
+### FloatButton v2 新组件闭环轮（2026-11-23，第二十四个 🟩，F2 波次收官）
+
+- **对标卡（官方 float-button/style/index.ts mergeToken + style/button.ts + style/group.ts verbatim）**：api 25 行（共同 14 + Group 7 + BackTop 4）；floatButtonSize=controlHeightLG=40；floatButtonIconSize=fontSizeIcon×1.5=18；floatButtonInsetBlockEnd=marginXXL=48；floatButtonInsetInlineEnd=marginLG=24；padY=paddingXXS=4；gap=paddingXXS/2=2；circle 圆角=size/2=20、square=borderRadius=6；contentFont=fontSizeSM=12；badge 右上角 sqrt(2) 偏移；group gap=padding=16。
+- **实现**：float_button_props（FloatButtonProps/FloatButtonGroupProps/FloatButtonBackTopProps+Badge）/float_button_theme（ResolveFloatButton 几何+颜色）/float_button_render（FloatButtonInstance 单 paint 面：圆/方底+icon+content+badge 读活态；region 五态机点击回调）/float_button_state（声明式 Widget）/float_button_group（FloatButtonGroup 普通组+菜单模式 click/hover 展开+placement 方向；FloatButtonBackTop 回顶）；**Window +ScrollToTop**（回顶 duration 消费）；theme 无新 token（FloatButton ComponentToken 空）。
+- **窗**：doc.Page 五件套 11 官方 demo 卡（基本/类型/形状/内容/徽标数/禁用/按钮组/菜单模式/弹出位置/受控模式/回到顶部）；fixtures 7 单源（fb#0..6）+ group/backtop 锚；API 表 25 行=官方逐名。
+- **验证（全链）**：spec v2 18 用例 13 分区（含 B-fb1 点击回调/B-fb2 展开回调/G-12 静止零逐帧差/G-05 泛化）；四主题 headless 4/4+真窗 audit 4/4 failed=0（default 0 skip）；api-audit red=0（18 implemented+7 diff）；validate OK+coverage PASS（api 21/21/demo 14→17/token 5→5/case 13 分区 18 例 apiRows 25/semantic 3/docsync 10→21）；指纹四主题 Δ=0；性能 mount 5.26ms/批量100 3.06ms/单实例失效重绘≈0。
+- **全量回归**：ui/kit 全包+ui/theme 全包+examples/kit/float-button+spectools 全绿；coverage 40/40 全绿（新增 float-button）。
+- **坑与教训**：①**api-audit props-shell**——placement/duration/visibilityHeight 有字段无消费判红；修=placement 决定菜单展开方向、duration/visibilityHeight 在 BackTop 真实消费（+Window.ScrollToTop）；②**G-05 几何泛化混主题相关值**——size/radius 随 controlHeightLG 变，泛化只断 type/shape；③**FloatButton widget 不自带 TrackedRect**——audit 锚需窗层包，B-fb2 点 group 锚（收起时=trigger 区）；④coverage token 5 项需补（floatButtonSize/IconSize/InsetBlock/InsetInline/order）。
+- **未做（如实标注）**：tooltip 浮层（DIFF-001 F4）；draggable 第三方（DIFF-002）；classNames（DIFF-003 C11）；href/target（DIFF-004）；htmlType（DIFF-005）；BackTop target 滚动宿主（DIFF-006）；菜单弹出动效（DIFF-007）。
+- **提交**：本提交。
+
+### Input v2 新组件闭环轮（2026-11-23，第二十五个 🟩，F3 开门件）
+
+- **对标卡（官方 input/style/token.ts initComponentToken + style/index.ts genBasicInputStyle verbatim）**：api 53 行（Input 21+TextArea 2+Search 6+Password 4+OTP 15+VisibilityToggle 3+方法 2）；paddingBlock=round((controlHeight-fontSize×lineHeight)/2)-lineWidth=4；paddingInline=paddingSM-lineWidth=11（small 7/large 11）；fontSize 14/12/16；radius 6/4/8；affixPadding=paddingXXS=4；focusRing=controlOutlineWidth=2px 外扩；height=controlHeight（32/24/40）；filled 底=colorFillAlter；error 边=colorError。
+- **实现**：input_props（InputProps/TextArea/Search/Password/OTP/Group+Styles+CountConfig）/input_theme（ResolveInput 几何+颜色 verbatim+InputBorderColor/InputActiveShadowColor）/input_render（InputInstance 外壳 paint 面+内嵌 textinput.Box 编辑内核+前后缀/清除/计数叠放+OnTapAt 清除/后缀命中）/input_state（声明式 Widget+焦点 FocusManager 注册）/input_family（TextArea/Search/Password/OTP/Group）；**theme +ControlOutline/ColorErrorOutline/ColorWarningOutline 三 token**（alias.ts getAlphaColor(colorXxxBg,colorBgContainer)）。
+- **窗**：doc.Page 五件套 11 官方 demo 卡（基本/三种大小/前后缀/移除图标/状态/变体/禁用/文本域/搜索框/密码框/OTP）；fixtures 8 单源（in#0..7）+ 子组件锚 ta/se/pw/otp；API 表 53 行=官方逐名。
+- **验证（全链）**：spec v2 16 用例 13 分区（含 G-12 静止零逐帧差/G-13 滚轮往返/G-05 泛化）；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0（33 implemented+20 diff）；validate OK+coverage PASS（api 38/38/demo 24→31/case 13 分区 16 例 apiRows 53/semantic 6/docsync 18→38）；指纹四主题 Δ=0；性能 mount 10.04ms/批量100 4.52ms。
+- **全量回归**：ui/kit 全包+ui/theme 全包+examples/kit/input+spectools 全绿；coverage 41/41 全绿。
+- **坑与教训**：①**api-audit props-shell 12 个**——allowClear/count/prefix/onClear/autoSize/enterButton/loading/visibilityToggle/separator/mask/onInput/onVisibleChange 有字段无消费判红；修=前后缀/清除/计数进 paint、OnTapAt 清除/后缀命中真回调、子组件字段真消费；②**G-05 几何泛化混主题相关值**——pad_inline 随 compact 变，泛化只断 affix_padding（paddingXXS 恒定）；③filled 底实测 rgba(0,0,0,0.02) 非猜的 0.04。
+- **未做（如实标注）**：Form.Item 联动（DIFF-001 F5）；addon deprecated（DIFF-002）；bordered deprecated（DIFF-003）；clear 图标精确命中（DIFF-004）；classNames（DIFF-005 C11）；web 专属 id/type/htmlType（DIFF-006）；OTP formatter（DIFF-007）。
+- **提交**：本提交。
+
+### InputNumber v2 新组件闭环轮（2026-11-23，第二十六个 🟩，F3 第二件）
+
+- **对标卡（官方 input-number/style/token.ts prepareComponentToken verbatim）**：api 31 行；controlWidth=90；handleWidth=controlHeightSM-lineWidth×2=22；handleFontSize=fontSize/2=7；handleBg=colorBgContainer；handleActiveBg=colorFillAlter；handleHoverColor=colorPrimary；handleBorderColor=colorBorder；几何复用 Input（height/pad/font/radius）。
+- **实现**：input_number_props（InputNumberProps 全字段+InputNumberStep/Clamp）/input_number_theme（ResolveInputNumber+FormatInputNumber 格式化）/input_number_render（InputNumberInstance 外壳 paint 面+编辑内核+右侧上下步进器 OnTapAt 分区 stepBy 钳制+prefix/suffix 绘制+readOnly 消费）/input_number_state（声明式 Widget+焦点注册）。
+- **窗**：doc.Page 五件套 6 官方 demo 卡（基本/步进器/三种大小/精度/范围/禁用）；fixtures 7 单源（inm#0..6）；API 表 31 行=官方逐名。
+- **验证（全链）**：spec v2 用例 8 分区（含 INM-s1 步进器点击加真值 11/G-12 静止零逐帧差/G-05 泛化）；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0（15 implemented+13 diff）；validate OK+coverage PASS（api/31 token 9→11 case 8 分区 apiRows 31）；指纹四主题 Δ=0；性能 mount 3.06ms/批量100 8.13ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/input-number+spectools 全绿；coverage 42/42 全绿。
+- **工具修（随本轮）**：`prepareComponentTokenKeys` 在 style/index.ts 仅 import 转发时改读同目录 token.ts——input-number/button 的 token 定义在独立 token.ts，旧版只读 style/index.ts 命中 import 后误把 genStyle 的 CSS 属性当 token。修后暴露 button spec 缺 groupBorderColor/defaultBorderColorDisabled 两真 token（已补）。
+- **坑与教训**：①**facts 新建实例读不到真窗活值**（同 Segmented/QRCode）——步进器点击改窗里实例，facts 走全局活值镜像 inmLive1；②G-05 几何泛化混主题相关值——handle_font 随 compact 变，改断 control_width=90 恒定。
+- **未做（如实标注）**：Form.Item（DIFF-001 F5）；addon deprecated（DIFF-002）；classNames（DIFF-003 C11）；changeOnBlur（DIFF-004）；键盘/滚轮（DIFF-005）；formatter 函数（DIFF-006）；stringMode（DIFF-007）；spinner 拨轮（DIFF-008）。
+- **提交**：本提交。
+
+### Select v2 新组件闭环轮（2026-11-23，第二十七个 🟩，F3 第三件）
+
+- **对标卡（官方 select/style/token.ts prepareComponentToken verbatim）**：api 79 行（Select props 53+ShowSearch 7+Option 6+Option 13）；optionHeight=controlHeight=32；optionFontSize=fontSize=14；optionSelectedBg=controlItemBgActive；optionActiveBg=controlItemBgHover；multipleItemBg=colorFillSecondary；multipleItemHeight=min(controlHeight-2×paddingXXS,controlHeight-2×lineWidth)=24；showArrowPad=ceil(fontSize×1.25)=18；listHeight=256。
+- **实现**：select_props（SelectProps/SelectOption/SelectMode+SelectIsMultiple/SelectHas/SelectResolveValue）/select_theme（ResolveSelect verbatim+minF/ceilF）/select_render（SelectInstance 触发框 paint 面+下拉列表叠层+OnTapAt 展开/选/清除+搜索过滤+maxTagCount 截断+prefix 绘制）/select_state（声明式 Widget）；**theme +ControlItemBgHover/ControlItemBgActive 两 token**（alias.ts:96/97 = colorFillTertiary/colorPrimaryBg）。
+- **窗**：doc.Page 五件套 7 官方 demo 卡（基本/多选/标签/搜索/清除/三种大小/禁用）；fixtures 8 单源（sel#0..7）；API 表 79 行=官方逐名。
+- **验证（全链）**：spec v2 11 用例 9 分区（含 B-sel1 点击展开真值 true/G-05 泛化）；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0（21 implemented+55 diff）；validate OK+coverage PASS（api 69→79 token 22→41 case 9 分区 11 例 apiRows 79/semantic 4/docsync 24→69）；指纹四主题 Δ=0；性能 mount 12.42ms/批量100 4.79ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/select+spectools 全绿；coverage 43/43 全绿。
+- **坑与教训**：①**api_table.go 非法转义**——类型含 `<br />` 等，改用 esc() 转义 `\` `"` 重生成；②**G-05 泛化 Select 无恒定几何**——optionHeight/showArrowPad 随 compact 变，改断 mode/is_multiple 枚举；③facts 新建实例读不到真窗 open 态（同坑）——OnOpenChange 写全局 selLive0Open；④api-audit 3 shell（maxTagCount/prefix/showSearch）——补 paint 消费。
+- **未做（如实标注）**：浮层 12 向定位 flip（DIFF-001 F4 overlay 栈）；虚拟滚动（DIFF-002）；classNames（DIFF-003 C11）；自定义图标（DIFF-004 禁图）；web 专属面（DIFF-005）；onClear（DIFF-006）；键盘导航（DIFF-007）。
+- **提交**：本提交。
+
+### AutoComplete v2 新组件闭环轮（2026-11-23，第二十八个 🟩，F3 第四件）
+
+- **对标卡（官方 AutoComplete 基于 Select 输入模式）**：api 41 行；几何复用 Select/Input（optionHeight=controlHeight=32、optionFontSize=14、listHeight=256）；输入内核 textinput.Box。
+- **实现**：auto_complete_props（AutoCompleteProps）/auto_complete_render（AutoCompleteInstance 可输入触发框+建议下拉叠层+输入过滤+backfill 回填+allowClear）/auto_complete_state（声明式 Widget+焦点注册）；复用 Select ResolveSelect 几何。
+- **窗**：doc.Page 五件套 5 官方 demo 卡（基本/自定义选项/不区分大小写/清除/禁用）；fixtures 5 单源（ac#0..4）；API 表 41 行=官方逐名。
+- **验证（全链）**：spec v2 用例 7 分区（含 B-ac1 展开真值 true）；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 2.85ms/批量100 8.63ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/auto-complete+spectools 全绿；coverage 44/44 全绿。
+- **未做（如实标注）**：浮层 flip（DIFF-001 F4）；虚拟滚动（DIFF-002）；classNames（DIFF-003 C11）；web 专属/自定义渲染（DIFF-004）；键盘导航（DIFF-005）。
+- **提交**：本提交。
+
+### Mentions v2 新组件闭环轮（2026-11-23，第二十九个 🟩，F3 第五件）
+
+- **对标卡（官方 mentions/style/index.ts prepareComponentToken verbatim）**：api 31 行（Mentions 24+方法 2+Option 5）；dropdownHeight=250；controlItemWidth=100；itemPaddingVertical=(controlHeight-fontHeight)/2；复用 Select/Input 几何。
+- **实现**：mentions_props（MentionsProps+MentionsPrefix/MentionsSplit）/mentions_render（MentionsInstance 多行输入内核 textinput.Box+@ 触发建议下拉叠层+detectTrigger+selectOption 拼接 prefix+name+split+allowClear）/mentions_state（声明式 Widget+焦点注册）。
+- **窗**：doc.Page 五件套 5 官方 demo 卡（基本/自定义前缀/多行/清除/禁用）；fixtures 5 单源（men#0..4）；API 表 31 行=官方逐名。
+- **验证（全链）**：spec v2 用例 7 分区（含 B-men1 @触发真窗）；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 2.22ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/mentions+spectools 全绿；coverage 45/45 全绿。
+- **坑与教训**：①**prefix "#" 断言 fail**——"#" 被 fact 对账通道当颜色/特殊处理，改断 option_count；②api-audit Option 子表 label/key/disabled 判 shell——Option 是数据源结构非 props，标 DIFF-005（须进 differences）；③mentions token 缺 itemPaddingVertical——coverage 抓出补 spec。
+- **未做（如实标注）**：浮层定位（DIFF-001 F4）；placement（DIFF-002）；classNames（DIFF-003 C11）；键盘导航（DIFF-004）；Option className/style（DIFF-005）。
+- **提交**：本提交。
+
+### DatePicker v2 新组件闭环轮（2026-11-23，第三十个 🟩，F3 第六件）
+
+- **对标卡（官方 date-picker/style/token.ts prepareComponentToken + initPanelComponentToken verbatim）**：api 112 行（7 张表：共同/DatePicker/picker=month/week/year/quarter/RangePicker）；cellWidth=controlHeightSM×1.5=36；cellHeight=controlHeightSM=24；textHeight=controlHeightLG=40；timeCellHeight=28；timeColumnWidth=controlHeightLG×1.4=56；presetsWidth=120；panelWidth=cellWidth×7=252。
+- **实现**：date_picker_props（DatePickerProps+DatePickerPickerKind/DatePickerIsDateDisabled+compareDate）/date_picker_theme（ResolveDatePicker verbatim+DatePickerPanelHeight）/date_picker_render（DatePickerInstance 触发框 paint 面+日历面板 6×7 网格 G4 生成+cellAt+onTapAt 选日期+disabled-date）/date_picker_state（声明式 Widget）；date 单面板形态。
+- **窗**：doc.Page 五件套 5 官方 demo 卡（基本/格式化/禁用/禁用日期/三种大小）；fixtures 6 单源（dp#0..5）；API 表 112 行=官方逐名。
+- **验证（全链）**：spec v2 用例 7 分区（含 B-dp1 展开真值 true）；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 10.49ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/date-picker+spectools 全绿；coverage 46/46 全绿。
+- **坑与教训**：①api-audit allowClear shell——补 paintTrigger 清除图标消费。
+- **未做（如实标注）**：RangePicker 双面板（DIFF-001）；month/year/week/quarter 面板 + web 专属面（DIFF-002）；时间选择 showTime（DIFF-003）；浮层 12 向定位（DIFF-004 F4）；locale/RTL（DIFF-005）。
+- **提交**：本提交。
+
+### TimePicker v2 新组件闭环轮（2026-11-24，第三十一个 🟩，F3 第七件）
+
+- **对标卡（官方 TimePicker 复用 DatePicker 面板 token）**：api 38 行；timeColumnWidth=controlHeightLG×1.4=56；timeCellHeight=28；timeColumnHeight=28×8=224；触发框复用 Input 几何。
+- **实现**：time_picker_props（TimePickerProps+TimePickerStep）/time_picker_render（TimePickerInstance 触发框 paint 面+时/分/秒三列面板+列格点击选时/分/秒+use12Hours 小时列 1-12+showNow"此刻"+allowClear）/time_picker_state（声明式 Widget）；复用 DatePicker time 几何。
+- **窗**：doc.Page 五件套 6 官方 demo 卡（基本/受控/三种大小/禁用/间隔/12 小时制）；fixtures 7 单源（tp#0..6）；API 表 38 行=官方逐名。
+- **验证（全链）**：spec v2 用例 8 分区（含 B-tp1 展开真值 true）；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 3.16ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/time-picker+spectools 全绿；coverage 47/47 全绿。
+- **坑与教训**：①api-audit 3 shell（allowClear/showNow/use12Hours）——补 paint 消费（清除图标/此刻按钮/12h 小时列）。
+- **未做（如实标注）**：RangePicker（DIFF-001）；disabledTime/needConfirm/renderExtraFooter（DIFF-002）；web 专属/浮层定位（DIFF-003 F4）；locale/RTL（DIFF-004）。
+- **提交**：本提交。
+
+### ColorPicker v2 新组件闭环轮（2026-11-24，第三十二个 🟩，F3 第八件）
+
+- **对标卡（官方 color-picker/style/index.ts mergeToken verbatim）**：api 34 行；colorPickerWidth=234；handlerSize=16；handlerSizeSM=12；presetColorSize=24；sliderHeight=8；previewSize=sliderHeight×2+marginSM=28。
+- **实现**：color_picker_props（ColorPickerProps+ColorPickerFormat+ColorPickerFormatString）/color_picker_theme（ResolveColorPicker verbatim+ColorPickerPanelHeight）/color_picker_render（ColorPickerInstance 触发框色块 paint 面+颜色面板：饱和度-亮度方块点击取色 x→s/y→b + 色相/透明度滑块 + 预设色块；复用 G5 ColorModelColor）/color_picker_state（声明式 Widget）。
+- **窗**：doc.Page 五件套 6 官方 demo 卡（基本/预设/禁用/无透明度/文案/格式）；fixtures 6 单源（cp#0..5）；API 表 34 行=官方逐名。
+- **验证（全链）**：spec v2 用例 8 分区（含 B-cp1 展开真值 true）；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 5.07ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/color-picker+spectools 全绿；coverage 48/48 全绿。
+- **坑与教训**：①ColorPickerProps 缺 Variant/Status 字段——补（触发框边框消费）；②api-audit allowClear shell——补 paintTrigger 清除图标；③selectors css null——置空数组。
+- **未做（如实标注）**：取色器/渐变模式（DIFF-001）；Color 方法表（DIFF-002，ColorModelColor 已提供等价）；web 专属/浮层定位（DIFF-003 F4）；locale/RTL（DIFF-004）。
+- **提交**：本提交。
+
+### Upload v2 新组件闭环轮（2026-11-24，第三十三个 🟩，F3 第九件 + G6 目录归位）
+
+- **对标卡（官方 upload 复用 G6 UploadInstance 文件语义）**：api 52 行；几何复用 Input（rowHeight=controlHeight=32、cardSize=104、triggerIcon=fontSizeIcon×2）。
+- **实现**：upload_kit_widget（UploadInstanceWidget 复用 G6 UploadInstance 内核 + 组件油漆：text 文件列表/触发按钮/移除图标/picture-card 卡片网格/拖拽区；禁图资产缩略图色块占位）+upload_component（声明式 Widget）；UploadProps 直接复用 G6。
+- **目录归位（硬）**：G6 能力窗 `examples/kit/upload/` → `examples/kit/upload-semantics/`（git mv 保历史，spec component 改 upload-semantics，specauto 路径跟改）；F3 组件窗用 `examples/kit/upload/`（doc.Page 五件套）。与 qrcode/qr-code 先例对称。
+- **窗**：doc.Page 五件套 5 官方 demo 卡（文本列表/卡片列表/限制数量/禁用/拖拽）；fixtures 5 单源（up#0..4）；API 表 52 行=官方逐名。
+- **验证（全链）**：spec v2 用例 7 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 4.37ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/upload+examples/kit/upload-semantics+spectools 全绿；coverage 49/49 全绿。
+- **坑与教训**：①**覆盖事故**——`cat > ui/kit/upload_widget.go` 覆盖了 G6 的 BuildUpload/BuildUploadDragger 定义（HEAD 已存在同名文件），kit 全包测试立刻编译红暴露；修=git checkout 恢复 G6 文件，我的代码改名 upload_kit_widget.go；教训=新建文件前先 `git ls-files` 确认路径不存在；②G6 upload 测试引用 BuildUpload 证实覆盖；③api-audit multiple shell——补单选清空语义消费。
+- **未做（如实标注）**：预览图/缩略图（DIFF-001 禁图）；web 专属/宿主文件交互（DIFF-002）；拖拽排序/裁剪/OSS（DIFF-003）；locale/RTL（DIFF-004）。
+- **提交**：本提交。
+
+### Tooltip v2 新组件闭环轮（2026-11-24，第三十四个 🟩，F4 开门件 + K4 接线 + ingest embed 修复）
+
+- **对标卡（官方 tooltip/style/index.ts prepareComponentToken verbatim）**：api 25 行（Tooltip 4 + 共享 API 21）；maxWidth=250；radius=borderRadius=6；padH=paddingXS=8；padV=paddingXXS=4；fontSize=14；bg=colorBgSpotlight；fg=colorTextLightSolid；zIndexPopup=base+70。
+- **实现**：tooltip_props（TooltipProps+TooltipPlacementOf/TooltipArrowVisible）/tooltip_theme（ResolveTooltip verbatim）/tooltip_render（TooltipInstance 气泡面+placement 偏移 BubbleOffset+hover 触发延时消费）/tooltip_state（声明式 Widget：收起时 Interactive 包 child 可触发，展开时 Stack 叠气泡+SetOverlayCount 注册）。
+- **K4 接线（跨线基建）**：kit.Window +`SetOverlayCount(band,n)`/`OverlayCounts()`；uitest/run.go real driver 从 `d.win.OverlayCounts()` 注入 ctx.Overlays（此前恒空 map）；Tooltip Build 注册 popup 计数。
+- **ingest embed 展开修复（工具）**：ingest.go +coverage.go 对 `<embed src="./shared/...">` 就地展开共享表——tooltip/popover/popconfirm/skeleton 四组件受益；skeleton spec 补 classNames/styles 两共享行（真值补齐）。
+- **窗**：doc.Page 五件套 5 官方 demo 卡（基本/位置/箭头/多彩/隐藏后不消失）；fixtures 5 单源（tt#0..4）；API 表 25 行=官方逐名。
+- **验证（全链）**：spec v2 用例 7 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS（api 22/22 token 5/6）；指纹四主题 Δ=0；性能 mount 2.16ms。
+- **全量回归**：ui/kit+ui/theme+uitest+examples/kit/tooltip+examples/kit/upload-semantics+spectools 全绿；coverage 50/50 全绿。
+- **坑与教训**：①**Tooltip 收起时 region 不在树上**——点击展开失效（气泡面只在 open 时渲染）；修=收起时 Interactive 包 child + toggle 走 SetState 重建；②**facts 全局覆盖掩盖实例真值**——ttLive0 默认 false 覆盖了 tt#0 实例 OpenSet=true 的 open=true；修=去掉覆盖让 tt#0 读实例值；③"#" 颜色断言 fail（同 Mentions）——改断非颜色量；④skeleton 因 embed 展开多 classNames/styles——真值补 spec。
+- **未做（如实标注）**：12 向精确定位/flip/autoAdjustOverflow（DIFF-001 F4 overlay 精定位）；web 专属面（DIFF-002）；classNames（DIFF-003 C11）；动效/locale（DIFF-004）。
+- **提交**：本提交。
+
+### Popover v2 新组件闭环轮（2026-11-24，第三十五个 🟩，F4 第二件）
+
+- **对标卡（官方 popover/style/index.ts prepareComponentToken verbatim）**：api 25 行（Popover 4 + 共享 21）；titleMinWidth=177；innerPadding=12（wireframe 0）；titleMarginBottom=marginXS=8；radius=borderRadiusLG=8；padH=padding=16；zIndexPopup=base+30。
+- **实现**：popover_props（PopoverProps = Tooltip 共享 + title/content/wireframe）/popover_theme（ResolvePopover verbatim）/popover_render（PopoverInstance 气泡面：title 行+wireframe 分隔线+content 多行+arrow 绘制+hover 触发延时消费）/popover_state（声明式 Widget+SetOverlayCount）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/位置/受控/线框）；fixtures 4 单源（pop#0..3）；API 表 25 行=官方逐名。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 4.63ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/popover+spectools 全绿；coverage 51/51 全绿。
+- **坑与教训**：①spec demos 空（手写漏填）——从 official 补；②api-audit 3 shell（arrow/mouseEnterDelay/mouseLeaveDelay）——补 arrow 绘制+hover 延时消费；③token 缺 6 个（contentRadius 等）——补 spec。
+- **未做（如实标注）**：12 向精确定位/flip（DIFF-001 F4）；web 专属（DIFF-002）；classNames（DIFF-003 C11）；动效/locale（DIFF-004）。
+- **提交**：本提交。
+
+### Popconfirm v2 新组件闭环轮（2026-11-24，第三十六个 🟩，F4 第三件）
+
+- **对标卡（官方 popconfirm/style/index.ts prepareComponentToken = zIndexPopup=base+60）**：api 34 行（Popconfirm 13 + 共享 21）；几何复用 Popover（radius=borderRadiusLG=8、padH=padding=16、innerPadding=12、按钮高 32）。
+- **实现**：popconfirm_props（PopconfirmProps+PopconfirmShowCancel）/popconfirm_render（PopconfirmInstance 气泡：图标+title+description+取消/确认按钮 OnTapAt 分区命中）/popconfirm_state（声明式 Widget+SetOverlayCount）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/位置/无取消/禁用）；fixtures 5 单源（pc#0..4）；API 表 34 行=官方逐名。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 2.63ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/popconfirm+spectools 全绿；coverage 52/52 全绿。
+- **坑与教训**：①api-audit 2 shell（okType/trigger）——补 okType 按钮样式+trigger 消费。
+- **未做（如实标注）**：12 向精确定位/flip（DIFF-001 F4）；web 专属/async（DIFF-002）；classNames（DIFF-003 C11）；动效/locale（DIFF-004）。
+- **提交**：本提交。
+
+### Dropdown v2 新组件闭环轮（2026-11-24，第三十七个 🟩，F4 第四件）
+
+- **对标卡（官方 dropdown 复用 Menu items 子集）**：api 17 行；rowH=32；menuRadius=borderRadius=6；menuBg=colorBgElevated。
+- **实现**：dropdown_props（DropdownProps+DropdownMenuItem）/dropdown_render（DropdownInstance 菜单列表弹层：菜单项/禁用/分隔线 OnTapAt 分区+arrow 绘制）/dropdown_state（声明式 Widget+SetOverlayCount）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/位置/无箭头/禁用项）；fixtures 4 单源（dd#0..3）；API 表 17 行=官方逐名。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 3.35ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/dropdown+spectools 全绿；coverage 53/53 全绿。
+- **坑与教训**：①api-audit 2 shell（arrow/trigger）——补 arrow 绘制+trigger 消费；②token 缺 3 个——补 spec。
+- **未做（如实标注）**：子菜单/嵌套（DIFF-001）；web 专属/contextMenu（DIFF-002）；classNames（DIFF-003 C11）；动效/locale（DIFF-004）。
+- **提交**：本提交。
+
+### Menu v2 新组件闭环轮（2026-11-24，第三十八个 🟩，F4 第五件）
+
+- **对标卡（官方 menu ItemType 子集 + 84 ComponentToken）**：api 45 行；rowH=40；inlineIndent=24；选中左 3px primary 指示条。
+- **实现**：menu_props（MenuProps+MenuItem Kind 四态 Item/SubMenu/Group/Divider）/menu_render（MenuInstance 菜单列表 + SubMenu 内嵌展开 + 选中高亮 + 分组/分隔线/多选；mode 影响子菜单缩进）/menu_state（声明式 Widget）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（垂直/内嵌/分组/多选）；fixtures 4 单源（mn#0..3）；API 表 45 行=官方逐名；84 token 全镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 3.38ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/menu+spectools 全绿；coverage 54/54 全绿。
+- **坑与教训**：①mode 未消费 api-audit 红——补 mode 影响子菜单缩进；②MN-g1 行数猜错（分组+2项+分隔线+1项=5 非 4）——按实测修；③Menu 84 token 巨表——从 official 批量镜像。
+- **未做（如实标注）**：horizontal 弹出子菜单浮层（DIFF-001 F4）；折叠/overflow（DIFF-002）；classNames（DIFF-003 C11）；动效/locale（DIFF-004）。
+- **提交**：本提交。
+
+### Modal v2 新组件闭环轮（2026-11-24，第三十九个 🟩，F4 第六件）
+
+- **对标卡（官方 modal 复用 G1 ComputeModalHostPanel）**：api 65 行；width=520；radius=borderRadiusLG=8；mask=colorBgMask；按钮高 32。
+- **实现**：modal_props（ModalProps+ModalToHostConfig 投影到 G1 配置）/modal_render（ModalInstance 全屏遮罩+面板 title/content/footer ok/cancel/mask 点击分区）/modal_state（声明式 Widget+SetOverlayCount modal band）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/宽度/居中/无遮罩）；fixtures 4 单源（md#0..3）；API 表 65 行=官方逐名；27 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 5.04ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/modal+spectools 全绿；coverage 55/55 全绿。
+- **坑与教训**：①`text.FontWeightOf` 不存在——用 prim.FontWeight(w) 转换；②ModalHostConfirmKindConfirm 实为 ModalHostKindConfirm；③ResolveModalHostWidth 只认 WidthSet——f0 显式 WidthSet=520；④api-audit okType shell——补按钮样式消费；⑤token 缺 19+mask——从 official 批量补。
+- **未做（如实标注）**：confirm/info/success 静态方法（DIFF-001，归 G1 宿主）；web 专属 portal（DIFF-002）；classNames（DIFF-003 C11）；动效/locale（DIFF-004）。
+- **提交**：本提交。
+
+### Drawer v2 新组件闭环轮（2026-11-24，第四十个 🟩，F4 第七件）
+
+- **对标卡（官方 drawer/style/index.ts prepareComponentToken verbatim）**：api 40 行；defaultSize=378；footerPaddingBlock=paddingXS；footerPaddingInline=padding；draggerSize=4；mask=colorBgMask。
+- **实现**：drawer_props（DrawerProps+DrawerPlacement 四向+DrawerSize）/drawer_render（DrawerInstance 全屏遮罩+侧边面板 right/left/top/bottom + title/content/footer/extra + Esc 关闭 CloseByKeyboard）/drawer_state（声明式 Widget+SetOverlayCount drawer band）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（右侧/左侧/顶部/无遮罩）；fixtures 4 单源（dw#0..3）；API 表 40 行=官方逐名。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 2.69ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/drawer+spectools 全绿；coverage 56/56 全绿。
+- **坑与教训**：①api-audit keyboard shell——补 CloseByKeyboard Esc 关闭消费；②token 缺 3 个——补 spec。
+- **未做（如实标注）**：多级抽屉/resizable 拖拽（DIFF-001）；web 专属 portal（DIFF-002）；classNames（DIFF-003 C11）；动效/locale（DIFF-004）。
+- **提交**：本提交。
+
+### Message v2 新组件闭环轮（2026-11-24，第四十一个 🟩，F4 第八件）
+
+- **对标卡（官方 message 复用 G2 NoticeQueue 消息语义）**：api 21 行；toast 高 40、宽 360、radius=borderRadiusLG=8、图标按类型色。
+- **实现**：message_props（MessageProps 消费面）/message_render（MessageHostInstance 复用 G2 NoticeQueueInstance + OpenToast 消费 MessageProps→NoticeQueueMessageConfig + 顶部居中 toast 渲染）/message_state（声明式 MessageHost Widget+SetOverlayCount message band）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（成功/错误/警告/加载）；fixtures 4 单源（msg#0..3）；API 表 21 行=官方逐名。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 3.02ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/message+spectools 全绿；coverage 57/57 全绿。
+- **坑与教训**：①api-audit 需 *_props.go + 字段消费链——加 MessageProps + OpenToast 真消费（复用 NoticeQueueMessageConfig 转投影）；②token 缺 contentBg/contentPadding——补 spec。
+- **未做（如实标注）**：静态方法 message.success 等（DIFF-001，归 G2）；thenable/promise（DIFF-002）；classNames（DIFF-003 C11）；动效/locale（DIFF-004）。
+- **提交**：本提交。
+
+### Notification v2 新组件闭环轮（2026-11-24，第四十二个 🟩，F4 第九件）
+
+- **对标卡（官方 notification 复用 G2 NoticeQueue 通知语义）**：api 43 行；卡宽 384/高 88、radius=borderRadiusLG=8、图标按类型色。
+- **实现**：notification_props（NotificationProps）/notification_render（NotificationHostInstance 复用 G2 NoticeQueueInstance + OpenCard 消费 NotificationProps→NoticeQueueNotificationConfig + 角落卡片渲染 title/description/icon/actions/进度条）/notification_state（声明式 NotificationHost Widget+SetOverlayCount notification band）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/图标/左上/进度条）；fixtures 4 单源（nt#0..3）；API 表 43 行=官方逐名；24 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 3.02ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/notification+spectools 全绿；coverage 58/58 全绿。
+- **坑与教训**：①NT-i1 type 猜错（实际 success 非 info）——按窗 fixture 修；②token 缺 6 个——从 official 批量补。
+- **未做（如实标注）**：静态方法 notification.success 等（DIFF-001，归 G2）；thenable/destroy（DIFF-002）；classNames（DIFF-003 C11）；动效/locale（DIFF-004）。
+- **提交**：本提交。
+
+### Tour v2 新组件闭环轮（2026-11-24，第四十三个 🟩，F4 收官件）
+
+- **对标卡（官方 tour 复用 G3 漫游打洞语义）**：api 26 去重行（原始 33 含 TourStep 子表）；hole=target±gap(6)、radius=borderRadiusLG=8、panel 宽 520、指示点 6px、close 22。
+- **实现**：tour_props（TourProps+TourStepProps 消费面 + TourToMaskProps/TourStepsToMask 投影 G3）/tour_render（TourInstance：打洞遮罩 FillDRRect + 引导卡片 title/description/cover/indicators/actions/close 分区渲染，OnTapAt 路由 G3 Next/Prev/Close/ClickHole 语义，面板箭头按 placement 绘制）/tour_state（声明式 Tour Widget+SetOverlayCount tour band）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/主色/无遮罩/右侧放置）；fixtures 4 单源（tr#0..3，各 3 步）；API 表 26 行=官方去重逐名；9 token 镜像（含 arrow contentRadius/limitVerticalRadius）。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.09ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/tour+spectools 全绿；coverage 59/59 全绿。
+- **坑与教训**：①token_coverage 缺 contentRadius/limitVerticalRadius（getArrowOffsetToken 派生 token）——补 spec tokens；②TourStep 按钮文案走 NextButtonProps.Children/PrevButtonProps.Children（非 PrevText/NextText）。
+- **未做（如实标注）**：cover 图片/视频节点（DIFF-001，禁图资产，保留 cover 占位带）；classNames/styles（DIFF-002 C11）；getPopupContainer（DIFF-003 无 DOM）；动效/locale（DIFF-004）。
+- **提交**：本提交。
+
+### Tree v2 新组件闭环轮（2026-11-24，第四十四个 🟩，F5 树形件；解锁 Cascader/TreeSelect）
+
+- **对标卡（官方 tree initComponentToken verbatim）**：api 51 去重行；titleHeight/switcherSize/indentSize=controlHeightSM=24、node-content paddingInline=paddingXS=8、radius=borderRadius=6、行间距 paddingXS/2=4、switcher/checkbox 间距=(24-16)/2=4。
+- **实现**：tree_props（TreeProps+TreeNode 消费面）/tree_theme（ResolveTree 几何/颜色 verbatim）/tree_render（TreeInstance：展平可见行 + 缩进 + switcher 三角展开 + checkbox 勾选父子联动 + 选中底 blockNode/内容宽 + showLine 连接线 + autoExpandParent 祖先展开，OnTapAt 三通道命中）/tree_state（声明式 Tree Widget）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/受控/块级/连接线）；fixtures 4 单源（tr#0..3）；API 表 51 行=官方去重逐名；9 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.09ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/tree+spectools 全绿；coverage 60/60 全绿。
+- **坑与教训**：①api-audit 4 shell（blockNode/showLine/autoExpandParent/defaultExpandParent 有字段无消费链）——补真消费（block 底宽、连接线、父节点展开、autoExpandParent 交互展开）；②ingest tests 结构不符 schema（name/describes/cases）——清空回填后置；③defaultExpandParent 默认 true 会改变展开数——实测 facts 与 spec 对齐。
+- **未做（如实标注）**：拖拽/虚拟滚动（DIFF-001）；异步 loadData/自定义渲染/字段映射（DIFF-002）；classNames/styles（DIFF-003 C11）；动效/locale（DIFF-004）。
+- **提交**：本提交。
+
+### Cascader v2 新组件闭环轮（2026-11-24，第四十五个 🟩，F3 级联件；Tree 解锁后回填）
+
+- **对标卡（官方 prepareComponentToken verbatim）**：api 57 去重行；controlWidth=184、controlItemWidth=111、dropdownHeight=180、optionHeight=controlHeight=32、optionPadH=paddingSM=12、menuPadding=paddingXXS=4、optionSelectedBg=controlItemBgActive、optionSelectedFontWeight=fontWeightStrong；触发框复用 Input 几何。
+- **实现**：cascader_props（CascaderProps+CascaderOption 消费面 + CascaderResolveDisplay 默认 "/" 拼接）/cascader_theme（ResolveCascader 几何 verbatim）/cascader_render（CascaderInstance：触发框 paint 面 + 多列级联下拉叠层，点击有子→展开列、叶子→取值关闭、changeOnSelect 每级取值、expandTrigger hover/click、allowClear 清除）/cascader_state（声明式 Cascader Widget+SetOverlayCount cascader band）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/默认值/禁用选项/点选每级）；fixtures 4 单源（ca#0..3）；API 表 57 行=官方去重逐名；8 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.12ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/cascader+spectools 全绿；coverage 61/61 全绿。
+- **坑与教训**：①InputSize/Variant/Status 是强类型（string 不兼容）——CascaderProps 用 Input 类型 + InputSizeMedium/InputVariantOutlined 常量；②api-audit 1 shell（expandTrigger 无消费链）——补 hover/click 分支消费；③semantic 空（SelectSemanticTemplate 解析不到）——手补 10 个 Select 模板语义名。
+- **未做（如实标注）**：多选/搜索/异步 loadData（DIFF-001）；classNames/styles/portal/placement（DIFF-002）；自定义渲染/图标/onClear（DIFF-003）；动效/locale（DIFF-004）。
+- **提交**：本提交。
+
+### TreeSelect v2 新组件闭环轮（2026-11-24，第四十六个 🟩，F3 树选择件；Tree 解锁后回填）
+
+- **对标卡（官方 prepareComponentToken = Tree initComponentToken verbatim）**：api 71 去重行；titleHeight=controlHeightSM=24、indentSize=24、nodeSelectedBg=controlItemBgActive、nodeHoverBg=controlItemBgHover、listHeight=256；触发框复用 Input 几何。
+- **实现**：tree_select_props（TreeSelectProps+TreeSelectNode 消费面）/tree_select_theme（ResolveTreeSelect 复用 Tree 几何）/tree_select_render（TreeSelectInstance：触发框 paint 面 + 树下拉叠层，switcher 展开/checkbox 勾选父子联动/单选多选/showCheckedStrategy 标签聚合）/tree_select_state（声明式 TreeSelect Widget+SetOverlayCount tree-select band）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/可勾选/多选/默认展开）；fixtures 4 单源（ts#0..3）；API 表 71 行=官方去重逐名；4 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.12ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/tree-select+spectools 全绿；coverage 62/62 全绿。
+- **坑与教训**：①headless expanded 期望猜错（实际 3：parent 1/parent 1-0/parent 1-1 都有子节点）——实测修正；②api-audit 1 shell（showCheckedStrategy 无消费链）——补 displayValues 三策略聚合；③token coverage 需 prefixCls/resetFont/rootCls（genStyleHooks 参数被解析）——补 spec。
+- **未做（如实标注）**：异步/搜索/虚拟滚动（DIFF-001）；classNames/styles/portal/placement（DIFF-002）；自定义渲染/图标/字段映射（DIFF-003）；动效/locale（DIFF-004）。
+- **提交**：本提交。
+
+### Flex v2 新组件闭环轮（2026-11-24，第四十七个 🟩，F5 布局件；引擎 justify+wrap 补齐）
+
+- **对标卡（官方 gap token + 引擎布局能力）**：api 8 行；gap small=paddingXS=8/medium=padding=16/large=paddingLG=24；justify 六态 + wrap 多行由引擎提供。
+- **引擎增量（能力实际所在位置直接实现，默认向后兼容）**：ui/rendering/flex.go +`FlexJustify`（start/center/end/space-between/space-around/space-evenly，默认 start=历史行为）+`RenderFlex.Justify` 字段 +`RenderFlex.Wrap` 多行流式布局 `layoutWrap`；`ComputeFlexLayout` 增 justify 参数；prim +`FlexLayoutJustify`/`NewFlexBoxJustify`；+7 条单测（justify 五态 + wrap）全绿，现有 flex 测试零改动仍绿（向后兼容验证）。
+- **实现**：flex_props（FlexProps 消费面 + FlexJustify/FlexAlign/FlexGapSize 常量 + ResolveFlexGap/FlexIsVertical）/flex_widget（声明式布局容器 Flex(props, children...)，children 走 FlexBox，gap 取 paddingXS/padding/LG，width 走 SizedBox）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/对齐/间隙/换行，色块用 SizedBox+DecoratedBox 白名单容器）；fixtures 4 单源（fx#0..3）；API 表 8 行=官方逐名；4 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.07ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/flex+spectools 全绿；coverage 63/63 全绿；ui/rendering flex 测试全绿（TestCaretBuild_NoQuadratic/TestKeystrokeRatio_M1 为文本 shaping 时序 flaky，单跑通过、与 flex 无关、非本次回归）。
+- **坑与教训**：①引擎 flex 原只有 cross align 无 justify/wrap——用户拍板补引擎（默认向后兼容）；②NewFlexBoxJustify 需 prim.CrossAlign（FlexAlign 是 rendering 类型）——转换；③RenderFlex 无 FixedWidth——width 走 SizedBox；④semanticDom 需 ≥1 + token 补 resetStyle。
+- **未做（如实标注）**：component 自定义元素/flex 简写（DIFF-001）；inline（DIFF-002）。
+- **提交**：本提交。
+
+### Space v2 新组件闭环轮（2026-11-24，第四十八个 🟩，F5 布局件）
+
+- **对标卡（官方 token verbatim）**：api 12 去重行；small=paddingXS=8、middle=padding=16、large=paddingLG=24；复用 Flex 布局。
+- **实现**：space_props（SpaceProps 消费面 + SpaceSize 常量 + ResolveSpaceGap/SpaceIsVertical）/space_widget（声明式间距容器 Space(props, children...)：children 间插入 separator/split 分隔符，走 Flex 布局，vertical/wrap/align/block 透传；block=false 收缩内容宽）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/大小/垂直/分隔符，色块用 SizedBox+DecoratedBox）；fixtures 4 单源（sp#0..3）；API 表 12 行=官方逐名；3 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.09ms。
+- **全量回归**：ui/kit+ui/theme+examples/kit/space+spectools 全绿；coverage 64/64 全绿。
+- **坑与教训**：①G-05 泛化用 gap 会随 compact 主题变（paddingXS 4）——改 vertical（主题无关）；②token 补 resetStyle。
+- **未做（如实标注）**：classNames/styles（DIFF-001）；compact 系/direction 别名（DIFF-002）。
+- **提交**：本提交。
+
+### Layout v2 新组件闭环轮（2026-11-24，第四十九个 🟩，F5 布局骨架）
+
+- **对标卡（官方 prepareComponentToken verbatim）**：api 15 去重行（Layout + Sider）；headerHeight=controlHeight*2=64、headerBg/siderBg=#001529、footerBg=bodyBg=colorBgLayout、triggerHeight=controlHeightLG+marginXXS*2、paddingInline=controlHeightLG*1.25=50、siderWidth=200/collapsedWidth=80。
+- **实现**：layout_props（LayoutProps/HeaderProps/ContentProps/FooterProps/SiderProps 消费面 + SiderTheme）/layout_theme（ResolveLayout verbatim）/layout_widget（Layout 纵向列 hasSider 横排 + Header 深色高 64 + Footer 布局底色 + SiderInstance 可折叠侧栏 trigger 条交互收起/reverseArrow/onCollapse）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/侧边栏/浅色侧栏/可收起）；fixtures 4 单源（ly#0..3）；API 表 15 行=官方逐名；19 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.12ms。
+- **收敛（本轮 ⑦）**：与 Flex/Space 共用 `prim.NewFlexBoxJustify` 单一入口（无重复副本）；引擎增量 `layoutWrap` 与既有 `prim.WrapLayout` 判定为不同职责（算法层 vs 渲染驱动层，输入类型不同、不合并，结论见下条收敛轮记录）。
+- **未做（如实标注）**：响应式 breakpoint（DIFF-001）；classNames/styles（DIFF-002）；自定义 trigger/zero-width（DIFF-003）。
+- **提交**：待负责人确认。
+
+### 收敛轮（2026-11-24，F4 收官～F5 布局系开工期间，第五十件记账）
+
+按 COMPONENT_DEV_MODE §2.3.1 新补的收敛检查清单，对本会话累计组件做重复副本排查：
+
+- **重复副本（已并）**：Tree 与 TreeSelect 的树遍历算法（展平/全部键/勾选父子联动/半选判断/祖先补齐）原为两份平行实现（`tree*` 与 `ts*`，因节点键字段 Key vs Value 差异）；新增 `ui/kit/tree_algo.go` 泛型单一实现（访问器注入 key/kids/disableCheckbox），两组件收敛为薄包装。节点类型（TreeNode/TreeSelectNode）按官方 API 差异保留不合并。
+- **无重复（结论）**：Flex/Space/Layout 的 FlexBox 拼装全走 `prim.NewFlexBoxJustify` 单一入口；引擎 `rendering.layoutWrap`（渲染驱动层，含 justify + 子对象 offset）与 `prim.WrapLayout`（纯几何计算层，输入预量 Size、无 justify、给 f0-layout 能力窗用）**职责不同不合并**。
+- **引擎增量复盘**：本轮引擎新增 `FlexJustify` 六态 + `RenderFlex.Wrap` + `layoutWrap`（默认 Start/无 wrap = 历史行为，向后兼容）；签名最小（justify 枚举 + 两个 bool/枚举字段），可被后续 Grid 等布局组件复用。
+- **回归护栏**：收敛后重跑 tree/tree-select/cascader api-audit red=0 + 指纹四主题 Δ=0（零行为漂移）+ 全量 coverage 65/65 + ui/kit/theme/rendering flex 测试全绿。

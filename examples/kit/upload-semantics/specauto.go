@@ -35,7 +35,7 @@ func (c uploadController) InjectPointer(input.PointerEvent) {
 func (c uploadController) InjectKey(input.KeyEvent) {}
 
 func runuploadSpecAuto(themeName string, out io.Writer) int {
-	specPath := "examples/kit/upload/spec.json"
+	specPath := "examples/kit/upload-semantics/spec.json"
 	return uitest.RunHeadless(uploadController{tokens: uitest.ThemeTokens(themeName)},
 		func() (rendering.RenderObject, func()) {
 			return rendering.NewAbsoluteBox(1, 1), func() {}

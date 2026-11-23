@@ -167,6 +167,24 @@
       "parent": "",
       "desc": "[Skeleton 子组件] width",
       "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<SemanticDOM,string>",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "",
+      "desc": "语义类名/样式（C11 挂账）",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "styles",
+      "type": "Record<SemanticDOM,string>",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "",
+      "desc": "语义类名/样式（C11 挂账）",
+      "kit": "diff:DIFF-002"
     }
   ],
   "semanticDom": [

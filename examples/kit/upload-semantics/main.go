@@ -1,6 +1,6 @@
 // Command upload is the G6 real window: upload list plus trigger.
 //
-// RUN_SECONDS=5 go run ./examples/kit/upload
+// RUN_SECONDS=5 go run ./examples/kit/upload-semantics
 //
 // Window: 1200x800 baseline, user-resizable. One scripted resize excursion
 // restores the baseline before gates are read.

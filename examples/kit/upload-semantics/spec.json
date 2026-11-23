@@ -1,6 +1,6 @@
 {
   "specVersion": 2,
-  "component": "upload",
+  "component": "upload-semantics",
   "behaviorPrefix": "GUPLOA",
   "antd": {
     "version": "6.5.1",
