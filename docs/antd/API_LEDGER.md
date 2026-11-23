@@ -104,7 +104,15 @@
 | 2026-11-24 | Progress v2（第五十四个 🟩，F5 反馈）：kit progress_props/theme/render/state（line/circle/dashboard + steps 分段 + success + status） |
 | 2026-11-24 | Spin v2（第五十五个 🟩，F5 反馈）：kit spin_props/theme/render/state（圆弧环 + 描述 + percent + fullscreen + delay） |
 | 2026-11-24 | Collapse v2（第五十六个 🟩，F5 反馈）：kit collapse_props/theme/render/state（header+body 展开/收起 + 手风琴 + ghost + 尺寸） |
+| 2026-11-24 | Carousel v2（第五十七个 🟩，F5 反馈）：kit carousel_props/theme/render/state（当前面板 + 指示点 + 箭头 + 切换） |
 
+
+## 2026-11-24 修订（Carousel v2 新组件闭环轮——第五十七个 🟩，F5 反馈）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（carousel_props/theme/render/state 新） | Carousel 公开 API | +`Carousel(props)`（声明式）；`CarouselProps`（Panels/Current·CurrentSet/DefaultCurrent/Autoplay/AutoplaySpeed/Dots·DotsSet/DotPlacement/Arrows/Fade/Effect/Infinite·InfiniteSet/Draggable/Speed/Easing/AdaptiveHeight/Width/Height/OnChange/BeforeChange/TrackID）；`CarouselPanel`（Title/Body）；`CarouselDots`/`CarouselInfinite`/`CarouselCurrent`；`ResolveCarousel` verbatim；`CarouselInstance`（当前面板居中 + 指示点 bottom/top + 箭头切换 infinite 循环） |
+| kit 示例 | `examples/kit/carousel`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第五十七个 🟩；4 官方 demo（基本/带箭头/顶部指示点/渐变）；api 16 逐名；coverage PASS（token 8） |
 
 ## 2026-11-24 修订（Collapse v2 新组件闭环轮——第五十六个 🟩，F5 反馈）
 

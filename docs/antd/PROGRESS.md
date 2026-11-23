@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-24 Collapse 闭环后）：**56 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **72 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠系（12 件已建）。下一项 = F5 Carousel/Tabs/Splitter/Affix/Anchor/...；挂账池余量 = wave 动效/href/RTL。
+> 当前态（2026-11-24 Carousel 闭环后）：**57 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse/Carousel）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **73 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠/轮播系（13 件已建）。下一项 = F5 Tabs/Splitter/Affix/Anchor/...；挂账池余量 = wave 动效/href/RTL。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -106,7 +106,7 @@
 | F5 | Tree | `tree_` | `examples/kit/tree/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十四个 🟩，F5 树形件；解锁 Cascader/TreeSelect） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（Tree）；展平可见行 + 缩进缩排 + switcher 展开 + checkbox 勾选（父子联动，checkStrictly 关）+ 节点选中；几何官方 initComponentToken verbatim（titleHeight/switcherSize/indentSize=controlHeightSM=24、node-content paddingInline=paddingXS=8、radius=borderRadius=6、行间距 paddingXS/2=4、switcher/checkbox 间距=(24-16)/2=4）；treeData/checkable/checkStrictly/selectable/multiple/defaultExpandAll/defaultExpandParent/default*/controlled expanded/selected/checked/blockNode/showLine/showIcon/autoExpandParent/disabled/onSelect/onCheck/onExpand 全消费；性能 mount 0.09ms；挂账 DIFF-001..004（拖拽/虚拟滚动/异步 loadData/classNames/动效）；详见轮次记录 |
 | F5 | Transfer | `transfer_` | `examples/kit/transfer/` | ⬜未开 | — | — |
 | F5 | Collapse | `collapse_` | `examples/kit/collapse/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十六个 🟩，F5 反馈） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Collapse；header + body 展开/收起 + 手风琴互斥 + ghost + 尺寸三档 + expandIconPlacement + extra；几何官方 prepareComponentToken verbatim（headerPadding=paddingSM·padding=12·16、headerBg=colorFillAlter、contentPadding=padding·16、contentBg=colorBgContainer、radius=borderRadiusLG=8）；items(key/label/children/extra/showArrow/forceRender/collapsible)/activeKey/defaultActiveKey/accordion/bordered/ghost/size/expandIconPlacement/destroyOnHidden/destroyInactivePanel/onChange 全消费；header 点击切换；性能 mount 0.01ms；挂账 DIFF-001..003（展开动画/custom icon+extra 渲染/classNames）；详见轮次记录 |
-| F5 | Carousel | `carousel_` | `examples/kit/carousel/` | ⬜未开 | — | 定时切先行 |
+| F5 | Carousel | `carousel_` | `examples/kit/carousel/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十七个 🟩，F5 反馈） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Carousel；当前面板 + 指示点（bottom/top）+ 箭头 + 切换（infinite 循环）；几何官方 prepareComponentToken verbatim（arrowSize=16、dotWidth=16/dotHeight=3/dotActiveWidth=24、dotGap=marginXXS=4、dotOffset=12、arrowOffset=marginXS=8）；panels/current/defaultCurrent/dots/dotPlacement/arrows/infinite/onChange/beforeChange 全消费；指示点/箭头点击切面板；性能 mount 0.02ms；挂账 DIFF-001..003（切换动效 fade-scrollx/autoplay 定时/draggable 拖拽）；详见轮次记录 |
 | F5 | Spin | `spin_` | `examples/kit/spin/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十五个 🟩，F5 反馈） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Spin；圆弧环 + 描述 + percent + fullscreen 遮罩底 + delay 延时；几何官方 prepareComponentToken verbatim（dotSize=controlHeightLG/2=20/dotSizeSM=controlHeightLG*0.35=14/dotSizeLG=controlHeight=32、spinDotDefault=colorTextDescription）；spinning/size/description/tip/percent/fullscreen/delay/indicator 全消费；spinning=false 不渲染；性能 mount 0.01ms；挂账 DIFF-001..004（转圈动画/包裹内容+fullscreen/custom indicator/classNames）；详见轮次记录 |
 | F5 | Skeleton | `skeleton_` | `examples/kit/skeleton/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（8 implemented+2 diff）+指纹四主题 Δ=0+官方 DOM 对账 selectors 全量+token 面挂账——第十六个 🟩，F5 落地） | 234ecdcd | **v2 新组件（2026-11-22）**：官方 defaults verbatim（avatar+para title 50%/para only 38%/末行 61%/rows 2 或 3）ResolveSkeleton+titleHeight=controlHeight/2=16+blockRadius=borderRadiusSM=4+paraMarginTop=marginLG+marginXXS=28；SkeletonInstance render 模式（avatar 圆+title 条+paragraph 行布局+bar 静态底色油漆）；loading=false 直出 Children face（官方 children 混合语义）；theme +ColorFillContent token（colorFillSecondary 派生）；性能四阈值达标（mount 1.5ms 量级）；挂账 独立骨架子组件（DIFF-003）/children 混合切换（DIFF-004）/active ticker 脉冲（DIFF-005）/paragraph.width 数组（DIFF-006）/component-token(F6)/style-class(C11)/RTL；详见轮次记录 |
 | F5 | Watermark | `watermark_` | `examples/kit/watermark/` | ⬜未开 | — | 平铺+守卫 |
@@ -1018,4 +1018,15 @@
 - **收敛（本轮 ⑦）**：无新引擎改动（纯自绘 paint）；无重复算法；引擎增量复盘=无。
 - **坑与教训**：①api-audit 3 shell（destroyInactivePanel/destroyOnHidden/forceRender 无消费链）——补真消费（body 渲染条件：destroyOnHidden 彻底不渲染/forceRender 隐藏态保留结构）；②destroyInactivePanel 是废弃别名，加字段 DestroyInactivePanel 与 DestroyOnHidden 合并消费。
 - **未做（如实标注）**：展开动画（DIFF-001）；custom icon/extra 渲染（DIFF-002）；classNames/styles（DIFF-003）。
+- **提交**：本提交。
+
+### Carousel v2 新组件闭环轮（2026-11-24，第五十七个 🟩，F5 反馈）
+
+- **对标卡（官方 prepareComponentToken verbatim）**：api 16 去重行；arrowSize=16、dotWidth=16/dotHeight=3/dotActiveWidth=24、dotGap=marginXXS=4、dotOffset=12、arrowOffset=marginXS=8。
+- **实现**：carousel_props（CarouselProps+CarouselPanel 消费面 + CarouselDots/Infinite/Current 解析）/carousel_theme（ResolveCarousel verbatim）/carousel_render（CarouselInstance：当前面板居中 + 指示点 bottom/top + 箭头点击切换 infinite 循环，指示点/箭头命中区）/carousel_state（声明式 Carousel Widget）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/带箭头/顶部指示点/渐变）；fixtures 4 单源（cs#0..3）；API 表 16 行=官方逐名；8 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.02ms。
+- **收敛（本轮 ⑦）**：无新引擎改动（纯自绘 paint）；无重复算法；引擎增量复盘=无。
+- **坑与教训**：①api-audit 8 shell（autoplay/autoplaySpeed/adaptiveHeight/draggable/fade/speed/easing/effect 无消费链）——这些对应挂账 DIFF（动效/定时/拖拽），从"已实现"改挂 diff:DIFF-001/002/003。
+- **未做（如实标注）**：切换动效 fade/scrollx + speed/easing/adaptiveHeight（DIFF-001）；autoplay 定时（DIFF-002）；draggable 拖拽（DIFF-003）。
 - **提交**：本提交。

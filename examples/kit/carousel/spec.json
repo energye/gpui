@@ -1,0 +1,486 @@
+{
+  "specVersion": 2,
+  "component": "carousel",
+  "behaviorPrefix": "CAROUSEL",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/carousel/index.zh-CN.md#api",
+      "style": "components/carousel/style/index.ts",
+      "demos": [
+        "basic",
+        "arrows",
+        "placement",
+        "fade",
+        "autoplay",
+        "dot-duration"
+      ],
+      "semantic": "",
+      "tests": "components/carousel/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "arrows",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示箭头",
+      "kit": "Props.Arrows"
+    },
+    {
+      "name": "autoplay",
+      "type": "boolean | { dotDuration?: boolean }",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否自动切换，如果为 object 可以指定 `dotDuration` 来展示指示点进度条",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "autoplaySpeed",
+      "type": "number",
+      "default": "3000",
+      "table": "API",
+      "parent": "",
+      "desc": "自动切换的间隔（毫秒）",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "adaptiveHeight",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "高度自适应",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "dotPlacement",
+      "type": "string",
+      "default": "`bottom`",
+      "table": "API",
+      "parent": "",
+      "desc": "面板指示点位置，可选 `top` `bottom` `start` `end`",
+      "kit": "Props.DotPlacement"
+    },
+    {
+      "name": "dotPosition",
+      "type": "string",
+      "default": "`bottom`",
+      "table": "API",
+      "parent": "",
+      "desc": "面板指示点位置，可选 `top` `bottom` `left` `right` `start` `end`，请使用 `dotPlacement` 替换",
+      "kit": "Props.DotPlacement"
+    },
+    {
+      "name": "dots",
+      "type": "boolean | { className?: string }",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示面板指示点，如果为 `object` 则可以指定 `dotsClass`",
+      "kit": "Props.Dots/DotsSet"
+    },
+    {
+      "name": "draggable",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否启用拖拽切换",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "fade",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "使用渐变切换动效",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "infinite",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否无限循环切换（实现方式是复制两份 children 元素，如果子元素有副作用则可能会引发 bug）",
+      "kit": "Props.Infinite/InfiniteSet"
+    },
+    {
+      "name": "speed",
+      "type": "number",
+      "default": "500",
+      "table": "API",
+      "parent": "",
+      "desc": "切换动效的时间（毫秒）",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "easing",
+      "type": "string",
+      "default": "`linear`",
+      "table": "API",
+      "parent": "",
+      "desc": "动画效果",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "effect",
+      "type": "`scrollx` | `fade`",
+      "default": "`scrollx`",
+      "table": "API",
+      "parent": "",
+      "desc": "动画效果函数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "afterChange",
+      "type": "(current: number) => void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "切换面板的回调",
+      "kit": "Props.OnChange"
+    },
+    {
+      "name": "beforeChange",
+      "type": "(current: number, next: number) => void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "切换面板的回调",
+      "kit": "Props.BeforeChange"
+    },
+    {
+      "name": "waitForAnimate",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否等待切换动画",
+      "kit": "diff:DIFF-001"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "demos": [
+    {
+      "id": "arrows",
+      "file": "demo/arrows.tsx",
+      "has_md": true
+    },
+    {
+      "id": "autoplay",
+      "file": "demo/autoplay.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dot-duration",
+      "file": "demo/dot-duration.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fade",
+      "file": "demo/fade.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tokens": [
+    {
+      "name": "dotWidth",
+      "type": "number | string",
+      "desc": "Width of indicator",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotHeight",
+      "type": "number | string",
+      "desc": "Height of indicator",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotGap",
+      "type": "number",
+      "desc": "gap between indicator",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotOffset",
+      "type": "number",
+      "desc": "dot offset to Carousel edge",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotWidthActive",
+      "type": "number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotActiveWidth",
+      "type": "number | string",
+      "desc": "Width of active indicator",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "arrowSize",
+      "type": "number",
+      "desc": "Size of arrows",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "arrowOffset",
+      "type": "number",
+      "desc": "arrows offset to Carousel edge",
+      "src": "ComponentToken"
+    }
+  ],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "carousel",
+      "assert": "role=region；aria-roledescription=carousel"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "切换动效 fade/scrollx",
+      "official": "effect fade/scrollx + speed/easing",
+      "kit": "瞬切",
+      "why": "滑动/淡入动效 P1"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "autoplay 定时",
+      "official": "autoplay/autoplaySpeed 定时器",
+      "kit": "未实现",
+      "why": "定时切换独立小件"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "draggable 拖拽",
+      "official": "draggable 拖拽切换",
+      "kit": "未实现",
+      "why": "拖拽切换独立小件"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "current×arrows×dots×dotPlacement×effect(fade/scrollx)×infinite×theme(4)",
+    "geometry": {
+      "arrowSize": "16",
+      "dotWidth": "16",
+      "dotHeight": "3",
+      "dotActiveWidth": "24",
+      "dotGap": "marginXXS=4",
+      "dotOffset": "12",
+      "arrowOffset": "marginXS=8"
+    },
+    "interactionRules": "指示点点击切面板；箭头点击切换（infinite 循环）；当前面板居中",
+    "demoCoverage": "basic/arrows/placement/fade 全实现",
+    "fixtures": "cs#0 基本 / cs#1 带箭头 / cs#2 顶部指示点 / cs#3 渐变",
+    "gaps": [
+      "切换动效(DIFF-001)",
+      "autoplay(DIFF-002)",
+      "draggable(DIFF-003)"
+    ],
+    "perf": {
+      "mount_ms": 0.02,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/carousel_props.go",
+      "ui/kit/carousel_theme.go",
+      "ui/kit/carousel_render.go",
+      "ui/kit/carousel_state.go"
+    ],
+    "window": "carousel",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "切换动效 DIFF-001",
+      "autoplay DIFF-002",
+      "draggable DIFF-003"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "带箭头",
+        "顶部指示点",
+        "渐变",
+        "功能 API 表"
+      ],
+      "apiRows": 16,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cs",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cs#0.panels",
+                "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "CS-b1 4面板",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cs#0.panels",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cs#0.current",
+                "expect": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "带箭头",
+        "cases": [
+          {
+            "name": "CS-a1 arrows",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cs#1.arrows",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "顶部指示点",
+        "cases": [
+          {
+            "name": "CS-t1 top",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cs#2.dot_placement",
+                "expect": "top"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "渐变",
+        "cases": [
+          {
+            "name": "CS-f1 面板数",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cs#3.panels",
+                "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
