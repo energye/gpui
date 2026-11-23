@@ -214,15 +214,6 @@
    "parent": "",
    "desc": "返回 DOM 节点（web 专属面）",
    "kit": "absent"
-  },
-  {
-   "name": "名称",
-   "type": "-",
-   "default": "-",
-   "table": "ref",
-   "parent": "",
-   "desc": "ref 方法表列头",
-   "kit": "absent"
   }
  ],
  "semanticDom": [

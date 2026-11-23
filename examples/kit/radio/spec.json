@@ -291,15 +291,6 @@
    "parent": "",
    "desc": "指定 Radio 选项是否必填",
    "kit": "diff:DIFF-014"
-  },
-  {
-   "name": "属性",
-   "type": "-",
-   "default": "-",
-   "table": "CheckboxOptionType",
-   "parent": "",
-   "desc": "选项字段表列头",
-   "kit": "absent"
   }
  ],
  "semanticDom": [

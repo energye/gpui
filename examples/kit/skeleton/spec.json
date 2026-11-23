@@ -167,15 +167,6 @@
       "parent": "",
       "desc": "[Skeleton 子组件] width",
       "kit": "diff:DIFF-003"
-    },
-    {
-      "name": "属性",
-      "type": "-",
-      "default": "-",
-      "table": "Avatar 等",
-      "parent": "",
-      "desc": "[Skeleton 子组件] 属性",
-      "kit": "diff:DIFF-003"
     }
   ],
   "semanticDom": [

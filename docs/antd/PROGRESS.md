@@ -151,6 +151,7 @@
 | K4 | **overlay 断言采集未接线**：evalOverlay 求值器已实现（assert_v2.go:572，按 band 读 ctx.Overlays 计数），但 uitest/run.go 三处 Overlays 恒初始化为空 map——modal-host/notice-queue 栈计数口从未采集注入；F4 浮层组件（Modal/Drawer/Message/Notification/Tour）验收必用 | uitest/run.go:128/180/214 空 map 实证；DEV_MODE §6.3 原标 ❌建 半对（求值器✅/采集❌） | 断言机器线（uitest）+ G1/G2 宿主 | ⬜建（随 G1/G2 重认证或 F4 批次接线，接线前浮层用例按 SKIP 纪律记档） |
 | K5 | **ui/textinput 存量单测红 2 项（Card 轮全量回归发现，非本轮引入）**：TestBoxMatrix_SingleLineHorizontalScroll（4000 字符行末 scrollX=0 want>0）+ TestBoxResize_PropagatesToShells；`git stash` 回 HEAD 同红实证（stash 含本轮全部 tracked 改动后复跑 FAIL 不变）；本轮零改动该包（触及面 ui/kit+ui/rendering+ui/theme） | Card 轮 per-file-tests 批 2 两轮复跑均红 + HEAD 复跑红；ui/textinput 无本轮改动 | 输入线（ui/textinput） | ⬜待修（归属线另轮解决，与本轮无关故放行提交） |
 | K6 | **RenderBox FixedW 不产生 tight child 约束（引擎洞，Alert 轮二度实证）——已修（opt-in TightChild）**：根修=RenderBox.TightChild opt-in 字段（Layout 对 child 传 tight=固定尺寸-pad；Flutter RenderConstrainedBox.tighten/SizedBox 语义）。**全局 tight 不可行实证**：直改全局后 viewport/flex 嵌套 4 行为测试红（Nested 滚动 parentContent FixedH=500 内嵌 childVP 被强制 500 高、maxScroll=-100 塌）——嵌套视口/滚动宿主依赖 loosened max 的"可用空间"语义，故 opt-in。落法：NewSizedBox 启用（kit.SizedBox=官方 div 块级语义通道）；Alert root 切铺满（section flex 1+close 贴右缘 ABS=600 扫描命中 602,574 count=1）。验证：rendering 全包（4 行为红全消+2 已知抖动单跑绿）+ TightChild 单测 + 十四窗 headless/audit 全绿 + 指纹重播种 Δ=0 | Alert 探针：铺满前 close ABS=1152 溢出卡 624；铺满后 close ABS=600 贴右缘+扫描命中实证 | 渲染/布局线（ui/rendering） | 🟩 已修（opt-in 落法；全局 tight 的 viewport 语义差异另记账为已知边界） |
+| K7 | **button 窗单测 fixtures 期望值滞后（对账工具修复轮发现，非本轮引入）**：`examples/kit/button/main_test.go:26` 断言 `len(btnFixtures())==15`，但 `main.go` 实有 19 个 fixture——1567cc6d（preset 色阶接入）加了 gold/purple/magenta/volcano 4 个 fixture（btn#15..18）却没同步 `want 15`，`go test ./examples/kit/button` 在 HEAD 即红。该提交当时自述"coverage 15/15 全绿"但未跑该窗单测 | `go test ./examples/kit/button -run TestButtonFixtures_DriftGuard` HEAD 复跑 FAIL（fixtures=19 want 15）；git show 1567cc6d 新增 btn#15..18 实证 | 组件库线（button 窗测试卫生） | ⬜待修（期望值改 19 或按 fixture 单源重算；与本轮删伪行无关，本轮零改 main.go/main_test.go） |
 
 ## 5. 轮次记录（DEV_MODE 附录模板，每轮一条追加）
 
@@ -602,3 +603,19 @@
 - **坑与教训**：①**spec 猜值必红第四度**——B-sl1 点击中心 expect 160 实为 50（range 0..100：x=160→usable(160-5)/310=50%）、B-sl2 拖动终点 expect 192 实为 60（x=192→usable187/310≈60%）；动手前把"位置×宽"和"值域"分清；②**tap 的 mouseup 触发 onChangeComplete（=OnDragEnd）一次**（官方语义"与 mouseup 同步"）——拖动收尾计数按鼠标松开累计，B-sl1 点击 1 + B-sl2 拖动 1=2，spec 显式断言 tap=1/drag 累计=2 自证；③冷起首帧≠组件成本——headless 直绘整页含字体 face 冷装载 200ms 属引擎一次性成本，warm 首帧 3.32ms 才是组件内容真实成本（先跑一遍丢弃冷起）；④schema.json 曾被整文件重排（2 空格→1 空格，1534 行噪声）——已 checkout 还原并仅最小插入 op.drag（12 行），gofmt/格式化只动自己改的文件。
 - **未做（如实标注）**：tooltip 值提示浮层（DIFF-001 F4）；range 双值（DIFF-003）；vertical/orientation（DIFF-004）；marks 刻度标签（DIFF-005）；reverse/draggableTrack/editable/multiple（DIFF-006）；classNames/styles 剩余面（DIFF-007 C11）；keyboard/autoFocus（DIFF-008）；hover 放大过渡动效（DIFF-002）；component-token（F6）；style-class（C11）；RTL。
 - **提交**：本提交。
+
+### 对账工具修复轮（2026-11-23，coverage API 表头解析器 + 表头伪行守卫，收口 rate 红）
+
+- **触发**：`spectools coverage --dir examples/kit` 实测 **1/37 红**（rate：官方 16 / spec 17 / missing 1=[属性]）。
+- **根因（两套解析器口径分裂）**：`ingest.go:parseMDTable` 正确地把表块首行当表头跳过；`coverage.go:apiTableNames` 另写了一份逐行正则，只按首列词过滤「参数/Parameter/字段/说明」，漏了「属性/描述/名称」——官方用「属性」当表头的组件（rate/button/skeleton/radio/flex/progress/tour/segmented item 表）把表头行当成了 API prop。三家（button/skeleton/radio）+checkbox 曾用**虚造 spec 行**（`属性`×3、`名称`×1，kit 标 diff/absent）迁就旧解析器，把官方行数虚增 1；rate 没塞就判红。
+- **修复（工具层，能力所在位置直接修）**：
+  1. `apiTableNames` 改为**按表块解析**、跳过表头行、只在表头首列为「参数/属性」时才算 API 表——与 `parseMDTable` 同口径；新增 `isAPITableHeaderWord`（属性/参数/描述/说明/名称/字段/Parameter/Prop/Property）统一表头词表。
+  2. 新增 spec 侧守卫 `headerWordRows`：`spec.api` 出现表头词即红（`api_coverage: spec.api carries table-header rows`），堵住「虚造行迁就解析器」这条路。
+  3. 单测：`TestAPITableNamesHeaderNotLeaked`（参数/属性双表头不泄漏、真实 prop 不丢）、`TestHeaderWordRows`（伪行检出）；`TestAPITableNames` 的别名行改为真实官方形态（escaped `\|` 在单元格内，不拆名）。
+- **清理伪行**：button/skeleton/radio/checkbox 四家 spec.json 各删 1 行表头伪行；窗内 `api_table.go` 手写表未受影响（无伪行）。
+- **验证**：`spectools coverage --dir examples/kit` → **37/37 PASS**（此前 1 红）；`go test ./scripts/spectools` 全绿；五家 spec `validate` 全 valid；rate/button/skeleton/radio/checkbox coverage 均 PASS（missing 0，无表头伪行）。rate 由红转绿（官方 15 / spec 17）。
+- **口径澄清（重要）**：coverage 官方侧是**去重 prop 名集**（skeleton 11），ingest 是**行数含子表重复**（skeleton 18）——二者语义不同非缺陷；官方表头为「属性/参数」之外的子表（如 icon 的「字段」表=svg 元素字段）不再计入组件 props（icon 官方 11→8 是修正误计，非漏收）。
+- **遗留（另登记）**：①COMPONENT_MASTER_PLAN §7 快照数字与工具实测存在系统差异（历史口径），已加修订注记、以工具实测为准，未逐行改；②button 窗单测 `main_test.go` fixtures 期望 15 而 main.go 实有 19（1567cc6d preset 加 4 fixture 未同步测试），**HEAD 即红、非本轮引入**，登记 K7。
+- **未做（如实标注）**：未动 alert `note` 字段 / spin_min 组件名两处 validate 存量红（K 表既有项，非本线）；未改 §7 历史数字逐行（以工具实测为准）。
+- **提交**：本提交。
+

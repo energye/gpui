@@ -184,6 +184,8 @@ slider         v2     32/32    15/16     13/21     10      PASS(🟩)    ✓(官
 
 （2026-11-23 Slider 闭环后实测；demo/token 覆盖 = 官方数→spec 镜像数，missing 均 0；icon api 18=官方 11+7 扩展；tag api 28=官方 22+6 扩展，demo 11/12=draggable C12 挂账）
 
+> **修订（2026-11-23 对账工具修复轮）**：上表为历史快照，数字口径与当前 `spectools coverage` 实测存在系统差异，**最新数字一律以 `go run ./scripts/spectools coverage --dir examples/kit` 输出为准**（本轮实测 37/37 PASS）。本轮修正两处口径缺陷：①`apiTableNames` 按表块解析、跳过表头行（与 `parseMDTable` 同口径），此前把「属性/名称」等表头词误计为官方 prop（rate 因「属性」表头判红）；②新增 spec 侧表头伪行守卫，`spec.api` 出现表头词即红（防为迁就解析器而虚造行）。同轮清掉 button/skeleton/radio/checkbox 四家 spec 各 1 行表头伪行（`属性`×3、`名称`×1）。修正后 coverage 官方侧为「去重 prop 名集」口径（如 skeleton 11，与 ingest 行数 18 含子表重复行不同）；官方多表标题为「属性/参数」之外（如 icon 的「字段」表=svg 元素字段）不再计入组件 props。
+
 - 总账进 CI 判定:已有组件 spec 不齐 = 红;新组件无 spec = 台账不得标绿
 - 与 `PROGRESS.md` 的关系:台账记状态,总账记**验证完整性**,两者互链
 

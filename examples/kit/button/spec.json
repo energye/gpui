@@ -261,15 +261,6 @@
       "parent": "",
       "desc": "[Button] legacy/扩展面",
       "kit": "ButtonProps.Variant/Color（legacy type 面映射）"
-    },
-    {
-      "name": "属性",
-      "type": "-",
-      "default": "-",
-      "table": "API",
-      "parent": "",
-      "desc": "[Button] legacy/扩展面",
-      "kit": "diff:DIFF-006"
     }
   ],
   "semanticDom": [

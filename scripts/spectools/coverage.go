@@ -179,6 +179,9 @@ func runCoverage(specPath string) *CoverageResult {
 			sort.Strings(missing)
 			res.Fails = append(res.Fails, fmt.Sprintf("api_coverage: official props missing from spec: %v", missing))
 		}
+		if bogus := headerWordRows(s.API); len(bogus) > 0 {
+			res.Fails = append(res.Fails, fmt.Sprintf("api_coverage: spec.api carries table-header rows (not real props): %v", bogus))
+		}
 		res.Lines = append(res.Lines, fmt.Sprintf("api_coverage: official %d / spec %d / missing %d",
 			len(officialAPI), len(specAPI), len(missing)))
 	}
@@ -319,7 +322,11 @@ func officialAPINames(docPath string) []string {
 	return apiTableNames(string(raw))
 }
 
-// apiTableNames extracts prop names from the first table after "## API".
+// apiTableNames extracts prop names from every API table between "## API" and
+// the next "## " heading. Blocks are parsed table-by-table and the header row
+// is dropped exactly like parseMDTable in ingest.go, so the coverage lane and
+// the ingest lane agree on the official row set. A block only counts as an API
+// table when its header starts with 参数 or 属性 (token/design tables do not).
 func apiTableNames(md string) []string {
 	seg := md
 	if i := strings.Index(md, "## API"); i >= 0 {
@@ -328,27 +335,59 @@ func apiTableNames(md string) []string {
 	if j := strings.Index(seg, "\n## "); j > 0 {
 		seg = seg[:j]
 	}
+	lines := strings.Split(seg, "\n")
 	set := map[string]bool{}
-	for _, line := range strings.Split(seg, "\n") {
-		line = strings.TrimSpace(line)
-		if !strings.HasPrefix(line, "|") || strings.HasPrefix(line, "|--") ||
-			strings.HasPrefix(line, "| ---") || isSepRow(line) {
+	for i := 0; i < len(lines); i++ {
+		if !strings.HasPrefix(strings.TrimSpace(lines[i]), "|") {
 			continue
 		}
-		m := apiRowNameRe.FindStringSubmatch(line)
-		if m == nil {
-			continue
+		var block []string
+		for ; i < len(lines); i++ {
+			t := strings.TrimSpace(lines[i])
+			if !strings.HasPrefix(t, "|") {
+				break
+			}
+			block = append(block, t)
 		}
-		name := cleanPropName(m[1])
-		if name == "" || name == "参数" || name == "Parameter" || name == "字段" || name == "说明" {
-			continue
+		i-- // outer loop re-increments to the first non-table line
+		header := splitMDCells(strings.Trim(block[0], "|"))
+		if len(header) == 0 || (header[0] != "参数" && header[0] != "属性") {
+			continue // not an API table (token/design-token tables carry other headers)
 		}
-		set[name] = true
+		rows := block[1:]
+		if len(rows) > 0 && isSepRow(rows[0]) {
+			rows = rows[1:]
+		}
+		for _, row := range rows {
+			if isSepRow(row) {
+				continue
+			}
+			cells := splitMDCells(strings.Trim(row, "|"))
+			if len(cells) == 0 {
+				continue
+			}
+			name := cleanPropName(cells[0])
+			if name == "" || isAPITableHeaderWord(name) {
+				continue
+			}
+			set[name] = true
+		}
 	}
 	if len(set) == 0 {
 		return nil
 	}
 	return sortedKeys(set)
+}
+
+// isAPITableHeaderWord reports whether a first-column cell is a table header
+// label rather than a real prop name. These words must never appear as spec.api
+// rows either — a header leaking into a spec means the row set is fabricated.
+func isAPITableHeaderWord(name string) bool {
+	switch name {
+	case "参数", "属性", "描述", "说明", "名称", "字段", "Parameter", "Prop", "Property":
+		return true
+	}
+	return false
 }
 
 func isSepRow(line string) bool {
@@ -521,4 +560,21 @@ func diffSets(official []string, spec map[string]bool) []string {
 		}
 	}
 	return missing
+}
+
+// headerWordRows returns spec.api names that are table-header labels rather
+// than real props (e.g. a "属性" row fabricated to satisfy a parser bug). Such
+// rows inflate the spec side and must fail the gate, not silently pass.
+func headerWordRows(rows []struct {
+	Name   string `json:"name"`
+	Status string `json:"status"`
+}) []string {
+	var out []string
+	for _, r := range rows {
+		if isAPITableHeaderWord(strings.TrimSpace(r.Name)) {
+			out = append(out, r.Name)
+		}
+	}
+	sort.Strings(out)
+	return out
 }
