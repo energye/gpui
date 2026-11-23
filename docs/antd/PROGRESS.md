@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-24 List 闭环后）：**60 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse/Carousel/Tabs/Splitter/List）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **76 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠/轮播/标签/分隔/数据系（16 件已建）。下一项 = F5 Affix/Anchor/Table/Form/...；挂账池余量 = wave 动效/href/RTL。
+> 当前态（2026-11-24 Affix 闭环后）：**61 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse/Carousel/Tabs/Splitter/List/Affix）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **77 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠/轮播/标签/分隔/数据/固钉系（17 件已建）。下一项 = F5 Anchor/Table/Form/...；挂账池余量 = wave 动效/href/RTL。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -94,7 +94,7 @@
 | F5 | Flex | `flex_` | `examples/kit/flex/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十七个 🟩，F5 布局件；引擎 justify+wrap 补齐） | 本批提交 | **v2 新组件（2026-11-24）**：声明式布局容器 Flex(props, children...)；gap 官方 token（small=paddingXS=8/medium=padding=16/large=paddingLG=24）；**引擎增量**：ui/rendering/flex.go +FlexJustify（start/center/end/space-between/around/evenly，默认 start 向后兼容）+Wrap（多行流式布局），prim +FlexLayoutJustify/NewFlexBoxJustify；vertical/orientation/wrap/justify/align/gap/gapPx/width 全消费；性能 mount 0.07ms；挂账 DIFF-001..002（component 自定义元素/flex 简写/inline）；详见轮次记录 |
 | F5 | Space | `space_` | `examples/kit/space/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十八个 🟩，F5 布局件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式间距容器 Space(props, children...)；几何官方 token（small=paddingXS=8/middle=padding=16/large=paddingLG=24）；children 间插入分隔符走 Flex 布局；size/sizePx/vertical/orientation/wrap/align/separator/split/block 全消费（block=false 收缩内容宽/true 铺满）；性能 mount 0.09ms；挂账 DIFF-001..002（classNames/styles/compact 系/direction 别名）；详见轮次记录 |
 | F5 | Splitter | `splitter_` | `examples/kit/splitter/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十九个 🟩，F5 布局） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Splitter；可拖拽调整面板大小 + 水平/垂直 + min/max 阈值；几何官方 prepareComponentToken verbatim（splitBarSize=2、splitTriggerSize=6、splitBarDraggableSize=20、resizeSpinnerSize=20）；panels(defaultSize/min/max/resizable)/orientation/vertical/collapsible/lazy/destroyOnHidden/onResize/onResizeStart/onResizeEnd 全消费；拖拽条 OnDragMove 调整相邻面板（min/max 钳制）；性能 mount 0.01ms；挂账 DIFF-001..003（collapsible 折叠/lazy 延迟渲染/classNames+draggerIcon）；详见轮次记录 |
-| F5 | Affix | `affix_` | `examples/kit/affix/` | ⬜未开 | — | 滚动宿主链路（与 Anchor/表头 sticky 共用，见 Table） |
+| F5 | Affix | `affix_` | `examples/kit/affix/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第六十一个 🟩，F5 导航） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Affix；按给定 ScrollY 判定固定态（scrollY>=offsetTop 顶部固定 / offsetBottom 底部固定）+ onChange 回调；几何官方 prepareComponentToken verbatim（zIndexPopup=zIndexBase+10=1010、fixed 定位）；offsetTop/offsetBottom/target/onChange 全消费（target 挂 DIFF）；固定态主色底+边框；性能 mount 0.01ms；挂账 DIFF-001..002（实时滚动联动/target 自定义容器）；详见轮次记录 |
 | F5 | Anchor | `anchor_` | `examples/kit/anchor/` | ⬜未开 | — | 同上滚动宿主链路 |
 | F5 | Breadcrumb | `breadcrumb_` | `examples/kit/breadcrumb/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十一个 🟩，F5 导航） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Breadcrumb；项+分隔符横向交替，末项 colorText 其余 colorTextDescription；几何官方 prepareComponentToken verbatim（itemColor/lastItemColor/separatorColor=colorTextDescription·colorText、separatorMargin=marginXS=8、paddingXXS=4）；items/separator/itemRender/dropdownIcon/href/path/menu/onClick/type(IsSeparator) 全消费；点击项命中区触发 onClick；性能 mount 0.01ms；挂账 DIFF-001..003（dropdown menu/itemRender 路由/classNames）；详见轮次记录 |
 | F5 | Pagination | `pagination_` | `examples/kit/pagination/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十二个 🟩，F5 导航） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Pagination；页码列表（首末页常显 + 当前±窗口 + 省略号）+ prev/next + simple 模式 + size changer chip + showTotal；几何官方 prepareComponentToken verbatim（itemSize=controlHeight=32/itemSizeSM=24/itemSizeLG=40、itemActiveColor=colorPrimary、itemActiveBg=colorBgContainer、itemGap=marginXS=8）；total/current/defaultCurrent/pageSize/defaultPageSize/size/simple/showSizeChanger/showQuickJumper/showTotal/showLessItems/hideOnSinglePage/disabled/pageSizeOptions/align/onChange/onShowSizeChange 全消费；点击项命中区切页 + size chip 循环切换；性能 mount 0.02ms；挂账 DIFF-001..003（size changer 完整浮层/quick jumper/classNames）；详见轮次记录 |
@@ -1063,4 +1063,15 @@
 - **收敛（本轮 ⑦）**：theme 新增 2 个 padding token（标准 alias 派生，非重复）；无引擎改动；无重复算法。
 - **坑与教训**：①theme 缺 PaddingContentVertical/VerticalLG——补 theme token（官方 alias.ts:129/131）；②api-audit 3 shell（loading/gutter/actions 无消费链）——补真消费（骨架/网格间距/操作链接）。
 - **未做（如实标注）**：renderItem 自定义渲染（DIFF-001）；drag-sorting 拖拽排序（DIFF-002）；pagination/虚拟滚动/响应式（DIFF-003）；classNames/styles（DIFF-004）。
+- **提交**：本提交。
+
+### Affix v2 新组件闭环轮（2026-11-24，第六十一个 🟩，F5 导航）
+
+- **对标卡（官方 prepareComponentToken verbatim）**：api 4 行；zIndexPopup=zIndexBase+10=1010、fixed 定位。
+- **实现**：affix_props（AffixProps 消费面 + AffixOffsetTop/AffixAffixed 固定态判定/AffixZIndex）/affix_theme（ResolveAffix verbatim）/affix_render（AffixInstance：按给定 ScrollY 判定固定态 + onChange 回调，固定态主色底+边框）/affix_state（声明式 Affix Widget）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/底部固定/已固定/回调）；fixtures 4 单源（af#0..3）；API 表 4 行=官方逐名；1 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.01ms。
+- **收敛（本轮 ⑦）**：无新引擎改动（纯自绘 paint，按给定 ScrollY 判定固定态）；无重复算法；引擎增量复盘=无（实时滚动联动挂 DIFF-001）。
+- **坑与教训**：①import 路径手误 energyg→energye（编译即暴露）；②Affix 固定态本质依赖实时滚动监听（窗口滚动事件通道）——静态窗按给定 ScrollY 判定，实时联动挂 DIFF-001。
+- **未做（如实标注）**：实时滚动联动（DIFF-001，静态按 ScrollY 判定）；target 自定义滚动容器（DIFF-002）。
 - **提交**：本提交。

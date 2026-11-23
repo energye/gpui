@@ -108,7 +108,15 @@
 | 2026-11-24 | Tabs v2（第五十八个 🟩，F5 导航）：kit tabs_props/theme/render/state（标签栏 + 内容面板 line/card + activeKey 切换） |
 | 2026-11-24 | Splitter v2（第五十九个 🟩，F5 布局）：kit splitter_props/theme/render/state（可拖拽分隔面板 + 水平/垂直 + min/max 阈值） |
 | 2026-11-24 | List v2（第六十个 🟩，F5 数据）：kit list_props/theme/render/state（header+items+footer + 分割线/边框/网格）；**theme +PaddingContentVertical/VerticalLG** |
+| 2026-11-24 | Affix v2（第六十一个 🟩，F5 导航）：kit affix_props/theme/render/state（固定态判定 + onChange） |
 
+
+## 2026-11-24 修订（Affix v2 新组件闭环轮——第六十一个 🟩，F5 导航）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（affix_props/theme/render/state 新） | Affix 公开 API | +`Affix(props)`（声明式）；`AffixProps`（OffsetTop·OffsetTopSet/OffsetBottom·OffsetBottomSet/ScrollY/ChildHeight/ViewportH/OnChange/TrackID）；`AffixOffsetTop`/`AffixAffixed`/`AffixZIndex`；`ResolveAffix` verbatim；`AffixInstance`（按给定 ScrollY 判定固定态 + onChange，固定态主色底+边框） |
+| kit 示例 | `examples/kit/affix`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第六十一个 🟩；4 官方 demo（基本/底部/已固定/回调）；api 4 逐名；coverage PASS（token 1） |
 
 ## 2026-11-24 修订（List v2 新组件闭环轮——第六十个 🟩，F5 数据）
 

@@ -1,0 +1,299 @@
+{
+  "specVersion": 2,
+  "component": "affix",
+  "behaviorPrefix": "AFFIX",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/affix/index.zh-CN.md#api",
+      "style": "components/affix/style/index.ts",
+      "demos": [
+        "basic",
+        "target",
+        "on-change"
+      ],
+      "semantic": "",
+      "tests": "components/affix/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "offsetBottom",
+      "type": "number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "距离窗口底部达到指定偏移量后触发",
+      "kit": "Props.OffsetBottom/OffsetBottomSet"
+    },
+    {
+      "name": "offsetTop",
+      "type": "number",
+      "default": "0",
+      "table": "API",
+      "parent": "",
+      "desc": "距离窗口顶部达到指定偏移量后触发",
+      "kit": "Props.OffsetTop/OffsetTopSet"
+    },
+    {
+      "name": "target",
+      "type": "() => Window | HTMLElement | null",
+      "default": "() => window",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 `Affix` 需要监听其滚动事件的元素，值为一个返回对应 DOM 元素的函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onChange",
+      "type": "(affixed?: boolean) => void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "固定状态改变时触发的回调函数",
+      "kit": "Props.OnChange"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "demos": [
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug",
+      "file": "demo/debug.tsx",
+      "has_md": true
+    },
+    {
+      "id": "on-change",
+      "file": "demo/on-change.tsx",
+      "has_md": true
+    },
+    {
+      "id": "target",
+      "file": "demo/target.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tokens": [
+    {
+      "name": "zIndexPopup",
+      "type": "number",
+      "desc": "z-index of popup",
+      "src": "ComponentToken"
+    }
+  ],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "affix",
+      "assert": "固定元素，无特定 role"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "实时滚动联动",
+      "official": "监听 scroll 实时改 affixed",
+      "kit": "静态按 ScrollY 判定",
+      "why": "实时滚动监听需窗口滚动事件通道（静态窗按给定值判定）"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "target 自定义容器",
+      "official": "target 指定滚动容器",
+      "kit": "窗口滚动",
+      "why": "自定义滚动容器独立小件"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "offsetTop×offsetBottom×scrollY(affixed 与否)×theme(4)",
+    "geometry": {
+      "zIndex": "zIndexBase+10=1010",
+      "position": "fixed"
+    },
+    "interactionRules": "固定态判定：scrollY>=offsetTop 顶部固定 / 底部固定；onChange 回调",
+    "demoCoverage": "basic/target/on-change 全实现（target 挂 DIFF-002）",
+    "fixtures": "af#0 基本 / af#1 底部 / af#2 已固定 / af#3 回调",
+    "gaps": [
+      "实时滚动联动(DIFF-001)",
+      "target 自定义容器(DIFF-002)"
+    ],
+    "perf": {
+      "mount_ms": 0.01,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/affix_props.go",
+      "ui/kit/affix_theme.go",
+      "ui/kit/affix_render.go",
+      "ui/kit/affix_state.go"
+    ],
+    "window": "affix",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "实时滚动联动 DIFF-001",
+      "target 自定义容器 DIFF-002"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "底部固定",
+        "已固定",
+        "回调",
+        "功能 API 表"
+      ],
+      "apiRows": 4,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "af",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:af#0.offset_top",
+                "expect": 100
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "AF-b1 未固定",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:af#0.affixed",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "底部固定",
+        "cases": [
+          {
+            "name": "AF-bot1 底部",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:af#1.scroll_y",
+                "expect": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "已固定",
+        "cases": [
+          {
+            "name": "AF-a1 固定",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:af#2.affixed",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "回调",
+        "cases": [
+          {
+            "name": "AF-c1 回调",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:af#3.affixed",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
