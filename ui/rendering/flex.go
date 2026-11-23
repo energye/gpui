@@ -26,6 +26,25 @@ const (
 	FlexAlignStretch
 )
 
+// FlexJustify selects main-axis distribution (CSS justify-content /
+// Flutter MainAxisAlignment).
+type FlexJustify int
+
+const (
+	// FlexJustifyStart packs children at the main start (default).
+	FlexJustifyStart FlexJustify = iota
+	// FlexJustifyCenter centers the run on the main axis.
+	FlexJustifyCenter
+	// FlexJustifyEnd packs children at the main end.
+	FlexJustifyEnd
+	// FlexJustifySpaceBetween puts equal space between children.
+	FlexJustifySpaceBetween
+	// FlexJustifySpaceAround puts half-space at the ends, full between.
+	FlexJustifySpaceAround
+	// FlexJustifySpaceEvenly puts equal space around every child.
+	FlexJustifySpaceEvenly
+)
+
 // FlexSpec is one flex child. FixedW/FixedH carry the measured natural size
 // of a non-flex child; Flex > 0 shares leftover main space; Tight mirrors
 // Expanded (must fill share) versus Flexible (may be smaller); IsSpacer marks
@@ -51,8 +70,9 @@ type FlexResult struct {
 
 // ComputeFlexLayout computes Row (horizontal=true) or Column geometry.
 // mainMax/crossMax come from the parent constraints; spacing is logical px;
-// rtl mirrors a Row's child order.
-func ComputeFlexLayout(horizontal bool, mainMax, crossMax, spacing float64, rtl bool, cross FlexAlign, items []FlexSpec) FlexResult {
+// rtl mirrors a Row's child order. justify distributes leftover main space
+// when no flex child consumes it (CSS justify-content).
+func ComputeFlexLayout(horizontal bool, mainMax, crossMax, spacing float64, rtl bool, cross FlexAlign, justify FlexJustify, items []FlexSpec) FlexResult {
 	if spacing < 0 {
 		spacing = 0
 	}
@@ -167,7 +187,33 @@ func ComputeFlexLayout(horizontal bool, mainMax, crossMax, spacing float64, rtl 
 			order[i], order[j] = order[j], order[i]
 		}
 	}
-	cursor := 0.0
+	// Justify: distribute leftover main space among children (CSS
+	// justify-content). Only meaningful when bounded and no flex child ate it.
+	startOffset := 0.0
+	extraGap := 0.0
+	if bounded && n > 0 {
+		free := mainMax - mainUsed
+		if free < 0 {
+			free = 0
+		}
+		switch justify {
+		case FlexJustifyCenter:
+			startOffset = free / 2
+		case FlexJustifyEnd:
+			startOffset = free
+		case FlexJustifySpaceBetween:
+			if n > 1 {
+				extraGap = free / float64(n-1)
+			}
+		case FlexJustifySpaceAround:
+			extraGap = free / float64(n)
+			startOffset = extraGap / 2
+		case FlexJustifySpaceEvenly:
+			extraGap = free / float64(n+1)
+			startOffset = extraGap
+		}
+	}
+	cursor := startOffset
 	crossExtent := outer.Height
 	if !horizontal {
 		crossExtent = outer.Width
@@ -176,11 +222,11 @@ func ComputeFlexLayout(horizontal bool, mainMax, crossMax, spacing float64, rtl 
 		if horizontal {
 			sizes[oi].X = cursor
 			sizes[oi].Y = crossOffset(cross, crossExtent, sizes[oi].H)
-			cursor += sizes[oi].W + spacing
+			cursor += sizes[oi].W + spacing + extraGap
 		} else {
 			sizes[oi].Y = cursor
 			sizes[oi].X = crossOffset(cross, crossExtent, sizes[oi].W)
-			cursor += sizes[oi].H + spacing
+			cursor += sizes[oi].H + spacing + extraGap
 		}
 	}
 	return FlexResult{Outer: outer, Boxes: sizes}
@@ -266,11 +312,17 @@ type RenderFlex struct {
 	Horizontal bool
 	Spacing    float64
 	Align      FlexAlign
-	RTL        bool
+	// Justify distributes leftover main space (CSS justify-content). Default
+	// FlexJustifyStart keeps the historical pack-at-start behavior.
+	Justify FlexJustify
+	RTL     bool
 	// MainMin sizes the main axis to content (Flutter MainAxisSize.min).
 	// The default fills a bounded main axis.
 	MainMin bool
-	items   []FlexItem
+	// Wrap flows children into multiple runs when the main axis overflows
+	// (CSS flex-wrap: wrap). Ignored when unbounded on the main axis.
+	Wrap  bool
+	items []FlexItem
 }
 
 // NewRenderFlex builds a flex container. Nil children are skipped.
@@ -318,7 +370,10 @@ func (f *RenderFlex) Layout(c Constraints) Size {
 	if !f.Horizontal {
 		mainMax, crossMax = c.MaxHeight, c.MaxWidth
 	}
-	res := ComputeFlexLayout(f.Horizontal, mainMax, crossMax, f.Spacing, f.RTL, f.Align, specs)
+	if f.Wrap && mainMax < Unbounded/2 {
+		return f.layoutWrap(c, mainMax, crossMax)
+	}
+	res := ComputeFlexLayout(f.Horizontal, mainMax, crossMax, f.Spacing, f.RTL, f.Align, f.Justify, specs)
 	if f.MainMin {
 		used := 0.0
 		for i := range res.Boxes {
@@ -382,6 +437,151 @@ func (f *RenderFlex) Layout(c Constraints) Size {
 	f.RememberConstraints(c)
 	f.clearLayoutDirty()
 	return out
+}
+
+// layoutWrap flows fixed-size children into runs along the main axis and
+// stacks runs along the cross axis (CSS flex-wrap: wrap). Flex shares are not
+// honored in wrap mode (children keep natural size, matching antd Flex wrap).
+func (f *RenderFlex) layoutWrap(c Constraints, mainMax, crossMax float64) Size {
+	inner := Constraints{MinWidth: 0, MinHeight: 0}
+	if f.Horizontal {
+		inner.MaxWidth = Unbounded
+		inner.MaxHeight = c.MaxHeight
+	} else {
+		inner.MaxWidth = c.MaxWidth
+		inner.MaxHeight = Unbounded
+	}
+	n := len(f.items)
+	main := make([]float64, n)
+	cross := make([]float64, n)
+	for i, it := range f.items {
+		if it.Child == nil {
+			continue
+		}
+		sz := it.Child.Layout(inner)
+		if f.Horizontal {
+			main[i], cross[i] = sz.Width, sz.Height
+		} else {
+			main[i], cross[i] = sz.Height, sz.Width
+		}
+	}
+	type run struct{ start, end int }
+	var runs []run
+	start := 0
+	cur := 0.0
+	for i := 0; i < n; i++ {
+		need := main[i]
+		if i > start {
+			need += f.Spacing
+		}
+		if i > start && cur+need > mainMax {
+			runs = append(runs, run{start, i})
+			start = i
+			cur = main[i]
+			continue
+		}
+		if i > start {
+			cur += f.Spacing
+		}
+		cur += main[i]
+	}
+	if start < n {
+		runs = append(runs, run{start, n})
+	}
+	var mainExtent, crossExtent float64
+	for _, r := range runs {
+		runMain, runCross := 0.0, 0.0
+		for i := r.start; i < r.end; i++ {
+			runMain += main[i]
+			if cross[i] > runCross {
+				runCross = cross[i]
+			}
+		}
+		if r.end-r.start > 1 {
+			runMain += f.Spacing * float64(r.end-r.start-1)
+		}
+		if runMain > mainExtent {
+			mainExtent = runMain
+		}
+		crossExtent += runCross
+	}
+	crossExtent += f.Spacing * float64(maxInt(0, len(runs)-1))
+	var outer Size
+	if f.Horizontal {
+		outer = c.Tighten(Size{Width: mainMax, Height: crossExtent})
+	} else {
+		outer = c.Tighten(Size{Width: crossExtent, Height: mainMax})
+	}
+	f.setSize(outer)
+	runY := 0.0
+	for _, r := range runs {
+		runMain, runCross := 0.0, 0.0
+		for i := r.start; i < r.end; i++ {
+			runMain += main[i]
+			if cross[i] > runCross {
+				runCross = cross[i]
+			}
+		}
+		count := r.end - r.start
+		gaps := 0.0
+		if count > 1 {
+			gaps = f.Spacing * float64(count-1)
+		}
+		free := mainMax - runMain - gaps
+		if free < 0 {
+			free = 0
+		}
+		off, extra := 0.0, 0.0
+		switch f.Justify {
+		case FlexJustifyCenter:
+			off = free / 2
+		case FlexJustifyEnd:
+			off = free
+		case FlexJustifySpaceBetween:
+			if count > 1 {
+				extra = free / float64(count-1)
+			}
+		case FlexJustifySpaceAround:
+			extra = free / float64(count)
+			off = extra / 2
+		case FlexJustifySpaceEvenly:
+			extra = free / float64(count+1)
+			off = extra
+		}
+		cursor := off
+		for i := r.start; i < r.end; i++ {
+			it := f.items[i]
+			var x, y float64
+			if f.Horizontal {
+				x = cursor
+				y = runY
+				if f.Align == FlexAlignCenter && runCross > cross[i] {
+					y += (runCross - cross[i]) / 2
+				}
+			} else {
+				y = cursor
+				x = runY
+				if f.Align == FlexAlignCenter && runCross > cross[i] {
+					x += (runCross - cross[i]) / 2
+				}
+			}
+			if it.Child != nil {
+				it.Child.SetOffset(Point{X: x, Y: y})
+			}
+			cursor += main[i] + f.Spacing + extra
+		}
+		runY += runCross + f.Spacing
+	}
+	f.RememberConstraints(c)
+	f.clearLayoutDirty()
+	return outer
+}
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }
 
 // Paint implements RenderObject.

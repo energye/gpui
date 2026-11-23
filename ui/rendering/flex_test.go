@@ -102,3 +102,64 @@ func TestRenderStackLayout(t *testing.T) {
 	wantOffset(t, a, 0, 0)
 	wantOffset(t, b, 10, 15)
 }
+
+func TestRenderFlexJustifyCenter(t *testing.T) {
+	a, b := fixedBox(40, 20), fixedBox(60, 30)
+	f := NewRenderFlex(true, 0, FlexAlignStart, false, []FlexItem{{Child: a}, {Child: b}})
+	f.Justify = FlexJustifyCenter
+	f.Layout(Constraints{MaxWidth: 300, MaxHeight: 100})
+	// used=100, free=200, offset=100.
+	wantOffset(t, a, 100, 0)
+	wantOffset(t, b, 140, 0)
+}
+
+func TestRenderFlexJustifyEnd(t *testing.T) {
+	a, b := fixedBox(40, 20), fixedBox(60, 30)
+	f := NewRenderFlex(true, 0, FlexAlignStart, false, []FlexItem{{Child: a}, {Child: b}})
+	f.Justify = FlexJustifyEnd
+	f.Layout(Constraints{MaxWidth: 300, MaxHeight: 100})
+	wantOffset(t, a, 200, 0)
+	wantOffset(t, b, 240, 0)
+}
+
+func TestRenderFlexJustifySpaceBetween(t *testing.T) {
+	a, b := fixedBox(40, 20), fixedBox(60, 30)
+	f := NewRenderFlex(true, 0, FlexAlignStart, false, []FlexItem{{Child: a}, {Child: b}})
+	f.Justify = FlexJustifySpaceBetween
+	f.Layout(Constraints{MaxWidth: 300, MaxHeight: 100})
+	// free=200, gap=200/(2-1)=200.
+	wantOffset(t, a, 0, 0)
+	wantOffset(t, b, 240, 0)
+}
+
+func TestRenderFlexJustifySpaceAround(t *testing.T) {
+	a, b := fixedBox(40, 20), fixedBox(60, 30)
+	f := NewRenderFlex(true, 0, FlexAlignStart, false, []FlexItem{{Child: a}, {Child: b}})
+	f.Justify = FlexJustifySpaceAround
+	f.Layout(Constraints{MaxWidth: 300, MaxHeight: 100})
+	// free=200, unit=200/2=100, offset=50, between extra=100.
+	wantOffset(t, a, 50, 0)
+	wantOffset(t, b, 190, 0)
+}
+
+func TestRenderFlexJustifySpaceEvenly(t *testing.T) {
+	a, b := fixedBox(40, 20), fixedBox(60, 30)
+	f := NewRenderFlex(true, 0, FlexAlignStart, false, []FlexItem{{Child: a}, {Child: b}})
+	f.Justify = FlexJustifySpaceEvenly
+	f.Layout(Constraints{MaxWidth: 300, MaxHeight: 100})
+	// free=200, unit=200/(2+1)=66.67, offset=66.67.
+	wantOffset(t, a, 200.0/3.0, 0)
+	wantOffset(t, b, 200.0/3.0+40+200.0/3.0, 0)
+}
+
+func TestRenderFlexWrap(t *testing.T) {
+	a, b, c := fixedBox(40, 20), fixedBox(40, 20), fixedBox(40, 20)
+	f := NewRenderFlex(true, 0, FlexAlignStart, false, []FlexItem{{Child: a}, {Child: b}, {Child: c}})
+	f.Wrap = true
+	got := f.Layout(Constraints{MaxWidth: 100, MaxHeight: 200})
+	// 3×40=120 > 100 → two runs (2 + 1); height=40.
+	wantSize(t, got, Size{Width: 100, Height: 40})
+	wantOffset(t, a, 0, 0)
+	wantOffset(t, b, 40, 0)
+	wantOffset(t, c, 0, 20)
+}

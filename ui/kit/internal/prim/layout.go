@@ -243,7 +243,12 @@ func SpacerSpec(flex int) FlexSpec {
 // FlexLayout computes Row (horizontal=true) or Column geometry. The
 // algorithm lives in ui/rendering so RenderFlex shares the exact same math.
 func FlexLayout(horizontal bool, mainMax, crossMax, spacing float64, dir Direction, cross CrossAlign, items []FlexSpec) FlexResult {
-	return rendering.ComputeFlexLayout(horizontal, mainMax, crossMax, spacing, dir == DirRTL, flexAlignOf(cross), items)
+	return rendering.ComputeFlexLayout(horizontal, mainMax, crossMax, spacing, dir == DirRTL, flexAlignOf(cross), rendering.FlexJustifyStart, items)
+}
+
+// FlexLayoutJustify is FlexLayout with explicit main-axis distribution.
+func FlexLayoutJustify(horizontal bool, mainMax, crossMax, spacing float64, dir Direction, cross CrossAlign, justify rendering.FlexJustify, items []FlexSpec) FlexResult {
+	return rendering.ComputeFlexLayout(horizontal, mainMax, crossMax, spacing, dir == DirRTL, flexAlignOf(cross), justify, items)
 }
 
 func flexAlignOf(c CrossAlign) rendering.FlexAlign {
@@ -302,6 +307,15 @@ type FlexItem = rendering.FlexItem
 // NewFlexBoxItems builds a flex container with explicit flex shares.
 func NewFlexBoxItems(horizontal bool, spacing float64, cross CrossAlign, dir Direction, items []FlexItem) *rendering.RenderFlex {
 	return rendering.NewRenderFlex(horizontal, spacing, flexAlignOf(cross), dir == DirRTL, items)
+}
+
+// NewFlexBoxJustify builds a flex container with main-axis distribution and
+// optional wrap. justify=FlexJustifyStart + wrap=false equals NewFlexBoxItems.
+func NewFlexBoxJustify(horizontal bool, spacing float64, cross CrossAlign, justify rendering.FlexJustify, wrap bool, dir Direction, items []FlexItem) *rendering.RenderFlex {
+	f := rendering.NewRenderFlex(horizontal, spacing, flexAlignOf(cross), dir == DirRTL, items)
+	f.Justify = justify
+	f.Wrap = wrap
+	return f
 }
 
 func newFlexBox(horizontal bool, spacing float64, cross CrossAlign, dir Direction, children []rendering.RenderObject, mainMin bool) *rendering.RenderFlex {
