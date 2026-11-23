@@ -105,7 +105,15 @@
 | 2026-11-24 | Spin v2（第五十五个 🟩，F5 反馈）：kit spin_props/theme/render/state（圆弧环 + 描述 + percent + fullscreen + delay） |
 | 2026-11-24 | Collapse v2（第五十六个 🟩，F5 反馈）：kit collapse_props/theme/render/state（header+body 展开/收起 + 手风琴 + ghost + 尺寸） |
 | 2026-11-24 | Carousel v2（第五十七个 🟩，F5 反馈）：kit carousel_props/theme/render/state（当前面板 + 指示点 + 箭头 + 切换） |
+| 2026-11-24 | Tabs v2（第五十八个 🟩，F5 导航）：kit tabs_props/theme/render/state（标签栏 + 内容面板 line/card + activeKey 切换） |
 
+
+## 2026-11-24 修订（Tabs v2 新组件闭环轮——第五十八个 🟩，F5 导航）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（tabs_props/theme/render/state 新） | Tabs 公开 API | +`Tabs(props)`（声明式）；`TabsProps`（Items/ActiveKey·ActiveKeySet/DefaultActiveKey/Type/Size/TabPlacement/Centered/TabBarGutter·TabBarGutterSet/DestroyOnHidden/HideAdd/OnChange/OnTabClick/OnEdit/Width/ContentHeight/TrackID）；`TabItem`（Key/Label/Children/Disabled/Icon/Closable/ForceRender）；`TabsGutter`/`TabsActiveKey`；`ResolveTabs` verbatim；`TabsInstance`（标签栏+内容面板，line ink bar/card 边框，activeKey 切换/centered/tabPlacement/icon/closable/受控只回调） |
+| kit 示例 | `examples/kit/tabs`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第五十八个 🟩；4 官方 demo（基本/卡片/居中/禁用）；api 36 逐名（含 DropdownProps 表行）；coverage PASS（token 33） |
 
 ## 2026-11-24 修订（Carousel v2 新组件闭环轮——第五十七个 🟩，F5 反馈）
 

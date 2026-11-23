@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-24 Carousel 闭环后）：**57 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse/Carousel）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **73 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠/轮播系（13 件已建）。下一项 = F5 Tabs/Splitter/Affix/Anchor/...；挂账池余量 = wave 动效/href/RTL。
+> 当前态（2026-11-24 Tabs 闭环后）：**58 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse/Carousel/Tabs）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **74 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠/轮播/标签系（14 件已建）。下一项 = F5 Splitter/Affix/Anchor/...；挂账池余量 = wave 动效/href/RTL。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -99,7 +99,7 @@
 | F5 | Breadcrumb | `breadcrumb_` | `examples/kit/breadcrumb/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十一个 🟩，F5 导航） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Breadcrumb；项+分隔符横向交替，末项 colorText 其余 colorTextDescription；几何官方 prepareComponentToken verbatim（itemColor/lastItemColor/separatorColor=colorTextDescription·colorText、separatorMargin=marginXS=8、paddingXXS=4）；items/separator/itemRender/dropdownIcon/href/path/menu/onClick/type(IsSeparator) 全消费；点击项命中区触发 onClick；性能 mount 0.01ms；挂账 DIFF-001..003（dropdown menu/itemRender 路由/classNames）；详见轮次记录 |
 | F5 | Pagination | `pagination_` | `examples/kit/pagination/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十二个 🟩，F5 导航） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Pagination；页码列表（首末页常显 + 当前±窗口 + 省略号）+ prev/next + simple 模式 + size changer chip + showTotal；几何官方 prepareComponentToken verbatim（itemSize=controlHeight=32/itemSizeSM=24/itemSizeLG=40、itemActiveColor=colorPrimary、itemActiveBg=colorBgContainer、itemGap=marginXS=8）；total/current/defaultCurrent/pageSize/defaultPageSize/size/simple/showSizeChanger/showQuickJumper/showTotal/showLessItems/hideOnSinglePage/disabled/pageSizeOptions/align/onChange/onShowSizeChange 全消费；点击项命中区切页 + size chip 循环切换；性能 mount 0.02ms；挂账 DIFF-001..003（size changer 完整浮层/quick jumper/classNames）；详见轮次记录 |
 | F5 | Steps | `steps_` | `examples/kit/steps/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十三个 🟩，F5 导航） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Steps；水平/垂直步骤条 + 图标圆（finish 勾/process 序号/wait 灰/error ×）+ 连接线 + dot 类型圆点 + 标题/副标题/描述/详情 + percent 进度条；几何官方 prepareComponentToken verbatim（iconSize=controlHeight=32/iconSizeSM=fontSizeHeading3=24/dotSize=8/dotCurrentSize=10/titleLineHeight=32、waitIconBg=colorFillContent、finishIconBg=controlItemBgActive、finishBorder=colorPrimary）；current/status/initial/percent/orientation/type(default/dot)/size/titlePlacement/responsive/items(title/subTitle/description/content/icon/disabled/status)/onChange 全消费；点击项切步；性能 mount 0.01ms；挂账 DIFF-001..003（inline/navigation/panel 类型/maxCount 聚合/classNames）；详见轮次记录 |
-| F5 | Tabs | `tabs_` | `examples/kit/tabs/` | ⬜未开 | — | 滑动线+溢出 |
+| F5 | Tabs | `tabs_` | `examples/kit/tabs/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十八个 🟩，F5 导航） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Tabs；标签栏 + 内容面板，line（底部 ink bar）/card（卡片边框）类型 + activeKey 切换；几何官方 prepareComponentToken verbatim（horizontalItemGutter=32、itemSelectedColor=colorPrimary、inkBarColor=colorPrimary、cardHeight=controlHeightLG=40、cardBg=colorFillAlter、titleFontSize=fontSize）；items(key/label/children/disabled/icon/closable/forceRender)/activeKey/defaultActiveKey/type/size/tabPlacement/centered/tabBarGutter/destroyOnHidden/onChange/onTabClick 全消费；点击标签切换（受控只回调）；性能 mount 0.02ms；挂账 DIFF-001..003（切换动效/editable-card 增删/overflow 折叠+placement+自定义 bar）；详见轮次记录 |
 | F5 | Calendar | `calendar_` | `examples/kit/calendar/` | ⬜未开 | — | 依赖 G4 |
 | F5 | Table | `table_` | `examples/kit/table/` | ⬜未开 | — | 标准包法+虚拟；sticky 与 Affix/Anchor 共滚动宿主链路 |
 | F5 | List | `list_` | `examples/kit/list/` | ⬜未开 | — | — |
@@ -1029,4 +1029,15 @@
 - **收敛（本轮 ⑦）**：无新引擎改动（纯自绘 paint）；无重复算法；引擎增量复盘=无。
 - **坑与教训**：①api-audit 8 shell（autoplay/autoplaySpeed/adaptiveHeight/draggable/fade/speed/easing/effect 无消费链）——这些对应挂账 DIFF（动效/定时/拖拽），从"已实现"改挂 diff:DIFF-001/002/003。
 - **未做（如实标注）**：切换动效 fade/scrollx + speed/easing/adaptiveHeight（DIFF-001）；autoplay 定时（DIFF-002）；draggable 拖拽（DIFF-003）。
+- **提交**：本提交。
+
+### Tabs v2 新组件闭环轮（2026-11-24，第五十八个 🟩，F5 导航）
+
+- **对标卡（官方 prepareComponentToken verbatim）**：api 36 去重行（TabsProps + TabItemType，含 [DropdownProps] 表行）；horizontalItemGutter=32、itemSelectedColor=colorPrimary、inkBarColor=colorPrimary、cardHeight=controlHeightLG=40、cardBg=colorFillAlter、titleFontSize=fontSize。
+- **实现**：tabs_props（TabsProps+TabItem 消费面 + TabsGutter/ActiveKey 解析）/tabs_theme（ResolveTabs verbatim + size 三档）/tabs_render（TabsInstance：标签栏 + 内容面板，line ink bar/card 卡片边框，activeKey 切换、centered 居中、tabPlacement bottom、icon/closable、受控只回调）/tabs_state（声明式 Tabs Widget）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/卡片/居中/禁用）；fixtures 4 单源（tb#0..3）；API 表 36 行=官方逐名；33 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.02ms。
+- **收敛（本轮 ⑦）**：无新引擎改动（纯自绘 paint）；无重复算法；引擎增量复盘=无。
+- **坑与教训**：①coverage 要求 [DropdownProps] 表噪声行也逐名镜像（apiRows 36）——补 spec.api + api_table 各一行；②api-audit 10 shell（centered/hideAdd/tabPlacement/tabPosition/destroy*/onEdit/forceRender/icon/closable）——centered/tabPlacement/icon/closable/forceRender 补真消费，hideAdd/onEdit/destroyInactiveTabPane 挂 diff。
+- **未做（如实标注）**：切换动效（DIFF-001）；editable-card 增删（DIFF-002）；overflow 折叠/placement 自定义 bar（DIFF-003）。
 - **提交**：本提交。

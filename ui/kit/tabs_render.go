@@ -1,0 +1,243 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// tabs_render.go — Tabs 实例（标签栏 + 内容面板）。line 类型：标签 + 底部 ink bar
+// （当前标签下）；card 类型：标签卡片 + 边框；点击标签切 active，画对应面板。
+
+import (
+	"github.com/energye/gpui/ui/kit/internal/behavior"
+	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
+)
+
+// TabsInstance owns one mounted Tabs render tree.
+type TabsInstance struct {
+	props  TabsProps
+	ctx    ScopeCtx
+	r      TabsResolved
+	active string
+	region *behavior.InteractiveRegion
+	face   *rendering.RenderBox
+	outer  rendering.RenderObject
+	tabRects map[string]rendering.Rect
+	w, h   float64
+}
+
+// BuildTabs constructs one Tabs render subtree.
+func BuildTabs(ctx ScopeCtx, p TabsProps) *TabsInstance {
+	c := ctx.Normalize()
+	in := &TabsInstance{props: p, ctx: c, r: ResolveTabs(c.Theme, p), tabRects: map[string]rendering.Rect{}}
+	in.active = TabsActiveKey(p)
+	in.refresh()
+	return in
+}
+
+// ActiveKey reports the live active key (facts).
+func (in *TabsInstance) ActiveKey() string { return in.active }
+
+// TabCount reports the tab count (facts).
+func (in *TabsInstance) TabCount() int { return len(in.props.Items) }
+
+// Size reports the tabs edges.
+func (in *TabsInstance) Size() (float64, float64) { return in.w, in.h }
+
+func (in *TabsInstance) width() float64 {
+	if in.props.Width > 0 {
+		return in.props.Width
+	}
+	return 480
+}
+
+func (in *TabsInstance) barHeight() float64 {
+	if in.props.Type == "card" || in.props.Type == "editable-card" {
+		return in.r.CardHeight
+	}
+	return in.r.ItemPadV*2 + in.r.TitleFontSize*in.ctx.Theme.LineHeight
+}
+
+// refresh rebuilds the paint face + tab rects.
+func (in *TabsInstance) refresh() {
+	in.r = ResolveTabs(in.ctx.Theme, in.props)
+	barH := in.barHeight()
+	gutter := TabsGutter(in.props)
+	in.tabRects = map[string]rendering.Rect{}
+	x := 0.0
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.TitleFontSize, Weight: 400}, Seed: in.ctx.Theme})
+	// 先量总宽（centered 居中用）。
+	totalW := 0.0
+	for _, it := range in.props.Items {
+		totalW += probe.MeasureWidth(it.Label) + in.r.CardPadH*2 + gutter
+	}
+	if len(in.props.Items) > 0 {
+		totalW -= gutter
+	}
+	if in.props.Centered && totalW < in.width() {
+		x = (in.width() - totalW) / 2
+	}
+	for _, it := range in.props.Items {
+		tw := probe.MeasureWidth(it.Label) + in.r.CardPadH*2
+		// icon：标签前图标占位。
+		if it.Icon {
+			tw += in.r.TitleFontSize + 4
+		}
+		// closable：标签后关闭按钮占位。
+		if it.Closable {
+			tw += in.r.TitleFontSize
+		}
+		in.tabRects[it.Key] = rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + tw, Y: barH}}
+		x += tw + gutter
+	}
+	in.w = in.width()
+	bodyH := in.props.ContentHeight
+	if bodyH <= 0 {
+		bodyH = 120
+	}
+	in.h = barH + bodyH
+	in.face = prim.NewCustomPaint(in.w, in.h, in.paint, true, nil)
+	in.face.SetDebugName("tabs-" + in.props.TrackID)
+	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID}, in.face)
+	reg.OnTapAt = in.onTapAt
+	in.region = reg
+	in.outer = reg
+}
+
+// onTapAt routes a tab click to switch active.
+func (in *TabsInstance) onTapAt(x, y float64) {
+	for _, it := range in.props.Items {
+		rc, ok := in.tabRects[it.Key]
+		if !ok || !rectContains(rc, x, y) {
+			continue
+		}
+		if it.Disabled {
+			return
+		}
+		if in.props.OnTabClick != nil {
+			in.props.OnTabClick(it.Key)
+		}
+		if in.props.ActiveKeySet {
+			return // 受控：只回调
+		}
+		in.active = it.Key
+		if in.props.OnChange != nil {
+			in.props.OnChange(it.Key)
+		}
+		in.refresh()
+		return
+	}
+}
+
+// paint draws the tab bar + active panel.
+func (in *TabsInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
+	if pc == nil || pc.DC == nil {
+		return
+	}
+	r := in.r
+	barH := in.barHeight()
+	cardType := in.props.Type == "card" || in.props.Type == "editable-card"
+	// tabPlacement=bottom：标签栏画在底部（内容在上）。
+	barY := 0.0
+	contentY := barH
+	contentH := size.Height - barH
+	if in.props.TabPlacement == "bottom" {
+		barY = size.Height - barH
+		contentY = 0
+	}
+	// 标签。
+	for _, it := range in.props.Items {
+		rc, ok := in.tabRects[it.Key]
+		if !ok {
+			continue
+		}
+		w := rc.Max.X - rc.Min.X
+		selected := it.Key == in.active
+		if cardType {
+			bg := r.ContentBg
+			if !selected {
+				bg = r.CardBg
+			}
+			rendering.FillRect(pc, rc.Min.X, barY, w, barH, bg.R, bg.G, bg.B, bg.A)
+			rendering.StrokeRectBorder(pc, rc.Min.X, barY, w, barH, 0, 1, r.CardBorder.R, r.CardBorder.G, r.CardBorder.B, r.CardBorder.A)
+		}
+		col := r.ItemColor
+		if selected {
+			col = r.ItemSelColor
+		}
+		if it.Disabled {
+			col = in.ctx.Theme.ColorTextDisabled
+		}
+		tx := rc.Min.X + r.CardPadH
+		// icon：标签前图标占位方块。
+		if it.Icon {
+			rendering.FillRect(pc, tx, barY+barH/2-r.TitleFontSize/2, r.TitleFontSize, r.TitleFontSize, col.R, col.G, col.B, col.A*0.7)
+			tx += r.TitleFontSize + 4
+		}
+		tw := in.measure(it.Label, r.TitleFontSize)
+		in.paintText(pc, it.Label, tx, barY+barH/2-r.TitleFontSize/2, r.TitleFontSize, col)
+		// closable：标签后关闭按钮占位。
+		if it.Closable {
+			in.paintText(pc, "×", tx+tw+4, barY+barH/2-r.TitleFontSize/2, r.TitleFontSize, col)
+		}
+		// line 类型：选中标签下 ink bar。
+		if !cardType && selected {
+			rendering.FillRect(pc, rc.Min.X, barY+barH-r.InkBarHeight, w, r.InkBarHeight, r.InkBarColor.R, r.InkBarColor.G, r.InkBarColor.B, r.InkBarColor.A)
+		}
+	}
+	// 内容面板（当前 active）。
+	rendering.FillRect(pc, 0, contentY, size.Width, contentH, r.ContentBg.R, r.ContentBg.G, r.ContentBg.B, r.ContentBg.A)
+	for _, it := range in.props.Items {
+		if it.Key != in.active {
+			continue
+		}
+		// forceRender/destroyOnHidden：隐藏面板（非 active）本就不画；active 面板画内容。
+		_ = it.ForceRender
+		_ = in.props.DestroyOnHidden
+		if it.Children != "" {
+			in.paintText(pc, it.Children, r.CardPadH, contentY+r.CardPadH, in.ctx.Theme.FontSize, r.ItemColor)
+		}
+		break
+	}
+}
+
+func (in *TabsInstance) paintText(pc *rendering.PaintContext, text string, x, y, fontSize float64, col theme.Color) {
+	if text == "" {
+		return
+	}
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme})
+	lbl.SetOffset(rendering.Point{X: x, Y: y})
+	lbl.Paint(pc)
+}
+
+func (in *TabsInstance) measure(text string, fontSize float64) float64 {
+	if text == "" {
+		return 0
+	}
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fontSize, Weight: 400}, Seed: in.ctx.Theme})
+	return probe.MeasureWidth(text)
+}
+
+// Outer returns the render root.
+func (in *TabsInstance) Outer() rendering.RenderObject {
+	if in == nil {
+		return nil
+	}
+	return in.outer
+}
+
+// updateProps swaps props and refreshes.
+func (in *TabsInstance) updateProps(p TabsProps) {
+	in.props = p
+	if p.ActiveKeySet {
+		in.active = p.ActiveKey
+	}
+	in.refresh()
+}

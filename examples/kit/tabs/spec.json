@@ -1,0 +1,883 @@
+{
+  "specVersion": 2,
+  "component": "tabs",
+  "behaviorPrefix": "TABS",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/tabs/index.zh-CN.md#api",
+      "style": "components/tabs/style/index.ts",
+      "demos": [
+        "basic",
+        "card",
+        "centered",
+        "disabled",
+        "icon",
+        "size",
+        "placement",
+        "editable-card",
+        "animated"
+      ],
+      "semantic": "components/tabs/demo/_semantic.tsx",
+      "tests": "components/tabs/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "activeKey",
+      "type": "string",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "当前激活 tab 面板的 key",
+      "kit": "Props.ActiveKey/ActiveKeySet"
+    },
+    {
+      "name": "addIcon",
+      "type": "ReactNode",
+      "default": "`<PlusOutlined />`",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "自定义添加按钮，设置 `type=\"editable-card\"` 时有效",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "animated",
+      "type": "boolean| { inkBar: boolean, tabPane: boolean }",
+      "default": "{ inkBar: true, tabPane: false }",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "是否使用动画切换 Tabs",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "centered",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "标签居中展示",
+      "kit": "Props.Centered"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "defaultActiveKey",
+      "type": "string",
+      "default": "`第一个面板的 key`",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "初始化选中面板的 key，如果没有设置 activeKey",
+      "kit": "Props.DefaultActiveKey"
+    },
+    {
+      "name": "hideAdd",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "是否隐藏加号图标，在 `type=\"editable-card\"` 时有效",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "indicator",
+      "type": "{ size?: number | (origin: number) => number; align: `start` | `center` | `end`; }",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "自定义指示条的长度和对齐方式",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "items",
+      "type": "[TabItemType](#tabitemtype)",
+      "default": "[]",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "配置选项卡内容",
+      "kit": "Props.Items"
+    },
+    {
+      "name": "more",
+      "type": "[MoreProps](#moreprops)",
+      "default": "{ icon: `<EllipsisOutlined />` , trigger: 'hover' }",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "自定义折叠菜单属性",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "removeIcon",
+      "type": "ReactNode",
+      "default": "`<CloseOutlined />`",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "自定义删除按钮，设置 `type=\"editable-card\"` 时有效",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "popupClassName",
+      "type": "string",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "更多菜单的 `className`, 请使用 `classNames.popup` 替换",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "renderTabBar",
+      "type": "(props: DefaultTabBarProps, DefaultTabBar: React.ComponentClass) => React.ReactElement",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "替换 TabBar，用于二次封装标签头",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "`medium`",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "大小，提供 `large` `medium` 和 `small` 三种大小",
+      "kit": "Props.Size"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "tabBarExtraContent",
+      "type": "ReactNode | {left?: ReactNode, right?: ReactNode}",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "tab bar 上额外的元素",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "tabBarGutter",
+      "type": "number",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "tabs 之间的间隙",
+      "kit": "Props.TabBarGutter/TabBarGutterSet"
+    },
+    {
+      "name": "tabBarStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "tab bar 的样式对象",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "tabPlacement",
+      "type": "`top` | `end` | `bottom` | `start`",
+      "default": "`top`",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "页签位置，可选值有 `top` `end` `bottom` `start`",
+      "kit": "Props.TabPlacement"
+    },
+    {
+      "name": "tabPosition",
+      "type": "`top` | `right` | `bottom` | `left`",
+      "default": "`top`",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "页签位置，可选值有 `top` `right` `bottom` `left`，请使用 `tabPlacement` 替换",
+      "kit": "Props.TabPlacement"
+    },
+    {
+      "name": "destroyInactiveTabPane",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "被隐藏时是否销毁 DOM 结构，使用 `destroyOnHidden` 代替",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "被隐藏时是否销毁 DOM 结构",
+      "kit": "Props.DestroyOnHidden"
+    },
+    {
+      "name": "type",
+      "type": "`line` | `card` | `editable-card`",
+      "default": "`line`",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "页签的基本样式，可选 `line`、`card` `editable-card` 类型",
+      "kit": "Props.Type"
+    },
+    {
+      "name": "onChange",
+      "type": "(activeKey: string) => void",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "切换面板的回调",
+      "kit": "Props.OnChange"
+    },
+    {
+      "name": "onEdit",
+      "type": "(action === 'add' ? event : targetKey, action) => void",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "新增和删除页签的回调，在 `type=\"editable-card\"` 时有效",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onTabClick",
+      "type": "(key: string, event: MouseEvent) => void",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "tab 被点击的回调",
+      "kit": "Props.OnTabClick"
+    },
+    {
+      "name": "onTabScroll",
+      "type": "({ direction: `left` | `right` | `top` | `bottom` }) => void",
+      "default": "-",
+      "table": "Tabs",
+      "parent": "tabs",
+      "desc": "tab 滚动时触发",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "自定义关闭图标，在 `type=\"editable-card\"` 时有效。5.7.0：设置为 `null` 或 `false` 时隐藏关闭按钮",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "禁用某一项",
+      "kit": "TabItem.Disabled"
+    },
+    {
+      "name": "forceRender",
+      "type": "boolean",
+      "default": "false",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "被隐藏时是否渲染 DOM 结构",
+      "kit": "TabItem.ForceRender"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "对应 activeKey",
+      "kit": "TabItem.Key"
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "选项卡头部文字元素",
+      "kit": "TabItem.Label"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "选项卡头部图标元素",
+      "kit": "TabItem.Icon"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "选项卡内容元素",
+      "kit": "TabItem.Children"
+    },
+    {
+      "name": "closable",
+      "type": "boolean",
+      "default": "true",
+      "table": "TabItemType",
+      "parent": "tabitemtype",
+      "desc": "是否显示选项卡的关闭按钮，在 `type=\"editable-card\"` 时有效",
+      "kit": "TabItem.Closable"
+    },
+    {
+      "name": "[DropdownProps]",
+      "type": "",
+      "default": "-",
+      "table": "TabItemType",
+      "parent": "",
+      "desc": "下拉菜单配置",
+      "kit": "diff:DIFF-003"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "header",
+    "item",
+    "remove",
+    "indicator",
+    "body",
+    "content"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "animated",
+      "file": "demo/animated.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "card",
+      "file": "demo/card.tsx",
+      "has_md": true
+    },
+    {
+      "id": "card-top",
+      "file": "demo/card-top.tsx",
+      "has_md": true
+    },
+    {
+      "id": "centered",
+      "file": "demo/centered.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-add-trigger",
+      "file": "demo/custom-add-trigger.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-indicator",
+      "file": "demo/custom-indicator.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-tab-bar",
+      "file": "demo/custom-tab-bar.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-tab-bar-node",
+      "file": "demo/custom-tab-bar-node.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "editable-card",
+      "file": "demo/editable-card.tsx",
+      "has_md": true
+    },
+    {
+      "id": "extra",
+      "file": "demo/extra.tsx",
+      "has_md": true
+    },
+    {
+      "id": "icon",
+      "file": "demo/icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nest",
+      "file": "demo/nest.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "slide",
+      "file": "demo/slide.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tokens": [
+    {
+      "name": "zIndexPopup",
+      "type": "number",
+      "desc": "z-index of dropdown menu",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cardBg",
+      "type": "string",
+      "desc": "Background color of card tab",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cardHeight",
+      "type": "number",
+      "desc": "Height of card tab",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cardHeightSM",
+      "type": "number",
+      "desc": "Height of small card tab",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cardHeightLG",
+      "type": "number",
+      "desc": "Height of large card tab",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cardPadding",
+      "type": "string",
+      "desc": "Padding of card tab",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cardPaddingSM",
+      "type": "string",
+      "desc": "Padding of small card tab",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cardPaddingLG",
+      "type": "string",
+      "desc": "Padding of large card tab",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "titleFontSize",
+      "type": "number",
+      "desc": "Font size of title",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "titleFontSizeLG",
+      "type": "number",
+      "desc": "Font size of large title",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "titleFontSizeSM",
+      "type": "number",
+      "desc": "Font size of small title",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "inkBarColor",
+      "type": "string",
+      "desc": "Color of indicator",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "horizontalMargin",
+      "type": "string",
+      "desc": "Horizontal margin of horizontal tab",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "horizontalItemGutter",
+      "type": "number",
+      "desc": "Horizontal gutter of horizontal tab",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "horizontalItemMargin",
+      "type": "string",
+      "desc": "Horizontal margin of horizontal tab item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "horizontalItemMarginRTL",
+      "type": "string",
+      "desc": "Horizontal margin of horizontal tab item (RTL)",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "horizontalItemPadding",
+      "type": "string",
+      "desc": "Horizontal padding of horizontal tab item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "horizontalItemPaddingLG",
+      "type": "string",
+      "desc": "Horizontal padding of large horizontal tab item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "horizontalItemPaddingSM",
+      "type": "string",
+      "desc": "Horizontal padding of small horizontal tab item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "verticalItemPadding",
+      "type": "string",
+      "desc": "Vertical padding of vertical tab item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "verticalItemMargin",
+      "type": "string",
+      "desc": "Vertical margin of vertical tab item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemColor",
+      "type": "string",
+      "desc": "Text color of tab",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemActiveColor",
+      "type": "string",
+      "desc": "Text color of active tab",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemHoverColor",
+      "type": "string",
+      "desc": "Text color of hover tab",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemSelectedColor",
+      "type": "string",
+      "desc": "Text color of selected tab",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cardGutter",
+      "type": "number",
+      "desc": "Gutter of card tab",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "tabsCardPadding",
+      "type": "string",
+      "desc": "",
+      "src": "TabsToken"
+    },
+    {
+      "name": "dropdownEdgeChildVerticalPadding",
+      "type": "number",
+      "desc": "",
+      "src": "TabsToken"
+    },
+    {
+      "name": "tabsNavWrapPseudoWidth",
+      "type": "number",
+      "desc": "",
+      "src": "TabsToken"
+    },
+    {
+      "name": "tabsDropdownHeight",
+      "type": "number | string",
+      "desc": "",
+      "src": "TabsToken"
+    },
+    {
+      "name": "tabsDropdownWidth",
+      "type": "number | string",
+      "desc": "",
+      "src": "TabsToken"
+    },
+    {
+      "name": "tabsHorizontalItemMargin",
+      "type": "string",
+      "desc": "",
+      "src": "TabsToken"
+    },
+    {
+      "name": "tabsHorizontalItemMarginRTL",
+      "type": "string",
+      "desc": "",
+      "src": "TabsToken"
+    }
+  ],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "tabs",
+      "assert": "role=tablist；tab role=tab；aria-selected"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "切换动效",
+      "official": "animated inkBar/tabPane 滑动",
+      "kit": "瞬切",
+      "why": "滑动动效 P1"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "editable-card 增删",
+      "official": "type=editable-card addIcon/removeIcon/onEdit",
+      "kit": "card 类型实现",
+      "why": "可编辑卡片增删独立小件"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "overflow 折叠/placement/自定义 bar",
+      "official": "more/placement/renderTabBar/tabBarExtraContent",
+      "kit": "top 水平实现",
+      "why": "溢出折叠+多位置+自定义 bar 独立小件"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "activeKey×type(line/card)×size(3)×centered×placement×disabled×theme(4)",
+    "geometry": {
+      "gutter": "horizontalItemGutter=32",
+      "itemSelectedColor": "colorPrimary",
+      "inkBarColor": "colorPrimary",
+      "cardHeight": "controlHeightLG=40",
+      "cardBg": "colorFillAlter"
+    },
+    "interactionRules": "标签点击切换 active（受控只回调）；line 底部 ink bar；card 卡片边框；禁用标签忽略",
+    "demoCoverage": "basic/card/centered/disabled 全实现",
+    "fixtures": "tb#0 基本 / tb#1 卡片 / tb#2 居中 / tb#3 禁用",
+    "gaps": [
+      "切换动效(DIFF-001)",
+      "editable-card 增删(DIFF-002)",
+      "overflow/placement/自定义 bar(DIFF-003)"
+    ],
+    "perf": {
+      "mount_ms": 0.02,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/tabs_props.go",
+      "ui/kit/tabs_theme.go",
+      "ui/kit/tabs_render.go",
+      "ui/kit/tabs_state.go"
+    ],
+    "window": "tabs",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "切换动效 DIFF-001",
+      "editable-card 增删 DIFF-002",
+      "overflow/placement DIFF-003"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "卡片",
+        "居中",
+        "禁用",
+        "功能 API 表"
+      ],
+      "apiRows": 36,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "tb",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb#0.tabs",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "TB-b1 首标签",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb#0.active",
+                "expect": "1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "卡片",
+        "cases": [
+          {
+            "name": "TB-c1 card",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb#1.type",
+                "expect": "card"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "居中",
+        "cases": [
+          {
+            "name": "TB-ce1 centered",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb#2.centered",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用",
+        "cases": [
+          {
+            "name": "TB-d1 标签数",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb#3.tabs",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
