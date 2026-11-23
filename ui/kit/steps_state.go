@@ -1,0 +1,46 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// steps_state.go — Steps 声明式 Widget（Flutter W1-W7）。
+
+// Steps builds one antd Steps（声明式入口）.
+func Steps(props StepsProps) Widget { return stepsWidget{props: props} }
+
+type stepsWidget struct{ props StepsProps }
+
+func (w stepsWidget) CreateState() State { return &stepsState{props: w.props} }
+
+type stepsState struct {
+	StateBase
+	props StepsProps
+	inst  *StepsInstance
+}
+
+func (s *stepsState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(stepsWidget); ok {
+		s.props = w.props
+	}
+}
+
+func (s *stepsState) Build(ctx BuildContext) Widget {
+	if s.inst == nil {
+		s.inst = BuildSteps(ctx.ScopeCtx(), s.props)
+	} else {
+		s.inst.updateProps(s.props)
+	}
+	if len(s.props.Items) == 0 {
+		return SizedBox(0, 0, nil)
+	}
+	return renderObjectWidget{ro: s.inst.Outer()}
+}
+
+func (s *stepsState) Dispose() { s.inst = nil }

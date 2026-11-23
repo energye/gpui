@@ -1,0 +1,712 @@
+{
+  "specVersion": 2,
+  "component": "steps",
+  "behaviorPrefix": "STEPS",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/steps/index.zh-CN.md#api",
+      "style": "components/steps/style/index.ts",
+      "demos": [
+        "basic",
+        "error",
+        "progress-dot",
+        "vertical",
+        "clickable",
+        "icon",
+        "simple",
+        "progress"
+      ],
+      "semantic": "components/steps/demo/_semantic.tsx",
+      "tests": "components/steps/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "current",
+      "type": "number",
+      "default": "0",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "指定当前步骤，从 0 开始记数。在子 Step 元素中，可以通过 `status` 属性覆盖状态",
+      "kit": "Props.Current/CurrentSet"
+    },
+    {
+      "name": "direction",
+      "type": "string",
+      "default": "`horizontal`",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "指定步骤条方向。目前支持水平（`horizontal`）和竖直（`vertical`）两种方向",
+      "kit": "Props.Orientation"
+    },
+    {
+      "name": "iconRender",
+      "type": "(oriNode, info: { index, active, item }) => ReactNode",
+      "default": "-",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "自定义渲染图标，请优先使用 `items.icon`",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "initial",
+      "type": "number",
+      "default": "0",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "起始序号，从 0 开始记数",
+      "kit": "Props.Initial"
+    },
+    {
+      "name": "labelPlacement",
+      "type": "string",
+      "default": "`horizontal`",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "指定标签放置位置，默认水平放图标右侧，可选 `vertical` 放图标下方",
+      "kit": "Props.TitlePlacement"
+    },
+    {
+      "name": "maxCount",
+      "type": "number",
+      "default": "-",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "最大可见步骤项数量（`>= 3`）。超出数量的步骤区间会聚合成禁用的省略号步骤。",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "orientation",
+      "type": "string",
+      "default": "`horizontal`",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "指定步骤条方向。目前支持水平（`horizontal`）和竖直（`vertical`）两种方向",
+      "kit": "Props.Orientation"
+    },
+    {
+      "name": "percent",
+      "type": "number",
+      "default": "-",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "当前 `process` 步骤显示的进度条进度（只对基本类型的 Steps 生效）",
+      "kit": "Props.Percent/PercentSet"
+    },
+    {
+      "name": "progressDot",
+      "type": "boolean | (iconDot, { index, status, title, content }) => ReactNode",
+      "default": "false",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "点状步骤条，可以设置为一个 function，请使用 `type=\"dot\"` 替代。`titlePlacement` 将强制为 `vertical`",
+      "kit": "Props.Type"
+    },
+    {
+      "name": "responsive",
+      "type": "boolean",
+      "default": "true",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "当屏幕宽度小于 `532px` 时自动变为垂直模式",
+      "kit": "Props.Responsive"
+    },
+    {
+      "name": "size",
+      "type": "string",
+      "default": "`medium`",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "指定大小，目前支持普通（`medium`）和迷你（`small`）",
+      "kit": "Props.Size"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "default": "`process`",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "指定当前步骤的状态，可选 `wait` `process` `finish` `error`",
+      "kit": "Props.Status/StatusSet"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "titlePlacement",
+      "type": "string",
+      "default": "`horizontal`",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "指定标签放置位置，默认水平放图标右侧，可选 `vertical` 放图标下方",
+      "kit": "Props.TitlePlacement"
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "default": "`default`",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "步骤条类型，可选 `default` `dot` `inline` `navigation` `panel`",
+      "kit": "Props.Type"
+    },
+    {
+      "name": "variant",
+      "type": "`filled` | `outlined`",
+      "default": "`filled`",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "设置样式变体",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "onChange",
+      "type": "(current) => void",
+      "default": "-",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "点击切换步骤时触发",
+      "kit": "Props.OnChange"
+    },
+    {
+      "name": "items",
+      "type": "[StepItem](#stepitem)",
+      "default": "[]",
+      "table": "Steps",
+      "parent": "steps",
+      "desc": "配置选项卡内容",
+      "kit": "Props.Items"
+    },
+    {
+      "name": "content",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "StepItem",
+      "parent": "stepitem",
+      "desc": "步骤的详情描述，可选",
+      "kit": "StepsItem.Content"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "StepItem",
+      "parent": "stepitem",
+      "desc": "步骤的详情描述，可选",
+      "kit": "StepsItem.Description"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "StepItem",
+      "parent": "stepitem",
+      "desc": "禁用点击",
+      "kit": "StepsItem.Disabled"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "StepItem",
+      "parent": "stepitem",
+      "desc": "步骤图标的类型，可选",
+      "kit": "StepsItem.Icon"
+    },
+    {
+      "name": "subTitle",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "StepItem",
+      "parent": "stepitem",
+      "desc": "子标题",
+      "kit": "StepsItem.SubTitle"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "StepItem",
+      "parent": "stepitem",
+      "desc": "标题",
+      "kit": "StepsItem.Title"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "item",
+    "itemWrapper",
+    "itemIcon",
+    "itemHeader",
+    "itemTitle",
+    "itemSubtitle",
+    "itemSection",
+    "itemContent",
+    "itemRail"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "_semantic_items",
+      "file": "demo/_semantic_items.tsx",
+      "has_md": true
+    },
+    {
+      "id": "clickable",
+      "file": "demo/clickable.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customized-progress-dot",
+      "file": "demo/customized-progress-dot.tsx",
+      "has_md": true
+    },
+    {
+      "id": "error",
+      "file": "demo/error.tsx",
+      "has_md": true
+    },
+    {
+      "id": "icon",
+      "file": "demo/icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "inline",
+      "file": "demo/inline.tsx",
+      "has_md": true
+    },
+    {
+      "id": "inline-variant",
+      "file": "demo/inline-variant.tsx",
+      "has_md": true
+    },
+    {
+      "id": "max-count",
+      "file": "demo/max-count.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nav",
+      "file": "demo/nav.tsx",
+      "has_md": true
+    },
+    {
+      "id": "panel",
+      "file": "demo/panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "progress",
+      "file": "demo/progress.tsx",
+      "has_md": true
+    },
+    {
+      "id": "progress-debug",
+      "file": "demo/progress-debug.tsx",
+      "has_md": true
+    },
+    {
+      "id": "progress-dot",
+      "file": "demo/progress-dot.tsx",
+      "has_md": true
+    },
+    {
+      "id": "simple",
+      "file": "demo/simple.tsx",
+      "has_md": true
+    },
+    {
+      "id": "step-next",
+      "file": "demo/step-next.tsx",
+      "has_md": true
+    },
+    {
+      "id": "steps-in-steps",
+      "file": "demo/steps-in-steps.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "title-placement",
+      "file": "demo/title-placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "variant-debug",
+      "file": "demo/variant-debug.tsx",
+      "has_md": true
+    },
+    {
+      "id": "vertical",
+      "file": "demo/vertical.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tokens": [
+    {
+      "name": "descriptionMaxWidth",
+      "type": "number",
+      "desc": "Max width of description area",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "customIconSize",
+      "type": "number",
+      "desc": "Size of custom icon container",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "customIconTop",
+      "type": "number",
+      "desc": "Top of custom icon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "customIconFontSize",
+      "type": "number",
+      "desc": "Font size of custom icon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "iconSize",
+      "type": "number",
+      "desc": "Size of icon container",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "iconTop",
+      "type": "number",
+      "desc": "Top of icon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "iconFontSize",
+      "type": "number",
+      "desc": "Size of icon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotSize",
+      "type": "number",
+      "desc": "Size of dot",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotCurrentSize",
+      "type": "number",
+      "desc": "Current size of dot",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "navArrowColor",
+      "type": "string",
+      "desc": "Color of arrow in nav",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "navContentMaxWidth",
+      "type": "CSSProperties['maxWidth']",
+      "desc": "Max width of nav content",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "iconSizeSM",
+      "type": "number | string",
+      "desc": "Size of small steps icon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "titleLineHeight",
+      "type": "number | string",
+      "desc": "Line height of title",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "inlineDotSize",
+      "type": "number",
+      "desc": "",
+      "src": "StepsToken"
+    },
+    {
+      "name": "finishIconBgColor",
+      "type": "string",
+      "desc": "icon state color",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "finishIconBorderColor",
+      "type": "string",
+      "desc": "icon state color",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "waitIconBgColor",
+      "type": "string",
+      "desc": "icon state color",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "waitIconBorderColor",
+      "type": "string",
+      "desc": "icon state color",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "waitIconColor",
+      "type": "string",
+      "desc": "icon state color",
+      "src": "ComponentToken"
+    }
+  ],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "steps",
+      "assert": "步骤条 role=list；当前步 aria-current=step"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "inline/navigation/panel 类型",
+      "official": "type inline/navigation/panel",
+      "kit": "default/dot 实现",
+      "why": "导航/面板型步骤独立形态"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "maxCount 聚合",
+      "official": "maxCount 省略号聚合",
+      "kit": "未实现",
+      "why": "步骤聚合独立小件"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/iconRender",
+      "official": "语义 class/自定义图标",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "current×status(4)×orientation×type(default/dot)×size×titlePlacement×theme(4)",
+    "geometry": {
+      "iconSize": "controlHeight=32",
+      "iconSizeSM": "fontSizeHeading3=24",
+      "dotSize": "controlHeight/4=8",
+      "dotCurrentSize": "controlHeightLG/4=10",
+      "titleLineHeight": "32"
+    },
+    "interactionRules": "点击项切步（onChange）；四态图标（finish 勾/process 序号/wait 灰/error ×）+ 连接线；dot 圆点",
+    "demoCoverage": "basic/error/progress-dot/vertical 全实现",
+    "fixtures": "st#0 基本 / st#1 错误 / st#2 点状 / st#3 垂直",
+    "gaps": [
+      "inline/navigation/panel(DIFF-001)",
+      "maxCount(DIFF-002)",
+      "classNames/iconRender(DIFF-003)"
+    ],
+    "perf": {
+      "mount_ms": 0.01,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/steps_props.go",
+      "ui/kit/steps_theme.go",
+      "ui/kit/steps_render.go",
+      "ui/kit/steps_state.go"
+    ],
+    "window": "steps",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "inline/navigation/panel DIFF-001",
+      "maxCount DIFF-002",
+      "classNames DIFF-003"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "错误态",
+        "点状",
+        "垂直",
+        "功能 API 表"
+      ],
+      "apiRows": 25,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "st",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:st#0.steps",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "ST-b1 当前1",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:st#0.current",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "错误态",
+        "cases": [
+          {
+            "name": "ST-e1 error",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:st#1.status",
+                "expect": "error"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "点状",
+        "cases": [
+          {
+            "name": "ST-d1 dot",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:st#2.type",
+                "expect": "dot"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "垂直",
+        "cases": [
+          {
+            "name": "ST-v1 vertical",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:st#3.vertical",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

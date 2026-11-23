@@ -100,7 +100,15 @@
 | 2026-11-24 | Grid v2（第五十个 🟩，F5 栅格）：kit grid_props/widget（GridRow/GridCol 24 栏 + 响应式数字断点）；**收敛**：crossAlign 转换抽 flexCrossAlign 单一实现（Flex/Grid/Space 共用） |
 | 2026-11-24 | Breadcrumb v2（第五十一个 🟩，F5 导航）：kit breadcrumb_props/theme/render/state（项+分隔符 + 末项当前页 + 点击导航） |
 | 2026-11-24 | Pagination v2（第五十二个 🟩，F5 导航）：kit pagination_props/theme/render/state（页码列表+省略号+simple+size chip+showTotal） |
+| 2026-11-24 | Steps v2（第五十三个 🟩，F5 导航）：kit steps_props/theme/render/state（水平/垂直步骤条 + 四态图标 + dot + percent） |
 
+
+## 2026-11-24 修订（Steps v2 新组件闭环轮——第五十三个 🟩，F5 导航）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（steps_props/theme/render/state 新） | Steps 公开 API | +`Steps(props)`（声明式）；`StepsProps`（Items/Current·CurrentSet/Initial/Status·StatusSet/Orientation/Type/Size/TitlePlacement/Percent·PercentSet/MaxCount/Responsive/Width/OnChange/TrackID）；`StepsItem`（Title/SubTitle/Description/Content/Icon/Disabled/Status·StatusSet）；`StepsStatus` 常量（wait/process/finish/error）；`StepsIsVertical`/`StepsItemStatus`；`ResolveSteps` verbatim；`StepsInstance`（水平/垂直 + 四态图标圆 + 连接线 + dot + percent + initial 偏移 + responsive 转垂直，点击切步） |
+| kit 示例 | `examples/kit/steps`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第五十三个 🟩；4 官方 demo（基本/错误态/点状/垂直）；api 25 逐名；coverage PASS（token 19） |
 
 ## 2026-11-24 修订（Pagination v2 新组件闭环轮——第五十二个 🟩，F5 导航）
 
