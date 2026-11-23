@@ -430,6 +430,8 @@ func applyAlias(t Tokens, seed Seed) Tokens {
 	t.PaddingContentHorizontal = t.SizeLG
 	t.PaddingContentHorizontalLG = t.SizeLG
 	t.PaddingContentVerticalSM = t.SizeXS
+	t.PaddingContentVertical = t.SizeSM
+	t.PaddingContentVerticalLG = t.SizeMS
 	t.PaddingSM = t.SizeSM
 	t.Padding = t.Size
 	t.PaddingMD = t.SizeMD

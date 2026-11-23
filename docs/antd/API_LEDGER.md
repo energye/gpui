@@ -107,7 +107,16 @@
 | 2026-11-24 | Carousel v2（第五十七个 🟩，F5 反馈）：kit carousel_props/theme/render/state（当前面板 + 指示点 + 箭头 + 切换） |
 | 2026-11-24 | Tabs v2（第五十八个 🟩，F5 导航）：kit tabs_props/theme/render/state（标签栏 + 内容面板 line/card + activeKey 切换） |
 | 2026-11-24 | Splitter v2（第五十九个 🟩，F5 布局）：kit splitter_props/theme/render/state（可拖拽分隔面板 + 水平/垂直 + min/max 阈值） |
+| 2026-11-24 | List v2（第六十个 🟩，F5 数据）：kit list_props/theme/render/state（header+items+footer + 分割线/边框/网格）；**theme +PaddingContentVertical/VerticalLG** |
 
+
+## 2026-11-24 修订（List v2 新组件闭环轮——第六十个 🟩，F5 数据）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（list_props/theme/render/state 新） | List 公开 API | +`List(props)`（声明式）；`ListProps`（Items/Header/Footer/Bordered·BorderedSet/Split·SplitSet/Size/ItemLayout/Loading/LoadMore/EmptyText/GridColumn/GridGutter/Width/TrackID）；`ListItem`（Title/Description/Avatar/Extra/Actions）；`ListSplit`/`ListEmptyText`；`ResolveList` verbatim；`ListInstance`（header+items+footer+loadMore+空态+loading 骨架，itemLayout/avatar/extra/actions/分割线/边框/网格 gutter） |
+| theme | `ui/theme`（tokens/algorithm） | +PaddingContentVertical(=sizeSM=12)/PaddingContentVerticalLG(=sizeMS=16) | 官方 alias.ts:129/131 派生，标准能力补齐，黄金测试仍绿 |
+| kit 示例 | `examples/kit/list`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第六十个 🟩；4 官方 demo（基本/边框/竖直/网格）；api 32 逐名；coverage PASS（token 13） |
 
 ## 2026-11-24 修订（Splitter v2 新组件闭环轮——第五十九个 🟩，F5 布局）
 

@@ -228,6 +228,8 @@ type Tokens struct {
 	// paddingContentVerticalSM=sizeXS、Button defaultPadding 消费).
 	PaddingContentHorizontal    float64
 	PaddingContentVerticalSM    float64
+	PaddingContentVertical      float64
+	PaddingContentVerticalLG    float64
 	PaddingContentHorizontalLG  float64
 	PaddingSM  float64
 	Padding    float64

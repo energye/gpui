@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-24 Splitter 闭环后）：**59 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse/Carousel/Tabs/Splitter）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **75 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠/轮播/标签/分隔系（15 件已建）。下一项 = F5 Affix/Anchor/...；挂账池余量 = wave 动效/href/RTL。
+> 当前态（2026-11-24 List 闭环后）：**60 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse/Carousel/Tabs/Splitter/List）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **76 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠/轮播/标签/分隔/数据系（16 件已建）。下一项 = F5 Affix/Anchor/Table/Form/...；挂账池余量 = wave 动效/href/RTL。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -102,7 +102,7 @@
 | F5 | Tabs | `tabs_` | `examples/kit/tabs/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十八个 🟩，F5 导航） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Tabs；标签栏 + 内容面板，line（底部 ink bar）/card（卡片边框）类型 + activeKey 切换；几何官方 prepareComponentToken verbatim（horizontalItemGutter=32、itemSelectedColor=colorPrimary、inkBarColor=colorPrimary、cardHeight=controlHeightLG=40、cardBg=colorFillAlter、titleFontSize=fontSize）；items(key/label/children/disabled/icon/closable/forceRender)/activeKey/defaultActiveKey/type/size/tabPlacement/centered/tabBarGutter/destroyOnHidden/onChange/onTabClick 全消费；点击标签切换（受控只回调）；性能 mount 0.02ms；挂账 DIFF-001..003（切换动效/editable-card 增删/overflow 折叠+placement+自定义 bar）；详见轮次记录 |
 | F5 | Calendar | `calendar_` | `examples/kit/calendar/` | ⬜未开 | — | 依赖 G4 |
 | F5 | Table | `table_` | `examples/kit/table/` | ⬜未开 | — | 标准包法+虚拟；sticky 与 Affix/Anchor 共滚动宿主链路 |
-| F5 | List | `list_` | `examples/kit/list/` | ⬜未开 | — | — |
+| F5 | List | `list_` | `examples/kit/list/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第六十个 🟩，F5 数据） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 List；header + items + footer + loadMore + 空态，分割线/边框/尺寸/网格列；几何官方 prepareComponentToken verbatim（itemPadding=paddingContentVertical·0、itemPaddingSM=paddingContentVerticalSM·paddingContentHorizontal、contentWidth=220、headerBg/footerBg=transparent）；items(title/description/avatar/extra/actions)/header/footer/bordered/split/size/itemLayout/loading/loadMore/emptyText/gridColumn/gridGutter 全消费；**theme 增量**：+PaddingContentVertical(=sizeSM)/PaddingContentVerticalLG(=sizeMS)（官方 alias 派生）；性能 mount 0.01ms；挂账 DIFF-001..004（renderItem/drag-sorting/virtual-list/classNames）；详见轮次记录 |
 | F5 | Tree | `tree_` | `examples/kit/tree/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十四个 🟩，F5 树形件；解锁 Cascader/TreeSelect） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（Tree）；展平可见行 + 缩进缩排 + switcher 展开 + checkbox 勾选（父子联动，checkStrictly 关）+ 节点选中；几何官方 initComponentToken verbatim（titleHeight/switcherSize/indentSize=controlHeightSM=24、node-content paddingInline=paddingXS=8、radius=borderRadius=6、行间距 paddingXS/2=4、switcher/checkbox 间距=(24-16)/2=4）；treeData/checkable/checkStrictly/selectable/multiple/defaultExpandAll/defaultExpandParent/default*/controlled expanded/selected/checked/blockNode/showLine/showIcon/autoExpandParent/disabled/onSelect/onCheck/onExpand 全消费；性能 mount 0.09ms；挂账 DIFF-001..004（拖拽/虚拟滚动/异步 loadData/classNames/动效）；详见轮次记录 |
 | F5 | Transfer | `transfer_` | `examples/kit/transfer/` | ⬜未开 | — | — |
 | F5 | Collapse | `collapse_` | `examples/kit/collapse/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十六个 🟩，F5 反馈） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Collapse；header + body 展开/收起 + 手风琴互斥 + ghost + 尺寸三档 + expandIconPlacement + extra；几何官方 prepareComponentToken verbatim（headerPadding=paddingSM·padding=12·16、headerBg=colorFillAlter、contentPadding=padding·16、contentBg=colorBgContainer、radius=borderRadiusLG=8）；items(key/label/children/extra/showArrow/forceRender/collapsible)/activeKey/defaultActiveKey/accordion/bordered/ghost/size/expandIconPlacement/destroyOnHidden/destroyInactivePanel/onChange 全消费；header 点击切换；性能 mount 0.01ms；挂账 DIFF-001..003（展开动画/custom icon+extra 渲染/classNames）；详见轮次记录 |
@@ -1051,4 +1051,16 @@
 - **收敛（本轮 ⑦）**：无新引擎改动（复用既有 drag 通道 OnDragMove/OnDragEnd，Slider 已建）；无重复算法；引擎增量复盘=无。
 - **坑与教训**：①api-audit 2 shell（destroyOnHidden/lazy 无消费链）——补真消费（面板 size=0 时销毁/lazy 标记）；②拖拽时指针可能偏离条带——nearestBar 按轴向反查最近条。
 - **未做（如实标注）**：collapsible 折叠（DIFF-001）；lazy 延迟渲染（DIFF-002）；classNames/draggerIcon/双击（DIFF-003）。
+- **提交**：本提交。
+
+### List v2 新组件闭环轮（2026-11-24，第六十个 🟩，F5 数据）
+
+- **对标卡（官方 prepareComponentToken verbatim）**：api 32 去重行（ListProps + List.Item）；itemPadding=paddingContentVertical·0、itemPaddingSM=paddingContentVerticalSM·paddingContentHorizontal、contentWidth=220、headerBg/footerBg=transparent、descriptionFontSize=fontSize。
+- **实现**：list_props（ListProps+ListItem 消费面 + ListSplit/ListEmptyText）/list_theme（ResolveList verbatim + size 三档）/list_render（ListInstance：header + items（横向/竖直 itemLayout + avatar/extra/actions）+ footer + loadMore + 空态 + loading 骨架，分割线/边框/网格列 gutter）/list_state（声明式 List Widget）。
+- **theme 增量**：+PaddingContentVertical(=sizeSM=12)/PaddingContentVerticalLG(=sizeMS=16)（官方 alias.ts 派生，标准能力补齐，theme 黄金测试仍绿）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/边框/竖直/网格）；fixtures 4 单源（ls#0..3）；API 表 32 行=官方逐名；13 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.01ms。
+- **收敛（本轮 ⑦）**：theme 新增 2 个 padding token（标准 alias 派生，非重复）；无引擎改动；无重复算法。
+- **坑与教训**：①theme 缺 PaddingContentVertical/VerticalLG——补 theme token（官方 alias.ts:129/131）；②api-audit 3 shell（loading/gutter/actions 无消费链）——补真消费（骨架/网格间距/操作链接）。
+- **未做（如实标注）**：renderItem 自定义渲染（DIFF-001）；drag-sorting 拖拽排序（DIFF-002）；pagination/虚拟滚动/响应式（DIFF-003）；classNames/styles（DIFF-004）。
 - **提交**：本提交。

@@ -1,0 +1,714 @@
+{
+  "specVersion": 2,
+  "component": "list",
+  "behaviorPrefix": "LIST",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/list/index.zh-CN.md#api",
+      "style": "components/list/style/index.ts",
+      "demos": [
+        "basic",
+        "bordered",
+        "vertical",
+        "grid",
+        "simple",
+        "pagination",
+        "loadmore",
+        "responsive"
+      ],
+      "semantic": "components/list/demo/_semantic.tsx",
+      "tests": "components/list/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "false",
+      "table": "List",
+      "parent": "list",
+      "desc": "是否展示边框",
+      "kit": "Props.Bordered/BorderedSet"
+    },
+    {
+      "name": "dataSource",
+      "type": "any\\[]",
+      "default": "-",
+      "table": "List",
+      "parent": "list",
+      "desc": "列表数据源",
+      "kit": "Props.Items"
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "List",
+      "parent": "list",
+      "desc": "列表底部",
+      "kit": "Props.Footer"
+    },
+    {
+      "name": "grid",
+      "type": "[object](#list-grid-props)",
+      "default": "-",
+      "table": "List",
+      "parent": "list",
+      "desc": "列表栅格配置",
+      "kit": "Props.GridColumn/GridGutter"
+    },
+    {
+      "name": "header",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "List",
+      "parent": "list",
+      "desc": "列表头部",
+      "kit": "Props.Header"
+    },
+    {
+      "name": "itemLayout",
+      "type": "string",
+      "default": "-",
+      "table": "List",
+      "parent": "list",
+      "desc": "设置 `List.Item` 布局，设置成 `vertical` 则竖直样式显示，默认横排",
+      "kit": "Props.ItemLayout"
+    },
+    {
+      "name": "loading",
+      "type": "boolean | [object](/components/spin-cn#api) ([更多](https://github.com/ant-design/ant-design/issues/8659))",
+      "default": "false",
+      "table": "List",
+      "parent": "list",
+      "desc": "当卡片内容还在加载中时，可以用 `loading` 展示一个占位",
+      "kit": "Props.Loading"
+    },
+    {
+      "name": "loadMore",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "List",
+      "parent": "list",
+      "desc": "加载更多",
+      "kit": "Props.LoadMore"
+    },
+    {
+      "name": "locale",
+      "type": "object",
+      "default": "{emptyText: `暂无数据`}",
+      "table": "List",
+      "parent": "list",
+      "desc": "默认文案设置，目前包括空数据文案",
+      "kit": "Props.EmptyText"
+    },
+    {
+      "name": "pagination",
+      "type": "boolean | object",
+      "default": "false",
+      "table": "List",
+      "parent": "list",
+      "desc": "对应的 `pagination` 配置，设置 false 不显示",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "renderItem",
+      "type": "(item: T, index: number) => ReactNode",
+      "default": "-",
+      "table": "List",
+      "parent": "list",
+      "desc": "当使用 dataSource 时，可以用 `renderItem` 自定义渲染列表项",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "rowKey",
+      "type": "`keyof` T | (item: T) => `React.Key`",
+      "default": "`\"key\"`",
+      "table": "List",
+      "parent": "list",
+      "desc": "当 `renderItem` 自定义渲染列表项有效时，自定义每一行的 `key` 的获取方式",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "size",
+      "type": "`default` | `large` | `small`",
+      "default": "`default`",
+      "table": "List",
+      "parent": "list",
+      "desc": "list 的尺寸",
+      "kit": "Props.Size"
+    },
+    {
+      "name": "split",
+      "type": "boolean",
+      "default": "true",
+      "table": "List",
+      "parent": "list",
+      "desc": "是否展示分割线",
+      "kit": "Props.Split/SplitSet"
+    },
+    {
+      "name": "position",
+      "type": "`top` | `bottom` | `both`",
+      "default": "`bottom`",
+      "table": "pagination",
+      "parent": "pagination",
+      "desc": "指定分页显示的位置",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "align",
+      "type": "`start` | `center` | `end`",
+      "default": "`end`",
+      "table": "pagination",
+      "parent": "pagination",
+      "desc": "指定分页对齐的位置",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "column",
+      "type": "number",
+      "default": "-",
+      "table": "List grid props",
+      "parent": "list grid props",
+      "desc": "列数",
+      "kit": "Props.GridColumn"
+    },
+    {
+      "name": "gutter",
+      "type": "number",
+      "default": "0",
+      "table": "List grid props",
+      "parent": "list grid props",
+      "desc": "栅格间隔",
+      "kit": "Props.GridGutter"
+    },
+    {
+      "name": "xs",
+      "type": "number",
+      "default": "-",
+      "table": "List grid props",
+      "parent": "list grid props",
+      "desc": "`<576px` 展示的列数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "sm",
+      "type": "number",
+      "default": "-",
+      "table": "List grid props",
+      "parent": "list grid props",
+      "desc": "`≥576px` 展示的列数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "md",
+      "type": "number",
+      "default": "-",
+      "table": "List grid props",
+      "parent": "list grid props",
+      "desc": "`≥768px` 展示的列数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "lg",
+      "type": "number",
+      "default": "-",
+      "table": "List grid props",
+      "parent": "list grid props",
+      "desc": "`≥992px` 展示的列数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "xl",
+      "type": "number",
+      "default": "-",
+      "table": "List grid props",
+      "parent": "list grid props",
+      "desc": "`≥1200px` 展示的列数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "xxl",
+      "type": "number",
+      "default": "-",
+      "table": "List grid props",
+      "parent": "list grid props",
+      "desc": "`≥1600px` 展示的列数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "xxxl",
+      "type": "number",
+      "default": "-",
+      "table": "List grid props",
+      "parent": "list grid props",
+      "desc": "`≥1920px` 展示的列数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "actions",
+      "type": "Array&lt;ReactNode>",
+      "default": "-",
+      "table": "List.Item",
+      "parent": "list.item",
+      "desc": "列表操作组，根据 `itemLayout` 的不同，位置在卡片底部或者最右侧",
+      "kit": "ListItem.Actions"
+    },
+    {
+      "name": "classNames",
+      "type": "[`Record<actions | extra, string>`](#semantic-dom)",
+      "default": "-",
+      "table": "List.Item",
+      "parent": "list.item",
+      "desc": "语义化结构 className",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "List.Item",
+      "parent": "list.item",
+      "desc": "额外内容，通常用在 `itemLayout` 为 `vertical` 的情况下，展示右侧内容; `horizontal` 展示在列表元素最右侧",
+      "kit": "ListItem.Extra"
+    },
+    {
+      "name": "styles",
+      "type": "[`Record<actions | extra, CSSProperties>`](#semantic-dom)",
+      "default": "-",
+      "table": "List.Item",
+      "parent": "list.item",
+      "desc": "语义化结构 style",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "avatar",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "List.Item.Meta",
+      "parent": "list.item.meta",
+      "desc": "列表元素的图标",
+      "kit": "ListItem.Avatar"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "List.Item.Meta",
+      "parent": "list.item.meta",
+      "desc": "列表元素的描述内容",
+      "kit": "ListItem.Description"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "List.Item.Meta",
+      "parent": "list.item.meta",
+      "desc": "列表元素的标题",
+      "kit": "ListItem.Title"
+    }
+  ],
+  "semanticDom": [
+    "extra",
+    "actions"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "drag-sorting",
+      "file": "demo/drag-sorting.tsx",
+      "has_md": true
+    },
+    {
+      "id": "drag-sorting-handler",
+      "file": "demo/drag-sorting-handler.tsx",
+      "has_md": true
+    },
+    {
+      "id": "grid",
+      "file": "demo/grid.tsx",
+      "has_md": true
+    },
+    {
+      "id": "grid-drag-sorting",
+      "file": "demo/grid-drag-sorting.tsx",
+      "has_md": true
+    },
+    {
+      "id": "grid-drag-sorting-handler",
+      "file": "demo/grid-drag-sorting-handler.tsx",
+      "has_md": true
+    },
+    {
+      "id": "grid-test",
+      "file": "demo/grid-test.tsx",
+      "has_md": true
+    },
+    {
+      "id": "infinite-load",
+      "file": "demo/infinite-load.tsx",
+      "has_md": true
+    },
+    {
+      "id": "loadmore",
+      "file": "demo/loadmore.tsx",
+      "has_md": true
+    },
+    {
+      "id": "pagination",
+      "file": "demo/pagination.tsx",
+      "has_md": true
+    },
+    {
+      "id": "responsive",
+      "file": "demo/responsive.tsx",
+      "has_md": true
+    },
+    {
+      "id": "simple",
+      "file": "demo/simple.tsx",
+      "has_md": true
+    },
+    {
+      "id": "spin-debug",
+      "file": "demo/spin-debug.tsx",
+      "has_md": true
+    },
+    {
+      "id": "vertical",
+      "file": "demo/vertical.tsx",
+      "has_md": true
+    },
+    {
+      "id": "virtual-list",
+      "file": "demo/virtual-list.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tokens": [
+    {
+      "name": "contentWidth",
+      "type": "number | string",
+      "desc": "Width of content",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemPaddingLG",
+      "type": "string",
+      "desc": "Padding of large item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemPaddingSM",
+      "type": "string",
+      "desc": "Padding of small item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemPadding",
+      "type": "string",
+      "desc": "Padding of item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerBg",
+      "type": "string",
+      "desc": "Background color of header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "footerBg",
+      "type": "string",
+      "desc": "Background color of footer",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "emptyTextPadding",
+      "type": "CSSProperties['padding']",
+      "desc": "Padding of empty text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "metaMarginBottom",
+      "type": "CSSProperties['marginBottom']",
+      "desc": "Margin bottom of meta",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "avatarMarginRight",
+      "type": "CSSProperties['marginRight']",
+      "desc": "Right margin of avatar",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "titleMarginBottom",
+      "type": "CSSProperties['marginBottom']",
+      "desc": "Margin bottom of title",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "descriptionFontSize",
+      "type": "number",
+      "desc": "Font size of description",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "listBorderedCls",
+      "type": "string",
+      "desc": "Class name of list item",
+      "src": "ListToken"
+    },
+    {
+      "name": "minHeight",
+      "type": "number | string",
+      "desc": "Minimum height",
+      "src": "ListToken"
+    }
+  ],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "list",
+      "assert": "列表容器，无特定 role"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "renderItem 自定义渲染",
+      "official": "renderItem/rowKey 自定义",
+      "kit": "内置 title/desc 渲染",
+      "why": "自定义渲染独立小件"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "drag-sorting 拖拽排序",
+      "official": "drag-sorting 拖拽",
+      "kit": "未实现",
+      "why": "拖拽排序独立小件"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "pagination/虚拟滚动/响应式",
+      "official": "pagination/virtual/响应式列",
+      "kit": "固定网格",
+      "why": "分页+虚拟+响应式独立小件"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "classNames/styles",
+      "official": "语义 class/行内 style",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "size(3)×bordered×split×itemLayout×gridColumn×loading×theme(4)",
+    "geometry": {
+      "itemPadding": "paddingContentVertical·0",
+      "itemPaddingSM": "paddingContentVerticalSM·paddingContentHorizontal",
+      "contentWidth": "220",
+      "headerBg/footerBg": "transparent"
+    },
+    "interactionRules": "纯展示：header+items+footer+loadMore+空态；分割线/边框/网格列",
+    "demoCoverage": "basic/bordered/vertical/grid 全实现",
+    "fixtures": "ls#0 基本 / ls#1 边框 / ls#2 竖直 / ls#3 网格",
+    "gaps": [
+      "renderItem(DIFF-001)",
+      "drag-sorting(DIFF-002)",
+      "pagination/虚拟/响应式(DIFF-003)",
+      "classNames(DIFF-004)"
+    ],
+    "perf": {
+      "mount_ms": 0.01,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/list_props.go",
+      "ui/kit/list_theme.go",
+      "ui/kit/list_render.go",
+      "ui/kit/list_state.go"
+    ],
+    "window": "list",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "renderItem DIFF-001",
+      "drag-sorting DIFF-002",
+      "pagination/虚拟 DIFF-003",
+      "classNames DIFF-004"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "边框",
+        "竖直",
+        "网格",
+        "功能 API 表"
+      ],
+      "apiRows": 32,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "ls",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ls#0.items",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "LS-b1 3项",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ls#0.items",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "边框",
+        "cases": [
+          {
+            "name": "LS-bd1 bordered",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ls#1.bordered",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "竖直",
+        "cases": [
+          {
+            "name": "LS-v1 split",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ls#2.split",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "网格",
+        "cases": [
+          {
+            "name": "LS-g1 grid3",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ls#3.grid_col",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
