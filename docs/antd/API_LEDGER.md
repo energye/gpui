@@ -98,7 +98,15 @@
 | 2026-11-24 | Space v2（第四十八个 🟩，F5 布局件）：kit space_props/widget（复用 Flex + separator 插槽） |
 | 2026-11-24 | Layout v2（第四十九个 🟩，F5 布局骨架）：kit layout_props/theme/widget（Layout/Header/Sider/Content/Footer，Sider 可折叠）；**收敛**：Tree/TreeSelect 树算法并入 ui/kit/tree_algo.go 泛型单一实现 |
 | 2026-11-24 | Grid v2（第五十个 🟩，F5 栅格）：kit grid_props/widget（GridRow/GridCol 24 栏 + 响应式数字断点）；**收敛**：crossAlign 转换抽 flexCrossAlign 单一实现（Flex/Grid/Space 共用） |
+| 2026-11-24 | Breadcrumb v2（第五十一个 🟩，F5 导航）：kit breadcrumb_props/theme/render/state（项+分隔符 + 末项当前页 + 点击导航） |
 
+
+## 2026-11-24 修订（Breadcrumb v2 新组件闭环轮——第五十一个 🟩，F5 导航）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（breadcrumb_props/theme/render/state 新） | Breadcrumb 公开 API | +`Breadcrumb(props)`（声明式）；`BreadcrumbProps`（Items/Separator·SeparatorSet/DropdownIcon/ItemRender/TrackID）；`BreadcrumbItem`（Title/Href/Path/OnClick/Menu/IsSeparator）；`BreadcrumbSeparator`（默认 "/"）；`ResolveBreadcrumb` 官方 prepareComponentToken verbatim；`BreadcrumbInstance`（项+分隔符交替/末项当前页/链接色/自定义分隔符项/menu 下拉标记/点击命中 onClick） |
+| kit 示例 | `examples/kit/breadcrumb`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第五十一个 🟩；4 官方 demo（基本/分隔符/带图标/带下拉）；api 15 逐名；coverage PASS（token 7） |
 
 ## 2026-11-24 修订（Grid v2 新组件闭环轮——第五十个 🟩，F5 栅格）
 

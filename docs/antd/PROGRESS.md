@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-24 Grid 闭环后）：**50 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **66 窗全绿**。F4 收官；F3 输入全线收官；F5 布局系（Flex/Space/Layout/Grid 已建）。下一项 = F5 Splitter/Affix/Anchor/Breadcrumb/Pagination/Steps/Tabs/...；挂账池余量 = wave 动效/href/RTL。
+> 当前态（2026-11-24 Breadcrumb 闭环后）：**51 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **67 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航系（Flex/Space/Layout/Grid/Breadcrumb 已建）。下一项 = F5 Pagination/Steps/Tabs/Splitter/Affix/Anchor/...；挂账池余量 = wave 动效/href/RTL。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -96,7 +96,7 @@
 | F5 | Splitter | `splitter_` | `examples/kit/splitter/` | ⬜未开 | — | 拖拽分栏 |
 | F5 | Affix | `affix_` | `examples/kit/affix/` | ⬜未开 | — | 滚动宿主链路（与 Anchor/表头 sticky 共用，见 Table） |
 | F5 | Anchor | `anchor_` | `examples/kit/anchor/` | ⬜未开 | — | 同上滚动宿主链路 |
-| F5 | Breadcrumb | `breadcrumb_` | `examples/kit/breadcrumb/` | ⬜未开 | — | — |
+| F5 | Breadcrumb | `breadcrumb_` | `examples/kit/breadcrumb/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十一个 🟩，F5 导航） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Breadcrumb；项+分隔符横向交替，末项 colorText 其余 colorTextDescription；几何官方 prepareComponentToken verbatim（itemColor/lastItemColor/separatorColor=colorTextDescription·colorText、separatorMargin=marginXS=8、paddingXXS=4）；items/separator/itemRender/dropdownIcon/href/path/menu/onClick/type(IsSeparator) 全消费；点击项命中区触发 onClick；性能 mount 0.01ms；挂账 DIFF-001..003（dropdown menu/itemRender 路由/classNames）；详见轮次记录 |
 | F5 | Pagination | `pagination_` | `examples/kit/pagination/` | ⬜未开 | — | — |
 | F5 | Steps | `steps_` | `examples/kit/steps/` | ⬜未开 | — | — |
 | F5 | Tabs | `tabs_` | `examples/kit/tabs/` | ⬜未开 | — | 滑动线+溢出 |
@@ -952,4 +952,15 @@
 - **回归护栏**：收敛后 grid/flex/space/layout 四组件 headless 全绿 + 指纹四主题 Δ=0（零行为漂移）。
 - **坑与教训**：①api-audit 需主 struct `GridProps`（antd Grid 无单一 Props，是 Row+Col）——加 GridProps 组件根承载共享默认；②api-audit 1 shell（ColProps.Flex 无消费链）——补 GridRow 里 flex 份额优先消费；③kit 已有 `Row`（简单横向容器）与 antd Row 冲突——组件名用 GridRow/GridCol。
 - **未做（如实标注）**：push/pull 相对位移（DIFF-001）；响应式对象写法（DIFF-002，数字断点已实现）；classNames/styles（DIFF-003）。
+- **提交**：本提交。
+
+### Breadcrumb v2 新组件闭环轮（2026-11-24，第五十一个 🟩，F5 导航）
+
+- **对标卡（官方 prepareComponentToken verbatim）**：api 15 去重行（BreadcrumbProps + ItemType）；itemColor/lastItemColor/separatorColor=colorTextDescription·colorText、separatorMargin=marginXS=8、paddingXXS=4、iconFontSize=fontSize。
+- **实现**：breadcrumb_props（BreadcrumbProps+BreadcrumbItem 消费面 + BreadcrumbSeparator 默认 "/"）/breadcrumb_theme（ResolveBreadcrumb verbatim）/breadcrumb_render（BreadcrumbInstance：项+分隔符横向交替，末项 colorText/链接项 linkColor/自定义分隔符项，menu 项下拉标记，点击命中区触发 onClick）/breadcrumb_state（声明式 Breadcrumb Widget）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/分隔符/带图标/带下拉）；fixtures 4 单源（bc#0..3）；API 表 15 行=官方逐名；7 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.01ms。
+- **收敛（本轮 ⑦）**：无新引擎改动（纯自绘 paint，不拼 FlexBox）；无重复算法；引擎增量复盘=无。
+- **坑与教训**：①api-audit 5 shell（dropdownIcon/href/path/menu/type 无消费链）——补 paint 真消费（下拉标记/链接色/自定义分隔符项）；②paint 里误写 `r.FontSize*r.FontSize/r.FontSize/2`——修为 in.h/2。
+- **未做（如实标注）**：dropdown menu 下拉（DIFF-001）；itemRender/params 路由（DIFF-002）；classNames/styles（DIFF-003）。
 - **提交**：本提交。

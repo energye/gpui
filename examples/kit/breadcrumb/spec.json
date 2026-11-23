@@ -1,0 +1,480 @@
+{
+  "specVersion": 2,
+  "component": "breadcrumb",
+  "behaviorPrefix": "BREADCRUMB",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/breadcrumb/index.zh-CN.md#api",
+      "style": "components/breadcrumb/style/index.ts",
+      "demos": [
+        "basic",
+        "separator",
+        "withIcon",
+        "overlay",
+        "withParams"
+      ],
+      "semantic": "components/breadcrumb/demo/_semantic.tsx",
+      "tests": "components/breadcrumb/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Breadcrumb",
+      "parent": "breadcrumb",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "dropdownIcon",
+      "type": "ReactNode",
+      "default": "`<DownOutlined />`",
+      "table": "Breadcrumb",
+      "parent": "breadcrumb",
+      "desc": "自定义下拉图标",
+      "kit": "Props.DropdownIcon"
+    },
+    {
+      "name": "items",
+      "type": "[ItemType\\[\\]](#itemtype)",
+      "default": "-",
+      "table": "Breadcrumb",
+      "parent": "breadcrumb",
+      "desc": "路由栈信息（>=5.3.0 推荐使用，旧版请使用 `Breadcrumb.Item` 子组件方式）",
+      "kit": "Props.Items"
+    },
+    {
+      "name": "itemRender",
+      "type": "(route, params, routes, paths) => ReactNode",
+      "default": "-",
+      "table": "Breadcrumb",
+      "parent": "breadcrumb",
+      "desc": "自定义链接函数，和 react-router 配合使用，详见[示例](#use-with-browserhistory)",
+      "kit": "Props.ItemRender"
+    },
+    {
+      "name": "params",
+      "type": "object",
+      "default": "-",
+      "table": "Breadcrumb",
+      "parent": "breadcrumb",
+      "desc": "路由的参数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "separator",
+      "type": "ReactNode",
+      "default": "`/`",
+      "table": "Breadcrumb",
+      "parent": "breadcrumb",
+      "desc": "分隔符自定义",
+      "kit": "Props.Separator/SeparatorSet"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Breadcrumb",
+      "parent": "breadcrumb",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "RouteItemType",
+      "parent": "routeitemtype",
+      "desc": "自定义类名",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "dropdownProps",
+      "type": "[Dropdown](/components/dropdown-cn)",
+      "default": "-",
+      "table": "RouteItemType",
+      "parent": "routeitemtype",
+      "desc": "弹出下拉菜单的自定义配置",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "default": "-",
+      "table": "RouteItemType",
+      "parent": "routeitemtype",
+      "desc": "链接的目的地，不能和 `path` 共用",
+      "kit": "BreadcrumbItem.Href"
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "default": "-",
+      "table": "RouteItemType",
+      "parent": "routeitemtype",
+      "desc": "拼接路径，每一层都会拼接前一个 `path` 信息。不能和 `href` 共用",
+      "kit": "BreadcrumbItem.Path"
+    },
+    {
+      "name": "menu",
+      "type": "[MenuProps](/components/menu-cn/#api)",
+      "default": "-",
+      "table": "RouteItemType",
+      "parent": "routeitemtype",
+      "desc": "菜单配置项",
+      "kit": "BreadcrumbItem.Menu"
+    },
+    {
+      "name": "onClick",
+      "type": "(e:MouseEvent) => void",
+      "default": "-",
+      "table": "RouteItemType",
+      "parent": "routeitemtype",
+      "desc": "单击事件",
+      "kit": "BreadcrumbItem.OnClick"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "RouteItemType",
+      "parent": "routeitemtype",
+      "desc": "名称",
+      "kit": "BreadcrumbItem.Title"
+    },
+    {
+      "name": "type",
+      "type": "`separator`",
+      "default": "",
+      "table": "SeparatorType",
+      "parent": "separatortype",
+      "desc": "标记为分隔符",
+      "kit": "BreadcrumbItem.IsSeparator"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "item",
+    "separator"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug-routes",
+      "file": "demo/debug-routes.tsx",
+      "has_md": true
+    },
+    {
+      "id": "overlay",
+      "file": "demo/overlay.tsx",
+      "has_md": true
+    },
+    {
+      "id": "separator",
+      "file": "demo/separator.tsx",
+      "has_md": true
+    },
+    {
+      "id": "separator-component",
+      "file": "demo/separator-component.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "withIcon",
+      "file": "demo/withIcon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "withParams",
+      "file": "demo/withParams.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tokens": [
+    {
+      "name": "itemColor",
+      "type": "string",
+      "desc": "Text color of Breadcrumb item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "iconFontSize",
+      "type": "number",
+      "desc": "Icon size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "linkColor",
+      "type": "string",
+      "desc": "Text color of link",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "linkHoverColor",
+      "type": "string",
+      "desc": "Color of hovered link",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "lastItemColor",
+      "type": "string",
+      "desc": "Text color of the last item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "separatorMargin",
+      "type": "number",
+      "desc": "Margin of separator",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "separatorColor",
+      "type": "string",
+      "desc": "Color of separator",
+      "src": "ComponentToken"
+    }
+  ],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "breadcrumb",
+      "assert": "role=navigation；末项 aria-current=page"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "dropdown menu 下拉",
+      "official": "menu/dropdownProps",
+      "kit": "下拉图标标记",
+      "why": "下拉菜单浮层独立小件"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "itemRender/params 路由",
+      "official": "itemRender/params",
+      "kit": "未实现",
+      "why": "react-router 路由联动 web 专属"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/styles",
+      "official": "语义 class/行内 style",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "items(N)×separator×menu×theme(4)",
+    "geometry": {
+      "itemColor": "colorTextDescription",
+      "lastItemColor": "colorText",
+      "separatorColor": "colorTextDescription",
+      "separatorMargin": "marginXS=8",
+      "paddingXXS": "4"
+    },
+    "interactionRules": "项点击命中区触发 onClick（可导航项）；末项当前页；无其它交互",
+    "demoCoverage": "basic/separator/withIcon/overlay 全实现",
+    "fixtures": "bc#0 基本 / bc#1 分隔符 / bc#2 带图标 / bc#3 带下拉",
+    "gaps": [
+      "dropdown menu(DIFF-001)",
+      "itemRender/params(DIFF-002)",
+      "classNames(DIFF-003)"
+    ],
+    "perf": {
+      "mount_ms": 0.01,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/breadcrumb_props.go",
+      "ui/kit/breadcrumb_theme.go",
+      "ui/kit/breadcrumb_render.go",
+      "ui/kit/breadcrumb_state.go"
+    ],
+    "window": "breadcrumb",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "dropdown menu DIFF-001",
+      "itemRender/params DIFF-002",
+      "classNames DIFF-003"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "分隔符",
+        "带图标",
+        "带下拉",
+        "功能 API 表"
+      ],
+      "apiRows": 15,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "bc",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:bc#0.separator",
+                "expect": "/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "BC-b1 4项",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:bc#0.items",
+                "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "分隔符",
+        "cases": [
+          {
+            "name": "BC-s1 分隔符",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:bc#1.separator",
+                "expect": ">"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "带图标",
+        "cases": [
+          {
+            "name": "BC-i1 3项",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:bc#2.items",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "带下拉",
+        "cases": [
+          {
+            "name": "BC-m1 3项",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:bc#3.items",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
