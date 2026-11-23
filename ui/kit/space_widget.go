@@ -51,19 +51,18 @@ func (w spaceWidget) renderWithChildren(ctx BuildContext, children []rendering.R
 	t := ctx.Theme()
 	gap := ResolveSpaceGap(w.props, t.PaddingXS, t.Padding, t.PaddingLG)
 	horizontal := !SpaceIsVertical(w.props)
-	cross := prim.CrossStart
+	align := FlexAlignStart
 	switch w.props.Align {
-	case "center":
-		cross = prim.CrossCenter
-	case "end":
-		// baseline/end 近似：cross center 到末端用 center（无 end 枚举）。
-		cross = prim.CrossCenter
+	case "center", "end":
+		align = FlexAlignCenter
+	case "baseline":
+		align = FlexAlignStart
 	}
 	items := make([]prim.FlexItem, len(children))
 	for i, ch := range children {
 		items[i] = prim.FlexItem{Child: ch}
 	}
-	f := prim.NewFlexBoxJustify(horizontal, gap, cross, rendering.FlexJustifyStart, w.props.Wrap, ctx.Dir(), items)
+	f := prim.NewFlexBoxJustify(horizontal, gap, flexCrossAlign(align), rendering.FlexJustifyStart, w.props.Wrap, ctx.Dir(), items)
 	// block=false：Space 收缩到内容宽（inline 语义）；block=true 铺满父宽。
 	if !w.props.Block {
 		f.MainMin = true

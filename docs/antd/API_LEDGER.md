@@ -97,7 +97,16 @@
 | 2026-11-24 | Flex v2（第四十七个 🟩，F5 布局件）：kit flex_props/widget；**引擎 ui/rendering/flex.go +FlexJustify（六态）+Wrap（多行）+RenderFlex.Justify/Wrap 字段**；prim +FlexLayoutJustify/NewFlexBoxJustify |
 | 2026-11-24 | Space v2（第四十八个 🟩，F5 布局件）：kit space_props/widget（复用 Flex + separator 插槽） |
 | 2026-11-24 | Layout v2（第四十九个 🟩，F5 布局骨架）：kit layout_props/theme/widget（Layout/Header/Sider/Content/Footer，Sider 可折叠）；**收敛**：Tree/TreeSelect 树算法并入 ui/kit/tree_algo.go 泛型单一实现 |
+| 2026-11-24 | Grid v2（第五十个 🟩，F5 栅格）：kit grid_props/widget（GridRow/GridCol 24 栏 + 响应式数字断点）；**收敛**：crossAlign 转换抽 flexCrossAlign 单一实现（Flex/Grid/Space 共用） |
 
+
+## 2026-11-24 修订（Grid v2 新组件闭环轮——第五十个 🟩，F5 栅格）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（grid_props/widget 新） | Grid 公开 API | +`GridRow`/`GridCol`（声明式 24 栏栅格）；`GridProps`（GutterDefault/TrackID 组件根）；`RowProps`（Gutter/GutterV/Justify·JustifySet/Align·AlignSet/Wrap·WrapSet/Width/TrackID）；`ColProps`（Span·SpanSet/Offset/Order·OrderSet/Push/Pull/Flex·FlexSet/XS~XXXL/TrackID）；`GridBreakpoint` 常量 + `GridBreakpointWidth` + `ResolveColSpan`（响应式数字断点）/`RowWrap`；`GridColumns`=24 |
+| kit | `ui/kit`（flex_widget.go） | **收敛**：+flexCrossAlign | FlexAlign→prim.CrossAlign 单一转换，Flex/Grid/Space 三处共用（删 Grid crossOfGrid 死代码） |
+| kit 示例 | `examples/kit/grid`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第五十个 🟩；4 官方 demo（基本/间隔/偏移/对齐）；api 17 逐名 |
 
 ## 2026-11-24 修订（Layout v2 新组件闭环轮——第四十九个 🟩，F5 布局骨架 + 收敛轮）
 

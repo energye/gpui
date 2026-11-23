@@ -38,16 +38,21 @@ func (w flexLayoutWidget) renderWithChildren(ctx BuildContext, children []render
 	for i, ch := range children {
 		items[i] = prim.FlexItem{Child: ch}
 	}
-	cross := prim.CrossStart
-	switch w.props.Align {
-	case FlexAlignCenter:
-		cross = prim.CrossCenter
-	case FlexAlignStretch:
-		cross = prim.CrossStretch
-	}
-	f := prim.NewFlexBoxJustify(horizontal, gap, cross, w.props.Justify, w.props.Wrap, ctx.Dir(), items)
+	f := prim.NewFlexBoxJustify(horizontal, gap, flexCrossAlign(w.props.Align), w.props.Justify, w.props.Wrap, ctx.Dir(), items)
 	if w.props.Width > 0 {
 		return prim.NewSizedBox(w.props.Width, 0, f)
 	}
 	return f
+}
+
+// flexCrossAlign maps a kit FlexAlign to the prim cross-align enum (shared by
+// Flex/Grid/Space — single conversion, AGENTS 收敛纪律).
+func flexCrossAlign(a FlexAlign) prim.CrossAlign {
+	switch a {
+	case FlexAlignCenter:
+		return prim.CrossCenter
+	case FlexAlignStretch:
+		return prim.CrossStretch
+	}
+	return prim.CrossStart
 }

@@ -1,0 +1,481 @@
+{
+  "specVersion": 2,
+  "component": "grid",
+  "behaviorPrefix": "GRID",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/grid/index.zh-CN.md#api",
+      "style": "components/grid/style/index.ts",
+      "demos": [
+        "basic",
+        "gutter",
+        "offset",
+        "flex",
+        "flex-align",
+        "flex-order",
+        "flex-stretch",
+        "responsive",
+        "sort"
+      ],
+      "semantic": "",
+      "tests": "components/grid/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "align",
+      "type": "`top` | `middle` | `bottom` | `stretch` | `{[key in 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl']: 'top' | 'middle' | 'bottom' | 'stretch'}`",
+      "default": "`top`",
+      "table": "Row",
+      "parent": "row",
+      "desc": "垂直对齐方式",
+      "kit": "RowProps.Align/AlignSet"
+    },
+    {
+      "name": "gutter",
+      "type": "number | string | object | array",
+      "default": "0",
+      "table": "Row",
+      "parent": "row",
+      "desc": "栅格间隔，可以写成[字符串CSS单位](https://developer.mozilla.org/zh-CN/docs/Web/CSS/CSS_Values_and_Units)或支持响应式的对象写法来设置水平间隔 { xs: 8, sm: 16, md: 24}。或者使用数组形式同时设置 `[水平间距, 垂直间距]`",
+      "kit": "RowProps.Gutter"
+    },
+    {
+      "name": "justify",
+      "type": "`start` | `end` | `center` | `space-around` | `space-between` | `space-evenly` | `{[key in 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl']: 'start' | 'end' | 'center' | 'space-around' | 'space-between' | 'space-evenly'}`",
+      "default": "`start`",
+      "table": "Row",
+      "parent": "row",
+      "desc": "水平排列方式",
+      "kit": "RowProps.Justify/JustifySet"
+    },
+    {
+      "name": "wrap",
+      "type": "boolean",
+      "default": "true",
+      "table": "Row",
+      "parent": "row",
+      "desc": "是否自动换行",
+      "kit": "RowProps.Wrap/WrapSet"
+    },
+    {
+      "name": "flex",
+      "type": "string | number",
+      "default": "-",
+      "table": "Col",
+      "parent": "col",
+      "desc": "flex 布局属性。数字类型对应 'flex: n n auto'；字符串类型直接透传（例如纯数字字符串 'n' 对应 'flex: n 1 0'）",
+      "kit": "ColProps.Flex/FlexSet"
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "default": "0",
+      "table": "Col",
+      "parent": "col",
+      "desc": "栅格左侧的间隔格数，间隔内不可以有栅格",
+      "kit": "ColProps.Offset"
+    },
+    {
+      "name": "order",
+      "type": "number",
+      "default": "0",
+      "table": "Col",
+      "parent": "col",
+      "desc": "栅格顺序",
+      "kit": "ColProps.Order/OrderSet"
+    },
+    {
+      "name": "pull",
+      "type": "number",
+      "default": "0",
+      "table": "Col",
+      "parent": "col",
+      "desc": "栅格向左移动格数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "push",
+      "type": "number",
+      "default": "0",
+      "table": "Col",
+      "parent": "col",
+      "desc": "栅格向右移动格数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "span",
+      "type": "number",
+      "default": "-",
+      "table": "Col",
+      "parent": "col",
+      "desc": "栅格占位格数，为 0 时相当于 `display: none`",
+      "kit": "ColProps.Span/SpanSet"
+    },
+    {
+      "name": "xs",
+      "type": "number | object",
+      "default": "-",
+      "table": "Col",
+      "parent": "col",
+      "desc": "`窗口宽度 < 576px` 响应式栅格，可为栅格数或一个包含其他属性的对象",
+      "kit": "ColProps.XS"
+    },
+    {
+      "name": "sm",
+      "type": "number | object",
+      "default": "-",
+      "table": "Col",
+      "parent": "col",
+      "desc": "`窗口宽度 ≥ 576px` 响应式栅格，可为栅格数或一个包含其他属性的对象",
+      "kit": "ColProps.SM"
+    },
+    {
+      "name": "md",
+      "type": "number | object",
+      "default": "-",
+      "table": "Col",
+      "parent": "col",
+      "desc": "`窗口宽度 ≥ 768px` 响应式栅格，可为栅格数或一个包含其他属性的对象",
+      "kit": "ColProps.MD"
+    },
+    {
+      "name": "lg",
+      "type": "number | object",
+      "default": "-",
+      "table": "Col",
+      "parent": "col",
+      "desc": "`窗口宽度 ≥ 992px` 响应式栅格，可为栅格数或一个包含其他属性的对象",
+      "kit": "ColProps.LG"
+    },
+    {
+      "name": "xl",
+      "type": "number | object",
+      "default": "-",
+      "table": "Col",
+      "parent": "col",
+      "desc": "`窗口宽度 ≥ 1200px` 响应式栅格，可为栅格数或一个包含其他属性的对象",
+      "kit": "ColProps.XL"
+    },
+    {
+      "name": "xxl",
+      "type": "number | object",
+      "default": "-",
+      "table": "Col",
+      "parent": "col",
+      "desc": "`窗口宽度 ≥ 1600px` 响应式栅格，可为栅格数或一个包含其他属性的对象",
+      "kit": "ColProps.XXL"
+    },
+    {
+      "name": "xxxl",
+      "type": "number | object",
+      "default": "-",
+      "table": "Col",
+      "parent": "col",
+      "desc": "`窗口宽度 ≥ 1920px` 响应式栅格，可为栅格数或一个包含其他属性的对象",
+      "kit": "ColProps.XXXL"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "demos": [
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "flex",
+      "file": "demo/flex.tsx",
+      "has_md": true
+    },
+    {
+      "id": "flex-align",
+      "file": "demo/flex-align.tsx",
+      "has_md": true
+    },
+    {
+      "id": "flex-order",
+      "file": "demo/flex-order.tsx",
+      "has_md": true
+    },
+    {
+      "id": "flex-stretch",
+      "file": "demo/flex-stretch.tsx",
+      "has_md": true
+    },
+    {
+      "id": "gutter",
+      "file": "demo/gutter.tsx",
+      "has_md": true
+    },
+    {
+      "id": "offset",
+      "file": "demo/offset.tsx",
+      "has_md": true
+    },
+    {
+      "id": "playground",
+      "file": "demo/playground.tsx",
+      "has_md": true
+    },
+    {
+      "id": "responsive",
+      "file": "demo/responsive.tsx",
+      "has_md": true
+    },
+    {
+      "id": "responsive-flex",
+      "file": "demo/responsive-flex.tsx",
+      "has_md": true
+    },
+    {
+      "id": "responsive-more",
+      "file": "demo/responsive-more.tsx",
+      "has_md": true
+    },
+    {
+      "id": "sort",
+      "file": "demo/sort.tsx",
+      "has_md": true
+    },
+    {
+      "id": "useBreakpoint",
+      "file": "demo/useBreakpoint.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tokens": [
+    {
+      "name": "gridColumns",
+      "type": "number",
+      "desc": "Number of grid columns",
+      "src": "GridColToken"
+    }
+  ],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "grid",
+      "assert": "布局容器，无特定 role"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "push/pull 相对位移",
+      "official": "push/pull inset 位移",
+      "kit": "未实现",
+      "why": "相对 transform 位移独立小件"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "响应式对象写法",
+      "official": "xs/sm/... 可传对象",
+      "kit": "仅数字 span",
+      "why": "对象写法+断点对象独立小件（数字断点已实现）"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/styles",
+      "official": "语义 class/行内 style",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "span(24)×offset×order×gutter×justify(6)×align(4)×wrap×theme(4)",
+    "geometry": {
+      "gridColumns": "24",
+      "colWidth": "span/24×行宽"
+    },
+    "interactionRules": "纯布局：Col 宽 span/24 + offset 前置 spacer + order 排序 + wrap；无交互",
+    "demoCoverage": "basic/gutter/offset/justify 全实现",
+    "fixtures": "gr#0 基本 / gr#1 间隔 / gr#2 偏移 / gr#3 对齐",
+    "gaps": [
+      "push/pull(DIFF-001)",
+      "响应式对象(DIFF-002)",
+      "classNames(DIFF-003)"
+    ],
+    "perf": {
+      "mount_ms": 0.08,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [
+      "flex"
+    ],
+    "kitFiles": [
+      "ui/kit/grid_props.go",
+      "ui/kit/grid_widget.go"
+    ],
+    "window": "grid",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "push/pull DIFF-001",
+      "响应式对象 DIFF-002",
+      "classNames DIFF-003"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "间隔",
+        "偏移",
+        "对齐",
+        "功能 API 表"
+      ],
+      "apiRows": 17,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "gr",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:gr#0.wrap",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "GR-b1 3列",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:gr#0.cols",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr#0.span_sum",
+                "expect": 24
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "间隔",
+        "cases": [
+          {
+            "name": "GR-g1 gutter",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:gr#1.gutter",
+                "expect": 16
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "偏移",
+        "cases": [
+          {
+            "name": "GR-o1 2列",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:gr#2.cols",
+                "expect": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "对齐",
+        "cases": [
+          {
+            "name": "GR-j1 justify",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:gr#3.justify",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

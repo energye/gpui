@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-24 Layout 闭环后）：**49 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **65 窗全绿**。F4 收官；F3 输入全线收官；F5 布局系（Flex/Space/Layout 已建）。下一项 = F5 Grid；挂账池余量 = wave 动效/href/RTL。
+> 当前态（2026-11-24 Grid 闭环后）：**50 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **66 窗全绿**。F4 收官；F3 输入全线收官；F5 布局系（Flex/Space/Layout/Grid 已建）。下一项 = F5 Splitter/Affix/Anchor/Breadcrumb/Pagination/Steps/Tabs/...；挂账池余量 = wave 动效/href/RTL。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -90,7 +90,7 @@
 | F4 | Notification | `notification_` | `examples/kit/notification/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十二个 🟩，F4 第九件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 NotificationHost（渲染角落通知卡）；复用 G2 NoticeQueueInstance 通知语义（OpenCard 消费 NotificationProps→NoticeQueueNotificationConfig）；title/description/icon/actions + 进度条 + 四角 placement；几何卡宽 384/高 88/radius=borderRadiusLG=8/图标按类型色；title/description/type/duration/placement/closable/showProgress/pauseOnHover/iconName/actions/key/onClose 全消费；Build 注册 notification 浮层计数（K4）；性能 mount 3.02ms；挂账 DIFF-001..004（静态方法 G2/thenable-destroy/classNames/动效）；详见轮次记录 |
 | F4 | Tour | `tour_` | `examples/kit/tour/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十三个 🟩，F4 收官件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Widget（Tour）；打洞遮罩 + 引导卡片（title/description/cover/指示器/上下步 OnTapAt 分区命中）；几何复用 G3 ComputeTourMaskHole/Panel（hole=target±gap(6)、radius=borderRadiusLG=8、panel 宽 520、指示点 6px、close 22）；open/current/steps(type/placement/mask/arrow/closeIcon/nextButtonProps/prevButtonProps)/gap/keyboard/disabledInteraction/indicatorsRender/actionsRender/zIndex 全消费；点击路由 G3 Next/Prev/Close/ClickHole 语义（hole 穿透 + 遮罩外关闭）；Build 注册 tour 浮层计数（K4）；性能 mount 0.09ms；挂账 DIFF-001..004（cover 图片/classNames/getPopupContainer/动效）；详见轮次记录 |
 | F5 | Layout | `layout_` | `examples/kit/layout/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十九个 🟩，F5 布局骨架） | 本批提交 | **v2 新组件（2026-11-24）**：声明式布局骨架 Layout/Header/Sider/Content/Footer；几何官方 prepareComponentToken verbatim（headerHeight=controlHeight*2=64、headerBg/siderBg=#001529、footerBg=bodyBg=colorBgLayout、triggerHeight=controlHeightLG+marginXXS*2、paddingInline=controlHeightLG*1.25=50、siderWidth=200/collapsedWidth=80）；Layout 纵向列（hasSider 横排）；Header 深色高 64；Sider 深色/浅色可折叠 + trigger 条（SiderInstance BuildSider 交互收起/reverseArrow/onCollapse）；hasSider/collapsed/collapsedWidth/collapsible/defaultCollapsed/reverseArrow/theme/width/onCollapse 全消费；性能 mount 0.12ms；挂账 DIFF-001..003（响应式 breakpoint/classNames/自定义 trigger）；详见轮次记录 |
-| F5 | Grid | `grid_` | `examples/kit/grid/` | ⬜未开 | — | — |
+| F5 | Grid | `grid_` | `examples/kit/grid/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十个 🟩，F5 栅格） | 本批提交 | **v2 新组件（2026-11-24）**：声明式栅格 GridRow/GridCol（antd Row/Col，24 栏）；Col 宽=span/24×行宽（flex 份额 + 尾部 spacer 补足），offset 前置 spacer，order 稳定排序，wrap 默认 true；justify/align 复用引擎 Flex；响应式数字断点（xs~xxxl）；align/gutter/justify/wrap/flex/offset/order/span/xs~xxxl 全消费；**收敛**：crossAlign 转换抽 flexCrossAlign 单一实现（Flex/Grid/Space 三处共用，删 crossOfGrid 死代码）；性能 mount 0.08ms；挂账 DIFF-001..003（push/pull/响应式对象写法/classNames）；详见轮次记录 |
 | F5 | Flex | `flex_` | `examples/kit/flex/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十七个 🟩，F5 布局件；引擎 justify+wrap 补齐） | 本批提交 | **v2 新组件（2026-11-24）**：声明式布局容器 Flex(props, children...)；gap 官方 token（small=paddingXS=8/medium=padding=16/large=paddingLG=24）；**引擎增量**：ui/rendering/flex.go +FlexJustify（start/center/end/space-between/around/evenly，默认 start 向后兼容）+Wrap（多行流式布局），prim +FlexLayoutJustify/NewFlexBoxJustify；vertical/orientation/wrap/justify/align/gap/gapPx/width 全消费；性能 mount 0.07ms；挂账 DIFF-001..002（component 自定义元素/flex 简写/inline）；详见轮次记录 |
 | F5 | Space | `space_` | `examples/kit/space/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十八个 🟩，F5 布局件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式间距容器 Space(props, children...)；几何官方 token（small=paddingXS=8/middle=padding=16/large=paddingLG=24）；children 间插入分隔符走 Flex 布局；size/sizePx/vertical/orientation/wrap/align/separator/split/block 全消费（block=false 收缩内容宽/true 铺满）；性能 mount 0.09ms；挂账 DIFF-001..002（classNames/styles/compact 系/direction 别名）；详见轮次记录 |
 | F5 | Splitter | `splitter_` | `examples/kit/splitter/` | ⬜未开 | — | 拖拽分栏 |
@@ -941,3 +941,15 @@
 - **无重复（结论）**：Flex/Space/Layout 的 FlexBox 拼装全走 `prim.NewFlexBoxJustify` 单一入口；引擎 `rendering.layoutWrap`（渲染驱动层，含 justify + 子对象 offset）与 `prim.WrapLayout`（纯几何计算层，输入预量 Size、无 justify、给 f0-layout 能力窗用）**职责不同不合并**。
 - **引擎增量复盘**：本轮引擎新增 `FlexJustify` 六态 + `RenderFlex.Wrap` + `layoutWrap`（默认 Start/无 wrap = 历史行为，向后兼容）；签名最小（justify 枚举 + 两个 bool/枚举字段），可被后续 Grid 等布局组件复用。
 - **回归护栏**：收敛后重跑 tree/tree-select/cascader api-audit red=0 + 指纹四主题 Δ=0（零行为漂移）+ 全量 coverage 65/65 + ui/kit/theme/rendering flex 测试全绿。
+
+### Grid v2 新组件闭环轮（2026-11-24，第五十个 🟩，F5 栅格）
+
+- **对标卡（官方 24 栏栅格）**：api 17 去重行（Row + Col）；Col 宽=span/24×行宽、offset 前置 spacer、order 稳定排序、wrap 默认 true；gridColumns=24。
+- **实现**：grid_props（GridProps 组件根 + RowProps + ColProps 消费面 + 断点宽度表 + ResolveColSpan 响应式数字断点）/grid_widget（GridRow 容器：Col span 转 flex 份额 + 尾部 spacer 补足 24 + offset 前置 spacer + order 排序 + ColProps.Flex 显式份额优先；GridCol 列）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/间隔/偏移/对齐）；fixtures 4 单源（gr#0..3）；API 表 17 行=官方逐名。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.08ms。
+- **收敛（本轮 ⑦）**：crossAlign 转换（FlexAlign→prim.CrossAlign）原在 Flex/Grid/Space 三处各写，抽 `flexCrossAlign` 单一实现三处共用，删 Grid 的 crossOfGrid 死代码；Grid 的 FlexBox 拼装走 `prim.NewFlexBoxJustify` 单一入口，无重复副本；引擎增量复盘=本轮无新引擎改动（复用已提交的 justify/wrap）。
+- **回归护栏**：收敛后 grid/flex/space/layout 四组件 headless 全绿 + 指纹四主题 Δ=0（零行为漂移）。
+- **坑与教训**：①api-audit 需主 struct `GridProps`（antd Grid 无单一 Props，是 Row+Col）——加 GridProps 组件根承载共享默认；②api-audit 1 shell（ColProps.Flex 无消费链）——补 GridRow 里 flex 份额优先消费；③kit 已有 `Row`（简单横向容器）与 antd Row 冲突——组件名用 GridRow/GridCol。
+- **未做（如实标注）**：push/pull 相对位移（DIFF-001）；响应式对象写法（DIFF-002，数字断点已实现）；classNames/styles（DIFF-003）。
+- **提交**：本提交。
