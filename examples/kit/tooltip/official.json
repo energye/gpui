@@ -1,0 +1,819 @@
+{
+  "component": "tooltip",
+  "version": "6.5.1",
+  "generated": "2026-11-24T00:52:20",
+  "source_dir": "components/tooltip",
+  "api": [
+    {
+      "name": "title",
+      "type": "ReactNode | () =\u003e ReactNode",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "提示文字"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "-",
+      "since": "5.27.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置背景颜色，使用该属性后内部文字颜色将自适应"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "since": "5.23.0",
+      "table": "API",
+      "parent": "",
+      "desc": "语义化结构 class"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "since": "5.23.0",
+      "table": "API",
+      "parent": "",
+      "desc": "语义化结构 style"
+    },
+    {
+      "name": "align",
+      "type": "object",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "请参考 [dom-align](https://github.com/yiminghe/dom-align) 进行配置"
+    },
+    {
+      "name": "arrow",
+      "type": "boolean | { pointAtCenter: boolean }",
+      "default": "true",
+      "since": "5.2.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "修改箭头的显示状态以及修改箭头是否指向目标元素中心"
+    },
+    {
+      "name": "autoAdjustOverflow",
+      "type": "boolean",
+      "default": "true",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "气泡被遮挡时自动调整位置"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "-",
+      "since": "4.3.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "背景颜色"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "since": "5.23.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.23.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "默认是否显隐"
+    },
+    {
+      "name": "destroyTooltipOnHide",
+      "type": "boolean",
+      "default": "false",
+      "deprecated": true,
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "关闭后是否销毁 dom"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.25.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "关闭后是否销毁 dom"
+    },
+    {
+      "name": "fresh",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.10.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "默认情况下，Tooltip 在关闭时会缓存内容。设置该属性后会始终保持更新"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "(triggerNode: HTMLElement) =\u003e HTMLElement",
+      "default": "() =\u003e document.body",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "浮层渲染父节点，默认渲染到 body 上"
+    },
+    {
+      "name": "mouseEnterDelay",
+      "type": "number",
+      "default": "0.1",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "鼠标移入后延时多少才显示 Tooltip，单位：秒"
+    },
+    {
+      "name": "mouseLeaveDelay",
+      "type": "number",
+      "default": "0.1",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "鼠标移出后延时多少才隐藏 Tooltip，单位：秒"
+    },
+    {
+      "name": "overlayClassName",
+      "type": "string",
+      "default": "-",
+      "deprecated": true,
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "卡片类名, 请使用 `classNames.root` 替换"
+    },
+    {
+      "name": "overlayStyle",
+      "type": "React.CSSProperties",
+      "default": "-",
+      "deprecated": true,
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "卡片样式, 请使用 `styles.root` 替换"
+    },
+    {
+      "name": "overlayInnerStyle",
+      "type": "React.CSSProperties",
+      "default": "-",
+      "deprecated": true,
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "卡片内容区域的样式对象, 请使用 `styles.container` 替换"
+    },
+    {
+      "name": "placement",
+      "type": "string",
+      "default": "`top`",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "气泡框位置，可选 `top` `left` `right` `bottom` `topLeft` `topRight` `bottomLeft` `bottomRight` `leftTop` `leftBottom` `rightTop` `rightBottom`"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "since": "5.23.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "trigger",
+      "type": "string | string\\[]",
+      "default": "`hover`",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "触发行为，可选 `hover` | `focus` | `click` | `contextMenu`，可使用数组设置多个触发行为"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.23.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "用于手动控制浮层显隐，小于 4.23.0 使用 `visible`（[为什么?](/docs/react/faq#弹层类组件为什么要统一至-open-属性)）"
+    },
+    {
+      "name": "zIndex",
+      "type": "number",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "设置 Tooltip 的 `z-index`"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) =\u003e void",
+      "default": "-",
+      "since": "4.23.0",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "显示隐藏的回调"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素 (包含箭头、内容元素)，设置绝对定位、层级、块级显示、最大宽度、可见性、变换原点和箭头背景色"
+    },
+    {
+      "name": "container",
+      "desc": "内容元素，设置最小宽度高度、内边距、颜色、文本对齐、背景色、圆角、阴影和边框样式"
+    },
+    {
+      "name": "arrow",
+      "desc": "箭头元素，设置宽高、位置、颜色和边框样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "arrow",
+      "file": "demo/arrow.tsx",
+      "has_md": true
+    },
+    {
+      "id": "arrow-point-at-center",
+      "file": "demo/arrow-point-at-center.tsx",
+      "has_md": false
+    },
+    {
+      "id": "auto-adjust-overflow",
+      "file": "demo/auto-adjust-overflow.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "colorful",
+      "file": "demo/colorful.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug",
+      "file": "demo/debug.tsx",
+      "has_md": true
+    },
+    {
+      "id": "destroy-on-close",
+      "file": "demo/destroy-on-close.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled-children",
+      "file": "demo/disabled-children.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "shift",
+      "file": "demo/shift.tsx",
+      "has_md": true
+    },
+    {
+      "id": "smooth-transition",
+      "file": "demo/smooth-transition.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "wrap-custom-component",
+      "file": "demo/wrap-custom-component.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-tooltip",
+    "tokens": [
+      {
+        "name": "maxWidth",
+        "type": "number",
+        "desc": "Max width of tooltip",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "zIndexPopup",
+        "type": "number",
+        "desc": "z-index of tooltip",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "tooltipMaxWidth",
+        "type": "number",
+        "src": "TooltipToken"
+      },
+      {
+        "name": "tooltipColor",
+        "type": "string",
+        "src": "TooltipToken"
+      },
+      {
+        "name": "tooltipBg",
+        "type": "string",
+        "src": "TooltipToken"
+      },
+      {
+        "name": "tooltipBorderRadius",
+        "type": "number",
+        "src": "TooltipToken"
+      }
+    ],
+    "token_defaults": [
+      {
+        "key": "zIndexPopup",
+        "value": "token.zIndexPopupBase + 70"
+      },
+      {
+        "key": "maxWidth",
+        "value": "250"
+      }
+    ],
+    "merged_tokens": [
+      {
+        "key": "borderRadiusOuter",
+        "value": "Math.min(token.borderRadiusOuter, 4)"
+      }
+    ],
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 1,
+        "css": [
+          {
+            "key": "arrowShadow",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tooltip",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "zIndex",
+            "value": "zIndexPopup"
+          },
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "width",
+            "value": "'max-content'"
+          },
+          {
+            "key": "maxWidth",
+            "value": "tooltipMaxWidth"
+          },
+          {
+            "key": "visibility",
+            "value": "'visible'"
+          },
+          {
+            "key": "filter",
+            "value": "dropShadowPopover"
+          },
+          {
+            "key": "[varName('arrow-background-color')]",
+            "value": "tooltipBg"
+          },
+          {
+            "key": "[`${componentCls}-container`]",
+            "value": "[sharedBodyStyle, initFadeMotion(token, true)]"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)",
+          "sharedTransformOrigin",
+          "genPresetColor(token, (colorKey, { darkColor }) =\u003e ({\n          [`\u0026${componentCls}-${colorKey}`]: {\n            [`${componentCls}-container`]: {\n              backgroundColor: darkColor,\n            },\n            [`${componentCls}-arrow`]: {\n              [varName('arrow-background-color')]: darkColor,\n            },\n          },\n        }))"
+        ]
+      },
+      {
+        "selector": ".ant-tooltip .ant-tooltip-content",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tooltip [\n          `\u0026-placement-left`,\n          `\u0026-placement-leftTop`,\n          `\u0026-placement-leftBottom`,\n          `\u0026-placement-right`,\n          `\u0026-placement-rightTop`,\n          `\u0026-placement-rightBottom`,\n        ].join(',') .ant-tooltip-inner",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "token.min(tooltipBorderRadius, MAX_VERTICAL_CONTENT_RADIUS)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tooltip [\n          `\u0026-placement-topLeft`,\n          `\u0026-placement-topRight`,\n          `\u0026-placement-bottomLeft`,\n          `\u0026-placement-bottomRight`,\n        ].join(',')",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minWidth",
+            "value": "edgeAlignMinWidth"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tooltip-hidden",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tooltip-pure",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "maxWidth",
+            "value": "'none'"
+          },
+          {
+            "key": "margin",
+            "value": "token.sizePopupArrow"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tooltip-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tooltip-unique-container",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "zIndex",
+            "value": "calc(zIndexPopup).sub(1).equal()"
+          },
+          {
+            "key": "filter",
+            "value": "dropShadowPopover"
+          }
+        ],
+        "includes": [
+          "sharedBodyStyle",
+          "sharedTransformOrigin"
+        ]
+      },
+      {
+        "selector": ".ant-tooltip-unique-container-hidden",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tooltip-unique-container-visible",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-tooltip:has(~ .ant-tooltip-unique-container) .ant-tooltip-container",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "border",
+            "value": "'none'"
+          },
+          {
+            "key": "background",
+            "value": "'transparent'"
+          }
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "name": "initFadeMotion",
+        "file": "style/index.ts",
+        "line": 5
+      },
+      {
+        "name": "initFadeMotion",
+        "file": "style/index.ts",
+        "line": 113
+      },
+      {
+        "name": "initZoomMotion",
+        "file": "style/index.ts",
+        "line": 5
+      },
+      {
+        "name": "initZoomMotion",
+        "file": "style/index.ts",
+        "line": 231
+      }
+    ],
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.tsx",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Tooltip image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Tooltip.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "should support static classNames and styles",
+          "expects": 4
+        },
+        {
+          "title": "should support function-based classNames and styles",
+          "expects": 2
+        }
+      ],
+      "expects": 6
+    },
+    {
+      "name": "__tests__/tooltip.test.tsx",
+      "describes": [
+        "Tooltip",
+        "should hide when mouse leave antd disabled component",
+        "support other placement when mouse enter",
+        "parseColor"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "check `onOpenChange` arguments",
+          "expects": 18
+        },
+        {
+          "title": "should hide when mouse leave native disabled button",
+          "expects": 13
+        },
+        {
+          "title": "should render disabled Button style properly",
+          "expects": 2
+        },
+        {
+          "title": "should works for date picker",
+          "expects": 7
+        },
+        {
+          "title": "should works for input group",
+          "expects": 7
+        },
+        {
+          "title": "should display zero",
+          "expects": 1
+        },
+        {
+          "title": "autoAdjustOverflow should be object or undefined",
+          "expects": 4
+        },
+        {
+          "title": "${name} with arrowPointAtCenter",
+          "expects": 2
+        },
+        {
+          "title": "should works for mismatch placement",
+          "expects": 1
+        },
+        {
+          "title": "should pass styles.container through to the inner component",
+          "expects": 1
+        },
+        {
+          "title": "should work with loading switch",
+          "expects": 2
+        },
+        {
+          "title": "should work with disabled Radio",
+          "expects": 2
+        },
+        {
+          "title": "should work with Fragment children",
+          "expects": 6
+        },
+        {
+          "title": "deprecated warning",
+          "expects": 1
+        },
+        {
+          "title": "not inject className when children className is not string type",
+          "expects": 2
+        },
+        {
+          "title": "support arrow props pass false to hide arrow",
+          "expects": 1
+        },
+        {
+          "title": "support arrow props by default",
+          "expects": 1
+        },
+        {
+          "title": "should apply custom styles to Tooltip",
+          "expects": 4
+        },
+        {
+          "title": "ConfigProvider support arrow props",
+          "expects": 2
+        },
+        {
+          "title": "ConfigProvider with arrow set to false, Tooltip arrow controlled by prop",
+          "expects": 3
+        },
+        {
+          "title": "should set white text for dark backgrounds",
+          "expects": 2
+        },
+        {
+          "title": "should set black text for light backgrounds",
+          "expects": 2
+        },
+        {
+          "title": "actual tooltip color rendering (default)",
+          "expects": 1
+        },
+        {
+          "title": "actual tooltip color rendering (styles)",
+          "expects": 1
+        },
+        {
+          "title": "ConfigProvider tooltip config should apply to Tooltip",
+          "expects": 2
+        }
+      ],
+      "expects": 88
+    },
+    {
+      "name": "__tests__/type.test.tsx",
+      "describes": [
+        "Tooltip.typescript"
+      ],
+      "cases": [
+        {
+          "title": "Tooltip children should accept ReactNode",
+          "expects": 2
+        },
+        {
+          "title": "Tooltip support zIndex",
+          "expects": 1
+        }
+      ],
+      "expects": 3
+    },
+    {
+      "name": "__tests__/unique.test.tsx",
+      "describes": [
+        "Tooltip.Unique"
+      ],
+      "cases": [
+        {
+          "title": "render MotionContent",
+          "expects": 2
+        }
+      ],
+      "expects": 2
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 25,
+    "demos": 16,
+    "selectors": 12,
+    "tokens": 6,
+    "test_files": 9,
+    "test_cases": 30,
+    "semantic": 3
+  },
+  "warnings": null
+}

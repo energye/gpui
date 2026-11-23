@@ -1,0 +1,1284 @@
+{
+  "specVersion": 2,
+  "component": "tour",
+  "behaviorPrefix": "TOUR",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/tour/index.zh-CN.md#api",
+      "style": "components/tour/style/index.ts",
+      "demos": [
+        "basic",
+        "gap",
+        "indicator",
+        "mask",
+        "non-modal",
+        "placement",
+        "actions-render",
+        "render-panel",
+        "style-class"
+      ],
+      "semantic": "components/tour/demo/_semantic.tsx",
+      "tests": "components/tour/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "arrow",
+      "type": "`boolean` | `{ pointAtCenter: boolean}`",
+      "default": "`true`",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "是否显示箭头，包含是否指向元素中心的配置",
+      "kit": "Props.Arrow/ArrowSet"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "closeIcon",
+      "type": "`React.ReactNode`",
+      "default": "`true`",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "自定义关闭按钮",
+      "kit": "Props.CloseIcon/CloseIconSet"
+    },
+    {
+      "name": "disabledInteraction",
+      "type": "`boolean`",
+      "default": "`false`",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "禁用高亮区域交互",
+      "kit": "Props.DisabledInteraction"
+    },
+    {
+      "name": "gap",
+      "type": "`{ offset?: number | [number, number]; radius?: number }`",
+      "default": "`{ offset?: 6 ; radius?: 2 }`",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "控制高亮区域的圆角边框和显示间距",
+      "kit": "Props.Gap/GapSet"
+    },
+    {
+      "name": "keyboard",
+      "type": "boolean",
+      "default": "true",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "是否启用键盘快捷行为",
+      "kit": "Props.Keyboard/KeyboardSet"
+    },
+    {
+      "name": "placement",
+      "type": "`center` `left` `leftTop` `leftBottom` `right` `rightTop` `rightBottom` `top` `topLeft` `topRight` `bottom` `bottomLeft` `bottomRight`",
+      "default": "`bottom`",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "引导卡片相对于目标元素的位置",
+      "kit": "Props.Placement/PlacementSet"
+    },
+    {
+      "name": "onClose",
+      "type": "`Function`",
+      "default": "-",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "关闭引导时的回调函数",
+      "kit": "Props.OnClose"
+    },
+    {
+      "name": "onFinish",
+      "type": "`Function`",
+      "default": "-",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "引导完成时的回调",
+      "kit": "Props.OnFinish"
+    },
+    {
+      "name": "mask",
+      "type": "`boolean | { style?: React.CSSProperties; color?: string; }`",
+      "default": "`true`",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "是否启用蒙层，也可传入配置改变蒙层样式和填充色",
+      "kit": "Props.Mask/MaskSet"
+    },
+    {
+      "name": "type",
+      "type": "`default` | `primary`",
+      "default": "`default`",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "类型，影响底色与文字颜色",
+      "kit": "Props.Type"
+    },
+    {
+      "name": "open",
+      "type": "`boolean`",
+      "default": "-",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "打开引导",
+      "kit": "Props.Open/OpenSet"
+    },
+    {
+      "name": "onChange",
+      "type": "`(current: number) => void`",
+      "default": "-",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "步骤改变时的回调，current 为当前的步骤",
+      "kit": "Props.OnChange"
+    },
+    {
+      "name": "current",
+      "type": "`number`",
+      "default": "-",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "当前处于哪一步",
+      "kit": "Props.Current/CurrentSet"
+    },
+    {
+      "name": "scrollIntoViewOptions",
+      "type": "`boolean | ScrollIntoViewOptions`",
+      "default": "`true`",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "是否支持当前元素滚动到视窗内，也可传入配置指定滚动视窗的相关参数",
+      "kit": "Props.ScrollIntoViewOptions"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "indicatorsRender",
+      "type": "`(current: number, total: number) => ReactNode`",
+      "default": "-",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "自定义指示器",
+      "kit": "Props.IndicatorsRender"
+    },
+    {
+      "name": "actionsRender",
+      "type": "`(originNode: ReactNode, info: { current: number, total: number }) => ReactNode`",
+      "default": "-",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "自定义操作按钮",
+      "kit": "Props.ActionsRender"
+    },
+    {
+      "name": "zIndex",
+      "type": "number",
+      "default": "1001",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "Tour 的层级",
+      "kit": "Props.ZIndex/ZIndexSet"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "`(node: HTMLElement) => HTMLElement`",
+      "default": "body",
+      "table": "Tour",
+      "parent": "tour",
+      "desc": "设置 Tour 浮层的渲染节点，默认是 body",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "target",
+      "type": "`() => HTMLElement` | `HTMLElement`",
+      "default": "-",
+      "table": "TourStep 引导步骤卡片",
+      "parent": "tourstep 引导步骤卡片",
+      "desc": "获取引导卡片指向的元素，为空时居中于屏幕",
+      "kit": "TourStepProps.Target/TargetSet"
+    },
+    {
+      "name": "cover",
+      "type": "`ReactNode`",
+      "default": "-",
+      "table": "TourStep 引导步骤卡片",
+      "parent": "tourstep 引导步骤卡片",
+      "desc": "展示的图片或者视频",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "title",
+      "type": "`ReactNode`",
+      "default": "-",
+      "table": "TourStep 引导步骤卡片",
+      "parent": "tourstep 引导步骤卡片",
+      "desc": "标题",
+      "kit": "TourStepProps.Title"
+    },
+    {
+      "name": "description",
+      "type": "`ReactNode`",
+      "default": "-",
+      "table": "TourStep 引导步骤卡片",
+      "parent": "tourstep 引导步骤卡片",
+      "desc": "主要描述部分",
+      "kit": "TourStepProps.Description"
+    },
+    {
+      "name": "nextButtonProps",
+      "type": "`{ children: ReactNode; onClick: Function }`",
+      "default": "-",
+      "table": "TourStep 引导步骤卡片",
+      "parent": "tourstep 引导步骤卡片",
+      "desc": "下一步按钮的属性",
+      "kit": "TourStepProps.NextButtonProps"
+    },
+    {
+      "name": "prevButtonProps",
+      "type": "`{ children: ReactNode; onClick: Function }`",
+      "default": "-",
+      "table": "TourStep 引导步骤卡片",
+      "parent": "tourstep 引导步骤卡片",
+      "desc": "上一步按钮的属性",
+      "kit": "TourStepProps.PrevButtonProps"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "mask",
+    "section",
+    "cover",
+    "close",
+    "header",
+    "title",
+    "description",
+    "footer",
+    "actions",
+    "indicators",
+    "indicator"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "actions-render",
+      "file": "demo/actions-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "gap",
+      "file": "demo/gap.tsx",
+      "has_md": true
+    },
+    {
+      "id": "indicator",
+      "file": "demo/indicator.tsx",
+      "has_md": true
+    },
+    {
+      "id": "mask",
+      "file": "demo/mask.tsx",
+      "has_md": true
+    },
+    {
+      "id": "non-modal",
+      "file": "demo/non-modal.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": ".ant-tour",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "zIndex",
+          "value": "zIndexPopup"
+        },
+        {
+          "key": "maxWidth",
+          "value": "'fit-content'"
+        },
+        {
+          "key": "visibility",
+          "value": "'visible'"
+        },
+        {
+          "key": "width",
+          "value": "520"
+        },
+        {
+          "key": "[varName('arrow-background-color')]",
+          "value": "colorBgElevated"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)"
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-panel",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-primary, &.ant-tour-primary",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('arrow-background-color')]",
+          "value": "colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-primary, &.ant-tour-primary .ant-tour-section",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextLightSolid"
+        },
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        },
+        {
+          "key": "textDecoration",
+          "value": "'none'"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "colorPrimary"
+        },
+        {
+          "key": "borderRadius",
+          "value": ""
+        },
+        {
+          "key": "boxShadow",
+          "value": "boxShadowTertiary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-primary, &.ant-tour-primary .ant-tour-section .ant-tour-close",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextLightSolid"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-primary, &.ant-tour-primary .ant-tour-section .ant-tour-indicators .ant-tour-indicator",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "primaryPrevBtnBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-primary, &.ant-tour-primary .ant-tour-section .ant-tour-indicators .ant-tour-indicator-active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "colorTextLightSolid"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-primary, &.ant-tour-primary .ant-tour-section .ant-tour-next-btn",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorPrimary"
+        },
+        {
+          "key": "borderColor",
+          "value": "'transparent'"
+        },
+        {
+          "key": "background",
+          "value": "colorWhite"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-primary, &.ant-tour-primary .ant-tour-section .ant-tour-next-btn:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "primaryNextBtnHoverBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-primary, &.ant-tour-primary .ant-tour-section .ant-tour-prev-btn",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextLightSolid"
+        },
+        {
+          "key": "borderColor",
+          "value": "primaryPrevBtnBg"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-primary, &.ant-tour-primary .ant-tour-section .ant-tour-prev-btn:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextLightSolid"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "primaryPrevBtnBg"
+        },
+        {
+          "key": "borderColor",
+          "value": "'transparent'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-section",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        },
+        {
+          "key": "textDecoration",
+          "value": "'none'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "tourBorderRadius"
+        },
+        {
+          "key": "boxShadow",
+          "value": "boxShadowTertiary"
+        },
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "colorBgElevated"
+        },
+        {
+          "key": "border",
+          "value": "'none'"
+        },
+        {
+          "key": "backgroundClip",
+          "value": "'padding-box'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-section .ant-tour-close",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "padding"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "padding"
+        },
+        {
+          "key": "color",
+          "value": "token.colorIcon"
+        },
+        {
+          "key": "background",
+          "value": "'none'"
+        },
+        {
+          "key": "border",
+          "value": "'none'"
+        },
+        {
+          "key": "width",
+          "value": "closeBtnSize"
+        },
+        {
+          "key": "height",
+          "value": "closeBtnSize"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusSM"
+        },
+        {
+          "key": "transition",
+          "value": "['color', 'background-color']"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-section .ant-tour-cover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "padding",
+          "value": "`${unit(token.calc(padding).add(closeBtnSize).add(paddingXS).equal())} ${unit(\n              padding,\n            )} 0`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-section .ant-tour-cover img",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-section .ant-tour-description",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`0 ${unit(padding)}`"
+        },
+        {
+          "key": "wordWrap",
+          "value": "'break-word'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-section .ant-tour-footer",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(paddingXS)} ${unit(padding)} ${unit(padding)}`"
+        },
+        {
+          "key": "textAlign",
+          "value": "'end'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "`0 0 ${unit(borderRadiusXS)} ${unit(borderRadiusXS)}`"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-section .ant-tour-footer .ant-tour-actions",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "'auto'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-section .ant-tour-footer .ant-tour-actions .ant-tour-btn",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "marginXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-section .ant-tour-footer .ant-tour-indicators",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-section .ant-tour-footer .ant-tour-indicators .ant-tour-indicator",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "indicatorWidth"
+        },
+        {
+          "key": "height",
+          "value": "indicatorHeight"
+        },
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "'50%'"
+        },
+        {
+          "key": "background",
+          "value": "colorFill"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-section .ant-tour-footer .ant-tour-indicators .ant-tour-indicator-active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-section .ant-tour-footer .ant-tour-indicators .ant-tour-indicator:not(:last-child)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineEnd",
+          "value": "indicatorHeight"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-section .ant-tour-header",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(padding)} ${unit(padding)} ${unit(paddingXS)}`"
+        },
+        {
+          "key": "width",
+          "value": "`calc(100% - ${unit(closeBtnSize)})`"
+        },
+        {
+          "key": "wordBreak",
+          "value": "'break-word'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour .ant-tour-section .ant-tour-header .ant-tour-title",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fontWeight",
+          "value": "fontWeightStrong"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour-mask .ant-tour-placeholder-animated",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transition",
+          "value": "`all ${motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour-pure",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "maxWidth",
+          "value": "'100%'"
+        },
+        {
+          "key": "position",
+          "value": "'relative'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tour.ant-tour-hidden",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": "[\n        '&-placement-left',\n        '&-placement-leftTop',\n        '&-placement-leftBottom',\n        '&-placement-right',\n        '&-placement-rightTop',\n        '&-placement-rightBottom',\n      ].join(',') .ant-tour-section",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "token.min(tourBorderRadius, MAX_VERTICAL_CONTENT_RADIUS)"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "zIndexPopup",
+      "type": "number",
+      "desc": "Tour popup z-index",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "closeBtnSize",
+      "type": "number",
+      "desc": "Close button size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "primaryPrevBtnBg",
+      "type": "string",
+      "desc": "Background color of previous button in primary type",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "primaryNextBtnHoverBg",
+      "type": "string",
+      "desc": "Hover background color of next button in primary type",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "indicatorWidth",
+      "type": "number | string",
+      "src": "TourToken"
+    },
+    {
+      "name": "indicatorHeight",
+      "type": "number | string",
+      "src": "TourToken"
+    },
+    {
+      "name": "tourBorderRadius",
+      "type": "number",
+      "src": "TourToken"
+    },
+    {
+      "name": "contentRadius",
+      "type": "number",
+      "desc": "Arrow content radius",
+      "src": "ArrowOffsetToken"
+    },
+    {
+      "name": "limitVerticalRadius",
+      "type": "number",
+      "desc": "Limit vertical radius",
+      "src": "ArrowOffsetToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.tsx",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "single",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "steps is empty",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "steps props indicatorsRender",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "button props onClick",
+      "expects": 5,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Primary",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "step support Primary",
+      "expects": 5,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "basic",
+      "expects": 5,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "panelRender should correct render when total is undefined or null",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "panelRender should correct render when title is undefined or null",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "custom step pre btn & next btn className & style",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "custom indicator",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "controlled current",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support closeIcon",
+      "expects": 21,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "first step should be primary",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "onClose current is correct",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support gap.radius",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support gap.offset",
+      "expects": 5,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "closeIcon",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support custom styles",
+      "expects": 22,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "default aria-label",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "custom aria-label",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "support custom styles as function",
+      "expects": 22,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "tour",
+      "assert": "引导根 role=dialog；Esc 关闭；焦点陷阱在卡片内"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "cover 图片/视频",
+      "official": "cover: ReactNode（img/video）",
+      "kit": "封面保留占位带",
+      "why": "桌面无网络图片节点，保留 cover 区几何"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "classNames/styles",
+      "official": "语义 class/行内 style",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "getPopupContainer",
+      "official": "DOM 容器挂载",
+      "kit": "无 DOM portal",
+      "why": "桌面无 DOM"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "动效/locale",
+      "official": "遮罩+卡片过渡动画",
+      "kit": "瞬现",
+      "why": "动效 P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "open×type×mask×placement×current×theme(4)",
+    "geometry": {
+      "width": "520",
+      "radius": "borderRadiusLG=8",
+      "hole": "target±gap(6) radius=2",
+      "indicator": "6px dot",
+      "closeBtn": "22"
+    },
+    "interactionRules": "close/prev/next/indicator 点击分区；hole 穿透（disabledInteraction=false）；遮罩外点击关闭；SetOverlayCount tour",
+    "demoCoverage": "basic/primary/non-modal/placement 全实现；gap/indicator/actions-render 覆盖于 props",
+    "fixtures": "tr#0 基本 / tr#1 主色 / tr#2 无遮罩 / tr#3 右侧放置",
+    "gaps": [
+      "cover 图片(DIFF-001)",
+      "classNames(DIFF-002)",
+      "getPopupContainer(DIFF-003)",
+      "动效(DIFF-004)"
+    ],
+    "perf": {
+      "mount_ms": 0.09,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [
+      "tour_mask"
+    ],
+    "kitFiles": [
+      "ui/kit/tour_props.go",
+      "ui/kit/tour_render.go",
+      "ui/kit/tour_state.go"
+    ],
+    "window": "tour",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "cover 图片 DIFF-001",
+      "classNames DIFF-002",
+      "getPopupContainer DIFF-003",
+      "动效 DIFF-004"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "主色",
+        "无遮罩",
+        "放置",
+        "功能 API 表"
+      ],
+      "apiRows": 26,
+      "minElements": 5
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "tr",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.step_count",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "TR-b1 几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.step_count",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.hole_w",
+                "expect": 172
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "主色",
+        "cases": [
+          {
+            "name": "TR-p1 type",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr#1.type",
+                "expect": "primary"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#1.current",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "无遮罩",
+        "cases": [
+          {
+            "name": "TR-n1 mask",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr#2.mask",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "放置",
+        "cases": [
+          {
+            "name": "TR-pl1 placement",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr#3.panel_w",
+                "expect": 520
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

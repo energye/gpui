@@ -1,0 +1,1276 @@
+{
+  "specVersion": 2,
+  "component": "menu",
+  "behaviorPrefix": "MENU",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/menu/index.zh-CN.md#api",
+      "style": "components/menu/style/index.ts",
+      "demos": [
+        "horizontal",
+        "inline",
+        "vertical",
+        "theme",
+        "switch-mode",
+        "sider-current"
+      ],
+      "semantic": "components/menu/demo/_semantic.tsx",
+      "tests": "components/menu/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "defaultOpenKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "初始展开的 SubMenu 菜单项 key 数组",
+      "kit": "MenuProps.DefaultOpenKeys"
+    },
+    {
+      "name": "defaultSelectedKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "初始选中的菜单项 key 数组",
+      "kit": "MenuProps.DefaultSelectedKeys"
+    },
+    {
+      "name": "expandIcon",
+      "type": "ReactNode | `(props: SubMenuProps & { isSubMenu: boolean }) => ReactNode`",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "自定义展开图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "forceSubMenuRender",
+      "type": "boolean",
+      "default": "false",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "在子菜单展示之前就渲染进 DOM",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "inlineCollapsed",
+      "type": "boolean",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "inline 时菜单是否收起状态",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "inlineIndent",
+      "type": "number",
+      "default": "24",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "inline 模式的菜单缩进宽度",
+      "kit": "MenuProps.InlineIndent"
+    },
+    {
+      "name": "items",
+      "type": "[ItemType\\[\\]](#itemtype)",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "菜单内容",
+      "kit": "MenuProps.Items"
+    },
+    {
+      "name": "mode",
+      "type": "`vertical` | `horizontal` | `inline`",
+      "default": "`vertical`",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "菜单类型，现在支持垂直、水平、和内嵌模式三种",
+      "kit": "MenuProps.Mode"
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "default": "false",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "是否允许多选",
+      "kit": "MenuProps.Multiple"
+    },
+    {
+      "name": "openKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "当前展开的 SubMenu 菜单项 key 数组",
+      "kit": "MenuProps.OpenKeys/OpenSet"
+    },
+    {
+      "name": "overflowedIndicator",
+      "type": "ReactNode",
+      "default": "`<EllipsisOutlined />`",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "用于自定义 Menu 水平空间不足时的省略收缩的图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "selectable",
+      "type": "boolean",
+      "default": "true",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "是否允许选中",
+      "kit": "MenuProps.Selectable/SelectableSet"
+    },
+    {
+      "name": "selectedKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "当前选中的菜单项 key 数组",
+      "kit": "MenuProps.SelectedKeys/SelectedSet"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom) , CSSProperties> | (info: { props }) => Record<[SemanticDOM](#semantic-dom) , CSSProperties>",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "subMenuCloseDelay",
+      "type": "number",
+      "default": "0.1",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "用户鼠标离开子菜单后关闭延时，单位：秒",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "subMenuOpenDelay",
+      "type": "number",
+      "default": "0",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "用户鼠标进入子菜单后开启延时，单位：秒",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "tooltip",
+      "type": "false | TooltipProps",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "配置 inline 折叠时的 MenuItem 悬浮提示，设为 `false` 可关闭",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "theme",
+      "type": "`light` | `dark`",
+      "default": "`light`",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "主题颜色",
+      "kit": "MenuProps.Theme"
+    },
+    {
+      "name": "triggerSubMenuAction",
+      "type": "`hover` | `click`",
+      "default": "`hover`",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "SubMenu 展开/关闭的触发行为",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onClick",
+      "type": "function({ key, keyPath, domEvent, itemData })",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "点击 MenuItem 调用此函数",
+      "kit": "MenuProps.OnClick"
+    },
+    {
+      "name": "onDeselect",
+      "type": "function({ key, keyPath, selectedKeys, domEvent, itemData })",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "取消选中时调用，仅在 multiple 生效",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "function(openKeys: string\\[])",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "SubMenu 展开/关闭的回调",
+      "kit": "MenuProps.OnOpenChange"
+    },
+    {
+      "name": "onSelect",
+      "type": "function({ key, keyPath, selectedKeys, domEvent, itemData })",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "被选中时调用",
+      "kit": "MenuProps.OnSelect"
+    },
+    {
+      "name": "popupRender",
+      "type": "(node: ReactElement, props: { item: SubMenuProps; keys: string[] }) => ReactElement",
+      "default": "-",
+      "table": "Menu",
+      "parent": "menu",
+      "desc": "自定义子菜单的弹出框",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "danger",
+      "type": "boolean",
+      "default": "false",
+      "table": "MenuItemType",
+      "parent": "menuitemtype",
+      "desc": "展示错误状态样式",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "MenuItemType",
+      "parent": "menuitemtype",
+      "desc": "是否禁用",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "MenuItemType",
+      "parent": "menuitemtype",
+      "desc": "额外节点",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "MenuItemType",
+      "parent": "menuitemtype",
+      "desc": "菜单图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "table": "MenuItemType",
+      "parent": "menuitemtype",
+      "desc": "item 的唯一标志",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "MenuItemType",
+      "parent": "menuitemtype",
+      "desc": "菜单项标题",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "default": "-",
+      "table": "MenuItemType",
+      "parent": "menuitemtype",
+      "desc": "设置收缩时展示的悬浮标题",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "children",
+      "type": "[ItemType\\[\\]](#itemtype)",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "子菜单的菜单项",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "是否禁用",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "菜单图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "唯一标志",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "菜单项标题",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "popupClassName",
+      "type": "string",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "子菜单样式，`mode=\"inline\"` 时无效",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "popupOffset",
+      "type": "\\[number, number]",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "子菜单偏移量，`mode=\"inline\"` 时无效",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onTitleClick",
+      "type": "function({ key, domEvent })",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "点击子菜单标题",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "theme",
+      "type": "`light` | `dark`",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "设置子菜单的主题，默认从 Menu 上继承",
+      "kit": "MenuProps.Theme"
+    },
+    {
+      "name": "popupRender",
+      "type": "(node: ReactElement, props: { item: SubMenuProps; keys: string[] }) => ReactElement",
+      "default": "-",
+      "table": "SubMenuType",
+      "parent": "submenutype",
+      "desc": "自定义当前子菜单的弹出框",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "children",
+      "type": "[MenuItemType\\[\\]](#menuitemtype)",
+      "default": "-",
+      "table": "MenuItemGroupType",
+      "parent": "menuitemgrouptype",
+      "desc": "分组的菜单项",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "MenuItemGroupType",
+      "parent": "menuitemgrouptype",
+      "desc": "分组标题",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "dashed",
+      "type": "boolean",
+      "default": "false",
+      "table": "MenuDividerType",
+      "parent": "menudividertype",
+      "desc": "是否虚线",
+      "kit": "diff:DIFF-002"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "item",
+    "submenu",
+    "divider"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "collapsed-icon-debug",
+      "file": "demo/collapsed-icon-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-popup-render",
+      "file": "demo/custom-popup-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "extra-collapsed-debug",
+      "file": "demo/extra-collapsed-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "extra-style",
+      "file": "demo/extra-style.tsx",
+      "has_md": true
+    },
+    {
+      "id": "horizontal",
+      "file": "demo/horizontal.tsx",
+      "has_md": true
+    },
+    {
+      "id": "horizontal-dark",
+      "file": "demo/horizontal-dark.tsx",
+      "has_md": true
+    },
+    {
+      "id": "inline",
+      "file": "demo/inline.tsx",
+      "has_md": true
+    },
+    {
+      "id": "inline-collapsed",
+      "file": "demo/inline-collapsed.tsx",
+      "has_md": true
+    },
+    {
+      "id": "menu-v4",
+      "file": "demo/menu-v4.tsx",
+      "has_md": true
+    },
+    {
+      "id": "sider-current",
+      "file": "demo/sider-current.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-debug",
+      "file": "demo/style-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "submenu-theme",
+      "file": "demo/submenu-theme.tsx",
+      "has_md": true
+    },
+    {
+      "id": "switch-mode",
+      "file": "demo/switch-mode.tsx",
+      "has_md": true
+    },
+    {
+      "id": "theme",
+      "file": "demo/theme.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tooltip",
+      "file": "demo/tooltip.tsx",
+      "has_md": true
+    },
+    {
+      "id": "vertical",
+      "file": "demo/vertical.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokens": [
+    {
+      "name": "dropdownWidth",
+      "type": "number | string",
+      "desc": "Width of popup menu",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "zIndexPopup",
+      "type": "number",
+      "desc": "z-index of popup menu",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorGroupTitle",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "groupTitleColor",
+      "type": "string",
+      "desc": "Color of group title text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "groupTitleLineHeight",
+      "type": "string | number",
+      "desc": "line-height of group title",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "groupTitleFontSize",
+      "type": "number",
+      "desc": "font-size of group title",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "radiusItem",
+      "type": "number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemBorderRadius",
+      "type": "number",
+      "desc": "Radius of menu item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "radiusSubMenuItem",
+      "type": "number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "subMenuItemBorderRadius",
+      "type": "number",
+      "desc": "Radius of sub-menu item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorItemText",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemColor",
+      "type": "string",
+      "desc": "Color of menu item text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorItemTextHover",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemHoverColor",
+      "type": "string",
+      "desc": "Hover color of menu item text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorItemTextHoverHorizontal",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "horizontalItemHoverColor",
+      "type": "string",
+      "desc": "Hover color of horizontal menu item text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorItemTextSelected",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemSelectedColor",
+      "type": "string",
+      "desc": "Color of selected menu item text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "subMenuItemSelectedColor",
+      "type": "string",
+      "desc": "Color of submenu title when submenu has selected item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorItemTextSelectedHorizontal",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "horizontalItemSelectedColor",
+      "type": "string",
+      "desc": "Color of selected horizontal menu item text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorItemTextDisabled",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemDisabledColor",
+      "type": "string",
+      "desc": "Color of disabled menu item text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorDangerItemText",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dangerItemColor",
+      "type": "string",
+      "desc": "Color of danger menu item text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorDangerItemTextHover",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dangerItemHoverColor",
+      "type": "string",
+      "desc": "Hover color of danger menu item text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorDangerItemTextSelected",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dangerItemSelectedColor",
+      "type": "string",
+      "desc": "Color of selected danger menu item text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorDangerItemBgActive",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dangerItemActiveBg",
+      "type": "string",
+      "desc": "Background color of danger menu item when active",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorDangerItemBgSelected",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dangerItemSelectedBg",
+      "type": "string",
+      "desc": "Background color of selected danger menu item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorItemBg",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemBg",
+      "type": "string",
+      "desc": "菜单项背景色",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorItemBgHover",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemHoverBg",
+      "type": "string",
+      "desc": "Background color of menu item when hover",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorSubItemBg",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "subMenuItemBg",
+      "type": "string",
+      "desc": "Background color of sub-menu item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorItemBgActive",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemActiveBg",
+      "type": "string",
+      "desc": "Background color of menu item when active",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorItemBgSelected",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemSelectedBg",
+      "type": "string",
+      "desc": "Background color of menu item when selected",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorItemBgSelectedHorizontal",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "horizontalItemSelectedBg",
+      "type": "string",
+      "desc": "Background color of horizontal menu item when selected",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorActiveBarWidth",
+      "type": "number | string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "activeBarWidth",
+      "type": "number | string",
+      "desc": "Width of menu item active bar",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorActiveBarHeight",
+      "type": "number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "activeBarHeight",
+      "type": "number",
+      "desc": "Height of menu item active bar",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorActiveBarBorderSize",
+      "type": "number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "activeBarBorderWidth",
+      "type": "number | string",
+      "desc": "Border width of menu item active bar",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemMarginInline",
+      "type": "number",
+      "desc": "Horizontal margin of menu item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "horizontalItemHoverBg",
+      "type": "string",
+      "desc": "Background color of horizontal menu item when hover",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "horizontalItemBorderRadius",
+      "type": "number",
+      "desc": "Border radius of horizontal menu item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemHeight",
+      "type": "number | string",
+      "desc": "Height of menu item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "collapsedWidth",
+      "type": "number | string",
+      "desc": "Width when collapsed",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "popupBg",
+      "type": "string",
+      "desc": "Background color of popup",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemMarginBlock",
+      "type": "CSSProperties['marginBlock']",
+      "desc": "margin-block of menu item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemPaddingInline",
+      "type": "CSSProperties['paddingInline']",
+      "desc": "padding-inline of menu item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "horizontalLineHeight",
+      "type": "CSSProperties['lineHeight']",
+      "desc": "LineHeight of horizontal menu item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "iconMarginInlineEnd",
+      "type": "CSSProperties['marginInlineEnd']",
+      "desc": "Spacing between icon and text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "iconSize",
+      "type": "number",
+      "desc": "Size of icon",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "collapsedIconSize",
+      "type": "number",
+      "desc": "Size of icon when collapsed",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkPopupBg",
+      "type": "string",
+      "desc": "The background color of the overlay menu in dark mode.",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkItemColor",
+      "type": "string",
+      "desc": "Color of menu item text in dark mode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkDangerItemColor",
+      "type": "string",
+      "desc": "Color of danger menu item text in dark mode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkItemBg",
+      "type": "string",
+      "desc": "Background of menu item in dark mode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkSubMenuItemBg",
+      "type": "string",
+      "desc": "Background of submenu item in dark mode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkItemSelectedColor",
+      "type": "string",
+      "desc": "Color of selected menu item in dark mode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkItemSelectedBg",
+      "type": "string",
+      "desc": "Background of active menu item in dark mode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkItemHoverBg",
+      "type": "string",
+      "desc": "Background of hovered menu item in dark mode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkGroupTitleColor",
+      "type": "string",
+      "desc": "Color of group title text in dark mode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkItemHoverColor",
+      "type": "string",
+      "desc": "Color of hovered menu item in dark mode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkItemDisabledColor",
+      "type": "string",
+      "desc": "Color of disabled menu item in dark mode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkDangerItemSelectedBg",
+      "type": "string",
+      "desc": "Background of active danger menu item in dark mode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkDangerItemHoverColor",
+      "type": "string",
+      "desc": "Background of hovered danger menu item in dark mode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkDangerItemSelectedColor",
+      "type": "string",
+      "desc": "Color of selected danger menu item in dark mode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "darkDangerItemActiveBg",
+      "type": "string",
+      "desc": "Background of active danger menu item in dark mode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemWidth",
+      "type": "number | string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "menuHorizontalHeight",
+      "type": "number | string",
+      "desc": "Height of horizontal menu",
+      "src": "MenuToken"
+    },
+    {
+      "name": "menuArrowSize",
+      "type": "number | string",
+      "desc": "Size of menu arrow",
+      "src": "MenuToken"
+    },
+    {
+      "name": "menuArrowOffset",
+      "type": "number | string",
+      "desc": "Offset of menu arrow",
+      "src": "MenuToken"
+    },
+    {
+      "name": "menuSubMenuBg",
+      "type": "string",
+      "desc": "Background color of sub-menu",
+      "src": "MenuToken"
+    },
+    {
+      "name": "darkPopupBg",
+      "type": "string",
+      "desc": "Background color of popup menu in dark mode",
+      "src": "MenuToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "menu",
+      "assert": "根角色 menu + 菜单项 menuitem 可聚焦"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "horizontal 弹出子菜单浮层",
+      "official": "水平模式子菜单浮层定位",
+      "kit": "inline/vertical 子菜单内嵌展开；horizontal 弹出挂 F4 overlay",
+      "why": "F4 overlay 精定位 P1"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "折叠/overflow",
+      "official": "inlineCollapsed/overflowedIndicator",
+      "kit": "挂账",
+      "why": "折叠 P1"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/styles",
+      "official": "语义 class",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "动效/locale",
+      "official": "展开动画",
+      "kit": "瞬现",
+      "why": "动效 P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "mode(vertical/inline/horizontal)×theme(light/dark)×selected×open×multiple×theme(4)",
+    "geometry": {
+      "rowH": "40",
+      "inlineIndent": "24",
+      "indicator": "左 3px primary 条"
+    },
+    "interactionRules": "项点击选（multiple 切换）；SubMenu 点击展开/收起；disabled 忽略",
+    "demoCoverage": "horizontal/inline/vertical/theme/switch-mode 全实现",
+    "fixtures": "mn#0 垂直 / mn#1 内嵌子菜单 / mn#2 分组 / mn#3 多选 / mn#4 暗色",
+    "gaps": [
+      "horizontal 浮层(DIFF-001)",
+      "折叠/overflow(DIFF-002)",
+      "classNames(DIFF-003)",
+      "动效(DIFF-004)"
+    ],
+    "perf": {
+      "mount_ms": 3.38,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/menu_props.go",
+      "ui/kit/menu_render.go",
+      "ui/kit/menu_state.go"
+    ],
+    "window": "menu",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "horizontal 浮层 DIFF-001",
+      "折叠/overflow DIFF-002",
+      "classNames DIFF-003",
+      "动效 DIFF-004"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "垂直菜单",
+        "内嵌子菜单",
+        "分组",
+        "多选",
+        "功能 API 表"
+      ],
+      "apiRows": 45,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "mn",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:mn#0.row_h",
+                "expect": 40
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "垂直菜单",
+        "cases": [
+          {
+            "name": "MN-v1 几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:mn#0.row_h",
+                "expect": 40
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#0.row_count",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "内嵌子菜单",
+        "cases": [
+          {
+            "name": "MN-in1 展开",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:mn#1.open_count",
+                "expect": 1,
+                "note": "默认展开子菜单"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "分组",
+        "cases": [
+          {
+            "name": "MN-g1 group",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:mn#2.row_count",
+                "expect": 5,
+                "note": "group头+2项+分隔线+1项=5"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "多选",
+        "cases": [
+          {
+            "name": "MN-m1 multiple",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:mn#3.multiple",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

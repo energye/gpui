@@ -1,0 +1,815 @@
+{
+  "component": "popover",
+  "version": "6.5.1",
+  "generated": "2026-11-24T01:06:12",
+  "source_dir": "components/popover",
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "content",
+      "type": "ReactNode | () =\u003e ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片内容"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode | () =\u003e ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片标题"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "align",
+      "type": "object",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "请参考 [dom-align](https://github.com/yiminghe/dom-align) 进行配置"
+    },
+    {
+      "name": "arrow",
+      "type": "boolean | { pointAtCenter: boolean }",
+      "default": "true",
+      "since": "5.2.0",
+      "table": "API",
+      "parent": "",
+      "desc": "修改箭头的显示状态以及修改箭头是否指向目标元素中心"
+    },
+    {
+      "name": "autoAdjustOverflow",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "气泡被遮挡时自动调整位置"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "-",
+      "since": "4.3.0",
+      "table": "API",
+      "parent": "",
+      "desc": "背景颜色"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "since": "5.23.0",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.23.0",
+      "table": "API",
+      "parent": "",
+      "desc": "默认是否显隐"
+    },
+    {
+      "name": "destroyTooltipOnHide",
+      "type": "boolean",
+      "default": "false",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "关闭后是否销毁 dom"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.25.0",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭后是否销毁 dom"
+    },
+    {
+      "name": "fresh",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.10.0",
+      "table": "API",
+      "parent": "",
+      "desc": "默认情况下，Tooltip 在关闭时会缓存内容。设置该属性后会始终保持更新"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "(triggerNode: HTMLElement) =\u003e HTMLElement",
+      "default": "() =\u003e document.body",
+      "table": "API",
+      "parent": "",
+      "desc": "浮层渲染父节点，默认渲染到 body 上"
+    },
+    {
+      "name": "mouseEnterDelay",
+      "type": "number",
+      "default": "0.1",
+      "table": "API",
+      "parent": "",
+      "desc": "鼠标移入后延时多少才显示 Tooltip，单位：秒"
+    },
+    {
+      "name": "mouseLeaveDelay",
+      "type": "number",
+      "default": "0.1",
+      "table": "API",
+      "parent": "",
+      "desc": "鼠标移出后延时多少才隐藏 Tooltip，单位：秒"
+    },
+    {
+      "name": "overlayClassName",
+      "type": "string",
+      "default": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "卡片类名, 请使用 `classNames.root` 替换"
+    },
+    {
+      "name": "overlayStyle",
+      "type": "React.CSSProperties",
+      "default": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "卡片样式, 请使用 `styles.root` 替换"
+    },
+    {
+      "name": "overlayInnerStyle",
+      "type": "React.CSSProperties",
+      "default": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "卡片内容区域的样式对象, 请使用 `styles.container` 替换"
+    },
+    {
+      "name": "placement",
+      "type": "string",
+      "default": "`top`",
+      "table": "API",
+      "parent": "",
+      "desc": "气泡框位置，可选 `top` `left` `right` `bottom` `topLeft` `topRight` `bottomLeft` `bottomRight` `leftTop` `leftBottom` `rightTop` `rightBottom`"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "since": "5.23.0",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "trigger",
+      "type": "string | string\\[]",
+      "default": "`hover`",
+      "table": "API",
+      "parent": "",
+      "desc": "触发行为，可选 `hover` | `focus` | `click` | `contextMenu`，可使用数组设置多个触发行为"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.23.0",
+      "table": "API",
+      "parent": "",
+      "desc": "用于手动控制浮层显隐，小于 4.23.0 使用 `visible`（[为什么?](/docs/react/faq#弹层类组件为什么要统一至-open-属性)）"
+    },
+    {
+      "name": "zIndex",
+      "type": "number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 Tooltip 的 `z-index`"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) =\u003e void",
+      "default": "-",
+      "since": "4.23.0",
+      "table": "API",
+      "parent": "",
+      "desc": "显示隐藏的回调"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，设置绝对定位、层级、变换原点、箭头指向和弹层容器样式"
+    },
+    {
+      "name": "container",
+      "desc": "容器元素，设置背景色、内边距、圆角、阴影、边框和内容展示样式"
+    },
+    {
+      "name": "title",
+      "desc": "标题元素，设置标题文本样式和间距"
+    },
+    {
+      "name": "content",
+      "desc": "内容元素，设置内容文本样式和布局"
+    },
+    {
+      "name": "arrow",
+      "desc": "箭头元素，设置宽高、位置、颜色和边框样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "arrow",
+      "file": "demo/arrow.tsx",
+      "has_md": true
+    },
+    {
+      "id": "arrow-point-at-center",
+      "file": "demo/arrow-point-at-center.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "control",
+      "file": "demo/control.tsx",
+      "has_md": true
+    },
+    {
+      "id": "hover-with-click",
+      "file": "demo/hover-with-click.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "shift",
+      "file": "demo/shift.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "triggerType",
+      "file": "demo/triggerType.tsx",
+      "has_md": true
+    },
+    {
+      "id": "wireframe",
+      "file": "demo/wireframe.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-popover",
+    "tokens": [
+      {
+        "name": "width",
+        "type": "number | string",
+        "desc": "Width of Popover",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "minWidth",
+        "type": "number | string",
+        "desc": "Min width of Popover",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "titleMinWidth",
+        "type": "number | string",
+        "desc": "Min width of Popover title",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "zIndexPopup",
+        "type": "number",
+        "desc": "z-index of Popover",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "innerPadding",
+        "type": "number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "titlePadding",
+        "type": "number | string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "titleMarginBottom",
+        "type": "number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "titleBorderBottom",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "innerContentPadding",
+        "type": "number | string",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "popoverBg",
+        "value": "colorBgElevated"
+      },
+      {
+        "key": "popoverColor",
+        "value": "colorText"
+      }
+    ],
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[componentCls]",
+            "value": "PresetColors.map((colorKey: keyof PresetColorType) =\u003e {\n      const lightColor = token[`${colorKey}6`];\n      return {\n        [`\u0026${componentCls}-${colorKey}`]: {\n          [varName('arrow-background-color')]: lightColor,\n          [`${componentCls}-inner`]: {\n            backgroundColor: lightColor,\n          },\n          [`${componentCls}-arrow`]: {\n            background: 'transparent',\n          },\n        },\n      };\n    })"
+          },
+          {
+            "key": "titleMinWidth",
+            "value": "177"
+          },
+          {
+            "key": "zIndexPopup",
+            "value": "zIndexPopupBase + 30"
+          },
+          {
+            "key": "innerPadding",
+            "value": "wireframe ? 0 : 12"
+          },
+          {
+            "key": "titleMarginBottom",
+            "value": "wireframe ? 0 : marginXS"
+          },
+          {
+            "key": "titlePadding",
+            "value": "wireframe"
+          },
+          {
+            "key": "arrowShadow",
+            "value": "false"
+          }
+        ],
+        "includes": [
+          "getArrowToken(token)",
+          "getArrowOffsetToken({\n      contentRadius: borderRadiusLG,\n      limitVerticalRadius: true,\n    })"
+        ]
+      },
+      {
+        "selector": ".ant-popover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "zIndex",
+            "value": "zIndexPopup"
+          },
+          {
+            "key": "fontWeight",
+            "value": "'normal'"
+          },
+          {
+            "key": "whiteSpace",
+            "value": "'normal'"
+          },
+          {
+            "key": "textAlign",
+            "value": "'start'"
+          },
+          {
+            "key": "cursor",
+            "value": "'auto'"
+          },
+          {
+            "key": "userSelect",
+            "value": "'text'"
+          },
+          {
+            "key": "filter",
+            "value": "dropShadowPopover"
+          },
+          {
+            "key": "[varName('valid-offset-x')]",
+            "value": "varRef('arrow-offset-x', 'var(--arrow-x)')"
+          },
+          {
+            "key": "transformOrigin",
+            "value": "[\n          varRef('valid-offset-x', FALL_BACK_ORIGIN),\n          `var(--arrow-y, ${FALL_BACK_ORIGIN})`,\n        ].join(' ')"
+          },
+          {
+            "key": "[varName('arrow-background-color')]",
+            "value": "colorBgElevated"
+          },
+          {
+            "key": "width",
+            "value": "'max-content'"
+          },
+          {
+            "key": "maxWidth",
+            "value": "'100vw'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-popover .ant-popover-container",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "popoverBg"
+          },
+          {
+            "key": "backgroundClip",
+            "value": "'padding-box'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "borderRadiusLG"
+          },
+          {
+            "key": "padding",
+            "value": "innerPadding"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popover .ant-popover-content",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "color",
+            "value": "popoverColor"
+          },
+          {
+            "key": "padding",
+            "value": "innerContentPadding"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popover .ant-popover-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minWidth",
+            "value": "titleMinWidth"
+          },
+          {
+            "key": "marginBottom",
+            "value": "titleMarginBottom"
+          },
+          {
+            "key": "color",
+            "value": "colorTextHeading"
+          },
+          {
+            "key": "fontWeight",
+            "value": "fontWeightStrong"
+          },
+          {
+            "key": "borderBottom",
+            "value": "titleBorderBottom"
+          },
+          {
+            "key": "padding",
+            "value": "titlePadding"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popover left",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "_skip_check_",
+            "value": "true"
+          },
+          {
+            "key": "value",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popover-${colorKey}",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[varName('arrow-background-color')]",
+            "value": "lightColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popover-${colorKey} .ant-popover-arrow",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "'transparent'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popover-${colorKey} .ant-popover-inner",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "lightColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popover-hidden",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popover-pure",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "maxWidth",
+            "value": "'none'"
+          },
+          {
+            "key": "margin",
+            "value": "token.sizePopupArrow"
+          },
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popover-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "name": "initZoomMotion",
+        "file": "style/index.ts",
+        "line": 4
+      },
+      {
+        "name": "initZoomMotion",
+        "file": "style/index.ts",
+        "line": 248
+      }
+    ],
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.tsx",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Popover image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Popover"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should show overlay when trigger is clicked",
+          "expects": 2
+        },
+        {
+          "title": "should support defaultOpen",
+          "expects": 1
+        },
+        {
+          "title": "shows content for render functions",
+          "expects": 4
+        },
+        {
+          "title": "handles empty title/content props safely",
+          "expects": 1
+        },
+        {
+          "title": "should not render popover when the title \u0026 content props is empty",
+          "expects": 1
+        },
+        {
+          "title": "props#overlay do not warn anymore",
+          "expects": 2
+        },
+        {
+          "title": "should be rendered correctly in RTL direction",
+          "expects": 1
+        },
+        {
+          "title": "should right work when content is null \u0026 title is null",
+          "expects": 1
+        },
+        {
+          "title": "should be closed by pressing ESC",
+          "expects": 2
+        },
+        {
+          "title": "should not display overlay when the content is null/undefined",
+          "expects": 1
+        },
+        {
+          "title": "should display overlay when the content is the number 0",
+          "expects": 2
+        },
+        {
+          "title": "ConfigProvider support arrow props",
+          "expects": 2
+        },
+        {
+          "title": "ConfigProvider with arrow set to false, Tooltip arrow controlled by prop",
+          "expects": 3
+        },
+        {
+          "title": "should warn when onOpenChange has more than one argument",
+          "expects": 1
+        },
+        {
+          "title": "ConfigProvider tooltip config should not leak into Popover",
+          "expects": 2
+        }
+      ],
+      "expects": 26
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Popover.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "should support static classNames and styles",
+          "expects": 4
+        },
+        {
+          "title": "should support function-based classNames and styles",
+          "expects": 4
+        }
+      ],
+      "expects": 8
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 25,
+    "demos": 13,
+    "selectors": 12,
+    "tokens": 9,
+    "test_files": 7,
+    "test_cases": 17,
+    "semantic": 5
+  },
+  "warnings": null
+}

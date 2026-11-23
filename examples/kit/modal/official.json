@@ -1,0 +1,2371 @@
+{
+  "component": "modal",
+  "version": "6.5.1",
+  "generated": "2026-11-24T01:28:23",
+  "source_dir": "components/modal",
+  "api": [
+    {
+      "name": "afterClose",
+      "type": "function",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "Modal 完全关闭后的回调"
+    },
+    {
+      "name": "cancelButtonProps",
+      "type": "[ButtonProps](/components/button-cn#api)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "cancel 按钮 props"
+    },
+    {
+      "name": "cancelText",
+      "type": "ReactNode",
+      "default": "`取消`",
+      "table": "API",
+      "parent": "",
+      "desc": "取消按钮文字"
+    },
+    {
+      "name": "centered",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "垂直居中展示 Modal"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义 Modal 组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "closable",
+      "type": "boolean | [ClosableType](#closabletype)",
+      "default": "true",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示右上角的关闭按钮"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "\u0026lt;CloseOutlined /\u003e",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义关闭图标。5.7.0：设置为 `null` 或 `false` 时隐藏关闭按钮"
+    },
+    {
+      "name": "confirmLoading",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "确定按钮 loading"
+    },
+    {
+      "name": "destroyOnClose",
+      "type": "boolean",
+      "default": "false",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "关闭时销毁 Modal 里的子元素"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.25.0",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭时销毁 Modal 里的子元素"
+    },
+    {
+      "name": "focusTriggerAfterClose",
+      "type": "boolean",
+      "default": "true",
+      "since": "4.9.0",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "对话框关闭后是否需要聚焦触发元素。请使用 `focusable.focusTriggerAfterClose` 替代"
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode | (originNode: ReactNode, extra: { OkBtn: React.FC, CancelBtn: React.FC }) =\u003e ReactNode",
+      "default": "(确定取消按钮)",
+      "since": "renderFunction: 5.9.0",
+      "table": "API",
+      "parent": "",
+      "desc": "底部内容，当不需要默认底部按钮时，可以设为 `footer={null}`"
+    },
+    {
+      "name": "forceRender",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "强制渲染 Modal"
+    },
+    {
+      "name": "focusable",
+      "type": "`{ trap?: boolean, focusTriggerAfterClose?: boolean }`",
+      "default": "-",
+      "since": "6.2.0",
+      "table": "API",
+      "parent": "",
+      "desc": "对话框内焦点管理的配置"
+    },
+    {
+      "name": "getContainer",
+      "type": "HTMLElement | () =\u003e HTMLElement | Selectors | false",
+      "default": "document.body",
+      "table": "API",
+      "parent": "",
+      "desc": "指定 Modal 挂载的节点，但依旧为全屏展示，`false` 为挂载在当前位置"
+    },
+    {
+      "name": "keyboard",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否支持键盘 esc 关闭"
+    },
+    {
+      "name": "mask",
+      "type": "boolean | `{enabled: boolean, blur: boolean, closable?: boolean}`",
+      "default": "true",
+      "since": "mask.closable: 6.3.0",
+      "table": "API",
+      "parent": "",
+      "desc": "遮罩效果"
+    },
+    {
+      "name": "maskClosable",
+      "type": "boolean",
+      "default": "true",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "点击蒙层是否允许关闭。请使用 `mask.closable` 替代。"
+    },
+    {
+      "name": "modalRender",
+      "type": "(node: ReactNode) =\u003e ReactNode",
+      "default": "-",
+      "since": "4.7.0",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义渲染对话框"
+    },
+    {
+      "name": "okButtonProps",
+      "type": "[ButtonProps](/components/button-cn#api)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "ok 按钮 props"
+    },
+    {
+      "name": "okText",
+      "type": "ReactNode",
+      "default": "`确定`",
+      "table": "API",
+      "parent": "",
+      "desc": "确认按钮文字"
+    },
+    {
+      "name": "okType",
+      "type": "string",
+      "default": "`primary`",
+      "table": "API",
+      "parent": "",
+      "desc": "确认按钮类型"
+    },
+    {
+      "name": "style",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "可用于设置浮层的样式，调整浮层位置等"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义 Modal 组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "since": "5.18.0",
+      "table": "API",
+      "parent": "",
+      "desc": "显示骨架屏"
+    },
+    {
+      "name": "scrollLock",
+      "type": "boolean",
+      "default": "true",
+      "since": "6.5.0",
+      "table": "API",
+      "parent": "",
+      "desc": "弹窗打开时是否锁定body滚动"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "标题"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "对话框是否可见"
+    },
+    {
+      "name": "width",
+      "type": "string | number | [Breakpoint](/components/grid-cn#col)",
+      "default": "520",
+      "since": "Breakpoint: 5.23.0",
+      "table": "API",
+      "parent": "",
+      "desc": "宽度"
+    },
+    {
+      "name": "wrapClassName",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "对话框外层容器的类名"
+    },
+    {
+      "name": "zIndex",
+      "type": "number",
+      "default": "1000",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 Modal 的 `z-index`"
+    },
+    {
+      "name": "onCancel",
+      "type": "function(e)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击遮罩层或右上角叉或取消按钮的回调"
+    },
+    {
+      "name": "onOk",
+      "type": "function(e)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击确定回调"
+    },
+    {
+      "name": "afterOpenChange",
+      "type": "(open: boolean) =\u003e void",
+      "default": "-",
+      "since": "5.4.0",
+      "table": "API",
+      "parent": "",
+      "desc": "打开和关闭 Modal 时动画结束后的回调"
+    },
+    {
+      "name": "afterClose",
+      "type": "function",
+      "default": "-",
+      "since": "4.9.0",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "Modal 完全关闭后的回调"
+    },
+    {
+      "name": "autoFocusButton",
+      "type": "null | `ok` | `cancel`",
+      "default": "`ok`",
+      "deprecated": true,
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "指定自动获得焦点的按钮。请使用 `focusable.autoFocusButton` 替代"
+    },
+    {
+      "name": "cancelButtonProps",
+      "type": "[ButtonProps](/components/button-cn#api)",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "cancel 按钮 props"
+    },
+    {
+      "name": "cancelText",
+      "type": "string",
+      "default": "`取消`",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "设置 Modal.confirm 取消按钮文字"
+    },
+    {
+      "name": "centered",
+      "type": "boolean",
+      "default": "false",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "垂直居中展示 Modal"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "容器类名"
+    },
+    {
+      "name": "closable",
+      "type": "boolean | [ClosableType](#closabletype)",
+      "default": "false",
+      "since": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "是否显示右上角的关闭按钮"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "undefined",
+      "since": "4.9.0",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "自定义关闭图标"
+    },
+    {
+      "name": "content",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "内容"
+    },
+    {
+      "name": "focusable.autoFocusButton",
+      "type": "null | `ok` | `cancel`",
+      "default": "`ok`",
+      "since": "6.2.0",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "指定自动获得焦点的按钮"
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode | (originNode: ReactNode, extra: { OkBtn: React.FC, CancelBtn: React.FC }) =\u003e ReactNode",
+      "default": "-",
+      "since": "renderFunction: 5.9.0",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "底部内容，当不需要默认底部按钮时，可以设为 `footer: null`"
+    },
+    {
+      "name": "getContainer",
+      "type": "HTMLElement | () =\u003e HTMLElement | Selectors | false",
+      "default": "document.body",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "指定 Modal 挂载的 HTML 节点，false 为挂载在当前 dom"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "\u0026lt;ExclamationCircleFilled /\u003e",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "自定义图标"
+    },
+    {
+      "name": "keyboard",
+      "type": "boolean",
+      "default": "true",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "是否支持键盘 esc 关闭"
+    },
+    {
+      "name": "mask",
+      "type": "boolean | `{enabled?: boolean, blur?: boolean, closable?: boolean}`",
+      "default": "true",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "遮罩效果"
+    },
+    {
+      "name": "maskClosable",
+      "type": "boolean",
+      "default": "false",
+      "since": "-",
+      "deprecated": true,
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "点击蒙层是否允许关闭。请使用 `mask.closable` 替代。"
+    },
+    {
+      "name": "scrollLock",
+      "type": "boolean",
+      "default": "true",
+      "since": "6.5.0",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "弹窗打开时是否锁定body滚动"
+    },
+    {
+      "name": "okButtonProps",
+      "type": "[ButtonProps](/components/button-cn#api)",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "ok 按钮 props"
+    },
+    {
+      "name": "okText",
+      "type": "string",
+      "default": "`确定`",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "确认按钮文字"
+    },
+    {
+      "name": "okType",
+      "type": "string",
+      "default": "`primary`",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "确认按钮类型"
+    },
+    {
+      "name": "style",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "可用于设置浮层的样式，调整浮层位置等"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "标题"
+    },
+    {
+      "name": "width",
+      "type": "string | number",
+      "default": "416",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "宽度"
+    },
+    {
+      "name": "wrapClassName",
+      "type": "string",
+      "default": "-",
+      "since": "4.18.0",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "对话框外层容器的类名"
+    },
+    {
+      "name": "zIndex",
+      "type": "number",
+      "default": "1000",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "设置 Modal 的 `z-index`"
+    },
+    {
+      "name": "onCancel",
+      "type": "function(close)",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "点击取消回调，参数为关闭函数，若返回 promise 时 resolve 为正常关闭, reject 为不关闭"
+    },
+    {
+      "name": "onOk",
+      "type": "function(close)",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "点击确定回调，参数为关闭函数，若返回 promise 时 resolve 为正常关闭, reject 为不关闭"
+    },
+    {
+      "name": "afterClose",
+      "type": "function",
+      "default": "-",
+      "since": "-",
+      "table": "ClosableType",
+      "parent": "closabletype",
+      "desc": "Modal 完全关闭后的回调"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "undefined",
+      "since": "-",
+      "table": "ClosableType",
+      "parent": "closabletype",
+      "desc": "自定义关闭图标"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "since": "-",
+      "table": "ClosableType",
+      "parent": "closabletype",
+      "desc": "关闭图标是否禁用"
+    },
+    {
+      "name": "onClose",
+      "type": "Function",
+      "default": "undefined",
+      "since": "-",
+      "table": "ClosableType",
+      "parent": "closabletype",
+      "desc": "弹窗关闭即时调用"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，包含相对定位、顶部位置、宽度、最大宽度、外边距、底部内边距等模态框容器的基础布局样式"
+    },
+    {
+      "name": "mask",
+      "desc": "遮罩层元素，包含固定定位、层级、背景色、动画过渡等遮罩层的样式"
+    },
+    {
+      "name": "container",
+      "desc": "Modal 容器元素，包含相对定位、背景色、背景裁剪、边框、圆角、阴影、指针事件、内边距等模态框主体样式"
+    },
+    {
+      "name": "wrapper",
+      "desc": "包裹层元素，一般用于动画容器，包含动画和过渡效果的样式"
+    },
+    {
+      "name": "header",
+      "desc": "头部元素，包含头部内边距、下边框等头部区域样式"
+    },
+    {
+      "name": "title",
+      "desc": "标题元素，包含外边距、颜色、字体权重、字体大小、行高、文字换行等标题文字样式"
+    },
+    {
+      "name": "body",
+      "desc": "内容元素，包含内容区域的背景色、内边距等内容展示样式"
+    },
+    {
+      "name": "footer",
+      "desc": "底部元素，包含底部的背景色、内边距、上边框、圆角等底部区域样式"
+    },
+    {
+      "name": "close",
+      "desc": "预览关闭按钮元素，设置按钮的基础样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "async",
+      "file": "demo/async.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "button-props",
+      "file": "demo/button-props.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "confirm",
+      "file": "demo/confirm.tsx",
+      "has_md": true
+    },
+    {
+      "id": "confirm-router",
+      "file": "demo/confirm-router.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-mouse-position",
+      "file": "demo/custom-mouse-position.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dark",
+      "file": "demo/dark.tsx",
+      "has_md": true
+    },
+    {
+      "id": "footer",
+      "file": "demo/footer.tsx",
+      "has_md": true
+    },
+    {
+      "id": "footer-render",
+      "file": "demo/footer-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "hooks",
+      "file": "demo/hooks.tsx",
+      "has_md": true
+    },
+    {
+      "id": "loading",
+      "file": "demo/loading.tsx",
+      "has_md": true
+    },
+    {
+      "id": "locale",
+      "file": "demo/locale.tsx",
+      "has_md": true
+    },
+    {
+      "id": "manual",
+      "file": "demo/manual.tsx",
+      "has_md": true
+    },
+    {
+      "id": "mask",
+      "file": "demo/mask.tsx",
+      "has_md": true
+    },
+    {
+      "id": "modal-render",
+      "file": "demo/modal-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nested",
+      "file": "demo/nested.tsx",
+      "has_md": true
+    },
+    {
+      "id": "position",
+      "file": "demo/position.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "static-info",
+      "file": "demo/static-info.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "width",
+      "file": "demo/width.tsx",
+      "has_md": true
+    },
+    {
+      "id": "wireframe",
+      "file": "demo/wireframe.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-modal",
+    "tokens": [
+      {
+        "name": "headerBg",
+        "type": "string",
+        "desc": "Background color of header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "titleLineHeight",
+        "type": "number | string",
+        "desc": "Line height of title",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "titleFontSize",
+        "type": "number | string",
+        "desc": "Font size of title",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "titleColor",
+        "type": "string",
+        "desc": "Font color of title",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "contentBg",
+        "type": "string",
+        "desc": "Background color of content",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "footerBg",
+        "type": "string",
+        "desc": "Background color of footer",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "contentPadding",
+        "type": "number | string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerPadding",
+        "type": "string | number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerBorderBottom",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerMarginBottom",
+        "type": "number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "bodyPadding",
+        "type": "number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "footerPadding",
+        "type": "string | number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "footerBorderTop",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "footerBorderRadius",
+        "type": "string | number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "footerMarginTop",
+        "type": "string | number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "confirmBodyPadding",
+        "type": "string | number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "confirmIconMarginInlineEnd",
+        "type": "string | number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "confirmBtnsMarginTop",
+        "type": "string | number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "modalHeaderHeight",
+        "type": "number | string",
+        "desc": "Height of modal header",
+        "src": "ModalToken"
+      },
+      {
+        "name": "modalFooterBorderColorSplit",
+        "type": "string",
+        "desc": "Border color of modal footer",
+        "src": "ModalToken"
+      },
+      {
+        "name": "modalFooterBorderStyle",
+        "type": "string",
+        "desc": "Border style of modal footer",
+        "src": "ModalToken"
+      },
+      {
+        "name": "modalFooterBorderWidth",
+        "type": "number | string",
+        "desc": "Border width of modal footer",
+        "src": "ModalToken"
+      },
+      {
+        "name": "modalCloseIconColor",
+        "type": "string",
+        "desc": "Color of modal close icon",
+        "src": "ModalToken"
+      },
+      {
+        "name": "modalCloseIconHoverColor",
+        "type": "string",
+        "desc": "Hover color of modal close icon",
+        "src": "ModalToken"
+      },
+      {
+        "name": "modalCloseBtnSize",
+        "type": "number | string",
+        "desc": "Size of modal close button",
+        "src": "ModalToken"
+      },
+      {
+        "name": "modalConfirmIconSize",
+        "type": "number | string",
+        "desc": "Size of modal confirm icon",
+        "src": "ModalToken"
+      },
+      {
+        "name": "modalTitleHeight",
+        "type": "number | string",
+        "desc": "Height of modal title",
+        "src": "ModalToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "modalHeaderHeight",
+        "value": "token"
+      }
+    ],
+    "unitless": [
+      "titleLineHeight"
+    ],
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": ".ant-modal-confirm ${token.antCls}-modal-header",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm ${token.iconCls} + .ant-modal-confirm-paragraph",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "maxWidth",
+            "value": "`calc(100% - ${unit(\n          token.calc(token.modalConfirmIconSize).add(token.marginSM).equal(),\n        )})`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm .ant-modal-confirm-body",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexWrap",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'start'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm .ant-modal-confirm-body \u003e ${token.iconCls}",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'none'"
+          },
+          {
+            "key": "fontSize",
+            "value": "modalConfirmIconSize"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "token.confirmIconMarginInlineEnd"
+          },
+          {
+            "key": "marginTop",
+            "value": "token"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm .ant-modal-confirm-body-has-title \u003e ${token.iconCls}",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginTop",
+            "value": "token"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm .ant-modal-confirm-body-no-icon .ant-modal-confirm-paragraph",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "maxWidth",
+            "value": "'100%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm .ant-modal-confirm-body-wrapper",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "clearFix()"
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm .ant-modal-confirm-btns",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "textAlign",
+            "value": "'end'"
+          },
+          {
+            "key": "marginTop",
+            "value": "token.confirmBtnsMarginTop"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm .ant-modal-confirm-btns ${token.antCls}-btn + ${token.antCls}-btn",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginBottom",
+            "value": "0"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "token.marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm .ant-modal-confirm-container",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorText"
+          },
+          {
+            "key": "fontSize",
+            "value": ""
+          },
+          {
+            "key": "lineHeight",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm .ant-modal-confirm-paragraph",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "flex",
+            "value": "'auto'"
+          },
+          {
+            "key": "rowGap",
+            "value": "token.marginXS"
+          },
+          {
+            "key": "maxWidth",
+            "value": "`calc(100% - ${unit(token.marginSM)})`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm .ant-modal-confirm-title",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorTextHeading"
+          },
+          {
+            "key": "fontWeight",
+            "value": "token.fontWeightStrong"
+          },
+          {
+            "key": "fontSize",
+            "value": "titleFontSize"
+          },
+          {
+            "key": "lineHeight",
+            "value": "titleLineHeight"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm-error .ant-modal-confirm-body \u003e ${token.iconCls}",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorError"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm-info .ant-modal-confirm-body \u003e ${token.iconCls}",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorInfo"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm-rtl",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm-success .ant-modal-confirm-body \u003e ${token.iconCls}",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorSuccess"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm-warning .ant-modal-confirm-body \u003e ${token.iconCls},\n        .ant-modal-confirm-confirm .ant-modal-confirm-body \u003e ${token.iconCls}",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorWarning"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-confirm.ant-modal .ant-modal-body",
+        "file": "confirm.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "confirmBodyPadding"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": ""
+          },
+          {
+            "key": "inset",
+            "value": "0"
+          },
+          {
+            "key": "[`${componentCls}-root`]",
+            "value": "initFadeMotion(token)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          },
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "top",
+            "value": "100"
+          },
+          {
+            "key": "width",
+            "value": "'auto'"
+          },
+          {
+            "key": "maxWidth",
+            "value": "`calc(100vw - ${unit(token.calc(token.margin).mul(2).equal())})`"
+          },
+          {
+            "key": "margin",
+            "value": "'0 auto'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-modal .ant-modal-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "token.fontSize"
+          },
+          {
+            "key": "lineHeight",
+            "value": "token.lineHeight"
+          },
+          {
+            "key": "wordWrap",
+            "value": "'break-word'"
+          },
+          {
+            "key": "padding",
+            "value": "token.bodyPadding"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal .ant-modal-body .ant-modal-body-skeleton",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "margin",
+            "value": "`${unit(token.margin)} auto`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal .ant-modal-close",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "token.calc(token.modalHeaderHeight).sub(token.modalCloseBtnSize).div(2).equal()"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "token"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal .ant-modal-container",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.contentBg"
+          },
+          {
+            "key": "backgroundClip",
+            "value": "'padding-box'"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadiusLG"
+          },
+          {
+            "key": "boxShadow",
+            "value": "token.boxShadow"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'auto'"
+          },
+          {
+            "key": "padding",
+            "value": "token.contentPadding"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal .ant-modal-footer",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "textAlign",
+            "value": "'end'"
+          },
+          {
+            "key": "background",
+            "value": "token.footerBg"
+          },
+          {
+            "key": "marginTop",
+            "value": "token.footerMarginTop"
+          },
+          {
+            "key": "padding",
+            "value": "token.footerPadding"
+          },
+          {
+            "key": "borderTop",
+            "value": "token.footerBorderTop"
+          },
+          {
+            "key": "borderRadius",
+            "value": "token.footerBorderRadius"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal .ant-modal-footer \u003e ${token.antCls}-btn + ${token.antCls}-btn",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "token.marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal .ant-modal-header",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorText"
+          },
+          {
+            "key": "background",
+            "value": "token.headerBg"
+          },
+          {
+            "key": "borderRadius",
+            "value": "`${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)} 0 0`"
+          },
+          {
+            "key": "marginBottom",
+            "value": "token.headerMarginBottom"
+          },
+          {
+            "key": "padding",
+            "value": "token.headerPadding"
+          },
+          {
+            "key": "borderBottom",
+            "value": "token.headerBorderBottom"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal .ant-modal-open",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal .ant-modal-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "0"
+          },
+          {
+            "key": "color",
+            "value": "token.titleColor"
+          },
+          {
+            "key": "fontWeight",
+            "value": "token.fontWeightStrong"
+          },
+          {
+            "key": "fontSize",
+            "value": "token.titleFontSize"
+          },
+          {
+            "key": "lineHeight",
+            "value": "token.titleLineHeight"
+          },
+          {
+            "key": "wordWrap",
+            "value": "'break-word'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-pure-panel",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "'auto'"
+          },
+          {
+            "key": "padding",
+            "value": "0"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-pure-panel .ant-modal-confirm-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginBottom",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-pure-panel .ant-modal-container,\n          .ant-modal-body,\n          .ant-modal-confirm-body-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "flex",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-root",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[componentCls]",
+            "value": "[\n        // Fallback of css variable. e.g. --modal-sm-width: var(--modal-xs-width)\n        ...Object.keys(oriGridMediaSizesMap).map((currentKey, index) =\u003e {\n          const previousKey = Object.keys(oriGridMediaSizesMap)[index - 1];\n          return previousKey\n            ? {\n                [`${cssVarPrefix}${currentKey}-width`]: `var(${cssVarPrefix}${previousKey}-width)`,\n              }\n            : null;\n        }),\n        {\n          width: `var(${cssVarPrefix}xs-width)`,\n        },\n\n        ...responsiveStyles,\n      ]"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-root .ant-modal-centered",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-root .ant-modal-centered .ant-modal",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "paddingBottom",
+            "value": "0"
+          },
+          {
+            "key": "textAlign",
+            "value": "'start'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-root .ant-modal-centered::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-block'"
+          },
+          {
+            "key": "width",
+            "value": "0"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'middle'"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-root .ant-modal-mask",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndex",
+            "value": "token.zIndexPopupBase"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "token.colorBgMask"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ],
+        "includes": [
+          "box('fixed')"
+        ]
+      },
+      {
+        "selector": ".ant-modal-root .ant-modal-mask .ant-modal-hidden",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-root .ant-modal-mask.ant-modal-mask-blur",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backdropFilter",
+            "value": "'blur(4px)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-root .ant-modal-wrap",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndex",
+            "value": "token.zIndexPopupBase"
+          },
+          {
+            "key": "overflow",
+            "value": "'auto'"
+          },
+          {
+            "key": "outline",
+            "value": "0"
+          },
+          {
+            "key": "WebkitOverflowScrolling",
+            "value": "'touch'"
+          }
+        ],
+        "includes": [
+          "box('fixed')"
+        ]
+      },
+      {
+        "selector": ".ant-modal-root .ant-modal-wrap-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          },
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-root .ant-modal-wrap-rtl .ant-modal-confirm-body",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-root .ant-modal.ant-modal-zoom-leave .ant-modal-container",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-root @media (max-width: ${token.screenSMMax}px) .ant-modal",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "maxWidth",
+            "value": "'calc(100vw - 16px)'"
+          },
+          {
+            "key": "margin",
+            "value": "`${unit(token.marginXS)} auto`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal-root @media (max-width: ${token.screenSMMax}px) .ant-modal-centered .ant-modal",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-modal:focus-visible",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "token.borderRadiusLG"
+          }
+        ],
+        "includes": [
+          "genFocusOutline(token)"
+        ]
+      },
+      {
+        "selector": ".ant-modal-root .ant-modal.ant-modal-zoom-enter, .ant-modal.ant-modal-zoom-appear",
+        "file": "index.ts",
+        "line": 3,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'none'"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          },
+          {
+            "key": "animationDuration",
+            "value": "token.motionDurationSlow"
+          },
+          {
+            "key": "userSelect",
+            "value": "'none'"
+          }
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "name": "initFadeMotion",
+        "file": "style/index.ts",
+        "line": 7
+      },
+      {
+        "name": "initFadeMotion",
+        "file": "style/index.ts",
+        "line": 183
+      },
+      {
+        "name": "initZoomMotion",
+        "file": "style/index.ts",
+        "line": 7
+      },
+      {
+        "name": "initZoomMotion",
+        "file": "style/index.ts",
+        "line": 503
+      },
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 6
+      },
+      {
+        "name": "genFocusStyle",
+        "file": "style/index.ts",
+        "line": 315
+      }
+    ],
+    "files": [
+      "confirm.ts",
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/Modal.test.tsx",
+      "describes": [
+        "Modal",
+        "closable onClose and afterClose ",
+        "Modal mask blur className"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "support closeIcon",
+          "expects": 1
+        },
+        {
+          "title": "support hide close button when setting closeIcon to null or false",
+          "expects": 2
+        },
+        {
+          "title": "support disable close button when setting disable to true",
+          "expects": 1
+        },
+        {
+          "title": "render correctly",
+          "expects": 1
+        },
+        {
+          "title": "render without footer",
+          "expects": 1
+        },
+        {
+          "title": "onCancel should be called",
+          "expects": 1
+        },
+        {
+          "title": "onCancel should be called when pressing ESC",
+          "expects": 1
+        },
+        {
+          "title": "onOk should be called",
+          "expects": 1
+        },
+        {
+          "title": "danger type",
+          "expects": 1
+        },
+        {
+          "title": "mouse position",
+          "expects": 1
+        },
+        {
+          "title": "custom mouse position",
+          "expects": 1
+        },
+        {
+          "title": "should not render footer if null",
+          "expects": 1
+        },
+        {
+          "title": "should render custom footer",
+          "expects": 1
+        },
+        {
+          "title": "should custom footer function second param work",
+          "expects": 3
+        },
+        {
+          "title": "should custom footer function work",
+          "expects": 1
+        },
+        {
+          "title": "Both ways should be rendered normally on the page",
+          "expects": 2
+        },
+        {
+          "title": "responsive width",
+          "expects": 1
+        },
+        {
+          "title": "responsive width should support number",
+          "expects": 1
+        },
+        {
+          "title": "should support centered prop",
+          "expects": 1
+        },
+        {
+          "title": "should support centered global config",
+          "expects": 1
+        },
+        {
+          "title": "should prefer centered prop over centered global config",
+          "expects": 1
+        },
+        {
+          "title": "should support cancelButtonProps global config",
+          "expects": 1
+        },
+        {
+          "title": "should prefer cancelButtonProps prop over cancelButtonProps global config",
+          "expects": 1
+        },
+        {
+          "title": "should support okButtonProps global config",
+          "expects": 1
+        },
+        {
+          "title": "should prefer okButtonProps prop over okButtonProps global config",
+          "expects": 1
+        },
+        {
+          "title": "should not close when mask.closable is false from context",
+          "expects": 1
+        },
+        {
+          "title": "should support maskClosable prop over mask.closable global config",
+          "expects": 1
+        },
+        {
+          "title": "should not close modal when confirmLoading is loading",
+          "expects": 4
+        },
+        {
+          "title": "closable have aria",
+          "expects": 1
+        },
+        {
+          "title": "closable.onClose and afterClose",
+          "expects": 3
+        },
+        {
+          "title": "modalMask = %s configMask = %s ,mask blur = %s",
+          "each": true,
+          "expects": 4
+        },
+        {
+          "title": "focusable default config should pass to classNames",
+          "expects": 1
+        },
+        {
+          "title": "should support focusable global config",
+          "expects": 1
+        },
+        {
+          "title": "should prefer focusable prop over global config",
+          "expects": 1
+        },
+        {
+          "title": "should warning when using deprecated autoFocusButton",
+          "expects": 1
+        },
+        {
+          "title": "should warning when using deprecated focusTriggerAfterClose",
+          "expects": 1
+        },
+        {
+          "title": "should not lock body scroll when scrollLock is false",
+          "expects": 1
+        },
+        {
+          "title": "should lock body scroll by default",
+          "expects": 1
+        }
+      ],
+      "expects": 50
+    },
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/confirm.test.tsx",
+      "describes": [
+        "Modal.confirm triggers callbacks correctly",
+        "should close modals when click confirm button",
+        "should not close modals when click confirm button when onOk has argument",
+        "could be update by new config",
+        "could be update by call function",
+        "could be destroy",
+        "the callback close should be a method when onCancel has a close parameter",
+        "footer"
+      ],
+      "cases": [
+        {
+          "title": "should not render title when title not defined",
+          "expects": 1
+        },
+        {
+          "title": "trigger onCancel once when click on cancel button",
+          "expects": 2
+        },
+        {
+          "title": "trigger onOk once when click on ok button",
+          "expects": 2
+        },
+        {
+          "title": "should allow Modal.confirm without onCancel been set",
+          "expects": 1
+        },
+        {
+          "title": "should allow Modal.confirm without onOk been set",
+          "expects": 1
+        },
+        {
+          "title": "should close confirm modal when press ESC",
+          "expects": 3
+        },
+        {
+          "title": "should not fire twice onOk when button is pressed twice",
+          "expects": 1
+        },
+        {
+          "title": "should not hide confirm when onOk return Promise.resolve",
+          "expects": 1
+        },
+        {
+          "title": "should emit error when onOk return Promise.reject",
+          "expects": 1
+        },
+        {
+          "title": "shows animation when close",
+          "expects": 2
+        },
+        {
+          "title": "ok only",
+          "expects": 2
+        },
+        {
+          "title": "allows extra props on buttons",
+          "expects": 5
+        },
+        {
+          "title": "should close confirm modal when click cancel button",
+          "expects": 3
+        },
+        {
+          "title": "should close confirm modal when click close button",
+          "expects": 23
+        },
+        {
+          "title": "could be Modal.destroyAll",
+          "expects": 2
+        },
+        {
+          "title": "prefixCls",
+          "expects": 5
+        },
+        {
+          "title": "should be Modal.confirm without mask",
+          "expects": 1
+        },
+        {
+          "title": "destroyFns should reduce when instance.destroy",
+          "expects": 2
+        },
+        {
+          "title": "should warning when pass a string as icon props",
+          "expects": 2
+        },
+        {
+          "title": "icon can be null to hide icon",
+          "expects": 2
+        },
+        {
+          "title": "ok button should trigger onOk once when click it many times quickly",
+          "expects": 1
+        },
+        {
+          "title": "ok button should trigger onOk multiple times when onOk has close argument",
+          "expects": 1
+        },
+        {
+          "title": "should be able to global config rootPrefixCls",
+          "expects": 4
+        },
+        {
+          "title": "should be able to config rootPrefixCls",
+          "expects": 9
+        },
+        {
+          "title": "trigger afterClose once when click on cancel button",
+          "expects": 2
+        },
+        {
+          "title": "trigger afterClose once when click on ok button",
+          "expects": 2
+        },
+        {
+          "title": "bodyStyle",
+          "expects": 3
+        },
+        {
+          "title": "styles",
+          "expects": 2
+        },
+        {
+          "title": "styles function should apply body semantic config to confirm content",
+          "expects": 2
+        },
+        {
+          "title": "should apply body semantic config to confirm content in App.useApp modal method",
+          "expects": 5
+        },
+        {
+          "title": "should resolve confirm content body semantics with merged Modal props",
+          "expects": 4
+        },
+        {
+          "title": "click the close icon to trigger ${type} onCancel",
+          "expects": 3
+        },
+        {
+          "title": "press ESC to trigger ${type} onCancel",
+          "expects": 3
+        },
+        {
+          "title": "click the mask to trigger ${type} onCancel",
+          "expects": 4
+        },
+        {
+          "title": "confirm modal click Cancel button close callback is a function",
+          "expects": 1
+        },
+        {
+          "title": "close can close modal when onCancel has a close parameter",
+          "expects": 2
+        },
+        {
+          "title": "Update should closable",
+          "expects": 2
+        },
+        {
+          "title": "null of Footer",
+          "expects": 1
+        },
+        {
+          "title": "Update Footer",
+          "expects": 1
+        },
+        {
+          "title": "${type} should not render the footer in the default",
+          "expects": 1
+        },
+        {
+          "title": "confirm should render the footer when footer is set",
+          "expects": 1
+        },
+        {
+          "title": "warning getContainer be false",
+          "expects": 1
+        },
+        {
+          "title": "Should custom footer function work width confirm",
+          "expects": 1
+        },
+        {
+          "title": "should be able to config holderRender",
+          "expects": 4
+        },
+        {
+          "title": "should be able to config holderRender config rtl",
+          "expects": 3
+        },
+        {
+          "title": "should be able to config holderRender and static config",
+          "expects": 6
+        },
+        {
+          "title": "should be able to config holderRender antd locale",
+          "expects": 1
+        },
+        {
+          "title": "onCancel and onOk return any results and should be closed",
+          "expects": 3
+        },
+        {
+          "title": "focusable.autoFocusButton should working",
+          "expects": 1
+        },
+        {
+          "title": "should support focusable global config in App.useApp modal.confirm",
+          "expects": 1
+        },
+        {
+          "title": "should prefer focusable prop over global config in App.useApp modal.confirm",
+          "expects": 1
+        },
+        {
+          "title": "should support cancelButtonProps global config",
+          "expects": 1
+        },
+        {
+          "title": "should prefer cancelButtonProps prop over cancelButtonProps global config",
+          "expects": 1
+        },
+        {
+          "title": "should support okButtonProps global config",
+          "expects": 1
+        },
+        {
+          "title": "should prefer okButtonProps prop over okButtonProps global config",
+          "expects": 1
+        },
+        {
+          "title": "should be able to config info icon",
+          "expects": 1
+        },
+        {
+          "title": "should be able to config success icon",
+          "expects": 1
+        },
+        {
+          "title": "should be able to config error icon",
+          "expects": 1
+        },
+        {
+          "title": "should be able to config warning icon",
+          "expects": 1
+        }
+      ],
+      "expects": 146
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.tsx",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/hook.test.tsx",
+      "describes": [
+        "Modal.hook",
+        "support await"
+      ],
+      "cases": [
+        {
+          "title": "hooks support context",
+          "expects": 6
+        },
+        {
+          "title": "destroyAll works with contextHolder",
+          "expects": 2
+        },
+        {
+          "title": "context support config direction",
+          "expects": 1
+        },
+        {
+          "title": "hooks modal should trigger onCancel",
+          "expects": 2
+        },
+        {
+          "title": "hooks modal should trigger onCancel with mask.closable",
+          "expects": 2
+        },
+        {
+          "title": "update before render",
+          "expects": 2
+        },
+        {
+          "title": "support update config",
+          "expects": 2
+        },
+        {
+          "title": "destroy before render",
+          "expects": 1
+        },
+        {
+          "title": "the callback close should be a method when onCancel has a close parameter",
+          "expects": 12
+        },
+        {
+          "title": "not block origin ConfigProvider config",
+          "expects": 1
+        },
+        {
+          "title": "it should call forwarded afterClose",
+          "expects": 1
+        },
+        {
+          "title": "it should call afterClose in closable",
+          "expects": 2
+        },
+        {
+          "title": "it should call onClose in closable",
+          "expects": 1
+        },
+        {
+          "title": "should be applied correctly locale",
+          "expects": 2
+        },
+        {
+          "title": "click",
+          "expects": 2
+        },
+        {
+          "title": "esc",
+          "expects": 1
+        }
+      ],
+      "expects": 40
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Modal image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Modal.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "should apply custom styles to Modal",
+          "expects": 16
+        },
+        {
+          "title": "Modal should apply dynamic classNames and styles from props function",
+          "expects": 4
+        }
+      ],
+      "expects": 20
+    },
+    {
+      "name": "__tests__/static-warning.test.tsx",
+      "describes": [
+        "Modal.confirm warning"
+      ],
+      "cases": [
+        {
+          "title": "no warning",
+          "expects": 2
+        },
+        {
+          "title": "warning if use theme",
+          "expects": 2
+        }
+      ],
+      "expects": 4
+    },
+    {
+      "name": "__tests__/type.test.tsx",
+      "describes": [
+        "Modal.typescript"
+      ],
+      "cases": [
+        {
+          "title": "Modal.okType",
+          "expects": 1
+        },
+        {
+          "title": "Modal.styles",
+          "expects": 1
+        }
+      ],
+      "expects": 2
+    }
+  ],
+  "locale": {
+    "uses": true,
+    "files": [
+      "ConfirmDialog.tsx",
+      "shared.tsx"
+    ]
+  },
+  "counts": {
+    "api": 65,
+    "demos": 24,
+    "selectors": 47,
+    "tokens": 27,
+    "test_files": 11,
+    "test_cases": 119,
+    "semantic": 9
+  },
+  "warnings": null
+}

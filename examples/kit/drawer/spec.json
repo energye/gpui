@@ -1,0 +1,752 @@
+{
+  "specVersion": 2,
+  "component": "drawer",
+  "behaviorPrefix": "DRAWER",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/drawer/index.zh-CN.md#api",
+      "style": "components/drawer/style/index.ts",
+      "demos": [
+        "basic-right",
+        "placement",
+        "mask",
+        "no-mask",
+        "extra",
+        "loading"
+      ],
+      "semantic": "components/drawer/demo/_semantic.tsx",
+      "tests": "components/drawer/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "afterOpenChange",
+      "type": "function(open)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "切换抽屉时动画结束后的回调",
+      "kit": "DrawerProps.AfterOpenChange"
+    },
+    {
+      "name": "bodyStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉内容区域样式，请使用 `styles.body` 替代",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "Drawer 容器外层 className 设置，如果需要设置最外层，请使用 rootClassName",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义 Drawer 组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "closable",
+      "type": "boolean | { closeIcon?: React.ReactNode; disabled?: boolean; placement?: 'start' | 'end' }",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示关闭按钮。可通过 `placement` 配置其位置",
+      "kit": "DrawerProps.Closable/ClosableSet"
+    },
+    {
+      "name": "contentWrapperStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉包裹层样式，请使用 `styles.wrapper` 替代",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "destroyOnClose",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭时销毁 Drawer 里的子元素",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "destroyInactivePanel",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭时销毁 Drawer 里的子元素，请使用 `destroyOnHidden` 替代",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭时销毁 Drawer 里的子元素",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "drawerStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉面板样式，请使用 `styles.section` 替代",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉右上角的操作区域",
+      "kit": "DrawerProps.Extra"
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉的页脚",
+      "kit": "DrawerProps.Footer"
+    },
+    {
+      "name": "footerStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉底部样式，请使用 `styles.footer` 替代",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "forceRender",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "预渲染 Drawer 内元素",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "focusable",
+      "type": "`{ trap?: boolean, focusTriggerAfterClose?: boolean }`",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉内焦点管理的配置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "getContainer",
+      "type": "HTMLElement | () => HTMLElement | Selectors | false",
+      "default": "body",
+      "table": "API",
+      "parent": "",
+      "desc": "指定 Drawer 挂载的节点，**并在容器内展现**，`false` 为挂载在当前位置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "headerStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉头部的样式，请使用 `styles.header` 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "height",
+      "type": "string | number",
+      "default": "378",
+      "table": "API",
+      "parent": "",
+      "desc": "高度，在 `placement` 为 `top` 或 `bottom` 时使用，请使用 `size` 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "keyboard",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否支持键盘 esc 关闭",
+      "kit": "DrawerProps.Keyboard/KeyboardSet"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "显示骨架屏",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "mask",
+      "type": "boolean | `{ enabled?: boolean, blur?: boolean, closable?: boolean }`",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "遮罩效果",
+      "kit": "DrawerProps.Mask/MaskSet"
+    },
+    {
+      "name": "maskClosable",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "点击蒙层是否允许关闭",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "maskStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉遮罩样式，请使用 `styles.mask` 替代",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "maxSize",
+      "type": "number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "可拖拽的最大尺寸（宽度或高度，取决于 `placement`）",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "Drawer 是否可见",
+      "kit": "DrawerProps.Open/OpenSet"
+    },
+    {
+      "name": "placement",
+      "type": "`top` | `right` | `bottom` | `left`",
+      "default": "`right`",
+      "table": "API",
+      "parent": "",
+      "desc": "抽屉的方向",
+      "kit": "DrawerProps.Placement"
+    },
+    {
+      "name": "push",
+      "type": "boolean | { distance: string | number }",
+      "default": "{ distance: 180 }",
+      "table": "API",
+      "parent": "",
+      "desc": "用于设置多层 Drawer 的推动行为",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "resizable",
+      "type": "boolean | [ResizableConfig](#resizableconfig)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "是否启用拖拽改变尺寸",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "rootStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "可用于设置 Drawer 最外层容器的样式，和 `style` 的区别是作用节点包括 `mask`",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "size",
+      "type": "'default' | 'large' | number | string",
+      "default": "'default'",
+      "table": "API",
+      "parent": "",
+      "desc": "预设抽屉宽度（或高度），default `378px` 和 large `736px`，或自定义数字",
+      "kit": "DrawerProps.Size/SizeSet"
+    },
+    {
+      "name": "style",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "Drawer 面板的样式，如需仅配置 body 部分，请使用 `styles.body`",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义 Drawer 组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "标题",
+      "kit": "DrawerProps.Title"
+    },
+    {
+      "name": "width",
+      "type": "string | number",
+      "default": "378",
+      "table": "API",
+      "parent": "",
+      "desc": "宽度，请使用 `size` 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "zIndex",
+      "type": "number",
+      "default": "1000",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 Drawer 的 `z-index`",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onClose",
+      "type": "function(e)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击遮罩层或左上角叉或取消按钮的回调",
+      "kit": "DrawerProps.OnClose"
+    },
+    {
+      "name": "drawerRender",
+      "type": "(node: ReactNode) => ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义渲染抽屉",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onResizeStart",
+      "type": "() => void",
+      "default": "-",
+      "table": "ResizableConfig",
+      "parent": "resizableconfig",
+      "desc": "开始拖拽调整大小时的回调",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onResize",
+      "type": "(size: number) => void",
+      "default": "-",
+      "table": "ResizableConfig",
+      "parent": "resizableconfig",
+      "desc": "拖拽调整大小时的回调",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onResizeEnd",
+      "type": "() => void",
+      "default": "-",
+      "table": "ResizableConfig",
+      "parent": "resizableconfig",
+      "desc": "结束拖拽调整大小时的回调",
+      "kit": "diff:DIFF-002"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "mask",
+    "content",
+    "header",
+    "footer"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic-right",
+      "file": "demo/basic-right.tsx",
+      "has_md": true
+    },
+    {
+      "id": "closable-placement",
+      "file": "demo/closable-placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "config-provider",
+      "file": "demo/config-provider.tsx",
+      "has_md": true
+    },
+    {
+      "id": "extra",
+      "file": "demo/extra.tsx",
+      "has_md": true
+    },
+    {
+      "id": "form-in-drawer",
+      "file": "demo/form-in-drawer.tsx",
+      "has_md": true
+    },
+    {
+      "id": "loading",
+      "file": "demo/loading.tsx",
+      "has_md": true
+    },
+    {
+      "id": "mask",
+      "file": "demo/mask.tsx",
+      "has_md": true
+    },
+    {
+      "id": "multi-level-drawer",
+      "file": "demo/multi-level-drawer.tsx",
+      "has_md": true
+    },
+    {
+      "id": "no-mask",
+      "file": "demo/no-mask.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-in-current",
+      "file": "demo/render-in-current.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "resizable",
+      "file": "demo/resizable.tsx",
+      "has_md": true
+    },
+    {
+      "id": "scroll-debug",
+      "file": "demo/scroll-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "user-profile",
+      "file": "demo/user-profile.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokens": [
+    {
+      "name": "zIndexPopup",
+      "type": "number",
+      "desc": "zIndex",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "draggerSize",
+      "type": "number",
+      "desc": "drawer token",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "footerPaddingBlock",
+      "type": "number",
+      "desc": "drawer token",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "footerPaddingInline",
+      "type": "number",
+      "desc": "drawer token",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "drawer",
+      "assert": "根角色 dialog + title 关联；Esc 关闭"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "多级抽屉/resizable",
+      "official": "nested/resizable 拖拽",
+      "kit": "挂账",
+      "why": "多级/拖拽 P1"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "web 专属/portal",
+      "official": "getContainer/focusable",
+      "kit": "无 DOM portal",
+      "why": "桌面无 DOM"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/styles",
+      "official": "语义 class",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "动效/locale",
+      "official": "滑入滑出",
+      "kit": "瞬现",
+      "why": "动效 P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "placement(right/left/top/bottom)×mask×closable×size×theme(4)",
+    "geometry": {
+      "defaultSize": "378",
+      "footerPadBlock": "paddingXS",
+      "footerPadInline": "padding",
+      "draggerSize": "4",
+      "mask": "colorBgMask"
+    },
+    "interactionRules": "mask 点击关闭；closable 图标；Esc（keyboard）；SetOverlayCount drawer",
+    "demoCoverage": "basic-right/placement/mask/no-mask/extra 全实现",
+    "fixtures": "dw#0 右侧 / dw#1 左侧 / dw#2 顶部 / dw#3 无遮罩 / dw#4 带 extra",
+    "gaps": [
+      "多级/拖拽(DIFF-001)",
+      "web 专属(DIFF-002)",
+      "classNames(DIFF-003)",
+      "动效(DIFF-004)"
+    ],
+    "perf": {
+      "mount_ms": 2.69,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [
+      "modal_host"
+    ],
+    "kitFiles": [
+      "ui/kit/drawer_props.go",
+      "ui/kit/drawer_render.go",
+      "ui/kit/drawer_state.go"
+    ],
+    "window": "drawer",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "多级/拖拽 DIFF-001",
+      "web 专属 DIFF-002",
+      "classNames DIFF-003",
+      "动效 DIFF-004"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "右侧",
+        "左侧",
+        "顶部",
+        "无遮罩",
+        "功能 API 表"
+      ],
+      "apiRows": 40,
+      "minElements": 5
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "dw",
+                "min": 5
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.size",
+                "expect": 378
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "右侧",
+        "cases": [
+          {
+            "name": "DW-r1 几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.size",
+                "expect": 378
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.panel_w",
+                "expect": 378
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "左侧",
+        "cases": [
+          {
+            "name": "DW-l1 placement",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dw#1.placement",
+                "expect": "left"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "顶部",
+        "cases": [
+          {
+            "name": "DW-t1 placement",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dw#2.placement",
+                "expect": "top"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "无遮罩",
+        "cases": [
+          {
+            "name": "DW-nm1 mask",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dw#3.mask",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

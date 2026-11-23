@@ -1,0 +1,643 @@
+{
+  "specVersion": 2,
+  "component": "popconfirm",
+  "behaviorPrefix": "POPCONFIRM",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/popconfirm/index.zh-CN.md#api",
+      "style": "components/popconfirm/style/index.ts",
+      "demos": [
+        "basic",
+        "placement",
+        "locale",
+        "icon",
+        "dynamic-trigger",
+        "wireframe"
+      ],
+      "semantic": "components/popconfirm/demo/_semantic.tsx",
+      "tests": "components/popconfirm/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "cancelButtonProps",
+      "type": "[ButtonProps](/components/button-cn#api)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "cancel 按钮 props",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "cancelText",
+      "type": "string",
+      "default": "`取消`",
+      "table": "API",
+      "parent": "",
+      "desc": "取消按钮文字",
+      "kit": "PopconfirmProps.CancelText"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "阻止点击 Popconfirm 子元素时弹出确认框",
+      "kit": "PopconfirmProps.Disabled"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "&lt;ExclamationCircleFilled />",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义弹出气泡 Icon 图标",
+      "kit": "PopconfirmProps.Icon"
+    },
+    {
+      "name": "okButtonProps",
+      "type": "[ButtonProps](/components/button-cn#api)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "ok 按钮 props",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "okText",
+      "type": "string",
+      "default": "`确定`",
+      "table": "API",
+      "parent": "",
+      "desc": "确认按钮文字",
+      "kit": "PopconfirmProps.OkText"
+    },
+    {
+      "name": "okType",
+      "type": "string",
+      "default": "`primary`",
+      "table": "API",
+      "parent": "",
+      "desc": "确认按钮类型",
+      "kit": "PopconfirmProps.OkType"
+    },
+    {
+      "name": "showCancel",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示取消按钮",
+      "kit": "PopconfirmProps.ShowCancel/ShowCancelSet"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode | () => ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "确认框标题",
+      "kit": "PopconfirmProps.Title"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode | () => ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "确认内容的详细描述",
+      "kit": "PopconfirmProps.Description"
+    },
+    {
+      "name": "onCancel",
+      "type": "function(e)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击取消的回调",
+      "kit": "PopconfirmProps.OnCancel"
+    },
+    {
+      "name": "onConfirm",
+      "type": "function(e)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击确认的回调",
+      "kit": "PopconfirmProps.OnConfirm"
+    },
+    {
+      "name": "onPopupClick",
+      "type": "function(e)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "弹出气泡点击事件",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "align",
+      "type": "object",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "请参考 [dom-align](https://github.com/yiminghe/dom-align) 进行配置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "arrow",
+      "type": "boolean | { pointAtCenter: boolean }",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "修改箭头的显示状态以及修改箭头是否指向目标元素中心",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "autoAdjustOverflow",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "气泡被遮挡时自动调整位置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "背景颜色",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "默认是否显隐",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "destroyTooltipOnHide",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭后是否销毁 dom",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭后是否销毁 dom",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "fresh",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "默认情况下，Tooltip 在关闭时会缓存内容。设置该属性后会始终保持更新",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "(triggerNode: HTMLElement) => HTMLElement",
+      "default": "() => document.body",
+      "table": "API",
+      "parent": "",
+      "desc": "浮层渲染父节点，默认渲染到 body 上",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "mouseEnterDelay",
+      "type": "number",
+      "default": "0.1",
+      "table": "API",
+      "parent": "",
+      "desc": "鼠标移入后延时多少才显示 Tooltip，单位：秒",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "mouseLeaveDelay",
+      "type": "number",
+      "default": "0.1",
+      "table": "API",
+      "parent": "",
+      "desc": "鼠标移出后延时多少才隐藏 Tooltip，单位：秒",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "overlayClassName",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片类名, 请使用 `classNames.root` 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "overlayStyle",
+      "type": "React.CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片样式, 请使用 `styles.root` 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "overlayInnerStyle",
+      "type": "React.CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片内容区域的样式对象, 请使用 `styles.container` 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "placement",
+      "type": "string",
+      "default": "`top`",
+      "table": "API",
+      "parent": "",
+      "desc": "气泡框位置，可选 `top` `left` `right` `bottom` `topLeft` `topRight` `bottomLeft` `bottomRight` `leftTop` `leftBottom` `rightTop` `rightBottom`",
+      "kit": "PopconfirmProps.Placement"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "trigger",
+      "type": "string | string\\[]",
+      "default": "`hover`",
+      "table": "API",
+      "parent": "",
+      "desc": "触发行为，可选 `hover` | `focus` | `click` | `contextMenu`，可使用数组设置多个触发行为",
+      "kit": "PopconfirmProps.Trigger"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "用于手动控制浮层显隐，小于 4.23.0 使用 `visible`（[为什么?](/docs/react/faq#弹层类组件为什么要统一至-open-属性)）",
+      "kit": "PopconfirmProps.Open/OpenSet"
+    },
+    {
+      "name": "zIndex",
+      "type": "number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 Tooltip 的 `z-index`",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "显示隐藏的回调",
+      "kit": "PopconfirmProps.OnOpenChange"
+    }
+  ],
+  "semanticDom": [
+    "title",
+    "description",
+    "cancelBtn",
+    "okBtn"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "async",
+      "file": "demo/async.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic-trigger",
+      "file": "demo/dynamic-trigger.tsx",
+      "has_md": true
+    },
+    {
+      "id": "icon",
+      "file": "demo/icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "locale",
+      "file": "demo/locale.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "promise",
+      "file": "demo/promise.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "shift",
+      "file": "demo/shift.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "wireframe",
+      "file": "demo/wireframe.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokens": [
+    {
+      "name": "zIndexPopup",
+      "type": "number",
+      "desc": "zIndex",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "popconfirm",
+      "assert": "根角色 dialog + 确认/取消可聚焦"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "12向定位/flip",
+      "official": "rc-trigger 定位",
+      "kit": "placement 偏移近似；精定位 F4",
+      "why": "F4 overlay P1"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "web 专属/async",
+      "official": "okButtonProps/onPopupClick/promise 异步",
+      "kit": "无 DOM/函数渲染",
+      "why": "桌面无 DOM"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/styles",
+      "official": "语义 class",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "动效/locale",
+      "official": "淡入淡出/多语言",
+      "kit": "瞬现",
+      "why": "动效 P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "placement×showCancel×disabled×open×theme(4)",
+    "geometry": {
+      "radius": "borderRadiusLG=8",
+      "padH": "padding=16",
+      "innerPadding": "12",
+      "btnH": "32"
+    },
+    "interactionRules": "click 触发 open；确认/取消按钮命中区；SetOverlayCount popup",
+    "demoCoverage": "basic/placement/locale/icon/dynamic-trigger/wireframe 全实现",
+    "fixtures": "pc#0 基本 / pc#1 位置 / pc#2 无取消 / pc#3 disabled / pc#4 图标",
+    "gaps": [
+      "12向定位(DIFF-001)",
+      "web 专属(DIFF-002)",
+      "classNames(DIFF-003)",
+      "动效(DIFF-004)"
+    ],
+    "perf": {
+      "mount_ms": 2.63,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [
+      "tooltip",
+      "button"
+    ],
+    "kitFiles": [
+      "ui/kit/popconfirm_props.go",
+      "ui/kit/popconfirm_render.go",
+      "ui/kit/popconfirm_state.go"
+    ],
+    "window": "popconfirm",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "12向定位 DIFF-001",
+      "web 专属 DIFF-002",
+      "classNames DIFF-003",
+      "动效 DIFF-004"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "位置",
+        "无取消",
+        "禁用",
+        "功能 API 表"
+      ],
+      "apiRows": 34,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "pc",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pc#0.radius",
+                "expect": 8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "PC-b1 几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pc#0.radius",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pc#0.inner_padding",
+                "expect": 12
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "位置",
+        "cases": [
+          {
+            "name": "PC-p1 placement",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pc#1.placement",
+                "expect": "top"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "无取消",
+        "cases": [
+          {
+            "name": "PC-nc1 showCancel",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pc#2.show_cancel",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用",
+        "cases": [
+          {
+            "name": "PC-d1 disabled",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pc#3.disabled",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

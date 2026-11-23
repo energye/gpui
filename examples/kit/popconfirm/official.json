@@ -1,0 +1,743 @@
+{
+  "component": "popconfirm",
+  "version": "6.5.1",
+  "generated": "2026-11-24T01:11:24",
+  "source_dir": "components/popconfirm",
+  "api": [
+    {
+      "name": "cancelButtonProps",
+      "type": "[ButtonProps](/components/button-cn#api)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "cancel 按钮 props"
+    },
+    {
+      "name": "cancelText",
+      "type": "string",
+      "default": "`取消`",
+      "table": "API",
+      "parent": "",
+      "desc": "取消按钮文字"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "阻止点击 Popconfirm 子元素时弹出确认框"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "\u0026lt;ExclamationCircleFilled /\u003e",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义弹出气泡 Icon 图标"
+    },
+    {
+      "name": "okButtonProps",
+      "type": "[ButtonProps](/components/button-cn#api)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "ok 按钮 props"
+    },
+    {
+      "name": "okText",
+      "type": "string",
+      "default": "`确定`",
+      "table": "API",
+      "parent": "",
+      "desc": "确认按钮文字"
+    },
+    {
+      "name": "okType",
+      "type": "string",
+      "default": "`primary`",
+      "table": "API",
+      "parent": "",
+      "desc": "确认按钮类型"
+    },
+    {
+      "name": "showCancel",
+      "type": "boolean",
+      "default": "true",
+      "since": "4.18.0",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示取消按钮"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode | () =\u003e ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "确认框标题"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode | () =\u003e ReactNode",
+      "default": "-",
+      "since": "5.1.0",
+      "table": "API",
+      "parent": "",
+      "desc": "确认内容的详细描述"
+    },
+    {
+      "name": "onCancel",
+      "type": "function(e)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击取消的回调"
+    },
+    {
+      "name": "onConfirm",
+      "type": "function(e)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击确认的回调"
+    },
+    {
+      "name": "onPopupClick",
+      "type": "function(e)",
+      "default": "-",
+      "since": "5.5.0",
+      "table": "API",
+      "parent": "",
+      "desc": "弹出气泡点击事件"
+    },
+    {
+      "name": "align",
+      "type": "object",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "请参考 [dom-align](https://github.com/yiminghe/dom-align) 进行配置"
+    },
+    {
+      "name": "arrow",
+      "type": "boolean | { pointAtCenter: boolean }",
+      "default": "true",
+      "since": "5.2.0",
+      "table": "API",
+      "parent": "",
+      "desc": "修改箭头的显示状态以及修改箭头是否指向目标元素中心"
+    },
+    {
+      "name": "autoAdjustOverflow",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "气泡被遮挡时自动调整位置"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "-",
+      "since": "4.3.0",
+      "table": "API",
+      "parent": "",
+      "desc": "背景颜色"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "since": "5.23.0",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.23.0",
+      "table": "API",
+      "parent": "",
+      "desc": "默认是否显隐"
+    },
+    {
+      "name": "destroyTooltipOnHide",
+      "type": "boolean",
+      "default": "false",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "关闭后是否销毁 dom"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.25.0",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭后是否销毁 dom"
+    },
+    {
+      "name": "fresh",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.10.0",
+      "table": "API",
+      "parent": "",
+      "desc": "默认情况下，Tooltip 在关闭时会缓存内容。设置该属性后会始终保持更新"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "(triggerNode: HTMLElement) =\u003e HTMLElement",
+      "default": "() =\u003e document.body",
+      "table": "API",
+      "parent": "",
+      "desc": "浮层渲染父节点，默认渲染到 body 上"
+    },
+    {
+      "name": "mouseEnterDelay",
+      "type": "number",
+      "default": "0.1",
+      "table": "API",
+      "parent": "",
+      "desc": "鼠标移入后延时多少才显示 Tooltip，单位：秒"
+    },
+    {
+      "name": "mouseLeaveDelay",
+      "type": "number",
+      "default": "0.1",
+      "table": "API",
+      "parent": "",
+      "desc": "鼠标移出后延时多少才隐藏 Tooltip，单位：秒"
+    },
+    {
+      "name": "overlayClassName",
+      "type": "string",
+      "default": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "卡片类名, 请使用 `classNames.root` 替换"
+    },
+    {
+      "name": "overlayStyle",
+      "type": "React.CSSProperties",
+      "default": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "卡片样式, 请使用 `styles.root` 替换"
+    },
+    {
+      "name": "overlayInnerStyle",
+      "type": "React.CSSProperties",
+      "default": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "卡片内容区域的样式对象, 请使用 `styles.container` 替换"
+    },
+    {
+      "name": "placement",
+      "type": "string",
+      "default": "`top`",
+      "table": "API",
+      "parent": "",
+      "desc": "气泡框位置，可选 `top` `left` `right` `bottom` `topLeft` `topRight` `bottomLeft` `bottomRight` `leftTop` `leftBottom` `rightTop` `rightBottom`"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "since": "5.23.0",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "trigger",
+      "type": "string | string\\[]",
+      "default": "`hover`",
+      "table": "API",
+      "parent": "",
+      "desc": "触发行为，可选 `hover` | `focus` | `click` | `contextMenu`，可使用数组设置多个触发行为"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.23.0",
+      "table": "API",
+      "parent": "",
+      "desc": "用于手动控制浮层显隐，小于 4.23.0 使用 `visible`（[为什么?](/docs/react/faq#弹层类组件为什么要统一至-open-属性)）"
+    },
+    {
+      "name": "zIndex",
+      "type": "number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 Tooltip 的 `z-index`"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) =\u003e void",
+      "default": "-",
+      "since": "4.23.0",
+      "table": "API",
+      "parent": "",
+      "desc": "显示隐藏的回调"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，设置绝对定位、层级、变换原点、箭头指向和弹层容器样式"
+    },
+    {
+      "name": "container",
+      "desc": "容器元素，设置背景色、内边距、圆角、阴影、边框和内容展示样式"
+    },
+    {
+      "name": "icon",
+      "desc": "图标元素，设置确认图标的尺寸、颜色和布局样式"
+    },
+    {
+      "name": "title",
+      "desc": "标题元素，设置标题文本样式和间距"
+    },
+    {
+      "name": "content",
+      "desc": "描述元素，设置描述文本样式和布局"
+    },
+    {
+      "name": "arrow",
+      "desc": "箭头元素，设置宽高、位置、颜色和边框样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "async",
+      "file": "demo/async.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic-trigger",
+      "file": "demo/dynamic-trigger.tsx",
+      "has_md": true
+    },
+    {
+      "id": "icon",
+      "file": "demo/icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "locale",
+      "file": "demo/locale.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "promise",
+      "file": "demo/promise.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "shift",
+      "file": "demo/shift.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "wireframe",
+      "file": "demo/wireframe.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-popconfirm",
+    "tokens": [
+      {
+        "name": "zIndexPopup",
+        "type": "number",
+        "desc": "z-index of Popconfirm",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": null,
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndexPopup",
+            "value": "zIndexPopupBase + 60"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndex",
+            "value": "zIndexPopup"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-buttons",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "textAlign",
+            "value": "'end'"
+          },
+          {
+            "key": "whiteSpace",
+            "value": "'nowrap'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-buttons button",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-message",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginBottom",
+            "value": "marginXS"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexWrap",
+            "value": "'nowrap'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'start'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-message .ant-popconfirm-description",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginTop",
+            "value": "marginXXS"
+          },
+          {
+            "key": "color",
+            "value": "colorText"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-message .ant-popconfirm-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontWeight",
+            "value": "fontWeightStrong"
+          },
+          {
+            "key": "color",
+            "value": "colorTextHeading"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-message .ant-popconfirm-title:only-child",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontWeight",
+            "value": "'normal'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-message \u003e .ant-popconfirm-message-icon",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorWarning"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm .ant-popconfirm-message \u003e .ant-popconfirm-message-icon .ant-popconfirm",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": ""
+          },
+          {
+            "key": "lineHeight",
+            "value": "1"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "marginXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-popconfirm.ant-popconfirm-popover",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": ""
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.tsx",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Popconfirm image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Popconfirm"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should popup Popconfirm dialog",
+          "expects": 3
+        },
+        {
+          "title": "should show overlay when trigger is clicked",
+          "expects": 4
+        },
+        {
+          "title": "shows content for render functions",
+          "expects": 4
+        },
+        {
+          "title": "should be controlled by open",
+          "expects": 4
+        },
+        {
+          "title": "should render title when it is the number 0",
+          "expects": 2
+        },
+        {
+          "title": "should trigger onConfirm and onCancel",
+          "expects": 4
+        },
+        {
+          "title": "should support onConfirm to return Promise",
+          "expects": 2
+        },
+        {
+          "title": "should support customize icon",
+          "expects": 1
+        },
+        {
+          "title": "should prefixCls correctly",
+          "expects": 2
+        },
+        {
+          "title": "should support defaultOpen",
+          "expects": 1
+        },
+        {
+          "title": "should not open in disabled",
+          "expects": 1
+        },
+        {
+          "title": "should be closed by pressing ESC",
+          "expects": 2
+        },
+        {
+          "title": "should not warn memory leaking if setState in async callback",
+          "expects": 2
+        },
+        {
+          "title": "should trigger onPopupClick",
+          "expects": 1
+        },
+        {
+          "title": "okText \u0026 cancelText could be empty",
+          "expects": 2
+        },
+        {
+          "title": "should apply custom styles to Popconfirm",
+          "expects": 4
+        },
+        {
+          "title": "ConfigProvider support arrow props",
+          "expects": 2
+        },
+        {
+          "title": "ConfigProvider with arrow set to false, Tooltip arrow controlled by prop",
+          "expects": 3
+        },
+        {
+          "title": "should warn when onOpenChange has more than one argument",
+          "expects": 1
+        },
+        {
+          "title": "ConfigProvider tooltip config should not leak into Popconfirm",
+          "expects": 2
+        }
+      ],
+      "expects": 47
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Popconfirm.semantic"
+      ],
+      "cases": [
+        {
+          "title": "should support static classNames and styles",
+          "expects": 6
+        },
+        {
+          "title": "should support function-based classNames and styles",
+          "expects": 6
+        }
+      ],
+      "expects": 12
+    },
+    {
+      "name": "__tests__/type.test.tsx",
+      "describes": [
+        "Popconfirm.typescript"
+      ],
+      "cases": [
+        {
+          "title": "Popconfirm.okType",
+          "expects": 1
+        }
+      ],
+      "expects": 1
+    }
+  ],
+  "locale": {
+    "uses": true,
+    "files": [
+      "PurePanel.tsx"
+    ]
+  },
+  "counts": {
+    "api": 34,
+    "demos": 12,
+    "selectors": 11,
+    "tokens": 1,
+    "test_files": 8,
+    "test_cases": 23,
+    "semantic": 6
+  },
+  "warnings": null
+}

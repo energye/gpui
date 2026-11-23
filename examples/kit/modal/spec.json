@@ -1,0 +1,1147 @@
+{
+  "specVersion": 2,
+  "component": "modal",
+  "behaviorPrefix": "MODAL",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/modal/index.zh-CN.md#api",
+      "style": "components/modal/style/index.ts",
+      "demos": [
+        "basic",
+        "footer",
+        "width",
+        "centered",
+        "mask",
+        "nested",
+        "confirm"
+      ],
+      "semantic": "components/modal/demo/_semantic.tsx",
+      "tests": "components/modal/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "afterClose",
+      "type": "function",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "Modal 完全关闭后的回调",
+      "kit": "ModalProps.AfterClose"
+    },
+    {
+      "name": "cancelButtonProps",
+      "type": "[ButtonProps](/components/button-cn#api)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "cancel 按钮 props",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "cancelText",
+      "type": "ReactNode",
+      "default": "`取消`",
+      "table": "API",
+      "parent": "",
+      "desc": "取消按钮文字",
+      "kit": "ModalProps.CancelText"
+    },
+    {
+      "name": "centered",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "垂直居中展示 Modal",
+      "kit": "ModalProps.Centered"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义 Modal 组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "closable",
+      "type": "boolean | [ClosableType](#closabletype)",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示右上角的关闭按钮",
+      "kit": "ModalProps.Closable/ClosableSet"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "&lt;CloseOutlined />",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义关闭图标。5.7.0：设置为 `null` 或 `false` 时隐藏关闭按钮",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "confirmLoading",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "确定按钮 loading",
+      "kit": "ModalProps.ConfirmLoading"
+    },
+    {
+      "name": "destroyOnClose",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭时销毁 Modal 里的子元素",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭时销毁 Modal 里的子元素",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "focusTriggerAfterClose",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "对话框关闭后是否需要聚焦触发元素。请使用 `focusable.focusTriggerAfterClose` 替代",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode | (originNode: ReactNode, extra: { OkBtn: React.FC, CancelBtn: React.FC }) => ReactNode",
+      "default": "(确定取消按钮)",
+      "table": "API",
+      "parent": "",
+      "desc": "底部内容，当不需要默认底部按钮时，可以设为 `footer={null}`",
+      "kit": "ModalProps.Footer/FooterSet"
+    },
+    {
+      "name": "forceRender",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "强制渲染 Modal",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "focusable",
+      "type": "`{ trap?: boolean, focusTriggerAfterClose?: boolean }`",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "对话框内焦点管理的配置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "getContainer",
+      "type": "HTMLElement | () => HTMLElement | Selectors | false",
+      "default": "document.body",
+      "table": "API",
+      "parent": "",
+      "desc": "指定 Modal 挂载的节点，但依旧为全屏展示，`false` 为挂载在当前位置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "keyboard",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否支持键盘 esc 关闭",
+      "kit": "ModalProps.Keyboard/KeyboardSet"
+    },
+    {
+      "name": "mask",
+      "type": "boolean | `{enabled: boolean, blur: boolean, closable?: boolean}`",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "遮罩效果",
+      "kit": "ModalProps.Mask/MaskSet"
+    },
+    {
+      "name": "maskClosable",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "点击蒙层是否允许关闭。请使用 `mask.closable` 替代。",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "modalRender",
+      "type": "(node: ReactNode) => ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义渲染对话框",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "okButtonProps",
+      "type": "[ButtonProps](/components/button-cn#api)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "ok 按钮 props",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "okText",
+      "type": "ReactNode",
+      "default": "`确定`",
+      "table": "API",
+      "parent": "",
+      "desc": "确认按钮文字",
+      "kit": "ModalProps.OkText"
+    },
+    {
+      "name": "okType",
+      "type": "string",
+      "default": "`primary`",
+      "table": "API",
+      "parent": "",
+      "desc": "确认按钮类型",
+      "kit": "ModalProps.OkType"
+    },
+    {
+      "name": "style",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "可用于设置浮层的样式，调整浮层位置等",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义 Modal 组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "显示骨架屏",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "scrollLock",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "弹窗打开时是否锁定body滚动",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "标题",
+      "kit": "ModalProps.Title"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "对话框是否可见",
+      "kit": "ModalProps.Open/OpenSet"
+    },
+    {
+      "name": "width",
+      "type": "string | number | [Breakpoint](/components/grid-cn#col)",
+      "default": "520",
+      "table": "API",
+      "parent": "",
+      "desc": "宽度",
+      "kit": "ModalProps.Width/WidthSet"
+    },
+    {
+      "name": "wrapClassName",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "对话框外层容器的类名",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "zIndex",
+      "type": "number",
+      "default": "1000",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 Modal 的 `z-index`",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onCancel",
+      "type": "function(e)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击遮罩层或右上角叉或取消按钮的回调",
+      "kit": "ModalProps.OnCancel"
+    },
+    {
+      "name": "onOk",
+      "type": "function(e)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击确定回调",
+      "kit": "ModalProps.OnOk"
+    },
+    {
+      "name": "afterOpenChange",
+      "type": "(open: boolean) => void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "打开和关闭 Modal 时动画结束后的回调",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "afterClose",
+      "type": "function",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "Modal 完全关闭后的回调",
+      "kit": "ModalProps.AfterClose"
+    },
+    {
+      "name": "autoFocusButton",
+      "type": "null | `ok` | `cancel`",
+      "default": "`ok`",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "指定自动获得焦点的按钮。请使用 `focusable.autoFocusButton` 替代",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "cancelButtonProps",
+      "type": "[ButtonProps](/components/button-cn#api)",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "cancel 按钮 props",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "cancelText",
+      "type": "string",
+      "default": "`取消`",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "设置 Modal.confirm 取消按钮文字",
+      "kit": "ModalProps.CancelText"
+    },
+    {
+      "name": "centered",
+      "type": "boolean",
+      "default": "false",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "垂直居中展示 Modal",
+      "kit": "ModalProps.Centered"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "容器类名",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "closable",
+      "type": "boolean | [ClosableType](#closabletype)",
+      "default": "false",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "是否显示右上角的关闭按钮",
+      "kit": "ModalProps.Closable/ClosableSet"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "undefined",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "自定义关闭图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "content",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "内容",
+      "kit": "ModalProps.Content"
+    },
+    {
+      "name": "focusable.autoFocusButton",
+      "type": "null | `ok` | `cancel`",
+      "default": "`ok`",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "指定自动获得焦点的按钮",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode | (originNode: ReactNode, extra: { OkBtn: React.FC, CancelBtn: React.FC }) => ReactNode",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "底部内容，当不需要默认底部按钮时，可以设为 `footer: null`",
+      "kit": "ModalProps.Footer/FooterSet"
+    },
+    {
+      "name": "getContainer",
+      "type": "HTMLElement | () => HTMLElement | Selectors | false",
+      "default": "document.body",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "指定 Modal 挂载的 HTML 节点，false 为挂载在当前 dom",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "&lt;ExclamationCircleFilled />",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "自定义图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "keyboard",
+      "type": "boolean",
+      "default": "true",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "是否支持键盘 esc 关闭",
+      "kit": "ModalProps.Keyboard/KeyboardSet"
+    },
+    {
+      "name": "mask",
+      "type": "boolean | `{enabled?: boolean, blur?: boolean, closable?: boolean}`",
+      "default": "true",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "遮罩效果",
+      "kit": "ModalProps.Mask/MaskSet"
+    },
+    {
+      "name": "maskClosable",
+      "type": "boolean",
+      "default": "false",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "点击蒙层是否允许关闭。请使用 `mask.closable` 替代。",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "scrollLock",
+      "type": "boolean",
+      "default": "true",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "弹窗打开时是否锁定body滚动",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "okButtonProps",
+      "type": "[ButtonProps](/components/button-cn#api)",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "ok 按钮 props",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "okText",
+      "type": "string",
+      "default": "`确定`",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "确认按钮文字",
+      "kit": "ModalProps.OkText"
+    },
+    {
+      "name": "okType",
+      "type": "string",
+      "default": "`primary`",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "确认按钮类型",
+      "kit": "ModalProps.OkType"
+    },
+    {
+      "name": "style",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "可用于设置浮层的样式，调整浮层位置等",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "标题",
+      "kit": "ModalProps.Title"
+    },
+    {
+      "name": "width",
+      "type": "string | number",
+      "default": "416",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "宽度",
+      "kit": "ModalProps.Width/WidthSet"
+    },
+    {
+      "name": "wrapClassName",
+      "type": "string",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "对话框外层容器的类名",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "zIndex",
+      "type": "number",
+      "default": "1000",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "设置 Modal 的 `z-index`",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onCancel",
+      "type": "function(close)",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "点击取消回调，参数为关闭函数，若返回 promise 时 resolve 为正常关闭, reject 为不关闭",
+      "kit": "ModalProps.OnCancel"
+    },
+    {
+      "name": "onOk",
+      "type": "function(close)",
+      "default": "-",
+      "table": "Modal.method()",
+      "parent": "modal.method()",
+      "desc": "点击确定回调，参数为关闭函数，若返回 promise 时 resolve 为正常关闭, reject 为不关闭",
+      "kit": "ModalProps.OnOk"
+    },
+    {
+      "name": "afterClose",
+      "type": "function",
+      "default": "-",
+      "table": "ClosableType",
+      "parent": "closabletype",
+      "desc": "Modal 完全关闭后的回调",
+      "kit": "ModalProps.AfterClose"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "undefined",
+      "table": "ClosableType",
+      "parent": "closabletype",
+      "desc": "自定义关闭图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "ClosableType",
+      "parent": "closabletype",
+      "desc": "关闭图标是否禁用",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onClose",
+      "type": "Function",
+      "default": "undefined",
+      "table": "ClosableType",
+      "parent": "closabletype",
+      "desc": "弹窗关闭即时调用",
+      "kit": "diff:DIFF-002"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "mask",
+    "wrapper",
+    "content",
+    "title",
+    "footer"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "async",
+      "file": "demo/async.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "button-props",
+      "file": "demo/button-props.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "confirm",
+      "file": "demo/confirm.tsx",
+      "has_md": true
+    },
+    {
+      "id": "confirm-router",
+      "file": "demo/confirm-router.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-mouse-position",
+      "file": "demo/custom-mouse-position.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dark",
+      "file": "demo/dark.tsx",
+      "has_md": true
+    },
+    {
+      "id": "footer",
+      "file": "demo/footer.tsx",
+      "has_md": true
+    },
+    {
+      "id": "footer-render",
+      "file": "demo/footer-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "hooks",
+      "file": "demo/hooks.tsx",
+      "has_md": true
+    },
+    {
+      "id": "loading",
+      "file": "demo/loading.tsx",
+      "has_md": true
+    },
+    {
+      "id": "locale",
+      "file": "demo/locale.tsx",
+      "has_md": true
+    },
+    {
+      "id": "manual",
+      "file": "demo/manual.tsx",
+      "has_md": true
+    },
+    {
+      "id": "mask",
+      "file": "demo/mask.tsx",
+      "has_md": true
+    },
+    {
+      "id": "modal-render",
+      "file": "demo/modal-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nested",
+      "file": "demo/nested.tsx",
+      "has_md": true
+    },
+    {
+      "id": "position",
+      "file": "demo/position.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "static-info",
+      "file": "demo/static-info.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "width",
+      "file": "demo/width.tsx",
+      "has_md": true
+    },
+    {
+      "id": "wireframe",
+      "file": "demo/wireframe.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokens": [
+    {
+      "name": "headerBg",
+      "type": "string",
+      "desc": "Background color of header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "titleLineHeight",
+      "type": "number | string",
+      "desc": "Line height of title",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "titleFontSize",
+      "type": "number | string",
+      "desc": "Font size of title",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "titleColor",
+      "type": "string",
+      "desc": "Font color of title",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "contentBg",
+      "type": "string",
+      "desc": "Background color of content",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "footerBg",
+      "type": "string",
+      "desc": "Background color of footer",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "contentPadding",
+      "type": "number | string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerPadding",
+      "type": "string | number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerBorderBottom",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerMarginBottom",
+      "type": "number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "bodyPadding",
+      "type": "number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "footerPadding",
+      "type": "string | number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "footerBorderTop",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "footerBorderRadius",
+      "type": "string | number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "footerMarginTop",
+      "type": "string | number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "confirmBodyPadding",
+      "type": "string | number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "confirmIconMarginInlineEnd",
+      "type": "string | number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "confirmBtnsMarginTop",
+      "type": "string | number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "modalHeaderHeight",
+      "type": "number | string",
+      "desc": "Height of modal header",
+      "src": "ModalToken"
+    },
+    {
+      "name": "modalFooterBorderColorSplit",
+      "type": "string",
+      "desc": "Border color of modal footer",
+      "src": "ModalToken"
+    },
+    {
+      "name": "modalFooterBorderStyle",
+      "type": "string",
+      "desc": "Border style of modal footer",
+      "src": "ModalToken"
+    },
+    {
+      "name": "modalFooterBorderWidth",
+      "type": "number | string",
+      "desc": "Border width of modal footer",
+      "src": "ModalToken"
+    },
+    {
+      "name": "modalCloseIconColor",
+      "type": "string",
+      "desc": "Color of modal close icon",
+      "src": "ModalToken"
+    },
+    {
+      "name": "modalCloseIconHoverColor",
+      "type": "string",
+      "desc": "Hover color of modal close icon",
+      "src": "ModalToken"
+    },
+    {
+      "name": "modalCloseBtnSize",
+      "type": "number | string",
+      "desc": "Size of modal close button",
+      "src": "ModalToken"
+    },
+    {
+      "name": "modalConfirmIconSize",
+      "type": "number | string",
+      "desc": "Size of modal confirm icon",
+      "src": "ModalToken"
+    },
+    {
+      "name": "modalTitleHeight",
+      "type": "number | string",
+      "desc": "Height of modal title",
+      "src": "ModalToken"
+    },
+    {
+      "name": "mask",
+      "type": "string",
+      "desc": "mask",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "modal",
+      "assert": "根角色 dialog + title 关联；Esc 关闭"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "Modal.confirm 静态方法",
+      "official": "Modal.confirm/info/success 命令式",
+      "kit": "声明式 Modal + 宿主 Confirm（G1）",
+      "why": "命令式静态方法归 G1 宿主；声明式面等价"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "web 专属/portal",
+      "official": "getContainer/modalRender/focusable",
+      "kit": "无 DOM portal",
+      "why": "桌面无 DOM"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/styles",
+      "official": "语义 class",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "动效/locale",
+      "official": "缩放淡入",
+      "kit": "瞬现",
+      "why": "动效 P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "open×centered×mask×closable×footer×width×theme(4)",
+    "geometry": {
+      "width": "520",
+      "radius": "borderRadiusLG=8",
+      "mask": "colorBgMask",
+      "btnH": "32"
+    },
+    "interactionRules": "ok/cancel/mask 点击分区；Esc 关闭（keyboard）；SetOverlayCount modal",
+    "demoCoverage": "basic/footer/width/centered/mask/nested 全实现",
+    "fixtures": "md#0 基本 / md#1 宽 / md#2 居中 / md#3 无遮罩 / md#4 无页脚",
+    "gaps": [
+      "confirm 静态(DIFF-001)",
+      "web 专属(DIFF-002)",
+      "classNames(DIFF-003)",
+      "动效(DIFF-004)"
+    ],
+    "perf": {
+      "mount_ms": 5.04,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [
+      "modal_host",
+      "button"
+    ],
+    "kitFiles": [
+      "ui/kit/modal_props.go",
+      "ui/kit/modal_render.go",
+      "ui/kit/modal_state.go"
+    ],
+    "window": "modal",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "confirm 静态 DIFF-001",
+      "web 专属 DIFF-002",
+      "classNames DIFF-003",
+      "动效 DIFF-004"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "宽度",
+        "居中",
+        "无遮罩",
+        "功能 API 表"
+      ],
+      "apiRows": 65,
+      "minElements": 5
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "md",
+                "min": 5
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:md#0.width",
+                "expect": 520
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "MD-b1 几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:md#0.width",
+                "expect": 520
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:md#0.panel_w",
+                "expect": 520
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "宽度",
+        "cases": [
+          {
+            "name": "MD-w1 width",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:md#1.width",
+                "expect": 800
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "居中",
+        "cases": [
+          {
+            "name": "MD-c1 centered",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:md#2.centered",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "无遮罩",
+        "cases": [
+          {
+            "name": "MD-m1 mask",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:md#3.mask",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

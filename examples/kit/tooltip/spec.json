@@ -1,0 +1,1068 @@
+{
+  "specVersion": 2,
+  "component": "tooltip",
+  "behaviorPrefix": "TOOLTIP",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/tooltip/index.zh-CN.md#api",
+      "style": "components/tooltip/style/index.ts",
+      "demos": [
+        "basic",
+        "placement",
+        "arrow",
+        "colorful",
+        "disabled",
+        "destroy-on-close",
+        "shift",
+        "smooth-transition"
+      ],
+      "semantic": "components/tooltip/demo/_semantic.tsx",
+      "tests": "components/tooltip/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "title",
+      "type": "ReactNode | () => ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "提示文字",
+      "kit": "TooltipProps.Title"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "设置背景颜色，使用该属性后内部文字颜色将自适应",
+      "kit": "TooltipProps.Color"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义化结构 class",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义化结构 style",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "align",
+      "type": "object",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "请参考 [dom-align](https://github.com/yiminghe/dom-align) 进行配置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "arrow",
+      "type": "boolean | { pointAtCenter: boolean }",
+      "default": "true",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "修改箭头的显示状态以及修改箭头是否指向目标元素中心",
+      "kit": "TooltipProps.Arrow/ArrowSet"
+    },
+    {
+      "name": "autoAdjustOverflow",
+      "type": "boolean",
+      "default": "true",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "气泡被遮挡时自动调整位置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "背景颜色",
+      "kit": "TooltipProps.Color"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "默认是否显隐",
+      "kit": "TooltipProps.DefaultOpen"
+    },
+    {
+      "name": "destroyTooltipOnHide",
+      "type": "boolean",
+      "default": "false",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "关闭后是否销毁 dom",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "关闭后是否销毁 dom",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "fresh",
+      "type": "boolean",
+      "default": "false",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "默认情况下，Tooltip 在关闭时会缓存内容。设置该属性后会始终保持更新",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "(triggerNode: HTMLElement) => HTMLElement",
+      "default": "() => document.body",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "浮层渲染父节点，默认渲染到 body 上",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "mouseEnterDelay",
+      "type": "number",
+      "default": "0.1",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "鼠标移入后延时多少才显示 Tooltip，单位：秒",
+      "kit": "TooltipProps.MouseEnterDelay"
+    },
+    {
+      "name": "mouseLeaveDelay",
+      "type": "number",
+      "default": "0.1",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "鼠标移出后延时多少才隐藏 Tooltip，单位：秒",
+      "kit": "TooltipProps.MouseLeaveDelay"
+    },
+    {
+      "name": "overlayClassName",
+      "type": "string",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "卡片类名, 请使用 `classNames.root` 替换",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "overlayStyle",
+      "type": "React.CSSProperties",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "卡片样式, 请使用 `styles.root` 替换",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "overlayInnerStyle",
+      "type": "React.CSSProperties",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "卡片内容区域的样式对象, 请使用 `styles.container` 替换",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "placement",
+      "type": "string",
+      "default": "`top`",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "气泡框位置，可选 `top` `left` `right` `bottom` `topLeft` `topRight` `bottomLeft` `bottomRight` `leftTop` `leftBottom` `rightTop` `rightBottom`",
+      "kit": "TooltipProps.Placement"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "trigger",
+      "type": "string | string\\[]",
+      "default": "`hover`",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "触发行为，可选 `hover` | `focus` | `click` | `contextMenu`，可使用数组设置多个触发行为",
+      "kit": "TooltipProps.Trigger"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "false",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "用于手动控制浮层显隐，小于 4.23.0 使用 `visible`（[为什么?](/docs/react/faq#弹层类组件为什么要统一至-open-属性)）",
+      "kit": "TooltipProps.Open/OpenSet"
+    },
+    {
+      "name": "zIndex",
+      "type": "number",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "设置 Tooltip 的 `z-index`",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "default": "-",
+      "table": "共同的 API",
+      "parent": "共同的 api",
+      "desc": "显示隐藏的回调",
+      "kit": "TooltipProps.OnOpenChange"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "container",
+    "arrow"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "arrow",
+      "file": "demo/arrow.tsx",
+      "has_md": true
+    },
+    {
+      "id": "arrow-point-at-center",
+      "file": "demo/arrow-point-at-center.tsx",
+      "has_md": false
+    },
+    {
+      "id": "auto-adjust-overflow",
+      "file": "demo/auto-adjust-overflow.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "colorful",
+      "file": "demo/colorful.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug",
+      "file": "demo/debug.tsx",
+      "has_md": true
+    },
+    {
+      "id": "destroy-on-close",
+      "file": "demo/destroy-on-close.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled-children",
+      "file": "demo/disabled-children.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "shift",
+      "file": "demo/shift.tsx",
+      "has_md": true
+    },
+    {
+      "id": "smooth-transition",
+      "file": "demo/smooth-transition.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "wrap-custom-component",
+      "file": "demo/wrap-custom-component.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 1,
+      "css": [
+        {
+          "key": "arrowShadow",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tooltip",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "zIndex",
+          "value": "zIndexPopup"
+        },
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "width",
+          "value": "'max-content'"
+        },
+        {
+          "key": "maxWidth",
+          "value": "tooltipMaxWidth"
+        },
+        {
+          "key": "visibility",
+          "value": "'visible'"
+        },
+        {
+          "key": "filter",
+          "value": "dropShadowPopover"
+        },
+        {
+          "key": "[varName('arrow-background-color')]",
+          "value": "tooltipBg"
+        },
+        {
+          "key": "[`${componentCls}-container`]",
+          "value": "[sharedBodyStyle, initFadeMotion(token, true)]"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)",
+        "sharedTransformOrigin",
+        "genPresetColor(token, (colorKey, { darkColor }) => ({\n          [`&${componentCls}-${colorKey}`]: {\n            [`${componentCls}-container`]: {\n              backgroundColor: darkColor,\n            },\n            [`${componentCls}-arrow`]: {\n              [varName('arrow-background-color')]: darkColor,\n            },\n          },\n        }))"
+      ]
+    },
+    {
+      "selector": ".ant-tooltip .ant-tooltip-content",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tooltip [\n          `&-placement-left`,\n          `&-placement-leftTop`,\n          `&-placement-leftBottom`,\n          `&-placement-right`,\n          `&-placement-rightTop`,\n          `&-placement-rightBottom`,\n        ].join(',') .ant-tooltip-inner",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "token.min(tooltipBorderRadius, MAX_VERTICAL_CONTENT_RADIUS)"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tooltip [\n          `&-placement-topLeft`,\n          `&-placement-topRight`,\n          `&-placement-bottomLeft`,\n          `&-placement-bottomRight`,\n        ].join(',')",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minWidth",
+          "value": "edgeAlignMinWidth"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tooltip-hidden",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tooltip-pure",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "maxWidth",
+          "value": "'none'"
+        },
+        {
+          "key": "margin",
+          "value": "token.sizePopupArrow"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tooltip-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tooltip-unique-container",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "zIndex",
+          "value": "calc(zIndexPopup).sub(1).equal()"
+        },
+        {
+          "key": "filter",
+          "value": "dropShadowPopover"
+        }
+      ],
+      "includes": [
+        "sharedBodyStyle",
+        "sharedTransformOrigin"
+      ]
+    },
+    {
+      "selector": ".ant-tooltip-unique-container-hidden",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tooltip-unique-container-visible",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transition",
+          "value": "`all ${token.motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-tooltip:has(~ .ant-tooltip-unique-container) .ant-tooltip-container",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "border",
+          "value": "'none'"
+        },
+        {
+          "key": "background",
+          "value": "'transparent'"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "maxWidth",
+      "type": "number",
+      "desc": "Max width of tooltip",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "zIndexPopup",
+      "type": "number",
+      "desc": "z-index of tooltip",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "tooltipMaxWidth",
+      "type": "number",
+      "src": "TooltipToken"
+    },
+    {
+      "name": "tooltipColor",
+      "type": "string",
+      "src": "TooltipToken"
+    },
+    {
+      "name": "tooltipBg",
+      "type": "string",
+      "src": "TooltipToken"
+    },
+    {
+      "name": "tooltipBorderRadius",
+      "type": "number",
+      "src": "TooltipToken"
+    },
+    {
+      "name": "borderRadiusOuter",
+      "type": "number",
+      "desc": "arrow offset token",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "contentRadius",
+      "type": "number",
+      "desc": "arrow offset token",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "limitVerticalRadius",
+      "type": "number",
+      "desc": "arrow offset token",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.tsx",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support static classNames and styles",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support function-based classNames and styles",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "check `onOpenChange` arguments",
+      "expects": 18,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "should hide when mouse leave native disabled button",
+      "expects": 13,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "should render disabled Button style properly",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "should works for date picker",
+      "expects": 7,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "should works for input group",
+      "expects": 7,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "should display zero",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "autoAdjustOverflow should be object or undefined",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "${name} with arrowPointAtCenter",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "should works for mismatch placement",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "should pass styles.container through to the inner component",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "should work with loading switch",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "should work with disabled Radio",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "should work with Fragment children",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "deprecated warning",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "not inject className when children className is not string type",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "support arrow props pass false to hide arrow",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "support arrow props by default",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "should apply custom styles to Tooltip",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "ConfigProvider support arrow props",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "ConfigProvider with arrow set to false, Tooltip arrow controlled by prop",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "should set white text for dark backgrounds",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "should set black text for light backgrounds",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "actual tooltip color rendering (default)",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "actual tooltip color rendering (styles)",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "ConfigProvider tooltip config should apply to Tooltip",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "Tooltip children should accept ReactNode",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "Tooltip support zIndex",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/unique.test.tsx",
+      "title": "render MotionContent",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "tooltip",
+      "assert": "根角色 tooltip；aria-describedby 关联触发"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "浮层 12 向精确定位/flip/overflow",
+      "official": "rc-trigger 浮层定位+flip+overflow 调整",
+      "kit": "placement 偏移近似；12 向精确定位+autoAdjustOverflow 挂 F4 overlay 栈",
+      "why": "F4 overlay 精确定位 P1"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "web 专属面",
+      "official": "getPopupContainer/align/zIndex/destroyOnHidden",
+      "kit": "无 DOM/函数渲染",
+      "why": "桌面无 DOM"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/styles",
+      "official": "语义 class/style",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "动效/locale",
+      "official": "淡入淡出/多语言",
+      "kit": "瞬现；默认 en",
+      "why": "动效/locale P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "placement(top/bottom/left/right/四角)×arrow×trigger(hover/click/focus)×open×theme(4)",
+    "geometry": {
+      "maxWidth": "250",
+      "radius": "borderRadius=6",
+      "padH": "paddingXS=8",
+      "padV": "paddingXXS=4",
+      "fontSize": "14",
+      "arrowSize": "8"
+    },
+    "interactionRules": "hover/click/focus 触发 open；open 时按 placement 叠气泡；SetOverlayCount 注册 popup 计数",
+    "demoCoverage": "basic/placement/arrow/colorful/disabled 全实现",
+    "fixtures": "tt#0 基本 / tt#1 四向 / tt#2 无箭头 / tt#3 彩色 / tt#4 disabled",
+    "gaps": [
+      "12向定位/overflow(DIFF-001)",
+      "web 专属(DIFF-002)",
+      "classNames(DIFF-003)",
+      "动效/locale(DIFF-004)"
+    ],
+    "perf": {
+      "mount_ms": 2.16,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "四向定位",
+        "无箭头",
+        "彩色",
+        "禁用",
+        "功能 API 表"
+      ],
+      "apiRows": 25,
+      "minElements": 5
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "tt",
+                "min": 5
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tt#0.max_width",
+                "expect": 250
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "TT-b1 几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tt#0.max_width",
+                "expect": 250
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tt#0.radius",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tt#0.pad_h",
+                "expect": 8
+              }
+            ]
+          },
+          {
+            "name": "B-tt1 点击展开",
+            "mode": "",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tt#0.is_open",
+                "expect": true,
+                "note": "常显气泡 open"
+              }
+            ],
+            "theme": "default"
+          }
+        ]
+      },
+      {
+        "name": "四向定位",
+        "cases": [
+          {
+            "name": "TT-p1 placement",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tt#1.placement",
+                "expect": "top"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "无箭头",
+        "cases": [
+          {
+            "name": "TT-a1 arrow",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tt#2.arrow",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "彩色",
+        "cases": [
+          {
+            "name": "TT-c1 color",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tt#3.is_open",
+                "expect": false,
+                "note": "彩色卡默认收起"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用",
+        "cases": [
+          {
+            "name": "TT-d1 disabled",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tt#4.title",
+                "expect": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "12向定位/overflow DIFF-001",
+      "web 专属 DIFF-002",
+      "classNames DIFF-003",
+      "动效/locale DIFF-004"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/tooltip_props.go",
+      "ui/kit/tooltip_theme.go",
+      "ui/kit/tooltip_render.go",
+      "ui/kit/tooltip_state.go"
+    ],
+    "window": "tooltip",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

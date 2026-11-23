@@ -1,0 +1,877 @@
+{
+  "specVersion": 2,
+  "component": "notification",
+  "behaviorPrefix": "NOTIFICATION",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/notification/index.zh-CN.md#api",
+      "style": "components/notification/style/index.ts",
+      "demos": [
+        "basic",
+        "with-icon",
+        "placement",
+        "duration",
+        "show-with-progress",
+        "with-btn"
+      ],
+      "semantic": "components/notification/demo/_semantic.tsx",
+      "tests": "components/notification/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义按钮组",
+      "kit": "NotificationProps.Actions"
+    },
+    {
+      "name": "btn",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义按钮组，请使用 `actions` 替换",
+      "kit": "NotificationProps.Actions"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义 CSS class",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "closable",
+      "type": "boolean | [ClosableType](#closabletype)",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示右上角的关闭按钮",
+      "kit": "NotificationProps.Closable/ClosableSet"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义关闭图标",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "通知提醒内容，必选",
+      "kit": "NotificationProps.Description"
+    },
+    {
+      "name": "duration",
+      "type": "number | false",
+      "default": "4.5",
+      "table": "API",
+      "parent": "",
+      "desc": "默认 4.5 秒后自动关闭，配置为 `0 | false` 则不会自动关闭",
+      "kit": "NotificationProps.Duration/DurationSet"
+    },
+    {
+      "name": "showProgress",
+      "type": "boolean",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "显示自动关闭通知框的进度条",
+      "kit": "NotificationProps.ShowProgress"
+    },
+    {
+      "name": "pauseOnHover",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "悬停时是否暂停计时器",
+      "kit": "NotificationProps.PauseOnHover/PauseOnHoverSet"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义图标",
+      "kit": "NotificationProps.IconName"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当前通知唯一标志",
+      "kit": "NotificationProps.Key"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "通知提醒标题",
+      "kit": "NotificationProps.Title"
+    },
+    {
+      "name": "message",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "通知提醒标题，请使用 `title` 替换",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "placement",
+      "type": "string",
+      "default": "`topRight`",
+      "table": "API",
+      "parent": "",
+      "desc": "弹出位置，可选 `top` | `topLeft` | `topRight` | `bottom` | `bottomLeft` | `bottomRight`",
+      "kit": "NotificationProps.Placement/PlacementSet"
+    },
+    {
+      "name": "role",
+      "type": "`alert | status`",
+      "default": "`alert`",
+      "table": "API",
+      "parent": "",
+      "desc": "供屏幕阅读器识别的通知内容语义，默认为 `alert`。此情况下屏幕阅读器会立即打断当前正在阅读的其他内容，转而阅读通知内容",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "style",
+      "type": "[CSSProperties](https://github.com/DefinitelyTyped/DefinitelyTyped/blob/e434515761b36830c3e58a970abf5186f005adac/types/react/index.d.ts#L794)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义内联样式",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onClick",
+      "type": "function",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击通知时触发的回调函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onClose",
+      "type": "function",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当通知关闭时触发",
+      "kit": "NotificationProps.OnClose"
+    },
+    {
+      "name": "props",
+      "type": "Object",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "透传至通知 `div` 上的 props 对象，支持传入 `data-*` `aria-*` 或 `role` 作为对象的属性。需要注意的是，虽然在 TypeScript 类型中声明的类型支持传入 `data-*` 作为对象的属性，但目前只允许传入 `data-testid` 作为对象的属性。 详见 https://github.com/microsoft/TypeScript/issues/28960",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "bottom",
+      "type": "number",
+      "default": "24",
+      "table": "API",
+      "parent": "",
+      "desc": "消息从底部弹出时，距离底部的位置，单位像素",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义关闭图标",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "getContainer",
+      "type": "() => HTMLNode",
+      "default": "() => document.body",
+      "table": "API",
+      "parent": "",
+      "desc": "配置渲染节点的输出位置",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "placement",
+      "type": "string",
+      "default": "`topRight`",
+      "table": "API",
+      "parent": "",
+      "desc": "弹出位置，可选 `top` | `topLeft` | `topRight` | `bottom` | `bottomLeft` | `bottomRight`",
+      "kit": "NotificationProps.Placement/PlacementSet"
+    },
+    {
+      "name": "showProgress",
+      "type": "boolean",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "显示自动关闭通知框的进度条",
+      "kit": "NotificationProps.ShowProgress"
+    },
+    {
+      "name": "pauseOnHover",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "悬停时是否暂停计时器",
+      "kit": "NotificationProps.PauseOnHover/PauseOnHoverSet"
+    },
+    {
+      "name": "rtl",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否开启 RTL 模式",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "stack",
+      "type": "boolean | `{ threshold: number }`",
+      "default": "`{ threshold: 3 }`",
+      "table": "API",
+      "parent": "",
+      "desc": "堆叠模式，超过阈值时会将所有消息收起",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "top",
+      "type": "number",
+      "default": "24",
+      "table": "API",
+      "parent": "",
+      "desc": "消息从顶部弹出时，距离顶部的位置，单位像素",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "maxCount",
+      "type": "number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "最大显示数，超过限制时，最早的消息会被自动关闭",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "undefined",
+      "table": "ClosableType",
+      "parent": "closabletype",
+      "desc": "自定义关闭图标",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onClose",
+      "type": "function",
+      "default": "-",
+      "table": "ClosableType",
+      "parent": "closabletype",
+      "desc": "当通知关闭时触发",
+      "kit": "NotificationProps.OnClose"
+    },
+    {
+      "name": "bottom",
+      "type": "number",
+      "default": "24",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "消息从底部弹出时，距离底部的位置，单位像素",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "closeIcon",
+      "type": "ReactNode",
+      "default": "true",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "自定义关闭图标",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "default": "4.5",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "默认自动关闭延时，单位秒",
+      "kit": "NotificationProps.Duration/DurationSet"
+    },
+    {
+      "name": "showProgress",
+      "type": "boolean",
+      "default": "-",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "显示自动关闭通知框的进度条",
+      "kit": "NotificationProps.ShowProgress"
+    },
+    {
+      "name": "pauseOnHover",
+      "type": "boolean",
+      "default": "true",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "悬停时是否暂停计时器",
+      "kit": "NotificationProps.PauseOnHover/PauseOnHoverSet"
+    },
+    {
+      "name": "getContainer",
+      "type": "() => HTMLNode",
+      "default": "() => document.body",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "配置渲染节点的输出位置，但依旧为全屏展示",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "placement",
+      "type": "string",
+      "default": "`topRight`",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "弹出位置，可选 `top` `topLeft` `topRight` `bottom` `bottomLeft` `bottomRight`",
+      "kit": "NotificationProps.Placement/PlacementSet"
+    },
+    {
+      "name": "rtl",
+      "type": "boolean",
+      "default": "false",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "是否开启 RTL 模式",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "top",
+      "type": "number",
+      "default": "24",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "消息从顶部弹出时，距离顶部的位置，单位像素",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "maxCount",
+      "type": "number",
+      "default": "-",
+      "table": "notification.config",
+      "parent": "notification.config",
+      "desc": "最大显示数，超过限制时，最早的消息会被自动关闭",
+      "kit": "diff:DIFF-003"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "icon",
+    "title",
+    "description",
+    "actions"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-icon",
+      "file": "demo/custom-icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "duration",
+      "file": "demo/duration.tsx",
+      "has_md": true
+    },
+    {
+      "id": "hooks",
+      "file": "demo/hooks.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "progress-color",
+      "file": "demo/progress-color.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "show-with-progress",
+      "file": "demo/show-with-progress.tsx",
+      "has_md": true
+    },
+    {
+      "id": "stack",
+      "file": "demo/stack.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "update",
+      "file": "demo/update.tsx",
+      "has_md": true
+    },
+    {
+      "id": "with-btn",
+      "file": "demo/with-btn.tsx",
+      "has_md": true
+    },
+    {
+      "id": "with-icon",
+      "file": "demo/with-icon.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokens": [
+    {
+      "name": "zIndexPopup",
+      "type": "number",
+      "desc": "z-index of Notification",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "width",
+      "type": "number | string",
+      "desc": "Width of Notification",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "progressBg",
+      "type": "string",
+      "desc": "Background color of Notification progress bar",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorSuccessBg",
+      "type": "string",
+      "desc": "Background color of success notification container",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorErrorBg",
+      "type": "string",
+      "desc": "Background color of error notification container",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorInfoBg",
+      "type": "string",
+      "desc": "Background color of info notification container",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "colorWarningBg",
+      "type": "string",
+      "desc": "Background color of warning notification container",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "notificationBg",
+      "type": "string",
+      "desc": "Background color of Notification",
+      "src": "NotificationToken"
+    },
+    {
+      "name": "notificationPadding",
+      "type": "string",
+      "desc": "Padding of Notification",
+      "src": "NotificationToken"
+    },
+    {
+      "name": "notificationPaddingVertical",
+      "type": "number | string",
+      "desc": "Vertical padding of Notification",
+      "src": "NotificationToken"
+    },
+    {
+      "name": "notificationPaddingHorizontal",
+      "type": "number",
+      "desc": "Horizontal padding of Notification",
+      "src": "NotificationToken"
+    },
+    {
+      "name": "notificationIconSize",
+      "type": "number | string",
+      "desc": "Icon size of Notification",
+      "src": "NotificationToken"
+    },
+    {
+      "name": "notificationCloseButtonSize",
+      "type": "number | string",
+      "desc": "Close button size of Notification",
+      "src": "NotificationToken"
+    },
+    {
+      "name": "notificationMarginBottom",
+      "type": "number",
+      "desc": "Bottom margin of Notification",
+      "src": "NotificationToken"
+    },
+    {
+      "name": "notificationMarginEdge",
+      "type": "number",
+      "desc": "Edge margin of Notification",
+      "src": "NotificationToken"
+    },
+    {
+      "name": "notificationProgressHeight",
+      "type": "number",
+      "desc": "Height of Notification progress bar",
+      "src": "NotificationToken"
+    },
+    {
+      "name": "notificationMotionOffset",
+      "type": "number",
+      "desc": "Motion offset of Notification",
+      "src": "NotificationToken"
+    },
+    {
+      "name": "width",
+      "type": "number | string",
+      "desc": "",
+      "src": "NotificationItemSharedStyleConfig"
+    },
+    {
+      "name": "iconFontSize",
+      "type": "number | string",
+      "desc": "",
+      "src": "NotificationItemSharedStyleConfig"
+    },
+    {
+      "name": "titleFontSize",
+      "type": "number | string",
+      "desc": "",
+      "src": "NotificationItemSharedStyleConfig"
+    },
+    {
+      "name": "titleLineHeight",
+      "type": "number | string",
+      "desc": "",
+      "src": "NotificationItemSharedStyleConfig"
+    },
+    {
+      "name": "contentStyle",
+      "type": "CSSObject",
+      "desc": "",
+      "src": "NotificationItemSharedStyleConfig"
+    },
+    {
+      "name": "noticeStyle",
+      "type": "CSSObject",
+      "desc": "",
+      "src": "NotificationItemSharedStyleConfig"
+    },
+    {
+      "name": "typeStyle",
+      "type": "boolean",
+      "desc": "",
+      "src": "NotificationItemSharedStyleConfig"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "notification",
+      "assert": "根角色 alert + aria-live"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "静态方法 notification.success 等",
+      "official": "notification.success(config) 全局",
+      "kit": "NotificationHost 声明式 + Core.OpenNotification（G2）",
+      "why": "命令式静态方法归 G2 队列"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "thenable/destroy",
+      "official": "notification.destroy(key)/promise",
+      "kit": "Handle.Destroy() 通道（G2）",
+      "why": "销毁/ promise 用 Handle 等价"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/styles",
+      "official": "语义 class",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "动效/locale",
+      "official": "滑入淡出",
+      "kit": "瞬现",
+      "why": "动效 P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "type(success/error/info/warning)×placement(四角)×duration×progress×theme(4)",
+    "geometry": {
+      "cardWidth": "384",
+      "cardHeight": "88",
+      "radius": "borderRadiusLG=8"
+    },
+    "interactionRules": "OpenCard 入队；duration 自动关闭；四角 placement 池；SetOverlayCount notification",
+    "demoCoverage": "basic/with-icon/placement/duration/show-with-progress/with-btn 全实现",
+    "fixtures": "nt#0 基本 / nt#1 图标 / nt#2 左上 / nt#3 进度条 / nt#4 带按钮",
+    "gaps": [
+      "静态方法(DIFF-001)",
+      "thenable/destroy(DIFF-002)",
+      "classNames(DIFF-003)",
+      "动效(DIFF-004)"
+    ],
+    "perf": {
+      "mount_ms": 3.02,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [
+      "notice_queue"
+    ],
+    "kitFiles": [
+      "ui/kit/notification_props.go",
+      "ui/kit/notification_render.go",
+      "ui/kit/notification_state.go"
+    ],
+    "window": "notification",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "静态方法 DIFF-001",
+      "thenable/destroy DIFF-002",
+      "classNames DIFF-003",
+      "动效 DIFF-004"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "图标",
+        "左上",
+        "进度条",
+        "功能 API 表"
+      ],
+      "apiRows": 43,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "nt",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:nt#0.card_height",
+                "expect": 88
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "NT-b1 几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:nt#0.card_height",
+                "expect": 88
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:nt#0.width",
+                "expect": 384
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "图标",
+        "cases": [
+          {
+            "name": "NT-i1 icon",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:nt#1.type",
+                "expect": "success",
+                "note": "成功图标卡"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "左上",
+        "cases": [
+          {
+            "name": "NT-p1 placement",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:nt#2.placement",
+                "expect": "topLeft"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "进度条",
+        "cases": [
+          {
+            "name": "NT-pr1 progress",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:nt#3.show_progress",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

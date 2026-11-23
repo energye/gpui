@@ -1,0 +1,620 @@
+{
+  "specVersion": 2,
+  "component": "popover",
+  "behaviorPrefix": "POPOVER",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/popover/index.zh-CN.md#api",
+      "style": "components/popover/style/index.ts",
+      "demos": [
+        "basic",
+        "placement",
+        "control",
+        "triggerType",
+        "wireframe",
+        "arrow"
+      ],
+      "semantic": "components/popover/demo/_semantic.tsx",
+      "tests": "components/popover/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "content",
+      "type": "ReactNode | () => ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片内容",
+      "kit": "PopoverProps.Content"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode | () => ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片标题",
+      "kit": "PopoverProps.Title"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "align",
+      "type": "object",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "请参考 [dom-align](https://github.com/yiminghe/dom-align) 进行配置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "arrow",
+      "type": "boolean | { pointAtCenter: boolean }",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "修改箭头的显示状态以及修改箭头是否指向目标元素中心",
+      "kit": "PopoverProps.Arrow/ArrowSet"
+    },
+    {
+      "name": "autoAdjustOverflow",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "气泡被遮挡时自动调整位置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "背景颜色",
+      "kit": "PopoverProps.Color"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "默认是否显隐",
+      "kit": "PopoverProps.DefaultOpen"
+    },
+    {
+      "name": "destroyTooltipOnHide",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭后是否销毁 dom",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭后是否销毁 dom",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "fresh",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "默认情况下，Tooltip 在关闭时会缓存内容。设置该属性后会始终保持更新",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "(triggerNode: HTMLElement) => HTMLElement",
+      "default": "() => document.body",
+      "table": "API",
+      "parent": "",
+      "desc": "浮层渲染父节点，默认渲染到 body 上",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "mouseEnterDelay",
+      "type": "number",
+      "default": "0.1",
+      "table": "API",
+      "parent": "",
+      "desc": "鼠标移入后延时多少才显示 Tooltip，单位：秒",
+      "kit": "PopoverProps.MouseEnterDelay"
+    },
+    {
+      "name": "mouseLeaveDelay",
+      "type": "number",
+      "default": "0.1",
+      "table": "API",
+      "parent": "",
+      "desc": "鼠标移出后延时多少才隐藏 Tooltip，单位：秒",
+      "kit": "PopoverProps.MouseLeaveDelay"
+    },
+    {
+      "name": "overlayClassName",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片类名, 请使用 `classNames.root` 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "overlayStyle",
+      "type": "React.CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片样式, 请使用 `styles.root` 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "overlayInnerStyle",
+      "type": "React.CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "卡片内容区域的样式对象, 请使用 `styles.container` 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "placement",
+      "type": "string",
+      "default": "`top`",
+      "table": "API",
+      "parent": "",
+      "desc": "气泡框位置，可选 `top` `left` `right` `bottom` `topLeft` `topRight` `bottomLeft` `bottomRight` `leftTop` `leftBottom` `rightTop` `rightBottom`",
+      "kit": "PopoverProps.Placement"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "trigger",
+      "type": "string | string\\[]",
+      "default": "`hover`",
+      "table": "API",
+      "parent": "",
+      "desc": "触发行为，可选 `hover` | `focus` | `click` | `contextMenu`，可使用数组设置多个触发行为",
+      "kit": "PopoverProps.Trigger"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "用于手动控制浮层显隐，小于 4.23.0 使用 `visible`（[为什么?](/docs/react/faq#弹层类组件为什么要统一至-open-属性)）",
+      "kit": "PopoverProps.Open/OpenSet"
+    },
+    {
+      "name": "zIndex",
+      "type": "number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 Tooltip 的 `z-index`",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "显示隐藏的回调",
+      "kit": "PopoverProps.OnOpenChange"
+    }
+  ],
+  "semanticDom": [
+    "title",
+    "content"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "arrow",
+      "file": "demo/arrow.tsx",
+      "has_md": true
+    },
+    {
+      "id": "arrow-point-at-center",
+      "file": "demo/arrow-point-at-center.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "control",
+      "file": "demo/control.tsx",
+      "has_md": true
+    },
+    {
+      "id": "hover-with-click",
+      "file": "demo/hover-with-click.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "shift",
+      "file": "demo/shift.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "triggerType",
+      "file": "demo/triggerType.tsx",
+      "has_md": true
+    },
+    {
+      "id": "wireframe",
+      "file": "demo/wireframe.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokens": [
+    {
+      "name": "titleMinWidth",
+      "type": "number",
+      "desc": "title min width",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "innerPadding",
+      "type": "number",
+      "desc": "inner padding",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "titleMarginBottom",
+      "type": "number",
+      "desc": "title margin",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "contentRadius",
+      "type": "number|string",
+      "desc": "popover token",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "innerContentPadding",
+      "type": "number|string",
+      "desc": "popover token",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "limitVerticalRadius",
+      "type": "number|string",
+      "desc": "popover token",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "titleBorderBottom",
+      "type": "number|string",
+      "desc": "popover token",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "titlePadding",
+      "type": "number|string",
+      "desc": "popover token",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "zIndexPopup",
+      "type": "number|string",
+      "desc": "popover token",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "popover",
+      "assert": "根角色 dialog + AriaLabel"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "12向定位/flip",
+      "official": "rc-trigger 定位+flip",
+      "kit": "placement 偏移近似；精定位挂 F4",
+      "why": "F4 overlay P1"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "web 专属",
+      "official": "getPopupContainer/align/zIndex",
+      "kit": "无 DOM",
+      "why": "桌面无 DOM"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/styles",
+      "official": "语义 class",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "动效/locale",
+      "official": "淡入淡出",
+      "kit": "瞬现",
+      "why": "动效 P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "placement×arrow×trigger×wireframe×open×theme(4)",
+    "geometry": {
+      "titleMinWidth": "177",
+      "innerPadding": "12",
+      "titleMarginBottom": "marginXS=8",
+      "radius": "borderRadiusLG=8",
+      "padH": "padding=16"
+    },
+    "interactionRules": "hover/click 触发 open；open 时叠气泡；SetOverlayCount popup",
+    "demoCoverage": "basic/placement/control/triggerType/wireframe 全实现",
+    "fixtures": "pop#0 基本 / pop#1 四向 / pop#2 受控 / pop#3 wireframe / pop#4 无标题",
+    "gaps": [
+      "12向定位(DIFF-001)",
+      "web 专属(DIFF-002)",
+      "classNames(DIFF-003)",
+      "动效(DIFF-004)"
+    ],
+    "perf": {
+      "mount_ms": 4.63,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [
+      "tooltip"
+    ],
+    "kitFiles": [
+      "ui/kit/popover_props.go",
+      "ui/kit/popover_theme.go",
+      "ui/kit/popover_render.go",
+      "ui/kit/popover_state.go"
+    ],
+    "window": "popover",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "12向定位 DIFF-001",
+      "web 专属 DIFF-002",
+      "classNames DIFF-003",
+      "动效 DIFF-004"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "位置",
+        "受控",
+        "线框",
+        "功能 API 表"
+      ],
+      "apiRows": 25,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "pop",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pop#0.title_min_width",
+                "expect": 177
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "POP-b1 几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pop#0.title_min_width",
+                "expect": 177
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pop#0.inner_padding",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pop#0.radius",
+                "expect": 8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "位置",
+        "cases": [
+          {
+            "name": "POP-p1 placement",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pop#1.placement",
+                "expect": "top"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "受控",
+        "cases": [
+          {
+            "name": "POP-c1 controlled",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pop#2.is_open",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "线框",
+        "cases": [
+          {
+            "name": "POP-w1 wireframe",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pop#3.inner_padding",
+                "expect": 0,
+                "note": "wireframe innerPadding=0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

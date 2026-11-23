@@ -1,0 +1,536 @@
+{
+  "specVersion": 2,
+  "component": "message",
+  "behaviorPrefix": "MESSAGE",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/message/index.zh-CN.md#api",
+      "style": "components/message/style/index.ts",
+      "demos": [
+        "info",
+        "other",
+        "duration",
+        "loading",
+        "stack",
+        "update"
+      ],
+      "semantic": "components/message/demo/_semantic.tsx",
+      "tests": "components/message/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "content",
+      "type": "ReactNode | config",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "提示内容",
+      "kit": "MessageProps.Content"
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "default": "3",
+      "table": "API",
+      "parent": "",
+      "desc": "自动关闭的延时，单位秒。设为 0 时不自动关闭",
+      "kit": "MessageProps.Duration/DurationSet"
+    },
+    {
+      "name": "onClose",
+      "type": "function",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭时触发的回调函数",
+      "kit": "MessageProps.OnClose"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义 CSS class",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "content",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "提示内容",
+      "kit": "MessageProps.Content"
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "default": "3",
+      "table": "API",
+      "parent": "",
+      "desc": "自动关闭的延时，单位秒。设为 0 时不自动关闭",
+      "kit": "MessageProps.Duration/DurationSet"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义图标",
+      "kit": "MessageProps.IconName"
+    },
+    {
+      "name": "pauseOnHover",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "悬停时是否暂停计时器",
+      "kit": "MessageProps.PauseOnHover/PauseOnHoverSet"
+    },
+    {
+      "name": "key",
+      "type": "string | number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当前提示的唯一标志",
+      "kit": "MessageProps.Key"
+    },
+    {
+      "name": "style",
+      "type": "[CSSProperties](https://github.com/DefinitelyTyped/DefinitelyTyped/blob/e434515761b36830c3e58a970abf5186f005adac/types/react/index.d.ts#L794)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义内联样式",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onClick",
+      "type": "function",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击 message 时触发的回调函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onClose",
+      "type": "function",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭时触发的回调函数",
+      "kit": "MessageProps.OnClose"
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "default": "3",
+      "table": "message.config",
+      "parent": "message.config",
+      "desc": "默认自动关闭延时，单位秒",
+      "kit": "MessageProps.Duration/DurationSet"
+    },
+    {
+      "name": "getContainer",
+      "type": "() => HTMLElement",
+      "default": "() => document.body",
+      "table": "message.config",
+      "parent": "message.config",
+      "desc": "配置渲染节点的输出位置，但依旧为全屏展示",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "maxCount",
+      "type": "number",
+      "default": "-",
+      "table": "message.config",
+      "parent": "message.config",
+      "desc": "最大显示数，超过限制时，最早的消息会被自动关闭",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "prefixCls",
+      "type": "string",
+      "default": "`ant-message`",
+      "table": "message.config",
+      "parent": "message.config",
+      "desc": "消息节点的 className 前缀",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "rtl",
+      "type": "boolean",
+      "default": "false",
+      "table": "message.config",
+      "parent": "message.config",
+      "desc": "是否开启 RTL 模式",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "stack",
+      "type": "boolean | `{ threshold: number }`",
+      "default": "false",
+      "table": "message.config",
+      "parent": "message.config",
+      "desc": "堆叠模式，超过阈值时会将所有消息收起。折叠状态下仅展示最新的消息",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "top",
+      "type": "string | number",
+      "default": "8",
+      "table": "message.config",
+      "parent": "message.config",
+      "desc": "消息距离顶部的位置",
+      "kit": "diff:DIFF-003"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "notice",
+    "icon",
+    "content"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "duration",
+      "file": "demo/duration.tsx",
+      "has_md": true
+    },
+    {
+      "id": "hooks",
+      "file": "demo/hooks.tsx",
+      "has_md": true
+    },
+    {
+      "id": "info",
+      "file": "demo/info.tsx",
+      "has_md": true
+    },
+    {
+      "id": "loading",
+      "file": "demo/loading.tsx",
+      "has_md": true
+    },
+    {
+      "id": "other",
+      "file": "demo/other.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "stack",
+      "file": "demo/stack.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "thenable",
+      "file": "demo/thenable.tsx",
+      "has_md": true
+    },
+    {
+      "id": "update",
+      "file": "demo/update.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokens": [
+    {
+      "name": "zIndexPopup",
+      "type": "number",
+      "desc": "zIndex",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "contentBg",
+      "type": "string",
+      "desc": "message token",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "contentPadding",
+      "type": "string",
+      "desc": "message token",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "message",
+      "assert": "根角色 status + aria-live polite"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "静态方法 message.success 等",
+      "official": "message.success/error/info 全局命令式",
+      "kit": "MessageHost 声明式 + Core.MessageSuccess 等控制动词（G2）",
+      "why": "命令式静态方法归 G2 队列语义；声明式面等价"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "thenable/promise 接口",
+      "official": "message[level]().then()",
+      "kit": "Handle.Done() 通道（G2）",
+      "why": "Promise 语义用 Done channel 等价"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/styles",
+      "official": "语义 class",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "动效/locale",
+      "official": "滑入淡出",
+      "kit": "瞬现",
+      "why": "动效 P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "type(success/error/info/warning/loading)×duration×stack×theme(4)",
+    "geometry": {
+      "rowH": "40",
+      "toastWidth": "360",
+      "radius": "borderRadiusLG=8"
+    },
+    "interactionRules": "OpenMessage 入队；duration 自动关闭；堆叠纵向排列；SetOverlayCount message",
+    "demoCoverage": "info/other/duration/loading/stack 全实现",
+    "fixtures": "msg#0 成功 / msg#1 错误 / msg#2 警告 / msg#3 loading / msg#4 堆叠",
+    "gaps": [
+      "静态方法(DIFF-001)",
+      "thenable(DIFF-002)",
+      "classNames(DIFF-003)",
+      "动效(DIFF-004)"
+    ],
+    "perf": {
+      "mount_ms": 3.02,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [
+      "notice_queue"
+    ],
+    "kitFiles": [
+      "ui/kit/message_props.go",
+      "ui/kit/message_render.go",
+      "ui/kit/message_state.go"
+    ],
+    "window": "message",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "静态方法 DIFF-001",
+      "thenable DIFF-002",
+      "classNames DIFF-003",
+      "动效 DIFF-004"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "成功",
+        "错误",
+        "警告",
+        "加载",
+        "功能 API 表"
+      ],
+      "apiRows": 21,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "msg",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.row_h",
+                "expect": 40
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "成功",
+        "cases": [
+          {
+            "name": "MSG-s1 success",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.type",
+                "expect": "success"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.count",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "错误",
+        "cases": [
+          {
+            "name": "MSG-e1 error",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:msg#1.type",
+                "expect": "error"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "警告",
+        "cases": [
+          {
+            "name": "MSG-w1 warning",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:msg#2.type",
+                "expect": "warning"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "加载",
+        "cases": [
+          {
+            "name": "MSG-l1 loading",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:msg#3.type",
+                "expect": "loading"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

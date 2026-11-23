@@ -1,0 +1,558 @@
+{
+  "specVersion": 2,
+  "component": "dropdown",
+  "behaviorPrefix": "DROPDOWN",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/dropdown/index.zh-CN.md#api",
+      "style": "components/dropdown/style/index.ts",
+      "demos": [
+        "basic",
+        "placement",
+        "arrow",
+        "event",
+        "loading",
+        "selectable",
+        "context-menu"
+      ],
+      "semantic": "components/dropdown/demo/_semantic.tsx",
+      "tests": "components/dropdown/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "arrow",
+      "type": "boolean | { pointAtCenter: boolean }",
+      "default": "false",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "下拉框箭头是否显示",
+      "kit": "DropdownProps.Arrow/ArrowSet"
+    },
+    {
+      "name": "autoAdjustOverflow",
+      "type": "boolean",
+      "default": "true",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "下拉框被遮挡时自动调整位置",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props }) => Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "用于自定义 Dropdown 组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "-",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "菜单是否禁用",
+      "kit": "DropdownProps.Disabled"
+    },
+    {
+      "name": "destroyPopupOnHide",
+      "type": "boolean",
+      "default": "false",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "关闭后是否销毁 Dropdown，使用 `destroyOnHidden` 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "boolean",
+      "default": "false",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "关闭后是否销毁 Dropdown",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "dropdownRender",
+      "type": "(menus: ReactNode) => ReactNode",
+      "default": "-",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "自定义下拉框内容，使用 `popupRender` 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "popupRender",
+      "type": "(menus: ReactNode) => ReactNode",
+      "default": "-",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "自定义弹出框内容",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "(triggerNode: HTMLElement) => HTMLElement",
+      "default": "() => document.body",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "菜单渲染父节点。默认渲染到 body 上，如果你遇到菜单滚动定位问题，试试修改为滚动的区域，并相对其定位。[示例](https://codepen.io/afc163/pen/zEjNOy?editors=0010)",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "menu",
+      "type": "[MenuProps](/components/menu-cn#api)",
+      "default": "-",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "菜单配置项",
+      "kit": "DropdownProps.Items"
+    },
+    {
+      "name": "overlayClassName",
+      "type": "string",
+      "default": "-",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "下拉根元素的类名称, 请使用 `classNames.root` 替换",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "overlayStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "下拉根元素的样式，请使用 `styles.root`",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "placement",
+      "type": "string",
+      "default": "`bottomLeft`",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "菜单弹出位置：`top` `topLeft` `topRight` `bottom` `bottomLeft` `bottomRight` `left` `leftTop` `leftBottom` `right` `rightTop` `rightBottom`",
+      "kit": "DropdownProps.Placement"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom) , CSSProperties> | (info: { props }) => Record<[SemanticDOM](#semantic-dom) , CSSProperties>",
+      "default": "-",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "用于自定义 Dropdown 组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "trigger",
+      "type": "Array&lt;`click`|`hover`|`contextMenu`>",
+      "default": "\\[`hover`]",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "触发下拉的行为，移动端不支持 hover",
+      "kit": "DropdownProps.Trigger"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "-",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "菜单是否显示",
+      "kit": "DropdownProps.Open/OpenSet"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean, info: { source: 'trigger' | 'menu' }) => void",
+      "default": "-",
+      "table": "Dropdown",
+      "parent": "dropdown",
+      "desc": "菜单显示状态改变时调用，点击菜单按钮导致的消失不会触发",
+      "kit": "DropdownProps.OnOpenChange"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "menu",
+    "item"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "arrow",
+      "file": "demo/arrow.tsx",
+      "has_md": true
+    },
+    {
+      "id": "arrow-center",
+      "file": "demo/arrow-center.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "context-menu",
+      "file": "demo/context-menu.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-dropdown",
+      "file": "demo/custom-dropdown.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dropdown-button",
+      "file": "demo/dropdown-button.tsx",
+      "has_md": true
+    },
+    {
+      "id": "event",
+      "file": "demo/event.tsx",
+      "has_md": true
+    },
+    {
+      "id": "extra",
+      "file": "demo/extra.tsx",
+      "has_md": true
+    },
+    {
+      "id": "icon-debug",
+      "file": "demo/icon-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "item",
+      "file": "demo/item.tsx",
+      "has_md": true
+    },
+    {
+      "id": "loading",
+      "file": "demo/loading.tsx",
+      "has_md": true
+    },
+    {
+      "id": "menu-full",
+      "file": "demo/menu-full.tsx",
+      "has_md": true
+    },
+    {
+      "id": "overlay-open",
+      "file": "demo/overlay-open.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "selectable",
+      "file": "demo/selectable.tsx",
+      "has_md": true
+    },
+    {
+      "id": "selection",
+      "file": "demo/selection.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "sub-menu",
+      "file": "demo/sub-menu.tsx",
+      "has_md": true
+    },
+    {
+      "id": "sub-menu-debug",
+      "file": "demo/sub-menu-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "trigger",
+      "file": "demo/trigger.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokens": [
+    {
+      "name": "zIndexPopup",
+      "type": "number",
+      "desc": "zIndex",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "contentRadius",
+      "type": "number",
+      "desc": "dropdown token",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "limitVerticalRadius",
+      "type": "number",
+      "desc": "dropdown token",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "paddingBlock",
+      "type": "number",
+      "desc": "dropdown token",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "dropdown",
+      "assert": "根角色 menu + 菜单项可聚焦"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "子菜单/嵌套",
+      "official": "SubMenu 多级嵌套",
+      "kit": "单层菜单；子菜单挂账",
+      "why": "子菜单 P1"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "web 专属/contextMenu",
+      "official": "popupRender/getPopupContainer/contextMenu",
+      "kit": "无 DOM/右键",
+      "why": "桌面无 DOM"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/styles",
+      "official": "语义 class",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "动效/locale",
+      "official": "淡入淡出",
+      "kit": "瞬现",
+      "why": "动效 P1"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "placement(bottomLeft/bottom/...)×trigger(hover/click)×arrow×disabled×open×theme(4)",
+    "geometry": {
+      "rowH": "32",
+      "menuRadius": "borderRadius=6",
+      "menuBg": "colorBgElevated"
+    },
+    "interactionRules": "hover/click 触发 open；菜单项点击选（disabled/divider 忽略）；SetOverlayCount popup",
+    "demoCoverage": "basic/placement/arrow/event/loading/selectable 全实现",
+    "fixtures": "dd#0 基本 / dd#1 位置 / dd#2 无箭头 / dd#3 禁用项 / dd#4 分隔线",
+    "gaps": [
+      "子菜单(DIFF-001)",
+      "web 专属(DIFF-002)",
+      "classNames(DIFF-003)",
+      "动效(DIFF-004)"
+    ],
+    "perf": {
+      "mount_ms": 3.35,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [
+      "menu"
+    ],
+    "kitFiles": [
+      "ui/kit/dropdown_props.go",
+      "ui/kit/dropdown_render.go",
+      "ui/kit/dropdown_state.go"
+    ],
+    "window": "dropdown",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "子菜单 DIFF-001",
+      "web 专属 DIFF-002",
+      "classNames DIFF-003",
+      "动效 DIFF-004"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "位置",
+        "无箭头",
+        "禁用项",
+        "功能 API 表"
+      ],
+      "apiRows": 17,
+      "minElements": 5
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "dd",
+                "min": 5
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.row_h",
+                "expect": 32
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "DD-b1 几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.row_h",
+                "expect": 32
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.item_count",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "位置",
+        "cases": [
+          {
+            "name": "DD-p1 placement",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dd#1.placement",
+                "expect": "bottom"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "无箭头",
+        "cases": [
+          {
+            "name": "DD-a1 arrow",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dd#2.arrow",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用项",
+        "cases": [
+          {
+            "name": "DD-d1 disabled item",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dd#3.disabled_items",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
