@@ -1,0 +1,266 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+// Layout 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
+// 响应式 breakpoint(DIFF-001)/classNames/styles(DIFF-002)/自定义 trigger(DIFF-003) 挂账。
+//
+//	go run ./examples/kit/layout [-spec-auto|--audit|-fp baseline|check] [-theme ...]
+
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/energye/gpui/examples/internal/doc"
+	_ "github.com/energye/gpui/render/gpu"
+	"github.com/energye/gpui/ui/input"
+	"github.com/energye/gpui/ui/kit"
+	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
+	"github.com/energye/gpui/uitest"
+	"github.com/energye/gpui/uitest/fingerprint"
+)
+
+const windowW, windowH = 1200, 800
+
+const (
+	lyBasic = "基本"
+	lySide  = "侧边栏"
+	lyLight = "浅色侧栏"
+	lyColl  = "可收起"
+)
+
+type lyFixture struct {
+	ID    string
+	Demo  string
+	Props kit.LayoutProps
+	Sider kit.SiderProps
+	UseSider bool
+}
+
+func lyFixtures() []lyFixture {
+	def := kit.DefaultLayoutProps()
+	sd := kit.DefaultSiderProps()
+
+	f0 := lyFixture{ID: "ly#0", Demo: lyBasic, Props: def}
+
+	f1 := lyFixture{ID: "ly#1", Demo: lySide, Props: def, Sider: sd, UseSider: true}
+
+	f2 := lyFixture{ID: "ly#2", Demo: lyLight, Props: def, Sider: sd, UseSider: true}
+	f2.Sider.Theme = "light"
+
+	f3 := lyFixture{ID: "ly#3", Demo: lyColl, Props: def, Sider: sd, UseSider: true}
+	f3.Sider.Collapsible = true
+	f3.Sider.Collapsed = true
+	f3.Sider.CollapsedSet = true
+
+	return []lyFixture{f0, f1, f2, f3}
+}
+
+func namespacedFacts(tokens theme.Tokens) map[string]any {
+	out := map[string]any{}
+	for i, f := range lyFixtures() {
+		id := fmt.Sprintf("ly#%d.", i)
+		out[id+"has_sider"] = f.UseSider
+		out[id+"sider_width"] = f.Sider.Width
+		out[id+"sider_collapsed"] = f.Sider.Collapsed
+		out[id+"sider_theme"] = kit.SiderTheme(f.Sider)
+		r := kit.ResolveLayout(tokens)
+		out[id+"header_h"] = r.HeaderHeight
+	}
+	return out
+}
+
+type headlessController struct{ tokens theme.Tokens }
+
+func (c headlessController) Facts() map[string]any            { return namespacedFacts(c.tokens) }
+func (c headlessController) ScrollY() float64                 { return 0 }
+func (c headlessController) InjectPointer(input.PointerEvent) {}
+func (c headlessController) InjectKey(input.KeyEvent)         {}
+
+type realController struct {
+	win    *kit.Window
+	tokens theme.Tokens
+}
+
+func (c realController) Facts() map[string]any               { return namespacedFacts(c.tokens) }
+func (c realController) ScrollY() float64                    { return c.win.PageScrollY() }
+func (c realController) InjectPointer(ev input.PointerEvent) { c.win.InjectPointer(ev) }
+func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(ev) }
+
+type lyPage struct{}
+
+func (lyPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(lyPageMeta()) }
+
+func lyPageMeta() doc.Meta {
+	return doc.Meta{
+		ID: "layout", Title: "Layout 布局",
+		What: []string{
+			"布局骨架（对齐 antd Layout 6.5.1：Layout/Header/Sider/Content/Footer）",
+			"几何官方 prepareComponentToken verbatim（headerHeight=controlHeight*2=64、headerBg/siderBg=#001529、footerBg=bodyBg=colorBgLayout、triggerHeight=controlHeightLG+marginXXS*2、paddingInline=controlHeightLG*1.25）",
+			"实例模式：Layout 纵向列（含 Sider 横排）；Header 深色高 64；Sider 深色可折叠（宽 200/收起 80/light 主题）；Footer 布局底色",
+			"未实现：响应式 breakpoint(DIFF-001)/classNames/styles(DIFF-002)/自定义 trigger(DIFF-003)",
+		},
+		Demos: []doc.Demo{
+			{Title: lyBasic, Note: "官方 basic：Header/Content/Footer 骨架。", Build: func(ctx kit.BuildContext) kit.Widget { return lyRow(lyBasic) }},
+			{Title: lySide, Note: "官方 side：深色 Sider + Content。", Build: func(ctx kit.BuildContext) kit.Widget { return lyRow(lySide) }},
+			{Title: lyLight, Note: "官方 theme=light：浅色 Sider。", Build: func(ctx kit.BuildContext) kit.Widget { return lyRow(lyLight) }},
+			{Title: lyColl, Note: "官方 collapsible：收起态 Sider（宽 80）。", Build: func(ctx kit.BuildContext) kit.Widget { return lyRow(lyColl) }},
+		},
+		API: layoutAPITable(),
+	}
+}
+
+func lyText(s string, c theme.Color) kit.Widget {
+	return kit.Text(s, kit.TextColor(c))
+}
+
+func lyDemo(f lyFixture) kit.Widget {
+	t := theme.DefaultTokens()
+	content := kit.DecoratedBox(kit.PrimDecorSpec{Bg: t.ColorBgContainer},
+		kit.Padding(kit.EdgeInsetsAll(16), lyText("Content", t.ColorText)))
+	header := kit.Header(kit.HeaderProps{}, lyText("Header", theme.Hex("#ffffff")))
+	footer := kit.Footer(kit.FooterProps{}, lyText("Footer", t.ColorTextSecondary))
+	if !f.UseSider {
+		return kit.Layout(f.Props, header, content, footer)
+	}
+	sider := kit.Sider(f.Sider, kit.Padding(kit.EdgeInsetsAll(12), lyText("Sider", theme.Hex("#ffffff"))))
+	inner := kit.Layout(kit.LayoutProps{}, sider, content)
+	return kit.Layout(f.Props, header, inner, footer)
+}
+
+func lyRow(demo string) kit.Widget {
+	var items []kit.Widget
+	for _, f := range lyFixtures() {
+		if f.Demo != demo {
+			continue
+		}
+		items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(600, 240, lyDemo(f))))
+	}
+	if len(items) == 0 {
+		return kit.SizedBox(0, 0, nil)
+	}
+	return kit.ColumnSpacing(12, items...)
+}
+
+func main() {
+	specAuto := flag.Bool("spec-auto", false, "headless audit (JSON)")
+	auditReal := flag.Bool("audit", false, "real-window audit (JSON)")
+	fpMode := flag.String("fp", "", "fingerprint lane: baseline|check")
+	themeName := flag.String("theme", "default", "theme lane")
+	flag.Parse()
+	specPath := filepath.Join("examples", "kit", "layout", "spec.json")
+
+	if *fpMode != "" {
+		fpPath := "examples/kit/layout/testdata/spec_golden/layout_frame.json"
+		if *themeName != "" && *themeName != "default" {
+			fpPath = "examples/kit/layout/testdata/spec_golden/layout_frame_" + *themeName + ".json"
+		}
+		switch *fpMode {
+		case "baseline", "check":
+			fpRunLayout(*fpMode, fpPath, *themeName)
+			return
+		default:
+			fmt.Fprintln(os.Stderr, "-fp: want baseline|check")
+			os.Exit(2)
+		}
+	}
+
+	if *specAuto {
+		os.Exit(uitest.RunHeadless(headlessController{tokens: uitest.ThemeTokens(*themeName)},
+			func() (rendering.RenderObject, func()) {
+				return kit.HeadlessTreeWithTheme(lyPage{}, uitest.ThemeTokens(*themeName), windowW, 9000)
+			}, specPath, *themeName, os.Stdout))
+	}
+
+	cfg := kit.AppConfig{Name: "kit-layout", Theme: uitest.ThemeTokens(*themeName)}
+	app := kit.NewApp(cfg)
+	defer app.Close()
+	win, err := app.NewWindow(kit.WindowOptions{
+		Title: "gpui kit layout — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Decorations: true, Resizable: true,
+	}, lyPage{})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "layout: window:", err)
+		os.Exit(1)
+	}
+
+	reportPath := ""
+	if *auditReal {
+		if d, err := os.MkdirTemp("", "gpui-ly-audit"); err == nil {
+			reportPath = filepath.Join(d, "audit_report.json")
+		} else {
+			reportPath = filepath.Join(os.TempDir(), "audit_report.json")
+		}
+		go func() {
+			for i := 0; i < 100; i++ {
+				if win.RootNode() != nil && win.FrameStats().Frames >= 1 {
+					break
+				}
+				time.Sleep(100 * time.Millisecond)
+			}
+			rep, err := uitest.RunReal(win, realController{win: win, tokens: uitest.ThemeTokens(*themeName)}, specPath, reportPath, *themeName)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "audit:", err)
+				os.Exit(2)
+			}
+			fmt.Printf("real-window audit: pass=%v failed=%d skipped=%d warn=%d report=%s\n",
+				rep.Pass, rep.Failed, rep.Skipped, rep.Warn, reportPath)
+			app.Quit()
+		}()
+	}
+
+	if err := app.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "layout: run:", err)
+		os.Exit(1)
+	}
+
+	if *auditReal {
+		raw, err := os.ReadFile(reportPath)
+		if err != nil {
+			os.Exit(2)
+		}
+		fmt.Println(string(raw))
+		var rep struct {
+			Pass   bool `json:"pass"`
+			Failed int  `json:"failed"`
+		}
+		if json.Unmarshal(raw, &rep) != nil || !rep.Pass {
+			os.Exit(1)
+		}
+		return
+	}
+	raw, _ := json.Marshal(map[string]any{"ability": "F5-layout", "ok": true, "demos": 4, "spec": "v2"})
+	fmt.Println(string(raw))
+}
+
+func fpRunLayout(mode, fpPath, themeName string) {
+	cfg := kit.AppConfig{Name: "kit-layout-fp", Theme: uitest.ThemeTokens(themeName)}
+	app := kit.NewApp(cfg)
+	defer app.Close()
+	win, err := app.NewWindow(kit.WindowOptions{
+		Title: "gpui kit layout — fingerprint", Width: windowW, Height: windowH,
+		Decorations: true, Resizable: false,
+	}, lyPage{})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "layout fp: window:", err)
+		os.Exit(1)
+	}
+	go func() { os.Exit(fingerprint.Lane(win, mode, fpPath)) }()
+	if err := app.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "layout fp: run:", err)
+		os.Exit(1)
+	}
+}

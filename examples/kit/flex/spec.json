@@ -1,0 +1,370 @@
+{
+  "specVersion": 2,
+  "component": "flex",
+  "behaviorPrefix": "FLEX",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/flex/index.zh-CN.md#api",
+      "style": "components/flex/style/index.ts",
+      "demos": [
+        "basic",
+        "align",
+        "gap",
+        "wrap",
+        "combination",
+        "debug"
+      ],
+      "semantic": "",
+      "tests": "components/flex/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "vertical",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "flex 主轴的方向是否垂直，使用 `flex-direction: column`",
+      "kit": "Props.Vertical"
+    },
+    {
+      "name": "wrap",
+      "type": "[flex-wrap](https://developer.mozilla.org/zh-CN/docs/Web/CSS/flex-wrap) | boolean",
+      "default": "nowrap",
+      "table": "API",
+      "parent": "",
+      "desc": "设置元素单行显示还是多行显示",
+      "kit": "Props.Wrap"
+    },
+    {
+      "name": "justify",
+      "type": "[justify-content](https://developer.mozilla.org/zh-CN/docs/Web/CSS/justify-content)",
+      "default": "normal",
+      "table": "API",
+      "parent": "",
+      "desc": "设置元素在主轴方向上的对齐方式",
+      "kit": "Props.Justify/JustifySet"
+    },
+    {
+      "name": "align",
+      "type": "[align-items](https://developer.mozilla.org/zh-CN/docs/Web/CSS/align-items)",
+      "default": "normal",
+      "table": "API",
+      "parent": "",
+      "desc": "设置元素在交叉轴方向上的对齐方式",
+      "kit": "Props.Align/AlignSet"
+    },
+    {
+      "name": "flex",
+      "type": "[flex](https://developer.mozilla.org/zh-CN/docs/Web/CSS/flex)",
+      "default": "normal",
+      "table": "API",
+      "parent": "",
+      "desc": "flex CSS 简写属性",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "gap",
+      "type": "`small` | `medium` | `large` | string | number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "设置网格之间的间隙",
+      "kit": "Props.Gap/GapPx"
+    },
+    {
+      "name": "component",
+      "type": "React.ComponentType",
+      "default": "`div`",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义元素类型",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "orientation",
+      "type": "`horizontal` | `vertical`",
+      "default": "`horizontal`",
+      "table": "API",
+      "parent": "",
+      "desc": "主轴的方向类型",
+      "kit": "Props.Orientation"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "demos": [
+    {
+      "id": "align",
+      "file": "demo/align.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "combination",
+      "file": "demo/combination.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug",
+      "file": "demo/debug.tsx",
+      "has_md": true
+    },
+    {
+      "id": "gap",
+      "file": "demo/gap.tsx",
+      "has_md": true
+    },
+    {
+      "id": "wrap",
+      "file": "demo/wrap.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tokens": [
+    {
+      "name": "flexGapSM",
+      "type": "number",
+      "desc": "Control the small gap of the element.",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "flexGap",
+      "type": "number",
+      "desc": "Control the gap of the element.",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "flexGapLG",
+      "type": "number",
+      "desc": "Control the large gap of the element.",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "resetStyle",
+      "type": "boolean",
+      "desc": "Reset base style",
+      "src": "ComponentToken"
+    }
+  ],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "flex",
+      "assert": "布局容器，无特定 role"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "component/flex 简写",
+      "official": "component 自定义元素/flex CSS 简写",
+      "kit": "固定 div 语义",
+      "why": "桌面无自定义元素类型；flex 简写归引擎 flex 份额"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "inline",
+      "official": "inline-flex",
+      "kit": "块级布局",
+      "why": "桌面布局无 inline 流"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "vertical×wrap×justify(6)×align(3)×gap(3)×theme(4)",
+    "geometry": {
+      "gapSmall": "paddingXS=8",
+      "gapMedium": "padding=16",
+      "gapLarge": "paddingLG=24"
+    },
+    "interactionRules": "纯布局：主轴分布 justify + 交叉轴 align + wrap 多行；无交互",
+    "demoCoverage": "basic/align/gap/wrap 全实现",
+    "fixtures": "fx#0 基本 / fx#1 对齐 / fx#2 间隙 / fx#3 换行",
+    "gaps": [
+      "component/flex 简写(DIFF-001)",
+      "inline(DIFF-002)"
+    ],
+    "perf": {
+      "mount_ms": 0.07,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/flex_props.go",
+      "ui/kit/flex_widget.go"
+    ],
+    "window": "flex",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "component/flex 简写 DIFF-001",
+      "inline DIFF-002"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "对齐",
+        "间隙",
+        "换行",
+        "功能 API 表"
+      ],
+      "apiRows": 8,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "fx",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fx#0.wrap",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "FX-b1 基本",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fx#0.vertical",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "对齐",
+        "cases": [
+          {
+            "name": "FX-a1 居中",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fx#1.justify",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fx#1.align",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "间隙",
+        "cases": [
+          {
+            "name": "FX-g1 large",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fx#2.gap",
+                "expect": 24
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "换行",
+        "cases": [
+          {
+            "name": "FX-w1 wrap",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fx#3.wrap",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

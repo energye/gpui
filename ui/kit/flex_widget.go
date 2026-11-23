@@ -1,0 +1,53 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// flex_widget.go — Flex 声明式布局容器。children 走 FlexBox（justify/wrap
+// 由引擎 ui/rendering/flex.go 提供）；gap 取 paddingXS/padding/paddingLG。
+
+import (
+	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/rendering"
+)
+
+// Flex lays out children with main-axis distribution and optional wrap.
+func Flex(props FlexProps, children ...Widget) Widget {
+	return flexLayoutWidget{props: props, children: children}
+}
+
+type flexLayoutWidget struct {
+	props    FlexProps
+	children []Widget
+}
+
+func (w flexLayoutWidget) childWidgets() []Widget { return w.children }
+
+func (w flexLayoutWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
+	t := ctx.Theme()
+	gap := ResolveFlexGap(w.props, t.PaddingXS, t.Padding, t.PaddingLG)
+	horizontal := !FlexIsVertical(w.props)
+	items := make([]prim.FlexItem, len(children))
+	for i, ch := range children {
+		items[i] = prim.FlexItem{Child: ch}
+	}
+	cross := prim.CrossStart
+	switch w.props.Align {
+	case FlexAlignCenter:
+		cross = prim.CrossCenter
+	case FlexAlignStretch:
+		cross = prim.CrossStretch
+	}
+	f := prim.NewFlexBoxJustify(horizontal, gap, cross, w.props.Justify, w.props.Wrap, ctx.Dir(), items)
+	if w.props.Width > 0 {
+		return prim.NewSizedBox(w.props.Width, 0, f)
+	}
+	return f
+}

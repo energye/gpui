@@ -1,0 +1,282 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+// TreeSelect 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
+// 异步 loadData(DIFF-001)/搜索(DIFF-001)/classNames(DIFF-002)/自定义渲染(DIFF-003)/动效(DIFF-004) 挂账。
+//
+//	go run ./examples/kit/tree-select [-spec-auto|--audit|-fp baseline|check] [-theme ...]
+
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/energye/gpui/examples/internal/doc"
+	_ "github.com/energye/gpui/render/gpu"
+	"github.com/energye/gpui/ui/input"
+	"github.com/energye/gpui/ui/kit"
+	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
+	"github.com/energye/gpui/uitest"
+	"github.com/energye/gpui/uitest/fingerprint"
+)
+
+const windowW, windowH = 1200, 800
+
+const (
+	tsBasic   = "基本"
+	tsCheck   = "可勾选"
+	tsMultiple = "多选"
+	tsExpand  = "默认展开"
+)
+
+type tsFixture struct {
+	ID    string
+	Demo  string
+	Props kit.TreeSelectProps
+}
+
+func tsTreeData() []kit.TreeSelectNode {
+	return []kit.TreeSelectNode{
+		{Value: "parent 1", Title: "parent 1", Children: []kit.TreeSelectNode{
+			{Value: "parent 1-0", Title: "parent 1-0", Children: []kit.TreeSelectNode{
+				{Value: "leaf1", Title: "leaf1"},
+				{Value: "leaf2", Title: "leaf2"},
+			}},
+			{Value: "parent 1-1", Title: "parent 1-1", Children: []kit.TreeSelectNode{
+				{Value: "leaf3", Title: "leaf3"},
+			}},
+		}},
+	}
+}
+
+func tsFixtures() []tsFixture {
+	def := kit.DefaultTreeSelectProps()
+
+	f0 := def
+	f0.TrackID = "ts#0"
+	f0.TreeData = tsTreeData()
+	f0.Open = true
+	f0.OpenSet = true
+	f0.TreeDefaultExpandedKeys = []string{"parent 1"}
+	f0.Placeholder = "Please select"
+
+	f1 := def
+	f1.TrackID = "ts#1"
+	f1.TreeData = tsTreeData()
+	f1.TreeCheckable = true
+	f1.DefaultValue = []string{"leaf1", "leaf2"}
+	f1.TreeDefaultExpandAll = true
+
+	f2 := def
+	f2.TrackID = "ts#2"
+	f2.TreeData = tsTreeData()
+	f2.Multiple = true
+	f2.DefaultValue = []string{"leaf1"}
+	f2.TreeDefaultExpandAll = true
+
+	f3 := def
+	f3.TrackID = "ts#3"
+	f3.TreeData = tsTreeData()
+	f3.TreeDefaultExpandAll = true
+	f3.Open = true
+	f3.OpenSet = true
+
+	return []tsFixture{
+		{ID: "ts#0", Demo: tsBasic, Props: f0},
+		{ID: "ts#1", Demo: tsCheck, Props: f1},
+		{ID: "ts#2", Demo: tsMultiple, Props: f2},
+		{ID: "ts#3", Demo: tsExpand, Props: f3},
+	}
+}
+
+func namespacedFacts(tokens theme.Tokens) map[string]any {
+	out := map[string]any{}
+	for i, f := range tsFixtures() {
+		id := fmt.Sprintf("ts#%d.", i)
+		out[id+"checkable"] = f.Props.TreeCheckable
+		out[id+"multiple"] = f.Props.Multiple
+		out[id+"width"] = f.Props.Width
+		inst := kit.BuildTreeSelect(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
+		out[id+"is_open"] = inst.IsOpen()
+		out[id+"value_len"] = len(inst.Value())
+		out[id+"expanded"] = len(inst.ExpandedKeys())
+	}
+	return out
+}
+
+type headlessController struct{ tokens theme.Tokens }
+
+func (c headlessController) Facts() map[string]any            { return namespacedFacts(c.tokens) }
+func (c headlessController) ScrollY() float64                 { return 0 }
+func (c headlessController) InjectPointer(input.PointerEvent) {}
+func (c headlessController) InjectKey(input.KeyEvent)         {}
+
+type realController struct {
+	win    *kit.Window
+	tokens theme.Tokens
+}
+
+func (c realController) Facts() map[string]any               { return namespacedFacts(c.tokens) }
+func (c realController) ScrollY() float64                    { return c.win.PageScrollY() }
+func (c realController) InjectPointer(ev input.PointerEvent) { c.win.InjectPointer(ev) }
+func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(ev) }
+
+type tsPage struct{}
+
+func (tsPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(tsPageMeta()) }
+
+func tsPageMeta() doc.Meta {
+	return doc.Meta{
+		ID: "tree-select", Title: "TreeSelect 树选择",
+		What: []string{
+			"树选择（对齐 antd TreeSelect 6.5.1：触发框 + 树下拉 + 单选/多选/勾选）",
+			"几何复用 Tree initComponentToken（titleHeight=controlHeightSM=24、indentSize=24、nodeSelectedBg=controlItemBgActive）+ Input 触发框几何",
+			"实例模式：树展平/缩进/展开 + 勾选父子联动（treeCheckStrictly 关）+ 单选/多选取值",
+			"未实现：异步 loadData/搜索(DIFF-001)/classNames(DIFF-002)/自定义渲染(DIFF-003)/动效(DIFF-004)",
+		},
+		Demos: []doc.Demo{
+			{Title: tsBasic, Note: "官方 basic：单选树下拉。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsBasic) }},
+			{Title: tsCheck, Note: "官方 checkable：勾选父子联动。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsCheck) }},
+			{Title: tsMultiple, Note: "官方 multiple：多选。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsMultiple) }},
+			{Title: tsExpand, Note: "官方 treeDefaultExpandAll：全展开。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsExpand) }},
+		},
+		API: treeSelectAPITable(),
+	}
+}
+
+func tsRow(demo string) kit.Widget {
+	var items []kit.Widget
+	for _, f := range tsFixtures() {
+		if f.Demo != demo {
+			continue
+		}
+		items = append(items, kit.TrackedRect(f.ID, kit.TreeSelect(f.Props)))
+	}
+	if len(items) == 0 {
+		return kit.SizedBox(0, 0, nil)
+	}
+	return kit.ColumnSpacing(12, items...)
+}
+
+func main() {
+	specAuto := flag.Bool("spec-auto", false, "headless audit (JSON)")
+	auditReal := flag.Bool("audit", false, "real-window audit (JSON)")
+	fpMode := flag.String("fp", "", "fingerprint lane: baseline|check")
+	themeName := flag.String("theme", "default", "theme lane")
+	flag.Parse()
+	specPath := filepath.Join("examples", "kit", "tree-select", "spec.json")
+
+	if *fpMode != "" {
+		fpPath := "examples/kit/tree-select/testdata/spec_golden/tree_select_frame.json"
+		if *themeName != "" && *themeName != "default" {
+			fpPath = "examples/kit/tree-select/testdata/spec_golden/tree_select_frame_" + *themeName + ".json"
+		}
+		switch *fpMode {
+		case "baseline", "check":
+			fpRunTreeSelect(*fpMode, fpPath, *themeName)
+			return
+		default:
+			fmt.Fprintln(os.Stderr, "-fp: want baseline|check")
+			os.Exit(2)
+		}
+	}
+
+	if *specAuto {
+		os.Exit(uitest.RunHeadless(headlessController{tokens: uitest.ThemeTokens(*themeName)},
+			func() (rendering.RenderObject, func()) {
+				return kit.HeadlessTreeWithTheme(tsPage{}, uitest.ThemeTokens(*themeName), windowW, 9000)
+			}, specPath, *themeName, os.Stdout))
+	}
+
+	cfg := kit.AppConfig{Name: "kit-tree-select", Theme: uitest.ThemeTokens(*themeName)}
+	app := kit.NewApp(cfg)
+	defer app.Close()
+	win, err := app.NewWindow(kit.WindowOptions{
+		Title: "gpui kit tree-select — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Decorations: true, Resizable: true,
+	}, tsPage{})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "tree-select: window:", err)
+		os.Exit(1)
+	}
+
+	reportPath := ""
+	if *auditReal {
+		if d, err := os.MkdirTemp("", "gpui-ts-audit"); err == nil {
+			reportPath = filepath.Join(d, "audit_report.json")
+		} else {
+			reportPath = filepath.Join(os.TempDir(), "audit_report.json")
+		}
+		go func() {
+			for i := 0; i < 100; i++ {
+				if win.RootNode() != nil && win.FrameStats().Frames >= 1 {
+					break
+				}
+				time.Sleep(100 * time.Millisecond)
+			}
+			rep, err := uitest.RunReal(win, realController{win: win, tokens: uitest.ThemeTokens(*themeName)}, specPath, reportPath, *themeName)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "audit:", err)
+				os.Exit(2)
+			}
+			fmt.Printf("real-window audit: pass=%v failed=%d skipped=%d warn=%d report=%s\n",
+				rep.Pass, rep.Failed, rep.Skipped, rep.Warn, reportPath)
+			app.Quit()
+		}()
+	}
+
+	if err := app.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "tree-select: run:", err)
+		os.Exit(1)
+	}
+
+	if *auditReal {
+		raw, err := os.ReadFile(reportPath)
+		if err != nil {
+			os.Exit(2)
+		}
+		fmt.Println(string(raw))
+		var rep struct {
+			Pass   bool `json:"pass"`
+			Failed int  `json:"failed"`
+		}
+		if json.Unmarshal(raw, &rep) != nil || !rep.Pass {
+			os.Exit(1)
+		}
+		return
+	}
+	raw, _ := json.Marshal(map[string]any{"ability": "F3-tree-select", "ok": true, "demos": 4, "spec": "v2"})
+	fmt.Println(string(raw))
+}
+
+func fpRunTreeSelect(mode, fpPath, themeName string) {
+	cfg := kit.AppConfig{Name: "kit-tree-select-fp", Theme: uitest.ThemeTokens(themeName)}
+	app := kit.NewApp(cfg)
+	defer app.Close()
+	win, err := app.NewWindow(kit.WindowOptions{
+		Title: "gpui kit tree-select — fingerprint", Width: windowW, Height: windowH,
+		Decorations: true, Resizable: false,
+	}, tsPage{})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "tree-select fp: window:", err)
+		os.Exit(1)
+	}
+	go func() { os.Exit(fingerprint.Lane(win, mode, fpPath)) }()
+	if err := app.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "tree-select fp: run:", err)
+		os.Exit(1)
+	}
+}

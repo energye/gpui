@@ -1,0 +1,1097 @@
+{
+  "component": "tree",
+  "version": "6.5.1",
+  "generated": "2026-11-24T02:01:58",
+  "source_dir": "components/tree",
+  "api": [
+    {
+      "name": "allowDrop",
+      "type": "({ dropNode, dropPosition }) =\u003e boolean",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否允许拖拽时放置在该节点"
+    },
+    {
+      "name": "autoExpandParent",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否自动展开父节点"
+    },
+    {
+      "name": "blockNode",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否节点占据一行"
+    },
+    {
+      "name": "checkable",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "节点前添加 Checkbox 复选框"
+    },
+    {
+      "name": "checkedKeys",
+      "type": "string\\[] | {checked: string\\[], halfChecked: string\\[]}",
+      "default": "\\[]",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "（受控）选中复选框的树节点（注意：父子节点有关联，如果传入父节点 key，则子节点自动选中；相应当子节点 key 都传入，父节点也自动选中。当设置 `checkable` 和 `checkStrictly`，它是一个有`checked`和`halfChecked`属性的对象，并且父子节点的选中与否不再关联"
+    },
+    {
+      "name": "checkStrictly",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "checkable 状态下节点选择完全受控（父子节点选中状态不再关联）"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "defaultCheckedKeys",
+      "type": "string\\[]",
+      "default": "\\[]",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "默认选中复选框的树节点"
+    },
+    {
+      "name": "defaultExpandAll",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "默认展开所有树节点"
+    },
+    {
+      "name": "defaultExpandedKeys",
+      "type": "string\\[]",
+      "default": "\\[]",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "默认展开指定的树节点"
+    },
+    {
+      "name": "defaultExpandParent",
+      "type": "boolean",
+      "default": "true",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "默认展开父节点"
+    },
+    {
+      "name": "defaultSelectedKeys",
+      "type": "string\\[]",
+      "default": "\\[]",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "默认选中的树节点"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "将树禁用"
+    },
+    {
+      "name": "draggable",
+      "type": "boolean | ((node: DataNode) =\u003e boolean) | { icon?: React.ReactNode | false, nodeDraggable?: (node: DataNode) =\u003e boolean }",
+      "default": "false",
+      "since": "`config`: 4.17.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "设置节点可拖拽，可以通过 `icon: false` 关闭拖拽提示图标"
+    },
+    {
+      "name": "expandedKeys",
+      "type": "string\\[]",
+      "default": "\\[]",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "（受控）展开指定的树节点"
+    },
+    {
+      "name": "fieldNames",
+      "type": "object",
+      "default": "{ title: `title`, key: `key`, children: `children` }",
+      "since": "4.17.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "自定义节点 title、key、children 的字段"
+    },
+    {
+      "name": "filterTreeNode",
+      "type": "function(node)",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "按需筛选树节点（高亮），返回 true"
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "设置虚拟滚动容器高度，设置后内部节点不再支持横向滚动"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode | (props) =\u003e ReactNode",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "在标题之前插入自定义图标。需要设置 `showIcon` 为 true"
+    },
+    {
+      "name": "loadData",
+      "type": "function(node)",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "异步加载数据"
+    },
+    {
+      "name": "loadedKeys",
+      "type": "string\\[]",
+      "default": "\\[]",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "（受控）已经加载的节点，需要配合 `loadData` 使用"
+    },
+    {
+      "name": "motion",
+      "type": "CSSMotionProps",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "自定义树的动画配置"
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "支持点选多个节点（节点本身）"
+    },
+    {
+      "name": "rootStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "since": "4.20.0",
+      "deprecated": true,
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "Tree 最外层样式，请使用 `styles.root` 替代"
+    },
+    {
+      "name": "selectable",
+      "type": "boolean",
+      "default": "true",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否可选中"
+    },
+    {
+      "name": "selectedKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "（受控）设置选中的树节点，多选需设置 `multiple` 为 true"
+    },
+    {
+      "name": "showIcon",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "控制是否展示 `icon` 节点，没有默认样式"
+    },
+    {
+      "name": "showLine",
+      "type": "boolean | { showLeafIcon: ReactNode | ((props: AntTreeNodeProps) =\u003e ReactNode) }",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否展示连接线"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "switcherIcon",
+      "type": "ReactNode | ((props: AntTreeNodeProps) =\u003e ReactNode)",
+      "default": "-",
+      "since": "renderProps: 4.20.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "自定义树节点的展开/折叠图标（`showLine` 下不会自动 rotate）"
+    },
+    {
+      "name": "switcherLoadingIcon",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "5.20.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "自定义树节点的加载图标"
+    },
+    {
+      "name": "titleRender",
+      "type": "(nodeData) =\u003e ReactNode",
+      "default": "-",
+      "since": "4.5.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "自定义渲染节点"
+    },
+    {
+      "name": "treeData",
+      "type": "array\u0026lt;{key, title, children, \\[disabled, selectable]}\u003e",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "treeNodes 数据，如果设置则不需要手动构造 TreeNode 节点（key 在整个树范围内唯一）"
+    },
+    {
+      "name": "virtual",
+      "type": "boolean",
+      "default": "true",
+      "since": "4.1.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "设置 false 时关闭虚拟滚动"
+    },
+    {
+      "name": "onCheck",
+      "type": "function(checkedKeys, e:{checked: boolean, checkedNodes, node, event, halfCheckedKeys})",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "点击复选框触发"
+    },
+    {
+      "name": "onDoubleClick",
+      "type": "function(event, node)",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "双击树节点触发"
+    },
+    {
+      "name": "onDragEnd",
+      "type": "function({event, node})",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "dragend 触发时调用"
+    },
+    {
+      "name": "onDragEnter",
+      "type": "function({event, node, expandedKeys})",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "dragenter 触发时调用"
+    },
+    {
+      "name": "onDragLeave",
+      "type": "function({event, node})",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "dragleave 触发时调用"
+    },
+    {
+      "name": "onDragOver",
+      "type": "function({event, node})",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "dragover 触发时调用"
+    },
+    {
+      "name": "onDragStart",
+      "type": "function({event, node})",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "开始拖拽时调用"
+    },
+    {
+      "name": "onDrop",
+      "type": "function({event, node, dragNode, dragNodesKeys})",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "drop 触发时调用"
+    },
+    {
+      "name": "onExpand",
+      "type": "function(expandedKeys, {expanded: boolean, node})",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "展开/收起节点时触发"
+    },
+    {
+      "name": "onLoad",
+      "type": "function(loadedKeys, {event, node})",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "节点加载完毕时触发"
+    },
+    {
+      "name": "onRightClick",
+      "type": "function({event, node})",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "响应右键点击"
+    },
+    {
+      "name": "onSelect",
+      "type": "function(selectedKeys, e:{selected: boolean, selectedNodes, node, event})",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "点击树节点触发"
+    },
+    {
+      "name": "checkable",
+      "type": "boolean",
+      "default": "-",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "当树为 checkable 时，设置独立节点是否展示 Checkbox"
+    },
+    {
+      "name": "disableCheckbox",
+      "type": "boolean",
+      "default": "false",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "禁掉 checkbox"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "禁掉响应"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode | (props) =\u003e ReactNode",
+      "default": "-",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "自定义图标。可接收组件，props 为当前节点 props"
+    },
+    {
+      "name": "isLeaf",
+      "type": "boolean",
+      "default": "-",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "设置为叶子节点 (设置了 `loadData` 时有效)。为 `false` 时会强制将其作为父节点"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "(内部计算出的节点位置)",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "被树的 (default)ExpandedKeys / (default)CheckedKeys / (default)SelectedKeys 属性所用。注意：整个树范围内的所有节点的 key 值不能重复！"
+    },
+    {
+      "name": "selectable",
+      "type": "boolean",
+      "default": "true",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "设置节点是否可被选中"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "`---`",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "标题"
+    },
+    {
+      "name": "expandAction",
+      "type": "string | boolean",
+      "default": "`click`",
+      "table": "DirectoryTree props",
+      "parent": "directorytree props",
+      "desc": "目录展开逻辑，可选：false | `click` | `doubleClick`"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，设置树形控件的基础样式、布局和容器控制"
+    },
+    {
+      "name": "item",
+      "desc": "条目元素，设置树节点的基础样式、拖拽状态、角色属性、缩进、切换器、内容包装器等节点结构"
+    },
+    {
+      "name": "itemIcon",
+      "desc": "图标元素，设置树节点图标的样式、尺寸和状态显示"
+    },
+    {
+      "name": "itemTitle",
+      "desc": "标题元素，设置树节点标题文字的显示样式和文本内容"
+    },
+    {
+      "name": "itemSwitcher",
+      "desc": "展开收起切换器元素，设置树节点展开/收起按钮的样式和背景"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic-controlled",
+      "file": "demo/basic-controlled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "big-data",
+      "file": "demo/big-data.tsx",
+      "has_md": true
+    },
+    {
+      "id": "block-node",
+      "file": "demo/block-node.tsx",
+      "has_md": false
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customized-icon",
+      "file": "demo/customized-icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "directory",
+      "file": "demo/directory.tsx",
+      "has_md": true
+    },
+    {
+      "id": "directory-debug",
+      "file": "demo/directory-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "drag-debug",
+      "file": "demo/drag-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "draggable",
+      "file": "demo/draggable.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic",
+      "file": "demo/dynamic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "line",
+      "file": "demo/line.tsx",
+      "has_md": true
+    },
+    {
+      "id": "line-debug",
+      "file": "demo/line-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "multiple-line",
+      "file": "demo/multiple-line.tsx",
+      "has_md": true
+    },
+    {
+      "id": "search",
+      "file": "demo/search.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "switcher-icon",
+      "file": "demo/switcher-icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "virtual-scroll",
+      "file": "demo/virtual-scroll.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-tree",
+    "tokens": [
+      {
+        "name": "titleHeight",
+        "type": "number",
+        "desc": "Node title height",
+        "src": "TreeSharedToken"
+      },
+      {
+        "name": "switcherSize",
+        "type": "number",
+        "desc": "Switcher width of tree",
+        "src": "TreeSharedToken"
+      },
+      {
+        "name": "indentSize",
+        "type": "number",
+        "desc": "Indent width of tree",
+        "src": "TreeSharedToken"
+      },
+      {
+        "name": "nodeHoverBg",
+        "type": "string",
+        "desc": "Background color of hovered node",
+        "src": "TreeSharedToken"
+      },
+      {
+        "name": "nodeHoverColor",
+        "type": "string",
+        "desc": "Text color of hovered node",
+        "src": "TreeSharedToken"
+      },
+      {
+        "name": "nodeSelectedBg",
+        "type": "string",
+        "desc": "Background color of selected node",
+        "src": "TreeSharedToken"
+      },
+      {
+        "name": "nodeSelectedColor",
+        "type": "string",
+        "desc": "Text color of selected node",
+        "src": "TreeSharedToken"
+      },
+      {
+        "name": "directoryNodeSelectedColor",
+        "type": "string",
+        "desc": "Text color of selected directory node",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "directoryNodeSelectedBg",
+        "type": "string",
+        "desc": "Background color of selected directory node",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "treeCls",
+        "value": ""
+      },
+      {
+        "key": "treeNodeCls",
+        "value": ""
+      },
+      {
+        "key": "treeNodePadding",
+        "value": ""
+      }
+    ],
+    "unitless": null,
+    "style_fns": [
+      "genBaseStyle",
+      "genDirectoryStyle"
+    ],
+    "selectors": [
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "titleHeight",
+            "value": ""
+          },
+          {
+            "key": "switcherSize",
+            "value": "titleHeight"
+          },
+          {
+            "key": "indentSize",
+            "value": "titleHeight"
+          },
+          {
+            "key": "nodeHoverBg",
+            "value": "controlItemBgHover"
+          },
+          {
+            "key": "nodeHoverColor",
+            "value": "token.colorText"
+          },
+          {
+            "key": "nodeSelectedBg",
+            "value": "controlItemBgActive"
+          },
+          {
+            "key": "nodeSelectedColor",
+            "value": "token.colorText"
+          },
+          {
+            "key": "directoryNodeSelectedColor",
+            "value": "colorTextLightSolid"
+          },
+          {
+            "key": "directoryNodeSelectedBg",
+            "value": "colorPrimary"
+          }
+        ],
+        "includes": [
+          "initComponentToken(token)"
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "name": "genCollapseMotion",
+        "file": "style/index.ts",
+        "line": 6
+      },
+      {
+        "name": "genCollapseMotion",
+        "file": "style/index.ts",
+        "line": 529
+      }
+    ],
+    "files": [
+      "directory.ts",
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/checkable-align-debug.test.tsx",
+      "describes": [
+        "Tree checkable node align (debug)"
+      ],
+      "cases": [
+        {
+          "title": "default token: single-line parent",
+          "expects": 2
+        },
+        {
+          "title": "default token: multi-line parent and child",
+          "expects": 2
+        },
+        {
+          "title": "custom component token titleHeight (larger row): margin offset scales",
+          "expects": 2
+        },
+        {
+          "title": "custom component token titleHeight (tight row)",
+          "expects": 2
+        },
+        {
+          "title": "RTL: checkbox still uses block-axis margin (not swapped with inline)",
+          "expects": 2
+        },
+        {
+          "title": "blockNode + checkable + wrapping parent (flex stretch on content)",
+          "expects": 2
+        }
+      ],
+      "expects": 12
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/directory.test.tsx",
+      "describes": [
+        "Directory Tree",
+        "expand",
+        "with state control"
+      ],
+      "helpers": [
+        "mountTest",
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "click",
+          "expects": 2
+        },
+        {
+          "title": "double click",
+          "expects": 2
+        },
+        {
+          "title": "click",
+          "expects": 1
+        },
+        {
+          "title": "doubleClick",
+          "expects": 1
+        },
+        {
+          "title": "defaultExpandAll",
+          "expects": 1
+        },
+        {
+          "title": "select multi nodes when shift key down",
+          "expects": 6
+        },
+        {
+          "title": "DirectoryTree should expend all when use treeData and defaultExpandAll is true",
+          "expects": 1
+        },
+        {
+          "title": "defaultExpandParent",
+          "expects": 1
+        },
+        {
+          "title": "defaultExpandParent with false",
+          "expects": 1
+        },
+        {
+          "title": "expandedKeys update",
+          "expects": 1
+        },
+        {
+          "title": "selectedKeys update",
+          "expects": 1
+        },
+        {
+          "title": "group select",
+          "expects": 13
+        },
+        {
+          "title": "onDoubleClick",
+          "expects": 1
+        },
+        {
+          "title": "should not expand tree now when pressing ctrl",
+          "expects": 2
+        },
+        {
+          "title": "should not expand tree now when click leaf node",
+          "expects": 2
+        },
+        {
+          "title": "ref support",
+          "expects": 1
+        },
+        {
+          "title": "fieldNames support",
+          "expects": 2
+        }
+      ],
+      "expects": 39
+    },
+    {
+      "name": "__tests__/dropIndicator.test.tsx",
+      "describes": [
+        "dropIndicatorRender"
+      ],
+      "cases": [
+        {
+          "title": "work with dropPosition before (1)",
+          "expects": 1
+        },
+        {
+          "title": "work with dropPosition inner (-0)",
+          "expects": 1
+        },
+        {
+          "title": "work with dropPosition after (-1)",
+          "expects": 1
+        },
+        {
+          "title": "work with drop level",
+          "expects": 1
+        },
+        {
+          "title": "work with drop level (rtl)",
+          "expects": 1
+        }
+      ],
+      "expects": 5
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Tree image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Tree",
+        "draggable",
+        "hidden switcherIcon",
+        "form disabled"
+      ],
+      "cases": [
+        {
+          "title": "icon and switcherIcon of Tree with showLine should render correctly",
+          "expects": 1
+        },
+        {
+          "title": "switcherIcon in Tree should not render at leaf nodes",
+          "expects": 1
+        },
+        {
+          "title": "leaf nodes should render custom icons when provided",
+          "expects": 1
+        },
+        {
+          "title": "leaf nodes should render custom icons when provided as render function",
+          "expects": 1
+        },
+        {
+          "title": "leaf nodes should render custom icons when provided as string",
+          "expects": 1
+        },
+        {
+          "title": "switcherIcon in Tree could be string",
+          "expects": 1
+        },
+        {
+          "title": "switcherIcon should be loading icon when loadData",
+          "expects": 1
+        },
+        {
+          "title": "support switcherLoadingIcon prop when loadData",
+          "expects": 1
+        },
+        {
+          "title": "switcherIcon in Tree could be render prop function",
+          "expects": 1
+        },
+        {
+          "title": "showLine is object type should render correctly",
+          "expects": 1
+        },
+        {
+          "title": "hide icon",
+          "expects": 1
+        },
+        {
+          "title": "customize icon",
+          "expects": 1
+        },
+        {
+          "title": "nodeDraggable",
+          "expects": 1
+        },
+        {
+          "title": "nodeDraggable func",
+          "expects": 1
+        },
+        {
+          "title": "use `switcherIcon={() =\u003e null}`",
+          "expects": 1
+        },
+        {
+          "title": "use `switcherIcon={null}`",
+          "expects": 1
+        },
+        {
+          "title": "customize classNames and styles",
+          "expects": 7
+        },
+        {
+          "title": "should support Form disabled",
+          "expects": 1
+        },
+        {
+          "title": "set Tree enabled when ConfigProvider componentDisabled is false",
+          "expects": 2
+        }
+      ],
+      "expects": 26
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Tree.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "should support static classNames and styles",
+          "expects": 4
+        },
+        {
+          "title": "should support function-based classNames and styles",
+          "expects": 3
+        }
+      ],
+      "expects": 7
+    },
+    {
+      "name": "__tests__/type.test.tsx",
+      "describes": [
+        "Tree.TypeScript"
+      ],
+      "cases": [
+        {
+          "title": "without generic",
+          "expects": 1
+        },
+        {
+          "title": "support generic",
+          "expects": 1
+        },
+        {
+          "title": "directoryTree support generic",
+          "expects": 1
+        },
+        {
+          "title": "draggable/icon/switcherIcon params type",
+          "expects": 1
+        }
+      ],
+      "expects": 4
+    },
+    {
+      "name": "__tests__/util.test.tsx",
+      "describes": [
+        "Tree util",
+        "calcRangeKeys",
+        "SwitcherIconCom"
+      ],
+      "cases": [
+        {
+          "title": "calc range keys",
+          "expects": 1
+        },
+        {
+          "title": "return startKey when startKey === endKey",
+          "expects": 1
+        },
+        {
+          "title": "return empty array without startKey and endKey",
+          "expects": 1
+        },
+        {
+          "title": "returns a loading icon when loading",
+          "expects": 1
+        },
+        {
+          "title": "returns nothing when node is a leaf without showLine",
+          "expects": 1
+        },
+        {
+          "title": "returns a custom leaf icon when provided",
+          "expects": 2
+        },
+        {
+          "title": "returns %p element when showLeafIcon is %p",
+          "each": true,
+          "expects": 1
+        }
+      ],
+      "expects": 8
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 55,
+    "demos": 19,
+    "selectors": 1,
+    "tokens": 9,
+    "test_files": 12,
+    "test_cases": 60,
+    "semantic": 5
+  },
+  "warnings": null
+}

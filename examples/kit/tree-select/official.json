@@ -1,0 +1,937 @@
+{
+  "component": "tree-select",
+  "version": "6.5.1",
+  "generated": "2026-11-24T02:11:37",
+  "source_dir": "components/tree-select",
+  "api": [
+    {
+      "name": "allowClear",
+      "type": "boolean | { clearIcon?: ReactNode }",
+      "default": "false",
+      "since": "5.8.0: 支持对象形式",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "自定义清除按钮"
+    },
+    {
+      "name": "autoClearSearchValue",
+      "type": "boolean",
+      "default": "true",
+      "deprecated": true,
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "当多选模式下值被选择，自动清空搜索框"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "true",
+      "since": "-",
+      "deprecated": true,
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否带边框，请使用 `variant` 替代"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否默认展开下拉菜单"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | string\\[]",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "指定默认选中的条目"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否禁用"
+    },
+    {
+      "name": "dropdownClassName",
+      "type": "string",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "下拉菜单的 className 属性，请使用 `classNames.popup.root` 替代"
+    },
+    {
+      "name": "dropdownMatchSelectWidth",
+      "type": "boolean | number",
+      "default": "true",
+      "since": "-",
+      "deprecated": true,
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "下拉菜单和选择器是否同宽，请使用 `popupMatchSelectWidth` 替代"
+    },
+    {
+      "name": "popupClassName",
+      "type": "string",
+      "default": "-",
+      "since": "4.23.0",
+      "deprecated": true,
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "下拉菜单的 className 属性，使用 `classNames.popup.root` 替换"
+    },
+    {
+      "name": "popupMatchSelectWidth",
+      "type": "boolean | number",
+      "default": "true",
+      "since": "5.5.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "下拉菜单和选择器同宽。默认将设置 `min-width`，当值小于选择框宽度时会被忽略。false 时会关闭虚拟滚动"
+    },
+    {
+      "name": "dropdownRender",
+      "type": "(originNode: ReactNode, props) =\u003e ReactNode",
+      "default": "-",
+      "deprecated": true,
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "自定义下拉框内容，使用 `popupRender` 替换"
+    },
+    {
+      "name": "popupRender",
+      "type": "(originNode: ReactNode, props) =\u003e ReactNode",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "自定义下拉框内容"
+    },
+    {
+      "name": "dropdownStyle",
+      "type": "object",
+      "default": "-",
+      "deprecated": true,
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "下拉菜单的样式，使用 `styles.popup.root` 替换"
+    },
+    {
+      "name": "fieldNames",
+      "type": "object",
+      "default": "{ label: `label`, value: `value`, children: `children` }",
+      "since": "4.17.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "自定义节点 label、value、children 的字段"
+    },
+    {
+      "name": "filterTreeNode",
+      "type": "boolean | function(inputValue: string, treeNode: TreeNode) (函数需要返回 bool 值)",
+      "default": "function",
+      "deprecated": true,
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否根据输入项进行筛选，默认用 treeNodeFilterProp 的值作为要筛选的 TreeNode 的属性值"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "function(triggerNode)",
+      "default": "() =\u003e document.body",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "菜单渲染父节点。默认渲染到 body 上，如果你遇到菜单滚动定位问题，试试修改为滚动的区域，并相对其定位。[示例](https://codepen.io/afc163/pen/zEjNOy?editors=0010)"
+    },
+    {
+      "name": "labelInValue",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否把每个选项的 label 包装到 value 中，会把 value 类型从 `string` 变为 {value: string, label: ReactNode, halfChecked: boolean(选项列表是否为半选状态，并且不会展示到值中) } 的格式"
+    },
+    {
+      "name": "listHeight",
+      "type": "number",
+      "default": "256",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "设置弹窗滚动高度"
+    },
+    {
+      "name": "loadData",
+      "type": "function(node)",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "异步加载数据。在过滤时不会调用以防止网络堵塞，可参考 FAQ 获得更多内容"
+    },
+    {
+      "name": "maxCount",
+      "type": "number",
+      "default": "-",
+      "since": "5.23.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "指定可选中的最多 items 数量，仅在 `multiple=true` 时生效。如果此时 (`showCheckedStrategy = 'SHOW_ALL'` 且未开启 `treeCheckStrictly`)，或使用 `showCheckedStrategy = 'SHOW_PARENT'`，则maxCount无效。"
+    },
+    {
+      "name": "maxTagCount",
+      "type": "number | `responsive`",
+      "default": "-",
+      "since": "responsive: 4.10",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "最多显示多少个 tag，响应式模式会对性能产生损耗"
+    },
+    {
+      "name": "maxTagPlaceholder",
+      "type": "ReactNode | function(omittedValues)",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "隐藏 tag 时显示的内容"
+    },
+    {
+      "name": "maxTagTextLength",
+      "type": "number",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "最大显示的 tag 文本长度"
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "支持多选（当设置 treeCheckable 时自动变为 true）"
+    },
+    {
+      "name": "notFoundContent",
+      "type": "ReactNode",
+      "default": "`Not Found`",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "当下拉列表为空时显示的内容"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否展开下拉菜单"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "选择框默认文字"
+    },
+    {
+      "name": "placement",
+      "type": "`bottomLeft` `bottomRight` `topLeft` `topRight`",
+      "default": "bottomLeft",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "选择框弹出的位置"
+    },
+    {
+      "name": "prefix",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "5.22.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "自定义前缀"
+    },
+    {
+      "name": "searchValue",
+      "type": "string",
+      "default": "-",
+      "deprecated": true,
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "搜索框的值，可以通过 `onSearch` 获取用户输入"
+    },
+    {
+      "name": "showArrow",
+      "type": "boolean",
+      "default": "true",
+      "since": "-",
+      "deprecated": true,
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否显示箭头图标，请使用 `suffixIcon={null}` 替代"
+    },
+    {
+      "name": "showCheckedStrategy",
+      "type": "`TreeSelect.SHOW_ALL` | `TreeSelect.SHOW_PARENT` | `TreeSelect.SHOW_CHILD`",
+      "default": "`TreeSelect.SHOW_CHILD`",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "配置 `treeCheckable` 时，定义选中项回填的方式。`TreeSelect.SHOW_ALL`: 显示所有选中节点(包括父节点)。`TreeSelect.SHOW_PARENT`: 只显示父节点(当父节点下所有子节点都选中时)。 默认只显示子节点"
+    },
+    {
+      "name": "showSearch",
+      "type": "boolean | [Object](#showsearch)",
+      "default": "单选：false | 多选：true",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否支持搜索框"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "选择框大小"
+    },
+    {
+      "name": "status",
+      "type": "'error' | 'warning'",
+      "default": "-",
+      "since": "4.19.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "设置校验状态"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "suffixIcon",
+      "type": "ReactNode",
+      "default": "`\u003cDownOutlined /\u003e`",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "自定义的选择框后缀图标"
+    },
+    {
+      "name": "switcherIcon",
+      "type": "ReactNode | ((props: AntTreeNodeProps) =\u003e ReactNode)",
+      "default": "-",
+      "since": "renderProps: 4.20.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "自定义树节点的展开/折叠图标"
+    },
+    {
+      "name": "tagRender",
+      "type": "(props) =\u003e ReactNode",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "自定义 tag 内容，多选时生效"
+    },
+    {
+      "name": "treeCheckable",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "显示 Checkbox"
+    },
+    {
+      "name": "treeCheckStrictly",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "`checkable` 状态下节点选择完全受控（父子节点选中状态不再关联），会使得 `labelInValue` 强制为 true"
+    },
+    {
+      "name": "treeData",
+      "type": "array\u0026lt;{value, title, children, \\[disabled, disableCheckbox, selectable, checkable]}\u003e",
+      "default": "\\[]",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "treeNodes 数据，如果设置则不需要手动构造 TreeNode 节点（value 在整个树范围内唯一）"
+    },
+    {
+      "name": "treeDataSimpleMode",
+      "type": "boolean | object\u0026lt;{ id: string, pId: string, rootPId: string }\u003e",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "使用简单格式的 treeData，具体设置参考可设置的类型 (此时 treeData 应变为这样的数据结构: \\[{id:1, pId:0, value:'1', title:\"test1\",...},...]， `pId` 是父节点的 id)"
+    },
+    {
+      "name": "treeDefaultExpandAll",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "默认展开所有树节点"
+    },
+    {
+      "name": "treeDefaultExpandedKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "默认展开的树节点"
+    },
+    {
+      "name": "treeExpandAction",
+      "type": "string | boolean",
+      "default": "false",
+      "since": "4.21.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "点击节点 title 时的展开逻辑，可选：false | `click` | `doubleClick`"
+    },
+    {
+      "name": "treeExpandedKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "设置展开的树节点"
+    },
+    {
+      "name": "treeIcon",
+      "type": "boolean",
+      "default": "false",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否展示 TreeNode title 前的图标，没有默认样式，如设置为 true，需要自行定义图标相关样式"
+    },
+    {
+      "name": "treeLine",
+      "type": "boolean | object",
+      "default": "false",
+      "since": "4.17.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "是否展示线条样式，请参考 [Tree - showLine](/components/tree-cn#tree-demo-line)"
+    },
+    {
+      "name": "treeLoadedKeys",
+      "type": "string[]",
+      "default": "[]",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "（受控）已经加载的节点，需要配合 `loadData` 使用"
+    },
+    {
+      "name": "treeNodeFilterProp",
+      "type": "string",
+      "default": "`value`",
+      "deprecated": true,
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "输入项过滤对应的 treeNode 属性"
+    },
+    {
+      "name": "treeNodeLabelProp",
+      "type": "string",
+      "default": "`title`",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "作为显示的 prop 设置"
+    },
+    {
+      "name": "treeTitleRender",
+      "type": "(nodeData) =\u003e ReactNode",
+      "default": "-",
+      "since": "5.12.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "自定义渲染节点"
+    },
+    {
+      "name": "value",
+      "type": "string | string\\[]",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "指定当前选中的条目"
+    },
+    {
+      "name": "variant",
+      "type": "`outlined` | `borderless` | `filled` | `underlined`",
+      "default": "`outlined`",
+      "since": "5.13.0 | `underlined`: 5.24.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "形态变体"
+    },
+    {
+      "name": "virtual",
+      "type": "boolean",
+      "default": "true",
+      "since": "4.1.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "设置 false 时关闭虚拟滚动"
+    },
+    {
+      "name": "onChange",
+      "type": "function(value, label, extra)",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "选中树节点时调用此函数"
+    },
+    {
+      "name": "onClear",
+      "type": "() =\u003e void",
+      "default": "-",
+      "since": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "清除内容时回调"
+    },
+    {
+      "name": "onDropdownVisibleChange",
+      "type": "(open: boolean) =\u003e void",
+      "default": "-",
+      "deprecated": true,
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "展开下拉菜单的回调，使用 `onOpenChange` 替换"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) =\u003e void",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "展开下拉菜单的回调"
+    },
+    {
+      "name": "onPopupScroll",
+      "type": "(event: UIEvent) =\u003e void",
+      "default": "-",
+      "since": "5.17.0",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "下拉列表滚动时的回调"
+    },
+    {
+      "name": "onSearch",
+      "type": "function(value: string)",
+      "default": "-",
+      "deprecated": true,
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "文本框值变化时的回调"
+    },
+    {
+      "name": "onSelect",
+      "type": "function(value, node, extra)",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "被选中时调用"
+    },
+    {
+      "name": "onTreeExpand",
+      "type": "function(expandedKeys)",
+      "default": "-",
+      "table": "Tree props",
+      "parent": "tree props",
+      "desc": "展示节点时调用"
+    },
+    {
+      "name": "autoClearSearchValue",
+      "type": "boolean",
+      "default": "true",
+      "table": "showSearch",
+      "parent": "showsearch",
+      "desc": "当多选模式下值被选择，自动清空搜索框"
+    },
+    {
+      "name": "filterTreeNode",
+      "type": "boolean | function(inputValue: string, treeNode: TreeNode) (函数需要返回 bool 值)",
+      "default": "function",
+      "table": "showSearch",
+      "parent": "showsearch",
+      "desc": "是否根据输入项进行筛选，默认用 treeNodeFilterProp 的值作为要筛选的 TreeNode 的属性值"
+    },
+    {
+      "name": "searchValue",
+      "type": "string",
+      "default": "-",
+      "table": "showSearch",
+      "parent": "showsearch",
+      "desc": "搜索框的值，可以通过 `onSearch` 获取用户输入"
+    },
+    {
+      "name": "treeNodeFilterProp",
+      "type": "string",
+      "default": "`value`",
+      "table": "showSearch",
+      "parent": "showsearch",
+      "desc": "输入项过滤对应的 treeNode 属性"
+    },
+    {
+      "name": "onSearch",
+      "type": "function(value: string)",
+      "default": "-",
+      "table": "showSearch",
+      "parent": "showsearch",
+      "desc": "文本框值变化时的回调"
+    },
+    {
+      "name": "checkable",
+      "type": "boolean",
+      "default": "-",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "当树为 Checkbox 时，设置独立节点是否展示 Checkbox"
+    },
+    {
+      "name": "disableCheckbox",
+      "type": "boolean",
+      "default": "false",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "禁掉 Checkbox"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "是否禁用"
+    },
+    {
+      "name": "isLeaf",
+      "type": "boolean",
+      "default": "false",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "是否是叶子节点"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "此项必须设置（其值在整个树范围内唯一）"
+    },
+    {
+      "name": "selectable",
+      "type": "boolean",
+      "default": "true",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "是否可选"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "`---`",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "树节点显示的内容"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "default": "-",
+      "table": "TreeNode props",
+      "parent": "treenode props",
+      "desc": "默认根据此属性值进行筛选（其值在整个树范围内唯一）"
+    }
+  ],
+  "semantic": null,
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "async",
+      "file": "demo/async.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "checkable",
+      "file": "demo/checkable.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "maxCount",
+      "file": "demo/maxCount.tsx",
+      "has_md": true
+    },
+    {
+      "id": "maxCountNoEffect",
+      "file": "demo/maxCountNoEffect.tsx",
+      "has_md": true
+    },
+    {
+      "id": "multiple",
+      "file": "demo/multiple.tsx",
+      "has_md": true
+    },
+    {
+      "id": "placement",
+      "file": "demo/placement.tsx",
+      "has_md": true
+    },
+    {
+      "id": "render-panel",
+      "file": "demo/render-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "status",
+      "file": "demo/status.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "suffix",
+      "file": "demo/suffix.tsx",
+      "has_md": true
+    },
+    {
+      "id": "treeData",
+      "file": "demo/treeData.tsx",
+      "has_md": true
+    },
+    {
+      "id": "treeLine",
+      "file": "demo/treeLine.tsx",
+      "has_md": true
+    },
+    {
+      "id": "variant",
+      "file": "demo/variant.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-tree-select",
+    "tokens": [
+      {
+        "name": "treePrefixCls",
+        "type": "string",
+        "src": "ComponentToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "colorBgContainer",
+        "value": "colorBgElevated"
+      }
+    ],
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "[`${componentCls}-dropdown`]",
+            "value": "[\n        {\n          padding: `${unit(token.paddingXS)} ${unit(token.calc(token.paddingXS).div(2).equal())}`,\n        },\n\n        // ====================== Tree ======================\n        genTreeStyle(\n          treePrefixCls,\n          mergeToken\u003cAliasToken \u0026 TreeSharedToken \u0026 CSSUtil\u003e(token, {\n            colorBgContainer: colorBgElevated,\n          }),\n          false, // No need style of directory tree\n        ),\n        {\n          [treeCls]: {\n            borderRadius: 0,\n            [`${treeCls}-list-holder-inner`]: {\n              alignItems: 'stretch',\n\n              [`${treeCls}-treenode`]: {\n                [`${treeCls}-node-content-wrapper`]: {\n                  flex: 'auto',\n                },\n              },\n            },\n          },\n        },\n\n        // ==================== Checkbox ====================\n        getCheckboxStyle(`${treePrefixCls}-checkbox`, token),\n\n        // ====================== RTL =======================\n        {\n          '\u0026-rtl': {\n            direction: 'rtl',\n\n            [`${treeCls}-switcher${treeCls}-switcher_close`]: {\n              [`${treeCls}-switcher-icon svg`]: {\n                transform: 'rotate(90deg)',\n              },\n            },\n          },\n        },\n      ]"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.tsx",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "TreeSelect image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "TreeSelect",
+        "TreeSelect Custom Icons"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should support customized icons",
+          "expects": 1
+        },
+        {
+          "title": "should `treeIcon` work",
+          "expects": 1
+        },
+        {
+          "title": "should support notFoundContent",
+          "expects": 1
+        },
+        {
+          "title": "legacy popupClassName",
+          "expects": 2
+        },
+        {
+          "title": "legacy dropdownClassName",
+          "expects": 2
+        },
+        {
+          "title": "legacy dropdownMatchSelectWidth",
+          "expects": 1
+        },
+        {
+          "title": "legacy dropdownStyle",
+          "expects": 2
+        },
+        {
+          "title": "legacy dropdownRender",
+          "expects": 2
+        },
+        {
+          "title": "legacy onDropdownVisibleChange",
+          "expects": 2
+        },
+        {
+          "title": "support aria-*",
+          "expects": 1
+        },
+        {
+          "title": "deprecate showArrow",
+          "expects": 2
+        },
+        {
+          "title": "support classNames and styles for basic elements (root, prefix, input, suffix, content)",
+          "expects": 10
+        },
+        {
+          "title": "support classNames and styles for placeholder",
+          "expects": 2
+        },
+        {
+          "title": "support classNames and styles for items (item, itemContent, itemRemove)",
+          "expects": 11
+        },
+        {
+          "title": "TreeSelect ContextIsolator",
+          "expects": 5
+        },
+        {
+          "title": "should support switcherIcon from ConfigProvider",
+          "expects": 1
+        }
+      ],
+      "expects": 46
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "TreeSelect.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "support classNames and styles as functions",
+          "expects": 4
+        }
+      ],
+      "expects": 4
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 78,
+    "demos": 16,
+    "selectors": 1,
+    "tokens": 1,
+    "test_files": 7,
+    "test_cases": 17,
+    "semantic": 0
+  },
+  "warnings": [
+    "semantic: semantics[] block not found"
+  ]
+}

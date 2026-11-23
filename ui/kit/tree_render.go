@@ -1,0 +1,412 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// tree_render.go — Tree 实例（展开/选中/勾选）。展平可见行 + 缩进缩排 +
+// switcher 展开 + checkable 勾选（父子联动，checkStrictly 关闭联动）。
+
+import (
+	"github.com/energye/gpui/ui/kit/internal/behavior"
+	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
+)
+
+// TreeInstance owns one mounted Tree render tree.
+type TreeInstance struct {
+	props    TreeProps
+	ctx      ScopeCtx
+	r        TreeResolved
+	expanded []string
+	selected []string
+	checked  []string
+	region   *behavior.InteractiveRegion
+	face     *rendering.RenderBox
+	outer    rendering.RenderObject
+	rows     []treeRow
+	h        float64
+}
+
+type treeRow struct {
+	node   TreeNode
+	y, h   float64
+	level  int
+	hasKid bool
+}
+
+// BuildTree constructs one Tree render subtree.
+func BuildTree(ctx ScopeCtx, p TreeProps) *TreeInstance {
+	c := ctx.Normalize()
+	in := &TreeInstance{props: p, ctx: c, r: ResolveTree(c.Theme)}
+	switch {
+	case p.ExpandedKeysSet:
+		in.expanded = append([]string(nil), p.ExpandedKeys...)
+	case p.DefaultExpandAll:
+		in.expanded = treeAllKeys(p.TreeData)
+	default:
+		in.expanded = append([]string(nil), p.DefaultExpandedKeys...)
+		// defaultExpandParent（默认 true）：默认展开键的祖先自动展开。
+		if p.DefaultExpandParent {
+			in.expanded = treeWithAncestors(p.TreeData, in.expanded)
+		}
+	}
+	if p.SelectedKeysSet {
+		in.selected = append([]string(nil), p.SelectedKeys...)
+	} else {
+		in.selected = append([]string(nil), p.DefaultSelectedKeys...)
+	}
+	if p.CheckedKeysSet {
+		in.checked = append([]string(nil), p.CheckedKeys...)
+	} else {
+		in.checked = append([]string(nil), p.DefaultCheckedKeys...)
+	}
+	in.refresh()
+	return in
+}
+
+// ExpandedKeys reports the live expanded keys.
+func (in *TreeInstance) ExpandedKeys() []string { return append([]string(nil), in.expanded...) }
+
+// SelectedKeys reports the live selected keys.
+func (in *TreeInstance) SelectedKeys() []string { return append([]string(nil), in.selected...) }
+
+// CheckedKeys reports the live checked keys.
+func (in *TreeInstance) CheckedKeys() []string { return append([]string(nil), in.checked...) }
+
+// RowHeight reports the title height (facts).
+func (in *TreeInstance) RowHeight() float64 { return in.r.TitleHeight }
+
+// Size reports the tree width/height.
+func (in *TreeInstance) Size() (float64, float64) { return in.width(), in.h }
+
+func (in *TreeInstance) width() float64 {
+	if in.props.Width > 0 {
+		return in.props.Width
+	}
+	return 320
+}
+
+// refresh rebuilds the flattened visible rows + paint face.
+func (in *TreeInstance) refresh() {
+	in.rows = nil
+	rh := in.r.TitleHeight
+	gap := in.r.RowGap
+	rowFull := rh + gap
+	var walk func(nodes []TreeNode, level int)
+	walk = func(nodes []TreeNode, level int) {
+		for _, n := range nodes {
+			hasKid := len(n.Children) > 0
+			y := float64(len(in.rows)) * rowFull
+			in.rows = append(in.rows, treeRow{node: n, y: y, h: rh, level: level, hasKid: hasKid})
+			if hasKid && treeContainsStr(in.expanded, n.Key) {
+				walk(n.Children, level+1)
+			}
+		}
+	}
+	walk(in.props.TreeData, 0)
+	in.h = float64(len(in.rows)) * rowFull
+
+	in.face = prim.NewCustomPaint(in.width(), in.h, in.paint, true, nil)
+	in.face.SetDebugName("tree-" + in.props.TrackID)
+	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID, Disabled: in.props.Disabled}, in.face)
+	reg.OnTapAt = in.onTapAt
+	in.region = reg
+	in.outer = reg
+}
+
+// onTapAt routes switcher expand / checkbox check / node select.
+func (in *TreeInstance) onTapAt(x, y float64) {
+	for _, row := range in.rows {
+		if y < row.y || y >= row.y+row.h {
+			continue
+		}
+		if row.node.Disabled {
+			return
+		}
+		// switcher 命中区：缩进 + switcher 宽度。
+		indent := float64(row.level) * in.r.IndentSize
+		swX := indent
+		if x >= swX && x < swX+in.r.SwitcherSize && row.hasKid {
+			in.toggleExpand(row.node.Key)
+			return
+		}
+		// checkbox 命中区：switcher 右侧。
+		cbX := indent + in.r.SwitcherSize + in.r.SwitcherGap
+		if in.props.Checkable && !row.node.DisableCheckbox && x >= cbX && x < cbX+in.r.CheckboxSize {
+			in.toggleCheck(row.node.Key)
+			return
+		}
+		// 节点选中。
+		if TreeSelectable(in.props) && treeNodeSelectable(row.node) {
+			in.selectNode(row.node.Key)
+		}
+		return
+	}
+}
+
+func (in *TreeInstance) toggleExpand(key string) {
+	if treeContainsStr(in.expanded, key) {
+		in.expanded = treeRemoveStr(in.expanded, key)
+	} else {
+		in.expanded = append(in.expanded, key)
+		// autoExpandParent：展开某节点时确保其祖先展开。
+		if in.props.AutoExpandParent {
+			in.expanded = treeWithAncestors(in.props.TreeData, in.expanded)
+		}
+	}
+	if in.props.OnExpand != nil {
+		in.props.OnExpand(append([]string(nil), in.expanded...))
+	}
+	in.refresh()
+}
+
+func (in *TreeInstance) selectNode(key string) {
+	if in.props.Multiple {
+		if treeContainsStr(in.selected, key) {
+			in.selected = treeRemoveStr(in.selected, key)
+		} else {
+			in.selected = append(in.selected, key)
+		}
+	} else {
+		if len(in.selected) == 1 && in.selected[0] == key {
+			in.selected = nil
+		} else {
+			in.selected = []string{key}
+		}
+	}
+	if in.props.OnSelect != nil {
+		in.props.OnSelect(append([]string(nil), in.selected...))
+	}
+	in.repaint()
+}
+
+// toggleCheck checks a node; parent/child linkage unless checkStrictly.
+func (in *TreeInstance) toggleCheck(key string) {
+	check := !treeContainsStr(in.checked, key)
+	if in.props.CheckStrictly {
+		if check {
+			in.checked = append(in.checked, key)
+		} else {
+			in.checked = treeRemoveStr(in.checked, key)
+		}
+	} else {
+		in.checked = treeComputeChecked(in.props.TreeData, in.checked, key, check)
+	}
+	if in.props.OnCheck != nil {
+		in.props.OnCheck(append([]string(nil), in.checked...))
+	}
+	in.repaint()
+}
+
+// paint draws tree rows.
+func (in *TreeInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
+	if pc == nil || pc.DC == nil {
+		return
+	}
+	r := in.r
+	rendering.FillRect(pc, 0, 0, size.Width, size.Height, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
+	for _, row := range in.rows {
+		indent := float64(row.level) * r.IndentSize
+		selected := treeContainsStr(in.selected, row.node.Key)
+		// 选中底：blockNode 铺满整行，否则仅内容宽（缩进处起算）。
+		if selected {
+			cw := size.Width - indent
+			if !in.props.BlockNode {
+				cw = r.SwitcherSize + r.SwitcherGap + r.CheckboxSize + r.NodePadInline*2 + in.measureTitle(row.node.Title)
+				if in.props.Checkable {
+					cw = r.SwitcherSize + r.SwitcherGap + r.CheckboxSize + r.SwitcherGap + r.NodePadInline*2 + in.measureTitle(row.node.Title)
+				}
+			}
+			rendering.FillRoundRect(pc, indent, row.y, cw, row.h, r.Radius, r.NodeSelectBg.R, r.NodeSelectBg.G, r.NodeSelectBg.B, r.NodeSelectBg.A)
+		}
+		// showLine：连接线（左侧竖线 + 半横线）。
+		if in.props.ShowLine {
+			lineX := indent + r.SwitcherSize/2
+			lineCol := in.ctx.Theme.ColorBorderSecondary
+			rendering.StrokeLine(pc, lineX, row.y, lineX, row.y+row.h, 1, lineCol.R, lineCol.G, lineCol.B, lineCol.A)
+			if row.level > 0 {
+				rendering.StrokeLine(pc, lineX-r.IndentSize/2, row.y+row.h/2, lineX, row.y+row.h/2, 1, lineCol.R, lineCol.G, lineCol.B, lineCol.A)
+			}
+		}
+		col := r.Text
+		if row.node.Disabled {
+			col = r.TextDisabled
+		}
+		// switcher：三角（展开▾/收起▸），无子节点留空。
+		swX := indent + r.SwitcherSize/2
+		swY := row.y + row.h/2
+		if row.hasKid {
+			in.paintSwitcher(pc, swX, swY, treeContainsStr(in.expanded, row.node.Key), col)
+		}
+		// checkbox。
+		x := indent + r.SwitcherSize + r.SwitcherGap
+		if in.props.Checkable {
+			checked := treeContainsStr(in.checked, row.node.Key)
+			half := !in.props.CheckStrictly && in.isHalfChecked(row.node)
+			in.paintCheckbox(pc, x, row.y+(row.h-r.CheckboxSize)/2, checked, half, row.node.Disabled || row.node.DisableCheckbox)
+			x += r.CheckboxSize + r.SwitcherGap
+		}
+		// title。
+		if row.node.Icon && in.props.ShowIcon {
+			rendering.FillRect(pc, x, row.y+row.h/2-7, 14, 14, col.R, col.G, col.B, col.A*0.7)
+			x += 14 + 6
+		}
+		in.paintText(pc, row.node.Title, x+r.NodePadInline, row.y+row.h/2, in.ctx.Theme.FontSize, col)
+	}
+}
+
+// paintSwitcher draws the expand/collapse triangle.
+func (in *TreeInstance) paintSwitcher(pc *rendering.PaintContext, cx, cy float64, open bool, col theme.Color) {
+	path := rendering.NewPath()
+	const s = 4.0
+	if open {
+		path.MoveTo(cx-s, cy-s/2)
+		path.LineTo(cx+s, cy-s/2)
+		path.LineTo(cx, cy+s)
+	} else {
+		path.MoveTo(cx-s/2, cy-s)
+		path.LineTo(cx-s/2, cy+s)
+		path.LineTo(cx+s, cy)
+	}
+	path.Close()
+	rendering.FillPath(pc, path, col.R, col.G, col.B, col.A*0.75)
+}
+
+// paintCheckbox draws the checkbox box + check/half marks.
+func (in *TreeInstance) paintCheckbox(pc *rendering.PaintContext, x, y float64, checked, half, disabled bool) {
+	r := in.r
+	sz := r.CheckboxSize
+	border := in.ctx.Theme.ColorBorder
+	bg := theme.RGBA(255, 255, 255, 0)
+	if checked || half {
+		bg = in.ctx.Theme.ColorPrimary
+	}
+	if disabled {
+		border = in.ctx.Theme.ColorBorderDisabled
+	}
+	rendering.FillRoundRect(pc, x, y, sz, sz, in.ctx.Theme.RadiusXS, bg.R, bg.G, bg.B, bg.A)
+	rendering.StrokeRoundRect(pc, x, y, sz, sz, in.ctx.Theme.RadiusXS, 1, border.R, border.G, border.B, border.A)
+	if checked {
+		white := theme.Hex("#ffffff")
+		rendering.StrokeLine(pc, x+3.5, y+sz/2, x+sz/2-0.5, y+sz-4, 1.6, white.R, white.G, white.B, white.A)
+		rendering.StrokeLine(pc, x+sz/2-0.5, y+sz-4, x+sz-3, y+3.5, 1.6, white.R, white.G, white.B, white.A)
+	} else if half {
+		white := theme.Hex("#ffffff")
+		rendering.FillRect(pc, x+3, y+sz/2-1, sz-6, 2, white.R, white.G, white.B, white.A)
+	}
+}
+
+// isHalfChecked reports partial child selection (parent linkage display).
+func (in *TreeInstance) isHalfChecked(node TreeNode) bool {
+	return treeIsHalfChecked(node, in.checked, treeNodeKey, treeNodeKids)
+}
+
+func (in *TreeInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color) {
+	if text == "" {
+		return
+	}
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme})
+	th := fontSize * in.ctx.Theme.LineHeight
+	lbl.SetOffset(rendering.Point{X: x, Y: cy - th/2})
+	lbl.Paint(pc)
+}
+
+// measureTitle measures a node title width for non-block selected background.
+func (in *TreeInstance) measureTitle(text string) float64 {
+	if text == "" {
+		return 0
+	}
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Weight: 400}, Seed: in.ctx.Theme})
+	return probe.MeasureWidth(text)
+}
+
+func (in *TreeInstance) repaint() {
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+}
+
+// Outer returns the render root.
+func (in *TreeInstance) Outer() rendering.RenderObject {
+	if in == nil {
+		return nil
+	}
+	return in.outer
+}
+
+// updateProps swaps props and refreshes.
+func (in *TreeInstance) updateProps(p TreeProps) {
+	in.props = p
+	if p.ExpandedKeysSet {
+		in.expanded = append([]string(nil), p.ExpandedKeys...)
+	}
+	if p.SelectedKeysSet {
+		in.selected = append([]string(nil), p.SelectedKeys...)
+	}
+	if p.CheckedKeysSet {
+		in.checked = append([]string(nil), p.CheckedKeys...)
+	}
+	in.refresh()
+}
+
+// ---- tree data helpers ----
+
+func treeContainsStr(s []string, v string) bool {
+	for _, x := range s {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}
+
+func treeRemoveStr(s []string, v string) []string {
+	out := make([]string, 0, len(s))
+	for _, x := range s {
+		if x != v {
+			out = append(out, x)
+		}
+	}
+	return out
+}
+
+func treeNodeSelectable(n TreeNode) bool {
+	if n.SelectableSet {
+		return n.Selectable
+	}
+	return true
+}
+
+// treeNodeKey / treeNodeKids / treeNodeCheckDisabled are TreeNode accessors
+// feeding the shared generic tree algorithms (tree_algo.go).
+func treeNodeKey(n TreeNode) string        { return n.Key }
+func treeNodeKids(n TreeNode) []TreeNode   { return n.Children }
+func treeNodeCheckDisabled(n TreeNode) bool { return n.DisableCheckbox }
+
+// treeAllKeys returns every expandable key (defaultExpandAll).
+func treeAllKeys(nodes []TreeNode) []string {
+	return treeAllExpandableKeys(nodes, treeNodeKey, treeNodeKids)
+}
+
+// treeWithAncestors adds every ancestor of the given keys (defaultExpandParent).
+func treeWithAncestors(nodes []TreeNode, keys []string) []string {
+	return treeWithAncestorsKeys(nodes, keys, treeNodeKey, treeNodeKids)
+}
+
+// treeComputeChecked applies parent/child linkage after toggling key.
+func treeComputeChecked(data []TreeNode, cur []string, key string, check bool) []string {
+	return treeCheckedAfterToggle(data, cur, key, check, treeNodeKey, treeNodeKids, treeNodeCheckDisabled)
+}
+
+// treeFlattenKeys lists all keys in stable pre-order.
+func treeFlattenKeys(nodes []TreeNode) []string {
+	return treePreorderKeys(nodes, treeNodeKey, treeNodeKids)
+}

@@ -1,0 +1,456 @@
+{
+  "specVersion": 2,
+  "component": "space",
+  "behaviorPrefix": "SPACE",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/space/index.zh-CN.md#api",
+      "style": "components/space/style/index.ts",
+      "demos": [
+        "base",
+        "size",
+        "vertical",
+        "separator",
+        "wrap",
+        "align",
+        "compact"
+      ],
+      "semantic": "components/space/demo/_semantic.tsx",
+      "tests": "components/space/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "align",
+      "type": "`start` | `end` |`center` |`baseline`",
+      "default": "-",
+      "table": "Space",
+      "parent": "space",
+      "desc": "对齐方式",
+      "kit": "Props.Align"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props: SpaceProps })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Space",
+      "parent": "space",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "direction",
+      "type": "`vertical` | `horizontal`",
+      "default": "`horizontal`",
+      "table": "Space",
+      "parent": "space",
+      "desc": "间距方向",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "orientation",
+      "type": "`vertical` | `horizontal`",
+      "default": "`horizontal`",
+      "table": "Space",
+      "parent": "space",
+      "desc": "间距方向",
+      "kit": "Props.Orientation"
+    },
+    {
+      "name": "size",
+      "type": "[Size](#size) | [Size\\[\\]](#size)",
+      "default": "`small`",
+      "table": "Space",
+      "parent": "space",
+      "desc": "间距大小",
+      "kit": "Props.Size/SizePx"
+    },
+    {
+      "name": "split",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Space",
+      "parent": "space",
+      "desc": "设置分隔符, 请使用 `separator` 替换",
+      "kit": "Props.Split"
+    },
+    {
+      "name": "separator",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Space",
+      "parent": "space",
+      "desc": "设置分隔符",
+      "kit": "Props.Separator"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props: SpaceProps })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Space",
+      "parent": "space",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "vertical",
+      "type": "boolean",
+      "default": "false",
+      "table": "Space",
+      "parent": "space",
+      "desc": "是否垂直，和 `orientation` 同时配置以 `orientation` 优先",
+      "kit": "Props.Vertical"
+    },
+    {
+      "name": "wrap",
+      "type": "boolean",
+      "default": "false",
+      "table": "Space",
+      "parent": "space",
+      "desc": "是否自动换行，仅在 `horizontal` 时有效",
+      "kit": "Props.Wrap"
+    },
+    {
+      "name": "block",
+      "type": "boolean",
+      "default": "false",
+      "table": "Space.Compact",
+      "parent": "space.compact",
+      "desc": "将宽度调整为父元素宽度的选项",
+      "kit": "Props.Block"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Space.Addon",
+      "parent": "space.addon",
+      "desc": "自定义内容",
+      "kit": "diff:DIFF-002"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "item",
+    "separator"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "align",
+      "file": "demo/align.tsx",
+      "has_md": true
+    },
+    {
+      "id": "base",
+      "file": "demo/base.tsx",
+      "has_md": true
+    },
+    {
+      "id": "compact",
+      "file": "demo/compact.tsx",
+      "has_md": true
+    },
+    {
+      "id": "compact-button-vertical",
+      "file": "demo/compact-button-vertical.tsx",
+      "has_md": true
+    },
+    {
+      "id": "compact-buttons",
+      "file": "demo/compact-buttons.tsx",
+      "has_md": true
+    },
+    {
+      "id": "compact-debug",
+      "file": "demo/compact-debug.tsx",
+      "has_md": true
+    },
+    {
+      "id": "compact-nested",
+      "file": "demo/compact-nested.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug",
+      "file": "demo/debug.tsx",
+      "has_md": true
+    },
+    {
+      "id": "gap-in-line",
+      "file": "demo/gap-in-line.tsx",
+      "has_md": true
+    },
+    {
+      "id": "separator",
+      "file": "demo/separator.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "vertical",
+      "file": "demo/vertical.tsx",
+      "has_md": true
+    },
+    {
+      "id": "wrap",
+      "file": "demo/wrap.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tokens": [
+    {
+      "name": "spaceGapSmallSize",
+      "type": "number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "spaceGapMiddleSize",
+      "type": "number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "spaceGapLargeSize",
+      "type": "number",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "resetStyle",
+      "type": "boolean",
+      "desc": "Reset base style",
+      "src": "ComponentToken"
+    }
+  ],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "space",
+      "assert": "布局容器，无特定 role"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "classNames/styles",
+      "official": "语义 class/行内 style",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "compact 系/direction 别名",
+      "official": "Space.Compact/direction",
+      "kit": "未实现",
+      "why": "Compact 组合独立小件；direction 用 orientation"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "size(3)×vertical×wrap×align(4)×separator×block×theme(4)",
+    "geometry": {
+      "small": "paddingXS=8",
+      "middle": "padding=16",
+      "large": "paddingLG=24"
+    },
+    "interactionRules": "纯布局：children 间插入分隔符 + gap；无交互",
+    "demoCoverage": "base/size/vertical/separator 全实现",
+    "fixtures": "sp#0 基本 / sp#1 大小 / sp#2 垂直 / sp#3 分隔符",
+    "gaps": [
+      "classNames/styles(DIFF-001)",
+      "compact/direction(DIFF-002)"
+    ],
+    "perf": {
+      "mount_ms": 0.09,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [
+      "flex"
+    ],
+    "kitFiles": [
+      "ui/kit/space_props.go",
+      "ui/kit/space_widget.go"
+    ],
+    "window": "space",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "classNames/styles DIFF-001",
+      "compact/direction DIFF-002"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "大小",
+        "垂直",
+        "分隔符",
+        "功能 API 表"
+      ],
+      "apiRows": 12,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "sp",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sp#0.vertical",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "SP-b1 基本",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sp#0.vertical",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "大小",
+        "cases": [
+          {
+            "name": "SP-s1 large",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sp#1.gap",
+                "expect": 24
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "垂直",
+        "cases": [
+          {
+            "name": "SP-v1 vertical",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sp#2.vertical",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "分隔符",
+        "cases": [
+          {
+            "name": "SP-sep1 separator",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sp#3.has_separator",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
