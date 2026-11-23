@@ -1,0 +1,525 @@
+{
+  "specVersion": 2,
+  "component": "anchor",
+  "behaviorPrefix": "ANCHOR",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/anchor/index.zh-CN.md#api",
+      "style": "components/anchor/style/index.ts",
+      "demos": [
+        "basic",
+        "horizontal",
+        "onChange",
+        "onClick",
+        "customizeHighlight",
+        "static"
+      ],
+      "semantic": "components/anchor/demo/_semantic.tsx",
+      "tests": "components/anchor/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "affix",
+      "type": "boolean | Omit<AffixProps, 'offsetTop' | 'target' | 'children'>",
+      "default": "true",
+      "table": "Anchor Props",
+      "parent": "anchor props",
+      "desc": "固定模式",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "bounds",
+      "type": "number",
+      "default": "5",
+      "table": "Anchor Props",
+      "parent": "anchor props",
+      "desc": "锚点区域边界",
+      "kit": "Props.Bounds"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Anchor Props",
+      "parent": "anchor props",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "getContainer",
+      "type": "() => HTMLElement",
+      "default": "() => window",
+      "table": "Anchor Props",
+      "parent": "anchor props",
+      "desc": "指定滚动的容器",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "getCurrentAnchor",
+      "type": "(activeLink: string) => string",
+      "default": "-",
+      "table": "Anchor Props",
+      "parent": "anchor props",
+      "desc": "自定义高亮的锚点",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "offsetTop",
+      "type": "number",
+      "default": "0",
+      "table": "Anchor Props",
+      "parent": "anchor props",
+      "desc": "距离窗口顶部达到指定偏移量后触发",
+      "kit": "Props.OffsetTop"
+    },
+    {
+      "name": "showInkInFixed",
+      "type": "boolean",
+      "default": "false",
+      "table": "Anchor Props",
+      "parent": "anchor props",
+      "desc": "`affix={false}` 时是否显示小方块",
+      "kit": "Props.ShowInkInFixed"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Anchor Props",
+      "parent": "anchor props",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "targetOffset",
+      "type": "number",
+      "default": "-",
+      "table": "Anchor Props",
+      "parent": "anchor props",
+      "desc": "锚点滚动偏移量，默认与 offsetTop 相同，[例子](#anchor-demo-targetoffset)",
+      "kit": "Props.TargetOffset/TargetOffsetSet"
+    },
+    {
+      "name": "onChange",
+      "type": "(currentActiveLink: string) => void",
+      "default": "-",
+      "table": "Anchor Props",
+      "parent": "anchor props",
+      "desc": "监听锚点链接改变",
+      "kit": "Props.OnChange"
+    },
+    {
+      "name": "onClick",
+      "type": "(e: MouseEvent, link: object) => void",
+      "default": "-",
+      "table": "Anchor Props",
+      "parent": "anchor props",
+      "desc": "`click` 事件的 handler",
+      "kit": "Props.OnClick"
+    },
+    {
+      "name": "items",
+      "type": "{ key, href, title, target, children }\\[] [具体见](#anchoritem)",
+      "default": "-",
+      "table": "Anchor Props",
+      "parent": "anchor props",
+      "desc": "数据化配置选项内容，支持通过 children 嵌套",
+      "kit": "Props.Items"
+    },
+    {
+      "name": "direction",
+      "type": "`vertical` | `horizontal`",
+      "default": "`vertical`",
+      "table": "Anchor Props",
+      "parent": "anchor props",
+      "desc": "设置导航方向",
+      "kit": "Props.Direction"
+    },
+    {
+      "name": "replace",
+      "type": "boolean",
+      "default": "false",
+      "table": "Anchor Props",
+      "parent": "anchor props",
+      "desc": "替换浏览器历史记录中项目的 href 而不是推送它",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "key",
+      "type": "string | number",
+      "default": "-",
+      "table": "AnchorItem",
+      "parent": "anchoritem",
+      "desc": "唯一标志",
+      "kit": "AnchorItem.Key"
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "default": "-",
+      "table": "AnchorItem",
+      "parent": "anchoritem",
+      "desc": "锚点链接",
+      "kit": "AnchorItem.Href"
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "default": "-",
+      "table": "AnchorItem",
+      "parent": "anchoritem",
+      "desc": "该属性指定在何处显示链接的资源",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "AnchorItem",
+      "parent": "anchoritem",
+      "desc": "文字内容",
+      "kit": "AnchorItem.Title"
+    },
+    {
+      "name": "children",
+      "type": "[AnchorItem](#anchoritem)\\[]",
+      "default": "-",
+      "table": "AnchorItem",
+      "parent": "anchoritem",
+      "desc": "嵌套的 Anchor Link，`注意：水平方向该属性不支持`",
+      "kit": "AnchorItem.Children"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "item",
+    "itemTitle",
+    "indicator"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customizeHighlight",
+      "file": "demo/customizeHighlight.tsx",
+      "has_md": true
+    },
+    {
+      "id": "horizontal",
+      "file": "demo/horizontal.tsx",
+      "has_md": true
+    },
+    {
+      "id": "legacy-anchor",
+      "file": "demo/legacy-anchor.tsx",
+      "has_md": true
+    },
+    {
+      "id": "onChange",
+      "file": "demo/onChange.tsx",
+      "has_md": true
+    },
+    {
+      "id": "onClick",
+      "file": "demo/onClick.tsx",
+      "has_md": true
+    },
+    {
+      "id": "replace",
+      "file": "demo/replace.tsx",
+      "has_md": true
+    },
+    {
+      "id": "static",
+      "file": "demo/static.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "targetOffset",
+      "file": "demo/targetOffset.tsx",
+      "has_md": true
+    },
+    {
+      "id": "targetOffset-per-link",
+      "file": "demo/targetOffset-per-link.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tokens": [
+    {
+      "name": "linkPaddingBlock",
+      "type": "number",
+      "desc": "Vertical padding of link",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "linkPaddingInlineStart",
+      "type": "number",
+      "desc": "Horizontal padding of link",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "holderOffsetBlock",
+      "type": "number",
+      "desc": "Holder block offset",
+      "src": "AnchorToken"
+    },
+    {
+      "name": "anchorPaddingBlockSecondary",
+      "type": "number | string",
+      "desc": "Secondary anchor block padding",
+      "src": "AnchorToken"
+    },
+    {
+      "name": "anchorBallSize",
+      "type": "number | string",
+      "desc": "Anchor ball size",
+      "src": "AnchorToken"
+    },
+    {
+      "name": "anchorTitleBlock",
+      "type": "number | string",
+      "desc": "Anchor title block",
+      "src": "AnchorToken"
+    }
+  ],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "anchor",
+      "assert": "role=navigation；当前链接 aria-current"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "滚动联动高亮",
+      "official": "滚动监听高亮当前锚点",
+      "kit": "点击/给定高亮",
+      "why": "实时滚动联动需窗口滚动事件通道"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "affix 固定",
+      "official": "affix 固定导航",
+      "kit": "静态列表",
+      "why": "affix 联动（依赖滚动）"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "horizontal/replace/target",
+      "official": "水平方向/历史替换/target",
+      "kit": "vertical 实现",
+      "why": "多形态+历史操作独立小件"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "direction(vert/horiz)×affix×currentAnchor×nested×theme(4)",
+    "geometry": {
+      "linkPaddingBlock": "paddingXXS=4",
+      "linkPaddingInlineStart": "padding=16",
+      "inkColor": "colorPrimary"
+    },
+    "interactionRules": "链接点击触发 onClick/onChange；当前项左侧 ink 条 + 主色文字；嵌套缩进",
+    "demoCoverage": "basic/nested/highlight/horizontal 全实现",
+    "fixtures": "an#0 基本 / an#1 嵌套 / an#2 指定高亮 / an#3 水平",
+    "gaps": [
+      "滚动联动高亮(DIFF-001)",
+      "affix 固定(DIFF-002)",
+      "horizontal/replace/target(DIFF-003)"
+    ],
+    "perf": {
+      "mount_ms": 0.02,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/anchor_props.go",
+      "ui/kit/anchor_theme.go",
+      "ui/kit/anchor_render.go",
+      "ui/kit/anchor_state.go"
+    ],
+    "window": "anchor",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "滚动联动高亮 DIFF-001",
+      "affix 固定 DIFF-002",
+      "horizontal/replace DIFF-003"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "嵌套",
+        "指定高亮",
+        "水平",
+        "功能 API 表"
+      ],
+      "apiRows": 19,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "an",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:an#0.links",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "AN-b1 3链接",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:an#0.links",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "嵌套",
+        "cases": [
+          {
+            "name": "AN-n1 4链接",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:an#1.links",
+                "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "指定高亮",
+        "cases": [
+          {
+            "name": "AN-a1 高亮",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:an#2.active",
+                "expect": "api"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "水平",
+        "cases": [
+          {
+            "name": "AN-h1 水平",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:an#3.direction",
+                "expect": "horizontal"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

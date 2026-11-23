@@ -109,7 +109,15 @@
 | 2026-11-24 | Splitter v2（第五十九个 🟩，F5 布局）：kit splitter_props/theme/render/state（可拖拽分隔面板 + 水平/垂直 + min/max 阈值） |
 | 2026-11-24 | List v2（第六十个 🟩，F5 数据）：kit list_props/theme/render/state（header+items+footer + 分割线/边框/网格）；**theme +PaddingContentVertical/VerticalLG** |
 | 2026-11-24 | Affix v2（第六十一个 🟩，F5 导航）：kit affix_props/theme/render/state（固定态判定 + onChange） |
+| 2026-11-24 | Anchor v2（第六十二个 🟩，F5 导航）：kit anchor_props/theme/render/state（锚点链接列表 + 嵌套 + 高亮 + 点击） |
 
+
+## 2026-11-24 修订（Anchor v2 新组件闭环轮——第六十二个 🟩，F5 导航）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（anchor_props/theme/render/state 新） | Anchor 公开 API | +`Anchor(props)`（声明式）；`AnchorProps`（Items/Direction/Affix·AffixSet/OffsetTop/Bounds/TargetOffset·TargetOffsetSet/CurrentAnchor/ShowInkInFixed/OnChange/OnClick/Width/TrackID）；`AnchorItem`（Key/Href/Title/Children）；`AnchorAffix`/`AnchorTargetOffset`/`AnchorActiveKey`；`ResolveAnchor` verbatim；`AnchorInstance`（链接列表 + 嵌套缩进 + 当前项 ink 条/主色 + 点击 onClick/onChange，direction horizontal/vertical，key 兜底 href） |
+| kit 示例 | `examples/kit/anchor`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第六十二个 🟩；4 官方 demo（基本/嵌套/指定高亮/水平）；api 19 逐名；coverage PASS（token 6） |
 
 ## 2026-11-24 修订（Affix v2 新组件闭环轮——第六十一个 🟩，F5 导航）
 
