@@ -26,36 +26,67 @@ type QRCodeResolved struct {
 	Focus    scope.FocusRing
 }
 
-// ResolveQRCode resolves module/border/cover colors.
-// Explicit color/bgColor strings win; empty or invalid falls back to
-// seed tokens (colorText / white root / transparent bg), never a
-// hardcoded brand color.
+// ResolveQRCode resolves module/border/cover colors (official
+// genQRCodeStyle + prepareComponentToken verbatim):
+//   - root bg = colorWhite (bordered) / bgColor when set;
+//   - border = colorSplit;
+//   - cover bg = QRCodeCoverBackgroundColor = colorBgContainer @ α0.96;
+//   - cover text = QRCodeTextColor = colorText;
+//   - module = colorText default, explicit color wins.
+// QRCodeStyles overrides win over the token values.
 func ResolveQRCode(seed theme.Tokens, colorStr, bgStr string) QRCodeResolved {
+	return ResolveQRCodeStyled(seed, QRCodeProps{Color: colorStr, ColorSet: colorStr != "", BgColor: bgStr, BgColorSet: bgStr != ""})
+}
+
+// ResolveQRCodeStyled is ResolveQRCode with full props (Styles overrides).
+func ResolveQRCodeStyled(seed theme.Tokens, props QRCodeProps) QRCodeResolved {
 	module := seed.ColorText
-	if colorStr != "" {
-		if c := theme.Hex(colorStr); c.A > 0 {
+	if props.ColorSet {
+		if c := theme.Hex(props.Color); c.A > 0 {
 			module = c
 		} else {
 			module = theme.Hex("#000000")
 		}
 	}
 	bg := theme.RGBA(0, 0, 0, 0)
-	rootBg := theme.Hex("#ffffff")
-	if bgStr != "" {
-		if c := theme.Hex(bgStr); c.A > 0 {
+	rootBg := seed.ColorWhite
+	if props.BgColorSet {
+		if c := theme.Hex(props.BgColor); c.A > 0 {
 			bg = c
 			rootBg = c
 		}
 	}
+	if props.Styles.RootBg != nil {
+		if c := theme.Hex(*props.Styles.RootBg); c.A > 0 {
+			rootBg = c
+		}
+	}
+	border := seed.ColorSplit
+	if props.Styles.RootBorder != nil {
+		if c := theme.Hex(*props.Styles.RootBorder); c.A > 0 {
+			border = c
+		}
+	}
 	cover := seed.ColorBgContainer
 	cover.A = 0.96
+	if props.Styles.CoverBg != nil {
+		if c := theme.Hex(*props.Styles.CoverBg); c.A > 0 {
+			cover = c
+		}
+	}
+	coverTxt := seed.ColorText
+	if props.Styles.CoverColor != nil {
+		if c := theme.Hex(*props.Styles.CoverColor); c.A > 0 {
+			coverTxt = c
+		}
+	}
 	return QRCodeResolved{
 		Module:   module,
 		Bg:       bg,
 		RootBg:   rootBg,
-		Border:   seed.ColorBorderSecondary,
+		Border:   border,
 		CoverBg:  cover,
-		CoverTxt: seed.ColorText,
+		CoverTxt: coverTxt,
 		Focus:    scope.ResolveFocusRing(seed),
 	}
 }

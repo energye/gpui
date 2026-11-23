@@ -20,8 +20,8 @@ func TestQRCode_StaticCallEatsTheme(t *testing.T) {
 	if got.Module != skin.ColorText {
 		t.Fatal("module must default to colorText, never a hardcoded brand")
 	}
-	if got.Border != skin.ColorBorderSecondary {
-		t.Fatal("border must follow colorSplit token")
+	if got.Border != skin.ColorSplit {
+		t.Fatal("border must follow colorSplit token (official genQRCodeStyle)")
 	}
 	if got.CoverBg.A < 0.9 {
 		t.Fatal("cover must stay near-opaque")

@@ -10,6 +10,8 @@
 
 package kit
 
+import "github.com/energye/gpui/render"
+
 // QRErrorLevel selects the error-correction level.
 type QRErrorLevel string
 
@@ -39,7 +41,7 @@ const (
 	QRCodeTypeSVG    QRCodeType = "svg"
 )
 
-// QRCodeStatusInfo feeds the statusRender hook.
+// QRCodeStatusInfo feeds the statusRender hook (official StatusRenderInfo).
 type QRCodeStatusInfo struct {
 	Status    QRCodeStatus
 	Expired   string
@@ -48,9 +50,18 @@ type QRCodeStatusInfo struct {
 	OnRefresh func()
 }
 
-// QRCodeStatusRender customizes the cover content (P0 string hook;
-// the full ReactNode visual lands with the F component).
-type QRCodeStatusRender func(info QRCodeStatusInfo) string
+// QRCodeStatusRender customizes the cover content. Returns a Widget so a host
+// can render arbitrary content (official statusRender returns ReactNode).
+type QRCodeStatusRender func(info QRCodeStatusInfo) Widget
+
+// QRCodeStyles is the typed semantic override for root/cover
+// (official QRCodeSemanticType.styles).
+type QRCodeStyles struct {
+	RootBg     *string // root background (overrides colorWhite)
+	RootBorder *string // root border color (overrides colorSplit)
+	CoverBg    *string // cover background (overrides QRCodeCoverBackgroundColor)
+	CoverColor *string // cover text color (overrides colorText)
+}
 
 // QRCodeProps configures one QR code host.
 type QRCodeProps struct {
@@ -62,6 +73,7 @@ type QRCodeProps struct {
 	Size          float64
 	SizeSet       bool
 	Icon          string
+	IconBuf       *render.ImageBuf // in-memory icon (禁图资产：窗内程序生成)
 	IconSize      float64
 	IconSizeSet   bool
 	IconSizeW     float64
@@ -80,7 +92,9 @@ type QRCodeProps struct {
 	Status        QRCodeStatus
 	OnRefresh     func()
 	StatusRender  QRCodeStatusRender
+	Styles        QRCodeStyles
 	AriaLabel     string
+	TrackID       string
 }
 
 // DefaultQRCodeProps returns antd 6.5.1 aligned defaults.
@@ -143,11 +157,12 @@ func ResolveQRCodeValues(props QRCodeProps) []string {
 	return nil
 }
 
-// ResolveQRCodeLocale returns the status copy (en default, zh override).
+// ResolveQRCodeLocale returns the status copy, mirroring antd 6.5.1 locale
+// verbatim: en_US = "QR code expired"/"Refresh"/"Scanned",
+// zh_CN = "二维码过期"/"点击刷新"/"已扫描".
 func ResolveQRCodeLocale(locale string) (expired, refresh, scanned string) {
-	expired, refresh, scanned = "QR code expired", "Refresh", "Scanned"
 	if len(locale) >= 2 && (locale[0] == 'z' || locale[0] == 'Z') {
-		return "二维码已过期", "刷新", "已扫描"
+		return "二维码过期", "点击刷新", "已扫描"
 	}
-	return expired, refresh, scanned
+	return "QR code expired", "Refresh", "Scanned"
 }

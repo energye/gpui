@@ -10,394 +10,173 @@
 
 package kit
 
-import (
-	"sync"
+// qrcode_state.go — QRCode 声明式 Widget（Flutter 对齐 W1-W7：Widget 不可变
+// 配置 + CreateState + Build 纯函数）。实例只产 base paint 面；cover 层在本
+// Build 里用 Stack 组合（statusRender 天然可组合）。loading 转圈由 ticker 推
+// spin 角（paint-only，零重建）。
 
-	"github.com/energye/gpui/ui/kit/internal/scope"
+import (
+	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/rendering"
 )
 
-// QRCodeInstance owns the encoded matrices plus status/cover state.
-type QRCodeInstance struct {
-	props     QRCodeProps
-	ctx       scope.Ctx
-	gen       QRCodeGenerateConfig
-	mu        sync.Mutex
-	values    []string
-	matrix    [][]bool
-	used      QRErrorLevel
-	encodeErr error
-	status    QRCodeStatus
-	spin      float64
+// QRCode builds one antd QRCode (声明式入口).
+func QRCode(props QRCodeProps) Widget { return qrcodeWidget{props: props} }
 
-	ctlStatus bool
-	mounted   bool
+type qrcodeWidget struct{ props QRCodeProps }
 
-	onRefresh func()
+func (w qrcodeWidget) CreateState() State { return &qrcodeState{props: w.props} }
+
+type qrcodeState struct {
+	StateBase
+	props  QRCodeProps
+	inst   *QRCodeInstance
+	ticker *qrcodeTicker
 }
 
-// QRCodeMatrix is a snapshot copy of the module matrix.
-type QRCodeMatrix [][]bool
-
-func newQRCodeInstance(ctx scope.Ctx, props QRCodeProps, gen QRCodeGenerateConfig) *QRCodeInstance {
-	if gen == nil {
-		gen = DefaultQRCodeGenerateConfig()
+func (s *qrcodeState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(qrcodeWidget); ok {
+		s.props = w.props
 	}
-	in := &QRCodeInstance{props: props, ctx: ctx.Normalize(), gen: gen}
-	in.status = props.Status
-	if in.status == "" {
-		in.status = QRCodeStatusActive
-	}
-	in.reencodeLocked()
-	return in
 }
 
-// Caller must hold in.mu.
-func (in *QRCodeInstance) reencodeLocked() {
-	in.values = ResolveQRCodeValues(in.props)
-	in.matrix = nil
-	in.encodeErr = nil
-	in.used = in.props.ErrorLevel
-	if in.used == "" {
-		in.used = QRErrorLevelM
-	}
-	if len(in.values) == 0 {
-		return
-	}
-	boost := true
-	if in.props.BoostLevelSet {
-		boost = in.props.BoostLevel
-	}
-	m, used, err := EncodeQRCodeValue(in.gen, in.values[0], in.used, boost)
-	in.matrix, in.used, in.encodeErr = m, used, err
-}
+func (s *qrcodeState) Build(ctx BuildContext) Widget {
+	p := s.props
 
-// Mount marks the host live.
-func (in *QRCodeInstance) Mount(ctx scope.Ctx) {
-	if in == nil {
-		return
+	// value 空 → antd 返回 null（不渲染）。
+	if len(ResolveQRCodeValues(p)) == 0 {
+		return nil
 	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	in.ctx = ctx.Normalize()
-	in.mounted = true
-}
 
-// Update swaps props/ctx snapshots, re-encoding only when the encode
-// inputs (values, level, boost) changed. Theme/status-only updates skip
-// the encode, which dominates Update cost on long content.
-func (in *QRCodeInstance) Update(ctx scope.Ctx, next QRCodeProps) {
-	if in == nil {
-		return
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	in.ctx = ctx.Normalize()
-	if !sameQRCodeEncodeInput(in.props, next) {
-		in.props = next
-		in.reencodeLocked()
+	if s.inst == nil {
+		s.inst = BuildQRCodeTree(ctx.ScopeCtx(), p)
 	} else {
-		in.props = next
+		s.inst.updateProps(p)
 	}
-	if !in.ctlStatus {
-		in.status = next.Status
-		if in.status == "" {
-			in.status = QRCodeStatusActive
+
+	// loading 态需要 ticker 推转圈（跟随 motion 开关）。
+	if s.inst.status == QRCodeStatusLoading && ctx.Motion().MotionEnabled() {
+		if s.ticker == nil {
+			s.ticker = &qrcodeTicker{state: s}
+			if w := ctx.Window(); w != nil {
+				w.AddTicker(s.ticker)
+			}
+		}
+	} else if s.ticker != nil {
+		if w := ctx.Window(); w != nil {
+			w.RemoveTicker(s.ticker)
+		}
+		s.ticker = nil
+	}
+
+	base := renderObjectWidget{ro: s.inst.Outer()}
+
+	// cover（status≠active）：在 base 上叠 cover 层。
+	if s.inst.status != QRCodeStatusActive {
+		lay := s.inst.layout()
+		e := lay.Outer.W
+		cover := s.buildCoverWidget(ctx, e)
+		if cover != nil {
+			stacked := Stack(
+				base,
+				PositionedSize(0, 0, e, e, cover),
+			)
+			// expired + onRefresh：整块可点刷新（官方 Refresh 按钮在 cover 内；
+			// 这里包住整个 Stack，cover 挡不住命中）。
+			if s.inst.status == QRCodeStatusExpired && s.props.OnRefresh != nil {
+				return Interactive(stacked, s.props.OnRefresh, false, s.props.TrackID+"-refresh")
+			}
+			return stacked
 		}
 	}
+	return base
 }
 
-// sameQRCodeEncodeInput reports whether two prop sets encode identically.
-func sameQRCodeEncodeInput(a, b QRCodeProps) bool {
-	if a.ErrorLevel != b.ErrorLevel || a.BoostLevel != b.BoostLevel ||
-		a.BoostLevelSet != b.BoostLevelSet || a.ValuesSet != b.ValuesSet ||
-		a.Value != b.Value || len(a.Values) != len(b.Values) {
-		return false
+// buildCoverWidget builds the cover overlay Widget (official cover semantics:
+// full-fill translucent bg + centered content). statusRender replaces content.
+func (s *qrcodeState) buildCoverWidget(ctx BuildContext, edge float64) Widget {
+	t := ctx.Theme()
+	r := s.inst.r
+	locale := ctx.Locale()
+	expired, refresh, scanned := ResolveQRCodeLocale(locale)
+
+	// 自定义 statusRender：内容整体替换（官方 statusRender 返回 ReactNode）。
+	var content Widget
+	if s.props.StatusRender != nil {
+		info := QRCodeStatusInfo{
+			Status: s.inst.status, Expired: expired, Refresh: refresh,
+			Scanned: scanned, OnRefresh: s.props.OnRefresh,
+		}
+		content = s.props.StatusRender(info)
 	}
-	for i := range a.Values {
-		if a.Values[i] != b.Values[i] {
-			return false
+
+	// 默认内容。
+	if content == nil {
+		switch s.inst.status {
+		case QRCodeStatusExpired:
+			lines := []Widget{
+				Text(expired, TextSize(t.FontSize), TextColor(r.CoverTxt)),
+			}
+			if s.props.OnRefresh != nil {
+				lines = append(lines, Padding(EdgeInsets{Top: t.MarginXS},
+					Text(refresh, TextSize(t.FontSize), TextColor(t.ColorPrimary))))
+			}
+			content = ColumnSpacing(0, lines...)
+		case QRCodeStatusScanned:
+			content = Text(scanned, TextSize(t.FontSize), TextColor(r.CoverTxt))
+		case QRCodeStatusLoading:
+			content = renderObjectWidget{ro: s.buildSpinner(ctx)}
 		}
 	}
+
+	// cover 底色垫层 + 内容居中。
+	coverBg := r.CoverBg
+	bg := renderObjectWidget{ro: prim.NewCustomPaint(edge, edge, func(pc *rendering.PaintContext, sz rendering.Size) {
+		if coverBg.A > 0 {
+			rendering.FillRect(pc, 0, 0, sz.Width, sz.Height, coverBg.R, coverBg.G, coverBg.B, coverBg.A)
+		}
+	}, false, nil)}
+
+	if content == nil {
+		return bg
+	}
+	return Stack(
+		bg,
+		PositionedSize(0, 0, edge, edge, Center(content)),
+	)
+}
+
+// buildSpinner builds the loading ring paint face (spin 相位随 tick 变).
+func (s *qrcodeState) buildSpinner(ctx BuildContext) *rendering.RenderBox {
+	size := ctx.Theme().FontSize * 3.2
+	col := s.inst.r.CoverTxt
+	return prim.NewCustomPaint(size, size, func(pc *rendering.PaintContext, sz rendering.Size) {
+		cx, cy := sz.Width/2, sz.Height/2
+		radius := sz.Width/2 - 1
+		rendering.StrokeCircle(pc, cx, cy, radius, 2, col.R, col.G, col.B, 0.35*col.A)
+	}, false, nil)
+}
+
+func (s *qrcodeState) Dispose() {
+	if s.ticker != nil {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(s.ticker)
+		}
+		s.ticker = nil
+	}
+	s.inst = nil
+}
+
+// qrcodeTicker drives the loading spinner（paint-only，零重建）.
+type qrcodeTicker struct{ state *qrcodeState }
+
+func (t *qrcodeTicker) Tick(dt float64) bool {
+	s := t.state
+	if s == nil || s.inst == nil || s.inst.status != QRCodeStatusLoading {
+		return false
+	}
+	s.inst.Tick(dt)
 	return true
 }
 
-// Unmount marks the host dead.
-func (in *QRCodeInstance) Unmount() {
-	if in == nil {
-		return
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	in.mounted = false
-}
-
-// SetState runs f under the lock (sole state mutation gate).
-func (in *QRCodeInstance) SetState(f func(*QRCodeInstance)) {
-	if in == nil || f == nil {
-		return
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	f(in)
-}
-
-// Generate returns the bound implementation.
-func (in *QRCodeInstance) Generate() QRCodeGenerateConfig {
-	if in == nil {
-		return DefaultQRCodeGenerateConfig()
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	return in.gen
-}
-
-// Locale resolves props locale over Ctx locale.
-func (in *QRCodeInstance) Locale() string {
-	if in == nil {
-		return "en-US"
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	if in.ctx.Locale != "" {
-		return in.ctx.Locale
-	}
-	return "en-US"
-}
-
-// SetOnRefresh registers the expired-refresh callback.
-func (in *QRCodeInstance) SetOnRefresh(fn func()) {
-	if in == nil {
-		return
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	in.onRefresh = fn
-	if in.props.OnRefresh != nil {
-		// Props callback wins when both are set.
-		in.onRefresh = in.props.OnRefresh
-	}
-}
-
-// SetValue drives the value from outside and re-encodes.
-func (in *QRCodeInstance) SetValue(v string) {
-	if in == nil {
-		return
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	in.props.Value = v
-	in.props.Values = nil
-	in.props.ValuesSet = false
-	in.reencodeLocked()
-}
-
-// SetStatus drives controlled status from outside.
-func (in *QRCodeInstance) SetStatus(s QRCodeStatus) {
-	if in == nil {
-		return
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	in.ctlStatus = true
-	in.status = s
-}
-
-// Status returns the current cover state.
-func (in *QRCodeInstance) Status() QRCodeStatus {
-	if in == nil {
-		return QRCodeStatusActive
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	return in.status
-}
-
-// SetCoverStatus flips active/expired/loading/scanned (uncontrolled).
-func (in *QRCodeInstance) SetCoverStatus(s QRCodeStatus) {
-	if in == nil {
-		return
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	if !in.ctlStatus {
-		in.status = s
-	}
-}
-
-// Matrix returns a snapshot copy of the first-value matrix.
-// Empty value yields nil (antd renders null, never crashes).
-func (in *QRCodeInstance) Matrix() [][]bool {
-	if in == nil {
-		return nil
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	if len(in.matrix) == 0 {
-		return nil
-	}
-	out := make([][]bool, len(in.matrix))
-	for i, row := range in.matrix {
-		out[i] = append([]bool(nil), row...)
-	}
-	return out
-}
-
-// Modules reports the matrix edge (0 when empty). Always >= 21 live.
-func (in *QRCodeInstance) Modules() int {
-	if in == nil {
-		return 0
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	return len(in.matrix)
-}
-
-// UsedLevel reports the effective error level after boost.
-func (in *QRCodeInstance) UsedLevel() QRErrorLevel {
-	if in == nil {
-		return QRErrorLevelM
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	return in.used
-}
-
-// EncodeError reports the last encode failure, if any.
-func (in *QRCodeInstance) EncodeError() error {
-	if in == nil {
-		return nil
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	return in.encodeErr
-}
-
-// Values returns the resolved encode inputs.
-func (in *QRCodeInstance) Values() []string {
-	if in == nil {
-		return nil
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	return append([]string(nil), in.values...)
-}
-
-// HasCover reports whether a cover overlays the matrix.
-func (in *QRCodeInstance) HasCover() bool {
-	if in == nil {
-		return false
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	return in.status != QRCodeStatusActive
-}
-
-// HasIcon reports whether a center icon is configured.
-func (in *QRCodeInstance) HasIcon() bool {
-	if in == nil {
-		return false
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	return in.props.Icon != ""
-}
-
-// ClickRefresh fires onRefresh exactly once per click (expired only).
-func (in *QRCodeInstance) ClickRefresh() bool {
-	if in == nil {
-		return false
-	}
-	in.mu.Lock()
-	if in.status != QRCodeStatusExpired {
-		in.mu.Unlock()
-		return false
-	}
-	cb := in.onRefresh
-	if cb == nil {
-		cb = in.props.OnRefresh
-	}
-	in.mu.Unlock()
-	if cb == nil {
-		return false
-	}
-	cb()
-	return true
-}
-
-// Tick advances the loading spinner (host drives the clock).
-func (in *QRCodeInstance) Tick(dt float64) {
-	if in == nil || dt <= 0 {
-		return
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	in.spin += dt * 360
-	for in.spin >= 360 {
-		in.spin -= 360
-	}
-}
-
-// SpinAngle reports the loading spinner angle in degrees.
-func (in *QRCodeInstance) SpinAngle() float64 {
-	if in == nil {
-		return 0
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	return in.spin
-}
-
-// CoverText renders the default cover copy for the current status.
-// StatusRender hook wins when set (P0 string form).
-func (in *QRCodeInstance) CoverText() string {
-	if in == nil {
-		return ""
-	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	locale := "en-US"
-	if in.ctx.Locale != "" {
-		locale = in.ctx.Locale
-	}
-	expired, _, scanned := ResolveQRCodeLocale(locale)
-	info := QRCodeStatusInfo{Status: in.status, Expired: expired, Scanned: scanned}
-	if refreshCB := in.refreshLocked(); refreshCB != nil {
-		info.OnRefresh = refreshCB
-	}
-	_, refresh, _ := ResolveQRCodeLocale(locale)
-	info.Refresh = refresh
-	if in.props.StatusRender != nil {
-		return in.props.StatusRender(info)
-	}
-	switch in.status {
-	case QRCodeStatusExpired:
-		return expired + " " + refresh
-	case QRCodeStatusScanned:
-		return scanned
-	case QRCodeStatusLoading:
-		return ""
-	default:
-		return ""
-	}
-}
-
-func (in *QRCodeInstance) refreshLocked() func() {
-	if in.onRefresh != nil {
-		return in.onRefresh
-	}
-	return in.props.OnRefresh
-}
-
-// HolderContent renders static-call holder copy through Ctx.
-func (in *QRCodeInstance) HolderContent() string {
-	if in == nil {
-		return ""
-	}
-	in.mu.Lock()
-	ctx := in.ctx
-	in.mu.Unlock()
-	if ctx.HolderRender == nil {
-		return "qrcode holder"
-	}
-	return ctx.HolderRender("qrcode")
-}
+func (t *qrcodeTicker) WantsFrame() bool { return true }

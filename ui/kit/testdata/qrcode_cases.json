@@ -31,7 +31,9 @@
   },
   "locale": {
     "expired_en": "QR code expired",
-    "expired_zh": "二维码已过期",
+    "expired_zh": "二维码过期",
+    "refresh_zh": "点击刷新",
+    "scanned_zh": "已扫描",
     "refresh_en": "Refresh",
     "scanned_en": "Scanned"
   }

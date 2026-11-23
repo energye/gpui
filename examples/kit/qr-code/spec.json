@@ -1,0 +1,1215 @@
+{
+  "specVersion": 2,
+  "component": "qr-code",
+  "behaviorPrefix": "QRCODE",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/qr-code/index.zh-CN.md#api",
+      "style": "components/qr-code/style/index.ts",
+      "demos": [
+        "base",
+        "icon",
+        "status",
+        "customStatusRender",
+        "type",
+        "customSize",
+        "customColor",
+        "download",
+        "errorlevel",
+        "Popover",
+        "style-class"
+      ],
+      "semantic": "components/qr-code/demo/_semantic.tsx（root/cover 两节点）",
+      "tests": "components/qr-code/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "value",
+      "type": "`string | string[]`",
+      "default": "-",
+      "since": "`string[]`: 5.28.0",
+      "table": "API",
+      "parent": "",
+      "desc": "扫描后的文本",
+      "kit": "QRCodeProps.Value/Values/ValuesSet"
+    },
+    {
+      "name": "type",
+      "type": "`canvas | svg`",
+      "default": "`canvas`",
+      "since": "5.6.0",
+      "table": "API",
+      "parent": "",
+      "desc": "渲染类型",
+      "kit": "QRCodeProps.Type/TypeSet/RenderType()"
+    },
+    {
+      "name": "icon",
+      "type": "string",
+      "default": "-",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "二维码中图片的地址（目前只支持图片地址）",
+      "kit": "QRCodeProps.Icon/IconBuf"
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "default": "160",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "二维码大小",
+      "kit": "QRCodeProps.Size/SizeSet"
+    },
+    {
+      "name": "iconSize",
+      "type": "number | { width: number; height: number }",
+      "default": "40",
+      "since": "5.19.0",
+      "table": "API",
+      "parent": "",
+      "desc": "二维码中图片的大小",
+      "kit": "QRCodeProps.IconSize/IconSizeW/IconSizeH/IconSizeWHSet"
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "`#000`",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "二维码颜色",
+      "kit": "QRCodeProps.Color/ColorSet"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "bgColor",
+      "type": "string",
+      "default": "`transparent`",
+      "since": "5.5.0",
+      "table": "API",
+      "parent": "",
+      "desc": "二维码背景颜色",
+      "kit": "QRCodeProps.BgColor/BgColorSet"
+    },
+    {
+      "name": "marginSize",
+      "type": "number",
+      "default": "`0`",
+      "since": "6.2.0",
+      "table": "API",
+      "parent": "",
+      "desc": "留白（安静区）大小（单位为模块数），`0` 表示无留白",
+      "kit": "QRCodeProps.MarginSize"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "true",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "是否有边框",
+      "kit": "QRCodeProps.Bordered/BorderedSet"
+    },
+    {
+      "name": "errorLevel",
+      "type": "`'L' | 'M' | 'Q' | 'H'`",
+      "default": "`M`",
+      "since": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "二维码纠错等级",
+      "kit": "QRCodeProps.ErrorLevel"
+    },
+    {
+      "name": "boostLevel",
+      "type": "`boolean`",
+      "default": "true",
+      "since": "5.28.0",
+      "table": "API",
+      "parent": "",
+      "desc": "如果启用，自动提升纠错等级，结果的纠错级别可能会高于指定的纠错级别",
+      "kit": "QRCodeProps.BoostLevel/BoostLevelSet"
+    },
+    {
+      "name": "status",
+      "type": "`active | expired | loading | scanned`",
+      "default": "`active`",
+      "since": "scanned: 5.13.0",
+      "table": "API",
+      "parent": "",
+      "desc": "二维码状态",
+      "kit": "QRCodeProps.Status"
+    },
+    {
+      "name": "statusRender",
+      "type": "(info: [StatusRenderInfo](/components/qr-code-cn#statusrenderinfo)) => React.ReactNode",
+      "default": "-",
+      "since": "5.20.0",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义状态渲染器",
+      "kit": "QRCodeProps.StatusRender"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "QRCodeProps.Styles"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "cover"
+  ],
+  "demos": [
+    {
+      "id": "Popover",
+      "file": "demo/Popover.tsx",
+      "has_md": true
+    },
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "base",
+      "file": "demo/base.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customColor",
+      "file": "demo/customColor.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customSize",
+      "file": "demo/customSize.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customStatusRender",
+      "file": "demo/customStatusRender.tsx",
+      "has_md": true
+    },
+    {
+      "id": "download",
+      "file": "demo/download.tsx",
+      "has_md": true
+    },
+    {
+      "id": "errorlevel",
+      "file": "demo/errorlevel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "icon",
+      "file": "demo/icon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "status",
+      "file": "demo/status.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "type",
+      "file": "demo/type.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": ".ant-qr-code",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'center'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "padding",
+          "value": "token.paddingSM"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "token.colorWhite"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusLG"
+        },
+        {
+          "key": "border",
+          "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+        },
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)"
+      ]
+    },
+    {
+      "selector": ".ant-qr-code > .ant-qr-code-cover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "insetBlockStart",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "zIndex",
+          "value": "10"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'center'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "height",
+          "value": "'100%'"
+        },
+        {
+          "key": "color",
+          "value": "token.colorText"
+        },
+        {
+          "key": "lineHeight",
+          "value": "token.lineHeight"
+        },
+        {
+          "key": "background",
+          "value": "token.QRCodeCoverBackgroundColor"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-qr-code > .ant-qr-code-cover > .ant-qr-code-expired, & > .ant-qr-code-scanned",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.QRCodeTextColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-qr-code > canvas",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "alignSelf",
+          "value": "'stretch'"
+        },
+        {
+          "key": "flex",
+          "value": "'auto'"
+        },
+        {
+          "key": "minWidth",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-qr-code-borderless",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "'transparent'"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        },
+        {
+          "key": "borderRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-qr-code-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginBlockEnd",
+          "value": "token.marginXS"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.controlHeight"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "QRCodeTextColor",
+      "type": "string",
+      "desc": "Text color of QRCode",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "QRCodeCoverBackgroundColor",
+      "type": "string",
+      "desc": "Cover background color of QRCode",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "QRCodeCoverBackgroundColor",
+      "value": "new FastColor(token.colorBgContainer).setA(0.96).toRgbString()"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should correct render",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render `null` and console Error when value not exist",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support custom icon",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support custom size",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support refresh",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support click",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support loading",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support bordered",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should console Error when icon exist && errorLevel is `L`",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "correct style for wrapper & canvas",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "custom status render",
+      "expects": 5,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should pass aria and data props to qrcode element",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not pass other props to qrcode element",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should work with both canvas and svg type",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should respect custom marginSize for SVG",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should apply custom styles to QRCode",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "support classNames and styles as functions",
+      "expects": 8,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "qr-code",
+      "assert": "根角色 img/group + AriaLabel 可访问名；装饰矩阵不抢焦点；expired Refresh 可聚焦（Interactive 命中面=根盒）"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "download 导出",
+      "official": "canvas.toDataURL / SVG 序列化下载",
+      "kit": "宿主导出（kit 只产矩阵+Modules()/ContentSize() 查询）",
+      "why": "桌面无 DOM canvas/svg；导出归宿主 API（qr-code.md §6.7）"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "Popover 容器",
+      "official": "Popover content 内嵌 borderless QRCode",
+      "kit": "borderless 内容已实现；Popover 容器挂 F4",
+      "why": "依赖 F4 浮层"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames 语义类名",
+      "official": "root/cover 语义 class 钩子",
+      "kit": "styles 已类型化消费；classNames 挂 C11（桌面无 class 概念）",
+      "why": "桌面无 CSS class 语义（C11 裁决）"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "真 HTTP icon 解码",
+      "official": "icon 为图片 URL，运行时解码贴图",
+      "kit": "IconBuf 内存缓冲（禁图资产）；Icon 字符串画占位框",
+      "why": "UI 组件开发全程禁图片资产（用户硬规）"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "type 真 SVG 序列化",
+      "official": "type=svg 渲染真 <svg> 节点",
+      "kit": "canvas/svg 均画同一矩阵，type 仅语义标签",
+      "why": "桌面无 DOM canvas/svg，绘制同路径（qr-code.md §6.7）"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "status(active/expired/loading/scanned) × bordered(true/false) × size × errorLevel(L/M/Q/H) × icon(有/无) × theme(4)",
+    "geometry": {
+      "size": "默认 160（外框边长）",
+      "pad": "paddingSM=12（bordered）/ 0（borderless）",
+      "radius": "borderRadiusLG=8（bordered）/ 0（borderless）",
+      "lineWidth": "lineWidth=1",
+      "iconSize": "默认 40×40",
+      "marginSize": "默认 0（安静区模块数）",
+      "content": "size - 2*pad = 136（160 bordered）"
+    },
+    "interactionRules": "status=active 仅矩阵；expired→cover+文案+Refresh（OnRefresh 存在时）；loading→cover+转圈（ticker）；scanned→cover+文案；statusRender 覆盖默认内容；value 空→不渲染（antd null）",
+    "demoCoverage": [
+      "base/icon/status/customStatusRender/type/customSize/customColor/errorlevel/Popover(borderless)/style-class 全实现；download 宿主导出（DIFF-001）"
+    ],
+    "fixtures": "qr#0 基本(160 bordered M) / qr#1 icon(H) / qr#2 loading / qr#3 expired+refresh / qr#4 scanned / qr#5 svg标签 / qr#6 size200 / qr#7 customColor / qr#8 errorLevel L / qr#9 borderless",
+    "gaps": [
+      "download(DIFF-001)",
+      "Popover容器(DIFF-002)",
+      "classNames(DIFF-003)",
+      "HTTP icon(DIFF-004)",
+      "SVG序列化(DIFF-005)"
+    ]
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本使用",
+        "带 Icon 的例子",
+        "不同的状态",
+        "自定义状态渲染器",
+        "自定义渲染类型",
+        "自定义尺寸",
+        "自定义颜色",
+        "纠错比例",
+        "高级用法",
+        "自定义语义结构的样式和类",
+        "功能 API 表"
+      ],
+      "apiRows": 15,
+      "minElements": 12
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "qr",
+                "min": 12
+              }
+            ]
+          },
+          {
+            "name": "G-02 QR-01 默认",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr.default_size",
+                "expect": 160
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr.default_bordered",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr.default_error_level",
+                "expect": "M"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr.default_status",
+                "expect": "active"
+              }
+            ]
+          },
+          {
+            "name": "G-03 locale en",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr.locale.expired_en",
+                "expect": "QR code expired",
+                "note": "官方 en_US 真值"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr.locale.refresh_en",
+                "expect": "Refresh"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr.locale.scanned_en",
+                "expect": "Scanned"
+              }
+            ]
+          },
+          {
+            "name": "G-04 locale zh",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr.locale.expired_zh",
+                "expect": "二维码过期",
+                "note": "官方 zh_CN 真值"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr.locale.refresh_zh",
+                "expect": "点击刷新"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr.locale.scanned_zh",
+                "expect": "已扫描"
+              }
+            ]
+          },
+          {
+            "name": "G-05 几何泛化（四主题）",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.size",
+                "expect": 160,
+                "note": "size 不随主题变"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.pad",
+                "expect": 12,
+                "note": "paddingSM 各主题均为 12"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.radius",
+                "expect": 8,
+                "note": "borderRadiusLG 各主题均为 8"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.line_width",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.content",
+                "expect": 136
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.bordered",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "G-06 cover 半透明泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#3.status",
+                "expect": "expired"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本使用",
+        "cases": [
+          {
+            "name": "QR-b1 几何/defaults",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.size",
+                "expect": 160
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.pad",
+                "expect": 12,
+                "note": "paddingSM"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.radius",
+                "expect": 8,
+                "note": "borderRadiusLG"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.line_width",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.bordered",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.content",
+                "expect": 136,
+                "note": "160-2*12"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.modules",
+                "expect": 29,
+                "note": "ant.design/ M 级 boost→H 29 模块"
+              }
+            ]
+          },
+          {
+            "name": "QR-b2 模块色走 colorText",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.module_color",
+                "expect": "rgba(0,0,0,0.88)",
+                "note": "colorText 非硬编码品牌色"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.root_bg",
+                "expect": "rgba(255,255,255,1)",
+                "note": "colorWhite"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#0.cover_bg",
+                "expect": "rgba(255,255,255,0.96)",
+                "note": "colorBgContainer@0.96"
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "qr#0"
+            },
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "qr#0",
+                "max_delta": 0
+              }
+            ],
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "scroll",
+                "expect": "restored"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "带 Icon 的例子",
+        "cases": [
+          {
+            "name": "QR-i1 icon 面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#1.has_icon",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#1.error_level",
+                "expect": "H"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#1.icon_w",
+                "expect": 40,
+                "note": "默认 iconSize 40"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "不同的状态",
+        "cases": [
+          {
+            "name": "QR-s1 loading cover",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#2.status",
+                "expect": "loading"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#2.modules",
+                "expect": 29,
+                "note": "loading 仍编码矩阵（boost→H 29）"
+              }
+            ]
+          },
+          {
+            "name": "QR-s2 expired cover",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#3.status",
+                "expect": "expired"
+              }
+            ]
+          },
+          {
+            "name": "QR-s3 scanned cover",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#4.status",
+                "expect": "scanned"
+              }
+            ]
+          },
+          {
+            "name": "B-qr1 expired 刷新点击",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "qr#3"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "qr#3",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr.refresh_count",
+                "expect": 1,
+                "note": "OnRefresh 真回调一次"
+              }
+            ],
+            "theme": "default"
+          }
+        ]
+      },
+      {
+        "name": "自定义状态渲染器",
+        "cases": [
+          {
+            "name": "QR-cs1 自定义 expired",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#10.status",
+                "expect": "expired"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义渲染类型",
+        "cases": [
+          {
+            "name": "QR-t1 svg 标签",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#5.type",
+                "expect": "svg"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#5.modules",
+                "expect": 29,
+                "note": "svg 同画矩阵（boost→H 29）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#5.render_type",
+                "expect": "svg",
+                "note": "RenderType 消费 Type 字段"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义尺寸",
+        "cases": [
+          {
+            "name": "QR-z1 size 200",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#6.size",
+                "expect": 200
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#6.content",
+                "expect": 176,
+                "note": "200-2*12"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义颜色",
+        "cases": [
+          {
+            "name": "QR-co1 color 覆盖",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#7.module_color",
+                "expect": "rgba(56,158,13,1)",
+                "note": "#389e0d"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "纠错比例",
+        "cases": [
+          {
+            "name": "QR-e1 L 级编码",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#8.error_level",
+                "expect": "L"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#8.modules",
+                "expect": 25,
+                "note": "L 级 ant.design/ 25 模块"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "高级用法",
+        "cases": [
+          {
+            "name": "QR-bo1 borderless",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#9.bordered",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#9.pad",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:qr#9.radius",
+                "expect": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义语义结构的样式和类",
+        "cases": [
+          {
+            "name": "QR-sc1 styles root bg",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:qr#11.root_bg",
+                "expect": "rgba(24,144,255,1)",
+                "note": "Styles.RootBg 覆盖"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "download 宿主导出 DIFF-001",
+      "Popover 容器 F4 DIFF-002",
+      "classNames C11 DIFF-003",
+      "HTTP icon 禁图 DIFF-004",
+      "SVG 序列化 DIFF-005",
+      "style-class/_semantic 工具不入窗"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "icon"
+    ],
+    "kitFiles": [
+      "ui/kit/qrcode_props.go",
+      "ui/kit/qrcode_theme.go",
+      "ui/kit/qrcode_render.go",
+      "ui/kit/qrcode_state.go",
+      "ui/kit/qrcode_widget.go",
+      "ui/kit/qrcode_encode.go"
+    ],
+    "window": "qr-code",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}
