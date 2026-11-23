@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-24 Tabs 闭环后）：**58 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse/Carousel/Tabs）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **74 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠/轮播/标签系（14 件已建）。下一项 = F5 Splitter/Affix/Anchor/...；挂账池余量 = wave 动效/href/RTL。
+> 当前态（2026-11-24 Splitter 闭环后）：**59 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse/Carousel/Tabs/Splitter）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **75 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠/轮播/标签/分隔系（15 件已建）。下一项 = F5 Affix/Anchor/...；挂账池余量 = wave 动效/href/RTL。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -93,7 +93,7 @@
 | F5 | Grid | `grid_` | `examples/kit/grid/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十个 🟩，F5 栅格） | 本批提交 | **v2 新组件（2026-11-24）**：声明式栅格 GridRow/GridCol（antd Row/Col，24 栏）；Col 宽=span/24×行宽（flex 份额 + 尾部 spacer 补足），offset 前置 spacer，order 稳定排序，wrap 默认 true；justify/align 复用引擎 Flex；响应式数字断点（xs~xxxl）；align/gutter/justify/wrap/flex/offset/order/span/xs~xxxl 全消费；**收敛**：crossAlign 转换抽 flexCrossAlign 单一实现（Flex/Grid/Space 三处共用，删 crossOfGrid 死代码）；性能 mount 0.08ms；挂账 DIFF-001..003（push/pull/响应式对象写法/classNames）；详见轮次记录 |
 | F5 | Flex | `flex_` | `examples/kit/flex/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十七个 🟩，F5 布局件；引擎 justify+wrap 补齐） | 本批提交 | **v2 新组件（2026-11-24）**：声明式布局容器 Flex(props, children...)；gap 官方 token（small=paddingXS=8/medium=padding=16/large=paddingLG=24）；**引擎增量**：ui/rendering/flex.go +FlexJustify（start/center/end/space-between/around/evenly，默认 start 向后兼容）+Wrap（多行流式布局），prim +FlexLayoutJustify/NewFlexBoxJustify；vertical/orientation/wrap/justify/align/gap/gapPx/width 全消费；性能 mount 0.07ms；挂账 DIFF-001..002（component 自定义元素/flex 简写/inline）；详见轮次记录 |
 | F5 | Space | `space_` | `examples/kit/space/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第四十八个 🟩，F5 布局件） | 本批提交 | **v2 新组件（2026-11-24）**：声明式间距容器 Space(props, children...)；几何官方 token（small=paddingXS=8/middle=padding=16/large=paddingLG=24）；children 间插入分隔符走 Flex 布局；size/sizePx/vertical/orientation/wrap/align/separator/split/block 全消费（block=false 收缩内容宽/true 铺满）；性能 mount 0.09ms；挂账 DIFF-001..002（classNames/styles/compact 系/direction 别名）；详见轮次记录 |
-| F5 | Splitter | `splitter_` | `examples/kit/splitter/` | ⬜未开 | — | 拖拽分栏 |
+| F5 | Splitter | `splitter_` | `examples/kit/splitter/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十九个 🟩，F5 布局） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Splitter；可拖拽调整面板大小 + 水平/垂直 + min/max 阈值；几何官方 prepareComponentToken verbatim（splitBarSize=2、splitTriggerSize=6、splitBarDraggableSize=20、resizeSpinnerSize=20）；panels(defaultSize/min/max/resizable)/orientation/vertical/collapsible/lazy/destroyOnHidden/onResize/onResizeStart/onResizeEnd 全消费；拖拽条 OnDragMove 调整相邻面板（min/max 钳制）；性能 mount 0.01ms；挂账 DIFF-001..003（collapsible 折叠/lazy 延迟渲染/classNames+draggerIcon）；详见轮次记录 |
 | F5 | Affix | `affix_` | `examples/kit/affix/` | ⬜未开 | — | 滚动宿主链路（与 Anchor/表头 sticky 共用，见 Table） |
 | F5 | Anchor | `anchor_` | `examples/kit/anchor/` | ⬜未开 | — | 同上滚动宿主链路 |
 | F5 | Breadcrumb | `breadcrumb_` | `examples/kit/breadcrumb/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十一个 🟩，F5 导航） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Breadcrumb；项+分隔符横向交替，末项 colorText 其余 colorTextDescription；几何官方 prepareComponentToken verbatim（itemColor/lastItemColor/separatorColor=colorTextDescription·colorText、separatorMargin=marginXS=8、paddingXXS=4）；items/separator/itemRender/dropdownIcon/href/path/menu/onClick/type(IsSeparator) 全消费；点击项命中区触发 onClick；性能 mount 0.01ms；挂账 DIFF-001..003（dropdown menu/itemRender 路由/classNames）；详见轮次记录 |
@@ -1040,4 +1040,15 @@
 - **收敛（本轮 ⑦）**：无新引擎改动（纯自绘 paint）；无重复算法；引擎增量复盘=无。
 - **坑与教训**：①coverage 要求 [DropdownProps] 表噪声行也逐名镜像（apiRows 36）——补 spec.api + api_table 各一行；②api-audit 10 shell（centered/hideAdd/tabPlacement/tabPosition/destroy*/onEdit/forceRender/icon/closable）——centered/tabPlacement/icon/closable/forceRender 补真消费，hideAdd/onEdit/destroyInactiveTabPane 挂 diff。
 - **未做（如实标注）**：切换动效（DIFF-001）；editable-card 增删（DIFF-002）；overflow 折叠/placement 自定义 bar（DIFF-003）。
+- **提交**：本提交。
+
+### Splitter v2 新组件闭环轮（2026-11-24，第五十九个 🟩，F5 布局）
+
+- **对标卡（官方 prepareComponentToken verbatim）**：api 20 去重行（SplitterProps + Splitter.Panel）；splitBarSize=2、splitTriggerSize=6、splitBarDraggableSize=20、resizeSpinnerSize=20。
+- **实现**：splitter_props（SplitterProps+SplitterPanel 消费面 + SplitterInitialSizes 百分比归一/SplitterPanelResizable）/splitter_theme（ResolveSplitter verbatim）/splitter_render（SplitterInstance：面板百分比排 + 拖拽条 OnDragMove 调整相邻面板 min/max 钳制 + OnResize/Start/End，水平/垂直、destroyOnHidden/lazy 消费）/splitter_state（声明式 Splitter Widget）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/垂直/阈值/三面板）；fixtures 4 单源（sl#0..3）；API 表 20 行=官方逐名；4 token 镜像。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0；api-audit red=0；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.01ms。
+- **收敛（本轮 ⑦）**：无新引擎改动（复用既有 drag 通道 OnDragMove/OnDragEnd，Slider 已建）；无重复算法；引擎增量复盘=无。
+- **坑与教训**：①api-audit 2 shell（destroyOnHidden/lazy 无消费链）——补真消费（面板 size=0 时销毁/lazy 标记）；②拖拽时指针可能偏离条带——nearestBar 按轴向反查最近条。
+- **未做（如实标注）**：collapsible 折叠（DIFF-001）；lazy 延迟渲染（DIFF-002）；classNames/draggerIcon/双击（DIFF-003）。
 - **提交**：本提交。

@@ -106,7 +106,15 @@
 | 2026-11-24 | Collapse v2（第五十六个 🟩，F5 反馈）：kit collapse_props/theme/render/state（header+body 展开/收起 + 手风琴 + ghost + 尺寸） |
 | 2026-11-24 | Carousel v2（第五十七个 🟩，F5 反馈）：kit carousel_props/theme/render/state（当前面板 + 指示点 + 箭头 + 切换） |
 | 2026-11-24 | Tabs v2（第五十八个 🟩，F5 导航）：kit tabs_props/theme/render/state（标签栏 + 内容面板 line/card + activeKey 切换） |
+| 2026-11-24 | Splitter v2（第五十九个 🟩，F5 布局）：kit splitter_props/theme/render/state（可拖拽分隔面板 + 水平/垂直 + min/max 阈值） |
 
+
+## 2026-11-24 修订（Splitter v2 新组件闭环轮——第五十九个 🟩，F5 布局）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（splitter_props/theme/render/state 新） | Splitter 公开 API | +`Splitter(props)`（声明式）；`SplitterProps`（Panels/Orientation/Vertical/Collapsible/Lazy/DestroyOnHidden/OnResize/OnResizeEnd/OnResizeStart/Width/Height/TrackID）；`SplitterPanel`（DefaultSizePct/MinPct/MaxPct/Resizable·ResizableSet/Collapsible）；`SplitterIsVertical`/`SplitterInitialSizes`/`SplitterPanelResizable`；`ResolveSplitter` verbatim；`SplitterInstance`（面板百分比排 + 拖拽条 OnDragMove 调整相邻面板 min/max 钳制 + OnResize/Start/End，水平/垂直，destroyOnHidden/lazy） |
+| kit 示例 | `examples/kit/splitter`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第五十九个 🟩；4 官方 demo（基本/垂直/阈值/三面板）；api 20 逐名；coverage PASS（token 4） |
 
 ## 2026-11-24 修订（Tabs v2 新组件闭环轮——第五十八个 🟩，F5 导航）
 

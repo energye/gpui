@@ -1,0 +1,534 @@
+{
+  "specVersion": 2,
+  "component": "splitter",
+  "behaviorPrefix": "SPLITTER",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/splitter/index.zh-CN.md#api",
+      "style": "components/splitter/style/index.ts",
+      "demos": [
+        "basic",
+        "vertical",
+        "size",
+        "multiple",
+        "collapsible",
+        "lazy",
+        "control",
+        "size-mix"
+      ],
+      "semantic": "components/splitter/demo/_semantic.tsx",
+      "tests": "components/splitter/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "collapsible",
+      "type": "`{ motion?: boolean; icon?: { start?: ReactNode; end?: ReactNode } }`",
+      "default": "-",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "`motion` 是否开启折叠动画，`icon` 自定义折叠图标",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "collapsibleIcon",
+      "type": "`{start?: ReactNode; end?: ReactNode}`",
+      "default": "-",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "折叠图标",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "destroyOnHidden",
+      "type": "`boolean`",
+      "default": "`false`",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "折叠时（size 为 0）销毁面板内容，应用于所有面板，可在单个面板上覆盖",
+      "kit": "Props.DestroyOnHidden"
+    },
+    {
+      "name": "draggerIcon",
+      "type": "`ReactNode`",
+      "default": "-",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "拖拽图标",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "layout",
+      "type": "`horizontal` | `vertical`",
+      "default": "`horizontal`",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "布局方向",
+      "kit": "Props.Orientation"
+    },
+    {
+      "name": "lazy",
+      "type": "`boolean`",
+      "default": "`false`",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "延迟渲染模式",
+      "kit": "Props.Lazy"
+    },
+    {
+      "name": "onCollapse",
+      "type": "`(collapsed: boolean[], sizes: number[]) => void`",
+      "default": "-",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "展开-收起时回调",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "orientation",
+      "type": "`horizontal` | `vertical`",
+      "default": "`horizontal`",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "布局方向",
+      "kit": "Props.Orientation"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "vertical",
+      "type": "boolean",
+      "default": "`false`",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "排列方向，与 `orientation` 同时存在，以 `orientation` 优先",
+      "kit": "Props.Vertical"
+    },
+    {
+      "name": "onDraggerDoubleClick",
+      "type": "`(index: number) => void`",
+      "default": "-",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "双击拖拽条回调",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onResize",
+      "type": "`(sizes: number[]) => void`",
+      "default": "-",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "面板大小变化回调",
+      "kit": "Props.OnResize"
+    },
+    {
+      "name": "onResizeEnd",
+      "type": "`(sizes: number[]) => void`",
+      "default": "-",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "拖拽结束回调",
+      "kit": "Props.OnResizeEnd"
+    },
+    {
+      "name": "onResizeStart",
+      "type": "`(sizes: number[]) => void`",
+      "default": "-",
+      "table": "Splitter",
+      "parent": "splitter",
+      "desc": "开始拖拽之前回调",
+      "kit": "Props.OnResizeStart"
+    },
+    {
+      "name": "defaultSize",
+      "type": "`number | string`",
+      "default": "-",
+      "table": "Panel",
+      "parent": "panel",
+      "desc": "初始面板大小，支持数字 px 或者文字 '百分比%' 类型",
+      "kit": "SplitterPanel.DefaultSizePct"
+    },
+    {
+      "name": "max",
+      "type": "`number | string`",
+      "default": "-",
+      "table": "Panel",
+      "parent": "panel",
+      "desc": "最大阈值，支持数字 px 或者文字 '百分比%' 类型",
+      "kit": "SplitterPanel.MaxPct"
+    },
+    {
+      "name": "min",
+      "type": "`number | string`",
+      "default": "-",
+      "table": "Panel",
+      "parent": "panel",
+      "desc": "最小阈值，支持数字 px 或者文字 '百分比%' 类型",
+      "kit": "SplitterPanel.MinPct"
+    },
+    {
+      "name": "resizable",
+      "type": "`boolean`",
+      "default": "`true`",
+      "table": "Panel",
+      "parent": "panel",
+      "desc": "是否开启拖拽伸缩",
+      "kit": "SplitterPanel.Resizable/ResizableSet"
+    },
+    {
+      "name": "size",
+      "type": "`number | string`",
+      "default": "-",
+      "table": "Panel",
+      "parent": "panel",
+      "desc": "受控面板大小，支持数字 px 或者文字 '百分比%' 类型",
+      "kit": "diff:DIFF-003"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "panel",
+    "dragger"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "collapsible",
+      "file": "demo/collapsible.tsx",
+      "has_md": true
+    },
+    {
+      "id": "collapsibleIcon",
+      "file": "demo/collapsibleIcon.tsx",
+      "has_md": true
+    },
+    {
+      "id": "control",
+      "file": "demo/control.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customize",
+      "file": "demo/customize.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug",
+      "file": "demo/debug.tsx",
+      "has_md": true
+    },
+    {
+      "id": "group",
+      "file": "demo/group.tsx",
+      "has_md": true
+    },
+    {
+      "id": "lazy",
+      "file": "demo/lazy.tsx",
+      "has_md": true
+    },
+    {
+      "id": "multiple",
+      "file": "demo/multiple.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nested-in-tabs",
+      "file": "demo/nested-in-tabs.tsx",
+      "has_md": true
+    },
+    {
+      "id": "reset",
+      "file": "demo/reset.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size-mix",
+      "file": "demo/size-mix.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "vertical",
+      "file": "demo/vertical.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tokens": [
+    {
+      "name": "resizeSpinnerSize",
+      "type": "number",
+      "desc": "Drag and drop the identity element size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "splitBarDraggableSize",
+      "type": "number",
+      "desc": "Drag and drop the identity element size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "splitBarSize",
+      "type": "number",
+      "desc": "Drag the element display size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "splitTriggerSize",
+      "type": "number",
+      "desc": "Drag and drop trigger area size",
+      "src": "ComponentToken"
+    }
+  ],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "splitter",
+      "assert": "role=separator；aria-orientation"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "collapsible 折叠",
+      "official": "collapsible/onCollapse 快速折叠",
+      "kit": "未实现",
+      "why": "折叠动画+图标独立小件"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "lazy 延迟渲染",
+      "official": "lazy 延迟渲染",
+      "kit": "即时渲染",
+      "why": "延迟渲染独立小件"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "classNames/draggerIcon/doubleClick",
+      "official": "语义 class/自定义图标/双击",
+      "kit": "无 CSS class（C11）",
+      "why": "桌面无 CSS class；自定义图标独立"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "orientation(horiz/vert)×panels(N)×min/max×resizable×theme(4)",
+    "geometry": {
+      "splitBarSize": "2",
+      "splitTriggerSize": "6",
+      "splitBarDraggableSize": "20",
+      "resizeSpinnerSize": "20"
+    },
+    "interactionRules": "拖拽条 OnDragMove 调整相邻面板（min/max 钳制）；OnResize/Start/End 回调",
+    "demoCoverage": "basic/vertical/size/multiple 全实现",
+    "fixtures": "sl#0 基本 / sl#1 垂直 / sl#2 阈值 / sl#3 三面板",
+    "gaps": [
+      "collapsible(DIFF-001)",
+      "lazy(DIFF-002)",
+      "classNames/draggerIcon(DIFF-003)"
+    ],
+    "perf": {
+      "mount_ms": 0.01,
+      "note": "headless 实测 2026-11-24"
+    }
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/splitter_props.go",
+      "ui/kit/splitter_theme.go",
+      "ui/kit/splitter_render.go",
+      "ui/kit/splitter_state.go"
+    ],
+    "window": "splitter",
+    "state": "spec"
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "collapsible DIFF-001",
+      "lazy DIFF-002",
+      "classNames/draggerIcon DIFF-003"
+    ]
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "垂直",
+        "阈值",
+        "三面板",
+        "功能 API 表"
+      ],
+      "apiRows": 20,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "sl",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.panels",
+                "expect": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "SL-b1 50/50",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.first_size",
+                "expect": 50
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "垂直",
+        "cases": [
+          {
+            "name": "SL-v1 vertical",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#1.vertical",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "阈值",
+        "cases": [
+          {
+            "name": "SL-m1 首面板30",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#2.first_size",
+                "expect": 30
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "三面板",
+        "cases": [
+          {
+            "name": "SL-t1 3面板",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#3.panels",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
