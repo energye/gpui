@@ -399,16 +399,27 @@ func applyAlias(t Tokens, seed Seed) Tokens {
 	t.ColorFillAlter = t.ColorFillQuaternary
 	// controlItemBgActiveDisabled（官方 alias.ts:99 = colorFill）。
 	t.ControlItemBgActiveDisabled = t.ColorFill
+	// controlItemBgHover / controlItemBgActive（官方 alias.ts:96/97 = colorFillTertiary / colorPrimaryBg）。
+	t.ControlItemBgHover = t.ColorFillTertiary
+	t.ControlItemBgActive = t.ColorPrimaryBg
 	t.ColorSplit = blendAlphaColor(t.ColorBorderSecondary, t.ColorBgContainer)
 
 	t.ColorTextPlaceholder = t.ColorTextQuaternary
 	t.ColorTextDisabled = t.ColorTextQuaternary
 	t.ColorTextHeading = t.ColorText
 	t.ColorTextDescription = t.ColorTextTertiary
+	// colorTextLabel = colorTextSecondary (antd alias.ts:69; Segmented itemColor).
+	t.ColorTextLabel = t.ColorTextSecondary
 
 	t.FontSizeIcon = t.FontSizeSM
 	t.LineWidthFocus = t.LineWidth * 3
 	t.ControlOutlineWidth = t.LineWidth * 2
+	// Focus/active outline ring colors (antd alias.ts: getAlphaColor(colorXxxBg,
+	// colorBgContainer)). On the white container the alpha-bg over white is the
+	// bg tone itself for these pale tints; use the bg token directly.
+	t.ControlOutline = t.ColorPrimaryBg
+	t.ColorErrorOutline = t.ColorErrorBg
+	t.ColorWarningOutline = t.ColorWarningBg
 	t.ControlInteractiveSize = t.ControlHeight / 2
 	t.FontWeightStrong = 600
 	t.OpacityLoading = 0.65

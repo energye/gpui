@@ -266,7 +266,8 @@ var mdDeprecatedRe = regexp.MustCompile(`~~(.+?)~~`)
 // with its nearest heading, so main API tables and sub-object tables
 // (copyable/ellipsis/...) all land in form.API.
 func ingestAPI(home, comp string, form *OfficialForm) {
-	raw, err := os.ReadFile(filepath.Join(home, "components", comp, "index.zh-CN.md"))
+	dir := filepath.Join(home, "components", comp)
+	raw, err := os.ReadFile(filepath.Join(dir, "index.zh-CN.md"))
 	if err != nil {
 		form.Warnings = append(form.Warnings, "api: index.zh-CN.md unreadable")
 		return
@@ -278,6 +279,16 @@ func ingestAPI(home, comp string, form *OfficialForm) {
 		line := strings.TrimSpace(lines[i])
 		if m := mdHeadingRe.FindStringSubmatch(line); m != nil {
 			heading = strings.TrimSpace(m[1])
+			continue
+		}
+		// <embed src="./shared/xxx.zh-CN.md"> pulls in a shared table block.
+		if m := mdEmbedRe.FindStringSubmatch(line); m != nil {
+			sharedPath := filepath.Join(dir, m[1])
+			if shared, err := os.ReadFile(sharedPath); err == nil {
+				for _, sblock := range tableBlocks(string(shared)) {
+					parseMDTable(sblock, heading, form)
+				}
+			}
 			continue
 		}
 		if !strings.HasPrefix(line, "|") {
@@ -295,6 +306,31 @@ func ingestAPI(home, comp string, form *OfficialForm) {
 		i += len(block) - 1
 		parseMDTable(block, heading, form)
 	}
+}
+
+// mdEmbedRe matches <embed src="path"> shared-block includes.
+var mdEmbedRe = regexp.MustCompile(`<embed\s+src="([^"]+)"`)
+
+// tableBlocks splits markdown into contiguous table blocks.
+func tableBlocks(md string) [][]string {
+	lines := strings.Split(md, "\n")
+	var out [][]string
+	for i := 0; i < len(lines); i++ {
+		if !strings.HasPrefix(strings.TrimSpace(lines[i]), "|") {
+			continue
+		}
+		var block []string
+		for j := i; j < len(lines); j++ {
+			t := strings.TrimSpace(lines[j])
+			if !strings.HasPrefix(t, "|") {
+				break
+			}
+			block = append(block, t)
+		}
+		out = append(out, block)
+		i += len(block) - 1
+	}
+	return out
 }
 
 // splitMDCells splits a table row into cells, honoring escaped `\|`.

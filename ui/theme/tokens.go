@@ -114,6 +114,9 @@ type Tokens struct {
 	ColorTextDisabled    Color
 	ColorTextHeading     Color
 	ColorTextDescription Color
+	// ColorTextLabel is the antd alias for form/label text
+	// (alias.ts:69 = colorTextSecondary); Segmented itemColor uses it.
+	ColorTextLabel Color
 
 	// Backgrounds.
 	ColorBgBase      Color
@@ -140,6 +143,11 @@ type Tokens struct {
 	ColorFillQuaternary Color
 	ColorFillAlter      Color
 	ControlItemBgActiveDisabled Color
+	// ControlItemBgHover / ControlItemBgActive are the list-item hover/selected
+	// fills (antd alias.ts:96/97 = colorFillTertiary / colorPrimaryBg);
+	// Select optionActiveBg/optionSelectedBg use them.
+	ControlItemBgHover  Color
+	ControlItemBgActive Color
 
 	// Primary #1677ff -> hover #4096ff active #0958d9.
 	ColorPrimaryHover       Color
@@ -240,6 +248,12 @@ type Tokens struct {
 	LineWidthBold          float64
 	LineWidthFocus         float64
 	ControlOutlineWidth    float64
+	// ControlOutline / ColorErrorOutline / ColorWarningOutline are the
+	// focus/active outline ring colors (antd alias.ts getAlphaColor(colorXxxBg,
+	// colorBgContainer)); Input activeShadow uses them.
+	ControlOutline       Color
+	ColorErrorOutline    Color
+	ColorWarningOutline  Color
 	ControlInteractiveSize float64
 	FontWeightStrong       float64
 	FontSizeIcon           float64

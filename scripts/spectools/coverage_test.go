@@ -116,6 +116,48 @@ func TestHeaderWordRows(t *testing.T) {
 	}
 }
 
+// Alignment-colon separator rows (`| :-- | :-- |`, `| :---: |`) must be
+// treated as separators, never as API props (qr-code/color-picker tables use
+// them; otherwise a ":--" row leaks into the official row set).
+func TestIsSepRowAlignmentColons(t *testing.T) {
+	sep := []string{"| :-- | :-- | :-- |", "| :---: | ---: |", "| --- | --- |", "| - | - |"}
+	for _, l := range sep {
+		if !isSepRow(l) {
+			t.Fatalf("%q must be a separator", l)
+		}
+	}
+	data := []string{"| value | 说明 |", "| a | b |", "| :-- | real |"}
+	for _, l := range data {
+		if isSepRow(l) {
+			t.Fatalf("%q must NOT be a separator", l)
+		}
+	}
+}
+
+// A `:--` alignment separator in an API table must not leak in as a prop.
+func TestAPITableNamesAlignmentSeparator(t *testing.T) {
+	md := `# qr-code
+
+## API
+
+| 参数 | 说明 | 类型 | 默认值 |
+| :-- | :-- | :-- | :-- |
+| value | 文本 | string | - |
+| size | 尺寸 | number | 160 |
+
+## Semantic DOM
+`
+	got := apiTableNames(md)
+	if len(got) != 2 {
+		t.Fatalf("names = %v, want 2 (value,size)", got)
+	}
+	for _, n := range got {
+		if n == ":--" || n == "参数" {
+			t.Fatalf("separator/header leaked: %v", got)
+		}
+	}
+}
+
 // prepareComponentToken key extraction.
 func TestPrepareComponentTokenKeys(t *testing.T) {
 	if keys := prepareComponentTokenKeys("../../examples/kit/divider/spec.json"); keys != nil {

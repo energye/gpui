@@ -498,11 +498,19 @@ func tri(consumed bool) string {
 }
 
 func pascal(s string) string {
+	// 缩写词白名单：组件名里的连字符分段若是常见首字母缩写，整体大写
+	// （qr-code → QRCodeProps，与实现 struct 命名一致）。
+	acronyms := map[string]string{"qr": "QR", "ui": "UI", "id": "ID", "url": "URL"}
 	parts := strings.Split(s, "-")
 	for i, p := range parts {
-		if p != "" {
-			parts[i] = strings.ToUpper(p[:1]) + p[1:]
+		if p == "" {
+			continue
 		}
+		if up, ok := acronyms[strings.ToLower(p)]; ok {
+			parts[i] = up
+			continue
+		}
+		parts[i] = strings.ToUpper(p[:1]) + p[1:]
 	}
 	return strings.Join(parts, "")
 }

@@ -319,7 +319,21 @@ func officialAPINames(docPath string) []string {
 	if err != nil {
 		return nil
 	}
-	return apiTableNames(string(raw))
+	md := string(raw)
+	// Expand <embed src="./shared/..."> shared tables IN PLACE so they land
+	// inside the "## API" segment (appending at the end would fall outside it).
+	dir := filepath.Dir(docPath)
+	md = mdEmbedRe.ReplaceAllStringFunc(md, func(line string) string {
+		m := mdEmbedRe.FindStringSubmatch(line)
+		if m == nil {
+			return line
+		}
+		if shared, e := os.ReadFile(filepath.Join(dir, m[1])); e == nil {
+			return string(shared)
+		}
+		return line
+	})
+	return apiTableNames(md)
 }
 
 // apiTableNames extracts prop names from every API table between "## API" and
@@ -390,14 +404,25 @@ func isAPITableHeaderWord(name string) bool {
 	return false
 }
 
+// isSepRow reports whether a table row is the markdown alignment separator
+// (e.g. `| --- | --- |`, `| :-- | :-- |`, `| :---: | ---: |`). Alignment
+// colons count as separator syntax, not data — otherwise a `:--` separator
+// leaks in as an API prop (qr-code / color-picker tables use `:--`).
 func isSepRow(line string) bool {
 	t := strings.Trim(line, "| ")
+	sep := false
 	for _, part := range strings.Split(t, "|") {
-		if p := strings.TrimSpace(part); p != "" && !strings.HasPrefix(p, "-") {
+		p := strings.TrimSpace(part)
+		if p == "" {
+			continue
+		}
+		core := strings.Trim(p, ":")
+		if core == "" || strings.Trim(core, "-") != "" {
 			return false
 		}
+		sep = true
 	}
-	return true
+	return sep
 }
 
 func cleanPropName(raw string) string {
@@ -446,6 +471,19 @@ func prepareComponentTokenKeys(stylePath string) []string {
 	i := strings.Index(src, "prepareComponentToken")
 	if i < 0 {
 		return nil
+	}
+	// Import-only re-export (input-number): read the sibling token.ts body.
+	head := src[i:]
+	if len(head) > 80 {
+		head = head[:80]
+	}
+	if strings.Contains(head, "'./token'") || strings.Contains(head, `"./token"`) {
+		if b, e := os.ReadFile(filepath.Join(filepath.Dir(stylePath), "token.ts")); e == nil {
+			src = string(b)
+			if i = strings.Index(src, "prepareComponentToken"); i < 0 {
+				return nil
+			}
+		}
 	}
 	seg := src[i:]
 	if j := strings.Index(seg, "\n}"); j >= 0 {
