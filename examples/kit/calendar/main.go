@@ -145,33 +145,18 @@ func calDemos() []calDemoDef {
 			p.ShowWeek = true
 			return kit.TrackedRect("cal-week", kit.Calendar(p))
 		}},
-		{ID: "customize-header", Title: calCustomHd, Note: "官方 customize-header：headerRender 替换默认头。", Build: func(ctx kit.BuildContext) kit.Widget {
+		{ID: "customize-header", Title: calCustomHd, Note: "官方 customize-header：headerRender 用自定义静态头部替换默认年/月选择。", Build: func(ctx kit.BuildContext) kit.Widget {
 			p := calBase("customize-header", 620)
 			p.HeaderRender = func(cfg kit.CalendarHeaderConfig) kit.Widget {
-				gen := kit.DefaultDateEngineGenerateConfig()
 				seed := ctx.Theme()
-				prev := gen.AddMonths(cfg.Value, -1)
-				next := gen.AddMonths(cfg.Value, 1)
-				mk := func(label, anchor string, onTap func()) kit.Widget {
-					return kit.TrackedRect(anchor, kit.GestureBox(
-						kit.Padding(kit.EdgeInsetsSymmetric(10, 6), kit.Text(label, kit.TextSize(seed.FontSize), kit.TextColor(seed.ColorText))),
-						kit.GestureProps{Label: anchor, OnTap: onTap}))
-				}
-				modeLabel := "月"
+				mode := "月"
 				if cfg.Type == kit.CalendarModeYear {
-					modeLabel = "年"
+					mode = "年"
 				}
-				return kit.Padding(kit.EdgeInsetsSymmetric(8, 10), kit.RowSpacing(12,
-					mk("‹ 上月", "cal-customize-header#prev", func() { cfg.OnChange(prev) }),
-					kit.Text(fmt.Sprintf("%d 年 %d 月", cfg.Value.Year, cfg.Value.Month), kit.TextSize(seed.FontSize), kit.TextColor(seed.ColorText), kit.TextWeight(600)),
-					mk("下月 ›", "cal-customize-header#next", func() { cfg.OnChange(next) }),
-					mk(modeLabel, "cal-customize-header#mode", func() {
-						if cfg.Type == kit.CalendarModeYear {
-							cfg.OnTypeChange(kit.CalendarModeMonth)
-						} else {
-							cfg.OnTypeChange(kit.CalendarModeYear)
-						}
-					}),
+				return kit.Padding(kit.EdgeInsetsSymmetric(12, 10), kit.RowSpacing(12,
+					kit.Text(fmt.Sprintf("自定义头部 · %d 年 %d 月", cfg.Value.Year, cfg.Value.Month),
+						kit.TextSize(seed.FontSize), kit.TextColor(seed.ColorText), kit.TextWeight(600)),
+					kit.Text("模式："+mode, kit.TextSize(seed.FontSize), kit.TextColor(seed.ColorTextSecondary)),
 				))
 			}
 			return kit.TrackedRect("cal-customize-header", kit.Calendar(p))

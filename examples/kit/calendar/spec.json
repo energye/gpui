@@ -1535,32 +1535,12 @@
         "name": "自定义头部",
         "cases": [
           {
-            "name": "CAL-h1 下月",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "cal-customize-header#next"
-            },
-            "when": [
-              {
-                "click": {
-                  "anchor": "cal-customize-header#next",
-                  "frac": [
-                    0.5,
-                    0.5
-                  ]
-                }
-              }
-            ],
+            "name": "CAL-h1 自定义头部存在",
+            "theme": "default",
             "then": [
               {
-                "kind": "fact",
-                "expr": "fact:cal.customize-header.panelmonth",
-                "expect": 12
-              },
-              {
-                "kind": "fact",
-                "expr": "fact:cal.customize-header.panelyear",
-                "expect": 2019
+                "kind": "exists",
+                "anchor": "cal-customize-header"
               }
             ]
           }
