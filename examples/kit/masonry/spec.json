@@ -1,0 +1,629 @@
+{
+  "specVersion": 2,
+  "component": "masonry",
+  "behaviorPrefix": "MASONRY",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/masonry/index.zh-CN.md#api",
+      "style": "components/masonry/style/index.ts",
+      "demos": [
+        "_semantic",
+        "basic",
+        "dynamic",
+        "fresh",
+        "image",
+        "responsive",
+        "style-class"
+      ],
+      "semantic": "components/masonry/demo/_semantic.tsx",
+      "tests": "components/masonry/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "columns",
+      "type": "`number | { xs?: number; sm?: number; md?: number }`",
+      "default": "`3`",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "列数，可以是固定值或响应式配置",
+      "kit": "Props.Columns/Props.ResponsiveColumns"
+    },
+    {
+      "name": "fresh",
+      "type": "`boolean`",
+      "default": "`false`",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "是否持续监听子项尺寸变化",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "gutter",
+      "type": "[Gap](#gap) | \\[[Gap](#gap), [Gap](#gap)\\]",
+      "default": "`0`",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "间距，可以是固定值、响应式配置或水平垂直间距配置",
+      "kit": "Props.GapX/Props.GapY"
+    },
+    {
+      "name": "items",
+      "type": "[MasonryItem](#masonryitem)[]",
+      "default": "-",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "瀑布流项",
+      "kit": "Props.Items"
+    },
+    {
+      "name": "itemRender",
+      "type": "`(item: MasonryItem) => React.ReactNode`",
+      "default": "-",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "自定义项渲染",
+      "kit": "Props.ItemRender"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | ((info: { props }) => Record<[SemanticDOM](#semantic-dom), CSSProperties>)",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "语义化结构 style，支持对象和函数形式",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "onLayoutChange",
+      "type": "`({ key: React.Key; column: number }[]) => void`",
+      "default": "-",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "列排序回调",
+      "kit": "Props.OnLayoutChange"
+    },
+    {
+      "name": "children",
+      "type": "`React.ReactNode`",
+      "default": "-",
+      "table": "MasonryItem",
+      "parent": "masonryitem",
+      "desc": "自定义展示内容，相对 `itemRender` 具有更高优先级",
+      "kit": "Props.Children"
+    },
+    {
+      "name": "column",
+      "type": "`number`",
+      "default": "-",
+      "table": "MasonryItem",
+      "parent": "masonryitem",
+      "desc": "自定义所在列",
+      "kit": "MasonryItem.Column"
+    },
+    {
+      "name": "data",
+      "type": "`T`",
+      "default": "-",
+      "table": "MasonryItem",
+      "parent": "masonryitem",
+      "desc": "自定义存储数据",
+      "kit": "MasonryItem.Data"
+    },
+    {
+      "name": "height",
+      "type": "`number`",
+      "default": "-",
+      "table": "MasonryItem",
+      "parent": "masonryitem",
+      "desc": "高度",
+      "kit": "MasonryItem.Height"
+    },
+    {
+      "name": "key",
+      "type": "`string` | `number`",
+      "default": "-",
+      "table": "MasonryItem",
+      "parent": "masonryitem",
+      "desc": "唯一标识",
+      "kit": "MasonryItem.Key"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic",
+      "file": "demo/dynamic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fresh",
+      "file": "demo/fresh.tsx",
+      "has_md": true
+    },
+    {
+      "id": "image",
+      "file": "demo/image.tsx",
+      "has_md": true
+    },
+    {
+      "id": "responsive",
+      "file": "demo/responsive.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokens": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "masonry",
+      "assert": "纯布局容器，无交互语义；项内容由子组件自理"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "semantic classNames/styles",
+      "official": "CSS 类/行内样式钩子",
+      "kit": "C11 不入面",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "fresh 尺寸监听 / 自动高度测量",
+      "official": "ResizeObserver 持续监听子项高度",
+      "kit": "项高度显式（高度字段）；fresh 语义保留不做监听",
+      "why": "平台语义/分期"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "columns(1/2/3/4/6)×gutter×breakpoint(xs/md/lg)×item高度×theme(4)",
+    "geometry": {
+      "columnWidth": "(width - gapX×(n-1))/n",
+      "placement": "最短列（同高取首列）",
+      "height": "各列最大累计高（减尾 gapY）"
+    },
+    "interactionRules": "无交互；断点切换/新增项重排由宿主状态驱动",
+    "demoCoverage": "5/5 官方非 debug（style-class C11；_semantic 工具）",
+    "fixtures": "5 组 demo（basic/resp/img/dyn/fresh）",
+    "performance": "mount 3.40ms / batch100 11.92ms（0.119ms/实例） / 稳态 0 帧（静态窗）",
+    "gaps": [
+      "fresh 监听 DIFF-002",
+      "classNames/styles C11"
+    ]
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基础用法",
+        "响应式",
+        "图片",
+        "动态更新",
+        "持续监听",
+        "功能 API 表"
+      ],
+      "apiRows": 13,
+      "minElements": 5
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "ms-basic"
+              }
+            ]
+          },
+          {
+            "name": "G-05 默认值",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ms.basic.columns",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ms.basic.count",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ms.basic.height",
+                "expect": 538
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "ms-basic",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 默认",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "ms-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "ms-basic",
+                "max_offset": 100000
+              }
+            ]
+          },
+          {
+            "name": "P-INK 暗色",
+            "theme": "dark",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "ms-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "ms-basic",
+                "max_offset": 100000
+              }
+            ]
+          },
+          {
+            "name": "P-INK 紧凑",
+            "theme": "compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "ms-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "ms-basic",
+                "max_offset": 100000
+              }
+            ]
+          },
+          {
+            "name": "P-INK 暗紧密",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "ms-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "ms-basic",
+                "max_offset": 100000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基础用法",
+        "cases": [
+          {
+            "name": "MS-b1 3列12项",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ms.basic.columns",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ms.basic.count",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ms.basic.height",
+                "expect": 538
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "响应式",
+        "cases": [
+          {
+            "name": "MS-r1 初始 lg 4列",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ms.resp.columns",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ms.resp.count",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ms.resp.height",
+                "expect": 262
+              }
+            ]
+          },
+          {
+            "name": "MS-r2 切 xs 1列",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "ms-resp#bp-xs"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "ms-resp#bp-xs",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ms.resp.columns",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ms.resp.count",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ms.resp.height",
+                "expect": 944
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "图片",
+        "cases": [
+          {
+            "name": "MS-i1 6图3列",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ms.img.columns",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ms.img.count",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ms.img.height",
+                "expect": 306
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "动态更新",
+        "cases": [
+          {
+            "name": "MS-d1 初始6项",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ms.dyn.count",
+                "expect": 6
+              }
+            ]
+          },
+          {
+            "name": "MS-d2 新增项",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "ms-dyn#add"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "ms-dyn#add",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ms.dyn.count",
+                "expect": 7
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "持续监听",
+        "cases": [
+          {
+            "name": "MS-f1 2列6项",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ms.fresh.columns",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ms.fresh.count",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ms.fresh.height",
+                "expect": 404
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "style-class C11",
+      "_semantic 工具不入窗"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/masonry_props.go",
+      "ui/kit/masonry_widget.go"
+    ],
+    "window": "masonry",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

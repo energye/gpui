@@ -1,0 +1,386 @@
+{
+  "component": "masonry",
+  "version": "6.5.1",
+  "generated": "2026-11-24T19:17:33",
+  "source_dir": "components/masonry",
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "columns",
+      "type": "`number | { xs?: number; sm?: number; md?: number }`",
+      "default": "`3`",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "列数，可以是固定值或响应式配置"
+    },
+    {
+      "name": "fresh",
+      "type": "`boolean`",
+      "default": "`false`",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "是否持续监听子项尺寸变化"
+    },
+    {
+      "name": "gutter",
+      "type": "[Gap](#gap) | \\[[Gap](#gap), [Gap](#gap)\\]",
+      "default": "`0`",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "间距，可以是固定值、响应式配置或水平垂直间距配置"
+    },
+    {
+      "name": "items",
+      "type": "[MasonryItem](#masonryitem)[]",
+      "default": "-",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "瀑布流项"
+    },
+    {
+      "name": "itemRender",
+      "type": "`(item: MasonryItem) =\u003e React.ReactNode`",
+      "default": "-",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "自定义项渲染"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | ((info: { props }) =\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e)",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "语义化结构 style，支持对象和函数形式"
+    },
+    {
+      "name": "onLayoutChange",
+      "type": "`({ key: React.Key; column: number }[]) =\u003e void`",
+      "default": "-",
+      "table": "Masonry",
+      "parent": "masonry",
+      "desc": "列排序回调"
+    },
+    {
+      "name": "children",
+      "type": "`React.ReactNode`",
+      "default": "-",
+      "table": "MasonryItem",
+      "parent": "masonryitem",
+      "desc": "自定义展示内容，相对 `itemRender` 具有更高优先级"
+    },
+    {
+      "name": "column",
+      "type": "`number`",
+      "default": "-",
+      "table": "MasonryItem",
+      "parent": "masonryitem",
+      "desc": "自定义所在列"
+    },
+    {
+      "name": "data",
+      "type": "`T`",
+      "default": "-",
+      "table": "MasonryItem",
+      "parent": "masonryitem",
+      "desc": "自定义存储数据"
+    },
+    {
+      "name": "height",
+      "type": "`number`",
+      "default": "-",
+      "table": "MasonryItem",
+      "parent": "masonryitem",
+      "desc": "高度"
+    },
+    {
+      "name": "key",
+      "type": "`string` | `number`",
+      "default": "-",
+      "table": "MasonryItem",
+      "parent": "masonryitem",
+      "desc": "唯一标识"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，设置相对定位、flex布局和瀑布流容器样式"
+    },
+    {
+      "name": "item",
+      "desc": "条目元素，设置绝对定位、宽度计算、过渡动画和瀑布流项目样式"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic",
+      "file": "demo/dynamic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fresh",
+      "file": "demo/fresh.tsx",
+      "has_md": true
+    },
+    {
+      "id": "image",
+      "file": "demo/image.tsx",
+      "has_md": true
+    },
+    {
+      "id": "responsive",
+      "file": "demo/responsive.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-masonry",
+    "tokens": null,
+    "token_defaults": null,
+    "merged_tokens": null,
+    "unitless": null,
+    "style_fns": null,
+    "selectors": [
+      {
+        "selector": ".ant-masonry",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "flexWrap",
+            "value": "'wrap'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-masonry \u003e .ant-masonry-item",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-masonry \u003e .ant-masonry-item-fade-appear",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "`opacity ${token.motionDurationSlow} ${token.motionEaseOut}`"
+          },
+          {
+            "key": "opacity",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-masonry \u003e .ant-masonry-item-fade-appear-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-masonry \u003e .ant-masonry-item-fade-leave",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "`opacity ${token.motionDurationFast} ${token.motionEaseOut}`"
+          },
+          {
+            "key": "opacity",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-masonry \u003e .ant-masonry-item-fade-leave-active",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "opacity",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-masonry \u003e .ant-masonry-item:not(.ant-masonry-item-fade)",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transition",
+            "value": "['left', 'right', 'top']"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-masonry-rtl",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "Masonry",
+        "gutter"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "should render correctly",
+          "expects": 2
+        },
+        {
+          "title": "should handle responsive columns",
+          "expects": 3
+        },
+        {
+          "title": "should rearrange after item update",
+          "expects": 2
+        },
+        {
+          "title": "not crash for empty items",
+          "expects": 0
+        },
+        {
+          "title": "should handle array gutter",
+          "expects": 1
+        },
+        {
+          "title": "should handle responsive gutter",
+          "expects": 1
+        },
+        {
+          "title": "should handle responsive gutter with array",
+          "expects": 1
+        }
+      ],
+      "expects": 10
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Masonry.Semantic"
+      ],
+      "cases": [
+        {
+          "title": "should support classNames and styles props types",
+          "expects": 8
+        },
+        {
+          "title": "should support function form classNames and styles with different props",
+          "expects": 13
+        }
+      ],
+      "expects": 21
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 13,
+    "demos": 7,
+    "selectors": 8,
+    "tokens": 0,
+    "test_files": 5,
+    "test_cases": 9,
+    "semantic": 2
+  },
+  "warnings": null
+}
