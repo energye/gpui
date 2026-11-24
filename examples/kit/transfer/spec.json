@@ -1,0 +1,1789 @@
+{
+  "specVersion": 2,
+  "component": "transfer",
+  "behaviorPrefix": "TRANSFER",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/transfer/index.zh-CN.md#api",
+      "style": "components/transfer/style/index.ts",
+      "demos": [
+        "_semantic",
+        "actions",
+        "advanced",
+        "basic",
+        "component-token",
+        "custom-item",
+        "custom-select-all-labels",
+        "large-data",
+        "oneWay",
+        "search",
+        "status",
+        "style-class",
+        "table-transfer",
+        "tree-transfer"
+      ],
+      "semantic": "components/transfer/demo/_semantic.tsx",
+      "tests": "components/transfer/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "actions",
+      "type": "ReactNode\\[]",
+      "default": "\\[`>`, `<`]",
+      "since": "6.0.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "操作文案集合，顺序从上至下。当为字符串数组时使用默认的按钮，当为 ReactNode 数组时直接使用自定义元素",
+      "kit": "Props.Actions"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "dataSource",
+      "type": "[RecordType extends TransferItem = TransferItem](https://github.com/ant-design/ant-design/blob/1bf0bab2a7bc0a774119f501806e3e0e3a6ba283/components/transfer/index.tsx#L12)\\[]",
+      "default": "\\[]",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "数据源，其中的数据将会被渲染到左边一栏中，`targetKeys` 中指定的除外",
+      "kit": "Props.DataSource"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "是否禁用",
+      "kit": "Props.Disabled"
+    },
+    {
+      "name": "selectionsIcon",
+      "type": "React.ReactNode",
+      "since": "5.8.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "自定义下拉菜单图标",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "filterOption",
+      "type": "(inputValue, option, direction: `left` | `right`): boolean",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "根据搜索内容进行筛选，接收 `inputValue` `option` `direction` 三个参数，(`direction` 自5.9.0+支持)，当 `option` 符合筛选条件时，应返回 true，反之则返回 false",
+      "kit": "Props.FilterOption"
+    },
+    {
+      "name": "footer",
+      "type": "(props, { direction }) => ReactNode",
+      "default": "-",
+      "since": "direction: 4.17.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "底部渲染函数",
+      "kit": "Props.Footer"
+    },
+    {
+      "name": "listStyle",
+      "type": "object|({direction: `left` | `right`}) => object",
+      "default": "-",
+      "deprecated": true,
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "两个穿梭框的自定义样式，使用 `styles.section` 代替",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "locale",
+      "type": "{ itemUnit: string; itemsUnit: string; searchPlaceholder: string; notFoundContent: ReactNode | ReactNode[]; }",
+      "default": "{ itemUnit: `项`, itemsUnit: `项`, searchPlaceholder: `请输入搜索内容` }",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "各种语言",
+      "kit": "Props.Locale"
+    },
+    {
+      "name": "oneWay",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.3.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "展示为单向样式",
+      "kit": "Props.OneWay"
+    },
+    {
+      "name": "operations",
+      "type": "string\\[]",
+      "default": "\\[`>`, `<`]",
+      "deprecated": true,
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "操作文案集合，顺序从上至下。使用 `actions` 代替",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "operationStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "deprecated": true,
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "操作栏的自定义样式，使用 `styles.actions` 代替",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "pagination",
+      "type": "boolean | { pageSize: number, simple: boolean, showSizeChanger?: boolean, showLessItems?: boolean }",
+      "default": "false",
+      "since": "4.3.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "使用分页样式，自定义渲染列表下无效",
+      "kit": "Props.Pagination/Props.PageSize/Props.ShowSizeChanger"
+    },
+    {
+      "name": "render",
+      "type": "(record) => ReactNode",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "每行数据渲染函数，该函数的入参为 `dataSource` 中的项，返回值为 ReactElement。或者返回一个普通对象，其中 `label` 字段为 ReactElement，`value` 字段为 title",
+      "kit": "Props.Render"
+    },
+    {
+      "name": "selectAllLabels",
+      "type": "(ReactNode | (info: { selectedCount: number, totalCount: number }) => ReactNode)\\[]",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "自定义顶部多选框标题的集合",
+      "kit": "Props.SelectAllLabels"
+    },
+    {
+      "name": "selectedKeys",
+      "type": "string\\[] | number\\[]",
+      "default": "\\[]",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "设置哪些项应该被选中",
+      "kit": "Props.SelectedKeys"
+    },
+    {
+      "name": "showSearch",
+      "type": "boolean | { placeholder:string,defaultValue:string }",
+      "default": "false",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "是否显示搜索框，或可对两侧搜索框进行配置",
+      "kit": "Props.ShowSearch/Props.SearchPlaceholder"
+    },
+    {
+      "name": "showSelectAll",
+      "type": "boolean",
+      "default": "true",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "是否展示全选勾选框",
+      "kit": "Props.ShowSelectAll"
+    },
+    {
+      "name": "status",
+      "type": "'error' | 'warning'",
+      "default": "-",
+      "since": "4.19.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "设置校验状态",
+      "kit": "Props.Status"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "targetKeys",
+      "type": "string\\[] | number\\[]",
+      "default": "\\[]",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "显示在右侧框数据的 key 集合",
+      "kit": "Props.TargetKeys"
+    },
+    {
+      "name": "titles",
+      "type": "ReactNode\\[]",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "标题集合，顺序从左至右",
+      "kit": "Props.Titles"
+    },
+    {
+      "name": "onChange",
+      "type": "(targetKeys, direction, moveKeys): void",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "选项在两栏之间转移时的回调函数",
+      "kit": "Props.OnChange"
+    },
+    {
+      "name": "onScroll",
+      "type": "(direction, event): void",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "选项列表滚动时的回调函数",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "onSearch",
+      "type": "(direction: `left` | `right`, value: string): void",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "搜索框内容时改变时的回调函数",
+      "kit": "Props.OnSearch"
+    },
+    {
+      "name": "onSelectChange",
+      "type": "(sourceSelectedKeys, targetSelectedKeys): void",
+      "default": "-",
+      "table": "Transfer",
+      "parent": "transfer",
+      "desc": "选中项发生改变时的回调函数",
+      "kit": "Props.OnSelectChange"
+    },
+    {
+      "name": "direction",
+      "type": "`left` | `right`",
+      "table": "Render Props",
+      "parent": "render props",
+      "desc": "渲染列表的方向",
+      "kit": "TransferPanelState.Direction"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "table": "Render Props",
+      "parent": "render props",
+      "desc": "是否禁用列表",
+      "kit": "TransferPanelState.Disabled"
+    },
+    {
+      "name": "filteredItems",
+      "type": "RecordType\\[]",
+      "table": "Render Props",
+      "parent": "render props",
+      "desc": "过滤后的数据",
+      "kit": "TransferPanelState.Items"
+    },
+    {
+      "name": "selectedKeys",
+      "type": "string\\[] | number\\[]",
+      "table": "Render Props",
+      "parent": "render props",
+      "desc": "选中的条目",
+      "kit": "TransferPanelState.Selected"
+    },
+    {
+      "name": "onItemSelect",
+      "type": "(key: string | number, selected: boolean)",
+      "table": "Render Props",
+      "parent": "render props",
+      "desc": "勾选条目",
+      "kit": "TransferPanelState.OnItemSelect"
+    },
+    {
+      "name": "onItemSelectAll",
+      "type": "(keys: string\\[] | number\\[], selected: boolean)",
+      "table": "Render Props",
+      "parent": "render props",
+      "desc": "勾选一组条目",
+      "kit": "TransferPanelState.OnItemSelectAll"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "actions",
+      "file": "demo/actions.tsx",
+      "has_md": true
+    },
+    {
+      "id": "advanced",
+      "file": "demo/advanced.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-item",
+      "file": "demo/custom-item.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-select-all-labels",
+      "file": "demo/custom-select-all-labels.tsx",
+      "has_md": true
+    },
+    {
+      "id": "large-data",
+      "file": "demo/large-data.tsx",
+      "has_md": true
+    },
+    {
+      "id": "oneWay",
+      "file": "demo/oneWay.tsx",
+      "has_md": true
+    },
+    {
+      "id": "search",
+      "file": "demo/search.tsx",
+      "has_md": true
+    },
+    {
+      "id": "status",
+      "file": "demo/status.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "table-transfer",
+      "file": "demo/table-transfer.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tree-transfer",
+      "file": "demo/tree-transfer.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "width",
+          "value": "listWidth"
+        },
+        {
+          "key": "height",
+          "value": "listHeight"
+        },
+        {
+          "key": "border",
+          "value": "`${unit(lineWidth)} ${lineType} ${colorBorder}`"
+        },
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusLG"
+        },
+        {
+          "key": "listWidth",
+          "value": "180"
+        },
+        {
+          "key": "listHeight",
+          "value": "200"
+        },
+        {
+          "key": "listWidthLG",
+          "value": "250"
+        },
+        {
+          "key": "headerHeight",
+          "value": "controlHeightLG"
+        },
+        {
+          "key": "itemHeight",
+          "value": "controlHeight"
+        },
+        {
+          "key": "itemPaddingBlock",
+          "value": "(controlHeight - fontHeight)"
+        }
+      ]
+    },
+    {
+      "selector": "-with-pagination",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "listWidthLG"
+        },
+        {
+          "key": "height",
+          "value": "'auto'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'stretch'"
+        },
+        {
+          "key": "[`${componentCls}-section`]",
+          "value": "genTransferListStyle(token)"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)"
+      ]
+    },
+    {
+      "selector": ".ant-transfer .ant-transfer-actions",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flex",
+          "value": "'none'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "alignSelf",
+          "value": "'center'"
+        },
+        {
+          "key": "margin",
+          "value": "`0 ${unit(marginXS)}`"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'middle'"
+        },
+        {
+          "key": "gap",
+          "value": "marginXXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer .ant-transfer-actions .ant-transfer-btn .ant-transfer",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fontSize",
+          "value": "fontSizeIcon"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer .ant-transfer-disabled .ant-transfer-section",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "colorBgContainerDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-customize-list .ant-transfer-input[disabled]",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "'transparent'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-customize-list .ant-transfer-section",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'1 1 50%'"
+        },
+        {
+          "key": "width",
+          "value": "'auto'"
+        },
+        {
+          "key": "height",
+          "value": "'auto'"
+        },
+        {
+          "key": "minHeight",
+          "value": "listHeight"
+        },
+        {
+          "key": "minWidth",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-customize-list .ant-transfer-table-wrapper .ant-transfer-table-pagination.ant-transfer-table-pagination",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "margin",
+          "value": "0"
+        },
+        {
+          "key": "padding",
+          "value": "token.paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-customize-list .ant-transfer-table-wrapper .ant-transfer-table-small",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "border",
+          "value": "0"
+        },
+        {
+          "key": "borderRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-customize-list .ant-transfer-table-wrapper .ant-transfer-table-small .ant-transfer-table-selection-column",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "controlHeightLG"
+        },
+        {
+          "key": "minWidth",
+          "value": "controlHeightLG"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-body",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flex",
+          "value": "'auto'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        },
+        {
+          "key": "minHeight",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-body-not-found",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'none'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "margin",
+          "value": "'auto 0'"
+        },
+        {
+          "key": "color",
+          "value": "colorTextDisabled"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-body-search-wrapper",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "flex",
+          "value": "'none'"
+        },
+        {
+          "key": "padding",
+          "value": "paddingSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-checkbox",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "lineHeight",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-content",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'auto'"
+        },
+        {
+          "key": "margin",
+          "value": "0"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        },
+        {
+          "key": "overflow",
+          "value": "'auto'"
+        },
+        {
+          "key": "listStyle",
+          "value": "'none'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "`0 0 ${contentBorderRadius} ${contentBorderRadius}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-content-item",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "minHeight",
+          "value": "itemHeight"
+        },
+        {
+          "key": "padding",
+          "value": "`${unit(itemPaddingBlock)} ${unit(paddingSM)}`"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-content-item > *",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-content-item > *:not(:last-child)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineEnd",
+          "value": "marginXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-content-item-checked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "controlItemBgActive"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-content-item-disabled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextDisabled"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-content-item-remove",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorBorder"
+        }
+      ],
+      "includes": [
+        "operationUnit(token)"
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-content-item-remove:disabled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextDisabled"
+        },
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-content-item-remove:focus",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextSecondary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-content-item-remove:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextSecondary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-content-item-text",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'auto'"
+        }
+      ],
+      "includes": [
+        "textEllipsis"
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-content-item:not(.ant-transfer-list-content-item-disabled).ant-transfer-list-content-item-checked:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "controlItemBgActiveHover"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-content-item:not(.ant-transfer-list-content-item-disabled):hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "controlItemBgHover"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-content-show-remove .ant-transfer-list-content-item:not(.ant-transfer-list-content-item-disabled):hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "'transparent'"
+        },
+        {
+          "key": "cursor",
+          "value": "'default'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-footer",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderTop",
+          "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-header",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flex",
+          "value": "'none'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "height",
+          "value": "headerHeight"
+        },
+        {
+          "key": "padding",
+          "value": "`${unit(token.calc(transferHeaderVerticalPadding).sub(lineWidth).equal())} ${unit(\n          paddingSM,\n        )} ${unit(transferHeaderVerticalPadding)}`"
+        },
+        {
+          "key": "color",
+          "value": "colorText"
+        },
+        {
+          "key": "background",
+          "value": "colorBgContainer"
+        },
+        {
+          "key": "borderBottom",
+          "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+        },
+        {
+          "key": "borderRadius",
+          "value": "`${unit(borderRadiusLG)} ${unit(borderRadiusLG)} 0 0`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-header > *",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-header > *:not(:last-child)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineEnd",
+          "value": "4"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-header-dropdown",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fontSize",
+          "value": "fontSizeIcon"
+        },
+        {
+          "key": "transform",
+          "value": "'translateY(10%)'"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        }
+      ],
+      "includes": [
+        "resetIcon()"
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-header-dropdown[disabled]",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "cursor",
+          "value": "'not-allowed'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-header-title",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'0 1 auto'"
+        },
+        {
+          "key": "textAlign",
+          "value": "'end'"
+        },
+        {
+          "key": "marginInlineStart",
+          "value": "'auto'"
+        }
+      ],
+      "includes": [
+        "textEllipsis"
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-pagination",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "token.paddingXS"
+        },
+        {
+          "key": "textAlign",
+          "value": "'end'"
+        },
+        {
+          "key": "borderTop",
+          "value": "`${unit(lineWidth)} ${lineType} ${colorSplit}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-pagination .ant-transfer-pagination-options",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingInlineEnd",
+          "value": "token.paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-list-search .ant-transfer-search",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-section",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "color"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-section .ant-transfer-list-search:not([disabled])",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "colorBorder"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-transfer-status-error",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "genTransferStatusColor(token, token.colorError)"
+      ]
+    },
+    {
+      "selector": ".ant-transfer-status-warning",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "genTransferStatusColor(token, token.colorWarning)"
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "listWidth",
+      "type": "number | string",
+      "desc": "Width of list",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "listWidthLG",
+      "type": "number | string",
+      "desc": "Width of large list",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "listHeight",
+      "type": "number | string",
+      "desc": "Height of list",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemHeight",
+      "type": "number | string",
+      "desc": "Height of list item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemPaddingBlock",
+      "type": "number | string",
+      "desc": "Vertical padding of list item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerHeight",
+      "type": "number | string",
+      "desc": "Height of header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "transferHeaderVerticalPadding",
+      "type": "number",
+      "src": "TransferToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [
+    "genTransferStyle",
+    "genTransferCustomizeStyle",
+    "genTransferStatusStyle",
+    "genTransferRTLStyle"
+  ],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/actions.test.tsx",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/customize.test.tsx",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/dropdown.test.tsx",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/search.test.tsx",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/section.test.tsx",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "(官方测试)",
+      "mapped": "not-applicable+React/web 专属"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "transfer",
+      "assert": "两栏列表/勾选语义；键盘穿梭挂账"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "semantic classNames/styles/listStyle/operationStyle",
+      "official": "CSS 类/行内样式钩子",
+      "kit": "C11 不入面",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "deprecated 别名 operations / selectionsIcon 自定义下拉图标",
+      "official": "旧别名与下拉菜单图标",
+      "kit": "actions 类型化替代；图标挂账",
+      "why": "C11/deprecated"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "tree-transfer 树形穿梭",
+      "official": "树数据两栏 + 节点级禁用/勾选映射",
+      "kit": "面板 PanelRender 已具备；树形语义另案",
+      "why": "依赖/分期"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "onScroll 列表滚动回调",
+      "official": "滚动事件透出",
+      "kit": "内部滚动视口，无回调",
+      "why": "平台语义"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "targetKeys∈{空/部分/全}×selected×search×disabled×oneWay×status(error/warning)×pagination×theme(4)",
+    "geometry": {
+      "listWidth": "180（分页 250）",
+      "listHeight": "200",
+      "headerHeight": "controlHeightLG 40",
+      "itemHeight": "controlHeight 32",
+      "itemPaddingBlock": "(32-22)/2=5",
+      "radius": "borderRadiusLG",
+      "actionGap": "marginXS 8"
+    },
+    "interactionRules": "勾选/全选半选/搜索过滤/左右移动/分页/一键 reload（footer）/PanelRender 自定义",
+    "demoCoverage": "10/11 官方非 debug（tree-transfer DIFF-003；component-token F6/style-class C11；_semantic 工具）",
+    "fixtures": "10 组 demo（独立 TransferController）",
+    "performance": "mount 16.02ms / batch100 58.32ms（0.583ms/实例） / 稳态 0 帧（静态窗）",
+    "gaps": [
+      "tree-transfer DIFF-003",
+      "classNames/styles C11",
+      "deprecated 别名",
+      "onScroll"
+    ]
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "搜索",
+        "自定义操作",
+        "自定义渲染",
+        "自定义全选文案",
+        "单向",
+        "校验状态",
+        "高级",
+        "大数据",
+        "表格穿梭",
+        "功能 API 表"
+      ],
+      "apiRows": 32,
+      "minElements": 10
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "tr-basic"
+              }
+            ]
+          },
+          {
+            "name": "G-05 默认值",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.basic.left",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.basic.right",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.basic.moved",
+                "expect": 0
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "tr-basic",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 默认",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tr-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "tr-basic",
+                "max_offset": 100000
+              }
+            ]
+          },
+          {
+            "name": "P-INK 暗色",
+            "theme": "dark",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tr-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "tr-basic",
+                "max_offset": 100000
+              }
+            ]
+          },
+          {
+            "name": "P-INK 紧凑",
+            "theme": "compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tr-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "tr-basic",
+                "max_offset": 100000
+              }
+            ]
+          },
+          {
+            "name": "P-INK 暗紧密",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tr-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "tr-basic",
+                "max_offset": 100000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "TR-b1 左右 10/10",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.basic.left",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.basic.right",
+                "expect": 10
+              }
+            ]
+          },
+          {
+            "name": "TR-b2 勾选并右移",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tr-basic#item-left-1"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "tr-basic#item-left-1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "tr-basic#move-right",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.basic.left",
+                "expect": 9
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.basic.right",
+                "expect": 11
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.basic.moved",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "搜索",
+        "cases": [
+          {
+            "name": "TR-s1 两栏初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.search.left",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.search.right",
+                "expect": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义操作",
+        "cases": [
+          {
+            "name": "TR-a1 自定义按钮文案",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.actions.left",
+                "expect": 7
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.actions.right",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义渲染",
+        "cases": [
+          {
+            "name": "TR-c1 两行渲染",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.custom-item.left",
+                "expect": 7
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义全选文案",
+        "cases": [
+          {
+            "name": "TR-l1 全选文案",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.custom-select-all-labels.left",
+                "expect": 7
+              },
+              {
+                "kind": "text",
+                "anchor": "tr-custom-select-all-labels",
+                "substr": "全选左侧"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "单向",
+        "cases": [
+          {
+            "name": "TR-o1 单向初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.oneWay.left",
+                "expect": 7
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.oneWay.right",
+                "expect": 3
+              }
+            ]
+          },
+          {
+            "name": "TR-o2 无回退按钮",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "absent",
+                "anchor": "tr-oneWay#move-left"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "校验状态",
+        "cases": [
+          {
+            "name": "TR-st1 两态实例",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.status-error.left",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.status-warning.left",
+                "expect": 6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "高级",
+        "cases": [
+          {
+            "name": "TR-adv1 分页+底部",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.advanced.left",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.advanced.right",
+                "expect": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "大数据",
+        "cases": [
+          {
+            "name": "TR-d1 1000项虚拟",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.large-data.right",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.large-data.mounted",
+                "expect": 9
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "表格穿梭",
+        "cases": [
+          {
+            "name": "TR-t1 PanelRender 表格",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.table-transfer.left",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.table-transfer.right",
+                "expect": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "tree-transfer DIFF-003",
+      "component-token F6",
+      "style-class C11",
+      "_semantic 工具"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/transfer_props.go",
+      "ui/kit/transfer_theme.go",
+      "ui/kit/transfer_render.go"
+    ],
+    "window": "transfer",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}
