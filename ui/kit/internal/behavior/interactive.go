@@ -22,7 +22,10 @@ type InteractiveConfig struct {
 	Disabled  bool
 	Loading   bool
 	Focusable bool
-	Label     string
+	// DragCapture 注册独立 pan 识别器并在超过 slop 时抢先赢得竞技场
+	// （拖拽手柄优先于滚动 pan；Flutter ReorderableDragStartListener 语义）.
+	DragCapture bool
+	Label       string
 	Role      semantics.Role
 }
 

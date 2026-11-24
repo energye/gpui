@@ -41,6 +41,9 @@ type InteractiveRegion struct {
 
 	ctl *Interactive
 	tap *gestures.TapGestureRecognizer
+	// drag 独立 pan：拖拽手柄抢先滚动 pan（Flutter ReorderableDragStartListener）.
+	drag           *gestures.PanGestureRecognizer
+	dragDX, dragDY float64
 
 	// hitX/hitY record the region-LOCAL point of the most recent successful
 	// hit-test descent. The router dispatches pointer events with
@@ -84,6 +87,28 @@ func NewInteractiveRegion(cfg InteractiveConfig, child rendering.RenderObject) *
 	r := &InteractiveRegion{
 		RenderBox: rendering.NewRenderBox(),
 		ctl:       NewInteractive(cfg),
+	}
+	if cfg.DragCapture {
+		r.drag = gestures.NewPan()
+	}
+	if r.drag != nil {
+		r.drag.OnPanStart = func(e gestures.PointerEvent) {
+			r.ctl.SetPressed(true)
+			r.dragDX, r.dragDY = 0, 0
+		}
+		r.drag.OnPanUpdate = func(e gestures.PointerEvent, dx, dy float64) {
+			r.dragDX += dx
+			r.dragDY += dy
+			if r.OnDragDelta != nil {
+				r.OnDragDelta(r.dragDX, r.dragDY)
+			}
+		}
+		r.drag.OnPanEnd = func(e gestures.PointerEvent) {
+			r.ctl.SetPressed(false)
+			if r.OnDragEnd != nil {
+				r.OnDragEnd()
+			}
+		}
 	}
 	// Init BEFORE AddChild so the child's parent slot records the outer
 	// region (the promotion wrapper), not the bare *RenderBox — the
@@ -168,6 +193,10 @@ func (r *InteractiveRegion) JoinPointer(m *gestures.GestureArenaManager, pointer
 	}
 	a := m.Arena(pointerID)
 	a.Add(r.tap)
+	if r.drag != nil {
+		a.Add(r.drag)
+		r.drag.AddPointer(pointerID, e)
+	}
 	r.tap.AddPointer(pointerID, e)
 }
 
@@ -198,7 +227,7 @@ func (r *InteractiveRegion) OnPointer(ev input.PointerEvent) {
 	case input.PointerLeave:
 		r.ctl.SetHover(false)
 	case input.PointerMove:
-		if r.OnDragDelta != nil && r.ctl.States().Has(scope.StatePressed) {
+		if r.drag == nil && r.OnDragDelta != nil && r.ctl.States().Has(scope.StatePressed) {
 			r.OnDragDelta(ev.X-r.downX, ev.Y-r.downY)
 		}
 		r.ctl.SetHover(r.hitLocal(ev))

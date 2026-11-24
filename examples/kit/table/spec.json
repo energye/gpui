@@ -4606,13 +4606,6 @@
       "official": "auto 布局测量行",
       "kit": "固定列宽；measure-row-render 卡以显式宽度演示",
       "why": "分期"
-    },
-    {
-      "id": "DIFF-011",
-      "item": "行/列拖拽交互",
-      "official": "拖拽重排（handle/column）",
-      "kit": "OnRowDrag/OnColumnDrag 与拖拽手柄已实现；拖拽手势与滚动竞技场冲突未解，交互用例挂账",
-      "why": "手势宿主"
     }
   ],
   "benchmark": {
@@ -5975,6 +5968,40 @@
                 "expect": "1,2,3"
               }
             ]
+          },
+          {
+            "name": "TB-drag-first",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-drag-sorting#drag-1"
+            },
+            "when": [
+              {
+                "drag": {
+                  "from": {
+                    "anchor": "tb-drag-sorting#drag-1",
+                    "frac": [
+                      0.5,
+                      0.5
+                    ]
+                  },
+                  "to": {
+                    "anchor": "tb-drag-sorting#row-3",
+                    "frac": [
+                      0.5,
+                      0.5
+                    ]
+                  }
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.drag-sorting.first",
+                "expect": "2"
+              }
+            ]
           }
         ]
       },
@@ -6025,6 +6052,40 @@
                 "kind": "fact",
                 "expr": "fact:tb.drag-column-sorting.keys",
                 "expect": "1,2,3"
+              }
+            ]
+          },
+          {
+            "name": "TB-col-drag-first",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-drag-column-sorting#th-name"
+            },
+            "when": [
+              {
+                "drag": {
+                  "from": {
+                    "anchor": "tb-drag-column-sorting#th-name",
+                    "frac": [
+                      0.5,
+                      0.5
+                    ]
+                  },
+                  "to": {
+                    "anchor": "tb-drag-column-sorting#th-age",
+                    "frac": [
+                      0.5,
+                      0.5
+                    ]
+                  }
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.drag-column-sorting.first",
+                "expect": "age"
               }
             ]
           }

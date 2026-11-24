@@ -301,6 +301,7 @@ func (s *tableState) headerCell(ctx BuildContext, r TableResolved, l tableLeaf, 
 	}
 	if p.OnColumnDrag != nil && !l.selCol && !l.expandCol && !l.dragCol {
 		leaf := l
+		gesture.DragCapture = true
 		gesture.OnDragDelta = func(dx, dy float64) {
 			s.dragColumnTo(leaf, leaf.x+dx)
 		}
@@ -576,7 +577,8 @@ func (s *tableState) bodyCell(ctx BuildContext, r TableResolved, l tableLeaf, rv
 	if l.dragCol {
 		handle := GestureBox(Icon(IconProps{Name: "holder", Size: 12, Color: colorString(r.IconColor), ColorSet: true}),
 			GestureProps{
-				Label: "drag-" + rv.Key,
+				Label:       "drag-" + rv.Key,
+				DragCapture: true,
 				OnDragDelta: func(dx, dy float64) {
 					target := rv.Index + int(dy/r.RowExtent)
 					if target < 0 {

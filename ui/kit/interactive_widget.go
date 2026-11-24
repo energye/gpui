@@ -48,8 +48,10 @@ type GestureProps struct {
 	OnTap      func()
 	OnTapAt    func(x, y float64)
 	OnDragMove func(x, y float64)
-	OnDragDelta func(dx, dy float64)
-	OnDragEnd  func()
+	OnDragDelta  func(dx, dy float64)
+	OnDragEnd    func()
+	// DragCapture 让拖拽手柄抢先于滚动 pan 赢得手势竞技场.
+	DragCapture bool
 	OnState    func(WidgetState)
 }
 
@@ -68,9 +70,10 @@ func (w gestureBoxWidget) childWidget() Widget { return w.child }
 
 func (w gestureBoxWidget) renderWithChild(ctx BuildContext, child rendering.RenderObject) rendering.RenderObject {
 	r := behavior.NewInteractiveRegion(behavior.InteractiveConfig{
-		Disabled: w.g.Disabled || ctx.Disabled(),
-		Loading:  w.g.Loading,
-		Label:    w.g.Label,
+		Disabled:    w.g.Disabled || ctx.Disabled(),
+		Loading:     w.g.Loading,
+		DragCapture: w.g.DragCapture,
+		Label:       w.g.Label,
 	}, child)
 	r.SetDebugName("gesture-" + w.g.Label)
 	r.OnTap = w.g.OnTap

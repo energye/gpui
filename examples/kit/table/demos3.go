@@ -286,6 +286,7 @@ func tbDemosFixed() []tbDemoDef {
 			p.Width = 600
 			p.Columns = tbDragCols
 			p.Rows = tbUserRows()
+			tbExtraFacts["drag-column-sorting.first"] = func() any { return tbDragCols[0].Key }
 			p.OnColumnDrag = func(from, to int) {
 				n := len(tbDragCols)
 				if from < 0 || to < 0 || from >= n || to >= n {
