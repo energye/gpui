@@ -68,6 +68,11 @@ type Base struct {
 	// must not resize or reposition it during Layout, only paint it.
 	manualLayout bool
 
+	// hitTransparent marks a paint-only decoration layer: it still lays out
+	// and paints, but never wins hit testing (CSS pointer-events:none /
+	// Flutter decoration-layer semantics; watermark marks, border beams).
+	hitTransparent bool
+
 	// shellBoundary marks this RepaintBoundary as part of the window shell
 	// : shell boundaries are counted separately
 	// in BoundaryCache so a scrolling body can prove the shell's rerecord
@@ -189,6 +194,13 @@ func ManualLayoutOf(n RenderObject) bool {
 	}
 	return false
 }
+
+// SetHitTransparent toggles decoration-layer hit transparency: paint-only
+// overlays stay visible but let input fall through to the content beneath.
+func (b *Base) SetHitTransparent(v bool) { b.hitTransparent = v }
+
+// HitTransparent reports the decoration-layer flag (false on nil).
+func (b *Base) HitTransparent() bool { return b != nil && b.hitTransparent }
 
 // SetRepaintBoundary marks paint isolation.
 func (b *Base) SetRepaintBoundary(v bool) {

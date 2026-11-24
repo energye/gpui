@@ -102,9 +102,9 @@ func (s *radioGroupState) Build(ctx BuildContext) Widget {
 		face := ResolveRadio(seed, RadioProps{})
 		if asButton {
 			face = ResolveRadioButtonFace(seed, s.props, p)
-			w, h = radioButtonSize(seed, face, o.Label)
+			w, h = radioButtonSize(seed, ctx.Face(), face, o.Label)
 		} else {
-			w, h = radioWrapSize(seed, face, o.Label)
+			w, h = radioWrapSize(seed, ctx.Face(), face, o.Label)
 		}
 		items = append(items, TrackedRect(s.props.TrackID+"opt"+itoaKit(i), SizedBox(w, h, Radio(p))))
 	}

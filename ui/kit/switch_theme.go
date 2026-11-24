@@ -109,7 +109,7 @@ func ResolveSwitch(seed theme.Tokens, p SwitchProps) ResolvedSwitch {
 
 // MeasureSwitchTrackWidth computes the track width for one face（窗/facts 与
 // 实例 switchWidth 单一来源：max(minWidth, 文本行+min/max margin 收缩宽）.
-func MeasureSwitchTrackWidth(seed theme.Tokens, p SwitchProps) float64 {
+func MeasureSwitchTrackWidth(seed theme.Tokens, face Face, p SwitchProps) float64 {
 	r := ResolveSwitch(seed, p)
 	w := r.MinWidth
 	for _, s := range []string{p.CheckedChildren, p.UncheckedChildren} {
@@ -120,6 +120,7 @@ func MeasureSwitchTrackWidth(seed theme.Tokens, p SwitchProps) float64 {
 			Text:  s,
 			Style: prim.TextStyle{FontSize: r.TextFontSize, Weight: 400, LineMult: r.Height / r.TextFontSize},
 			Seed:  seed,
+			Face:  face,
 		}).MeasureWidth(s)
 		if need := tw + r.MinMargin + r.MaxMargin; need > w {
 			w = need

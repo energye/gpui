@@ -167,16 +167,15 @@ func (in *AnchorInstance) paintText(pc *rendering.PaintContext, text string, x, 
 	if text == "" {
 		return
 	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme})
-	lbl.SetOffset(rendering.Point{X: x, Y: y})
-	lbl.Paint(pc)
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	pc.PaintChildAt(lbl, x, y)
 }
 
 func (in *AnchorInstance) measure(text string, fontSize float64) float64 {
 	if text == "" {
 		return 0
 	}
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fontSize, Weight: 400}, Seed: in.ctx.Theme})
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	return probe.MeasureWidth(text)
 }
 

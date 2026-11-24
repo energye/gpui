@@ -203,11 +203,11 @@ func (in *InputInstance) paintCountText(pc *rendering.PaintContext, text string,
 		Text:  text,
 		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
 		Seed:  in.ctx.Theme,
+		Face: in.ctx.Face,
 	})
 	tw := lbl.MeasureWidth(text)
 	th := fontSize * in.ctx.Theme.LineHeight
-	lbl.SetOffset(rendering.Point{X: rightX - tw, Y: cy - th/2})
-	lbl.Paint(pc)
+	pc.PaintChildAt(lbl, rightX - tw, cy - th/2)
 }
 
 // inputCountText builds the count label (official showCount: count [/maxLength]).

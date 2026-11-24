@@ -119,7 +119,9 @@ func (c *buildContext) ScopeCtx() ScopeCtx {
 	if c == nil || c.tree == nil {
 		return scope.DefaultCtx()
 	}
-	return c.tree.ctx
+	ctx := c.tree.ctx
+	ctx.Face = c.tree.face
+	return ctx
 }
 
 func (c *buildContext) ScheduleFrame() {

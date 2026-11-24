@@ -66,25 +66,25 @@
    "#ffffff",
    "#ffffff",
    "#f9f9f9",
+   "#f8f8f8",
+   "#f6f6f6",
+   "#fbfbfb",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#fbfbfb",
    "#fcfcfc",
+   "#f3f3f3",
    "#fdfdfd",
-   "#fbfbfb",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#fbfbfb",
-   "#fdfdfd",
-   "#ffffff",
-   "#ffffff",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -99,8 +99,8 @@
    "#ffffff",
    "#fdfdfd",
    "#f9f9f9",
-   "#ffffff",
-   "#ffffff",
+   "#f6f6f6",
+   "#fefefe",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -130,8 +130,8 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#fdfdfd",
-   "#fefefe",
+   "#f7f7f7",
+   "#f8f8f8",
    "#fcfcfc",
    "#ffffff",
    "#ffffff",
@@ -162,7 +162,7 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#fefefe",
+   "#f8f8f8",
    "#fefefe",
    "#fcfcfc",
    "#ffffff",
@@ -194,8 +194,8 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#fdfdfd",
-   "#fefefe",
+   "#fafafa",
+   "#f8f8f8",
    "#fcfcfc",
    "#ffffff",
    "#ffffff",
@@ -211,7 +211,23 @@
    "#ffffff",
    "#fdfdfd",
    "#fdfdfd",
+   "#f1f1f1",
+   "#fefefe",
    "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#ffffff",
+   "#fdfdfd",
+   "#ffffff",
+   "#f6f6f6",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -226,25 +242,9 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
    "#fdfdfd",
-   "#fdfdfd",
-   "#ffffff",
-   "#ffffff",
+   "#efefef",
+   "#fefefe",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -264,7 +264,7 @@
   {
    "start": 5,
    "end": 227,
-   "ratio": 0.01437430540949251
+   "ratio": 0.018437008860013343
   },
   {
    "start": 235,
@@ -272,19 +272,19 @@
    "ratio": 0.14666666666666667
   },
   {
-   "start": 245,
-   "end": 249,
-   "ratio": 0.005833333333333334
+   "start": 242,
+   "end": 252,
+   "ratio": 0.028517252604166668
   },
   {
-   "start": 274,
-   "end": 278,
-   "ratio": 0.0053124999999999995
+   "start": 270,
+   "end": 280,
+   "ratio": 0.03355794270833333
   },
   {
-   "start": 302,
-   "end": 306,
-   "ratio": 0.0053124999999999995
+   "start": 298,
+   "end": 308,
+   "ratio": 0.03314453125
   },
   {
    "start": 345,
@@ -304,7 +304,7 @@
   {
    "start": 401,
    "end": 415,
-   "ratio": 0.013333333333333334
+   "ratio": 0.017888387044270836
   },
   {
    "start": 423,
@@ -329,7 +329,7 @@
   {
    "start": 504,
    "end": 518,
-   "ratio": 0.013333333333333334
+   "ratio": 0.015403645833333333
   },
   {
    "start": 526,
@@ -362,19 +362,34 @@
    "ratio": 0.14666666666666667
   },
   {
-   "start": 640,
-   "end": 644,
-   "ratio": 0.005833333333333334
+   "start": 637,
+   "end": 647,
+   "ratio": 0.028517252604166668
   },
   {
-   "start": 668,
-   "end": 672,
-   "ratio": 0.005833333333333334
+   "start": 665,
+   "end": 675,
+   "ratio": 0.03294921875
   },
   {
-   "start": 752,
-   "end": 756,
-   "ratio": 0.005833333333333334
+   "start": 692,
+   "end": 703,
+   "ratio": 0.0165625
+  },
+  {
+   "start": 720,
+   "end": 731,
+   "ratio": 0.016961263020833332
+  },
+  {
+   "start": 749,
+   "end": 759,
+   "ratio": 0.03253580729166666
+  },
+  {
+   "start": 776,
+   "end": 787,
+   "ratio": 0.01707763671875
   }
  ],
  "ink_tolerance": 24

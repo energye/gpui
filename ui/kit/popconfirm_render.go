@@ -71,7 +71,7 @@ func (in *PopconfirmInstance) toggle() { in.SetOpen(!in.open) }
 // refresh rebuilds the bubble face + button geometry.
 func (in *PopconfirmInstance) refresh() {
 	in.r = ResolvePopover(in.ctx.Theme, PopoverProps{Placement: in.props.Placement})
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.ContentFontSize, Weight: 400}, Seed: in.ctx.Theme})
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.ContentFontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	titleW := probe.MeasureWidth(in.props.Title)
 	descW := probe.MeasureWidth(in.props.Description)
 	w := titleW
@@ -163,16 +163,14 @@ func (in *PopconfirmInstance) paintBubble(pc *rendering.PaintContext, size rende
 	}
 	// title。
 	if in.props.Title != "" {
-		lbl := prim.NewLabel(prim.LabelProps{Text: in.props.Title, Style: prim.TextStyle{FontSize: r.ContentFontSize, Color: r.TitleColor, HasColor: true, Weight: 600}, Seed: in.ctx.Theme})
-		lbl.SetOffset(rendering.Point{X: x, Y: y})
-		lbl.Paint(pc)
+		lbl := prim.NewLabel(prim.LabelProps{Text: in.props.Title, Style: prim.TextStyle{FontSize: r.ContentFontSize, Color: r.TitleColor, HasColor: true, Weight: 600}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+		pc.PaintChildAt(lbl, x, y)
 		y += lineH
 	}
 	// description。
 	if in.props.Description != "" {
-		lbl := prim.NewLabel(prim.LabelProps{Text: in.props.Description, Style: prim.TextStyle{FontSize: r.ContentFontSize, Color: r.ContentColor, HasColor: true, Weight: 400}, Seed: in.ctx.Theme})
-		lbl.SetOffset(rendering.Point{X: r.PadH, Y: y + 4})
-		lbl.Paint(pc)
+		lbl := prim.NewLabel(prim.LabelProps{Text: in.props.Description, Style: prim.TextStyle{FontSize: r.ContentFontSize, Color: r.ContentColor, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+		pc.PaintChildAt(lbl, r.PadH, y + 4)
 	}
 	// 取消按钮（默认样式）。
 	if PopconfirmShowCancel(in.props) {
@@ -196,11 +194,10 @@ func (in *PopconfirmInstance) paintButton(pc *rendering.PaintContext, rc renderi
 	if border.A > 0 {
 		rendering.StrokeRectBorder(pc, rc.Min.X, rc.Min.Y, w, h, in.r.Radius-2, 1, border.R, border.G, border.B, border.A)
 	}
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.ContentFontSize, Weight: 400}, Seed: in.ctx.Theme})
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.ContentFontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	tw := probe.MeasureWidth(text)
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: in.r.ContentFontSize, Color: fg, HasColor: true, Weight: 400}, Seed: in.ctx.Theme})
-	lbl.SetOffset(rendering.Point{X: rc.Min.X + (w-tw)/2, Y: rc.Min.Y + (h-in.r.ContentFontSize*in.ctx.Theme.LineHeight)/2})
-	lbl.Paint(pc)
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: in.r.ContentFontSize, Color: fg, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	pc.PaintChildAt(lbl, rc.Min.X + (w-tw)/2, rc.Min.Y + (h-in.r.ContentFontSize*in.ctx.Theme.LineHeight)/2)
 }
 
 // BubbleOffset returns the bubble position relative to the trigger box.

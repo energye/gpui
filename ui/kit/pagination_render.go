@@ -170,7 +170,7 @@ func (in *PaginationInstance) refresh() {
 
 // showTotalWidth measures the "共 N 条" prefix (showTotal).
 func (in *PaginationInstance) showTotalWidth() float64 {
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400}, Seed: in.ctx.Theme})
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	return probe.MeasureWidth(in.showTotalText()) + in.r.ItemGap
 }
 
@@ -260,7 +260,7 @@ func (in *PaginationInstance) paint(pc *rendering.PaintContext, size rendering.S
 	// showTotal：左侧总数文本。
 	if in.props.ShowTotal {
 		txt := in.showTotalText()
-		probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: r.FontSize, Weight: 400}, Seed: in.ctx.Theme})
+		probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 		tw := probe.MeasureWidth(txt)
 		in.paintText(pc, txt, tw/2, r.FontSize, r.Text)
 	}
@@ -300,12 +300,11 @@ func (in *PaginationInstance) paintText(pc *rendering.PaintContext, text string,
 	if text == "" {
 		return
 	}
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fontSize, Weight: 400}, Seed: in.ctx.Theme})
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	tw := probe.MeasureWidth(text)
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme})
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	th := fontSize * in.ctx.Theme.LineHeight
-	lbl.SetOffset(rendering.Point{X: cx - tw/2, Y: in.h/2 - th/2})
-	lbl.Paint(pc)
+	pc.PaintChildAt(lbl, cx - tw/2, in.h/2 - th/2)
 }
 
 // Outer returns the render root.

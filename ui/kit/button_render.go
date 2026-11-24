@@ -97,6 +97,7 @@ func (in *ButtonInstance) refresh() {
 		Text:  title,
 		Style: prim.TextStyle{FontSize: r.FontSize, Color: r.Face.Text, HasColor: true, Weight: 400},
 		Seed:  seed,
+		Face: in.ctx.Face,
 	})
 	in.text.SetDebugName("button-text")
 

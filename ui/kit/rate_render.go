@@ -113,6 +113,7 @@ func (in *RateInstance) buildStar(index int) rateStarFace {
 			Text:  text,
 			Style: prim.TextStyle{FontSize: size, Color: c, HasColor: true, Weight: 400, LineMult: 1},
 			Seed:  in.ctx.Theme,
+			Face: in.ctx.Face,
 		})
 		lb.SetDebugName("rate-char")
 		return lb

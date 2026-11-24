@@ -78,6 +78,7 @@ func BuildTag(ctx scope.Ctx, p TagProps) *TagInstance {
 			LineMult: c.Theme.LineHeightSM,
 		},
 		Seed: c.Theme,
+		Face: c.Face,
 	})
 	lw := in.label.MeasureWidth(p.Children)
 
@@ -113,6 +114,7 @@ func BuildTag(ctx scope.Ctx, p TagProps) *TagInstance {
 					LineMult: c.Theme.LineHeightSM,
 				},
 				Seed: c.Theme,
+				Face: c.Face,
 			})
 			closeW = in.closeLabel.MeasureWidth(ci)
 		}
@@ -317,6 +319,7 @@ func BuildCheckableTag(ctx scope.Ctx, p CheckableTagProps) *CheckableTagInstance
 			LineMult: c.Theme.LineHeightSM,
 		},
 		Seed: c.Theme,
+		Face: c.Face,
 	})
 	in.w += in.label.MeasureWidth(p.Children)
 

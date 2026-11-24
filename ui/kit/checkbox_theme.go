@@ -86,7 +86,7 @@ func ResolveCheckbox(seed theme.Tokens, p CheckboxProps) ResolvedCheckbox {
 
 // checkboxWrapSize reports the wrapper edges（官方 inline-flex baseline：
 // 文本行盒 22 与盒 16 取大；无文案=盒高）.
-func checkboxWrapSize(seed theme.Tokens, r ResolvedCheckbox, label string) (float64, float64) {
+func checkboxWrapSize(seed theme.Tokens, face Face, r ResolvedCheckbox, label string) (float64, float64) {
 	lineH := seed.FontSize * seed.LineHeight
 	w := r.Size
 	h := r.Size
@@ -95,6 +95,7 @@ func checkboxWrapSize(seed theme.Tokens, r ResolvedCheckbox, label string) (floa
 			Text:  label,
 			Style: prim.TextStyle{FontSize: r.TextFontSize, Weight: 400, LineMult: seed.LineHeight},
 			Seed:  seed,
+			Face:  face,
 		})
 		w += r.LabelPad*2 + lb.MeasureWidth(label)
 		if lineH > h {

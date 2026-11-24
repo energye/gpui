@@ -162,11 +162,11 @@ func (in *FloatButtonInstance) paintLabel(pc *rendering.PaintContext, text strin
 		Text:  text,
 		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
 		Seed:  in.ctx.Theme,
+		Face: in.ctx.Face,
 	})
 	tw := lbl.MeasureWidth(text)
 	th := fontSize * in.ctx.Theme.LineHeight
-	lbl.SetOffset(rendering.Point{X: cx - tw/2, Y: cy - th/2})
-	lbl.Paint(pc)
+	pc.PaintChildAt(lbl, cx - tw/2, cy - th/2)
 }
 
 // paintBadge draws the corner badge (count or dot).

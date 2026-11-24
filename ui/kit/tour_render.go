@@ -218,7 +218,7 @@ func (in *TourInstance) computeChrome(step TourStepProps) {
 	}
 	// footer buttons (bottom-right).
 	prevText, nextLabel := ResolveTourMaskStepButtons(step.PrevButtonProps.Children, step.NextButtonProps.Children, in.current >= len(in.steps)-1, in.props.Locale)
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Weight: 400}, Seed: in.ctx.Theme})
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	by := p.Y + p.H - TourPanelPad - TourBtnH
 	nextW := probe.MeasureWidth(nextLabel) + 24
 	nextX := p.X + p.W - TourPanelPad - nextW
@@ -429,10 +429,9 @@ func (in *TourInstance) paintText(pc *rendering.PaintContext, text string, x, cy
 	if weight > 400 {
 		w = 600
 	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: prim.FontWeight(w)}, Seed: in.ctx.Theme})
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: prim.FontWeight(w)}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	th := fontSize * in.ctx.Theme.LineHeight
-	lbl.SetOffset(rendering.Point{X: x, Y: cy - th/2})
-	lbl.Paint(pc)
+	pc.PaintChildAt(lbl, x, cy - th/2)
 }
 
 func (in *TourInstance) paintButtonText(pc *rendering.PaintContext, rc rendering.Rect, text string, fg theme.Color) {
@@ -441,11 +440,10 @@ func (in *TourInstance) paintButtonText(pc *rendering.PaintContext, rc rendering
 	}
 	w := rc.Max.X - rc.Min.X
 	h := rc.Max.Y - rc.Min.Y
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Weight: 400}, Seed: in.ctx.Theme})
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	tw := probe.MeasureWidth(text)
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Color: fg, HasColor: true, Weight: 400}, Seed: in.ctx.Theme})
-	lbl.SetOffset(rendering.Point{X: rc.Min.X + (w-tw)/2, Y: rc.Min.Y + (h-in.ctx.Theme.FontSize*in.ctx.Theme.LineHeight)/2})
-	lbl.Paint(pc)
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Color: fg, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	pc.PaintChildAt(lbl, rc.Min.X + (w-tw)/2, rc.Min.Y + (h-in.ctx.Theme.FontSize*in.ctx.Theme.LineHeight)/2)
 }
 
 func (in *TourInstance) paintOutlineButton(pc *rendering.PaintContext, rc rendering.Rect, text string, fg, border theme.Color) {

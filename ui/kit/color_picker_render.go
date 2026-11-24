@@ -225,10 +225,10 @@ func (in *ColorPickerInstance) paintText(pc *rendering.PaintContext, text string
 		Text:  text,
 		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
 		Seed:  in.ctx.Theme,
+		Face: in.ctx.Face,
 	})
 	th := fontSize * in.ctx.Theme.LineHeight
-	lbl.SetOffset(rendering.Point{X: x, Y: cy - th/2})
-	lbl.Paint(pc)
+	pc.PaintChildAt(lbl, x, cy - th/2)
 }
 
 func (in *ColorPickerInstance) repaint() {

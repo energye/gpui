@@ -137,7 +137,7 @@ func ResolveRadioButtonFace(seed theme.Tokens, group RadioGroupProps, p RadioPro
 
 // radioWrapSize reports the wrapper edges（官方 inline-flex baseline：
 // 文本行盒与盒 16 取大；无文案=盒高）.
-func radioWrapSize(seed theme.Tokens, r ResolvedRadio, label string) (float64, float64) {
+func radioWrapSize(seed theme.Tokens, face Face, r ResolvedRadio, label string) (float64, float64) {
 	lineH := seed.FontSize * seed.LineHeight
 	w := r.RadioSize
 	h := r.RadioSize
@@ -146,6 +146,7 @@ func radioWrapSize(seed theme.Tokens, r ResolvedRadio, label string) (float64, f
 			Text:  label,
 			Style: prim.TextStyle{FontSize: r.TextFontSize, Weight: 400, LineMult: seed.LineHeight},
 			Seed:  seed,
+			Face:  face,
 		})
 		w += r.LabelPad*2 + lb.MeasureWidth(label)
 		if lineH > h {
@@ -157,11 +158,12 @@ func radioWrapSize(seed theme.Tokens, r ResolvedRadio, label string) (float64, f
 
 // RadioButtonSize reports one button face edges（官方 inline-block：
 // height=controlHeight 三档、宽=文本+2×paddingInline）.
-func radioButtonSize(seed theme.Tokens, r ResolvedRadio, label string) (float64, float64) {
+func radioButtonSize(seed theme.Tokens, face Face, r ResolvedRadio, label string) (float64, float64) {
 	lb := prim.NewLabel(prim.LabelProps{
 		Text:  label,
 		Style: prim.TextStyle{FontSize: r.BtnTextFontSize, Weight: 400, LineMult: seed.LineHeight},
 		Seed:  seed,
+		Face:  face,
 	})
 	w := lb.MeasureWidth(label) + r.BtnPadInline*2
 	return w, r.BtnHeight

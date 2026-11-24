@@ -71,13 +71,14 @@ func (in *CheckboxInstance) refresh() {
 			Text:  p.Label,
 			Style: prim.TextStyle{FontSize: r.TextFontSize, Color: color, HasColor: true, Weight: 400, LineMult: seed.LineHeight},
 			Seed:  seed,
+			Face: in.ctx.Face,
 		})
 		in.label.SetDebugName("checkbox-label-" + p.TrackID)
 	} else {
 		in.label = nil
 	}
 
-	w, h := checkboxWrapSize(seed, r, p.Label)
+	w, h := checkboxWrapSize(seed, in.ctx.Face, r, p.Label)
 	canvas := rendering.NewAbsoluteBox(w, h)
 	if in.label != nil {
 		canvas.Place(in.label, r.Size+r.LabelPad, (h-seed.FontSize*seed.LineHeight)/2)
@@ -198,7 +199,7 @@ func (in *CheckboxInstance) Outer() rendering.RenderObject {
 
 // Size reports the wrapper edges.
 func (in *CheckboxInstance) Size() (float64, float64) {
-	return checkboxWrapSize(in.ctx.Theme, in.r, in.props.Label)
+	return checkboxWrapSize(in.ctx.Theme, in.ctx.Face, in.r, in.props.Label)
 }
 
 // updateProps swaps props and refreshes.

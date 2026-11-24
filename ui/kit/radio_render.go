@@ -83,6 +83,7 @@ func (in *RadioInstance) refresh() {
 			Text:  p.Label,
 			Style: prim.TextStyle{FontSize: font, Color: color, HasColor: true, Weight: 400, LineMult: seed.LineHeight},
 			Seed:  seed,
+			Face: in.ctx.Face,
 		})
 		in.label.SetDebugName("radio-label-" + p.TrackID)
 	} else {
@@ -91,9 +92,9 @@ func (in *RadioInstance) refresh() {
 
 	var w, h float64
 	if p.Button {
-		w, h = radioButtonSize(seed, r, p.Label)
+		w, h = radioButtonSize(seed, in.ctx.Face, r, p.Label)
 	} else {
-		w, h = radioWrapSize(seed, r, p.Label)
+		w, h = radioWrapSize(seed, in.ctx.Face, r, p.Label)
 	}
 	canvas := rendering.NewAbsoluteBox(w, h)
 	if in.label != nil {
@@ -267,9 +268,9 @@ func (in *RadioInstance) Outer() rendering.RenderObject {
 // Size reports the wrapper edges.
 func (in *RadioInstance) Size() (float64, float64) {
 	if in.props.Button {
-		return radioButtonSize(in.ctx.Theme, in.r, in.props.Label)
+		return radioButtonSize(in.ctx.Theme, in.ctx.Face, in.r, in.props.Label)
 	}
-	return radioWrapSize(in.ctx.Theme, in.r, in.props.Label)
+	return radioWrapSize(in.ctx.Theme, in.ctx.Face, in.r, in.props.Label)
 }
 
 // updateProps swaps props and refreshes.

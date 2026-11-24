@@ -63,7 +63,7 @@ func (in *ModalInstance) refresh() {
 	cfg := ModalToHostConfig(in.props)
 	in.panel = ComputeModalHostPanel(in.props.ViewportW, in.props.ViewportH, cfg, 1000)
 	// 页脚按钮几何（右对齐）。
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Weight: 400}, Seed: in.ctx.Theme})
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	btnH := 32.0
 	by := in.panel.Y + in.panel.H - 16 - btnH
 	okW := probe.MeasureWidth(in.props.OkText) + 24
@@ -165,10 +165,9 @@ func (in *ModalInstance) paintText(pc *rendering.PaintContext, text string, x, c
 	if weight > 400 {
 		w = 600
 	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: prim.FontWeight(w)}, Seed: in.ctx.Theme})
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: prim.FontWeight(w)}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	th := fontSize * in.ctx.Theme.LineHeight
-	lbl.SetOffset(rendering.Point{X: x, Y: cy - th/2})
-	lbl.Paint(pc)
+	pc.PaintChildAt(lbl, x, cy - th/2)
 }
 
 func (in *ModalInstance) paintButton(pc *rendering.PaintContext, rc rendering.Rect, text string, fg, bg, border theme.Color) {
@@ -180,11 +179,10 @@ func (in *ModalInstance) paintButton(pc *rendering.PaintContext, rc rendering.Re
 	if border.A > 0 {
 		rendering.StrokeRectBorder(pc, rc.Min.X, rc.Min.Y, w, h, in.ctx.Theme.Radius, 1, border.R, border.G, border.B, border.A)
 	}
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Weight: 400}, Seed: in.ctx.Theme})
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	tw := probe.MeasureWidth(text)
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Color: fg, HasColor: true, Weight: 400}, Seed: in.ctx.Theme})
-	lbl.SetOffset(rendering.Point{X: rc.Min.X + (w-tw)/2, Y: rc.Min.Y + (h-in.ctx.Theme.FontSize*in.ctx.Theme.LineHeight)/2})
-	lbl.Paint(pc)
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Color: fg, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	pc.PaintChildAt(lbl, rc.Min.X + (w-tw)/2, rc.Min.Y + (h-in.ctx.Theme.FontSize*in.ctx.Theme.LineHeight)/2)
 }
 
 // Outer returns the overlay render root.

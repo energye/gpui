@@ -99,7 +99,7 @@ func (s *checkboxGroupState) Build(ctx BuildContext) Widget {
 		p.OnChange = func(next bool) {
 			s.toggleOption(o.Value, next)
 		}
-		w, h := checkboxWrapSize(seed, ResolveCheckbox(seed, p), o.Label)
+		w, h := checkboxWrapSize(seed, ctx.Face(), ResolveCheckbox(seed, p), o.Label)
 		items = append(items, TrackedRect(s.props.TrackID+"opt"+itoaKit(i), SizedBox(w, h, Checkbox(p))))
 	}
 	return RowSpacing(gap, items...)

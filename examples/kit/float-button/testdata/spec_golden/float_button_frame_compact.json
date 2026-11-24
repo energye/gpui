@@ -178,7 +178,7 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#ffffff",
+   "#fbfbfb",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -210,7 +210,7 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#f3e7e7",
+   "#f3e8e8",
    "#f3e9ea",
    "#ffffff",
    "#ffffff",
@@ -302,6 +302,11 @@
    "ratio": 0.044367675781250004
   },
   {
+   "start": 563,
+   "end": 570,
+   "ratio": 0.009088541666666667
+  },
+  {
    "start": 605,
    "end": 618,
    "ratio": 0.022642008463541665
@@ -314,7 +319,7 @@
   {
    "start": 650,
    "end": 679,
-   "ratio": 0.025005340088779728
+   "ratio": 0.025005331694458923
   },
   {
    "start": 715,

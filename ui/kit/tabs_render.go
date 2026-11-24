@@ -72,7 +72,7 @@ func (in *TabsInstance) refresh() {
 	gutter := TabsGutter(in.props)
 	in.tabRects = map[string]rendering.Rect{}
 	x := 0.0
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.TitleFontSize, Weight: 400}, Seed: in.ctx.Theme})
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.TitleFontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	// 先量总宽（centered 居中用）。
 	totalW := 0.0
 	for _, it := range in.props.Items {
@@ -212,16 +212,15 @@ func (in *TabsInstance) paintText(pc *rendering.PaintContext, text string, x, y,
 	if text == "" {
 		return
 	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme})
-	lbl.SetOffset(rendering.Point{X: x, Y: y})
-	lbl.Paint(pc)
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	pc.PaintChildAt(lbl, x, y)
 }
 
 func (in *TabsInstance) measure(text string, fontSize float64) float64 {
 	if text == "" {
 		return 0
 	}
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fontSize, Weight: 400}, Seed: in.ctx.Theme})
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	return probe.MeasureWidth(text)
 }
 

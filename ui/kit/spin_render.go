@@ -54,7 +54,7 @@ func (in *SpinInstance) refresh() {
 	desc := SpinDescription(in.props)
 	if desc != "" {
 		in.h = dot + 8 + in.r.FontSize*in.ctx.Theme.LineHeight
-		probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400}, Seed: in.ctx.Theme})
+		probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 		dw := probe.MeasureWidth(desc)
 		if dw > in.w {
 			in.w = dw
@@ -132,16 +132,15 @@ func (in *SpinInstance) paintText(pc *rendering.PaintContext, text string, x, y,
 	if text == "" {
 		return
 	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme})
-	lbl.SetOffset(rendering.Point{X: x, Y: y})
-	lbl.Paint(pc)
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	pc.PaintChildAt(lbl, x, y)
 }
 
 func (in *SpinInstance) measure(text string) float64 {
 	if text == "" {
 		return 0
 	}
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400}, Seed: in.ctx.Theme})
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	return probe.MeasureWidth(text)
 }
 

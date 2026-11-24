@@ -117,6 +117,18 @@ func (pc *PaintContext) WithOrigin(absX, absY float64) *PaintContext {
 	}
 }
 
+// PaintChildAt paints a detached node at local (x, y): the owner-managed
+// decoration idiom (labels/icons built inside an OnPaint callback, never
+// attached to the tree). Tree children get their coordinates from the parent
+// walk, so painting one by hand must supply them here — the node's own
+// Offset is a layout property applied by the parent, not by Paint.
+func (pc *PaintContext) PaintChildAt(child RenderObject, x, y float64) {
+	if pc == nil || child == nil {
+		return
+	}
+	child.Paint(pc.WithOrigin(pc.OriginX+x, pc.OriginY+y))
+}
+
 // NoteDebugRepaint draws a translucent magenta overlay at the current origin
 // covering w×h (logical). Used by R12b to mark live re-paints. No-op when
 // DebugRepaint is false or size non-positive.

@@ -75,6 +75,7 @@ func (in *TooltipInstance) refresh() {
 	probe := prim.NewLabel(prim.LabelProps{
 		Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400},
 		Seed:  in.ctx.Theme,
+		Face: in.ctx.Face,
 	})
 	tw := probe.MeasureWidth(in.props.Title)
 	maxW := in.r.MaxWidth
@@ -142,9 +143,9 @@ func (in *TooltipInstance) paintBubble(pc *rendering.PaintContext, size renderin
 		Style: prim.TextStyle{FontSize: r.FontSize, Color: r.Fg, HasColor: true, Weight: 400},
 		MaxWidth: size.Width - r.PadH*2,
 		Seed:  in.ctx.Theme,
+		Face: in.ctx.Face,
 	})
-	lbl.SetOffset(rendering.Point{X: r.PadH, Y: r.PadV})
-	lbl.Paint(pc)
+	pc.PaintChildAt(lbl, r.PadH, r.PadV)
 }
 
 // BubbleOffset returns the bubble position relative to the trigger box

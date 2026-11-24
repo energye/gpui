@@ -103,7 +103,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"min_margin"] = r.MinMargin
 		out[id+"max_margin"] = r.MaxMargin
 		out[id+"track_padding"] = r.TrackPadding
-		out[id+"width"] = kit.MeasureSwitchTrackWidth(tokens, f.Props)
+		out[id+"width"] = kit.MeasureSwitchTrackWidth(tokens, nil, f.Props)
 		out[id+"checked"] = f.Props.Checked || (!f.Props.CheckedSet && f.Props.DefaultChecked)
 		out[id+"controlled"] = f.Props.CheckedSet
 		out[id+"disabled"] = f.Props.Disabled
@@ -175,7 +175,7 @@ func swRow(demo string) kit.Widget {
 		if f.Demo != demo {
 			continue
 		}
-		w := kit.MeasureSwitchTrackWidth(seed, f.Props)
+		w := kit.MeasureSwitchTrackWidth(seed, nil, f.Props)
 		h := kit.ResolveSwitch(seed, f.Props).Height
 		items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(w, h, kit.Switch(f.Props))))
 	}

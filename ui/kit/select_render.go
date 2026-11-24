@@ -324,10 +324,10 @@ func (in *SelectInstance) paintText(pc *rendering.PaintContext, text string, x, 
 		Text:  text,
 		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
 		Seed:  in.ctx.Theme,
+		Face: in.ctx.Face,
 	})
 	th := fontSize * in.ctx.Theme.LineHeight
-	lbl.SetOffset(rendering.Point{X: x, Y: cy - th/2})
-	lbl.Paint(pc)
+	pc.PaintChildAt(lbl, x, cy - th/2)
 }
 
 func (in *SelectInstance) paintGlyph(pc *rendering.PaintContext, x, cy, edge float64, col theme.Color) {

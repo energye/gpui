@@ -54,7 +54,7 @@ func (in *BreadcrumbInstance) Size() (float64, float64) { return in.w, in.h }
 // measure computes item widths + total width.
 func (in *BreadcrumbInstance) measure() (widths []float64, sepW, h float64) {
 	r := in.r
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: r.FontSize, Weight: 400}, Seed: in.ctx.Theme})
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	sep := BreadcrumbSeparator(in.props)
 	sepW = probe.MeasureWidth(sep)
 	for _, it := range in.props.Items {
@@ -152,10 +152,9 @@ func (in *BreadcrumbInstance) paintText(pc *rendering.PaintContext, text string,
 	if text == "" {
 		return
 	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme})
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	th := fontSize * in.ctx.Theme.LineHeight
-	lbl.SetOffset(rendering.Point{X: x, Y: cy - th/2})
-	lbl.Paint(pc)
+	pc.PaintChildAt(lbl, x, cy - th/2)
 }
 
 // Outer returns the render root.

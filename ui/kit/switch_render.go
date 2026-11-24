@@ -76,7 +76,7 @@ func (in *SwitchInstance) muted() bool { return in.props.Disabled || in.props.Lo
 // max(trackMinWidth, 文本行+innerMin/MaxMargin 收缩宽）——与
 // MeasureSwitchTrackWidth 单一来源（窗/facts 同款）.
 func switchWidth(in *SwitchInstance) float64 {
-	return MeasureSwitchTrackWidth(in.ctx.Theme, in.props)
+	return MeasureSwitchTrackWidth(in.ctx.Theme, in.ctx.Face, in.props)
 }
 
 // refresh rebuilds all paint surfaces（根链身份稳定，只内容重建）.
@@ -90,6 +90,7 @@ func (in *SwitchInstance) refresh() {
 			Text:  p.CheckedChildren,
 			Style: prim.TextStyle{FontSize: r.TextFontSize, Color: r.TextColor, HasColor: true, Weight: 400, LineMult: r.Height / r.TextFontSize},
 			Seed:  seed,
+			Face: in.ctx.Face,
 		})
 		in.textOn.SetDebugName("switch-text-on")
 	} else {
@@ -100,6 +101,7 @@ func (in *SwitchInstance) refresh() {
 			Text:  p.UncheckedChildren,
 			Style: prim.TextStyle{FontSize: r.TextFontSize, Color: r.TextColor, HasColor: true, Weight: 400, LineMult: r.Height / r.TextFontSize},
 			Seed:  seed,
+			Face: in.ctx.Face,
 		})
 		in.textOff.SetDebugName("switch-text-off")
 	} else {

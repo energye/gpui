@@ -18,6 +18,7 @@
 package scope
 
 import (
+	"github.com/energye/gpui/render/text"
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -128,6 +129,10 @@ type Ctx struct {
 	HolderRender HolderFn
 	// Variant selects the global input look.
 	Variant VariantType
+	// Face is the inherited text face chain (BuildContext.Face). Hand-drawn
+	// labels and measurement probes must use it — a label without a face
+	// paints nothing (nil real font), so every text-building site reads here.
+	Face text.Face
 }
 
 // DefaultCtx returns the F0-1 default context: default light seed,

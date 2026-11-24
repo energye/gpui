@@ -72,7 +72,7 @@ func (in *PopoverInstance) refresh() {
 	// content 按换行拆行（文本等价）。
 	in.contentLines = splitLines(in.props.Content)
 
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.ContentFontSize, Weight: 400}, Seed: in.ctx.Theme})
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.ContentFontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	titleW := probe.MeasureWidth(in.props.Title)
 	contentW := 0.0
 	for _, ln := range in.contentLines {
@@ -156,9 +156,9 @@ func (in *PopoverInstance) paintBubble(pc *rendering.PaintContext, size renderin
 			Text:  in.props.Title,
 			Style: prim.TextStyle{FontSize: r.TitleFontSize, Color: r.TitleColor, HasColor: true, Weight: 600},
 			Seed:  in.ctx.Theme,
+			Face: in.ctx.Face,
 		})
-		lbl.SetOffset(rendering.Point{X: r.PadH, Y: y})
-		lbl.Paint(pc)
+		pc.PaintChildAt(lbl, r.PadH, y)
 		y += r.TitleFontSize*in.ctx.Theme.LineHeight
 		// wireframe 分隔线。
 		if in.props.Wireframe && r.Border.A > 0 {
@@ -172,9 +172,9 @@ func (in *PopoverInstance) paintBubble(pc *rendering.PaintContext, size renderin
 			Text:  ln,
 			Style: prim.TextStyle{FontSize: r.ContentFontSize, Color: r.ContentColor, HasColor: true, Weight: 400},
 			Seed:  in.ctx.Theme,
+			Face: in.ctx.Face,
 		})
-		lbl.SetOffset(rendering.Point{X: r.PadH, Y: y})
-		lbl.Paint(pc)
+		pc.PaintChildAt(lbl, r.PadH, y)
 		y += lineH
 	}
 }

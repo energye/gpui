@@ -224,6 +224,9 @@ func (b *RenderBox) paintDirtyDescendants(pc *PaintContext) {
 
 // HitTest implements RenderObject (Y-down local coords relative to this box).
 func (b *RenderBox) HitTest(p Point) RenderObject {
+	if b.hitTransparent {
+		return nil
+	}
 	// Children front-to-back reverse order.
 	kids := b.children
 	for i := len(kids) - 1; i >= 0; i-- {

@@ -203,7 +203,7 @@ func (in *SiderInstance) refresh(children []rendering.RenderObject) {
 				arrow = "»"
 			}
 		}
-		lbl := prim.NewLabel(prim.LabelProps{Text: arrow, Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Color: r.TriggerColor, HasColor: true, Weight: 400}, Seed: in.ctx.Theme})
+		lbl := prim.NewLabel(prim.LabelProps{Text: arrow, Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Color: r.TriggerColor, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 		lbl.SetOffset(rendering.Point{X: wid/2 - 4, Y: h - trigH + trigH/2 - in.ctx.Theme.FontSize/2})
 		tb := prim.NewDecoratedBox(0, 0, prim.DecorSpec{Bg: r.TriggerBg, FixedW: wid, FixedH: trigH}, lbl)
 		canvas.Place(tb, 0, h-trigH)
