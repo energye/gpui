@@ -1,0 +1,1637 @@
+{
+  "specVersion": 2,
+  "component": "calendar",
+  "behaviorPrefix": "CALENDAR",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/calendar/index.zh-CN.md#api",
+      "style": "components/calendar/style/index.ts",
+      "demos": [
+        "_semantic",
+        "basic",
+        "card",
+        "component-token",
+        "customize-header",
+        "event-range",
+        "lunar",
+        "notice-calendar",
+        "select",
+        "style-class",
+        "week"
+      ],
+      "semantic": "components/calendar/demo/_semantic.tsx",
+      "tests": "components/calendar/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "cellRender",
+      "type": "function(current: dayjs, info: { prefixCls: string, originNode: React.ReactElement, today: dayjs, range?: 'start' | 'end', type: PanelMode, locale?: Locale, subType?: 'hour' | 'minute' | 'second' | 'meridiem' }) => React.ReactNode",
+      "default": "-",
+      "since": "5.4.0",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义单元格的内容",
+      "kit": "Props.CellRender"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "dateFullCellRender",
+      "type": "function(date: Dayjs): ReactNode",
+      "default": "-",
+      "since": "< 5.4.0",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "自定义渲染日期单元格，返回内容覆盖单元格，>= 5.4.0 请用 `fullCellRender`",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "fullCellRender",
+      "type": "function(current: dayjs, info: { prefixCls: string, originNode: React.ReactElement, today: dayjs, range?: 'start' | 'end', type: PanelMode, locale?: Locale, subType?: 'hour' | 'minute' | 'second' | 'meridiem' }) => React.ReactNode",
+      "default": "-",
+      "since": "5.4.0",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义单元格的内容",
+      "kit": "Props.FullCellRender"
+    },
+    {
+      "name": "defaultValue",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "默认展示的日期",
+      "kit": "Props.DefaultValue"
+    },
+    {
+      "name": "disabledDate",
+      "type": "(currentDate: Dayjs) => boolean",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "不可选择的日期，参数为当前 `value`，注意使用时[不要直接修改](https://github.com/ant-design/ant-design/issues/30987)",
+      "kit": "Props.DisabledDate"
+    },
+    {
+      "name": "fullscreen",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否全屏显示",
+      "kit": "Props.Fullscreen"
+    },
+    {
+      "name": "showWeek",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.23.0",
+      "table": "API",
+      "parent": "",
+      "desc": "是否显示周数列",
+      "kit": "Props.ShowWeek"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "headerRender",
+      "type": "function(object:{value: Dayjs, type: 'year' | 'month', onChange: f(), onTypeChange: f()})",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义头部内容",
+      "kit": "Props.HeaderRender"
+    },
+    {
+      "name": "locale",
+      "type": "object",
+      "default": "[(默认配置)](https://github.com/ant-design/ant-design/blob/master/components/date-picker/locale/example.json)",
+      "table": "API",
+      "parent": "",
+      "desc": "国际化配置",
+      "kit": "Props.Locale"
+    },
+    {
+      "name": "mode",
+      "type": "`month` | `year`",
+      "default": "`month`",
+      "table": "API",
+      "parent": "",
+      "desc": "初始模式",
+      "kit": "Props.Mode"
+    },
+    {
+      "name": "validRange",
+      "type": "\\[[dayjs](https://day.js.org/), [dayjs](https://day.js.org/)]",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "设置可以显示的日期",
+      "kit": "Props.ValidRange"
+    },
+    {
+      "name": "value",
+      "type": "[dayjs](https://day.js.org/)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "展示日期",
+      "kit": "Props.Value"
+    },
+    {
+      "name": "onChange",
+      "type": "function(date: Dayjs)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "日期变化回调",
+      "kit": "Props.OnChange"
+    },
+    {
+      "name": "onPanelChange",
+      "type": "function(date: Dayjs, mode: string)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "日期面板变化回调",
+      "kit": "Props.OnPanelChange"
+    },
+    {
+      "name": "onSelect",
+      "type": "function(date: Dayjs, info: { source: 'year' | 'month' | 'date' | 'customize' })",
+      "default": "-",
+      "since": "`info`: 5.6.0",
+      "table": "API",
+      "parent": "",
+      "desc": "选择日期回调，包含来源信息",
+      "kit": "Props.OnSelect"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "header",
+    "body",
+    "content",
+    "item",
+    "itemContent"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "card",
+      "file": "demo/card.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customize-header",
+      "file": "demo/customize-header.tsx",
+      "has_md": true
+    },
+    {
+      "id": "event-range",
+      "file": "demo/event-range.tsx",
+      "has_md": true
+    },
+    {
+      "id": "lunar",
+      "file": "demo/lunar.tsx",
+      "has_md": true
+    },
+    {
+      "id": "notice-calendar",
+      "file": "demo/notice-calendar.tsx",
+      "has_md": true
+    },
+    {
+      "id": "select",
+      "file": "demo/select.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "week",
+      "file": "demo/week.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "${token.componentCls}-calendar",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "fullBg"
+        }
+      ],
+      "includes": [
+        "genPanelStyle(token)",
+        "resetComponent(token)"
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar ${token.componentCls}-calendar-header",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'flex-end'"
+        },
+        {
+          "key": "padding",
+          "value": "`${unit(token.paddingSM)} 0`"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar ${token.componentCls}-calendar-header ${token.componentCls}-calendar-mode-switch",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "token.marginXS"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar ${token.componentCls}-calendar-header ${token.componentCls}-calendar-month-select",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minWidth",
+          "value": "token.monthControlWidth"
+        },
+        {
+          "key": "marginInlineStart",
+          "value": "token.marginXS"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar ${token.componentCls}-calendar-header ${token.componentCls}-calendar-year-select",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minWidth",
+          "value": "token.yearControlWidth"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar .ant-calendar-panel",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "fullPanelBg"
+        },
+        {
+          "key": "border",
+          "value": "0"
+        },
+        {
+          "key": "borderTop",
+          "value": "`${unit(token.lineWidth)} ${token.lineType} ${token.colorSplit}`"
+        },
+        {
+          "key": "borderRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar .ant-calendar-panel .ant-calendar-body",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(token.paddingXS)} 0`"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar .ant-calendar-panel .ant-calendar-content",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar .ant-calendar-panel .ant-calendar-month-panel, .ant-calendar-date-panel",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'auto'"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full ${token.componentCls}-calendar-date",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "width",
+          "value": "'auto'"
+        },
+        {
+          "key": "height",
+          "value": "'auto'"
+        },
+        {
+          "key": "margin",
+          "value": "`0 ${unit(token.calc(token.marginXS).div(2).equal())}`"
+        },
+        {
+          "key": "padding",
+          "value": "`${unit(token.calc(token.paddingXS).div(2).equal())} ${unit(token.paddingXS)} 0`"
+        },
+        {
+          "key": "border",
+          "value": "0"
+        },
+        {
+          "key": "borderTop",
+          "value": "`${unit(token.lineWidthBold)} ${token.lineType} ${token.colorSplit}`"
+        },
+        {
+          "key": "borderRadius",
+          "value": "0"
+        },
+        {
+          "key": "transition",
+          "value": "`background-color ${token.motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full ${token.componentCls}-calendar-date-content",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'static'"
+        },
+        {
+          "key": "width",
+          "value": "'auto'"
+        },
+        {
+          "key": "height",
+          "value": "token.dateContentHeight"
+        },
+        {
+          "key": "overflowY",
+          "value": "'auto'"
+        },
+        {
+          "key": "color",
+          "value": "token.colorText"
+        },
+        {
+          "key": "lineHeight",
+          "value": "token.lineHeight"
+        },
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full ${token.componentCls}-calendar-date-today",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "token.colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full ${token.componentCls}-calendar-date-today ${token.componentCls}-calendar-date-value",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorText"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full ${token.componentCls}-calendar-date-value",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "lineHeight",
+          "value": "unit(token.dateValueHeight)"
+        },
+        {
+          "key": "transition",
+          "value": "`color ${token.motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full .ant-calendar-cell ${token.componentCls}-calendar-date-today::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full .ant-calendar-cell-in-view.ant-calendar-cell-selected ${token.componentCls}-calendar-date, ${token.componentCls}-calendar-date-today",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "itemActiveBg"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full .ant-calendar-cell-selected ${token.componentCls}-calendar-date, ${token.componentCls}-calendar-date-today ${token.componentCls}-calendar-date-value",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full .ant-calendar-cell-selected:hover ${token.componentCls}-calendar-date, ${token.componentCls}-calendar-date-today ${token.componentCls}-calendar-date-value",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full .ant-calendar-cell-week .ant-calendar-cell-inner",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "0"
+        },
+        {
+          "key": "borderTop",
+          "value": "`${unit(token.lineWidthBold)} ${token.lineType} ${token.colorSplit}`"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "height",
+          "value": "token"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full .ant-calendar-cell::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full .ant-calendar-cell:hover ${token.componentCls}-calendar-date",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "token.controlItemBgHover"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full .ant-calendar-panel",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "textAlign",
+          "value": "'end'"
+        },
+        {
+          "key": "background",
+          "value": "fullBg"
+        },
+        {
+          "key": "border",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full .ant-calendar-panel .ant-calendar-body td",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar${token.componentCls}-calendar-full .ant-calendar-panel .ant-calendar-body th",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "0"
+        },
+        {
+          "key": "height",
+          "value": "'auto'"
+        },
+        {
+          "key": "paddingInlineEnd",
+          "value": "token.paddingSM"
+        },
+        {
+          "key": "paddingBottom",
+          "value": "token.paddingXXS"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(token.weekHeight)"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar-mini",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "token.borderRadiusLG"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar-mini ${token.componentCls}-calendar-header",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingInlineEnd",
+          "value": "token.paddingXS"
+        },
+        {
+          "key": "paddingInlineStart",
+          "value": "token.paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar-mini .ant-calendar-cell::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar-mini .ant-calendar-content",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "token.miniContentHeight"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar-mini .ant-calendar-content th",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "'auto'"
+        },
+        {
+          "key": "padding",
+          "value": "0"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(token.weekHeight)"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar-mini .ant-calendar-panel",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "`0 0 ${unit(token.borderRadiusLG)} ${unit(token.borderRadiusLG)}`"
+        }
+      ]
+    },
+    {
+      "selector": "${token.componentCls}-calendar-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": "@media only screen and (max-width: ${unit(token.screenXS)})  ${token.componentCls}-calendar ${token.componentCls}-calendar-header",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'block'"
+        }
+      ]
+    },
+    {
+      "selector": "@media only screen and (max-width: ${unit(token.screenXS)})  ${token.componentCls}-calendar ${token.componentCls}-calendar-header ${token.componentCls}-calendar-mode-switch",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "marginTop",
+          "value": "token.marginXS"
+        },
+        {
+          "key": "marginInlineStart",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": "@media only screen and (max-width: ${unit(token.screenXS)})  ${token.componentCls}-calendar ${token.componentCls}-calendar-header ${token.componentCls}-calendar-mode-switch > label",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'50%'"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": "@media only screen and (max-width: ${unit(token.screenXS)})  ${token.componentCls}-calendar ${token.componentCls}-calendar-header ${token.componentCls}-calendar-month-select",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "`calc(50% - ${unit(token.paddingXS)})`"
+        }
+      ]
+    },
+    {
+      "selector": "@media only screen and (max-width: ${unit(token.screenXS)})  ${token.componentCls}-calendar ${token.componentCls}-calendar-header ${token.componentCls}-calendar-year-select",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'50%'"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "yearControlWidth",
+      "type": "number | string",
+      "desc": "Width of year select",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "monthControlWidth",
+      "type": "number | string",
+      "desc": "Width of month select",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "miniContentHeight",
+      "type": "number | string",
+      "desc": "Height of mini calendar content",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "fullBg",
+      "type": "string",
+      "desc": "Background color of full calendar",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "fullPanelBg",
+      "type": "string",
+      "desc": "Background color of full calendar panel",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemActiveBg",
+      "type": "string",
+      "desc": "Background color of selected date item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "calendarCls",
+      "type": "string",
+      "desc": "Calendar class name",
+      "src": "CalendarToken"
+    },
+    {
+      "name": "dateValueHeight",
+      "type": "number | string",
+      "desc": "Date value height",
+      "src": "CalendarToken"
+    },
+    {
+      "name": "weekHeight",
+      "type": "number | string",
+      "desc": "Week height",
+      "src": "CalendarToken"
+    },
+    {
+      "name": "dateContentHeight",
+      "type": "number | string",
+      "desc": "Date content height",
+      "src": "CalendarToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "fullBg",
+      "value": "token.colorBgContainer"
+    },
+    {
+      "key": "fullPanelBg",
+      "value": "token.colorBgContainer"
+    },
+    {
+      "key": "itemActiveBg",
+      "value": "token.controlItemBgActive"
+    },
+    {
+      "key": "yearControlWidth",
+      "value": "80"
+    },
+    {
+      "key": "monthControlWidth",
+      "value": "70"
+    },
+    {
+      "key": "miniContentHeight",
+      "value": "256"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [
+    "genCalendarStyles"
+  ],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should be able to set undefined or null",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Calendar should be selectable",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "only Valid range should be selectable",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "dates other than in valid range should be disabled",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "months other than in valid range should be disabled",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "months other than in valid range should not be shown in header",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "getDateRange should returns a disabledDate function",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "validRange should work with disabledDate function",
+      "expects": 5,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Calendar MonthSelect should display correct label",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Calendar should change mode by prop",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Calendar should switch mode",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Calendar should support locale",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Calendar locale support should override ConfigProvider locale",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "trigger when click last month of date",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "not trigger when in same month",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "switch should work correctly without prop mode",
+      "expects": 7,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "if value.month > end.month, set value.month to end.month",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "if start.month > value.month, set value.month to start.month",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "if change year and month > end month, set value.month to end.month",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "onMonthChange should work correctly",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "onTypeChange should work correctly",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "headerRender should work correctly",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "dateFullCellRender",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "monthFullCellRender",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "fullCellRender in date",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "fullCellRender in month",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "when fullscreen is false, the element returned by dateFullCellRender should be interactive",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "deprecated dateCellRender and monthCellRender",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "deprecated dateFullCellRender and monthFullCellRender",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support Calendar.generateCalendar",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support classNames and styles",
+      "expects": 10,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support deep merge locale with partial fields",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/select.test.tsx",
+      "title": "source of year select",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/select.test.tsx",
+      "title": "source of month select",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/select.test.tsx",
+      "title": "source of customize",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/select.test.tsx",
+      "title": "source of date",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/select.test.tsx",
+      "title": "source of date with month panel",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support itemContent classNames and styles",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support itemContent classNames and styles in year mode",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "support classNames and styles as functions",
+      "expects": 11,
+      "mapped": "not-applicable+React/web 专属"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "calendar",
+      "assert": "根 grid/日·月格可激活命中；今日/选中语义；键盘选择挂账"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "semantic classNames/styles",
+      "official": "语义节点 class/行内样式钩子",
+      "kit": "C11 不入面",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "deprecated 别名 dateFullCellRender/dateCellRender/monthFullCellRender/monthCellRender",
+      "official": "旧 render 别名",
+      "kit": "fullCellRender/cellRender 类型化替代",
+      "why": "deprecated"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "完整 locale 文案 / 周起始可配",
+      "official": "dayjs.locale 周起始与全套文案",
+      "kit": "zh_CN/en_US 简写 + zh=周一/en=周日（P0）",
+      "why": "P1 分期"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "头部 Select/Radio.Group 外观",
+      "official": "Select + Radio.Button 模式切换",
+      "kit": "近似 kit Select + Segmented",
+      "why": "平台近似（§6.7）"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "内置农历算法",
+      "official": "lunar demo 展示农历",
+      "kit": "业务 fullCellRender/cellRender 注入（kit 不内置）",
+      "why": "映射（§6.7）"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "component-token / style-class 演示",
+      "official": "token 换肤 / 语义 class",
+      "kit": "F6 token 演示 / C11 class 不入窗",
+      "why": "F6/C11"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "value∈{默认/固定/受控}×mode∈{month/year}×fullscreen∈{full/mini}×showWeek×disabledDate/validRange×cellRender/headerRender×theme(4)",
+    "geometry": {
+      "yearControlWidth": "80",
+      "monthControlWidth": "70",
+      "miniContentHeight": "256",
+      "dateValueHeight": "controlHeightSM 24",
+      "weekHeight": "controlHeightSM×0.75=18",
+      "dateContentHeight": "(fontHeightSM+marginXS)×3+lineWidth×2≈86",
+      "dateCellHeight": "lineWidthBold+paddingXS/2+dateValueHeight+dateContentHeight≈116",
+      "headerPadV": "paddingSM 12",
+      "bodyPadV": "paddingXS 8",
+      "radius": "full=borderRadius 6；mini=borderRadiusLG 8"
+    },
+    "interactionRules": "点日格选中（非禁用/非越界）+ onSelect(source=date)+onChange(日变)+onPanelChange(跨月/年)；点月格(mode=year)选月回 month；头部改年/月→onSelect(source=year|month)+面板跟移；mode 切换；showWeek 周数列；headerRender 替换头部",
+    "demoCoverage": "8/11 官方非 debug（component-token F6/style-class C11/_semantic 工具）",
+    "fixtures": "8 组 demo（独立 CalendarController；固定 2019-11 避免 real today 影响指纹）",
+    "performance": "mount 目标 ≤50ms / 稳态帧 ≤2ms / 失效重绘 ≤16ms / 批量 100 ≤100ms",
+    "gaps": [
+      "classNames/styles（C11）",
+      "component-token（F6）",
+      "style-class（C11）",
+      "农历算法（业务注入）"
+    ]
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "通知事项日历",
+        "跨日期事件",
+        "卡片模式",
+        "选择功能",
+        "农历钩子",
+        "周数",
+        "自定义头部",
+        "功能 API 表"
+      ],
+      "apiRows": 17,
+      "minElements": 8
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cal-basic"
+              }
+            ]
+          },
+          {
+            "name": "G-05 默认值",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.selday",
+                "expect": 20191104
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.panelyear",
+                "expect": 2019
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.panelmonth",
+                "expect": 11
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.selcount",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.chgcount",
+                "expect": 0
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "cal-basic",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 默认",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cal-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "cal-basic",
+                "max_offset": 100000
+              }
+            ]
+          },
+          {
+            "name": "P-INK 暗色",
+            "theme": "dark",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cal-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "cal-basic",
+                "max_offset": 100000
+              }
+            ]
+          },
+          {
+            "name": "P-INK 紧凑",
+            "theme": "compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cal-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "cal-basic",
+                "max_offset": 100000
+              }
+            ]
+          },
+          {
+            "name": "P-INK 暗紧密",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cal-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "cal-basic",
+                "max_offset": 100000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "CAL-b1 存在且选中 11-04",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cal-basic"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.selday",
+                "expect": 20191104
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "通知事项日历",
+        "cases": [
+          {
+            "name": "CAL-n1 存在",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cal-notice-calendar"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "跨日期事件",
+        "cases": [
+          {
+            "name": "CAL-e1 存在",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cal-event-range"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "卡片模式",
+        "cases": [
+          {
+            "name": "CAL-c1 迷你默认值",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cal-card"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.card.selday",
+                "expect": 20191104
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "选择功能",
+        "cases": [
+          {
+            "name": "CAL-s1 点 15 号选择",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cal-select#d-2-4"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cal-select#d-2-4",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cal.select.selday",
+                "expect": 20191115
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.select.selcount",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "农历钩子",
+        "cases": [
+          {
+            "name": "CAL-l1 存在",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cal-lunar"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "周数",
+        "cases": [
+          {
+            "name": "CAL-w1 存在",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cal-week"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义头部",
+        "cases": [
+          {
+            "name": "CAL-h1 下月",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cal-customize-header#next"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cal-customize-header#next",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cal.customize-header.panelmonth",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.customize-header.panelyear",
+                "expect": 2019
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [
+      "完整 locale 文案表 / 周起始可配",
+      "动画像素级",
+      "ConfigProvider 全局 calendar 默认"
+    ],
+    "skip": [
+      "component-token F6",
+      "style-class C11",
+      "_semantic 工具",
+      "农历算法（业务注入）"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "G4 日期引擎"
+    ],
+    "kitFiles": [
+      "ui/kit/calendar_props.go",
+      "ui/kit/calendar_theme.go",
+      "ui/kit/calendar_widget.go"
+    ],
+    "window": "calendar",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

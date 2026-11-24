@@ -1,0 +1,580 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// calendar_widget.go — Calendar 声明式 Widget（Flutter W1-W7）：头部
+// （年/月选择 + 月·年模式切换）+ 日面板 6×7 网格 / 年面板 12 月格。
+// 网格与周编号复用 G4 日期引擎（MonthDateEngineMatrix / WeekNumber）。
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/theme"
+)
+
+// Calendar builds one antd Calendar.
+func Calendar(props CalendarProps) Widget { return calendarWidget{props: props} }
+
+type calendarWidget struct{ props CalendarProps }
+
+func (w calendarWidget) CreateState() State { return &calendarState{props: w.props} }
+
+type calendarState struct {
+	StateBase
+	props CalendarProps
+
+	inited bool
+	value  DateEngineDate
+	hasVal bool
+	mode   CalendarMode
+	panel  DateEngineDate // 面板显示的年月（mode=month）或年（mode=year）
+
+	selectCount, changeCount, panelChangeCount int
+	lastSource                                 string
+
+	ctrl CalendarController
+	wake func()
+}
+
+func (s *calendarState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(calendarWidget); ok {
+		s.props = w.props
+	}
+}
+
+func (s *calendarState) requestWake() {
+	if s.wake != nil {
+		s.wake()
+	}
+}
+
+func (s *calendarState) ensure() {
+	if s.inited {
+		return
+	}
+	gen := DefaultDateEngineGenerateConfig()
+	today := DateEngineToday(gen)
+	if s.props.ValueSet {
+		s.value, s.hasVal = s.props.Value, true
+	} else if s.props.DefaultSet {
+		s.value, s.hasVal = s.props.DefaultValue, true
+	} else {
+		s.value, s.hasVal = today, true
+	}
+	s.mode = CalendarModeMonth
+	if s.props.ModeSet {
+		s.mode = s.props.Mode
+	}
+	s.panel = s.panelStart(s.value, s.mode)
+	s.inited = true
+}
+
+func (s *calendarState) panelStart(d DateEngineDate, mode CalendarMode) DateEngineDate {
+	gen := DefaultDateEngineGenerateConfig()
+	if mode == CalendarModeYear {
+		return gen.StartOfYear(d)
+	}
+	return gen.StartOfMonth(d)
+}
+
+// displayValue returns the date currently shown/selected (受控优先).
+func (s *calendarState) displayValue() DateEngineDate {
+	if s.props.ValueSet {
+		return s.props.Value
+	}
+	return s.value
+}
+
+func (s *calendarState) Build(ctx BuildContext) Widget {
+	s.ensure()
+	s.wake = func() { s.SetState(func() {}) }
+	s.ctrl.state = s
+	if s.props.Controller != nil {
+		s.props.Controller.state = s
+	}
+	r := ResolveCalendar(ctx.Theme(), s.props)
+
+	headerH := r.ControlH + 2*r.HeaderPadV
+	var grid Widget
+	var gridH float64
+	if s.mode == CalendarModeYear {
+		grid, gridH = s.monthPanel(ctx, r)
+	} else {
+		grid, gridH = s.datePanel(ctx, r)
+	}
+	totalH := headerH + gridH + 2*r.BodyPadV
+
+	deco := prim.DecorSpec{Bg: r.Bg, FixedW: r.Width, FixedH: totalH}
+	if !r.Fullscreen {
+		deco.Border = r.BorderColor
+		deco.BorderWidth = 1
+		deco.Radius = r.RadiusL
+	}
+	body := Padding(EdgeInsetsOnly(0, r.BodyPadV, 0, r.BodyPadV), grid)
+	return SizedBox(r.Width, totalH, DecoratedBox(deco, ColumnMin(s.header(ctx, r, headerH), body)))
+}
+
+// ---- 头部 ----
+
+func (s *calendarState) header(ctx BuildContext, r CalendarResolved, headerH float64) Widget {
+	if s.props.HeaderRender != nil {
+		cfg := CalendarHeaderConfig{
+			Value: s.displayValue(),
+			Type:  s.mode,
+			OnChange: func(d DateEngineDate) {
+				s.selectDateWithSource(d, "customize")
+			},
+			OnTypeChange: func(m CalendarMode) { s.setMode(m) },
+		}
+		return s.props.HeaderRender(cfg)
+	}
+
+	size := InputSizeMedium
+	segSize := SegmentedSize("")
+	if !r.Fullscreen {
+		size = InputSizeSmall
+		segSize = SegmentedSizeSmall
+	}
+	cur := s.displayValue()
+	loc := ResolveDateEngineLocale(s.props.LocaleName)
+	toggle := CalendarLocaleResolved(s.props)
+	yearSuffix := ""
+	if len(s.props.LocaleName) >= 2 && (s.props.LocaleName[0] == 'z' || s.props.LocaleName[0] == 'Z') {
+		yearSuffix = "年"
+	}
+
+	// 年选择范围：validRange 裁剪，否则 cur.Year±10（20 项）。
+	yStart, yEnd := cur.Year-10, cur.Year+9
+	if s.props.ValidRangeSet {
+		yStart = s.props.ValidRange[0].Year
+		yEnd = s.props.ValidRange[1].Year
+	}
+	var yOpts []SelectOption
+	for y := yStart; y <= yEnd; y++ {
+		yOpts = append(yOpts, SelectOption{Label: fmt.Sprintf("%d%s", y, yearSuffix), Value: strconv.Itoa(y)})
+	}
+	yearSel := tbAnchor(s.props.TrackID, "#year", Select(SelectProps{
+		Options: yOpts, Value: []string{strconv.Itoa(cur.Year)}, ValueSet: true,
+		Size: size, Width: r.YearSelectW, Disabled: s.props.Disabled,
+		OnChange: func(v []string) {
+			if len(v) > 0 {
+				if y, err := strconv.Atoi(v[0]); err == nil {
+					s.changeYear(y)
+				}
+			}
+		},
+	}))
+	items := []Widget{yearSel}
+
+	if s.mode == CalendarModeMonth {
+		mStart, mEnd := 1, 12
+		if s.props.ValidRangeSet {
+			if s.props.ValidRange[0].Year == cur.Year {
+				mStart = s.props.ValidRange[0].Month
+			}
+			if s.props.ValidRange[1].Year == cur.Year {
+				mEnd = s.props.ValidRange[1].Month
+			}
+		}
+		var mOpts []SelectOption
+		for m := mStart; m <= mEnd; m++ {
+			mOpts = append(mOpts, SelectOption{Label: loc.ShortMonth(m), Value: strconv.Itoa(m)})
+		}
+		monthSel := tbAnchor(s.props.TrackID, "#month", Select(SelectProps{
+			Options: mOpts, Value: []string{strconv.Itoa(cur.Month)}, ValueSet: true,
+			Size: size, Width: r.MonthSelectW, Disabled: s.props.Disabled,
+			OnChange: func(v []string) {
+				if len(v) > 0 {
+					if m, err := strconv.Atoi(v[0]); err == nil {
+						s.changeMonth(m)
+					}
+				}
+			},
+		}))
+		items = append(items, SizedBox(r.HeaderGap, 0, nil), monthSel)
+	}
+
+	seg := tbAnchor(s.props.TrackID, "#mode", Segmented(SegmentedProps{
+		Options: []SegmentedOption{
+			{Label: toggle.Month, Value: string(CalendarModeMonth)},
+			{Label: toggle.Year, Value: string(CalendarModeYear)},
+		},
+		Value: string(s.mode), ValueSet: true, Size: segSize, Disabled: s.props.Disabled,
+		OnChange: func(v SegmentedValue) {
+			if m, ok := v.(string); ok {
+				s.setMode(CalendarMode(m))
+			}
+		},
+	}))
+	items = append(items, SizedBox(r.HeaderGap, 0, nil), seg)
+
+	// 头部 justifyContent flex-end：用前置占位把控件推到右侧（近似）。
+	const segEstimate = 96.0
+	contentW := r.YearSelectW + r.HeaderGap + segEstimate
+	if s.mode == CalendarModeMonth {
+		contentW += r.HeaderGap + r.MonthSelectW
+	}
+	spacer := r.Width - contentW
+	if spacer < 0 {
+		spacer = 0
+	}
+	row := RowMin(append([]Widget{SizedBox(spacer, 0, nil)}, items...)...)
+	return SizedBox(r.Width, headerH, Padding(EdgeInsetsOnly(0, r.HeaderPadV, 0, r.HeaderPadV), row))
+}
+
+// ---- 日面板（mode=month）----
+
+func (s *calendarState) datePanel(ctx BuildContext, r CalendarResolved) (Widget, float64) {
+	gen := DefaultDateEngineGenerateConfig()
+	ws := CalendarWeekStart(s.props)
+	matrix := MonthDateEngineMatrix(gen, s.panel.Year, s.panel.Month, ws)
+	cellH := CalendarCellHeight(r)
+	weekW := 0.0
+	if s.props.ShowWeek {
+		weekW = r.WeekColW
+	}
+	cellW := (r.Width - weekW) / 7.0
+	loc := ResolveDateEngineLocale(s.props.LocaleName)
+	wh := loc.WeekHeader(ws)
+
+	var hdr []Widget
+	if s.props.ShowWeek {
+		hdr = append(hdr, SizedBox(weekW, r.WeekHeight, nil))
+	}
+	for i := 0; i < 7; i++ {
+		hdr = append(hdr, SizedBox(cellW, r.WeekHeight, Center(Text(wh[i], TextSize(r.FontSizeSM), TextColor(r.TextSecondary)))))
+	}
+	rows := []Widget{SizedBox(r.Width, r.WeekHeight, RowMin(hdr...))}
+	today := DateEngineToday(gen)
+
+	for ri := 0; ri < 6; ri++ {
+		var cells []Widget
+		if s.props.ShowWeek {
+			wk := gen.WeekNumber(matrix[ri][0], ws)
+			cells = append(cells, SizedBox(weekW, cellH, Center(Text(strconv.Itoa(wk), TextSize(r.FontSizeSM), TextColor(r.TextSecondary)))))
+		}
+		for ci := 0; ci < 7; ci++ {
+			d := matrix[ri][ci]
+			cells = append(cells, calendarDateCell{table: s, res: r, d: d, inView: d.Month == s.panel.Month && d.Year == s.panel.Year, today: today, w: cellW, h: cellH, row: ri, col: ci})
+		}
+		rows = append(rows, SizedBox(r.Width, cellH, RowMin(cells...)))
+	}
+	return ColumnMin(rows...), r.WeekHeight + 6*cellH
+}
+
+// ---- 年面板（mode=year，12 月格 3×4）----
+
+func (s *calendarState) monthPanel(ctx BuildContext, r CalendarResolved) (Widget, float64) {
+	cellW := r.Width / 3.0
+	cellH := CalendarCellHeight(r)
+	gen := DefaultDateEngineGenerateConfig()
+	today := DateEngineToday(gen)
+	loc := ResolveDateEngineLocale(s.props.LocaleName)
+	var rows []Widget
+	for ri := 0; ri < 4; ri++ {
+		var cells []Widget
+		for ci := 0; ci < 3; ci++ {
+			m := ri*3 + ci + 1
+			cells = append(cells, calendarMonthCell{table: s, res: r, year: s.panel.Year, month: m, label: loc.ShortMonth(m),
+				isToday: today.Year == s.panel.Year && today.Month == m, w: cellW, h: cellH, row: ri, col: ci})
+		}
+		rows = append(rows, SizedBox(r.Width, cellH, RowMin(cells...)))
+	}
+	return ColumnMin(rows...), 4 * cellH
+}
+
+// ---- 交互 ----
+
+func (s *calendarState) selectDateWithSource(d DateEngineDate, source string) {
+	if s.props.Disabled || s.props.Loading {
+		return
+	}
+	if CalendarIsDisabled(s.props, d) {
+		return
+	}
+	old := s.displayValue()
+	if !s.props.ValueSet {
+		s.value, s.hasVal = d, true
+	}
+	s.selectCount++
+	s.lastSource = source
+	if s.props.OnSelect != nil {
+		s.props.OnSelect(d, CalendarSelectInfo{Source: source})
+	}
+	if !old.SameDay(d) {
+		s.changeCount++
+		if s.props.OnChange != nil {
+			s.props.OnChange(d)
+		}
+	}
+	crossing := d.Year != s.panel.Year || (s.mode == CalendarModeMonth && d.Month != s.panel.Month)
+	if crossing {
+		s.panel = s.panelStart(d, s.mode)
+		s.panelChangeCount++
+		if s.props.OnPanelChange != nil {
+			s.props.OnPanelChange(d, s.mode)
+		}
+	}
+	s.requestWake()
+}
+
+func (s *calendarState) selectMonthCell(d DateEngineDate) {
+	if s.props.Disabled || s.props.Loading {
+		return
+	}
+	gen := DefaultDateEngineGenerateConfig()
+	cur := s.displayValue()
+	nd := DateEngineDate{Year: d.Year, Month: d.Month, Day: cur.Day}
+	if dim := gen.DaysInMonth(nd.Year, nd.Month); nd.Day > dim {
+		nd.Day = dim
+	}
+	if CalendarIsDisabled(s.props, nd) {
+		return
+	}
+	if !s.props.ValueSet {
+		s.value, s.hasVal = nd, true
+	}
+	s.selectCount++
+	s.lastSource = "month"
+	if s.props.OnSelect != nil {
+		s.props.OnSelect(nd, CalendarSelectInfo{Source: "month"})
+	}
+	if !cur.SameDay(nd) {
+		s.changeCount++
+		if s.props.OnChange != nil {
+			s.props.OnChange(nd)
+		}
+	}
+	s.mode = CalendarModeMonth
+	s.panel = s.panelStart(nd, CalendarModeMonth)
+	s.panelChangeCount++
+	if s.props.OnPanelChange != nil {
+		s.props.OnPanelChange(nd, CalendarModeMonth)
+	}
+	s.requestWake()
+}
+
+func (s *calendarState) changeYear(y int) {
+	gen := DefaultDateEngineGenerateConfig()
+	cur := s.displayValue()
+	d := DateEngineDate{Year: y, Month: cur.Month, Day: cur.Day}
+	if dim := gen.DaysInMonth(d.Year, d.Month); d.Day > dim {
+		d.Day = dim
+	}
+	s.selectDateWithSource(d, "year")
+}
+
+func (s *calendarState) changeMonth(m int) {
+	gen := DefaultDateEngineGenerateConfig()
+	cur := s.displayValue()
+	d := DateEngineDate{Year: cur.Year, Month: m, Day: cur.Day}
+	if dim := gen.DaysInMonth(d.Year, d.Month); d.Day > dim {
+		d.Day = dim
+	}
+	s.selectDateWithSource(d, "month")
+}
+
+func (s *calendarState) setMode(m CalendarMode) {
+	if s.props.Disabled || s.props.Loading {
+		return
+	}
+	s.mode = m
+	s.panel = s.panelStart(s.displayValue(), m)
+	s.panelChangeCount++
+	if s.props.OnPanelChange != nil {
+		s.props.OnPanelChange(s.displayValue(), m)
+	}
+	s.requestWake()
+}
+
+// Dispose clears the controller wiring（视图卸载）.
+func (s *calendarState) Dispose() { s.wake = nil }
+
+// ---- 单元格 ----
+
+type calendarDateCell struct {
+	table  *calendarState
+	res    CalendarResolved
+	d      DateEngineDate
+	inView bool
+	today  DateEngineDate
+	w, h   float64
+	row    int
+	col    int
+}
+
+func (w calendarDateCell) CreateState() State { return &calendarDateCellState{w: w} }
+
+type calendarDateCellState struct {
+	StateBase
+	w     calendarDateCell
+	hover bool
+}
+
+func (s *calendarDateCellState) DidUpdateWidget(old, next Widget) {
+	if x, ok := next.(calendarDateCell); ok {
+		s.w = x
+	}
+}
+
+func (s *calendarDateCellState) Build(ctx BuildContext) Widget {
+	w := s.w
+	t := w.table
+	r := w.res
+
+	sel := t.hasVal && t.displayValue().SameDay(w.d)
+	today := w.d.SameDay(w.today)
+	dis := CalendarIsDisabled(t.props, w.d) || t.props.Disabled || t.props.Loading
+	info := CalendarCellInfo{Type: "date", InView: w.inView, IsToday: today, Selected: sel}
+	anchor := fmt.Sprintf("#d-%d-%d", w.row, w.col)
+
+	if t.props.FullCellRender != nil {
+		cell := tbAnchor(t.props.TrackID, anchor, GestureBox(t.props.FullCellRender(w.d, info), GestureProps{Label: "cal-cell", OnTap: func() {
+			t.selectDateWithSource(w.d, "date")
+		}}))
+		return SizedBox(w.w, w.h, cell)
+	}
+
+	bg := theme.RGBA(0, 0, 0, 0)
+	if sel {
+		bg = r.ItemActiveBg
+	} else if s.hover && !dis {
+		bg = r.HoverBg
+	}
+	border := theme.RGBA(0, 0, 0, 0)
+	bw := 0.0
+	if today && !sel {
+		border = r.TodayColor
+		bw = r.LineWidth
+	}
+
+	dayColor := r.Text
+	if !w.inView {
+		dayColor = r.TextTertiary
+	}
+	if dis {
+		dayColor = r.TextDisabled
+	}
+	if sel {
+		dayColor = r.SelectedText
+	}
+
+	innerW := w.w - r.CellPadInline*2
+	contentH := 0.0
+	if r.Fullscreen {
+		contentH = r.DateContentH
+	}
+	var content Widget = SizedBox(0, 0, nil)
+	if t.props.CellRender != nil {
+		content = t.props.CellRender(w.d, info)
+	}
+	body := ColumnMin(
+		SizedBox(innerW, r.DateValueHeight, Center(Text(pad2Int(w.d.Day), TextSize(r.FontSize), TextColor(dayColor)))),
+		SizedBox(innerW, contentH, content),
+	)
+	deco := prim.DecorSpec{FixedW: w.w, FixedH: w.h, Bg: bg, Border: border, BorderWidth: bw}
+	box := SizedBox(w.w, w.h, DecoratedBox(deco,
+		Padding(EdgeInsetsOnly(r.CellPadInline, r.CellPadTop, r.CellPadInline, 0), body)))
+	return tbAnchor(t.props.TrackID, anchor, GestureBox(box, GestureProps{Label: "cal-cell",
+		OnState: func(st WidgetState) {
+			h := st.Has(StateHover)
+			if h != s.hover {
+				s.hover = h
+				s.SetState(func() {})
+			}
+		},
+		OnTap: func() { t.selectDateWithSource(w.d, "date") },
+	}))
+}
+
+type calendarMonthCell struct {
+	table   *calendarState
+	res     CalendarResolved
+	year    int
+	month   int
+	label   string
+	isToday bool
+	w, h    float64
+	row     int
+	col     int
+}
+
+func (w calendarMonthCell) CreateState() State { return &calendarMonthCellState{w: w} }
+
+type calendarMonthCellState struct {
+	StateBase
+	w     calendarMonthCell
+	hover bool
+}
+
+func (s *calendarMonthCellState) DidUpdateWidget(old, next Widget) {
+	if x, ok := next.(calendarMonthCell); ok {
+		s.w = x
+	}
+}
+
+func (s *calendarMonthCellState) Build(ctx BuildContext) Widget {
+	w := s.w
+	t := w.table
+	r := w.res
+	d := DateEngineDate{Year: w.year, Month: w.month, Day: 1}
+	cur := t.displayValue()
+	sel := t.hasVal && cur.Year == w.year && cur.Month == w.month
+	isToday := w.isToday
+	dis := t.props.Disabled || t.props.Loading
+	info := CalendarCellInfo{Type: "month", InView: true, IsToday: isToday, Selected: sel}
+	anchor := fmt.Sprintf("#m-%d-%d", w.row, w.col)
+
+	if t.props.FullCellRender != nil {
+		cell := tbAnchor(t.props.TrackID, anchor, GestureBox(t.props.FullCellRender(d, info), GestureProps{Label: "cal-month-cell", OnTap: func() {
+			t.selectMonthCell(d)
+		}}))
+		return SizedBox(w.w, w.h, cell)
+	}
+
+	bg := theme.RGBA(0, 0, 0, 0)
+	if sel {
+		bg = r.ItemActiveBg
+	} else if s.hover && !dis {
+		bg = r.HoverBg
+	}
+	border := theme.RGBA(0, 0, 0, 0)
+	bw := 0.0
+	if isToday && !sel {
+		border = r.TodayColor
+		bw = r.LineWidth
+	}
+	col := r.Text
+	if sel {
+		col = r.SelectedText
+	}
+	dec := prim.DecorSpec{FixedW: w.w, FixedH: w.h, Bg: bg, Border: border, BorderWidth: bw}
+	box := SizedBox(w.w, w.h, DecoratedBox(dec, Center(Text(w.label, TextSize(r.FontSize), TextColor(col)))))
+	return tbAnchor(t.props.TrackID, anchor, GestureBox(box, GestureProps{Label: "cal-month-cell",
+		OnState: func(st WidgetState) {
+			h := st.Has(StateHover)
+			if h != s.hover {
+				s.hover = h
+				s.SetState(func() {})
+			}
+		},
+		OnTap: func() { t.selectMonthCell(d) },
+	}))
+}
+
+func pad2Int(n int) string {
+	if n < 10 {
+		return "0" + strconv.Itoa(n)
+	}
+	return strconv.Itoa(n)
+}

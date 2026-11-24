@@ -120,12 +120,20 @@
 | 2026-11-24 | Anchor v2（第六十二个 🟩，F5 导航）：kit anchor_props/theme/render/state（锚点链接列表 + 嵌套 + 高亮 + 点击） |
 | 2026-11-24 | **手动 paint 定位根修轮**：`rendering.PaintContext.PaintChildAt` 新增（游离节点局部坐标绘制）+ `Base.SetHitTransparent`（装饰层命中透传）+ `kit.ScopeCtx.Face`（继承字体面，修「无 face 标签不出墨」）；kit 33 文件 38 处 `SetOffset+Paint` 收敛到 PaintChildAt；全窗四主题指纹基线重播 |
 | 2026-11-24 | Transfer v2（第六十七个 🟩，F5 数据）：kit transfer_props/theme/render（双栏+全选半选+搜索+虚拟列表+actions/oneWay/status/PanelRender+分页） |
+| 2026-11-24 | Calendar v2（第六十八个 🟩，F5 数据）：kit calendar_props/theme/widget（头部年·月选择+月/年切换 + 日面板 6×7 / 年面板 12 月格，复用 G4 日期引擎） |
 | 2026-11-24 | Masonry v2（第六十六个 🟩，F5 布局）：kit masonry_props/widget（最短列分配/断点列/gutter/onLayoutChange；纯 Stack 组合） |
 | 2026-11-24 | Table v2（第六十五个 🟩，F5 数据）：kit table 五件套 + **引擎双轴滚动/ScrollSticky/ScrollChain/ScrollWindow-VirtualWindow/GestureBox+DragDelta**；46 卡全量非 debug |
 | 2026-11-24 | Form v2（第六十四个 🟩，F5 录入）：kit form 六件套（数据域/校验状态机/builder 字段绑定/三段式布局/Form.List）；基座修焦点建树顺序+输入焦点生命周期+指针转发编辑内核；Input +OnFocus/OnBlur；uitest 断言 +w/h 宽高界 |
 | 2026-11-24 | **视觉显形根修 + 绝对像素守卫轮**：Align/AbsoluteBox 无界轴收缩（子尺寸/包围盒）、RenderBox.FillParent（无子装饰盒填充）、Rate 默认 CharacterIcon=star；63 窗 P-INK ×4 主题 + 2 条 kit 源码门禁 |
 | 2026-11-24 | Watermark v2（第六十三个 🟩，F5 装饰）：kit watermark 五件套（平铺数学 useClips verbatim + 印层 HitTransparent + 多行/图片印） |
 
+
+## 2026-11-24 修订（Calendar v2 新组件闭环轮——第六十八个 🟩，F5 数据）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（calendar_props/theme/widget 新） | Calendar 公开 API | +`Calendar(props)`；`CalendarProps`（Value·ValueSet/DefaultValue·DefaultSet/Mode·ModeSet/Fullscreen·FullscreenSet/ShowWeek/DisabledDate/ValidRange·ValidRangeSet/CellRender/FullCellRender/HeaderRender/Locale/LocaleName/Disabled/Loading/Width/OnChange/OnSelect/OnPanelChange/Controller/TrackID）；`CalendarMode`（month/year）；`CalendarCellInfo`（Type/InView/IsToday/Selected）；`CalendarSelectInfo`（Source）；`CalendarHeaderConfig`（Value/Type/OnChange/OnTypeChange）；`CalendarLocale`；`CalendarController`（Value/Mode/PanelYear/PanelMonth/SelectCount/ChangeCount/PanelChangeCount/LastSource/SelectedDay）；`DefaultCalendarProps`/`CalendarFullscreen`/`CalendarLocaleResolved`/`CalendarWeekStart`/`CalendarIsDisabled`/`ResolveCalendar`/`CalendarCellHeight` |
+| kit 示例 | `examples/kit/calendar`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第六十八个 🟩；8 官方展示卡（component-token F6/style-class C11/_semantic 工具）；api 17 逐名；P-INK 四主题 |
 
 ## 2026-11-24 修订（Transfer v2 新组件闭环轮——第六十七个 🟩，F5 数据）
 
