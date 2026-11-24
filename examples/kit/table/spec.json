@@ -1,0 +1,6387 @@
+{
+  "specVersion": 2,
+  "component": "table",
+  "behaviorPrefix": "TABLE",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/table/index.zh-CN.md#api",
+      "style": "components/table/style/index.ts",
+      "demos": [
+        "_semantic",
+        "ajax",
+        "auto-height",
+        "basic",
+        "bordered",
+        "colspan-rowspan",
+        "column-defaults",
+        "component-token",
+        "custom-empty",
+        "custom-filter-panel",
+        "drag-column-sorting",
+        "drag-sorting",
+        "drag-sorting-handler",
+        "dynamic-settings",
+        "edit-cell",
+        "edit-row",
+        "ellipsis",
+        "ellipsis-custom-tooltip",
+        "expand",
+        "expand-sticky",
+        "filter-in-tree",
+        "filter-search",
+        "fixed-columns",
+        "fixed-columns-header",
+        "fixed-gapped-columns",
+        "fixed-header",
+        "grouping-columns",
+        "head",
+        "hidden-columns",
+        "jsx",
+        "measure-row-render",
+        "multiple-sorter",
+        "narrow",
+        "nest-table-border-debug",
+        "nested-table",
+        "nested-table-in-tabs-debug",
+        "order-column",
+        "pagination",
+        "reset-filter",
+        "responsive",
+        "row-selection",
+        "row-selection-and-operation",
+        "row-selection-custom",
+        "row-selection-custom-debug",
+        "row-selection-debug",
+        "selections-debug",
+        "size",
+        "sticky",
+        "style-class",
+        "summary",
+        "tree-data",
+        "tree-table-ellipsis",
+        "tree-table-preserveSelectedRowKeys",
+        "virtual-list"
+      ],
+      "semantic": "",
+      "tests": "components/table/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "false",
+      "table": "Table",
+      "parent": "table",
+      "desc": "是否展示外边框和列边框",
+      "kit": "Props.Bordered"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "column",
+      "type": "Partial<[ColumnType](#column)>",
+      "default": "-",
+      "since": "6.4.0",
+      "table": "Table",
+      "parent": "table",
+      "desc": "统一列配置，仅在单列未声明同名属性时生效",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "columns",
+      "type": "[ColumnsType](#column)\\[]",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格列的配置描述，具体项见下表",
+      "kit": "Props.Columns"
+    },
+    {
+      "name": "components",
+      "type": "[TableComponents](https://github.com/react-component/table/blob/75ee0064e54a4b3215694505870c9d6c817e9e4a/src/interface.ts#L129)",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "覆盖默认的 table 元素",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "dataSource",
+      "type": "object\\[]",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "数据数组",
+      "kit": "Props.Rows"
+    },
+    {
+      "name": "expandable",
+      "type": "[expandable](#expandable)",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "配置展开属性",
+      "kit": "Props.Expandable"
+    },
+    {
+      "name": "footer",
+      "type": "function(currentPageData)",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格尾部",
+      "kit": "Props.Footer"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "(triggerNode) => HTMLElement",
+      "default": "() => TableHtmlElement",
+      "table": "Table",
+      "parent": "table",
+      "desc": "设置表格内各类浮层的渲染节点，如筛选菜单",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "loading",
+      "type": "boolean | [Spin Props](/components/spin-cn#api)",
+      "default": "false",
+      "table": "Table",
+      "parent": "table",
+      "desc": "页面是否加载中",
+      "kit": "Props.Loading"
+    },
+    {
+      "name": "locale",
+      "type": "object",
+      "default": "[默认值](https://github.com/ant-design/ant-design/blob/6dae4a7e18ad1ba193aedd5ab6867e1d823e2aa4/components/locale/zh_CN.tsx#L20-L37)",
+      "table": "Table",
+      "parent": "table",
+      "desc": "默认文案设置，目前包括排序、过滤、空数据文案",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "pagination",
+      "type": "object | `false`",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "分页器，参考[配置项](#pagination)或 [pagination](/components/pagination-cn) 文档，设为 false 时不展示和进行分页",
+      "kit": "Props.Pagination"
+    },
+    {
+      "name": "rowClassName",
+      "type": "function(record, index): string",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格行的类名",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "rowKey",
+      "type": "string | function(record): string",
+      "default": "`key`",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格行 key 的取值，可以是字符串或一个函数",
+      "kit": "Props.RowKey"
+    },
+    {
+      "name": "rowSelection",
+      "type": "object",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格行是否可选择，[配置项](#rowselection)",
+      "kit": "Props.RowSelection"
+    },
+    {
+      "name": "rowHoverable",
+      "type": "boolean",
+      "default": "true",
+      "since": "5.16.0",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格行是否开启 hover 交互",
+      "kit": "Props.RowHoverable"
+    },
+    {
+      "name": "scroll",
+      "type": "object",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格是否可滚动，也可以指定滚动区域的宽、高，[配置项](#scroll)",
+      "kit": "Props.Scroll"
+    },
+    {
+      "name": "showHeader",
+      "type": "boolean",
+      "default": "true",
+      "table": "Table",
+      "parent": "table",
+      "desc": "是否显示表头",
+      "kit": "Props.ShowHeader"
+    },
+    {
+      "name": "showSorterTooltip",
+      "type": "boolean | [Tooltip props](/components/tooltip-cn) & `{target?: 'full-header' | 'sorter-icon' }`",
+      "default": "{ target: 'full-header' }",
+      "since": "5.16.0",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表头是否显示下一次排序的 tooltip 提示。当参数类型为对象时，将被设置为 Tooltip 的属性",
+      "kit": "diff:DIFF-008"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "`large`",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格大小",
+      "kit": "Props.Size"
+    },
+    {
+      "name": "sortDirections",
+      "type": "Array",
+      "default": "\\[`ascend`, `descend`]",
+      "table": "Table",
+      "parent": "table",
+      "desc": "支持的排序方式，取值为 `ascend` `descend`",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "sticky",
+      "type": "boolean | `{offsetHeader?: number, offsetScroll?: number, getContainer?: () => HTMLElement}`",
+      "default": "-",
+      "since": "4.6.0 (getContainer: 4.7.0)",
+      "table": "Table",
+      "parent": "table",
+      "desc": "设置粘性头部和滚动条",
+      "kit": "Props.Sticky"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "summary",
+      "type": "(currentData) => ReactNode",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "总结栏",
+      "kit": "Props.Summary"
+    },
+    {
+      "name": "tableLayout",
+      "type": "- | `auto` | `fixed`",
+      "default": "无<hr />固定表头/列或使用了 `column.ellipsis` 时，默认值为 `fixed`",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格元素的 [table-layout](https://developer.mozilla.org/zh-CN/docs/Web/CSS/table-layout) 属性，设为 `fixed` 表示内容不会影响列的布局",
+      "kit": "diff:DIFF-010"
+    },
+    {
+      "name": "title",
+      "type": "function(currentPageData)",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格标题",
+      "kit": "Props.Title"
+    },
+    {
+      "name": "virtual",
+      "type": "boolean",
+      "default": "-",
+      "since": "5.9.0",
+      "table": "Table",
+      "parent": "table",
+      "desc": "支持虚拟列表",
+      "kit": "Props.Scroll.Virtual"
+    },
+    {
+      "name": "onChange",
+      "type": "function(pagination, filters, sorter, extra: { currentDataSource: \\[], action: `paginate` | `sort` | `filter` })",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "分页、排序、筛选变化时触发",
+      "kit": "Props.OnChange"
+    },
+    {
+      "name": "onHeaderRow",
+      "type": "function(columns, index)",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "设置头部行属性",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onRow",
+      "type": "function(record, index)",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "设置行属性",
+      "kit": "Props.OnRow"
+    },
+    {
+      "name": "onScroll",
+      "type": "function(event)",
+      "default": "-",
+      "since": "5.16.0",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表单内容滚动时触发（虚拟滚动下只有垂直滚动会触发事件）",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "nativeElement",
+      "type": "HTMLDivElement",
+      "since": "5.11.0",
+      "table": "Table ref",
+      "parent": "table ref",
+      "desc": "最外层 div 元素",
+      "kit": "diff:DIFF-009"
+    },
+    {
+      "name": "scrollTo",
+      "type": "(config: { index?: number, key?: React.Key, top?: number, offset?: number, align?: 'start' | 'center' | 'end' | 'nearest' }) => void",
+      "since": "5.11.0",
+      "table": "Table ref",
+      "parent": "table ref",
+      "desc": "滚动到目标位置（设置 `key` 时为 Record 对应的 `rowKey`）。当指定 `offset` 时，表格会滚动至目标行顶部对齐并应用指定的偏移量。`offset` 对 `top` 无效。可选 `align` 参数控制对齐方式：`start` 顶部对齐、`center` 中间对齐、`end` 底部对齐、`nearest` 智能对齐（默认）。虚拟滚动模式下不支持 `center` 对齐",
+      "kit": "diff:DIFF-009"
+    },
+    {
+      "name": "align",
+      "type": "`left` | `right` | `center`",
+      "default": "`left`",
+      "table": "Column",
+      "parent": "column",
+      "desc": "设置列的对齐方式",
+      "kit": "TableColumn.Align"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "列样式类名",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "colSpan",
+      "type": "number",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "表头列合并，设置为 0 时，不渲染",
+      "kit": "TableColumn.ColSpan"
+    },
+    {
+      "name": "dataIndex",
+      "type": "string | string\\[]",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "列数据在数据项中对应的路径，支持通过数组查询嵌套路径",
+      "kit": "TableColumn.DataIndex"
+    },
+    {
+      "name": "defaultFilteredValue",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "默认筛选值",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "filterResetToDefaultFilteredValue",
+      "type": "boolean",
+      "default": "false",
+      "table": "Column",
+      "parent": "column",
+      "desc": "点击重置按钮的时候，是否恢复默认筛选值",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "defaultSortOrder",
+      "type": "`ascend` | `descend`",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "默认排序顺序",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "ellipsis",
+      "type": "boolean | { showTitle?: boolean }",
+      "default": "false",
+      "since": "showTitle: 4.3.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "超过宽度将自动省略，暂不支持和排序筛选一起使用。<br />设置为 `true` 或 `{ showTitle?: boolean }` 时，表格布局将变成 `tableLayout=\"fixed\"`。",
+      "kit": "TableColumn.Ellipsis"
+    },
+    {
+      "name": "filterDropdown",
+      "type": "ReactNode | (props: [FilterDropdownProps](https://github.com/ant-design/ant-design/blob/ecc54dda839619e921c0ace530408871f0281c2a/components/table/interface.tsx#L79)) => ReactNode",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "可以自定义筛选菜单，此函数只负责渲染图层，需要自行编写各种交互",
+      "kit": "TableColumn.FilterDropdown"
+    },
+    {
+      "name": "filtered",
+      "type": "boolean",
+      "default": "false",
+      "table": "Column",
+      "parent": "column",
+      "desc": "标识数据是否经过过滤，筛选图标会高亮",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "filteredValue",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "筛选的受控属性，外界可用此控制列的筛选状态，值为已筛选的 value 数组",
+      "kit": "TableColumn.FilteredValue"
+    },
+    {
+      "name": "filterIcon",
+      "type": "ReactNode | (filtered: boolean) => ReactNode",
+      "default": "false",
+      "table": "Column",
+      "parent": "column",
+      "desc": "自定义 filter 图标。",
+      "kit": "TableColumn.FilterIcon"
+    },
+    {
+      "name": "filterOnClose",
+      "type": "boolean",
+      "default": "true",
+      "since": "5.15.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "是否在筛选菜单关闭时触发筛选",
+      "kit": "diff:DIFF-008"
+    },
+    {
+      "name": "filterMultiple",
+      "type": "boolean",
+      "default": "true",
+      "table": "Column",
+      "parent": "column",
+      "desc": "是否多选",
+      "kit": "TableColumn.FilterMultiple"
+    },
+    {
+      "name": "filterMode",
+      "type": "'menu' | 'tree'",
+      "default": "'menu'",
+      "since": "4.17.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "指定筛选菜单的用户界面",
+      "kit": "diff:DIFF-008"
+    },
+    {
+      "name": "filterSearch",
+      "type": "boolean | function(input, record):boolean",
+      "default": "false",
+      "since": "boolean:4.17.0 function:4.19.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "筛选菜单项是否可搜索",
+      "kit": "diff:DIFF-008"
+    },
+    {
+      "name": "filters",
+      "type": "object\\[]",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "表头的筛选菜单项",
+      "kit": "TableColumn.Filters"
+    },
+    {
+      "name": "filterDropdownProps",
+      "type": "[DropdownProps](/components/dropdown#api)",
+      "default": "-",
+      "since": "5.22.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "自定义下拉属性，在 `<5.22.0` 之前可用 `filterDropdownOpen` 和 `onFilterDropdownOpenChange`",
+      "kit": "diff:DIFF-008"
+    },
+    {
+      "name": "fixed",
+      "type": "boolean | string",
+      "default": "false",
+      "table": "Column",
+      "parent": "column",
+      "desc": "（IE 下无效）列是否固定，可选 `true` (等效于 `'start'`) `'start'` `'end'`",
+      "kit": "TableColumn.Fixed"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "React 需要的 key，如果已经设置了唯一的 `dataIndex`，可以忽略这个属性",
+      "kit": "TableColumn.Key"
+    },
+    {
+      "name": "render",
+      "type": "(value: V, record: T, index: number): ReactNode",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "生成复杂数据的渲染函数，参数分别为当前单元格的值，当前行数据，行索引",
+      "kit": "TableColumn.Render"
+    },
+    {
+      "name": "responsive",
+      "type": "[Breakpoint](https://github.com/ant-design/ant-design/blob/015109b42b85c63146371b4e32b883cf97b088e8/components/_util/responsiveObserve.ts#L1)\\[]",
+      "default": "-",
+      "since": "4.2.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "响应式 breakpoint 配置列表。未设置则始终可见。",
+      "kit": "TableColumn.Responsive"
+    },
+    {
+      "name": "rowScope",
+      "type": "`row` | `rowgroup`",
+      "default": "-",
+      "since": "5.1.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "设置列范围",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "shouldCellUpdate",
+      "type": "(record, prevRecord) => boolean",
+      "default": "-",
+      "since": "4.3.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "自定义单元格渲染时机",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "showSorterTooltip",
+      "type": "boolean | [Tooltip props](/components/tooltip-cn/#api) & `{target?: 'full-header' | 'sorter-icon' }`",
+      "default": "{ target: 'full-header' }",
+      "since": "5.16.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "表头显示下一次排序的 tooltip 提示, 覆盖 table 中 `showSorterTooltip`",
+      "kit": "diff:DIFF-008"
+    },
+    {
+      "name": "sortDirections",
+      "type": "Array",
+      "default": "\\[`ascend`, `descend`]",
+      "table": "Column",
+      "parent": "column",
+      "desc": "支持的排序方式，覆盖 `Table` 中 `sortDirections`， 取值为 `ascend` `descend`",
+      "kit": "TableColumn.SortDirections"
+    },
+    {
+      "name": "sorter",
+      "type": "function | boolean | { compare: function, multiple: number }",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "排序函数，本地排序使用一个函数(参考 [Array.sort](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) 的 compareFunction)。需要服务端排序可设为 `true`（单列排序） 或 `{ multiple: number }`（多列排序）",
+      "kit": "TableColumn.Sorter"
+    },
+    {
+      "name": "sortOrder",
+      "type": "`ascend` | `descend` | null",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "排序的受控属性，外界可用此控制列的排序，可设置为 `ascend` `descend` `null`",
+      "kit": "TableColumn.SortOrder"
+    },
+    {
+      "name": "sortIcon",
+      "type": "(props: { sortOrder }) => ReactNode",
+      "default": "-",
+      "since": "5.6.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "自定义 sort 图标",
+      "kit": "TableColumn.SortIcon"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode | ({ sortColumns, filters }) => ReactNode",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "列头显示文字（函数用法 `3.10.0` 后支持）",
+      "kit": "TableColumn.Title"
+    },
+    {
+      "name": "width",
+      "type": "string | number",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "列宽度（[指定了也不生效？](https://github.com/ant-design/ant-design/issues/13825#issuecomment-449889241)）",
+      "kit": "TableColumn.Width"
+    },
+    {
+      "name": "minWidth",
+      "type": "number",
+      "default": "-",
+      "since": "5.21.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "最小列宽度，只在 `tableLayout=\"auto\"` 时有效",
+      "kit": "TableColumn.MinWidth"
+    },
+    {
+      "name": "hidden",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.13.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "隐藏列",
+      "kit": "TableColumn.Hidden"
+    },
+    {
+      "name": "onCell",
+      "type": "function(record, rowIndex)",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "设置单元格属性",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "onFilter",
+      "type": "function",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "本地模式下，确定筛选的运行函数",
+      "kit": "TableColumn.OnFilter"
+    },
+    {
+      "name": "onHeaderCell",
+      "type": "function(column)",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "设置头部单元格属性",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "ColumnGroup",
+      "parent": "columngroup",
+      "desc": "列头显示文字",
+      "kit": "TableColumn.Children"
+    },
+    {
+      "name": "placement",
+      "type": "Array",
+      "default": "\\[`bottomEnd`]",
+      "table": "pagination",
+      "parent": "pagination",
+      "desc": "指定分页显示的位置， 取值为`topStart` | `topCenter` | `topEnd` |`bottomStart` | `bottomCenter` | `bottomEnd`| `none`",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "position",
+      "type": "Array",
+      "default": "\\[`bottomRight`]",
+      "deprecated": true,
+      "table": "pagination",
+      "parent": "pagination",
+      "desc": "指定分页显示的位置， 取值为`topLeft` | `topCenter` | `topRight` |`bottomLeft` | `bottomCenter` | `bottomRight` | `none`，请使用 `placement` 替换",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "childrenColumnName",
+      "type": "string",
+      "default": "children",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "指定树形结构的列名",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "columnTitle",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "4.23.0",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "自定义展开列表头",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "columnWidth",
+      "type": "string | number",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "自定义展开列宽度",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "defaultExpandAllRows",
+      "type": "boolean",
+      "default": "false",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "初始时，是否展开所有行",
+      "kit": "TableExpandable.DefaultExpandAllRows"
+    },
+    {
+      "name": "defaultExpandedRowKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "默认展开的行",
+      "kit": "TableExpandable.DefaultExpandedRowKeys"
+    },
+    {
+      "name": "expandedRowClassName",
+      "type": "string | (record, index, indent) => string",
+      "default": "-",
+      "since": "string: 5.22.0",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "展开行的 className",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "expandedRowKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "展开的行，控制属性",
+      "kit": "TableExpandable.ExpandedRowKeys"
+    },
+    {
+      "name": "expandedRowRender",
+      "type": "function(record, index, indent, expanded): ReactNode",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "额外的展开行",
+      "kit": "TableExpandable.ExpandedRowRender"
+    },
+    {
+      "name": "expandIcon",
+      "type": "function(props): ReactNode",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "自定义展开图标，参考[示例](https://codesandbox.io/s/fervent-bird-nuzpr)",
+      "kit": "TableExpandable.ExpandIcon"
+    },
+    {
+      "name": "expandRowByClick",
+      "type": "boolean",
+      "default": "false",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "通过点击行来展开子行",
+      "kit": "TableExpandable.ExpandedRowByClick"
+    },
+    {
+      "name": "fixed",
+      "type": "boolean | string",
+      "default": "false",
+      "since": "4.16.0",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "控制展开图标是否固定，可选 `true` `'left'` `'right'`",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "indentSize",
+      "type": "number",
+      "default": "15",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "展示树形数据时，每层缩进的宽度，以 px 为单位",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "rowExpandable",
+      "type": "(record) => boolean",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "设置是否允许行展开（`dataSource` 若存在 `children` 字段将不生效）",
+      "kit": "TableExpandable.RowExpandable"
+    },
+    {
+      "name": "showExpandColumn",
+      "type": "boolean",
+      "default": "true",
+      "since": "4.18.0",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "是否显示展开图标列",
+      "kit": "TableExpandable.ShowExpandColumn"
+    },
+    {
+      "name": "onExpand",
+      "type": "function(expanded, record)",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "点击展开图标时触发",
+      "kit": "TableExpandable.OnExpand"
+    },
+    {
+      "name": "onExpandedRowsChange",
+      "type": "function(expandedRows)",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "展开的行变化时触发",
+      "kit": "TableExpandable.OnExpandedRowsChange"
+    },
+    {
+      "name": "expandedRowOffset",
+      "type": "number",
+      "default": "-",
+      "since": "5.26.0",
+      "deprecated": true,
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "废弃：展开行的偏移列数，设置后会强制将其前面的列设为固定列。请改用 `Table.EXPAND_COLUMN` 并通过列顺序控制位置",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "align",
+      "type": "`left` | `right` | `center`",
+      "default": "`left`",
+      "since": "5.25.0",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "设置选择列的对齐方式",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "checkStrictly",
+      "type": "boolean",
+      "default": "true",
+      "since": "4.4.0",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "checkable 状态下节点选择完全受控（父子数据选中状态不再关联）",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "columnTitle",
+      "type": "ReactNode | (originalNode: ReactNode) => ReactNode",
+      "default": "-",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "自定义列表选择框标题",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "columnWidth",
+      "type": "string | number",
+      "default": "`32px`",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "自定义列表选择框宽度",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "fixed",
+      "type": "boolean",
+      "default": "-",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "把选择框列固定在左边",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "getCheckboxProps",
+      "type": "function(record)",
+      "default": "-",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "选择框的默认属性配置",
+      "kit": "TableRowSelection.GetCheckboxProps"
+    },
+    {
+      "name": "getTitleCheckboxProps",
+      "type": "function()",
+      "default": "-",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "标题选择框的默认属性配置",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "hideSelectAll",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.3.0",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "隐藏全选勾选框与自定义选择项",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "preserveSelectedRowKeys",
+      "type": "boolean",
+      "default": "-",
+      "since": "4.4.0",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "当数据被删除时仍然保留选项的 `key`",
+      "kit": "TableRowSelection.PreserveSelectedRowKeys"
+    },
+    {
+      "name": "renderCell",
+      "type": "(checked: boolean, record: T, index: number, originNode: ReactNode): ReactNode",
+      "default": "-",
+      "since": "4.1.0",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "渲染勾选框，用法与 Column 的 `render` 相同",
+      "kit": "TableRowSelection.RenderCell"
+    },
+    {
+      "name": "selectedRowKeys",
+      "type": "string\\[] | number\\[]",
+      "default": "\\[]",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "指定选中项的 key 数组，需要和 onChange 进行配合",
+      "kit": "TableRowSelection.SelectedRowKeys"
+    },
+    {
+      "name": "defaultSelectedRowKeys",
+      "type": "string\\[] | number\\[]",
+      "default": "\\[]",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "默认选中项的 key 数组",
+      "kit": "TableRowSelection.DefaultSelectedRowKeys"
+    },
+    {
+      "name": "selections",
+      "type": "object\\[] | boolean",
+      "default": "true",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "自定义选择项 [配置项](#selection), 设为 `true` 时使用默认选择项",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "type",
+      "type": "`checkbox` | `radio`",
+      "default": "`checkbox`",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "多选/单选",
+      "kit": "TableRowSelection.Type"
+    },
+    {
+      "name": "onCell",
+      "type": "function(record, rowIndex)",
+      "default": "-",
+      "since": "5.5.0",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "设置单元格属性，用法与 Column 的 `onCell` 相同",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "onChange",
+      "type": "function(selectedRowKeys, selectedRows, info: { type })",
+      "default": "-",
+      "since": "`info.type`: 4.21.0",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "选中项发生变化时的回调",
+      "kit": "TableRowSelection.OnChange"
+    },
+    {
+      "name": "onSelect",
+      "type": "function(record, selected, selectedRows, nativeEvent)",
+      "default": "-",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "用户手动选择/取消选择某行的回调",
+      "kit": "TableRowSelection.OnSelect"
+    },
+    {
+      "name": "scrollToFirstRowOnChange",
+      "type": "boolean",
+      "default": "-",
+      "table": "scroll",
+      "parent": "scroll",
+      "desc": "当分页、排序、筛选变化后是否滚动到表格顶部",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "x",
+      "type": "string | number | true",
+      "default": "-",
+      "table": "scroll",
+      "parent": "scroll",
+      "desc": "设置横向滚动，也可用于指定滚动区域的宽，可以设置为像素值，百分比，`true` 和 ['max-content'](https://developer.mozilla.org/zh-CN/docs/Web/CSS/width#max-content)",
+      "kit": "TableScroll.X"
+    },
+    {
+      "name": "y",
+      "type": "string | number",
+      "default": "-",
+      "table": "scroll",
+      "parent": "scroll",
+      "desc": "设置纵向滚动，也可用于指定滚动区域的高，可以设置为像素值",
+      "kit": "TableScroll.Y"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "table": "selection",
+      "parent": "selection",
+      "desc": "React 需要的 key，建议设置",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "text",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "selection",
+      "parent": "selection",
+      "desc": "选择项显示的文字",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "onSelect",
+      "type": "function(changeableRowKeys)",
+      "default": "-",
+      "table": "selection",
+      "parent": "selection",
+      "desc": "选择项点击回调",
+      "kit": "diff:DIFF-006"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "table",
+    "header"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "ajax",
+      "file": "demo/ajax.tsx",
+      "has_md": true
+    },
+    {
+      "id": "auto-height",
+      "file": "demo/auto-height.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "bordered",
+      "file": "demo/bordered.tsx",
+      "has_md": true
+    },
+    {
+      "id": "colspan-rowspan",
+      "file": "demo/colspan-rowspan.tsx",
+      "has_md": true
+    },
+    {
+      "id": "column-defaults",
+      "file": "demo/column-defaults.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-empty",
+      "file": "demo/custom-empty.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-filter-panel",
+      "file": "demo/custom-filter-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "drag-column-sorting",
+      "file": "demo/drag-column-sorting.tsx",
+      "has_md": true
+    },
+    {
+      "id": "drag-sorting",
+      "file": "demo/drag-sorting.tsx",
+      "has_md": true
+    },
+    {
+      "id": "drag-sorting-handler",
+      "file": "demo/drag-sorting-handler.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic-settings",
+      "file": "demo/dynamic-settings.tsx",
+      "has_md": true
+    },
+    {
+      "id": "edit-cell",
+      "file": "demo/edit-cell.tsx",
+      "has_md": true
+    },
+    {
+      "id": "edit-row",
+      "file": "demo/edit-row.tsx",
+      "has_md": true
+    },
+    {
+      "id": "ellipsis",
+      "file": "demo/ellipsis.tsx",
+      "has_md": true
+    },
+    {
+      "id": "ellipsis-custom-tooltip",
+      "file": "demo/ellipsis-custom-tooltip.tsx",
+      "has_md": true
+    },
+    {
+      "id": "expand",
+      "file": "demo/expand.tsx",
+      "has_md": true
+    },
+    {
+      "id": "expand-sticky",
+      "file": "demo/expand-sticky.tsx",
+      "has_md": true
+    },
+    {
+      "id": "filter-in-tree",
+      "file": "demo/filter-in-tree.tsx",
+      "has_md": true
+    },
+    {
+      "id": "filter-search",
+      "file": "demo/filter-search.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fixed-columns",
+      "file": "demo/fixed-columns.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fixed-columns-header",
+      "file": "demo/fixed-columns-header.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fixed-gapped-columns",
+      "file": "demo/fixed-gapped-columns.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fixed-header",
+      "file": "demo/fixed-header.tsx",
+      "has_md": true
+    },
+    {
+      "id": "grouping-columns",
+      "file": "demo/grouping-columns.tsx",
+      "has_md": true
+    },
+    {
+      "id": "head",
+      "file": "demo/head.tsx",
+      "has_md": true
+    },
+    {
+      "id": "hidden-columns",
+      "file": "demo/hidden-columns.tsx",
+      "has_md": true
+    },
+    {
+      "id": "jsx",
+      "file": "demo/jsx.tsx",
+      "has_md": true
+    },
+    {
+      "id": "measure-row-render",
+      "file": "demo/measure-row-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "multiple-sorter",
+      "file": "demo/multiple-sorter.tsx",
+      "has_md": true
+    },
+    {
+      "id": "narrow",
+      "file": "demo/narrow.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nest-table-border-debug",
+      "file": "demo/nest-table-border-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "nested-table",
+      "file": "demo/nested-table.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nested-table-in-tabs-debug",
+      "file": "demo/nested-table-in-tabs-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "order-column",
+      "file": "demo/order-column.tsx",
+      "has_md": true
+    },
+    {
+      "id": "pagination",
+      "file": "demo/pagination.tsx",
+      "has_md": true
+    },
+    {
+      "id": "reset-filter",
+      "file": "demo/reset-filter.tsx",
+      "has_md": true
+    },
+    {
+      "id": "responsive",
+      "file": "demo/responsive.tsx",
+      "has_md": true
+    },
+    {
+      "id": "row-selection",
+      "file": "demo/row-selection.tsx",
+      "has_md": true
+    },
+    {
+      "id": "row-selection-and-operation",
+      "file": "demo/row-selection-and-operation.tsx",
+      "has_md": true
+    },
+    {
+      "id": "row-selection-custom",
+      "file": "demo/row-selection-custom.tsx",
+      "has_md": true
+    },
+    {
+      "id": "row-selection-custom-debug",
+      "file": "demo/row-selection-custom-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "row-selection-debug",
+      "file": "demo/row-selection-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "selections-debug",
+      "file": "demo/selections-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "sticky",
+      "file": "demo/sticky.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "summary",
+      "file": "demo/summary.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tree-data",
+      "file": "demo/tree-data.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tree-table-ellipsis",
+      "file": "demo/tree-table-ellipsis.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tree-table-preserveSelectedRowKeys",
+      "file": "demo/tree-table-preserveSelectedRowKeys.tsx",
+      "has_md": true
+    },
+    {
+      "id": "virtual-list",
+      "file": "demo/virtual-list.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": ".ant-table-wrapper .ant-table-cell-ellipsis",
+      "file": "ellipsis.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "wordBreak",
+          "value": "'keep-all'"
+        }
+      ],
+      "includes": [
+        "textEllipsis"
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-cell-ellipsis \n          &.ant-table-cell-fix-start-shadow,\n          &.ant-table-cell-fix-end-shadow\n        ",
+      "file": "ellipsis.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "overflow",
+          "value": "'visible'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-cell-ellipsis \n          &.ant-table-cell-fix-start-shadow,\n          &.ant-table-cell-fix-end-shadow\n         .ant-table-cell-content",
+      "file": "ellipsis.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'block'"
+        }
+      ],
+      "includes": [
+        "textEllipsis"
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-cell-ellipsis .ant-table-column-title",
+      "file": "ellipsis.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "wordBreak",
+          "value": "'keep-all'"
+        }
+      ],
+      "includes": [
+        "textEllipsis"
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-tbody > tr.ant-table-placeholder",
+      "file": "empty.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-tbody > tr.ant-table-placeholder:hover > td",
+      "file": "empty.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "token.colorBgContainer"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-tbody > tr.ant-table-placeholder:hover > th",
+      "file": "empty.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "token.colorBgContainer"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-expand-icon-col",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "tableExpandColumnWidth"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-expanded-row-fixed",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "margin",
+          "value": "`${unit(calc(tablePaddingVertical).mul(-1).equal())} ${unit(\n          calc(tablePaddingHorizontal).mul(-1).equal(),\n        )}`"
+        },
+        {
+          "key": "padding",
+          "value": "`${unit(tablePaddingVertical)} ${unit(tablePaddingHorizontal)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-expand-icon",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "float",
+          "value": "'left'"
+        },
+        {
+          "key": "width",
+          "value": "expandIconSize"
+        },
+        {
+          "key": "height",
+          "value": "expandIconSize"
+        },
+        {
+          "key": "color",
+          "value": "'inherit'"
+        },
+        {
+          "key": "lineHeight",
+          "value": "unit(expandIconSize)"
+        },
+        {
+          "key": "background",
+          "value": "tableExpandIconBg"
+        },
+        {
+          "key": "border",
+          "value": "tableBorder"
+        },
+        {
+          "key": "borderRadius",
+          "value": ""
+        },
+        {
+          "key": "transform",
+          "value": "`scale(${expandIconScale})`"
+        }
+      ],
+      "includes": [
+        "operationUnit(token)"
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-expand-icon-cell",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-expand-icon-cell .ant-table-row-expand-icon",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "float",
+          "value": "'none'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'sub'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-expand-icon-collapsed::after",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'rotate(0deg)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-expand-icon-collapsed::before",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'rotate(-180deg)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-expand-icon-spaced::after",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        },
+        {
+          "key": "content",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-expand-icon-spaced::before",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        },
+        {
+          "key": "content",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-expand-icon::after",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "background",
+          "value": "'currentcolor'"
+        },
+        {
+          "key": "transition",
+          "value": "`transform ${motionDurationSlow} ease-out`"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        },
+        {
+          "key": "top",
+          "value": "expandIconLineOffset"
+        },
+        {
+          "key": "bottom",
+          "value": "expandIconLineOffset"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "expandIconHalfInner"
+        },
+        {
+          "key": "width",
+          "value": "lineWidth"
+        },
+        {
+          "key": "transform",
+          "value": "'rotate(90deg)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-expand-icon::before",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "background",
+          "value": "'currentcolor'"
+        },
+        {
+          "key": "transition",
+          "value": "`transform ${motionDurationSlow} ease-out`"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        },
+        {
+          "key": "top",
+          "value": "expandIconHalfInner"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "expandIconLineOffset"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "expandIconLineOffset"
+        },
+        {
+          "key": "height",
+          "value": "lineWidth"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-expand-icon:active",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "'currentcolor'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-expand-icon:focus",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "'currentcolor'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-expand-icon:hover",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderColor",
+          "value": "'currentcolor'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-indent",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "1"
+        },
+        {
+          "key": "float",
+          "value": "'left'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-indent + .ant-table-row-expand-icon",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginTop",
+          "value": "expandIconMarginTop"
+        },
+        {
+          "key": "marginInlineEnd",
+          "value": "paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper tr.ant-table-expanded-row .ant-table-descriptions-view",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper tr.ant-table-expanded-row .ant-table-descriptions-view table",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'auto'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper tr.ant-table-expanded-row > td",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "tableExpandedRowBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper tr.ant-table-expanded-row > th",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "tableExpandedRowBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper tr.ant-table-expanded-row:hover > td",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "tableExpandedRowBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper tr.ant-table-expanded-row:hover > th",
+      "file": "expand.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "tableExpandedRowBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-row-expand-icon-spaced",
+      "file": "expand.ts",
+      "line": 6,
+      "css": [
+        {
+          "key": "background",
+          "value": "'transparent'"
+        },
+        {
+          "key": "border",
+          "value": "0"
+        },
+        {
+          "key": "visibility",
+          "value": "'hidden'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minWidth",
+          "value": "tableFilterDropdownWidth"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "tableFilterDropdownBg"
+        },
+        {
+          "key": "borderRadius",
+          "value": ""
+        },
+        {
+          "key": "boxShadow",
+          "value": "boxShadowSecondary"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)"
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-dropdown-menu:empty::after",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'block'"
+        },
+        {
+          "key": "padding",
+          "value": "`${unit(paddingXS)} 0`"
+        },
+        {
+          "key": "color",
+          "value": "colorTextDisabled"
+        },
+        {
+          "key": "fontSize",
+          "value": "fontSizeSM"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "content",
+          "value": "'\"Not Found\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-btns",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'space-between'"
+        },
+        {
+          "key": "padding",
+          "value": "`${unit(calc(paddingXS).sub(lineWidth).equal())} ${unit(paddingXS)}`"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "borderTop",
+          "value": "tableBorder"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-checkall",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "marginBottom",
+          "value": "paddingXXS"
+        },
+        {
+          "key": "marginInlineStart",
+          "value": "paddingXXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-search",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "paddingXS"
+        },
+        {
+          "key": "borderBottom",
+          "value": "tableBorder"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-search-input .ant-table",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorTextDisabled"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-search-input input",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minWidth",
+          "value": "tableFilterDropdownSearchWidth"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-tree",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBlock",
+          "value": "`${unit(paddingXS)} 0`"
+        },
+        {
+          "key": "paddingInline",
+          "value": "paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-tree .ant-table-tree",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-tree .ant-table-tree-treenode .ant-table-tree-node-content-wrapper:hover",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "controlItemBgHover"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-tree .ant-table-tree-treenode-checkbox-checked .ant-table-tree-node-content-wrapper",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "controlItemBgActive"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-tree .ant-table-tree-treenode-checkbox-checked .ant-table-tree-node-content-wrapper:hover",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "controlItemBgActive"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown, .ant-table-filter-dropdown-submenu .ant-table-checkbox-wrapper + span",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingInlineStart",
+          "value": "paddingXS"
+        },
+        {
+          "key": "color",
+          "value": "colorText"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown, .ant-table-filter-dropdown-submenu > ul",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "maxHeight",
+          "value": "'calc(100vh - 130px)'"
+        },
+        {
+          "key": "overflowX",
+          "value": "'hidden'"
+        },
+        {
+          "key": "overflowY",
+          "value": "'auto'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-filter-column",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'space-between'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-filter-trigger",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "marginBlock",
+          "value": "calc(paddingXXS).mul(-1).equal()"
+        },
+        {
+          "key": "marginInline",
+          "value": "`${unit(paddingXXS)} ${unit(\n            calc(tablePaddingHorizontal).div(2).mul(-1).equal(),\n          )}`"
+        },
+        {
+          "key": "padding",
+          "value": "`0 ${unit(paddingXXS)}`"
+        },
+        {
+          "key": "color",
+          "value": "headerIconColor"
+        },
+        {
+          "key": "fontSize",
+          "value": "fontSizeSM"
+        },
+        {
+          "key": "borderRadius",
+          "value": ""
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-filter-trigger.active",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-filter-trigger:hover",
+      "file": "filter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorIcon"
+        },
+        {
+          "key": "background",
+          "value": "tableHeaderFilterActiveBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-dropdown-menu",
+      "file": "filter.ts",
+      "line": 4,
+      "css": [
+        {
+          "key": "maxHeight",
+          "value": "tableFilterDropdownHeight"
+        },
+        {
+          "key": "overflowX",
+          "value": "'hidden'"
+        },
+        {
+          "key": "border",
+          "value": "0"
+        },
+        {
+          "key": "boxShadow",
+          "value": "'none'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "'unset'"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "filterDropdownMenuBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper ${componentCls}-cell-fix",
+      "file": "fixed.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "zIndex",
+          "value": "`calc(var(--z-offset-reverse) + ${zIndexTableFixed})`"
+        },
+        {
+          "key": "background",
+          "value": "tableBg"
+        },
+        {
+          "key": "&:after",
+          "value": "sharedShadowStyle"
+        },
+        {
+          "key": "&-start-shadow-show:after",
+          "value": "leftShadowStyle"
+        },
+        {
+          "key": "&-end-shadow-show:after",
+          "value": "rightShadowStyle"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper ${componentCls}-cell-fix-end:after",
+      "file": "fixed.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineEnd",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper ${componentCls}-cell-fix-start:after",
+      "file": "fixed.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "insetInlineStart",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-cell${componentCls}-cell-fix",
+      "file": "fixed.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'sticky'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-container",
+      "file": "fixed.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-container:after",
+      "file": "fixed.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "zIndex",
+          "value": "`calc(var(--columns-count) * 2 + ${zIndexTableFixed} + 1)`"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "0"
+        }
+      ],
+      "includes": [
+        "sharedShadowStyle"
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-container:before",
+      "file": "fixed.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "zIndex",
+          "value": "`calc(var(--columns-count) * 2 + ${zIndexTableFixed} + 1)`"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        }
+      ],
+      "includes": [
+        "sharedShadowStyle"
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-has-fix-end .ant-table-container:after",
+      "file": "fixed.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-has-fix-start .ant-table-container:before",
+      "file": "fixed.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper",
+      "file": "fixed.ts",
+      "line": 52,
+      "css": [
+        {
+          "key": "[`${componentCls}-fix-start-shadow-show ${componentCls}-container:before`]",
+          "value": "leftShadowStyle"
+        },
+        {
+          "key": "[`${componentCls}-fix-end-shadow-show ${componentCls}-container:after`]",
+          "value": "rightShadowStyle"
+        }
+      ]
+    },
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "headerBg",
+          "value": "colorFillAlterSolid"
+        },
+        {
+          "key": "headerColor",
+          "value": "colorTextHeading"
+        },
+        {
+          "key": "headerSortActiveBg",
+          "value": "colorFillSecondarySolid"
+        },
+        {
+          "key": "headerSortHoverBg",
+          "value": "colorFillContentSolid"
+        },
+        {
+          "key": "bodySortBg",
+          "value": "colorFillAlterSolid"
+        },
+        {
+          "key": "rowHoverBg",
+          "value": "colorFillAlterSolid"
+        },
+        {
+          "key": "rowSelectedBg",
+          "value": "controlItemBgActive"
+        },
+        {
+          "key": "rowSelectedHoverBg",
+          "value": "controlItemBgActiveHover"
+        },
+        {
+          "key": "rowExpandedBg",
+          "value": "colorFillAlter"
+        },
+        {
+          "key": "cellPaddingBlock",
+          "value": "padding"
+        },
+        {
+          "key": "cellPaddingInline",
+          "value": "padding"
+        },
+        {
+          "key": "cellPaddingBlockMD",
+          "value": "paddingSM"
+        },
+        {
+          "key": "cellPaddingInlineMD",
+          "value": "paddingXS"
+        },
+        {
+          "key": "cellPaddingBlockSM",
+          "value": "paddingXS"
+        },
+        {
+          "key": "cellPaddingInlineSM",
+          "value": "paddingXS"
+        },
+        {
+          "key": "borderColor",
+          "value": "colorBorderSecondary"
+        },
+        {
+          "key": "headerBorderRadius",
+          "value": "borderRadiusLG"
+        },
+        {
+          "key": "footerBg",
+          "value": "colorFillAlterSolid"
+        },
+        {
+          "key": "footerColor",
+          "value": "colorTextHeading"
+        },
+        {
+          "key": "cellFontSize",
+          "value": "fontSize"
+        },
+        {
+          "key": "cellFontSizeMD",
+          "value": "fontSize"
+        },
+        {
+          "key": "cellFontSizeSM",
+          "value": "fontSize"
+        },
+        {
+          "key": "headerSplitColor",
+          "value": "colorBorderSecondary"
+        },
+        {
+          "key": "fixedHeaderSortActiveBg",
+          "value": "colorFillSecondarySolid"
+        },
+        {
+          "key": "headerFilterHoverBg",
+          "value": "colorFillContent"
+        },
+        {
+          "key": "filterDropdownMenuBg",
+          "value": "colorBgContainer"
+        },
+        {
+          "key": "filterDropdownBg",
+          "value": "colorBgContainer"
+        },
+        {
+          "key": "expandIconBg",
+          "value": "colorBgContainer"
+        },
+        {
+          "key": "selectionColumnWidth",
+          "value": "controlHeight"
+        },
+        {
+          "key": "stickyScrollBarBg",
+          "value": "colorTextPlaceholder"
+        },
+        {
+          "key": "stickyScrollBarBorderRadius",
+          "value": "100"
+        },
+        {
+          "key": "expandIconMarginTop",
+          "value": "(fontSize * lineHeight - lineWidth * 3)"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "clear",
+          "value": "'both'"
+        },
+        {
+          "key": "maxWidth",
+          "value": "'100%'"
+        },
+        {
+          "key": "['--rc-virtual-list-scrollbar-bg' as const]",
+          "value": "token.tableScrollBg"
+        }
+      ],
+      "includes": [
+        "clearFix()"
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper \n          .ant-table-cell,\n          .ant-table-thead > tr > th,\n          .ant-table-tbody > tr > th,\n          .ant-table-tbody > tr > td,\n          tfoot > tr > th,\n          tfoot > tr > td\n        ",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "padding",
+          "value": "`${unit(tablePaddingVertical)} ${unit(tablePaddingHorizontal)}`"
+        },
+        {
+          "key": "overflowWrap",
+          "value": "'break-word'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fontSize",
+          "value": "tableFontSize"
+        },
+        {
+          "key": "background",
+          "value": "tableBg"
+        },
+        {
+          "key": "borderRadius",
+          "value": "`${unit(tableRadius)} ${unit(tableRadius)} 0 0`"
+        },
+        {
+          "key": "scrollbarColor",
+          "value": "`${token.tableScrollThumbBg} ${token.tableScrollBg}`"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)"
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-footer",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(tablePaddingVertical)} ${unit(tablePaddingHorizontal)}`"
+        },
+        {
+          "key": "color",
+          "value": "tableFooterTextColor"
+        },
+        {
+          "key": "background",
+          "value": "tableFooterBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-tbody > tr > .ant-table-measure-cell",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingBlock",
+          "value": "`0 !important`"
+        },
+        {
+          "key": "borderBlock",
+          "value": "`0 !important`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-tbody > tr > .ant-table-measure-cell .ant-table-measure-cell-content",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "0"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-tbody > tr > td",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderBottom",
+          "value": "tableBorder"
+        },
+        {
+          "key": "transition",
+          "value": "[`background-color`, `border-color`]"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-tbody > tr > th",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderBottom",
+          "value": "tableBorder"
+        },
+        {
+          "key": "transition",
+          "value": "[`background-color`, `border-color`]"
+        },
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "color",
+          "value": "tableHeaderTextColor"
+        },
+        {
+          "key": "fontWeight",
+          "value": "fontWeightStrong"
+        },
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        },
+        {
+          "key": "background",
+          "value": "tableHeaderBg"
+        },
+        {
+          "key": "borderBottom",
+          "value": "tableBorder"
+        },
+        {
+          "key": "transition",
+          "value": "`background-color ${motionDurationMid} ease`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-thead > tr > td",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "color",
+          "value": "tableHeaderTextColor"
+        },
+        {
+          "key": "fontWeight",
+          "value": "fontWeightStrong"
+        },
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        },
+        {
+          "key": "background",
+          "value": "tableHeaderBg"
+        },
+        {
+          "key": "borderBottom",
+          "value": "tableBorder"
+        },
+        {
+          "key": "transition",
+          "value": "`background-color ${motionDurationMid} ease`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-thead > tr > td:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "'50%'"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "0"
+        },
+        {
+          "key": "width",
+          "value": "1"
+        },
+        {
+          "key": "height",
+          "value": "'1.6em'"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "tableHeaderCellSplitColor"
+        },
+        {
+          "key": "transform",
+          "value": "'translateY(-50%)'"
+        },
+        {
+          "key": "transition",
+          "value": "`background-color ${motionDurationMid}`"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-thead > tr > td[colspan]:not([colspan='1'])",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-thead > tr > th",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "color",
+          "value": "tableHeaderTextColor"
+        },
+        {
+          "key": "fontWeight",
+          "value": "fontWeightStrong"
+        },
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        },
+        {
+          "key": "background",
+          "value": "tableHeaderBg"
+        },
+        {
+          "key": "borderBottom",
+          "value": "tableBorder"
+        },
+        {
+          "key": "transition",
+          "value": "`background-color ${motionDurationMid} ease`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-thead > tr > th:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "'50%'"
+        },
+        {
+          "key": "insetInlineEnd",
+          "value": "0"
+        },
+        {
+          "key": "width",
+          "value": "1"
+        },
+        {
+          "key": "height",
+          "value": "'1.6em'"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "tableHeaderCellSplitColor"
+        },
+        {
+          "key": "transform",
+          "value": "'translateY(-50%)'"
+        },
+        {
+          "key": "transition",
+          "value": "`background-color ${motionDurationMid}`"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-thead > tr > th[colspan]:not([colspan='1'])",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-thead > tr:not(:last-child) > th[colspan]",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderBottom",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-title",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "padding",
+          "value": "`${unit(tablePaddingVertical)} ${unit(tablePaddingHorizontal)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper table",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        },
+        {
+          "key": "borderRadius",
+          "value": "`${unit(tableRadius)} ${unit(tableRadius)} 0 0`"
+        },
+        {
+          "key": "borderCollapse",
+          "value": "'separate'"
+        },
+        {
+          "key": "borderSpacing",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-pagination",
+      "file": "pagination.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexWrap",
+          "value": "'wrap'"
+        },
+        {
+          "key": "rowGap",
+          "value": "token.paddingXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-pagination > *",
+      "file": "pagination.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-pagination-center",
+      "file": "pagination.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "justifyContent",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-pagination-end",
+      "file": "pagination.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "justifyContent",
+          "value": "'flex-end'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-pagination-start",
+      "file": "pagination.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "justifyContent",
+          "value": "'flex-start'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-pagination.ant-table-pagination",
+      "file": "pagination.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "margin",
+          "value": "`${unit(margin)} 0`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table .ant-table-title + .ant-table-container",
+      "file": "radius.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartStartRadius",
+          "value": "0"
+        },
+        {
+          "key": "borderStartEndRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table .ant-table-title + .ant-table-container .ant-table-header, table",
+      "file": "radius.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table .ant-table-title + .ant-table-container table > thead > tr:first-child td:first-child",
+      "file": "radius.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table .ant-table-title + .ant-table-container table > thead > tr:first-child td:last-child",
+      "file": "radius.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table .ant-table-title + .ant-table-container table > thead > tr:first-child th:first-child",
+      "file": "radius.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table .ant-table-title + .ant-table-container table > thead > tr:first-child th:last-child",
+      "file": "radius.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table .ant-table-title, .ant-table-header",
+      "file": "radius.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "`${unit(tableRadius)} ${unit(tableRadius)} 0 0`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-container",
+      "file": "radius.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartStartRadius",
+          "value": "tableRadius"
+        },
+        {
+          "key": "borderStartEndRadius",
+          "value": "tableRadius"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-container > .ant-table-content",
+      "file": "radius.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartStartRadius",
+          "value": "tableRadius"
+        },
+        {
+          "key": "borderStartEndRadius",
+          "value": "tableRadius"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-container table > thead > tr:first-child > *:first-child",
+      "file": "radius.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartStartRadius",
+          "value": "tableRadius"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-container table > thead > tr:first-child > *:last-child",
+      "file": "radius.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartEndRadius",
+          "value": "tableRadius"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-container::after",
+      "file": "radius.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartEndRadius",
+          "value": "tableRadius"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-container::before",
+      "file": "radius.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderStartStartRadius",
+          "value": "tableRadius"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-footer",
+      "file": "radius.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderRadius",
+          "value": "`0 0 ${unit(tableRadius)} ${unit(tableRadius)}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper-rtl",
+      "file": "rtl.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        },
+        {
+          "key": "[`${componentCls}-fix-start-shadow-show ${componentCls}-container:before`]",
+          "value": "rightShadowStyle"
+        },
+        {
+          "key": "[`${componentCls}-fix-end-shadow-show ${componentCls}-container:after`]",
+          "value": "leftShadowStyle"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper-rtl .ant-table-cell-fix",
+      "file": "rtl.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "&-start-shadow-show:after",
+          "value": "rightShadowStyle"
+        },
+        {
+          "key": "&-end-shadow-show:after",
+          "value": "leftShadowStyle"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper-rtl .ant-table-container .ant-table-row-indent",
+      "file": "rtl.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "float",
+          "value": "'right'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper-rtl .ant-table-row-expand-icon",
+      "file": "rtl.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "float",
+          "value": "'right'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper-rtl .ant-table-row-expand-icon-collapsed::after",
+      "file": "rtl.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'rotate(0deg)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper-rtl .ant-table-row-expand-icon-collapsed::before",
+      "file": "rtl.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'rotate(180deg)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper-rtl .ant-table-row-expand-icon::after",
+      "file": "rtl.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'rotate(-90deg)'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper-rtl table",
+      "file": "rtl.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper \n        table tr th.ant-table-selection-column,\n        table tr td.ant-table-selection-column,\n        .ant-table-selection-column\n      ",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "paddingInlineEnd",
+          "value": "token.paddingXS"
+        },
+        {
+          "key": "paddingInlineStart",
+          "value": "token.paddingXS"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper \n        table tr th.ant-table-selection-column,\n        table tr td.ant-table-selection-column,\n        .ant-table-selection-column\n       .ant-table-radio-wrapper",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineEnd",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-bordered .ant-table-selection-col",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "calc(tableSelectionColumnWidth).add(calc(paddingXS).mul(2)).equal()"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-bordered .ant-table-selection-col.ant-table-selection-col-with-dropdown",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "calc(tableSelectionColumnWidth)"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-selection",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-selection-col",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "tableSelectionColumnWidth"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-selection-col.ant-table-selection-col-with-dropdown",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "calc(tableSelectionColumnWidth)"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-selection-extra",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "0"
+        },
+        {
+          "key": "zIndex",
+          "value": "1"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${token.motionDurationSlow}`"
+        },
+        {
+          "key": "marginInlineStart",
+          "value": "'100%'"
+        },
+        {
+          "key": "paddingInlineStart",
+          "value": "unit(calc(tablePaddingHorizontal).div(4).equal())"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-selection-extra .ant-table",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "headerIconColor"
+        },
+        {
+          "key": "fontSize",
+          "value": "fontSizeIcon"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'baseline'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-selection-extra .ant-table:hover",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "headerIconHoverColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-tbody .ant-table-row > .ant-table-cell-row-hover",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "tableRowHoverBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-tbody .ant-table-row.ant-table-row-selected > .ant-table-cell",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "tableSelectedRowBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-tbody .ant-table-row.ant-table-row-selected > .ant-table-cell-row-hover",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "tableSelectedRowHoverBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper table tr th.ant-table-selection-column.ant-table-cell-fix-left",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "zIndex",
+          "value": "calc(token.zIndexTableFixed).add(1).equal({ unit: false })"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper table tr th.ant-table-selection-column::after",
+      "file": "selection.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "'transparent !important'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper",
+      "file": "size.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "getSizeStyle(\n        'medium',\n        token.tablePaddingVerticalMiddle,\n        token.tablePaddingHorizontalMiddle,\n        token.tableFontSizeMiddle,\n      )",
+        "getSizeStyle(\n        'small',\n        token.tablePaddingVerticalSmall,\n        token.tablePaddingHorizontalSmall,\n        token.tableFontSizeSmall,\n      )"
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-column-sorter",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginInlineStart",
+          "value": "marginXXS"
+        },
+        {
+          "key": "color",
+          "value": "headerIconColor"
+        },
+        {
+          "key": "fontSize",
+          "value": "0"
+        },
+        {
+          "key": "transition",
+          "value": "`color ${token.motionDurationSlow}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-column-sorter .ant-table-column-sorter-up + .ant-table-column-sorter-down",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginTop",
+          "value": "'-0.3em'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-column-sorter-down",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fontSize",
+          "value": "fontSizeIcon"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-column-sorter-down.active",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-column-sorter-inner",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-column-sorter-up",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fontSize",
+          "value": "fontSizeIcon"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-column-sorter-up.active",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-column-sorters",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flex",
+          "value": "'auto'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "justifyContent",
+          "value": "'space-between'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-column-sorters-tooltip-target-sorter::after",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "content",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-column-sorters::after",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "inset",
+          "value": "0"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        },
+        {
+          "key": "height",
+          "value": "'100%'"
+        },
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-column-sorters:hover .ant-table-column-sorter",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "headerIconHoverColor"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-column-title",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "zIndex",
+          "value": "1"
+        },
+        {
+          "key": "flex",
+          "value": "1"
+        },
+        {
+          "key": "minWidth",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-thead th.ant-table-column-has-sorters",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "outline",
+          "value": "'none'"
+        },
+        {
+          "key": "cursor",
+          "value": "'pointer'"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${token.motionDurationSlow}, left 0s`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-thead th.ant-table-column-has-sorters \n          &.ant-table-cell-fix-left:hover,\n          &.ant-table-cell-fix-right:hover\n        ",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "token.tableFixedHeaderSortActiveBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-thead th.ant-table-column-has-sorters:focus-visible",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-thead th.ant-table-column-has-sorters:hover",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "token.tableHeaderSortHoverBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-thead th.ant-table-column-has-sorters:hover::before",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "'transparent !important'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-thead th.ant-table-column-sort",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "token.tableHeaderSortBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-thead th.ant-table-column-sort::before",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "'transparent !important'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper td.ant-table-column-sort",
+      "file": "sorter.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "background",
+          "value": "token.tableBodySortBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-sticky-holder",
+      "file": "sticky.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'sticky'"
+        },
+        {
+          "key": "zIndex",
+          "value": "`calc(var(--columns-count) * 2 + ${zIndexTableFixed} + 1)`"
+        },
+        {
+          "key": "background",
+          "value": "token.colorBgContainer"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-sticky-scroll",
+      "file": "sticky.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'sticky'"
+        },
+        {
+          "key": "bottom",
+          "value": "0"
+        },
+        {
+          "key": "height",
+          "value": "`${unit(tableScrollThumbSize)} !important`"
+        },
+        {
+          "key": "zIndex",
+          "value": "`calc(var(--columns-count) * 2 + ${zIndexTableFixed} + 1)`"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "background",
+          "value": "tableScrollBg"
+        },
+        {
+          "key": "borderTop",
+          "value": "tableBorder"
+        },
+        {
+          "key": "opacity",
+          "value": "opacityLoading"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-sticky-scroll-bar",
+      "file": "sticky.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "tableScrollThumbSize"
+        },
+        {
+          "key": "backgroundColor",
+          "value": "tableScrollThumbBg"
+        },
+        {
+          "key": "borderRadius",
+          "value": "stickyScrollBarBorderRadius"
+        },
+        {
+          "key": "transition",
+          "value": "`all ${token.motionDurationSlow}, transform 0s`"
+        },
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "bottom",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-sticky-scroll-bar-active",
+      "file": "sticky.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "tableScrollThumbBgHover"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-sticky-scroll-bar:hover",
+      "file": "sticky.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "backgroundColor",
+          "value": "tableScrollThumbBgHover"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-sticky-scroll:hover",
+      "file": "sticky.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transformOrigin",
+          "value": "'center bottom'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-summary",
+      "file": "summary.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "zIndex",
+          "value": "token.zIndexTableFixed"
+        },
+        {
+          "key": "background",
+          "value": "token.tableBg"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-summary > tr > td",
+      "file": "summary.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderBottom",
+          "value": "tableBorder"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-summary > tr > th",
+      "file": "summary.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderBottom",
+          "value": "tableBorder"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper div.ant-table-summary",
+      "file": "summary.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "boxShadow",
+          "value": "`0 ${unit(calc(lineWidth).mul(-1).equal())} 0 ${tableBorderColor}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-bordered .ant-table-tbody-virtual .ant-table-cell",
+      "file": "virtual.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderInlineEnd",
+          "value": "tableBorder"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-bordered .ant-table-tbody-virtual .ant-table-cell.ant-table-cell-fix-right-first:before",
+      "file": "virtual.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        },
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "insetBlock",
+          "value": "0"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "calc(lineWidth).mul(-1).equal()"
+        },
+        {
+          "key": "borderInlineStart",
+          "value": "tableBorder"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-bordered .ant-table-tbody-virtual:after",
+      "file": "virtual.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        },
+        {
+          "key": "insetInline",
+          "value": "0"
+        },
+        {
+          "key": "bottom",
+          "value": "0"
+        },
+        {
+          "key": "borderBottom",
+          "value": "tableBorder"
+        },
+        {
+          "key": "position",
+          "value": "'absolute'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-bordered.ant-table-virtual .ant-table-placeholder .ant-table-cell",
+      "file": "virtual.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderInlineEnd",
+          "value": "tableBorder"
+        },
+        {
+          "key": "borderBottom",
+          "value": "tableBorder"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-tbody-virtual .ant-table-cell",
+      "file": "virtual.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "borderBottom",
+          "value": "tableBorder"
+        },
+        {
+          "key": "transition",
+          "value": "`background-color ${motionDurationMid}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-tbody-virtual .ant-table-expanded-row .ant-table-expanded-row-cell.ant-table-expanded-row-cell-fixed",
+      "file": "virtual.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "position",
+          "value": "'sticky'"
+        },
+        {
+          "key": "insetInlineStart",
+          "value": "0"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "width",
+          "value": "`calc(var(--virtual-width) - ${unit(lineWidth)})`"
+        },
+        {
+          "key": "borderInlineEnd",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-table-wrapper .ant-table-tbody-virtual .ant-table-tbody-virtual-holder-inner \n            & > .ant-table-row,\n            & > div:not(.ant-table-row) > .ant-table-row\n          ",
+      "file": "virtual.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "boxSizing",
+          "value": "'border-box'"
+        },
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "headerBg",
+      "type": "string",
+      "desc": "Background of table header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerColor",
+      "type": "string",
+      "desc": "Color of table header text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerSortActiveBg",
+      "type": "string",
+      "desc": "Background color of table header when sorted",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerSortHoverBg",
+      "type": "string",
+      "desc": "Background color of table header when sorted and hovered",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "bodySortBg",
+      "type": "string",
+      "desc": "Background color of table sorted column",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "rowHoverBg",
+      "type": "string",
+      "desc": "Background color of table hovered row",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "rowSelectedBg",
+      "type": "string",
+      "desc": "Background color of table selected row",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "rowSelectedHoverBg",
+      "type": "string",
+      "desc": "Background color of table selected row when hovered",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "rowExpandedBg",
+      "type": "string",
+      "desc": "Background color of table expanded row",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cellPaddingBlock",
+      "type": "number",
+      "desc": "Vertical padding of table cell",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cellPaddingInline",
+      "type": "number",
+      "desc": "Horizontal padding of table cell (large size by default)",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cellPaddingBlockMD",
+      "type": "number",
+      "desc": "Vertical padding of table cell (middle size)",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cellPaddingInlineMD",
+      "type": "number",
+      "desc": "Horizontal padding of table cell (middle size)",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cellPaddingBlockSM",
+      "type": "number",
+      "desc": "Vertical padding of table cell (small size)",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cellPaddingInlineSM",
+      "type": "number",
+      "desc": "Horizontal padding of table cell (small size)",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "borderColor",
+      "type": "string",
+      "desc": "Border color of table",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerBorderRadius",
+      "type": "number",
+      "desc": "Border radius of table header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "footerBg",
+      "type": "string",
+      "desc": "Background of footer",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "footerColor",
+      "type": "string",
+      "desc": "Color of footer text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cellFontSize",
+      "type": "number",
+      "desc": "Font size of table cell (large size by default)",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cellFontSizeMD",
+      "type": "number",
+      "desc": "Font size of table cell (middle size)",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "cellFontSizeSM",
+      "type": "number",
+      "desc": "Font size of table cell (small size)",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerSplitColor",
+      "type": "string",
+      "desc": "Split border color of table header",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "fixedHeaderSortActiveBg",
+      "type": "string",
+      "desc": "Background color of fixed table header when sorted",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerFilterHoverBg",
+      "type": "string",
+      "desc": "Background color of table header filter button when hovered",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "filterDropdownMenuBg",
+      "type": "string",
+      "desc": "Background of filter dropdown menu item",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "filterDropdownBg",
+      "type": "string",
+      "desc": "Color of filter dropdown",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "expandIconBg",
+      "type": "string",
+      "desc": "Background of expand button",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "selectionColumnWidth",
+      "type": "number | string",
+      "desc": "Width of selection column",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "stickyScrollBarBg",
+      "type": "string",
+      "desc": "Background of sticky scrollbar",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "stickyScrollBarBorderRadius",
+      "type": "number",
+      "desc": "Border radius of sticky scrollbar",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "expandIconMarginTop",
+      "type": "number",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "expandIconHalfInner",
+      "type": "number",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "expandIconSize",
+      "type": "number",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "expandIconScale",
+      "type": "number",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerIconColor",
+      "type": "string",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "headerIconHoverColor",
+      "type": "string",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "tableFontSize",
+      "type": "number",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableRadius",
+      "type": "number",
+      "src": "TableToken"
+    },
+    {
+      "name": "tablePaddingHorizontal",
+      "type": "number",
+      "src": "TableToken"
+    },
+    {
+      "name": "tablePaddingVertical",
+      "type": "number",
+      "src": "TableToken"
+    },
+    {
+      "name": "tablePaddingHorizontalMiddle",
+      "type": "number",
+      "src": "TableToken"
+    },
+    {
+      "name": "tablePaddingVerticalMiddle",
+      "type": "number",
+      "src": "TableToken"
+    },
+    {
+      "name": "tablePaddingHorizontalSmall",
+      "type": "number",
+      "src": "TableToken"
+    },
+    {
+      "name": "tablePaddingVerticalSmall",
+      "type": "number",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableBorderColor",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableHeaderTextColor",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableHeaderBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableFooterTextColor",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableFooterBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableHeaderCellSplitColor",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableHeaderSortBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableHeaderSortHoverBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableBodySortBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableFixedHeaderSortActiveBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableHeaderFilterActiveBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableFilterDropdownBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableFilterDropdownHeight",
+      "type": "number | string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableRowHoverBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableSelectedRowBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableSelectedRowHoverBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableFontSizeMiddle",
+      "type": "number",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableFontSizeSmall",
+      "type": "number",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableSelectionColumnWidth",
+      "type": "number | string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableExpandIconBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableExpandColumnWidth",
+      "type": "number | string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableExpandedRowBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableFilterDropdownWidth",
+      "type": "number",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableFilterDropdownSearchWidth",
+      "type": "number",
+      "src": "TableToken"
+    },
+    {
+      "name": "zIndexTableFixed",
+      "type": "number",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableScrollThumbSize",
+      "type": "number",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableScrollThumbBg",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableScrollThumbBgHover",
+      "type": "string",
+      "src": "TableToken"
+    },
+    {
+      "name": "tableScrollBg",
+      "type": "string",
+      "src": "TableToken"
+    }
+  ],
+  "tokenDefaults": [],
+  "unitless": [
+    "expandIconScale"
+  ],
+  "styleFns": [
+    "genTableStyle",
+    "genPaginationStyle",
+    "genSummaryStyle",
+    "genSorterStyle",
+    "genFilterStyle",
+    "genBorderedStyle",
+    "genRadiusStyle",
+    "genExpandStyle",
+    "genSummaryStyle",
+    "genEmptyStyle",
+    "genSelectionStyle",
+    "genFixedStyle",
+    "genStickyStyle",
+    "genEllipsisStyle",
+    "genSizeStyle",
+    "genRtlStyle",
+    "genVirtualStyle"
+  ],
+  "tests": [],
+  "a11y": [
+    {
+      "item": "table",
+      "assert": "表头/行/单元格语义（TrackedRect 锚+文本节点）；键盘/读屏挂账"
+    },
+    {
+      "item": "selection",
+      "assert": "勾选可用性与半选态"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "semantic classNames/styles",
+      "official": "CSS 类/行内样式钩子",
+      "kit": "C11 不入面",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "React 组合面（columnDefaults/components/onHeaderRow/getPopupContainer/locale/column）",
+      "official": "React 组件与容器定制",
+      "kit": "桌面类型化列/行 API 替代",
+      "why": "平台语义"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "命令式/滚动联动 API（TableRef nativeElement/scrollTo/onScroll/scrollToFirstRowOnChange/Table sortDirections）",
+      "official": "原生节点与滚动事件",
+      "kit": "组件内部滚动视口 + ScrollSticky 覆盖固定头/列",
+      "why": "平台语义"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "单元格钩子与默认受控（defaultFilteredValue/defaultSortOrder/filtered/shouldCellUpdate/onCell/onHeaderCell/rowScope）",
+      "official": "单元格级渲染控制",
+      "kit": "ColSpan/RowSpan 类型化替代；默认值挂账",
+      "why": "渲染优化"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "expandable 细节（childrenColumnName/columnTitle/columnWidth/fixed/indentSize/expandedRowOffset/expandedRowClassName）",
+      "official": "展开列定制",
+      "kit": "默认 children/24px 缩进；其余挂账",
+      "why": "分期"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "rowSelection/selections 细节（align/columnTitle/columnWidth/fixed/checkStrictly/getTitleCheckboxProps/hideSelectAll/selections/onCell）",
+      "official": "选择列定制与自定义选择菜单",
+      "kit": "checkbox/radio 基础面；菜单族挂账",
+      "why": "分期"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "pagination placement/position",
+      "official": "分页位置",
+      "kit": "固定页脚行",
+      "why": "分期"
+    },
+    {
+      "id": "DIFF-008",
+      "item": "筛选/排序进阶（filterMode/filterSearch/filterOnClose/filterDropdownProps/showSorterTooltip）",
+      "official": "树形/搜索筛选与提示",
+      "kit": "自定义 FilterDropdown 组合等价；其余挂账",
+      "why": "分期"
+    },
+    {
+      "id": "DIFF-009",
+      "item": "Table ref（nativeElement/scrollTo）",
+      "official": "原生节点句柄",
+      "kit": "无 DOM 对应物",
+      "why": "平台语义"
+    },
+    {
+      "id": "DIFF-010",
+      "item": "tableLayout auto 测量",
+      "official": "auto 布局测量行",
+      "kit": "固定列宽；measure-row-render 卡以显式宽度演示",
+      "why": "分期"
+    },
+    {
+      "id": "DIFF-011",
+      "item": "行/列拖拽交互",
+      "official": "拖拽重排（handle/column）",
+      "kit": "OnRowDrag/OnColumnDrag 与拖拽手柄已实现；拖拽手势与滚动竞技场冲突未解，交互用例挂账",
+      "why": "手势宿主"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "列(排序/筛选/固定/分组/省略)×行(选择/展开/树/合并/编辑/拖拽)×滚动(自动/固定头/双轴/虚拟/sticky)×theme(4)",
+    "geometry": {
+      "rowExtent": "cellPaddingBlock×2+行盒22（default 54/middle 46/small 38）",
+      "selectionW": "controlHeight",
+      "headerSplit": "colorBorderSecondary",
+      "headerBg": "colorFillAlter",
+      "radius": "borderRadiusLG"
+    },
+    "interactionRules": "表头排序循环/筛选确认/全选半选/展开/树切换/分页/拖拽重排/编辑保存",
+    "demoCoverage": "46/48 非 debug 卡（style-class C11、component-token F6 挂账；_semantic/debug 不入窗）",
+    "fixtures": "46 组 demo（独立 TableController）+ 共享 rows/tree/wide 数据",
+    "performance": "mount 43.26ms（46 表整窗）/ batch100 22ms（0.22ms/实例）/ 稳态 0 帧（静态窗）/ 虚拟列表挂载 8 行（500 行数据）",
+    "gaps": [
+      "语义样式 C11",
+      "component-token F6",
+      "React 组合面",
+      "表 ref",
+      "单元格钩子",
+      "展开/选择细节",
+      "分页位置",
+      "筛选进阶",
+      "auto 布局"
+    ]
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本用法",
+        "JSX 风格的 API",
+        "带边框",
+        "紧凑型",
+        "窄表格",
+        "标题和页脚",
+        "统一列配置",
+        "自定义空状态",
+        "自动高度",
+        "分页设置",
+        "总结栏",
+        "单元格自动省略",
+        "树形数据省略",
+        "测量行渲染",
+        "可选择",
+        "选择和操作",
+        "自定义选择项",
+        "树型筛选菜单",
+        "自定义筛选的搜索",
+        "重置筛选",
+        "多列排序",
+        "可展开",
+        "可展开（吸顶表头）",
+        "树形数据展示",
+        "树形选择保留",
+        "远程加载数据",
+        "固定表头",
+        "固定列",
+        "固定头和列",
+        "堆叠固定列",
+        "随页面滚动的固定表头",
+        "虚拟列表",
+        "表头分组",
+        "表格行/列合并",
+        "隐藏列",
+        "排序控制列",
+        "拖拽排序",
+        "拖拽手柄列",
+        "列拖拽排序",
+        "可编辑单元格",
+        "可编辑行",
+        "嵌套子表格",
+        "自定义筛选菜单",
+        "自定义单元格省略提示",
+        "动态控制表格属性",
+        "响应式",
+        "功能 API 表"
+      ],
+      "apiRows": 112,
+      "minElements": 1
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "tb-basic"
+              }
+            ]
+          },
+          {
+            "name": "G-05 默认值",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.basic.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.basic.keys",
+                "expect": "1,2,3"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.basic.page",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "tb-basic",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 默认",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "tb-basic",
+                "max_offset": 100000
+              }
+            ]
+          },
+          {
+            "name": "P-INK 暗色",
+            "theme": "dark",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "tb-basic",
+                "max_offset": 100000
+              }
+            ]
+          },
+          {
+            "name": "P-INK 紧凑",
+            "theme": "compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "tb-basic",
+                "max_offset": 100000
+              }
+            ]
+          },
+          {
+            "name": "P-INK 暗紧密",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-basic"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "tb-basic",
+                "max_offset": 100000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本用法",
+        "cases": [
+          {
+            "name": "TB-basic 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.basic.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.basic.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.basic.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "JSX 风格的 API",
+        "cases": [
+          {
+            "name": "TB-jsx 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.jsx.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.jsx.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.jsx.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "带边框",
+        "cases": [
+          {
+            "name": "TB-bordered 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.bordered.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.bordered.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.bordered.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "紧凑型",
+        "cases": [
+          {
+            "name": "TB-size 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.size.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.size.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.size.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "窄表格",
+        "cases": [
+          {
+            "name": "TB-narrow 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.narrow.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.narrow.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.narrow.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "标题和页脚",
+        "cases": [
+          {
+            "name": "TB-head 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.head.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.head.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.head.keys",
+                "expect": "1,2,3"
+              },
+              {
+                "kind": "text",
+                "anchor": "tb-head",
+                "substr": "Here is complex header"
+              },
+              {
+                "kind": "text",
+                "anchor": "tb-head",
+                "substr": "Here is footer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "统一列配置",
+        "cases": [
+          {
+            "name": "TB-column-defaults 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.column-defaults.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.column-defaults.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.column-defaults.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义空状态",
+        "cases": [
+          {
+            "name": "TB-custom-empty 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.custom-empty.total",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.custom-empty.visible",
+                "expect": 0
+              },
+              {
+                "kind": "text",
+                "anchor": "tb-custom-empty",
+                "substr": "Nothing here"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自动高度",
+        "cases": [
+          {
+            "name": "TB-auto-height 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.auto-height.total",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.auto-height.visible",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.auto-height.keys",
+                "expect": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "分页设置",
+        "cases": [
+          {
+            "name": "TB-pagination 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.pagination.total",
+                "expect": 7
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.pagination.visible",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.pagination.keys",
+                "expect": "1,2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "总结栏",
+        "cases": [
+          {
+            "name": "TB-summary 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.summary.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.summary.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.summary.keys",
+                "expect": "1,2,3"
+              },
+              {
+                "kind": "text",
+                "anchor": "tb-summary",
+                "substr": "Total Age"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "单元格自动省略",
+        "cases": [
+          {
+            "name": "TB-ellipsis 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.ellipsis.total",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.ellipsis.visible",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.ellipsis.keys",
+                "expect": "1,2"
+              },
+              {
+                "kind": "text",
+                "anchor": "tb-ellipsis",
+                "substr": "John Brown with a very long"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "树形数据省略",
+        "cases": [
+          {
+            "name": "TB-tree-table-ellipsis 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.tree-table-ellipsis.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.tree-table-ellipsis.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.tree-table-ellipsis.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "测量行渲染",
+        "cases": [
+          {
+            "name": "TB-measure-row-render 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.measure-row-render.total",
+                "expect": 5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.measure-row-render.visible",
+                "expect": 5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.measure-row-render.keys",
+                "expect": "r0,r1,r2,r3,r4"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "可选择",
+        "cases": [
+          {
+            "name": "TB-row-selection 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.row-selection.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.row-selection.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.row-selection.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          },
+          {
+            "name": "TB-sel2",
+            "when": [
+              {
+                "click": {
+                  "anchor": "tb-row-selection#sel-2",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.row-selection.selected",
+                "expect": 1
+              }
+            ],
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-row-selection#sel-2"
+            }
+          }
+        ]
+      },
+      {
+        "name": "选择和操作",
+        "cases": [
+          {
+            "name": "TB-row-selection-and-operation 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.row-selection-and-operation.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.row-selection-and-operation.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.row-selection-and-operation.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义选择项",
+        "cases": [
+          {
+            "name": "TB-row-selection-custom 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.row-selection-custom.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.row-selection-custom.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.row-selection-custom.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          },
+          {
+            "name": "TB-sel2-disabled",
+            "when": [
+              {
+                "click": {
+                  "anchor": "tb-row-selection-custom#sel-2",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.row-selection-custom.selected",
+                "expect": 0
+              }
+            ],
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-row-selection-custom#sel-2"
+            }
+          }
+        ]
+      },
+      {
+        "name": "树型筛选菜单",
+        "cases": [
+          {
+            "name": "TB-filter-in-tree 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.filter-in-tree.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.filter-in-tree.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.filter-in-tree.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义筛选的搜索",
+        "cases": [
+          {
+            "name": "TB-filter-search 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.filter-search.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.filter-search.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.filter-search.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "重置筛选",
+        "cases": [
+          {
+            "name": "TB-reset-filter 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.reset-filter.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.reset-filter.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.reset-filter.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          },
+          {
+            "name": "TB-filter-42",
+            "when": [
+              {
+                "click": {
+                  "anchor": "tb-reset-filter#apply42",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.reset-filter.filters",
+                "expect": "age:42"
+              }
+            ],
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-reset-filter#apply42"
+            }
+          }
+        ]
+      },
+      {
+        "name": "多列排序",
+        "cases": [
+          {
+            "name": "TB-multiple-sorter 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.multiple-sorter.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.multiple-sorter.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.multiple-sorter.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          },
+          {
+            "name": "TB-sort-age",
+            "when": [
+              {
+                "click": {
+                  "anchor": "tb-multiple-sorter#th-age",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.multiple-sorter.sorters",
+                "expect": "age=ascend"
+              }
+            ],
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-multiple-sorter#th-age"
+            }
+          }
+        ]
+      },
+      {
+        "name": "可展开",
+        "cases": [
+          {
+            "name": "TB-expand 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.expand.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.expand.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.expand.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          },
+          {
+            "name": "TB-expand-row",
+            "when": [
+              {
+                "click": {
+                  "anchor": "tb-expand#exp-1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.expand.expanded",
+                "expect": 1
+              }
+            ],
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-expand#exp-1"
+            }
+          }
+        ]
+      },
+      {
+        "name": "可展开（吸顶表头）",
+        "cases": [
+          {
+            "name": "TB-expand-sticky 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.expand-sticky.total",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.expand-sticky.visible",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.expand-sticky.keys",
+                "expect": "1,2,3,4,5,6,7,8,9,10"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "树形数据展示",
+        "cases": [
+          {
+            "name": "TB-tree-data 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.tree-data.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.tree-data.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.tree-data.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          },
+          {
+            "name": "TB-tree-expand",
+            "when": [
+              {
+                "click": {
+                  "anchor": "tb-tree-data#tree-1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.tree-data.expanded",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.tree-data.total",
+                "expect": 5
+              }
+            ],
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-tree-data#tree-1"
+            }
+          }
+        ]
+      },
+      {
+        "name": "树形选择保留",
+        "cases": [
+          {
+            "name": "TB-tree-table-preserveSelectedRowKeys 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.tree-table-preserveSelectedRowKeys.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.tree-table-preserveSelectedRowKeys.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.tree-table-preserveSelectedRowKeys.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "远程加载数据",
+        "cases": [
+          {
+            "name": "TB-ajax 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.ajax.total",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.ajax.visible",
+                "expect": 0
+              },
+              {
+                "kind": "text",
+                "anchor": "tb-ajax",
+                "substr": "Reload"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "固定表头",
+        "cases": [
+          {
+            "name": "TB-fixed-header 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.fixed-header.total",
+                "expect": 15
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.fixed-header.visible",
+                "expect": 15
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.fixed-header.keys",
+                "expect": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "固定列",
+        "cases": [
+          {
+            "name": "TB-fixed-columns 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.fixed-columns.total",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.fixed-columns.visible",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.fixed-columns.keys",
+                "expect": "1,2,3,4,5,6"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "固定头和列",
+        "cases": [
+          {
+            "name": "TB-fixed-columns-header 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.fixed-columns-header.total",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.fixed-columns-header.visible",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.fixed-columns-header.keys",
+                "expect": "1,2,3,4,5,6,7,8,9,10,11,12"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "堆叠固定列",
+        "cases": [
+          {
+            "name": "TB-fixed-gapped-columns 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.fixed-gapped-columns.total",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.fixed-gapped-columns.visible",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.fixed-gapped-columns.keys",
+                "expect": "1,2,3,4,5,6,7,8"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "随页面滚动的固定表头",
+        "cases": [
+          {
+            "name": "TB-sticky 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.sticky.total",
+                "expect": 18
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.sticky.visible",
+                "expect": 18
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.sticky.keys",
+                "expect": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "虚拟列表",
+        "cases": [
+          {
+            "name": "TB-virtual-list 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.virtual-list.total",
+                "expect": 500
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.virtual-list.visible",
+                "expect": 500
+              }
+            ]
+          },
+          {
+            "name": "TB-virtual-window",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.virtual-list.total",
+                "expect": 500
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.virtual-list.mounted",
+                "expect": 8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "表头分组",
+        "cases": [
+          {
+            "name": "TB-grouping-columns 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.grouping-columns.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.grouping-columns.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.grouping-columns.keys",
+                "expect": "1,2,3"
+              },
+              {
+                "kind": "text",
+                "anchor": "tb-grouping-columns",
+                "substr": "Personal"
+              },
+              {
+                "kind": "text",
+                "anchor": "tb-grouping-columns",
+                "substr": "Location"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "表格行/列合并",
+        "cases": [
+          {
+            "name": "TB-colspan-rowspan 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.colspan-rowspan.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.colspan-rowspan.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.colspan-rowspan.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "隐藏列",
+        "cases": [
+          {
+            "name": "TB-hidden-columns 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.hidden-columns.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.hidden-columns.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.hidden-columns.keys",
+                "expect": "1,2,3"
+              },
+              {
+                "kind": "absent",
+                "anchor": "tb-hidden-columns#th-address"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "排序控制列",
+        "cases": [
+          {
+            "name": "TB-order-column 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.order-column.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.order-column.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.order-column.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "拖拽排序",
+        "cases": [
+          {
+            "name": "TB-drag-sorting 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.drag-sorting.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.drag-sorting.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.drag-sorting.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "拖拽手柄列",
+        "cases": [
+          {
+            "name": "TB-drag-sorting-handler 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.drag-sorting-handler.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.drag-sorting-handler.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.drag-sorting-handler.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "列拖拽排序",
+        "cases": [
+          {
+            "name": "TB-drag-column-sorting 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.drag-column-sorting.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.drag-column-sorting.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.drag-column-sorting.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "可编辑单元格",
+        "cases": [
+          {
+            "name": "TB-edit-cell 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.edit-cell.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.edit-cell.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.edit-cell.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          },
+          {
+            "name": "TB-edit-cell",
+            "when": [
+              {
+                "click": {
+                  "anchor": "tb-edit-cell#edit-1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.edit-cell.editing",
+                "expect": true
+              }
+            ],
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-edit-cell#edit-1"
+            }
+          }
+        ]
+      },
+      {
+        "name": "可编辑行",
+        "cases": [
+          {
+            "name": "TB-edit-row 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.edit-row.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.edit-row.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.edit-row.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          },
+          {
+            "name": "TB-edit-row",
+            "when": [
+              {
+                "click": {
+                  "anchor": "tb-edit-row#edit-1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.edit-row.editing",
+                "expect": "1"
+              }
+            ],
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-edit-row#edit-1"
+            }
+          }
+        ]
+      },
+      {
+        "name": "嵌套子表格",
+        "cases": [
+          {
+            "name": "TB-nested-table 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.nested-table.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.nested-table.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.nested-table.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          },
+          {
+            "name": "TB-nested-expand",
+            "when": [
+              {
+                "click": {
+                  "anchor": "tb-nested-table#exp-1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.nested-table.expanded",
+                "expect": 1
+              },
+              {
+                "kind": "text",
+                "anchor": "tb-nested-table",
+                "substr": "Notebook"
+              }
+            ],
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-nested-table#exp-1"
+            }
+          }
+        ]
+      },
+      {
+        "name": "自定义筛选菜单",
+        "cases": [
+          {
+            "name": "TB-custom-filter-panel 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.custom-filter-panel.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.custom-filter-panel.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.custom-filter-panel.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义单元格省略提示",
+        "cases": [
+          {
+            "name": "TB-ellipsis-custom-tooltip 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.ellipsis-custom-tooltip.total",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.ellipsis-custom-tooltip.visible",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.ellipsis-custom-tooltip.keys",
+                "expect": "1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "动态控制表格属性",
+        "cases": [
+          {
+            "name": "TB-dynamic-settings 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.dynamic-settings.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.dynamic-settings.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.dynamic-settings.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "响应式",
+        "cases": [
+          {
+            "name": "TB-responsive 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.responsive.total",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.responsive.visible",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.responsive.keys",
+                "expect": "1,2,3"
+              }
+            ]
+          },
+          {
+            "name": "TB-resp-md",
+            "when": [
+              {
+                "click": {
+                  "anchor": "tb-responsive#bp-md",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "absent",
+                "anchor": "tb-responsive#th-address"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.responsive.bp",
+                "expect": "md"
+              }
+            ],
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tb-responsive#bp-md"
+            }
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "_semantic/debug 示例不入窗",
+      "style-class C11",
+      "component-token F6"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/table_props.go",
+      "ui/kit/table_theme.go",
+      "ui/kit/table_model.go",
+      "ui/kit/table_render.go",
+      "ui/kit/table_state.go"
+    ],
+    "window": "table",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

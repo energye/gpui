@@ -9,6 +9,8 @@
 ---
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
+>
+> **实现状态（2026-11-24 已实现标绿）**：v2 声明式 `ui/kit/table_{props,theme,model,render,state}.go` 已闭环；真窗 `examples/kit/table/`（46 张官方非 debug demo 卡 + API 表 112 行）；四主题双车道 failed=0 + api-audit red=0（62 implemented/50 diff）+ 指纹四主题 Δ=0。引擎同轮落地双轴滚动视口 + ScrollSticky（固定列/页面固定表头）+ Widget 级虚拟窗口。挂账见 spec differences（语义样式/React 组合面/表 ref/单元格钩子/展开选择细节/分页位置/筛选进阶/auto 布局/拖拽交互竞技场）。
 
 ## 1. 控件外观
 ### 1.1 基础形态

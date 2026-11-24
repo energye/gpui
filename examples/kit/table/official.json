@@ -1,0 +1,5953 @@
+{
+  "component": "table",
+  "version": "6.5.1",
+  "generated": "2026-11-24T17:57:12",
+  "source_dir": "components/table",
+  "api": [
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "default": "false",
+      "table": "Table",
+      "parent": "table",
+      "desc": "是否展示外边框和列边框"
+    },
+    {
+      "name": "classNames",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), string\u003e",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数"
+    },
+    {
+      "name": "column",
+      "type": "Partial\u003c[ColumnType](#column)\u003e",
+      "default": "-",
+      "since": "6.4.0",
+      "table": "Table",
+      "parent": "table",
+      "desc": "统一列配置，仅在单列未声明同名属性时生效"
+    },
+    {
+      "name": "columns",
+      "type": "[ColumnsType](#column)\\[]",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格列的配置描述，具体项见下表"
+    },
+    {
+      "name": "components",
+      "type": "[TableComponents](https://github.com/react-component/table/blob/75ee0064e54a4b3215694505870c9d6c817e9e4a/src/interface.ts#L129)",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "覆盖默认的 table 元素"
+    },
+    {
+      "name": "dataSource",
+      "type": "object\\[]",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "数据数组"
+    },
+    {
+      "name": "expandable",
+      "type": "[expandable](#expandable)",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "配置展开属性"
+    },
+    {
+      "name": "footer",
+      "type": "function(currentPageData)",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格尾部"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "(triggerNode) =\u003e HTMLElement",
+      "default": "() =\u003e TableHtmlElement",
+      "table": "Table",
+      "parent": "table",
+      "desc": "设置表格内各类浮层的渲染节点，如筛选菜单"
+    },
+    {
+      "name": "loading",
+      "type": "boolean | [Spin Props](/components/spin-cn#api)",
+      "default": "false",
+      "table": "Table",
+      "parent": "table",
+      "desc": "页面是否加载中"
+    },
+    {
+      "name": "locale",
+      "type": "object",
+      "default": "[默认值](https://github.com/ant-design/ant-design/blob/6dae4a7e18ad1ba193aedd5ab6867e1d823e2aa4/components/locale/zh_CN.tsx#L20-L37)",
+      "table": "Table",
+      "parent": "table",
+      "desc": "默认文案设置，目前包括排序、过滤、空数据文案"
+    },
+    {
+      "name": "pagination",
+      "type": "object | `false`",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "分页器，参考[配置项](#pagination)或 [pagination](/components/pagination-cn) 文档，设为 false 时不展示和进行分页"
+    },
+    {
+      "name": "rowClassName",
+      "type": "function(record, index): string",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格行的类名"
+    },
+    {
+      "name": "rowKey",
+      "type": "string | function(record): string",
+      "default": "`key`",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格行 key 的取值，可以是字符串或一个函数"
+    },
+    {
+      "name": "rowSelection",
+      "type": "object",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格行是否可选择，[配置项](#rowselection)"
+    },
+    {
+      "name": "rowHoverable",
+      "type": "boolean",
+      "default": "true",
+      "since": "5.16.0",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格行是否开启 hover 交互"
+    },
+    {
+      "name": "scroll",
+      "type": "object",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格是否可滚动，也可以指定滚动区域的宽、高，[配置项](#scroll)"
+    },
+    {
+      "name": "showHeader",
+      "type": "boolean",
+      "default": "true",
+      "table": "Table",
+      "parent": "table",
+      "desc": "是否显示表头"
+    },
+    {
+      "name": "showSorterTooltip",
+      "type": "boolean | [Tooltip props](/components/tooltip-cn) \u0026 `{target?: 'full-header' | 'sorter-icon' }`",
+      "default": "{ target: 'full-header' }",
+      "since": "5.16.0",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表头是否显示下一次排序的 tooltip 提示。当参数类型为对象时，将被设置为 Tooltip 的属性"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "`large`",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格大小"
+    },
+    {
+      "name": "sortDirections",
+      "type": "Array",
+      "default": "\\[`ascend`, `descend`]",
+      "table": "Table",
+      "parent": "table",
+      "desc": "支持的排序方式，取值为 `ascend` `descend`"
+    },
+    {
+      "name": "sticky",
+      "type": "boolean | `{offsetHeader?: number, offsetScroll?: number, getContainer?: () =\u003e HTMLElement}`",
+      "default": "-",
+      "since": "4.6.0 (getContainer: 4.7.0)",
+      "table": "Table",
+      "parent": "table",
+      "desc": "设置粘性头部和滚动条"
+    },
+    {
+      "name": "styles",
+      "type": "Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { props })=\u003e Record\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"
+    },
+    {
+      "name": "summary",
+      "type": "(currentData) =\u003e ReactNode",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "总结栏"
+    },
+    {
+      "name": "tableLayout",
+      "type": "- | `auto` | `fixed`",
+      "default": "无\u003chr /\u003e固定表头/列或使用了 `column.ellipsis` 时，默认值为 `fixed`",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格元素的 [table-layout](https://developer.mozilla.org/zh-CN/docs/Web/CSS/table-layout) 属性，设为 `fixed` 表示内容不会影响列的布局"
+    },
+    {
+      "name": "title",
+      "type": "function(currentPageData)",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表格标题"
+    },
+    {
+      "name": "virtual",
+      "type": "boolean",
+      "default": "-",
+      "since": "5.9.0",
+      "table": "Table",
+      "parent": "table",
+      "desc": "支持虚拟列表"
+    },
+    {
+      "name": "onChange",
+      "type": "function(pagination, filters, sorter, extra: { currentDataSource: \\[], action: `paginate` | `sort` | `filter` })",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "分页、排序、筛选变化时触发"
+    },
+    {
+      "name": "onHeaderRow",
+      "type": "function(columns, index)",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "设置头部行属性"
+    },
+    {
+      "name": "onRow",
+      "type": "function(record, index)",
+      "default": "-",
+      "table": "Table",
+      "parent": "table",
+      "desc": "设置行属性"
+    },
+    {
+      "name": "onScroll",
+      "type": "function(event)",
+      "default": "-",
+      "since": "5.16.0",
+      "table": "Table",
+      "parent": "table",
+      "desc": "表单内容滚动时触发（虚拟滚动下只有垂直滚动会触发事件）"
+    },
+    {
+      "name": "nativeElement",
+      "type": "HTMLDivElement",
+      "since": "5.11.0",
+      "table": "Table ref",
+      "parent": "table ref",
+      "desc": "最外层 div 元素"
+    },
+    {
+      "name": "scrollTo",
+      "type": "(config: { index?: number, key?: React.Key, top?: number, offset?: number, align?: 'start' | 'center' | 'end' | 'nearest' }) =\u003e void",
+      "since": "5.11.0",
+      "table": "Table ref",
+      "parent": "table ref",
+      "desc": "滚动到目标位置（设置 `key` 时为 Record 对应的 `rowKey`）。当指定 `offset` 时，表格会滚动至目标行顶部对齐并应用指定的偏移量。`offset` 对 `top` 无效。可选 `align` 参数控制对齐方式：`start` 顶部对齐、`center` 中间对齐、`end` 底部对齐、`nearest` 智能对齐（默认）。虚拟滚动模式下不支持 `center` 对齐"
+    },
+    {
+      "name": "align",
+      "type": "`left` | `right` | `center`",
+      "default": "`left`",
+      "table": "Column",
+      "parent": "column",
+      "desc": "设置列的对齐方式"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "列样式类名"
+    },
+    {
+      "name": "colSpan",
+      "type": "number",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "表头列合并，设置为 0 时，不渲染"
+    },
+    {
+      "name": "dataIndex",
+      "type": "string | string\\[]",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "列数据在数据项中对应的路径，支持通过数组查询嵌套路径"
+    },
+    {
+      "name": "defaultFilteredValue",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "默认筛选值"
+    },
+    {
+      "name": "filterResetToDefaultFilteredValue",
+      "type": "boolean",
+      "default": "false",
+      "table": "Column",
+      "parent": "column",
+      "desc": "点击重置按钮的时候，是否恢复默认筛选值"
+    },
+    {
+      "name": "defaultSortOrder",
+      "type": "`ascend` | `descend`",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "默认排序顺序"
+    },
+    {
+      "name": "ellipsis",
+      "type": "boolean | { showTitle?: boolean }",
+      "default": "false",
+      "since": "showTitle: 4.3.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "超过宽度将自动省略，暂不支持和排序筛选一起使用。\u003cbr /\u003e设置为 `true` 或 `{ showTitle?: boolean }` 时，表格布局将变成 `tableLayout=\"fixed\"`。"
+    },
+    {
+      "name": "filterDropdown",
+      "type": "ReactNode | (props: [FilterDropdownProps](https://github.com/ant-design/ant-design/blob/ecc54dda839619e921c0ace530408871f0281c2a/components/table/interface.tsx#L79)) =\u003e ReactNode",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "可以自定义筛选菜单，此函数只负责渲染图层，需要自行编写各种交互"
+    },
+    {
+      "name": "filtered",
+      "type": "boolean",
+      "default": "false",
+      "table": "Column",
+      "parent": "column",
+      "desc": "标识数据是否经过过滤，筛选图标会高亮"
+    },
+    {
+      "name": "filteredValue",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "筛选的受控属性，外界可用此控制列的筛选状态，值为已筛选的 value 数组"
+    },
+    {
+      "name": "filterIcon",
+      "type": "ReactNode | (filtered: boolean) =\u003e ReactNode",
+      "default": "false",
+      "table": "Column",
+      "parent": "column",
+      "desc": "自定义 filter 图标。"
+    },
+    {
+      "name": "filterOnClose",
+      "type": "boolean",
+      "default": "true",
+      "since": "5.15.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "是否在筛选菜单关闭时触发筛选"
+    },
+    {
+      "name": "filterMultiple",
+      "type": "boolean",
+      "default": "true",
+      "table": "Column",
+      "parent": "column",
+      "desc": "是否多选"
+    },
+    {
+      "name": "filterMode",
+      "type": "'menu' | 'tree'",
+      "default": "'menu'",
+      "since": "4.17.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "指定筛选菜单的用户界面"
+    },
+    {
+      "name": "filterSearch",
+      "type": "boolean | function(input, record):boolean",
+      "default": "false",
+      "since": "boolean:4.17.0 function:4.19.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "筛选菜单项是否可搜索"
+    },
+    {
+      "name": "filters",
+      "type": "object\\[]",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "表头的筛选菜单项"
+    },
+    {
+      "name": "filterDropdownProps",
+      "type": "[DropdownProps](/components/dropdown#api)",
+      "default": "-",
+      "since": "5.22.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "自定义下拉属性，在 `\u003c5.22.0` 之前可用 `filterDropdownOpen` 和 `onFilterDropdownOpenChange`"
+    },
+    {
+      "name": "fixed",
+      "type": "boolean | string",
+      "default": "false",
+      "table": "Column",
+      "parent": "column",
+      "desc": "（IE 下无效）列是否固定，可选 `true` (等效于 `'start'`) `'start'` `'end'`"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "React 需要的 key，如果已经设置了唯一的 `dataIndex`，可以忽略这个属性"
+    },
+    {
+      "name": "render",
+      "type": "(value: V, record: T, index: number): ReactNode",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "生成复杂数据的渲染函数，参数分别为当前单元格的值，当前行数据，行索引"
+    },
+    {
+      "name": "responsive",
+      "type": "[Breakpoint](https://github.com/ant-design/ant-design/blob/015109b42b85c63146371b4e32b883cf97b088e8/components/_util/responsiveObserve.ts#L1)\\[]",
+      "default": "-",
+      "since": "4.2.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "响应式 breakpoint 配置列表。未设置则始终可见。"
+    },
+    {
+      "name": "rowScope",
+      "type": "`row` | `rowgroup`",
+      "default": "-",
+      "since": "5.1.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "设置列范围"
+    },
+    {
+      "name": "shouldCellUpdate",
+      "type": "(record, prevRecord) =\u003e boolean",
+      "default": "-",
+      "since": "4.3.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "自定义单元格渲染时机"
+    },
+    {
+      "name": "showSorterTooltip",
+      "type": "boolean | [Tooltip props](/components/tooltip-cn/#api) \u0026 `{target?: 'full-header' | 'sorter-icon' }`",
+      "default": "{ target: 'full-header' }",
+      "since": "5.16.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "表头显示下一次排序的 tooltip 提示, 覆盖 table 中 `showSorterTooltip`"
+    },
+    {
+      "name": "sortDirections",
+      "type": "Array",
+      "default": "\\[`ascend`, `descend`]",
+      "table": "Column",
+      "parent": "column",
+      "desc": "支持的排序方式，覆盖 `Table` 中 `sortDirections`， 取值为 `ascend` `descend`"
+    },
+    {
+      "name": "sorter",
+      "type": "function | boolean | { compare: function, multiple: number }",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "排序函数，本地排序使用一个函数(参考 [Array.sort](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) 的 compareFunction)。需要服务端排序可设为 `true`（单列排序） 或 `{ multiple: number }`（多列排序）"
+    },
+    {
+      "name": "sortOrder",
+      "type": "`ascend` | `descend` | null",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "排序的受控属性，外界可用此控制列的排序，可设置为 `ascend` `descend` `null`"
+    },
+    {
+      "name": "sortIcon",
+      "type": "(props: { sortOrder }) =\u003e ReactNode",
+      "default": "-",
+      "since": "5.6.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "自定义 sort 图标"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode | ({ sortColumns, filters }) =\u003e ReactNode",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "列头显示文字（函数用法 `3.10.0` 后支持）"
+    },
+    {
+      "name": "width",
+      "type": "string | number",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "列宽度（[指定了也不生效？](https://github.com/ant-design/ant-design/issues/13825#issuecomment-449889241)）"
+    },
+    {
+      "name": "minWidth",
+      "type": "number",
+      "default": "-",
+      "since": "5.21.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "最小列宽度，只在 `tableLayout=\"auto\"` 时有效"
+    },
+    {
+      "name": "hidden",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.13.0",
+      "table": "Column",
+      "parent": "column",
+      "desc": "隐藏列"
+    },
+    {
+      "name": "onCell",
+      "type": "function(record, rowIndex)",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "设置单元格属性"
+    },
+    {
+      "name": "onFilter",
+      "type": "function",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "本地模式下，确定筛选的运行函数"
+    },
+    {
+      "name": "onHeaderCell",
+      "type": "function(column)",
+      "default": "-",
+      "table": "Column",
+      "parent": "column",
+      "desc": "设置头部单元格属性"
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "ColumnGroup",
+      "parent": "columngroup",
+      "desc": "列头显示文字"
+    },
+    {
+      "name": "placement",
+      "type": "Array",
+      "default": "\\[`bottomEnd`]",
+      "table": "pagination",
+      "parent": "pagination",
+      "desc": "指定分页显示的位置， 取值为`topStart` | `topCenter` | `topEnd` |`bottomStart` | `bottomCenter` | `bottomEnd`| `none`"
+    },
+    {
+      "name": "position",
+      "type": "Array",
+      "default": "\\[`bottomRight`]",
+      "deprecated": true,
+      "table": "pagination",
+      "parent": "pagination",
+      "desc": "指定分页显示的位置， 取值为`topLeft` | `topCenter` | `topRight` |`bottomLeft` | `bottomCenter` | `bottomRight` | `none`，请使用 `placement` 替换"
+    },
+    {
+      "name": "childrenColumnName",
+      "type": "string",
+      "default": "children",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "指定树形结构的列名"
+    },
+    {
+      "name": "columnTitle",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "4.23.0",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "自定义展开列表头"
+    },
+    {
+      "name": "columnWidth",
+      "type": "string | number",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "自定义展开列宽度"
+    },
+    {
+      "name": "defaultExpandAllRows",
+      "type": "boolean",
+      "default": "false",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "初始时，是否展开所有行"
+    },
+    {
+      "name": "defaultExpandedRowKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "默认展开的行"
+    },
+    {
+      "name": "expandedRowClassName",
+      "type": "string | (record, index, indent) =\u003e string",
+      "default": "-",
+      "since": "string: 5.22.0",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "展开行的 className"
+    },
+    {
+      "name": "expandedRowKeys",
+      "type": "string\\[]",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "展开的行，控制属性"
+    },
+    {
+      "name": "expandedRowRender",
+      "type": "function(record, index, indent, expanded): ReactNode",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "额外的展开行"
+    },
+    {
+      "name": "expandIcon",
+      "type": "function(props): ReactNode",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "自定义展开图标，参考[示例](https://codesandbox.io/s/fervent-bird-nuzpr)"
+    },
+    {
+      "name": "expandRowByClick",
+      "type": "boolean",
+      "default": "false",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "通过点击行来展开子行"
+    },
+    {
+      "name": "fixed",
+      "type": "boolean | string",
+      "default": "false",
+      "since": "4.16.0",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "控制展开图标是否固定，可选 `true` `'left'` `'right'`"
+    },
+    {
+      "name": "indentSize",
+      "type": "number",
+      "default": "15",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "展示树形数据时，每层缩进的宽度，以 px 为单位"
+    },
+    {
+      "name": "rowExpandable",
+      "type": "(record) =\u003e boolean",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "设置是否允许行展开（`dataSource` 若存在 `children` 字段将不生效）"
+    },
+    {
+      "name": "showExpandColumn",
+      "type": "boolean",
+      "default": "true",
+      "since": "4.18.0",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "是否显示展开图标列"
+    },
+    {
+      "name": "onExpand",
+      "type": "function(expanded, record)",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "点击展开图标时触发"
+    },
+    {
+      "name": "onExpandedRowsChange",
+      "type": "function(expandedRows)",
+      "default": "-",
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "展开的行变化时触发"
+    },
+    {
+      "name": "expandedRowOffset",
+      "type": "number",
+      "default": "-",
+      "since": "5.26.0",
+      "deprecated": true,
+      "table": "expandable",
+      "parent": "expandable",
+      "desc": "废弃：展开行的偏移列数，设置后会强制将其前面的列设为固定列。请改用 `Table.EXPAND_COLUMN` 并通过列顺序控制位置"
+    },
+    {
+      "name": "align",
+      "type": "`left` | `right` | `center`",
+      "default": "`left`",
+      "since": "5.25.0",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "设置选择列的对齐方式"
+    },
+    {
+      "name": "checkStrictly",
+      "type": "boolean",
+      "default": "true",
+      "since": "4.4.0",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "checkable 状态下节点选择完全受控（父子数据选中状态不再关联）"
+    },
+    {
+      "name": "columnTitle",
+      "type": "ReactNode | (originalNode: ReactNode) =\u003e ReactNode",
+      "default": "-",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "自定义列表选择框标题"
+    },
+    {
+      "name": "columnWidth",
+      "type": "string | number",
+      "default": "`32px`",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "自定义列表选择框宽度"
+    },
+    {
+      "name": "fixed",
+      "type": "boolean",
+      "default": "-",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "把选择框列固定在左边"
+    },
+    {
+      "name": "getCheckboxProps",
+      "type": "function(record)",
+      "default": "-",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "选择框的默认属性配置"
+    },
+    {
+      "name": "getTitleCheckboxProps",
+      "type": "function()",
+      "default": "-",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "标题选择框的默认属性配置"
+    },
+    {
+      "name": "hideSelectAll",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.3.0",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "隐藏全选勾选框与自定义选择项"
+    },
+    {
+      "name": "preserveSelectedRowKeys",
+      "type": "boolean",
+      "default": "-",
+      "since": "4.4.0",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "当数据被删除时仍然保留选项的 `key`"
+    },
+    {
+      "name": "renderCell",
+      "type": "(checked: boolean, record: T, index: number, originNode: ReactNode): ReactNode",
+      "default": "-",
+      "since": "4.1.0",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "渲染勾选框，用法与 Column 的 `render` 相同"
+    },
+    {
+      "name": "selectedRowKeys",
+      "type": "string\\[] | number\\[]",
+      "default": "\\[]",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "指定选中项的 key 数组，需要和 onChange 进行配合"
+    },
+    {
+      "name": "defaultSelectedRowKeys",
+      "type": "string\\[] | number\\[]",
+      "default": "\\[]",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "默认选中项的 key 数组"
+    },
+    {
+      "name": "selections",
+      "type": "object\\[] | boolean",
+      "default": "true",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "自定义选择项 [配置项](#selection), 设为 `true` 时使用默认选择项"
+    },
+    {
+      "name": "type",
+      "type": "`checkbox` | `radio`",
+      "default": "`checkbox`",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "多选/单选"
+    },
+    {
+      "name": "onCell",
+      "type": "function(record, rowIndex)",
+      "default": "-",
+      "since": "5.5.0",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "设置单元格属性，用法与 Column 的 `onCell` 相同"
+    },
+    {
+      "name": "onChange",
+      "type": "function(selectedRowKeys, selectedRows, info: { type })",
+      "default": "-",
+      "since": "`info.type`: 4.21.0",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "选中项发生变化时的回调"
+    },
+    {
+      "name": "onSelect",
+      "type": "function(record, selected, selectedRows, nativeEvent)",
+      "default": "-",
+      "table": "rowSelection",
+      "parent": "rowselection",
+      "desc": "用户手动选择/取消选择某行的回调"
+    },
+    {
+      "name": "scrollToFirstRowOnChange",
+      "type": "boolean",
+      "default": "-",
+      "table": "scroll",
+      "parent": "scroll",
+      "desc": "当分页、排序、筛选变化后是否滚动到表格顶部"
+    },
+    {
+      "name": "x",
+      "type": "string | number | true",
+      "default": "-",
+      "table": "scroll",
+      "parent": "scroll",
+      "desc": "设置横向滚动，也可用于指定滚动区域的宽，可以设置为像素值，百分比，`true` 和 ['max-content'](https://developer.mozilla.org/zh-CN/docs/Web/CSS/width#max-content)"
+    },
+    {
+      "name": "y",
+      "type": "string | number",
+      "default": "-",
+      "table": "scroll",
+      "parent": "scroll",
+      "desc": "设置纵向滚动，也可用于指定滚动区域的高，可以设置为像素值"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "default": "-",
+      "table": "selection",
+      "parent": "selection",
+      "desc": "React 需要的 key，建议设置"
+    },
+    {
+      "name": "text",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "selection",
+      "parent": "selection",
+      "desc": "选择项显示的文字"
+    },
+    {
+      "name": "onSelect",
+      "type": "function(changeableRowKeys)",
+      "default": "-",
+      "table": "selection",
+      "parent": "selection",
+      "desc": "选择项点击回调"
+    }
+  ],
+  "semantic": [
+    {
+      "name": "root",
+      "desc": "根元素，包含字体大小、背景色、圆角、滚动条颜色等表格容器的基础样式"
+    },
+    {
+      "name": "title",
+      "desc": "标题元素，包含表格标题的样式和布局"
+    },
+    {
+      "name": "content",
+      "desc": "内容元素，包含表格内容区域的样式和布局"
+    }
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "ajax",
+      "file": "demo/ajax.tsx",
+      "has_md": true
+    },
+    {
+      "id": "auto-height",
+      "file": "demo/auto-height.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "bordered",
+      "file": "demo/bordered.tsx",
+      "has_md": true
+    },
+    {
+      "id": "colspan-rowspan",
+      "file": "demo/colspan-rowspan.tsx",
+      "has_md": true
+    },
+    {
+      "id": "column-defaults",
+      "file": "demo/column-defaults.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-empty",
+      "file": "demo/custom-empty.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-filter-panel",
+      "file": "demo/custom-filter-panel.tsx",
+      "has_md": true
+    },
+    {
+      "id": "drag-column-sorting",
+      "file": "demo/drag-column-sorting.tsx",
+      "has_md": true
+    },
+    {
+      "id": "drag-sorting",
+      "file": "demo/drag-sorting.tsx",
+      "has_md": true
+    },
+    {
+      "id": "drag-sorting-handler",
+      "file": "demo/drag-sorting-handler.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic-settings",
+      "file": "demo/dynamic-settings.tsx",
+      "has_md": true
+    },
+    {
+      "id": "edit-cell",
+      "file": "demo/edit-cell.tsx",
+      "has_md": true
+    },
+    {
+      "id": "edit-row",
+      "file": "demo/edit-row.tsx",
+      "has_md": true
+    },
+    {
+      "id": "ellipsis",
+      "file": "demo/ellipsis.tsx",
+      "has_md": true
+    },
+    {
+      "id": "ellipsis-custom-tooltip",
+      "file": "demo/ellipsis-custom-tooltip.tsx",
+      "has_md": true
+    },
+    {
+      "id": "expand",
+      "file": "demo/expand.tsx",
+      "has_md": true
+    },
+    {
+      "id": "expand-sticky",
+      "file": "demo/expand-sticky.tsx",
+      "has_md": true
+    },
+    {
+      "id": "filter-in-tree",
+      "file": "demo/filter-in-tree.tsx",
+      "has_md": true
+    },
+    {
+      "id": "filter-search",
+      "file": "demo/filter-search.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fixed-columns",
+      "file": "demo/fixed-columns.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fixed-columns-header",
+      "file": "demo/fixed-columns-header.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fixed-gapped-columns",
+      "file": "demo/fixed-gapped-columns.tsx",
+      "has_md": true
+    },
+    {
+      "id": "fixed-header",
+      "file": "demo/fixed-header.tsx",
+      "has_md": true
+    },
+    {
+      "id": "grouping-columns",
+      "file": "demo/grouping-columns.tsx",
+      "has_md": true
+    },
+    {
+      "id": "head",
+      "file": "demo/head.tsx",
+      "has_md": true
+    },
+    {
+      "id": "hidden-columns",
+      "file": "demo/hidden-columns.tsx",
+      "has_md": true
+    },
+    {
+      "id": "jsx",
+      "file": "demo/jsx.tsx",
+      "has_md": true
+    },
+    {
+      "id": "measure-row-render",
+      "file": "demo/measure-row-render.tsx",
+      "has_md": true
+    },
+    {
+      "id": "multiple-sorter",
+      "file": "demo/multiple-sorter.tsx",
+      "has_md": true
+    },
+    {
+      "id": "narrow",
+      "file": "demo/narrow.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nest-table-border-debug",
+      "file": "demo/nest-table-border-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "nested-table",
+      "file": "demo/nested-table.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nested-table-in-tabs-debug",
+      "file": "demo/nested-table-in-tabs-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "order-column",
+      "file": "demo/order-column.tsx",
+      "has_md": true
+    },
+    {
+      "id": "pagination",
+      "file": "demo/pagination.tsx",
+      "has_md": true
+    },
+    {
+      "id": "reset-filter",
+      "file": "demo/reset-filter.tsx",
+      "has_md": true
+    },
+    {
+      "id": "responsive",
+      "file": "demo/responsive.tsx",
+      "has_md": true
+    },
+    {
+      "id": "row-selection",
+      "file": "demo/row-selection.tsx",
+      "has_md": true
+    },
+    {
+      "id": "row-selection-and-operation",
+      "file": "demo/row-selection-and-operation.tsx",
+      "has_md": true
+    },
+    {
+      "id": "row-selection-custom",
+      "file": "demo/row-selection-custom.tsx",
+      "has_md": true
+    },
+    {
+      "id": "row-selection-custom-debug",
+      "file": "demo/row-selection-custom-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "row-selection-debug",
+      "file": "demo/row-selection-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "selections-debug",
+      "file": "demo/selections-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "sticky",
+      "file": "demo/sticky.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "summary",
+      "file": "demo/summary.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tree-data",
+      "file": "demo/tree-data.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tree-table-ellipsis",
+      "file": "demo/tree-table-ellipsis.tsx",
+      "has_md": true
+    },
+    {
+      "id": "tree-table-preserveSelectedRowKeys",
+      "file": "demo/tree-table-preserveSelectedRowKeys.tsx",
+      "has_md": true
+    },
+    {
+      "id": "virtual-list",
+      "file": "demo/virtual-list.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-table",
+    "tokens": [
+      {
+        "name": "headerBg",
+        "type": "string",
+        "desc": "Background of table header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerColor",
+        "type": "string",
+        "desc": "Color of table header text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerSortActiveBg",
+        "type": "string",
+        "desc": "Background color of table header when sorted",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerSortHoverBg",
+        "type": "string",
+        "desc": "Background color of table header when sorted and hovered",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "bodySortBg",
+        "type": "string",
+        "desc": "Background color of table sorted column",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "rowHoverBg",
+        "type": "string",
+        "desc": "Background color of table hovered row",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "rowSelectedBg",
+        "type": "string",
+        "desc": "Background color of table selected row",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "rowSelectedHoverBg",
+        "type": "string",
+        "desc": "Background color of table selected row when hovered",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "rowExpandedBg",
+        "type": "string",
+        "desc": "Background color of table expanded row",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cellPaddingBlock",
+        "type": "number",
+        "desc": "Vertical padding of table cell",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cellPaddingInline",
+        "type": "number",
+        "desc": "Horizontal padding of table cell (large size by default)",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cellPaddingBlockMD",
+        "type": "number",
+        "desc": "Vertical padding of table cell (middle size)",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cellPaddingInlineMD",
+        "type": "number",
+        "desc": "Horizontal padding of table cell (middle size)",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cellPaddingBlockSM",
+        "type": "number",
+        "desc": "Vertical padding of table cell (small size)",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cellPaddingInlineSM",
+        "type": "number",
+        "desc": "Horizontal padding of table cell (small size)",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "borderColor",
+        "type": "string",
+        "desc": "Border color of table",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerBorderRadius",
+        "type": "number",
+        "desc": "Border radius of table header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "footerBg",
+        "type": "string",
+        "desc": "Background of footer",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "footerColor",
+        "type": "string",
+        "desc": "Color of footer text",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cellFontSize",
+        "type": "number",
+        "desc": "Font size of table cell (large size by default)",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cellFontSizeMD",
+        "type": "number",
+        "desc": "Font size of table cell (middle size)",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "cellFontSizeSM",
+        "type": "number",
+        "desc": "Font size of table cell (small size)",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerSplitColor",
+        "type": "string",
+        "desc": "Split border color of table header",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "fixedHeaderSortActiveBg",
+        "type": "string",
+        "desc": "Background color of fixed table header when sorted",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerFilterHoverBg",
+        "type": "string",
+        "desc": "Background color of table header filter button when hovered",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "filterDropdownMenuBg",
+        "type": "string",
+        "desc": "Background of filter dropdown menu item",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "filterDropdownBg",
+        "type": "string",
+        "desc": "Color of filter dropdown",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "expandIconBg",
+        "type": "string",
+        "desc": "Background of expand button",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "selectionColumnWidth",
+        "type": "number | string",
+        "desc": "Width of selection column",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "stickyScrollBarBg",
+        "type": "string",
+        "desc": "Background of sticky scrollbar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "stickyScrollBarBorderRadius",
+        "type": "number",
+        "desc": "Border radius of sticky scrollbar",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "expandIconMarginTop",
+        "type": "number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "expandIconHalfInner",
+        "type": "number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "expandIconSize",
+        "type": "number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "expandIconScale",
+        "type": "number",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerIconColor",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "headerIconHoverColor",
+        "type": "string",
+        "src": "ComponentToken"
+      },
+      {
+        "name": "tableFontSize",
+        "type": "number",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableRadius",
+        "type": "number",
+        "src": "TableToken"
+      },
+      {
+        "name": "tablePaddingHorizontal",
+        "type": "number",
+        "src": "TableToken"
+      },
+      {
+        "name": "tablePaddingVertical",
+        "type": "number",
+        "src": "TableToken"
+      },
+      {
+        "name": "tablePaddingHorizontalMiddle",
+        "type": "number",
+        "src": "TableToken"
+      },
+      {
+        "name": "tablePaddingVerticalMiddle",
+        "type": "number",
+        "src": "TableToken"
+      },
+      {
+        "name": "tablePaddingHorizontalSmall",
+        "type": "number",
+        "src": "TableToken"
+      },
+      {
+        "name": "tablePaddingVerticalSmall",
+        "type": "number",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableBorderColor",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableHeaderTextColor",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableHeaderBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableFooterTextColor",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableFooterBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableHeaderCellSplitColor",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableHeaderSortBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableHeaderSortHoverBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableBodySortBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableFixedHeaderSortActiveBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableHeaderFilterActiveBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableFilterDropdownBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableFilterDropdownHeight",
+        "type": "number | string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableRowHoverBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableSelectedRowBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableSelectedRowHoverBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableFontSizeMiddle",
+        "type": "number",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableFontSizeSmall",
+        "type": "number",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableSelectionColumnWidth",
+        "type": "number | string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableExpandIconBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableExpandColumnWidth",
+        "type": "number | string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableExpandedRowBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableFilterDropdownWidth",
+        "type": "number",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableFilterDropdownSearchWidth",
+        "type": "number",
+        "src": "TableToken"
+      },
+      {
+        "name": "zIndexTableFixed",
+        "type": "number",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableScrollThumbSize",
+        "type": "number",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableScrollThumbBg",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableScrollThumbBgHover",
+        "type": "string",
+        "src": "TableToken"
+      },
+      {
+        "name": "tableScrollBg",
+        "type": "string",
+        "src": "TableToken"
+      }
+    ],
+    "token_defaults": null,
+    "merged_tokens": [
+      {
+        "key": "tableFontSize",
+        "value": "cellFontSize"
+      },
+      {
+        "key": "tableBg",
+        "value": "colorBgContainer"
+      },
+      {
+        "key": "tableRadius",
+        "value": "headerBorderRadius"
+      },
+      {
+        "key": "tablePaddingVertical",
+        "value": "cellPaddingBlock"
+      },
+      {
+        "key": "tablePaddingHorizontal",
+        "value": "cellPaddingInline"
+      },
+      {
+        "key": "tablePaddingVerticalMiddle",
+        "value": "cellPaddingBlockMD"
+      },
+      {
+        "key": "tablePaddingHorizontalMiddle",
+        "value": "cellPaddingInlineMD"
+      },
+      {
+        "key": "tablePaddingVerticalSmall",
+        "value": "cellPaddingBlockSM"
+      },
+      {
+        "key": "tablePaddingHorizontalSmall",
+        "value": "cellPaddingInlineSM"
+      },
+      {
+        "key": "tableBorderColor",
+        "value": "borderColor"
+      },
+      {
+        "key": "tableHeaderTextColor",
+        "value": "headerColor"
+      },
+      {
+        "key": "tableHeaderBg",
+        "value": "headerBg"
+      },
+      {
+        "key": "tableFooterTextColor",
+        "value": "footerColor"
+      },
+      {
+        "key": "tableFooterBg",
+        "value": "footerBg"
+      },
+      {
+        "key": "tableHeaderCellSplitColor",
+        "value": "headerSplitColor"
+      },
+      {
+        "key": "tableHeaderSortBg",
+        "value": "headerSortActiveBg"
+      },
+      {
+        "key": "tableHeaderSortHoverBg",
+        "value": "headerSortHoverBg"
+      },
+      {
+        "key": "tableBodySortBg",
+        "value": "bodySortBg"
+      },
+      {
+        "key": "tableFixedHeaderSortActiveBg",
+        "value": "fixedHeaderSortActiveBg"
+      },
+      {
+        "key": "tableHeaderFilterActiveBg",
+        "value": "headerFilterHoverBg"
+      },
+      {
+        "key": "tableFilterDropdownBg",
+        "value": "filterDropdownBg"
+      },
+      {
+        "key": "tableRowHoverBg",
+        "value": "rowHoverBg"
+      },
+      {
+        "key": "tableSelectedRowBg",
+        "value": "rowSelectedBg"
+      },
+      {
+        "key": "tableSelectedRowHoverBg",
+        "value": "rowSelectedHoverBg"
+      },
+      {
+        "key": "zIndexTableFixed",
+        "value": ""
+      },
+      {
+        "key": "tableFontSizeMiddle",
+        "value": "cellFontSizeMD"
+      },
+      {
+        "key": "tableFontSizeSmall",
+        "value": "cellFontSizeSM"
+      },
+      {
+        "key": "tableSelectionColumnWidth",
+        "value": "selectionColumnWidth"
+      },
+      {
+        "key": "tableExpandIconBg",
+        "value": "expandIconBg"
+      },
+      {
+        "key": "tableExpandColumnWidth",
+        "value": "calc(checkboxSize).add(calc(token.padding).mul(2)).equal()"
+      },
+      {
+        "key": "tableExpandedRowBg",
+        "value": "rowExpandedBg"
+      },
+      {
+        "key": "tableFilterDropdownWidth",
+        "value": "120"
+      },
+      {
+        "key": "tableFilterDropdownHeight",
+        "value": "264"
+      },
+      {
+        "key": "tableFilterDropdownSearchWidth",
+        "value": "140"
+      },
+      {
+        "key": "tableScrollThumbSize",
+        "value": "8"
+      },
+      {
+        "key": "tableScrollThumbBg",
+        "value": "stickyScrollBarBg"
+      },
+      {
+        "key": "tableScrollThumbBgHover",
+        "value": "colorTextHeading"
+      },
+      {
+        "key": "tableScrollBg",
+        "value": "colorSplit"
+      }
+    ],
+    "unitless": [
+      "expandIconScale"
+    ],
+    "style_fns": [
+      "genTableStyle",
+      "genPaginationStyle",
+      "genSummaryStyle",
+      "genSorterStyle",
+      "genFilterStyle",
+      "genBorderedStyle",
+      "genRadiusStyle",
+      "genExpandStyle",
+      "genSummaryStyle",
+      "genEmptyStyle",
+      "genSelectionStyle",
+      "genFixedStyle",
+      "genStickyStyle",
+      "genEllipsisStyle",
+      "genSizeStyle",
+      "genRtlStyle",
+      "genVirtualStyle"
+    ],
+    "selectors": [
+      {
+        "selector": ".ant-table-wrapper .ant-table-cell-ellipsis",
+        "file": "ellipsis.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "wordBreak",
+            "value": "'keep-all'"
+          }
+        ],
+        "includes": [
+          "textEllipsis"
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-cell-ellipsis \n          \u0026.ant-table-cell-fix-start-shadow,\n          \u0026.ant-table-cell-fix-end-shadow\n        ",
+        "file": "ellipsis.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "overflow",
+            "value": "'visible'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-cell-ellipsis \n          \u0026.ant-table-cell-fix-start-shadow,\n          \u0026.ant-table-cell-fix-end-shadow\n         .ant-table-cell-content",
+        "file": "ellipsis.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          }
+        ],
+        "includes": [
+          "textEllipsis"
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-cell-ellipsis .ant-table-column-title",
+        "file": "ellipsis.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "wordBreak",
+            "value": "'keep-all'"
+          }
+        ],
+        "includes": [
+          "textEllipsis"
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-tbody \u003e tr.ant-table-placeholder",
+        "file": "empty.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "color",
+            "value": "token.colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-tbody \u003e tr.ant-table-placeholder:hover \u003e td",
+        "file": "empty.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.colorBgContainer"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-tbody \u003e tr.ant-table-placeholder:hover \u003e th",
+        "file": "empty.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.colorBgContainer"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-expand-icon-col",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "tableExpandColumnWidth"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-expanded-row-fixed",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "margin",
+            "value": "`${unit(calc(tablePaddingVertical).mul(-1).equal())} ${unit(\n          calc(tablePaddingHorizontal).mul(-1).equal(),\n        )}`"
+          },
+          {
+            "key": "padding",
+            "value": "`${unit(tablePaddingVertical)} ${unit(tablePaddingHorizontal)}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-expand-icon",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "float",
+            "value": "'left'"
+          },
+          {
+            "key": "width",
+            "value": "expandIconSize"
+          },
+          {
+            "key": "height",
+            "value": "expandIconSize"
+          },
+          {
+            "key": "color",
+            "value": "'inherit'"
+          },
+          {
+            "key": "lineHeight",
+            "value": "unit(expandIconSize)"
+          },
+          {
+            "key": "background",
+            "value": "tableExpandIconBg"
+          },
+          {
+            "key": "border",
+            "value": "tableBorder"
+          },
+          {
+            "key": "borderRadius",
+            "value": ""
+          },
+          {
+            "key": "transform",
+            "value": "`scale(${expandIconScale})`"
+          }
+        ],
+        "includes": [
+          "operationUnit(token)"
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-expand-icon-cell",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-expand-icon-cell .ant-table-row-expand-icon",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          },
+          {
+            "key": "float",
+            "value": "'none'"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'sub'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-expand-icon-collapsed::after",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'rotate(0deg)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-expand-icon-collapsed::before",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'rotate(-180deg)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-expand-icon-spaced::after",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          },
+          {
+            "key": "content",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-expand-icon-spaced::before",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          },
+          {
+            "key": "content",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-expand-icon::after",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "background",
+            "value": "'currentcolor'"
+          },
+          {
+            "key": "transition",
+            "value": "`transform ${motionDurationSlow} ease-out`"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "top",
+            "value": "expandIconLineOffset"
+          },
+          {
+            "key": "bottom",
+            "value": "expandIconLineOffset"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "expandIconHalfInner"
+          },
+          {
+            "key": "width",
+            "value": "lineWidth"
+          },
+          {
+            "key": "transform",
+            "value": "'rotate(90deg)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-expand-icon::before",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "background",
+            "value": "'currentcolor'"
+          },
+          {
+            "key": "transition",
+            "value": "`transform ${motionDurationSlow} ease-out`"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "top",
+            "value": "expandIconHalfInner"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "expandIconLineOffset"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "expandIconLineOffset"
+          },
+          {
+            "key": "height",
+            "value": "lineWidth"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-expand-icon:active",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "'currentcolor'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-expand-icon:focus",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "'currentcolor'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-expand-icon:hover",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderColor",
+            "value": "'currentcolor'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-indent",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "1"
+          },
+          {
+            "key": "float",
+            "value": "'left'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-indent + .ant-table-row-expand-icon",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginTop",
+            "value": "expandIconMarginTop"
+          },
+          {
+            "key": "marginInlineEnd",
+            "value": "paddingXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper tr.ant-table-expanded-row .ant-table-descriptions-view",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper tr.ant-table-expanded-row .ant-table-descriptions-view table",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'auto'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper tr.ant-table-expanded-row \u003e td",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "tableExpandedRowBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper tr.ant-table-expanded-row \u003e th",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "tableExpandedRowBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper tr.ant-table-expanded-row:hover \u003e td",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "tableExpandedRowBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper tr.ant-table-expanded-row:hover \u003e th",
+        "file": "expand.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "tableExpandedRowBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-row-expand-icon-spaced",
+        "file": "expand.ts",
+        "line": 6,
+        "css": [
+          {
+            "key": "background",
+            "value": "'transparent'"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "visibility",
+            "value": "'hidden'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minWidth",
+            "value": "tableFilterDropdownWidth"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "tableFilterDropdownBg"
+          },
+          {
+            "key": "borderRadius",
+            "value": ""
+          },
+          {
+            "key": "boxShadow",
+            "value": "boxShadowSecondary"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-dropdown-menu:empty::after",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'block'"
+          },
+          {
+            "key": "padding",
+            "value": "`${unit(paddingXS)} 0`"
+          },
+          {
+            "key": "color",
+            "value": "colorTextDisabled"
+          },
+          {
+            "key": "fontSize",
+            "value": "fontSizeSM"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          },
+          {
+            "key": "content",
+            "value": "'\"Not Found\"'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-btns",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'space-between'"
+          },
+          {
+            "key": "padding",
+            "value": "`${unit(calc(paddingXS).sub(lineWidth).equal())} ${unit(paddingXS)}`"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "borderTop",
+            "value": "tableBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-checkall",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "marginBottom",
+            "value": "paddingXXS"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "paddingXXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-search",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "paddingXS"
+          },
+          {
+            "key": "borderBottom",
+            "value": "tableBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-search-input .ant-table",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorTextDisabled"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-search-input input",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "minWidth",
+            "value": "tableFilterDropdownSearchWidth"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-tree",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingBlock",
+            "value": "`${unit(paddingXS)} 0`"
+          },
+          {
+            "key": "paddingInline",
+            "value": "paddingXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-tree .ant-table-tree",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-tree .ant-table-tree-treenode .ant-table-tree-node-content-wrapper:hover",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "controlItemBgHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-tree .ant-table-tree-treenode-checkbox-checked .ant-table-tree-node-content-wrapper",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "controlItemBgActive"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-filter-dropdown-tree .ant-table-tree-treenode-checkbox-checked .ant-table-tree-node-content-wrapper:hover",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "controlItemBgActive"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown, .ant-table-filter-dropdown-submenu .ant-table-checkbox-wrapper + span",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineStart",
+            "value": "paddingXS"
+          },
+          {
+            "key": "color",
+            "value": "colorText"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown, .ant-table-filter-dropdown-submenu \u003e ul",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "maxHeight",
+            "value": "'calc(100vh - 130px)'"
+          },
+          {
+            "key": "overflowX",
+            "value": "'hidden'"
+          },
+          {
+            "key": "overflowY",
+            "value": "'auto'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-filter-column",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'space-between'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-filter-trigger",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "marginBlock",
+            "value": "calc(paddingXXS).mul(-1).equal()"
+          },
+          {
+            "key": "marginInline",
+            "value": "`${unit(paddingXXS)} ${unit(\n            calc(tablePaddingHorizontal).div(2).mul(-1).equal(),\n          )}`"
+          },
+          {
+            "key": "padding",
+            "value": "`0 ${unit(paddingXXS)}`"
+          },
+          {
+            "key": "color",
+            "value": "headerIconColor"
+          },
+          {
+            "key": "fontSize",
+            "value": "fontSizeSM"
+          },
+          {
+            "key": "borderRadius",
+            "value": ""
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-filter-trigger.active",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-filter-trigger:hover",
+        "file": "filter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "colorIcon"
+          },
+          {
+            "key": "background",
+            "value": "tableHeaderFilterActiveBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-dropdown .ant-table-filter-dropdown .ant-table-dropdown-menu",
+        "file": "filter.ts",
+        "line": 4,
+        "css": [
+          {
+            "key": "maxHeight",
+            "value": "tableFilterDropdownHeight"
+          },
+          {
+            "key": "overflowX",
+            "value": "'hidden'"
+          },
+          {
+            "key": "border",
+            "value": "0"
+          },
+          {
+            "key": "boxShadow",
+            "value": "'none'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "'unset'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "filterDropdownMenuBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper ${componentCls}-cell-fix",
+        "file": "fixed.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndex",
+            "value": "`calc(var(--z-offset-reverse) + ${zIndexTableFixed})`"
+          },
+          {
+            "key": "background",
+            "value": "tableBg"
+          },
+          {
+            "key": "\u0026:after",
+            "value": "sharedShadowStyle"
+          },
+          {
+            "key": "\u0026-start-shadow-show:after",
+            "value": "leftShadowStyle"
+          },
+          {
+            "key": "\u0026-end-shadow-show:after",
+            "value": "rightShadowStyle"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper ${componentCls}-cell-fix-end:after",
+        "file": "fixed.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineEnd",
+            "value": "'100%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper ${componentCls}-cell-fix-start:after",
+        "file": "fixed.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "insetInlineStart",
+            "value": "'100%'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-cell${componentCls}-cell-fix",
+        "file": "fixed.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'sticky'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-container",
+        "file": "fixed.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-container:after",
+        "file": "fixed.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndex",
+            "value": "`calc(var(--columns-count) * 2 + ${zIndexTableFixed} + 1)`"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "0"
+          }
+        ],
+        "includes": [
+          "sharedShadowStyle"
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-container:before",
+        "file": "fixed.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndex",
+            "value": "`calc(var(--columns-count) * 2 + ${zIndexTableFixed} + 1)`"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          }
+        ],
+        "includes": [
+          "sharedShadowStyle"
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-has-fix-end .ant-table-container:after",
+        "file": "fixed.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-has-fix-start .ant-table-container:before",
+        "file": "fixed.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper",
+        "file": "fixed.ts",
+        "line": 52,
+        "css": [
+          {
+            "key": "[`${componentCls}-fix-start-shadow-show ${componentCls}-container:before`]",
+            "value": "leftShadowStyle"
+          },
+          {
+            "key": "[`${componentCls}-fix-end-shadow-show ${componentCls}-container:after`]",
+            "value": "rightShadowStyle"
+          }
+        ]
+      },
+      {
+        "selector": "",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "headerBg",
+            "value": "colorFillAlterSolid"
+          },
+          {
+            "key": "headerColor",
+            "value": "colorTextHeading"
+          },
+          {
+            "key": "headerSortActiveBg",
+            "value": "colorFillSecondarySolid"
+          },
+          {
+            "key": "headerSortHoverBg",
+            "value": "colorFillContentSolid"
+          },
+          {
+            "key": "bodySortBg",
+            "value": "colorFillAlterSolid"
+          },
+          {
+            "key": "rowHoverBg",
+            "value": "colorFillAlterSolid"
+          },
+          {
+            "key": "rowSelectedBg",
+            "value": "controlItemBgActive"
+          },
+          {
+            "key": "rowSelectedHoverBg",
+            "value": "controlItemBgActiveHover"
+          },
+          {
+            "key": "rowExpandedBg",
+            "value": "colorFillAlter"
+          },
+          {
+            "key": "cellPaddingBlock",
+            "value": "padding"
+          },
+          {
+            "key": "cellPaddingInline",
+            "value": "padding"
+          },
+          {
+            "key": "cellPaddingBlockMD",
+            "value": "paddingSM"
+          },
+          {
+            "key": "cellPaddingInlineMD",
+            "value": "paddingXS"
+          },
+          {
+            "key": "cellPaddingBlockSM",
+            "value": "paddingXS"
+          },
+          {
+            "key": "cellPaddingInlineSM",
+            "value": "paddingXS"
+          },
+          {
+            "key": "borderColor",
+            "value": "colorBorderSecondary"
+          },
+          {
+            "key": "headerBorderRadius",
+            "value": "borderRadiusLG"
+          },
+          {
+            "key": "footerBg",
+            "value": "colorFillAlterSolid"
+          },
+          {
+            "key": "footerColor",
+            "value": "colorTextHeading"
+          },
+          {
+            "key": "cellFontSize",
+            "value": "fontSize"
+          },
+          {
+            "key": "cellFontSizeMD",
+            "value": "fontSize"
+          },
+          {
+            "key": "cellFontSizeSM",
+            "value": "fontSize"
+          },
+          {
+            "key": "headerSplitColor",
+            "value": "colorBorderSecondary"
+          },
+          {
+            "key": "fixedHeaderSortActiveBg",
+            "value": "colorFillSecondarySolid"
+          },
+          {
+            "key": "headerFilterHoverBg",
+            "value": "colorFillContent"
+          },
+          {
+            "key": "filterDropdownMenuBg",
+            "value": "colorBgContainer"
+          },
+          {
+            "key": "filterDropdownBg",
+            "value": "colorBgContainer"
+          },
+          {
+            "key": "expandIconBg",
+            "value": "colorBgContainer"
+          },
+          {
+            "key": "selectionColumnWidth",
+            "value": "controlHeight"
+          },
+          {
+            "key": "stickyScrollBarBg",
+            "value": "colorTextPlaceholder"
+          },
+          {
+            "key": "stickyScrollBarBorderRadius",
+            "value": "100"
+          },
+          {
+            "key": "expandIconMarginTop",
+            "value": "(fontSize * lineHeight - lineWidth * 3)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "clear",
+            "value": "'both'"
+          },
+          {
+            "key": "maxWidth",
+            "value": "'100%'"
+          },
+          {
+            "key": "['--rc-virtual-list-scrollbar-bg' as const]",
+            "value": "token.tableScrollBg"
+          }
+        ],
+        "includes": [
+          "clearFix()"
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper \n          .ant-table-cell,\n          .ant-table-thead \u003e tr \u003e th,\n          .ant-table-tbody \u003e tr \u003e th,\n          .ant-table-tbody \u003e tr \u003e td,\n          tfoot \u003e tr \u003e th,\n          tfoot \u003e tr \u003e td\n        ",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "padding",
+            "value": "`${unit(tablePaddingVertical)} ${unit(tablePaddingHorizontal)}`"
+          },
+          {
+            "key": "overflowWrap",
+            "value": "'break-word'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "tableFontSize"
+          },
+          {
+            "key": "background",
+            "value": "tableBg"
+          },
+          {
+            "key": "borderRadius",
+            "value": "`${unit(tableRadius)} ${unit(tableRadius)} 0 0`"
+          },
+          {
+            "key": "scrollbarColor",
+            "value": "`${token.tableScrollThumbBg} ${token.tableScrollBg}`"
+          }
+        ],
+        "includes": [
+          "resetComponent(token)"
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-footer",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "`${unit(tablePaddingVertical)} ${unit(tablePaddingHorizontal)}`"
+          },
+          {
+            "key": "color",
+            "value": "tableFooterTextColor"
+          },
+          {
+            "key": "background",
+            "value": "tableFooterBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-tbody \u003e tr \u003e .ant-table-measure-cell",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingBlock",
+            "value": "`0 !important`"
+          },
+          {
+            "key": "borderBlock",
+            "value": "`0 !important`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-tbody \u003e tr \u003e .ant-table-measure-cell .ant-table-measure-cell-content",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "0"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "pointerEvents",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-tbody \u003e tr \u003e td",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottom",
+            "value": "tableBorder"
+          },
+          {
+            "key": "transition",
+            "value": "[`background-color`, `border-color`]"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-tbody \u003e tr \u003e th",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottom",
+            "value": "tableBorder"
+          },
+          {
+            "key": "transition",
+            "value": "[`background-color`, `border-color`]"
+          },
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "color",
+            "value": "tableHeaderTextColor"
+          },
+          {
+            "key": "fontWeight",
+            "value": "fontWeightStrong"
+          },
+          {
+            "key": "textAlign",
+            "value": "'start'"
+          },
+          {
+            "key": "background",
+            "value": "tableHeaderBg"
+          },
+          {
+            "key": "borderBottom",
+            "value": "tableBorder"
+          },
+          {
+            "key": "transition",
+            "value": "`background-color ${motionDurationMid} ease`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-thead \u003e tr \u003e td",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "color",
+            "value": "tableHeaderTextColor"
+          },
+          {
+            "key": "fontWeight",
+            "value": "fontWeightStrong"
+          },
+          {
+            "key": "textAlign",
+            "value": "'start'"
+          },
+          {
+            "key": "background",
+            "value": "tableHeaderBg"
+          },
+          {
+            "key": "borderBottom",
+            "value": "tableBorder"
+          },
+          {
+            "key": "transition",
+            "value": "`background-color ${motionDurationMid} ease`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-thead \u003e tr \u003e td:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "0"
+          },
+          {
+            "key": "width",
+            "value": "1"
+          },
+          {
+            "key": "height",
+            "value": "'1.6em'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "tableHeaderCellSplitColor"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(-50%)'"
+          },
+          {
+            "key": "transition",
+            "value": "`background-color ${motionDurationMid}`"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-thead \u003e tr \u003e td[colspan]:not([colspan='1'])",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-thead \u003e tr \u003e th",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "color",
+            "value": "tableHeaderTextColor"
+          },
+          {
+            "key": "fontWeight",
+            "value": "fontWeightStrong"
+          },
+          {
+            "key": "textAlign",
+            "value": "'start'"
+          },
+          {
+            "key": "background",
+            "value": "tableHeaderBg"
+          },
+          {
+            "key": "borderBottom",
+            "value": "tableBorder"
+          },
+          {
+            "key": "transition",
+            "value": "`background-color ${motionDurationMid} ease`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-thead \u003e tr \u003e th:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "'50%'"
+          },
+          {
+            "key": "insetInlineEnd",
+            "value": "0"
+          },
+          {
+            "key": "width",
+            "value": "1"
+          },
+          {
+            "key": "height",
+            "value": "'1.6em'"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "tableHeaderCellSplitColor"
+          },
+          {
+            "key": "transform",
+            "value": "'translateY(-50%)'"
+          },
+          {
+            "key": "transition",
+            "value": "`background-color ${motionDurationMid}`"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-thead \u003e tr \u003e th[colspan]:not([colspan='1'])",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-thead \u003e tr:not(:last-child) \u003e th[colspan]",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottom",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-title",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "padding",
+            "value": "`${unit(tablePaddingVertical)} ${unit(tablePaddingHorizontal)}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper table",
+        "file": "index.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "textAlign",
+            "value": "'start'"
+          },
+          {
+            "key": "borderRadius",
+            "value": "`${unit(tableRadius)} ${unit(tableRadius)} 0 0`"
+          },
+          {
+            "key": "borderCollapse",
+            "value": "'separate'"
+          },
+          {
+            "key": "borderSpacing",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-pagination",
+        "file": "pagination.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flexWrap",
+            "value": "'wrap'"
+          },
+          {
+            "key": "rowGap",
+            "value": "token.paddingXS"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-pagination \u003e *",
+        "file": "pagination.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "flex",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-pagination-center",
+        "file": "pagination.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "justifyContent",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-pagination-end",
+        "file": "pagination.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "justifyContent",
+            "value": "'flex-end'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-pagination-start",
+        "file": "pagination.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "justifyContent",
+            "value": "'flex-start'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-pagination.ant-table-pagination",
+        "file": "pagination.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "margin",
+            "value": "`${unit(margin)} 0`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table .ant-table-title + .ant-table-container",
+        "file": "radius.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderStartStartRadius",
+            "value": "0"
+          },
+          {
+            "key": "borderStartEndRadius",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table .ant-table-title + .ant-table-container .ant-table-header, table",
+        "file": "radius.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table .ant-table-title + .ant-table-container table \u003e thead \u003e tr:first-child td:first-child",
+        "file": "radius.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table .ant-table-title + .ant-table-container table \u003e thead \u003e tr:first-child td:last-child",
+        "file": "radius.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table .ant-table-title + .ant-table-container table \u003e thead \u003e tr:first-child th:first-child",
+        "file": "radius.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table .ant-table-title + .ant-table-container table \u003e thead \u003e tr:first-child th:last-child",
+        "file": "radius.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table .ant-table-title, .ant-table-header",
+        "file": "radius.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "`${unit(tableRadius)} ${unit(tableRadius)} 0 0`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-container",
+        "file": "radius.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderStartStartRadius",
+            "value": "tableRadius"
+          },
+          {
+            "key": "borderStartEndRadius",
+            "value": "tableRadius"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-container \u003e .ant-table-content",
+        "file": "radius.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderStartStartRadius",
+            "value": "tableRadius"
+          },
+          {
+            "key": "borderStartEndRadius",
+            "value": "tableRadius"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-container table \u003e thead \u003e tr:first-child \u003e *:first-child",
+        "file": "radius.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderStartStartRadius",
+            "value": "tableRadius"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-container table \u003e thead \u003e tr:first-child \u003e *:last-child",
+        "file": "radius.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderStartEndRadius",
+            "value": "tableRadius"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-container::after",
+        "file": "radius.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderStartEndRadius",
+            "value": "tableRadius"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-container::before",
+        "file": "radius.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderStartStartRadius",
+            "value": "tableRadius"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-footer",
+        "file": "radius.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderRadius",
+            "value": "`0 0 ${unit(tableRadius)} ${unit(tableRadius)}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper-rtl",
+        "file": "rtl.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          },
+          {
+            "key": "[`${componentCls}-fix-start-shadow-show ${componentCls}-container:before`]",
+            "value": "rightShadowStyle"
+          },
+          {
+            "key": "[`${componentCls}-fix-end-shadow-show ${componentCls}-container:after`]",
+            "value": "leftShadowStyle"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper-rtl .ant-table-cell-fix",
+        "file": "rtl.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "\u0026-start-shadow-show:after",
+            "value": "rightShadowStyle"
+          },
+          {
+            "key": "\u0026-end-shadow-show:after",
+            "value": "leftShadowStyle"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper-rtl .ant-table-container .ant-table-row-indent",
+        "file": "rtl.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "float",
+            "value": "'right'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper-rtl .ant-table-row-expand-icon",
+        "file": "rtl.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "float",
+            "value": "'right'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper-rtl .ant-table-row-expand-icon-collapsed::after",
+        "file": "rtl.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'rotate(0deg)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper-rtl .ant-table-row-expand-icon-collapsed::before",
+        "file": "rtl.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'rotate(180deg)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper-rtl .ant-table-row-expand-icon::after",
+        "file": "rtl.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transform",
+            "value": "'rotate(-90deg)'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper-rtl table",
+        "file": "rtl.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "direction",
+            "value": "'rtl'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper \n        table tr th.ant-table-selection-column,\n        table tr td.ant-table-selection-column,\n        .ant-table-selection-column\n      ",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "paddingInlineEnd",
+            "value": "token.paddingXS"
+          },
+          {
+            "key": "paddingInlineStart",
+            "value": "token.paddingXS"
+          },
+          {
+            "key": "textAlign",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper \n        table tr th.ant-table-selection-column,\n        table tr td.ant-table-selection-column,\n        .ant-table-selection-column\n       .ant-table-radio-wrapper",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineEnd",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-bordered .ant-table-selection-col",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "calc(tableSelectionColumnWidth).add(calc(paddingXS).mul(2)).equal()"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-bordered .ant-table-selection-col.ant-table-selection-col-with-dropdown",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "calc(tableSelectionColumnWidth)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-selection",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-selection-col",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "tableSelectionColumnWidth"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-selection-col.ant-table-selection-col-with-dropdown",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "width",
+            "value": "calc(tableSelectionColumnWidth)"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-selection-extra",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "top",
+            "value": "0"
+          },
+          {
+            "key": "zIndex",
+            "value": "1"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationSlow}`"
+          },
+          {
+            "key": "marginInlineStart",
+            "value": "'100%'"
+          },
+          {
+            "key": "paddingInlineStart",
+            "value": "unit(calc(tablePaddingHorizontal).div(4).equal())"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-selection-extra .ant-table",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "headerIconColor"
+          },
+          {
+            "key": "fontSize",
+            "value": "fontSizeIcon"
+          },
+          {
+            "key": "verticalAlign",
+            "value": "'baseline'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-selection-extra .ant-table:hover",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "headerIconHoverColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-tbody .ant-table-row \u003e .ant-table-cell-row-hover",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "tableRowHoverBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-tbody .ant-table-row.ant-table-row-selected \u003e .ant-table-cell",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "tableSelectedRowBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-tbody .ant-table-row.ant-table-row-selected \u003e .ant-table-cell-row-hover",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "tableSelectedRowHoverBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper table tr th.ant-table-selection-column.ant-table-cell-fix-left",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "zIndex",
+            "value": "calc(token.zIndexTableFixed).add(1).equal({ unit: false })"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper table tr th.ant-table-selection-column::after",
+        "file": "selection.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent !important'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper",
+        "file": "size.ts",
+        "line": 2,
+        "css": null,
+        "includes": [
+          "getSizeStyle(\n        'medium',\n        token.tablePaddingVerticalMiddle,\n        token.tablePaddingHorizontalMiddle,\n        token.tableFontSizeMiddle,\n      )",
+          "getSizeStyle(\n        'small',\n        token.tablePaddingVerticalSmall,\n        token.tablePaddingHorizontalSmall,\n        token.tableFontSizeSmall,\n      )"
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-column-sorter",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginInlineStart",
+            "value": "marginXXS"
+          },
+          {
+            "key": "color",
+            "value": "headerIconColor"
+          },
+          {
+            "key": "fontSize",
+            "value": "0"
+          },
+          {
+            "key": "transition",
+            "value": "`color ${token.motionDurationSlow}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-column-sorter .ant-table-column-sorter-up + .ant-table-column-sorter-down",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "marginTop",
+            "value": "'-0.3em'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-column-sorter-down",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "fontSizeIcon"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-column-sorter-down.active",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-column-sorter-inner",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'inline-flex'"
+          },
+          {
+            "key": "flexDirection",
+            "value": "'column'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-column-sorter-up",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "fontSize",
+            "value": "fontSizeIcon"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-column-sorter-up.active",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-column-sorters",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "flex",
+            "value": "'auto'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "justifyContent",
+            "value": "'space-between'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-column-sorters-tooltip-target-sorter::after",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-column-sorters::after",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "inset",
+            "value": "0"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          },
+          {
+            "key": "height",
+            "value": "'100%'"
+          },
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-column-sorters:hover .ant-table-column-sorter",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "headerIconHoverColor"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-column-title",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "zIndex",
+            "value": "1"
+          },
+          {
+            "key": "flex",
+            "value": "1"
+          },
+          {
+            "key": "minWidth",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-thead th.ant-table-column-has-sorters",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "outline",
+            "value": "'none'"
+          },
+          {
+            "key": "cursor",
+            "value": "'pointer'"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationSlow}, left 0s`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-thead th.ant-table-column-has-sorters \n          \u0026.ant-table-cell-fix-left:hover,\n          \u0026.ant-table-cell-fix-right:hover\n        ",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.tableFixedHeaderSortActiveBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-thead th.ant-table-column-has-sorters:focus-visible",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "color",
+            "value": "token.colorPrimary"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-thead th.ant-table-column-has-sorters:hover",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.tableHeaderSortHoverBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-thead th.ant-table-column-has-sorters:hover::before",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent !important'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-thead th.ant-table-column-sort",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.tableHeaderSortBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-thead th.ant-table-column-sort::before",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "'transparent !important'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper td.ant-table-column-sort",
+        "file": "sorter.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "background",
+            "value": "token.tableBodySortBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-sticky-holder",
+        "file": "sticky.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'sticky'"
+          },
+          {
+            "key": "zIndex",
+            "value": "`calc(var(--columns-count) * 2 + ${zIndexTableFixed} + 1)`"
+          },
+          {
+            "key": "background",
+            "value": "token.colorBgContainer"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-sticky-scroll",
+        "file": "sticky.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'sticky'"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "height",
+            "value": "`${unit(tableScrollThumbSize)} !important`"
+          },
+          {
+            "key": "zIndex",
+            "value": "`calc(var(--columns-count) * 2 + ${zIndexTableFixed} + 1)`"
+          },
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "alignItems",
+            "value": "'center'"
+          },
+          {
+            "key": "background",
+            "value": "tableScrollBg"
+          },
+          {
+            "key": "borderTop",
+            "value": "tableBorder"
+          },
+          {
+            "key": "opacity",
+            "value": "opacityLoading"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-sticky-scroll-bar",
+        "file": "sticky.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "height",
+            "value": "tableScrollThumbSize"
+          },
+          {
+            "key": "backgroundColor",
+            "value": "tableScrollThumbBg"
+          },
+          {
+            "key": "borderRadius",
+            "value": "stickyScrollBarBorderRadius"
+          },
+          {
+            "key": "transition",
+            "value": "`all ${token.motionDurationSlow}, transform 0s`"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-sticky-scroll-bar-active",
+        "file": "sticky.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "tableScrollThumbBgHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-sticky-scroll-bar:hover",
+        "file": "sticky.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "backgroundColor",
+            "value": "tableScrollThumbBgHover"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-sticky-scroll:hover",
+        "file": "sticky.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "transformOrigin",
+            "value": "'center bottom'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-summary",
+        "file": "summary.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'relative'"
+          },
+          {
+            "key": "zIndex",
+            "value": "token.zIndexTableFixed"
+          },
+          {
+            "key": "background",
+            "value": "token.tableBg"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-summary \u003e tr \u003e td",
+        "file": "summary.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottom",
+            "value": "tableBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-summary \u003e tr \u003e th",
+        "file": "summary.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottom",
+            "value": "tableBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper div.ant-table-summary",
+        "file": "summary.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "boxShadow",
+            "value": "`0 ${unit(calc(lineWidth).mul(-1).equal())} 0 ${tableBorderColor}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-bordered .ant-table-tbody-virtual .ant-table-cell",
+        "file": "virtual.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderInlineEnd",
+            "value": "tableBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-bordered .ant-table-tbody-virtual .ant-table-cell.ant-table-cell-fix-right-first:before",
+        "file": "virtual.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          },
+          {
+            "key": "insetBlock",
+            "value": "0"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "calc(lineWidth).mul(-1).equal()"
+          },
+          {
+            "key": "borderInlineStart",
+            "value": "tableBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-bordered .ant-table-tbody-virtual:after",
+        "file": "virtual.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "content",
+            "value": "'\"\"'"
+          },
+          {
+            "key": "insetInline",
+            "value": "0"
+          },
+          {
+            "key": "bottom",
+            "value": "0"
+          },
+          {
+            "key": "borderBottom",
+            "value": "tableBorder"
+          },
+          {
+            "key": "position",
+            "value": "'absolute'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-bordered.ant-table-virtual .ant-table-placeholder .ant-table-cell",
+        "file": "virtual.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderInlineEnd",
+            "value": "tableBorder"
+          },
+          {
+            "key": "borderBottom",
+            "value": "tableBorder"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-tbody-virtual .ant-table-cell",
+        "file": "virtual.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "borderBottom",
+            "value": "tableBorder"
+          },
+          {
+            "key": "transition",
+            "value": "`background-color ${motionDurationMid}`"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-tbody-virtual .ant-table-expanded-row .ant-table-expanded-row-cell.ant-table-expanded-row-cell-fixed",
+        "file": "virtual.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "position",
+            "value": "'sticky'"
+          },
+          {
+            "key": "insetInlineStart",
+            "value": "0"
+          },
+          {
+            "key": "overflow",
+            "value": "'hidden'"
+          },
+          {
+            "key": "width",
+            "value": "`calc(var(--virtual-width) - ${unit(lineWidth)})`"
+          },
+          {
+            "key": "borderInlineEnd",
+            "value": "'none'"
+          }
+        ]
+      },
+      {
+        "selector": ".ant-table-wrapper .ant-table-tbody-virtual .ant-table-tbody-virtual-holder-inner \n            \u0026 \u003e .ant-table-row,\n            \u0026 \u003e div:not(.ant-table-row) \u003e .ant-table-row\n          ",
+        "file": "virtual.ts",
+        "line": 2,
+        "css": [
+          {
+            "key": "display",
+            "value": "'flex'"
+          },
+          {
+            "key": "boxSizing",
+            "value": "'border-box'"
+          },
+          {
+            "key": "width",
+            "value": "'100%'"
+          }
+        ]
+      }
+    ],
+    "motion": null,
+    "files": [
+      "bordered.ts",
+      "ellipsis.ts",
+      "empty.ts",
+      "expand.ts",
+      "filter.ts",
+      "fixed.ts",
+      "index.ts",
+      "pagination.ts",
+      "radius.ts",
+      "rtl.ts",
+      "selection.ts",
+      "size.ts",
+      "sorter.ts",
+      "sticky.ts",
+      "summary.ts",
+      "virtual.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/Sorter.value.test.tsx",
+      "describes": [
+        "Sorter.value.test.tsx"
+      ],
+      "cases": [
+        {
+          "title": "should call onChange with correct sorter value when clicked",
+          "expects": 5
+        },
+        {
+          "title": "onChange should be called with the correct sorter value when clicked when the column changes",
+          "expects": 2
+        }
+      ],
+      "expects": 7
+    },
+    {
+      "name": "__tests__/Table.IE.test.tsx",
+      "describes": [
+        "Table.IE"
+      ],
+      "cases": [
+        {
+          "title": "support reference",
+          "expects": 2
+        }
+      ],
+      "expects": 2
+    },
+    {
+      "name": "__tests__/Table.expand.test.tsx",
+      "describes": [
+        "Table.expand",
+        "expandIconColumnIndex"
+      ],
+      "cases": [
+        {
+          "title": "click to expand",
+          "expects": 1
+        },
+        {
+          "title": "expandRowByClick should not block click icon",
+          "expects": 2
+        },
+        {
+          "title": "show expandIcon",
+          "expects": 1
+        },
+        {
+          "title": "row indent padding should be 0px when indentSize defined as 0",
+          "expects": 1
+        },
+        {
+          "title": "has right aria-expanded state",
+          "expects": 2
+        },
+        {
+          "title": "basic",
+          "expects": 2
+        },
+        {
+          "title": "work with selection",
+          "expects": 3
+        }
+      ],
+      "expects": 12
+    },
+    {
+      "name": "__tests__/Table.filter.test.tsx",
+      "describes": [
+        "Table.filter",
+        "filterDropdownOpen \u0026 filterDropdownVisible",
+        "should support value types",
+        "filter tree mode",
+        "filteredKeys should all be controlled or not controlled",
+        "empty state",
+        "should support filterDropdownProps"
+      ],
+      "cases": [
+        {
+          "title": "not show filter icon when undefined",
+          "expects": 1
+        },
+        {
+          "title": "not show filter icon when filter and filterDropdown is undefined",
+          "expects": 1
+        },
+        {
+          "title": "renders filter correctly",
+          "expects": 1
+        },
+        {
+          "title": "renders menu correctly",
+          "expects": 1
+        },
+        {
+          "title": "marks filter dropdown wrapper as presentation",
+          "expects": 2
+        },
+        {
+          "title": "renders empty menu correctly",
+          "expects": 2
+        },
+        {
+          "title": "renders radio filter correctly",
+          "expects": 1
+        },
+        {
+          "title": "renders custom content correctly",
+          "expects": 1
+        },
+        {
+          "title": "should handle filterDropdown undefined correctly",
+          "expects": 1
+        },
+        {
+          "title": "override custom filter correctly",
+          "expects": 8
+        },
+        {
+          "title": "can be controlled by ${propName}",
+          "expects": 2
+        },
+        {
+          "title": "filterDropdownOpen",
+          "expects": 0
+        },
+        {
+          "title": "filterDropdownVisible",
+          "expects": 0
+        },
+        {
+          "title": "if the filter is visible it should ignore the selectedKeys changes",
+          "expects": 4
+        },
+        {
+          "title": "fires change event when visible change",
+          "expects": 2
+        },
+        {
+          "title": "can be controlled by filteredValue",
+          "expects": 2
+        },
+        {
+          "title": "should handle filteredValue and non-array filterValue as expected",
+          "expects": 2
+        },
+        {
+          "title": "can be controlled by filteredValue null",
+          "expects": 2
+        },
+        {
+          "title": "render checked of checkbox correctly controlled by filteredValue",
+          "expects": 2
+        },
+        {
+          "title": "can read defaults from defaultFilteredValue",
+          "expects": 7
+        },
+        {
+          "title": "can filter children by defaultFilteredValue",
+          "expects": 1
+        },
+        {
+          "title": "fires change event",
+          "expects": 1
+        },
+        {
+          "title": "fires pagination change event",
+          "expects": 1
+        },
+        {
+          "title": "should not fire change event when close filterDropdown without changing anything",
+          "expects": 1
+        },
+        {
+          "title": "should not fire change event when close a filtered filterDropdown without changing anything",
+          "expects": 1
+        },
+        {
+          "title": "three levels menu",
+          "expects": 4
+        },
+        {
+          "title": "${typeof value} type",
+          "expects": 6
+        },
+        {
+          "title": "works with JSX in controlled mode",
+          "expects": 7
+        },
+        {
+          "title": "works with grouping columns in controlled mode",
+          "expects": 1
+        },
+        {
+          "title": "confirm filter when dropdown hidden",
+          "expects": 2
+        },
+        {
+          "title": "renders custom filter icon correctly",
+          "expects": 1
+        },
+        {
+          "title": "renders custom filter icon as string correctly",
+          "expects": 1
+        },
+        {
+          "title": "renders custom filter icon with right Tooltip title",
+          "expects": 1
+        },
+        {
+          "title": "renders custom filter icon as ReactNode",
+          "expects": 2
+        },
+        {
+          "title": "reset dropdown filter correctly",
+          "expects": 2
+        },
+        {
+          "title": "should not trigger onChange when blurring custom filterDropdown",
+          "expects": 1
+        },
+        {
+          "title": "should trigger onChange with correct params if defines custom filterDropdown",
+          "expects": 2
+        },
+        {
+          "title": "should work as expected with complex custom filterDropdown",
+          "expects": 3
+        },
+        {
+          "title": "not crash when dynamic change filter",
+          "expects": 3
+        },
+        {
+          "title": "should support getPopupContainer",
+          "expects": 1
+        },
+        {
+          "title": "should support getPopupContainer from ConfigProvider",
+          "expects": 1
+        },
+        {
+          "title": "pass visible prop to filterDropdown",
+          "expects": 1
+        },
+        {
+          "title": "visible prop of filterDropdown changes on click",
+          "expects": 2
+        },
+        {
+          "title": "should reset pagination after filter",
+          "expects": 2
+        },
+        {
+          "title": "should keep pagination current after filter",
+          "expects": 2
+        },
+        {
+          "title": "should not crash",
+          "expects": 0
+        },
+        {
+          "title": "Not cache for onChange state",
+          "expects": 2
+        },
+        {
+          "title": "locale should work",
+          "expects": 4
+        },
+        {
+          "title": "filtered should work",
+          "expects": 1
+        },
+        {
+          "title": "filtered should work after change",
+          "expects": 2
+        },
+        {
+          "title": "filteredValue with empty array should not active the filtered icon",
+          "expects": 1
+        },
+        {
+          "title": "with onFilter",
+          "expects": 2
+        },
+        {
+          "title": "jsx work",
+          "expects": 2
+        },
+        {
+          "title": "shouldn't keep status when controlled filteredValue isn't change",
+          "expects": 1
+        },
+        {
+          "title": "should not trigger onChange when filters is empty",
+          "expects": 1
+        },
+        {
+          "title": "filters in children should render",
+          "expects": 1
+        },
+        {
+          "title": "should pagination.current be 1 after filtering",
+          "expects": 2
+        },
+        {
+          "title": "should not trigger onFilterDropdownOpenChange when call confirm({ closeDropdown: false })",
+          "expects": 4
+        },
+        {
+          "title": "Column with filter and children filters properly.",
+          "expects": 2
+        },
+        {
+          "title": "Columns with filters should filter correctly after reset it.",
+          "expects": 3
+        },
+        {
+          "title": "supports filter tree",
+          "expects": 2
+        },
+        {
+          "title": "supports search input in filter tree",
+          "expects": 2
+        },
+        {
+          "title": "renders empty element when search not found",
+          "expects": 3
+        },
+        {
+          "title": "supports search input in filter menu",
+          "expects": 2
+        },
+        {
+          "title": "should skip search when filters[0].text is ReactNode",
+          "expects": 4
+        },
+        {
+          "title": "should supports filterSearch has type of function",
+          "expects": 4
+        },
+        {
+          "title": "should supports filterSearch has type of function when filterMode is tree",
+          "expects": 3
+        },
+        {
+          "title": "supports check all items",
+          "expects": 5
+        },
+        {
+          "title": "supports check item by selecting it",
+          "expects": 4
+        },
+        {
+          "title": "select-all checkbox should change when all items are selected",
+          "expects": 1
+        },
+        {
+          "title": "filterMultiple is false - check item",
+          "expects": 9
+        },
+        {
+          "title": "filterMultiple is false - select item",
+          "expects": 8
+        },
+        {
+          "title": "should select children when select parent",
+          "expects": 6
+        },
+        {
+          "title": "clearFilters should support params",
+          "expects": 5
+        },
+        {
+          "title": "filterDropdown should support filterResetToDefaultFilteredValue",
+          "expects": 6
+        },
+        {
+          "title": "filterDropdown should not override customize Menu selectable",
+          "expects": 1
+        },
+        {
+          "title": "all uncontrolled",
+          "expects": 1
+        },
+        {
+          "title": "part controlled",
+          "expects": 1
+        },
+        {
+          "title": "all controlled",
+          "expects": 1
+        },
+        {
+          "title": "can reset if filterResetToDefaultFilteredValue and filter is changing",
+          "expects": 9
+        },
+        {
+          "title": "title render function support `filter`",
+          "expects": 2
+        },
+        {
+          "title": "should be hidden and not commit when call close()",
+          "expects": 3
+        },
+        {
+          "title": "works with grouping columns correctly",
+          "expects": 1
+        },
+        {
+          "title": "changes to table data should not reset the filter dropdown state being changed by a user",
+          "expects": 3
+        },
+        {
+          "title": "should not crash when filterDropdown is boolean",
+          "expects": 0
+        },
+        {
+          "title": "should not fire change event when dropdown dismisses if filterOnClose is false",
+          "expects": 1
+        },
+        {
+          "title": "should return custom content",
+          "expects": 3
+        },
+        {
+          "title": "allow `false` to not render empty states",
+          "expects": 2
+        },
+        {
+          "title": "dropdownRender",
+          "expects": 3
+        },
+        {
+          "title": "placement",
+          "expects": 1
+        }
+      ],
+      "expects": 216
+    },
+    {
+      "name": "__tests__/Table.order.test.tsx",
+      "describes": [
+        "Table.order"
+      ],
+      "cases": [
+        {
+          "title": "warning if duplicated SELECTION_COLUMN",
+          "expects": 1
+        },
+        {
+          "title": "auto fixed",
+          "expects": 2
+        }
+      ],
+      "expects": 3
+    },
+    {
+      "name": "__tests__/Table.pagination.test.tsx",
+      "describes": [
+        "Table.pagination",
+        "Table pagination placement"
+      ],
+      "cases": [
+        {
+          "title": "renders pagination correctly",
+          "expects": 1
+        },
+        {
+          "title": "not crash when pageSize is undefined",
+          "expects": 1
+        },
+        {
+          "title": "should not show pager if pagination.hideOnSinglePage is true and only 1 page",
+          "expects": 6
+        },
+        {
+          "title": "should use pageSize when defaultPageSize and pageSize are both specified",
+          "expects": 1
+        },
+        {
+          "title": "paginate data",
+          "expects": 2
+        },
+        {
+          "title": "repaginates when pageSize change",
+          "expects": 1
+        },
+        {
+          "title": "should not crash when trigger onChange in render",
+          "expects": 1
+        },
+        {
+          "title": "should accept pagination size",
+          "expects": 1
+        },
+        {
+          "title": "should scroll to first row when page change",
+          "expects": 3
+        },
+        {
+          "title": "should scroll inside .ant-table-body",
+          "expects": 2
+        },
+        {
+          "title": "fires change event",
+          "expects": 2
+        },
+        {
+          "title": "should have pager when change pagination from false to undefined",
+          "expects": 3
+        },
+        {
+          "title": "should display pagination as prop pagination change between true and false",
+          "expects": 10
+        },
+        {
+          "title": "change to correct page when data source changes",
+          "expects": 1
+        },
+        {
+          "title": "should called onChange when pageSize change",
+          "expects": 2
+        },
+        {
+          "title": "should not change page when pagination current is specified",
+          "expects": 2
+        },
+        {
+          "title": "should change page to max page count when pageSize change without pagination.total",
+          "expects": 2
+        },
+        {
+          "title": "should change page to max page count when pageSize change with pagination.total",
+          "expects": 2
+        },
+        {
+          "title": "should not change page to max page if current is not greater max page when pageSize change",
+          "expects": 2
+        },
+        {
+          "title": "should reset current to max page when data length is cut",
+          "expects": 2
+        },
+        {
+          "title": "specify the position of pagination",
+          "expects": 10
+        },
+        {
+          "title": "Accepts pagination as true",
+          "expects": 1
+        },
+        {
+          "title": "ajax render should keep display by the dataSource",
+          "expects": 5
+        },
+        {
+          "title": "onShowSizeChange should trigger once",
+          "expects": 4
+        },
+        {
+          "title": "should support current in pagination",
+          "expects": 1
+        },
+        {
+          "title": "should support defaultCurrent in pagination",
+          "expects": 1
+        },
+        {
+          "title": "should support defaultPageSize in pagination",
+          "expects": 1
+        },
+        {
+          "title": "ajax should work with pagination",
+          "expects": 1
+        },
+        {
+          "title": "pagination should ignore invalidate total",
+          "expects": 1
+        },
+        {
+          "title": "renders pagination topLeft and bottomRight",
+          "expects": 1
+        },
+        {
+          "title": "should call onChange when change pagination size",
+          "expects": 1
+        },
+        {
+          "title": "dynamic warning",
+          "expects": 2
+        },
+        {
+          "title": "should render pagination after last item on last page being removed",
+          "expects": 1
+        },
+        {
+          "title": "showTotal should hide when removed",
+          "expects": 2
+        },
+        {
+          "title": "should preserve table pagination className",
+          "expects": 1
+        },
+        {
+          "title": "should accept placement prop and pass to pagination",
+          "expects": 3
+        },
+        {
+          "title": "should still support position prop with warning",
+          "expects": 4
+        },
+        {
+          "title": "should prioritize placement over position",
+          "expects": 6
+        }
+      ],
+      "expects": 93
+    },
+    {
+      "name": "__tests__/Table.rowSelection.test.tsx",
+      "describes": [
+        "Table.rowSelection",
+        "preset selection options",
+        "supports children",
+        "supports checkStrictly",
+        "cache with selected keys"
+      ],
+      "cases": [
+        {
+          "title": "select default row",
+          "expects": 4
+        },
+        {
+          "title": "select by checkbox",
+          "expects": 3
+        },
+        {
+          "title": "select by radio",
+          "expects": 3
+        },
+        {
+          "title": "pass getCheckboxProps to checkbox",
+          "expects": 5
+        },
+        {
+          "title": "should have default aria-label",
+          "expects": 3
+        },
+        {
+          "title": "should support custom aria-label from getCheckboxProps",
+          "expects": 2
+        },
+        {
+          "title": "should have default aria-label for radio type",
+          "expects": 3
+        },
+        {
+          "title": "should have selected aria-label when row is selected",
+          "expects": 3
+        },
+        {
+          "title": "make getCheckboxProps's `indeterminate` override selectedRowKeys' effect",
+          "expects": 1
+        },
+        {
+          "title": "works with pagination",
+          "expects": 0
+        },
+        {
+          "title": "handles defaultChecked",
+          "expects": 1
+        },
+        {
+          "title": "can be controlled",
+          "expects": 2
+        },
+        {
+          "title": "fires change \u0026 select events",
+          "expects": 7
+        },
+        {
+          "title": "fires selectMulti event",
+          "expects": 7
+        },
+        {
+          "title": "reset last select key after deselect",
+          "expects": 4
+        },
+        {
+          "title": "reset last select key after bulk operations",
+          "expects": 8
+        },
+        {
+          "title": "fires selectAll event",
+          "expects": 3
+        },
+        {
+          "title": "works with selectAll option inside selection menu",
+          "expects": 1
+        },
+        {
+          "title": "render with default selection correctly",
+          "expects": 1
+        },
+        {
+          "title": "fires selectInvert event",
+          "expects": 2
+        },
+        {
+          "title": "fires selectNone event",
+          "expects": 2
+        },
+        {
+          "title": "fires selection event",
+          "expects": 3
+        },
+        {
+          "title": "SELECTION_ALL",
+          "expects": 1
+        },
+        {
+          "title": "SELECTION_INVERT",
+          "expects": 1
+        },
+        {
+          "title": "SELECTION_NONE",
+          "expects": 1
+        },
+        {
+          "title": "could hide selectAll checkbox and custom selection",
+          "expects": 1
+        },
+        {
+          "title": "handle custom selection onSelect correctly when hide default selection options",
+          "expects": 3
+        },
+        {
+          "title": "handles disabled checkbox correctly when dataSource changes",
+          "expects": 1
+        },
+        {
+          "title": "should allow dynamic getCheckboxProps",
+          "expects": 4
+        },
+        {
+          "title": "should not switch pagination when select record",
+          "expects": 1
+        },
+        {
+          "title": "highlight selected row",
+          "expects": 1
+        },
+        {
+          "title": "fix selection column on the start",
+          "expects": 1
+        },
+        {
+          "title": "fix expand on th start when selection column fixed on the start",
+          "expects": 1
+        },
+        {
+          "title": "fix selection column on the start when any other column is fixed",
+          "expects": 1
+        },
+        {
+          "title": "use column as selection column when key is `selection-column`",
+          "expects": 1
+        },
+        {
+          "title": "should keep all checked state when remove item from dataSource",
+          "expects": 6
+        },
+        {
+          "title": "add columnTitle for rowSelection",
+          "expects": 2
+        },
+        {
+          "title": "columnTitle for rowSelection to be renderProps",
+          "expects": 4
+        },
+        {
+          "title": "should keep item even if in filter",
+          "expects": 6
+        },
+        {
+          "title": "render correctly when set childrenColumnName",
+          "expects": 0
+        },
+        {
+          "title": "should get selectedRows correctly when set childrenColumnName",
+          "expects": 2
+        },
+        {
+          "title": "clear selection className when remove `rowSelection`",
+          "expects": 2
+        },
+        {
+          "title": "select by checkbox to trigger stopPropagation",
+          "expects": 1
+        },
+        {
+          "title": "all disabled should not make select all checked",
+          "expects": 2
+        },
+        {
+          "title": "should make select all checked when each item is checked and disabled",
+          "expects": 2
+        },
+        {
+          "title": "should make select all indeterminate when each item is disabled and some item is checked",
+          "expects": 3
+        },
+        {
+          "title": "should make select all checked when each item is checked and some item is disabled",
+          "expects": 2
+        },
+        {
+          "title": "should not make select all checked when some item is checked and disabled",
+          "expects": 3
+        },
+        {
+          "title": "should onRowClick not called when checkbox clicked",
+          "expects": 1
+        },
+        {
+          "title": "should support getPopupContainer",
+          "expects": 2
+        },
+        {
+          "title": "should support getPopupContainer from ConfigProvider",
+          "expects": 1
+        },
+        {
+          "title": "Table selection should check",
+          "expects": 1
+        },
+        {
+          "title": "support onCell",
+          "expects": 2
+        },
+        {
+          "title": "use data entity key",
+          "expects": 6
+        },
+        {
+          "title": "use function rowkey",
+          "expects": 6
+        },
+        {
+          "title": "use string rowkey",
+          "expects": 6
+        },
+        {
+          "title": "initialized correctly",
+          "expects": 2
+        },
+        {
+          "title": "works with disabled checkbox",
+          "expects": 6
+        },
+        {
+          "title": "works with disabled checkbox and function rowkey",
+          "expects": 6
+        },
+        {
+          "title": "works with disabled checkbox and string rowkey",
+          "expects": 6
+        },
+        {
+          "title": "should support `childrenColumnName`",
+          "expects": 2
+        },
+        {
+          "title": "warns when set `indeterminate` using `rowSelection.getCheckboxProps` is not allowed with tree structured data.",
+          "expects": 1
+        },
+        {
+          "title": "default not cache",
+          "expects": 2
+        },
+        {
+          "title": "cache with preserveSelectedRowKeys",
+          "expects": 2
+        },
+        {
+          "title": "cache with preserveSelectedRowKeys and checkStrictly false",
+          "expects": 2
+        },
+        {
+          "title": "treeData cache with preserveSelectedRowKeys and checkStrictly false",
+          "expects": 3
+        },
+        {
+          "title": "works with receive selectedRowKeys from [] to undefined",
+          "expects": 1
+        },
+        {
+          "title": "works with preserveSelectedRowKeys after receive selectedRowKeys from [] to undefined",
+          "expects": 1
+        },
+        {
+          "title": "works with selectionType radio receive selectedRowKeys from [] to undefined",
+          "expects": 1
+        },
+        {
+          "title": "selectedRows ant selectedKeys should keep sync in initial state",
+          "expects": 1
+        },
+        {
+          "title": "should trigger both custom and internal checkbox events",
+          "expects": 7
+        },
+        {
+          "title": "should trigger both custom and internal radio events",
+          "expects": 7
+        },
+        {
+          "title": "work with pagination and checkStrictly false",
+          "expects": 2
+        },
+        {
+          "title": "Table Header Checkbox",
+          "expects": 2
+        }
+      ],
+      "expects": 200
+    },
+    {
+      "name": "__tests__/Table.sorter.test.tsx",
+      "describes": [
+        "Table.sorter",
+        "can be controlled by sortOrder"
+      ],
+      "cases": [
+        {
+          "title": "renders sorter icon correctly",
+          "expects": 1
+        },
+        {
+          "title": "default sort order ascend",
+          "expects": 1
+        },
+        {
+          "title": "default sort order descend",
+          "expects": 2
+        },
+        {
+          "title": "defaultSortOrder still applies when column is hidden by responsive",
+          "expects": 2
+        },
+        {
+          "title": "sort will work when column with children",
+          "expects": 1
+        },
+        {
+          "title": "should change aria-sort when default sort order is set to descend",
+          "expects": 4
+        },
+        {
+          "title": "should have aria-label if the column is sortable and is not sorted",
+          "expects": 7
+        },
+        {
+          "title": "sort records",
+          "expects": 6
+        },
+        {
+          "title": "sort records when press enter",
+          "expects": 2
+        },
+        {
+          "title": "should not sort records when press enter in filter dropdown",
+          "expects": 2
+        },
+        {
+          "title": "single",
+          "expects": 1
+        },
+        {
+          "title": "invalidate mix with single \u0026 multiple sorters",
+          "expects": 1
+        },
+        {
+          "title": "provides sortOrder in the sorterFn",
+          "expects": 1
+        },
+        {
+          "title": "can update column sortOrder",
+          "expects": 2
+        },
+        {
+          "title": "fires change event",
+          "expects": 12
+        },
+        {
+          "title": "should not retain sorter value when page changes after cancelling sort",
+          "expects": 20
+        },
+        {
+          "title": "hover header show sorter tooltip",
+          "expects": 15
+        },
+        {
+          "title": "should show correct tooltip when showSorterTooltip is an object",
+          "expects": 5
+        },
+        {
+          "title": "renders custom sort icon correctly",
+          "expects": 3
+        },
+        {
+          "title": "works with grouping columns in controlled mode",
+          "expects": 1
+        },
+        {
+          "title": "Allow column title as render props with sortOrder argument",
+          "expects": 3
+        },
+        {
+          "title": "should sort from beginning state when toggle from different columns",
+          "expects": 8
+        },
+        {
+          "title": "should toggle sort state when columns are put in render",
+          "expects": 11
+        },
+        {
+          "title": "should toggle sort state when columns with non primitive properties are put in render",
+          "expects": 11
+        },
+        {
+          "title": "should toggle sort state when columns with key are put in render",
+          "expects": 12
+        },
+        {
+          "title": "should first sort by descend, then ascend, then cancel sort",
+          "expects": 6
+        },
+        {
+          "title": "should first sort by descend, then cancel sort",
+          "expects": 5
+        },
+        {
+          "title": "should first sort by descend, then cancel sort. (column prop)",
+          "expects": 5
+        },
+        {
+          "title": "pagination back",
+          "expects": 4
+        },
+        {
+          "title": "should support onHeaderCell in sort column",
+          "expects": 1
+        },
+        {
+          "title": "could sort data with children",
+          "expects": 1
+        },
+        {
+          "title": "should not being infinite loop when using Table.Column with sortOrder",
+          "expects": 1
+        },
+        {
+          "title": "should support defaultOrder in Column",
+          "expects": 1
+        },
+        {
+          "title": "invalidate sorter should not display sorter button",
+          "expects": 1
+        },
+        {
+          "title": "table with sugar column",
+          "expects": 1
+        },
+        {
+          "title": "surger should support sortOrder",
+          "expects": 2
+        },
+        {
+          "title": "controlled multiple group",
+          "expects": 2
+        },
+        {
+          "title": "onChange with correct sorter for multiple",
+          "expects": 1
+        },
+        {
+          "title": "multiple sort should pass array sorter as onChange param",
+          "expects": 4
+        },
+        {
+          "title": "only sortable columns should have aria-description attribute",
+          "expects": 2
+        }
+      ],
+      "expects": 171
+    },
+    {
+      "name": "__tests__/Table.test.tsx",
+      "describes": [
+        "Table"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "renders JSX correctly",
+          "expects": 1
+        },
+        {
+          "title": "updates columns when receiving props",
+          "expects": 1
+        },
+        {
+          "title": "loading with Spin",
+          "expects": 4
+        },
+        {
+          "title": "support loading tip",
+          "expects": 1
+        },
+        {
+          "title": "props#columnsPageRange and props#columnsPageSize do not warn anymore",
+          "expects": 3
+        },
+        {
+          "title": "support onHeaderCell",
+          "expects": 1
+        },
+        {
+          "title": "should not crash when column children is empty",
+          "expects": 0
+        },
+        {
+          "title": "should not crash when dataSource is array with none-object items",
+          "expects": 0
+        },
+        {
+          "title": "prevent touch event",
+          "expects": 1
+        },
+        {
+          "title": "renders ellipsis by showTitle option",
+          "expects": 1
+        },
+        {
+          "title": "not renders ellipsis origin html title",
+          "expects": 2
+        },
+        {
+          "title": "should render title when enable ellipsis, sorter and filters",
+          "expects": 1
+        },
+        {
+          "title": "supports column align with per-column override and special columns",
+          "expects": 7
+        },
+        {
+          "title": "warn about rowKey when using index parameter",
+          "expects": 1
+        },
+        {
+          "title": "not warn about rowKey",
+          "expects": 1
+        },
+        {
+          "title": "use global rowKey config",
+          "expects": 1
+        },
+        {
+          "title": "prefer rowKey prop over global rowKey config",
+          "expects": 1
+        },
+        {
+          "title": "should support ref",
+          "expects": 1
+        },
+        {
+          "title": "should render title",
+          "expects": 1
+        },
+        {
+          "title": "title should support ReactNode",
+          "expects": 1
+        },
+        {
+          "title": "support aria-* and data-*",
+          "expects": 2
+        },
+        {
+          "title": "passes aria-* props to all tables with scroll",
+          "expects": 2
+        },
+        {
+          "title": "support wireframe",
+          "expects": 1
+        },
+        {
+          "title": "support getPopupContainer inject by ConfigProvider",
+          "expects": 1
+        },
+        {
+          "title": "should not render duplicated controlled Popover in column title when scroll is enabled",
+          "expects": 2
+        },
+        {
+          "title": "support reference",
+          "expects": 3
+        },
+        {
+          "title": "support hidden columns",
+          "expects": 2
+        },
+        {
+          "title": "support hidden columns in Group table head",
+          "expects": 4
+        },
+        {
+          "title": "support disable row hover",
+          "expects": 1
+        },
+        {
+          "title": "rowSelection should support align",
+          "expects": 1
+        }
+      ],
+      "expects": 49
+    },
+    {
+      "name": "__tests__/Table.virtual.test.tsx",
+      "describes": [
+        "Table.Virtual"
+      ],
+      "cases": [
+        {
+          "title": "should work",
+          "expects": 3
+        },
+        {
+          "title": "warning if no scroll",
+          "expects": 1
+        },
+        {
+          "title": "should work with edit cell",
+          "expects": 4
+        },
+        {
+          "title": "should work with sub table",
+          "expects": 4
+        },
+        {
+          "title": "should support columnWidth from token",
+          "expects": 1
+        },
+        {
+          "title": "should support custom columnWidth priority over token",
+          "expects": 1
+        }
+      ],
+      "expects": 14
+    },
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-extend.test.ts",
+      "helpers": [
+        "extendTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo-semantic.test.tsx",
+      "helpers": [
+        "semanticDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/demo.test.ts",
+      "helpers": [
+        "demoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/empty.test.tsx",
+      "describes": [
+        "Table",
+        "renders empty table with fixed columns"
+      ],
+      "cases": [
+        {
+          "title": "renders empty table",
+          "expects": 1
+        },
+        {
+          "title": "should work",
+          "expects": 2
+        },
+        {
+          "title": "renders empty table when emptyText is null",
+          "expects": 2
+        },
+        {
+          "title": "renders empty table with custom emptyText",
+          "expects": 1
+        },
+        {
+          "title": "renders empty table without emptyText when loading",
+          "expects": 1
+        },
+        {
+          "title": "should not render empty when loading",
+          "expects": 3
+        }
+      ],
+      "expects": 10
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "Table image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/semantic.test.tsx",
+      "describes": [
+        "Table"
+      ],
+      "cases": [
+        {
+          "title": "test classNames and styles",
+          "expects": 27
+        },
+        {
+          "title": "should work with function classNames and styles",
+          "expects": 8
+        },
+        {
+          "title": "should follow root style priority",
+          "expects": 0
+        }
+      ],
+      "expects": 35
+    },
+    {
+      "name": "__tests__/type.test.tsx",
+      "describes": [
+        "Table.typescript"
+      ],
+      "cases": [
+        {
+          "title": "Column",
+          "expects": 1
+        },
+        {
+          "title": "ColumnGroup",
+          "expects": 1
+        },
+        {
+          "title": "selections",
+          "expects": 1
+        },
+        {
+          "title": "generic",
+          "expects": 1
+        },
+        {
+          "title": "ColumnProps",
+          "expects": 1
+        },
+        {
+          "title": "table pagination position support none",
+          "expects": 1
+        }
+      ],
+      "expects": 6
+    }
+  ],
+  "locale": {
+    "uses": true,
+    "files": [
+      "InternalTable.tsx"
+    ]
+  },
+  "counts": {
+    "api": 112,
+    "demos": 54,
+    "selectors": 158,
+    "tokens": 75,
+    "test_files": 18,
+    "test_cases": 305,
+    "semantic": 3
+  },
+  "warnings": null
+}

@@ -119,10 +119,20 @@
 | 2026-11-24 | Affix v2（第六十一个 🟩，F5 导航）：kit affix_props/theme/render/state（固定态判定 + onChange） |
 | 2026-11-24 | Anchor v2（第六十二个 🟩，F5 导航）：kit anchor_props/theme/render/state（锚点链接列表 + 嵌套 + 高亮 + 点击） |
 | 2026-11-24 | **手动 paint 定位根修轮**：`rendering.PaintContext.PaintChildAt` 新增（游离节点局部坐标绘制）+ `Base.SetHitTransparent`（装饰层命中透传）+ `kit.ScopeCtx.Face`（继承字体面，修「无 face 标签不出墨」）；kit 33 文件 38 处 `SetOffset+Paint` 收敛到 PaintChildAt；全窗四主题指纹基线重播 |
+| 2026-11-24 | Table v2（第六十五个 🟩，F5 数据）：kit table 五件套 + **引擎双轴滚动/ScrollSticky/ScrollChain/ScrollWindow-VirtualWindow/GestureBox+DragDelta**；46 卡全量非 debug |
 | 2026-11-24 | Form v2（第六十四个 🟩，F5 录入）：kit form 六件套（数据域/校验状态机/builder 字段绑定/三段式布局/Form.List）；基座修焦点建树顺序+输入焦点生命周期+指针转发编辑内核；Input +OnFocus/OnBlur；uitest 断言 +w/h 宽高界 |
 | 2026-11-24 | **视觉显形根修 + 绝对像素守卫轮**：Align/AbsoluteBox 无界轴收缩（子尺寸/包围盒）、RenderBox.FillParent（无子装饰盒填充）、Rate 默认 CharacterIcon=star；63 窗 P-INK ×4 主题 + 2 条 kit 源码门禁 |
 | 2026-11-24 | Watermark v2（第六十三个 🟩，F5 装饰）：kit watermark 五件套（平铺数学 useClips verbatim + 印层 HitTransparent + 多行/图片印） |
 
+
+## 2026-11-24 修订（Table v2 新组件闭环轮——第六十五个 🟩，F5 数据；引擎双轴滚动 + ScrollSticky）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| rendering | `ui/rendering`（viewport/paint_context 改，scroll_link 新） | 滚动能力 | `RenderViewport.AllowHorizontal`/`MaxScrollX`/横向滚条；`PaintContext.ScrollChainX/Y`（嵌套累计）；`RenderViewport.OnScroll`；+`RenderScrollLink`/`NewRenderScrollLink`（FollowX/PinY，绘制+命中同源，Volatile 边界） |
+| kit 原语 | `ui/kit/widgets_components.go`/`virtual_window.go`/`interactive_widget.go` | 布局/滚动/手势 | +`ScrollViewBoth(child, fixedH, onScroll, onViewport)`；+`ScrollStickyX`/`ScrollPinY`；+`ScrollWindow`/`VirtualWindow`（可视窗口虚拟列表）；+`GestureBox`/`GestureProps`（tap/tapAt/dragMove/dragDelta/dragEnd/state） |
+| kit | `ui/kit`（table_props/theme/model/render/state 新） | Table 公开 API | +`Table(props)`；`TableProps`（Columns/Rows/RowKey/RowClassName/OnRow/Bordered/Size/Loading/Title/Footer/ShowHeader/Sticky/Scroll/RowSelection/Expandable/Pagination/Summary/EmptyWidget/Breakpoint/RowHoverable/TableLayout/OnChange/OnSorterChange/OnFilterChange/DragSorting/OnRowDrag/OnColumnDrag/Controller/Width/TrackID）；`TableColumn`（Key/Title/TitleWidget/DataIndex/Width/MinWidth/Align/Ellipsis/Fixed/Hidden/Responsive/Render/Sorter/SortOrder/SortDirections/SortIcon/Filters/FilteredValue/FilterMultiple/OnFilter/FilterDropdown/FilterIcon/ColSpan/RowSpan/Children）；`TableFilter`/`TableRowSelection`/`TableExpandable`/`TableScroll`/`TablePagination`/`TableRowHandlers`/`TableFilterState`/`TableSorterState`/`TablePaginationState`/`TableCheckboxProps`；`TableController`（SelectedKeys/CurrentPage/PageSize/VisibleRows/MountedRows/TotalRows/ActiveSorters/ActiveFilters/ExpandedKeys/RowKeys/SetPage/SetFilter）；`ResolveTable`/`DefaultTableProps` |
+| kit 示例 | `examples/kit/table`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第六十五个 🟩；46 官方非 debug demo 卡；api 112 逐名；P-INK 四主题 |
 
 ## 2026-11-24 修订（Form v2 新组件闭环轮——第六十四个 🟩，F5 录入；联调窗 + 基座焦点/输入修复）
 
