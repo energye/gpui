@@ -53,6 +53,10 @@ type PaintContext struct {
 	// it is inherited unchanged by the content subtree.
 	ViewportClipX, ViewportClipY, ViewportClipW, ViewportClipH float64
 	HasViewportClip                                            bool
+	// ScrollChainX/Y accumulate every ancestor viewport's scroll offset
+	// (nested viewports add; a horizontal-only inner pane keeps the page's Y).
+	// Sticky/scroll-linked decoration nodes position from this chain.
+	ScrollChainX, ScrollChainY float64
 }
 
 // normalizeCanvas collapses a typed nil (a nil *render.Context boxed into the
@@ -114,6 +118,8 @@ func (pc *PaintContext) WithOrigin(absX, absY float64) *PaintContext {
 		ViewportClipW:     pc.ViewportClipW,
 		ViewportClipH:     pc.ViewportClipH,
 		HasViewportClip:   pc.HasViewportClip,
+		ScrollChainX:      pc.ScrollChainX,
+		ScrollChainY:      pc.ScrollChainY,
 	}
 }
 

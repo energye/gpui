@@ -40,6 +40,50 @@ func (w interactiveWidget) renderWithChild(ctx BuildContext, child rendering.Ren
 	return r
 }
 
+// GestureProps configures one GestureBox（tap / tap-at / drag / state 观察）.
+type GestureProps struct {
+	Label      string
+	Disabled   bool
+	Loading    bool
+	OnTap      func()
+	OnTapAt    func(x, y float64)
+	OnDragMove func(x, y float64)
+	OnDragDelta func(dx, dy float64)
+	OnDragEnd  func()
+	OnState    func(WidgetState)
+}
+
+// GestureBox wraps a child with a full gesture region（表头排序点击/筛选图标/
+// 行 hover/行拖拽/列拖拽的组件层原语）.
+func GestureBox(child Widget, g GestureProps) Widget {
+	return gestureBoxWidget{child: child, g: g}
+}
+
+type gestureBoxWidget struct {
+	child Widget
+	g     GestureProps
+}
+
+func (w gestureBoxWidget) childWidget() Widget { return w.child }
+
+func (w gestureBoxWidget) renderWithChild(ctx BuildContext, child rendering.RenderObject) rendering.RenderObject {
+	r := behavior.NewInteractiveRegion(behavior.InteractiveConfig{
+		Disabled: w.g.Disabled || ctx.Disabled(),
+		Loading:  w.g.Loading,
+		Label:    w.g.Label,
+	}, child)
+	r.SetDebugName("gesture-" + w.g.Label)
+	r.OnTap = w.g.OnTap
+	r.OnTapAt = w.g.OnTapAt
+	r.OnDragMove = w.g.OnDragMove
+	r.OnDragDelta = w.g.OnDragDelta
+	r.OnDragEnd = w.g.OnDragEnd
+	if w.g.OnState != nil {
+		r.OnStateChange = func() { w.g.OnState(r.States()) }
+	}
+	return r
+}
+
 // InteractiveConfigForTest/NewInteractiveRegionForTest expose the five-state
 // machine for headless facts assertions (F0-4 interact v2 recert lane).
 func InteractiveConfigForTest(label string, disabled, loading bool) behavior.InteractiveConfig {

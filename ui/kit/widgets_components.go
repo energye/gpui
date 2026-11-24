@@ -221,6 +221,76 @@ func (w scrollViewWidget) updateRenderChild(ctx BuildContext, ro rendering.Rende
 	return w.renderWithChild(ctx, child)
 }
 
+// ---- Two-axis ScrollView / ScrollSticky ----
+
+// ScrollViewBoth clips and scrolls one child on BOTH axes (wide tables).
+// fixedH > 0 pins the viewport height; onScroll/onViewport 接线给调用方做
+// 表头同步与虚拟窗口。
+func ScrollViewBoth(child Widget, fixedH float64, onScroll func(x, y float64), onViewport func(*rendering.RenderViewport)) Widget {
+	return scrollViewBothWidget{child: child, fixedH: fixedH, onScroll: onScroll, onViewport: onViewport}
+}
+
+type scrollViewBothWidget struct {
+	child      Widget
+	fixedH     float64
+	onScroll   func(x, y float64)
+	onViewport func(*rendering.RenderViewport)
+}
+
+func (w scrollViewBothWidget) childWidget() Widget { return w.child }
+
+func (w scrollViewBothWidget) renderWithChild(ctx BuildContext, child rendering.RenderObject) rendering.RenderObject {
+	vp := rendering.NewRenderViewport(child)
+	vp.AllowHorizontal = true
+	vp.ShowScrollbar = true
+	if w.fixedH > 0 {
+		vp.FixedHeight = w.fixedH
+	}
+	vp.OnScroll = w.onScroll
+	if w.onViewport != nil {
+		w.onViewport(vp)
+	}
+	if win := ctx.Window(); win != nil {
+		win.addScrollable(rendering.NewScrollable(vp))
+	}
+	return vp
+}
+
+func (w scrollViewBothWidget) updateRenderChild(ctx BuildContext, ro rendering.RenderObject, child rendering.RenderObject) rendering.RenderObject {
+	if vp, ok := ro.(*rendering.RenderViewport); ok {
+		vp.SetContent(child)
+		vp.FixedHeight = w.fixedH
+		vp.OnScroll = w.onScroll
+		if w.onViewport != nil {
+			w.onViewport(vp)
+		}
+		return vp
+	}
+	return w.renderWithChild(ctx, child)
+}
+
+// ScrollStickyX freezes one layer horizontally against ancestor scroll (frozen columns).
+func ScrollStickyX(child Widget) Widget { return scrollStickyWidget{child: child, followX: true} }
+
+// ScrollPinY pins one layer under an ancestor viewport's visible top
+// (sticky header); maxShift caps the travel (table body height).
+func ScrollPinY(child Widget, maxShift float64) Widget {
+	return scrollStickyWidget{child: child, pinY: true, maxShift: maxShift}
+}
+
+type scrollStickyWidget struct {
+	child    Widget
+	followX  bool
+	pinY     bool
+	maxShift float64
+}
+
+func (w scrollStickyWidget) childWidget() Widget { return w.child }
+
+func (w scrollStickyWidget) renderWithChild(ctx BuildContext, child rendering.RenderObject) rendering.RenderObject {
+	return rendering.NewRenderScrollLink(child, w.followX, w.pinY, w.maxShift)
+}
+
 // ---- DecoratedBox / CustomPaint ----
 
 type decoratedBoxWidget struct {

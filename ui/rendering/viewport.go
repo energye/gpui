@@ -50,11 +50,19 @@ type RenderViewport struct {
 	// maxScrollY optional clamp; if < 0, derived from content height when known.
 	maxScrollY    float64
 	contentHeight float64
+	// AllowHorizontal enables two-axis scrolling (table wide content). Default
+	// false keeps the strict vertical-viewport semantics (scrollX pinned 0).
+	AllowHorizontal bool
+	maxScrollX      float64
+	contentWidth    float64
 	ShowScrollbar bool
 	// Physics applies boundary + ballistic fling (nil = hard clamp only).
 	Physics ScrollPhysics
 	// ballistic is the active fling simulation (vertical); nil when idle.
 	ballistic BallisticSimulation
+	// OnScroll notifies offset changes (component-side sync: frozen header
+	// panes follow the body's horizontal scroll). Called on the UI thread.
+	OnScroll func(x, y float64)
 }
 
 // NewRenderViewport creates a viewport with optional content child.
@@ -150,14 +158,28 @@ func (v *RenderViewport) setScrollOffset(x, y float64, cancelBallistic bool) {
 			y = maxY
 		}
 	}
-	// X: 垂直视口水平滚动范围恒 0（内容宽度=视口宽度，Flutter 垂直
-	// ScrollView 语义）。水平 pan 的 dx 不驱动 scrollX——旧实现只钳下限，
-	// 水平拖拽把内容整列拖出视口（左缘暴露+残留累积，2026-11-21）。
-	x = 0
+	if !v.AllowHorizontal {
+		// 垂直视口水平滚动范围恒 0（Flutter 垂直 ScrollView 语义）。
+		x = 0
+	} else {
+		maxX := v.maxScrollX
+		if maxX < 0 {
+			maxX = 0
+		}
+		if x < 0 {
+			x = 0
+		}
+		if x > maxX {
+			x = maxX
+		}
+	}
 	if x == v.scrollX && y == v.scrollY {
 		return
 	}
 	v.scrollX, v.scrollY = x, y
+	if v.OnScroll != nil {
+		v.OnScroll(x, y)
+	}
 	v.notifyContentScroll()
 	v.MarkNeedsPaint()
 }
@@ -254,9 +276,12 @@ func (v *RenderViewport) MaxScrollY() float64 {
 	return v.maxScrollY
 }
 
-// MaxScrollX is reserved; MVP vertical nesting only (always 0 clamp unless extended).
+// MaxScrollX returns the horizontal clamp (0 unless AllowHorizontal).
 func (v *RenderViewport) MaxScrollX() float64 {
-	return 0
+	if v == nil || !v.AllowHorizontal {
+		return 0
+	}
+	return v.maxScrollX
 }
 
 func (v *RenderViewport) notifyContentScroll() {
@@ -289,13 +314,17 @@ func (v *RenderViewport) Layout(c Constraints) Size {
 	}
 	v.setSize(out)
 	if ch := v.Content(); ch != nil {
-		// Content may be taller than viewport.
+		// Content may be taller (and wider when AllowHorizontal) than viewport.
 		inner := Constraints{
 			MinWidth: out.Width, MaxWidth: out.Width,
 			MinHeight: 0, MaxHeight: Unbounded,
 		}
+		if v.AllowHorizontal {
+			inner.MinWidth, inner.MaxWidth = 0, Unbounded
+		}
 		csz := ch.Layout(inner)
 		v.contentHeight = csz.Height
+		v.contentWidth = csz.Width
 		ch.SetOffset(Point{}) // paint applies scroll
 		// Auto max scroll from content.
 		maxY := csz.Height - out.Height
@@ -305,6 +334,17 @@ func (v *RenderViewport) Layout(c Constraints) Size {
 		v.maxScrollY = maxY
 		if v.scrollY > maxY {
 			v.scrollY = maxY
+		}
+		maxX := 0.0
+		if v.AllowHorizontal {
+			maxX = csz.Width - out.Width
+			if maxX < 0 {
+				maxX = 0
+			}
+		}
+		v.maxScrollX = maxX
+		if v.scrollX > maxX {
+			v.scrollX = maxX
 		}
 		if os.Getenv("GPUI_SCROLL_DBG") == "1" {
 			fmt.Fprintf(os.Stderr, "DBG viewport layout size=%vx%v content=%v max=%v\n", out.Width, out.Height, csz.Height, v.maxScrollY)
@@ -369,6 +409,8 @@ func (v *RenderViewport) Paint(pc *PaintContext) {
 		childPC.ViewportClipX, childPC.ViewportClipY = v.scrollX, v.scrollY
 		childPC.ViewportClipW, childPC.ViewportClipH = sz.Width, sz.Height
 		childPC.HasViewportClip = true
+		childPC.ScrollChainX = pc.ScrollChainX + v.scrollX
+		childPC.ScrollChainY = pc.ScrollChainY + v.scrollY
 		if paintSelf {
 			// Content must redraw at the new scroll position even if its
 			// NeedsPaint was false (the transform moved it).
@@ -420,6 +462,22 @@ func (v *RenderViewport) paintScrollbar(pc *PaintContext, sz Size) {
 	maxThumbY := trackH - thumbH
 	thumbY := trackY + int(float64(maxThumbY)*(v.scrollY/maxY))
 	FillRoundRect(pc, float64(trackX), float64(thumbY), float64(trackW), float64(thumbH), 3, 0, 0, 0, 0.25)
+	// 水平滚动条（双轴视口）：底缘 10px 带，thumb 按 scrollX 比例。
+	if v.AllowHorizontal && v.contentWidth > sz.Width+1 && sz.Width >= 24 && v.maxScrollX > 0 {
+		trackY2, trackH2 := sz.Height-10, 6
+		trackX2, trackW2 := 4, int(sz.Width-8)
+		FillRoundRect(pc, float64(trackX2), float64(trackY2), float64(trackW2), float64(trackH2), 3, 0, 0, 0, 0.08)
+		thumbW := int(float64(trackW2) * sz.Width / v.contentWidth)
+		if thumbW < 24 {
+			thumbW = 24
+		}
+		if thumbW > trackW2 {
+			thumbW = trackW2
+		}
+		maxThumbX := trackW2 - thumbW
+		thumbX := trackX2 + int(float64(maxThumbX)*(v.scrollX/v.maxScrollX))
+		FillRoundRect(pc, float64(thumbX), float64(trackY2), float64(thumbW), float64(trackH2), 3, 0, 0, 0, 0.25)
+	}
 }
 
 // HitTest implements RenderObject.

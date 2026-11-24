@@ -50,6 +50,7 @@ type InteractiveRegion struct {
 	// local point (Flutter PointerEvent.localPosition semantics), not the
 	// window coords.
 	hitX, hitY float64
+	downX, downY float64
 
 	// OnTap fires once per arena-winning tap (up within slop).
 	OnTap func()
@@ -67,6 +68,10 @@ type InteractiveRegion struct {
 	// OnStateChange fires after a visible state bit flips (hover/pressed);
 	// hosts repaint their state-resolved appearance from it.
 	OnStateChange func()
+	// OnDragDelta fires on Move while pressed with the finger delta from the
+	// Down point（跨区域拖拽：行/列拖拽需要走出自身 bounds 仍持续上报）.
+	OnDragDelta func(dx, dy float64)
+
 	// OnPointerForward forwards raw pointer samples to the wrapped content's
 	// own handler (textinput.Box focus/caret). Region 语义接管 tap 后，
 	// 内层编辑内核不在路由 handler 链上，点击聚焦必须显式转发。
@@ -180,6 +185,7 @@ func (r *InteractiveRegion) OnPointer(ev input.PointerEvent) {
 	case input.PointerDown:
 		if r.hitLocal(ev) {
 			r.ctl.SetPressed(true)
+			r.downX, r.downY = ev.X, ev.Y
 		}
 	case input.PointerUp:
 		wasPressed := r.ctl.States().Has(scope.StatePressed)
@@ -192,6 +198,9 @@ func (r *InteractiveRegion) OnPointer(ev input.PointerEvent) {
 	case input.PointerLeave:
 		r.ctl.SetHover(false)
 	case input.PointerMove:
+		if r.OnDragDelta != nil && r.ctl.States().Has(scope.StatePressed) {
+			r.OnDragDelta(ev.X-r.downX, ev.Y-r.downY)
+		}
 		r.ctl.SetHover(r.hitLocal(ev))
 		// press-drag：按下期间每次 move 带区域局部点（router move 沿当前
 		// hit path 分发——按住拖出后 origin 仍收 move，Slider 吸附语义；
