@@ -72,6 +72,8 @@ type InputProps struct {
 	Count        *InputCountConfig
 	Width        float64 // 显式宽（0=按内容/默认 200）
 	OnChange     func(string)
+	OnFocus      func()
+	OnBlur       func()
 	OnPressEnter func()
 	OnClear      func()
 	OnSuffixTap  func() // 后缀图标点击（Password 显隐切换等）

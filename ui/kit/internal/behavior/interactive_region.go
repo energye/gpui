@@ -67,6 +67,10 @@ type InteractiveRegion struct {
 	// OnStateChange fires after a visible state bit flips (hover/pressed);
 	// hosts repaint their state-resolved appearance from it.
 	OnStateChange func()
+	// OnPointerForward forwards raw pointer samples to the wrapped content's
+	// own handler (textinput.Box focus/caret). Region 语义接管 tap 后，
+	// 内层编辑内核不在路由 handler 链上，点击聚焦必须显式转发。
+	OnPointerForward func(ev input.PointerEvent)
 }
 
 // NewInteractiveRegion wraps child with arena participation. cfg feeds the
@@ -168,6 +172,9 @@ func (r *InteractiveRegion) JoinPointer(m *gestures.GestureArenaManager, pointer
 func (r *InteractiveRegion) OnPointer(ev input.PointerEvent) {
 	if r == nil || r.ctl == nil {
 		return
+	}
+	if r.OnPointerForward != nil {
+		r.OnPointerForward(ev)
 	}
 	switch ev.Kind {
 	case input.PointerDown:

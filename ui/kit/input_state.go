@@ -26,9 +26,9 @@ func (w inputWidget) CreateState() State { return &inputState{props: w.props} }
 
 type inputState struct {
 	StateBase
-	props    InputProps
-	inst     *InputInstance
-	registered bool
+	props          InputProps
+	inst           *InputInstance
+	registeredNode *focus.FocusNode
 }
 
 func (s *inputState) DidUpdateWidget(old, next Widget) {
@@ -43,14 +43,32 @@ func (s *inputState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
-	// 焦点节点注册（首建一次；重投递不重复）。
-	if !s.registered {
-		if fm := ctx.Window(); fm != nil {
-			if mgr := fm.FocusManager(); mgr != nil {
-				if n, ok := s.inst.FocusNode().(*focus.FocusNode); ok && n != nil {
-					mgr.Register(n)
-					s.registered = true
+	// 焦点节点注册：实例 updateProps 可能重建编辑内核（新节点），按节点
+	// 身份重新注册——只注册首建节点会让后续点击聚焦失败（Form 键入实测）。
+	if fm := ctx.Window(); fm != nil {
+		if mgr := fm.FocusManager(); mgr != nil {
+			if n, ok := s.inst.FocusNode().(*focus.FocusNode); ok && n != nil && n != s.registeredNode {
+				hadFocus := s.registeredNode != nil && s.registeredNode.HasFocus()
+				if s.registeredNode != nil {
+					mgr.Unregister(s.registeredNode)
 				}
+				prev := n.OnFocusChange
+				n.OnFocusChange = func(focused bool) {
+					if prev != nil {
+						prev(focused)
+					}
+					if focused && s.props.OnFocus != nil {
+						s.props.OnFocus()
+					}
+					if !focused && s.props.OnBlur != nil {
+						s.props.OnBlur()
+					}
+				}
+				mgr.Register(n)
+				if hadFocus {
+					n.RequestFocus()
+				}
+				s.registeredNode = n
 			}
 		}
 	}
@@ -59,15 +77,13 @@ func (s *inputState) Build(ctx BuildContext) Widget {
 }
 
 func (s *inputState) Dispose() {
-	if s.inst != nil && s.registered {
+	if s.registeredNode != nil {
 		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
 			if mgr := ctx.Window().FocusManager(); mgr != nil {
-				if n, ok := s.inst.FocusNode().(*focus.FocusNode); ok && n != nil {
-					mgr.Unregister(n)
-				}
+				mgr.Unregister(s.registeredNode)
 			}
 		}
 	}
-	s.registered = false
+	s.registeredNode = nil
 	s.inst = nil
 }

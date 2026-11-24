@@ -14,6 +14,7 @@ package kit
 // textinput.Box 编辑内核 + 前后缀/清除/计数叠放；焦点走窗口 FocusManager）。
 
 import (
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
@@ -103,6 +104,7 @@ func (in *InputInstance) refresh() {
 		reg.SetDebugName("input-" + in.props.TrackID)
 		reg.OnStateChange = in.repaintShell
 		reg.OnTapAt = in.onTapAt
+		reg.OnPointerForward = func(ev input.PointerEvent) { in.box.OnPointer(ev) }
 		in.region = reg
 		outer = reg
 	}

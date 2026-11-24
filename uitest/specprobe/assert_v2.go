@@ -40,6 +40,10 @@ type AssertionV2 struct {
 	InView     bool        `json:"in_view,omitempty"`
 	SizeMin    *float64    `json:"size_min,omitempty"`
 	SizeMax    *float64    `json:"size_max,omitempty"`
+	HMin       *float64    `json:"h_min,omitempty"`
+	HMax       *float64    `json:"h_max,omitempty"`
+	WMin       *float64    `json:"w_min,omitempty"`
+	WMax       *float64    `json:"w_max,omitempty"`
 	Color      string      `json:"color,omitempty"`
 	Tolerance  float64     `json:"tolerance,omitempty"`
 	MinRatio   *float64    `json:"min_ratio,omitempty"`
@@ -300,8 +304,20 @@ func evalGeometry(a *AssertionV2, ctx *EvalContext) Result {
 	if !ok {
 		return Result{Skip: fmt.Sprintf("anchor %q not found", a.Anchor)}
 	}
-	if a.SizeMin != nil || a.SizeMax != nil {
+	if a.SizeMin != nil || a.SizeMax != nil || a.HMin != nil || a.HMax != nil || a.WMin != nil || a.WMax != nil {
 		w, h := r.Max.X-r.Min.X, r.Max.Y-r.Min.Y
+		if a.WMin != nil && w < *a.WMin-0.5 {
+			return Result{Value: fmt.Sprintf("%gx%g", w, h), OK: false}
+		}
+		if a.WMax != nil && w > *a.WMax+0.5 {
+			return Result{Value: fmt.Sprintf("%gx%g", w, h), OK: false}
+		}
+		if a.HMin != nil && h < *a.HMin-0.5 {
+			return Result{Value: fmt.Sprintf("%gx%g", w, h), OK: false}
+		}
+		if a.HMax != nil && h > *a.HMax+0.5 {
+			return Result{Value: fmt.Sprintf("%gx%g", w, h), OK: false}
+		}
 		if a.SizeMin != nil && (w < *a.SizeMin-0.5 || h < *a.SizeMin-0.5) {
 			return Result{Value: fmt.Sprintf("%gx%g", w, h), OK: false}
 		}

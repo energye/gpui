@@ -63,6 +63,11 @@ func newKitWindow(a *App, aw *application.Window, root Widget) (*Window, error) 
 	}
 	ctx, face := a.context()
 	w := &Window{app: a, aw: aw, widget: root}
+	// 焦点管理器/输入路由先于建树：控件在首建 Build 注册焦点节点，
+	// 若此时 FocusManager 尚不存在，注册被跳过且后续不再重试（输入框
+	// 点击不聚焦根因）。
+	w.focusMgr = focus.NewManager()
+	w.router = embedder.NewInputRouter(nil, w.focusMgr)
 	w.tree = newElementTreeFor(ctx, face, w, a, root)
 	w.root = rendering.NewAbsoluteBox(0, 0)
 	w.root.SetDebugName("kit-root")
@@ -74,8 +79,6 @@ func newKitWindow(a *App, aw *application.Window, root Widget) (*Window, error) 
 
 	// Input router: the pipeline binds its hit test to this window; key and
 	// pointer observers are chained through the application window callbacks.
-	w.focusMgr = focus.NewManager()
-	w.router = embedder.NewInputRouter(nil, w.focusMgr)
 	aw.SetInput(w.router)
 	aw.OnCloseRequested(func() bool {
 		w.mu.Lock()

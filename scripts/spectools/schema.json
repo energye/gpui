@@ -814,6 +814,18 @@
         },
         "max_offset": {
           "type": "number"
+        },
+        "h_min": {
+          "type": "number"
+        },
+        "h_max": {
+          "type": "number"
+        },
+        "w_min": {
+          "type": "number"
+        },
+        "w_max": {
+          "type": "number"
         }
       }
     }

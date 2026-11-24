@@ -96,6 +96,12 @@ func structFields(src, structName string) []string {
 // struct 声明行与注释。宽松模式会误报（如包级函数 kit.Text）——报告带
 // 首个命中证据行供人工核读；漏报比误报致命，先宽后严（AST 化为工具迭代项）。
 func consumedGrep(implFiles []string, field string) (bool, string) {
+	return consumedGrepExtra(implFiles, nil, field)
+}
+
+// consumedGrepExtra 同 consumedGrep，附 exampleFiles（示例窗原子验证消费者）。
+func consumedGrepExtra(implFiles, exampleFiles []string, field string) (bool, string) {
+	implFiles = append(append([]string{}, implFiles...), exampleFiles...)
 	re := regexp.MustCompile(`\.` + regexp.QuoteMeta(field) + `\b`)
 	decl := regexp.MustCompile(`^\s*` + regexp.QuoteMeta(field) + `\s+\S`) // struct 字段声明形态
 	for _, path := range implFiles {
@@ -160,6 +166,19 @@ func funcConsumed(implFiles []string, comp, name string) (string, string) {
 		return "shell", "函数 " + name + " 无调用方（kitFiles+示例窗范围）"
 	}
 	return "implemented", evidence
+}
+
+// exampleFiles lists non-test sources of the component window（函数/回调型
+// API 的原子验证消费者）。
+func exampleFiles(comp string) []string {
+	matches, _ := filepath.Glob(filepath.Join("examples", "kit", comp, "*.go"))
+	var out []string
+	for _, m := range matches {
+		if !strings.HasSuffix(m, "_test.go") {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 // structFieldRe matches "Struct.Field" kit annotations (通用结构字段面).
@@ -408,7 +427,7 @@ func cmdAPIAudit(args []string) int {
 			// （.Field 命中即消费；字段不存在则无命中=shell，自校验）。
 			seg := kit[strings.Index(kit, "Options.")+len("Options."):]
 			field := strings.FieldsFunc(seg, func(r rune) bool { return r == '(' || r == ' ' || r == '/' || r == ',' })[0]
-			consumed, ev := consumedGrep(implFiles, field)
+			consumed, ev := consumedGrepExtra(implFiles, exampleFiles(comp), field)
 			r.State = tri(consumed)
 			r.Evidence = ev
 		case structFieldRe.MatchString(kit):
@@ -444,7 +463,7 @@ func cmdAPIAudit(args []string) int {
 					consumed, ev := consumedGrep(implFiles, cf+"."+field)
 					if !consumed {
 						// config 字段解构消费（in.props.Editable 下 OnStart 直接读）——退一层查裸名
-						consumed, ev = consumedGrep(implFiles, field)
+						consumed, ev = consumedGrepExtra(implFiles, exampleFiles(comp), field)
 					}
 					r.State = tri(consumed)
 					r.Evidence = ev
@@ -455,7 +474,7 @@ func cmdAPIAudit(args []string) int {
 				r.State = "unknown-field"
 				r.Note = "标注字段 " + field + " 不在 " + structName
 			} else {
-				consumed, ev := consumedGrep(implFiles, field)
+				consumed, ev := consumedGrepExtra(implFiles, exampleFiles(comp), field)
 				r.State = tri(consumed)
 				r.Evidence = ev
 			}

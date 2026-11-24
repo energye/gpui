@@ -357,7 +357,18 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 		}
 		return nil
 	case op.TypeText != "":
-		return nil // 键盘序列随 F3 输入件接线
+		// 逐 rune 注入键盘事件（聚焦控件消费 Rune）；与宿主键盘同构。
+		for _, r := range op.TypeText {
+			rr := r
+			if err := d.onUI(func() {
+				d.win.InjectKey(input.KeyEvent{Rune: rr, Pressed: true})
+				d.win.InjectKey(input.KeyEvent{Rune: rr, Pressed: false})
+			}); err != nil {
+				return err
+			}
+			time.Sleep(2 * time.Millisecond)
+		}
+		return nil
 	}
 	return nil
 }

@@ -26,6 +26,8 @@ type textWidget struct {
 	weight     prim.FontWeight
 	hasWeight  bool
 	lineHeight float64
+	maxWidth   float64
+	ellipsis   bool
 }
 
 // TextOption configures Text.
@@ -52,6 +54,16 @@ func TextFamily(family string) TextOption {
 
 // TextLineHeight sets an explicit CSS line-height multiplier（heading 面：
 // Result title lineHeightHeading3 等；0/未设 = seed 默认）.
+// TextMaxWidth constrains the run width (CSS max-width semantics).
+func TextMaxWidth(px float64) TextOption {
+	return func(w *textWidget) { w.maxWidth = px }
+}
+
+// TextEllipsis truncates with an ellipsis at max-width (single-line).
+func TextEllipsis() TextOption {
+	return func(w *textWidget) { w.ellipsis = true }
+}
+
 func TextLineHeight(mult float64) TextOption {
 	return func(w *textWidget) { w.lineHeight = mult }
 }
@@ -85,6 +97,13 @@ func (w textWidget) Render(ctx BuildContext) rendering.RenderObject {
 	lp := prim.LabelProps{Text: w.value, Style: st, Seed: ctx.Theme(), Face: ctx.Face()}
 	if w.lineHeight > 0 {
 		lp.LineMult = w.lineHeight
+	}
+	if w.maxWidth > 0 {
+		lp.MaxWidth = w.maxWidth
+	}
+	if w.ellipsis {
+		lp.MaxLines = 1
+		lp.Ellipsis = true
 	}
 	return prim.NewLabel(lp)
 }
