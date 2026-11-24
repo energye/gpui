@@ -1,0 +1,3912 @@
+{
+  "specVersion": 2,
+  "component": "form",
+  "behaviorPrefix": "FORM",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/form/index.zh-CN.md#api",
+      "style": "components/form/style/index.ts",
+      "demos": [
+        "_semantic",
+        "advanced-search",
+        "basic",
+        "col-24-debug",
+        "complex-form-control",
+        "component-token",
+        "control-hooks",
+        "custom-feedback-icons",
+        "customized-form-controls",
+        "disabled",
+        "disabled-input-debug",
+        "dynamic-form-item",
+        "dynamic-form-items",
+        "dynamic-form-items-complex",
+        "dynamic-form-items-drag-sorting",
+        "dynamic-form-items-no-style",
+        "dynamic-rule",
+        "form-context",
+        "form-dependencies",
+        "form-in-modal",
+        "form-item-path",
+        "getValueProps-normalize",
+        "global-state",
+        "inline-login",
+        "label-debug",
+        "layout",
+        "layout-can-wrap",
+        "layout-multiple",
+        "login",
+        "nest-messages",
+        "ref-item",
+        "register",
+        "required-mark",
+        "size",
+        "style-class",
+        "time-related-controls",
+        "useWatch",
+        "validate-only",
+        "validate-other",
+        "validate-scroll-to-field",
+        "validate-static",
+        "validate-trigger",
+        "variant",
+        "warning-only",
+        "without-form-create"
+      ],
+      "semantic": "components/form/demo/_semantic.tsx",
+      "tests": "components/form/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Form",
+      "parent": "form",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-009"
+    },
+    {
+      "name": "colon",
+      "type": "boolean",
+      "default": "true",
+      "table": "Form",
+      "parent": "form",
+      "desc": "配置 Form.Item 的 `colon` 的默认值。表示是否显示 label 后面的冒号 (只有在属性 layout 为 horizontal 时有效)",
+      "kit": "Props.Colon"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.21.0",
+      "table": "Form",
+      "parent": "form",
+      "desc": "设置表单组件禁用，仅对 antd 组件有效",
+      "kit": "Props.Disabled"
+    },
+    {
+      "name": "component",
+      "type": "ComponentType | false",
+      "default": "form",
+      "table": "Form",
+      "parent": "form",
+      "desc": "设置 Form 渲染元素，为 `false` 则不创建 DOM 节点",
+      "kit": "diff:DIFF-011"
+    },
+    {
+      "name": "fields",
+      "type": "[FieldData](#fielddata)\\[]",
+      "default": "-",
+      "table": "Form",
+      "parent": "form",
+      "desc": "通过状态管理（如 redux）控制表单字段，如非强需求不推荐使用。查看[示例](#form-demo-global-state)",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "form",
+      "type": "[FormInstance](#forminstance)",
+      "default": "-",
+      "table": "Form",
+      "parent": "form",
+      "desc": "经 `Form.useForm()` 创建的 form 控制实例，不提供时会自动创建",
+      "kit": "Props.Controller"
+    },
+    {
+      "name": "feedbackIcons",
+      "type": "[FeedbackIcons](#feedbackicons)",
+      "default": "-",
+      "since": "5.9.0",
+      "table": "Form",
+      "parent": "form",
+      "desc": "当 `Form.Item` 有 `hasFeedback` 属性时可以自定义图标",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "initialValues",
+      "type": "object",
+      "default": "-",
+      "table": "Form",
+      "parent": "form",
+      "desc": "表单默认值，只有初始化以及重置时生效",
+      "kit": "Props.InitialValues"
+    },
+    {
+      "name": "labelAlign",
+      "type": "`left` | `right`",
+      "default": "`right`",
+      "table": "Form",
+      "parent": "form",
+      "desc": "label 标签的文本对齐方式",
+      "kit": "Props.LabelAlign"
+    },
+    {
+      "name": "labelWrap",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.18.0",
+      "table": "Form",
+      "parent": "form",
+      "desc": "label 标签的文本换行方式",
+      "kit": "Props.LabelWrap"
+    },
+    {
+      "name": "labelCol",
+      "type": "[object](/components/grid-cn#col)",
+      "default": "-",
+      "table": "Form",
+      "parent": "form",
+      "desc": "label 标签布局，同 `<Col>` 组件，设置 `span` `offset` 值，如 `{span: 3, offset: 12}` 或 `sm: {span: 3, offset: 12}`",
+      "kit": "Props.LabelCol"
+    },
+    {
+      "name": "layout",
+      "type": "`horizontal` | `vertical` | `inline`",
+      "default": "`horizontal`",
+      "table": "Form",
+      "parent": "form",
+      "desc": "表单布局",
+      "kit": "Props.Layout"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "default": "-",
+      "table": "Form",
+      "parent": "form",
+      "desc": "表单名称，会作为表单字段 `id` 前缀使用",
+      "kit": "Props.Name"
+    },
+    {
+      "name": "preserve",
+      "type": "boolean",
+      "default": "true",
+      "since": "4.4.0",
+      "table": "Form",
+      "parent": "form",
+      "desc": "当字段被删除时保留字段值。你可以通过 `getFieldsValue(true)` 来获取保留字段值",
+      "kit": "Props.Preserve"
+    },
+    {
+      "name": "requiredMark",
+      "type": "boolean | `optional` | ((label: ReactNode, info: { required: boolean }) => ReactNode)",
+      "default": "true",
+      "since": "`renderProps`: 5.9.0",
+      "table": "Form",
+      "parent": "form",
+      "desc": "必选样式，可以切换为必选或者可选展示样式。此为 Form 配置，Form.Item 无法单独配置",
+      "kit": "Props.RequiredMark"
+    },
+    {
+      "name": "scrollToFirstError",
+      "type": "boolean | [Options](https://github.com/stipsan/scroll-into-view-if-needed/tree/ece40bd9143f48caf4b99503425ecb16b0ad8249#options) | { focus: boolean }",
+      "default": "false",
+      "since": "focus: 5.24.0",
+      "table": "Form",
+      "parent": "form",
+      "desc": "提交失败自动滚动到第一个错误字段",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "size",
+      "type": "`small` | `medium` | `large`",
+      "default": "-",
+      "table": "Form",
+      "parent": "form",
+      "desc": "设置字段组件的尺寸（仅限 antd 组件）",
+      "kit": "Props.Size"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Form",
+      "parent": "form",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "diff:DIFF-009"
+    },
+    {
+      "name": "tooltip",
+      "type": "[TooltipProps](/components/tooltip-cn#api) & { icon?: ReactNode }",
+      "default": "-",
+      "since": "6.3.0",
+      "table": "Form",
+      "parent": "form",
+      "desc": "配置提示属性",
+      "kit": "diff:DIFF-011"
+    },
+    {
+      "name": "validateMessages",
+      "type": "[ValidateMessages](https://github.com/ant-design/ant-design/blob/6234509d18bac1ac60fbb3f92a5b2c6a6361295a/components/locale/en_US.ts#L88-L134)",
+      "default": "-",
+      "table": "Form",
+      "parent": "form",
+      "desc": "验证提示模板，说明[见下](#validatemessages)",
+      "kit": "Props.ValidateMessages"
+    },
+    {
+      "name": "validateTrigger",
+      "type": "string | string\\[]",
+      "default": "`onChange`",
+      "since": "4.3.0",
+      "table": "Form",
+      "parent": "form",
+      "desc": "统一设置字段触发验证的时机",
+      "kit": "Props.ValidateTrigger"
+    },
+    {
+      "name": "variant",
+      "type": "`outlined` | `borderless` | `filled` | `underlined`",
+      "default": "`outlined`",
+      "since": "5.13.0 | `underlined`: 5.24.0",
+      "table": "Form",
+      "parent": "form",
+      "desc": "表单内控件变体",
+      "kit": "Props.Variant"
+    },
+    {
+      "name": "wrapperCol",
+      "type": "[object](/components/grid-cn#col)",
+      "default": "-",
+      "table": "Form",
+      "parent": "form",
+      "desc": "需要为输入控件设置布局样式时，使用该属性，用法同 labelCol",
+      "kit": "Props.WrapperCol"
+    },
+    {
+      "name": "onFieldsChange",
+      "type": "function(changedFields, allFields)",
+      "default": "-",
+      "table": "Form",
+      "parent": "form",
+      "desc": "字段更新时触发回调事件",
+      "kit": "Props.OnFieldsChange"
+    },
+    {
+      "name": "onFinish",
+      "type": "function(values)",
+      "default": "-",
+      "table": "Form",
+      "parent": "form",
+      "desc": "提交表单且数据验证成功后回调事件",
+      "kit": "Props.OnFinish"
+    },
+    {
+      "name": "onFinishFailed",
+      "type": "function({ values, errorFields, outOfDate })",
+      "default": "-",
+      "table": "Form",
+      "parent": "form",
+      "desc": "提交表单且数据验证失败后回调事件",
+      "kit": "Props.OnFinishFailed"
+    },
+    {
+      "name": "onValuesChange",
+      "type": "function(changedValues, allValues)",
+      "default": "-",
+      "table": "Form",
+      "parent": "form",
+      "desc": "字段值更新时触发回调事件",
+      "kit": "Props.OnValuesChange"
+    },
+    {
+      "name": "clearOnDestroy",
+      "type": "boolean",
+      "default": "false",
+      "since": "5.18.0",
+      "table": "Form",
+      "parent": "form",
+      "desc": "当表单被卸载时清空表单值",
+      "kit": "diff:DIFF-011"
+    },
+    {
+      "name": "colon",
+      "type": "boolean",
+      "default": "true",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "配合 `label` 属性使用，表示是否显示 `label` 后面的冒号",
+      "kit": "FormItemProps.Colon"
+    },
+    {
+      "name": "dependencies",
+      "type": "[NamePath](#namepath)\\[]",
+      "default": "-",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "设置依赖字段，说明[见下](#dependencies)",
+      "kit": "FormItemProps.Dependencies"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "额外的提示信息，和 `help` 类似，当需要错误信息和提示文案同时出现时，可以使用这个。",
+      "kit": "FormItemProps.Extra"
+    },
+    {
+      "name": "getValueFromEvent",
+      "type": "(..args: any\\[]) => any",
+      "default": "-",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "设置如何将 event 的值转换成字段值",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "getValueProps",
+      "type": "(value: any) => Record<string, any>",
+      "default": "-",
+      "since": "4.2.0",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "为子元素添加额外的属性 (不建议通过 `getValueProps` 生成动态函数 prop，请直接将其传递给子组件)",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "hasFeedback",
+      "type": "boolean | { icons: [FeedbackIcons](#feedbackicons) }",
+      "default": "false",
+      "since": "icons: 5.9.0",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "配合 `validateStatus` 属性使用，展示校验状态图标，建议只配合 Input 组件使用 此外，它还可以通过 Icons 属性获取反馈图标。",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "help",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "提示信息，如不设置，则会根据校验规则自动生成",
+      "kit": "FormItemProps.Help"
+    },
+    {
+      "name": "hidden",
+      "type": "boolean",
+      "default": "false",
+      "since": "4.4.0",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "是否隐藏字段（依然会收集和校验字段）",
+      "kit": "FormItemProps.Hidden"
+    },
+    {
+      "name": "htmlFor",
+      "type": "string",
+      "default": "-",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "设置子元素 label `htmlFor` 属性",
+      "kit": "diff:DIFF-011"
+    },
+    {
+      "name": "initialValue",
+      "type": "string",
+      "default": "-",
+      "since": "4.2.0",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "设置子元素默认值，如果与 Form 的 `initialValues` 冲突则以 Form 为准",
+      "kit": "FormItemProps.InitialValue"
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "-",
+      "since": "null: 5.22.0",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "`label` 标签的文本，当不需要 label 又需要与冒号对齐，可以设为 null",
+      "kit": "FormItemProps.Label"
+    },
+    {
+      "name": "labelAlign",
+      "type": "`left` | `right`",
+      "default": "`right`",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "标签文本对齐方式",
+      "kit": "FormItemProps.LabelAlign"
+    },
+    {
+      "name": "labelCol",
+      "type": "[object](/components/grid-cn#col)",
+      "default": "-",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "`label` 标签布局，同 `<Col>` 组件，设置 `span` `offset` 值，如 `{span: 3, offset: 12}` 或 `sm: {span: 3, offset: 12}`。你可以通过 Form 的 `labelCol` 进行统一设置，不会作用于嵌套 Item。当和 Form 同时设置时，以 Item 为准",
+      "kit": "FormItemProps.LabelCol"
+    },
+    {
+      "name": "messageVariables",
+      "type": "Record&lt;string, string>",
+      "default": "-",
+      "since": "4.7.0",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "默认验证字段的信息，查看[详情](#messagevariables)",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "name",
+      "type": "[NamePath](#namepath)",
+      "default": "-",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "字段名，支持数组",
+      "kit": "FormItemProps.Name"
+    },
+    {
+      "name": "normalize",
+      "type": "(value, prevValue, prevValues) => any",
+      "default": "-",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "组件获取值后进行转换，再放入 Form 中。不支持异步",
+      "kit": "FormItemProps.Normalize"
+    },
+    {
+      "name": "noStyle",
+      "type": "boolean",
+      "default": "false",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "为 `true` 时不带样式，作为纯字段控件使用。当自身没有 `validateStatus` 而父元素存在有 `validateStatus` 的 Form.Item 会继承父元素的 `validateStatus`",
+      "kit": "FormItemProps.NoStyle"
+    },
+    {
+      "name": "preserve",
+      "type": "boolean",
+      "default": "true",
+      "since": "4.4.0",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "当字段被删除时保留字段值",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "default": "false",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "必填样式设置。如不设置，则会根据校验规则自动生成",
+      "kit": "FormItemProps.Required"
+    },
+    {
+      "name": "rules",
+      "type": "[Rule](#rule)\\[]",
+      "default": "-",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "校验规则，设置字段的校验逻辑。点击[此处](#form-demo-basic)查看示例",
+      "kit": "FormItemProps.Rules"
+    },
+    {
+      "name": "shouldUpdate",
+      "type": "boolean | (prevValue, curValue) => boolean",
+      "default": "false",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "自定义字段更新逻辑，说明[见下](#shouldupdate)",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "tooltip",
+      "type": "ReactNode | ([TooltipProps](/components/tooltip-cn#api) & { icon?: ReactNode })",
+      "default": "-",
+      "since": "4.7.0",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "配置提示信息",
+      "kit": "diff:DIFF-011"
+    },
+    {
+      "name": "trigger",
+      "type": "string",
+      "default": "`onChange`",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "设置收集字段值变更的时机。点击[此处](#form-demo-customized-form-controls)查看示例",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "validateFirst",
+      "type": "boolean | `parallel`",
+      "default": "false",
+      "since": "`parallel`: 4.5.0",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "当某一规则校验不通过时，是否停止剩下的规则的校验。设置 `parallel` 时会并行校验",
+      "kit": "FormItemProps.ValidateFirst"
+    },
+    {
+      "name": "validateDebounce",
+      "type": "number",
+      "default": "-",
+      "since": "5.9.0",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "设置防抖，延迟毫秒数后进行校验",
+      "kit": "diff:DIFF-008"
+    },
+    {
+      "name": "validateStatus",
+      "type": "string",
+      "default": "-",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "校验状态，如不设置，则会根据校验规则自动生成，可选：'success' 'warning' 'error' 'validating'",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "validateTrigger",
+      "type": "string | string\\[]",
+      "default": "`onChange`",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "设置字段校验的时机",
+      "kit": "FormItemProps.ValidateTrigger"
+    },
+    {
+      "name": "valuePropName",
+      "type": "string",
+      "default": "`value`",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "子节点的值的属性。注意：Switch、Checkbox 的 valuePropName 应该是 `checked`，否则无法获取这个两个组件的值。该属性为 `getValueProps` 的封装，自定义 `getValueProps` 后会失效",
+      "kit": "FormItemProps.ValuePropName"
+    },
+    {
+      "name": "wrapperCol",
+      "type": "[object](/components/grid-cn#col)",
+      "default": "-",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "需要为输入控件设置布局样式时，使用该属性，用法同 `labelCol`。你可以通过 Form 的 `wrapperCol` 进行统一设置，不会作用于嵌套 Item。当和 Form 同时设置时，以 Item 为准",
+      "kit": "FormItemProps.WrapperCol"
+    },
+    {
+      "name": "layout",
+      "type": "`horizontal` | `vertical`",
+      "default": "-",
+      "since": "5.18.0",
+      "table": "Form.Item",
+      "parent": "form.item",
+      "desc": "表单项布局",
+      "kit": "FormItemProps.Layout"
+    },
+    {
+      "name": "children",
+      "type": "(fields: Field\\[], operation: { add, remove, move }, meta: { errors }) => React.ReactNode",
+      "default": "-",
+      "table": "Form.List",
+      "parent": "form.list",
+      "desc": "渲染函数",
+      "kit": "FormListProps.Children"
+    },
+    {
+      "name": "initialValue",
+      "type": "any\\[]",
+      "default": "-",
+      "since": "4.9.0",
+      "table": "Form.List",
+      "parent": "form.list",
+      "desc": "设置子元素默认值，如果与 Form 的 `initialValues` 冲突则以 Form 为准",
+      "kit": "FormListProps.InitialValue"
+    },
+    {
+      "name": "name",
+      "type": "[NamePath](#namepath)",
+      "default": "-",
+      "table": "Form.List",
+      "parent": "form.list",
+      "desc": "字段名，支持数组。List 本身也是字段，因而 `getFieldsValue()` 默认会返回 List 下所有值，你可以通过[参数](#getfieldsvalue)改变这一行为",
+      "kit": "FormListProps.Name"
+    },
+    {
+      "name": "rules",
+      "type": "{ validator, message }\\[]",
+      "default": "-",
+      "since": "4.7.0",
+      "table": "Form.List",
+      "parent": "form.list",
+      "desc": "校验规则，仅支持自定义规则。需要配合 [ErrorList](#formerrorlist) 一同使用。",
+      "kit": "FormListProps.Rules"
+    },
+    {
+      "name": "add",
+      "type": "(defaultValue?: any, insertIndex?: number) => void",
+      "default": "insertIndex",
+      "since": "4.6.0",
+      "table": "operation",
+      "parent": "operation",
+      "desc": "新增表单项",
+      "kit": "FormListOperation.Add"
+    },
+    {
+      "name": "move",
+      "type": "(from: number, to: number) => void",
+      "default": "-",
+      "table": "operation",
+      "parent": "operation",
+      "desc": "移动表单项",
+      "kit": "FormListOperation.Move"
+    },
+    {
+      "name": "remove",
+      "type": "(index: number | number\\[]) => void",
+      "default": "number\\[]",
+      "since": "4.5.0",
+      "table": "operation",
+      "parent": "operation",
+      "desc": "删除表单项",
+      "kit": "FormListOperation.Remove"
+    },
+    {
+      "name": "errors",
+      "type": "ReactNode\\[]",
+      "default": "-",
+      "table": "Form.ErrorList",
+      "parent": "form.errorlist",
+      "desc": "错误列表",
+      "kit": "FormErrorListProps.Errors"
+    },
+    {
+      "name": "onFormChange",
+      "type": "function(formName: string, info: { changedFields, forms })",
+      "default": "-",
+      "table": "Form.Provider",
+      "parent": "form.provider",
+      "desc": "子表单字段更新时触发",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onFormFinish",
+      "type": "function(formName: string, info: { values, forms })",
+      "default": "-",
+      "table": "Form.Provider",
+      "parent": "form.provider",
+      "desc": "子表单提交时触发",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "defaultField",
+      "type": "FieldData[]",
+      "default": "-",
+      "table": "FormInstance",
+      "parent": "forminstance",
+      "desc": "默认值批量设置（同 setFields）",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "len",
+      "type": "number",
+      "default": "-",
+      "table": "Rule",
+      "parent": "rule",
+      "desc": "字段长度",
+      "kit": "FormRule.Len"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "-",
+      "table": "Rule",
+      "parent": "rule",
+      "desc": "最大长度/最大值",
+      "kit": "FormRule.Max"
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "default": "-",
+      "table": "Rule",
+      "parent": "rule",
+      "desc": "最小长度/最小值",
+      "kit": "FormRule.Min"
+    },
+    {
+      "name": "scrollToField",
+      "type": "(name, options?) => void",
+      "default": "-",
+      "table": "FormInstance",
+      "parent": "forminstance",
+      "desc": "滚动到字段",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "setFields",
+      "type": "(fields) => void",
+      "default": "-",
+      "table": "FormInstance",
+      "parent": "forminstance",
+      "desc": "批量设置字段",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "default": "-",
+      "table": "Rule",
+      "parent": "rule",
+      "desc": "内置校验类型",
+      "kit": "FormRule.Type"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "item",
+    "label",
+    "control",
+    "explain",
+    "list"
+  ],
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx",
+      "semantic": true,
+      "has_md": false
+    },
+    {
+      "id": "advanced-search",
+      "file": "demo/advanced-search.tsx",
+      "has_md": true
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "col-24-debug",
+      "file": "demo/col-24-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "complex-form-control",
+      "file": "demo/complex-form-control.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "control-hooks",
+      "file": "demo/control-hooks.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-feedback-icons",
+      "file": "demo/custom-feedback-icons.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customized-form-controls",
+      "file": "demo/customized-form-controls.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx",
+      "has_md": true
+    },
+    {
+      "id": "disabled-input-debug",
+      "file": "demo/disabled-input-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "dynamic-form-item",
+      "file": "demo/dynamic-form-item.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic-form-items",
+      "file": "demo/dynamic-form-items.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic-form-items-complex",
+      "file": "demo/dynamic-form-items-complex.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic-form-items-drag-sorting",
+      "file": "demo/dynamic-form-items-drag-sorting.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic-form-items-no-style",
+      "file": "demo/dynamic-form-items-no-style.tsx",
+      "has_md": true
+    },
+    {
+      "id": "dynamic-rule",
+      "file": "demo/dynamic-rule.tsx",
+      "has_md": true
+    },
+    {
+      "id": "form-context",
+      "file": "demo/form-context.tsx",
+      "has_md": true
+    },
+    {
+      "id": "form-dependencies",
+      "file": "demo/form-dependencies.tsx",
+      "has_md": true
+    },
+    {
+      "id": "form-in-modal",
+      "file": "demo/form-in-modal.tsx",
+      "has_md": true
+    },
+    {
+      "id": "form-item-path",
+      "file": "demo/form-item-path.tsx",
+      "has_md": true
+    },
+    {
+      "id": "getValueProps-normalize",
+      "file": "demo/getValueProps-normalize.tsx",
+      "has_md": true
+    },
+    {
+      "id": "global-state",
+      "file": "demo/global-state.tsx",
+      "has_md": true
+    },
+    {
+      "id": "inline-login",
+      "file": "demo/inline-login.tsx",
+      "has_md": true
+    },
+    {
+      "id": "label-debug",
+      "file": "demo/label-debug.tsx",
+      "debug": true,
+      "has_md": true
+    },
+    {
+      "id": "layout",
+      "file": "demo/layout.tsx",
+      "has_md": true
+    },
+    {
+      "id": "layout-can-wrap",
+      "file": "demo/layout-can-wrap.tsx",
+      "has_md": true
+    },
+    {
+      "id": "layout-multiple",
+      "file": "demo/layout-multiple.tsx",
+      "has_md": true
+    },
+    {
+      "id": "login",
+      "file": "demo/login.tsx",
+      "has_md": true
+    },
+    {
+      "id": "nest-messages",
+      "file": "demo/nest-messages.tsx",
+      "has_md": true
+    },
+    {
+      "id": "ref-item",
+      "file": "demo/ref-item.tsx",
+      "has_md": true
+    },
+    {
+      "id": "register",
+      "file": "demo/register.tsx",
+      "has_md": true
+    },
+    {
+      "id": "required-mark",
+      "file": "demo/required-mark.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx",
+      "has_md": true
+    },
+    {
+      "id": "time-related-controls",
+      "file": "demo/time-related-controls.tsx",
+      "has_md": true
+    },
+    {
+      "id": "useWatch",
+      "file": "demo/useWatch.tsx",
+      "has_md": true
+    },
+    {
+      "id": "validate-only",
+      "file": "demo/validate-only.tsx",
+      "has_md": true
+    },
+    {
+      "id": "validate-other",
+      "file": "demo/validate-other.tsx",
+      "has_md": true
+    },
+    {
+      "id": "validate-scroll-to-field",
+      "file": "demo/validate-scroll-to-field.tsx",
+      "has_md": true
+    },
+    {
+      "id": "validate-static",
+      "file": "demo/validate-static.tsx",
+      "has_md": true
+    },
+    {
+      "id": "validate-trigger",
+      "file": "demo/validate-trigger.tsx",
+      "has_md": true
+    },
+    {
+      "id": "variant",
+      "file": "demo/variant.tsx",
+      "has_md": true
+    },
+    {
+      "id": "warning-only",
+      "file": "demo/warning-only.tsx",
+      "has_md": true
+    },
+    {
+      "id": "without-form-create",
+      "file": "demo/without-form-create.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": ".ant-form-show-help .ant-form-show-help-item",
+      "file": "explain.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "transition",
+          "value": "`${['height', 'opacity', 'transform']\n          .map((prop) => `${prop} ${motionDurationFast} ${motionEaseInOut}`)\n          .join(', ')} !important`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-show-help .ant-form-show-help-item.ant-form-show-help-item-appear, &.ant-form-show-help-item-enter",
+      "file": "explain.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "`translateY(-5px)`"
+        },
+        {
+          "key": "opacity",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-show-help .ant-form-show-help-item.ant-form-show-help-item-appear, &.ant-form-show-help-item-enter-active",
+      "file": "explain.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "'translateY(0)'"
+        },
+        {
+          "key": "opacity",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-show-help .ant-form-show-help-item.ant-form-show-help-item-leave-active",
+      "file": "explain.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transform",
+          "value": "`translateY(-5px)`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-show-help-appear",
+      "file": "explain.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-show-help-appear-active",
+      "file": "explain.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-show-help-enter",
+      "file": "explain.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-show-help-enter-active",
+      "file": "explain.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-show-help-leave",
+      "file": "explain.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-show-help-leave-active",
+      "file": "explain.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "opacity",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-show-help",
+      "file": "explain.ts",
+      "line": 3,
+      "css": [
+        {
+          "key": "transition",
+          "value": "`opacity ${motionDurationFast} ${motionEaseInOut}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-control",
+      "file": "fallbackCmp.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        }
+      ]
+    },
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[`${formItemCls} ${formItemCls}-label`]",
+          "value": "makeVerticalLayoutLabel(token)"
+        },
+        {
+          "key": "[`@media (max-width: ${unit(token.screenXSMax)})`]",
+          "value": "[\n      makeVerticalLayout(token),\n      {\n        [componentCls]: {\n          [`${formItemCls}:not(${formItemCls}-horizontal)`]: {\n            [`${antCls}-col-xs-24${formItemCls}-label`]: makeVerticalLayoutLabel(token),\n          },\n        },\n      },\n    ]"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "marginBottom",
+          "value": "itemMarginBottom"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'top'"
+        }
+      ],
+      "includes": [
+        "resetComponent(token)",
+        "resetForm(token)",
+        "resetComponent(token)"
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-additional",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-control",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[varName('display')]",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        },
+        {
+          "key": "flexGrow",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-control-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minHeight",
+          "value": "height"
+        },
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "minHeight",
+          "value": "token.controlHeight"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-control-input-content",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'auto'"
+        },
+        {
+          "key": "maxWidth",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-control-input-content:has(> .ant-form-switch:only-child, > .ant-form-rate:only-child)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-control:first-child:not([class^=\"'.ant-form-col-'\"]):not([class*=\"' .ant-form-col-'\"])",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-explain",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "clear",
+          "value": "'both'"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDescription"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        },
+        {
+          "key": "lineHeight",
+          "value": "token.lineHeight"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-explain-connected",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-explain-error",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorError"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-explain-warning",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorWarning"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-extra",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "clear",
+          "value": "'both'"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDescription"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        },
+        {
+          "key": "lineHeight",
+          "value": "token.lineHeight"
+        },
+        {
+          "key": "minHeight",
+          "value": "token.controlHeightSM"
+        },
+        {
+          "key": "transition",
+          "value": "`color ${token.motionDurationMid} ${token.motionEaseOut}`"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-feedback-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        },
+        {
+          "key": "textAlign",
+          "value": "'center'"
+        },
+        {
+          "key": "visibility",
+          "value": "'visible'"
+        },
+        {
+          "key": "animationName",
+          "value": "zoomIn"
+        },
+        {
+          "key": "animationDuration",
+          "value": "token.motionDurationMid"
+        },
+        {
+          "key": "animationTimingFunction",
+          "value": "token.motionEaseOutBack"
+        },
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-feedback-icon-error",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorError"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-feedback-icon-success",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorSuccess"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-feedback-icon-validating",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorPrimary"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-feedback-icon-warning",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorWarning"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-label",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flexGrow",
+          "value": "0"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "whiteSpace",
+          "value": "'nowrap'"
+        },
+        {
+          "key": "textAlign",
+          "value": "'end'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'middle'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-label > label",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": ""
+        },
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "display",
+          "value": "'inline-flex'"
+        },
+        {
+          "key": "alignItems",
+          "value": "'center'"
+        },
+        {
+          "key": "maxWidth",
+          "value": "'100%'"
+        },
+        {
+          "key": "height",
+          "value": "labelHeight"
+        },
+        {
+          "key": "color",
+          "value": "labelColor"
+        },
+        {
+          "key": "fontSize",
+          "value": "labelFontSize"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-label > label .ant-form-optional",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "marginInlineStart",
+          "value": "token.marginXXS"
+        },
+        {
+          "key": "color",
+          "value": "token.colorTextDescription"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-label > label .ant-form-optional.ant-form-required-mark-hidden",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-label > label .ant-form-tooltip",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "token.colorTextDescription"
+        },
+        {
+          "key": "cursor",
+          "value": "'help'"
+        },
+        {
+          "key": "writingMode",
+          "value": "'horizontal-tb'"
+        },
+        {
+          "key": "marginInlineStart",
+          "value": "token.marginXXS"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-label > label > .ant-form",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'top'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-label > label.ant-form-no-colon::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "content",
+          "value": "'\"\\\\a0\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-label > label.ant-form-required.ant-form-required-mark-hidden, &.ant-form-required-mark-optional::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-label > label.ant-form-required::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "marginInlineEnd",
+          "value": "token.marginXXS"
+        },
+        {
+          "key": "color",
+          "value": "labelRequiredMarkColor"
+        },
+        {
+          "key": "fontSize",
+          "value": "token.fontSize"
+        },
+        {
+          "key": "fontFamily",
+          "value": "'sans-serif'"
+        },
+        {
+          "key": "lineHeight",
+          "value": "1"
+        },
+        {
+          "key": "content",
+          "value": "'\"*\"'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-label > label::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "content",
+          "value": "'\":\"'"
+        },
+        {
+          "key": "position",
+          "value": "'relative'"
+        },
+        {
+          "key": "marginBlock",
+          "value": "0"
+        },
+        {
+          "key": "marginInlineStart",
+          "value": "labelColonMarginInlineStart"
+        },
+        {
+          "key": "marginInlineEnd",
+          "value": "labelColonMarginInlineEnd"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-label-left",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "textAlign",
+          "value": "'start'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-label-wrap",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "overflow",
+          "value": "'unset'"
+        },
+        {
+          "key": "lineHeight",
+          "value": "token.lineHeight"
+        },
+        {
+          "key": "whiteSpace",
+          "value": "'unset'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-label-wrap > label",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "verticalAlign",
+          "value": "'middle'"
+        },
+        {
+          "key": "textWrap",
+          "value": "'balance'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form .ant-form-text",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "paddingInlineEnd",
+          "value": "token.paddingSM"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-horizontal .ant-form-control",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'1 1 0'"
+        },
+        {
+          "key": "minWidth",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-horizontal .ant-form-label",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flexGrow",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-horizontal .ant-form-label[class$='-24'], .ant-form-label[class*='-24 '] + .ant-form-control",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "minWidth",
+          "value": "'unset'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-inline",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'flex'"
+        },
+        {
+          "key": "flexWrap",
+          "value": "'wrap'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-inline .ant-form-inline",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'none'"
+        },
+        {
+          "key": "marginInlineEnd",
+          "value": "token.margin"
+        },
+        {
+          "key": "marginBottom",
+          "value": "inlineItemMarginBottom"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-inline .ant-form-inline .ant-form-has-feedback",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-inline .ant-form-inline .ant-form-text",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-inline .ant-form-inline > .ant-form-label",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-inline .ant-form-inline > .ant-form-label,\n        > .ant-form-control",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "display",
+          "value": "'inline-block'"
+        },
+        {
+          "key": "verticalAlign",
+          "value": "'top'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-inline .ant-form-inline-row",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flexWrap",
+          "value": "'nowrap'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-large",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "genFormSize(token, token.controlHeightLG)"
+      ]
+    },
+    {
+      "selector": ".ant-form-small",
+      "file": "index.ts",
+      "line": 2,
+      "css": [],
+      "includes": [
+        "genFormSize(token, token.controlHeightSM)"
+      ]
+    },
+    {
+      "selector": ".ant-form-vertical .ant-form-control",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "width",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-vertical .ant-form-label > label",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "verticalLabelHeight"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-vertical .ant-form-row",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flexDirection",
+          "value": "'column'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-with-help",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "transition",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-with-help .ant-form-explain",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "height",
+          "value": "'auto'"
+        },
+        {
+          "key": "opacity",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form:not(.ant-form-inline) .ant-form",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flexWrap",
+          "value": "'wrap'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form:not(.ant-form-inline) .ant-form .ant-form-label, .ant-form-control:not([class*=\" .ant-form-col-xs\"])",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "flex",
+          "value": "'0 0 100%'"
+        },
+        {
+          "key": "maxWidth",
+          "value": "'100%'"
+        }
+      ]
+    },
+    {
+      "selector": "@media (max-width: ${unit(token.screenLGMax)}) .ant-form .ant-form:not(.ant-form-horizontal)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[`${antCls}-col-lg-24${formItemCls}-label`]",
+          "value": "makeVerticalLayoutLabel(token)"
+        }
+      ]
+    },
+    {
+      "selector": "@media (max-width: ${unit(token.screenMDMax)}) .ant-form .ant-form:not(.ant-form-horizontal)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[`${antCls}-col-md-24${formItemCls}-label`]",
+          "value": "makeVerticalLayoutLabel(token)"
+        }
+      ]
+    },
+    {
+      "selector": "@media (max-width: ${unit(token.screenSMMax)}) .ant-form .ant-form:not(.ant-form-horizontal)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "[`${antCls}-col-sm-24${formItemCls}-label`]",
+          "value": "makeVerticalLayoutLabel(token)"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-hidden,\n        &-hidden.ant-form-row",
+      "file": "index.ts",
+      "line": 3,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-vertical",
+      "file": "index.ts",
+      "line": 13,
+      "css": [
+        {
+          "key": "[`${formItemCls}-label,\n        ${antCls}-col-24${formItemCls}-label,\n        ${antCls}-col-xl-24${formItemCls}-label`]",
+          "value": "makeVerticalLayoutLabel(token)"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-form-horizontal",
+      "file": "index.ts",
+      "line": 22,
+      "css": [
+        {
+          "key": "[`${antCls}-col-24${formItemCls}-label,\n        ${antCls}-col-xl-24${formItemCls}-label`]",
+          "value": "makeVerticalLayoutLabel(token)"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "labelRequiredMarkColor",
+      "type": "string",
+      "desc": "Required mark color",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "labelColor",
+      "type": "string",
+      "desc": "Label color",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "labelFontSize",
+      "type": "number",
+      "desc": "Label font size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "labelHeight",
+      "type": "number | string",
+      "desc": "Label height",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "verticalLabelHeight",
+      "type": "number | string",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "labelColonMarginInlineStart",
+      "type": "number",
+      "desc": "Label colon margin-inline-start",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "labelColonMarginInlineEnd",
+      "type": "number",
+      "desc": "Label colon margin-inline-end",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "itemMarginBottom",
+      "type": "number",
+      "desc": "Form item margin bottom",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "inlineItemMarginBottom",
+      "type": "number",
+      "desc": "Inline layout form item margin bottom",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "verticalLabelPadding",
+      "type": "CSSProperties['padding']",
+      "desc": "Vertical layout label padding",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "verticalLabelMargin",
+      "type": "CSSProperties['margin']",
+      "desc": "Vertical layout label margin",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "formItemCls",
+      "type": "string",
+      "desc": "Form item class name",
+      "src": "FormToken"
+    },
+    {
+      "name": "rootPrefixCls",
+      "type": "string",
+      "desc": "Root prefix class name",
+      "src": "FormToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "labelRequiredMarkColor",
+      "value": "token.colorError"
+    },
+    {
+      "key": "labelColor",
+      "value": "token.colorTextHeading"
+    },
+    {
+      "key": "labelFontSize",
+      "value": "token.fontSize"
+    },
+    {
+      "key": "labelHeight",
+      "value": "token.controlHeight"
+    },
+    {
+      "key": "verticalLabelHeight",
+      "value": "token.labelHeight ?? 'auto'"
+    },
+    {
+      "key": "labelColonMarginInlineStart",
+      "value": "token.marginXXS / 2"
+    },
+    {
+      "key": "labelColonMarginInlineEnd",
+      "value": "token.marginXS"
+    },
+    {
+      "key": "itemMarginBottom",
+      "value": "token.marginLG"
+    },
+    {
+      "key": "verticalLabelPadding",
+      "value": "`0 0 ${token.paddingXS}px`"
+    },
+    {
+      "key": "verticalLabelMargin",
+      "value": "0"
+    },
+    {
+      "key": "inlineItemMarginBottom",
+      "value": "0"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [
+    "genFormStyle",
+    "genFormItemStyle",
+    "genFormValidateMotionStyle",
+    "genHorizontalStyle",
+    "genInlineStyle",
+    "genVerticalStyle",
+    "genCollapseMotion"
+  ],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/compiler.test.ts",
+      "title": "should not cache warning hook call in %s with React Compiler",
+      "expects": 6,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/demo-semantic.test.tsx",
+      "title": "(helper 套件: semanticDemoTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/demo.test.tsx",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should show error when form field is required but empty",
+      "expects": 5,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should clean up",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not throw error when `help=false` and `noStyle=true`",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render functions require either `shouldUpdate` or `dependencies`",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "`shouldUpdate` shouldn't work with `dependencies`",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "`name` should not work with render props",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "multiple children with a name prop",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "input element should have the prop aria-describedby pointing to the help id when there is a help message",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "input element should not have the prop aria-describedby pointing to the help id when there is a help message and name is not defined",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "input element should have the prop aria-describedby concatenated with the form name pointing to the help id when there is a help message",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "input element should have the prop aria-describedby pointing to the help id when there are errors",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "input element should have the prop aria-invalid when there are errors",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "input element should have the prop aria-required when the prop `required` is true",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "input element should have the prop aria-required when there is a rule with required",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "input element should have the prop aria-describedby pointing to the extra id when there is a extra message",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "input element should not have the prop aria-describedby pointing to the extra id when there is a extra message and name is not defined",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "input element should have the prop aria-describedby pointing to the help and extra id when there is a help and extra message",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "useForm",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "ref",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should work with id",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "focusField should work",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "focusField should work with Select",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should work with scrollToFirstError",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should work with scrollToFirstError with ref",
+      "expects": 5,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should scrollToFirstError work with focus",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should work with Upload",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not throw error when use InputNumber",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Form.Item should support data-*、aria-* and custom attribute",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "warning when use `name` but children is not validate element",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "No warning when use noStyle and children is empty",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "dynamic change required",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "normal",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "empty string",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "false",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Error change should work",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should update help directly when provided",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "warning when use `dependencies` but `name` is empty & children is not a render props",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "not repeat render when Form.Item is not a real Field",
+      "expects": 6,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "empty help should also render",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Form.Item with `help` should display error style when validate failed",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "clear validation message when",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "`require` without `name`",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "0 is a validate Field",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "`null` triggers warning and is treated as `undefined`",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not throw error when Component.props.onChange is null",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "change `help` should not warning",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "`label` support template",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should keep upper locale in nested ConfigProvider",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "`name` support template when label is not provided",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "`messageVariables` support validate",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "validation message should have correct error",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "return same form instance",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should avoid re-render",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should warning with `defaultValue`",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should remove Field and also reset error",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "no warning of initialValue & getValueProps & preserve",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should customize id when pass with id",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should trigger validate when onBlur when pass validateTrigger onBlur",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should work",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "noStyle should not work when hidden",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "form should support disabled",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Segmented should not be disabled even Form is disabled",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "form.item should support layout",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should apply custom labelHeight token in vertical layout across themes",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "form.item should support label = null",
+      "expects": 10,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "form.item should support label = null and labelCol.span = 24",
+      "expects": 12,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "_internalItemRender api test",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Form Item element id will auto add form_item prefix if form name is empty and item name is in the black list",
+      "expects": 5,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "ReactNode",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "TooltipProps",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "ConfigProvider",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "warningOnly validate",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "not warning when remove on validate",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "default colon",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "set Form.Item colon false",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "set Form colon false",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "useFormInstance",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "noStyle should not affect status",
+      "expects": 12,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "parent pass status",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not affect Popup children style",
+      "expects": 6,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Form.Item.useStatus should work",
+      "expects": 6,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Form.Item.useStatus should supports get error messages and warning messages",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "item customize margin",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "form child components should be given priority to own disabled props when it in a disabled form",
+      "expects": 5,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "success feedback should display when pass hasFeedback prop and current value is valid value",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "feedback should automatically derive the correct state",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "custom feedback icons should display when pass hasFeedback prop",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not override value when pass `undefined` to require",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "validate status should be change in order",
+      "expects": 12,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not render `requiredMark` when Form.Item has no required prop",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "customize logic",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "children support comment",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "duplicated form name",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not pass disabled to modal footer button",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "InputNumber with hasFeedback should keep dom stable",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "without explicitly passing `valuePropName`",
+      "expects": 5,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "getValueProps should trigger update",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "not warning for react key",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Nest Form.Item should not pass style to child Form",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/list-noStyle.test.tsx",
+      "title": "nest error should clean up",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/list.test.tsx",
+      "title": "correct onFinish values",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/list.test.tsx",
+      "title": "list errors",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/list.test.tsx",
+      "title": "should render empty without errors",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/list.test.tsx",
+      "title": "no warning when reset in validate",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/list.test.tsx",
+      "title": "no warning when name is 0",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/list.test.tsx",
+      "title": "warning when name is empty array",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/list.test.tsx",
+      "title": "warning when name is null",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/ref.test.tsx",
+      "title": "should ref work",
+      "expects": 5,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/ref.test.tsx",
+      "title": "should have nativeForm",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/ref.test.tsx",
+      "title": "not crash if not support Ref",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "support classNames and styles",
+      "expects": 12,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support useMergeSemantic with mergedProps",
+      "expects": 7,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support function-based semantic classNames and styles",
+      "expects": 10,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should follow root style priority",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "Form.Item",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "hooks",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "ref",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "FormItem renderProps support generic",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "useWatch",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属或业务组装 demo"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "label",
+      "assert": "Item label 与控件语义关联（builder 负责命名/读屏语义）；必选 * 非唯一名称"
+    },
+    {
+      "item": "error",
+      "assert": "校验失败文案 colorError 12px，紧贴控件下方 4px"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "字段绑定语义",
+      "official": "React clone-child 注入 value/onChange",
+      "kit": "builder(FieldState) 显式类型化绑定",
+      "why": "Go 显式 props 语义"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "异步 validator / normalize 异步",
+      "official": "Promise 校验与异步转换",
+      "kit": "同步 validator + 同步 normalize",
+      "why": "单线程状态机（异步后续接线）"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "Form.Provider 多表单事件总线",
+      "official": "Provider 聚合子表单事件",
+      "kit": "待继承上下文（F6 ConfigProvider）",
+      "why": "依赖未建"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "fields 受控 / preserve 精细",
+      "official": "外部 store 全量受控与未注册字段取值",
+      "kit": "实例内 store；preserve 卸载保留简化",
+      "why": "复杂度/分期"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "scrollToFirstError/scrollToField",
+      "official": "真滚动宿主 + 焦点定位",
+      "kit": "待真窗滚动宿主接线",
+      "why": "依赖滚动宿主（P1）"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "feedbackIcons / hasFeedback 动效",
+      "official": "校验中图标与成功/失败反馈",
+      "kit": "错误/警告文案已实现；图标与 validating ticker 挂账",
+      "why": "分期"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "shouldUpdate/getValueProps/getValueFromEvent/validateStatus/messageVariables/trigger",
+      "official": "渲染优化与值转换钩子",
+      "kit": "全量重组+normalize；其余钩子挂账",
+      "why": "C11/渲染优化"
+    },
+    {
+      "id": "DIFF-008",
+      "item": "validateDebounce/parallel",
+      "official": "防抖与并行校验",
+      "kit": "同步串行；防抖/并行挂账",
+      "why": "分期"
+    },
+    {
+      "id": "DIFF-009",
+      "item": "semantic classNames/styles",
+      "official": "CSS 类与行内样式钩子",
+      "kit": "C11 不入面",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-010",
+      "item": "ConfigProvider form 默认级联",
+      "official": "全局 size/variant/disabled/validateMessages",
+      "kit": "随 F6 ConfigProvider",
+      "why": "依赖未建"
+    },
+    {
+      "id": "DIFF-011",
+      "item": "component/tooltip/htmlFor/clearOnDestroy",
+      "official": "自定义容器/标签提示/表单名语义/销毁清理",
+      "kit": "挂账",
+      "why": "平台/分期"
+    },
+    {
+      "id": "DIFF-012",
+      "item": "Form.List 拖拽排序",
+      "official": "move + 拖拽宿主 demo",
+      "kit": "move/add/remove 已实现；拖拽交互挂账",
+      "why": "依赖拖拽宿主"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "layout(3)×size(3)×variant(4)×disabled×requiredMark(3)×status(error/warning)×theme(4)",
+    "geometry": {
+      "labelHeight": "controlHeight 32（small 24 / large 40）",
+      "itemMarginBottom": "marginLG 24（inline 0）",
+      "colon": "前 2 后 8",
+      "verticalLabelGap": "paddingXS 8",
+      "error": "fontSizeSM 12 + marginXXS 4",
+      "labelCol/wrapperCol": "8/16（FormWidth 栅格）"
+    },
+    "interactionRules": "onChange 默认触发（SetValue 即验）/ onBlur 失焦验 / Submit 全量验；dependencies 变更重验；List add/remove/move 值结构重排",
+    "demoCoverage": "9/37 官方非 debug 卡片本轮（P0 主路径 + 校验时机 + 动态增减）；其余业务组装/Provider/拖拽等挂账（见 gaps）",
+    "fixtures": "9 组联调 form（12 FormInstance）：basic/method/layout(3)/disabled/variant(4)/required(3)/size(3)/timing(2)/list",
+    "performance": "mount 9.00ms / batch100 17ms（0.17ms/实例）/ 稳态 0 帧（静态窗）/ 失效重绘=表单局部重建",
+    "gaps": [
+      "异步校验 DIFF-002",
+      "Provider DIFF-003",
+      "fields 受控 DIFF-004",
+      "scrollToFirstError DIFF-005",
+      "feedback 图标 DIFF-006",
+      "shouldUpdate 等钩子 DIFF-007",
+      "debounce/parallel DIFF-008",
+      "classNames/styles DIFF-009",
+      "ConfigProvider DIFF-010",
+      "List 拖拽 DIFF-012"
+    ]
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本使用",
+        "表单方法调用",
+        "表单布局",
+        "表单禁用",
+        "表单变体",
+        "必选样式",
+        "表单尺寸",
+        "校验时机",
+        "动态增减",
+        "功能 API 表"
+      ],
+      "apiRows": 75,
+      "minElements": 9
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "fm-basic"
+              },
+              {
+                "kind": "exists",
+                "anchor": "fm-method"
+              },
+              {
+                "kind": "exists",
+                "anchor": "fm-lay-h"
+              },
+              {
+                "kind": "exists",
+                "anchor": "fm-lay-v"
+              },
+              {
+                "kind": "exists",
+                "anchor": "fm-lay-i"
+              },
+              {
+                "kind": "exists",
+                "anchor": "fm-disabled"
+              },
+              {
+                "kind": "exists",
+                "anchor": "fm-var-0"
+              },
+              {
+                "kind": "exists",
+                "anchor": "fm-req-0"
+              },
+              {
+                "kind": "exists",
+                "anchor": "fm-size-0"
+              },
+              {
+                "kind": "exists",
+                "anchor": "fm-list"
+              }
+            ]
+          },
+          {
+            "name": "G-05 默认值",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.basic.user",
+                "expect": ""
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.basic.errors",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.basic.pass",
+                "expect": ""
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.list.count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.list.first0",
+                "expect": "Ann"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本使用",
+        "cases": [
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "fm-basic"
+            },
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "fm-basic",
+                "color": "#424242",
+                "tolerance": 2,
+                "min_ratio": 0.0123,
+                "note": "绝对像素守卫：colorBorder 占比≥0.0123（实测 0.0245）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "fm-basic"
+            },
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "fm-basic",
+                "color": "#d9d9d9",
+                "tolerance": 2,
+                "min_ratio": 0.0123,
+                "note": "绝对像素守卫：colorBorder 占比≥0.0123（实测 0.0247）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "fm-basic"
+            },
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "fm-basic",
+                "color": "#424242",
+                "tolerance": 2,
+                "min_ratio": 0.0102,
+                "note": "绝对像素守卫：colorBorder 占比≥0.0102（实测 0.0204）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "fm-basic"
+            },
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "fm-basic",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.0008,
+                "note": "绝对像素守卫：colorText 占比≥0.0008（实测 0.0016）"
+              }
+            ]
+          },
+          {
+            "name": "FRM-b1 初始状态",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.basic.user",
+                "expect": ""
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.basic.errors",
+                "expect": 0
+              }
+            ]
+          },
+          {
+            "name": "FRM-b2 键入+提交校验",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "fm-basic-type",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "fm-basic-submit",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.basic.user",
+                "expect": "ab"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.basic.errors",
+                "expect": 2,
+                "note": "min 3 + password required"
+              }
+            ]
+          },
+          {
+            "name": "FRM-b3 重置",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "fm-basic-reset",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.basic.user",
+                "expect": ""
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.basic.errors",
+                "expect": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "表单方法调用",
+        "cases": [
+          {
+            "name": "FRM-m1 初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.method.store",
+                "expect": ""
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.method.msg",
+                "expect": ""
+              }
+            ]
+          },
+          {
+            "name": "FRM-m2 Fill",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "fm-method-fill",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.method.store",
+                "expect": "filled"
+              }
+            ]
+          },
+          {
+            "name": "FRM-m3 Validate",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "fm-method-validate",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.method.msg",
+                "expect": "errors=0"
+              }
+            ]
+          },
+          {
+            "name": "FRM-m4 Reset",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "fm-method-reset",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.method.store",
+                "expect": ""
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.method.msg",
+                "expect": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "表单布局",
+        "cases": [
+          {
+            "name": "FRM-l1 三布局初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.layout.h",
+                "expect": ""
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.layout.v",
+                "expect": ""
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.layout.i",
+                "expect": ""
+              }
+            ]
+          },
+          {
+            "name": "FRM-l2 布局控件宽度",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "fm-lay-h-input",
+                "w_min": 270,
+                "w_max": 290
+              },
+              {
+                "kind": "geometry",
+                "anchor": "fm-lay-v-input",
+                "w_min": 410,
+                "w_max": 430
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "表单禁用",
+        "cases": [
+          {
+            "name": "FRM-d1 禁用值+键入不生效",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.disabled.value",
+                "expect": "disabled value"
+              }
+            ]
+          },
+          {
+            "name": "FRM-d2 禁用点击不改变",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "fm-disabled-input",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.disabled.value",
+                "expect": "disabled value"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "表单变体",
+        "cases": [
+          {
+            "name": "FRM-v1 四变体初始",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.variant.0",
+                "expect": "outlined"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.variant.1",
+                "expect": "filled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.variant.2",
+                "expect": "borderless"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.variant.3",
+                "expect": "underlined"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "必选样式",
+        "cases": [
+          {
+            "name": "FRM-r1 三档 requiredMark",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.required.0",
+                "expect": "required"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.required.1",
+                "expect": "required"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.required.2",
+                "expect": "required"
+              }
+            ]
+          },
+          {
+            "name": "FRM-r2 可选文案",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "fm-req-opt-1",
+                "substr": "（可选）"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "表单尺寸",
+        "cases": [
+          {
+            "name": "FRM-s1 三档尺寸值",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.size.0",
+                "expect": "small"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.size.1",
+                "expect": "middle"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.size.2",
+                "expect": "large"
+              }
+            ]
+          },
+          {
+            "name": "FRM-s2 控件高度（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "fm-size-input-0",
+                "h_min": 22,
+                "h_max": 26
+              },
+              {
+                "kind": "geometry",
+                "anchor": "fm-size-input-1",
+                "h_min": 30,
+                "h_max": 34
+              },
+              {
+                "kind": "geometry",
+                "anchor": "fm-size-input-2",
+                "h_min": 38,
+                "h_max": 42
+              }
+            ]
+          },
+          {
+            "name": "FRM-s2 控件高度（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "fm-size-input-0",
+                "h_min": 22,
+                "h_max": 26
+              },
+              {
+                "kind": "geometry",
+                "anchor": "fm-size-input-1",
+                "h_min": 30,
+                "h_max": 34
+              },
+              {
+                "kind": "geometry",
+                "anchor": "fm-size-input-2",
+                "h_min": 38,
+                "h_max": 42
+              }
+            ]
+          },
+          {
+            "name": "FRM-s2 控件高度（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "fm-size-input-0",
+                "h_min": 19,
+                "h_max": 23
+              },
+              {
+                "kind": "geometry",
+                "anchor": "fm-size-input-1",
+                "h_min": 26,
+                "h_max": 30
+              },
+              {
+                "kind": "geometry",
+                "anchor": "fm-size-input-2",
+                "h_min": 33,
+                "h_max": 37
+              }
+            ]
+          },
+          {
+            "name": "FRM-s2 控件高度（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "fm-size-input-0",
+                "h_min": 19,
+                "h_max": 23
+              },
+              {
+                "kind": "geometry",
+                "anchor": "fm-size-input-1",
+                "h_min": 26,
+                "h_max": 30
+              },
+              {
+                "kind": "geometry",
+                "anchor": "fm-size-input-2",
+                "h_min": 33,
+                "h_max": 37
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "校验时机",
+        "cases": [
+          {
+            "name": "FRM-t1 onChange 变更即验",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "fm-timing-on-bad",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.timing.on.errors",
+                "expect": 1
+              }
+            ],
+            "given": {
+              "scrollTo": "fm-timing-on-bad"
+            }
+          },
+          {
+            "name": "FRM-t2 onBlur 变更不验",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "fm-timing-blur-bad",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.timing.blur.errors",
+                "expect": 0
+              }
+            ],
+            "given": {
+              "scrollTo": "fm-timing-blur-bad"
+            }
+          },
+          {
+            "name": "FRM-t3 失焦即验",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "fm-timing-blur-commit",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.timing.blur.errors",
+                "expect": 1
+              }
+            ],
+            "given": {
+              "scrollTo": "fm-timing-blur-commit"
+            }
+          }
+        ]
+      },
+      {
+        "name": "动态增减",
+        "cases": [
+          {
+            "name": "FRM-li1 初始 1 行",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.list.count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.list.first0",
+                "expect": "Ann"
+              }
+            ]
+          },
+          {
+            "name": "FRM-li2 add",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "fm-list-add",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.list.count",
+                "expect": 2
+              }
+            ],
+            "given": {
+              "scrollTo": "fm-list-add"
+            }
+          },
+          {
+            "name": "FRM-li3 move 首→尾",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "fm-list-move",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.list.count",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.list.first0",
+                "expect": ""
+              }
+            ],
+            "given": {
+              "scrollTo": "fm-list-move"
+            }
+          },
+          {
+            "name": "FRM-li4 remove 首行",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "fm-list-del-0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.list.count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.list.first0",
+                "expect": "Ann"
+              }
+            ],
+            "given": {
+              "scrollTo": "fm-list-del-0"
+            }
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "P1 业务组装示例（登录/注册/搜索/弹层表单/时间控件）随后续联调窗回填",
+      "debug 示例仅参考"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/form_props.go",
+      "ui/kit/form_theme.go",
+      "ui/kit/form_rules.go",
+      "ui/kit/form_model.go",
+      "ui/kit/form_layout.go",
+      "ui/kit/form_state.go"
+    ],
+    "window": "form",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

@@ -3280,13 +3280,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "Form.Item 联动",
-      "official": "Form.Item 自动注入 id/value/status",
-      "kit": "无 Form 上下文（F5 Form 后接线）",
-      "why": "依赖 F5 Form"
-    },
-    {
       "id": "DIFF-002",
       "item": "addonBefore/After",
       "official": "前后置标签",

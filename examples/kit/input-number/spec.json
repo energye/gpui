@@ -1411,13 +1411,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "Form.Item 联动",
-      "official": "Form 注入",
-      "kit": "无 Form（F5）",
-      "why": "依赖 F5 Form"
-    },
-    {
       "id": "DIFF-002",
       "item": "addonBefore/After",
       "official": "前后置标签",

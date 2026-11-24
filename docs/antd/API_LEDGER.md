@@ -119,9 +119,19 @@
 | 2026-11-24 | Affix v2（第六十一个 🟩，F5 导航）：kit affix_props/theme/render/state（固定态判定 + onChange） |
 | 2026-11-24 | Anchor v2（第六十二个 🟩，F5 导航）：kit anchor_props/theme/render/state（锚点链接列表 + 嵌套 + 高亮 + 点击） |
 | 2026-11-24 | **手动 paint 定位根修轮**：`rendering.PaintContext.PaintChildAt` 新增（游离节点局部坐标绘制）+ `Base.SetHitTransparent`（装饰层命中透传）+ `kit.ScopeCtx.Face`（继承字体面，修「无 face 标签不出墨」）；kit 33 文件 38 处 `SetOffset+Paint` 收敛到 PaintChildAt；全窗四主题指纹基线重播 |
+| 2026-11-24 | Form v2（第六十四个 🟩，F5 录入）：kit form 六件套（数据域/校验状态机/builder 字段绑定/三段式布局/Form.List）；基座修焦点建树顺序+输入焦点生命周期+指针转发编辑内核；Input +OnFocus/OnBlur；uitest 断言 +w/h 宽高界 |
 | 2026-11-24 | **视觉显形根修 + 绝对像素守卫轮**：Align/AbsoluteBox 无界轴收缩（子尺寸/包围盒）、RenderBox.FillParent（无子装饰盒填充）、Rate 默认 CharacterIcon=star；63 窗 P-INK ×4 主题 + 2 条 kit 源码门禁 |
 | 2026-11-24 | Watermark v2（第六十三个 🟩，F5 装饰）：kit watermark 五件套（平铺数学 useClips verbatim + 印层 HitTransparent + 多行/图片印） |
 
+
+## 2026-11-24 修订（Form v2 新组件闭环轮——第六十四个 🟩，F5 录入；联调窗 + 基座焦点/输入修复）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（form_props/theme/rules/model/layout/state 新） | Form 公开 API | +`Form(props)`/`FormItem`/`FormList`/`FormErrorList`；`FormProps`（Layout/Disabled/Size/Variant/Colon/LabelAlign/LabelWrap/RequiredMark/LabelCol/WrapperCol/InitialValues/ValidateTrigger/ValidateMessages/Name/Preserve/Controller/Children(builder)/Width/Hooks/TrackID）；`FormItemProps`（Name/Label/Rules/Required·RequiredSet/ValidateTrigger/Dependencies/ValuePropName/InitialValue/Help/Extra/Hidden/NoStyle/Colon/LabelCol/WrapperCol/Layout/LabelAlign/ValidateFirst/Normalize/Children(builder)）；`FormRule`（Required/Type/Min/Max/Len/Pattern/Whitespace/Enum/Message/Validator/WarningOnly）；`FormListProps`/`FormListField`/`FormListOperation`；`FormInstance`（Get/Set/SetSilent/Blur/Reset/Validate/ValidateOnly/Submit/ErrorFields/GetFieldError/IsFieldTouched）；`ResolveForm`/`DefaultFormValidateMessages`/`FormErrorsText` |
+| kit 基座 | `ui/kit/window.go`/`input_state.go`/`input_render.go`/`internal/behavior/interactive_region.go` | 焦点/输入修复 | 窗口 FocusManager/InputRouter **先于建树**；输入焦点节点按身份重注册并沿用原焦点；InteractiveRegion +`OnPointerForward`（点击转发编辑内核聚焦/定位光标）；`InputProps` +`OnFocus/OnBlur` |
+| uitest | `uitest/specprobe`+`scripts/spectools/schema.json`+`uitest/run.go` | 断言/操作 | geometry +`w_min/w_max/h_min/h_max`；typeText 驱动实现保留（本机 Wayland IME 路径观察中，暂无 spec 使用） |
+| kit 示例 | `examples/kit/form`（新） | doc.Page 联调窗 + spec v2 + fp 车道 | 第六十四个 🟩；9 官方 demo（基本/方法/布局/禁用/变体/必选/尺寸/校验时机/动态增减）；api 68 逐名 + 7 文档行；P-INK 四主题 |
 
 ## 2026-11-24 修订（视觉显形根修 + 绝对像素守卫轮——引擎无界约束语义）
 
