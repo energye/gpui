@@ -1221,6 +1221,13 @@
       "official": "token 换肤 / 语义 class",
       "kit": "F6 token 演示 / C11 class 不入窗",
       "why": "F6/C11"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "键盘导航/焦点（G-06）",
+      "official": "方向键/Enter 选日、focus ring",
+      "kit": "日历格无键盘导航（仅指针命中）；驱动亦无键盘注入",
+      "why": "平台/分期"
     }
   ],
   "benchmark": {
@@ -1260,17 +1267,55 @@
         "农历钩子",
         "周数",
         "自定义头部",
+        "禁用",
         "功能 API 表"
       ],
       "apiRows": 17,
-      "minElements": 8
+      "minElements": 10
     },
     "sections": [
       {
         "name": "说明",
         "cases": [
           {
-            "name": "G-01 存在",
+            "name": "S-what 说明卡渲染",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "sec-what",
+                "substr": "Calendar"
+              }
+            ]
+          },
+          {
+            "name": "G-01 存在+主形态几何",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cal-basic"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "cal-basic",
+                "w_min": 400,
+                "h_min": 400,
+                "note": "全屏日历宽620/高≈786(header+周头+6行)"
+              }
+            ]
+          },
+          {
+            "name": "G-02 默认文本渲染",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "cal-basic",
+                "substr": "一",
+                "note": "周头(一..日)真实文本渲染"
+              }
+            ]
+          },
+          {
+            "name": "G-06 键盘聚焦（不适用：日历格无键盘导航，挂 DIFF-007）",
             "then": [
               {
                 "kind": "exists",
@@ -1279,8 +1324,175 @@
             ]
           },
           {
-            "name": "G-05 默认值",
+            "name": "G-07 尺寸档（全屏 vs 卡片）",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.full",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.card.full",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.yearw",
+                "expect": 80,
+                "note": "yearControlWidth"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.monthw",
+                "expect": 70,
+                "note": "monthControlWidth"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.datevalueh",
+                "expect": "token:controlHeightSM",
+                "note": "dateValueHeight=controlHeightSM"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.card.datevalueh",
+                "expect": "token:controlHeightSM"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色 token 跟随",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.datevalueh",
+                "expect": "token:controlHeightSM"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.controlh",
+                "expect": "token:controlHeight"
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止窗零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "cal-basic",
+                "max_delta": 0,
+                "note": "静置30帧零差(无意外常驻动画)"
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "G-16 窗口 resize 重排（窗级交互，驱动无 resize 注入；本窗 retained 静态，见 notes.skip）",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cal-basic"
+              }
+            ]
+          },
+          {
+            "name": "G-17 动效序列（日历无动画；静止零差由 G-12 覆盖）",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:20"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "cal-basic#d-2-4",
+                "max_delta": 0,
+                "note": "格区连续20帧零差=无逐帧动画"
+              }
+            ]
+          },
+          {
+            "name": "P-SEL 选中底绝对像素（default）",
+            "mode": "real-window",
             "theme": "default",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "cal-basic#d-1-0",
+                "color": "token:controlItemBgActive",
+                "min_ratio": 0.5,
+                "tolerance": 6,
+                "note": "选中格底=controlItemBgActive 占比(绝对像素守卫)"
+              }
+            ]
+          },
+          {
+            "name": "P-SEL 选中底绝对像素（dark）",
+            "mode": "real-window",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "cal-basic#d-1-0",
+                "color": "token:controlItemBgActive",
+                "min_ratio": 0.5,
+                "tolerance": 6
+              }
+            ]
+          },
+          {
+            "name": "P-SEL 选中底绝对像素（compact）",
+            "mode": "real-window",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "cal-basic#d-1-0",
+                "color": "token:controlItemBgActive",
+                "min_ratio": 0.5,
+                "tolerance": 6
+              }
+            ]
+          },
+          {
+            "name": "P-SEL 选中底绝对像素（dark-compact）",
+            "mode": "real-window",
+            "theme": "dark-compact",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "cal-basic#d-1-0",
+                "color": "token:controlItemBgActive",
+                "min_ratio": 0.5,
+                "tolerance": 6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "CAL-b1 选中/面板/周起始",
             "then": [
               {
                 "kind": "fact",
@@ -1299,118 +1511,91 @@
               },
               {
                 "kind": "fact",
-                "expr": "fact:cal.basic.selcount",
-                "expect": 0
+                "expr": "fact:cal.basic.weekstart",
+                "expect": 1
               },
               {
                 "kind": "fact",
-                "expr": "fact:cal.basic.chgcount",
+                "expr": "fact:cal.basic.pchange",
                 "expect": 0
               }
             ]
           },
           {
-            "name": "G-12 静止零逐帧差",
+            "name": "G-03 hover 反馈",
             "mode": "real-window",
+            "given": {
+              "scrollTo": "cal-basic#d-2-4"
+            },
             "when": [
               {
-                "waitFor": "frames:30"
+                "hover": {
+                  "anchor": "cal-basic#d-2-4"
+                }
               }
             ],
             "then": [
               {
                 "kind": "colorDelta",
-                "anchor": "cal-basic",
-                "max_delta": 0
+                "anchor": "cal-basic#d-2-4",
+                "min_delta": 1.0,
+                "note": "hover 后格区像素变化(controlItemBgHover 落点)"
               }
             ]
           },
           {
-            "name": "G-13 滚轮往返",
-            "mode": "real-window",
-            "then": [
-              {
-                "template": "scroll-roundtrip"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 默认",
-            "theme": "default",
+            "name": "G-14 hover 往返恢复",
             "mode": "real-window",
             "given": {
-              "scrollTo": "cal-basic"
+              "scrollTo": "cal-basic#d-2-4"
             },
+            "when": [
+              {
+                "hover": {
+                  "anchor": "cal-basic#d-2-4"
+                }
+              },
+              {
+                "moveOut": true
+              }
+            ],
             "then": [
               {
-                "kind": "inkBand",
-                "anchor": "cal-basic",
-                "max_offset": 100000
+                "kind": "colorDelta",
+                "anchor": "cal-basic#d-2-4",
+                "max_delta": 0.5,
+                "note": "移出后回到基线(hover 不 stuck)"
               }
             ]
           },
           {
-            "name": "P-INK 暗色",
-            "theme": "dark",
+            "name": "G-04 按压→选中反馈",
             "mode": "real-window",
             "given": {
-              "scrollTo": "cal-basic"
+              "scrollTo": "cal-basic#d-3-0"
             },
-            "then": [
+            "when": [
               {
-                "kind": "inkBand",
-                "anchor": "cal-basic",
-                "max_offset": 100000
+                "click": {
+                  "anchor": "cal-basic#d-3-0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
               }
-            ]
-          },
-          {
-            "name": "P-INK 紧凑",
-            "theme": "compact",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "cal-basic"
-            },
+            ],
             "then": [
               {
-                "kind": "inkBand",
-                "anchor": "cal-basic",
-                "max_offset": 100000
-              }
-            ]
-          },
-          {
-            "name": "P-INK 暗紧密",
-            "theme": "dark-compact",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "cal-basic"
-            },
-            "then": [
-              {
-                "kind": "inkBand",
-                "anchor": "cal-basic",
-                "max_offset": 100000
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "基本",
-        "cases": [
-          {
-            "name": "CAL-b1 存在且选中 11-04",
-            "theme": "default",
-            "then": [
-              {
-                "kind": "exists",
-                "anchor": "cal-basic"
+                "kind": "colorDelta",
+                "anchor": "cal-basic#d-3-0",
+                "min_delta": 1.0,
+                "note": "点击后选中底出现"
               },
               {
                 "kind": "fact",
                 "expr": "fact:cal.basic.selday",
-                "expect": 20191104
+                "expect": 20191118
               }
             ]
           }
@@ -1420,12 +1605,13 @@
         "name": "通知事项日历",
         "cases": [
           {
-            "name": "CAL-n1 存在",
-            "theme": "default",
+            "name": "S-n1 事项单元格渲染",
             "then": [
               {
-                "kind": "exists",
-                "anchor": "cal-notice-calendar"
+                "kind": "text",
+                "anchor": "cal-notice-calendar",
+                "substr": "Meeting",
+                "note": "cellRender 事项文本真实渲染"
               }
             ]
           }
@@ -1435,12 +1621,12 @@
         "name": "跨日期事件",
         "cases": [
           {
-            "name": "CAL-e1 存在",
-            "theme": "default",
+            "name": "S-e1 跨日事件渲染",
             "then": [
               {
-                "kind": "exists",
-                "anchor": "cal-event-range"
+                "kind": "text",
+                "anchor": "cal-event-range",
+                "substr": "活动"
               }
             ]
           }
@@ -1450,17 +1636,44 @@
         "name": "卡片模式",
         "cases": [
           {
-            "name": "CAL-c1 迷你默认值",
-            "theme": "default",
+            "name": "S-c1 迷你几何+闰年边界(G-11)",
             "then": [
               {
-                "kind": "exists",
-                "anchor": "cal-card"
+                "kind": "fact",
+                "expr": "fact:cal.card.full",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.card.daysinview",
+                "expect": 29,
+                "note": "2020-02 闰年 29 天边界"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.card.datevalueh",
+                "expect": "token:controlHeightSM"
               },
               {
                 "kind": "fact",
                 "expr": "fact:cal.card.selday",
-                "expect": 20191104
+                "expect": 20200215
+              }
+            ]
+          },
+          {
+            "name": "G-11 边界卡（闰年 2 月 29 天）",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cal-card",
+                "w_min": 200,
+                "h_min": 120
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.card.daysinview",
+                "expect": 29
               }
             ]
           }
@@ -1470,7 +1683,23 @@
         "name": "选择功能",
         "cases": [
           {
-            "name": "CAL-s1 点 15 号选择",
+            "name": "S-s1 初始显示文本",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "cal-select",
+                "substr": "最近选择",
+                "note": "onSelect 回显初始占位"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.select.selday",
+                "expect": 20191104
+              }
+            ]
+          },
+          {
+            "name": "G-09 回调证据（点 15 号）",
             "mode": "real-window",
             "given": {
               "scrollTo": "cal-select#d-2-4"
@@ -1493,9 +1722,84 @@
                 "expect": 20191115
               },
               {
+                "kind": "text",
+                "anchor": "cal-select",
+                "substr": "2019-11-15",
+                "note": "可感知末端: onSelect 回显选择日期"
+              }
+            ]
+          },
+          {
+            "name": "G-10 多实例独立性（点 16 号，周数/农历不受影响）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cal-select#d-2-5"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cal-select#d-2-5",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
                 "kind": "fact",
-                "expr": "fact:cal.select.selcount",
-                "expect": 1
+                "expr": "fact:cal.select.selday",
+                "expect": 20191116
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.week.selday",
+                "expect": 20191104
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.lunar.selday",
+                "expect": 20191104
+              }
+            ]
+          },
+          {
+            "name": "G-15 连点防重（点两次 17 号仍=17）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cal-select#d-2-6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cal-select#d-2-6",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "cal-select#d-2-6",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cal.select.selday",
+                "expect": 20191117
+              },
+              {
+                "kind": "text",
+                "anchor": "cal-select",
+                "substr": "2019-11-17"
               }
             ]
           }
@@ -1505,12 +1809,13 @@
         "name": "农历钩子",
         "cases": [
           {
-            "name": "CAL-l1 存在",
-            "theme": "default",
+            "name": "S-l1 业务副文注入",
             "then": [
               {
-                "kind": "exists",
-                "anchor": "cal-lunar"
+                "kind": "text",
+                "anchor": "cal-lunar",
+                "substr": "农历",
+                "note": "cellRender 注入农历副文(kit 不内置)"
               }
             ]
           }
@@ -1520,12 +1825,17 @@
         "name": "周数",
         "cases": [
           {
-            "name": "CAL-w1 存在",
-            "theme": "default",
+            "name": "S-w1 周数列开关",
             "then": [
               {
-                "kind": "exists",
-                "anchor": "cal-week"
+                "kind": "fact",
+                "expr": "fact:cal.week.showweek",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.week.weekstart",
+                "expect": 1
               }
             ]
           }
@@ -1535,12 +1845,84 @@
         "name": "自定义头部",
         "cases": [
           {
-            "name": "CAL-h1 自定义头部存在",
-            "theme": "default",
+            "name": "S-h1 headerRender 自定义头",
             "then": [
               {
-                "kind": "exists",
-                "anchor": "cal-customize-header"
+                "kind": "text",
+                "anchor": "cal-customize-header",
+                "substr": "自定义头部",
+                "note": "headerRender 替换默认头"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用",
+        "cases": [
+          {
+            "name": "S-d1 disabledDate 语义",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cal.disabled.disabled15",
+                "expect": 1,
+                "note": "disabledDate 禁 2019-11-15"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.disabled.selday",
+                "expect": 20191104
+              }
+            ]
+          },
+          {
+            "name": "G-05a disabledDate 点禁日 no-op",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cal-disabled#d-2-4"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cal-disabled#d-2-4",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cal.disabled.selday",
+                "expect": 20191104
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.disabled.selcount",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.disabled.disabled15",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "G-05b 整表 Disabled no-op（disabled-no-op 模板）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cal-disabled-all#d-2-4"
+            },
+            "then": [
+              {
+                "template": "disabled-no-op",
+                "params": {
+                  "target": "cal-disabled-all#d-2-4"
+                }
               }
             ]
           }
@@ -1550,16 +1932,92 @@
         "name": "功能 API 表",
         "cases": [
           {
-            "name": "API 表滚动可达（真窗）",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "api-table"
-            },
+            "name": "API 表 17 行逐名镜像",
             "then": [
               {
-                "kind": "geometry",
+                "kind": "text",
                 "anchor": "api-table",
-                "in_view": true
+                "substr": "cellRender"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "classNames"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "dateFullCellRender"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "fullCellRender"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "defaultValue"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "disabledDate"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "fullscreen"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "showWeek"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "styles"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "headerRender"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "locale"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "mode"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "validRange"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "value"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "onChange"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "onPanelChange"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "onSelect"
               }
             ]
           }
@@ -1577,7 +2035,10 @@
       "component-token F6",
       "style-class C11",
       "_semantic 工具",
-      "农历算法（业务注入）"
+      "农历算法（业务注入）",
+      "G-06 键盘导航（未实现，DIFF-007）",
+      "G-16 窗口 resize（窗级 WM 交互，驱动无 resize 注入）",
+      "G-17 动效（日历无动画）"
     ]
   },
   "implementation": {

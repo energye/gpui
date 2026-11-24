@@ -11,8 +11,8 @@ import (
 )
 
 func TestCalendarDemos_DriftGuard(t *testing.T) {
-	if len(calDemos()) != 8 {
-		t.Fatalf("demos = %d want 8", len(calDemos()))
+	if len(calDemos()) != 9 {
+		t.Fatalf("demos = %d want 9", len(calDemos()))
 	}
 	raw, err := os.ReadFile(filepath.Join("spec.json"))
 	if err != nil {
@@ -26,10 +26,10 @@ func TestCalendarDemos_DriftGuard(t *testing.T) {
 			} `json:"structure"`
 		} `json:"case"`
 	}
-	if json.Unmarshal(raw, &spec) != nil || len(spec.Case.Structure.Sections) != 10 || spec.Case.Structure.APIRows < 17 {
+	if json.Unmarshal(raw, &spec) != nil || len(spec.Case.Structure.Sections) != 11 || spec.Case.Structure.APIRows < 17 {
 		t.Fatalf("spec drift: %+v", spec.Case.Structure)
 	}
-	_, release := kit.HeadlessTreeWithTheme(calPage{}, uitest.ThemeTokens("default"), windowW, 12000)
+	_, release := kit.HeadlessTreeWithTheme(calPage{}, uitest.ThemeTokens("default"), windowW, 16000)
 	release()
 	facts := namespacedFacts()
 	if facts["cal.basic.selday"] != 20191104 {

@@ -44,6 +44,7 @@ const (
 	calLunar    = "农历钩子"
 	calWeek     = "周数"
 	calCustomHd = "自定义头部"
+	calDisabled = "禁用"
 )
 
 var calCtl = map[string]*kit.CalendarController{}
@@ -116,12 +117,12 @@ func calDemos() []calDemoDef {
 			}
 			return kit.TrackedRect("cal-event-range", kit.Calendar(p))
 		}},
-		{ID: "card", Title: calCard, Note: "官方 card：fullscreen=false 卡片几何（圆角 LG/迷你格）。", Build: func(ctx kit.BuildContext) kit.Widget {
+		{ID: "card", Title: calCard, Note: "官方 card：fullscreen=false 卡片几何（圆角 LG/迷你格）；闰年 2020-02。", Build: func(ctx kit.BuildContext) kit.Widget {
 			p := calProps("card")
 			p.Width = 300
 			p.Fullscreen = false
 			p.FullscreenSet = true
-			p.DefaultValue = calDate(2019, 11, 4)
+			p.DefaultValue = calDate(2020, 2, 15)
 			p.DefaultSet = true
 			return kit.TrackedRect("cal-card", kit.Calendar(p))
 		}},
@@ -160,6 +161,21 @@ func calDemos() []calDemoDef {
 				))
 			}
 			return kit.TrackedRect("cal-customize-header", kit.Calendar(p))
+		}},
+		{ID: "disabled", Title: calDisabled, Note: "禁用：disabledDate 禁选 11-15 + 整表 Disabled（无 hover/选中反馈）。", Build: func(ctx kit.BuildContext) kit.Widget {
+			pd := calProps("disabled")
+			pd.Width = 520
+			pd.DefaultValue = calDate(2019, 11, 4)
+			pd.DefaultSet = true
+			pd.DisabledDate = func(d kit.DateEngineDate) bool {
+				return d.Year == 2019 && d.Month == 11 && d.Day == 15
+			}
+			pa := calProps("disabled-all")
+			pa.Width = 520
+			pa.DefaultValue = calDate(2019, 11, 4)
+			pa.DefaultSet = true
+			pa.Disabled = true
+			return kit.TrackedRect("cal-disabled-card", kit.ColumnSpacing(16, kit.Calendar(pd), kit.Calendar(pa)))
 		}},
 	}
 }
@@ -200,6 +216,13 @@ func (s *calSelectDemoState) Build(ctx kit.BuildContext) kit.Widget {
 		kit.Calendar(p))
 }
 
+func boolToI(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
 func namespacedFacts() map[string]any {
 	out := map[string]any{}
 	for id, c := range calCtl {
@@ -214,6 +237,14 @@ func namespacedFacts() map[string]any {
 			mode = 1
 		}
 		out["cal."+id+".mode"] = mode
+		out["cal."+id+".weekstart"] = c.WeekStart()
+		out["cal."+id+".full"] = boolToI(c.Fullscreen())
+		out["cal."+id+".showweek"] = boolToI(c.ShowWeekArg())
+		out["cal."+id+".daysinview"] = c.DaysInView()
+		out["cal."+id+".disabled15"] = boolToI(c.DayDisabled(2019, 11, 15))
+		for k, v := range c.Geo() {
+			out["cal."+id+"."+k] = v
+		}
 	}
 	return out
 }
@@ -282,7 +313,7 @@ func main() {
 	if *specAuto {
 		os.Exit(uitest.RunHeadless(headlessController{tokens: uitest.ThemeTokens(*themeName)},
 			func() (rendering.RenderObject, func()) {
-				return kit.HeadlessTreeWithTheme(calPage{}, uitest.ThemeTokens(*themeName), windowW, 12000)
+				return kit.HeadlessTreeWithTheme(calPage{}, uitest.ThemeTokens(*themeName), windowW, 16000)
 			}, specPath, *themeName, os.Stdout))
 	}
 	cfg := kit.AppConfig{Name: "kit-calendar", Theme: uitest.ThemeTokens(*themeName)}

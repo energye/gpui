@@ -214,3 +214,61 @@ func (c *CalendarController) SelectedDay() int {
 	d := c.state.displayValue()
 	return d.Year*10000 + d.Month*100 + d.Day
 }
+
+// WeekStart reports the resolved week start（zh=1 周一 / en=0 周日）.
+func (c *CalendarController) WeekStart() int {
+	if c == nil || c.state == nil {
+		return 0
+	}
+	return CalendarWeekStart(c.state.props)
+}
+
+// Fullscreen reports full vs mini（1/0）.
+func (c *CalendarController) Fullscreen() bool {
+	if c == nil || c.state == nil {
+		return true
+	}
+	return CalendarFullscreen(c.state.props)
+}
+
+// ShowWeekArg reports showWeek.
+func (c *CalendarController) ShowWeekArg() bool {
+	if c == nil || c.state == nil {
+		return false
+	}
+	return c.state.props.ShowWeek
+}
+
+// DaysInView reports the day count of the visible panel month.
+func (c *CalendarController) DaysInView() int {
+	if c == nil || c.state == nil {
+		return 0
+	}
+	return DefaultDateEngineGenerateConfig().DaysInMonth(c.state.panel.Year, c.state.panel.Month)
+}
+
+// DayDisabled reports whether a specific civil date is unselectable.
+func (c *CalendarController) DayDisabled(y, m, d int) bool {
+	if c == nil || c.state == nil {
+		return false
+	}
+	return CalendarIsDisabled(c.state.props, DateEngineDate{Year: y, Month: m, Day: d})
+}
+
+// Geo reports resolved geometry（seed 派生，随主题 token 变化）.
+func (c *CalendarController) Geo() map[string]float64 {
+	if c == nil || c.state == nil {
+		return nil
+	}
+	r := c.state.res
+	return map[string]float64{
+		"yearw":      r.YearSelectW,
+		"monthw":     r.MonthSelectW,
+		"datevalueh": r.DateValueHeight,
+		"weekh":      r.WeekHeight,
+		"contenth":   r.DateContentH,
+		"cellh":      CalendarCellHeight(r),
+		"weekcolw":   r.WeekColW,
+		"controlh":   r.ControlH,
+	}
+}

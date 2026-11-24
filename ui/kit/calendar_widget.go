@@ -42,6 +42,7 @@ type calendarState struct {
 	selectCount, changeCount, panelChangeCount int
 	lastSource                                 string
 
+	res  CalendarResolved
 	ctrl CalendarController
 	wake func()
 }
@@ -103,6 +104,7 @@ func (s *calendarState) Build(ctx BuildContext) Widget {
 		s.props.Controller.state = s
 	}
 	r := ResolveCalendar(ctx.Theme(), s.props)
+	s.res = r
 
 	headerH := r.ControlH + 2*r.HeaderPadV
 	var grid Widget
