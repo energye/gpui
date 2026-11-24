@@ -1,1152 +1,1241 @@
 {
- "specVersion": 2,
- "component": "rate",
- "behaviorPrefix": "RT",
- "antd": {
-  "version": "6.5.1",
-  "sources": {
-   "api": "components/rate/index.zh-CN.md#api",
-   "style": "components/rate/style/index.ts",
-   "demos": [
-    "basic",
-    "character",
-    "character-function",
-    "clear",
-    "component-token",
-    "disabled",
-    "half",
-    "size",
-    "text"
-   ],
-   "semantic": "官方无 semantic 节点（rate root/star 二层）",
-   "tests": "components/rate/__tests__"
-  }
- },
- "api": [
-  {
-   "name": "allowClear",
-   "type": "boolean",
-   "default": "true",
-   "table": "API",
-   "parent": "",
-   "desc": "是否允许再次点击后清除",
-   "kit": "RateProps.AllowClear/AllowClearSet"
-  },
-  {
-   "name": "allowHalf",
-   "type": "boolean",
-   "default": "false",
-   "table": "API",
-   "parent": "",
-   "desc": "是否允许半选",
-   "kit": "RateProps.AllowHalf"
-  },
-  {
-   "name": "character",
-   "type": "ReactNode | (RateProps) => ReactNode",
-   "default": "&lt;StarFilled />",
-   "table": "API",
-   "parent": "",
-   "desc": "自定义字符",
-   "kit": "RateProps.CharacterIcon/CharacterText（per-index 扩展）"
-  },
-  {
-   "name": "count",
-   "type": "number",
-   "default": "5",
-   "table": "API",
-   "parent": "",
-   "desc": "star 总数",
-   "kit": "RateProps.Count"
-  },
-  {
-   "name": "defaultValue",
-   "type": "number",
-   "default": "0",
-   "table": "API",
-   "parent": "",
-   "desc": "默认值",
-   "kit": "RateProps.DefaultValue"
-  },
-  {
-   "name": "disabled",
-   "type": "boolean",
-   "default": "false",
-   "table": "API",
-   "parent": "",
-   "desc": "只读，无法进行交互",
-   "kit": "RateProps.Disabled"
-  },
-  {
-   "name": "keyboard",
-   "type": "boolean",
-   "default": "true",
-   "table": "API",
-   "parent": "",
-   "desc": "支持使用键盘操作",
-   "kit": "diff:DIFF-003"
-  },
-  {
-   "name": "size",
-   "type": "'small' | 'medium' | 'large'",
-   "default": "'medium'",
-   "table": "API",
-   "parent": "",
-   "desc": "星星尺寸",
-   "kit": "RateProps.Size"
-  },
-  {
-   "name": "tooltips",
-   "type": "[TooltipProps](/components/tooltip-cn#api)[] | string\\[]",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "自定义每项的提示信息",
-   "kit": "diff:DIFF-001"
-  },
-  {
-   "name": "value",
-   "type": "number",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "当前数，受控值",
-   "kit": "RateProps.Value/ValueSet"
-  },
-  {
-   "name": "onBlur",
-   "type": "function()",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "失去焦点时的回调",
-   "kit": "diff:DIFF-003"
-  },
-  {
-   "name": "onChange",
-   "type": "function(value: number)",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "选择时的回调",
-   "kit": "RateProps.OnChange"
-  },
-  {
-   "name": "onFocus",
-   "type": "function()",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "获取焦点时的回调",
-   "kit": "diff:DIFF-003"
-  },
-  {
-   "name": "onHoverChange",
-   "type": "function(value: number)",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "鼠标经过时数值变化的回调",
-   "kit": "diff:DIFF-002"
-  },
-  {
-   "name": "onKeyDown",
-   "type": "function(event)",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "按键回调",
-   "kit": "diff:DIFF-003"
-  },
-  {
-   "name": "CharacterIconsByIndex",
-   "type": "map[int]string",
-   "default": "-",
-   "table": "扩展",
-   "parent": "",
-   "desc": "per-index 图标（官方 customIcons map 桌面等价）",
-   "kit": "RateProps.CharacterIconsByIndex"
-  },
-  {
-   "name": "CharacterTextsByIndex",
-   "type": "map[int]string",
-   "default": "-",
-   "table": "扩展",
-   "parent": "",
-   "desc": "per-index 文本（官方 character 函数数字形态桌面等价）",
-   "kit": "RateProps.CharacterTextsByIndex"
-  }
- ],
- "semanticDom": [
-  "root",
-  "star"
- ],
- "selectors": [
-  {
-   "selector": ".ant-rate",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
+  "specVersion": 2,
+  "component": "rate",
+  "behaviorPrefix": "RT",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/rate/index.zh-CN.md#api",
+      "style": "components/rate/style/index.ts",
+      "demos": [
+        "basic",
+        "character",
+        "character-function",
+        "clear",
+        "component-token",
+        "disabled",
+        "half",
+        "size",
+        "text"
+      ],
+      "semantic": "官方无 semantic 节点（rate root/star 二层）",
+      "tests": "components/rate/__tests__"
     }
-   ]
   },
-  {
-   "selector": ".ant-rate-disabled.ant-rate .ant-rate-star",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  "api": [
     {
-     "key": "key",
-     "value": "value"
+      "name": "allowClear",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "是否允许再次点击后清除",
+      "kit": "RateProps.AllowClear/AllowClearSet"
+    },
+    {
+      "name": "allowHalf",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否允许半选",
+      "kit": "RateProps.AllowHalf"
+    },
+    {
+      "name": "character",
+      "type": "ReactNode | (RateProps) => ReactNode",
+      "default": "&lt;StarFilled />",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义字符",
+      "kit": "RateProps.CharacterIcon/CharacterText（per-index 扩展）"
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "default": "5",
+      "table": "API",
+      "parent": "",
+      "desc": "star 总数",
+      "kit": "RateProps.Count"
+    },
+    {
+      "name": "defaultValue",
+      "type": "number",
+      "default": "0",
+      "table": "API",
+      "parent": "",
+      "desc": "默认值",
+      "kit": "RateProps.DefaultValue"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "只读，无法进行交互",
+      "kit": "RateProps.Disabled"
+    },
+    {
+      "name": "keyboard",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "支持使用键盘操作",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "size",
+      "type": "'small' | 'medium' | 'large'",
+      "default": "'medium'",
+      "table": "API",
+      "parent": "",
+      "desc": "星星尺寸",
+      "kit": "RateProps.Size"
+    },
+    {
+      "name": "tooltips",
+      "type": "[TooltipProps](/components/tooltip-cn#api)[] | string\\[]",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义每项的提示信息",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当前数，受控值",
+      "kit": "RateProps.Value/ValueSet"
+    },
+    {
+      "name": "onBlur",
+      "type": "function()",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "失去焦点时的回调",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onChange",
+      "type": "function(value: number)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "选择时的回调",
+      "kit": "RateProps.OnChange"
+    },
+    {
+      "name": "onFocus",
+      "type": "function()",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "获取焦点时的回调",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "onHoverChange",
+      "type": "function(value: number)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "鼠标经过时数值变化的回调",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "onKeyDown",
+      "type": "function(event)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "按键回调",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "CharacterIconsByIndex",
+      "type": "map[int]string",
+      "default": "-",
+      "table": "扩展",
+      "parent": "",
+      "desc": "per-index 图标（官方 customIcons map 桌面等价）",
+      "kit": "RateProps.CharacterIconsByIndex"
+    },
+    {
+      "name": "CharacterTextsByIndex",
+      "type": "map[int]string",
+      "default": "-",
+      "table": "扩展",
+      "parent": "",
+      "desc": "per-index 文本（官方 character 函数数字形态桌面等价）",
+      "kit": "RateProps.CharacterTextsByIndex"
     }
-   ]
-  },
-  {
-   "selector": ".ant-rate-disabled.ant-rate .ant-rate-star > div:hover",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  ],
+  "semanticDom": [
+    "root",
+    "star"
+  ],
+  "selectors": [
     {
-     "key": "key",
-     "value": "value"
+      "selector": ".ant-rate",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-rate-disabled.ant-rate .ant-rate-star",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-rate-disabled.ant-rate .ant-rate-star > div:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-rate-large",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-rate-small",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-rate-star",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-rate-star > div",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-rate-star > div:focus",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-rate-star > div:focus-visible",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-rate-star > div:hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-rate-star-first",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-rate-star-half .ant-rate-star-first, &-full .ant-rate-star-second",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-rate-star-half .ant-rate-star-first, &-half .ant-rate-star-second",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-rate-star-second",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-rate-star:not(:last-child)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "selector": ".ant-rate-large",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  ],
+  "tokens": [
     {
-     "key": "key",
-     "value": "value"
+      "name": "starColor",
+      "type": "string",
+      "desc": "Star color",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "starSize",
+      "type": "number",
+      "desc": "Star size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "starSizeSM",
+      "type": "number",
+      "desc": "Small star size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "starSizeLG",
+      "type": "number",
+      "desc": "Large star size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "starHoverScale",
+      "type": "CSSObject['transform']",
+      "desc": "Scale of star when hover",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "starBg",
+      "type": "string",
+      "desc": "Star background color",
+      "src": "ComponentToken"
     }
-   ]
-  },
-  {
-   "selector": ".ant-rate-small",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  ],
+  "tokenDefaults": [
     {
-     "key": "key",
-     "value": "value"
+      "key": "starColor",
+      "value": "yellow6=pal[5]=#fadb14"
+    },
+    {
+      "key": "starSize",
+      "value": "controlHeight*0.625=20（SM 15/LG 25）"
+    },
+    {
+      "key": "starBg",
+      "value": "colorFillContent"
+    },
+    {
+      "key": "starHoverScale",
+      "value": "scale(1.1)（动效面挂账 DIFF-002）"
     }
-   ]
-  },
-  {
-   "selector": ".ant-rate-star",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  ],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
     {
-     "key": "key",
-     "value": "value"
+      "file": "__tests__/index.test.tsx",
+      "title": "size=small",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
     },
     {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
+      "file": "__tests__/index.test.tsx",
+      "title": "size=large",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
     }
-   ]
-  },
-  {
-   "selector": ".ant-rate-star > div",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  ],
+  "a11y": [
     {
-     "key": "key",
-     "value": "value"
+      "item": "rate",
+      "assert": "radio 语义星组；disabled 无交互面"
     }
-   ]
-  },
-  {
-   "selector": ".ant-rate-star > div:focus",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  ],
+  "differences": [
     {
-     "key": "key",
-     "value": "value"
+      "id": "DIFF-001",
+      "item": "tooltips 浮层",
+      "official": "每星 tooltip 提示",
+      "kit": "挂账（F4 浮层整面；desc 文字联动已实现）",
+      "why": "依赖 F4"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "hover 星预览+scale(1.1) 动效",
+      "official": "hover 星预览亮起+放大动效",
+      "kit": "挂账（region move 坐标通道增量）",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "keyboard/autoFocus/onFocus/onBlur/onKeyDown",
+      "official": "键盘左右改值/空格清除",
+      "kit": "挂账（同 Switch DIFF-008 口径）",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "character 函数形态",
+      "official": "(props)=>ReactNode 函数",
+      "kit": "per-index map 桌面等价（数字文本/icon map 已实现）；函数闭包形态挂账",
+      "why": "语义等价"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "classNames/styles 剩余面",
+      "official": "root/star 任意覆盖",
+      "kit": "类型化最小面（StarColor/StarBg）；剩余挂账",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "RTL direction",
+      "official": "-rtl 镜像",
+      "kit": "挂账",
+      "why": "方向系统"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "icon inline 行盒高度微差",
+      "official": "anticon inline line-box（large root h 25.88=25×1.035）",
+      "kit": "glyph 桌面整高 25（行盒语义归 K1 家族已知边界）",
+      "why": "能力增量"
     }
-   ]
+  ],
+  "benchmark": {
+    "stateMatrix": "value×allowHalf×allowClear×disabled×size×theme(4)",
+    "geometry": {
+      "star": "starSize=controlHeight*0.625=20（SM 15/LG 25）",
+      "gap": "marginXS=8",
+      "row": "count*starSize+(count-1)*gap=132（5 星）",
+      "half": "左半 clip active 层（w/2）"
+    },
+    "interactionRules": "OnTapAt 命中点→RateStarStep（AllowHalf 左半 0.5 步进）；allowClear 点击已选值清零；单值恒回调；受控不落库；disabled 无交互区",
+    "demoCoverage": "8/9 official 非 debug（component-token F6）",
+    "fixtures": "13 rate 见 main.go rtFixtures（单源，漂移守卫）",
+    "gaps": [
+      "tooltips DIFF-001",
+      "hover 预览 DIFF-002",
+      "键盘 DIFF-003",
+      "character 函数形态 DIFF-004",
+      "classNames 剩余面 DIFF-005",
+      "RTL DIFF-006"
+    ]
   },
-  {
-   "selector": ".ant-rate-star > div:focus-visible",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "半星",
+        "清除",
+        "只读",
+        "尺寸",
+        "文案展现",
+        "其他字符",
+        "自定义字符",
+        "功能 API 表"
+      ],
+      "apiRows": 17,
+      "minElements": 13
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "rt",
+                "min": 13
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "rt#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "rt#0",
+                "tolerance": 8,
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "rt#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "rt#0",
+                "tolerance": 8,
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "rt#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "rt#0",
+                "color": "#fafafa",
+                "tolerance": 2,
+                "min_ratio": 0.0009,
+                "note": "绝对像素守卫：colorFillAlter 墨迹占比≥0.0009（实测 0.0019）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "rt#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "rt#0",
+                "tolerance": 8,
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
+            "name": "RT-b1 token/defaults",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.star_size",
+                "expect": 20,
+                "note": "controlHeight*0.625"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.gap",
+                "expect": 8,
+                "note": "marginXS"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.width",
+                "expect": 132,
+                "note": "5*20+4*8"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.count",
+                "expect": 5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.star_color",
+                "expect": "#fadb14",
+                "note": "yellow6=pal[5]（DOM 读数 rgb(250,219,20) 同源）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.star_bg",
+                "expect": "rgba(0,0,0,0.06)",
+                "note": "colorFillContent=rgba(0,0,0,0.06)（实测钉值；官方 genFontSizes 体系 fill 一阶）"
+              }
+            ]
+          },
+          {
+            "name": "B-rt1 点击选中",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "rt#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "rt#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.value",
+                "expect": 3,
+                "note": "默认命中点=锚中心（第 3 星整星）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt.tap_count",
+                "expect": 1
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "B-rt2 再点同星清零",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "rt#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "rt#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.value",
+                "expect": 0,
+                "note": "allowClear 点击已选星清零"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt.tap_count",
+                "expect": 2
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "rt#1",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "RT-b2 compact 阶梯",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.star_size",
+                "expect": 17.5,
+                "note": "compact controlHeight*0.625"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.gap",
+                "expect": 4,
+                "note": "compact marginXS"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.width",
+                "expect": 103.5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.star_color",
+                "expect": "#fadb14"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.star_bg",
+                "expect": "rgba(0,0,0,0.06)"
+              }
+            ]
+          },
+          {
+            "name": "RT-b3 dark 面",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.star_size",
+                "expect": 20,
+                "note": "dark 同 default 几何"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.star_color",
+                "expect": "#fadb14"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.star_bg",
+                "expect": "rgba(255,255,255,0.12)",
+                "note": "dark fill 白系半透明"
+              }
+            ]
+          },
+          {
+            "name": "RT-b4 dark-compact 阶梯",
+            "theme": "dark-compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.star_size",
+                "expect": 17.5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.gap",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#0.star_bg",
+                "expect": "rgba(255,255,255,0.12)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "半星",
+        "cases": [
+          {
+            "name": "RT-h1 半星面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt#1.allow_half",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#1.default_value",
+                "expect": 2.5,
+                "note": "左半亮第 3 星"
+              }
+            ]
+          },
+          {
+            "name": "B-rt3 半区命中",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "rt#1"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "rt#1",
+                  "frac": [
+                    0.02,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt#1.value",
+                "expect": 0.5,
+                "note": "活值镜像（props 公式看不到实例翻转）"
+              }
+            ],
+            "theme": "default"
+          }
+        ]
+      },
+      {
+        "name": "清除",
+        "cases": [
+          {
+            "name": "RT-c1 allowClear 对照",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt#2.default_value",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#3.default_value",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#3.allow_clear",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "只读",
+        "cases": [
+          {
+            "name": "RT-d1 只读面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt#4.disabled",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#4.default_value",
+                "expect": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "尺寸",
+        "cases": [
+          {
+            "name": "RT-s1 三档",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt#5.star_size",
+                "expect": 25,
+                "note": "controlHeightLG*0.625"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#6.star_size",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#7.star_size",
+                "expect": 15,
+                "note": "controlHeightSM*0.625"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "文案展现",
+        "cases": [
+          {
+            "name": "RT-t1 desc 联动",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt.text_val",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt.text_desc",
+                "expect": "normal",
+                "note": "tooltips 浮层挂账 F4；desc 文字联动"
+              }
+            ]
+          },
+          {
+            "name": "B-rt4 desc 联动",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "rt#8"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "rt#8",
+                  "frac": [
+                    0.9,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt.text_val",
+                "expect": 5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt.text_desc",
+                "expect": "wonderful"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "其他字符",
+        "cases": [
+          {
+            "name": "RT-ch1 自定义字符",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt#9.count",
+                "expect": 5,
+                "note": "heart icon 面"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#10.count",
+                "expect": 5,
+                "note": "好 文本面"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义字符",
+        "cases": [
+          {
+            "name": "RT-cf1 per-index 面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rt#11.default_value",
+                "expect": 2,
+                "note": "数字文本 per-index"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rt#12.default_value",
+                "expect": 3,
+                "note": "customIcons per-index"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "component-token F6",
+      "style-class/_semantic 不入窗",
+      "tooltips DIFF-001",
+      "hover 预览 DIFF-002",
+      "G-06 装饰不进 Tab",
+      "G-16 resize 独立轮"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "icon"
+    ],
+    "kitFiles": [
+      "ui/kit/rate_props.go",
+      "ui/kit/rate_theme.go",
+      "ui/kit/rate_render.go",
+      "ui/kit/rate_state.go"
+    ],
+    "window": "rate",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/rate/testdata/spec_golden/rate_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件）"
+  },
+  "demos": [
     {
-     "key": "key",
-     "value": "value"
+      "id": "basic",
+      "file": "demo/basic.tsx"
     },
     {
-     "key": "key",
-     "value": "value"
+      "id": "character",
+      "file": "demo/character.tsx"
+    },
+    {
+      "id": "character-function",
+      "file": "demo/character-function.tsx"
+    },
+    {
+      "id": "clear",
+      "file": "demo/clear.tsx"
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx"
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx"
+    },
+    {
+      "id": "half",
+      "file": "demo/half.tsx"
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx"
+    },
+    {
+      "id": "text",
+      "file": "demo/text.tsx"
     }
-   ]
-  },
-  {
-   "selector": ".ant-rate-star > div:hover",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-rate-star-first",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-rate-star-half .ant-rate-star-first, &-full .ant-rate-star-second",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-rate-star-half .ant-rate-star-first, &-half .ant-rate-star-second",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-rate-star-second",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-rate-star:not(:last-child)",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  }
- ],
- "tokens": [
-  {
-   "name": "starColor",
-   "type": "string",
-   "desc": "Star color",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "starSize",
-   "type": "number",
-   "desc": "Star size",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "starSizeSM",
-   "type": "number",
-   "desc": "Small star size",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "starSizeLG",
-   "type": "number",
-   "desc": "Large star size",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "starHoverScale",
-   "type": "CSSObject['transform']",
-   "desc": "Scale of star when hover",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "starBg",
-   "type": "string",
-   "desc": "Star background color",
-   "src": "ComponentToken"
-  }
- ],
- "tokenDefaults": [
-  {
-   "key": "starColor",
-   "value": "yellow6=pal[5]=#fadb14"
-  },
-  {
-   "key": "starSize",
-   "value": "controlHeight*0.625=20（SM 15/LG 25）"
-  },
-  {
-   "key": "starBg",
-   "value": "colorFillContent"
-  },
-  {
-   "key": "starHoverScale",
-   "value": "scale(1.1)（动效面挂账 DIFF-002）"
-  }
- ],
- "unitless": [],
- "styleFns": [],
- "tests": [
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "size=small",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "size=large",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  }
- ],
- "a11y": [
-  {
-   "item": "rate",
-   "assert": "radio 语义星组；disabled 无交互面"
-  }
- ],
- "differences": [
-  {
-   "id": "DIFF-001",
-   "item": "tooltips 浮层",
-   "official": "每星 tooltip 提示",
-   "kit": "挂账（F4 浮层整面；desc 文字联动已实现）",
-   "why": "依赖 F4"
-  },
-  {
-   "id": "DIFF-002",
-   "item": "hover 星预览+scale(1.1) 动效",
-   "official": "hover 星预览亮起+放大动效",
-   "kit": "挂账（region move 坐标通道增量）",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-003",
-   "item": "keyboard/autoFocus/onFocus/onBlur/onKeyDown",
-   "official": "键盘左右改值/空格清除",
-   "kit": "挂账（同 Switch DIFF-008 口径）",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-004",
-   "item": "character 函数形态",
-   "official": "(props)=>ReactNode 函数",
-   "kit": "per-index map 桌面等价（数字文本/icon map 已实现）；函数闭包形态挂账",
-   "why": "语义等价"
-  },
-  {
-   "id": "DIFF-005",
-   "item": "classNames/styles 剩余面",
-   "official": "root/star 任意覆盖",
-   "kit": "类型化最小面（StarColor/StarBg）；剩余挂账",
-   "why": "C11"
-  },
-  {
-   "id": "DIFF-006",
-   "item": "RTL direction",
-   "official": "-rtl 镜像",
-   "kit": "挂账",
-   "why": "方向系统"
-  },
-  {
-   "id": "DIFF-007",
-   "item": "icon inline 行盒高度微差",
-   "official": "anticon inline line-box（large root h 25.88=25×1.035）",
-   "kit": "glyph 桌面整高 25（行盒语义归 K1 家族已知边界）",
-   "why": "能力增量"
-  }
- ],
- "benchmark": {
-  "stateMatrix": "value×allowHalf×allowClear×disabled×size×theme(4)",
-  "geometry": {
-   "star": "starSize=controlHeight*0.625=20（SM 15/LG 25）",
-   "gap": "marginXS=8",
-   "row": "count*starSize+(count-1)*gap=132（5 星）",
-   "half": "左半 clip active 层（w/2）"
-  },
-  "interactionRules": "OnTapAt 命中点→RateStarStep（AllowHalf 左半 0.5 步进）；allowClear 点击已选值清零；单值恒回调；受控不落库；disabled 无交互区",
-  "demoCoverage": "8/9 official 非 debug（component-token F6）",
-  "fixtures": "13 rate 见 main.go rtFixtures（单源，漂移守卫）",
-  "gaps": [
-   "tooltips DIFF-001",
-   "hover 预览 DIFF-002",
-   "键盘 DIFF-003",
-   "character 函数形态 DIFF-004",
-   "classNames 剩余面 DIFF-005",
-   "RTL DIFF-006"
   ]
- },
- "case": {
-  "structure": {
-   "sections": [
-    "说明",
-    "基本",
-    "半星",
-    "清除",
-    "只读",
-    "尺寸",
-    "文案展现",
-    "其他字符",
-    "自定义字符",
-    "功能 API 表"
-   ],
-   "apiRows": 17,
-   "minElements": 13
-  },
-  "sections": [
-   {
-    "name": "说明",
-    "cases": [
-     {
-      "name": "G-01 存在",
-      "then": [
-       {
-        "kind": "exists",
-        "anchor": "rt",
-        "min": 13
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "基本",
-    "cases": [
-     {
-      "name": "RT-b1 token/defaults",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.star_size",
-        "expect": 20,
-        "note": "controlHeight*0.625"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.gap",
-        "expect": 8,
-        "note": "marginXS"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.width",
-        "expect": 132,
-        "note": "5*20+4*8"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.count",
-        "expect": 5
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.star_color",
-        "expect": "#fadb14",
-        "note": "yellow6=pal[5]（DOM 读数 rgb(250,219,20) 同源）"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.star_bg",
-        "expect": "rgba(0,0,0,0.06)",
-        "note": "colorFillContent=rgba(0,0,0,0.06)（实测钉值；官方 genFontSizes 体系 fill 一阶）"
-       }
-      ]
-     },
-     {
-      "name": "B-rt1 点击选中",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "rt#0"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "rt#0",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.value",
-        "expect": 3,
-        "note": "默认命中点=锚中心（第 3 星整星）"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt.tap_count",
-        "expect": 1
-       }
-      ],
-      "theme": "default"
-     },
-     {
-      "name": "B-rt2 再点同星清零",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "rt#0"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "rt#0",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.value",
-        "expect": 0,
-        "note": "allowClear 点击已选星清零"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt.tap_count",
-        "expect": 2
-       }
-      ],
-      "theme": "default"
-     },
-     {
-      "name": "G-12 静止零逐帧差",
-      "mode": "real-window",
-      "when": [
-       {
-        "waitFor": "frames:30"
-       }
-      ],
-      "then": [
-       {
-        "kind": "colorDelta",
-        "anchor": "rt#1",
-        "max_delta": 0
-       }
-      ]
-     },
-     {
-      "name": "G-13 滚轮往返",
-      "mode": "real-window",
-      "then": [
-       {
-        "template": "scroll-roundtrip"
-       }
-      ]
-     },
-     {
-      "name": "RT-b2 compact 阶梯",
-      "theme": "compact",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.star_size",
-        "expect": 17.5,
-        "note": "compact controlHeight*0.625"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.gap",
-        "expect": 4,
-        "note": "compact marginXS"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.width",
-        "expect": 103.5
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.star_color",
-        "expect": "#fadb14"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.star_bg",
-        "expect": "rgba(0,0,0,0.06)"
-       }
-      ]
-     },
-     {
-      "name": "RT-b3 dark 面",
-      "theme": "dark",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.star_size",
-        "expect": 20,
-        "note": "dark 同 default 几何"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.star_color",
-        "expect": "#fadb14"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.star_bg",
-        "expect": "rgba(255,255,255,0.12)",
-        "note": "dark fill 白系半透明"
-       }
-      ]
-     },
-     {
-      "name": "RT-b4 dark-compact 阶梯",
-      "theme": "dark-compact",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.star_size",
-        "expect": 17.5
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.gap",
-        "expect": 4
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#0.star_bg",
-        "expect": "rgba(255,255,255,0.12)"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "半星",
-    "cases": [
-     {
-      "name": "RT-h1 半星面",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt#1.allow_half",
-        "expect": true
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#1.default_value",
-        "expect": 2.5,
-        "note": "左半亮第 3 星"
-       }
-      ]
-     },
-     {
-      "name": "B-rt3 半区命中",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "rt#1"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "rt#1",
-         "frac": [
-          0.02,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt#1.value",
-        "expect": 0.5,
-        "note": "活值镜像（props 公式看不到实例翻转）"
-       }
-      ],
-      "theme": "default"
-     }
-    ]
-   },
-   {
-    "name": "清除",
-    "cases": [
-     {
-      "name": "RT-c1 allowClear 对照",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt#2.default_value",
-        "expect": 3
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#3.default_value",
-        "expect": 3
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#3.allow_clear",
-        "expect": false
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "只读",
-    "cases": [
-     {
-      "name": "RT-d1 只读面",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt#4.disabled",
-        "expect": true
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#4.default_value",
-        "expect": 2
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "尺寸",
-    "cases": [
-     {
-      "name": "RT-s1 三档",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt#5.star_size",
-        "expect": 25,
-        "note": "controlHeightLG*0.625"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#6.star_size",
-        "expect": 20
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#7.star_size",
-        "expect": 15,
-        "note": "controlHeightSM*0.625"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "文案展现",
-    "cases": [
-     {
-      "name": "RT-t1 desc 联动",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt.text_val",
-        "expect": 3
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt.text_desc",
-        "expect": "normal",
-        "note": "tooltips 浮层挂账 F4；desc 文字联动"
-       }
-      ]
-     },
-     {
-      "name": "B-rt4 desc 联动",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "rt#8"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "rt#8",
-         "frac": [
-          0.9,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt.text_val",
-        "expect": 5
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt.text_desc",
-        "expect": "wonderful"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "其他字符",
-    "cases": [
-     {
-      "name": "RT-ch1 自定义字符",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt#9.count",
-        "expect": 5,
-        "note": "heart icon 面"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#10.count",
-        "expect": 5,
-        "note": "好 文本面"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "自定义字符",
-    "cases": [
-     {
-      "name": "RT-cf1 per-index 面",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rt#11.default_value",
-        "expect": 2,
-        "note": "数字文本 per-index"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rt#12.default_value",
-        "expect": 3,
-        "note": "customIcons per-index"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "功能 API 表",
-    "cases": [
-     {
-      "name": "API 表滚动可达（真窗）",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "api-table"
-      },
-      "then": [
-       {
-        "kind": "geometry",
-        "anchor": "api-table",
-        "in_view": true
-       }
-      ]
-     }
-    ]
-   }
-  ]
- },
- "notes": {
-  "p1": [],
-  "skip": [
-   "component-token F6",
-   "style-class/_semantic 不入窗",
-   "tooltips DIFF-001",
-   "hover 预览 DIFF-002",
-   "G-06 装饰不进 Tab",
-   "G-16 resize 独立轮"
-  ]
- },
- "implementation": {
-  "depends": [
-   "icon"
-  ],
-  "kitFiles": [
-   "ui/kit/rate_props.go",
-   "ui/kit/rate_theme.go",
-   "ui/kit/rate_render.go",
-   "ui/kit/rate_state.go"
-  ],
-  "window": "rate",
-  "state": "spec"
- },
- "golden": {
-  "backend": [
-   "native",
-   "gl"
-  ],
-  "tolerance": 0,
-  "baseline": "examples/kit/rate/testdata/spec_golden/rate_frame.json",
-  "fingerprints": [
-   "layout:sec-*",
-   "colorgrid:page",
-   "inkrows:text"
-  ],
-  "description": "数值指纹基线（四主题分文件）"
- },
- "demos": [
-  {
-   "id": "basic",
-   "file": "demo/basic.tsx"
-  },
-  {
-   "id": "character",
-   "file": "demo/character.tsx"
-  },
-  {
-   "id": "character-function",
-   "file": "demo/character-function.tsx"
-  },
-  {
-   "id": "clear",
-   "file": "demo/clear.tsx"
-  },
-  {
-   "id": "component-token",
-   "file": "demo/component-token.tsx"
-  },
-  {
-   "id": "disabled",
-   "file": "demo/disabled.tsx"
-  },
-  {
-   "id": "half",
-   "file": "demo/half.tsx"
-  },
-  {
-   "id": "size",
-   "file": "demo/size.tsx"
-  },
-  {
-   "id": "text",
-   "file": "demo/text.tsx"
-  }
- ]
 }

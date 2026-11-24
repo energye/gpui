@@ -469,6 +469,98 @@
         "name": "基本",
         "cases": [
           {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "dd#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "dd#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.0036,
+                "note": "绝对像素守卫：colorText 墨迹占比≥0.0036（实测 0.0072）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "dd#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "dd#0",
+                "color": "#7e7e7e",
+                "tolerance": 2,
+                "min_ratio": 0.0014,
+                "note": "绝对像素守卫：colorTextDescription 墨迹占比≥0.0014（实测 0.0028）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "dd#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "dd#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.002,
+                "note": "绝对像素守卫：colorText 墨迹占比≥0.002（实测 0.0040）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "dd#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "dd#0",
+                "color": "#adadad",
+                "tolerance": 2,
+                "min_ratio": 0.0027,
+                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.0027（实测 0.0055）"
+              }
+            ]
+          },
+          {
             "name": "DD-b1 几何",
             "theme": "default",
             "then": [

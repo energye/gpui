@@ -1109,3 +1109,19 @@
 - **坑与教训**：①门禁 0 条像素断言 + 指纹自恰 → 画错位置全绿（被手动 paint 洞印证）；本窗至少保留 fact 几何 + 静止帧差 + 滚轮往返三证；②api-audit 需要 `implementation.kitFiles` 才能扫实现面（spectools 约定）。
 - **未做（如实标注）**：portal/inherit 传导（DIFF-001）；onRemove DOM 观察（DIFF-002，C11）；zIndex 叠序（DIFF-003，C11）；外源 URL 图片（DIFF-004）。
 - **提交**：本提交。
+
+### 视觉显形根修 + 绝对像素守卫轮（2026-11-24，存量 63 窗；P-INK ×61 + 源码门禁）
+
+- **动机**：前两处手绘底洞（偏移/face）证明「门禁只断逻辑 + 指纹自比」测不出画面错。本轮给存量窗补**绝对像素**守卫，并用它做体检。
+- **体检实测（首查即中）**：10 组组件窗在登记矩形内**零墨迹**——result/rate/space/flex/tooltip/popover/popconfirm/dropdown（message/notification 属宿主浮层，见豁免）。四处真因（逐条数字复现）：
+  1. **Align 无界轴撑到 1e9**：`Center` 在收缩列里 size=436×1e9、子节点 offset y=1e9/2e9（Result 树实测）→ 内容被推到所有裁剪外。修=Flutter RenderPositionedBox 语义：无界轴收缩到子尺寸（bounded 填充不变）。单测 `TestAlignBox_UnboundedShrinkWraps`。
+  2. **AbsoluteBox 0 尺寸同为 1e9**：气泡/叠层宿主 rect 实测量出 `[24,-999998996.7 1e9×1e9]`（tooltip/popover/popconfirm）。修=无界轴按已放置子节点包围盒定尺寸（bounded 填充不变）。单测 `TestAbsoluteBox_UnboundedBoundsChildren`。
+  3. **DecoratedBox 无子节点缩成 0×0**：Flex/Space 示例色块整片隐形（松约束下 no-child box 不再填满）。修=`RenderBox.FillParent`（无子装饰盒按有界父约束填充；无界轴仍 0）。单测 `TestRenderBox_FillParentChildless`。
+  4. **Rate 默认星不可见**：默认 character 未落到 StarFilled 图标，每枚星是一段空文本（宽 0）。修=`ResolveRate` 默认 CharacterIcon="star"（antd 图标管线）。
+- **守卫落地（绝对像素，非基线自比）**：61 窗新增 4×主题共 244 条 `P-INK 墨迹显形（真窗）` 用例（另 2 窗豁免）（每主题一条，theme 门控）：实测「首批 demo 锚」内某真实墨迹色（合成后 hex，tolerance 2）的像素占比，阈值=实测×0.5（下限 0.0005）；不适合色占比的窗（rate）用 inkBand（tolerance 8）墨带存在性；message/notification 浮层宿主豁免（页面占位 1px、浮层坐标在登记矩形外；存在性由 K4 overlay 计数+指纹基线守）。逐主题期望见各窗 spec。
+- **源码级门禁（两条，防两处历史洞复发）**：`TestKitPaintDiscipline_NoDirectPaint`（kit 生产代码禁止直接调 `*.Paint`——游离节点一律 PaintChildAt）；`TestKitPaintDiscipline_LabelsCarryFace`（任何 `prim.LabelProps` 字面量必须带 Face——无 face 即不出墨）。
+- **验证**：63 窗 × 4 主题真窗 audit 共 252 次 **failed=0**（P-INK 全绿）；63 窗 × 4 主题指纹基线重播+check（504 次 Δ=0，布局修复致 43 个基线文件实际变化）；ui/rendering+ui/kit 逐文件测试见留痕（tmp/per-file-guard-2026-11-24）；validate 全目录仅余 `spin_min`（目录名/组件名约束矛盾，非组件窗，存量红记档）。
+- **收敛（本轮 ⑦）**：Align/Absolute/Decor 三处都是「无界约束」同根，修法统一（收缩/包围盒/填充），无重复实现；P-INK 由同一套脚本生成、同一原语（colorRatio/inkBand），无第二套守卫机制。
+- **flake 留痕**：逐文件跑首轮 2 例性能比值门禁红（`TestBoxesForRange_FullLinear_M1` 17.2 vs ≤15、`TestKeystrokeRatio_M5` 1.57 vs ≤1.5），原样单独复跑 2×2 全绿 → 归负载时序抖动（非缺陷），不掩盖不改门禁。
+- **未做（如实标注）**：message/notification 无 P-INK（浮层坐标原因）；P-INK 覆盖首批 demo 锚（每窗一条，非每卡）；spin_min 存量 spec 红。
+- **提交**：本提交（`[引擎][组件][测试][文档]`）。

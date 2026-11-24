@@ -1526,6 +1526,70 @@
         "name": "典型卡片",
         "cases": [
           {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cgrid#0"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "cgrid#0",
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cgrid#0"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "cgrid#0",
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cgrid#0"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "cgrid#0",
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cgrid#0"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "cgrid#0",
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
             "name": "CR-b1 默认几何",
             "theme": "default",
             "then": [

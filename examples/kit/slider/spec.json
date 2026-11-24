@@ -1,1985 +1,2047 @@
 {
- "specVersion": 2,
- "component": "slider",
- "behaviorPrefix": "SL",
- "antd": {
-  "version": "6.5.1",
-  "sources": {
-   "api": "components/slider/index.zh-CN.md#api（SliderSingleProps/SliderRangeProps 两表+ref）",
-   "style": "components/slider/style/index.ts",
-   "demos": [
-    "_semantic",
-    "basic",
-    "component-token",
-    "disabled-handle",
-    "draggableTrack",
-    "editable",
-    "event",
-    "icon-slider",
-    "input-number",
-    "mark",
-    "multiple",
-    "reverse",
-    "show-tooltip",
-    "style-class",
-    "tip-formatter",
-    "vertical"
-   ],
-   "semantic": "官方 semantic root/rail/track/handle/dots 节点",
-   "tests": "components/slider/__tests__"
-  }
- },
- "api": [
-  {
-   "name": "classNames",
-   "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
-   "kit": "diff:DIFF-007"
-  },
-  {
-   "name": "defaultValue",
-   "type": "number | \\[number, number]",
-   "default": "0 | \\[0, 0]",
-   "table": "API",
-   "parent": "",
-   "desc": "设置初始取值。当 `range` 为 false 时，使用 number，否则用 \\[number, number]",
-   "kit": "SliderProps.DefaultValue"
-  },
-  {
-   "name": "disabled",
-   "type": "boolean | boolean[]",
-   "default": "false",
-   "table": "API",
-   "parent": "",
-   "desc": "值为 true 时，滑块为禁用状态。该属性也可以是一个数组，用于禁用 range 模式下特定的 handle，例如 `[true, false, true]` 会禁用第一个和第三个 handle。当任意 handle 被禁用时，`editable` 模式将自动禁用",
-   "kit": "SliderProps.Disabled"
-  },
-  {
-   "name": "keyboard",
-   "type": "boolean",
-   "default": "true",
-   "table": "API",
-   "parent": "",
-   "desc": "支持使用键盘操作 handler",
-   "kit": "diff:DIFF-008"
-  },
-  {
-   "name": "dots",
-   "type": "boolean",
-   "default": "false",
-   "table": "API",
-   "parent": "",
-   "desc": "是否只能拖拽到刻度上",
-   "kit": "SliderProps.Dots"
-  },
-  {
-   "name": "included",
-   "type": "boolean",
-   "default": "true",
-   "table": "API",
-   "parent": "",
-   "desc": "`marks` 不为空对象时有效，值为 true 时表示值为包含关系，false 表示并列",
-   "kit": "diff:DIFF-005"
-  },
-  {
-   "name": "marks",
-   "type": "object",
-   "default": "{ number: ReactNode } or { number: { style: CSSProperties, label: ReactNode } }",
-   "table": "API",
-   "parent": "",
-   "desc": "刻度标记，key 的类型必须为 `number` 且取值在闭区间 \\[min, max] 内，每个标签可以单独设置样式",
-   "kit": "diff:DIFF-005"
-  },
-  {
-   "name": "max",
-   "type": "number",
-   "default": "100",
-   "table": "API",
-   "parent": "",
-   "desc": "最大值",
-   "kit": "SliderProps.Max"
-  },
-  {
-   "name": "min",
-   "type": "number",
-   "default": "0",
-   "table": "API",
-   "parent": "",
-   "desc": "最小值",
-   "kit": "SliderProps.Min"
-  },
-  {
-   "name": "orientation",
-   "type": "`horizontal` | `vertical`",
-   "default": "`horizontal`",
-   "table": "API",
-   "parent": "",
-   "desc": "排列方向",
-   "kit": "diff:DIFF-004"
-  },
-  {
-   "name": "range",
-   "type": "boolean | [range](#range)",
-   "default": "false",
-   "table": "API",
-   "parent": "",
-   "desc": "双滑块模式",
-   "kit": "diff:DIFF-003"
-  },
-  {
-   "name": "reverse",
-   "type": "boolean",
-   "default": "false",
-   "table": "API",
-   "parent": "",
-   "desc": "反向坐标轴",
-   "kit": "diff:DIFF-006"
-  },
-  {
-   "name": "step",
-   "type": "number | null",
-   "default": "1",
-   "table": "API",
-   "parent": "",
-   "desc": "步长，取值必须大于 0，并且可被 (max - min) 整除。当 `marks` 不为空对象时，可以设置 `step` 为 null，此时 Slider 的可选值仅有 `marks`、`min` 和 `max`",
-   "kit": "SliderProps.Step"
-  },
-  {
-   "name": "styles",
-   "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
-   "kit": "SliderStyles.TrackColor/HandleColor"
-  },
-  {
-   "name": "tooltip",
-   "type": "[tooltip](#tooltip)",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "设置 Tooltip 相关属性",
-   "kit": "diff:DIFF-001"
-  },
-  {
-   "name": "value",
-   "type": "number | \\[number, number]",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "设置当前取值。当 `range` 为 false 时，使用 number，否则用 \\[number, number]",
-   "kit": "SliderProps.Value/ValueSet"
-  },
-  {
-   "name": "vertical",
-   "type": "boolean",
-   "default": "false",
-   "table": "API",
-   "parent": "",
-   "desc": "值为 true 时，Slider 为垂直方向。与 `orientation` 同时存在，以 `orientation` 优先",
-   "kit": "diff:DIFF-004"
-  },
-  {
-   "name": "onChangeComplete",
-   "type": "(value) => void",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "与 `mouseup` 和 `keyup` 触发时机一致，把当前值作为参数传入",
-   "kit": "SliderProps.OnAfterChange"
-  },
-  {
-   "name": "onChange",
-   "type": "(value) => void",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "当 Slider 的值发生改变时，会触发 onChange 事件，并把改变后的值作为参数传入",
-   "kit": "SliderProps.OnChange"
-  },
-  {
-   "name": "handleStyle",
-   "type": "CSSProperties",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "滑块手柄样式，请使用 `styles.handle` 替代",
-   "kit": "diff:DIFF-007"
-  },
-  {
-   "name": "onAfterChange",
-   "type": "(value) => void",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "与 `mouseup` 和 `keyup` 触发时机一致，请使用 `onChangeComplete` 替代",
-   "kit": "SliderProps.OnAfterChange"
-  },
-  {
-   "name": "railStyle",
-   "type": "CSSProperties",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "滑轨样式，请使用 `styles.rail` 替代",
-   "kit": "diff:DIFF-007"
-  },
-  {
-   "name": "trackStyle",
-   "type": "CSSProperties",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "已选轨道样式，请使用 `styles.track` 替代",
-   "kit": "diff:DIFF-007"
-  },
-  {
-   "name": "draggableTrack",
-   "type": "boolean",
-   "default": "false",
-   "table": "range",
-   "parent": "",
-   "desc": "范围刻度是否可被拖拽",
-   "kit": "diff:DIFF-006"
-  },
-  {
-   "name": "editable",
-   "type": "boolean",
-   "default": "false",
-   "table": "range",
-   "parent": "",
-   "desc": "启动动态增减节点，不能和 `draggableTrack` 一同使用",
-   "kit": "diff:DIFF-006"
-  },
-  {
-   "name": "minCount",
-   "type": "number",
-   "default": "0",
-   "table": "range",
-   "parent": "",
-   "desc": "配置 `editable` 时，最小节点数量",
-   "kit": "diff:DIFF-003"
-  },
-  {
-   "name": "maxCount",
-   "type": "number",
-   "default": "-",
-   "table": "range",
-   "parent": "",
-   "desc": "配置 `editable` 时，最大节点数量",
-   "kit": "diff:DIFF-003"
-  },
-  {
-   "name": "autoAdjustOverflow",
-   "type": "boolean",
-   "default": "true",
-   "table": "tooltip",
-   "parent": "",
-   "desc": "是否自动调整弹出位置",
-   "kit": "diff:DIFF-001"
-  },
-  {
-   "name": "open",
-   "type": "boolean",
-   "default": "-",
-   "table": "tooltip",
-   "parent": "",
-   "desc": "值为 true 时，Tooltip 将会始终显示；否则始终不显示，哪怕在拖拽及移入时",
-   "kit": "diff:DIFF-001"
-  },
-  {
-   "name": "placement",
-   "type": "string",
-   "default": "-",
-   "table": "tooltip",
-   "parent": "",
-   "desc": "设置 Tooltip 展示位置。参考 [Tooltip](/components/tooltip-cn)",
-   "kit": "diff:DIFF-001"
-  },
-  {
-   "name": "getPopupContainer",
-   "type": "(triggerNode) => HTMLElement",
-   "default": "() => document.body",
-   "table": "tooltip",
-   "parent": "",
-   "desc": "Tooltip 渲染父节点，默认渲染到 body 上",
-   "kit": "diff:DIFF-001"
-  },
-  {
-   "name": "formatter",
-   "type": "value => ReactNode | null",
-   "default": "IDENTITY",
-   "table": "tooltip",
-   "parent": "",
-   "desc": "Slider 会把当前值传给 `formatter`，并在 Tooltip 中显示 `formatter` 的返回值，若为 null，则隐藏 Tooltip",
-   "kit": "diff:DIFF-001"
-  }
- ],
- "semanticDom": [
-  "root",
-  "rail",
-  "track",
-  "handle"
- ],
- "selectors": [
-  {
-   "selector": "",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
+  "specVersion": 2,
+  "component": "slider",
+  "behaviorPrefix": "SL",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/slider/index.zh-CN.md#api（SliderSingleProps/SliderRangeProps 两表+ref）",
+      "style": "components/slider/style/index.ts",
+      "demos": [
+        "_semantic",
+        "basic",
+        "component-token",
+        "disabled-handle",
+        "draggableTrack",
+        "editable",
+        "event",
+        "icon-slider",
+        "input-number",
+        "mark",
+        "multiple",
+        "reverse",
+        "show-tooltip",
+        "style-class",
+        "tip-formatter",
+        "vertical"
+      ],
+      "semantic": "官方 semantic root/rail/track/handle/dots 节点",
+      "tests": "components/slider/__tests__"
     }
-   ]
   },
-  {
-   "selector": ".ant-slider",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  "api": [
     {
-     "key": "key",
-     "value": "value"
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-007"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "defaultValue",
+      "type": "number | \\[number, number]",
+      "default": "0 | \\[0, 0]",
+      "table": "API",
+      "parent": "",
+      "desc": "设置初始取值。当 `range` 为 false 时，使用 number，否则用 \\[number, number]",
+      "kit": "SliderProps.DefaultValue"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "disabled",
+      "type": "boolean | boolean[]",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "值为 true 时，滑块为禁用状态。该属性也可以是一个数组，用于禁用 range 模式下特定的 handle，例如 `[true, false, true]` 会禁用第一个和第三个 handle。当任意 handle 被禁用时，`editable` 模式将自动禁用",
+      "kit": "SliderProps.Disabled"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "keyboard",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "支持使用键盘操作 handler",
+      "kit": "diff:DIFF-008"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "dots",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "是否只能拖拽到刻度上",
+      "kit": "SliderProps.Dots"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "included",
+      "type": "boolean",
+      "default": "true",
+      "table": "API",
+      "parent": "",
+      "desc": "`marks` 不为空对象时有效，值为 true 时表示值为包含关系，false 表示并列",
+      "kit": "diff:DIFF-005"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "marks",
+      "type": "object",
+      "default": "{ number: ReactNode } or { number: { style: CSSProperties, label: ReactNode } }",
+      "table": "API",
+      "parent": "",
+      "desc": "刻度标记，key 的类型必须为 `number` 且取值在闭区间 \\[min, max] 内，每个标签可以单独设置样式",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "100",
+      "table": "API",
+      "parent": "",
+      "desc": "最大值",
+      "kit": "SliderProps.Max"
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "default": "0",
+      "table": "API",
+      "parent": "",
+      "desc": "最小值",
+      "kit": "SliderProps.Min"
+    },
+    {
+      "name": "orientation",
+      "type": "`horizontal` | `vertical`",
+      "default": "`horizontal`",
+      "table": "API",
+      "parent": "",
+      "desc": "排列方向",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "range",
+      "type": "boolean | [range](#range)",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "双滑块模式",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "reverse",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "反向坐标轴",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "step",
+      "type": "number | null",
+      "default": "1",
+      "table": "API",
+      "parent": "",
+      "desc": "步长，取值必须大于 0，并且可被 (max - min) 整除。当 `marks` 不为空对象时，可以设置 `step` 为 null，此时 Slider 的可选值仅有 `marks`、`min` 和 `max`",
+      "kit": "SliderProps.Step"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "SliderStyles.TrackColor/HandleColor"
+    },
+    {
+      "name": "tooltip",
+      "type": "[tooltip](#tooltip)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 Tooltip 相关属性",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "value",
+      "type": "number | \\[number, number]",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "设置当前取值。当 `range` 为 false 时，使用 number，否则用 \\[number, number]",
+      "kit": "SliderProps.Value/ValueSet"
+    },
+    {
+      "name": "vertical",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "值为 true 时，Slider 为垂直方向。与 `orientation` 同时存在，以 `orientation` 优先",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "onChangeComplete",
+      "type": "(value) => void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "与 `mouseup` 和 `keyup` 触发时机一致，把当前值作为参数传入",
+      "kit": "SliderProps.OnAfterChange"
+    },
+    {
+      "name": "onChange",
+      "type": "(value) => void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "当 Slider 的值发生改变时，会触发 onChange 事件，并把改变后的值作为参数传入",
+      "kit": "SliderProps.OnChange"
+    },
+    {
+      "name": "handleStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "滑块手柄样式，请使用 `styles.handle` 替代",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "onAfterChange",
+      "type": "(value) => void",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "与 `mouseup` 和 `keyup` 触发时机一致，请使用 `onChangeComplete` 替代",
+      "kit": "SliderProps.OnAfterChange"
+    },
+    {
+      "name": "railStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "滑轨样式，请使用 `styles.rail` 替代",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "trackStyle",
+      "type": "CSSProperties",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "已选轨道样式，请使用 `styles.track` 替代",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "draggableTrack",
+      "type": "boolean",
+      "default": "false",
+      "table": "range",
+      "parent": "",
+      "desc": "范围刻度是否可被拖拽",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "editable",
+      "type": "boolean",
+      "default": "false",
+      "table": "range",
+      "parent": "",
+      "desc": "启动动态增减节点，不能和 `draggableTrack` 一同使用",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "minCount",
+      "type": "number",
+      "default": "0",
+      "table": "range",
+      "parent": "",
+      "desc": "配置 `editable` 时，最小节点数量",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "maxCount",
+      "type": "number",
+      "default": "-",
+      "table": "range",
+      "parent": "",
+      "desc": "配置 `editable` 时，最大节点数量",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "autoAdjustOverflow",
+      "type": "boolean",
+      "default": "true",
+      "table": "tooltip",
+      "parent": "",
+      "desc": "是否自动调整弹出位置",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "-",
+      "table": "tooltip",
+      "parent": "",
+      "desc": "值为 true 时，Tooltip 将会始终显示；否则始终不显示，哪怕在拖拽及移入时",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "placement",
+      "type": "string",
+      "default": "-",
+      "table": "tooltip",
+      "parent": "",
+      "desc": "设置 Tooltip 展示位置。参考 [Tooltip](/components/tooltip-cn)",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "(triggerNode) => HTMLElement",
+      "default": "() => document.body",
+      "table": "tooltip",
+      "parent": "",
+      "desc": "Tooltip 渲染父节点，默认渲染到 body 上",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "formatter",
+      "type": "value => ReactNode | null",
+      "default": "IDENTITY",
+      "table": "tooltip",
+      "parent": "",
+      "desc": "Slider 会把当前值传给 `formatter`，并在 Tooltip 中显示 `formatter` 的返回值，若为 null，则隐藏 Tooltip",
+      "kit": "diff:DIFF-001"
     }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-dot",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-dot-active",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-handle",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-handle-disabled::after",
-   "file": "index.ts",
-   "line": 2,
-   "css": []
-  },
-  {
-   "selector": ".ant-slider .ant-slider-handle-dragging-delete",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-handle::after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-handle::before",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-handle:active:not(.ant-slider-handle-disabled)::after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-handle:active:not(.ant-slider-handle-disabled)::before",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-handle:focus:not(.ant-slider-handle-disabled)::after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-handle:focus:not(.ant-slider-handle-disabled)::before",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-handle:hover:not(.ant-slider-handle-disabled)::after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-handle:hover:not(.ant-slider-handle-disabled)::before",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-mark",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-mark-text",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-mark-text-active",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-rail",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-step",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-track",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-track,.ant-slider-tracks",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider .ant-slider-track-draggable",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider-dot",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider-handle",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider-horizontal",
-   "file": "index.ts",
-   "line": 2,
-   "css": []
-  },
-  {
-   "selector": ".ant-slider-horizontal.ant-slider-with-marks",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider-lock .ant-slider-handle::after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider-lock .ant-slider-handle::before",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider-rail",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider-tooltip .ant-slider-tooltip-container",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider-track,.ant-slider-tracks",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider-track-draggable",
-   "file": "index.ts",
-   "line": 2,
-   "css": []
-  },
-  {
-   "selector": ".ant-slider-vertical",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider.ant-slider-disabled",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider.ant-slider-disabled \n          .ant-slider-dot\n        ",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider.ant-slider-disabled \n          .ant-slider-mark-text,\n          .ant-slider-dot\n        ",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider.ant-slider-disabled .ant-slider-handle::after",
-   "file": "index.ts",
-   "line": 2,
-   "css": []
-  },
-  {
-   "selector": ".ant-slider.ant-slider-disabled .ant-slider-rail",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider.ant-slider-disabled .ant-slider-track",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider:hover .ant-slider-dot",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider:hover .ant-slider-dot-active",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider:hover .ant-slider-handle:not(.ant-slider-handle-disabled)::after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider:hover .ant-slider-rail",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider:hover .ant-slider-track",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider-mark",
-   "file": "index.ts",
-   "line": 3,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-slider-step",
-   "file": "index.ts",
-   "line": 3,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  }
- ],
- "tokens": [
-  {
-   "name": "controlSize",
-   "type": "number",
-   "desc": "Height of slider",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "railSize",
-   "type": "number",
-   "desc": "Height of rail",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "handleSize",
-   "type": "number",
-   "desc": "Size of handle",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "handleSizeHover",
-   "type": "number",
-   "desc": "Size of handle when hover",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "handleLineWidth",
-   "type": "number | string",
-   "desc": "Border width of handle",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "handleLineWidthHover",
-   "type": "number | string",
-   "desc": "Border width of handle when hover",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "dotSize",
-   "type": "number",
-   "desc": "Size of dot",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "railBg",
-   "type": "string",
-   "desc": "Background color of rail",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "railHoverBg",
-   "type": "string",
-   "desc": "Background color of rail when hover",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "trackBg",
-   "type": "string",
-   "desc": "Background color of track",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "trackHoverBg",
-   "type": "string",
-   "desc": "Background color of track when hover",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "handleColor",
-   "type": "string",
-   "desc": "Color of handle",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "handleActiveColor",
-   "type": "string",
-   "desc": "Border color of handle when active",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "handleActiveOutlineColor",
-   "type": "string",
-   "desc": "Outline color of handle when active",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "handleColorDisabled",
-   "type": "string",
-   "desc": "Color of handle when disabled",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "dotBorderColor",
-   "type": "string",
-   "desc": "Border color of dot",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "dotActiveBorderColor",
-   "type": "string",
-   "desc": "Border color of dot when active",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "trackBgDisabled",
-   "type": "string",
-   "desc": "Background color of track when disabled",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "marginFull",
-   "type": "number | string",
-   "desc": "",
-   "src": "SliderToken"
-  },
-  {
-   "name": "marginPart",
-   "type": "number | string",
-   "desc": "",
-   "src": "SliderToken"
-  },
-  {
-   "name": "marginPartWithMark",
-   "type": "number | string",
-   "desc": "",
-   "src": "SliderToken"
-  }
- ],
- "tokenDefaults": [
-  {
-   "key": "controlSize",
-   "value": "controlHeightLG/4=10"
-  },
-  {
-   "key": "handleSizeHover",
-   "value": "controlHeightSM/2=12"
-  },
-  {
-   "key": "railSize",
-   "value": "4（Fixed）"
-  },
-  {
-   "key": "dotSize",
-   "value": "8（Fixed）"
-  },
-  {
-   "key": "handleLineWidth",
-   "value": "lineWidth+1=2（hover+1.5=2.5）"
-  },
-  {
-   "key": "railBg",
-   "value": "colorFillTertiary"
-  },
-  {
-   "key": "trackBg",
-   "value": "colorPrimaryBorder"
-  },
-  {
-   "key": "marginPart",
-   "value": "(controlHeight-controlSize)/2=11"
-  }
- ],
- "unitless": [],
- "styleFns": [],
- "tests": [
-  {
-   "file": "__tests__/SliderTooltip.test.tsx",
-   "title": "calls forceAlign when mergedOpen is true and value changes",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/SliderTooltip.test.tsx",
-   "title": "does not call forceAlign when mergedOpen is false and value changes",
-   "expects": 3,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "should show tooltip when hovering slider handler",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "should show correct placement tooltip when set tooltipPlacement",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "support autoAdjustOverflow",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "when tooltip.open is true, tooltip should show always, or should never show",
-   "expects": 4,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "when step is null, thumb can only be slid to the specific mark",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "when step is not null, thumb can be slid to the multiples of step",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "when step is undefined, thumb can be slid to the multiples of step",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "should render in RTL direction",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "should keepAlign by calling forceAlign",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "tipFormatter should not crash with undefined value",
-   "expects": 0,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "step should not crash with undefined value",
-   "expects": 0,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "should apply custom styles to Slider",
-   "expects": 10,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "vertical=true orientation=horizontal, result orientation=horizontal",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "orientation=vertical vertical=undefined, result orientation=vertical",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should support classNames and styles as functions",
-   "expects": 4,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should follow root style priority",
-   "expects": 0,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/tooltip.test.tsx",
-   "title": "Correct show the tooltip",
-   "expects": 4,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/tooltip.test.tsx",
-   "title": "range show the tooltip",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/tooltip.test.tsx",
-   "title": "tooltip should not display when formatter is null or open is false",
-   "expects": 4,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/type.test.tsx",
-   "title": "single value",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/type.test.tsx",
-   "title": "range value",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/type.test.tsx",
-   "title": "step can be null value",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  }
- ],
- "a11y": [
-  {
-   "item": "slider",
-   "assert": "slider role；disabled 无交互面"
-  }
- ],
- "differences": [
-  {
-   "id": "DIFF-001",
-   "item": "tooltip 值提示浮层",
-   "official": "rc-tooltip 常显/拖动显",
-   "kit": "挂账（F4 浮层整面）",
-   "why": "依赖 F4"
-  },
-  {
-   "id": "DIFF-002",
-   "item": "hover handle 放大过渡动效",
-   "official": "handleSize 10→12 过渡 motionDurationMid",
-   "kit": "静态 hover 面（12px+2.5 边）已实现；过渡动效挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-003",
-   "item": "range 双值滑块",
-   "official": "range 两 handle+双 track",
-   "kit": "挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-004",
-   "item": "vertical/orientation 纵向",
-   "official": "纵排滑轨",
-   "kit": "挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-005",
-   "item": "marks 刻度标签",
-   "official": "marks 值标签+included 分段",
-   "kit": "挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-006",
-   "item": "reverse/draggableTrack/editable",
-   "official": "反向/整轨拖动/编辑",
-   "kit": "挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-007",
-   "item": "classNames/styles 剩余面",
-   "official": "root/rail/track/handle/dots/track 任意覆盖",
-   "kit": "类型化最小面（TrackColor/HandleColor）；剩余挂账",
-   "why": "C11"
-  },
-  {
-   "id": "DIFF-008",
-   "item": "keyboard/autoFocus",
-   "official": "方向键步进/自动聚焦",
-   "kit": "挂账（同 Switch DIFF-008 口径）",
-   "why": "能力增量"
-  }
- ],
- "benchmark": {
-  "stateMatrix": "value×step×dots×disabled×theme(4)",
-  "geometry": {
-   "handle": "controlHeightLG/4=10（hover controlHeightSM/2=12）",
-   "rail": "4px Fixed root 12px",
-   "dot": "8px Fixed",
-   "marginPart": "(controlHeight-controlSize)/2=11"
-  },
-  "interactionRules": "OnTapAt 点击跳转+OnDragMove 拖动吸附（step 取整）+OnDragEnd 收尾一次；受控不落库；disabled 无交互区",
-  "demoCoverage": "4/15 official 非 debug（range/vertical/marks/multiple/reverse/tip-formatter/draggableTrack/editable/icon-slider/input-number 挂账；component-token F6；style-class C11）",
-  "fixtures": "4 slider 见 main.go slFixtures（单源，漂移守卫）",
-  "gaps": [
-   "tooltip DIFF-001",
-   "hover 过渡 DIFF-002",
-   "range DIFF-003",
-   "vertical DIFF-004",
-   "marks DIFF-005",
-   "reverse 系 DIFF-006",
-   "classNames 剩余面 DIFF-007",
-   "键盘 DIFF-008"
-  ]
- },
- "case": {
-  "structure": {
-   "sections": [
-    "说明",
-    "基本",
-    "事件",
-    "控制 ToolTip 的显示",
-    "禁用指定滑块",
-    "功能 API 表"
-   ],
-   "apiRows": 32,
-   "minElements": 4
-  },
-  "sections": [
-   {
-    "name": "说明",
-    "cases": [
-     {
-      "name": "G-01 存在",
-      "then": [
-       {
-        "kind": "exists",
-        "anchor": "sl",
-        "min": 4
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "基本",
-    "cases": [
-     {
-      "name": "SL-b1 token/defaults",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sl#0.handle_size",
-        "expect": 10,
-        "note": "controlHeightLG/4"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl#0.handle_size_hover",
-        "expect": 12,
-        "note": "controlHeightSM/2"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl#0.rail_size",
-        "expect": 4,
-        "note": "官方 Fixed"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl#0.dot_size",
-        "expect": 8,
-        "note": "官方 Fixed"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl#0.root_h",
-        "expect": 12
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl#0.handle_line_width",
-        "expect": 2,
-        "note": "lineWidth+1"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl#0.rail_bg",
-        "expect": "token:colorFillTertiary"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl#0.track_bg",
-        "expect": "token:colorPrimaryBorder"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl#0.handle_color",
-        "expect": "token:colorPrimaryBorder"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl#0.handle_x",
-        "expect": 93,
-        "note": "default 30 → 30%*(320-10)=93（handle 中心对位 [0, w-handle]）"
-       }
-      ]
-     },
-     {
-      "name": "B-sl1 点击跳转吸附",
-      "mode": "real-window",
-      "theme": "default",
-      "given": {
-       "scrollTo": "sl#0"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "sl#0",
-         "frac": [
-          0.5,
-          0.5
-         ]
+  ],
+  "semanticDom": [
+    "root",
+    "rail",
+    "track",
+    "handle"
+  ],
+  "selectors": [
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
         }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sl#0.value",
-        "expect": 50,
-        "note": "锚中心 x=160 → usable (160-5)/310=50% → value 50（step 1；range 0..100）"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl.change_count",
-        "expect": 1
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl.after_count",
-        "expect": 1,
-        "note": "官方 onChangeComplete 与 mouseup 同步——tap 的 mouseup 收尾一次（=OnDragEnd）"
-       }
       ]
-     },
-     {
-      "name": "B-sl2 拖动吸附+收尾",
-      "mode": "real-window",
-      "theme": "default",
-      "when": [
-       {
-        "drag": {
-         "from": {
-          "anchor": "sl#0",
-          "frac": [
-           0.3,
-           0.5
-          ]
-         },
-         "to": {
-          "anchor": "sl#0",
-          "frac": [
-           0.6,
-           0.5
-          ]
-         }
+    },
+    {
+      "selector": ".ant-slider",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
         }
-       }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-dot",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-dot-active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-handle",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-handle-disabled::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": []
+    },
+    {
+      "selector": ".ant-slider .ant-slider-handle-dragging-delete",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-handle::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-handle::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-handle:active:not(.ant-slider-handle-disabled)::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-handle:active:not(.ant-slider-handle-disabled)::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-handle:focus:not(.ant-slider-handle-disabled)::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-handle:focus:not(.ant-slider-handle-disabled)::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-handle:hover:not(.ant-slider-handle-disabled)::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-handle:hover:not(.ant-slider-handle-disabled)::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-mark",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-mark-text",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-mark-text-active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-rail",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-step",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-track",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-track,.ant-slider-tracks",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider .ant-slider-track-draggable",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider-dot",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider-handle",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider-horizontal",
+      "file": "index.ts",
+      "line": 2,
+      "css": []
+    },
+    {
+      "selector": ".ant-slider-horizontal.ant-slider-with-marks",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider-lock .ant-slider-handle::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider-lock .ant-slider-handle::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider-rail",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider-tooltip .ant-slider-tooltip-container",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider-track,.ant-slider-tracks",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider-track-draggable",
+      "file": "index.ts",
+      "line": 2,
+      "css": []
+    },
+    {
+      "selector": ".ant-slider-vertical",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider.ant-slider-disabled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider.ant-slider-disabled \n          .ant-slider-dot\n        ",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider.ant-slider-disabled \n          .ant-slider-mark-text,\n          .ant-slider-dot\n        ",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider.ant-slider-disabled .ant-slider-handle::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": []
+    },
+    {
+      "selector": ".ant-slider.ant-slider-disabled .ant-slider-rail",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider.ant-slider-disabled .ant-slider-track",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider:hover .ant-slider-dot",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider:hover .ant-slider-dot-active",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider:hover .ant-slider-handle:not(.ant-slider-handle-disabled)::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider:hover .ant-slider-rail",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider:hover .ant-slider-track",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider-mark",
+      "file": "index.ts",
+      "line": 3,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-slider-step",
+      "file": "index.ts",
+      "line": 3,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "controlSize",
+      "type": "number",
+      "desc": "Height of slider",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "railSize",
+      "type": "number",
+      "desc": "Height of rail",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleSize",
+      "type": "number",
+      "desc": "Size of handle",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleSizeHover",
+      "type": "number",
+      "desc": "Size of handle when hover",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleLineWidth",
+      "type": "number | string",
+      "desc": "Border width of handle",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleLineWidthHover",
+      "type": "number | string",
+      "desc": "Border width of handle when hover",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotSize",
+      "type": "number",
+      "desc": "Size of dot",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "railBg",
+      "type": "string",
+      "desc": "Background color of rail",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "railHoverBg",
+      "type": "string",
+      "desc": "Background color of rail when hover",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "trackBg",
+      "type": "string",
+      "desc": "Background color of track",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "trackHoverBg",
+      "type": "string",
+      "desc": "Background color of track when hover",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleColor",
+      "type": "string",
+      "desc": "Color of handle",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleActiveColor",
+      "type": "string",
+      "desc": "Border color of handle when active",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleActiveOutlineColor",
+      "type": "string",
+      "desc": "Outline color of handle when active",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "handleColorDisabled",
+      "type": "string",
+      "desc": "Color of handle when disabled",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotBorderColor",
+      "type": "string",
+      "desc": "Border color of dot",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotActiveBorderColor",
+      "type": "string",
+      "desc": "Border color of dot when active",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "trackBgDisabled",
+      "type": "string",
+      "desc": "Background color of track when disabled",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "marginFull",
+      "type": "number | string",
+      "desc": "",
+      "src": "SliderToken"
+    },
+    {
+      "name": "marginPart",
+      "type": "number | string",
+      "desc": "",
+      "src": "SliderToken"
+    },
+    {
+      "name": "marginPartWithMark",
+      "type": "number | string",
+      "desc": "",
+      "src": "SliderToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "controlSize",
+      "value": "controlHeightLG/4=10"
+    },
+    {
+      "key": "handleSizeHover",
+      "value": "controlHeightSM/2=12"
+    },
+    {
+      "key": "railSize",
+      "value": "4（Fixed）"
+    },
+    {
+      "key": "dotSize",
+      "value": "8（Fixed）"
+    },
+    {
+      "key": "handleLineWidth",
+      "value": "lineWidth+1=2（hover+1.5=2.5）"
+    },
+    {
+      "key": "railBg",
+      "value": "colorFillTertiary"
+    },
+    {
+      "key": "trackBg",
+      "value": "colorPrimaryBorder"
+    },
+    {
+      "key": "marginPart",
+      "value": "(controlHeight-controlSize)/2=11"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/SliderTooltip.test.tsx",
+      "title": "calls forceAlign when mergedOpen is true and value changes",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/SliderTooltip.test.tsx",
+      "title": "does not call forceAlign when mergedOpen is false and value changes",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should show tooltip when hovering slider handler",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should show correct placement tooltip when set tooltipPlacement",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support autoAdjustOverflow",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "when tooltip.open is true, tooltip should show always, or should never show",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "when step is null, thumb can only be slid to the specific mark",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "when step is not null, thumb can be slid to the multiples of step",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "when step is undefined, thumb can be slid to the multiples of step",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should render in RTL direction",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should keepAlign by calling forceAlign",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "tipFormatter should not crash with undefined value",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "step should not crash with undefined value",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should apply custom styles to Slider",
+      "expects": 10,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "vertical=true orientation=horizontal, result orientation=horizontal",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "orientation=vertical vertical=undefined, result orientation=vertical",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support classNames and styles as functions",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should follow root style priority",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "Correct show the tooltip",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "range show the tooltip",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/tooltip.test.tsx",
+      "title": "tooltip should not display when formatter is null or open is false",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "single value",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "range value",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "step can be null value",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "slider",
+      "assert": "slider role；disabled 无交互面"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "tooltip 值提示浮层",
+      "official": "rc-tooltip 常显/拖动显",
+      "kit": "挂账（F4 浮层整面）",
+      "why": "依赖 F4"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "hover handle 放大过渡动效",
+      "official": "handleSize 10→12 过渡 motionDurationMid",
+      "kit": "静态 hover 面（12px+2.5 边）已实现；过渡动效挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "range 双值滑块",
+      "official": "range 两 handle+双 track",
+      "kit": "挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "vertical/orientation 纵向",
+      "official": "纵排滑轨",
+      "kit": "挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "marks 刻度标签",
+      "official": "marks 值标签+included 分段",
+      "kit": "挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "reverse/draggableTrack/editable",
+      "official": "反向/整轨拖动/编辑",
+      "kit": "挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "classNames/styles 剩余面",
+      "official": "root/rail/track/handle/dots/track 任意覆盖",
+      "kit": "类型化最小面（TrackColor/HandleColor）；剩余挂账",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-008",
+      "item": "keyboard/autoFocus",
+      "official": "方向键步进/自动聚焦",
+      "kit": "挂账（同 Switch DIFF-008 口径）",
+      "why": "能力增量"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "value×step×dots×disabled×theme(4)",
+    "geometry": {
+      "handle": "controlHeightLG/4=10（hover controlHeightSM/2=12）",
+      "rail": "4px Fixed root 12px",
+      "dot": "8px Fixed",
+      "marginPart": "(controlHeight-controlSize)/2=11"
+    },
+    "interactionRules": "OnTapAt 点击跳转+OnDragMove 拖动吸附（step 取整）+OnDragEnd 收尾一次；受控不落库；disabled 无交互区",
+    "demoCoverage": "4/15 official 非 debug（range/vertical/marks/multiple/reverse/tip-formatter/draggableTrack/editable/icon-slider/input-number 挂账；component-token F6；style-class C11）",
+    "fixtures": "4 slider 见 main.go slFixtures（单源，漂移守卫）",
+    "gaps": [
+      "tooltip DIFF-001",
+      "hover 过渡 DIFF-002",
+      "range DIFF-003",
+      "vertical DIFF-004",
+      "marks DIFF-005",
+      "reverse 系 DIFF-006",
+      "classNames 剩余面 DIFF-007",
+      "键盘 DIFF-008"
+    ]
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "事件",
+        "控制 ToolTip 的显示",
+        "禁用指定滑块",
+        "功能 API 表"
       ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sl#0.value",
-        "expect": 60,
-        "note": "拖到 x=192 → usable (192-5)/310≈60% → value 60（step 1）"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl.after_count",
-        "expect": 2,
-        "note": "累计：B-sl1 tap 的 mouseup 1 次 + 本次拖动鼠标松开收尾 1 次 = 2（官方 onChangeComplete 语义，按鼠标松开计一次）"
-       }
-      ]
-     },
-     {
-      "name": "G-12 静止零逐帧差",
-      "mode": "real-window",
-      "when": [
-       {
-        "waitFor": "frames:30"
-       }
-      ],
-      "then": [
-       {
-        "kind": "colorDelta",
-        "anchor": "sl#3",
-        "max_delta": 0
-       }
-      ]
-     },
-     {
-      "name": "G-13 滚轮往返",
-      "mode": "real-window",
-      "then": [
-       {
-        "template": "scroll-roundtrip"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "事件",
-    "cases": [
-     {
-      "name": "SL-e1 step 吸附",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sl#1.step",
-        "expect": 10
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl#1.default_value",
-        "expect": 30
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "控制 ToolTip 的显示",
-    "cases": [
-     {
-      "name": "SL-t1 tooltip 挂账面",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sl#2.step",
-        "expect": 1
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl#2.default_value",
-        "expect": 30,
-        "note": "tooltip 浮层挂账 DIFF-001"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "禁用指定滑块",
-    "cases": [
-     {
-      "name": "SL-d1 失效面",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sl#3.disabled",
-        "expect": true
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sl#3.handle_disabled",
-        "expect": "rgba(191,191,191,1)",
-        "note": "colorTextDisabled(rgba(0,0,0,.25)) onBackground container → 0.75 实测钉值 rgba(191,191,191,1)"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "功能 API 表",
-    "cases": [
-     {
-      "name": "API 表滚动可达（真窗）",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "api-table"
+      "apiRows": 32,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "sl",
+                "min": 4
+              }
+            ]
+          }
+        ]
       },
-      "then": [
-       {
-        "kind": "geometry",
-        "anchor": "api-table",
-        "in_view": true
-       }
-      ]
-     }
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "sl#0"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "sl#0",
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "sl#0",
+                "color": "#ffffff",
+                "tolerance": 2,
+                "min_ratio": 0.0021,
+                "note": "绝对像素守卫：colorTextLightSolid 墨迹占比≥0.0021（实测 0.0042）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "sl#0"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "sl#0",
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "sl#0",
+                "color": "#ffffff",
+                "tolerance": 2,
+                "min_ratio": 0.0013,
+                "note": "绝对像素守卫：colorTextLightSolid 墨迹占比≥0.0013（实测 0.0026）"
+              }
+            ]
+          },
+          {
+            "name": "SL-b1 token/defaults",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.handle_size",
+                "expect": 10,
+                "note": "controlHeightLG/4"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.handle_size_hover",
+                "expect": 12,
+                "note": "controlHeightSM/2"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.rail_size",
+                "expect": 4,
+                "note": "官方 Fixed"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.dot_size",
+                "expect": 8,
+                "note": "官方 Fixed"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.root_h",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.handle_line_width",
+                "expect": 2,
+                "note": "lineWidth+1"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.rail_bg",
+                "expect": "token:colorFillTertiary"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.track_bg",
+                "expect": "token:colorPrimaryBorder"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.handle_color",
+                "expect": "token:colorPrimaryBorder"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.handle_x",
+                "expect": 93,
+                "note": "default 30 → 30%*(320-10)=93（handle 中心对位 [0, w-handle]）"
+              }
+            ]
+          },
+          {
+            "name": "B-sl1 点击跳转吸附",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sl#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sl#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.value",
+                "expect": 50,
+                "note": "锚中心 x=160 → usable (160-5)/310=50% → value 50（step 1；range 0..100）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl.change_count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl.after_count",
+                "expect": 1,
+                "note": "官方 onChangeComplete 与 mouseup 同步——tap 的 mouseup 收尾一次（=OnDragEnd）"
+              }
+            ]
+          },
+          {
+            "name": "B-sl2 拖动吸附+收尾",
+            "mode": "real-window",
+            "theme": "default",
+            "when": [
+              {
+                "drag": {
+                  "from": {
+                    "anchor": "sl#0",
+                    "frac": [
+                      0.3,
+                      0.5
+                    ]
+                  },
+                  "to": {
+                    "anchor": "sl#0",
+                    "frac": [
+                      0.6,
+                      0.5
+                    ]
+                  }
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.value",
+                "expect": 60,
+                "note": "拖到 x=192 → usable (192-5)/310≈60% → value 60（step 1）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl.after_count",
+                "expect": 2,
+                "note": "累计：B-sl1 tap 的 mouseup 1 次 + 本次拖动鼠标松开收尾 1 次 = 2（官方 onChangeComplete 语义，按鼠标松开计一次）"
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "sl#3",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "事件",
+        "cases": [
+          {
+            "name": "SL-e1 step 吸附",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#1.step",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#1.default_value",
+                "expect": 30
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "控制 ToolTip 的显示",
+        "cases": [
+          {
+            "name": "SL-t1 tooltip 挂账面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#2.step",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#2.default_value",
+                "expect": 30,
+                "note": "tooltip 浮层挂账 DIFF-001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用指定滑块",
+        "cases": [
+          {
+            "name": "SL-d1 失效面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#3.disabled",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#3.handle_disabled",
+                "expect": "rgba(191,191,191,1)",
+                "note": "colorTextDisabled(rgba(0,0,0,.25)) onBackground container → 0.75 实测钉值 rgba(191,191,191,1)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
     ]
-   }
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "component-token F6",
+      "style-class/_semantic 不入窗",
+      "tooltip DIFF-001",
+      "range/vertical/marks/reverse 系挂账",
+      "G-06 装饰不进 Tab",
+      "G-16 resize 独立轮"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/slider_props.go",
+      "ui/kit/slider_theme.go",
+      "ui/kit/slider_render.go",
+      "ui/kit/slider_state.go"
+    ],
+    "window": "slider",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/slider/testdata/spec_golden/slider_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件）"
+  },
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx"
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx"
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx"
+    },
+    {
+      "id": "disabled-handle",
+      "file": "demo/disabled-handle.tsx"
+    },
+    {
+      "id": "draggableTrack",
+      "file": "demo/draggableTrack.tsx"
+    },
+    {
+      "id": "editable",
+      "file": "demo/editable.tsx"
+    },
+    {
+      "id": "event",
+      "file": "demo/event.tsx"
+    },
+    {
+      "id": "icon-slider",
+      "file": "demo/icon-slider.tsx"
+    },
+    {
+      "id": "input-number",
+      "file": "demo/input-number.tsx"
+    },
+    {
+      "id": "mark",
+      "file": "demo/mark.tsx"
+    },
+    {
+      "id": "multiple",
+      "file": "demo/multiple.tsx"
+    },
+    {
+      "id": "reverse",
+      "file": "demo/reverse.tsx"
+    },
+    {
+      "id": "show-tooltip",
+      "file": "demo/show-tooltip.tsx"
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx"
+    },
+    {
+      "id": "tip-formatter",
+      "file": "demo/tip-formatter.tsx"
+    },
+    {
+      "id": "vertical",
+      "file": "demo/vertical.tsx"
+    }
   ]
- },
- "notes": {
-  "p1": [],
-  "skip": [
-   "component-token F6",
-   "style-class/_semantic 不入窗",
-   "tooltip DIFF-001",
-   "range/vertical/marks/reverse 系挂账",
-   "G-06 装饰不进 Tab",
-   "G-16 resize 独立轮"
-  ]
- },
- "implementation": {
-  "depends": [],
-  "kitFiles": [
-   "ui/kit/slider_props.go",
-   "ui/kit/slider_theme.go",
-   "ui/kit/slider_render.go",
-   "ui/kit/slider_state.go"
-  ],
-  "window": "slider",
-  "state": "spec"
- },
- "golden": {
-  "backend": [
-   "native",
-   "gl"
-  ],
-  "tolerance": 0,
-  "baseline": "examples/kit/slider/testdata/spec_golden/slider_frame.json",
-  "fingerprints": [
-   "layout:sec-*",
-   "colorgrid:page",
-   "inkrows:text"
-  ],
-  "description": "数值指纹基线（四主题分文件）"
- },
- "demos": [
-  {
-   "id": "_semantic",
-   "file": "demo/_semantic.tsx"
-  },
-  {
-   "id": "basic",
-   "file": "demo/basic.tsx"
-  },
-  {
-   "id": "component-token",
-   "file": "demo/component-token.tsx"
-  },
-  {
-   "id": "disabled-handle",
-   "file": "demo/disabled-handle.tsx"
-  },
-  {
-   "id": "draggableTrack",
-   "file": "demo/draggableTrack.tsx"
-  },
-  {
-   "id": "editable",
-   "file": "demo/editable.tsx"
-  },
-  {
-   "id": "event",
-   "file": "demo/event.tsx"
-  },
-  {
-   "id": "icon-slider",
-   "file": "demo/icon-slider.tsx"
-  },
-  {
-   "id": "input-number",
-   "file": "demo/input-number.tsx"
-  },
-  {
-   "id": "mark",
-   "file": "demo/mark.tsx"
-  },
-  {
-   "id": "multiple",
-   "file": "demo/multiple.tsx"
-  },
-  {
-   "id": "reverse",
-   "file": "demo/reverse.tsx"
-  },
-  {
-   "id": "show-tooltip",
-   "file": "demo/show-tooltip.tsx"
-  },
-  {
-   "id": "style-class",
-   "file": "demo/style-class.tsx"
-  },
-  {
-   "id": "tip-formatter",
-   "file": "demo/tip-formatter.tsx"
-  },
-  {
-   "id": "vertical",
-   "file": "demo/vertical.tsx"
-  }
- ]
 }

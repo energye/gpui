@@ -1,1639 +1,1699 @@
 {
- "specVersion": 2,
- "component": "checkbox",
- "behaviorPrefix": "CB",
- "antd": {
-  "version": "6.5.1",
-  "sources": {
-   "api": "components/checkbox/index.zh-CN.md#api（Checkbox/CheckboxGroup 两表）",
-   "style": "components/checkbox/style/index.ts",
-   "demos": [
-    "_semantic",
-    "basic",
-    "check-all",
-    "controller",
-    "custom-line-width",
-    "debug-disable-popover",
-    "debug-group-width",
-    "debug-line",
-    "disabled",
-    "group",
-    "layout",
-    "style-class"
-   ],
-   "semantic": "官方 semantic root/icon/label 三节点",
-   "tests": "components/checkbox/__tests__"
-  }
- },
- "api": [
-  {
-   "name": "checked",
-   "type": "boolean",
-   "default": "false",
-   "table": "Checkbox",
-   "parent": "",
-   "desc": "指定当前是否选中",
-   "kit": "CheckboxProps.Checked/CheckedSet"
-  },
-  {
-   "name": "classNames",
-   "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
-   "default": "-",
-   "table": "Checkbox",
-   "parent": "",
-   "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
-   "kit": "diff:DIFF-005"
-  },
-  {
-   "name": "defaultChecked",
-   "type": "boolean",
-   "default": "false",
-   "table": "Checkbox",
-   "parent": "",
-   "desc": "初始是否选中",
-   "kit": "CheckboxProps.DefaultChecked"
-  },
-  {
-   "name": "disabled",
-   "type": "boolean",
-   "default": "false",
-   "table": "Checkbox",
-   "parent": "",
-   "desc": "失效状态",
-   "kit": "CheckboxProps.Disabled"
-  },
-  {
-   "name": "indeterminate",
-   "type": "boolean",
-   "default": "false",
-   "table": "Checkbox",
-   "parent": "",
-   "desc": "设置 indeterminate 状态，只负责样式控制",
-   "kit": "CheckboxProps.Indeterminate"
-  },
-  {
-   "name": "onChange",
-   "type": "(e: CheckboxChangeEvent) => void",
-   "default": "-",
-   "table": "Checkbox",
-   "parent": "",
-   "desc": "变化时的回调函数",
-   "kit": "CheckboxProps.OnChange"
-  },
-  {
-   "name": "onBlur",
-   "type": "function()",
-   "default": "-",
-   "table": "Checkbox",
-   "parent": "",
-   "desc": "失去焦点时的回调",
-   "kit": "diff:DIFF-007"
-  },
-  {
-   "name": "onFocus",
-   "type": "function()",
-   "default": "-",
-   "table": "Checkbox",
-   "parent": "",
-   "desc": "获得焦点时的回调",
-   "kit": "diff:DIFF-007"
-  },
-  {
-   "name": "styles",
-   "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
-   "default": "-",
-   "table": "Checkbox",
-   "parent": "",
-   "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
-   "kit": "CheckboxStyles.BoxBg"
-  },
-  {
-   "name": "defaultValue",
-   "type": "(string | number)\\[]",
-   "default": "\\[]",
-   "table": "Checkbox.Group",
-   "parent": "",
-   "desc": "默认选中的选项",
-   "kit": "CheckboxGroupProps.DefaultCheckedValues"
-  },
-  {
-   "name": "disabled",
-   "type": "boolean",
-   "default": "false",
-   "table": "Checkbox.Group",
-   "parent": "",
-   "desc": "整组失效",
-   "kit": "CheckboxGroupProps.Disabled"
-  },
-  {
-   "name": "name",
-   "type": "string",
-   "default": "-",
-   "table": "Checkbox.Group",
-   "parent": "",
-   "desc": "CheckboxGroup 下所有 `input[type=\"checkbox\"]` 的 `name` 属性",
-   "kit": "diff:DIFF-008"
-  },
-  {
-   "name": "options",
-   "type": "string\\[] | number\\[] | Option\\[]",
-   "default": "\\[]",
-   "table": "Checkbox.Group",
-   "parent": "",
-   "desc": "指定可选项",
-   "kit": "CheckboxGroupProps.Options"
-  },
-  {
-   "name": "value",
-   "type": "(string | number | boolean)\\[]",
-   "default": "\\[]",
-   "table": "Checkbox.Group",
-   "parent": "",
-   "desc": "指定选中的选项",
-   "kit": "CheckboxGroupProps.Value/ValueSet"
-  },
-  {
-   "name": "title",
-   "type": "`string`",
-   "default": "-",
-   "table": "Checkbox.Group",
-   "parent": "",
-   "desc": "选项的 title",
-   "kit": "diff:DIFF-005"
-  },
-  {
-   "name": "className",
-   "type": "`string`",
-   "default": "-",
-   "table": "Checkbox.Group",
-   "parent": "",
-   "desc": "选项的类名",
-   "kit": "diff:DIFF-005"
-  },
-  {
-   "name": "style",
-   "type": "`React.CSSProperties`",
-   "default": "-",
-   "table": "Checkbox.Group",
-   "parent": "",
-   "desc": "选项的样式",
-   "kit": "diff:DIFF-005"
-  },
-  {
-   "name": "onChange",
-   "type": "(checkedValue: T[]) => void",
-   "default": "-",
-   "table": "Checkbox.Group",
-   "parent": "",
-   "desc": "变化时的回调函数",
-   "kit": "CheckboxGroupProps.OnChange"
-  },
-  {
-   "name": "blur",
-   "type": "function()",
-   "default": "-",
-   "table": "ref",
-   "parent": "",
-   "desc": "移除焦点（ref 方法表）",
-   "kit": "diff:DIFF-007"
-  },
-  {
-   "name": "focus",
-   "type": "function()",
-   "default": "-",
-   "table": "ref",
-   "parent": "",
-   "desc": "获取焦点（ref 方法表）",
-   "kit": "diff:DIFF-007"
-  },
-  {
-   "name": "nativeElement",
-   "type": "HTMLInputElement",
-   "default": "-",
-   "table": "ref",
-   "parent": "",
-   "desc": "返回 DOM 节点（web 专属面）",
-   "kit": "absent"
-  }
- ],
- "semanticDom": [
-  "root",
-  "icon",
-  "label"
- ],
- "selectors": [
-  {
-   "selector": ".ant-checkbox",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox + span",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox .ant-checkbox-input",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-checked",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-checked hoverMediaQuery:not(.ant-checkbox-disabled):hover",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-checked:after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-disabled + span",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-disabled, .ant-checkbox-input",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-disabled.ant-checkbox-indeterminate::after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-disabled:after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-group",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-group > ${token.antCls}-row",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-indeterminate",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-indeterminate hoverMediaQuery:not(.ant-checkbox-disabled):hover",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-indeterminate:after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-wrapper",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-wrapper + .ant-checkbox-wrapper",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-wrapper-disabled",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-wrapper:after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox:after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": "hoverMediaQuery \n          .ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled),\n          .ant-checkbox:not(.ant-checkbox-disabled)\n        :hover .ant-checkbox",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": "hoverMediaQuery .ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled):hover .ant-checkbox-checked:not(.ant-checkbox-disabled)",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-checkbox-disabled",
-   "file": "index.ts",
-   "line": 11,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  }
- ],
- "tokens": [
-  {
-   "name": "checkboxCls",
-   "type": "string",
-   "desc": "Checkbox class name",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "checkboxSize",
-   "type": "number",
-   "desc": "Size of Checkbox",
-   "src": "ComponentToken"
-  }
- ],
- "tokenDefaults": [
-  {
-   "key": "checkboxSize",
-   "value": "controlInteractiveSize=controlHeight/2=16"
-  },
-  {
-   "key": "radius",
-   "value": "borderRadiusSM=4"
-  },
-  {
-   "key": "indeterminate",
-   "value": "fontSizeLG/2=8"
-  },
-  {
-   "key": "labelPad",
-   "value": "paddingXS=8"
-  },
-  {
-   "key": "groupGap",
-   "value": "marginXS=8"
-  }
- ],
- "unitless": [],
- "styleFns": [],
- "tests": [
-  {
-   "file": "__tests__/checkbox.test.tsx",
-   "title": "responses hover events",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/checkbox.test.tsx",
-   "title": "warning if set `value`",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/checkbox.test.tsx",
-   "title": "onFocus / onBlur",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/checkbox.test.tsx",
-   "title": "should reflect indeterminate state correctly",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/checkbox.test.tsx",
-   "title": "event bubble should not trigger twice",
-   "expects": 6,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should work basically",
-   "expects": 4,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "does not trigger onChange callback of both Checkbox and CheckboxGroup when CheckboxGroup is disabled",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "does not prevent onChange callback from Checkbox when CheckboxGroup is not disabled",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "all children should have a name property",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "passes prefixCls down to checkbox",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should be controlled by value",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should trigger onChange in sub Checkbox",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "onChange should filter removed value",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "checkbox should register value again after value changed",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "onChange should keep the order of the original values",
-   "expects": 4,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should work when checkbox is wrapped by other components",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "skipGroup",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "Table rowSelection",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should get div ref",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should support number option",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should store latest checkbox value if changed",
-   "expects": 3,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "options support id",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should set default role",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should set passed role",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should support custom styles",
-   "expects": 6,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should support function-based classNames and styles",
-   "expects": 6,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should get correct checked prop when defaultChecked is true",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should follow root style priority",
-   "expects": 0,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/type.test.tsx",
-   "title": "Checkbox",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/type.test.tsx",
-   "title": "Checkbox.Group",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/type.test.tsx",
-   "title": "Checkbox.Group defaultValue",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  }
- ],
- "a11y": [
-  {
-   "item": "checkbox",
-   "assert": "checkbox role 可切换；disabled/Group 失效无交互面"
-  }
- ],
- "differences": [
-  {
-   "id": "DIFF-001",
-   "item": "wave 点击动效",
-   "official": "Wave 包装点击涟漪",
-   "kit": "挂账（同 Switch DIFF-001）",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-002",
-   "item": "children ReactNode 组合 face",
-   "official": "任意 ReactNode（图标/链接组合）",
-   "kit": "Label 文本等价；组合 face 挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-003",
-   "item": "键盘空格切换",
-   "official": "input 元素空格切换",
-   "kit": "挂账（同 Switch DIFF-008 口径）",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-004",
-   "item": "autoFocus",
-   "official": "挂载后自动聚焦",
-   "kit": "挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-005",
-   "item": "classNames/styles 剩余面+className/style/title 行",
-   "official": "root/icon/label 三节点任意覆盖",
-   "kit": "类型化最小面（BoxBg/BoxBorderColor/LabelColor）；剩余挂账",
-   "why": "C11"
-  },
-  {
-   "id": "DIFF-006",
-   "item": "RTL direction",
-   "official": "-rtl 镜像",
-   "kit": "挂账",
-   "why": "方向系统"
-  },
-  {
-   "id": "DIFF-007",
-   "item": "onBlur/onFocus/blur()/focus()/nativeElement/名称（ref 焦点与 DOM 面）",
-   "official": "焦点回调",
-   "kit": "挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-008",
-   "item": "Group name",
-   "official": "原生 name 表单提交面",
-   "kit": "挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-009",
-   "item": "勾笔 ::after 旋转 L 形绘面",
-   "official": "border L rotate(45deg)（w=5/14s h=8/14s）",
-   "kit": "视觉等价折线两段（比例锚定 ::after 几何；transform 面挂账）",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-010",
-   "item": "Group children 内嵌 Grid span 布局面",
-   "official": "Row/Col span 网格",
-   "kit": "基础 Row 等价摆位；span 面挂账",
-   "why": "能力增量"
-  }
- ],
- "benchmark": {
-  "stateMatrix": "checked×indeterminate×disabled×group×theme(4)",
-  "geometry": {
-   "box": "controlInteractiveSize=controlHeight/2=16 radius borderRadiusSM=4",
-   "check": "::after w=5/14s h=8/14s lineWidthBold=2 白",
-   "indeterminate": "fontSizeLG/2=8 方块",
-   "label": "两侧 paddingXS=8 行盒骑线",
-   "group": "列距 marginXS=8 inline-flex wrap"
-  },
-  "interactionRules": "点击翻转（非受控落库+回调；受控只回调）；Group toggleOption 增删值列表；disabled 无交互区",
-  "demoCoverage": "6/12 official 非 debug（custom-line-width/debug×3 debug 不入窗；style-class C11；_semantic 工具）",
-  "fixtures": "11 checkbox 见 main.go cbFixtures（单源，漂移守卫）",
-  "gaps": [
-   "wave DIFF-001",
-   "children 组合 DIFF-002",
-   "键盘 DIFF-003",
-   "autoFocus DIFF-004",
-   "classNames 剩余面 DIFF-005",
-   "RTL DIFF-006",
-   "onFocus/onBlur DIFF-007",
-   "Group name DIFF-008",
-   "::after 绘面 DIFF-009",
-   "Grid span DIFF-010"
-  ]
- },
- "case": {
-  "structure": {
-   "sections": [
-    "说明",
-    "基本用法",
-    "全选",
-    "受控的 Checkbox",
-    "不可用",
-    "Checkbox 组",
-    "布局",
-    "功能 API 表"
-   ],
-   "apiRows": 22,
-   "minElements": 11
-  },
-  "sections": [
-   {
-    "name": "说明",
-    "cases": [
-     {
-      "name": "G-01 存在",
-      "then": [
-       {
-        "kind": "exists",
-        "anchor": "cb",
-        "min": 11
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "基本用法",
-    "cases": [
-     {
-      "name": "CB-b1 token/defaults",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.box_size",
-        "expect": 16,
-        "note": "controlInteractiveSize=controlHeight/2"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.radius",
-        "expect": 4,
-        "note": "borderRadiusSM"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.line_width",
-        "expect": 1
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.line_width_bold",
-        "expect": 2,
-        "note": "lineWidthBold"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.indeterminate_size",
-        "expect": 8,
-        "note": "fontSizeLG/2"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.label_pad",
-        "expect": 8,
-        "note": "paddingXS"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.box_bg",
-        "expect": "token:colorBgContainer"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.box_border",
-        "expect": "token:colorBorder"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.check_color",
-        "expect": "token:colorWhite"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.label_color",
-        "expect": "token:colorText"
-       }
-      ]
-     },
-     {
-      "name": "B-cb1 非受控翻转",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "cb#0"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "cb#0",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
+  "specVersion": 2,
+  "component": "checkbox",
+  "behaviorPrefix": "CB",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/checkbox/index.zh-CN.md#api（Checkbox/CheckboxGroup 两表）",
+      "style": "components/checkbox/style/index.ts",
+      "demos": [
+        "_semantic",
+        "basic",
+        "check-all",
+        "controller",
+        "custom-line-width",
+        "debug-disable-popover",
+        "debug-group-width",
+        "debug-line",
+        "disabled",
+        "group",
+        "layout",
+        "style-class"
       ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.checked",
-        "expect": true
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb.tap_count",
-        "expect": 1
-       }
-      ]
-     },
-     {
-      "name": "G-12 静止零逐帧差",
-      "mode": "real-window",
-      "when": [
-       {
-        "waitFor": "frames:30"
-       }
-      ],
-      "then": [
-       {
-        "kind": "colorDelta",
-        "anchor": "cb#6",
-        "max_delta": 0
-       }
-      ]
-     },
-     {
-      "name": "G-13 滚轮往返",
-      "mode": "real-window",
-      "then": [
-       {
-        "template": "scroll-roundtrip"
-       }
-      ]
-     },
-     {
-      "name": "CB-b2 compact 几何阶梯",
-      "theme": "compact",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.box_size",
-        "expect": 14,
-        "note": "compact controlHeight/2"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.indeterminate_size",
-        "expect": 7
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.label_pad",
-        "expect": 4,
-        "note": "compact paddingXS"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.group_gap",
-        "expect": 4,
-        "note": "compact marginXS"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.box_border",
-        "expect": "token:colorBorder"
-       }
-      ]
-     },
-     {
-      "name": "CB-b3 dark token",
-      "theme": "dark",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.box_size",
-        "expect": 16,
-        "note": "dark 同 default 几何"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.box_bg",
-        "expect": "token:colorBgContainer"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.box_border",
-        "expect": "token:colorBorder"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.label_color",
-        "expect": "token:colorText"
-       }
-      ]
-     },
-     {
-      "name": "CB-b4 dark-compact 阶梯",
-      "theme": "dark-compact",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.box_size",
-        "expect": 14
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.indeterminate_size",
-        "expect": 7
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.label_pad",
-        "expect": 4
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#0.group_gap",
-        "expect": 4
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "全选",
-    "cases": [
-     {
-      "name": "CB-a1 半选初值",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:cb#1.indeterminate",
-        "expect": true,
-        "note": "checkedList=[Apple,Orange] 三选项半选"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#1.checked",
-        "expect": false
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb.all_vals",
-        "expect": "Apple,Orange"
-       }
-      ]
-     },
-     {
-      "name": "B-cb2 全选联动",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "cb#1"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "cb#1",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:cb#1.checked",
-        "expect": true,
-        "note": "master 全选面"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb.all_vals",
-        "expect": "Apple,Pear,Orange",
-        "note": "group 值列表全选"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "受控的 Checkbox",
-    "cases": [
-     {
-      "name": "CB-c1 受控初值",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:cb#3.checked",
-        "expect": true
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#3.controlled",
-        "expect": true
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb.ctrl_label",
-        "expect": "Checked-Enabled"
-       }
-      ]
-     },
-     {
-      "name": "B-cb3 受控联动文案",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "cb#3"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "cb#3",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:cb.ctrl_label",
-        "expect": "Unchecked-Enabled",
-        "note": "onChange→宿主翻转→Rebuild 文案联动"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "不可用",
-    "cases": [
-     {
-      "name": "CB-d1 失效面",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:cb#4.disabled",
-        "expect": true
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#4.box_bg_disabled",
-        "expect": "token:colorBgContainerDisabled"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#5.indeterminate",
-        "expect": true,
-        "note": "半选失效方块 textDisabled"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#6.checked",
-        "expect": true
-       }
-      ]
-     },
-     {
-      "name": "B-cb4 失效不翻转",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "cb#4"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "cb#4",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:cb#4.checked",
-        "expect": false,
-        "note": "失效无交互区不翻转"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "Checkbox 组",
-    "cases": [
-     {
-      "name": "CB-g1 组面",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:cb#7.options",
-        "expect": 3
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#7.group_gap",
-        "expect": 8,
-        "note": "marginXS"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#8.options",
-        "expect": 3
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb#9.disabled",
-        "expect": true
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:cb.group7_vals",
-        "expect": "Apple"
-       }
-      ]
-     },
-     {
-      "name": "B-cb5 组值翻转",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "cb#7"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "cb#7opt1",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:cb.group7_vals",
-        "expect": "Apple,Pear",
-        "note": "toggleOption 增删值列表"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "布局",
-    "cases": [
-     {
-      "name": "CB-l1 行摆位",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:cb#10.options",
-        "expect": 5,
-        "note": "A-E 行摆位；Grid span 挂账 DIFF-010"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "功能 API 表",
-    "cases": [
-     {
-      "name": "API 表滚动可达（真窗）",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "api-table"
-      },
-      "then": [
-       {
-        "kind": "geometry",
-        "anchor": "api-table",
-        "in_view": true
-       }
-      ]
-     }
-    ]
-   }
-  ]
- },
- "notes": {
-  "p1": [],
-  "skip": [
-   "component-token F6",
-   "style-class/_semantic/debug/custom-line-width 不入窗",
-   "wave DIFF-001",
-   "children 组合 DIFF-002",
-   "G-06 装饰不进 Tab",
-   "G-16 resize 独立轮"
-  ]
- },
- "implementation": {
-  "depends": [],
-  "kitFiles": [
-   "ui/kit/checkbox_props.go",
-   "ui/kit/checkbox_theme.go",
-   "ui/kit/checkbox_render.go",
-   "ui/kit/checkbox_state.go"
+      "semantic": "官方 semantic root/icon/label 三节点",
+      "tests": "components/checkbox/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "checked",
+      "type": "boolean",
+      "default": "false",
+      "table": "Checkbox",
+      "parent": "",
+      "desc": "指定当前是否选中",
+      "kit": "CheckboxProps.Checked/CheckedSet"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Checkbox",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "defaultChecked",
+      "type": "boolean",
+      "default": "false",
+      "table": "Checkbox",
+      "parent": "",
+      "desc": "初始是否选中",
+      "kit": "CheckboxProps.DefaultChecked"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Checkbox",
+      "parent": "",
+      "desc": "失效状态",
+      "kit": "CheckboxProps.Disabled"
+    },
+    {
+      "name": "indeterminate",
+      "type": "boolean",
+      "default": "false",
+      "table": "Checkbox",
+      "parent": "",
+      "desc": "设置 indeterminate 状态，只负责样式控制",
+      "kit": "CheckboxProps.Indeterminate"
+    },
+    {
+      "name": "onChange",
+      "type": "(e: CheckboxChangeEvent) => void",
+      "default": "-",
+      "table": "Checkbox",
+      "parent": "",
+      "desc": "变化时的回调函数",
+      "kit": "CheckboxProps.OnChange"
+    },
+    {
+      "name": "onBlur",
+      "type": "function()",
+      "default": "-",
+      "table": "Checkbox",
+      "parent": "",
+      "desc": "失去焦点时的回调",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "onFocus",
+      "type": "function()",
+      "default": "-",
+      "table": "Checkbox",
+      "parent": "",
+      "desc": "获得焦点时的回调",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Checkbox",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "CheckboxStyles.BoxBg"
+    },
+    {
+      "name": "defaultValue",
+      "type": "(string | number)\\[]",
+      "default": "\\[]",
+      "table": "Checkbox.Group",
+      "parent": "",
+      "desc": "默认选中的选项",
+      "kit": "CheckboxGroupProps.DefaultCheckedValues"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Checkbox.Group",
+      "parent": "",
+      "desc": "整组失效",
+      "kit": "CheckboxGroupProps.Disabled"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "default": "-",
+      "table": "Checkbox.Group",
+      "parent": "",
+      "desc": "CheckboxGroup 下所有 `input[type=\"checkbox\"]` 的 `name` 属性",
+      "kit": "diff:DIFF-008"
+    },
+    {
+      "name": "options",
+      "type": "string\\[] | number\\[] | Option\\[]",
+      "default": "\\[]",
+      "table": "Checkbox.Group",
+      "parent": "",
+      "desc": "指定可选项",
+      "kit": "CheckboxGroupProps.Options"
+    },
+    {
+      "name": "value",
+      "type": "(string | number | boolean)\\[]",
+      "default": "\\[]",
+      "table": "Checkbox.Group",
+      "parent": "",
+      "desc": "指定选中的选项",
+      "kit": "CheckboxGroupProps.Value/ValueSet"
+    },
+    {
+      "name": "title",
+      "type": "`string`",
+      "default": "-",
+      "table": "Checkbox.Group",
+      "parent": "",
+      "desc": "选项的 title",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "className",
+      "type": "`string`",
+      "default": "-",
+      "table": "Checkbox.Group",
+      "parent": "",
+      "desc": "选项的类名",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "style",
+      "type": "`React.CSSProperties`",
+      "default": "-",
+      "table": "Checkbox.Group",
+      "parent": "",
+      "desc": "选项的样式",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "onChange",
+      "type": "(checkedValue: T[]) => void",
+      "default": "-",
+      "table": "Checkbox.Group",
+      "parent": "",
+      "desc": "变化时的回调函数",
+      "kit": "CheckboxGroupProps.OnChange"
+    },
+    {
+      "name": "blur",
+      "type": "function()",
+      "default": "-",
+      "table": "ref",
+      "parent": "",
+      "desc": "移除焦点（ref 方法表）",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "focus",
+      "type": "function()",
+      "default": "-",
+      "table": "ref",
+      "parent": "",
+      "desc": "获取焦点（ref 方法表）",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "nativeElement",
+      "type": "HTMLInputElement",
+      "default": "-",
+      "table": "ref",
+      "parent": "",
+      "desc": "返回 DOM 节点（web 专属面）",
+      "kit": "absent"
+    }
   ],
-  "window": "checkbox",
-  "state": "spec"
- },
- "golden": {
-  "backend": [
-   "native",
-   "gl"
+  "semanticDom": [
+    "root",
+    "icon",
+    "label"
   ],
-  "tolerance": 0,
-  "baseline": "examples/kit/checkbox/testdata/spec_golden/checkbox_frame.json",
-  "fingerprints": [
-   "layout:sec-*",
-   "colorgrid:page",
-   "inkrows:text"
+  "selectors": [
+    {
+      "selector": ".ant-checkbox",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox + span",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox .ant-checkbox-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-checked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-checked hoverMediaQuery:not(.ant-checkbox-disabled):hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-checked:after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-disabled + span",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-disabled, .ant-checkbox-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-disabled.ant-checkbox-indeterminate::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-disabled:after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-group",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-group > ${token.antCls}-row",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-indeterminate",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-indeterminate hoverMediaQuery:not(.ant-checkbox-disabled):hover",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-indeterminate:after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-wrapper",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-wrapper + .ant-checkbox-wrapper",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-wrapper-disabled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-wrapper:after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox:after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": "hoverMediaQuery \n          .ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled),\n          .ant-checkbox:not(.ant-checkbox-disabled)\n        :hover .ant-checkbox",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": "hoverMediaQuery .ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled):hover .ant-checkbox-checked:not(.ant-checkbox-disabled)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-checkbox-disabled",
+      "file": "index.ts",
+      "line": 11,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    }
   ],
-  "description": "数值指纹基线（四主题分文件）"
- },
- "demos": [
-  {
-   "id": "_semantic",
-   "file": "demo/_semantic.tsx"
+  "tokens": [
+    {
+      "name": "checkboxCls",
+      "type": "string",
+      "desc": "Checkbox class name",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "checkboxSize",
+      "type": "number",
+      "desc": "Size of Checkbox",
+      "src": "ComponentToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "checkboxSize",
+      "value": "controlInteractiveSize=controlHeight/2=16"
+    },
+    {
+      "key": "radius",
+      "value": "borderRadiusSM=4"
+    },
+    {
+      "key": "indeterminate",
+      "value": "fontSizeLG/2=8"
+    },
+    {
+      "key": "labelPad",
+      "value": "paddingXS=8"
+    },
+    {
+      "key": "groupGap",
+      "value": "marginXS=8"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/checkbox.test.tsx",
+      "title": "responses hover events",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/checkbox.test.tsx",
+      "title": "warning if set `value`",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/checkbox.test.tsx",
+      "title": "onFocus / onBlur",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/checkbox.test.tsx",
+      "title": "should reflect indeterminate state correctly",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/checkbox.test.tsx",
+      "title": "event bubble should not trigger twice",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should work basically",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "does not trigger onChange callback of both Checkbox and CheckboxGroup when CheckboxGroup is disabled",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "does not prevent onChange callback from Checkbox when CheckboxGroup is not disabled",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "all children should have a name property",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "passes prefixCls down to checkbox",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should be controlled by value",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should trigger onChange in sub Checkbox",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "onChange should filter removed value",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "checkbox should register value again after value changed",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "onChange should keep the order of the original values",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should work when checkbox is wrapped by other components",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "skipGroup",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "Table rowSelection",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should get div ref",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should support number option",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should store latest checkbox value if changed",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "options support id",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should set default role",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should set passed role",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support custom styles",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should support function-based classNames and styles",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should get correct checked prop when defaultChecked is true",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should follow root style priority",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "Checkbox",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "Checkbox.Group",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "Checkbox.Group defaultValue",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "checkbox",
+      "assert": "checkbox role 可切换；disabled/Group 失效无交互面"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "wave 点击动效",
+      "official": "Wave 包装点击涟漪",
+      "kit": "挂账（同 Switch DIFF-001）",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "children ReactNode 组合 face",
+      "official": "任意 ReactNode（图标/链接组合）",
+      "kit": "Label 文本等价；组合 face 挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "键盘空格切换",
+      "official": "input 元素空格切换",
+      "kit": "挂账（同 Switch DIFF-008 口径）",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "autoFocus",
+      "official": "挂载后自动聚焦",
+      "kit": "挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "classNames/styles 剩余面+className/style/title 行",
+      "official": "root/icon/label 三节点任意覆盖",
+      "kit": "类型化最小面（BoxBg/BoxBorderColor/LabelColor）；剩余挂账",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "RTL direction",
+      "official": "-rtl 镜像",
+      "kit": "挂账",
+      "why": "方向系统"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "onBlur/onFocus/blur()/focus()/nativeElement/名称（ref 焦点与 DOM 面）",
+      "official": "焦点回调",
+      "kit": "挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-008",
+      "item": "Group name",
+      "official": "原生 name 表单提交面",
+      "kit": "挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-009",
+      "item": "勾笔 ::after 旋转 L 形绘面",
+      "official": "border L rotate(45deg)（w=5/14s h=8/14s）",
+      "kit": "视觉等价折线两段（比例锚定 ::after 几何；transform 面挂账）",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-010",
+      "item": "Group children 内嵌 Grid span 布局面",
+      "official": "Row/Col span 网格",
+      "kit": "基础 Row 等价摆位；span 面挂账",
+      "why": "能力增量"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "checked×indeterminate×disabled×group×theme(4)",
+    "geometry": {
+      "box": "controlInteractiveSize=controlHeight/2=16 radius borderRadiusSM=4",
+      "check": "::after w=5/14s h=8/14s lineWidthBold=2 白",
+      "indeterminate": "fontSizeLG/2=8 方块",
+      "label": "两侧 paddingXS=8 行盒骑线",
+      "group": "列距 marginXS=8 inline-flex wrap"
+    },
+    "interactionRules": "点击翻转（非受控落库+回调；受控只回调）；Group toggleOption 增删值列表；disabled 无交互区",
+    "demoCoverage": "6/12 official 非 debug（custom-line-width/debug×3 debug 不入窗；style-class C11；_semantic 工具）",
+    "fixtures": "11 checkbox 见 main.go cbFixtures（单源，漂移守卫）",
+    "gaps": [
+      "wave DIFF-001",
+      "children 组合 DIFF-002",
+      "键盘 DIFF-003",
+      "autoFocus DIFF-004",
+      "classNames 剩余面 DIFF-005",
+      "RTL DIFF-006",
+      "onFocus/onBlur DIFF-007",
+      "Group name DIFF-008",
+      "::after 绘面 DIFF-009",
+      "Grid span DIFF-010"
+    ]
   },
-  {
-   "id": "basic",
-   "file": "demo/basic.tsx"
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本用法",
+        "全选",
+        "受控的 Checkbox",
+        "不可用",
+        "Checkbox 组",
+        "布局",
+        "功能 API 表"
+      ],
+      "apiRows": 22,
+      "minElements": 11
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cb",
+                "min": 11
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本用法",
+        "cases": [
+          {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "cb#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.0073,
+                "note": "绝对像素守卫：colorText 墨迹占比≥0.0073（实测 0.0145）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "cb#0",
+                "color": "#adadad",
+                "tolerance": 2,
+                "min_ratio": 0.0027,
+                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.0027（实测 0.0055）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "cb#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.006,
+                "note": "绝对像素守卫：colorText 墨迹占比≥0.006（实测 0.0119）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "cb#0",
+                "color": "#adadad",
+                "tolerance": 2,
+                "min_ratio": 0.0128,
+                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.0128（实测 0.0256）"
+              }
+            ]
+          },
+          {
+            "name": "CB-b1 token/defaults",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.box_size",
+                "expect": 16,
+                "note": "controlInteractiveSize=controlHeight/2"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.radius",
+                "expect": 4,
+                "note": "borderRadiusSM"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.line_width",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.line_width_bold",
+                "expect": 2,
+                "note": "lineWidthBold"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.indeterminate_size",
+                "expect": 8,
+                "note": "fontSizeLG/2"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.label_pad",
+                "expect": 8,
+                "note": "paddingXS"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.box_bg",
+                "expect": "token:colorBgContainer"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.box_border",
+                "expect": "token:colorBorder"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.check_color",
+                "expect": "token:colorWhite"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.label_color",
+                "expect": "token:colorText"
+              }
+            ]
+          },
+          {
+            "name": "B-cb1 非受控翻转",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cb#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cb#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.checked",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb.tap_count",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "cb#6",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "CB-b2 compact 几何阶梯",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.box_size",
+                "expect": 14,
+                "note": "compact controlHeight/2"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.indeterminate_size",
+                "expect": 7
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.label_pad",
+                "expect": 4,
+                "note": "compact paddingXS"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.group_gap",
+                "expect": 4,
+                "note": "compact marginXS"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.box_border",
+                "expect": "token:colorBorder"
+              }
+            ]
+          },
+          {
+            "name": "CB-b3 dark token",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.box_size",
+                "expect": 16,
+                "note": "dark 同 default 几何"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.box_bg",
+                "expect": "token:colorBgContainer"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.box_border",
+                "expect": "token:colorBorder"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.label_color",
+                "expect": "token:colorText"
+              }
+            ]
+          },
+          {
+            "name": "CB-b4 dark-compact 阶梯",
+            "theme": "dark-compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.box_size",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.indeterminate_size",
+                "expect": 7
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.label_pad",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#0.group_gap",
+                "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "全选",
+        "cases": [
+          {
+            "name": "CB-a1 半选初值",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cb#1.indeterminate",
+                "expect": true,
+                "note": "checkedList=[Apple,Orange] 三选项半选"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#1.checked",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb.all_vals",
+                "expect": "Apple,Orange"
+              }
+            ]
+          },
+          {
+            "name": "B-cb2 全选联动",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cb#1"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cb#1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cb#1.checked",
+                "expect": true,
+                "note": "master 全选面"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb.all_vals",
+                "expect": "Apple,Pear,Orange",
+                "note": "group 值列表全选"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "受控的 Checkbox",
+        "cases": [
+          {
+            "name": "CB-c1 受控初值",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cb#3.checked",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#3.controlled",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb.ctrl_label",
+                "expect": "Checked-Enabled"
+              }
+            ]
+          },
+          {
+            "name": "B-cb3 受控联动文案",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cb#3"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cb#3",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cb.ctrl_label",
+                "expect": "Unchecked-Enabled",
+                "note": "onChange→宿主翻转→Rebuild 文案联动"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "不可用",
+        "cases": [
+          {
+            "name": "CB-d1 失效面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cb#4.disabled",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#4.box_bg_disabled",
+                "expect": "token:colorBgContainerDisabled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#5.indeterminate",
+                "expect": true,
+                "note": "半选失效方块 textDisabled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#6.checked",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "B-cb4 失效不翻转",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cb#4"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cb#4",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cb#4.checked",
+                "expect": false,
+                "note": "失效无交互区不翻转"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Checkbox 组",
+        "cases": [
+          {
+            "name": "CB-g1 组面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cb#7.options",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#7.group_gap",
+                "expect": 8,
+                "note": "marginXS"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#8.options",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb#9.disabled",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cb.group7_vals",
+                "expect": "Apple"
+              }
+            ]
+          },
+          {
+            "name": "B-cb5 组值翻转",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cb#7"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cb#7opt1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cb.group7_vals",
+                "expect": "Apple,Pear",
+                "note": "toggleOption 增删值列表"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "布局",
+        "cases": [
+          {
+            "name": "CB-l1 行摆位",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cb#10.options",
+                "expect": 5,
+                "note": "A-E 行摆位；Grid span 挂账 DIFF-010"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
-  {
-   "id": "check-all",
-   "file": "demo/check-all.tsx"
+  "notes": {
+    "p1": [],
+    "skip": [
+      "component-token F6",
+      "style-class/_semantic/debug/custom-line-width 不入窗",
+      "wave DIFF-001",
+      "children 组合 DIFF-002",
+      "G-06 装饰不进 Tab",
+      "G-16 resize 独立轮"
+    ]
   },
-  {
-   "id": "controller",
-   "file": "demo/controller.tsx"
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/checkbox_props.go",
+      "ui/kit/checkbox_theme.go",
+      "ui/kit/checkbox_render.go",
+      "ui/kit/checkbox_state.go"
+    ],
+    "window": "checkbox",
+    "state": "spec"
   },
-  {
-   "id": "custom-line-width",
-   "file": "demo/custom-line-width.tsx"
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/checkbox/testdata/spec_golden/checkbox_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件）"
   },
-  {
-   "id": "debug-disable-popover",
-   "file": "demo/debug-disable-popover.tsx"
-  },
-  {
-   "id": "debug-group-width",
-   "file": "demo/debug-group-width.tsx"
-  },
-  {
-   "id": "debug-line",
-   "file": "demo/debug-line.tsx"
-  },
-  {
-   "id": "disabled",
-   "file": "demo/disabled.tsx"
-  },
-  {
-   "id": "group",
-   "file": "demo/group.tsx"
-  },
-  {
-   "id": "layout",
-   "file": "demo/layout.tsx"
-  },
-  {
-   "id": "style-class",
-   "file": "demo/style-class.tsx"
-  }
- ]
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx"
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx"
+    },
+    {
+      "id": "check-all",
+      "file": "demo/check-all.tsx"
+    },
+    {
+      "id": "controller",
+      "file": "demo/controller.tsx"
+    },
+    {
+      "id": "custom-line-width",
+      "file": "demo/custom-line-width.tsx"
+    },
+    {
+      "id": "debug-disable-popover",
+      "file": "demo/debug-disable-popover.tsx"
+    },
+    {
+      "id": "debug-group-width",
+      "file": "demo/debug-group-width.tsx"
+    },
+    {
+      "id": "debug-line",
+      "file": "demo/debug-line.tsx"
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx"
+    },
+    {
+      "id": "group",
+      "file": "demo/group.tsx"
+    },
+    {
+      "id": "layout",
+      "file": "demo/layout.tsx"
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx"
+    }
+  ]
 }

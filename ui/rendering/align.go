@@ -67,28 +67,53 @@ func (a *RenderAlignBox) SetAlignment(ax, ay float64) {
 
 // Layout implements RenderObject: size from constraints, child laid out loose,
 // child offset = leftover space * alignment.
+//
+// Flutter RenderPositionedBox semantics: a missing factor fills the incoming
+// constraints only when that axis is bounded; under an unbounded axis the box
+// shrink-wraps to the child. (Before this, Align under unbounded height
+// expanded to 1e9 and pushed the child out of every clip — Result/notification
+// style composition painted nothing.)
 func (a *RenderAlignBox) Layout(c Constraints) Size {
 	if sz, ok := a.LayoutSkipIfClean(c); ok {
 		return sz
 	}
+	loose := Constraints{
+		MinWidth: 0, MaxWidth: c.MaxWidth,
+		MinHeight: 0, MaxHeight: c.MaxHeight,
+	}
+	var csz Size
+	if a.child != nil {
+		csz = a.child.Layout(loose)
+	}
 	pref := Size{Width: a.FixedWidth, Height: a.FixedHeight}
+	shrinkW, shrinkH := false, false
 	if pref.Width <= 0 {
-		pref.Width = c.MaxWidth
+		if c.MaxWidth >= Unbounded/2 {
+			pref.Width, shrinkW = csz.Width, true
+		} else {
+			pref.Width = c.MaxWidth
+		}
 	}
 	if pref.Height <= 0 {
-		pref.Height = c.MaxHeight
+		if c.MaxHeight >= Unbounded/2 {
+			pref.Height, shrinkH = csz.Height, true
+		} else {
+			pref.Height = c.MaxHeight
+		}
 	}
 	out := c.Tighten(pref)
 	a.setSize(out)
 	if a.child != nil {
-		inner := Constraints{
-			MinWidth: 0, MaxWidth: out.Width,
-			MinHeight: 0, MaxHeight: out.Height,
+		// 收缩轴已按子尺寸定尺寸；其余轴若被 min/固定值收得比父级松约束更紧，重排子节点。
+		if (!shrinkW && out.Width != c.MaxWidth) || (!shrinkH && out.Height != c.MaxHeight) {
+			csz = a.child.Layout(Constraints{
+				MinWidth: 0, MaxWidth: out.Width,
+				MinHeight: 0, MaxHeight: out.Height,
+			})
 		}
-		sz := a.child.Layout(inner)
 		a.child.SetOffset(Point{
-			X: (out.Width - sz.Width) * a.AlignX,
-			Y: (out.Height - sz.Height) * a.AlignY,
+			X: (out.Width - csz.Width) * a.AlignX,
+			Y: (out.Height - csz.Height) * a.AlignY,
 		})
 	}
 	a.RememberConstraints(c)

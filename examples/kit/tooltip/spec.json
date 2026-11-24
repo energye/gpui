@@ -902,6 +902,98 @@
         "name": "基本",
         "cases": [
           {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tt#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "tt#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.0102,
+                "note": "绝对像素守卫：colorText 墨迹占比≥0.0102（实测 0.0204）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tt#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "tt#0",
+                "color": "#adadad",
+                "tolerance": 2,
+                "min_ratio": 0.001,
+                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.001（实测 0.0020）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tt#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "tt#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.012,
+                "note": "绝对像素守卫：colorText 墨迹占比≥0.012（实测 0.0241）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "tt#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "tt#0",
+                "color": "#adadad",
+                "tolerance": 2,
+                "min_ratio": 0.0012,
+                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.0012（实测 0.0024）"
+              }
+            ]
+          },
+          {
             "name": "TT-b1 几何",
             "theme": "default",
             "then": [
@@ -924,7 +1016,7 @@
           },
           {
             "name": "B-tt1 点击展开",
-            "mode": "",
+            "mode": "real-window",
             "then": [
               {
                 "kind": "fact",

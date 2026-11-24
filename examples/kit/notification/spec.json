@@ -719,7 +719,8 @@
       "静态方法 DIFF-001",
       "thenable/destroy DIFF-002",
       "classNames DIFF-003",
-      "动效 DIFF-004"
+      "动效 DIFF-004",
+      "P-INK 豁免：浮层内容由宿主浮层坐标绘制、登记矩形（页面占位 1px）内无稳定像素；存在性由 overlay 计数+指纹基线守"
     ]
   },
   "performance": [

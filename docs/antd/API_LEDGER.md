@@ -119,8 +119,21 @@
 | 2026-11-24 | Affix v2（第六十一个 🟩，F5 导航）：kit affix_props/theme/render/state（固定态判定 + onChange） |
 | 2026-11-24 | Anchor v2（第六十二个 🟩，F5 导航）：kit anchor_props/theme/render/state（锚点链接列表 + 嵌套 + 高亮 + 点击） |
 | 2026-11-24 | **手动 paint 定位根修轮**：`rendering.PaintContext.PaintChildAt` 新增（游离节点局部坐标绘制）+ `Base.SetHitTransparent`（装饰层命中透传）+ `kit.ScopeCtx.Face`（继承字体面，修「无 face 标签不出墨」）；kit 33 文件 38 处 `SetOffset+Paint` 收敛到 PaintChildAt；全窗四主题指纹基线重播 |
+| 2026-11-24 | **视觉显形根修 + 绝对像素守卫轮**：Align/AbsoluteBox 无界轴收缩（子尺寸/包围盒）、RenderBox.FillParent（无子装饰盒填充）、Rate 默认 CharacterIcon=star；63 窗 P-INK ×4 主题 + 2 条 kit 源码门禁 |
 | 2026-11-24 | Watermark v2（第六十三个 🟩，F5 装饰）：kit watermark 五件套（平铺数学 useClips verbatim + 印层 HitTransparent + 多行/图片印） |
 
+
+## 2026-11-24 修订（视觉显形根修 + 绝对像素守卫轮——引擎无界约束语义）
+
+> **体检来源**：给存量窗补绝对像素守卫时，10 组窗在登记矩形内零墨迹；根因是同一族「无界约束」布局缺陷 + 一处默认值缺陷。
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| rendering | `ui/rendering`（align/absolute/box 改） | 布局语义 | `RenderAlignBox`/`AbsoluteBox` 无界轴不再撑到 1e9：Align 收缩到子尺寸（Flutter RenderPositionedBox），AbsoluteBox 取已放置子节点包围盒；`RenderBox.FillParent` 新增（无子盒按有界父约束填充；无界轴 0） |
+| kit | `ui/kit/internal/prim/decor.go` | DecoratedBox | 无子且无显式尺寸的装饰盒启用 FillParent（背景/边框不再缩成 0×0） |
+| kit | `ui/kit/rate_theme.go` | Rate 默认星 | 默认 CharacterIcon="star"（官方 StarFilled 等价）；修前每颗星是空文本（宽 0） |
+| 示例/规格 | 61 窗 spec.json | P-INK 用例 | 每主题一条绝对像素墨迹守卫（colorRatio 实测 hex / inkBand）；message/notification 浮层宿主豁免 |
+| 门禁 | `ui/kit/paint_discipline_test.go`（新） | 源码纪律 | 禁 kit 直接 Paint；LabelProps 必须带 Face |
 
 ## 2026-11-24 修订（Watermark v2 新组件闭环轮——第六十三个 🟩，F5 装饰）
 

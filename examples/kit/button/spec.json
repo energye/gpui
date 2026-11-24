@@ -1314,6 +1314,68 @@
         "name": "语法糖",
         "cases": [
           {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "btn#0"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "btn#0",
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "btn#0",
+                "color": "#ffffff",
+                "tolerance": 2,
+                "min_ratio": 0.0029,
+                "note": "绝对像素守卫：colorTextLightSolid 墨迹占比≥0.0029（实测 0.0059）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "btn#0"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "btn#0",
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "btn#0",
+                "color": "#ffffff",
+                "tolerance": 2,
+                "min_ratio": 0.0019,
+                "note": "绝对像素守卫：colorTextLightSolid 墨迹占比≥0.0019（实测 0.0039）"
+              }
+            ]
+          },
+          {
             "name": "B-b1 矩阵面",
             "theme": "default",
             "then": [

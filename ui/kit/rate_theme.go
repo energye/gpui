@@ -66,6 +66,11 @@ func ResolveRate(seed theme.Tokens, p RateProps) ResolvedRate {
 	if r.Count <= 0 {
 		r.Count = 5
 	}
+	// 官方默认 character = <StarFilled/>：无自定义图标/文本时用 antd star 图标，
+	// 否则每枚星是一段空文本（宽 0，整行星不可见）。
+	if r.CharacterIcon == "" && r.CharacterText == "" {
+		r.CharacterIcon = "star"
+	}
 	// starColor=yellow6（preset yellow ladder pal[5]——buttonPreset 同源）。
 	base := theme.Hex(theme.PresetBaseColors["yellow"])
 	pal := theme.GeneratePalette(base, false)

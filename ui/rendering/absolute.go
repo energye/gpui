@@ -55,32 +55,75 @@ func (a *AbsoluteBox) Place(child RenderObject, x, y float64) {
 }
 
 // Layout implements RenderObject: size from Fixed*; layout each child loosely
-// without clobbering Offset.
+// without clobbering Offset. Missing Fixed* fills the incoming constraints
+// only when that axis is bounded — under an unbounded axis the box bounds its
+// children instead of expanding to 1e9 (Flutter Stack shrink-wrap semantics;
+// the old expansion sized overlay hosts to Unbounded and pushed bubbles off
+// every clip).
 func (a *AbsoluteBox) Layout(c Constraints) Size {
 	if sz, ok := a.LayoutSkipIfClean(c); ok {
 		return sz
 	}
-	pref := Size{Width: a.FixedWidth, Height: a.FixedHeight}
-	if pref.Width <= 0 {
-		pref.Width = c.MaxWidth
-	}
-	if pref.Height <= 0 {
-		pref.Height = c.MaxHeight
-	}
-	out := c.Tighten(pref)
-	a.setSize(out)
 	inner := Constraints{
-		MinWidth: 0, MaxWidth: out.Width,
-		MinHeight: 0, MaxHeight: out.Height,
+		MinWidth: 0, MaxWidth: c.MaxWidth,
+		MinHeight: 0, MaxHeight: c.MaxHeight,
 	}
 	for _, ch := range a.children {
 		off := ch.Offset()
 		_ = ch.Layout(inner)
 		ch.SetOffset(off) // critical: keep absolute placement
 	}
+	pref := Size{Width: a.FixedWidth, Height: a.FixedHeight}
+	if pref.Width <= 0 {
+		if c.MaxWidth >= Unbounded/2 {
+			pref.Width = childrenExtent(a.children, true)
+		} else {
+			pref.Width = c.MaxWidth
+		}
+	}
+	if pref.Height <= 0 {
+		if c.MaxHeight >= Unbounded/2 {
+			pref.Height = childrenExtent(a.children, false)
+		} else {
+			pref.Height = c.MaxHeight
+		}
+	}
+	out := c.Tighten(pref)
+	a.setSize(out)
+	if out.Width != c.MaxWidth || out.Height != c.MaxHeight {
+		tighter := Constraints{
+			MinWidth: 0, MaxWidth: out.Width,
+			MinHeight: 0, MaxHeight: out.Height,
+		}
+		for _, ch := range a.children {
+			off := ch.Offset()
+			_ = ch.Layout(tighter)
+			ch.SetOffset(off)
+		}
+	}
 	a.RememberConstraints(c)
 	a.clearLayoutDirty()
 	return out
+}
+
+// childrenExtent returns the right (horizontal) or bottom (vertical) edge of
+// the placed children, floored at 0.
+func childrenExtent(children []RenderObject, horizontal bool) float64 {
+	ext := 0.0
+	for _, ch := range children {
+		if ch == nil {
+			continue
+		}
+		off, sz := ch.Offset(), ch.Size()
+		end := off.Y + sz.Height
+		if horizontal {
+			end = off.X + sz.Width
+		}
+		if end > ext {
+			ext = end
+		}
+	}
+	return ext
 }
 
 // Paint implements RenderObject.

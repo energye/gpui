@@ -2344,6 +2344,66 @@
         "name": "基本",
         "cases": [
           {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "cp#0",
+                "color": "#1677ff",
+                "tolerance": 2,
+                "min_ratio": 0.0321,
+                "note": "绝对像素守卫：colorPrimary 墨迹占比≥0.0321（实测 0.0641）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "cp#0",
+                "color": "#424242",
+                "tolerance": 2,
+                "min_ratio": 0.0179,
+                "note": "绝对像素守卫：colorBorder 墨迹占比≥0.0179（实测 0.0358）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "cp#0",
+                "color": "#1677ff",
+                "tolerance": 2,
+                "min_ratio": 0.0302,
+                "note": "绝对像素守卫：colorPrimary 墨迹占比≥0.0302（实测 0.0604）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "cp#0",
+                "color": "#424242",
+                "tolerance": 2,
+                "min_ratio": 0.0369,
+                "note": "绝对像素守卫：colorBorder 墨迹占比≥0.0369（实测 0.0739）"
+              }
+            ]
+          },
+          {
             "name": "CP-b1 几何",
             "theme": "default",
             "then": [

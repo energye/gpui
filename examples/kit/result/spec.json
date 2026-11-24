@@ -637,6 +637,98 @@
         "name": "Success",
         "cases": [
           {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "result#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "result#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.0041,
+                "note": "绝对像素守卫：colorText 墨迹占比≥0.0041（实测 0.0082）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "result#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "result#0",
+                "color": "#49aa19",
+                "tolerance": 2,
+                "min_ratio": 0.01,
+                "note": "绝对像素守卫：colorSuccess 墨迹占比≥0.01（实测 0.0201）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "result#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "result#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.0027,
+                "note": "绝对像素守卫：colorText 墨迹占比≥0.0027（实测 0.0053）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "result#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:10"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "result#0",
+                "color": "#49aa19",
+                "tolerance": 2,
+                "min_ratio": 0.0069,
+                "note": "绝对像素守卫：colorSuccess 墨迹占比≥0.0069（实测 0.0138）"
+              }
+            ]
+          },
+          {
             "name": "R-s1 四态几何",
             "theme": "default",
             "then": [

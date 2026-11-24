@@ -67,3 +67,23 @@ func TestAlignBox_SetAlignmentDirties(t *testing.T) {
 		t.Fatalf("after SetAlignment offset = %v, want (720,250)", off)
 	}
 }
+
+// TestAlignBox_UnboundedShrinkWraps pins Flutter RenderPositionedBox: under an
+// unbounded axis the box shrinks to the child instead of expanding to the
+// constraint max (the old 1e9 expansion pushed composed content out of clips —
+// Result/notification windows painted nothing).
+func TestAlignBox_UnboundedShrinkWraps(t *testing.T) {
+	child := NewRenderColorBox(120, 40, 1, 0, 0, 1)
+	align := NewRenderAlignBox(child, 0.5, 0.5)
+	sz := align.Layout(Constraints{MinWidth: 0, MaxWidth: 500, MinHeight: 0, MaxHeight: Unbounded})
+	if sz.Width != 500 || sz.Height != 40 {
+		t.Fatalf("size = %v, want 500x40 (width fills, height shrink-wraps)", sz)
+	}
+	if off := child.Offset(); off.X != 190 || off.Y != 0 {
+		t.Fatalf("offset = %v, want (190,0)", off)
+	}
+	both := NewRenderAlignBox(NewRenderColorBox(30, 20, 0, 1, 0, 1), 0.5, 0.5)
+	if s := both.Layout(Constraints{MaxWidth: Unbounded, MaxHeight: Unbounded}); s.Width != 30 || s.Height != 20 {
+		t.Fatalf("both-unbounded size = %v, want 30x20", s)
+	}
+}

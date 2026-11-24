@@ -1,2115 +1,2175 @@
 {
- "specVersion": 2,
- "component": "radio",
- "behaviorPrefix": "RD",
- "antd": {
-  "version": "6.5.1",
-  "sources": {
-   "api": "components/radio/index.zh-CN.md#api（Radio/Radio.Button+Radio.Group+CheckboxOptionType 三表+ref）",
-   "style": "components/radio/style/index.ts",
-   "demos": [
-    "_semantic",
-    "badge",
-    "basic",
-    "component-token",
-    "debug-group-width",
-    "debug-upload",
-    "disabled",
-    "radiobutton",
-    "radiobutton-solid",
-    "radiogroup",
-    "radiogroup-block",
-    "radiogroup-more",
-    "radiogroup-options",
-    "radiogroup-with-name",
-    "size",
-    "style-class",
-    "wireframe"
-   ],
-   "semantic": "官方 semantic root/wrapper（button-wrapper）三节点",
-   "tests": "components/radio/__tests__"
-  }
- },
- "api": [
-  {
-   "name": "checked",
-   "type": "boolean",
-   "default": "false",
-   "table": "Radio/Radio.Button",
-   "parent": "",
-   "desc": "指定当前是否选中",
-   "kit": "RadioProps.Checked/CheckedSet"
-  },
-  {
-   "name": "classNames",
-   "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
-   "default": "-",
-   "table": "Radio/Radio.Button",
-   "parent": "",
-   "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
-   "kit": "diff:DIFF-005"
-  },
-  {
-   "name": "defaultChecked",
-   "type": "boolean",
-   "default": "false",
-   "table": "Radio/Radio.Button",
-   "parent": "",
-   "desc": "初始是否选中",
-   "kit": "RadioProps.DefaultChecked"
-  },
-  {
-   "name": "disabled",
-   "type": "boolean",
-   "default": "false",
-   "table": "Radio/Radio.Button",
-   "parent": "",
-   "desc": "禁用 Radio",
-   "kit": "RadioProps.Disabled"
-  },
-  {
-   "name": "styles",
-   "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
-   "default": "-",
-   "table": "Radio/Radio.Button",
-   "parent": "",
-   "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
-   "kit": "RadioStyles.DotColor"
-  },
-  {
-   "name": "value",
-   "type": "any",
-   "default": "-",
-   "table": "Radio/Radio.Button",
-   "parent": "",
-   "desc": "根据 value 进行比较，判断是否选中",
-   "kit": "RadioProps.Value"
-  },
-  {
-   "name": "block",
-   "type": "boolean",
-   "default": "false",
-   "table": "Radio.Group",
-   "parent": "",
-   "desc": "将 RadioGroup 宽度调整为其父宽度的选项",
-   "kit": "diff:DIFF-011"
-  },
-  {
-   "name": "buttonStyle",
-   "type": "`outline` | `solid`",
-   "default": "`outline`",
-   "table": "Radio.Group",
-   "parent": "",
-   "desc": "RadioButton 的风格样式，目前有描边和填色两种风格",
-   "kit": "RadioGroupProps.ButtonStyle"
-  },
-  {
-   "name": "classNames",
-   "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
-   "default": "-",
-   "table": "Radio.Group",
-   "parent": "",
-   "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
-   "kit": "diff:DIFF-005"
-  },
-  {
-   "name": "defaultValue",
-   "type": "any",
-   "default": "-",
-   "table": "Radio.Group",
-   "parent": "",
-   "desc": "默认选中的值",
-   "kit": "RadioGroupProps.DefaultValue"
-  },
-  {
-   "name": "disabled",
-   "type": "boolean",
-   "default": "false",
-   "table": "Radio.Group",
-   "parent": "",
-   "desc": "禁选所有子单选器",
-   "kit": "RadioGroupProps.Disabled"
-  },
-  {
-   "name": "name",
-   "type": "string",
-   "default": "-",
-   "table": "Radio.Group",
-   "parent": "",
-   "desc": "RadioGroup 下所有 `input[type=\"radio\"]` 的 `name` 属性。若未设置，则将回退到随机生成的名称",
-   "kit": "diff:DIFF-008"
-  },
-  {
-   "name": "options",
-   "type": "string\\[] | number\\[] | Array&lt;[CheckboxOptionType](#checkboxoptiontype)>",
-   "default": "-",
-   "table": "Radio.Group",
-   "parent": "",
-   "desc": "以配置形式设置子元素",
-   "kit": "RadioGroupProps.Options"
-  },
-  {
-   "name": "optionType",
-   "type": "`default` | `button`",
-   "default": "`default`",
-   "table": "Radio.Group",
-   "parent": "",
-   "desc": "用于设置 Radio `options` 类型",
-   "kit": "RadioGroupProps.OptionType"
-  },
-  {
-   "name": "orientation",
-   "type": "`horizontal` | `vertical`",
-   "default": "`horizontal`",
-   "table": "Radio.Group",
-   "parent": "",
-   "desc": "排列方向",
-   "kit": "diff:DIFF-009"
-  },
-  {
-   "name": "size",
-   "type": "`large` | `medium` | `small`",
-   "default": "-",
-   "table": "Radio.Group",
-   "parent": "",
-   "desc": "大小，只对按钮样式生效",
-   "kit": "RadioGroupProps.Size"
-  },
-  {
-   "name": "styles",
-   "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
-   "default": "-",
-   "table": "Radio.Group",
-   "parent": "",
-   "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
-   "kit": "RadioStyles.DotColor"
-  },
-  {
-   "name": "value",
-   "type": "any",
-   "default": "-",
-   "table": "Radio.Group",
-   "parent": "",
-   "desc": "用于设置当前选中的值",
-   "kit": "RadioGroupProps.Value/ValueSet"
-  },
-  {
-   "name": "vertical",
-   "type": "boolean",
-   "default": "false",
-   "table": "Radio.Group",
-   "parent": "",
-   "desc": "值为 true，Radio Group 为垂直方向。与 `orientation` 同时存在，以 `orientation` 优先",
-   "kit": "diff:DIFF-009"
-  },
-  {
-   "name": "onChange",
-   "type": "function(e:Event)",
-   "default": "-",
-   "table": "Radio.Group",
-   "parent": "",
-   "desc": "选项变化时的回调函数",
-   "kit": "RadioGroupProps.OnChange"
-  },
-  {
-   "name": "label",
-   "type": "`string`",
-   "default": "-",
-   "table": "CheckboxOptionType",
-   "parent": "",
-   "desc": "用于作为 Radio 选项展示的文本",
-   "kit": "RadioOption.Label"
-  },
-  {
-   "name": "value",
-   "type": "`string` | `number` | `boolean`",
-   "default": "-",
-   "table": "CheckboxOptionType",
-   "parent": "",
-   "desc": "关联 Radio 选项的值",
-   "kit": "RadioOption.Value"
-  },
-  {
-   "name": "style",
-   "type": "`React.CSSProperties`",
-   "default": "-",
-   "table": "CheckboxOptionType",
-   "parent": "",
-   "desc": "应用到 Radio 选项的 style",
-   "kit": "diff:DIFF-005"
-  },
-  {
-   "name": "className",
-   "type": "`string`",
-   "default": "-",
-   "table": "CheckboxOptionType",
-   "parent": "",
-   "desc": "Radio 选项的类名",
-   "kit": "diff:DIFF-005"
-  },
-  {
-   "name": "disabled",
-   "type": "`boolean`",
-   "default": "`false`",
-   "table": "CheckboxOptionType",
-   "parent": "",
-   "desc": "指定 Radio 选项是否要禁用",
-   "kit": "RadioOption.Disabled"
-  },
-  {
-   "name": "title",
-   "type": "`string`",
-   "default": "-",
-   "table": "CheckboxOptionType",
-   "parent": "",
-   "desc": "添加 Title 属性值",
-   "kit": "diff:DIFF-005"
-  },
-  {
-   "name": "id",
-   "type": "`string`",
-   "default": "-",
-   "table": "CheckboxOptionType",
-   "parent": "",
-   "desc": "添加 Radio Id 属性值",
-   "kit": "diff:DIFF-005"
-  },
-  {
-   "name": "onChange",
-   "type": "`(e: CheckboxChangeEvent) => void;`",
-   "default": "-",
-   "table": "CheckboxOptionType",
-   "parent": "",
-   "desc": "当 Radio Group 的值发送改变时触发",
-   "kit": "diff:DIFF-014"
-  },
-  {
-   "name": "required",
-   "type": "`boolean`",
-   "default": "`false`",
-   "table": "CheckboxOptionType",
-   "parent": "",
-   "desc": "指定 Radio 选项是否必填",
-   "kit": "diff:DIFF-014"
-  }
- ],
- "semanticDom": [
-  "root",
-  "wrapper",
-  "button-wrapper"
- ],
- "selectors": [
-  {
-   "selector": ".ant-radio-button-wrapper",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-group",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-group .ant-radio-badge .ant-radio-badge-count",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-group > .ant-radio-badge:not(:first-child) > .ant-radio-button-wrapper",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-group-vertical",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-group-vertical .ant-radio-wrapper",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-group-vertical.ant-radio-group-large",
-   "file": "index.ts",
-   "line": 2,
-   "css": []
-  },
-  {
-   "selector": ".ant-radio-group-vertical.ant-radio-group-small",
-   "file": "index.ts",
-   "line": 2,
-   "css": []
-  },
-  {
-   "selector": ".ant-radio-group-vertical:has(> .ant-radio-button-wrapper, > .ant-radio-badge > .ant-radio-button-wrapper)",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-group.ant-radio-group-block",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-group.ant-radio-group-rtl",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper .ant-radio",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper .ant-radio .ant-radio-input",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper .ant-radio-checked",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper .ant-radio-checked::after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper .ant-radio-disabled + span",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper .ant-radio-disabled, .ant-radio-input",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper .ant-radio-disabled::after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper .ant-radio:after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper span.ant-radio + *",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper-block",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper-disabled",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper.ant-radio-wrapper-rtl",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper::after",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper:hover .ant-radio-checked:not(.ant-radio-disabled)",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper:hover:not(.ant-radio-wrapper-disabled) .ant-radio",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper:last-child",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": "",
-   "file": "index.ts",
-   "line": 3,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-radio-wrapper .ant-radio-disabled",
-   "file": "index.ts",
-   "line": 10,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  }
- ],
- "tokens": [
-  {
-   "name": "radioSize",
-   "type": "number",
-   "desc": "Radio size",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "dotSize",
-   "type": "number",
-   "desc": "Size of Radio dot",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "dotColorDisabled",
-   "type": "string",
-   "desc": "Color of disabled Radio dot",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "buttonBg",
-   "type": "string",
-   "desc": "Background color of Radio button",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "buttonCheckedBg",
-   "type": "string",
-   "desc": "Background color of checked Radio button",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "buttonColor",
-   "type": "string",
-   "desc": "Color of Radio button text",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "buttonPaddingInline",
-   "type": "number",
-   "desc": "Horizontal padding of Radio button",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "buttonCheckedBgDisabled",
-   "type": "string",
-   "desc": "Background color of checked and disabled Radio button",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "buttonCheckedColorDisabled",
-   "type": "string",
-   "desc": "Color of checked and disabled Radio button text",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "buttonSolidCheckedColor",
-   "type": "string",
-   "desc": "Color of checked solid Radio button text",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "buttonSolidCheckedBg",
-   "type": "string",
-   "desc": "Background color of checked solid Radio button text",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "buttonSolidCheckedHoverBg",
-   "type": "string",
-   "desc": "Background color of checked solid Radio button text when hover",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "buttonSolidCheckedActiveBg",
-   "type": "string",
-   "desc": "Background color of checked solid Radio button text when active",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "wrapperMarginInlineEnd",
-   "type": "number",
-   "desc": "Margin right of Radio button",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "radioColor",
-   "type": "string",
-   "desc": "",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "radioBgColor",
-   "type": "string",
-   "desc": "",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "radioFocusShadow",
-   "type": "string",
-   "desc": "Focus shadow of Radio",
-   "src": "RadioToken"
-  },
-  {
-   "name": "radioButtonFocusShadow",
-   "type": "string",
-   "desc": "Focus shadow of Radio button",
-   "src": "RadioToken"
-  }
- ],
- "tokenDefaults": [
-  {
-   "key": "radioSize",
-   "value": "fontSizeLG=16"
-  },
-  {
-   "key": "dotSize",
-   "value": "radioSize-(4+lineWidth)*2=6（非 wireframe）"
-  },
-  {
-   "key": "wrapperMarginInlineEnd",
-   "value": "marginXS=8"
-  },
-  {
-   "key": "buttonPaddingInline",
-   "value": "padding-lineWidth=15"
-  },
-  {
-   "key": "buttonSolidCheckedBg",
-   "value": "colorPrimary"
-  },
-  {
-   "key": "buttonCheckedBgDisabled",
-   "value": "controlItemBgActiveDisabled=colorFill"
-  }
- ],
- "unitless": [],
- "styleFns": [],
- "tests": [
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "responses hover events",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "fire change events when value changes",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "both of radio and radioGroup will trigger onchange event when they exists",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "Trigger onChange when both of radioButton and radioGroup exists",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should only trigger once when in group with options",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "won't fire change events when value not changes",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "optional should correct render",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "all children should have a name property",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "passes prefixCls down to radio",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should forward ref",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should support data-* or aria-* props",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "Radio type should not be override",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "use `defaultValue` when `value` is undefined",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should set value back when value change back to ${newValue}",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "onBlur & onFocus should work",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "options support id",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "options support title",
-   "expects": 3,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should use FormItem name",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should prioritize FormItem name over RadioGroup name prop",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should convert array NamePath to valid HTML name attribute",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should convert number NamePath to valid HTML name attribute",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should work with Form.List dynamic fields",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "vertical=true orientation=horizontal, result orientation=horizontal",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "vertical=true, result orientation=vertical",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should set default role",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/group.test.tsx",
-   "title": "should set passed role",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "should render correctly",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "responses hover events",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "responses hover events",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "fire change events when value changes",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "both of radio and radioGroup will trigger onchange event when they exists",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "Trigger onChange when both of Button and radioGroup exists",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "should only trigger once when in group with options",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "won't fire change events when value not changes",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "all children should have a name property",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "passes prefixCls down to radio",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "should forward ref",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "should support data-* or aria-* props",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "Radio type should not be override",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "use `defaultValue` when `value` is undefined",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio-button.test.tsx",
-   "title": "should set value back when value change back to ${newValue}",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio.test.tsx",
-   "title": "should render correctly",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio.test.tsx",
-   "title": "should support uncontrolled checked state",
-   "expects": 3,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio.test.tsx",
-   "title": "responses hover events",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio.test.tsx",
-   "title": "should use own disabled status first",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio.test.tsx",
-   "title": "should obtained correctly disabled status",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio.test.tsx",
-   "title": "have static property for type detecting",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio.test.tsx",
-   "title": "event bubble should not trigger twice",
-   "expects": 6,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio.test.tsx",
-   "title": "should support custom classNames",
-   "expects": 3,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio.test.tsx",
-   "title": "should support custom styles",
-   "expects": 3,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/radio.test.tsx",
-   "title": "should support both classNames and styles",
-   "expects": 6,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should merge semantic styles with context styles",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should apply semantic styles to radio without label",
-   "expects": 3,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should get correct checked prop when value matches group value",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should follow root style priority",
-   "expects": 0,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/type.test.tsx",
-   "title": "Radio",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/type.test.tsx",
-   "title": "Radio.Group",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  }
- ],
- "a11y": [
-  {
-   "item": "radio",
-   "assert": "radio role 单选组；disabled 无交互面；Group 单值语义"
-  }
- ],
- "differences": [
-  {
-   "id": "DIFF-001",
-   "item": "wave 点击动效",
-   "official": "Wave 包装点击涟漪",
-   "kit": "挂账（同 Switch DIFF-001）",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-002",
-   "item": "children/option label 图标组合 face",
-   "official": "任意 ReactNode（Flex icon+文字组合）",
-   "kit": "Label 文本等价（单选组合卡文本镜像）；组合 face 挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-003",
-   "item": "键盘方向键/空格切换",
-   "official": "radio 组方向键移动+空格选中",
-   "kit": "挂账（同 Switch DIFF-008 口径）",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-004",
-   "item": "autoFocus",
-   "official": "挂载后自动聚焦",
-   "kit": "挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-005",
-   "item": "classNames/styles 剩余面+className/style/title/id 行",
-   "official": "root/wrapper/button-wrapper 任意覆盖",
-   "kit": "类型化最小面（DotColor/LabelColor）；剩余挂账",
-   "why": "C11"
-  },
-  {
-   "id": "DIFF-006",
-   "item": "RTL direction",
-   "official": "-rtl 镜像",
-   "kit": "挂账",
-   "why": "方向系统"
-  },
-  {
-   "id": "DIFF-007",
-   "item": "onFocus/onBlur/ref focus()/blur()",
-   "official": "焦点回调与 ref 方法",
-   "kit": "挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-008",
-   "item": "Group name",
-   "official": "原生 name 表单提交面",
-   "kit": "挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-009",
-   "item": "orientation/vertical 纵向布局面",
-   "official": "Radio.Group vertical 纵排+按钮纵排圆角",
-   "kit": "挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-010",
-   "item": "相邻按钮边框 -1px 折叠",
-   "official": "marginInlineEnd: -lineWidth 相邻重叠",
-   "kit": "桌面无负距（1px 双边缝近似；组内位次圆角已实现）",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-011",
-   "item": "Group block/badge 内嵌面",
-   "official": "-block flex 铺满+badge 包裹纵排",
-   "kit": "挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-012",
-   "item": "Radio.Button children 直出形式",
-   "official": "<Radio.Button> 子件树",
-   "kit": "Options+OptionType=button 桌面等价消费",
-   "why": "语义等价"
-  },
-  {
-   "id": "DIFF-013",
-   "item": "wireframe",
-   "official": "ConfigProvider wireframe token（radioColor=primary/radioBgColor=container）",
-   "kit": "挂账（F6）",
-   "why": "F6"
-  },
-  {
-   "id": "DIFF-014",
-   "item": "OptionType onChange/required/属性列头（选项级 web 回调面）",
-   "official": "per-option onChange+required",
-   "kit": "挂账（桌面选项无级联回调面）",
-   "why": "能力增量"
-  }
- ],
- "benchmark": {
-  "stateMatrix": "checked×disabled×button×solid×size×theme(4)",
-  "geometry": {
-   "circle": "radioSize=fontSizeLG=16 圆盒 + dotSize=radioSize-(4+lineWidth)*2=6 实心圆点",
-   "wrapper": "inline-flex baseline + marginInlineEnd=marginXS=8 + 文案 paddingXS 两侧",
-   "button": "高 controlHeight 三档 40/32/24 + paddingInline=padding-lineWidth=15（small=paddingXS-lineWidth）+ 位次圆角（首圆左/尾圆右/中方角）"
-  },
-  "interactionRules": "单选恒真回调（已选中重复点击不回调）；Group selectOption 单值换选；受控 Value 不落库；disabled 无交互区",
-  "demoCoverage": "7/17 official 非 debug（badge/radiogroup-more/radiogroup-with-name/radiogroup-block DIFF-011；component-token F6；wireframe DIFF-013；style-class C11；debug×2 不入窗）",
-  "fixtures": "16 radio 见 main.go rdFixtures（单源，漂移守卫）",
-  "gaps": [
-   "wave DIFF-001",
-   "图标组合 DIFF-002",
-   "键盘 DIFF-003",
-   "autoFocus DIFF-004",
-   "classNames 剩余面 DIFF-005",
-   "RTL DIFF-006",
-   "焦点回调 DIFF-007",
-   "Group name DIFF-008",
-   "vertical DIFF-009",
-   "-1px 边框折叠 DIFF-010",
-   "block/badge DIFF-011",
-   "wireframe DIFF-013"
-  ]
- },
- "case": {
-  "structure": {
-   "sections": [
-    "说明",
-    "基本",
-    "不可用",
-    "大小",
-    "单选组合",
-    "配置方式",
-    "按钮样式",
-    "填底的按钮样式",
-    "功能 API 表"
-   ],
-   "apiRows": 29,
-   "minElements": 16
-  },
-  "sections": [
-   {
-    "name": "说明",
-    "cases": [
-     {
-      "name": "G-01 存在",
-      "then": [
-       {
-        "kind": "exists",
-        "anchor": "rd",
-        "min": 16
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "基本",
-    "cases": [
-     {
-      "name": "RD-b1 token/defaults",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rd#0.box_size",
-        "expect": 16,
-        "note": "radioSize=fontSizeLG"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#0.dot_size",
-        "expect": 6,
-        "note": "radioSize-(4+lineWidth)*2（非 wireframe）"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#0.line_width",
-        "expect": 1
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#0.label_pad",
-        "expect": 8,
-        "note": "paddingXS"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#0.margin_end",
-        "expect": 8,
-        "note": "wrapperMarginInlineEnd=marginXS"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#0.box_bg",
-        "expect": "token:colorBgContainer"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#0.box_bg_checked",
-        "expect": "token:colorPrimary",
-        "note": "radioBgColor 非 wireframe"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#0.dot_color",
-        "expect": "token:colorWhite",
-        "note": "radioColor 非 wireframe"
-       }
-      ]
-     },
-     {
-      "name": "B-rd1 非受控选中",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "rd#0"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "rd#0",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
+  "specVersion": 2,
+  "component": "radio",
+  "behaviorPrefix": "RD",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/radio/index.zh-CN.md#api（Radio/Radio.Button+Radio.Group+CheckboxOptionType 三表+ref）",
+      "style": "components/radio/style/index.ts",
+      "demos": [
+        "_semantic",
+        "badge",
+        "basic",
+        "component-token",
+        "debug-group-width",
+        "debug-upload",
+        "disabled",
+        "radiobutton",
+        "radiobutton-solid",
+        "radiogroup",
+        "radiogroup-block",
+        "radiogroup-more",
+        "radiogroup-options",
+        "radiogroup-with-name",
+        "size",
+        "style-class",
+        "wireframe"
       ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rd#0.checked",
-        "expect": true
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd.tap_count",
-        "expect": 1
-       }
-      ]
-     },
-     {
-      "name": "G-12 静止零逐帧差",
-      "mode": "real-window",
-      "when": [
-       {
-        "waitFor": "frames:30"
-       }
-      ],
-      "then": [
-       {
-        "kind": "colorDelta",
-        "anchor": "rd#1",
-        "max_delta": 0
-       }
-      ]
-     },
-     {
-      "name": "G-13 滚轮往返",
-      "mode": "real-window",
-      "then": [
-       {
-        "template": "scroll-roundtrip"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "不可用",
-    "cases": [
-     {
-      "name": "RD-d1 失效面",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rd#1.disabled",
-        "expect": true
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#1.box_bg_disabled",
-        "expect": "token:colorBgContainerDisabled"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#1.dot_color_disabled",
-        "expect": "token:colorTextDisabled"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#2.checked",
-        "expect": true
-       }
-      ]
-     },
-     {
-      "name": "B-rd2 失效不选中",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "rd#1"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "rd#1",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rd#1.checked",
-        "expect": false,
-        "note": "失效无交互区不选中"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "大小",
-    "cases": [
-     {
-      "name": "RD-s1 三档按钮面",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rd#3.btn_height",
-        "expect": 40,
-        "note": "controlHeightLG"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#3.btn_font",
-        "expect": 16,
-        "note": "fontSizeLG"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#3.btn_radius",
-        "expect": 8,
-        "note": "radiusLG=8（官方 large 首钮 TL/BL=8 DOM 读数）"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#4.btn_height",
-        "expect": 32,
-        "note": "controlHeight"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#5.btn_height",
-        "expect": 24,
-        "note": "controlHeightSM"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#5.btn_pad_inline",
-        "expect": 7,
-        "note": "paddingXS-lineWidth"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "单选组合",
-    "cases": [
-     {
-      "name": "RD-g1 受控单值",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rd#6.options",
-        "expect": 4
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd.group6_vals",
-        "expect": "1",
-        "note": "icon 组合 label 挂账 DIFF-002 文本镜像"
-       }
-      ]
-     },
-     {
-      "name": "B-rd3 换选",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "rd#6"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "rd#6opt1",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rd.group6_vals",
-        "expect": "2",
-        "note": "selectOption 单值换选+受控联动"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "配置方式",
-    "cases": [
-     {
-      "name": "RD-o1 四组面",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rd#7.options",
-        "expect": 3
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd.group7_vals",
-        "expect": "Apple"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#8.options",
-        "expect": 3,
-        "note": "Orange 失效项"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#9.options",
-        "expect": 3
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#10.options",
-        "expect": 3
-       }
-      ]
-     },
-     {
-      "name": "B-rd4 组换选",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "rd#7"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "rd#7opt1",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rd.group7_vals",
-        "expect": "Pear",
-        "note": "受控组联动+Rebuild"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "按钮样式",
-    "cases": [
-     {
-      "name": "RD-btn1 中档 outline",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rd#11.btn_height",
-        "expect": 32
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#12.disabled",
-        "expect": false,
-        "note": "b 项失效整组不失效"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#13.disabled",
-        "expect": true,
-        "note": "整组失效"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#11.btn_solid",
-        "expect": false
-       }
-      ]
-     },
-     {
-      "name": "B-rd5 整组失效不选",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "rd#13"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "rd#13opt1",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rd#11.btn_checked_bg",
-        "expect": "token:colorPrimary",
-        "note": "整组失效点击不换选（选中底面不变）"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "填底的按钮样式",
-    "cases": [
-     {
-      "name": "RD-btn2 solid 面",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:rd#14.btn_solid",
-        "expect": true
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:rd#14.btn_checked_bg",
-        "expect": "token:colorPrimary",
-        "note": "solid checked bg=colorPrimary"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "功能 API 表",
-    "cases": [
-     {
-      "name": "API 表滚动可达（真窗）",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "api-table"
-      },
-      "then": [
-       {
-        "kind": "geometry",
-        "anchor": "api-table",
-        "in_view": true
-       }
-      ]
-     }
-    ]
-   }
-  ]
- },
- "notes": {
-  "p1": [],
-  "skip": [
-   "component-token F6",
-   "wireframe DIFF-013",
-   "style-class/_semantic/debug×2/badge/radiogroup-more/radiogroup-with-name/radiogroup-block 不入窗",
-   "wave DIFF-001",
-   "G-06 装饰不进 Tab",
-   "G-16 resize 独立轮"
-  ]
- },
- "implementation": {
-  "depends": [],
-  "kitFiles": [
-   "ui/kit/radio_props.go",
-   "ui/kit/radio_theme.go",
-   "ui/kit/radio_render.go",
-   "ui/kit/radio_state.go"
+      "semantic": "官方 semantic root/wrapper（button-wrapper）三节点",
+      "tests": "components/radio/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "checked",
+      "type": "boolean",
+      "default": "false",
+      "table": "Radio/Radio.Button",
+      "parent": "",
+      "desc": "指定当前是否选中",
+      "kit": "RadioProps.Checked/CheckedSet"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Radio/Radio.Button",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "defaultChecked",
+      "type": "boolean",
+      "default": "false",
+      "table": "Radio/Radio.Button",
+      "parent": "",
+      "desc": "初始是否选中",
+      "kit": "RadioProps.DefaultChecked"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Radio/Radio.Button",
+      "parent": "",
+      "desc": "禁用 Radio",
+      "kit": "RadioProps.Disabled"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Radio/Radio.Button",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "RadioStyles.DotColor"
+    },
+    {
+      "name": "value",
+      "type": "any",
+      "default": "-",
+      "table": "Radio/Radio.Button",
+      "parent": "",
+      "desc": "根据 value 进行比较，判断是否选中",
+      "kit": "RadioProps.Value"
+    },
+    {
+      "name": "block",
+      "type": "boolean",
+      "default": "false",
+      "table": "Radio.Group",
+      "parent": "",
+      "desc": "将 RadioGroup 宽度调整为其父宽度的选项",
+      "kit": "diff:DIFF-011"
+    },
+    {
+      "name": "buttonStyle",
+      "type": "`outline` | `solid`",
+      "default": "`outline`",
+      "table": "Radio.Group",
+      "parent": "",
+      "desc": "RadioButton 的风格样式，目前有描边和填色两种风格",
+      "kit": "RadioGroupProps.ButtonStyle"
+    },
+    {
+      "name": "classNames",
+      "type": "Record<[SemanticDOM](#semantic-dom), string> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), string>",
+      "default": "-",
+      "table": "Radio.Group",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "defaultValue",
+      "type": "any",
+      "default": "-",
+      "table": "Radio.Group",
+      "parent": "",
+      "desc": "默认选中的值",
+      "kit": "RadioGroupProps.DefaultValue"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "Radio.Group",
+      "parent": "",
+      "desc": "禁选所有子单选器",
+      "kit": "RadioGroupProps.Disabled"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "default": "-",
+      "table": "Radio.Group",
+      "parent": "",
+      "desc": "RadioGroup 下所有 `input[type=\"radio\"]` 的 `name` 属性。若未设置，则将回退到随机生成的名称",
+      "kit": "diff:DIFF-008"
+    },
+    {
+      "name": "options",
+      "type": "string\\[] | number\\[] | Array&lt;[CheckboxOptionType](#checkboxoptiontype)>",
+      "default": "-",
+      "table": "Radio.Group",
+      "parent": "",
+      "desc": "以配置形式设置子元素",
+      "kit": "RadioGroupProps.Options"
+    },
+    {
+      "name": "optionType",
+      "type": "`default` | `button`",
+      "default": "`default`",
+      "table": "Radio.Group",
+      "parent": "",
+      "desc": "用于设置 Radio `options` 类型",
+      "kit": "RadioGroupProps.OptionType"
+    },
+    {
+      "name": "orientation",
+      "type": "`horizontal` | `vertical`",
+      "default": "`horizontal`",
+      "table": "Radio.Group",
+      "parent": "",
+      "desc": "排列方向",
+      "kit": "diff:DIFF-009"
+    },
+    {
+      "name": "size",
+      "type": "`large` | `medium` | `small`",
+      "default": "-",
+      "table": "Radio.Group",
+      "parent": "",
+      "desc": "大小，只对按钮样式生效",
+      "kit": "RadioGroupProps.Size"
+    },
+    {
+      "name": "styles",
+      "type": "Record<[SemanticDOM](#semantic-dom), CSSProperties> | (info: { props })=> Record<[SemanticDOM](#semantic-dom), CSSProperties>",
+      "default": "-",
+      "table": "Radio.Group",
+      "parent": "",
+      "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "kit": "RadioStyles.DotColor"
+    },
+    {
+      "name": "value",
+      "type": "any",
+      "default": "-",
+      "table": "Radio.Group",
+      "parent": "",
+      "desc": "用于设置当前选中的值",
+      "kit": "RadioGroupProps.Value/ValueSet"
+    },
+    {
+      "name": "vertical",
+      "type": "boolean",
+      "default": "false",
+      "table": "Radio.Group",
+      "parent": "",
+      "desc": "值为 true，Radio Group 为垂直方向。与 `orientation` 同时存在，以 `orientation` 优先",
+      "kit": "diff:DIFF-009"
+    },
+    {
+      "name": "onChange",
+      "type": "function(e:Event)",
+      "default": "-",
+      "table": "Radio.Group",
+      "parent": "",
+      "desc": "选项变化时的回调函数",
+      "kit": "RadioGroupProps.OnChange"
+    },
+    {
+      "name": "label",
+      "type": "`string`",
+      "default": "-",
+      "table": "CheckboxOptionType",
+      "parent": "",
+      "desc": "用于作为 Radio 选项展示的文本",
+      "kit": "RadioOption.Label"
+    },
+    {
+      "name": "value",
+      "type": "`string` | `number` | `boolean`",
+      "default": "-",
+      "table": "CheckboxOptionType",
+      "parent": "",
+      "desc": "关联 Radio 选项的值",
+      "kit": "RadioOption.Value"
+    },
+    {
+      "name": "style",
+      "type": "`React.CSSProperties`",
+      "default": "-",
+      "table": "CheckboxOptionType",
+      "parent": "",
+      "desc": "应用到 Radio 选项的 style",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "className",
+      "type": "`string`",
+      "default": "-",
+      "table": "CheckboxOptionType",
+      "parent": "",
+      "desc": "Radio 选项的类名",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "disabled",
+      "type": "`boolean`",
+      "default": "`false`",
+      "table": "CheckboxOptionType",
+      "parent": "",
+      "desc": "指定 Radio 选项是否要禁用",
+      "kit": "RadioOption.Disabled"
+    },
+    {
+      "name": "title",
+      "type": "`string`",
+      "default": "-",
+      "table": "CheckboxOptionType",
+      "parent": "",
+      "desc": "添加 Title 属性值",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "id",
+      "type": "`string`",
+      "default": "-",
+      "table": "CheckboxOptionType",
+      "parent": "",
+      "desc": "添加 Radio Id 属性值",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "onChange",
+      "type": "`(e: CheckboxChangeEvent) => void;`",
+      "default": "-",
+      "table": "CheckboxOptionType",
+      "parent": "",
+      "desc": "当 Radio Group 的值发送改变时触发",
+      "kit": "diff:DIFF-014"
+    },
+    {
+      "name": "required",
+      "type": "`boolean`",
+      "default": "`false`",
+      "table": "CheckboxOptionType",
+      "parent": "",
+      "desc": "指定 Radio 选项是否必填",
+      "kit": "diff:DIFF-014"
+    }
   ],
-  "window": "radio",
-  "state": "spec"
- },
- "golden": {
-  "backend": [
-   "native",
-   "gl"
+  "semanticDom": [
+    "root",
+    "wrapper",
+    "button-wrapper"
   ],
-  "tolerance": 0,
-  "baseline": "examples/kit/radio/testdata/spec_golden/radio_frame.json",
-  "fingerprints": [
-   "layout:sec-*",
-   "colorgrid:page",
-   "inkrows:text"
+  "selectors": [
+    {
+      "selector": ".ant-radio-button-wrapper",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-group",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-group .ant-radio-badge .ant-radio-badge-count",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-group > .ant-radio-badge:not(:first-child) > .ant-radio-button-wrapper",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-group-vertical",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-group-vertical .ant-radio-wrapper",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-group-vertical.ant-radio-group-large",
+      "file": "index.ts",
+      "line": 2,
+      "css": []
+    },
+    {
+      "selector": ".ant-radio-group-vertical.ant-radio-group-small",
+      "file": "index.ts",
+      "line": 2,
+      "css": []
+    },
+    {
+      "selector": ".ant-radio-group-vertical:has(> .ant-radio-button-wrapper, > .ant-radio-badge > .ant-radio-button-wrapper)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-group.ant-radio-group-block",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-group.ant-radio-group-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper .ant-radio",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper .ant-radio .ant-radio-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper .ant-radio-checked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper .ant-radio-checked::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper .ant-radio-disabled + span",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper .ant-radio-disabled, .ant-radio-input",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper .ant-radio-disabled::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper .ant-radio:after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper span.ant-radio + *",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper-block",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper-disabled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper.ant-radio-wrapper-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper::after",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper:hover .ant-radio-checked:not(.ant-radio-disabled)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper:hover:not(.ant-radio-wrapper-disabled) .ant-radio",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper:last-child",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": "",
+      "file": "index.ts",
+      "line": 3,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-radio-wrapper .ant-radio-disabled",
+      "file": "index.ts",
+      "line": 10,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    }
   ],
-  "description": "数值指纹基线（四主题分文件）"
- },
- "demos": [
-  {
-   "id": "_semantic",
-   "file": "demo/_semantic.tsx"
+  "tokens": [
+    {
+      "name": "radioSize",
+      "type": "number",
+      "desc": "Radio size",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotSize",
+      "type": "number",
+      "desc": "Size of Radio dot",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "dotColorDisabled",
+      "type": "string",
+      "desc": "Color of disabled Radio dot",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "buttonBg",
+      "type": "string",
+      "desc": "Background color of Radio button",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "buttonCheckedBg",
+      "type": "string",
+      "desc": "Background color of checked Radio button",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "buttonColor",
+      "type": "string",
+      "desc": "Color of Radio button text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "buttonPaddingInline",
+      "type": "number",
+      "desc": "Horizontal padding of Radio button",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "buttonCheckedBgDisabled",
+      "type": "string",
+      "desc": "Background color of checked and disabled Radio button",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "buttonCheckedColorDisabled",
+      "type": "string",
+      "desc": "Color of checked and disabled Radio button text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "buttonSolidCheckedColor",
+      "type": "string",
+      "desc": "Color of checked solid Radio button text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "buttonSolidCheckedBg",
+      "type": "string",
+      "desc": "Background color of checked solid Radio button text",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "buttonSolidCheckedHoverBg",
+      "type": "string",
+      "desc": "Background color of checked solid Radio button text when hover",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "buttonSolidCheckedActiveBg",
+      "type": "string",
+      "desc": "Background color of checked solid Radio button text when active",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "wrapperMarginInlineEnd",
+      "type": "number",
+      "desc": "Margin right of Radio button",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "radioColor",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "radioBgColor",
+      "type": "string",
+      "desc": "",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "radioFocusShadow",
+      "type": "string",
+      "desc": "Focus shadow of Radio",
+      "src": "RadioToken"
+    },
+    {
+      "name": "radioButtonFocusShadow",
+      "type": "string",
+      "desc": "Focus shadow of Radio button",
+      "src": "RadioToken"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "radioSize",
+      "value": "fontSizeLG=16"
+    },
+    {
+      "key": "dotSize",
+      "value": "radioSize-(4+lineWidth)*2=6（非 wireframe）"
+    },
+    {
+      "key": "wrapperMarginInlineEnd",
+      "value": "marginXS=8"
+    },
+    {
+      "key": "buttonPaddingInline",
+      "value": "padding-lineWidth=15"
+    },
+    {
+      "key": "buttonSolidCheckedBg",
+      "value": "colorPrimary"
+    },
+    {
+      "key": "buttonCheckedBgDisabled",
+      "value": "controlItemBgActiveDisabled=colorFill"
+    }
+  ],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "responses hover events",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "fire change events when value changes",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "both of radio and radioGroup will trigger onchange event when they exists",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "Trigger onChange when both of radioButton and radioGroup exists",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should only trigger once when in group with options",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "won't fire change events when value not changes",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "optional should correct render",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "all children should have a name property",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "passes prefixCls down to radio",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should forward ref",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should support data-* or aria-* props",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "Radio type should not be override",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "use `defaultValue` when `value` is undefined",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should set value back when value change back to ${newValue}",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "onBlur & onFocus should work",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "options support id",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "options support title",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should use FormItem name",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should prioritize FormItem name over RadioGroup name prop",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should convert array NamePath to valid HTML name attribute",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should convert number NamePath to valid HTML name attribute",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should work with Form.List dynamic fields",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "vertical=true orientation=horizontal, result orientation=horizontal",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "vertical=true, result orientation=vertical",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should set default role",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/group.test.tsx",
+      "title": "should set passed role",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "should render correctly",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "responses hover events",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "responses hover events",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "fire change events when value changes",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "both of radio and radioGroup will trigger onchange event when they exists",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "Trigger onChange when both of Button and radioGroup exists",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "should only trigger once when in group with options",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "won't fire change events when value not changes",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "all children should have a name property",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "passes prefixCls down to radio",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "should forward ref",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "should support data-* or aria-* props",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "Radio type should not be override",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "use `defaultValue` when `value` is undefined",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio-button.test.tsx",
+      "title": "should set value back when value change back to ${newValue}",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio.test.tsx",
+      "title": "should render correctly",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio.test.tsx",
+      "title": "should support uncontrolled checked state",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio.test.tsx",
+      "title": "responses hover events",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio.test.tsx",
+      "title": "should use own disabled status first",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio.test.tsx",
+      "title": "should obtained correctly disabled status",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio.test.tsx",
+      "title": "have static property for type detecting",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio.test.tsx",
+      "title": "event bubble should not trigger twice",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio.test.tsx",
+      "title": "should support custom classNames",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio.test.tsx",
+      "title": "should support custom styles",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/radio.test.tsx",
+      "title": "should support both classNames and styles",
+      "expects": 6,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should merge semantic styles with context styles",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should apply semantic styles to radio without label",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should get correct checked prop when value matches group value",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should follow root style priority",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "Radio",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/type.test.tsx",
+      "title": "Radio.Group",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "radio",
+      "assert": "radio role 单选组；disabled 无交互面；Group 单值语义"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "wave 点击动效",
+      "official": "Wave 包装点击涟漪",
+      "kit": "挂账（同 Switch DIFF-001）",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "children/option label 图标组合 face",
+      "official": "任意 ReactNode（Flex icon+文字组合）",
+      "kit": "Label 文本等价（单选组合卡文本镜像）；组合 face 挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "键盘方向键/空格切换",
+      "official": "radio 组方向键移动+空格选中",
+      "kit": "挂账（同 Switch DIFF-008 口径）",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "autoFocus",
+      "official": "挂载后自动聚焦",
+      "kit": "挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "classNames/styles 剩余面+className/style/title/id 行",
+      "official": "root/wrapper/button-wrapper 任意覆盖",
+      "kit": "类型化最小面（DotColor/LabelColor）；剩余挂账",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "RTL direction",
+      "official": "-rtl 镜像",
+      "kit": "挂账",
+      "why": "方向系统"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "onFocus/onBlur/ref focus()/blur()",
+      "official": "焦点回调与 ref 方法",
+      "kit": "挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-008",
+      "item": "Group name",
+      "official": "原生 name 表单提交面",
+      "kit": "挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-009",
+      "item": "orientation/vertical 纵向布局面",
+      "official": "Radio.Group vertical 纵排+按钮纵排圆角",
+      "kit": "挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-010",
+      "item": "相邻按钮边框 -1px 折叠",
+      "official": "marginInlineEnd: -lineWidth 相邻重叠",
+      "kit": "桌面无负距（1px 双边缝近似；组内位次圆角已实现）",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-011",
+      "item": "Group block/badge 内嵌面",
+      "official": "-block flex 铺满+badge 包裹纵排",
+      "kit": "挂账",
+      "why": "能力增量"
+    },
+    {
+      "id": "DIFF-012",
+      "item": "Radio.Button children 直出形式",
+      "official": "<Radio.Button> 子件树",
+      "kit": "Options+OptionType=button 桌面等价消费",
+      "why": "语义等价"
+    },
+    {
+      "id": "DIFF-013",
+      "item": "wireframe",
+      "official": "ConfigProvider wireframe token（radioColor=primary/radioBgColor=container）",
+      "kit": "挂账（F6）",
+      "why": "F6"
+    },
+    {
+      "id": "DIFF-014",
+      "item": "OptionType onChange/required/属性列头（选项级 web 回调面）",
+      "official": "per-option onChange+required",
+      "kit": "挂账（桌面选项无级联回调面）",
+      "why": "能力增量"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "checked×disabled×button×solid×size×theme(4)",
+    "geometry": {
+      "circle": "radioSize=fontSizeLG=16 圆盒 + dotSize=radioSize-(4+lineWidth)*2=6 实心圆点",
+      "wrapper": "inline-flex baseline + marginInlineEnd=marginXS=8 + 文案 paddingXS 两侧",
+      "button": "高 controlHeight 三档 40/32/24 + paddingInline=padding-lineWidth=15（small=paddingXS-lineWidth）+ 位次圆角（首圆左/尾圆右/中方角）"
+    },
+    "interactionRules": "单选恒真回调（已选中重复点击不回调）；Group selectOption 单值换选；受控 Value 不落库；disabled 无交互区",
+    "demoCoverage": "7/17 official 非 debug（badge/radiogroup-more/radiogroup-with-name/radiogroup-block DIFF-011；component-token F6；wireframe DIFF-013；style-class C11；debug×2 不入窗）",
+    "fixtures": "16 radio 见 main.go rdFixtures（单源，漂移守卫）",
+    "gaps": [
+      "wave DIFF-001",
+      "图标组合 DIFF-002",
+      "键盘 DIFF-003",
+      "autoFocus DIFF-004",
+      "classNames 剩余面 DIFF-005",
+      "RTL DIFF-006",
+      "焦点回调 DIFF-007",
+      "Group name DIFF-008",
+      "vertical DIFF-009",
+      "-1px 边框折叠 DIFF-010",
+      "block/badge DIFF-011",
+      "wireframe DIFF-013"
+    ]
   },
-  {
-   "id": "badge",
-   "file": "demo/badge.tsx"
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "不可用",
+        "大小",
+        "单选组合",
+        "配置方式",
+        "按钮样式",
+        "填底的按钮样式",
+        "功能 API 表"
+      ],
+      "apiRows": 29,
+      "minElements": 16
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "rd",
+                "min": 16
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "rd#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.0096,
+                "note": "绝对像素守卫：colorText 墨迹占比≥0.0096（实测 0.0192）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "rd#0",
+                "color": "#adadad",
+                "tolerance": 2,
+                "min_ratio": 0.0013,
+                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.0013（实测 0.0026）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "rd#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.0073,
+                "note": "绝对像素守卫：colorText 墨迹占比≥0.0073（实测 0.0145）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "rd#0",
+                "color": "#adadad",
+                "tolerance": 2,
+                "min_ratio": 0.0041,
+                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.0041（实测 0.0082）"
+              }
+            ]
+          },
+          {
+            "name": "RD-b1 token/defaults",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd#0.box_size",
+                "expect": 16,
+                "note": "radioSize=fontSizeLG"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#0.dot_size",
+                "expect": 6,
+                "note": "radioSize-(4+lineWidth)*2（非 wireframe）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#0.line_width",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#0.label_pad",
+                "expect": 8,
+                "note": "paddingXS"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#0.margin_end",
+                "expect": 8,
+                "note": "wrapperMarginInlineEnd=marginXS"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#0.box_bg",
+                "expect": "token:colorBgContainer"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#0.box_bg_checked",
+                "expect": "token:colorPrimary",
+                "note": "radioBgColor 非 wireframe"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#0.dot_color",
+                "expect": "token:colorWhite",
+                "note": "radioColor 非 wireframe"
+              }
+            ]
+          },
+          {
+            "name": "B-rd1 非受控选中",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "rd#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "rd#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd#0.checked",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd.tap_count",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "rd#1",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "不可用",
+        "cases": [
+          {
+            "name": "RD-d1 失效面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd#1.disabled",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#1.box_bg_disabled",
+                "expect": "token:colorBgContainerDisabled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#1.dot_color_disabled",
+                "expect": "token:colorTextDisabled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#2.checked",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "B-rd2 失效不选中",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "rd#1"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "rd#1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd#1.checked",
+                "expect": false,
+                "note": "失效无交互区不选中"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "大小",
+        "cases": [
+          {
+            "name": "RD-s1 三档按钮面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd#3.btn_height",
+                "expect": 40,
+                "note": "controlHeightLG"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#3.btn_font",
+                "expect": 16,
+                "note": "fontSizeLG"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#3.btn_radius",
+                "expect": 8,
+                "note": "radiusLG=8（官方 large 首钮 TL/BL=8 DOM 读数）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#4.btn_height",
+                "expect": 32,
+                "note": "controlHeight"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#5.btn_height",
+                "expect": 24,
+                "note": "controlHeightSM"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#5.btn_pad_inline",
+                "expect": 7,
+                "note": "paddingXS-lineWidth"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "单选组合",
+        "cases": [
+          {
+            "name": "RD-g1 受控单值",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd#6.options",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd.group6_vals",
+                "expect": "1",
+                "note": "icon 组合 label 挂账 DIFF-002 文本镜像"
+              }
+            ]
+          },
+          {
+            "name": "B-rd3 换选",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "rd#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "rd#6opt1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd.group6_vals",
+                "expect": "2",
+                "note": "selectOption 单值换选+受控联动"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "配置方式",
+        "cases": [
+          {
+            "name": "RD-o1 四组面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd#7.options",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd.group7_vals",
+                "expect": "Apple"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#8.options",
+                "expect": 3,
+                "note": "Orange 失效项"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#9.options",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#10.options",
+                "expect": 3
+              }
+            ]
+          },
+          {
+            "name": "B-rd4 组换选",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "rd#7"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "rd#7opt1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd.group7_vals",
+                "expect": "Pear",
+                "note": "受控组联动+Rebuild"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "按钮样式",
+        "cases": [
+          {
+            "name": "RD-btn1 中档 outline",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd#11.btn_height",
+                "expect": 32
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#12.disabled",
+                "expect": false,
+                "note": "b 项失效整组不失效"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#13.disabled",
+                "expect": true,
+                "note": "整组失效"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#11.btn_solid",
+                "expect": false
+              }
+            ]
+          },
+          {
+            "name": "B-rd5 整组失效不选",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "rd#13"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "rd#13opt1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd#11.btn_checked_bg",
+                "expect": "token:colorPrimary",
+                "note": "整组失效点击不换选（选中底面不变）"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "填底的按钮样式",
+        "cases": [
+          {
+            "name": "RD-btn2 solid 面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd#14.btn_solid",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#14.btn_checked_bg",
+                "expect": "token:colorPrimary",
+                "note": "solid checked bg=colorPrimary"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
-  {
-   "id": "basic",
-   "file": "demo/basic.tsx"
+  "notes": {
+    "p1": [],
+    "skip": [
+      "component-token F6",
+      "wireframe DIFF-013",
+      "style-class/_semantic/debug×2/badge/radiogroup-more/radiogroup-with-name/radiogroup-block 不入窗",
+      "wave DIFF-001",
+      "G-06 装饰不进 Tab",
+      "G-16 resize 独立轮"
+    ]
   },
-  {
-   "id": "component-token",
-   "file": "demo/component-token.tsx"
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/radio_props.go",
+      "ui/kit/radio_theme.go",
+      "ui/kit/radio_render.go",
+      "ui/kit/radio_state.go"
+    ],
+    "window": "radio",
+    "state": "spec"
   },
-  {
-   "id": "debug-group-width",
-   "file": "demo/debug-group-width.tsx"
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/radio/testdata/spec_golden/radio_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件）"
   },
-  {
-   "id": "debug-upload",
-   "file": "demo/debug-upload.tsx"
-  },
-  {
-   "id": "disabled",
-   "file": "demo/disabled.tsx"
-  },
-  {
-   "id": "radiobutton",
-   "file": "demo/radiobutton.tsx"
-  },
-  {
-   "id": "radiobutton-solid",
-   "file": "demo/radiobutton-solid.tsx"
-  },
-  {
-   "id": "radiogroup",
-   "file": "demo/radiogroup.tsx"
-  },
-  {
-   "id": "radiogroup-block",
-   "file": "demo/radiogroup-block.tsx"
-  },
-  {
-   "id": "radiogroup-more",
-   "file": "demo/radiogroup-more.tsx"
-  },
-  {
-   "id": "radiogroup-options",
-   "file": "demo/radiogroup-options.tsx"
-  },
-  {
-   "id": "radiogroup-with-name",
-   "file": "demo/radiogroup-with-name.tsx"
-  },
-  {
-   "id": "size",
-   "file": "demo/size.tsx"
-  },
-  {
-   "id": "style-class",
-   "file": "demo/style-class.tsx"
-  },
-  {
-   "id": "wireframe",
-   "file": "demo/wireframe.tsx"
-  }
- ]
+  "demos": [
+    {
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx"
+    },
+    {
+      "id": "badge",
+      "file": "demo/badge.tsx"
+    },
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx"
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx"
+    },
+    {
+      "id": "debug-group-width",
+      "file": "demo/debug-group-width.tsx"
+    },
+    {
+      "id": "debug-upload",
+      "file": "demo/debug-upload.tsx"
+    },
+    {
+      "id": "disabled",
+      "file": "demo/disabled.tsx"
+    },
+    {
+      "id": "radiobutton",
+      "file": "demo/radiobutton.tsx"
+    },
+    {
+      "id": "radiobutton-solid",
+      "file": "demo/radiobutton-solid.tsx"
+    },
+    {
+      "id": "radiogroup",
+      "file": "demo/radiogroup.tsx"
+    },
+    {
+      "id": "radiogroup-block",
+      "file": "demo/radiogroup-block.tsx"
+    },
+    {
+      "id": "radiogroup-more",
+      "file": "demo/radiogroup-more.tsx"
+    },
+    {
+      "id": "radiogroup-options",
+      "file": "demo/radiogroup-options.tsx"
+    },
+    {
+      "id": "radiogroup-with-name",
+      "file": "demo/radiogroup-with-name.tsx"
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx"
+    },
+    {
+      "id": "style-class",
+      "file": "demo/style-class.tsx"
+    },
+    {
+      "id": "wireframe",
+      "file": "demo/wireframe.tsx"
+    }
+  ]
 }

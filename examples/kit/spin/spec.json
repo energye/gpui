@@ -361,6 +361,66 @@
         "name": "基本",
         "cases": [
           {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "sp#0",
+                "color": "#8c8c8c",
+                "tolerance": 2,
+                "min_ratio": 0.0262,
+                "note": "绝对像素守卫：colorTextDescription 墨迹占比≥0.0262（实测 0.0525）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "sp#0",
+                "color": "#7e7e7e",
+                "tolerance": 2,
+                "min_ratio": 0.0262,
+                "note": "绝对像素守卫：colorTextDescription 墨迹占比≥0.0262（实测 0.0525）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "sp#0",
+                "color": "#8c8c8c",
+                "tolerance": 2,
+                "min_ratio": 0.0294,
+                "note": "绝对像素守卫：colorTextDescription 墨迹占比≥0.0294（实测 0.0588）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "sp#0",
+                "color": "#7e7e7e",
+                "tolerance": 2,
+                "min_ratio": 0.0312,
+                "note": "绝对像素守卫：colorTextDescription 墨迹占比≥0.0312（实测 0.0623）"
+              }
+            ]
+          },
+          {
             "name": "SP-b1 基本",
             "theme": "default",
             "then": [

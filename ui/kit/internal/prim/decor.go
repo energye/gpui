@@ -210,6 +210,10 @@ func NewDecoratedBox(w, h float64, spec DecorSpec, child rendering.RenderObject)
 	}
 	if child != nil {
 		inner.AddChild(child)
+	} else if inner.FixedWidth <= 0 && inner.FixedHeight <= 0 {
+		// 无子装饰盒（纯背景/边框块）：按父约束填充自己，否则松约束下缩成 0×0、
+		// 背景整片不可见（flex/space 示例色块实证）。
+		inner.FillParent = true
 	}
 	specCopy := spec
 	inner.OnPaint = func(pc *rendering.PaintContext, size rendering.Size) {

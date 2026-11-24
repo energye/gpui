@@ -901,6 +901,70 @@
         "name": "基本",
         "cases": [
           {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "alert-close#0"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "alert-close#0",
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "alert-close#0"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "alert-close#0",
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "alert-close#0"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "alert-close#0",
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "alert-close#0"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "alert-close#0",
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
             "name": "A-b1 token/四态面",
             "theme": "default",
             "then": [
@@ -1086,8 +1150,7 @@
                   "frac": [
                     0.5,
                     0.5
-                  ],
-                  "note": "close 紧随内容（引擎洞 K6：块级铺满待 tight child 约束回填）"
+                  ]
                 }
               }
             ],

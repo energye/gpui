@@ -1,1788 +1,1848 @@
 {
- "specVersion": 2,
- "component": "switch",
- "behaviorPrefix": "SW",
- "antd": {
-  "version": "6.5.1",
-  "sources": {
-   "api": "components/switch/index.zh-CN.md#api",
-   "style": "components/switch/style/index.ts",
-   "demos": [
-    "_semantic",
-    "basic",
-    "component-token",
-    "disabled",
-    "loading",
-    "size",
-    "style-class",
-    "text"
-   ],
-   "semantic": "官方 semantic root/content/indicator 三节点",
-   "tests": "components/switch/__tests__"
-  }
- },
- "api": [
-  {
-   "name": "checked",
-   "type": "boolean",
-   "default": "false",
-   "table": "API",
-   "parent": "",
-   "desc": "受控选中（checked|value 别名合并）",
-   "kit": "SwitchProps.Checked/CheckedSet"
-  },
-  {
-   "name": "defaultChecked",
-   "type": "boolean",
-   "default": "false",
-   "table": "API",
-   "parent": "",
-   "desc": "非受控初值（defaultChecked|defaultValue 别名合并）",
-   "kit": "SwitchProps.DefaultChecked/DefaultCheckedSet"
-  },
-  {
-   "name": "checkedChildren",
-   "type": "ReactNode",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "打开态内容（文本等价；图标/组合 diff:DIFF-002）",
-   "kit": "SwitchProps.CheckedChildren"
-  },
-  {
-   "name": "unCheckedChildren",
-   "type": "ReactNode",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "关闭态内容",
-   "kit": "SwitchProps.UncheckedChildren"
-  },
-  {
-   "name": "size",
-   "type": "'medium' | 'small'",
-   "default": "medium",
-   "table": "API",
-   "parent": "",
-   "desc": "尺寸（legacy default 同 medium）",
-   "kit": "SwitchProps.Size"
-  },
-  {
-   "name": "disabled",
-   "type": "boolean",
-   "default": "false",
-   "table": "API",
-   "parent": "",
-   "desc": "失效（整体 opacity switchDisabledOpacity）",
-   "kit": "SwitchProps.Disabled"
-  },
-  {
-   "name": "loading",
-   "type": "boolean",
-   "default": "false",
-   "table": "API",
-   "parent": "",
-   "desc": "加载中（mergedDisabled；把手 spinner）（spin 旋转 diff:DIFF-003）",
-   "kit": "SwitchProps.Loading"
-  },
-  {
-   "name": "autoFocus",
-   "type": "boolean",
-   "default": "false",
-   "table": "API",
-   "parent": "",
-   "desc": "自动聚焦",
-   "kit": "diff:DIFF-004"
-  },
-  {
-   "name": "onChange",
-   "type": "function(checked: boolean, event: Event)",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "变化回调",
-   "kit": "SwitchProps.OnChange"
-  },
-  {
-   "name": "onClick",
-   "type": "function(checked: boolean, event: Event)",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "点击回调",
-   "kit": "SwitchProps.OnClick"
-  },
-  {
-   "name": "value",
-   "type": "boolean",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "checked 别名（5.12+）（别名合并消费）",
-   "kit": "SwitchProps.Checked"
-  },
-  {
-   "name": "defaultValue",
-   "type": "boolean",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "defaultChecked 别名（别名合并消费）",
-   "kit": "SwitchProps.DefaultChecked"
-  },
-  {
-   "name": "classNames",
-   "type": "Record<SemanticDOM, string>",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "语义类名",
-   "kit": "diff:DIFF-005"
-  },
-  {
-   "name": "styles",
-   "type": "Record<SemanticDOM, CSSProperties>",
-   "default": "-",
-   "table": "API",
-   "parent": "",
-   "desc": "语义样式（类型化 TrackBg）（content/indicator diff:DIFF-005）",
-   "kit": "SwitchStyles.TrackBg"
-  }
- ],
- "semanticDom": [
-  "root",
-  "content",
-  "indicator"
- ],
- "selectors": [
-  {
-   "selector": "",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
-    },
-    {
-     "key": "key",
-     "value": "value"
+  "specVersion": 2,
+  "component": "switch",
+  "behaviorPrefix": "SW",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/switch/index.zh-CN.md#api",
+      "style": "components/switch/style/index.ts",
+      "demos": [
+        "_semantic",
+        "basic",
+        "component-token",
+        "disabled",
+        "loading",
+        "size",
+        "style-class",
+        "text"
+      ],
+      "semantic": "官方 semantic root/content/indicator 三节点",
+      "tests": "components/switch/__tests__"
     }
-   ]
   },
-  {
-   "selector": ".ant-switch",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  "api": [
     {
-     "key": "key",
-     "value": "value"
+      "name": "checked",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "受控选中（checked|value 别名合并）",
+      "kit": "SwitchProps.Checked/CheckedSet"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "defaultChecked",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "非受控初值（defaultChecked|defaultValue 别名合并）",
+      "kit": "SwitchProps.DefaultChecked/DefaultCheckedSet"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "checkedChildren",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "打开态内容（文本等价；图标/组合 diff:DIFF-002）",
+      "kit": "SwitchProps.CheckedChildren"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "unCheckedChildren",
+      "type": "ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "关闭态内容",
+      "kit": "SwitchProps.UncheckedChildren"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "size",
+      "type": "'medium' | 'small'",
+      "default": "medium",
+      "table": "API",
+      "parent": "",
+      "desc": "尺寸（legacy default 同 medium）",
+      "kit": "SwitchProps.Size"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "失效（整体 opacity switchDisabledOpacity）",
+      "kit": "SwitchProps.Disabled"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "加载中（mergedDisabled；把手 spinner）（spin 旋转 diff:DIFF-003）",
+      "kit": "SwitchProps.Loading"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "autoFocus",
+      "type": "boolean",
+      "default": "false",
+      "table": "API",
+      "parent": "",
+      "desc": "自动聚焦",
+      "kit": "diff:DIFF-004"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "onChange",
+      "type": "function(checked: boolean, event: Event)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "变化回调",
+      "kit": "SwitchProps.OnChange"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "onClick",
+      "type": "function(checked: boolean, event: Event)",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "点击回调",
+      "kit": "SwitchProps.OnClick"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "value",
+      "type": "boolean",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "checked 别名（5.12+）（别名合并消费）",
+      "kit": "SwitchProps.Checked"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "defaultValue",
+      "type": "boolean",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "defaultChecked 别名（别名合并消费）",
+      "kit": "SwitchProps.DefaultChecked"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "classNames",
+      "type": "Record<SemanticDOM, string>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义类名",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "styles",
+      "type": "Record<SemanticDOM, CSSProperties>",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语义样式（类型化 TrackBg）（content/indicator diff:DIFF-005）",
+      "kit": "SwitchStyles.TrackBg"
     }
-   ]
-  },
-  {
-   "selector": ".ant-switch .ant-switch-handle",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  ],
+  "semanticDom": [
+    "root",
+    "content",
+    "indicator"
+  ],
+  "selectors": [
     {
-     "key": "key",
-     "value": "value"
+      "selector": "",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
     },
     {
-     "key": "key",
-     "value": "value"
+      "selector": ".ant-switch",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
     },
     {
-     "key": "key",
-     "value": "value"
+      "selector": ".ant-switch .ant-switch-handle",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
     },
     {
-     "key": "key",
-     "value": "value"
+      "selector": ".ant-switch .ant-switch-handle::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
     },
     {
-     "key": "key",
-     "value": "value"
+      "selector": ".ant-switch .ant-switch-inner",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
     },
     {
-     "key": "key",
-     "value": "value"
+      "selector": ".ant-switch .ant-switch-loading-icon${token.iconCls}",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-checked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-checked .ant-switch-handle",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-checked .ant-switch-inner",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-checked .ant-switch-inner .ant-switch-inner-checked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-checked .ant-switch-inner .ant-switch-inner-unchecked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-checked .ant-switch-loading-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-checked:hover:not(.ant-switch-disabled)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-loading, &.ant-switch-disabled",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-loading, &.ant-switch-disabled *",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-small",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-small .ant-switch-handle",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-small .ant-switch-inner",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-small .ant-switch-inner .ant-switch-inner-checked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-small .ant-switch-inner .ant-switch-inner-checked, .ant-switch-inner-unchecked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-small .ant-switch-inner .ant-switch-inner-unchecked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-small .ant-switch-loading-icon",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-small.ant-switch-checked .ant-switch-handle",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-small.ant-switch-checked .ant-switch-inner",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-small.ant-switch-checked .ant-switch-inner .ant-switch-inner-checked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-small.ant-switch-checked .ant-switch-inner .ant-switch-inner-unchecked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-small:not(.ant-switch-disabled):active.ant-switch-checked .ant-switch-inner .ant-switch-inner-checked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch.ant-switch-small:not(.ant-switch-disabled):active:not(.ant-switch-checked) .ant-switch-inner .ant-switch-inner-unchecked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch:hover:not(.ant-switch-disabled)",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch:not(.ant-switch-disabled):active .ant-switch-handle::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch:not(.ant-switch-disabled):active.ant-switch-checked .ant-switch-handle::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch:not(.ant-switch-disabled):active.ant-switch-checked .ant-switch-inner .ant-switch-inner-checked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
+    },
+    {
+      "selector": ".ant-switch:not(.ant-switch-disabled):active:not(.ant-switch-checked) .ant-switch-inner .ant-switch-inner-unchecked",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "key",
+          "value": "value"
+        },
+        {
+          "key": "key",
+          "value": "value"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "selector": ".ant-switch .ant-switch-handle::before",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  ],
+  "tokens": [
     {
-     "key": "key",
-     "value": "value"
+      "name": "trackHeight",
+      "type": "number | string",
+      "desc": "开关高度",
+      "src": "ComponentToken"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "trackHeightSM",
+      "type": "number | string",
+      "desc": "小号开关高度",
+      "src": "ComponentToken"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "trackMinWidth",
+      "type": "number | string",
+      "desc": "开关最小宽度",
+      "src": "ComponentToken"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "trackMinWidthSM",
+      "type": "number | string",
+      "desc": "小号开关最小宽度",
+      "src": "ComponentToken"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "trackPadding",
+      "type": "number",
+      "desc": "开关内边距（固定 2）",
+      "src": "ComponentToken"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "handleBg",
+      "type": "string",
+      "desc": "把手背景色",
+      "src": "ComponentToken"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "handleShadow",
+      "type": "string",
+      "desc": "把手阴影",
+      "src": "ComponentToken"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "handleSize",
+      "type": "number",
+      "desc": "把手大小",
+      "src": "ComponentToken"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "handleSizeSM",
+      "type": "number",
+      "desc": "小号把手大小",
+      "src": "ComponentToken"
     },
     {
-     "key": "key",
-     "value": "value"
+      "name": "innerMinMargin",
+      "type": "number",
+      "desc": "内容区最小边距",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "innerMaxMargin",
+      "type": "number",
+      "desc": "内容区最大边距",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "innerMinMarginSM",
+      "type": "number",
+      "desc": "小号内容区最小边距",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "innerMaxMarginSM",
+      "type": "number",
+      "desc": "小号内容区最大边距",
+      "src": "ComponentToken"
+    },
+    {
+      "name": "switchDuration",
+      "type": "string",
+      "src": "SwitchToken"
+    },
+    {
+      "name": "switchColor",
+      "type": "string",
+      "src": "SwitchToken"
+    },
+    {
+      "name": "switchDisabledOpacity",
+      "type": "number",
+      "src": "SwitchToken"
+    },
+    {
+      "name": "switchLoadingIconSize",
+      "type": "number | string",
+      "src": "SwitchToken"
+    },
+    {
+      "name": "switchLoadingIconColor",
+      "type": "string",
+      "src": "SwitchToken"
+    },
+    {
+      "name": "switchHandleActiveInset",
+      "type": "string",
+      "src": "SwitchToken"
     }
-   ]
-  },
-  {
-   "selector": ".ant-switch .ant-switch-inner",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  ],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
     {
-     "key": "key",
-     "value": "value"
+      "file": "__tests__/index.test.tsx",
+      "title": "should has click wave effect",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
     },
     {
-     "key": "key",
-     "value": "value"
+      "file": "__tests__/index.test.tsx",
+      "title": "should be controlled by value",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
     },
     {
-     "key": "key",
-     "value": "value"
+      "file": "__tests__/index.test.tsx",
+      "title": "should be uncontrolled by defaultValue",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
     },
     {
-     "key": "key",
-     "value": "value"
+      "file": "__tests__/index.test.tsx",
+      "title": "have static property for type detecting",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
     },
     {
-     "key": "key",
-     "value": "value"
+      "file": "__tests__/index.test.tsx",
+      "title": "inner element have min-height",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
     },
     {
-     "key": "key",
-     "value": "value"
+      "file": "__tests__/index.test.tsx",
+      "title": "support styles and classNames",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
     },
     {
-     "key": "key",
-     "value": "value"
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should render classNames function correctly with small size",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should render classNames function correctly without small size",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should render styles object correctly",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should render the complete demo structure",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should call classNames function with correct parameters",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/semantic.test.tsx",
+      "title": "should follow root style priority",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/wave.test.tsx",
+      "title": "should have click wave effect",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
     }
-   ]
-  },
-  {
-   "selector": ".ant-switch .ant-switch-loading-icon${token.iconCls}",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  ],
+  "a11y": [
     {
-     "key": "key",
-     "value": "value"
+      "item": "switch",
+      "assert": "button role 可聚焦可切换；disabled/loading 无交互面"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "wave 点击动效",
+      "official": "Wave 包装点击涟漪",
+      "kit": "挂账（挂账池余量，同 Button DIFF-007）",
+      "why": "能力增量"
     },
     {
-     "key": "key",
-     "value": "value"
+      "id": "DIFF-002",
+      "item": "checkedChildren/unCheckedChildren 图标与 ReactNode 组合 face",
+      "official": "任意 ReactNode（图标/图标+文字 Flex 组合）",
+      "kit": "文本等价已实现（On/Off、1/0）；图标与组合 face 挂账",
+      "why": "能力增量"
     },
     {
-     "key": "key",
-     "value": "value"
+      "id": "DIFF-003",
+      "item": "loading spin 旋转动效",
+      "official": "LoadingOutlined spin:true（anticon-spin 读数实证）",
+      "kit": "spinner 静态油漆（同 Skeleton active 静态油漆口径；Badge ticker 机制可复用）",
+      "why": "能力增量"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-checked",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-checked .ant-switch-handle",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-checked .ant-switch-inner",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "id": "DIFF-004",
+      "item": "autoFocus",
+      "official": "挂载后自动聚焦",
+      "kit": "挂账（F0-4 焦点环机制已建，接线另轮）",
+      "why": "能力增量"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-checked .ant-switch-inner .ant-switch-inner-checked",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "id": "DIFF-005",
+      "item": "classNames/styles 剩余面",
+      "official": "root/content/indicator 三节点任意覆盖",
+      "kit": "类型化最小面（styles.root.background→TrackBg）；content/indicator 挂账",
+      "why": "C11"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-checked .ant-switch-inner .ant-switch-inner-unchecked",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "id": "DIFF-006",
+      "item": "RTL direction",
+      "official": "-rtl 镜像（把手/文字起止互换）",
+      "kit": "挂账",
+      "why": "方向系统"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-checked .ant-switch-loading-icon",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-checked:hover:not(.ant-switch-disabled)",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-loading, &.ant-switch-disabled",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "id": "DIFF-007",
+      "item": "按压 inner 文字微移面",
+      "official": "active 时 inner margin ±2×trackPadding",
+      "kit": "按压把手 -30% 拉伸已实现；inner 微移挂账",
+      "why": "能力增量"
     },
     {
-     "key": "key",
-     "value": "value"
+      "id": "DIFF-008",
+      "item": "键盘空格切换",
+      "official": "button 元素空格/回车切换",
+      "kit": "挂账（同 Button 交互面口径）",
+      "why": "能力增量"
     }
-   ]
+  ],
+  "benchmark": {
+    "stateMatrix": "checked×size×disabled×loading×theme(4)",
+    "geometry": {
+      "track": "height fontSize*lineHeight=22 / SM controlHeight/2=16；minWidth 44/28；padding 2 固定",
+      "handle": "height-2*padding=18 / SM 12；未选贴左已选贴右；按压 End 侧拉伸 30%",
+      "inner": "minMargin handleSize/2=9 / maxMargin handleSize+padding*3=24；文字白字 fontSizeSM 行盒=trackHeight"
+    },
+    "interactionRules": "点击翻转（非受控落库+双回调；受控只回调）；disabled/loading 抑制（mergedDisabled）；loading/disabled 整体 opacity 0.65",
+    "demoCoverage": "5/8 official 非 debug（component-token F6；style-class C11；_semantic 工具）",
+    "fixtures": "9 switch 见 main.go swFixtures（单源，漂移守卫）",
+    "gaps": [
+      "wave DIFF-001",
+      "children 图标组合 DIFF-002",
+      "spin 旋转 DIFF-003",
+      "autoFocus DIFF-004",
+      "classNames 剩余面 DIFF-005",
+      "RTL DIFF-006",
+      "键盘切换 DIFF-008"
+    ]
   },
-  {
-   "selector": ".ant-switch.ant-switch-loading, &.ant-switch-disabled *",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "文字与图标",
+        "尺寸",
+        "失效",
+        "加载中",
+        "功能 API 表"
+      ],
+      "apiRows": 14,
+      "minElements": 9
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "sw",
+                "min": 9
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "sw#0",
+                "color": "#1677ff",
+                "tolerance": 2,
+                "min_ratio": 0.2144,
+                "note": "绝对像素守卫：colorPrimary 墨迹占比≥0.2144（实测 0.4287）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "sw#0",
+                "color": "#ffffff",
+                "tolerance": 2,
+                "min_ratio": 0.1115,
+                "note": "绝对像素守卫：colorTextLightSolid 墨迹占比≥0.1115（实测 0.2231）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "sw#0",
+                "color": "#1677ff",
+                "tolerance": 2,
+                "min_ratio": 0.1792,
+                "note": "绝对像素守卫：colorPrimary 墨迹占比≥0.1792（实测 0.3585）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "sw#0",
+                "color": "#ffffff",
+                "tolerance": 2,
+                "min_ratio": 0.0888,
+                "note": "绝对像素守卫：colorTextLightSolid 墨迹占比≥0.0888（实测 0.1777）"
+              }
+            ]
+          },
+          {
+            "name": "SW-b1 token/defaults",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.track_height",
+                "expect": 22,
+                "note": "fontSize14×lineHeight 官方同式"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.min_width",
+                "expect": 44
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.handle",
+                "expect": 18
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.min_margin",
+                "expect": 9
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.max_margin",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.track_padding",
+                "expect": 2,
+                "note": "官方 Fixed value"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.track_bg_checked",
+                "expect": "token:colorPrimary"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.text_color",
+                "expect": "token:colorTextLightSolid"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.handle_bg",
+                "expect": "token:colorWhite"
+              }
+            ]
+          },
+          {
+            "name": "B-sw1 非受控翻转",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "sw#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sw#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.checked",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw.tap_count",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "B-sw2 受控只回调不落库",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "sw#1"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sw#1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#1.checked",
+                "expect": true,
+                "note": "受控 props 真值不变（官方 useControlledState）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw.controlled_count",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "sw#4",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "SW-b2 compact 几何阶梯",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.track_height",
+                "expect": 20,
+                "note": "compact fontSize12×lineHeight1.6667"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.min_width",
+                "expect": 40
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.handle",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.min_margin",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.max_margin",
+                "expect": 22
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.track_bg_checked",
+                "expect": "token:colorPrimary"
+              }
+            ]
+          },
+          {
+            "name": "SW-b3 dark_compact 几何阶梯",
+            "theme": "dark-compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.track_height",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.min_width",
+                "expect": 40
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.handle",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.min_margin",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.max_margin",
+                "expect": 22
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.track_bg_checked",
+                "expect": "token:colorPrimary"
+              }
+            ]
+          },
+          {
+            "name": "SW-b4 dark 几何与 token",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.track_height",
+                "expect": 22,
+                "note": "dark fontSize14 同 default"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.min_width",
+                "expect": 44
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.handle",
+                "expect": 18
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.min_margin",
+                "expect": 9
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.max_margin",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.track_bg_checked",
+                "expect": "token:colorPrimary"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.track_bg",
+                "expect": "token:colorTextQuaternary"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "文字与图标",
+        "cases": [
+          {
+            "name": "SW-t1 文字开关几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#3.width",
+                "expect": 44,
+                "note": "1/0 窄于 minWidth（收缩宽 44 兜底）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#2.width",
+                "expect": 52.8,
+                "note": "On/Off 收缩宽>minWidth（实测钉值 52.8）"
+              }
+            ]
+          },
+          {
+            "name": "B-sw3 文字开关翻转",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "sw#2"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sw#2",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#2.checked",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "尺寸",
+        "cases": [
+          {
+            "name": "SW-s1 small 几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.height",
+                "expect": 16,
+                "note": "controlHeight/2"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.min_width",
+                "expect": 28
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.handle",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.min_margin",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.max_margin",
+                "expect": 18
+              }
+            ]
+          },
+          {
+            "name": "SW-s2 compact small",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.height",
+                "expect": 14,
+                "note": "compact controlHeight/2"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.min_width",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.handle",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.min_margin",
+                "expect": 5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.max_margin",
+                "expect": 16
+              }
+            ]
+          },
+          {
+            "name": "SW-s3 dark_compact small",
+            "theme": "dark-compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.height",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.min_width",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.handle",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.min_margin",
+                "expect": 5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.max_margin",
+                "expect": 16
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "失效",
+        "cases": [
+          {
+            "name": "SW-d1 失效面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#6.disabled",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#6.disabled_opacity",
+                "expect": 0.65,
+                "note": "官方 DOM 读数 opacity 0.65 实证"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#6.track_bg_checked",
+                "expect": "token:colorPrimary",
+                "note": "失效底色保持 primary，靠根 opacity 降透明"
+              }
+            ]
+          },
+          {
+            "name": "B-sw4 失效不翻转",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "sw#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sw#6",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#6.checked",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#6.disable_count",
+                "expect": 0,
+                "note": "disabled 无交互区回调不触发"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "加载中",
+        "cases": [
+          {
+            "name": "SW-l1 loading 面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#7.loading",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#7.loading_icon_size",
+                "expect": 14,
+                "note": "medium 继承根字号（DOM 读数 14px 实证）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#8.loading_icon_size",
+                "expect": 9,
+                "note": "small=fontSizeIcon*0.75（DOM 读数 9px 实证）"
+              }
+            ]
+          },
+          {
+            "name": "B-sw5 loading 不翻转",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "sw#7"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sw#7",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sw#7.checked",
+                "expect": true,
+                "note": "loading mergedDisabled 抑制（活态镜像）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#7.loading_count",
+                "expect": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "component-token F6",
+      "style-class/_semantic C11 工具 demo 不入窗",
+      "wave 动效 DIFF-001",
+      "checkedChildren 图标/组合 face DIFF-002",
+      "loading spin 旋转 DIFF-003",
+      "G-06 装饰不进 Tab",
+      "G-16 resize 独立轮"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "icon"
+    ],
+    "kitFiles": [
+      "ui/kit/switch_props.go",
+      "ui/kit/switch_theme.go",
+      "ui/kit/switch_render.go",
+      "ui/kit/switch_state.go"
+    ],
+    "window": "switch",
+    "state": "spec"
+  },
+  "golden": {
+    "backend": [
+      "native",
+      "gl"
+    ],
+    "tolerance": 0,
+    "baseline": "examples/kit/switch/testdata/spec_golden/switch_frame.json",
+    "fingerprints": [
+      "layout:sec-*",
+      "colorgrid:page",
+      "inkrows:text"
+    ],
+    "description": "数值指纹基线（四主题分文件）"
+  },
+  "demos": [
     {
-     "key": "key",
-     "value": "value"
+      "id": "_semantic",
+      "file": "demo/_semantic.tsx"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-rtl",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-small",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "id": "basic",
+      "file": "demo/basic.tsx"
     },
     {
-     "key": "key",
-     "value": "value"
+      "id": "component-token",
+      "file": "demo/component-token.tsx"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-small .ant-switch-handle",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "id": "disabled",
+      "file": "demo/disabled.tsx"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-small .ant-switch-inner",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "id": "loading",
+      "file": "demo/loading.tsx"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-small .ant-switch-inner .ant-switch-inner-checked",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "id": "size",
+      "file": "demo/size.tsx"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-small .ant-switch-inner .ant-switch-inner-checked, .ant-switch-inner-unchecked",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-small .ant-switch-inner .ant-switch-inner-unchecked",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "id": "style-class",
+      "file": "demo/style-class.tsx"
     },
     {
-     "key": "key",
-     "value": "value"
+      "id": "text",
+      "file": "demo/text.tsx"
+    }
+  ],
+  "tokenDefaults": [
+    {
+      "key": "trackHeight",
+      "value": "fontSize*lineHeight=22"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-small .ant-switch-loading-icon",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "key": "trackHeightSM",
+      "value": "controlHeight/2=16"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-small.ant-switch-checked .ant-switch-handle",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-small.ant-switch-checked .ant-switch-inner",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "key": "trackMinWidth",
+      "value": "handleSize*2+padding*4=44"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-small.ant-switch-checked .ant-switch-inner .ant-switch-inner-checked",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "key": "trackMinWidthSM",
+      "value": "handleSizeSM*2+padding*2=28"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-small.ant-switch-checked .ant-switch-inner .ant-switch-inner-unchecked",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "key": "trackPadding",
+      "value": "2"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-small:not(.ant-switch-disabled):active.ant-switch-checked .ant-switch-inner .ant-switch-inner-checked",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "key": "handleBg",
+      "value": "colorWhite"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch.ant-switch-small:not(.ant-switch-disabled):active:not(.ant-switch-checked) .ant-switch-inner .ant-switch-inner-unchecked",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "key": "handleShadow",
+      "value": "0 2px 4px rgba(0,35,11,0.2)"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch:hover:not(.ant-switch-disabled)",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch:not(.ant-switch-disabled):active .ant-switch-handle::before",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "key": "handleSize",
+      "value": "height-padding*2=18"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch:not(.ant-switch-disabled):active.ant-switch-checked .ant-switch-handle::before",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "key": "handleSizeSM",
+      "value": "heightSM-padding*2=12"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch:not(.ant-switch-disabled):active.ant-switch-checked .ant-switch-inner .ant-switch-inner-checked",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "key": "innerMinMargin",
+      "value": "handleSize/2=9"
     },
     {
-     "key": "key",
-     "value": "value"
-    }
-   ]
-  },
-  {
-   "selector": ".ant-switch:not(.ant-switch-disabled):active:not(.ant-switch-checked) .ant-switch-inner .ant-switch-inner-unchecked",
-   "file": "index.ts",
-   "line": 2,
-   "css": [
-    {
-     "key": "key",
-     "value": "value"
+      "key": "innerMaxMargin",
+      "value": "handleSize+padding*3=24"
     },
     {
-     "key": "key",
-     "value": "value"
+      "key": "innerMinMarginSM",
+      "value": "handleSizeSM/2=6"
+    },
+    {
+      "key": "innerMaxMarginSM",
+      "value": "handleSizeSM+padding*3=18"
     }
-   ]
-  }
- ],
- "tokens": [
-  {
-   "name": "trackHeight",
-   "type": "number | string",
-   "desc": "开关高度",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "trackHeightSM",
-   "type": "number | string",
-   "desc": "小号开关高度",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "trackMinWidth",
-   "type": "number | string",
-   "desc": "开关最小宽度",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "trackMinWidthSM",
-   "type": "number | string",
-   "desc": "小号开关最小宽度",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "trackPadding",
-   "type": "number",
-   "desc": "开关内边距（固定 2）",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "handleBg",
-   "type": "string",
-   "desc": "把手背景色",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "handleShadow",
-   "type": "string",
-   "desc": "把手阴影",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "handleSize",
-   "type": "number",
-   "desc": "把手大小",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "handleSizeSM",
-   "type": "number",
-   "desc": "小号把手大小",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "innerMinMargin",
-   "type": "number",
-   "desc": "内容区最小边距",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "innerMaxMargin",
-   "type": "number",
-   "desc": "内容区最大边距",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "innerMinMarginSM",
-   "type": "number",
-   "desc": "小号内容区最小边距",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "innerMaxMarginSM",
-   "type": "number",
-   "desc": "小号内容区最大边距",
-   "src": "ComponentToken"
-  },
-  {
-   "name": "switchDuration",
-   "type": "string",
-   "src": "SwitchToken"
-  },
-  {
-   "name": "switchColor",
-   "type": "string",
-   "src": "SwitchToken"
-  },
-  {
-   "name": "switchDisabledOpacity",
-   "type": "number",
-   "src": "SwitchToken"
-  },
-  {
-   "name": "switchLoadingIconSize",
-   "type": "number | string",
-   "src": "SwitchToken"
-  },
-  {
-   "name": "switchLoadingIconColor",
-   "type": "string",
-   "src": "SwitchToken"
-  },
-  {
-   "name": "switchHandleActiveInset",
-   "type": "string",
-   "src": "SwitchToken"
-  }
- ],
- "unitless": [],
- "styleFns": [],
- "tests": [
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "should has click wave effect",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "should be controlled by value",
-   "expects": 4,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "should be uncontrolled by defaultValue",
-   "expects": 4,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "have static property for type detecting",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "inner element have min-height",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/index.test.tsx",
-   "title": "support styles and classNames",
-   "expects": 4,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should render classNames function correctly with small size",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should render classNames function correctly without small size",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should render styles object correctly",
-   "expects": 2,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should render the complete demo structure",
-   "expects": 4,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should call classNames function with correct parameters",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/semantic.test.tsx",
-   "title": "should follow root style priority",
-   "expects": 0,
-   "mapped": "⟦回填⟧"
-  },
-  {
-   "file": "__tests__/wave.test.tsx",
-   "title": "should have click wave effect",
-   "expects": 1,
-   "mapped": "⟦回填⟧"
-  }
- ],
- "a11y": [
-  {
-   "item": "switch",
-   "assert": "button role 可聚焦可切换；disabled/loading 无交互面"
-  }
- ],
- "differences": [
-  {
-   "id": "DIFF-001",
-   "item": "wave 点击动效",
-   "official": "Wave 包装点击涟漪",
-   "kit": "挂账（挂账池余量，同 Button DIFF-007）",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-002",
-   "item": "checkedChildren/unCheckedChildren 图标与 ReactNode 组合 face",
-   "official": "任意 ReactNode（图标/图标+文字 Flex 组合）",
-   "kit": "文本等价已实现（On/Off、1/0）；图标与组合 face 挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-003",
-   "item": "loading spin 旋转动效",
-   "official": "LoadingOutlined spin:true（anticon-spin 读数实证）",
-   "kit": "spinner 静态油漆（同 Skeleton active 静态油漆口径；Badge ticker 机制可复用）",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-004",
-   "item": "autoFocus",
-   "official": "挂载后自动聚焦",
-   "kit": "挂账（F0-4 焦点环机制已建，接线另轮）",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-005",
-   "item": "classNames/styles 剩余面",
-   "official": "root/content/indicator 三节点任意覆盖",
-   "kit": "类型化最小面（styles.root.background→TrackBg）；content/indicator 挂账",
-   "why": "C11"
-  },
-  {
-   "id": "DIFF-006",
-   "item": "RTL direction",
-   "official": "-rtl 镜像（把手/文字起止互换）",
-   "kit": "挂账",
-   "why": "方向系统"
-  },
-  {
-   "id": "DIFF-007",
-   "item": "按压 inner 文字微移面",
-   "official": "active 时 inner margin ±2×trackPadding",
-   "kit": "按压把手 -30% 拉伸已实现；inner 微移挂账",
-   "why": "能力增量"
-  },
-  {
-   "id": "DIFF-008",
-   "item": "键盘空格切换",
-   "official": "button 元素空格/回车切换",
-   "kit": "挂账（同 Button 交互面口径）",
-   "why": "能力增量"
-  }
- ],
- "benchmark": {
-  "stateMatrix": "checked×size×disabled×loading×theme(4)",
-  "geometry": {
-   "track": "height fontSize*lineHeight=22 / SM controlHeight/2=16；minWidth 44/28；padding 2 固定",
-   "handle": "height-2*padding=18 / SM 12；未选贴左已选贴右；按压 End 侧拉伸 30%",
-   "inner": "minMargin handleSize/2=9 / maxMargin handleSize+padding*3=24；文字白字 fontSizeSM 行盒=trackHeight"
-  },
-  "interactionRules": "点击翻转（非受控落库+双回调；受控只回调）；disabled/loading 抑制（mergedDisabled）；loading/disabled 整体 opacity 0.65",
-  "demoCoverage": "5/8 official 非 debug（component-token F6；style-class C11；_semantic 工具）",
-  "fixtures": "9 switch 见 main.go swFixtures（单源，漂移守卫）",
-  "gaps": [
-   "wave DIFF-001",
-   "children 图标组合 DIFF-002",
-   "spin 旋转 DIFF-003",
-   "autoFocus DIFF-004",
-   "classNames 剩余面 DIFF-005",
-   "RTL DIFF-006",
-   "键盘切换 DIFF-008"
   ]
- },
- "case": {
-  "structure": {
-   "sections": [
-    "说明",
-    "基本",
-    "文字与图标",
-    "尺寸",
-    "失效",
-    "加载中",
-    "功能 API 表"
-   ],
-   "apiRows": 14,
-   "minElements": 9
-  },
-  "sections": [
-   {
-    "name": "说明",
-    "cases": [
-     {
-      "name": "G-01 存在",
-      "then": [
-       {
-        "kind": "exists",
-        "anchor": "sw",
-        "min": 9
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "基本",
-    "cases": [
-     {
-      "name": "SW-b1 token/defaults",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.track_height",
-        "expect": 22,
-        "note": "fontSize14×lineHeight 官方同式"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.min_width",
-        "expect": 44
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.handle",
-        "expect": 18
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.min_margin",
-        "expect": 9
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.max_margin",
-        "expect": 24
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.track_padding",
-        "expect": 2,
-        "note": "官方 Fixed value"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.track_bg_checked",
-        "expect": "token:colorPrimary"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.text_color",
-        "expect": "token:colorTextLightSolid"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.handle_bg",
-        "expect": "token:colorWhite"
-       }
-      ]
-     },
-     {
-      "name": "B-sw1 非受控翻转",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "sw#0"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "sw#0",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.checked",
-        "expect": false
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw.tap_count",
-        "expect": 1
-       }
-      ]
-     },
-     {
-      "name": "B-sw2 受控只回调不落库",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "sw#1"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "sw#1",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#1.checked",
-        "expect": true,
-        "note": "受控 props 真值不变（官方 useControlledState）"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw.controlled_count",
-        "expect": 1
-       }
-      ]
-     },
-     {
-      "name": "G-12 静止零逐帧差",
-      "mode": "real-window",
-      "when": [
-       {
-        "waitFor": "frames:30"
-       }
-      ],
-      "then": [
-       {
-        "kind": "colorDelta",
-        "anchor": "sw#4",
-        "max_delta": 0
-       }
-      ]
-     },
-     {
-      "name": "G-13 滚轮往返",
-      "mode": "real-window",
-      "then": [
-       {
-        "template": "scroll-roundtrip"
-       }
-      ]
-     },
-     {
-      "name": "SW-b2 compact 几何阶梯",
-      "theme": "compact",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.track_height",
-        "expect": 20,
-        "note": "compact fontSize12×lineHeight1.6667"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.min_width",
-        "expect": 40
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.handle",
-        "expect": 16
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.min_margin",
-        "expect": 8
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.max_margin",
-        "expect": 22
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.track_bg_checked",
-        "expect": "token:colorPrimary"
-       }
-      ]
-     },
-     {
-      "name": "SW-b3 dark_compact 几何阶梯",
-      "theme": "dark-compact",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.track_height",
-        "expect": 20
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.min_width",
-        "expect": 40
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.handle",
-        "expect": 16
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.min_margin",
-        "expect": 8
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.max_margin",
-        "expect": 22
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.track_bg_checked",
-        "expect": "token:colorPrimary"
-       }
-      ]
-     },
-     {
-      "name": "SW-b4 dark 几何与 token",
-      "theme": "dark",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.track_height",
-        "expect": 22,
-        "note": "dark fontSize14 同 default"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.min_width",
-        "expect": 44
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.handle",
-        "expect": 18
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.min_margin",
-        "expect": 9
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.max_margin",
-        "expect": 24
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.track_bg_checked",
-        "expect": "token:colorPrimary"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#0.track_bg",
-        "expect": "token:colorTextQuaternary"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "文字与图标",
-    "cases": [
-     {
-      "name": "SW-t1 文字开关几何",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#3.width",
-        "expect": 44,
-        "note": "1/0 窄于 minWidth（收缩宽 44 兜底）"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#2.width",
-        "expect": 52.8,
-        "note": "On/Off 收缩宽>minWidth（实测钉值 52.8）"
-       }
-      ]
-     },
-     {
-      "name": "B-sw3 文字开关翻转",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "sw#2"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "sw#2",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#2.checked",
-        "expect": false
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "尺寸",
-    "cases": [
-     {
-      "name": "SW-s1 small 几何",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.height",
-        "expect": 16,
-        "note": "controlHeight/2"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.min_width",
-        "expect": 28
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.handle",
-        "expect": 12
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.min_margin",
-        "expect": 6
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.max_margin",
-        "expect": 18
-       }
-      ]
-     },
-     {
-      "name": "SW-s2 compact small",
-      "theme": "compact",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.height",
-        "expect": 14,
-        "note": "compact controlHeight/2"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.min_width",
-        "expect": 24
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.handle",
-        "expect": 10
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.min_margin",
-        "expect": 5
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.max_margin",
-        "expect": 16
-       }
-      ]
-     },
-     {
-      "name": "SW-s3 dark_compact small",
-      "theme": "dark-compact",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.height",
-        "expect": 14
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.min_width",
-        "expect": 24
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.handle",
-        "expect": 10
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.min_margin",
-        "expect": 5
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#5.max_margin",
-        "expect": 16
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "失效",
-    "cases": [
-     {
-      "name": "SW-d1 失效面",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#6.disabled",
-        "expect": true
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#6.disabled_opacity",
-        "expect": 0.65,
-        "note": "官方 DOM 读数 opacity 0.65 实证"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#6.track_bg_checked",
-        "expect": "token:colorPrimary",
-        "note": "失效底色保持 primary，靠根 opacity 降透明"
-       }
-      ]
-     },
-     {
-      "name": "B-sw4 失效不翻转",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "sw#6"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "sw#6",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#6.checked",
-        "expect": true
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#6.disable_count",
-        "expect": 0,
-        "note": "disabled 无交互区回调不触发"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "加载中",
-    "cases": [
-     {
-      "name": "SW-l1 loading 面",
-      "theme": "default",
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#7.loading",
-        "expect": true
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#7.loading_icon_size",
-        "expect": 14,
-        "note": "medium 继承根字号（DOM 读数 14px 实证）"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#8.loading_icon_size",
-        "expect": 9,
-        "note": "small=fontSizeIcon*0.75（DOM 读数 9px 实证）"
-       }
-      ]
-     },
-     {
-      "name": "B-sw5 loading 不翻转",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "sw#7"
-      },
-      "when": [
-       {
-        "click": {
-         "anchor": "sw#7",
-         "frac": [
-          0.5,
-          0.5
-         ]
-        }
-       }
-      ],
-      "then": [
-       {
-        "kind": "fact",
-        "expr": "fact:sw#7.checked",
-        "expect": true,
-        "note": "loading mergedDisabled 抑制（活态镜像）"
-       },
-       {
-        "kind": "fact",
-        "expr": "fact:sw#7.loading_count",
-        "expect": 0
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "功能 API 表",
-    "cases": [
-     {
-      "name": "API 表滚动可达（真窗）",
-      "mode": "real-window",
-      "given": {
-       "scrollTo": "api-table"
-      },
-      "then": [
-       {
-        "kind": "geometry",
-        "anchor": "api-table",
-        "in_view": true
-       }
-      ]
-     }
-    ]
-   }
-  ]
- },
- "notes": {
-  "p1": [],
-  "skip": [
-   "component-token F6",
-   "style-class/_semantic C11 工具 demo 不入窗",
-   "wave 动效 DIFF-001",
-   "checkedChildren 图标/组合 face DIFF-002",
-   "loading spin 旋转 DIFF-003",
-   "G-06 装饰不进 Tab",
-   "G-16 resize 独立轮"
-  ]
- },
- "implementation": {
-  "depends": [
-   "icon"
-  ],
-  "kitFiles": [
-   "ui/kit/switch_props.go",
-   "ui/kit/switch_theme.go",
-   "ui/kit/switch_render.go",
-   "ui/kit/switch_state.go"
-  ],
-  "window": "switch",
-  "state": "spec"
- },
- "golden": {
-  "backend": [
-   "native",
-   "gl"
-  ],
-  "tolerance": 0,
-  "baseline": "examples/kit/switch/testdata/spec_golden/switch_frame.json",
-  "fingerprints": [
-   "layout:sec-*",
-   "colorgrid:page",
-   "inkrows:text"
-  ],
-  "description": "数值指纹基线（四主题分文件）"
- },
- "demos": [
-  {
-   "id": "_semantic",
-   "file": "demo/_semantic.tsx"
-  },
-  {
-   "id": "basic",
-   "file": "demo/basic.tsx"
-  },
-  {
-   "id": "component-token",
-   "file": "demo/component-token.tsx"
-  },
-  {
-   "id": "disabled",
-   "file": "demo/disabled.tsx"
-  },
-  {
-   "id": "loading",
-   "file": "demo/loading.tsx"
-  },
-  {
-   "id": "size",
-   "file": "demo/size.tsx"
-  },
-  {
-   "id": "style-class",
-   "file": "demo/style-class.tsx"
-  },
-  {
-   "id": "text",
-   "file": "demo/text.tsx"
-  }
- ],
- "tokenDefaults": [
-  {
-   "key": "trackHeight",
-   "value": "fontSize*lineHeight=22"
-  },
-  {
-   "key": "trackHeightSM",
-   "value": "controlHeight/2=16"
-  },
-  {
-   "key": "trackMinWidth",
-   "value": "handleSize*2+padding*4=44"
-  },
-  {
-   "key": "trackMinWidthSM",
-   "value": "handleSizeSM*2+padding*2=28"
-  },
-  {
-   "key": "trackPadding",
-   "value": "2"
-  },
-  {
-   "key": "handleBg",
-   "value": "colorWhite"
-  },
-  {
-   "key": "handleShadow",
-   "value": "0 2px 4px rgba(0,35,11,0.2)"
-  },
-  {
-   "key": "handleSize",
-   "value": "height-padding*2=18"
-  },
-  {
-   "key": "handleSizeSM",
-   "value": "heightSM-padding*2=12"
-  },
-  {
-   "key": "innerMinMargin",
-   "value": "handleSize/2=9"
-  },
-  {
-   "key": "innerMaxMargin",
-   "value": "handleSize+padding*3=24"
-  },
-  {
-   "key": "innerMinMarginSM",
-   "value": "handleSizeSM/2=6"
-  },
-  {
-   "key": "innerMaxMarginSM",
-   "value": "handleSizeSM+padding*3=18"
-  }
- ]
 }

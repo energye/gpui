@@ -25,6 +25,11 @@ type RenderBox struct {
 	// boxes stay loosened so nested viewports/flex hosts keep their
 	// available-space semantics.
 	TightChild bool
+	// FillParent expands a childless box to the incoming bounded constraints
+	// (Flutter RenderProxyBox no-child = constraints.smallest with a tight
+	// parent; DecoratedBox needs it to show a background without a sized
+	// child). Unbounded axes stay 0 — nothing to fill toward.
+	FillParent bool
 	// OnPaint optional custom paint under children.
 	OnPaint func(pc *PaintContext, size Size)
 }
@@ -131,6 +136,14 @@ func (b *RenderBox) Layout(c Constraints) Size {
 	}
 	if pref.Height <= 0 {
 		pref.Height = maxH + 2*b.Pad
+	}
+	if b.FillParent {
+		if pref.Width <= 0 && c.MaxWidth < Unbounded/2 {
+			pref.Width = c.MaxWidth
+		}
+		if pref.Height <= 0 && c.MaxHeight < Unbounded/2 {
+			pref.Height = c.MaxHeight
+		}
 	}
 	out := c.Tighten(pref)
 	b.setSize(out)

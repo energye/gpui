@@ -966,6 +966,66 @@
         "name": "水平分割线",
         "cases": [
           {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "divider#0",
+                "color": "#f0f0f0",
+                "tolerance": 2,
+                "min_ratio": 0.0102,
+                "note": "绝对像素守卫：colorSplit 墨迹占比≥0.0102（实测 0.0204）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "divider#0",
+                "color": "#303030",
+                "tolerance": 2,
+                "min_ratio": 0.0102,
+                "note": "绝对像素守卫：colorSplit 墨迹占比≥0.0102（实测 0.0204）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "divider#0",
+                "color": "#f0f0f0",
+                "tolerance": 2,
+                "min_ratio": 0.0152,
+                "note": "绝对像素守卫：colorSplit 墨迹占比≥0.0152（实测 0.0303）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "divider#0",
+                "color": "#303030",
+                "tolerance": 2,
+                "min_ratio": 0.0152,
+                "note": "绝对像素守卫：colorSplit 墨迹占比≥0.0152（实测 0.0303）"
+              }
+            ]
+          },
+          {
             "name": "G-01 存在+主形态几何",
             "then": [
               {

@@ -820,6 +820,68 @@
         "name": "基本",
         "cases": [
           {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "fb#0",
+                "color": "#fafafa",
+                "tolerance": 2,
+                "min_ratio": 0.0225,
+                "note": "绝对像素守卫：colorFillAlter 墨迹占比≥0.0225（实测 0.0450）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "fb#0"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "fb#0",
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "fb#0",
+                "color": "#fafafa",
+                "tolerance": 2,
+                "min_ratio": 0.0245,
+                "note": "绝对像素守卫：colorFillAlter 墨迹占比≥0.0245（实测 0.0490）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "fb#0"
+            },
+            "then": [
+              {
+                "kind": "inkBand",
+                "anchor": "fb#0",
+                "max_offset": 100000,
+                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+              }
+            ]
+          },
+          {
             "name": "FB-b1 默认",
             "theme": "default",
             "then": [

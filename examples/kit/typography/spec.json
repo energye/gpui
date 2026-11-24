@@ -2247,6 +2247,66 @@
         "name": "基本",
         "cases": [
           {
+            "name": "P-INK 墨迹显形（default）",
+            "theme": "default",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "typography#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.1136,
+                "note": "绝对像素守卫：colorText 墨迹占比≥0.1136（实测 0.2272）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark）",
+            "theme": "dark",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "typography#0",
+                "color": "#7e7e7e",
+                "tolerance": 2,
+                "min_ratio": 0.0016,
+                "note": "绝对像素守卫：colorTextDescription 墨迹占比≥0.0016（实测 0.0033）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（compact）",
+            "theme": "compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "typography#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.1108,
+                "note": "绝对像素守卫：colorText 墨迹占比≥0.1108（实测 0.2216）"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 墨迹显形（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "typography#0",
+                "color": "#4f4f4f",
+                "tolerance": 2,
+                "min_ratio": 0.0015,
+                "note": "绝对像素守卫：colorTextQuaternary 墨迹占比≥0.0015（实测 0.0030）"
+              }
+            ]
+          },
+          {
             "name": "TY-b1 官方走读渲染(标题/段落/装饰/链接)",
             "then": [
               {
