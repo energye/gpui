@@ -1,0 +1,732 @@
+{
+  "specVersion": 2,
+  "component": "watermark",
+  "behaviorPrefix": "WATERMARK",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/watermark/index.zh-CN.md#api",
+      "style": "",
+      "demos": [
+        "basic",
+        "custom",
+        "debug",
+        "image",
+        "multi-line",
+        "portal"
+      ],
+      "semantic": "",
+      "tests": "components/watermark/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "width",
+      "type": "number",
+      "default": "120",
+      "table": "Watermark",
+      "parent": "watermark",
+      "desc": "水印的宽度，`content` 的默认值为自身的宽度",
+      "kit": "Props.Width"
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "default": "64",
+      "table": "Watermark",
+      "parent": "watermark",
+      "desc": "水印的高度，`content` 的默认值为自身的高度",
+      "kit": "Props.Height"
+    },
+    {
+      "name": "inherit",
+      "type": "boolean",
+      "default": "true",
+      "since": "5.11.0",
+      "table": "Watermark",
+      "parent": "watermark",
+      "desc": "是否将水印传导给弹出组件如 Modal、Drawer",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "rotate",
+      "type": "number",
+      "default": "-22",
+      "table": "Watermark",
+      "parent": "watermark",
+      "desc": "水印绘制时，旋转的角度，单位 `°`",
+      "kit": "Props.Rotate/RotateSet"
+    },
+    {
+      "name": "zIndex",
+      "type": "number",
+      "default": "999",
+      "table": "Watermark",
+      "parent": "watermark",
+      "desc": "追加的水印元素的 z-index",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "image",
+      "type": "string",
+      "default": "-",
+      "table": "Watermark",
+      "parent": "watermark",
+      "desc": "图片源，建议导出 2 倍或 3 倍图，优先级高 (支持 base64 格式)",
+      "kit": "Props.Image"
+    },
+    {
+      "name": "content",
+      "type": "string | [WatermarkText](#watermarktext) | (string | [WatermarkText](#watermarktext))[]",
+      "default": "-",
+      "since": "WatermarkText: 6.5.0",
+      "table": "Watermark",
+      "parent": "watermark",
+      "desc": "水印文字内容",
+      "kit": "Props.Content/Props.ContentLines"
+    },
+    {
+      "name": "font",
+      "type": "[Font](#font)",
+      "default": "[Font](#font)",
+      "table": "Watermark",
+      "parent": "watermark",
+      "desc": "文字样式",
+      "kit": "Props.Font"
+    },
+    {
+      "name": "gap",
+      "type": "\\[number, number\\]",
+      "default": "\\[100, 100\\]",
+      "table": "Watermark",
+      "parent": "watermark",
+      "desc": "水印之间的间距",
+      "kit": "Props.Gap/GapSet"
+    },
+    {
+      "name": "offset",
+      "type": "\\[number, number\\]",
+      "default": "\\[gap\\[0\\]/2, gap\\[1\\]/2\\]",
+      "table": "Watermark",
+      "parent": "watermark",
+      "desc": "水印距离容器左上角的偏移量，默认为 `gap/2`",
+      "kit": "Props.Offset/OffsetSet"
+    },
+    {
+      "name": "onRemove",
+      "type": "`() => void`",
+      "default": "-",
+      "since": "6.0.0",
+      "table": "Watermark",
+      "parent": "watermark",
+      "desc": "水印因 DOM 变更被移除时触发的回调",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "font",
+      "type": "[Font](#font)",
+      "default": "-",
+      "since": "6.5.0",
+      "table": "WatermarkText",
+      "parent": "watermarktext",
+      "desc": "自定义单行文字样式",
+      "kit": "WatermarkText.Font"
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "default": "-",
+      "since": "6.5.0",
+      "table": "WatermarkText",
+      "parent": "watermarktext",
+      "desc": "单行文字内容",
+      "kit": "WatermarkText.Text"
+    },
+    {
+      "name": "color",
+      "type": "[CanvasFillStrokeStyles.fillStyle](https://developer.mozilla.org/docs/Web/API/CanvasRenderingContext2D/fillStyle)",
+      "default": "rgba(0,0,0,.15)",
+      "table": "Font",
+      "parent": "font",
+      "desc": "字体颜色",
+      "kit": "WatermarkFont.Color"
+    },
+    {
+      "name": "fontSize",
+      "type": "number",
+      "default": "16",
+      "table": "Font",
+      "parent": "font",
+      "desc": "字体大小",
+      "kit": "WatermarkFont.FontSize"
+    },
+    {
+      "name": "fontWeight",
+      "type": "`normal` | `lighter` | `bold` | `bolder` | number",
+      "default": "normal",
+      "table": "Font",
+      "parent": "font",
+      "desc": "字体粗细",
+      "kit": "WatermarkFont.FontWeight/FontWeightNum"
+    },
+    {
+      "name": "fontFamily",
+      "type": "string",
+      "default": "sans-serif",
+      "table": "Font",
+      "parent": "font",
+      "desc": "字体类型",
+      "kit": "WatermarkFont.FontFamily"
+    },
+    {
+      "name": "fontStyle",
+      "type": "`none` | `normal` | `italic` | `oblique`",
+      "default": "normal",
+      "table": "Font",
+      "parent": "font",
+      "desc": "字体样式",
+      "kit": "WatermarkFont.FontStyle"
+    },
+    {
+      "name": "textAlign",
+      "type": "[CanvasTextAlign](https://developer.mozilla.org/docs/Web/API/CanvasRenderingContext2D/textAlign)",
+      "default": "`center`",
+      "since": "5.10.0",
+      "table": "Font",
+      "parent": "font",
+      "desc": "指定文本对齐方向",
+      "kit": "WatermarkFont.TextAlign"
+    }
+  ],
+  "semanticDom": [
+    "root",
+    "mark"
+  ],
+  "demos": [
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom",
+      "file": "demo/custom.tsx",
+      "has_md": true
+    },
+    {
+      "id": "debug",
+      "file": "demo/debug.tsx",
+      "has_md": false
+    },
+    {
+      "id": "image",
+      "file": "demo/image.tsx",
+      "has_md": true
+    },
+    {
+      "id": "multi-line",
+      "file": "demo/multi-line.tsx",
+      "has_md": true
+    },
+    {
+      "id": "portal",
+      "file": "demo/portal.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokens": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "not-applicable+web 专属"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "not-applicable+web 专属"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "not-applicable+web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "The watermark should render successfully",
+      "expects": 2,
+      "mapped": "WM-b1 单行印几何"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "The offset should be correct",
+      "expects": 2,
+      "mapped": "WM-c1 rotate/gap/offset 全消费"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "supports custom font for each content line",
+      "expects": 4,
+      "mapped": "WM-m1 两行 + 行距"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Interleaved watermark backgroundSize is correct",
+      "expects": 2,
+      "mapped": "单测 TestComputeWatermarkTile_OfficialCase"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Image watermark snapshot",
+      "expects": 1,
+      "mapped": "WM-i1 图片印尺寸"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Invalid image watermark",
+      "expects": 2,
+      "mapped": "differences:DIFF-004"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "MutationObserver should work properly",
+      "expects": 3,
+      "mapped": "differences:DIFF-002"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "watermark",
+      "expects": 1,
+      "mapped": "differences:DIFF-002"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "container",
+      "expects": 2,
+      "mapped": "differences:DIFF-002"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Modal",
+      "expects": 0,
+      "mapped": "differences:DIFF-001"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "Drawer",
+      "expects": 0,
+      "mapped": "differences:DIFF-001"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "inherit = false",
+      "expects": 1,
+      "mapped": "differences:DIFF-001"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not crash if content is empty string",
+      "expects": 4,
+      "mapped": "not-applicable+空 content 不产印（guard 已实现）"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should call onRemove when watermark is hard removed",
+      "expects": 1,
+      "mapped": "differences:DIFF-002"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should not call onRemove when unmount",
+      "expects": 1,
+      "mapped": "differences:DIFF-002"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "mark",
+      "assert": "装饰层 aria-hidden 语义：不抢焦点、不进读屏；命中透传（pointer-events:none 等价 HitTransparent）"
+    },
+    {
+      "item": "children",
+      "assert": "内容区命中与键盘行为不受印层影响"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "inherit / portal 传导（Modal、Drawer）",
+      "official": "inherit=true 把水印配置传导到弹出内容",
+      "kit": "C12 挂账：Drawer 未建 + inherit 上下文传导未接线",
+      "why": "依赖未建"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "onRemove / MutationObserver",
+      "official": "DOM 变更观察：印元素被移除时回调",
+      "kit": "C11：桌面无 DOM 变更观察等价物（印层随组件树存亡）",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "zIndex",
+      "official": "印元素 z-index（堆叠序）",
+      "kit": "C11：桌面画序=Stack 叠放（印层恒在 children 之上）",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "image 外源 URL",
+      "official": "string URL（建议 2x/3x，支持 base64），加载失败回落 content",
+      "kit": "Props.Image 内存缓冲（类型化等价，程序生成演示）；外源 URL 随图像通道另案",
+      "why": "平台纪律/禁图资产"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "单行×多行(per-line font)×图片×自定义(rotate/gap/offset/字色/字号/粗细/对齐)×theme(4)",
+    "geometry": {
+      "rotate": "-22（默认）",
+      "gap": "[100,100]",
+      "offset": "gap/2",
+      "mark": "文本度量 / 图片 120×64（显式 width/height 覆盖）",
+      "tile": "官方 useClips：floor((cutW+gapX)*2) × floor(cutH+gapY)"
+    },
+    "interactionRules": "装饰层，不拦截命中（HitTransparent）；无 hover/active/focus/disabled 面",
+    "demoCoverage": "4/5 official 非 debug（portal 挂 DIFF-001）；debug 仅参考不入窗",
+    "fixtures": "4 wm 见 main.go wmFixtures（单源，漂移守卫）",
+    "performance": "mount 0.011ms / batch100 1.10ms / 稳态 0 帧（静态窗）/ 失效重绘=组件重建（无 ticker）",
+    "gaps": [
+      "portal/inherit 传导 DIFF-001",
+      "onRemove DIFF-002",
+      "zIndex DIFF-003",
+      "外源 URL DIFF-004"
+    ]
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本",
+        "多行水印",
+        "图片水印",
+        "自定义配置",
+        "功能 API 表"
+      ],
+      "apiRows": 19,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "G-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "wm",
+                "min": 4
+              }
+            ]
+          },
+          {
+            "name": "G-05 默认值泛化",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:wm#0.rotate",
+                "expect": -22
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#0.gap_x",
+                "expect": 100
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#0.gap_y",
+                "expect": 100
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#0.off_x",
+                "expect": 50
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#0.off_y",
+                "expect": 50
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#0.lines",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#0.has_image",
+                "expect": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "WM-b1 单行印几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:wm#0.mark_w",
+                "expect": 88
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#0.mark_h",
+                "expect": 26
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#0.tile_w",
+                "expect": 382
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#0.tile_h",
+                "expect": 157
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#0.marks",
+                "expect": 4
+              }
+            ]
+          },
+          {
+            "name": "G-12 静止零逐帧差",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:30"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "wm#0",
+                "max_delta": 0
+              }
+            ]
+          },
+          {
+            "name": "G-13 滚轮往返",
+            "mode": "real-window",
+            "then": [
+              {
+                "template": "scroll-roundtrip"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:wm#0.rotate",
+                "expect": -22
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#0.lines",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "多行水印",
+        "cases": [
+          {
+            "name": "WM-m1 两行 + 行距",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:wm#1.lines",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#1.mark_h",
+                "expect": 47
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#1.tile_h",
+                "expect": 176
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "图片水印",
+        "cases": [
+          {
+            "name": "WM-i1 图片印尺寸",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:wm#2.has_image",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#2.mark_w",
+                "expect": 130
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#2.mark_h",
+                "expect": 30
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#2.lines",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#2.marks",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义配置",
+        "cases": [
+          {
+            "name": "WM-c1 rotate/gap/offset 全消费",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:wm#3.rotate",
+                "expect": -45
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#3.gap_x",
+                "expect": 80
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#3.gap_y",
+                "expect": 80
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#3.off_x",
+                "expect": 30
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#3.off_y",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#3.mark_w",
+                "expect": 122
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#3.tile_w",
+                "expect": 377
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表滚动可达（真窗）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "api-table"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "api-table",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "portal 示例挂 DIFF-001（Drawer 未建）",
+      "debug 示例仅参考",
+      "component-token F6",
+      "style-class C11",
+      "G-06 装饰层无键盘焦点",
+      "G-16 resize 独立轮"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/watermark_props.go",
+      "ui/kit/watermark_theme.go",
+      "ui/kit/watermark_tile.go",
+      "ui/kit/watermark_render.go",
+      "ui/kit/watermark_state.go"
+    ],
+    "window": "watermark",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

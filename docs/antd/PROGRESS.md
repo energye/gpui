@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-24 Anchor 闭环后）：**62 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse/Carousel/Tabs/Splitter/List/Affix/Anchor）+ **存量重认证完成** + **K4 overlay 采集已接线**。组件库+基建窗合计 **78 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠/轮播/标签/分隔/数据/固钉/锚点系（18 件已建）。下一项 = F5 Table/Form/...；挂账池余量 = wave 动效/href/RTL。
+> 当前态（2026-11-24 Watermark 闭环后）：**63 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse/Carousel/Tabs/Splitter/List/Affix/Anchor/Watermark）+ **存量重认证完成** + **K4 overlay 采集已接线** + **手动 paint 定位根修完成**（PaintChildAt/HitTransparent，30 窗指纹重播）。组件库+基建窗合计 **79 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠/轮播/标签/分隔/数据/固钉/锚点/水印系（19 件已建）。下一项 = F5 Table/Form/...；挂账池余量 = wave 动效/href/RTL。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -109,7 +109,7 @@
 | F5 | Carousel | `carousel_` | `examples/kit/carousel/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十七个 🟩，F5 反馈） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Carousel；当前面板 + 指示点（bottom/top）+ 箭头 + 切换（infinite 循环）；几何官方 prepareComponentToken verbatim（arrowSize=16、dotWidth=16/dotHeight=3/dotActiveWidth=24、dotGap=marginXXS=4、dotOffset=12、arrowOffset=marginXS=8）；panels/current/defaultCurrent/dots/dotPlacement/arrows/infinite/onChange/beforeChange 全消费；指示点/箭头点击切面板；性能 mount 0.02ms；挂账 DIFF-001..003（切换动效 fade-scrollx/autoplay 定时/draggable 拖拽）；详见轮次记录 |
 | F5 | Spin | `spin_` | `examples/kit/spin/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十五个 🟩，F5 反馈） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Spin；圆弧环 + 描述 + percent + fullscreen 遮罩底 + delay 延时；几何官方 prepareComponentToken verbatim（dotSize=controlHeightLG/2=20/dotSizeSM=controlHeightLG*0.35=14/dotSizeLG=controlHeight=32、spinDotDefault=colorTextDescription）；spinning/size/description/tip/percent/fullscreen/delay/indicator 全消费；spinning=false 不渲染；性能 mount 0.01ms；挂账 DIFF-001..004（转圈动画/包裹内容+fullscreen/custom indicator/classNames）；详见轮次记录 |
 | F5 | Skeleton | `skeleton_` | `examples/kit/skeleton/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（8 implemented+2 diff）+指纹四主题 Δ=0+官方 DOM 对账 selectors 全量+token 面挂账——第十六个 🟩，F5 落地） | 234ecdcd | **v2 新组件（2026-11-22）**：官方 defaults verbatim（avatar+para title 50%/para only 38%/末行 61%/rows 2 或 3）ResolveSkeleton+titleHeight=controlHeight/2=16+blockRadius=borderRadiusSM=4+paraMarginTop=marginLG+marginXXS=28；SkeletonInstance render 模式（avatar 圆+title 条+paragraph 行布局+bar 静态底色油漆）；loading=false 直出 Children face（官方 children 混合语义）；theme +ColorFillContent token（colorFillSecondary 派生）；性能四阈值达标（mount 1.5ms 量级）；挂账 独立骨架子组件（DIFF-003）/children 混合切换（DIFF-004）/active ticker 脉冲（DIFF-005）/paragraph.width 数组（DIFF-006）/component-token(F6)/style-class(C11)/RTL；详见轮次记录 |
-| F5 | Watermark | `watermark_` | `examples/kit/watermark/` | ⬜未开 | — | 平铺+守卫 |
+| F5 | Watermark | `watermark_` | `examples/kit/watermark/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（16 implemented+3 diff）+指纹四主题 Δ=0——第六十三个 🟩，F5 装饰） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Watermark；印平铺数学官方 useClips verbatim（旋转包围盒+一页三枚交错+backgroundSize floor）+每行按 textAlign 锚印中线+图片印内存缓冲；印层 HitTransparent（画在 children 上、不吃命中）；width/height/rotate/gap/offset/content/ContentLines/font(color/fontSize/fontWeight/fontFamily/fontStyle/textAlign)/image 全消费（inherit/zIndex/onRemove 挂 DIFF）；性能 mount 0.011ms/批量100 1.10ms；挂账 DIFF-001..004（portal/inherit 传导/onRemove DOM 观察/zIndex 叠序/外源 URL）；详见轮次记录 |
 | F5 | Progress | `progress_` | `examples/kit/progress/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第五十四个 🟩，F5 反馈） | 本批提交 | **v2 新组件（2026-11-24）**：声明式 Progress；line/circle/dashboard 三型 + 分段 steps + status(success/exception/normal/active) + success 段 + 信息文本；几何官方 prepareComponentToken verbatim（defaultColor=colorInfo、remainingColor=colorFillSecondary、lineBorderRadius=100、circleTextColor=colorText、line 高 medium 8/small 6、circle 直径 medium 120/small 80、strokeWidth 6%）；percent/type/status/showInfo/strokeColor/railColor/trailColor/strokeLinecap/size/success/steps/rounding/strokeWidth/gapDegree/gapPosition/format 全消费；性能 mount 0.01ms；挂账 DIFF-001..003（渐变/active 动效/classNames/percentPosition）；详见轮次记录 |
 | F5 | Masonry | `masonry_` | `examples/kit/masonry/` | ⬜未开 | — | 瀑布分配 |
 | F5 | Form（联调） | `form_` | `examples/kit/form/` | ⬜未开 | — | 校验时机+联动 |
@@ -1085,4 +1085,27 @@
 - **收敛（本轮 ⑦）**：无新引擎改动（纯自绘 paint）；无重复算法；引擎增量复盘=无（滚动联动高亮挂 DIFF-001）。
 - **坑与教训**：①**断言器 `#` 前缀 = 颜色**（resolveExpectValue 把 `#api` 当 theme.Hex 解析成零色）——expect 不能以 `#` 开头，测试 href 改非 `#` 前缀（`api`）；这是引擎断言器设计约束，记档；②api-audit 4 shell（bounds/showInkInFixed/direction/key）——direction 补 horizontal 布局、key 补 href 兜底、bounds/showInkInFixed 读值占位。
 - **未做（如实标注）**：滚动联动高亮（DIFF-001）；affix 固定（DIFF-002）；horizontal 完整/replace/target（DIFF-003）。
+- **提交**：本提交。
+
+### 手动 paint 定位根修轮（2026-11-24，基座；PaintChildAt + HitTransparent + 继承 Face）
+
+- **现象（真窗数字实证）**：同一个 CustomPaint 里手动画两个标签，`SetOffset(y=10)` 与 `SetOffset(y=70)`，内存帧扫行墨量只有 rows 2–17 一条墨带——两行字堆在盒原点。全仓 38 处手动 paint 文字同写法（~30 个组件）。
+- **第二个同族洞（同轮量出）**：手绘标签大量没挂 face，`RenderText.effectiveFace` 为 nil → **整段文字不出墨**（无 face 探针扫墨=0）；button/tag/checkbox/radio/switch/rate/list/select/tabs/steps 等窗口文字此前全部不可见，门禁以 fact/exists/geometry 为准且指纹自比，故全绿。
+- **根因**：树内子节点由父容器 `WithOrigin(childOffset)` 定位、字体面由上下文继承；游离节点没有父容器，坐标与 face 都必须由调用方显式给。
+- **修法（按用户裁决：显式 PaintChildAt 扫全库）**：①`rendering.PaintContext.PaintChildAt(child, x, y)` 新增（内部 WithOrigin），kit 33 文件 38 处 `SetOffset+Paint` → `PaintChildAt`；layout_widget 挂在树上的子节点保留 SetOffset（父容器定位正确）。②`scope.Ctx.Face` 新增（`BuildContext.ScopeCtx()` 从 `tree.face` 填入），全部手绘标签与文本测量探针取 `in.ctx.Face`（测量与绘制同面，宽度才一致）；checkbox/radio/switch 三个 wrap 测量助手补 face 形参。③`Base.SetHitTransparent/HitTransparent` + `RenderBox.HitTest` 早退（watermark 印层）。
+- **防回归单测**：ui/rendering `TestPaintContext_PaintChildAtAppliesLocalOffset`/`...InsideOriginNests`/`TestRenderBox_HitTransparentOverlayLetsContentHit`/`...DefaultUnchanged`；ui/kit `TestPaintChildAt_PositionsDetachedLabels`（两标签基线差≈60；修前=堆叠）。
+- **回归**：全 63 窗 × 4 主题指纹基线重播+check 共 504 次 fail=0（36 窗 142 个基线文件实际变化=文字显形/归位的预期变化）；全 63 窗真窗 audit（default）failed=0（modal-host 真窗车道按其设计 deferred，facts 由 spec-auto 覆盖）；ui/rendering+ui/kit 逐文件测试 180 PASS/1 SKIP_TAGGED/0 FAIL（tmp/per-file-fix2-2026-11-24）。
+- **教训**：①门禁"逻辑绿 + 指纹自恰"测不出画错位置/文字缺失——像素自比基线永远 Δ=0；②手绘节点一律走 PaintChildAt，树内子节点不许再用 SetOffset 定位；③标签必须挂 face（无脸=不出墨），测量与绘制必须同面。
+- **未做（如实标注）**：组件 spec 仍普遍缺像素断言（本轮先修画面，补 ink 断言列为下一轮门禁补强）。
+- **提交**：本提交（`[引擎][组件]`）。
+
+### Watermark v2 新组件闭环轮（2026-11-24，第六十三个 🟩，F5 装饰）
+
+- **对标卡（官方 Watermark/WatermarkText/Font 三表）**：api 19 行（去重 18）；rotate -22、gap [100,100]、offset gap/2、图片印 120×64、FontGap=3、默认字色 colorFill / fontSizeLG。
+- **实现**：watermark_props（WatermarkProps+WatermarkFont+WatermarkText 消费面；显式零值安全 RotateSet/GapSet/OffsetSet）/watermark_theme（ResolveWatermark：逐行 font 覆盖 + 行高累计 + 字号/字色默认） /watermark_tile（官方 useClips verbatim：旋转包围盒 + 一页三枚交错 + floor 取整）/watermark_render（watermarkMarkWidget：印层 CustomPaint + HitTransparent；逐页×三枚旋转绘制，文本按 textAlign 锚印中线、图片走 DrawImageBuf；行标签每次 paint 复用）/watermark_state（声明式 Widget：内容 + 定位覆盖层 + 硬边裁剪）。
+- **窗**：doc.Page 五件套 4 官方 demo 卡（基本/多行水印/图片水印/自定义配置）；fixtures 4 单源（wm#0..3）；API 表 19 行=官方逐名；portal 示例挂 DIFF-001（Drawer 未建 + inherit 传导未接线）。
+- **验证（全链）**：spec v2 用例 6 分区；四主题 headless 4/4+真窗 audit 4/4 failed=0（default 9 pass）；api-audit red=0（16 implemented+3 diff）；validate OK+coverage PASS；指纹四主题 Δ=0；性能 mount 0.011ms/批量 100 1.10ms。
+- **收敛（本轮 ⑦）**：印平铺数学单一实现（watermark_tile），无第二份；两个新引擎入口（PaintChildAt/HitTransparent）签名最小、后续装饰层（BorderBeam 等）可复用；与既有组件零重复。
+- **坑与教训**：①门禁 0 条像素断言 + 指纹自恰 → 画错位置全绿（被手动 paint 洞印证）；本窗至少保留 fact 几何 + 静止帧差 + 滚轮往返三证；②api-audit 需要 `implementation.kitFiles` 才能扫实现面（spectools 约定）。
+- **未做（如实标注）**：portal/inherit 传导（DIFF-001）；onRemove DOM 观察（DIFF-002，C11）；zIndex 叠序（DIFF-003，C11）；外源 URL 图片（DIFF-004）。
 - **提交**：本提交。

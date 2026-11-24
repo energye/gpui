@@ -1,0 +1,49 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// watermark_state.go — Watermark 声明式 Widget（Flutter W1-W7）：
+// children 内容 + 上层 HitTransparent 印层，容器 overflow hidden。
+
+// Watermark builds one antd Watermark（装饰层，不拦截命中）。
+func Watermark(props WatermarkProps) Widget { return watermarkWidget{props: props} }
+
+type watermarkWidget struct{ props WatermarkProps }
+
+func (w watermarkWidget) CreateState() State { return &watermarkState{props: w.props} }
+
+type watermarkState struct {
+	StateBase
+	props WatermarkProps
+}
+
+func (s *watermarkState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(watermarkWidget); ok {
+		s.props = w.props
+	}
+}
+
+func (s *watermarkState) Build(ctx BuildContext) Widget {
+	p := s.props
+	boxW, boxH := WatermarkBox(p)
+	res := ResolveWatermark(ctx.Theme(), p, ctx.Face())
+	mark := watermarkMarkWidget{w: boxW, h: boxH, res: res, face: ctx.Face()}
+
+	var content Widget = p.Child
+	if content == nil {
+		content = SizedBox(boxW, boxH, nil)
+	}
+	stack := Stack(
+		SizedBox(boxW, boxH, content),
+		PositionedSize(0, 0, boxW, boxH, mark),
+	)
+	return ClipRRect(0, stack)
+}

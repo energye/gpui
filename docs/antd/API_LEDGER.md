@@ -19,6 +19,14 @@
 | kit.TrackedRects | `func TrackedRects(root rendering.RenderObject) map[string]rendering.Rect` | ✅ 生产 | 偏移累计=hit-test 同坐标系 |
 | kit.TrackedNodes / TrackedIDs / TrackedNode | 注册表读取 | ✅ 原子验证 | exists/count 前缀语义 |
 
+## 1.1 ui/rendering 绘制定位与装饰层（2026-11-24 手动 paint 收敛轮）
+
+| API | 签名 | 状态 | 备注 |
+| --- | --- | --- | --- |
+| rendering.PaintContext.PaintChildAt | `func (pc *PaintContext) PaintChildAt(child RenderObject, x, y float64)` | ✅ 生产（33 kit 文件 38 处手动画字） | 游离节点按局部坐标绘制（父容器定位职责）；修前 SetOffset+Paint 的字全部堆在盒原点 |
+| rendering.Base.SetHitTransparent / HitTransparent | `func (b *Base) SetHitTransparent(v bool)` / `func (b *Base) HitTransparent() bool` | ✅ 生产（watermark 印层） | 装饰层命中透传（pointer-events:none 语义） |
+| kit.ScopeCtx.Face（scope.Ctx 字段） | `Face text.Face` | ✅ 生产（kit 全部手绘标签/测量探针） | 继承字体面：BuildContext.ScopeCtx() 从 tree.face 填入；无 face 的标签不出墨（修前大量组件文字不可见） |
+
 ## 2. 窗口平台能力（ui/application + ui/kit，生产语义）
 
 | API | 位置 | 状态 | 备注 |
@@ -110,6 +118,29 @@
 | 2026-11-24 | List v2（第六十个 🟩，F5 数据）：kit list_props/theme/render/state（header+items+footer + 分割线/边框/网格）；**theme +PaddingContentVertical/VerticalLG** |
 | 2026-11-24 | Affix v2（第六十一个 🟩，F5 导航）：kit affix_props/theme/render/state（固定态判定 + onChange） |
 | 2026-11-24 | Anchor v2（第六十二个 🟩，F5 导航）：kit anchor_props/theme/render/state（锚点链接列表 + 嵌套 + 高亮 + 点击） |
+| 2026-11-24 | **手动 paint 定位根修轮**：`rendering.PaintContext.PaintChildAt` 新增（游离节点局部坐标绘制）+ `Base.SetHitTransparent`（装饰层命中透传）+ `kit.ScopeCtx.Face`（继承字体面，修「无 face 标签不出墨」）；kit 33 文件 38 处 `SetOffset+Paint` 收敛到 PaintChildAt；全窗四主题指纹基线重播 |
+| 2026-11-24 | Watermark v2（第六十三个 🟩，F5 装饰）：kit watermark 五件套（平铺数学 useClips verbatim + 印层 HitTransparent + 多行/图片印） |
+
+
+## 2026-11-24 修订（Watermark v2 新组件闭环轮——第六十三个 🟩，F5 装饰）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（watermark_props/theme/tile/render/state 新） | Watermark 公开 API | +`Watermark(props)`（声明式）；`WatermarkProps`（Width/Height/Rotate·RotateSet/Gap·GapSet/Offset·OffsetSet/Content/ContentLines/Image/Font/Child/ChildW·ChildH/TrackID）；`WatermarkFont`（Color/FontSize/FontWeight/FontWeightNum/FontFamily/FontStyle/TextAlign）；`WatermarkText`（Text/Font）；`WatermarkRotate`/`WatermarkGap`/`WatermarkOffset`/`WatermarkBox`；`ResolveWatermark`（逐行 font 覆盖 + 行高累计）；`ComputeWatermarkTile`/`WatermarkTileCount`（官方 useClips verbatim）；`WatermarkInstance`（MarkCount/MarkSize/TileSize/Rotate/Gap/Offset/LineCount/HasImage） |
+| kit 示例 | `examples/kit/watermark`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第六十三个 🟩；4 官方 demo（基本/多行/图片/自定义）；api 19 逐名；coverage PASS（token 0——官方 style/ 不存在） |
+
+
+## 2026-11-24 修订（手动 paint 定位根修轮——PaintChildAt 收敛 + HitTransparent）
+
+> **问题**：真实窗实测两个手动画的标签分别 SetOffset(y=10)/y=70，内存帧扫行墨量只出现一条墨带（rows 2–17）——`RenderText.Paint` 只认父容器给的绘制原点，节点自身 Offset 从不被读；kit 里 38 处「手动 paint 文字」全是这个写法，~30 个组件的文字实际堆在各自盒子的左上角（门禁只断 fact/exists/geometry + 指纹自恰，未暴露）。
+> **第二个同族洞（同轮实测量出）**：手绘标签大量没挂 face——`RenderText` 的 effectiveFace 为 nil 时整段文字不出墨（label 窗口扫墨=0）；button/tag/checkbox/radio/switch/rate/list/select/tabs/steps/… 的文字此前不可见。修法=face 进继承上下文（`scope.Ctx.Face`，BuildContext.ScopeCtx 从 tree.face 填入），全部手绘标签与测量探针取 `in.ctx.Face`（测量与绘制同面，宽度才一致）。
+> **根因**：树内子节点由父容器 `WithOrigin(childOffset)` 定位；游离节点（手动画的 label）没有父容器，必须由调用方显式给坐标；字体面同理必须显式继承。
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| rendering | `ui/rendering`（paint_context/node/box 改） | 定位/命中 API | +`PaintContext.PaintChildAt(child, x, y)`（游离节点按局部坐标画，内部走 WithOrigin）；+`Base.SetHitTransparent/HitTransparent` + `RenderBox.HitTest` 早退（装饰层只画不吃命中） |
+| kit | `ui/kit` 33 文件（收敛） | 手动 paint 统一 | 38 处 `lbl.SetOffset(...); lbl.Paint(pc)` → `pc.PaintChildAt(lbl, x, y)`；layout_widget 的「挂在树上的子节点」保留 SetOffset（父容器定位，正确） |
+| 验证 | 单测 + 指纹 | 防回归 | ui/rendering `TestRenderBox_HitTransparentOverlayLetsContentHit`/`TestPaintContext_PaintChildAtAppliesLocalOffset`/`...InsideOriginNests`；ui/kit `TestPaintChildAt_PositionsDetachedLabels`（两标签基线差≈60）；受影响 30 窗 × 4 主题指纹基线重播并 check Δ=0 |
 
 
 ## 2026-11-24 修订（Anchor v2 新组件闭环轮——第六十二个 🟩，F5 导航）
