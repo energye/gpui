@@ -16,19 +16,20 @@ package kit
 import (
 	"math"
 	"strconv"
+	"strings"
 
 	"github.com/energye/gpui/ui/theme"
 )
 
 // InputNumberResolved carries geometry + colors for one InputNumber.
 type InputNumberResolved struct {
-	InputResolved // 复用 Input 几何（height/pad/font/radius）
-	ControlWidth  float64 // 90
-	HandleWidth   float64 // controlHeightSM - lineWidth*2 = 22
-	HandleFont    float64 // fontSize/2 = 7
-	HandleBg      theme.Color // colorBgContainer
-	HandleActiveBg theme.Color // colorFillAlter
-	HandleHoverColor theme.Color // colorPrimary
+	InputResolved                 // 复用 Input 几何（height/pad/font/radius）
+	ControlWidth      float64     // 90
+	HandleWidth       float64     // controlHeightSM - lineWidth*2 = 22
+	HandleFont        float64     // fontSize/2 = 7
+	HandleBg          theme.Color // colorBgContainer
+	HandleActiveBg    theme.Color // colorFillAlter
+	HandleHoverColor  theme.Color // colorPrimary
 	HandleBorderColor theme.Color // colorBorder
 }
 
@@ -43,7 +44,7 @@ func ResolveInputNumber(seed theme.Tokens, props InputNumberProps) InputNumberRe
 		InputResolved:     base,
 		ControlWidth:      90,
 		HandleWidth:       seed.ControlHeightSM - seed.LineWidth*2, // 22
-		HandleFont:        seed.FontSize / 2,                        // 7
+		HandleFont:        seed.FontSize / 2,                       // 7
 		HandleBg:          seed.ColorBgContainer,
 		HandleActiveBg:    seed.ColorFillAlter,
 		HandleHoverColor:  seed.ColorPrimary,
@@ -63,11 +64,34 @@ func roundToPrecision(v float64, n int) float64 {
 
 // FormatInputNumber formats v to a display string (precision / separator).
 func FormatInputNumber(p InputNumberProps, v float64) string {
+	if p.Formatter != nil {
+		return p.Formatter(v)
+	}
 	if p.PrecisionSet && p.Precision > 0 {
 		return formatFixed(v, p.Precision, p.DecimalSeparator)
 	}
 	// 去尾零。
 	return formatTrim(v, p.DecimalSeparator)
+}
+
+// ParseInputNumber parses edited text back to a number (official parser wins;
+// otherwise DecimalSeparator is normalized; invalid text is ignored).
+func ParseInputNumber(p InputNumberProps, s string) (float64, bool) {
+	if p.Parser != nil {
+		return p.Parser(s), true
+	}
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return 0, false
+	}
+	if p.DecimalSeparator != "" && p.DecimalSeparator != "." {
+		s = strings.ReplaceAll(s, p.DecimalSeparator, ".")
+	}
+	v, err := strconv.ParseFloat(s, 64)
+	if err != nil {
+		return 0, false
+	}
+	return v, true
 }
 
 // formatFixed formats v with exactly n decimals (custom separator).

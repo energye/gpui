@@ -1456,6 +1456,19 @@
 - **门禁**：本轮零代码改动（读数/文档）；roundgate+dockey 绿。
 - **提交**：[组件] 待提交。
 
+### 官方读数重认证轮：InputNumber 第 2 步（6 能力 + 输入内核按键修复）（2026-11-25）
+
+- **组件层**：`Formatter/Parser`（显示/键入解析提交）；`Keyboard` ↑/↓ 步进；`Mode="spinner"` 左右 action 布局（官方 150/37/74）；真图标/文本前后缀 + affix 宽度计入文本盒；TextBox.OnKey 键钩子。
+- **共享内核**：`ui/textinput.Box.SetKeyHook`；`ui/embedder/routeKey` 将编辑/控制键投给焦点 `TextEditTarget.OnKey`——此前编辑键从未到达 Box（上/下/Enter/Backspace 等），Input/InputNumber 全族受益。
+- **窗/读数**：新增 形态变体/自定义状态/前缀/后缀/格式化展示/键盘行为/拨轮 6 卡；官方读数重生成 12 cards/318 elements；spec 用例 + 键盘真窗 ↑ 步进断言（3→4）。
+- **门禁**：input-number 四主题 spec-auto/audit + fp Δ=0；input 四主题 audit（内核共享回归）；headless regression **87 窗 build_fail=0 run_fail=0 skipped=1 pass=true**（真窗全量车道需隔离环境未跑）；已知红 `ui/textinput TestBoxResize_PropagatesToShells`（ISSUES K5 存量，非本轮引入）。
+- **剩余**：鼠标滚轮 changeOnWheel（input router 滚动未投焦点文本目标，CAPABILITY）、聚焦官方 demo、addon/style-class/render-panel（debug/C11）；InputNumber 仍 🟡。
+- **冗余复盘**：affix 复用分享 painter（Input/InputNumber 单实现）；spinner 复用 controls 步进；未新增第二套数字解析。
+- **根因与修复层**：编辑键丢失属**输入内核层**（routeKey 未投 TextEditTarget），修在内核；formatter/spinner/affix 属组件层。
+- **方案取舍**：spinner 左右 action 按官方宽度布局；滚轮路由作为共享能力独立（不在组件内截获页面滚动）。
+- **完美形态四象限**：API（+Formatter/Parser/Keyboard/Mode）/ 视觉（variant/status/affix/formatter/spinner）/ 交互（↑/↓ 真步进）/ 动态（spinner 无动画，官方静态）。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。

@@ -235,33 +235,9 @@ func (in *InputInstance) paintGlyph(pc *rendering.PaintContext, name string, x, 
 	pc.RestoreCanvas()
 }
 
-// paintAffix draws an icon affix (known icon name) or a text affix.
-// anchor = left edge for prefix, right edge for suffix.
+// paintAffix delegates to the shared affix painter.
 func (in *InputInstance) paintAffix(pc *rendering.PaintContext, s string, anchor, cy, edge float64, iconCol, textCol theme.Color, prefix bool) {
-	if s == "" {
-		return
-	}
-	if prim.IsKnownAntdIcon(s, iconPaintTheme(s)) || prim.IsKnownIconGlyph(s) {
-		x := anchor
-		if !prefix {
-			x = anchor - edge
-		}
-		in.paintGlyph(pc, s, x, cy, edge, iconCol)
-		return
-	}
-	lbl := prim.NewLabel(prim.LabelProps{
-		Text:  s,
-		Style: prim.TextStyle{FontSize: in.r.FontSize, Color: textCol, HasColor: true, Weight: 400},
-		Seed:  in.ctx.Theme,
-		Face:  in.ctx.Face,
-	})
-	tw := lbl.MeasureWidth(s)
-	x := anchor
-	if !prefix {
-		x = anchor - tw
-	}
-	th := in.r.FontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, x, cy-th/2)
+	PaintAffix(pc, in.ctx.Theme, in.ctx.Face, s, anchor, cy, edge, in.r.FontSize, iconCol, textCol, prefix)
 }
 
 // paintCountText draws right-aligned count text.

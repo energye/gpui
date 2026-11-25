@@ -28,20 +28,27 @@ type InputNumberProps struct {
 	PrecisionSet bool
 	Controls     bool
 	ControlsSet  bool
-	Disabled     bool
-	ReadOnly     bool
-	Placeholder  string
-	Size         InputSize
-	Variant      InputVariant
-	VariantSet   bool
-	Status       InputStatus
-	Prefix       string
-	Suffix       string
+	// Keyboard enables ↑/↓ step while focused (official keyboard, default true).
+	Keyboard bool
+	// Mode selects the official spinner visual mode ("spinner"; empty=default).
+	Mode string
+	// Formatter/Parser mirror the official formatter/parser (display/parse).
+	Formatter        func(float64) string
+	Parser           func(string) float64
+	Disabled         bool
+	ReadOnly         bool
+	Placeholder      string
+	Size             InputSize
+	Variant          InputVariant
+	VariantSet       bool
+	Status           InputStatus
+	Prefix           string
+	Suffix           string
 	DecimalSeparator string
-	Width        float64
-	OnChange     func(float64)
-	OnStep       func(float64, int, string) // value, offset, emitter
-	TrackID      string
+	Width            float64
+	OnChange         func(float64)
+	OnStep           func(float64, int, string) // value, offset, emitter
+	TrackID          string
 }
 
 // DefaultInputNumberProps returns antd 6.5.1 aligned defaults.
@@ -50,6 +57,7 @@ func DefaultInputNumberProps() InputNumberProps {
 		Step:     1,
 		StepSet:  false,
 		Controls: true,
+		Keyboard: true,
 		Width:    90,
 		Size:     InputSizeMedium,
 		Variant:  InputVariantOutlined,

@@ -14,6 +14,7 @@ package kit
 // 步进器；点击步进器按 step 加减并钳制 [min,max]，读活态零重建）。
 
 import (
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
@@ -65,6 +66,14 @@ func (in *InputNumberInstance) controlsShown() bool {
 	return in.props.Controls
 }
 
+func (in *InputNumberInstance) spinnerMode() bool { return in.props.Mode == "spinner" }
+
+// spinnerActionWidth is the official mode=spinner side action content width.
+func (in *InputNumberInstance) spinnerActionWidth(w float64) float64 {
+	bw := in.ctx.Theme.LineWidth
+	return (w - 2*bw) / 4
+}
+
 // refresh rebuilds the render tree.
 func (in *InputNumberInstance) refresh() {
 	in.r = ResolveInputNumber(in.ctx.Theme, in.props)
@@ -77,10 +86,29 @@ func (in *InputNumberInstance) refresh() {
 	ed := textinput.New()
 	ed.SetTextSimple(FormatInputNumber(in.props, in.value))
 	handleW := 0.0
-	if in.controlsShown() {
+	spinner := in.spinnerMode()
+	if in.controlsShown() && !spinner {
 		handleW = in.r.HandleWidth
 	}
-	contentW := w - in.r.PadInline*2 - handleW
+	prefixW, suffixW := 0.0, 0.0
+	if in.props.Prefix != "" {
+		prefixW = AffixWidth(in.ctx.Theme, in.ctx.Face, in.props.Prefix, in.r.FontSize) + in.r.AffixPadding
+	}
+	if in.props.Suffix != "" {
+		suffixW = AffixWidth(in.ctx.Theme, in.ctx.Face, in.props.Suffix, in.r.FontSize) + in.r.AffixPadding
+	}
+	boxX := in.r.PadInline + prefixW
+	contentW := w - in.r.PadInline*2 - handleW - prefixW - suffixW
+	actionW := 0.0
+	if spinner {
+		actionW = in.spinnerActionWidth(w)
+		bw := in.ctx.Theme.LineWidth
+		boxX = bw + actionW + in.r.PadInline + prefixW
+		contentW = (w - 2*bw - 2*actionW) - 2*in.r.PadInline - prefixW - suffixW
+	}
+	if contentW < 0 {
+		contentW = 0
+	}
 	contentH := h - in.r.PadBlock*2
 	in.box = textinput.NewInputBox(ed, contentW, contentH, in.r.FontSize)
 	in.box.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
@@ -88,10 +116,29 @@ func (in *InputNumberInstance) refresh() {
 		in.box.SetPlaceholder(in.props.Placeholder)
 	}
 	in.box.SetDisabled(in.props.Disabled || in.props.ReadOnly)
+	ed.OnChange = func() { in.commitText(ed.Text()) }
+	in.box.SetKeyHook(func(ev input.KeyEvent) bool {
+		if in.props.Disabled || in.props.ReadOnly || !in.props.Keyboard {
+			return false
+		}
+		if ev.Mods.Control || ev.Mods.Meta || ev.Mods.Alt {
+			return false
+		}
+		step := InputNumberStep(in.props)
+		switch ev.Key {
+		case input.KeyArrowUp:
+			in.stepBy(step, "key")
+			return true
+		case input.KeyArrowDown:
+			in.stepBy(-step, "key")
+			return true
+		}
+		return false
+	})
 
 	in.canvas = rendering.NewAbsoluteBox(w, h)
 	in.canvas.Place(in.face, 0, 0)
-	in.canvas.Place(in.box, in.r.PadInline, in.r.PadBlock)
+	in.canvas.Place(in.box, boxX, in.r.PadBlock)
 
 	outer := rendering.RenderObject(in.canvas)
 	in.region = nil
@@ -108,6 +155,20 @@ func (in *InputNumberInstance) refresh() {
 	in.outer = outer
 }
 
+// commitText parses typed text (official parser/DecimalSeparator) and commits.
+func (in *InputNumberInstance) commitText(s string) {
+	v, ok := ParseInputNumber(in.props, s)
+	if !ok {
+		return
+	}
+	v = InputNumberClamp(in.props, v)
+	in.value = v
+	if in.props.OnChange != nil {
+		in.props.OnChange(v)
+	}
+	in.repaintShell()
+}
+
 // onTapAt routes stepper up/down clicks (right edge split top/bottom half).
 func (in *InputNumberInstance) onTapAt(x, y float64) {
 	if !in.controlsShown() {
@@ -115,11 +176,29 @@ func (in *InputNumberInstance) onTapAt(x, y float64) {
 	}
 	w := in.width()
 	h := in.r.Height
-	handleX := w - in.r.HandleWidth
-	if x < handleX {
+	step := InputNumberStep(in.props)
+	if in.spinnerMode() {
+		bw := in.ctx.Theme.LineWidth
+		aw := in.spinnerActionWidth(w)
+		switch {
+		case x < bw+aw:
+			in.stepBy(-step, "down")
+		case x > w-bw-aw:
+			in.stepBy(step, "up")
+		default:
+			if in.box != nil {
+				in.box.FocusNode().RequestFocus()
+			}
+		}
 		return
 	}
-	step := InputNumberStep(in.props)
+	handleX := w - in.r.HandleWidth
+	if x < handleX {
+		if in.box != nil {
+			in.box.FocusNode().RequestFocus()
+		}
+		return
+	}
 	if y < h/2 {
 		in.stepBy(step, "up")
 	} else {
@@ -178,19 +257,29 @@ func (in *InputNumberInstance) paintShell(pc *rendering.PaintContext, size rende
 		rendering.StrokeRectBorder(pc, -ow, -ow, w+ow*2, h+ow*2, r.Radius+ow, ow, ring.R, ring.G, ring.B, ring.A)
 	}
 
-	// 前缀/后缀图标（左侧/右侧，步进器左侧）。
-	iconSz := r.FontSize
+	// 前缀/后缀（左侧/右侧，步进器左侧；真图标或文本）。
 	if in.props.Prefix != "" {
-		rendering.FillRect(pc, r.PadInline, h/2-iconSz/2, iconSz, iconSz, r.TextColor.R, r.TextColor.G, r.TextColor.B, r.TextColor.A*0.6)
+		PaintAffix(pc, in.ctx.Theme, in.ctx.Face, in.props.Prefix, r.PadInline, h/2, r.FontSize, r.FontSize, r.PlaceholderColor, r.TextColor, true)
 	}
 	if in.props.Suffix != "" {
-		sx := w - r.PadInline - iconSz
+		sx := w - r.PadInline
 		if in.controlsShown() {
 			sx -= r.HandleWidth
 		}
-		rendering.FillRect(pc, sx, h/2-iconSz/2, iconSz, iconSz, r.TextColor.R, r.TextColor.G, r.TextColor.B, r.TextColor.A*0.6)
+		if in.spinnerMode() {
+			sx = w - in.ctx.Theme.LineWidth - in.spinnerActionWidth(w)
+		}
+		PaintAffix(pc, in.ctx.Theme, in.ctx.Face, in.props.Suffix, sx, h/2, r.FontSize, r.FontSize, r.PlaceholderColor, r.TextColor, false)
 	}
 
+	// spinner 模式：左右两侧 action（左降/右升），无右缘手柄。
+	if in.spinnerMode() && in.controlsShown() {
+		aw := in.spinnerActionWidth(w)
+		cy := h / 2
+		in.paintArrow(pc, in.ctx.Theme.LineWidth+aw/2, cy, r.HandleFont, false, r.TextColor)
+		in.paintArrow(pc, w-in.ctx.Theme.LineWidth-aw/2, cy, r.HandleFont, true, r.TextColor)
+		return
+	}
 	// 步进器（右缘上下两半：上箭头/下箭头 + 分隔线）。
 	if in.controlsShown() {
 		hw := r.HandleWidth

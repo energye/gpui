@@ -803,6 +803,22 @@ func (r *InputRouter) routeKey(ev input.Event) {
 			r.mods.Meta = false
 		}
 	}
+	// Editing/control keys go to the focused TextEditTarget (Box.OnKey:
+	// arrows/backspace/delete/home/end/page/enter/tab/escape). Printable runes
+	// were already inserted above, so no duplicate insertion here.
+	if ke.Pressed {
+		switch ke.Key {
+		case input.KeyBackspace, input.KeyDelete,
+			input.KeyArrowLeft, input.KeyArrowRight, input.KeyArrowUp, input.KeyArrowDown,
+			input.KeyHome, input.KeyEnd, input.KeyPageUp, input.KeyPageDown,
+			input.KeyEnter, input.KeyTab, input.KeyEscape:
+			if t := r.currentTarget(); t != nil {
+				if kt, ok := t.(interface{ OnKey(input.KeyEvent) }); ok {
+					kt.OnKey(ke)
+				}
+			}
+		}
+	}
 	// Focus routing (Tab / Enter / activation / primary.OnKey).
 	if r.focus != nil {
 		fk := focus.KeyEvent{

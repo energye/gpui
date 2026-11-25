@@ -22,6 +22,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/energye/gpui/examples/internal/doc"
@@ -43,12 +45,19 @@ const (
 	inmPrec  = "精度"
 	inmRange = "范围"
 	inmDis   = "禁用"
+	inmVar   = "形态变体"
+	inmSt    = "自定义状态"
+	inmPs    = "前缀/后缀"
+	inmFmt   = "格式化展示"
+	inmKey   = "键盘行为"
+	inmSpin  = "拨轮"
 )
 
 var (
 	inmWin     *kit.Window
 	inmChangeN int
 	inmLive1   float64 = 10 // inm#1 活值（步进器点击改写）
+	inmKeyLive float64 = 3  // inm#20 活值（键盘 ↑/↓ 改写）
 )
 
 type inmFixture struct {
@@ -93,6 +102,91 @@ func inmFixtures() []inmFixture {
 	f6.TrackID = "inm#6"
 	f6.Disabled = true
 
+	f7 := def
+	f7.TrackID = "inm#7"
+	f7.Width = 200
+	f8 := def
+	f8.TrackID = "inm#8"
+	f8.Width = 200
+	f8.Variant = kit.InputVariantFilled
+	f8.VariantSet = true
+	f9 := def
+	f9.TrackID = "inm#9"
+	f9.Width = 200
+	f9.Variant = kit.InputVariantBorderless
+	f9.VariantSet = true
+	f10 := def
+	f10.TrackID = "inm#10"
+	f10.Width = 200
+	f10.Variant = kit.InputVariantUnderlined
+	f10.VariantSet = true
+
+	f11 := def
+	f11.TrackID = "inm#11"
+	f11.Width = 300
+	f11.Status = kit.InputStatusError
+	f12 := def
+	f12.TrackID = "inm#12"
+	f12.Width = 300
+	f12.Status = kit.InputStatusWarning
+	f13 := def
+	f13.TrackID = "inm#13"
+	f13.Width = 300
+	f13.Status = kit.InputStatusError
+	f13.Prefix = "ClockCircleOutlined"
+	f14 := def
+	f14.TrackID = "inm#14"
+	f14.Width = 300
+	f14.Status = kit.InputStatusWarning
+	f14.Prefix = "ClockCircleOutlined"
+
+	f15 := def
+	f15.TrackID = "inm#15"
+	f15.Width = 300
+	f15.Prefix = "￥"
+	f16 := def
+	f16.TrackID = "inm#16"
+	f16.Width = 300
+	f16.Prefix = "￥"
+	f16.Disabled = true
+	f17 := def
+	f17.TrackID = "inm#17"
+	f17.Width = 300
+	f17.Suffix = "RMB"
+
+	f18 := def
+	f18.TrackID = "inm#18"
+	f18.DefaultValue = 1000
+	f18.Formatter = formatUSD
+	f18.Parser = parseUSD
+	f19 := def
+	f19.TrackID = "inm#19"
+	f19.DefaultValue = 100
+	f19.Min, f19.MinSet = 0, true
+	f19.Max, f19.MaxSet = 100, true
+	f19.Formatter = func(v float64) string { return strconv.FormatFloat(v, 'f', 0, 64) + "%" }
+	f19.Parser = func(s string) float64 {
+		v, _ := strconv.ParseFloat(strings.TrimSpace(strings.ReplaceAll(s, "%", "")), 64)
+		return v
+	}
+
+	f20 := def
+	f20.TrackID = "inm#20"
+	f20.Min, f20.MinSet = 1, true
+	f20.Max, f20.MaxSet = 10, true
+	f20.DefaultValue = 3
+	f20.OnChange = func(v float64) { inmChangeN++; inmKeyLive = v }
+
+	f21 := def
+	f21.TrackID = "inm#21"
+	f21.Mode = "spinner"
+	f21.Width = 150
+	f21.DefaultValue = 3
+	f22 := f21
+	f22.TrackID = "inm#22"
+	f22.Variant = kit.InputVariantFilled
+	f22.VariantSet = true
+
 	return []inmFixture{
 		{ID: "inm#0", Demo: inmBasic, Props: f0},
 		{ID: "inm#1", Demo: inmCtrl, Props: f1},
@@ -101,7 +195,42 @@ func inmFixtures() []inmFixture {
 		{ID: "inm#4", Demo: inmPrec, Props: f4},
 		{ID: "inm#5", Demo: inmRange, Props: f5},
 		{ID: "inm#6", Demo: inmDis, Props: f6},
+		{ID: "inm#7", Demo: inmVar, Props: f7},
+		{ID: "inm#8", Demo: inmVar, Props: f8},
+		{ID: "inm#9", Demo: inmVar, Props: f9},
+		{ID: "inm#10", Demo: inmVar, Props: f10},
+		{ID: "inm#11", Demo: inmSt, Props: f11},
+		{ID: "inm#12", Demo: inmSt, Props: f12},
+		{ID: "inm#13", Demo: inmSt, Props: f13},
+		{ID: "inm#14", Demo: inmSt, Props: f14},
+		{ID: "inm#15", Demo: inmPs, Props: f15},
+		{ID: "inm#16", Demo: inmPs, Props: f16},
+		{ID: "inm#17", Demo: inmPs, Props: f17},
+		{ID: "inm#18", Demo: inmFmt, Props: f18},
+		{ID: "inm#19", Demo: inmFmt, Props: f19},
+		{ID: "inm#20", Demo: inmKey, Props: f20},
+		{ID: "inm#21", Demo: inmSpin, Props: f21},
+		{ID: "inm#22", Demo: inmSpin, Props: f22},
 	}
+}
+
+func formatUSD(v float64) string {
+	s := strconv.FormatFloat(v, 'f', 0, 64)
+	var b strings.Builder
+	for i, r := range s {
+		if i > 0 && (len(s)-i)%3 == 0 && r != '-' {
+			b.WriteByte(',')
+		}
+		b.WriteRune(r)
+	}
+	return "$ " + b.String()
+}
+
+func parseUSD(s string) float64 {
+	s = strings.ReplaceAll(s, "$", "")
+	s = strings.ReplaceAll(s, ",", "")
+	v, _ := strconv.ParseFloat(strings.TrimSpace(s), 64)
+	return v
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
@@ -119,12 +248,20 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"precision"] = float64(f.Props.Precision)
 		out[id+"min"] = f.Props.Min
 		out[id+"max"] = f.Props.Max
+		out[id+"variant"] = string(kit.InputResolveVariant(kit.InputProps{Variant: f.Props.Variant, VariantSet: f.Props.VariantSet}))
+		out[id+"status"] = string(f.Props.Status)
+		out[id+"prefix"] = f.Props.Prefix
+		out[id+"suffix"] = f.Props.Suffix
+		out[id+"mode"] = f.Props.Mode
+		out[id+"keyboard"] = f.Props.Keyboard
 		// 活值（步进器点击改写）。
 		if inst := kit.BuildInputNumber(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"value"] = inst.Value()
+			out[id+"display"] = kit.FormatInputNumber(f.Props, inst.Value())
 		}
 	}
 	out["inm#1.value"] = inmLive1
+	out["inm#20.value"] = inmKeyLive
 	out["inm.change_count"] = float64(inmChangeN)
 	return out
 }
@@ -166,6 +303,12 @@ func inmPageMeta() doc.Meta {
 			{Title: inmPrec, Note: "官方 precision：精度 2。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmPrec) }},
 			{Title: inmRange, Note: "官方 out-of-range：min 0/max 100。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmRange) }},
 			{Title: inmDis, Note: "官方 disabled：禁用。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmDis) }},
+			{Title: inmVar, Note: "官方 variant：outlined/filled/borderless/underlined。", Build: func(ctx kit.BuildContext) kit.Widget { return inmCol(inmVar) }},
+			{Title: inmSt, Note: "官方 status：error/warning ± prefix。", Build: func(ctx kit.BuildContext) kit.Widget { return inmCol(inmSt) }},
+			{Title: inmPs, Note: "官方 presuffix：文本前缀/后缀 + 禁用。", Build: func(ctx kit.BuildContext) kit.Widget { return inmCol(inmPs) }},
+			{Title: inmFmt, Note: "官方 formatter/parser：$ 千分位 / 百分比。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmFmt) }},
+			{Title: inmKey, Note: "官方 keyboard：↑/↓ 步进。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmKey) }},
+			{Title: inmSpin, Note: "官方 spinner：左右 action 拨轮。", Build: func(ctx kit.BuildContext) kit.Widget { return inmCol(inmSpin) }},
 		},
 		API: inputNumberAPITable(),
 	}

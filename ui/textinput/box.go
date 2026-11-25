@@ -55,11 +55,15 @@ type Box struct {
 	// Cursor prototype (Flutter RenderEditable cursorWidth/cursorHeight/
 	// cursorOffset): cursorW is the bar width, cursorH the bar height
 	// (<=0 follows the row height), cursorOff shifts the bar from the seam.
-	cursorW     float64
-	cursorH     float64
-	cursorOffX  float64
-	cursorOffY  float64
-	multi       bool
+	cursorW    float64
+	cursorH    float64
+	cursorOffX float64
+	cursorOffY float64
+	multi      bool
+	// keyHook lets an owning component consume a key before the editor's
+	// default handling (e.g. InputNumber ↑/↓ stepper, Input Enter submit).
+	// Return true = consumed.
+	keyHook     func(input.KeyEvent) bool
 	useViewport bool
 	wrap        bool
 	wrapMode    text.WrapMode
@@ -438,6 +442,9 @@ func (b *Box) Placeholder() string {
 	}
 	return b.BaseEditable.Placeholder()
 }
+
+// SetKeyHook installs a component key interceptor (nil clears it).
+func (b *Box) SetKeyHook(fn func(input.KeyEvent) bool) { b.keyHook = fn }
 
 func (b *Box) SetDisabled(v bool) {
 	if b == nil {
@@ -1850,6 +1857,9 @@ func (b *Box) OnKey(ev input.KeyEvent) {
 		return
 	}
 	if b.Disabled() {
+		return
+	}
+	if b.keyHook != nil && b.keyHook(ev) {
 		return
 	}
 	// Composing 时 Home/End/Page/Arrow/Enter 由 IME 优先消费

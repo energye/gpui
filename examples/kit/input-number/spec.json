@@ -131,7 +131,7 @@
       "table": "API",
       "parent": "",
       "desc": "指定输入框展示值的格式",
-      "kit": "diff:DIFF-006"
+      "kit": "InputNumberProps.Formatter"
     },
     {
       "name": "keyboard",
@@ -140,7 +140,7 @@
       "table": "API",
       "parent": "",
       "desc": "是否启用键盘快捷行为",
-      "kit": "diff:DIFF-005"
+      "kit": "InputNumberProps.Keyboard"
     },
     {
       "name": "max",
@@ -170,7 +170,7 @@
       "table": "API",
       "parent": "",
       "desc": "指定从 `formatter` 里转换回数字的方式，和 `formatter` 搭配使用",
-      "kit": "diff:DIFF-006"
+      "kit": "InputNumberProps.Parser"
     },
     {
       "name": "precision",
@@ -267,7 +267,7 @@
       "table": "API",
       "parent": "",
       "desc": "展示输入框或拨轮",
-      "kit": "diff:DIFF-008"
+      "kit": "InputNumberProps.Mode"
     },
     {
       "name": "value",
@@ -1433,17 +1433,17 @@
     },
     {
       "id": "DIFF-005",
-      "item": "键盘/滚轮",
-      "official": "上下键/滚轮改值",
-      "kit": "键盘/滚轮挂账",
-      "why": "键盘滚轮 P1"
+      "item": "changeOnWheel 滚轮",
+      "official": "鼠标滚轮步进",
+      "kit": "键盘已接；滚轮路由未建",
+      "why": "CAPABILITY：input router 滚动未投焦点文本目标"
     },
     {
       "id": "DIFF-006",
-      "item": "formatter/parser",
-      "official": "自定义格式化函数",
-      "kit": "内置 precision/separator；函数形态挂账",
-      "why": "函数形态 P1"
+      "item": "formatter info 参数",
+      "official": "formatter(value,{userTyping,input}) / parser(string)",
+      "kit": "Formatter(value) / Parser(string) 已接；userTyping/input 无桌面对应",
+      "why": "C11-B：web 输入态 info 参数"
     },
     {
       "id": "DIFF-007",
@@ -1451,13 +1451,6 @@
       "official": "高精度 string 值",
       "kit": "float64 值",
       "why": "stringMode P1"
-    },
-    {
-      "id": "DIFF-008",
-      "item": "spinner 拨轮模式",
-      "official": "mode=spinner 拨轮",
-      "kit": "仅 input 模式",
-      "why": "拨轮 P1"
     }
   ],
   "benchmark": {
@@ -1502,7 +1495,13 @@
         "精度",
         "范围",
         "禁用",
-        "功能 API 表"
+        "功能 API 表",
+        "形态变体",
+        "自定义状态",
+        "前缀/后缀",
+        "格式化展示",
+        "键盘行为",
+        "拨轮"
       ],
       "apiRows": 31,
       "minElements": 7
@@ -1765,6 +1764,181 @@
                 "kind": "geometry",
                 "anchor": "api-table",
                 "in_view": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "形态变体",
+        "cases": [
+          {
+            "name": "INM-v1 四变体",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#7.variant",
+                "expect": "outlined"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#8.variant",
+                "expect": "filled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#9.variant",
+                "expect": "borderless"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#10.variant",
+                "expect": "underlined"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义状态",
+        "cases": [
+          {
+            "name": "INM-st1 error/warning ± prefix",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#11.status",
+                "expect": "error"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#12.status",
+                "expect": "warning"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#13.prefix",
+                "expect": "ClockCircleOutlined"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#14.prefix",
+                "expect": "ClockCircleOutlined"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "前缀/后缀",
+        "cases": [
+          {
+            "name": "INM-ps1 文本前后缀/禁用",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#15.prefix",
+                "expect": "￥"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#16.disabled",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#17.suffix",
+                "expect": "RMB"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "格式化展示",
+        "cases": [
+          {
+            "name": "INM-f1 formatter/parser",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#18.display",
+                "expect": "$ 1,000"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#19.display",
+                "expect": "100%"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "键盘行为",
+        "cases": [
+          {
+            "name": "INM-k1 默认值 3",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#20.value",
+                "expect": 3
+              }
+            ]
+          },
+          {
+            "name": "INM-k2 键盘 ↑ 步进",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "inm#20"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "inm#20",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "key": "ArrowUp"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#20.value",
+                "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "拨轮",
+        "cases": [
+          {
+            "name": "INM-sp1 spinner 模式",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#21.mode",
+                "expect": "spinner"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#22.mode",
+                "expect": "spinner"
+              },
+              {
+                "kind": "exists",
+                "anchor": "inm#21",
+                "min": 1
               }
             ]
           }

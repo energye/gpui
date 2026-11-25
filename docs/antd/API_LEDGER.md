@@ -870,3 +870,11 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（input_props/family） | `InputOTPProps` +`Formatter func(string)string`（初始/键入/满格 onChange 均格式化；otpFormat 单入口） | 官方 OTP formatter 1:1（DIFF-007 收窄为函数分隔符/裁剪 C11） |
 | kit 示例 | `examples/kit/input` | OTP formatter(upcase)、定制计数能力（count show/max）、聚焦卡；官方读数重生成 13 cards/411 elements（advance-count 因 runes2 外部依赖不入读数） | 静态/家族对齐；Search 附加按钮/compact/spinner 转能力前置 |
+
+## 2026-11-25 修订（InputNumber 第2步 + 输入内核按键消费）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（input_number_props/theme/render） | `InputNumberProps` +`Formatter`/`Parser`/`Keyboard`/`Mode`；spinner 左右 action 布局；真图标/文本 affix + 布局宽度；键入文本 `commitText` 解析提交 | 官方 variant/status/presuffix/formatter/keyboard/spinner 对齐 |
+| ui | `ui/textinput` + `ui/embedder` | `Box.SetKeyHook`（组件优先消费键）；`routeKey` 把编辑/控制键投给焦点 `TextEditTarget.OnKey` | 修复编辑键从未到达 Box（↑/↓/Enter/Backspace/Delete/Home/End/Page 等），全输入族受益 |
+| kit 示例 | `examples/kit/input-number` | 12 卡（新增 variant/status/presuffix/formatter/keyboard/spinner）；官方读数 12 cards/318 elements | 静态能力对齐；鼠标滚轮/聚焦 demo 下一批 |
