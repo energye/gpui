@@ -1978,6 +1978,32 @@
                 "substr": "No data"
               }
             ]
+          },
+          {
+            "name": "CTX-locale Select 空态文案=en(No data)",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "cc-locale-select",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "cc-locale-select",
+                "substr": "No data",
+                "note": "ConfigProvider Locale=en-US → Select 空态走 Empty.description(en)"
+              }
+            ],
+            "given": {
+              "scrollTo": "cc-locale-select"
+            }
           }
         ]
       },

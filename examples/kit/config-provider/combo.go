@@ -40,7 +40,9 @@ func ccSizeDemo() kit.Widget {
 	return kit.ColumnSpacing(10,
 		ccSizeRow("input", func() kit.Widget { return kit.Input(kit.InputProps{Width: 200}) }),
 		ccSizeRow("input-number", func() kit.Widget { return kit.InputNumber(kit.InputNumberProps{}) }),
-		ccSizeRow("select", func() kit.Widget { return kit.Select(kit.SelectProps{Options: []kit.SelectOption{{Label: "A", Value: "a"}}, Width: 200}) }),
+		ccSizeRow("select", func() kit.Widget {
+			return kit.Select(kit.SelectProps{Options: []kit.SelectOption{{Label: "A", Value: "a"}}, Width: 200})
+		}),
 		ccSizeRow("auto-complete", func() kit.Widget { return kit.AutoComplete(kit.AutoCompleteProps{}) }),
 		ccSizeRow("cascader", func() kit.Widget { return kit.Cascader(kit.CascaderProps{}) }),
 		ccSizeRow("tree-select", func() kit.Widget { return kit.TreeSelect(kit.TreeSelectProps{}) }),
@@ -48,7 +50,9 @@ func ccSizeDemo() kit.Widget {
 		ccSizeRow("time-picker", func() kit.Widget { return kit.TimePicker(kit.TimePickerProps{}) }),
 		ccSizeRow("color-picker", func() kit.Widget { return kit.ColorPicker(kit.ColorPickerProps{}) }),
 		ccSizeRow("button", func() kit.Widget { return kit.Button(kit.ButtonProps{Title: "OK"}) }),
-		ccSizeRow("radio", func() kit.Widget { return kit.RadioGroup(kit.RadioGroupProps{OptionType: "button", Options: []kit.RadioOption{{Label: "A", Value: "a"}}}) }),
+		ccSizeRow("radio", func() kit.Widget {
+			return kit.RadioGroup(kit.RadioGroupProps{OptionType: "button", Options: []kit.RadioOption{{Label: "A", Value: "a"}}})
+		}),
 		ccSizeRow("switch", func() kit.Widget { return kit.Switch(kit.SwitchProps{}) }),
 		ccSizeRow("mentions", func() kit.Widget { return kit.Mentions(kit.MentionsProps{}) }),
 	)
@@ -76,6 +80,11 @@ func ccLocaleDemo() kit.Widget {
 		kit.Text("List locale=en-US"),
 		kit.TrackedRect("cc-locale-list", kit.ConfigProvider(kit.ConfigProviderProps{
 			Child:  kit.List(kit.ListProps{}),
+			Locale: "en-US", LocaleSet: true,
+		})),
+		kit.Text("Select locale=en-US"),
+		kit.TrackedRect("cc-locale-select", kit.ConfigProvider(kit.ConfigProviderProps{
+			Child:  kit.Select(kit.SelectProps{Width: 200}),
 			Locale: "en-US", LocaleSet: true,
 		})),
 	)

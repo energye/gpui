@@ -23,17 +23,21 @@ import (
 
 // SelectInstance owns one mounted Select render tree.
 type SelectInstance struct {
-	props  SelectProps
-	ctx    ScopeCtx
-	r      SelectResolved
-	live   []string // 非受控活值
-	open   bool
-	search string // 搜索过滤文本
-	region *behavior.InteractiveRegion
+	props   SelectProps
+	ctx     ScopeCtx
+	r       SelectResolved
+	live    []string // 非受控活值
+	open    bool
+	search  string // 搜索过滤文本
+	region  *behavior.InteractiveRegion
 	trigger *rendering.RenderBox
 	list    *rendering.RenderBox
 	canvas  *rendering.AbsoluteBox
 	outer   rendering.RenderObject
+	// onChanged rebuilds the owning widget state after the instance tree
+	// changes (toggle/select/clear). Without it the rendered tree keeps the
+	// old trigger-only subtree and the dropdown never appears.
+	onChanged func()
 }
 
 // BuildSelect constructs one Select render subtree.
@@ -57,6 +61,12 @@ func (in *SelectInstance) Value() []string { return SelectResolveValue(in.props,
 
 // IsOpen reports the popup state.
 func (in *SelectInstance) IsOpen() bool { return in.open }
+
+func (in *SelectInstance) notifyChanged() {
+	if in.onChanged != nil {
+		in.onChanged()
+	}
+}
 
 // filteredOptions returns the visible options (search filter).
 func (in *SelectInstance) filteredOptions() []SelectOption {
@@ -89,29 +99,37 @@ func (in *SelectInstance) refresh() {
 	in.trigger = prim.NewCustomPaint(w, h, in.paintTrigger, true, nil)
 	in.trigger.SetDebugName("select-trigger-" + in.props.TrackID)
 
+	opts := in.filteredOptions()
 	totalH := h
 	if in.open {
-		lh := in.r.ListHeight
-		if float64(len(in.filteredOptions()))*in.r.OptionHeight < lh {
-			lh = float64(len(in.filteredOptions())) * in.r.OptionHeight
-		}
-		if lh > 0 {
+		if len(opts) == 0 {
+			totalH = h + in.emptyHeight()
+		} else {
+			lh := in.r.ListHeight
+			if float64(len(opts))*in.r.OptionHeight < lh {
+				lh = float64(len(opts)) * in.r.OptionHeight
+			}
 			totalH = h + lh
 		}
 	}
 	in.canvas = rendering.NewAbsoluteBox(w, totalH)
 	in.canvas.Place(in.trigger, 0, 0)
 
-	if in.open && len(in.filteredOptions()) > 0 {
-		lh := float64(len(in.filteredOptions())) * in.r.OptionHeight
+	in.list = nil
+	if in.open && len(opts) > 0 {
+		lh := float64(len(opts)) * in.r.OptionHeight
 		if lh > in.r.ListHeight {
 			lh = in.r.ListHeight
 		}
 		in.list = prim.NewCustomPaint(w, lh, in.paintList, true, nil)
 		in.list.SetDebugName("select-list-" + in.props.TrackID)
 		in.canvas.Place(in.list, 0, h)
-	} else {
-		in.list = nil
+	} else if in.open {
+		if eh := in.emptyHeight(); eh > 0 {
+			in.list = in.buildEmptyList(w, eh)
+			in.list.SetDebugName("select-empty-" + in.props.TrackID)
+			in.canvas.Place(in.list, 0, h)
+		}
 	}
 
 	outer := rendering.RenderObject(in.canvas)
@@ -163,6 +181,7 @@ func (in *SelectInstance) toggle() {
 		in.props.OnOpenChange(in.open)
 	}
 	in.refresh()
+	in.notifyChanged()
 }
 
 // selectOption selects/deselects one option (mode-aware).
@@ -200,6 +219,7 @@ func (in *SelectInstance) selectOption(o SelectOption) {
 		in.props.OnChange(vals)
 	}
 	in.refresh()
+	in.notifyChanged()
 }
 
 // clear empties the selection.
@@ -211,6 +231,7 @@ func (in *SelectInstance) clear() {
 		in.props.OnChange(nil)
 	}
 	in.refresh()
+	in.notifyChanged()
 }
 
 // paintTrigger draws the trigger box per live state.
@@ -283,14 +304,22 @@ func (in *SelectInstance) paintTrigger(pc *rendering.PaintContext, size renderin
 }
 
 // paintList draws the dropdown option rows.
+// paintListBg draws the dropdown surface (shared by option list and empty state).
+func (in *SelectInstance) paintListBg(pc *rendering.PaintContext, size rendering.Size) {
+	if pc == nil || pc.DC == nil {
+		return
+	}
+	r := in.r
+	rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.Radius, r.SelectorBg.R, r.SelectorBg.G, r.SelectorBg.B, r.SelectorBg.A)
+}
+
 func (in *SelectInstance) paintList(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
 	}
 	r := in.r
 	w := size.Width
-	// 下拉底（selectorBg + 边框 + 阴影近似）。
-	rendering.FillRoundRect(pc, 0, 0, w, size.Height, r.Radius, r.SelectorBg.R, r.SelectorBg.G, r.SelectorBg.B, r.SelectorBg.A)
+	in.paintListBg(pc, size)
 	vals := in.Value()
 	opts := in.filteredOptions()
 	for i, o := range opts {
@@ -305,6 +334,48 @@ func (in *SelectInstance) paintList(pc *rendering.PaintContext, size rendering.S
 		}
 		in.paintText(pc, o.Label, r.PadInline, oy+r.OptionHeight/2, r.OptionFontSize, col)
 	}
+}
+
+// emptyHeight returns the empty dropdown height. Default content mirrors
+// official renderEmpty('Select') = <Empty image={SIMPLE} className="ant-empty-small"/>:
+// marginXS×2 + emptyImgHeightSM(0.875×controlHeightLG) + gap marginXS +
+// description line. An explicit notFoundContent replaces the whole content
+// (no illustration).
+func (in *SelectInstance) emptyHeight() float64 {
+	seed := in.ctx.Theme
+	h := seed.MarginXS*2 + seed.FontSize*seed.LineHeight
+	if !in.props.NotFoundContentSet {
+		h += seed.ControlHeightLG*0.875 + seed.MarginXS
+	}
+	return h
+}
+
+// buildEmptyList composes the empty dropdown: background + (optional small
+// illustration) + locale/explicit text; the text is a real Label node so
+// audit text assertions can read it.
+func (in *SelectInstance) buildEmptyList(w, h float64) *rendering.RenderBox {
+	seed := in.ctx.Theme
+	pad := seed.MarginXS
+	var children []rendering.RenderObject
+	if !in.props.NotFoundContentSet {
+		imgH := seed.ControlHeightLG * 0.875
+		imgW := 64.0 / 41.0 * imgH
+		pal := emptyPaletteFor(seed)
+		img := prim.NewCustomPaint(imgW, imgH, func(pc *rendering.PaintContext, size rendering.Size) {
+			paintEmptySimple(pc, size, pal)
+		}, false, nil)
+		children = append(children, prim.NewPaddingBox(prim.EdgeInsets{Bottom: pad}, img))
+	}
+	lbl := prim.NewLabel(prim.LabelProps{
+		Text:     selectNotFoundText(in.props, in.ctx.Locale),
+		Style:    prim.TextStyle{FontSize: seed.FontSize, Color: seed.ColorTextDescription, HasColor: true, Weight: 400},
+		MaxWidth: w - pad*2,
+		Seed:     seed,
+		Face:     in.ctx.Face,
+	})
+	children = append(children, lbl)
+	col := prim.NewFlexBoxMin(false, 0, prim.CrossCenter, in.ctx.Dir, children)
+	return prim.NewCustomPaint(w, h, in.paintListBg, true, prim.NewSizedBox(w, h, prim.Center(col)))
 }
 
 func (in *SelectInstance) labelFor(v string) string {
@@ -324,10 +395,10 @@ func (in *SelectInstance) paintText(pc *rendering.PaintContext, text string, x, 
 		Text:  text,
 		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
 		Seed:  in.ctx.Theme,
-		Face: in.ctx.Face,
+		Face:  in.ctx.Face,
 	})
 	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, x, cy - th/2)
+	pc.PaintChildAt(lbl, x, cy-th/2)
 }
 
 func (in *SelectInstance) paintGlyph(pc *rendering.PaintContext, x, cy, edge float64, col theme.Color) {
@@ -354,12 +425,16 @@ func (in *SelectInstance) Outer() rendering.RenderObject {
 // Size reports the trigger edges.
 func (in *SelectInstance) Size() (float64, float64) {
 	h := in.r.Height
-	if in.open && len(in.filteredOptions()) > 0 {
-		lh := float64(len(in.filteredOptions())) * in.r.OptionHeight
-		if lh > in.r.ListHeight {
-			lh = in.r.ListHeight
+	if in.open {
+		if opts := in.filteredOptions(); len(opts) > 0 {
+			lh := float64(len(opts)) * in.r.OptionHeight
+			if lh > in.r.ListHeight {
+				lh = in.r.ListHeight
+			}
+			h += lh
+		} else {
+			h += in.emptyHeight()
 		}
-		h += lh
 	}
 	return in.width(), h
 }

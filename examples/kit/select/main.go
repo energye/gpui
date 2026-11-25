@@ -37,18 +37,18 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	selBasic = "基本使用"
-	selMulti = "多选"
-	selTags  = "标签"
+	selBasic  = "基本使用"
+	selMulti  = "多选"
+	selTags   = "标签"
 	selSearch = "搜索"
-	selClear = "清除"
-	selSize  = "三种大小"
-	selDis   = "禁用"
+	selClear  = "清除"
+	selSize   = "三种大小"
+	selDis    = "禁用"
 )
 
 var (
-	selWin     *kit.Window
-	selChangeN int
+	selWin       *kit.Window
+	selChangeN   int
 	selLive0Open bool // sel#0 展开态（真窗点击改写）
 )
 
@@ -117,6 +117,18 @@ func selFixtures() []selFixture {
 	f7.Options = opts
 	f7.Disabled = true
 
+	f8 := def
+	f8.TrackID = "sel#8"
+	f8.Options = nil
+	f8.Placeholder = "Empty"
+
+	f9 := def
+	f9.TrackID = "sel#9"
+	f9.Options = nil
+	f9.Placeholder = "Empty"
+	f9.NotFoundContent = "No options"
+	f9.NotFoundContentSet = true
+
 	return []selFixture{
 		{ID: "sel#0", Demo: selBasic, Props: f0},
 		{ID: "sel#1", Demo: selMulti, Props: f1},
@@ -126,6 +138,8 @@ func selFixtures() []selFixture {
 		{ID: "sel#5", Demo: selSize, Props: f5},
 		{ID: "sel#6", Demo: selSize, Props: f6},
 		{ID: "sel#7", Demo: selDis, Props: f7},
+		{ID: "sel#8", Demo: selBasic, Props: f8},
+		{ID: "sel#9", Demo: selBasic, Props: f9},
 	}
 }
 
@@ -184,13 +198,15 @@ func selPageMeta() doc.Meta {
 			"选择器（对齐 antd Select 6.5.1：单选/多选/tags/搜索/清除 + size/variant/status）",
 			"几何官方 prepareComponentToken verbatim：optionHeight=controlHeight=32、optionFontSize=fontSize=14、optionSelectedBg=controlItemBgActive、multipleItemHeight=24、showArrowPad=18",
 			"实例模式：触发框 paint 面（底/边框/tag/箭头/清除）+ 下拉列表叠层（选项行/选中态/搜索过滤）；组件内 AbsoluteBox 叠层",
-			"未实现：浮层 12 向定位 flip(F4)/虚拟滚动/classNames/自定义图标/键盘导航",
+			"未实现：搜索输入(ShowSearch 键入/过滤/键盘导航, CAPABILITY P3)/浮层 12 向定位 flip(F4)/虚拟滚动/classNames/自定义图标",
 		},
 		Demos: []doc.Demo{
-			{Title: selBasic, Note: "官方 basic：单选下拉。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selBasic) }},
+			{Title: selBasic, Note: "官方 basic：单选下拉；下行为空 options 空态实例。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return kit.ColumnSpacing(12, selRow(selBasic), selEmptyCol())
+			}},
 			{Title: selMulti, Note: "官方 multiple：多选 tag。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selMulti) }},
 			{Title: selTags, Note: "官方 tags：标签模式。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selTags) }},
-			{Title: selSearch, Note: "官方 search：可搜索。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selSearch) }},
+			{Title: selSearch, Note: "官方 search：搜索输入未接线（CAPABILITY P3），当前仅展示触发框。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selSearch) }},
 			{Title: selClear, Note: "官方 allowClear：清除。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selClear) }},
 			{Title: selSize, Note: "官方 size：small/large。", Build: func(ctx kit.BuildContext) kit.Widget { return selCol(selSize) }},
 			{Title: selDis, Note: "官方 disabled：禁用。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selDis) }},
@@ -202,7 +218,22 @@ func selPageMeta() doc.Meta {
 func selRow(demo string) kit.Widget {
 	var items []kit.Widget
 	for _, f := range selFixtures() {
-		if f.Demo != demo {
+		if f.Demo != demo || isSelectEmptyFixture(f.ID) {
+			continue
+		}
+		items = append(items, kit.TrackedRect(f.ID, kit.Select(f.Props)))
+	}
+	return kit.RowSpacing(16, items...)
+}
+
+func isSelectEmptyFixture(id string) bool { return id == "sel#8" || id == "sel#9" }
+
+// selEmptyCol renders the empty-options instances (default locale Empty +
+// explicit notFoundContent) in their own row inside the basic card.
+func selEmptyCol() kit.Widget {
+	var items []kit.Widget
+	for _, f := range selFixtures() {
+		if !isSelectEmptyFixture(f.ID) {
 			continue
 		}
 		items = append(items, kit.TrackedRect(f.ID, kit.Select(f.Props)))

@@ -1301,6 +1301,20 @@
 - **门禁（全绿）**：`pagination` 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`pagination_locale_test.go` 绿。
 - **提交**：[组件] 待提交。
 
+### 缺口补齐轮：ConfigProvider locale 收口（Select 空态）（2026-11-25）
+
+- **现象**：Select 空 options 下拉不显示任何空态；英文 locale 下也无法验证 Select 空态文案。
+- **实现**：`SelectProps` 增 `NotFoundContent/NotFoundContentSet`；未设置时走官方 `renderEmpty('Select')` 等价（Empty small 插图 + `Empty.description` locale 文案），显式设置时只渲染文本（不画插图）；空态文本用真实 Label 节点（audit text 可读）。`ui/kit/select_render.go` 增 `emptyHeight/buildEmptyList`，`refresh/Size` 计入空态高度；`select_state.go` 接 `onChanged→SetState`。
+- **根因与修复层**：点开 Select 只改实例状态，没有让拥有它的 State 重建 → 渲染树仍是旧的 trigger-only SizedBox，**下拉/空态永远不出现**。修在 `ui/kit/select_render.go` + `select_state.go`（组件层），不是示例层。
+- **spec**：新增单测 `select_empty_test.go`（zh/en/回退/显式覆盖 + 空态树高度与文本）；Select 窗新增 sel#8/sel#9 空态实例与 SEL-09/SEL-10 真窗用例（geometry+text）；ConfigProvider cc-locale 增 Select 空态组合 + CTX-locale 用例；`spec.api.notFoundContent → DIFF-008`（ReactNode→string，C11-B）；修正 DIFF-007 假声明。
+- **性能**：空态只在 open 且 0 项时构建一次，无额外每帧成本。
+- **坑与教训**：① 原先仅断言 `is_open` 状态，掩盖了“下拉不重建渲染树”的真 bug；现已用 geometry+text 断言树与可见结果。② ConfigProvider 漂移守卫滞后（demos 6→10、sections 8→12）已修。③ 发现 ShowSearch 搜索输入从未接线（`in.search` 无写入点），已如实改 DIFF-007 并登记 CAPABILITY P3，不在本轮假实现。
+- **冗余复盘**：空态复用 Empty 的 small 插图绘制（`paintEmptySimple`）与 `ResolveEmpty` 口径，未复制新插图算法；下拉底复用 `paintListBg` 单实现。
+- **方案取舍**：notFoundContent 官方为 ReactNode，桌面用 string 文本等价（C11-B/DIFF-008），富节点由组合 Widget 承载，未硬造 DOM 节点。
+- **完美形态四象限**：API（+NotFoundContent；ShowSearch 挂账）/ 视觉（空态 Empty small + locale）/ 交互（展开与空态可见；搜索输入挂账）/ 动态（本批无新动效）。
+- **门禁（全绿）**：select/config-provider `-spec-auto` 四主题 failed=0；`--audit` 四主题 failed=0；`-fp` 四主题重基线后 check Δ=0；api-audit red=0；coverage PASS；单测/漂移守卫绿。官方读数待补（两组件维持 🟨）。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。

@@ -484,7 +484,7 @@
 
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
-| kit | `ui/kit`（select_props/theme/render/state 新） | Select 公开 API | +`Select(props)`（声明式）；`SelectProps`（Options/Value·ValueSet/DefaultValue/Mode/Placeholder/Size/Variant/Status/Disabled/AllowClear/ShowSearch/Open·OpenSet/MaxCount/MaxTagCount/Prefix/ListHeight/Width/OnChange/OnSelect/OnDeselect/OnOpenChange）；`SelectOption`；`SelectMode`（single/multiple/tags）；`ResolveSelect` 官方 prepareComponentToken verbatim；`SelectIsMultiple`/`SelectHas`/`SelectResolveValue` |
+| kit | `ui/kit`（select_props/theme/render/state 新） | Select 公开 API | +`Select(props)`（声明式）；`SelectProps`（Options/Value·ValueSet/DefaultValue/Mode/Placeholder/Size/Variant/Status/Disabled/AllowClear/ShowSearch/**NotFoundContent·NotFoundContentSet**/Open·OpenSet/MaxCount/MaxTagCount/Prefix/ListHeight/Width/OnChange/OnSelect/OnDeselect/OnOpenChange）；`SelectOption`；`SelectMode`（single/multiple/tags）；`ResolveSelect` 官方 prepareComponentToken verbatim；`SelectIsMultiple`/`SelectHas`/`SelectResolveValue` |
 | theme | `ui/theme`（tokens.go/algorithm.go） | +`Tokens.ControlItemBgHover`/`ControlItemBgActive` | antd alias.ts:96/97 = colorFillTertiary/colorPrimaryBg；Select optionActiveBg/optionSelectedBg 依赖 |
 | kit 示例 | `examples/kit/select`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第二十七个 🟩；7 官方 demo 卡；四主题 audit failed=0 + 指纹 Δ=0；挂账 DIFF-001..007 |
 
@@ -812,3 +812,11 @@
 | kit | `ui/kit`（skeleton_props/theme/render/state 新） | Skeleton 公开 API | SkeletonProps（Loading/Active/Avatar/Title 三态/Paragraph 三态/Round/TitleWidthPct/ParagraphRows/Children/Styles/TrackID）；SkeletonStyles（Bg）；ResolveSkeleton 官方 defaults verbatim；SkeletonInstance（avatar 圆+title 条+paragraph 行布局） |
 | kit | `ui/kit`（theme tokens） | +ColorFillContent | 官方 alias colorFillSecondary 派生（黄金对账进 officialMap） |
 | kit 示例 | `examples/kit/skeleton`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第十六个 🟩；loading 面解锁（Card/Statistic/Alert loading face 可接） |
+
+## 2026-11-25 修订（ConfigProvider locale 收口：Select 空态）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（select_props/render/state） | Select 公开 API +`NotFoundContent`·`NotFoundContentSet`；`SelectInstance.onChanged`（内部） | 空 options/无匹配默认走官方 `renderEmpty('Select')` 等价（Empty small + `Empty.description` locale）；显式覆盖不画插图；修复“展开只改状态不重建树”导致下拉/空态不渲染 |
+| kit 示例 | `examples/kit/select` | 基本卡空态实例 sel#8/sel#9 + SEL-09/SEL-10 真窗用例；fp 四主题重基线 | audit 四主题 failed=0；DIFF-007 如实（搜索输入挂账）、DIFF-008（ReactNode→string C11-B） |
+| kit 示例 | `examples/kit/config-provider` | cc-locale 增 Select 空态组合 + CTX-locale 用例；漂移守卫修真（demos 6→10、sections 8→12）；fp 四主题重基线 | en-US 空态真窗断言通过；ConfigProvider 维持 🟨（官方读数待补） |

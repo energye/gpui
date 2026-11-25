@@ -314,7 +314,7 @@
       "table": "Select props",
       "parent": "select props",
       "desc": "当下拉列表为空时显示的内容",
-      "kit": "diff:DIFF-005"
+      "kit": "diff:DIFF-008"
     },
     {
       "name": "open",
@@ -2752,10 +2752,17 @@
     },
     {
       "id": "DIFF-007",
-      "item": "搜索键盘/IME",
-      "official": "输入过滤+方向键",
-      "kit": "搜索文本字段已接；键盘导航挂账",
-      "why": "键盘导航 P1"
+      "item": "搜索输入/键盘/IME",
+      "official": "输入过滤+方向键导航",
+      "kit": "搜索字段未接线（无键入/过滤/键盘导航）；窗内 search 卡仅展示触发框，已声明",
+      "why": "议题：Select 搜索输入未建，已登记 CAPABILITY_ROADMAP P3（不得长期挂账）"
+    },
+    {
+      "id": "DIFF-008",
+      "item": "notFoundContent 自定义节点",
+      "official": "ReactNode（任意节点）",
+      "kit": "string 文本；未设置时=官方 renderEmpty('Select') 等价（Empty small + locale 文案）；富节点由组合 Widget 承载",
+      "why": "C11-B：桌面无 React 任意节点，文本等价"
     }
   ],
   "benchmark": {
@@ -2925,6 +2932,72 @@
                 "note": "colorBgContainer"
               }
             ]
+          },
+          {
+            "name": "SEL-09 空 options 默认文案(zh)",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "sel#8",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "sel#8",
+                "h_min": 40,
+                "note": "展开后空态下拉出现（tracked rect 高度 > trigger 32）"
+              },
+              {
+                "kind": "text",
+                "anchor": "sel#8",
+                "substr": "暂无数据",
+                "note": "官方 renderEmpty('Select') 默认文案随 locale（Empty.description）"
+              }
+            ],
+            "theme": "default",
+            "given": {
+              "scrollTo": "sel#8"
+            }
+          },
+          {
+            "name": "SEL-10 空 options 显式 notFoundContent",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "sel#9",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "sel#9",
+                "h_min": 40,
+                "note": "展开后显式空态下拉出现"
+              },
+              {
+                "kind": "text",
+                "anchor": "sel#9",
+                "substr": "No options",
+                "note": "显式 notFoundContent 覆盖默认 Empty（不再画插图）"
+              }
+            ],
+            "theme": "default",
+            "given": {
+              "scrollTo": "sel#9"
+            }
           },
           {
             "name": "B-sel1 展开+选",

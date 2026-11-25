@@ -30,32 +30,37 @@ type SelectOption struct {
 
 // SelectProps configures one Select.
 type SelectProps struct {
-	Options          []SelectOption
-	Value            []string // 选中值列表（单选=1，多选=多）
-	ValueSet         bool
-	DefaultValue     []string
-	DefaultSet       bool
-	Mode             SelectMode
-	Placeholder      string
-	Size             InputSize
-	Variant          InputVariant
-	VariantSet       bool
-	Status           InputStatus
-	Disabled         bool
-	AllowClear       bool
-	ShowSearch       bool
-	Open             bool
-	OpenSet          bool
-	MaxCount         int
-	MaxTagCount      int
-	Prefix           string
-	ListHeight       int // 下拉高度（默认 256）
-	Width            float64
-	OnChange         func([]string)
-	OnSelect         func(string)
-	OnDeselect       func(string)
-	OnOpenChange     func(bool)
-	TrackID          string
+	Options      []SelectOption
+	Value        []string // 选中值列表（单选=1，多选=多）
+	ValueSet     bool
+	DefaultValue []string
+	DefaultSet   bool
+	Mode         SelectMode
+	Placeholder  string
+	Size         InputSize
+	Variant      InputVariant
+	VariantSet   bool
+	Status       InputStatus
+	Disabled     bool
+	AllowClear   bool
+	ShowSearch   bool
+	// NotFoundContent overrides the empty dropdown content (official
+	// ReactNode; desktop text equivalent). NotFoundContentSet distinguishes
+	// an explicit empty string from "unset → locale default".
+	NotFoundContent    string
+	NotFoundContentSet bool
+	Open               bool
+	OpenSet            bool
+	MaxCount           int
+	MaxTagCount        int
+	Prefix             string
+	ListHeight         int // 下拉高度（默认 256）
+	Width              float64
+	OnChange           func([]string)
+	OnSelect           func(string)
+	OnDeselect         func(string)
+	OnOpenChange       func(bool)
+	TrackID            string
 }
 
 // DefaultSelectProps returns antd 6.5.1 aligned defaults.
@@ -89,4 +94,14 @@ func SelectResolveValue(p SelectProps, live []string) []string {
 		return p.Value
 	}
 	return live
+}
+
+// selectNotFoundText resolves the empty dropdown copy: explicit notFoundContent
+// wins, otherwise the official renderEmpty('Select') equivalent = Empty
+// description from the locale table.
+func selectNotFoundText(p SelectProps, lang string) string {
+	if p.NotFoundContentSet {
+		return p.NotFoundContent
+	}
+	return LocaleText(lang, "Empty.description")
 }

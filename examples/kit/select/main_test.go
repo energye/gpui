@@ -11,8 +11,8 @@ import (
 
 func TestSelectFixtures_DriftGuard(t *testing.T) {
 	fx := selFixtures()
-	if len(fx) != 8 {
-		t.Fatalf("fixtures = %d want 8", len(fx))
+	if len(fx) != 10 {
+		t.Fatalf("fixtures = %d want 10", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "sel#"+itoa(i) {

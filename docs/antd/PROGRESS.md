@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。范围/顺序单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §7.1 roster；期次节奏 = §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-25 官方读数口径重算）：**21 🟩 / 48 🟨待复核 / 1 🟡进行中 / 3 ⬜未开 / 1 ⛔阻塞**（74 行交付项 = 71 官方组件 + Util/Theme/Locale 基座；官方别名 back-top/qrcode 已声明、不计行）。🟩 = 20 家官方读数 0 红 + Util（无 UI 单测）；🟨 = 自洽绿但未留官方读数证据（队列由 `tools/plancheck.py` 按 roster 顺序生成）；🟡 = ConfigProvider（locale 余项：Select 空态）；⛔ = BorderBeam（引擎 P2 阻塞，解除后回填）；⬜ = App（窗目录为空=未建）/Theme/Locale。下一项 = 先收口 ConfigProvider，再按 [MASTER_PLAN §7.1](./COMPONENT_MASTER_PLAN.md) roster 顺序清 🟨/⬜（Typography 起）；⛔ 解除后回填 BorderBeam。挂账池余量 = wave 动效/href/RTL/异步校验/拖拽交互。
+> 当前态（2026-11-25 官方读数口径重算）：**21 🟩 / 49 🟨待复核 / 3 ⬜未开 / 1 ⛔阻塞**（74 行交付项 = 71 官方组件 + Util/Theme/Locale 基座；官方别名 back-top/qrcode 已声明、不计行）。🟩 = 20 家官方读数 0 红 + Util（无 UI 单测）；🟨 = 自洽绿但未留官方读数证据（队列由 `tools/plancheck.py` 按 roster 顺序生成）；⛔ = BorderBeam（引擎 P2 阻塞，解除后回填）；⬜ = App（窗目录为空=未建）/Theme/Locale。下一项 = 按 [MASTER_PLAN §7.1](./COMPONENT_MASTER_PLAN.md) roster 顺序清 🟨/⬜（Typography 起）；⛔ 解除后回填 BorderBeam。挂账池余量 = wave 动效/href/RTL/异步校验/拖拽交互。
 
 
 > **地位/管什么**：见 README 真源层级表；本文件**非组件产品真值**（产品真值→docs/antd/<comp>.md）。
@@ -113,7 +113,7 @@
 | F1 | QRCode | `qrcode_` | `examples/kit/qr-code/` | 🟨待复核（自洽绿，官方读数未验） （spec v2+四主题双车道 failed=0+api-audit red=0（14 implemented+1 diff）+指纹四主题 Δ=0——第二十二个 🟩，F1 波次收官；命令式全重写为声明式） | 本批提交 | 轮次/证据原文见 HISTORY §8「QRCode PROGRESS 备注原文」；本行只留状态与 commit |
 | F5 | BorderBeam（**实为官方组件**） | `border_beam_` | `examples/kit/border-beam/` | ⛔引擎洞阻塞（P2；解除后回填） | — | **修正**：antd 6.4+ **官方**组件（非自有；master plan 归 F6），六源已 ingest（api 6/demo 9）。组件三件+渲染节点 `RenderBorderBeam`（ticker 驱动/Volatile/reduced-motion 隐藏）已写、headless 四主题 failed=0，但**真窗 `SnapshotImage` 不含「包住子节点+后置自定义绘制」节点的绘制**（几何 rect 存在、页面白底可测、无条件红填充却量不到；Volatile/边界/SetState 重建均试过无效）→ G-17 动效逐帧差恒 0。属渲染/快照录制层洞，按 HALT 停下另案（隔离环境排查快照对自定义绘制节点捕获）。 |
 | F6 | Util（无 UI） | `ui/kit/internal/util` | —（无窗，单测即证据） | 🟩已绿（无 UI/无窗：colors/is/toList/transKeys/capitalize/easings 纯函数移植 + `util_test.go` 8 函数穷举；浏览器/React 专属按 §6.4 不移植——2026-11-25） | 本批提交 | 纯函数移植；不进 kit 公开面、无 gallery/审计（docs/antd/util.md §6.4 取舍表） |
-| F6 | ConfigProvider | `config_provider_` | `examples/kit/config-provider/` | 🟡部分（真窗·组合消费者实测已建：真组件包 ConfigProvider 断言 size/variant/locale/disabled 端到端；theme/direction/componentDisabled/size/variant 已通，locale 已接 Empty/List/Transfer、Button/Switch/Radio(button-style) 尺寸已接，余 locale(Pagination/Select 空态)/其他组件待接线——2026-11-25） | 本批提交 | 轮次/证据原文见 HISTORY §8「ConfigProvider PROGRESS 备注原文」；本行只留状态与 commit |
+| F6 | ConfigProvider | `config_provider_` | `examples/kit/config-provider/` | 🟨待复核（locale 余项已收口：Select 空态；官方读数待补） | 本批提交 | 轮次/证据原文见 HISTORY §8「ConfigProvider PROGRESS 备注原文」；本行只留状态与 commit |
 | F6 | App | `app_` | `examples/kit/app/` | ⬜未开 | — | 依赖 G1/G2 |
 | F6 | Theme | `theme_` | `examples/kit/theme/` | ⬜未开 | — | 换肤 |
 | F6 | Locale | `locale_` | `examples/kit/locale/` | ⬜未开 | — | 文案表 |
