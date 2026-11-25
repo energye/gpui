@@ -1195,3 +1195,16 @@
 - **挂账**：wave（web ripple，C11）；holderRender 静态方法（依赖 message·modal·notification G1/G2）；prefixCls/iconPrefixCls/csp（C11）；组合验证窗（ConfigProvider×消费者）另建，不占真窗白名单。
 - **提交**：本批提交。
 - **纠正（2026-11-25 复核）**：api-audit 由「9 implemented」纠正为 **3 implemented（theme/direction/componentDisabled，组件消费 ctx 端到端）+ 18 diff（DIFF-009：componentSize/locale/variant/popup*/renderEmpty 仅写入 ctx、消费者未读取，C12 待接线）**；状态由 🟩 降为 🚧部分；组合窗待接线后再做。
+
+
+### 缺口补齐轮：「组件读 ctx」优先级接线（2026-11-25，ConfigProvider 端到端）
+
+- **轮次类型**：缺口补齐/全局校准类（跨组件，单列一轮；不在组件轮顺手改）。
+- **影响面（消费者对 ctx 实际消费）**：theme→28 件；direction→布局件（Flex/Grid/Layout/Space/Row/Column/Alert/Descriptions/Empty/…）；componentDisabled→Button/GestureBox；size/variant→此前无组件消费；locale→仅 qrcode。故 ConfigProvider 端到端此前只 theme/direction/componentDisabled 通，其余（componentSize/variant/locale/popup*/renderEmpty）仅写入 ctx（DIFF-009）。
+- **规则**：组件解析链改为「显式 props > ConfigProvider ctx > 组件默认」。
+- **用例先行/证据**：ctx 回退无法在组件真窗内测（会引入 ConfigProvider 违反一窗一种）→ 用包内 headless 几何单测 `input_scope_test.go`（ctx large / 显式 small / 默认三档高度有序且对 token）。
+- **实现（首批 Input）**：`input_state.scopeProps` 在实例化前回退 size/variant/disabled。
+- **V9 重认证（改已绿组件必跑）**：Input 四主题 headless failed=0、真窗 `--audit` failed=0、fp 四主题 Δ=0、api-audit red=0、validate/coverage PASS——行为默认不变（ctx 默认 medium/variant 空/disabled false）故全绿。
+- **基座回归**：`buildContext` 子树 ctx 继承为懒解析（无则回到 tree.ctx），全示例构建回归进行中；全窗 `spectools regression` 真窗车道需隔离显示环境，另跑。
+- **收敛两问**：复用既有 ResolveInput/编辑内核，无重复副本/多入口；基座懒解析不新增节点/不做全局扫描。
+- **剩余（本波未完成）**：Select/DatePicker/TimePicker/InputNumber/TextArea/Cascader/… 的 size·variant 接线 + Empty/Select 等 locale 接线；全部接完前 ConfigProvider 仍 🚧部分，api-audit 相关行保持 diff:DIFF-009。
