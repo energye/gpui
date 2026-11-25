@@ -151,7 +151,7 @@
 
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
-| kit | `ui/kit`（transfer_props/theme/render 新） | Transfer 公开 API | +`Transfer(props)`；`TransferProps`（DataSource/TargetKeys·TargetKeysSet/DefaultTargetKeys/SelectedKeys·SelectedKeysSet/Actions/Disabled/Titles/ShowSearch/SearchPlaceholder/FilterOption/Render/PanelRender/ShowSelectAll/SelectAllLabels/OneWay/Status/Pagination/PageSize/ShowSizeChanger/Footer/Locale/OnChange/OnSelectChange/OnSearch/Width·Height/Controller/TrackID）；`TransferItem`（Key/Title/Description/Disabled/Data/Children）；`TransferPanelState`（Direction/Items/Selected/Disabled/OnItemSelect/OnItemSelectAll）；`TransferLocale`；`TransferController`（TargetKeys/SelectedKeys/MoveCount/LastDirection/LeftCount/RightCount/SearchValue/MountedRows）；`ResolveTransfer` |
+| kit | `ui/kit`（transfer_props/theme/render 新） | Transfer 公开 API | +`Transfer(props)`；`TransferProps`（DataSource/TargetKeys·TargetKeysSet/DefaultTargetKeys/SelectedKeys·SelectedKeysSet/Actions/Disabled/Titles/ShowSearch/SearchPlaceholder/FilterOption/Render/PanelRender/ShowSelectAll/SelectAllLabels/OneWay/Status/Pagination/PageSize/ShowSizeChanger/Footer/Locale/OnChange/OnSelectChange/OnSearch/Width·Height/Controller/TrackID）；`TransferItem`（Key/Title/Description/Disabled/Data/Children）；`TransferPanelState`（Direction/Items/Selected/Disabled/OnItemSelect/OnItemSelectAll）；`TransferLocale`；`TransferController`（TargetKeys/SelectedKeys/MoveCount/LastDirection/LeftCount/RightCount/SearchValue/MountedRows）；`ResolveTransfer`；`TransferLocaleResolved(props, lang)`（locale 默认文案随 ctx.Locale） |
 | kit 示例 | `examples/kit/transfer`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第六十七个 🟩；10 官方卡（tree-transfer DIFF-003）；api 32 逐名；P-INK 四主题 |
 
 ## 2026-11-24 修订（Masonry v2 新组件闭环轮——第六十六个 🟩，F5 布局）
@@ -230,7 +230,7 @@
 
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
-| kit | `ui/kit`（list_props/theme/render/state 新） | List 公开 API | +`List(props)`（声明式）；`ListProps`（Items/Header/Footer/Bordered·BorderedSet/Split·SplitSet/Size/ItemLayout/Loading/LoadMore/EmptyText/GridColumn/GridGutter/Width/TrackID）；`ListItem`（Title/Description/Avatar/Extra/Actions）；`ListSplit`/`ListEmptyText`；`ResolveList` verbatim；`ListInstance`（header+items+footer+loadMore+空态+loading 骨架，itemLayout/avatar/extra/actions/分割线/边框/网格 gutter） |
+| kit | `ui/kit`（list_props/theme/render/state 新） | List 公开 API | +`List(props)`（声明式）；`ListProps`（Items/Header/Footer/Bordered·BorderedSet/Split·SplitSet/Size/ItemLayout/Loading/LoadMore/EmptyText/GridColumn/GridGutter/Width/TrackID）；`ListItem`（Title/Description/Avatar/Extra/Actions）；`ListSplit`/`ListEmptyText(props, lang)`（locale 随 ctx.Locale）；`ResolveList` verbatim；`ListInstance`（header+items+footer+loadMore+空态+loading 骨架，itemLayout/avatar/extra/actions/分割线/边框/网格 gutter） |
 | theme | `ui/theme`（tokens/algorithm） | +PaddingContentVertical(=sizeSM=12)/PaddingContentVerticalLG(=sizeMS=16) | 官方 alias.ts:129/131 派生，标准能力补齐，黄金测试仍绿 |
 | kit 示例 | `examples/kit/list`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第六十个 🟩；4 官方 demo（基本/边框/竖直/网格）；api 32 逐名；coverage PASS（token 13） |
 

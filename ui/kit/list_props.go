@@ -54,10 +54,11 @@ func ListSplit(p ListProps) bool {
 	return true
 }
 
-// ListEmptyText resolves the empty text (default 暂无数据).
-func ListEmptyText(p ListProps) string {
+// ListEmptyText resolves the empty text: explicit EmptyText wins, else the
+// locale table (Empty.description) for the given language tag.
+func ListEmptyText(p ListProps, lang string) string {
 	if p.EmptyText != "" {
 		return p.EmptyText
 	}
-	return "暂无数据"
+	return LocaleText(lang, "Empty.description")
 }

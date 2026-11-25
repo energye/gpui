@@ -105,20 +105,21 @@ func TransferShowSelectAll(p TransferProps) bool {
 	return p.ShowSelectAll == nil || *p.ShowSelectAll
 }
 
-// TransferLocaleResolved merges locale defaults（zh_CN）.
-func TransferLocaleResolved(p TransferProps) TransferLocale {
+// TransferLocaleResolved merges locale defaults: explicit Locale fields win,
+// else the locale table (Transfer.*) for the given language tag.
+func TransferLocaleResolved(p TransferProps, lang string) TransferLocale {
 	l := p.Locale
 	if l.ItemUnit == "" {
-		l.ItemUnit = "项"
+		l.ItemUnit = LocaleText(lang, "Transfer.itemUnit")
 	}
 	if l.ItemsUnit == "" {
-		l.ItemsUnit = "项"
+		l.ItemsUnit = LocaleText(lang, "Transfer.itemsUnit")
 	}
 	if l.SearchPlaceholder == "" {
-		l.SearchPlaceholder = "请输入搜索内容"
+		l.SearchPlaceholder = LocaleText(lang, "Transfer.searchPlaceholder")
 	}
 	if l.NotFoundContent == "" {
-		l.NotFoundContent = "暂无数据"
+		l.NotFoundContent = LocaleText(lang, "Transfer.notFoundContent")
 	}
 	return l
 }

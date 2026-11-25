@@ -116,7 +116,7 @@ func (in *ListInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	cellW := (size.Width - gutter*float64(col-1)) / float64(col)
 	itemH := r.ItemHeight
 	if len(in.props.Items) == 0 {
-		in.paintText(pc, ListEmptyText(in.props), r.ItemPadH+8, y+itemH/2-r.FontSize/2, r.FontSize, r.DescColor)
+		in.paintText(pc, ListEmptyText(in.props, in.ctx.Locale), r.ItemPadH+8, y+itemH/2-r.FontSize/2, r.FontSize, r.DescColor)
 		y += itemH
 	}
 	for i, it := range in.props.Items {

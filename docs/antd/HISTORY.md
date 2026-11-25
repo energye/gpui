@@ -1201,4 +1201,18 @@
 - **完美形态四象限**：本批覆盖 Input 子件——API（无新增公开 API；ctx 回退经共享器）/视觉（默认不变 fp Δ=0；provider 下 TextArea/Search/Password/OTP 尺寸随 ctx，headless 断言）/交互（disabled 随 ctx）/动态（无动画，不适用）；Input 家族接线至此完整。
 - **未做（如实标注）**：locale 文案接线、Button/Switch/Radio 等尺寸档、popup*/renderEmpty；InputGroup 尺寸传导（布局壳，N/A）。见 CAPABILITY_ROADMAP P0①。
 - **门禁（V9 全绿）**：`input` 组件四主题：`-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`go vet ./ui/kit` 0、`go test ./ui/kit` 全绿、`go test ./examples/kit/input` 绿。
+- **提交**：[组件] cfb89225。
+
+### 缺口补齐轮：locale 文案接线（第 4 批：List/Transfer 空态·占位随 ctx.Locale）（2026-11-25）
+
+- **实现**：List/Transfer 的空态与占位默认文案由硬编码改走 `LocaleText(lang)`（lang=ctx.Locale）——List 空态用 `Empty.description`；Transfer 的 itemUnit/itemsUnit/searchPlaceholder/notFoundContent 用 `Transfer.*` 表键（新增 `Transfer.itemUnit`/`itemsUnit` 两键，镜像 antd zh/en：项/item·items）。Empty 本已随 `ctx.Locale`（复核确认）；Table 空态经 `Empty(DefaultEmptyProps())` 已 locale-aware，无需改。默认 zh-CN 下新文案与旧硬编码**逐字相同**→零视觉变化。
+- **spec**：新增 `ui/kit/locale_ctx_test.go`（`TestLocaleCtxListEmpty`/`TestLocaleCtxTransfer`：en/zh 文案、空语言回退 zh、显式优先）；各组件 spec 用例/API 面无增删（仅 ListEmptyText/TransferLocaleResolved 增 lang 参数，见 API_LEDGER）。
+- **性能**：纯文案解析（Build/布局期），无每帧成本；list/transfer 四主题 fp 全 Δ=0。
+- **坑与教训**：① 默认 zh 文案必须与旧硬编码逐字一致，否则 fp Δ≠0 + 存量用例红——本批 List「暂无数据」＝`Empty.description` zh、Transfer 各键 zh 均为原值，故 no-op；② Pagination showTotal 硬编码「共 N 条」与 locale 键「共 {total} 条记录」措辞不同，接线会改默认文案→须重播种 fp，故本批不做、登记剩余；③ Select 空下拉本无占位文案（属功能缺口非错字）→登记剩余。
+- **冗余复盘**：复用既有 `LocaleText` 表机制（`ui/kit/locale.go`）与 Empty 已建范式，无新机制、无重复副本；`ListEmptyText`/`TransferLocaleResolved` 仅加 `lang` 参数，单一/少量调用点随之改。
+- **根因与修复层**：现象＝英文 locale 下 List/Transfer 仍显示中文「暂无数据/请输入搜索内容/项」；根因＝空态/占位默认文案硬编码、未查 LocaleText 表；修在 **kit 组件解析层**（`list_props.go`/`transfer_props.go` 文案解析 + `list_render.go`/`transfer_render.go` 传 `ctx.Locale()`），非示例/上层补丁。
+- **方案取舍**：选「resolver 加 lang 参数、调用点传 `ctx.Locale()`」而非在 props 内改值，保持文案解析为纯函数、单一入口；Pagination（会改默认文案需重播种）/Select 空态（功能缺口）另批处理，避免混入无谓 fp 重播种。
+- **完美形态四象限**：API（`ListEmptyText`/`TransferLocaleResolved` 增 `lang` 参数，已同步 API_LEDGER）/视觉（默认 zh 不变 fp Δ=0；en 下文案跟随）/交互（无）/动态（无）。
+- **未做（如实标注）**：Pagination showTotal 措辞对齐（需重播种）、Select 空下拉占位、date-picker/calendar 的 locale（`DateEngineLocaleText` 仍空）；见 CAPABILITY P0①。
+- **门禁（V9 全绿）**：`list`/`transfer` 四主题：`-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`go vet ./ui/kit` 0、`go test ./ui/kit` 全绿、locale 用例绿。
 - **提交**：[组件] 待提交。

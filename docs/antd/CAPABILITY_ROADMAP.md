@@ -12,7 +12,7 @@
 
 | 能力 / 主题 | 影响范围 | 状态（含证据） | 验收判据 |
 | --- | --- | --- | --- |
-| 全局 ctx 接线（size / variant / disabled / locale 被组件消费） | ConfigProvider 端到端 + 各输入/展示组件 | 🚧 **Input/picker 触发器族 size·variant·disabled 已接（2026-11-25）**：Input/Select/InputNumber/AutoComplete/Mentions/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker 十控件 + Input 子件 TextArea/Search/Password/OTP（Group 为布局壳 N/A）经共享 `inputScope`（`ui/kit/input_scope.go` 单实现）消费 ctx，`ctx.Size()`/`ScopeCtx().Variant` 已收敛到该单点。剩余：locale（仅 qrcode 消费 `ctx.Locale()`）、Button/Switch/Radio 等尺寸档 | 每受影响组件 V9 四主题 + ConfigProvider 组合窗 |
+| 全局 ctx 接线（size / variant / disabled / locale 被组件消费） | ConfigProvider 端到端 + 各输入/展示组件 | 🚧 **Input/picker 触发器族 size·variant·disabled 已接（2026-11-25）**：Input/Select/InputNumber/AutoComplete/Mentions/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker 十控件 + Input 子件 TextArea/Search/Password/OTP（Group 为布局壳 N/A）经共享 `inputScope`（`ui/kit/input_scope.go` 单实现）消费 ctx，`ctx.Size()`/`ScopeCtx().Variant` 已收敛到该单点。剩余：locale 余项（Empty/List/Transfer 已接 `ctx.Locale()`；Pagination showTotal 硬编码「共 N 条」、Select 空态无占位待接）、Button/Switch/Radio 等尺寸档 | 每受影响组件 V9 四主题 + ConfigProvider 组合窗 |
 | 自定义绘制/动效节点进「真窗快照合成」 | BorderBeam 及未来动效/装饰叠加类 | ⛔ 该节点实测：真窗 SnapshotImage 不含其绘制（无条件红填充 colorRatio=0；动效 G-17 Δ=0；Volatile/边界/SetState 均无效） | 隔离环境定位修复 + G-17 可判真动效 |
 | 官方对账工具 domtruth / typegen / seqgen | 全库「与官方一致」的自动化对账 | ⬜ 未建（`scripts/spectools` 无此子命令，grep 空） | 工具落地并接入每轮/大改基线 |
 | 挂账池：wave 动效 / href / RTL / 异步校验 / 拖拽交互 | 多组件功能差异（分散 DIFF） | 🚧 未清（见「当前态」行挂账池） | 逐条 DIFF 清 + 受影响组件重认证 |
@@ -27,7 +27,7 @@
 - 参照：antd context「prop ?? ConfigProvider ?? default」；Flutter `Theme.of/MediaQuery` + 显式 widget 参数覆盖。
 - 步骤：kit 统一 resolver（EffectiveSize/Variant/Disabled/Locale）+ `LocaleText` 文案表；各组件 Build 套 resolver；去组件内硬编码文案。
 - 验收：每组件 headless 事实/几何断言（provider 下生效）+ ConfigProvider 组合窗；每组件 V9 四主题。
-- **进展（2026-11-25，第 2 批）**：Input / Select / InputNumber / AutoComplete / Mentions / Cascader / TreeSelect / DatePicker / TimePicker / ColorPicker 十控件经共享 `inputScope(ctx,size,variant,variantSet,disabled)`（`ui/kit/input_scope.go`）落地「显式 > ctx > 默认」；无 Provider 时 ctx 默认 medium/outlined/not-disabled = 组件默认，故为无回归 no-op。headless 断言 `input_family_scope_test.go`（9 控件 size 随 ctx + 显式 props 胜）。**第 3 批（2026-11-25）**：补 Input 子件 TextArea/Search/Password/OTP 接 ctx（Group 布局壳 N/A），同一 `input_family_scope_test.go` 增 `TestInputFamilySubWidgetsScope` 断言；input 组件 V9 四主题全绿。剩余见上表。
+- **进展（2026-11-25，第 2 批）**：Input / Select / InputNumber / AutoComplete / Mentions / Cascader / TreeSelect / DatePicker / TimePicker / ColorPicker 十控件经共享 `inputScope(ctx,size,variant,variantSet,disabled)`（`ui/kit/input_scope.go`）落地「显式 > ctx > 默认」；无 Provider 时 ctx 默认 medium/outlined/not-disabled = 组件默认，故为无回归 no-op。headless 断言 `input_family_scope_test.go`（9 控件 size 随 ctx + 显式 props 胜）。**第 3 批（2026-11-25）**：补 Input 子件 TextArea/Search/Password/OTP 接 ctx（Group 布局壳 N/A），同一 `input_family_scope_test.go` 增 `TestInputFamilySubWidgetsScope` 断言；input 组件 V9 四主题全绿。**第 4 批（2026-11-25）locale**：List/Transfer 空态与占位文案改走 `LocaleText(lang)`（lang=ctx.Locale，默认 zh 文案不变→fp Δ=0），补 `Transfer.itemUnit/itemsUnit` 表键；`TestLocaleCtx*` 断言；list/transfer V9 四主题全绿。剩余见上表。
 
 ### P1 ③ 官方对账工具（domtruth/typegen/seqgen + 每轮 officialcheck）
 - 现状：`ingest/specgen/validate/coverage/styletruth/browserbase` 已有；domtruth/typegen/seqgen 未建。

@@ -52,6 +52,8 @@ var builtinZhCN = LocaleTable{
 	"Table.filterReset":          "重置",
 	"Transfer.searchPlaceholder": "请输入搜索内容",
 	"Transfer.notFoundContent":   "暂无数据",
+	"Transfer.itemUnit":          "项",
+	"Transfer.itemsUnit":         "项",
 }
 
 // builtinEnUS mirrors the antd en_US counterparts for switching tests.
@@ -68,6 +70,8 @@ var builtinEnUS = LocaleTable{
 	"Table.filterReset":          "Reset",
 	"Transfer.searchPlaceholder": "Please enter search content",
 	"Transfer.notFoundContent":   "No data",
+	"Transfer.itemUnit":          "item",
+	"Transfer.itemsUnit":         "items",
 }
 
 func init() {

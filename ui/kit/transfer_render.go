@@ -412,7 +412,7 @@ func (s *transferState) panel(ctx BuildContext, r TransferResolved, dir string, 
 			title = p.Titles[1]
 		}
 		count := len(s.sideAll(dir))
-		loc := TransferLocaleResolved(p)
+		loc := TransferLocaleResolved(p, ctx.Locale())
 		var head []Widget
 		if TransferShowSelectAll(p) {
 			checked, ind := s.headerState(dir)
@@ -443,7 +443,7 @@ func (s *transferState) panel(ctx BuildContext, r TransferResolved, dir string, 
 				val = s.rightSearch
 			}
 			ip := tbAnchor(p.TrackID, "#search-"+dir, Input(InputProps{Value: val, ValueSet: true, Width: width - r.SearchPad*2,
-				Placeholder: localePlaceholder(p),
+				Placeholder: localePlaceholder(p, ctx.Locale()),
 				Disabled:    p.Disabled,
 				OnChange: func(v string) {
 					if dir == "right" {
@@ -483,7 +483,7 @@ func (s *transferState) panel(ctx BuildContext, r TransferResolved, dir string, 
 			win.SetOffset(y)
 		}, nil))
 		if len(items) == 0 {
-			list = SizedBox(width, r.ListH, Center(Text(TransferLocaleResolved(p).NotFoundContent, TextSize(seed.FontSizeSM), TextColor(r.DescColor))))
+			list = SizedBox(width, r.ListH, Center(Text(TransferLocaleResolved(p, ctx.Locale()).NotFoundContent, TextSize(seed.FontSizeSM), TextColor(r.DescColor))))
 		}
 		kids = append(kids, list)
 		if p.Footer != nil {
@@ -501,8 +501,8 @@ func (s *transferState) panel(ctx BuildContext, r TransferResolved, dir string, 
 		ColumnMin(kids...)))
 }
 
-func localePlaceholder(p TransferProps) string {
-	loc := TransferLocaleResolved(p)
+func localePlaceholder(p TransferProps, lang string) string {
+	loc := TransferLocaleResolved(p, lang)
 	if p.SearchPlaceholder != "" {
 		return p.SearchPlaceholder
 	}
