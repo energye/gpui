@@ -15,9 +15,11 @@ package kit
 // F4 overlay 栈，audit 用 exists/geometry 定位）。
 
 import (
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/textinput"
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -29,6 +31,8 @@ type SelectInstance struct {
 	live    []string // 非受控活值
 	open    bool
 	search  string // 搜索过滤文本
+	input   *textinput.Box
+	active  int
 	region  *behavior.InteractiveRegion
 	trigger *rendering.RenderBox
 	list    *rendering.RenderBox
@@ -61,6 +65,14 @@ func (in *SelectInstance) Value() []string { return SelectResolveValue(in.props,
 
 // IsOpen reports the popup state.
 func (in *SelectInstance) IsOpen() bool { return in.open }
+
+// FocusNode returns the search edit focus node (nil when ShowSearch is off).
+func (in *SelectInstance) FocusNode() any {
+	if in == nil || in.input == nil {
+		return nil
+	}
+	return in.input.FocusNode()
+}
 
 func (in *SelectInstance) notifyChanged() {
 	if in.onChanged != nil {
@@ -114,6 +126,43 @@ func (in *SelectInstance) refresh() {
 	}
 	in.canvas = rendering.NewAbsoluteBox(w, totalH)
 	in.canvas.Place(in.trigger, 0, 0)
+	if in.props.ShowSearch {
+		prefixW := 0.0
+		if in.props.Prefix != "" {
+			prefixW = AffixWidth(in.ctx.Theme, in.ctx.Face, in.props.Prefix, in.r.FontSize) + in.r.AffixPadding
+		}
+		arrowW := in.ctx.Theme.FontSizeIcon + in.r.AffixPadding
+		bw := w - in.r.PadInline*2 - prefixW - arrowW
+		if in.props.AllowClear && len(in.Value()) > 0 {
+			bw -= in.r.ClearIconSize + in.r.AffixPadding
+		}
+		if bw < 0 {
+			bw = 0
+		}
+		if in.input == nil {
+			ed := textinput.New()
+			in.input = textinput.NewInputBox(ed, bw, h-in.r.PadBlock*2, in.r.FontSize)
+			in.input.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
+			if in.props.Placeholder != "" {
+				in.input.SetPlaceholder(in.props.Placeholder)
+			}
+			in.input.SetDisabled(in.props.Disabled)
+			ed.OnChange = func() { in.onSearchText(ed.Text()) }
+			in.input.SetKeyHook(in.onSearchKey)
+		}
+		if ed := in.input.Editor(); ed != nil {
+			want := in.search
+			if want == "" && !SelectIsMultiple(in.props) {
+				if vals := in.Value(); len(vals) > 0 {
+					want = in.labelFor(vals[0])
+				}
+			}
+			if ed.Text() != want {
+				ed.SetTextSimple(want)
+			}
+		}
+		in.canvas.Place(in.input, in.r.PadInline+prefixW, in.r.PadBlock)
+	}
 
 	in.list = nil
 	if in.open && len(opts) > 0 {
@@ -151,11 +200,14 @@ func (in *SelectInstance) refresh() {
 func (in *SelectInstance) onTapAt(x, y float64) {
 	h := in.r.Height
 	if y < h {
-		// 触发框点击：清除区 / 展开切换。
+		// 触发框点击：清除区 / 搜索聚焦 / 展开切换。
 		w := in.width()
 		if in.props.AllowClear && len(in.Value()) > 0 && x >= w-in.r.ClearIconSize-in.r.PadInline {
 			in.clear()
 			return
+		}
+		if in.props.ShowSearch && in.input != nil {
+			in.input.FocusNode().RequestFocus()
 		}
 		in.toggle()
 		return
@@ -169,6 +221,60 @@ func (in *SelectInstance) onTapAt(x, y float64) {
 }
 
 // toggle opens/closes the popup.
+// onSearchText applies live search filtering (official showSearch).
+func (in *SelectInstance) onSearchText(text string) {
+	in.search = text
+	in.open = true
+	in.active = 0
+	if in.props.OnSearch != nil {
+		in.props.OnSearch(text)
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+// onSearchKey handles dropdown navigation while typing (official keyboard).
+func (in *SelectInstance) onSearchKey(ev input.KeyEvent) bool {
+	opts := in.filteredOptions()
+	switch ev.Key {
+	case input.KeyArrowDown:
+		if len(opts) > 0 {
+			in.active++
+			if in.active >= len(opts) {
+				in.active = 0
+			}
+			in.repaint()
+		}
+		return true
+	case input.KeyArrowUp:
+		if len(opts) > 0 {
+			in.active--
+			if in.active < 0 {
+				in.active = len(opts) - 1
+			}
+			in.repaint()
+		}
+		return true
+	case input.KeyEnter:
+		if in.active >= 0 && in.active < len(opts) && !opts[in.active].Disabled {
+			in.selectOption(opts[in.active])
+		}
+		return true
+	case input.KeyEscape:
+		in.open = false
+		in.search = ""
+		if in.input != nil {
+			if ed := in.input.Editor(); ed != nil {
+				ed.SetTextSimple("")
+			}
+		}
+		in.refresh()
+		in.notifyChanged()
+		return true
+	}
+	return false
+}
+
 func (in *SelectInstance) toggle() {
 	if in.props.OpenSet {
 		if in.props.OnOpenChange != nil {
@@ -177,6 +283,15 @@ func (in *SelectInstance) toggle() {
 		return
 	}
 	in.open = !in.open
+	if !in.open {
+		in.search = ""
+		in.active = 0
+		if in.input != nil {
+			if ed := in.input.Editor(); ed != nil {
+				ed.SetTextSimple("")
+			}
+		}
+	}
 	if in.props.OnOpenChange != nil {
 		in.props.OnOpenChange(in.open)
 	}
@@ -256,11 +371,11 @@ func (in *SelectInstance) paintTrigger(pc *rendering.PaintContext, size renderin
 	// 内容：单选=选中 label / 占位；多选=tag 列表。
 	vals := in.Value()
 	arrowX := w - r.PadInline - r.ShowArrowPad
-	// 前缀（左侧图标占位，内容右移）。
+	// 前缀（左侧图标/文本，内容右移）。
 	contentX := r.PadInline
 	if in.props.Prefix != "" {
-		in.paintGlyph(pc, r.PadInline, h/2, r.ClearIconSize, r.PlaceholderColor)
-		contentX += r.ClearIconSize + r.AffixPadding
+		PaintAffix(pc, in.ctx.Theme, in.ctx.Face, in.props.Prefix, r.PadInline, h/2, r.FontSize, r.FontSize, r.PlaceholderColor, r.TextColor, true)
+		contentX += AffixWidth(in.ctx.Theme, in.ctx.Face, in.props.Prefix, r.FontSize) + r.AffixPadding
 	}
 	if SelectIsMultiple(in.props) {
 		// 多选：左侧横向 tag（maxTagCount 截断）。
@@ -287,7 +402,9 @@ func (in *SelectInstance) paintTrigger(pc *rendering.PaintContext, size renderin
 			in.paintText(pc, in.props.Placeholder, contentX, h/2, r.FontSize, r.PlaceholderColor)
 		}
 	} else {
-		if in.props.ShowSearch && in.search != "" {
+		if in.input != nil {
+			// 真搜索输入框在 canvas 上绘制。
+		} else if in.props.ShowSearch && in.search != "" {
 			in.paintText(pc, in.search, contentX, h/2, r.FontSize, r.TextColor)
 		} else if len(vals) > 0 {
 			in.paintText(pc, in.labelFor(vals[0]), contentX, h/2, r.FontSize, r.TextColor)
@@ -297,10 +414,14 @@ func (in *SelectInstance) paintTrigger(pc *rendering.PaintContext, size renderin
 	}
 	// 清除图标（allowClear + 有值）。
 	if in.props.AllowClear && len(vals) > 0 && !in.props.Disabled {
-		in.paintGlyph(pc, arrowX-r.ClearIconSize-r.AffixPadding, h/2, r.ClearIconSize, r.PlaceholderColor)
+		in.paintGlyph(pc, "CloseCircleFilled", arrowX-r.ClearIconSize-r.AffixPadding, h/2, r.ClearIconSize-2, r.PlaceholderColor)
 	}
-	// 箭头（下三角占位）。
-	in.paintGlyph(pc, arrowX, h/2, r.ClearIconSize, r.PlaceholderColor)
+	// 箭头 / 自定义 suffixIcon（右侧）。
+	if in.props.SuffixIcon != "" {
+		in.paintGlyph(pc, in.props.SuffixIcon, arrowX, h/2, in.ctx.Theme.FontSizeIcon, r.PlaceholderColor)
+	} else {
+		in.paintGlyph(pc, "DownOutlined", arrowX, h/2, in.ctx.Theme.FontSizeIcon, r.PlaceholderColor)
+	}
 }
 
 // paintList draws the dropdown option rows.
@@ -401,8 +522,12 @@ func (in *SelectInstance) paintText(pc *rendering.PaintContext, text string, x, 
 	pc.PaintChildAt(lbl, x, cy-th/2)
 }
 
-func (in *SelectInstance) paintGlyph(pc *rendering.PaintContext, x, cy, edge float64, col theme.Color) {
-	rendering.FillRect(pc, x, cy-edge/2, edge, edge, col.R, col.G, col.B, col.A*0.7)
+func (in *SelectInstance) paintGlyph(pc *rendering.PaintContext, name string, x, cy, edge float64, col theme.Color) {
+	spec := prim.IconPaintSpec{Name: name, Theme: iconPaintTheme(name), Main: col}
+	pc.Save()
+	pc.Translate(x, cy-edge/2)
+	prim.PaintIconGlyph(pc, rendering.Size{Width: edge, Height: edge}, edge, spec)
+	pc.RestoreCanvas()
 }
 
 func (in *SelectInstance) repaint() {

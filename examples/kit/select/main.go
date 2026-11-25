@@ -45,12 +45,15 @@ const (
 	selVar    = "形态变体"
 	selSt     = "自定义状态"
 	selMax    = "最大选中数量"
+	selSuffix = "前后缀"
 )
 
 var (
-	selWin       *kit.Window
-	selChangeN   int
-	selLive0Open bool // sel#0 展开态（真窗点击改写）
+	selWin        *kit.Window
+	selChangeN    int
+	selLive0Open  bool // sel#0 展开态（真窗点击改写）
+	selSearchText string
+	selSearchN    int
 )
 
 func selOpts(labels ...string) []kit.SelectOption {
@@ -95,6 +98,7 @@ func selFixtures() []selFixture {
 	f3.Options = opts
 	f3.ShowSearch = true
 	f3.Placeholder = "Search"
+	f3.OnSearch = func(s string) { selSearchText = s; selSearchN++ }
 
 	f4 := def
 	f4.TrackID = "sel#4"
@@ -167,6 +171,41 @@ func selFixtures() []selFixture {
 	f16.MaxCount = 2
 	f16.Placeholder = "Max 2"
 
+	defLucy := func(id string) kit.SelectProps {
+		p := def
+		p.TrackID = id
+		p.Options = opts
+		p.DefaultValue = []string{"Lucy"}
+		p.DefaultSet = true
+		return p
+	}
+	f17 := defLucy("sel#17")
+	f17.Prefix = "User"
+	f17.Placeholder = "Select User"
+	f17.AllowClear = true
+	f17.ShowSearch = true
+	f17.Width = 200
+	f18 := defLucy("sel#18")
+	f18.SuffixIcon = "SmileOutlined"
+	f18.Width = 120
+	f19 := defLucy("sel#19")
+	f19.SuffixIcon = "MehOutlined"
+	f19.Disabled = true
+	f19.Width = 120
+	f20 := defLucy("sel#20")
+	f20.Prefix = "User"
+	f20.Mode = kit.SelectModeMultiple
+	f20.Width = 200
+	f21 := defLucy("sel#21")
+	f21.SuffixIcon = "SmileOutlined"
+	f21.Mode = kit.SelectModeMultiple
+	f21.Width = 120
+	f22 := defLucy("sel#22")
+	f22.SuffixIcon = "MehOutlined"
+	f22.Mode = kit.SelectModeMultiple
+	f22.Disabled = true
+	f22.Width = 120
+
 	return []selFixture{
 		{ID: "sel#0", Demo: selBasic, Props: f0},
 		{ID: "sel#1", Demo: selMulti, Props: f1},
@@ -185,6 +224,12 @@ func selFixtures() []selFixture {
 		{ID: "sel#14", Demo: selSt, Props: f14},
 		{ID: "sel#15", Demo: selSt, Props: f15},
 		{ID: "sel#16", Demo: selMax, Props: f16},
+		{ID: "sel#17", Demo: selSuffix, Props: f17},
+		{ID: "sel#18", Demo: selSuffix, Props: f18},
+		{ID: "sel#19", Demo: selSuffix, Props: f19},
+		{ID: "sel#20", Demo: selSuffix, Props: f20},
+		{ID: "sel#21", Demo: selSuffix, Props: f21},
+		{ID: "sel#22", Demo: selSuffix, Props: f22},
 	}
 }
 
@@ -209,12 +254,16 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"variant"] = string(kit.InputResolveVariant(kit.InputProps{Variant: f.Props.Variant, VariantSet: f.Props.VariantSet}))
 		out[id+"status"] = string(f.Props.Status)
 		out[id+"max_count"] = float64(f.Props.MaxCount)
+		out[id+"prefix"] = f.Props.Prefix
+		out[id+"suffix_icon"] = f.Props.SuffixIcon
 		if inst := kit.BuildSelect(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
 		}
 	}
 	out["sel#0.is_open"] = selLive0Open
 	out["sel.change_count"] = float64(selChangeN)
+	out["sel.search_text"] = selSearchText
+	out["sel.search_count"] = float64(selSearchN)
 	return out
 }
 
@@ -258,6 +307,7 @@ func selPageMeta() doc.Meta {
 			{Title: selSize, Note: "官方 size：small/large。", Build: func(ctx kit.BuildContext) kit.Widget { return selCol(selSize) }},
 			{Title: selVar, Note: "官方 variant：outlined/filled/borderless/underlined。", Build: func(ctx kit.BuildContext) kit.Widget { return selCol(selVar) }},
 			{Title: selSt, Note: "官方 status：error/warning。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selSt) }},
+			{Title: selSuffix, Note: "官方 前后缀：prefix 文本 + suffixIcon + 多选/禁用。", Build: func(ctx kit.BuildContext) kit.Widget { return selCol(selSuffix) }},
 			{Title: selMax, Note: "官方 maxCount：多选上限 2。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selMax) }},
 		},
 		API: selectAPITable(),

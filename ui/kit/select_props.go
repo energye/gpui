@@ -44,6 +44,10 @@ type SelectProps struct {
 	Disabled     bool
 	AllowClear   bool
 	ShowSearch   bool
+	// SuffixIcon replaces the default arrow icon (official suffixIcon).
+	SuffixIcon string
+	// OnSearch fires with the live search text (official onSearch).
+	OnSearch func(string)
 	// NotFoundContent overrides the empty dropdown content (official
 	// ReactNode; desktop text equivalent). NotFoundContentSet distinguishes
 	// an explicit empty string from "unset → locale default".

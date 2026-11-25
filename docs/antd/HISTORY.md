@@ -1505,6 +1505,18 @@
 - **完美形态四象限**：视觉（静态卡齐）/API（suffix/search 挂账）/交互（search/overlay 挂账）/动态（未动）。
 - **提交**：[组件] 待提交。
 
+### Select 第 2 步：ShowSearch 真输入 + prefix/suffix（2026-11-25）
+
+- **组件**：ShowSearch 真 textinput Box（键入/过滤/↑↓/Enter/Esc、blur/关闭清空）、焦点注册、`OnSearch`；prefix 文本/图标与 suffixIcon 真 glyph、真 Down/CloseCircleFilled 图标；搜索为空时显示已选 label。
+- **窗/读数**：官方「前后缀」卡 6 实例（prefix 文本/suffixIcon/多选/禁用）；搜索真键入用例（Lu→search_text=Lu,count=2）；fixtures 17→23。
+- **门禁**：select 四主题 spec-auto/audit + fp 重基线 Δ=0；api-audit red=0（suffixIcon/onSearch implemented，DIFF-004/007 收窄）；coverage PASS。
+- **剩余**：弹层绝对定位/flip、虚拟滚动、optgroup/custom render/hide-selected/label-in-value/token、搜索选项高亮/IME；Select 🟡。
+- **冗余复盘**：搜索输入复用 textinput Box；prefix/suffix 复用共享 affix painter；未新增第二套过滤。
+- **根因与修复层**：搜索此前无输入内核（组件层）；下拉 in-flow 属弹层能力（登记）。
+- **方案取舍**：搜索真输入完整接；选项高亮/IME 留余项；弹层不强行在窗内伪 overlay。
+- **完美形态四象限**：API +SuffixIcon/OnSearch；视觉前后缀卡；交互真键入；动态未动。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。

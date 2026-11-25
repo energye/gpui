@@ -900,3 +900,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit 示例 | `examples/kit/select` | 清除/禁用实例并入基本卡；新增 形态变体/自定义状态/最大选中数量 官方卡；fixtures 10→17；官方读数 9 cards/386 | 静态官方组成；suffix/search/overlay 等下一批 |
+
+## 2026-11-25 修订（Select 第2步：ShowSearch 真输入 + prefix/suffix）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（select_props/render/state） | +`SuffixIcon`/`OnSearch`；搜索 textinput Box（过滤/↑↓/Enter/Esc、焦点注册）、prefix 文本/图标 + suffixIcon 真 glyph + 真箭头/clear | 官方 search/suffix demo 1:1 静态+输入 |
+| kit 示例 | `examples/kit/select` | 前后缀官方卡（6 实例）；搜索真键入用例；fixtures 17→23，sections 10→11 | 官方读数 9 cards/386；搜索 Lu 回调证据 |

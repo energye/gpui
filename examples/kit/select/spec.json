@@ -464,7 +464,7 @@
       "table": "Select props",
       "parent": "select props",
       "desc": "自定义的选择框后缀图标。以防止图标被用于其他交互，替换的图标默认不会响应展开、收缩事件，可以通过添加 `pointer-events: none` 样式透传。",
-      "kit": "diff:DIFF-004"
+      "kit": "SelectProps.SuffixIcon"
     },
     {
       "name": "tagRender",
@@ -624,7 +624,7 @@
       "table": "Select props",
       "parent": "select props",
       "desc": "文本框值变化时回调",
-      "kit": "diff:DIFF-005"
+      "kit": "SelectProps.OnSearch"
     },
     {
       "name": "onSelect",
@@ -689,7 +689,7 @@
       "table": "showSearch",
       "parent": "showsearch",
       "desc": "文本框值变化时回调",
-      "kit": "diff:DIFF-005"
+      "kit": "SelectProps.OnSearch"
     },
     {
       "name": "searchIcon",
@@ -2731,10 +2731,10 @@
     },
     {
       "id": "DIFF-004",
-      "item": "suffixIcon/loadingIcon/menuItemSelectedIcon",
-      "official": "自定义图标 Node",
-      "kit": "内置箭头/勾选占位",
-      "why": "禁图资产，图标名等价"
+      "item": "loadingIcon/menuItemSelectedIcon",
+      "official": "内置 loading/选中图标",
+      "kit": "suffixIcon 已接；loading/选中图标名占位",
+      "why": "禁图资产，图标名等价（loading/selected 图标）"
     },
     {
       "id": "DIFF-005",
@@ -2752,10 +2752,10 @@
     },
     {
       "id": "DIFF-007",
-      "item": "搜索输入/键盘/IME",
-      "official": "输入过滤+方向键导航",
-      "kit": "搜索字段未接线（无键入/过滤/键盘导航）；窗内 search 卡仅展示触发框，已声明",
-      "why": "议题：Select 搜索输入未建，已登记 CAPABILITY_ROADMAP P3（不得长期挂账）"
+      "item": "搜索键盘高亮/IME 细节",
+      "official": "方向键高亮+IME 组合",
+      "kit": "搜索输入/过滤/↑↓/Enter 已接；选项高亮/IME 细节挂账",
+      "why": "议题：Select 搜索余项（不得长期挂账）"
     },
     {
       "id": "DIFF-008",
@@ -2805,6 +2805,7 @@
         "三种大小",
         "形态变体",
         "自定义状态",
+        "前后缀",
         "最大选中数量",
         "功能 API 表"
       ],
@@ -3079,6 +3080,40 @@
                 "expect": true
               }
             ]
+          },
+          {
+            "name": "SEL-s2 ShowSearch 真键入",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sel#3"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sel#3",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "Lu"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel.search_text",
+                "expect": "Lu"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel.search_count",
+                "expect": 2
+              }
+            ]
           }
         ]
       },
@@ -3150,6 +3185,36 @@
                 "kind": "fact",
                 "expr": "fact:sel#15.status",
                 "expect": "warning"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "前后缀",
+        "cases": [
+          {
+            "name": "SEL-sf1 prefix text/suffix icon",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#17.prefix",
+                "expect": "User"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#18.suffix_icon",
+                "expect": "SmileOutlined"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#19.disabled",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#20.is_multiple",
+                "expect": true
               }
             ]
           }
