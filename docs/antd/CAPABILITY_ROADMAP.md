@@ -20,6 +20,7 @@
 | FloatButton.Group 菜单/受控 open 绝对浮层 + hover 触发 | FloatButton.Group（menu/controlled） | ⬜ 未建（当前 open 列表 in-flow 展开布局；官方 absolute overlay；hover trigger 无指针进入展开） | group open 不撑布局 + hover 展开 + 受控一致 |
 | FloatButton.BackTop 可见性/滚动宿主 | FloatButton.BackTop | 🟡 部分（visibilityHeight/ScrollToTop 消费；target 宿主链路缺） | scroll<visibility 隐藏 + target 回顶 |
 | Input 家族剩余（Search enterButton 附加按钮/compact 边框/loading spinner、跨组件 compact/tooltip demos、advance-count runes2 strategy、addon/align） | Input 家族（search/compact/tooltip/advance-count/align/addon） | ⬜ 未建（Search 仅宽度占位无附加按钮；compact/tooltip 属跨组件；OTP formatter 已接） | 官方对应 demo 1:1 + 收工门 |
+| InputNumber stringMode 高精度字符串 | InputNumber（API 无 demo） | ⬜ 未建（float64 值面；stringMode 字符串高精度未做） | stringMode 值/回调 string 1:1 + 受影响组件重认证 |
 | 挂账池：wave 动效 / href / RTL / 异步校验 / 拖拽交互 | 多组件功能差异（分散 DIFF） | 🟡 未清（见「当前态」行挂账池） | 逐条 DIFF 清 + 受影响组件重认证 |
 | Select 搜索输入（ShowSearch 真键入/过滤/方向键/IME） | Select（search 卡）、组合窗 | ⬜ 未建（`in.search` 无写入点；窗内 search 卡为静态触发框，DIFF-007 已如实声明） | 键入过滤真生效 + 方向键导航 + 空态联动（0 红/0 unmatched） |
 | 静态方法宿主 message / modal / notification（G1/G2） | App、ConfigProvider.holderRender | ⬜ 依赖 G1/G2 未建 | 依赖就绪后回补 + 组合窗 |

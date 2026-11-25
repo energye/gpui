@@ -33,6 +33,10 @@ type InputNumberProps struct {
 	// ChangeOnWheel steps with the mouse wheel over the input (official
 	// changeOnWheel); the wheel is consumed so the page does not scroll.
 	ChangeOnWheel bool
+	// ChangeOnBlur fires onChange on blur (official changeOnBlur, default
+	// true): typing updates the internal value, blur clamps/formats and
+	// notifies once when changed.
+	ChangeOnBlur bool
 	// Mode selects the official spinner visual mode ("spinner"; empty=default).
 	Mode string
 	// Formatter/Parser mirror the official formatter/parser (display/parse).
@@ -58,13 +62,14 @@ type InputNumberProps struct {
 // DefaultInputNumberProps returns antd 6.5.1 aligned defaults.
 func DefaultInputNumberProps() InputNumberProps {
 	return InputNumberProps{
-		Step:     1,
-		StepSet:  false,
-		Controls: true,
-		Keyboard: true,
-		Width:    90,
-		Size:     InputSizeMedium,
-		Variant:  InputVariantOutlined,
+		Step:         1,
+		StepSet:      false,
+		Controls:     true,
+		Keyboard:     true,
+		ChangeOnBlur: true,
+		Width:        90,
+		Size:         InputSizeMedium,
+		Variant:      InputVariantOutlined,
 	}
 }
 

@@ -52,6 +52,7 @@ const (
 	inmKey   = "键盘行为"
 	inmSpin  = "拨轮"
 	inmWheel = "鼠标滚轮"
+	inmFocus = "聚焦"
 )
 
 var (
@@ -199,6 +200,11 @@ func inmFixtures() []inmFixture {
 	f23.ChangeOnWheel = true
 	f23.OnChange = func(v float64) { inmChangeN++; inmWheelLive = v }
 
+	f24 := def
+	f24.TrackID = "inm#24"
+	f24.DefaultValue = 3
+	f24.Width = 200
+
 	return []inmFixture{
 		{ID: "inm#0", Demo: inmBasic, Props: f0},
 		{ID: "inm#1", Demo: inmCtrl, Props: f1},
@@ -224,6 +230,7 @@ func inmFixtures() []inmFixture {
 		{ID: "inm#21", Demo: inmSpin, Props: f21},
 		{ID: "inm#22", Demo: inmSpin, Props: f22},
 		{ID: "inm#23", Demo: inmWheel, Props: f23},
+		{ID: "inm#24", Demo: inmFocus, Props: f24},
 	}
 }
 
@@ -268,6 +275,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"mode"] = f.Props.Mode
 		out[id+"keyboard"] = f.Props.Keyboard
 		out[id+"change_on_wheel"] = f.Props.ChangeOnWheel
+		out[id+"change_on_blur"] = f.Props.ChangeOnBlur
 		// 活值（步进器点击改写）。
 		if inst := kit.BuildInputNumber(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"value"] = inst.Value()
@@ -326,6 +334,7 @@ func inmPageMeta() doc.Meta {
 			{Title: inmKey, Note: "官方 keyboard：↑/↓ 步进。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmKey) }},
 			{Title: inmSpin, Note: "官方 spinner：左右 action 拨轮。", Build: func(ctx kit.BuildContext) kit.Widget { return inmCol(inmSpin) }},
 			{Title: inmWheel, Note: "官方 change-on-wheel：滚轮步进（消费滚轮不滚页）。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmWheel) }},
+			{Title: inmFocus, Note: "官方 focus：输入框聚焦。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmFocus) }},
 		},
 		API: inputNumberAPITable(),
 	}

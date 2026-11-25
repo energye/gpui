@@ -24,15 +24,16 @@ import (
 
 // InputNumberInstance owns one mounted InputNumber render tree.
 type InputNumberInstance struct {
-	props  InputNumberProps
-	ctx    ScopeCtx
-	r      InputNumberResolved
-	value  float64
-	box    *textinput.Box
-	region *behavior.InteractiveRegion
-	face   *rendering.RenderBox
-	canvas *rendering.AbsoluteBox
-	outer  rendering.RenderObject
+	props        InputNumberProps
+	ctx          ScopeCtx
+	r            InputNumberResolved
+	value        float64
+	lastNotified float64
+	box          *textinput.Box
+	region       *behavior.InteractiveRegion
+	face         *rendering.RenderBox
+	canvas       *rendering.AbsoluteBox
+	outer        rendering.RenderObject
 }
 
 // BuildInputNumber constructs one InputNumber render subtree.
@@ -44,6 +45,7 @@ func BuildInputNumber(ctx ScopeCtx, p InputNumberProps) *InputNumberInstance {
 	} else {
 		in.value = p.DefaultValue
 	}
+	in.lastNotified = in.value
 	in.refresh()
 	return in
 }
@@ -118,6 +120,7 @@ func (in *InputNumberInstance) refresh() {
 	in.box.SetDisabled(in.props.Disabled || in.props.ReadOnly)
 	ed.OnChange = func() { in.commitText(ed.Text()) }
 	in.box.SetWheelHook(in.handleWheel)
+	in.box.SetFocusHook(in.onFocusChange)
 	in.box.SetKeyHook(func(ev input.KeyEvent) bool {
 		if ev.Key == input.KeyEnter {
 			if in.props.OnPressEnter != nil {
@@ -184,11 +187,44 @@ func (in *InputNumberInstance) commitText(s string) {
 	if !ok {
 		return
 	}
+	if in.props.ChangeOnBlur {
+		// 官方 changeOnBlur=true：输入只更新内部值，失焦再钳制并回调。
+		in.value = v
+		in.repaintShell()
+		return
+	}
 	v = InputNumberClamp(in.props, v)
 	in.value = v
+	in.lastNotified = v
 	if in.props.OnChange != nil {
 		in.props.OnChange(v)
 	}
+	in.repaintShell()
+}
+
+// onFocusChange implements the changeOnBlur commit (official semantics:
+// clamp/format on blur and fire onChange once when the value changed).
+func (in *InputNumberInstance) onFocusChange(on bool) {
+	if on || !in.props.ChangeOnBlur {
+		return
+	}
+	text := ""
+	if ed := in.box.Editor(); ed != nil {
+		text = ed.Text()
+	}
+	v, ok := ParseInputNumber(in.props, text)
+	if !ok {
+		v = in.value
+	}
+	v = InputNumberClamp(in.props, v)
+	in.value = v
+	if ed := in.box.Editor(); ed != nil {
+		ed.SetTextSimple(FormatInputNumber(in.props, v))
+	}
+	if in.props.OnChange != nil && v != in.lastNotified {
+		in.props.OnChange(v)
+	}
+	in.lastNotified = v
 	in.repaintShell()
 }
 
@@ -254,6 +290,7 @@ func (in *InputNumberInstance) setValue(v float64) {
 	if in.props.OnChange != nil {
 		in.props.OnChange(v)
 	}
+	in.lastNotified = v
 	in.repaintShell()
 }
 

@@ -54,7 +54,7 @@
       "table": "API",
       "parent": "",
       "desc": "是否在失去焦点时，触发 `onChange` 事件（例如值超出范围时，重新限制回范围并触发事件）",
-      "kit": "diff:DIFF-004"
+      "kit": "InputNumberProps.ChangeOnBlur"
     },
     {
       "name": "changeOnWheel",
@@ -1495,7 +1495,8 @@
         "格式化展示",
         "键盘行为",
         "拨轮",
-        "鼠标滚轮"
+        "鼠标滚轮",
+        "聚焦"
       ],
       "apiRows": 31,
       "minElements": 7
@@ -2008,6 +2009,31 @@
                 "kind": "fact",
                 "expr": "fact:inm#23.value",
                 "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "聚焦",
+        "cases": [
+          {
+            "name": "INM-fo1 focus input",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "inm#24",
+                "min": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#24.value",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#24.change_on_blur",
+                "expect": true
               }
             ]
           }

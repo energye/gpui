@@ -65,6 +65,7 @@ type Box struct {
 	// Return true = consumed.
 	keyHook     func(input.KeyEvent) bool
 	wheelHook   func(input.PointerEvent) bool
+	focusHook   func(bool)
 	useViewport bool
 	wrap        bool
 	wrapMode    text.WrapMode
@@ -312,6 +313,9 @@ func (b *Box) onFocusChange(on bool) {
 	syncTickerRegistration(b.RenderBox, on, b)
 	b.MarkNeedsPaint()
 	b.sync()
+	if b.focusHook != nil {
+		b.focusHook(on)
+	}
 }
 
 // SetMultiLine selects multi-line behavior (Enter inserts newline, 2D
@@ -446,6 +450,9 @@ func (b *Box) Placeholder() string {
 
 // SetKeyHook installs a component key interceptor (nil clears it).
 func (b *Box) SetKeyHook(fn func(input.KeyEvent) bool) { b.keyHook = fn }
+
+// SetFocusHook installs a component focus observer (nil clears it).
+func (b *Box) SetFocusHook(fn func(bool)) { b.focusHook = fn }
 
 // SetWheelHook installs a wheel consumer (nil clears it); the hook returns
 // true to consume the wheel so the page does not scroll.

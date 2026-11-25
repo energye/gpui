@@ -1481,6 +1481,18 @@
 - **完美形态四象限**：API +ChangeOnWheel/OnPressEnter；视觉/交互（滚轮/Enter 真）；动态未动。
 - **提交**：[组件] 待提交。
 
+### InputNumber 第 4 步：changeOnBlur + 聚焦窗 + 收口为 ⛔（stringMode）（2026-11-25）
+
+- **组件**：`ChangeOnBlur`（默认 true：键入更新内部值、失焦钳制/格式化并单次 onChange；false 时键入即回调）+ `Box.SetFocusHook`；聚焦卡（官方 focus demo 的输入）。
+- **窗/读数**：官方读数 14 cards/358（含 focus）；聚焦卡 spec；changeOnBlur 单测（true 键入 0 次/失焦 1 次；false 键入 1 次）。
+- **门禁**：input-number 四主题 spec-auto/audit + fp Δ=0；api-audit red=0（changeOnBlur implemented）；coverage/validate PASS。
+- **收口**：remaining stringMode（高精度字符串值面）登记 CAPABILITY；InputNumber 转 ⛔，队列推进 Select。style-class（C11）/addon/debug 不入窗。
+- **冗余复盘**：changeOnBlur 复用 Parse/Clamp/Format 单入口；focus hook 复用 Box 焦点链；无副本。
+- **根因与修复层**：失焦不提交/不钳制属组件层（补焦点钩子+blur 提交）；stringMode 属值面能力。
+- **方案取舍**：changeOnBlur 严格按官方“键入不回调、失焦回调”改；stringMode 不硬塞 string 字段（独立能力）。
+- **完美形态四象限**：API +ChangeOnBlur；视觉聚焦卡；交互失焦提交；动态未动。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。

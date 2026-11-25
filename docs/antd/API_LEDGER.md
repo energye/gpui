@@ -886,3 +886,11 @@
 | kit | `ui/kit`（input_number_props/render） | +`ChangeOnWheel` / `OnPressEnter`；wheel/Enter 在 Box key/wheel hook（消费滚轮不滚页） | 官方 change-on-wheel 3→4、Enter 回调 1:1 |
 | ui | `ui/textinput` + `ui/embedder` + `ui/kit/internal/behavior` | `Box.SetWheelHook`；`WheelConsumer` 路由（命中链先问消费，消费即 break 不滚页）；`InteractiveRegion.OnWheel` + `InteractiveConfig.OnWheel` | 区域/盒双通道消费；滚轮路由能力落地 |
 | kit 示例 | `examples/kit/input-number` | 鼠标滚轮卡 + 真窗 wheel 3→4；Enter 回调用例；官方读数 13 cards/330 | 静态+交互覆盖 |
+
+## 2026-11-25 修订（InputNumber 第4步：changeOnBlur + 聚焦窗）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（input_number_props/render） | +`ChangeOnBlur`（默认 true：键入只更新内部值，失焦钳制/格式化并单次 onChange）；聚焦卡 | 官方 changeOnBlur 语义 + focus demo 输入 |
+| ui | `ui/textinput` | `Box.SetFocusHook`（组件观察焦点变化） | changeOnBlur 钩子 |
+| kit 示例 | `examples/kit/input-number` | 聚焦卡（官方 focus demo 输入）；官方读数 14 cards/358 | 静态/交互对齐 |
