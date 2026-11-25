@@ -30,6 +30,9 @@ type InputNumberProps struct {
 	ControlsSet  bool
 	// Keyboard enables ↑/↓ step while focused (official keyboard, default true).
 	Keyboard bool
+	// ChangeOnWheel steps with the mouse wheel over the input (official
+	// changeOnWheel); the wheel is consumed so the page does not scroll.
+	ChangeOnWheel bool
 	// Mode selects the official spinner visual mode ("spinner"; empty=default).
 	Mode string
 	// Formatter/Parser mirror the official formatter/parser (display/parse).
@@ -48,6 +51,7 @@ type InputNumberProps struct {
 	Width            float64
 	OnChange         func(float64)
 	OnStep           func(float64, int, string) // value, offset, emitter
+	OnPressEnter     func()                     // official onPressEnter
 	TrackID          string
 }
 

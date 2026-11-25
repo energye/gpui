@@ -878,3 +878,11 @@
 | kit | `ui/kit`（input_number_props/theme/render） | `InputNumberProps` +`Formatter`/`Parser`/`Keyboard`/`Mode`；spinner 左右 action 布局；真图标/文本 affix + 布局宽度；键入文本 `commitText` 解析提交 | 官方 variant/status/presuffix/formatter/keyboard/spinner 对齐 |
 | ui | `ui/textinput` + `ui/embedder` | `Box.SetKeyHook`（组件优先消费键）；`routeKey` 把编辑/控制键投给焦点 `TextEditTarget.OnKey` | 修复编辑键从未到达 Box（↑/↓/Enter/Backspace/Delete/Home/End/Page 等），全输入族受益 |
 | kit 示例 | `examples/kit/input-number` | 12 卡（新增 variant/status/presuffix/formatter/keyboard/spinner）；官方读数 12 cards/318 elements | 静态能力对齐；鼠标滚轮/聚焦 demo 下一批 |
+
+## 2026-11-25 修订（InputNumber 第3步：changeOnWheel + onPressEnter）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（input_number_props/render） | +`ChangeOnWheel` / `OnPressEnter`；wheel/Enter 在 Box key/wheel hook（消费滚轮不滚页） | 官方 change-on-wheel 3→4、Enter 回调 1:1 |
+| ui | `ui/textinput` + `ui/embedder` + `ui/kit/internal/behavior` | `Box.SetWheelHook`；`WheelConsumer` 路由（命中链先问消费，消费即 break 不滚页）；`InteractiveRegion.OnWheel` + `InteractiveConfig.OnWheel` | 区域/盒双通道消费；滚轮路由能力落地 |
+| kit 示例 | `examples/kit/input-number` | 鼠标滚轮卡 + 真窗 wheel 3→4；Enter 回调用例；官方读数 13 cards/330 | 静态+交互覆盖 |

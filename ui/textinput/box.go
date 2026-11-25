@@ -64,6 +64,7 @@ type Box struct {
 	// default handling (e.g. InputNumber ↑/↓ stepper, Input Enter submit).
 	// Return true = consumed.
 	keyHook     func(input.KeyEvent) bool
+	wheelHook   func(input.PointerEvent) bool
 	useViewport bool
 	wrap        bool
 	wrapMode    text.WrapMode
@@ -445,6 +446,18 @@ func (b *Box) Placeholder() string {
 
 // SetKeyHook installs a component key interceptor (nil clears it).
 func (b *Box) SetKeyHook(fn func(input.KeyEvent) bool) { b.keyHook = fn }
+
+// SetWheelHook installs a wheel consumer (nil clears it); the hook returns
+// true to consume the wheel so the page does not scroll.
+func (b *Box) SetWheelHook(fn func(input.PointerEvent) bool) { b.wheelHook = fn }
+
+// OnWheel implements router WheelConsumer.
+func (b *Box) OnWheel(ev input.PointerEvent) bool {
+	if b == nil || b.Disabled() || b.wheelHook == nil {
+		return false
+	}
+	return b.wheelHook(ev)
+}
 
 func (b *Box) SetDisabled(v bool) {
 	if b == nil {

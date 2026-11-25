@@ -188,6 +188,12 @@ func (r *InputRouter) RoutePlatform(ev platform.Event) {
 	r.Route(in)
 }
 
+// WheelConsumer consumes a wheel over itself (InputNumber changeOnWheel),
+// preventing the enclosing scroll container from scrolling.
+type WheelConsumer interface {
+	OnWheel(ev input.PointerEvent) bool
+}
+
 type TextEditTarget interface {
 	// Editor returns the editing state this target edits (non-nil).
 	Editor() *textinput.Editor
@@ -605,6 +611,11 @@ func (r *InputRouter) routePointer(ev input.Event) {
 	upSent := make(map[input.PointerHandler]bool, len(upChain))
 	var downChain []input.PointerHandler
 	for n := target; n != nil; {
+		if ev.Pointer.Kind == input.PointerScroll {
+			if wc, ok := n.(WheelConsumer); ok && wc.OnWheel(ev.Pointer) {
+				break
+			}
+		}
 		if ph, ok := n.(input.PointerHandler); ok {
 			ph.OnPointer(ev.Pointer)
 			seen[ph] = true

@@ -1469,6 +1469,18 @@
 - **完美形态四象限**：API（+Formatter/Parser/Keyboard/Mode）/ 视觉（variant/status/affix/formatter/spinner）/ 交互（↑/↓ 真步进）/ 动态（spinner 无动画，官方静态）。
 - **提交**：[组件] 待提交。
 
+### 官方读数重认证轮：InputNumber 第 3 步（changeOnWheel + onPressEnter）（2026-11-25）
+
+- **组件/内核**：`ChangeOnWheel`（滚轮步进且消费滚轮不滚页）、`OnPressEnter`（Enter 回调）；`Box.SetWheelHook`、`InteractiveRegion.OnWheel`、router `WheelConsumer`（命中链先问消费，消费即 break）。滚轮 3→4、Enter 回调 1 真窗实证。
+- **窗/读数**：新增「鼠标滚轮」官方卡；官方读数重生成 13 cards/330；spec 用例 +ENM-w1/w2、INM-k3 Enter。
+- **门禁**：input-number 四主题 spec-auto/audit + fp Δ=0；api-audit red=0（changeOnWheel/onPressEnter 转 implemented，DIFF-005 归零）；coverage/validate PASS。
+- **剩余**：changeOnBlur（DIFF-004）、stringMode（DIFF-007）、聚焦官方 demo（跨组件按钮）、addon（debug/deprecated）；InputNumber 仍 🟡。
+- **冗余复盘**：wheel/Enter 复用 Box hook 与 InteractiveRegion 单点；未新增第二个滚轮通道。
+- **根因与修复层**：滚轮此前只进滚动容器——属输入路由层（新增 WheelConsumer 消费链）；组件层只声明 ChangeOnWheel/OnPressEnter。
+- **方案取舍**：滚轮消费在路由层 break，避免组件截获后页面仍滚；不做局部补丁。
+- **完美形态四象限**：API +ChangeOnWheel/OnPressEnter；视觉/交互（滚轮/Enter 真）；动态未动。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。

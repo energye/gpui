@@ -52,7 +52,7 @@ type InteractiveRegion struct {
 	// plus the scroll offset — hitLocal must judge against the descent's
 	// local point (Flutter PointerEvent.localPosition semantics), not the
 	// window coords.
-	hitX, hitY float64
+	hitX, hitY   float64
 	downX, downY float64
 
 	// OnTap fires once per arena-winning tap (up within slop).
@@ -83,6 +83,14 @@ type InteractiveRegion struct {
 
 // NewInteractiveRegion wraps child with arena participation. cfg feeds the
 // composed state machine (Disabled/Loading/Focusable semantics included).
+// OnWheel implements router WheelConsumer (nil hook = not consumed).
+func (r *InteractiveRegion) OnWheel(ev input.PointerEvent) bool {
+	if r == nil || r.ctl == nil || r.ctl.cfg.OnWheel == nil {
+		return false
+	}
+	return r.ctl.cfg.OnWheel(ev)
+}
+
 func NewInteractiveRegion(cfg InteractiveConfig, child rendering.RenderObject) *InteractiveRegion {
 	r := &InteractiveRegion{
 		RenderBox: rendering.NewRenderBox(),

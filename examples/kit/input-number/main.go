@@ -51,13 +51,16 @@ const (
 	inmFmt   = "格式化展示"
 	inmKey   = "键盘行为"
 	inmSpin  = "拨轮"
+	inmWheel = "鼠标滚轮"
 )
 
 var (
-	inmWin     *kit.Window
-	inmChangeN int
-	inmLive1   float64 = 10 // inm#1 活值（步进器点击改写）
-	inmKeyLive float64 = 3  // inm#20 活值（键盘 ↑/↓ 改写）
+	inmWin       *kit.Window
+	inmChangeN   int
+	inmLive1     float64 = 10 // inm#1 活值（步进器点击改写）
+	inmKeyLive   float64 = 3  // inm#20 活值（键盘 ↑/↓ 改写）
+	inmWheelLive float64 = 3  // inm#23 活值（滚轮改写）
+	inmEnterN    int          // inm#20 Enter 回调次数
 )
 
 type inmFixture struct {
@@ -176,6 +179,7 @@ func inmFixtures() []inmFixture {
 	f20.Max, f20.MaxSet = 10, true
 	f20.DefaultValue = 3
 	f20.OnChange = func(v float64) { inmChangeN++; inmKeyLive = v }
+	f20.OnPressEnter = func() { inmEnterN++ }
 
 	f21 := def
 	f21.TrackID = "inm#21"
@@ -186,6 +190,14 @@ func inmFixtures() []inmFixture {
 	f22.TrackID = "inm#22"
 	f22.Variant = kit.InputVariantFilled
 	f22.VariantSet = true
+
+	f23 := def
+	f23.TrackID = "inm#23"
+	f23.Min, f23.MinSet = 1, true
+	f23.Max, f23.MaxSet = 10, true
+	f23.DefaultValue = 3
+	f23.ChangeOnWheel = true
+	f23.OnChange = func(v float64) { inmChangeN++; inmWheelLive = v }
 
 	return []inmFixture{
 		{ID: "inm#0", Demo: inmBasic, Props: f0},
@@ -211,6 +223,7 @@ func inmFixtures() []inmFixture {
 		{ID: "inm#20", Demo: inmKey, Props: f20},
 		{ID: "inm#21", Demo: inmSpin, Props: f21},
 		{ID: "inm#22", Demo: inmSpin, Props: f22},
+		{ID: "inm#23", Demo: inmWheel, Props: f23},
 	}
 }
 
@@ -254,6 +267,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"suffix"] = f.Props.Suffix
 		out[id+"mode"] = f.Props.Mode
 		out[id+"keyboard"] = f.Props.Keyboard
+		out[id+"change_on_wheel"] = f.Props.ChangeOnWheel
 		// 活值（步进器点击改写）。
 		if inst := kit.BuildInputNumber(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"value"] = inst.Value()
@@ -262,6 +276,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	}
 	out["inm#1.value"] = inmLive1
 	out["inm#20.value"] = inmKeyLive
+	out["inm#23.value"] = inmWheelLive
+	out["inm.enter_count"] = float64(inmEnterN)
 	out["inm.change_count"] = float64(inmChangeN)
 	return out
 }
@@ -309,6 +325,7 @@ func inmPageMeta() doc.Meta {
 			{Title: inmFmt, Note: "官方 formatter/parser：$ 千分位 / 百分比。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmFmt) }},
 			{Title: inmKey, Note: "官方 keyboard：↑/↓ 步进。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmKey) }},
 			{Title: inmSpin, Note: "官方 spinner：左右 action 拨轮。", Build: func(ctx kit.BuildContext) kit.Widget { return inmCol(inmSpin) }},
+			{Title: inmWheel, Note: "官方 change-on-wheel：滚轮步进（消费滚轮不滚页）。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmWheel) }},
 		},
 		API: inputNumberAPITable(),
 	}

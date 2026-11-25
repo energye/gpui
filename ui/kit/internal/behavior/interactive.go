@@ -13,6 +13,7 @@ package behavior
 import (
 	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/gestures"
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/semantics"
 )
@@ -26,7 +27,10 @@ type InteractiveConfig struct {
 	// （拖拽手柄优先于滚动 pan；Flutter ReorderableDragStartListener 语义）.
 	DragCapture bool
 	Label       string
-	Role      semantics.Role
+	Role        semantics.Role
+	// OnWheel consumes a wheel over the region (InputNumber changeOnWheel);
+	// true = consumed, enclosing scroll containers must not scroll.
+	OnWheel func(input.PointerEvent) bool
 }
 
 // Interactive owns the five-state machine for one pressable control:

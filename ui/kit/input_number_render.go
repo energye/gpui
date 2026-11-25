@@ -117,7 +117,14 @@ func (in *InputNumberInstance) refresh() {
 	}
 	in.box.SetDisabled(in.props.Disabled || in.props.ReadOnly)
 	ed.OnChange = func() { in.commitText(ed.Text()) }
+	in.box.SetWheelHook(in.handleWheel)
 	in.box.SetKeyHook(func(ev input.KeyEvent) bool {
+		if ev.Key == input.KeyEnter {
+			if in.props.OnPressEnter != nil {
+				in.props.OnPressEnter()
+			}
+			return true
+		}
 		if in.props.Disabled || in.props.ReadOnly || !in.props.Keyboard {
 			return false
 		}
@@ -144,7 +151,8 @@ func (in *InputNumberInstance) refresh() {
 	in.region = nil
 	if !in.props.Disabled {
 		reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{
-			Label: in.props.TrackID,
+			Label:   in.props.TrackID,
+			OnWheel: in.handleWheel,
 		}, in.canvas)
 		reg.SetDebugName("input-number-" + in.props.TrackID)
 		reg.OnTapAt = in.onTapAt
@@ -153,6 +161,21 @@ func (in *InputNumberInstance) refresh() {
 		outer = reg
 	}
 	in.outer = outer
+}
+
+// handleWheel steps on wheel when changeOnWheel is on; consumes the wheel so
+// the page does not scroll (official InputNumber changeOnWheel).
+func (in *InputNumberInstance) handleWheel(ev input.PointerEvent) bool {
+	if !in.props.ChangeOnWheel || in.props.Disabled || in.props.ReadOnly || ev.ScrollY == 0 {
+		return false
+	}
+	step := InputNumberStep(in.props)
+	if ev.ScrollY > 0 {
+		in.stepBy(step, "wheel")
+	} else {
+		in.stepBy(-step, "wheel")
+	}
+	return true
 }
 
 // commitText parses typed text (official parser/DecimalSeparator) and commits.

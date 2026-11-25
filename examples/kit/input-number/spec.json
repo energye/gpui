@@ -64,7 +64,7 @@
       "table": "API",
       "parent": "",
       "desc": "允许鼠标滚轮改变数值",
-      "kit": "diff:DIFF-005"
+      "kit": "InputNumberProps.ChangeOnWheel"
     },
     {
       "name": "classNames",
@@ -307,7 +307,7 @@
       "table": "API",
       "parent": "",
       "desc": "按下回车的回调",
-      "kit": "diff:DIFF-005"
+      "kit": "InputNumberProps.OnPressEnter"
     },
     {
       "name": "onStep",
@@ -1432,13 +1432,6 @@
       "why": "焦点回写 P1"
     },
     {
-      "id": "DIFF-005",
-      "item": "changeOnWheel 滚轮",
-      "official": "鼠标滚轮步进",
-      "kit": "键盘已接；滚轮路由未建",
-      "why": "CAPABILITY：input router 滚动未投焦点文本目标"
-    },
-    {
       "id": "DIFF-006",
       "item": "formatter info 参数",
       "official": "formatter(value,{userTyping,input}) / parser(string)",
@@ -1501,7 +1494,8 @@
         "前缀/后缀",
         "格式化展示",
         "键盘行为",
-        "拨轮"
+        "拨轮",
+        "鼠标滚轮"
       ],
       "apiRows": 31,
       "minElements": 7
@@ -1916,6 +1910,35 @@
                 "expect": 4
               }
             ]
+          },
+          {
+            "name": "INM-k3 Enter 回调",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "inm#20"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "inm#20",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "key": "Enter"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm.enter_count",
+                "expect": 1
+              }
+            ]
           }
         ]
       },
@@ -1939,6 +1962,52 @@
                 "kind": "exists",
                 "anchor": "inm#21",
                 "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "鼠标滚轮",
+        "cases": [
+          {
+            "name": "INM-w1 changeOnWheel 默认 3",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#23.change_on_wheel",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#23.value",
+                "expect": 3
+              }
+            ]
+          },
+          {
+            "name": "INM-w2 滚轮 + 步进",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "inm#23"
+            },
+            "when": [
+              {
+                "wheel": {
+                  "dy": 1,
+                  "target": {
+                    "anchor": "inm#23"
+                  }
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm#23.value",
+                "expect": 4
               }
             ]
           }
