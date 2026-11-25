@@ -30,6 +30,9 @@ type UploadInstanceWidget struct {
 	face   *rendering.RenderBox
 	canvas *rendering.AbsoluteBox
 	outer  rendering.RenderObject
+	// onChanged rebuilds the owning widget state after file add/remove so the
+	// declarative host re-renders the new list size.
+	onChanged func()
 }
 
 // UploadPaintResolved carries Upload paint geometry.
@@ -120,6 +123,7 @@ func (in *UploadInstanceWidget) onTapAt(x, y float64) {
 		}
 		in.core.PickFromHost()
 		in.refresh()
+		in.notifyChanged()
 		return
 	}
 	row := int((y - triggerH) / in.r.RowHeight)
@@ -130,6 +134,13 @@ func (in *UploadInstanceWidget) onTapAt(x, y float64) {
 	if x >= w-32 && x <= w-8 {
 		in.core.Remove(files[row].UID)
 		in.refresh()
+		in.notifyChanged()
+	}
+}
+
+func (in *UploadInstanceWidget) notifyChanged() {
+	if in.onChanged != nil {
+		in.onChanged()
 	}
 }
 

@@ -970,3 +970,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（color_picker_render/state） | 内部 `onChanged`→SetState 重建（非公开 API）：toggle 后 notifyChanged，修「开合后颜色面板不挂载（SizedBox 固定旧尺寸）」根因；饱和度方块取色走 repaint（面板尺寸不变，色块/handler/预览随重绘） | 公开 API 面不变；运行期开合真渲染 |
 | kit 示例 | `examples/kit/color-picker` | 强化 B-cp1 展开用例（加几何 h∈[200,500] 证明面板真挂载）；official_dom_default.json（8 demo） | trigger 32×32/小 24×24 官方对上 |
+
+## 2026-11-25 修订（Upload 运行期加/移除文件重建 + 官方读数）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（upload_kit_widget/component） | 内部 `onChanged`→SetState 重建（非公开 API）：onTapAt 加/移除文件后 notifyChanged，修「运行期加/移除文件后列表与高度不刷新（SizedBox 固定旧尺寸）」根因 | 公开 API 面不变；运行期文件列表变更真渲染 |
+| kit 示例 | `examples/kit/upload` | 新增真窗 UP-r1 移除文件用例（点击行移除→rect 高 96→64 几何证明重建）；official_dom_default.json（9 demo） | 官方 demos 读数生成 |

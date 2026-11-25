@@ -1763,3 +1763,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API value/format/showText/presets/disabled/disabledAlpha/size/variant/status/allowClear/open ✓；视觉 trigger 色块 + 面板（方块/滑块/预设）✓（overlay 位置 DIFF）；交互 开合/取色真渲染 ✓；动态 无动画。
 - **未做（如实标注）**：取色器吸管/渐变 Color 类型/Color 方法/pure-panel/panel-render/text-render/trigger-event/onChangeComplete/placement/overlay flip(F4)/locale。
 - **提交**：[组件] 待提交
+
+### Upload 运行期加/移除文件重建 + 官方读数（2026-11-25）
+
+- **轮次类型**：缺口补齐/缺陷修复（运行期文件列表重建）+ 官方读数。影响面=Upload 组件（kit widget/component）+ 示例；组件局部。
+- **根因与修复层**：现象=运行期点击移除文件/选择文件后文件列表与控件高度不刷新；根因=`uploadState.Build` 用 SizedBox 固定 Build 时尺寸、`UploadInstanceWidget.onTapAt` 加/移除后只 refresh 不通知，新 canvas/列表不被挂载——与 Cascader/TreeSelect/面板族同类。修复落组件层：`onChanged` + 加/移除后 notifyChanged；state.Build 接 `onChanged=SetState`。
+- **spec**：新增 UP-r1 移除文件真重建（文本列表 up#0 两文件，点击首行移除区→rect 高度 96→64，断言 geometry h∈[40,80]，证明列表缩减真挂载）；cases +1。
+- **门禁**：四主题 headless/audit failed=0（含 UP-r1 几何）；fp 重基线四主题 Δ=0；api-audit red=0；coverage PASS；go build ./examples + kit 单测。
+- **官方读数**：styletruth --component upload --demos basic,defaultFileList,max-count,drag,picture-card,picture-circle,avatar,file-type,upload-png-only → official_dom_default.json（9 demo）。
+- **坑与教训**：文件列表是动态结构（数量×行长决定高度），加/移除必须 rebuild；仅 repaint 不够。移除热区在行右缘（w-32..w-8），用 frac≈0.93 命中。
+- **冗余复盘**：复用 G6 UploadInstance 语义（Remove/FileList/PickFromHost）+ UploadPaintResolved/Input 几何；onChanged→SetState 同族同构；未进引擎层。
+- **方案取舍**：更优解=组件内 AbsoluteBox+onChanged 重建；预览图/拖拽排序/宿主文件对话框（PickFromHost）/overlay/locale 依赖宿主机或 F4/P1，不伪做。
+- **完美形态四象限**：API accept/beforeUpload/customRequest/defaultFileList/disabled/listType/maxCount/multiple/showUploadList/onChange/onDrop/onRemove/... ✓；视觉 text/picture-card 列表 + 触发 + 移除 ✓；交互 移除文件真重建 ✓（拖拽排序/预览禁图 DIFF）；动态 无动画。
+- **未做（如实标注）**：原生文件对话框接入（PickFromHost 宿主）、预览图（禁图）、拖拽排序/裁剪、directory/crop/paste/transformFile/aliyun-oss/customize-progress、locale。
+- **提交**：[组件] 待提交

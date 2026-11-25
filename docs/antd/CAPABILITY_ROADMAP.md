@@ -52,6 +52,8 @@
 
 **ColorPicker 运行期交互（2026-11-25）**：开合 onChanged→SetState 重建已修复并真窗四主题验证（B-cp1 加几何证明面板挂载）；官方读数 8 demo 生成（trigger 32×32/小 24×24 对上）。余 取色器吸管/渐变 Color/Color 方法/pure-panel/panel-render/placement/overlay flip(F4)/locale 待回填。
 
+**Upload 运行期交互（2026-11-25）**：加/移除文件 onChanged→SetState 重建已修复并真窗四主题验证（UP-r1 移除文件后 rect 96→64 证列表缩减真挂载）；官方读数 9 demo 生成。余 原生文件对话框宿主接入/预览图(禁图)/拖拽排序裁剪/locale 待回填。
+
 ### P1 ③ 官方对账工具（domtruth/typegen/seqgen + 每轮 officialcheck）
 - 现状：`ingest/specgen/validate/coverage/styletruth/browserbase` 已有；domtruth/typegen/seqgen 未建。
 - 步骤：① domtruth：官方 `__snapshots__`→结构断言；② typegen：`.d.ts`→Props 核对；③ seqgen：官方 tests→when[]；④ 新门 `officialcheck`：styletruth(computed/token)+browserbase(rect)+domtruth(struct) 与我方 Resolve/TrackedRects/节点树逐条 diff。
