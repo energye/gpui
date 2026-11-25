@@ -1,0 +1,77 @@
+//----------------------------------------
+//
+// Copyright yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+//----------------------------------------
+
+package kit
+
+import (
+	"testing"
+
+	"github.com/energye/gpui/ui/overlay"
+	"github.com/energye/gpui/ui/rendering"
+)
+
+// TestPopupHostFlipsAboveWhenNoRoomBelow 锁死 F4 核心机制：触发框贴视口底部、
+// 下方放不下弹层时，overlay.Resolve 翻到触发框上方；弹层内容仍是 in-tree 节点，
+// TrackedRects 可读到（审计可行）。
+func TestPopupHostFlipsAboveWhenNoRoomBelow(t *testing.T) {
+	const vw, vh = 400.0, 300.0
+	anchor := rendering.NewRect(50, 260, 100, 32) // 底部：260+32=292，弹层 120 放不下
+	host := PopupHost{
+		ViewportW: vw, ViewportH: vh,
+		Entries: []PopupEntry{{
+			Anchor: anchor, Width: 100, Height: 120, Placement: overlay.Bottom,
+			Content: TrackedRect("pop-above", SizedBox(100, 120, nil)),
+		}},
+	}
+	ro, release := HeadlessTree(host, vw, vh)
+	defer release()
+	p, ok := TrackedRects(ro)["pop-above"]
+	if !ok {
+		t.Fatal("弹层内容不在 TrackedRects（in-tree 可见性缺失）")
+	}
+	if p.Min.Y >= anchor.Min.Y {
+		t.Fatalf("视口不足应翻到触发框上方：popup.MinY=%v anchor.Min.Y=%v", p.Min.Y, anchor.Min.Y)
+	}
+	if p.Min.Y < 0 || p.Max.Y > vh {
+		t.Fatalf("翻转到上方后越出视口：rect=%v vh=%v", p, vh)
+	}
+}
+
+// TestPopupHostStaysBelowWhenRoom 对照：上方空间足够时正常在下方。
+func TestPopupHostStaysBelowWhenRoom(t *testing.T) {
+	const vw, vh = 400.0, 300.0
+	anchor := rendering.NewRect(50, 10, 100, 32)
+	host := PopupHost{
+		ViewportW: vw, ViewportH: vh,
+		Entries: []PopupEntry{{
+			Anchor: anchor, Width: 100, Height: 80, Placement: overlay.Bottom,
+			Content: TrackedRect("pop-below", SizedBox(100, 80, nil)),
+		}},
+	}
+	ro, release := HeadlessTree(host, vw, vh)
+	defer release()
+	p, ok := TrackedRects(ro)["pop-below"]
+	if !ok {
+		t.Fatal("弹层内容不在 TrackedRects")
+	}
+	if p.Min.Y <= anchor.Min.Y {
+		t.Fatalf("下方空间足够应保持在下方：popup.MinY=%v anchor.Min.Y=%v", p.Min.Y, anchor.Min.Y)
+	}
+}
+
+// TestResolvePopupPlacementShift 横向跨轴夹取：弹层宽出视口右缘时向左 shift 进视口。
+func TestResolvePopupPlacementShift(t *testing.T) {
+	anchor := rendering.NewRect(360, 40, 32, 32) // 右缘
+	res := ResolvePopupPlacement(anchor, 120, 80, 400, 300, overlay.Bottom)
+	if res.X+120 > 400 {
+		t.Fatalf("应横向 shift 进视口：res.X=%v w=120 vw=400", res.X)
+	}
+	if res.X < 0 {
+		t.Fatalf("shift 后不应越左：res.X=%v", res.X)
+	}
+}

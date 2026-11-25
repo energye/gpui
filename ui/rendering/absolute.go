@@ -22,6 +22,11 @@ type AbsoluteBox struct {
 	FixedWidth, FixedHeight float64
 	// Background optional solid fill under children (nil = transparent).
 	Background *Color
+	// Passthrough (overlay hosts): when no child is hit, the box does NOT
+	// claim the point itself, so pointer events fall through to whatever sits
+	// behind the host in its parent. Use for full-window popup layers that must
+	// only capture their own popups.
+	Passthrough bool
 }
 
 // Color is a simple RGBA for AbsoluteBox background.
@@ -240,6 +245,9 @@ func (a *AbsoluteBox) HitTest(p Point) RenderObject {
 		if hit := ch.HitTest(local); hit != nil {
 			return hit
 		}
+	}
+	if a.Passthrough {
+		return nil
 	}
 	sz := a.size
 	if p.X >= 0 && p.Y >= 0 && p.X < sz.Width && p.Y < sz.Height {

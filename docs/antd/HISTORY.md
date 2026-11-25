@@ -1777,3 +1777,18 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API accept/beforeUpload/customRequest/defaultFileList/disabled/listType/maxCount/multiple/showUploadList/onChange/onDrop/onRemove/... ✓；视觉 text/picture-card 列表 + 触发 + 移除 ✓；交互 移除文件真重建 ✓（拖拽排序/预览禁图 DIFF）；动态 无动画。
 - **未做（如实标注）**：原生文件对话框接入（PickFromHost 宿主）、预览图（禁图）、拖拽排序/裁剪、directory/crop/paste/transformFile/aliyun-oss/customize-progress、locale。
 - **提交**：[组件] 待提交
+
+### F4 弹层宿主 foundation：PopupHost + overlay.Resolve flip（2026-11-26，F4 数据录入弹层第 1 步）
+
+- **轮次类型**：能力新建（F4 数据录入弹层通用宿主，foundation / 已验证待接线）。影响面=新增 `ui/kit/popup_host.go` + `ui/rendering` 的 `AbsoluteBox.Passthrough`；未改任何组件行为（宿主暂无消费者，Passthrough 默认 false 惰性）。
+- **对标**：antd rc-trigger 的 placement/flip + Flutter `OverlayEntry`；placement/flip/shift 一律复用既有 `ui/overlay.Resolve`（12 向），不重算几何。
+- **实现**：`kit.PopupHost`（多子 `renderWithChildren`，全窗 `AbsoluteBox{Passthrough=true}`，按 `overlay.Resolve` 绝对定位每个弹层）+ `kit.PopupEntry`（Anchor/Width/Height/Placement/Content）+ 规范入口 `kit.ResolvePopupPlacement`；`rendering.AbsoluteBox.Passthrough`（无子命中时自身不占点，指针穿透主内容，仅弹层内容自带的 InteractiveRegion 捕获点击）。**关键：宿主是 in-tree，弹层仍在主渲染树 → `TrackedRects`/审计可见**（不像 `overlay.State` 出流 band 要另改审计读 band）。
+- **用例（headless）**：`TestPopupHostFlipsAboveWhenNoRoomBelow`（贴底→翻上方、不越视口）、`TestPopupHostStaysBelowWhenRoom`（下方有空间保持下方）、`TestResolvePopupPlacementShift`（横向 shift 进视口）。
+- **门禁**：`go build ./ui/kit`+`./ui/rendering` + 全示例 build；`ui/rendering`/`ui/kit` 命中/绝对盒单测；全量 headless regression（Passthrough 默认 false 惰性，零行为变化）。
+- **坑与教训**：出流 band 会让 `TrackedRects`/审计看不到弹层 → 改用 in-tree 全窗宿主 + `Passthrough` 更契合现有审计/命中面；负偏移交互裁剪问题用「全窗宿主 + 子内容自带 InteractiveRegion + Passthrough」解决。
+- **冗余复盘**：placement 复用 `ui/overlay.Resolve`（不新造 12 向几何）；`PopupHost` 复用 `AbsoluteBox`（+Passthrough 一个分支）；未进 engine 私有实现。
+- **根因与修复层**：数据录入弹层此前 in-flow 撑高/被父裁剪/无 flip；本步先在能力层建可复用宿主设施，组件迁移下一步。
+- **方案取舍**：采用 in-tree 全窗 `PopupHost`（复用审计/命中面、零审计改造）而非 `overlay.State` 出流 band（需改 `specprobe` 读 band）。宿主暂无消费者=已验证待接线（AGENTS 允许的中间态）。
+- **完美形态四象限**：本步为基础设施，四象限在组件迁移后逐组件验收；当前仅 placement/flip 机制经 headless 证明。
+- **未做（如实标注）**：把宿主挂窗口/页面根 + 弹层登记表（支持动态 open/close/anchor 更新 + 触发重建）+ 迁移 AutoComplete→Select→其余 8 组件 + 审计/V9/全回归/fp 重基线（下一步）。
+- **提交**：[引擎] 待提交
