@@ -8,7 +8,7 @@
 ---
 
 
-> **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
+> **更新触发**：七步/检查单/门禁/规则注册表/新人协议变更时同步本文。（产品真值→`docs/antd/<comp>.md`；目标/范围/排期→COMPONENT_MASTER_PLAN；组件状态→PROGRESS）
 
 ## 0. 模式一句话与三大支柱
 

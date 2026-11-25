@@ -27,6 +27,13 @@ for f in docs/antd/CAPABILITY_ROADMAP.md docs/antd/ISSUES.md docs/antd/GLOSSARY.
   if [ ! -s "$f" ]; then say "缺失/空：$f"; fail=1; fi
 done
 
+
+# 5) 核心文档须有「地位」头；DEV_MODE 不得自称产品真值
+for f in COMPONENT_MASTER_PLAN COMPONENT_DEV_MODE PROGRESS API_LEDGER KIT_WINDOW_STANDARD CAPABILITY_ROADMAP ISSUES HISTORY GLOSSARY; do
+  if ! grep -q '地位' "docs/antd/$f.md" 2>/dev/null; then say "缺『地位』头：$f.md"; fail=1; fi
+done
+if grep -q '本文件为\*\*产品真值参考\*\*' docs/antd/COMPONENT_DEV_MODE.md 2>/dev/null; then say "DEV_MODE 误称产品真值（应删）"; fail=1; fi
+
 if [ "$fail" -ne 0 ]; then say "FAIL — 文档体系不一致（见 README §6）"; exit 1; fi
 say "OK — 文档体系一致（状态/历史/能力/问题 已归位，入口链接齐全）"
 exit 0
