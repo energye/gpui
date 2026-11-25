@@ -398,7 +398,7 @@ click（按下→按住帧→抬起，与真实点击同构）/ typeText / key /
 
 ## 7. 强制规则注册表（R-编号，违反任何一条视为轮次未完成）
 
-> 本节规则为**现行要求**；条目括号内 `2026-xx` 事故出处**仅供溯源**，完整演进/证据见 [HISTORY.md](./HISTORY.md)。
+> 本节规则为**现行要求**（不含修订史）；`2026-xx` 事故出处/演进**已全迁** [HISTORY.md](./HISTORY.md)「规则注册表 §7 出处快照」。规则本体以本节为准。
 
 ### 验证与断言
 - **V1 截图禁令**：不主动截图验证；判色一律扫描线、判形一律几何断言、判动画一律逐帧差。**基线 = 数值指纹自动生成与对账（§10），全流程无截图、无人工签字**——基线由无头浏览器渲染官方 demo 自动提取，与真窗帧同构对比，差异以数字报告。
@@ -434,21 +434,21 @@ click（按下→按住帧→抬起，与真实点击同构）/ typeText / key /
 - **C4 组合复用判据**：**组合级组件复用原语、原语图形自绘**（Flutter 哲学佐证：CheckboxListTile 组合 Checkbox、AlertDialog.actions 传 TextButton）；自绘须写理由。
 - **C5 浮层规则**：Esc/外点/锚消失三关闭通道齐；关闭回调复位句柄；浮层内坐标依赖同步布局写；高度自适应考虑 Show 当帧内容未布局；通栏形态需要引擎暴露视口查询。
 - **C6 新字段零值语义**：复合字面量新字段零值陷阱——给构造器设安全零值。
-- **C9 props 入面纪律（2026-11-21，typography 空壳轮增补）**：props 新增字段必须**同时**有消费链才能进公开面——预留字段禁止入面。Go 编译器/vet 对"导出字段无消费者"静默（OnClick/OnEllipsis/ClassNames/Styles 四空壳实测），本条是源码规则兜底；合入前 api-audit（§9）props-shell 即红。
-- **C10 API 实现面三态对账（2026-11-21，typography 空壳轮增补）**：spec.api 每行必须标注 kit 面三态——implemented（有字段有消费链）/ diff（语义等价或缺口，**必须挂 DIFF-x 编号**）/ absent（无字段，官方功能未做）；**props-shell（有字段无消费链）不许进 diff、直接红**。apiRows 断言只证明"官方行渲染进表"，本条执法"行 ↔ 实现面"——镜像≠落实（typography 75 行表全绿而实现面是子集的假绿实测）。
-- **C11 web 专属面口径（2026-11-21，Flutter 语义裁决增补）**：本项目以 **Flutter 语义实现 antd 的外观/功能/行为**——antd web 的**实现方式专属 API**（CSS class 钩子 classNames、CSSProperties 行内样式 map、DOM tabIndex、剪贴板 MIME format、ReactNode 图标/文案定制等）在 Flutter 语义下**无对应物**，处置=spec 标 diff 挂 DIFF-x 写明语义等价（样式经类型化 props/token 直出，如 DividerStyles），**禁止为其在 Go 侧造 CSS/DOM 对应物**；照抄 web API 名进 props 前先问 Flutter 语义对应物是什么，无对应物的抄名字段一律删除（接口全量切换制）。antd 的外观/功能/行为本体（装饰效果、省略、复制/编辑、点击、语义色）仍全部按真源实现。
-- **C11 二分（2026-11-25 裁决）**：**C11-A 能力型**（classNames/styles 的类型化等价、ReactNode 定制→Widget 插槽、tabIndex→focusable、剪贴板 MIME→clipboard 类型、getPopupContainer→浮层挂载、aria→a11y 面）= **功能化 → implemented（不实现 CSS/DOM）**；**C11-B 机制型**（csp/prefixCls/CSS 级联/动画 play-state/DOM ref/data-*）= 平台 diff。**判定铁律**：去掉该 API，用户能否感知差异？能→A，不能→B；再问 Flutter 对应物（Theme/Container/FocusNode/ClipboardData…），答不出→B。
-- **C12 组件构成与能力分期（2026-11-21 深夜，用户裁决）**：组件的表现形式=**底层源组件（prim）组合+已实现组件复用**。功能所依赖的能力（剪贴板宿主接线、textarea 输入件、浮层组件等）尚未建时——**允许先不实现，spec 如实标注"待回填（依赖 X）"，能力补齐后按 spec 回补**；**禁止虚假宣称**：窗内摆出交互件而末端不通（点了复制剪贴板没内容、点了编辑框不出现）=虚假功能，处置=末端断的操作符/交互件不组装（或整体撤下），spec 差异挂账。
-- **C13 功能链末端判定（2026-11-21 深夜，用户裁决）**：`implemented` 的判定=**用户可感知末端全通**——copyable=剪贴板真写入内容；editable=编辑框真出现且可提交；浮层=真弹出。状态机完成+末端断=**部分实现**（spec 标"状态机✓/末端待 X"），api-audit 的消费链 grep 只是必要条件不充分；真窗交互断言必须断言**可感知末端**（剪贴板内容/编辑框出现），回调计数只是中间证据。
+- **C9 props 入面纪律**：props 新增字段必须**同时**有消费链才能进公开面——预留字段禁止入面。Go 编译器/vet 对"导出字段无消费者"静默（OnClick/OnEllipsis/ClassNames/Styles 四空壳实测），本条是源码规则兜底；合入前 api-audit（§9）props-shell 即红。
+- **C10 API 实现面三态对账**：spec.api 每行必须标注 kit 面三态——implemented（有字段有消费链）/ diff（语义等价或缺口，**必须挂 DIFF-x 编号**）/ absent（无字段，官方功能未做）；**props-shell（有字段无消费链）不许进 diff、直接红**。apiRows 断言只证明"官方行渲染进表"，本条执法"行 ↔ 实现面"——镜像≠落实（typography 75 行表全绿而实现面是子集的假绿实测）。
+- **C11 web 专属面口径**：本项目以 **Flutter 语义实现 antd 的外观/功能/行为**——antd web 的**实现方式专属 API**（CSS class 钩子 classNames、CSSProperties 行内样式 map、DOM tabIndex、剪贴板 MIME format、ReactNode 图标/文案定制等）在 Flutter 语义下**无对应物**，处置=spec 标 diff 挂 DIFF-x 写明语义等价（样式经类型化 props/token 直出，如 DividerStyles），**禁止为其在 Go 侧造 CSS/DOM 对应物**；照抄 web API 名进 props 前先问 Flutter 语义对应物是什么，无对应物的抄名字段一律删除（接口全量切换制）。antd 的外观/功能/行为本体（装饰效果、省略、复制/编辑、点击、语义色）仍全部按真源实现。
+- **C11 二分**：**C11-A 能力型**（classNames/styles 的类型化等价、ReactNode 定制→Widget 插槽、tabIndex→focusable、剪贴板 MIME→clipboard 类型、getPopupContainer→浮层挂载、aria→a11y 面）= **功能化 → implemented（不实现 CSS/DOM）**；**C11-B 机制型**（csp/prefixCls/CSS 级联/动画 play-state/DOM ref/data-*）= 平台 diff。**判定铁律**：去掉该 API，用户能否感知差异？能→A，不能→B；再问 Flutter 对应物（Theme/Container/FocusNode/ClipboardData…），答不出→B。
+- **C12 组件构成与能力分期**：组件的表现形式=**底层源组件（prim）组合+已实现组件复用**。功能所依赖的能力（剪贴板宿主接线、textarea 输入件、浮层组件等）尚未建时——**允许先不实现，spec 如实标注"待回填（依赖 X）"，能力补齐后按 spec 回补**；**禁止虚假宣称**：窗内摆出交互件而末端不通（点了复制剪贴板没内容、点了编辑框不出现）=虚假功能，处置=末端断的操作符/交互件不组装（或整体撤下），spec 差异挂账。
+- **C13 功能链末端判定**：`implemented` 的判定=**用户可感知末端全通**——copyable=剪贴板真写入内容；editable=编辑框真出现且可提交；浮层=真弹出。状态机完成+末端断=**部分实现**（spec 标"状态机✓/末端待 X"），api-audit 的消费链 grep 只是必要条件不充分；真窗交互断言必须断言**可感知末端**（剪贴板内容/编辑框出现），回调计数只是中间证据。
 
 ### 动画
 - **D1 死动画禁令**：构建期算一次相位烘焙进节点属性=死动画——相位必须在**渲染闭包内按墙钟实时算**+组件级动画声明。
 - **D2 动画断言=逐帧差**：声明动画≠动画生效——一律逐像素平均绝对差+帧号增长双判据。
 
-### 呈现/合成（2026-11-21 K2 残影家族轮增补，来源：divider 五症状+上游 06 §3/§7）
+### 呈现/合成
 - **V11 模板自包含**：使用 `template` 的用例 `when` 必须留空——同时写 `when.click`+`template` 会双重点击（toggle 切两次状态错位，上游试点实测）。
 - **V12 通道序钉死**：绝对色断言的通道序（BGRA→RGBA）必须在执行器单测里钉死——通道颠倒时"变化量"判据无感，绝对色断言才暴露（上游 #BAE0FF→#FFE0BA 实测）。
-- **V13 状态改变/滚动注入等呈现帧**：hover/click/moveOut（有 hover 历史）/scrollTo/wheel（偏移真变化）后必须等 Presents（上屏）而非 Frames（构建）——快照读合成面，构建帧≠上屏帧（icon hover colorRatio=0 flake + 主题车道 hover 恢复 delta 8.8 根因，2026-11-22）。滚动类以偏移变化为可观测判据，边界 no-op 零损伤不等（防超时）。**colorDelta 基线帧必须在 given 前置（scrollTo）之后取**——given 前取基线与滚动帧竞态（探针逐步帧均色定位）。静态无损伤等待（settled）仍用帧数，防零损伤窗超时。
+- **V13 状态改变/滚动注入等呈现帧**：hover/click/moveOut（有 hover 历史）/scrollTo/wheel（偏移真变化）后必须等 Presents（上屏）而非 Frames（构建）——快照读合成面，构建帧≠上屏帧。滚动类以偏移变化为可观测判据，边界 no-op 零损伤不等（防超时）。**colorDelta 基线帧必须在 given 前置（scrollTo）之后取**——given 前取基线与滚动帧竞态（探针逐步帧均色定位）。静态无损伤等待（settled）仍用帧数，防零损伤窗超时。
 - **L6 1px 边框断言必须走 borderColor 扫描线**：frac 带采样会被整数截断与设备像素对齐位移剪掉 crisp 行（divider API 表格线教训）。
 - **L7 层偏移/滚动偏移按物理像素取整**：分数偏移把已对齐的描边/字形挪小数余量→AA 半覆盖糊化（表格线 234/241 vs 217 实测；Flutter snapOffsetToPixel）。
 - **L8 垂直视口水平偏移恒 0**：水平 pan 的 dx 不得驱动 scrollX（内容整列拖出视口=贴边残留，Flutter 垂直 ScrollView 语义）。
