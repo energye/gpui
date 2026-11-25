@@ -680,9 +680,9 @@
     {
       "id": "DIFF-004",
       "item": "web 专属/自定义渲染",
-      "official": "children 自定义输入框(Search/TextArea)/popupRender/optionRender/dataSource/富文本 label 节点",
-      "kit": "内置输入框+内置文本选项；一层分组+Extra+onSearch 已实现，富文本/自定义输入属 C11/DIFF-004",
-      "why": "桌面无 DOM/函数渲染（C11-B）"
+      "official": "children 任意自定义输入元素/popupRender/optionRender/dataSource/富文本 label 节点",
+      "kit": "TextArea 多行输入经 MultiLine/TriggerHeight 支持（custom demo 已对齐）；任意 children 元素/富文本 label 属 DIFF-004；一层分组+Extra+onSearch 已实现",
+      "why": "桌面无 DOM/任意函数渲染（C11-B）；多行输入以组件内 MultiLine 触发器等价"
     },
     {
       "id": "DIFF-005",
@@ -701,7 +701,7 @@
       "listHeight": "256"
     },
     "interactionRules": "输入过滤建议；键盘 ↑↓高亮/Enter 选（backfill 回填）/Esc 关闭；allowClear 清除；onSearch 动态供数；一层分组 + Extra 计数",
-    "demoCoverage": "basic/options/non-case-sensitive/allowClear/status/variant/certain-category/uncertain-category 全实现；custom(children 自定义输入)/style-class(C11)/render-panel(内部 debug 面板) 属 DIFF/不验收",
+    "demoCoverage": "basic/options/non-case-sensitive/allowClear/status/variant/certain-category/uncertain-category/custom(TextArea 多行) 全实现；style-class(C11-B)/render-panel(内部 debug 面板)/AutoComplete-and-Select(组合窗) 按规则不验收",
     "fixtures": "ac#0 基本 / ac#1 options / ac#2 不区分大小写 / ac#3 清除 / ac#4 disabled / ac#11 确定类目(分组+Extra) / 不确定类目=动态 onSearch 演示",
     "gaps": [
       "浮层 flip(DIFF-001)",
@@ -728,6 +728,7 @@
         "自定义状态",
         "确定类目",
         "不确定类目",
+        "自定义输入组件",
         "功能 API 表"
       ],
       "apiRows": 41,
@@ -1039,6 +1040,58 @@
                 "kind": "fact",
                 "expr": "fact:ac.uncertain_count",
                 "expect": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义输入组件",
+        "cases": [
+          {
+            "name": "AC-cus1 TextArea 高度",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ac.custom_trigger_height",
+                "expect": 50
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ac.custom_multiline",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "AC-cus2 多行输入动态建议",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "ac-custom"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "ac-custom",
+                  "frac": [0.5, 0.3]
+                }
+              },
+              {
+                "typeText": "ab"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ac.custom_search",
+                "expect": "ab"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ac.custom_count",
+                "expect": 3
               }
             ]
           }

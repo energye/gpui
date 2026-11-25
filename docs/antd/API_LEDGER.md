@@ -921,3 +921,10 @@
 | kit | `ui/kit`（select_props） | `SelectOption` +`Extra string`（行右侧附加文案）+`Options []SelectOption`（非空=一层分组，Label=组标题）；零值安全（扁平选项零回归） | 官方 options 一层嵌套 group + certain-category 计数 |
 | kit | `ui/kit`（auto_complete_props/render/state） | `AutoCompleteProps` +`OnSearch`/`OnClear`/`NotFoundContent`·`NotFoundContentSet`/`FilterOption`·`FilterOptionSet`/`DefaultActiveFirstOption`·`DefaultActiveFirstOptionSet`/`PopupWidth`；持久编辑器（不再每次 refresh 重建，修实时输入归零缺陷）；分组标题+Extra 渲染；↑↓高亮/Enter 选中回填/Esc 关闭；onChanged 宿主重建 | 官方 onSearch/filterOption/notFound/defaultActiveFirstOption/popupMatchSelectWidth/certain·uncertain-category 能力落地 |
 | kit 示例 | `examples/kit/auto-complete` | 新增 确定类目（ac#11 分组+Extra）/ 不确定类目（动态 onSearch 演示，stateful 生成建议）官方卡；fixtures 11→12，sections 8→10，cases 12→17 | 真窗 --audit 四主题绿；不确定类目 typeText 动态证据 |
+
+## 2026-11-25 修订（AutoComplete children 自定义输入能力轮：TextArea 触发器）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（auto_complete_props/render） | `AutoCompleteProps` +`MultiLine bool`（TextArea 式多行触发器，Enter 换行/方向键移光标不选建议）+`TriggerHeight float64`（多行触发器高度）；复用 `textinput.NewMultiLineInputBox`（mentions 同款），非新文本引擎 | 官方 custom demo 的 `<TextArea>` children 等价落地（C11-A 能力型）；任意 children 元素/富文本 label 仍 DIFF-004 |
+| kit 示例 | `examples/kit/auto-complete` | 新增 自定义输入组件（ac-custom：TextArea 多行 + onSearch 动态建议）官方卡；sections 10→11，cases 17→19 | 真窗 --audit 四主题绿（AC-cus2 多行 typeText 动态） |

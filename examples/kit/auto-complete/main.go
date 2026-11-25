@@ -45,6 +45,7 @@ const (
 	acVar       = "多种形态"
 	acCertain   = "确定类目"
 	acUncertain = "不确定类目"
+	acCustom    = "自定义输入组件"
 )
 
 var (
@@ -54,6 +55,8 @@ var (
 	acChangeN         int
 	acUncertainSearch string
 	acUncertainCount  int
+	acCustomSearch    string
+	acCustomCount     int
 )
 
 func acOptions(labels ...string) []kit.SelectOption {
@@ -201,6 +204,11 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	// 不确定类目（uncertain-category）：动态搜索事实。
 	out["ac.uncertain_search"] = acUncertainSearch
 	out["ac.uncertain_count"] = float64(acUncertainCount)
+	// 自定义输入（custom）：TextArea 多行触发器 + 动态建议事实。
+	out["ac.custom_search"] = acCustomSearch
+	out["ac.custom_count"] = float64(acCustomCount)
+	out["ac.custom_multiline"] = true
+	out["ac.custom_trigger_height"] = 50.0
 	return out
 }
 
@@ -244,6 +252,7 @@ func acPageMeta() doc.Meta {
 			{Title: acSt, Note: "官方 status：error/warning。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acSt) }},
 			{Title: acCertain, Note: "官方 certain-category：一层分组建议 + 右侧计数。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acCertain) }},
 			{Title: acUncertain, Note: "官方 uncertain-category：输入动态生成建议（onSearch 驱动）。", Build: func(ctx kit.BuildContext) kit.Widget { return acUncertainDemo{} }},
+			{Title: acCustom, Note: "官方 custom：TextArea 作自定义输入框（多行）+ 动态建议。", Build: func(ctx kit.BuildContext) kit.Widget { return acCustomDemo{} }},
 		},
 		API: autoCompleteAPITable(),
 	}
@@ -313,6 +322,46 @@ func acSearchResult(q string) []kit.SelectOption {
 	return out
 }
 
+// acCustomDemo — 官方 custom：用 TextArea（多行）作自定义输入框，输入时按
+// 搜索词动态生成建议（value / value×2 / value×3），全走组件公开的
+// MultiLine + onSearch，示例层只生成演示数据、不实现组件行为。
+type acCustomDemo struct{}
+
+func (acCustomDemo) CreateState() kit.State { return &acCustomState{} }
+
+type acCustomState struct {
+	kit.StateBase
+	opts []kit.SelectOption
+}
+
+func (s *acCustomState) Build(ctx kit.BuildContext) kit.Widget {
+	p := kit.DefaultAutoCompleteProps()
+	p.TrackID = "ac-custom"
+	p.Width = 200
+	p.MultiLine = true
+	p.TriggerHeight = 50
+	p.Placeholder = "input here"
+	p.Options = s.opts
+	p.OnSearch = func(v string) {
+		acCustomSearch = v
+		next := acCustomResult(v)
+		acCustomCount = len(next)
+		s.SetState(func() { s.opts = next })
+	}
+	return kit.TrackedRect("ac-custom", kit.AutoComplete(p))
+}
+
+func acCustomResult(q string) []kit.SelectOption {
+	if q == "" {
+		return nil
+	}
+	return []kit.SelectOption{
+		{Value: q, Label: q},
+		{Value: q + q, Label: q + q},
+		{Value: q + q + q, Label: q + q + q},
+	}
+}
+
 func main() {
 	specAuto := flag.Bool("spec-auto", false, "headless audit (JSON)")
 	auditReal := flag.Bool("audit", false, "real-window audit (JSON)")
@@ -347,7 +396,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit auto-complete — 8 demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit auto-complete — 9 demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, acPage{})
 	if err != nil {
@@ -401,7 +450,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F3-auto-complete", "ok": true, "demos": 8, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F3-auto-complete", "ok": true, "demos": 9, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

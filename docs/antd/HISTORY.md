@@ -1661,3 +1661,18 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：custom(children 自定义输入 TextArea)/style-class(C11-B)/render-panel(内部 debug)/AutoComplete-and-Select(组合窗另类)/虚拟滚动(DIFF-002)/overlay flip(DIFF-001)/富文本 label(DIFF-004)/IME 组字(宿主)。
 - **官方读数**：可复现 6 demo 的 official_dom_default.json 不变（官方侧不变）；certain/uncertain demo 依赖 antd-style（browserbase 未装）且富文本属 DIFF-004，不纳入 DOM 逐值对账（如实标注）。
 - **提交**：[组件] 待提交
+
+### AutoComplete children 自定义输入能力轮：TextArea 触发器（2026-11-25）
+
+- **轮次类型**：缺口补齐（children 自定义输入 / custom demo）。影响面=AutoComplete 组件（props/render）+ 示例；不触基座/引擎，无 V9 绿回归面。
+- **对标卡**：官方 custom.tsx = `<TextArea height=50>` 作 AutoComplete 触发器 + onSearch 生成 [{value},{value×2},{value×3}]；§6.8 P0 含 children（自定义输入，可 Search/TextArea）。
+- **实现**：`AutoCompleteProps` +`MultiLine`/`TriggerHeight`；MultiLine 走 `textinput.NewMultiLineInputBox`（mentions 同款，复用非新引擎），Enter 换行、方向键移光标、不用键盘选建议；触发器高度=TriggerHeight(50)，弹层下移该高度。示例新增 stateful ac-custom（示例层只生成演示数据，组件行为全在 kit 层）。
+- **spec**：cases 17→19（AC-cus1 TextArea 高度 50/multiline、AC-cus2 多行 typeText "ab"→search/count=3）；sections 10→11；demoCoverage 加 custom；DIFF-004 收窄（TextArea 经 MultiLine 支持，剩任意 children/富文本 label）。
+- **门禁**：四主题 headless/audit failed=0（含 AC-cus2 多行 typeText）；fp 重基线四主题 Δ=0；api-audit red=0（impl 23/diff 18/shell 0）；coverage PASS（sections=11/cases=19/apiRows=41）；go build ./examples 全绿 + kit 单测。
+- **坑与教训**：多行触发器 Enter 必须交还编辑器（换行），否则与「Enter 选建议」冲突；故 MultiLine 直接跳过键盘选建议拦截。复用 NewMultiLineInputBox 的 ed.OnChange(b.sync) 保留。
+- **冗余复盘**：复用 textinput.NewMultiLineInputBox（mentions 同款）与既有持久编辑器/onSearch 链；未新造文本引擎或第二套事件循环；MultiLine 为 AutoComplete 触发器局部能力，未进引擎层。
+- **根因与修复层**：能力缺口=children 自定义输入；在组件触发层新增 MultiLine 分支（能力所在层），非示例层伪造 TextArea。
+- **方案取舍**：更优解=通用 children Widget 插槽（antd ReactNode）对桌面需值/焦点协议，收益不抵复杂度；采用「TextArea 多行触发器」覆盖官方 custom 具体形态（C11-A 能力型），任意 children 元素仍按 DIFF-004 声明（不将就为假通用插槽）。
+- **完美形态四象限**：API children(TextArea 形态)✓ 任意元素 DIFF；视觉 多行触发器高度 50 ✓；交互 多行键入动态建议 ✓；动态 无动画。
+- **未做（如实标注）**：通用任意 children 元素/popupRender/富文本 label(DIFF-004)、overlay flip(F4)、虚拟滚动(P1)、IME(host)、style-class(C11-B)、render-panel(debug)、AutoComplete-and-Select(组合窗)。
+- **提交**：[组件] 待提交

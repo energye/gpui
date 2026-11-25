@@ -35,6 +35,13 @@ type AutoCompleteProps struct {
 	// PopupWidth is popupMatchSelectWidth as a fixed width: when >0 the popup
 	// renders at max(triggerWidth, PopupWidth); 0 = trigger width.
 	PopupWidth float64
+	// MultiLine renders a TextArea-style multi-line trigger (official children
+	// = <TextArea> in the custom demo). Enter inserts a newline instead of
+	// committing the highlighted option; selection is by click.
+	MultiLine bool
+	// TriggerHeight sets the trigger height in MultiLine mode (official
+	// TextArea style height; 0 → controlHeight).
+	TriggerHeight float64
 	// OnSearch fires with the live input text on every edit (official
 	// showSearch.onSearch; not fired on option pick).
 	OnSearch func(string)

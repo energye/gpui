@@ -34,8 +34,8 @@ func TestAutoCompleteFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 10 {
-		t.Fatalf("sections = %d want 10", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 11 {
+		t.Fatalf("sections = %d want 11", len(spec.Case.Structure.Sections))
 	}
 	if spec.Case.Structure.APIRows != 41 {
 		t.Fatalf("apiRows = %d want 41", spec.Case.Structure.APIRows)

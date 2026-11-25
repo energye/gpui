@@ -100,6 +100,15 @@ func (in *AutoCompleteInstance) popupWidth() float64 {
 	return w
 }
 
+// triggerH is the trigger height: TextArea-style custom height in MultiLine
+// mode, otherwise controlHeight.
+func (in *AutoCompleteInstance) triggerH() float64 {
+	if in.props.MultiLine && in.props.TriggerHeight > 0 {
+		return in.props.TriggerHeight
+	}
+	return in.r.Height
+}
+
 func (in *AutoCompleteInstance) filterOption() bool {
 	if in.props.FilterOptionSet {
 		return in.props.FilterOption
@@ -183,7 +192,7 @@ func (in *AutoCompleteInstance) refresh() {
 	})
 	trigW := in.width()
 	popW := in.popupWidth()
-	h := in.r.Height
+	h := in.triggerH()
 
 	in.trigger = prim.NewCustomPaint(trigW, h, in.paintTrigger, true, nil)
 	in.trigger.SetDebugName("autocomplete-trigger-" + in.props.TrackID)
@@ -195,7 +204,15 @@ func (in *AutoCompleteInstance) refresh() {
 		if contentW < 0 {
 			contentW = 0
 		}
-		in.box = textinput.NewInputBox(in.ed, contentW, h-in.r.PadBlock*2, in.r.FontSize)
+		contentH := h - in.r.PadBlock*2
+		if contentH < 0 {
+			contentH = 0
+		}
+		if in.props.MultiLine {
+			in.box = textinput.NewMultiLineInputBox(in.ed, contentW, contentH, in.r.FontSize)
+		} else {
+			in.box = textinput.NewInputBox(in.ed, contentW, contentH, in.r.FontSize)
+		}
 		in.box.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
 		if in.props.Placeholder != "" {
 			in.box.SetPlaceholder(in.props.Placeholder)
@@ -284,6 +301,10 @@ func (in *AutoCompleteInstance) onTextChanged(text string) {
 // onKey handles dropdown navigation/commit (official keyboard; typing falls
 // through to the editor).
 func (in *AutoCompleteInstance) onKey(ev input.KeyEvent) bool {
+	// TextArea 触发器：方向键移光标、Enter 换行由编辑器处理，不用键盘选建议。
+	if in.props.MultiLine {
+		return false
+	}
 	opts := in.optionsFlat()
 	switch ev.Key {
 	case input.KeyArrowDown:
@@ -332,7 +353,7 @@ func (in *AutoCompleteInstance) onKey(ev input.KeyEvent) bool {
 
 // onTapAt routes trigger/list clicks.
 func (in *AutoCompleteInstance) onTapAt(x, y float64) {
-	h := in.r.Height
+	h := in.triggerH()
 	if y < h {
 		if x > in.width() {
 			return
@@ -521,7 +542,7 @@ func (in *AutoCompleteInstance) Outer() rendering.RenderObject {
 
 // Size reports the trigger + popup edges.
 func (in *AutoCompleteInstance) Size() (float64, float64) {
-	h := in.r.Height
+	h := in.triggerH()
 	if in.open {
 		if lh, show := in.popupHeight(); show {
 			h += lh
