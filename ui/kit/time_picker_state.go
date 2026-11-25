@@ -31,11 +31,18 @@ func (s *timePickerState) DidUpdateWidget(old, next Widget) {
 	}
 }
 
+func (s *timePickerState) scopeProps(ctx BuildContext) TimePickerProps {
+	p := s.props
+	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	return p
+}
+
 func (s *timePickerState) Build(ctx BuildContext) Widget {
+	p := s.scopeProps(ctx)
 	if s.inst == nil {
-		s.inst = BuildTimePicker(ctx.ScopeCtx(), s.props)
+		s.inst = BuildTimePicker(ctx.ScopeCtx(), p)
 	} else {
-		s.inst.updateProps(s.props)
+		s.inst.updateProps(p)
 	}
 	w, h := s.inst.Size()
 	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})

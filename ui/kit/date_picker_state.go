@@ -31,11 +31,18 @@ func (s *datePickerState) DidUpdateWidget(old, next Widget) {
 	}
 }
 
+func (s *datePickerState) scopeProps(ctx BuildContext) DatePickerProps {
+	p := s.props
+	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	return p
+}
+
 func (s *datePickerState) Build(ctx BuildContext) Widget {
+	p := s.scopeProps(ctx)
 	if s.inst == nil {
-		s.inst = BuildDatePicker(ctx.ScopeCtx(), s.props)
+		s.inst = BuildDatePicker(ctx.ScopeCtx(), p)
 	} else {
-		s.inst.updateProps(s.props)
+		s.inst.updateProps(p)
 	}
 	w, h := s.inst.Size()
 	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})

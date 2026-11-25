@@ -31,11 +31,18 @@ func (s *treeSelectState) DidUpdateWidget(old, next Widget) {
 	}
 }
 
+func (s *treeSelectState) scopeProps(ctx BuildContext) TreeSelectProps {
+	p := s.props
+	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	return p
+}
+
 func (s *treeSelectState) Build(ctx BuildContext) Widget {
+	p := s.scopeProps(ctx)
 	if s.inst == nil {
-		s.inst = BuildTreeSelect(ctx.ScopeCtx(), s.props)
+		s.inst = BuildTreeSelect(ctx.ScopeCtx(), p)
 	} else {
-		s.inst.updateProps(s.props)
+		s.inst.updateProps(p)
 	}
 	if w := ctx.Window(); w != nil {
 		n := 0

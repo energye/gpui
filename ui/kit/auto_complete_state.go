@@ -36,11 +36,18 @@ func (s *autoCompleteState) DidUpdateWidget(old, next Widget) {
 	}
 }
 
+func (s *autoCompleteState) scopeProps(ctx BuildContext) AutoCompleteProps {
+	p := s.props
+	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	return p
+}
+
 func (s *autoCompleteState) Build(ctx BuildContext) Widget {
+	p := s.scopeProps(ctx)
 	if s.inst == nil {
-		s.inst = BuildAutoComplete(ctx.ScopeCtx(), s.props)
+		s.inst = BuildAutoComplete(ctx.ScopeCtx(), p)
 	} else {
-		s.inst.updateProps(s.props)
+		s.inst.updateProps(p)
 	}
 	if !s.registered {
 		if w := ctx.Window(); w != nil {

@@ -1483,9 +1483,9 @@
     },
     {
       "id": "DIFF-009",
-      "item": "componentSize / locale / variant / popupMatchSelectWidth / popupOverflow / renderEmpty / getPopup(Container)·getTargetContainer（ctx 已注入，消费者未接线）",
+      "item": "componentSize / locale / variant / popupMatchSelectWidth / popupOverflow / renderEmpty / getPopup(Container)·getTargetContainer（部分消费者已接线）",
       "official": "全局尺寸/语言/外观/浮层/空态下发到消费者组件",
-      "kit": "ConfigProvider 写入子树 ctx；当前仅 theme/direction/componentDisabled 被组件实际消费，其余待组件接线（C12 分期）",
+      "kit": "ConfigProvider 写入子树 ctx；theme/direction/componentDisabled 端到端通；componentSize/variant 已接 Input/Select/InputNumber/AutoComplete/Mentions/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker（共享 inputScope，2026-11-25）；locale/popup*/renderEmpty/getPopup 仍待组件接线（C12 分期）",
       "why": "待接线"
     }
   ],
@@ -1744,7 +1744,7 @@
       "holderRender 静态方法（依赖 message·modal·notification G1/G2）",
       "prefixCls/iconPrefixCls/csp（C11）",
       "useConfig/prefixCls/warning（debug 内部用例）",
-      "componentSize/variant/locale 端到端（组件未消费 ctx，待接线 DIFF-009）"
+      "locale/popup*/renderEmpty 端到端（部分组件未消费 ctx；size/variant 已接 input/picker 触发器族，DIFF-009）"
     ]
   },
   "implementation": {

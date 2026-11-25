@@ -41,17 +41,7 @@ func (s *inputState) DidUpdateWidget(old, next Widget) {
 //「显式 props > ctx > 组件默认」precedence (size / variant / disabled).
 func (s *inputState) scopeProps(ctx BuildContext) InputProps {
 	p := s.props
-	if p.Size == "" {
-		p.Size = InputSize(string(ctx.Size()))
-	}
-	if !p.VariantSet {
-		if cv := string(ctx.ScopeCtx().Variant); cv != "" {
-			p.Variant = InputVariant(cv)
-		}
-	}
-	if ctx.Disabled() {
-		p.Disabled = true
-	}
+	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
 	return p
 }
 

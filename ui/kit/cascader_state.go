@@ -31,11 +31,18 @@ func (s *cascaderState) DidUpdateWidget(old, next Widget) {
 	}
 }
 
+func (s *cascaderState) scopeProps(ctx BuildContext) CascaderProps {
+	p := s.props
+	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	return p
+}
+
 func (s *cascaderState) Build(ctx BuildContext) Widget {
+	p := s.scopeProps(ctx)
 	if s.inst == nil {
-		s.inst = BuildCascader(ctx.ScopeCtx(), s.props)
+		s.inst = BuildCascader(ctx.ScopeCtx(), p)
 	} else {
-		s.inst.updateProps(s.props)
+		s.inst.updateProps(p)
 	}
 	if w := ctx.Window(); w != nil {
 		n := 0

@@ -1174,3 +1174,17 @@
 - **完美形态四象限**：文档域不适用；以 dockey/roundgate 为门。
 - **验证**：无残留引用；`dockey`/`roundgate` 绿。
 - **未做**：MASTER_PLAN §5/§6 与 DEV_MODE 概念级轻微重叠（已以指针/单一口径并存，暂不动）。
+
+### 缺口补齐轮：组件读 ctx（第 2 批：Input/picker 触发器族 size·variant·disabled）（2026-11-25）
+
+- **实现**：新增共享解析器 `inputScope(ctx,size,variant,variantSet,disabled)`（`ui/kit/input_scope.go`，单实现）落地「显式 props > ConfigProvider ctx > 组件默认」；把它接到 Input + Select/InputNumber/AutoComplete/Mentions/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker 共 10 个控件（Input 由原内联 scopeProps 收敛为调用共享器；其余 9 个 state.Build 前置 `p := scopeProps(ctx)` 再喂实例）。无 Provider 时 ctx 默认 medium/outlined/not-disabled＝组件默认，故为无回归 no-op。
+- **spec**：新增 headless 用例 `ui/kit/input_family_scope_test.go`（9 控件：ctx large/default/small 三档触发框高度严格有序 + 显式 small 在 ctx large 下仍取 small=props 胜）。各组件 spec.json 用例/API 面无变更（未增删公开 API，仅解析链读 ctx）。
+- **性能**：解析期一次性（Build 内 4 次字段赋值），无每帧/全局成本；10 组件 fp 四主题全 Δ=0 证稳态绘制零变化，批量≥100 沿用各组件既有达标数据。
+- **坑与教训**：① Input 子件 TextArea/Search/Password/OTP 直连 `BuildInput` 绕过 `state.scopeProps`，且 TextArea 用 `DefaultInputProps`（烘焙 medium）会掩盖 ctx——本批未接，登记剩余；② Mentions 多行盒高度非 Input 高度（74），高度级断言不适用，测试改用相对断言（big>plain>small + 显式≈ctx-small）；③ 共享器按 `!variantSet` 才回退 ctx，避免覆盖显式 variant，与 Input pilot 语义一致。
+- **冗余复盘**：复用**单实现** `inputScope`（1 处）服务 10 组件，避免 9 份复制；原散在 Input `scopeProps` 内的 `ctx.Size()/ScopeCtx().Variant/ctx.Disabled()` 收敛到该单点（现全库 `ctx.Size()`/`ScopeCtx().Variant` 仅此一处）。结论：**无重复副本，已并口**（file:line：`ui/kit/input_scope.go:22`；10 调用点见各 `<comp>_state.go` scopeProps）。
+- **根因与修复层**：现象＝ConfigProvider 配 componentSize/variant 对输入类控件无可感知变化；根因＝组件 Build 只读 props/默认、不读子树 ctx（`effectiveScope` 已能给出 ctx，但组件没用）；修在 **kit 组件解析层**（各 state.Build 前置 scopeProps），非示例/上层补丁。
+- **方案取舍**：检索 Flutter（`Theme.of/MediaQuery` 上下文读取 + 显式 widget 参数覆盖）与 antd（Context consumer，prop ?? context ?? default）=「显式>上下文>默认」，采用之；取舍＝本批只接 Input/picker 触发器族（一次跨组件全改面过大且难逐批验证），locale/Input 子件/Button 等分批走 V9（与上批 Input pilot 同策略），故 ConfigProvider 仍 🚧部分。
+- **完美形态四象限**：本批覆盖 10 控件——API（无新增公开 API；ctx 回退经共享器，零值安全）/视觉（默认不变，fp 四主题 Δ=0；provider 下尺寸/外观随 ctx 生效，headless 断言）/交互（disabled 随 ctx，`ctx.Disabled()` 已入共享器）/动态（无动画，不适用）；组件级四象限随全族接线完成。
+- **未做（如实标注）**：Input 子件 TextArea/Search/Password/OTP/Group、locale 文案接线（仅 qrcode 消费 `ctx.Locale()`）、Button/Switch/Radio 等尺寸档、popup*/renderEmpty/getPopup——见 CAPABILITY_ROADMAP P0①。
+- **门禁（V9 全绿）**：10 组件（Input + 9）四主题：`-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`go vet ./ui/kit` 0、`go test ./ui/kit` 81 文件全绿、全部 kit 示例 `go build ./examples/kit/...` 过。
+- **提交**：[组件] 待负责人确认后提交。

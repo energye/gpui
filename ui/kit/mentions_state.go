@@ -36,11 +36,18 @@ func (s *mentionsState) DidUpdateWidget(old, next Widget) {
 	}
 }
 
+func (s *mentionsState) scopeProps(ctx BuildContext) MentionsProps {
+	p := s.props
+	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	return p
+}
+
 func (s *mentionsState) Build(ctx BuildContext) Widget {
+	p := s.scopeProps(ctx)
 	if s.inst == nil {
-		s.inst = BuildMentions(ctx.ScopeCtx(), s.props)
+		s.inst = BuildMentions(ctx.ScopeCtx(), p)
 	} else {
-		s.inst.updateProps(s.props)
+		s.inst.updateProps(p)
 	}
 	if !s.registered {
 		if w := ctx.Window(); w != nil {
