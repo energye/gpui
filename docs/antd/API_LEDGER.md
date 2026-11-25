@@ -820,3 +820,11 @@
 | kit | `ui/kit`（select_props/render/state） | Select 公开 API +`NotFoundContent`·`NotFoundContentSet`；`SelectInstance.onChanged`（内部） | 空 options/无匹配默认走官方 `renderEmpty('Select')` 等价（Empty small + `Empty.description` locale）；显式覆盖不画插图；修复“展开只改状态不重建树”导致下拉/空态不渲染 |
 | kit 示例 | `examples/kit/select` | 基本卡空态实例 sel#8/sel#9 + SEL-09/SEL-10 真窗用例；fp 四主题重基线 | audit 四主题 failed=0；DIFF-007 如实（搜索输入挂账）、DIFF-008（ReactNode→string C11-B） |
 | kit 示例 | `examples/kit/config-provider` | cc-locale 增 Select 空态组合 + CTX-locale 用例；漂移守卫修真（demos 6→10、sections 8→12）；fp 四主题重基线 | en-US 空态真窗断言通过；ConfigProvider 维持 🟨（官方读数待补） |
+
+## 2026-11-25 修订（Typography 官方读数重认证 第 1 修）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| theme | `ui/theme`（tokens/algorithm/test） | +`LineHeightHeading4`·`LineHeightHeading5` | 官方 genFontMapToken lineHeights[3]/[2]；补齐全梯（1.2105/1.2667/1.3333/1.4/1.5），四主题黄金对账 |
+| kit | `ui/kit`（typography_theme/widget/test） | `ResolvedTypography` +`LineMult`；Title 用 lineHeightHeading{Level}，Paragraph 用 lineHeight；secondary 色改 `ColorTextDescription` | 官方 typography mixins/getTitleStyle + style/index.ts `-secondary` 真值；旧实现标题用正文倍数、secondary 用 0.65 均为 1:1 缺陷 |
+| kit 示例 | `examples/kit/typography` | facts +`line_height`；spec +TY-t3/TY-b4 行高用例；官方 DOM 读数产 `testdata/official_dom_default.json`（10 demo） | 官方读数对账第 1 轮：值层尺寸/字重/颜色/行高对齐；demo 实例覆盖差（表格/可编辑变体）另行挂账 |

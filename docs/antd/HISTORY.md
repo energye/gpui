@@ -1315,6 +1315,21 @@
 - **门禁（全绿）**：select/config-provider `-spec-auto` 四主题 failed=0；`--audit` 四主题 failed=0；`-fp` 四主题重基线后 check Δ=0；api-audit red=0；coverage PASS；单测/漂移守卫绿。官方读数待补（两组件维持 🟨）。
 - **提交**：[组件] 待提交。
 
+### 官方读数重认证轮：Typography 第 1 修（secondary 色 + 标题行高）（2026-11-25）
+
+- **官方读数**：`styletruth --component typography --demos basic,title,text,copyable,editable,ellipsis,ellipsis-controlled,ellipsis-middle,suffix,table --theme default` → `examples/kit/typography/testdata/official_dom_default.json`（10 cards / 304 elements / 84 ant-typography elements）。
+- **修 1（secondary 色）**：官方 `typography/style/index.ts` 的 `-secondary` 用 `colorTextDescription`（0.45），旧实现用 `colorTextSecondary`（0.65）；改 `typography_theme.go` + 单测 + spec fact（#22 → token:colorTextDescription）。
+- **修 2（标题行高）**：官方 getTitleStyles 用 `lineHeightHeading1..5`（46/38/32/28/24）；旧实现标题沿用正文倍数 1.5714。theme 补 `LineHeightHeading4/5`（genFontMapToken lineHeights[3]/[2]），`ResolvedTypography.LineMult`：Title=heading 档、Paragraph=lineHeight；widget 应用；新增 TYP-LH 单测 + spec TY-t3/TY-b4；修后 h1..h5 rect 高度与官方逐档一致（46/38/32/28/24）。
+- **官方对账（值层）**：尺寸 14/16/20/24/30/38、字重 400/600、颜色 0.25/0.45/0.88/link/success/warning/error、行高 22+46/38/32/28/24 全对齐。唯一额外尺寸 13.3333px = ellipsis 展开 `<button>` 的浏览器默认字号（C11-B 候选，待声明）。
+- **仍 🟨（未达 0 unmatched）**：① demo 实例覆盖差：官方 84 个 typography 元素 vs 窗 56；表格 demo 我方用 Typography 单元格而官方是普通 `<td>`；editable/copyable demo 只摆子集；ellipsis 展开按文本而非 button。② 布局不可比项：换行段落高度受容器宽度/字体度量影响，内联 code/kbd 的 rect 是行内盒非行盒——按平台/字体度量声明。③ 下一 pass：表格改普通 Text、补齐官方 demo 实例、展开按钮 C11-B 声明，重跑官方读数 0 红/0 unmatched 才转 🟩。
+- **性能**：行高为 resolve 常量，无新增每帧成本。
+- **坑与教训**：官方读数必须按“元素 text + computed + rect”对账，不能只比 spec 自洽；状态类断言（is_open/facts）会掩盖渲染树/样式真缺陷（Select 轮同理）。
+- **冗余复盘**：行高复用 theme token 与 prim label LineSpacing；未新增第二套行高算法；secondary 复用既有 token 通道。
+- **方案取舍**：h4/h5 行高按官方 token 进 theme（base 增量、无其他消费者），不在组件硬编码；`LineHeightHeading4/5` 走四主题 token 黄金测试 + 全示例构建。
+- **完美形态四象限**：API（ResolvedTypography +LineMult；theme +2 token）/ 视觉（secondary/标题行高对齐）/ 交互（本批未动）/ 动态（本批未动）。
+- **门禁（全绿）**：theme 全包 + ui/kit typography 单测；`go build ./examples/...` 全绿；typography `-spec-auto`/`--audit` 四主题 failed=0；`-fp` 四主题重基线后 Δ=0；api-audit/coverage/validate PASS。组件仍 🟨。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。

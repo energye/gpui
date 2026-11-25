@@ -516,6 +516,8 @@ import { Typography } from 'antd';
 | 项 | 默认值 | Token / 来源 |
 | --- | --- | --- |
 | Title h1..h5 | **38/30/24/20/16** | `fontSizeHeading1..5`（无 Token 时回落常量） |
+| Title 行高 h1..h5 | 1.2105/1.2667/1.3333/1.4/1.5（46/38/32/28/24px） | `lineHeightHeading1..5`（官方 typography mixins getTitleStyle） |
+| 正文行高 | **22px**（1.5714×14） | `lineHeight` |
 | 正文 | **14** | `fontSize` |
 | 操作图标 | **14** | `fontSize` |
 | 操作间距 | **4** | `marginXXS` / `TokenMarginXS` |
@@ -532,7 +534,7 @@ import { Typography } from 'antd';
 | --- | --- | --- |
 | 主色 / hover / active | `colorPrimary` + 变体 | 强调、选中、开态 |
 | 错误 / 成功 / 警告 | `colorError` / `Success` / `Warning` | status 与反馈 |
-| 文本 / 次级文本 | `colorText` / `colorTextSecondary` | |
+| 文本 / 次级文本 | `colorText` / `colorTextDescription` | 官方 `-secondary` 用 colorTextDescription(0.45)，不是 colorTextSecondary(0.65) |
 | 边框 / 分割 / 容器底 | `colorBorder` / `colorSplit` / `colorBgContainer` | |
 | 禁用 | `colorDisabledBg` / `colorDisabledText` | 无 hover 高亮 |
 | 浮层阴影 / 遮罩 | `boxShadowSecondary` / `colorBgMask` | 适用者 |

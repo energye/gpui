@@ -86,7 +86,8 @@ func TestTypography_PRD_03_SemanticColors(t *testing.T) {
 		{TypographyTypeSuccess, seed.ColorSuccess},
 		{TypographyTypeWarning, seed.ColorWarning},
 		{TypographyTypeDanger, seed.ColorError},
-		{TypographyTypeSecondary, seed.ColorTextSecondary},
+		// 官方 typography/style/index.ts：-secondary → colorTextDescription(0.45)。
+		{TypographyTypeSecondary, seed.ColorTextDescription},
 	}
 	for _, c := range cases {
 		res := ResolveTypography(seed, TypographyProps{Type: c.typ}, false)
@@ -98,6 +99,30 @@ func TestTypography_PRD_03_SemanticColors(t *testing.T) {
 	res := ResolveTypography(seed, TypographyProps{Kind: TypographyLink}, false)
 	if res.Color != seed.ColorLink {
 		t.Fatal("link color mismatch")
+	}
+}
+
+// TYP-LH: Title line-height = lineHeightHeading{Level}; Paragraph = lineHeight.
+func TestResolveTypography_LineHeights(t *testing.T) {
+	seed := typoCtx().Theme
+	cases := []struct {
+		level int
+		want  float64
+	}{
+		{1, seed.LineHeightHeading1}, {2, seed.LineHeightHeading2}, {3, seed.LineHeightHeading3},
+		{4, seed.LineHeightHeading4}, {5, seed.LineHeightHeading5},
+	}
+	for _, c := range cases {
+		res := ResolveTypography(seed, TypographyProps{Kind: TypographyTitle, Level: c.level}, false)
+		if res.LineMult != c.want {
+			t.Fatalf("title level %d line height = %v want %v", c.level, res.LineMult, c.want)
+		}
+	}
+	if got := ResolveTypography(seed, TypographyProps{Kind: TypographyParagraph}, false).LineMult; got != seed.LineHeight {
+		t.Fatalf("paragraph line height = %v want %v", got, seed.LineHeight)
+	}
+	if got := ResolveTypography(seed, TypographyProps{Kind: TypographyText}, false).LineMult; got != 0 {
+		t.Fatalf("inline text line height = %v want 0 (seed default)", got)
 	}
 }
 

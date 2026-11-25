@@ -2585,6 +2585,16 @@
                 "note": "暗色白字墨迹带存在（h1 38px 600 暗色渲染事实）"
               }
             ]
+          },
+          {
+            "name": "TY-b4 正文行高=lineHeight",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:typography#1.line_height",
+                "expect": "token:lineHeight"
+              }
+            ]
           }
         ]
       },
@@ -2680,6 +2690,36 @@
                 "expect": "token:colorTextHeading"
               }
             ]
+          },
+          {
+            "name": "TY-t3 标题行高阶梯(46/38/32/28/24)",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:typography#16.line_height",
+                "expect": "token:lineHeightHeading1"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:typography#17.line_height",
+                "expect": "token:lineHeightHeading2"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:typography#18.line_height",
+                "expect": "token:lineHeightHeading3"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:typography#19.line_height",
+                "expect": "token:lineHeightHeading4"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:typography#20.line_height",
+                "expect": "token:lineHeightHeading5"
+              }
+            ]
           }
         ]
       },
@@ -2692,7 +2732,7 @@
               {
                 "kind": "fact",
                 "expr": "fact:typography#22.color",
-                "expect": "token:colorTextSecondary"
+                "expect": "token:colorTextDescription"
               },
               {
                 "kind": "fact",

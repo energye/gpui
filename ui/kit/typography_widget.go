@@ -40,9 +40,9 @@ func BuildTypography(ctx scope.Ctx, p TypographyProps) (*TypographyInstance, *sc
 	}
 	label.SetDecoration(res.Decoration)
 	label.SetItalic(p.Italic)
-	// 段落行距对齐 antd body lineHeight（22/14 ≈ 1.5714，官方段落倍数）
-	if p.Kind == TypographyParagraph {
-		label.LineSpacing = 1.5714
+	// 行距按官方 token：Title=lineHeightHeading{Level}，Paragraph=lineHeight。
+	if res.LineMult > 0 {
+		label.LineSpacing = res.LineMult
 	}
 	// Ellipsis quick path: rows cap + overflow mark (binary cut lands with
 	// the measure leg; single-line overflow uses the render-level mark).

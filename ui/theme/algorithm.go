@@ -263,6 +263,8 @@ func genFontMap(t *Tokens, base float64) {
 	t.FontHeight = float64(jsRound(heights[1] * sizes[1]))
 	t.FontHeightLG = float64(jsRound(heights[2] * sizes[2]))
 	t.FontHeightSM = float64(jsRound(heights[0] * sizes[0]))
+	t.LineHeightHeading5 = heights[2]
+	t.LineHeightHeading4 = heights[3]
 	t.LineHeightHeading3 = heights[4]
 	t.LineHeightHeading2 = heights[5]
 	t.LineHeightHeading1 = heights[6]

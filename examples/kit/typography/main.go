@@ -359,6 +359,7 @@ func typoFacts(tokens theme.Tokens, props kit.TypographyProps) map[string]any {
 		"type":          string(props.Type),
 		"level":         float64(props.Level),
 		"font_size":     res.FontSize,
+		"line_height":   res.LineMult,
 		"weight":        float64(res.Weight),
 		"color":         res.Color,
 		"decoration":    decor,

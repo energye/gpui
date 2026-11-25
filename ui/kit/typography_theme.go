@@ -24,6 +24,10 @@ type ResolvedTypography struct {
 	// FontSize resolves the kind ladder: Title picks FontSizeHeading{Level},
 	// everything else uses the seed body size (14).
 	FontSize float64
+	// LineMult is the line-height multiplier: Title uses
+	// lineHeightHeading{Level}, Paragraph uses lineHeight; inline forms leave
+	// 0 so the label keeps the seed default.
+	LineMult float64
 	// Color resolves kind + type: Link uses the link color, Type picks the
 	// semantic color, disabled wins over both (or-rule).
 	Color theme.Color
@@ -81,16 +85,18 @@ func ResolveTypography(seed theme.Tokens, p TypographyProps, disabled bool) Reso
 	if p.Kind == TypographyTitle {
 		switch clampLevel(p.Level) {
 		case 1:
-			r.FontSize = seed.FontSizeHeading1
+			r.FontSize, r.LineMult = seed.FontSizeHeading1, seed.LineHeightHeading1
 		case 2:
-			r.FontSize = seed.FontSizeHeading2
+			r.FontSize, r.LineMult = seed.FontSizeHeading2, seed.LineHeightHeading2
 		case 3:
-			r.FontSize = seed.FontSizeHeading3
+			r.FontSize, r.LineMult = seed.FontSizeHeading3, seed.LineHeightHeading3
 		case 4:
-			r.FontSize = seed.FontSizeHeading4
+			r.FontSize, r.LineMult = seed.FontSizeHeading4, seed.LineHeightHeading4
 		default:
-			r.FontSize = seed.FontSizeHeading5
+			r.FontSize, r.LineMult = seed.FontSizeHeading5, seed.LineHeightHeading5
 		}
+	} else if p.Kind == TypographyParagraph {
+		r.LineMult = seed.LineHeight
 	}
 	// Color: disabled wins (or-rule), then kind, then type semantics.
 	switch {
@@ -99,7 +105,9 @@ func ResolveTypography(seed theme.Tokens, p TypographyProps, disabled bool) Reso
 	case p.Kind == TypographyLink:
 		r.Color = seed.ColorLink
 	case p.Type == TypographyTypeSecondary:
-		r.Color = seed.ColorTextSecondary
+		// 官方 typography/style/index.ts：-secondary → colorTextDescription
+		// （0.45），不是 colorTextSecondary（0.65）。
+		r.Color = seed.ColorTextDescription
 	case p.Type == TypographyTypeSuccess:
 		r.Color = seed.ColorSuccess
 	case p.Type == TypographyTypeWarning:
