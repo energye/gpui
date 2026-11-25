@@ -1493,6 +1493,18 @@
 - **完美形态四象限**：API +ChangeOnBlur；视觉聚焦卡；交互失焦提交；动态未动。
 - **提交**：[组件] 待提交。
 
+### 官方读数重认证轮：Select 第 1 步（官方读数 + 官方窗卡）（2026-11-25）
+
+- **官方读数**：`styletruth --component select --demos basic,multiple,tags,search,size,variant,status,suffix,maxCount` → 9 cards/386 elements。
+- **窗整理**：清除/禁用（非官方 demo 卡）并入基本卡实例；新增 形态变体/自定义状态/最大选中数量 官方卡；fixtures 10→17，sections 9→10。
+- **门禁**：select 四主题 spec-auto/audit + fp 重基线 Δ=0；Spec 结构/API 校验；窗单测。
+- **剩余（能力）**：前后缀卡（suffix icon 未接）、搜索输入/键盘/IME（ShowSearch 仍未接）、弹层绝对定位/flip、虚拟滚动、optgroup/custom render/hide-selected/label-in-value/token 面；Select 🟨→🟡。
+- **冗余复盘**：清/禁用实例复用 basic 卡；variant/status/maxCount 复用既有 props；无新增组件实现。
+- **根因与修复层**：实例组织属窗层；搜索/弹层/虚拟滚动属组件/引擎能力。
+- **方案取舍**：先把官方静态窗卡对齐，能力项逐一单轮（不硬塞 fake 交互）。
+- **完美形态四象限**：视觉（静态卡齐）/API（suffix/search 挂账）/交互（search/overlay 挂账）/动态（未动）。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。

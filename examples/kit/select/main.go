@@ -41,9 +41,10 @@ const (
 	selMulti  = "多选"
 	selTags   = "标签"
 	selSearch = "搜索"
-	selClear  = "清除"
 	selSize   = "三种大小"
-	selDis    = "禁用"
+	selVar    = "形态变体"
+	selSt     = "自定义状态"
+	selMax    = "最大选中数量"
 )
 
 var (
@@ -129,17 +130,61 @@ func selFixtures() []selFixture {
 	f9.NotFoundContent = "No options"
 	f9.NotFoundContentSet = true
 
+	f10 := def
+	f10.TrackID = "sel#10"
+	f10.Options = opts
+	f10.Variant = kit.InputVariantOutlined
+	f10.VariantSet = true
+	f11 := def
+	f11.TrackID = "sel#11"
+	f11.Options = opts
+	f11.Variant = kit.InputVariantFilled
+	f11.VariantSet = true
+	f12 := def
+	f12.TrackID = "sel#12"
+	f12.Options = opts
+	f12.Variant = kit.InputVariantBorderless
+	f12.VariantSet = true
+	f13 := def
+	f13.TrackID = "sel#13"
+	f13.Options = opts
+	f13.Variant = kit.InputVariantUnderlined
+	f13.VariantSet = true
+	f14 := def
+	f14.TrackID = "sel#14"
+	f14.Options = opts
+	f14.Status = kit.InputStatusError
+	f14.Placeholder = "Error"
+	f15 := def
+	f15.TrackID = "sel#15"
+	f15.Options = opts
+	f15.Status = kit.InputStatusWarning
+	f15.Placeholder = "Warning"
+	f16 := def
+	f16.TrackID = "sel#16"
+	f16.Options = opts
+	f16.Mode = kit.SelectModeMultiple
+	f16.MaxCount = 2
+	f16.Placeholder = "Max 2"
+
 	return []selFixture{
 		{ID: "sel#0", Demo: selBasic, Props: f0},
 		{ID: "sel#1", Demo: selMulti, Props: f1},
 		{ID: "sel#2", Demo: selTags, Props: f2},
 		{ID: "sel#3", Demo: selSearch, Props: f3},
-		{ID: "sel#4", Demo: selClear, Props: f4},
+		{ID: "sel#4", Demo: selBasic, Props: f4},
 		{ID: "sel#5", Demo: selSize, Props: f5},
 		{ID: "sel#6", Demo: selSize, Props: f6},
-		{ID: "sel#7", Demo: selDis, Props: f7},
+		{ID: "sel#7", Demo: selBasic, Props: f7},
 		{ID: "sel#8", Demo: selBasic, Props: f8},
 		{ID: "sel#9", Demo: selBasic, Props: f9},
+		{ID: "sel#10", Demo: selVar, Props: f10},
+		{ID: "sel#11", Demo: selVar, Props: f11},
+		{ID: "sel#12", Demo: selVar, Props: f12},
+		{ID: "sel#13", Demo: selVar, Props: f13},
+		{ID: "sel#14", Demo: selSt, Props: f14},
+		{ID: "sel#15", Demo: selSt, Props: f15},
+		{ID: "sel#16", Demo: selMax, Props: f16},
 	}
 }
 
@@ -161,6 +206,9 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"show_search"] = f.Props.ShowSearch
 		out[id+"allow_clear"] = f.Props.AllowClear
 		out[id+"disabled"] = f.Props.Disabled
+		out[id+"variant"] = string(kit.InputResolveVariant(kit.InputProps{Variant: f.Props.Variant, VariantSet: f.Props.VariantSet}))
+		out[id+"status"] = string(f.Props.Status)
+		out[id+"max_count"] = float64(f.Props.MaxCount)
 		if inst := kit.BuildSelect(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
 		}
@@ -207,9 +255,10 @@ func selPageMeta() doc.Meta {
 			{Title: selMulti, Note: "官方 multiple：多选 tag。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selMulti) }},
 			{Title: selTags, Note: "官方 tags：标签模式。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selTags) }},
 			{Title: selSearch, Note: "官方 search：搜索输入未接线（CAPABILITY P3），当前仅展示触发框。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selSearch) }},
-			{Title: selClear, Note: "官方 allowClear：清除。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selClear) }},
 			{Title: selSize, Note: "官方 size：small/large。", Build: func(ctx kit.BuildContext) kit.Widget { return selCol(selSize) }},
-			{Title: selDis, Note: "官方 disabled：禁用。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selDis) }},
+			{Title: selVar, Note: "官方 variant：outlined/filled/borderless/underlined。", Build: func(ctx kit.BuildContext) kit.Widget { return selCol(selVar) }},
+			{Title: selSt, Note: "官方 status：error/warning。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selSt) }},
+			{Title: selMax, Note: "官方 maxCount：多选上限 2。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selMax) }},
 		},
 		API: selectAPITable(),
 	}

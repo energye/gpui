@@ -894,3 +894,9 @@
 | kit | `ui/kit`（input_number_props/render） | +`ChangeOnBlur`（默认 true：键入只更新内部值，失焦钳制/格式化并单次 onChange）；聚焦卡 | 官方 changeOnBlur 语义 + focus demo 输入 |
 | ui | `ui/textinput` | `Box.SetFocusHook`（组件观察焦点变化） | changeOnBlur 钩子 |
 | kit 示例 | `examples/kit/input-number` | 聚焦卡（官方 focus demo 输入）；官方读数 14 cards/358 | 静态/交互对齐 |
+
+## 2026-11-25 修订（Select 第1步：官方读数 + 官方窗卡）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit 示例 | `examples/kit/select` | 清除/禁用实例并入基本卡；新增 形态变体/自定义状态/最大选中数量 官方卡；fixtures 10→17；官方读数 9 cards/386 | 静态官方组成；suffix/search/overlay 等下一批 |

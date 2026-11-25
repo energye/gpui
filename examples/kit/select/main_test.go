@@ -11,8 +11,8 @@ import (
 
 func TestSelectFixtures_DriftGuard(t *testing.T) {
 	fx := selFixtures()
-	if len(fx) != 10 {
-		t.Fatalf("fixtures = %d want 10", len(fx))
+	if len(fx) != 17 {
+		t.Fatalf("fixtures = %d want 17", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "sel#"+itoa(i) {
@@ -35,8 +35,8 @@ func TestSelectFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 9 {
-		t.Fatalf("spec sections = %d want 9", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 10 {
+		t.Fatalf("spec sections = %d want 10", len(spec.Case.Structure.Sections))
 	}
 	if spec.Case.Structure.APIRows != 79 {
 		t.Fatalf("apiRows = %d want 79", spec.Case.Structure.APIRows)

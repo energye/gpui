@@ -2802,9 +2802,10 @@
         "多选",
         "标签",
         "搜索",
-        "清除",
         "三种大小",
-        "禁用",
+        "形态变体",
+        "自定义状态",
+        "最大选中数量",
         "功能 API 表"
       ],
       "apiRows": 79,
@@ -3082,22 +3083,6 @@
         ]
       },
       {
-        "name": "清除",
-        "cases": [
-          {
-            "name": "SEL-c1 allowClear",
-            "theme": "default",
-            "then": [
-              {
-                "kind": "fact",
-                "expr": "fact:sel#4.allow_clear",
-                "expect": true
-              }
-            ]
-          }
-        ]
-      },
-      {
         "name": "三种大小",
         "cases": [
           {
@@ -3121,16 +3106,70 @@
         ]
       },
       {
-        "name": "禁用",
+        "name": "形态变体",
         "cases": [
           {
-            "name": "SEL-d1 disabled",
-            "theme": "default",
+            "name": "SEL-v1 四变体",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:sel#7.disabled",
-                "expect": true
+                "expr": "fact:sel#10.variant",
+                "expect": "outlined"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#11.variant",
+                "expect": "filled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#12.variant",
+                "expect": "borderless"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#13.variant",
+                "expect": "underlined"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义状态",
+        "cases": [
+          {
+            "name": "SEL-st1 error/warning",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#14.status",
+                "expect": "error"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#15.status",
+                "expect": "warning"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "最大选中数量",
+        "cases": [
+          {
+            "name": "SEL-mx1 maxCount 2",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#16.mode",
+                "expect": "multiple"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#16.max_count",
+                "expect": 2
               }
             ]
           }
