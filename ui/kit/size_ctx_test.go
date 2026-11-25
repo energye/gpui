@@ -81,3 +81,44 @@ func TestButtonSwitchSizeScope(t *testing.T) {
 		}
 	}
 }
+
+// TestRadioButtonSizeScope proves RadioGroup button-style option height follows
+// ConfigProvider ctx size (group.Size path); plain radio dot geometry is fixed.
+func TestRadioButtonSizeScope(t *testing.T) {
+	seed := theme.DefaultTokens()
+	opts := []RadioOption{{Label: "A", Value: "a"}}
+	mk := func(id string, size SizeType) Widget {
+		cp := ConfigProviderProps{Child: RadioGroup(RadioGroupProps{OptionType: "button", Options: opts, TrackID: id})}
+		if size != "" {
+			cp.Size, cp.SizeSet = size, true
+		}
+		return ConfigProvider(cp)
+	}
+	big := TrackedRect("wrap-big", mk("gbig", "large"))
+	plain := TrackedRect("wrap-plain", mk("gplain", ""))
+	small := TrackedRect("wrap-small", mk("gsmall", "small"))
+	// explicit group size small under ctx large → props wins
+	explicit := TrackedRect("wrap-ex", ConfigProvider(ConfigProviderProps{
+		Child: RadioGroup(RadioGroupProps{OptionType: "button", Options: opts, TrackID: "gex", Size: RadioSizeSmall}),
+		Size:  SizeType("large"), SizeSet: true,
+	}))
+
+	ro, release := HeadlessTreeWithTheme(ColumnSpacing(8, big, plain, small, explicit), seed, 400, 600)
+	rects := TrackedRects(ro)
+	h := func(id string) float64 {
+		r, ok := rects[id]
+		if !ok {
+			release()
+			t.Fatalf("radio rect %q missing", id)
+		}
+		return r.Max.Y - r.Min.Y
+	}
+	hb, hp, hs, he := h("gbigopt0"), h("gplainopt0"), h("gsmallopt0"), h("gexopt0")
+	release()
+	if math.Abs(hb-seed.ControlHeightLG) > 0.6 || math.Abs(hp-seed.ControlHeight) > 0.6 || math.Abs(hs-seed.ControlHeightSM) > 0.6 {
+		t.Errorf("radio button tiers: big=%.1f(want %.1f) plain=%.1f(want %.1f) small=%.1f(want %.1f)", hb, seed.ControlHeightLG, hp, seed.ControlHeight, hs, seed.ControlHeightSM)
+	}
+	if math.Abs(he-hs) > 0.6 {
+		t.Errorf("radio explicit group small should win: explicit=%.1f ctx-small=%.1f", he, hs)
+	}
+}

@@ -73,6 +73,9 @@ func (s *radioGroupState) Build(ctx BuildContext) Widget {
 		s.value = s.props.DefaultValue
 	}
 	asButton := s.props.OptionType == "button"
+	// ConfigProvider ctx：button 面尺寸档随 ctx（显式 group.Size 优先；plain radio 圆点几何固定不受影响）。
+	gp := s.props
+	gp.Size = scopeSize(ctx, gp.Size)
 	var items []Widget
 	for i, opt := range s.props.Options {
 		o := opt
@@ -101,7 +104,7 @@ func (s *radioGroupState) Build(ctx BuildContext) Widget {
 		seed := ctx.Theme()
 		face := ResolveRadio(seed, RadioProps{})
 		if asButton {
-			face = ResolveRadioButtonFace(seed, s.props, p)
+			face = ResolveRadioButtonFace(seed, gp, p)
 			w, h = radioButtonSize(seed, ctx.Face(), face, o.Label)
 		} else {
 			w, h = radioWrapSize(seed, ctx.Face(), face, o.Label)

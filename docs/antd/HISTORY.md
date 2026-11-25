@@ -1229,4 +1229,18 @@
 - **完美形态四象限**：API（无新增公开 API）/视觉（默认不变 fp Δ=0；provider 下 Button/Switch 尺寸随 ctx，headless 断言）/交互（无）/动态（无）。
 - **未做（如实标注）**：Radio(button-style) 尺寸、locale 余项（Pagination showTotal/Select 空态）、popup*/renderEmpty；见 CAPABILITY P0①。
 - **门禁（V9 全绿）**：`button`/`switch` 四主题：`-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`go vet ./ui/kit` 0、`go test ./ui/kit` 全绿、size 用例绿。
+- **提交**：[组件] efea78bb。
+
+### 缺口补齐轮：尺寸档 ctx 接线（第 6 批：Radio button-style 随 ctx.Size）（2026-11-25）
+
+- **实现**：RadioGroup button-style 的 size 路径——`radioGroupState.Build` 用 `gp := s.props; gp.Size = scopeSize(ctx, gp.Size)` 传给 `ResolveRadioButtonFace`，button 面高度随 ctx（small/medium/large 三档），显式 group.Size 优先。plain radio（非按钮）圆点几何固定（`RadioSize`=fontSizeLG），size 不影响（与 antd 一致），无需改。尺寸档 Button/Switch/Radio 至此完整。
+- **spec**：追加 `TestRadioButtonSizeScope`（button 选项三档高度 + 显式 group size 胜）。无 API 面变更。
+- **性能**：Build 期 1 次字段赋值；radio 四主题 fp 全 Δ=0。
+- **坑与教训**：Radio size 不在普通圆点（固定），只在 `ResolveRadioButtonFace` 经 `group.Size` 驱动 button 面高度——须把 ctx 注入 **group 拷贝**而非 RadioProps，否则接错位置无效；`SizedBox` 约束使内层 Radio 面随外框高，无需改内层。
+- **冗余复盘**：复用共享 `scopeSize`；无重复副本。
+- **根因与修复层**：现象＝ConfigProvider componentSize 对 Radio.Button 组高度无感；根因＝Build 只读 group.Size 默认、不读 ctx；修在 **kit 组件 Build 层**（`radio_state.go` 的 group 拷贝），非补丁。
+- **方案取舍**：只接 button-style（size 实际生效面），plain radio 保持固定（官方语义），避免虚假接线；ctx 注入 group 拷贝而非改 `ResolveRadioButtonFace` 签名，保持解析纯函数。
+- **完美形态四象限**：API（无新增公开 API）/视觉（默认不变 fp Δ=0；provider 下 button 组尺寸随 ctx）/交互（无）/动态（无）。
+- **未做（如实标注）**：locale 余项（Pagination showTotal/Select 空态）、popup*/renderEmpty；见 CAPABILITY P0①。
+- **门禁（V9 全绿）**：`radio` 四主题：`-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`go vet ./ui/kit` 0、`go test ./ui/kit` 全绿、size 用例绿。
 - **提交**：[组件] 待提交。
