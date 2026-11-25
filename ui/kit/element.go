@@ -166,6 +166,14 @@ func (t *elementTree) schedule() {
 
 // ---- element base ----
 
+// scopeProvider lets a widget override the inherited scope for its subtree
+// (Flutter InheritedWidget analog; used by ConfigProvider). ProvideScope gets
+// the parent effective ctx and returns the ctx its descendants build with
+// (the override layer is derived lazily from the ancestor chain at build).
+type scopeProvider interface {
+	ProvideScope(parent scope.Ctx) scope.Ctx
+}
+
 type elementBase struct {
 	selfE   elementInternal
 	widget  Widget
@@ -181,7 +189,7 @@ func (e *elementBase) init(self elementInternal, w Widget, t *elementTree, paren
 	e.widget = w
 	e.parent = parent
 	e.tree = t
-	e.ctx = &buildContext{tree: t}
+	e.ctx = &buildContext{tree: t, el: self}
 }
 
 func (e *elementBase) Widget() Widget { return e.widget }

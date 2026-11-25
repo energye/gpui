@@ -53,46 +53,45 @@ type BuildContext interface {
 
 type buildContext struct {
 	tree *elementTree
+	// el is the element this context belongs to; the effective scope is derived
+	// lazily by walking the ancestor chain and applying each scopeProvider's
+	// override (so provider prop changes are always seen — no stale cache).
+	el elementInternal
 }
 
-func (c *buildContext) Theme() theme.Tokens {
+// effectiveScope resolves the ctx for this element's subtree: tree base ctx,
+// then each scopeProvider ancestor applied outermost→innermost.
+func (c *buildContext) effectiveScope() scope.Ctx {
 	if c == nil || c.tree == nil {
-		return theme.DefaultTokens()
+		return scope.DefaultCtx()
 	}
-	return c.tree.ctx.Theme
+	ctx := c.tree.ctx
+	if c.el != nil {
+		var chain []elementInternal
+		for p := c.el; p != nil; p = p.parentElement() {
+			chain = append(chain, p)
+		}
+		for i := len(chain) - 1; i >= 0; i-- {
+			if sp, ok := chain[i].Widget().(scopeProvider); ok && sp != nil {
+				ctx = sp.ProvideScope(ctx)
+			}
+		}
+	}
+	ctx.Face = c.tree.face
+	return ctx
 }
 
-func (c *buildContext) Size() SizeType {
-	if c == nil || c.tree == nil {
-		return scope.SizeMedium
-	}
-	return c.tree.ctx.Size
-}
+func (c *buildContext) Theme() theme.Tokens { return c.effectiveScope().Theme }
 
-func (c *buildContext) Disabled() bool {
-	return c != nil && c.tree != nil && c.tree.ctx.Disabled
-}
+func (c *buildContext) Size() SizeType { return c.effectiveScope().Size }
 
-func (c *buildContext) Dir() Direction {
-	if c == nil || c.tree == nil {
-		return scope.DirLTR
-	}
-	return c.tree.ctx.Dir
-}
+func (c *buildContext) Disabled() bool { return c.effectiveScope().Disabled }
 
-func (c *buildContext) Motion() MotionConfig {
-	if c == nil || c.tree == nil {
-		return scope.DefaultMotionConfig()
-	}
-	return c.tree.ctx.Motion
-}
+func (c *buildContext) Dir() Direction { return c.effectiveScope().Dir }
 
-func (c *buildContext) Locale() string {
-	if c == nil || c.tree == nil {
-		return "zh-CN"
-	}
-	return c.tree.ctx.Locale
-}
+func (c *buildContext) Motion() MotionConfig { return c.effectiveScope().Motion }
+
+func (c *buildContext) Locale() string { return c.effectiveScope().Locale }
 
 func (c *buildContext) Face() Face {
 	if c == nil || c.tree == nil {
@@ -116,12 +115,7 @@ func (c *buildContext) App() *App {
 }
 
 func (c *buildContext) ScopeCtx() ScopeCtx {
-	if c == nil || c.tree == nil {
-		return scope.DefaultCtx()
-	}
-	ctx := c.tree.ctx
-	ctx.Face = c.tree.face
-	return ctx
+	return c.effectiveScope()
 }
 
 func (c *buildContext) ScheduleFrame() {
