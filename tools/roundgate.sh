@@ -21,7 +21,7 @@ fi
 block=$(tail -n +"$start" "$file")
 miss=0
 for k in "冗余复盘" "根因" "方案取舍" "完美形态"; do
-  if ! printf '%s\n' "$block" | grep -q "$k"; then
+  if ! grep -q "$k" <<<"$block"; then
     echo "roundgate: 最新轮次记录缺「$k」"
     miss=1
   fi
