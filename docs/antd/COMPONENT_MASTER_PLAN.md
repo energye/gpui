@@ -197,6 +197,94 @@ slider         v2     32/32    15/16     13/21     10      PASS(🟩)    ✓(官
 
 ---
 
+### 7.1 全组件总账（roster · 唯一范围/顺序源）
+
+> 74 行交付项 = 71 个官方组件 + Util/Theme/Locale 三个基座；官方目录 73 个中 `back-top`（deprecated → FloatButton.BackTop）与 `qrcode`（→ qr-code）为别名，已声明、不计行。
+> 「类型」：comp=官方组件；infra=基座 API（无官方组件目录）；alias=官方别名。
+> 「🟩 必备产物」：doc=产品文档、spec=spec.json v2、win=独立真窗 main.go、official=官方读数证据（`testdata/official_dom_*.json` + 0 红/0 unmatched）、unit=单测、declared=别名声明。
+> 机器校验：`python3 tools/plancheck.py`（dockey 收工门内置）；设 `ANTD_COMPONENTS_DIR` 时额外对官方目录做完整性对账。
+
+| 序 | 阶段 | 组件 | 类型 | 真窗目录 | 产品文档 | 🟩 必备产物 | 说明 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R01 | F1 | Icon | comp | icon | icon | doc+spec+win+official |  |
+| R02 | F1 | Typography | comp | typography | typography | doc+spec+win+official |  |
+| R03 | F1 | Divider | comp | divider | divider | doc+spec+win+official |  |
+| R04 | F1 | Tag | comp | tag | tag | doc+spec+win+official |  |
+| R05 | F1 | Badge | comp | badge | badge | doc+spec+win+official |  |
+| R06 | F1 | Avatar | comp | avatar | avatar | doc+spec+win+official |  |
+| R07 | F1 | Card | comp | card | card | doc+spec+win+official |  |
+| R08 | F1 | Empty | comp | empty | empty | doc+spec+win+official |  |
+| R09 | F1 | Result | comp | result | result | doc+spec+win+official |  |
+| R10 | F1 | Statistic | comp | statistic | statistic | doc+spec+win+official |  |
+| R11 | F1 | Descriptions | comp | descriptions | descriptions | doc+spec+win+official |  |
+| R12 | F1 | Timeline | comp | timeline | timeline | doc+spec+win+official |  |
+| R13 | F1 | Image | comp | image | image | doc+spec+win+official | 展示态一窗；预览浮层走 D 类另验 |
+| R14 | F1 | Alert | comp | alert | alert | doc+spec+win+official |  |
+| R15 | F2 | Button | comp | button | button | doc+spec+win+official |  |
+| R16 | F2 | Switch | comp | switch | switch | doc+spec+win+official |  |
+| R17 | F2 | Checkbox | comp | checkbox | checkbox | doc+spec+win+official |  |
+| R18 | F2 | Radio | comp | radio | radio | doc+spec+win+official |  |
+| R19 | F2 | Rate | comp | rate | rate | doc+spec+win+official |  |
+| R20 | F2 | Slider | comp | slider | slider | doc+spec+win+official |  |
+| R21 | F2 | Segmented | comp | segmented | segmented | doc+spec+win+official |  |
+| R22 | F2 | FloatButton | comp | float-button | float-button | doc+spec+win+official | 含 FloatButton.BackTop（官方 back-top 别名） |
+| R23 | F3 | Input | comp | input | input | doc+spec+win+official |  |
+| R24 | F3 | InputNumber | comp | input-number | input-number | doc+spec+win+official |  |
+| R25 | F3 | Select | comp | select | select | doc+spec+win+official |  |
+| R26 | F3 | AutoComplete | comp | auto-complete | auto-complete | doc+spec+win+official |  |
+| R27 | F3 | Mentions | comp | mentions | mentions | doc+spec+win+official |  |
+| R28 | F3 | Cascader | comp | cascader | cascader | doc+spec+win+official |  |
+| R29 | F3 | TreeSelect | comp | tree-select | tree-select | doc+spec+win+official |  |
+| R30 | F3 | DatePicker | comp | date-picker | date-picker | doc+spec+win+official |  |
+| R31 | F3 | TimePicker | comp | time-picker | time-picker | doc+spec+win+official |  |
+| R32 | F3 | ColorPicker | comp | color-picker | color-picker | doc+spec+win+official |  |
+| R33 | F3 | Upload | comp | upload | upload | doc+spec+win+official |  |
+| R34 | F4 | Tooltip | comp | tooltip | tooltip | doc+spec+win+official |  |
+| R35 | F4 | Popover | comp | popover | popover | doc+spec+win+official |  |
+| R36 | F4 | Popconfirm | comp | popconfirm | popconfirm | doc+spec+win+official |  |
+| R37 | F4 | Dropdown | comp | dropdown | dropdown | doc+spec+win+official |  |
+| R38 | F4 | Menu | comp | menu | menu | doc+spec+win+official | 内嵌+弹层同一窗分段 |
+| R39 | F4 | Modal | comp | modal | modal | doc+spec+win+official |  |
+| R40 | F4 | Drawer | comp | drawer | drawer | doc+spec+win+official |  |
+| R41 | F4 | Message | comp | message | message | doc+spec+win+official |  |
+| R42 | F4 | Notification | comp | notification | notification | doc+spec+win+official |  |
+| R43 | F4 | Tour | comp | tour | tour | doc+spec+win+official |  |
+| R44 | F5 | Layout | comp | layout | layout | doc+spec+win+official |  |
+| R45 | F5 | Grid | comp | grid | grid | doc+spec+win+official |  |
+| R46 | F5 | Flex | comp | flex | flex | doc+spec+win+official |  |
+| R47 | F5 | Space | comp | space | space | doc+spec+win+official |  |
+| R48 | F5 | Splitter | comp | splitter | splitter | doc+spec+win+official |  |
+| R49 | F5 | Affix | comp | affix | affix | doc+spec+win+official |  |
+| R50 | F5 | Anchor | comp | anchor | anchor | doc+spec+win+official |  |
+| R51 | F5 | Breadcrumb | comp | breadcrumb | breadcrumb | doc+spec+win+official |  |
+| R52 | F5 | Pagination | comp | pagination | pagination | doc+spec+win+official |  |
+| R53 | F5 | Steps | comp | steps | steps | doc+spec+win+official |  |
+| R54 | F5 | Tabs | comp | tabs | tabs | doc+spec+win+official |  |
+| R55 | F5 | Calendar | comp | calendar | calendar | doc+spec+win+official |  |
+| R56 | F5 | Table | comp | table | table | doc+spec+win+official |  |
+| R57 | F5 | List | comp | list | list | doc+spec+win+official |  |
+| R58 | F5 | Tree | comp | tree | tree | doc+spec+win+official |  |
+| R59 | F5 | Transfer | comp | transfer | transfer | doc+spec+win+official |  |
+| R60 | F5 | Collapse | comp | collapse | collapse | doc+spec+win+official |  |
+| R61 | F5 | Carousel | comp | carousel | carousel | doc+spec+win+official |  |
+| R62 | F5 | Spin | comp | spin | spin | doc+spec+win+official |  |
+| R63 | F5 | Skeleton | comp | skeleton | skeleton | doc+spec+win+official |  |
+| R64 | F5 | Watermark | comp | watermark | watermark | doc+spec+win+official |  |
+| R65 | F5 | Progress | comp | progress | progress | doc+spec+win+official |  |
+| R66 | F5 | Masonry | comp | masonry | masonry | doc+spec+win+official |  |
+| R67 | F5 | Form | comp | form | form | doc+spec+win+official | 联调窗 |
+| R68 | F1 | QRCode | comp | qr-code | qr-code | doc+spec+win+official | 官方 qrcode 目录是别名 |
+| R69 | F5 | BorderBeam | comp | border-beam | border-beam | doc+spec+win+official | 官方组件；引擎 P2 阻塞 |
+| R70 | F6 | Util | infra | - | util | unit |  |
+| R71 | F6 | ConfigProvider | comp | config-provider | config-provider | doc+spec+win+official | WIP：locale 余项 |
+| R72 | F6 | App | comp | app | app | doc+spec+win+official | 官方组件；当前窗目录为空=未建 |
+| R73 | F6 | Theme | infra | theme | - | win+unit | 基座 API；窗+单测 |
+| R74 | F6 | Locale | infra | locale | - | win+unit | 基座 API；窗+单测 |
+| R75 | F6 | back-top | alias | - | - | declared | 官方 v6 deprecated 别名 → FloatButton.BackTop |
+| R76 | F6 | qrcode | alias | - | - | declared | 官方别名 → qr-code |
+
+---
+
 ## 8. 分期与节奏
 
 **模式换代波次(2026-11-21 立项,先行于组件批次)**:
@@ -210,22 +298,13 @@ slider         v2     32/32    15/16     13/21     10      PASS(🟩)    ✓(官
 | **2.7 官方对账工具通用化** | browserbase 从 divider 专用改任意组件通用 + styletruth 落地（node 执行 antd style → CSS 计算值）——**Icon 重认证前置**（2026-11-21 用户裁决） | **☑ 完成 2026-11-22**：bundle_demo/read_demo 通用化（四主题+双 profile）+ spectools styletruth 编排 +卡感知对账顺序无关 + divider 专用版退役 |
 | **3 单组件串行铺开** | 按 F 序逐组件跑七步闭环：一个组件「开发→自测用例→收敛→提交」完成后开下一个；组合场景窗随组件立项 | 每组件 DoD + 独立本地提交 |
 
-组件分期(换代完成后按此继续):
+**组件范围/顺序（唯一范围源）**：§7.1 roster 列出全部 74 行交付项（71 官方组件 + Util/Theme/Locale 基座）与 2 个官方别名；本节不再维护重复组件清单（旧分期表的组件名清单已并入 roster，历史演进见 HISTORY）。
 
-| 阶段 | 内容 | 产出 | 验收 |
-| --- | --- | --- | --- |
-| **0 工具链** | spec schema + `spectools`(validate/matrix/coverage/docsync)+ headless `-spec-auto` 模式 | 可跑骨架 | Divider spec 试跑 |
-| ↳ 产物 A | **spec JSON Schema**:`scripts/spectools/schema.json`(已落,字段/类型/必填/差异声明全部钉死) | schema 冻结 | divider.spec.json 作 schema 测试数据 |
-| ↳ 产物 B | **探针原语清单**:`docs/antd/SPEC_PRIMITIVES.md`(已落:12 类原语,Available/Adapter 17 条/NEW 10 条,阶段 0 施工顺序 6 步) | 原语冻结 | spec 断言只能引用清单内原语 |
-| **1 试点定稿** | **Divider** 全量 spec(最小组件先固化模板)+ **Icon** spec 化(迁移 ICO-01~21) | 模板定稿,两组件 PASS | 门禁绿 + 指纹基线对账(全自动) |
-| **1 已达成(headless)** | 2026-11-20:divider `-spec-auto` headless 全链路通——矩阵 1026 格(342 light 覆盖+684 dark/compact 显式 skip),**1596 断言全过 0 失败**;dark/compact seed 派生进引擎需求清单;golden 播种待真机单窗 | spec.json+specauto.go+TestDividerSpecAuto | TestDividerSpecAuto 绿 |
-| **1.5 声明式重写** | 按 §2.1 W1-W7 重写存量:Divider/Icon/Typography 三组件先行(与 1 试点同批),G1-G8 大件随后;示例层改声明式组合 | 全库单一范式 | 声明式检查清单 + 全量回归绿 |
-| **2 F1 批量** | F1 剩余(Tag/Badge/Avatar/Card/Empty/Result/Statistic/Descriptions/Timeline/Image) | 每组件 spec+窗 | 流水线全绿 |
-| **3 F2 交互** | Button(标杆)/Switch/Checkbox/Radio/Rate/Slider/Segmented/FloatButton(状态机最重) | 同上 | 同上 |
-| **4 F3 输入** | Input/InputNumber/Select/AutoComplete/Mentions/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker | 同上 | 同上 |
-| **5 F4 浮层** | Tooltip/Popover/Popconfirm/Dropdown/Menu/Modal/Drawer/Message/Notification/Tour(挂 G1/G2/G3) | 同上 | 同上 |
-| **6 F5 数据** | Layout/Grid/Flex/Space/.../Table/Tree/Form | 同上 | 同上 |
-| **7 F6 基建** | Util/ConfigProvider/App/Theme/Locale + BorderBeam | 同上 | 同上 |
+**完成队列（单组件串行，机器生成）**：
+1. 先收口所有 `🟡` WIP（当前 ConfigProvider locale 余项）。
+2. 再按 §7.1 roster 顺序取第一个未达标行（`⬜` / `🟨` / `🟩` 缺必备产物），走 DEV_MODE §2.3 七步闭环；完成并本地提交后才取下一行。
+3. `⛔` 行登记后跳过（CAPABILITY_ROADMAP），能力解除后回填原 roster 位置。
+4. 队列由 `python3 tools/plancheck.py` 生成（roster ↔ PROGRESS ↔ 产物），人工不另维护清单；dockey 收工门自动跑。
 
 **每组件标准流**(进入台账执行时按此跑):
 按 [DEV_MODE](COMPONENT_DEV_MODE.md) §2.3 七步闭环执行(①对标卡 → ②用例先行 red →
@@ -245,7 +324,7 @@ slider         v2     32/32    15/16     13/21     10      PASS(🟩)    ✓(官
 
 ## 10. 完成定义(总 DoD)
 
-1. 74 行组件全部有 `spec.json`(v2 三块),spec↔官方完整形态双向对账全绿
+1. §7.1 roster 的 74 行交付项（71 官方组件 + Util/Theme/Locale 基座）全部按「🟩 必备产物」列齐；官方组件 spec↔官方完整形态双向对账全绿；2 个官方别名已声明
 2. 每组件独立真窗 `--audit` failed=0(四象限全绿,DEV_MODE §2.4),且**官方读数对账 0 红/0 unmatched**(styletruth/browserbase)
 3. `spectools coverage` 总账全绿(无未建 spec、无漏官方项、无 spec 冗余项)
 4. 全部基线由指纹自动生成并与官方参考对账(无人工签字;差异以数字报告)

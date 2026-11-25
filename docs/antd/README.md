@@ -7,7 +7,7 @@
 
 | 层 | 唯一真源 | 只回答 |
 | --- | --- | --- |
-| 目标/范围/排期/分期/1:1 定义 | [COMPONENT_MASTER_PLAN.md](./COMPONENT_MASTER_PLAN.md) | 做什么、做到什么算达标、先后 |
+| 目标/范围/排期/分期/1:1 定义 | [COMPONENT_MASTER_PLAN.md](./COMPONENT_MASTER_PLAN.md) | 做哪些组件（§7.1 完整 roster + 顺序）、做到什么算达标、先后 |
 | 干法/流程/门禁/规则/新人续做 | [COMPONENT_DEV_MODE.md](./COMPONENT_DEV_MODE.md) | 怎么开发/验收/回归 |
 | 组件状态（干到哪了） | [PROGRESS.md](./PROGRESS.md) | 每组件一行状态（仅此） |
 | API 实现面台账 | [API_LEDGER.md](./API_LEDGER.md) | 公开 API 逐条记账/三态 |
@@ -33,7 +33,7 @@
 
 | 你要知道 | 只去这里 |
 | --- | --- |
-| 做什么/范围/排期/1:1 定义 | COMPONENT_MASTER_PLAN |
+| 做什么/范围/排期/1:1 定义 | COMPONENT_MASTER_PLAN §7.1 roster + §8 队列 |
 | 怎么开发/验收/门禁/检查单/新人协议 | COMPONENT_DEV_MODE |
 | 某组件做到哪 | PROGRESS（仅一行） |
 | 某组件 API 实现到哪 | API_LEDGER |
@@ -64,7 +64,7 @@
 
 - **历史只进 HISTORY**：轮次记录/修订史**不得**写进规则（DEV_MODE/MASTER_PLAN）或状态（PROGRESS/API_LEDGER）文件。
 - **单一真源**：同一问题只在一处定义，其他文档只链接；新增/移动文档必须同步本页 §1/§3。
-- **机器门**：提交前跑 `tools/dockey.sh`（校验：PROGRESS 无轮次记录、HISTORY 存在、能力/问题不在 PROGRESS、本页已链接 CAP/ISS/HIST/GLOSSARY/ACCEPTANCE）；与 `tools/roundgate.sh` 同为收工门（DEV_MODE §2.3.2）。
+- **机器门**：提交前跑 `tools/dockey.sh`（校验：PROGRESS 无轮次记录、HISTORY 存在、能力/问题不在 PROGRESS、本页已链接 CAP/ISS/HIST/GLOSSARY/ACCEPTANCE、**§7.1 roster ↔ PROGRESS ↔ 产物完整性 `tools/plancheck.py`**）；与 `tools/roundgate.sh` 同为收工门（DEV_MODE §2.3.2）。
 
 ## 7. 组件文档统一结构
 

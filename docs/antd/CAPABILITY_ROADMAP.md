@@ -12,10 +12,10 @@
 
 | 能力 / 主题 | 影响范围 | 状态（含证据） | 验收判据 |
 | --- | --- | --- | --- |
-| 全局 ctx 接线（size / variant / disabled / locale 被组件消费） | ConfigProvider 端到端 + 各输入/展示组件 | 🚧 **Input/picker 触发器族 size·variant·disabled 已接（2026-11-25）**：Input/Select/InputNumber/AutoComplete/Mentions/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker 十控件 + Input 子件 TextArea/Search/Password/OTP（Group 为布局壳 N/A）经共享 `inputScope`（`ui/kit/input_scope.go` 单实现）消费 ctx，`ctx.Size()`/`ScopeCtx().Variant` 已收敛到该单点。剩余：locale 余项（Empty/List/Transfer 已接 `ctx.Locale()`；Pagination showTotal 已本地化（LocaleText）、Select 空态无占位待接）；Button/Switch/Radio(button-style) 尺寸已接 `scopeSize` | 每受影响组件 V9 四主题 + ConfigProvider 组合窗 |
+| 全局 ctx 接线（size / variant / disabled / locale 被组件消费） | ConfigProvider 端到端 + 各输入/展示组件 | 🟡 **Input/picker 触发器族 size·variant·disabled 已接（2026-11-25）**：Input/Select/InputNumber/AutoComplete/Mentions/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker 十控件 + Input 子件 TextArea/Search/Password/OTP（Group 为布局壳 N/A）经共享 `inputScope`（`ui/kit/input_scope.go` 单实现）消费 ctx，`ctx.Size()`/`ScopeCtx().Variant` 已收敛到该单点。剩余：locale 余项（Empty/List/Transfer 已接 `ctx.Locale()`；Pagination showTotal 已本地化（LocaleText）、Select 空态无占位待接）；Button/Switch/Radio(button-style) 尺寸已接 `scopeSize` | 每受影响组件 V9 四主题 + ConfigProvider 组合窗 |
 | 自定义绘制/动效节点进「真窗快照合成」 | BorderBeam 及未来动效/装饰叠加类 | ⛔ 该节点实测：真窗 SnapshotImage 不含其绘制（无条件红填充 colorRatio=0；动效 G-17 Δ=0；Volatile/边界/SetState 均无效） | 隔离环境定位修复 + G-17 可判真动效 |
 | 官方对账工具 domtruth / typegen / seqgen | 全库「与官方一致」的自动化对账 | ⬜ 未建（`scripts/spectools` 无此子命令，grep 空） | 工具落地并接入每轮/大改基线 |
-| 挂账池：wave 动效 / href / RTL / 异步校验 / 拖拽交互 | 多组件功能差异（分散 DIFF） | 🚧 未清（见「当前态」行挂账池） | 逐条 DIFF 清 + 受影响组件重认证 |
+| 挂账池：wave 动效 / href / RTL / 异步校验 / 拖拽交互 | 多组件功能差异（分散 DIFF） | 🟡 未清（见「当前态」行挂账池） | 逐条 DIFF 清 + 受影响组件重认证 |
 | 静态方法宿主 message / modal / notification（G1/G2） | App、ConfigProvider.holderRender | ⬜ 依赖 G1/G2 未建 | 依赖就绪后回补 + 组合窗 |
 
 

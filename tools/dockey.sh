@@ -45,7 +45,8 @@ for f in docs/antd/*.md; do
   if [ $isCore -eq 0 ] && grep -qE '^>.*\*\*实现状态' "$f" 2>/dev/null; then say "组件文档含实现状态行（应归 PROGRESS）：$n.md"; fail=1; fi
 done
 while IFS= read -r line; do
-  case "$line" in *🟩*) ;; *) continue;; esac
+  status=$(printf '%s' "$line" | cut -d'|' -f6)
+  printf '%s' "$status" | grep -q '^[[:space:]]*🟩' || continue
   case "$line" in *无窗*|*"—"*) continue;; esac
   d=$(printf '%s' "$line" | grep -oE 'examples/kit/[a-zA-Z0-9_-]+/' | head -1 || true)
   [ -z "$d" ] && continue
@@ -62,6 +63,13 @@ for s in examples/kit/*/spec.json; do
   if [ ! -f "docs/antd/$d.md" ]; then say "组件缺产品文档：docs/antd/$d.md（非白名单）"; fail=1; fi
   if ! grep -q "examples/kit/$d/" "$P"; then say "组件缺 PROGRESS 行：$d"; fail=1; fi
 done
+
+# 8) 计划完整性（roster ↔ PROGRESS ↔ 产物；待复核队列只报不红）
+if command -v python3 >/dev/null 2>&1; then
+  if ! python3 tools/plancheck.py; then say "plancheck FAIL（roster/PROGRESS/产物不一致）"; fail=1; fi
+else
+  say "python3 缺失，plancheck 无法执行"; fail=1
+fi
 
 if [ "$fail" -ne 0 ]; then say "FAIL — 文档体系不一致（见 README §6）"; exit 1; fi
 say "OK — 文档体系一致（状态/历史/能力/问题 已归位，入口链接齐全）"
