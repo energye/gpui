@@ -3,7 +3,7 @@
 > 声明式范式 **W1-W7** 规范单一归口 = `COMPONENT_DEV_MODE.md §2.1`；本文件所涉描述以彼为准（冲突以 DEV_MODE 为准）。
 
 > 地位：组件库新架构唯一真源。后附实现模型见 [`WIDGET_MODEL.md`](./WIDGET_MODEL.md)。
-> 版本：v2（2026-09-20，flat kit：一组件可多文件同属 package kit，导出名带前缀）｜ 产品依据：antd **v6.5.1**（`components/*/index.zh-CN.md`）｜ 引擎依据：[`ENGINE_FLUTTER_SKIA_ARCH.md`](../ENGINE_FLUTTER_SKIA_ARCH.md)
+> 版本：v2（2026-09-20，flat kit：一组件可多文件同属 package kit，导出名带前缀）｜ 产品依据：antd **v6.5.1**（`components/*/index.zh-CN.md`）｜ 实现依据：Flutter/Skia 源码对齐（见 [WIDGET_MODEL.md](./WIDGET_MODEL.md)）
 >
 > **推翻声明**：`ui/kit` 下现有全部组件实现作废，不作为新架构的依据，也不做迁移参照。
 > 各 `docs/antd/<名>.md` 的 **§1 外观 / §2 功能 / §3 API** 保留为产品真值（照着 antd 官网抄的，长什么样、有哪些参数，以它们为准）；

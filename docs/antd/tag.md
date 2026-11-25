@@ -247,21 +247,7 @@ import { Tag } from 'antd';
 | `value` | 选中值 | `string \| number \| Array \| null` | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Tag** 的验收清单（与 §6.8 打架以 §6.8 为准）：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（Tag/CheckableTag/CheckableTagGroup 三层，§6.3）；P1 必须实现且命名与官网一致。
-2. **视觉态**：filled/solid/outlined × 预设/status/hex 映射（§6.5）；无 antd size 档，高约 22（§6.2 字 12/横边 7）。
-3. **交互**：closable 关闭（preventDefault 可阻止）、Checkable 切换、Group 单/多选（TAG-S 系）。
-4. **受控/非受控**：checked/value 受控优先 + default*（§6.3）。
-5. **无障碍**：Checkable checkbox、close button、文案即名（§6.6）。
-6. **主题**：Token 化（§6.2）；入场退场 P0 瞬时，像素级 P1。
-7. **示例矩阵**：官方非 debug **9** 个：P0 **8**（§6.8 主路径，动画瞬时/拖拽组合示意）+ P1 **1**（style-class）。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/tag
 - 中文文档：https://ant.design/components/tag-cn

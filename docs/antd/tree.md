@@ -357,25 +357,7 @@ import { Tree } from 'antd';
 | `expandAction` | 目录展开逻辑，可选：false \| `click` \| `doubleClick` | string \| boolean | `click` | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Tree** 的验收清单（与 §6.8 打架以 §6.8 为准）：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（treeData/展开/选中/勾选/loadData/showLine/showIcon/draggable/blockNode/directory/searchValue）；P1 必须实现且命名与官网一致。
-2. **视觉态**：行 hover/选中/dir 选中底/showLine 连接线/loading 节点（§6.4 TRE-S1–S11，§6.2 行高 24/缩进 24/内边 4/连接线）。
-3. **展开/选中/勾选/拖拽**：expandedKeys 受控优先 + `defaultExpandAll/Parent/autoExpandParent`；selectedKeys（`multiple`）；checkedKeys 父子联动（`checkStrictly=false`）与半选；`Drop` 重排（`allowDrop` 细粒度 P1）。
-4. **受控/非受控**：expanded/selected/checked 受控优先，未 Controlled 走 default* 或交互写入（§6.10）。
-5. **数据驱动**：treeData（`key/title/children/disabled/selectable`）+ `NotifyTreeDataChanged`。
-6. **无障碍**：tree/treeitem 角色、展开/选中/半选态、键盘（§6.6）。
-7. **RTL**：缩进方向镜像。
-8. **浮层**：无自带浮层；`height` 虚拟滚动容器（P1 像素级）。
-9. **性能**：大数据 `height` 虚拟只挂载可视窗（P1）；`searchValue` 高亮不过滤结构。
-10. **主题**：Token 化（§6.2）；支持 reduced-motion（展开瞬时）。
-11. **示例矩阵**：官方非 debug **12** 个：P0 **8**（§6.8 主路径）+ P1 **4**（见 §6.8 逐例表）。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/tree
 - 中文文档：https://ant.design/components/tree-cn

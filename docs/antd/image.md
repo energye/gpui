@@ -400,26 +400,7 @@ import { Image } from 'antd';
 | `onChange` | 切换预览图的回调 | (current: number, prevCurrent: number) => void | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Image** 的验收清单：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（src/alt/宽高/fallback+onError/placeholder+percent/preview/open+onOpenChange/preview.src/scaleStep+工具栏/actionsRender/Group items-current-onChange）；`imageRender/mask.blur/cover` P1。
-2. **视觉态**：thumb/cover hover/placeholder/预览 mask+工具栏/transform 缩放旋转翻转（§6.4 IMG-S1~S12，§6.5）。
-3. **尺寸态**：不分档；宽高 0 回落 200 占位，真实图 intrinsic。
-4. **受控/非受控**：`open`/`current` 受控 + `onOpenChange`/`onChange`，默认非受控。
-5. **数据驱动**：Group `items[]` 优先于子 Image 收集顺序。
-6. **无障碍**：缩略图 `role=img` + alt、预览 `role=dialog` 焦点捕获、Esc 关（§6.6，动画注明：开合 P0 瞬时）。
-7. **RTL**：工具栏/切换钮镜像；预览图 transform 不变。
-8. **浮层**：全屏 `OverlayPortal`（`getContainer=false` 才挂当前位置）；层级 `zIndexPopupBase+80`；`mask.closable=false` 点 mask 不关。
-9. **性能**：placeholder 不确定动画 Ticker 按需挂载；静止不挂 Ticker。
-10. **主题**：Token 化（§6.2 圆角6/操作色/切换钮40）；支持 reduced-motion。
-11. **示例矩阵**：§6.8 P0 **8** 例（basic/placeholder/fallback/preview-group/preview-group-visible/previewSrc/controlled/toolbarRender）；`imageRender/mask/cover/nested/style-class` 归 P1。
-12. **预览专项**：Esc/遮罩/Close 三路关闭；`movable` 仅超视口可拖（P1 手势）；下载/解码归宿主。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/image
 - 中文文档：https://ant.design/components/image-cn

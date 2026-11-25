@@ -231,22 +231,7 @@ import { Statistic } from 'antd';
 | `type` | 计时类型，倒计时或者正计时 | `countdown` \| `countup` | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Statistic** 的验收清单（与 §6.8 打架以 §6.8 为准）：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（value/title/prefix/suffix/precision/分隔符/formatter/loading/Timer type/format/onChange/onFinish）；P1 必须实现且命名与官网一致。
-2. **视觉态**：标题 description 色+数值 heading 色、loading 换 Skeleton（§6.5）；无 hover/active/disabled/focus 整件态，不套模板。
-3. **度量**：标题 14/数值 24/间距 4（§6.2）。
-4. **Timer**：countdown/countup + Ticker + onFinish 恰一次（STA-S4）。
-5. **无障碍**：group 角色 + 数值可读（§6.6）；展示控件不抢焦点。
-6. **主题**：Token 化（§6.2）；CountUp 像素级 P1，P0 formatter 瞬时终值。
-7. **示例矩阵**：官方非 debug **6** 个：P0 **6** 全收（§6.8 主路径，含动画 formatter 近似）。
-8. **表单专项**：N/A（展示控件，无 rules/dependencies 校验语义）。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/statistic
 - 中文文档：https://ant.design/components/statistic-cn

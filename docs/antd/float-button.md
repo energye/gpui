@@ -268,19 +268,7 @@ import { FloatButton } from 'antd';
 | `visibilityHeight` | 滚动高度达到此参数值才出现 BackTop | number | 400 | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **FloatButton** 的验收清单：
-
-1. **配置面**：`type`/`shape`/`icon`/`content`/`tooltip`（字符串）/`disabled`/`loading`；Group `trigger`/`open`/`placement`/`closeIcon`；BackTop/draggable/badge 按 P1 一次做完。
-2. **几何**：边长 40、circle r=20、square r=8、组间距 16（§6.2，±0.5px）。
-3. **交互**：单击 1 次、禁用吞事件、菜单外点关闭、受控 open（§6.4 FB-S1…S13）。
-4. **无障碍**：单钮/trigger 可聚焦命名，仅图标必须 AriaLabel（§6.6）。
-5. **示例矩阵**：P0 按 §6.8（9 例）、余下 P1 一次做完；与 §4 例数打架以 §6.8 为准。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/float-button
 - 中文文档：https://ant.design/components/float-button-cn

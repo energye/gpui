@@ -162,25 +162,7 @@ import { Empty } from 'antd';
 | `styles` | 用于自定义组件内部各语义化结构的行内 style，支持对象或函数 | Record \| (info: { props })=> Record | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Empty** 的验收清单：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（description/image/children/浅 styles+classNames/image 高覆盖）；`renderEmpty`/函数形态 P1。
-2. **视觉态**：default/simple/自定义图 + 描述显隐 + footer（§6.4 EMP-S1~S7，§6.5 本体无交互态）。
-3. **尺寸态**：图高 default 100 / simple 40 / small 上下文 35（§6.2）。
-4. **受控/非受控**：不适用（纯占位）。
-5. **数据驱动**：不适用；footer children 节点注入。
-6. **无障碍**：装饰内置图不进 Tab、string 图 `role=img`、footer 子 Button 自带名（§6.6）。
-7. **RTL**：纵向居中，无方向语义。
-8. **浮层**：无自带浮层。
-9. **性能**：静态 Canvas 插画，无 Ticker。
-10. **主题**：Token 化（§6.2 描述色/插画 fill/margin 8/footer 16）；无主路径动画。
-11. **示例矩阵**：§6.8 P0 **5** 例（basic/simple/customize/description/style-class浅）；`config-provider` 归 P1。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/empty
 - 中文文档：https://ant.design/components/empty-cn

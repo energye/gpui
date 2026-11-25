@@ -291,25 +291,7 @@ import { Card } from 'antd';
 | `description` | 描述内容 | ReactNode | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Card** 的验收清单：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（title/extra/cover/actions/loading/hoverable/size/type/variant/Meta/Grid）；`tabList` 系 P1。
-2. **视觉态**：头/封面/body/底栏/Meta/Grid/inner/borderless/loading 骨架（§6.4 CRD-S1~S10，§6.5）。
-3. **尺寸态**：middle / small（body 24/12，头高 56/38，§6.2）。
-4. **受控/非受控**：不适用（展示容器；loading/hoverable 为显式开关）。
-5. **数据驱动**：actions[] / Grid 流式 / Meta 三件套。
-6. **无障碍**：头 extra/actions 可激活命名、cover 等价文本、loading 忙态、可点卡片聚焦（§6.6）。
-7. **RTL**：title/extra 左右镜像；Grid 流向镜像。
-8. **浮层**：无自带浮层；cover 图超高由业务裁剪。
-9. **性能**：静态容器，无虚拟列表；loading 骨架 Ticker 按需挂载。
-10. **主题**：Token 化（§6.2 圆角8/body24/头56）；支持 reduced-motion（骨架瞬时）。
-11. **示例矩阵**：§6.8 P0 **8** 例（basic/border-less/simple/flexible/in-column/loading/grid-card/inner）；`tabs/meta页/style-class` 归 P1。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/card
 - 中文文档：https://ant.design/components/card-cn

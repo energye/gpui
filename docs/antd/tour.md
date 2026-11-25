@@ -273,23 +273,7 @@ import { Tour } from 'antd';
 | `prevButtonProps` | 上一步按钮的属性 | `{ children: ReactNode; onClick: Function }` | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Tour** 的验收清单（与 §6.8 打架以 §6.8 为准）：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（open/current/steps/title/description/target/cover/placement/type/mask/gap/arrow/keyboard/indicators/actions）；P1 必须实现且命名与官网一致。
-2. **视觉态**：mask+高亮洞（offset 6/radius 2）+面板（宽 520/z 1001）+footer 指示器与操作区（§6.5）。
-3. **行为**：Next/Prev/Finish/Close/Esc 六规则（TOU-S 系）；受控 current 外部优先。
-4. **受控/非受控**：open/current 受控 + onChange/onClose/onFinish。
-5. **无障碍**：面板 dialog + 可访问名 + 焦点陷阱 + Esc（§6.6）；洞区仅视觉镂空。
-6. **浮层**：Portal/zIndex 1001 + mask；`getPopupContainer/scrollIntoView` P1。
-7. **主题**：Token 化（§6.2）；P0 瞬时，动画像素级 P1。
-8. **示例矩阵**：官方非 debug **8** 个：P0 **8** 全收（§6.8 主路径，style-class 浅 styles）。
-9. **表单专项**：N/A（引导控件，无 rules/dependencies 校验语义）。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/tour
 - 中文文档：https://ant.design/components/tour-cn

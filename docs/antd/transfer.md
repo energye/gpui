@@ -342,25 +342,7 @@ import { Transfer } from 'antd';
 | `onItemSelectAll` | 勾选一组条目 | (keys: string\[] \| number\[], selected: boolean) | — | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Transfer** 的验收清单：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段；P1 必须实现且命名预留。
-2. **视觉态**：default / hover / active / focus / disabled / loading。
-3. **尺寸态**：small / medium / large（适用者）。
-4. **受控/非受控**：value+onChange 与 defaultValue。
-5. **数据驱动**：options / items / columns / treeData / fileList 等。
-6. **无障碍**：焦点、角色、键盘、读屏。
-7. **RTL**：placement / orientation 镜像。
-8. **浮层**：z-index、挂载容器、遮挡、滚动。
-9. **性能**：虚拟列表、防抖、减少重绘。
-10. **主题**：Token 化；支持 reduced-motion。
-11. **示例矩阵**：§6.8 P0 主路径 8 例（基本用法、单向样式、带搜索框、高级用法、自定义渲染行数据、自定义操作按钮、分页、表格穿梭框）；余下（树穿梭框、自定义状态完整页、语义结构）P1，Notes 显式列出。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/transfer
 - 中文文档：https://ant.design/components/transfer-cn

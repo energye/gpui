@@ -6,7 +6,7 @@
 > 1. `ui/application`：标准应用层（应用、窗口、生命周期、窗口控制）；
 > 2. `ui/kit`：组件使用层（Widget、BuildContext、Stateless/Stateful、Element 树、组件构造器、`kit.NewApp` 糖）。
 >
-> 对标：**Flutter**（`runApp` / `WidgetsApp` / `StatelessWidget` / `StatefulWidget` / `State` / `Element` / `BuildContext` / `Theme` / `WindowOptions`）。窗口常用/高级功能对标 Flutter 桌面生态的 `window_manager` 常用面 + 本仓 `docs/ENGINE_WINDOW_API.md` 的平台能力真源。
+> 对标：**Flutter**（`runApp` / `WidgetsApp` / `StatelessWidget` / `StatefulWidget` / `State` / `Element` / `BuildContext` / `Theme` / `WindowOptions`）。窗口常用/高级功能对标 Flutter 桌面生态的 `window_manager` 常用面，平台能力以真窗实测与 `ui/application` 代码为准。
 >
 > 范围：**只覆盖 UI kit 组件库及其示例（`examples/kit/*`）**。engine / render / video 示例不在本模型内，不改。
 >

@@ -336,19 +336,7 @@ import { HomeOutlined } from '@ant-design/icons';
 | `scriptUrl` | [iconfont.cn](https://iconfont.cn/) 项目在线生成的 js 地址，`@ant-design/icons@4.1.0` 之后支持 `string[]` 类型 | string \| string\[] | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Icon** 的验收清单：
-
-1. **配置面**：`name` 注册解析、`size`、`color`、`rotate`、`spin`、双色（实例+全局）、`component→SetPainter`、离线 iconfont 多源（§6.3）。
-2. **几何**：默认边长 16，`SetSize` 后布局 `size×size`（±0.5px）；`hit==layout==paint`。
-3. **动效**：spin 走 Host Tick，reduced-motion 下停转；禁止自建帧循环。
-4. **无障碍**：默认装饰（aria-hidden 等价）；`SetAriaLabel` 转有意义 img。
-5. **示例矩阵**：P0 按 §6.8（5 例全收）、无 P1 示例；与 §4 例数打架以 §6.8 为准。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/icon
 - 中文文档：https://ant.design/components/icon-cn

@@ -1300,3 +1300,110 @@
 - **未做（如实标注）**：Select 空态占位、sizeChip「条/页」、Pagination 其余 web 专属文案；见 CAPABILITY P0①。
 - **门禁（全绿）**：`pagination` 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`pagination_locale_test.go` 绿。
 - **提交**：[组件] 待提交。
+
+## 8. 文档收敛迁移归档（2026-11-25）
+
+> 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。
+
+#### Button RENDER-002 跨线问题原文（2026-09-15，已闭环）
+
+**跨线问题 RENDER-002（渲染 + 呈现线，E2 已闭环、E1 已撤销）：button 真窗 18% 的引擎侧。**
+现象：4 颗转圈按钮各要 60fps 时，窗口 CPU 下不来（27%→热区拆分后仍 18%）。
+位置与归属：E1 层树全量重建（`ui/rendering/layer_build.go`，渲染线，2026-09-15 证伪撤销：全量重建是对齐 Flutter 的认账现状，同 B1；稀疏包修法丢静按钮已退回作废）、
+E2 一帧多遍整树 walk（已修 2026-09-15：一次建包顺手出边界数/深度/操作数/字命中，`Consume` 原位不动；120 节点只脏 1 叶老序列 `Children` 603 次 → 新序列 361 次，数诚实 + 包相等单测锁死）、
+E3 快照队列竞态（`ui/embedder/pipeline_app.go`，呈现线，影响小）、
+E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已修 2026-09-15，见 `antd/icon.md` §6.13）。
+待办与验证：E2 已修（2026-09-15：一次建包顺手出边界数/深度/操作数/字命中，`Consume` 原位不动；120 节点只脏 1 叶老序列 `Children` 603 次 → 新序列 361 次，数诚实 + 包相等单测锁死）；E1 已撤销（全量重建是对齐 Flutter 的认账现状，同 B1；`TestEVerify_E1` 作废待删）；剩 CPU 走使用层（示例三刀）；
+验证测试 `TestEVerify_E2/E3/E5` 通过 = 问题存在（E2 老证据 `TestEVerify_E2_OldEvidence` 只调老代码仍通过），新修由 `TestE2Merged_*` 锁死。
+明细见各域真源：`ENGINE_UI_RENDER_BASE` §22.2/§24（E1/E2）、
+`ENGINE_FRAME_PRESENT_STANDARD` §1.2 P5/§9（E3）、`antd/icon.md` §6.13（E5）。
+当前线处理：按钮侧已做转圈热区拆分（小节点只脏小层）+ 闲钮自动摘除；
+真窗用法层浪费（挪动全树摸一遍、滚动条每次拆装）待示例侧优化，不在本条。
+
+#### Icon（F1）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 重认证（2026-11-22）**：spec v2 三块（api 18 行=官方 11 镜像+7 文档扩展，C10 三态；27 用例 8 分区；DIFF-001..006）+ 窗翻新 doc.Page 五件套（5 官方 demo 卡+842 目录卡+API 表 13 行）+ fixtures 单源 20+842 + 组件修复（ClassName/RegistryName 空壳删 C9/C11、IconfontOptions.Sources 作用域消费、SetTwoToneColorGlobal 空串清空 bug、ICO-14 测试 V9）+ 旧机器退役（-auto-only/golden PNG/snapshot/specauto v1）+ 性能四阈值达标（mount 862 实例 27.6ms/批量 100 0.42ms/组件失效 0.067ms/稳态 0 帧）；详见轮次记录 | 五段齐+官方848全量1:1（icons-svg4.6.0 o447/f251/t150）+单测7文件逐文件绿+真窗可滚目录149行全tour+4探针+Golden结构零差异+resize回1200x800+retained/damage0.0003+8s自检两后端绿（native fps60/p95-18，go fps59.7/p95-17.8）+双色悬停选中走绿+卡片绿底绿边+列表跟窗（list_follows_window）+图标标题14px；**P6 白名单重设计 2026-11-18**：`examples/kit/icon` 改为无壳白名单页，官方 5 demo + 848 全量普通滚动目录，移除旧虚拟列表/tour/hover-select门禁；native/GL Golden 960000px 0.0000%；组件 1:1 行为补齐另行进行；**Spin 修在组件层**：`kit.Icon` state 自注册 ticker，Tick 只同步 transform+paint，auto-only 冻结 Spin 保 Golden；**滚动卡顿**：`RenderFlex` 增加 viewport clip culling，离屏卡片不进 paint walk；**滚动条**：`RenderViewport` 增加可见 overlay scrollbar；CPU profile 显示主要成本仍在 GPU present/纹理合成，不在示例业务逻辑；**滚动消失修复验证 2026-11-18**：XTEST 真窗驱动 native/GL 双后端轻滚+快滚 fling+拖拽+往返 100+ 帧内容零丢失（裁剪用绝对内容原点，`ui/rendering/flex.go` cullChild / `layer_build.go` outsideLayerClip）；**Golden 重播种**：三处前进式差异（rotate=180、双色官方调色板 #1677ff/#e6f4ff、32 个 1024-viewBox 尺寸）入库；**2026-11-19 三问题收口**：① 单 spin 图标 CPU 50%→19.6% 单核（dirtyMemo 哈希表→边界脏标记 O(1)、ConsumeNeedsPaint 接口化、AddChild 补 paint 冒泡），② 用户截图 1 渲染重叠根因=页面卡目录重复 331 张（catalogGroups covered 键口径错误，rest 组重复编入命名分组图标）已去重，③ 用户截图 2 高亮成对不消失根因=重复卡实例互相干扰 + 滚轮替换 hoverPath 后 Leave 合成不跑（routePointer Leave-diff 扩到全部命中重算事件）+ hitLocal 坐标空间洞修复；目录卡改 `kit.IconCard` 五态交互；第三次重播种 native `1335ae45…` / GL `5a08cd83…` 双后端 0.0000%；**2026-11-20 滚动残影收口（用户截图 3）**：根因=呈现损伤发射对「窗口↔合成面实际差异」有洞（整窗背景 blit/滚出视口回原位层 `cur==lastBlit` 零发射，settle 帧 present union 缺顶部段），合成面本身每帧画对；修复=P6 gate 活跃分支改损伤片重刷（先铺窗口底色再画相交层 + union 片整体报备，Flutter partial-repaint 契约，见 ENGINE_PHASE_P6_DAMAGE_COMPOSITE.md 修订表）；滚轮往返/混合/拖拽惯性三模式 XGetImage 对基准 134/132px=纯 spin 相位残影 0，双后端 golden 0.0000%，ui/scene 33 文件+ui/embedder 14 文件全绿（顺带修存量红 textured_rerecord_by_test）；**2026-11-20 重写后三问题收口**：①IconCard 摆位回归修复（glyph 居中+label 测宽居中，官方 slot 对齐）；②resize 黑闪两层修复——层1 kit 窗 handleResize 不再 SetCtx 整树重建（帧间隔 p90 662→181ms、帧数×7）；层2 平台 sync 时序：_NET_WM_SYNC_REQUEST 计数器推进从 submit 挂到 PresentCompleteNotify（帧真上屏才解拉伸，FIFO 计数防竞态，x11_linux.go），黑闪机制消除；批提交优化尝试经二分确证引入滚动字形残缺已回退（发现归渲染线）；③hover 文字变粗修复（新增 render.FlushGPUWithViewOffscreen，栅格缓存槽重录恒清透明，4 周期墨量零差）；金图第四次重播种 native 0d87fdcc / GL 443c0bc1 双 0.0000%；**2026-11-20 复检三修复全收口**：①拖拽后高亮残留=pressed 位残留（Up/Cancel 只发当前 hit path，press-drag 后原卡收不到 Up）——InputRouter 按指针 id 记录 Down 命中链、Up/Cancel 对离链成员补发（Flutter GestureBinding 语义，embedder 层全窗口受益）；②Wayland 滚轮步长 4.8× 短=wl_pointer v1 无 frame/axis_discrete（连续值 ±10 直通）——axis/discrete 按 frame 聚合，整数格×WheelStepPx 48px 与 X11 对齐、触摸板连续直通；③收口②后滚轮全失效回归=server 子资源版本跟随 seat 资源（seat 只绑 v2→pointer 实际 v2 无 frame）——seat 绑定 2→7 三子资源 listener 表精确匹配，frameCapable 改用 seat 实际版本、<5 回退直发；真窗验收 GNOME Wayland 探针：axis 65→frame 65→push 整数格 65（+30/−35）→kit dispatch 65 逐格 1:1，内容确认滚动；探针修完即删；wayland_wheel_test.go 七用例+embedder 三用例全绿（详见 antd/icon.md 修订表）
+
+#### Typography（F1）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 回归补齐（2026-11-21，DEV_MODE Step 8/§9 双车道）**：spec v2 三块（六源镜像 api75 全行/semanticDom 4 官方名/65 选择器 verbatim/2 token+1.2em·0.5em 默认/官方 tests 映射 64 + 对标卡 + 用例块 12 分区 33 用例——说明/基本/标题组件/文本与超链接组件/可编辑/可复制/省略号/受控省略展开收起/省略中间/后缀/表格/功能 API 表，apiRows=75 逐名机器执法）+ 窗翻新 doc.Page 五件套（说明卡+官方 10 demo 卡+API 全表 75 行真表格）+ 57 实例 fixtures 单源（typographyFixtures，锚=窗/spec/facts 三方同源，漂移守卫单测）+ facts 面（fact:typography#N.font_size/weight/color/decoration/mark_bg/chip/ellipsis_rows/suffix…）+ 双车道绿：-spec-auto 33 用例 0 失败（5 real-window 显式 skip→修复后真窗 33/33 全绿 0 skip）+ --audit 真窗 pass=true（一轮一窗标准关闭）+ validate/coverage 六源对账 PASS（official 42 主名全映射、demo 10/10、token 2/2）+ 性能四阈值实测（mount 57 实例页 11.16ms / 批量 100 实例 3.24ms / 稳态 0 帧 / retained 滚动不重画）+ **字重真源洞修复**：ResolvedTypography Bold→Weight，Title/Strong→600（antd fontWeightStrong=alias.ts:109，mixins getTitleStyle 真源；原 Bold 字段零消费者，接口全量切换制一次切换；applyResolved 无条件双向往返防卡粗）+ 单测 17 绿（新增 TYP-W 字重双向断言）+ 旧制 PNG/金图/loadImage/textPixels/-auto-only 机器全拆（禁图纪律补齐）；**执行器洞修复（uitest）**：真窗锚矩形页面坐标→视口坐标换算（EvalContext+resolvePoint 统一减 ScrollY，布局树 Offset 不含滚动平移而 Snapshot/指针注入是视口系——滚动后 inkBand/colorRatio/点击注入错位；divider 双车道回归绿无影响）；**存量记账**：render/text 顺序敏感性能比测试 2 例（TestCaretBuild_NoQuadratic/TestKeystrokeRatio_M5，全包跑擦线红/单跑稳绿，HEAD 同红该包零改动，与已记 2 例同类归测试卫生线另轮）；缺口清单见 spec differences DIFF-001..010（操作符 chrome/italic 渲染面=渲染线 AxisItalic 工单/内嵌混排 RichLabel/blockquote·pre·ul 不入窗/标题 margin 链/ellipsis tooltip/copyable 定制面）
+
+#### Divider（F1）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 试点重认证（2026-11-21，DEV_MODE Step 8）**：spec v2 三块（六源镜像 api12/语义官方名 root·rail·content/29 选择器全量/5 token/14 官方用例映射 + 对标卡 + 用例块 11 分区 27 用例）+ 窗翻新五件 + fixtures 单源表 33 实例 + 漂移守卫 + 单文件收敛。**双车道终态（2026-11-21 深夜）**：headless 27 用例 24 过+3 显式真窗跳过（pass=true）；**真窗 27 用例 failed=0 全绿**（K1 快照通道修复后回绿：骑线 inkBand 垂直居中实证/滚轮往返位移 9.853 实证/API 表滚动可达；此前 1 诚实红系 K1 阻塞）。本轮引擎修复同步落地：文本行盒语义 CSS/Flutter 对齐（墨迹骑线居中）+ 字重链装族（500→Noto Medium 真切/600+→真切 Bold）。机器面：uitest 通用入口 + kit.Window 注入面 + ScrollToRect + inkBand 新原语 + colorDelta 上限语义修正。G-03/04/05/06/09 展示组件不适用已按 SKIP 纪律记档；**遗留：数值指纹基线自动生成（Step 8.5 工单，标绿前置）、dark/compact seed 派生（独立轮）、apiRows 机器断言**
+
+#### Button（标杆）（F2）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-22）**：Color 三主色+legacy dangerous 别名/Variant 六态（solid/outlined/dashed/filled/text/link）消费矩阵 verbatim/Size 三档/Block/Ghost 语义（primary ghost=bg 透明+primary 字/边，solid 组合转 outlined 式呈现）+ButtonInstance 五态实例模式（状态解析油漆零重建）+loading spin 阻断+autoInsertSpace 两 CJK 插空格；theme +PaddingContentHorizontal/VerticalSM/HorizontalLG/ColorTextLightSolid 四 token；preset 20 色 buttonPresetFace（GeneratePalette 同源，pal[1..10→0,1,2,3,4,5,6,4,5,6] 官方映射）；性能 mount 2.77ms/批量 2.55ms/单实例 0.002ms；挂账 href/Group legacy/loading delay/htmlType/prefixCls（DIFF-006）/wave+linear-gradient（DIFF-007）/component-token(F6)/style-class(C11)/RTL；详见轮次记录
+
+#### Switch（F2）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-22）**：Checked/DefaultChecked 三态受控（checked|value、defaultChecked|defaultValue 官方 5.12 别名合并消费）+CheckedChildren/UncheckedChildren 文本等价+disabled/loading mergedDisabled+Size medium/small（legacy default 同 medium）；几何官方 prepareComponentToken verbatim（trackHeight=fontSize×lineHeight=22/SM=controlHeight/2=16、handle 18/12、minWidth 44/28、innerMin/Max 9/24 与 6/18、padding=2 固定）；SwitchInstance 实例模式（轨道四态底 quaternary/tertiary/primary/primaryHover、把手白圆+handleShadow、按压 -30% 拉伸、文字行盒=trackHeight 活移零重建）；loading 把手 spinner 静态油漆（medium 根字号 14/small fontSizeIcon×0.75=9 DOM 读数实证，spin 旋转挂账 DIFF-003）；性能 mount 2.00ms/warm 1.48ms/批量 100 2.99ms/单实例失效 0.0007ms+稳态 G-12 30 帧 Δ=0；挂账 DIFF-001..008（wave/children 图标组合/spin 旋转/autoFocus/classNames 剩余面/RTL/按压 inner 微移/键盘切换）；详见轮次记录
+
+#### Checkbox（F2）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-22）**：Checkbox/Checkbox.Group；checked/defaultChecked 三态+indeterminate 半选方块（fontSizeLG/2）+disabled（containerDisabled 底/textDisabled 文案）+Group 值列表 toggleOption（受控 Value 不落库只回调——官方 effect 语义）；几何官方 genCheckboxStyle verbatim（box=controlInteractiveSize=controlHeight/2=16、radius=borderRadiusSM=4、勾笔 lineWidthBold 白、文案两侧 paddingXS=8、组列距 marginXS=8；compact 阶梯 14/7/4/4 实测）；CheckboxInstance 实例模式（盒底/边框/勾笔折线/半选方块/文案色读活态零重建）；全选卡 master indeterminate↔checked 联动（宿主状态+Rebuild，分隔线基础 DecoratedBox 等价）；性能 mount 3.47ms/warm 3.47ms/批量 100 2.47ms/单实例失效 0.0000ms+稳态 G-12 30 帧 Δ=0；挂账 DIFF-001..010；详见轮次记录
+
+#### Radio（F2）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-22）**：Radio/Radio.Group/Radio.Button；单选恒真回调（已选中重复点击不回调）+Group selectOption 单值换选（受控 Value 不落库）+buttonStyle outline/solid 消费+size 三档按钮面（40/32/24+radiusLG/Radius/RadiusSM=8/6/4 官方 DOM 读数）；几何官方 prepareComponentToken verbatim（radioSize=fontSizeLG=16、dotSize=radioSize-(4+lineWidth)×2=6 非 wireframe、wrapperMarginInlineEnd=marginXS=8、buttonPaddingInline=padding-lineWidth=15/small=paddingXS-lineWidth=7）；theme +ControlItemBgActiveDisabled token（alias.ts:99=colorFill）；rendering +FillRRectRadii/StrokeRRectRadii per-corner 门面（组内位次圆角：首圆左/尾圆右/中方角——相邻 -1px 边框折叠挂账 DIFF-010）；性能 mount 4.31ms/warm 5.55ms/批量 100 1.67ms/单实例失效 0.0000ms+稳态 30 帧 Δ=0；挂账 DIFF-001..014；详见轮次记录
+
+#### Slider（F2）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-23）**：单轨横向基础面（min/max/step 吸附/dots/disabled）；几何官方 prepareComponentToken verbatim（handleSize=controlHeightLG/4=10/hover=controlHeightSM/2=12、railSize=4/dotSize=8/rootH=12 Fixed、handleLineWidth=lineWidth+1=2/hover+1.5、railBg=colorFillTertiary/trackBg=colorPrimaryBorder、disabled handle=FastColor onBackground 实色化）；SliderInstance 实例模式（rail/track/handle/dots 全 paint 面读活态零重建）+OnTapAt 点击跳转/OnDragMove 拖动吸附/OnDragEnd 收尾三通道（三通道走 behavior 命中点+press-drag 通道）；**引擎增量**：behavior +OnDragMove/OnDragEnd + uitest drag op（DragRef/injectDrag 8 步插值）+ spectools op.drag；性能 mount 0.61ms/warm 1.45ms/首帧 warm 3.32ms/批量100 1.87ms/单实例失效 0.016ms+稳态 0 帧；挂账 DIFF-001..008（tooltip F4/range/vertical/marks/reverse 系/键盘/classNames 剩余面）；详见轮次记录
+
+#### Segmented（F2）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-23）**：声明式 Widget（Segmented/CreateState/Build）+实例单 paint 面（track 底/选中 thumb/item 文字/图标读活态零重建）；几何官方 genSegmentedStyle verbatim（trackPadding=lineWidthBold=2、labelHeight=controlHeight-2×2=28/20/36、padH=controlPaddingHorizontal-lineWidth=11/7、trackRadius 6/4/8、itemRadius 4/2/6、iconGap=marginSM/2=6、round 9999）；OnTapAt 命中点→反查点击项→切换（再点已选不反选、disabled 忽略、受控只回调）；theme +ColorTextLabel token（=colorTextSecondary，官方 alias.ts:69）；options/value/defaultValue/onChange/disabled/size/block/orientation/vertical/shape/name/styles 全消费；性能 mount 3.88ms/批量100 5.32ms/单实例失效重绘≈0；挂账 DIFF-001..005（tooltip F4/thumb 滑动动效/classNames C11/name radio/custom Node label）；详见轮次记录
+
+#### FloatButton（F2）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-23）**：声明式 Widget（FloatButton/FloatButtonGroup/FloatButtonBackTop）；实例单 paint 面（圆/方底+icon+content+badge 读活态零重建）；几何官方 mergeToken verbatim（floatButtonSize=controlHeightLG=40、iconSize=fontSizeIcon×1.5=18、inset=marginLG/marginXXL=24/48、circle=size/2、square=borderRadius=6、contentFont=fontSizeSM=12）；type default/primary×shape circle/square×badge count/dot×disabled 全消费；Group 普通组+菜单模式（click/hover 展开、placement 决定方向、受控 open 只回调）；BackTop 回顶（duration/visibilityHeight 消费，Window +ScrollToTop）；性能 mount 5.26ms/批量100 3.06ms/单实例失效重绘≈0；挂账 DIFF-001..007（tooltip F4/draggable 第三方/classNames C11/href/htmlType/BackTop target/菜单动效）；详见轮次记录
+
+#### Input（F3）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-23）**：声明式 Widget（Input/InputTextArea/InputSearch/InputPassword/InputOTP/InputGroup）；外壳 paint 面画边框/底/焦点环 + 内嵌 textinput.Box 编辑内核（焦点走窗口 FocusManager 注册）+ 前后缀/清除/计数叠放；几何官方 initComponentToken verbatim（paddingBlock=round((controlHeight-fontSize×lineHeight)/2)-lineWidth=4、paddingInline=paddingSM-lineWidth=11、radius 6/4/8、focusRing=controlOutlineWidth 2px 外扩）；size/variant(outlined/filled/borderless/underlined)/status(error/warning)/disabled/allowClear/prefix/suffix/showCount/count 全消费；theme +ControlOutline/ColorErrorOutline/ColorWarningOutline 三 token；性能 mount 10.04ms/批量100 4.52ms；挂账 DIFF-002..007（Form.Item 联动已由 Form v2 builder 绑定消解；addon deprecated/bordered deprecated/clear 图标精确命中/classNames C11/web 专属/OTP formatter）；详见轮次记录
+
+#### InputNumber（F3）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-23）**：声明式 Widget（InputNumber）；外壳 paint 面 + 内嵌编辑内核 + 右侧上下步进器（点击 stepBy 钳制 [min,max]+precision）；几何官方 prepareComponentToken verbatim（controlWidth=90、handleWidth=controlHeightSM-lineWidth×2=22、handleFontSize=fontSize/2=7、handleBg=colorBgContainer、handleHoverColor=colorPrimary、handleBorderColor=colorBorder、handleActiveBg=colorFillAlter）；step/min/max/precision/controls/readOnly/status/variant/size/prefix/suffix/decimalSeparator 全消费；**工具修**：prepareComponentTokenKeys 读 token.ts（input-number/button token 定义在独立 token.ts，旧版只读 style/index.ts 误抓 CSS 属性）；性能 mount 3.06ms/批量100 8.13ms；挂账 DIFF-002..008（Form.Item 联动已由 Form v2 builder 绑定消解；addon/classNames C11/changeOnBlur/键盘滚轮/formatter 函数/stringMode/spinner）；详见轮次记录
+
+#### Select（F3）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-23）**：声明式 Widget（Select）；触发框 paint 面（底/边框/tag/箭头/清除/前缀）+ 下拉列表叠层（选项行/选中态/搜索过滤，组件内 AbsoluteBox 叠层）；几何官方 prepareComponentToken verbatim（optionHeight=controlHeight=32、optionFontSize=fontSize=14、optionSelectedBg=controlItemBgActive、multipleItemHeight=min(controlHeight-2×paddingXXS,controlHeight-2×lineWidth)=24、showArrowPad=ceil(fontSize×1.25)=18）；mode(single/multiple/tags)/value/defaultValue/options/size/variant/status/disabled/allowClear/showSearch/maxCount/maxTagCount/prefix 全消费；theme +ControlItemBgHover/ControlItemBgActive 两 token；性能 mount 12.42ms/批量100 4.79ms；挂账 DIFF-001..007（浮层 flip F4/虚拟滚动/classNames C11/自定义图标/web 专属/onClear/键盘导航）；详见轮次记录
+
+#### TreeSelect（F3）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-24）**：声明式 Widget（TreeSelect）；触发框 paint 面（复用 Input 几何）+ 树下拉叠层（复用 Tree 展平/缩进/展开/勾选父子联动）；几何复用 Tree initComponentToken（titleHeight=controlHeightSM=24、indentSize=24、nodeSelectedBg=controlItemBgActive）+ listHeight=256；treeData/value/defaultValue/placeholder/size/variant/status/disabled/allowClear/multiple/treeCheckable/treeCheckStrictly/treeDefaultExpandAll/treeDefaultExpandedKeys/treeExpandedKeys/showCheckedStrategy/prefix/width/onChange/onOpenChange 全消费；showCheckedStrategy（SHOW_PARENT/SHOW_CHILD/SHOW_ALL）聚合触发框标签；性能 mount 0.12ms；挂账 DIFF-001..004（异步/搜索/虚拟/classNames/自定义渲染/动效）；详见轮次记录
+
+#### Tooltip（F4）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-24）**：声明式 Widget（Tooltip）；触发内容 + 气泡叠层（placement 偏移）；几何官方 prepareComponentToken verbatim（maxWidth=250、radius=6、padH=paddingXS=8、padV=paddingXXS=4、fontSize=14、bg=colorBgSpotlight）；title/placement/arrow/color/open/trigger/mouseEnterDelay/mouseLeaveDelay/onOpenChange 全消费；**K4 接线**：Window +SetOverlayCount/OverlayCounts（窗口级浮层计数），run.go 采集注入 ctx.Overlays，Tooltip Build 注册 popup 计数；**ingest embed 展开修复**：`<embed src="./shared/...">` 共享表就地展开（tooltip/popover/popconfirm/skeleton 受益），skeleton spec 补 classNames/styles 两共享行；性能 mount 2.16ms；挂账 DIFF-001..004（12向定位/overflow F4/web 专属/classNames/动效locale）；详见轮次记录
+
+#### Layout（F5）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-24）**：声明式布局骨架 Layout/Header/Sider/Content/Footer；几何官方 prepareComponentToken verbatim（headerHeight=controlHeight*2=64、headerBg/siderBg=#001529、footerBg=bodyBg=colorBgLayout、triggerHeight=controlHeightLG+marginXXS*2、paddingInline=controlHeightLG*1.25=50、siderWidth=200/collapsedWidth=80）；Layout 纵向列（hasSider 横排）；Header 深色高 64；Sider 深色/浅色可折叠 + trigger 条（SiderInstance BuildSider 交互收起/reverseArrow/onCollapse）；hasSider/collapsed/collapsedWidth/collapsible/defaultCollapsed/reverseArrow/theme/width/onCollapse 全消费；性能 mount 0.12ms；挂账 DIFF-001..003（响应式 breakpoint/classNames/自定义 trigger）；详见轮次记录
+
+#### Steps（F5）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-24）**：声明式 Steps；水平/垂直步骤条 + 图标圆（finish 勾/process 序号/wait 灰/error ×）+ 连接线 + dot 类型圆点 + 标题/副标题/描述/详情 + percent 进度条；几何官方 prepareComponentToken verbatim（iconSize=controlHeight=32/iconSizeSM=fontSizeHeading3=24/dotSize=8/dotCurrentSize=10/titleLineHeight=32、waitIconBg=colorFillContent、finishIconBg=controlItemBgActive、finishBorder=colorPrimary）；current/status/initial/percent/orientation/type(default/dot)/size/titlePlacement/responsive/items(title/subTitle/description/content/icon/disabled/status)/onChange 全消费；点击项切步；性能 mount 0.01ms；挂账 DIFF-001..003（inline/navigation/panel 类型/maxCount 聚合/classNames）；详见轮次记录
+
+#### Calendar（F5）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-24）**：声明式 Calendar；头部年/月 Select + 月/年 Segmented 切换 + 日面板 6×7 网格 / 年面板 12 月格（复用 G4 日期引擎 MonthDateEngineMatrix/WeekNumber）；value/defaultValue 受控 + mode/fullscreen/showWeek/disabledDate/validRange/cellRender/fullCellRender/headerRender/onChange/onSelect/onPanelChange 全消费；几何官方 prepareComponentToken verbatim（yearControlWidth=80/monthControlWidth=70/miniContentHeight=256/dateValueHeight=controlHeightSM/weekHeight=0.75×controlHeightSM/dateContentHeight=(fontHeightSM+marginXS)×3+lineWidth×2）；G 系列 17 条全量覆盖（G-06/G-16/G-17 如实标 N/A，见 notes.skip）；性能 mount 1.40ms/批量100 106.9ms（1.07ms·实例，无降级）；挂账 DIFF-001..007（C11 语义样式/deprecated render 别名/locale 完整文案·周起始/头部 Select·Radio 近似/农历业务注入/component-token·style-class/键盘导航 G-06）；详见轮次记录
+
+#### Tree（F5）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-24）**：声明式 Widget（Tree）；展平可见行 + 缩进缩排 + switcher 展开 + checkbox 勾选（父子联动，checkStrictly 关）+ 节点选中；几何官方 initComponentToken verbatim（titleHeight/switcherSize/indentSize=controlHeightSM=24、node-content paddingInline=paddingXS=8、radius=borderRadius=6、行间距 paddingXS/2=4、switcher/checkbox 间距=(24-16)/2=4）；treeData/checkable/checkStrictly/selectable/multiple/defaultExpandAll/defaultExpandParent/default*/controlled expanded/selected/checked/blockNode/showLine/showIcon/autoExpandParent/disabled/onSelect/onCheck/onExpand 全消费；性能 mount 0.09ms；挂账 DIFF-001..004（拖拽/虚拟滚动/异步 loadData/classNames/动效）；详见轮次记录
+
+#### Form（联调）（F5）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-24）**：声明式 Form/Form.Item/Form.List/Form.ErrorList；数据域+校验状态机（规则集 required/type/len/min/max/pattern/enum/whitespace/同步 validator + warningOnly/validateFirst）；builder(FieldState) 显式字段绑定（value/status/size/variant/disabled 直喂 Input 家族）；布局 horizontal/vertical/inline + labelCol/wrapperCol + requiredMark 三态 + 错误三段式；度量官方 prepareComponentToken verbatim（label 高=controlHeight、项距 marginLG=24、冒号 2/8、错误距 4/字号 12）；dependencies 重验 + Form.List add/remove/move + 嵌套 name；性能 mount 9ms/批量100 17ms；挂账 DIFF-001..012（clone-child/异步校验/Provider/fields 受控/scrollToFirstError/feedback 图标/shouldUpdate 钩子/debounce/classNames/ConfigProvider/component-tooltip/List 拖拽）；详见轮次记录
+
+#### QRCode（F1）PROGRESS 备注原文（迁移 2026-11-25）
+
+**v2 新组件（2026-11-23）**：声明式 Widget 重写（qrcodeState Build+CreateState，实例仅产 base paint 面，cover 层 Stack 组合，statusRender 返回 Widget）；value/size/color/bgColor/bordered/errorLevel/boostLevel/marginSize/icon/status/statusRender/type/styles 全消费；几何官方 genQRCodeStyle verbatim（pad=paddingSM=12、radius=borderRadiusLG=8、border=colorSplit 1px、cover=colorBgContainer@0.96、borderless pad0/radius0）；**locale 真值修正**（官方 zh「二维码过期/点击刷新/已扫描」）；icon 内存缓冲 excavate 贴图（禁图资产）；loading ticker 转圈；styles 类型化 RootBg/RootBorder/CoverBg/CoverColor；性能 mount 10.12ms/批量100 69.15ms/单实例失效重绘≈0；挂账 DIFF-001..005（download 宿主导出/Popover 容器 F4/classNames C11/HTTP icon 禁图/SVG 序列化）；详见轮次记录
+
+#### ConfigProvider（F6）PROGRESS 备注原文（迁移 2026-11-25）
+
+**provider + 基座子树 ctx 继承**：`ConfigProvider(ConfigProviderProps)` 覆盖 theme/componentSize/direction/locale/componentDisabled/variant/浮层容器/renderEmpty/holderRender；真窗用探针读 ctx（基础 Text/色块）验证注入。**接线矩阵**：theme(ctx.Theme 28 件)、direction(ctx.Dir 布局件)、componentDisabled(ctx.Disabled Button/GestureBox)=端到端真通；componentSize/variant=**已接 Input/Select/InputNumber/AutoComplete/Mentions/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker + Input 子件 TextArea/Search/Password/OTP（共享 inputScope，2026-11-25）**；locale=Empty/List/Transfer 已随 ctx.Locale（LocaleText，2026-11-25）、Pagination/Select 空态待接；尺寸=Button/Switch 已随 ctx.Size（scopeSize，2026-11-25）、Radio(button-style) 已随 ctx.Size；popup*/renderEmpty 仍仅写 ctx（DIFF-009 分期）。api-audit 3 implemented + 18 diff；四主题 headless/真窗 failed=0、指纹 Δ=0。挂账：wave(C11)/holderRender(依赖 G1/G2)/prefixCls·csp(C11)；组合窗待接线后做

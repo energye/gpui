@@ -21,11 +21,10 @@
 | 用户使用层 | [APP_USAGE_MODEL.md](./APP_USAGE_MODEL.md) | 面向使用者的 API 形态 |
 | 产品真值（每组件） | `docs/antd/<comp>.md` §1 外观/§2 功能/§3 API | 组件长什么样/有哪些参数 |
 | 机器验收规格 | `examples/kit/<comp>/spec.json`（v2） | 六源镜像+对标卡+用例 |
-| 引擎/框架域 | [../ENGINE_INDEX.md](../ENGINE_INDEX.md)（按类别列全部 `docs/*.md`） | 渲染/文本/帧/裁剪等 |
 
 ## 2. 文档地图（按层）
 
-- **L1 规范层（稳定少改）**：`COMPONENT_MASTER_PLAN.md`、`COMPONENT_DEV_MODE.md`、`KIT_WINDOW_STANDARD.md`、`COMPONENT_1TO1_VERIFY.md`（1:1 复刻完整性验证模板）、`ARCHITECTURE.md`、`WIDGET_MODEL.md`、`APP_USAGE_MODEL.md`、`../ENGINE_INDEX.md`。
+- **L1 规范层（稳定少改）**：`COMPONENT_MASTER_PLAN.md`、`COMPONENT_DEV_MODE.md`、`KIT_WINDOW_STANDARD.md`、`COMPONENT_1TO1_VERIFY.md`（1:1 复刻完整性验证模板）、`ARCHITECTURE.md`、`WIDGET_MODEL.md`、`APP_USAGE_MODEL.md`。
 - **L2 执行·状态层（高频改）**：`PROGRESS.md`（状态行）、`API_LEDGER.md`、`CAPABILITY_ROADMAP.md`、`ISSUES.md`、`HISTORY.md`。
 - **L3 组件层**：`docs/antd/<comp>.md`（产品真值）+ `examples/kit/<comp>/spec.json`（机器规格）+ `examples/kit/<comp>/`（真窗）。
 - **参考**：`ALIGNMENT_AUDIT.md`（底层与 Flutter 复用审计，≠官方 1:1 对账）、`ARCH_DIAGRAM.md` 等。
@@ -45,14 +44,13 @@
 | 历史演进 | HISTORY |
 | 术语/状态符号/DIFF | GLOSSARY |
 | 窗怎么摆 | KIT_WINDOW_STANDARD |
-| 与官方对齐程度 | ALIGNMENT_AUDIT + spec 用例（官方读数 styletruth/browserbase） |
+| 与官方对齐程度 | COMPONENT_1TO1_VERIFY + spec 用例（官方读数 styletruth/browserbase）；ALIGNMENT_AUDIT 只答底层与 Flutter 复用 |
 
 ## 4. 阅读路径（按角色）
 
 - **新会话 / 新人**：AGENTS → 本页 §1/§3 → DEV_MODE §2.5（入口/状态机/续做）→ PROGRESS 行 → 目标组件 spec + docs/antd/&lt;comp&gt;.md。
 - **执行者**：DEV_MODE §2.3（七步）+ §2.3.2（开工/收工检查单）+ §2.5.D（可照抄命令）→ 目标 spec。
-- **评审/负责人**：PROGRESS（状态）+ CAPABILITY_ROADMAP（缺口/排序）+ HISTORY（轮次证据）+ ALIGNMENT_AUDIT（对齐）。
-- **引擎域**：../ENGINE_INDEX.md。
+- **评审/负责人**：PROGRESS（状态）+ CAPABILITY_ROADMAP（缺口/排序）+ HISTORY（轮次证据）+ COMPONENT_1TO1_VERIFY（与官方对账）。
 
 ## 5. 文档头模板（每份文档顶部三行）
 
@@ -66,8 +64,8 @@
 
 - **历史只进 HISTORY**：轮次记录/修订史**不得**写进规则（DEV_MODE/MASTER_PLAN）或状态（PROGRESS/API_LEDGER）文件。
 - **单一真源**：同一问题只在一处定义，其他文档只链接；新增/移动文档必须同步本页 §1/§3。
-- **机器门**：提交前跑 `tools/dockey.sh`（校验：PROGRESS 无轮次记录、HISTORY 存在、能力/问题不在 PROGRESS、本页已链接 CAP/ISS/HIST/GLOSSARY/ENGINE_INDEX）；与 `tools/roundgate.sh` 同为收工门（DEV_MODE §2.3.2）。
+- **机器门**：提交前跑 `tools/dockey.sh`（校验：PROGRESS 无轮次记录、HISTORY 存在、能力/问题不在 PROGRESS、本页已链接 CAP/ISS/HIST/GLOSSARY/ACCEPTANCE）；与 `tools/roundgate.sh` 同为收工门（DEV_MODE §2.3.2）。
 
 ## 7. 组件文档统一结构
 
-每个控件一份 `docs/antd/<comp>.md`，细度对齐 `button.md`（§1 外观 / §2 功能 / §3 完整 API / §4 gpui 落地 / 后续章节）；其“是否已实现/验收”**不在本文档**，以 `spec.json` + PROGRESS 为准。旧 v1 实现描述统一冻结（文件头「本章状态」声明，一律作废）。
+每个控件一份 `docs/antd/<comp>.md`，细度对齐 `button.md`（§1 外观 / §2 功能 / §3 完整 API / §5 参考链接 / §6 1:1 验收规格）；其“是否已实现/验收”**不在本文档**，以 `spec.json` + PROGRESS 为准。旧 v1 实现章（§4 gpui kit 实现要点、§7 工程实现规格）已按文件头「本章状态」声明删除；§6.3 的 API 表是 `spectools coverage` docsync 的机器读取源，不得删。

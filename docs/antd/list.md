@@ -381,25 +381,7 @@ import { List } from 'antd';
 | `title` | 列表元素的标题 | ReactNode | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **List** 的验收清单：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（dataSource/renderItem/rowKey/itemLayout/size/loading/split/bordered/header/footer/loadMore/pagination/grid/locale/meta）；semantic 深度 P1。
-2. **视觉态**：bordered/split/itemLayout 双布局/loading 遮罩/empty/头尾/grid/分页 position-align（§6.4 LST-S1~S10，§6.5）。
-3. **尺寸态**：small / default / large（项 8·16/12·0/16·24，§6.2）。
-4. **受控/非受控**：分页受控（page/pageSize + onChange）与非受控默认页；dataSource 为父级数据。
-5. **数据驱动**：dataSource + renderItem + rowKey（缺省 `key` 或 `list-item-{index}`）。
-6. **无障碍**：List/List.Item 分表（§6.6）；空态朗读名、加载忙态、项内控件各自键盘。
-7. **RTL**：extra/actions/分页 align start/end 镜像；grid 流向镜像。
-8. **浮层**：无自带浮层；分页弹层随同库 Pagination。
-9. **性能**：分页切片 + 按需重建；虚拟列表 P1（复用 `ui/rendering` VirtualList，本地直喂）。
-10. **主题**：Token 化（§6.2 行线 Split/头尾 transparent）；支持 reduced-motion（瞬时）。
-11. **示例矩阵**：§6.8 P0 **8** 例（simple/basic/loadmore/vertical/pagination/grid/responsive/infinite-load）；`virtual-list/拖拽排序4例` 归 P1。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/list
 - 中文文档：https://ant.design/components/list-cn

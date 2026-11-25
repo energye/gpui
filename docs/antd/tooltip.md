@@ -347,24 +347,7 @@ import { Tooltip } from 'antd';
 | `onOpenChange` | 显示隐藏的回调 | (open: boolean) => void | - | 4.23.0 |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Tooltip** 的验收清单（与 §6.8 打架以 §6.8 为准）：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（title/placement/arrow/trigger/open/delay/color/autoAdjustOverflow）；P1 必须实现且命名与官网一致。
-2. **视觉态**：spotlight 底+反白字+圆角 6+pad 6×8+maxWidth 250、arrow 同色（§6.5）；空 title 永不打开（TIP-S5）。
-3. **触发**：hover/focus/click（contextMenu 可做）；delay 默认 0.1 Ticker 累计（TIP-S8）。
-4. **受控/非受控**：open 受控优先 + defaultOpen + onOpenChange（TIP-S4）。
-5. **无障碍**：气泡 role=tooltip + 触发名；无 mask（§6.6）。
-6. **RTL**：placement 左右镜像。
-7. **浮层**：Portal/z-index 1070 档 + Viewport flip/shift；`getPopupContainer` P1。
-8. **主题**：Token 化（§6.2）；P0 瞬时，zoom-big-fast 像素级 P1。
-9. **示例矩阵**：官方非 debug **9** 个：P0 **8**（§6.8 主路径，smooth-transition 用无 unique 多 tip）+ P1 **1**（style-class）。
-10. **unique 专项**：ConfigProvider `tooltip.unique` 全局唯一归 P1（§6.7）。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/tooltip
 - 中文文档：https://ant.design/components/tooltip-cn

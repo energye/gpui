@@ -290,21 +290,7 @@ import { Space } from 'antd';
 | `children` | 自定义内容 | ReactNode | - | 5.29.0 |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Space** 的验收清单：
-
-1. **配置面**：`orientation` / `vertical` / `size`（含数字与 `[列,行]`）/ `wrap` / `align` / `separator` / `block`；Compact 另见 §6.10。
-2. **布局**：主轴 gap 等距；`wrap` 仅 horizontal 生效；`separator` 装饰节点不抢焦点。
-3. **Compact**：相邻子控件叠边（gap≈-lineWidth），中间项清圆角。
-4. **无障碍**：布局容器本身不聚焦；分隔符 `aria-hidden`。
-5. **RTL**：`start`/`end` 对齐与行方向镜像。
-6. **主题**：间距走 Token（small 8 / middle 16 / large 24）；无动画，瞬时。
-7. **示例矩阵**：P0 按 §6.8（8 例）、余下 P1 一次做完；与 §4 例数打架以 §6.8 为准。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/space
 - 中文文档：https://ant.design/components/space-cn

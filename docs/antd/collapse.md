@@ -268,25 +268,7 @@ import { Collapse } from 'antd';
 | `header` | 面板标题 | ReactNode | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Collapse** 的验收清单：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（items/activeKey/defaultActiveKey/accordion/size/bordered/ghost/collapsible/showArrow/expandIcon/placement/extra/destroyOnHidden/forceRender）；`classNames/styles` 深度 P1。
-2. **视觉态**：头/体 pad 三档、bordered/ghost/borderless、disabled 头、extra 不折叠（§6.4 COL-S1~S11，§6.5）。
-3. **尺寸态**：large / medium / small（头 16×24/12×16/8×12，体 24/16×16/12，§6.2）。
-4. **受控/非受控**：activeKey + onChange 与 defaultActiveKey（COL-S7）。
-5. **数据驱动**：items[]（key/label/children/extra/showArrow/collapsible/forceRender）。
-6. **无障碍**：头可聚焦 button + 展开态可读、extra 独立语义（§6.6）。
-7. **RTL**：`expandIconPlacement` start/end 镜像。
-8. **浮层**：无自带浮层。
-9. **性能**：瞬时展开；`destroyOnHidden` 收起卸载，`forceRender` 常驻。
-10. **主题**：Token 化（§6.2 圆角8/头体 pad）；支持 reduced-motion。
-11. **示例矩阵**：§6.8 P0 **8** 例（basic/size/accordion/mix/borderless/custom/noarrow/extra）；`ghost整页/collapsible三态/style-class` 归 P1（ghost 本体仍 P0）。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/collapse
 - 中文文档：https://ant.design/components/collapse-cn

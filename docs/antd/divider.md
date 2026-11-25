@@ -232,18 +232,7 @@ import { Divider } from 'antd';
 | `vertical` | 是否垂直，和 orientation 同时配置以 orientation 优先 | boolean | false | - |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Divider** 的验收清单：
-
-1. **配置面**：`orientation`/`vertical`（orientation 优先）、`size`（8/16/24）、`variant`+`dashed` 糖、`children` 标题、`titlePlacement`、`plain`（§6.3）。
-2. **几何**：水平 marginBlock、垂直 0.9em 高、标题字号 16/14（§6.2，±0.5px）。
-3. **非交互**：无 hover/press/focus/disabled 态；根 `role=separator`（§6.4–§6.6）。
-4. **示例矩阵**：P0 按 §6.8（6 例）、余下 P1 一次做完；与 §4 例数打架以 §6.8 为准。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/divider
 - 中文文档：https://ant.design/components/divider-cn

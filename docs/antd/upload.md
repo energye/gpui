@@ -471,26 +471,7 @@ import { Upload } from 'antd';
 | `filter` | 文件过滤规则。设置为 `'native'` 时使用浏览器原生过滤行为；设置为函数时可以自定义过滤逻辑，函数返回 `true` 表示接受该文件，返回 `false` 表示拒绝 | `'native'` \| `(file: RcFile) => boolean` | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Upload** 的验收清单：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段；P1 必须实现且命名预留。
-2. **视觉态**：default / hover / active / focus / disabled / loading。
-3. **尺寸态**：small / medium / large（适用者）。
-4. **受控/非受控**：value+onChange 与 defaultValue。
-5. **数据驱动**：options / items / columns / treeData / fileList 等。
-6. **无障碍**：焦点、角色、键盘、读屏。
-7. **RTL**：placement / orientation 镜像。
-8. **浮层**：z-index、挂载容器、遮挡、滚动。
-9. **性能**：虚拟列表、防抖、减少重绘。
-10. **主题**：Token 化；支持 reduced-motion。
-11. **示例矩阵**：§6.8 P0 主路径 8 例（点击上传、用户头像、已上传的文件列表、照片墙、圆形照片墙、完全控制的上传列表、拖拽上传、粘贴上传）；余下 13 例逐例去向见 §6.8 范围对应表，Notes 显式列出。
-12. **上传专项**：uploading/done/error/removed 状态机。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/upload
 - 中文文档：https://ant.design/components/upload-cn

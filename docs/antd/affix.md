@@ -152,19 +152,7 @@ import { Affix } from 'antd';
 | `onChange` | 固定状态改变时触发的回调函数 | (affixed?: boolean) => void | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Affix** 的验收清单：
-
-1. **配置面**：覆盖 `offsetTop` / `offsetBottom` / `target` / `onChange`（§6.3）。
-2. **占位**：钉住时布局盒不跳变（AFX-S3）。
-3. **滚动宿主**：`SetScrollTarget` 接桌面滚动视口（AFX-S4）。
-4. **无尺寸/受控/数据驱动/浮层/虚拟列表**：N/A（Affix 只包一层 children）。
-5. **示例矩阵**：P0 按 §6.8 逐例对照表（3 例主路径），余下仅 `debug.tsx` #17678，不验收。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/affix
 - 中文文档：https://ant.design/components/affix-cn

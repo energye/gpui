@@ -198,25 +198,7 @@ import { Carousel } from 'antd';
 | `prev()` | 切换到上一面板 | — | — | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Carousel** 的验收清单：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（arrows/autoplay+speed/dotDuration/adaptiveHeight/dotPlacement/dots/draggable/fade-effect/infinite/GoTo-Next-Prev/after-beforeChange）；slick 全量 P1。
-2. **视觉态**：dots 四向/激活宽24/arrows 显隐/纵向/空态（§6.4 CRS-S1~S9，§6.5）。
-3. **尺寸态**：不分档；舞台高默认 160（basic 节奏）或 adaptiveHeight 随 slide。
-4. **受控/非受控**：`SetIndex/GoTo` 显式驱动 + autoplay Ticker；回调时序 before→index→after（§6.4）。
-5. **数据驱动**：slides[] 节点 + index。
-6. **无障碍**：region/dots 可激活命名/箭头边界禁用/Arrow 键切换（§6.6，动画注明见下）。
-7. **RTL**：横向 dots/箭头镜像；纵向上下键不变。
-8. **浮层**：无自带浮层。
-9. **性能**：P0 单 slide 挂载瞬时切换；autoplay/dotDuration 走 Host Ticker。
-10. **主题**：Token 化（§6.2 点16×3/激活24/箭头16）；支持 reduced-motion（动画瞬时，步进保留）。
-11. **示例矩阵**：§6.8 P0 **6** 例（basic/placement/autoplay/fade/arrows/dot-duration）。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/carousel
 - 中文文档：https://ant.design/components/carousel-cn

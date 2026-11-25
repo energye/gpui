@@ -23,6 +23,7 @@
   - 平台真不可做（须给依据）。
 - **不可接受**：把能力缺口（wave/href/RTL/异步校验/拖拽/全局 ctx 等）当差异长期挂账——它们属**必须清零**的能力前置（CAPABILITY_ROADMAP）。
 - `🟩` 只表示“达标”，**不表示零差异**；官方一致以计算样式/rect/结构对账（非跨引擎逐像素）。
+- **官方别名口径（2026-11-25）**：`back-top` 是官方 v6 已标 deprecated 的 `FloatButton.BackTop` 别名，按其官方口径并入 FloatButton.BackTop 验收，不单列文档/真窗；`qrcode` 目录是 `qr-code` 的别名，同此。
 
 ## 3. DIFF 编号
 

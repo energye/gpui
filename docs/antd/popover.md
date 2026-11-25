@@ -281,24 +281,7 @@ import { Popover } from 'antd';
 | `onOpenChange` | 显示隐藏的回调 | (open: boolean) => void | - | 4.23.0 |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Popover** 的验收清单（与 §6.8 打架以 §6.8 为准）：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（title/content/trigger/placement/arrow/open/autoAdjustOverflow/disabled/zIndex）；P1 必须实现且命名与官网一致。
-2. **视觉态**：面板底+边框+圆角 LG(8)+内边 12、title 最小宽 177、arrow 示意（§6.5）；无通用 loading 整件态，不套模板。
-3. **触发**：hover/click/focus/contextMenu 可多选；hover 离开宽限 Tick 防缝隙抖动（POP-S7）。
-4. **受控/非受控**：open 受控优先 + defaultOpen + onOpenChange（POP-S4）。
-5. **无障碍**：触发可激活 + 面板 dialog + Esc 关（§6.6）。
-6. **RTL**：placement 左右镜像。
-7. **浮层**：Portal/z-index 阶梯 + `getPopupContainer`（P1）+ Viewport flip/shift（§6.11）。
-8. **主题**：Token 化（§6.2）；P0 瞬时切换，zoom-big 像素级 P1。
-9. **示例矩阵**：官方非 debug **8** 个：P0 **7**（§6.8 主路径）+ P1 **1**（style-class）。
-10. **delay 专项**：`mouseEnterDelay/mouseLeaveDelay` 精确秒级 P1；P0 瞬时开 + 离开宽限一 Tick。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/popover
 - 中文文档：https://ant.design/components/popover-cn

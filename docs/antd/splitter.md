@@ -299,19 +299,7 @@ import { Splitter } from 'antd';
 | `size` | 受控面板大小，支持数字 px 或者文字 '百分比%' 类型 | `number \| string` | - | - |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Splitter** 的验收清单：
-
-1. **配置面**：`orientation`/`vertical` + Panel（size/defaultSize/min/max/resizable/collapsible）+ `lazy` + 回调（onResize/Start/End/onCollapse）+ `destroyOnHidden`（§6.3）。
-2. **几何**：条可视 2、命中 6、把手 20（§6.2，±0.5px）；命中≥可视，`hit==layout==paint`。
-3. **交互**：拖拽改尺寸±0.5px（min/max 夹紧），lazy 拖中预览松手提交，受控只发回调（§6.4 SPL-S1…S9，§6.11）。
-4. **无障碍**：条可聚焦命名，方向键微调；折叠按钮可键盘（§6.6）。
-5. **示例矩阵**：P0 按 §6.8（8 例）、余下 P1 一次做完；与 §4 例数打架以 §6.8 为准。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/splitter
 - 中文文档：https://ant.design/components/splitter-cn

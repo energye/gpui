@@ -225,25 +225,7 @@ import { Avatar } from 'antd';
 | `maxStyle` | 已废弃，请使用 `max={{ style: CSSProperties }}` | CSSProperties | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Avatar** 的验收清单：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（size/shape/icon/children+gap/src+onError/alt/loading/disabled/Style/Group max+响应式）；`srcSet/crossOrigin` P1。
-2. **视觉态**：图/icon/字三态 + gap 缩放 + square 圆角档 + Group 叠压（§6.4 AV-S1~S12，§6.5）。
-3. **尺寸态**：small / medium / large + 自定义 number（24/32/40，§6.2）。
-4. **受控/非受控**：不适用（展示件；`src` 经宿主注入驱动状态机）。
-5. **数据驱动**：Group children + max.count 溢出 `+N`。
-6. **无障碍**：装饰默认 HitDefer、图 alt、有 OnClick 时 button 语义（§6.6）。
-7. **RTL**：Group 叠压方向镜像。
-8. **浮层**：无自带浮层；Group max.popover 为 P1。
-9. **性能**：字符 scale 布局后一次计算；loading Ticker 按需挂载。
-10. **主题**：Token 化（§6.2 默认 quaternary 底 + inverse 字）；支持 reduced-motion。
-11. **示例矩阵**：§6.8 P0 **6** 例（basic/type/dynamic/badge/group/responsive）；`fallback/toggle-debug` 为 debug 不进 P0。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/avatar
 - 中文文档：https://ant.design/components/avatar-cn

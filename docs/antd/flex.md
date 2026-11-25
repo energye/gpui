@@ -175,17 +175,7 @@ import { Flex } from 'antd';
 | `orientation` | 主轴的方向类型 | `horizontal` \| `vertical` | `horizontal` | - |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Flex** 的验收清单：
-
-1. **配置面**：`vertical`/`orientation`、`gap`、`justify`、`align`、`wrap`（最小排布语义，见 §6.3–§6.4）。
-2. **几何**：无颜色、无交互态，只验子项位置与间隙（§6.2 gap 8/16/24，§6.9 FLX-02…09）。
-3. **示例矩阵**：P0 按 §6.8（5 例）、余下 P1 一次做完；与 §4 例数打架以 §6.8 为准。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/flex
 - 中文文档：https://ant.design/components/flex-cn

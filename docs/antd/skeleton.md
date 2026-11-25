@@ -165,16 +165,7 @@ Skeleton 为装饰性占位，不可聚焦，无 disabled/loading 焦点态。
 | block | Button/Input 宽度铺满父级 | boolean | false |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-1. **结构**：`SkeletonHost` 下按 `avatar? + title? + paragraph rows?` 组合；`loading=false` 只挂 children。
-2. **对象形态**：P0 先接 `SetTitleWidth` / `SetParagraphWidths` / `SetAvatarSize` 主路径（见 §6.8），完整对象形态 P1。
-3. **动画**：`active` 走 Host Tick 扫光，尊重 reduced-motion；不动布局盒。
-4. **示例矩阵**：§2.4 非 debug 示例均需可复现。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/skeleton
 - 中文文档：https://ant.design/components/skeleton-cn

@@ -18,12 +18,12 @@ if grep -q '^## 能力前置' "$P" 2>/dev/null; then say "PROGRESS 含能力登�
 if [ ! -s "$H" ]; then say "HISTORY.md 缺失或为空"; fail=1; fi
 
 # 3) 入口链接齐全
-for k in CAPABILITY_ROADMAP.md ISSUES.md HISTORY.md GLOSSARY.md ENGINE_INDEX.md ACCEPTANCE.md; do
+for k in CAPABILITY_ROADMAP.md ISSUES.md HISTORY.md GLOSSARY.md ACCEPTANCE.md; do
   if ! grep -q "$k" "$R" 2>/dev/null; then say "README 未链接 $k"; fail=1; fi
 done
 
 # 4) 被拆出的文件存在
-for f in docs/antd/CAPABILITY_ROADMAP.md docs/antd/ISSUES.md docs/antd/GLOSSARY.md docs/antd/ACCEPTANCE.md docs/ENGINE_INDEX.md; do
+for f in docs/antd/CAPABILITY_ROADMAP.md docs/antd/ISSUES.md docs/antd/GLOSSARY.md docs/antd/ACCEPTANCE.md; do
   if [ ! -s "$f" ]; then say "缺失/空：$f"; fail=1; fi
 done
 

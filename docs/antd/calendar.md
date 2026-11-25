@@ -253,25 +253,7 @@ import { Calendar } from 'antd';
 | `onSelect` | 选择日期回调，包含来源信息 | function(date: Dayjs, info: { source: 'year' \| 'month' \| 'date' \| 'customize' }) | - | `info`: 5.6.0 |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Calendar** 的验收清单：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（value/defaultValue/mode/fullscreen/showWeek/disabledDate/validRange/cellRender/fullCellRender/headerRender/onChange/onSelect/onPanelChange）；`classNames/styles/locale` P1。
-2. **视觉态**：今日/选中/hover/他月/禁选日（§6.4 CAL-S1~S10，§6.5）。
-3. **尺寸态**：全屏 vs 卡片（`fullscreen`，§6.2 mini256/卡片圆角8）。
-4. **受控/非受控**：value+onChange/onSelect 与 defaultValue（CAL-S5）。
-5. **数据驱动**：cellRender/fullCellRender 注入（含农历钩子，kit 不内置农历算法）。
-6. **无障碍**：grid 角色、日/月格可聚焦选中、selected 可感知（§6.6）。
-7. **RTL**：周起始跟 locale；P0 固定周一起算可接受（Notes 注明）。
-8. **浮层**：无自带浮层；Header Select 弹层随同库 Select。
-9. **性能**：月面板 6×7 格重建复用 Root；无虚拟列表需求。
-10. **主题**：Token 化（§6.2 年80/月70/mini256）；支持 reduced-motion（面板瞬时切换）。
-11. **示例矩阵**：§6.8 P0 **8** 例（基本/通知/跨日/卡片/选择/农历钩子/周数/自定义头）；`style-class` 归 P1（§6.8）。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/calendar
 - 中文文档：https://ant.design/components/calendar-cn

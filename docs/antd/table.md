@@ -843,26 +843,7 @@ import { Table } from 'antd';
 | `text` | 选择项显示的文字 | ReactNode | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Table** 的验收清单（与 §6.8 打架以 §6.8 为准）：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（columns/dataSource/rowKey/pagination/loading/size/bordered/showHeader/title/footer/rowSelection/sorter/filters/expandable/scroll/rowHoverable）；P1 必须实现且命名与官网一致。
-2. **视觉态**：表头/行 hover（`rowHoverable`）/选中行/loading 遮罩/Empty（§6.4 TBL-S1–S12，§6.5）；无通用 disabled 整表态，不套模板。
-3. **尺寸态**：large / middle / small 三档 cell pad（§6.2：16×16 / 12×8 / 8×8）。
-4. **受控/非受控**：selected/expanded/filters/sorter 受控优先，未 Set 走内部态（§6.10）。
-5. **数据驱动**：columns（含 Column/ColumnGroup 子表）/ dataSource / pagination / rowSelection / expandable。
-6. **无障碍**：table/columnheader/row/cell 角色、排序筛选展开命名、键盘、ring（§6.6）。
-7. **RTL**：`fixed=start/end` 随写作方向镜像。
-8. **浮层**：筛选菜单 Portal + `getPopupContainer`、z-index、滚动遮挡（§6.11）。
-9. **性能**：大数据分页 + 虚拟列表定高行（P1 像素级）；`shouldCellUpdate` 按需。
-10. **主题**：Token 化（§6.2 cell pad/选择列 32/展开 48/筛选浮层 120/264/140）；支持 reduced-motion。
-11. **示例矩阵**：官方非 debug **42** 个：P0 **8**（§6.8 主路径）+ P1 **34**（见 §6.8 逐例表）。
-12. **筛选浮层专项**：漏斗图标、确认写 filters 并 `onChange`、树型/搜索变体（§6.5）。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/table
 - 中文文档：https://ant.design/components/table-cn

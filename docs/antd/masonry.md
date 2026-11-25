@@ -183,18 +183,7 @@ import { Masonry } from 'antd';
 | `key` | 唯一标识 | `string` \| `number` | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Masonry** 的验收清单：
-
-1. **配置面**：`items`（key/column/height/data/children）+ `columns`（固定/响应式）+ `gutter`（固定/`[水平,垂直]`/响应式）+ `itemRender`/`children` + `fresh` + `onLayoutChange`（§6.3）。
-2. **几何**：列宽=`(W+h)/n`、项宽=列宽−h、根高=`max(列高)−v`（§6.2，±0.5px）。
-3. **算法**：显式 column 钳制，否则最短列优先（§6.4 MAS-S1…S5）。
-4. **示例矩阵**：P0 按 §6.8（4 例）、余下 P1 一次做完；与 §4 例数打架以 §6.8 为准。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/masonry
 - 中文文档：https://ant.design/components/masonry-cn

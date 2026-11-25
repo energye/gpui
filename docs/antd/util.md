@@ -124,11 +124,7 @@ import type { GetRef, GetProps, GetProp } from 'antd';
 ```
 
 ---
-## 4. gpui 落地说明
 
-> Util 不应进 `ui/kit`：类型工具按 §6.3 Go 对照，运行时纯函数按需入 `internal/`；无 UI，豁免 gallery。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/util
 - 中文文档：https://ant.design/components/util-cn

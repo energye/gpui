@@ -250,18 +250,7 @@ import { Grid } from 'antd';
 | `xxxl` | `窗口宽度 ≥ 1920px` 响应式栅格，可为栅格数或一个包含其他属性的对象 | number \| object | - | 6.3.0 |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Grid** 的验收清单：
-
-1. **配置面**：Row（align/gutter/justify/wrap）+ Col（span/offset/order/push/pull/flex）+ 断点 span 切换（§6.3）。
-2. **几何**：列宽=span/24×容器宽，gutter 半垫，断点 576/768/992/1200/1600/1920（§6.2，±0.5px）。
-3. **无障碍**：容器可选 AriaLabel，无强制 role（§6.6）。
-4. **示例矩阵**：P0 按 §6.8（8 例）、余下 P1 一次做完；与 §4 例数打架以 §6.8 为准。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/grid
 - 中文文档：https://ant.design/components/grid-cn

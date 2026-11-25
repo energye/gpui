@@ -235,7 +235,7 @@
 | value | 分段项的值 | string \| number | - | - |
 | disabled | 分段项的禁用状态 | boolean | false | - |
 | icon | 分段项的显示图标 | ReactNode | - | - |
-| tooltip | 分段项的工具提示 | string \| [TooltipProps](../tooltip/index.zh-CN.md#api) | - | - |
+| tooltip | 分段项的工具提示 | string \| [TooltipProps](https://ant.design/components/tooltip#api) | - | - |
 | className | 自定义类名 | string | - | - |
 ### 导入方式
 
@@ -265,27 +265,10 @@ import { Segmented } from 'antd';
 | `label` | 分段项的显示文本 | ReactNode | - | — |
 | `value` | 分段项的值 | string \| number | - | — |
 | `disabled` | 分段项的禁用状态 | boolean | false | — |
-| `tooltip` | 分段项的工具提示 | string \| [TooltipProps](../tooltip/index.zh-CN.md#api) | - | — |
+| `tooltip` | 分段项的工具提示 | string \| [TooltipProps](https://ant.design/components/tooltip#api) | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Segmented** 的验收清单（与 §6.8 打架以 §6.8 为准）：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（value/defaultValue/onChange/options/disabled/size/block/orientation/shape/icon/LabelNode）；P1 必须实现且命名与官网一致。
-2. **视觉态**：track 底+选中浮起+hover/active 底（§6.5）；无 antd loading 态，不伪造。
-3. **尺寸态**：small / middle / large 三档外高 24/32/40（§6.2 trackPadding 2）。
-4. **受控/非受控**：value+onChange 与 defaultValue（首项回落）；同值复点不重复 onChange（SEG-S 系）。
-5. **数据驱动**：options（string/number/SegmentedOption）+ 动态 SetOptions。
-6. **无障碍**：radiogroup/radio 角色、项名、键盘、ring（§6.6）。
-7. **RTL**：orientation 水平镜像。
-8. **动效**：P0 瞬时切换选中皮；thumb 滑动像素级 P1。
-9. **主题**：Token 化（§6.2）；支持 reduced-motion。
-10. **示例矩阵**：官方非 debug **13** 个：P0 **8**（§6.8 主路径）+ P1 **5**（见 §6.8 逐例表）。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/segmented
 - 中文文档：https://ant.design/components/segmented-cn

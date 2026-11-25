@@ -249,25 +249,7 @@ import { Descriptions } from 'antd';
 | `span` | 包含列的数量（`filled` 铺满当前行剩余部分） | number\| `filled` \| [Screens](/components/grid-cn#col) | 1 | `screens: 5.9.0`，`filled: 5.22.0` |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Descriptions** 的验收清单：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（items/title/extra/size/bordered/column/layout/colon/span+filled/响应式map）；semantic 函数形态 P1。
-2. **视觉态**：顶栏/非边框/边框表/竖排/column-span/冒号规则（§6.4 DSC-S1~S8，§6.5）。
-3. **尺寸态**：large / medium / small（竖档 16/12/8，横 24/24/16，§6.2）。
-4. **受控/非受控**：不适用（只读展示；`ViewportWidth` 为显式注入）。
-5. **数据驱动**：items[]（label/children/span/filled/spanMap）+ `useRow` 行算法。
-6. **无障碍**：只读分组 `role=group`、label+内容配对、本体不抢焦点（§6.6）。
-7. **RTL**：行内 label/内容顺序镜像；换行朗读序跟视觉。
-8. **浮层**：无自带浮层。
-9. **性能**：静态行格，无虚拟列表；断点切换瞬时重排。
-10. **主题**：Token 化（§6.2 label Tertiary/内容 Text/底 FillSecondary）；无主路径动画。
-11. **示例矩阵**：§6.8 P0 **8** 例（basic/border/size/responsive/vertical/vertical-border/style-class浅/block）；`text/padding/style/jsx` 归 P1。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/descriptions
 - 中文文档：https://ant.design/components/descriptions-cn

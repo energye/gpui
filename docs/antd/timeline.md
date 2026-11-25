@@ -308,22 +308,7 @@ import { Timeline } from 'antd';
 | `title` | 设置标题 | ReactNode | - | — |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **Timeline** 的验收清单（与 §6.8 打架以 §6.8 为准）：
-
-1. **配置面**：覆盖 §6.8 P0+P1 字段（items/content/title/color/icon/loading/placement/mode/orientation/variant/reverse）；P1 必须实现且命名与官网一致。
-2. **视觉态**：dot 10/tail 2/项底距 20（§6.2）；outlined 空心/filled 实心；无 hover/active/disabled 整件态，不套模板。
-3. **行为**：mode 起始/交替/末侧 + placement 覆盖 + reverse 倒序；根 pending 走 item.loading（TL-S 系）。
-4. **数据驱动**：items 列表；titleSpan 默认 12 可用，精细占比 P1。
-5. **无障碍**：list/listitem 角色、朗读序跟渲染序（§6.6）；本体不抢焦点。
-6. **主题**：Token 化（§6.2）；P0 瞬时，动画像素级 P1。
-7. **示例矩阵**：官方非 debug **11** 个：P0 **8**（§6.8 主路径）+ P1 **3**（见 §6.8 逐例表）。
-8. **弹层专项**：N/A（无自带浮层；节点内控件自理）。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/timeline
 - 中文文档：https://ant.design/components/timeline-cn

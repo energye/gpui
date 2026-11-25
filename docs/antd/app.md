@@ -128,18 +128,7 @@ import { App } from 'antd';
 | `notification` | App 内 Notification 的全局配置 | [NotificationConfig](/components/notification-cn/#notificationconfig) | - | 5.3.0 |
 
 ---
-## 4. gpui kit 实现要点
 
-> 1:1 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **App** 的验收清单：
-
-1. **配置面**：覆盖 `component` / `message` / `notification`（§6.3），命名与 antd 一致。
-2. **上下文透传**：子级 `UseApp()` 能拿到 message / notification / modal 三件套；嵌套 App 按 §6.3 合并规则生效。
-3. **无尺寸/受控/数据驱动/浮层定位/虚拟列表**：N/A（App 不做这些）。
-4. **示例矩阵**：官方非 debug 示例约 **2** 个，均需可复现。
-
----
 ## 5. 参考链接
 - 官方文档：https://ant.design/components/app
 - 中文文档：https://ant.design/components/app-cn

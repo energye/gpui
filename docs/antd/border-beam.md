@@ -201,23 +201,7 @@ import { BorderBeam } from 'antd';
 | `size` | 流光可见段的尺寸，数字类型按像素处理 | `number \| string` | 100 | 6.5.0 |
 
 ---
-## 4. gpui kit 实现要点
 
-> 验收以 **§6** 为准；本节为工程纪律补充。
-
-实现 gpui kit 版 **BorderBeam** 的验收清单（与 §6.8 P0+P1 一致，不一致以 §6.8 为准）：
-
-1. **配置面**：`children` 包裹内容节点（§6.8 P0）。
-2. **颜色**：`color` 单色 + 渐变 stops（percent 0–100 → 映射 70% 可见段），默认走 Theme primary。
-3. **时长**：`duration` 默认 6s，角速度 1/d 圈/秒。
-4. **段长**：`size` 流光可见段长默认 100px（非控件 size 档）。
-5. **线宽**：`lineWidth` 默认 1px。
-6. **外扩**：`outset` 可选，未设回落 0 贴边。
-7. **悬停**：`showOnHover` 映射 hover 示例（未 hover 隐藏）。
-8. **动效**：reduced-motion 时隐藏 beam；Ticker 仅 beam 可见且需动画时挂载。
-9. **示例矩阵**：§6.8 七例（P0+P1 一次做完：basic/hover/custom-container/customized-color/duration/size/line-width）。
-
----
 ## 5. 参考链接
 - 自有扩展，无官方上游文档/源码链接；真源见本仓库 `docs/antd/border-beam.md` §6。
 - 驱动 gpui kit：`border-beam`
