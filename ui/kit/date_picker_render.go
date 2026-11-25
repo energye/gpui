@@ -16,6 +16,7 @@ package kit
 import (
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -37,12 +38,16 @@ type DatePickerInstance struct {
 	// onChanged rebuilds the owning widget state after runtime interaction
 	// (open/select) so the declarative host re-renders the new panel size.
 	onChanged func()
+	// F4 out-of-flow popup: registry handle + id + trigger absolute anchor.
+	popups     *PopupRegistry
+	popupID    string
+	triggerAbs rendering.Rect
 }
 
 // BuildDatePicker constructs one DatePicker render subtree.
 func BuildDatePicker(ctx ScopeCtx, p DatePickerProps) *DatePickerInstance {
 	c := ctx.Normalize()
-	in := &DatePickerInstance{props: p, ctx: c, r: ResolveDatePicker(c.Theme, p)}
+	in := &DatePickerInstance{props: p, ctx: c, r: ResolveDatePicker(c.Theme, p), popupID: "dp-popup-" + p.TrackID}
 	if p.ValueSet {
 		in.value, in.hasVal = p.Value, true
 	} else if p.DefaultSet {
@@ -95,19 +100,15 @@ func (in *DatePickerInstance) refresh() {
 	in.trigger.SetDebugName("datepicker-trigger-" + in.props.TrackID)
 
 	panelH := DatePickerPanelHeight(in.r)
-	totalH := h
-	if in.open {
-		totalH = h + panelH
-	}
-	in.canvas = rendering.NewAbsoluteBox(w, totalH)
+	in.canvas = rendering.NewAbsoluteBox(w, h)
 	in.canvas.Place(in.trigger, 0, 0)
 	if in.open {
 		in.panel = prim.NewCustomPaint(in.r.PanelWidth, panelH, in.paintPanel, true, nil)
 		in.panel.SetDebugName("datepicker-panel-" + in.props.TrackID)
-		in.canvas.Place(in.panel, 0, h)
 	} else {
 		in.panel = nil
 	}
+	// 面板由窗口 PopupHost 出流渲染（不再放进本组件 canvas，避免撑高/裁剪）。
 
 	outer := rendering.RenderObject(in.canvas)
 	in.region = nil
@@ -123,26 +124,30 @@ func (in *DatePickerInstance) refresh() {
 	in.outer = outer
 }
 
-// onTapAt routes trigger toggle / panel cell select.
+// onTapAt routes trigger toggle (panel clicks come via PopupHost content).
 func (in *DatePickerInstance) onTapAt(x, y float64) {
 	h := in.r.Height
-	if y < h {
-		if in.props.OpenSet {
-			if in.props.OnOpenChange != nil {
-				in.props.OnOpenChange(!in.props.Open)
-			}
-			return
-		}
-		in.open = !in.open
-		if in.props.OnOpenChange != nil {
-			in.props.OnOpenChange(in.open)
-		}
-		in.refresh()
-		in.notifyChanged()
+	if y >= h {
 		return
 	}
-	// 面板区：header 高 TextHeight，其后 6 行 × 7 列。
-	py := y - h - in.r.TextHeight - 8
+	if in.props.OpenSet {
+		if in.props.OnOpenChange != nil {
+			in.props.OnOpenChange(!in.props.Open)
+		}
+		return
+	}
+	in.open = !in.open
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(in.open)
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+// onPanelTapAt routes a click inside the calendar grid (panel rendered by the
+// window PopupHost; receives local panel coords).
+func (in *DatePickerInstance) onPanelTapAt(x, y float64) {
+	py := y - in.r.TextHeight - 8
 	if py < 0 {
 		return
 	}
@@ -173,9 +178,30 @@ func (in *DatePickerInstance) selectDate(d DateEngineDate) {
 }
 
 func (in *DatePickerInstance) notifyChanged() {
+	in.syncPopup()
 	if in.onChanged != nil {
 		in.onChanged()
 	}
+}
+
+// syncPopup registers/clears the out-of-flow calendar panel.
+func (in *DatePickerInstance) syncPopup() {
+	if in.popups == nil {
+		return
+	}
+	if in.open && in.panel != nil {
+		in.popups.Set(in.popupID, PopupEntry{
+			Anchor: in.triggerAbs, Width: in.r.PanelWidth, Height: DatePickerPanelHeight(in.r),
+			Placement: overlay.Bottom, Content: in.popupContent(),
+		})
+	} else {
+		in.popups.Clear(in.popupID)
+	}
+}
+
+func (in *DatePickerInstance) popupContent() Widget {
+	return GestureBox(renderObjectWidget{ro: in.panel},
+		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt})
 }
 
 // paintTrigger draws the input box + selected date text.
@@ -185,6 +211,8 @@ func (in *DatePickerInstance) paintTrigger(pc *rendering.PaintContext, size rend
 	}
 	r := in.r
 	w, h := size.Width, size.Height
+	// 记录触发框绝对锚点（供 PopupHost 出流定位日历面板）。
+	in.triggerAbs = rendering.NewRect(pc.OriginX, pc.OriginY, w, h)
 	variant := InputResolveVariant(InputProps{Variant: in.props.Variant, VariantSet: in.props.VariantSet})
 	if r.Bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, w, h, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
@@ -284,17 +312,9 @@ func (in *DatePickerInstance) Outer() rendering.RenderObject {
 	return in.outer
 }
 
-// Size reports the trigger + panel edges.
+// Size reports the trigger edges (panel is out-of-flow via PopupHost).
 func (in *DatePickerInstance) Size() (float64, float64) {
-	w := in.width()
-	h := in.r.Height
-	if in.open {
-		if in.r.PanelWidth > w {
-			w = in.r.PanelWidth
-		}
-		h += DatePickerPanelHeight(in.r)
-	}
-	return w, h
+	return in.width(), in.r.Height
 }
 
 // updateProps swaps props and refreshes.

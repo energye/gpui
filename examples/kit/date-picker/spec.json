@@ -4536,10 +4536,16 @@
                 "expect": true
               },
               {
-                "kind": "geometry",
-                "anchor": "dp#0",
-                "h_min": 150,
-                "h_max": 400
+                "kind": "fact",
+                "expr": "fact:dp.popup_count",
+                "expect": 1,
+                "note": "F4：open 时日历面板登记到 Window.Popups()（出流宿主渲染）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.popup.h",
+                "expect": 200,
+                "note": "textHeight40 + 6×cellHeight24 + 16"
               }
             ],
             "theme": "default"

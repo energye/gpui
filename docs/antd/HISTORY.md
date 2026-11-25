@@ -1818,3 +1818,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：TimePicker 面板真窗浮动可翻转 ✓；交互选列 ✓。
 - **未做（如实标注）**：其余 6 组件迁移；滚动跟随；多弹层 z 序；top/bottomLeft 等方向。
 - **提交**：[引擎] 待提交
+
+### F4 stage2：DatePicker 日历面板迁出流 PopupHost（2026-11-26，F4 第 4 步）
+
+- **轮次类型**：F4 适配（第 3 个组件 DatePicker）。影响面=`date_picker_render/state` + example；组件局部（popup_host 未改）。
+- **实现**：同模板——触发框 `paintTrigger` 回填 `triggerAbs`；开合/选日期（事件里）`Window.Popups().Set/Clear`（Content=`GestureBox(日历面板, OnTapAt→onPanelTapAt 选日)`）；`Size()` 只算 trigger；`onTapAt` 只开合、网格点选拆到 `onPanelTapAt`（本地坐标 py=y-TextHeight-8）；示例页根 `Stack(doc.Page, PopupHost)`。
+- **spec**：B-dp1 由 in-flow 几何改为 popup 登记事实（`popup_count==1` + `popup.h==200`=textHeight40+6×cellHeight24+16）。
+- **门禁**：四主题 headless/真窗 failed=0、fp Δ=0、api-audit red=0、coverage PASS、`go build ./examples` exit0。
+- **冗余复盘**：复用 PopupHost/Registry/overlay.Resolve/GestureBox。
+- **根因与修复层**：日历面板此前 in-flow；迁到 PopupHost 出流（同样板）。
+- **方案取舍**：Bottom+竖直 flip；滚动/多方向后续。
+- **完美形态四象限**：DatePicker 面板真窗浮动可翻转 ✓；交互选日 ✓。
+- **未做（如实标注）**：其余 5 组件；滚动跟随；多弹层 z 序；多方向 placement；月份切换导航。
+- **提交**：[引擎] 待提交
