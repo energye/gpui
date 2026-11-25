@@ -85,7 +85,7 @@
 - **单测**：组件 Props / 状态机 / token / disabled / 键盘 / a11y。
 - **headless 逻辑门禁 `-spec-auto`**：L4 数值层（fact/geometry/token）矩阵全格，JSON 判定。
 - **真窗审计 `--audit`**（DEV_MODE §9）：用例块（G 系列+S 系列）锚+frac 定位注入，逐 case 报告，**退出码=用例失败数**，失败自动落证据帧。
-- **基线（V1→指纹）**：数值指纹自动生成（无头浏览器渲染官方 demo 与真窗帧同提取器对比），差异以数字报告——无截图无签字。
+- **基线（V1→数值指纹）**：我方真窗帧→数字指纹自动生成与自比（Δ=0/容差），用于自身回归；**与官方一致另走官方读数对账**（styletruth computed/token + browserbase rect，0 红/0 unmatched，见 COMPONENT_1TO1_VERIFY）——无截图无签字。
 - **渲染模式**：静态内容用 retained/dirty 区域策略；内容不变不出帧，禁止持续全屏重画；**audit 用例窗按交互态判**（注入后内容变化属预期），retained 静态判法适用于静置段。
 - **帧门禁**：静置零帧；交互或滚动偏移真实变化才出帧。
 - **分区同源**：demo 卡标题 = 用例分区名（spec.json structure.sections），有出入即用例过期（stale=红）。

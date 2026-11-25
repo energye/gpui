@@ -111,7 +111,7 @@
 
 **收工检查单（提交前，缺一项不许提交）**
 
-1. **改已绿组件 → V9 重认证全绿**：`-spec-auto` 四主题 failed=0、真窗 `--audit` 四主题 failed=0、`-fp check` 四主题 Δ=0、`api-audit` red=0、`coverage` PASS、**官方读数对账 0 红/0 unmatched**（styletruth computed/token + browserbase rect）。
+1. **改已绿组件 → V9 重认证全绿**：`-spec-auto` 四主题 failed=0、真窗 `--audit` 四主题 failed=0、`-fp check` 四主题 Δ=0、`api-audit` red=0、`coverage` PASS、**官方读数对账 0 红/0 unmatched**（styletruth computed/token + browserbase rect；产物 `examples/kit/<name>/testdata/official_dom_<theme>.json` + diff 报告）。
 2. **改基座/引擎 → 回归**：`go build ./examples/...` 全绿 + `spectools regression`（真窗车道**仅** `GPUI_REGRESSION_ISOLATED=1` 隔离环境跑）。
 3. **新能力/新组件**：对应 spec/门禁齐全；**官方读数对账 0 红/0 unmatched**；性能四阈值实测。
 4. **收敛两问**有结论；引擎增量有「最小签名 + 复用面」结论。
@@ -478,7 +478,7 @@ STEP 0  预检
 STEP 1  对标卡：ingest 即时提取底稿 + §3 模板 → 差异对照 → 缺口清单（做/不做分界）
 STEP 2  用例先行：按 §5「用例验收」写/改用例（red）；demo 卡增改（靠前/池化/防撞车）；V9 改存量
 STEP 3  实现：按组件 spec 实现；§7 规则逐条过；新 token → 黄金值测试同步
-STEP 4  修绿：单窗构建 → 审计 → 读报告明细（V2）→ 修 → 复跑至 failed=0；行为级新逻辑补单测
+STEP 4  修绿：单窗构建 → 审计 + 官方读数对账 → 读报告明细（V2）→ 修 → 复跑至 failed=0 且官方读数 0 红/0 unmatched；行为级新逻辑补单测
 STEP 5  性能：组件级四阈值 + ≥100 实例批量（§11，不达标走 §11.3）
 STEP 6  回归：单测全绿 → 枚举门禁 → 全窗审计回归（期间禁改源码）
 STEP 7  收尾：删探针 → 文档三处同步（总账行/轮次记录/组件 spec）→ 门禁全绿即本地提交（推送等明确指令）→ 汇报（修复项/断言数/性能数/回归结果/遗留缺口）→ 开下一个组件

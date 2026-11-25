@@ -10,10 +10,11 @@
 
 ## 2. 一次组件验收的判定顺序（流程，细节见链接）
 1. **机器门全绿**：四主题 `-spec-auto` + 真窗 `--audit` + `-fp` + `api-audit` + `coverage`（命令见 DEV_MODE §2.5.D）。
-2. **差异合法**：`differences` 仅含 C11-B / 平台真不可做（GLOSSARY §4）；能力缺口不得挂账（CAPABILITY_ROADMAP）。
-3. **底层回归**：改基座/引擎 → 全示例构建 + 全窗 regression（隔离环境）。
-4. **收工两门**：`roundgate`（轮次四必填）+ `dockey`（文档一致性）。
-5. 全过 → 才能标 `🟩`（趋近零差异达标）。
+2. **官方读数对账**：`styletruth`（computed/token）+ `browserbase`（rect）**0 红 / 0 unmatched**；**每组件轮次必跑**（模板与三性映射见 COMPONENT_1TO1_VERIFY）。
+3. **差异合法**：`differences` 仅含 C11-B / 平台真不可做（GLOSSARY §4）；能力缺口不得挂账（CAPABILITY_ROADMAP）。
+4. **底层回归**：改基座/引擎 → 全示例构建 + 全窗 regression（隔离环境）。
+5. **收工两门**：`roundgate`（轮次四必填）+ `dockey`（文档一致性）。
+6. 全过 → 才能标 `🟩`（趋近零差异达标）。
 
 ## 3. “和官方一致”怎么证（不在本页定义）
 - 我方自指纹/审计只能证“自洽/无回归”，**不等于**与官方一致。

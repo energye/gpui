@@ -432,7 +432,7 @@ import { TimePicker } from 'antd';
 | **L1** | 行为 | 受控输入/选择、弹层、清除、校验 status、尺寸档 | Headless / behavior 测试 |
 | **L2** | Token / 几何 | 尺寸与颜色走 Theme；符合 §6.2 | Token 断言 / 布局测 |
 | **L3** | showcase 基线 | showcase多种式样按§6.8摆全进真窗；基线=数值指纹自动生成与对账（判色色占比/判形几何断言，差异以数字报告） | showcase/指纹对账 |
-| **L4** | 官方对账必验（非可选） | 建/大改基线时跑指纹基线对账：无头浏览器渲染官方 demo 与真窗帧同提取器数值对比（DEV_MODE §6.8，零截图零签字） | 建/大改基线必验 |
+| **L4** | 官方对账必验（非可选） | 官方 DOM 读数对账：computed 样式/token/rect/结构树 ↔ 我方 Resolve/TrackedRects/节点树，**0 红 / 0 unmatched**（DEV_MODE §6.8/§2.3.2，零截图零签字）；**每组件轮次必跑**；像素指纹只做我方回归 | 每轮必验 |
 
 **明确不做（TimePicker）：**
 

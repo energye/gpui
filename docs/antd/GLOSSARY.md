@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | `⬜` | 未开 | 未动手（无 examples 目录） |
 | `🚧` | 进行中 | 有 spec 未绿 / 有 WIP |
-| `🟩` | 绿（趋近零差异达标） | 门禁+roundgate 全绿，且 `differences` 仅含 C11-B/平台真不可做 |
+| `🟩` | 绿（趋近零差异达标） | 机器门全绿（**含官方读数对账 0 红/0 unmatched**）+ roundgate/dockey 绿，且 `differences` 仅含 C11-B/平台真不可做 |
 | `⛔` | 阻塞 | 依赖能力未建（登记于 CAPABILITY_ROADMAP） |
 
 ## 2. “1:1” 口径（2026-11-25 裁决：趋近零差异）

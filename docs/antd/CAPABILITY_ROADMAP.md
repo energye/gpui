@@ -33,6 +33,7 @@
 - 现状：`ingest/specgen/validate/coverage/styletruth/browserbase` 已有；domtruth/typegen/seqgen 未建。
 - 步骤：① domtruth：官方 `__snapshots__`→结构断言；② typegen：`.d.ts`→Props 核对；③ seqgen：官方 tests→when[]；④ 新门 `officialcheck`：styletruth(computed/token)+browserbase(rect)+domtruth(struct) 与我方 Resolve/TrackedRects/节点树逐条 diff。
 - 验收：每个 🟩 组件 officialcheck 0 红；每轮/大改基线强制跑。
+- 过渡（officialcheck 未建前）：按 [COMPONENT_1TO1_VERIFY.md](./COMPONENT_1TO1_VERIFY.md) 模板逐组件跑 `styletruth`/`browserbase`，结果 **0 红/0 unmatched** 才算收工；未跑的 🟩 按 PROGRESS 口径提示计「待复核」。
 
 ### P2 ② 动效/自定义绘制节点真窗快照（引擎）
 - 证据：BorderBeam 该节点实测快照不含其绘制（红填充 ratio=0；动效 Δ=0）。
