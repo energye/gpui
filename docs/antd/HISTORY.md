@@ -1517,6 +1517,17 @@
 - **完美形态四象限**：API +SuffixIcon/OnSearch；视觉前后缀卡；交互真键入；动态未动。
 - **提交**：[组件] 待提交。
 
+### 状态推进：Select → ⛔（能力前置登记）（2026-11-25）
+
+- **已完成**：官方读数 9 卡（basic/multiple/tags/search/size/variant/status/suffix/maxCount）+ 官方窗卡（variant/status/maxCount/前后缀）；ShowSearch 真输入（键入/过滤/↑↓/Enter/Esc、OnSearch、焦点注册）；prefix 文本/suffixIcon/真箭头/clear；allowClear/禁用实例入基本卡。
+- **剩余能力**：弹层绝对定位+flip、虚拟滚动（big-data）、optgroup/custom render/hide-selected/label-in-value/token、搜索选项高亮/IME；按计划 Select 转 ⛔，队列推进 AutoComplete，能力轮解除后回填。
+- **冗余复盘**：搜索/affix 复用 textinput/affix painter；无副本。
+- **根因与修复层**：搜索输入已修组件层；弹层 in-flow 属共享 overlay 能力（登记）。
+- **方案取舍**：不在窗内伪 overlay；能力轮一次修。
+- **完美形态四象限**：视觉静态/搜索真输入；交互键盘导航高亮/IME 挂账；动态未动。
+- **门禁**：select 四主题 spec-auto/audit + fp Δ=0 + api-audit/coverage PASS。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。
