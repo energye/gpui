@@ -19,6 +19,7 @@ import (
 	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/textinput"
 	"github.com/energye/gpui/ui/theme"
@@ -42,6 +43,12 @@ type AutoCompleteInstance struct {
 	// onChanged rebuilds the owning widget state after the instance tree
 	// changes (open/select/clear) so the declarative host re-renders.
 	onChanged func()
+	// F4 out-of-flow popup: registry handle + id + trigger absolute anchor
+	// (recorded in paintTrigger from pc.Origin). When open the suggestion list
+	// is rendered by the window PopupHost, not inside this widget's canvas.
+	popups     *PopupRegistry
+	popupID    string
+	triggerAbs rendering.Rect
 }
 
 // acRowKind marks one flattened dropdown row: a group title or an option.
@@ -61,7 +68,7 @@ type acRow struct {
 // BuildAutoComplete constructs one AutoComplete render subtree.
 func BuildAutoComplete(ctx ScopeCtx, p AutoCompleteProps) *AutoCompleteInstance {
 	c := ctx.Normalize()
-	in := &AutoCompleteInstance{props: p, ctx: c}
+	in := &AutoCompleteInstance{props: p, ctx: c, popupID: "ac-popup-" + p.TrackID}
 	in.r = ResolveSelect(c.Theme, SelectProps{
 		Size: p.Size, Variant: p.Variant, VariantSet: p.VariantSet,
 		Status: p.Status, Disabled: p.Disabled, ListHeight: p.ListHeight,
@@ -243,22 +250,18 @@ func (in *AutoCompleteInstance) refresh() {
 		}
 	}
 
-	totalH := h
 	in.list = nil
 	if in.open {
 		if lh, show := in.popupHeight(); show {
-			totalH = h + lh
 			in.list = prim.NewCustomPaint(popW, lh, in.paintList, true, nil)
 			in.list.SetDebugName("autocomplete-list-" + in.props.TrackID)
 		}
 	}
 
-	in.canvas = rendering.NewAbsoluteBox(popW, totalH)
+	in.canvas = rendering.NewAbsoluteBox(in.width(), h)
 	in.canvas.Place(in.trigger, 0, 0)
 	in.canvas.Place(in.box, in.r.PadInline, in.r.PadBlock)
-	if in.list != nil {
-		in.canvas.Place(in.list, 0, h)
-	}
+	// 弹层由窗口 PopupHost 出流渲染（不再放进本组件 canvas，避免撑高/裁剪）。
 
 	outer := rendering.RenderObject(in.canvas)
 	in.region = nil
@@ -275,8 +278,42 @@ func (in *AutoCompleteInstance) refresh() {
 }
 
 func (in *AutoCompleteInstance) notifyChanged() {
+	in.syncPopup()
 	if in.onChanged != nil {
 		in.onChanged()
+	}
+}
+
+// syncPopup registers/clears this dropdown's out-of-flow popup in the window
+// registry so the PopupHost renders it with overlay.Resolve placement/flip.
+func (in *AutoCompleteInstance) syncPopup() {
+	if in.popups == nil {
+		return
+	}
+	if in.open && in.list != nil {
+		lh := float64(len(in.rows())) * in.r.OptionHeight
+		if lh > in.r.ListHeight {
+			lh = in.r.ListHeight
+		}
+		in.popups.Set(in.popupID, PopupEntry{
+			Anchor: in.triggerAbs, Width: in.popupWidth(), Height: lh,
+			Placement: overlay.Bottom, Content: in.popupContent(),
+		})
+	} else {
+		in.popups.Clear(in.popupID)
+	}
+}
+
+func (in *AutoCompleteInstance) popupContent() Widget {
+	return GestureBox(renderObjectWidget{ro: in.list},
+		GestureProps{Label: in.popupID, OnTapAt: in.onListTapAt})
+}
+
+func (in *AutoCompleteInstance) onListTapAt(x, y float64) {
+	opts := in.optionsFlat()
+	row := int(y / in.r.OptionHeight)
+	if row >= 0 && row < len(opts) && !opts[row].Disabled {
+		in.selectOption(opts[row], false)
 	}
 }
 
@@ -452,6 +489,8 @@ func (in *AutoCompleteInstance) paintTrigger(pc *rendering.PaintContext, size re
 	}
 	r := in.r
 	w, h := size.Width, size.Height
+	// 记录触发框绝对锚点（供 PopupHost 出流定位弹层）。
+	in.triggerAbs = rendering.NewRect(pc.OriginX, pc.OriginY, w, h)
 	variant := InputResolveVariant(InputProps{Variant: in.props.Variant, VariantSet: in.props.VariantSet})
 	if r.Bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, w, h, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
@@ -540,15 +579,9 @@ func (in *AutoCompleteInstance) Outer() rendering.RenderObject {
 	return in.outer
 }
 
-// Size reports the trigger + popup edges.
+// Size reports the trigger edges (popup is out-of-flow via PopupHost).
 func (in *AutoCompleteInstance) Size() (float64, float64) {
-	h := in.triggerH()
-	if in.open {
-		if lh, show := in.popupHeight(); show {
-			h += lh
-		}
-	}
-	return in.popupWidth(), h
+	return in.width(), in.triggerH()
 }
 
 // FocusNode returns the edit focus node.

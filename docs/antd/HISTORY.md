@@ -1792,3 +1792,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：本步为基础设施，四象限在组件迁移后逐组件验收；当前仅 placement/flip 机制经 headless 证明。
 - **未做（如实标注）**：把宿主挂窗口/页面根 + 弹层登记表（支持动态 open/close/anchor 更新 + 触发重建）+ 迁移 AutoComplete→Select→其余 8 组件 + 审计/V9/全回归/fp 重基线（下一步）。
 - **提交**：[引擎] 待提交
+
+### F4 stage2：AutoComplete 弹层迁移到出流 PopupHost（可翻转）（2026-11-26，F4 数据录入弹层第 2 步）
+
+- **轮次类型**：F4 能力接线（首个组件 AutoComplete 迁出流）。影响面=`ui/kit/popup_host.go`（改有状态宿主）+ `auto_complete_render/state` + auto-complete 窗；触引擎（PopupHost 状态化）+ 组件 → 全回归。
+- **实现**：PopupHost 改有状态（读 `Window.Popups()` 登记表 + `SetOnChange→SetState` 响应重建 + 视口回退 `Window.Size()`）；AutoComplete 触发框 `paintTrigger` 回填绝对锚点 `triggerAbs`，开/关/过滤变化（事件处理里）→ `Window.Popups().Set/Clear` 登记弹层（Content = `GestureBox(列表, OnTapAt→选行)`），`Size()` 只算触发框；示例页根 `Stack(doc.Page, PopupHost)` 挂全窗宿主。
+- **验证**：B-ac1 强化断言 `popup_count==1` + `popup.h==96`（open 时弹层真登记到 `Window.Popups()`，宿主出流渲染）；真窗四主题 failed=0、headless 四主题 failed=0、fp 四主题 Δ=0、api-audit red=0、coverage PASS；全示例 build exit0 + 全量 headless regression windows=87 0 失败。
+- **坑与教训**：组件在 Build 期登记会 reentrancy → 改到事件处理里（`notifyChanged` 末尾 `syncPopup`）登记；锚点靠 `paintTrigger` 的 `pc.Origin` 回填（点击时触发框已绘制→可用）；出流后组件 `Size` 只算触发器（不再撑高/裁剪）。
+- **冗余复盘**：placement 复用 `overlay.Resolve`；Host 复用 `AbsoluteBox`+`Passthrough`；Content 复用 `GestureBox` 交互 + `renderObjectWidget`；未新造事件/浮层引擎。
+- **根因与修复层**：数据录入弹层此前一律 in-flow；本步把 AutoComplete 首个迁到 in-tree 全窗 `PopupHost`（能力层），其余组件照此模板。
+- **方案取舍**：in-tree 全窗宿主（TrackedRects/审计免改造）优于 `overlay.State` band；flip 目前竖直 Bottom↔Top（视口不足翻上）；滚动跟随/多弹层 z 序/其余 placement 方向后续补。
+- **完美形态四象限**：AutoComplete 弹层视觉/交互 真窗✓（可翻转、可点选）；其余 7 组件与滚动跟随/多方向 placement 待迁。
+- **未做（如实标注）**：其余 7 组件迁移；滚动跟随重定位；多弹层 z 序；top/bottomLeft 等其余 placement 方向（当前 Bottom+flip）；跨组件 outside/Esc 统一关层。
+- **提交**：[引擎] 待提交

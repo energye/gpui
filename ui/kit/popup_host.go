@@ -10,20 +10,17 @@
 
 package kit
 
-// popup_host.go — F4 数据录入弹层通用宿主（foundation）。
+// popup_host.go — F4 数据录入弹层通用宿主。
 //
-// 目标：让下拉/面板类弹层（Select/AutoComplete/Mentions/Cascader/TreeSelect/
-// DatePicker/TimePicker/ColorPicker）不再被限制为「in-flow 贴触发框下方、撑高
-// 组件、被父裁剪」，而是浮动在全窗层、按 overlay.Resolve 做 placement + 视口
-// flip/shift。
+// 让下拉/面板类弹层浮动在全窗层，按 overlay.Resolve 做 placement + 视口
+// flip/shift，而不是被限制为 in-flow 贴下方、撑高组件、被父裁剪。
 //
-// 设计要点（关键）：
-//   - 宿主是 **普通 in-tree widget**（多子 renderWithChildren），挂在窗口根/页面
-//     根的全窗层 → 弹层内容仍在主渲染树里，`TrackedRects`/审计照常可见（不像
-//     `overlay.State` 出流 band 需要另改审计）。
-//   - 全窗 `AbsoluteBox` 开 `Passthrough`：空白处的指针穿透到背后主内容，只有
-//     弹层内容（自带 InteractiveRegion）捕获点击。
-//   - placement/flip 一律委托 `overlay.Resolve`（不在此重算十二向几何）。
+// 关键：
+//   - 宿主是普通 in-tree widget（多子 renderWithChildren），挂窗口/页面根的全窗
+//     层 → 弹层内容仍在主渲染树里，TrackedRects/审计照常可见。
+//   - 全窗 AbsoluteBox 开 Passthrough：空白处指针穿透到背后主内容，只有弹层内容
+//     （自带 InteractiveRegion）捕获点击。
+//   - placement/flip 一律委托 overlay.Resolve。
 
 import (
 	"github.com/energye/gpui/ui/overlay"
@@ -31,8 +28,7 @@ import (
 )
 
 // PopupEntry describes one floating popup placed relative to an anchor rect in
-// logical window coordinates. Width/Height are the popup's outer size (the
-// caller knows it before layout; renderWithChildren runs before child layout).
+// logical window coordinates.
 type PopupEntry struct {
 	Anchor        rendering.Rect
 	Width, Height float64
@@ -40,20 +36,57 @@ type PopupEntry struct {
 	Content       Widget
 }
 
-// PopupHost renders floating popups in a full-window pass-through layer,
-// positioned via overlay.Resolve (placement + viewport flip/shift). It is a
-// normal in-tree multi-child widget: popup content stays in the main render
-// tree (TrackedRects/audit see it), and the pass-through layer only captures
-// pointer input on the popup content itself.
+// PopupHost renders floating popups in a full-window pass-through layer.
+//
+// Two modes:
+//   - Entries set (static, used by tests/atomic probes): renders them directly.
+//   - Entries empty: reads the owning window's PopupRegistry (production), and
+//     re-renders when the registry notifies (open/close/filter change).
 type PopupHost struct {
-	// ViewportW/H is the window client size in logical px (caller supplies).
+	// ViewportW/H is the window client size in logical px; 0 → read from window.
 	ViewportW, ViewportH float64
 	Entries              []PopupEntry
 }
 
-func (h PopupHost) childWidgets() []Widget {
-	out := make([]Widget, 0, len(h.Entries))
-	for _, e := range h.Entries {
+func (h PopupHost) CreateState() State { return &popupHostState{props: h} }
+
+type popupHostState struct {
+	StateBase
+	props PopupHost
+	reg   *PopupRegistry
+}
+
+func (s *popupHostState) Build(ctx BuildContext) Widget {
+	entries := s.props.Entries
+	vw, vh := s.props.ViewportW, s.props.ViewportH
+	if w := ctx.Window(); w != nil {
+		if vw <= 0 || vh <= 0 {
+			if a, b := w.Size(); a > 0 && b > 0 {
+				vw, vh = float64(a), float64(b)
+			}
+		}
+		if len(s.props.Entries) == 0 {
+			if r := w.Popups(); r != nil {
+				if s.reg != r {
+					s.reg = r
+					r.SetOnChange(func() { s.SetState(func() {}) })
+				}
+				entries = r.Entries()
+			}
+		}
+	}
+	return popupLayer{entries: entries, vw: vw, vh: vh}
+}
+
+// popupLayer composes the entries into a full-window pass-through AbsoluteBox.
+type popupLayer struct {
+	entries []PopupEntry
+	vw, vh  float64
+}
+
+func (l popupLayer) childWidgets() []Widget {
+	out := make([]Widget, 0, len(l.entries))
+	for _, e := range l.entries {
 		c := e.Content
 		if c == nil {
 			c = SizedBox(0, 0, nil)
@@ -63,32 +96,23 @@ func (h PopupHost) childWidgets() []Widget {
 	return out
 }
 
-func (h PopupHost) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
-	pw, ph := h.ViewportW, h.ViewportH
-	if (pw <= 0 || ph <= 0) && ctx != nil {
-		if wn := ctx.Window(); wn != nil {
-			if w, hh := wn.Size(); w > 0 && hh > 0 {
-				pw, ph = float64(w), float64(hh)
-			}
-		}
-	}
-	box := rendering.NewAbsoluteBox(pw, ph)
+func (l popupLayer) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
+	box := rendering.NewAbsoluteBox(l.vw, l.vh)
 	box.Passthrough = true
 	box.SetDebugName("popup-host")
-	for i, e := range h.Entries {
+	for i, e := range l.entries {
 		if i >= len(children) || children[i] == nil {
 			continue
 		}
 		res := overlay.Resolve(e.Anchor, e.Width, e.Height, e.Placement,
-			&overlay.ResolveOptions{ViewportW: pw, ViewportH: ph, Flip: true, Shift: true})
+			&overlay.ResolveOptions{ViewportW: l.vw, ViewportH: l.vh, Flip: true, Shift: true})
 		box.Place(children[i], res.X, res.Y)
 	}
 	return box
 }
 
-// ResolvePopupPlacement is the canonical placement entry for popup hosts: anchor
-// rect + popup size + viewport through overlay.Resolve (placement + flip +
-// shift), never local twelve-direction math.
+// ResolvePopupPlacement is the canonical placement entry for popups: anchor rect
+// + popup size + viewport through overlay.Resolve (placement + flip + shift).
 func ResolvePopupPlacement(anchor rendering.Rect, ow, oh, vw, vh float64, want overlay.Placement) overlay.Resolved {
 	return overlay.Resolve(anchor, ow, oh, want,
 		&overlay.ResolveOptions{ViewportW: vw, ViewportH: vh, Flip: true, Shift: true})
