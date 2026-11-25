@@ -1344,6 +1344,20 @@
 - **完美形态四象限**：API（+Symbol；富子节点挂账）/ 视觉（值层 + demo 实例文本对齐）/ 交互（展开 symbol 生效；容器结构挂账）/ 动态（本批未动）。
 - **提交**：[组件] 待提交。
 
+### 官方读数重认证轮：FloatButton 第 1 步（官方读数 + 缺口清单）（2026-11-25）
+
+- **官方读数**：`styletruth --component float-button --demos basic,type,shape,content,badge,group,group-menu,placement,controlled,back-top` → `examples/kit/float-button/testdata/official_dom_default.json`（10 cards / 254 elements）。
+- **值层对账（好的一面）**：标准按钮 40×40、icon 18（icon-only）/14（content 变体）、content 字体 12、content 按钮 40×54（icon+两行）/40×40（纯 content）、group 列表 40×152（3 子件，gap 16）、badge dot 6、颜色 white/#1677ff/#ff4d4f；我方 Resolve 的 40 / 圆 20 / 方 6 / 颜色一致；**icon-with-content 应为 14，当前 18**。
+- **组件缺口（下一轮修）**：① `paintIcon` 当前画**色块占位**，不是真图标——应复用 `prim.PaintIconGlyph`/`IconPainterFor`（图标集已有），并把 fixture 图标名改为官方 AntdIcon 名；② content 布局当前单行/固定高 40，官方为 40 宽自动高（40/54）、text 换行、icon 14、纯 content 40×40；③ `FloatButtonGroupProps` 缺 `Icon`（官方菜单/placement 触发器图标）；④ Group/BackTop 子件组成、badge 组合（custom color/overflow/组内）、tooltip、菜单动效未接。
+- **窗实例缺口（下一轮修）**：官方 10 卡 vs 窗 11 卡（多一张非官方「禁用」卡）；type 官方 2（primary/default）vs 1；shape 官方 2（circle/square 均 primary）vs 1（square default）；content 官方 3 vs 1；badge 官方 3 组组合 vs 2 个独立；group 官方 2 组（3/4 子件含 BackTop）vs 1 组 2 子件；menu 官方 click/hover 2 组 primary+icon vs 1 组 default 无 icon；placement 官方 4 组 2 子件+方向 icon vs 1 子件；controlled 官方 2 组 3 子件 vs 1 组 1 子件；back-top 官方 scroll0 隐藏（0 元素）。
+- **结论**：值层对齐；图标/content/组属性/窗实例是**组件+窗层**下一轮工作；tooltip(F4)/draggable(三方)/classNames(C11)/href/htmlType/BackTop target/菜单动效维持已声明差异。FloatButton 状态 🟨→🟡，队列继续 FloatButton（不跳）。
+- **冗余复盘**：图标计划复用 prim 既有 glyph painter 与图标集，不新造图标；窗实例复用 `fbFixtures` 单源。
+- **根因与修复层**：图标占位/content 布局/Group Icon 属**组件层**；实例数量/卡片组成属**窗层**；本轮只落读数与台账，不半改。
+- **方案取舍**：先完成官方读数与缺口清单，组件修复一次成组进行（避免读数轮顺手改一半）；不在窗内绕组件洞。
+- **完美形态四象限**：API（Group +Icon 待补；tooltip 挂账）/ 视觉（值层对齐；图标/content 待修）/ 交互（菜单动效挂账）/ 动态（未动）。
+- **门禁**：本轮零代码改动（读数/文档）；roundgate+dockey 绿。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。
