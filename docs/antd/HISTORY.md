@@ -1285,4 +1285,18 @@
 - **完美形态四象限**：交互（hover/disabled 真窗断言补上）；视觉/API/动态 本批未动。
 - **未做（如实标注）**：active/press、键盘/focus 真窗；loading 旋转逐帧差；缺失 demo；10 项 API diff——见 COMPONENT_1TO1_VERIFY §4。
 - **门禁（全绿）**：`button` 四主题 `--audit` failed=0（default/dark/compact/dark-compact）；headless `-spec-auto` failed=0。
+- **提交**：[组件] 85b7785b。
+
+### 缺口补齐轮：locale 余项（Pagination showTotal 本地化）（2026-11-25）
+
+- **实现**：Pagination showTotal 文案由硬编码「共 N 条」改走 `LocaleText(in.ctx.Locale, "Pagination.totalText", "total", N)`（zh「共 N 条记录」/en「Total N items」）。当前无窗口启用 `ShowTotal:true` → 渲染零变化、fp 不变。
+- **spec**：新增单测 `pagination_locale_test.go`（zh/en/空语言回退）；无公开 API 变更。
+- **性能**：无影响（纯文案）。
+- **坑与教训**：默认 zh 文案由「共 N 条」→「共 N 条记录」（对齐官方 `locale.totalText`）；因无窗展示 showTotal 故不影响任何窗 fp。sizeChip「N 条/页」仍硬编码、暂缺表键，留待补。
+- **冗余复盘**：复用 `LocaleText` 表与既有 Pagination 渲染；无重复。
+- **根因与修复层**：现象＝英文 locale 下 showTotal 仍中文；根因＝文案硬编码；修在 **ui/kit/pagination_render.go（组件渲染层）**。
+- **方案取舍**：本批只本地化有表键的 showTotal；sizeChip「条/页」无键暂留，不硬造。
+- **完美形态四象限**：视觉（文案随 locale，默认 fp Δ=0）/API/交互/动态 本批未动。
+- **未做（如实标注）**：Select 空态占位、sizeChip「条/页」、Pagination 其余 web 专属文案；见 CAPABILITY P0①。
+- **门禁（全绿）**：`pagination` 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`pagination_locale_test.go` 绿。
 - **提交**：[组件] 待提交。

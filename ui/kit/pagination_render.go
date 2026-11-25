@@ -175,7 +175,7 @@ func (in *PaginationInstance) showTotalWidth() float64 {
 }
 
 func (in *PaginationInstance) showTotalText() string {
-	return "共 " + itoaInt(in.props.Total) + " 条"
+	return LocaleText(in.ctx.Locale, "Pagination.totalText", "total", in.props.Total)
 }
 
 // onTapAt routes a click to a page item.
