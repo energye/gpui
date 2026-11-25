@@ -1735,3 +1735,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API picker/format/value/disabledDate/size/variant/status/... ✓；视觉 trigger 32 + 日历 6×7 网格 ✓（overlay 位置 DIFF）；交互 开合/选日期真渲染 ✓；动态 无动画。
 - **未做（如实标注）**：RangePicker/多 picker 面板+web 专属/时间选择 picker/time/placement/overlay flip(F4)/locale/月份切换导航/cell-render/preset/mode/multiple。
 - **提交**：[组件] 待提交
+
+### TimePicker 运行期开合重建 + 官方读数（2026-11-25）
+
+- **轮次类型**：缺口补齐/缺陷修复（运行期开合重建）+ 官方读数。影响面=TimePicker 组件（render/state）+ 示例；组件局部。
+- **根因与修复层**：现象=运行期点击触发框后时/分/秒面板不出现；根因=`timePickerState.Build` 用 SizedBox 固定 Build 时尺寸、toggle 后只 refresh 不通知，新 canvas（含 panel）不被挂载 + SizedBox 尺寸过期——与 DatePicker 同类。修复落组件层：`onChanged` + toggle 后 notifyChanged；state.Build 接 `onChanged=SetState`。列格选择改变的是 value（面板尺寸不变），repaint 即可（MarkNeedsPaint trigger+panel）。
+- **spec**：B-tp1 展开用例由「只 is_open 事实」加 `geometry tp#0 h∈[150,400]`，证明面板真挂载（补强假绿）。
+- **门禁**：四主题 headless/audit failed=0（含 B-tp1 几何）；fp 重基线四主题 Δ=0；api-audit red=0；coverage PASS；go build ./examples + kit 单测。
+- **官方读数**：styletruth --component time-picker --demos basic,12hours,disabled,size,status,variant,suffix,value → official_dom_default.json（trigger 高 32/40 对上）。
+- **坑与教训**：同 DatePicker——开合改变尺寸必须 onChanged→SetState；纯选择(值变/结构不变)用 repaint 足够。is_open 事实不足以证明面板挂载，须配几何。
+- **冗余复盘**：复用 DatePickerResolved time 几何/Input 几何；onChanged→SetState 同族同构；未进引擎层。
+- **方案取舍**：更优解=组件内 AbsoluteBox+onChanged 重建；RangePicker/disabledTime/placement/overlay/locale 依赖 F4/P1，不伪做。
+- **完美形态四象限**：API format/value/steps/use12Hours/showNow/... ✓；视觉 trigger + 三列面板 ✓（overlay 位置 DIFF）；交互 开合/选列真渲染 ✓；动态 无动画。
+- **未做（如实标注）**：RangePicker/disabledTime/changeOnScroll/coloredPopup/hideColumn/intervalOptions/needConfirm/addon/placement/overlay flip(F4)/locale。
+- **提交**：[组件] 待提交

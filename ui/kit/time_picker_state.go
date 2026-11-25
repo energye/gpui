@@ -44,6 +44,7 @@ func (s *timePickerState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(p)
 	}
+	s.inst.onChanged = func() { s.SetState(func() {}) }
 	w, h := s.inst.Size()
 	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
 }

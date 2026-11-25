@@ -33,6 +33,9 @@ type TimePickerInstance struct {
 	panel   *rendering.RenderBox
 	canvas  *rendering.AbsoluteBox
 	outer   rendering.RenderObject
+	// onChanged rebuilds the owning widget state after open toggle so the
+	// declarative host re-renders the new panel size.
+	onChanged func()
 }
 
 // BuildTimePicker constructs one TimePicker render subtree.
@@ -138,6 +141,7 @@ func (in *TimePickerInstance) onTapAt(x, y float64) {
 			in.props.OnOpenChange(in.open)
 		}
 		in.refresh()
+		in.notifyChanged()
 		return
 	}
 	// 面板区：按列/行定位。
@@ -278,6 +282,12 @@ func (in *TimePickerInstance) repaint() {
 	}
 	if in.panel != nil {
 		in.panel.MarkNeedsPaint()
+	}
+}
+
+func (in *TimePickerInstance) notifyChanged() {
+	if in.onChanged != nil {
+		in.onChanged()
 	}
 }
 

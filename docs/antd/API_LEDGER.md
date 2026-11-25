@@ -956,3 +956,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（date_picker_render/state） | 内部 `onChanged`→SetState 重建（非公开 API）：toggle/selectDate 后 notifyChanged，修「运行期开合/选日期后日历面板不挂载（state SizedBox 固定旧尺寸+旧 canvas）」根因 | 公开 API 面不变；运行期开合/选中真渲染 |
 | kit 示例 | `examples/kit/date-picker` | 强化 B-dp1 展开用例（加几何 h∈[150,400] 断言，证明面板真挂载）；official_dom_default.json（9 demo） | trigger 高度 32 官方对上 |
+
+## 2026-11-25 修订（TimePicker 运行期开合重建 + 官方读数）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（time_picker_render/state） | 内部 `onChanged`→SetState 重建（非公开 API）：toggle 后 notifyChanged，修「开合后时/分/秒面板不挂载（SizedBox 固定旧尺寸）」根因；列格选择走 repaint（面板不改变尺寸，高亮/文本随重绘） | 公开 API 面不变；运行期开合真渲染 |
+| kit 示例 | `examples/kit/time-picker` | 强化 B-tp1 展开用例（加几何 h∈[150,400] 证明面板真挂载）；official_dom_default.json（8 demo） | trigger 高 32/40 官方对上 |
