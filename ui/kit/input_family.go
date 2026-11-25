@@ -46,6 +46,9 @@ func (s *inputTextAreaState) Build(ctx BuildContext) Widget {
 	ip.MaxLength = p.MaxLength
 	ip.OnChange = p.OnChange
 	ip.TrackID = p.TrackID
+	// ConfigProvider ctx：TextArea 无 size/variant 旋钮，尺寸/外观一律随 ctx；
+	// 显式 disabled 仍与 ctx 或。DefaultInputProps 烘焙的 medium 由 ctx 覆盖。
+	ip.Size, ip.Variant, ip.VariantSet, ip.Disabled = inputScope(ctx, "", "", false, p.Disabled)
 	if s.inst == nil {
 		s.inst = BuildInput(ctx.ScopeCtx(), ip)
 	} else {
@@ -102,6 +105,7 @@ func (s *inputSearchState) DidUpdateWidget(old, next Widget) {
 func (s *inputSearchState) Build(ctx BuildContext) Widget {
 	p := s.props
 	ip := p.InputProps
+	ip.Size, ip.Variant, ip.VariantSet, ip.Disabled = inputScope(ctx, ip.Size, ip.Variant, ip.VariantSet, ip.Disabled)
 	if ip.TrackID == "" {
 		ip.TrackID = p.TrackID
 	}
@@ -157,6 +161,7 @@ func (s *inputPasswordState) DidUpdateWidget(old, next Widget) {
 func (s *inputPasswordState) Build(ctx BuildContext) Widget {
 	p := s.props
 	ip := p.InputProps
+	ip.Size, ip.Variant, ip.VariantSet, ip.Disabled = inputScope(ctx, ip.Size, ip.Variant, ip.VariantSet, ip.Disabled)
 	if ip.TrackID == "" {
 		ip.TrackID = p.TrackID
 	}
@@ -211,7 +216,10 @@ func (s *inputOTPState) Build(ctx BuildContext) Widget {
 		n = 6
 	}
 	seed := ctx.Theme()
-	r := ResolveInput(seed, InputProps{Size: p.Size, Variant: p.Variant})
+	// ConfigProvider ctx：OTP 有 Size/Variant（无 VariantSet 位），显式值优先，否则随 ctx；
+	// 每格方形宽随解析后高度保持一致。
+	sz, vr, _, dis := inputScope(ctx, p.Size, p.Variant, p.Variant != "", p.Disabled)
+	r := ResolveInput(seed, InputProps{Size: sz, Variant: vr, Disabled: dis})
 	// 每格一个单字符 Input；separator 在指定索引后插分隔文本。
 	digits := make([]string, n)
 	initial := p.Value
@@ -231,9 +239,9 @@ func (s *inputOTPState) Build(ctx BuildContext) Widget {
 	var boxes []Widget
 	for i := 0; i < n; i++ {
 		ip := DefaultInputProps()
-		ip.Size = p.Size
-		ip.Variant = p.Variant
-		ip.Disabled = p.Disabled
+		ip.Size = sz
+		ip.Variant = vr
+		ip.Disabled = dis
 		ip.Width = r.Height // OTP 每格接近方形
 		ip.TrackID = p.TrackID + "-" + itoaInt(i)
 		ip.Value = display(i)

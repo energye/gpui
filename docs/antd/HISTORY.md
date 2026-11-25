@@ -1187,4 +1187,18 @@
 - **完美形态四象限**：本批覆盖 10 控件——API（无新增公开 API；ctx 回退经共享器，零值安全）/视觉（默认不变，fp 四主题 Δ=0；provider 下尺寸/外观随 ctx 生效，headless 断言）/交互（disabled 随 ctx，`ctx.Disabled()` 已入共享器）/动态（无动画，不适用）；组件级四象限随全族接线完成。
 - **未做（如实标注）**：Input 子件 TextArea/Search/Password/OTP/Group、locale 文案接线（仅 qrcode 消费 `ctx.Locale()`）、Button/Switch/Radio 等尺寸档、popup*/renderEmpty/getPopup——见 CAPABILITY_ROADMAP P0①。
 - **门禁（V9 全绿）**：10 组件（Input + 9）四主题：`-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`go vet ./ui/kit` 0、`go test ./ui/kit` 81 文件全绿、全部 kit 示例 `go build ./examples/kit/...` 过。
-- **提交**：[组件] 待负责人确认后提交。
+- **提交**：[组件] d91c74e6。
+
+### 缺口补齐轮：组件读 ctx（第 3 批：Input 子件 TextArea/Search/Password/OTP）（2026-11-25）
+
+- **实现**：把 Input 家族子件补接 ctx——TextArea（无 size/variant 旋钮→尺寸/外观一律随 ctx，disabled 与 ctx 或，覆盖 `DefaultInputProps` 烘焙的 medium）；Search/Password（内嵌 `InputProps`，经 `inputScope` 走「显式>ctx>默认」）；OTP（有 Size/Variant 无 VariantSet 位→以 `p.Variant!=""` 作显式判据，显式优先否则随 ctx，并令每格方形宽随解析后高度保持方形）。全部复用共享 `inputScope`，无新增解析逻辑；InputGroup 为布局壳（不渲染输入）→N/A。
+- **spec**：`input_family_scope_test.go` 增 `TestInputFamilySubWidgetsScope`（TextArea/Search/Password/OTP 三档高度随 ctx 严格有序；Search/Password/OTP 显式 small 在 ctx large 下=ctx small）。无 API 面变更。
+- **性能**：解析期一次性；`input` 四主题 fp 全 Δ=0 证稳态绘制零变化。
+- **坑与教训**：① TextArea 用 `DefaultInputProps` 烘焙 medium 会掩盖 ctx→必须传 `size=""` 强制走 ctx；② OTP 每格原本经嵌套 `Input(ip)` 高度已随 ctx，但格宽取 `r`（Size=props 未随 ctx）会非方形→一并按 ctx 解析；③ OTP 无 VariantSet 位→用 `p.Variant!=""` 判显式；④ 多行件（Mentions/TextArea）高度非 Input 高度→测试用相对断言而非绝对档值。
+- **冗余复盘**：全部复用**单实现** `inputScope`（`ui/kit/input_scope.go`），TextArea/Search/Password/OTP 各仅加一行调用，无第二份解析逻辑。结论：**无重复副本**。
+- **根因与修复层**：现象＝ConfigProvider size/variant 对 TextArea/Search/Password/OTP 无可感知变化；根因＝这些子件直连 `BuildInput` 绕过 `state.scopeProps`，且 TextArea 用 `DefaultInputProps` 烘焙 medium；修在 **kit 组件 Build 层**（`ui/kit/input_family.go` 各 Build 前置 `inputScope`），非示例/上层补丁。
+- **方案取舍**：沿用批 2 的「显式>ctx>默认」范式与共享器；Group 判定为布局壳（不渲染输入、无 size 语义）→不接、记 N/A，避免为凑齐而造无意义消费。
+- **完美形态四象限**：本批覆盖 Input 子件——API（无新增公开 API；ctx 回退经共享器）/视觉（默认不变 fp Δ=0；provider 下 TextArea/Search/Password/OTP 尺寸随 ctx，headless 断言）/交互（disabled 随 ctx）/动态（无动画，不适用）；Input 家族接线至此完整。
+- **未做（如实标注）**：locale 文案接线、Button/Switch/Radio 等尺寸档、popup*/renderEmpty；InputGroup 尺寸传导（布局壳，N/A）。见 CAPABILITY_ROADMAP P0①。
+- **门禁（V9 全绿）**：`input` 组件四主题：`-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`go vet ./ui/kit` 0、`go test ./ui/kit` 全绿、`go test ./examples/kit/input` 绿。
+- **提交**：[组件] 待提交。
