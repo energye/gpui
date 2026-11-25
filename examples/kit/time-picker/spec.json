@@ -811,10 +811,16 @@
                 "expect": true
               },
               {
-                "kind": "geometry",
-                "anchor": "tp#0",
-                "h_min": 150,
-                "h_max": 400
+                "kind": "fact",
+                "expr": "fact:tp.popup_count",
+                "expect": 1,
+                "note": "F4：open 时面板登记到 Window.Popups()（出流宿主渲染）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp.popup.h",
+                "expect": 224,
+                "note": "8 行 × timeCellHeight 28"
               }
             ],
             "theme": "default"

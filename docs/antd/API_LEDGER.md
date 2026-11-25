@@ -997,3 +997,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（popup_host/auto_complete_render/state） | `PopupHost` 改有状态（读 Window.Popups() + 响应重建）；AutoComplete 弹层迁到 PopupHost 出流（触发框 paint 回填绝对锚点、事件里 Set/Clear 登记、Size 只算 trigger） | AutoComplete 弹层可翻转浮动；其余组件照此模板迁移 |
 | 示例 | `examples/kit/auto-complete` | 页根 Stack(doc.Page, PopupHost)；B-ac1 加 popup_count/popup.h 断言 | 首个 F4 出流弹层组件样板 |
+
+## 2026-11-26 修订（F4 stage2：TimePicker 迁出流）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（time_picker_render/state） | TimePicker 面板迁 PopupHost 出流（triggerAbs 回填 + 事件 Set/Clear + Size 只算 trigger；onTapAt 拆 onPanelTapAt） | 第 2 个 F4 出流弹层组件 |
+| 示例 | `examples/kit/time-picker` | 页根 Stack(doc.Page, PopupHost)；B-tp1 改 popup 登记事实 | — |

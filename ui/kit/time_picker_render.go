@@ -16,6 +16,7 @@ package kit
 import (
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -36,12 +37,16 @@ type TimePickerInstance struct {
 	// onChanged rebuilds the owning widget state after open toggle so the
 	// declarative host re-renders the new panel size.
 	onChanged func()
+	// F4 out-of-flow popup: registry handle + id + trigger absolute anchor.
+	popups     *PopupRegistry
+	popupID    string
+	triggerAbs rendering.Rect
 }
 
 // BuildTimePicker constructs one TimePicker render subtree.
 func BuildTimePicker(ctx ScopeCtx, p TimePickerProps) *TimePickerInstance {
 	c := ctx.Normalize()
-	in := &TimePickerInstance{props: p, ctx: c}
+	in := &TimePickerInstance{props: p, ctx: c, popupID: "tp-popup-" + p.TrackID}
 	in.r = ResolveDatePicker(c.Theme, DatePickerProps{
 		Size: p.Size, Variant: p.Variant, VariantSet: p.VariantSet,
 		Status: p.Status, Disabled: p.Disabled,
@@ -89,20 +94,16 @@ func (in *TimePickerInstance) refresh() {
 	in.trigger.SetDebugName("timepicker-trigger-" + in.props.TrackID)
 
 	panelH := in.panelHeight()
-	totalH := h
-	if in.open {
-		totalH = h + panelH
-	}
-	in.canvas = rendering.NewAbsoluteBox(w, totalH)
+	in.canvas = rendering.NewAbsoluteBox(w, h)
 	in.canvas.Place(in.trigger, 0, 0)
 	if in.open {
 		pw := in.r.TimeColumnWidth * float64(in.columnCount())
 		in.panel = prim.NewCustomPaint(pw, panelH, in.paintPanel, true, nil)
 		in.panel.SetDebugName("timepicker-panel-" + in.props.TrackID)
-		in.canvas.Place(in.panel, 0, h)
 	} else {
 		in.panel = nil
 	}
+	// 面板由窗口 PopupHost 出流渲染（不再放进本组件 canvas，避免撑高/裁剪）。
 
 	outer := rendering.RenderObject(in.canvas)
 	in.region = nil
@@ -126,28 +127,31 @@ func (in *TimePickerInstance) columnCount() int {
 	return 2
 }
 
-// onTapAt routes trigger toggle / column cell select.
+// onTapAt routes trigger toggle (panel clicks come via PopupHost content).
 func (in *TimePickerInstance) onTapAt(x, y float64) {
 	h := in.r.Height
-	if y < h {
-		if in.props.OpenSet {
-			if in.props.OnOpenChange != nil {
-				in.props.OnOpenChange(!in.props.Open)
-			}
-			return
-		}
-		in.open = !in.open
-		if in.props.OnOpenChange != nil {
-			in.props.OnOpenChange(in.open)
-		}
-		in.refresh()
-		in.notifyChanged()
+	if y >= h {
 		return
 	}
-	// 面板区：按列/行定位。
-	py := y - h
+	if in.props.OpenSet {
+		if in.props.OnOpenChange != nil {
+			in.props.OnOpenChange(!in.props.Open)
+		}
+		return
+	}
+	in.open = !in.open
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(in.open)
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+// onPanelTapAt routes a click inside the hour/minute(/second) columns (the panel
+// is rendered by the window PopupHost; this receives local panel coords).
+func (in *TimePickerInstance) onPanelTapAt(x, y float64) {
 	col := int(x / in.r.TimeColumnWidth)
-	row := int(py / in.r.TimeCellHeight)
+	row := int(y / in.r.TimeCellHeight)
 	switch col {
 	case 0:
 		hv := row * TimePickerStep(in.props.HourStep)
@@ -171,7 +175,8 @@ func (in *TimePickerInstance) onTapAt(x, y float64) {
 	if in.props.OnChange != nil && in.hasVal {
 		in.props.OnChange(in.value)
 	}
-	in.repaint()
+	in.refresh()
+	in.notifyChanged()
 }
 
 // paintTrigger draws the input box + selected time text.
@@ -181,6 +186,8 @@ func (in *TimePickerInstance) paintTrigger(pc *rendering.PaintContext, size rend
 	}
 	r := in.r
 	w, h := size.Width, size.Height
+	// 记录触发框绝对锚点（供 PopupHost 出流定位面板）。
+	in.triggerAbs = rendering.NewRect(pc.OriginX, pc.OriginY, w, h)
 	variant := InputResolveVariant(InputProps{Variant: in.props.Variant, VariantSet: in.props.VariantSet})
 	if r.Bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, w, h, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
@@ -286,9 +293,31 @@ func (in *TimePickerInstance) repaint() {
 }
 
 func (in *TimePickerInstance) notifyChanged() {
+	in.syncPopup()
 	if in.onChanged != nil {
 		in.onChanged()
 	}
+}
+
+// syncPopup registers/clears the out-of-flow time column panel.
+func (in *TimePickerInstance) syncPopup() {
+	if in.popups == nil {
+		return
+	}
+	if in.open && in.panel != nil {
+		pw := in.r.TimeColumnWidth * float64(in.columnCount())
+		in.popups.Set(in.popupID, PopupEntry{
+			Anchor: in.triggerAbs, Width: pw, Height: in.panelHeight(),
+			Placement: overlay.Bottom, Content: in.popupContent(),
+		})
+	} else {
+		in.popups.Clear(in.popupID)
+	}
+}
+
+func (in *TimePickerInstance) popupContent() Widget {
+	return GestureBox(renderObjectWidget{ro: in.panel},
+		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt})
 }
 
 // Outer returns the render root.
@@ -299,18 +328,9 @@ func (in *TimePickerInstance) Outer() rendering.RenderObject {
 	return in.outer
 }
 
-// Size reports the trigger + panel edges.
+// Size reports the trigger edges (panel is out-of-flow via PopupHost).
 func (in *TimePickerInstance) Size() (float64, float64) {
-	w := in.width()
-	h := in.r.Height
-	if in.open {
-		pw := in.r.TimeColumnWidth * float64(in.columnCount())
-		if pw > w {
-			w = pw
-		}
-		h += in.panelHeight()
-	}
-	return w, h
+	return in.width(), in.r.Height
 }
 
 // updateProps swaps props and refreshes.

@@ -45,6 +45,10 @@ func (s *timePickerState) Build(ctx BuildContext) Widget {
 		s.inst.updateProps(p)
 	}
 	s.inst.onChanged = func() { s.SetState(func() {}) }
+	s.inst.popups = nil
+	if w := ctx.Window(); w != nil {
+		s.inst.popups = w.Popups()
+	}
 	w, h := s.inst.Size()
 	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
 }
