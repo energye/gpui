@@ -1,7 +1,7 @@
 # UI 引擎架构真源 — Flutter 管线 × Skia 光栅（`render`）
 
 > **版本：3.1** | 日期：2026-07-27  
-> **状态：已批准 · L1 P0–P3 已实现**（收口见 [`ENGINE_L1_CLOSEOUT.md`](./ENGINE_L1_CLOSEOUT.md)）  
+> **状态：已批准 · L1 P0–P3 已实现**（收口见 [`ENGINE_L1_CLOSEOUT.md`](./archive/ENGINE_L1_CLOSEOUT.md)）  
 > **仓库：** `ui/`（引擎）· `render/` · `gpu/`  
 > **图示：** [`ENGINE_ARCH_OVERVIEW.md`](./ENGINE_ARCH_OVERVIEW.md)  
 > **P0–P3 任务：** [`ENGINE_PHASE_P0_P3.md`](./ENGINE_PHASE_P0_P3.md)  
@@ -16,7 +16,7 @@
 
 | 问题 | 章节 |
 |------|------|
-| **L1 做到哪了？** | [`ENGINE_L1_CLOSEOUT.md`](./ENGINE_L1_CLOSEOUT.md) |
+| **L1 做到哪了？** | [`ENGINE_L1_CLOSEOUT.md`](./archive/ENGINE_L1_CLOSEOUT.md) |
 | 模块怎么依赖？ | **§1** |
 | 四层谁先做？ | **§2** |
 | 窗口句柄怎么进 GPU？ | **§3** |
@@ -449,7 +449,7 @@ ui/
 
 ## §11 状态与下一步
 
-**已完成：** L1 P0–P3（见 [`ENGINE_L1_CLOSEOUT.md`](./ENGINE_L1_CLOSEOUT.md)）。
+**已完成：** L1 P0–P3（见 [`ENGINE_L1_CLOSEOUT.md`](./archive/ENGINE_L1_CLOSEOUT.md)）。
 
 **下一步（可选）：**
 

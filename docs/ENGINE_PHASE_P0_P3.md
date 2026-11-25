@@ -2,7 +2,7 @@
 
 > **版本：1.1** | 日期：2026-07-27  
 > **约束真源：** [`ENGINE_FLUTTER_SKIA_ARCH.md`](./ENGINE_FLUTTER_SKIA_ARCH.md)  
-> **收口总结：** [`ENGINE_L1_CLOSEOUT.md`](./ENGINE_L1_CLOSEOUT.md)  
+> **收口总结：** [`ENGINE_L1_CLOSEOUT.md`](./archive/ENGINE_L1_CLOSEOUT.md)  
 > **范围：** 仅 **L1 UI 引擎**（包 `ui/`）+ 为 L1 必要的 `render` 门面  
 > **状态：** **P0–P3 已实现**（见各节「实现状态」）  
 > **不做：** L2 手势完备、L3 Ant 控件  

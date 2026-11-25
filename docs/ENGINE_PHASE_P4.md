@@ -2,7 +2,7 @@
 
 > **版本：1.1** | 日期：2026-07-27  
 > **状态：已实现（主路径）· 可验收**  
-> **前置：** P0–P3 已收口 — [`ENGINE_L1_CLOSEOUT.md`](./ENGINE_L1_CLOSEOUT.md)  
+> **前置：** P0–P3 已收口 — [`ENGINE_L1_CLOSEOUT.md`](./archive/ENGINE_L1_CLOSEOUT.md)  
 > **真源：** [`ENGINE_FLUTTER_SKIA_ARCH.md`](./ENGINE_FLUTTER_SKIA_ARCH.md) §4.5 / F05 / F12 / F16  
 > **大纲父页：** [`ENGINE_PHASE_P4_P7_OUTLINE.md`](./ENGINE_PHASE_P4_P7_OUTLINE.md)  
 

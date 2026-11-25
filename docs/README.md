@@ -6,7 +6,7 @@
 
 | 优先级 | 文档 | 说明 |
 |--------|------|------|
-| **1** | [`ENGINE_L1_CLOSEOUT.md`](./ENGINE_L1_CLOSEOUT.md) | L1 状态 · 验收命令 · 限制 |
+| **1** | [`ENGINE_L1_CLOSEOUT.md`](./archive/ENGINE_L1_CLOSEOUT.md) | L1 状态 · 验收命令 · 限制 |
 | **1b** | [`ENGINE_CODING_RULES.md`](./ENGINE_CODING_RULES.md) | 禁止 CGO · purego · 依赖 · 架构/示例边界 |
 | **1c** | [`ENGINE_UI_RENDER_BASE.md`](./ENGINE_UI_RENDER_BASE.md) | **画什么**（母表 · §22 收口 · §25） |
 | **1d** | [`ENGINE_UI_WIDGET_RENDER.md`](./ENGINE_UI_WIDGET_RENDER.md) | **自定义控件渲染基座统一真源**（§R · 域地图 · L0 预留 · W0–W6 排期） |

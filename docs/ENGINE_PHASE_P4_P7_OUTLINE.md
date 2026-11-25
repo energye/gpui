@@ -2,7 +2,7 @@
 
 > **版本：1.4** | 日期：2026-07-27  
 > **性质：大纲（非细任务卡）** — P4/P5 细任务另开  
-> **前置：** P0–P3 **已完成** — [`ENGINE_L1_CLOSEOUT.md`](./ENGINE_L1_CLOSEOUT.md)  
+> **前置：** P0–P3 **已完成** — [`ENGINE_L1_CLOSEOUT.md`](./archive/ENGINE_L1_CLOSEOUT.md)  
 > **真源：** [`ENGINE_FLUTTER_SKIA_ARCH.md`](./ENGINE_FLUTTER_SKIA_ARCH.md)  
 > **L1 手感验收原则：** 本文 §L1 验收  
 

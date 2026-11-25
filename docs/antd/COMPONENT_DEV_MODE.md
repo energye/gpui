@@ -240,7 +240,8 @@ tools/roundgate.sh                                     # 轮次记录四必填�
 ## 5. 组件 spec（spec.json v2，每组件一份验收规格）
 
 > 立项时建、实现中维护、轮次结束时如实。**位置不变：`examples/kit/<name>/spec.json`**，与窗/基线/需求文档四位一体。
-> v2 = 三块：**六源镜像块**（对账官方完整形态，双向）+ **对标卡块** + **用例块**（§6 模型）。v1 的 assertions[]/variants/matrix/behavior[] 形态与旧验收制（`-auto-only` 门禁、PNG/Golden 基线、探针/墨量验收）**已废止删除，全仓只存 v2 一套标准**（2026-11-21 裁决：不留过渡期、不留双轨）——历史实现的组件一律按 v2 重认证，重认证前 = **未验收状态**（旧门禁绿不构成任何验收证据）。
+> **spec v2 schema（三块/字段/六源定义）单一真源 = [COMPONENT_MASTER_PLAN.md §3](./COMPONENT_MASTER_PLAN.md)；本节只讲「本轮怎么填/用」与旧制废止口径，不重复定义 schema。**
+> 旧验收制（v1 assertions[]/variants/matrix/behavior[]、`-auto-only`、PNG/Golden、探针/墨量）**已废止删除，全仓只存 v2 一套**（2026-11-21 裁决，见 MASTER_PLAN §3）——历史实现一律按 v2 重认证，重认证前 = **未验收状态**（旧门禁绿不构成验收证据）。
 
 ### 5.1 11 字段模板（对标卡块+用例块的人类层）
 

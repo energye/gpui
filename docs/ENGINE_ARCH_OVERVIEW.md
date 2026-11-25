@@ -2,7 +2,7 @@
 
 > **版本：3.4** | 日期：2026-07-27  
 > **编码纪律：** [`ENGINE_CODING_RULES.md`](./ENGINE_CODING_RULES.md)（**禁止 CGO**）  
-> **L1 收口（状态 / 命令）：** [`ENGINE_L1_CLOSEOUT.md`](./ENGINE_L1_CLOSEOUT.md)  
+> **L1 收口（状态 / 命令）：** [`ENGINE_L1_CLOSEOUT.md`](./archive/ENGINE_L1_CLOSEOUT.md)  
 > **架构真源：** [`ENGINE_FLUTTER_SKIA_ARCH.md`](./ENGINE_FLUTTER_SKIA_ARCH.md)  
 > **P0–P3 任务：** [`ENGINE_PHASE_P0_P3.md`](./ENGINE_PHASE_P0_P3.md)（已完成）  
 > **P4 细卡：** [`ENGINE_PHASE_P4.md`](./ENGINE_PHASE_P4.md)  
@@ -124,7 +124,7 @@ vsync/fallback → Tick → layout(脏) → paint(脏) → FramePacket
 | T | 三线重设计（唯一文档 `ENGINE_THREAD_T_PLAN.md`） | ⬜ 立项 2026-09-16 |
 | P6–P7 | 增强 / Ant | ⬜ |
 
-**验收命令与限制 →** [`ENGINE_L1_CLOSEOUT.md`](./ENGINE_L1_CLOSEOUT.md)
+**验收命令与限制 →** [`ENGINE_L1_CLOSEOUT.md`](./archive/ENGINE_L1_CLOSEOUT.md)
 
 ---
 
