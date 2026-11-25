@@ -10,7 +10,7 @@
 
 > **地位/管什么**：见 README 真源层级表；本文件**非组件产品真值**（产品真值→docs/antd/<comp>.md）。
 
-> **本文件职责（2026-11-25 重构）**：只读**状态行**（图例/各批次组件状态/当前态）。历史→[HISTORY.md](./HISTORY.md)；能力前置与阻塞→[CAPABILITY_ROADMAP.md](./CAPABILITY_ROADMAP.md)；跨线问题→[ISSUES.md](./ISSUES.md)；干法→[COMPONENT_DEV_MODE.md](./COMPONENT_DEV_MODE.md)。
+> **本文件职责（2026-11-25 重构）**：只读**状态行**（图例/各批次组件状态/当前态）。历史→[HISTORY.md](./HISTORY.md)；能力前置与阻塞→[CAPABILITY_ROADMAP.md](./CAPABILITY_ROADMAP.md)；跨线问题→[ISSUES.md](./ISSUES.md)；干法→[COMPONENT_DEV_MODE.md](./COMPONENT_DEV_MODE.md)。 定位/续做/源码对照/命令 → COMPONENT_DEV_MODE §2.5。
 
 ## 状态图例
 
@@ -22,16 +22,6 @@
 | 🟡进行中 | 正在写 | 部分证据有了，自动验收还没全绿 |
 | 🟩已绿 | 自动验收齐 | spec v2 + `--audit` failed=0 + 数值指纹基线对账绿（DEV_MODE §9，零签字） |
 | ⬜旧验收已废止（2026-11-21 裁决）——v2 重认证未做=未验收状态 | 旧流程验收齐（2026-11-21 前） | 单测+真窗+Golden 三证据齐；按 DEV_MODE 重认证后改 🟩（存量复审硬规见 AGENTS） |
-
-## 源码对照方法（新会话先跑这三条，不猜）
-
-```text
-1. 地基落了没：git ls-files ui/kit/internal ui/theme examples/kit/f0-* | sort
-2. 某组件落了没：git ls-files ui/kit/<前缀>_* examples/kit/<名> | sort
-3. 单测真绿没：go test ./ui/kit/ -run 'Test<组件>' -count=1（逐文件跑，禁止一次全量）
-```
-
-状态 🟩/🟨 的行，其“验证 commit”列必须能 `git show <commit> --stat` 看到源码+单测+真窗+本表四样，缺一样就是假绿。
 
 ## 1. F0 地基（前一波不绿后一波不开）
 
@@ -137,13 +127,6 @@
 | G8 动图 | `ui/kit/anim_image_*.go` + `examples/kit/anim-image/`（Image/Carousel 接入待后续） | 🟩已重认证（2026-11-22：spec v2 facts 车道+spec-auto 全绿；像素面挂账 DIFF-001） | 24fa509d | `BuildAnimatedImage` 装配（解码器所有权交 `RenderImage`，Paint 期推进 D19）；状态机 Tick 返回「是否继续驱动」（播完/暂停/未挂树/减弱动效自停自摘）+ NextWake 睡眠截止；循环按容器真值不改写；真窗三卡三循环档（keep 无限/prev 2 轮/once 单播），auto-only 5s：逻辑 keep 推进+once 自停末帧、像素暖色 3/3、金图三连 0.0000%（401920px 冻结帧位）、fps 57.6 p95 18.6 正常关闭 |
 | G6 上传语义 | `ui/kit/upload_*.go` + `examples/kit/upload-semantics/`（Upload 组件接入 F3 `examples/kit/upload/` 已绿） | 🟩已重认证（2026-11-22：spec v2 facts 车道+spec-auto 全绿；像素面挂账 DIFF-001；2026-11-24 目录归位 upload→upload-semantics） | 24fa509d | uid补齐+LIST_IGNORE+beforeUpload三返回+受控忽略+maxCount替换截断+默认Tick渐进+业务三回调+宿主三件+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800 |
 | G7 二维码编码库 | `ui/kit/qrcode_*.go` + `examples/kit/qrcode/`（QRCode 接入待 F5） | 🟩已重认证（2026-11-22：spec v2 facts 车道+spec-auto 全绿；像素面挂账 DIFF-001） | 24fa509d | skip2纯Go后端可换+白边剥离绘制层加+boost自动抬升+M升H实数+四态cover+刷新一次+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800 |
-
-## 4. 新会话定位流程（照做就不丢）
-
-1. 读本表，看到哪行不是 ⬜。
-2. 跑源码对照三条命令，抽查该行证据文件真存在、单测真绿。
-3. 报出“已完成到哪、下一项是什么”，等用户确认再动手。
-4. 完成一项就更新本表同行（状态+验证 commit），同一批提交。
 
 ## 5. 轮次记录（已迁出）
 

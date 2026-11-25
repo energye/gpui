@@ -201,6 +201,8 @@ tools/roundgate.sh && tools/dockey.sh                  # 收工两门：轮次�
 - PROGRESS 行（状态+证据+缺口）、轮次记录（§2.3.2 四必填）、`spec.json`、`git`（已提交/未提交清单）。
 - 有此四样，他人可无口头交接续做；缺任一样，续做者按 C.1 视为「不可续 = 未完成」上报。
 
+**H. 假绿判定（验证 commit 四样）**：`🟩` 行的「验证 commit」必须 `git show <commit> --stat` 能看到 **源码 + 单测 + 真窗(examples) + 本表行** 四样；缺一 = 假绿。
+
 ---
 
 ## 3. 对标卡模板（每轮立项输入）
@@ -307,7 +309,7 @@ click（按下→按住帧→抬起，与真实点击同构）/ typeText / key /
 | 描边 | borderWidth / borderColor | 扫描线测边框宽/行均色（1px 边框唯一可靠通道） | `uitest/specprobe` scanBorderWidth/Color | ✅ |
 | 文本 | text | 节点子树文本子串 | `uitest/specprobe` Texts（TrackedRect 子树收集） | ✅ |
 | 焦点 | focus | 焦点归属 | FocusedAnchor（驱动采集） | ✅ |
-| 浮层 | overlay | 浮层计数（popup/tooltip/modal/toast 分带） | 求值器 ✅（evalOverlay）；**宿主计数采集 ❌建**（run.go Overlays 恒空 map，G1/G2 栈计数口未接线，PROGRESS §4.5 K4） | 🟡 |
+| 浮层 | overlay | 浮层计数（popup/tooltip/modal/toast 分带） | 求值器 ✅（evalOverlay）；**宿主计数采集 ❌建**（run.go Overlays 恒空 map，G1/G2 栈计数口未接线，ISSUES.md（跨线 K4）） | 🟡 |
 | 滚动 | scroll | 页面级滚动偏移变化 | Window.PageScrollY | ✅ |
 | 对齐 | centeredIn / sideIn | 图标居中/方位 | `uitest/specprobe` 派生 | ✅ |
 | 组合 | template | 展开标准交互断言组（§6.4） | `uitest/audit` 模板展开（toggle/overlay-dismiss/disabled-no-op/select-open-close/scroll-roundtrip） | ✅ |

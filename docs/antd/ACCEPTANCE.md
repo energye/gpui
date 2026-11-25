@@ -4,16 +4,9 @@
 > 权威级：本页仅导航；冲突以被链接的真源为准。
 > 更新触发：验收口径 / 门禁 / 差异分类变化。
 
-## 1. 判绿 / 判 1:1 看这些（全部为链接）
-| 关注 | 权威定义 |
-| --- | --- |
-| “完全一样/1:1”的定义（趋近零差异口径） | [GLOSSARY §2](./GLOSSARY.md) + [COMPONENT_MASTER_PLAN §1](./COMPONENT_MASTER_PLAN.md) |
-| 总完成定义 DoD（6 条） | [COMPONENT_MASTER_PLAN §10](./COMPONENT_MASTER_PLAN.md) |
-| 四象限（API/视觉/交互/动态） | [COMPONENT_DEV_MODE §2.4](./COMPONENT_DEV_MODE.md) |
-| 差异声明与 C11-A/B 二分 | [GLOSSARY §4](./GLOSSARY.md) |
-| 门禁命令与判据 | [COMPONENT_DEV_MODE §2.5.D / §9](./COMPONENT_DEV_MODE.md) + [GLOSSARY §6](./GLOSSARY.md) |
-| 收工两门（轮次/文档） | `tools/roundgate.sh` + `tools/dockey.sh`（[DEV_MODE §2.3.2](./COMPONENT_DEV_MODE.md)） |
-| 状态符号含义（⬜🚧🟩⛔） | [GLOSSARY §1](./GLOSSARY.md) |
+## 1. 真源地图
+
+> 真源层级 / 一问一源地图见 [README §1/§3](./README.md)；本页不重复，只讲“判定顺序”。
 
 ## 2. 一次组件验收的判定顺序（流程，细节见链接）
 1. **机器门全绿**：四主题 `-spec-auto` + 真窗 `--audit` + `-fp` + `api-audit` + `coverage`（命令见 DEV_MODE §2.5.D）。
