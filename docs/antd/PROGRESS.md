@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。排期单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-24 Calendar 闭环后）：**68 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse/Carousel/Tabs/Splitter/List/Affix/Anchor/Watermark/Form/Table/Masonry/Transfer/Calendar）+ **存量重认证完成** + **K4 overlay 采集已接线** + **手动 paint/绝对像素守卫完成** + **双轴滚动/ScrollSticky 引擎能力落地**。组件库+基建窗合计 **84 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠/轮播/标签/分隔/数据/固钉/锚点/水印/表单/表格/瀑布流/穿梭框/日历系（24 件已建）。下一项 = F5 余件与 F6 基础（ConfigProvider/Theme/Locale/App）；挂账池余量 = wave 动效/href/RTL/异步校验/拖拽交互。
+> 当前态（2026-11-24 Calendar 闭环后）：**69 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse/Carousel/Tabs/Splitter/List/Affix/Anchor/Watermark/Form/Table/Masonry/Transfer/Calendar）+ **F6 ConfigProvider（探针真窗）** + **存量重认证完成** + **K4 overlay 采集已接线** + **手动 paint/绝对像素守卫完成** + **双轴滚动/ScrollSticky 引擎能力落地**。组件库+基建窗合计 **85 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠/轮播/标签/分隔/数据/固钉/锚点/水印/表单/表格/瀑布流/穿梭框/日历系（24 件已建）。下一项 = F6 App + 组合验证窗（ConfigProvider×消费者）等余件；挂账池余量 = wave 动效/href/RTL/异步校验/拖拽交互。
 
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
@@ -116,7 +116,7 @@
 | F1 | QRCode | `qrcode_` | `examples/kit/qr-code/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（14 implemented+1 diff）+指纹四主题 Δ=0——第二十二个 🟩，F1 波次收官；命令式全重写为声明式） | 本批提交 | **v2 新组件（2026-11-23）**：声明式 Widget 重写（qrcodeState Build+CreateState，实例仅产 base paint 面，cover 层 Stack 组合，statusRender 返回 Widget）；value/size/color/bgColor/bordered/errorLevel/boostLevel/marginSize/icon/status/statusRender/type/styles 全消费；几何官方 genQRCodeStyle verbatim（pad=paddingSM=12、radius=borderRadiusLG=8、border=colorSplit 1px、cover=colorBgContainer@0.96、borderless pad0/radius0）；**locale 真值修正**（官方 zh「二维码过期/点击刷新/已扫描」）；icon 内存缓冲 excavate 贴图（禁图资产）；loading ticker 转圈；styles 类型化 RootBg/RootBorder/CoverBg/CoverColor；性能 mount 10.12ms/批量100 69.15ms/单实例失效重绘≈0；挂账 DIFF-001..005（download 宿主导出/Popover 容器 F4/classNames C11/HTTP icon 禁图/SVG 序列化）；详见轮次记录 |
 | F5 | BorderBeam（**实为官方组件**） | `border_beam_` | `examples/kit/border-beam/` | 🚧引擎洞阻塞（WIP 未提交） | — | **修正**：antd 6.4+ **官方**组件（非自有；master plan 归 F6），六源已 ingest（api 6/demo 9）。组件三件+渲染节点 `RenderBorderBeam`（ticker 驱动/Volatile/reduced-motion 隐藏）已写、headless 四主题 failed=0，但**真窗 `SnapshotImage` 不含「包住子节点+后置自定义绘制」节点的绘制**（几何 rect 存在、页面白底可测、无条件红填充却量不到；Volatile/边界/SetState 重建均试过无效）→ G-17 动效逐帧差恒 0。属渲染/快照录制层洞，按 HALT 停下另案（隔离环境排查快照对自定义绘制节点捕获）。 |
 | F6 | Util（无 UI） | `ui/kit/internal/util` | —（无窗，单测即证据） | 🟩已绿（无 UI/无窗：colors/is/toList/transKeys/capitalize/easings 纯函数移植 + `util_test.go` 8 函数穷举；浏览器/React 专属按 §6.4 不移植——2026-11-25） | 本批提交 | 纯函数移植；不进 kit 公开面、无 gallery/审计（docs/antd/util.md §6.4 取舍表） |
-| F6 | ConfigProvider | `config_provider_` | `examples/kit/config-provider/` | 🚧进行中（组件本体+子树 ctx 继承已落，2026-11-25） | 本批提交 | **provider（无自有外观，注入子树配置）**：`ConfigProvider(ConfigProviderProps)` 实现 `scopeProvider`，覆盖 theme/componentSize/direction/locale/componentDisabled/variant/浮层容器/renderEmpty/holderRender；基座 `buildContext` 按祖先链解析子树有效 scope（InheritedWidget 等价，零缓存）；单测验证嵌套叠加+分支隔离。**待建**：探针真窗（读 ctx 用基础 Text/色块验证注入）+ 组合验证窗（ConfigProvider×消费者，不占真窗白名单）；prefixCls/ConfigProvider.config 静态方法（C11/依赖 message·modal·notification）挂账 |
+| F6 | ConfigProvider | `config_provider_` | `examples/kit/config-provider/` | 🟩已绿（组件真窗·探针：spec v2 + api-audit red=0（9 implemented+12 diff）+ 四主题 headless/真窗 failed=0 + 指纹四主题 Δ=0——F6 首件真窗，2026-11-25） | 本批提交 | **provider（无自有外观，注入子树配置）+ 基座子树 ctx 继承（InheritedWidget 等价）**：`ConfigProvider(ConfigProviderProps)` 覆盖 theme/componentSize/direction/locale/componentDisabled/variant/浮层容器/renderEmpty/holderRender；真窗用探针内容读 ctx（基础 Text/色块）验证注入，守一窗一种；API 21 行（9 impl / 12 diff 挂 DIFF-001..008）；单测验证嵌套叠加+兄弟隔离。挂账：wave（web ripple）/holderRender 静态方法（依赖 message·modal·notification G1/G2）/prefixCls·iconPrefixCls·csp（C11）。**组合验证窗（ConfigProvider×消费者）另建，不占真窗白名单** |
 | F6 | App | `app_` | `examples/kit/app/` | ⬜未开 | — | 依赖 G1/G2 |
 | F6 | Theme | `theme_` | `examples/kit/theme/` | ⬜未开 | — | 换肤 |
 | F6 | Locale | `locale_` | `examples/kit/locale/` | ⬜未开 | — | 文案表 |
@@ -1184,4 +1184,13 @@
 - **收敛（本轮 ⑦）**：网格/周编号复用 G4 日期引擎（MonthDateEngineMatrix/WeekNumber），不重造日期数学；头部复用 kit Select/Segmented；格元素复用 Text/Center/DecoratedBox/GestureBox；无引擎增量。
 - **坑与教训**：①「today」取真实系统日会污染指纹（跨日基线漂移）——demo 固定 2019-11（不含 real today）保证确定性；②逐格 DateEngineToday/locale 解析冗余——上提到面板层每面板一次，批量 100 从 111.8ms→106.9ms；③日历满窗=每面板 49 文字格，100 满月视图是文字排版重活（非 O(n) 全局成本，单实例恒定）；④**窗标准合规**：自定义头部初版误用 `kit.GestureBox` 做「上/下月·模式」点击——违反「一窗一种白名单 + 禁止在示例里实现事件路由」，已改为白名单件（Text/Row/Padding）静态自定义头，交互只经组件默认头的 Select/Segmented。
 - **未做（如实标注）**：semantic classNames/styles（DIFF-001 C11）；deprecated render 别名 dateFullCellRender/dateCellRender/month*CellRender（DIFF-002）；完整 locale 文案/周起始可配（DIFF-003 P1）；头部 Select/Radio 外观近似（DIFF-004）；农历算法业务注入（DIFF-005）；component-token F6/style-class C11（DIFF-006）；键盘导航/焦点（DIFF-007，G-06）；_semantic 工具不入窗。
+- **提交**：本批提交。
+
+### ConfigProvider 组件真窗（探针）轮（2026-11-25，F6 首件真窗）
+
+- **真源**：antd config-provider 官方 api 21 行 / demo 9（非 debug 6：direction/locale/size/theme/wave/holderRender）。
+- **组件**：`ConfigProvider(ConfigProviderProps)` 为**无自有外观 provider**（Build 透传 children），实现 `scopeProvider` 覆盖子树 theme/componentSize/direction/locale/componentDisabled/variant/浮层容器/renderEmpty/holderRender；前置基座「子树 ctx 继承」（buildContext 按 element 祖先链解析，InheritedWidget 等价，零缓存）。
+- **窗（组件真窗·探针）**：`examples/kit/config-provider/` 用探针内容读公开 BuildContext 的 ctx（theme/size/direction/locale/disabled/variant）并以基础 Text/色块呈现——只含 ConfigProvider+探针+白名单件，守一窗一种；6 探针卡（国际化/方向/组件尺寸/主题/禁用/全局外观）；API 表 21 行。
+- **验证**：四主题 headless failed=0 + 真窗 failed=0；api-audit red=0（9 implemented+12 diff，挂 DIFF-001..008）；validate/coverage PASS（api 21/21、cases 9、sections 8）；指纹四主题 Δ=0；单测（scope 继承 + ConfigProvider 嵌套隔离）绿。
+- **挂账**：wave（web ripple，C11）；holderRender 静态方法（依赖 message·modal·notification G1/G2）；prefixCls/iconPrefixCls/csp（C11）；组合验证窗（ConfigProvider×消费者）另建，不占真窗白名单。
 - **提交**：本批提交。

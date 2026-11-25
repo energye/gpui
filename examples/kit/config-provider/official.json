@@ -1,0 +1,1236 @@
+{
+  "component": "config-provider",
+  "version": "6.5.1",
+  "generated": "2026-11-25T11:26:34",
+  "source_dir": "components/config-provider",
+  "api": [
+    {
+      "name": "componentDisabled",
+      "type": "boolean",
+      "default": "-",
+      "since": "4.21.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 antd 组件禁用状态"
+    },
+    {
+      "name": "componentSize",
+      "type": "`small` | `medium` | `large`",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 antd 组件大小"
+    },
+    {
+      "name": "csp",
+      "type": "{ nonce: string }",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 [Content Security Policy](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/CSP) 配置"
+    },
+    {
+      "name": "direction",
+      "type": "`ltr` | `rtl`",
+      "default": "`ltr`",
+      "table": "API",
+      "parent": "",
+      "desc": "设置文本展示方向。 [示例](#config-provider-demo-direction)"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "`(trigger?: HTMLElement) =\u003e HTMLElement | ShadowRoot`",
+      "default": "() =\u003e document.body",
+      "table": "API",
+      "parent": "",
+      "desc": "弹出框（Select, Tooltip, Menu 等等）渲染父节点，默认渲染到 body 上。"
+    },
+    {
+      "name": "getTargetContainer",
+      "type": "`() =\u003e HTMLElement | Window | ShadowRoot`",
+      "default": "() =\u003e window",
+      "since": "4.2.0",
+      "table": "API",
+      "parent": "",
+      "desc": "配置 Affix、Anchor 滚动监听容器。"
+    },
+    {
+      "name": "iconPrefixCls",
+      "type": "string",
+      "default": "`anticon`",
+      "since": "4.11.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置图标统一样式前缀"
+    },
+    {
+      "name": "locale",
+      "type": "object",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语言包配置，语言包可到 [antd/locale](https://unpkg.com/antd/locale/) 目录下寻找"
+    },
+    {
+      "name": "popupMatchSelectWidth",
+      "type": "boolean | number",
+      "default": "-",
+      "since": "5.5.0",
+      "table": "API",
+      "parent": "",
+      "desc": "下拉菜单和选择器同宽。默认将设置 `min-width`，当值小于选择框宽度时会被忽略。`false` 时会关闭虚拟滚动"
+    },
+    {
+      "name": "popupOverflow",
+      "type": "'viewport' | 'scroll' \u003cInlinePopover previewURL=\"https://user-images.githubusercontent.com/5378891/230344474-5b9f7e09-0a5d-49e8-bae8-7d2abed6c837.png\"\u003e\u003c/InlinePopover\u003e",
+      "default": "'viewport'",
+      "since": "5.5.0",
+      "table": "API",
+      "parent": "",
+      "desc": "Select 类组件弹层展示逻辑，默认为可视区域滚动，可配置成滚动区域滚动"
+    },
+    {
+      "name": "prefixCls",
+      "type": "string",
+      "default": "`ant`",
+      "table": "API",
+      "parent": "",
+      "desc": "设置统一样式前缀"
+    },
+    {
+      "name": "renderEmpty",
+      "type": "function(componentName: string): ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义组件空状态。参考 [空状态](/components/empty-cn)"
+    },
+    {
+      "name": "theme",
+      "type": "[Theme](/docs/react/customize-theme-cn#theme)",
+      "default": "-",
+      "since": "5.0.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置主题，参考 [定制主题](/docs/react/customize-theme-cn)"
+    },
+    {
+      "name": "variant",
+      "type": "`outlined` | `filled` | `borderless`",
+      "default": "-",
+      "since": "5.19.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置全局输入组件形态变体"
+    },
+    {
+      "name": "virtual",
+      "type": "boolean",
+      "default": "-",
+      "since": "4.3.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 `false` 时关闭虚拟滚动"
+    },
+    {
+      "name": "warning",
+      "type": "{ strict: boolean }",
+      "default": "-",
+      "since": "5.10.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置警告等级，`strict` 为 `false` 时会将废弃相关信息聚合为单条信息"
+    },
+    {
+      "name": "autoInsertSpaceInButton",
+      "type": "boolean",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "Button 自动空格配置，请使用 `button={{ autoInsertSpace: boolean }}` 替代"
+    },
+    {
+      "name": "dropdownMatchSelectWidth",
+      "type": "boolean",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "下拉菜单和选择器是否同宽，请使用 `popupMatchSelectWidth` 替代"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "WaveConfig",
+      "parent": "waveconfig",
+      "desc": "是否禁用水波纹效果"
+    },
+    {
+      "name": "showEffect",
+      "type": "(node: HTMLElement, info: { className, token, component }) =\u003e void",
+      "default": "-",
+      "table": "WaveConfig",
+      "parent": "waveconfig",
+      "desc": "自定义水波纹效果"
+    },
+    {
+      "name": "triggerType",
+      "type": "`click` | `pointerdown` | `pointerup` | `mousedown` | `mouseup`",
+      "default": "`click`",
+      "since": "6.4.0",
+      "table": "WaveConfig",
+      "parent": "waveconfig",
+      "desc": "触发水波纹效果的事件"
+    }
+  ],
+  "semantic": null,
+  "demos": [
+    {
+      "id": "direction",
+      "file": "demo/direction.tsx",
+      "has_md": true
+    },
+    {
+      "id": "holderRender",
+      "file": "demo/holderRender.tsx",
+      "has_md": true
+    },
+    {
+      "id": "locale",
+      "file": "demo/locale.tsx",
+      "has_md": true
+    },
+    {
+      "id": "prefixCls",
+      "file": "demo/prefixCls.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "theme",
+      "file": "demo/theme.tsx",
+      "has_md": true
+    },
+    {
+      "id": "useConfig",
+      "file": "demo/useConfig.tsx",
+      "has_md": true
+    },
+    {
+      "id": "warning",
+      "file": "demo/warning.tsx",
+      "has_md": true
+    },
+    {
+      "id": "wave",
+      "file": "demo/wave.tsx",
+      "has_md": true
+    }
+  ],
+  "style": {
+    "component_cls": ".ant-config-provider",
+    "tokens": null,
+    "token_defaults": null,
+    "merged_tokens": null,
+    "unitless": null,
+    "style_fns": null,
+    "selectors": null,
+    "motion": null,
+    "files": [
+      "index.ts"
+    ]
+  },
+  "tests": [
+    {
+      "name": "__tests__/a11y.test.ts",
+      "a11y": true,
+      "helpers": [
+        "accessibilityDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/button.test.tsx",
+      "describes": [
+        "ConfigProvider.button"
+      ],
+      "cases": [
+        {
+          "title": "ConfigProvider button style",
+          "expects": 1
+        },
+        {
+          "title": "ConfigProvider button className",
+          "expects": 1
+        },
+        {
+          "title": "ConfigProvider button styles",
+          "expects": 1
+        },
+        {
+          "title": "ConfigProvider button classNames",
+          "expects": 1
+        }
+      ],
+      "expects": 4
+    },
+    {
+      "name": "__tests__/components.test.tsx",
+      "describes": [
+        "ConfigProvider",
+        "components",
+        "${name}",
+        "DatePicker"
+      ],
+      "cases": [
+        {
+          "title": "normal",
+          "expects": 1
+        },
+        {
+          "title": "prefixCls",
+          "expects": 1
+        },
+        {
+          "title": "configProvider",
+          "expects": 1
+        },
+        {
+          "title": "configProvider componentSize large",
+          "expects": 1
+        },
+        {
+          "title": "configProvider componentSize medium",
+          "expects": 1
+        },
+        {
+          "title": "configProvider componentSize small",
+          "expects": 1
+        },
+        {
+          "title": "configProvider componentDisabled",
+          "expects": 1
+        }
+      ],
+      "expects": 7
+    },
+    {
+      "name": "__tests__/container.test.tsx",
+      "describes": [
+        "ConfigProvider.GetPopupContainer"
+      ],
+      "cases": [
+        {
+          "title": "Datepicker",
+          "expects": 1
+        },
+        {
+          "title": "Slider",
+          "expects": 1
+        },
+        {
+          "title": "Drawer",
+          "expects": 1
+        },
+        {
+          "title": "Cascader",
+          "expects": 1
+        }
+      ],
+      "expects": 4
+    },
+    {
+      "name": "__tests__/cssinjs.test.tsx",
+      "describes": [
+        "ConfigProvider.DynamicTheme"
+      ],
+      "cases": [
+        {
+          "title": "customize primary color",
+          "expects": 1
+        },
+        {
+          "title": "not crash on null token",
+          "expects": 1
+        },
+        {
+          "title": "should support overriding aliasToken",
+          "expects": 2
+        },
+        {
+          "title": "should support iconPrefixCls",
+          "expects": 2
+        },
+        {
+          "title": "icon styles should use cssVar key from theme config",
+          "expects": 4
+        }
+      ],
+      "expects": 10
+    },
+    {
+      "name": "__tests__/form.test.tsx",
+      "describes": [
+        "ConfigProvider.Form",
+        "form validateMessages",
+        "form requiredMark",
+        "form colon",
+        "form labelAlign",
+        "form labelWrap",
+        "form disabled",
+        "form scrollToFirstError"
+      ],
+      "cases": [
+        {
+          "title": "set locale zhCN",
+          "expects": 1
+        },
+        {
+          "title": "set locale zhCN and set form validateMessages one item, other use default message",
+          "expects": 2
+        },
+        {
+          "title": "nested description should use the default value of this warehouse first",
+          "expects": 3
+        },
+        {
+          "title": "should merge parent ConfigProvider validateMessages",
+          "expects": 4
+        },
+        {
+          "title": "set requiredMark optional",
+          "expects": 1
+        },
+        {
+          "title": "set colon false",
+          "expects": 1
+        },
+        {
+          "title": "set colon default",
+          "expects": 1
+        },
+        {
+          "title": "set labelAlign left",
+          "expects": 1
+        },
+        {
+          "title": "form labelAlign should override ConfigProvider labelAlign",
+          "expects": 1
+        },
+        {
+          "title": "set labelWrap true",
+          "expects": 1
+        },
+        {
+          "title": "form labelWrap should override ConfigProvider labelWrap",
+          "expects": 1
+        },
+        {
+          "title": "set Input enabled",
+          "expects": 2
+        },
+        {
+          "title": "set object, form not set",
+          "expects": 3
+        },
+        {
+          "title": "not set, form set object",
+          "expects": 3
+        },
+        {
+          "title": "set object, form set false",
+          "expects": 3
+        }
+      ],
+      "expects": 28
+    },
+    {
+      "name": "__tests__/image.test.ts",
+      "describes": [
+        "ConfigProvider image"
+      ],
+      "helpers": [
+        "imageDemoTest"
+      ],
+      "cases": null,
+      "expects": 0
+    },
+    {
+      "name": "__tests__/index.test.tsx",
+      "describes": [
+        "ConfigProvider"
+      ],
+      "helpers": [
+        "mountTest"
+      ],
+      "cases": [
+        {
+          "title": "autoInsertSpaceInButton",
+          "expects": 1
+        },
+        {
+          "title": "button.autoInsertSpace",
+          "expects": 1
+        },
+        {
+          "title": "renderEmpty",
+          "expects": 1
+        },
+        {
+          "title": "nest prefixCls",
+          "expects": 1
+        },
+        {
+          "title": "dynamic prefixCls",
+          "expects": 2
+        },
+        {
+          "title": "iconPrefixCls",
+          "expects": 2
+        },
+        {
+          "title": "should keep spin animation styles when multiple icon prefixes coexist",
+          "expects": 2
+        },
+        {
+          "title": "input autoComplete",
+          "expects": 1
+        },
+        {
+          "title": "select showSearch",
+          "expects": 1
+        },
+        {
+          "title": "render empty",
+          "expects": 2
+        },
+        {
+          "title": "warning support filter level",
+          "expects": 2
+        },
+        {
+          "title": "should support variant",
+          "expects": 6
+        },
+        {
+          "title": "motion config should not trigger re-mount",
+          "expects": 3
+        }
+      ],
+      "expects": 25
+    },
+    {
+      "name": "__tests__/locale.test.tsx",
+      "describes": [
+        "ConfigProvider.Locale",
+        "support legacy LocaleProvider"
+      ],
+      "cases": [
+        {
+          "title": "not throw",
+          "expects": 0
+        },
+        {
+          "title": "should not reset locale for Modal",
+          "expects": 1
+        },
+        {
+          "title": "should not reset the component state when switching locale",
+          "expects": 8
+        },
+        {
+          "title": "should unwrap nested default locale object automatically caused by ESM/CJS interop",
+          "expects": 3
+        },
+        {
+          "title": "LocaleProvider",
+          "expects": 0
+        },
+        {
+          "title": "LocaleProvider \u003e ConfigProvider",
+          "expects": 0
+        },
+        {
+          "title": "ConfigProvider \u003e ConfigProvider",
+          "expects": 0
+        }
+      ],
+      "expects": 12
+    },
+    {
+      "name": "__tests__/memo.test.tsx",
+      "describes": [
+        "ConfigProvider"
+      ],
+      "cases": [
+        {
+          "title": "should not generate new context config when render",
+          "expects": 2
+        },
+        {
+          "title": "should not generate new context config in nested ConfigProvider when render",
+          "expects": 2
+        }
+      ],
+      "expects": 4
+    },
+    {
+      "name": "__tests__/motion.test.tsx",
+      "describes": [
+        "motion test"
+      ],
+      "cases": [
+        {
+          "title": "nest motion properties, should work fine",
+          "expects": 1
+        }
+      ],
+      "expects": 1
+    },
+    {
+      "name": "__tests__/nonce.test.tsx",
+      "describes": [
+        "ConfigProvider.Icon",
+        "csp"
+      ],
+      "cases": [
+        {
+          "title": "raw",
+          "expects": 1
+        },
+        {
+          "title": "mix with iconPrefixCls",
+          "expects": 2
+        },
+        {
+          "title": "nest",
+          "expects": 3
+        },
+        {
+          "title": "passes zeroRuntime theme config to icon context",
+          "expects": 1
+        },
+        {
+          "title": "does not rewrite icon runtime style when cssinjs layer is enabled",
+          "expects": 4
+        },
+        {
+          "title": "cssinjs should support nonce",
+          "expects": 3
+        }
+      ],
+      "expects": 14
+    },
+    {
+      "name": "__tests__/pagination.test.tsx",
+      "describes": [
+        "ConfigProvider.Pagination"
+      ],
+      "cases": [
+        {
+          "title": "showSizeChanger",
+          "expects": 2
+        },
+        {
+          "title": "totalBoundaryShowSizeChanger",
+          "expects": 1
+        }
+      ],
+      "expects": 3
+    },
+    {
+      "name": "__tests__/popup.test.tsx",
+      "describes": [
+        "ConfigProvider.Popup",
+        "config popupOverflow",
+        "config trigger"
+      ],
+      "cases": [
+        {
+          "title": "disable virtual if is false",
+          "expects": 1
+        },
+        {
+          "title": "disable virtual if dropdownMatchSelectWidth is false",
+          "expects": 2
+        },
+        {
+          "title": "disable virtual if popupMatchSelectWidth is false",
+          "expects": 1
+        },
+        {
+          "title": "Select",
+          "expects": 1
+        },
+        {
+          "title": "TreeSelect",
+          "expects": 1
+        },
+        {
+          "title": "Cascader",
+          "expects": 1
+        },
+        {
+          "title": "Overlay components (Popover/Popconfirm/Tooltip) should support trigger config",
+          "expects": 3
+        }
+      ],
+      "expects": 10
+    },
+    {
+      "name": "__tests__/renderEmpty.test.tsx",
+      "describes": [
+        "renderEmpty"
+      ],
+      "cases": [
+        {
+          "title": "should render %s empty",
+          "each": true,
+          "expects": 1
+        },
+        {
+          "title": "should return false when componentName is `Table.filter`",
+          "expects": 1
+        },
+        {
+          "title": "should return empty when componentName is not matched",
+          "expects": 1
+        }
+      ],
+      "expects": 3
+    },
+    {
+      "name": "__tests__/static.test.ts",
+      "describes": [
+        "ConfigProvider.config"
+      ],
+      "cases": [
+        {
+          "title": "rootPrefixCls",
+          "expects": 2
+        }
+      ],
+      "expects": 2
+    },
+    {
+      "name": "__tests__/style.test.tsx",
+      "describes": [
+        "ConfigProvider support style and className props"
+      ],
+      "cases": [
+        {
+          "title": "Should Space classNames works",
+          "expects": 1
+        },
+        {
+          "title": "Should Space className works",
+          "expects": 1
+        },
+        {
+          "title": "Should Space styles works",
+          "expects": 1
+        },
+        {
+          "title": "Should Space style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Divider className works",
+          "expects": 1
+        },
+        {
+          "title": "Should Divider style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Watermark className and style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Drawer className \u0026 closeIcon works",
+          "expects": 2
+        },
+        {
+          "title": "Should support closable",
+          "expects": 2
+        },
+        {
+          "title": "Should Drawer style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Carousel className works",
+          "expects": 1
+        },
+        {
+          "title": "Should Carousel style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Cascader className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Collapse className \u0026 expandIcon works",
+          "expects": 2
+        },
+        {
+          "title": "Should Collapse style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Typography className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Skeleton className works",
+          "expects": 1
+        },
+        {
+          "title": "Should Skeleton style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Skeleton classNames \u0026 styles works",
+          "expects": 12
+        },
+        {
+          "title": "Should Spin className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Statistic className works",
+          "expects": 1
+        },
+        {
+          "title": "Should Statistic style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Segmented className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Select className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Steps className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Form className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Image className \u0026 style \u0026 closeIcon works",
+          "expects": 3
+        },
+        {
+          "title": "Should Input className \u0026 style \u0026 classNames \u0026 styles \u0026 autoComplete \u0026 allowClear works",
+          "expects": 9
+        },
+        {
+          "title": "Should Input.TextArea autoComplete \u0026 className \u0026 style \u0026 classNames \u0026 styles \u0026 allowClear works",
+          "expects": 9
+        },
+        {
+          "title": "Should Layout className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should List className works",
+          "expects": 1
+        },
+        {
+          "title": "Should List style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Masonry props works",
+          "expects": 5
+        },
+        {
+          "title": "Should Menu className \u0026 expandIcon works",
+          "expects": 4
+        },
+        {
+          "title": "Should Menu style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Mentions className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Modal className \u0026 style \u0026 closeIcon works",
+          "expects": 3
+        },
+        {
+          "title": "Should Result className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Radio className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Slider className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Alert className works",
+          "expects": 6
+        },
+        {
+          "title": "Should Alert style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Anchor className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Breadcrumb className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Checkbox className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Pagination className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Progress className works",
+          "expects": 1
+        },
+        {
+          "title": "Should Progress style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Descriptions className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Empty className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Badge className \u0026 style \u0026 classNames works",
+          "expects": 5
+        },
+        {
+          "title": "Should Rate className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Switch className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Avatar className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Tag className \u0026 style \u0026 closeIcon works",
+          "expects": 5
+        },
+        {
+          "title": "Should Tag support aria-* in closable",
+          "expects": 3
+        },
+        {
+          "title": "Should Tag hide closeIcon when closeIcon=false",
+          "expects": 1
+        },
+        {
+          "title": "Should Tag show default closeIcon when closeIcon=true",
+          "expects": 2
+        },
+        {
+          "title": "Should Table className \u0026 style works",
+          "expects": 3
+        },
+        {
+          "title": "Should Table classNames \u0026 styles works",
+          "expects": 12
+        },
+        {
+          "title": "Should Calendar className works",
+          "expects": 1
+        },
+        {
+          "title": "Should Calendar style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Card className \u0026 style \u0026 classNames \u0026 styles works",
+          "expects": 4
+        },
+        {
+          "title": "Should Tabs className \u0026 style \u0026 addIcon \u0026 moreIcon \u0026 removeIcon works",
+          "expects": 5
+        },
+        {
+          "title": "Should TimePicker className works",
+          "expects": 1
+        },
+        {
+          "title": "Should TimePicker style works",
+          "expects": 1
+        },
+        {
+          "title": "Should RangePicker className works",
+          "expects": 1
+        },
+        {
+          "title": "Should RangePicker style works",
+          "expects": 1
+        },
+        {
+          "title": "Should message className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Upload className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should notification className \u0026 style \u0026 closeIcon works",
+          "expects": 3
+        },
+        {
+          "title": "Should Timeline className works",
+          "expects": 1
+        },
+        {
+          "title": "Should Timeline style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Transfer className works",
+          "expects": 2
+        },
+        {
+          "title": "Should Transfer style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Tree className works",
+          "expects": 1
+        },
+        {
+          "title": "Should Tree style works",
+          "expects": 1
+        },
+        {
+          "title": "Should ColorPicker className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should DatePicker className works",
+          "expects": 1
+        },
+        {
+          "title": "Should DatePicker style works",
+          "expects": 1
+        },
+        {
+          "title": "Should Flex className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Dropdown className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Splitter className \u0026 style works",
+          "expects": 2
+        },
+        {
+          "title": "Should Tour closeIcon works",
+          "expects": 1
+        },
+        {
+          "title": "Should FloatButton.Group closeIcon works",
+          "expects": 1
+        },
+        {
+          "title": "should variant config work",
+          "expects": 10
+        }
+      ],
+      "expects": 202
+    },
+    {
+      "name": "__tests__/target.test.tsx",
+      "describes": [
+        "ConfigProvider.getTargetContainer"
+      ],
+      "cases": [
+        {
+          "title": "Affix",
+          "expects": 1
+        },
+        {
+          "title": "Anchor",
+          "expects": 1
+        }
+      ],
+      "expects": 2
+    },
+    {
+      "name": "__tests__/theme.test.tsx",
+      "describes": [
+        "ConfigProvider.Theme",
+        "cssVar"
+      ],
+      "cases": [
+        {
+          "title": "ConfigProvider.config should work",
+          "expects": 1
+        },
+        {
+          "title": "algorithm should work",
+          "expects": 1
+        },
+        {
+          "title": "compactAlgorithm should work",
+          "expects": 1
+        },
+        {
+          "title": "should support algorithm array",
+          "expects": 1
+        },
+        {
+          "title": "overriding component token should work",
+          "expects": 1
+        },
+        {
+          "title": "should support Addon component token",
+          "expects": 1
+        },
+        {
+          "title": "hashed should be true if not changed",
+          "expects": 1
+        },
+        {
+          "title": "The order does not affect the result",
+          "expects": 1
+        },
+        {
+          "title": "theme separated should work",
+          "expects": 1
+        },
+        {
+          "title": "theme inherit should not affect hashed and cssVar",
+          "expects": 2
+        },
+        {
+          "title": "should work",
+          "expects": 2
+        },
+        {
+          "title": "prefix",
+          "expects": 4
+        },
+        {
+          "title": "prefix follow prefixCls by default",
+          "expects": 11
+        },
+        {
+          "title": "component token should work",
+          "expects": 1
+        }
+      ],
+      "expects": 29
+    },
+    {
+      "name": "__tests__/useConfig.test.tsx",
+      "describes": [
+        "ConfigProvider.useConfig"
+      ],
+      "cases": [
+        {
+          "title": "useConfig - componentSize",
+          "expects": 1
+        },
+        {
+          "title": "useConfig - componentDisabled",
+          "expects": 1
+        },
+        {
+          "title": "deprecated SizeContext",
+          "expects": 1
+        },
+        {
+          "title": "deprecated autoInsertSpaceInButton",
+          "expects": 1
+        }
+      ],
+      "expects": 4
+    },
+    {
+      "name": "__tests__/useSize.test.tsx",
+      "describes": [
+        "useSize"
+      ],
+      "cases": [
+        {
+          "title": "useSize",
+          "expects": 4
+        }
+      ],
+      "expects": 4
+    },
+    {
+      "name": "__tests__/wave.test.tsx",
+      "describes": [
+        "ConfigProvider.Wave"
+      ],
+      "cases": [
+        {
+          "title": "disable",
+          "expects": 2
+        },
+        {
+          "title": "support customize effect",
+          "expects": 2
+        },
+        {
+          "title": "should pass wave config to context",
+          "expects": 1
+        }
+      ],
+      "expects": 5
+    }
+  ],
+  "locale": {
+    "uses": false,
+    "files": null
+  },
+  "counts": {
+    "api": 21,
+    "demos": 9,
+    "selectors": 0,
+    "tokens": 0,
+    "test_files": 22,
+    "test_cases": 187,
+    "semantic": 0
+  },
+  "warnings": [
+    "semantic: no demo/_semantic.tsx"
+  ]
+}

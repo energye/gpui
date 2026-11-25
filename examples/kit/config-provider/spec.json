@@ -1,0 +1,1775 @@
+{
+  "specVersion": 2,
+  "component": "config-provider",
+  "behaviorPrefix": "CONFIGPROVIDER",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/config-provider/index.zh-CN.md#api",
+      "style": "components/config-provider/style/index.ts",
+      "demos": [
+        "direction",
+        "holderRender",
+        "locale",
+        "prefixCls",
+        "size",
+        "theme",
+        "useConfig",
+        "warning",
+        "wave"
+      ],
+      "semantic": "components/config-provider",
+      "tests": "components/config-provider/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "componentDisabled",
+      "type": "boolean",
+      "default": "-",
+      "since": "4.21.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 antd 组件禁用状态",
+      "kit": "Props.ComponentDisabled"
+    },
+    {
+      "name": "componentSize",
+      "type": "`small` | `medium` | `large`",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 antd 组件大小",
+      "kit": "Props.Size"
+    },
+    {
+      "name": "csp",
+      "type": "{ nonce: string }",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 [Content Security Policy](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/CSP) 配置",
+      "kit": "diff:DIFF-003"
+    },
+    {
+      "name": "direction",
+      "type": "`ltr` | `rtl`",
+      "default": "`ltr`",
+      "table": "API",
+      "parent": "",
+      "desc": "设置文本展示方向。 [示例](#config-provider-demo-direction)",
+      "kit": "Props.Direction"
+    },
+    {
+      "name": "getPopupContainer",
+      "type": "`(trigger?: HTMLElement) => HTMLElement | ShadowRoot`",
+      "default": "() => document.body",
+      "table": "API",
+      "parent": "",
+      "desc": "弹出框（Select, Tooltip, Menu 等等）渲染父节点，默认渲染到 body 上。",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "getTargetContainer",
+      "type": "`() => HTMLElement | Window | ShadowRoot`",
+      "default": "() => window",
+      "since": "4.2.0",
+      "table": "API",
+      "parent": "",
+      "desc": "配置 Affix、Anchor 滚动监听容器。",
+      "kit": "diff:DIFF-002"
+    },
+    {
+      "name": "iconPrefixCls",
+      "type": "string",
+      "default": "`anticon`",
+      "since": "4.11.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置图标统一样式前缀",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "locale",
+      "type": "object",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "语言包配置，语言包可到 [antd/locale](https://unpkg.com/antd/locale/) 目录下寻找",
+      "kit": "Props.Locale"
+    },
+    {
+      "name": "popupMatchSelectWidth",
+      "type": "boolean | number",
+      "default": "-",
+      "since": "5.5.0",
+      "table": "API",
+      "parent": "",
+      "desc": "下拉菜单和选择器同宽。默认将设置 `min-width`，当值小于选择框宽度时会被忽略。`false` 时会关闭虚拟滚动",
+      "kit": "Props.PopupMatchWidth"
+    },
+    {
+      "name": "popupOverflow",
+      "type": "'viewport' | 'scroll' <InlinePopover previewURL=\"https://user-images.githubusercontent.com/5378891/230344474-5b9f7e09-0a5d-49e8-bae8-7d2abed6c837.png\"></InlinePopover>",
+      "default": "'viewport'",
+      "since": "5.5.0",
+      "table": "API",
+      "parent": "",
+      "desc": "Select 类组件弹层展示逻辑，默认为可视区域滚动，可配置成滚动区域滚动",
+      "kit": "Props.PopupOverflow"
+    },
+    {
+      "name": "prefixCls",
+      "type": "string",
+      "default": "`ant`",
+      "table": "API",
+      "parent": "",
+      "desc": "设置统一样式前缀",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "renderEmpty",
+      "type": "function(componentName: string): ReactNode",
+      "default": "-",
+      "table": "API",
+      "parent": "",
+      "desc": "自定义组件空状态。参考 [空状态](/components/empty-cn)",
+      "kit": "Props.RenderEmpty"
+    },
+    {
+      "name": "theme",
+      "type": "[Theme](/docs/react/customize-theme-cn#theme)",
+      "default": "-",
+      "since": "5.0.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置主题，参考 [定制主题](/docs/react/customize-theme-cn)",
+      "kit": "Props.Theme"
+    },
+    {
+      "name": "variant",
+      "type": "`outlined` | `filled` | `borderless`",
+      "default": "-",
+      "since": "5.19.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置全局输入组件形态变体",
+      "kit": "Props.Variant"
+    },
+    {
+      "name": "virtual",
+      "type": "boolean",
+      "default": "-",
+      "since": "4.3.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置 `false` 时关闭虚拟滚动",
+      "kit": "diff:DIFF-004"
+    },
+    {
+      "name": "warning",
+      "type": "{ strict: boolean }",
+      "default": "-",
+      "since": "5.10.0",
+      "table": "API",
+      "parent": "",
+      "desc": "设置警告等级，`strict` 为 `false` 时会将废弃相关信息聚合为单条信息",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "autoInsertSpaceInButton",
+      "type": "boolean",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "Button 自动空格配置，请使用 `button={{ autoInsertSpace: boolean }}` 替代",
+      "kit": "diff:DIFF-005"
+    },
+    {
+      "name": "dropdownMatchSelectWidth",
+      "type": "boolean",
+      "default": "-",
+      "since": "-",
+      "deprecated": true,
+      "table": "API",
+      "parent": "",
+      "desc": "下拉菜单和选择器是否同宽，请使用 `popupMatchSelectWidth` 替代",
+      "kit": "diff:DIFF-006"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "table": "WaveConfig",
+      "parent": "waveconfig",
+      "desc": "是否禁用水波纹效果",
+      "kit": "diff:DIFF-007"
+    },
+    {
+      "name": "showEffect",
+      "type": "(node: HTMLElement, info: { className, token, component }) => void",
+      "default": "-",
+      "table": "WaveConfig",
+      "parent": "waveconfig",
+      "desc": "自定义水波纹效果",
+      "kit": "diff:DIFF-008"
+    },
+    {
+      "name": "triggerType",
+      "type": "`click` | `pointerdown` | `pointerup` | `mousedown` | `mouseup`",
+      "default": "`click`",
+      "since": "6.4.0",
+      "table": "WaveConfig",
+      "parent": "waveconfig",
+      "desc": "触发水波纹效果的事件",
+      "kit": "diff:DIFF-008"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "demos": [
+    {
+      "id": "direction",
+      "file": "demo/direction.tsx",
+      "has_md": true
+    },
+    {
+      "id": "holderRender",
+      "file": "demo/holderRender.tsx",
+      "has_md": true
+    },
+    {
+      "id": "locale",
+      "file": "demo/locale.tsx",
+      "has_md": true
+    },
+    {
+      "id": "prefixCls",
+      "file": "demo/prefixCls.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    },
+    {
+      "id": "theme",
+      "file": "demo/theme.tsx",
+      "has_md": true
+    },
+    {
+      "id": "useConfig",
+      "file": "demo/useConfig.tsx",
+      "has_md": true
+    },
+    {
+      "id": "warning",
+      "file": "demo/warning.tsx",
+      "has_md": true
+    },
+    {
+      "id": "wave",
+      "file": "demo/wave.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [],
+  "tokens": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/button.test.tsx",
+      "title": "ConfigProvider button style",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/button.test.tsx",
+      "title": "ConfigProvider button className",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/button.test.tsx",
+      "title": "ConfigProvider button styles",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/button.test.tsx",
+      "title": "ConfigProvider button classNames",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/components.test.tsx",
+      "title": "normal",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/components.test.tsx",
+      "title": "prefixCls",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/components.test.tsx",
+      "title": "configProvider",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/components.test.tsx",
+      "title": "configProvider componentSize large",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/components.test.tsx",
+      "title": "configProvider componentSize medium",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/components.test.tsx",
+      "title": "configProvider componentSize small",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/components.test.tsx",
+      "title": "configProvider componentDisabled",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/container.test.tsx",
+      "title": "Datepicker",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/container.test.tsx",
+      "title": "Slider",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/container.test.tsx",
+      "title": "Drawer",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/container.test.tsx",
+      "title": "Cascader",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/cssinjs.test.tsx",
+      "title": "customize primary color",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/cssinjs.test.tsx",
+      "title": "not crash on null token",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/cssinjs.test.tsx",
+      "title": "should support overriding aliasToken",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/cssinjs.test.tsx",
+      "title": "should support iconPrefixCls",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/cssinjs.test.tsx",
+      "title": "icon styles should use cssVar key from theme config",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "set locale zhCN",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "set locale zhCN and set form validateMessages one item, other use default message",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "nested description should use the default value of this warehouse first",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "should merge parent ConfigProvider validateMessages",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "set requiredMark optional",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "set colon false",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "set colon default",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "set labelAlign left",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "form labelAlign should override ConfigProvider labelAlign",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "set labelWrap true",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "form labelWrap should override ConfigProvider labelWrap",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "set Input enabled",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "set object, form not set",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "not set, form set object",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/form.test.tsx",
+      "title": "set object, form set false",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "autoInsertSpaceInButton",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "button.autoInsertSpace",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "renderEmpty",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "nest prefixCls",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "dynamic prefixCls",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "iconPrefixCls",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should keep spin animation styles when multiple icon prefixes coexist",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "input autoComplete",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "select showSearch",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "render empty",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "warning support filter level",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support variant",
+      "expects": 6,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "motion config should not trigger re-mount",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/locale.test.tsx",
+      "title": "not throw",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/locale.test.tsx",
+      "title": "should not reset locale for Modal",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/locale.test.tsx",
+      "title": "should not reset the component state when switching locale",
+      "expects": 8,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/locale.test.tsx",
+      "title": "should unwrap nested default locale object automatically caused by ESM/CJS interop",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/locale.test.tsx",
+      "title": "LocaleProvider",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/locale.test.tsx",
+      "title": "LocaleProvider > ConfigProvider",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/locale.test.tsx",
+      "title": "ConfigProvider > ConfigProvider",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/memo.test.tsx",
+      "title": "should not generate new context config when render",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/memo.test.tsx",
+      "title": "should not generate new context config in nested ConfigProvider when render",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/motion.test.tsx",
+      "title": "nest motion properties, should work fine",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/nonce.test.tsx",
+      "title": "raw",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/nonce.test.tsx",
+      "title": "mix with iconPrefixCls",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/nonce.test.tsx",
+      "title": "nest",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/nonce.test.tsx",
+      "title": "passes zeroRuntime theme config to icon context",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/nonce.test.tsx",
+      "title": "does not rewrite icon runtime style when cssinjs layer is enabled",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/nonce.test.tsx",
+      "title": "cssinjs should support nonce",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/pagination.test.tsx",
+      "title": "showSizeChanger",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/pagination.test.tsx",
+      "title": "totalBoundaryShowSizeChanger",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/popup.test.tsx",
+      "title": "disable virtual if is false",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/popup.test.tsx",
+      "title": "disable virtual if dropdownMatchSelectWidth is false",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/popup.test.tsx",
+      "title": "disable virtual if popupMatchSelectWidth is false",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/popup.test.tsx",
+      "title": "Select",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/popup.test.tsx",
+      "title": "TreeSelect",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/popup.test.tsx",
+      "title": "Cascader",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/popup.test.tsx",
+      "title": "Overlay components (Popover/Popconfirm/Tooltip) should support trigger config",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/renderEmpty.test.tsx",
+      "title": "should render %s empty",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/renderEmpty.test.tsx",
+      "title": "should return false when componentName is `Table.filter`",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/renderEmpty.test.tsx",
+      "title": "should return empty when componentName is not matched",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/static.test.ts",
+      "title": "rootPrefixCls",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Space classNames works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Space className works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Space styles works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Space style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Divider className works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Divider style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Watermark className and style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Drawer className & closeIcon works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should support closable",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Drawer style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Carousel className works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Carousel style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Cascader className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Collapse className & expandIcon works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Collapse style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Typography className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Skeleton className works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Skeleton style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Skeleton classNames & styles works",
+      "expects": 12,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Spin className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Statistic className works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Statistic style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Segmented className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Select className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Steps className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Form className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Image className & style & closeIcon works",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Input className & style & classNames & styles & autoComplete & allowClear works",
+      "expects": 9,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Input.TextArea autoComplete & className & style & classNames & styles & allowClear works",
+      "expects": 9,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Layout className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should List className works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should List style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Masonry props works",
+      "expects": 5,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Menu className & expandIcon works",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Menu style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Mentions className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Modal className & style & closeIcon works",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Result className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Radio className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Slider className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Alert className works",
+      "expects": 6,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Alert style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Anchor className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Breadcrumb className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Checkbox className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Pagination className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Progress className works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Progress style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Descriptions className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Empty className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Badge className & style & classNames works",
+      "expects": 5,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Rate className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Switch className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Avatar className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Tag className & style & closeIcon works",
+      "expects": 5,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Tag support aria-* in closable",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Tag hide closeIcon when closeIcon=false",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Tag show default closeIcon when closeIcon=true",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Table className & style works",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Table classNames & styles works",
+      "expects": 12,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Calendar className works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Calendar style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Card className & style & classNames & styles works",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Tabs className & style & addIcon & moreIcon & removeIcon works",
+      "expects": 5,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should TimePicker className works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should TimePicker style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should RangePicker className works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should RangePicker style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should message className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Upload className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should notification className & style & closeIcon works",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Timeline className works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Timeline style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Transfer className works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Transfer style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Tree className works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Tree style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should ColorPicker className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should DatePicker className works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should DatePicker style works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Flex className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Dropdown className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Splitter className & style works",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should Tour closeIcon works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "Should FloatButton.Group closeIcon works",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/style.test.tsx",
+      "title": "should variant config work",
+      "expects": 10,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/target.test.tsx",
+      "title": "Affix",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/target.test.tsx",
+      "title": "Anchor",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/theme.test.tsx",
+      "title": "ConfigProvider.config should work",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/theme.test.tsx",
+      "title": "algorithm should work",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/theme.test.tsx",
+      "title": "compactAlgorithm should work",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/theme.test.tsx",
+      "title": "should support algorithm array",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/theme.test.tsx",
+      "title": "overriding component token should work",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/theme.test.tsx",
+      "title": "should support Addon component token",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/theme.test.tsx",
+      "title": "hashed should be true if not changed",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/theme.test.tsx",
+      "title": "The order does not affect the result",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/theme.test.tsx",
+      "title": "theme separated should work",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/theme.test.tsx",
+      "title": "theme inherit should not affect hashed and cssVar",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/theme.test.tsx",
+      "title": "should work",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/theme.test.tsx",
+      "title": "prefix",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/theme.test.tsx",
+      "title": "prefix follow prefixCls by default",
+      "expects": 11,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/theme.test.tsx",
+      "title": "component token should work",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/useConfig.test.tsx",
+      "title": "useConfig - componentSize",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/useConfig.test.tsx",
+      "title": "useConfig - componentDisabled",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/useConfig.test.tsx",
+      "title": "deprecated SizeContext",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/useConfig.test.tsx",
+      "title": "deprecated autoInsertSpaceInButton",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/useSize.test.tsx",
+      "title": "useSize",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/wave.test.tsx",
+      "title": "disable",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/wave.test.tsx",
+      "title": "support customize effect",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/wave.test.tsx",
+      "title": "should pass wave config to context",
+      "expects": 1,
+      "mapped": "not-applicable+React/web 专属"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "config-provider",
+      "assert": "provider 无自有外观/命中；只注入子树 ctx"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "prefixCls / iconPrefixCls（CSS 类名前缀）",
+      "official": "统一样式/图标类名前缀",
+      "kit": "无 CSS，C11 不入面",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "getPopupContainer / getTargetContainer（DOM 挂载点）",
+      "official": "返回 HTMLElement/Window",
+      "kit": "gpui 用 PopupContainer/TargetContainer 语义近似（挂载点非 DOM）",
+      "why": "平台/语义"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "csp（Content Security Policy nonce）",
+      "official": "web CSP nonce",
+      "kit": "桌面无 CSP，C11",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "virtual（列表虚拟滚动开关）",
+      "official": "组件级虚拟滚动",
+      "kit": "未做（各组件按需虚拟）",
+      "why": "分期"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "warning / autoInsertSpaceInButton",
+      "official": "web 警告/按钮汉字间距",
+      "kit": "未做（C11/web 语义）",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "dropdownMatchSelectWidth（deprecated）",
+      "official": "旧别名",
+      "kit": "popupMatchSelectWidth 替代",
+      "why": "deprecated"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "disabled（deprecated）",
+      "official": "旧别名",
+      "kit": "componentDisabled 替代",
+      "why": "deprecated"
+    },
+    {
+      "id": "DIFF-008",
+      "item": "showEffect / triggerType（自定义波纹/触发时机）",
+      "official": "web 波纹与下拉触发时机",
+      "kit": "未做（C11/分层）",
+      "why": "C11"
+    }
+  ],
+  "benchmark": {},
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "国际化",
+        "方向",
+        "组件尺寸",
+        "主题",
+        "禁用",
+        "全局外观",
+        "功能 API 表"
+      ],
+      "apiRows": 21,
+      "minElements": 6
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "S-what 说明卡",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "sec-what",
+                "substr": "ConfigProvider"
+              }
+            ]
+          },
+          {
+            "name": "G-01 存在+探针渲染",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cp-locale"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "国际化",
+        "cases": [
+          {
+            "name": "CP-locale 注入 en-US",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp.locale.locale",
+                "expect": "en-US"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "方向",
+        "cases": [
+          {
+            "name": "CP-dir 注入 rtl",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp.direction.dir",
+                "expect": "rtl"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "组件尺寸",
+        "cases": [
+          {
+            "name": "CP-size 注入 large",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp.size.size",
+                "expect": "large"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "主题",
+        "cases": [
+          {
+            "name": "CP-theme 注入暗色 Tokens(背景转暗)",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp.theme.darkbg",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "禁用",
+        "cases": [
+          {
+            "name": "CP-disabled 注入禁用",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp.disabled.disabled",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "全局外观",
+        "cases": [
+          {
+            "name": "CP-variant 注入 filled",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp.variant.variant",
+                "expect": "filled"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表 21 行逐名镜像",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "componentDisabled"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "componentSize"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "csp"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "direction"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "getPopupContainer"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "getTargetContainer"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "iconPrefixCls"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "locale"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "popupMatchSelectWidth"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "popupOverflow"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "prefixCls"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "renderEmpty"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "theme"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "variant"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "virtual"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "warning"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "autoInsertSpaceInButton"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "dropdownMatchSelectWidth"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "disabled"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "showEffect"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "triggerType"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "wave（web 水波纹 ripple，C11）",
+      "holderRender 静态方法（依赖 message·modal·notification G1/G2）",
+      "prefixCls/iconPrefixCls/csp（C11）",
+      "useConfig/prefixCls/warning（debug 内部用例）"
+    ]
+  },
+  "implementation": {
+    "depends": [
+      "message/modal/notification（holderRender 静态方法，G1/G2）"
+    ],
+    "kitFiles": [
+      "ui/kit/config_provider_props.go",
+      "ui/kit/config_provider.go"
+    ],
+    "window": "config-provider",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}
