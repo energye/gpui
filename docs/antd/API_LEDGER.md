@@ -850,3 +850,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit 示例 | `examples/kit/float-button` | badge（dot + 两组 count/custom/overflow/BackTop）、group（circle3/square4 含 BackTop）、menu（click/hover primary closed）、placement（四向 2 子件+方向 icon）、controlled（circle/square open 3 子件）；fixtures 10→13；facts +badge_custom | 静态组成对齐；open 浮层/hover/shadow/tooltip 下一批 |
+
+## 2026-11-25 修订（Input 第2步：组件层 + 核心窗实例）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（input_props/theme/render/family） | `InputProps` +`Multiline`；`InputTextAreaProps` +`AllowClear`/`OnClear`；前缀/后缀/clear/password/search 图标改真 glyph（prim）；文本前后缀；underlined 底边线/borderless 透明底；textarea clear 顶右/多行布局 | 官方 prefix/suffix/clear/eye/search 真图标；underlined/borderless 值层；TextArea allowClear |
+| kit 示例 | `examples/kit/input` | size 3（含 medium+prefix）、status 4（error/warning/prefix）、variant 4（filled/borderless/underlined/outlined）、affix 文本￥/RMB+禁用、clear 卡 Input+TextArea；移除非官方「禁用」卡（sections 13→12，fixtures 8→16） | 核心实例接近官方；search/password/OTP/autosize/group/count 变体下一批 |

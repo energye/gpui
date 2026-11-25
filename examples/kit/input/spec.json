@@ -3363,7 +3363,6 @@
         "带移除图标",
         "状态",
         "变体",
-        "禁用",
         "文本域",
         "搜索框",
         "密码框",
@@ -3566,6 +3565,26 @@
                 "expect": 4
               }
             ]
+          },
+          {
+            "name": "IN-s2 中号+prefix",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:in#7.height",
+                "expect": "token:controlHeight"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#7.size",
+                "expect": "medium"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#7.prefix",
+                "expect": "UserOutlined"
+              }
+            ]
           }
         ]
       },
@@ -3582,6 +3601,36 @@
                 "expect": 4
               }
             ]
+          },
+          {
+            "name": "IN-a2 文本前后缀/禁用",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:in#3.prefix",
+                "expect": "UserOutlined"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#3.suffix",
+                "expect": "InfoCircleOutlined"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#14.prefix",
+                "expect": "￥"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#14.suffix",
+                "expect": "RMB"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#15.disabled",
+                "expect": true
+              }
+            ]
           }
         ]
       },
@@ -3595,6 +3644,16 @@
               {
                 "kind": "fact",
                 "expr": "fact:in#4.allow_clear",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "IN-c2 textarea allowClear",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ta.allow_clear",
                 "expect": true
               }
             ]
@@ -3620,6 +3679,31 @@
                 "note": "colorError"
               }
             ]
+          },
+          {
+            "name": "IN-st2 warning/prefix",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:in#8.status",
+                "expect": "warning"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#9.status",
+                "expect": "error"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#9.prefix",
+                "expect": "ClockCircleOutlined"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#10.status",
+                "expect": "warning"
+              }
+            ]
           }
         ]
       },
@@ -3642,20 +3726,35 @@
                 "note": "colorFillAlter"
               }
             ]
-          }
-        ]
-      },
-      {
-        "name": "禁用",
-        "cases": [
+          },
           {
-            "name": "IN-d1 disabled",
+            "name": "IN-v2 borderless/underlined/outlined",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:in#7.disabled",
-                "expect": true
+                "expr": "fact:in#11.variant",
+                "expect": "borderless"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#11.bg",
+                "expect": "rgba(0,0,0,0)"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#12.variant",
+                "expect": "underlined"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#12.bg",
+                "expect": "rgba(0,0,0,0)"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#13.variant",
+                "expect": "outlined"
               }
             ]
           }

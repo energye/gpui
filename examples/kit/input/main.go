@@ -44,7 +44,6 @@ const (
 	inClear    = "带移除图标"
 	inStatus   = "状态"
 	inVariant  = "变体"
-	inDisable  = "禁用"
 	inTextarea = "文本域"
 	inSearch   = "搜索框"
 	inPassword = "密码框"
@@ -78,21 +77,25 @@ func inFixtures() []inFixture {
 
 	f1 := def
 	f1.Size = kit.InputSizeLarge
+	f1.Prefix = "UserOutlined"
+	f1.Placeholder = "large size"
 	f1.TrackID = "in#1"
 
 	f2 := def
 	f2.Size = kit.InputSizeSmall
+	f2.Prefix = "UserOutlined"
+	f2.Placeholder = "small size"
 	f2.TrackID = "in#2"
 
 	f3 := def
-	f3.Prefix = "user"
-	f3.Suffix = "info"
+	f3.Prefix = "UserOutlined"
+	f3.Suffix = "InfoCircleOutlined"
+	f3.Placeholder = "Enter your username"
 	f3.TrackID = "in#3"
 
 	f4 := def
 	f4.AllowClear = true
-	f4.Value = "clearable"
-	f4.ValueSet = true
+	f4.Placeholder = "input with clear icon"
 	f4.TrackID = "in#4"
 
 	f5 := def
@@ -104,9 +107,61 @@ func inFixtures() []inFixture {
 	f6.VariantSet = true
 	f6.TrackID = "in#6"
 
+	// 中号（官方 size 第二实例，带 userId 前缀）
 	f7 := def
-	f7.Disabled = true
+	f7.Size = kit.InputSizeMedium
+	f7.Prefix = "UserOutlined"
+	f7.Placeholder = "default size"
 	f7.TrackID = "in#7"
+
+	// 状态：warning / error+prefix / warning+prefix
+	f8 := def
+	f8.Status = kit.InputStatusWarning
+	f8.Placeholder = "Warning"
+	f8.TrackID = "in#8"
+
+	f9 := def
+	f9.Status = kit.InputStatusError
+	f9.Prefix = "ClockCircleOutlined"
+	f9.Placeholder = "Error with prefix"
+	f9.TrackID = "in#9"
+
+	f10 := def
+	f10.Status = kit.InputStatusWarning
+	f10.Prefix = "ClockCircleOutlined"
+	f10.Placeholder = "Warning with prefix"
+	f10.TrackID = "in#10"
+
+	// 变体：borderless / underlined / outlined
+	f11 := def
+	f11.Variant = kit.InputVariantBorderless
+	f11.VariantSet = true
+	f11.Placeholder = "Borderless"
+	f11.TrackID = "in#11"
+
+	f12 := def
+	f12.Variant = kit.InputVariantUnderlined
+	f12.VariantSet = true
+	f12.Placeholder = "Underlined"
+	f12.TrackID = "in#12"
+
+	f13 := def
+	f13.Variant = kit.InputVariantOutlined
+	f13.VariantSet = true
+	f13.Placeholder = "Outlined"
+	f13.TrackID = "in#13"
+
+	// 前后缀文本（￥/RMB）与禁用
+	f14 := def
+	f14.Prefix = "￥"
+	f14.Suffix = "RMB"
+	f14.TrackID = "in#14"
+
+	f15 := def
+	f15.Prefix = "￥"
+	f15.Suffix = "RMB"
+	f15.Disabled = true
+	f15.TrackID = "in#15"
 
 	return []inFixture{
 		{ID: "in#0", Demo: inBasic, Props: f0},
@@ -116,7 +171,15 @@ func inFixtures() []inFixture {
 		{ID: "in#4", Demo: inClear, Props: f4},
 		{ID: "in#5", Demo: inStatus, Props: f5},
 		{ID: "in#6", Demo: inVariant, Props: f6},
-		{ID: "in#7", Demo: inDisable, Props: f7},
+		{ID: "in#7", Demo: inSize, Props: f7},
+		{ID: "in#8", Demo: inStatus, Props: f8},
+		{ID: "in#9", Demo: inStatus, Props: f9},
+		{ID: "in#10", Demo: inStatus, Props: f10},
+		{ID: "in#11", Demo: inVariant, Props: f11},
+		{ID: "in#12", Demo: inVariant, Props: f12},
+		{ID: "in#13", Demo: inVariant, Props: f13},
+		{ID: "in#14", Demo: inAffix, Props: f14},
+		{ID: "in#15", Demo: inAffix, Props: f15},
 	}
 }
 
@@ -139,7 +202,10 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"status"] = string(f.Props.Status)
 		out[id+"disabled"] = f.Props.Disabled
 		out[id+"allow_clear"] = f.Props.AllowClear
+		out[id+"prefix"] = f.Props.Prefix
+		out[id+"suffix"] = f.Props.Suffix
 	}
+	out["ta.allow_clear"] = true
 	out["in.change_count"] = float64(inChangeCount)
 	return out
 }
@@ -178,10 +244,9 @@ func inPageMeta() doc.Meta {
 			{Title: inBasic, Note: "官方 basic：默认 outlined。", Build: func(ctx kit.BuildContext) kit.Widget { return inRow(inBasic) }},
 			{Title: inSize, Note: "官方 size：large/small。", Build: func(ctx kit.BuildContext) kit.Widget { return inCol(inSize) }},
 			{Title: inAffix, Note: "官方 presuffix：前后缀图标。", Build: func(ctx kit.BuildContext) kit.Widget { return inRow(inAffix) }},
-			{Title: inClear, Note: "官方 allowClear：清除图标。", Build: func(ctx kit.BuildContext) kit.Widget { return inRow(inClear) }},
+			{Title: inClear, Note: "官方 allowClear：Input + TextArea 清除。", Build: func(ctx kit.BuildContext) kit.Widget { return inClearCard() }},
 			{Title: inStatus, Note: "官方 status：error 边框。", Build: func(ctx kit.BuildContext) kit.Widget { return inRow(inStatus) }},
 			{Title: inVariant, Note: "官方 variant：filled 变体。", Build: func(ctx kit.BuildContext) kit.Widget { return inRow(inVariant) }},
-			{Title: inDisable, Note: "官方 disabled：禁用。", Build: func(ctx kit.BuildContext) kit.Widget { return inRow(inDisable) }},
 			{Title: inTextarea, Note: "官方 textarea：多行。", Build: func(ctx kit.BuildContext) kit.Widget { return inTextareaCard() }},
 			{Title: inSearch, Note: "官方 search-input：搜索框。", Build: func(ctx kit.BuildContext) kit.Widget { return inSearchCard() }},
 			{Title: inPassword, Note: "官方 password-input：密码框。", Build: func(ctx kit.BuildContext) kit.Widget { return inPasswordCard() }},
@@ -211,6 +276,14 @@ func inCol(demo string) kit.Widget {
 		items = append(items, kit.TrackedRect(f.ID, kit.Input(f.Props)))
 	}
 	return kit.ColumnSpacing(12, items...)
+}
+
+func inClearCard() kit.Widget {
+	p := kit.DefaultInputTextAreaProps()
+	p.TrackID = "ta-clear"
+	p.Placeholder = "textarea with clear icon"
+	p.AllowClear = true
+	return kit.ColumnSpacing(12, inRow(inClear), kit.TrackedRect("ta-clear", kit.InputTextArea(p)))
 }
 
 func inTextareaCard() kit.Widget {

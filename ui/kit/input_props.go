@@ -48,9 +48,9 @@ type InputCountConfig struct {
 
 // InputStyles is the typed semantic override (官方 InputSemanticType).
 type InputStyles struct {
-	RootBg      *string
-	RootBorder  *string
-	InputColor  *string
+	RootBg     *string
+	RootBorder *string
+	InputColor *string
 }
 
 // InputProps configures one Input.
@@ -70,6 +70,9 @@ type InputProps struct {
 	ShowCount    bool
 	MaxLength    int
 	Count        *InputCountConfig
+	// Multiline top-aligns affixes/clear/count for TextArea hosts (official
+	// textarea affix wrapper positions controls at the top/bottom edges).
+	Multiline    bool
 	Width        float64 // 显式宽（0=按内容/默认 200）
 	OnChange     func(string)
 	OnFocus      func()
@@ -116,7 +119,9 @@ type InputTextAreaProps struct {
 	Height       float64
 	ShowCount    bool
 	MaxLength    int
+	AllowClear   bool
 	OnChange     func(string)
+	OnClear      func()
 	TrackID      string
 }
 
@@ -128,10 +133,10 @@ func DefaultInputTextAreaProps() InputTextAreaProps {
 // InputSearchProps configures one Input.Search.
 type InputSearchProps struct {
 	InputProps
-	EnterButton   string // 空=仅图标；非空=按钮文字
+	EnterButton    string // 空=仅图标；非空=按钮文字
 	EnterButtonSet bool
-	Loading       bool
-	OnSearch      func(string)
+	Loading        bool
+	OnSearch       func(string)
 }
 
 // InputPasswordProps configures one Input.Password.
@@ -166,8 +171,8 @@ func DefaultInputOTPProps() InputOTPProps {
 
 // InputGroupProps configures one Input.Group (legacy; Space.Compact 语义).
 type InputGroupProps struct {
-	Compact bool
-	Size    InputSize
+	Compact  bool
+	Size     InputSize
 	Children []Widget
-	TrackID string
+	TrackID  string
 }

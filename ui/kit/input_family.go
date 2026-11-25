@@ -44,6 +44,9 @@ func (s *inputTextAreaState) Build(ctx BuildContext) Widget {
 	ip.Width = p.Width
 	ip.ShowCount = p.ShowCount
 	ip.MaxLength = p.MaxLength
+	ip.AllowClear = p.AllowClear
+	ip.OnClear = p.OnClear
+	ip.Multiline = true
 	ip.OnChange = p.OnChange
 	ip.TrackID = p.TrackID
 	// ConfigProvider ctx：TextArea 无 size/variant 旋钮，尺寸/外观一律随 ctx；
@@ -110,9 +113,9 @@ func (s *inputSearchState) Build(ctx BuildContext) Widget {
 		ip.TrackID = p.TrackID
 	}
 	// Search 后缀是搜索图标；enterButton 非空时右侧加按钮宽；loading 用加载图标。
-	ip.Suffix = "search"
+	ip.Suffix = "SearchOutlined"
 	if p.Loading {
-		ip.Suffix = "loading"
+		ip.Suffix = "LoadingOutlined"
 	}
 	if p.EnterButtonSet && p.EnterButton != "" {
 		// enterButton 按钮：右缘预留按钮宽（≈ 字数×字号 + 2×pad）。
@@ -169,9 +172,9 @@ func (s *inputPasswordState) Build(ctx BuildContext) Widget {
 	visible := p.VisibleSet && p.Visible
 	if p.VisibilityToggle {
 		if visible {
-			ip.Suffix = "eye"
+			ip.Suffix = "EyeOutlined"
 		} else {
-			ip.Suffix = "eye-invisible"
+			ip.Suffix = "EyeInvisibleOutlined"
 		}
 		// 点后缀翻转显隐并回调 onVisibleChange（真消费）。
 		ip.OnSuffixTap = func() {

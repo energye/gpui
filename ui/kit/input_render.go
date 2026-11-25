@@ -14,6 +14,8 @@ package kit
 // textinput.Box 编辑内核 + 前后缀/清除/计数叠放；焦点走窗口 FocusManager）。
 
 import (
+	"strings"
+
 	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
@@ -156,47 +158,110 @@ func (in *InputInstance) paintShell(pc *rendering.PaintContext, size rendering.S
 	if r.Bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, w, h, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
 	}
-	// 边框（borderless 跳过）。
+	// 边框：outlined 全框；underlined 仅底线；borderless 无框。
 	border := InputBorderColor(r, in.props, variant)
-	if variant != InputVariantBorderless && border.A > 0 {
-		bw := in.ctx.Theme.LineWidth
-		rendering.StrokeRectBorder(pc, 0, 0, w, h, r.Radius, bw, border.R, border.G, border.B, border.A)
+	bw := in.ctx.Theme.LineWidth
+	switch variant {
+	case InputVariantBorderless:
+		// 无边框。
+	case InputVariantUnderlined:
+		if border.A > 0 {
+			rendering.FillRect(pc, 0, h-bw, w, bw, border.R, border.G, border.B, border.A)
+		}
+	default:
+		if border.A > 0 {
+			rendering.StrokeRectBorder(pc, 0, 0, w, h, r.Radius, bw, border.R, border.G, border.B, border.A)
+		}
 	}
-	// 焦点环（activeShadow：controlOutlineWidth 2px 外扩）。
-	if in.focused() && variant != InputVariantBorderless {
+	// 焦点环（activeShadow：controlOutlineWidth 2px 外扩；underlined 由底线承担）。
+	if in.focused() && variant != InputVariantBorderless && variant != InputVariantUnderlined {
 		ring := InputActiveShadowColor(r, in.props)
 		ow := in.ctx.Theme.ControlOutlineWidth
 		rendering.StrokeRectBorder(pc, -ow, -ow, w+ow*2, h+ow*2, r.Radius+ow, ow, ring.R, ring.G, ring.B, ring.A)
 	}
 
-	// 前缀图标（左侧）。
-	if in.props.Prefix != "" {
-		in.paintGlyph(pc, in.r.PadInline, h/2, r.ClearIconSize, r.PlaceholderColor)
+	// 图标/操作符纵向位置：多行（TextArea）贴顶，否则垂直居中。
+	cyAffix := h / 2
+	if in.props.Multiline {
+		cyAffix = r.PadBlock + r.ClearIconSize/2
 	}
-	// 后缀图标（右侧）。
+	// 前缀（左侧；图标或文本）。
+	if in.props.Prefix != "" {
+		in.paintAffix(pc, in.props.Prefix, r.PadInline, cyAffix, r.ClearIconSize, r.PlaceholderColor, r.TextColor, true)
+	}
+	// 后缀（右侧；图标或文本）。
 	if in.props.Suffix != "" {
-		in.paintGlyph(pc, w-in.r.PadInline-r.ClearIconSize, h/2, r.ClearIconSize, r.PlaceholderColor)
+		in.paintAffix(pc, in.props.Suffix, w-r.PadInline, cyAffix, r.ClearIconSize, r.PlaceholderColor, r.TextColor, false)
 	}
 	// 清除图标（allowClear + 有值：右缘，后缀左侧）。
 	if in.props.AllowClear && in.Text() != "" && !in.props.Disabled {
-		cx := w - in.r.PadInline - r.ClearIconSize
+		cx := w - r.PadInline - r.ClearIconSize
 		if in.props.Suffix != "" {
 			cx -= r.ClearIconSize + r.AffixPadding
 		}
-		in.paintGlyph(pc, cx, h/2, r.ClearIconSize, r.PlaceholderColor)
+		cy := cyAffix
+		in.paintGlyph(pc, "CloseCircleFilled", cx, cy, r.ClearIconSize-2, r.PlaceholderColor)
 	}
-	// 计数（showCount/count：右缘小字）。
+	// 计数（showCount/count：右缘小字；多行贴底）。
 	if in.props.ShowCount || in.props.Count != nil {
 		txt := inputCountText(in.props, in.Text())
 		if txt != "" {
-			in.paintCountText(pc, txt, w-in.r.PadInline, h/2, r.FontSize-2, r.PlaceholderColor)
+			cy := h / 2
+			if in.props.Multiline {
+				cy = h - r.PadBlock - (r.FontSize-2)/2
+			}
+			in.paintCountText(pc, txt, w-r.PadInline, cy, r.FontSize-2, r.PlaceholderColor)
 		}
 	}
 }
 
-// paintGlyph draws a small square placeholder glyph（禁图资产：图标名→色块）.
-func (in *InputInstance) paintGlyph(pc *rendering.PaintContext, x, cy, edge float64, col theme.Color) {
-	rendering.FillRect(pc, x, cy-edge/2, edge, edge, col.R, col.G, col.B, col.A*0.8)
+// iconPaintTheme derives the antd icon theme from the registry name.
+func iconPaintTheme(name string) string {
+	switch {
+	case strings.HasSuffix(name, "TwoTone"):
+		return "twotone"
+	case strings.HasSuffix(name, "Filled"):
+		return "filled"
+	}
+	return "outlined"
+}
+
+// paintGlyph draws a real antd glyph (official icon paths via prim).
+func (in *InputInstance) paintGlyph(pc *rendering.PaintContext, name string, x, cy, edge float64, col theme.Color) {
+	spec := prim.IconPaintSpec{Name: name, Theme: iconPaintTheme(name), Main: col}
+	pc.Save()
+	pc.Translate(x, cy-edge/2)
+	prim.PaintIconGlyph(pc, rendering.Size{Width: edge, Height: edge}, edge, spec)
+	pc.RestoreCanvas()
+}
+
+// paintAffix draws an icon affix (known icon name) or a text affix.
+// anchor = left edge for prefix, right edge for suffix.
+func (in *InputInstance) paintAffix(pc *rendering.PaintContext, s string, anchor, cy, edge float64, iconCol, textCol theme.Color, prefix bool) {
+	if s == "" {
+		return
+	}
+	if prim.IsKnownAntdIcon(s, iconPaintTheme(s)) || prim.IsKnownIconGlyph(s) {
+		x := anchor
+		if !prefix {
+			x = anchor - edge
+		}
+		in.paintGlyph(pc, s, x, cy, edge, iconCol)
+		return
+	}
+	lbl := prim.NewLabel(prim.LabelProps{
+		Text:  s,
+		Style: prim.TextStyle{FontSize: in.r.FontSize, Color: textCol, HasColor: true, Weight: 400},
+		Seed:  in.ctx.Theme,
+		Face:  in.ctx.Face,
+	})
+	tw := lbl.MeasureWidth(s)
+	x := anchor
+	if !prefix {
+		x = anchor - tw
+	}
+	th := in.r.FontSize * in.ctx.Theme.LineHeight
+	pc.PaintChildAt(lbl, x, cy-th/2)
 }
 
 // paintCountText draws right-aligned count text.
@@ -205,11 +270,11 @@ func (in *InputInstance) paintCountText(pc *rendering.PaintContext, text string,
 		Text:  text,
 		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
 		Seed:  in.ctx.Theme,
-		Face: in.ctx.Face,
+		Face:  in.ctx.Face,
 	})
 	tw := lbl.MeasureWidth(text)
 	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, rightX - tw, cy - th/2)
+	pc.PaintChildAt(lbl, rightX-tw, cy-th/2)
 }
 
 // inputCountText builds the count label (official showCount: count [/maxLength]).

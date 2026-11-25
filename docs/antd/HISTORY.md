@@ -1406,6 +1406,19 @@
 - **门禁**：本轮零代码改动（读数/文档）；roundgate+dockey 绿。
 - **提交**：[组件] 待提交。
 
+### 官方读数重认证轮：Input 第 2 步（组件层 + 核心窗实例）（2026-11-25）
+
+- **组件层修**：prefix/suffix/clear/password/search 图标由色块占位改**真 glyph**（`prim.PaintIconGlyph`，官方图标名；clear=CloseCircleFilled，password=Eye/EyeInvisible，search=Search/Loading）；文本前后缀（￥/RMB）按非图标名渲染文本；`underlined` 底边线+透明底+paddingBlock+1+radius0、`borderless` 透明底；`InputTextAreaProps` +AllowClear/OnClear，TextArea 多行 affix/clear/count 贴顶/底（`InputProps.Multiline`）。
+- **窗核心实例**：size 3（large/medium/small + User 前缀）、status 4（error/warning ± Clock 前缀）、variant 4（filled/borderless/underlined/outlined）、affix 图标/文本/禁用、clear 卡 Input+TextArea；移除非官方「禁用」卡（sections 13→12，fixtures 8→16）。
+- **值层对账**：24/32/40、padding 4/7/11、#d9d9d9、filled 0.04、status #ff4d4f/#faad14、prefix/suffix 14/16、clear 12、textarea 98；underlined/borderless 底/边框按官方。
+- **剩余（下一批）**：search 6 变体/loading 3（enterButton 按钮视觉/spinner 未建）、password 4、OTP 7（formatter 缺）、textarea autosize/resize、group/count/align/addon/focus 官方 demo；tooltip/style-class C11。Input 仍 🟡。
+- **冗余复盘**：图标复用 prim glyph 集；affix 复用 label/glyph；TextArea 复用 Input 外壳；未新造图标/输入实现。
+- **根因与修复层**：图标占位/underlined 未画/textarea 无 clear 属组件层；实例数量属窗层；均修在各自层。
+- **方案取舍**：文本 affix 用“非已知图标名→文本”的单一入口（不新增 PrefixText 字段）；Search enterButton 按钮留独立能力（不在本批半画按钮）。
+- **完美形态四象限**：API（Multiline/TextArea clear）/ 视觉（图标/underlined/borderless/文本 affix 对齐）/ 交互（textarea clear；search enterButton 挂账）/ 动态（loading spinner 挂账）。
+- **门禁（全绿）**：input `-spec-auto` 四主题 failed=0、`--audit` 四主题 failed=0、`-fp` 四主题重基线 Δ=0、validate/coverage/api-audit PASS、ui/kit+窗单测绿。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。

@@ -21,44 +21,44 @@ import (
 
 // InputResolved carries geometry + colors for one Input.
 type InputResolved struct {
-	Height        float64 // controlHeight（32/24/40）
-	PadBlock      float64 // paddingBlock（4）
-	PadInline     float64 // paddingInline（11）
-	FontSize      float64 // inputFontSize（14/12/16）
-	Radius        float64 // borderRadius（6/4/8）
-	RadiusSM      float64 // borderRadiusSM（4；tag 圆角）
-	AffixPadding  float64 // paddingXXS（4，前缀/后缀间距）
-	ClearIconSize float64 // 清除图标边
+	Height        float64     // controlHeight（32/24/40）
+	PadBlock      float64     // paddingBlock（4）
+	PadInline     float64     // paddingInline（11）
+	FontSize      float64     // inputFontSize（14/12/16）
+	Radius        float64     // borderRadius（6/4/8）
+	RadiusSM      float64     // borderRadiusSM（4；tag 圆角）
+	AffixPadding  float64     // paddingXXS（4，前缀/后缀间距）
+	ClearIconSize float64     // 清除图标边
 	DisabledColor theme.Color // colorTextDisabled
 
-	Bg            theme.Color // colorBgContainer（filled=colorFillAlter）
-	Border        theme.Color // colorBorder
-	BorderHover   theme.Color // colorPrimaryHover
-	BorderActive  theme.Color // colorPrimary
-	TextColor     theme.Color // colorText
-	PlaceholderColor theme.Color // colorTextPlaceholder
-	AddonBg       theme.Color // colorFillAlter
-	ErrorBorder   theme.Color // colorError
-	WarningBorder theme.Color // colorWarning
-	ActiveShadow       theme.Color // controlOutline（2px ring）
-	ErrorActiveShadow  theme.Color
+	Bg                  theme.Color // colorBgContainer（filled=colorFillAlter）
+	Border              theme.Color // colorBorder
+	BorderHover         theme.Color // colorPrimaryHover
+	BorderActive        theme.Color // colorPrimary
+	TextColor           theme.Color // colorText
+	PlaceholderColor    theme.Color // colorTextPlaceholder
+	AddonBg             theme.Color // colorFillAlter
+	ErrorBorder         theme.Color // colorError
+	WarningBorder       theme.Color // colorWarning
+	ActiveShadow        theme.Color // controlOutline（2px ring）
+	ErrorActiveShadow   theme.Color
 	WarningActiveShadow theme.Color
 }
 
 // ResolveInput resolves geometry + colors from seed + props.
 func ResolveInput(seed theme.Tokens, props InputProps) InputResolved {
 	r := InputResolved{
-		AffixPadding:     seed.PaddingXXS, // 4
-		Bg:               seed.ColorBgContainer,
-		Border:           seed.ColorBorder,
-		BorderHover:      seed.ColorPrimaryHover,
-		BorderActive:     seed.ColorPrimary,
-		TextColor:        seed.ColorText,
-		PlaceholderColor: seed.ColorTextPlaceholder,
-		AddonBg:          seed.ColorFillAlter,
-		ErrorBorder:      seed.ColorError,
-		WarningBorder:    seed.ColorWarning,
-		ActiveShadow:     seed.ControlOutline,
+		AffixPadding:        seed.PaddingXXS, // 4
+		Bg:                  seed.ColorBgContainer,
+		Border:              seed.ColorBorder,
+		BorderHover:         seed.ColorPrimaryHover,
+		BorderActive:        seed.ColorPrimary,
+		TextColor:           seed.ColorText,
+		PlaceholderColor:    seed.ColorTextPlaceholder,
+		AddonBg:             seed.ColorFillAlter,
+		ErrorBorder:         seed.ColorError,
+		WarningBorder:       seed.ColorWarning,
+		ActiveShadow:        seed.ControlOutline,
 		ErrorActiveShadow:   seed.ColorErrorOutline,
 		WarningActiveShadow: seed.ColorWarningOutline,
 	}
@@ -88,9 +88,15 @@ func ResolveInput(seed theme.Tokens, props InputProps) InputResolved {
 	r.RadiusSM = seed.RadiusSM
 	r.DisabledColor = seed.ColorTextDisabled
 
-	// variant=filled：底色 colorFillAlter。
-	if InputResolveVariant(props) == InputVariantFilled {
-		r.Bg = seed.ColorFillAlter
+	switch InputResolveVariant(props) {
+	case InputVariantFilled:
+		r.Bg = seed.ColorFillAlter // 官方 filled 底 colorFillAlter
+	case InputVariantBorderless, InputVariantUnderlined:
+		r.Bg = theme.RGBA(0, 0, 0, 0) // 官方 borderless/underlined 底透明
+		if InputResolveVariant(props) == InputVariantUnderlined {
+			r.Radius = 0
+			r.PadBlock += seed.LineWidth // 无上下边框 → paddingBlock +1（官方 5）
+		}
 	}
 	// Styles 覆盖。
 	if props.Styles.RootBg != nil {
