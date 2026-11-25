@@ -1208,3 +1208,7 @@
 - **基座回归**：`buildContext` 子树 ctx 继承为懒解析（无则回到 tree.ctx），全示例构建回归进行中；全窗 `spectools regression` 真窗车道需隔离显示环境，另跑。
 - **收敛两问**：复用既有 ResolveInput/编辑内核，无重复副本/多入口；基座懒解析不新增节点/不做全局扫描。
 - **剩余（本波未完成）**：Select/DatePicker/TimePicker/InputNumber/TextArea/Cascader/… 的 size·variant 接线 + Empty/Select 等 locale 接线；全部接完前 ConfigProvider 仍 🚧部分，api-audit 相关行保持 diff:DIFF-009。
+- **冗余复盘**：复用 Input 既有 ResolveInput/编辑内核与 InteractiveRegion，未复制；新增仅 `input_state.scopeProps`（显式>ctx>默认 的薄回退层）；**无重复副本**（结论：无）。
+- **根因与修复层**：现象=ConfigProvider 配 size/variant/locale 无可感知变化；根因=组件解析链只读 props/默认、不读 ctx；修在 **kit 组件解析层**（input_state），非示例/上层补丁。
+- **方案取舍**：检索 Flutter（Material 的 Theme.of/MediaQuery 上下文读取）与 antd（ConfigProvider context consumer）范式=「显式 props > 上下文 > 默认」；采用此范式。妥协=locale/其它组件分批推进（一次性跨组件改面过大），每批走 V9。
+- **完美形态四象限**：本批仅覆盖 Input——API（ctx 回退✓）/视觉（默认不变 fp Δ0；provider 下尺寸随 ctx✓）/交互（disabled 随 ctx✓）/动态（无）；组件级四象限随全批次完成。
