@@ -10,7 +10,6 @@
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
 >
-> **实现状态（2026-11-24 已实现标绿）**：v2 声明式 `ui/kit/cascader_{props,theme,render,state}.go` 已闭环（触发框复用 Input + 多列级联下拉）；真窗 `examples/kit/cascader/`（4 官方 demo + API 表 57 行）；四主题双车道 failed=0 + api-audit red=0 + 指纹四主题 Δ=0。挂账 DIFF-001..004（多选/搜索/异步/classNames/自定义渲染/动效）。
 
 ## 1. 控件外观
 ### 1.1 基础形态
@@ -633,7 +632,6 @@ disabled ──► 不打开
 | `filled` | `colorFillAlter` 浅底 | 无/弱边框 | 主色边 + ring | 浅底形态 |
 | `borderless` | 透明 | 无 | 仅 ring 可见 | 无 chrome |
 | `underlined` | 透明 | 仅底边 1px `colorBorder` | 底边走主色 | 底边线形态 |
-
 
 **动效：** 展开/入场须可关或尊重 reduced-motion；P0 可用瞬时切换。
 

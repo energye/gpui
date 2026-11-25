@@ -1,5 +1,7 @@
 # antd 组件库需求架构（Flutter 对齐版）
 
+> 声明式范式 **W1-W7** 规范单一归口 = `COMPONENT_DEV_MODE.md §2.1`；本文件所涉描述以彼为准（冲突以 DEV_MODE 为准）。
+
 > 地位：组件库新架构唯一真源。后附实现模型见 [`WIDGET_MODEL.md`](./WIDGET_MODEL.md)。
 > 版本：v2（2026-09-20，flat kit：一组件可多文件同属 package kit，导出名带前缀）｜ 产品依据：antd **v6.5.1**（`components/*/index.zh-CN.md`）｜ 引擎依据：[`ENGINE_FLUTTER_SKIA_ARCH.md`](../ENGINE_FLUTTER_SKIA_ARCH.md)
 >
@@ -9,7 +11,7 @@
 > `docs/antd/README.md` 看板与 `ui/kit/coverage.go` 的旧状态（首批完/重写中）同样冻结，仅备查，不指导开工。
 
 
-> **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
+> **地位/管什么**：组件库**架构唯一真源**（分层/声明式模型/生命周期）；外观→各组件 md，流程→DEV_MODE，排期→MASTER_PLAN。
 
 ## 0. 一句话：新架构长什么样
 

@@ -10,7 +10,6 @@
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
 >
-> **实现状态（2026-11-24 已实现标绿）**：v2 声明式 `ui/kit/steps_{props,theme,render,state}.go` 已闭环；真窗 `examples/kit/steps/`（4 官方 demo + API 表 25 行）；四主题双车道 failed=0 + api-audit red=0 + 指纹四主题 Δ=0。挂账 DIFF-001..003（inline/navigation/panel/maxCount/classNames）。
 
 ## 1. 控件外观
 ### 1.1 基础形态
@@ -554,7 +553,6 @@ current=i（0-based；与 antd 一致；Initial 偏移后 mapped = current-initi
 | panel | 卡片块 + 当前块主色边；无 rail |
 | 可点 hover/focus | hover 底 + focus ring 可见（outset ≈1.5px） |
 | 主题切换 | 色与间距随 Theme 更新 |
-
 
 **动效：** 展开/入场须可关或尊重 reduced-motion；P0 可用瞬时切换。
 

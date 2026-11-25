@@ -10,7 +10,6 @@
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
 >
-> **实现状态（2026-11-24 已实现标绿）**：v2 声明式 `ui/kit/layout_{props,theme,widget}.go` 已闭环（Layout/Header/Sider/Content/Footer，Sider 可折叠）；真窗 `examples/kit/layout/`（4 官方 demo + API 表 15 行）；四主题双车道 failed=0 + api-audit red=0 + 指纹四主题 Δ=0。挂账 DIFF-001..003（响应式 breakpoint/classNames/自定义 trigger）。
 
 ## 1. 控件外观
 ### 1.1 基础形态
@@ -363,7 +362,6 @@ Sider collapsible ──► collapsed 宽变化 + onCollapse
 | hover/active/focus | 仅 Sider trigger 可交互：悬停底色变化，聚焦 ring 可见 |
 | disabled/loading | **不适用**（布局容器无禁用/加载态） |
 | 主题切换 | Sider dark/light 底色与 body 背随 Theme 更新 |
-
 
 **动效：** 展开/入场须可关或尊重 reduced-motion；P0 可用瞬时切换。
 

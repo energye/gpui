@@ -1,5 +1,7 @@
 # 组件库开发总计划(首要目标)
 
+> 声明式范式 **W1-W7** 规范单一归口 = `COMPONENT_DEV_MODE.md §2.1`；本文件所涉描述以彼为准（冲突以 DEV_MODE 为准）。
+
 > **地位**:本计划管**总目标、官方六源镜像定义、组件清单、波次**。开发模式(立项/实现/
 > 验收/回归的干法)一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 为唯一真源,
 > 两处冲突以 DEV_MODE 为准;波次与逐组件状态以 `PROGRESS.md` 台账为准。
@@ -8,7 +10,7 @@
 ---
 
 
-> **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
+> **地位/管什么**：见 README 真源层级表；本文件**非组件产品真值**（产品真值→docs/antd/<comp>.md）。
 
 ## 1. 首要目标(一句话)
 

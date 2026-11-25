@@ -10,7 +10,6 @@
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
 >
-> **实现状态（2026-11-24 已实现标绿）**：v2 声明式 `ui/kit/breadcrumb_{props,theme,render,state}.go` 已闭环；真窗 `examples/kit/breadcrumb/`（4 官方 demo + API 表 15 行）；四主题双车道 failed=0 + api-audit red=0 + 指纹四主题 Δ=0。挂账 DIFF-001..003（dropdown menu/itemRender 路由/classNames）。
 
 ## 1. 控件外观
 ### 1.1 基础形态
@@ -401,7 +400,6 @@ type=separator 独立分隔项 ──► 用项级 separator 文案；根 separa
 | active/focus | 链接聚焦 focus ring 可见（outset ≈1.5px）；末项 `lastItemColor` 非链接强调 |
 | menu 项 | 下拉箭头 `dropdownIcon`（默认 Down/chevron-down，6.2.0）；A 分支 hover 展开，B 分支无箭头交互只走点击回调 |
 | 主题切换 | 色与间距随 Theme 更新 |
-
 
 **动效：** 展开/入场须可关或尊重 reduced-motion；P0 可用瞬时切换。
 

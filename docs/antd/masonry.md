@@ -10,7 +10,6 @@
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
 >
-> **实现状态（2026-11-24 已实现标绿）**：v2 声明式 `ui/kit/masonry_{props,widget}.go` 已闭环；真窗 `examples/kit/masonry/`（5 官方非 debug demo 卡 + API 表 13 行）；四主题双车道 failed=0 + api-audit red=0（10 implemented/3 diff）+ 指纹四主题 Δ=0。挂账 DIFF-001..002（C11 语义样式 / fresh 尺寸监听与自动测高）。
 
 ## 1. 控件外观
 ### 1.1 基础形态
@@ -301,7 +300,6 @@ gutter 响应式规则（对齐 `useBreakpoint` + `useGutter`，Row 语义）：
 | default | 子项按 §6.4 列宽/列高排布，间隙符合 §6.2（±0.5px） |
 | hover/active/focus/disabled/loading | **不适用**（纯布局容器，无颜色无交互态；可交互子项自理） |
 | 主题切换 | 间隙随 Theme 更新（无颜色切换） |
-
 
 **动效：** 项入场/离场 fade（`motionDurationSlow/Fast` + `motionEaseOut`）；P0 可瞬时，须尊重 reduced-motion。
 

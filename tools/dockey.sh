@@ -34,6 +34,24 @@ for f in COMPONENT_MASTER_PLAN COMPONENT_DEV_MODE PROGRESS API_LEDGER KIT_WINDOW
 done
 if grep -q '本文件为\*\*产品真值参考\*\*' docs/antd/COMPONENT_DEV_MODE.md 2>/dev/null; then say "DEV_MODE 误称产品真值（应删）"; fail=1; fi
 
+
+# 6) 核心文档不得自称产品真值；组件文档不得含实现状态行；PROGRESS 🟩 行须有 spec.json
+CORE="COMPONENT_MASTER_PLAN COMPONENT_DEV_MODE PROGRESS API_LEDGER KIT_WINDOW_STANDARD CAPABILITY_ROADMAP ISSUES HISTORY GLOSSARY ALIGNMENT_AUDIT APP_USAGE_MODEL ARCHITECTURE ARCH_DIAGRAM WIDGET_MODEL"
+for c in $CORE; do
+  if grep -q '本文件为\*\*产品真值参考\*\*' "docs/antd/$c.md" 2>/dev/null; then say "核心文档错挂产品真值头：$c.md"; fail=1; fi
+done
+for f in docs/antd/*.md; do
+  n=$(basename "$f" .md); isCore=0; for c in $CORE; do [ "$c" = "$n" ] && isCore=1; done
+  if [ $isCore -eq 0 ] && grep -qE '^>.*\*\*实现状态' "$f" 2>/dev/null; then say "组件文档含实现状态行（应归 PROGRESS）：$n.md"; fail=1; fi
+done
+while IFS= read -r line; do
+  case "$line" in *🟩*) ;; *) continue;; esac
+  case "$line" in *无窗*|*"—"*) continue;; esac
+  d=$(printf '%s' "$line" | grep -oE 'examples/kit/[a-zA-Z0-9_-]+/' | head -1 || true)
+  [ -z "$d" ] && continue
+  if [ ! -f "${d}spec.json" ]; then say "PROGRESS 🟩 行缺 spec.json：$d"; fail=1; fi
+done < "$P"
+
 if [ "$fail" -ne 0 ]; then say "FAIL — 文档体系不一致（见 README §6）"; exit 1; fi
 say "OK — 文档体系一致（状态/历史/能力/问题 已归位，入口链接齐全）"
 exit 0

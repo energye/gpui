@@ -10,7 +10,6 @@
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
 >
-> **实现状态（2026-11-24 已实现标绿）**：v2 声明式 `ui/kit/form_{props,theme,rules,model,layout,state}.go` 已闭环；联调真窗 `examples/kit/form/`（9 官方 demo + API 表 68 行）；四主题双车道 failed=0 + api-audit red=0（51 implemented/24 diff）+ 指纹四主题 Δ=0。字段绑定为 builder(FieldState) 显式类型化（React clone-child 挂 DIFF-001）；挂账见 spec differences（异步校验/Provider/fields 受控/scrollToFirstError/feedback 图标/shouldUpdate 钩子/debounce-parallel/classNames/ConfigProvider/List 拖拽）。
 
 ## 1. 控件外观
 ### 1.1 基础形态
@@ -1375,7 +1374,6 @@ mount ──► initialValues 写入字段
 | layout=inline | 行内紧凑；项底距 0 |
 | validateStatus=error/warning | 控件语义边框 + 错误文案（12px `colorError`）+ 间距 4；`hasFeedback` 图标 P1 |
 | requiredMark | `true` 显示红 `*` / `optional` 显示次级文案 / `false` 隐藏 |
-
 
 **动效：** 展开/入场须可关或尊重 reduced-motion；P0 可用瞬时切换。
 

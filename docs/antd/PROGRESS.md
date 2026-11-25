@@ -8,7 +8,7 @@
 > 当前态（2026-11-24 Calendar 闭环后）：**68 家组件窗全绿**（F1 15 + F2 8 + F3 11 + F4 10 + F5 Skeleton/Tree/Flex/Space/Layout/Grid/Breadcrumb/Pagination/Steps/Progress/Spin/Collapse/Carousel/Tabs/Splitter/List/Affix/Anchor/Watermark/Form/Table/Masonry/Transfer/Calendar）+ **F6 ConfigProvider（真窗·探针已建，部分接线待回填）** + **存量重认证完成** + **K4 overlay 采集已接线** + **手动 paint/绝对像素守卫完成** + **双轴滚动/ScrollSticky 引擎能力落地**。组件库+基建窗合计 **84 窗全绿**。F4 收官；F3 输入全线收官；F5 布局/导航/反馈/折叠/轮播/标签/分隔/数据/固钉/锚点/水印/表单/表格/瀑布流/穿梭框/日历系（24 件已建）。下一项 = 组件读 ctx 接线（size/locale/variant 等）→ ConfigProvider 组合窗 → F6 App；挂账池余量 = wave 动效/href/RTL/异步校验/拖拽交互。
 
 
-> **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
+> **地位/管什么**：见 README 真源层级表；本文件**非组件产品真值**（产品真值→docs/antd/<comp>.md）。
 
 > **本文件职责（2026-11-25 重构）**：只读**状态行**（图例/各批次组件状态/当前态）。历史→[HISTORY.md](./HISTORY.md)；能力前置与阻塞→[CAPABILITY_ROADMAP.md](./CAPABILITY_ROADMAP.md)；跨线问题→[ISSUES.md](./ISSUES.md)；干法→[COMPONENT_DEV_MODE.md](./COMPONENT_DEV_MODE.md)。
 

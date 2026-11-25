@@ -63,3 +63,7 @@
 ## 8. 文档代号
 
 `MP`=COMPONENT_MASTER_PLAN，`DM`=COMPONENT_DEV_MODE，`PROG`=PROGRESS，`LEDGER`=API_LEDGER，`CAP`=CAPABILITY_ROADMAP，`HIST`=HISTORY，`ISS`=ISSUES。
+
+## 9. 声明式范式 W1-W7
+
+- **单一定义锚**：`COMPONENT_DEV_MODE.md §2.1`（W1 不可变配置/W2 纯函数构建/W3 状态归 State/W4 渲染桥接/W5 元素树/W6 示例声明式/W7 单一范式）。其他文档涉及处一律引用此锚，不重复定义。

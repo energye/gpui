@@ -1065,3 +1065,13 @@
 - **根因与修复层**：现象=ConfigProvider 配 size/variant/locale 无可感知变化；根因=组件解析链只读 props/默认、不读 ctx；修在 **kit 组件解析层**（input_state），非示例/上层补丁。
 - **方案取舍**：检索 Flutter（Material 的 Theme.of/MediaQuery 上下文读取）与 antd（ConfigProvider context consumer）范式=「显式 props > 上下文 > 默认」；采用此范式。妥协=locale/其它组件分批推进（一次性跨组件改面过大），每批走 V9。
 - **完美形态四象限**：本批仅覆盖 Input——API（ctx 回退✓）/视觉（默认不变 fp Δ0；provider 下尺寸随 ctx✓）/交互（disabled 随 ctx✓）/动态（无）；组件级四象限随全批次完成。
+
+### 文档一致性收口轮（2026-11-25，文档体系）
+
+- **实现**：① 修 9 份核心文档错挂「本文件为产品真值参考」头（ALIGNMENT_AUDIT/API_LEDGER/APP_USAGE_MODEL/ARCHITECTURE/ARCH_DIAGRAM/KIT_WINDOW_STANDARD/WIDGET_MODEL 等）；② 删 27 份组件文档的「实现状态」行（状态归 PROGRESS/spec）；③ 声明式 W1-W7 单一归口 `DEV_MODE §2.1`：GLOSSARY 加锚 + MASTER_PLAN/ARCHITECTURE/WIDGET_MODEL/APP_USAGE_MODEL 加指针；④ DEV_MODE 规则 reframe（事故出处→HISTORY，§7 加溯源说明）；⑤ `dockey` +3 检（核心文档不得自称产品真值 / 组件文档无实现状态行 / PROGRESS 🟩 行必有 spec.json）。
+- **冗余复盘**：复用 README/GLOSSARY 既有模板与真源层级；无新增重复文档，仅加指针；结论：**无重复副本**。
+- **根因与修复层**：现象=状态/历史/口径在文档间漂移、核心文档自称产品真值；根因=缺单一真源+缺机器门；修在**文档层 + dockey 机器门**（非补丁）。
+- **方案取舍**：W1-W7 归口选 `DEV_MODE §2.1`（干法真源）而非新建页；取舍=不在 7 处删表（避免信息丢失），改为单一锚+指针。
+- **完美形态四象限**：文档域不适用四象限；以 `dockey`+`roundgate` 为门。
+- **验证**：`dockey` OK / `roundgate` OK。
+- **未做（如实标注）**：DEV_MODE §7 逐条事故出处**全文**迁 HISTORY（本轮 reframe+标注，全文提取另做）；`ENGINE_PHASE_P4_P7_OUTLINE` 等归档**待线确认**。

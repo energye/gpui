@@ -10,7 +10,6 @@
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
 >
-> **实现状态（2026-11-24 已实现标绿）**：v2 声明式 `ui/kit/space_{props,widget}.go` 已闭环（复用 Flex 布局 + separator 插槽）；真窗 `examples/kit/space/`（4 官方 demo + API 表 12 行）；四主题双车道 failed=0 + api-audit red=0 + 指纹四主题 Δ=0。挂账 DIFF-001..002（classNames/compact）。
 
 ## 1. 控件外观
 ### 1.1 基础形态
@@ -404,7 +403,6 @@ Space 为纯布局，无自有颜色：子项底色/边框走子控件自身 Tok
 | default | 子项按 §6.4 排布，间隙符合 §6.2（±0.5px）；Compact 叠边约 −lineWidth |
 | hover/active/focus/disabled/loading | **不适用**（纯布局容器；可交互子项自理） |
 | 主题切换 | 间隙随 Theme 更新（无颜色切换；分隔符随 `colorSplit` 更新） |
-
 
 **动效：** 无（纯布局；换行/显隐 P0 瞬时）。
 

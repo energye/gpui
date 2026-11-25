@@ -1,5 +1,7 @@
 # antd 组件实现模型（Go 声明式，Flutter 对齐）
 
+> 声明式范式 **W1-W7** 规范单一归口 = `COMPONENT_DEV_MODE.md §2.1`；本文件所涉描述以彼为准（冲突以 DEV_MODE 为准）。
+
 > **地位**：与 [`ARCHITECTURE.md`](./ARCHITECTURE.md) 一起构成新架构真源。本文是"动手手册"——每个组件都按本文的模子写。
 > **版本：v3（2026-11-21 换代，声明式 W1-W7）**：v2 及更早的 Instance 命令式模型
 > （`Mount/Update/Unmount/SetState + DirtyRelay`）**整体作废**（实现已删，见 c16c060b）；
@@ -11,7 +13,7 @@
 > `Widget/State/RenderObject` 都是"职责名"，不是要照抄 Dart 类名。
 
 
-> **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
+> **地位/管什么**：见 README 真源层级表；本文件**非组件产品真值**（产品真值→docs/antd/<comp>.md）。
 
 ## 1. 一个组件 = kit 包下多个文件（同属 package kit，不单建包）
 
