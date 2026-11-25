@@ -1382,6 +1382,16 @@
 - **完美形态四象限**：API（Group.Icon 已落；tooltip 挂账）/ 视觉（静态组成+值层对齐；shadow 挂账）/ 交互（open overlay/hover 挂账）/ 动态（menu motion 挂账）。
 - **提交**：[组件] 待提交。
 
+### 状态推进：FloatButton → ⛔（能力前置登记）（2026-11-25）
+
+- **结论**：FloatButton 静态官方组成/值层（尺寸/颜色/content/图标/badge/组内子件）已对齐；剩余 1:1 依赖 group open 绝对浮层、hover 触发、3 层 boxShadow、tooltip、菜单动效、BackTop 可见性/target；按计划转 ⛔，队列跳过并推进到 Input，能力轮解除后回填。
+- **冗余复盘**：本轮零代码；能力已登记 CAPABILITY（shadow/group overlay/BackTop），未新增绕行实现。
+- **根因与修复层**：剩余项属组件/共享能力层（overlay/shadow/tooltip/motion），非窗层可补。
+- **方案取舍**：不在窗层用 Stack 伪造绝对浮层（AGENTS 禁止示例绕引擎/组件洞）；能力建设后一次性回补。
+- **完美形态四象限**：视觉静态齐；交互 open overlay/hover 挂账；动态 menu motion 挂账；API Group.Icon 已落、tooltip 挂账。
+- **门禁**：roundgate+dockey 绿（状态/文档变更本轮）。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。
