@@ -11,9 +11,12 @@
 package kit
 
 // auto_complete_render.go — AutoComplete 实例模式（可输入触发框 + 建议下拉
-// 叠层）。输入内核 textinput.Box；下拉选项由输入文本过滤；backfill 回填。
+// 叠层）。输入内核 textinput.Box（持久编辑器，复用 Select 的 ShowSearch 接线）；
+// 建议由输入实时过滤（filterOption），支持一层分组（options 嵌套）+ 右侧 Extra
+// 文案（custom certain-category）；键盘 ↑↓ 高亮 / Enter 选中回填 / Esc 关闭。
 
 import (
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
@@ -26,13 +29,33 @@ type AutoCompleteInstance struct {
 	props  AutoCompleteProps
 	ctx    ScopeCtx
 	r      SelectResolved // 复用 Select 几何
+	ed     *textinput.Editor
 	box    *textinput.Box
+	search string // 当前输入文本（真源；编辑器同步到它）
 	open   bool
+	active int // 高亮选项序号（仅数选项行，跳过分组标题）
 	region *behavior.InteractiveRegion
 	trigger *rendering.RenderBox
 	list    *rendering.RenderBox
 	canvas  *rendering.AbsoluteBox
 	outer   rendering.RenderObject
+	// onChanged rebuilds the owning widget state after the instance tree
+	// changes (open/select/clear) so the declarative host re-renders.
+	onChanged func()
+}
+
+// acRowKind marks one flattened dropdown row: a group title or an option.
+type acRowKind int
+
+const (
+	acRowGroup acRowKind = iota
+	acRowOption
+)
+
+type acRow struct {
+	kind  acRowKind
+	title string
+	opt   SelectOption
 }
 
 // BuildAutoComplete constructs one AutoComplete render subtree.
@@ -48,17 +71,16 @@ func BuildAutoComplete(ctx ScopeCtx, p AutoCompleteProps) *AutoCompleteInstance 
 	} else {
 		in.open = p.DefaultOpen
 	}
+	in.active = -1
+	if in.defaultActiveFirst() {
+		in.active = 0
+	}
 	in.refresh()
 	return in
 }
 
 // Text returns the live input text.
-func (in *AutoCompleteInstance) Text() string {
-	if in.box == nil || in.box.Editor() == nil {
-		return in.props.Value
-	}
-	return in.box.Editor().Text()
-}
+func (in *AutoCompleteInstance) Text() string { return in.search }
 
 // IsOpen reports the popup state.
 func (in *AutoCompleteInstance) IsOpen() bool { return in.open }
@@ -70,19 +92,87 @@ func (in *AutoCompleteInstance) width() float64 {
 	return 200
 }
 
-// filtered returns options matching the input text.
-func (in *AutoCompleteInstance) filtered() []SelectOption {
-	txt := in.Text()
-	if txt == "" {
-		return in.props.Options
+func (in *AutoCompleteInstance) popupWidth() float64 {
+	w := in.width()
+	if in.props.PopupWidth > w {
+		w = in.props.PopupWidth
 	}
-	var out []SelectOption
+	return w
+}
+
+func (in *AutoCompleteInstance) filterOption() bool {
+	if in.props.FilterOptionSet {
+		return in.props.FilterOption
+	}
+	return true
+}
+
+func (in *AutoCompleteInstance) defaultActiveFirst() bool {
+	if in.props.DefaultActiveFirstOptionSet {
+		return in.props.DefaultActiveFirstOption
+	}
+	return true
+}
+
+// rows flattens options (with one-level groups) after applying the input
+// filter; empty groups drop entirely (official uncertain-category).
+func (in *AutoCompleteInstance) rows() []acRow {
+	q := in.search
+	doFilter := in.filterOption()
+	match := func(o SelectOption) bool {
+		if !doFilter || q == "" {
+			return true
+		}
+		return containsFold(o.Label, q) || containsFold(o.Value, q)
+	}
+	var out []acRow
 	for _, o := range in.props.Options {
-		if containsFold(o.Label, txt) || containsFold(o.Value, txt) {
-			out = append(out, o)
+		if len(o.Options) > 0 {
+			var kids []acRow
+			for _, ch := range o.Options {
+				if match(ch) {
+					kids = append(kids, acRow{kind: acRowOption, opt: ch})
+				}
+			}
+			if len(kids) > 0 {
+				out = append(out, acRow{kind: acRowGroup, title: o.Label})
+				out = append(out, kids...)
+			}
+			continue
+		}
+		if match(o) {
+			out = append(out, acRow{kind: acRowOption, opt: o})
 		}
 	}
 	return out
+}
+
+// optionsFlat returns the option rows only (selection order, skipping headers).
+func (in *AutoCompleteInstance) optionsFlat() []SelectOption {
+	rows := in.rows()
+	out := make([]SelectOption, 0, len(rows))
+	for _, r := range rows {
+		if r.kind == acRowOption {
+			out = append(out, r.opt)
+		}
+	}
+	return out
+}
+
+// popupHeight returns the dropdown height and whether it should render.
+func (in *AutoCompleteInstance) popupHeight() (float64, bool) {
+	rows := in.rows()
+	if len(rows) > 0 {
+		lh := float64(len(rows)) * in.r.OptionHeight
+		if lh > in.r.ListHeight {
+			lh = in.r.ListHeight
+		}
+		return lh, true
+	}
+	if in.props.NotFoundContentSet {
+		return in.r.OptionHeight, true
+	}
+	return 0, false
 }
 
 // refresh rebuilds the render tree.
@@ -91,54 +181,66 @@ func (in *AutoCompleteInstance) refresh() {
 		Size: in.props.Size, Variant: in.props.Variant, VariantSet: in.props.VariantSet,
 		Status: in.props.Status, Disabled: in.props.Disabled, ListHeight: in.props.ListHeight,
 	})
-	w := in.width()
+	trigW := in.width()
+	popW := in.popupWidth()
 	h := in.r.Height
 
-	in.trigger = prim.NewCustomPaint(w, h, in.paintTrigger, true, nil)
+	in.trigger = prim.NewCustomPaint(trigW, h, in.paintTrigger, true, nil)
 	in.trigger.SetDebugName("autocomplete-trigger-" + in.props.TrackID)
 
-	// 编辑内核。
-	ed := textinput.New()
-	if in.props.ValueSet {
-		ed.SetTextSimple(in.props.Value)
-	} else if in.props.DefaultValue != "" {
-		ed.SetTextSimple(in.props.DefaultValue)
-	}
-	ed.OnChange = func() {
-		if in.props.OnChange != nil {
-			in.props.OnChange(ed.Text())
+	// 编辑内核只建一次（持久编辑器）。刷新不重建，否则每键入一次文本归零。
+	if in.box == nil {
+		in.ed = textinput.New()
+		contentW := trigW - in.r.PadInline*2 - in.r.ShowArrowPad
+		if contentW < 0 {
+			contentW = 0
 		}
-		in.refresh()
+		in.box = textinput.NewInputBox(in.ed, contentW, h-in.r.PadBlock*2, in.r.FontSize)
+		in.box.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
+		if in.props.Placeholder != "" {
+			in.box.SetPlaceholder(in.props.Placeholder)
+		}
+		in.box.SetDisabled(in.props.Disabled)
+		// 保留 box 自身的文本 sync（b.sync），再叠加组件回调。
+		boxSync := in.ed.OnChange
+		in.ed.OnChange = func() {
+			if boxSync != nil {
+				boxSync()
+			}
+			in.onTextChanged(in.ed.Text())
+		}
+		in.box.SetKeyHook(in.onKey)
+		if in.props.ValueSet {
+			in.search = in.props.Value
+		} else if in.props.DefaultValue != "" {
+			in.search = in.props.DefaultValue
+		}
+		if in.search != "" {
+			in.ed.SetTextSimple(in.search)
+		}
+	} else {
+		in.box.SetDisabled(in.props.Disabled)
+		if in.props.ValueSet && in.ed.Text() != in.props.Value {
+			in.search = in.props.Value
+			in.ed.SetTextSimple(in.search)
+		}
 	}
-	in.box = textinput.NewInputBox(ed, w-in.r.PadInline*2-in.r.ShowArrowPad, h-in.r.PadBlock*2, in.r.FontSize)
-	in.box.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
-	if in.props.Placeholder != "" {
-		in.box.SetPlaceholder(in.props.Placeholder)
-	}
-	in.box.SetDisabled(in.props.Disabled)
 
 	totalH := h
-	opts := in.filtered()
-	if in.open && len(opts) > 0 {
-		lh := float64(len(opts)) * in.r.OptionHeight
-		if lh > in.r.ListHeight {
-			lh = in.r.ListHeight
+	in.list = nil
+	if in.open {
+		if lh, show := in.popupHeight(); show {
+			totalH = h + lh
+			in.list = prim.NewCustomPaint(popW, lh, in.paintList, true, nil)
+			in.list.SetDebugName("autocomplete-list-" + in.props.TrackID)
 		}
-		totalH = h + lh
 	}
-	in.canvas = rendering.NewAbsoluteBox(w, totalH)
+
+	in.canvas = rendering.NewAbsoluteBox(popW, totalH)
 	in.canvas.Place(in.trigger, 0, 0)
 	in.canvas.Place(in.box, in.r.PadInline, in.r.PadBlock)
-	if in.open && len(opts) > 0 {
-		lh := float64(len(opts)) * in.r.OptionHeight
-		if lh > in.r.ListHeight {
-			lh = in.r.ListHeight
-		}
-		in.list = prim.NewCustomPaint(w, lh, in.paintList, true, nil)
-		in.list.SetDebugName("autocomplete-list-" + in.props.TrackID)
+	if in.list != nil {
 		in.canvas.Place(in.list, 0, h)
-	} else {
-		in.list = nil
 	}
 
 	outer := rendering.RenderObject(in.canvas)
@@ -155,24 +257,111 @@ func (in *AutoCompleteInstance) refresh() {
 	in.outer = outer
 }
 
+func (in *AutoCompleteInstance) notifyChanged() {
+	if in.onChanged != nil {
+		in.onChanged()
+	}
+}
+
+// onTextChanged applies one input edit: live filter + onSearch/onChange.
+func (in *AutoCompleteInstance) onTextChanged(text string) {
+	in.search = text
+	in.open = true
+	in.active = -1
+	if in.defaultActiveFirst() {
+		in.active = 0
+	}
+	if in.props.OnSearch != nil {
+		in.props.OnSearch(text)
+	}
+	if in.props.OnChange != nil {
+		in.props.OnChange(text)
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+// onKey handles dropdown navigation/commit (official keyboard; typing falls
+// through to the editor).
+func (in *AutoCompleteInstance) onKey(ev input.KeyEvent) bool {
+	opts := in.optionsFlat()
+	switch ev.Key {
+	case input.KeyArrowDown:
+		if !in.open && len(opts) > 0 {
+			in.open = true
+		}
+		if len(opts) > 0 {
+			in.active++
+			if in.active >= len(opts) {
+				in.active = 0
+			}
+			in.refresh()
+			in.notifyChanged()
+		}
+		return true
+	case input.KeyArrowUp:
+		if len(opts) > 0 {
+			in.active--
+			if in.active < 0 {
+				in.active = len(opts) - 1
+			}
+			in.refresh()
+			in.notifyChanged()
+		}
+		return true
+	case input.KeyEnter:
+		if in.open && in.active >= 0 && in.active < len(opts) && !opts[in.active].Disabled {
+			in.selectOption(opts[in.active], true)
+			return true
+		}
+		return false
+	case input.KeyEscape:
+		if in.open {
+			in.open = false
+			if in.props.OnOpenChange != nil {
+				in.props.OnOpenChange(false)
+			}
+			in.refresh()
+			in.notifyChanged()
+			return true
+		}
+		return false
+	}
+	return false
+}
+
 // onTapAt routes trigger/list clicks.
 func (in *AutoCompleteInstance) onTapAt(x, y float64) {
 	h := in.r.Height
 	if y < h {
-		// 触发框：展开。
+		if x > in.width() {
+			return
+		}
+		// 清除区（allowClear + 有值）。
+		if in.props.AllowClear && in.search != "" && !in.props.Disabled {
+			arrowX := in.width() - in.r.PadInline - in.r.ShowArrowPad
+			clearL := arrowX - in.r.ClearIconSize - in.r.AffixPadding
+			if x >= clearL && x <= arrowX-in.r.AffixPadding {
+				in.clear()
+				return
+			}
+		}
+		if in.box != nil {
+			in.box.FocusNode().RequestFocus()
+		}
 		if !in.open {
 			in.setOpen(true)
 		}
 		return
 	}
+	rows := in.rows()
 	idx := int((y - h) / in.r.OptionHeight)
-	opts := in.filtered()
-	if idx >= 0 && idx < len(opts) && !opts[idx].Disabled {
-		in.selectOption(opts[idx])
+	if idx >= 0 && idx < len(rows) && rows[idx].kind == acRowOption && !rows[idx].opt.Disabled {
+		in.selectOption(rows[idx].opt, false)
 	}
 }
 
-// setOpen flips the popup.
+// setOpen flips the popup (text kept; official AC keeps input on close).
 func (in *AutoCompleteInstance) setOpen(o bool) {
 	if in.props.OpenSet {
 		if in.props.OnOpenChange != nil {
@@ -181,17 +370,44 @@ func (in *AutoCompleteInstance) setOpen(o bool) {
 		return
 	}
 	in.open = o
+	if o && in.defaultActiveFirst() {
+		in.active = 0
+	}
 	if in.props.OnOpenChange != nil {
 		in.props.OnOpenChange(o)
 	}
 	in.refresh()
+	in.notifyChanged()
 }
 
-// selectOption picks an option (backfill fills the input).
-func (in *AutoCompleteInstance) selectOption(o SelectOption) {
-	if in.props.Backfill {
-		if ed := in.box.Editor(); ed != nil {
-			ed.SetTextSimple(o.Label)
+// clear empties the input (official allowClear / onClear).
+func (in *AutoCompleteInstance) clear() {
+	in.search = ""
+	if in.ed != nil {
+		in.ed.SetTextSimple("")
+	}
+	if in.props.OnClear != nil {
+		in.props.OnClear()
+	}
+	if in.props.OnChange != nil {
+		in.props.OnChange("")
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+// selectOption picks an option and fires onSelect/onChange, then closes.
+// Official backfill: mouse click always writes the chosen value into the input;
+// keyboard (Enter) writes it only when Backfill is on.
+func (in *AutoCompleteInstance) selectOption(o SelectOption, keyboard bool) {
+	chosen := o.Value
+	if chosen == "" {
+		chosen = o.Label
+	}
+	if !keyboard || in.props.Backfill {
+		in.search = chosen
+		if in.ed != nil {
+			in.ed.SetTextSimple(chosen)
 		}
 	}
 	if in.props.OnSelect != nil {
@@ -205,6 +421,7 @@ func (in *AutoCompleteInstance) selectOption(o SelectOption) {
 		in.props.OnOpenChange(false)
 	}
 	in.refresh()
+	in.notifyChanged()
 }
 
 // paintTrigger draws the input box chrome (arrow + clear).
@@ -218,19 +435,19 @@ func (in *AutoCompleteInstance) paintTrigger(pc *rendering.PaintContext, size re
 	if r.Bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, w, h, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
 	}
-	border := InputBorderColor(r.InputResolved, InputProps{Status: in.props.Status}, variant)
+	border := InputBorderColor(in.r.InputResolved, InputProps{Status: in.props.Status}, variant)
 	if variant != InputVariantBorderless && border.A > 0 {
 		bw := in.ctx.Theme.LineWidth
 		rendering.StrokeRectBorder(pc, 0, 0, w, h, r.Radius, bw, border.R, border.G, border.B, border.A)
 	}
 	arrowX := w - r.PadInline - r.ShowArrowPad
-	if in.props.AllowClear && in.Text() != "" && !in.props.Disabled {
+	if in.props.AllowClear && in.search != "" && !in.props.Disabled {
 		in.paintGlyph(pc, arrowX-r.ClearIconSize-r.AffixPadding, h/2, r.ClearIconSize, r.PlaceholderColor)
 	}
 	in.paintGlyph(pc, arrowX, h/2, r.ClearIconSize, r.PlaceholderColor)
 }
 
-// paintList draws filtered suggestion rows.
+// paintList draws filtered suggestion rows (group titles + options + Extra).
 func (in *AutoCompleteInstance) paintList(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
@@ -238,14 +455,42 @@ func (in *AutoCompleteInstance) paintList(pc *rendering.PaintContext, size rende
 	r := in.r
 	w := size.Width
 	rendering.FillRoundRect(pc, 0, 0, w, size.Height, r.Radius, r.SelectorBg.R, r.SelectorBg.G, r.SelectorBg.B, r.SelectorBg.A)
-	for i, o := range in.filtered() {
-		oy := float64(i) * r.OptionHeight
-		col := r.TextColor
-		if o.Disabled {
-			col = r.DisabledColor
+
+	rows := in.rows()
+	if len(rows) == 0 {
+		if in.props.NotFoundContentSet {
+			in.paintText(pc, in.props.NotFoundContent, r.PadInline, r.OptionHeight/2, r.OptionFontSize, in.ctx.Theme.ColorTextSecondary)
 		}
-		in.paintText(pc, o.Label, r.PadInline, oy+r.OptionHeight/2, r.OptionFontSize, col)
+		return
 	}
+	// 逐行累加偏移（O(n)），组标题与选项行同高，跳过分组标题计高亮序号。
+	y := 0.0
+	optIndex := -1
+	for _, row := range rows {
+		if row.kind == acRowGroup {
+			in.paintText(pc, row.title, r.PadInline, y+r.OptionHeight/2, r.OptionFontSize, in.ctx.Theme.ColorTextSecondary)
+		} else {
+			optIndex++
+			if optIndex == in.active {
+				rendering.FillRect(pc, 0, y, w, r.OptionHeight, r.OptionActiveBg.R, r.OptionActiveBg.G, r.OptionActiveBg.B, r.OptionActiveBg.A)
+			}
+			col := r.TextColor
+			if row.opt.Disabled {
+				col = r.DisabledColor
+			}
+			in.paintText(pc, row.opt.Label, r.PadInline, y+r.OptionHeight/2, r.OptionFontSize, col)
+			if row.opt.Extra != "" {
+				ew := textWidth(row.opt.Extra, r.OptionFontSize)
+				in.paintText(pc, row.opt.Extra, w-r.PadInline-ew, y+r.OptionHeight/2, r.OptionFontSize, in.ctx.Theme.ColorTextSecondary)
+			}
+		}
+		y += r.OptionHeight
+	}
+}
+
+// textWidth approximates rendered text width for right-aligned Extra.
+func textWidth(s string, fontSize float64) float64 {
+	return float64(len([]rune(s))) * fontSize * 0.6
 }
 
 func (in *AutoCompleteInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color) {
@@ -256,10 +501,10 @@ func (in *AutoCompleteInstance) paintText(pc *rendering.PaintContext, text strin
 		Text:  text,
 		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
 		Seed:  in.ctx.Theme,
-		Face: in.ctx.Face,
+		Face:  in.ctx.Face,
 	})
 	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, x, cy - th/2)
+	pc.PaintChildAt(lbl, x, cy-th/2)
 }
 
 func (in *AutoCompleteInstance) paintGlyph(pc *rendering.PaintContext, x, cy, edge float64, col theme.Color) {
@@ -274,18 +519,15 @@ func (in *AutoCompleteInstance) Outer() rendering.RenderObject {
 	return in.outer
 }
 
-// Size reports the trigger edges.
+// Size reports the trigger + popup edges.
 func (in *AutoCompleteInstance) Size() (float64, float64) {
 	h := in.r.Height
-	opts := in.filtered()
-	if in.open && len(opts) > 0 {
-		lh := float64(len(opts)) * in.r.OptionHeight
-		if lh > in.r.ListHeight {
-			lh = in.r.ListHeight
+	if in.open {
+		if lh, show := in.popupHeight(); show {
+			h += lh
 		}
-		h += lh
 	}
-	return in.width(), h
+	return in.popupWidth(), h
 }
 
 // FocusNode returns the edit focus node.

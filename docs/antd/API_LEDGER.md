@@ -913,3 +913,11 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit 示例 | `examples/kit/auto-complete` | 禁用实例并入基本卡；新增 自定义状态/多种形态 官方卡；fixtures 5→11，sections 7→8；官方读数 6 cards/62 | 静态官方组成；自定义类别/render-panel/联动下一批 |
+
+## 2026-11-25 修订（AutoComplete 第2步：分组 + 动态搜索 + 键盘）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（select_props） | `SelectOption` +`Extra string`（行右侧附加文案）+`Options []SelectOption`（非空=一层分组，Label=组标题）；零值安全（扁平选项零回归） | 官方 options 一层嵌套 group + certain-category 计数 |
+| kit | `ui/kit`（auto_complete_props/render/state） | `AutoCompleteProps` +`OnSearch`/`OnClear`/`NotFoundContent`·`NotFoundContentSet`/`FilterOption`·`FilterOptionSet`/`DefaultActiveFirstOption`·`DefaultActiveFirstOptionSet`/`PopupWidth`；持久编辑器（不再每次 refresh 重建，修实时输入归零缺陷）；分组标题+Extra 渲染；↑↓高亮/Enter 选中回填/Esc 关闭；onChanged 宿主重建 | 官方 onSearch/filterOption/notFound/defaultActiveFirstOption/popupMatchSelectWidth/certain·uncertain-category 能力落地 |
+| kit 示例 | `examples/kit/auto-complete` | 新增 确定类目（ac#11 分组+Extra）/ 不确定类目（动态 onSearch 演示，stateful 生成建议）官方卡；fixtures 11→12，sections 8→10，cases 12→17 | 真窗 --audit 四主题绿；不确定类目 typeText 动态证据 |

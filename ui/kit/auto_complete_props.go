@@ -32,18 +32,41 @@ type AutoCompleteProps struct {
 	DefaultOpen  bool
 	ListHeight   int
 	Width        float64
-	OnChange     func(string)
-	OnSelect     func(string)
-	OnOpenChange func(bool)
-	TrackID      string
+	// PopupWidth is popupMatchSelectWidth as a fixed width: when >0 the popup
+	// renders at max(triggerWidth, PopupWidth); 0 = trigger width.
+	PopupWidth float64
+	// OnSearch fires with the live input text on every edit (official
+	// showSearch.onSearch; not fired on option pick).
+	OnSearch func(string)
+	// NotFoundContent overrides the empty-suggestions row (official
+	// notFoundContent). NotFoundContentSet distinguishes an explicit empty
+	// string from "unset → no empty dropdown" (FAQ: empty options hide popup).
+	NotFoundContent    string
+	NotFoundContentSet bool
+	// FilterOption controls client-side filtering of options by input text
+	// (official filterOption, default true). When false the host supplies the
+	// already-filtered options (e.g. via OnSearch).
+	FilterOption    bool
+	FilterOptionSet bool
+	// DefaultActiveFirstOption highlights the first option when the popup
+	// opens (official defaultActiveFirstOption, default true).
+	DefaultActiveFirstOption    bool
+	DefaultActiveFirstOptionSet bool
+	OnChange                    func(string)
+	OnSelect                    func(string)
+	OnClear                     func()
+	OnOpenChange                func(bool)
+	TrackID                     string
 }
 
 // DefaultAutoCompleteProps returns antd 6.5.1 aligned defaults.
 func DefaultAutoCompleteProps() AutoCompleteProps {
 	return AutoCompleteProps{
-		Size:       InputSizeMedium,
-		Variant:    InputVariantOutlined,
-		ListHeight: 256,
-		Width:      200,
+		Size:                     InputSizeMedium,
+		Variant:                  InputVariantOutlined,
+		ListHeight:               256,
+		Width:                    200,
+		FilterOption:             true,
+		DefaultActiveFirstOption: true,
 	}
 }

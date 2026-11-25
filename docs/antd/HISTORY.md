@@ -1646,3 +1646,18 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 #### ConfigProvider（F6）PROGRESS 备注原文（迁移 2026-11-25）
 
 **provider + 基座子树 ctx 继承**：`ConfigProvider(ConfigProviderProps)` 覆盖 theme/componentSize/direction/locale/componentDisabled/variant/浮层容器/renderEmpty/holderRender；真窗用探针读 ctx（基础 Text/色块）验证注入。**接线矩阵**：theme(ctx.Theme 28 件)、direction(ctx.Dir 布局件)、componentDisabled(ctx.Disabled Button/GestureBox)=端到端真通；componentSize/variant=**已接 Input/Select/InputNumber/AutoComplete/Mentions/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker + Input 子件 TextArea/Search/Password/OTP（共享 inputScope，2026-11-25）**；locale=Empty/List/Transfer 已随 ctx.Locale（LocaleText，2026-11-25）、Pagination/Select 空态待接；尺寸=Button/Switch 已随 ctx.Size（scopeSize，2026-11-25）、Radio(button-style) 已随 ctx.Size；popup*/renderEmpty 仍仅写 ctx（DIFF-009 分期）。api-audit 3 implemented + 18 diff；四主题 headless/真窗 failed=0、指纹 Δ=0。挂账：wave(C11)/holderRender(依赖 G1/G2)/prefixCls·csp(C11)；组合窗待接线后做
+
+### AutoComplete 第2步：分组 + 动态搜索 + 键盘（2026-11-25）
+
+- **对标卡**：官方 certain-category（一层分组 options 嵌套 + 行右侧 Extra 计数 + popupMatchSelectWidth=500）/ uncertain-category（onSearch 动态供数）；§6.8 P0 含 options 一层 group / onSearch / filterOption / defaultActiveFirstOption / notFoundContent / popupMatchSelectWidth / children。
+- **实现**：`select_props.SelectOption` +`Extra`/`Options`（零值安全，扁平选项零回归）；auto_complete 持久编辑器（修 refresh 每次重建编辑器 + OnChange 被 b.sync 覆盖致实时输入文本归零/回调不触发的根因）+ onSearch/onChange 真键入链路 + filterOption/notFound/defaultActiveFirstOption/popupWidth + 一层分组标题+Extra 渲染 + ↑↓高亮/Enter 回填(backfill)/Esc 关闭 + allowClear 清除 + onChanged 宿主重建接线。
+- **spec**：cases 12→17（新增 确定类目 AC-cat1/2、不确定类目 AC-unc1 真 typeText 动态）；sections 8→10；api 实现面 onSearch/filterOption/defaultActiveFirstOption/notFoundContent/onClear/popupMatchSelectWidth 改 implemented；DIFF-004 收窄（分组/Extra/onSearch 已实现，剩 children/popupRender/富文本 label）、DIFF-005 收窄（键盘已实现，剩 IME）。
+- **门禁**：四主题 headless spec-auto failed=0；真窗 --audit 四主题 failed=0（含 AC-cat2 分组展开、AC-unc1 typeText 动态）；fp 重基线四主题 Δ=0；api-audit red=0（impl 23/diff 18/shell 0）；coverage PASS（sections=10/cases=17/apiRows=41）；go build ./examples 全绿。
+- **坑与教训**：①旧 refresh 每次重建 textinput 编辑器（且 ed.OnChange 建盒前设、被盒内 b.sync 覆盖）→ 实时输入文本归零、回调不触发；改持久编辑器 + 建盒后叠加 OnChange（保留 b.sync）复用 Select 已验证接线。②分组行高与选项行同高（§6.11），分组标题不可点、键盘高亮序号跳过标题。
+- **冗余复盘**：分组/Extra 渲染为 AutoComplete 首份实现（Select 无 group 渲染，无第二副本）；键盘导航/onSearch 复用 Select 的 onKey/onSearchText 模式（同包 containsFold/主题解析），无重复事件/帧循环；新增仅 AutoComplete 专有 UI，未进引擎层。
+- **根因与修复层**：现象=键入文本即时归零/回调不触发；根因=refresh 重建编辑器 + OnChange 被 b.sync 覆盖（组件层 auto_complete_render）；修复落组件层（持久编辑器+接线顺序），非示例层绕过。
+- **方案取舍**：更优解=复用 Select 验证过的 ShowSearch 接线（对齐 Flutter EditableText 持久化语义）；未做虚拟滚动/overlay flip（依赖 F4/P1）；分组渲染先落 AutoComplete（Select group 能力仍随 select 线独立回填）。
+- **完美形态四象限**：API 面 分组/onSearch/filterOption/notFound/defaultActiveFirstOption/popupWidth/键盘 已实现（DIFF 见 spec）；视觉 分组标题+Extra+高亮 落真窗；交互 typeText 动态 + 键盘/清除/回填 真通；动态 无动画（瞬时开合，reduced-motion 允许）。
+- **未做（如实标注）**：custom(children 自定义输入 TextArea)/style-class(C11-B)/render-panel(内部 debug)/AutoComplete-and-Select(组合窗另类)/虚拟滚动(DIFF-002)/overlay flip(DIFF-001)/富文本 label(DIFF-004)/IME 组字(宿主)。
+- **官方读数**：可复现 6 demo 的 official_dom_default.json 不变（官方侧不变）；certain/uncertain demo 依赖 antd-style（browserbase 未装）且富文本属 DIFF-004，不纳入 DOM 逐值对账（如实标注）。
+- **提交**：[组件] 待提交

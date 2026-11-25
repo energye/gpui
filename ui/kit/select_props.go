@@ -22,10 +22,18 @@ const (
 )
 
 // SelectOption is one option (官方 {label,value}).
+//
+// Options non-empty marks a one-level group: Label is the group title and
+// Options are its children (official options[] nested group, e.g.
+// certain-category). Extra is right-aligned supplementary text on a row
+// (official category demo counts). Both are zero-value safe: flat options
+// (Options==nil, Extra=="") render exactly as a plain row.
 type SelectOption struct {
 	Label    string
 	Value    string
 	Disabled bool
+	Extra    string
+	Options  []SelectOption
 }
 
 // SelectProps configures one Select.

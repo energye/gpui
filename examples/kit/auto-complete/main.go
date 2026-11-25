@@ -37,18 +37,23 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	acBasic = "基本使用"
-	acOpts  = "自定义选项"
-	acCase  = "不区分大小写"
-	acClear = "清除"
-	acSt    = "自定义状态"
-	acVar   = "多种形态"
+	acBasic     = "基本使用"
+	acOpts      = "自定义选项"
+	acCase      = "不区分大小写"
+	acClear     = "清除"
+	acSt        = "自定义状态"
+	acVar       = "多种形态"
+	acCertain   = "确定类目"
+	acUncertain = "不确定类目"
 )
 
 var (
-	acWin     *kit.Window
-	acLive0   bool
-	acChangeN int
+	acWin             *kit.Window
+	acLive0           bool
+	acLive11          bool
+	acChangeN         int
+	acUncertainSearch string
+	acUncertainCount  int
 )
 
 func acOptions(labels ...string) []kit.SelectOption {
@@ -122,6 +127,27 @@ func acFixtures() []acFixture {
 	f10.Variant = kit.InputVariantUnderlined
 	f10.VariantSet = true
 
+	// 确定类目（官方 certain-category）：一层分组建议 + 行右侧计数（Extra）。
+	f11 := def
+	f11.TrackID = "ac#11"
+	f11.Width = 250
+	f11.PopupWidth = 500
+	f11.Placeholder = "input here"
+	f11.OnOpenChange = func(o bool) { acLive11 = o }
+	f11.Options = []kit.SelectOption{
+		{Label: "Libraries", Options: []kit.SelectOption{
+			{Label: "AntDesign", Value: "AntDesign", Extra: "10000"},
+			{Label: "AntDesign UI", Value: "AntDesign UI", Extra: "10600"},
+		}},
+		{Label: "Solutions", Options: []kit.SelectOption{
+			{Label: "AntDesign UI FAQ", Value: "AntDesign UI FAQ", Extra: "60100"},
+			{Label: "AntDesign FAQ", Value: "AntDesign FAQ", Extra: "30010"},
+		}},
+		{Label: "Articles", Options: []kit.SelectOption{
+			{Label: "AntDesign design language", Value: "AntDesign design language", Extra: "100000"},
+		}},
+	}
+
 	return []acFixture{
 		{ID: "ac#0", Demo: acBasic, Props: f0},
 		{ID: "ac#1", Demo: acOpts, Props: f1},
@@ -134,6 +160,7 @@ func acFixtures() []acFixture {
 		{ID: "ac#8", Demo: acVar, Props: f8},
 		{ID: "ac#9", Demo: acVar, Props: f9},
 		{ID: "ac#10", Demo: acVar, Props: f10},
+		{ID: "ac#11", Demo: acCertain, Props: f11},
 	}
 }
 
@@ -156,7 +183,24 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		}
 	}
 	out["ac#0.is_open"] = acLive0
+	out["ac#11.is_open"] = acLive11
 	out["ac.change_count"] = float64(acChangeN)
+	// 分组事实（certain-category）：一层组数 + 叶子选项总数。
+	fx := acFixtures()
+	if len(fx) > 11 {
+		g, leaf := 0, 0
+		for _, o := range fx[11].Props.Options {
+			if len(o.Options) > 0 {
+				g++
+				leaf += len(o.Options)
+			}
+		}
+		out["ac#11.group_count"] = float64(g)
+		out["ac#11.leaf_count"] = float64(leaf)
+	}
+	// 不确定类目（uncertain-category）：动态搜索事实。
+	out["ac.uncertain_search"] = acUncertainSearch
+	out["ac.uncertain_count"] = float64(acUncertainCount)
 	return out
 }
 
@@ -186,17 +230,20 @@ func acPageMeta() doc.Meta {
 		ID: "auto-complete", Title: "AutoComplete 自动完成",
 		What: []string{
 			"自动完成（对齐 antd AutoComplete 6.5.1：可输入 + 建议下拉 + backfill 回填）",
-			"几何复用 Select/Input：optionHeight=controlHeight=32、optionFontSize=14；输入内核 textinput.Box",
-			"实例模式：可输入触发框 + 建议下拉叠层（输入过滤）；backfill 回填 + allowClear",
-			"未实现：浮层 flip(F4)/虚拟滚动/classNames/自定义渲染/键盘导航",
+			"几何复用 Select/Input：optionHeight=controlHeight=32、optionFontSize=14；输入内核 textinput.Box（持久编辑器，实时过滤）",
+			"实例模式：可输入触发框 + 建议下拉叠层；输入过滤 + 键盘 ↑↓ 高亮 / Enter 选中回填 / Esc 关闭 + allowClear",
+			"分组建议（options 一层嵌套）+ 右侧 Extra 计数 + notFound + onSearch 动态供数（certain/uncertain-category）",
+			"未实现：浮层 flip(F4)/虚拟滚动/自定义 DOM 渲染(children/popupRender)/classNames·styles(C11)",
 		},
 		Demos: []doc.Demo{
 			{Title: acBasic, Note: "官方 basic：输入建议。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acBasic) }},
 			{Title: acOpts, Note: "官方 options：数据源。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acOpts) }},
 			{Title: acCase, Note: "官方 non-case-sensitive：不区分大小写。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acCase) }},
 			{Title: acClear, Note: "官方 allowClear：清除。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acClear) }},
-			{Title: acSt, Note: "官方 status：error/warning。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acSt) }},
 			{Title: acVar, Note: "官方 variant：outlined/filled/borderless/underlined。", Build: func(ctx kit.BuildContext) kit.Widget { return acCol(acVar) }},
+			{Title: acSt, Note: "官方 status：error/warning。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acSt) }},
+			{Title: acCertain, Note: "官方 certain-category：一层分组建议 + 右侧计数。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acCertain) }},
+			{Title: acUncertain, Note: "官方 uncertain-category：输入动态生成建议（onSearch 驱动）。", Build: func(ctx kit.BuildContext) kit.Widget { return acUncertainDemo{} }},
 		},
 		API: autoCompleteAPITable(),
 	}
@@ -222,6 +269,48 @@ func acCol(demo string) kit.Widget {
 		items = append(items, kit.TrackedRect(f.ID, kit.AutoComplete(f.Props)))
 	}
 	return kit.ColumnSpacing(12, items...)
+}
+
+// acUncertainDemo — 官方 uncertain-category 的动态建议演示：每次输入由示例层
+// （=应用层，对应官方 handleSearch）按搜索词生成新 options，经组件 onSearch
+// 公开回调后回灌；组件只负责过滤与展示，不在示例层伪造组件行为。
+type acUncertainDemo struct{}
+
+func (acUncertainDemo) CreateState() kit.State { return &acUncertainState{} }
+
+type acUncertainState struct {
+	kit.StateBase
+	opts []kit.SelectOption
+}
+
+func (s *acUncertainState) Build(ctx kit.BuildContext) kit.Widget {
+	p := kit.DefaultAutoCompleteProps()
+	p.TrackID = "ac-uncertain"
+	p.Width = 300
+	p.PopupWidth = 252
+	p.Placeholder = "input here"
+	p.Options = s.opts
+	p.OnSearch = func(v string) {
+		acUncertainSearch = v
+		next := acSearchResult(v)
+		acUncertainCount = len(next)
+		s.SetState(func() { s.opts = next })
+	}
+	return kit.TrackedRect("ac-uncertain", kit.AutoComplete(p))
+}
+
+// acSearchResult 生成与官方 uncertain-category 等价的动态建议（结果数为演示
+// 数据；富文本链接属自定义渲染 DIFF-004，故用纯文本行 + Extra 结果数）。
+func acSearchResult(q string) []kit.SelectOption {
+	if q == "" {
+		return nil
+	}
+	out := make([]kit.SelectOption, 5)
+	for i := range out {
+		cat := fmt.Sprintf("%s%d", q, i)
+		out[i] = kit.SelectOption{Value: cat, Label: cat, Extra: fmt.Sprintf("%d results", 100+i*20)}
+	}
+	return out
 }
 
 func main() {
@@ -258,7 +347,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit auto-complete — 5 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit auto-complete — 8 demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, acPage{})
 	if err != nil {
@@ -312,7 +401,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F3-auto-complete", "ok": true, "demos": 5, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F3-auto-complete", "ok": true, "demos": 8, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 
