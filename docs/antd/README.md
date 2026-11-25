@@ -25,7 +25,7 @@
 
 ## 2. 文档地图（按层）
 
-- **L1 规范层（稳定少改）**：`COMPONENT_MASTER_PLAN.md`、`COMPONENT_DEV_MODE.md`、`KIT_WINDOW_STANDARD.md`、`ARCHITECTURE.md`、`WIDGET_MODEL.md`、`APP_USAGE_MODEL.md`、`../ENGINE_INDEX.md`。
+- **L1 规范层（稳定少改）**：`COMPONENT_MASTER_PLAN.md`、`COMPONENT_DEV_MODE.md`、`KIT_WINDOW_STANDARD.md`、`COMPONENT_1TO1_VERIFY.md`（1:1 复刻完整性验证模板）、`ARCHITECTURE.md`、`WIDGET_MODEL.md`、`APP_USAGE_MODEL.md`、`../ENGINE_INDEX.md`。
 - **L2 执行·状态层（高频改）**：`PROGRESS.md`（状态行）、`API_LEDGER.md`、`CAPABILITY_ROADMAP.md`、`ISSUES.md`、`HISTORY.md`。
 - **L3 组件层**：`docs/antd/<comp>.md`（产品真值）+ `examples/kit/<comp>/spec.json`（机器规格）+ `examples/kit/<comp>/`（真窗）。
 - **参考**：`ALIGNMENT_AUDIT.md`（底层与 Flutter 复用审计，≠官方 1:1 对账）、`ARCH_DIAGRAM.md` 等。
