@@ -70,7 +70,7 @@
 - **影响面/门禁**：触基座（overlay 使用面）+ 8 个组件 + uitest → **全示例 build + 全窗回归（仅隔离环境）+ 受影响组件 V9 重认证（含已绿 Tooltip/Popover/Dropdown/Menu/Modal/Drawer/Message 共用面）+ fp 全量重基线**。
 - **风险**：出流裁剪/命中/滚动跟随（弹层需随触发框滚动重定位）/多弹层 z 序/审计改造，跨面大。**须独立能力轮 + 分组件迁移（先 1 个代表件 Select）+ 每步回归**，禁止在一个尾巴批次里一把梭。
 - **验收**：每组件弹层 flip 真窗断言（底部空间不足→翻到触发上方，相对 Y<0）+ 视口内不裁剪 + outside/Esc 关 + 官方 placement/flip demo 读数对账。
-- **进展（2026-11-26 第 1 步，foundation 已落）**：`kit.PopupHost`（全窗 in-tree 宿主，多子 renderWithChildren + `overlay.Resolve` placement/flip/shift）+ `kit.PopupEntry` + `kit.ResolvePopupPlacement` + `rendering.AbsoluteBox.Passthrough`（空白穿透、仅弹层内容捕获指针）已建并经 headless 单测证明 flip 上/下方 + shift（贴底翻上方、有空间保持下方、横越界 shift 进视口）；宿主 in-tree → TrackedRects/审计无需改造。**剩余（下一步）**：窗口/页面根挂载宿主 + 弹层登记表（动态 open/close/anchor + 触发重建）+ 迁移 AutoComplete→Select→其余 + 审计/V9/全回归/fp 重基线。
+- **进展（2026-11-26 第 1 步 foundation + 第 2 步基座）**：`kit.PopupHost`（全窗 in-tree 宿主，多子 renderWithChildren + `overlay.Resolve` placement/flip/shift）+ `kit.PopupEntry` + `kit.ResolvePopupPlacement` + `rendering.AbsoluteBox.Passthrough` + `kit.PopupRegistry`（并发安全登记表 Set/Clear/Entries/onChange，`Window.Popups()` 暴露）已建并经 headless 单测证明 flip 上/下方 + shift + 登记表语义；宿主 in-tree → TrackedRects/审计免改造。**剩余（下一步）**：宿主挂窗口/页面根 + 组件在事件里登记（anchor 由触发器 paint 回填 `pc.Origin`）+ 迁移 AutoComplete→Select→其余 + 审计/V9/全回归/fp 重基线。
 
 ### P1 ③ 官方对账工具（domtruth/typegen/seqgen + 每轮 officialcheck）
 - 现状：`ingest/specgen/validate/coverage/styletruth/browserbase` 已有；domtruth/typegen/seqgen 未建。

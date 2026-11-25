@@ -65,6 +65,13 @@ func (h PopupHost) childWidgets() []Widget {
 
 func (h PopupHost) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
 	pw, ph := h.ViewportW, h.ViewportH
+	if (pw <= 0 || ph <= 0) && ctx != nil {
+		if wn := ctx.Window(); wn != nil {
+			if w, hh := wn.Size(); w > 0 && hh > 0 {
+				pw, ph = float64(w), float64(hh)
+			}
+		}
+	}
 	box := rendering.NewAbsoluteBox(pw, ph)
 	box.Passthrough = true
 	box.SetDebugName("popup-host")

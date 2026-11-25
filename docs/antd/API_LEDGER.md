@@ -984,3 +984,9 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/popup_host.go`（新） | +`PopupHost`（全窗 in-tree 弹层宿主，overlay.Resolve placement/flip）+`PopupEntry`（Anchor/Width/Height/Placement/Content）+`ResolvePopupPlacement`（规范入口） | F4 数据录入弹层通用宿主；已验证待接线（组件迁移下一步） |
 | rendering | `ui/rendering/absolute.go` | `AbsoluteBox` +`Passthrough bool`（无子命中时自身不占点，指针穿透） | 全窗弹层层专用；默认 false 惰性零回归 |
+
+## 2026-11-26 修订（F4 stage2 基座：PopupRegistry）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/popup_registry.go`（新） | +`PopupRegistry`（并发安全弹层登记表：Set/Clear/Entries/Len/SetOnChange）；`Window` +`popups` 字段 +`Window.Popups()`；`PopupHost` 视口未设时回退 `ctx.Window().Size()` | 弹层宿主读表出流 + 开合联动；已验证待接线（组件迁移下一步），默认无消费者零回归 |

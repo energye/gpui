@@ -55,6 +55,8 @@ type Window struct {
 	// (production semantic: automated/remote/a11y read the live popup stack
 	// depth). Components register their band count at Build.
 	overlayCounts map[string]int
+	// popups is the F4 floating-popup registry read by the window/popup host.
+	popups *PopupRegistry
 }
 
 func newKitWindow(a *App, aw *application.Window, root Widget) (*Window, error) {
@@ -63,6 +65,7 @@ func newKitWindow(a *App, aw *application.Window, root Widget) (*Window, error) 
 	}
 	ctx, face := a.context()
 	w := &Window{app: a, aw: aw, widget: root}
+	w.popups = NewPopupRegistry()
 	// 焦点管理器/输入路由先于建树：控件在首建 Build 注册焦点节点，
 	// 若此时 FocusManager 尚不存在，注册被跳过且后续不再重试（输入框
 	// 点击不聚焦根因）。
@@ -912,6 +915,15 @@ func (w *Window) OverlayCounts() map[string]int {
 		out[k] = v
 	}
 	return out
+}
+
+// Popups returns the window's floating-popup registry (F4 host reads it;
+// components register their open popup via ctx.Window().Popups()).
+func (w *Window) Popups() *PopupRegistry {
+	if w == nil {
+		return nil
+	}
+	return w.popups
 }
 
 // AddTicker registers a component-owned frame ticker. Tickers must remove
