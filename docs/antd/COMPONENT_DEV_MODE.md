@@ -116,7 +116,7 @@
 5. **文档三处**：PROGRESS 行 / 轮次记录 / 组件 spec（公开 API 变则加 API_LEDGER）。
 6. 探针已删；只提交本人文件。
 7. **轮次记录四必填**（缺一块=⑦未完成）：冗余复盘（复用/新增证据）/ 根因与修复层（非补丁）/ 方案取舍（更优解）/ 完美形态四象限自评。
-8. **机器门（提交前跑）**：`tools/roundgate.sh` 退出码必须为 0（检查最新轮次记录包含上条四必填块）。
+8. **机器门（提交前跑）**：`tools/roundgate.sh` 与 `tools/dockey.sh` 退出码均为 0（前者查轮次四必填、后者查文档体系一致）。
 9. **只有 1–8 全绿，才执行「⑦ 提交」**。
 
 **红线（违反=轮次未完成，禁止用任一当豁免）**
@@ -156,7 +156,7 @@
 | --- | --- | --- | --- |
 | 未开 | `⬜`（无 examples 目录） | 尚未动手 | 从 STEP0 起走完整七步 |
 | 进行中 | `🚧`（有 spec 未绿 / 有 WIP） | 已在做 | 按 C「续做协议」接手 |
-| 绿(带声明差异) | `🟩` | 门禁+roundgate 全绿、差异已声明 | 维护；依赖回补/基准升级→重认证轮 |
+| 绿(趋近零差异) | `🟩` | 门禁+roundgate+dockey 全绿、`differences` 仅 C11-B/平台 | 维护；依赖回补/基准升级→重认证轮 |
 | 阻塞 | `⛔`（依赖 X / 引擎洞） | 能力/依赖缺失 | 等依赖或另案；**禁止假绿** |
 
 **C. 续做半成品（Resume，按序，缺一不续）**
@@ -184,7 +184,7 @@ go run ./examples/kit/$N -fp baseline -theme default   # 首建基线；之后 -
 go run ./scripts/spectools api-audit --component $N    # 实现面三态 red=0
 go build ./examples/...                                # 基座改动才需（全示例编译）
 go run ./scripts/spectools regression                  # 全窗；真窗车道仅 GPUI_REGRESSION_ISOLATED=1 隔离环境
-tools/roundgate.sh                                     # 轮次记录四必填（§2.3.2 收工⑦）
+tools/roundgate.sh && tools/dockey.sh                  # 收工两门：轮次四必填 + 文档体系一致
 ```
 
 **E. 阻塞 & 能力前置登记（防假绿）**
