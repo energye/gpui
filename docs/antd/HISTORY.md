@@ -1691,3 +1691,18 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API @触发/过滤/键盘/插入/清除/onSearch/onOpenChange ✓；视觉 trigger 高度/下拉 ✓（overlay 位置 DIFF）；交互 @真触发+键盘插入真窗✓；动态 无动画。
 - **未做（如实标注）**：overlay flip(F4)/placement(P1)/readonly(ReadOnly prop)/async·form·component-token·style-class/IME 组字；size/status/variant 属性已实现但未单列卡。
 - **提交**：[组件] 待提交
+
+### Cascader 运行期开合/展开重建 + 官方读数（2026-11-25）
+
+- **轮次类型**：缺口补齐/缺陷修复（运行期交互重建）+ 官方读数。影响面=Cascader 组件（render/state）+ 示例；组件局部，不触基座/引擎。
+- **根因与修复层**：现象=运行期点击触发器/父节点开合、展开列后画面不更新（弹层/新列树不出现）；根因=`CascaderInstance` 交互后只 `repaint()` 不重建，`cascaderState.Build` 把 `outer` 直接交给 render tree 且无 onChanged→SetState，refresh 生成的**新 canvas/新列树不会挂载**（旧对象仍被元素树引用）——同 Select/AutoComplete/Mentions 需要 onChanged 的同类根因（此处无编辑器，只是缺重建钩子）。修复落组件层：`CascaderInstance` +`onChanged`，toggle/commit/clear/展开列后 `notifyChanged()`；`cascaderState.Build` 接 `onChanged=SetState`。
+- **实现**：合并 hover/click 两展开分支（保留 ExpandTrigger 消费）+ 每处 mutation 后 notifyChanged。
+- **spec**：新增 ca#4（非受控、初始关闭）；CA-b2 真窗点击→is_open true + geometry h∈[90,140]（实测 rect 184×104，证明弹层真挂载 → 重建生效）；cases 11→12；fixtures 4→5。
+- **门禁**：四主题 headless/audit failed=0（含 CA-b2 点击开合）；fp 重基线四主题 Δ=0；api-audit red=0（expandTrigger shell 已修复为 implemented）；coverage PASS(sections=6/cases=12/apiRows=57)；go build ./examples + kit 单测。
+- **官方读数**：styletruth --component cascader --demos basic,default-value,disabled-option,change-on-select,size,status,variant,suffix → official_dom_default.json（trigger 184×32、尺寸 large40/medium32/small24 与我方几何对上）。
+- **坑与教训**：①renderObjectWidget 直接持有 outer，实例 refresh 重建新 canvas 后必须 SetState 让元素树重新 Build 才会挂载新对象——否则「点了没反应」。②api-audit 会把「字段有定义但我删掉唯一引用」判 shell 红；重构要保留 ExpandTrigger 等字段的真实消费。
+- **冗余复盘**：复用 SelectResolved 几何/CascaderResolved；onChanged→SetState 与 Select/AutoComplete/Mentions 同一模式（同构，非新机制）；未进引擎层。
+- **方案取舍**：更优解=组件内 AbsoluteBox 多列 + onChanged 重建（对齐既有下拉件模式）；overlay/placement/多选/搜索依赖 F4/P1，不在此轮伪做。
+- **完美形态四象限**：API options/value/changeOnSelect/expandTrigger/... ✓；视觉 trigger 184×32 + 列高亮/分隔线 ✓（overlay 位置 DIFF）；交互 点击开合/展开列真渲染 ✓；动态 无动画。
+- **未做（如实标注）**：multiple(多选)/search(搜索)/lazy 异步/placement/overlay flip(F4)/custom-render·dropdown·trigger/style-class/fields-name/component-token。
+- **提交**：[组件] 待提交

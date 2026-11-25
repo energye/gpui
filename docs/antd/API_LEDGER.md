@@ -935,3 +935,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（mentions_props/render/state） | `MentionsProps` +`OnClear`/`OnOpenChange`；持久编辑器（修 refresh 重建 + OnChange 被 b.sync 覆盖致 @ 触发不工作的根因）；前缀 token 实时过滤 + 键盘 ↑↓/Enter 插入/Esc + 触发框点击聚焦 + 选后替换 token；onChanged 宿主重建 | 官方 basic/@/键盘 主路径 1:1（overlay/placement 仍 DIFF） |
 | kit 示例 | `examples/kit/mentions` | @触发打开建议 + 键盘 Enter 插入 真窗用例；官方读数 8 demo → testdata/official_dom_default.json；cases 13→14 | trigger 高度 medium32/small24 官方对上 |
+
+## 2026-11-25 修订（Cascader 运行期开合/展开重建 + 官方读数）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（cascader_render/state） | 内部 `onChanged`→SetState 重建（非公开 API）：toggle/commit/clear/展开列后通知宿主，修「运行期点击开合/展开/选中不刷新（旧 code 只 repaint 不重建，新列树/弹层尺寸挂不上）」根因 | 公开 API 面不变；运行期交互真渲染 |
+| kit 示例 | `examples/kit/cascader` | 新增非受控关闭实例 ca#4（基本卡）+ 真窗点击开合用例 CA-b2（is_open + 几何 184×104 证明弹层挂载）；official_dom_default.json（8 demo） | trigger 184×32/尺寸 24/32/40 官方对上 |

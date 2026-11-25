@@ -34,6 +34,10 @@ type CascaderInstance struct {
 	list    *rendering.RenderBox
 	canvas  *rendering.AbsoluteBox
 	outer   rendering.RenderObject
+	// onChanged rebuilds the owning widget state after runtime interaction
+	// (open/expand/select/clear) so the declarative host re-renders the new
+	// column tree and popup size.
+	onChanged func()
 }
 
 // BuildCascader constructs one Cascader render subtree.
@@ -197,17 +201,26 @@ func (in *CascaderInstance) onTapAt(x, y float64) {
 		in.active = append([]string(nil), in.active[:colIdx]...)
 	}
 	in.active = append(in.active, opt.Value)
-	// expandTrigger=hover：悬停即展开下一列（点击仅取叶子）；click：点击展开。
+	// 有子节点且非 changeOnSelect：点击展开下一列（不取值）。
 	if len(opt.Children) > 0 && !in.props.ChangeOnSelect {
 		if in.props.ExpandTrigger == "hover" {
-			// hover 模式下点击父节点不展开取值，仅高亮；仍刷新列。
+			// hover 触发：点击父节点仅展开高亮；取值靠点击叶子。
 			in.refresh()
+			in.notifyChanged()
 			return
 		}
+		// click 触发：点击有子节点展开下一列。
 		in.refresh()
+		in.notifyChanged()
 		return
 	}
 	in.commit(opt.Value, len(opt.Children) == 0)
+}
+
+func (in *CascaderInstance) notifyChanged() {
+	if in.onChanged != nil {
+		in.onChanged()
+	}
 }
 
 // commit sets the selected path; closes when a leaf is chosen.
@@ -225,6 +238,7 @@ func (in *CascaderInstance) commit(leaf string, isLeaf bool) {
 		}
 	}
 	in.refresh()
+	in.notifyChanged()
 }
 
 // toggle opens/closes the popup.
@@ -240,6 +254,7 @@ func (in *CascaderInstance) toggle() {
 		in.props.OnOpenChange(in.open)
 	}
 	in.refresh()
+	in.notifyChanged()
 }
 
 // clear empties the selection.
@@ -252,6 +267,7 @@ func (in *CascaderInstance) clear() {
 		in.props.OnChange(nil)
 	}
 	in.refresh()
+	in.notifyChanged()
 }
 
 // paintTrigger draws the trigger box (reuses Input border geometry).

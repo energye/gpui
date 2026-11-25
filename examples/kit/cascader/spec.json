@@ -943,6 +943,35 @@
                 "expect": true
               }
             ]
+          },
+          {
+            "name": "CA-b2 点击开合真渲染",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "ca#4"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "ca#4",
+                  "frac": [0.5, 0.5]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ca#4.is_open",
+                "expect": true
+              },
+              {
+                "kind": "geometry",
+                "anchor": "ca#4",
+                "h_min": 90,
+                "h_max": 140
+              }
+            ]
           }
         ]
       },

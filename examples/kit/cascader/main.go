@@ -42,6 +42,8 @@ const (
 	caChange  = "点选每级"
 )
 
+var caLive4Open bool
+
 type caFixture struct {
 	ID    string
 	Demo  string
@@ -96,11 +98,19 @@ func caFixtures() []caFixture {
 	f3.Open = true
 	f3.OpenSet = true
 
+	// 可交互实例（初始关闭、非受控）：点击开合，验证 onChanged 重建真渲染。
+	f4 := def
+	f4.TrackID = "ca#4"
+	f4.Options = caOptions()
+	f4.Placeholder = "Please select"
+	f4.OnOpenChange = func(o bool) { caLive4Open = o }
+
 	return []caFixture{
 		{ID: "ca#0", Demo: caBasic, Props: f0},
 		{ID: "ca#1", Demo: caDefault, Props: f1},
 		{ID: "ca#2", Demo: caDisabled, Props: f2},
 		{ID: "ca#3", Demo: caChange, Props: f3},
+		{ID: "ca#4", Demo: caBasic, Props: f4},
 	}
 }
 
@@ -114,6 +124,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"is_open"] = inst.IsOpen()
 		out[id+"value_len"] = len(inst.Value())
 	}
+	out["ca#4.is_open"] = caLive4Open
 	return out
 }
 

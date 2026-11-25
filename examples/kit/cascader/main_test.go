@@ -11,8 +11,8 @@ import (
 
 func TestCascaderFixtures_DriftGuard(t *testing.T) {
 	fx := caFixtures()
-	if len(fx) != 4 {
-		t.Fatalf("fixtures = %d want 4", len(fx))
+	if len(fx) != 5 {
+		t.Fatalf("fixtures = %d want 5", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "ca#"+itoa(i) {
