@@ -44,8 +44,10 @@ const (
 )
 
 var (
-	menWin *kit.Window
-	menLive0 bool
+	menWin       *kit.Window
+	menLive0     bool
+	menLive0Text string
+	menLive1Text string
 )
 
 func menOptions(labels ...string) []kit.SelectOption {
@@ -68,11 +70,14 @@ func menFixtures() []menFixture {
 	f0 := def
 	f0.TrackID = "men#0"
 	f0.Options = menOptions("afc163", "zombieJ", "yesmeck")
+	f0.OnOpenChange = func(o bool) { menLive0 = o }
+	f0.OnChange = func(s string) { menLive0Text = s }
 
 	f1 := def
 	f1.TrackID = "men#1"
 	f1.Options = menOptions("1", "2", "3")
 	f1.Prefix = "#"
+	f1.OnChange = func(s string) { menLive1Text = s }
 
 	f2 := def
 	f2.TrackID = "men#2"
@@ -115,6 +120,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		}
 	}
 	out["men#0.is_open"] = menLive0
+	out["men#0.text"] = menLive0Text
+	out["men#1.text"] = menLive1Text
 	return out
 }
 

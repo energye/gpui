@@ -1676,3 +1676,18 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API children(TextArea 形态)✓ 任意元素 DIFF；视觉 多行触发器高度 50 ✓；交互 多行键入动态建议 ✓；动态 无动画。
 - **未做（如实标注）**：通用任意 children 元素/popupRender/富文本 label(DIFF-004)、overlay flip(F4)、虚拟滚动(P1)、IME(host)、style-class(C11-B)、render-panel(debug)、AutoComplete-and-Select(组合窗)。
 - **提交**：[组件] 待提交
+
+### Mentions @ 触发 + 键盘 能力闭环（2026-11-25）
+
+- **轮次类型**：缺口补齐/缺陷修复（@ 触发 + 键盘导航）。影响面=Mentions 组件（props/render/state）+ 示例；组件局部，不触基座/引擎。
+- **根因与修复层**：现象=键入 @ 不打开建议、回调不触发；根因=refresh 每次重建 textinput 编辑器且 ed.OnChange 在建盒前设、被盒内 b.sync 覆盖（同 AutoComplete 早期缺陷）；且触发框点击不聚焦编辑框。修复落组件层：持久编辑器 + 建盒后叠加 OnChange(保留 b.sync) + 触发框点击聚焦 + 前缀 token 分析(mentionQuery)实时过滤 + 键盘↑↓/Enter/Esc + 选后替换 token。
+- **实现**：MentionsProps +OnClear/OnOpenChange；mentionQuery 取最后一个 prefix 后无空白子串为查询；filteredOptions 过滤；active 高亮；selectOption 从 prefix 处截断替换。
+- **spec**：B-men1 改为真 typeText "@"→is_open+option_count；新增 B-men2 键盘 Enter 插入(men#1 "#"→"1 ")；cases 13→14；DIFF-004 收窄(键盘已实现，剩 IME)；demoCoverage/gaps 修正为实际 5 卡。
+- **门禁**：四主题 headless/audit failed=0（含 @打开/Enter插入 真窗）；fp 重基线四主题 Δ=0；api-audit red=0；coverage PASS(sections=7/cases=14/apiRows=31)；go build ./examples + kit 单测。
+- **官方读数**：styletruth --component mentions --demos basic,prefix,autoSize,allowClear,size,status,variant,readonly → official_dom_default.json（trigger 高度 medium=32/small=24 与 controlHeight 对上）；async/style-class 依赖 antd-style 未纳入（DIFF）。
+- **坑与教训**：①编辑器必须在建盒后设 OnChange，否则被 b.sync 覆盖。②触发框点击要显式 RequestFocus，否则键入不路由到编辑器。③真窗多用例共享同实例，跨 case 残留文本——键盘插入用例换到未被其它用例触碰的 fixture(men#1)隔离。
+- **冗余复盘**：复用 AutoComplete/Select 的持久编辑器/ShowSearch 接线与 containsFold/SelectResolved 几何；mentionQuery/过滤为 Mentions 专有；无第二套事件循环，未进引擎层。
+- **方案取舍**：更优解=与 AutoComplete 同款持久编辑器接线（已验证）；overlay flip/placement 依赖 F4/P1，不在此轮伪做。
+- **完美形态四象限**：API @触发/过滤/键盘/插入/清除/onSearch/onOpenChange ✓；视觉 trigger 高度/下拉 ✓（overlay 位置 DIFF）；交互 @真触发+键盘插入真窗✓；动态 无动画。
+- **未做（如实标注）**：overlay flip(F4)/placement(P1)/readonly(ReadOnly prop)/async·form·component-token·style-class/IME 组字；size/status/variant 属性已实现但未单列卡。
+- **提交**：[组件] 待提交

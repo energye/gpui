@@ -928,3 +928,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（auto_complete_props/render） | `AutoCompleteProps` +`MultiLine bool`（TextArea 式多行触发器，Enter 换行/方向键移光标不选建议）+`TriggerHeight float64`（多行触发器高度）；复用 `textinput.NewMultiLineInputBox`（mentions 同款），非新文本引擎 | 官方 custom demo 的 `<TextArea>` children 等价落地（C11-A 能力型）；任意 children 元素/富文本 label 仍 DIFF-004 |
 | kit 示例 | `examples/kit/auto-complete` | 新增 自定义输入组件（ac-custom：TextArea 多行 + onSearch 动态建议）官方卡；sections 10→11，cases 17→19 | 真窗 --audit 四主题绿（AC-cus2 多行 typeText 动态） |
+
+## 2026-11-25 修订（Mentions @ 触发 + 键盘 能力闭环）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（mentions_props/render/state） | `MentionsProps` +`OnClear`/`OnOpenChange`；持久编辑器（修 refresh 重建 + OnChange 被 b.sync 覆盖致 @ 触发不工作的根因）；前缀 token 实时过滤 + 键盘 ↑↓/Enter 插入/Esc + 触发框点击聚焦 + 选后替换 token；onChanged 宿主重建 | 官方 basic/@/键盘 主路径 1:1（overlay/placement 仍 DIFF） |
+| kit 示例 | `examples/kit/mentions` | @触发打开建议 + 键盘 Enter 插入 真窗用例；官方读数 8 demo → testdata/official_dom_default.json；cases 13→14 | trigger 高度 medium32/small24 官方对上 |

@@ -49,6 +49,7 @@ func (s *mentionsState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(p)
 	}
+	s.inst.onChanged = func() { s.SetState(func() {}) }
 	if !s.registered {
 		if w := ctx.Window(); w != nil {
 			if mgr := w.FocusManager(); mgr != nil {

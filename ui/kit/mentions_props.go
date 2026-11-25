@@ -32,6 +32,8 @@ type MentionsProps struct {
 	OnChange      func(string)
 	OnSearch      func(string, string)
 	OnSelect      func(SelectOption, string)
+	OnClear       func()
+	OnOpenChange  func(bool)
 	TrackID       string
 }
 

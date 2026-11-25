@@ -818,8 +818,8 @@
       "id": "DIFF-004",
       "item": "键盘导航/IME",
       "official": "方向键+组合输入",
-      "kit": "文本输入已接；键盘导航挂账",
-      "why": "键盘导航 P1"
+      "kit": "↑↓高亮/Enter 选中插入/Esc 关闭已接；IME 组字由宿主承载",
+      "why": "IME 组合属宿主输入法（键盘导航已实现）"
     },
     {
       "id": "DIFF-005",
@@ -837,14 +837,16 @@
       "itemPaddingVertical": "(controlHeight-fontHeight)/2",
       "triggerHeight": "rows×lineHeight+2×padBlock"
     },
-    "interactionRules": "@ 触发建议；点击选（拼接 prefix+name+split）；allowClear 清除",
-    "demoCoverage": "basic/prefix/autoSize/allowClear/status/variant/placement/readonly 全实现",
+    "interactionRules": "@ 触发建议（持久编辑器，实时过滤）；键盘 ↑↓高亮/Enter 插入/Esc 关闭；点击选（拼接 prefix+name+split）；allowClear 清除",
+    "demoCoverage": "窗 5 卡：basic/prefix/autoSize/allowClear/disabled 全实现；size/status/variant 属性已消费（未单列卡）；readonly 待 ReadOnly prop；placement/async/form/component-token/style-class 属 DIFF/组合验证/待回填",
     "fixtures": "men#0 基本 / men#1 自定义 prefix / men#2 多行 / men#3 清除 / men#4 disabled",
     "gaps": [
       "浮层定位(DIFF-001)",
       "placement(DIFF-002)",
       "classNames(DIFF-003)",
-      "键盘导航(DIFF-004)"
+      "readonly(待 ReadOnly prop)/async/form/component-token/style-class",
+      "size/status/variant 未单列官方卡（属性已实现）",
+      "IME 组合(DIFF-004；键盘导航已实现)"
     ],
     "perf": {
       "mount_ms": 2.22,
@@ -971,7 +973,7 @@
             ]
           },
           {
-            "name": "B-men1 @触发",
+            "name": "B-men1 @触发打开建议",
             "mode": "real-window",
             "given": {
               "scrollTo": "men#0"
@@ -985,13 +987,53 @@
                     0.5
                   ]
                 }
+              },
+              {
+                "typeText": "@"
               }
             ],
             "then": [
               {
-                "kind": "exists",
-                "anchor": "men#0",
-                "min": 1
+                "kind": "fact",
+                "expr": "fact:men#0.is_open",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#0.option_count",
+                "expect": 3
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "B-men2 键盘选中插入",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "men#1"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "men#1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "#"
+              },
+              {
+                "key": "Enter"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#1.text",
+                "expect": "1 "
               }
             ],
             "theme": "default"
