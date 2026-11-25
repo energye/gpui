@@ -1,0 +1,50 @@
+# 能力前置 / 阻塞登记 + 解决路线（唯一真源）
+
+> 由 PROGRESS 迁出并扩展（2026-11-25）。任何组件依赖未建/未接线能力在此登记；spec 标「待回填(依赖X)」、PROGRESS 行打 ⛔。按 2026-11-25「趋近零差异」口径：这些是**必须清零**的前置项，不得以挂账充当差异。
+
+## 能力前置 / 阻塞登记（2026-11-25 起维护）
+
+> 用途：任何组件依赖但尚未建成/未接线的能力集中登记；续做者按 DEV_MODE §2.5.E 处理（spec 标「待回填（依赖X）」、行打 ⛔，禁止示例层绕/摆假交互）。能力补齐后按对应组件 spec 回补并重认证。
+
+| 能力 / 主题 | 影响范围 | 状态（含证据） | 验收判据 |
+| --- | --- | --- | --- |
+| 全局 ctx 接线（size / variant / locale 被组件消费） | ConfigProvider 端到端 + 各输入/展示组件 | 🚧 Input 已接（2026-11-25）；其余待接。证据：全库 `ctx.Size()` 消费=1、`ScopeCtx().Variant`=1、`ctx.Locale()`=1（对照 `ctx.Theme()`=28、`ctx.Dir()`=20、`ctx.Disabled()`=4） | 每受影响组件 V9 四主题 + ConfigProvider 组合窗 |
+| 自定义绘制/动效节点进「真窗快照合成」 | BorderBeam 及未来动效/装饰叠加类 | ⛔ 该节点实测：真窗 SnapshotImage 不含其绘制（无条件红填充 colorRatio=0；动效 G-17 Δ=0；Volatile/边界/SetState 均无效） | 隔离环境定位修复 + G-17 可判真动效 |
+| 官方对账工具 domtruth / typegen / seqgen | 全库「与官方一致」的自动化对账 | ⬜ 未建（`scripts/spectools` 无此子命令，grep 空） | 工具落地并接入每轮/大改基线 |
+| 挂账池：wave 动效 / href / RTL / 异步校验 / 拖拽交互 | 多组件功能差异（分散 DIFF） | 🚧 未清（见「当前态」行挂账池） | 逐条 DIFF 清 + 受影响组件重认证 |
+| 静态方法宿主 message / modal / notification（G1/G2） | App、ConfigProvider.holderRender | ⬜ 依赖 G1/G2 未建 | 依赖就绪后回补 + 组合窗 |
+
+
+## 解决路线（标准方案 + 排序，2026-11-25）
+
+> 口径：趋近零差异。以下为每个能力前置的标准做法（参照 Flutter/Skia/antd），落地前须先读对应上游源码核对（upstream-standard-verify），并走「缺口补齐/全局校准」单列轮 + 受影响组件 V9。
+
+### P0 ① 全局 ctx 接线（size/variant/locale/disabled/dir… → 组件消费）
+- 参照：antd context「prop ?? ConfigProvider ?? default」；Flutter `Theme.of/MediaQuery` + 显式 widget 参数覆盖。
+- 步骤：kit 统一 resolver（EffectiveSize/Variant/Disabled/Locale）+ `LocaleText` 文案表；各组件 Build 套 resolver；去组件内硬编码文案。
+- 验收：每组件 headless 事实/几何断言（provider 下生效）+ ConfigProvider 组合窗；每组件 V9 四主题。
+
+### P1 ③ 官方对账工具（domtruth/typegen/seqgen + 每轮 officialcheck）
+- 现状：`ingest/specgen/validate/coverage/styletruth/browserbase` 已有；domtruth/typegen/seqgen 未建。
+- 步骤：① domtruth：官方 `__snapshots__`→结构断言；② typegen：`.d.ts`→Props 核对；③ seqgen：官方 tests→when[]；④ 新门 `officialcheck`：styletruth(computed/token)+browserbase(rect)+domtruth(struct) 与我方 Resolve/TrackedRects/节点树逐条 diff。
+- 验收：每个 🟩 组件 officialcheck 0 红；每轮/大改基线强制跑。
+
+### P2 ② 动效/自定义绘制节点真窗快照（引擎）
+- 证据：BorderBeam 该节点实测快照不含其绘制（红填充 ratio=0；动效 Δ=0）。
+- 参照：Flutter `RenderProxyBox/RenderCustomPaint` + `RenderRepaintBoundary.toImage()`（快照须含节点自身绘制）。
+- 步骤：隔离环境最小复现 → 读 layer_build/present/snapshot 管线定位（录制回放是否漏 live/custom paint）→ 对齐 Flutter 让动效/叠加节点进快照（Volatile 也进，或补 toImage 等价）。
+- 影响/门禁：core → 全窗回归（隔离环境）；验收：BorderBeam G-17 可判 + reduced-motion 隐藏 + fp 冻结；28 窗 fp 不回归。
+
+### P3 ④ 功能挂账（逐能力一轮）
+- wave：Flutter InkWell/InkResponse ripple → kit ripple overlay。
+- href：桌面无 `<a>` → 宿主打开 URL 回调（平台映射）。
+- RTL：Flutter Directionality/TextDirection → 扩到全部布局/绘制 + 文本 bidi。
+- 异步校验：antd Form Promise validator → 异步校验状态机（validating/error）。
+- 拖拽：Flutter Draggable/DragTarget → `ui/rendering` 拖放原语（Table 独立 pan 先例）。
+- 静态方法：G1/G2（程序化 message/modal/notification 宿主）→ App、ConfigProvider.holderRender。
+- 每条：单能力轮 + Flutter 源码核对 + 影响面 + 受影响组件 V9 + 组合/真窗验收，清对应 DIFF。
+
+### C11-A 功能化（伴随上述，缩小 differences）
+- 参照 GLOSSARY §4：classNames/styles→类型化样式面、ReactNode→Widget 插槽、tabIndex→focusable、剪贴板 MIME→clipboard 类型、getPopupContainer→浮层挂载、aria→a11y 面。
+- 判据：去掉该 API 用户能否感知差异；Flutter 对应物是什么。答不出→C11-B 保留平台 diff。
+- 影响：跨组件大改（typed styles/插槽面）→ 全局校准单列轮 + 每组件 V9。

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# tools/dockey.sh — 文档体系门（README §6 / DEV_MODE §2.3.2 收工）。
+# 校验：PROGRESS 只放状态（无轮次记录/能力登记）；HISTORY 承载历史；入口链接齐全。
+set -euo pipefail
+cd "$(dirname "$0")/.."
+fail=0
+say() { echo "dockey: $*"; }
+
+P=docs/antd/PROGRESS.md
+H=docs/antd/HISTORY.md
+R=docs/antd/README.md
+
+# 1) PROGRESS 不得含轮次记录（###）与能力登记节
+if grep -q '^### ' "$P" 2>/dev/null; then say "PROGRESS 含 '### ' 轮次记录（应迁 HISTORY）"; fail=1; fi
+if grep -q '^## 能力前置' "$P" 2>/dev/null; then say "PROGRESS 含能力登记（应迁 CAPABILITY_ROADMAP）"; fail=1; fi
+
+# 2) 历史文件存在且非空
+if [ ! -s "$H" ]; then say "HISTORY.md 缺失或为空"; fail=1; fi
+
+# 3) 入口链接齐全
+for k in CAPABILITY_ROADMAP.md ISSUES.md HISTORY.md GLOSSARY.md ENGINE_INDEX.md; do
+  if ! grep -q "$k" "$R" 2>/dev/null; then say "README 未链接 $k"; fail=1; fi
+done
+
+# 4) 被拆出的文件存在
+for f in docs/antd/CAPABILITY_ROADMAP.md docs/antd/ISSUES.md docs/antd/GLOSSARY.md docs/ENGINE_INDEX.md; do
+  if [ ! -s "$f" ]; then say "缺失/空：$f"; fail=1; fi
+done
+
+if [ "$fail" -ne 0 ]; then say "FAIL — 文档体系不一致（见 README §6）"; exit 1; fi
+say "OK — 文档体系一致（状态/历史/能力/问题 已归位，入口链接齐全）"
+exit 0
