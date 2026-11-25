@@ -1494,12 +1494,16 @@
     "structure": {
       "sections": [
         "说明",
+        "消费者禁用实测",
         "国际化",
         "方向",
         "组件尺寸",
         "主题",
         "禁用",
         "全局外观",
+        "消费者尺寸实测",
+        "消费者外观实测",
+        "消费者语言实测",
         "功能 API 表"
       ],
       "apiRows": 21,
@@ -1525,6 +1529,22 @@
               {
                 "kind": "exists",
                 "anchor": "cp-locale"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "消费者禁用实测",
+        "cases": [
+          {
+            "name": "CTX-disabled Button 点击零变化(disabled-no-op)",
+            "then": [
+              {
+                "template": "disabled-no-op",
+                "params": {
+                  "target": "cc-btn-disabled"
+                }
               }
             ]
           }
@@ -1615,6 +1635,347 @@
                 "kind": "fact",
                 "expr": "fact:cp.variant.variant",
                 "expect": "filled"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "消费者尺寸实测",
+        "cases": [
+          {
+            "name": "CTX-size input large≈40(ControlHeightLG)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-input-l",
+                "h_min": 38.5,
+                "h_max": 41.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size input small≈24(ControlHeightSM)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-input-s",
+                "h_min": 22.5,
+                "h_max": 25.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size input-number large≈40(ControlHeightLG)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-input-number-l",
+                "h_min": 38.5,
+                "h_max": 41.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size input-number small≈24(ControlHeightSM)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-input-number-s",
+                "h_min": 22.5,
+                "h_max": 25.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size select large≈40(ControlHeightLG)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-select-l",
+                "h_min": 38.5,
+                "h_max": 41.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size select small≈24(ControlHeightSM)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-select-s",
+                "h_min": 22.5,
+                "h_max": 25.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size auto-complete large≈40(ControlHeightLG)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-auto-complete-l",
+                "h_min": 38.5,
+                "h_max": 41.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size auto-complete small≈24(ControlHeightSM)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-auto-complete-s",
+                "h_min": 22.5,
+                "h_max": 25.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size cascader large≈40(ControlHeightLG)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-cascader-l",
+                "h_min": 38.5,
+                "h_max": 41.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size cascader small≈24(ControlHeightSM)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-cascader-s",
+                "h_min": 22.5,
+                "h_max": 25.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size tree-select large≈40(ControlHeightLG)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-tree-select-l",
+                "h_min": 38.5,
+                "h_max": 41.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size tree-select small≈24(ControlHeightSM)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-tree-select-s",
+                "h_min": 22.5,
+                "h_max": 25.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size date-picker large≈40(ControlHeightLG)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-date-picker-l",
+                "h_min": 38.5,
+                "h_max": 41.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size date-picker small≈24(ControlHeightSM)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-date-picker-s",
+                "h_min": 22.5,
+                "h_max": 25.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size time-picker large≈40(ControlHeightLG)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-time-picker-l",
+                "h_min": 38.5,
+                "h_max": 41.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size time-picker small≈24(ControlHeightSM)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-time-picker-s",
+                "h_min": 22.5,
+                "h_max": 25.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size color-picker large≈40(ControlHeightLG)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-color-picker-l",
+                "h_min": 38.5,
+                "h_max": 41.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size color-picker small≈24(ControlHeightSM)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-color-picker-s",
+                "h_min": 22.5,
+                "h_max": 25.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size button large≈40(ControlHeightLG)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-button-l",
+                "h_min": 38.5,
+                "h_max": 41.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size button small≈24(ControlHeightSM)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-button-s",
+                "h_min": 22.5,
+                "h_max": 25.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size radio large≈40(ControlHeightLG)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-radio-l",
+                "h_min": 38.5,
+                "h_max": 41.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size radio small≈24(ControlHeightSM)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-radio-s",
+                "h_min": 22.5,
+                "h_max": 25.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size switch large→medium≈22(无 large 档)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-switch-l",
+                "h_min": 20.0,
+                "h_max": 24.0
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size switch small≈16(TrackHeightSM)",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cc-switch-s",
+                "h_min": 14.5,
+                "h_max": 17.5
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CTX-size mentions 渲染(多行，高度不作绝对档)",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cc-mentions-l"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "消费者外观实测",
+        "cases": [
+          {
+            "name": "CTX-variant Select filled 底色=colorFillAlter(#fafafa)",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "sec-demo-8"
+            },
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "cc-variant-filled",
+                "color": "#fafafa",
+                "tolerance": 2,
+                "min_ratio": 0.3,
+                "note": "variant=filled → 触发框底=colorFillAlter(#fafafa)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "消费者语言实测",
+        "cases": [
+          {
+            "name": "CTX-locale Transfer 空态文案=en(No data)",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "cc-locale-transfer",
+                "substr": "No data"
               }
             ]
           }

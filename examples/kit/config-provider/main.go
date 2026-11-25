@@ -98,6 +98,8 @@ type cpDemoDef struct {
 
 func cpDemos() []cpDemoDef {
 	return []cpDemoDef{
+		// 消费者实测卡置顶：禁用按钮须在首屏内（disabled-no-op 需基线稳定、免滚动）。
+		{ID: "cc-disabled", Title: ccDisabledTitle, Note: "真 Button 在 componentDisabled 下点击零变化（真窗 disabled-no-op）。", Build: func(ctx kit.BuildContext) kit.Widget { return ccDisabledDemo() }},
 		{ID: "locale", Title: cpLocale, Note: "官方 locale：注入 en-US，子树 locale 跟随。", Build: func(ctx kit.BuildContext) kit.Widget {
 			return kit.TrackedRect("cp-locale", kit.ConfigProvider(kit.ConfigProviderProps{Child: cpProbe("locale"), Locale: "en-US", LocaleSet: true}))
 		}},
@@ -118,6 +120,10 @@ func cpDemos() []cpDemoDef {
 		{ID: "variant", Title: cpVariant, Note: "variant：注入 filled，子树输入外观档跟随。", Build: func(ctx kit.BuildContext) kit.Widget {
 			return kit.TrackedRect("cp-variant", kit.ConfigProvider(kit.ConfigProviderProps{Child: cpProbe("variant"), Variant: kit.ScopeVariantType("filled"), VariantSet: true}))
 		}},
+		// —— 消费者实测（ConfigProvider×真组件）：真窗断言 ctx 消费者端到端 ——
+		{ID: "cc-size", Title: ccSizeTitle, Note: "真组件在 componentSize=large/small 下的触发框高度档（真窗几何断言，default 主题）。", Build: func(ctx kit.BuildContext) kit.Widget { return ccSizeDemo() }},
+		{ID: "cc-variant", Title: ccVariantTitle, Note: "真 Select 在 variant=filled 下底色=colorFillAlter（真窗色占比断言，default 主题）。", Build: func(ctx kit.BuildContext) kit.Widget { return ccVariantDemo() }},
+		{ID: "cc-locale", Title: ccLocaleTitle, Note: "真 Transfer/List 在 locale=en-US 下文案（真窗文本断言）。", Build: func(ctx kit.BuildContext) kit.Widget { return ccLocaleDemo() }},
 	}
 }
 

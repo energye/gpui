@@ -1243,4 +1243,18 @@
 - **完美形态四象限**：API（无新增公开 API）/视觉（默认不变 fp Δ=0；provider 下 button 组尺寸随 ctx）/交互（无）/动态（无）。
 - **未做（如实标注）**：locale 余项（Pagination showTotal/Select 空态）、popup*/renderEmpty；见 CAPABILITY P0①。
 - **门禁（V9 全绿）**：`radio` 四主题：`-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`go vet ./ui/kit` 0、`go test ./ui/kit` 全绿、size 用例绿。
+- **提交**：[组件] 5407a801。
+
+### 缺口补齐轮：ConfigProvider 组合窗真窗消费者实测 + Button componentDisabled 接线（2026-11-25）
+
+- **实现**：config-provider 窗新增「消费者实测」4 卡（真组件包 `ConfigProvider`，组合验证窗）：①尺寸——Input/InputNumber/Select/AutoComplete/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker/Button/Radio.Button/Switch/Mentions 在 large/small 下的触发框高度；②外观——Select `variant=filled` 底色=colorFillAlter；③语言——Transfer/List `locale=en-US` 文案；④禁用——Button `componentDisabled` 点击零变化。**顺带修真缺陷**：Button 只读 `props.Disabled`、不读 `ctx.Disabled`（`componentDisabled` 对 Button 无效）→ `buttonState.scopeProps` 增加 `p.Disabled || ctx.Disabled()`。
+- **spec**：config-provider 用例块新增 4 分区（消费者尺寸实测 25 例 geometry + 外观 1 colorRatio + 语言 1 text + 禁用 1 disabled-no-op 模板），`structure.sections` 同步为 12；无公开 API 变更。
+- **性能**：组合窗为静态验证，无每帧成本；config-provider / button 四主题 fp 重基线 Δ=0。
+- **坑与教训**：① 真窗 `colorDelta`/`disabled-no-op` 的目标必须在首屏——滚动会把位移计入 delta（实测 22.957），故禁用卡置顶、免滚动；② `colorRatio` 需先 `scrollTo` 使目标入视口（V5）；③ Button 的 disabled 只在 `ButtonInstance` 读 `props.Disabled`、不读 ctx → 组合窗消费者断言暴露真实 gap（自比 fp 永远查不出）。
+- **冗余复盘**：复用 `doc.Page` 五件套 + `ConfigProvider.ProvideScope` 子树 ctx；无重复副本；Button disabled 走既有 `scopeProps` 薄回退层，不新增机制。
+- **根因与修复层**：现象＝`componentDisabled` 对 Button 无效（componentSize/variant 看似通）；根因＝Button Build 只读 `props.Disabled`、不读 `ctx.Disabled`；修在 **ui/kit/button_state.go `scopeProps`（组件解析层）**，非示例/上层补丁。
+- **方案取舍**：真窗消费者验证做进 config-provider 窗（组合验证窗，复用其 official/coverage/api-audit，避免新起目录导致 coverage/api-audit 断链）；尺寸断言 gated default 主题（数值确定），locale/disabled 全主题。
+- **完美形态四象限**：本批为配置能力验证——API（无新增公开 API）/视觉（size 几何档、variant 色占比真窗断言）/交互（disabled 真窗零变化）/动态（无）。
+- **未做（如实标注）**：locale 余项（Pagination showTotal/Select 空态）、popup*/renderEmpty；Button 自身外观/功能/完整性 1:1（radius 等，见 COMPONENT_1TO1_VERIFY）另轮。
+- **门禁（全绿）**：`config-provider` 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`button` 四主题 V9 全绿。
 - **提交**：[组件] 待提交。

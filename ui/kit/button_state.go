@@ -32,6 +32,9 @@ func (s *buttonState) DidUpdateWidget(old, next Widget) {
 func (s *buttonState) scopeProps(ctx BuildContext) ButtonProps {
 	p := s.props
 	p.Size = scopeSize(ctx, p.Size)
+	if ctx.Disabled() {
+		p.Disabled = true
+	}
 	return p
 }
 
