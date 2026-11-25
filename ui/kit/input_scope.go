@@ -33,3 +33,15 @@ func inputScope(ctx BuildContext, size InputSize, variant InputVariant, variantS
 	}
 	return size, variant, variantSet, disabled
 }
+
+// scopeSize resolves a control's size tier with「显式 > ctx > 默认」semantics for
+// callers whose size values align with SizeType (small/medium/large): an empty
+// explicit defers to ctx. ctx medium equals the common component default (and
+// Button/Switch resolves treat only small/large specially), so an absent Provider
+// is a strict no-op.
+func scopeSize(ctx BuildContext, explicit string) string {
+	if explicit != "" {
+		return explicit
+	}
+	return string(ctx.Size())
+}

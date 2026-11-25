@@ -1215,4 +1215,18 @@
 - **完美形态四象限**：API（`ListEmptyText`/`TransferLocaleResolved` 增 `lang` 参数，已同步 API_LEDGER）/视觉（默认 zh 不变 fp Δ=0；en 下文案跟随）/交互（无）/动态（无）。
 - **未做（如实标注）**：Pagination showTotal 措辞对齐（需重播种）、Select 空下拉占位、date-picker/calendar 的 locale（`DateEngineLocaleText` 仍空）；见 CAPABILITY P0①。
 - **门禁（V9 全绿）**：`list`/`transfer` 四主题：`-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`go vet ./ui/kit` 0、`go test ./ui/kit` 全绿、locale 用例绿。
+- **提交**：[组件] fc750328。
+
+### 缺口补齐轮：尺寸档 ctx 接线（第 5 批：Button/Switch 随 ctx.Size）（2026-11-25）
+
+- **实现**：新增共享 `scopeSize(ctx, explicit)`（`ui/kit/input_scope.go`，显式>ctx>默认，空显式随 ctx）；Button/Switch 的 `state.Build` 前置 `scopeProps` 接 `ctx.Size`。Button 三档（small / large / 其余=default medium）；Switch 仅 small/medium（ctx large→非 small→medium 几何，无 large 档）。默认 ctx medium 下 Button.Size="medium"→resolve default=ControlHeight、Switch="medium"→非 small=medium，与旧 `""` 逐字一致→零视觉变化。Radio 普通形态 `RadioSize` 恒 fontSizeLG（size 仅影响 Radio.Button 高度）→本批不接、登记剩余。
+- **spec**：新增 `ui/kit/size_ctx_test.go` `TestButtonSwitchSizeScope`（Button 三档高度 + 显式胜；Switch small<medium 且 large==medium）。无 API 面变更（`scopeSize` 未导出、无新 props）。
+- **性能**：Build 期 1 次字段赋值，无每帧成本；button/switch 四主题 fp 全 Δ=0。
+- **坑与教训**：① Button 用 "middle" 而 ctx `SizeType` 是 "medium"，但 Button resolve 仅 small/large 特判、其余走 default(ControlHeight)，故 "medium" 直接落 default 正确，无需映射；② Switch 无 large 档，ctx large 经"非 small"落 medium 几何正确；③ Radio 普通态 size 不改圆点几何（固定 fontSizeLG），须用 Radio.Button/Group buttonStyle 才可观测——不为凑齐而虚假接线。
+- **冗余复盘**：Button/Switch 复用单实现 `scopeSize`（1 处），与 `inputScope` 同源同文件（`ui/kit/input_scope.go`）的 ctx 回退助手族，无重复副本。
+- **根因与修复层**：现象＝ConfigProvider componentSize 对 Button/Switch 尺寸无感；根因＝Build 仅读 props/默认、不读子树 ctx；修在 **kit 组件 Build 层**（`button_state.go`/`switch_state.go` 前置 scopeProps），非补丁。
+- **方案取舍**：复用「显式>ctx>默认」范式 + 共享 `scopeSize`；Radio 普通态 size 语义不落在可观测几何（仅 button-style 生效）→判定为另一形态单列，本批不做，避免虚假接线。
+- **完美形态四象限**：API（无新增公开 API）/视觉（默认不变 fp Δ=0；provider 下 Button/Switch 尺寸随 ctx，headless 断言）/交互（无）/动态（无）。
+- **未做（如实标注）**：Radio(button-style) 尺寸、locale 余项（Pagination showTotal/Select 空态）、popup*/renderEmpty；见 CAPABILITY P0①。
+- **门禁（V9 全绿）**：`button`/`switch` 四主题：`-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`go vet ./ui/kit` 0、`go test ./ui/kit` 全绿、size 用例绿。
 - **提交**：[组件] 待提交。

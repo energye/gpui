@@ -29,11 +29,18 @@ func (s *switchState) DidUpdateWidget(old, next Widget) {
 	}
 }
 
+func (s *switchState) scopeProps(ctx BuildContext) SwitchProps {
+	p := s.props
+	p.Size = scopeSize(ctx, p.Size)
+	return p
+}
+
 func (s *switchState) Build(ctx BuildContext) Widget {
+	p := s.scopeProps(ctx)
 	if s.inst == nil {
-		s.inst = BuildSwitch(ctx.ScopeCtx(), s.props)
+		s.inst = BuildSwitch(ctx.ScopeCtx(), p)
 	} else {
-		s.inst.updateProps(s.props)
+		s.inst.updateProps(p)
 	}
 	return renderObjectWidget{ro: s.inst.Outer()}
 }

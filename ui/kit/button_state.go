@@ -29,11 +29,18 @@ func (s *buttonState) DidUpdateWidget(old, next Widget) {
 	}
 }
 
+func (s *buttonState) scopeProps(ctx BuildContext) ButtonProps {
+	p := s.props
+	p.Size = scopeSize(ctx, p.Size)
+	return p
+}
+
 func (s *buttonState) Build(ctx BuildContext) Widget {
+	p := s.scopeProps(ctx)
 	if s.inst == nil {
-		s.inst = BuildButton(ctx.ScopeCtx(), s.props)
+		s.inst = BuildButton(ctx.ScopeCtx(), p)
 	} else {
-		s.inst.updateProps(s.props)
+		s.inst.updateProps(p)
 	}
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
