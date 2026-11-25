@@ -1419,6 +1419,18 @@
 - **门禁（全绿）**：input `-spec-auto` 四主题 failed=0、`--audit` 四主题 failed=0、`-fp` 四主题重基线 Δ=0、validate/coverage/api-audit PASS、ui/kit+窗单测绿。
 - **提交**：[组件] 待提交。
 
+### 官方读数重认证轮：Input 第 3 步（家族变体窗）（2026-11-25）
+
+- **窗家族变体**：password 4（默认/无 toggle/禁用/可见 eye）；OTP 6（length8、filled、mask、separator "/"、disabled）；textarea 2（rows4、rows4+maxLength6）；autosize 3（autoSize、min2/max6、min3/max5）；search allowClear + 官方「搜索框 loading」卡（LoadingOutlined）。官方读数重生成 12 cards / 385 elements。
+- **值层/实例**：password 官方 4/我方 4；OTP 官方 7/我方 6（formatter 缺）；textarea 官方 2/我方 2；autosize 官方 3/我方 3；search 官方 6+3 loading/我方 2+1（enterButton 按钮/spinner 动效缺）。
+- **剩余（能力/下一批）**：Search enterButton 按钮视觉与 loading spinner 动效、OTP formatter、group/count/align/addon/focus 官方 demo（Input.Group 已废弃/Space.Compact 属 Space）、tooltip/style-class C11；Input 仍 🟡。
+- **冗余复盘**：家族变体复用既有 Input/TextArea/OTP/Search 外壳与 facts 单源；未新增组件副本。
+- **根因与修复层**：family 实例数属窗层；Search 按钮/spinner、OTP formatter 属组件层（登记）。
+- **方案取舍**：先补静态变体；enterButton 按钮不半画（留独立能力），spinner 动效归 motion 能力。
+- **完美形态四象限**：视觉（family 静态齐）/API（formatter 挂账）/交互（search 按钮/焦点下一批）/动态（spinner 挂账）。
+- **门禁（全绿）**：input `-spec-auto` 四主题 failed=0、`--audit` 四主题 failed=0、`-fp` 四主题重基线 Δ=0、validate/coverage/api-audit PASS、窗单测绿。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。

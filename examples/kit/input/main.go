@@ -206,6 +206,22 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"suffix"] = f.Props.Suffix
 	}
 	out["ta.allow_clear"] = true
+	out["ta.max_length"] = 6.0
+	out["se.allow_clear"] = true
+	out["sl.loading"] = true
+	out["at#0.autosize"] = true
+	out["at#1.min_rows"] = 2
+	out["at#1.max_rows"] = 6
+	out["at#2.min_rows"] = 3
+	out["at#2.max_rows"] = 5
+	out["pw#1.visibility_toggle"] = false
+	out["pw#2.disabled"] = true
+	out["pw#3.visible"] = true
+	out["otp#1.length"] = 8
+	out["otp#2.variant"] = "filled"
+	out["otp#3.mask"] = true
+	out["otp#4.separator"] = "/"
+	out["otp#5.disabled"] = true
 	out["in.change_count"] = float64(inChangeCount)
 	return out
 }
@@ -247,8 +263,10 @@ func inPageMeta() doc.Meta {
 			{Title: inClear, Note: "官方 allowClear：Input + TextArea 清除。", Build: func(ctx kit.BuildContext) kit.Widget { return inClearCard() }},
 			{Title: inStatus, Note: "官方 status：error 边框。", Build: func(ctx kit.BuildContext) kit.Widget { return inRow(inStatus) }},
 			{Title: inVariant, Note: "官方 variant：filled 变体。", Build: func(ctx kit.BuildContext) kit.Widget { return inRow(inVariant) }},
-			{Title: inTextarea, Note: "官方 textarea：多行。", Build: func(ctx kit.BuildContext) kit.Widget { return inTextareaCard() }},
-			{Title: inSearch, Note: "官方 search-input：搜索框。", Build: func(ctx kit.BuildContext) kit.Widget { return inSearchCard() }},
+			{Title: inTextarea, Note: "官方 textarea：rows4 + maxLength。", Build: func(ctx kit.BuildContext) kit.Widget { return inTextareaCard() }},
+			{Title: "适应文本高度的文本域", Note: "官方 autosize-textarea：autoSize / min-max rows。", Build: func(ctx kit.BuildContext) kit.Widget { return inAutosizeCard() }},
+			{Title: inSearch, Note: "官方 search-input：搜索框（basic/allowClear）。", Build: func(ctx kit.BuildContext) kit.Widget { return inSearchCard() }},
+			{Title: "搜索框 loading", Note: "官方 search-input-loading：loading 图标（spinner 动效挂账）。", Build: func(ctx kit.BuildContext) kit.Widget { return inSearchLoadingCard() }},
 			{Title: inPassword, Note: "官方 password-input：密码框。", Build: func(ctx kit.BuildContext) kit.Widget { return inPasswordCard() }},
 			{Title: inOTP, Note: "官方 otp：一次性密码框。", Build: func(ctx kit.BuildContext) kit.Widget { return inOTPCard() }},
 		},
@@ -287,34 +305,107 @@ func inClearCard() kit.Widget {
 }
 
 func inTextareaCard() kit.Widget {
-	p := kit.DefaultInputTextAreaProps()
-	p.TrackID = "ta#0"
-	p.Placeholder = "TextArea"
-	return kit.TrackedRect("ta#0", kit.InputTextArea(p))
+	p0 := kit.DefaultInputTextAreaProps()
+	p0.TrackID = "ta#0"
+	p0.Rows = 4
+	p1 := kit.DefaultInputTextAreaProps()
+	p1.TrackID = "ta#1"
+	p1.Rows = 4
+	p1.Placeholder = "maxLength is 6"
+	p1.MaxLength = 6
+	return kit.ColumnSpacing(12,
+		kit.TrackedRect("ta#0", kit.InputTextArea(p0)),
+		kit.TrackedRect("ta#1", kit.InputTextArea(p1)),
+	)
+}
+
+func inAutosizeCard() kit.Widget {
+	p0 := kit.DefaultInputTextAreaProps()
+	p0.TrackID = "at#0"
+	p0.Placeholder = "Autosize height based on content lines"
+	p0.AutoSize = true
+	p1 := kit.DefaultInputTextAreaProps()
+	p1.TrackID = "at#1"
+	p1.Placeholder = "Autosize height with minimum and maximum number of lines"
+	p1.AutoSize = true
+	p1.MinRows = 2
+	p1.MaxRows = 6
+	p2 := kit.DefaultInputTextAreaProps()
+	p2.TrackID = "at#2"
+	p2.Placeholder = "Controlled autosize"
+	p2.AutoSize = true
+	p2.MinRows = 3
+	p2.MaxRows = 5
+	return kit.ColumnSpacing(12,
+		kit.TrackedRect("at#0", kit.InputTextArea(p0)),
+		kit.TrackedRect("at#1", kit.InputTextArea(p1)),
+		kit.TrackedRect("at#2", kit.InputTextArea(p2)),
+	)
 }
 
 func inSearchCard() kit.Widget {
+	p0 := kit.DefaultInputProps()
+	p0.TrackID = "se#0"
+	p0.Placeholder = "input search text"
+	p0.Width = 240
+	p1 := p0
+	p1.TrackID = "se#1"
+	p1.AllowClear = true
+	return kit.ColumnSpacing(12,
+		kit.TrackedRect("se#0", kit.InputSearch(kit.InputSearchProps{InputProps: p0})),
+		kit.TrackedRect("se#1", kit.InputSearch(kit.InputSearchProps{InputProps: p1})),
+	)
+}
+
+func inSearchLoadingCard() kit.Widget {
 	p := kit.DefaultInputProps()
-	p.TrackID = "se#0"
-	p.Placeholder = "Search"
+	p.TrackID = "sl#0"
+	p.Placeholder = "input search loading default"
 	p.Width = 240
-	sp := kit.InputSearchProps{InputProps: p}
-	return kit.TrackedRect("se#0", kit.InputSearch(sp))
+	sp := kit.InputSearchProps{InputProps: p, Loading: true}
+	return kit.TrackedRect("sl#0", kit.InputSearch(sp))
 }
 
 func inPasswordCard() kit.Widget {
-	p := kit.DefaultInputProps()
-	p.TrackID = "pw#0"
-	p.Placeholder = "Password"
-	p.Width = 240
-	pp := kit.InputPasswordProps{InputProps: p, VisibilityToggle: true}
-	return kit.TrackedRect("pw#0", kit.InputPassword(pp))
+	base := kit.DefaultInputProps()
+	base.Placeholder = "input password"
+	base.Width = 240
+	pw := func(id string, toggle, disabled, visible bool, visSet bool) kit.Widget {
+		p := base
+		p.TrackID = id
+		p.Disabled = disabled
+		pp := kit.InputPasswordProps{InputProps: p, VisibilityToggle: toggle, Visible: visible, VisibleSet: visSet}
+		return kit.TrackedRect(id, kit.InputPassword(pp))
+	}
+	return kit.ColumnSpacing(12,
+		pw("pw#0", true, false, false, false),
+		pw("pw#1", false, false, false, false),
+		pw("pw#2", true, true, false, false),
+		pw("pw#3", true, false, true, true),
+	)
 }
 
 func inOTPCard() kit.Widget {
-	p := kit.DefaultInputOTPProps()
-	p.TrackID = "otp#0"
-	return kit.TrackedRect("otp#0", kit.InputOTP(p))
+	base := kit.DefaultInputOTPProps()
+	otp := func(id string) kit.InputOTPProps { p := base; p.TrackID = id; return p }
+	p1 := otp("otp#1")
+	p1.Length = 8
+	p2 := otp("otp#2")
+	p2.Variant = kit.InputVariantFilled
+	p3 := otp("otp#3")
+	p3.Mask = true
+	p4 := otp("otp#4")
+	p4.Separator = "/"
+	p5 := otp("otp#5")
+	p5.Disabled = true
+	return kit.ColumnSpacing(12,
+		kit.TrackedRect("otp#0", kit.InputOTP(otp("otp#0"))),
+		kit.TrackedRect("otp#1", kit.InputOTP(p1)),
+		kit.TrackedRect("otp#2", kit.InputOTP(p2)),
+		kit.TrackedRect("otp#3", kit.InputOTP(p3)),
+		kit.TrackedRect("otp#4", kit.InputOTP(p4)),
+		kit.TrackedRect("otp#5", kit.InputOTP(p5)),
+	)
 }
 
 func main() {

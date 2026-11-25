@@ -857,3 +857,9 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（input_props/theme/render/family） | `InputProps` +`Multiline`；`InputTextAreaProps` +`AllowClear`/`OnClear`；前缀/后缀/clear/password/search 图标改真 glyph（prim）；文本前后缀；underlined 底边线/borderless 透明底；textarea clear 顶右/多行布局 | 官方 prefix/suffix/clear/eye/search 真图标；underlined/borderless 值层；TextArea allowClear |
 | kit 示例 | `examples/kit/input` | size 3（含 medium+prefix）、status 4（error/warning/prefix）、variant 4（filled/borderless/underlined/outlined）、affix 文本￥/RMB+禁用、clear 卡 Input+TextArea；移除非官方「禁用」卡（sections 13→12，fixtures 8→16） | 核心实例接近官方；search/password/OTP/autosize/group/count 变体下一批 |
+
+## 2026-11-25 修订（Input 第3步：家族变体窗）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit 示例 | `examples/kit/input` | password 4 型（默认/无 toggle/禁用/可见）、OTP 6 型（len8/filled/mask/separator/disabled）、textarea rows4+maxLength、autosize 3 型、search allowClear + loading 卡；官方读数重生成（12 cards/385 elements） | 家族静态变体对齐；Search enterButton 按钮/spinner、group/count/focus/addon/align、OTP formatter 下一批 |

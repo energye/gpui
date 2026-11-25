@@ -3364,7 +3364,9 @@
         "状态",
         "变体",
         "文本域",
+        "适应文本高度的文本域",
         "搜索框",
+        "搜索框 loading",
         "密码框",
         "一次性密码框",
         "功能 API 表"
@@ -3773,6 +3775,61 @@
                 "min": 1
               }
             ]
+          },
+          {
+            "name": "IN-ta2 maxLength",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "ta#1",
+                "min": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ta.max_length",
+                "expect": 6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "适应文本高度的文本域",
+        "cases": [
+          {
+            "name": "IN-auto1 三型",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:at#0.autosize",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:at#1.min_rows",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:at#1.max_rows",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:at#2.min_rows",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:at#2.max_rows",
+                "expect": 5
+              },
+              {
+                "kind": "exists",
+                "anchor": "at#0",
+                "min": 1
+              }
+            ]
           }
         ]
       },
@@ -3786,6 +3843,41 @@
               {
                 "kind": "exists",
                 "anchor": "se#0",
+                "min": 1
+              }
+            ]
+          },
+          {
+            "name": "IN-se2 allowClear",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "se#1",
+                "min": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:se.allow_clear",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "搜索框 loading",
+        "cases": [
+          {
+            "name": "IN-sl1 loading",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl.loading",
+                "expect": true
+              },
+              {
+                "kind": "exists",
+                "anchor": "sl#0",
                 "min": 1
               }
             ]
@@ -3805,6 +3897,26 @@
                 "min": 1
               }
             ]
+          },
+          {
+            "name": "IN-pw2 四型",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pw#1.visibility_toggle",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pw#2.disabled",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pw#3.visible",
+                "expect": true
+              }
+            ]
           }
         ]
       },
@@ -3819,6 +3931,36 @@
                 "kind": "exists",
                 "anchor": "otp#0",
                 "min": 1
+              }
+            ]
+          },
+          {
+            "name": "IN-otp2 多型",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:otp#1.length",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:otp#2.variant",
+                "expect": "filled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:otp#3.mask",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:otp#4.separator",
+                "expect": "/"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:otp#5.disabled",
+                "expect": true
               }
             ]
           }
