@@ -123,12 +123,21 @@
 | 2026-11-24 | Calendar v2（第六十八个 🟩，F5 数据）：kit calendar_props/theme/widget（头部年·月选择+月/年切换 + 日面板 6×7 / 年面板 12 月格，复用 G4 日期引擎） |
 | 2026-11-25 | **基座子树 ctx 继承（InheritedWidget 等价）**：`buildContext` 按 element 祖先链解析 `scopeProvider`（ProvideScope）覆盖后的有效 scope（Theme/Size/Dir/Locale/Motion…）；`elementBase.init` 绑定所属 element；零缓存（provider props 变更即时可见）。ConfigProvider 前置能力，`scope_provider_test.go` 验证子树覆盖+分支不串味 |
 | 2026-11-25 | Util（F6 第一件，无 UI/单测即证据）：`ui/kit/internal/util` 移植 colors/is/toList/transKeys/capitalize/easings（浏览器/React 专属不移植） |
+| 2026-11-25 | ConfigProvider 组件本体（F6，provider）：`ConfigProvider(ConfigProviderProps)` + `scopeProvider`（theme/size/direction/locale/disabled/variant/浮层容器/renderEmpty/holderRender 子树覆盖）；窗/spec 待建 |
 | 2026-11-24 | Masonry v2（第六十六个 🟩，F5 布局）：kit masonry_props/widget（最短列分配/断点列/gutter/onLayoutChange；纯 Stack 组合） |
 | 2026-11-24 | Table v2（第六十五个 🟩，F5 数据）：kit table 五件套 + **引擎双轴滚动/ScrollSticky/ScrollChain/ScrollWindow-VirtualWindow/GestureBox+DragDelta**；46 卡全量非 debug |
 | 2026-11-24 | Form v2（第六十四个 🟩，F5 录入）：kit form 六件套（数据域/校验状态机/builder 字段绑定/三段式布局/Form.List）；基座修焦点建树顺序+输入焦点生命周期+指针转发编辑内核；Input +OnFocus/OnBlur；uitest 断言 +w/h 宽高界 |
 | 2026-11-24 | **视觉显形根修 + 绝对像素守卫轮**：Align/AbsoluteBox 无界轴收缩（子尺寸/包围盒）、RenderBox.FillParent（无子装饰盒填充）、Rate 默认 CharacterIcon=star；63 窗 P-INK ×4 主题 + 2 条 kit 源码门禁 |
 | 2026-11-24 | Watermark v2（第六十三个 🟩，F5 装饰）：kit watermark 五件套（平铺数学 useClips verbatim + 印层 HitTransparent + 多行/图片印） |
 
+
+## 2026-11-25 修订（ConfigProvider 组件本体 + 基座子树 ctx 继承；F6）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（config_provider 新） | ConfigProvider 公开 API | +`ConfigProvider(props)`；`ConfigProviderProps`（Child/Theme `*theme.Tokens`/Size·SizeSet/Direction·DirectionSet/Locale·LocaleSet/ComponentDisabled `*bool`/Variant·VariantSet/PopupContainer·TargetContainer `*ScopeTargetRef`/PopupMatchWidth `*bool`/PopupOverflow·PopupOverflowSet/RenderEmpty `ScopeEmptyFn`/HolderRender `ScopeHolderFn`/TrackID）；实现内部 `scopeProvider`（ProvideScope）。provider 无自有外观，Build 透传 Child |
+| kit 基座 | `ui/kit`（element/build_context 改） | 子树 ctx 继承 | buildContext 按 element 祖先链懒解析 scopeProvider 覆盖后的有效 scope；`scope_provider_test.go` + `config_provider_test.go` 覆盖嵌套/隔离 |
+| 挂账 | — | prefixCls / ConfigProvider.config 静态方法 | C11（无 CSS 前缀）/依赖 message·modal·notification（G1/G2 未建） |
 
 ## 2026-11-24 修订（Calendar v2 新组件闭环轮——第六十八个 🟩，F5 数据）
 
