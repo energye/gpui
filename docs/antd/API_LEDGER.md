@@ -907,3 +907,9 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（select_props/render/state） | +`SuffixIcon`/`OnSearch`；搜索 textinput Box（过滤/↑↓/Enter/Esc、焦点注册）、prefix 文本/图标 + suffixIcon 真 glyph + 真箭头/clear | 官方 search/suffix demo 1:1 静态+输入 |
 | kit 示例 | `examples/kit/select` | 前后缀官方卡（6 实例）；搜索真键入用例；fixtures 17→23，sections 10→11 | 官方读数 9 cards/386；搜索 Lu 回调证据 |
+
+## 2026-11-25 修订（AutoComplete 第1步：官方读数 + 2 官方卡）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit 示例 | `examples/kit/auto-complete` | 禁用实例并入基本卡；新增 自定义状态/多种形态 官方卡；fixtures 5→11，sections 7→8；官方读数 6 cards/62 | 静态官方组成；自定义类别/render-panel/联动下一批 |

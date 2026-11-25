@@ -724,7 +724,8 @@
         "数据源",
         "不区分大小写",
         "清除",
-        "禁用",
+        "多种形态",
+        "自定义状态",
         "功能 API 表"
       ],
       "apiRows": 41,
@@ -912,16 +913,50 @@
         ]
       },
       {
-        "name": "禁用",
+        "name": "多种形态",
         "cases": [
           {
-            "name": "AC-d1",
-            "theme": "default",
+            "name": "AC-v1 四变体",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:ac#4.disabled",
-                "expect": true
+                "expr": "fact:ac#7.variant",
+                "expect": "outlined"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ac#8.variant",
+                "expect": "filled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ac#9.variant",
+                "expect": "borderless"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ac#10.variant",
+                "expect": "underlined"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义状态",
+        "cases": [
+          {
+            "name": "AC-st1 error/warning",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ac#5.status",
+                "expect": "error"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ac#6.status",
+                "expect": "warning"
               }
             ]
           }

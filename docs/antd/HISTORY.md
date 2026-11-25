@@ -1528,6 +1528,18 @@
 - **门禁**：select 四主题 spec-auto/audit + fp Δ=0 + api-audit/coverage PASS。
 - **提交**：[组件] 待提交。
 
+### 官方读数重认证轮：AutoComplete 第 1 步（官方读数 + 官方卡）（2026-11-25）
+
+- **官方读数**：`styletruth --component auto-complete --demos basic,options,non-case-sensitive,allowClear,status,variant` → 6 cards/62 elements。
+- **窗整理**：禁用非官方卡并入基本卡；新增 自定义状态/多种形态 官方卡；fixtures 5→11，sections 7→8。
+- **门禁**：auto-complete 四主题 spec-auto/audit + fp 重基线 Δ=0；窗单测。
+- **剩余**：自定义类别（certain/uncertain）/custom render、render-panel、AutoComplete-and-Select 联动、style-class；AutoComplete 🟨→🟡。
+- **冗余复盘**：实例组织复用 acFixtures/Select 几何；无副本。
+- **根因与修复层**：实例组织属窗层；自定义渲染/联动属组件/组合能力。
+- **方案取舍**：静态卡先齐，自定义渲染/C11 与联动下一批。
+- **完美形态四象限**：视觉静态齐；API/交互/动态待。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。

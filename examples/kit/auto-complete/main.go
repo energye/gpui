@@ -41,7 +41,8 @@ const (
 	acOpts  = "自定义选项"
 	acCase  = "不区分大小写"
 	acClear = "清除"
-	acDis   = "禁用"
+	acSt    = "自定义状态"
+	acVar   = "多种形态"
 )
 
 var (
@@ -92,12 +93,47 @@ func acFixtures() []acFixture {
 	f4.Options = acOptions("a", "b", "c")
 	f4.Disabled = true
 
+	f5 := def
+	f5.TrackID = "ac#5"
+	f5.Options = acOptions("a", "b")
+	f5.Status = kit.InputStatusError
+	f6 := def
+	f6.TrackID = "ac#6"
+	f6.Options = acOptions("a", "b")
+	f6.Status = kit.InputStatusWarning
+	f7 := def
+	f7.TrackID = "ac#7"
+	f7.Options = acOptions("a", "b")
+	f7.Variant = kit.InputVariantOutlined
+	f7.VariantSet = true
+	f8 := def
+	f8.TrackID = "ac#8"
+	f8.Options = acOptions("a", "b")
+	f8.Variant = kit.InputVariantFilled
+	f8.VariantSet = true
+	f9 := def
+	f9.TrackID = "ac#9"
+	f9.Options = acOptions("a", "b")
+	f9.Variant = kit.InputVariantBorderless
+	f9.VariantSet = true
+	f10 := def
+	f10.TrackID = "ac#10"
+	f10.Options = acOptions("a", "b")
+	f10.Variant = kit.InputVariantUnderlined
+	f10.VariantSet = true
+
 	return []acFixture{
 		{ID: "ac#0", Demo: acBasic, Props: f0},
 		{ID: "ac#1", Demo: acOpts, Props: f1},
 		{ID: "ac#2", Demo: acCase, Props: f2},
 		{ID: "ac#3", Demo: acClear, Props: f3},
-		{ID: "ac#4", Demo: acDis, Props: f4},
+		{ID: "ac#4", Demo: acBasic, Props: f4},
+		{ID: "ac#5", Demo: acSt, Props: f5},
+		{ID: "ac#6", Demo: acSt, Props: f6},
+		{ID: "ac#7", Demo: acVar, Props: f7},
+		{ID: "ac#8", Demo: acVar, Props: f8},
+		{ID: "ac#9", Demo: acVar, Props: f9},
+		{ID: "ac#10", Demo: acVar, Props: f10},
 	}
 }
 
@@ -113,6 +149,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"disabled"] = f.Props.Disabled
 		out[id+"allow_clear"] = f.Props.AllowClear
 		out[id+"option_count"] = float64(len(f.Props.Options))
+		out[id+"status"] = string(f.Props.Status)
+		out[id+"variant"] = string(kit.InputResolveVariant(kit.InputProps{Variant: f.Props.Variant, VariantSet: f.Props.VariantSet}))
 		if inst := kit.BuildAutoComplete(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
 		}
@@ -157,7 +195,8 @@ func acPageMeta() doc.Meta {
 			{Title: acOpts, Note: "官方 options：数据源。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acOpts) }},
 			{Title: acCase, Note: "官方 non-case-sensitive：不区分大小写。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acCase) }},
 			{Title: acClear, Note: "官方 allowClear：清除。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acClear) }},
-			{Title: acDis, Note: "官方 disabled：禁用。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acDis) }},
+			{Title: acSt, Note: "官方 status：error/warning。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acSt) }},
+			{Title: acVar, Note: "官方 variant：outlined/filled/borderless/underlined。", Build: func(ctx kit.BuildContext) kit.Widget { return acCol(acVar) }},
 		},
 		API: autoCompleteAPITable(),
 	}
@@ -172,6 +211,17 @@ func acRow(demo string) kit.Widget {
 		items = append(items, kit.TrackedRect(f.ID, kit.AutoComplete(f.Props)))
 	}
 	return kit.RowSpacing(16, items...)
+}
+
+func acCol(demo string) kit.Widget {
+	var items []kit.Widget
+	for _, f := range acFixtures() {
+		if f.Demo != demo {
+			continue
+		}
+		items = append(items, kit.TrackedRect(f.ID, kit.AutoComplete(f.Props)))
+	}
+	return kit.ColumnSpacing(12, items...)
 }
 
 func main() {
