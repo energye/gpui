@@ -1330,6 +1330,20 @@
 - **门禁（全绿）**：theme 全包 + ui/kit typography 单测；`go build ./examples/...` 全绿；typography `-spec-auto`/`--audit` 四主题 failed=0；`-fp` 四主题重基线后 Δ=0；api-audit/coverage/validate PASS。组件仍 🟨。
 - **提交**：[组件] 待提交。
 
+### 官方读数重认证轮：Typography 第 2 修（demo 实例补齐 + 内容对账）（2026-11-25）
+
+- **官方读数口径**：`styletruth` 10 demo → `official_dom_default.json`；内容元素 = `ant-typography` 且非 actions/expand/copy/edit chrome、非 article/容器包装；`text` 字段在 `read_demo.mjs` 被截断到 200 字，长文/省略按 prefix + head/tail 匹配；值层剔除 chrome 按钮。
+- **窗口补齐（官方 demo 组成）**：表格改官方组成（Title 是 Typography，单元格是普通 Text，不再把单元格当 Typography）；editable 补 6 段 + 4 档可编辑标题；copyable 补 3 段；basic 补嵌套子文本（Patterns/Resource Download/设计原则/设计模式/设计资源/Axure/Press Esc/按Esc…）；删窗内自造 mid 文本（槽位改为 Patterns）；ellipsis expandable 用官方 `symbol:'more'`（新增 `TypographyEllipsis.Symbol`）。
+- **官方对账结果（可比面）**：内容元素 73 / 唯一文本 62 ↔ 窗内 61；**OFFICIAL_NOT_IN_WINDOW=0，WINDOW_NOT_IN_OFFICIAL=0**；值层 sizes 14/16/20/24/30/38、weights 400/600、colors 0.25/0.45/0.88/link/success/warning/error、lineHeight 22/24/28/32/38/46 全对齐；h1..h5 rect 46/38/32/28/24 与官方逐档一致。
+- **仍不 🟩 的唯一原因（能力前置）**：官方 basic/table 的 5 个容器包装元素（Typography wrapper/table article、ul 链接列表 ×2、blockquote/pre）无对应——本质是 **Paragraph 富子节点/容器能力**未建（DIFF-006/007 议题）。已登记 CAPABILITY；Typography 转 ⛔，按计划跳过、能力解除后回填。
+- **声明差异（C11-B/平台）**：copy/edit/expand web button+SVG icon（浏览器默认 13.3333/normal）→ 桌面 glyph/text（DIFF-013 C11-B）；换行段落 rect 高度受容器宽度/字体度量，内联 code/kbd rect 为行内盒——按平台/字体度量，不比总高；省略可见文本为截断显示，内容按 prefix/suffix 对账。
+- **门禁（全绿）**：ui/kit/theme 单测；窗漂移守卫 71 fixtures；typography `-spec-auto`/`--audit` 四主题 failed=0；`-fp` 四主题重基线后 Δ=0；validate/coverage/api-audit PASS；typography 窗构建绿。
+- **冗余复盘**：表格用基础 Text + 布局容器，不复制表格组件；新实例复用 `typographyFixtures` 单源与 facts；Symbol 复用既有 `expand_copy` 通道，未新增第二套算子。
+- **根因与修复层**：demo 实例覆盖差是**窗层**（补 fixture/表格组成）；值层差异已在第 1 修落**组件层**；本轮不引入补丁或示例层绕行。
+- **方案取舍**：富子节点作为独立能力（RichLabel/InlineSpan + 块子节点）单列 CAPABILITY，不在窗内伪造；C11-B chrome 不硬造 web button。
+- **完美形态四象限**：API（+Symbol；富子节点挂账）/ 视觉（值层 + demo 实例文本对齐）/ 交互（展开 symbol 生效；容器结构挂账）/ 动态（本批未动）。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。

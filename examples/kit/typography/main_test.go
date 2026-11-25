@@ -67,8 +67,8 @@ func TestTypographyAuditHeadless(t *testing.T) {
 // == 表长（audit 漂移守卫，DEV_MODE §6.8 同源铁律的对账位）。
 func TestTypographyFixtureDrift(t *testing.T) {
 	fx := typographyFixtures()
-	if len(fx) != 57 {
-		t.Fatalf("fixtures = %d, want 57 (单源表漂移: 窗/spec/facts 三方同源)", len(fx))
+	if len(fx) != 71 {
+		t.Fatalf("fixtures = %d, want 71 (单源表漂移: 窗/spec/facts 三方同源)", len(fx))
 	}
 	seen := map[string]bool{}
 	for i, f := range fx {

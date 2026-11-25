@@ -100,6 +100,9 @@ type TypographyEllipsis struct {
 	// Suffix is appended after the ellipsis mark (or kept visible in
 	// middle ellipsis as the fixed tail).
 	Suffix string
+	// Symbol overrides the expand operator label (official ellipsis.symbol,
+	// e.g. "more"); empty keeps the locale default 展开.
+	Symbol string
 	// Middle cuts head+tail with a fixed suffix tail instead of binary
 	// search on the head.
 	Middle bool

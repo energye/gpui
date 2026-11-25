@@ -2129,14 +2129,14 @@
       "item": "Paragraph 内嵌 Text 混排",
       "official": "JSX 内嵌 strong/code/mark",
       "kit": "官方文案逐行拆摆(strong/code/mark 独立实例)",
-      "why": "富文本内嵌待 RichLabel 面接入"
+      "why": "议题：CAPABILITY 富子节点/RichLabel（未建，不得长期挂账；Typography 转 ⛔）"
     },
     {
       "id": "DIFF-007",
       "item": "blockquote/pre/ul 元素",
       "official": "官方 basic demo 含引用/代码块/列表",
       "kit": "不入窗(非组件白名单/kit 无 kind)",
-      "why": "示例窗组成白名单硬规"
+      "why": "议题：CAPABILITY 块级子节点 ul/blockquote/pre（未建，不得长期挂账；Typography 转 ⛔）"
     },
     {
       "id": "DIFF-008",
@@ -2172,6 +2172,13 @@
       "official": "Record<SemanticDOM,string> class / CSSProperties 行内样式",
       "kit": "无对应 props（原照抄字段已删，C11）；语义结构样式经类型化 props/token 直出",
       "why": "Flutter 语义无 CSS class 对应物——禁止在 Go 侧造 CSS/DOM 对应物（DEV_MODE C11）"
+    },
+    {
+      "id": "DIFF-013",
+      "item": "操作符 chrome（web button/icon）",
+      "official": "<button class=ant-typography-copy/edit/expand> 浏览器默认 13.3333px/normal + SVG icon",
+      "kit": "桌面 glyph/text 操作符（14px）+ 文本展开符",
+      "why": "C11-B：web button/icon 机制无桌面对应；视觉等价由 glyph/text 承载"
     }
   ],
   "benchmark": {
@@ -2595,6 +2602,51 @@
                 "expect": "token:lineHeight"
               }
             ]
+          },
+          {
+            "name": "TY-b9 官方 basic 嵌套子文本实例",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "typography#48",
+                "substr": "Patterns"
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#64",
+                "substr": "Resource Download"
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#65",
+                "substr": "设计原则"
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#66",
+                "substr": "设计模式"
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#67",
+                "substr": "设计资源"
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#68",
+                "substr": "Axure"
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#69",
+                "substr": "Press Esc to exit..."
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#70",
+                "substr": "按Esc键退出阅读"
+              }
+            ]
           }
         ]
       },
@@ -2918,6 +2970,61 @@
                 "note": "操作符 chrome 未实现(DIFF-002)：编辑状态机经 headless 逻辑车道 + kit 单测(PRD_07)"
               }
             ]
+          },
+          {
+            "name": "TY-e2 官方 editable 实例文本齐全",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "typography#51",
+                "substr": "loooooooooooooooooooooooooooooooong editable text with suffix."
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#52",
+                "substr": "Custom Edit icon and replace tooltip text."
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#53",
+                "substr": "Text or icon as trigger - click to start editing."
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#54",
+                "substr": "Editable text with a custom enter icon in edit field."
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#55",
+                "substr": "Editable text with no enter icon in edit field."
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#56",
+                "substr": "Hide Edit tooltip."
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#57",
+                "substr": "h2. Ant Design"
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#58",
+                "substr": "h3. Ant Design"
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#59",
+                "substr": "h4. Ant Design"
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#60",
+                "substr": "h5. Ant Design"
+              }
+            ]
           }
         ]
       },
@@ -2992,6 +3099,26 @@
               }
             ],
             "mode": "real-window"
+          },
+          {
+            "name": "TY-c2 官方 copyable 实例文本齐全",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "typography#61",
+                "substr": "Custom Copy icon and replace tooltips text."
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#62",
+                "substr": "Hide Copy tooltips."
+              },
+              {
+                "kind": "text",
+                "anchor": "typography#63",
+                "substr": "Request copy text."
+              }
+            ]
           }
         ]
       },
@@ -3120,16 +3247,6 @@
                 "expect": "development."
               }
             ]
-          },
-          {
-            "name": "TY-m2 head+tail 中间裁切(kit 扩展面)",
-            "then": [
-              {
-                "kind": "fact",
-                "expr": "fact:typography#48.ellipsis_mid",
-                "expect": true
-              }
-            ]
           }
         ]
       },
@@ -3195,22 +3312,27 @@
             ]
           },
           {
-            "name": "TY-tab2 表头 strong(600)",
+            "name": "TY-tab2 表格内容（官方 table.tsx 文本）",
             "then": [
               {
-                "kind": "fact",
-                "expr": "fact:typography#51.weight",
-                "expect": 600
+                "kind": "text",
+                "anchor": "typo-table-head-plan",
+                "substr": "Plan"
               },
               {
-                "kind": "fact",
-                "expr": "fact:typography#52.weight",
-                "expect": 600
+                "kind": "text",
+                "anchor": "typo-table-basic-plan",
+                "substr": "Basic"
               },
               {
-                "kind": "fact",
-                "expr": "fact:typography#53.weight",
-                "expect": 600
+                "kind": "text",
+                "anchor": "typo-table-basic-features",
+                "substr": "1GB Storage, Basic Support"
+              },
+              {
+                "kind": "text",
+                "anchor": "typo-table-enterprise-features",
+                "substr": "Unlimited Storage, 24/7 Support"
               }
             ]
           }

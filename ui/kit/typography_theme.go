@@ -77,6 +77,9 @@ func ResolveTypography(seed theme.Tokens, p TypographyProps, disabled bool) Reso
 		ExpandCopy:   "展开",
 		CollapseCopy: "收起",
 	}
+	if p.Ellipsis.Symbol != "" {
+		r.ExpandCopy = p.Ellipsis.Symbol
+	}
 	// kbd 底色 rgba(150,150,150,0.06)+底边 2px（getResetStyles kbd）：
 	// 沿用 ChipBg/Border 通道但保留差异由渲染段区分（kbd 用 KbdBg）。
 	r.KbdBg = theme.RGBA(150.0/255, 150.0/255, 150.0/255, 0.06)

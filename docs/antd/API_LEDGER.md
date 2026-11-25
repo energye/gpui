@@ -828,3 +828,11 @@
 | theme | `ui/theme`（tokens/algorithm/test） | +`LineHeightHeading4`·`LineHeightHeading5` | 官方 genFontMapToken lineHeights[3]/[2]；补齐全梯（1.2105/1.2667/1.3333/1.4/1.5），四主题黄金对账 |
 | kit | `ui/kit`（typography_theme/widget/test） | `ResolvedTypography` +`LineMult`；Title 用 lineHeightHeading{Level}，Paragraph 用 lineHeight；secondary 色改 `ColorTextDescription` | 官方 typography mixins/getTitleStyle + style/index.ts `-secondary` 真值；旧实现标题用正文倍数、secondary 用 0.65 均为 1:1 缺陷 |
 | kit 示例 | `examples/kit/typography` | facts +`line_height`；spec +TY-t3/TY-b4 行高用例；官方 DOM 读数产 `testdata/official_dom_default.json`（10 demo） | 官方读数对账第 1 轮：值层尺寸/字重/颜色/行高对齐；demo 实例覆盖差（表格/可编辑变体）另行挂账 |
+
+## 2026-11-25 修订（Typography 官方读数重认证 第 2 修）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（typography_props/theme） | `TypographyEllipsis` +`Symbol` | 官方 ellipsis.symbol；空=locale 默认展开 |
+| kit 示例 | `examples/kit/typography` | 表格改普通 Text 单元格；editable/copyable/basic 官方实例补齐（fixtures 57→71）；新增 TY-tab2/TY-e2/TY-c2/TY-b9 文本用例 | 官方读数可比面 0 unmatched（内容文本 62 全映射） |
+| 文档/状态 | CAPABILITY/PROGRESS | Typography 富子节点/容器能力登记；Typography 转 ⛔，跳过回补 | 官方 5 个容器包装元素无对应（ul/blockquote/pre/wrapper），能力解除后回补 🟩 |

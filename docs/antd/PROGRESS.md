@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。范围/顺序单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §7.1 roster；期次节奏 = §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-25 官方读数口径重算）：**21 🟩 / 49 🟨待复核 / 3 ⬜未开 / 1 ⛔阻塞**（74 行交付项 = 71 官方组件 + Util/Theme/Locale 基座；官方别名 back-top/qrcode 已声明、不计行）。🟩 = 20 家官方读数 0 红 + Util（无 UI 单测）；🟨 = 自洽绿但未留官方读数证据（队列由 `tools/plancheck.py` 按 roster 顺序生成）；⛔ = BorderBeam（引擎 P2 阻塞，解除后回填）；⬜ = App（窗目录为空=未建）/Theme/Locale。下一项 = 按 [MASTER_PLAN §7.1](./COMPONENT_MASTER_PLAN.md) roster 顺序清 🟨/⬜（Typography 起）；⛔ 解除后回填 BorderBeam。挂账池余量 = wave 动效/href/RTL/异步校验/拖拽交互。
+> 当前态（2026-11-25 官方读数口径重算）：**21 🟩 / 48 🟨待复核 / 3 ⬜未开 / 2 ⛔阻塞**（74 行交付项 = 71 官方组件 + Util/Theme/Locale 基座；官方别名 back-top/qrcode 已声明、不计行）。🟩 = 20 家官方读数 0 红 + Util（无 UI 单测）；🟨 = 自洽绿但未留官方读数证据（队列由 `tools/plancheck.py` 按 roster 顺序生成）；⛔ = BorderBeam（引擎 P2）、Typography（富子节点/容器能力未建）；⬜ = App（窗目录为空=未建）/Theme/Locale。下一项 = 按 [MASTER_PLAN §7.1](./COMPONENT_MASTER_PLAN.md) roster 顺序清 🟨/⬜（FloatButton 起；Typography 已转 ⛔，能力解除后回填）；⛔ 解除后回填 BorderBeam。挂账池余量 = wave 动效/href/RTL/异步校验/拖拽交互。
 
 
 > **地位/管什么**：见 README 真源层级表；本文件**非组件产品真值**（产品真值→docs/antd/<comp>.md）。
@@ -44,7 +44,7 @@
 | 波 | 组件 | 源码前缀 | 真窗目录 | 状态 | 验证 commit | 备注 |
 | --- | --- | --- | --- | --- | --- |
 | F1 | Icon | `icon_` | `examples/kit/icon/` | 🟩已绿（自动验收齐：spec v2+双车道 27 用例 failed=0+api-audit red=0（16 implemented+2 diff）+数值指纹基线 Δ=0+官方 DOM 读数对账 20 行 0 红 0 unmatched——第三个 🟩 v2 组件） | 本批提交 | 轮次/证据原文见 HISTORY §8「Icon PROGRESS 备注原文」；本行只留状态与 commit |
-| F1 | Typography | `typography_` | `examples/kit/typography/` | 🟨待复核（官方读数第1轮：值层/标题行高对齐；demo 实例覆盖待补） （原自洽绿证据：spec v2+双车道 40 用例 failed=0（含 7 条真窗交互/外观注入断言）+api-audit red=0+数值指纹基线对账绿——第二个 🟩 v2 组件） | c0b9f8a7（回归补齐）/ e0020d40（清红标绿）/ c52dda78（交互对标）/ c501fe41（三问题修复） | 轮次/证据原文见 HISTORY §8「Typography PROGRESS 备注原文」；本行只留状态与 commit |
+| F1 | Typography | `typography_` | `examples/kit/typography/` | ⛔能力前置未建（官方读数第2轮：值层/实例文本 0 unmatched（可比面）；富子节点/容器能力未建=CAPABILITY；解除后回补） | c0b9f8a7（回归补齐）/ e0020d40（清红标绿）/ c52dda78（交互对标）/ c501fe41（三问题修复） | 轮次/证据原文见 HISTORY §8「Typography PROGRESS 备注原文」；本行只留状态与 commit |
 | F1 | Divider | `divider_` | `examples/kit/divider/` | 🟩已绿（自动验收齐：spec v2+双车道 failed=0+api-audit red=0+数值指纹基线对账绿——官方↔我方 DOM 读数对账 112 行 0 红, §10.1 首个全链实例） | 517cd388（试点）/ e7ad9819（合规复查）/ c45e562f（标绿） | 轮次/证据原文见 HISTORY §8「Divider PROGRESS 备注原文」；本行只留状态与 commit |
 | F1 | Tag | `tag_` | `examples/kit/tag/` | 🟩已绿（自动验收齐：spec v2+四主题双车道 failed=0+api-audit red=0（23 implemented+5 diff）+指纹四主题 Δ=0+官方 DOM 对账 355 行 0 红——第四个 🟩 v2 组件，Tag/CheckableTag/CheckableTagGroup 全家族） | 本批提交 | **v2 新组件七步闭环（2026-11-22）**：spec v2（api 28=官方 22 镜像+6 文档扩展；33 用例 13 分区；DIFF-001..005）+ 组件五段（variant×color×disabled 全矩阵 resolve+close 动画+完全受控 checkable+单/多选 Group）+ doc.Page 窗（11 官方 demo 卡，draggable C12 挂账）+ 性能达标（mount 6.8ms/批量 2.5ms/单实例 0.057ms）；**轮内修复 4 个引擎/工具洞**：viewport 祖先刷新重建→持久化（renderChildUpdater）、受控 props 不流→DidUpdateWidget(old,new)、WaitFor 解析只认 frames:30→通用 frames:N+ms:N、Window.Rebuild 宿主控制动词；详见轮次记录 |
 | F1 | Badge | `badge_` | `examples/kit/badge/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0+官方 DOM 对账 125 行 0 红——第五个 🟩，Badge+Ribbon） | 本批提交 | **v2 新组件（2026-11-22）**：count/dot/status/colorful 四形态×预设/自定义色（CSS 全色语法 hex/rgb/hsl/hwb）×medium/small+封顶 overflow+showZero+processing 脉冲动画（1.2s）+Ribbon 缎带折角；theme +ParseCSSColor；kit +Interactive widget 原语；包裹件白名单占位 DIFF-004（组合窗另案）；性能 mount 5.2ms/批量 1.5ms；详见轮次记录 |

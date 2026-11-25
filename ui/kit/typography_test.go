@@ -102,6 +102,19 @@ func TestTypography_PRD_03_SemanticColors(t *testing.T) {
 	}
 }
 
+// TYP-ELL-SYMBOL: official ellipsis.symbol overrides the expand operator copy.
+func TestResolveTypography_EllipsisSymbol(t *testing.T) {
+	seed := typoCtx().Theme
+	def := ResolveTypography(seed, TypographyProps{Kind: TypographyParagraph, Ellipsis: TypographyEllipsis{On: true, Expandable: true}}, false)
+	if def.ExpandCopy != "展开" {
+		t.Fatalf("default expand copy = %q want 展开", def.ExpandCopy)
+	}
+	more := ResolveTypography(seed, TypographyProps{Kind: TypographyParagraph, Ellipsis: TypographyEllipsis{On: true, Expandable: true, Symbol: "more"}}, false)
+	if more.ExpandCopy != "more" {
+		t.Fatalf("symbol expand copy = %q want more", more.ExpandCopy)
+	}
+}
+
 // TYP-LH: Title line-height = lineHeightHeading{Level}; Paragraph = lineHeight.
 func TestResolveTypography_LineHeights(t *testing.T) {
 	seed := typoCtx().Theme

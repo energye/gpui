@@ -71,7 +71,7 @@ const (
 	basicSupply  = "We supply a series of design principles, practical patterns and high quality design resources (Sketch and Axure), to help people create their product prototypes beautifully and efficiently."
 	basicIntroCn = "蚂蚁的企业级产品是一个庞大且复杂的体系。这类产品不仅量级巨大且功能复杂，而且变动和并发频繁，常常需要设计与开发能够快速的做出响应。同时这类产品中有存在很多类似的页面以及组件，可以通过抽象得到一些稳定且高复用性的内容。"
 	basicAntCn   = "随着商业化的趋势，越来越多的企业级产品对更好的用户体验有了进一步的要求。带着这样的一个终极目标，我们（蚂蚁集团体验技术部）经过大量的项目实践和总结，逐步打磨出一个服务于企业级产品的设计体系 Ant Design。基于『确定』和『自然』的设计价值观，通过模块化的解决方案，降低冗余的生产成本，让设计者专注于更好的用户体验。"
-	basicResCn   = "我们提供完善的设计原则、最佳实践和设计资源文件（Sketch 和 Axure），来帮助业务快速设计出高质量的产品原型。"
+	basicResCn   = "我们提供完善的设计原则、最佳实践和设计资源文件（Sketch 和Axure），来帮助业务快速设计出高质量的产品原型。"
 
 	ellipsisLong = "Ant Design, a design language for background applications, is refined by Ant UED Team."
 
@@ -79,6 +79,17 @@ const (
 	editBasic   = "This is an editable text."
 	editLimited = "This is an editable text with limited length."
 	editH1      = "h1. Ant Design"
+	editLong    = "This is a loooooooooooooooooooooooooooooooong editable text with suffix."
+	editCustom  = "Custom Edit icon and replace tooltip text."
+	editTrigger = "Text or icon as trigger - click to start editing."
+	editEnter   = "Editable text with a custom enter icon in edit field."
+	editNoEnter = "Editable text with no enter icon in edit field."
+	editHide    = "Hide Edit tooltip."
+
+	// 可复制官方剩余文本（custom icon/tooltips、async 为 C11-B 不入窗）。
+	copyCustom  = "Custom Copy icon and replace tooltips text."
+	copyHide    = "Hide Copy tooltips."
+	copyRequest = "Request copy text."
 
 	// 中间省略官方原文（demo/ellipsis-middle.tsx）：尾部 12 字符保留为 suffix。
 	middleFull = "In the process of internal desktop applications development, many different design specs and implementations would be involved, which might cause designers and developers difficulties and duplication and reduce the efficiency of development."
@@ -164,7 +175,7 @@ func typographyFixtures() []typographyFixture {
 		// ---- 省略号（demo/ellipsis.tsx；Switch 开关为其它组件不入窗，
 		//      静态演示两档省略） ----
 		{Card: cardEllipsis, Props: tpParaEllipsis(ellipsisPara6, 1)},
-		{Card: cardEllipsis, Props: tpParaEllipsisExpandable(ellipsisPara6, 2)},
+		{Card: cardEllipsis, Props: tpParaEllipsisMore(ellipsisPara6, 2)},
 		{Card: cardEllipsis, Props: tpTextEllipsis(ellipsisLong, 200)},
 		{Card: cardEllipsis, Props: tpTextCodeEllipsis(ellipsisLong, 200)},
 		// ---- 受控省略展开/收起（demo/ellipsis-controlled.tsx：rows2 +
@@ -172,17 +183,36 @@ func typographyFixtures() []typographyFixture {
 		{Card: cardCtl, Props: tpParaCtlEllipsis(strings.Repeat(ellipsisLong, 20), &typoCtlExpanded)},
 		// ---- 省略中间（demo/ellipsis-middle.tsx：start+尾部 suffix 保留） ----
 		{Card: cardMiddle, Props: tpTextSuffix(middleStart, middleTail)},
-		{Card: cardMiddle, Props: tpTextMiddle(strings.Repeat("Like ants", 12) + " with discipline")},
+		{Card: cardBasic, Props: tpLink("Patterns")},
 		// ---- 后缀（demo/suffix.tsx） ----
 		{Card: cardSuffix, Props: tpParaSuffix(suffixArticle, suffixTail)},
-		// ---- 表格（demo/table.tsx：标题 + 表格内文本排版） ----
+		// ---- 表格（demo/table.tsx：标题是 Typography，单元格是普通文本） ----
 		{Card: cardTable, Props: tpTitle(4, "Typography with Table")},
-		{Card: cardTable, Props: tpTextStrong("Plan")},
-		{Card: cardTable, Props: tpTextStrong("Price")},
-		{Card: cardTable, Props: tpTextStrong("Features")},
-		{Card: cardTable, Props: tpText("Basic — Free — 1GB Storage, Basic Support")},
-		{Card: cardTable, Props: tpText("Pro — $9.99/month — 100GB Storage, Priority Support")},
-		{Card: cardTable, Props: tpText("Enterprise — Contact us — Unlimited Storage, 24/7 Support")},
+		// ---- 官方 editable 剩余实例（文本对齐；custom icon/tooltip/
+		//      triggerType/enterIcon 定制为 C11-B 不入窗） ----
+		{Card: cardEditable, Props: tpParaEditable(editLong)},
+		{Card: cardEditable, Props: tpParaEditable(editCustom)},
+		{Card: cardEditable, Props: tpParaEditable(editTrigger)},
+		{Card: cardEditable, Props: tpParaEditable(editEnter)},
+		{Card: cardEditable, Props: tpParaEditable(editNoEnter)},
+		{Card: cardEditable, Props: tpParaEditable(editHide)},
+		{Card: cardEditable, Props: tpTitleEditable(2, "h2. Ant Design")},
+		{Card: cardEditable, Props: tpTitleEditable(3, "h3. Ant Design")},
+		{Card: cardEditable, Props: tpTitleEditable(4, "h4. Ant Design")},
+		{Card: cardEditable, Props: tpTitleEditable(5, "h5. Ant Design")},
+		// ---- 官方 copyable 剩余实例（custom icon/tooltips/async 为 C11-B） ----
+		{Card: cardCopyable, Props: tpParaCopyable(copyCustom)},
+		{Card: cardCopyable, Props: tpParaCopyable(copyHide)},
+		{Card: cardCopyable, Props: tpParaCopyable(copyRequest)},
+		// ---- 官方 basic 嵌套子文本（strong/code/link 的独立实例；容器 ul/
+		//      blockquote/pre 为 Typography 富子节点能力缺口，另行登记） ----
+		{Card: cardBasic, Props: tpLink("Resource Download")},
+		{Card: cardBasic, Props: tpLink("设计原则")},
+		{Card: cardBasic, Props: tpLink("设计模式")},
+		{Card: cardBasic, Props: tpLink("设计资源")},
+		{Card: cardBasic, Props: tpTextCode("Axure")},
+		{Card: cardBasic, Props: tpPara("Press Esc to exit...")},
+		{Card: cardBasic, Props: tpPara("按Esc键退出阅读……")},
 	}
 	for i := range all {
 		all[i].ID = fmt.Sprintf("typography#%d", i)
@@ -294,6 +324,14 @@ func tpParaEllipsis(s string, rows int) kit.TypographyProps {
 func tpParaEllipsisExpandable(s string, rows int) kit.TypographyProps {
 	p := tpParaEllipsis(s, rows)
 	p.Ellipsis.Expandable = true
+	return p
+}
+
+// tpParaEllipsisMore mirrors the official ellipsis demo's
+// `{ rows: 2, expandable: true, symbol: 'more' }` instance.
+func tpParaEllipsisMore(s string, rows int) kit.TypographyProps {
+	p := tpParaEllipsisExpandable(s, rows)
+	p.Ellipsis.Symbol = "more"
 	return p
 }
 func tpTextEllipsis(s string, w float64) kit.TypographyProps {
@@ -474,8 +512,8 @@ func typographyMeta() doc.Meta {
 			{Title: cardSuffix, Note: "省略带后缀（rows=1 + expandable + suffix）。", Build: func(ctx kit.BuildContext) kit.Widget {
 				return instanceColumn(cardSuffix)
 			}},
-			{Title: cardTable, Note: "表格内的 Typography 排版。", Build: func(ctx kit.BuildContext) kit.Widget {
-				return instanceColumn(cardTable)
+			{Title: cardTable, Note: "官方 table demo：标题是 Typography，单元格是普通文本。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return kit.ColumnSpacing(12, instanceColumn(cardTable), typographyTable())
 			}},
 		},
 		API: typographyAPITable(),
@@ -493,6 +531,33 @@ func instanceColumn(card string) kit.Widget {
 }
 
 // ---- 入口 ----
+
+// typographyTable mirrors the official table.tsx: a plain-text table under a
+// Typography Title (cells are base Text, not Typography widgets).
+func typographyTable() kit.Widget {
+	cell := func(id, s string, strong bool) kit.Widget {
+		var txt kit.Widget
+		if strong {
+			txt = kit.Text(s, kit.TextWeight(600))
+		} else {
+			txt = kit.Text(s)
+		}
+		return kit.TrackedRect(id, kit.Padding(kit.EdgeInsets{Right: 28}, txt))
+	}
+	row := func(prefix, a, b, c string, strong bool) kit.Widget {
+		return kit.RowSpacing(0,
+			cell("typo-table-"+prefix+"-plan", a, strong),
+			cell("typo-table-"+prefix+"-price", b, strong),
+			cell("typo-table-"+prefix+"-features", c, strong),
+		)
+	}
+	return kit.ColumnSpacing(8,
+		row("head", "Plan", "Price", "Features", true),
+		row("basic", "Basic", "Free", "1GB Storage, Basic Support", false),
+		row("pro", "Pro", "$9.99/month", "100GB Storage, Priority Support", false),
+		row("enterprise", "Enterprise", "Contact us", "Unlimited Storage, 24/7 Support", false),
+	)
+}
 
 func main() {
 	specAuto := flag.Bool("spec-auto", false, "headless audit verification (JSON verdict on stdout)")
