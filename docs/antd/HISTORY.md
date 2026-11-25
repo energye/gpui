@@ -1442,6 +1442,20 @@
 - **门禁**：roundgate+dockey 绿；input 四主题 spec-auto/audit + fp Δ=0 + api-audit/coverage PASS。
 - **提交**：[组件] 待提交。
 
+### 官方读数重认证轮：InputNumber 第 1 步（官方读数 + 缺口清单）（2026-11-25）
+
+- **官方读数**：`styletruth --component input-number --demos basic,controls,size,digit,out-of-range,disabled,variant,status,presuffix,formatter` → `examples/kit/input-number/testdata/official_dom_default.json`（10 cards / 275 elements）。
+- **官方卡/实例**：基本 5、图标按钮 5、三种大小 15、高精度 5、超出边界 5、不可用 2、形态变体 20、自定义状态 22、前缀/后缀 21、格式化展示 10。
+- **窗缺口**：窗仅 6 卡（基本/步进器/大小/精度/范围/禁用）；variant/status/presuffix/formatter 官方卡未入窗；keyboard/change-on-wheel/spinner/focus/addon/render-panel/style-class 未入窗（部分组件能力/跨组件）。
+- **API 缺口**：formatter/parser（DIFF-006）、stringMode（DIFF-007）、spinner 拨轮（DIFF-008）、键盘/滚轮（DIFF-005）、changeOnBlur（DIFF-004）、addon/classNames（DIFF-002/003）。
+- **结论**：读数已取，窗/API 缺口下一轮修；InputNumber 🟨→🟡，队列继续 InputNumber。
+- **冗余复盘**：读数复用 styletruth；未改组件代码。
+- **根因与修复层**：实例/API 缺口下一轮一次成组修；本轮只落读数/台账。
+- **方案取舍**：先取真值再补窗/能力，不在读数轮半改。
+- **完美形态四象限**：视觉（值层待对账）/API（formatter/stringMode 挂账）/交互（键盘/滚轮/焦点）/动态（spinner）。
+- **门禁**：本轮零代码改动（读数/文档）；roundgate+dockey 绿。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。
