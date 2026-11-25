@@ -1392,6 +1392,20 @@
 - **门禁**：roundgate+dockey 绿（状态/文档变更本轮）。
 - **提交**：[组件] 待提交。
 
+### 官方读数重认证轮：Input 第 1 步（官方读数 + 缺口清单）（2026-11-25）
+
+- **官方读数**：`styletruth --component input --demos basic,size,presuffix,allowClear,status,variant,textarea,search-input,search-input-loading,password-input,otp` → `examples/kit/input/testdata/official_dom_default.json`（11 cards / 379 elements）。
+- **值层真值（已取）**：高 32/40/24；padding 4/7/11；边框 #d9d9d9 1px；filled 底 rgba(0,0,0,0.04)、borderless 透明；status error #ff4d4f / warning #faad14；prefix/suffix 14/16；clear 12；textarea 98（默认）；search 触发器 32 / enterButton 32/46；OTP cell 36×32 gap 8；密码 toggle 14。
+- **窗实例缺口**：我方 11 卡多为 1 实例，官方同卡多实例——size 3(+prefix)、presuffix 8、allowClear 4(含 textarea)、status error/warning+prefix、variant 5(outlined/filled/borderless/underlined/compact)、search 4 变体(addon/enter/loading)、password 3、OTP 多型(length/separator/mask)；官方另有 addon/group/show-count/autosize/focus/align/compact-style/tooltip/advance-count/style-class 未入窗；窗内「禁用」卡非官方。
+- **组件/API 缺口**：addonBefore/After（DIFF-002）、bordered（DIFF-003）、clear 图标点击清除（DIFF-004）、OTP formatter/裁剪（DIFF-007）、classNames/web 专属（DIFF-005/006）；show-count/autosize/OTP 多型/underlined 变体/compact 组；tooltip(F4)。
+- **结论**：值层真值已取，窗实例与 API 缺口是下一轮范围；Input 🟨→🟡，队列继续 Input（不跳）。
+- **冗余复盘**：读数复用 styletruth/browserbase；未新增组件代码。
+- **根因与修复层**：实例/API 缺口属组件+窗层，下一轮一次成组修；本轮只落读数/台账。
+- **方案取舍**：先取官方真值再修，避免按记忆补实例；不在窗层伪造 addon/group。
+- **完美形态四象限**：视觉（值层真值已取；实例/变体待修）/API（addon/clear/OTP 待修）/交互（focus/autosize/show-count 待修）/动态（未动）。
+- **门禁**：本轮零代码改动（读数/文档）；roundgate+dockey 绿。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。
