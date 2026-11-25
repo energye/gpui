@@ -40,7 +40,7 @@
       "table": "API",
       "parent": "",
       "desc": "设置 antd 组件大小",
-      "kit": "Props.Size"
+      "kit": "diff:DIFF-009"
     },
     {
       "name": "csp",
@@ -67,7 +67,7 @@
       "table": "API",
       "parent": "",
       "desc": "弹出框（Select, Tooltip, Menu 等等）渲染父节点，默认渲染到 body 上。",
-      "kit": "diff:DIFF-002"
+      "kit": "diff:DIFF-009"
     },
     {
       "name": "getTargetContainer",
@@ -77,7 +77,7 @@
       "table": "API",
       "parent": "",
       "desc": "配置 Affix、Anchor 滚动监听容器。",
-      "kit": "diff:DIFF-002"
+      "kit": "diff:DIFF-009"
     },
     {
       "name": "iconPrefixCls",
@@ -96,7 +96,7 @@
       "table": "API",
       "parent": "",
       "desc": "语言包配置，语言包可到 [antd/locale](https://unpkg.com/antd/locale/) 目录下寻找",
-      "kit": "Props.Locale"
+      "kit": "diff:DIFF-009"
     },
     {
       "name": "popupMatchSelectWidth",
@@ -106,7 +106,7 @@
       "table": "API",
       "parent": "",
       "desc": "下拉菜单和选择器同宽。默认将设置 `min-width`，当值小于选择框宽度时会被忽略。`false` 时会关闭虚拟滚动",
-      "kit": "Props.PopupMatchWidth"
+      "kit": "diff:DIFF-009"
     },
     {
       "name": "popupOverflow",
@@ -116,7 +116,7 @@
       "table": "API",
       "parent": "",
       "desc": "Select 类组件弹层展示逻辑，默认为可视区域滚动，可配置成滚动区域滚动",
-      "kit": "Props.PopupOverflow"
+      "kit": "diff:DIFF-009"
     },
     {
       "name": "prefixCls",
@@ -134,7 +134,7 @@
       "table": "API",
       "parent": "",
       "desc": "自定义组件空状态。参考 [空状态](/components/empty-cn)",
-      "kit": "Props.RenderEmpty"
+      "kit": "diff:DIFF-009"
     },
     {
       "name": "theme",
@@ -154,7 +154,7 @@
       "table": "API",
       "parent": "",
       "desc": "设置全局输入组件形态变体",
-      "kit": "Props.Variant"
+      "kit": "diff:DIFF-009"
     },
     {
       "name": "virtual",
@@ -1480,6 +1480,13 @@
       "official": "web 波纹与下拉触发时机",
       "kit": "未做（C11/分层）",
       "why": "C11"
+    },
+    {
+      "id": "DIFF-009",
+      "item": "componentSize / locale / variant / popupMatchSelectWidth / popupOverflow / renderEmpty / getPopup(Container)·getTargetContainer（ctx 已注入，消费者未接线）",
+      "official": "全局尺寸/语言/外观/浮层/空态下发到消费者组件",
+      "kit": "ConfigProvider 写入子树 ctx；当前仅 theme/direction/componentDisabled 被组件实际消费，其余待组件接线（C12 分期）",
+      "why": "待接线"
     }
   ],
   "benchmark": {},
@@ -1736,7 +1743,8 @@
       "wave（web 水波纹 ripple，C11）",
       "holderRender 静态方法（依赖 message·modal·notification G1/G2）",
       "prefixCls/iconPrefixCls/csp（C11）",
-      "useConfig/prefixCls/warning（debug 内部用例）"
+      "useConfig/prefixCls/warning（debug 内部用例）",
+      "componentSize/variant/locale 端到端（组件未消费 ctx，待接线 DIFF-009）"
     ]
   },
   "implementation": {
