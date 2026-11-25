@@ -18,12 +18,12 @@ if grep -q '^## 能力前置' "$P" 2>/dev/null; then say "PROGRESS 含能力登�
 if [ ! -s "$H" ]; then say "HISTORY.md 缺失或为空"; fail=1; fi
 
 # 3) 入口链接齐全
-for k in CAPABILITY_ROADMAP.md ISSUES.md HISTORY.md GLOSSARY.md ENGINE_INDEX.md; do
+for k in CAPABILITY_ROADMAP.md ISSUES.md HISTORY.md GLOSSARY.md ENGINE_INDEX.md ACCEPTANCE.md; do
   if ! grep -q "$k" "$R" 2>/dev/null; then say "README 未链接 $k"; fail=1; fi
 done
 
 # 4) 被拆出的文件存在
-for f in docs/antd/CAPABILITY_ROADMAP.md docs/antd/ISSUES.md docs/antd/GLOSSARY.md docs/ENGINE_INDEX.md; do
+for f in docs/antd/CAPABILITY_ROADMAP.md docs/antd/ISSUES.md docs/antd/GLOSSARY.md docs/antd/ACCEPTANCE.md docs/ENGINE_INDEX.md; do
   if [ ! -s "$f" ]; then say "缺失/空：$f"; fail=1; fi
 done
 
@@ -51,6 +51,17 @@ while IFS= read -r line; do
   [ -z "$d" ] && continue
   if [ ! -f "${d}spec.json" ]; then say "PROGRESS 🟩 行缺 spec.json：$d"; fail=1; fi
 done < "$P"
+
+
+# 7) 文档覆盖（白名单豁免 infra/demo/别名目录）：组件须有产品文档 + PROGRESS 行
+WL="anim-image color-model date-engine f0-content f0-decor f0-interact f0-layout f0-motion f0-scope f0-theme hello modal-host notice-queue qrcode spin_min tour-mask upload-semantics"
+is_wl(){ for w in $WL; do [ "$w" = "$1" ] && return 0; done; return 1; }
+for s in examples/kit/*/spec.json; do
+  d=$(basename "$(dirname "$s")")
+  is_wl "$d" && continue
+  if [ ! -f "docs/antd/$d.md" ]; then say "组件缺产品文档：docs/antd/$d.md（非白名单）"; fail=1; fi
+  if ! grep -q "examples/kit/$d/" "$P"; then say "组件缺 PROGRESS 行：$d"; fail=1; fi
+done
 
 if [ "$fail" -ne 0 ]; then say "FAIL — 文档体系不一致（见 README §6）"; exit 1; fi
 say "OK — 文档体系一致（状态/历史/能力/问题 已归位，入口链接齐全）"

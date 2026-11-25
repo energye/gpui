@@ -16,6 +16,7 @@
 | 历史（轮次记录/修订） | [HISTORY.md](./HISTORY.md) | 演进（只追加，不写进规则/状态） |
 | 术语/符号/口径 | [GLOSSARY.md](./GLOSSARY.md) | 状态符号、1:1 口径、DIFF、C11-A/B |
 | 窗标准 | [KIT_WINDOW_STANDARD.md](./KIT_WINDOW_STANDARD.md) | 一窗一种/白名单/API 表/目录 |
+| 验收判定（聚合索引） | [ACCEPTANCE.md](./ACCEPTANCE.md) | 怎么判绿/判 1:1（只聚合链接，不定义） |
 | 架构（组件模型/分层） | [ARCHITECTURE.md](./ARCHITECTURE.md) + [WIDGET_MODEL.md](./WIDGET_MODEL.md) | 分层/声明式模型 |
 | 用户使用层 | [APP_USAGE_MODEL.md](./APP_USAGE_MODEL.md) | 面向使用者的 API 形态 |
 | 产品真值（每组件） | `docs/antd/<comp>.md` §1 外观/§2 功能/§3 API | 组件长什么样/有哪些参数 |

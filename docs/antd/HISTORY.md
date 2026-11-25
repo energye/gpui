@@ -1075,3 +1075,13 @@
 - **完美形态四象限**：文档域不适用四象限；以 `dockey`+`roundgate` 为门。
 - **验证**：`dockey` OK / `roundgate` OK。
 - **未做（如实标注）**：DEV_MODE §7 逐条事故出处**全文**迁 HISTORY（本轮 reframe+标注，全文提取另做）；`ENGINE_PHASE_P4_P7_OUTLINE` 等归档**待线确认**。
+
+### 文档覆盖补齐轮（2026-11-25，文档体系）
+
+- **实现**：新增 [ACCEPTANCE.md](ACCEPTANCE.md) 聚合索引（只链接不定义：1:1/DoD/四象限/门禁/C11/收口两门）；README §1 挂链；`dockey` +文档覆盖白名单检（非白名单组件须有 `docs/antd/<comp>.md` + PROGRESS 行；白名单 17 个 infra/demo/别名目录）。
+- **冗余复盘**：ACCEPTANCE 只聚合既有真源链接、不重复定义；白名单来自实测（16 个“有 spec 无同名 doc”＋ hello/spin_min 无 PROGRESS）；结论：**无重复定义/无误伤**。
+- **根因与修复层**：现象=缺“一处可查的验收判定入口”+文档覆盖率无机器门；根因=验收定义分散、文档覆盖无校验；修在**文档层（聚合页）+ dockey 机器门**。
+- **方案取舍**：聚合页选“纯链接”而非新定义（守一问一源）；覆盖检用**白名单**而非一刀切严格（避免误伤 demo/infra/别名目录）。
+- **完美形态四象限**：文档域不适用；以 `dockey`/`roundgate` 为门。
+- **验证**：`dockey` OK / `roundgate` OK。
+- **未做（如实标注）**：DEV_MODE §7 逐条出处全文迁 HISTORY；ENGINE OUTLINE 等归档待线确认；产品真值↔antd 6.5.1 freshness 对账（工具，属 CAPABILITY P1）。
