@@ -34,6 +34,9 @@ type DatePickerInstance struct {
 	panel   *rendering.RenderBox
 	canvas  *rendering.AbsoluteBox
 	outer   rendering.RenderObject
+	// onChanged rebuilds the owning widget state after runtime interaction
+	// (open/select) so the declarative host re-renders the new panel size.
+	onChanged func()
 }
 
 // BuildDatePicker constructs one DatePicker render subtree.
@@ -135,6 +138,7 @@ func (in *DatePickerInstance) onTapAt(x, y float64) {
 			in.props.OnOpenChange(in.open)
 		}
 		in.refresh()
+		in.notifyChanged()
 		return
 	}
 	// 面板区：header 高 TextHeight，其后 6 行 × 7 列。
@@ -165,6 +169,13 @@ func (in *DatePickerInstance) selectDate(d DateEngineDate) {
 		in.props.OnOpenChange(false)
 	}
 	in.refresh()
+	in.notifyChanged()
+}
+
+func (in *DatePickerInstance) notifyChanged() {
+	if in.onChanged != nil {
+		in.onChanged()
+	}
 }
 
 // paintTrigger draws the input box + selected date text.

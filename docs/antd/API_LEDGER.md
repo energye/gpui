@@ -949,3 +949,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（tree_select_render/state） | 内部 `onChanged`→SetState 重建（非公开 API）：toggle/selectNode/toggleCheck/switcher 展开/clear 后 notifyChanged，修「运行期开合/展开列/勾选/单选关闭不刷新（旧只 repaint，新行树/canvas 不挂载）」根因 | 公开 API 面不变；运行期交互真渲染 |
 | kit 示例 | `examples/kit/tree-select` | 新增非受控关闭实例 ts#4（基本卡）+ 真窗点击开合用例 TS-b2（is_open + 几何证明弹层挂载）；fixtures 4→5，cases 11→12；official_dom_default.json（9 demo） | trigger 高度 32 官方对上 |
+
+## 2026-11-25 修订（DatePicker 运行期开合/选中重建 + 官方读数）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（date_picker_render/state） | 内部 `onChanged`→SetState 重建（非公开 API）：toggle/selectDate 后 notifyChanged，修「运行期开合/选日期后日历面板不挂载（state SizedBox 固定旧尺寸+旧 canvas）」根因 | 公开 API 面不变；运行期开合/选中真渲染 |
+| kit 示例 | `examples/kit/date-picker` | 强化 B-dp1 展开用例（加几何 h∈[150,400] 断言，证明面板真挂载）；official_dom_default.json（9 demo） | trigger 高度 32 官方对上 |

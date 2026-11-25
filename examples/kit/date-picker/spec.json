@@ -4534,6 +4534,12 @@
                 "kind": "fact",
                 "expr": "fact:dp#0.is_open",
                 "expect": true
+              },
+              {
+                "kind": "geometry",
+                "anchor": "dp#0",
+                "h_min": 150,
+                "h_max": 400
               }
             ],
             "theme": "default"

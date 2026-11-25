@@ -1721,3 +1721,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API options/value/multiple/checkable/... ✓；视觉 trigger 184×32 + 树缩进/勾选 ✓（overlay 位置 DIFF）；交互 开合/展开/勾选真渲染 ✓；动态 无动画。
 - **未做（如实标注）**：showSearch 搜索/lazy 异步/placement/overlay flip(F4)/custom-render·trigger/style-class/fields-name/component-token/treeLine 线样式深度。
 - **提交**：[组件] 待提交
+
+### DatePicker 运行期开合/选中重建 + 官方读数（2026-11-25）
+
+- **轮次类型**：缺口补齐/缺陷修复（运行期交互重建）+ 官方读数。影响面=DatePicker 组件（render/state）+ 示例；组件局部，不触基座/引擎。
+- **根因与修复层**：现象=运行期点击触发框/选日期后日历面板不出现或尺寸不更新；根因=`datePickerState.Build` 用 `SizedBox(w,h,…)` 固定 Build 时尺寸、实例 toggle/selectDate 后只 refresh 不通知，新 canvas（含 panel）不被元素树挂载 + SizedBox 尺寸过期——与 Cascader/TreeSelect 同类。修复落组件层：`onChanged` + toggle/selectDate 后 notifyChanged；state.Build 接 `onChanged=SetState`（Size() 开合自适应）。
+- **spec**：B-dp1 展开用例由「只 is_open 事实」加 `geometry dp#0 h∈[150,400]`，证明面板真挂载（旧断言 is_open 即使面板没挂载也会绿＝假绿，已补强）。
+- **门禁**：四主题 headless/audit failed=0（含 B-dp1 几何）；fp 重基线四主题 Δ=0；api-audit red=0；coverage PASS；go build ./examples + kit 单测。
+- **官方读数**：styletruth --component date-picker --demos basic,format,disabled,disabled-date,size,status,variant,suffix,allow-empty → official_dom_default.json（trigger 高度 32 对上）。
+- **坑与教训**：同族下拉/浮层组件通病——state.SizedBox 固定 Build 时尺寸，运行期改变尺寸（开合面板）必须 onChanged→SetState 重算；纯 is_open 事实不足以证明面板挂载，须配几何（尺寸）断言。
+- **冗余复盘**：复用 G4 日期引擎/DatePickerResolved/Input 几何；onChanged→SetState 与 Select/Cascader/TreeSelect/Mentions 同构；未进引擎层。
+- **方案取舍**：更优解=组件内 AbsoluteBox+onChanged 重建（对齐既有浮层件）；RangePicker/时间/多面板/placement/overlay/locale 依赖 F4/P1，不伪做。
+- **完美形态四象限**：API picker/format/value/disabledDate/size/variant/status/... ✓；视觉 trigger 32 + 日历 6×7 网格 ✓（overlay 位置 DIFF）；交互 开合/选日期真渲染 ✓；动态 无动画。
+- **未做（如实标注）**：RangePicker/多 picker 面板+web 专属/时间选择 picker/time/placement/overlay flip(F4)/locale/月份切换导航/cell-render/preset/mode/multiple。
+- **提交**：[组件] 待提交
