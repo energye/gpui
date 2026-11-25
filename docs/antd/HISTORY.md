@@ -1271,4 +1271,18 @@
 - **完美形态四象限**：视觉（圆角对齐官方，6 窗 fp Δ=0）/API/交互/动态 本批未动。
 - **未做（如实标注）**：Button hover/active 静态对账；缺失 demo（block/icon/icon-placement/color-variant/multiple/chinese-space 等）；10 项 API diff——见 COMPONENT_1TO1_VERIFY §4。
 - **门禁（全绿）**：`button` 四主题 V9（-spec-auto/--audit failed=0、-fp Δ=0、api-audit red=0、coverage PASS）；config-provider/form/masonry/table/transfer 四主题 fp 重基线后 `-fp check` Δ=0、`-spec-auto` 全绿。
+- **提交**：[组件] eed76c4e。
+
+### 缺口补齐轮：Button 1:1 交互自动化补强（2026-11-25）
+
+- **实现**：button `spec.json` 新增 4 条**真窗交互用例**——语法糖段 hover 反馈（primary/default，colorDelta 22.346%/10.758%）、不可用段 disabled-no-op（primary/default，colorDelta 0.000 零变化）；各用例 `given.scrollTo` 对应分区卡片，确保目标在视口、colorDelta 基线在滚动后取。
+- **spec**：分区用例数 语法糖 8→10、不可用状态 1→3；无渲染变化、无 fp 变更、无公开 API 变更。
+- **性能**：纯 spec 用例新增，无运行时成本。
+- **坑与教训**：① disabled/hover 目标必须先 `scrollTo` 其分区（否则视口外 `colorDelta` 观测为空/滚动差入账）；② hover 色阈值按实测设（V7：primary 22%、default 10%）；③ loading 因 spinner 动画本身逐帧变化，不能用 colorDelta 零差判点击阻断，需改走逐帧差（G-17），本批先留。
+- **冗余复盘**：复用 `disabled-no-op` 模板 + 既有 `TrackedRect` 锚 `btn#N`；无重复实现、无新机制。
+- **根因与修复层**：现象＝disabled/hover 等只 `fact`（headless 数值）无真窗注入证据（"功能没自动化"）；修在 **spec 用例层**（补真窗断言），组件代码零改。
+- **方案取舍**：只补稳健可判的 hover/disabled 真窗；active 瞬时与 loading 旋转易抖，另法处理（loading→逐帧差），不硬塞。
+- **完美形态四象限**：交互（hover/disabled 真窗断言补上）；视觉/API/动态 本批未动。
+- **未做（如实标注）**：active/press、键盘/focus 真窗；loading 旋转逐帧差；缺失 demo；10 项 API diff——见 COMPONENT_1TO1_VERIFY §4。
+- **门禁（全绿）**：`button` 四主题 `--audit` failed=0（default/dark/compact/dark-compact）；headless `-spec-auto` failed=0。
 - **提交**：[组件] 待提交。

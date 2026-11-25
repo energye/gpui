@@ -1475,6 +1475,56 @@
                 "expect": 1
               }
             ]
+          },
+          {
+            "name": "G-03 hover 反馈 primary(真窗)",
+            "given": {
+              "scrollTo": "sec-demo-0"
+            },
+            "when": [
+              {
+                "hover": {
+                  "anchor": "btn#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "btn#0",
+                "min_delta": 5.0,
+                "note": "hover 主色底变深 colorPrimary→colorPrimaryHover"
+              }
+            ]
+          },
+          {
+            "name": "G-03 hover 反馈 default(真窗)",
+            "given": {
+              "scrollTo": "sec-demo-0"
+            },
+            "when": [
+              {
+                "hover": {
+                  "anchor": "btn#1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "btn#1",
+                "min_delta": 0.3,
+                "note": "hover 边/字→colorPrimaryHover"
+              }
+            ]
           }
         ]
       },
@@ -1533,6 +1583,34 @@
                 "kind": "fact",
                 "expr": "fact:btn#10.disabled",
                 "expect": true
+              }
+            ]
+          },
+          {
+            "name": "G-05 disabled-no-op primary(真窗)",
+            "given": {
+              "scrollTo": "sec-demo-3"
+            },
+            "then": [
+              {
+                "template": "disabled-no-op",
+                "params": {
+                  "target": "btn#9"
+                }
+              }
+            ]
+          },
+          {
+            "name": "G-05 disabled-no-op default(真窗)",
+            "given": {
+              "scrollTo": "sec-demo-3"
+            },
+            "then": [
+              {
+                "template": "disabled-no-op",
+                "params": {
+                  "target": "btn#10"
+                }
               }
             ]
           }

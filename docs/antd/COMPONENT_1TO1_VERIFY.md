@@ -40,7 +40,7 @@ go run ./scripts/spectools ingest --component button
   - **缺陷（已修 2026-11-25）**：默认/medium 圆角曾=8px、官方=6px（`ui/kit/button_theme.go` 由 `seed.RadiusLG` 改为 `seed.Radius`；large=8 / small=4 不变）。已重基线 6 个复用窗 fp（button/config-provider/form/masonry/table/transfer）+ button V9 四主题全绿。根因：`-fp` 自比把 8px 固化进基线、永久查不出——正是必须对官方 computed 对账的原因。
   - 未静态对账：hover/active 态色（computed 不取 :hover；需交互注入或源码核对）。
 - **demo 清单**：官方 **23** 个 demo；入窗 7 个功能分区（语法糖/危险/幽灵/禁用/加载/尺寸/预设色）。缺失（该做没做，部分挂 DIFF）：`block、icon、icon-placement、color-variant、multiple、chinese-space、chinese-chars-loading、custom-disabled-bg、legacy-group` 等；`wave/component-token/linear-gradient/style-class/debug-*` 属 DIFF/不适用。
-- **交互自动化**：各状态分区**多为 1 例**（语法糖 8 例），深度浅；hover/active/键盘/focus 基本无真窗用例。→ 功能自动化不足。
+- **交互自动化（补强 2026-11-25）**：语法糖段新增 hover 反馈真窗（primary/default，colorDelta 22.346%/10.758%）、不可用段新增 disabled-no-op 真窗（primary/default，colorDelta 0.000 零变化）；原有点击回调/滚轮/静止零差已具。仍缺：active/press、键盘/focus、loading 旋转逐帧差。
 - **动效**：`wave` 波纹 DIFF-007 未做；`loading` 的 spin 旋转是否逐帧差为真待核。
 
 ## 5. 判定与收口
