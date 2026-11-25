@@ -772,7 +772,6 @@
         "形状",
         "内容",
         "徽标数",
-        "禁用",
         "按钮组",
         "菜单模式",
         "弹出位置",
@@ -829,8 +828,8 @@
                 "anchor": "fb#0",
                 "color": "#fafafa",
                 "tolerance": 2,
-                "min_ratio": 0.0225,
-                "note": "绝对像素守卫：colorFillAlter 墨迹占比≥0.0225（实测 0.0450）"
+                "min_ratio": 0.018,
+                "note": "绝对像素守卫：colorFillAlter 墨迹占比≥0.018（1px 边框视觉变化后实测 0.0200）"
               }
             ]
           },
@@ -994,6 +993,16 @@
                 "note": "colorPrimary"
               }
             ]
+          },
+          {
+            "name": "FB-t2 default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb#6.type",
+                "expect": "default"
+              }
+            ]
           }
         ]
       },
@@ -1016,6 +1025,22 @@
                 "note": "borderRadius"
               }
             ]
+          },
+          {
+            "name": "FB-s2 circle primary",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb#7.shape",
+                "expect": "circle"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#7.radius",
+                "expect": 20
+              }
+            ],
+            "theme": "default"
           }
         ]
       },
@@ -1031,6 +1056,27 @@
                 "expr": "fact:fb#3.content_font",
                 "expect": 12,
                 "note": "fontSizeSM"
+              }
+            ]
+          },
+          {
+            "name": "FB-c2 content 三型(icon+两行/纯 content/icon+单行)",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb#3.icon_size",
+                "expect": "token:fontSize",
+                "note": "官方 content 变体 icon=14"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#8.content_font",
+                "expect": "token:fontSizeSM"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#9.icon_size",
+                "expect": "token:fontSize"
               }
             ]
           }
@@ -1062,22 +1108,6 @@
               {
                 "kind": "fact",
                 "expr": "fact:fb#5.badge_dot",
-                "expect": true
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "禁用",
-        "cases": [
-          {
-            "name": "FB-d1 disabled",
-            "theme": "default",
-            "then": [
-              {
-                "kind": "fact",
-                "expr": "fact:fb#6.disabled",
                 "expect": true
               }
             ]

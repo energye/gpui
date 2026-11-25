@@ -22,7 +22,7 @@ import (
 // TestFloatButtonFixtures_DriftGuard 守卫窗/spec/facts 三方同源.
 func TestFloatButtonFixtures_DriftGuard(t *testing.T) {
 	fx := fbFixtures()
-	if len(fx) != 7 {
+	if len(fx) != 10 {
 		t.Fatalf("fixtures = %d want 7", len(fx))
 	}
 	for i, f := range fx {
@@ -46,8 +46,8 @@ func TestFloatButtonFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 13 {
-		t.Fatalf("spec sections = %d want 13", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 12 {
+		t.Fatalf("spec sections = %d want 12", len(spec.Case.Structure.Sections))
 	}
 	if spec.Case.Structure.APIRows != 25 {
 		t.Fatalf("apiRows = %d want 25", spec.Case.Structure.APIRows)

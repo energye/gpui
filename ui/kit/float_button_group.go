@@ -81,10 +81,13 @@ func (s *floatButtonGroupState) Build(ctx BuildContext) Widget {
 	if s.isOpen() {
 		triggerProps.Icon = p.CloseIcon
 		if triggerProps.Icon == "" {
-			triggerProps.Icon = "close"
+			triggerProps.Icon = "CloseOutlined"
 		}
 	} else {
-		triggerProps.Icon = "file-text"
+		triggerProps.Icon = p.Icon
+		if triggerProps.Icon == "" {
+			triggerProps.Icon = "FileTextOutlined"
+		}
 	}
 	trigger := FloatButton(triggerProps)
 
@@ -127,7 +130,7 @@ func (s *floatButtonBackTopState) Build(ctx BuildContext) Widget {
 	p := s.props
 	// BackTop 是带向上箭头的 FloatButton；点击回顶（滚动归宿主，此处回调）。
 	fb := DefaultFloatButtonProps()
-	fb.Icon = "vertical-align-top"
+	fb.Icon = "VerticalAlignTopOutlined"
 	fb.Shape = FloatButtonShapeCircle
 	fb.TrackID = p.TrackID
 	// duration 传给宿主回顶动画时长（visibilityHeight 决定显隐，滚动宿主读 PageScrollY）。

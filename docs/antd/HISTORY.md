@@ -1358,6 +1358,18 @@
 - **门禁**：本轮零代码改动（读数/文档）；roundgate+dockey 绿。
 - **提交**：[组件] 待提交。
 
+### 官方读数重认证轮：FloatButton 第 2 步（组件层 + 核心窗实例）（2026-11-25）
+
+- **组件层修**：`paintIcon` 改真 glyph（`prim.PaintIconGlyph`，官方 AntdIcon 名；默认 FileTextOutlined/CloseOutlined/VerticalAlignTopOutlined）；content 变体 icon=14、自动换行/自动高（40×40 纯 content / 40×54 icon+两行）；1px border-box（default colorBorder、primary 透明）；`FloatButtonGroupProps` +Icon（菜单/placement 触发器）；官方 content 行盒 14。
+- **窗核心实例**：type 补 default（fb#6）→2；shape 补 circle primary（fb#7）→2；content 补纯 content/icon+HELP（fb#8/fb#9）→3；basic/type/shape/content 全用官方图标名；移除非官方「禁用」卡（sections 13→12，fixtures 7→10）。
+- **证据/门禁**：P-INK default 阈值按 1px 边框后实测 0.0200 重校准为 0.018；typography? no—fb `-spec-auto` 四主题 failed=0、`--audit` 四主题 failed=0、`-fp` 四主题重基线 Δ=0、validate/coverage/api-audit PASS；ui/kit + 窗单测绿。
+- **剩余（下一批）**：badge/group/menu/placement/controlled 的官方组合（组内 BackTop、custom color/overflow、click/hover、2 组、3 子件等）；3 层 boxShadow 未画（CAPABILITY）；tooltip(F4)/菜单动效/draggable/href/htmlType/BackTop target 维持声明差异。FloatButton 仍 🟡。
+- **冗余复盘**：图标复用 prim 既有 glyph painter（不新造图标）；content 复用 EstimateSize/label 测量；Group Icon 复用 FloatButton 自身。
+- **根因与修复层**：图标占位/content 固定高/缺 Group Icon 属组件层；实例数量/卡片组成属窗层；本轮均修在各自层。
+- **方案取舍**：content 自动高按官方 border/pad/icon/行盒推导，不硬编码按钮高度；shadow 留独立能力轮（3 层 CSS boxShadow 需渲染层支持）。
+- **完美形态四象限**：API（+Group.Icon；tooltip 挂账）/ 视觉（图标/content/border 对齐；shadow 挂账）/ 交互（菜单组合下一批）/ 动态（menu motion 挂账）。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。

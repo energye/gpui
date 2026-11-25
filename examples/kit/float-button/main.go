@@ -38,17 +38,16 @@ const windowW, windowH = 1200, 800
 
 // 官方 demo h3 标题 verbatim（读数卡名）。
 const (
-	fbBasic  = "基本"
-	fbType   = "类型"
-	fbShape  = "形状"
-	fbCont   = "内容"
-	fbBadge  = "徽标数"
-	fbGroup  = "按钮组"
-	fbMenu   = "菜单模式"
-	fbPlace  = "弹出位置"
-	fbCtrl   = "受控模式"
-	fbBack   = "回到顶部"
-	fbDis    = "禁用"
+	fbBasic = "基本"
+	fbType  = "类型"
+	fbShape = "形状"
+	fbCont  = "内容"
+	fbBadge = "徽标数"
+	fbGroup = "按钮组"
+	fbMenu  = "菜单模式"
+	fbPlace = "弹出位置"
+	fbCtrl  = "受控模式"
+	fbBack  = "回到顶部"
 )
 
 var (
@@ -80,17 +79,21 @@ func fbFixtures() []fbFixture {
 	// 类型 primary
 	f1 := def
 	f1.Type = kit.FloatButtonTypePrimary
+	f1.Icon = "QuestionCircleOutlined"
 	f1.TrackID = "fb#1"
 
 	// 形状 square
 	f2 := def
 	f2.Shape = kit.FloatButtonShapeSquare
+	f2.Type = kit.FloatButtonTypePrimary
+	f2.Icon = "CustomerServiceOutlined"
 	f2.TrackID = "fb#2"
 
 	// 内容（square + content）
 	f3 := def
 	f3.Shape = kit.FloatButtonShapeSquare
-	f3.Content = "HELP"
+	f3.Icon = "FileTextOutlined"
+	f3.Content = "HELP INFO"
 	f3.TrackID = "fb#3"
 
 	// 徽标数（count）
@@ -103,10 +106,30 @@ func fbFixtures() []fbFixture {
 	f5.Badge = &kit.FloatButtonBadge{Dot: true}
 	f5.TrackID = "fb#5"
 
-	// 禁用
+	// 类型 default（官方 type 第二实例）
 	f6 := def
-	f6.Disabled = true
+	f6.Icon = "QuestionCircleOutlined"
 	f6.TrackID = "fb#6"
+
+	// 形状 circle primary（官方 shape 第二实例）
+	f7 := def
+	f7.Shape = kit.FloatButtonShapeCircle
+	f7.Type = kit.FloatButtonTypePrimary
+	f7.Icon = "CustomerServiceOutlined"
+	f7.TrackID = "fb#7"
+
+	// 内容：纯 content（无 icon）
+	f8 := def
+	f8.Shape = kit.FloatButtonShapeSquare
+	f8.Content = "HELP INFO"
+	f8.TrackID = "fb#8"
+
+	// 内容：icon + HELP
+	f9 := def
+	f9.Shape = kit.FloatButtonShapeSquare
+	f9.Icon = "FileTextOutlined"
+	f9.Content = "HELP"
+	f9.TrackID = "fb#9"
 
 	return []fbFixture{
 		{ID: "fb#0", Demo: fbBasic, Props: f0},
@@ -115,7 +138,10 @@ func fbFixtures() []fbFixture {
 		{ID: "fb#3", Demo: fbCont, Props: f3},
 		{ID: "fb#4", Demo: fbBadge, Props: f4},
 		{ID: "fb#5", Demo: fbBadge, Props: f5},
-		{ID: "fb#6", Demo: fbDis, Props: f6},
+		{ID: "fb#6", Demo: fbType, Props: f6},
+		{ID: "fb#7", Demo: fbShape, Props: f7},
+		{ID: "fb#8", Demo: fbCont, Props: f8},
+		{ID: "fb#9", Demo: fbCont, Props: f9},
 	}
 }
 
@@ -184,7 +210,6 @@ func fbPageMeta() doc.Meta {
 			{Title: fbShape, Note: "官方 shape：circle/square。", Build: func(ctx kit.BuildContext) kit.Widget { return fbRow(fbShape) }},
 			{Title: fbCont, Note: "官方 content：square + 文字内容。", Build: func(ctx kit.BuildContext) kit.Widget { return fbRow(fbCont) }},
 			{Title: fbBadge, Note: "官方 badge：count/dot 角标。", Build: func(ctx kit.BuildContext) kit.Widget { return fbRow(fbBadge) }},
-			{Title: fbDis, Note: "官方 disabled：禁用。", Build: func(ctx kit.BuildContext) kit.Widget { return fbRow(fbDis) }},
 			{Title: fbGroup, Note: "官方 group：普通纵向按钮组。", Build: func(ctx kit.BuildContext) kit.Widget { return fbGroupCard(false) }},
 			{Title: fbMenu, Note: "官方 group-menu：click 展开菜单。", Build: func(ctx kit.BuildContext) kit.Widget { return fbGroupCard(true) }},
 			{Title: fbPlace, Note: "官方 placement：top/bottom/left/right。", Build: func(ctx kit.BuildContext) kit.Widget { return fbPlaceCard() }},
@@ -215,7 +240,7 @@ func fbGroupCard(menu bool) kit.Widget {
 	}
 	child := kit.DefaultFloatButtonProps()
 	child.TrackID = "grp-child"
-	child.Icon = "question"
+	child.Icon = "QuestionCircleOutlined"
 	child2 := kit.DefaultFloatButtonProps()
 	child2.TrackID = "grp-child2"
 	g.Children = []kit.Widget{kit.FloatButton(child), kit.FloatButton(child2)}

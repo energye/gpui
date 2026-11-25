@@ -15,6 +15,7 @@ package kit
 // hover/active 零重建）。
 
 import (
+	"math"
 	"strconv"
 
 	"github.com/energye/gpui/ui/kit/internal/behavior"
@@ -84,14 +85,39 @@ func (in *FloatButtonInstance) repaint() {
 	}
 }
 
-// size returns the button edge（circle=40×40；square=40 宽，content 时加高）.
+// contentLines reports the wrapped content line count at the official
+// content width (size − 2×border) using the same estimator as labels.
+func (in *FloatButtonInstance) contentLines() int {
+	if in.props.Content == "" {
+		return 0
+	}
+	maxW := in.r.Size - 2*in.r.BorderWidth
+	if maxW <= 0 {
+		maxW = in.r.Size
+	}
+	sz := prim.EstimateSize(in.props.Content, in.r.ContentFont, 0.55, in.r.ContentLineHeight/in.r.ContentFont, maxW, 0, false)
+	lines := int(math.Round(sz.Height / in.r.ContentLineHeight))
+	if lines < 1 {
+		lines = 1
+	}
+	return lines
+}
+
+// size returns the button edge（circle=40×40；square=40 宽，content 时自动加高）.
 func (in *FloatButtonInstance) size() (float64, float64) {
 	r := in.r
 	if in.props.Content == "" {
 		return r.Size, r.Size
 	}
-	// square + content：宽 40、高=icon+gap+content 行 + 上下 pad。
-	h := r.PadY*2 + r.IconSize + r.Gap + r.ContentFont*in.ctx.Theme.LineHeight
+	// 官方 content 高度：border×2 + pad×2 + (icon+gap)? + 行数×行盒；最小 40。
+	iconH := 0.0
+	if in.props.Icon != "" {
+		iconH = r.IconSize + r.Gap
+	}
+	h := r.BorderWidth*2 + r.PadY*2 + iconH + float64(in.contentLines())*r.ContentLineHeight
+	if h < r.Size {
+		h = r.Size
+	}
 	return r.Size, h
 }
 
@@ -118,28 +144,42 @@ func (in *FloatButtonInstance) paint(pc *rendering.PaintContext, size rendering.
 		fg = r.HoverFg
 	}
 
-	// 底（圆/方）+ 阴影。
-	if bg.A > 0 {
+	// 底（圆/方）+ 1px border-box（default 有边框，primary 透明）。
+	bw := r.BorderWidth
+	if bw > 0 && r.BorderColor.A > 0 {
+		rendering.FillRoundRect(pc, 0, 0, w, h, r.Radius, r.BorderColor.R, r.BorderColor.G, r.BorderColor.B, r.BorderColor.A)
+		innerR := r.Radius - bw
+		if innerR < 0 {
+			innerR = 0
+		}
+		if bg.A > 0 {
+			rendering.FillRoundRect(pc, bw, bw, w-2*bw, h-2*bw, innerR, bg.R, bg.G, bg.B, bg.A)
+		}
+	} else if bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, w, h, r.Radius, bg.R, bg.G, bg.B, bg.A)
 	}
 
 	// icon（居中或顶部，content 存在时上移）。
 	iconName := in.props.Icon
 	if iconName == "" && in.props.Content == "" {
-		iconName = "file-text" // 官方默认 FileTextOutlined
+		iconName = "FileTextOutlined" // 官方默认图标
 	}
 	if iconName != "" {
 		cy := h / 2
 		if in.props.Content != "" {
-			cy = r.PadY + r.IconSize/2
+			cy = bw + r.PadY + r.IconSize/2
 		}
 		in.paintIcon(pc, iconName, w/2, cy, r.IconSize, fg)
 	}
 
-	// content（square 时在 icon 下方）。
+	// content（square：icon 下方；纯 content 垂直居中）。
 	if in.props.Content != "" {
-		ty := r.PadY + r.IconSize + r.Gap + r.ContentFont*in.ctx.Theme.LineHeight/2
-		in.paintLabel(pc, in.props.Content, w/2, ty, r.ContentFont, fg)
+		contentH := float64(in.contentLines()) * r.ContentLineHeight
+		top := (h - contentH) / 2
+		if in.props.Icon != "" {
+			top = bw + r.PadY + r.IconSize + r.Gap
+		}
+		in.paintContent(pc, in.props.Content, w, top, r.ContentFont, r.ContentLineHeight, fg)
 	}
 
 	// badge（右上角）。
@@ -148,9 +188,34 @@ func (in *FloatButtonInstance) paint(pc *rendering.PaintContext, size rendering.
 	}
 }
 
-// paintIcon draws a simple glyph placeholder（禁图资产：图标名→色块占位）.
+// paintIcon draws the real antd glyph (official 848-icon paths via prim).
 func (in *FloatButtonInstance) paintIcon(pc *rendering.PaintContext, name string, cx, cy, edge float64, col theme.Color) {
-	rendering.FillRect(pc, cx-edge/2, cy-edge/2, edge, edge, col.R, col.G, col.B, col.A*0.9)
+	spec := prim.IconPaintSpec{Name: name, Theme: "outlined", Main: col}
+	pc.Save()
+	pc.Translate(cx-edge/2, cy-edge/2)
+	prim.PaintIconGlyph(pc, rendering.Size{Width: edge, Height: edge}, edge, spec)
+	pc.RestoreCanvas()
+}
+
+// paintContent draws the wrapped content block centered at top.
+func (in *FloatButtonInstance) paintContent(pc *rendering.PaintContext, text string, w, top, font, lineH float64, col theme.Color) {
+	maxW := w - 2*in.r.BorderWidth
+	if maxW <= 0 {
+		maxW = w
+	}
+	lbl := prim.NewLabel(prim.LabelProps{
+		Text:     text,
+		Style:    prim.TextStyle{FontSize: font, Color: col, HasColor: true, Weight: 400},
+		MaxWidth: maxW,
+		LineMult: lineH / font,
+		Seed:     in.ctx.Theme,
+		Face:     in.ctx.Face,
+	})
+	tw := lbl.MeasureWidth(text)
+	if tw > maxW {
+		tw = maxW
+	}
+	pc.PaintChildAt(lbl, (w-tw)/2, top)
 }
 
 // paintLabel draws centered text.
@@ -162,11 +227,11 @@ func (in *FloatButtonInstance) paintLabel(pc *rendering.PaintContext, text strin
 		Text:  text,
 		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
 		Seed:  in.ctx.Theme,
-		Face: in.ctx.Face,
+		Face:  in.ctx.Face,
 	})
 	tw := lbl.MeasureWidth(text)
 	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, cx - tw/2, cy - th/2)
+	pc.PaintChildAt(lbl, cx-tw/2, cy-th/2)
 }
 
 // paintBadge draws the corner badge (count or dot).

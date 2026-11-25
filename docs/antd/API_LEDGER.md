@@ -836,3 +836,11 @@
 | kit | `ui/kit`（typography_props/theme） | `TypographyEllipsis` +`Symbol` | 官方 ellipsis.symbol；空=locale 默认展开 |
 | kit 示例 | `examples/kit/typography` | 表格改普通 Text 单元格；editable/copyable/basic 官方实例补齐（fixtures 57→71）；新增 TY-tab2/TY-e2/TY-c2/TY-b9 文本用例 | 官方读数可比面 0 unmatched（内容文本 62 全映射） |
 | 文档/状态 | CAPABILITY/PROGRESS | Typography 富子节点/容器能力登记；Typography 转 ⛔，跳过回补 | 官方 5 个容器包装元素无对应（ul/blockquote/pre/wrapper），能力解除后回补 🟩 |
+
+## 2026-11-25 修订（FloatButton 第2步：组件层 + 核心窗实例）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（float_button_props/group） | `FloatButtonGroupProps` +`Icon` | 官方 group icon（菜单/placement 触发器）；关闭态 CloseOutlined |
+| kit | `ui/kit`（float_button_theme/render） | `FloatButtonResolved` +`BorderWidth`/`BorderColor`/`ContentLineHeight`；paintIcon 改真 glyph（prim.PaintIconGlyph）；content 自动换行/自动高/icon14/1px border | 官方 content 40×54/40×40、icon 18/14、border 1px；不再色块占位 |
+| kit 示例 | `examples/kit/float-button` | type 2（primary/default）、shape 2（square/circle primary）、content 3、官方图标名；移除非官方「禁用」卡（sections 13→12）；P-INK 重校准 + fp 四主题重基线 | 值层/核心实例对齐；badge/组/菜单/placement/controlled/shadow 下一批 |

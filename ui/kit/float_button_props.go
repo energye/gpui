@@ -76,6 +76,7 @@ func DefaultFloatButtonProps() FloatButtonProps {
 type FloatButtonGroupProps struct {
 	Shape        FloatButtonShape
 	Type         FloatButtonType
+	Icon         string                  // 菜单模式触发器图标（官方 group icon）
 	Trigger      FloatButtonGroupTrigger // 空=普通组；click/hover=菜单模式
 	Open         bool
 	OpenSet      bool

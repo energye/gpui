@@ -316,7 +316,7 @@ import { FloatButton } from 'antd';
 | content 字号 | **12** | `fontSizeSM` |
 | 竖直 padding | **4** | `paddingXXS`（回落 `paddingXS`） |
 | 圆角 `shape=circle` | **边长/2**（20） | 几何推导 |
-| 圆角 `shape=square` | **8** | `borderRadiusLG` |
+| 圆角 `shape=square` | **6** | `borderRadius`（官方 style/button.ts offsetSquare 基于 borderRadius） |
 | 边框线宽 | **1** | `lineWidth` |
 | Focus ring outset | ≈ **1.5px** 可见 | 可调，必须可见 |
 | 贴边 insetInlineEnd / insetBlockEnd | **24 / 48** | `marginLG` / `marginXXL`（布局提示，非 OS 置顶） |
@@ -383,7 +383,7 @@ badge 叠层不抢主点击
 | FB-S1 | 点击单钮 | onClick 一次 |
 | FB-S2 | disabled | 不触发 |
 | FB-S3 | type primary/default | 色正确 |
-| FB-S4 | shape circle/square | circle 半径=边长/2；square 圆角=`borderRadiusLG`(8) |
+| FB-S4 | shape circle/square | circle 半径=边长/2；square 圆角=`borderRadius`(6) |
 | FB-S5 | 边长 | 40×40 |
 | FB-S6 | Group trigger=click 开 | 子钮出现 |
 | FB-S7 | 受控 open=false | 收起 |
@@ -400,8 +400,8 @@ badge 叠层不抢主点击
 | 单钮 `type=default` | 容器底 `colorBgContainer` + 边框 `colorBorder`，字/图标 `colorText` |
 | 单钮 `type=primary` | 实心 `colorPrimary` 底，反白字/图标；hover/active 走变体 |
 | `shape=circle` | 圆形，半径=边长/2（20±0.5px） |
-| `shape=square` | 方形，圆角=`borderRadiusLG`（8±0.5px） |
-| `content` 文字钮 | 字号 12（`fontSizeSM`），竖直 padding 4 |
+| `shape=square` | 方形，圆角=`borderRadius`（6±0.5px） |
+| `content` 文字钮 | 字号 12（`fontSizeSM`），竖直 padding 4；icon=14；行盒 14 自动换行；高 40（纯 content）/54（icon+两行）；1px border（default colorBorder/primary 透明） |
 | Group 常显 | 子钮纵向排布，间距 16（`padding`） |
 | Group 菜单 open | 子钮按 placement 四向展开，trigger 切 closeIcon |
 | `tooltip` 字符串 | 悬停气泡文案（P0）；不抢主点击，disabled 时不弹 |
