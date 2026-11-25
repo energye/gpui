@@ -273,7 +273,8 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 	case op.Hover != nil:
 		return d.injectHover(*op.Hover)
 	case op.Key != "":
-		return d.onUI(func() { d.win.InjectKey(input.KeyEvent{}) })
+		key := keyByName(op.Key)
+		return d.onUI(func() { d.win.InjectKey(input.KeyEvent{Key: key, Pressed: true}) })
 	case op.WaitFor != "":
 		// ms:N 墙钟等待（动画完成等时长场景）；frames:N 帧数等待；settled=3帧。
 		if strings.HasPrefix(op.WaitFor, "ms:") {
@@ -600,4 +601,42 @@ func caseFileID(cf *audit.CaseFile) string { return cf.ID }
 func writeReport(out io.Writer, rep *audit.Report) {
 	data, _ := json.MarshalIndent(rep, "", "  ")
 	fmt.Fprintln(out, string(data))
+}
+
+// keyByName maps spec key names to logical keys (ArrowUp, Enter, ...).
+func keyByName(s string) input.Key {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "arrowup", "up":
+		return input.KeyArrowUp
+	case "arrowdown", "down":
+		return input.KeyArrowDown
+	case "arrowleft", "left":
+		return input.KeyArrowLeft
+	case "arrowright", "right":
+		return input.KeyArrowRight
+	case "enter", "return":
+		return input.KeyEnter
+	case "tab":
+		return input.KeyTab
+	case "escape", "esc":
+		return input.KeyEscape
+	case "backspace":
+		return input.KeyBackspace
+	case "delete":
+		return input.KeyDelete
+	case "home":
+		return input.KeyHome
+	case "end":
+		return input.KeyEnd
+	case "pageup":
+		return input.KeyPageUp
+	case "pagedown":
+		return input.KeyPageDown
+	case " ":
+		return input.KeySpace
+	}
+	if len(s) == 1 {
+		return input.KeyNone
+	}
+	return input.KeyNone
 }
