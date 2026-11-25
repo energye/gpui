@@ -124,6 +124,7 @@
 | 2026-11-25 | **基座子树 ctx 继承（InheritedWidget 等价）**：`buildContext` 按 element 祖先链解析 `scopeProvider`（ProvideScope）覆盖后的有效 scope（Theme/Size/Dir/Locale/Motion…）；`elementBase.init` 绑定所属 element；零缓存（provider props 变更即时可见）。ConfigProvider 前置能力，`scope_provider_test.go` 验证子树覆盖+分支不串味 |
 | 2026-11-25 | Util（F6 第一件，无 UI/单测即证据）：`ui/kit/internal/util` 移植 colors/is/toList/transKeys/capitalize/easings（浏览器/React 专属不移植） |
 | 2026-11-25 | ConfigProvider 组件本体（F6，provider）：`ConfigProvider(ConfigProviderProps)` + `scopeProvider`（theme/size/direction/locale/disabled/variant/浮层容器/renderEmpty/holderRender 子树覆盖）；探针真窗+spec 已建（四主题门禁绿）；**实现面复核：3 implemented（theme/direction/componentDisabled），其余待组件接线（DIFF-009）**；组合窗待接线后做 |
+| 2026-11-25 | 「组件读 ctx」接线 pilot：Input 按「显式 props > ConfigProvider ctx > 默认」消费 ctx.Size/Variant/Disabled（input_state.scopeProps）；input_scope_test 以 headless 几何证明 size 优先级（large(ctx)/small(prop)/default 三档有序）；余下输入族/组件分批接线 |
 | 2026-11-24 | Masonry v2（第六十六个 🟩，F5 布局）：kit masonry_props/widget（最短列分配/断点列/gutter/onLayoutChange；纯 Stack 组合） |
 | 2026-11-24 | Table v2（第六十五个 🟩，F5 数据）：kit table 五件套 + **引擎双轴滚动/ScrollSticky/ScrollChain/ScrollWindow-VirtualWindow/GestureBox+DragDelta**；46 卡全量非 debug |
 | 2026-11-24 | Form v2（第六十四个 🟩，F5 录入）：kit form 六件套（数据域/校验状态机/builder 字段绑定/三段式布局/Form.List）；基座修焦点建树顺序+输入焦点生命周期+指针转发编辑内核；Input +OnFocus/OnBlur；uitest 断言 +w/h 宽高界 |

@@ -37,11 +37,30 @@ func (s *inputState) DidUpdateWidget(old, next Widget) {
 	}
 }
 
+// scopeProps applies ConfigProvider subtree overrides with
+//「显式 props > ctx > 组件默认」precedence (size / variant / disabled).
+func (s *inputState) scopeProps(ctx BuildContext) InputProps {
+	p := s.props
+	if p.Size == "" {
+		p.Size = InputSize(string(ctx.Size()))
+	}
+	if !p.VariantSet {
+		if cv := string(ctx.ScopeCtx().Variant); cv != "" {
+			p.Variant = InputVariant(cv)
+		}
+	}
+	if ctx.Disabled() {
+		p.Disabled = true
+	}
+	return p
+}
+
 func (s *inputState) Build(ctx BuildContext) Widget {
+	p := s.scopeProps(ctx)
 	if s.inst == nil {
-		s.inst = BuildInput(ctx.ScopeCtx(), s.props)
+		s.inst = BuildInput(ctx.ScopeCtx(), p)
 	} else {
-		s.inst.updateProps(s.props)
+		s.inst.updateProps(p)
 	}
 	// 焦点节点注册：实例 updateProps 可能重建编辑内核（新节点），按节点
 	// 身份重新注册——只注册首建节点会让后续点击聚焦失败（Form 键入实测）。
