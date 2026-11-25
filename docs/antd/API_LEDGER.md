@@ -1011,3 +1011,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（date_picker_render/state） | 日历面板迁 PopupHost 出流（triggerAbs 回填 + 事件 Set/Clear + Size 只算 trigger；onTapAt 拆 onPanelTapAt） | 第 3 个 F4 出流弹层组件 |
 | 示例 | `examples/kit/date-picker` | 页根 Stack(doc.Page, PopupHost)；B-dp1 改 popup 登记事实 | — |
+
+## 2026-11-26 修订（F4 stage2：ColorPicker 迁出流）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（color_picker_render/state） | 色板面板迁 PopupHost 出流（triggerAbs 回填 + 事件 Set/Clear + Size 只算 trigger；onTapAt 拆 onPanelTapAt） | 第 4 个 F4 出流弹层组件 |
+| 示例 | `examples/kit/color-picker` | 页根 Stack(doc.Page, PopupHost)；B-cp1 改 popup 登记事实 | — |

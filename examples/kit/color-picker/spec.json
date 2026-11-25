@@ -2453,10 +2453,16 @@
                 "expect": true
               },
               {
-                "kind": "geometry",
-                "anchor": "cp#0",
-                "h_min": 200,
-                "h_max": 500
+                "kind": "fact",
+                "expr": "fact:cp.popup_count",
+                "expect": 1,
+                "note": "F4：open 时色板面板登记到 Window.Popups()（出流宿主渲染）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup.h",
+                "expect": 266,
+                "note": "(panelWidth234-16)+(slider8+8)*2+16"
               }
             ],
             "theme": "default"

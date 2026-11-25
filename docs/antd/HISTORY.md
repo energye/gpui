@@ -1831,3 +1831,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：DatePicker 面板真窗浮动可翻转 ✓；交互选日 ✓。
 - **未做（如实标注）**：其余 5 组件；滚动跟随；多弹层 z 序；多方向 placement；月份切换导航。
 - **提交**：[引擎] 待提交
+
+### F4 stage2：ColorPicker 色板面板迁出流 PopupHost（2026-11-26，F4 第 5 步）
+
+- **轮次类型**：F4 适配（第 4 个组件 ColorPicker）。影响面=`color_picker_render/state` + example；组件局部。
+- **实现**：同模板——`triggerAbs` 回填；开合/取色（事件里）`Window.Popups().Set/Clear`（Content=`GestureBox(色板面板, OnTapAt→onPanelTapAt 取饱和/亮度)`）；`Size()` 只算 trigger；`onTapAt` 只开合、色块点选拆 `onPanelTapAt`；示例页根 `Stack(doc.Page, PopupHost)`。
+- **spec**：B-cp1 由 in-flow 几何改为 popup 登记事实（`popup_count==1` + `popup.h==266`=(panelWidth234-16)+(slider8+8)*2+16）。
+- **门禁**：四主题 headless/真窗 failed=0、fp Δ=0、api-audit red=0、coverage PASS、`go build ./examples` exit0。
+- **冗余复盘**：复用 PopupHost/Registry/overlay.Resolve/GestureBox。
+- **根因与修复层**：色板面板此前 in-flow；迁到 PopupHost 出流（同样板）。
+- **方案取舍**：Bottom+竖直 flip；滚动/多方向后续。
+- **完美形态四象限**：ColorPicker 面板真窗浮动可翻转 ✓；取色 ✓。
+- **未做（如实标注）**：其余 4 组件；滚动跟随；多弹层 z 序；多方向 placement；取色器吸管/渐变。
+- **提交**：[引擎] 待提交
