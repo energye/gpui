@@ -844,3 +844,9 @@
 | kit | `ui/kit`（float_button_props/group） | `FloatButtonGroupProps` +`Icon` | 官方 group icon（菜单/placement 触发器）；关闭态 CloseOutlined |
 | kit | `ui/kit`（float_button_theme/render） | `FloatButtonResolved` +`BorderWidth`/`BorderColor`/`ContentLineHeight`；paintIcon 改真 glyph（prim.PaintIconGlyph）；content 自动换行/自动高/icon14/1px border | 官方 content 40×54/40×40、icon 18/14、border 1px；不再色块占位 |
 | kit 示例 | `examples/kit/float-button` | type 2（primary/default）、shape 2（square/circle primary）、content 3、官方图标名；移除非官方「禁用」卡（sections 13→12）；P-INK 重校准 + fp 四主题重基线 | 值层/核心实例对齐；badge/组/菜单/placement/controlled/shadow 下一批 |
+
+## 2026-11-25 修订（FloatButton 第3步：官方组合窗）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit 示例 | `examples/kit/float-button` | badge（dot + 两组 count/custom/overflow/BackTop）、group（circle3/square4 含 BackTop）、menu（click/hover primary closed）、placement（四向 2 子件+方向 icon）、controlled（circle/square open 3 子件）；fixtures 10→13；facts +badge_custom | 静态组成对齐；open 浮层/hover/shadow/tooltip 下一批 |

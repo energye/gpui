@@ -1091,12 +1091,12 @@
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:fb#4.has_badge",
+                "expr": "fact:fb#5.has_badge",
                 "expect": true
               },
               {
                 "kind": "fact",
-                "expr": "fact:fb#4.badge_count",
+                "expr": "fact:fb#5.badge_count",
                 "expect": 5
               }
             ]
@@ -1107,8 +1107,48 @@
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:fb#5.badge_dot",
+                "expr": "fact:fb#4.badge_dot",
                 "expect": true
+              }
+            ]
+          },
+          {
+            "name": "FB-bd3 组内 custom color/overflow",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb#10.badge_count",
+                "expect": 5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#10.badge_custom",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#11.badge_count",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#12.badge_count",
+                "expect": 123
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb#12.overflow_count",
+                "expect": 999
+              },
+              {
+                "kind": "exists",
+                "anchor": "grp-badge-1",
+                "min": 1
+              },
+              {
+                "kind": "exists",
+                "anchor": "grp-badge-2",
+                "min": 1
               }
             ]
           }
@@ -1123,7 +1163,12 @@
             "then": [
               {
                 "kind": "exists",
-                "anchor": "grp#0",
+                "anchor": "grp-circle",
+                "min": 1
+              },
+              {
+                "kind": "exists",
+                "anchor": "grp-square",
                 "min": 1
               }
             ]
@@ -1139,7 +1184,12 @@
             "then": [
               {
                 "kind": "exists",
-                "anchor": "grp#0",
+                "anchor": "grp-menu-click",
+                "min": 1
+              },
+              {
+                "kind": "exists",
+                "anchor": "grp-menu-hover",
                 "min": 1
               }
             ]
@@ -1148,12 +1198,12 @@
             "name": "B-fb2 展开回调",
             "mode": "real-window",
             "given": {
-              "scrollTo": "grp#0"
+              "scrollTo": "grp-menu-click"
             },
             "when": [
               {
                 "click": {
-                  "anchor": "grp#0",
+                  "anchor": "grp-menu-click",
                   "frac": [
                     0.5,
                     0.5
@@ -1184,6 +1234,21 @@
                 "kind": "exists",
                 "anchor": "grp-place-top",
                 "min": 1
+              },
+              {
+                "kind": "exists",
+                "anchor": "grp-place-bottom",
+                "min": 1
+              },
+              {
+                "kind": "exists",
+                "anchor": "grp-place-left",
+                "min": 1
+              },
+              {
+                "kind": "exists",
+                "anchor": "grp-place-right",
+                "min": 1
               }
             ]
           }
@@ -1198,7 +1263,12 @@
             "then": [
               {
                 "kind": "exists",
-                "anchor": "grp-ctrl",
+                "anchor": "grp-ctrl-circle",
+                "min": 1
+              },
+              {
+                "kind": "exists",
+                "anchor": "grp-ctrl-square",
                 "min": 1
               }
             ]

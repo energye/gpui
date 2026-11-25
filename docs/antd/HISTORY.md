@@ -1370,6 +1370,18 @@
 - **完美形态四象限**：API（+Group.Icon；tooltip 挂账）/ 视觉（图标/content/border 对齐；shadow 挂账）/ 交互（菜单组合下一批）/ 动态（menu motion 挂账）。
 - **提交**：[组件] 待提交。
 
+### 官方读数重认证轮：FloatButton 第 3 步（官方组合窗）（2026-11-25）
+
+- **窗组合补齐**：badge 卡 = 独立 dot + 两组（count5 custom #1677ff / count5 default；count12 icon / count123 overflow999 + BackTop0）；group 卡 = circle 3 子件 + square 4 子件（含 BackTop0）；menu 卡 = click/hover primary customer-service 组（closed）；placement = 四向组 2 子件 + Up/Down/Left/Right；controlled = circle/square 两组 open 3 子件。fixtures 10→13；facts +`badge_custom`；spec case 更新/新增。
+- **值层/静态对账**：standard 40×40、content 40×54/40×40、icon 18/14、group 列表 40×152（3 子件 gap16）、badge dot 6/count、colors white/#1677ff/#ff4d4f；图标为真 glyph。
+- **剩余（能力/下一批）**：① group open 当前 **in-flow 展开**，官方为 absolute overlay（controlled/menu open 不撑布局）；② hover trigger 未实现（官方 hover 组）；③ 3 层 boxShadow 未画（CAPABILITY）；④ tooltip(F4)/菜单动效/BackTop 可见性与 target/BackTop 组内行为；⑤ draggable/classNames/href/htmlType/render-panel/style-class 维持 C11-B/平台差异。FloatButton 仍 🟡。
+- **门禁（全绿）**：fb `-spec-auto` 四主题 failed=0、`--audit` 四主题 failed=0、`-fp` 四主题重基线 Δ=0、validate/coverage/api-audit PASS、窗单测绿。
+- **冗余复盘**：组/徽标子件复用 `fbChild`/`fbNormalGroup` 与 FloatButton 自身；badge 组子件复用 fixtures 单源；未新造图标/徽标实现。
+- **根因与修复层**：组合差属窗层（已补）；open 浮层/hover/shadow 属组件层（登记能力）；tooltip/动效为已声明差异。
+- **方案取舍**：静态官方组成先对齐，open 浮层作为独立能力修（不在窗层用 Stack 伪造）；shadow 独立渲染能力轮。
+- **完美形态四象限**：API（Group.Icon 已落；tooltip 挂账）/ 视觉（静态组成+值层对齐；shadow 挂账）/ 交互（open overlay/hover 挂账）/ 动态（menu motion 挂账）。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。

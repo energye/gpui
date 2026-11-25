@@ -22,7 +22,7 @@ import (
 // TestFloatButtonFixtures_DriftGuard 守卫窗/spec/facts 三方同源.
 func TestFloatButtonFixtures_DriftGuard(t *testing.T) {
 	fx := fbFixtures()
-	if len(fx) != 10 {
+	if len(fx) != 13 {
 		t.Fatalf("fixtures = %d want 7", len(fx))
 	}
 	for i, f := range fx {

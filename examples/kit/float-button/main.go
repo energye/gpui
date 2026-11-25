@@ -96,14 +96,14 @@ func fbFixtures() []fbFixture {
 	f3.Content = "HELP INFO"
 	f3.TrackID = "fb#3"
 
-	// 徽标数（count）
+	// 徽标点（dot，官方 badge 独立实例）
 	f4 := def
-	f4.Badge = &kit.FloatButtonBadge{Count: 5}
+	f4.Badge = &kit.FloatButtonBadge{Dot: true}
 	f4.TrackID = "fb#4"
 
-	// 徽标点（dot）
+	// 徽标数（count 5）
 	f5 := def
-	f5.Badge = &kit.FloatButtonBadge{Dot: true}
+	f5.Badge = &kit.FloatButtonBadge{Count: 5}
 	f5.TrackID = "fb#5"
 
 	// 类型 default（官方 type 第二实例）
@@ -131,6 +131,20 @@ func fbFixtures() []fbFixture {
 	f9.Content = "HELP"
 	f9.TrackID = "fb#9"
 
+	// 徽标组子件：count 5 自定义蓝 / count 12 icon / count 123 overflow 999
+	f10 := def
+	f10.Badge = &kit.FloatButtonBadge{Count: 5, Color: "#1677ff"}
+	f10.TrackID = "fb#10"
+
+	f11 := def
+	f11.Icon = "QuestionCircleOutlined"
+	f11.Badge = &kit.FloatButtonBadge{Count: 12}
+	f11.TrackID = "fb#11"
+
+	f12 := def
+	f12.Badge = &kit.FloatButtonBadge{Count: 123, OverflowCount: 999}
+	f12.TrackID = "fb#12"
+
 	return []fbFixture{
 		{ID: "fb#0", Demo: fbBasic, Props: f0},
 		{ID: "fb#1", Demo: fbType, Props: f1},
@@ -142,6 +156,9 @@ func fbFixtures() []fbFixture {
 		{ID: "fb#7", Demo: fbShape, Props: f7},
 		{ID: "fb#8", Demo: fbCont, Props: f8},
 		{ID: "fb#9", Demo: fbCont, Props: f9},
+		{ID: "fb#10", Demo: fbBadge, Props: f10},
+		{ID: "fb#11", Demo: fbBadge, Props: f11},
+		{ID: "fb#12", Demo: fbBadge, Props: f12},
 	}
 }
 
@@ -167,6 +184,9 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		if hasBadge {
 			out[id+"badge_dot"] = f.Props.Badge.Dot
 			out[id+"badge_count"] = float64(f.Props.Badge.Count)
+			out[id+"badge_color"] = f.Props.Badge.Color
+			out[id+"badge_custom"] = f.Props.Badge.Color != ""
+			out[id+"overflow_count"] = float64(f.Props.Badge.OverflowCount)
 		}
 	}
 	out["fb.click_count"] = float64(fbClickCount)
@@ -209,11 +229,11 @@ func fbPageMeta() doc.Meta {
 			{Title: fbType, Note: "官方 type：default/primary。", Build: func(ctx kit.BuildContext) kit.Widget { return fbRow(fbType) }},
 			{Title: fbShape, Note: "官方 shape：circle/square。", Build: func(ctx kit.BuildContext) kit.Widget { return fbRow(fbShape) }},
 			{Title: fbCont, Note: "官方 content：square + 文字内容。", Build: func(ctx kit.BuildContext) kit.Widget { return fbRow(fbCont) }},
-			{Title: fbBadge, Note: "官方 badge：count/dot 角标。", Build: func(ctx kit.BuildContext) kit.Widget { return fbRow(fbBadge) }},
-			{Title: fbGroup, Note: "官方 group：普通纵向按钮组。", Build: func(ctx kit.BuildContext) kit.Widget { return fbGroupCard(false) }},
-			{Title: fbMenu, Note: "官方 group-menu：click 展开菜单。", Build: func(ctx kit.BuildContext) kit.Widget { return fbGroupCard(true) }},
-			{Title: fbPlace, Note: "官方 placement：top/bottom/left/right。", Build: func(ctx kit.BuildContext) kit.Widget { return fbPlaceCard() }},
-			{Title: fbCtrl, Note: "官方 controlled：受控 open。", Build: func(ctx kit.BuildContext) kit.Widget { return fbCtrlCard() }},
+			{Title: fbBadge, Note: "官方 badge：dot + 两组 count（custom color/overflow/BackTop）。", Build: func(ctx kit.BuildContext) kit.Widget { return fbBadgeCard() }},
+			{Title: fbGroup, Note: "官方 group：circle(3)/square(4) 普通组（含 BackTop）。", Build: func(ctx kit.BuildContext) kit.Widget { return fbGroupCard() }},
+			{Title: fbMenu, Note: "官方 group-menu：click/hover primary 组（closed）。", Build: func(ctx kit.BuildContext) kit.Widget { return fbMenuCard() }},
+			{Title: fbPlace, Note: "官方 placement：四向组（2 子件 + 方向 icon）。", Build: func(ctx kit.BuildContext) kit.Widget { return fbPlaceCard() }},
+			{Title: fbCtrl, Note: "官方 controlled：circle/square 两组 open（3 子件）。", Build: func(ctx kit.BuildContext) kit.Widget { return fbCtrlCard() }},
 			{Title: fbBack, Note: "官方 back-top：回到顶部按钮。", Build: func(ctx kit.BuildContext) kit.Widget { return fbBackCard() }},
 		},
 		API: floatButtonAPITable(),
@@ -231,49 +251,124 @@ func fbRow(demo string) kit.Widget {
 	return kit.RowSpacing(24, items...)
 }
 
-func fbGroupCard(menu bool) kit.Widget {
+func fbChild(icon string, badge *kit.FloatButtonBadge) kit.Widget {
+	p := kit.DefaultFloatButtonProps()
+	p.Icon = icon
+	p.Badge = badge
+	return kit.FloatButton(p)
+}
+
+func fbBackTopChild() kit.Widget {
+	return kit.FloatButtonBackTop(kit.FloatButtonBackTopProps{VisibilityHeight: 0})
+}
+
+func fbNormalGroup(shape kit.FloatButtonShape, id string, children ...kit.Widget) kit.Widget {
 	g := kit.DefaultFloatButtonGroupProps()
-	g.TrackID = "grp#0"
-	if menu {
-		g.Trigger = kit.FloatButtonTriggerClick
-		g.OnOpenChange = func(o bool) { fbOpenCount++ }
+	g.Shape = shape
+	g.TrackID = id
+	g.Children = children
+	return kit.TrackedRect(id, kit.FloatButtonGroup(g))
+}
+
+func fbPropsByID(id string) kit.FloatButtonProps {
+	for _, f := range fbFixtures() {
+		if f.ID == id {
+			return f.Props
+		}
 	}
-	child := kit.DefaultFloatButtonProps()
-	child.TrackID = "grp-child"
-	child.Icon = "QuestionCircleOutlined"
-	child2 := kit.DefaultFloatButtonProps()
-	child2.TrackID = "grp-child2"
-	g.Children = []kit.Widget{kit.FloatButton(child), kit.FloatButton(child2)}
-	return kit.TrackedRect(g.TrackID, kit.FloatButtonGroup(g))
+	return kit.DefaultFloatButtonProps()
+}
+
+// fbBadgeCard mirrors official badge.tsx: dot standalone + two normal groups
+// (count5 custom blue/default; count12/question + count123 overflow999 + BackTop).
+func fbBadgeCard() kit.Widget {
+	dot := kit.TrackedRect("fb#4", kit.FloatButton(fbPropsByID("fb#4")))
+	g1 := fbNormalGroup(kit.FloatButtonShapeCircle, "grp-badge-1",
+		kit.TrackedRect("fb#10", kit.FloatButton(fbPropsByID("fb#10"))),
+		kit.TrackedRect("fb#5", kit.FloatButton(fbPropsByID("fb#5"))),
+	)
+	g2 := fbNormalGroup(kit.FloatButtonShapeCircle, "grp-badge-2",
+		kit.TrackedRect("fb#11", kit.FloatButton(fbPropsByID("fb#11"))),
+		kit.TrackedRect("fb#12", kit.FloatButton(fbPropsByID("fb#12"))),
+		fbBackTopChild(),
+	)
+	return kit.RowSpacing(40, dot, g1, g2)
+}
+
+// fbGroupCard mirrors official group.tsx: circle 3 children + square 4 children (incl BackTop).
+func fbGroupCard() kit.Widget {
+	circle := fbNormalGroup(kit.FloatButtonShapeCircle, "grp-circle",
+		fbChild("QuestionCircleOutlined", nil),
+		fbChild("", nil),
+		fbBackTopChild(),
+	)
+	square := fbNormalGroup(kit.FloatButtonShapeSquare, "grp-square",
+		fbChild("QuestionCircleOutlined", nil),
+		fbChild("", nil),
+		fbChild("SyncOutlined", nil),
+		fbBackTopChild(),
+	)
+	return kit.RowSpacing(40, circle, square)
+}
+
+func fbMenuGroup(trigger kit.FloatButtonGroupTrigger, id string) kit.Widget {
+	g := kit.DefaultFloatButtonGroupProps()
+	g.Trigger = trigger
+	g.Type = kit.FloatButtonTypePrimary
+	g.Icon = "CustomerServiceOutlined"
+	g.TrackID = id
+	g.OnOpenChange = func(bool) { fbOpenCount++ }
+	g.Children = []kit.Widget{fbChild("", nil), fbChild("CommentOutlined", nil)}
+	return kit.TrackedRect(id, kit.FloatButtonGroup(g))
+}
+
+// fbMenuCard mirrors official group-menu.tsx: click + hover primary groups.
+func fbMenuCard() kit.Widget {
+	return kit.RowSpacing(40,
+		fbMenuGroup(kit.FloatButtonTriggerClick, "grp-menu-click"),
+		fbMenuGroup(kit.FloatButtonTriggerHover, "grp-menu-hover"),
+	)
 }
 
 func fbPlaceCard() kit.Widget {
 	var items []kit.Widget
-	for _, pl := range []kit.FloatButtonGroupPlacement{
-		kit.FloatButtonPlaceTop, kit.FloatButtonPlaceBottom, kit.FloatButtonPlaceLeft, kit.FloatButtonPlaceRight,
-	} {
+	specs := []struct {
+		pl   kit.FloatButtonGroupPlacement
+		icon string
+	}{
+		{kit.FloatButtonPlaceTop, "UpOutlined"},
+		{kit.FloatButtonPlaceBottom, "DownOutlined"},
+		{kit.FloatButtonPlaceLeft, "LeftOutlined"},
+		{kit.FloatButtonPlaceRight, "RightOutlined"},
+	}
+	for _, s := range specs {
 		g := kit.DefaultFloatButtonGroupProps()
 		g.Trigger = kit.FloatButtonTriggerClick
-		g.Placement = pl
-		g.TrackID = "grp-place-" + string(pl)
-		child := kit.DefaultFloatButtonProps()
-		child.TrackID = "grp-place-child-" + string(pl)
-		g.Children = []kit.Widget{kit.FloatButton(child)}
+		g.Placement = s.pl
+		g.Icon = s.icon
+		g.TrackID = "grp-place-" + string(s.pl)
+		g.Children = []kit.Widget{fbChild("", nil), fbChild("CommentOutlined", nil)}
 		items = append(items, kit.TrackedRect(g.TrackID, kit.FloatButtonGroup(g)))
 	}
 	return kit.RowSpacing(24, items...)
 }
 
 func fbCtrlCard() kit.Widget {
-	g := kit.DefaultFloatButtonGroupProps()
-	g.Trigger = kit.FloatButtonTriggerClick
-	g.Open = true
-	g.OpenSet = true
-	g.TrackID = "grp-ctrl"
-	child := kit.DefaultFloatButtonProps()
-	child.TrackID = "grp-ctrl-child"
-	g.Children = []kit.Widget{kit.FloatButton(child)}
-	return kit.TrackedRect("grp-ctrl", kit.FloatButtonGroup(g))
+	group := func(shape kit.FloatButtonShape, id string) kit.Widget {
+		g := kit.DefaultFloatButtonGroupProps()
+		g.Trigger = kit.FloatButtonTriggerClick
+		g.Open = true
+		g.OpenSet = true
+		g.Shape = shape
+		g.Icon = "CustomerServiceOutlined"
+		g.TrackID = id
+		g.Children = []kit.Widget{fbChild("", nil), fbChild("", nil), fbChild("CommentOutlined", nil)}
+		return kit.TrackedRect(id, kit.FloatButtonGroup(g))
+	}
+	return kit.RowSpacing(40,
+		group(kit.FloatButtonShapeCircle, "grp-ctrl-circle"),
+		group(kit.FloatButtonShapeSquare, "grp-ctrl-square"),
+	)
 }
 
 func fbBackCard() kit.Widget {

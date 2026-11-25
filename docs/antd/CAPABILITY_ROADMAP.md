@@ -17,6 +17,8 @@
 | 官方对账工具 domtruth / typegen / seqgen | 全库「与官方一致」的自动化对账 | ⬜ 未建（`scripts/spectools` 无此子命令，grep 空） | 工具落地并接入每轮/大改基线 |
 | Typography 富子节点/容器（Paragraph children：strong/code/link 内联混排 + ul/blockquote/pre + Typography wrapper） | Typography（basic/table demo）；未来富文本组件 | ⬜ 未建（官方读数 5 个容器包装元素无对应；窗内独立 chip/link/段落近似，内容文本可比面 0 unmatched） | 官方 basic/table demo 嵌套结构 1:1（内联 span 测量/布局 + 块子节点）；解除后 Typography 回补 🟩 |
 | boxShadow 多层 elevation（FloatButton / 浮层卡片） | FloatButton 等 elevation 面 | ⬜ 未建（官方 3 层 boxShadow，当前组件未画） | 3 层 shadow 数值 1:1 + 受影响组件重认证 |
+| FloatButton.Group 菜单/受控 open 绝对浮层 + hover 触发 | FloatButton.Group（menu/controlled） | ⬜ 未建（当前 open 列表 in-flow 展开布局；官方 absolute overlay；hover trigger 无指针进入展开） | group open 不撑布局 + hover 展开 + 受控一致 |
+| FloatButton.BackTop 可见性/滚动宿主 | FloatButton.BackTop | 🟡 部分（visibilityHeight/ScrollToTop 消费；target 宿主链路缺） | scroll<visibility 隐藏 + target 回顶 |
 | 挂账池：wave 动效 / href / RTL / 异步校验 / 拖拽交互 | 多组件功能差异（分散 DIFF） | 🟡 未清（见「当前态」行挂账池） | 逐条 DIFF 清 + 受影响组件重认证 |
 | Select 搜索输入（ShowSearch 真键入/过滤/方向键/IME） | Select（search 卡）、组合窗 | ⬜ 未建（`in.search` 无写入点；窗内 search 卡为静态触发框，DIFF-007 已如实声明） | 键入过滤真生效 + 方向键导航 + 空态联动（0 红/0 unmatched） |
 | 静态方法宿主 message / modal / notification（G1/G2） | App、ConfigProvider.holderRender | ⬜ 依赖 G1/G2 未建 | 依赖就绪后回补 + 组合窗 |
