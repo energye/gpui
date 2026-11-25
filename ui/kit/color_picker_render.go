@@ -33,6 +33,9 @@ type ColorPickerInstance struct {
 	panel   *rendering.RenderBox
 	canvas  *rendering.AbsoluteBox
 	outer   rendering.RenderObject
+	// onChanged rebuilds the owning widget state after open toggle so the
+	// declarative host re-renders the new panel size.
+	onChanged func()
 }
 
 // BuildColorPicker constructs one ColorPicker render subtree.
@@ -118,6 +121,7 @@ func (in *ColorPickerInstance) onTapAt(x, y float64) {
 			in.props.OnOpenChange(in.open)
 		}
 		in.refresh()
+		in.notifyChanged()
 		return
 	}
 	// 饱和度-亮度方块：x→saturation, y→brightness。
@@ -237,6 +241,12 @@ func (in *ColorPickerInstance) repaint() {
 	}
 	if in.panel != nil {
 		in.panel.MarkNeedsPaint()
+	}
+}
+
+func (in *ColorPickerInstance) notifyChanged() {
+	if in.onChanged != nil {
+		in.onChanged()
 	}
 }
 

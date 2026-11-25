@@ -1749,3 +1749,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API format/value/steps/use12Hours/showNow/... ✓；视觉 trigger + 三列面板 ✓（overlay 位置 DIFF）；交互 开合/选列真渲染 ✓；动态 无动画。
 - **未做（如实标注）**：RangePicker/disabledTime/changeOnScroll/coloredPopup/hideColumn/intervalOptions/needConfirm/addon/placement/overlay flip(F4)/locale。
 - **提交**：[组件] 待提交
+
+### ColorPicker 运行期开合重建 + 官方读数（2026-11-25）
+
+- **轮次类型**：缺口补齐/缺陷修复（运行期开合重建）+ 官方读数。影响面=ColorPicker 组件（render/state）+ 示例；组件局部。
+- **根因与修复层**：现象=运行期点击触发框后颜色面板不出现；根因=`colorPickerState.Build` SizedBox 固定 Build 时尺寸、toggle 后只 refresh 不通知，新 canvas（含 panel）不被挂载——与 DatePicker/TimePicker 同类。修复落组件层：`onChanged` + toggle 后 notifyChanged；state.Build 接 `onChanged=SetState`。饱和度方块取色改变的是 value（面板尺寸不变），repaint 即可。
+- **spec**：B-cp1 展开用例加 `geometry cp#0 h∈[200,500]`，证明面板真挂载（补强假绿）。
+- **门禁**：四主题 headless/audit failed=0（含 B-cp1 几何）；fp 重基线四主题 Δ=0；api-audit red=0；coverage PASS；go build ./examples + kit 单测。
+- **官方读数**：styletruth --component color-picker --demos base,format,size,disabled,disabled-alpha,allowClear,presets,controlled → official_dom_default.json（trigger 32×32/小 24×24 对上）。
+- **坑与教训**：同族开合重建通病；is_open 事实须配几何断言证面板挂载。
+- **冗余复盘**：复用 G5 ColorModelColor/ColorPickerResolved/Input 几何；onChanged→SetState 同族同构；未进引擎层。
+- **方案取舍**：更优解=组件内 AbsoluteBox+onChanged 重建；取色器/渐变/Color 方法/placement/overlay/locale 依赖 F4/P1，不伪做。
+- **完美形态四象限**：API value/format/showText/presets/disabled/disabledAlpha/size/variant/status/allowClear/open ✓；视觉 trigger 色块 + 面板（方块/滑块/预设）✓（overlay 位置 DIFF）；交互 开合/取色真渲染 ✓；动态 无动画。
+- **未做（如实标注）**：取色器吸管/渐变 Color 类型/Color 方法/pure-panel/panel-render/text-render/trigger-event/onChangeComplete/placement/overlay flip(F4)/locale。
+- **提交**：[组件] 待提交

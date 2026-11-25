@@ -50,6 +50,8 @@
 
 **TimePicker 运行期交互（2026-11-25）**：开合 onChanged→SetState 重建已修复并真窗四主题验证（B-tp1 加几何证明面板挂载）；官方读数 8 demo 生成（trigger 32/40 对上）。余 RangePicker/disabledTime/changeOnScroll/coloredPopup/placement/overlay flip(F4)/locale 待回填。
 
+**ColorPicker 运行期交互（2026-11-25）**：开合 onChanged→SetState 重建已修复并真窗四主题验证（B-cp1 加几何证明面板挂载）；官方读数 8 demo 生成（trigger 32×32/小 24×24 对上）。余 取色器吸管/渐变 Color/Color 方法/pure-panel/panel-render/placement/overlay flip(F4)/locale 待回填。
+
 ### P1 ③ 官方对账工具（domtruth/typegen/seqgen + 每轮 officialcheck）
 - 现状：`ingest/specgen/validate/coverage/styletruth/browserbase` 已有；domtruth/typegen/seqgen 未建。
 - 步骤：① domtruth：官方 `__snapshots__`→结构断言；② typegen：`.d.ts`→Props 核对；③ seqgen：官方 tests→when[]；④ 新门 `officialcheck`：styletruth(computed/token)+browserbase(rect)+domtruth(struct) 与我方 Resolve/TrackedRects/节点树逐条 diff。
