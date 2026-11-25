@@ -1001,6 +1001,35 @@
                 "expect": true
               }
             ]
+          },
+          {
+            "name": "TS-b2 点击开合真渲染",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "ts#4"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "ts#4",
+                  "frac": [0.5, 0.5]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ts#4.is_open",
+                "expect": true
+              },
+              {
+                "kind": "geometry",
+                "anchor": "ts#4",
+                "h_min": 40,
+                "h_max": 140
+              }
+            ]
           }
         ]
       },

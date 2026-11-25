@@ -42,6 +42,8 @@ const (
 	tsExpand  = "默认展开"
 )
 
+var tsLive4Open bool
+
 type tsFixture struct {
 	ID    string
 	Demo  string
@@ -94,11 +96,19 @@ func tsFixtures() []tsFixture {
 	f3.Open = true
 	f3.OpenSet = true
 
+	// 可交互实例（初始关闭、非受控）：点击开合，验证 onChanged 重建真渲染。
+	f4 := def
+	f4.TrackID = "ts#4"
+	f4.TreeData = tsTreeData()
+	f4.Placeholder = "Please select"
+	f4.OnOpenChange = func(o bool) { tsLive4Open = o }
+
 	return []tsFixture{
 		{ID: "ts#0", Demo: tsBasic, Props: f0},
 		{ID: "ts#1", Demo: tsCheck, Props: f1},
 		{ID: "ts#2", Demo: tsMultiple, Props: f2},
 		{ID: "ts#3", Demo: tsExpand, Props: f3},
+		{ID: "ts#4", Demo: tsBasic, Props: f4},
 	}
 }
 
@@ -114,6 +124,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"value_len"] = len(inst.Value())
 		out[id+"expanded"] = len(inst.ExpandedKeys())
 	}
+	out["ts#4.is_open"] = tsLive4Open
 	return out
 }
 

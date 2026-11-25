@@ -1706,3 +1706,18 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API options/value/changeOnSelect/expandTrigger/... ✓；视觉 trigger 184×32 + 列高亮/分隔线 ✓（overlay 位置 DIFF）；交互 点击开合/展开列真渲染 ✓；动态 无动画。
 - **未做（如实标注）**：multiple(多选)/search(搜索)/lazy 异步/placement/overlay flip(F4)/custom-render·dropdown·trigger/style-class/fields-name/component-token。
 - **提交**：[组件] 待提交
+
+### TreeSelect 运行期开合/展开/勾选/选中重建 + 官方读数（2026-11-25）
+
+- **轮次类型**：缺口补齐/缺陷修复（运行期交互重建）+ 官方读数。影响面=TreeSelect 组件（render/state）+ 示例；组件局部，不触基座/引擎。
+- **根因与修复层**：现象=运行期点击触发器/展开 switcher/勾选/单选后画面不刷新（新行树/弹层尺寸挂不上）；根因=`TreeSelectInstance` 交互后只 `repaint()`（勾选除外）不重建，且 `treeSelectState.Build` 直接把 `outer` 交 render tree、无 onChanged→SetState，refresh 生成的新 canvas/rows 不被元素树引用挂载——与 Cascader 同类。修复落组件层：`onChanged` 字段 + toggle/selectNode/toggleCheck/展开/clear 后 `notifyChanged()`；state.Build 接 `onChanged=SetState`。
+- **实现**：勾选/多选原 repaint 改为 refresh+notify（结构不变但统一重建，标脏可靠）；单选关闭/开合/展开加 notify。
+- **spec**：新增 ts#4（非受控、初始关闭）；TS-b2 真窗点击→is_open true + geometry h∈[40,140]（弹层挂载证据）；cases 11→12；fixtures 4→5。
+- **门禁**：四主题 headless/audit failed=0（含 TS-b2 点击开合）；fp 重基线四主题 Δ=0；api-audit red=0；coverage PASS(sections=6/cases=12/apiRows=71)；go build ./examples + kit 单测。
+- **官方读数**：styletruth --component tree-select --demos basic,checkable,multiple,treeData,treeLine,status,variant,suffix,maxCount → official_dom_default.json（trigger 高度 32 / 线性 300×32 对上）。
+- **坑与教训**：同 Cascader——renderObjectWidget 持旧 outer，实例 refresh 新对象必须 SetState 重建才挂载；纯 paint（repaint）只对「结构不变仅像素变」有效，开合/展开改变尺寸与行数必须 rebuild。
+- **冗余复盘**：复用 Tree 展平/勾选算法（tree_algo）与 TreeSelectResolved/Input 几何；onChanged→SetState 与 Select/Cascader 同构；未进引擎层。
+- **方案取舍**：更优解=组件内 AbsoluteBox + onChanged 重建（对齐既有下拉件）；search/lazy 异步/placement/overlay/custom 依赖 F4/P1，不伪造。
+- **完美形态四象限**：API options/value/multiple/checkable/... ✓；视觉 trigger 184×32 + 树缩进/勾选 ✓（overlay 位置 DIFF）；交互 开合/展开/勾选真渲染 ✓；动态 无动画。
+- **未做（如实标注）**：showSearch 搜索/lazy 异步/placement/overlay flip(F4)/custom-render·trigger/style-class/fields-name/component-token/treeLine 线样式深度。
+- **提交**：[组件] 待提交

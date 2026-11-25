@@ -942,3 +942,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（cascader_render/state） | 内部 `onChanged`→SetState 重建（非公开 API）：toggle/commit/clear/展开列后通知宿主，修「运行期点击开合/展开/选中不刷新（旧 code 只 repaint 不重建，新列树/弹层尺寸挂不上）」根因 | 公开 API 面不变；运行期交互真渲染 |
 | kit 示例 | `examples/kit/cascader` | 新增非受控关闭实例 ca#4（基本卡）+ 真窗点击开合用例 CA-b2（is_open + 几何 184×104 证明弹层挂载）；official_dom_default.json（8 demo） | trigger 184×32/尺寸 24/32/40 官方对上 |
+
+## 2026-11-25 修订（TreeSelect 运行期开合/展开/勾选/选中重建 + 官方读数）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（tree_select_render/state） | 内部 `onChanged`→SetState 重建（非公开 API）：toggle/selectNode/toggleCheck/switcher 展开/clear 后 notifyChanged，修「运行期开合/展开列/勾选/单选关闭不刷新（旧只 repaint，新行树/canvas 不挂载）」根因 | 公开 API 面不变；运行期交互真渲染 |
+| kit 示例 | `examples/kit/tree-select` | 新增非受控关闭实例 ts#4（基本卡）+ 真窗点击开合用例 TS-b2（is_open + 几何证明弹层挂载）；fixtures 4→5，cases 11→12；official_dom_default.json（9 demo） | trigger 高度 32 官方对上 |

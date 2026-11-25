@@ -35,6 +35,10 @@ type TreeSelectInstance struct {
 	canvas  *rendering.AbsoluteBox
 	outer   rendering.RenderObject
 	rows    []tsRow
+	// onChanged rebuilds the owning widget state after runtime interaction
+	// (open/expand/select/clear) so the declarative host re-renders the new
+	// row tree and popup size.
+	onChanged func()
 }
 
 type tsRow struct {
@@ -178,6 +182,7 @@ func (in *TreeSelectInstance) onTapAt(x, y float64) {
 			in.expanded = append(in.expanded, row.node.Value)
 		}
 		in.refresh()
+		in.notifyChanged()
 		return
 	}
 	// checkable 勾选。
@@ -211,7 +216,8 @@ func (in *TreeSelectInstance) toggleCheck(key string) {
 	if in.props.OnChange != nil {
 		in.props.OnChange(append([]string(nil), in.checked...))
 	}
-	in.repaint()
+	in.refresh()
+	in.notifyChanged()
 }
 
 func (in *TreeSelectInstance) selectNode(n TreeSelectNode) {
@@ -227,7 +233,8 @@ func (in *TreeSelectInstance) selectNode(n TreeSelectNode) {
 		if in.props.OnChange != nil {
 			in.props.OnChange(append([]string(nil), in.live...))
 		}
-		in.repaint()
+		in.refresh()
+		in.notifyChanged()
 		return
 	}
 	if !in.props.ValueSet {
@@ -241,6 +248,7 @@ func (in *TreeSelectInstance) selectNode(n TreeSelectNode) {
 		in.props.OnOpenChange(false)
 	}
 	in.refresh()
+	in.notifyChanged()
 }
 
 func (in *TreeSelectInstance) toggle() {
@@ -255,6 +263,7 @@ func (in *TreeSelectInstance) toggle() {
 		in.props.OnOpenChange(in.open)
 	}
 	in.refresh()
+	in.notifyChanged()
 }
 
 func (in *TreeSelectInstance) clear() {
@@ -266,6 +275,7 @@ func (in *TreeSelectInstance) clear() {
 		in.props.OnChange(nil)
 	}
 	in.refresh()
+	in.notifyChanged()
 }
 
 // labelFor returns the title for a value.
@@ -478,6 +488,12 @@ func (in *TreeSelectInstance) repaint() {
 	}
 	if in.list != nil {
 		in.list.MarkNeedsPaint()
+	}
+}
+
+func (in *TreeSelectInstance) notifyChanged() {
+	if in.onChanged != nil {
+		in.onChanged()
 	}
 }
 

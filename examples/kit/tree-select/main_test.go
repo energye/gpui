@@ -11,8 +11,8 @@ import (
 
 func TestTreeSelectFixtures_DriftGuard(t *testing.T) {
 	fx := tsFixtures()
-	if len(fx) != 4 {
-		t.Fatalf("fixtures = %d want 4", len(fx))
+	if len(fx) != 5 {
+		t.Fatalf("fixtures = %d want 5", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "ts#"+itoa(i) {
