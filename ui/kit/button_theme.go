@@ -41,7 +41,8 @@ type ResolvedButton struct {
 func ResolveButton(seed theme.Tokens, p ButtonProps) ResolvedButton {
 	height, fontSize, padH := seed.ControlHeight, seed.FontSize,
 		seed.PaddingContentHorizontal-seed.LineWidth
-	radius := seed.RadiusLG
+	// 官方 button borderRadius：medium=borderRadius(6)、large=borderRadiusLG(8)、small=borderRadiusSM(4)。
+	radius := seed.Radius
 	switch p.Size {
 	case ButtonSizeSmall:
 		height, fontSize = seed.ControlHeightSM, seed.FontSize

@@ -1257,4 +1257,18 @@
 - **完美形态四象限**：本批为配置能力验证——API（无新增公开 API）/视觉（size 几何档、variant 色占比真窗断言）/交互（disabled 真窗零变化）/动态（无）。
 - **未做（如实标注）**：locale 余项（Pagination showTotal/Select 空态）、popup*/renderEmpty；Button 自身外观/功能/完整性 1:1（radius 等，见 COMPONENT_1TO1_VERIFY）另轮。
 - **门禁（全绿）**：`config-provider` 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0、`api-audit` red=0、`coverage` PASS；`button` 四主题 V9 全绿。
+- **提交**：[组件] 9fab4c1d。
+
+### 缺口补齐轮：Button 1:1 第 1 修：默认圆角 8→6px（2026-11-25）
+
+- **实现**：Button 默认/medium 圆角由 8px 修正为官方 6px——`ui/kit/button_theme.go` 默认档 `radius := seed.RadiusLG` → `seed.Radius`；large 保持 `RadiusLG`(8)、small 保持 `RadiusSM`(4)。来源：按 [COMPONENT_1TO1_VERIFY](COMPONENT_1TO1_VERIFY.md) 对官方 computed 对账（官方 `borderTopLeftRadius=6px` vs 我方 8px）。
+- **spec**：不改用例/API（改的是绘制几何）。
+- **性能**：无影响（仅半径常量）。
+- **坑与教训**：此类视觉缺陷 `-fp` 自比**永久绿**（8px 已固化进旧基线），只有拿官方 computed 才能发现——印证 COMPONENT_1TO1_VERIFY 的必要性。Button 被 6 窗复用（button/config-provider/form/masonry/table/transfer；其中 table 的按钮用 small 档不受影响），改后 6 窗 fp 全部重基线。
+- **冗余复盘**：复用既有 `ResolveButton`；无重复副本/多入口。
+- **根因与修复层**：根因＝`ResolveButton` 默认档误用 `RadiusLG`；修在 **ui/kit/button_theme.go（组件解析层）**，非示例/补丁。
+- **方案取舍**：本批只修已证 radius 缺陷；hover/active 对账、缺失 demo、10 项 API diff 另轮逐步做（每轮 V9 + 提交），不一次性大改。
+- **完美形态四象限**：视觉（圆角对齐官方，6 窗 fp Δ=0）/API/交互/动态 本批未动。
+- **未做（如实标注）**：Button hover/active 静态对账；缺失 demo（block/icon/icon-placement/color-variant/multiple/chinese-space 等）；10 项 API diff——见 COMPONENT_1TO1_VERIFY §4。
+- **门禁（全绿）**：`button` 四主题 V9（-spec-auto/--audit failed=0、-fp Δ=0、api-audit red=0、coverage PASS）；config-provider/form/masonry/table/transfer 四主题 fp 重基线后 `-fp check` Δ=0、`-spec-auto` 全绿。
 - **提交**：[组件] 待提交。

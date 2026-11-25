@@ -37,7 +37,7 @@ go run ./scripts/spectools ingest --component button
 ## 4. Button 样板实测结果（2026-11-25，default 主题）
 - **API**：official 25 行 → **implemented 15 / diff 10 / absent 0**。diff 清单：`href,danger,htmlType,classNames,prefixCls,componentToken,wave,loadingIcon,shape,target`（各挂 DIFF-002/005/006/007）。→ 完整性未达 1:1（10 项未做）。
 - **视觉**：height(32/40/24)、paddingInline(15/15/7)、fontSize(14/16)、fontWeight400、primary #1677ff、danger #ff4d4f、disabled bg rgba(0,0,0,.04)/text rgba(0,0,0,.25)、default bg #fff、link/ghost 色 ——**均与官方 computed 一致**。
-  - **缺陷（已定位）**：**默认/medium 圆角 = 8px，官方为 6px**（`ui/kit/button_theme.go:44` 用 `seed.RadiusLG`，应为 `seed.Radius`；large=8/small=4 正确）。→ 这就是"外观不好"之一：默认按钮偏圆。根因：`-fp` 自比把 8px 固化进基线，永远查不出。
+  - **缺陷（已修 2026-11-25）**：默认/medium 圆角曾=8px、官方=6px（`ui/kit/button_theme.go` 由 `seed.RadiusLG` 改为 `seed.Radius`；large=8 / small=4 不变）。已重基线 6 个复用窗 fp（button/config-provider/form/masonry/table/transfer）+ button V9 四主题全绿。根因：`-fp` 自比把 8px 固化进基线、永久查不出——正是必须对官方 computed 对账的原因。
   - 未静态对账：hover/active 态色（computed 不取 :hover；需交互注入或源码核对）。
 - **demo 清单**：官方 **23** 个 demo；入窗 7 个功能分区（语法糖/危险/幽灵/禁用/加载/尺寸/预设色）。缺失（该做没做，部分挂 DIFF）：`block、icon、icon-placement、color-variant、multiple、chinese-space、chinese-chars-loading、custom-disabled-bg、legacy-group` 等；`wave/component-token/linear-gradient/style-class/debug-*` 属 DIFF/不适用。
 - **交互自动化**：各状态分区**多为 1 例**（语法糖 8 例），深度浅；hover/active/键盘/focus 基本无真窗用例。→ 功能自动化不足。
