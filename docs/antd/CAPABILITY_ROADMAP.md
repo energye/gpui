@@ -54,6 +54,21 @@
 
 **Upload 运行期交互（2026-11-25）**：加/移除文件 onChanged→SetState 重建已修复并真窗四主题验证（UP-r1 移除文件后 rect 96→64 证列表缩减真挂载）；官方读数 9 demo 生成。余 原生文件对话框宿主接入/预览图(禁图)/拖拽排序裁剪/locale 待回填。
 
+### P0 ★ F4 数据录入弹层 overlay-portal 能力（弹层 flip/placement/视口自适应）
+
+> 2026-11-25 调研结论：**基础已备、缺采用**——不是从零造 F4。
+
+- **现状（已具备）**：`ui/overlay` 有完整 placement/flip（`Placement`/`Resolve`+`FlipPlacement`，`ResolveOptions{Flip,Shift,ViewportW/H,Gap}` 默认开 flip+shift）+ `Entry`（携带 Child RenderObject、X/Y/W/H 命中）+ `State`（`Insert/Remove`、`HitTestStack` overlay-first、`Paint` 由 embedder 在 `walkPresentTree` 里 `ov.Paint(pc)` 绘制出流）+ `FocusLock`；`behavior.OverlayTrigger` 封装 open/outside/Esc。Modal/Drawer/Message/Notification/Tooltip/Popover/Dropdown/Menu 已用此面。
+- **缺口**：**数据录入弹层（Select/AutoComplete/Mentions/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker）仍在组件内 in-flow AbsoluteBox（弹层恒贴触发框下方、撑高组件、被父裁剪、无 flip/placement）**——它们没采用 overlay band。
+- **标准做法（对齐 Flutter OverlayEntry / antd rc-trigger）**：
+  1. open 时把弹层 RenderObject 作为 `overlay.Entry.Child` 插入 `overlay.State`，位置 = `overlay.Resolve(triggerWindowRect, ow, oh, Placement, ResolveOptions{ViewportW/H, Gap, Flip:true, Shift:true})`；视口尺寸由 Window 查询。
+  2. 触发器 window-space rect 取 `TrackedRect`；`Size()` 只算 trigger（弹层出流不撑高组件）。
+  3. hit-test/outside/Esc 走 `overlay.HitTestStack` + `OverlayTrigger.HandleOutside/HandleKey`；关闭/重建 Remove entry、内容变 NeedsPaint。
+- **必改的测试基建（关键约束）**：audit `specprobe` 目前只读主 root 的 `kit.TrackedRects(root)`（`uitest/run.go:126/220/301/387`）——出流弹层元素不在主 root，**必须让 audit 同时扫描 `overlay.State` entries 的子树**（新增 overlay-band rect 收集通道），否则所有弹层元素断言看不到=全假红。这是 infra 级改动。
+- **影响面/门禁**：触基座（overlay 使用面）+ 8 个组件 + uitest → **全示例 build + 全窗回归（仅隔离环境）+ 受影响组件 V9 重认证（含已绿 Tooltip/Popover/Dropdown/Menu/Modal/Drawer/Message 共用面）+ fp 全量重基线**。
+- **风险**：出流裁剪/命中/滚动跟随（弹层需随触发框滚动重定位）/多弹层 z 序/审计改造，跨面大。**须独立能力轮 + 分组件迁移（先 1 个代表件 Select）+ 每步回归**，禁止在一个尾巴批次里一把梭。
+- **验收**：每组件弹层 flip 真窗断言（底部空间不足→翻到触发上方，相对 Y<0）+ 视口内不裁剪 + outside/Esc 关 + 官方 placement/flip demo 读数对账。
+
 ### P1 ③ 官方对账工具（domtruth/typegen/seqgen + 每轮 officialcheck）
 - 现状：`ingest/specgen/validate/coverage/styletruth/browserbase` 已有；domtruth/typegen/seqgen 未建。
 - 步骤：① domtruth：官方 `__snapshots__`→结构断言；② typegen：`.d.ts`→Props 核对；③ seqgen：官方 tests→when[]；④ 新门 `officialcheck`：styletruth(computed/token)+browserbase(rect)+domtruth(struct) 与我方 Resolve/TrackedRects/节点树逐条 diff。
