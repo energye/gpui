@@ -10,7 +10,7 @@
 
 // Input 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
 // Form.Item(DIFF-001)/addon(DIFF-002)/bordered(DIFF-003)/clear 图标命中(DIFF-004)/
-// classNames(C11 DIFF-005)/web 专属(DIFF-006)/OTP formatter(DIFF-007) 挂账。
+// classNames(C11 DIFF-005)/web 专属(DIFF-006) 挂账；OTP formatter 已接。
 //
 //	go run ./examples/kit/input [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/energye/gpui/examples/internal/doc"
@@ -209,6 +210,12 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out["ta.max_length"] = 6.0
 	out["se.allow_clear"] = true
 	out["sl.loading"] = true
+	out["ac#0.count_max"] = 10.0
+	out["ac#0.show_count"] = true
+	out["ac#1.show_count"] = true
+	out["ac#2.count_max"] = 6.0
+	out["focus#0.value"] = "Ant Design love you!"
+	out["otp#6.formatter"] = true
 	out["at#0.autosize"] = true
 	out["at#1.min_rows"] = 2
 	out["at#1.max_rows"] = 6
@@ -267,6 +274,8 @@ func inPageMeta() doc.Meta {
 			{Title: "适应文本高度的文本域", Note: "官方 autosize-textarea：autoSize / min-max rows。", Build: func(ctx kit.BuildContext) kit.Widget { return inAutosizeCard() }},
 			{Title: inSearch, Note: "官方 search-input：搜索框（basic/allowClear）。", Build: func(ctx kit.BuildContext) kit.Widget { return inSearchCard() }},
 			{Title: "搜索框 loading", Note: "官方 search-input-loading：loading 图标（spinner 动效挂账）。", Build: func(ctx kit.BuildContext) kit.Widget { return inSearchLoadingCard() }},
+			{Title: "定制计数能力", Note: "官方 advance-count：count show/max。", Build: func(ctx kit.BuildContext) kit.Widget { return inAdvanceCountCard() }},
+			{Title: "聚焦", Note: "官方 focus：输入框聚焦态。", Build: func(ctx kit.BuildContext) kit.Widget { return inFocusCard() }},
 			{Title: inPassword, Note: "官方 password-input：密码框。", Build: func(ctx kit.BuildContext) kit.Widget { return inPasswordCard() }},
 			{Title: inOTP, Note: "官方 otp：一次性密码框。", Build: func(ctx kit.BuildContext) kit.Widget { return inOTPCard() }},
 		},
@@ -366,6 +375,39 @@ func inSearchLoadingCard() kit.Widget {
 	return kit.TrackedRect("sl#0", kit.InputSearch(sp))
 }
 
+func inAdvanceCountCard() kit.Widget {
+	base := kit.DefaultInputProps()
+	base.Width = 320
+	p0 := base
+	p0.TrackID = "ac#0"
+	p0.Count = &kit.InputCountConfig{Max: 10, ShowCount: true}
+	p0.Value = "Hello, antd!"
+	p0.ValueSet = true
+	p1 := base
+	p1.TrackID = "ac#1"
+	p1.Count = &kit.InputCountConfig{ShowCount: true}
+	p1.Value = "🔥🔥🔥"
+	p1.ValueSet = true
+	p2 := base
+	p2.TrackID = "ac#2"
+	p2.Count = &kit.InputCountConfig{Max: 6, ShowCount: true}
+	p2.Value = "🔥 antd"
+	p2.ValueSet = true
+	return kit.ColumnSpacing(12,
+		kit.TrackedRect("ac#0", kit.Input(p0)),
+		kit.TrackedRect("ac#1", kit.Input(p1)),
+		kit.TrackedRect("ac#2", kit.Input(p2)),
+	)
+}
+
+func inFocusCard() kit.Widget {
+	p := kit.DefaultInputProps()
+	p.TrackID = "focus#0"
+	p.DefaultValue = "Ant Design love you!"
+	p.Width = 400
+	return kit.TrackedRect("focus#0", kit.Input(p))
+}
+
 func inPasswordCard() kit.Widget {
 	base := kit.DefaultInputProps()
 	base.Placeholder = "input password"
@@ -398,6 +440,9 @@ func inOTPCard() kit.Widget {
 	p4.Separator = "/"
 	p5 := otp("otp#5")
 	p5.Disabled = true
+	p6 := otp("otp#6")
+	p6.DefaultValue = "abcd"
+	p6.Formatter = strings.ToUpper
 	return kit.ColumnSpacing(12,
 		kit.TrackedRect("otp#0", kit.InputOTP(otp("otp#0"))),
 		kit.TrackedRect("otp#1", kit.InputOTP(p1)),
@@ -405,6 +450,7 @@ func inOTPCard() kit.Widget {
 		kit.TrackedRect("otp#3", kit.InputOTP(p3)),
 		kit.TrackedRect("otp#4", kit.InputOTP(p4)),
 		kit.TrackedRect("otp#5", kit.InputOTP(p5)),
+		kit.TrackedRect("otp#6", kit.InputOTP(p6)),
 	)
 }
 

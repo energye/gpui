@@ -1431,6 +1431,17 @@
 - **门禁（全绿）**：input `-spec-auto` 四主题 failed=0、`--audit` 四主题 failed=0、`-fp` 四主题重基线 Δ=0、validate/coverage/api-audit PASS、窗单测绿。
 - **提交**：[组件] 待提交。
 
+### 状态推进：Input → ⛔（能力前置登记）（2026-11-25）
+
+- **本步完成**：OTP `Formatter`（初始/键入/满格 onChange，otpFormat 单入口；DIFF-007 收窄为函数分隔符/裁剪 C11）；定制计数能力卡（count show/max）；聚焦卡；官方读数 13 cards/411 elements（advance-count 因 runes2 外部依赖不入读数）。
+- **剩余能力前置**：Search enterButton 附加按钮/compact 边框/loading spinner（当前仅宽度占位、suffix 图标）、跨组件 compact/tooltip demos、advance-count runes2 strategy、addon/align（debug/deprecated）。按计划 Input 转 ⛔，队列推进 InputNumber，能力轮解除后回填。
+- **冗余复盘**：formatter 单入口 otpFormat；count/focus 复用现有 Input；无新增副本。
+- **根因与修复层**：formatter 属组件层（已修）；Search 附加按钮/compact 属共享能力层（登记）。
+- **方案取舍**：Search 附加按钮不半画（需 compact 边框/按钮复用），留能力轮。
+- **完美形态四象限**：API formatter 已落；视觉静态齐；交互 Search 按钮/焦点；动态 spinner 挂账。
+- **门禁**：roundgate+dockey 绿；input 四主题 spec-auto/audit + fp Δ=0 + api-audit/coverage PASS。
+- **提交**：[组件] 待提交。
+
 ## 8. 文档收敛迁移归档（2026-11-25）
 
 > 依据 README §6「历史只进 HISTORY」：组件文档/状态行里的非产品内容与超长轮次备注原样迁入本节，源文件只留指针。阈值：PROGRESS 备注超过 600 字的行迁入；短备注保留在原行。

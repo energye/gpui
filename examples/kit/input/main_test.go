@@ -46,8 +46,8 @@ func TestInputFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 14 {
-		t.Fatalf("spec sections = %d want 14", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 16 {
+		t.Fatalf("spec sections = %d want 16", len(spec.Case.Structure.Sections))
 	}
 	if spec.Case.Structure.APIRows != 53 {
 		t.Fatalf("apiRows = %d want 53", spec.Case.Structure.APIRows)

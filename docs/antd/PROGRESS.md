@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。范围/顺序单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §7.1 roster；期次节奏 = §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-25 官方读数口径重算）：**21 🟩 / 46 🟨待复核 / 1 🟡进行中 / 3 ⬜未开 / 3 ⛔阻塞**（74 行交付项 = 71 官方组件 + Util/Theme/Locale 基座；官方别名 back-top/qrcode 已声明、不计行）。🟩 = 20 家官方读数 0 红 + Util（无 UI 单测）；🟨 = 自洽绿但未留官方读数证据；🟡 = Input（官方读数完成，窗实例/API 缺口修复中）；⛔ = BorderBeam（引擎 P2）、Typography（富子节点/容器）、FloatButton（group overlay/shadow/tooltip/motion）；⬜ = App（窗目录为空=未建）/Theme/Locale。下一项 = 继续 Input（窗实例/API 缺口修复）；之后按 roster 顺序清 🟨/⬜；Typography/FloatButton/BorderBeam 能力解除后回填；⛔ 解除后回填 BorderBeam。挂账池余量 = wave 动效/href/RTL/异步校验/拖拽交互。
+> 当前态（2026-11-25 官方读数口径重算）：**21 🟩 / 46 🟨待复核 / 3 ⬜未开 / 4 ⛔阻塞**（74 行交付项 = 71 官方组件 + Util/Theme/Locale 基座；官方别名 back-top/qrcode 已声明、不计行）。🟩 = 20 家官方读数 0 红 + Util（无 UI 单测）；🟨 = 自洽绿但未留官方读数证据；⛔ = BorderBeam（引擎 P2）、Typography（富子节点/容器）、FloatButton（group overlay/shadow/tooltip/motion）；⬜ = App（窗目录为空=未建）/Theme/Locale。下一项 = 按 roster 顺序清 🟨/⬜（InputNumber 起）；Typography/FloatButton/Input/BorderBeam 能力解除后回填；⛔ 解除后回填 BorderBeam。挂账池余量 = wave 动效/href/RTL/异步校验/拖拽交互。
 
 
 > **地位/管什么**：见 README 真源层级表；本文件**非组件产品真值**（产品真值→docs/antd/<comp>.md）。
@@ -65,7 +65,7 @@
 | F2 | Slider | `slider_` | `examples/kit/slider/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（11 implemented+21 diff）+指纹四主题 Δ=0+官方 DOM 对账 restyle red=0 unmatched=0——第二十一个 🟩，F2 第六件） | 本批提交 | 轮次/证据原文见 HISTORY §8「Slider PROGRESS 备注原文」；本行只留状态与 commit |
 | F2 | Segmented | `segmented_` | `examples/kit/segmented/` | 🟩已绿（spec v2+四主题双车道 failed=0+api-audit red=0（15 implemented+4 diff）+指纹四主题 Δ=0——第二十三个 🟩，F2 第七件） | 本批提交 | 轮次/证据原文见 HISTORY §8「Segmented PROGRESS 备注原文」；本行只留状态与 commit |
 | F2 | FloatButton | `float_button_` | `examples/kit/float-button/` | ⛔能力前置未建（静态组成/值层已对齐；group open 绝对浮层/hover 触发/3 层 shadow/tooltip/菜单动效/BackTop 可见性未建） | 本批提交 | 轮次/证据原文见 HISTORY §8「FloatButton PROGRESS 备注原文」；本行只留状态与 commit |
-| F3 | Input | `input_` | `examples/kit/input/` | 🟡进行中（组件层+核心窗实例已修；password4/OTP6/textarea2/autosize3/search allowClear+loading 已入窗；剩余 Search enterButton 按钮/spinner、group/count/focus/addon/align、OTP formatter） | 本批提交 | 轮次/证据原文见 HISTORY §8「Input PROGRESS 备注原文」；本行只留状态与 commit |
+| F3 | Input | `input_` | `examples/kit/input/` | ⛔能力前置未建（静态/家族变体已对齐；Search enterButton 附加按钮/compact 边框/spinner、跨组件 compact/tooltip、advance-count runes2 strategy 未建） | 本批提交 | 轮次/证据原文见 HISTORY §8「Input PROGRESS 备注原文」；本行只留状态与 commit |
 | F3 | InputNumber | `input_number_` | `examples/kit/input-number/` | 🟨待复核（自洽绿，官方读数未验） （spec v2+四主题双车道 failed=0+api-audit red=0（15 implemented+13 diff）+指纹四主题 Δ=0——第二十六个 🟩，F3 第二件） | 本批提交 | 轮次/证据原文见 HISTORY §8「InputNumber PROGRESS 备注原文」；本行只留状态与 commit |
 | F3 | Select | `select_` | `examples/kit/select/` | 🟨待复核（自洽绿，官方读数未验） （spec v2+四主题双车道 failed=0+api-audit red=0（21 implemented+55 diff）+指纹四主题 Δ=0——第二十七个 🟩，F3 第三件） | 本批提交 | 轮次/证据原文见 HISTORY §8「Select PROGRESS 备注原文」；本行只留状态与 commit |
 | F3 | AutoComplete | `auto_complete_` | `examples/kit/auto-complete/` | 🟨待复核（自洽绿，官方读数未验） （spec v2+四主题双车道 failed=0+api-audit red=0+指纹四主题 Δ=0——第二十八个 🟩，F3 第四件） | 本批提交 | **v2 新组件（2026-11-23）**：声明式 Widget（AutoComplete）；可输入触发框（textinput.Box 编辑内核）+ 建议下拉叠层（输入过滤）；复用 Select 几何（optionHeight=32/optionFontSize=14）；options/value/defaultValue/placeholder/size/variant/status/disabled/allowClear/backfill/open 全消费；backfill 回填 + allowClear 清除；性能 mount 2.85ms/批量100 8.63ms；挂账 DIFF-001..005（浮层 flip F4/虚拟滚动/classNames C11/web 专属/键盘导航）；详见轮次记录 |

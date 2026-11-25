@@ -863,3 +863,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit 示例 | `examples/kit/input` | password 4 型（默认/无 toggle/禁用/可见）、OTP 6 型（len8/filled/mask/separator/disabled）、textarea rows4+maxLength、autosize 3 型、search allowClear + loading 卡；官方读数重生成（12 cards/385 elements） | 家族静态变体对齐；Search enterButton 按钮/spinner、group/count/focus/addon/align、OTP formatter 下一批 |
+
+## 2026-11-25 修订（Input 第4步：OTP formatter/count/focus）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（input_props/family） | `InputOTPProps` +`Formatter func(string)string`（初始/键入/满格 onChange 均格式化；otpFormat 单入口） | 官方 OTP formatter 1:1（DIFF-007 收窄为函数分隔符/裁剪 C11） |
+| kit 示例 | `examples/kit/input` | OTP formatter(upcase)、定制计数能力（count show/max）、聚焦卡；官方读数重生成 13 cards/411 elements（advance-count 因 runes2 外部依赖不入读数） | 静态/家族对齐；Search 附加按钮/compact/spinner 转能力前置 |

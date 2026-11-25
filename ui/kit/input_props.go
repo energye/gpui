@@ -159,9 +159,12 @@ type InputOTPProps struct {
 	Disabled     bool
 	Mask         bool
 	Separator    string
-	OnChange     func(string)
-	OnInput      func([]string)
-	TrackID      string
+	// Formatter transforms each entered/initial character (official otp
+	// formatter; e.g. strings.ToUpper). Empty = identity.
+	Formatter func(string) string
+	OnChange  func(string)
+	OnInput   func([]string)
+	TrackID   string
 }
 
 // DefaultInputOTPProps returns antd defaults.

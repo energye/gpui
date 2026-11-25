@@ -407,7 +407,7 @@
       "table": "Input.OTP",
       "parent": "input.otp",
       "desc": "格式化展示，留空字段会被 ` ` 填充",
-      "kit": "diff:DIFF-007"
+      "kit": "InputOTPProps.Formatter"
     },
     {
       "name": "separator",
@@ -3316,10 +3316,10 @@
     },
     {
       "id": "DIFF-007",
-      "item": "OTP formatter/裁剪",
-      "official": "formatter/exceedFormatter 字符格式化",
-      "kit": "挂账",
-      "why": "OTP 高级格式化 P1"
+      "item": "OTP 函数分隔符/裁剪",
+      "official": "separator ReactNode/function；超出裁剪(React)",
+      "kit": "formatter 已接；string separator；函数分隔符/裁剪无桌面对应",
+      "why": "C11-B：ReactNode/function 机制"
     }
   ],
   "benchmark": {
@@ -3367,6 +3367,8 @@
         "适应文本高度的文本域",
         "搜索框",
         "搜索框 loading",
+        "定制计数能力",
+        "聚焦",
         "密码框",
         "一次性密码框",
         "功能 API 表"
@@ -3885,6 +3887,61 @@
         ]
       },
       {
+        "name": "定制计数能力",
+        "cases": [
+          {
+            "name": "IN-ac1 count show/max",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ac#0.count_max",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ac#0.show_count",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ac#1.show_count",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ac#2.count_max",
+                "expect": 6
+              },
+              {
+                "kind": "exists",
+                "anchor": "ac#0",
+                "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "聚焦",
+        "cases": [
+          {
+            "name": "IN-fo1 focus 输入框",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:focus#0.value",
+                "expect": "Ant Design love you!"
+              },
+              {
+                "kind": "exists",
+                "anchor": "focus#0",
+                "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
         "name": "密码框",
         "cases": [
           {
@@ -3961,6 +4018,21 @@
                 "kind": "fact",
                 "expr": "fact:otp#5.disabled",
                 "expect": true
+              }
+            ]
+          },
+          {
+            "name": "IN-otp3 formatter(upcase)",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:otp#6.formatter",
+                "expect": true
+              },
+              {
+                "kind": "exists",
+                "anchor": "otp#6",
+                "min": 1
               }
             ]
           }

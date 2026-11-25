@@ -28,3 +28,12 @@ func TestInputVariantResolve(t *testing.T) {
 		t.Fatalf("EyeOutlined theme = %q", got)
 	}
 }
+
+func TestOTPFormat(t *testing.T) {
+	if got := otpFormat(InputOTPProps{}, "ab"); got != "ab" {
+		t.Fatalf("identity formatter = %q", got)
+	}
+	if got := otpFormat(InputOTPProps{Formatter: func(s string) string { return "X" + s }}, "ab"); got != "Xab" {
+		t.Fatalf("custom formatter = %q", got)
+	}
+}

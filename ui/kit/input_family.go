@@ -229,6 +229,7 @@ func (s *inputOTPState) Build(ctx BuildContext) Widget {
 	if !p.ValueSet {
 		initial = p.DefaultValue
 	}
+	initial = otpFormat(p, initial)
 	for i := 0; i < n && i < len(initial); i++ {
 		digits[i] = string(initial[i])
 	}
@@ -254,6 +255,7 @@ func (s *inputOTPState) Build(ctx BuildContext) Widget {
 			if len([]rune(v)) > 1 {
 				v = string([]rune(v)[:1])
 			}
+			v = otpFormat(p, v)
 			digits[idx] = v
 			if p.OnInput != nil {
 				p.OnInput(append([]string(nil), digits...))
@@ -263,6 +265,7 @@ func (s *inputOTPState) Build(ctx BuildContext) Widget {
 			for _, d := range digits {
 				full += d
 			}
+			full = otpFormat(p, full)
 			if len([]rune(full)) == n && p.OnChange != nil {
 				p.OnChange(full)
 			}
@@ -273,6 +276,14 @@ func (s *inputOTPState) Build(ctx BuildContext) Widget {
 		}
 	}
 	return RowSpacing(seed.PaddingXS, boxes...)
+}
+
+// otpFormat applies the official OTP formatter (identity when unset).
+func otpFormat(p InputOTPProps, s string) string {
+	if p.Formatter != nil {
+		return p.Formatter(s)
+	}
+	return s
 }
 
 // InputGroup builds one Input.Group (legacy; Space.Compact 语义).
