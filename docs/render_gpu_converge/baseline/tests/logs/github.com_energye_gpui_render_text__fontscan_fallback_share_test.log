@@ -1,5 +1,0 @@
-=== RUN   TestFallbackFaceCacheSharesPerPath
---- PASS: TestFallbackFaceCacheSharesPerPath (0.08s)
-=== RUN   TestFallbackResolveWithoutScan
---- PASS: TestFallbackResolveWithoutScan (0.00s)
-PASS

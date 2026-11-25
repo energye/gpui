@@ -1,3 +1,0 @@
-Package main demonstrates GPU timestamp queries for profiling. NOTE: Timestamp
-queries require the TIMESTAMP_QUERY feature which may not be enabled by default.
-This example shows how the API works.

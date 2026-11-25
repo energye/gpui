@@ -1,5 +1,0 @@
-=== RUN   TestStrokeSolidFastPathEligible
---- PASS: TestStrokeSolidFastPathEligible (0.00s)
-=== RUN   TestFillPathUserRejectsNonSolidPaint
---- PASS: TestFillPathUserRejectsNonSolidPaint (0.00s)
-PASS

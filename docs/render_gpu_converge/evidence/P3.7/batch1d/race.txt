@@ -1,3 +1,0 @@
-# 批 1d 统一修复轮终态复跑（三口去重 + 裁剪腿合并 + 容差常量 + 计数拆名 + 文字子测试）
-ok  	github.com/energye/gpui/render/internal/gpu	29.469s
-ok  	github.com/energye/gpui/render	11.942s

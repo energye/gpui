@@ -1,2 +1,0 @@
-ok  	github.com/energye/gpui/render	0.089s
-ok  	github.com/energye/gpui/render/internal/image	0.013s

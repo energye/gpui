@@ -1,2 +1,0 @@
-ok  	github.com/energye/gpui/render/recording	1.055s
-EXIT=0

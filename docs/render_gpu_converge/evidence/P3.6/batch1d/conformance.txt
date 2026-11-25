@@ -1,2 +1,0 @@
-# conformance 2026-11-03T01:52:30+08:00
-ok  	github.com/energye/gpui/render	0.793s

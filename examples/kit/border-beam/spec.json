@@ -1,0 +1,782 @@
+{
+  "specVersion": 2,
+  "component": "border-beam",
+  "behaviorPrefix": "BORDERBEAM",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/border-beam/index.zh-CN.md#api",
+      "style": "components/border-beam/style/index.ts",
+      "demos": [
+        "basic",
+        "component-token",
+        "custom-container",
+        "customized-color",
+        "duration",
+        "hover",
+        "line-width",
+        "non-uniform-radius",
+        "size"
+      ],
+      "semantic": "components/border-beam/__tests__/__snapshots__",
+      "tests": "components/border-beam/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "children",
+      "type": "`ReactNode`",
+      "default": "-",
+      "since": "6.4.0",
+      "table": "BorderBeam",
+      "parent": "borderbeam",
+      "desc": "装饰内容",
+      "kit": "Props.Child"
+    },
+    {
+      "name": "color",
+      "type": "`string | { color: string; percent: number }[]`",
+      "default": "-",
+      "since": "6.4.0",
+      "table": "BorderBeam",
+      "parent": "borderbeam",
+      "desc": "流光颜色配置，支持单色字符串或渐变停靠点数组。`percent` 使用 `0 ~ 100` 的输入区间，组件会在内部为尾部透明过渡预留空间",
+      "kit": "Props.Color"
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "default": "6",
+      "since": "6.5.0",
+      "table": "BorderBeam",
+      "parent": "borderbeam",
+      "desc": "流光完成一圈动画的时间，单位秒",
+      "kit": "Props.Duration"
+    },
+    {
+      "name": "lineWidth",
+      "type": "`number | string`",
+      "default": "`1px`",
+      "since": "6.5.0",
+      "table": "BorderBeam",
+      "parent": "borderbeam",
+      "desc": "流光线宽，数字类型按像素处理",
+      "kit": "Props.LineWidth"
+    },
+    {
+      "name": "outset",
+      "type": "`number | string`",
+      "default": "-",
+      "since": "6.4.0",
+      "table": "BorderBeam",
+      "parent": "borderbeam",
+      "desc": "流光层相对容器边缘的外扩距离，遇到裁剪容器时可设为 `0`",
+      "kit": "Props.Outset"
+    },
+    {
+      "name": "size",
+      "type": "`number | string`",
+      "default": "100",
+      "since": "6.5.0",
+      "table": "BorderBeam",
+      "parent": "borderbeam",
+      "desc": "流光可见段的尺寸，数字类型按像素处理",
+      "kit": "Props.Size"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "demos": [
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "component-token",
+      "file": "demo/component-token.tsx",
+      "has_md": true
+    },
+    {
+      "id": "custom-container",
+      "file": "demo/custom-container.tsx",
+      "has_md": true
+    },
+    {
+      "id": "customized-color",
+      "file": "demo/customized-color.tsx",
+      "has_md": true
+    },
+    {
+      "id": "duration",
+      "file": "demo/duration.tsx",
+      "has_md": true
+    },
+    {
+      "id": "hover",
+      "file": "demo/hover.tsx",
+      "has_md": true
+    },
+    {
+      "id": "line-width",
+      "file": "demo/line-width.tsx",
+      "has_md": true
+    },
+    {
+      "id": "non-uniform-radius",
+      "file": "demo/non-uniform-radius.tsx",
+      "has_md": true
+    },
+    {
+      "id": "size",
+      "file": "demo/size.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": ".ant-border-beam::before",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "content",
+          "value": "'\"\"'"
+        },
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "top",
+          "value": "0"
+        },
+        {
+          "key": "left",
+          "value": "0"
+        },
+        {
+          "key": "width",
+          "value": "varRef('size', '100px')"
+        },
+        {
+          "key": "aspectRatio",
+          "value": "'1 / 1'"
+        },
+        {
+          "key": "opacity",
+          "value": "0.95"
+        },
+        {
+          "key": "backgroundImage",
+          "value": "varRef('beam-gradient', defaultBeamGradient)"
+        },
+        {
+          "key": "offsetAnchor",
+          "value": "'90% 50%'"
+        },
+        {
+          "key": "offsetDistance",
+          "value": "'0%'"
+        },
+        {
+          "key": "offsetPath",
+          "value": "`rect(0 auto auto 0 round ${varRef('size', '100px')})`"
+        },
+        {
+          "key": "offsetRotate",
+          "value": "'auto'"
+        },
+        {
+          "key": "animationName",
+          "value": "antBorderBeamMove"
+        },
+        {
+          "key": "animationDuration",
+          "value": "varRef('duration', `${DEFAULT_BORDER_BEAM_DURATION}s`)"
+        },
+        {
+          "key": "animationTimingFunction",
+          "value": "'linear'"
+        },
+        {
+          "key": "animationIterationCount",
+          "value": "'infinite'"
+        },
+        {
+          "key": "willChange",
+          "value": "'offset-distance'"
+        },
+        {
+          "key": "display",
+          "value": "'none'"
+        }
+      ],
+      "includes": [
+        "genNoMotionRawStyle()"
+      ]
+    },
+    {
+      "selector": ".ant-border-beam",
+      "file": "index.ts",
+      "line": 3,
+      "css": [
+        {
+          "key": "display",
+          "value": "'none'"
+        },
+        {
+          "key": "position",
+          "value": "'absolute'"
+        },
+        {
+          "key": "inset",
+          "value": "varRef('inset-offset', '0px')"
+        },
+        {
+          "key": "borderRadius",
+          "value": "varRef('border-radius', '0px')"
+        },
+        {
+          "key": "zIndex",
+          "value": "1"
+        },
+        {
+          "key": "overflow",
+          "value": "'hidden'"
+        },
+        {
+          "key": "pointerEvents",
+          "value": "'none'"
+        },
+        {
+          "key": "padding",
+          "value": "varRef('line-width', unit(token.lineWidth))"
+        },
+        {
+          "key": "WebkitMask",
+          "value": "'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)'"
+        },
+        {
+          "key": "WebkitMaskComposite",
+          "value": "'xor'"
+        },
+        {
+          "key": "mask",
+          "value": "'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)'"
+        },
+        {
+          "key": "maskComposite",
+          "value": "'exclude'"
+        },
+        {
+          "key": "display",
+          "value": "'block'"
+        }
+      ]
+    }
+  ],
+  "tokens": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [
+    "genBorderBeamStyle"
+  ],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should inject the beam effect into the child host",
+      "expects": 4,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should still inject into child when the child host is statically positioned",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should skip decoration for plain text children",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should skip decoration when the child cannot hold a DOM ref",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should skip decoration when the resolved host is not HTMLElement",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support component and ConfigProvider common className and style",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should infer border width and support customizing the inset offset",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support customizing the beam loop duration",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support customizing the beam size",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should support customizing line width with prop",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should infer child border radius from computed style",
+      "expects": 2,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should resolve solid and gradient colors",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should expose the entry export and keep production bundles without displayName",
+      "expects": 3,
+      "mapped": "not-applicable+React/web 专属"
+    }
+  ],
+  "a11y": [
+    {
+      "item": "border-beam",
+      "assert": "装饰层 aria-hidden + pointer-events:none，不抢焦点不参与命中（官方 BorderBeamEffect）"
+    }
+  ],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "hover 仅悬浮显示（官方 hover demo 用 CSS :hover 控制 opacity/animation-play-state）",
+      "official": "指针进入容器才显形",
+      "kit": "示例层无白名单件指针态通道；窗内不做 hover 演示",
+      "why": "平台映射/白名单"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "classNames/styles（common props）",
+      "official": "语义 class/行内样式钩子",
+      "kit": "C11 不入面",
+      "why": "C11"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "宿主容器 border-radius / border-width 自动读取（DOM 计算样式）",
+      "official": "初始化读取容器圆角/边框宽度",
+      "kit": "gpui 无 DOM 内省；Radius 显式传入、outset 取内缩距离",
+      "why": "Flutter 语义无 DOM"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "outset 支持字符串/负值（外扩）",
+      "official": "number|string，负向外扩",
+      "kit": "取非负内缩像素",
+      "why": "裁剪语义简化"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "motion∈{on/reduced}×color(单色/渐变1~3停靠点)×size(56/100/160)×duration(3/6/12)×lineWidth(1/2)×outset×radius×theme(4)",
+    "geometry": {
+      "duration": "默认 6s",
+      "lineWidth": "默认 1px",
+      "size": "默认 100px",
+      "outset": "默认 -borderWidth（gpui 内缩 0）",
+      "gradient": "默认 colorPrimary 0% → colorPrimaryHover 70% → transparent(100%)",
+      "percentMap": "percent(0~100) → 0~70 可见段；尾部 transparent 预留"
+    },
+    "interactionRules": "装饰层 pointer-events:none 不参与命中；动效由 ticker 逐帧推进相位；reduced-motion 隐藏光带",
+    "demoCoverage": "6/9 官方非 debug 实现 6/hover DIFF-001；debug non-uniform-radius/component-token 不入窗",
+    "fixtures": "8 组 demo 实例（basic/custom/gradient×3/duration×3/size×3/line-width）",
+    "performance": "mount 目标 ≤50ms；动效窗 steady 以逐帧绘制成本计；批量≥100 不降级",
+    "gaps": [
+      "hover 仅悬浮显示（DIFF-001）",
+      "classNames/styles（C11）",
+      "宿主圆角/边框 DOM 自动读取（DIFF-003）"
+    ]
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "基本用法",
+        "自定义容器",
+        "渐变色",
+        "动画时长",
+        "尺寸",
+        "线宽",
+        "功能 API 表"
+      ],
+      "apiRows": 6,
+      "minElements": 6
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "S-what 说明卡",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "sec-what",
+                "substr": "BorderBeam"
+              }
+            ]
+          },
+          {
+            "name": "G-01 存在+主形态几何",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "bb-basic"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "bb-basic",
+                "w_min": 300,
+                "h_min": 60
+              }
+            ]
+          },
+          {
+            "name": "G-02 默认文本渲染",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "bb-basic",
+                "substr": "Workspace overview"
+              }
+            ]
+          },
+          {
+            "name": "G-08 暗色 token 跟随",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:bb.basic.radius",
+                "expect": "token:RadiusLG"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bb.basic.stops",
+                "expect": 3
+              }
+            ]
+          },
+          {
+            "name": "G-17 动画逐帧差（真窗 · 光带在动）",
+            "mode": "real-window",
+            "when": [
+              {
+                "waitFor": "frames:20"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "bb-basic",
+                "min_delta": 0.5,
+                "note": "连续20帧像素变化>0=光带真在跑(非死动画 D2)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本用法",
+        "cases": [
+          {
+            "name": "S-b1 默认几何+可见",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:bb.basic.linew",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bb.basic.size",
+                "expect": 100
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bb.basic.dur",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bb.basic.outset",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bb.basic.stops",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bb.basic.visible",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义容器",
+        "cases": [
+          {
+            "name": "S-c1 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "bb-custom-container"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bb.custom-container.radius",
+                "expect": "token:RadiusLG"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "渐变色",
+        "cases": [
+          {
+            "name": "S-g1 渐变停靠点",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "bb-gradient-ocean"
+              },
+              {
+                "kind": "exists",
+                "anchor": "bb-gradient-sunset"
+              },
+              {
+                "kind": "exists",
+                "anchor": "bb-gradient-aurora"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bb.gradient-ocean.stops",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bb.gradient-sunset.stops",
+                "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "动画时长",
+        "cases": [
+          {
+            "name": "S-d1 三档时长",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:bb.duration-3.dur",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bb.duration-6.dur",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bb.duration-12.dur",
+                "expect": 12
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "尺寸",
+        "cases": [
+          {
+            "name": "S-s1 三档可见段",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:bb.size-100.size",
+                "expect": 100
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bb.size-56.size",
+                "expect": 56
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bb.size-160.size",
+                "expect": 160
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "线宽",
+        "cases": [
+          {
+            "name": "S-w1 lineWidth=2",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "bb-line-width"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bb.line-width.linew",
+                "expect": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "API 表 6 行逐名镜像",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "children"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "color"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "duration"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "lineWidth"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "outset"
+              },
+              {
+                "kind": "text",
+                "anchor": "api-table",
+                "substr": "size"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "G-03 hover（装饰层 pointer-events:none，无 hover 反馈，官方 §1.4）",
+      "G-04 按压（装饰层不参与命中）",
+      "G-05 禁用（装饰层无禁用语义）",
+      "G-06 键盘焦点（装饰层 aria-hidden 不抢焦点）",
+      "G-09 回调（无事件回调）",
+      "G-10 多实例状态（无内部状态，仅动画相位）",
+      "G-11 边界（无文本溢出语义）",
+      "G-12 静止零差（本组件为动效窗，按 G-17 逐帧差判动效；指纹车道用 reduced-motion 冻结）",
+      "G-13 滚动（本窗内容不足一屏，无滚动容器）",
+      "G-14 hover 往返（装饰层无 hover）",
+      "G-15 连点（无点击语义）",
+      "G-16 resize（窗级交互，驱动无 resize 注入）",
+      "hover 仅悬浮显示 DIFF-001"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/border_beam_props.go",
+      "ui/kit/border_beam_theme.go",
+      "ui/kit/border_beam_widget.go",
+      "ui/rendering/border_beam.go"
+    ],
+    "window": "border-beam",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

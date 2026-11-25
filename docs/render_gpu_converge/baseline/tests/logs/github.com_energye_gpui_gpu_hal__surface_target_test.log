@@ -1,5 +1,0 @@
-=== RUN   TestSurfaceTargetCarriesExplicitPlatformKind
---- PASS: TestSurfaceTargetCarriesExplicitPlatformKind (0.00s)
-=== RUN   TestSurfaceTargetRequireKind
---- PASS: TestSurfaceTargetRequireKind (0.00s)
-PASS

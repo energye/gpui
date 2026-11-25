@@ -1,3 +1,0 @@
-CMD: CGO_ENABLED=1 go test -race ./render -run ^TestMeshGradient
-ok  	github.com/energye/gpui/render	1.127s
-EXIT=0

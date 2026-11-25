@@ -1,3 +1,0 @@
-=== RUN   TestOffscreenPool_ReuseAndStaleGuard
---- PASS: TestOffscreenPool_ReuseAndStaleGuard (0.19s)
-PASS
