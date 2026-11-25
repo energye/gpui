@@ -9,6 +9,8 @@
 ---
 
 > **本章状态（2026-11-21）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件尚未开发或开发中——**实现与验收一律以 [COMPONENT_DEV_MODE.md](COMPONENT_DEV_MODE.md) 七步闭环 + `examples/kit/<name>/spec.json`（v2）为准**；本文中任何 v1 时代的实现/验收描述（Mount/UpdateCtx/绑定契约/Golden/像素坐标）**一律作废不执行**，开发时按六源镜像重新生成。
+>
+> **实现状态（2026-11-25 已实现 · 无 UI/单测即证据）**：`ui/kit/internal/util`（pure-Go）已移植 §6.4 左列：colors（`IsPresetColor`/`IsPresetStatusColor` + 预设/状态色表）、is（`IsNonNullable`/`IsNumber`/`IsString`/`IsFunction`）、`ToList`/`ToListPointer`、`Capitalize`、transKeys（`GroupKeysMap`/`GroupDisabledKeysMap`）、`EaseInOutCubic`；`util_test.go` 逐函数穷举。右列（responsiveObserver/scrollTo/wave/placements/throttle 等浏览器/React 专属）按 §6.4 **不移植**。类型工具（GetProps/GetRef/GetProp）按 §6.3 用 Go 泛型/具名 struct 对照，不建库。Util 不进 `ui/kit` 公开面、无 gallery/审计。
 
 ## 1. 说明（无外观）
 
