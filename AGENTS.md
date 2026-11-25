@@ -162,6 +162,8 @@
 - 先读 AGENTS.md（本文），再读 `docs/` 真源，再执行。
 - **kit 组件工作的文档入口（防旧文档误导）**：干法=COMPONENT_DEV_MODE.md、状态=PROGRESS.md、窗标准=KIT_WINDOW_STANDARD.md、该组件 spec=examples/kit/<name>/spec.json；docs/antd/<comp>.md 只读**产品真值**（其 v1 实现章已统一冻结——文件头有「本章状态」声明，v1 实现验收描述一律作废）；渲染问题查 ENGINE_*.md 域文档。
 - 所有状态以真源为准，不凭记忆。
+- **新人/新会话执行与续做（硬）**：进门按 `COMPONENT_DEV_MODE.md §2.5` 协议——入口阅读顺序（A）、组件状态机（B：⬜未开 / 🚧进行中 / 🟩绿带声明差异 / ⛔阻塞，只认 PROGRESS 行）、**续做半成品按 C「Resume」**（先 `git status/log` 认 WIP → 读 PROGRESS 行+最新轮次记录 → 读 spec.json → 判定停在七步哪步 → 先跑现状门禁建基线再续）、可照抄命令（D）、阻塞登记（E，见 PROGRESS 末「能力前置 / 阻塞登记」）、1:1 边界（F）、交接最小集（G：PROGRESS 行+四必填轮次记录+spec.json+git 清单，缺一=上轮未完成）。
+- **「绿」≠「完美 1:1」**：`🟩` 只表示「带声明差异的 1:1 + 门禁自洽」；`-fp`/`--audit` 是**我方自比**，与官方一致须靠 styletruth/browserbase 单独对账。
 
 ## API 文档同步纪律（硬）
 

@@ -1212,3 +1212,15 @@
 - **根因与修复层**：现象=ConfigProvider 配 size/variant/locale 无可感知变化；根因=组件解析链只读 props/默认、不读 ctx；修在 **kit 组件解析层**（input_state），非示例/上层补丁。
 - **方案取舍**：检索 Flutter（Material 的 Theme.of/MediaQuery 上下文读取）与 antd（ConfigProvider context consumer）范式=「显式 props > 上下文 > 默认」；采用此范式。妥协=locale/其它组件分批推进（一次性跨组件改面过大），每批走 V9。
 - **完美形态四象限**：本批仅覆盖 Input——API（ctx 回退✓）/视觉（默认不变 fp Δ0；provider 下尺寸随 ctx✓）/交互（disabled 随 ctx✓）/动态（无）；组件级四象限随全批次完成。
+
+## 能力前置 / 阻塞登记（2026-11-25 起维护）
+
+> 用途：任何组件依赖但尚未建成/未接线的能力集中登记；续做者按 DEV_MODE §2.5.E 处理（spec 标「待回填（依赖X）」、行打 ⛔，禁止示例层绕/摆假交互）。能力补齐后按对应组件 spec 回补并重认证。
+
+| 能力 / 主题 | 影响范围 | 状态（含证据） | 验收判据 |
+| --- | --- | --- | --- |
+| 全局 ctx 接线（size / variant / locale 被组件消费） | ConfigProvider 端到端 + 各输入/展示组件 | 🚧 Input 已接（2026-11-25）；其余待接。证据：全库 `ctx.Size()` 消费=1、`ScopeCtx().Variant`=1、`ctx.Locale()`=1（对照 `ctx.Theme()`=28、`ctx.Dir()`=20、`ctx.Disabled()`=4） | 每受影响组件 V9 四主题 + ConfigProvider 组合窗 |
+| 自定义绘制/动效节点进「真窗快照合成」 | BorderBeam 及未来动效/装饰叠加类 | ⛔ 该节点实测：真窗 SnapshotImage 不含其绘制（无条件红填充 colorRatio=0；动效 G-17 Δ=0；Volatile/边界/SetState 均无效） | 隔离环境定位修复 + G-17 可判真动效 |
+| 官方对账工具 domtruth / typegen / seqgen | 全库「与官方一致」的自动化对账 | ⬜ 未建（`scripts/spectools` 无此子命令，grep 空） | 工具落地并接入每轮/大改基线 |
+| 挂账池：wave 动效 / href / RTL / 异步校验 / 拖拽交互 | 多组件功能差异（分散 DIFF） | 🚧 未清（见「当前态」行挂账池） | 逐条 DIFF 清 + 受影响组件重认证 |
+| 静态方法宿主 message / modal / notification（G1/G2） | App、ConfigProvider.holderRender | ⬜ 依赖 G1/G2 未建 | 依赖就绪后回补 + 组合窗 |

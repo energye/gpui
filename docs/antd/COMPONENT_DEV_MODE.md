@@ -140,6 +140,65 @@
 
 体系级前提：三套主题算法（默认/暗/紧凑）下四象限各自成立；locale 切换后文案断言跟随——体系层不成立时，组件层"对齐"不算数。
 
+### 2.5 新人 / 新会话：可执行 & 可续做协议（硬，2026-11-25）
+
+> 目标：任何人（新人/新会话）不看历史、不靠口头交接，也能「从零开发一个新组件」或「接手一个半成品」并走到可验收。凡缺本协议所要求的留痕，视为上一轮未完成。
+
+**A. 入口阅读顺序（新人首日 / 每次新上下文，按序）**
+1. `AGENTS.md`（硬规则）→ 2. 本文 `COMPONENT_DEV_MODE.md`（干法）→ 3. `PROGRESS.md`：先读「当前态」行 → 目标组件行 → 最新「轮次记录」→ 4. 目标组件：`examples/kit/<n>/spec.json`（已有规格/用例/差异）、`examples/kit/<n>/`（窗现状）、`docs/antd/<n>.md`（产品真值）。
+> 最小集一句话：**状态看 PROGRESS，做法看 DEV_MODE，规格看 spec.json，产品真值看 docs/antd/<n>.md。**
+
+**B. 组件状态机（只认 4 态；状态写进 PROGRESS 行）**
+
+| 状态 | 标记 | 判定 | 下一步 |
+| --- | --- | --- | --- |
+| 未开 | `⬜`（无 examples 目录） | 尚未动手 | 从 STEP0 起走完整七步 |
+| 进行中 | `🚧`（有 spec 未绿 / 有 WIP） | 已在做 | 按 C「续做协议」接手 |
+| 绿(带声明差异) | `🟩` | 门禁+roundgate 全绿、差异已声明 | 维护；依赖回补/基准升级→重认证轮 |
+| 阻塞 | `⛔`（依赖 X / 引擎洞） | 能力/依赖缺失 | 等依赖或另案；**禁止假绿** |
+
+**C. 续做半成品（Resume，按序，缺一不续）**
+1. `git status` / `git log`：列出 WIP 未提交文件；只接管**与本组件相关**的，他人/别线改动禁止覆盖（必要时分文件提交并说明归属）。
+2. 读 PROGRESS 行 + 最新轮次记录：做到哪、缺口、坑与教训。
+3. 读 `spec.json`：已落 api/demos/case/差异。
+4. 判定停在七步哪步：无 spec→STEP2；有 spec 无窗/窗未接审计→STEP4；有窗未绿→STEP5；绿但未文档/未过 roundgate→STEP7。
+5. **先跑一遍现状门禁建基线**（命令见 D），红则先修再续，不许在红基线上叠改。
+6. 全程遵守 §2.3.2 开工/收工检查单。
+
+**D. 可照抄命令（新人直接复制；X1 环境先导）**
+
+```bash
+export LD_LIBRARY_PATH=$PWD/lib WGPU_NATIVE_PATH=$PWD/lib/libwgpu_native.so
+N=<component>
+go run ./scripts/spectools ingest  --component $N     # 官方六源 → official.json
+go run ./scripts/spectools specgen --component $N     # v2 骨架（手写 case 后落 spec.json）
+go run ./scripts/spectools validate --spec examples/kit/$N/spec.json
+go run ./scripts/spectools coverage --spec examples/kit/$N/spec.json
+for t in default dark compact dark-compact; do
+  go run ./examples/kit/$N -spec-auto -theme $t       # headless failed=0
+  go run ./examples/kit/$N --audit     -theme $t       # 真窗 failed=0
+done
+go run ./examples/kit/$N -fp baseline -theme default   # 首建基线；之后 -fp check 四主题 Δ=0
+go run ./scripts/spectools api-audit --component $N    # 实现面三态 red=0
+go build ./examples/...                                # 基座改动才需（全示例编译）
+go run ./scripts/spectools regression                  # 全窗；真窗车道仅 GPUI_REGRESSION_ISOLATED=1 隔离环境
+tools/roundgate.sh                                     # 轮次记录四必填（§2.3.2 收工⑦）
+```
+
+**E. 阻塞 & 能力前置登记（防假绿）**
+- 依赖能力未建 → spec `differences/gaps` 标「**待回填（依赖 X）**」；PROGRESS 行打 `⛔`+依赖；**禁止示例层绕过、禁止摆假交互件**。
+- 依赖补建后 → 按 spec 回补，走该组件重认证轮（V9）。
+- 统一维护 **PROGRESS 末「能力前置 / 阻塞登记」表**（能力 / 影响组件 / 状态 / 验收）。
+
+**F. 1:1 边界（防止把「绿」当「完美」）**
+- `🟩` = **带声明差异的 1:1**（容差内 + 差异已声明），**不等于零差异**。
+- `-spec-auto`/`--audit`/`-fp` 绿只证**我方自洽/无回归**，不证与官方一致；与官方一致靠 `spectools styletruth` + browserbase 读数对账（**需单独跑，非每轮默认**）。
+- **零差异 1:1** 前置：全 API 端到端接线（含全局 ctx）+ 官方对账工具齐全且每轮跑（domtruth/typegen/seqgen 等）+ 动效可验 + 挂账清零。未满足前**禁止标「完美 1:1」**。
+
+**G. 交接最小集（会话末/轮次末必留，缺一=本轮未完成）**
+- PROGRESS 行（状态+证据+缺口）、轮次记录（§2.3.2 四必填）、`spec.json`、`git`（已提交/未提交清单）。
+- 有此四样，他人可无口头交接续做；缺任一样，续做者按 C.1 视为「不可续 = 未完成」上报。
+
 ---
 
 ## 3. 对标卡模板（每轮立项输入）
