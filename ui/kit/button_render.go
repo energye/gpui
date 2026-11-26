@@ -93,11 +93,14 @@ func (in *ButtonInstance) refresh() {
 			title = string(runes[0]) + " " + string(runes[1])
 		}
 	}
+	// 初建字色按"当前活态面"取（disabled/hover/active），不能只用启用态
+	// r.Face.Text：disabled 实心按钮字色=白会压在 #f5f5f5 灰底上不可见。
+	txtColor := in.faceNow().Text
 	in.text = prim.NewLabel(prim.LabelProps{
 		Text:  title,
-		Style: prim.TextStyle{FontSize: r.FontSize, Color: r.Face.Text, HasColor: true, Weight: 400},
+		Style: prim.TextStyle{FontSize: r.FontSize, Color: txtColor, HasColor: true, Weight: 400},
 		Seed:  seed,
-		Face: in.ctx.Face,
+		Face:  in.ctx.Face,
 	})
 	in.text.SetDebugName("button-text")
 

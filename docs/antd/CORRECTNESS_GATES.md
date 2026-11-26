@@ -87,12 +87,13 @@
 4. `date-picker` 首次扫描出现 112/112 全量无墨迹（已按洪泛哨兵归并）；最终口径重跑 0 findings —— 判定为**偶发陈旧帧**（K1 类），哨兵守门有效，继续观察。
 5. **render/text 线**：文字 alpha 合成偏重（暗色正文核心 #bb vs 单次合成 #dd；禁用字 α0.25 实测中心≈245 vs 单次合成≈184）——与 §4.2 同指，Phase C 前需在合成路径定位。
 
-### 4.2 首个真实缺陷（已定位，入账待修）
+### 4.2 首个真实缺陷（已修复，2026-11-26）
 
-- **禁用实心按钮文字不可见**：config-provider 窗 Transfer 禁用动作按钮 ">"/"<"，文本矩形 12×22，画面底色 (244,244,244)、中心 (245–247,245–247)——token `colorTextDisabled`(α0.25) 的文字在画面上几乎与底同色。
-- **定位**：`ui/kit/button_render.go` refresh 建文本时用 `r.Face.Text`（启用态字色，实心主色=白）；`faceNow()` 的 DisabledText 只在 hover/active 翻转的 `repaintState` 里应用，**初建 disabled 态从未生效** → 白字压灰底。
-- **归属**：组件层（Button 专属文件）修复即可；影响面=所有含 disabled 实心按钮的窗 → 修后需 Button V9 四主题 + 受影响窗 fp 重基线（列入下一轮，本轮只入账）。
-- **旁证（render/text 线）**：暗色正文核心色实测 #bb（单次 α 合成为 #dd）；本次禁用字 α0.25 实测中心≈245（单次合成应≈184）——两处同指"文字 alpha 合成偏重"，需在 render/text 文本合成路径定位（L2/L0 门后续验证）。
+- **禁用实心按钮文字不可见**：config-provider 窗 Transfer 禁用动作按钮 ">"/"<"，文本矩形 12×22，画面底色 (244,244,244)、中心 (245–247,245–247)——启用态白字压在禁用灰底上。
+- **根因**：`ui/kit/button_render.go` refresh 建文本用 `r.Face.Text`（启用态字色）；`faceNow()` 的 DisabledText 只在 hover/active 翻转的 `repaintState` 里应用，**初建 disabled 态从未生效**。
+- **修复（组件层）**：初建字色改取 `in.faceNow().Text`（按当前活态面，含 disabled/hover/active）；未改主题/引擎。
+- **验证**：config-provider lint findings 2→0；fp 差异检测命中两窗（config-provider 墨带 20→21、transfer 颜色网格 Δ287）→ 两窗 4 主题重基线 + check Δ=0；Button V9 四主题 headless/真窗 failed=0、fp 4 主题 Δ=0、api-audit red=0、coverage PASS；全示例 build + 全窗 headless regression 87/87 绿。
+- **遗留观察（降级为待核）**：暗色正文核心色实测 #bb（单次 α 合成理论 #dd）为取色/容差口径疑点，未再主张"alpha 双重合成"；本 P0 修复后禁用字检测已通过，归 L2 抽样校准核对。
 
 ## 5. 阶段计划
 

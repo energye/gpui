@@ -2089,3 +2089,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **方案取舍**：v0 先树内文本（直接可用、零误报已验证）；"分离标签/绘制归属"需在录制层采集（Paint 钩子方案实测被 retained 绕过：543 指令、钩子 0 命中），列为 Phase B，不硬凑。
 - **完美形态四象限**：工具（有单测、覆盖率可见、可 strict）/ 覆盖（v0 只 L1 文本可见 + 零尺寸；L0/L2/L3 入账）/ 接入（DEV_MODE 收工单第 9 项）/ 数据（首扫清单落 PROGRESS）。
 - **提交**：本提交（`[工具] 正确性机器门 Phase A`）。
+
+### 修复轮：Button 禁用实心按钮文字不可见（正确性门首扫 P0）（2026-11-26）
+
+- **现象（门抓）**：正确性门 L1 首扫在 config-provider 窗报 2 条 text-invisible——Transfer 禁用动作按钮 ">"/"<"（rect 12×22，底 244/中心 245–247）。
+- **根因**：`ui/kit/button_render.go` refresh 建文本用 `r.Face.Text`（启用态字色，实心主色=白）；`faceNow()` 的 DisabledText 只在 hover/active 翻转的 `repaintState` 应用，初建 disabled 态从未生效 → 白字压 #f5f5f5 灰底。
+- **修复层**：Button 专属文件初建字色改取 `in.faceNow().Text`（当前活态面）；未改主题/引擎。
+- **验证**：config-provider lint 2→0；fp 差异探测命中 config-provider（墨带 20→21）/transfer（网格 Δ287）→ 两窗 4 主题重基线+check Δ=0；Button V9 四主题 headless/真窗 failed=0、fp 四主题 Δ=0、api-audit red=0、coverage PASS；全示例 build + 全窗 headless regression 87/87 绿。
+- **未做（如实标注）**：typography 5 条、table 3 个零尺寸仍待分类（正确性门 §4.1）；暗色正文核心色 #bb vs 理论 #dd 降级为取色口径待核。
+- **冗余复盘**：复用既有 `faceNow()` 单源活态面，无新增 API/绘制面；修复 1 行取色。
+- **根因与修复层**：现象（门证据 rect/像素）/根因（初建用启用字色）；修在 Button 组件层（能力所在层），非补丁。
+- **方案取舍**：初建即取活态面（与 hover/active 翻转一致），不引入"禁用另建一份文本"的冗余分支。
+- **完美形态四象限**：API 无变化 / 视觉 禁用字可见（门复测 0）/ 交互 不变 / 动态 不变。
+- **提交**：本提交（`[组件] 修 Button 禁用实心按钮文字不可见`）。
