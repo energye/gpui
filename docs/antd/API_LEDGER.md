@@ -1111,3 +1111,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/mentions_props/render` | `MentionsProps.Placement`（→ overlay.Placement → PopupHost Resolve） | 弹层多方向定位（top/…） |
 | 示例 | `examples/kit/mentions` | 新增"弹出位置"卡 men#6(placement=top)；MEN-pl1/pl2 + 真窗 above 几何 | — |
+
+## 2026-11-26 修订（修 kit 输入框黑底：Box.SetOwnChrome）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| textinput | `ui/textinput/box.go` | `Box.SetOwnChrome(bool)`（关闭 Box 自绘深色底/边框；构造默认 true） | kit 输入框自画 antd chrome，避免深色内填盖白底 |
+| kit | `ui/kit`（input/input_number/select/auto_complete/mentions_render） | 建盒后 `SetOwnChrome(false)` | 修内框黑底/字不可见 |

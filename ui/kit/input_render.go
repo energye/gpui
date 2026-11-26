@@ -81,6 +81,7 @@ func (in *InputInstance) refresh() {
 	contentW := w - in.r.PadInline*2
 	contentH := h - in.r.PadBlock*2
 	in.box = textinput.NewInputBox(ed, contentW, contentH, in.r.FontSize)
+	in.box.SetOwnChrome(false)
 	in.box.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
 	if in.props.Placeholder != "" {
 		in.box.SetPlaceholder(in.props.Placeholder)

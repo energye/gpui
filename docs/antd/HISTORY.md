@@ -2008,3 +2008,15 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API Placement✓；交互 上方弹出✓；视觉 视口内不裁剪✓。
 - **未做**：富文本 label/async/form/style-class/等宽弹层。
 - **提交**：[组件] 待提交
+
+### 修复轮：kit 输入框黑底（textinput.Box 深色自绘盖住组件白底）（2026-11-26）
+
+- **现象**：真窗 `go run ./examples/kit/mentions` 输入框内是黑色、看不到字；实为**所有用 textinput.Box 的 kit 输入框**（Input/InputNumber/Select 搜索/AutoComplete）都被 Box 的深色内填盖住。
+- **根因**：`textinput.Box.paintBorder` 内置固定**深色内填** `(0.13,0.15,0.18)` + 1.4px 深边框（独立 textinput demo 的皮）；kit 组件在它上层已画 antd 白底+边框，被 Box 深色内填盖住，深色文字压在黑底→不可见。
+- **修复层（能力所在层）**：`Box` 新增 `ownChrome` 开关（构造默认 true，保留独立 textinput demo 行为）+ `SetOwnChrome`；kit 五处建盒点（Input/InputNumber/Select 搜索/AutoComplete/Mentions）`SetOwnChrome(false)`，改由组件自画 antd 白底/边框。
+- **影响面/门禁**：共享件 `textinput` + 5 组件 → 全示例 build exit0 + **全量 headless regression windows=87 0 失败**；受影响 6 窗（auto-complete/form/input/input-number/mentions/select，其余弹层是 paint-only 触发框不含 Box 不受影响）四主题 fp **重基线 + check Δ=0**（mentions ink bands 明显变化＝深底已去除）。
+- **冗余复盘**：Box 是唯一文本编辑底层，无重复实现。
+- **方案取舍**：加开关而非直接改 paintBorder 默认（避免破坏独立 textinput demo 深色皮）；kit 显式关。
+- **完美形态四象限**：输入框 白底 + 字可见 ✓。
+- **未做**：非 kit 窗若想保留 Box 深色皮，默认 true 不受影响。
+- **提交**：[组件] 待提交

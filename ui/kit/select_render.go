@@ -142,6 +142,7 @@ func (in *SelectInstance) refresh() {
 		if in.input == nil {
 			ed := textinput.New()
 			in.input = textinput.NewInputBox(ed, bw, h-in.r.PadBlock*2, in.r.FontSize)
+			in.input.SetOwnChrome(false)
 			in.input.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
 			if in.props.Placeholder != "" {
 				in.input.SetPlaceholder(in.props.Placeholder)

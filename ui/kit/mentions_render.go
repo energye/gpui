@@ -135,6 +135,7 @@ func (in *MentionsInstance) refresh() {
 	if in.box == nil {
 		in.ed = textinput.New()
 		in.box = textinput.NewMultiLineInputBox(in.ed, w-in.r.PadInline*2, h-in.r.PadBlock*2, in.r.FontSize)
+		in.box.SetOwnChrome(false)
 		in.box.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
 		if in.props.Placeholder != "" {
 			in.box.SetPlaceholder(in.props.Placeholder)

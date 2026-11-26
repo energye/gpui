@@ -51,6 +51,9 @@ type Box struct {
 	Node     *focus.FocusNode
 	sched    func()
 	focused  bool
+	// ownChrome：是否由 Box 自绘边框/深色底（独立 textinput 用）。kit 输入框
+	// 自己画 antd 白底+边框时置 false，避免 Box 的深色内填盖住组件底色与文字。
+	ownChrome bool
 	caretOn  bool
 	// Cursor prototype (Flutter RenderEditable cursorWidth/cursorHeight/
 	// cursorOffset): cursorW is the bar width, cursorH the bar height
@@ -141,6 +144,7 @@ func newBoxShell(ed *Editor, w, h, fontSize float64, name string) *Box {
 		ed:           ed,
 		txt:          rendering.NewRenderText(""),
 	}
+	b.ownChrome = true
 	inner.Init(b)
 	// Flutter RenderEditable is both RelayoutBoundary and RepaintBoundary:
 	// typing 5000 chars must not relayout the whole window nor repaint
@@ -215,6 +219,7 @@ func NewBoxWithViewport(ed *Editor, w, h, fontSize float64) *Box {
 		useViewport:  true,
 		content:      rendering.NewRenderBox(),
 	}
+	b.ownChrome = true
 	outer.Init(b)
 	outer.SetRelayoutBoundary(true)
 	outer.SetRepaintBoundary(true)
@@ -281,7 +286,7 @@ func NewMultiLineInputBox(ed *Editor, w, h, fontSize float64) *Box {
 
 // paintBorder draws the shared box border + background.
 func (b *Box) paintBorder(pc *rendering.PaintContext, size rendering.Size) {
-	if b == nil || pc == nil || pc.DC == nil {
+	if b == nil || pc == nil || pc.DC == nil || !b.ownChrome {
 		return
 	}
 	if b.Disabled() {
@@ -464,6 +469,16 @@ func (b *Box) OnWheel(ev input.PointerEvent) bool {
 		return false
 	}
 	return b.wheelHook(ev)
+}
+
+// SetOwnChrome 控制 Box 是否自绘边框/深色底。kit 组件自画 antd 白底+边框时
+// 置 false（否则 Box 的深色内填会盖住组件底色、深字不可见）。
+func (b *Box) SetOwnChrome(v bool) {
+	if b == nil {
+		return
+	}
+	b.ownChrome = v
+	b.MarkNeedsPaint()
 }
 
 func (b *Box) SetDisabled(v bool) {

@@ -230,6 +230,7 @@ func (in *AutoCompleteInstance) refresh() {
 		} else {
 			in.box = textinput.NewInputBox(in.ed, contentW, contentH, in.r.FontSize)
 		}
+		in.box.SetOwnChrome(false)
 		in.box.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
 		if in.props.Placeholder != "" {
 			in.box.SetPlaceholder(in.props.Placeholder)
