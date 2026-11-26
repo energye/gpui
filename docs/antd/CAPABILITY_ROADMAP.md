@@ -78,6 +78,13 @@
 - 验收：每个 🟩 组件 officialcheck 0 红；每轮/大改基线强制跑。
 - 过渡（officialcheck CSS/struct 层未补齐前）：按 [COMPONENT_1TO1_VERIFY.md](./COMPONENT_1TO1_VERIFY.md) 模板逐组件跑 `styletruth`/`browserbase`，结果 **0 红/0 unmatched** 才算收工；未跑的 🟩 按 PROGRESS 口径提示计「待复核」。**已落地**：`spectools officialcheck` v0（rect 尺寸层）——读 `official_dom_<theme>.json` + 每组件 `officialcheck_<theme>.json` 映射，逐条比对官方 rect 尺寸 vs 我方声明值，出 checked/matched/unmatched/red/ok 判定（AutoComplete 首目标 0 红）。
 
+### P1 ★ 正确性机器门（L0–L3 + 组合；2026-11-26 立项）
+
+- 问题：窗上显示正确 = 外观/组合/交互每个细节都正确；用例只覆盖已知点。已实证四类错（黑底/无字模/键入不重画/占位双画）都没有门能抓。
+- 方案（详规见 [CORRECTNESS_GATES.md](./CORRECTNESS_GATES.md)）：L0 绘制归属（单一所有者/双画/覆盖）｜L1 布局与可见性不变式｜L2 官方真值全属性对账｜L3 交互末端与状态法则 + 组合矩阵。
+- 现状：**L1 v0 已接**——真窗 `--audit` 自动跑 `uitest.ScanVisual`（text-invisible / rect-zero，报告 JSON `lint` 段，覆盖率计数）；`GPUI_LINT_STRICT=1` 可按组件开阻断。首扫清单与逐组件清账见 PROGRESS「正确性机器门」。
+- 阶段：A 本轮（v0 + 首扫 + 计划入册）→ B 绘制归属 + 布局守恒 → C officialcheck 全属性 → D 状态法则 + 组合矩阵 → E 全组件 strict。
+
 ### P2 ② 动效/自定义绘制节点真窗快照（引擎）
 - 证据：BorderBeam 该节点实测快照不含其绘制（红填充 ratio=0；动效 Δ=0）。
 - 参照：Flutter `RenderProxyBox/RenderCustomPaint` + `RenderRepaintBoundary.toImage()`（快照须含节点自身绘制）。

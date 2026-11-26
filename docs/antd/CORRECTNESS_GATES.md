@@ -1,0 +1,108 @@
+# 正确性机器门（Correctness Gates）
+
+> 地位：组件"真正正确可用"的**验收面真源**（与 COMPONENT_DEV_MODE 的用例门并列）。
+> 用例查"已知点"，本门查"任何窗口都必须成立、不依赖具体用例"的法则 + 官方真值对账 + 可感知末端。
+> 只追加修订；状态账见 PROGRESS「正确性机器门」行，逐组件清账记录见 HISTORY。
+
+## 0. 要解决的问题
+
+窗上显示正确是**涌现结果**：外观（谁画了什么）＋布局/组合（几何守恒、层级、裁剪）＋交互/功能（事件、受控语义、末端效应）任一环错，画面就错。用一条条用例穷举只能覆盖"想得到的"。已实证的错类别（2026-11-26 修复轮）：
+
+- 深色内填盖住组件白底（两处绘制同属性）；
+- 编辑盒无字模 → 文字不落像素（绘制前提缺失）；
+- OnChange 覆盖 Box 自身 sync → 键入不重画（数据链被截断）；
+- 占位两处所有者 → 重影/加深（双画）。
+
+四例都不是"用例没写"，而是**没有任何门在"不预设问题"的情况下检查它们**。
+
+## 1. 四层门（L0–L3）
+
+### L0 绘制归属（paint provenance）
+- 法则：同一视觉属性（底/边框/文字/占位/焦点环/图标）只能有**一个所有者**；非显式声明浮层的节点不许覆盖他人；文字墨迹必须落在自身布局盒内。
+- 机器面：采集一帧的绘制指令归属（节点 × 属性 × 区域），按法则判红（双画/覆盖/越界）。
+- 现状：**未实现（Phase B）**。难点：retained 录制下 chrome 的 OnPaint 在 raster/record 期执行，Paint 钩子覆盖不到；需在录制层（`recordLayerContent`/`Record`）产出归属表。会话内已实证 Paint 钩子方案不可行（543 绘制指令、钩子 0 命中），故改为录制层采集。
+
+### L1 结构/布局/可见性不变式
+- 法则：非空文本节点在可见区域必须有墨迹；TrackedRect 尺寸 >0；元素不越出视口/裁剪（滚动容器内按自身裁剪判）；容器约束/不重叠按组合契约判。
+- 机器面（v0 已接）：真窗 `--audit` 结束自动跑 `uitest.ScanVisual`（`visual_lint.go`）：
+  - `text-invisible`：文本节点可见区无墨迹行（被盖/等色/裁没）；
+  - `rect-zero`：登记元素尺寸 ≤0；
+  - 覆盖率三计数（walked/seen/judged）随报告落盘，防"少扫了还绿"。
+- 覆盖边界（如实）：仅树内文本节点；chrome 直画标签归 L0。Transform 子树跳过并计数。
+- 接入：报告面默认不阻断；`GPUI_LINT_STRICT=1` 时 findings 计入失败。逐组件清账后该组件开 strict。
+
+### L2 官方真值对账（全属性）
+- 法则：官方每个可定位元素的 位置/尺寸/颜色/边框/字号/层叠/可见性 ↔ 我方数值，容差内一致；判据 0 红 / 0 unmatched。
+- 机器面：`spectools officialcheck`（现只做尺寸层）；Phase C 扩到位置归一化 + 计算样式（fg/bg/border/字体）+ 层叠/可见性。styletruth/browserbase 读数复用。
+- 现状：7 弹层组件尺寸层 0 红；全组件全属性未建。
+
+### L3 交互/功能末端 + 状态法则
+- 法则：功能判定=用户可感知末端（剪贴板真写入、选中真回填、弹层真开合、受控真不回写、禁用真无副作用）；键盘路由/焦点/IME 组合各有"必须/必须不"不变式。
+- 机器面：现有 `--audit` 注入用例 + C13 规则；补"状态法则"通用断言模板（受控/禁用/焦点各一组），Phase D 随组合矩阵铺开。
+- 现状：分组件零散覆盖；未做统一模板。
+
+## 2. 组合正确性（composition）
+
+组合窗独立成类（不占单组件真窗白名单）。机器面：
+- 断言**关系**而非存在：A 在 B 下方/间距/层叠顺序/不遮挡触发框/弹层在最上层/滚动容器只滚自己；
+- 组合矩阵（Phase D）：每组件 × {Row/Column/Stack/Scroll 容器、浮层叠层、Form、ConfigProvider size/variant/disabled scope、主题}；
+- 事件仲裁不变式：同一手势只被一个消费者赢（tap/wheel/drag/focus 不双吃）。
+
+## 3. 清账与接入流程（逐组件）
+
+1. 跑 `go run ./examples/kit/<name> --audit -theme <t>`（已自动含 L1 v0），读 `lint` 段；
+2. findings 分类 → 修**能力所在层**（禁示例层绕/禁补丁压现象）；
+3. 复跑至 0 findings 四主题 → 打开该组件 strict（门禁阻断）；
+4. 记 HISTORY 轮次 + PROGRESS 行；全组件清账完成后 `GPUI_LINT_STRICT=1` 进默认收工门。
+
+## 4. 当前台账（2026-11-26 首扫）
+
+| 层/法则 | 状态 | 证据 |
+|---|---|---|
+| L1 text-invisible / rect-zero | v0 已接（报告面） | 首扫结果见 §4.1 |
+| L1 布局守恒（约束/溢出/重叠） | 未建 | Phase B 同期 |
+| L0 绘制归属/单一所有者 | 未建 | Phase B（录制层采集） |
+| L2 officialcheck 全属性 | 尺寸层已建；位置/样式/层叠未建 | Phase C |
+| L3 状态法则模板 | 未建 | Phase D |
+| 组合矩阵 | 未建 | Phase D |
+
+### 4.1 首扫清单（2026-11-26，default 主题，v2 车道全组件窗）
+
+> 口径：真窗 `--audit` 结束时自动扫描；`judged`=真正落像素判定的文本节点数，findings 逐条给出 rect/文本/底色-中心像素。
+> 洪泛哨兵：>60% judged 同时无墨迹 → 归并为一条 `frame-suspect`（帧/坐标疑云，不当逐条缺陷）。
+
+| 窗 | judged | findings | zero_rects | 条目（截断） |
+| --- | --- | --- | --- | --- |
+| config-provider | 16 | 2 | 0 | text-invisible: > rect=219,439,231,461 (+1) |
+| table | 112 | 0 | 3 | rect-zero（布局塌陷） |
+| typography | 29 | 5 | 0 | text-invisible: more rect=1145,425,1176,442 (+4) |
+
+**覆盖范围**：69 个真窗审计车道窗（有 `RunReal` 接线）已扫；`border-beam`（⛔ 阻塞）本轮 exit≠0 未计；其余 17 窗（G 系列/legacy：anim-image/color-model/date-engine/f0-*/hello/modal-host/notice-queue/qrcode/spin_min/tour-mask/upload-semantics）无 `RunReal` 接线，lint 暂不覆盖（随真窗审计接线或重认证接入）。
+
+**首扫分类（2026-11-26）**：
+
+1. `config-provider` 2 条 —— **真实缺陷（P0）**：禁用实心按钮文字不可见（详见 §4.2）。
+2. `typography` 5 条（more/展开/--William Shakespeare，右侧 x≥994）—— **待分类**：需判定是"省略符号/后缀动作区真没画"还是"隐藏测量节点入树"；分类后修或给扫描加节点豁免（禁止无依据豁免）。
+3. `table` 3 个零尺寸（`tb-row-selection-custom#sel-1..3`，custom 行选择格）—— **待分类**：`TrackedRect` 包裹 custom render 是否未传播尺寸（审计矩形能力缺口→假绿风险）或真实布局塌陷。
+4. `date-picker` 首次扫描出现 112/112 全量无墨迹（已按洪泛哨兵归并）；最终口径重跑 0 findings —— 判定为**偶发陈旧帧**（K1 类），哨兵守门有效，继续观察。
+5. **render/text 线**：文字 alpha 合成偏重（暗色正文核心 #bb vs 单次合成 #dd；禁用字 α0.25 实测中心≈245 vs 单次合成≈184）——与 §4.2 同指，Phase C 前需在合成路径定位。
+
+### 4.2 首个真实缺陷（已定位，入账待修）
+
+- **禁用实心按钮文字不可见**：config-provider 窗 Transfer 禁用动作按钮 ">"/"<"，文本矩形 12×22，画面底色 (244,244,244)、中心 (245–247,245–247)——token `colorTextDisabled`(α0.25) 的文字在画面上几乎与底同色。
+- **定位**：`ui/kit/button_render.go` refresh 建文本时用 `r.Face.Text`（启用态字色，实心主色=白）；`faceNow()` 的 DisabledText 只在 hover/active 翻转的 `repaintState` 里应用，**初建 disabled 态从未生效** → 白字压灰底。
+- **归属**：组件层（Button 专属文件）修复即可；影响面=所有含 disabled 实心按钮的窗 → 修后需 Button V9 四主题 + 受影响窗 fp 重基线（列入下一轮，本轮只入账）。
+- **旁证（render/text 线）**：暗色正文核心色实测 #bb（单次 α 合成为 #dd）；本次禁用字 α0.25 实测中心≈245（单次合成应≈184）——两处同指"文字 alpha 合成偏重"，需在 render/text 文本合成路径定位（L2/L0 门后续验证）。
+
+## 5. 阶段计划
+
+- **Phase A（本轮）**：L1 v0（text-invisible/rect-zero）落地 + 全窗首扫 + 计划入册；报告面，strict 按组件开。
+- **Phase B**：L0 绘制归属（录制层采集：属性所有者/双画/覆盖）+ L1 布局守恒；先修首扫清单根因。
+- **Phase C**：officialcheck 扩全属性（位置/样式/层叠），逐组件 0 红。
+- **Phase D**：L3 状态法则模板 + 组合矩阵（每个组件至少 1 组合窗）。
+- **Phase E**：全组件 strict + 四主题进默认收工门；legacy 车道窗随重认证接入。
+
+## 6. 与人看的分工
+
+- 机器：结构/几何/真值/末端（可数、可复现）。
+- 人：审美观感（"好不好看"）与产品取舍；仍遵守禁图纪律（AI 侧证据一律数字）。

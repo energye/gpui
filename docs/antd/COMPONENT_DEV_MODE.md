@@ -121,7 +121,8 @@
 6. 探针已删；只提交本人文件。
 7. **轮次记录四必填**（缺一块=⑦未完成）：冗余复盘（复用/新增证据）/ 根因与修复层（非补丁）/ 方案取舍（更优解）/ 完美形态四象限自评。
 8. **机器门（提交前跑）**：`tools/roundgate.sh` 与 `tools/dockey.sh` 退出码均为 0（前者查轮次四必填；后者查文档体系一致 + roster/产物完整性 `tools/plancheck.py`，待复核队列只报不红）。
-9. **只有 1–8 全绿，才执行「⑦ 提交」**。
+9. **正确性机器门**：真窗 `--audit` 自动含视觉不变式扫描（L1 v0：text-invisible/rect-zero，报告在审计 JSON `lint` 段）。**该方法已开启 strict 的组件**：`GPUI_LINT_STRICT=1` 下 findings 必须为 0；未开 strict 的组件：轮次记录必须写明本次 findings 数与去向（修复/入账），禁止无视。矩阵与阶段见 [CORRECTNESS_GATES.md](CORRECTNESS_GATES.md)。
+10. **只有 1–9 全绿，才执行「⑦ 提交」**。
 
 **红线（违反=轮次未完成，禁止用任一当豁免）**
 

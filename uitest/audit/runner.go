@@ -35,6 +35,9 @@ type Report struct {
 	Skipped   int          `json:"skipped"`
 	Warn      int          `json:"warn"` // 豁免命中/启发式
 	Pass      bool         `json:"pass"` // Failed == 0
+	// Lint 视觉不变式扫描（真窗帧；headless=nil）。v0 报告面：默认不参与
+	// Pass 判定，GPUI_LINT_STRICT=1 时 findings 计入失败（见正确性机器门）。
+	Lint *LintReport `json:"lint,omitempty"`
 }
 
 // CaseReport is one case's verdict.

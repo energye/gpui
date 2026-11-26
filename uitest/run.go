@@ -108,6 +108,39 @@ func RunReal(win *kit.Window, controller Controller, specPath, reportPath, theme
 	driver := &genericRealDriver{controller: controller, win: win, tokens: ThemeTokens(themeName)}
 	runner := audit.Runner{Component: caseFileID(caseFile), File: caseFile, Driver: driver, Mode: "real-window", Theme: themeName}
 	rep := runner.Run()
+	// 视觉不变式扫描（正确性机器门 L1/L2 通用面）：与用例并行，查"任何窗口
+	// 都必须成立"的法则（文字可见性/零尺寸）。v0 默认报告面；GPUI_LINT_STRICT=1
+	// 时参与 Pass/退出码（逐组件清账后开启）。
+	var lintRoot rendering.RenderObject
+	_ = driver.onUI(func() { lintRoot = win.RootNode() })
+	if lint := ScanVisual(lintRoot, driver.captureFrame()); lint != nil {
+		rep.Lint = lint
+		fmt.Printf("visual-lint: walked=%d texts=%d judged=%d findings=%d zero_rects=%d skipped_transforms=%d\n",
+			lint.Walked, lint.TextsSeen, lint.CheckedTexts, len(lint.Findings), len(lint.ZeroRects), lint.SkippedTransforms)
+		for i, f := range lint.Findings {
+			if i >= 10 {
+				fmt.Printf("  … %d more findings (see report json)\n", len(lint.Findings)-i)
+				break
+			}
+			fmt.Printf("  [%s] %q rect=[%.0f,%.0f %.0fx%.0f] %s\n",
+				f.Kind, f.Text, f.Rect[0], f.Rect[1], f.Rect[2]-f.Rect[0], f.Rect[3]-f.Rect[1], f.Detail)
+		}
+		if os.Getenv("GPUI_LINT_STRICT") == "1" && !lint.OK() {
+			rep.Pass = false
+			var fails []string
+			for _, f := range lint.Findings {
+				fails = append(fails, fmt.Sprintf("%s %q rect=[%.0f,%.0f %.0fx%.0f] %s",
+					f.Kind, f.Text, f.Rect[0], f.Rect[1], f.Rect[2]-f.Rect[0], f.Rect[3]-f.Rect[1], f.Detail))
+			}
+			for _, id := range lint.ZeroRects {
+				fails = append(fails, "rect-zero "+id)
+			}
+			rep.Failed += len(fails)
+			rep.Cases = append(rep.Cases, audit.CaseReport{
+				Section: "视觉不变式", Name: "VL-1 窗口法则", Status: "fail", Failures: fails,
+			})
+		}
+	}
 	if data, err := json.MarshalIndent(rep, "", "  "); err == nil {
 		_ = os.WriteFile(reportPath, append(data, '\n'), 0o644)
 	}

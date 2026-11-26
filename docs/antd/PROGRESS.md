@@ -131,6 +131,13 @@
 | G6 上传语义 | `ui/kit/upload_*.go` + `examples/kit/upload-semantics/`（Upload 组件接入 F3 `examples/kit/upload/` 已绿） | 🟩已重认证（2026-11-22：spec v2 facts 车道+spec-auto 全绿；像素面挂账 DIFF-001；2026-11-24 目录归位 upload→upload-semantics） | 24fa509d | uid补齐+LIST_IGNORE+beforeUpload三返回+受控忽略+maxCount替换截断+默认Tick渐进+业务三回调+宿主三件+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800 |
 | G7 二维码编码库 | `ui/kit/qrcode_*.go` + `examples/kit/qrcode/`（QRCode 接入待 F5） | 🟩已重认证（2026-11-22：spec v2 facts 车道+spec-auto 全绿；像素面挂账 DIFF-001） | 24fa509d | skip2纯Go后端可换+白边剥离绘制层加+boost自动抬升+M升H实数+四态cover+刷新一次+静态吃主题；真窗第二跑3/3+Golden 0+resize回1200x800 |
 
+## 3.1 正确性机器门（横切大件，2026-11-26 立项）
+
+- 真源：[CORRECTNESS_GATES.md](./CORRECTNESS_GATES.md)（L0 绘制归属 / L1 布局与可见性 / L2 官方真值全属性 / L3 交互末端 + 组合矩阵）。
+- 现状：**L1 v0 已接**——真窗 `--audit` 自动跑视觉不变式扫描（`text-invisible`/`rect-zero`，审计 JSON `lint` 段含 walked/seen/judged 覆盖计数）；默认报告面，`GPUI_LINT_STRICT=1` 按组件开阻断。
+- 首扫（2026-11-26，default 主题，v2 车道窗）：windows=69 judged=5878 findings=7 zero_rects=3；命中窗=config-provider(2)、typography(5)；`table` 3 个零尺寸（custom 行选择）。分类与去向见真源 §4.1；**待修**：Button 初建 disabled 字色（P0）、render/text 文字 alpha 合成偏重、typography/table 待分类。
+- 清账流程与阶段见真源 §3/§5；每轮收工门已并入 DEV_MODE §2.3.2 收工单第 9 项。
+
 ## 5. 轮次记录（已迁出）
 
 > 全部轮次记录已迁至 [HISTORY.md](./HISTORY.md)（只追加）。本文件不再承载历史。
