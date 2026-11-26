@@ -1139,3 +1139,10 @@
 | 示例 | `examples/kit/mentions` | 新增 尺寸/状态/形态变体/异步加载 4 卡（窗 10 卡）；facts（height/status/variant/focus/blur/async）+ 7 条用例 | 四主题双车道 + fp 重基线 |
 | 示例 | `examples/kit/composition` | 新增 Form×Mentions 组合卡（官方 form demo）：Form.Item + Mentions 字段 + getMentions 校验 + 必填 | 组合验证窗独立类别 |
 | 测试 | `ui/kit/mentions_api_test.go` | filterOption（默认/自定义/false 等价）、validateSearch、loading 行消费、notFound 面板、getMentions | — |
+
+## 2026-11-27 修订（引擎文本 max-width 语义：shrink-to-fit）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 引擎 | `ui/rendering/text.go` | `RenderText.measureSize`：`MaxWidth` 配 `MaxLines/Ellipsis` 时不再强制撑满 cap；仅 `len(lines)>1 || IsOverflowed()` 填满，否则收缩到内容宽 | CSS/Flutter `max-width`（至多）语义；修 Form 短标签把尾随冒号挤入控件列（composition dark 2 findings→0） |
+| 测试 | `ui/rendering/text_maxwidth_test.go` | `TestMeasureSize_MaxWidthShrinkToFit`（短文本+Ellipsis 收缩 / 超长截断填满 / 换行填满） | — |

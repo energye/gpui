@@ -1285,12 +1285,14 @@ func (t *RenderText) measureSize() (w, h float64) {
 
 	maxW := t.MaxWidth
 	if maxW > 0 {
-		// Budgeted width: never exceed MaxWidth; use MaxWidth when content fills the box
-		// (wrap / ellipsis / multi-line), else shrink to longest line for short labels.
-		if longest >= maxW-0.5 || len(lines) > 1 || t.MaxLines > 0 || t.Overflow == TextOverflowEllipsis {
+		// CSS/Flutter max-width semantics: the box sizes to the content and is
+		// capped at MaxWidth. Only wrapped/truncated content fills the cap —
+		// ellipsis alone must not stretch a short run to the full width (Form
+		// labels: a short "Top coders" box must not push the trailing colon
+		// into the control column).
+		w = longest
+		if len(lines) > 1 || t.IsOverflowed() {
 			w = maxW
-		} else {
-			w = longest
 		}
 		if w > maxW {
 			w = maxW
