@@ -3536,6 +3536,170 @@
                 "expect": "restored"
               }
             ]
+          },
+          {
+            "name": "INK-typed 键入文本可见（default）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "in#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "in#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "hello"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "in#0",
+                "region": [
+                  0.06,
+                  0.15,
+                  0.6,
+                  0.9
+                ],
+                "color": "#202020",
+                "tolerance": 15,
+                "min_ratio": 0.002,
+                "note": "键入后文字区（左半）须出现正文核心色墨迹；色值为该主题合成后核心色校准值"
+              }
+            ]
+          },
+          {
+            "name": "INK-typed 键入文本可见（dark）",
+            "mode": "real-window",
+            "theme": "dark",
+            "given": {
+              "scrollTo": "in#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "in#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "hello"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "in#0",
+                "region": [
+                  0.06,
+                  0.15,
+                  0.6,
+                  0.9
+                ],
+                "color": "#bbbbbb",
+                "tolerance": 15,
+                "min_ratio": 0.002,
+                "note": "键入后文字区（左半）须出现正文核心色墨迹；色值为该主题合成后核心色校准值"
+              }
+            ]
+          },
+          {
+            "name": "INK-typed 键入文本可见（compact）",
+            "mode": "real-window",
+            "theme": "compact",
+            "given": {
+              "scrollTo": "in#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "in#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "hello"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "in#0",
+                "region": [
+                  0.06,
+                  0.15,
+                  0.6,
+                  0.9
+                ],
+                "color": "#3a3a3a",
+                "tolerance": 15,
+                "min_ratio": 0.002,
+                "note": "键入后文字区（左半）须出现正文核心色墨迹；色值为该主题合成后核心色校准值"
+              }
+            ]
+          },
+          {
+            "name": "INK-typed 键入文本可见（dark-compact）",
+            "mode": "real-window",
+            "theme": "dark-compact",
+            "given": {
+              "scrollTo": "in#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "in#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "hello"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "in#0",
+                "region": [
+                  0.06,
+                  0.15,
+                  0.6,
+                  0.9
+                ],
+                "color": "#aaaaaa",
+                "tolerance": 15,
+                "min_ratio": 0.002,
+                "note": "键入后文字区（左半）须出现正文核心色墨迹；色值为该主题合成后核心色校准值"
+              }
+            ]
           }
         ]
       },
@@ -3936,6 +4100,24 @@
                 "kind": "exists",
                 "anchor": "focus#0",
                 "min": 1
+              }
+            ]
+          },
+          {
+            "name": "IN-static 初始值可见（default）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "focus#0"
+            },
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "focus#0",
+                "color": "token:ColorText",
+                "tolerance": 45,
+                "min_ratio": 0.004,
+                "note": "静态初始值 \"Ant Design love you!\" 的正文墨迹"
               }
             ]
           }

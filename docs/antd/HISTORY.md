@@ -2046,3 +2046,21 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：空输入显示占位 ✓（Mentions/AutoComplete/Input）。
 - **未做（如实标注）**：Select ShowSearch 空输入是否同（其非搜索已 chrome 画占位）；Box placeholder 真窗不渲染的引擎根因待深挖。
 - **提交**：[组件] 待提交
+
+### 修复轮：编辑框"键入文本不可见"（kit 建盒未接 face + OnChange 覆盖 Box 自身 sync）（2026-11-26）
+
+- **现象（用户报障）**：真窗 `go run ./examples/kit/mentions` 在输入框里键入文本，画面不出字。
+- **定位（数字，不截图）**：审计 `typeText "hello"` → 编辑器事实通过（`in.change_count`=5）但触发框内 `inkBand`="no ink rows"（0 墨迹行）——键已进编辑器、像素无字；对照 `focus#0` 静态初始值 `colorRatio`=0.0094 有字 ⇒ 分离出"静态可见 / 键入不可见"两条路径。
+- **根因（两层，同一族组件）**：
+  1. **kit 五处建盒未 `SetFace`**：编辑盒文字用无字模降级路径绘制 → 真窗不落字（Mentions 直接模式实证：补 face 后墨迹带 [217,228] 出现）；
+  2. **Input/InputNumber/Select 建盒后把 `ed.OnChange` 整体覆盖成组件回调**，冲掉 Box 自身 `b.sync` → 绘制用文本节点永不更新（键入 0.0000，静态 0.0094 正好分离）。
+- **修复层（能力所在层）**：`textinput` 消费面——五处建盒点 `SetFace(in.ctx.Face)`；三处 OnChange 改链式（先 `boxSync` 再组件回调），与 Mentions/AutoComplete 既有写法对齐。未改 textinput 内部事件模型。
+- **用例（防复发，真窗像素）**：5 组件"键入文本可见"用例——Mentions 用 `inkBand`（无占位干扰）；Input/InputNumber/Select/AutoComplete 用正文核心色 `colorRatio`（左半文字区避开右侧图标；四主题核心色按合成后实测标定 `#202020`/`#bbbbbb`/`#3a3a3a`/`#aaaaaa`，tol 15，min_ratio 0.002）；Input 另加"静态初始值可见"守卫（viewport 模式）。
+- **门禁**：5 组件 × 4 主题 headless 20/20 failed=0；真窗 `--audit` 20/20 failed=0；受影响 6 窗（auto-complete/form/input/input-number/mentions/select）四主题 fp 重基线 + check Δ=0（24×2）；`api-audit` red=0 ×5；`coverage` PASS ×5；`go build ./examples/...` exit0；全量 headless regression **windows=87 build_fail=0 run_fail=0**。
+- **坑与教训**：①"静态值可见"≠"键入可见"——初始 `SetText` 与击键 `SetTextSpan`+OnChange 两条路径不同，断言必须面向键入末端；②"建盒后覆盖 ed.OnChange"的写法在 5 个组件重复出现，已全部收口为链式；③暗色 token 带 alpha，像素断言用合成后核心色，token RGB 直比会 0 命中。
+- **未做（如实标注）**：暗色正文核心色比单次 alpha 合成更暗（实测 #bb vs 理论 #dd）的"二次 alpha"疑点未深挖（归 text/渲染线）；Box 无 face 时静默降级不报错的绘制路径待查。
+- **冗余复盘**：复用各组件既有 chrome/事件链，无新增组件层 API；五处 SetFace 是同一能力接线（未抽 helper：各建盒点上下文不同，1 行接线）。
+- **根因与修复层**：现象/复现（审计注入）/定位（inkBand no ink rows + 文本事实通过）；修在 textinput 消费面（kit 建盒点）能力所在层，非补丁。
+- **方案取舍**：face 由 kit 显式传入（对齐 Flutter EditableText 文字样式随组件），不让 textinput 依赖 kit ctx；OnChange 用链式保留（沿用 Mentions/AutoComplete 已验证写法），不改 textinput 内部事件模型。
+- **完美形态四象限**：API（无新增公开面）/ 视觉（键入文字可见，四主题像素证据）/ 交互（键入/过滤/回填照旧绿）/ 动态（无新增动效）。
+- **提交**：本提交（commit 顶部 `[组件] 修编辑框键入文本不可见`）。

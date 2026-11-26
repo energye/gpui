@@ -143,12 +143,20 @@ func (in *SelectInstance) refresh() {
 			ed := textinput.New()
 			in.input = textinput.NewInputBox(ed, bw, h-in.r.PadBlock*2, in.r.FontSize)
 			in.input.SetOwnChrome(false)
+			in.input.SetFace(in.ctx.Face)
 			in.input.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
 			if in.props.Placeholder != "" {
 				in.input.SetPlaceholder(in.props.Placeholder)
 			}
 			in.input.SetDisabled(in.props.Disabled)
-			ed.OnChange = func() { in.onSearchText(ed.Text()) }
+			// 保留 box 自身文本 sync 再叠加搜索回调（覆盖会丢键入的画面更新）。
+			boxSync := ed.OnChange
+			ed.OnChange = func() {
+				if boxSync != nil {
+					boxSync()
+				}
+				in.onSearchText(ed.Text())
+			}
 			in.input.SetKeyHook(in.onSearchKey)
 		}
 		if ed := in.input.Editor(); ed != nil {

@@ -66,7 +66,7 @@
    "#ffffff",
    "#ffffff",
    "#f9f9f9",
-   "#fefefe",
+   "#fcfcfc",
    "#fcfcfc",
    "#ffffff",
    "#ffffff",
@@ -98,7 +98,7 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#fefefe",
+   "#fbfbfb",
    "#fcfcfc",
    "#ffffff",
    "#ffffff",
@@ -130,7 +130,7 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#fdfdfd",
+   "#fbfbfb",
    "#fcfcfc",
    "#ffffff",
    "#ffffff",
@@ -146,7 +146,7 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#fefefe",
+   "#fcfcfc",
    "#fcfcfc",
    "#ffffff",
    "#ffffff",
@@ -178,7 +178,7 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#fefefe",
+   "#f8f8f8",
    "#fcfcfc",
    "#ffffff",
    "#ffffff",
@@ -210,7 +210,7 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#fdfdfd",
+   "#fbfbfb",
    "#fbfbfb",
    "#fefefe",
    "#ffffff",
@@ -242,7 +242,7 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#fafafa",
+   "#f8f8f8",
    "#f8f8f8",
    "#ffffff",
    "#ffffff",
@@ -263,8 +263,8 @@
  "ink_bands": [
   {
    "start": 5,
-   "end": 215,
-   "ratio": 0.008983977955844014
+   "end": 223,
+   "ratio": 0.005862730382640015
   },
   {
    "start": 226,
@@ -293,8 +293,8 @@
   },
   {
    "start": 314,
-   "end": 318,
-   "ratio": 0.008333333333333333
+   "end": 327,
+   "ratio": 0.00960205078125
   },
   {
    "start": 330,
@@ -323,8 +323,8 @@
   },
   {
    "start": 415,
-   "end": 419,
-   "ratio": 0.008333333333333333
+   "end": 426,
+   "ratio": 0.00588623046875
   },
   {
    "start": 427,
@@ -343,8 +343,8 @@
   },
   {
    "start": 455,
-   "end": 459,
-   "ratio": 0.008333333333333333
+   "end": 471,
+   "ratio": 0.005939534505208333
   },
   {
    "start": 475,
@@ -373,8 +373,8 @@
   },
   {
    "start": 565,
-   "end": 569,
-   "ratio": 0.008333333333333333
+   "end": 578,
+   "ratio": 0.015432128906250002
   },
   {
    "start": 581,
@@ -403,8 +403,8 @@
   },
   {
    "start": 669,
-   "end": 673,
-   "ratio": 0.008333333333333333
+   "end": 682,
+   "ratio": 0.005847167968750001
   },
   {
    "start": 685,
@@ -433,8 +433,8 @@
   },
   {
    "start": 773,
-   "end": 777,
-   "ratio": 0.008333333333333333
+   "end": 786,
+   "ratio": 0.005847167968750001
   },
   {
    "start": 789,

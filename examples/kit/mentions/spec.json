@@ -891,6 +891,186 @@
                 "expect": "medium"
               }
             ]
+          },
+          {
+            "name": "B-men3 键入文本可见（default）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "men#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "men#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "hello"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#0.text",
+                "expect": "hello"
+              },
+              {
+                "kind": "inkBand",
+                "anchor": "men#0",
+                "region": [
+                  0.02,
+                  0.05,
+                  0.98,
+                  0.95
+                ],
+                "min_ratio": 0.01,
+                "max_offset": 30,
+                "note": "键入 hello 后触发框内须有文本墨迹"
+              }
+            ]
+          },
+          {
+            "name": "B-men3 键入文本可见（dark）",
+            "mode": "real-window",
+            "theme": "dark",
+            "given": {
+              "scrollTo": "men#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "men#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "hello"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#0.text",
+                "expect": "hello"
+              },
+              {
+                "kind": "inkBand",
+                "anchor": "men#0",
+                "region": [
+                  0.02,
+                  0.05,
+                  0.98,
+                  0.95
+                ],
+                "min_ratio": 0.01,
+                "max_offset": 30,
+                "note": "键入 hello 后触发框内须有文本墨迹"
+              }
+            ]
+          },
+          {
+            "name": "B-men3 键入文本可见（compact）",
+            "mode": "real-window",
+            "theme": "compact",
+            "given": {
+              "scrollTo": "men#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "men#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "hello"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#0.text",
+                "expect": "hello"
+              },
+              {
+                "kind": "inkBand",
+                "anchor": "men#0",
+                "region": [
+                  0.02,
+                  0.05,
+                  0.98,
+                  0.95
+                ],
+                "min_ratio": 0.01,
+                "max_offset": 30,
+                "note": "键入 hello 后触发框内须有文本墨迹"
+              }
+            ]
+          },
+          {
+            "name": "B-men3 键入文本可见（dark-compact）",
+            "mode": "real-window",
+            "theme": "dark-compact",
+            "given": {
+              "scrollTo": "men#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "men#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "hello"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#0.text",
+                "expect": "hello"
+              },
+              {
+                "kind": "inkBand",
+                "anchor": "men#0",
+                "region": [
+                  0.02,
+                  0.05,
+                  0.98,
+                  0.95
+                ],
+                "min_ratio": 0.01,
+                "max_offset": 30,
+                "note": "键入 hello 后触发框内须有文本墨迹"
+              }
+            ]
           }
         ]
       },

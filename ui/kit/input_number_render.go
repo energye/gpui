@@ -114,12 +114,20 @@ func (in *InputNumberInstance) refresh() {
 	contentH := h - in.r.PadBlock*2
 	in.box = textinput.NewInputBox(ed, contentW, contentH, in.r.FontSize)
 	in.box.SetOwnChrome(false)
+	in.box.SetFace(in.ctx.Face)
 	in.box.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
 	if in.props.Placeholder != "" {
 		in.box.SetPlaceholder(in.props.Placeholder)
 	}
 	in.box.SetDisabled(in.props.Disabled || in.props.ReadOnly)
-	ed.OnChange = func() { in.commitText(ed.Text()) }
+	// 保留 box 自身文本 sync 再叠加提交回调（覆盖会丢键入的画面更新）。
+	boxSync := ed.OnChange
+	ed.OnChange = func() {
+		if boxSync != nil {
+			boxSync()
+		}
+		in.commitText(ed.Text())
+	}
 	in.box.SetWheelHook(in.handleWheel)
 	in.box.SetFocusHook(in.onFocusChange)
 	in.box.SetKeyHook(func(ev input.KeyEvent) bool {

@@ -210,7 +210,7 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#fefefe",
+   "#fdfdfd",
    "#fefefe",
    "#fefefe",
    "#fcfcfc",
@@ -318,8 +318,13 @@
   },
   {
    "start": 654,
-   "end": 666,
-   "ratio": 0.011666666666666667
+   "end": 667,
+   "ratio": 0.009375000000000001
+  },
+  {
+   "start": 670,
+   "end": 672,
+   "ratio": 0.005
   },
   {
    "start": 716,

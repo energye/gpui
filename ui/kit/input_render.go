@@ -82,13 +82,20 @@ func (in *InputInstance) refresh() {
 	contentH := h - in.r.PadBlock*2
 	in.box = textinput.NewInputBox(ed, contentW, contentH, in.r.FontSize)
 	in.box.SetOwnChrome(false)
+	in.box.SetFace(in.ctx.Face)
 	in.box.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
 	if in.props.Placeholder != "" {
 		in.box.SetPlaceholder(in.props.Placeholder)
 	}
 	in.box.SetDisabled(in.props.Disabled)
-	if in.props.OnChange != nil {
-		ed.OnChange = func() {
+	// 保留 box 自身的文本 sync（b.sync），再叠加组件回调；直接覆盖会让
+	// 绘制用的文本节点永不更新（键入有字、画面无字）。
+	boxSync := ed.OnChange
+	ed.OnChange = func() {
+		if boxSync != nil {
+			boxSync()
+		}
+		if in.props.OnChange != nil {
 			in.props.OnChange(ed.Text())
 		}
 	}

@@ -1107,6 +1107,170 @@
                 "expect": 5
               }
             ]
+          },
+          {
+            "name": "INK-typed 键入文本可见（default）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "ac-uncertain"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "ac-uncertain",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "typeText": "abc"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "ac-uncertain",
+                "region": [
+                  0.06,
+                  0.15,
+                  0.6,
+                  0.9
+                ],
+                "color": "#202020",
+                "tolerance": 15,
+                "min_ratio": 0.002,
+                "note": "键入后文字区（左半）须出现正文核心色墨迹；色值为该主题合成后核心色校准值"
+              }
+            ]
+          },
+          {
+            "name": "INK-typed 键入文本可见（dark）",
+            "mode": "real-window",
+            "theme": "dark",
+            "given": {
+              "scrollTo": "ac-uncertain"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "ac-uncertain",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "typeText": "abc"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "ac-uncertain",
+                "region": [
+                  0.06,
+                  0.15,
+                  0.6,
+                  0.9
+                ],
+                "color": "#bbbbbb",
+                "tolerance": 15,
+                "min_ratio": 0.002,
+                "note": "键入后文字区（左半）须出现正文核心色墨迹；色值为该主题合成后核心色校准值"
+              }
+            ]
+          },
+          {
+            "name": "INK-typed 键入文本可见（compact）",
+            "mode": "real-window",
+            "theme": "compact",
+            "given": {
+              "scrollTo": "ac-uncertain"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "ac-uncertain",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "typeText": "abc"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "ac-uncertain",
+                "region": [
+                  0.06,
+                  0.15,
+                  0.6,
+                  0.9
+                ],
+                "color": "#3a3a3a",
+                "tolerance": 15,
+                "min_ratio": 0.002,
+                "note": "键入后文字区（左半）须出现正文核心色墨迹；色值为该主题合成后核心色校准值"
+              }
+            ]
+          },
+          {
+            "name": "INK-typed 键入文本可见（dark-compact）",
+            "mode": "real-window",
+            "theme": "dark-compact",
+            "given": {
+              "scrollTo": "ac-uncertain"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "ac-uncertain",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "typeText": "abc"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "ac-uncertain",
+                "region": [
+                  0.06,
+                  0.15,
+                  0.6,
+                  0.9
+                ],
+                "color": "#aaaaaa",
+                "tolerance": 15,
+                "min_ratio": 0.002,
+                "note": "键入后文字区（左半）须出现正文核心色墨迹；色值为该主题合成后核心色校准值"
+              }
+            ]
           }
         ]
       },
