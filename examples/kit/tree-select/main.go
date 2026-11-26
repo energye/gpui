@@ -70,8 +70,6 @@ func tsFixtures() []tsFixture {
 	f0 := def
 	f0.TrackID = "ts#0"
 	f0.TreeData = tsTreeData()
-	f0.Open = true
-	f0.OpenSet = true
 	f0.TreeDefaultExpandedKeys = []string{"parent 1"}
 	f0.Placeholder = "Please select"
 
@@ -93,8 +91,6 @@ func tsFixtures() []tsFixture {
 	f3.TrackID = "ts#3"
 	f3.TreeData = tsTreeData()
 	f3.TreeDefaultExpandAll = true
-	f3.Open = true
-	f3.OpenSet = true
 
 	// 可交互实例（初始关闭、非受控）：点击开合，验证 onChanged 重建真渲染。
 	f4 := def

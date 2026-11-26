@@ -1908,3 +1908,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：DatePicker/ColorPicker 面板 真窗几何 below+size+in_view ✓。
 - **未做**：Cascader/TreeSelect 同款（含 default-open 处理）；flip-above。
 - **提交**：[引擎] 待提交
+
+### F4 纠错轮：Cascader + TreeSelect 真窗弹层几何 + 锚点/外点关闭 + default-open 处理（2026-11-26）
+
+- **轮次类型**：F4 纠错（同模板 + default-open 处理）。影响面=`cascader_render`/`tree_select_render` + 各自 example/spec/fixtures；组件专属。
+- **实现**：两组件 refresh 前捕获布局后锚点（AbsRenderRect）；出流面板登记 `OnDismiss: in.dismiss` + `dismiss()`；去 paint 快照。**default-open 处理**：把 `OpenSet=true` 的静态开卡（ca#0/ca#2/ca#3、ts#0/ts#3）改为默认关闭（出流弹层只在交互开合时登记/渲染；Build 时触发器未布局算不出锚点）。
+- **spec**：CA-b1/CA-di1/TS-b1 由"默认开 is_open fact"改为真窗 click-open + `popup_count` + 真窗几何 `弹层 below 触发框 + in_view`（is_open fact 读的是新建实例不可靠，弃用）；CA-b2/TS-b2 加几何 below+in_view。
+- **门禁**：两组件四主题 headless/真窗 failed=0、fp Δ=0、api-audit red=0、coverage PASS、全示例 build exit0。
+- **冗余复盘**：复用 AbsRenderRect/overlay.Resolve/GestureBox；无副本。
+- **根因与修复层**：锚点/外点关/default-open 均落组件层（同模板）。
+- **方案取舍**：default-open 静态开卡改为关闭（更符合下拉语义，且出流弹层无法在 Build 未布局时定锚）；flip-above 真窗场景待补。
+- **完美形态四象限**：Cascader/TreeSelect 面板 真窗几何 below+in_view ✓；交互开合/选择 ✓。
+- **未做**：flip-above 真窗场景（各组件通用）。
+- **提交**：[引擎] 待提交

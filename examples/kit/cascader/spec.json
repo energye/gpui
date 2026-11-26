@@ -928,19 +928,42 @@
                 "anchor": "ca#0",
                 "color": "#424242",
                 "tolerance": 2,
-                "min_ratio": 0.010,
+                "min_ratio": 0.01,
                 "note": "绝对像素守卫：触发框 colorBorder 墨迹占比≥0.010（弹层已出流）"
               }
             ]
           },
           {
             "name": "CA-b1 打开",
+            "mode": "real-window",
             "theme": "default",
+            "given": {
+              "scrollTo": "ca#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "ca#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:ca#0.is_open",
-                "expect": true
+                "expr": "fact:ca.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "geometry",
+                "anchor": "ca-popup-ca#0",
+                "ref": "ca#0",
+                "relation": "below",
+                "in_view": true,
+                "note": "F4 级联弹层真实屏幕矩形 below 触发框 + 视口内"
               }
             ]
           },
@@ -955,7 +978,10 @@
               {
                 "click": {
                   "anchor": "ca#4",
-                  "frac": [0.5, 0.5]
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
                 }
               }
             ],
@@ -982,6 +1008,13 @@
                 "expr": "fact:ca.popup.w",
                 "expect": 111,
                 "note": "单列 controlItemWidth=111"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "ca-popup-ca#4",
+                "ref": "ca#4",
+                "relation": "below",
+                "in_view": true
               }
             ]
           }
@@ -1008,12 +1041,27 @@
         "cases": [
           {
             "name": "CA-di1 打开",
+            "mode": "real-window",
             "theme": "default",
+            "given": {
+              "scrollTo": "ca#2"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "ca#2",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:ca#2.is_open",
-                "expect": true
+                "expr": "fact:ca.popup_count",
+                "expect": 1
               }
             ]
           }

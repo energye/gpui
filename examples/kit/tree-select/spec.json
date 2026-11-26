@@ -956,7 +956,7 @@
                 "anchor": "ts#0",
                 "color": "#424242",
                 "tolerance": 2,
-                "min_ratio": 0.010,
+                "min_ratio": 0.01,
                 "note": "绝对像素守卫：触发框 colorBorder（弹层已出流）"
               }
             ]
@@ -986,19 +986,42 @@
                 "anchor": "ts#0",
                 "color": "#424242",
                 "tolerance": 2,
-                "min_ratio": 0.010,
+                "min_ratio": 0.01,
                 "note": "绝对像素守卫：触发框 colorBorder（弹层已出流）"
               }
             ]
           },
           {
             "name": "TS-b1 打开",
+            "mode": "real-window",
             "theme": "default",
+            "given": {
+              "scrollTo": "ts#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "ts#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:ts#0.is_open",
-                "expect": true
+                "expr": "fact:ts.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "geometry",
+                "anchor": "ts-popup-ts#0",
+                "ref": "ts#0",
+                "relation": "below",
+                "in_view": true,
+                "note": "F4 树下拉真实屏幕矩形 below 触发框 + 视口内"
               }
             ]
           },
@@ -1013,7 +1036,10 @@
               {
                 "click": {
                   "anchor": "ts#4",
-                  "frac": [0.5, 0.5]
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
                 }
               }
             ],
@@ -1034,6 +1060,13 @@
                 "expr": "fact:ts.popup.w",
                 "expect": 184,
                 "note": "面板宽=触发框 184"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "ts-popup-ts#4",
+                "ref": "ts#4",
+                "relation": "below",
+                "in_view": true
               }
             ]
           }

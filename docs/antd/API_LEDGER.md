@@ -1055,3 +1055,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/date_picker_render`/`color_picker_render` | 布局后锚点捕获 + OnDismiss/dismiss；去 paint 快照 | 真窗真实定位 + 外点关 |
 | 示例 | `examples/kit/date-picker`/`color-picker` | 各加真窗几何 below+size+in_view | 面板真屏幕矩形验证 |
+
+## 2026-11-26 修订（F4 纠错：Cascader + TreeSelect 真窗几何 + 锚点/外点关闭 + default-open）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/cascader_render`/`tree_select_render` | 布局后锚点捕获 + OnDismiss/dismiss；去 paint 快照 | 真窗真实定位 + 外点关 |
+| 示例 | `examples/kit/cascader`/`tree-select` | default-open 静态开卡改关闭；打开用例改 click-open + popup_count + 真窗几何 below+in_view | 出流弹层只在交互时渲染 |

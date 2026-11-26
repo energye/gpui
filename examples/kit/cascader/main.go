@@ -71,8 +71,6 @@ func caFixtures() []caFixture {
 	f0 := def
 	f0.TrackID = "ca#0"
 	f0.Options = caOptions()
-	f0.Open = true
-	f0.OpenSet = true
 	f0.Placeholder = "Please select"
 
 	f1 := def
@@ -88,15 +86,11 @@ func caFixtures() []caFixture {
 		}},
 		{Value: "jiangsu", Label: "Jiangsu"},
 	}
-	f2.Open = true
-	f2.OpenSet = true
 
 	f3 := def
 	f3.TrackID = "ca#3"
 	f3.Options = caOptions()
 	f3.ChangeOnSelect = true
-	f3.Open = true
-	f3.OpenSet = true
 
 	// 可交互实例（初始关闭、非受控）：点击开合，验证 onChanged 重建真渲染。
 	f4 := def
