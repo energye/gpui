@@ -2033,3 +2033,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：空输入显示 placeholder ✓。
 - **未做（如实标注）**：AutoComplete/Input/Select 的 placeholder 是否同受此 Box 影响待核（单行 Box 值能画，占位待验）。
 - **提交**：[组件] 待提交
+
+### 修复轮：AutoComplete / Input 占位提示真窗不渲染（2026-11-26）
+
+- **同源**：`textinput.Box` 的 placeholder 在真窗不渲染（单行/多行都中招；`r5_control_test` headless 正常）——故所有靠 Box 占位的输入框空框都"看不到字"。
+- **数字证据**：AutoComplete ac#0（有 placeholder）白底占比 0.8467 < ac#4（无 placeholder）0.8956 ＝ 占位墨迹已出现（探针须用白底差分：占位是 `PlaceholderColor` 浅灰，非 `colorText`）。
+- **修复层**：`AutoComplete.paintTrigger`、`Input.paintShell` 空值时 **chrome 自绘 placeholder**（`PlaceholderColor`），不再依赖 Box placeholder（与 Select/Mentions 一致）。
+- **门禁**：两窗四主题 headless/真窗 failed=0、fp Δ=0（重基线）、api red=0、coverage PASS、全示例 build exit0、**全量 headless regression windows=87 0 失败**。
+- **冗余复盘**：占位绘制在各组件 chrome（同 Select 做法）；各组件 cy/prefix 计算不同，暂内联未抽 helper。
+- **根因与修复层**：Box placeholder 真窗不渲染 → 组件 chrome 画占位（装饰所在层）。
+- **方案取舍**：chrome 自绘占位（可控、与兄弟组件一致）；Box placeholder 真窗不渲染的引擎时机根因列为待查。
+- **完美形态四象限**：空输入显示占位 ✓（Mentions/AutoComplete/Input）。
+- **未做（如实标注）**：Select ShowSearch 空输入是否同（其非搜索已 chrome 画占位）；Box placeholder 真窗不渲染的引擎根因待深挖。
+- **提交**：[组件] 待提交

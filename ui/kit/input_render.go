@@ -190,6 +190,21 @@ func (in *InputInstance) paintShell(pc *rendering.PaintContext, size rendering.S
 	if in.props.Prefix != "" {
 		in.paintAffix(pc, in.props.Prefix, r.PadInline, cyAffix, r.ClearIconSize, r.PlaceholderColor, r.TextColor, true)
 	}
+	// 占位提示（空值时组件自绘；Box placeholder 真窗不渲染）。
+	if in.Text() == "" && in.props.Placeholder != "" {
+		cx := r.PadInline
+		if in.props.Prefix != "" {
+			cx += AffixWidth(in.ctx.Theme, in.ctx.Face, in.props.Prefix, r.FontSize) + r.AffixPadding
+		}
+		lbl := prim.NewLabel(prim.LabelProps{
+			Text:  in.props.Placeholder,
+			Style: prim.TextStyle{FontSize: r.FontSize, Color: r.PlaceholderColor, HasColor: true, Weight: 400},
+			Seed:  in.ctx.Theme,
+			Face:  in.ctx.Face,
+		})
+		th := r.FontSize * in.ctx.Theme.LineHeight
+		pc.PaintChildAt(lbl, cx, cyAffix-th/2)
+	}
 	// 后缀（右侧；图标或文本）。
 	if in.props.Suffix != "" {
 		in.paintAffix(pc, in.props.Suffix, w-r.PadInline, cyAffix, r.ClearIconSize, r.PlaceholderColor, r.TextColor, false)

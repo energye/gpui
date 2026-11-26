@@ -558,6 +558,10 @@ func (in *AutoCompleteInstance) paintTrigger(pc *rendering.PaintContext, size re
 		bw := in.ctx.Theme.LineWidth
 		rendering.StrokeRectBorder(pc, 0, 0, w, h, r.Radius, bw, border.R, border.G, border.B, border.A)
 	}
+	// 占位提示（空值时组件自绘；Box placeholder 真窗不渲染）。
+	if in.search == "" && in.props.Placeholder != "" {
+		in.paintText(pc, in.props.Placeholder, r.PadInline, h/2, r.FontSize, r.PlaceholderColor)
+	}
 	arrowX := w - r.PadInline - r.ShowArrowPad
 	if in.props.AllowClear && in.search != "" && !in.props.Disabled {
 		in.paintGlyph(pc, arrowX-r.ClearIconSize-r.AffixPadding, h/2, r.ClearIconSize, r.PlaceholderColor)
