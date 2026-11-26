@@ -138,9 +138,7 @@ func (in *MentionsInstance) refresh() {
 		in.box.SetOwnChrome(false)
 		in.box.SetFace(in.ctx.Face)
 		in.box.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
-		if in.props.Placeholder != "" {
-			in.box.SetPlaceholder(in.props.Placeholder)
-		}
+		// 占位单源：chrome 层自绘（paintTrigger）；Box placeholder 不设，避免双画。
 		in.box.SetDisabled(in.props.Disabled)
 		// 保留 box 的文本 sync，再叠加组件回调（建盒后再设，避免被 b.sync 覆盖）。
 		boxSync := in.ed.OnChange

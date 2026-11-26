@@ -145,9 +145,7 @@ func (in *SelectInstance) refresh() {
 			in.input.SetOwnChrome(false)
 			in.input.SetFace(in.ctx.Face)
 			in.input.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
-			if in.props.Placeholder != "" {
-				in.input.SetPlaceholder(in.props.Placeholder)
-			}
+			// 占位单源：chrome 层自绘（paintTrigger）；Box placeholder 不设，避免双画。
 			in.input.SetDisabled(in.props.Disabled)
 			// 保留 box 自身文本 sync 再叠加搜索回调（覆盖会丢键入的画面更新）。
 			boxSync := ed.OnChange

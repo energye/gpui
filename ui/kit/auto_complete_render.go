@@ -233,9 +233,7 @@ func (in *AutoCompleteInstance) refresh() {
 		in.box.SetOwnChrome(false)
 		in.box.SetFace(in.ctx.Face)
 		in.box.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
-		if in.props.Placeholder != "" {
-			in.box.SetPlaceholder(in.props.Placeholder)
-		}
+		// 占位单源：chrome 层自绘（paintTrigger）；Box placeholder 不设，避免双画。
 		in.box.SetDisabled(in.props.Disabled)
 		// 保留 box 自身的文本 sync（b.sync），再叠加组件回调。
 		boxSync := in.ed.OnChange

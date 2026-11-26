@@ -69,9 +69,9 @@
    "#ffffff",
    "#fdfcfc",
    "#f5f5f5",
-   "#f1f1f1",
-   "#f0f0f0",
-   "#f0f0f0",
+   "#fafafa",
+   "#fafafa",
+   "#fbfbfb",
    "#fdfdfd",
    "#fdfdfd",
    "#fefefe",
@@ -85,9 +85,9 @@
    "#ffffff",
    "#fefdfd",
    "#f4f4f4",
-   "#f1f1f1",
-   "#efefef",
-   "#f0f0f0",
+   "#fafafa",
+   "#fafafa",
+   "#fbfbfb",
    "#fdfdfd",
    "#fdfdfd",
    "#fefefe",
@@ -149,8 +149,8 @@
    "#ffffff",
    "#ffffff",
    "#f8f8f8",
-   "#f3f3f3",
-   "#fafafa",
+   "#fbfbfb",
+   "#fefefe",
    "#fefefe",
    "#fefefe",
    "#fefefe",
@@ -212,8 +212,8 @@
    "#fdfdfd",
    "#f8f8f8",
    "#efefef",
-   "#f1f1f1",
-   "#f7f7f7",
+   "#f6f6f6",
+   "#fbfbfb",
    "#fefefe",
    "#fefefe",
    "#ffffff",
@@ -228,10 +228,10 @@
    "#fdfdfd",
    "#ffffff",
    "#fbfbfb",
-   "#fbfbfb",
    "#fdfdfd",
    "#fefefe",
    "#fefefe",
+   "#fefefe",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -242,8 +242,8 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#f1f1f1",
-   "#fcfcfc",
+   "#f4f4f4",
+   "#fefefe",
    "#fefefe",
    "#fefefe",
    "#fefefe",
@@ -277,9 +277,14 @@
    "ratio": 0.32666666666666666
   },
   {
-   "start": 212,
+   "start": 213,
+   "end": 225,
+   "ratio": 0.055775146484375
+  },
+  {
+   "start": 226,
    "end": 227,
-   "ratio": 0.0229754638671875
+   "ratio": 0.005833333333333334
   },
   {
    "start": 235,
@@ -292,9 +297,9 @@
    "ratio": 0.32666666666666666
   },
   {
-   "start": 268,
+   "start": 269,
    "end": 283,
-   "ratio": 0.024935506184895834
+   "ratio": 0.01905731201171875
   },
   {
    "start": 291,
@@ -322,9 +327,9 @@
    "ratio": 0.32666666666666666
   },
   {
-   "start": 453,
+   "start": 454,
    "end": 464,
-   "ratio": 0.0595458984375
+   "ratio": 0.047132161458333335
   },
   {
    "start": 475,
@@ -357,9 +362,9 @@
    "ratio": 0.22666666666666666
   },
   {
-   "start": 691,
+   "start": 692,
    "end": 703,
-   "ratio": 0.07394449869791667
+   "ratio": 0.06341389973958333
   },
   {
    "start": 714,
@@ -377,9 +382,9 @@
    "ratio": 0.3433333333333333
   },
   {
-   "start": 793,
+   "start": 794,
    "end": 800,
-   "ratio": 0.031953125
+   "ratio": 0.01609375
   }
  ],
  "ink_tolerance": 24

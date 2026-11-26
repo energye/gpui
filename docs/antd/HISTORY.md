@@ -2064,3 +2064,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **方案取舍**：face 由 kit 显式传入（对齐 Flutter EditableText 文字样式随组件），不让 textinput 依赖 kit ctx；OnChange 用链式保留（沿用 Mentions/AutoComplete 已验证写法），不改 textinput 内部事件模型。
 - **完美形态四象限**：API（无新增公开面）/ 视觉（键入文字可见，四主题像素证据）/ 交互（键入/过滤/回填照旧绿）/ 动态（无新增动效）。
 - **提交**：本提交（commit 顶部 `[组件] 修编辑框键入文本不可见`）。
+
+### 补记：占位提示单源（去 Box 双画）（2026-11-26）
+
+- **现象/定位（数字）**：face 接上后 Box 自身 placeholder 开始落像素，与四组件 chrome 自绘占位**双画**；fp check 实证：Input 墨迹带 33→31、Select 墨带 [572,578)→[568,578)、form 颜色网格 Δ33>24——去掉 Box 占位后这些差异消失方向与单画一致。
+- **修复层**：Input/Select/AutoComplete/Mentions 建盒不再 `SetPlaceholder`（占位单源=组件 chrome；paintShell/paintTrigger 已自绘）。InputNumber 无 chrome 占位，保留 Box 占位（viewport 模式静态文本可画，face 接线后正常）。
+- **门禁**：4 组件 × 4 主题 headless/真窗 failed=0；form/input/select 四主题 fp 重基线 + 6 窗 check Δ=0；api-audit red=0 ×4；全示例 build exit0；全量 headless regression windows=87 0 失败。
+- **冗余复盘**：占位绘制面收敛为 chrome 一处；Box 占位 API 保留给独立 textinput（无新增实现）。
+- **根因与修复层**：双画根因=占位两处所有者；修在建盒接线层（不设 Box 占位），非补丁。
+- **方案取舍**：chrome 单源（可控制位置/前缀偏移，与 antd 一致）优先于依赖 Box 占位。
+- **完美形态四象限**：API（无变化）/ 视觉（占位单画，无重影/加深）/ 交互（不变）/ 动态（不变）。
+- **提交**：本提交（`[组件] 占位提示单源`）。

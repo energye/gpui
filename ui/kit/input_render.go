@@ -84,9 +84,8 @@ func (in *InputInstance) refresh() {
 	in.box.SetOwnChrome(false)
 	in.box.SetFace(in.ctx.Face)
 	in.box.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
-	if in.props.Placeholder != "" {
-		in.box.SetPlaceholder(in.props.Placeholder)
-	}
+	// 占位单源：由组件 chrome 画（见 paintShell）；Box placeholder 不再设置，
+	// 避免 face 接上后 Box 与 chrome 双画（带前缀时位置错位/无前缀处加深）。
 	in.box.SetDisabled(in.props.Disabled)
 	// 保留 box 自身的文本 sync（b.sync），再叠加组件回调；直接覆盖会让
 	// 绘制用的文本节点永不更新（键入有字、画面无字）。
