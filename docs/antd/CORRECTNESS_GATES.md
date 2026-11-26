@@ -94,12 +94,13 @@
   - `spectools officialrect`（新）：全组件自动 **triage**——跑组件真窗 `--audit` 取我方 TrackedRect 读数（审计 JSON 新增 `rects`：页面坐标+节点文本），与官方 DOM 按文本保守配对（**全组件唯一 + 粒度相近**）；硬判=高度（tol 0.75）与同排内在间距（≤40px，tol 2.5）；宽度/大间距归 info（跨引擎字体、容器宽差异，不判红）。`--dump-rects` 落 `testdata/our_rects_<theme>.json`。
   - `spectools officialcheck` v2：checks 新增 `anchor` 模式（官方 vs 我方 rect 直比）与 `dx` 间距、`text`/`ref_text` 精确选元素（同 cls 多实例必需）；旧"声明值"模式不变。
 - **覆盖**：33 个有官方读数组件全量 triage（default 主题）；保守配对 44 对；**映射 10 组件 / 37 条检查全 0 红 0 unmatched**（7 既有手工 + avatar/tag/typography 自动生成）；其余 23 组件无"文本唯一"对（switch/slider/avatar 图等无文案控件）→ 需 selector 级映射（Phase C 续）。
-- **triage 8 条已定性（2026-11-26）**：
-  - **statistic（63.7 vs 56）＝引擎布局缓存失效**：子树文本实测 22+4+37.71=63.71（与官方一致），但根 RenderFlex 缓存在 56；对同约束重排即 63.71（`MarkNeedsLayout` 后一致）——子节点后置重排未把祖先标脏，`LayoutSkipIfClean` 返回旧尺寸。归**引擎布局失效轮**（非组件缺陷）。
-  - timeline（192 vs 178）：同类（根/子高度不一致，待同轮引擎修复后复测）。
-  - typography Esc（23.78 vs 22）：官方为富内联 `<kbd>`（padding/border 抬高行盒），我方纯文本——属已知 **Typography 富内联子节点缺口**（⛔ 能力前置），非新缺陷。
-  - result 4 条（Δ2~6）：容器级小差，待引擎修复后复测归零或单独定位。
-  - 证据工具升级：lint 报告新增 `texts`/`all_texts`（页面坐标+可见矩形），支持逐子树高度/坐标核对；`kit.Text` 默认行高对齐 antd body `lineHeight`（face 原生值下零视觉变化，跨字体平台纠正语义）。
+- **triage 8 条已定性（2026-11-26，含一次更正）**：
+  - **statistic（63.7 vs 56）＝示例层硬编码高度**：`statCol` 把卡片包 `SizedBox(300, 22+2+32=56)`，压扁了内容（子树 22+4+37.71=63.71=官方）。修复=只定宽（`SizedBox(300,0)`），triage 复测 **0 红**、四主题 V9 绿。Flex 调试证明引擎按给定约束正常布局（此前"引擎缓存失效"判断**已更正**，见 HISTORY 更正轮）。
+  - **alert / timeline ＝组件 auto-height 塌陷（新发现，待组件轮）**：去掉示例兜高后暴露真实缺陷——Alert（无描述）根高 **16**（官方文字行 25.14）、Timeline 根高 **44**（官方 192）。示例高度暂时回退，缺陷带证据入账。
+  - timeline（192 vs 178，旧值）：示例兜高致；真实组件缺陷见上。
+  - typography Esc（23.78 vs 22）：官方富内联 `<kbd>`（padding/border 抬行盒），我方纯文本——已知 Typography 富内联缺口（⛔），非新缺陷。
+  - result 4 条（Δ2~6）：容器级小差，待组件轮复测归零或定位。
+  - 证据工具升级：lint 报告新增 `texts`/`all_texts`（页面坐标+可见矩形）；`kit.Text` 默认行高对齐 antd body `lineHeight`（face 原生值下零视觉变化）。
 - **门禁定位**：officialcheck（含 anchor 检查）为**已映射组件**的硬门（0 红）；officialrect 为 triage 报告面（`--strict` 预留，清零后接）。
 
 ### 4.3 门覆盖外的形状语义（2026-11-26 用户报障）

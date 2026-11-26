@@ -156,17 +156,14 @@ func statCol(demo string) kit.Widget {
 		if f.Demo != demo {
 			continue
 		}
+		// 只定宽（300），高度交给组件自身（官方 height auto：标题 22 + header
+		// paddingBottom 4 + 正文 37.71 = 63.71）。禁止示例层写死内容高度——
+		// 会把真实布局压扁（同 Button 方形兜底类缺陷）。
 		if f.Timer != nil {
-			items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(300, 60, kit.StatisticTimer(*f.Timer))))
+			items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(300, 0, kit.StatisticTimer(*f.Timer))))
 			continue
 		}
-		h := 22 + 2 + 32
-		if f.Props.Title != "" {
-			h = 22 + 2 + 32
-		} else {
-			h = 32
-		}
-		items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(300, float64(h), kit.Statistic(f.Props))))
+		items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(300, 0, kit.Statistic(f.Props))))
 	}
 	return kit.ColumnSpacing(12, items...)
 }

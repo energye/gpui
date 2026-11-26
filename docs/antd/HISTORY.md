@@ -2190,3 +2190,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **方案取舍**：先在门里把"伪差异 vs 真缺陷"分清（kbd/容器/缓存），不硬改组件掩盖引擎问题；引擎签名/冒泡修复单列一轮。
 - **完美形态四象限**：工具（texts/all_texts 证据 + 页面坐标）/ 覆盖（8 条全部定性归档）/ 接入（--audit 自动）/ 数据（ROADMAP P0★ + 真源 §4.4）。
 - **提交**：本提交（`[工具] triage 定性证据 + Text 行高默认`）。
+
+### 更正轮：statistic 高差根因＝示例硬编码高度（非引擎缓存）+ Alert/Timeline auto-height 缺陷入账（2026-11-26）
+
+- **更正上一轮结论**：HISTORY「triage 8 条定性」把 statistic/timeline 判为"引擎布局缓存失效"**有误**。本轮定位到示例层 `statCol` 的 `SizedBox(300, 22+2+32=56)` 硬编码高度：组件子树 22+4+37.71=63.71（=官方），被示例盒压扁；Flex 收到 tight 56 属正常按约束布局（临时 flex 调试栈证实，调试代码已移除）。
+- **修复（Statistic）**：示例改为"只定宽"`SizedBox(300, 0, …)`（Timer 同）→ officialrect triage **0 红**（63.7=官方），四主题 headless/真窗 failed=0、fp 重基线 Δ=0、api/coverage 绿。
+- **新发现（入账待组件轮）**：同法移除兜高后 **Alert（无描述）根高 16、Timeline 根高 44**，远小于官方（25.14 / 192）——两组件 auto-height 塌陷，长年被示例硬编码高度掩盖。示例高度已暂时回退（不让窗户变坏），缺陷入 ROADMAP P1★ 与真源 §4.4。
+- **验证**：全示例 build + 全窗 headless regression 87/87；statistic 四主题 fp Δ=0。
+- **未做（如实标注）**：Alert/Timeline auto-height 组件修复（组件轮）；result 4 条 Δ2~6 复测。
+- **冗余复盘**：删除示例手算高度；复用 officialrect triage 作验收；未改组件/引擎代码（Flex 调试为临时，已清）。
+- **根因与修复层**：根因＝示例层重复实现组件高度（违反"示例不改外观事实"）；修在示例摆位层，组件语义回归 autо。
+- **方案取舍**：先修可证的一项（Statistic），对暴露真缺陷的 Alert/Timeline 选择"回退示例+入账组件缺陷"，避免以示例兜底继续掩盖。
+- **完美形态四象限**：示例（Statistic 只定宽）/ 真值（triage 0 红）/ 门禁（V9+fp+api+coverage）/ 台账（更正记录 + 新缺陷入册）。
+- **提交**：本提交（`[组件] Statistic 示例去硬编码高度 + 更正 triage 结论`）。
