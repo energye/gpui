@@ -1996,3 +1996,15 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API ReadOnly✓；交互 键入被拦/可聚焦✓；视觉 正常外观✓。
 - **未做**：placement(P1)/富文本 label；只读态选中/复制 E2E 断言。
 - **提交**：[组件] 待提交
+
+### 能力轮：Mentions 弹出位置 placement（官方 placement demo）（2026-11-26）
+
+- **轮次类型**：缺口补齐（placement 多方向）。影响面=`mentions_props/render` + example/spec；组件专属（复用 PopupHost overlay.Resolve）。
+- **实现**：`MentionsProps.Placement`（bottom/top/bottomLeft/...；空=bottom）；`syncPopup` 把 `overlay.Placement(prop)` 传给弹层，PopupHost `overlay.Resolve` 按方向定位+视口 flip/shift。示例新增"弹出位置"卡（men#6 placement=top）。
+- **验证**：`men#6.placement` 事实 + 真窗 `MEN-pl2`（滚到贴底→点开→`geometry 弹层 above 触发框 + in_view`）；四主题 headless/真窗 failed=0、fp Δ=0(重基线)、api red=0、coverage PASS、全示例 build exit0。
+- **冗余复盘**：复用 PopupHost/overlay.Resolve 的 placement/flip，未新造定位。
+- **根因与修复层**：placement 缺 → 组件暴露 prop 到既有 overlay.Resolve（能力所在层）。
+- **方案取舍**：放置委托 overlay.Resolve（不重算方向）；等宽/自定义 render 仍 DIFF。
+- **完美形态四象限**：API Placement✓；交互 上方弹出✓；视觉 视口内不裁剪✓。
+- **未做**：富文本 label/async/form/style-class/等宽弹层。
+- **提交**：[组件] 待提交

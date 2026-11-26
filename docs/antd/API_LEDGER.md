@@ -1104,3 +1104,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/mentions_props/render` | `MentionsProps.ReadOnly`（→ Editor.SetReadOnly） | 只读：可聚焦不可编辑、正常外观、不出 @ |
 | 示例 | `examples/kit/mentions` | 禁用卡加只读实例 men#5；MEN-ro1/ro2 用例 | 事实 + 真窗键入被拦 |
+
+## 2026-11-26 修订（Mentions placement）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/mentions_props/render` | `MentionsProps.Placement`（→ overlay.Placement → PopupHost Resolve） | 弹层多方向定位（top/…） |
+| 示例 | `examples/kit/mentions` | 新增"弹出位置"卡 men#6(placement=top)；MEN-pl1/pl2 + 真窗 above 几何 | — |

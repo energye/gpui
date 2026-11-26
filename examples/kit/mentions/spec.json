@@ -862,6 +862,7 @@
         "多行",
         "清除",
         "禁用",
+        "弹出位置",
         "功能 API 表"
       ],
       "apiRows": 31,
@@ -1161,6 +1162,62 @@
                 "expr": "fact:men#5.text",
                 "expect": "",
                 "note": "只读：键入被编辑器拦住，文本不变"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "弹出位置",
+        "cases": [
+          {
+            "name": "MEN-pl1 placement 事实",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#6.placement",
+                "expect": "top"
+              }
+            ]
+          },
+          {
+            "name": "MEN-pl2 弹层在上方",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "men#0"
+            },
+            "when": [
+              {
+                "scrollTo": "men#6"
+              },
+              {
+                "click": {
+                  "anchor": "men#6",
+                  "frac": [
+                    0.5,
+                    0.3
+                  ]
+                }
+              },
+              {
+                "typeText": "@"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "geometry",
+                "anchor": "men-popup-men#6",
+                "ref": "men#6",
+                "relation": "above",
+                "in_view": true,
+                "note": "placement=top：弹层在触发框上方"
               }
             ]
           }

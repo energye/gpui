@@ -229,7 +229,7 @@ func (in *MentionsInstance) syncPopup() {
 		}
 		in.popups.Set(in.popupID, PopupEntry{
 			Anchor: in.triggerAbs, Width: in.width(), Height: lh,
-			Placement: overlay.Bottom, Content: in.popupContent(), OnDismiss: in.dismiss,
+			Placement: in.popupPlacement(), Content: in.popupContent(), OnDismiss: in.dismiss,
 		})
 	} else {
 		in.popups.Clear(in.popupID)
@@ -239,6 +239,14 @@ func (in *MentionsInstance) syncPopup() {
 func (in *MentionsInstance) popupContent() Widget {
 	return GestureBox(renderObjectWidget{ro: in.list},
 		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt, OnWheel: in.onListWheel})
+}
+
+// popupPlacement maps the official placement prop to overlay.Placement.
+func (in *MentionsInstance) popupPlacement() overlay.Placement {
+	if in.props.Placement != "" {
+		return overlay.Placement(in.props.Placement)
+	}
+	return overlay.Bottom
 }
 
 // dismiss closes the dropdown on outside-click.

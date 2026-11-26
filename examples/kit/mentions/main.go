@@ -41,6 +41,7 @@ const (
 	menMulti = "多行"
 	menClear = "带移除图标"
 	menDis   = "禁用"
+	menPlace = "弹出位置"
 )
 
 var (
@@ -104,6 +105,13 @@ func menFixtures() []menFixture {
 	f5.Placeholder = "this is readOnly Mentions"
 	f5.OnChange = func(s string) { menLive5Text = s }
 
+	// 弹出位置（官方 placement）：placement=top → 弹层在触发框上方。
+	f6 := def
+	f6.TrackID = "men#6"
+	f6.Options = menOptions("afc163", "zombieJ", "yesmeck")
+	f6.Placement = "top"
+	f6.Placeholder = "placement top"
+
 	return []menFixture{
 		{ID: "men#0", Demo: menBasic, Props: f0},
 		{ID: "men#1", Demo: menPrefix, Props: f1},
@@ -111,6 +119,7 @@ func menFixtures() []menFixture {
 		{ID: "men#3", Demo: menClear, Props: f3},
 		{ID: "men#4", Demo: menDis, Props: f4},
 		{ID: "men#5", Demo: menDis, Props: f5},
+		{ID: "men#6", Demo: menPlace, Props: f6},
 	}
 }
 
@@ -124,6 +133,7 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		out[id+"size"] = string(f.Props.Size)
 		out[id+"disabled"] = f.Props.Disabled
 		out[id+"readonly"] = f.Props.ReadOnly
+		out[id+"placement"] = f.Props.Placement
 		out[id+"allow_clear"] = f.Props.AllowClear
 		out[id+"option_count"] = float64(len(f.Props.Options))
 		if inst := kit.BuildMentions(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
@@ -182,7 +192,8 @@ func menPageMeta() doc.Meta {
 			{Title: menPrefix, Note: "官方 prefix：自定义 # 前缀。", Build: func(ctx kit.BuildContext) kit.Widget { return menRow(menPrefix) }},
 			{Title: menMulti, Note: "官方 autoSize：多行。", Build: func(ctx kit.BuildContext) kit.Widget { return menRow(menMulti) }},
 			{Title: menClear, Note: "官方 allowClear：清除。", Build: func(ctx kit.BuildContext) kit.Widget { return menRow(menClear) }},
-			{Title: menDis, Note: "官方 disabled：禁用。", Build: func(ctx kit.BuildContext) kit.Widget { return menRow(menDis) }},
+			{Title: menDis, Note: "官方 disabled/readonly：禁用 / 只读。", Build: func(ctx kit.BuildContext) kit.Widget { return menRow(menDis) }},
+			{Title: menPlace, Note: "官方 placement：弹层在触发框上方。", Build: func(ctx kit.BuildContext) kit.Widget { return menRow(menPlace) }},
 		},
 		API: mentionsAPITable(),
 	}

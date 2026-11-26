@@ -29,6 +29,9 @@ type MentionsProps struct {
 	AllowClear    bool
 	Prefix        string // 触发关键字，默认 @
 	Split         string // 选中前后分隔符，默认空格
+	// Placement 弹层方向（官方 placement）：bottom(默认)/top/bottomLeft/topLeft/
+	// bottomRight/topRight/left/right；空=bottom。
+	Placement     string
 	Rows          int
 	Width         float64
 	OnChange      func(string)
