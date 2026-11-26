@@ -2102,3 +2102,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **方案取舍**：初建即取活态面（与 hover/active 翻转一致），不引入"禁用另建一份文本"的冗余分支。
 - **完美形态四象限**：API 无变化 / 视觉 禁用字可见（门复测 0）/ 交互 不变 / 动态 不变。
 - **提交**：本提交（`[组件] 修 Button 禁用实心按钮文字不可见`）。
+
+### 修复轮：Table 自定义行选择锚点零尺寸 + 禁用未生效（正确性门首扫）（2026-11-26）
+
+- **现象（门抓）**：正确性门 L1 首扫报 table 3 个 `rect-zero`（`tb-row-selection-custom#sel-1..3`）。
+- **根因**：自定义行选择单元格的审计锚点包在 `RenderCell` 自定义内容上——未选中时自定义面是空文本（零尺寸），锚点随之为 0；由此 `TB-sel2-disabled` 点击用例落在空处、期望"选中数=0"天然通过 = **假绿**；且 custom 路径的 GestureBox 未接 `GetCheckboxProps.Disabled`，真点到会误切行。
+- **修复层（Table 组件专属文件）**：自定义格 `cbW` 包 `SizedBox(w,h,Center(...))` 令锚点=整格；`GestureProps.Disabled` 接禁用位。
+- **验证**：table lint `rect-zero` 3→0；`TB-sel2-disabled` 在"真点到"下仍 pass（禁用生效）且全用例四主题 failed=0；fp 四主题 Δ=0（视觉不变）；api-audit red=0、coverage PASS；全示例 build + 全窗 headless regression 87/87 绿。
+- **未做（如实标注）**：typography 5 条 text-invisible 归 Phase B 绘制归属判定（邻域探测有 ±14~15px 墨迹但可能命中邻字，暂不豁免）。
+- **冗余复盘**：复用既有 `SizedBox/Center/GestureBox/tbAnchor` 组合与 `GetCheckboxProps.Disabled` 单源，无新增原语。
+- **根因与修复层**：锚点语义错位（包错层）+ 禁用位漏接；修在 Table 渲染层，非补丁/非示例绕。
+- **方案取舍**：锚点=整格（与 antd 单元格点击区一致）优于"空内容时特判给个最小框"；禁用走 GestureBox 统一手势位而非另加分支。
+- **完美形态四象限**：API 无变化 / 视觉 不变（fp Δ=0）/ 交互 自定义格可点、禁用真拒绝 / 动态 不变。
+- **提交**：本提交（`[组件] 修 Table 自定义行选择锚点零尺寸`）。

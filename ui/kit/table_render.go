@@ -540,7 +540,12 @@ func (s *tableState) bodyCell(ctx BuildContext, r TableResolved, l tableLeaf, rv
 		var cbW Widget
 		if p.RowSelection.RenderCell != nil {
 			custom := p.RowSelection.RenderCell(checked, row, idx)
-			cbW = GestureBox(custom, GestureProps{Label: "sel-" + key, OnTap: func() { s.toggleRow(row, idx, !checked) }})
+			// 自定义内容可能为空（未选中时零尺寸）：锚点必须包成整格尺寸，
+			// 否则审计/点击落在空处（假绿）；禁用行自定义面同样拒点。
+			cbW = SizedBox(w, h, Center(GestureBox(custom, GestureProps{
+				Label: "sel-" + key, Disabled: disabled,
+				OnTap: func() { s.toggleRow(row, idx, !checked) },
+			})))
 		} else if p.RowSelection.Type == "radio" {
 			cbW = Checkbox(CheckboxProps{Checked: checked, CheckedSet: true, Disabled: disabled,
 				OnChange: func(v bool) { s.toggleRow(row, idx, v) }})
