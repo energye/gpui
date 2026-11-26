@@ -1921,3 +1921,15 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：Cascader/TreeSelect 面板 真窗几何 below+in_view ✓；交互开合/选择 ✓。
 - **未做**：flip-above 真窗场景（各组件通用）。
 - **提交**：[引擎] 待提交
+
+### F4 补：AutoComplete flip-above 真窗断言（2026-11-26）
+
+- **轮次类型**：F4 验收补强（真实用例，无代码）。影响面=`examples/kit/auto-complete/spec.json`。
+- **实现**：确定性滚动——先 `scrollTo ac#0` 回顶、再 `scrollTo ac#11` 使触发框贴视口底 → 点开 ac#11 → 断言 `popup_count==1` + `geometry 弹层 ac-popup-ac#11 relation=above ref=ac#11 in_view`（弹层翻到触发框**上方**且视口内）。
+- **验证**：四主题真窗 failed=0、headless 四主题 failed=0、fp Δ=0、api red=0、coverage PASS（本用例不污染其它用例）。
+- **冗余复盘**：复用既有 geometry 断言机制；无新技术。
+- **根因与修复层**：flip-above 原只 headless 证；本用例在真窗补几何证据（滚动贴底，弃"贴底探针"——探针会盖滚动内容拦截点击）。
+- **方案取舍**：scrollTo 贴底干净可靠优于常驻探针。
+- **完美形态四象限**：AutoComplete 弹层 flip-above 真窗几何 ✓；F4 弹层四象限证据齐（below/above/size/in_view + 外点关 + 滚动锚点）。
+- **未做**：flip-above 仅 default 车道（几何与主题无关，已足够）。
+- **提交**：[引擎] 待提交

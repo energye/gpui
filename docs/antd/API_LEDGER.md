@@ -1062,3 +1062,9 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/cascader_render`/`tree_select_render` | 布局后锚点捕获 + OnDismiss/dismiss；去 paint 快照 | 真窗真实定位 + 外点关 |
 | 示例 | `examples/kit/cascader`/`tree-select` | default-open 静态开卡改关闭；打开用例改 click-open + popup_count + 真窗几何 below+in_view | 出流弹层只在交互时渲染 |
+
+## 2026-11-26 修订（F4 补：AutoComplete flip-above 真窗断言）
+
+| 域 | 示例 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 示例 | `examples/kit/auto-complete` | 新增 AC-flip 真窗用例（滚动贴底→弹层 above 触发框 + in_view） | flip-above 真窗几何证据（无代码改动） |

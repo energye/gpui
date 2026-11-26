@@ -886,6 +886,43 @@
               }
             ],
             "theme": "default"
+          },
+          {
+            "name": "AC-flip 贴底翻转",
+            "mode": "real-window",
+            "theme": "default",
+            "when": [
+              {
+                "scrollTo": "ac#0"
+              },
+              {
+                "scrollTo": "ac#11"
+              },
+              {
+                "click": {
+                  "anchor": "ac#11",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ac.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "geometry",
+                "anchor": "ac-popup-ac#11",
+                "ref": "ac#11",
+                "relation": "above",
+                "in_view": true,
+                "note": "F4 flip-above：滚动到触发框贴视口底→弹层翻到上方且视口内"
+              }
+            ]
           }
         ]
       },
