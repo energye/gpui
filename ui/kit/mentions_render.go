@@ -459,6 +459,12 @@ func (in *MentionsInstance) paintTrigger(pc *rendering.PaintContext, size render
 		bw := in.ctx.Theme.LineWidth
 		rendering.StrokeRectBorder(pc, 0, 0, w, h, r.Radius, bw, border.R, border.G, border.B, border.A)
 	}
+	// 占位提示（空值时由组件自绘；多行 Box 的 placeholder 在真窗不渲染，改由
+	// 组件在 chrome 层画，与 Input/Select 的 placeholder 绘制一致）。
+	if in.search == "" && in.props.Placeholder != "" {
+		ph := r.PadBlock + r.FontSize*in.ctx.Theme.LineHeight/2
+		in.paintText(pc, in.props.Placeholder, r.PadInline, ph, r.FontSize, r.PlaceholderColor)
+	}
 	// 清除图标（allowClear + 有文本：右上角）。
 	if in.props.AllowClear && in.search != "" && !in.props.Disabled {
 		sz := r.FontSize

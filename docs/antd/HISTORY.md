@@ -2020,3 +2020,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：输入框 白底 + 字可见 ✓。
 - **未做**：非 kit 窗若想保留 Box 深色皮，默认 true 不受影响。
 - **提交**：[组件] 待提交
+
+### 修复轮：Mentions 占位提示（placeholder）真窗不渲染（2026-11-26）
+
+- **现象**：真窗 `go run ./examples/kit/mentions` 空输入无 placeholder 提示（黑底修好后仍"看不到字"）。
+- **定位（数字，不截图）**：value 文字会画（men#3 白占比 0.9663 < 空白 0.9774），**placeholder 不画**（men#6 == 空白 0.9774）；`r5_control_test` headless 证 Box placeholder 逻辑本身正常 → **真窗多行 Box 的 placeholder 渲染不落地**。
+- **修复层**：Mentions 在 `paintTrigger` chrome 层**自绘 placeholder**（空值+PlaceholderColor），不再依赖多行 Box 的 placeholder（与 Input/Select 在 chrome 画 placeholder 的做法一致）。未改 textinput（多行 Box 真窗占位不渲染的引擎时机根因另记）。
+- **验证**：修复后 men#6 白占比 **0.9774→0.9515**（占位 glyphs 出现）；四主题 headless/真窗 failed=0、fp Δ=0（重基线）、api red=0、coverage PASS、全示例 build exit0。
+- **冗余复盘**：复用 `paintText`/`PlaceholderColor`；单一占位绘制面（组件 chrome）。
+- **根因与修复层**：真窗多行 Box placeholder 不绘制 → 组件 chrome 画占位（能力/装饰所在层）。
+- **方案取舍**：组件 chrome 画占位（可控、与兄弟组件一致）优先于继续深挖多行 Box 真窗渲染时机。
+- **完美形态四象限**：空输入显示 placeholder ✓。
+- **未做（如实标注）**：AutoComplete/Input/Select 的 placeholder 是否同受此 Box 影响待核（单行 Box 值能画，占位待验）。
+- **提交**：[组件] 待提交
