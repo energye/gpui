@@ -4546,6 +4546,16 @@
                 "expr": "fact:dp.popup.h",
                 "expect": 200,
                 "note": "textHeight40 + 6×cellHeight24 + 16"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "dp-popup-dp#0",
+                "ref": "dp#0",
+                "relation": "below",
+                "h_min": 190,
+                "h_max": 210,
+                "in_view": true,
+                "note": "F4 日历面板真实屏幕矩形 below+宽252+高200+视口内"
               }
             ],
             "theme": "default"

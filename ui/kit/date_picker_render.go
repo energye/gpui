@@ -96,6 +96,13 @@ func (in *DatePickerInstance) refresh() {
 	w := in.width()
 	h := in.r.Height
 
+	// 重建触发器前，从上一帧已布局的触发器捕获窗口绝对锚点（滚动正确）。
+	if in.trigger != nil {
+		if sz := in.trigger.Size(); sz.Width > 0 && sz.Height > 0 {
+			in.triggerAbs = AbsRenderRect(in.trigger)
+		}
+	}
+
 	in.trigger = prim.NewCustomPaint(w, h, in.paintTrigger, true, nil)
 	in.trigger.SetDebugName("datepicker-trigger-" + in.props.TrackID)
 
@@ -193,6 +200,7 @@ func (in *DatePickerInstance) syncPopup() {
 		in.popups.Set(in.popupID, PopupEntry{
 			Anchor: in.triggerAbs, Width: in.r.PanelWidth, Height: DatePickerPanelHeight(in.r),
 			Placement: overlay.Bottom, Content: in.popupContent(),
+			OnDismiss: in.dismiss,
 		})
 	} else {
 		in.popups.Clear(in.popupID)
@@ -204,6 +212,19 @@ func (in *DatePickerInstance) popupContent() Widget {
 		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt})
 }
 
+// dismiss closes the panel on outside-click.
+func (in *DatePickerInstance) dismiss() {
+	if !in.open {
+		return
+	}
+	in.open = false
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
 // paintTrigger draws the input box + selected date text.
 func (in *DatePickerInstance) paintTrigger(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
@@ -211,8 +232,6 @@ func (in *DatePickerInstance) paintTrigger(pc *rendering.PaintContext, size rend
 	}
 	r := in.r
 	w, h := size.Width, size.Height
-	// 记录触发框绝对锚点（供 PopupHost 出流定位日历面板）。
-	in.triggerAbs = rendering.NewRect(pc.OriginX, pc.OriginY, w, h)
 	variant := InputResolveVariant(InputProps{Variant: in.props.Variant, VariantSet: in.props.VariantSet})
 	if r.Bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, w, h, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)

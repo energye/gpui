@@ -1895,3 +1895,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：TimePicker 面板 真窗几何 below+size+in_view ✓；flip-above 待补。
 - **未做**：DatePicker/ColorPicker/Cascader/TreeSelect 同款；flip-above；default-open。
 - **提交**：[引擎] 待提交
+
+### F4 纠错轮：DatePicker + ColorPicker 真窗弹层几何 + 锚点/外点关闭（2026-11-26）
+
+- **轮次类型**：F4 纠错（同模板）。影响面=`date_picker_render`/`color_picker_render` + 各自 example/spec；组件专属。
+- **实现**：两组件 refresh 前捕获布局后锚点（AbsRenderRect）；出流面板登记 `OnDismiss: in.dismiss` + `dismiss()`；去 paint 快照。
+- **spec**：B-dp1 加真窗几何 `dp-popup-dp#0 below dp#0 h∈[190,210] in_view`；B-cp1 加 `cp-popup-cp#0 below cp#0 h∈[256,276] in_view`。
+- **门禁**：两组件四主题 headless/真窗 failed=0、fp Δ=0、api-audit red=0、coverage PASS。
+- **冗余复盘**：复用 AbsRenderRect/overlay.Resolve/GestureBox；无副本。
+- **根因与修复层**：锚点/外点关落组件层（同模板）。
+- **方案取舍**：Bottom+竖直 flip；flip-above 待补。
+- **完美形态四象限**：DatePicker/ColorPicker 面板 真窗几何 below+size+in_view ✓。
+- **未做**：Cascader/TreeSelect 同款（含 default-open 处理）；flip-above。
+- **提交**：[引擎] 待提交

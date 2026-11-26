@@ -2463,6 +2463,16 @@
                 "expr": "fact:cp.popup.h",
                 "expect": 266,
                 "note": "(panelWidth234-16)+(slider8+8)*2+16"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "cp-popup-cp#0",
+                "ref": "cp#0",
+                "relation": "below",
+                "h_min": 256,
+                "h_max": 276,
+                "in_view": true,
+                "note": "F4 色板面板真实屏幕矩形 below+高266+视口内"
               }
             ],
             "theme": "default"
