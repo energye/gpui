@@ -335,6 +335,9 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 		}
 		return nil
 	case op.CloseOverlays:
+		if d.win != nil {
+			d.win.DismissAllPopups()
+		}
 		return nil
 	case op.Wheel != nil:
 		ev := input.PointerEvent{Kind: input.PointerScroll, ScrollY: op.Wheel.Dy}

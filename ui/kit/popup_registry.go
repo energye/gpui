@@ -94,6 +94,7 @@ func (r *PopupRegistry) Entries() []PopupEntry {
 	out := make([]PopupEntry, 0, len(r.order))
 	for _, id := range r.order {
 		if e, ok := r.m[id]; ok {
+			e.ID = id
 			out = append(out, e)
 		}
 	}

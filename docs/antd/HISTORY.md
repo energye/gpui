@@ -1870,3 +1870,15 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：TreeSelect 树下拉真窗浮动可翻转 ✓；展开/勾选/选值 ✓。
 - **未做（如实标注）**：Mentions/Select；滚动跟随；多弹层 z 序；多方向 placement；showSearch/lazy。
 - **提交**：[引擎] 待提交
+
+### F4 纠错轮：AutoComplete 真窗弹层几何 + 锚点/外点关闭（2026-11-26）
+
+- **轮次类型**：F4 纠错（真窗断言暴露 3 处真缺陷）。影响面=组件底层共享件 `popup_host`/`popup_registry`/`window` + `uitest/run.go` + `auto_complete_render/spec` → 触基座/共享件 → **全窗回归**（已跑 87 窗 0 失败）。
+- **现象/根因**：①弹层滚动后锚点错——paint 快照在保留视口滚动后不刷新，且 `refresh()` 重建触发器后事件时刻未布局(size0)；②**无 outside-close** → 残留弹层拦截后续点击（AC-unc1 动态输入被搞挂）；③审计 `CloseOverlays` 原为 no-op，不清理出流弹层。
+- **修复层（组件底层共享件，非示例绕过）**：①`refresh()` 重建触发器**之前**从"上一帧已布局触发器"用 `AbsRenderRect` 捕获窗口绝对锚点（与 TrackedRects 同偏移累加，滚动正确）；②`window.dispatchPointer` 按下时 `dismissOutsidePopups`（点不在弹层+触发锚点内→`OnDismiss`）；③`CloseOverlays` → `Window.DismissAllPopups`（每用例清残留）；④`PopupHost` 把弹层内容包 `TrackedRect(id)` 供审计定位；`PopupEntry` +ID/OnDismiss，registry `Entries` 填 ID。
+- **验证（真窗几何，非 fact 假绿）**：B-ac1 加 `geometry 弹层id relation=below ref=触发框 h∈[90,102] in_view` → 四主题真窗通过（弹层**真实屏幕矩形**在触发框下方、高 96、视口内）；AC-unc1 动态输入恢复通过。四主题 headless/真窗 failed=0、fp Δ=0、api-audit red=0、coverage PASS、全示例 build exit0、**全量 headless regression windows=87 0 失败**。
+- **冗余复盘**：复用 overlay.Resolve；AbsRenderRect 与 TrackedRects 同偏移累加；无新机制副本。
+- **方案取舍**：outside-close 用窗口按下拦截（Passthrough host 收不到空点）；弃 paint 快照改布局后锚点。flip-above 真窗断言需底部触发场景（后续补）。
+- **完美形态四象限**：AutoComplete 弹层 视觉/交互 真窗几何断言 below+size+in_view ✓；flip-above 真窗待补；其余 5 组件同款待修。
+- **未做（如实标注）**：其余 5 组件同款（锚点+OnDismiss+几何）；flip-above 真窗场景；default-open 处理。
+- **提交**：[引擎] 待提交

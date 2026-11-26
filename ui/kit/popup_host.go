@@ -30,10 +30,16 @@ import (
 // PopupEntry describes one floating popup placed relative to an anchor rect in
 // logical window coordinates.
 type PopupEntry struct {
+	// ID is the stable registry id (filled by PopupRegistry.Entries); the host
+	// wraps Content in a TrackedRect of this id so audit can locate the popup.
+	ID            string
 	Anchor        rendering.Rect
 	Width, Height float64
 	Placement     overlay.Placement
 	Content       Widget
+	// OnDismiss closes the owning dropdown (outside-click). Window calls it when
+	// a pointer-down lands outside both the popup bounds and the trigger anchor.
+	OnDismiss func()
 }
 
 // PopupHost renders floating popups in a full-window pass-through layer.
@@ -91,6 +97,10 @@ func (l popupLayer) childWidgets() []Widget {
 		if c == nil {
 			c = SizedBox(0, 0, nil)
 		}
+		// 让审计（TrackedRects）能定位出流弹层的真实屏幕矩形。
+		if e.ID != "" {
+			c = TrackedRect(e.ID, c)
+		}
 		out = append(out, c)
 	}
 	return out
@@ -116,4 +126,21 @@ func (l popupLayer) renderWithChildren(ctx BuildContext, children []rendering.Re
 func ResolvePopupPlacement(anchor rendering.Rect, ow, oh, vw, vh float64, want overlay.Placement) overlay.Resolved {
 	return overlay.Resolve(anchor, ow, oh, want,
 		&overlay.ResolveOptions{ViewportW: vw, ViewportH: vh, Flip: true, Shift: true})
+}
+
+// AbsRenderRect returns n's absolute window rect by summing offsets to the root
+// (与 TrackedRects 同一偏移累加，滚动正确）。出流弹层锚点必须在事件时刻用本函数
+// 从"上一帧已布局的触发器"计算——新造触发器未布局、paint 快照在保留视口滚动后过期。
+func AbsRenderRect(n rendering.RenderObject) rendering.Rect {
+	if n == nil {
+		return rendering.Rect{}
+	}
+	x, y := 0.0, 0.0
+	for cur := n; cur != nil; cur = cur.Parent() {
+		off := cur.Offset()
+		x += off.X
+		y += off.Y
+	}
+	sz := n.Size()
+	return rendering.NewRect(x, y, sz.Width, sz.Height)
 }

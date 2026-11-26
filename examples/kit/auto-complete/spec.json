@@ -873,6 +873,16 @@
                 "expr": "fact:ac.popup.h",
                 "expect": 96,
                 "note": "3 行 ×32 选项高度（默认 basic 3 选项）"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "ac-popup-ac#0",
+                "ref": "ac#0",
+                "relation": "below",
+                "h_min": 90,
+                "h_max": 102,
+                "in_view": true,
+                "note": "F4 出流弹层真实屏幕矩形：触发框下方、高96、视口内可见"
               }
             ],
             "theme": "default"
@@ -1007,7 +1017,10 @@
               {
                 "click": {
                   "anchor": "ac#11",
-                  "frac": [0.5, 0.4]
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
                 }
               }
             ],
@@ -1035,7 +1048,10 @@
               {
                 "click": {
                   "anchor": "ac-uncertain",
-                  "frac": [0.5, 0.5]
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
                 }
               },
               {
@@ -1087,7 +1103,10 @@
               {
                 "click": {
                   "anchor": "ac-custom",
-                  "frac": [0.5, 0.3]
+                  "frac": [
+                    0.5,
+                    0.3
+                  ]
                 }
               },
               {

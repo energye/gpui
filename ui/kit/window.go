@@ -613,8 +613,36 @@ func (w *Window) dispatchPointer(ev input.PointerEvent) {
 	if changed {
 		w.Invalidate()
 	}
+	// F4 出流弹层外点关闭：按下时若落在弹层与触发锚点之外，关掉该弹层（antd 语义；
+	// 同时避免上一用例/上次点击留下的弹层拦截后续点击）。
+	if ev.Kind == input.PointerDown {
+		w.dismissOutsidePopups(ev.X, ev.Y)
+	}
 	if fn != nil {
 		fn(ev)
+	}
+}
+
+// dismissOutsidePopups closes every open popup whose resolved bounds and trigger
+// anchor both exclude the pointer-down point.
+func (w *Window) dismissOutsidePopups(px, py float64) {
+	reg := w.Popups()
+	if reg == nil || reg.Len() == 0 {
+		return
+	}
+	entries := reg.Entries()
+	vw, vh := w.Size()
+	var toDismiss []func()
+	for _, e := range entries {
+		res := ResolvePopupPlacement(e.Anchor, e.Width, e.Height, float64(vw), float64(vh), e.Placement)
+		inPopup := px >= res.X && py >= res.Y && px < res.X+e.Width && py < res.Y+e.Height
+		inTrigger := px >= e.Anchor.Min.X && py >= e.Anchor.Min.Y && px < e.Anchor.Max.X && py < e.Anchor.Max.Y
+		if !inPopup && !inTrigger && e.OnDismiss != nil {
+			toDismiss = append(toDismiss, e.OnDismiss)
+		}
+	}
+	for _, f := range toDismiss {
+		f()
 	}
 }
 
@@ -924,6 +952,19 @@ func (w *Window) Popups() *PopupRegistry {
 		return nil
 	}
 	return w.popups
+}
+
+// DismissAllPopups closes every open F4 popup (audit per-case reset + "关残留浮层").
+func (w *Window) DismissAllPopups() {
+	reg := w.Popups()
+	if reg == nil {
+		return
+	}
+	for _, e := range reg.Entries() {
+		if e.OnDismiss != nil {
+			e.OnDismiss()
+		}
+	}
 }
 
 // AddTicker registers a component-owned frame ticker. Tickers must remove

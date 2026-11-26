@@ -1032,3 +1032,12 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（tree_select_render/state） | 树下拉迁 PopupHost 出流（triggerAbs + 事件 Set/Clear + Size 只算 trigger；onTapAt 拆 onPanelTapAt） | 第 6 个 F4 出流弹层组件 |
 | 示例 | `examples/kit/tree-select` | 页根 Stack(doc.Page, PopupHost)；TS-b2 改 popup 登记事实；4 P-INK 重校为触发框 colorBorder | V9 存量用例改写 |
+
+## 2026-11-26 修订（F4 纠错：AutoComplete 真窗几何 + 锚点/外点关闭）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（popup_host/registry/window） | `PopupEntry` +`ID`/`OnDismiss`；`PopupHost` 弹层包 `TrackedRect(id)`；`AbsRenderRect`（偏移累加，滚动正确）；`Window.dismissOutsidePopups` + `DismissAllPopups` | 弹层可审计定位 + 外点/跨用例关层 + 滚动正确锚点 |
+| uitest | `uitest/run.go` | `CloseOverlays` 由 no-op 改为 `DismissAllPopups` | 每用例清残留出流弹层 |
+| kit | `ui/kit/auto_complete_render` | refresh 前捕获布局后锚点；OnDismiss;去 paint 快照 | AutoComplete 真窗真实定位 |
+| 示例 | `examples/kit/auto-complete` | B-ac1 加真窗几何 `below+size+in_view` | 弹层真屏幕矩形验证（非 fact） |
