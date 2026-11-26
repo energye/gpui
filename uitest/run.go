@@ -111,8 +111,12 @@ func RunReal(win *kit.Window, controller Controller, specPath, reportPath, theme
 	// 视觉不变式扫描（正确性机器门 L1/L2 通用面）：与用例并行，查"任何窗口
 	// 都必须成立"的法则（文字可见性/零尺寸）。v0 默认报告面；GPUI_LINT_STRICT=1
 	// 时参与 Pass/退出码（逐组件清账后开启）。
-	var lintRoot rendering.RenderObject
-	_ = driver.onUI(func() { lintRoot = win.RootNode() })
+	// 取帧前泵一次呈现：retained 下最后一次注入/滚动可能尚未合成到
+	// 快照面（陈旧帧会把"帧差"误报成逐条文字缺陷，丢给洪泛哨兵只会掩盖）。
+	_ = driver.waitForPresents(1, 2*time.Second)
+	lintRootCh := make(chan rendering.RenderObject, 1)
+	_ = driver.onUI(func() { lintRootCh <- win.RootNode() })
+	lintRoot := <-lintRootCh
 	if lint := ScanVisual(lintRoot, driver.captureFrame()); lint != nil {
 		rep.Lint = lint
 		fmt.Printf("visual-lint: walked=%d texts=%d judged=%d findings=%d zero_rects=%d skipped_transforms=%d\n",

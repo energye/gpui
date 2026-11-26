@@ -187,13 +187,76 @@ func (s *visualScan) checkText(t *rendering.RenderText, ox, oy float64, clip ren
 	}
 	cx, cy := (x0+x1)/2, (y0+y1)/2
 	cr, cg, cb, _ := s.img.At(cx, cy).RGBA()
+	// 邻域探测：同类墨迹若出现在附近（±80px），说明更像坐标位移/覆盖，
+	// 而不是"完全没画"，便于分类（只诊断，不改变 red 判定）。
+	near := ""
+	if dx, dy, ok := s.nearbyInk(x0, y0, x1, y1, bg, 80); ok {
+		near = fmt.Sprintf(" near_ink_offset=(%d,%d)", dx, dy)
+	}
 	s.rep.Findings = append(s.rep.Findings, audit.LintFinding{
 		Kind: "text-invisible",
 		Text: truncateRunes(txt, 40),
 		Rect: [4]float64{vis.Min.X, vis.Min.Y, vis.Max.X, vis.Max.Y},
-		Detail: fmt.Sprintf("no ink rows; bg=(%.0f,%.0f,%.0f) center=(%d,%d,%d)",
-			bg[0], bg[1], bg[2], cr>>8, cg>>8, cb>>8),
+		Detail: fmt.Sprintf("no ink rows; bg=(%.0f,%.0f,%.0f) center=(%d,%d,%d)%s",
+			bg[0], bg[1], bg[2], cr>>8, cg>>8, cb>>8, near),
 	})
+}
+
+// nearbyInk scans an expanded band (±radius) around the rect for the first
+// row with ink-density >=2%, returning the offset of its top-left region.
+func (s *visualScan) nearbyInk(x0, y0, x1, y1 int, bg [3]float64, radius int) (int, int, bool) {
+	b := s.img.Bounds()
+	ex0, ey0 := maxInt(b.Min.X, x0-radius), maxInt(b.Min.Y, y0-radius)
+	ex1, ey1 := minInt(b.Max.X, x1+radius), minInt(b.Max.Y, y1+radius)
+	w := x1 - x0
+	if w <= 0 {
+		return 0, 0, false
+	}
+	for off := 0; off <= radius; off++ {
+		for _, sign := range []int{1, -1} {
+			for _, axis := range []int{0, 1} {
+				var sx, sy int
+				if axis == 0 {
+					sx, sy = x0+sign*off, y0
+				} else {
+					sx, sy = x0+off/2, y0+sign*off
+				}
+				if sx < ex0 || sy < ey0 || sx+w > ex1 || sy+ (y1-y0) > ey1 {
+					continue
+				}
+				ink := 0
+				for yy := sy; yy < sy+(y1-y0); yy++ {
+					for xx := sx; xx < sx+w; xx++ {
+						rr, gg, bb, aa := s.img.At(xx, yy).RGBA()
+						if aa == 0 {
+							continue
+						}
+						if !nearRGB(float64(rr>>8), float64(gg>>8), float64(bb>>8), bg, 24) {
+							ink++
+						}
+					}
+				}
+				if float64(ink)/float64(w*(y1-y0)) >= 0.02 {
+					return sx - x0, sy - y0, true
+				}
+			}
+		}
+	}
+	return 0, 0, false
+}
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }
 
 func nearRGB(r, g, b float64, want [3]float64, tol float64) bool {
