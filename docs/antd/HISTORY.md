@@ -2233,3 +2233,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **方案取舍**：先选"同屏多实例+双弹层+外点交互"这组最能暴露串味的场景；Tab/模态/滚轮仲裁等需组件新增能力（焦点环遍历/焦点陷阱/滚动仲裁），单列后续小轮，不在本轮硬塞。
 - **完美形态四象限**：窗（真实同屏规模）/ 用例（6 条组合不变量）/ 门禁（四主题+lint+fp+回归）/ 台账（未覆盖清单入册）。
 - **提交**：本提交（`[组件] 组合验证窗 v0：综合工作台`）。
+
+### 组件轮：AutoComplete 收口（API 面回调 + popupRender，🟡→🟩）（F3，2026-11-27）
+
+- **实现**：补齐官方 API 面缺口——`OnFocus`/`OnBlur`（焦点链，复用 Input 的链式包装范式）、`OnInputKeyDown`（焦点节点全键通道）、`OnPopupScroll`（钳制后偏移）、`PopupRender`（官方 popupRender/dropdownRender → Widget 插槽，C11-A）；状态层焦点注册改为按节点身份（保留既有 OnFocusChange/OnKey 回调）；`inputKeyFromFocus` 焦点层→输入层键映射；说明文案纠正（移除“未实现 flip/虚拟滚动”陈旧表述）；spec api 逐行三态精化（classNames/styles/virtual/getPopupContainer→DIFF-003；dropdownMatchSelectWidth/onDropdownVisibleChange/dropdownRender→别名 implemented；showSearch→OnSearch/FilterOption）。
+- **spec**：用例 24 → 27（11 分区；新增 AC-focus/AC-key/AC-blur 真窗回调用例）；differences 由“flip/虚拟滚动仍挂账”纠正为已实现，余 DIFF-003（平台机制）/DIFF-004（富文本 Node label 文本+Extra 等价、optionRender 宿主插槽、dataSource 官方弃用）/DIFF-005（IME 宿主）。
+- **性能**：本轮无挂载/逐帧路径改动，沿用 2026-11-23 headless 实测 mount 2.85ms / 批量100 8.63ms（四阈值内）；稳态帧与失效重绘不受回调接线影响。
+- **坑与教训**：可打印字符由输入路由器直接 `ed.Insert`，**不经过 Box.OnKey**（只有编辑键走 currentTarget），onInputKeyDown 若只挂 keyHook 则键入永不触发（真窗 AC-key 首跑红实证）。修法=挂焦点节点 `OnKey`（Flutter `FocusNode.onKeyEvent` 同构，覆盖全键），并移除 keyHook 内回调避免编辑键双发。
+- **冗余复盘**：复用 Input 的 `OnFocusChange` 链式包装与 `PopupEntry.Content` 承载 popupRender，未新增共享件；改动全部落在 AutoComplete 专属文件（auto_complete_props/render/state + 示例 + spec），无重复副本、无多入口合并需求。
+- **根因与修复层**：根因两层——①API 面缺口（官方回调/popupRender 未实现，props 缺字段）；②台账陈旧（F4 已落地 flip、虚拟滚动已实现却仍以 DIFF 挂账）。修在组件层 `ui/kit/auto_complete_*` 与示例/规格，非示例层绕过、非补丁。
+- **方案取舍**：更优解=焦点节点全键通道（Flutter FocusNode.onKeyEvent 语义），避免改输入路由器/给引擎加组件钩子；Box.OnKey 导航语义保持不变。optionRender 逐项函数渲染留待“Widget 插槽能力轮”（官方非 debug demo 未用到，富文本 label 的可读内容已由文本+Extra 等价承载，同 Segmented DIFF-005 口径）。
+- **完美形态四象限**：API 32 implemented/9 declared diff（red=0）/ 视觉 四主题 audit failed=0 + 视觉 lint findings=0 + fp Δ=0 / 交互 focus·key·blur 真窗 + 弹层 above/below+in_view / 动态 无新增动效。
+- **验收证据**：四主题 `-spec-auto` failed=0、真窗 `--audit` failed=0（default skipped=6、其余 skipped=20，均为主题门控/静态用例）、`-fp check` 四主题 Δ=0（说明文案变更已按 V9 重基线）、api-audit red=0、coverage PASS（sections=11 cases=27 apiRows=41）、officialcheck 6 条 0 红 0 unmatched；ui/kit AutoComplete 单测（含新回调 3 例）绿。
+- **未做（如实标注）**：optionRender 逐项函数渲染（DIFF-004，宿主插槽能力轮）；`virtual=false` 的 a11y 模拟节点（C11-B 平台）；IME 组合（DIFF-005 宿主/编辑器）。
+- **提交**：本提交（`[组件] AutoComplete 收口：API 面回调 + popupRender（🟡→🟩）`）。

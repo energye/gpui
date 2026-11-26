@@ -9,8 +9,8 @@
 //----------------------------------------
 
 // AutoComplete 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// 浮层 flip(DIFF-001 F4)/虚拟滚动(DIFF-002)/classNames(DIFF-003)/web 专属(DIFF-004)/
-// 键盘导航(DIFF-005) 挂账。
+// 弹层出流 flip（F4 PopupHost）/虚拟滚动已实现；classNames·styles(C11)/富文本 Node label
+// 降为文本+Extra 等价/IME 宿主承载 挂账（见 spec differences）。
 //
 //	go run ./examples/kit/auto-complete [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -57,6 +57,9 @@ var (
 	acUncertainCount  int
 	acCustomSearch    string
 	acCustomCount     int
+	acFocusFired      bool
+	acBlurFired       bool
+	acKeyFired        bool
 )
 
 func acOptions(labels ...string) []kit.SelectOption {
@@ -81,6 +84,13 @@ func acFixtures() []acFixture {
 	f0.Options = acOptions("Burns", "Baymax", "Banner")
 	f0.Placeholder = "input here"
 	f0.OnOpenChange = func(o bool) { acLive0 = o }
+	f0.OnFocus = func() { acFocusFired = true }
+	f0.OnBlur = func() { acBlurFired = true }
+	f0.OnInputKeyDown = func(ev input.KeyEvent) {
+		if ev.Pressed {
+			acKeyFired = true
+		}
+	}
 
 	f1 := def
 	f1.TrackID = "ac#1"
@@ -188,6 +198,10 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out["ac#0.is_open"] = acLive0
 	out["ac#11.is_open"] = acLive11
 	out["ac.change_count"] = float64(acChangeN)
+	// 官方回调接线事实：onFocus/onBlur/onInputKeyDown 真窗触发即置真（会话内粘性）。
+	out["ac.focus_fired"] = acFocusFired
+	out["ac.blur_fired"] = acBlurFired
+	out["ac.key_fired"] = acKeyFired
 	// 分组事实（certain-category）：一层组数 + 叶子选项总数。
 	fx := acFixtures()
 	if len(fx) > 11 {
@@ -254,7 +268,8 @@ func acPageMeta() doc.Meta {
 			"几何复用 Select/Input：optionHeight=controlHeight=32、optionFontSize=14；输入内核 textinput.Box（持久编辑器，实时过滤）",
 			"实例模式：可输入触发框 + 建议下拉叠层；输入过滤 + 键盘 ↑↓ 高亮 / Enter 选中回填 / Esc 关闭 + allowClear",
 			"分组建议（options 一层嵌套）+ 右侧 Extra 计数 + notFound + onSearch 动态供数（certain/uncertain-category）",
-			"未实现：浮层 flip(F4)/虚拟滚动/自定义 DOM 渲染(children/popupRender)/classNames·styles(C11)",
+			"弹层出流 PopupHost（placement/flip/shift）+ 虚拟滚动 + 宿主回调 onFocus/onBlur/onInputKeyDown/onPopupScroll/popupRender",
+			"差异：classNames·styles(C11-B)、富文本 Node label 降为文本+Extra 等价、IME 由宿主承载（spec DIFF-003/004/005）",
 		},
 		Demos: []doc.Demo{
 			{Title: acBasic, Note: "官方 basic：输入建议。", Build: func(ctx kit.BuildContext) kit.Widget { return acRow(acBasic) }},

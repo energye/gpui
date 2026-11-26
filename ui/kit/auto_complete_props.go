@@ -10,6 +10,8 @@
 
 package kit
 
+import "github.com/energye/gpui/ui/input"
+
 // auto_complete_props.go — AutoComplete 配置面（官方 AutoCompleteProps，
 // 基于 Select 输入模式：可输入 + 建议下拉 + backfill）。
 
@@ -63,7 +65,25 @@ type AutoCompleteProps struct {
 	OnSelect                    func(string)
 	OnClear                     func()
 	OnOpenChange                func(bool)
-	TrackID                     string
+	// OnFocus/OnBlur fire on trigger focus changes (official onFocus/onBlur;
+	// the DOM event objects have no desktop counterpart — C11-A).
+	OnFocus func()
+	OnBlur  func()
+	// OnInputKeyDown fires for every key pressed while the trigger is focused
+	// (official onInputKeyDown; the DOM KeyboardEvent becomes input.KeyEvent
+	// — C11-A). Printable runes are inserted by the shared input router before
+	// Box.OnKey runs, so this is delivered from the focus-node hook.
+	OnInputKeyDown func(input.KeyEvent)
+	// OnPopupScroll fires with the clamped virtual-scroll offset whenever the
+	// suggestion list scrolls (official onPopupScroll; the UIEvent becomes the
+	// logical-pixel offset — C11-A).
+	OnPopupScroll func(offset float64)
+	// PopupRender optionally wraps/replaces the popup content (official
+	// popupRender/dropdownRender: (originNode) => ReactNode → Widget slot,
+	// C11-A). Receives the default content (suggestion list) and returns the
+	// content mounted by the window popup host.
+	PopupRender func(defaultContent Widget) Widget
+	TrackID     string
 }
 
 // DefaultAutoCompleteProps returns antd 6.5.1 aligned defaults.

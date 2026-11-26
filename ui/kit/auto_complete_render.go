@@ -94,6 +94,19 @@ func (in *AutoCompleteInstance) Text() string { return in.search }
 // IsOpen reports the popup state.
 func (in *AutoCompleteInstance) IsOpen() bool { return in.open }
 
+// ScrollY reports the virtual-scroll offset of the suggestion list.
+func (in *AutoCompleteInstance) ScrollY() float64 { return in.scrollY }
+
+// NotifyInputKey forwards a pressed key to the official onInputKeyDown callback.
+// The focus-node hook (state layer) calls it for every key delivered to the
+// focused trigger — printable runes are inserted by the input router before
+// Box.OnKey runs, so the focus hook is the only channel covering all keys.
+func (in *AutoCompleteInstance) NotifyInputKey(ev input.KeyEvent) {
+	if in.props.OnInputKeyDown != nil {
+		in.props.OnInputKeyDown(ev)
+	}
+}
+
 func (in *AutoCompleteInstance) width() float64 {
 	if in.props.Width > 0 {
 		return in.props.Width
@@ -328,8 +341,12 @@ func (in *AutoCompleteInstance) syncPopup() {
 }
 
 func (in *AutoCompleteInstance) popupContent() Widget {
-	return GestureBox(renderObjectWidget{ro: in.list},
+	base := GestureBox(renderObjectWidget{ro: in.list},
 		GestureProps{Label: in.popupID, OnTapAt: in.onListTapAt, OnWheel: in.onListWheel})
+	if in.props.PopupRender != nil {
+		return in.props.PopupRender(base)
+	}
+	return base
 }
 
 // dismiss closes the popup on outside-click (window pointer hook).
@@ -370,6 +387,9 @@ func (in *AutoCompleteInstance) onListWheel(ev input.PointerEvent) bool {
 	}
 	if in.scrollY > maxScroll {
 		in.scrollY = maxScroll
+	}
+	if in.props.OnPopupScroll != nil {
+		in.props.OnPopupScroll(in.scrollY)
 	}
 	in.refresh()
 	in.notifyChanged()

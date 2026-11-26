@@ -1118,3 +1118,13 @@
 | --- | --- | --- | --- |
 | textinput | `ui/textinput/box.go` | `Box.SetOwnChrome(bool)`（关闭 Box 自绘深色底/边框；构造默认 true） | kit 输入框自画 antd chrome，避免深色内填盖白底 |
 | kit | `ui/kit`（input/input_number/select/auto_complete/mentions_render） | 建盒后 `SetOwnChrome(false)` | 修内框黑底/字不可见 |
+
+## 2026-11-27 修订（AutoComplete API 面收口 + 官方回调）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/auto_complete_props` | `AutoCompleteProps` +`OnFocus func()`/`OnBlur func()`（焦点链）/`OnInputKeyDown func(input.KeyEvent)`（焦点节点全键通道，可打印字符经输入路由器不入 Box.OnKey）/`OnPopupScroll func(offset float64)`/`PopupRender func(defaultContent Widget) Widget`（官方 popupRender/dropdownRender 的 Widget 插槽，C11-A） | 官方 onFocus/onBlur/onInputKeyDown/onPopupScroll/popupRender 落地 |
+| kit | `ui/kit/auto_complete_render/state` | `NotifyInputKey`（输入层事件转发）+ `ScrollY`；状态层焦点节点 `OnFocusChange`/`OnKey` 链式包装（保留既有回调）；`inputKeyFromFocus` 焦点层→输入层键映射 | 复用 Input 的焦点接线范式；未改引擎/共享件 |
+| 示例 | `examples/kit/auto-complete` | 说明文案纠正（移除"未实现 flip/虚拟滚动"陈旧表述）+ f0 回调计数事实 + AC-focus/AC-key/AC-blur 真窗用例 | 四主题双车道 + fp 重基线 Δ=0 |
+| 测试 | `ui/kit/auto_complete_callbacks_test.go` | onInputKeyDown 映射/转发、onPopupScroll 钳制偏移、popupRender 内容插槽单测 | — |
+| 文档 | spec.json | api 逐行三态精化（classNames/styles/virtual/getPopupContainer→DIFF-003；dropdownMatchSelectWidth/onDropdownVisibleChange/dropdownRender→别名 implemented；showSearch→OnSearch/FilterOption；onFocus/onBlur/onInputKeyDown/onPopupScroll/popupRender→implemented） | api-audit red=0（32 implemented + 9 diff） |
