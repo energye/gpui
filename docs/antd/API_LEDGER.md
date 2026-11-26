@@ -1090,3 +1090,10 @@
 | kit | `ui/kit/interactive_widget` | `GestureProps.OnWheel`（→ InteractiveConfig.OnWheel） | 弹层列表虚拟滚动；默认 nil 零影响 |
 | kit | `ui/kit/auto_complete_render` | 虚拟滚动 scrollY + 可见行绘制 + 滚轮钳制 + 命中偏移 | P1 DIFF-002（能力实现，默认开） |
 | 测试 | `ui/kit/auto_complete_virtual_test.go` | 虚拟滚动钳制/消费单测 | — |
+
+## 2026-11-26 修订（Mentions 虚拟滚动）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/mentions_render` | @ 建议列表虚拟滚动（scrollY + 可见行 + 滚轮钳制 + 命中偏移） | 复用 GestureProps.OnWheel |
+| 测试 | `ui/kit/mentions_virtual_test.go` | 虚拟滚动钳制/消费单测 | — |

@@ -1972,3 +1972,15 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API `virtual`(默认开) ✓；视觉 小列表不变 ✓；交互 弹层内滚轮滚动 ✓；性能 O(可见行)。
 - **未做（如实标注）**：其它组件（Select 等）虚拟滚动；滚动条视觉；big-data 官方读数对比。
 - **提交**：[组件] 待提交
+
+### 能力轮：Mentions @ 建议列表虚拟滚动（2026-11-26）
+
+- **轮次类型**：缺口补齐（虚拟滚动推广到 Mentions）。影响面=`mentions_render` + 新增 `mentions_virtual_test.go`；组件专属（GestureProps.OnWheel 共享件已于上一提交就绪）。
+- **实现**：@ 建议列表只绘制 `[scrollY, scrollY+可见高)` 行；滚轮经 `GestureBox.OnWheel` 改 `scrollY` 钳制 `[0,内容高-250]`；命中 `idx=(y+scrollY)/行高`；小列表不变、不吞页面滚动。
+- **验证**：单测 `TestMentionsVirtualScroll`（大列表钳制/小列表不消费）；Mentions 四主题 headless/真窗 failed=0、fp Δ=0、api red=0、coverage PASS；全示例 build exit0。
+- **冗余复盘**：与 AutoComplete 同一 `behavior.InteractiveRegion.OnWheel` 通道与可见行绘制模式，未新造机制。
+- **根因与修复层**：虚拟滚动缺 → 组件列表绘制层实现。
+- **方案取舍**：沿用 AutoComplete 模板；无官方 big-data Mentions demo → 行为单测证。
+- **完美形态四象限**：列表 交互滚轮✓ / 视觉小列表不变✓ / 性能 O(可见行)/ API 默认开。
+- **未做**：placement(P1)/readonly；滚动条视觉。
+- **提交**：[组件] 待提交

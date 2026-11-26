@@ -47,6 +47,8 @@ type MentionsInstance struct {
 	popups     *PopupRegistry
 	popupID    string
 	triggerAbs rendering.Rect
+	// scrollY 为 @ 建议列表虚拟滚动偏移（仅当内容 > 250 时生效）。
+	scrollY float64
 }
 
 // BuildMentions constructs one Mentions render subtree.
@@ -170,6 +172,18 @@ func (in *MentionsInstance) refresh() {
 		if lh > 250 {
 			lh = 250
 		}
+		// 虚拟滚动：scrollY 钳制到 [0, 内容高-可见高]。
+		contentH := float64(len(opts)) * in.r.OptionHeight
+		maxScroll := contentH - lh
+		if maxScroll < 0 {
+			maxScroll = 0
+		}
+		if in.scrollY > maxScroll {
+			in.scrollY = maxScroll
+		}
+		if in.scrollY < 0 {
+			in.scrollY = 0
+		}
 		in.list = prim.NewCustomPaint(w, lh, in.paintList, true, nil)
 		in.list.SetDebugName("mentions-list-" + in.props.TrackID)
 	}
@@ -220,7 +234,7 @@ func (in *MentionsInstance) syncPopup() {
 
 func (in *MentionsInstance) popupContent() Widget {
 	return GestureBox(renderObjectWidget{ro: in.list},
-		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt})
+		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt, OnWheel: in.onListWheel})
 }
 
 // dismiss closes the dropdown on outside-click.
@@ -338,10 +352,36 @@ func (in *MentionsInstance) onPanelTapAt(x, y float64) {
 		return
 	}
 	opts := in.filteredOptions()
-	idx := int(y / in.r.OptionHeight)
+	idx := int((y + in.scrollY) / in.r.OptionHeight)
 	if idx >= 0 && idx < len(opts) && !opts[idx].Disabled {
 		in.selectOption(opts[idx])
 	}
+}
+
+// onListWheel scrolls the virtual suggestion list (only when content > viewport).
+func (in *MentionsInstance) onListWheel(ev input.PointerEvent) bool {
+	if !in.open || in.list == nil {
+		return false
+	}
+	lh := float64(len(in.filteredOptions())) * in.r.OptionHeight
+	if lh > 250 {
+		lh = 250
+	}
+	contentH := float64(len(in.filteredOptions())) * in.r.OptionHeight
+	maxScroll := contentH - lh
+	if maxScroll <= 0 {
+		return false
+	}
+	in.scrollY += ev.ScrollY
+	if in.scrollY < 0 {
+		in.scrollY = 0
+	}
+	if in.scrollY > maxScroll {
+		in.scrollY = maxScroll
+	}
+	in.refresh()
+	in.notifyChanged()
+	return true
 }
 
 // clear empties the input.
@@ -413,24 +453,32 @@ func (in *MentionsInstance) paintTrigger(pc *rendering.PaintContext, size render
 	}
 }
 
-// paintList draws the suggestion rows with the active row highlighted.
+// paintList draws the suggestion rows with the active row highlighted
+// (virtualized: only rows inside [scrollY, scrollY+visible) are drawn).
 func (in *MentionsInstance) paintList(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
 	}
 	r := in.r
 	w := size.Width
+	oh := r.OptionHeight
 	rendering.FillRoundRect(pc, 0, 0, w, size.Height, r.Radius, r.SelectorBg.R, r.SelectorBg.G, r.SelectorBg.B, r.SelectorBg.A)
 	for i, o := range in.filteredOptions() {
-		oy := float64(i) * r.OptionHeight
+		oy := float64(i)*oh - in.scrollY
+		if oy >= size.Height {
+			break
+		}
+		if oy+oh <= 0 {
+			continue
+		}
 		if i == in.active {
-			rendering.FillRect(pc, 0, oy, w, r.OptionHeight, r.OptionActiveBg.R, r.OptionActiveBg.G, r.OptionActiveBg.B, r.OptionActiveBg.A)
+			rendering.FillRect(pc, 0, oy, w, oh, r.OptionActiveBg.R, r.OptionActiveBg.G, r.OptionActiveBg.B, r.OptionActiveBg.A)
 		}
 		col := r.TextColor
 		if o.Disabled {
 			col = r.DisabledColor
 		}
-		in.paintText(pc, o.Label, r.PadInline, oy+r.OptionHeight/2, r.OptionFontSize, col)
+		in.paintText(pc, o.Label, r.PadInline, oy+oh/2, r.OptionFontSize, col)
 	}
 }
 
