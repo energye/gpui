@@ -2247,3 +2247,18 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：四主题 `-spec-auto` failed=0、真窗 `--audit` failed=0（default skipped=6、其余 skipped=20，均为主题门控/静态用例）、`-fp check` 四主题 Δ=0（说明文案变更已按 V9 重基线）、api-audit red=0、coverage PASS（sections=11 cases=27 apiRows=41）、officialcheck 6 条 0 红 0 unmatched；ui/kit AutoComplete 单测（含新回调 3 例）绿。
 - **未做（如实标注）**：optionRender 逐项函数渲染（DIFF-004，宿主插槽能力轮）；`virtual=false` 的 a11y 模拟节点（C11-B 平台）；IME 组合（DIFF-005 宿主/编辑器）。
 - **提交**：本提交（`[组件] AutoComplete 收口：API 面回调 + popupRender（🟡→🟩）`）。
+
+### 组件轮：Mentions 收口（官方 4 卡 + Form×Mentions 组合 + API 面缺口，🟨→🟩）（F3，2026-11-27）
+
+- **实现**：窗口补官方 **size/status/variant/async** 4 卡（10 卡窗）；官方 **form** demo 落组合验证窗（Form×Mentions：Form.Item 字段 = Mentions，提交经 `MentionsGetMentions` 校验「至少两个 @」+ Bio 必填）——跨组件演示按规则归组合窗独立类别。API 面补齐：`FilterOption`（官方默认 value 包含；恒 true 等价官方 false）、`NotFoundContent/Set`（默认 = Empty(SIMPLE) 面板 + locale 描述）、`ValidateSearch`（默认 split 出现即结束）、`OnFocus/OnBlur`（焦点链）、`OnPopupScroll`、`Loading`（async 行：单行禁用 + 静态圆弧 + Enter/方向键消费不选中，官方 silent 语义）、静态 `MentionsGetMentions`。**根因修复**：`onSearch` 原先只在弹层开合瞬间触发（每次查询变化不触发，async/form 供数无法工作）→ 改为按 measure-text 变化触发（`searchActive/lastSearchQ`，官方 rc-mentions 语义）。
+- **spec**：用例 22 → 30（12 分区）；differences 由 5 条陈旧（flip/placement/键盘 仍挂账）纠正为 DIFF-001/002 已实现 + DIFF-003..009 精确挂账；api 三态 14 → **21 implemented / 10 diff**；benchmark 更新 demoCoverage/gaps/perf。
+- **性能**：headless 实测 mount **0.043ms** / 批量100 **2.81ms** / 失效重绘 **0.026ms**（阈值 50/100/16 内）；新增渲染仅 loading 行圆弧与 Empty 面板（静态，无逐帧成本）。
+- **坑与教训**：①`onSearch` 仅在 setOpen 转移时触发是隐性缺口，async 这类宿主供数 demo 会静默不工作——回调时机必须按官方「measure text 变化」而不是「开合」；②`prim.NewCustomPaint` 的 `Size()` 在布局前为 0，弹层高度不能用节点 Size 读取，必须用组件算术高度（否则出流高度 0）；③新建 Empty 面板复用 `empty_image.go` 的 `emptyPaletteFor/paintEmptySimple`（Empty 单一实现），Mentions 只做面板组合胶水。
+- **冗余复盘**：Empty 插画复用既有单一实现（无第二份绘制）；焦点接线复用 AutoComplete/Input 的链式 `OnFocusChange` 范式；`onPopupScroll`/FilterOption 均复用既有 filteredOptions/onListWheel 单入口；无重复副本、无多入口合并需求。改动全部落在 Mentions 专属文件 + 示例/组合窗/spec（组合窗新增卡片）。
+- **根因与修复层**：缺口根因=组件层 API 面未接（6 个官方 props/回调缺失）+ onSearch 时机错 + 台账陈旧（flip/placement 已实现仍挂 DIFF）；修在 `ui/kit/mentions_*`（能力所在层），示例只摆位/控制，未在示例层绕洞。
+- **方案取舍**：①async 用「本地候选 + 帧计时 600ms」模拟官方 GitHub 异步（禁图资产/外源网络按 DIFF-009 挂账），保持真窗可判；②notFound 采用官方 Empty(SIMPLE) 面板（复用 Empty 图像）而非纯文本行；③loading 行圆弧静态（官方 Spin 旋转，动效挂 P3，不声明死动画）；④autoSize/prefix 数组/onResize 按能力增量/平台挂账，不在本轮硬塞。
+- **完美形态四象限**：API 21 implemented/10 declared diff（red=0）/ 视觉 四主题 audit failed=0 + Mentions lint 0 + fp Δ=0 / 交互 focus·blur·notFound 文案·loading→异步回填真窗断言 + Form 提交校验错误文案 / 动态 无新增组件动效（loading 圆弧静态）。
+- **验收证据**：Mentions 四主题 `-spec-auto`/`--audit` failed=0（lint 0）；`-fp check` 四主题 Δ=0（新卡重基线）；api-audit red=0；coverage PASS（12 分区/30 用例）；officialcheck **7 条 0 红 0 unmatched**（新增 尺寸/状态/形态/只读/自动大小/前缀 卡触发框高）；composition 四主题双车道 failed=0、fp 四主题 Δ=0；ui/kit Mentions 单测（filter/validate/loading/notFound/getMentions）绿。
+- **lint 如实记账**：composition dark/dark-compact 各 2 条 `text-invisible`（Form label 冒号 ":"，rect 4~5×20~22、邻域墨迹偏移 1~3px）——属细小字形 rect/墨迹对齐类（与 typography L0 同类，Phase B 绘制归属 v1 定性），报告面记录不豁免；Mentions 窗 0 findings。
+- **未做（如实标注）**：autoSize 真实的换行自适应测量（DIFF-006）；prefix 数组（DIFF-007）；onResize（DIFF-008）；loading 旋转动效（P3）与 async 头像/网络（DIFF-009）；IME（宿主）。
+- **提交**：本提交（`[组件] Mentions 收口：4 官方卡 + Form×Mentions 组合 + API 面缺口（🟨→🟩）`）。

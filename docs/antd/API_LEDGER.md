@@ -1128,3 +1128,14 @@
 | 示例 | `examples/kit/auto-complete` | 说明文案纠正（移除"未实现 flip/虚拟滚动"陈旧表述）+ f0 回调计数事实 + AC-focus/AC-key/AC-blur 真窗用例 | 四主题双车道 + fp 重基线 Δ=0 |
 | 测试 | `ui/kit/auto_complete_callbacks_test.go` | onInputKeyDown 映射/转发、onPopupScroll 钳制偏移、popupRender 内容插槽单测 | — |
 | 文档 | spec.json | api 逐行三态精化（classNames/styles/virtual/getPopupContainer→DIFF-003；dropdownMatchSelectWidth/onDropdownVisibleChange/dropdownRender→别名 implemented；showSearch→OnSearch/FilterOption；onFocus/onBlur/onInputKeyDown/onPopupScroll/popupRender→implemented） | api-audit red=0（32 implemented + 9 diff） |
+
+## 2026-11-27 修订（Mentions API 面补缺 + async/notFound + getMentions）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/mentions_props` | `MentionsProps` +`FilterOption func(query string, option SelectOption) bool`（nil=官方默认 value 包含；恒 true 等价官方 false）/`NotFoundContent`+`NotFoundContentSet`/`ValidateSearch func(text, split string) bool`/`OnFocus`/`OnBlur`/`OnPopupScroll func(offset float64)`/`Loading bool` | 官方 filterOption/notFoundContent/validateSearch/onFocus/onBlur/onPopupScroll + async demo loading |
+| kit | `ui/kit/mentions_props` | +`MentionsGetMentions(value string, prefixes []string, split string) []MentionsEntity` + `type MentionsEntity{Prefix,Value}` | 官方静态 Mentions.getMentions（Form 组合校验） |
+| kit | `ui/kit/mentions_render` | onSearch 改为「每次 measure-text 变化」触发（原只在开合触发，async 供数不工作）；notFound = Empty(SIMPLE) 面板（复用 empty_image 单实现）；loading 行（静态圆弧）；filteredOptions 支持 FilterOption/Loading；popupHeight 含 notFound/loading | 官方行为对齐；无逐帧成本 |
+| 示例 | `examples/kit/mentions` | 新增 尺寸/状态/形态变体/异步加载 4 卡（窗 10 卡）；facts（height/status/variant/focus/blur/async）+ 7 条用例 | 四主题双车道 + fp 重基线 |
+| 示例 | `examples/kit/composition` | 新增 Form×Mentions 组合卡（官方 form demo）：Form.Item + Mentions 字段 + getMentions 校验 + 必填 | 组合验证窗独立类别 |
+| 测试 | `ui/kit/mentions_api_test.go` | filterOption（默认/自定义/false 等价）、validateSearch、loading 行消费、notFound 面板、getMentions | — |

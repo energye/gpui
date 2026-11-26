@@ -40,7 +40,7 @@
 
 **AutoComplete 下拉能力（2026-11-25 第2步）**：一层分组 `options` 嵌套 + 行右侧 `Extra` + `onSearch` 动态供数 + `filterOption` + `notFoundContent` + `defaultActiveFirstOption` + `popupMatchSelectWidth` + ↑↓/Enter/Esc 键盘 + allowClear 已落 **AutoComplete 组件层**（真窗四主题绿）；certain/uncertain-category 官方卡已入窗。**Select 侧 optgroup/custom render 仍随上表「Select 能力余项」待回填**（AutoComplete 分组渲染为其首份实现，非 Select 副本）。
 
-**Mentions 触发/键盘（2026-11-25）**：@ 触发建议 + 实时过滤 + 键盘 ↑↓/Enter 插入/Esc + 触发框点击聚焦 + 选后替换 mention token 已落组件层并真窗四主题验证；官方读数 8 demo 生成。余 overlay flip(F4)/placement(P1)/readonly(待 ReadOnly prop)/async·form·component-token·style-class 待回填。
+**Mentions 收口（2026-11-27）**：@ 触发建议 + 实时过滤 + 键盘 ↑↓/Enter 插入/Esc + 触发框聚焦 + 选后替换 token 已落组件层；补 filterOption/validateSearch/notFoundContent（Empty SIMPLE 面板）/loading（async 行）/onFocus·onBlur·onPopupScroll/静态 MentionsGetMentions；官方 4 卡（size/status/variant/async）进窗 + 官方 form demo 落组合验证窗（Form×Mentions，getMentions 校验）；余 DIFF-003 平台 / DIFF-006 autoSize / DIFF-007 prefix 数组 / DIFF-008 onResize / DIFF-009 loading 静态圆弧+async 资产。
 
 **Cascader 运行期交互（2026-11-25）**：点击开合/展开列/选中 onChanged→SetState 重建已修复并真窗四主题验证（ca#4 点击后 rect 184×104 证弹层挂载）；官方读数 8 demo 生成（trigger 184×32/尺寸档对上）。余 multiple/search/lazy 异步/placement/overlay flip(F4)/custom-render·dropdown·trigger/style-class 待回填。
 

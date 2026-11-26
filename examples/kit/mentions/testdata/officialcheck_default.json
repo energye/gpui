@@ -6,6 +6,48 @@
       "cls_contains": "ant-mentions",
       "dim": "h",
       "expect": 32
+    },
+    {
+      "name": "尺寸 大尺寸触发框高",
+      "card": "尺寸",
+      "cls_contains": "ant-mentions",
+      "dim": "h",
+      "expect": 40
+    },
+    {
+      "name": "自定义状态 触发框高",
+      "card": "自定义状态",
+      "cls_contains": "ant-mentions",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "形态变体 触发框高",
+      "card": "形态变体",
+      "cls_contains": "ant-mentions",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "无效或只读 触发框高",
+      "card": "无效或只读",
+      "cls_contains": "ant-mentions",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "自动大小 触发框高",
+      "card": "自动大小",
+      "cls_contains": "ant-mentions",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "自定义触发字符 触发框高",
+      "card": "自定义触发字符",
+      "cls_contains": "ant-mentions",
+      "dim": "h",
+      "expect": 32
     }
   ]
 }

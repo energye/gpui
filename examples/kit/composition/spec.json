@@ -43,7 +43,9 @@
       "kit": "—"
     }
   ],
-  "benchmark": {},
+  "benchmark": {
+    "demoCoverage": "；Mentions 官方 form demo = Form×Mentions 组合卡"
+  },
   "differences": [],
   "case": {
     "structure": {
@@ -51,7 +53,8 @@
         "说明",
         "表单区",
         "弹层",
-        "规模"
+        "规模",
+        "Form×Mentions"
       ],
       "apiRows": 3,
       "minElements": 30
@@ -281,6 +284,67 @@
                 "kind": "count",
                 "anchor": "cp-in",
                 "min": 20
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Form×Mentions",
+        "cases": [
+          {
+            "name": "CP-form 结构",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "cp-form",
+                "substr": "Top coders"
+              },
+              {
+                "kind": "text",
+                "anchor": "cp-form",
+                "substr": "Bio"
+              },
+              {
+                "kind": "text",
+                "anchor": "cp-form",
+                "substr": "Submit"
+              }
+            ]
+          },
+          {
+            "name": "CP-form-val 提交校验",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "cp-form"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp-form-submit",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:5"
+              }
+            ],
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "cp-form",
+                "substr": "More than one must be selected!",
+                "note": "Form 校验消费 Mentions 值：getMentions 少于两个 → 错误"
+              },
+              {
+                "kind": "text",
+                "anchor": "cp-form",
+                "substr": "Please input bio!",
+                "note": "Bio 必填错误"
               }
             ]
           }

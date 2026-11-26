@@ -39,6 +39,7 @@ const windowW, windowH = 1200, 800
 const (
 	cpInputs = "表单区：20 个输入同时使用"
 	cpMixed  = "混合控件：弹层/焦点/状态"
+	cpForm   = "Form×Mentions（官方 form 组合）"
 	cpApi    = "组合契约"
 )
 
@@ -112,6 +113,85 @@ func cpMixedDemo() kit.Widget {
 	return kit.ColumnSpacing(12, row, row2)
 }
 
+// cpFormDemo 复现官方 Mentions form 组合：Form.Item + Mentions 作为字段控件，
+// 提交经 getMentions 校验（至少两个 @ 提及）；Bio 必填。
+func cpFormDemo() kit.Widget {
+	return kit.TrackedRect("cp-form", kit.Form(kit.FormProps{
+		Layout: "horizontal", Width: 720,
+		LabelCol: kit.FormCol{Span: 6}, WrapperCol: kit.FormCol{Span: 16},
+		Children: func(f *kit.FormInstance) []kit.Widget {
+			return []kit.Widget{
+				kit.FormItem(kit.FormItemProps{
+					Form: f, Name: []string{"coders"}, Label: "Top coders",
+					Rules: []kit.FormRule{{Validator: func(v any, _ map[string]any) error {
+						if n := len(kit.MentionsGetMentions(fmt.Sprint(v), nil, " ")); n < 2 {
+							return fmt.Errorf("More than one must be selected!")
+						}
+						return nil
+					}}},
+					Children: func(st kit.FormFieldState) kit.Widget {
+						return cpMentionsField(st, "cp-form-coders", 1, "Top coders")
+					},
+				}),
+				kit.FormItem(kit.FormItemProps{
+					Form: f, Name: []string{"bio"}, Label: "Bio",
+					Rules: []kit.FormRule{{Required: true, Message: "Please input bio!"}},
+					Children: func(st kit.FormFieldState) kit.Widget {
+						return cpMentionsField(st, "cp-form-bio", 3, "You can use @ to ref user here")
+					},
+				}),
+				kit.FormItem(kit.FormItemProps{
+					Form: f,
+					Children: func(kit.FormFieldState) kit.Widget {
+						return kit.RowSpacing(12,
+							cpBtn("Submit", "cp-form-submit", true, func() { f.Submit() }),
+							cpBtn("Reset", "cp-form-reset", false, func() { f.ResetFields() }),
+						)
+					},
+				}),
+			}
+		},
+	}))
+}
+
+func cpMentionsField(st kit.FormFieldState, id string, rows int, ph string) kit.Widget {
+	p := kit.DefaultMentionsProps()
+	p.TrackID = id
+	p.Width = st.WrapperWidth
+	if p.Width <= 0 {
+		p.Width = 360
+	}
+	p.Rows = rows
+	p.Placeholder = ph
+	p.Value = st.StringValue()
+	p.ValueSet = true
+	p.Options = []kit.SelectOption{
+		{Label: "afc163", Value: "afc163"},
+		{Label: "zombieJ", Value: "zombieJ"},
+		{Label: "yesmeck", Value: "yesmeck"},
+	}
+	p.Disabled = st.Disabled
+	p.Size = st.CtrlSize
+	p.Variant = st.CtrlVariant
+	p.VariantSet = true
+	p.Status = st.CtrlStatus
+	p.OnChange = func(v string) { st.SetValue(v) }
+	p.OnBlur = st.Blur
+	return kit.TrackedRect(id, kit.Mentions(p))
+}
+
+func cpBtn(title, id string, primary bool, onTap func()) kit.Widget {
+	p := kit.DefaultButtonProps()
+	if !primary {
+		p.Color = kit.ButtonColorDefault
+		p.Variant = kit.ButtonVariantOutlined
+	}
+	p.Title = title
+	p.OnTap = onTap
+	p.TrackID = id
+	return kit.TrackedRect(id, kit.Button(p))
+}
+
 func cpMeta() doc.Meta {
 	return doc.Meta{
 		ID:    "composition",
@@ -125,6 +205,7 @@ func cpMeta() doc.Meta {
 		Demos: []doc.Demo{
 			{Title: cpInputs, Note: "20 个输入同屏：点击切换焦点后各自独立编辑。", Build: func(ctx kit.BuildContext) kit.Widget { return cpInputsDemo() }},
 			{Title: cpMixed, Note: "焦点目标 + 两个弹层控件 + 状态控件同屏。", Build: func(ctx kit.BuildContext) kit.Widget { return cpMixedDemo() }},
+			{Title: cpForm, Note: "官方 Mentions form 组合：Form.Item 字段控件 + getMentions 校验 + 必填。", Build: func(ctx kit.BuildContext) kit.Widget { return cpFormDemo() }},
 		},
 		API: []doc.APIRow{
 			{Name: "组合契约：焦点单一", Type: "行为", Default: "-", Desc: "同屏多输入切换焦点后，编辑只作用于当前焦点控件，既往前值不丢"},

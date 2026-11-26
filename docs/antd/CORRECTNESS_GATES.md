@@ -94,6 +94,10 @@
 4. `date-picker` 首次扫描出现 112/112 全量无墨迹（已按洪泛哨兵归并）；最终口径重跑 0 findings —— 判定为**偶发陈旧帧**（K1 类），哨兵守门有效，继续观察。
 5. **render/text 线**：文字 alpha 合成偏重（暗色正文核心 #bb vs 单次合成 #dd；禁用字 α0.25 实测中心≈245 vs 单次合成≈184）——与 §4.2 同指，Phase C 前需在合成路径定位。
 
+**组合窗新增 findings（2026-11-27，Mentions 收口轮）**：composition 窗新增 Form×Mentions 卡后，dark/dark-compact 各 2 条 `text-invisible`（Form label 冒号 ":"，rect 4~5×20~22、邻域墨迹偏移 1~3px）。
+- 定性：细小字形 rect/墨迹对齐类（与 typography L0 同类），属报告面；冒号实际可见（邻域有墨），不按「文字缺失」处理；Phase B 绘制归属 v1（record-pass）统一给出「被盖/缓存陈旧/坐标位移」结论后清账。
+- 去向：composition 未开 strict，报告面记录；Mentions 单组件窗 0 findings。
+
 ### 4.4 官方 rect 尺寸/位置对账扩面（2026-11-26，Phase C 起步）
 
 - **工具**：

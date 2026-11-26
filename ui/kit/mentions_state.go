@@ -25,9 +25,9 @@ func (w mentionsWidget) CreateState() State { return &mentionsState{props: w.pro
 
 type mentionsState struct {
 	StateBase
-	props      MentionsProps
-	inst       *MentionsInstance
-	registered bool
+	props          MentionsProps
+	inst           *MentionsInstance
+	registeredNode *focus.FocusNode
 }
 
 func (s *mentionsState) DidUpdateWidget(old, next Widget) {
@@ -54,13 +54,31 @@ func (s *mentionsState) Build(ctx BuildContext) Widget {
 	if w := ctx.Window(); w != nil {
 		s.inst.popups = w.Popups()
 	}
-	if !s.registered {
-		if w := ctx.Window(); w != nil {
-			if mgr := w.FocusManager(); mgr != nil {
-				if n, ok := s.inst.FocusNode().(*focus.FocusNode); ok && n != nil {
-					mgr.Register(n)
-					s.registered = true
+	if w := ctx.Window(); w != nil {
+		if mgr := w.FocusManager(); mgr != nil {
+			if n, ok := s.inst.FocusNode().(*focus.FocusNode); ok && n != nil && n != s.registeredNode {
+				var hadFocus bool
+				if s.registeredNode != nil {
+					hadFocus = s.registeredNode.HasFocus()
+					mgr.Unregister(s.registeredNode)
 				}
+				prev := n.OnFocusChange
+				n.OnFocusChange = func(focused bool) {
+					if prev != nil {
+						prev(focused)
+					}
+					if focused && s.props.OnFocus != nil {
+						s.props.OnFocus()
+					}
+					if !focused && s.props.OnBlur != nil {
+						s.props.OnBlur()
+					}
+				}
+				mgr.Register(n)
+				if hadFocus {
+					n.RequestFocus()
+				}
+				s.registeredNode = n
 			}
 		}
 	}
@@ -69,15 +87,13 @@ func (s *mentionsState) Build(ctx BuildContext) Widget {
 }
 
 func (s *mentionsState) Dispose() {
-	if s.inst != nil && s.registered {
+	if s.inst != nil && s.registeredNode != nil {
 		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
 			if mgr := ctx.Window().FocusManager(); mgr != nil {
-				if n, ok := s.inst.FocusNode().(*focus.FocusNode); ok && n != nil {
-					mgr.Unregister(n)
-				}
+				mgr.Unregister(s.registeredNode)
 			}
 		}
 	}
-	s.registered = false
+	s.registeredNode = nil
 	s.inst = nil
 }

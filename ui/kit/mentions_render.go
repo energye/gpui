@@ -16,6 +16,7 @@ package kit
 // ↑↓ 高亮 / Enter 选中插入 / Esc 关闭。
 
 import (
+	"math"
 	"strings"
 
 	"github.com/energye/gpui/ui/input"
@@ -37,6 +38,10 @@ type MentionsInstance struct {
 	search string // 当前文本（真源；编辑器同步到它）
 	open   bool
 	active int // 高亮建议序号
+	// searchActive/lastSearchQ drive official onSearch on every measure-text
+	// change (not only the open transition).
+	searchActive bool
+	lastSearchQ  string
 	region *behavior.InteractiveRegion
 	trigger *rendering.RenderBox
 	list    *rendering.RenderBox
@@ -83,6 +88,8 @@ func (in *MentionsInstance) height() float64 {
 
 // mentionQuery reports whether the caret sits in an active mention token and,
 // if so, the text typed after the prefix (used to filter suggestions).
+// Official validateSearch(text, split) decides validity; default = the text
+// after the prefix does not contain the split separator yet.
 func (in *MentionsInstance) mentionQuery(txt string) (bool, string) {
 	prefix := MentionsPrefix(in.props)
 	idx := strings.LastIndex(txt, prefix)
@@ -90,15 +97,24 @@ func (in *MentionsInstance) mentionQuery(txt string) (bool, string) {
 		return false, ""
 	}
 	after := txt[idx+len(prefix):]
-	// 建议 token 内不含空白/换行（出现即视为 token 结束）。
-	if strings.ContainsAny(after, " \t\n\r") {
+	split := MentionsSplit(in.props)
+	valid := !strings.Contains(after, split)
+	if in.props.ValidateSearch != nil {
+		valid = in.props.ValidateSearch(after, split)
+	}
+	if !valid {
 		return false, ""
 	}
 	return true, after
 }
 
 // filteredOptions returns suggestions matching the active mention query.
+// Loading swaps in the official synthetic disabled row (async demo); the
+// official default filter matches the option value (case-insensitive).
 func (in *MentionsInstance) filteredOptions() []SelectOption {
+	if in.props.Loading {
+		return []SelectOption{{Value: mentionsLoadingValue, Disabled: true}}
+	}
 	if !in.open {
 		return in.props.Options
 	}
@@ -108,12 +124,21 @@ func (in *MentionsInstance) filteredOptions() []SelectOption {
 	}
 	var out []SelectOption
 	for _, o := range in.props.Options {
-		if containsFold(o.Label, q) || containsFold(o.Value, q) {
+		if in.props.FilterOption != nil {
+			if in.props.FilterOption(q, o) {
+				out = append(out, o)
+			}
+			continue
+		}
+		if containsFold(o.Value, q) {
 			out = append(out, o)
 		}
 	}
 	return out
 }
+
+// mentionsLoadingValue marks the synthetic loading row (never selectable).
+const mentionsLoadingValue = "__mentions_loading__"
 
 // refresh rebuilds the render tree.
 func (in *MentionsInstance) refresh() {
@@ -171,25 +196,31 @@ func (in *MentionsInstance) refresh() {
 
 	opts := in.filteredOptions()
 	in.list = nil
-	if in.open && len(opts) > 0 {
-		lh := float64(len(opts)) * in.r.OptionHeight
-		if lh > 250 {
-			lh = 250
+	if in.open {
+		if len(opts) > 0 {
+			lh := float64(len(opts)) * in.r.OptionHeight
+			if lh > 250 {
+				lh = 250
+			}
+			// 虚拟滚动：scrollY 钳制到 [0, 内容高-可见高]。
+			contentH := float64(len(opts)) * in.r.OptionHeight
+			maxScroll := contentH - lh
+			if maxScroll < 0 {
+				maxScroll = 0
+			}
+			if in.scrollY > maxScroll {
+				in.scrollY = maxScroll
+			}
+			if in.scrollY < 0 {
+				in.scrollY = 0
+			}
+			in.list = prim.NewCustomPaint(w, lh, in.paintList, true, nil)
+			in.list.SetDebugName("mentions-list-" + in.props.TrackID)
+		} else {
+			// 官方 notFoundContent：默认 renderEmpty('Select') 等价面板。
+			in.list = in.buildEmptyList(w, in.emptyHeight())
+			in.list.SetDebugName("mentions-empty-" + in.props.TrackID)
 		}
-		// 虚拟滚动：scrollY 钳制到 [0, 内容高-可见高]。
-		contentH := float64(len(opts)) * in.r.OptionHeight
-		maxScroll := contentH - lh
-		if maxScroll < 0 {
-			maxScroll = 0
-		}
-		if in.scrollY > maxScroll {
-			in.scrollY = maxScroll
-		}
-		if in.scrollY < 0 {
-			in.scrollY = 0
-		}
-		in.list = prim.NewCustomPaint(w, lh, in.paintList, true, nil)
-		in.list.SetDebugName("mentions-list-" + in.props.TrackID)
 	}
 	in.canvas = rendering.NewAbsoluteBox(w, h)
 	in.canvas.Place(in.trigger, 0, 0)
@@ -217,18 +248,27 @@ func (in *MentionsInstance) notifyChanged() {
 	}
 }
 
+// popupHeight returns the dropdown height: suggestion rows capped at 250, or
+// the not-found panel when nothing matches.
+func (in *MentionsInstance) popupHeight() float64 {
+	if opts := in.filteredOptions(); len(opts) > 0 {
+		h := float64(len(opts)) * in.r.OptionHeight
+		if h > 250 {
+			h = 250
+		}
+		return h
+	}
+	return in.emptyHeight()
+}
+
 // syncPopup registers/clears the out-of-flow suggestion dropdown.
 func (in *MentionsInstance) syncPopup() {
 	if in.popups == nil {
 		return
 	}
 	if in.open && in.list != nil {
-		lh := float64(len(in.filteredOptions())) * in.r.OptionHeight
-		if lh > 250 {
-			lh = 250
-		}
 		in.popups.Set(in.popupID, PopupEntry{
-			Anchor: in.triggerAbs, Width: in.width(), Height: lh,
+			Anchor: in.triggerAbs, Width: in.width(), Height: in.popupHeight(),
 			Placement: in.popupPlacement(), Content: in.popupContent(), OnDismiss: in.dismiss,
 		})
 	} else {
@@ -267,26 +307,37 @@ func (in *MentionsInstance) setOpen(o bool) {
 	in.open = o
 	if o {
 		in.active = 0
-		prefix := MentionsPrefix(in.props)
-		_, q := in.mentionQuery(in.search)
-		if in.props.OnSearch != nil {
-			in.props.OnSearch(q, prefix)
-		}
 	} else {
 		in.active = -1
+		in.searchActive = false
+		in.lastSearchQ = ""
 	}
 	if in.props.OnOpenChange != nil {
 		in.props.OnOpenChange(o)
 	}
 }
 
-// onTextChanged applies one input edit: mention detection + live filter.
+// onTextChanged applies one input edit: mention detection + live filter +
+// onSearch on every query change (official fires on measure text changes, not
+// only on open).
 func (in *MentionsInstance) onTextChanged(txt string) {
 	in.search = txt
 	if in.props.OnChange != nil {
 		in.props.OnChange(txt)
 	}
-	active, _ := in.mentionQuery(txt)
+	active, q := in.mentionQuery(txt)
+	if active {
+		if !in.searchActive || q != in.lastSearchQ {
+			in.searchActive = true
+			in.lastSearchQ = q
+			if in.props.OnSearch != nil {
+				in.props.OnSearch(q, MentionsPrefix(in.props))
+			}
+		}
+	} else {
+		in.searchActive = false
+		in.lastSearchQ = ""
+	}
 	in.setOpen(active)
 	in.refresh()
 	in.notifyChanged()
@@ -294,6 +345,13 @@ func (in *MentionsInstance) onTextChanged(txt string) {
 
 // onKey handles suggestion navigation (typing falls through to the editor).
 func (in *MentionsInstance) onKey(ev input.KeyEvent) bool {
+	// 官方 loading（silent）：方向键/Enter 被消费但不改高亮、不选中。
+	if in.props.Loading {
+		switch ev.Key {
+		case input.KeyArrowDown, input.KeyArrowUp, input.KeyEnter:
+			return true
+		}
+	}
 	opts := in.filteredOptions()
 	switch ev.Key {
 	case input.KeyArrowDown:
@@ -391,6 +449,9 @@ func (in *MentionsInstance) onListWheel(ev input.PointerEvent) bool {
 	if in.scrollY > maxScroll {
 		in.scrollY = maxScroll
 	}
+	if in.props.OnPopupScroll != nil {
+		in.props.OnPopupScroll(in.scrollY)
+	}
 	in.refresh()
 	in.notifyChanged()
 	return true
@@ -472,7 +533,8 @@ func (in *MentionsInstance) paintTrigger(pc *rendering.PaintContext, size render
 }
 
 // paintList draws the suggestion rows with the active row highlighted
-// (virtualized: only rows inside [scrollY, scrollY+visible) are drawn).
+// (virtualized: only rows inside [scrollY, scrollY+visible) are drawn). The
+// synthetic loading row draws a static spinner arc instead of a label.
 func (in *MentionsInstance) paintList(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
@@ -492,12 +554,74 @@ func (in *MentionsInstance) paintList(pc *rendering.PaintContext, size rendering
 		if i == in.active {
 			rendering.FillRect(pc, 0, oy, w, oh, r.OptionActiveBg.R, r.OptionActiveBg.G, r.OptionActiveBg.B, r.OptionActiveBg.A)
 		}
+		if o.Value == mentionsLoadingValue {
+			// 官方 Spin size=small：静态圆弧指示（旋转动效挂 P3）。
+			cx := r.PadInline + r.OptionFontSize/2
+			cy := oy + oh/2
+			rad := r.OptionFontSize * 0.5
+			col := in.ctx.Theme.ColorPrimary
+			rendering.StrokeArc(pc, cx, cy, rad, 0.35, 5.4, math.Max(1.5, in.ctx.Theme.LineWidth*1.5), col.R, col.G, col.B, col.A)
+			continue
+		}
 		col := r.TextColor
 		if o.Disabled {
 			col = r.DisabledColor
 		}
 		in.paintText(pc, o.Label, r.PadInline, oy+oh/2, r.OptionFontSize, col)
 	}
+}
+
+// emptyHeight returns the not-found panel height. Default content mirrors
+// official renderEmpty('Select') = <Empty image={SIMPLE} />: marginXS×2 +
+// emptyImgHeightSM(0.875×controlHeightLG) + gap marginXS + description line;
+// an explicit notFoundContent replaces the illustration (text only).
+func (in *MentionsInstance) emptyHeight() float64 {
+	seed := in.ctx.Theme
+	h := seed.MarginXS*2 + seed.FontSize*seed.LineHeight
+	if !in.props.NotFoundContentSet {
+		h += seed.ControlHeightLG*0.875 + seed.MarginXS
+	}
+	return h
+}
+
+// mentionsNotFoundText resolves the empty-suggestion text (official
+// notFoundContent; default = Empty locale description).
+func (in *MentionsInstance) mentionsNotFoundText() string {
+	if in.props.NotFoundContentSet {
+		return in.props.NotFoundContent
+	}
+	return LocaleText(in.ctx.Locale, "Empty.description")
+}
+
+// buildEmptyList composes the not-found dropdown panel: background + optional
+// small illustration (reuses Empty's SIMPLE image) + locale/explicit text; the
+// text is a real Label node so audit text assertions can read it.
+func (in *MentionsInstance) buildEmptyList(w, h float64) *rendering.RenderBox {
+	seed := in.ctx.Theme
+	pad := seed.MarginXS
+	var children []rendering.RenderObject
+	if !in.props.NotFoundContentSet {
+		imgH := seed.ControlHeightLG * 0.875
+		imgW := 64.0 / 41.0 * imgH
+		pal := emptyPaletteFor(seed)
+		img := prim.NewCustomPaint(imgW, imgH, func(pc *rendering.PaintContext, size rendering.Size) {
+			paintEmptySimple(pc, size, pal)
+		}, false, nil)
+		children = append(children, prim.NewPaddingBox(prim.EdgeInsets{Bottom: pad}, img))
+	}
+	lbl := prim.NewLabel(prim.LabelProps{
+		Text:     in.mentionsNotFoundText(),
+		Style:    prim.TextStyle{FontSize: seed.FontSize, Color: seed.ColorTextDescription, HasColor: true, Weight: 400},
+		MaxWidth: w - pad*2,
+		Seed:     seed,
+		Face:     in.ctx.Face,
+	})
+	children = append(children, lbl)
+	col := prim.NewFlexBoxMin(false, 0, prim.CrossCenter, in.ctx.Dir, children)
+	r := in.r
+	return prim.NewCustomPaint(w, h, func(pc *rendering.PaintContext, size rendering.Size) {
+		rendering.FillRoundRect(pc, 0, 0, w, size.Height, r.Radius, r.SelectorBg.R, r.SelectorBg.G, r.SelectorBg.B, r.SelectorBg.A)
+	}, true, prim.NewSizedBox(w, h, prim.Center(col)))
 }
 
 func (in *MentionsInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color) {

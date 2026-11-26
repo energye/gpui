@@ -39,7 +39,7 @@
       "table": "Mentions",
       "parent": "mentions",
       "desc": "自适应内容高度，可设置为 true | false 或对象：{ minRows: 2, maxRows: 6 }",
-      "kit": "MentionsProps.Rows"
+      "kit": "diff:DIFF-006"
     },
     {
       "name": "classNames",
@@ -66,7 +66,7 @@
       "table": "Mentions",
       "parent": "mentions",
       "desc": "自定义过滤逻辑",
-      "kit": "diff:DIFF-003"
+      "kit": "MentionsProps.FilterOption"
     },
     {
       "name": "getPopupContainer",
@@ -84,7 +84,7 @@
       "table": "Mentions",
       "parent": "mentions",
       "desc": "当下拉列表为空时显示的内容",
-      "kit": "diff:DIFF-003"
+      "kit": "MentionsProps.NotFoundContent/NotFoundContentSet"
     },
     {
       "name": "placement",
@@ -93,7 +93,7 @@
       "table": "Mentions",
       "parent": "mentions",
       "desc": "弹出层展示位置",
-      "kit": "diff:DIFF-002"
+      "kit": "MentionsProps.Placement"
     },
     {
       "name": "prefix",
@@ -139,7 +139,7 @@
       "table": "Mentions",
       "parent": "mentions",
       "desc": "自定义触发验证逻辑",
-      "kit": "diff:DIFF-003"
+      "kit": "MentionsProps.ValidateSearch"
     },
     {
       "name": "value",
@@ -167,7 +167,7 @@
       "table": "Mentions",
       "parent": "mentions",
       "desc": "失去焦点时触发",
-      "kit": "diff:DIFF-003"
+      "kit": "MentionsProps.OnBlur"
     },
     {
       "name": "onChange",
@@ -186,7 +186,7 @@
       "table": "Mentions",
       "parent": "mentions",
       "desc": "按下清除按钮的回调",
-      "kit": "diff:DIFF-003"
+      "kit": "MentionsProps.OnClear"
     },
     {
       "name": "onFocus",
@@ -195,7 +195,7 @@
       "table": "Mentions",
       "parent": "mentions",
       "desc": "获得焦点时触发",
-      "kit": "diff:DIFF-003"
+      "kit": "MentionsProps.OnFocus"
     },
     {
       "name": "onResize",
@@ -204,7 +204,7 @@
       "table": "Mentions",
       "parent": "mentions",
       "desc": "resize 回调",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-008"
     },
     {
       "name": "onSearch",
@@ -232,7 +232,7 @@
       "table": "Mentions",
       "parent": "mentions",
       "desc": "滚动时触发",
-      "kit": "diff:DIFF-003"
+      "kit": "MentionsProps.OnPopupScroll"
     },
     {
       "name": "options",
@@ -795,42 +795,70 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "下拉浮层定位",
-      "official": "rc-mentions 浮层定位",
-      "kit": "组件内叠层；overlay 栈 F4",
-      "why": "依赖 F4 overlay"
+      "item": "下拉浮层定位/flip",
+      "official": "rc-mentions 弹层定位",
+      "kit": "已实现：PopupHost 出流 + overlay.Resolve（Bottom + flip/shift）；真窗 below/above+in_view 几何断言",
+      "why": "F4 数据录入弹层宿主落地（2026-11-26）"
     },
     {
       "id": "DIFF-002",
       "item": "placement 弹出位置",
-      "official": "top/bottom 弹出",
-      "kit": "下拉固定触发框下方",
-      "why": "P1 定位"
+      "official": "placement top|bottom",
+      "kit": "已实现：placement → overlay.Placement（top 真窗 above 断言）",
+      "why": "随 PopupHost 落地"
     },
     {
       "id": "DIFF-003",
-      "item": "classNames/web 专属",
-      "official": "语义 class/filterOption/getPopupContainer",
-      "kit": "无 CSS class/函数渲染",
-      "why": "桌面无 DOM"
+      "item": "classNames/styles/getPopupContainer 等 web 机制面",
+      "official": "语义 class / 行内样式 / 挂载父节点",
+      "kit": "桌面无 CSS class/DOM 挂载点：样式经 token/类型化 props；弹层由窗口宿主统一出流",
+      "why": "C11-B 平台机制"
     },
     {
       "id": "DIFF-004",
-      "item": "键盘导航/IME",
-      "official": "方向键+组合输入",
-      "kit": "↑↓高亮/Enter 选中插入/Esc 关闭已接；IME 组字由宿主承载",
-      "why": "IME 组合属宿主输入法（键盘导航已实现）"
+      "item": "键盘导航/IME 组合",
+      "official": "方向键选择+组合输入",
+      "kit": "↑↓高亮/Enter 插入/Esc 关闭；IME 组字由宿主承载（ui/input KindIME）",
+      "why": "键盘导航已实现；IME 属宿主/编辑器（输入族统一口径）"
     },
     {
       "id": "DIFF-005",
-      "item": "Option 子表数据字段",
-      "official": "Option {label,key,disabled,className,style}",
-      "kit": "映射为 SelectOption（Label/Value/Disabled）；className/style 挂 C11",
+      "item": "Option 子表字段（className/style/label/key/disabled）",
+      "official": "option 节点级 class/style/label/key",
+      "kit": "映射为 SelectOption（Label/Value/Disabled）；className/style 挂 C11；label 富文本节点降为文本（同 Segmented DIFF-005 口径）",
       "why": "Option 是数据源结构，非组件 props"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "autoSize 自适应高度",
+      "official": "autoSize true|{minRows,maxRows} 按内容增高",
+      "kit": "当前以 Rows 定高（多行卡 ≈ 官方 autoSize 视觉）；按内容/换行自适应未接文本测量",
+      "why": "能力增量（待编辑器换行测量接线）"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "prefix 数组（string[]）",
+      "official": "prefix: string | string[]",
+      "kit": "单前缀字符串已支持（prefix 卡）；多前缀数组未支持",
+      "why": "能力增量（getLastMeasureIndex 多前缀扫描）"
+    },
+    {
+      "id": "DIFF-008",
+      "item": "onResize",
+      "official": "textarea 手动 resize 回调",
+      "kit": "桌面无 textarea resize 手柄（高度由 Rows/autoSize 决定）",
+      "why": "平台差异（无 DOM textarea 手柄）"
+    },
+    {
+      "id": "DIFF-009",
+      "item": "async loading 指示与官方 async demo 资产",
+      "official": "Spin 旋转 + GitHub 用户头像 <img>",
+      "kit": "loading 行圆弧为静态指示（旋转动效挂 P3）；async 卡以本地候选模拟异步（无网络/图片资产）",
+      "why": "动效 P3 + 禁图资产/外源 URL"
     }
   ],
   "benchmark": {
-    "stateMatrix": "size×variant×status×open×disabled×theme(4)",
+    "stateMatrix": "size×variant×status×open×disabled×loading×theme(4)",
     "geometry": {
       "dropdownHeight": "250",
       "controlItemWidth": "100",
@@ -838,29 +866,34 @@
       "triggerHeight": "rows×lineHeight+2×padBlock"
     },
     "interactionRules": "@ 触发建议（持久编辑器，实时过滤）；键盘 ↑↓高亮/Enter 插入/Esc 关闭；点击选（拼接 prefix+name+split）；allowClear 清除",
-    "demoCoverage": "窗 5 卡：basic/prefix/autoSize/allowClear/disabled 全实现；size/status/variant 属性已消费（未单列卡）；readonly 待 ReadOnly prop；placement/async/form/component-token/style-class 属 DIFF/组合验证/待回填",
+    "demoCoverage": "窗 9 卡 + 异步：basic/size/status/variant/async/prefix/autoSize(多行)/allowClear/disabled+readonly/placement；form 属组合验证窗类别（Form×Mentions），component-token/style-class 按规则不验收",
     "fixtures": "men#0 基本 / men#1 自定义 prefix / men#2 多行 / men#3 清除 / men#4 disabled",
     "gaps": [
-      "浮层定位(DIFF-001)",
-      "placement(DIFF-002)",
-      "classNames(DIFF-003)",
-      "readonly(待 ReadOnly prop)/async/form/component-token/style-class",
-      "size/status/variant 未单列官方卡（属性已实现）",
-      "IME 组合(DIFF-004；键盘导航已实现)"
+      "classNames/styles(C11-B, DIFF-003)",
+      "autoSize 自适应高度(DIFF-006)",
+      "prefix 数组(DIFF-007)",
+      "onResize(DIFF-008)",
+      "loading 静态圆弧 + async 头像/网络资产(DIFF-009)"
     ],
     "perf": {
-      "mount_ms": 2.22,
-      "note": "headless 实测 2026-11-23"
+      "mount_ms": 0.043,
+      "batch_100_ms": 2.81,
+      "invalidation_ms": 0.026,
+      "note": "headless 实测 2026-11-27（filter/validate/notFound/loading 接线后）"
     }
   },
   "case": {
     "structure": {
       "sections": [
         "说明",
-        "基本",
+        "基本使用",
+        "尺寸",
+        "状态",
+        "形态变体",
+        "异步加载",
         "自定义前缀",
         "多行",
-        "清除",
+        "带移除图标",
         "禁用",
         "弹出位置",
         "功能 API 表"
@@ -1075,7 +1108,7 @@
         ]
       },
       {
-        "name": "基本",
+        "name": "基本使用",
         "cases": [
           {
             "name": "P-INK 墨迹显形（default）",
@@ -1233,6 +1266,293 @@
               }
             ],
             "theme": "default"
+          },
+          {
+            "name": "MEN-focus 聚焦回调",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "men#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "men#0",
+                  "frac": [
+                    0.1,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men.focus_fired",
+                "expect": true,
+                "note": "官方 onFocus：真窗点击触发框即回调（焦点链）"
+              }
+            ]
+          },
+          {
+            "name": "MEN-blur 失焦回调",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "men#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "men#0",
+                  "frac": [
+                    0.1,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "men#1",
+                  "frac": [
+                    0.1,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men.blur_fired",
+                "expect": true,
+                "note": "官方 onBlur：焦点移走即回调"
+              }
+            ]
+          },
+          {
+            "name": "MEN-nf 无匹配空态",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "men#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "men#0",
+                  "frac": [
+                    0.1,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "@zzz"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men.popup_count",
+                "expect": 1,
+                "note": "无匹配时弹层仍在（官方 notFoundContent）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men.popup.h",
+                "expect": 81,
+                "note": "Empty(SIMPLE) 面板高 81"
+              },
+              {
+                "kind": "text",
+                "anchor": "men-popup-men#0",
+                "substr": "暂无数据",
+                "note": "默认空态文案 = Empty locale 描述"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "尺寸",
+        "cases": [
+          {
+            "name": "MEN-sz1 三档几何",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#7.height",
+                "expect": 40
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#8.height",
+                "expect": 32
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#9.height",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#7.size",
+                "expect": "large"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#8.size",
+                "expect": "medium"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#9.size",
+                "expect": "small"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "状态",
+        "cases": [
+          {
+            "name": "MEN-st1 error/warning",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#10.status",
+                "expect": "error"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#11.status",
+                "expect": "warning"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "形态变体",
+        "cases": [
+          {
+            "name": "MEN-var1 四形态",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#12.variant",
+                "expect": "outlined"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#13.variant",
+                "expect": "filled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#14.variant",
+                "expect": "borderless"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#15.variant",
+                "expect": "underlined"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "异步加载",
+        "cases": [
+          {
+            "name": "MEN-as1 loading 行",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "men#16"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "men#16",
+                  "frac": [
+                    0.1,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "@afc"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men.async_loading",
+                "expect": true,
+                "note": "请求未返回前 loading=true（官方 async）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men.popup.h",
+                "expect": 32,
+                "note": "loading 行单行高 32"
+              }
+            ]
+          },
+          {
+            "name": "MEN-as2 异步回填",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "men#16"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "men#16",
+                  "frac": [
+                    0.1,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "@afc"
+              },
+              {
+                "waitFor": "ms:1500"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men.async_loading",
+                "expect": false,
+                "note": "600ms 后请求完成：loading=false"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men.async_users",
+                "expect": 1,
+                "note": "回填 1 个匹配用户（afc163）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men.popup.h",
+                "expect": 32,
+                "note": "完成后单建议行高 32"
+              }
+            ]
           }
         ]
       },
@@ -1270,7 +1590,7 @@
         ]
       },
       {
-        "name": "清除",
+        "name": "带移除图标",
         "cases": [
           {
             "name": "MEN-c1 allowClear",
@@ -1427,10 +1747,11 @@
   "notes": {
     "p1": [],
     "skip": [
-      "浮层定位 F4 DIFF-001",
-      "placement DIFF-002",
-      "classNames DIFF-003",
-      "键盘导航 DIFF-004"
+      "classNames/styles(DIFF-003)",
+      "autoSize 自适应(DIFF-006)",
+      "prefix 数组(DIFF-007)",
+      "onResize(DIFF-008)",
+      "loading 静态圆弧/async 资产(DIFF-009)"
     ]
   },
   "implementation": {
