@@ -1337,6 +1337,25 @@
                 "expect": 4
               }
             ]
+          },
+          {
+            "name": "CB-w1 内容驱动尺寸（勾选框+标签文字）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "cb#0"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cb#0",
+                "w_min": 60,
+                "w_max": 140,
+                "h_min": 21,
+                "h_max": 23,
+                "note": "checkbox+label 'Checkbox' 宽=勾选盒+间距+文字，高=行高 22；正方形/塌缩=缺陷"
+              }
+            ]
           }
         ]
       },

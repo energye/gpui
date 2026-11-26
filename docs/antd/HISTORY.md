@@ -2130,3 +2130,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **方案取舍**：删除兜底 vs 保留但改真实宽——选删除（组件自身已正确，兜底无存在理由）；宽度期望用区间断言而非逐像素（字体环境差异）。
 - **完美形态四象限**：API 无变化 / 视觉 按钮恢复官方形态（宽随文案） / 交互 不变 / 动态 不变。
 - **提交**：本提交（`[组件] 修 Button 示例正方形：去方形兜底 + 宽度回归用例`）。
+
+### 内容驱动尺寸轮：示例兜形清查 + Tag 官方 rect 对账修正 + 尺寸法则入册（2026-11-26）
+
+- **范围**：上一轮方形按钮暴露"自洽的形状错"门抓不到 → 本轮做示例兜形清查 + 内容驱动尺寸断言 + 官方 rect 真值对账。
+- **示例清查**：全示例扫"等宽高 SizedBox 包内容组件"；命中仅 QR（官方方形）/色块（方形）为合法，无更多兜形。
+- **官方真值抓漏**：Tag 官方 DOM rect `Tag 1` = **45.36×22**，我方 = **45.8×20** → 高度漏了上下边框 2px（官方 height:auto = line-height 20 + border 1×2）。修 `tag_render`：`in.h = LineHeightPx + 2×BorderWidth`（Tag/CheckableTag 两处）+ 文字下移 `BorderWidth` 居中；实测修正后 **45.8×22**。
+- **断言入册（防复发）**：Button BT-w1（100.1×32）/ Tag TAG-w1（45.8×22，官方值注释）/ Checkbox CB-w1（100.4×22）/ Segmented SG-w1（364.1×32）——正方形或塌缩必红。
+- **验证**：tag/checkbox/segmented 四主题 headless+真窗 failed=0；tag 四主题 fp 重基线、三组件 fp check Δ=0；api red=0、coverage PASS；全示例 build + 全窗 headless regression 87/87 绿。
+- **未做（如实标注）**：L2 官方 rect 层目前只人工对账了 Tag 尺寸；`officialcheck` 全组件 rect 尺寸/位置扩面仍属 Phase C。
+- **冗余复盘**：修 Tag 高度复用既有 `BorderWidth/LineHeightPx` 解析值；断言语义复用既有 geometry 面，无新增原语。
+- **根因与修复层**：现象（高度少 2px）/根因（auto 高度漏计边框）；修在 Tag 组件层（能力所在层）。
+- **方案取舍**：高度=line-height+border×2 对齐 CSS auto 盒模型（而非给 tag 单独写死 22），随主题 lineHeight/border 变化自动一致。
+- **完美形态四象限**：API 无变化 / 视觉 对齐官方 22 高 / 交互 不变 / 动态 不变。
+- **提交**：本提交（`[组件] Tag 高度对齐官方（+border）+ 内容驱动尺寸断言入册`）。

@@ -1752,6 +1752,25 @@
                 "note": "紧凑 lineHeightSM(10)=1.8 ×10=18px"
               }
             ]
+          },
+          {
+            "name": "TAG-w1 内容驱动尺寸（官方 DOM 45.36×22）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "tag#0"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "tag#0",
+                "w_min": 40,
+                "w_max": 50,
+                "h_min": 21.5,
+                "h_max": 22.5,
+                "note": "官方 ant-tag 'Tag 1' rect=45.36×22（line-height 20 + border×2）；正方形或高 20=缺陷"
+              }
+            ]
           }
         ]
       },

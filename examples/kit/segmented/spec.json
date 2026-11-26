@@ -1442,6 +1442,25 @@
                 "expect": "restored"
               }
             ]
+          },
+          {
+            "name": "SG-w1 内容驱动尺寸（选项文本合计）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sg#0"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "sg#0",
+                "w_min": 300,
+                "w_max": 420,
+                "h_min": 31,
+                "h_max": 33,
+                "note": "三段选项文本横向合计≈364、高=32；正方形/塌缩=缺陷"
+              }
+            ]
           }
         ]
       },

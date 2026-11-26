@@ -127,7 +127,7 @@ func BuildTag(ctx scope.Ctx, p TagProps) *TagInstance {
 	if p.Closable {
 		in.w += r.CloseMargin + closeW
 	}
-	in.h = r.LineHeightPx
+	in.h = r.LineHeightPx + 2*r.BorderWidth
 
 	in.bg = prim.NewCustomPaint(in.w, in.h, func(pc *rendering.PaintContext, size rendering.Size) {
 		in.mu.Lock()
@@ -148,7 +148,7 @@ func BuildTag(ctx scope.Ctx, p TagProps) *TagInstance {
 		canvas.Place(in.iconTrans, x, (in.h-iconW)/2)
 		x += iconW + r.ContentGap
 	}
-	canvas.Place(in.label, x, 0)
+	canvas.Place(in.label, x, r.BorderWidth)
 	if p.Closable {
 		cx := in.w - r.PaddingInline - closeW
 		var closeChild rendering.RenderObject
@@ -302,7 +302,7 @@ func BuildCheckableTag(ctx scope.Ctx, p CheckableTagProps) *CheckableTagInstance
 	in := &CheckableTagInstance{props: p, ctx: c}
 	r := ResolveTag(c.Theme, TagProps{Children: p.Children})
 	in.w = r.PaddingInline * 2
-	in.h = r.LineHeightPx
+	in.h = r.LineHeightPx + 2*r.BorderWidth
 
 	var iconW float64
 	if p.Icon != "" {
@@ -337,7 +337,7 @@ func BuildCheckableTag(ctx scope.Ctx, p CheckableTagProps) *CheckableTagInstance
 		canvas.Place(in.iconPaint, x, (in.h-iconW)/2)
 		x += iconW + r.ContentGap
 	}
-	canvas.Place(in.label, x, 0)
+	canvas.Place(in.label, x, r.BorderWidth)
 
 	clip := rendering.NewRenderClipRRect(canvas)
 	clip.FixedWidth, clip.FixedHeight = in.w, in.h
