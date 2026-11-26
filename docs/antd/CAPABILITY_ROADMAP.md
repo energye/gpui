@@ -85,6 +85,13 @@
 - 现状：**L1 v0 已接**——真窗 `--audit` 自动跑 `uitest.ScanVisual`（text-invisible / rect-zero，报告 JSON `lint` 段，覆盖率计数）；`GPUI_LINT_STRICT=1` 可按组件开阻断。首扫清单与逐组件清账见 PROGRESS「正确性机器门」。
 - 阶段：A 本轮（v0 + 首扫 + 计划入册）→ B 绘制归属 + 布局守恒 → C officialcheck 全属性 → D 状态法则 + 组合矩阵 → E 全组件 strict。
 
+### P0 ★ 布局缓存失效（引擎，2026-11-26 正道对账发现）
+
+- 证据：Statistic 子树文本 22+4+37.71=63.71（=官方 63.70），根 RenderFlex 缓存 56；`MarkNeedsLayout`/同约束重排后 63.71。子文本后置重排未把祖先标脏，`LayoutSkipIfClean` 用旧尺寸放行（timeline 同类）。
+- 影响：内容块高度系统性偏小（officialrect triage 命中 statistic/timeline；result 待核）。
+- 步骤：最小复现（headless 已可稳定复现）→ 定位"子重排不冒泡/clean 判定漏子树尺寸变化"路径（node.go LayoutSkipIfClean / 文本 ensureLayout 后置尺寸写回）→ 对齐 Flutter：尺寸变化必须有 markNeedsLayout 冒泡到非边界祖先；补回归（重排前后尺寸一致 + 全窗）。
+- 验收：statistic/timeline officialrect 高度差归零；全窗 fp/audit 不回归。
+
 ### P2 ② 动效/自定义绘制节点真窗快照（引擎）
 - 证据：BorderBeam 该节点实测快照不含其绘制（红填充 ratio=0；动效 Δ=0）。
 - 参照：Flutter `RenderProxyBox/RenderCustomPaint` + `RenderRepaintBoundary.toImage()`（快照须含节点自身绘制）。

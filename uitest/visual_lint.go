@@ -108,8 +108,9 @@ type visualScan struct {
 	img    image.Image
 	bounds rendering.Rect
 	rep    *audit.LintReport
-	probe  *renderProbe
-	seen   map[rendering.RenderObject]bool
+	probe    *renderProbe
+	seen     map[rendering.RenderObject]bool
+	scrollAcc float64
 }
 
 // renderProbe carries the throwaway recorder used for chrome OnPaint probing.
@@ -147,9 +148,12 @@ func (s *visualScan) walk(n rendering.RenderObject, ox, oy float64, clip renderi
 		so := t.ScrollOffset()
 		childClip := intersectRect(clip, vp)
 		cx, cy := vp.Min.X-so.X, vp.Min.Y-so.Y
+		savedAcc := s.scrollAcc
+		s.scrollAcc += so.Y
 		for _, c := range n.Children() {
 			s.walk(c, cx, cy, childClip)
 		}
+		s.scrollAcc = savedAcc
 		return
 	case *rendering.RenderClipRRect:
 		sz := n.Size()
@@ -185,6 +189,8 @@ func (s *visualScan) checkText(t *rendering.RenderText, ox, oy float64, clip ren
 		Min: rendering.Point{X: ox, Y: oy},
 		Max: rendering.Point{X: ox + sz.Width, Y: oy + sz.Height},
 	}
+	// all_texts 存页面坐标（屏幕坐标 + 累计视口滚动），与 TrackedRects/官方 DOM 同空间。
+	s.rep.AllTexts = append(s.rep.AllTexts, audit.LintText{Text: truncateRunes(txt, 40), Rect: [4]float64{r.Min.X, r.Min.Y + s.scrollAcc, r.Max.X, r.Max.Y + s.scrollAcc}})
 	vis := intersectRect(intersectRect(r, clip), s.bounds)
 	vw, vh := vis.Max.X-vis.Min.X, vis.Max.Y-vis.Min.Y
 	// 被视口/裁剪切掉大半的文字：可见条带里本来就可能不含字形，判"不可见"
@@ -198,6 +204,7 @@ func (s *visualScan) checkText(t *rendering.RenderText, ox, oy float64, clip ren
 		return
 	}
 	s.rep.CheckedTexts++
+	s.rep.Texts = append(s.rep.Texts, audit.LintText{Text: truncateRunes(txt, 40), Rect: [4]float64{vis.Min.X, vis.Min.Y, vis.Max.X, vis.Max.Y}})
 	// 背景基准 = 可见区域四角均值（文本抗锯齿不影响四角底色假设；复杂底图
 	// 场景可能误判，v0 以报告为准，阈值在接入逐组件门时按主题校准）。
 	var bg [3]float64

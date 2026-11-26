@@ -33,6 +33,12 @@ type RectsDump struct {
 	Text string  `json:"text,omitempty"`
 }
 
+// LintText is one judged text node's evidence row.
+type LintText struct {
+	Text string     `json:"text"`
+	Rect [4]float64 `json:"rect"`
+}
+
 // LintReport aggregates one frame's invariant scan.
 type LintReport struct {
 	// Walked/TextsSeen/CheckedTexts 是覆盖率证据：扫描过的节点、带文本节点、
@@ -41,6 +47,10 @@ type LintReport struct {
 	TextsSeen         int           `json:"text_nodes_seen"`
 	ObservedLabels    int           `json:"observed_labels"`
 	CheckedTexts      int           `json:"checked_texts"`
+	// Texts 已判文本明细（文本 + 快照可见矩形），证据面：用于逐像素/几何定位。
+	Texts             []LintText    `json:"texts,omitempty"`
+	// AllTexts 全量文本节点矩形（含屏外；页面坐标经视口换算），测量/对账用。
+	AllTexts          []LintText    `json:"all_texts,omitempty"`
 	Findings          []LintFinding `json:"findings,omitempty"`
 	ZeroRects         []string      `json:"zero_rects,omitempty"`
 	SkippedTransforms int           `json:"skipped_transforms,omitempty"`

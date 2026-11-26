@@ -95,8 +95,13 @@ func (w textWidget) Render(ctx BuildContext) rendering.RenderObject {
 		st.Weight = w.weight
 	}
 	lp := prim.LabelProps{Text: w.value, Style: st, Seed: ctx.Theme(), Face: ctx.Face()}
+	// antd 全局 body line-height = lineHeight token（1.5714）：文本默认继承它，
+	// 与 CSS 语义一致；显式 TextLineHeight 覆盖优先。此前默认走字体原生行高，
+	// 导致内容块（Statistic/Timeline/Result…）比官方矮。
 	if w.lineHeight > 0 {
 		lp.LineMult = w.lineHeight
+	} else if ctx.Theme().LineHeight > 0 {
+		lp.LineMult = ctx.Theme().LineHeight
 	}
 	if w.maxWidth > 0 {
 		lp.MaxWidth = w.maxWidth
