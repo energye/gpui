@@ -152,8 +152,7 @@ func btnCol(demo string) kit.Widget {
 		if f.Demo != demo {
 			continue
 		}
-		r := kit.ResolveButton(uitest.ThemeTokens("default"), f.Props)
-		items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(r.Height, r.Height, kit.Button(f.Props))))
+		items = append(items, kit.TrackedRect(f.ID, kit.Button(f.Props)))
 	}
 	return kit.RowSpacing(12, items...)
 }

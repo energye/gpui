@@ -1525,6 +1525,25 @@
                 "note": "hover 边/字→colorPrimaryHover"
               }
             ]
+          },
+          {
+            "name": "BT-w1 文字按钮宽度=文字+左右内距（非正方形）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "btn#0"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "btn#0",
+                "w_min": 70,
+                "w_max": 110,
+                "h_min": 31,
+                "h_max": 33,
+                "note": "官方 default 按钮：高 32、文字 Primary + paddingInline 15×2 ≈84 宽；正方形=缺陷"
+              }
+            ]
           }
         ]
       },
