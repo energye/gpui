@@ -1946,3 +1946,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：Mentions @ 下拉 真窗几何 below+in_view ✓；@触发/键盘/选插 ✓。
 - **未做**：placement(P1)/readonly(ReadOnly prop)/async/form/style-class/富文本 label；flip-above 真窗（通用，已在 AutoComplete 证）。
 - **提交**：[引擎] 待提交
+
+### 工具轮：officialcheck 官方读数对账 v0（rect 尺寸层）（2026-11-26）
+
+- **轮次类型**：工具新建（CAPABILITY P1 `officialcheck` v0）。影响面=`scripts/spectools/`（新子命令，纯离线只读）+ AutoComplete testdata 映射 + 文档；不触运行时/组件/引擎。
+- **实现**：`spectools officialcheck --component X --theme T`——读 styletruth 产物 `official_dom_<T>.json`（浏览器 getBoundingClientRect 真值）+ 每组件 `officialcheck_<T>.json` 映射（card/cls_contains/dim/expect/tol），逐条比对**官方 rect 尺寸** vs 我方声明值（=组件 facts/Resolve 已自证），输出 checked/matched/unmatched/red/ok，exit=red+unmatched。token 层另有 `styletruth --tokens` + ui/theme 黄金值。
+- **首个目标**：auto-complete——6 张官方卡触发框高=32（controlHeight）对账 → checked6/matched6/unmatched0/red0/ok。
+- **门禁**：`go build ./scripts/spectools` 绿；纯离线只读 CLI、零运行时/组件改动，无需全窗回归（写入本条理由）。
+- **冗余复盘**：复用 styletruth 读数产物，无重启浏览器；映射文件按组件/主题独立。
+- **根因与修复层**：🟨→🟩 缺"官方读数 0 红"机器门；本工具补 rect 尺寸层，落能力所在层（工具）。
+- **方案取舍**：坐标跨引擎不可直接比 → v0 只比**尺寸**（可比、坐标无关）；CSS 值层/结构树层/坐标归一 rect 层后续补。
+- **完美形态四象限**：officialcheck v0（rect 尺寸）可用、AutoComplete 0 红 ✓；CSS/struct/坐标归一待补。
+- **未做（如实标注）**：CSS computed 值层、结构树层、坐标归一 rect 层、其余组件映射与接入每轮门。
+- **提交**：[工具] 待提交

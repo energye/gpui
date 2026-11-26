@@ -1,0 +1,10 @@
+{
+  "checks": [
+    { "name": "基本使用 触发框高", "card": "基本使用", "cls_contains": "ant-select-auto-complete", "dim": "h", "expect": 32 },
+    { "name": "自定义选项 触发框高", "card": "自定义选项", "cls_contains": "ant-select-auto-complete", "dim": "h", "expect": 32 },
+    { "name": "不区分大小写 触发框高", "card": "不区分大小写", "cls_contains": "ant-select-auto-complete", "dim": "h", "expect": 32 },
+    { "name": "自定义清除按钮 触发框高", "card": "自定义清除按钮", "cls_contains": "ant-select-auto-complete", "dim": "h", "expect": 32 },
+    { "name": "自定义状态 触发框高", "card": "自定义状态", "cls_contains": "ant-select-auto-complete", "dim": "h", "expect": 32 },
+    { "name": "多种形态 触发框高", "card": "多种形态", "cls_contains": "ant-select-auto-complete", "dim": "h", "expect": 32 }
+  ]
+}

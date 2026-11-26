@@ -43,6 +43,8 @@ func run() int {
 		return cmdSpecGen(os.Args[2:])
 	case "api-audit":
 		return cmdAPIAudit(os.Args[2:])
+	case "officialcheck":
+		return cmdOfficialCheck(os.Args[2:])
 	case "styletruth":
 		return cmdStyleTruth(os.Args[2:])
 	default:

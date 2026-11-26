@@ -1,0 +1,180 @@
+//----------------------------------------
+//
+// Copyright yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package main
+
+// officialcheck — 官方读数对账（CAPABILITY P1 机器门 v0，rect 尺寸层）。
+//
+// 用途：把 styletruth 生成的官方 DOM 读数（testdata/official_dom_<theme>.json，
+// 浏览器 getBoundingClientRect 真值）与"我方声明值"逐条对账，输出 0 红/0 unmatched
+// 判定。token 层由 `styletruth --tokens` + ui/theme 黄金值测试覆盖；本工具补
+// **rect 尺寸层**（坐标跨引擎不可比，尺寸可比）。
+//
+// 映射：每组件一份 testdata/officialcheck_<theme>.json，逐条声明
+//   {name, card(卡名子串,空=任意), cls_contains, dim(w|h), expect, tol}
+// officialcheck 在官方读数里按 card+cls 找到元素、取其 rect 的 w/h，与我方 expect
+// 比对；找不到元素=unmatched，超容差=red。expect 即我方断言/Resolve 值（已由组件
+// facts/gates 自证）——本工具校验"官方真值 == 我方声明值"。
+//
+//	go run ./scripts/spectools officialcheck --component auto-complete --theme default
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+type ocRect struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+	W float64 `json:"w"`
+	H float64 `json:"h"`
+}
+
+type ocElem struct {
+	Tag  string  `json:"tag"`
+	Cls  string  `json:"cls"`
+	Rect *ocRect `json:"rect"`
+}
+
+type ocCard struct {
+	Card     string   `json:"card"`
+	Elements []ocElem `json:"elements"`
+}
+
+type ocOfficial struct {
+	Component string   `json:"component"`
+	Theme     string   `json:"theme"`
+	Cards     []ocCard `json:"cards"`
+}
+
+type ocCheck struct {
+	Name        string  `json:"name"`
+	Card        string  `json:"card"`
+	ClsContains string  `json:"cls_contains"`
+	Dim         string  `json:"dim"`
+	Expect      float64 `json:"expect"`
+	Tol         float64 `json:"tol,omitempty"`
+}
+
+type ocMap struct {
+	Checks []ocCheck `json:"checks"`
+}
+
+func cmdOfficialCheck(args []string) int {
+	fs := flag.NewFlagSet("officialcheck", flag.ContinueOnError)
+	component := fs.String("component", "", "component name (e.g. auto-complete)")
+	theme := fs.String("theme", "default", "theme lane")
+	dir := fs.String("dir", "examples/kit", "examples dir")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if *component == "" {
+		fmt.Fprintln(os.Stderr, "officialcheck: want --component <name>")
+		return 2
+	}
+	ocDir := filepath.Join(*dir, *component, "testdata")
+	offPath := filepath.Join(ocDir, "official_dom_"+*theme+".json")
+	mapPath := filepath.Join(ocDir, "officialcheck_"+*theme+".json")
+
+	raw, err := os.ReadFile(offPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "officialcheck: 官方读数缺失 %s（先 styletruth --component %s）\n", offPath, *component)
+		return 1
+	}
+	var off ocOfficial
+	if err := json.Unmarshal(raw, &off); err != nil {
+		fmt.Fprintf(os.Stderr, "officialcheck: 解析官方读数失败: %v\n", err)
+		return 1
+	}
+	mraw, err := os.ReadFile(mapPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "officialcheck: 映射缺失 %s（需为本组件声明 officialcheck checks）\n", mapPath)
+		return 1
+	}
+	var m ocMap
+	if err := json.Unmarshal(mraw, &m); err != nil {
+		fmt.Fprintf(os.Stderr, "officialcheck: 解析映射失败: %v\n", err)
+		return 1
+	}
+
+	type row struct {
+		Name      string  `json:"name"`
+		Official  float64 `json:"official"`
+		Expect    float64 `json:"expect"`
+		OK        bool    `json:"ok"`
+		Unmatched bool    `json:"unmatched,omitempty"`
+	}
+	var rows []row
+	matched, unmatched, red := 0, 0, 0
+	for _, c := range m.Checks {
+		tol := c.Tol
+		if tol <= 0 {
+			tol = 0.5
+		}
+		found := false
+		var val float64
+		for _, card := range off.Cards {
+			if c.Card != "" && !strings.Contains(card.Card, c.Card) {
+				continue
+			}
+			for _, e := range card.Elements {
+				if e.Rect == nil || !strings.Contains(e.Cls, c.ClsContains) {
+					continue
+				}
+				switch c.Dim {
+				case "w":
+					val = e.Rect.W
+				case "h":
+					val = e.Rect.H
+				default:
+					continue
+				}
+				found = true
+				break
+			}
+			if found {
+				break
+			}
+		}
+		if !found {
+			unmatched++
+			rows = append(rows, row{Name: c.Name, Unmatched: true})
+			continue
+		}
+		ok := math.Abs(val-c.Expect) <= tol
+		if ok {
+			matched++
+		} else {
+			red++
+		}
+		rows = append(rows, row{Name: c.Name, Official: val, Expect: c.Expect, OK: ok})
+	}
+	out := map[string]any{
+		"component": off.Component,
+		"theme":     off.Theme,
+		"checked":   len(m.Checks),
+		"matched":   matched,
+		"unmatched": unmatched,
+		"red":       red,
+		"ok":        red == 0 && unmatched == 0,
+		"rows":      rows,
+	}
+	b, _ := json.MarshalIndent(out, "", "  ")
+	fmt.Println(string(b))
+	if red != 0 || unmatched != 0 {
+		return 1
+	}
+	return 0
+}

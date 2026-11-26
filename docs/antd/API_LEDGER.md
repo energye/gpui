@@ -1075,3 +1075,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/mentions_render/state` | @ 建议下拉迁 PopupHost 出流（布局后锚点 + OnDismiss/dismiss + Size 只算 trigger；onTapAt 拆 onPanelTapAt） | 第 7 个 F4 出流弹层组件 |
 | 示例 | `examples/kit/mentions` | 页根 Stack(doc.Page, PopupHost)；B-men1 加 popup_count+真窗几何 below+in_view | — |
+
+## 2026-11-26 修订（officialcheck v0 工具）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 工具 | `scripts/spectools` | +`officialcheck` 子命令（rect 尺寸层，映射驱动，官方 official_dom vs 我方声明值，checked/matched/unmatched/red/ok） | CAPABILITY P1 对账机器门 v0；AutoComplete 首目标 0 红 |
+| testdata | `examples/kit/auto-complete/testdata/officialcheck_default.json` | 映射：6 官方卡触发框高=32 | — |
