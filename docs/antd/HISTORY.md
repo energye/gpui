@@ -1959,3 +1959,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：officialcheck v0（rect 尺寸）可用、AutoComplete 0 红 ✓；CSS/struct/坐标归一待补。
 - **未做（如实标注）**：CSS computed 值层、结构树层、坐标归一 rect 层、其余组件映射与接入每轮门。
 - **提交**：[工具] 待提交
+
+### 能力轮：AutoComplete 虚拟滚动（P1 / DIFF-002）（2026-11-26）
+
+- **轮次类型**：缺口补齐（P1 虚拟滚动，AutoComplete）。
+- **影响面**：`ui/kit/auto_complete_render`（scrollY + 可见行绘制 + 滚轮 + 命中偏移）、`ui/kit/interactive_widget`（`GestureProps.OnWheel` 透传→ `InteractiveConfig.OnWheel`——**共享件 → 全窗回归**）、新增 `auto_complete_virtual_test.go`。
+- **实现**：列表只绘制落在 `[scrollY, scrollY+可见高)` 的行（O(可见) 而非 O(全部)）；弹层内滚轮经 `GestureBox.OnWheel`→`InteractiveConfig.OnWheel` 改 `scrollY` 并钳制 `[0,内容高-可见高]`；命中 `row=(y+scrollY)/行高`；小列表 `scrollY=0` 行为不变、不吞页面滚动。
+- **验证**：kit 单测 `TestAutoCompleteVirtualScroll`（大列表钳制 / 小列表不消费）；AutoComplete 四主题 headless/真窗 failed=0、fp Δ=0、api red=0、coverage PASS；全示例 build exit0；**全量 headless regression windows=87 0 失败**（共享件改动）。
+- **冗余复盘**：复用 `behavior.InteractiveRegion.OnWheel`（InputNumber 同款通道），未新造滚动引擎；`GestureBox` 加可选 `OnWheel`（默认 nil，其它组件零影响）。
+- **根因与修复层**：虚拟滚动缺 → 在组件列表绘制层实现（能力所在层），滚轮走既有 region 通道。
+- **方案取舍**：无官方 AutoComplete big-data demo 可 1:1 对齐 → 行为用组件单测证；DIFF-002 记"能力已实现（默认开），无官方 demo 比对"。
+- **完美形态四象限**：API `virtual`(默认开) ✓；视觉 小列表不变 ✓；交互 弹层内滚轮滚动 ✓；性能 O(可见行)。
+- **未做（如实标注）**：其它组件（Select 等）虚拟滚动；滚动条视觉；big-data 官方读数对比。
+- **提交**：[组件] 待提交

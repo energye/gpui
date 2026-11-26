@@ -11,6 +11,7 @@
 package kit
 
 import (
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/rendering"
 )
@@ -50,6 +51,8 @@ type GestureProps struct {
 	OnDragMove func(x, y float64)
 	OnDragDelta  func(dx, dy float64)
 	OnDragEnd    func()
+	// OnWheel consumes wheel over the region (virtual list scroll); true=consumed.
+	OnWheel func(input.PointerEvent) bool
 	// DragCapture 让拖拽手柄抢先于滚动 pan 赢得手势竞技场.
 	DragCapture bool
 	OnState    func(WidgetState)
@@ -74,6 +77,7 @@ func (w gestureBoxWidget) renderWithChild(ctx BuildContext, child rendering.Rend
 		Loading:     w.g.Loading,
 		DragCapture: w.g.DragCapture,
 		Label:       w.g.Label,
+		OnWheel:     w.g.OnWheel,
 	}, child)
 	r.SetDebugName("gesture-" + w.g.Label)
 	r.OnTap = w.g.OnTap

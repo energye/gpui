@@ -35,6 +35,8 @@ type AutoCompleteInstance struct {
 	search string // 当前输入文本（真源；编辑器同步到它）
 	open   bool
 	active int // 高亮选项序号（仅数选项行，跳过分组标题）
+	// scrollY 为虚拟滚动偏移（仅当行数×行高 > ListHeight 时生效；小列表恒 0）。
+	scrollY float64
 	region *behavior.InteractiveRegion
 	trigger *rendering.RenderBox
 	list    *rendering.RenderBox
@@ -261,6 +263,18 @@ func (in *AutoCompleteInstance) refresh() {
 	in.list = nil
 	if in.open {
 		if lh, show := in.popupHeight(); show {
+			// 虚拟滚动：把 scrollY 钳制到 [0, 内容高-可见高]。
+			contentH := float64(len(in.rows())) * in.r.OptionHeight
+			maxScroll := contentH - lh
+			if maxScroll < 0 {
+				maxScroll = 0
+			}
+			if in.scrollY > maxScroll {
+				in.scrollY = maxScroll
+			}
+			if in.scrollY < 0 {
+				in.scrollY = 0
+			}
 			in.list = prim.NewCustomPaint(popW, lh, in.paintList, true, nil)
 			in.list.SetDebugName("autocomplete-list-" + in.props.TrackID)
 		}
@@ -315,7 +329,7 @@ func (in *AutoCompleteInstance) syncPopup() {
 
 func (in *AutoCompleteInstance) popupContent() Widget {
 	return GestureBox(renderObjectWidget{ro: in.list},
-		GestureProps{Label: in.popupID, OnTapAt: in.onListTapAt})
+		GestureProps{Label: in.popupID, OnTapAt: in.onListTapAt, OnWheel: in.onListWheel})
 }
 
 // dismiss closes the popup on outside-click (window pointer hook).
@@ -332,11 +346,34 @@ func (in *AutoCompleteInstance) dismiss() {
 }
 
 func (in *AutoCompleteInstance) onListTapAt(x, y float64) {
-	opts := in.optionsFlat()
-	row := int(y / in.r.OptionHeight)
-	if row >= 0 && row < len(opts) && !opts[row].Disabled {
-		in.selectOption(opts[row], false)
+	rows := in.rows()
+	idx := int((y + in.scrollY) / in.r.OptionHeight)
+	if idx >= 0 && idx < len(rows) && rows[idx].kind == acRowOption && !rows[idx].opt.Disabled {
+		in.selectOption(rows[idx].opt, false)
 	}
+}
+
+// onListWheel scrolls the virtual list (only when content taller than viewport).
+func (in *AutoCompleteInstance) onListWheel(ev input.PointerEvent) bool {
+	if !in.open || in.list == nil {
+		return false
+	}
+	lh, show := in.popupHeight()
+	contentH := float64(len(in.rows())) * in.r.OptionHeight
+	maxScroll := contentH - lh
+	if !show || maxScroll <= 0 {
+		return false
+	}
+	in.scrollY += ev.ScrollY // 滚轮下滚(ScrollY>0) → 可见区下移
+	if in.scrollY < 0 {
+		in.scrollY = 0
+	}
+	if in.scrollY > maxScroll {
+		in.scrollY = maxScroll
+	}
+	in.refresh()
+	in.notifyChanged()
+	return true
 }
 
 // onTextChanged applies one input edit: live filter + onSearch/onChange.
@@ -543,28 +580,41 @@ func (in *AutoCompleteInstance) paintList(pc *rendering.PaintContext, size rende
 		}
 		return
 	}
-	// 逐行累加偏移（O(n)），组标题与选项行同高，跳过分组标题计高亮序号。
-	y := 0.0
+	// 虚拟滚动：只画落在 [scrollY, scrollY+可见高) 的行；组标题与选项同高。
+	y0 := -in.scrollY
 	optIndex := -1
-	for _, row := range rows {
+	oh := r.OptionHeight
+	for i := range rows {
+		row := rows[i]
+		y := y0 + float64(i)*oh
 		if row.kind == acRowGroup {
-			in.paintText(pc, row.title, r.PadInline, y+r.OptionHeight/2, r.OptionFontSize, in.ctx.Theme.ColorTextSecondary)
-		} else {
-			optIndex++
-			if optIndex == in.active {
-				rendering.FillRect(pc, 0, y, w, r.OptionHeight, r.OptionActiveBg.R, r.OptionActiveBg.G, r.OptionActiveBg.B, r.OptionActiveBg.A)
+			if y >= size.Height {
+				break
 			}
-			col := r.TextColor
-			if row.opt.Disabled {
-				col = r.DisabledColor
+			if y+oh > 0 {
+				in.paintText(pc, row.title, r.PadInline, y+oh/2, r.OptionFontSize, in.ctx.Theme.ColorTextSecondary)
 			}
-			in.paintText(pc, row.opt.Label, r.PadInline, y+r.OptionHeight/2, r.OptionFontSize, col)
-			if row.opt.Extra != "" {
-				ew := textWidth(row.opt.Extra, r.OptionFontSize)
-				in.paintText(pc, row.opt.Extra, w-r.PadInline-ew, y+r.OptionHeight/2, r.OptionFontSize, in.ctx.Theme.ColorTextSecondary)
-			}
+			continue
 		}
-		y += r.OptionHeight
+		optIndex++
+		if y >= size.Height {
+			break
+		}
+		if y+oh <= 0 {
+			continue
+		}
+		if optIndex == in.active {
+			rendering.FillRect(pc, 0, y, w, oh, r.OptionActiveBg.R, r.OptionActiveBg.G, r.OptionActiveBg.B, r.OptionActiveBg.A)
+		}
+		col := r.TextColor
+		if row.opt.Disabled {
+			col = r.DisabledColor
+		}
+		in.paintText(pc, row.opt.Label, r.PadInline, y+oh/2, r.OptionFontSize, col)
+		if row.opt.Extra != "" {
+			ew := textWidth(row.opt.Extra, r.OptionFontSize)
+			in.paintText(pc, row.opt.Extra, w-r.PadInline-ew, y+oh/2, r.OptionFontSize, in.ctx.Theme.ColorTextSecondary)
+		}
 	}
 }
 

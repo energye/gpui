@@ -1082,3 +1082,11 @@
 | --- | --- | --- | --- |
 | 工具 | `scripts/spectools` | +`officialcheck` 子命令（rect 尺寸层，映射驱动，官方 official_dom vs 我方声明值，checked/matched/unmatched/red/ok） | CAPABILITY P1 对账机器门 v0；AutoComplete 首目标 0 红 |
 | testdata | `examples/kit/auto-complete/testdata/officialcheck_default.json` | 映射：6 官方卡触发框高=32 | — |
+
+## 2026-11-26 修订（AutoComplete 虚拟滚动）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/interactive_widget` | `GestureProps.OnWheel`（→ InteractiveConfig.OnWheel） | 弹层列表虚拟滚动；默认 nil 零影响 |
+| kit | `ui/kit/auto_complete_render` | 虚拟滚动 scrollY + 可见行绘制 + 滚轮钳制 + 命中偏移 | P1 DIFF-002（能力实现，默认开） |
+| 测试 | `ui/kit/auto_complete_virtual_test.go` | 虚拟滚动钳制/消费单测 | — |
