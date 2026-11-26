@@ -118,6 +118,8 @@ func (w timelineItemWidget) childWidgets() []Widget {
 }
 
 func (w timelineItemWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
+	// 官方垂直 item：paddingBottom = itemPaddingBottom(padding×1.25=20)。
+	// 此前未消费该 token，容器高度按纯内容累加（4 项 88 vs 官方 192 类塌陷）。
 	flexes := w.flexes()
 	items := make([]prim.FlexItem, 0, len(children))
 	for i, ro := range children {
@@ -127,7 +129,10 @@ func (w timelineItemWidget) renderWithChildren(ctx BuildContext, children []rend
 		}
 		items = append(items, prim.FlexItem{Child: ro, Flex: flex})
 	}
-	return prim.NewFlexBoxItems(true, 0, prim.CrossStretch, ctx.Dir(), items)
+	row := prim.NewFlexBoxItems(true, 0, prim.CrossStretch, ctx.Dir(), items)
+	padded := prim.NewPaddingBox(prim.EdgeInsets{Bottom: w.r.ItemPaddingBottom}, row)
+	// 官方 item 真值（DOM 计算样式）：minHeight 48 主导行距，内容更矮时垫高。
+	return prim.NewMinHeightBox(w.r.ItemMinHeight, padded)
 }
 
 // flexes returns the per-cell main-axis weights（head 列收缩、side 列平分）.

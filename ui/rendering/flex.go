@@ -121,28 +121,25 @@ func ComputeFlexLayout(horizontal bool, mainMax, crossMax, spacing float64, rtl 
 		if horizontal {
 			sizes[i].W = share
 			if !it.IsSpacer {
-				sizes[i].H = 0
+				sizes[i].H = it.FixedH // 交叉尺寸来自预测量
 			}
 		} else {
 			sizes[i].H = share
 			if !it.IsSpacer {
-				sizes[i].W = 0
+				sizes[i].W = it.FixedW
 			}
 		}
 	}
-	// Cross extent is the max measured cross of non-flex children. Flex
-	// children report zero until their own layout; the container re-measures
-	// them below (fixed-child Row/Column is the P2 scope).
+	// Cross extent = max measured cross (含 flex 子项的预测量)。
 	crossUsed := 0.0
 	for i, it := range items {
-		if isFlex[i] && !it.IsSpacer {
+		if isFlex[i] && it.IsSpacer {
 			continue
 		}
 		c := it.FixedH
 		if !horizontal {
 			c = it.FixedW
 		}
-		_ = i
 		if c > crossUsed {
 			crossUsed = c
 		}
@@ -359,12 +356,16 @@ func (f *RenderFlex) Layout(c Constraints) Size {
 	}
 	specs := make([]FlexSpec, len(f.items))
 	for i, it := range f.items {
-		if it.Flex > 0 || ManualLayoutOf(it.Child) {
+		if ManualLayoutOf(it.Child) {
 			specs[i] = FlexSpec{Flex: it.Flex, Tight: it.Tight, IsSpacer: it.IsSpacer}
 			continue
 		}
+		// Flutter performLayout：flex 子项先按"主轴无界、交叉轴随父"测一次，
+		// 取交叉尺寸；否则仅含 flex 子项的容器交叉尺寸恒 0（Alert section
+		// flex:1 → 根高塌成 padding 16；Timeline 同类）。
 		sz := it.Child.Layout(inner)
-		specs[i] = FlexSpec{FixedW: sz.Width, FixedH: sz.Height}
+		specs[i] = FlexSpec{Flex: it.Flex, Tight: it.Tight, IsSpacer: it.IsSpacer,
+			FixedW: sz.Width, FixedH: sz.Height}
 	}
 	mainMax, crossMax := c.MaxWidth, c.MaxHeight
 	if !f.Horizontal {

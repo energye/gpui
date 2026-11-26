@@ -167,12 +167,8 @@ func alertCol(demo string) kit.Widget {
 		if f.Demo != demo {
 			continue
 		}
-		r := kit.ResolveAlert(uitest.ThemeTokens("default"), f.Props)
-		h := int(r.PadV*2 + r.TitleFontSize*1.57)
-		if r.HasDescription {
-			h = int(r.WithDescPadV*2 + r.TitleFontSize*1.57 + 8 + r.DescFontSize*1.57)
-		}
-		items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(600, float64(h), kit.Alert(f.Props))))
+		// 只定宽；高度交给组件（官方块级 auto：标题 22 + padding 8×2 = 38）。
+		items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(600, 0, kit.Alert(f.Props))))
 	}
 	return kit.ColumnSpacing(12, items...)
 }

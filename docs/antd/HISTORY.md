@@ -2203,3 +2203,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **方案取舍**：先修可证的一项（Statistic），对暴露真缺陷的 Alert/Timeline 选择"回退示例+入账组件缺陷"，避免以示例兜底继续掩盖。
 - **完美形态四象限**：示例（Statistic 只定宽）/ 真值（triage 0 红）/ 门禁（V9+fp+api+coverage）/ 台账（更正记录 + 新缺陷入册）。
 - **提交**：本提交（`[组件] Statistic 示例去硬编码高度 + 更正 triage 结论`）。
+
+### 组件轮：Alert / Timeline auto-height 塌陷修复（引擎 flex 交叉轴 + 组件真值）（2026-11-26）
+
+- **现象**：示例切"只定宽"后 Alert 无描述根高 16、Timeline 根高 44（官方 40 / 192）。
+- **根因（两层）**：
+  1. **引擎：RenderFlex 对 flex>0 子项不做交叉轴预测量**，交叉尺寸记 0（横排 Alert 的 section flex=1 → 根高只剩 padding 16；时间线同类）。按 Flutter performLayout 修：flex 子项先以"主轴无界、交叉随父"测一次，测得的交叉尺寸进入 FlexSpec 与 crossUsed。
+  2. **组件：** Alert 盒子边框不占尺寸（官方 height auto 含 1px 边框 → 矮 2px：38/95.14 vs 40/97.14）；Timeline 未消费行距真值（官方 DOM：item minHeight 48 主导行距）→ 新增通用 `RenderBox.MinContentH`（CSS min-height 语义）与 `prim.NewMinHeightBox`，item 以 minHeight 48 布置。
+- **修复后**：Alert basic **40**、with-desc **97.14**（=官方 DOM）；Timeline 4 项 **192**（=官方）。
+- **示例**：Alert/Timeline 均改为"只定宽"`SizedBox(w,0,…)`，不再手算高度。
+- **验收**：新增 officialcheck 映射（anchor 直比）——alert#0 h=40、alert#4 h=97.14、tl#0 h=192，**2+1 条 0 红 0 unmatched**；两组件四主题 headless/真窗 failed=0；fp 重基线 Δ=0；api/coverage 绿；全示例 build + 全窗 headless regression 87/87；ui/rendering 与 ui/kit 测试套件绿（一次 shaping 计时用例在全量并行下抖动 1.54>1.5，单跑 3/3 绿，记录为既有计时 flake）。
+- **引擎影响面**：flex 交叉轴修复波及所有含"flex 共享子项"的布局——全窗 fp 探测（default）命中 alert、descriptions、timeline（三窗四主题重基线+复跑审计），已逐窗四主题重基线 + 审计复跑。
+- **未做（如实标注）**：Timeline 未追平 v6 head-span 内部结构（我们以 minHeight/padding 达成同外高；内部列偏移/图标定位仍为 v5 模型）；flex 子项最终重排若改变交叉尺寸，容器尺寸不回写（Flutter 有第二次测量修正，未做）。
+- **冗余复盘**：MinContentH 加在 RenderBox 单点（通用语义），Timeline 不另造包装节点；Alert 边框计入既有 padding 计算，无新绘制面。
+- **根因与修复层**：引擎 flex 预测量缺失修在 `ui/rendering/flex.go`；组件真值差异修在 Alert/Timeline 专属文件；示例去手算高度。
+- **方案取舍**：交叉轴采用"预测量值"（Flutter 语义、零额外布局轮）而非引入第二遍布局；Timeline 外高以官方 DOM 计算值 minHeight 48 落地（v6 内部 head-span 结构挂账）。
+- **完美形态四象限**：引擎（flex 交叉轴正确）/ 组件（Alert 40/97.14、Timeline 192）/ 示例（只定宽）/ 门禁（officialcheck+V9+回归+fp）。
+- **提交**：本提交（`[组件] Alert/Timeline auto-height 修复（flex 交叉轴 + 官方真值）`）。

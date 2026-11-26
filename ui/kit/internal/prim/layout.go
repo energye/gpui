@@ -338,6 +338,17 @@ func NewPaddingBox(insets EdgeInsets, child rendering.RenderObject) *rendering.R
 	return rendering.NewRenderPadding(insets, child)
 }
 
+// NewMinHeightBox wraps child with a content min-height (CSS min-height: auto
+// 语义，非固定高)：内容更矮时抬高，过高时随内容伸展。
+func NewMinHeightBox(minH float64, child rendering.RenderObject) *rendering.RenderBox {
+	b := rendering.NewRenderBox()
+	b.MinContentH = minH
+	if child != nil {
+		b.AddChild(child)
+	}
+	return b
+}
+
 // IndexedOuter sizes an IndexedStack to the largest page.
 func IndexedOuter(parent rendering.Constraints, pages []rendering.Size) rendering.Size {
 	var maxW, maxH float64

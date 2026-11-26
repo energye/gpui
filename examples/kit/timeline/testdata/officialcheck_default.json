@@ -1,0 +1,12 @@
+{
+  "checks": [
+    {
+      "name": "verify:tl#0 高（192，v6 steps 根）",
+      "card": "基本用法",
+      "cls_contains": "ant-steps ant-steps-vertical",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "tl#0"
+    }
+  ]
+}

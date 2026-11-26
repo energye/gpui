@@ -96,7 +96,7 @@
 - **覆盖**：33 个有官方读数组件全量 triage（default 主题）；保守配对 44 对；**映射 10 组件 / 37 条检查全 0 红 0 unmatched**（7 既有手工 + avatar/tag/typography 自动生成）；其余 23 组件无"文本唯一"对（switch/slider/avatar 图等无文案控件）→ 需 selector 级映射（Phase C 续）。
 - **triage 8 条已定性（2026-11-26，含一次更正）**：
   - **statistic（63.7 vs 56）＝示例层硬编码高度**：`statCol` 把卡片包 `SizedBox(300, 22+2+32=56)`，压扁了内容（子树 22+4+37.71=63.71=官方）。修复=只定宽（`SizedBox(300,0)`），triage 复测 **0 红**、四主题 V9 绿。Flex 调试证明引擎按给定约束正常布局（此前"引擎缓存失效"判断**已更正**，见 HISTORY 更正轮）。
-  - **alert / timeline ＝组件 auto-height 塌陷（新发现，待组件轮）**：去掉示例兜高后暴露真实缺陷——Alert（无描述）根高 **16**（官方文字行 25.14）、Timeline 根高 **44**（官方 192）。示例高度暂时回退，缺陷带证据入账。
+  - **alert / timeline ＝已修复（2026-11-26 组件轮）**：两层根因——①`RenderFlex` 对 flex>0 子项不做交叉轴预测量（交叉尺寸记 0）；②Alert 边框不占高度（38 vs 官方 40）、Timeline 未用官方行距真值。修复：flex 预测量（Flutter performLayout 语义）+ 通用 `RenderBox.MinContentH`（min-height 语义）+ Alert 边框计入高度 + Timeline item minHeight 48。实测 Alert **40/97.14**、Timeline **192**（=官方）；示例切只定宽；officialcheck 映射 3 条 0 红（alert#0=40、alert#4=97.14、tl#0=192）。
   - timeline（192 vs 178，旧值）：示例兜高致；真实组件缺陷见上。
   - typography Esc（23.78 vs 22）：官方富内联 `<kbd>`（padding/border 抬行盒），我方纯文本——已知 Typography 富内联缺口（⛔），非新缺陷。
   - result 4 条（Δ2~6）：容器级小差，待组件轮复测归零或定位。

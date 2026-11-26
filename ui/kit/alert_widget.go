@@ -122,6 +122,12 @@ func (s *alertState) Build(ctx BuildContext) Widget {
 	if r.HasDescription {
 		padV, padH = r.WithDescPadV, r.WithDescPadH
 	}
+	// 官方 alert height auto 含 1px 边框（边框盒模型）：边框由 DecoratedBox 画，
+	// 但不占尺寸，这里把边框宽计入内边距（否则整体矮 2px；basic 38 vs 官方 40）。
+	if r.BorderColor.A > 0 {
+		padV += seed.LineWidth
+		padH += seed.LineWidth
+	}
 	root = Padding(EdgeInsets{Top: padV, Bottom: padV, Left: padH, Right: padH}, root)
 	spec := PrimDecorSpec{Bg: r.Bg, Radius: r.Radius}
 	if r.BorderColor.A > 0 {

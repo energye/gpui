@@ -154,14 +154,8 @@ func tlCol(demo string) kit.Widget {
 		if f.Demo != demo {
 			continue
 		}
-		h := len(f.Props.Items)*(22+20) + 10
-		if f.Props.Pending != "" {
-			h += 22 + 20
-		}
-		if f.Props.Mode == kit.TimelineModeAlternate {
-			h = len(f.Props.Items)*(22+20) + 10
-		}
-		items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(500, float64(h), kit.Timeline(f.Props))))
+		// 只定宽；高度交给组件（官方 item minHeight 48 主导）。
+		items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(500, 0, kit.Timeline(f.Props))))
 	}
 	return kit.ColumnSpacing(12, items...)
 }

@@ -18,6 +18,9 @@ type RenderBox struct {
 	Base
 	// FixedWidth/Height if >0 force preferred size before constraints.
 	FixedWidth, FixedHeight float64
+	// MinContentH 是"内容最小高"（CSS min-height 语义）：不固定盒尺寸，只在
+	// 子内容更矮时抬高自身；0=不设。
+	MinContentH float64
 	// Pad is logical padding when laying out a single expanding child.
 	Pad float64
 	// TightChild forces the child to exactly the fixed size minus padding
@@ -136,6 +139,9 @@ func (b *RenderBox) Layout(c Constraints) Size {
 	}
 	if pref.Height <= 0 {
 		pref.Height = maxH + 2*b.Pad
+	}
+	if b.FixedHeight <= 0 && b.MinContentH > 0 && pref.Height < b.MinContentH {
+		pref.Height = b.MinContentH
 	}
 	if b.FillParent {
 		if pref.Width <= 0 && c.MaxWidth < Unbounded/2 {

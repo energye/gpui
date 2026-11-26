@@ -85,12 +85,13 @@
 - 现状：**L1 v0 已接**——真窗 `--audit` 自动跑 `uitest.ScanVisual`（text-invisible / rect-zero，报告 JSON `lint` 段，覆盖率计数）；`GPUI_LINT_STRICT=1` 可按组件开阻断。首扫清单与逐组件清账见 PROGRESS「正确性机器门」。
 - 阶段：A 本轮（v0 + 首扫 + 计划入册）→ B 绘制归属 + 布局守恒 → C officialcheck 全属性 → D 状态法则 + 组合矩阵 → E 全组件 strict。
 
-### P1 ★ 组件 auto-height 缺陷（Alert / Timeline，2026-11-26 正道对账发现）
+### P1 ✔ 组件 auto-height 缺陷（Alert / Timeline，2026-11-26 已修复）
 
 - 证据：去掉示例层兜高（`SizedBox(w,h)` 手算高度）后暴露真实塌陷——Alert（无描述）根高 **16**（官方文字行 25.14）、Timeline 根高 **44**（官方 192）。此前被示例硬编码高度长期掩盖（同 Button 方形兜底类）。
 - 影响：两组件"块级 auto 高度"语义不成立；示例不敢用 auto。
 - 步骤：最小复现（去掉兜高即现）→ 对齐 Flutter/antd：根容器高度=内容（文本行高来自 token、padding 计入）→ 修后把对应示例改为只定宽 → V9 四主题 + fp 重基线 + officialrect triage 归零。
 - 验收：Alert/Timeline officialrect 高度差归零；示例不再手算高度；全窗回归绿。
+- **结果（2026-11-26）**：根因两层——`RenderFlex` flex 子项无交叉轴预测量（交叉=0）；Alert 边框不占尺寸、Timeline 未用官方行距。已修：flex 预测量 + `RenderBox.MinContentH` + Alert 边框 + Timeline minHeight 48。实测 40/97.14/192=官方；officialcheck 映射 0 红；示例只定宽；V9 四主题+fp 重基线+全窗回归绿。残留：Timeline v6 head-span 内部结构未追平（外高已对齐）。
 
 ### P2 ② 动效/自定义绘制节点真窗快照（引擎）
 - 证据：BorderBeam 该节点实测快照不含其绘制（红填充 ratio=0；动效 Δ=0）。

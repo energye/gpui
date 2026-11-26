@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "name": "verify:alert#0 高（basic 40）",
+      "card": "基本",
+      "cls_contains": "ant-alert ",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "alert#0"
+    },
+    {
+      "name": "verify:alert#4 高（with description 97.14）",
+      "card": "含有辅助",
+      "cls_contains": "ant-alert ",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "alert#4"
+    }
+  ]
+}

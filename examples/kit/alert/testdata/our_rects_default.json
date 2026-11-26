@@ -1,0 +1,163 @@
+{
+  "alert#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 600,
+    "h": 40,
+    "text": "Success Text"
+  },
+  "alert#1": {
+    "x": 24,
+    "y": 255.28571428571428,
+    "w": 600,
+    "h": 40,
+    "text": "Info Text"
+  },
+  "alert#10": {
+    "x": 24,
+    "y": 1071.2857142857142,
+    "w": 600,
+    "h": 40,
+    "text": "Warning"
+  },
+  "alert#11": {
+    "x": 24,
+    "y": 1123.2857142857142,
+    "w": 600,
+    "h": 40,
+    "text": "Error"
+  },
+  "alert#12": {
+    "x": 24,
+    "y": 1175.2857142857142,
+    "w": 600,
+    "h": 97.14285714285711,
+    "text": "Success TextDetailed description and advice about successful copywriting."
+  },
+  "alert#13": {
+    "x": 24,
+    "y": 1408.1428571428573,
+    "w": 600,
+    "h": 38,
+    "text": "Info Text"
+  },
+  "alert#2": {
+    "x": 24,
+    "y": 307.2857142857143,
+    "w": 600,
+    "h": 40,
+    "text": "Warning Text"
+  },
+  "alert#3": {
+    "x": 24,
+    "y": 359.2857142857143,
+    "w": 600,
+    "h": 40,
+    "text": "Error Text"
+  },
+  "alert#4": {
+    "x": 24,
+    "y": 471,
+    "w": 600,
+    "h": 97.14285714285711,
+    "text": "Success TextSuccess Description Success Description Success Description"
+  },
+  "alert#5": {
+    "x": 24,
+    "y": 580.1428571428571,
+    "w": 600,
+    "h": 97.14285714285711,
+    "text": "Info TextInfo Description Info Description Info Description Info Description"
+  },
+  "alert#6": {
+    "x": 24,
+    "y": 689.2857142857142,
+    "w": 600,
+    "h": 97.14285714285711,
+    "text": "Warning TextWarning Description Warning Description Warning Description Warning Description"
+  },
+  "alert#7": {
+    "x": 24,
+    "y": 798.4285714285714,
+    "w": 600,
+    "h": 97.14285714285711,
+    "text": "Error TextError Description Error Description Error Description Error Description"
+  },
+  "alert#8": {
+    "x": 24,
+    "y": 967.2857142857142,
+    "w": 600,
+    "h": 40,
+    "text": "Success Tips"
+  },
+  "alert#9": {
+    "x": 24,
+    "y": 1019.2857142857142,
+    "w": 600,
+    "h": 40,
+    "text": "Informational Notes"
+  },
+  "alert-close#0": {
+    "x": 24,
+    "y": 1284.4285714285713,
+    "w": 600,
+    "h": 0,
+    "text": ""
+  },
+  "alert-close#1": {
+    "x": 24,
+    "y": 1296.4285714285713,
+    "w": 600,
+    "h": 40,
+    "text": "Close Text AlertClose Now"
+  },
+  "alert-close#1-close-icon": {
+    "x": 537.923828125,
+    "y": 1305.4285714285713,
+    "w": 73.076171875,
+    "h": 22,
+    "text": "Close Now"
+  },
+  "api-table": {
+    "x": 24,
+    "y": 1468.1428571428573,
+    "w": 1152,
+    "h": 595.4285714285711,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明typestringinfo（banner 下 warning）[Alert] 类型titleReactNode-[Alert] 主文案（官方 message/title）descriptionReactNode-[Alert] 描述（with-description 双段面）showIconbooleanfalse（banner true）[Alert] 显示图标iconReactNode-[Alert] 自定义图标（桌面类型化：图标名 filled）successIconReactNodeCheckCircleFilled[Alert] success 默认图标infoIconReactNodeInfoCircleFilled[Alert] info 默认图标warningIconReactNodeExclamationCircleFilled[Alert] warning 默认图标errorIconReactNodeCloseCircleFilled[Alert] error 默认图标closableboolean | ClosableTypefalse[Alert] 可关闭closeIconReactNode-[Alert] 关闭图标（CloseOutlined 默认）closeTextReactNode-[Alert] 关闭文本onClose(e)=\u003evoid-[Alert] 关闭回调afterClose()=\u003evoid-[Alert] 关闭动画完成回调（动效挂账 DIFF-007）variantoutlined | filledoutlined[Alert] 变体（filled 边框透明）actionReactNode-[Alert] 操作区（marginInlineStart marginXS）bannerbooleanfalse[Alert] 顶部横幅模式（DIFF-005 挂账）classNamesRecord\u003cSemanticDOM,string\u003e-[Alert] 语义类名（DIFF-002 C11）stylesRecord\u003cSemanticDOM,CSSProperties\u003e-[Alert] 语义样式（类型化 Bg/IconColor）"
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 600,
+    "h": 245.71428571428572,
+    "text": "基本官方 basic：四态无图标。Success TextInfo TextWarning TextError Text"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 421.2857142857143,
+    "w": 600,
+    "h": 474.2857142857143,
+    "text": "含有辅助性文字介绍官方 description：四态带描述。Success TextSuccess Description Success Description Success DescriptionInfo TextInfo Description Info Description Info Description Info DescriptionWarning TextWarning Description Warning Description Warning Description Warning DescriptionError TextError Description Error Description Error Description Error Description"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 917.5714285714286,
+    "w": 600,
+    "h": 418.8571428571428,
+    "text": "图标官方 icon/closable：图标+关闭交互。Success TipsInformational NotesWarningErrorSuccess TextDetailed description and advice about successful copywriting.Close Text AlertClose Now"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 1358.4285714285716,
+    "w": 600,
+    "h": 87.71428571428578,
+    "text": "无边框官方 filled：填充变体。Info Text"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 635.56689453125,
+    "h": 107.57142857142856,
+    "text": "说明· 警告提示（对齐 antd Alert 6.5.1：success/info/warning/error 四态 × outlined/filled）· icon 四态 filled 图标 + 自定义；title/description 双段（with-description 大图标+fontSizeLG）· closable 关闭交互（CloseOutlined/closeText；点击移除+OnClose）· 未实现：banner/loop-banner（DIFF-005）/error-boundary（DIFF-006）/smooth-closed 动效/component-token（F6）"
+  }
+}

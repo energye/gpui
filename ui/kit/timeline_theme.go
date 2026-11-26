@@ -19,6 +19,7 @@ type ResolvedTimeline struct {
 	TailWidth         float64     // lineWidthBold
 	TailColor         theme.Color // colorSplit
 	ItemPaddingBottom float64     // padding×1.25=20
+	ItemMinHeight     float64     // 官方 DOM 计算 minHeight=48（v6 head-span 24×2）
 	ContentFontSize   float64     // fontSize
 	ContentColor      theme.Color // colorText
 	ContentGap        float64     // dot 列到内容（dot 10 + 16=26，alternate-gap 同值语义）
@@ -33,6 +34,7 @@ func ResolveTimeline(seed theme.Tokens, _ TimelineProps) ResolvedTimeline {
 		TailWidth:         seed.LineWidthBold,
 		TailColor:         seed.ColorSplit,
 		ItemPaddingBottom: seed.Padding * 1.25,
+		ItemMinHeight:     48,
 		ContentFontSize:   seed.FontSize,
 		ContentColor:      seed.ColorText,
 		ContentGap:        16,

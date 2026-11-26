@@ -1,0 +1,86 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 1376.1428571428573,
+    "w": 1152,
+    "h": 622.7142857142858,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明modestart | alternate | endstart[Timeline] 布局模式（vertical）pendingReactNodefalse[Timeline] 幽灵节点（文本）pendingDotReactNodeLoadingOutlined[Timeline] 幽灵节点图标（默认 loading spin）reversebooleanfalse[Timeline] 逆序itemsItems[]-[Timeline] 时间轴项orientationvertical | horizontalvertical[Timeline] 方向（horizontal 挂账 DIFF-004）titleSpannumber | string12[Timeline] 标题跨度（horizontal 面，挂账 DIFF-004）classNamesRecord\u003cSemanticDOM,string\u003e-[Timeline] 语义类名（DIFF-002 C11）stylesRecord\u003cSemanticDOM,CSSProperties\u003e-[Timeline] 语义样式（类型化面 DIFF-005）items[].colorstringblue[Items] 颜色（blue/red/green/gray）items[].contentReactNode-[Items] 内容items[].childrenReactNode-[Items] 内容（同 content）items[].dotReactNode-[Items] 自定义圆点（桌面类型化：图标名）items[].iconReactNode-[Items] 图标（同 dot 面）items[].labelReactNode-[Items] 交替模式标签items[].loadingbooleanfalse[Items] 点旋转items[].placementstart | end-[Items] 交替显式位置（mode=alternate 挂账 DIFF-006）items[].positionstart | end-[Items] legacy 位置（同 placement）items[].titleReactNode-[Items] horizontal 标题（挂账 DIFF-004）items[].variantfilled | outlinedoutlined[Items] 点形态（挂账 DIFF-006）"
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 500,
+    "h": 241.71428571428572,
+    "text": "基本用法官方 basic：start 四项。Create a services site 2015-09-01Solve initial network problems 2015-09-01Technical testing 2015-09-01Network problems being resolved 2015-09-01"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 417.2857142857143,
+    "w": 500,
+    "h": 241.71428571428572,
+    "text": "交替展现官方 alternate：奇偶交错+label+三色。2015-09-01Create a services site 2015-09-01Solve initial network problems 2015-09-012015-09-012015-09-01Network problems being resolved 2015-09-01Technical testing 2015-09-012015-09-01"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 681,
+    "w": 500,
+    "h": 193.71428571428578,
+    "text": "自定义时间轴点官方 custom：自定义图标 dot+红。Create a services site 2015-09-01Solve initial network problems 2015-09-01Technical testing 2015-09-01"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 896.7142857142857,
+    "w": 500,
+    "h": 193.71428571428567,
+    "text": "另一侧时间轴点官方 end：镜像布局。Create a services site 2015-09-01Solve initial network problems 2015-09-01Technical testing 2015-09-01"
+  },
+  "sec-demo-4": {
+    "x": 24,
+    "y": 1112.4285714285716,
+    "w": 500,
+    "h": 241.71428571428578,
+    "text": "等待及排序官方 pending：幽灵节点 spin。Create a services site 2015-09-01Solve initial network problems 2015-09-01Technical testing 2015-09-01Recording..."
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 569.86767578125,
+    "h": 107.57142857142856,
+    "text": "说明· 垂直时间轴（对齐 antd Timeline 6.5.1：start/alternate/end 三 mode + pending + reverse）· dot itemHeadSize=10 圆点四态色（blue/red/green/gray）+ 自定义图标 dot；tail lineWidthBold colorSplit· itemPaddingBottom=padding×1.25=20；pending 节点 loading spin 图标· 未实现：horizontal orientation/titleSpan（DIFF-004）/component-token（F6）/style-class（C11）"
+  },
+  "tl#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 500,
+    "h": 192,
+    "text": "Create a services site 2015-09-01Solve initial network problems 2015-09-01Technical testing 2015-09-01Network problems being resolved 2015-09-01"
+  },
+  "tl#1": {
+    "x": 24,
+    "y": 467,
+    "w": 500,
+    "h": 192,
+    "text": "2015-09-01Create a services site 2015-09-01Solve initial network problems 2015-09-012015-09-012015-09-01Network problems being resolved 2015-09-01Technical testing 2015-09-012015-09-01"
+  },
+  "tl#2": {
+    "x": 24,
+    "y": 730.7142857142857,
+    "w": 500,
+    "h": 144,
+    "text": "Create a services site 2015-09-01Solve initial network problems 2015-09-01Technical testing 2015-09-01"
+  },
+  "tl#3": {
+    "x": 24,
+    "y": 946.4285714285713,
+    "w": 500,
+    "h": 144,
+    "text": "Create a services site 2015-09-01Solve initial network problems 2015-09-01Technical testing 2015-09-01"
+  },
+  "tl#4": {
+    "x": 24,
+    "y": 1162.1428571428573,
+    "w": 500,
+    "h": 192,
+    "text": "Create a services site 2015-09-01Solve initial network problems 2015-09-01Technical testing 2015-09-01Recording..."
+  }
+}
