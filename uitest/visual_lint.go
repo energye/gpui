@@ -32,6 +32,9 @@ import (
 	"image"
 	"strings"
 
+	"github.com/energye/gpui/render"
+	"github.com/energye/gpui/render/recording"
+
 	"github.com/energye/gpui/ui/kit"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/uitest/audit"
@@ -51,9 +54,38 @@ func ScanVisual(root rendering.RenderObject, img image.Image) *audit.LintReport 
 			Min: rendering.Point{X: 0, Y: 0},
 			Max: rendering.Point{X: float64(b.Dx()), Y: float64(b.Dy())},
 		},
-		rep: &audit.LintReport{},
+		rep:  &audit.LintReport{},
+		seen: map[rendering.RenderObject]bool{},
 	}
+	// L0 归属 v0：对带 OnPaint 的节点做一次"探针绘制"（录制到一次性 Recorder），
+	// 让 chrome 直画的分离标签经过 PaintChildAt 观测钩子，进入同一可见性判定。
+	rec := recording.NewRecorder(int(s.bounds.Max.X), int(s.bounds.Max.Y))
+	type obs struct {
+		t              *rendering.RenderText
+		x, y, w, h     float64
+	}
+	var observed []obs
+	prev := rendering.SetPaintedTextObserver(func(n *rendering.RenderText, x, y, w, h float64) {
+		observed = append(observed, obs{t: n, x: x, y: y, w: w, h: h})
+	})
+	s.probe = &renderProbe{dc: rec}
 	s.walk(root, 0, 0, s.bounds)
+	s.probe = nil
+	rendering.SetPaintedTextObserver(prev)
+	seenObs := map[rendering.RenderObject]bool{}
+	for _, o := range observed {
+		if o.t == nil || seenObs[o.t] || s.seen[o.t] {
+			continue
+		}
+		seenObs[o.t] = true
+		s.rep.ObservedLabels++
+		// 只判"完整在窗口内"的观测标签：分离标签的裁剪信息不可得，半截入界
+		// 时判不可见会误报（裁边属正常）。
+		if o.x < s.bounds.Min.X || o.y < s.bounds.Min.Y || o.x+o.w > s.bounds.Max.X || o.y+o.h > s.bounds.Max.Y {
+			continue
+		}
+		s.checkText(o.t, o.x, o.y, s.bounds)
+	}
 	for id, r := range kit.TrackedRects(root) {
 		w, h := r.Max.X-r.Min.X, r.Max.Y-r.Min.Y
 		if w <= 0.5 || h <= 0.5 {
@@ -76,6 +108,18 @@ type visualScan struct {
 	img    image.Image
 	bounds rendering.Rect
 	rep    *audit.LintReport
+	probe  *renderProbe
+	seen   map[rendering.RenderObject]bool
+}
+
+// renderProbe carries the throwaway recorder used for chrome OnPaint probing.
+type renderProbe struct {
+	dc render.Canvas
+}
+
+func (p *renderProbe) paint(n *rendering.RenderBox, x, y float64) {
+	defer func() { _ = recover() }()
+	n.OnPaint(&rendering.PaintContext{DC: p.dc, OriginX: x, OriginY: y, Scale: 1}, n.Size())
 }
 
 func (s *visualScan) walk(n rendering.RenderObject, ox, oy float64, clip rendering.Rect) {
@@ -115,7 +159,12 @@ func (s *visualScan) walk(n rendering.RenderObject, ox, oy float64, clip renderi
 		})
 	case *rendering.RenderText:
 		s.rep.TextsSeen++
+		s.seen[t] = true
 		s.checkText(t, x, y, clip)
+	case *rendering.RenderBox:
+		if s.probe != nil && t.OnPaint != nil {
+			s.probe.paint(t, x, y)
+		}
 	}
 	for _, c := range n.Children() {
 		s.walk(c, x, y, clip)

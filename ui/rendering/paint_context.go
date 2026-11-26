@@ -12,6 +12,7 @@ package rendering
 
 import (
 	"reflect"
+	"sync"
 	"sync/atomic"
 	"unicode/utf8"
 
@@ -132,7 +133,40 @@ func (pc *PaintContext) PaintChildAt(child RenderObject, x, y float64) {
 	if pc == nil || child == nil {
 		return
 	}
+	notePaintedText(child, pc.OriginX+x, pc.OriginY+y)
 	child.Paint(pc.WithOrigin(pc.OriginX+x, pc.OriginY+y))
+}
+
+// PaintedTextObserver observes detached text paint-children (visual-lint L0
+// instrumentation; nil in production). Coords are the absolute logical origin
+// of the paint call.
+var (
+	paintedTextMu       sync.Mutex
+	paintedTextObserver func(n *RenderText, x, y, w, h float64)
+)
+
+// SetPaintedTextObserver installs fn and returns the previous one (nil clears).
+func SetPaintedTextObserver(fn func(n *RenderText, x, y, w, h float64)) (prev func(n *RenderText, x, y, w, h float64)) {
+	paintedTextMu.Lock()
+	prev = paintedTextObserver
+	paintedTextObserver = fn
+	paintedTextMu.Unlock()
+	return prev
+}
+
+func notePaintedText(child RenderObject, x, y float64) {
+	t, ok := child.(*RenderText)
+	if !ok {
+		return
+	}
+	paintedTextMu.Lock()
+	fn := paintedTextObserver
+	paintedTextMu.Unlock()
+	if fn == nil {
+		return
+	}
+	sz := t.Size()
+	fn(t, x, y, sz.Width, sz.Height)
 }
 
 // NoteDebugRepaint draws a translucent magenta overlay at the current origin

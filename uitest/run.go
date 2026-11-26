@@ -119,8 +119,8 @@ func RunReal(win *kit.Window, controller Controller, specPath, reportPath, theme
 	lintRoot := <-lintRootCh
 	if lint := ScanVisual(lintRoot, driver.captureFrame()); lint != nil {
 		rep.Lint = lint
-		fmt.Printf("visual-lint: walked=%d texts=%d judged=%d findings=%d zero_rects=%d skipped_transforms=%d\n",
-			lint.Walked, lint.TextsSeen, lint.CheckedTexts, len(lint.Findings), len(lint.ZeroRects), lint.SkippedTransforms)
+		fmt.Printf("visual-lint: walked=%d texts=%d labels=%d judged=%d findings=%d zero_rects=%d skipped_transforms=%d\n",
+			lint.Walked, lint.TextsSeen, lint.ObservedLabels, lint.CheckedTexts, len(lint.Findings), len(lint.ZeroRects), lint.SkippedTransforms)
 		for i, f := range lint.Findings {
 			if i >= 10 {
 				fmt.Printf("  … %d more findings (see report json)\n", len(lint.Findings)-i)

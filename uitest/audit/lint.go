@@ -39,6 +39,7 @@ type LintReport struct {
 	// 真正落像素判定的文本（被裁掉大半的跳过）。覆盖率低即口径要收紧。
 	Walked            int           `json:"walked_nodes"`
 	TextsSeen         int           `json:"text_nodes_seen"`
+	ObservedLabels    int           `json:"observed_labels"`
 	CheckedTexts      int           `json:"checked_texts"`
 	Findings          []LintFinding `json:"findings,omitempty"`
 	ZeroRects         []string      `json:"zero_rects,omitempty"`
