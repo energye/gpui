@@ -104,6 +104,7 @@
 2. **影响面评估**：列出改动文件/包，并打标——
    - 触及**已绿组件**（语义/解析链/绘制变化）→ 打 **V9 重认证**；
    - 触及**基座/引擎**（`ui/rendering`、`ui/kit/element.go`、`build_context.go`、`scope/`、`ui/theme`、`prim/` 等非单组件文件）→ 打 **全窗回归**（真窗车道仅隔离环境）。
+   - 触及**组件底层/共享件**（被 ≥2 组件复用、或非某一单一组件专属的文件——如 `ui/kit/popup_host.go`/`popup_registry.go`/`input_scope.go`/`window.go`，或任何新能力被多组件复用的接线）→ 同样打 **全窗回归**；**禁止以「只影响当前/某个组件」为由只跑该组件门禁**。判定不清一律从严（按底层/共享件跑全窗回归）。
 3. **依据**：数值/行为来自基准源码或真源文档（`spectools ingest` 底稿），不凭印象。
 4. **用例先行**：先写/改机读用例并令其**先红**（组件真窗内放不下时，用包内 headless 断言或组合验证窗用例），实现后转绿。
 5. **冗余/复用复盘**（同源：AGENTS「能力存留与删除依据/收敛」）：先 grep/检索既有组件·引擎·prim 实现，判定「复用 X / 合并 Y / 新增 Z（理由）」；能复用/合并的不新增，**同一能力的第二份实现=缺陷**。
@@ -113,7 +114,7 @@
 **收工检查单（提交前，缺一项不许提交）**
 
 1. **改已绿组件 → V9 重认证全绿**：`-spec-auto` 四主题 failed=0、真窗 `--audit` 四主题 failed=0、`-fp check` 四主题 Δ=0、`api-audit` red=0、`coverage` PASS、**官方读数对账 0 红/0 unmatched**（styletruth computed/token + browserbase rect；产物 `examples/kit/<name>/testdata/official_dom_<theme>.json` + diff 报告）。
-2. **改基座/引擎 → 回归**：`go build ./examples/...` 全绿 + `spectools regression`（真窗车道**仅** `GPUI_REGRESSION_ISOLATED=1` 隔离环境跑）。
+2. **改基座/引擎/组件底层共享件 → 回归**：`go build ./examples/...` 全绿 + **全窗 `spectools regression`**（真窗车道**仅** `GPUI_REGRESSION_ISOLATED=1` 隔离环境跑）。**组件底层/被多组件复用的共享件（popup_host/registry/input_scope/window/prim 等）的增改同此门禁，禁止以「只影响当前组件」为由跳过全窗回归**；只有改动完全落在某组件专属文件时才可只跑该组件门禁。
 3. **新能力/新组件**：对应 spec/门禁齐全；**官方读数对账 0 红/0 unmatched**；性能四阈值实测。
 4. **收敛两问**有结论；引擎增量有「最小签名 + 复用面」结论。
 5. **文档三处**：PROGRESS 行 / 轮次记录 / 组件 spec（公开 API 变则加 API_LEDGER）。
