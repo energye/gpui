@@ -114,7 +114,7 @@ func caFixtures() []caFixture {
 	}
 }
 
-func namespacedFacts(tokens theme.Tokens) map[string]any {
+func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out := map[string]any{}
 	for i, f := range caFixtures() {
 		id := fmt.Sprintf("ca#%d.", i)
@@ -125,12 +125,21 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"value_len"] = len(inst.Value())
 	}
 	out["ca#4.is_open"] = caLive4Open
+	if win != nil {
+		if reg := win.Popups(); reg != nil {
+			out["ca.popup_count"] = float64(reg.Len())
+			if es := reg.Entries(); len(es) > 0 {
+				out["ca.popup.h"] = es[0].Height
+				out["ca.popup.w"] = es[0].Width
+			}
+		}
+	}
 	return out
 }
 
 type headlessController struct{ tokens theme.Tokens }
 
-func (c headlessController) Facts() map[string]any            { return namespacedFacts(c.tokens) }
+func (c headlessController) Facts() map[string]any            { return namespacedFacts(c.tokens, nil) }
 func (c headlessController) ScrollY() float64                 { return 0 }
 func (c headlessController) InjectPointer(input.PointerEvent) {}
 func (c headlessController) InjectKey(input.KeyEvent)         {}
@@ -140,14 +149,16 @@ type realController struct {
 	tokens theme.Tokens
 }
 
-func (c realController) Facts() map[string]any               { return namespacedFacts(c.tokens) }
+func (c realController) Facts() map[string]any               { return namespacedFacts(c.tokens, c.win) }
 func (c realController) ScrollY() float64                    { return c.win.PageScrollY() }
 func (c realController) InjectPointer(ev input.PointerEvent) { c.win.InjectPointer(ev) }
 func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(ev) }
 
 type caPage struct{}
 
-func (caPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(caPageMeta()) }
+func (caPage) Build(ctx kit.BuildContext) kit.Widget {
+	return kit.Stack(doc.Page(caPageMeta()), kit.PopupHost{})
+}
 
 func caPageMeta() doc.Meta {
 	return doc.Meta{

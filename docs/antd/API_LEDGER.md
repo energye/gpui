@@ -1018,3 +1018,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit`（color_picker_render/state） | 色板面板迁 PopupHost 出流（triggerAbs 回填 + 事件 Set/Clear + Size 只算 trigger；onTapAt 拆 onPanelTapAt） | 第 4 个 F4 出流弹层组件 |
 | 示例 | `examples/kit/color-picker` | 页根 Stack(doc.Page, PopupHost)；B-cp1 改 popup 登记事实 | — |
+
+## 2026-11-26 修订（F4 stage2：Cascader 迁出流）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit`（cascader_render/state） | 级联多列面板迁 PopupHost 出流（triggerAbs + 事件 Set/Clear + Size 只算 trigger；onTapAt 拆 onPanelTapAt） | 第 5 个 F4 出流弹层组件 |
+| 示例 | `examples/kit/cascader` | 页根 Stack(doc.Page, PopupHost)；CA-b2 改 popup 登记事实；4 P-INK 重校为触发框 colorBorder | V9 存量用例改写 |

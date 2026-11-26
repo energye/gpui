@@ -1844,3 +1844,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：ColorPicker 面板真窗浮动可翻转 ✓；取色 ✓。
 - **未做（如实标注）**：其余 4 组件；滚动跟随；多弹层 z 序；多方向 placement；取色器吸管/渐变。
 - **提交**：[引擎] 待提交
+
+### F4 stage2：Cascader 级联多列面板迁出流 PopupHost（2026-11-26，F4 第 6 步）
+
+- **轮次类型**：F4 适配（第 5 个组件 Cascader）。影响面=`cascader_render/state` + example/spec；组件局部。
+- **实现**：同模板——`triggerAbs` 回填；开合/展开列/选中（事件里）`Window.Popups().Set/Clear`（Content=`GestureBox(多列面板, OnTapAt→onPanelTapAt 列点击)`）；`Size()` 只算 trigger；`onTapAt` 只 clear/toggle、列点击拆 `onPanelTapAt`（本地坐标 ly=y-menuPad）；示例页根 `Stack(doc.Page, PopupHost)`。展开列每次 re-Set 带新列树（响应式）。
+- **spec**：CA-b2 由 in-flow 几何改为 popup 登记事实（`popup_count==1` + `popup.h==72` + `popup.w==111`）；**V9**：4 个 P-INK colorRatio 由「弹层文字色」重校为「触发框 colorBorder」（#d9d9d9/#424242），因弹层出流后不再计入 ca#0 矩形。
+- **门禁**：四主题 headless/真窗 failed=0、fp Δ=0、api-audit red=0（ExpandTrigger 保留消费）、coverage PASS、`go build ./examples` exit0。
+- **冗余复盘**：复用 PopupHost/Registry/overlay.Resolve/GestureBox。
+- **根因与修复层**：级联面板此前 in-flow；迁到 PopupHost 出流（同样板）。
+- **方案取舍**：Bottom+竖直 flip；滚动/多方向后续。
+- **完美形态四象限**：Cascader 多列面板真窗浮动可翻转 ✓；展开列/选值 ✓。
+- **未做（如实标注）**：TreeSelect/Mentions/Select；滚动跟随；多弹层 z 序；多方向 placement；multiple/search/lazy。
+- **提交**：[引擎] 待提交

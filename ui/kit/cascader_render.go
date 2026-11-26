@@ -17,6 +17,7 @@ package kit
 import (
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -38,12 +39,16 @@ type CascaderInstance struct {
 	// (open/expand/select/clear) so the declarative host re-renders the new
 	// column tree and popup size.
 	onChanged func()
+	// F4 out-of-flow popup: registry handle + id + trigger absolute anchor.
+	popups     *PopupRegistry
+	popupID    string
+	triggerAbs rendering.Rect
 }
 
 // BuildCascader constructs one Cascader render subtree.
 func BuildCascader(ctx ScopeCtx, p CascaderProps) *CascaderInstance {
 	c := ctx.Normalize()
-	in := &CascaderInstance{props: p, ctx: c, r: ResolveCascader(c.Theme, p)}
+	in := &CascaderInstance{props: p, ctx: c, r: ResolveCascader(c.Theme, p), popupID: "ca-popup-" + p.TrackID}
 	if p.ValueSet {
 		in.live = append([]string(nil), p.Value...)
 	} else {
@@ -123,8 +128,8 @@ func (in *CascaderInstance) refresh() {
 	in.trigger = prim.NewCustomPaint(w, h, in.paintTrigger, true, nil)
 	in.trigger.SetDebugName("cascader-trigger-" + in.props.TrackID)
 
-	totalH := h
 	var listW, listH float64
+	in.list = nil
 	if in.open {
 		cols := in.columns()
 		listW = float64(len(cols)) * in.r.ControlItemWidth
@@ -138,19 +143,13 @@ func (in *CascaderInstance) refresh() {
 			listH = in.r.DropdownHeight
 		}
 		if listH > 0 {
-			totalH = h + listH + in.r.MenuPadding*2
+			in.list = prim.NewCustomPaint(listW, listH+in.r.MenuPadding*2, in.paintList, true, nil)
+			in.list.SetDebugName("cascader-list-" + in.props.TrackID)
 		}
 	}
-	in.canvas = rendering.NewAbsoluteBox(w, totalH)
+	in.canvas = rendering.NewAbsoluteBox(w, h)
 	in.canvas.Place(in.trigger, 0, 0)
-
-	if in.open && listH > 0 {
-		in.list = prim.NewCustomPaint(listW, listH+in.r.MenuPadding*2, in.paintList, true, nil)
-		in.list.SetDebugName("cascader-list-" + in.props.TrackID)
-		in.canvas.Place(in.list, 0, h)
-	} else {
-		in.list = nil
-	}
+	// 级联面板由窗口 PopupHost 出流渲染（不再放进本组件 canvas）。
 
 	outer := rendering.RenderObject(in.canvas)
 	in.region = nil
@@ -165,20 +164,24 @@ func (in *CascaderInstance) refresh() {
 	in.outer = outer
 }
 
-// onTapAt routes trigger toggle / column option clicks.
+// onTapAt routes trigger toggle / clear (column clicks come via PopupHost).
 func (in *CascaderInstance) onTapAt(x, y float64) {
 	h := in.r.Height
-	if y < h {
-		w := in.width()
-		if CascaderAllowClear(in.props) && len(in.live) > 0 && x >= w-in.r.ClearIconSize-in.r.PadInline {
-			in.clear()
-			return
-		}
-		in.toggle()
+	if y >= h {
 		return
 	}
-	// 下拉列命中：列 = (x)/itemWidth，行 = (y - h - menuPad)/optionHeight。
-	ly := y - h - in.r.MenuPadding
+	w := in.width()
+	if CascaderAllowClear(in.props) && len(in.live) > 0 && x >= w-in.r.ClearIconSize-in.r.PadInline {
+		in.clear()
+		return
+	}
+	in.toggle()
+}
+
+// onPanelTapAt routes a click inside the cascade columns (panel rendered by the
+// window PopupHost; receives local panel coords, origin = menu top-left).
+func (in *CascaderInstance) onPanelTapAt(x, y float64) {
+	ly := y - in.r.MenuPadding
 	if ly < 0 {
 		return
 	}
@@ -203,13 +206,12 @@ func (in *CascaderInstance) onTapAt(x, y float64) {
 	in.active = append(in.active, opt.Value)
 	// 有子节点且非 changeOnSelect：点击展开下一列（不取值）。
 	if len(opt.Children) > 0 && !in.props.ChangeOnSelect {
+		// expandTrigger：hover 点击父节点仅展开高亮；click 点击展开下一列。均不取值。
 		if in.props.ExpandTrigger == "hover" {
-			// hover 触发：点击父节点仅展开高亮；取值靠点击叶子。
 			in.refresh()
 			in.notifyChanged()
 			return
 		}
-		// click 触发：点击有子节点展开下一列。
 		in.refresh()
 		in.notifyChanged()
 		return
@@ -218,9 +220,42 @@ func (in *CascaderInstance) onTapAt(x, y float64) {
 }
 
 func (in *CascaderInstance) notifyChanged() {
+	in.syncPopup()
 	if in.onChanged != nil {
 		in.onChanged()
 	}
+}
+
+// syncPopup registers/clears the out-of-flow cascade columns panel.
+func (in *CascaderInstance) syncPopup() {
+	if in.popups == nil {
+		return
+	}
+	if in.open && in.list != nil {
+		cols := in.columns()
+		lw := float64(len(cols)) * in.r.ControlItemWidth
+		lh := 0.0
+		for _, col := range cols {
+			ch := float64(len(col)) * in.r.OptionHeight
+			if ch > lh {
+				lh = ch
+			}
+		}
+		if lh > in.r.DropdownHeight {
+			lh = in.r.DropdownHeight
+		}
+		in.popups.Set(in.popupID, PopupEntry{
+			Anchor: in.triggerAbs, Width: lw, Height: lh + in.r.MenuPadding*2,
+			Placement: overlay.Bottom, Content: in.popupContent(),
+		})
+	} else {
+		in.popups.Clear(in.popupID)
+	}
+}
+
+func (in *CascaderInstance) popupContent() Widget {
+	return GestureBox(renderObjectWidget{ro: in.list},
+		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt})
 }
 
 // commit sets the selected path; closes when a leaf is chosen.
@@ -277,6 +312,8 @@ func (in *CascaderInstance) paintTrigger(pc *rendering.PaintContext, size render
 	}
 	r := in.r
 	w, h := size.Width, size.Height
+	// 记录触发框绝对锚点（供 PopupHost 出流定位级联面板）。
+	in.triggerAbs = rendering.NewRect(pc.OriginX, pc.OriginY, w, h)
 	variant := InputResolveVariant(InputProps{Variant: in.props.Variant, VariantSet: in.props.VariantSet})
 	if r.Bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, w, h, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
@@ -381,26 +418,9 @@ func (in *CascaderInstance) Outer() rendering.RenderObject {
 	return in.outer
 }
 
-// Size reports the outer edges.
+// Size reports the trigger edges (cascade columns are out-of-flow via PopupHost).
 func (in *CascaderInstance) Size() (float64, float64) {
-	h := in.r.Height
-	if in.open {
-		cols := in.columns()
-		lh := 0.0
-		for _, col := range cols {
-			ch := float64(len(col)) * in.r.OptionHeight
-			if ch > lh {
-				lh = ch
-			}
-		}
-		if lh > in.r.DropdownHeight {
-			lh = in.r.DropdownHeight
-		}
-		if lh > 0 {
-			h += lh + in.r.MenuPadding*2
-		}
-	}
-	return in.width(), h
+	return in.width(), in.r.Height
 }
 
 // updateProps swaps props and refreshes.

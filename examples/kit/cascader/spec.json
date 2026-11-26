@@ -881,10 +881,10 @@
               {
                 "kind": "colorRatio",
                 "anchor": "ca#0",
-                "color": "#1f1f1f",
+                "color": "#d9d9d9",
                 "tolerance": 2,
-                "min_ratio": 0.0019,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0019（实测 0.0038）"
+                "min_ratio": 0.018,
+                "note": "绝对像素守卫：触发框 colorBorder 墨迹占比≥0.018（弹层已出流，不再计入 ca#0 矩形）"
               }
             ]
           },
@@ -911,10 +911,10 @@
               {
                 "kind": "colorRatio",
                 "anchor": "ca#0",
-                "color": "#1f1f1f",
+                "color": "#d9d9d9",
                 "tolerance": 2,
-                "min_ratio": 0.0012,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0012（实测 0.0024）"
+                "min_ratio": 0.018,
+                "note": "绝对像素守卫：触发框 colorBorder 墨迹占比≥0.018（弹层已出流）"
               }
             ]
           },
@@ -926,10 +926,10 @@
               {
                 "kind": "colorRatio",
                 "anchor": "ca#0",
-                "color": "#adadad",
+                "color": "#424242",
                 "tolerance": 2,
-                "min_ratio": 0.0012,
-                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.0012（实测 0.0024）"
+                "min_ratio": 0.010,
+                "note": "绝对像素守卫：触发框 colorBorder 墨迹占比≥0.010（弹层已出流）"
               }
             ]
           },
@@ -966,10 +966,22 @@
                 "expect": true
               },
               {
-                "kind": "geometry",
-                "anchor": "ca#4",
-                "h_min": 90,
-                "h_max": 140
+                "kind": "fact",
+                "expr": "fact:ca.popup_count",
+                "expect": 1,
+                "note": "F4：open 时级联面板登记到 Window.Popups()（出流宿主渲染）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ca.popup.h",
+                "expect": 72,
+                "note": "首列 2 项×32 + menuPadding4×2"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ca.popup.w",
+                "expect": 111,
+                "note": "单列 controlItemWidth=111"
               }
             ]
           }
