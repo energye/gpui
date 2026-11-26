@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "name": "基本 触发框高",
+      "card": "基本",
+      "cls_contains": "ant-tree-select",
+      "dim": "h",
+      "expect": 32
+    }
+  ]
+}
