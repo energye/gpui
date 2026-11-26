@@ -165,6 +165,10 @@ func (in *MentionsInstance) refresh() {
 		}
 	}
 
+	if in.ed != nil {
+		in.ed.SetReadOnly(in.props.ReadOnly)
+	}
+
 	opts := in.filteredOptions()
 	in.list = nil
 	if in.open && len(opts) > 0 {

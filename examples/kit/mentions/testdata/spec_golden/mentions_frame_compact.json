@@ -245,10 +245,10 @@
    "#e6e6e7",
    "#dfe0e0",
    "#e6e6e7",
-   "#f4f4f5",
-   "#ffffff",
-   "#ffffff",
-   "#ffffff",
+   "#f0f0f0",
+   "#e5e6e7",
+   "#e5e6e7",
+   "#e9eaeb",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -343,13 +343,13 @@
   },
   {
    "start": 791,
-   "end": 792,
-   "ratio": 0.19333333333333333
+   "end": 793,
+   "ratio": 0.19666666666666666
   },
   {
    "start": 794,
    "end": 800,
-   "ratio": 0.19
+   "ratio": 0.38
   }
  ],
  "ink_tolerance": 24

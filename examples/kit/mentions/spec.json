@@ -1117,6 +1117,52 @@
                 "expect": true
               }
             ]
+          },
+          {
+            "name": "MEN-ro1 只读事实",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#5.readonly",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "MEN-ro2 只读不可键入",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "men#5"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "men#5",
+                  "frac": [
+                    0.5,
+                    0.3
+                  ]
+                }
+              },
+              {
+                "typeText": "abc"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:men#5.readonly",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#5.text",
+                "expect": "",
+                "note": "只读：键入被编辑器拦住，文本不变"
+              }
+            ]
           }
         ]
       },

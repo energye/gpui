@@ -1097,3 +1097,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/mentions_render` | @ 建议列表虚拟滚动（scrollY + 可见行 + 滚轮钳制 + 命中偏移） | 复用 GestureProps.OnWheel |
 | 测试 | `ui/kit/mentions_virtual_test.go` | 虚拟滚动钳制/消费单测 | — |
+
+## 2026-11-26 修订（Mentions readonly）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/mentions_props/render` | `MentionsProps.ReadOnly`（→ Editor.SetReadOnly） | 只读：可聚焦不可编辑、正常外观、不出 @ |
+| 示例 | `examples/kit/mentions` | 禁用卡加只读实例 men#5；MEN-ro1/ro2 用例 | 事实 + 真窗键入被拦 |

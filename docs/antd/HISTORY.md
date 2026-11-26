@@ -1984,3 +1984,15 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：列表 交互滚轮✓ / 视觉小列表不变✓ / 性能 O(可见行)/ API 默认开。
 - **未做**：placement(P1)/readonly；滚动条视觉。
 - **提交**：[组件] 待提交
+
+### 能力轮：Mentions 只读（readonly，官方 readonly demo）（2026-11-26）
+
+- **轮次类型**：缺口补齐（readonly）。影响面=`mentions_props/render` + example/spec；组件专属（textinput.Editor 已内置 readOnly，无需改）。
+- **实现**：`MentionsProps` +`ReadOnly`；refresh 把 `ReadOnly` 置到编辑器 `ed.SetReadOnly`（编辑器 AddText/Cut/Paste/删除/IME 全守卫）——只读=可聚焦不可编辑、正常外观、不出 @ 建议。示例 禁用卡 加只读实例 men#5。
+- **验证**：事实 `men#5.readonly`；真窗 `MEN-ro2` 点只读实例 + `typeText "abc"` → `men#5.text==""`（编辑被拦，文本不变）；四主题 headless/真窗 failed=0、fp Δ=0、api red=0、coverage PASS、全示例 build exit0。
+- **冗余复盘**：复用 textinput.Editor.readOnly（既有能力），未新造只读机制。
+- **根因与修复层**：只读缺 → 组件接通既有编辑器 readOnly（能力所在层）。
+- **方案取舍**：只读用编辑器 readOnly（可聚焦/正常外观），与 disabled（不可聚焦/降对比）区分。
+- **完美形态四象限**：API ReadOnly✓；交互 键入被拦/可聚焦✓；视觉 正常外观✓。
+- **未做**：placement(P1)/富文本 label；只读态选中/复制 E2E 断言。
+- **提交**：[组件] 待提交

@@ -11,8 +11,8 @@ import (
 
 func TestMentionsFixtures_DriftGuard(t *testing.T) {
 	fx := menFixtures()
-	if len(fx) != 5 {
-		t.Fatalf("fixtures = %d want 5", len(fx))
+	if len(fx) != 6 {
+		t.Fatalf("fixtures = %d want 6", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "men#"+itoa(i) {
@@ -40,7 +40,7 @@ func TestMentionsFixtures_DriftGuard(t *testing.T) {
 	if spec.Case.Structure.APIRows != 31 {
 		t.Fatalf("apiRows = %d want 31", spec.Case.Structure.APIRows)
 	}
-	facts := namespacedFacts(uitest.ThemeTokens("default"))
+	facts := namespacedFacts(uitest.ThemeTokens("default"), nil)
 	n := 0
 	for k := range facts {
 		if len(k) > 4 && k[:4] == "men#" {

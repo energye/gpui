@@ -48,6 +48,7 @@ var (
 	menLive0     bool
 	menLive0Text string
 	menLive1Text string
+	menLive5Text string
 )
 
 func menOptions(labels ...string) []kit.SelectOption {
@@ -95,12 +96,21 @@ func menFixtures() []menFixture {
 	f4.Options = menOptions("a", "b", "c")
 	f4.Disabled = true
 
+	// 只读（官方 readonly）：可聚焦但不可编辑、不出 @ 建议。
+	f5 := def
+	f5.TrackID = "men#5"
+	f5.Options = menOptions("afc163", "zombieJ", "yesmeck")
+	f5.ReadOnly = true
+	f5.Placeholder = "this is readOnly Mentions"
+	f5.OnChange = func(s string) { menLive5Text = s }
+
 	return []menFixture{
 		{ID: "men#0", Demo: menBasic, Props: f0},
 		{ID: "men#1", Demo: menPrefix, Props: f1},
 		{ID: "men#2", Demo: menMulti, Props: f2},
 		{ID: "men#3", Demo: menClear, Props: f3},
 		{ID: "men#4", Demo: menDis, Props: f4},
+		{ID: "men#5", Demo: menDis, Props: f5},
 	}
 }
 
@@ -113,6 +123,7 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		out[id+"rows"] = float64(f.Props.Rows)
 		out[id+"size"] = string(f.Props.Size)
 		out[id+"disabled"] = f.Props.Disabled
+		out[id+"readonly"] = f.Props.ReadOnly
 		out[id+"allow_clear"] = f.Props.AllowClear
 		out[id+"option_count"] = float64(len(f.Props.Options))
 		if inst := kit.BuildMentions(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
@@ -122,6 +133,7 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out["men#0.is_open"] = menLive0
 	out["men#0.text"] = menLive0Text
 	out["men#1.text"] = menLive1Text
+	out["men#5.text"] = menLive5Text
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["men.popup_count"] = float64(reg.Len())

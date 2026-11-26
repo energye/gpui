@@ -24,6 +24,8 @@ type MentionsProps struct {
 	VariantSet    bool
 	Status        InputStatus
 	Disabled      bool
+	// ReadOnly 只读：可聚焦/选中，但不可编辑、不出 @ 建议（官方 readonly）。
+	ReadOnly      bool
 	AllowClear    bool
 	Prefix        string // 触发关键字，默认 @
 	Split         string // 选中前后分隔符，默认空格
