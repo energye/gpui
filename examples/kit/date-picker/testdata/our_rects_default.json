@@ -1,0 +1,93 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 716.1428571428572,
+    "w": 1152,
+    "h": 3132.999999999996,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明allowClearboolean | { clearIcon?: ReactNode }true自定义清除按钮borderedbooleantrue是否带边框，请使用 `variant` 替代classNamestring-选择器 classNameclassNamesRecord\u003c[SemanticDOM](#semantic-dom), string\u003e |-用于自定义组件内部各语义化结构的 class，支持对象或函数dateRenderfunction(currentDate: dayjs, today: dayjs) =\u003e -自定义日期单元格的内容，5.4.0 起用 `cellRendcellRender(current: dayjs, info: { originNode: React.Rea-自定义单元格的内容componentsRecord\u003cPanel | 'input', React.ComponentType\u003e-自定义面板defaultOpenboolean-是否默认展开控制弹层disabledbooleanfalse禁用disabledDate(currentDate: dayjs, info: { from?: dayjs, typ-不可选择的日期dropdownClassNamestring-弹出日历的 className，请使用 `classNameformat[formatType](#formattype)[@rc-component设置日期格式，为数组时支持多格式匹配，展示以第一个为准。配置orderbooleantrue多选、范围时是否自动排序preserveInvalidOnBlurbooleanfalse失去焦点是否要清空输入框内无效内容popupClassNamestring-额外的弹出日历 className，使用 `classNamgetPopupContainerfunction(trigger)-定义浮层的容器，默认为 body 上新建 divinputReadOnlybooleanfalse设置输入框为只读（避免在移动设备上打开虚拟键盘）localeobject[默认配置](https:/国际化配置minDatedayjs-最小日期，同样会限制面板的切换范围maxDatedayjs-最大日期，同样会限制面板的切换范围mode`time` | `date` | `month` | `year` | `decade`-日期面板的状态（[设置后无法选择年份/月份？](/docs/needConfirmboolean-是否需要确认按钮，为 `false` 时失去焦点即代表选择。nextIconReactNode-自定义下一个图标openboolean-控制弹层是否展开panelRender(panelNode) =\u003e ReactNode-自定义渲染面板picker`date` | `week` | `month` | `quarter` | `year``date`设置选择器类型placeholderstring | \\[string, string]-输入框提示文字placement`bottomLeft` `bottomRight` `topLeft` `topRightbottomLeft选择框弹出的位置popupStyleCSSProperties{}额外的弹出日历样式，使用 `styles.popup.rooprefixReactNode-自定义前缀prevIconReactNode-自定义上一个图标previewValuefalse | hoverhover当用户选择日期悬停选项时，输入字段的值会发生临时更改presets{ label: React.ReactNode, value: Dayjs | (() =-预设时间范围快捷选择, 自 `5.8.0` 起 value size`large` | `medium` | `small`-输入框大小，`large` 高度为 40px，`small`status'error' | 'warning'-设置校验状态styleCSSProperties{}自定义输入框样式stylesRecord\u003c[SemanticDOM](#semantic-dom), CSSProper-用于自定义组件内部各语义化结构的行内 style，支持对象或suffixIconReactNode-自定义的选择框后缀图标superNextIconReactNode-自定义 `\u003e\u003e` 切换图标superPrevIconReactNode-自定义 `\u003c\u003c` 切换图标clearIconReactNode-（仅支持全局配置）自定义清除图标variant`outlined` | `borderless` | `filled` | `underl`outlined`形态变体onClear() =\u003e void-点击清除按钮时的回调onOpenChangefunction(open)-弹出日历和关闭日历的回调onPanelChangefunction(value, mode)-日历面板切换的回调onSelectfunction(value)-选中日期时的回调，请使用 `onCalendarChangedefaultPickerValue[dayjs](https://day.js.org/)-默认面板日期，每次面板打开时会被重置到该日期defaultValue[dayjs](https://day.js.org/)-默认日期，如果开始时间或结束时间为 `null` 或者 `udisabledTimefunction(date)-不可选择的时间format[formatType](#formattype)`YYYY-MM-DD`展示的日期格式，配置参考 [dayjs#format](htmultiplebooleanfalse是否为多选，不支持 `showTime`pickerValue[dayjs](https://day.js.org/)-面板日期，可以用于受控切换面板所在日期。配合 `onPanerenderExtraFooter(mode) =\u003e React.ReactNode-在面板中添加额外的页脚showNowboolean-显示当前日期时间的快捷选择showTimeObject | boolean[TimePicker Op增加时间选择功能showTime.defaultValue[dayjs](https://day.js.org/)dayjs()请使用 `showTime.defaultOpenValueshowTime.defaultOpenValue[dayjs](https://day.js.org/)dayjs()设置用户选择日期时默认的时分秒，[例子](#date-picshowWeekbooleanfalseDatePicker 下展示当前周value[dayjs](https://day.js.org/)-日期onChangefunction(date: dayjs | null, dateString: strin-时间发生变化的回调onOkfunction()-点击确定按钮的回调onPanelChangefunction(value, mode)-日期面板变化时的回调DatePicker\\[picker=year]:defaultValue[dayjs](https://day.js.org/)-默认日期DatePicker\\[picker=year]:format[formatType](#formattype)`YYYY`展示的日期格式，配置参考 [dayjs#format](htDatePicker\\[picker=year]:multiplebooleanfalse是否为多选DatePicker\\[picker=year]:renderExtraFooter() =\u003e React.ReactNode-在面板中添加额外的页脚DatePicker\\[picker=year]:tagRender(props) =\u003e ReactNode-自定义 tag 内容 render，仅在 `multipleDatePicker\\[picker=year]:value[dayjs](https://day.js.org/)-日期DatePicker\\[picker=year]:onChangefunction(date: dayjs | null, dateString: strin-时间发生变化的回调，发生在用户选择时间时DatePicker\\[picker=quarter]:defaultValue[dayjs](https://day.js.org/)-默认日期DatePicker\\[picker=quarter]:format[formatType](#formattype)`YYYY-\\QQ`展示的日期格式，配置参考 [dayjs#format](htDatePicker\\[picker=quarter]:multiplebooleanfalse是否为多选DatePicker\\[picker=quarter]:renderExtraFooter() =\u003e React.ReactNode-在面板中添加额外的页脚DatePicker\\[picker=quarter]:tagRender(props) =\u003e ReactNode-自定义 tag 内容 render，仅在 `multipleDatePicker\\[picker=quarter]:value[dayjs](https://day.js.org/)-日期DatePicker\\[picker=quarter]:onChangefunction(date: dayjs | null, dateString: strin-时间发生变化的回调，发生在用户选择时间时DatePicker\\[picker=month]:defaultValue[dayjs](https://day.js.org/)-默认日期DatePicker\\[picker=month]:format[formatType](#formattype)`YYYY-MM`展示的日期格式，配置参考 [dayjs#format](htDatePicker\\[picker=month]:multiplebooleanfalse是否为多选DatePicker\\[picker=month]:renderExtraFooter() =\u003e React.ReactNode-在面板中添加额外的页脚DatePicker\\[picker=month]:tagRender(props) =\u003e ReactNode-自定义 tag 内容 render，仅在 `multipleDatePicker\\[picker=month]:value[dayjs](https://day.js.org/)-日期DatePicker\\[picker=month]:onChangefunction(date: dayjs | null, dateString: strin-时间发生变化的回调，发生在用户选择时间时DatePicker\\[picker=week]:defaultValue[dayjs](https://day.js.org/)-默认日期DatePicker\\[picker=week]:format[formatType](#formattype)`YYYY-wo`展示的日期格式，配置参考 [dayjs#format](htDatePicker\\[picker=week]:multiplebooleanfalse是否为多选DatePicker\\[picker=week]:renderExtraFooter(mode) =\u003e React.ReactNode-在面板中添加额外的页脚DatePicker\\[picker=week]:tagRender(props) =\u003e ReactNode-自定义 tag 内容 render，仅在 `multipleDatePicker\\[picker=week]:value[dayjs](https://day.js.org/)-日期DatePicker\\[picker=week]:onChangefunction(date: dayjs | null, dateString: strin-时间发生变化的回调，发生在用户选择时间时DatePicker\\[picker=week]:showWeekbooleantrueDatePicker 下展示当前周RangePicker:allowEmpty\\[boolean, boolean]\\[false, fals允许起始项部分为空RangePicker:cellRender(current: dayjs, info: { originNode: React.Rea-自定义单元格的内容。RangePicker:dateRenderfunction(currentDate: dayjs, today: dayjs) =\u003e -自定义日期单元格的内容，5.4.0 起用 `cellRendRangePicker:defaultPickerValue\\[[dayjs](https://day.js.org/), [dayjs](https-默认面板日期，每次面板打开时会被重置到该日期RangePicker:defaultValue\\[[dayjs](https://day.js.org/), [dayjs](https-默认日期RangePicker:disabled\\[boolean, boolean]-禁用起始项RangePicker:disabledTimefunction(date: dayjs, partial: `start` | `end`-不可选择的时间RangePicker:format[formatType](#formattype)`YYYY-MM-DD HH展示的日期格式，配置参考 [dayjs#format](htRangePicker:id{ start?: string, end?: string }-设置输入框 `id` 属性。RangePicker:pickerValue\\[[dayjs](https://day.js.org/), [dayjs](https-面板日期，可以用于受控切换面板所在日期。配合 `onPaneRangePicker:presets{ label: React.ReactNode, value: \\[(Dayjs | (-预设时间范围快捷选择，自 `5.8.0` 起 value 支RangePicker:renderExtraFooter() =\u003e React.ReactNode-在面板中添加额外的页脚RangePicker:separatorReact.ReactNode`\u003cSwapRightOut设置分隔符RangePicker:showTimeObject|boolean[TimePicker Op增加时间选择功能RangePicker:showTime.defaultValue\\[[dayjs](https://day.js.org/), [dayjs](https\\[dayjs(), da请使用 `showTime.defaultOpenValueRangePicker:showTime.defaultOpenValue\\[[dayjs](https://day.js.org/), [dayjs](https\\[dayjs(), da设置用户选择日期时默认的时分秒，[例子](#date-picRangePicker:value\\[[dayjs](https://day.js.org/), [dayjs](https-日期RangePicker:onCalendarChangefunction(dates: \\[dayjs, dayjs], dateStrings:-待选日期发生变化的回调。`info` 参数自 4.4.0 添RangePicker:onChangefunction(dates: \\[dayjs, dayjs] | null, dateS-日期范围发生变化的回调RangePicker:onFocusfunction(event, { range: 'start' | 'end' })-聚焦时回调RangePicker:onBlurfunction(event, { range: 'start' | 'end' })-失焦时回调"
+  },
+  "dp#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "dp#1": {
+    "x": 24,
+    "y": 307,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "dp#2": {
+    "x": 24,
+    "y": 410.7142857142857,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "dp#3": {
+    "x": 24,
+    "y": 514.4285714285714,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "dp#4": {
+    "x": 24,
+    "y": 618.1428571428571,
+    "w": 200,
+    "h": 24,
+    "text": ""
+  },
+  "dp#5": {
+    "x": 24,
+    "y": 654.1428571428571,
+    "w": 200,
+    "h": 40,
+    "text": ""
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 1152,
+    "h": 81.71428571428572,
+    "text": "基本官方 basic：默认日期选择。"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 257.2857142857143,
+    "w": 1152,
+    "h": 81.71428571428572,
+    "text": "日期格式官方 format：YYYY/MM/DD。"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 361,
+    "w": 1152,
+    "h": 81.71428571428572,
+    "text": "禁用官方 disabled：禁用。"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 464.7142857142857,
+    "w": 1152,
+    "h": 81.71428571428572,
+    "text": "不可选择日期官方 disabled-date：偶数日禁用。"
+  },
+  "sec-demo-4": {
+    "x": 24,
+    "y": 568.4285714285714,
+    "w": 200,
+    "h": 125.71428571428567,
+    "text": "三种大小官方 size：small/large。"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 859.01513671875,
+    "h": 107.57142857142856,
+    "text": "说明· 日期选择器（对齐 antd DatePicker 6.5.1：date 单面板 + 日历网格 + 格式化 + disabled-date）· 几何官方 prepareComponentToken verbatim：cellWidth=controlHeightSM×1.5=36、cellHeight=24、textHeight=40、timeCellHeight=28、panelWidth=252· 实例模式：触发框 paint 面 + 日历面板 6×7 网格（G4 日期引擎生成）；点击选日期· 未实现：RangePicker/多 picker 面板/时间选择/浮层定位(F4)/locale"
+  }
+}

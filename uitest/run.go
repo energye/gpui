@@ -145,6 +145,18 @@ func RunReal(win *kit.Window, controller Controller, specPath, reportPath, theme
 			})
 		}
 	}
+	// TrackedRect 读数落盘（页面坐标 + 文本）：officialrect 自动对账输入。
+	if lintRoot != nil {
+		rep.Rects = map[string]audit.RectsDump{}
+		nodes := kit.TrackedNodes()
+		for id, r := range kit.TrackedRects(lintRoot) {
+			d := audit.RectsDump{X: r.Min.X, Y: r.Min.Y, W: r.Max.X - r.Min.X, H: r.Max.Y - r.Min.Y}
+			if n := nodes[id]; n != nil {
+				d.Text = strings.TrimSpace(specprobe.CollectText(n))
+			}
+			rep.Rects[id] = d
+		}
+	}
 	if data, err := json.MarshalIndent(rep, "", "  "); err == nil {
 		_ = os.WriteFile(reportPath, append(data, '\n'), 0o644)
 	}

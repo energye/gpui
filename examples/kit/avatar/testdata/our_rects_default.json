@@ -1,0 +1,205 @@
+{
+  "agroup#0": {
+    "x": 24,
+    "y": 714.1428571428571,
+    "w": 102,
+    "h": 34,
+    "text": ""
+  },
+  "agroup#1": {
+    "x": 150,
+    "y": 714.1428571428571,
+    "w": 134,
+    "h": 34,
+    "text": "+2"
+  },
+  "api-table": {
+    "x": 24,
+    "y": 905.857142857143,
+    "w": 1152,
+    "h": 622.7142857142857,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明altstring-[Avatar] 图像 alt（桌面 SrcBuf 等价）gapnumber4[Avatar] 文本内边距iconReactNode-[Avatar] 图标（桌面图标名）shapecircle | squarecircle[Avatar] 形状sizenumber | large | medium | smallmedium[Avatar] 尺寸srcstring | ReactNode-[Avatar] 图像（桌面 SrcBuf ImageBuf，DIFF 禁图资产）onError() =\u003e boolean-[Avatar] 加载失败回退childrenReactNode-[Avatar 文档扩展] 文本内容sizeNumnumber-[Avatar 文档扩展] 自定义数值尺寸srcSetstring-[Avatar] 响应式图像（DIFF-001 web 专属）crossOriginanonymous | use-credentials-[Avatar] CORS（DIFF-002 web 专属）draggablebooleanfalse[Avatar] 拖拽（DIFF-003 web 专属）max{count, style}-[Group] 最大数量+样式maxCountnumber-[Group] 最大数量maxStyleCSSProperties-[Group] +N 样式（DIFF-004 C11）maxPopoverPlacementtop | bottomtop[Group] 弹出位置（待 F4 Popover）maxPopoverTriggerhover | focus | clickhover[Group] 弹出触发（待 F4 Popover）sizenumber | large | medium | smallmedium[Group] 统一尺寸shapecircle | squarecircle[Group] 统一形状childrenReactNode-[Group 文档扩展] 头像列表"
+  },
+  "avatar#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 64,
+    "h": 64,
+    "text": ""
+  },
+  "avatar#1": {
+    "x": 100,
+    "y": 203.28571428571428,
+    "w": 40,
+    "h": 40,
+    "text": ""
+  },
+  "avatar#10": {
+    "x": 24,
+    "y": 339,
+    "w": 32,
+    "h": 32,
+    "text": ""
+  },
+  "avatar#11": {
+    "x": 68,
+    "y": 339,
+    "w": 32,
+    "h": 32,
+    "text": "U"
+  },
+  "avatar#12": {
+    "x": 112,
+    "y": 339,
+    "w": 40,
+    "h": 40,
+    "text": "USER"
+  },
+  "avatar#13": {
+    "x": 164,
+    "y": 339,
+    "w": 32,
+    "h": 32,
+    "text": "U"
+  },
+  "avatar#14": {
+    "x": 208,
+    "y": 339,
+    "w": 32,
+    "h": 32,
+    "text": ""
+  },
+  "avatar#15": {
+    "x": 24,
+    "y": 450.7142857142857,
+    "w": 40,
+    "h": 40,
+    "text": "U"
+  },
+  "avatar#16": {
+    "x": 24,
+    "y": 562.4285714285714,
+    "w": 80,
+    "h": 80,
+    "text": ""
+  },
+  "avatar#17": {
+    "x": 24,
+    "y": 819.8571428571429,
+    "w": 64,
+    "h": 64,
+    "text": ""
+  },
+  "avatar#18": {
+    "x": 100,
+    "y": 819.8571428571429,
+    "w": 48,
+    "h": 48,
+    "text": "U"
+  },
+  "avatar#2": {
+    "x": 152,
+    "y": 203.28571428571428,
+    "w": 32,
+    "h": 32,
+    "text": ""
+  },
+  "avatar#3": {
+    "x": 196,
+    "y": 203.28571428571428,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "avatar#4": {
+    "x": 232,
+    "y": 203.28571428571428,
+    "w": 14,
+    "h": 14,
+    "text": ""
+  },
+  "avatar#5": {
+    "x": 258,
+    "y": 203.28571428571428,
+    "w": 64,
+    "h": 64,
+    "text": ""
+  },
+  "avatar#6": {
+    "x": 334,
+    "y": 203.28571428571428,
+    "w": 40,
+    "h": 40,
+    "text": ""
+  },
+  "avatar#7": {
+    "x": 386,
+    "y": 203.28571428571428,
+    "w": 32,
+    "h": 32,
+    "text": ""
+  },
+  "avatar#8": {
+    "x": 430,
+    "y": 203.28571428571428,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "avatar#9": {
+    "x": 466,
+    "y": 203.28571428571428,
+    "w": 14,
+    "h": 14,
+    "text": ""
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 1152,
+    "h": 113.71428571428572,
+    "text": "基本官方 basic：circle/square × icon/text。"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 289.2857142857143,
+    "w": 1152,
+    "h": 89.71428571428572,
+    "text": "类型官方 type：icon/text × large/small。UUSERU"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 401,
+    "w": 1152,
+    "h": 89.71428571428572,
+    "text": "自动调整字符大小官方 dynamic：长文本自适应缩放。U"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 512.7142857142858,
+    "w": 1152,
+    "h": 129.71428571428578,
+    "text": "响应式尺寸官方 responsive：三档尺寸。"
+  },
+  "sec-demo-4": {
+    "x": 24,
+    "y": 664.4285714285714,
+    "w": 1152,
+    "h": 83.71428571428567,
+    "text": "Avatar.Group官方 group：重叠 + maxCount +N（popover 待 F4）。+2"
+  },
+  "sec-demo-5": {
+    "x": 24,
+    "y": 770.1428571428572,
+    "w": 1152,
+    "h": 113.71428571428567,
+    "text": "组件 Token官方 component-token：自定义尺寸（ConfigProvider 待 F6）。U"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 740.85107421875,
+    "h": 107.57142857142856,
+    "text": "说明· 代表用户或事物的头像（对齐 antd Avatar 6.5.1：Avatar + Avatar.Group）· shape circle/square × size large/medium/small/自定义数值 × icon/text 形态· 文本自适应缩放（容器-2×gap）；Group 重叠排列（-marginXS）+ maxCount +N· 未实现：src 图像窗演示（禁图纪律无图片资产，组件 SrcBuf 能力已建）；badge 组合窗另案；Group maxPopover 待 F4；ConfigProvider 待 F6"
+  }
+}

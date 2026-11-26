@@ -1,0 +1,79 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 612.4285714285714,
+    "w": 1152,
+    "h": 1632.2857142857138,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明allowClearboolean | { clearIcon?: ReactNode }true支持清除autoClearSearchValuebooleantrue是否在选中项后清空搜索框，只在 `multiple` 为 `true` 时有效borderedbooleantrue是否带边框，请使用 `variant` 替代changeOnSelectbooleanfalse单选时生效（multiple 下始终都可以选择），点选每级菜单选项值都会发生变化。classNamesRecord\u003c[SemanticDOM](#semantic-dom), string\u003e | (in-用于自定义组件内部各语义化结构的 class，支持对象或函数defaultOpenboolean-是否默认展示浮层defaultValuestring\\[] | number\\[]\\[]默认的选中项disabledbooleanfalse禁用displayRender(label, selectedOptions) =\u003e ReactNodelabel =\u003e label.join(/)选择后展示的渲染函数tagRender({ label: string, onClose: function, value: string-自定义 tag 内容 render，仅在多选时生效popupClassNamestring-自定义浮层类名，使用 `classNames.popup.root` 替换dropdownClassNamestring-自定义浮层类名，请使用 `classNames.popup.root` 替代dropdownRender(menus: ReactNode) =\u003e ReactNode-自定义下拉框内容，请使用 `popupRender` 替换popupRender(menus: ReactNode) =\u003e ReactNode-自定义下拉框内容dropdownStyleCSSProperties-下拉菜单的 style 属性，使用 `styles.popup.root` 替换expandIconReactNode-自定义次级菜单展开图标expandTriggerstringclick次级菜单的展开方式，可选 'click' 和 'hover'fieldNamesobject{ label: label, value: value, children: children }自定义 options 中 label value children 的字段getPopupContainerfunction(triggerNode)() =\u003e document.body菜单渲染父节点。默认渲染到 body 上，如果你遇到菜单滚动定位问题，试试修改为滚动的区loadData(selectedOptions) =\u003e void-用于动态加载选项，无法与 `showSearch` 一起使用loadingIconReactNode-自定义的加载图标maxTagCountnumber | responsive-最多显示多少个 tag，响应式模式会对性能产生损耗maxTagPlaceholderReactNode | function(omittedValues)-隐藏 tag 时显示的内容maxTagTextLengthnumber-最大显示的 tag 文本长度notFoundContentReactNodeNot Found当下拉列表为空时显示的内容openboolean-控制浮层显隐options[Option](#option)\\[]-可选项数据源placeholderstring-输入框占位文本placementbottomLeft bottomRight topLeft topRightbottomLeft浮层预设位置prefixReactNode-自定义前缀showArrowbooleantrue是否显示箭头图标，请使用 `suffixIcon={null}` 替代showSearchboolean | [Object](#showsearch)false在选择框中显示搜索框sizelarge | medium | smallmedium输入框大小status'error' | 'warning'-设置校验状态stylesRecord\u003c[SemanticDOM](#semantic-dom), CSSProperties-用于自定义组件内部各语义化结构的行内 style，支持对象或函数suffixIconReactNode-自定义的选择框后缀图标valuestring\\[] | number\\[]-指定选中项variantoutlined | borderless | filled | underlinedoutlined形态变体onChange(value, selectedOptions) =\u003e void-选择完成后的回调onClear() =\u003e void-清除内容时回调onDropdownVisibleChange(value) =\u003e void-显示/隐藏浮层的回调，请使用 `onOpenChange` 替换onOpenChange(value) =\u003e void-显示/隐藏浮层的回调onPopupVisibleChange(value) =\u003e void-显示或隐藏浮层的回调，请使用 `onOpenChange` 替代multipleboolean-支持多选节点removeIconReactNode-自定义的多选框清除图标showCheckedStrategyCascader.SHOW_PARENT | Cascader.SHOW_CHILDCascader.SHOW_PARENT定义选中项回填的方式（仅在 `multiple` 为 `true` 时生效）。`CascsearchValuestring-设置搜索的值，需要与 `showSearch` 配合使用onSearch(search: string) =\u003e void-监听搜索，返回输入的值dropdownMenuColumnStyleCSSProperties-下拉菜单列的样式，请使用 `styles.popup.listItem` 替换popupMenuColumnStyleCSSProperties-下拉菜单列的样式，请使用 `styles.popup.listItem` 替换optionRender(option: Option) =\u003e React.ReactNode-自定义渲染下拉选项filterfunction(inputValue, path): boolean-接收 `inputValue` `path` 两个参数，当 `path` 符合筛选条件时limitnumber | false50搜索结果展示数量matchInputWidthbooleantrue搜索结果列表是否与输入框同宽（[效果](https://github.com/ant-drenderfunction(inputValue, path): ReactNode-用于渲染 filter 后的选项sortfunction(a, b, inputValue)-用于排序 filter 后的选项searchIconReactNode-自定义的搜索图标"
+  },
+  "ca#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 184,
+    "h": 32,
+    "text": ""
+  },
+  "ca#1": {
+    "x": 24,
+    "y": 351,
+    "w": 184,
+    "h": 32,
+    "text": ""
+  },
+  "ca#2": {
+    "x": 24,
+    "y": 454.7142857142857,
+    "w": 184,
+    "h": 32,
+    "text": ""
+  },
+  "ca#3": {
+    "x": 24,
+    "y": 558.4285714285714,
+    "w": 184,
+    "h": 32,
+    "text": ""
+  },
+  "ca#4": {
+    "x": 24,
+    "y": 247.28571428571428,
+    "w": 184,
+    "h": 32,
+    "text": ""
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 184,
+    "h": 125.71428571428572,
+    "text": "基本官方 basic：三列级联，展开首列。"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 301.2857142857143,
+    "w": 237.33251953125,
+    "h": 81.71428571428572,
+    "text": "默认值官方 default-value：默认选中浙江/杭州/西湖。"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 405,
+    "w": 209.751953125,
+    "h": 81.71428571428572,
+    "text": "禁用选项官方 disabled-option：禁用节点不可选。"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 508.7142857142857,
+    "w": 219.505859375,
+    "h": 81.71428571428572,
+    "text": "点选每级官方 change-on-select：点选每级即取值。"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 1152,
+    "h": 107.57142857142856,
+    "text": "说明· 级联选择（对齐 antd Cascader 6.5.1：触发框 + 多列级联下拉 + 选中路径高亮）· 几何官方 prepareComponentToken verbatim（controlWidth=184、controlItemWidth=111、dropdownHeight=180、optionHeight=controlHeight=32、optionPadH=paddingSM=12、menuPadding=paddingXXS=4）；触发框复用 Input 几何· 实例模式：点击有子节点→展开下一列，点击叶子→取值并关闭；changeOnSelect 点选每级即取值；allowClear 清除· 未实现：多选/搜索/异步 loadData(DIFF-001)/classNames(DIFF-002)/自定义渲染(DIFF-003)/动效(DIFF-004)"
+  }
+}

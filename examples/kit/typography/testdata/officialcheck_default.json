@@ -1,0 +1,175 @@
+{
+  "checks": [
+    {
+      "name": "auto:Introduction h",
+      "card": "基本",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Introduction",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#0"
+    },
+    {
+      "name": "auto:Guidelines and Resources h",
+      "card": "基本",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Guidelines and Resources",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#4"
+    },
+    {
+      "name": "auto:We supply a series of design principles, practical patterns and high quality design resources (Sketch and Axure), to help people create their product prototypes beautifully and efficiently. h",
+      "card": "基本",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "We supply a series of design principles, practical patterns and high quality design resources (Sketch and Axure), to help people create their product prototypes beautifully and efficiently.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#5"
+    },
+    {
+      "name": "auto:介绍 h",
+      "card": "基本",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "介绍",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#9"
+    },
+    {
+      "name": "auto:This is a copyable text. h",
+      "card": "可复制",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "This is a copyable text.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#38"
+    },
+    {
+      "name": "auto:Replace copy text. h",
+      "card": "可复制",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Replace copy text.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#39"
+    },
+    {
+      "name": "auto:Custom Copy icon and replace tooltips text. h",
+      "card": "可复制",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Custom Copy icon and replace tooltips text.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#61"
+    },
+    {
+      "name": "auto:Hide Copy tooltips. h",
+      "card": "可复制",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Hide Copy tooltips.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#62"
+    },
+    {
+      "name": "auto:Request copy text. h",
+      "card": "可复制",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Request copy text.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#63"
+    },
+    {
+      "name": "auto:Copy action at the start. h",
+      "card": "可复制",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Copy action at the start.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#40"
+    },
+    {
+      "name": "auto:This is an editable text. h",
+      "card": "可编辑",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "This is an editable text.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#35"
+    },
+    {
+      "name": "auto:This is a loooooooooooooooooooooooooooooooong editable text with suffix. h",
+      "card": "可编辑",
+      "cls_contains": "ant-typography ant-typography-ellipsis css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "This is a loooooooooooooooooooooooooooooooong editable text with suffix.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#51"
+    },
+    {
+      "name": "auto:Custom Edit icon and replace tooltip text. h",
+      "card": "可编辑",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Custom Edit icon and replace tooltip text.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#52"
+    },
+    {
+      "name": "auto:Text or icon as trigger - click to start editing. h",
+      "card": "可编辑",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Text or icon as trigger - click to start editing.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#53"
+    },
+    {
+      "name": "auto:Editable text with a custom enter icon in edit field. h",
+      "card": "可编辑",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Editable text with a custom enter icon in edit field.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#54"
+    },
+    {
+      "name": "auto:Editable text with no enter icon in edit field. h",
+      "card": "可编辑",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Editable text with no enter icon in edit field.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#55"
+    },
+    {
+      "name": "auto:Hide Edit tooltip. h",
+      "card": "可编辑",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Hide Edit tooltip.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#56"
+    },
+    {
+      "name": "auto:This is an editable text with limited length. h",
+      "card": "可编辑",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "This is an editable text with limited length.",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#36"
+    },
+    {
+      "name": "auto:Typography with Table h",
+      "card": "表格",
+      "cls_contains": "ant-typography css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Typography with Table",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "typography#50"
+    }
+  ]
+}

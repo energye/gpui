@@ -1,0 +1,177 @@
+{
+  "ac#0": {
+    "x": 24,
+    "y": 224.57142857142856,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "ac#1": {
+    "x": 24,
+    "y": 328.2857142857143,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "ac#10": {
+    "x": 24,
+    "y": 771.4285714285714,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "ac#11": {
+    "x": 24,
+    "y": 978.857142857143,
+    "w": 250,
+    "h": 32,
+    "text": ""
+  },
+  "ac#2": {
+    "x": 24,
+    "y": 432,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "ac#3": {
+    "x": 24,
+    "y": 535.7142857142857,
+    "w": 200,
+    "h": 32,
+    "text": "x"
+  },
+  "ac#4": {
+    "x": 240,
+    "y": 224.57142857142856,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "ac#5": {
+    "x": 24,
+    "y": 875.1428571428572,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "ac#6": {
+    "x": 240,
+    "y": 875.1428571428572,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "ac#7": {
+    "x": 24,
+    "y": 639.4285714285714,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "ac#8": {
+    "x": 24,
+    "y": 683.4285714285714,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "ac#9": {
+    "x": 24,
+    "y": 727.4285714285714,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "ac-custom": {
+    "x": 24,
+    "y": 1186.2857142857147,
+    "w": 200,
+    "h": 50,
+    "text": "ab"
+  },
+  "ac-uncertain": {
+    "x": 24,
+    "y": 1082.571428571429,
+    "w": 300,
+    "h": 32,
+    "text": "abcabc"
+  },
+  "api-table": {
+    "x": 24,
+    "y": 1258.2857142857147,
+    "w": 1152,
+    "h": 1195.7142857142862,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明allowClearboolean | { clearIcon?: ReactNode }false支持清除backfillbooleanfalse使用键盘选择选项的时候把选中项回填到输入框中childrenHTMLInputElement | HTMLTextAreaElement | React.Rea\u0026lt;Input /\u003e自定义输入框classNamesRecord\u003c[SemanticDOM](#semantic-dom), string\u003e | (in-用于自定义组件内部各语义化结构的 class，支持对象或函数dataSourceDataSourceItemType[]-自动完成的数据源，请使用 `options` 替代defaultActiveFirstOptionbooleantrue是否默认高亮第一个选项defaultOpenboolean-是否默认展开下拉菜单defaultValuestring-指定默认选中的条目disabledbooleanfalse是否禁用dropdownClassNamestring-下拉菜单的 className 属性，请使用 `classNamesdropdownMatchSelectWidthboolean | numbertrue下拉菜单和输入框是否同宽，请使用 `popupMatchSelectdropdownRender(originNode: ReactNode) =\u003e ReactNode-自定义下拉框内容，使用 `popupRender` 替换popupRender(originNode: ReactNode) =\u003e ReactNode-自定义下拉框内容popupClassNamestring-下拉菜单的 className 属性，使用 `classNames.dropdownStyleCSSProperties-下拉菜单的 style 属性，使用 `styles.popup.ropopupMatchSelectWidthboolean | numbertrue下拉菜单和选择器同宽。默认将设置 `min-width`，当值小于选filterOptionboolean | function(inputValue, option)true是否根据输入项进行筛选。当其为一个函数时，会接收 `inputValgetPopupContainerfunction(triggerNode)() =\u003e document.b菜单渲染父节点。默认渲染到 body 上，如果你遇到菜单滚动定位问题notFoundContentReactNode-当下拉列表为空时显示的内容openboolean-是否展开下拉菜单options{ label, value }\\[]-数据化配置选项内容，相比 jsx 定义会获得更好的渲染性能placeholderstring-输入框提示showSearchtrue | [Object](#showsearch)true搜索配置status'error' | 'warning'-设置校验状态size`large` | `medium` | `small`-控件大小stylesRecord\u003c[SemanticDOM](#semantic-dom), CSSProperties-用于自定义组件内部各语义化结构的行内 style，支持对象或函数valuestring-指定当前选中的条目variant`outlined` | `borderless` | `filled` | `underlined`outlined`形态变体virtualbooleantrue设置 false 时关闭虚拟滚动onBlurfunction()-失去焦点时的回调onChangefunction(value)-选中 option，或 input 的 value 变化时，调用此函onDropdownVisibleChange(open: boolean) =\u003e void-展开下拉菜单的回调，使用 `onOpenChange` 替换onOpenChange(open: boolean) =\u003e void-展开下拉菜单的回调onFocusfunction()-获得焦点时的回调onSearchfunction(value)-搜索补全项的时候调用onSelectfunction(value, option)-被选中时调用，参数为选中项的 value 值onClearfunction-清除内容时的回调onInputKeyDown(event: KeyboardEvent) =\u003e void-按键按下时回调onPopupScroll(event: UIEvent) =\u003e void-下拉列表滚动时的回调showSearch:filterOptionboolean | function(inputValue, option)true是否根据输入项进行筛选。当其为一个函数时，会接收 `inputValshowSearch:onSearchfunction(value)-搜索补全项的时候调用"
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 174.85714285714283,
+    "w": 1152,
+    "h": 81.71428571428572,
+    "text": "基本使用官方 basic：输入建议。"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 278.57142857142856,
+    "w": 1152,
+    "h": 81.71428571428572,
+    "text": "自定义选项官方 options：数据源。"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 382.2857142857143,
+    "w": 1152,
+    "h": 81.71428571428572,
+    "text": "不区分大小写官方 non-case-sensitive：不区分大小写。"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 486,
+    "w": 1152,
+    "h": 81.71428571428578,
+    "text": "清除官方 allowClear：清除。x"
+  },
+  "sec-demo-4": {
+    "x": 24,
+    "y": 589.7142857142858,
+    "w": 285.75830078125,
+    "h": 213.71428571428578,
+    "text": "多种形态官方 variant：outlined/filled/borderless/underlined。"
+  },
+  "sec-demo-5": {
+    "x": 24,
+    "y": 825.4285714285716,
+    "w": 1152,
+    "h": 81.71428571428578,
+    "text": "自定义状态官方 status：error/warning。"
+  },
+  "sec-demo-6": {
+    "x": 24,
+    "y": 929.1428571428573,
+    "w": 1152,
+    "h": 81.71428571428578,
+    "text": "确定类目官方 certain-category：一层分组建议 + 右侧计数。"
+  },
+  "sec-demo-7": {
+    "x": 24,
+    "y": 1032.8571428571431,
+    "w": 339.431640625,
+    "h": 81.71428571428578,
+    "text": "不确定类目官方 uncertain-category：输入动态生成建议（onSearch 驱动）。abcabc"
+  },
+  "sec-demo-8": {
+    "x": 24,
+    "y": 1136.571428571429,
+    "w": 316.7763671875,
+    "h": 99.71428571428578,
+    "text": "自定义输入组件官方 custom：TextArea 作自定义输入框（多行）+ 动态建议。ab"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 689.65380859375,
+    "h": 128.85714285714283,
+    "text": "说明· 自动完成（对齐 antd AutoComplete 6.5.1：可输入 + 建议下拉 + backfill 回填）· 几何复用 Select/Input：optionHeight=controlHeight=32、optionFontSize=14；输入内核 textinput.Box（持久编辑器，实时过滤）· 实例模式：可输入触发框 + 建议下拉叠层；输入过滤 + 键盘 ↑↓ 高亮 / Enter 选中回填 / Esc 关闭 + allowClear· 分组建议（options 一层嵌套）+ 右侧 Extra 计数 + notFound + onSearch 动态供数（certain/uncertain-category）· 未实现：浮层 flip(F4)/虚拟滚动/自定义 DOM 渲染(children/popupRender)/classNames·styles(C11)"
+  }
+}

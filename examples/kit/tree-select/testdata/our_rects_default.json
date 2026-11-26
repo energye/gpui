@@ -1,0 +1,79 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 612.4285714285714,
+    "w": 1152,
+    "h": 2014.2857142857129,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明allowClearboolean | { clearIcon?: ReactNode }false自定义清除按钮autoClearSearchValuebooleantrue当多选模式下值被选择，自动清空搜索框borderedbooleantrue是否带边框，请使用 `variant` 替代classNamesRecord\u003c[SemanticDOM](#semantic-dom), string\u003e | (in-用于自定义组件内部各语义化结构的 class，支持对象或函数defaultOpenboolean-是否默认展开下拉菜单defaultValuestring | string\\[]-指定默认选中的条目disabledbooleanfalse是否禁用dropdownClassNamestring-下拉菜单的 className 属性，请使用 `classNames.popup.roodropdownMatchSelectWidthboolean | numbertrue下拉菜单和选择器是否同宽，请使用 `popupMatchSelectWidth` 替代popupClassNamestring-下拉菜单的 className 属性，使用 `classNames.popup.rootpopupMatchSelectWidthboolean | numbertrue下拉菜单和选择器同宽。默认将设置 `min-width`，当值小于选择框宽度时会被忽略。dropdownRender(originNode: ReactNode, props) =\u003e ReactNode-自定义下拉框内容，使用 `popupRender` 替换popupRender(originNode: ReactNode, props) =\u003e ReactNode-自定义下拉框内容dropdownStyleobject-下拉菜单的样式，使用 `styles.popup.root` 替换fieldNamesobject{ label: label, value: value, children: children }自定义节点 label、value、children 的字段filterTreeNodeboolean | function(inputValue: string, treeNode: Tfunction是否根据输入项进行筛选，默认用 treeNodeFilterProp 的值作为要筛选的 getPopupContainerfunction(triggerNode)() =\u003e document.body菜单渲染父节点。默认渲染到 body 上，如果你遇到菜单滚动定位问题，试试修改为滚动的区labelInValuebooleanfalse是否把每个选项的 label 包装到 value 中，会把 value 类型从 `strlistHeightnumber256设置弹窗滚动高度loadDatafunction(node)-异步加载数据。在过滤时不会调用以防止网络堵塞，可参考 FAQ 获得更多内容maxCountnumber-指定可选中的最多 items 数量，仅在 `multiple=true` 时生效。如果此maxTagCountnumber | responsive-最多显示多少个 tag，响应式模式会对性能产生损耗maxTagPlaceholderReactNode | function(omittedValues)-隐藏 tag 时显示的内容maxTagTextLengthnumber-最大显示的 tag 文本长度multiplebooleanfalse支持多选（当设置 treeCheckable 时自动变为 true）notFoundContentReactNodeNot Found当下拉列表为空时显示的内容openboolean-是否展开下拉菜单placeholderstring-选择框默认文字placementbottomLeft bottomRight topLeft topRightbottomLeft选择框弹出的位置prefixReactNode-自定义前缀searchValuestring-搜索框的值，可以通过 `onSearch` 获取用户输入showArrowbooleantrue是否显示箭头图标，请使用 `suffixIcon={null}` 替代showCheckedStrategyTreeSelect.SHOW_ALL | TreeSelect.SHOW_PARENT | TreTreeSelect.SHOW_CHILD配置 `treeCheckable` 时，定义选中项回填的方式。`TreeSelect.showSearchboolean | [Object](#showsearch)单选：false | 多选：true是否支持搜索框sizelarge | medium | small-选择框大小status'error' | 'warning'-设置校验状态stylesRecord\u003c[SemanticDOM](#semantic-dom), CSSProperties-用于自定义组件内部各语义化结构的行内 style，支持对象或函数suffixIconReactNode\u003cDownOutlined /\u003e自定义的选择框后缀图标switcherIconReactNode | ((props: AntTreeNodeProps) =\u003e ReactNod-自定义树节点的展开/折叠图标tagRender(props) =\u003e ReactNode-自定义 tag 内容，多选时生效treeCheckablebooleanfalse显示 CheckboxtreeCheckStrictlybooleanfalse`checkable` 状态下节点选择完全受控（父子节点选中状态不再关联），会使得 `ltreeDataarray\u0026lt;{value, title, children, \\[disabled, disa\\[]treeNodes 数据，如果设置则不需要手动构造 TreeNode 节点（value treeDataSimpleModeboolean | object\u0026lt;{ id: string, pId: string, roofalse使用简单格式的 treeData，具体设置参考可设置的类型 (此时 treeData 应treeDefaultExpandAllbooleanfalse默认展开所有树节点treeDefaultExpandedKeysstring\\[]-默认展开的树节点treeExpandActionstring | booleanfalse点击节点 title 时的展开逻辑，可选：false | `click` | `doubtreeExpandedKeysstring\\[]-设置展开的树节点treeIconbooleanfalse是否展示 TreeNode title 前的图标，没有默认样式，如设置为 true，需要treeLineboolean | objectfalse是否展示线条样式，请参考 [Tree - showLine](/components/ttreeLoadedKeysstring[][]（受控）已经加载的节点，需要配合 `loadData` 使用treeNodeFilterPropstringvalue输入项过滤对应的 treeNode 属性treeNodeLabelPropstringtitle作为显示的 prop 设置treeTitleRender(nodeData) =\u003e ReactNode-自定义渲染节点valuestring | string\\[]-指定当前选中的条目variantoutlined | borderless | filled | underlinedoutlined形态变体virtualbooleantrue设置 false 时关闭虚拟滚动onChangefunction(value, label, extra)-选中树节点时调用此函数onClear() =\u003e void-清除内容时回调onDropdownVisibleChange(open: boolean) =\u003e void-展开下拉菜单的回调，使用 `onOpenChange` 替换onOpenChange(open: boolean) =\u003e void-展开下拉菜单的回调onPopupScroll(event: UIEvent) =\u003e void-下拉列表滚动时的回调onSearchfunction(value: string)-文本框值变化时的回调onSelectfunction(value, node, extra)-被选中时调用onTreeExpandfunction(expandedKeys)-展示节点时调用checkableboolean-当树为 Checkbox 时，设置独立节点是否展示 CheckboxdisableCheckboxbooleanfalse禁掉 CheckboxisLeafbooleanfalse是否是叶子节点keystring-此项必须设置（其值在整个树范围内唯一）selectablebooleantrue是否可选titleReactNode---树节点显示的内容"
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 184,
+    "h": 125.71428571428572,
+    "text": "基本官方 basic：单选树下拉。"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 301.2857142857143,
+    "w": 184,
+    "h": 81.71428571428572,
+    "text": "可勾选官方 checkable：勾选父子联动。"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 405,
+    "w": 184,
+    "h": 81.71428571428572,
+    "text": "多选官方 multiple：多选。"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 508.7142857142857,
+    "w": 197.591796875,
+    "h": 81.71428571428572,
+    "text": "默认展开官方 treeDefaultExpandAll：全展开。"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 809.88037109375,
+    "h": 107.57142857142856,
+    "text": "说明· 树选择（对齐 antd TreeSelect 6.5.1：触发框 + 树下拉 + 单选/多选/勾选）· 几何复用 Tree initComponentToken（titleHeight=controlHeightSM=24、indentSize=24、nodeSelectedBg=controlItemBgActive）+ Input 触发框几何· 实例模式：树展平/缩进/展开 + 勾选父子联动（treeCheckStrictly 关）+ 单选/多选取值· 未实现：异步 loadData/搜索(DIFF-001)/classNames(DIFF-002)/自定义渲染(DIFF-003)/动效(DIFF-004)"
+  },
+  "ts#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 184,
+    "h": 32,
+    "text": ""
+  },
+  "ts#1": {
+    "x": 24,
+    "y": 351,
+    "w": 184,
+    "h": 32,
+    "text": ""
+  },
+  "ts#2": {
+    "x": 24,
+    "y": 454.7142857142857,
+    "w": 184,
+    "h": 32,
+    "text": ""
+  },
+  "ts#3": {
+    "x": 24,
+    "y": 558.4285714285714,
+    "w": 184,
+    "h": 32,
+    "text": ""
+  },
+  "ts#4": {
+    "x": 24,
+    "y": 247.28571428571428,
+    "w": 184,
+    "h": 32,
+    "text": ""
+  }
+}

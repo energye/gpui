@@ -45,6 +45,7 @@ type ocRect struct {
 type ocElem struct {
 	Tag  string  `json:"tag"`
 	Cls  string  `json:"cls"`
+	Text string  `json:"text"`
 	Rect *ocRect `json:"rect"`
 }
 
@@ -64,8 +65,17 @@ type ocCheck struct {
 	Card        string  `json:"card"`
 	ClsContains string  `json:"cls_contains"`
 	Dim         string  `json:"dim"`
-	Expect      float64 `json:"expect"`
-	Tol         float64 `json:"tol,omitempty"`
+	// Expect 为既有"声明值"模式（官方==我方声明）；Anchor 模式缺省用它。
+	Expect float64 `json:"expect"`
+	Tol    float64 `json:"tol,omitempty"`
+	// Anchor 模式：直接比"官方 vs 我方真窗 rect 读数"（--ours 文件）。
+	// dim: w|h|dx|dy；dx/dy 需要 RefAnchor+RefClsContains（同卡）算间距。
+	Anchor         string `json:"anchor,omitempty"`
+	RefAnchor      string `json:"ref_anchor,omitempty"`
+	RefClsContains string `json:"ref_cls_contains,omitempty"`
+	// Text 精确锁定官方元素（同 cls 多实例时必需）；RefText 同理锁参考元素。
+	Text    string `json:"text,omitempty"`
+	RefText string `json:"ref_text,omitempty"`
 }
 
 type ocMap struct {
@@ -77,6 +87,7 @@ func cmdOfficialCheck(args []string) int {
 	component := fs.String("component", "", "component name (e.g. auto-complete)")
 	theme := fs.String("theme", "default", "theme lane")
 	dir := fs.String("dir", "examples/kit", "examples dir")
+	oursPath := fs.String("ours", "", "我方 rect 读数文件（officialrect --dump-rects 产物）；Anchor 模式必需")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -109,6 +120,15 @@ func cmdOfficialCheck(args []string) int {
 		return 1
 	}
 
+	ours := map[string]ocRect{}
+	if *oursPath != "" {
+		if raw, err := os.ReadFile(*oursPath); err == nil {
+			var m map[string]ocRect
+			if json.Unmarshal(raw, &m) == nil {
+				ours = m
+			}
+		}
+	}
 	type row struct {
 		Name      string  `json:"name"`
 		Official  float64 `json:"official"`
@@ -133,11 +153,35 @@ func cmdOfficialCheck(args []string) int {
 				if e.Rect == nil || !strings.Contains(e.Cls, c.ClsContains) {
 					continue
 				}
+				if c.Text != "" && strings.TrimSpace(e.Text) != c.Text {
+					continue
+				}
 				switch c.Dim {
 				case "w":
 					val = e.Rect.W
 				case "h":
 					val = e.Rect.H
+				case "dx", "dy":
+					// 需要同卡参考元素。
+					var ref *ocRect
+					for _, re := range card.Elements {
+						if re.Rect == nil || re.Cls != c.RefClsContains {
+							continue
+						}
+						if c.RefText != "" && strings.TrimSpace(re.Text) != c.RefText {
+							continue
+						}
+						ref = re.Rect
+						break
+					}
+					if ref == nil {
+						continue
+					}
+					if c.Dim == "dx" {
+						val = e.Rect.X - ref.X
+					} else {
+						val = e.Rect.Y - ref.Y
+					}
 				default:
 					continue
 				}
@@ -153,13 +197,41 @@ func cmdOfficialCheck(args []string) int {
 			rows = append(rows, row{Name: c.Name, Unmatched: true})
 			continue
 		}
-		ok := math.Abs(val-c.Expect) <= tol
+		want := c.Expect
+		if c.Anchor != "" {
+			// Anchor 模式：期望值取我方真窗读数（官方 vs 我方直比）。
+			a, ok2 := ours[c.Anchor]
+			if !ok2 {
+				unmatched++
+				rows = append(rows, row{Name: c.Name, Unmatched: true})
+				continue
+			}
+			switch c.Dim {
+			case "w":
+				want = a.W
+			case "h":
+				want = a.H
+			case "dx", "dy":
+				r, ok3 := ours[c.RefAnchor]
+				if !ok3 {
+					unmatched++
+					rows = append(rows, row{Name: c.Name, Unmatched: true})
+					continue
+				}
+				if c.Dim == "dx" {
+					want = a.X - r.X
+				} else {
+					want = a.Y - r.Y
+				}
+			}
+		}
+		ok := math.Abs(val-want) <= tol
 		if ok {
 			matched++
 		} else {
 			red++
 		}
-		rows = append(rows, row{Name: c.Name, Official: val, Expect: c.Expect, OK: ok})
+		rows = append(rows, row{Name: c.Name, Official: val, Expect: want, OK: ok})
 	}
 	out := map[string]any{
 		"component": off.Component,

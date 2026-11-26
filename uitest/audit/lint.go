@@ -23,6 +23,16 @@ type LintFinding struct {
 	Detail string     `json:"detail,omitempty"`
 }
 
+// RectsDump is one tracked element's snapshot-space rect + collected text
+// (official-check auto reconciliation input; see spectools officialrect).
+type RectsDump struct {
+	X    float64 `json:"x"`
+	Y    float64 `json:"y"`
+	W    float64 `json:"w"`
+	H    float64 `json:"h"`
+	Text string  `json:"text,omitempty"`
+}
+
 // LintReport aggregates one frame's invariant scan.
 type LintReport struct {
 	// Walked/TextsSeen/CheckedTexts 是覆盖率证据：扫描过的节点、带文本节点、

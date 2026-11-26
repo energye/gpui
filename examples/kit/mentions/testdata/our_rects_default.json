@@ -1,0 +1,107 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 1049.8571428571431,
+    "w": 1152,
+    "h": 922.8571428571433,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明allowClearboolean | { clearIcon?: ReactNode, disabled?: boolfalse可以点击清除图标删除内容autoSizeboolean | objectfalse自适应内容高度，可设置为 true | false 或对象：{ miclassNamesRecord\u003c[SemanticDOM](#semantic-dom), string\u003e | (in-用于自定义组件内部各语义化结构的 class，支持对象或函数defaultValuestring-默认值filterOptionfalse | (input: string, option: OptionProps) =\u003e bo-自定义过滤逻辑getPopupContainer() =\u003e HTMLElement-指定建议框挂载的 HTML 节点notFoundContentReactNode`Not Found`当下拉列表为空时显示的内容placement`top` | `bottom``bottom`弹出层展示位置prefixstring | string\\[]`@`设置触发关键字splitstring` `设置选中项前后分隔符size`large` | `medium` | `small`-控件大小status'error' | 'warning' | 'success' | 'validating'-设置校验状态validateSearch(text: string, props: MentionsProps) =\u003e void-自定义触发验证逻辑valuestring-设置值variant`outlined` | `borderless` | `filled` | `underlined`outlined`形态变体onBlur() =\u003e void-失去焦点时触发onChange(text: string) =\u003e void-值改变时触发onClear() =\u003e void-按下清除按钮的回调onFocus() =\u003e void-获得焦点时触发onResizefunction({ width, height })-resize 回调onSearch(text: string, prefix: string) =\u003e void-搜索时触发onSelect(option: OptionProps, prefix: string) =\u003e void-选择选项时触发onPopupScroll(event: Event) =\u003e void-滚动时触发options[Options](#option)[]选项配置stylesRecord\u003c[SemanticDOM](#semantic-dom), CSSProperties-用于自定义组件内部各语义化结构的行内 style，支持对象或函数Option:valuestring-选择时填充的值Option:labelReact.ReactNode-选项的标题Option:keystring-选项的 key 值Option:disabledboolean-是否可选Option:classNamestring-css 类名Option:styleReact.CSSProperties-选项样式"
+  },
+  "men#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 240,
+    "h": 74,
+    "text": "hello@"
+  },
+  "men#1": {
+    "x": 24,
+    "y": 349,
+    "w": 240,
+    "h": 74,
+    "text": "1"
+  },
+  "men#2": {
+    "x": 24,
+    "y": 494.7142857142857,
+    "w": 240,
+    "h": 96.00000000000006,
+    "text": ""
+  },
+  "men#3": {
+    "x": 24,
+    "y": 662.4285714285714,
+    "w": 240,
+    "h": 74,
+    "text": "x"
+  },
+  "men#4": {
+    "x": 24,
+    "y": 808.1428571428571,
+    "w": 240,
+    "h": 74,
+    "text": ""
+  },
+  "men#5": {
+    "x": 280,
+    "y": 808.1428571428571,
+    "w": 240,
+    "h": 74,
+    "text": ""
+  },
+  "men#6": {
+    "x": 24,
+    "y": 953.8571428571429,
+    "w": 240,
+    "h": 74,
+    "text": "@"
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 1152,
+    "h": 123.71428571428572,
+    "text": "基本使用官方 basic：@ 提及。hello@"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 299.2857142857143,
+    "w": 1152,
+    "h": 123.71428571428572,
+    "text": "自定义前缀官方 prefix：自定义 # 前缀。1"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 445,
+    "w": 1152,
+    "h": 145.71428571428578,
+    "text": "多行官方 autoSize：多行。"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 612.7142857142858,
+    "w": 1152,
+    "h": 123.71428571428578,
+    "text": "带移除图标官方 allowClear：清除。x"
+  },
+  "sec-demo-4": {
+    "x": 24,
+    "y": 758.4285714285714,
+    "w": 1152,
+    "h": 123.71428571428567,
+    "text": "禁用官方 disabled/readonly：禁用 / 只读。"
+  },
+  "sec-demo-5": {
+    "x": 24,
+    "y": 904.1428571428572,
+    "w": 1152,
+    "h": 123.71428571428567,
+    "text": "弹出位置官方 placement：弹层在触发框上方。@"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 800.22314453125,
+    "h": 107.57142857142856,
+    "text": "说明· 提及（对齐 antd Mentions 6.5.1：多行输入 + @ 触发建议下拉）· 几何官方 prepareComponentToken verbatim：dropdownHeight=250、controlItemWidth=100、itemPaddingVertical=(controlHeight-fontHeight)/2· 实例模式：多行输入内核 textinput.Box + @ 触发建议下拉叠层；选后拼接 prefix+name+split· 未实现：浮层定位(F4)/placement/classNames/键盘导航"
+  }
+}

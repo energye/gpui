@@ -87,6 +87,15 @@
 4. `date-picker` 首次扫描出现 112/112 全量无墨迹（已按洪泛哨兵归并）；最终口径重跑 0 findings —— 判定为**偶发陈旧帧**（K1 类），哨兵守门有效，继续观察。
 5. **render/text 线**：文字 alpha 合成偏重（暗色正文核心 #bb vs 单次合成 #dd；禁用字 α0.25 实测中心≈245 vs 单次合成≈184）——与 §4.2 同指，Phase C 前需在合成路径定位。
 
+### 4.4 官方 rect 尺寸/位置对账扩面（2026-11-26，Phase C 起步）
+
+- **工具**：
+  - `spectools officialrect`（新）：全组件自动 **triage**——跑组件真窗 `--audit` 取我方 TrackedRect 读数（审计 JSON 新增 `rects`：页面坐标+节点文本），与官方 DOM 按文本保守配对（**全组件唯一 + 粒度相近**）；硬判=高度（tol 0.75）与同排内在间距（≤40px，tol 2.5）；宽度/大间距归 info（跨引擎字体、容器宽差异，不判红）。`--dump-rects` 落 `testdata/our_rects_<theme>.json`。
+  - `spectools officialcheck` v2：checks 新增 `anchor` 模式（官方 vs 我方 rect 直比）与 `dx` 间距、`text`/`ref_text` 精确选元素（同 cls 多实例必需）；旧"声明值"模式不变。
+- **覆盖**：33 个有官方读数组件全量 triage（default 主题）；保守配对 44 对；**映射 10 组件 / 37 条检查全 0 红 0 unmatched**（7 既有手工 + avatar/tag/typography 自动生成）；其余 23 组件无"文本唯一"对（switch/slider/avatar 图等无文案控件）→ 需 selector 级映射（Phase C 续）。
+- **triage 真实候选（8 条，待逐条判定）**：result 容器高 280~310 vs 286/308（Δ2~6）；statistic 内容高 63.7 vs 56；timeline item 192 vs 178；typography 代码块 23.78 vs 22（2 条）。均需对照官方 style 逐条定性后修（下一轮）。
+- **门禁定位**：officialcheck（含 anchor 检查）为**已映射组件**的硬门（0 红）；officialrect 为 triage 报告面（`--strict` 预留，清零后接）。
+
 ### 4.3 门覆盖外的形状语义（2026-11-26 用户报障）
 
 - **现象**：`examples/kit/button` 全部按钮显示为正方形。根因：示例层 `btnCol` 曾把每个按钮包 `SizedBox(r.Height, r.Height)`（历史"方形兜底"），掩盖了 Button 自身 内容宽+内距 的真实宽度；组件层未坏（去掉后实测 100.1×32）。

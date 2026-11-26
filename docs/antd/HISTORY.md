@@ -2144,3 +2144,18 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **方案取舍**：高度=line-height+border×2 对齐 CSS auto 盒模型（而非给 tag 单独写死 22），随主题 lineHeight/border 变化自动一致。
 - **完美形态四象限**：API 无变化 / 视觉 对齐官方 22 高 / 交互 不变 / 动态 不变。
 - **提交**：本提交（`[组件] Tag 高度对齐官方（+border）+ 内容驱动尺寸断言入册`）。
+
+### 官方 rect 对账扩全组件（officialrect triage + officialcheck v2）（2026-11-26）
+
+- **目标**：把官方 rect 尺寸/位置对账从"7 个弹层组件手工映射"扩到全组件。
+- **落地**：
+  - 审计报告新增 `rects`（TrackedRect 页面坐标+节点文本）；`spectools officialrect` 跑每组件真窗 audit，与官方 DOM 按文本**保守配对**（全组件唯一 + 粒度相近），硬判=高度（tol 0.75）+ 同排内在间距（≤40px，tol 2.5），宽度与大间距归 info（字体/容器环境）；`--dump-rects` 落我方 rect 基线。
+  - `spectools officialcheck` v2：checks 支持 `anchor` 直比、`dx` 间距、`text`/`ref_text` 精确选元素（修同 cls 多实例/容器误选）。
+- **结果**：33 组件 triage（default）；保守配对 44 对；**映射 10 组件 / 37 条检查 0 红 0 unmatched**；triage 真实候选 8 条：result 容器高 280~310 vs 286/308、statistic 63.7 vs 56、timeline 192 vs 178、typography 代码块 23.78 vs 22。
+- **覆盖边界（如实）**：其余 23 组件无"文本唯一"对（switch/slider 等无文案控件）→ selector 级映射 Phase C 续；纵向/卡内绝对偏移需我方卡片锚点，未做。
+- **未做（如实标注）**：8 条 triage 候选未定性修复（下一轮对照官方 style）；officialrect 未接硬门（报告面，`--strict` 预留）。
+- **冗余复盘**：复用审计快照/报告通道与既有 officialcheck 映射格式；未新增窗口/未改组件。
+- **根因与修复层**：对账覆盖缺"全组件自动读数+位置"→修在验证工具层（spectools + 审计报告字段），非组件补丁。
+- **方案取舍**：自动配对只用于 triage（宁可 44 对可信，不制造 300 条伪差异）；硬门走"可复核静态映射 + text 精确选择"，宽度/大间距不硬判（跨引擎字体/容器非组件缺陷）。
+- **完美形态四象限**：工具（三处选择精确化+保守配对+信息分档）/ 覆盖（10 映射硬门 + 33 triage）/ 接入（DEV_MODE 收工单第 9 项）/ 数据（8 候选入册）。
+- **提交**：本提交（`[工具] 官方 rect 对账扩全组件`）。

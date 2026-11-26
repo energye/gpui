@@ -1,0 +1,107 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 819.857142857143,
+    "w": 1152,
+    "h": 1113.8571428571436,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明allowClearboolean | { clearIcon?: ReactNode }true自定义清除按钮addon() =\u003e ReactNode-TimePicker 面板底部的附加内容渲染函数，请使用 `cellRender(current: number, info: { originNode: React.Re-自定义单元格的内容changeOnScrollbooleanfalse在滚动时改变选择值classNamesRecord\u003c[SemanticDOM](#semantic-dom), string\u003e |-用于自定义组件内部各语义化结构的 class，支持对象或函数defaultValue[dayjs](http://day.js.org/)-默认时间disabledbooleanfalse禁用全部操作disabledTime[DisabledTime](#disabledtime)-不可选择的时间formatstring`HH:mm:ss`展示的时间格式getPopupContainerfunction(trigger)-定义浮层的容器，默认为 body 上新建 divhideDisabledOptionsbooleanfalse隐藏禁止选择的选项hourStepnumber1小时选项间隔inputReadOnlybooleanfalse设置输入框为只读（避免在移动设备上打开虚拟键盘）minuteStepnumber1分钟选项间隔needConfirmboolean-是否需要确认按钮，为 `false` 时失去焦点即代表选择openbooleanfalse面板是否打开placeholderstring | \\[string, string]`请选择时间`没有值的时候显示的内容placement`bottomLeft` `bottomRight` `topLeft` `topRightbottomLeft选择框弹出的位置popupClassNamestring-弹出层类名，请使用 `classNames.popup` 替popupStyleobject-弹出层样式对象, 请使用 `styles.popup` 替换prefixReactNode-自定义前缀previewValuefalse | hoverhover当用户选择时间悬停选项时，输入字段的值会发生临时更改renderExtraFooter() =\u003e ReactNode-选择框底部显示自定义的内容secondStepnumber1秒选项间隔showNowboolean-面板是否显示“此刻”按钮size`large` | `medium` | `small`-输入框大小，`large` 高度为 40px，`small`status'error' | 'warning' | 'success' | 'validating'-设置校验状态stylesRecord\u003c[SemanticDOM](#semantic-dom), CSSProper-用于自定义组件内部各语义化结构的行内 style，支持对象或suffixIconReactNode-自定义的选择框后缀图标use12Hoursbooleanfalse使用 12 小时制，为 true 时 `format` 默认value[dayjs](http://day.js.org/)-当前时间variant`outlined` | `borderless` | `filled` | `underl`outlined`形态变体onCalendarChangefunction(dates: \\[dayjs, dayjs], dateStrings:-待选日期发生变化的回调。`info` 参数自 4.4.0 添onChangefunction(time: dayjs, timeString: string): voi-时间发生变化的回调onClear() =\u003e void-点击清除按钮时的回调onOpenChange(open: boolean) =\u003e void-面板打开/关闭时的回调RangePicker:disabledTime[RangeDisabledTime](#rangedisabledtime)-不可选择的时间RangePicker:orderbooleantrue始末时间是否自动排序"
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 1152,
+    "h": 81.71428571428572,
+    "text": "基本官方 basic：默认时间。"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 257.2857142857143,
+    "w": 1152,
+    "h": 81.71428571428572,
+    "text": "受控官方 value：受控 13:30:56。"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 361,
+    "w": 200,
+    "h": 125.71428571428572,
+    "text": "三种大小官方 size：small/large。"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 508.7142857142857,
+    "w": 1152,
+    "h": 81.71428571428572,
+    "text": "禁用官方 disabled：禁用。"
+  },
+  "sec-demo-4": {
+    "x": 24,
+    "y": 612.4285714285714,
+    "w": 1152,
+    "h": 81.71428571428567,
+    "text": "间隔官方 interval-options：步长 2h/15m。"
+  },
+  "sec-demo-5": {
+    "x": 24,
+    "y": 716.1428571428572,
+    "w": 1152,
+    "h": 81.71428571428567,
+    "text": "12 小时制官方 12hours：12 小时制。"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 692.06005859375,
+    "h": 107.57142857142856,
+    "text": "说明· 时间选择器（对齐 antd TimePicker 6.5.1：时/分/秒三列滚动选择 + 步长 + 12 小时制）· 几何复用 DatePicker 面板 token：timeColumnWidth=controlHeightLG×1.4=56、timeCellHeight=28、timeColumnHeight=224· 实例模式：触发框 paint 面 + 时/分/秒三列选择面板；列格点击选时/分/秒· 未实现：RangePicker/disabledTime/浮层定位(F4)/locale"
+  },
+  "tp#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "tp#1": {
+    "x": 24,
+    "y": 307,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "tp#2": {
+    "x": 24,
+    "y": 410.7142857142857,
+    "w": 200,
+    "h": 24,
+    "text": ""
+  },
+  "tp#3": {
+    "x": 24,
+    "y": 446.7142857142857,
+    "w": 200,
+    "h": 40,
+    "text": ""
+  },
+  "tp#4": {
+    "x": 24,
+    "y": 558.4285714285714,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "tp#5": {
+    "x": 24,
+    "y": 662.1428571428571,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "tp#6": {
+    "x": 24,
+    "y": 765.8571428571429,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "checks": [
+    {
+      "name": "auto:USER h",
+      "card": "类型",
+      "cls_contains": "ant-avatar ant-avatar-circle css-var-root ant-avatar-css-var css-dev-only-do-not-override-ry7cab",
+      "text": "USER",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "avatar#12"
+    }
+  ]
+}

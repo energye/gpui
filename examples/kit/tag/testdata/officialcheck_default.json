@@ -1,0 +1,52 @@
+{
+  "checks": [
+    {
+      "name": "auto:Tag 1 h",
+      "card": "基本",
+      "cls_contains": "ant-tag ant-tag-filled css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Tag 1",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "tag#0"
+    },
+    {
+      "name": "auto:Prevent Default h",
+      "card": "基本",
+      "cls_contains": "ant-tag ant-tag-filled css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Prevent Default",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "tag#2"
+    },
+    {
+      "name": "auto:Prevent Default dx",
+      "card": "基本",
+      "cls_contains": "ant-tag ant-tag-filled css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Prevent Default",
+      "dim": "dx",
+      "tol": 3.0,
+      "anchor": "tag#2",
+      "ref_anchor": "tag#0",
+      "ref_cls_contains": "ant-tag ant-tag-filled css-dev-only-do-not-override-ry7cab css-var-root",
+      "ref_text": "Tag 1"
+    },
+    {
+      "name": "auto:Tag 2 h",
+      "card": "基本",
+      "cls_contains": "ant-tag ant-tag-filled css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Tag 2",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "tag#84"
+    },
+    {
+      "name": "auto:Tag2 h",
+      "card": "自定义关闭按钮",
+      "cls_contains": "ant-tag ant-tag-filled css-dev-only-do-not-override-ry7cab css-var-root",
+      "text": "Tag2",
+      "dim": "h",
+      "tol": 0.75,
+      "anchor": "tag#82"
+    }
+  ]
+}

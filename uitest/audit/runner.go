@@ -38,6 +38,9 @@ type Report struct {
 	// Lint 视觉不变式扫描（真窗帧；headless=nil）。v0 报告面：默认不参与
 	// Pass 判定，GPUI_LINT_STRICT=1 时 findings 计入失败（见正确性机器门）。
 	Lint *LintReport `json:"lint,omitempty"`
+	// Rects 真窗 TrackedRect 读数（页面坐标 + 节点文本），供
+	// spectools officialrect 做官方 DOM 尺寸/位置自动对账。
+	Rects map[string]RectsDump `json:"rects,omitempty"`
 }
 
 // CaseReport is one case's verdict.
