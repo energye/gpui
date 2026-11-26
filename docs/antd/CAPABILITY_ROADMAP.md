@@ -83,7 +83,7 @@
 - 问题：窗上显示正确 = 外观/组合/交互每个细节都正确；用例只覆盖已知点。已实证四类错（黑底/无字模/键入不重画/占位双画）都没有门能抓。
 - 方案（详规见 [CORRECTNESS_GATES.md](./CORRECTNESS_GATES.md)）：L0 绘制归属（单一所有者/双画/覆盖）｜L1 布局与可见性不变式｜L2 官方真值全属性对账｜L3 交互末端与状态法则 + 组合矩阵。
 - 现状：**L1 v0 已接**——真窗 `--audit` 自动跑 `uitest.ScanVisual`（text-invisible / rect-zero，报告 JSON `lint` 段，覆盖率计数）；`GPUI_LINT_STRICT=1` 可按组件开阻断。首扫清单与逐组件清账见 PROGRESS「正确性机器门」。
-- 阶段：A 本轮（v0 + 首扫 + 计划入册）→ B 绘制归属 + 布局守恒 → C officialcheck 全属性 → D 状态法则 + 组合矩阵 → E 全组件 strict。
+- 阶段：A 本轮（v0 + 首扫 + 计划入册）→ B 绘制归属 + 布局守恒 → C officialcheck 全属性 → D 状态法则 + 组合矩阵 → E 全组件 strict。**D 起步（2026-11-27）**：组合验证窗 `examples/kit/composition/` v0——20 输入同屏/焦点保值/弹层互斥与外点不吞/双弹层锚定；未覆盖项列扩展队列（真源 §2）。
 
 ### P1 ✔ 组件 auto-height 缺陷（Alert / Timeline，2026-11-26 已修复）
 

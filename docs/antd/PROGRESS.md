@@ -137,6 +137,7 @@
 - 现状：**L1 v0 已接**——真窗 `--audit` 自动跑视觉不变式扫描（`text-invisible`/`rect-zero`，审计 JSON `lint` 段含 walked/seen/labels/judged 覆盖计数）；**L0 v0 已落**（OnPaint 探针 + PaintChildAt 观测，chrome 分离标签进入判定）；默认报告面，`GPUI_LINT_STRICT=1` 按组件开阻断。
 - 首扫（2026-11-26，default 主题，v2 车道窗）：windows=69 judged=5878 findings=7 zero_rects=3；命中窗=config-provider(2)、typography(5)；`table` 3 个零尺寸（custom 行选择）。分类与去向见真源 §4.1；**已修**：Button 初建 disabled 字色（P0，见 HISTORY 本轮）；**待办**：typography 5 条归 Phase B 归属判定、暗色取色口径待核；table 零尺寸已修（锚点整格+禁用生效，V9 绿）。
 - 清账流程与阶段见真源 §3/§5；每轮收工门已并入 DEV_MODE §2.3.2 收工单第 9 项。
+- **组合验证窗 v0（2026-11-27）**：`examples/kit/composition/` 落地——20 输入同屏 + 焦点切换保值 + 双弹层互斥/外点不吞点击 + 弹层锚定 + 状态控件同屏；6 用例四主题绿、lint 0、fp Δ=0；未覆盖项（Tab 顺序/模态焦点隔离/滚轮仲裁/动态增删/100+ 规模/IME）列扩展队列，见真源 §2。
 - **triage 8 条定性（2026-11-26，含更正）**：statistic＝示例 SizedBox 硬编码高度（已修为只定宽，triage 0 红）；**alert/timeline auto-height 已修（flex 交叉轴预测量 + MinContentH + Alert 边框 + Timeline minHeight 48，实测 40/97.14/192=官方，officialcheck 0 红）**；typography Esc＝富内联 kbd 已知缺口；result Δ2~6 待复测。见真源 §4.4 / ROADMAP P1★。
 - **官方 rect 对账（2026-11-26）**：`officialrect` 全组件 triage（33 组件，宽度 info/高度+间距硬判）；`officialcheck` v2（anchor 直比 + dx + text 精确）；已映射 10 组件 37 检查 0 红/0 unmatched；triage 候选 8 条（result/statistic/timeline/typography）待定性。其余 23 组件需 selector 级映射（Phase C 续）。
 

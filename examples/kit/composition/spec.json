@@ -1,0 +1,291 @@
+{
+  "specVersion": 2,
+  "component": "composition",
+  "behaviorPrefix": "COMP",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "composition：组合验证窗，无单组件官方对标（契约见实现说明）",
+      "style": "—",
+      "demos": [
+        "workbench"
+      ],
+      "semantic": "—",
+      "tests": "—"
+    }
+  },
+  "api": [
+    {
+      "name": "组合契约：焦点单一",
+      "type": "行为",
+      "default": "—",
+      "table": "契约",
+      "parent": "",
+      "desc": "同屏多输入切换焦点后编辑只作用于当前控件，既往值不丢",
+      "kit": "—"
+    },
+    {
+      "name": "组合契约：弹层互斥",
+      "type": "行为",
+      "default": "—",
+      "table": "契约",
+      "parent": "",
+      "desc": "打开第二弹层时前一层按外点关闭，任意时刻仅一层在屏",
+      "kit": "—"
+    },
+    {
+      "name": "组合契约：点击不吞",
+      "type": "行为",
+      "default": "—",
+      "table": "契约",
+      "parent": "",
+      "desc": "外点关闭那一次点击同时落到目标控件",
+      "kit": "—"
+    }
+  ],
+  "benchmark": {},
+  "differences": [],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "表单区",
+        "弹层",
+        "规模"
+      ],
+      "apiRows": 3,
+      "minElements": 30
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "COMP-01 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cp-in#0",
+                "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "表单区",
+        "cases": [
+          {
+            "name": "COMP-ind 多输入独立",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "cp-in#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp-in#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "aa"
+              },
+              {
+                "click": {
+                  "anchor": "cp-in#1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "bb"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp.in.cp-in#0",
+                "expect": "aa"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.in.cp-in#1",
+                "expect": "bb"
+              }
+            ]
+          },
+          {
+            "name": "COMP-retain 聚焦切换值保留",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "cp-in#10"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp-in#10",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "x"
+              },
+              {
+                "click": {
+                  "anchor": "cp-in#11",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "y"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp.in.cp-in#10",
+                "expect": "x"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.in.cp-in#11",
+                "expect": "y"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "弹层",
+        "cases": [
+          {
+            "name": "COMP-out 外点关闭不吞点击",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "cp-ac"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp-ac",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "click": {
+                  "anchor": "cp-focus-in",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "typeText": "q"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup_count",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.in.cp-focus-in",
+                "expect": "q"
+              }
+            ]
+          },
+          {
+            "name": "COMP-excl 弹层互斥且锚定",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "cp-ac"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp-ac",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "click": {
+                  "anchor": "cp-dp",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "geometry",
+                "anchor": "dp-popup-cp-dp",
+                "ref": "cp-dp",
+                "relation": "below",
+                "in_view": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "规模",
+        "cases": [
+          {
+            "name": "COMP-scale 输入规模",
+            "then": [
+              {
+                "kind": "count",
+                "anchor": "cp-in",
+                "min": 20
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

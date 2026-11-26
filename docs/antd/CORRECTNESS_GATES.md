@@ -44,6 +44,12 @@
 
 ## 2. 组合正确性（composition）
 
+**现状（2026-11-27）：组合验证窗 v0 落地** —— `examples/kit/composition/`（独立类别）：
+- 覆盖：20 个输入同屏独立编辑 + 焦点切换保值；AutoComplete/DatePicker 弹层**互斥与外点关闭不吞点击**；弹层锚定各自触发框；Switch/Checkbox/InputNumber 同屏。
+- 机器证据：6 条真窗用例四主题 failed=0（`COMP-ind/retain/out/excl/scale` + 存在）、视觉 lint 0、fp 基线 Δ=0。
+- **尚未覆盖（如实）**：Tab/Shift+Tab 焦点顺序、模态内焦点隔离、Table/Scroll 滚轮仲裁、动态增删后的焦点/弹层/滚动保持、100+ 实例规模性能、IME 组合输入。这些进入组合矩阵扩展队列（每次补一类不变量 + 一条真窗用例）。
+
+
 组合窗独立成类（不占单组件真窗白名单）。机器面：
 - 断言**关系**而非存在：A 在 B 下方/间距/层叠顺序/不遮挡触发框/弹层在最上层/滚动容器只滚自己；
 - 组合矩阵（Phase D）：每组件 × {Row/Column/Stack/Scroll 容器、浮层叠层、Form、ConfigProvider size/variant/disabled scope、主题}；
