@@ -1041,3 +1041,10 @@
 | uitest | `uitest/run.go` | `CloseOverlays` 由 no-op 改为 `DismissAllPopups` | 每用例清残留出流弹层 |
 | kit | `ui/kit/auto_complete_render` | refresh 前捕获布局后锚点；OnDismiss;去 paint 快照 | AutoComplete 真窗真实定位 |
 | 示例 | `examples/kit/auto-complete` | B-ac1 加真窗几何 `below+size+in_view` | 弹层真屏幕矩形验证（非 fact） |
+
+## 2026-11-26 修订（F4 纠错：TimePicker 真窗几何 + 锚点/外点关闭）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/time_picker_render` | 布局后锚点捕获 + OnDismiss/dismiss；去 paint 快照 | 真窗真实定位 + 外点关 |
+| 示例 | `examples/kit/time-picker` | B-tp1 加真窗几何 below+size+in_view | 面板真屏幕矩形验证 |

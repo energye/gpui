@@ -1882,3 +1882,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：AutoComplete 弹层 视觉/交互 真窗几何断言 below+size+in_view ✓；flip-above 真窗待补；其余 5 组件同款待修。
 - **未做（如实标注）**：其余 5 组件同款（锚点+OnDismiss+几何）；flip-above 真窗场景；default-open 处理。
 - **提交**：[引擎] 待提交
+
+### F4 纠错轮：TimePicker 真窗弹层几何 + 锚点/外点关闭（2026-11-26）
+
+- **轮次类型**：F4 纠错（同 AutoComplete 模板）。影响面=`time_picker_render` + example/spec；组件专属（共享件已在上一提交修好）。
+- **实现**：refresh 前从上一帧已布局触发器 `AbsRenderRect` 捕获锚点；出流面板登记 `OnDismiss: in.dismiss`（外点关）+ `dismiss()`；去 paint 快照。
+- **spec**：B-tp1 加真窗几何 `anchor=tp-popup-tp#0 relation=below ref=tp#0 h∈[210,240] in_view`（面板真实屏幕矩形）。
+- **门禁**：四主题 headless/真窗 failed=0、fp Δ=0、api-audit red=0、coverage PASS。
+- **冗余复盘**：复用 AbsRenderRect/overlay.Resolve/GestureBox；无副本。
+- **根因与修复层**：锚点/外点关落组件层（同模板）。
+- **方案取舍**：Bottom+竖直 flip；flip-above 真窗场景待补。
+- **完美形态四象限**：TimePicker 面板 真窗几何 below+size+in_view ✓；flip-above 待补。
+- **未做**：DatePicker/ColorPicker/Cascader/TreeSelect 同款；flip-above；default-open。
+- **提交**：[引擎] 待提交

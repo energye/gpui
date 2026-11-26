@@ -821,6 +821,16 @@
                 "expr": "fact:tp.popup.h",
                 "expect": 224,
                 "note": "8 行 × timeCellHeight 28"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "tp-popup-tp#0",
+                "ref": "tp#0",
+                "relation": "below",
+                "h_min": 210,
+                "h_max": 240,
+                "in_view": true,
+                "note": "F4 出流面板真实屏幕矩形：触发框下方、高224、视口内"
               }
             ],
             "theme": "default"
