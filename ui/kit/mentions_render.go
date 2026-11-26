@@ -21,6 +21,7 @@ import (
 	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/textinput"
 	"github.com/energye/gpui/ui/theme"
@@ -42,12 +43,16 @@ type MentionsInstance struct {
 	canvas  *rendering.AbsoluteBox
 	outer   rendering.RenderObject
 	onChanged func()
+	// F4 out-of-flow popup: registry handle + id + trigger absolute anchor.
+	popups     *PopupRegistry
+	popupID    string
+	triggerAbs rendering.Rect
 }
 
 // BuildMentions constructs one Mentions render subtree.
 func BuildMentions(ctx ScopeCtx, p MentionsProps) *MentionsInstance {
 	c := ctx.Normalize()
-	in := &MentionsInstance{props: p, ctx: c, active: -1}
+	in := &MentionsInstance{props: p, ctx: c, active: -1, popupID: "men-popup-" + p.TrackID}
 	in.r = ResolveSelect(c.Theme, SelectProps{Size: p.Size, Variant: p.Variant, VariantSet: p.VariantSet, Status: p.Status})
 	in.refresh()
 	return in
@@ -114,6 +119,13 @@ func (in *MentionsInstance) refresh() {
 	w := in.width()
 	h := in.height()
 
+	// 重建触发器前，从上一帧已布局的触发器捕获窗口绝对锚点（滚动正确）。
+	if in.trigger != nil {
+		if sz := in.trigger.Size(); sz.Width > 0 && sz.Height > 0 {
+			in.triggerAbs = AbsRenderRect(in.trigger)
+		}
+	}
+
 	in.trigger = prim.NewCustomPaint(w, h, in.paintTrigger, true, nil)
 	in.trigger.SetDebugName("mentions-trigger-" + in.props.TrackID)
 
@@ -152,23 +164,19 @@ func (in *MentionsInstance) refresh() {
 	}
 
 	opts := in.filteredOptions()
-	totalH := h
 	in.list = nil
 	if in.open && len(opts) > 0 {
 		lh := float64(len(opts)) * in.r.OptionHeight
 		if lh > 250 {
 			lh = 250
 		}
-		totalH = h + lh
 		in.list = prim.NewCustomPaint(w, lh, in.paintList, true, nil)
 		in.list.SetDebugName("mentions-list-" + in.props.TrackID)
 	}
-	in.canvas = rendering.NewAbsoluteBox(w, totalH)
+	in.canvas = rendering.NewAbsoluteBox(w, h)
 	in.canvas.Place(in.trigger, 0, 0)
 	in.canvas.Place(in.box, in.r.PadInline, in.r.PadBlock)
-	if in.list != nil {
-		in.canvas.Place(in.list, 0, h)
-	}
+	// 建议下拉由窗口 PopupHost 出流渲染（不再放进本组件 canvas）。
 
 	outer := rendering.RenderObject(in.canvas)
 	in.region = nil
@@ -185,9 +193,44 @@ func (in *MentionsInstance) refresh() {
 }
 
 func (in *MentionsInstance) notifyChanged() {
+	in.syncPopup()
 	if in.onChanged != nil {
 		in.onChanged()
 	}
+}
+
+// syncPopup registers/clears the out-of-flow suggestion dropdown.
+func (in *MentionsInstance) syncPopup() {
+	if in.popups == nil {
+		return
+	}
+	if in.open && in.list != nil {
+		lh := float64(len(in.filteredOptions())) * in.r.OptionHeight
+		if lh > 250 {
+			lh = 250
+		}
+		in.popups.Set(in.popupID, PopupEntry{
+			Anchor: in.triggerAbs, Width: in.width(), Height: lh,
+			Placement: overlay.Bottom, Content: in.popupContent(), OnDismiss: in.dismiss,
+		})
+	} else {
+		in.popups.Clear(in.popupID)
+	}
+}
+
+func (in *MentionsInstance) popupContent() Widget {
+	return GestureBox(renderObjectWidget{ro: in.list},
+		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt})
+}
+
+// dismiss closes the dropdown on outside-click.
+func (in *MentionsInstance) dismiss() {
+	if !in.open {
+		return
+	}
+	in.setOpen(false)
+	in.refresh()
+	in.notifyChanged()
 }
 
 // setOpen updates the popup state and fires OnOpenChange on change.
@@ -271,26 +314,31 @@ func (in *MentionsInstance) onKey(ev input.KeyEvent) bool {
 func (in *MentionsInstance) onTapAt(x, y float64) {
 	w := in.width()
 	h := in.height()
-	if y < h {
-		// 清除图标区（右上角，allowClear + 有文本）。
-		if in.props.AllowClear && in.search != "" && !in.props.Disabled {
-			sz := in.r.FontSize
-			if x >= w-in.r.PadInline-sz {
-				in.clear()
-				return
-			}
-		}
-		// 聚焦编辑框（键入路由到焦点节点）。
-		if in.box != nil && !in.props.Disabled {
-			in.box.FocusNode().RequestFocus()
-		}
+	if y >= h {
 		return
 	}
+	// 清除图标区（右上角，allowClear + 有文本）。
+	if in.props.AllowClear && in.search != "" && !in.props.Disabled {
+		sz := in.r.FontSize
+		if x >= w-in.r.PadInline-sz {
+			in.clear()
+			return
+		}
+	}
+	// 聚焦编辑框（键入路由到焦点节点）。
+	if in.box != nil && !in.props.Disabled {
+		in.box.FocusNode().RequestFocus()
+	}
+}
+
+// onPanelTapAt routes a click inside the suggestion list (rendered by the window
+// PopupHost; receives local list coords).
+func (in *MentionsInstance) onPanelTapAt(x, y float64) {
 	if !in.open {
 		return
 	}
 	opts := in.filteredOptions()
-	idx := int((y - h) / in.r.OptionHeight)
+	idx := int(y / in.r.OptionHeight)
 	if idx >= 0 && idx < len(opts) && !opts[idx].Disabled {
 		in.selectOption(opts[idx])
 	}
@@ -410,17 +458,7 @@ func (in *MentionsInstance) Outer() rendering.RenderObject {
 
 // Size reports the trigger edges.
 func (in *MentionsInstance) Size() (float64, float64) {
-	h := in.height()
-	if in.open {
-		if opts := in.filteredOptions(); len(opts) > 0 {
-			lh := float64(len(opts)) * in.r.OptionHeight
-			if lh > 250 {
-				lh = 250
-			}
-			h += lh
-		}
-	}
-	return in.width(), h
+	return in.width(), in.height()
 }
 
 // FocusNode returns the edit focus node.

@@ -1002,6 +1002,21 @@
                 "kind": "fact",
                 "expr": "fact:men#0.option_count",
                 "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "geometry",
+                "anchor": "men-popup-men#0",
+                "ref": "men#0",
+                "relation": "below",
+                "h_min": 90,
+                "h_max": 102,
+                "in_view": true,
+                "note": "F4 出流建议列表真实屏幕矩形：触发框下方、高96(3×32)、视口内"
               }
             ],
             "theme": "default"

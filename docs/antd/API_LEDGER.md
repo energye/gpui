@@ -1068,3 +1068,10 @@
 | 域 | 示例 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | 示例 | `examples/kit/auto-complete` | 新增 AC-flip 真窗用例（滚动贴底→弹层 above 触发框 + in_view） | flip-above 真窗几何证据（无代码改动） |
+
+## 2026-11-26 修订（F4 迁移：Mentions 出流）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/mentions_render/state` | @ 建议下拉迁 PopupHost 出流（布局后锚点 + OnDismiss/dismiss + Size 只算 trigger；onTapAt 拆 onPanelTapAt） | 第 7 个 F4 出流弹层组件 |
+| 示例 | `examples/kit/mentions` | 页根 Stack(doc.Page, PopupHost)；B-men1 加 popup_count+真窗几何 below+in_view | — |

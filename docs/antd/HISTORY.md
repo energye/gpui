@@ -1933,3 +1933,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：AutoComplete 弹层 flip-above 真窗几何 ✓；F4 弹层四象限证据齐（below/above/size/in_view + 外点关 + 滚动锚点）。
 - **未做**：flip-above 仅 default 车道（几何与主题无关，已足够）。
 - **提交**：[引擎] 待提交
+
+### F4 迁移：Mentions 建议下拉迁出流 PopupHost（2026-11-26）
+
+- **轮次类型**：F4 适配（第 7 个组件 Mentions）。影响面=`mentions_render`/`state` + example/spec；组件专属（共享件已就绪）。
+- **实现**：同模板——refresh 前捕获布局后锚点（`AbsRenderRect`）；出流建议列表登记 `OnDismiss: in.dismiss`，开合/过滤事件里 Set/Clear；`Size()` 只算触发器；`onTapAt` 只触发框（清除/聚焦）、列表选择拆 `onPanelTapAt`；示例页根 `Stack(doc.Page, PopupHost)`。
+- **spec**：B-men1 加 `popup_count==1` + 真窗几何 `men-popup-men#0 below men#0 h∈[90,102] in_view`（建议列表真实屏幕矩形）；B-men2 键盘插入保持。
+- **门禁**：四主题 headless/真窗 failed=0、fp Δ=0、api-audit red=0、coverage PASS、全示例 build exit0。
+- **冗余复盘**：复用 PopupHost/AbsRenderRect/overlay.Resolve/GestureBox；无副本。
+- **根因与修复层**：@ 下拉此前 in-flow 撑高；迁到 PopupHost 出流（同样板）。
+- **方案取舍**：Bottom+竖直 flip；placement(P1)/readonly 依赖能力待回填。
+- **完美形态四象限**：Mentions @ 下拉 真窗几何 below+in_view ✓；@触发/键盘/选插 ✓。
+- **未做**：placement(P1)/readonly(ReadOnly prop)/async/form/style-class/富文本 label；flip-above 真窗（通用，已在 AutoComplete 证）。
+- **提交**：[引擎] 待提交
