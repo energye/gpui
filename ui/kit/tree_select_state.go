@@ -45,6 +45,10 @@ func (s *treeSelectState) Build(ctx BuildContext) Widget {
 		s.inst.updateProps(p)
 	}
 	s.inst.onChanged = func() { s.SetState(func() {}) }
+	s.inst.popups = nil
+	if w := ctx.Window(); w != nil {
+		s.inst.popups = w.Popups()
+	}
 	if w := ctx.Window(); w != nil {
 		n := 0
 		if s.inst.IsOpen() {

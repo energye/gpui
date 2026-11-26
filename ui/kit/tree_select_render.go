@@ -16,6 +16,7 @@ package kit
 import (
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -39,6 +40,10 @@ type TreeSelectInstance struct {
 	// (open/expand/select/clear) so the declarative host re-renders the new
 	// row tree and popup size.
 	onChanged func()
+	// F4 out-of-flow popup: registry handle + id + trigger absolute anchor.
+	popups     *PopupRegistry
+	popupID    string
+	triggerAbs rendering.Rect
 }
 
 type tsRow struct {
@@ -51,7 +56,7 @@ type tsRow struct {
 // BuildTreeSelect constructs one TreeSelect render subtree.
 func BuildTreeSelect(ctx ScopeCtx, p TreeSelectProps) *TreeSelectInstance {
 	c := ctx.Normalize()
-	in := &TreeSelectInstance{props: p, ctx: c, r: ResolveTreeSelect(c.Theme, p)}
+	in := &TreeSelectInstance{props: p, ctx: c, r: ResolveTreeSelect(c.Theme, p), popupID: "ts-popup-" + p.TrackID}
 	if p.ValueSet {
 		in.live = append([]string(nil), p.Value...)
 	} else {
@@ -116,27 +121,21 @@ func (in *TreeSelectInstance) refresh() {
 	in.trigger = prim.NewCustomPaint(w, h, in.paintTrigger, true, nil)
 	in.trigger.SetDebugName("tree-select-trigger-" + in.props.TrackID)
 
-	totalH := h
 	var listH float64
+	in.list = nil
 	if in.open {
 		listH = float64(len(in.rows)) * rowFull
 		if listH > in.r.ListHeight {
 			listH = in.r.ListHeight
 		}
 		if listH > 0 {
-			totalH = h + listH
+			in.list = prim.NewCustomPaint(w, listH, in.paintList, true, nil)
+			in.list.SetDebugName("tree-select-list-" + in.props.TrackID)
 		}
 	}
-	in.canvas = rendering.NewAbsoluteBox(w, totalH)
+	in.canvas = rendering.NewAbsoluteBox(w, h)
 	in.canvas.Place(in.trigger, 0, 0)
-
-	if in.open && listH > 0 {
-		in.list = prim.NewCustomPaint(w, listH, in.paintList, true, nil)
-		in.list.SetDebugName("tree-select-list-" + in.props.TrackID)
-		in.canvas.Place(in.list, 0, h)
-	} else {
-		in.list = nil
-	}
+	// 树下拉由窗口 PopupHost 出流渲染（不再放进本组件 canvas）。
 
 	outer := rendering.RenderObject(in.canvas)
 	in.region = nil
@@ -151,21 +150,25 @@ func (in *TreeSelectInstance) refresh() {
 	in.outer = outer
 }
 
-// onTapAt routes trigger toggle / tree row switcher/check/select.
+// onTapAt routes trigger toggle / clear (tree row clicks come via PopupHost).
 func (in *TreeSelectInstance) onTapAt(x, y float64) {
 	h := in.r.Height
-	if y < h {
-		w := in.width()
-		if TreeSelectAllowClear(in.props) && len(in.live) > 0 && x >= w-in.r.ClearIconSize-in.r.PadInline {
-			in.clear()
-			return
-		}
-		in.toggle()
+	if y >= h {
 		return
 	}
-	ly := y - h
+	w := in.width()
+	if TreeSelectAllowClear(in.props) && len(in.live) > 0 && x >= w-in.r.ClearIconSize-in.r.PadInline {
+		in.clear()
+		return
+	}
+	in.toggle()
+}
+
+// onPanelTapAt routes a click inside the tree dropdown (panel rendered by the
+// window PopupHost; receives local panel coords, origin = list top-left).
+func (in *TreeSelectInstance) onPanelTapAt(x, y float64) {
 	rowFull := in.r.Tree.TitleHeight + in.r.Tree.RowGap
-	idx := int(ly / rowFull)
+	idx := int(y / rowFull)
 	if idx < 0 || idx >= len(in.rows) {
 		return
 	}
@@ -359,6 +362,8 @@ func (in *TreeSelectInstance) paintTrigger(pc *rendering.PaintContext, size rend
 	}
 	r := in.r
 	w, h := size.Width, size.Height
+	// 记录触发框绝对锚点（供 PopupHost 出流定位树下拉）。
+	in.triggerAbs = rendering.NewRect(pc.OriginX, pc.OriginY, w, h)
 	variant := InputResolveVariant(InputProps{Variant: in.props.Variant, VariantSet: in.props.VariantSet})
 	if r.Bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, w, h, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
@@ -492,9 +497,34 @@ func (in *TreeSelectInstance) repaint() {
 }
 
 func (in *TreeSelectInstance) notifyChanged() {
+	in.syncPopup()
 	if in.onChanged != nil {
 		in.onChanged()
 	}
+}
+
+// syncPopup registers/clears the out-of-flow tree dropdown panel.
+func (in *TreeSelectInstance) syncPopup() {
+	if in.popups == nil {
+		return
+	}
+	if in.open && in.list != nil {
+		lh := float64(len(in.rows)) * (in.r.Tree.TitleHeight + in.r.Tree.RowGap)
+		if lh > in.r.ListHeight {
+			lh = in.r.ListHeight
+		}
+		in.popups.Set(in.popupID, PopupEntry{
+			Anchor: in.triggerAbs, Width: in.width(), Height: lh,
+			Placement: overlay.Bottom, Content: in.popupContent(),
+		})
+	} else {
+		in.popups.Clear(in.popupID)
+	}
+}
+
+func (in *TreeSelectInstance) popupContent() Widget {
+	return GestureBox(renderObjectWidget{ro: in.list},
+		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt})
 }
 
 // Outer returns the render root.
@@ -505,19 +535,9 @@ func (in *TreeSelectInstance) Outer() rendering.RenderObject {
 	return in.outer
 }
 
-// Size reports the outer edges.
+// Size reports the trigger edges (tree dropdown is out-of-flow via PopupHost).
 func (in *TreeSelectInstance) Size() (float64, float64) {
-	h := in.r.Height
-	if in.open {
-		lh := float64(len(in.rows)) * (in.r.Tree.TitleHeight + in.r.Tree.RowGap)
-		if lh > in.r.ListHeight {
-			lh = in.r.ListHeight
-		}
-		if lh > 0 {
-			h += lh
-		}
-	}
-	return in.width(), h
+	return in.width(), in.r.Height
 }
 
 // updateProps swaps props and refreshes.

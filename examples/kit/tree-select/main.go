@@ -112,7 +112,7 @@ func tsFixtures() []tsFixture {
 	}
 }
 
-func namespacedFacts(tokens theme.Tokens) map[string]any {
+func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out := map[string]any{}
 	for i, f := range tsFixtures() {
 		id := fmt.Sprintf("ts#%d.", i)
@@ -125,12 +125,21 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"expanded"] = len(inst.ExpandedKeys())
 	}
 	out["ts#4.is_open"] = tsLive4Open
+	if win != nil {
+		if reg := win.Popups(); reg != nil {
+			out["ts.popup_count"] = float64(reg.Len())
+			if es := reg.Entries(); len(es) > 0 {
+				out["ts.popup.h"] = es[0].Height
+				out["ts.popup.w"] = es[0].Width
+			}
+		}
+	}
 	return out
 }
 
 type headlessController struct{ tokens theme.Tokens }
 
-func (c headlessController) Facts() map[string]any            { return namespacedFacts(c.tokens) }
+func (c headlessController) Facts() map[string]any            { return namespacedFacts(c.tokens, nil) }
 func (c headlessController) ScrollY() float64                 { return 0 }
 func (c headlessController) InjectPointer(input.PointerEvent) {}
 func (c headlessController) InjectKey(input.KeyEvent)         {}
@@ -140,14 +149,16 @@ type realController struct {
 	tokens theme.Tokens
 }
 
-func (c realController) Facts() map[string]any               { return namespacedFacts(c.tokens) }
+func (c realController) Facts() map[string]any               { return namespacedFacts(c.tokens, c.win) }
 func (c realController) ScrollY() float64                    { return c.win.PageScrollY() }
 func (c realController) InjectPointer(ev input.PointerEvent) { c.win.InjectPointer(ev) }
 func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(ev) }
 
 type tsPage struct{}
 
-func (tsPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(tsPageMeta()) }
+func (tsPage) Build(ctx kit.BuildContext) kit.Widget {
+	return kit.Stack(doc.Page(tsPageMeta()), kit.PopupHost{})
+}
 
 func tsPageMeta() doc.Meta {
 	return doc.Meta{
