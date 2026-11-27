@@ -75,6 +75,9 @@ func BuildDatePicker(ctx ScopeCtx, p DatePickerProps) *DatePickerInstance {
 	}
 	in.kind = DatePickerPickerKind(p)
 	in.mode = dpInitialMode(in.kind)
+	if p.ModeSet {
+		in.mode = dpModeToEngine(p.Mode)
+	}
 	in.tm = newTimeColumnsModel(in.showTimeSeconds(), false, 1, 1, 1, in.loc)
 	if p.OpenSet {
 		in.open = p.Open
@@ -118,7 +121,10 @@ func (in *DatePickerInstance) panelSize() (float64, float64) {
 	r := in.r
 	if in.showTimeActive() {
 		w, h := dpBasePanelSize(r, in.kind, in.mode)
-		return w + r.TimeColumnWidth*float64(in.tm.count()), h + r.TimeCellHeight
+		if in.needConfirm() {
+			h += r.TimeCellHeight
+		}
+		return w + r.TimeColumnWidth*float64(in.tm.count()), h
 	}
 	return dpBasePanelSize(r, in.kind, in.mode)
 }
@@ -286,7 +292,7 @@ func (in *DatePickerInstance) shiftPanel(delta int) {
 		in.view = gen.AddMonths(in.viewStart(), delta)
 	}
 	if in.props.OnPanelChange != nil {
-		in.props.OnPanelChange(in.view)
+		in.props.OnPanelChange(in.view, in.modePicker())
 	}
 	in.refresh()
 	in.notifyChanged()
@@ -316,8 +322,38 @@ func (in *DatePickerInstance) drill() {
 	default:
 		return
 	}
+	if in.props.OnPanelChange != nil {
+		in.props.OnPanelChange(in.viewStart(), in.modePicker())
+	}
 	in.refresh()
 	in.notifyChanged()
+}
+
+// modePicker maps the engine mode to the public picker enum.
+func (in *DatePickerInstance) modePicker() DatePickerPicker {
+	switch in.mode {
+	case DateEngineModeMonth:
+		return DatePickerPickerMonth
+	case DateEngineModeYear:
+		return DatePickerPickerYear
+	}
+	return DatePickerPickerDate
+}
+
+// dpModeToEngine maps the public mode to the engine panel.
+func dpModeToEngine(k DatePickerPicker) DateEngineMode {
+	switch k {
+	case DatePickerPickerMonth:
+		return DateEngineModeMonth
+	case DatePickerPickerYear:
+		return DateEngineModeYear
+	}
+	return DateEngineModeDate
+}
+
+// needConfirm reports whether the OK footer is required.
+func (in *DatePickerInstance) needConfirm() bool {
+	return DatePickerNeedConfirm(in.props)
 }
 
 // selectMonth handles month-cell clicks (drill vs commit).
@@ -386,6 +422,9 @@ func (in *DatePickerInstance) onPanelTapAt(x, y float64) {
 	}
 	if in.showTimeActive() {
 		baseW, baseH := dpBasePanelSize(in.r, in.kind, in.mode)
+		if !in.needConfirm() && y >= baseH {
+			return
+		}
 		// 页脚：左「此刻」右「确定」。
 		if y >= baseH {
 			if x < baseW/2 {
@@ -488,6 +527,10 @@ func (in *DatePickerInstance) selectDate(d DateEngineDate) {
 			in.value, in.hasVal = v, true
 		}
 		in.centerTimeScroll()
+		if !in.needConfirm() {
+			in.commitCurrent()
+			return
+		}
 		in.refresh()
 		in.notifyChanged()
 		return
@@ -586,6 +629,9 @@ func (in *DatePickerInstance) pickTime(col, v int) {
 	}
 	in.value = in.tm.apply(col, v, in.value)
 	in.centerTimeScroll()
+	if !in.needConfirm() && in.props.OnChange != nil {
+		in.props.OnChange(in.value)
+	}
 	in.refresh()
 	in.notifyChanged()
 }
@@ -1083,6 +1129,9 @@ func (in *DatePickerInstance) updateProps(p DatePickerProps) {
 	}
 	if p.OpenSet {
 		in.open = p.Open
+	}
+	if p.ModeSet {
+		in.mode = dpModeToEngine(p.Mode)
 	}
 	in.refresh()
 }

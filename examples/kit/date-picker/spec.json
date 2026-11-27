@@ -225,7 +225,7 @@
       "table": "共同的 API",
       "parent": "共同的 api",
       "desc": "日期面板的状态（[设置后无法选择年份/月份？](/docs/react/faq#当我指定了-datepickerrangepicker-的-mode-属性后点击后无法选择年份月份)）",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Mode/ModeSet"
     },
     {
       "name": "needConfirm",
@@ -235,7 +235,7 @@
       "table": "共同的 API",
       "parent": "共同的 api",
       "desc": "是否需要确认按钮，为 `false` 时失去焦点即代表选择。当设置 `multiple` 时默认为 `false`",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.NeedConfirm/NeedConfirmSet"
     },
     {
       "name": "nextIcon",
@@ -4334,10 +4334,10 @@
     },
     {
       "id": "DIFF-002",
-      "item": "mode/presets/multiple/order/needConfirm/web 专属",
-      "official": "mode/switchable、presets、multiple、order、needConfirm、panelRender/cellRender/components",
-      "kit": "date/week/month/year/quarter 面板已实现（date header 下钻）；mode/presets/multiple 等未实现",
-      "why": "面板族剩余 + 交互小件"
+      "item": "presets/multiple/order/web 专属",
+      "official": "presets、multiple、order、panelRender/cellRender/components",
+      "kit": "面板族/mode/needConfirm/onPanelChange 已实现；presets/multiple/order 未实现",
+      "why": "剩余交互小件"
     },
     {
       "id": "DIFF-003",
@@ -4968,6 +4968,12 @@
                 "kind": "fact",
                 "expr": "fact:dp#11.text",
                 "expect": "2026-09-10 08:30:15"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#12.mode",
+                "expect": "month",
+                "note": "受控 Mode=month"
               }
             ]
           },
@@ -5062,6 +5068,12 @@
                 "kind": "fact",
                 "expr": "fact:dp.popup_count",
                 "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live0_mode",
+                "expect": "month",
+                "note": "onPanelChange(value, mode)"
               }
             ]
           }

@@ -2510,3 +2510,22 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做**：presets/allowEmpty/order/activeBar/hover/时间范围；mode/presets/multiple/order/needConfirm；locale 属性/RTL。
 
 - **提交**：本提交（`[组件] DatePicker RangePicker：双面板区间（共享网格绘制）`）。
+
+### 组件轮：DatePicker mode/needConfirm/onPanelChange(mode)（F3，2026-11-27）
+
+> **对标卡（模板 §3；取自 antd DatePicker `mode`/`needConfirm`/`onPanelChange` 文档与 switchable/time demo）**
+> - **状态矩阵**：同面板族；`mode` 受控视图 date/month/year、`needConfirm=false` 时 showTime 无 OK 页脚
+> - **几何**：needConfirm=false 的 showTime 面板高回到 308（去掉 28 页脚），宽仍 456
+> - **交互规则**：`mode` 受控初始/回显（updateProps 重放）；`onPanelChange(value, mode)` 在翻月/下钻/模式变化时回调；`needConfirm=false` 时选时间即时 onChange、选日期即时提交并关闭；默认 needConfirm=true
+> - **demo 覆盖表**：mode/switchable → 对齐；needConfirm → 对齐；presets/multiple/order → 缺失(DIFF-002)
+> - **缺口清单**：presets/multiple/order、locale 属性/RTL
+
+- **实现**：`DatePickerProps` +`Mode/ModeSet`/`NeedConfirm/NeedConfirmSet`；`OnPanelChange` 签名升级为 `(view, mode)`（全量切换，示例回调同步改）；`mode` 受控在 Build/updateProps 重放；needConfirm=false 隐藏页脚、选时即时 onChange、选日即时提交。
+- **窗口自测**：DP-p3 增 `dp.live0_mode=month`（点标题下钻 → onPanelChange 带 month）；DP-p1 增 `dp#12.mode=month`（受控 Mode）；needConfirm 由单测覆盖（高度 308/即时 onChange/即时提交）。
+- **冗余复盘（file:line）**：mode 映射走 `dpModeToEngine/modePicker` 单一对（ui/kit/date_picker_render.go）；未新增绘制/引擎能力。
+- **根因与修复层**：缺口=`mode`/`needConfirm` 未消费、onPanelChange 缺 mode；修复在组件属性与路由层。
+- **方案取舍**：①`onPanelChange` 直接切到官方双参签名（开发期全量切换）；②`mode` 按受控初始/回显实现（宿主未回写时允许本地 drill）；③needConfirm=false 不引入「确认按钮隐藏但时间列仍提交」的歧义，选时即时提交。
+- **完美形态四象限**：逻辑 3 例单测（受控 mode 回显/onPanelChange mode/needConfirm false）U；视觉 四主题 audit+fp U；交互 真窗下钻 mode U。
+- **验收证据**：四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线 Δ=0；api-audit red=0（45 impl/67 diff）；coverage PASS；officialcheck 0/0。
+- **未做**：presets/multiple/order；locale 属性/RTL。
+- **提交**：本提交（`[组件] DatePicker mode/needConfirm/onPanelChange(mode)`）。

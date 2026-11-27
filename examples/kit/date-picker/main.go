@@ -53,6 +53,8 @@ var (
 	dpLive6Sel   kit.DateEngineDate
 	dpLive6Clear bool
 	dpLive6View  kit.DateEngineDate
+	dpLive6Mode  string
+	dpLive0Mode  string
 	dpLive7Month int
 	dpLive10     kit.DateEngineDate
 	dpLive11     kit.DateEngineDate
@@ -82,6 +84,7 @@ func dpFixtures() []dpFixture {
 	f0.TrackID = "dp#0"
 	f0.Placeholder = "Select date"
 	f0.OnOpenChange = func(o bool) { dpLive0 = o }
+	f0.OnPanelChange = func(v kit.DateEngineDate, m kit.DatePickerPicker) { dpLive0Mode = string(m) }
 
 	f1 := def
 	f1.TrackID = "dp#1"
@@ -113,7 +116,9 @@ func dpFixtures() []dpFixture {
 	f6.OnOpenChange = func(o bool) { dpLive6Open = o }
 	f6.OnChange = func(d kit.DateEngineDate) { dpLive6Sel = d }
 	f6.OnClear = func() { dpLive6Clear = true }
-	f6.OnPanelChange = func(v kit.DateEngineDate) { dpLive6View = v }
+	f6.OnPanelChange = func(v kit.DateEngineDate, m kit.DatePickerPicker) {
+		dpLive6View, dpLive6Mode = v, string(m)
+	}
 
 	// 面板族（官方 picker=month/year/quarter）：默认值定 2026，方便真窗点选。
 	f7 := def
@@ -151,6 +156,13 @@ func dpFixtures() []dpFixture {
 	f11.DefaultValue = kit.DateEngineDate{Year: 2026, Month: 9, Day: 10, Hour: 8, Minute: 30, Second: 15}
 	f11.OnChange = func(d kit.DateEngineDate) { dpLive11 = d }
 
+	// 受控 mode=month（官方 switchable 初始视图）。
+	f12 := def
+	f12.TrackID = "dp#12"
+	f12.Mode, f12.ModeSet = kit.DatePickerPickerMonth, true
+	f12.DefaultSet = true
+	f12.DefaultValue = kit.DateEngineDateOf(2026, 9, 10)
+
 	return []dpFixture{
 		{ID: "dp#0", Demo: dpBasic, Props: f0},
 		{ID: "dp#1", Demo: dpFormat, Props: f1},
@@ -164,6 +176,7 @@ func dpFixtures() []dpFixture {
 		{ID: "dp#9", Demo: dpBasic, Props: f9},
 		{ID: "dp#10", Demo: dpWeek, Props: f10},
 		{ID: "dp#11", Demo: dpWeek, Props: f11},
+		{ID: "dp#12", Demo: dpWeek, Props: f12},
 	}
 }
 
@@ -191,6 +204,7 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 			out[id+"view"] = fmt.Sprintf("%d-%02d", y, m)
 			out[id+"week_start"] = inst.WeekStart()
 			out[id+"kind"] = string(inst.PanelKind())
+			out[id+"mode"] = string(inst.PanelMode())
 			pw, ph := inst.PanelSize()
 			out[id+"panel_w"] = pw
 			out[id+"panel_h"] = ph
@@ -206,6 +220,8 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out["dp.live6_sel_month"] = dpLive6Sel.Month
 	out["dp.live6_cleared"] = dpLive6Clear
 	out["dp.live6_view"] = fmt.Sprintf("%04d-%02d", dpLive6View.Year, dpLive6View.Month)
+	out["dp.live6_mode"] = dpLive6Mode
+	out["dp.live0_mode"] = dpLive0Mode
 	out["dp.live7_month"] = dpLive7Month
 	out["dp.live10_day"] = dpLive10.Day
 	out["dp.live10_month"] = dpLive10.Month

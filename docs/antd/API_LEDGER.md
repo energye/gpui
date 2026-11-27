@@ -1232,3 +1232,12 @@
 | kit | `ui/kit/date_picker_render` | 抽取共享绘制 `paintDateGrid`/`paintPanelHeaderAt`/`paintIconAt`/`measureLabel`/`paintLabelAt`；DatePicker 改用共享实现 | 单一网格实现 |
 | 示例 | `examples/kit/date-picker` | 「区间选择」首屏段 + rp#0；facts（view/start/end/live）与 RP-g1/RP-b1 用例 | 四主题 audit + fp 重基线 |
 | 测试 | `ui/kit/date_picker_render_test.go` | Range 正序/倒序交换/双屏翻月/清除 | — |
+
+## 2026-11-27 修订（DatePicker mode/needConfirm/onPanelChange(mode)）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/date_picker_props` | +`Mode/ModeSet`、`NeedConfirm/NeedConfirmSet`、`DatePickerNeedConfirm`；`OnPanelChange` 签名 → `(view, mode)` | 官方 mode/needConfirm 面 |
+| kit | `ui/kit/date_picker_render` | `dpModeToEngine/modePicker`；受控 mode 在 Build/updateProps 重放；needConfirm=false 隐藏页脚 + 即时 onChange/即时提交 | 视图与确认语义 |
+| 示例 | `examples/kit/date-picker` | dp#12（受控 month）+ facts `mode`/`live0_mode`/`live6_mode`；DP-p1/DP-p3 断言补 mode | 四主题 audit + fp 重基线 |
+| 测试 | `ui/kit/date_picker_render_test.go` | 受控 mode 回显 / onPanelChange mode / needConfirm=false | — |

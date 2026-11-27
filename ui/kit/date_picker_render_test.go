@@ -342,3 +342,65 @@ func TestDatePickerRangeSelect(t *testing.T) {
 		t.Fatal("clear must drop both ends")
 	}
 }
+
+func TestDatePickerModeControlled(t *testing.T) {
+	p := DefaultDatePickerProps()
+	p.TrackID = "t-mode"
+	p.Mode, p.ModeSet = DatePickerPickerMonth, true
+	p.DefaultSet = true
+	p.DefaultValue = DateEngineDateOf(2026, 9, 10)
+	in := newTestDatePicker(p)
+	if in.PanelMode() != DateEngineModeMonth {
+		t.Fatalf("controlled mode = %s want month", in.PanelMode())
+	}
+	// 受控 mode 下 drill 仍可返回，但 updateProps 回显受控值。
+	in.drill()
+	if in.PanelMode() != DateEngineModeYear {
+		t.Fatalf("drill mode = %s", in.PanelMode())
+	}
+	in.updateProps(p)
+	if in.PanelMode() != DateEngineModeMonth {
+		t.Fatalf("after update mode = %s want month", in.PanelMode())
+	}
+}
+
+func TestDatePickerPanelChangeMode(t *testing.T) {
+	var gotMode DatePickerPicker
+	p := DefaultDatePickerProps()
+	p.TrackID = "t-panel-mode"
+	p.DefaultSet = true
+	p.DefaultValue = DateEngineDateOf(2026, 9, 10)
+	p.OnPanelChange = func(v DateEngineDate, m DatePickerPicker) { gotMode = m }
+	in := newTestDatePicker(p)
+	in.drill()
+	if gotMode != DatePickerPickerMonth {
+		t.Fatalf("panel change mode = %q want month", gotMode)
+	}
+}
+
+func TestDatePickerNeedConfirmFalse(t *testing.T) {
+	var got DateEngineDate
+	p := DefaultDatePickerProps()
+	p.TrackID = "t-needconf"
+	p.ShowTime = true
+	p.NeedConfirm, p.NeedConfirmSet = false, true
+	p.DefaultSet = true
+	p.DefaultValue = DateEngineDate{Year: 2026, Month: 9, Day: 10, Hour: 8}
+	p.OnChange = func(d DateEngineDate) { got = d }
+	in := newTestDatePicker(p)
+	// 无 OK 页脚：高度回到 308。
+	if _, h := in.PanelSize(); h != 308 {
+		t.Fatalf("needConfirm=false height = %g want 308", h)
+	}
+	// 选时间即时 onChange。
+	in.pickTime(0, 9)
+	if got.Hour != 9 {
+		t.Fatalf("immediate change hour = %d", got.Hour)
+	}
+	// 选日期即时提交并关闭。
+	in.open = true
+	in.selectDate(DateEngineDateOf(2026, 9, 17))
+	if got.Day != 17 || in.IsOpen() {
+		t.Fatalf("date immediate commit = %+v open=%v", got, in.IsOpen())
+	}
+}
