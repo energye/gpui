@@ -1361,3 +1361,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | 示例 | `examples/kit/date-picker` / `time-picker` | +`-dir ltr|rtl`、`-rtl-check`（真窗自检：镜像点击→回调观测→JSON/退出码） | RTL 真窗证据车道 |
+
+## 2026-11-27 修订（audit dir 车道）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 断言机器 | `uitest/audit` | `Case.Dir`（json `dir`）+ runner 按 `GPUI_AUDIT_DIR` 过滤；不匹配记 skip | LTR/RTL 双车道 |
+| 示例 | date-picker/time-picker | `-dir rtl`/`-rtl-check` 设 `GPUI_AUDIT_DIR=rtl`；主 spec +RTL 用例（d1/d2/r1、t1） | RTL 并入正式门禁 |

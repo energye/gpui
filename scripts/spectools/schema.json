@@ -641,6 +641,14 @@
             "dark-compact"
           ],
           "description": "主题车道门控（\"\"=任意车道；G-08 四象限×三主题）"
+        },
+        "dir": {
+          "type": "string",
+          "enum": [
+            "",
+            "ltr",
+            "rtl"
+          ]
         }
       }
     },

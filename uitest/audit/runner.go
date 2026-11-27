@@ -137,6 +137,13 @@ func (r *Runner) runCase(section string, c Case) CaseReport {
 		rep.Skips = append(rep.Skips, fmt.Sprintf("case theme=%s (lane=%s)", c.Theme, lane))
 		return rep
 	}
+	// Dir 车道：GPUI_AUDIT_DIR 为空=LTR 车道（跳过 rtl 用例）；为 rtl 时只跑 rtl 用例。
+	laneDir := os.Getenv("GPUI_AUDIT_DIR")
+	if c.Dir != laneDir {
+		rep.Status = "skip"
+		rep.Skips = append(rep.Skips, fmt.Sprintf("case dir=%s (lane=%s)", c.Dir, laneDir))
+		return rep
+	}
 	if c.Mode == "real-window" && r.Mode != "real-window" {
 		rep.Status = "skip"
 		rep.Skips = append(rep.Skips, "case mode=real-window (headless lane)")

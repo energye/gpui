@@ -2762,3 +2762,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收**：两条 lane 退出码 0（date 已含 Range）；DP/TP 现有 LTR 四主题门禁不受影响。
 - **未做**：uitest 的正式 dir 维度；dark/compact 官方 DOM；K9/K10 常驻单测；K12。
 - **提交**：本提交（`[组件] RTL 真窗车道 v1：Date(+Range)/Time 自检`）。
+
+### 断言机器线：audit dir 车道维度（RTL 并入正式门禁）（2026-11-27）
+
+- **实现**：`uitest/audit.Case` +`Dir`（json `dir`）；runner 按环境 `GPUI_AUDIT_DIR` 选车道——空=LTR（跳过 rtl 用例），`rtl`=只跑 rtl 用例（缺失时正确记 `status=skip`）。示例在 `-dir rtl` / `-rtl-check` 时设置该环境。
+- **用例并入主 spec（不再造子集 spec）**：date-picker `RTL-d1`（左箭头=下一月→live0_view 202610）、`RTL-d2`（镜像选日→9/16）、`RTL-r1`（右半起始屏→start17/end15、关闭）；time-picker `RTL-t1`（最右列第 3 行→3 点）。LTR 车道自动跳过这些用例。
+- **结果**：`--audit -dir rtl -theme default` → DP `pass=true`（执行 3 条、跳过 LTR 30 条）、TP `pass=true`（执行 1 条、跳过 21 条）；LTR 车道 `pass=true`（RTL 用例被跳过）。
+- **冗余复盘**：dir 只是 runner 的车道过滤 + 示例设环境；用例复用现有 click/fact 通道，没有新增断言类型。
+- **根因与修复层**：证据层缺口（RTL 只有自检车道）；补齐在 uitest 工具线 + 主 spec。
+- **方案取舍**：用环境变量选车道（与 theme 参数同构、改动最小）；正式 dir 双窗/自动镜像用例生成不做（收益低）。
+- **完美形态四象限**：逻辑 n/a；视觉 LTR 车道不变；交互 RTL 真窗 4 条 U；无动画。
+- **验收**：两组件 RTL 车道 pass=true；LTR 车道 pass=true；共享工具线口径补跑全示例编译 + 88 窗回归。
+- **未做**：dark/compact 主题的 RTL 车道（用例 theme 均为 default）；K9/K10 常驻单测；K12。
+- **提交**：本提交（`[断言] audit dir 车道维度：RTL 并入正式门禁`）。

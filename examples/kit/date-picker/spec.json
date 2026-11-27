@@ -4724,6 +4724,76 @@
                 "expect": false
               }
             ]
+          },
+          {
+            "name": "RTL-r1 右半起始屏（RTL 车道）",
+            "dir": "rtl",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "rp#0"
+            },
+            "when": [
+              {
+                "closeOverlays": true
+              },
+              {
+                "waitFor": "frames:4"
+              },
+              {
+                "click": {
+                  "anchor": "rp#0",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "click": {
+                  "anchor": "rp-popup-rp#0",
+                  "frac": [
+                    0.75,
+                    0.565
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "click": {
+                  "anchor": "rp-popup-rp#0",
+                  "frac": [
+                    0.25,
+                    0.565
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rp.live_start_day",
+                "expect": 17
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rp.live_end_day",
+                "expect": 15
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rp.live_open",
+                "expect": false
+              }
+            ]
           }
         ]
       },
@@ -5527,6 +5597,112 @@
                 "kind": "fact",
                 "expr": "fact:dp.popup_count",
                 "expect": 0
+              }
+            ]
+          },
+          {
+            "name": "RTL-d1 左箭头=下一月（RTL 车道）",
+            "dir": "rtl",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "dp#0"
+            },
+            "when": [
+              {
+                "closeOverlays": true
+              },
+              {
+                "waitFor": "frames:4"
+              },
+              {
+                "click": {
+                  "anchor": "dp#0",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "click": {
+                  "anchor": "dp-popup-dp#0",
+                  "frac": [
+                    0.035,
+                    0.065
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live0_view",
+                "expect": 202610
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.popup_count",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "RTL-d2 镜像选日（RTL 车道）",
+            "dir": "rtl",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "dp#15"
+            },
+            "when": [
+              {
+                "closeOverlays": true
+              },
+              {
+                "waitFor": "frames:4"
+              },
+              {
+                "click": {
+                  "anchor": "dp#15",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "click": {
+                  "anchor": "dp-popup-dp#15",
+                  "frac": [
+                    0.597,
+                    0.565
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live15_day",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live15_month",
+                "expect": 9
               }
             ]
           }

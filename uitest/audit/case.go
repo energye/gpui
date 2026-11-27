@@ -46,9 +46,11 @@ type Section struct {
 // need a live frame pump (注入/滚动/真帧) — headless lane skips them
 // explicitly (不假绿不误红).
 type Case struct {
-	Name   string     `json:"name"`
-	Mode   string     `json:"mode,omitempty"`  // ""=any | "real-window"
-	Theme  string     `json:"theme,omitempty"` // ""=any | dark|compact|dark-compact（主题车道门控）
+	Name  string `json:"name"`
+	Mode  string `json:"mode,omitempty"`  // ""=any | "real-window"
+	Theme string `json:"theme,omitempty"` // ""=any | dark|compact|dark-compact（主题车道门控）
+	// Dir 门控：""=LTR 车道用例；"rtl"=RTL 车道用例（由 GPUI_AUDIT_DIR 选择车道）。
+	Dir    string     `json:"dir,omitempty"`
 	Given  *Given     `json:"given,omitempty"`
 	Target *TargetRef `json:"target,omitempty"` // case 级 target（断言级可覆盖）
 	When   []Op       `json:"when,omitempty"`

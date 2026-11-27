@@ -276,6 +276,7 @@ func main() {
 	cfg := kit.AppConfig{Name: "kit-time-picker", Theme: uitest.ThemeTokens(*themeName)}
 	if *dirName == "rtl" || *rtlCheck {
 		cfg.Dir = kit.ScopeDirRTL
+		os.Setenv("GPUI_AUDIT_DIR", "rtl")
 	}
 	app := kit.NewApp(cfg)
 	defer app.Close()
