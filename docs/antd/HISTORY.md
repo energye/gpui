@@ -2899,3 +2899,21 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` pass（default 15 例/skip 3，dar/compact 等 skip 主题门控）；四主题 `-fp check` red=0；officialcheck 四主题各 8 行 0 红 0 unmatched；api-audit 12 implemented/22 diff/red=0；coverage PASS；validate OK。
 - **评估（能否转 🟩）：否（如实）**——剩余真实项：面板颜色文本输入/步进器（DIFF-005）、mode 单色-渐变 Segmented（DIFF-006）、RTL 横排镜像（DIFF-004 真实缺口）；声明差异：吸管=平台（DIFF-001）、Color 方法表（DIFF-002）、web 专属（DIFF-003）。
 - **提交**：本提交（`[组件] ColorPicker 渐变 stop 编辑器 + K15/K16 校准`）。
+
+### 组件轮：ColorPicker 面板颜色输入 + 单色/渐变切换（F3，2026-11-28）
+
+- **实现**：
+  - **面板操作栏（官方 operation）**：`mode`/`modeOptions` 数组形态时显示 Segmented「单色/渐变色」（locale 文案，官方 singleColor/gradientColor），点击切换面板模式（渐变多一行 stop 色条，高度 +16）；allowClear 时右侧清除图标（点击清值）。
+  - **颜色文本输入（官方 ColorInput）**：HEX 单输入（`#` 前缀，6/8 位）、RGB/H/S/B 三输入（数字，右侧 16px 上下步进器）、alpha 输入（%，`disabledAlpha` 时隐藏）；键入走共享 `typedInput`（焦点登记到窗口 FocusManager），Enter 提交、失焦提交、非法输入回显；format 文本点击循环 HEX→HSB→RGB（`onFormatChange` 回调）。
+  - **模式与值联动**：单色值切到渐变面板时按当前色派生两段显示，首次编辑提交才把值转 stops（官方 Picker 同语义）；渐变模式输入/色板编辑写 active stop；切回单色编辑提交即回落单色值。
+  - **布局/高度**：面板高度 = 8 + [操作栏 24+8] + [渐变行 16] + 218 + 滑块 32 + 8 + 输入行 24 + 8 + 预设行；默认 298、渐变 314、渐变+预设 346（compact 各 -3/-6）。输入行与操作栏行高取 controlHeightSM（小窗档随主题）。
+  - 公开面：`ColorPickerProps.Mode/ModeOptions/DisabledFormat/OnFormatChange`；`ColorPickerInstance.PanelHeight()`；`ColorPickerNextFormat`；locale 增 SingleColor/GradientColor。
+- **spec**：用例 21 → 27（新增「CP-g7 切单色」「CP-g8 切渐变」「CP-i1 文本输入提交」「CP-i2 format 循环」+ 高度断言按主题拆分 B-cp1/CP-g1/CP-g6 四档）；差异收敛：DIFF-005/006 关闭，新增 DIFF-008（format 下拉→点击循环）、DIFF-009（onChangeComplete 缺口）。
+- **性能**：mount 0.66ms / 批量 100 2.64ms / 失效重绘 0.006ms / 稳态 0 帧（关闭态建树未变；输入编辑器仅面板打开时创建，≤4 个）。
+- **冗余复盘**：输入复用 `typedInput`（textinput.Box）与既有焦点登记模式；模式切换/输入提交/色板编辑统一走 `applyEditedColor` 单一提交口；几何/绘制按单一 `panelSatTop/panelInputTop/panelPresetsTop` 链派生，无第二套坐标。
+- **根因与修复层**：缺口=面板缺 operation/ColorInput 且 mode 未消费（组件层 `color_picker_input.go/render/theme/props/state`）；未改引擎与示例层绕行。
+- **方案取舍**：format 选择官方为 Select 下拉（弹层内嵌套选择器），本轮以点击循环等价代替并挂 DIFF-008；onChangeComplete 需要拖动生命周期事件，如实挂 DIFF-009；RTL 仍未做（DIFF-004 真实缺口）。
+- **完美形态四象限**：逻辑 单测 13 组（尺寸/自适应宽/面板高/渐变增删拖动/clear/保活/模式切换/输入提交/format 循环）U；视觉 四主题 fp Δ=0 + audit 像素断言 U；交互 真窗 27 例四主题 U；动画：无（声明差异）。
+- **验收证据**：四主题 `-spec-auto` failed=0；四主题 `--audit` pass（default 27 例；CP-i2 首跑一次 `cp-popup-cp#0` 锚点未命中=换帧抖动，连跑两次全绿按 flake 记录放行）；四主题 `-fp check` red=0；api-audit 16 implemented/18 diff/red=0；coverage/validate OK。
+- **评估（能否转 🟩）：否（如实）**——真实剩余=RTL 横排镜像、onChangeComplete；声明差异=吸管平台、Color 方法表、web 专属、面板绘制近似、format 点击循环。
+- **提交**：本提交（`[组件] ColorPicker 面板颜色输入 + 单色/渐变切换`）。

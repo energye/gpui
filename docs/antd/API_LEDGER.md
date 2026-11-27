@@ -1422,3 +1422,15 @@
 | uitest | `uitest/run.go` | `EvalContext`/`resolvePoint` 页面→窗口换算跳过 window-space id | 弹层内点击落点修正 |
 | 示例 | `examples/kit/color-picker` | 新增「渐变」卡（cp#6..cp#9）与「清除颜色」卡（cp#10）；facts live_stop_count/live_stops_css/live_cleared/has_value；真窗用例 7 条 | 四主题 audit/指纹重基线 |
 | 测试 | `ui/kit/color_picker_gradient_test.go`（新）+`popup_host_test.go` | 触发框四主题尺寸/自适应宽/面板高/新增/拖动/拖出删除/clear/保活；弹层 window-space 标记 | — |
+
+## 2026-11-28 修订（ColorPicker 面板颜色输入 + 单色/渐变切换）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/color_picker_props` | +`Mode`/`ModeOptions`/`DisabledFormat`/`OnFormatChange`；`ColorPickerModeSingle/Gradient`；`ColorPickerNextFormat`；locale +`SingleColor/GradientColor` | 官方 mode / format |
+| kit | `ui/kit/color_picker_theme` | `ColorPickerResolved` +`OpRowH/InputRowH/InputFont/InputGap/StepperW/AlphaInputW/InputBorder/FillTertiary`；`ColorPickerShowOperation`；`ColorPickerPanelHeight` 纳入操作栏/输入行 | 面板布局 |
+| kit | `ui/kit/color_picker_render` | `PanelHeight()`；面板画布叠放输入编辑器（popup content=panelCanvas）；模式切换/输入提交/步进器/format 循环；`applyEditedColor` 单一提交口 | — |
+| kit | `ui/kit/color_picker_input.go`（新） | 操作栏/输入区几何、`displayStops`、`applyEditedColor`、段选与输入命中、`PanelFocusNodes` | 官方 operation/ColorInput |
+| kit | `ui/kit/color_picker_state` | 面板输入焦点节点按集合差量登记/注销 | 键盘路由 |
+| 示例 | `examples/kit/color-picker` | cp#6 +ModeOptions、cp#0 live hex/rgb/format、`panel_h` facts；新增模式/输入/format 真窗用例 | 四主题 audit |
+| 测试 | `ui/kit/color_picker_gradient_test.go` | 模式切换/输入提交/format 循环/渐变模式输入 4 组 | — |

@@ -31,6 +31,15 @@ type ColorPickerResolved struct {
 	SliderHeight    float64     // 8
 	PreviewSize     float64     // sliderHeight*2+marginSM=28
 	PanelBg         theme.Color // colorBgElevated
+	// 面板内输入区 / 操作栏（官方 genInputStyle / operation 行）
+	OpRowH       float64     // Segmented/清除行高 = controlHeightSM
+	InputRowH    float64     // 颜色输入行高 = controlHeightSM
+	InputFont    float64     // fontSizeSM（数字/hex 输入字号）
+	InputGap     float64     // marginXXS（输入框间距）
+	StepperW     float64     // 16（数字步进器宽）
+	AlphaInputW  float64     // 44（alpha 输入宽）
+	InputBorder  theme.Color // colorBorder
+	FillTertiary theme.Color // colorFillTertiary（Segmented 轨道）
 }
 
 // ResolveColorPicker resolves geometry from seed + props.
@@ -63,6 +72,14 @@ func ResolveColorPicker(seed theme.Tokens, props ColorPickerProps) ColorPickerRe
 		SliderHeight:    8,
 		PreviewSize:     8*2 + seed.MarginSM,
 		PanelBg:         seed.ColorBgElevated,
+		OpRowH:          seed.ControlHeightSM,
+		InputRowH:       seed.ControlHeightSM,
+		InputFont:       seed.FontSizeSM,
+		InputGap:        seed.MarginXXS,
+		StepperW:        16,
+		AlphaInputW:     44,
+		InputBorder:     seed.ColorBorder,
+		FillTertiary:    seed.ColorFillTertiary,
 	}
 }
 
@@ -71,17 +88,37 @@ func colorPickerIsGradient(props ColorPickerProps) bool {
 	return props.Gradient && len(props.GradientStops) >= 2
 }
 
-// ColorPickerPanelHeight returns the panel height (saturation block + sliders
-// + optional gradient stop editor row + preset / gradient-preset rows).
+// ColorPickerShowOperation reports the panel operation row (Segmented/clear):
+// 官方 operation bar 在 allowClear 或 mode 可切换时显示。
+func ColorPickerShowOperation(props ColorPickerProps) bool {
+	return props.AllowClear || len(props.ModeOptions) > 1
+}
+
+// colorPickerStaticGradient is the props-only gradient inference (instance
+// panelHeight additionally honors the user's Segmented override).
+func colorPickerStaticGradient(props ColorPickerProps) bool {
+	if props.Mode == ColorPickerModeGradient && props.Mode != "" {
+		return true
+	}
+	return colorPickerIsGradient(props)
+}
+
+// ColorPickerPanelHeight returns the panel height (operation bar +
+// saturation block + sliders + gradient stop row + color input + presets).
 func ColorPickerPanelHeight(r ColorPickerResolved, props ColorPickerProps) float64 {
 	rows := 2.0 // 色相 + 透明度
 	if props.DisabledAlpha {
 		rows = 1
 	}
-	h := 8 + (r.PanelWidth - 16) + rows*(r.SliderHeight+8) + 8
-	if colorPickerIsGradient(props) {
+	h := 8.0
+	if ColorPickerShowOperation(props) {
+		h += r.OpRowH + 8
+	}
+	if colorPickerStaticGradient(props) {
 		h += r.SliderHeight + 8
 	}
+	h += (r.PanelWidth - 16) + rows*(r.SliderHeight+8) + 8
+	h += r.InputRowH + 8
 	if len(props.Presets) > 0 {
 		h += r.PresetColorSize + 8
 	}

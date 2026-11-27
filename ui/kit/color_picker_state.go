@@ -12,6 +12,8 @@ package kit
 
 // color_picker_state.go — ColorPicker 声明式 Widget（Flutter W1-W7）。
 
+import "github.com/energye/gpui/ui/focus"
+
 // ColorPicker builds one antd ColorPicker（声明式入口）.
 func ColorPicker(props ColorPickerProps) Widget { return colorPickerWidget{props: props} }
 
@@ -21,8 +23,10 @@ func (w colorPickerWidget) CreateState() State { return &colorPickerState{props:
 
 type colorPickerState struct {
 	StateBase
-	props ColorPickerProps
-	inst  *ColorPickerInstance
+	props      ColorPickerProps
+	inst       *ColorPickerInstance
+	win        *Window
+	registered []*focus.FocusNode // 面板输入区已登记焦点节点（键盘路由）
 }
 
 func (s *colorPickerState) DidUpdateWidget(old, next Widget) {
@@ -47,10 +51,39 @@ func (s *colorPickerState) Build(ctx BuildContext) Widget {
 	s.inst.onChanged = func() { s.SetState(func() {}) }
 	s.inst.popups = nil
 	if w := ctx.Window(); w != nil {
+		s.win = w
 		s.inst.popups = w.Popups()
+		s.syncPanelFocus(w)
 	}
 	w, h := s.inst.Size()
 	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
 }
 
-func (s *colorPickerState) Dispose() { s.inst = nil }
+// syncPanelFocus keeps the panel color-input editors registered for keyboard
+// routing (开/合与 format 切换会改变编辑器集合).
+func (s *colorPickerState) syncPanelFocus(w *Window) {
+	want := s.inst.PanelFocusNodes()
+	keep := make(map[*focus.FocusNode]bool, len(want))
+	for _, n := range want {
+		keep[n] = true
+	}
+	for _, n := range s.registered {
+		if !keep[n] {
+			w.FocusManager().Unregister(n)
+		}
+	}
+	for _, n := range want {
+		w.FocusManager().Register(n)
+	}
+	s.registered = want
+}
+
+func (s *colorPickerState) Dispose() {
+	if s.win != nil {
+		for _, n := range s.registered {
+			s.win.FocusManager().Unregister(n)
+		}
+	}
+	s.registered = nil
+	s.inst = nil
+}

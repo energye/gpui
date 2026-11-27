@@ -105,7 +105,7 @@
       "table": "API",
       "parent": "",
       "desc": "禁用选择颜色格式",
-      "kit": "diff:DIFF-003"
+      "kit": "ColorPickerProps.DisabledFormat"
     },
     {
       "name": "destroyTooltipOnHide",
@@ -145,7 +145,7 @@
       "table": "API",
       "parent": "",
       "desc": "选择器模式，用于配置单色与渐变",
-      "kit": "diff:DIFF-003"
+      "kit": "ColorPickerProps.Mode"
     },
     {
       "name": "open",
@@ -248,7 +248,7 @@
       "table": "API",
       "parent": "",
       "desc": "颜色选择完成的回调，通过 `onChangeComplete` 对 `value` 受控时拖拽不会改变展示颜色",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-009"
     },
     {
       "name": "onFormatChange",
@@ -257,7 +257,7 @@
       "table": "API",
       "parent": "",
       "desc": "颜色格式变化的回调",
-      "kit": "diff:DIFF-003"
+      "kit": "ColorPickerProps.OnFormatChange"
     },
     {
       "name": "onOpenChange",
@@ -276,7 +276,7 @@
       "table": "API",
       "parent": "",
       "desc": "清除的回调",
-      "kit": "diff:DIFF-003"
+      "kit": "ColorPickerProps.OnClear"
     },
     {
       "name": "toCssString",
@@ -2294,6 +2294,20 @@
       "official": "饱和度/明度双轴渐变块、透明度棋盘格底、slider 手柄 hover/focus 缩放环",
       "kit": "饱和度块=纯色相+左半白覆盖近似、透明度条无棋盘格、手柄仅 active 主色环（无 hover/focus 缩放）",
       "why": "绘制近似（交互与数值语义一致），视觉精细度如实声明"
+    },
+    {
+      "id": "DIFF-008",
+      "item": "format 选择器",
+      "official": "面板 format 下拉 Select（HEX/HSB/RGB）",
+      "kit": "点击 format 文本循环 HEX→HSB→RGB（无下拉弹层）；onFormatChange 回调同官方",
+      "why": "下拉弹层与弹层内嵌套选择器未实现，循环为等价控制动词"
+    },
+    {
+      "id": "DIFF-009",
+      "item": "onChangeComplete",
+      "official": "交互完成回调（拖动/点击结束触发一次）",
+      "kit": "未实现：改值经 onChange/onChangeGradient 即时上报，无独立 complete 事件",
+      "why": "真实缺口，待回填（拖动生命周期事件）"
     }
   ],
   "benchmark": {
@@ -2485,7 +2499,7 @@
               {
                 "kind": "fact",
                 "expr": "fact:cp.popup.h",
-                "expect": 266,
+                "expect": 298,
                 "note": "(panelWidth234-16)+(slider8+8)*2+16"
               },
               {
@@ -2493,13 +2507,157 @@
                 "anchor": "cp-popup-cp#0",
                 "ref": "cp#0",
                 "relation": "below",
-                "h_min": 256,
-                "h_max": 276,
+                "h_min": 288,
+                "h_max": 308,
                 "in_view": true,
-                "note": "F4 色板面板真实屏幕矩形 below+高266+视口内"
+                "note": "F4 色板面板真实屏幕矩形 below+高298+视口内"
               }
             ],
             "theme": "default"
+          },
+          {
+            "name": "B-cp1 展开（dark）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#0.is_open",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup_count",
+                "expect": 1,
+                "note": "F4：open 时色板面板登记到 Window.Popups()（出流宿主渲染）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup.h",
+                "expect": 298,
+                "note": "(panelWidth234-16)+(slider8+8)*2+16"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "cp-popup-cp#0",
+                "ref": "cp#0",
+                "relation": "below",
+                "h_min": 288,
+                "h_max": 308,
+                "in_view": true,
+                "note": "F4 色板面板真实屏幕矩形 below+高298+视口内"
+              }
+            ],
+            "theme": "dark"
+          },
+          {
+            "name": "B-cp1 展开（compact）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#0.is_open",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup_count",
+                "expect": 1,
+                "note": "F4：open 时色板面板登记到 Window.Popups()（出流宿主渲染）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup.h",
+                "expect": 295,
+                "note": "(panelWidth234-16)+(slider8+8)*2+16"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "cp-popup-cp#0",
+                "ref": "cp#0",
+                "relation": "below",
+                "h_min": 285,
+                "h_max": 305,
+                "in_view": true,
+                "note": "F4 色板面板真实屏幕矩形 below+高295+视口内"
+              }
+            ],
+            "theme": "compact"
+          },
+          {
+            "name": "B-cp1 展开（dark-compact）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#0.is_open",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup_count",
+                "expect": 1,
+                "note": "F4：open 时色板面板登记到 Window.Popups()（出流宿主渲染）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup.h",
+                "expect": 295,
+                "note": "(panelWidth234-16)+(slider8+8)*2+16"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "cp-popup-cp#0",
+                "ref": "cp#0",
+                "relation": "below",
+                "h_min": 285,
+                "h_max": 305,
+                "in_view": true,
+                "note": "F4 色板面板真实屏幕矩形 below+高295+视口内"
+              }
+            ],
+            "theme": "dark-compact"
           }
         ]
       },
@@ -2618,18 +2776,157 @@
               {
                 "kind": "fact",
                 "expr": "fact:cp.popup.h",
-                "expect": 282,
-                "note": "渐变模式面板：(8+8 色条)+(234-16 块)+2*(8+8 滑块)+16 边距"
+                "expect": 346,
+                "note": "渐变+操作栏面板：8+32(操作栏)+16(色条)+218+32+8+24+8"
               },
               {
                 "kind": "geometry",
                 "anchor": "cp-popup-cp#6",
-                "h_min": 282,
-                "h_max": 282,
+                "h_min": 336,
+                "h_max": 356,
                 "in_view": true,
                 "note": "面板真实屏幕矩形高 282（含 stop 色条行）"
               }
-            ]
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CP-g1 渐变面板展开（dark）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#6",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#6.is_open",
+                "expect": true,
+                "note": "渐变触发框展开色板"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup.h",
+                "expect": 346,
+                "note": "渐变+操作栏面板：8+32(操作栏)+16(色条)+218+32+8+24+8"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "cp-popup-cp#6",
+                "h_min": 336,
+                "h_max": 356,
+                "in_view": true,
+                "note": "面板真实屏幕矩形高 282（含 stop 色条行）"
+              }
+            ],
+            "theme": "dark"
+          },
+          {
+            "name": "CP-g1 渐变面板展开（compact）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#6",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#6.is_open",
+                "expect": true,
+                "note": "渐变触发框展开色板"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup.h",
+                "expect": 340,
+                "note": "渐变+操作栏面板：8+32(操作栏)+16(色条)+218+32+8+24+8"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "cp-popup-cp#6",
+                "h_min": 336,
+                "h_max": 356,
+                "in_view": true,
+                "note": "面板真实屏幕矩形高 282（含 stop 色条行）"
+              }
+            ],
+            "theme": "compact"
+          },
+          {
+            "name": "CP-g1 渐变面板展开（dark-compact）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#6",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#6.is_open",
+                "expect": true,
+                "note": "渐变触发框展开色板"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup.h",
+                "expect": 340,
+                "note": "渐变+操作栏面板：8+32(操作栏)+16(色条)+218+32+8+24+8"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "cp-popup-cp#6",
+                "h_min": 336,
+                "h_max": 356,
+                "in_view": true,
+                "note": "面板真实屏幕矩形高 282（含 stop 色条行）"
+              }
+            ],
+            "theme": "dark-compact"
           },
           {
             "name": "CP-g2 渐变面板像素（纯色相块）",
@@ -2654,8 +2951,8 @@
                 "anchor": "cp-popup-cp#6",
                 "color": "#0094ff",
                 "tolerance": 2,
-                "min_ratio": 0.3,
-                "note": "饱和度块右半 = 活动 stop 纯色相 rgb(0,148,255)（面积占比≥0.3 实测≈0.36）"
+                "min_ratio": 0.25,
+                "note": "饱和度块右半=活动 stop 纯色相 rgb(0,148,255)（面积占比≥0.25 实测≈0.29）"
               }
             ]
           },
@@ -2680,7 +2977,7 @@
                   "anchor": "cp-popup-cp#6",
                   "frac": [
                     0.5,
-                    0.042553
+                    0.121387
                   ]
                 }
               }
@@ -2721,14 +3018,14 @@
                     "anchor": "cp-popup-cp#7",
                     "frac": [
                       0.034188,
-                      0.042553
+                      0.038217
                     ]
                   },
                   "to": {
                     "anchor": "cp-popup-cp#7",
                     "frac": [
                       0.5,
-                      0.042553
+                      0.038217
                     ]
                   }
                 }
@@ -2770,14 +3067,14 @@
                     "anchor": "cp-popup-cp#8",
                     "frac": [
                       0.5,
-                      0.042553
+                      0.038217
                     ]
                   },
                   "to": {
                     "anchor": "cp-popup-cp#8",
                     "frac": [
                       0.5,
-                      0.574468
+                      0.515924
                     ]
                   }
                 }
@@ -2818,7 +3115,7 @@
                   "anchor": "cp-popup-cp#9",
                   "frac": [
                     0.08547,
-                    0.961783
+                    0.93
                   ]
                 }
               }
@@ -2833,8 +3130,321 @@
               {
                 "kind": "fact",
                 "expr": "fact:cp.popup.h",
-                "expect": 314,
+                "expect": 346,
                 "note": "渐变预设行 +32"
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "CP-g6 渐变预设应用（dark）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#9"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#9",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#9",
+                  "frac": [
+                    0.08547,
+                    0.93
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#9.live_stops_css",
+                "expect": "linear-gradient(90deg, rgb(56, 54, 221) 0%, rgb(34, 73, 254) 100%)",
+                "note": "渐变预设第一条应用到值"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup.h",
+                "expect": 346,
+                "note": "渐变预设行 +32"
+              }
+            ],
+            "theme": "dark"
+          },
+          {
+            "name": "CP-g6 渐变预设应用（compact）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#9"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#9",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#9",
+                  "frac": [
+                    0.08547,
+                    0.93
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#9.live_stops_css",
+                "expect": "linear-gradient(90deg, rgb(56, 54, 221) 0%, rgb(34, 73, 254) 100%)",
+                "note": "渐变预设第一条应用到值"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup.h",
+                "expect": 343,
+                "note": "渐变预设行 +32"
+              }
+            ],
+            "theme": "compact"
+          },
+          {
+            "name": "CP-g6 渐变预设应用（dark-compact）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#9"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#9",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#9",
+                  "frac": [
+                    0.08547,
+                    0.93
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#9.live_stops_css",
+                "expect": "linear-gradient(90deg, rgb(56, 54, 221) 0%, rgb(34, 73, 254) 100%)",
+                "note": "渐变预设第一条应用到值"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup.h",
+                "expect": 343,
+                "note": "渐变预设行 +32"
+              }
+            ],
+            "theme": "dark-compact"
+          },
+          {
+            "name": "CP-g7 切换到单色（面板 -16）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#6",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#6",
+                  "frac": [
+                    0.051282,
+                    0.052023
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cp-popup-cp#6",
+                "h_min": 320,
+                "h_max": 334,
+                "in_view": true,
+                "note": "单色模式面板 330（compact 324）"
+              }
+            ]
+          },
+          {
+            "name": "CP-g8 切回渐变（面板 +16）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#6",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#6",
+                  "frac": [
+                    0.051282,
+                    0.052023
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#6",
+                  "frac": [
+                    0.320513,
+                    0.052023
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "cp-popup-cp#6",
+                "h_min": 338,
+                "h_max": 348,
+                "in_view": true,
+                "note": "渐变模式面板 346（compact 340）"
+              }
+            ]
+          },
+          {
+            "name": "CP-i1 颜色文本输入提交",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#0",
+                  "frac": [
+                    0.42735,
+                    0.926174
+                  ]
+                }
+              },
+              {
+                "typeText": "FF0000"
+              },
+              {
+                "key": "Enter"
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#0.live_rgb",
+                "expect": "rgb(255, 0, 0)",
+                "note": "面板 hex 输入键入 FF0000 + Enter → 值提交"
+              }
+            ]
+          },
+          {
+            "name": "CP-i2 format 选择循环",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#0",
+                  "frac": [
+                    0.059829,
+                    0.926174
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#0",
+                  "frac": [
+                    0.059829,
+                    0.926174
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#0.live_format",
+                "expect": "rgb",
+                "note": "HEX→HSB→RGB 循环"
               }
             ]
           }
@@ -2915,6 +3525,7 @@
     "kitFiles": [
       "ui/kit/color_picker_props.go",
       "ui/kit/color_picker_theme.go",
+      "ui/kit/color_picker_input.go",
       "ui/kit/color_picker_render.go",
       "ui/kit/color_picker_state.go"
     ],

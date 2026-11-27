@@ -11,6 +11,7 @@
 package kit
 
 import (
+	"math"
 	"testing"
 
 	"github.com/energye/gpui/ui/theme"
@@ -74,29 +75,29 @@ func TestColorPickerTriggerAutoWidth(t *testing.T) {
 	}
 }
 
-// 面板高度：默认 266；渐变模式顶部多一行 stop 色条 +16 = 282；
-// 渐变预设行 +32 = 314；disabledAlpha 少一行滑块 = 250。
+// 面板高度：默认 298（含 24+8 输入行）；渐变模式多一行 stop 色条 +16 = 314；
+// 渐变预设行 +32 = 346；disabledAlpha 少一行滑块 = 282。
 func TestColorPickerPanelHeightGradient(t *testing.T) {
 	r := ResolveColorPicker(theme.DefaultTokens(), DefaultColorPickerProps())
-	if h := ColorPickerPanelHeight(r, DefaultColorPickerProps()); h != 266 {
-		t.Fatalf("default panel h = %g want 266", h)
+	if h := ColorPickerPanelHeight(r, DefaultColorPickerProps()); h != 298 {
+		t.Fatalf("default panel h = %g want 298", h)
 	}
 	red, _ := ParseColorModelColor("#ff0000")
 	blue, _ := ParseColorModelColor("#0000ff")
 	g := DefaultColorPickerProps()
 	g.Gradient = true
 	g.GradientStops = []ColorModelStop{{Color: red, Percent: 0}, {Color: blue, Percent: 100}}
-	if h := ColorPickerPanelHeight(r, g); h != 282 {
-		t.Fatalf("gradient panel h = %g want 282", h)
+	if h := ColorPickerPanelHeight(r, g); h != 314 {
+		t.Fatalf("gradient panel h = %g want 314", h)
 	}
 	g.GradientPresets = [][]ColorModelStop{{{Color: red, Percent: 0}, {Color: blue, Percent: 100}}}
-	if h := ColorPickerPanelHeight(r, g); h != 314 {
-		t.Fatalf("gradient+presets panel h = %g want 314", h)
+	if h := ColorPickerPanelHeight(r, g); h != 346 {
+		t.Fatalf("gradient+presets panel h = %g want 346", h)
 	}
 	da := DefaultColorPickerProps()
 	da.DisabledAlpha = true
-	if h := ColorPickerPanelHeight(r, da); h != 250 {
-		t.Fatalf("disabledAlpha panel h = %g want 250", h)
+	if h := ColorPickerPanelHeight(r, da); h != 282 {
+		t.Fatalf("disabledAlpha panel h = %g want 282", h)
 	}
 }
 
@@ -257,5 +258,151 @@ func TestColorPickerGradientOwnership(t *testing.T) {
 	in.updateProps(pc)
 	if in.props.GradientStops[1].Color.R != 255 || in.props.GradientStops[1].Color.BL != 0 {
 		t.Fatalf("controlled adopt failed: %+v", in.props.GradientStops)
+	}
+}
+
+// 官方 mode 数组：Segmented 切换单色/渐变；切到渐变时面板多一行色条（+16）。
+func TestColorPickerModeSwitch(t *testing.T) {
+	p := DefaultColorPickerProps()
+	p.TrackID = "t-cp-mode"
+	p.ModeOptions = []string{ColorPickerModeSingle, ColorPickerModeGradient}
+	p.DefaultValue, _ = ParseColorModelColor("#1677ff")
+	p.DefaultSet = true
+	in := BuildColorPicker(DefaultScopeCtx(), p)
+	if in.gradientMode() {
+		t.Fatal("默认应为单色")
+	}
+	h1 := in.panelHeight()
+	in.open = true
+	in.refresh()
+	var grad, single cpSegment
+	for _, s := range in.segmentRects() {
+		if s.Mode == ColorPickerModeGradient {
+			grad = s
+		}
+		if s.Mode == ColorPickerModeSingle {
+			single = s
+		}
+	}
+	if grad.W <= 0 || single.W <= 0 {
+		t.Fatalf("segments missing: %+v", in.segmentRects())
+	}
+	in.onPanelTapAt(grad.X+2, grad.Y+2)
+	if !in.gradientMode() {
+		t.Fatal("点渐变色未切换到渐变")
+	}
+	if h2 := in.panelHeight(); h2 != h1+16 {
+		t.Fatalf("渐变面板高 %g want %g", h2, h1+16)
+	}
+	in.onPanelTapAt(in.segmentRects()[0].X+2, 10)
+	if in.gradientMode() {
+		t.Fatal("点单色未切回单色")
+	}
+	if in.panelHeight() != h1 {
+		t.Fatalf("单色面板高 %g want %g", in.panelHeight(), h1)
+	}
+}
+
+// 面板颜色输入：hex/rgb/alpha 键入提交（Enter 通道）。
+func TestColorPickerColorInputCommit(t *testing.T) {
+	p := DefaultColorPickerProps()
+	p.TrackID = "t-cp-input"
+	p.DefaultValue, _ = ParseColorModelColor("#1677ff")
+	p.DefaultSet = true
+	var got ColorModelColor
+	var n int
+	p.OnChange = func(c ColorModelColor) { got, n = c, n+1 }
+	in := BuildColorPicker(DefaultScopeCtx(), p)
+	in.open = true
+	in.refresh()
+	hexIn := in.inputs[cpFieldHex]
+	if hexIn == nil {
+		t.Fatal("hex input missing")
+	}
+	hexIn.SetText("00FF00")
+	in.commitInput(cpFieldHex)
+	if in.value.R != 0 || in.value.G != 255 || in.value.BL != 0 {
+		t.Fatalf("hex commit = (%d,%d,%d)", in.value.R, in.value.G, in.value.BL)
+	}
+	if n == 0 {
+		t.Fatal("hex commit did not fire OnChange")
+	}
+	// rgb 格式：改 R=255 提交
+	in.formatState = ColorPickerRgb
+	in.refresh()
+	if in.inputs[cpFieldR] == nil {
+		t.Fatal("rgb inputs missing after format switch")
+	}
+	in.inputs[cpFieldR].SetText("255")
+	in.commitInput(cpFieldR)
+	// 当前色为 rgb(0,255,0)，只改 R → (255,255,0)
+	if got.R != 255 || got.G != 255 || got.BL != 0 {
+		t.Fatalf("rgb commit = (%d,%d,%d)", got.R, got.G, got.BL)
+	}
+	// alpha=50%
+	in.formatState = ""
+	in.refresh()
+	if in.inputs[cpFieldAlpha] == nil {
+		t.Fatal("alpha input missing")
+	}
+	in.inputs[cpFieldAlpha].SetText("50")
+	in.commitInput(cpFieldAlpha)
+	if math.Abs(in.value.A-0.5) > 0.011 {
+		t.Fatalf("alpha commit = %g want 0.5", in.value.A)
+	}
+}
+
+// format 选择：点击循环 HEX→HSB→RGB，回调 OnFormatChange。
+func TestColorPickerFormatCycle(t *testing.T) {
+	p := DefaultColorPickerProps()
+	p.TrackID = "t-cp-format"
+	var got []ColorPickerFormat
+	p.OnFormatChange = func(f ColorPickerFormat) { got = append(got, f) }
+	in := BuildColorPicker(DefaultScopeCtx(), p)
+	in.open = true
+	in.refresh()
+	if in.effectiveFormat() != ColorPickerHex {
+		t.Fatalf("default format = %v", in.effectiveFormat())
+	}
+	fx, fy, _, _ := in.formatRect()
+	in.onPanelTapAt(fx+2, fy+2)
+	if in.effectiveFormat() != ColorPickerHsb {
+		t.Fatalf("after click = %v want hsb", in.effectiveFormat())
+	}
+	in.onPanelTapAt(fx+2, fy+2)
+	if in.effectiveFormat() != ColorPickerRgb {
+		t.Fatalf("after 2nd click = %v want rgb", in.effectiveFormat())
+	}
+	if len(got) != 2 || got[0] != ColorPickerHsb || got[1] != ColorPickerRgb {
+		t.Fatalf("OnFormatChange = %v", got)
+	}
+}
+
+// 渐变模式下的颜色输入：首次提交把单色值转成 stops（两段）。
+func TestColorPickerGradientModeInput(t *testing.T) {
+	p := DefaultColorPickerProps()
+	p.TrackID = "t-cp-grad-input"
+	p.ModeOptions = []string{ColorPickerModeSingle, ColorPickerModeGradient}
+	p.DefaultValue, _ = ParseColorModelColor("#1677ff")
+	p.DefaultSet = true
+	var stops []ColorModelStop
+	p.OnChangeGradient = func(s []ColorModelStop) { stops = s }
+	in := BuildColorPicker(DefaultScopeCtx(), p)
+	in.open = true
+	in.refresh()
+	in.setMode(ColorPickerModeGradient)
+	if !in.gradientMode() {
+		t.Fatal("mode switch failed")
+	}
+	in.inputs[cpFieldHex].SetText("000000")
+	in.commitInput(cpFieldHex)
+	if !in.props.Gradient || len(in.props.GradientStops) != 2 {
+		t.Fatalf("gradient stops = %+v", in.props.GradientStops)
+	}
+	if len(stops) != 2 {
+		t.Fatalf("OnChangeGradient = %+v", stops)
+	}
+	if in.props.GradientStops[0].Color.R != 0 || in.props.GradientStops[0].Color.G != 0 || in.props.GradientStops[0].Color.BL != 0 {
+		t.Fatalf("active stop color = %+v", in.props.GradientStops[0].Color)
 	}
 }

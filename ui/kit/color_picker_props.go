@@ -21,22 +21,33 @@ const (
 	ColorPickerHsb ColorPickerFormat = "hsb"
 )
 
+// ColorPickerMode selects the panel editing mode (official mode: single /
+// gradient)。Mode 单值=只允许该模式；ModeOptions 多值=显示面板 Segmented。
+const (
+	ColorPickerModeSingle   = "single"
+	ColorPickerModeGradient = "gradient"
+)
+
 // ColorPickerProps configures one ColorPicker.
 type ColorPickerProps struct {
-	Value         ColorModelColor
-	ValueSet      bool
-	DefaultValue  ColorModelColor
-	DefaultSet    bool
-	Disabled      bool
-	DisabledAlpha bool
-	AllowClear    bool
-	ShowText      bool
-	Format        ColorPickerFormat
-	Size          InputSize
-	Variant       InputVariant
-	VariantSet    bool
-	Status        InputStatus
-	Presets       []ColorModelColor
+	Value          ColorModelColor
+	ValueSet       bool
+	DefaultValue   ColorModelColor
+	DefaultSet     bool
+	Disabled       bool
+	DisabledAlpha  bool
+	DisabledFormat bool
+	AllowClear     bool
+	ShowText       bool
+	Format         ColorPickerFormat
+	Size           InputSize
+	Variant        InputVariant
+	VariantSet     bool
+	Status         InputStatus
+	Presets        []ColorModelColor
+	// Mode/ModeOptions：官方 mode；ModeOptions 多值显示 Segmented（单色/渐变）。
+	Mode        string
+	ModeOptions []string
 	// Gradient/Stops：线性渐变值（line-gradient 基本形态，两段；90deg）。
 	Gradient         bool
 	GradientStops    []ColorModelStop
@@ -52,6 +63,7 @@ type ColorPickerProps struct {
 	OnChange         func(ColorModelColor)
 	OnOpenChange     func(bool)
 	OnClear          func()
+	OnFormatChange   func(ColorPickerFormat)
 	TrackID          string
 }
 
@@ -77,18 +89,38 @@ func ColorPickerFormatString(c ColorModelColor, f ColorPickerFormat) string {
 
 // ColorPickerLocaleText carries component copy (官方 locale).
 type ColorPickerLocaleText struct {
-	Locale  string
-	Presets string
-	Clear   string
+	Locale        string
+	Presets       string
+	Clear         string
+	SingleColor   string
+	GradientColor string
 }
 
 // ResolveColorPickerLocale returns en defaults with zh-CN overrides.
 func ResolveColorPickerLocale(locale string) ColorPickerLocaleText {
-	l := ColorPickerLocaleText{Locale: "en_US", Presets: "Presets", Clear: "Clear"}
+	l := ColorPickerLocaleText{
+		Locale: "en_US", Presets: "Presets", Clear: "Clear",
+		SingleColor: "Single", GradientColor: "Gradient",
+	}
 	if len(locale) >= 2 && (locale[0] == 'z' || locale[0] == 'Z') {
 		l.Locale = "zh_CN"
 		l.Presets = "预设"
 		l.Clear = "清除"
+		l.SingleColor = "单色"
+		l.GradientColor = "渐变色"
 	}
 	return l
+}
+
+// ColorPickerNextFormat cycles HEX→HSB→RGB (官方 format 下拉的选项集合；
+// 面板以点击循环替代下拉，见 DIFF-008).
+func ColorPickerNextFormat(f ColorPickerFormat) ColorPickerFormat {
+	switch f {
+	case ColorPickerHsb:
+		return ColorPickerRgb
+	case ColorPickerRgb:
+		return ColorPickerHex
+	default:
+		return ColorPickerHsb
+	}
 }

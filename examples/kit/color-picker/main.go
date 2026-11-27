@@ -51,6 +51,9 @@ var (
 	cpLive0 bool
 	// 渐变编辑 live 面：OnChangeGradient / OnOpenChange 回写（audit facts 读）。
 	cpLive6Open     bool
+	cpLive0Hex      string
+	cpLive0RGB      string
+	cpLive0Format   string
 	cpLive6Stops    = gradStopsAB()
 	cpLive7Stops    = gradStopsAB()
 	cpLive8Stops    = gradStopsABC()
@@ -88,6 +91,11 @@ func cpFixtures() []cpFixture {
 	f0.DefaultValue = kit.NewColorModelColorRGB(22, 119, 255)
 	f0.DefaultSet = true
 	f0.OnOpenChange = func(o bool) { cpLive0 = o }
+	f0.OnChange = func(c kit.ColorModelColor) {
+		cpLive0Hex = kit.ColorPickerFormatString(c, kit.ColorPickerHex)
+		cpLive0RGB = c.ToRgbString()
+	}
+	f0.OnFormatChange = func(f kit.ColorPickerFormat) { cpLive0Format = string(f) }
 
 	f1 := def
 	f1.TrackID = "cp#1"
@@ -120,6 +128,7 @@ func cpFixtures() []cpFixture {
 	f6.GradientStops = gradStopsAB()
 	f6.ShowText = true
 	f6.AllowClear = true
+	f6.ModeOptions = []string{kit.ColorPickerModeSingle, kit.ColorPickerModeGradient}
 	f6.OnOpenChange = func(o bool) { cpLive6Open = o }
 	f6.OnChangeGradient = func(s []kit.ColorModelStop) {
 		cpLive6Stops = append([]kit.ColorModelStop(nil), s...)
@@ -206,11 +215,19 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 			out[id+"is_open"] = inst.IsOpen()
 			_, has := inst.Value()
 			out[id+"has_value"] = has
+			out[id+"panel_h"] = inst.PanelHeight()
 		}
 	}
 	out["cp#0.is_open"] = cpLive0
 	out["cp#6.is_open"] = cpLive6Open
 	out["cp#10.live_cleared"] = cpLive10Cleared
+	out["cp#0.live_hex"] = cpLive0Hex
+	out["cp#0.live_rgb"] = cpLive0RGB
+	fmtv := cpLive0Format
+	if fmtv == "" {
+		fmtv = "hex"
+	}
+	out["cp#0.live_format"] = fmtv
 	for i, stops := range [][]kit.ColorModelStop{cpLive6Stops, cpLive7Stops, cpLive8Stops, cpLive9Stops} {
 		id := fmt.Sprintf("cp#%d.", i+6)
 		out[id+"live_stop_count"] = float64(len(stops))
@@ -256,8 +273,9 @@ func cpPageMeta() doc.Meta {
 		What: []string{
 			"颜色选择器（对齐 antd ColorPicker 6.5.1：饱和度-亮度方块 + 色相/透明度滑块 + 预设色块）",
 			"几何官方 mergeToken verbatim：colorPickerWidth=234、handlerSize=16、presetColorSize=24、sliderHeight=8、previewSize=28",
-			"实例模式：触发框色块 + 颜色面板（饱和度方块点击取色）；渐变模式顶部为 stop 编辑条（点条插入 stop、拖手柄改位、拖出删除，官方 REMOVE_DIST=130）",
-			"未实现：取色器（浏览器 EyeDropper）/Color 方法表/web 专属",
+			"实例模式：触发框色块 + 颜色面板（饱和度方块 + 色相/透明度滑块 + 颜色文本输入 + 预设）；渐变模式顶部为 stop 编辑条（点条插入/拖手柄改位/拖出删除，官方 REMOVE_DIST=130）",
+			"面板操作栏：mode 数组时 Segmented 切换单色/渐变色 + 清除；输入区 HEX/RGB/HSB（点击格式循环）+ alpha，键入 Enter 提交",
+			"未实现：取色器（浏览器 EyeDropper）/Color 方法表/web 专属/RTL/onChangeComplete",
 		},
 		Demos: []doc.Demo{
 			{Title: cpBasic, Note: "官方 base：默认颜色。", Build: func(ctx kit.BuildContext) kit.Widget { return cpRow(cpBasic) }},

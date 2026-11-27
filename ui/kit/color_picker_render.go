@@ -16,6 +16,7 @@ package kit
 import (
 	"fmt"
 	"math"
+	"strings"
 
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
@@ -39,17 +40,25 @@ type ColorPickerInstance struct {
 	panel      *rendering.RenderBox
 	canvas     *rendering.AbsoluteBox
 	outer      rendering.RenderObject
+	// modeOverride: 面板 Segmented 的用户选择（""=按值推导单色/渐变）。
+	modeOverride string
+	// formatState: 面板 format 选择（""=props.Format/默认 hex）。
+	formatState ColorPickerFormat
+	// 面板输入区：canvas 上叠放的键入编辑器（官方 ColorInput）。
+	panelCanvas *rendering.AbsoluteBox
+	inputs      map[string]*typedInput
+	inputFields []cpInputField
+	committing  bool // 输入提交/失焦提交重入保护
 	// 渐变 stop 编辑（官方 GradientColorBar 指针语义）：按下落点由
 	// OnDragDelta 的相对位移反推，拖出 130px 删除（rc-slider REMOVE_DIST）。
-	gradDrag    bool
-	gradIdx     int
-	gradDownX   float64
-	gradDownY   float64
-	gradDx      float64
-	gradDy      float64
-	gradDelete  bool
-	valueOwned  bool // 用户编辑过值（渐变 stops / 单选预设）：宿主重建时保留（非受控）
-	gradSkipTap bool
+	gradDrag   bool
+	gradIdx    int
+	gradDownX  float64
+	gradDownY  float64
+	gradDx     float64
+	gradDy     float64
+	gradDelete bool
+	valueOwned bool // 用户编辑过值（渐变 stops / 单选预设）：宿主重建时保留（非受控）
 	// onChanged rebuilds the owning widget state after open toggle so the
 	// declarative host re-renders the new panel size.
 	onChanged func()
@@ -83,6 +92,9 @@ func BuildColorPicker(ctx ScopeCtx, p ColorPickerProps) *ColorPickerInstance {
 // Value reports the selected color + whether set.
 func (in *ColorPickerInstance) Value() (ColorModelColor, bool) { return in.value, in.hasVal }
 
+// PanelHeight reports the current panel height (mode/format aware).
+func (in *ColorPickerInstance) PanelHeight() float64 { return in.panelHeight() }
+
 // isGradient reports whether the trigger shows a gradient value.
 func (in *ColorPickerInstance) isGradient() bool {
 	return in.props.Gradient && len(in.props.GradientStops) >= 2
@@ -96,18 +108,9 @@ func (in *ColorPickerInstance) GradientText() string {
 	return GradientColorModelCSS(in.props.GradientStops)
 }
 
-// panelSatTop reports the saturation block top: gradient 模式下色条占顶部一行
-// （sliderHeight 轨道 + marginXS）。
-func (in *ColorPickerInstance) panelSatTop() float64 {
-	if in.isGradient() {
-		return 8 + in.r.SliderHeight + 8
-	}
-	return 8
-}
-
 // gradTrack returns the gradient stop bar rect inside the panel.
 func (in *ColorPickerInstance) gradTrack() (x, y, w, h float64) {
-	return 8, 8, in.r.PanelWidth - 16, in.r.SliderHeight
+	return 8, 8 + in.opRowH(), in.r.PanelWidth - 16, in.r.SliderHeight
 }
 
 // stopX maps a stop percent onto the gradient bar.
@@ -123,7 +126,7 @@ func (in *ColorPickerInstance) currentStops() []ColorModelStop {
 
 // gradHandleAt returns the stop handle under the panel-local point (-1 = none).
 func (in *ColorPickerInstance) gradHandleAt(x, y float64) int {
-	if !in.isGradient() {
+	if !in.gradientMode() {
 		return -1
 	}
 	_, ty, _, th := in.gradTrack()
@@ -133,7 +136,7 @@ func (in *ColorPickerInstance) gradHandleAt(x, y float64) int {
 		return -1
 	}
 	best, bestD := -1, grab
-	for i, s := range in.currentStops() {
+	for i, s := range in.displayStops() {
 		if d := math.Abs(x - in.stopX(s.Percent)); d <= bestD {
 			best, bestD = i, d
 		}
@@ -216,7 +219,7 @@ func (in *ColorPickerInstance) gradEmit(stops []ColorModelStop) {
 // (官方 GradientColorBar 点击轨道新增节点).
 func (in *ColorPickerInstance) addStopAt(pct float64) {
 	pct = clamp01(pct/100) * 100
-	stops := in.currentStops()
+	stops := in.displayStops()
 	col := gradientColorAt(stops, pct/100)
 	next := append(append([]ColorModelStop(nil), stops...), ColorModelStop{Color: col, Percent: pct})
 	next = NormalizeColorModelStops(next)
@@ -227,7 +230,7 @@ func (in *ColorPickerInstance) addStopAt(pct float64) {
 // moveStopTo drags stop idx to pct keeping sorted order and active index
 // (拖动中只改状态 + 重绘，提交在 gradDragEnd).
 func (in *ColorPickerInstance) moveStopTo(idx int, pct float64) {
-	stops := in.currentStops()
+	stops := in.displayStops()
 	if idx < 0 || idx >= len(stops) {
 		return
 	}
@@ -250,7 +253,7 @@ func (in *ColorPickerInstance) moveStopTo(idx int, pct float64) {
 
 // deleteStop removes stop idx (官方 minCount=2：最少保留两段).
 func (in *ColorPickerInstance) deleteStop(idx int) {
-	stops := in.currentStops()
+	stops := in.displayStops()
 	if len(stops) <= 2 || idx < 0 || idx >= len(stops) {
 		return
 	}
@@ -264,7 +267,7 @@ func (in *ColorPickerInstance) deleteStop(idx int) {
 
 // setActiveStopColor writes the active stop (saturation block / sliders edit it).
 func (in *ColorPickerInstance) setActiveStopColor(c ColorModelColor) {
-	stops := in.currentStops()
+	stops := in.displayStops()
 	if in.activeStop < 0 || in.activeStop >= len(stops) {
 		in.activeStop = 0
 	}
@@ -329,14 +332,20 @@ func (in *ColorPickerInstance) refresh() {
 	in.trigger = prim.NewCustomPaint(w, h, in.paintTrigger, true, nil)
 	in.trigger.SetDebugName("colorpicker-trigger-" + in.props.TrackID)
 
-	panelH := ColorPickerPanelHeight(in.r, in.props)
+	panelH := in.panelHeight()
 	in.canvas = rendering.NewAbsoluteBox(w, h)
 	in.canvas.Place(in.trigger, 0, 0)
 	if in.open {
 		in.panel = prim.NewCustomPaint(in.r.PanelWidth, panelH, in.paintPanel, true, nil)
 		in.panel.SetDebugName("colorpicker-panel-" + in.props.TrackID)
+		// 面板画布：底色/图形由 panel paint 负责，颜色文本编辑器叠在上层。
+		in.panelCanvas = rendering.NewAbsoluteBox(in.r.PanelWidth, panelH)
+		in.panelCanvas.Place(in.panel, 0, 0)
+		in.syncPanelInputs()
 	} else {
 		in.panel = nil
+		in.panelCanvas = nil
+		in.inputFields = nil
 	}
 	// 面板由窗口 PopupHost 出流渲染（不再放进本组件 canvas）。
 
@@ -408,15 +417,49 @@ func (in *ColorPickerInstance) clearValue() {
 // add), saturation-brightness block, and preset rows (panel renders in the
 // window PopupHost; receives local panel coords).
 func (in *ColorPickerInstance) onPanelTapAt(x, y float64) {
+	// 操作栏（官方 operation）：mode Segmented + 清除。
+	if in.showOperation() && y >= 8 && y <= 8+in.r.OpRowH {
+		for _, seg := range in.segmentRects() {
+			if x >= seg.X && x <= seg.X+seg.W {
+				in.setMode(seg.Mode)
+				return
+			}
+		}
+		if in.props.AllowClear && in.hasVal && !in.props.Disabled {
+			cx, cy, cw, ch := in.opClearRect()
+			if x >= cx && x <= cx+cw && y >= cy && y <= cy+ch {
+				in.clearValue()
+			}
+		}
+		return
+	}
+	// 颜色输入行：format 循环 / 字段聚焦 / 数字步进器。
+	iy := in.panelInputTop()
+	if y >= iy && y <= iy+in.r.InputRowH {
+		if !in.props.DisabledFormat {
+			fx, fy, fw, fh := in.formatRect()
+			if x >= fx && x <= fx+fw && y >= fy && y <= fy+fh {
+				in.cycleFormat()
+				return
+			}
+		}
+		if f, ok := in.inputFieldAt(x, y); ok {
+			if f.Kind != cpFieldHex && f.Kind != cpFieldAlpha && x >= f.X+f.W-in.r.StepperW {
+				if y < f.Y+f.H/2 {
+					in.stepField(f.Kind, 1)
+				} else {
+					in.stepField(f.Kind, -1)
+				}
+				return
+			}
+			in.focusInput(f.Kind)
+		}
+		return
+	}
 	satTop := in.panelSatTop()
 	blockW := in.r.PanelWidth - 16
-	rows := 2.0
-	if in.props.DisabledAlpha {
-		rows = 1
-	}
-	baseBottom := satTop + blockW + rows*(in.r.SliderHeight+8) + 8
-	// 渐变 stop 色条（顶部一行）：点手柄=选中，点轨道=插入新 stop。
-	if in.isGradient() && y >= 0 && y <= satTop {
+	// 渐变 stop 色条：点手柄=选中，点轨道=插入新 stop。
+	if in.gradientMode() && y >= 8+in.opRowH() && y <= satTop {
 		if idx := in.gradHandleAt(x, y); idx >= 0 {
 			in.activeStop = idx
 			in.repaint()
@@ -428,12 +471,13 @@ func (in *ColorPickerInstance) onPanelTapAt(x, y float64) {
 		}
 		return
 	}
-	// 预设行点击（单色 / 渐变）。
-	if y >= baseBottom {
+	// 预设行点击（单色 / 渐变），位于输入行下方。
+	presetsTop := in.panelPresetsTop()
+	if y >= presetsTop {
 		if x < 8 {
 			return
 		}
-		row := baseBottom + 8
+		row := presetsTop
 		if len(in.props.Presets) > 0 {
 			if y < row+in.r.PresetColorSize {
 				idx := int((x - 8) / (in.r.PresetColorSize + 4))
@@ -462,19 +506,8 @@ func (in *ColorPickerInstance) onPanelTapAt(x, y float64) {
 	}
 	s := (x - 8) / blockW
 	b := 1 - py/blockW
-	hue, _, _, a := in.value.ToHSB()
-	in.value = NewColorModelColor(hue, clamp01(s), clamp01(b), a)
-	in.hasVal = true
-	if in.isGradient() {
-		in.setActiveStopColor(in.value)
-		return
-	}
-	in.valueOwned = true
-	if in.props.OnChange != nil {
-		in.props.OnChange(in.value)
-	}
-	in.refresh()
-	in.notifyChanged()
+	hue, _, _, a := in.activeColor().ToHSB()
+	in.applyEditedColor(NewColorModelColor(hue, clamp01(s), clamp01(b), a))
 }
 
 // gradDelta records the press-relative offset (OnDragDelta) so the next
@@ -486,7 +519,7 @@ func (in *ColorPickerInstance) gradDelta(dx, dy float64) {
 // gradDragMove drags the pressed stop handle; vertical distance past the
 // official REMOVE_DIST (130) marks it for deletion on release.
 func (in *ColorPickerInstance) gradDragMove(x, y float64) {
-	if !in.isGradient() {
+	if !in.gradientMode() {
 		return
 	}
 	if !in.gradDrag {
@@ -501,7 +534,7 @@ func (in *ColorPickerInstance) gradDragMove(x, y float64) {
 		in.gradDownY = downY
 		in.gradDelete = false
 	}
-	in.gradDelete = math.Abs(y-in.gradDownY) > 130 && len(in.currentStops()) > 2
+	in.gradDelete = math.Abs(y-in.gradDownY) > 130 && len(in.displayStops()) > 2
 	gx, _, gw, _ := in.gradTrack()
 	in.moveStopTo(in.gradIdx, (x-gx)/gw*100)
 }
@@ -562,7 +595,8 @@ func (in *ColorPickerInstance) paintTrigger(pc *rendering.PaintContext, size ren
 	}
 }
 
-// paintPanel draws saturation block + hue/alpha sliders + presets.
+// paintPanel draws operation bar + gradient stop bar + saturation block +
+// sliders + color input chrome + presets.
 func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
@@ -571,11 +605,45 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 	rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.Radius, r.PanelBg.R, r.PanelBg.G, r.PanelBg.B, r.PanelBg.A)
 
 	blockW := size.Width - 16
-	satTop := in.panelSatTop()
-	// 渐变 stop 色条（顶部行，官方 GradientColorBar）：分段插值 + 手柄。
-	if in.isGradient() {
+	// 操作栏：Segmented（单色/渐变）+ 清除。
+	if in.showOperation() {
+		segs := in.segmentRects()
+		if len(segs) > 0 {
+			trackW := segs[len(segs)-1].X + segs[len(segs)-1].W - 8
+			rendering.FillRoundRect(pc, 8, 8, trackW, r.OpRowH, 4,
+				r.FillTertiary.R, r.FillTertiary.G, r.FillTertiary.B, r.FillTertiary.A)
+			active := ColorPickerModeGradient
+			if !in.gradientMode() {
+				active = ColorPickerModeSingle
+			}
+			for _, seg := range segs {
+				if seg.Mode == active {
+					rendering.FillRoundRect(pc, seg.X, seg.Y, seg.W, seg.H, 4,
+						r.Bg.R, r.Bg.G, r.Bg.B, 1)
+				}
+			}
+			for _, seg := range segs {
+				col := r.TextColor
+				if seg.Mode != active {
+					col = r.PlaceholderColor
+				}
+				lw := measureLabel(in.ctx, seg.Label, r.InputFont, r.TextColor)
+				in.paintText(pc, seg.Label, seg.X+(seg.W-lw)/2, seg.Y+seg.H/2, r.InputFont, col)
+			}
+		}
+		if in.props.AllowClear {
+			cx, cy, cw, ch := in.opClearRect()
+			col := r.PlaceholderColor
+			if in.hasVal && !in.props.Disabled {
+				col = r.TextColor
+			}
+			drawCpX(pc, cx+cw/2, cy+ch/2, cw/2-1, col)
+		}
+	}
+	// 渐变 stop 色条：分段插值 + 手柄。
+	if in.gradientMode() {
 		gx, gy, gw, gh := in.gradTrack()
-		stops := in.currentStops()
+		stops := in.displayStops()
 		steps := 64
 		for i := 0; i < steps; i++ {
 			t := float64(i) / float64(steps-1)
@@ -595,18 +663,19 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 			}
 		}
 	}
+	satTop := in.panelSatTop()
+	cur := in.activeColor()
 	// 饱和度-亮度方块（简化：从左白到右纯色相，纵向亮度渐变近似用底色块）。
-	hue, _, _, a := in.value.ToHSB()
+	hue, _, _, a := cur.ToHSB()
 	hr, hg, hb := ColorModelHSBToRGB(hue, 1, 1)
 	rendering.FillRoundRect(pc, 8, satTop, blockW, blockW, 0, float64(hr)/255, float64(hg)/255, float64(hb)/255, 1)
 	// 白色→透明覆盖（饱和度方向）。
 	rendering.FillRect(pc, 8, satTop, blockW/2, blockW, 1, 1, 1, 0.5)
 	// 选中点（handler）。
-	_, s, b, _ := in.value.ToHSB()
+	_, s, b, _ := cur.ToHSB()
 	hx := 8 + s*blockW
 	hy := satTop + (1-b)*blockW
 	rendering.StrokeCircle(pc, hx, hy, r.HandlerSizeSM/2, 2, 1, 1, 1, 1)
-
 	// 色相条（下方）。
 	hy0 := satTop + blockW + 8
 	steps := 24
@@ -616,17 +685,37 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 		rendering.FillRect(pc, 8+float64(i)*blockW/float64(steps), hy0, blockW/float64(steps)+1, r.SliderHeight, float64(cr)/255, float64(cg)/255, float64(cb)/255, 1)
 	}
 	// 透明度条（再下方，disabledAlpha 时跳过）。
-	rows := 1.0
 	if !in.props.DisabledAlpha {
-		rows = 2
 		ay0 := hy0 + r.SliderHeight + 8
 		cr, cg, cb := ColorModelHSBToRGB(hue, 1, 1)
 		rendering.FillRect(pc, 8, ay0, blockW, r.SliderHeight, float64(cr)/255, float64(cg)/255, float64(cb)/255, a)
 	}
-	baseBottom := satTop + blockW + rows*(r.SliderHeight+8) + 8
+	// 颜色输入区（官方 ColorInput）：format 选择 + hex/rgb/hsb 输入 + alpha。
+	if !in.props.DisabledFormat {
+		fx, fy, fw, fh := in.formatRect()
+		label := strings.ToUpper(string(in.effectiveFormat()))
+		in.paintText(pc, label, fx+3, fy+fh/2, r.InputFont, r.TextColor)
+		drawCpCaret(pc, fx+fw-7, fy+fh/2, r.PlaceholderColor)
+	}
+	for _, f := range in.inputFields {
+		rendering.FillRoundRect(pc, f.X, f.Y, f.W, f.H, 4, r.Bg.R, r.Bg.G, r.Bg.B, 1)
+		rendering.StrokeRectBorder(pc, f.X, f.Y, f.W, f.H, 4, 1,
+			r.InputBorder.R, r.InputBorder.G, r.InputBorder.B, r.InputBorder.A)
+		switch f.Kind {
+		case cpFieldHex:
+			in.paintText(pc, "#", f.X+5, f.Y+f.H/2, r.InputFont, r.PlaceholderColor)
+		case cpFieldAlpha:
+			in.paintText(pc, "%", f.X+f.W-12, f.Y+f.H/2, r.InputFont, r.PlaceholderColor)
+		default:
+			// 数字步进器：上下三角。
+			sx := f.X + f.W - r.StepperW
+			drawCpStepper(pc, sx, f.Y, r.StepperW, f.H, r.PlaceholderColor)
+		}
+	}
 	// 渐变预设（单色预设行下方）。
+	presetsTop := in.panelPresetsTop()
 	if len(in.props.GradientPresets) > 0 {
-		gy := baseBottom + 8
+		gy := presetsTop
 		if len(in.props.Presets) > 0 {
 			gy += r.PresetColorSize + 8
 		}
@@ -646,7 +735,7 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 	}
 	// 预设色块（底部）。
 	if len(in.props.Presets) > 0 {
-		py0 := baseBottom + 8
+		py0 := presetsTop
 		for i, c := range in.props.Presets {
 			pr, pg, pb, pa := c.ToRGB()
 			px := 8 + float64(i)*(r.PresetColorSize+4)
@@ -655,6 +744,38 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 			}
 			rendering.FillRoundRect(pc, px, py0, r.PresetColorSize, r.PresetColorSize, r.RadiusSM, float64(pr)/255, float64(pg)/255, float64(pb)/255, pa)
 		}
+	}
+}
+
+// drawCpX draws a small X icon (operation clear).
+func drawCpX(pc *rendering.PaintContext, cx, cy, r float64, col theme.Color) {
+	steps := 5
+	for i := 0; i < steps; i++ {
+		t := float64(i) / float64(steps-1)
+		px := cx - r + t*2*r
+		y1 := cy - r + t*2*r
+		y2 := cy + r - t*2*r
+		rendering.FillRect(pc, px-1, y1-1, 2, 2, col.R, col.G, col.B, col.A)
+		rendering.FillRect(pc, px-1, y2-1, 2, 2, col.R, col.G, col.B, col.A)
+	}
+}
+
+// drawCpCaret draws the format selector caret.
+func drawCpCaret(pc *rendering.PaintContext, x, cy float64, col theme.Color) {
+	rendering.FillRect(pc, x, cy-2, 6, 2, col.R, col.G, col.B, col.A)
+	rendering.FillRect(pc, x+1, cy, 4, 2, col.R, col.G, col.B, col.A)
+}
+
+// drawCpStepper draws up/down triangles inside a numeric input stepper zone.
+func drawCpStepper(pc *rendering.PaintContext, x, y, w, h float64, col theme.Color) {
+	cx := x + w/2
+	up := y + h/2 - 7
+	for i := 0; i < 4; i++ {
+		rendering.FillRect(pc, cx-float64(i)-1, up+float64(i), 2*float64(i)+2, 1, col.R, col.G, col.B, col.A)
+	}
+	dn := y + h/2 + 4
+	for i := 0; i < 4; i++ {
+		rendering.FillRect(pc, cx-float64(3-i)-1, dn+float64(i), 2*float64(3-i)+2, 1, col.R, col.G, col.B, col.A)
 	}
 }
 
@@ -725,7 +846,7 @@ func (in *ColorPickerInstance) syncPopup() {
 	}
 	if in.open && in.panel != nil {
 		in.popups.Set(in.popupID, PopupEntry{
-			Anchor: in.triggerAbs, Width: in.r.PanelWidth, Height: ColorPickerPanelHeight(in.r, in.props),
+			Anchor: in.triggerAbs, Width: in.r.PanelWidth, Height: in.panelHeight(),
 			Placement: overlay.Bottom, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})
@@ -735,7 +856,11 @@ func (in *ColorPickerInstance) syncPopup() {
 }
 
 func (in *ColorPickerInstance) popupContent() Widget {
-	return GestureBox(renderObjectWidget{ro: in.panel},
+	var ro rendering.RenderObject = in.panelCanvas
+	if ro == nil {
+		ro = in.panel
+	}
+	return GestureBox(renderObjectWidget{ro: ro},
 		GestureProps{
 			Label:       in.popupID,
 			OnTapAt:     in.onPanelTapAt,
