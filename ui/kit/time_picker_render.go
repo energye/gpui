@@ -282,7 +282,7 @@ func (in *TimePickerInstance) onPanelWheel(ev input.PointerEvent) bool {
 	}
 	col := int(lx / in.r.TimeColumnWidth)
 	if col < 0 || col >= in.columnCount() {
-		return false
+		col = 0
 	}
 	in.scroll[col] = in.clampScroll(col, in.scroll[col]+ev.ScrollY)
 	in.repaint()
