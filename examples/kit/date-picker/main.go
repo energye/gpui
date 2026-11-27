@@ -43,6 +43,7 @@ const (
 	dpDisDate = "不可选择日期"
 	dpSize    = "三种大小"
 	dpWeek    = "周选择"
+	dpRange   = "区间选择"
 )
 
 var (
@@ -55,6 +56,10 @@ var (
 	dpLive7Month int
 	dpLive10     kit.DateEngineDate
 	dpLive11     kit.DateEngineDate
+	rpLiveStart  kit.DateEngineDate
+	rpLiveEnd    kit.DateEngineDate
+	rpCleared    bool
+	rpOpen       bool
 )
 
 type dpFixture struct {
@@ -206,6 +211,19 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out["dp.live10_month"] = dpLive10.Month
 	out["dp.live11_day"] = dpLive11.Day
 	out["dp.live11_hour"] = dpLive11.Hour
+	if in := kit.BuildDatePickerRange(kit.DefaultScopeCtx().WithTheme(tokens), rpProps()); in != nil {
+		l, r := in.ViewMonths()
+		v := in.Value()
+		out["rp.view_l"] = l
+		out["rp.view_r"] = r
+		out["rp.start_day"] = v[0].Day
+		out["rp.end_day"] = v[1].Day
+	}
+	out["rp.live_start_day"] = rpLiveStart.Day
+	out["rp.live_end_day"] = rpLiveEnd.Day
+	out["rp.live_end_month"] = rpLiveEnd.Month
+	out["rp.live_cleared"] = rpCleared
+	out["rp.live_open"] = rpOpen
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["dp.popup_count"] = float64(reg.Len())
@@ -215,6 +233,21 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		}
 	}
 	return out
+}
+
+func rpProps() kit.DatePickerRangeProps {
+	p := kit.DefaultDatePickerRangeProps()
+	p.TrackID = "rp#0"
+	p.DefaultSet = true
+	p.DefaultValue = [2]kit.DateEngineDate{
+		kit.DateEngineDateOf(2026, 9, 10),
+		kit.DateEngineDateOf(2026, 9, 20),
+	}
+	p.AllowClear = true
+	p.OnChangeRange = func(a, b kit.DateEngineDate) { rpLiveStart, rpLiveEnd = a, b }
+	p.OnClear = func() { rpCleared = true }
+	p.OnOpenChange = func(o bool) { rpOpen = o }
+	return p
 }
 
 type headlessController struct{ tokens theme.Tokens }
@@ -252,6 +285,7 @@ func dpPageMeta() doc.Meta {
 			"未实现：RangePicker(DIFF-001)/week 面板·mode·presets·multiple(DIFF-002)/时间选择(DIFF-003)/动效",
 		},
 		Demos: []doc.Demo{
+			{Title: dpRange, Note: "官方 range：双面板区间选择。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRangeCard() }},
 			{Title: dpWeek, Note: "官方 week：点任一日提交该周周首。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRow(dpWeek) }},
 			{Title: dpBasic, Note: "官方 basic：默认日期选择。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRow(dpBasic) }},
 			{Title: dpFormat, Note: "官方 format：YYYY/MM/DD。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRow(dpFormat) }},
@@ -272,6 +306,10 @@ func dpRow(demo string) kit.Widget {
 		items = append(items, kit.TrackedRect(f.ID, kit.DatePicker(f.Props)))
 	}
 	return kit.RowSpacing(16, items...)
+}
+
+func dpRangeCard() kit.Widget {
+	return kit.TrackedRect("rp#0", kit.DatePickerRange(rpProps()))
 }
 
 func dpCol(demo string) kit.Widget {

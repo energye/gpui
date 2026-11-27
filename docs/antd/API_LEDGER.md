@@ -1223,3 +1223,12 @@
 | kit | `ui/kit/date_picker_props` | +`ShowTime bool`/`TimeFormat`/`DisabledTime func(now)`/`OnOk func(value)` | 官方 showTime 面 |
 | kit | `ui/kit/date_picker_render` | showTime 联合面板：`paintTimeColumns`（列/页脚此刻·确定）/`pickTime`/`centerTimeScroll`/`setNowTime`/`commitCurrent`；`PanelSize()`；格式 `YYYY-MM-DD HH:mm:ss`；选中日期保时间不关 | 日期+时间组合 |
 | 示例 | `examples/kit/date-picker` | dp#11（首屏）+ facts live11_* + 真窗 DP-p5；panel_w/h 改用 `PanelSize()` | 四主题 audit + fp 重基线 |
+
+## 2026-11-27 修订（DatePicker RangePicker + 共享网格绘制）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/date_picker_range.go`（新） | `DatePickerRangeProps`（Value/ValueSet/DefaultValue/Placeholder[2]/Format/Size/Variant/Status/Disabled/AllowClear/Open/Min/Max/DisabledDate/OnChangeRange/OnOpenChange/OnClear/Width/TrackID）、`DatePickerRange(props)`、`BuildDatePickerRange`、`DatePickerRangeInstance`（Value/IsOpen/ViewMonths/Size/Outer） | 区间选择组件 |
+| kit | `ui/kit/date_picker_render` | 抽取共享绘制 `paintDateGrid`/`paintPanelHeaderAt`/`paintIconAt`/`measureLabel`/`paintLabelAt`；DatePicker 改用共享实现 | 单一网格实现 |
+| 示例 | `examples/kit/date-picker` | 「区间选择」首屏段 + rp#0；facts（view/start/end/live）与 RP-g1/RP-b1 用例 | 四主题 audit + fp 重基线 |
+| 测试 | `ui/kit/date_picker_render_test.go` | Range 正序/倒序交换/双屏翻月/清除 | — |

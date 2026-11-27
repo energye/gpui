@@ -1,0 +1,472 @@
+//----------------------------------------
+//
+// Copyright © yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+// date_picker_range.go — DatePicker.RangePicker（双面板区间选择）。
+// 复用日期网格共享绘制（paintDateGrid）与 token；两屏各自表头翻月，
+// 点两次完成区间（倒序自动交换），allowClear 清空。
+
+import (
+	"github.com/energye/gpui/ui/kit/internal/behavior"
+	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/overlay"
+	"github.com/energye/gpui/ui/rendering"
+)
+
+// DatePickerRangeProps configures one RangePicker.
+type DatePickerRangeProps struct {
+	Value         [2]DateEngineDate
+	ValueSet      bool
+	DefaultValue  [2]DateEngineDate
+	DefaultSet    bool
+	Placeholder   [2]string
+	Format        string
+	Size          InputSize
+	Variant       InputVariant
+	VariantSet    bool
+	Status        InputStatus
+	Disabled      bool
+	AllowClear    bool
+	Open          bool
+	OpenSet       bool
+	Width         float64
+	MinDate       *DateEngineDate
+	MaxDate       *DateEngineDate
+	DisabledDate  func(DateEngineDate) bool
+	OnChangeRange func(start, end DateEngineDate)
+	OnOpenChange  func(bool)
+	OnClear       func()
+	TrackID       string
+}
+
+// DefaultDatePickerRangeProps returns antd aligned defaults.
+func DefaultDatePickerRangeProps() DatePickerRangeProps {
+	return DatePickerRangeProps{
+		Size:    InputSizeMedium,
+		Variant: InputVariantOutlined,
+		Width:   306,
+	}
+}
+
+// DatePickerRange builds one RangePicker widget.
+func DatePickerRange(props DatePickerRangeProps) Widget { return datePickerRangeWidget{props: props} }
+
+type datePickerRangeWidget struct{ props DatePickerRangeProps }
+
+func (w datePickerRangeWidget) CreateState() State {
+	return &datePickerRangeState{props: w.props}
+}
+
+type datePickerRangeState struct {
+	StateBase
+	props DatePickerRangeProps
+	inst  *DatePickerRangeInstance
+}
+
+func (s *datePickerRangeState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(datePickerRangeWidget); ok {
+		s.props = w.props
+	}
+}
+
+func (s *datePickerRangeState) Build(ctx BuildContext) Widget {
+	p := s.props
+	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	if s.inst == nil {
+		s.inst = BuildDatePickerRange(ctx.ScopeCtx(), p)
+	} else {
+		s.inst.updateProps(p)
+	}
+	s.inst.onChanged = func() { s.SetState(func() {}) }
+	s.inst.popups = nil
+	if w := ctx.Window(); w != nil {
+		s.inst.popups = w.Popups()
+	}
+	s.inst.syncPopup()
+	if w := ctx.Window(); w != nil {
+		n := 0
+		if s.inst.IsOpen() {
+			n = 1
+		}
+		w.SetOverlayCount("range-picker", n)
+	}
+	w, h := s.inst.Size()
+	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
+}
+
+func (s *datePickerRangeState) Dispose() { s.inst = nil }
+
+// DatePickerRangeInstance owns one mounted RangePicker render tree.
+type DatePickerRangeInstance struct {
+	props      DatePickerRangeProps
+	ctx        ScopeCtx
+	r          DatePickerResolved
+	loc        DateEngineLocaleText
+	weekStart  int
+	value      [2]*DateEngineDate
+	pickStart  bool // 下一次点击落 end
+	open       bool
+	viewL      DateEngineDate // 左屏年月
+	viewR      DateEngineDate // 右屏年月
+	region     *behavior.InteractiveRegion
+	trigger    *rendering.RenderBox
+	panel      *rendering.RenderBox
+	canvas     *rendering.AbsoluteBox
+	outer      rendering.RenderObject
+	onChanged  func()
+	popups     *PopupRegistry
+	popupID    string
+	triggerAbs rendering.Rect
+}
+
+func BuildDatePickerRange(ctx ScopeCtx, p DatePickerRangeProps) *DatePickerRangeInstance {
+	c := ctx.Normalize()
+	in := &DatePickerRangeInstance{props: p, ctx: c, popupID: "rp-popup-" + p.TrackID}
+	in.loc = ResolveDateEngineLocale(c.Locale)
+	in.weekStart = ResolveDateEngineWeekStart(DateEngineProps{}, c.Locale)
+	gen := DefaultDateEngineGenerateConfig()
+	if p.ValueSet {
+		in.setValue(p.Value)
+	} else if p.DefaultSet {
+		in.setValue(p.DefaultValue)
+	}
+	base := DateEngineToday(gen)
+	if in.value[0] != nil {
+		base = *in.value[0]
+	}
+	in.viewL = gen.StartOfMonth(base)
+	in.viewR = gen.AddMonths(in.viewL, 1)
+	if p.OpenSet {
+		in.open = p.Open
+	}
+	in.refresh()
+	return in
+}
+
+func (in *DatePickerRangeInstance) setValue(v [2]DateEngineDate) {
+	for i := 0; i < 2; i++ {
+		if v[i].IsValid() {
+			d := v[i]
+			in.value[i] = &d
+		} else {
+			in.value[i] = nil
+		}
+	}
+}
+
+// Value reports the current endpoints.
+func (in *DatePickerRangeInstance) Value() [2]*DateEngineDate { return in.value }
+
+// IsOpen reports panel state.
+func (in *DatePickerRangeInstance) IsOpen() bool { return in.open }
+
+// ViewMonths reports both panel months ("YYYY-MM").
+func (in *DatePickerRangeInstance) ViewMonths() (string, string) {
+	return itoaInt(in.viewL.Year) + "-" + pad2(in.viewL.Month), itoaInt(in.viewR.Year) + "-" + pad2(in.viewR.Month)
+}
+
+func (in *DatePickerRangeInstance) width() float64 {
+	if in.props.Width > 0 {
+		return in.props.Width
+	}
+	return 306
+}
+
+func (in *DatePickerRangeInstance) gen() DateEngineGenerateConfig {
+	return DefaultDateEngineGenerateConfig()
+}
+
+func (in *DatePickerRangeInstance) displayFormat() string {
+	if in.props.Format != "" {
+		return in.props.Format
+	}
+	return "YYYY-MM-DD"
+}
+
+func (in *DatePickerRangeInstance) panelHeight() float64 { return in.r.PanelHeight }
+
+func (in *DatePickerRangeInstance) refresh() {
+	in.r = ResolveDatePicker(in.ctx.Theme, DatePickerProps{
+		Size: in.props.Size, Variant: in.props.Variant, VariantSet: in.props.VariantSet,
+		Status: in.props.Status, Disabled: in.props.Disabled,
+	})
+	in.loc = ResolveDateEngineLocale(in.ctx.Locale)
+	w := in.width()
+	h := in.r.Height
+	if in.trigger != nil {
+		if sz := in.trigger.Size(); sz.Width > 0 && sz.Height > 0 {
+			in.triggerAbs = AbsRenderRect(in.trigger)
+		}
+	}
+	in.trigger = prim.NewCustomPaint(w, h, in.paintTrigger, true, nil)
+	in.trigger.SetDebugName("rangepicker-trigger-" + in.props.TrackID)
+	in.canvas = rendering.NewAbsoluteBox(w, h)
+	in.canvas.Place(in.trigger, 0, 0)
+	if in.open {
+		in.panel = prim.NewCustomPaint(in.r.PanelWidth*2, in.panelHeight(), in.paintPanel, true, nil)
+		in.panel.SetDebugName("rangepicker-panel-" + in.props.TrackID)
+	} else {
+		in.panel = nil
+	}
+	outer := rendering.RenderObject(in.canvas)
+	in.region = nil
+	if !in.props.Disabled {
+		reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID}, in.canvas)
+		reg.OnTapAt = in.onTapAt
+		in.region = reg
+		outer = reg
+	}
+	in.outer = outer
+}
+
+func (in *DatePickerRangeInstance) onTapAt(x, y float64) {
+	if y >= in.r.Height {
+		return
+	}
+	w := in.width()
+	if in.props.AllowClear && (in.value[0] != nil || in.value[1] != nil) && !in.props.Disabled &&
+		x >= w-in.r.PadInline-in.r.FontSize {
+		in.clear()
+		return
+	}
+	if in.props.OpenSet {
+		if in.props.OnOpenChange != nil {
+			in.props.OnOpenChange(!in.props.Open)
+		}
+		return
+	}
+	in.open = !in.open
+	if in.open {
+		gen := in.gen()
+		if in.value[0] != nil {
+			in.viewL = gen.StartOfMonth(*in.value[0])
+		}
+		in.viewR = gen.AddMonths(in.viewL, 1)
+	}
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(in.open)
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+func (in *DatePickerRangeInstance) onPanelTapAt(x, y float64) {
+	half := in.r.PanelWidth
+	side := 0
+	if x >= half {
+		side = 1
+		x -= half
+	}
+	view := in.viewL
+	if side == 1 {
+		view = in.viewR
+	}
+	if y < in.r.TextHeight {
+		const nav = 32.0
+		switch {
+		case x < nav:
+			in.shift(side, -1)
+		case x > in.r.PanelWidth-nav:
+			in.shift(side, 1)
+		}
+		return
+	}
+	gy := y - (in.r.TextHeight + in.r.BodyPadV + in.r.WeekdayHeight)
+	if gy < 0 {
+		return
+	}
+	row := int(gy / in.r.RowHeight)
+	col := int((x - in.r.DatePanelPadH) / in.r.CellWidth)
+	if row < 0 || row > 5 || col < 0 || col > 6 {
+		return
+	}
+	d := MonthDateEngineMatrix(in.gen(), view.Year, view.Month, in.weekStart)[row][col]
+	if DatePickerIsDateDisabled(in.props.toDateProps(), d) {
+		return
+	}
+	in.pick(d)
+}
+
+func (in *DatePickerRangeInstance) shift(side, delta int) {
+	gen := in.gen()
+	if side == 0 {
+		in.viewL = gen.AddMonths(in.viewL, delta)
+	} else {
+		in.viewR = gen.AddMonths(in.viewR, delta)
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+// pick implements the two-click range selection (auto-swap).
+func (in *DatePickerRangeInstance) pick(d DateEngineDate) {
+	if in.value[0] == nil || in.pickStart {
+		v := d
+		in.value[0], in.value[1] = &v, nil
+		in.pickStart = false
+		in.refresh()
+		in.notifyChanged()
+		return
+	}
+	v := d
+	in.value[1] = &v
+	if in.gen().Compare(*in.value[0], *in.value[1]) > 0 {
+		in.value[0], in.value[1] = in.value[1], in.value[0]
+	}
+	in.pickStart = true
+	if in.props.OnChangeRange != nil && in.value[0] != nil && in.value[1] != nil {
+		in.props.OnChangeRange(*in.value[0], *in.value[1])
+	}
+	in.open = false
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+func (in *DatePickerRangeInstance) clear() {
+	in.value[0], in.value[1] = nil, nil
+	in.pickStart = true
+	if in.props.OnClear != nil {
+		in.props.OnClear()
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+func (in *DatePickerRangeInstance) notifyChanged() {
+	in.syncPopup()
+	if in.onChanged != nil {
+		in.onChanged()
+	}
+}
+
+func (in *DatePickerRangeInstance) syncPopup() {
+	if in.popups == nil {
+		return
+	}
+	if in.open && in.panel != nil {
+		in.popups.Set(in.popupID, PopupEntry{
+			Anchor: in.triggerAbs, Width: in.r.PanelWidth * 2, Height: in.panelHeight(),
+			Placement: overlay.Bottom, Content: in.popupContent(),
+			OnDismiss: in.dismiss,
+		})
+	} else {
+		in.popups.Clear(in.popupID)
+	}
+}
+
+func (in *DatePickerRangeInstance) popupContent() Widget {
+	return GestureBox(renderObjectWidget{ro: in.panel},
+		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt})
+}
+
+func (in *DatePickerRangeInstance) dismiss() {
+	if !in.open {
+		return
+	}
+	in.open = false
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+func (in *DatePickerRangeInstance) paintTrigger(pc *rendering.PaintContext, size rendering.Size) {
+	if pc == nil || pc.DC == nil {
+		return
+	}
+	r := in.r
+	w, h := size.Width, size.Height
+	variant := InputResolveVariant(InputProps{Variant: in.props.Variant, VariantSet: in.props.VariantSet})
+	if r.Bg.A > 0 {
+		rendering.FillRoundRect(pc, 0, 0, w, h, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
+	}
+	border := InputBorderColor(r.InputResolved, InputProps{Status: in.props.Status}, variant)
+	if variant != InputVariantBorderless && border.A > 0 {
+		bw := in.ctx.Theme.LineWidth
+		rendering.StrokeRectBorder(pc, 0, 0, w, h, r.Radius, bw, border.R, border.G, border.B, border.A)
+	}
+	half := w / 2
+	startTxt, endTxt := in.props.Placeholder[0], in.props.Placeholder[1]
+	if startTxt == "" {
+		startTxt = in.loc.RangePlace[0]
+	}
+	if endTxt == "" {
+		endTxt = in.loc.RangePlace[1]
+	}
+	startCol, endCol := r.PlaceholderColor, r.PlaceholderColor
+	if in.value[0] != nil {
+		startTxt = FormatDateEngineDate(*in.value[0], in.displayFormat(), false, in.loc, in.weekStart)
+		startCol = r.TextColor
+	}
+	if in.value[1] != nil {
+		endTxt = FormatDateEngineDate(*in.value[1], in.displayFormat(), false, in.loc, in.weekStart)
+		endCol = r.TextColor
+	}
+	paintLabelAt(pc, in.ctx, startTxt, r.PadInline, h/2, r.FontSize, startCol)
+	paintLabelAt(pc, in.ctx, endTxt, half+r.PadInline, h/2, r.FontSize, endCol)
+	paintIconAt(pc, "SwapRightOutlined", half-8, h/2, in.ctx.Theme.FontSizeIcon, r.PlaceholderColor)
+	if in.props.AllowClear && (in.value[0] != nil || in.value[1] != nil) && !in.props.Disabled {
+		paintIconAt(pc, "CloseCircleFilled", w-r.PadInline-r.FontSize*2-r.AffixPadding, h/2, r.FontSize, r.PlaceholderColor)
+	}
+	paintIconAt(pc, "CalendarOutlined", w-r.PadInline-r.FontSize, h/2, r.FontSize, r.PlaceholderColor)
+}
+
+func (in *DatePickerRangeInstance) paintPanel(pc *rendering.PaintContext, size rendering.Size) {
+	if pc == nil || pc.DC == nil {
+		return
+	}
+	r := in.r
+	rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.PanelRadius, r.PanelBg.R, r.PanelBg.G, r.PanelBg.B, r.PanelBg.A)
+	band := [2]*DateEngineDate{}
+	if in.value[0] != nil && in.value[1] != nil {
+		band = in.value
+	}
+	selL, selR := in.value[0], in.value[1]
+	paintPanelHeaderAt(pc, in.ctx, r, 0, r.PanelWidth, in.headerTitle(in.viewL))
+	paintDateGrid(pc, in.ctx, r, in.loc, in.weekStart, in.viewL, selL, band, 0, 0, false, r.PanelWidth, in.props.toDateProps())
+	paintPanelHeaderAt(pc, in.ctx, r, r.PanelWidth, r.PanelWidth, in.headerTitle(in.viewR))
+	paintDateGrid(pc, in.ctx, r, in.loc, in.weekStart, in.viewR, selR, band, r.PanelWidth, 0, false, r.PanelWidth, in.props.toDateProps())
+}
+
+func (in *DatePickerRangeInstance) headerTitle(view DateEngineDate) string {
+	if in.loc.Locale == "zh_CN" {
+		return itoaInt(view.Year) + "年 " + itoaInt(view.Month) + "月"
+	}
+	return in.loc.ShortMonth(view.Month) + " " + itoaInt(view.Year)
+}
+
+func (in *DatePickerRangeInstance) Outer() rendering.RenderObject { return in.outer }
+
+func (in *DatePickerRangeInstance) Size() (float64, float64) { return in.width(), in.r.Height }
+
+func (in *DatePickerRangeInstance) updateProps(p DatePickerRangeProps) {
+	in.props = p
+	if p.ValueSet {
+		in.setValue(p.Value)
+	}
+	if p.OpenSet {
+		in.open = p.Open
+	}
+	in.refresh()
+}
+
+// toDateProps adapts shared-grid props (disabledDate/min/max).
+func (p DatePickerRangeProps) toDateProps() DatePickerProps {
+	return DatePickerProps{
+		Size: p.Size, Variant: p.Variant, VariantSet: p.VariantSet,
+		Status: p.Status, Disabled: p.Disabled,
+		MinDate: p.MinDate, MaxDate: p.MaxDate, DisabledDate: p.DisabledDate,
+	}
+}

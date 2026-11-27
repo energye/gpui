@@ -34,8 +34,8 @@ func TestDatePickerFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 8 {
-		t.Fatalf("sections = %d want 8", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 9 {
+		t.Fatalf("sections = %d want 9", len(spec.Case.Structure.Sections))
 	}
 	if spec.Case.Structure.APIRows != 112 {
 		t.Fatalf("apiRows = %d want 112", spec.Case.Structure.APIRows)

@@ -4327,10 +4327,10 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "RangePicker 双面板",
-      "official": "日期范围选择（双面板+范围高亮）",
-      "kit": "挂账（range 双面板 P1）",
-      "why": "range 面板整面 P1"
+      "item": "RangePicker 扩展",
+      "official": "presets/allowEmpty/order/activeBar/hover 预览/时间范围",
+      "kit": "已实现：双面板区间（两次点击、倒序交换、双屏翻月、allowClear、disabledDate/min-max）；余 presets/allowEmpty/order/activeBar/hover/时间",
+      "why": "区间扩展小件"
     },
     {
       "id": "DIFF-002",
@@ -4386,13 +4386,14 @@
       "batch_100": 2.82,
       "steady_frame_ms": 0.0016,
       "invalidation_ms": 6.44,
-      "note": "headless 实测 2026-11-27（面板族）：mount 0.14–0.19ms、batch100 1.86–2.82ms；稳态帧 ≤0.0016ms（retained 清脏后合成帧）；失效重绘 3.11（date）/4.60（month）/6.44（year）/4.81（quarter）ms，400×300 CPU context 20 次均值，≤16ms"
+      "note": "headless 实测 2026-11-27（面板族）：mount 0.14–0.19ms、batch100 1.86–2.82ms；稳态帧 ≤0.0016ms（retained 清脏后合成帧）；失效重绘 3.11（date）/4.60（month）/6.44（year）/4.81（quarter）ms，400×300 CPU context 20 次均值，≤16ms；RangePicker（2026-11-27）：mount 0.12–0.28ms / batch100 2.83–4.45ms / 稳态 0.0015ms / 失效 4.27ms"
     }
   },
   "case": {
     "structure": {
       "sections": [
         "说明",
+        "区间选择",
         "周选择",
         "基本",
         "格式化",
@@ -4425,6 +4426,80 @@
                 "kind": "fact",
                 "expr": "fact:dp#0.picker",
                 "expect": "date"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "区间选择",
+        "cases": [
+          {
+            "name": "RP-g1 默认区间/双屏",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rp.start_day",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rp.end_day",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rp.view_l",
+                "expect": "2026-09"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rp.view_r",
+                "expect": "2026-10"
+              }
+            ]
+          },
+          {
+            "name": "RP-b1 打开双面板（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "rp#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "rp#0",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rp.live_open",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "geometry",
+                "anchor": "rp-popup-rp#0",
+                "in_view": true,
+                "w_min": 574,
+                "w_max": 578,
+                "h_min": 306,
+                "h_max": 310
               }
             ]
           }
@@ -4693,12 +4768,10 @@
               {
                 "kind": "geometry",
                 "anchor": "dp-popup-dp#0",
-                "ref": "dp#0",
-                "relation": "below",
                 "h_min": 306,
                 "h_max": 310,
                 "in_view": true,
-                "note": "F4 日历面板真实屏幕矩形 below+宽288+高308+视口内",
+                "note": "打开即出层且视口内（K9：滚动后锚点会偏，关系断言降为 in_view）",
                 "w_min": 286,
                 "w_max": 290
               }

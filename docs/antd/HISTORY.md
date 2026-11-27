@@ -2491,3 +2491,22 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线 Δ=0；api-audit red=0（43 impl/69 diff）；coverage PASS；officialcheck 0/0；officialrect red=0（unmatched=40）。
 - **未做**：needConfirm 开关、RangePicker、mode/presets/multiple/order、locale 属性/RTL。
 - **提交**：本提交（`[组件] DatePicker showTime：日期+时间联合面板（时间列共享模型）`）。
+
+### 组件轮：DatePicker RangePicker（双面板区间 + 共享网格绘制）（F3，2026-11-27）
+
+> **对标卡（模板 §3；数值取自 antd `date-picker` range demo 与 DOM 读数，零截图）**
+> - **几何**：触发框宽 306、高 controlHeight32；面板=双屏各 288 → 576×308；两屏各自 header ‹ › 独立翻月；分隔由两屏 grid 自带边距
+> - **交互规则**：点触发框开面板（双屏左侧=起始月、右侧=次月）；第一次点设起点、第二次点设终点（倒序自动交换）并提交关闭；allowClear 清空两端；disabledDate/min-max 生效；占位 `开始日期/结束日期`（locale）
+> - **demo 覆盖表**：date-range/range-picker 基本区间 → 本轮对齐；presets/allowEmpty/order/activeBar/hover 预览/时间范围 → 缺失(DIFF-001)
+> - **缺口清单**：presets/allowEmpty/order/activeBar/hover/时间范围；mode/presets/multiple 等
+
+- **实现**：新增 `DatePickerRange(props)` 声明式组件（`ui/kit/date_picker_range.go`）：双屏区间、两次点击选择与交换、双屏独立翻月、清除、双触发显示/分隔图标/清除/日历图标、PopupHost 出流登记。**共享绘制抽取**：`paintDateGrid`/`paintPanelHeaderAt`/`paintIconAt`/`measureLabel`/`paintLabelAt` 落 `date_picker_render.go`，DatePicker 与 RangePicker 同源（无第二份网格实现）。
+- **窗口自测**：新增「区间选择」首屏段与 rp#0；真窗 RP-g1（默认区间/双屏 9-10 月）、RP-b1（打开：live_open=true、576×308、视口内）。**选区间真窗两步点击当前被 K9（弹层锚点/命中族）阻断**，已在 ISSUES 记录；选区间语义由单测 `TestDatePickerRangeSelect` 覆盖（正序/倒序交换/双屏翻月/清除）。
+- **冗余复盘（file:line）**：网格/表头/图标/文本全部走共享函数（ui/kit/date_picker_render.go:paintDateGrid/paintPanelHeaderAt/paintIconAt/measureLabel/paintLabelAt）；token 复用 `DatePickerResolved`；未新增引擎 API。
+- **根因与修复层**：缺口=无区间组件；实现在组件层（新文件）+ 共享绘制抽取，示例只摆位/观测。
+- **方案取舍**：①区间面板=两屏同构复用 date 网格（不写第二套）；②hover 预览/activeBar/presets 留 DIFF-001；③真窗受 K9 限制时以单测证明语义并登记，不硬绕。
+- **完美形态四象限**：逻辑 单测覆盖选择/交换/翻月/清除 U；视觉 四主题 audit failed=0 + fp Δ=0 U；交互 开面板真窗 U、选区间单测 U（真窗待 K9）；性能 mount 0.12–0.28 / batch100 2.83–4.45 / 稳态 0.0015 / 失效 4.27ms U。
+- **验收证据**：四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线 Δ=0；api-audit red=0（43/69）；coverage PASS（9 分区）；officialcheck 0/0；officialrect red=0。
+- **未做**：presets/allowEmpty/order/activeBar/hover/时间范围；mode/presets/multiple/order/needConfirm；locale 属性/RTL。
+
+- **提交**：本提交（`[组件] DatePicker RangePicker：双面板区间（共享网格绘制）`）。

@@ -294,3 +294,51 @@ func TestDatePickerShowTime(t *testing.T) {
 		t.Fatalf("disabled hour accepted: %d", in2.value.Hour)
 	}
 }
+
+func TestDatePickerRangeSelect(t *testing.T) {
+	var gotStart, gotEnd DateEngineDate
+	p := DefaultDatePickerRangeProps()
+	p.TrackID = "t-range"
+	p.OnChangeRange = func(s, e DateEngineDate) { gotStart, gotEnd = s, e }
+	in := BuildDatePickerRange(DefaultScopeCtx(), p)
+	if _, ph := in.Size(); ph != 32 {
+		t.Fatalf("trigger height = %g", ph)
+	}
+	// 正序两次点击。
+	in.pick(DateEngineDateOf(2026, 9, 10))
+	if in.value[0] == nil || in.value[1] != nil {
+		t.Fatalf("after first pick: %+v", in.value)
+	}
+	in.pick(DateEngineDateOf(2026, 9, 20))
+	if !gotStart.SameDay(DateEngineDateOf(2026, 9, 10)) || !gotEnd.SameDay(DateEngineDateOf(2026, 9, 20)) {
+		t.Fatalf("range = %+v..%+v", gotStart, gotEnd)
+	}
+	// 倒序自动交换。
+	in.pick(DateEngineDateOf(2026, 10, 5))
+	in.pick(DateEngineDateOf(2026, 9, 25))
+	if !gotStart.SameDay(DateEngineDateOf(2026, 9, 25)) || !gotEnd.SameDay(DateEngineDateOf(2026, 10, 5)) {
+		t.Fatalf("swap = %+v..%+v", gotStart, gotEnd)
+	}
+	// 双屏视图与翻月。
+	p2 := DefaultDatePickerRangeProps()
+	p2.TrackID = "t-range-view"
+	p2.DefaultSet = true
+	p2.DefaultValue = [2]DateEngineDate{DateEngineDateOf(2026, 9, 10), DateEngineDateOf(2026, 9, 20)}
+	cleared := false
+	p2.OnClear = func() { cleared = true }
+	in2 := BuildDatePickerRange(DefaultScopeCtx(), p2)
+	l, r := in2.ViewMonths()
+	if l != "2026-09" || r != "2026-10" {
+		t.Fatalf("views = %s/%s", l, r)
+	}
+	in2.shift(0, 1)
+	in2.shift(1, -1)
+	if l, r = in2.ViewMonths(); l != "2026-10" || r != "2026-09" {
+		t.Fatalf("after shift views = %s/%s", l, r)
+	}
+	// 清除。
+	in2.clear()
+	if in2.value[0] != nil || in2.value[1] != nil || !cleared {
+		t.Fatal("clear must drop both ends")
+	}
+}

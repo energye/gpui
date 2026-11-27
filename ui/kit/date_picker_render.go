@@ -670,12 +670,7 @@ func (in *DatePickerInstance) paintPanel(pc *rendering.PaintContext, size render
 	w := size.Width
 	rendering.FillRoundRect(pc, 0, 0, w, size.Height, r.PanelRadius, r.PanelBg.R, r.PanelBg.G, r.PanelBg.B, r.PanelBg.A)
 
-	arrowCol := in.ctx.Theme.ColorText
-	in.paintIcon(pc, "LeftOutlined", in.ctx.Theme.PaddingXS, r.TextHeight/2, in.ctx.Theme.FontSizeIcon, arrowCol)
-	in.paintIcon(pc, "RightOutlined", w-in.ctx.Theme.PaddingXS-in.ctx.Theme.FontSizeIcon, r.TextHeight/2, in.ctx.Theme.FontSizeIcon, arrowCol)
-	title := in.headerTitle()
-	tw := in.measureText(title, r.FontSize)
-	in.paintText(pc, title, (w-tw)/2, r.TextHeight/2, r.FontSize, in.ctx.Theme.ColorTextHeading)
+	in.paintPanelHeader(pc, w, in.headerTitle())
 
 	switch {
 	case in.kind == DatePickerPickerQuarter:
@@ -771,66 +766,87 @@ func (in *DatePickerInstance) onPanelWheel(ev input.PointerEvent) bool {
 	return true
 }
 
-// paintDatePanel draws the weekday row and 6×7 date grid.
-func (in *DatePickerInstance) paintDatePanel(pc *rendering.PaintContext, size rendering.Size) {
-	r := in.r
-	week := in.kind == DatePickerPickerWeek
+// paintPanelHeader draws the ‹ title › header row.
+func (in *DatePickerInstance) paintPanelHeader(pc *rendering.PaintContext, w float64, title string) {
+	paintPanelHeaderAt(pc, in.ctx, in.r, 0, w, title)
+}
+
+// paintPanelHeaderAt draws one header row at x0 (shared with RangePicker).
+func paintPanelHeaderAt(pc *rendering.PaintContext, ctx ScopeCtx, r DatePickerResolved, x0, w float64, title string) {
+	arrowCol := ctx.Theme.ColorText
+	paintIconAt(pc, "LeftOutlined", x0+ctx.Theme.PaddingXS, r.TextHeight/2, ctx.Theme.FontSizeIcon, arrowCol)
+	paintIconAt(pc, "RightOutlined", x0+w-ctx.Theme.PaddingXS-ctx.Theme.FontSizeIcon, r.TextHeight/2, ctx.Theme.FontSizeIcon, arrowCol)
+	tw := measureLabel(ctx, title, r.FontSize, ctx.Theme.ColorTextHeading)
+	paintLabelAt(pc, ctx, title, x0+(w-tw)/2, r.TextHeight/2, r.FontSize, ctx.Theme.ColorTextHeading)
+}
+
+// paintIconAt draws a named icon glyph (shared).
+func paintIconAt(pc *rendering.PaintContext, name string, x, cy, edge float64, col theme.Color) {
+	spec := prim.IconPaintSpec{Name: name, Theme: iconPaintTheme(name), Main: col}
+	pc.Save()
+	pc.Translate(x, cy-edge/2)
+	prim.PaintIconGlyph(pc, rendering.Size{Width: edge, Height: edge}, edge, spec)
+	pc.RestoreCanvas()
+}
+
+// paintDateGrid draws one 6×7 date grid (shared with RangePicker).
+// x0/y0 translate the grid; range optionally paints the in-range band.
+func paintDateGrid(pc *rendering.PaintContext, ctx ScopeCtx, r DatePickerResolved, loc DateEngineLocaleText,
+	weekStart int, view DateEngineDate, sel *DateEngineDate, inRange [2]*DateEngineDate,
+	x0, y0 float64, weekNum bool, vw float64, props DatePickerProps) {
+	if pc == nil || pc.DC == nil {
+		return
+	}
+	gen := DefaultDateEngineGenerateConfig()
 	padH := r.DatePanelPadH
 	colOff := 0
-	if week {
+	if weekNum {
 		padH = r.WeekPadH
 		colOff = 1
 	}
-	wh := in.loc.WeekHeader(in.weekStart)
-	wy := r.TextHeight + r.BodyPadV + r.WeekdayHeight/2
+	wh := loc.WeekHeader(weekStart)
+	wy := y0 + r.TextHeight + r.BodyPadV + r.WeekdayHeight/2
 	for c := 0; c < 7; c++ {
-		cx := padH + float64(c+colOff)*r.CellWidth
+		cx := x0 + padH + float64(c+colOff)*r.CellWidth
 		label := wh[c]
-		tw := in.measureText(label, r.FontSize)
-		in.paintText(pc, label, cx+(r.CellWidth-tw)/2, wy, r.FontSize, r.CellInViewColor)
+		tw := measureLabel(ctx, label, r.FontSize, r.CellInViewColor)
+		paintLabelAt(pc, ctx, label, cx+(r.CellWidth-tw)/2, wy, r.FontSize, r.CellInViewColor)
 	}
-
-	gen := in.gen()
-	matrix := in.grid()
+	matrix := MonthDateEngineMatrix(gen, view.Year, view.Month, weekStart)
 	today := DateEngineToday(gen)
-	top := in.gridTop()
-	weekSelRow := -1
-	if week && in.hasVal {
-		// 选中周 → 行号（与值同周即高亮整行）。
-		lead := (gen.DayOfWeek(in.view) - in.weekStart + 7) % 7
-		ws := gen.AddDays(in.view, -lead)
-		for row := 0; row < 6; row++ {
-			if gen.WeekNumber(gen.AddDays(ws, row*7), in.weekStart) == gen.WeekNumber(in.value, in.weekStart) && matrix[row][0].Year == in.view.Year {
-				weekSelRow = row
-			}
-		}
-	}
+	top := y0 + r.TextHeight + r.BodyPadV + r.WeekdayHeight
 	for row := 0; row < 6; row++ {
-		if week {
-			// 周号列 + 选中周底。
-			if row == weekSelRow {
-				rendering.FillRect(pc, padH, top+float64(row)*r.RowHeight, r.CellWidth*8, r.RowHeight, r.CellHoverBg.R, r.CellHoverBg.G, r.CellHoverBg.B, r.CellHoverBg.A)
-			}
-			wn := gen.WeekNumber(matrix[row][0], in.weekStart)
+		if weekNum {
+			wn := gen.WeekNumber(matrix[row][0], weekStart)
 			label := "W" + itoaInt(wn)
-			tw := in.measureText(label, r.FontSize)
-			in.paintText(pc, label, padH+(r.CellWidth-tw)/2, top+float64(row)*r.RowHeight+r.RowHeight/2, r.FontSize, r.CellOutViewColor)
+			tw := measureLabel(ctx, label, r.FontSize, r.CellOutViewColor)
+			paintLabelAt(pc, ctx, label, x0+padH+(r.CellWidth-tw)/2, top+float64(row)*r.RowHeight+r.RowHeight/2, r.FontSize, r.CellOutViewColor)
 		}
 		for col := 0; col < 7; col++ {
 			d := matrix[row][col]
-			cx := padH + float64(col+colOff)*r.CellWidth
+			cx := x0 + padH + float64(col+colOff)*r.CellWidth
 			cy := top + float64(row)*r.RowHeight
 			innerX := cx + (r.CellWidth-r.CellHeight)/2
 			innerY := cy + r.CellPadV
-			selected := in.hasVal && gen.Compare(d, in.value) == 0
+			selected := sel != nil && gen.Compare(d, *sel) == 0
 			isToday := d.SameDay(today)
-			disabled := DatePickerIsDateDisabled(in.props, d)
-			inView := d.Month == in.view.Month && d.Year == in.view.Year
+			disabled := DatePickerIsDateDisabled(props, d)
+			inView := d.Month == view.Month && d.Year == view.Year
 
+			if inRange[0] != nil && inRange[1] != nil {
+				lo, hi := *inRange[0], *inRange[1]
+				if gen.Compare(lo, hi) > 0 {
+					lo, hi = hi, lo
+				}
+				if gen.Compare(d, lo) >= 0 && gen.Compare(d, hi) <= 0 && !selected {
+					bg := r.CellHoverBg
+					rendering.FillRect(pc, cx, cy+r.CellPadV, r.CellWidth, r.CellHeight, bg.R, bg.G, bg.B, bg.A)
+				}
+			}
 			if selected {
 				rendering.FillRoundRect(pc, innerX, innerY, r.CellHeight, r.CellHeight, r.RadiusSM, r.CellSelectedBg.R, r.CellSelectedBg.G, r.CellSelectedBg.B, r.CellSelectedBg.A)
 			} else if isToday {
-				bw := in.ctx.Theme.LineWidth
+				bw := ctx.Theme.LineWidth
 				rendering.StrokeRoundRect(pc, innerX, innerY, r.CellHeight, r.CellHeight, r.RadiusSM, bw, r.TodayBorder.R, r.TodayBorder.G, r.TodayBorder.B, r.TodayBorder.A)
 			}
 			col2 := r.CellInViewColor
@@ -841,10 +857,49 @@ func (in *DatePickerInstance) paintDatePanel(pc *rendering.PaintContext, size re
 				col2 = r.CellSelectedColor
 			}
 			dayTxt := itoaInt(d.Day)
-			tw := in.measureText(dayTxt, r.FontSize)
-			in.paintText(pc, dayTxt, cx+(r.CellWidth-tw)/2, cy+r.RowHeight/2, r.FontSize, col2)
+			tw := measureLabel(ctx, dayTxt, r.FontSize, col2)
+			paintLabelAt(pc, ctx, dayTxt, cx+(r.CellWidth-tw)/2, cy+r.RowHeight/2, r.FontSize, col2)
 		}
 	}
+}
+
+// paintDatePanel draws the weekday row and 6×7 date grid for this instance.
+func (in *DatePickerInstance) paintDatePanel(pc *rendering.PaintContext, size rendering.Size) {
+	var sel *DateEngineDate
+	if in.hasVal {
+		v := in.value
+		sel = &v
+	}
+	paintDateGrid(pc, in.ctx, in.r, in.loc, in.weekStart, in.view, sel, [2]*DateEngineDate{},
+		0, 0, in.kind == DatePickerPickerWeek, size.Width, in.props)
+}
+
+// measureLabel / paintLabelAt are package helpers shared by grids.
+func measureLabel(ctx ScopeCtx, text string, fontSize float64, col theme.Color) float64 {
+	if text == "" {
+		return 0
+	}
+	lbl := prim.NewLabel(prim.LabelProps{
+		Text:  text,
+		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
+		Seed:  ctx.Theme,
+		Face:  ctx.Face,
+	})
+	return lbl.MeasureWidth(text)
+}
+
+func paintLabelAt(pc *rendering.PaintContext, ctx ScopeCtx, text string, x, cy, fontSize float64, col theme.Color) {
+	if text == "" {
+		return
+	}
+	lbl := prim.NewLabel(prim.LabelProps{
+		Text:  text,
+		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
+		Seed:  ctx.Theme,
+		Face:  ctx.Face,
+	})
+	th := fontSize * ctx.Theme.LineHeight
+	pc.PaintChildAt(lbl, x, cy-th/2)
 }
 
 // paintMonthPanel draws the 3×4 month grid.
@@ -1003,11 +1058,7 @@ func (in *DatePickerInstance) measureText(text string, fontSize float64) float64
 
 // paintIcon draws a named icon glyph centered vertically at cy, left at x.
 func (in *DatePickerInstance) paintIcon(pc *rendering.PaintContext, name string, x, cy, edge float64, col theme.Color) {
-	spec := prim.IconPaintSpec{Name: name, Theme: iconPaintTheme(name), Main: col}
-	pc.Save()
-	pc.Translate(x, cy-edge/2)
-	prim.PaintIconGlyph(pc, rendering.Size{Width: edge, Height: edge}, edge, spec)
-	pc.RestoreCanvas()
+	paintIconAt(pc, name, x, cy, edge, col)
 }
 
 // Outer returns the render root.
