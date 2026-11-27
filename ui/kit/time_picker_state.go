@@ -49,6 +49,15 @@ func (s *timePickerState) Build(ctx BuildContext) Widget {
 	if w := ctx.Window(); w != nil {
 		s.inst.popups = w.Popups()
 	}
+	// 初始即 open（受控 open）也要登记出流面板。
+	s.inst.syncPopup()
+	if w := ctx.Window(); w != nil {
+		n := 0
+		if s.inst.IsOpen() {
+			n = 1
+		}
+		w.SetOverlayCount("time-picker", n)
+	}
 	w, h := s.inst.Size()
 	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
 }

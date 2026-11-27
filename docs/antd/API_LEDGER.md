@@ -1184,3 +1184,15 @@
 | kit | `ui/kit/date_picker_props` / `date_picker_render` | +`OnPanelChange func(view DateEngineDate)`；`shiftMonth` 触发 | 官方 onPanelChange 的 value 面（mode 待面板族） |
 | 示例 | `examples/kit/tree-select` | +ts#8（非受控搜索）、异步卡移首屏；真窗用例 +3（键入/Esc/异步回填） | 四主题 audit + fp 重基线 |
 | 示例 | `examples/kit/date-picker` | 真窗用例 +1（header 翻月） | 四主题 audit + fp check |
+
+## 2026-11-27 修订（TimePicker 收口：列滚动/disabledTime/12h/清除/locale）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/time_picker_props` | +`DisabledTime func(now DateEngineDate) DateEngineDisabledTime`、`OnClear func()` | 官方 disabledTime/onClear 落地 |
+| kit | `ui/kit/time_picker_render` | 每列独立滚动（`scroll[4]`/`maxScroll`/`centerScroll`/`onPanelWheel`/偏移点击映射）、`columnValues`（步长/12h/上下午）、`pickValue`（禁用守卫/AM-PM 映射）、`setNow`、`clear`、真图标、locale 占位；查询口 `ScrollOffset/PanelColumns/PanelSize` | 修复「只画 8 行、>7 不可达」根因 |
+| kit | `ui/kit/date_engine_theme` | `DateEngineLocaleText` +`TimePlaceholder`/`MeridiemAM`/`MeridiemPM`（zh/en） | 时间占位与上下午文案 |
+| kit | `ui/kit/date_engine_format` | 格式 +`h`（1–12）/`a`（上下午）令牌；解析接受 `h` | 12h 显示与回读 |
+| kit | `ui/kit/time_picker_state` | `Build` 调 `syncPopup` + `SetOverlayCount("time-picker")` | 初始 open 首帧出面板 |
+| 示例 | `examples/kit/time-picker` | +tp#7（交互）/tp#8（disabledTime）首屏卡；facts panel_columns/width/height/text/live7_*/live8_hour；用例 +4 真窗（开合/点选/清除/禁用） | 四主题 audit + fp 重基线 |
+| 测试 | `ui/kit/time_picker_render_test.go` | 滚动可达 16 点/禁用守卫/上下午/清除/meridiem 格式 5 例 | — |

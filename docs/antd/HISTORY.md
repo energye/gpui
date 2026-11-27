@@ -2414,3 +2414,23 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
   - **官方 rect 补跑**：`officialrect --component date-picker` → red=0（matched=0/unmatched=40，report-only，与 Cascader/TreeSelect 同口径）；Cascader V9 补跑 `coverage` PASS + `officialcheck` 0 红 0 unmatched（焦点修复轮此前只跑了 audit/fp/api）。
   - **⑥ 性能补跑（一次性 headless 探针，用后即删）**：TreeSelect mount 0.14ms / 100 实例总 3.35ms；DatePicker mount 0.18ms（面板开 0.12ms）/ 100 实例总 4.24ms——≤50ms 与批量阈值达标，已写入两组件 spec `benchmark.perf`。**稳态帧/失效重绘（2026-11-27 补测，headless retained 管线）**：稳态帧 0.0004ms（清脏后合成帧，≤2ms）、失效重绘 2.89ms（组件根标脏单帧重绘含合成，400×300 CPU context，20 次均值，≤16ms）；TreeSelect/DatePicker 开合两态数值一致，已写入两组件 spec `benchmark.perf`。
   - **偏差如实记录**：①对标卡当时未按模板贴（**已在 TreeSelect/DatePicker 两条组件记录开头按 §3 模板补齐**）；②⑦"用例先行先红"未严格——本轮真窗用例为实现后补写，首次运行只出现规格性失败（坐标/顺序），未经历"先红后绿"（后续按②执行）；③⑥稳态/失效两阈值当时未实测，**已补测（0.0004ms / 2.89ms，见上）**；④收敛结论已补 file:line（见各组件记录）。
+
+### 组件轮：TimePicker 收口切片（列滚动可达/disabledTime/12h/清除/locale + 窗口自测）（F3，2026-11-27）
+
+> **对标卡（模板 §3；数值取自 antd `date-picker/style/{panel,token}.ts` 与 TimePicker demos，零截图）**
+> - **状态矩阵**：normal/disabled × size(24/32/40) × variant(outlined/filled/borderless/underlined) × status(error/warning) → 触发框同 Input；面板 bg=colorBgElevated、选中文字=colorPrimary、禁用=colorTextDisabled
+> - **几何**：触发框 controlHeight/radius/paddingInline；timeColumnWidth=controlHeightLG×1.4=56、timeCellHeight=28、可视 8 行=224、面板宽=56×列数（默认 3 列 168；12h 含上下午 4 列 224）；Now 脚行 +28
+> - **交互规则**：点触发框开/关、外点关；列内点击选值（步长 hour/minute/second）；列内滚轮滚动（每列独立、选中首行对齐）；disabledTime 禁用小时/分/秒；12h 上下午列；showNow 取当前时刻；allowClear 清除（独立热区）；受控 value 回显 + onChange/onOpenChange/onClear
+> - **demo 覆盖表**：basic/value/interval-options/12hours/size/disabled → 已对齐；disabledTime → 已对齐；needConfirm/renderExtraFooter → 缺失(DIFF-002)；changeOnScroll/suffixIcon/cellRender/getPopupContainer → 缺失/平台(DIFF-003)；RangePicker → 缺失(DIFF-001)
+> - **缺口清单**：RangePicker；needConfirm/renderExtraFooter；locale 属性/RTL；滚轮真窗链路（K10）
+
+- **实现**（`ui/kit/time_picker_*` + 语言/格式表）：**列面板此前只画 8 行、小时 8–23 与分/秒 8–59 根本选不到**——新增每列独立滚动（`scroll[4]`、`maxScroll=(n-8)*28`、选中项首行对齐 `centerScroll`），点击映射带偏移（`onPanelTapAt` ui/kit/time_picker_render.go:328），滚轮消费（`onPanelWheel` :347）；**disabledTime**（`DisabledTime func(now) DateEngineDisabledTime`）禁用格绘制 + 点击守卫（`unitDisabled` :542）；**12 小时制**打通：格式新增 `h`/`a` 令牌（ui/kit/date_engine_format.go:74/127/133）+ locale 上下午（ui/kit/date_engine_theme.go:34-36），面板上下午列可选（`pickValue` :369）；**showNow** 取当前时刻（`setNow` :430，脚行可点）；**allowClear** 真热区 + `OnClear`（`clear` :445，原来只画不可点）；触发框时钟/清除改真图标（ClockCircleOutlined/CloseCircleFilled）；占位符走 locale `TimePlaceholder`；`state.Build` 补初始 open 登记 + `SetOverlayCount("time-picker")`。
+- **窗口自测（先补，后提交）**：新增 tp#7（开合/选时选分/清除观测）、tp#8（disabledTime 1/2 点禁用）两张首屏卡 + facts（panel_columns/width/height、受控文本、live7_*、live8_hour）；真窗用例 TP-b1（面板 168×224 below+in_view）、TP-s1（点选时 3/分 3、面板不关）、TP-c1（清除）、TP-dt1/dt2（禁用点无效/可选 5 点）；`typeText` 无此组件不适用。
+- **冗余复盘**：列几何/面板底/图标全复用既有实现——`ResolveDatePicker`（ui/kit/date_picker_theme.go:52）出 token、`prim.PaintIconGlyph`（ui/kit/internal/prim/icon.go:96）画图标、`FormatDateEngineDate`/`ResolveDateEngineLocale`（ui/kit/date_engine_format.go:94 / date_engine_theme.go:37）出文本；未新增引擎 API；无第二份滚动实现（组件内唯一 `scroll[4]`）。
+- **根因与修复层**：根因=面板绘制窗口固定 8 行且无偏移，所有 >7 的取值不可达；修复在组件渲染层（滚动状态 + 映射），示例只摆位/观测，未在示例层绕。
+- **方案取舍**：①滚动采用「每列独立偏移 + 选中首行对齐」（与 antd 视觉一致，最简可测）；②Now 用真实时钟（产品语义），指纹不依赖它；③滚轮真窗注入链路不通时撤下用例、登记 K10，而不是改判据；④12h 按「上下午列 + h/a 令牌」实现，未做 AM/PM 键盘切换。
+- **完美形态四象限**：逻辑 新增 `time_picker_render_test.go` 5 例（滚动可达 16 点/禁用守卫/上下午/清除/meridiem 格式）全绿 U；视觉 四主题 `--audit` failed=0 + `-fp` 重基线 Δ=0、lint 0/0 U；交互 开合/点选/禁用/清除真窗用例 U，滚轮手动可用但真窗注入待 K10；动态无动画。
+- **收敛 file:line**：见上「冗余复盘」；多入口=无（Value/PanelColumns/PanelSize/ScrollOffset 单一入口）；引擎增量=无。
+- **验收证据**：四主题 `-spec-auto` failed=0；`--audit` failed=0（default skipped=5）；`-fp` 重基线后 Δ=0；api-audit red=0（20 implemented/18 diff/unknown_field 0）；coverage PASS（8 分区 21 用例 apiRows=83）；officialcheck 0 红 0 unmatched；officialrect red=0（unmatched=8 报告面）；性能 headless：mount 0.26ms（面板开 0.17）、batch100 5.84ms（开 18.45）、稳态 0.0007–0.0021ms、失效 4.0–5.71ms；`go test ./ui/kit -run TestTimePicker` 绿；漂移守卫绿（并修复其一参调用编译失败）。
+- **未做（如实标注）**：RangePicker(DIFF-001)；needConfirm/renderExtraFooter(DIFF-002)；changeOnScroll/suffixIcon/custom render(DIFF-003)；locale 属性/RTL(DIFF-004)；滚轮真窗链路(K10)。
+- **提交**：本提交（`[组件] TimePicker 收口：列滚动/disabledTime/12h/清除/locale + 窗口自测`）。

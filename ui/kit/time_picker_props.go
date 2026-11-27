@@ -33,9 +33,11 @@ type TimePickerProps struct {
 	MinuteStep   int
 	SecondStep   int
 	ShowNow      bool
+	DisabledTime func(now DateEngineDate) DateEngineDisabledTime
 	Width        float64
 	OnChange     func(DateEngineDate)
 	OnOpenChange func(bool)
+	OnClear      func()
 	TrackID      string
 }
 

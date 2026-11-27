@@ -99,7 +99,7 @@
       "table": "API",
       "parent": "",
       "desc": "不可选择的时间",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.DisabledTime"
     },
     {
       "name": "format",
@@ -351,7 +351,7 @@
       "table": "API",
       "parent": "",
       "desc": "点击清除按钮时的回调",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.OnClear"
     },
     {
       "name": "onOpenChange",
@@ -370,7 +370,7 @@
       "table": "RangePicker",
       "parent": "rangepicker",
       "desc": "不可选择的时间",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.DisabledTime"
     },
     {
       "name": "order",
@@ -619,24 +619,24 @@
     },
     {
       "id": "DIFF-002",
-      "item": "disabledTime/needConfirm/renderExtraFooter",
-      "official": "禁选时间/确认/页脚",
-      "kit": "挂账",
-      "why": "高级交互 P1"
+      "item": "needConfirm/renderExtraFooter",
+      "official": "needConfirm 确认按钮、renderExtraFooter 底部自定义、showTime 组合的确认语义",
+      "kit": "disabledTime 已实现；needConfirm/renderExtraFooter 未实现",
+      "why": "确认流/底部自定义独立小件"
     },
     {
       "id": "DIFF-003",
-      "item": "web 专属/浮层",
-      "official": "cellRender/getPopupContainer/placement/12h 面板/滚动",
-      "kit": "无 DOM/函数渲染（cellRender/getPopupContainer 不做）；面板定位已实现：PopupHost 出流 + below/in_view（真窗断言）；12h 面板/自定义滚动挂账",
-      "why": "桌面无 DOM；弹层宿主已随 F4 落地（2026-11-26）"
+      "item": "web 专属/自定义滚动",
+      "official": "cellRender/getPopupContainer/changeOnScroll/suffixIcon 自定义",
+      "kit": "面板定位已实现（PopupHost 出流 below/in_view）；列滚动已实现（滚轮/点击带偏移）；12h 面板+上下午列已实现；自定义渲染/web 专属不做",
+      "why": "平台函数/host 通道"
     },
     {
       "id": "DIFF-004",
       "item": "locale/RTL",
-      "official": "多语言",
-      "kit": "默认 en",
-      "why": "locale P1"
+      "official": "locale 属性、RTL",
+      "kit": "占位符/此刻/上下午/12h 文案已按 scope locale（zh-CN/en_US）；locale 属性与 RTL 未开放",
+      "why": "RTL/显式 locale 属性挂账"
     }
   ],
   "benchmark": {
@@ -657,8 +657,11 @@
       "locale(DIFF-004)"
     ],
     "perf": {
-      "mount_ms": 3.16,
-      "note": "headless 实测 2026-11-24"
+      "mount_ms": 0.26,
+      "batch_100": 5.84,
+      "steady_frame_ms": 0.0021,
+      "invalidation_ms": 5.71,
+      "note": "headless 实测 2026-11-27：mount 0.26ms（面板开 0.17ms）/batch100 5.84ms（面板开 18.45ms，≤100）；稳态帧 0.0007–0.0021ms（retained 清脏后合成帧）/失效重绘 4.0–5.71ms（组件根标脏单帧含合成，400×300 CPU context，20 次均值）"
     }
   },
   "case": {
@@ -818,6 +821,12 @@
               },
               {
                 "kind": "fact",
+                "expr": "fact:tp.popup.w",
+                "expect": 168,
+                "note": "3 列 × timeColumnWidth 56"
+              },
+              {
+                "kind": "fact",
                 "expr": "fact:tp.popup.h",
                 "expect": 224,
                 "note": "8 行 × timeCellHeight 28"
@@ -830,10 +839,145 @@
                 "h_min": 210,
                 "h_max": 240,
                 "in_view": true,
-                "note": "F4 出流面板真实屏幕矩形：触发框下方、高224、视口内"
+                "note": "F4 出流面板真实屏幕矩形：触发框下方、高224、视口内",
+                "w_min": 166,
+                "w_max": 170
               }
             ],
             "theme": "default"
+          },
+          {
+            "name": "TP-g1 列数/文本（12h 四列）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp#0.panel_columns",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp#6.panel_columns",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp#6.panel_width",
+                "expect": 224,
+                "note": "4 列 ×56（上下午列）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp#1.text",
+                "expect": "13:30:56"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp#6.text",
+                "expect": "1:30:56 下午",
+                "note": "h/a 令牌 + zh 上下午"
+              }
+            ]
+          },
+          {
+            "name": "TP-s1 点选时/分（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "tp#7"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "tp#7",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "tp-popup-tp#7",
+                  "frac": [
+                    0.1667,
+                    0.4375
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "tp-popup-tp#7",
+                  "frac": [
+                    0.5,
+                    0.4375
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp.live7_hour",
+                "expect": 3,
+                "note": "小时列 row3"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp.live7_minute",
+                "expect": 3,
+                "note": "分钟列 row3"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp.popup_count",
+                "expect": 1,
+                "note": "选值不关闭面板"
+              }
+            ]
+          },
+          {
+            "name": "TP-c1 allowClear 清除（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "tp#7"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "tp#7",
+                  "frac": [
+                    0.82,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp.live7_cleared",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp.live7_has",
+                "expect": false
+              }
+            ]
           }
         ]
       },
@@ -885,6 +1029,94 @@
                 "kind": "fact",
                 "expr": "fact:tp#4.disabled",
                 "expect": true
+              }
+            ]
+          },
+          {
+            "name": "TP-dt1 disabledTime（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "tp#8"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "tp#8",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "tp-popup-tp#8",
+                  "frac": [
+                    0.1667,
+                    0.1875
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp.live8_hour",
+                "expect": 0,
+                "note": "1 点禁用 → 点击无效"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp.popup_count",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "TP-dt2 disabledTime 可选（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "tp#8"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "tp#8",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "tp-popup-tp#8",
+                  "frac": [
+                    0.1667,
+                    0.6875
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp.live8_hour",
+                "expect": 5
               }
             ]
           }

@@ -30,6 +30,10 @@ type DateEngineLocaleText struct {
 	ShortWeekDays   [7]string
 	ShortMonths     [12]string
 	FullMonths      [12]string
+	// TimePlaceholder 时间选择器占位；MeridiemAM/PM 12 小时制上下午文案。
+	TimePlaceholder string
+	MeridiemAM      string
+	MeridiemPM      string
 }
 
 // ResolveDateEngineLocale returns en defaults with zh-CN overrides.
@@ -47,6 +51,9 @@ func ResolveDateEngineLocale(locale string) DateEngineLocaleText {
 		ShortWeekDays:   [7]string{"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"},
 		ShortMonths:     [12]string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
 		FullMonths:      [12]string{"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"},
+		TimePlaceholder: "Select time",
+		MeridiemAM:      "AM",
+		MeridiemPM:      "PM",
 	}
 	if len(locale) >= 2 && (locale[0] == 'z' || locale[0] == 'Z') {
 		loc.Locale = "zh_CN"
@@ -59,6 +66,9 @@ func ResolveDateEngineLocale(locale string) DateEngineLocaleText {
 		loc.ShortWeekDays = [7]string{"日", "一", "二", "三", "四", "五", "六"}
 		loc.ShortMonths = [12]string{"1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"}
 		loc.FullMonths = loc.ShortMonths
+		loc.TimePlaceholder = "请选择时间"
+		loc.MeridiemAM = "上午"
+		loc.MeridiemPM = "下午"
 	}
 	return loc
 }

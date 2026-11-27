@@ -45,8 +45,13 @@ const (
 )
 
 var (
-	tpWin   *kit.Window
-	tpLive0 bool
+	tpWin          *kit.Window
+	tpLive0        bool
+	tpLive7Open    bool
+	tpLive7Sel     kit.DateEngineDate
+	tpLive7Has     bool
+	tpLive7Cleared bool
+	tpLive8Sel     kit.DateEngineDate
 )
 
 type tpFixture struct {
@@ -90,6 +95,26 @@ func tpFixtures() []tpFixture {
 	f6.Use12Hours = true
 	f6.Format = "h:mm:ss a"
 
+	// 真窗交互实例（首屏）：开合/选时选分/滚轮越 8 行/清除。
+	f7 := def
+	f7.TrackID = "tp#7"
+	f7.DefaultSet = true
+	f7.DefaultValue = kit.DateEngineDate{}
+	f7.AllowClear = true
+	f7.OnOpenChange = func(o bool) { tpLive7Open = o }
+	f7.OnChange = func(d kit.DateEngineDate) { tpLive7Sel, tpLive7Has = d, true }
+	f7.OnClear = func() { tpLive7Cleared, tpLive7Has = true, false }
+
+	// disabledTime：1/2 点不可选（官方 disabledTime）。
+	f8 := def
+	f8.TrackID = "tp#8"
+	f8.DefaultSet = true
+	f8.DefaultValue = kit.DateEngineDate{}
+	f8.DisabledTime = func(now kit.DateEngineDate) kit.DateEngineDisabledTime {
+		return kit.DateEngineDisabledTime{Hours: []int{1, 2}}
+	}
+	f8.OnChange = func(d kit.DateEngineDate) { tpLive8Sel = d }
+
 	return []tpFixture{
 		{ID: "tp#0", Demo: tpBasic, Props: f0},
 		{ID: "tp#1", Demo: tpValue, Props: f1},
@@ -98,6 +123,8 @@ func tpFixtures() []tpFixture {
 		{ID: "tp#4", Demo: tpDis, Props: f4},
 		{ID: "tp#5", Demo: tpStep, Props: f5},
 		{ID: "tp#6", Demo: tp12, Props: f6},
+		{ID: "tp#7", Demo: tpBasic, Props: f7},
+		{ID: "tp#8", Demo: tpBasic, Props: f8},
 	}
 }
 
@@ -116,11 +143,25 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		out[id+"use12"] = f.Props.Use12Hours
 		if inst := kit.BuildTimePicker(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
-			_, has := inst.Value()
+			v, has := inst.Value()
 			out[id+"has_value"] = has
+			pw, ph := inst.PanelSize()
+			out[id+"panel_columns"] = float64(inst.PanelColumns())
+			out[id+"panel_width"] = pw
+			out[id+"panel_height"] = ph
+			if has {
+				loc := kit.ResolveDateEngineLocale(kit.DefaultScopeCtx().Locale)
+				out[id+"text"] = kit.FormatDateEngineDate(v, f.Props.Format, false, loc, 0)
+			}
 		}
 	}
 	out["tp#0.is_open"] = tpLive0
+	out["tp.live7_open"] = tpLive7Open
+	out["tp.live7_hour"] = tpLive7Sel.Hour
+	out["tp.live7_minute"] = tpLive7Sel.Minute
+	out["tp.live7_has"] = tpLive7Has
+	out["tp.live7_cleared"] = tpLive7Cleared
+	out["tp.live8_hour"] = tpLive8Sel.Hour
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["tp.popup_count"] = float64(reg.Len())
@@ -159,10 +200,11 @@ func tpPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "time-picker", Title: "TimePicker 时间选择器",
 		What: []string{
-			"时间选择器（对齐 antd TimePicker 6.5.1：时/分/秒三列滚动选择 + 步长 + 12 小时制）",
-			"几何复用 DatePicker 面板 token：timeColumnWidth=controlHeightLG×1.4=56、timeCellHeight=28、timeColumnHeight=224",
-			"实例模式：触发框 paint 面 + 时/分/秒三列选择面板；列格点击选时/分/秒",
-			"未实现：RangePicker/disabledTime/浮层定位(F4)/locale",
+			"时间选择器（对齐 antd TimePicker 6.5.1：时/分/秒(/上下午)列滚动选择 + 步长 + 12 小时制）",
+			"几何复用 DatePicker 面板 token：timeColumnWidth=56、timeCellHeight=28、可视 8 行=224；面板宽=56×列数（3 列 168 / 12h 4 列 224）",
+			"实例模式：触发框 paint 面 + 列面板；每列独立滚动（滚轮/点击带偏移，选中项首行对齐）；disabledTime 禁用格；allowClear 清除",
+			"locale：占位符/此刻/上下午走 DateEngineLocaleText（zh-CN/en_US）",
+			"未实现：RangePicker/needConfirm/renderExtraFooter/changeOnScroll/web 专属；locale 属性与 RTL",
 		},
 		Demos: []doc.Demo{
 			{Title: tpBasic, Note: "官方 basic：默认时间。", Build: func(ctx kit.BuildContext) kit.Widget { return tpRow(tpBasic) }},

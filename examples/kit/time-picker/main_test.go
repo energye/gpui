@@ -11,8 +11,8 @@ import (
 
 func TestTimePickerFixtures_DriftGuard(t *testing.T) {
 	fx := tpFixtures()
-	if len(fx) != 7 {
-		t.Fatalf("fixtures = %d want 7", len(fx))
+	if len(fx) != 9 {
+		t.Fatalf("fixtures = %d want 9", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "tp#"+itoa(i) {
@@ -40,7 +40,7 @@ func TestTimePickerFixtures_DriftGuard(t *testing.T) {
 	if spec.Case.Structure.APIRows != 38 {
 		t.Fatalf("apiRows = %d want 38", spec.Case.Structure.APIRows)
 	}
-	facts := namespacedFacts(uitest.ThemeTokens("default"))
+	facts := namespacedFacts(uitest.ThemeTokens("default"), nil)
 	n := 0
 	for k := range facts {
 		if len(k) > 3 && k[:3] == "tp#" {

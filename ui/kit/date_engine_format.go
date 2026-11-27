@@ -71,6 +71,12 @@ func splitDateEngineFormat(format string) []dateEngineToken {
 		case strings.HasPrefix(rest, "wo"):
 			out = append(out, dateEngineToken{kind: "wo"})
 			i += 2
+		case strings.HasPrefix(rest, "h"):
+			out = append(out, dateEngineToken{kind: "h"})
+			i++
+		case strings.HasPrefix(rest, "a"):
+			out = append(out, dateEngineToken{kind: "a"})
+			i++
 		case strings.HasPrefix(rest, "Q"):
 			out = append(out, dateEngineToken{kind: "Q"})
 			i++
@@ -118,6 +124,18 @@ func FormatDateEngineDate(d DateEngineDate, format string, buddhist bool, loc Da
 			b.WriteString(strconv.Itoa(d.Day))
 		case "HH":
 			b.WriteString(pad2(d.Hour))
+		case "h":
+			h := d.Hour % 12
+			if h == 0 {
+				h = 12
+			}
+			b.WriteString(strconv.Itoa(h))
+		case "a":
+			if d.Hour < 12 {
+				b.WriteString(loc.MeridiemAM)
+			} else {
+				b.WriteString(loc.MeridiemPM)
+			}
 		case "mm":
 			b.WriteString(pad2(d.Minute))
 		case "ss":
@@ -213,6 +231,8 @@ func compileDateEngineParser(format string) (*regexp.Regexp, []dateEngineParseGr
 		case "DD", "D":
 			num("D", 1, 2)
 		case "HH":
+			num("h", 1, 2)
+		case "h":
 			num("h", 1, 2)
 		case "mm":
 			num("m", 1, 2)
