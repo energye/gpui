@@ -1241,3 +1241,12 @@
 | kit | `ui/kit/date_picker_render` | `dpModeToEngine/modePicker`；受控 mode 在 Build/updateProps 重放；needConfirm=false 隐藏页脚 + 即时 onChange/即时提交 | 视图与确认语义 |
 | 示例 | `examples/kit/date-picker` | dp#12（受控 month）+ facts `mode`/`live0_mode`/`live6_mode`；DP-p1/DP-p3 断言补 mode | 四主题 audit + fp 重基线 |
 | 测试 | `ui/kit/date_picker_render_test.go` | 受控 mode 回显 / onPanelChange mode / needConfirm=false | — |
+
+## 2026-11-27 修订（DatePicker presets）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/date_picker_props` | +`DatePickerPreset{Label,Value,ValueFunc,Resolve}`、`DatePickerProps.Presets`/`DatePickerRangeProps.Presets` | 官方 presets |
+| kit | `ui/kit/date_picker_render` / `date_picker_range` | 左列绘制/点击分流/内容平移；`applyPreset`；`presetsPad`（120）；`PanelSize` 含列 | 快捷项 |
+| 示例 | `examples/kit/date-picker` | dp#13（presets）+ 真窗 DP-pre1；facts `live13_day`/`rp.presets_panel_w` | 四主题 audit + fp 重基线 |
+| 测试 | `ui/kit/date_picker_render_test.go` | 单/区间预设、ValueFunc、面板宽 | — |

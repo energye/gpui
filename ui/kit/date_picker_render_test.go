@@ -404,3 +404,47 @@ func TestDatePickerNeedConfirmFalse(t *testing.T) {
 		t.Fatalf("date immediate commit = %+v open=%v", got, in.IsOpen())
 	}
 }
+
+func TestDatePickerPresets(t *testing.T) {
+	var got DateEngineDate
+	p := DefaultDatePickerProps()
+	p.TrackID = "t-presets"
+	p.Presets = []DatePickerPreset{
+		{Label: "Today", Value: []DateEngineDate{DateEngineDateOf(2026, 9, 21)}},
+		{Label: "Tomorrow", ValueFunc: func() []DateEngineDate { return []DateEngineDate{DateEngineDateOf(2026, 9, 22)} }},
+	}
+	p.OnChange = func(d DateEngineDate) { got = d }
+	in := newTestDatePicker(p)
+	if w, _ := in.PanelSize(); w != 408 {
+		t.Fatalf("presets panel width = %g want 408 (288+120)", w)
+	}
+	in.applyPreset(0)
+	if !got.SameDay(DateEngineDateOf(2026, 9, 21)) {
+		t.Fatalf("preset0 = %+v", got)
+	}
+	in.applyPreset(1)
+	if !got.SameDay(DateEngineDateOf(2026, 9, 22)) {
+		t.Fatalf("preset func = %+v", got)
+	}
+}
+
+func TestDatePickerRangePresets(t *testing.T) {
+	var s0, e0 DateEngineDate
+	p := DefaultDatePickerRangeProps()
+	p.TrackID = "t-range-presets"
+	p.Presets = []DatePickerPreset{{Label: "一周", Value: []DateEngineDate{
+		DateEngineDateOf(2026, 9, 14), DateEngineDateOf(2026, 9, 20),
+	}}}
+	p.OnChangeRange = func(a, b DateEngineDate) { s0, e0 = a, b }
+	in := BuildDatePickerRange(DefaultScopeCtx(), p)
+	if w, _ := in.PanelSize(); w != 696 {
+		t.Fatalf("range presets panel width = %g want 696 (576+120)", w)
+	}
+	in.applyPreset(0)
+	if !s0.SameDay(DateEngineDateOf(2026, 9, 14)) || !e0.SameDay(DateEngineDateOf(2026, 9, 20)) {
+		t.Fatalf("range preset = %+v..%+v", s0, e0)
+	}
+	if in.IsOpen() {
+		t.Fatal("range preset must close")
+	}
+}

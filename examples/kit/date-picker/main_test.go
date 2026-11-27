@@ -11,8 +11,8 @@ import (
 
 func TestDatePickerFixtures_DriftGuard(t *testing.T) {
 	fx := dpFixtures()
-	if len(fx) != 13 {
-		t.Fatalf("fixtures = %d want 13", len(fx))
+	if len(fx) != 14 {
+		t.Fatalf("fixtures = %d want 14", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "dp#"+itoa(i) {

@@ -23,6 +23,22 @@ const (
 	DatePickerPickerQuarter DatePickerPicker = "quarter"
 )
 
+// DatePickerPreset is one shortcut entry (official presets).
+// Value 单日期用第 1 项；区间用前 2 项；ValueFunc 优先。
+type DatePickerPreset struct {
+	Label     string
+	Value     []DateEngineDate
+	ValueFunc func() []DateEngineDate
+}
+
+// Resolve returns the preset dates.
+func (p DatePickerPreset) Resolve() []DateEngineDate {
+	if p.ValueFunc != nil {
+		return p.ValueFunc()
+	}
+	return p.Value
+}
+
 // DatePickerProps configures one DatePicker.
 type DatePickerProps struct {
 	Picker         DatePickerPicker
@@ -56,6 +72,7 @@ type DatePickerProps struct {
 	OnOpenChange   func(bool)
 	OnClear        func()
 	OnOk           func(value DateEngineDate)
+	Presets        []DatePickerPreset
 	// OnPanelChange fires after header navigation with the new panel month
 	// (official onPanelChange(value, mode) 的 value 面；mode 参数待面板族落地).
 	OnPanelChange func(view DateEngineDate, mode DatePickerPicker)

@@ -124,9 +124,19 @@ func (in *DatePickerInstance) panelSize() (float64, float64) {
 		if in.needConfirm() {
 			h += r.TimeCellHeight
 		}
-		return w + r.TimeColumnWidth*float64(in.tm.count()), h
+		return w + r.TimeColumnWidth*float64(in.tm.count()) + in.presetsPad(), h
 	}
-	return dpBasePanelSize(r, in.kind, in.mode)
+	w, h := dpBasePanelSize(r, in.kind, in.mode)
+	return w + in.presetsPad(), h
+}
+
+// presetsPad reports the left presets column width (0 when inactive).
+func (in *DatePickerInstance) presetsPad() float64 {
+	if len(in.props.Presets) == 0 || in.mode != DateEngineModeDate || in.kind == DatePickerPickerMonth ||
+		in.kind == DatePickerPickerYear || in.kind == DatePickerPickerQuarter {
+		return 0
+	}
+	return in.r.PresetsWidth
 }
 
 // dpBasePanelSize is panelSize without the showTime extension.
@@ -407,7 +417,17 @@ func (in *DatePickerInstance) viewStart() DateEngineDate {
 
 // onPanelTapAt routes a click inside the panel (header nav/drill, body cells).
 func (in *DatePickerInstance) onPanelTapAt(x, y float64) {
+	pad := in.presetsPad()
+	if pad > 0 && x < pad {
+		idx := int((y - in.r.TextHeight - 8) / 28)
+		if idx >= 0 && idx < len(in.props.Presets) {
+			in.applyPreset(idx)
+		}
+		return
+	}
+	x -= pad
 	pw, _ := in.panelSize()
+	pw -= pad
 	if y < in.r.TextHeight {
 		const nav = 32.0
 		switch {
@@ -718,6 +738,12 @@ func (in *DatePickerInstance) paintPanel(pc *rendering.PaintContext, size render
 
 	in.paintPanelHeader(pc, w, in.headerTitle())
 
+	pad := in.presetsPad()
+	if pad > 0 {
+		in.paintPresets(pc, size, pad)
+	}
+	pc.Save()
+	pc.Translate(pad, 0)
 	switch {
 	case in.kind == DatePickerPickerQuarter:
 		in.paintQuarterPanel(pc, size)
@@ -731,6 +757,27 @@ func (in *DatePickerInstance) paintPanel(pc *rendering.PaintContext, size render
 	if in.showTimeActive() {
 		in.paintTimeColumns(pc, size)
 	}
+	pc.RestoreCanvas()
+}
+
+// paintPresets draws the left shortcut column.
+func (in *DatePickerInstance) paintPresets(pc *rendering.PaintContext, size rendering.Size, pad float64) {
+	r := in.r
+	split := in.ctx.Theme.ColorSplit
+	rendering.FillRect(pc, pad-in.ctx.Theme.LineWidth, 0, in.ctx.Theme.LineWidth, size.Height, split.R, split.G, split.B, split.A)
+	for i, p := range in.props.Presets {
+		cy := r.TextHeight + 8 + float64(i)*28 + 14
+		in.paintText(pc, p.Label, r.PadInline, cy, r.FontSize, r.CellSelectedBg)
+	}
+}
+
+// applyPreset commits one preset (single picker).
+func (in *DatePickerInstance) applyPreset(idx int) {
+	vals := in.props.Presets[idx].Resolve()
+	if len(vals) == 0 {
+		return
+	}
+	in.commit(vals[0])
 }
 
 // paintTimeColumns draws the showTime columns + footer (Now / OK).

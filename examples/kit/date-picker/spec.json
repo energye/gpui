@@ -341,7 +341,7 @@
       "table": "共同的 API",
       "parent": "共同的 api",
       "desc": "预设时间范围快捷选择, 自 `5.8.0` 起 value 支持函数返回值",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Presets"
     },
     {
       "name": "size",
@@ -991,7 +991,7 @@
       "table": "RangePicker",
       "parent": "rangepicker",
       "desc": "预设时间范围快捷选择，自 `5.8.0` 起 value 支持函数返回值",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Presets"
     },
     {
       "name": "renderExtraFooter",
@@ -4328,15 +4328,15 @@
     {
       "id": "DIFF-001",
       "item": "RangePicker 扩展",
-      "official": "presets/allowEmpty/order/activeBar/hover 预览/时间范围",
-      "kit": "已实现：双面板区间（两次点击、倒序交换、双屏翻月、allowClear、disabledDate/min-max）；余 presets/allowEmpty/order/activeBar/hover/时间",
+      "official": "allowEmpty/order/activeBar/hover 预览/时间范围",
+      "kit": "已实现：双面板区间/presets/allowClear/disabledDate；余 allowEmpty/order/activeBar/hover/时间",
       "why": "区间扩展小件"
     },
     {
       "id": "DIFF-002",
-      "item": "presets/multiple/order/web 专属",
-      "official": "presets、multiple、order、panelRender/cellRender/components",
-      "kit": "面板族/mode/needConfirm/onPanelChange 已实现；presets/multiple/order 未实现",
+      "item": "multiple/order/web 专属",
+      "official": "multiple、order、panelRender/cellRender/components",
+      "kit": "面板族/mode/needConfirm/onPanelChange/presets 已实现；multiple/order 未实现",
       "why": "剩余交互小件"
     },
     {
@@ -4623,6 +4623,53 @@
                 "expr": "fact:dp.popup_count",
                 "expect": 0,
                 "note": "OK 提交并关闭"
+              }
+            ]
+          },
+          {
+            "name": "DP-pre1 presets 快捷项（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "dp#13"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "dp#13",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "click": {
+                  "anchor": "dp-popup-dp#13",
+                  "frac": [
+                    0.147,
+                    0.201
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live13_day",
+                "expect": 21,
+                "note": "左列「今天」→ 2026-09-21 并关闭"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.popup_count",
+                "expect": 0
               }
             ]
           }
@@ -4974,6 +5021,18 @@
                 "expr": "fact:dp#12.mode",
                 "expect": "month",
                 "note": "受控 Mode=month"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#13.panel_w",
+                "expect": 408,
+                "note": "288+presets 120"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rp.presets_panel_w",
+                "expect": 696,
+                "note": "576+120"
               }
             ]
           },

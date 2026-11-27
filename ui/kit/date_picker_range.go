@@ -44,6 +44,7 @@ type DatePickerRangeProps struct {
 	OnChangeRange func(start, end DateEngineDate)
 	OnOpenChange  func(bool)
 	OnClear       func()
+	Presets       []DatePickerPreset
 	TrackID       string
 }
 
@@ -193,6 +194,13 @@ func (in *DatePickerRangeInstance) displayFormat() string {
 
 func (in *DatePickerRangeInstance) panelHeight() float64 { return in.r.PanelHeight }
 
+func (in *DatePickerRangeInstance) presetsPad() float64 {
+	if len(in.props.Presets) == 0 {
+		return 0
+	}
+	return in.r.PresetsWidth
+}
+
 func (in *DatePickerRangeInstance) refresh() {
 	in.r = ResolveDatePicker(in.ctx.Theme, DatePickerProps{
 		Size: in.props.Size, Variant: in.props.Variant, VariantSet: in.props.VariantSet,
@@ -211,7 +219,7 @@ func (in *DatePickerRangeInstance) refresh() {
 	in.canvas = rendering.NewAbsoluteBox(w, h)
 	in.canvas.Place(in.trigger, 0, 0)
 	if in.open {
-		in.panel = prim.NewCustomPaint(in.r.PanelWidth*2, in.panelHeight(), in.paintPanel, true, nil)
+		in.panel = prim.NewCustomPaint(in.r.PanelWidth*2+in.presetsPad(), in.panelHeight(), in.paintPanel, true, nil)
 		in.panel.SetDebugName("rangepicker-panel-" + in.props.TrackID)
 	} else {
 		in.panel = nil
@@ -259,6 +267,15 @@ func (in *DatePickerRangeInstance) onTapAt(x, y float64) {
 }
 
 func (in *DatePickerRangeInstance) onPanelTapAt(x, y float64) {
+	pad := in.presetsPad()
+	if pad > 0 && x < pad {
+		idx := int((y - in.r.TextHeight - 8) / 28)
+		if idx >= 0 && idx < len(in.props.Presets) {
+			in.applyPreset(idx)
+		}
+		return
+	}
+	x -= pad
 	half := in.r.PanelWidth
 	side := 0
 	if x >= half {
@@ -333,6 +350,26 @@ func (in *DatePickerRangeInstance) pick(d DateEngineDate) {
 	in.notifyChanged()
 }
 
+// applyPreset commits one range preset.
+func (in *DatePickerRangeInstance) applyPreset(idx int) {
+	vals := in.props.Presets[idx].Resolve()
+	if len(vals) < 2 {
+		return
+	}
+	a, b := vals[0], vals[1]
+	in.value[0], in.value[1] = &a, &b
+	in.pickStart = true
+	if in.props.OnChangeRange != nil {
+		in.props.OnChangeRange(a, b)
+	}
+	in.open = false
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
 func (in *DatePickerRangeInstance) clear() {
 	in.value[0], in.value[1] = nil, nil
 	in.pickStart = true
@@ -356,7 +393,7 @@ func (in *DatePickerRangeInstance) syncPopup() {
 	}
 	if in.open && in.panel != nil {
 		in.popups.Set(in.popupID, PopupEntry{
-			Anchor: in.triggerAbs, Width: in.r.PanelWidth * 2, Height: in.panelHeight(),
+			Anchor: in.triggerAbs, Width: in.r.PanelWidth*2 + in.presetsPad(), Height: in.panelHeight(),
 			Placement: overlay.Bottom, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})
@@ -429,6 +466,18 @@ func (in *DatePickerRangeInstance) paintPanel(pc *rendering.PaintContext, size r
 	}
 	r := in.r
 	rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.PanelRadius, r.PanelBg.R, r.PanelBg.G, r.PanelBg.B, r.PanelBg.A)
+	pad := in.presetsPad()
+	if pad > 0 {
+		split := in.ctx.Theme.ColorSplit
+		rendering.FillRect(pc, pad-in.ctx.Theme.LineWidth, 0, in.ctx.Theme.LineWidth, size.Height, split.R, split.G, split.B, split.A)
+		for i, p := range in.props.Presets {
+			cy := r.TextHeight + 8 + float64(i)*28 + 14
+			paintLabelAt(pc, in.ctx, p.Label, r.PadInline, cy, r.FontSize, r.CellSelectedBg)
+		}
+		pc.Save()
+		pc.Translate(pad, 0)
+		defer pc.RestoreCanvas()
+	}
 	band := [2]*DateEngineDate{}
 	if in.value[0] != nil && in.value[1] != nil {
 		band = in.value
@@ -450,6 +499,11 @@ func (in *DatePickerRangeInstance) headerTitle(view DateEngineDate) string {
 func (in *DatePickerRangeInstance) Outer() rendering.RenderObject { return in.outer }
 
 func (in *DatePickerRangeInstance) Size() (float64, float64) { return in.width(), in.r.Height }
+
+// PanelSize reports the live panel size.
+func (in *DatePickerRangeInstance) PanelSize() (float64, float64) {
+	return in.r.PanelWidth*2 + in.presetsPad(), in.panelHeight()
+}
 
 func (in *DatePickerRangeInstance) updateProps(p DatePickerRangeProps) {
 	in.props = p

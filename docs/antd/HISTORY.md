@@ -2529,3 +2529,21 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线 Δ=0；api-audit red=0（45 impl/67 diff）；coverage PASS；officialcheck 0/0。
 - **未做**：presets/multiple/order；locale 属性/RTL。
 - **提交**：本提交（`[组件] DatePicker mode/needConfirm/onPanelChange(mode)`）。
+
+### 组件轮：DatePicker presets（左列快捷项，日期/区间共用）（F3，2026-11-27）
+
+> **对标卡（模板 §3；取自 antd `date-picker` presets demo 与 `PresetsWidth=120` token）**
+> - **几何**：预设列宽 120（`PresetsWidth`），分隔线 colorSplit；项行高 28、自 header 下 8px 起；面板宽 = 原宽 + 120（日期 408 / 区间 696 / showTime 576）
+> - **交互规则**：点预设项 → 应用其值并关闭（单日期取第 1 项，区间取前 2 项）；`ValueFunc` 优先于 `Value`；与 showTime/区间共用同一列
+> - **demo 覆盖表**：presets（日期与 range）→ 本轮对齐；multiple/order → 缺失(DIFF-002)；allowEmpty/order/activeBar/hover → 缺失(DIFF-001)
+> - **缺口清单**：multiple/order；allowEmpty/activeBar/hover/时间范围；locale 属性/RTL
+
+- **实现**：`DatePickerPreset`（Label/Value/ValueFunc/Resolve）+ `DatePickerProps.Presets` + `DatePickerRangeProps.Presets`；面板左列绘制（`paintPresets`）、点击优先分流（x<pad → 预设行）、内容整体 `Translate(pad)`；`applyPreset` 单/区间分别提交；尺寸 `presetsPad()`（日期 408/区间 696/showTime 576）。
+- **窗口自测**：dp#13（presets 两张卡）首屏；真窗 DP-pre1：开面板 → 点左列「今天」→ 2026-09-21 并关闭（`live13_day=21`）；单测覆盖单/区间预设与 ValueFunc、面板宽（408/696）。
+- **冗余复盘（file:line）**：列绘制与鼠标分流在 DatePicker（ui/kit/date_picker_render.go:paintPresets/applyPreset）与 Range（ui/kit/date_picker_range.go）各 10 行内，数据模型单一 `DatePickerPreset.Resolve`；未新增引擎 API。
+- **根因与修复层**：缺口=无 presets 面；实现在组件渲染层，示例只摆位/观测。
+- **方案取舍**：①预设列左置（官方形态），内容整体平移；②区间预设同样落地（共用类型），真窗仅单日期（区间两步点击受 K9）；③`multiple/order` 不在本轮硬凑。
+- **完美形态四象限**：逻辑 单测（单/区间/ValueFunc/宽度）U；视觉 四主题 audit+fp U；交互 真窗点预设 U；无动画。
+- **验收证据**：四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线 Δ=0；api-audit red=0（**47 impl**/65 diff）；coverage PASS；officialcheck 0/0。
+- **未做**：multiple/order；allowEmpty/activeBar/hover/时间范围；locale 属性/RTL。
+- **提交**：本提交（`[组件] DatePicker presets：左列快捷项（日期/区间）`）。
