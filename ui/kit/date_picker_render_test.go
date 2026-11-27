@@ -707,3 +707,58 @@ func TestDatePickerRangeTyped(t *testing.T) {
 		t.Fatal("range typed commit must close")
 	}
 }
+
+func TestDatePickerRTLMirror(t *testing.T) {
+	mk := func(dir Direction) *DatePickerInstance {
+		p := DefaultDatePickerProps()
+		p.TrackID = "t-rtl"
+		p.DefaultSet = true
+		p.DefaultValue = DateEngineDateOf(2026, 9, 10)
+		ctx := DefaultScopeCtx().WithDir(dir)
+		return BuildDatePicker(ctx, p)
+	}
+	ltr := mk(ScopeDirLTR)
+	rtl := mk(ScopeDirRTL)
+	// 视觉列 2（Sep16）的 LTR x 与 RTL 镜像 x 应选中同一天。
+	y := ltr.gridTop() + 2*ltr.r.RowHeight + ltr.r.RowHeight/2
+	xL := ltr.r.DatePanelPadH + 2*ltr.r.CellWidth + ltr.r.CellWidth/2
+	xR := ltr.r.PanelWidth - xL
+	ltr.onPanelTapAt(xL, y)
+	rtl.onPanelTapAt(xR, y)
+	lv, _ := ltr.Value()
+	rv, _ := rtl.Value()
+	if !lv.SameDay(DateEngineDateOf(2026, 9, 16)) || !rv.SameDay(lv) {
+		t.Fatalf("mirror select ltr=%+v rtl=%+v", lv, rv)
+	}
+	// Header：RTL 左侧 ← 语义为"下一月"。
+	ltr2 := mk(ScopeDirLTR)
+	rtl2 := mk(ScopeDirRTL)
+	ltr2.onPanelTapAt(10, 10)
+	rtl2.onPanelTapAt(10, 10)
+	ly, lm := ltr2.ViewMonth()
+	ry, rm := rtl2.ViewMonth()
+	if ly != 2026 || lm != 8 || ry != 2026 || rm != 10 {
+		t.Fatalf("header rtl ltr=%d-%d rtl=%d-%d want 2026-08 / 2026-10", ly, lm, ry, rm)
+	}
+}
+
+func TestTimePickerRTLMirror(t *testing.T) {
+	mk := func(dir Direction) *TimePickerInstance {
+		p := DefaultTimePickerProps()
+		p.TrackID = "t-tp-rtl"
+		p.DefaultSet = true
+		p.DefaultValue = DateEngineDate{Hour: 8}
+		return BuildTimePicker(DefaultScopeCtx().WithDir(dir), p)
+	}
+	ltr := mk(ScopeDirLTR)
+	rtl := mk(ScopeDirRTL)
+	ltr.scroll[0], rtl.scroll[0] = 0, 0
+	y := 3*ltr.r.TimeCellHeight + ltr.r.TimeCellHeight/2
+	ltr.onPanelTapAt(28, y)                  // 视觉第 0 列
+	rtl.onPanelTapAt(rtl.panelWidth()-28, y) // RTL 视觉第 0 列 = 逻辑第 0 列
+	lv, _ := ltr.Value()
+	rv, _ := rtl.Value()
+	if lv.Hour != 3 || rv.Hour != 3 {
+		t.Fatalf("tp rtl mirror ltr=%d rtl=%d want 3", lv.Hour, rv.Hour)
+	}
+}

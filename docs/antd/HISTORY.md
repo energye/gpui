@@ -2710,3 +2710,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：逻辑 单测 U；视觉 值文本单次绘制、指纹重基线；交互 DP/RP 真窗 U，TP 单测 U；无动画。
 - **验收**：全示例编译 + 88 窗回归 + DP/TP 四主题（spec-auto/audit/fp baseline→check）。
 - **提交**：本提交（`[组件] K11 续刀：共享键入件 + Time/Range 键入 + a 令牌 + mask`）。
+
+### 组件轮：DatePicker/TimePicker RTL 镜像语义（F3，2026-11-27）
+
+> **对标卡**：antd RTL 下面板整体镜像——日期/月/年/季网格列序反转、表头箭头方向语义反转、时间列顺序反转、区间左右屏交换。
+- **实现**：`rtl()` 读 scope.Dir；`gridCX/logicalFromX`（DP 3/4/7/8 列通用镜像）、header 图标左右互换 + 左箭头语义=下一月、日期/月/年/季绘制与点击镜像；TP `colX/colFromX`（时间列顺序镜像，含滚轮取列）；showTime 时间块与 Range 双屏左右交换。
+- **自测**：单测 `TestDatePickerRTLMirror`（视觉列 2 的 LTR/RTL 点击选中同一天；RTL 左箭头=下一月）、`TestTimePickerRTLMirror`（视觉首列在 LTR/RTL 选中同一小时）。
+- **冗余复盘**：镜像只做坐标映射（每组件 2 个 helper），写读同一套逻辑，无第二份布局代码。
+- **根因与修复层**：缺口=RTL 未消费 scope.Dir；修在组件绘制/路由层。
+- **方案取舍**：镜像语义覆盖绘制+命中两端（只镜像绘制会造成点错列）；真窗 RTL 车道（全套用例带 dir 维度）单列，避免与现有 LTR 基线混淆。
+- **完美形态四象限**：逻辑 单测 U；视觉 LTR 四主题 fp Δ=0（默认方向不变）；交互 镜像命中 U（单测）；无动画。
+- **验收**：DP/TP 四主题 `-spec-auto`/`--audit`/`-fp check`（LTR 车道）。
+- **未做**：真窗 RTL 车道与官方 RTL 读数（下一轮）。
+- **提交**：本提交（`[组件] RTL 镜像语义（Date/Time/区间）`）。

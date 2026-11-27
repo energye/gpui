@@ -94,6 +94,25 @@ func (in *TimePickerInstance) PanelSize() (float64, float64) {
 	return in.panelWidth(), in.panelHeight()
 }
 
+func (in *TimePickerInstance) rtl() bool { return in.ctx.Dir == ScopeDirRTL }
+
+// colX returns the x of one logical column (RTL mirrored).
+func (in *TimePickerInstance) colX(c int) float64 {
+	v := c
+	if in.rtl() {
+		v = in.columnCount() - 1 - c
+	}
+	return float64(v) * in.r.TimeColumnWidth
+}
+
+func (in *TimePickerInstance) colFromX(x float64) int {
+	v := int(x / in.r.TimeColumnWidth)
+	if in.rtl() {
+		v = in.columnCount() - 1 - v
+	}
+	return v
+}
+
 func (in *TimePickerInstance) width() float64 {
 	if in.props.Width > 0 {
 		return in.props.Width
@@ -306,7 +325,7 @@ func (in *TimePickerInstance) onPanelTapAt(x, y float64) {
 		in.setNow()
 		return
 	}
-	col := int(x / in.r.TimeColumnWidth)
+	col := in.colFromX(x)
 	if col < 0 || col >= in.columnCount() {
 		return
 	}
@@ -501,7 +520,7 @@ func (in *TimePickerInstance) paintPanel(pc *rendering.PaintContext, size render
 	rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.PanelRadius, r.PanelBg.R, r.PanelBg.G, r.PanelBg.B, r.PanelBg.A)
 	dis := in.disabledUnits()
 	for col := 0; col < in.columnCount(); col++ {
-		cx := float64(col) * r.TimeColumnWidth
+		cx := in.colX(col)
 		vals := in.columnValues(col)
 		sel := in.selectedIndex(col)
 		for i, v := range vals {

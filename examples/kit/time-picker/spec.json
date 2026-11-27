@@ -633,10 +633,10 @@
     },
     {
       "id": "DIFF-004",
-      "item": "locale/RTL",
-      "official": "locale 属性、RTL",
-      "kit": "占位符/此刻/上下午/12h 文案已按 scope locale（zh-CN/en_US）；locale 属性与 RTL 未开放",
-      "why": "RTL/显式 locale 属性挂账"
+      "item": "RTL",
+      "official": "RTL 镜像布局",
+      "kit": "RTL 镜像语义已实现（日期网格/表头箭头/时间列/区间左右屏，单测 LTR↔RTL 对照）；真窗 RTL 车道与官方读数待补",
+      "why": "真窗 RTL 车道需整套用例带 dir 维度"
     }
   ],
   "benchmark": {

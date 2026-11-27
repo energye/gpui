@@ -1346,3 +1346,12 @@
 | kit | `ui/kit/typed_input.go` | +`SelectAll()`；三组件点击聚焦路径显式 RequestFocus+SelectAll | 已聚焦时 RequestFocus 为 no-op 的补偿 |
 | 示例 | `examples/kit/date-picker` | 「掩码」独立段（dp#15 置首屏）；恢复 DP-mask1 | 卡超窗修复 |
 | 示例 | `examples/kit/time-picker` | 恢复 TP-t1（键入时间） | — |
+
+## 2026-11-27 修订（RTL 镜像语义）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/date_picker_render` | `rtl/gridCX/logicalFromX`；header 图标/导航反转；日期/月/年/季绘制与命中镜像 | scope.Dir=RTL |
+| kit | `ui/kit/date_picker_range_render` | 左右屏交换 + 网格镜像（`rtl()`） | 区间 RTL |
+| kit | `ui/kit/time_picker_render` | `colX/colFromX`（时间列顺序镜像，滚轮取列同步） | 时间 RTL |
+| 测试 | `ui/kit/date_picker_render_test.go` | LTR↔RTL 点击对照、RTL 表头语义 | — |

@@ -369,6 +369,8 @@ func (in *DatePickerRangeInstance) panelHeight() float64 {
 
 func (in *DatePickerRangeInstance) showTime() bool { return in.props.ShowTime }
 
+func (in *DatePickerRangeInstance) rtl() bool { return in.ctx.Dir == ScopeDirRTL }
+
 func (in *DatePickerRangeInstance) initTimeModel() {
 	sec := true
 	if in.props.TimeFormat != "" {
@@ -574,6 +576,11 @@ func (in *DatePickerRangeInstance) onPanelTapAt(x, y float64) {
 	side := 0
 	if x >= half {
 		side = 1
+	}
+	if in.rtl() {
+		side = 1 - side
+	}
+	if x >= half {
 		x -= half
 	}
 	view := in.viewL
@@ -899,10 +906,14 @@ func (in *DatePickerRangeInstance) paintPanel(pc *rendering.PaintContext, size r
 		band = pv
 	}
 	selL, selR := in.value[0], in.value[1]
-	paintPanelHeaderAt(pc, in.ctx, r, 0, r.PanelWidth, in.headerTitle(in.viewL))
-	paintDateGrid(pc, in.ctx, r, in.loc, in.weekStart, in.viewL, selL, band, 0, 0, false, r.PanelWidth, in.props.toDateProps(), nil)
-	paintPanelHeaderAt(pc, in.ctx, r, r.PanelWidth, r.PanelWidth, in.headerTitle(in.viewR))
-	paintDateGrid(pc, in.ctx, r, in.loc, in.weekStart, in.viewR, selR, band, r.PanelWidth, 0, false, r.PanelWidth, in.props.toDateProps(), nil)
+	lx, rx := 0.0, r.PanelWidth
+	if in.rtl() {
+		lx, rx = r.PanelWidth, 0
+	}
+	paintPanelHeaderAt(pc, in.ctx, r, lx, r.PanelWidth, in.headerTitle(in.viewL))
+	paintDateGrid(pc, in.ctx, r, in.loc, in.weekStart, in.viewL, selL, band, lx, 0, false, r.PanelWidth, in.props.toDateProps(), nil, in.rtl())
+	paintPanelHeaderAt(pc, in.ctx, r, rx, r.PanelWidth, in.headerTitle(in.viewR))
+	paintDateGrid(pc, in.ctx, r, in.loc, in.weekStart, in.viewR, selR, band, rx, 0, false, r.PanelWidth, in.props.toDateProps(), nil, in.rtl())
 	if in.showTime() {
 		in.paintTimePanels(pc, size)
 	}

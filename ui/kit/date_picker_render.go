@@ -227,6 +227,27 @@ func (in *DatePickerInstance) localeName(scope string) string {
 	return scope
 }
 
+// gridCX returns the x of a logical column in an N-column grid.
+func (in *DatePickerInstance) gridCX(x0, pad, cw float64, cols, logical int) float64 {
+	v := logical
+	if in.rtl() {
+		v = cols - 1 - logical
+	}
+	return x0 + pad + float64(v)*cw
+}
+
+// logicalFromX maps an x to the logical column (RTL mirrored).
+func (in *DatePickerInstance) logicalFromX(x, x0, pad, cw float64, cols int) int {
+	v := int((x - x0 - pad) / cw)
+	if in.rtl() {
+		v = cols - 1 - v
+	}
+	return v
+}
+
+// rtl reports right-to-left layout (scope direction).
+func (in *DatePickerInstance) rtl() bool { return in.ctx.Dir == ScopeDirRTL }
+
 // inputEnabled reports whether the trigger hosts a typed editor (K11: date only this slice).
 func (in *DatePickerInstance) inputEnabled() bool {
 	return in.kind == DatePickerPickerDate && !in.props.Disabled
@@ -615,11 +636,15 @@ func (in *DatePickerInstance) onPanelTapAt(x, y float64) {
 	pw -= pad
 	if y < in.r.TextHeight {
 		const nav = 32.0
+		prev, next := -1, 1
+		if in.rtl() {
+			prev, next = 1, -1
+		}
 		switch {
 		case x < nav:
-			in.shiftPanel(-1)
+			in.shiftPanel(prev)
 		case x > pw-nav:
-			in.shiftPanel(1)
+			in.shiftPanel(next)
 		default:
 			in.drill()
 		}
@@ -642,6 +667,9 @@ func (in *DatePickerInstance) onPanelTapAt(x, y float64) {
 		// 时间列。
 		if x >= baseW {
 			col := int((x - baseW) / in.r.TimeColumnWidth)
+			if in.rtl() {
+				col = in.tm.count() - 1 - col
+			}
 			if col < 0 || col >= in.tm.count() {
 				return
 			}
@@ -657,7 +685,7 @@ func (in *DatePickerInstance) onPanelTapAt(x, y float64) {
 	if in.kind == DatePickerPickerQuarter {
 		pad := in.ctx.Theme.PaddingXS
 		cw := (pw - 2*pad) / 4
-		col := int((x - pad) / cw)
+		col := in.logicalFromX(x, 0, pad, cw, 4)
 		if col < 0 || col > 3 {
 			return
 		}
@@ -668,7 +696,7 @@ func (in *DatePickerInstance) onPanelTapAt(x, y float64) {
 		pad := in.ctx.Theme.PaddingXS
 		cw := (pw - 2*pad) / 3
 		row := int((y - in.r.TextHeight) / in.r.YearPanelCellHeight)
-		col := int((x - pad) / cw)
+		col := in.logicalFromX(x, 0, pad, cw, 3)
 		if row < 0 || row > 3 || col < 0 || col > 2 {
 			return
 		}
@@ -688,7 +716,7 @@ func (in *DatePickerInstance) onPanelTapAt(x, y float64) {
 			return
 		}
 		row := int(gy / in.r.RowHeight)
-		col := int((x - in.r.WeekPadH) / in.r.CellWidth)
+		col := in.logicalFromX(x, 0, in.r.WeekPadH, in.r.CellWidth, 8)
 		if row < 0 || row > 5 || col < 1 || col > 7 {
 			return
 		}
@@ -708,7 +736,7 @@ func (in *DatePickerInstance) onPanelTapAt(x, y float64) {
 		return // weekday row
 	}
 	row := int(gy / in.r.RowHeight)
-	col := int((x - in.r.DatePanelPadH) / in.r.CellWidth)
+	col := in.logicalFromX(x, 0, in.r.DatePanelPadH, in.r.CellWidth, 7)
 	if row < 0 || row > 5 || col < 0 || col > 6 {
 		return
 	}
@@ -1100,8 +1128,12 @@ func (in *DatePickerInstance) paintMultiTags(pc *rendering.PaintContext, w, h fl
 // paintPanelHeaderAt draws one header row at x0 (shared with RangePicker).
 func paintPanelHeaderAt(pc *rendering.PaintContext, ctx ScopeCtx, r DatePickerResolved, x0, w float64, title string) {
 	arrowCol := ctx.Theme.ColorText
-	paintIconAt(pc, "LeftOutlined", x0+ctx.Theme.PaddingXS, r.TextHeight/2, ctx.Theme.FontSizeIcon, arrowCol)
-	paintIconAt(pc, "RightOutlined", x0+w-ctx.Theme.PaddingXS-ctx.Theme.FontSizeIcon, r.TextHeight/2, ctx.Theme.FontSizeIcon, arrowCol)
+	leftIcon, rightIcon := "LeftOutlined", "RightOutlined"
+	if ctx.Dir == ScopeDirRTL {
+		leftIcon, rightIcon = "RightOutlined", "LeftOutlined"
+	}
+	paintIconAt(pc, leftIcon, x0+ctx.Theme.PaddingXS, r.TextHeight/2, ctx.Theme.FontSizeIcon, arrowCol)
+	paintIconAt(pc, rightIcon, x0+w-ctx.Theme.PaddingXS-ctx.Theme.FontSizeIcon, r.TextHeight/2, ctx.Theme.FontSizeIcon, arrowCol)
 	tw := measureLabel(ctx, title, r.FontSize, ctx.Theme.ColorTextHeading)
 	paintLabelAt(pc, ctx, title, x0+(w-tw)/2, r.TextHeight/2, r.FontSize, ctx.Theme.ColorTextHeading)
 }
@@ -1119,7 +1151,7 @@ func paintIconAt(pc *rendering.PaintContext, name string, x, cy, edge float64, c
 // x0/y0 translate the grid; range optionally paints the in-range band.
 func paintDateGrid(pc *rendering.PaintContext, ctx ScopeCtx, r DatePickerResolved, loc DateEngineLocaleText,
 	weekStart int, view DateEngineDate, sel *DateEngineDate, inRange [2]*DateEngineDate,
-	x0, y0 float64, weekNum bool, vw float64, props DatePickerProps, multi []DateEngineDate) {
+	x0, y0 float64, weekNum bool, vw float64, props DatePickerProps, multi []DateEngineDate, rtl bool) {
 	if pc == nil || pc.DC == nil {
 		return
 	}
@@ -1132,8 +1164,13 @@ func paintDateGrid(pc *rendering.PaintContext, ctx ScopeCtx, r DatePickerResolve
 	}
 	wh := loc.WeekHeader(weekStart)
 	wy := y0 + r.TextHeight + r.BodyPadV + r.WeekdayHeight/2
+	cols := 7 + colOff
 	for c := 0; c < 7; c++ {
-		cx := x0 + padH + float64(c+colOff)*r.CellWidth
+		v := c + colOff
+		if rtl {
+			v = cols - 1 - v
+		}
+		cx := x0 + padH + float64(v)*r.CellWidth
 		label := wh[c]
 		tw := measureLabel(ctx, label, r.FontSize, r.CellInViewColor)
 		paintLabelAt(pc, ctx, label, cx+(r.CellWidth-tw)/2, wy, r.FontSize, r.CellInViewColor)
@@ -1146,11 +1183,19 @@ func paintDateGrid(pc *rendering.PaintContext, ctx ScopeCtx, r DatePickerResolve
 			wn := gen.WeekNumber(matrix[row][0], weekStart)
 			label := "W" + itoaInt(wn)
 			tw := measureLabel(ctx, label, r.FontSize, r.CellOutViewColor)
-			paintLabelAt(pc, ctx, label, x0+padH+(r.CellWidth-tw)/2, top+float64(row)*r.RowHeight+r.RowHeight/2, r.FontSize, r.CellOutViewColor)
+			wv := 0
+			if rtl {
+				wv = cols - 1
+			}
+			paintLabelAt(pc, ctx, label, x0+padH+float64(wv)*r.CellWidth+(r.CellWidth-tw)/2, top+float64(row)*r.RowHeight+r.RowHeight/2, r.FontSize, r.CellOutViewColor)
 		}
 		for col := 0; col < 7; col++ {
 			d := matrix[row][col]
-			cx := x0 + padH + float64(col+colOff)*r.CellWidth
+			v := col + colOff
+			if rtl {
+				v = cols - 1 - v
+			}
+			cx := x0 + padH + float64(v)*r.CellWidth
 			cy := top + float64(row)*r.RowHeight
 			innerX := cx + (r.CellWidth-r.CellHeight)/2
 			innerY := cy + r.CellPadV
@@ -1202,7 +1247,7 @@ func (in *DatePickerInstance) paintDatePanel(pc *rendering.PaintContext, size re
 		sel = &v
 	}
 	paintDateGrid(pc, in.ctx, in.r, in.loc, in.weekStart, in.view, sel, [2]*DateEngineDate{},
-		0, 0, in.kind == DatePickerPickerWeek, size.Width, in.props, in.multi)
+		0, 0, in.kind == DatePickerPickerWeek, size.Width, in.props, in.multi, in.rtl())
 }
 
 // measureLabel / paintLabelAt are package helpers shared by grids.
@@ -1241,7 +1286,7 @@ func (in *DatePickerInstance) paintMonthPanel(pc *rendering.PaintContext, size r
 	for i := 0; i < 12; i++ {
 		m := i + 1
 		row, col := i/3, i%3
-		cx := pad + float64(col)*cw
+		cx := in.gridCX(0, pad, cw, 3, col)
 		cy := r.TextHeight + float64(row)*r.YearPanelCellHeight
 		selected := in.hasVal && in.value.Year == in.view.Year && in.value.Month == m
 		disabled := dpMonthDisabled(in.props, in.view.Year, m)
@@ -1258,7 +1303,7 @@ func (in *DatePickerInstance) paintYearPanel(pc *rendering.PaintContext, size re
 	for i := 0; i < 12; i++ {
 		y := start + i
 		row, col := i/3, i%3
-		cx := pad + float64(col)*cw
+		cx := in.gridCX(0, pad, cw, 3, col)
 		cy := r.TextHeight + float64(row)*r.YearPanelCellHeight
 		selected := in.hasVal && in.value.Year == y
 		disabled := dpYearDisabled(in.props, y)
@@ -1273,7 +1318,7 @@ func (in *DatePickerInstance) paintQuarterPanel(pc *rendering.PaintContext, size
 	cw := (size.Width - 2*pad) / 4
 	for i := 0; i < 4; i++ {
 		q := i + 1
-		cx := pad + float64(i)*cw
+		cx := in.gridCX(0, pad, cw, 4, i)
 		selected := in.hasVal && in.value.Year == in.view.Year && (in.value.Month-1)/3 == i
 		disabled := dpQuarterDisabled(in.props, in.view.Year, q)
 		in.paintMonthYearCell(pc, cx, r.TextHeight, cw, r.QuarterContentHeight, r.YearMonthCellWidth, "Q"+itoaInt(q), selected, disabled)
