@@ -2613,3 +2613,21 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收**：四主题 `--audit` failed=0、`-fp` 4/4 Δ=0；api-audit red=0（53/59）；coverage PASS。
 - **未做**：hover 预览、allowEmpty（不适用）、locale 属性/RTL。
 - **提交**：本提交（`[组件] DatePicker RangePicker 时间范围`）。
+
+### 组件轮：DatePicker locale 组件级覆盖（RTL 留独立轮）（F3，2026-11-27）
+
+> **对标卡（模板 §3；取自 antd ConfigProvider locale 语义）**
+> - **状态矩阵**：zh-CN（默认 scope）vs en-US（组件级）→ 周起（1/0）、月份文案（2026年 9月 / Sep 2026）、占位符、上下午
+> - **交互规则**：`Locale` 非空覆盖 scope；受控属性在 Build/updateProps 重解析
+> - **demo 覆盖表**：locale 覆盖 → 对齐；RTL → 缺失
+> - **缺口清单**：RTL（需方向管线镜像面板）；hover 预览（区间）
+
+- **实现**：`DatePickerProps.Locale`；`localeName()` 统一解析（Props > scope）；`HeaderText()` 查询口；组件内所有 locale 读取（loc/weekStart）统一走覆盖。
+- **自测**：单测 `TestDatePickerLocaleOverride`（en 周起 0/头部 Sep 2026；zh 头部 2026年 9月）；facts 增 `dp.locale_en_header/week_start/zh_header`（不加卡，避免无谓指纹重基线）。
+- **冗余复盘（file:line）**：locale 解析复用 `ResolveDateEngineLocale/ResolveDateEngineWeekStart`，仅新增 `localeName`（ui/kit/date_picker_render.go）；无引擎增量。
+- **根因与修复层**：缺口=组件无 locale 覆盖入口；修复在组件属性/解析层。
+- **方案取舍**：按组件级 Locale 覆盖实现（不改 ConfigProvider）；RTL 需方向管线，单列一轮不硬造。
+- **完美形态四象限**：逻辑 en/zh 两态单测 U；视觉 页面无新卡、fp Δ=0 U；交互 locale 文案/周起 U；无动画。
+- **验收**：四主题 `-spec-auto` failed=0；`--audit` failed=0；`-fp` Δ=0；api-audit red=0（locale → implemented）。
+- **未做**：RTL；hover 预览。
+- **提交**：本提交（`[组件] DatePicker locale 覆盖`）。

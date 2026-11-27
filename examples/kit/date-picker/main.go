@@ -256,6 +256,19 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		_, h := rp.PanelSize()
 		out["rp.time_panel_h"] = h
 	}
+	{
+		en := kit.DefaultDatePickerProps()
+		en.Locale = "en-US"
+		en.DefaultSet = true
+		en.DefaultValue = kit.DateEngineDateOf(2026, 9, 10)
+		enI := kit.BuildDatePicker(kit.DefaultScopeCtx().WithTheme(tokens), en)
+		zhI := kit.BuildDatePicker(kit.DefaultScopeCtx().WithTheme(tokens), kit.DatePickerProps{
+			DefaultSet: true, DefaultValue: kit.DateEngineDateOf(2026, 9, 10),
+		})
+		out["dp.locale_en_header"] = enI.HeaderText()
+		out["dp.locale_en_week_start"] = enI.WeekStart()
+		out["dp.locale_zh_header"] = zhI.HeaderText()
+	}
 	if rp := kit.BuildDatePickerRange(kit.DefaultScopeCtx().WithTheme(tokens), func() kit.DatePickerRangeProps {
 		r := kit.DefaultDatePickerRangeProps()
 		r.Presets = []kit.DatePickerPreset{{Label: "一周", Value: []kit.DateEngineDate{

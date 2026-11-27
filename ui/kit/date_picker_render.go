@@ -61,8 +61,8 @@ type DatePickerInstance struct {
 func BuildDatePicker(ctx ScopeCtx, p DatePickerProps) *DatePickerInstance {
 	c := ctx.Normalize()
 	in := &DatePickerInstance{props: p, ctx: c, r: ResolveDatePicker(c.Theme, p), popupID: "dp-popup-" + p.TrackID}
-	in.loc = ResolveDateEngineLocale(c.Locale)
-	in.weekStart = ResolveDateEngineWeekStart(DateEngineProps{}, c.Locale)
+	in.loc = ResolveDateEngineLocale(in.localeName(c.Locale))
+	in.weekStart = ResolveDateEngineWeekStart(DateEngineProps{}, in.localeName(c.Locale))
 	if p.Multiple {
 		if p.ValueMultipleSet {
 			in.multi = append([]DateEngineDate(nil), p.ValueMultiple...)
@@ -99,6 +99,9 @@ func (in *DatePickerInstance) Value() (DateEngineDate, bool) { return in.value, 
 
 // IsOpen reports the panel state.
 func (in *DatePickerInstance) IsOpen() bool { return in.open }
+
+// HeaderText reports the current panel header copy (tests/facts).
+func (in *DatePickerInstance) HeaderText() string { return in.headerTitle() }
 
 // ViewMonth reports the panel year/month (panel header source).
 func (in *DatePickerInstance) ViewMonth() (int, int) { return in.view.Year, in.view.Month }
@@ -211,6 +214,14 @@ func (in *DatePickerInstance) width() float64 {
 	return 200
 }
 
+// localeName resolves the component locale over the scope locale.
+func (in *DatePickerInstance) localeName(scope string) string {
+	if in.props.Locale != "" {
+		return in.props.Locale
+	}
+	return scope
+}
+
 // DisplayFormat exposes the resolved trigger format.
 func (in *DatePickerInstance) DisplayFormat() string { return in.displayFormat() }
 
@@ -259,8 +270,8 @@ func (in *DatePickerInstance) gridTop() float64 {
 // refresh rebuilds the render tree.
 func (in *DatePickerInstance) refresh() {
 	in.r = ResolveDatePicker(in.ctx.Theme, in.props)
-	in.loc = ResolveDateEngineLocale(in.ctx.Locale)
-	in.weekStart = ResolveDateEngineWeekStart(DateEngineProps{}, in.ctx.Locale)
+	in.loc = ResolveDateEngineLocale(in.localeName(in.ctx.Locale))
+	in.weekStart = ResolveDateEngineWeekStart(DateEngineProps{}, in.localeName(in.ctx.Locale))
 	w := in.width()
 	h := in.r.Height
 

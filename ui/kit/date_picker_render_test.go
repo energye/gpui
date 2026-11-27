@@ -559,3 +559,30 @@ func TestDatePickerRangeShowTime(t *testing.T) {
 		t.Fatal("OK must close")
 	}
 }
+
+func TestDatePickerLocaleOverride(t *testing.T) {
+	p := DefaultDatePickerProps()
+	p.TrackID = "t-locale"
+	p.Locale = "en-US"
+	p.DefaultSet = true
+	p.DefaultValue = DateEngineDateOf(2026, 9, 10)
+	in := newTestDatePicker(p) // 默认 scope zh-CN，被组件级覆盖为 en
+	if in.WeekStart() != 0 {
+		t.Fatalf("en weekStart = %d want 0", in.WeekStart())
+	}
+	if got := in.HeaderText(); got != "Sep 2026" {
+		t.Fatalf("en header = %q", got)
+	}
+	if got := in.DisplayFormat(); got != "YYYY-MM-DD" {
+		t.Fatalf("format = %q", got)
+	}
+	// 中文对照。
+	p2 := DefaultDatePickerProps()
+	p2.TrackID = "t-locale-zh"
+	p2.DefaultSet = true
+	p2.DefaultValue = DateEngineDateOf(2026, 9, 10)
+	in2 := newTestDatePicker(p2)
+	if got := in2.HeaderText(); got != "2026年 9月" {
+		t.Fatalf("zh header = %q", got)
+	}
+}

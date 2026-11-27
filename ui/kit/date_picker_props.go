@@ -52,6 +52,7 @@ type DatePickerProps struct {
 	DefaultValue     DateEngineDate
 	DefaultSet       bool
 	Placeholder      string
+	Locale           string // 组件级 locale 覆盖（空=scope locale）
 	Format           string // 显示格式（默认按 picker/showTime 派生）
 	ShowTime         bool   // 日期+时间联合面板（官方 showTime）
 	TimeFormat       string // showTime 时间列格式（默认 HH:mm:ss）

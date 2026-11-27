@@ -196,7 +196,7 @@
       "table": "共同的 API",
       "parent": "共同的 api",
       "desc": "国际化配置",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Locale"
     },
     {
       "name": "minDate",
@@ -4355,10 +4355,10 @@
     },
     {
       "id": "DIFF-005",
-      "item": "locale/RTL",
-      "official": "locale 属性、RTL",
-      "kit": "面板文案/周头/占位符已按 scope locale（zh-CN/en_US）；locale 属性与 RTL 未开放",
-      "why": "RTL/显式 locale 属性挂账"
+      "item": "RTL",
+      "official": "RTL 镜像布局",
+      "kit": "locale 属性已实现（组件级覆盖 scope，含周起/文案）；RTL 未实现（需方向管线镜像面板）",
+      "why": "RTL 独立一轮（方向管线）"
     }
   ],
   "benchmark": {
@@ -5087,6 +5087,21 @@
                 "expr": "fact:rp.presets_panel_w",
                 "expect": 696,
                 "note": "576+120"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.locale_en_header",
+                "expect": "Sep 2026"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.locale_en_week_start",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.locale_zh_header",
+                "expect": "2026年 9月"
               }
             ]
           },

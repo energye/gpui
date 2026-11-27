@@ -1280,3 +1280,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/date_picker_props` / `date_picker_range_render` | +`ShowTime/TimeFormat/DisabledTime`；双时间块（`paintTimePanels`）/`pickTime`/`commitRange`/`centerTime`；面板 576×560 | 官方 range showTime |
 | 测试 | `ui/kit/date_picker_render_test.go` | 尺寸/格式/选日期不关/两端时间/OK 提交 | — |
+
+## 2026-11-27 修订（DatePicker locale 覆盖）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/date_picker_props` / `date_picker_render` | +`Locale`（组件级覆盖 scope）、`localeName()`、`HeaderText()` | 官方 locale 语义（ConfigProvider 级在桌面等价） |
+| 示例 | `examples/kit/date-picker` | facts `dp.locale_en_header/week_start/zh_header`（不加卡） | 零指纹变化 |
