@@ -1,6 +1,7 @@
 package kit
 
 import (
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/theme"
 	"testing"
 )
@@ -892,5 +893,44 @@ func TestTimePickerRangeOrderAndCalendar(t *testing.T) {
 	in2.commitRange()
 	if s0.Hour != 20 || e0.Hour != 6 {
 		t.Fatalf("order=false = %d..%d want 20..6", s0.Hour, e0.Hour)
+	}
+}
+
+func TestTimePickerHideDisabledAndScroll(t *testing.T) {
+	// hideDisabledOptions：小时禁用 1/2 → 列值不含，行索引压缩。
+	p := DefaultTimePickerProps()
+	p.TrackID = "t-tp-hide"
+	p.HideDisabledOptions = true
+	p.DisabledTime = func(now DateEngineDate) DateEngineDisabledTime {
+		return DateEngineDisabledTime{Hours: []int{1, 2}}
+	}
+	in := newTestTimePicker(p)
+	in.scroll[0] = 0
+	vals := in.columnValues(0)
+	if len(vals) != 22 {
+		t.Fatalf("hidden hours len = %d want 22", len(vals))
+	}
+	in.pickValue(0, vals[1])
+	if in.value.Hour != 3 {
+		t.Fatalf("row1 after hide = %d want 3", in.value.Hour)
+	}
+	// changeOnScroll：滚轮 280px → 首行索引 10。
+	var got int
+	q := DefaultTimePickerProps()
+	q.TrackID = "t-tp-scroll"
+	q.ChangeOnScroll = true
+	q.OnChange = func(d DateEngineDate) { got = d.Hour }
+	in2 := newTestTimePicker(q)
+	in2.onPanelWheel(input.PointerEvent{Kind: input.PointerScroll, ScrollY: 280, X: 28})
+	if got != 10 {
+		t.Fatalf("changeOnScroll hour = %d want 10", got)
+	}
+	// prefix：内容原点右移。
+	r := DefaultTimePickerProps()
+	r.TrackID = "t-tp-prefix"
+	r.Prefix = "search"
+	in3 := newTestTimePicker(r)
+	if in3.contentX() <= in3.r.PadInline {
+		t.Fatalf("prefix contentX = %g must exceed PadInline %g", in3.contentX(), in3.r.PadInline)
 	}
 }

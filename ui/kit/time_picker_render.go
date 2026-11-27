@@ -134,11 +134,36 @@ func (in *TimePickerInstance) hasSeconds() bool {
 // columnCount returns the visible columns: hour, minute, [second], [meridiem].
 func (in *TimePickerInstance) columnCount() int { return in.tm.count() }
 
-// columnValues returns the selectable values for one column.
-func (in *TimePickerInstance) columnValues(col int) []int { return in.tm.values(col) }
+// columnValues returns the selectable values for one column
+// (hideDisabledOptions filters disabled units out).
+func (in *TimePickerInstance) columnValues(col int) []int {
+	vals := in.tm.values(col)
+	if !in.props.HideDisabledOptions {
+		return vals
+	}
+	dis := in.disabledUnits()
+	out := make([]int, 0, len(vals))
+	for _, v := range vals {
+		if !in.tm.disabled(dis, col, v, in.value) {
+			out = append(out, v)
+		}
+	}
+	return out
+}
 
 // selectedIndex returns the row index of the current value in one column.
-func (in *TimePickerInstance) selectedIndex(col int) int { return in.tm.indexOf(col, in.value) }
+func (in *TimePickerInstance) selectedIndex(col int) int {
+	return in.tm.indexIn(in.columnValues(col), col, in.value)
+}
+
+// contentX is the left content origin (after inline padding + optional prefix).
+func (in *TimePickerInstance) contentX() float64 {
+	x := in.r.PadInline
+	if in.props.Prefix != "" {
+		x += AffixWidth(in.ctx.Theme, in.ctx.Face, in.props.Prefix, in.r.FontSize) + in.r.AffixPadding
+	}
+	return x
+}
 
 // maxScroll returns the max offset for one column.
 func (in *TimePickerInstance) maxScroll(col int) float64 {
@@ -236,7 +261,7 @@ func (in *TimePickerInstance) refresh() {
 		if in.props.AllowClear && in.hasVal {
 			reserve += in.r.FontSize + in.r.AffixPadding
 		}
-		iw := w - in.r.PadInline - reserve
+		iw := w - in.contentX() - reserve
 		if iw < 0 {
 			iw = 0
 		}
@@ -262,7 +287,7 @@ func (in *TimePickerInstance) refresh() {
 			in.tin.Resize(iw, ih)
 		}
 		in.setInputText(in.displayValue())
-		in.tin.Place(in.canvas, in.r.PadInline, in.r.PadBlock)
+		in.tin.Place(in.canvas, in.contentX(), in.r.PadBlock)
 	}
 	if in.open {
 		in.panel = prim.NewCustomPaint(in.panelWidth(), in.panelHeight(), in.paintPanel, true, nil)
@@ -382,8 +407,39 @@ func (in *TimePickerInstance) onPanelWheel(ev input.PointerEvent) bool {
 		col = 0
 	}
 	in.scroll[col] = in.clampScroll(col, in.scroll[col]+ev.ScrollY)
+	if in.props.ChangeOnScroll {
+		vals := in.columnValues(col)
+		if len(vals) > 0 {
+			idx := int((in.scroll[col] + in.r.TimeCellHeight/2) / in.r.TimeCellHeight)
+			if idx < 0 {
+				idx = 0
+			}
+			if idx >= len(vals) {
+				idx = len(vals) - 1
+			}
+			in.scroll[col] = float64(idx) * in.r.TimeCellHeight
+			in.applyWheelValue(col, vals[idx])
+		}
+	}
 	in.repaint()
 	return true
+}
+
+// applyWheelValue applies a column value from wheel scrolling (keeps offset).
+func (in *TimePickerInstance) applyWheelValue(col, v int) {
+	dis := in.disabledUnits()
+	if in.tm.disabled(dis, col, v, in.value) {
+		return
+	}
+	if !in.hasVal {
+		in.value, in.hasVal = DateEngineDate{}, true
+	}
+	in.value = in.tm.apply(col, v, in.value)
+	if !TimePickerNeedConfirm(in.props) && in.props.OnChange != nil {
+		in.props.OnChange(in.value)
+	}
+	in.refresh()
+	in.notifyChanged()
 }
 
 // pickValue applies one column pick (guard disabled units).
@@ -559,8 +615,11 @@ func (in *TimePickerInstance) paintTrigger(pc *rendering.PaintContext, size rend
 		txt = FormatDateEngineDate(in.value, format, false, in.loc, 0)
 		col = r.TextColor
 	}
+	if in.props.Prefix != "" {
+		PaintAffix(pc, in.ctx.Theme, in.ctx.Face, in.props.Prefix, r.PadInline, h/2, r.FontSize, r.FontSize, r.PlaceholderColor, r.TextColor, true)
+	}
 	if !(in.tin != nil && in.hasVal) {
-		in.paintText(pc, txt, r.PadInline, h/2, r.FontSize, col)
+		in.paintText(pc, txt, in.contentX(), h/2, r.FontSize, col)
 	}
 	suffixX := w - r.PadInline - r.FontSize
 	if in.props.AllowClear && in.hasVal && !in.props.Disabled {

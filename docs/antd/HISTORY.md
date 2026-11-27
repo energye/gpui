@@ -2855,3 +2855,15 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：逻辑 5 组单测 U；视觉 四主题 audit+fp（重基线）U；交互 真窗 4 条 U；无动画。
 - **验收**：四主题 `-spec-auto`/`--audit`/`-fp`（重基线）；officialcheck 四主题；officialrect；RTL 车道。
 - **提交**：本提交（`[组件] TimePicker：Range/needConfirm/extraFooter/locale/order`）。
+
+### 组件轮：TimePicker 转绿（🟨→🟩，第二十七个）（F3，2026-11-27）
+
+- **补齐最后三项**：`hideDisabledOptions`（列值过滤禁用项，行索引/滚动/点击同步）、`changeOnScroll`（滚轮 280px → 首行值 10 即改值并保持偏移）、`prefix`（PaintAffix + 内容原点右移）；单测 `TestTimePickerHideDisabledAndScroll` 覆盖三者。
+- **差异收敛**：api 全量重映射后仅剩 **单一 DIFF-002（web 专属 React 函数/CSS：addon/cellRender/suffixIcon/classNames/styles/getPopupContainer/placement/popup*/inputReadOnly/previewValue）**；api-audit **27 implemented/11 diff/red=0**。
+- **验收证据**：四主题 `-spec-auto` failed=0；`--audit` pass；`-fp check` 四主题 Δ=0（本轮无卡片/绘制变化）；officialcheck 四主题各 **11 行 0 红 0 unmatched**；officialrect red=0（报告面）；RTL audit 车道 pass；coverage PASS。
+- **冗余复盘**：列值过滤走 `columnValues` 单一漏斗（绘制/点击/滚动共用）；滚轮改值复用既有 wheel 消费与列模型；前缀复用 PaintAffix；无重复实现。
+- **根因与修复层**：剩余缺口均在组件层 props 消费，未触引擎。
+- **方案取舍**：hideDisabledOptions 采用"过滤值表"而非绘制隐藏（命中/滚动天然一致）；changeOnScroll 以"首行值"提交（antd 语义）；prefix 仅单选（区间沿用无前缀，如实）。
+- **完美形态四象限**：逻辑 单测 U；视觉 fp Δ=0 + 官方读数 0 红 U；交互 真窗 + RTL 车道 U；无动画（声明差异）。
+- **验收**：roundgate/dockey 0；PROGRESS **27 🟩 / 38 🟨**。
+- **提交**：本提交（`[组件] TimePicker 转绿：hideDisabledOptions/changeOnScroll/prefix + 差异收敛`）。

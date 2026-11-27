@@ -80,8 +80,10 @@ func (m timeColumnsModel) values(col int) []int {
 }
 
 // indexOf returns the row index of the current value in one column.
-func (m timeColumnsModel) indexOf(col int, d DateEngineDate) int {
-	vals := m.values(col)
+func (m timeColumnsModel) indexOf(col int, d DateEngineDate) int { return m.indexIn(m.values(col), col, d) }
+
+// indexIn resolves the row index within an explicit value list (hideDisabledOptions).
+func (m timeColumnsModel) indexIn(vals []int, col int, d DateEngineDate) int {
 	if len(vals) == 0 {
 		return 0
 	}

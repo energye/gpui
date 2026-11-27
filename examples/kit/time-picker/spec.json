@@ -62,7 +62,7 @@
       "table": "API",
       "parent": "",
       "desc": "在滚动时改变选择值",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.ChangeOnScroll"
     },
     {
       "name": "classNames",
@@ -126,7 +126,7 @@
       "table": "API",
       "parent": "",
       "desc": "隐藏禁止选择的选项",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.HideDisabledOptions"
     },
     {
       "name": "hourStep",
@@ -220,7 +220,7 @@
       "table": "API",
       "parent": "",
       "desc": "自定义前缀",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.Prefix"
     },
     {
       "name": "previewValue",
@@ -611,17 +611,10 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "滚轮改值/隐藏禁用项/前缀",
-      "official": "changeOnScroll/hideDisabledOptions/prefix",
-      "kit": "未实现（列滚动/禁用列/键入已实现）",
-      "why": "滚轮改值需 settle 提交语义；隐藏禁用项与前缀独立小件"
-    },
-    {
       "id": "DIFF-002",
       "item": "web 专属/平台函数（C11-B）",
-      "official": "addon/cellRender/suffixIcon/classNames/styles/getPopupContainer/placement/popup* /inputReadOnly/previewValue",
-      "kit": "核心全部实现（Range/needConfirm/extraFooter/locale/order/onCalendarChange/disabledTime/12h/键入/RTL）；未实现=React 函数与 CSS/portal 项",
+      "official": "addon/cellRender/suffixIcon/classNames/styles/getPopupContainer/placement/popupClassName/popupStyle/inputReadOnly/previewValue",
+      "kit": "核心全部实现（Range/needConfirm/extraFooter/locale/order/onCalendarChange/disabledTime/12h/键入+mask 无/hideDisabledOptions/changeOnScroll/prefix/RTL）；未实现=React 函数与 CSS/portal 平台项",
       "why": "desktop 无 React 渲染函数/DOM CSS"
     }
   ],
@@ -637,8 +630,7 @@
     "demoCoverage": "basic/value/size/disabled/status/variant/12hours/interval/hide-column 全实现",
     "fixtures": "tp#0 基本 / tp#1 value / tp#2 size-small / tp#3 size-large / tp#4 disabled / tp#5 间隔 / tp#6 12h",
     "gaps": [
-      "changeOnScroll/hideDisabledOptions/prefix（DIFF-001）",
-      "web 专属函数/CSS（DIFF-002）"
+      "web 专属函数/CSS（C11-B）"
     ],
     "perf": {
       "mount_ms": 0.26,
@@ -1550,7 +1542,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "滚轮改值/隐藏禁用/前缀（DIFF-001）",
       "web 专属（DIFF-002）"
     ]
   },

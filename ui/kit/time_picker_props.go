@@ -40,7 +40,13 @@ type TimePickerProps struct {
 	// RenderExtraFooter：面板底部自定义插槽（组件树，占一行 28）。
 	RenderExtraFooter Widget
 	// Locale：组件级 locale 覆盖（空=scope）。
-	Locale       string
+	Locale string
+	// HideDisabledOptions 隐藏禁用列值（官方 hideDisabledOptions）。
+	HideDisabledOptions bool
+	// ChangeOnScroll 滚轮滚动即改值（官方 changeOnScroll）。
+	ChangeOnScroll bool
+	// Prefix 触发框前缀（图标名或文本）。
+	Prefix       string
 	Width        float64
 	OnChange     func(DateEngineDate)
 	OnOpenChange func(bool)

@@ -1392,3 +1392,11 @@
 | kit | `ui/kit/time_picker_range_render`（新） | `TimePickerRange(props)`、`BuildTimePickerRange`、实例（Value/IsOpen/InputTexts/InputFocusNodes/PanelSize/Size/Outer） | 区间时间选择 |
 | 示例 | `examples/kit/time-picker` | 「区间选择」「确认与底部」首屏段 + tpr#0/tp#9/tp#10 + facts + 4 条真窗用例 | 四主题 audit + fp 重基线 |
 | 测试 | `ui/kit/date_picker_render_test.go` | needConfirm/locale/Range 选时提交/键入/order+calendar 5 组 | — |
+
+## 2026-11-27 修订（TimePicker 转绿收尾三项）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/time_picker_props` | 单选 +`HideDisabledOptions`/`ChangeOnScroll`/`Prefix` | 官方三项落地 |
+| kit | `ui/kit/time_picker_render` | `columnValues` 过滤禁用项（绘制/点击/滚动/索引同源）；`applyWheelValue`（滚轮改值保持偏移）；`contentX`（前缀）；`TimePickerRangeProps` 见前修订 | 收尾 |
+| 测试 | `ui/kit/date_picker_render_test.go` | `TestTimePickerHideDisabledAndScroll`（过滤/滚轮改值/前缀原点） | — |
