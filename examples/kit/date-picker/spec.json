@@ -550,7 +550,7 @@
       "table": "DatePicker",
       "parent": "datepicker",
       "desc": "增加时间选择功能",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.ShowTime/TimeFormat/DisabledTime"
     },
     {
       "name": "showTime.defaultValue",
@@ -607,7 +607,7 @@
       "table": "DatePicker",
       "parent": "datepicker",
       "desc": "点击确定按钮的回调",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.OnOk"
     },
     {
       "name": "onPanelChange",
@@ -1018,7 +1018,7 @@
       "table": "RangePicker",
       "parent": "rangepicker",
       "desc": "增加时间选择功能",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.ShowTime/TimeFormat/DisabledTime"
     },
     {
       "name": "showTime.defaultValue",
@@ -4341,10 +4341,10 @@
     },
     {
       "id": "DIFF-003",
-      "item": "时间选择",
+      "item": "时间选择（DatePicker showTime）",
       "official": "showTime 时分秒",
-      "kit": "挂账",
-      "why": "时间面板 P1"
+      "kit": "已实现：showTime 联合面板（时间列复用共享 timeColumnsModel、DisabledTime、此刻/确定页脚）；余 needConfirm 开关",
+      "why": "needConfirm 开关挂账"
     },
     {
       "id": "DIFF-004",
@@ -4482,6 +4482,72 @@
                 "kind": "fact",
                 "expr": "fact:dp.popup_count",
                 "expect": 0
+              }
+            ]
+          },
+          {
+            "name": "DP-p5 showTime 联合面板（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "dp#11"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "dp#11",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "dp-popup-dp#11",
+                  "frac": [
+                    0.693,
+                    0.5417
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "dp-popup-dp#11",
+                  "frac": [
+                    0.947,
+                    0.958
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live11_hour",
+                "expect": 11,
+                "note": "时间列已居中到初始 8 点，row3 → 11 点"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live11_day",
+                "expect": 10,
+                "note": "日期保持 2026-09-10"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.popup_count",
+                "expect": 0,
+                "note": "OK 提交并关闭"
               }
             ]
           }
@@ -4812,6 +4878,23 @@
                 "expr": "fact:dp#10.panel_w",
                 "expect": 312,
                 "note": "8 列 ×36 + 2×paddingSM12"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#11.panel_w",
+                "expect": 456,
+                "note": "288 + 3×56 时间列"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#11.panel_h",
+                "expect": 336,
+                "note": "308 + 28 页脚"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#11.text",
+                "expect": "2026-09-10 08:30:15"
               }
             ]
           },

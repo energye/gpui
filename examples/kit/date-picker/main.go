@@ -54,6 +54,7 @@ var (
 	dpLive6View  kit.DateEngineDate
 	dpLive7Month int
 	dpLive10     kit.DateEngineDate
+	dpLive11     kit.DateEngineDate
 )
 
 type dpFixture struct {
@@ -137,6 +138,14 @@ func dpFixtures() []dpFixture {
 	f10.DefaultValue = kit.DateEngineDateOf(2026, 9, 16)
 	f10.OnChange = func(d kit.DateEngineDate) { dpLive10 = d }
 
+	// showTime：日期+时间联合面板（首屏段），OK 提交。
+	f11 := def
+	f11.TrackID = "dp#11"
+	f11.ShowTime = true
+	f11.DefaultSet = true
+	f11.DefaultValue = kit.DateEngineDate{Year: 2026, Month: 9, Day: 10, Hour: 8, Minute: 30, Second: 15}
+	f11.OnChange = func(d kit.DateEngineDate) { dpLive11 = d }
+
 	return []dpFixture{
 		{ID: "dp#0", Demo: dpBasic, Props: f0},
 		{ID: "dp#1", Demo: dpFormat, Props: f1},
@@ -149,6 +158,7 @@ func dpFixtures() []dpFixture {
 		{ID: "dp#8", Demo: dpBasic, Props: f8},
 		{ID: "dp#9", Demo: dpBasic, Props: f9},
 		{ID: "dp#10", Demo: dpWeek, Props: f10},
+		{ID: "dp#11", Demo: dpWeek, Props: f11},
 	}
 }
 
@@ -176,7 +186,7 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 			out[id+"view"] = fmt.Sprintf("%d-%02d", y, m)
 			out[id+"week_start"] = inst.WeekStart()
 			out[id+"kind"] = string(inst.PanelKind())
-			pw, ph := kit.DatePickerPanelSize(r, inst.PanelKind())
+			pw, ph := inst.PanelSize()
 			out[id+"panel_w"] = pw
 			out[id+"panel_h"] = ph
 			if v, has := inst.Value(); has {
@@ -194,6 +204,8 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out["dp.live7_month"] = dpLive7Month
 	out["dp.live10_day"] = dpLive10.Day
 	out["dp.live10_month"] = dpLive10.Month
+	out["dp.live11_day"] = dpLive11.Day
+	out["dp.live11_hour"] = dpLive11.Hour
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["dp.popup_count"] = float64(reg.Len())

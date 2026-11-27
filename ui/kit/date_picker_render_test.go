@@ -245,3 +245,52 @@ func TestDatePickerWeekPanel(t *testing.T) {
 		t.Fatal("week pick must close")
 	}
 }
+
+func TestDatePickerShowTime(t *testing.T) {
+	p := DefaultDatePickerProps()
+	p.TrackID = "t-showtime"
+	p.ShowTime = true
+	p.DefaultSet = true
+	p.DefaultValue = DateEngineDate{Year: 2026, Month: 9, Day: 10, Hour: 8, Minute: 30, Second: 15}
+	var got DateEngineDate
+	p.OnChange = func(d DateEngineDate) { got = d }
+	in := newTestDatePicker(p)
+	if w, h := in.PanelSize(); w != 456 || h != 336 {
+		t.Fatalf("showTime size = %gx%g want 456x336 (288+3×56, 308+28)", w, h)
+	}
+	if f := in.DisplayFormat(); f != "YYYY-MM-DD HH:mm:ss" {
+		t.Fatalf("format = %q", f)
+	}
+	// 选日期保持面板与时间。
+	in.selectDate(DateEngineDateOf(2026, 9, 17))
+	if !in.hasVal || in.value.Day != 17 || in.value.Hour != 8 || in.value.Minute != 30 {
+		t.Fatalf("date pick kept time? %+v", in.value)
+	}
+	// 选时间。
+	in.pickTime(0, 13)
+	if in.value.Hour != 13 {
+		t.Fatalf("hour = %d want 13", in.value.Hour)
+	}
+	// OK 提交并关闭。
+	in.commitCurrent()
+	if !got.SameDay(DateEngineDateOf(2026, 9, 17)) || got.Hour != 13 {
+		t.Fatalf("commit = %+v", got)
+	}
+	if in.IsOpen() {
+		t.Fatal("OK must close")
+	}
+	// disabledTime 守卫。
+	p2 := DefaultDatePickerProps()
+	p2.TrackID = "t-showtime-dis"
+	p2.ShowTime = true
+	p2.DefaultSet = true
+	p2.DefaultValue = DateEngineDate{Year: 2026, Month: 9, Day: 10, Hour: 8}
+	p2.DisabledTime = func(now DateEngineDate) DateEngineDisabledTime {
+		return DateEngineDisabledTime{Hours: []int{13}}
+	}
+	in2 := newTestDatePicker(p2)
+	in2.pickTime(0, 13)
+	if in2.value.Hour != 8 {
+		t.Fatalf("disabled hour accepted: %d", in2.value.Hour)
+	}
+}

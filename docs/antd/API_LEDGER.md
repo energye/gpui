@@ -1213,3 +1213,13 @@
 | kit | `ui/kit/date_picker_theme` | +`WeekPadH`（paddingSM=12）；`DatePickerPanelSize` week → 8×cell+2×12=312 |
 | kit | `ui/kit/date_picker_render` | week 分支：周号首列/选中周整行/点任一日提交该周周首（locale 周起）/`YYYY-wo` 默认格式 | picker=week 落地 |
 | 示例 | `examples/kit/date-picker` | 「周选择」独立段（首屏）+ dp#10；真窗用例 DP-p4；facts live10_* | 四主题 audit + fp 重基线 |
+
+## 2026-11-27 修订（DatePicker showTime + 时间列共享模型）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/time_columns.go`（新） | `timeColumnsModel`：`count/values/indexOf/label/disabled/apply`（时/分/秒/上下午/步长） | TimePicker 与 DatePicker showTime 共用单一实现 |
+| kit | `ui/kit/time_picker_render` | 列语义委托模型（`columnValues/selectedIndex/pickValue` 等），行为不变 | 去重复实现 |
+| kit | `ui/kit/date_picker_props` | +`ShowTime bool`/`TimeFormat`/`DisabledTime func(now)`/`OnOk func(value)` | 官方 showTime 面 |
+| kit | `ui/kit/date_picker_render` | showTime 联合面板：`paintTimeColumns`（列/页脚此刻·确定）/`pickTime`/`centerTimeScroll`/`setNowTime`/`commitCurrent`；`PanelSize()`；格式 `YYYY-MM-DD HH:mm:ss`；选中日期保时间不关 | 日期+时间组合 |
+| 示例 | `examples/kit/date-picker` | dp#11（首屏）+ facts live11_* + 真窗 DP-p5；panel_w/h 改用 `PanelSize()` | 四主题 audit + fp 重基线 |

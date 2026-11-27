@@ -2472,3 +2472,22 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线 Δ=0；api-audit red=0（40/72）；coverage PASS（8 分区）；officialcheck 0/0；officialrect red=0（unmatched=40）。
 - **未做**：mode/presets/multiple/order/needConfirm；showTime；RangePicker；locale 属性/RTL。
 - **提交**：本提交（`[组件] DatePicker picker=week 面板：周号列 + 选周提交`）。
+
+### 组件轮：DatePicker showTime（日期+时间联合面板，时间列共享模型）（F3，2026-11-27）
+
+> **对标卡（模板 §3；数值取自 antd `date-picker/style/panel.ts` + DatePicker showTime demo，零截图）**
+> - **几何**：联合面板宽=288+时间列 3×56=456、高=308+页脚 28=336；时间列 y 从日期网格顶部（84）起，可视 8 行；分隔线 colorSplit
+> - **交互规则**：选日期只更新日期（保留时间、面板不关）；时间列选中项居中；页脚左「此刻」右「确定」；确定 → onChange/onOk 后关闭；disabledTime 禁用列格；trigger 格式 `YYYY-MM-DD HH:mm:ss`
+> - **demo 覆盖表**：showTime → 本轮对齐；needConfirm 开关 → 缺失；RangePicker/mode/presets/multiple → 缺失
+> - **缺口清单**：needConfirm 开关、RangePicker、mode/presets/multiple/order、locale 属性/RTL
+
+- **共享件抽取（防重复实现）**：新建 `ui/kit/time_columns.go` 的 `timeColumnsModel`（列数/取值/选中行/文案/禁用/落值），TimePicker 改为委托（`columnValues/selectedIndex/unitDisabled/pickValue` 均走模型，`time_picker_render.go` 减 ~60 行），DatePicker showTime 复用同一模型。
+- **实现**：DatePicker +`ShowTime/TimeFormat/DisabledTime/OnOk`；联合面板绘制（`paintTimeColumns`：分隔线/列格/选中高亮/页脚「此刻·确定」）、点击路由（页脚/时间列/日期网格分流）、`pickTime/centerTimeScroll/setNowTime/commitCurrent`；选日期在 showTime 下保留时间且不关；`PanelSize()` 暴露实时尺寸；显示格式 `YYYY-MM-DD HH:mm:ss`。
+- **窗口自测（先补）**：dp#11 首屏（周选择段）；facts live11_*；真窗 DP-p5：打开（456×336）→ 点时间列 row3（窗口已居中到 8 点 → 11）→ 点「确定」→ onChange 得 2026-09-10 11 点、面板关闭；单测 `TestDatePickerShowTime`（尺寸/格式/选日保时/选时/OK 提交/disabledTime 守卫）。
+- **冗余复盘（file:line）**：时间列语义=单一 `timeColumnsModel`（ui/kit/time_columns.go），TimePicker（ui/kit/time_picker_render.go:columnValues/selectedIndex/unitDisabled/pickValue）与 DatePicker（ui/kit/date_picker_render.go:pickTime）共用；时间列滚动/居中同型；未新增引擎 API。
+- **根因与修复层**：缺口=DatePicker 无时间面且 TimePicker 列逻辑内嵌不可复用；修复=抽共享模型 + 在 DatePicker 渲染层组合，示例只观测。
+- **方案取舍**：①showTime 采用「日期网格 + 右侧时间列 + 页脚确定」官方形态；②确定才提交（needConfirm 默认语义），选日期/时间不触发 onChange；③时间列滚动沿用 TimePicker（真窗滚轮链路仍受 K10 限制，点击/居中已覆盖）。
+- **完美形态四象限**：逻辑 单测 6 断言全绿 U；视觉 四主题 audit failed=0 + fp Δ=0 U；交互 真窗开合/选时/确定 U；无动画。
+- **验收证据**：四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线 Δ=0；api-audit red=0（43 impl/69 diff）；coverage PASS；officialcheck 0/0；officialrect red=0（unmatched=40）。
+- **未做**：needConfirm 开关、RangePicker、mode/presets/multiple/order、locale 属性/RTL。
+- **提交**：本提交（`[组件] DatePicker showTime：日期+时间联合面板（时间列共享模型）`）。

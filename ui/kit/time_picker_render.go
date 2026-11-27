@@ -33,6 +33,7 @@ type TimePickerInstance struct {
 	ctx     ScopeCtx
 	r       DatePickerResolved
 	loc     DateEngineLocaleText
+	tm      timeColumnsModel
 	value   DateEngineDate
 	hasVal  bool
 	open    bool
@@ -107,91 +108,13 @@ func (in *TimePickerInstance) hasSeconds() bool {
 }
 
 // columnCount returns the visible columns: hour, minute, [second], [meridiem].
-func (in *TimePickerInstance) columnCount() int {
-	n := 2
-	if in.hasSeconds() {
-		n++
-	}
-	if in.props.Use12Hours {
-		n++
-	}
-	return n
-}
+func (in *TimePickerInstance) columnCount() int { return in.tm.count() }
 
 // columnValues returns the selectable values for one column.
-func (in *TimePickerInstance) columnValues(col int) []int {
-	meridian := in.props.Use12Hours && col == in.columnCount()-1
-	secondCol := in.hasSeconds() && col == 2
-	switch {
-	case meridian:
-		return []int{0, 1} // 0=AM, 1=PM
-	case col == 0:
-		step := TimePickerStep(in.props.HourStep)
-		n := 24
-		base := 0
-		if in.props.Use12Hours {
-			n, base = 12, 1
-		}
-		var out []int
-		for v := base; v < base+n; v += step {
-			out = append(out, v)
-		}
-		return out
-	case secondCol:
-		step := TimePickerStep(in.props.SecondStep)
-		var out []int
-		for v := 0; v < 60; v += step {
-			out = append(out, v)
-		}
-		return out
-	default:
-		step := TimePickerStep(in.props.MinuteStep)
-		var out []int
-		for v := 0; v < 60; v += step {
-			out = append(out, v)
-		}
-		return out
-	}
-}
+func (in *TimePickerInstance) columnValues(col int) []int { return in.tm.values(col) }
 
 // selectedIndex returns the row index of the current value in one column.
-func (in *TimePickerInstance) selectedIndex(col int) int {
-	vals := in.columnValues(col)
-	if len(vals) == 0 {
-		return 0
-	}
-	var want int
-	meridian := in.props.Use12Hours && col == in.columnCount()-1
-	switch {
-	case meridian:
-		if in.value.Hour >= 12 {
-			want = 1
-		}
-	case col == 0:
-		want = in.value.Hour
-		if in.props.Use12Hours {
-			want = in.value.Hour % 12
-			if want == 0 {
-				want = 12
-			}
-		}
-	case col == 1:
-		want = in.value.Minute
-	default:
-		want = in.value.Second
-	}
-	best, bestD := 0, -1
-	for i, v := range vals {
-		d := v - want
-		if d < 0 {
-			d = -d
-		}
-		if bestD < 0 || d < bestD {
-			best, bestD = i, d
-		}
-	}
-	return best
-}
+func (in *TimePickerInstance) selectedIndex(col int) int { return in.tm.indexOf(col, in.value) }
 
 // maxScroll returns the max offset for one column.
 func (in *TimePickerInstance) maxScroll(col int) float64 {
@@ -257,6 +180,7 @@ func (in *TimePickerInstance) refresh() {
 		Status: in.props.Status, Disabled: in.props.Disabled,
 	})
 	in.loc = ResolveDateEngineLocale(in.ctx.Locale)
+	in.tm = newTimeColumnsModel(in.hasSeconds(), in.props.Use12Hours, in.props.HourStep, in.props.MinuteStep, in.props.SecondStep, in.loc)
 	w := in.width()
 	h := in.r.Height
 
@@ -368,56 +292,13 @@ func (in *TimePickerInstance) onPanelWheel(ev input.PointerEvent) bool {
 // pickValue applies one column pick (guard disabled units).
 func (in *TimePickerInstance) pickValue(col, v int) {
 	dis := in.disabledUnits()
-	meridian := in.props.Use12Hours && col == in.columnCount()-1
-	switch {
-	case meridian:
-		if !in.hasVal {
-			in.value, in.hasVal = DateEngineDate{}, true
-		}
-		base := in.value.Hour % 12
-		if v == 1 {
-			in.value.Hour = base + 12
-		} else {
-			in.value.Hour = base
-		}
-	case col == 0:
-		if timeDisabled(dis.Hours, v) {
-			return
-		}
-		if !in.hasVal {
-			in.value, in.hasVal = DateEngineDate{}, true
-		}
-		if in.props.Use12Hours {
-			base := in.value.Hour
-			if base < 12 {
-				in.value.Hour = v % 12
-			} else {
-				in.value.Hour = (v % 12) + 12
-			}
-			if in.value.Hour == 12 && v == 12 {
-				in.value.Hour = 0
-			}
-		} else {
-			in.value.Hour = v
-		}
-	case col == 1:
-		mi := v
-		if timeDisabled(dis.Minutes, mi) {
-			return
-		}
-		if !in.hasVal {
-			in.value, in.hasVal = DateEngineDate{}, true
-		}
-		in.value.Minute = mi
-	default:
-		if timeDisabled(dis.Seconds, v) {
-			return
-		}
-		if !in.hasVal {
-			in.value, in.hasVal = DateEngineDate{}, true
-		}
-		in.value.Second = v
+	if in.tm.disabled(dis, col, v, in.value) {
+		return
 	}
+	if !in.hasVal {
+		in.value, in.hasVal = DateEngineDate{}, true
+	}
+	in.value = in.tm.apply(col, v, in.value)
 	if in.props.OnChange != nil && in.hasVal {
 		in.props.OnChange(in.value)
 	}
@@ -519,14 +400,7 @@ func (in *TimePickerInstance) paintPanel(pc *rendering.PaintContext, size render
 			if i == sel {
 				col2 = r.CellSelectedBg
 			}
-			label := pad2(v)
-			if in.props.Use12Hours && col == in.columnCount()-1 {
-				if v == 0 {
-					label = in.loc.MeridiemAM
-				} else {
-					label = in.loc.MeridiemPM
-				}
-			}
+			label := in.tm.label(col, v)
 			tw := in.measureText(label, r.FontSize)
 			in.paintText(pc, label, cx+(r.TimeColumnWidth-tw)/2, cy+r.TimeCellHeight/2, r.FontSize, col2)
 		}
@@ -540,27 +414,7 @@ func (in *TimePickerInstance) paintPanel(pc *rendering.PaintContext, size render
 
 // unitDisabled reports whether one column value is disabled.
 func (in *TimePickerInstance) unitDisabled(dis DateEngineDisabledTime, col, v int) bool {
-	if in.props.Use12Hours && col == in.columnCount()-1 {
-		return false
-	}
-	switch col {
-	case 0:
-		h := v
-		if in.props.Use12Hours {
-			h = v % 12
-			if in.value.Hour >= 12 {
-				h += 12
-			}
-		}
-		return timeDisabled(dis.Hours, h)
-	case 1:
-		return timeDisabled(dis.Minutes, v)
-	default:
-		if in.hasSeconds() {
-			return timeDisabled(dis.Seconds, v)
-		}
-		return timeDisabled(dis.Minutes, v)
-	}
+	return in.tm.disabled(dis, col, v, in.value)
 }
 
 func (in *TimePickerInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color) {

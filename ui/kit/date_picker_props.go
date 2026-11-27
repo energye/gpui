@@ -32,7 +32,10 @@ type DatePickerProps struct {
 	DefaultValue DateEngineDate
 	DefaultSet   bool
 	Placeholder  string
-	Format       string // 显示格式（默认 YYYY-MM-DD）
+	Format       string // 显示格式（默认按 picker/showTime 派生）
+	ShowTime     bool   // 日期+时间联合面板（官方 showTime）
+	TimeFormat   string // showTime 时间列格式（默认 HH:mm:ss）
+	DisabledTime func(now DateEngineDate) DateEngineDisabledTime
 	Size         InputSize
 	Variant      InputVariant
 	VariantSet   bool
@@ -48,6 +51,7 @@ type DatePickerProps struct {
 	OnChange     func(DateEngineDate)
 	OnOpenChange func(bool)
 	OnClear      func()
+	OnOk         func(value DateEngineDate)
 	// OnPanelChange fires after header navigation with the new panel month
 	// (official onPanelChange(value, mode) 的 value 面；mode 参数待面板族落地).
 	OnPanelChange func(view DateEngineDate)

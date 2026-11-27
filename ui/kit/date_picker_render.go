@@ -17,6 +17,9 @@ package kit
 // ResolveDateEngineWeekStart）生成；文案走 DateEngineLocaleText。
 
 import (
+	"time"
+
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/overlay"
@@ -37,6 +40,8 @@ type DatePickerInstance struct {
 	view      DateEngineDate   // 当前面板显示的年月（当月首日）
 	kind      DatePickerPicker // 生效 picker（date/week/month/year/quarter）
 	mode      DateEngineMode   // 可见面板：date/month/year（quarter 走 month 导航）
+	tm        timeColumnsModel // showTime 时间列模型（共享 TimePicker）
+	tScroll   [4]float64       // showTime 时间列滚动
 	region    *behavior.InteractiveRegion
 	trigger   *rendering.RenderBox
 	panel     *rendering.RenderBox
@@ -70,6 +75,7 @@ func BuildDatePicker(ctx ScopeCtx, p DatePickerProps) *DatePickerInstance {
 	}
 	in.kind = DatePickerPickerKind(p)
 	in.mode = dpInitialMode(in.kind)
+	in.tm = newTimeColumnsModel(in.showTimeSeconds(), false, 1, 1, 1, in.loc)
 	if p.OpenSet {
 		in.open = p.Open
 	}
@@ -92,15 +98,39 @@ func (in *DatePickerInstance) WeekStart() int { return in.weekStart }
 // WeekHeader returns the visible weekday header labels.
 func (in *DatePickerInstance) WeekHeader() [7]string { return in.loc.WeekHeader(in.weekStart) }
 
+// showTimeActive reports whether the time columns are visible.
+func (in *DatePickerInstance) showTimeActive() bool {
+	return in.props.ShowTime && (in.kind == DatePickerPickerDate || in.kind == DatePickerPickerWeek) && in.mode == DateEngineModeDate
+}
+
+func (in *DatePickerInstance) showTimeSeconds() bool {
+	if in.props.TimeFormat == "" {
+		return true
+	}
+	return containsFold(in.props.TimeFormat, "ss")
+}
+
+// PanelSize reports the live panel size.
+func (in *DatePickerInstance) PanelSize() (float64, float64) { return in.panelSize() }
+
 // panelSize returns the live panel size for the visible mode.
 func (in *DatePickerInstance) panelSize() (float64, float64) {
 	r := in.r
+	if in.showTimeActive() {
+		w, h := dpBasePanelSize(r, in.kind, in.mode)
+		return w + r.TimeColumnWidth*float64(in.tm.count()), h + r.TimeCellHeight
+	}
+	return dpBasePanelSize(r, in.kind, in.mode)
+}
+
+// dpBasePanelSize is panelSize without the showTime extension.
+func dpBasePanelSize(r DatePickerResolved, kind DatePickerPicker, mode DateEngineMode) (float64, float64) {
 	switch {
-	case in.kind == DatePickerPickerQuarter:
+	case kind == DatePickerPickerQuarter:
 		return r.PanelWidth, r.TextHeight + r.QuarterContentHeight
-	case in.mode == DateEngineModeMonth || in.mode == DateEngineModeYear:
+	case mode == DateEngineModeMonth || mode == DateEngineModeYear:
 		return r.PanelWidth, r.TextHeight + r.YearPanelCellHeight*4
-	case in.kind == DatePickerPickerWeek:
+	case kind == DatePickerPickerWeek:
 		return r.CellWidth*8 + 2*r.WeekPadH, r.PanelHeight
 	default:
 		return r.PanelWidth, r.PanelHeight
@@ -127,6 +157,16 @@ func (in *DatePickerInstance) DisplayFormat() string { return in.displayFormat()
 func (in *DatePickerInstance) displayFormat() string {
 	if in.props.Format != "" {
 		return in.props.Format
+	}
+	if in.props.ShowTime && (in.kind == DatePickerPickerDate || in.kind == DatePickerPickerWeek) {
+		tf := in.props.TimeFormat
+		if tf == "" {
+			tf = "HH:mm:ss"
+		}
+		if in.kind == DatePickerPickerWeek {
+			return "YYYY-wo " + tf
+		}
+		return "YYYY-MM-DD " + tf
 	}
 	switch in.kind {
 	case DatePickerPickerMonth:
@@ -226,6 +266,9 @@ func (in *DatePickerInstance) toggleOpen() {
 	in.open = !in.open
 	if in.props.OnOpenChange != nil {
 		in.props.OnOpenChange(in.open)
+	}
+	if in.open {
+		in.centerTimeScroll()
 	}
 	in.refresh()
 	in.notifyChanged()
@@ -341,6 +384,32 @@ func (in *DatePickerInstance) onPanelTapAt(x, y float64) {
 		}
 		return
 	}
+	if in.showTimeActive() {
+		baseW, baseH := dpBasePanelSize(in.r, in.kind, in.mode)
+		// 页脚：左「此刻」右「确定」。
+		if y >= baseH {
+			if x < baseW/2 {
+				in.setNowTime()
+			} else {
+				in.commitCurrent()
+			}
+			return
+		}
+		// 时间列。
+		if x >= baseW {
+			col := int((x - baseW) / in.r.TimeColumnWidth)
+			if col < 0 || col >= in.tm.count() {
+				return
+			}
+			idx := int((y - in.gridTop() + in.tScroll[col]) / in.r.TimeCellHeight)
+			vals := in.tm.values(col)
+			if idx < 0 || idx >= len(vals) {
+				return
+			}
+			in.pickTime(col, vals[idx])
+			return
+		}
+	}
 	if in.kind == DatePickerPickerQuarter {
 		pad := in.ctx.Theme.PaddingXS
 		cw := (pw - 2*pad) / 4
@@ -411,6 +480,18 @@ func dpDecadeStart(y int) int { return (y / 10) * 10 }
 
 // selectDate picks a date and closes the panel.
 func (in *DatePickerInstance) selectDate(d DateEngineDate) {
+	if in.showTimeActive() {
+		if !in.props.ValueSet {
+			in.value.Day = 0 // 保留时间，替换日期
+			v := in.value
+			v.Year, v.Month, v.Day = d.Year, d.Month, d.Day
+			in.value, in.hasVal = v, true
+		}
+		in.centerTimeScroll()
+		in.refresh()
+		in.notifyChanged()
+		return
+	}
 	if !in.props.ValueSet {
 		in.value, in.hasVal = d, true
 	}
@@ -464,7 +545,7 @@ func (in *DatePickerInstance) syncPopup() {
 
 func (in *DatePickerInstance) popupContent() Widget {
 	return GestureBox(renderObjectWidget{ro: in.panel},
-		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt})
+		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt, OnWheel: in.onPanelWheel})
 }
 
 // dismiss closes the panel on outside-click.
@@ -478,6 +559,73 @@ func (in *DatePickerInstance) dismiss() {
 	}
 	in.refresh()
 	in.notifyChanged()
+}
+
+// centerTimeScroll aligns showTime columns to the pending value.
+func (in *DatePickerInstance) centerTimeScroll() {
+	for c := 0; c < in.tm.count(); c++ {
+		off := float64(in.tm.indexOf(c, in.value)) * in.r.TimeCellHeight
+		if off < 0 {
+			off = 0
+		}
+		in.tScroll[c] = off
+	}
+}
+
+// pickTime applies one time-column pick (showTime keeps the panel open).
+func (in *DatePickerInstance) pickTime(col, v int) {
+	dis := DateEngineDisabledTime{}
+	if in.props.DisabledTime != nil {
+		dis = in.props.DisabledTime(in.value)
+	}
+	if in.tm.disabled(dis, col, v, in.value) {
+		return
+	}
+	if !in.hasVal {
+		in.value, in.hasVal = DateEngineDate{}, true
+	}
+	in.value = in.tm.apply(col, v, in.value)
+	in.centerTimeScroll()
+	in.refresh()
+	in.notifyChanged()
+}
+
+// setNowTime fills the wall-clock time into the pending value.
+func (in *DatePickerInstance) setNowTime() {
+	now := time.Now()
+	if !in.hasVal {
+		in.value = DateEngineDate{}
+		in.hasVal = true
+	}
+	in.value.Hour, in.value.Minute, in.value.Second = now.Hour(), now.Minute(), now.Second()
+	in.centerTimeScroll()
+	in.refresh()
+	in.notifyChanged()
+}
+
+// commitCurrent commits the pending value (footer OK) and closes.
+func (in *DatePickerInstance) commitCurrent() {
+	if in.props.OnChange != nil && in.hasVal {
+		in.props.OnChange(in.value)
+	}
+	if in.props.OnOk != nil && in.hasVal {
+		in.props.OnOk(in.value)
+	}
+	in.open = false
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+func (in *DatePickerInstance) repaint() {
+	if in.trigger != nil {
+		in.trigger.MarkNeedsPaint()
+	}
+	if in.panel != nil {
+		in.panel.MarkNeedsPaint()
+	}
 }
 
 // paintTrigger draws the input box + selected date text.
@@ -539,6 +687,88 @@ func (in *DatePickerInstance) paintPanel(pc *rendering.PaintContext, size render
 	default:
 		in.paintDatePanel(pc, size)
 	}
+	if in.showTimeActive() {
+		in.paintTimeColumns(pc, size)
+	}
+}
+
+// paintTimeColumns draws the showTime columns + footer (Now / OK).
+func (in *DatePickerInstance) paintTimeColumns(pc *rendering.PaintContext, size rendering.Size) {
+	r := in.r
+	baseW, baseH := dpBasePanelSize(r, in.kind, in.mode)
+	// 分隔线。
+	split := in.ctx.Theme.ColorSplit
+	rendering.FillRect(pc, baseW, 0, in.ctx.Theme.LineWidth, baseH, split.R, split.G, split.B, split.A)
+	dis := DateEngineDisabledTime{}
+	if in.props.DisabledTime != nil {
+		dis = in.props.DisabledTime(in.value)
+	}
+	top := in.gridTop()
+	for col := 0; col < in.tm.count(); col++ {
+		cx := baseW + float64(col)*r.TimeColumnWidth
+		vals := in.tm.values(col)
+		sel := in.tm.indexOf(col, in.value)
+		for i, v := range vals {
+			cy := top + float64(i)*r.TimeCellHeight - in.tScroll[col]
+			if cy+r.TimeCellHeight <= top || cy >= baseH {
+				continue
+			}
+			if i == sel {
+				rendering.FillRect(pc, cx, cy, r.TimeColumnWidth, r.TimeCellHeight, r.CellHoverBg.R, r.CellHoverBg.G, r.CellHoverBg.B, r.CellHoverBg.A)
+			}
+			col2 := r.CellInViewColor
+			if in.tm.disabled(dis, col, v, in.value) {
+				col2 = r.CellOutViewColor
+			}
+			if i == sel {
+				col2 = r.CellSelectedBg
+			}
+			label := in.tm.label(col, v)
+			tw := in.measureText(label, r.FontSize)
+			in.paintText(pc, label, cx+(r.TimeColumnWidth-tw)/2, cy+r.TimeCellHeight/2, r.FontSize, col2)
+		}
+	}
+	// 页脚：此刻 / 确定。
+	fy := baseH + r.TimeCellHeight/2
+	in.paintText(pc, in.loc.Now, r.PadInline, fy, r.FontSize, r.CellSelectedBg)
+	ok := in.loc.Ok
+	ow := in.measureText(ok, r.FontSize)
+	in.paintText(pc, ok, size.Width-r.PadInline-ow, fy, r.FontSize, r.CellSelectedBg)
+}
+
+// onPanelWheel scrolls a showTime column under the pointer.
+func (in *DatePickerInstance) onPanelWheel(ev input.PointerEvent) bool {
+	if !in.showTimeActive() || ev.ScrollY == 0 {
+		return false
+	}
+	baseW, _ := dpBasePanelSize(in.r, in.kind, in.mode)
+	lx := ev.X
+	if n := TrackedNode(in.popupID); n != nil {
+		if sz := n.Size(); sz.Width > 0 {
+			lx = ev.X - AbsRenderRect(n).Min.X
+		}
+	}
+	if lx < baseW {
+		return false
+	}
+	col := int((lx - baseW) / in.r.TimeColumnWidth)
+	if col < 0 || col >= in.tm.count() {
+		return false
+	}
+	max := (float64(len(in.tm.values(col))) - timePanelRows) * in.r.TimeCellHeight
+	if max < 0 {
+		max = 0
+	}
+	off := in.tScroll[col] + ev.ScrollY
+	if off < 0 {
+		off = 0
+	}
+	if off > max {
+		off = max
+	}
+	in.tScroll[col] = off
+	in.repaint()
+	return true
 }
 
 // paintDatePanel draws the weekday row and 6×7 date grid.
