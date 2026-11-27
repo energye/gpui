@@ -4382,8 +4382,9 @@
       "动效"
     ],
     "perf": {
-      "mount_ms": 10.49,
-      "note": "headless 实测 2026-11-23"
+      "mount_ms": 0.18,
+      "batch_100": 4.24,
+      "note": "headless 实测 2026-11-27（build+layout；100 实例总耗时 4.24ms/实例 0.042ms；面板打开态 0.12ms）；steady/invalidate 本轮未重测"
     }
   },
   "case": {

@@ -2390,3 +2390,9 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：TreeSelect 四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线 Δ=0（页面新增 ts#8/段序调整）；DatePicker 四主题 `--audit` failed=0、`-fp` check Δ=0；Cascader 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0、api-audit red=0；两组件单测/漂移守卫绿。
 - **未做**：Cascader 键入真窗用例（K8 挂账）；K9 修复。
 - **提交**：本提交（`[组件] 窗口自测补强：搜索键入/Esc/异步回填/翻月 + K8 焦点修复`）。
+- **计划流程核对与补跑（2026-11-27，用户质询后）**：
+  - **对标卡（补记）**：TreeSelect——状态矩阵 open×multiple×checkable×expandAll×strictly×search×loading×空态×size×variant×theme(4)；几何 titleHeight=24/indent=24/listHeight=256/触发框 32；交互 switcher 展开·异步加载/checkbox 父子联动/节点选择/搜索过滤/单选关多选留；demo basic/checkable/multiple/treeData/async/notFound。DatePicker——open×value×disabled×disabledDate×size×theme(4)；cell 36×24、textHeight=40、panel 288×308、周头/行高 36；交互 翻月/点选/清除/外点关；demo basic/format/disabled/disabled-date/size。
+  - **⑨ 正确性机器门补记**：audit lint（视觉不变式）本轮报告读数——TreeSelect/DatePicker 四主题 findings=0、zero_rects=0；Cascader 首跑 1 条 `frame-suspect`（21/21 texts no ink，快照/树时序可疑）+2 zero_rects，**复跑 0/0**，判为快照时序瞬态（非组件断言红），按报告面口径记录不阻断。
+  - **官方 rect 补跑**：`officialrect --component date-picker` → red=0（matched=0/unmatched=40，report-only，与 Cascader/TreeSelect 同口径）；Cascader V9 补跑 `coverage` PASS + `officialcheck` 0 红 0 unmatched（焦点修复轮此前只跑了 audit/fp/api）。
+  - **⑥ 性能补跑（一次性 headless 探针，用后即删）**：TreeSelect mount 0.14ms / 100 实例总 3.35ms；DatePicker mount 0.18ms（面板开 0.12ms）/ 100 实例总 4.24ms——≤50ms 与批量阈值达标，已写入两组件 spec `benchmark.perf`。**未重测**：steady_frame/invalidation（无导出失效入口，探针口径不足），沿用上轮数值，待补专用 bench 通道。
+  - **偏差如实记录**：①对标卡未按模板贴在本轮记录开头（已在此补）；②⑦"用例先行先红"未严格——本轮真窗用例为实现后补写，首次运行只出现规格性失败（坐标/顺序），未经历"先红后绿"；③⑥稳态/失效两阈值本轮未实测。

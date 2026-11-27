@@ -840,8 +840,9 @@
       "动效(DIFF-004)"
     ],
     "perf": {
-      "mount_ms": 0.12,
-      "note": "headless 实测 2026-11-24"
+      "mount_ms": 0.14,
+      "batch_100": 3.35,
+      "note": "headless 实测 2026-11-27（build+layout；100 实例总耗时 3.35ms/实例 0.033ms）；steady/invalidate 本轮未重测，沿用上轮 0.0002/2ms 口径"
     }
   },
   "implementation": {
