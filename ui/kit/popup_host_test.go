@@ -24,8 +24,9 @@ func TestPopupHostFlipsAboveWhenNoRoomBelow(t *testing.T) {
 	host := PopupHost{
 		ViewportW: vw, ViewportH: vh,
 		Entries: []PopupEntry{{
+			ID:     "pop-above",
 			Anchor: anchor, Width: 100, Height: 120, Placement: overlay.Bottom,
-			Content: TrackedRect("pop-above", SizedBox(100, 120, nil)),
+			Content: SizedBox(100, 120, nil),
 		}},
 	}
 	ro, release := HeadlessTree(host, vw, vh)
@@ -49,8 +50,9 @@ func TestPopupHostStaysBelowWhenRoom(t *testing.T) {
 	host := PopupHost{
 		ViewportW: vw, ViewportH: vh,
 		Entries: []PopupEntry{{
+			ID:     "pop-below",
 			Anchor: anchor, Width: 100, Height: 80, Placement: overlay.Bottom,
-			Content: TrackedRect("pop-below", SizedBox(100, 80, nil)),
+			Content: SizedBox(100, 80, nil),
 		}},
 	}
 	ro, release := HeadlessTree(host, vw, vh)
@@ -61,6 +63,13 @@ func TestPopupHostStaysBelowWhenRoom(t *testing.T) {
 	}
 	if p.Min.Y <= anchor.Min.Y {
 		t.Fatalf("下方空间足够应保持在下方：popup.MinY=%v anchor.Min.Y=%v", p.Min.Y, anchor.Min.Y)
+	}
+	// 坐标空间账：弹层 rect 是窗口坐标，审计不得再做页面滚动换算。
+	if !TrackedWindowSpace("pop-below") {
+		t.Fatal("弹层 TrackedRect 未标记 window-space（滚动页会二次换算错位）")
+	}
+	if TrackedWindowSpace("page-node") {
+		t.Fatal("页面节点不应被标记 window-space")
 	}
 }
 

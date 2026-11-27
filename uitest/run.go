@@ -274,6 +274,9 @@ func (d *genericRealDriver) EvalContext() *specprobe.EvalContext {
 	// ScrollY=0 不受影响；scroll 类断言走 ctx.ScrollY 值通道，不经 rects。）
 	if sy := d.controller.ScrollY(); sy != 0 {
 		for id, r := range rects {
+			if kit.TrackedWindowSpace(id) {
+				continue // 弹层节点已是窗口坐标（PopupHost 层），二次换算会错位
+			}
 			rects[id] = rendering.Rect{
 				Min: rendering.Point{X: r.Min.X, Y: r.Min.Y - sy},
 				Max: rendering.Point{X: r.Max.X, Y: r.Max.Y - sy},
@@ -486,9 +489,9 @@ func (d *genericRealDriver) resolvePoint(t audit.TargetRef) (rendering.Point, bo
 		if !ok {
 			return
 		}
-		// 视口换算（与 EvalContext 同一规则）：指针注入是屏幕坐标，锚矩形
-		// 是页面坐标——滚动后不换算则点击/hover 全部错位。
-		if sy := d.controller.ScrollY(); sy != 0 {
+		// 视口换算（与 EvalContext 同一规则）：指针注入是屏幕坐标，页面锚矩形
+		// 是页面坐标；弹层锚已是窗口坐标，不换算。
+		if sy := d.controller.ScrollY(); sy != 0 && !kit.TrackedWindowSpace(t.Anchor) {
 			r.Min.Y -= sy
 			r.Max.Y -= sy
 		}

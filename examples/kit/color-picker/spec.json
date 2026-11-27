@@ -2248,10 +2248,10 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "取色器/渐变（部分）",
-      "official": "EyeDropper 吸管；多 stop 线性渐变（增删/角度/独立编辑）",
-      "kit": "渐变基础形态已实现（两段 stops 触发条/预设/首段编辑/GradientColorCSS 文案）；吸管=浏览器 EyeDropper API（桌面无=平台）；余多 stop 增删/角度/第二段独立编辑",
-      "why": "吸管平台 API；完整 stop 编辑器独立小件"
+      "item": "取色器（EyeDropper）",
+      "official": "吸管取色（浏览器 EyeDropper API）",
+      "kit": "未实现：桌面无 EyeDropper 平台 API",
+      "why": "平台 API 差异（桌面无浏览器吸管）"
     },
     {
       "id": "DIFF-002",
@@ -2271,8 +2271,29 @@
       "id": "DIFF-004",
       "item": "locale/RTL",
       "official": "多语言",
-      "kit": "locale 覆盖已实现（预设/清除文案，zh/en）；RTL 未实现",
-      "why": "locale P1"
+      "kit": "locale 覆盖已实现（预设/清除文案，zh/en）；RTL 未实现（触发框/面板横排镜像）",
+      "why": "locale 已落地；RTL 待回填（真实缺口）"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "面板颜色文本输入",
+      "official": "面板内 hex/rgb/hsb 文本输入 + 步进器（ColorInput）",
+      "kit": "未实现：面板内无颜色文本输入/步进器（取色走饱和度板/色条/预设）",
+      "why": "真实缺口，待回填（输入类面板件）"
+    },
+    {
+      "id": "DIFF-006",
+      "item": "mode 单色/渐变切换",
+      "official": "mode='single'|'gradient'|数组，面板 Segmented 切换并显示操作栏",
+      "kit": "未实现 Segmented 切换；以 Gradient+stops 数据形态进入渐变模式（GradientStopsSet=受控）",
+      "why": "真实缺口，待回填（操作栏/Segmented）"
+    },
+    {
+      "id": "DIFF-007",
+      "item": "面板绘制近似",
+      "official": "饱和度/明度双轴渐变块、透明度棋盘格底、slider 手柄 hover/focus 缩放环",
+      "kit": "饱和度块=纯色相+左半白覆盖近似、透明度条无棋盘格、手柄仅 active 主色环（无 hover/focus 缩放）",
+      "why": "绘制近似（交互与数值语义一致），视觉精细度如实声明"
     }
   ],
   "benchmark": {
@@ -2309,10 +2330,12 @@
         "无透明度",
         "文案",
         "格式",
+        "渐变",
+        "清除颜色",
         "功能 API 表"
       ],
       "apiRows": 34,
-      "minElements": 6
+      "minElements": 11
     },
     "sections": [
       {
@@ -2324,7 +2347,8 @@
               {
                 "kind": "exists",
                 "anchor": "cp",
-                "min": 6
+                "min": 11,
+                "note": "11 个 TrackedRect（cp#0..#10）"
               }
             ]
           },
@@ -2554,6 +2578,300 @@
                 "kind": "fact",
                 "expr": "fact:cp#5.format",
                 "expect": "rgb"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "渐变",
+        "cases": [
+          {
+            "name": "CP-g1 渐变面板展开",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#6",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#6.is_open",
+                "expect": true,
+                "note": "渐变触发框展开色板"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup.h",
+                "expect": 282,
+                "note": "渐变模式面板：(8+8 色条)+(234-16 块)+2*(8+8 滑块)+16 边距"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "cp-popup-cp#6",
+                "h_min": 282,
+                "h_max": 282,
+                "in_view": true,
+                "note": "面板真实屏幕矩形高 282（含 stop 色条行）"
+              }
+            ]
+          },
+          {
+            "name": "CP-g2 渐变面板像素（纯色相块）",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#6",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "cp-popup-cp#6",
+                "color": "#0094ff",
+                "tolerance": 2,
+                "min_ratio": 0.3,
+                "note": "饱和度块右半 = 活动 stop 纯色相 rgb(0,148,255)（面积占比≥0.3 实测≈0.36）"
+              }
+            ]
+          },
+          {
+            "name": "CP-g3 点色条新增 stop",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#6",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#6",
+                  "frac": [
+                    0.5,
+                    0.042553
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#6.live_stop_count",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp#6.live_stops_css",
+                "expect": "linear-gradient(90deg, rgb(16, 142, 233) 0%, rgb(76, 175, 169) 50%, rgb(135, 208, 104) 100%)",
+                "note": "官方 GradientColorBar：点轨道 50% 插入按比例插值的新 stop"
+              }
+            ]
+          },
+          {
+            "name": "CP-g4 拖动手柄改位置",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#7"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#7",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "drag": {
+                  "from": {
+                    "anchor": "cp-popup-cp#7",
+                    "frac": [
+                      0.034188,
+                      0.042553
+                    ]
+                  },
+                  "to": {
+                    "anchor": "cp-popup-cp#7",
+                    "frac": [
+                      0.5,
+                      0.042553
+                    ]
+                  }
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#7.live_stop_count",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp#7.live_stops_css",
+                "expect": "linear-gradient(90deg, rgb(16, 142, 233) 50%, rgb(135, 208, 104) 100%)",
+                "note": "0% 手柄拖到 50%：位置跟随、排序保持两段"
+              }
+            ]
+          },
+          {
+            "name": "CP-g5 拖出 130px 删除 stop",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#8"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#8",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "drag": {
+                  "from": {
+                    "anchor": "cp-popup-cp#8",
+                    "frac": [
+                      0.5,
+                      0.042553
+                    ]
+                  },
+                  "to": {
+                    "anchor": "cp-popup-cp#8",
+                    "frac": [
+                      0.5,
+                      0.574468
+                    ]
+                  }
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#8.live_stop_count",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp#8.live_stops_css",
+                "expect": "linear-gradient(90deg, rgb(16, 142, 233) 0%, rgb(135, 208, 104) 100%)",
+                "note": "官方 rc-slider REMOVE_DIST=130：纵向拖离删除中间 stop，最少保留两段"
+              }
+            ]
+          },
+          {
+            "name": "CP-g6 渐变预设应用",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#9"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#9",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#9",
+                  "frac": [
+                    0.08547,
+                    0.961783
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#9.live_stops_css",
+                "expect": "linear-gradient(90deg, rgb(56, 54, 221) 0%, rgb(34, 73, 254) 100%)",
+                "note": "渐变预设第一条应用到值"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup.h",
+                "expect": 314,
+                "note": "渐变预设行 +32"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "清除颜色",
+        "cases": [
+          {
+            "name": "CP-c1 allowClear 清除",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#10"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#10",
+                  "frac": [
+                    0.85,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#10.live_cleared",
+                "expect": true,
+                "note": "点右端清除图标 → OnClear"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup_count",
+                "expect": 0,
+                "note": "清除点击不开面板"
               }
             ]
           }

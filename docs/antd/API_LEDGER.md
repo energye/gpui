@@ -1409,3 +1409,16 @@
 | kit | `ui/kit/color_picker_render` | 渐变触发条/预设条/首段编辑回调；预设命中（单色/渐变）；面板高度纳入预设行；`GradientText/PresetsText` | — |
 | kit | `ui/kit/color_picker_theme` | small 高度按选择器内容口径（K14）；面板高度含预设行 | — |
 | 测试 | `ui/kit/date_picker_render_test.go` | `TestColorPickerGradientLocale` | — |
+
+## 2026-11-27 修订（ColorPicker 渐变 stop 编辑器 + K15/K16）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/color_picker_props` | +`OnClear func()`；`Width` 语义改 0=内容自适应（>`0` 覆盖） | allowClear 真清除；K15 触发框宽 |
+| kit | `ui/kit/color_picker_theme` | `ColorPickerResolved` +`TriggerBlock`；`ResolveColorPicker` 触发框几何（色块 controlHeightSM/XS/LG + 2*paddingXXS；default 32/24/40，compact 29/22/36）；`ColorPickerPanelHeight` 渐变行 +16 / disabledAlpha 少一行滑块 | K15 校准 |
+| kit | `ui/kit/color_picker_render` | 渐变 stop 编辑器（点轨道新增/拖手柄改位/拖出 130px 删除/active 选中，最少两段）；`clearHitRect/clearValue`；`valueOwned` 非受控保活；`gradApply/gradPublish`（拖动中不重建手势节点） | 官方 GradientColorBar 指针语义 |
+| kit | `ui/kit/track` | +`MarkTrackedWindowSpace(id)` / `TrackedWindowSpace(id)` | 测量契约：窗口空间节点不做页面滚动换算 |
+| kit | `ui/kit/popup_host` | PopupHost 包 `TrackedRect` 时标记 window-space（K16） | 弹层锚点读数=渲染放置值 |
+| uitest | `uitest/run.go` | `EvalContext`/`resolvePoint` 页面→窗口换算跳过 window-space id | 弹层内点击落点修正 |
+| 示例 | `examples/kit/color-picker` | 新增「渐变」卡（cp#6..cp#9）与「清除颜色」卡（cp#10）；facts live_stop_count/live_stops_css/live_cleared/has_value；真窗用例 7 条 | 四主题 audit/指纹重基线 |
+| 测试 | `ui/kit/color_picker_gradient_test.go`（新）+`popup_host_test.go` | 触发框四主题尺寸/自适应宽/面板高/新增/拖动/拖出删除/clear/保活；弹层 window-space 标记 | — |

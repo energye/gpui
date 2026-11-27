@@ -2881,3 +2881,21 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：逻辑 单测（渐变 css/预设/locale/small=22）U；视觉 四主题门禁 Δ=0（无卡变更）；交互 预设点击单测 U（真窗渐变卡未加，留待完整 stop 编辑器轮）；无动画。
 - **评估（能否转绿）：否**——真实剩余：多 stop 渐变编辑（增删/角度/第二段独立）、吸管（浏览器 EyeDropper，平台）+ web 专属项；本轮不伪造。
 - **提交**：本提交（`[组件] ColorPicker 渐变/locale 基础件`）。
+
+### 组件轮：ColorPicker 渐变 stop 编辑器 + K15/K16 校准（F3，2026-11-27）
+
+- **实现**：
+  - **渐变 stop 编辑器**（官方 GradientColorBar 指针语义）：面板顶部渐变条多点分段插值绘制 + stop 手柄（12px，active 主色环）；点手柄选中（饱和度板/色相/透明度只改该 stop）、点轨道按该处插值色新增 stop、拖手柄改位置（排序稳定、active 跟随）、纵向拖离 >130px 删除（官方 rc-slider REMOVE_DIST，最少保留两段）；渐变预设条应用整组 stops；触发框渐变条同样多点插值。
+  - **非受控保活**：`valueOwned` 标记用户编辑（stops/单选预设/clear），宿主 SetState 重建时 `updateProps` 不再用原始 props 覆盖内部值；受控（`ValueSet`/`GradientStopsSet`）以 props 为准。
+  - **allowClear 真清除**：触发框右端清除图标命中区（`clearHitRect`）→ `clearValue`（清值+清渐变+`OnClear`，不开面板）；新增 `ColorPickerProps.OnClear`。
+  - **触发框几何校准（K15）**：`ResolveColorPicker` 按尺寸档取色块（controlHeightSM/XS/LG）+`2*paddingXXS`（default 32/24/40，compact 29/22/36）；`Width` 0=inline-flex 自适应（色块+marginXS+文本+marginInlineEnd，minWidth=controlHeight）；文本起点=色块后 marginXS。
+  - **审计测量契约（K16，K9 同族根修）**：PopupHost 的 TrackedRect 是窗口坐标，audit 统一页面→窗口换算会二次减滚动 → 新增 `kit.MarkTrackedWindowSpace/TrackedWindowSpace`，PopupHost 包装时打标，`EvalContext`/`resolvePoint` 跳过；弹层锚几何读数与渲染放置值一致（450=450），弹层内点击落点恢复正确。
+- **spec**：21 用例 10 分区（新增「渐变」6 例：展开/像素纯色相块/点条新增/拖手柄/拖出删除/渐变预设；新增「清除颜色」1 例）；DIFF-001 收敛为吸管（平台），新增 DIFF-005 面板颜色文本输入、DIFF-006 mode Segmented（真实缺口挂账），DIFF-004 明确 RTL 未实现。
+- **性能**：mount 0.66ms / 批量 100 2.64ms / 失效重绘 0.006ms / 稳态 0 帧（静态卡 Retained 不重画）——四项预算内。
+- **冗余复盘**：渐变条/手柄/预设全部走既有 `ColorModelStop/GradientColorModelCSS/lerp` 单一通道（触发条与面板条共 `gradientColorAt`，无第二份插值）；手势复用 `GestureProps.OnDragDelta/OnDragMove/OnDragEnd`；弹层坐标修在测量契约一处，未在示例层绕。
+- **根因与修复层**：①触发框几何误用 Input 几何/面板宽（组件解析层，`color_picker_theme/render`）；②渐变不可编辑（组件层缺状态机与命中）；③弹层锚点二次换算（断言机器线 uitest + 测量层 kit，K16）；均未在示例层做规避。
+- **方案取舍**：官方无渐变角度控件（线性 90deg 固定），不造伪角度 UI；删除只做官方指针语义（拖出 130px），键盘 Delete 留 DIFF 不做伪装饰；面板颜色文本输入/mode Segmented 为真实缺口，如实挂 DIFF-005/006 而非假绿。
+- **完美形态四象限**：逻辑 单测 9 组（四主题尺寸/自适应宽/面板高/新增/拖动/拖出删除/clear/保活/locale）U；视觉 四主题 `-audit` 像素断言（纯色相块 colorRatio≈0.36）+`-fp` Δ=0 U；交互 真窗 7 条（展开/新增/拖动/删除/预设/清除）四主题 U；无动画（声明差异）。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` pass（default 15 例/skip 3，dar/compact 等 skip 主题门控）；四主题 `-fp check` red=0；officialcheck 四主题各 8 行 0 红 0 unmatched；api-audit 12 implemented/22 diff/red=0；coverage PASS；validate OK。
+- **评估（能否转 🟩）：否（如实）**——剩余真实项：面板颜色文本输入/步进器（DIFF-005）、mode 单色-渐变 Segmented（DIFF-006）、RTL 横排镜像（DIFF-004 真实缺口）；声明差异：吸管=平台（DIFF-001）、Color 方法表（DIFF-002）、web 专属（DIFF-003）。
+- **提交**：本提交（`[组件] ColorPicker 渐变 stop 编辑器 + K15/K16 校准`）。

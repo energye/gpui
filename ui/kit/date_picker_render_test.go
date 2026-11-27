@@ -949,10 +949,12 @@ func TestColorPickerGradientLocale(t *testing.T) {
 	if txt := in.GradientText(); txt == "" || !containsFold(txt, "linear-gradient(90deg") {
 		t.Fatalf("gradient text = %q", txt)
 	}
-	// 渐变预设行点击（面板内、单色预设缺省时位于 baseBottom+8..）。
+	// 渐变预设行点击（面板内、单色预设缺省时位于 baseBottom+8..；渐变模式
+	// 顶部多一行 stop 色条，satTop=8+sliderHeight+8）。
 	in.open = true
 	in.refresh()
-	in.onPanelTapAt(8+12, in.r.PanelWidth-16+(in.r.SliderHeight+8)*2+8+20)
+	baseBottom := in.panelSatTop() + (in.r.PanelWidth - 16) + 2*(in.r.SliderHeight+8) + 8
+	in.onPanelTapAt(8+12, baseBottom+20)
 	if len(applied) != 2 {
 		t.Fatalf("gradient preset apply = %v", applied)
 	}

@@ -24,7 +24,30 @@ import (
 var (
 	trackMu    sync.RWMutex
 	trackNodes = map[string]rendering.RenderObject{}
+	// trackWindowSpace marks ids whose rects live in the window-space popup
+	// layer (F4 PopupHost): page content rects are page coords, popup rects are
+	// already window coords. Audit converts page→window by subtracting scroll;
+	// it must not double-convert these (K9 同族坐标空间账).
+	trackWindowSpace = map[string]bool{}
 )
+
+// MarkTrackedWindowSpace marks id as window-space (popup layer). TrackedRects
+// returns its rect untouched; page-space rects need scroll conversion.
+func MarkTrackedWindowSpace(id string) {
+	if id == "" {
+		return
+	}
+	trackMu.Lock()
+	trackWindowSpace[id] = true
+	trackMu.Unlock()
+}
+
+// TrackedWindowSpace reports whether id was registered in a window-space layer.
+func TrackedWindowSpace(id string) bool {
+	trackMu.RLock()
+	defer trackMu.RUnlock()
+	return trackWindowSpace[id]
+}
 
 type trackRectWidget struct {
 	name  string

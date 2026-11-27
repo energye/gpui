@@ -107,6 +107,7 @@ func (l popupLayer) childWidgets() []Widget {
 		// 让审计（TrackedRects）能定位出流弹层的真实屏幕矩形。
 		if e.ID != "" {
 			c = TrackedRect(e.ID, c)
+			MarkTrackedWindowSpace(e.ID) // 弹层是窗口坐标：审计不做页面滚动换算
 		}
 		out = append(out, c)
 	}

@@ -1,7 +1,7 @@
 {
   "api-table": {
     "x": 24,
-    "y": 775.857142857143,
+    "y": 983.2857142857146,
     "w": 1152,
     "h": 1004.7142857142863,
     "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明allowClearbooleanfalse允许清除选择的颜色arrow`boolean | { pointAtCenter: boolean }`true配置弹出的箭头childrenReact.ReactNode-颜色选择器的触发器classNamesRecord\u003c[SemanticDOM](#semantic-dom), string\u003e |-用于自定义组件内部各语义化结构的 class，支持对象或函数defaultValue[ColorType](#colortype)-颜色默认的值defaultFormat`rgb` | `hex` | `hsb``hex`颜色格式默认的值disabledboolean-禁用颜色选择器disabledAlphaboolean-禁用透明度disabledFormatboolean-禁用选择颜色格式destroyTooltipOnHide`boolean`false关闭后是否销毁弹窗destroyOnHidden`boolean`false关闭后是否销毁弹窗format`rgb` | `hex` | `hsb`-颜色格式mode`'single' | 'gradient' | ('single' | 'gradient`single`选择器模式，用于配置单色与渐变openboolean-是否显示弹出窗口presets[PresetColorType](#presetcolortype)-预设的颜色placement同 `Tooltips` 组件的 [placement](/components/toolt`bottomLeft`弹出窗口的位置panelRender`(panel: React.ReactNode, extra: { components:-自定义渲染面板showTextboolean | `(color: Color) =\u003e React.ReactNode`-显示颜色文本size`large` | `medium` | `small``medium`设置触发器大小stylesRecord\u003c[SemanticDOM](#semantic-dom), CSSProper-用于自定义组件内部各语义化结构的行内 style，支持对象或trigger`hover` | `click``click`颜色选择器的触发模式value[ColorType](#colortype)-颜色的值onChange`(value: Color, css: string) =\u003e void`-颜色变化的回调onChangeComplete`(value: Color) =\u003e void`-颜色选择完成的回调，通过 `onChangeCompleteonFormatChange`(format: 'hex' | 'rgb' | 'hsb') =\u003e void`-颜色格式变化的回调onOpenChange`(open: boolean) =\u003e void`-当 `open` 被改变时的回调onClear`() =\u003e void`-清除的回调Color:toCssString`() =\u003e string`-转换成 CSS 支持的格式Color:toHex`() =\u003e string`-转换成 `hex` 格式字符，返回格式如：`1677ff`Color:toHexString`() =\u003e string`-转换成 `hex` 格式颜色字符串，返回格式如：`#1677Color:toHsb`() =\u003e ({ h: number, s: number, b: number, a: -转换成 `hsb` 对象Color:toHsbString`() =\u003e string`-转换成 `hsb` 格式颜色字符串，返回格式如：`hsb(2Color:toRgb`() =\u003e ({ r: number, g: number, b: number, a: -转换成 `rgb` 对象Color:toRgbString`() =\u003e string`-转换成 `rgb` 格式颜色字符串，返回格式如：`rgb(2"
@@ -9,42 +9,77 @@
   "cp#0": {
     "x": 24,
     "y": 203.28571428571428,
-    "w": 234,
+    "w": 32,
     "h": 32,
     "text": ""
   },
   "cp#1": {
     "x": 24,
     "y": 307,
-    "w": 234,
+    "w": 32,
+    "h": 32,
+    "text": ""
+  },
+  "cp#10": {
+    "x": 24,
+    "y": 929.2857142857144,
+    "w": 120,
     "h": 32,
     "text": ""
   },
   "cp#2": {
     "x": 24,
     "y": 410.7142857142857,
-    "w": 234,
+    "w": 32,
     "h": 32,
     "text": ""
   },
   "cp#3": {
     "x": 24,
     "y": 514.4285714285714,
-    "w": 234,
+    "w": 32,
     "h": 32,
     "text": ""
   },
   "cp#4": {
     "x": 24,
     "y": 618.1428571428571,
-    "w": 234,
+    "w": 32,
     "h": 32,
     "text": ""
   },
   "cp#5": {
     "x": 24,
     "y": 721.8571428571429,
-    "w": 234,
+    "w": 32,
+    "h": 32,
+    "text": ""
+  },
+  "cp#6": {
+    "x": 24,
+    "y": 825.5714285714287,
+    "w": 714.962890625,
+    "h": 32,
+    "text": ""
+  },
+  "cp#7": {
+    "x": 754.962890625,
+    "y": 825.5714285714287,
+    "w": 32,
+    "h": 32,
+    "text": ""
+  },
+  "cp#8": {
+    "x": 802.962890625,
+    "y": 825.5714285714287,
+    "w": 32,
+    "h": 32,
+    "text": ""
+  },
+  "cp#9": {
+    "x": 850.962890625,
+    "y": 825.5714285714287,
+    "w": 32,
     "h": 32,
     "text": ""
   },
@@ -90,11 +125,25 @@
     "h": 81.71428571428567,
     "text": "色值格式官方 format：rgb 格式。"
   },
+  "sec-demo-6": {
+    "x": 24,
+    "y": 775.857142857143,
+    "w": 1152,
+    "h": 81.71428571428567,
+    "text": "渐变官方 line-gradient/presets-line-gradient：渐变值 + stop 编辑条（点条新增 / 拖动手柄改位 / 拖出 130px 删除）+ 渐变预设。"
+  },
+  "sec-demo-7": {
+    "x": 24,
+    "y": 879.5714285714288,
+    "w": 1152,
+    "h": 81.71428571428567,
+    "text": "清除颜色官方 allowClear：点触发框右端清除图标清空值（不开面板）。"
+  },
   "sec-what": {
     "x": 24,
     "y": 24,
-    "w": 720.48388671875,
+    "w": 808.8544921875,
     "h": 107.57142857142856,
-    "text": "说明· 颜色选择器（对齐 antd ColorPicker 6.5.1：饱和度-亮度方块 + 色相/透明度滑块 + 预设色块）· 几何官方 mergeToken verbatim：colorPickerWidth=234、handlerSize=16、presetColorSize=24、sliderHeight=8、previewSize=28· 实例模式：触发框色块 + 颜色面板（饱和度方块点击取色）；颜色计算复用 G5 ColorModelColor· 未实现：取色器/渐变/Color 方法/web 专属/locale"
+    "text": "说明· 颜色选择器（对齐 antd ColorPicker 6.5.1：饱和度-亮度方块 + 色相/透明度滑块 + 预设色块）· 几何官方 mergeToken verbatim：colorPickerWidth=234、handlerSize=16、presetColorSize=24、sliderHeight=8、previewSize=28· 实例模式：触发框色块 + 颜色面板（饱和度方块点击取色）；渐变模式顶部为 stop 编辑条（点条插入 stop、拖手柄改位、拖出删除，官方 REMOVE_DIST=130）· 未实现：取色器（浏览器 EyeDropper）/Color 方法表/web 专属"
   }
 }

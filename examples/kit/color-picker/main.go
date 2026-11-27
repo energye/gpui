@@ -36,18 +36,43 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	cpBasic  = "基本使用"
-	cpPreset = "预设颜色"
-	cpDis    = "禁用"
+	cpBasic   = "基本使用"
+	cpPreset  = "预设颜色"
+	cpDis     = "禁用"
 	cpNoAlpha = "禁用透明度"
-	cpText   = "显示文本"
-	cpFormat = "色值格式"
+	cpText    = "显示文本"
+	cpFormat  = "色值格式"
+	cpGrad    = "渐变"
+	cpClear   = "清除颜色"
 )
 
 var (
 	cpWin   *kit.Window
 	cpLive0 bool
+	// 渐变编辑 live 面：OnChangeGradient / OnOpenChange 回写（audit facts 读）。
+	cpLive6Open     bool
+	cpLive6Stops    = gradStopsAB()
+	cpLive7Stops    = gradStopsAB()
+	cpLive8Stops    = gradStopsABC()
+	cpLive9Stops    = gradStopsAB()
+	cpLive10Cleared bool
 )
+
+func gradStopsAB() []kit.ColorModelStop {
+	a, _ := kit.ParseColorModelColor("rgb(16, 142, 233)")
+	b, _ := kit.ParseColorModelColor("rgb(135, 208, 104)")
+	return []kit.ColorModelStop{{Color: a, Percent: 0}, {Color: b, Percent: 100}}
+}
+
+func gradStopsABC() []kit.ColorModelStop {
+	s := gradStopsAB()
+	mid, _ := kit.ParseColorModelColor("rgb(128, 128, 128)")
+	return []kit.ColorModelStop{s[0], {Color: mid, Percent: 50}, s[1]}
+}
+
+func gradientStopsCSS(stops []kit.ColorModelStop) string {
+	return kit.GradientColorModelCSS(stops)
+}
 
 type cpFixture struct {
 	ID    string
@@ -88,6 +113,60 @@ func cpFixtures() []cpFixture {
 	f5.TrackID = "cp#5"
 	f5.Format = kit.ColorPickerRgb
 
+	// 渐变（官方 line-gradient）：showText + allowClear，面板含 stop 编辑条。
+	f6 := def
+	f6.TrackID = "cp#6"
+	f6.Gradient = true
+	f6.GradientStops = gradStopsAB()
+	f6.ShowText = true
+	f6.AllowClear = true
+	f6.OnOpenChange = func(o bool) { cpLive6Open = o }
+	f6.OnChangeGradient = func(s []kit.ColorModelStop) {
+		cpLive6Stops = append([]kit.ColorModelStop(nil), s...)
+	}
+
+	f7 := def
+	f7.TrackID = "cp#7"
+	f7.Gradient = true
+	f7.GradientStops = gradStopsAB()
+	f7.OnChangeGradient = func(s []kit.ColorModelStop) {
+		cpLive7Stops = append([]kit.ColorModelStop(nil), s...)
+	}
+
+	f8 := def
+	f8.TrackID = "cp#8"
+	f8.Gradient = true
+	f8.GradientStops = gradStopsABC()
+	f8.OnChangeGradient = func(s []kit.ColorModelStop) {
+		cpLive8Stops = append([]kit.ColorModelStop(nil), s...)
+	}
+
+	// 渐变预设（官方 presets-line-gradient）：面板底部一排渐变条。
+	f9 := def
+	f9.TrackID = "cp#9"
+	f9.Gradient = true
+	f9.GradientStops = gradStopsAB()
+	blue2, _ := kit.ParseColorModelColor("rgb(56, 54, 221)")
+	purple, _ := kit.ParseColorModelColor("rgb(34, 73, 254)")
+	pink, _ := kit.ParseColorModelColor("rgb(199, 74, 168)")
+	f9.GradientPresets = [][]kit.ColorModelStop{
+		{{Color: blue2, Percent: 0}, {Color: purple, Percent: 100}},
+		{{Color: purple, Percent: 0}, {Color: pink, Percent: 100}},
+	}
+	f9.OnChangeGradient = func(s []kit.ColorModelStop) {
+		cpLive9Stops = append([]kit.ColorModelStop(nil), s...)
+	}
+
+	// 清除（官方 allowClear）：固定触发框宽 120，清除图标命中区在各主题一致。
+	f10 := def
+	f10.TrackID = "cp#10"
+	f10.Width = 120
+	f10.ShowText = true
+	f10.AllowClear = true
+	f10.DefaultValue = kit.NewColorModelColorRGB(22, 119, 255)
+	f10.DefaultSet = true
+	f10.OnClear = func() { cpLive10Cleared = true }
+
 	return []cpFixture{
 		{ID: "cp#0", Demo: cpBasic, Props: f0},
 		{ID: "cp#1", Demo: cpPreset, Props: f1},
@@ -95,6 +174,11 @@ func cpFixtures() []cpFixture {
 		{ID: "cp#3", Demo: cpNoAlpha, Props: f3},
 		{ID: "cp#4", Demo: cpText, Props: f4},
 		{ID: "cp#5", Demo: cpFormat, Props: f5},
+		{ID: "cp#6", Demo: cpGrad, Props: f6},
+		{ID: "cp#7", Demo: cpGrad, Props: f7},
+		{ID: "cp#8", Demo: cpGrad, Props: f8},
+		{ID: "cp#9", Demo: cpGrad, Props: f9},
+		{ID: "cp#10", Demo: cpClear, Props: f10},
 	}
 }
 
@@ -114,11 +198,24 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		out[id+"show_text"] = f.Props.ShowText
 		out[id+"format"] = string(f.Props.Format)
 		out[id+"preset_count"] = float64(len(f.Props.Presets))
+		out[id+"gradient"] = f.Props.Gradient
+		out[id+"gradient_presets"] = float64(len(f.Props.GradientPresets))
+		out[id+"stop_count"] = float64(len(f.Props.GradientStops))
+		out[id+"stops_css"] = gradientStopsCSS(f.Props.GradientStops)
 		if inst := kit.BuildColorPicker(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
+			_, has := inst.Value()
+			out[id+"has_value"] = has
 		}
 	}
 	out["cp#0.is_open"] = cpLive0
+	out["cp#6.is_open"] = cpLive6Open
+	out["cp#10.live_cleared"] = cpLive10Cleared
+	for i, stops := range [][]kit.ColorModelStop{cpLive6Stops, cpLive7Stops, cpLive8Stops, cpLive9Stops} {
+		id := fmt.Sprintf("cp#%d.", i+6)
+		out[id+"live_stop_count"] = float64(len(stops))
+		out[id+"live_stops_css"] = gradientStopsCSS(stops)
+	}
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["cp.popup_count"] = float64(reg.Len())
@@ -159,8 +256,8 @@ func cpPageMeta() doc.Meta {
 		What: []string{
 			"颜色选择器（对齐 antd ColorPicker 6.5.1：饱和度-亮度方块 + 色相/透明度滑块 + 预设色块）",
 			"几何官方 mergeToken verbatim：colorPickerWidth=234、handlerSize=16、presetColorSize=24、sliderHeight=8、previewSize=28",
-			"实例模式：触发框色块 + 颜色面板（饱和度方块点击取色）；颜色计算复用 G5 ColorModelColor",
-			"未实现：取色器/渐变/Color 方法/web 专属/locale",
+			"实例模式：触发框色块 + 颜色面板（饱和度方块点击取色）；渐变模式顶部为 stop 编辑条（点条插入 stop、拖手柄改位、拖出删除，官方 REMOVE_DIST=130）",
+			"未实现：取色器（浏览器 EyeDropper）/Color 方法表/web 专属",
 		},
 		Demos: []doc.Demo{
 			{Title: cpBasic, Note: "官方 base：默认颜色。", Build: func(ctx kit.BuildContext) kit.Widget { return cpRow(cpBasic) }},
@@ -169,6 +266,8 @@ func cpPageMeta() doc.Meta {
 			{Title: cpNoAlpha, Note: "官方 disabled-alpha：无透明度。", Build: func(ctx kit.BuildContext) kit.Widget { return cpRow(cpNoAlpha) }},
 			{Title: cpText, Note: "官方 text-render：显示文本。", Build: func(ctx kit.BuildContext) kit.Widget { return cpRow(cpText) }},
 			{Title: cpFormat, Note: "官方 format：rgb 格式。", Build: func(ctx kit.BuildContext) kit.Widget { return cpRow(cpFormat) }},
+			{Title: cpGrad, Note: "官方 line-gradient/presets-line-gradient：渐变值 + stop 编辑条（点条新增 / 拖动手柄改位 / 拖出 130px 删除）+ 渐变预设。", Build: func(ctx kit.BuildContext) kit.Widget { return cpRow(cpGrad) }},
+			{Title: cpClear, Note: "官方 allowClear：点触发框右端清除图标清空值（不开面板）。", Build: func(ctx kit.BuildContext) kit.Widget { return cpRow(cpClear) }},
 		},
 		API: colorPickerAPITable(),
 	}

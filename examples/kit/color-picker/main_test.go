@@ -11,8 +11,8 @@ import (
 
 func TestColorPickerFixtures_DriftGuard(t *testing.T) {
 	fx := cpFixtures()
-	if len(fx) != 6 {
-		t.Fatalf("fixtures = %d want 6", len(fx))
+	if len(fx) != 11 {
+		t.Fatalf("fixtures = %d want 11", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "cp#"+itoa(i) {
@@ -34,13 +34,13 @@ func TestColorPickerFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 8 {
-		t.Fatalf("sections = %d want 8", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 10 {
+		t.Fatalf("sections = %d want 10", len(spec.Case.Structure.Sections))
 	}
 	if spec.Case.Structure.APIRows != 34 {
 		t.Fatalf("apiRows = %d want 34", spec.Case.Structure.APIRows)
 	}
-	facts := namespacedFacts(uitest.ThemeTokens("default"))
+	facts := namespacedFacts(uitest.ThemeTokens("default"), nil)
 	n := 0
 	for k := range facts {
 		if len(k) > 3 && k[:3] == "cp#" {

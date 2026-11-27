@@ -1,8 +1,57 @@
 {
   "checks": [
     {
-      "name": "基本使用 触发器高",
+      "name": "基本使用 触发框高",
       "card": "基本使用",
+      "cls_contains": "ant-color-picker-trigger",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "基本使用 触发框宽",
+      "card": "基本使用",
+      "cls_contains": "ant-color-picker-trigger",
+      "dim": "w",
+      "expect": 32
+    },
+    {
+      "name": "基本使用 色块边长",
+      "card": "基本使用",
+      "cls_contains": "ant-color-picker-color-block",
+      "dim": "w",
+      "expect": 24
+    },
+    {
+      "name": "触发器尺寸大小 small 高",
+      "card": "触发器尺寸大小",
+      "cls_contains": "ant-color-picker-trigger ant-color-picker-sm",
+      "dim": "h",
+      "expect": 24
+    },
+    {
+      "name": "触发器尺寸大小 large 高",
+      "card": "触发器尺寸大小",
+      "cls_contains": "ant-color-picker-trigger ant-color-picker-lg",
+      "dim": "h",
+      "expect": 40
+    },
+    {
+      "name": "触发器尺寸大小 small 色块",
+      "card": "触发器尺寸大小",
+      "cls_contains": "ant-color-picker-color-block",
+      "dim": "w",
+      "expect": 16
+    },
+    {
+      "name": "禁用 触发框高",
+      "card": "禁用",
+      "cls_contains": "ant-color-picker-trigger",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "预设颜色 触发框高",
+      "card": "预设颜色",
       "cls_contains": "ant-color-picker-trigger",
       "dim": "h",
       "expect": 32

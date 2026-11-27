@@ -48,9 +48,10 @@ type ColorPickerProps struct {
 	OnChangeGradient func(stops []ColorModelStop)
 	Open             bool
 	OpenSet          bool
-	Width            float64
+	Width            float64 // 触发框宽覆盖；0=按内容自适应（官方 inline-flex 语义）
 	OnChange         func(ColorModelColor)
 	OnOpenChange     func(bool)
+	OnClear          func()
 	TrackID          string
 }
 
@@ -59,7 +60,6 @@ func DefaultColorPickerProps() ColorPickerProps {
 	return ColorPickerProps{
 		Format: ColorPickerHex,
 		Size:   InputSizeMedium,
-		Width:  234,
 	}
 }
 
