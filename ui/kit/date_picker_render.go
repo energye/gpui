@@ -19,35 +19,39 @@ package kit
 import (
 	"time"
 
+	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/textinput"
 	"github.com/energye/gpui/ui/theme"
 )
 
 // DatePickerInstance owns one mounted DatePicker render tree.
 type DatePickerInstance struct {
-	props     DatePickerProps
-	ctx       ScopeCtx
-	r         DatePickerResolved
-	loc       DateEngineLocaleText
-	weekStart int
-	value     DateEngineDate
-	hasVal    bool
-	open      bool
-	view      DateEngineDate   // 当前面板显示的年月（当月首日）
-	kind      DatePickerPicker // 生效 picker（date/week/month/year/quarter）
-	mode      DateEngineMode   // 可见面板：date/month/year（quarter 走 month 导航）
-	tm        timeColumnsModel // showTime 时间列模型（共享 TimePicker）
-	tScroll   [4]float64       // showTime 时间列滚动
-	multi     []DateEngineDate // multiple 活值
-	region    *behavior.InteractiveRegion
-	trigger   *rendering.RenderBox
-	panel     *rendering.RenderBox
-	canvas    *rendering.AbsoluteBox
-	outer     rendering.RenderObject
+	props        DatePickerProps
+	ctx          ScopeCtx
+	r            DatePickerResolved
+	loc          DateEngineLocaleText
+	weekStart    int
+	value        DateEngineDate
+	hasVal       bool
+	open         bool
+	view         DateEngineDate   // 当前面板显示的年月（当月首日）
+	kind         DatePickerPicker // 生效 picker（date/week/month/year/quarter）
+	mode         DateEngineMode   // 可见面板：date/month/year（quarter 走 month 导航）
+	tm           timeColumnsModel // showTime 时间列模型（共享 TimePicker）
+	tScroll      [4]float64       // showTime 时间列滚动
+	input        *textinput.Box   // 触发框键入编辑（ui/textinput，K11）
+	inputSyncing bool
+	multi        []DateEngineDate // multiple 活值
+	region       *behavior.InteractiveRegion
+	trigger      *rendering.RenderBox
+	panel        *rendering.RenderBox
+	canvas       *rendering.AbsoluteBox
+	outer        rendering.RenderObject
 	// onChanged rebuilds the owning widget state after runtime interaction
 	// (open/select) so the declarative host re-renders the new panel size.
 	onChanged func()
@@ -222,6 +226,83 @@ func (in *DatePickerInstance) localeName(scope string) string {
 	return scope
 }
 
+// inputEnabled reports whether the trigger hosts a typed editor (K11: date only this slice).
+func (in *DatePickerInstance) inputEnabled() bool {
+	return in.kind == DatePickerPickerDate && !in.props.Disabled
+}
+
+// InputText exposes the editor text (tests/facts).
+func (in *DatePickerInstance) InputText() string {
+	if in.input == nil || in.input.Editor() == nil {
+		return ""
+	}
+	return in.input.Editor().Text()
+}
+
+// InputFocusNode exposes the editor focus node for window registration.
+func (in *DatePickerInstance) InputFocusNode() *focus.FocusNode {
+	if in.input == nil {
+		return nil
+	}
+	return in.input.FocusNode()
+}
+
+func (in *DatePickerInstance) displayValue() string {
+	if !in.hasVal {
+		return ""
+	}
+	return FormatDateEngineDate(in.value, in.displayFormat(), false, in.loc, in.weekStart)
+}
+
+func (in *DatePickerInstance) setInputText(t string) {
+	if in.input == nil {
+		return
+	}
+	if ed := in.input.Editor(); ed != nil && ed.Text() != t {
+		in.inputSyncing = true
+		ed.SetTextSimple(t)
+		in.inputSyncing = false
+	}
+}
+
+// onInputKey handles Esc/Enter on the typed trigger.
+func (in *DatePickerInstance) onInputKey(ev input.KeyEvent) bool {
+	switch ev.Key {
+	case input.KeyEscape:
+		in.setInputText(in.displayValue())
+		if in.open {
+			in.closeInput()
+		}
+		return true
+	case input.KeyEnter:
+		in.parseCommit(in.InputText())
+		return true
+	}
+	return false
+}
+
+func (in *DatePickerInstance) closeInput() {
+	in.open = false
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+// parseCommit parses typed text (official typing) and commits on success.
+func (in *DatePickerInstance) parseCommit(text string) bool {
+	cands := []string{in.displayFormat(), "YYYY-MM-DD", "YYYY/MM/DD", "YYYY-MM-DD HH:mm:ss"}
+	d, ok := ParseDateEngineDate(text, cands, false, in.loc)
+	if !ok || !d.IsValid() {
+		in.setInputText(in.displayValue())
+		return false
+	}
+	in.commit(d)
+	in.setInputText(in.displayValue())
+	return true
+}
+
 // DisplayFormat exposes the resolved trigger format.
 func (in *DatePickerInstance) DisplayFormat() string { return in.displayFormat() }
 
@@ -287,6 +368,40 @@ func (in *DatePickerInstance) refresh() {
 
 	in.canvas = rendering.NewAbsoluteBox(w, h)
 	in.canvas.Place(in.trigger, 0, 0)
+	// 触发框键入编辑（K11）：持久 textinput.Box，chrome 仍由 trigger 自绘。
+	if in.inputEnabled() {
+		reserve := in.r.PadInline + in.r.FontSize + in.r.AffixPadding
+		if in.props.AllowClear && in.hasVal && !in.props.Disabled {
+			reserve += in.r.FontSize + in.r.AffixPadding
+		}
+		iw := w - in.r.PadInline - reserve
+		if iw < 0 {
+			iw = 0
+		}
+		ih := h - in.r.PadBlock*2
+		if in.input == nil {
+			ed := textinput.New()
+			in.input = textinput.NewInputBox(ed, iw, ih, in.r.FontSize)
+			in.input.SetOwnChrome(false)
+			in.input.SetFace(in.ctx.Face)
+			in.input.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
+			in.input.SetDisabled(in.props.Disabled)
+			in.input.SetKeyHook(in.onInputKey)
+			in.input.SetFocusHook(func(on bool) {
+				if on {
+					if !in.open {
+						in.toggleOpen()
+					}
+					return
+				}
+				in.setInputText(in.displayValue())
+			})
+		} else {
+			in.input.FixedWidth, in.input.FixedHeight = iw, ih
+		}
+		in.setInputText(in.displayValue())
+		in.canvas.Place(in.input, in.r.PadInline, in.r.PadBlock)
+	}
 	if in.open {
 		pw, ph := in.panelSize()
 		in.panel = prim.NewCustomPaint(pw, ph, in.paintPanel, true, nil)
@@ -324,6 +439,17 @@ func (in *DatePickerInstance) onTapAt(x, y float64) {
 		x >= clearX && x < clearX+in.r.FontSize {
 		in.clear()
 		return
+	}
+	// 键入区点击：聚焦编辑器（K11；region 接管 tap 后内层 Box 不在路由链上）。
+	if in.input != nil {
+		arrowX := w - in.r.PadInline - in.ctx.Theme.FontSizeIcon
+		if x < arrowX-in.r.AffixPadding && in.input.FocusNode() != nil {
+			in.input.FocusNode().RequestFocus()
+			if !in.open {
+				in.toggleOpen()
+			}
+			return
+		}
 	}
 	if in.props.OpenSet {
 		if in.props.OnOpenChange != nil {
@@ -792,7 +918,10 @@ func (in *DatePickerInstance) paintTrigger(pc *rendering.PaintContext, size rend
 		txt = FormatDateEngineDate(in.value, in.displayFormat(), false, in.loc, in.weekStart)
 		col = r.TextColor
 	}
-	in.paintText(pc, txt, r.PadInline, h/2, r.FontSize, col)
+	// 键入编辑开启时，值文本由 textinput.Box 绘制（避免双画）。
+	if !(in.inputEnabled() && in.hasVal) {
+		in.paintText(pc, txt, r.PadInline, h/2, r.FontSize, col)
+	}
 	suffixX := w - r.PadInline - r.FontSize
 	if in.props.AllowClear && in.hasVal && !in.props.Disabled {
 		in.paintIcon(pc, "CloseCircleFilled", suffixX-r.FontSize-r.AffixPadding, h/2, r.FontSize, r.PlaceholderColor)

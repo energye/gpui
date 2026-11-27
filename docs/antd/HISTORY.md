@@ -2677,3 +2677,18 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：逻辑 单测 U；视觉 fp Δ=0；交互 RP-s1/RP-hv1 真窗 U；无动画。
 - **验收**：四主题 `-spec-auto`/`--audit`/`-fp check` 全绿；rp 两条用例恢复。
 - **提交**：本提交（`[组件] RangePicker pickStart 语义（K9 结案）`）。
+
+### 组件轮：DatePicker 键入编辑接线（K11 第一刀：单选日期）（F3，2026-11-27）
+
+> **对标卡（模板 §3；antd `ant-picker-input > input` 可键入）**
+> - **交互规则**：点触发框键入区 → 聚焦编辑器（面板同步打开）；输入后 Enter 解析（`displayFormat`/`YYYY-MM-DD`/`YYYY/MM/DD`/`YYYY-MM-DD HH:mm:ss`）并提交关闭；Esc 还原并关；失焦还原为当前值；非法输入不提交
+> - **demo 覆盖表**：键入日期 → 本轮对齐（单选日期）；Range/Time 键入与 mask → 待下一刀
+> - **缺口清单**：Range/Time 键入、mask 掩码、`a` 令牌解析（12h）
+- **实现**：`DatePickerInstance` +持久 `textinput.Box`（chrome 仍由 trigger 自绘，避免双画）+ `inputEnabled/InputText/parseCommit/onInputKey/displayValue`；状态层注册编辑器 FocusNode（K8 范式）；region tap 键入区时 RequestFocus。
+- **自测**：单测 `TestDatePickerTypedInput`（ISO/斜杠解析、非法回填）；真窗 `DP-t1`（点触发框→typeText "2026-10-05"→Enter→month/day=10/5、面板关闭）通过。
+- **冗余复盘**：编辑内核复用 `ui/textinput`（全库同源）；解析复用 `ParseDateEngineDate`；无第二份实现。
+- **根因与修复层**：缺口=触发框无编辑内核（K11）；修在组件接线层。
+- **方案取舍**：Enter 才提交、失焦还原（antd 语义）；mask/半输入高亮留后续。
+- **完美形态四象限**：逻辑 单测 U；视觉 触发框文本单次绘制（fp 校验）；交互 真窗键入 U；无动画。
+- **验收**：DP 四主题门禁（下条命令）+ 单测。
+- **提交**：本提交（`[组件] DatePicker 键入编辑（K11 单选日期）`）。

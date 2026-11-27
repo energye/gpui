@@ -610,3 +610,31 @@ func TestDatePickerRangeHoverPreview(t *testing.T) {
 		t.Fatalf("preview must clear after commit: %+v", pv)
 	}
 }
+
+func TestDatePickerTypedInput(t *testing.T) {
+	var got DateEngineDate
+	p := DefaultDatePickerProps()
+	p.TrackID = "t-typed"
+	p.OnChange = func(d DateEngineDate) { got = d }
+	in := newTestDatePicker(p)
+	if in.InputFocusNode() == nil {
+		t.Fatal("typed trigger must expose a focus node")
+	}
+	if !in.parseCommit("2026-10-05") {
+		t.Fatal("parseCommit should accept YYYY-MM-DD")
+	}
+	if !got.SameDay(DateEngineDateOf(2026, 10, 5)) {
+		t.Fatalf("typed commit = %+v", got)
+	}
+	// 非法输入不改值，且文本回填为当前值。
+	if in.parseCommit("not-a-date") {
+		t.Fatal("invalid text must not commit")
+	}
+	if in.InputText() != "2026-10-05" {
+		t.Fatalf("reverted text = %q", in.InputText())
+	}
+	// 斜杠格式。
+	if !in.parseCommit("2026/11/07") || got.Month != 11 || got.Day != 7 {
+		t.Fatalf("slash format = %+v", got)
+	}
+}

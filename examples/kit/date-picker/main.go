@@ -55,6 +55,8 @@ var (
 	dpLive6View  kit.DateEngineDate
 	dpLive6Mode  string
 	dpLive0Mode  string
+	dpLive0Day   int
+	dpLive0Month int
 	dpLive13Day  int
 	dpLive14Len  int
 	dpLive7Month int
@@ -87,6 +89,7 @@ func dpFixtures() []dpFixture {
 	f0.Placeholder = "Select date"
 	f0.OnOpenChange = func(o bool) { dpLive0 = o }
 	f0.OnPanelChange = func(v kit.DateEngineDate, m kit.DatePickerPicker) { dpLive0Mode = string(m) }
+	f0.OnChange = func(d kit.DateEngineDate) { dpLive0Day, dpLive0Month = d.Day, d.Month }
 
 	f1 := def
 	f1.TrackID = "dp#1"
@@ -246,6 +249,8 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out["dp.live6_view"] = fmt.Sprintf("%04d-%02d", dpLive6View.Year, dpLive6View.Month)
 	out["dp.live6_mode"] = dpLive6Mode
 	out["dp.live0_mode"] = dpLive0Mode
+	out["dp.live0_day"] = dpLive0Day
+	out["dp.live0_month"] = dpLive0Month
 	out["dp.live13_day"] = dpLive13Day
 	out["dp.live14_len"] = dpLive14Len
 	if rp := kit.BuildDatePickerRange(kit.DefaultScopeCtx().WithTheme(tokens), func() kit.DatePickerRangeProps {

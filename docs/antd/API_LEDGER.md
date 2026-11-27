@@ -1310,3 +1310,11 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/date_picker_range_render` | `pickStart` 初值/updateProps 语义：无起点或两端已满 → 起点阶段 | antd 二次选择语义（K9 残留根因） |
+
+## 2026-11-27 修订（DatePicker 键入编辑，K11 第一刀）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/date_picker_render/state` | 触发框持久 `textinput.Box`；`InputText/parseCommit/onInputKey`；FocusNode 注册；值文本单次绘制 | 官方可键入日期（单选） |
+| 测试 | `ui/kit/date_picker_render_test.go` | `TestDatePickerTypedInput`（ISO/斜杠/非法回填） | — |
+| 示例 | `examples/kit/date-picker` | 真窗 DP-t1 键入提交用例 + facts live0_day/month | — |

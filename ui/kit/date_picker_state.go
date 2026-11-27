@@ -23,6 +23,7 @@ type datePickerState struct {
 	StateBase
 	props DatePickerProps
 	inst  *DatePickerInstance
+	win   *Window
 }
 
 func (s *datePickerState) DidUpdateWidget(old, next Widget) {
@@ -47,7 +48,11 @@ func (s *datePickerState) Build(ctx BuildContext) Widget {
 	s.inst.onChanged = func() { s.SetState(func() {}) }
 	s.inst.popups = nil
 	if w := ctx.Window(); w != nil {
+		s.win = w
 		s.inst.popups = w.Popups()
+		if n := s.inst.InputFocusNode(); n != nil {
+			w.FocusManager().Register(n)
+		}
 	}
 	// 初始即 open（受控 open）也要把出流面板登记到 PopupHost，
 	// 否则首帧面板不显示、需一次交互才出现。
@@ -63,4 +68,11 @@ func (s *datePickerState) Build(ctx BuildContext) Widget {
 	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
 }
 
-func (s *datePickerState) Dispose() { s.inst = nil }
+func (s *datePickerState) Dispose() {
+	if s.win != nil && s.inst != nil {
+		if n := s.inst.InputFocusNode(); n != nil {
+			s.win.FocusManager().Unregister(n)
+		}
+	}
+	s.inst = nil
+}

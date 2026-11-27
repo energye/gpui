@@ -5339,6 +5339,55 @@
                 "note": "onPanelChange(value, mode)"
               }
             ]
+          },
+          {
+            "name": "DP-t1 键入日期提交（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "dp#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "dp#0",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "typeText": "2026-10-05"
+              },
+              {
+                "key": "Enter"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live0_month",
+                "expect": 10,
+                "note": "键入 2026-10-05 回车提交"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live0_day",
+                "expect": 5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.popup_count",
+                "expect": 0
+              }
+            ]
           }
         ]
       },
