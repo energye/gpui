@@ -1,0 +1,74 @@
+{
+  "checks": [
+    {
+      "name": "基本 触发框高",
+      "card": "基本",
+      "cls_contains": "ant-picker",
+      "dim": "h",
+      "expect": 28
+    },
+    {
+      "name": "基本 后缀图标边",
+      "card": "基本",
+      "cls_contains": "ant-picker-suffix",
+      "dim": "h",
+      "expect": 12
+    },
+    {
+      "name": "禁用 触发框高",
+      "card": "禁用",
+      "cls_contains": "ant-picker-disabled",
+      "dim": "h",
+      "expect": 28
+    },
+    {
+      "name": "三种大小 large 高",
+      "card": "三种大小",
+      "cls_contains": "ant-picker-large",
+      "dim": "h",
+      "expect": 35
+    },
+    {
+      "name": "自定义状态 error 高",
+      "card": "自定义状态",
+      "cls_contains": "ant-picker-status-error",
+      "dim": "h",
+      "expect": 28
+    },
+    {
+      "name": "自定义状态 warning 高",
+      "card": "自定义状态",
+      "cls_contains": "ant-picker-status-warning",
+      "dim": "h",
+      "expect": 28
+    },
+    {
+      "name": "形态变体 filled 高",
+      "card": "形态变体",
+      "cls_contains": "ant-picker-filled",
+      "dim": "h",
+      "expect": 28
+    },
+    {
+      "name": "形态变体 borderless 高",
+      "card": "形态变体",
+      "cls_contains": "ant-picker-borderless",
+      "dim": "h",
+      "expect": 28
+    },
+    {
+      "name": "形态变体 underlined 高",
+      "card": "形态变体",
+      "cls_contains": "ant-picker-underlined",
+      "dim": "h",
+      "expect": 28
+    },
+    {
+      "name": "12 小时制 触发框高",
+      "card": "12 小时制",
+      "cls_contains": "ant-picker",
+      "dim": "h",
+      "expect": 28
+    }
+  ]
+}

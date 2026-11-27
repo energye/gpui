@@ -1,0 +1,74 @@
+{
+  "checks": [
+    {
+      "name": "基本 触发框高",
+      "card": "基本",
+      "cls_contains": "ant-picker",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "基本 后缀图标边",
+      "card": "基本",
+      "cls_contains": "ant-picker-suffix",
+      "dim": "h",
+      "expect": 14
+    },
+    {
+      "name": "禁用 触发框高",
+      "card": "禁用",
+      "cls_contains": "ant-picker-disabled",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "自定义状态 error 高",
+      "card": "自定义状态",
+      "cls_contains": "ant-picker-status-error",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "自定义状态 warning 高",
+      "card": "自定义状态",
+      "cls_contains": "ant-picker-status-warning",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "形态变体 filled 高",
+      "card": "形态变体",
+      "cls_contains": "ant-picker-filled",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "形态变体 borderless 高",
+      "card": "形态变体",
+      "cls_contains": "ant-picker-borderless",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "形态变体 underlined 高",
+      "card": "形态变体",
+      "cls_contains": "ant-picker-underlined",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "允许留空 区间高",
+      "card": "允许留空",
+      "cls_contains": "ant-picker-range",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "允许留空 活动条高",
+      "card": "允许留空",
+      "cls_contains": "ant-picker-active-bar",
+      "dim": "h",
+      "expect": 2
+    }
+  ]
+}

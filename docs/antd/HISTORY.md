@@ -2775,3 +2775,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收**：两组件 RTL 车道 pass=true；LTR 车道 pass=true；共享工具线口径补跑全示例编译 + 88 窗回归。
 - **未做**：dark/compact 主题的 RTL 车道（用例 theme 均为 default）；K9/K10 常驻单测；K12。
 - **提交**：本提交（`[断言] audit dir 车道维度：RTL 并入正式门禁`）。
+
+### 台账/验收轮：DP/TP 官方 DOM 读数扩到 dark/compact（F3，2026-11-27）
+
+- **生成**：`spectools styletruth` 按主题为 date-picker（9 demo 子集：basic/format/disabled/disabled-date/size/status/variant/suffix/allow-empty）与 time-picker（8 demo 子集：basic/12hours/disabled/size/status/variant/suffix/value）生成 `official_dom_{dark,compact,dark-compact}.json`（style-class 等依赖缺失的 demo 排除）。
+- **映射**：`officialcheck_<theme>.json` 按主题声明（compact：trigger 28 / large 35 / suffix 12 / activeBar 2；small=官方22 vs 我方21 剔除并挂 K14）。
+- **结果**：DP 四主题各 **10 行 0 红 0 unmatched**；TP default/dark 11 行、compact/dark-compact 10 行，均 0 红 0 unmatched。
+- **冗余复盘**：仅生成读数与映射数据；无代码改动。
+- **根因与修复层**：证据层缺口（此前只有 default）；补在 testdata。
+- **方案取舍**：demo 子集生成（缺依赖 demo 排除）而非改依赖；compact small 1px 差如实挂账不硬放行。
+- **完美形态四象限**：官方读数 4 主题 0 红 U；其余不变。
+- **验收**：8 组 officialcheck 全 0 红 0 unmatched。
+- **未做**：K14 compact small 1px（令牌线）；officialrect 多主题（报告面）。
+- **提交**：本提交（`[台账] DP/TP 官方 DOM 扩 dark/compact（0 红）`）。
