@@ -30,21 +30,23 @@ const timePanelRows = 8
 
 // TimePickerInstance owns one mounted TimePicker render tree.
 type TimePickerInstance struct {
-	props   TimePickerProps
-	ctx     ScopeCtx
-	r       DatePickerResolved
-	loc     DateEngineLocaleText
-	tm      timeColumnsModel
-	tin     *typedInput
-	value   DateEngineDate
-	hasVal  bool
-	open    bool
-	scroll  [4]float64
-	region  *behavior.InteractiveRegion
-	trigger *rendering.RenderBox
-	panel   *rendering.RenderBox
-	canvas  *rendering.AbsoluteBox
-	outer   rendering.RenderObject
+	props        TimePickerProps
+	ctx          ScopeCtx
+	r            DatePickerResolved
+	loc          DateEngineLocaleText
+	tm           timeColumnsModel
+	tin          *typedInput
+	committed    DateEngineDate
+	committedHas bool
+	value        DateEngineDate
+	hasVal       bool
+	open         bool
+	scroll       [4]float64
+	region       *behavior.InteractiveRegion
+	trigger      *rendering.RenderBox
+	panel        *rendering.RenderBox
+	canvas       *rendering.AbsoluteBox
+	outer        rendering.RenderObject
 	// onChanged rebuilds the owning widget state after open toggle so the
 	// declarative host re-renders the new panel size.
 	onChanged func()
@@ -58,7 +60,7 @@ type TimePickerInstance struct {
 func BuildTimePicker(ctx ScopeCtx, p TimePickerProps) *TimePickerInstance {
 	c := ctx.Normalize()
 	in := &TimePickerInstance{props: p, ctx: c, popupID: "tp-popup-" + p.TrackID}
-	in.loc = ResolveDateEngineLocale(c.Locale)
+	in.loc = ResolveDateEngineLocale(in.localeName(c.Locale, p))
 	if p.ValueSet {
 		in.value, in.hasVal = p.Value, true
 	} else if p.DefaultSet {
@@ -67,6 +69,7 @@ func BuildTimePicker(ctx ScopeCtx, p TimePickerProps) *TimePickerInstance {
 	if p.OpenSet {
 		in.open = p.Open
 	}
+	in.committed, in.committedHas = in.value, in.hasVal
 	in.refresh()
 	in.centerScroll()
 	return in
@@ -170,7 +173,18 @@ func (in *TimePickerInstance) panelHeight() float64 {
 	if in.props.ShowNow {
 		h += in.r.TimeCellHeight
 	}
+	if TimePickerNeedConfirm(in.props) {
+		h += in.r.TimeCellHeight
+	}
 	return h
+}
+
+// extraFooter reports the optional bottom slot height (28).
+func (in *TimePickerInstance) extraFooterHeight() float64 {
+	if in.props.RenderExtraFooter == nil {
+		return 0
+	}
+	return in.r.TimeCellHeight
 }
 
 func (in *TimePickerInstance) panelWidth() float64 {
@@ -200,7 +214,7 @@ func (in *TimePickerInstance) refresh() {
 		Size: in.props.Size, Variant: in.props.Variant, VariantSet: in.props.VariantSet,
 		Status: in.props.Status, Disabled: in.props.Disabled,
 	})
-	in.loc = ResolveDateEngineLocale(in.ctx.Locale)
+	in.loc = ResolveDateEngineLocale(in.localeName(in.ctx.Locale, in.props))
 	in.tm = newTimeColumnsModel(in.hasSeconds(), in.props.Use12Hours, in.props.HourStep, in.props.MinuteStep, in.props.SecondStep, in.loc)
 	w := in.width()
 	h := in.r.Height
@@ -320,9 +334,22 @@ func (in *TimePickerInstance) onTapAt(x, y float64) {
 
 // onPanelTapAt routes a click inside the columns (panel via PopupHost).
 func (in *TimePickerInstance) onPanelTapAt(x, y float64) {
-	// footer（Now）行。
-	if in.props.ShowNow && y >= in.r.TimeCellHeight*timePanelRows {
+	// 页脚区（Now / 确定）。
+	baseH := in.r.TimeCellHeight * timePanelRows
+	if y >= in.panelHeight() {
+		return // extraFooter 区不参与面板点击
+	}
+	if in.props.ShowNow && y >= baseH && y < baseH+in.r.TimeCellHeight && !TimePickerNeedConfirm(in.props) {
 		in.setNow()
+		return
+	}
+	if TimePickerNeedConfirm(in.props) && y >= baseH {
+		// 左半=Now（若有）、右半=确定。
+		if in.props.ShowNow && x < in.panelWidth()/2 {
+			in.setNow()
+			return
+		}
+		in.commitPending()
 		return
 	}
 	col := in.colFromX(x)
@@ -369,7 +396,7 @@ func (in *TimePickerInstance) pickValue(col, v int) {
 		in.value, in.hasVal = DateEngineDate{}, true
 	}
 	in.value = in.tm.apply(col, v, in.value)
-	if in.props.OnChange != nil && in.hasVal {
+	if !TimePickerNeedConfirm(in.props) && in.props.OnChange != nil && in.hasVal {
 		in.props.OnChange(in.value)
 	}
 	in.centerScroll()
@@ -384,10 +411,24 @@ func (in *TimePickerInstance) setNow() {
 		in.value.Hour, in.value.Minute, in.value.Second = n.Hour(), n.Minute(), n.Second()
 		in.hasVal = true
 	}
-	if in.props.OnChange != nil && in.hasVal {
+	if !TimePickerNeedConfirm(in.props) && in.props.OnChange != nil && in.hasVal {
 		in.props.OnChange(in.value)
 	}
 	in.centerScroll()
+	in.refresh()
+	in.notifyChanged()
+}
+
+// commitPending commits the draft (OK footer) and closes.
+func (in *TimePickerInstance) commitPending() {
+	if in.props.OnChange != nil && in.hasVal {
+		in.props.OnChange(in.value)
+	}
+	in.committed, in.committedHas = in.value, in.hasVal
+	in.open = false
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
+	}
 	in.refresh()
 	in.notifyChanged()
 }
@@ -403,6 +444,23 @@ func (in *TimePickerInstance) clear() {
 	}
 	in.refresh()
 	in.notifyChanged()
+}
+
+func (in *TimePickerInstance) localeName(scope string, p TimePickerProps) string {
+	if p.Locale != "" {
+		return p.Locale
+	}
+	return scope
+}
+
+// OKText / PlaceholderText expose locale copy (tests/facts).
+func (in *TimePickerInstance) OKText() string { return in.loc.Ok }
+
+func (in *TimePickerInstance) PlaceholderText() string {
+	if in.props.Placeholder != "" {
+		return in.props.Placeholder
+	}
+	return in.loc.TimePlaceholder
 }
 
 // InputText / InputFocusNode expose the typed editor.
@@ -544,10 +602,19 @@ func (in *TimePickerInstance) paintPanel(pc *rendering.PaintContext, size render
 			in.paintText(pc, label, cx+(r.TimeColumnWidth-tw)/2, cy+r.TimeCellHeight/2, r.FontSize, col2)
 		}
 	}
-	if in.props.ShowNow {
+	if in.props.ShowNow && !TimePickerNeedConfirm(in.props) {
 		fy := r.TimeCellHeight*timePanelRows + r.TimeCellHeight/2
 		tw := in.measureText(in.loc.Now, r.FontSize-1)
 		in.paintText(pc, in.loc.Now, size.Width-r.PadInline-tw, fy, r.FontSize-1, r.CellSelectedBg)
+	}
+	if TimePickerNeedConfirm(in.props) {
+		fy := r.TimeCellHeight*timePanelRows + r.TimeCellHeight/2
+		if in.props.ShowNow {
+			in.paintText(pc, in.loc.Now, r.PadInline, fy, r.FontSize-1, r.CellSelectedBg)
+		}
+		ok := in.loc.Ok
+		ow := in.measureText(ok, r.FontSize)
+		in.paintText(pc, ok, size.Width-r.PadInline-ow, fy, r.FontSize, r.CellSelectedBg)
 	}
 }
 
@@ -618,7 +685,7 @@ func (in *TimePickerInstance) syncPopup() {
 	}
 	if in.open && in.panel != nil {
 		in.popups.Set(in.popupID, PopupEntry{
-			Anchor: in.triggerAbs, Width: in.panelWidth(), Height: in.panelHeight(),
+			Anchor: in.triggerAbs, Width: in.panelWidth(), Height: in.panelHeight() + in.extraFooterHeight(),
 			Placement: overlay.Bottom, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})
@@ -628,7 +695,12 @@ func (in *TimePickerInstance) syncPopup() {
 }
 
 func (in *TimePickerInstance) popupContent() Widget {
-	return GestureBox(renderObjectWidget{ro: in.panel},
+	inner := Widget(renderObjectWidget{ro: in.panel})
+	if in.props.RenderExtraFooter != nil {
+		inner = SizedBox(in.panelWidth(), in.panelHeight()+in.extraFooterHeight(),
+			Column(renderObjectWidget{ro: in.panel}, in.props.RenderExtraFooter))
+	}
+	return GestureBox(inner,
 		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt, OnWheel: in.onPanelWheel})
 }
 
@@ -636,6 +708,9 @@ func (in *TimePickerInstance) popupContent() Widget {
 func (in *TimePickerInstance) dismiss() {
 	if !in.open {
 		return
+	}
+	if TimePickerNeedConfirm(in.props) {
+		in.value, in.hasVal = in.committed, in.committedHas
 	}
 	in.open = false
 	if in.props.OnOpenChange != nil {

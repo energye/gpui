@@ -1382,3 +1382,13 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | 示例 | `examples/kit/cascader` | +ca#8（非受控搜索首屏卡）+ facts live8_query/open；K8-t1/t2 真窗用例；CA-m2 断言按 K9 翻转口径调整 | 键入通道真窗验证 |
+
+## 2026-11-27 修订（TimePicker Range/needConfirm/extraFooter/locale）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/time_picker_props` | 单选 +`NeedConfirm/NeedConfirmSet`、`RenderExtraFooter Widget`、`Locale`、`TimePickerNeedConfirm`；新增 `TimePickerRangeProps`（双值/占位/格式/步长/12h/NeedConfirm/Order/OnCalendarChange/RenderExtraFooter/Locale/OnChangeRange/OnClear）、`TimePickerRangeOrder/NeedConfirm`、`DefaultTimePickerRangeProps` | 官方 Range/needConfirm/footer/locale |
+| kit | `ui/kit/time_picker_render` | 单选 needConfirm（草稿+确定+还原）、extraFooter 插槽（Column+SizedBox）、localeName、`OKText/PlaceholderText` | — |
+| kit | `ui/kit/time_picker_range_render`（新） | `TimePickerRange(props)`、`BuildTimePickerRange`、实例（Value/IsOpen/InputTexts/InputFocusNodes/PanelSize/Size/Outer） | 区间时间选择 |
+| 示例 | `examples/kit/time-picker` | 「区间选择」「确认与底部」首屏段 + tpr#0/tp#9/tp#10 + facts + 4 条真窗用例 | 四主题 audit + fp 重基线 |
+| 测试 | `ui/kit/date_picker_render_test.go` | needConfirm/locale/Range 选时提交/键入/order+calendar 5 组 | — |

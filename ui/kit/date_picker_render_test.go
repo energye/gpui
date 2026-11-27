@@ -784,3 +784,113 @@ func TestDatePickerSmallHeightPerTheme(t *testing.T) {
 		}
 	}
 }
+
+func TestTimePickerNeedConfirm(t *testing.T) {
+	var got int
+	p := DefaultTimePickerProps()
+	p.TrackID = "t-tp-confirm"
+	p.NeedConfirm, p.NeedConfirmSet = true, true
+	p.DefaultSet = true
+	p.DefaultValue = DateEngineDate{Hour: 8}
+	p.OnChange = func(d DateEngineDate) { got = d.Hour }
+	in := newTestTimePicker(p)
+	in.scroll[0] = 0
+	in.pickValue(0, 3)
+	if got != 0 {
+		t.Fatalf("needConfirm must defer onChange, got %d", got)
+	}
+	in.commitPending()
+	if got != 3 || in.IsOpen() {
+		t.Fatalf("commit got=%d open=%v", got, in.IsOpen())
+	}
+	// 取消（dismiss）还原草稿。
+	in.open = true
+	in.pickValue(0, 5)
+	in.dismiss()
+	if in.value.Hour != 3 {
+		t.Fatalf("dismiss must revert draft, hour=%d", in.value.Hour)
+	}
+}
+
+func TestTimePickerLocaleCopy(t *testing.T) {
+	p := DefaultTimePickerProps()
+	p.TrackID = "t-tp-locale"
+	p.Locale = "en-US"
+	in := newTestTimePicker(p) // scope zh
+	if in.OKText() != "OK" || in.PlaceholderText() != "Select time" {
+		t.Fatalf("en copy = %q/%q", in.OKText(), in.PlaceholderText())
+	}
+}
+
+func TestTimePickerRangePickCommit(t *testing.T) {
+	var s0, e0 DateEngineDate
+	p := DefaultTimePickerRangeProps()
+	p.TrackID = "t-tpr"
+	p.DefaultSet = true
+	p.DefaultValue = [2]DateEngineDate{{Hour: 8}, {Hour: 18}}
+	p.OnChangeRange = func(a, b DateEngineDate) { s0, e0 = a, b }
+	in := BuildTimePickerRange(DefaultScopeCtx(), p)
+	if in.blockWidth()*2 != 336 {
+		t.Fatalf("panel width = %g want 336 (2×3×56)", in.blockWidth()*2)
+	}
+	in.open = true
+	in.pickTime(0, 0, 9)
+	in.pickTime(1, 0, 19)
+	if !in.IsOpen() {
+		t.Fatal("range time picks must keep panel open until OK")
+	}
+	in.commitRange()
+	if s0.Hour != 9 || e0.Hour != 19 || in.IsOpen() {
+		t.Fatalf("range commit = %d..%d open=%v", s0.Hour, e0.Hour, in.IsOpen())
+	}
+}
+
+func TestTimePickerRangeTyped(t *testing.T) {
+	var s0, e0 DateEngineDate
+	p := DefaultTimePickerRangeProps()
+	p.TrackID = "t-tpr-typed"
+	p.OnChangeRange = func(a, b DateEngineDate) { s0, e0 = a, b }
+	in := BuildTimePickerRange(DefaultScopeCtx(), p)
+	if !in.parseSide(0, "03:04:05") || in.IsOpen() && false {
+	}
+	if !in.parseSide(1, "21:22:23") {
+		t.Fatal("end parse failed")
+	}
+	if s0.Hour != 3 || e0.Hour != 21 {
+		t.Fatalf("typed range = %d..%d", s0.Hour, e0.Hour)
+	}
+}
+
+func TestTimePickerRangeOrderAndCalendar(t *testing.T) {
+	var s0, e0 DateEngineDate
+	var draft [2]DateEngineDate
+	p := DefaultTimePickerRangeProps()
+	p.TrackID = "t-tpr-order"
+	p.DefaultSet = true
+	p.DefaultValue = [2]DateEngineDate{{Hour: 20}, {Hour: 6}}
+	p.OnChangeRange = func(a, b DateEngineDate) { s0, e0 = a, b }
+	p.OnCalendarChange = func(d [2]DateEngineDate) { draft = d }
+	in := BuildTimePickerRange(DefaultScopeCtx(), p)
+	in.open = true
+	in.pickTime(1, 0, 7)
+	if draft[1].Hour != 7 {
+		t.Fatalf("calendar draft = %+v", draft)
+	}
+	in.commitRange()
+	if s0.Hour != 7 || e0.Hour != 20 {
+		t.Fatalf("order swap = %d..%d want 7..20 (default order=true)", s0.Hour, e0.Hour)
+	}
+	// order=false 保留点击顺序。
+	p2 := DefaultTimePickerRangeProps()
+	p2.TrackID = "t-tpr-order2"
+	p2.Order, p2.OrderSet = false, true
+	p2.DefaultSet = true
+	p2.DefaultValue = [2]DateEngineDate{{Hour: 20}, {Hour: 6}}
+	p2.OnChangeRange = func(a, b DateEngineDate) { s0, e0 = a, b }
+	in2 := BuildTimePickerRange(DefaultScopeCtx(), p2)
+	in2.open = true
+	in2.commitRange()
+	if s0.Hour != 20 || e0.Hour != 6 {
+		t.Fatalf("order=false = %d..%d want 20..6", s0.Hour, e0.Hour)
+	}
+}

@@ -42,7 +42,7 @@
       "table": "API",
       "parent": "",
       "desc": "TimePicker 面板底部的附加内容渲染函数，请使用 `renderExtraFooter` 替代",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "cellRender",
@@ -52,7 +52,7 @@
       "table": "API",
       "parent": "",
       "desc": "自定义单元格的内容",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "changeOnScroll",
@@ -62,7 +62,7 @@
       "table": "API",
       "parent": "",
       "desc": "在滚动时改变选择值",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-001"
     },
     {
       "name": "classNames",
@@ -71,7 +71,7 @@
       "table": "API",
       "parent": "",
       "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "defaultValue",
@@ -117,7 +117,7 @@
       "table": "API",
       "parent": "",
       "desc": "定义浮层的容器，默认为 body 上新建 div",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "hideDisabledOptions",
@@ -126,7 +126,7 @@
       "table": "API",
       "parent": "",
       "desc": "隐藏禁止选择的选项",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-001"
     },
     {
       "name": "hourStep",
@@ -144,7 +144,7 @@
       "table": "API",
       "parent": "",
       "desc": "设置输入框为只读（避免在移动设备上打开虚拟键盘）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "minuteStep",
@@ -163,7 +163,7 @@
       "table": "API",
       "parent": "",
       "desc": "是否需要确认按钮，为 `false` 时失去焦点即代表选择",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.NeedConfirm/NeedConfirmSet"
     },
     {
       "name": "open",
@@ -190,7 +190,7 @@
       "table": "API",
       "parent": "",
       "desc": "选择框弹出的位置",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "popupClassName",
@@ -200,7 +200,7 @@
       "table": "API",
       "parent": "",
       "desc": "弹出层类名，请使用 `classNames.popup` 替换",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "popupStyle",
@@ -210,7 +210,7 @@
       "table": "API",
       "parent": "",
       "desc": "弹出层样式对象, 请使用 `styles.popup` 替换",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "prefix",
@@ -220,7 +220,7 @@
       "table": "API",
       "parent": "",
       "desc": "自定义前缀",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-001"
     },
     {
       "name": "previewValue",
@@ -230,7 +230,7 @@
       "table": "API",
       "parent": "",
       "desc": "当用户选择时间悬停选项时，输入字段的值会发生临时更改",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "renderExtraFooter",
@@ -239,7 +239,7 @@
       "table": "API",
       "parent": "",
       "desc": "选择框底部显示自定义的内容",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.RenderExtraFooter"
     },
     {
       "name": "secondStep",
@@ -286,7 +286,7 @@
       "table": "API",
       "parent": "",
       "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "suffixIcon",
@@ -295,7 +295,7 @@
       "table": "API",
       "parent": "",
       "desc": "自定义的选择框后缀图标",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "use12Hours",
@@ -332,7 +332,7 @@
       "table": "API",
       "parent": "",
       "desc": "待选日期发生变化的回调。`info` 参数自 4.4.0 添加",
-      "kit": "diff:DIFF-003"
+      "kit": "TimePickerRangeProps.OnCalendarChange"
     },
     {
       "name": "onChange",
@@ -380,7 +380,7 @@
       "table": "RangePicker",
       "parent": "rangepicker",
       "desc": "始末时间是否自动排序",
-      "kit": "diff:DIFF-003"
+      "kit": "TimePickerRangeProps.Order/OrderSet"
     }
   ],
   "semanticDom": [
@@ -612,31 +612,17 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "TimePicker.RangePicker",
-      "official": "时间范围双面板",
-      "kit": "挂账（range P1）",
-      "why": "range 面板 P1"
+      "item": "滚轮改值/隐藏禁用项/前缀",
+      "official": "changeOnScroll/hideDisabledOptions/prefix",
+      "kit": "未实现（列滚动/禁用列/键入已实现）",
+      "why": "滚轮改值需 settle 提交语义；隐藏禁用项与前缀独立小件"
     },
     {
       "id": "DIFF-002",
-      "item": "needConfirm/renderExtraFooter",
-      "official": "needConfirm 确认按钮、renderExtraFooter 底部自定义、showTime 组合的确认语义",
-      "kit": "disabledTime 已实现；needConfirm/renderExtraFooter 未实现",
-      "why": "确认流/底部自定义独立小件"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "web 专属/自定义滚动",
-      "official": "cellRender/getPopupContainer/changeOnScroll/suffixIcon 自定义",
-      "kit": "面板定位已实现（PopupHost 出流 below/in_view）；列滚动已实现（滚轮/点击带偏移）；12h 面板+上下午列已实现；自定义渲染/web 专属不做；触发框键盘键入编辑未接 ui/textinput（antd 可键入日期/时间，K11）",
-      "why": "平台函数/host 通道"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "RTL",
-      "official": "RTL 镜像布局",
-      "kit": "RTL 镜像语义已实现（网格/表头/时间列/区间左右屏，单测 LTR↔RTL 对照）+ 真窗 RTL 自检车道（`-rtl-check`：date 左箭头=下一月、time 显式首列=3 点）通过；余整套 audit dir 维度与官方 RTL 读数",
-      "why": "真窗 RTL 车道需整套用例带 dir 维度"
+      "item": "web 专属/平台函数（C11-B）",
+      "official": "addon/cellRender/suffixIcon/classNames/styles/getPopupContainer/placement/popup* /inputReadOnly/previewValue",
+      "kit": "核心全部实现（Range/needConfirm/extraFooter/locale/order/onCalendarChange/disabledTime/12h/键入/RTL）；未实现=React 函数与 CSS/portal 项",
+      "why": "desktop 无 React 渲染函数/DOM CSS"
     }
   ],
   "benchmark": {
@@ -651,10 +637,8 @@
     "demoCoverage": "basic/value/size/disabled/status/variant/12hours/interval/hide-column 全实现",
     "fixtures": "tp#0 基本 / tp#1 value / tp#2 size-small / tp#3 size-large / tp#4 disabled / tp#5 间隔 / tp#6 12h",
     "gaps": [
-      "RangePicker(DIFF-001)",
-      "disabledTime/confirm(DIFF-002)",
-      "web 专属/浮层(DIFF-003)",
-      "locale(DIFF-004)"
+      "changeOnScroll/hideDisabledOptions/prefix（DIFF-001）",
+      "web 专属函数/CSS（DIFF-002）"
     ],
     "perf": {
       "mount_ms": 0.26,
@@ -668,6 +652,8 @@
     "structure": {
       "sections": [
         "说明",
+        "区间选择",
+        "确认与底部",
         "基本",
         "值",
         "三种大小",
@@ -700,6 +686,227 @@
                 "kind": "fact",
                 "expr": "fact:tp#0.format",
                 "expect": "HH:mm:ss"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "区间选择",
+        "cases": [
+          {
+            "name": "TR-g1 区间面板尺寸",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tpr.cols",
+                "expect": 3
+              }
+            ]
+          },
+          {
+            "name": "TR-s1 双块选时+确定（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "when": [
+              {
+                "closeOverlays": true
+              },
+              {
+                "waitFor": "frames:4"
+              },
+              {
+                "click": {
+                  "anchor": "tpr#0",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "click": {
+                  "anchor": "tpr-popup-tpr#0",
+                  "frac": [
+                    0.083,
+                    0.389
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "tpr-popup-tpr#0",
+                  "frac": [
+                    0.583,
+                    0.389
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "tpr-popup-tpr#0",
+                  "frac": [
+                    0.95,
+                    0.93
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.live_h0",
+                "expect": 11
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.live_h1",
+                "expect": 21
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp.popup_count",
+                "expect": 0
+              }
+            ],
+            "given": {
+              "scrollTo": "tpr#0"
+            }
+          }
+        ]
+      },
+      {
+        "name": "确认与底部",
+        "cases": [
+          {
+            "name": "TP-cf1 needConfirm 草稿+确定（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "when": [
+              {
+                "closeOverlays": true
+              },
+              {
+                "waitFor": "frames:6"
+              },
+              {
+                "click": {
+                  "anchor": "tp#9",
+                  "frac": [
+                    0.9,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "click": {
+                  "anchor": "tp-popup-tp#9",
+                  "frac": [
+                    0.1667,
+                    0.389
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "click": {
+                  "anchor": "tp-popup-tp#9",
+                  "frac": [
+                    0.95,
+                    0.9
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp.live9_hour",
+                "expect": 11
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp.popup_count",
+                "expect": 0
+              }
+            ],
+            "given": {
+              "scrollTo": "tp#9"
+            }
+          },
+          {
+            "name": "TP-ex1 extraFooter 占一行（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "when": [
+              {
+                "closeOverlays": true
+              },
+              {
+                "waitFor": "frames:4"
+              },
+              {
+                "click": {
+                  "anchor": "tp#10",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "tp-popup-tp#10",
+                "in_view": true,
+                "h_min": 250,
+                "h_max": 254,
+                "w_min": 166,
+                "w_max": 170
+              }
+            ],
+            "given": {
+              "scrollTo": "tp#10"
+            }
+          },
+          {
+            "name": "TP-loc1 locale 覆盖",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp.locale_ok_en",
+                "expect": "OK"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp.locale_ok_zh",
+                "expect": "确定"
               }
             ]
           }
@@ -1343,10 +1550,8 @@
   "notes": {
     "p1": [],
     "skip": [
-      "RangePicker DIFF-001",
-      "disabledTime DIFF-002",
-      "web 专属/浮层 DIFF-003",
-      "locale DIFF-004"
+      "滚轮改值/隐藏禁用/前缀（DIFF-001）",
+      "web 专属（DIFF-002）"
     ]
   },
   "implementation": {
@@ -1357,7 +1562,10 @@
     "kitFiles": [
       "ui/kit/time_picker_props.go",
       "ui/kit/time_picker_render.go",
-      "ui/kit/time_picker_state.go"
+      "ui/kit/time_picker_state.go",
+      "ui/kit/time_picker_range_render.go",
+      "ui/kit/typed_input.go",
+      "ui/kit/time_columns.go"
     ],
     "window": "time-picker",
     "state": "spec"

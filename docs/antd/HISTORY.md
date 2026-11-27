@@ -2838,3 +2838,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：逻辑 单测矩阵（面板/键入/needConfirm/RTL/预设/多选）U；视觉 四主题 fp Δ=0 + 官方读数 0 红 U；交互 真窗用例 U；动态 hover 预览 U（无展开动画，属声明差异）。
 - **验收**：`roundgate`/`dockey` 0；PROGRESS 26 🟩 / 39 🟨。
 - **提交**：本提交（`[组件] DatePicker 转绿：差异收敛到平台项 + 官方读数四主题`）。
+
+### 组件轮：TimePicker 能力增量（Range/needConfirm/extraFooter/locale/order）（F3，2026-11-27）
+
+- **实现**：
+  - **TimePicker.RangePicker**（新组件 `TimePickerRange`）：双触发 + 双时间块（列语义复用 timeColumnsModel）+「确定」页脚提交（默认 needConfirm=true，缺端补齐）；左右键入复用 typedInput；order 默认升序、onCalendarChange 草稿回调；焦点双注册、出流面板登记。
+  - **needConfirm**（单选）：列选只改草稿，点「确定」提交并关闭；Esc/外点还原草稿。
+  - **renderExtraFooter**：底部自定义 Widget 插槽（固定一行 28；单选/区间均支持，popup 高度计入）。
+  - **locale 属性**：组件级覆盖 scope（占位/此刻/确定/上下午），`OKText/PlaceholderText` 查询口。
+  - 示例：新增「区间选择」「确认与底部」首屏段 + tpr#0/tp#9/tp#10 卡；真窗用例 TR-s1（双块选时+确定）、TP-cf1（草稿+确定）、TP-ex1（extraFooter 高度 252）、TP-loc1（en/zh 文案 facts）。
+- **自测**：单测 `TestTimePickerNeedConfirm`（草稿/提交/还原）、`TestTimePickerLocaleCopy`、`TestTimePickerRangePickCommit`（宽 336、双块、OK 提交）、`TestTimePickerRangeTyped`、`TestTimePickerRangeOrderAndCalendar`。
+- **评估（是否转 🟩）：否**。剩余真实项 **changeOnScroll（滚轮改值）/ hideDisabledOptions（隐藏禁用项）/ prefix（前缀图标）** → DIFF-001；其余差异（addon/cellRender/suffixIcon/classNames/styles/getPopupContainer/placement/popup*/inputReadOnly/previewValue）为 web 平台（C11-B）→ DIFF-002。api-audit 24 implemented/14 diff/red=0。
+- **冗余复盘**：时间列/键入/图表全部复用共享件（timeColumnsModel/typedInput/paintIconAt）；新组件只做布局与路由。
+- **根因与修复层**：缺口=缺 Range/确认/底部/locale（组件层）；全部实现于 `ui/kit/time_picker*`。
+- **方案取舍**：Range 默认确定页脚（官方默认）；extraFooter 作为固定一行 Widget 插槽（非自由高度）；前缀/滚轮改值/隐藏禁用项留 DIFF-001 如实挂账。
+- **完美形态四象限**：逻辑 5 组单测 U；视觉 四主题 audit+fp（重基线）U；交互 真窗 4 条 U；无动画。
+- **验收**：四主题 `-spec-auto`/`--audit`/`-fp`（重基线）；officialcheck 四主题；officialrect；RTL 车道。
+- **提交**：本提交（`[组件] TimePicker：Range/needConfirm/extraFooter/locale/order`）。

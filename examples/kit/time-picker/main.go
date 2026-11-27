@@ -36,12 +36,14 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	tpBasic = "基本"
-	tpValue = "受控"
-	tpSize  = "三种大小"
-	tpDis   = "禁用"
-	tpStep  = "间隔"
-	tp12    = "12 小时制"
+	tpBasic   = "基本"
+	tpValue   = "受控"
+	tpSize    = "三种大小"
+	tpDis     = "禁用"
+	tpStep    = "间隔"
+	tp12      = "12 小时制"
+	tpRange   = "区间选择"
+	tpConfirm = "确认与底部"
 )
 
 var (
@@ -53,6 +55,9 @@ var (
 	tpLive7Minute  int
 	tpLive7Cleared bool
 	tpLive8Sel     kit.DateEngineDate
+	trLiveStart    kit.DateEngineDate
+	trLiveEnd      kit.DateEngineDate
+	tpLive9        kit.DateEngineDate
 )
 
 type tpFixture struct {
@@ -116,6 +121,20 @@ func tpFixtures() []tpFixture {
 	}
 	f8.OnChange = func(d kit.DateEngineDate) { tpLive8Sel = d }
 
+	// needConfirm：列选更新草稿，点「确定」才提交。
+	f9 := def
+	f9.TrackID = "tp#9"
+	f9.DefaultSet = true
+	f9.DefaultValue = kit.DateEngineDate{Hour: 8}
+	f9.NeedConfirm, f9.NeedConfirmSet = true, true
+	f9.OnChange = func(d kit.DateEngineDate) { tpLive9 = d }
+
+	// renderExtraFooter：底部自定义插槽。
+	f10 := def
+	f10.TrackID = "tp#10"
+	f10.Placeholder = "Select time"
+	f10.RenderExtraFooter = kit.SizedBox(168, 28, kit.Text("Extra footer"))
+
 	return []tpFixture{
 		{ID: "tp#0", Demo: tpBasic, Props: f0},
 		{ID: "tp#1", Demo: tpValue, Props: f1},
@@ -126,6 +145,8 @@ func tpFixtures() []tpFixture {
 		{ID: "tp#6", Demo: tp12, Props: f6},
 		{ID: "tp#7", Demo: tpBasic, Props: f7},
 		{ID: "tp#8", Demo: tpBasic, Props: f8},
+		{ID: "tp#9", Demo: tpConfirm, Props: f9},
+		{ID: "tp#10", Demo: tpConfirm, Props: f10},
 	}
 }
 
@@ -163,6 +184,20 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out["tp.live7_has"] = tpLive7Has
 	out["tp.live7_cleared"] = tpLive7Cleared
 	out["tp.live8_hour"] = tpLive8Sel.Hour
+	out["tr.live_h0"] = trLiveStart.Hour
+	out["tr.live_h1"] = trLiveEnd.Hour
+	out["tp.live9_hour"] = tpLive9.Hour
+	if rp := kit.BuildTimePickerRange(kit.DefaultScopeCtx().WithTheme(tokens), tpRangeProps()); rp != nil {
+		_, _ = rp.Size()
+		out["tpr.cols"] = float64(3)
+	}
+	{
+		en := kit.DefaultTimePickerProps()
+		en.Locale = "en-US"
+		zh := kit.DefaultTimePickerProps()
+		out["tp.locale_ok_en"] = kit.BuildTimePicker(kit.DefaultScopeCtx().WithTheme(tokens), en).OKText()
+		out["tp.locale_ok_zh"] = kit.BuildTimePicker(kit.DefaultScopeCtx().WithTheme(tokens), zh).OKText()
+	}
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["tp.popup_count"] = float64(reg.Len())
@@ -208,6 +243,8 @@ func tpPageMeta() doc.Meta {
 			"未实现：RangePicker/needConfirm/renderExtraFooter/changeOnScroll/web 专属；locale 属性与 RTL",
 		},
 		Demos: []doc.Demo{
+			{Title: tpRange, Note: "官方 range-picker：双触发 + 双时间块 + 确定提交。", Build: func(ctx kit.BuildContext) kit.Widget { return tpRangeCard() }},
+			{Title: tpConfirm, Note: "官方 need-confirm / extra-footer：确定页脚与底部自定义。", Build: func(ctx kit.BuildContext) kit.Widget { return tpRow(tpConfirm) }},
 			{Title: tpBasic, Note: "官方 basic：默认时间。", Build: func(ctx kit.BuildContext) kit.Widget { return tpRow(tpBasic) }},
 			{Title: tpValue, Note: "官方 value：受控 13:30:56。", Build: func(ctx kit.BuildContext) kit.Widget { return tpRow(tpValue) }},
 			{Title: tpSize, Note: "官方 size：small/large。", Build: func(ctx kit.BuildContext) kit.Widget { return tpCol(tpSize) }},
@@ -217,6 +254,19 @@ func tpPageMeta() doc.Meta {
 		},
 		API: timePickerAPITable(),
 	}
+}
+
+func tpRangeProps() kit.TimePickerRangeProps {
+	p := kit.DefaultTimePickerRangeProps()
+	p.TrackID = "tpr#0"
+	p.DefaultSet = true
+	p.DefaultValue = [2]kit.DateEngineDate{{Hour: 8}, {Hour: 18}}
+	p.OnChangeRange = func(a, b kit.DateEngineDate) { trLiveStart, trLiveEnd = a, b }
+	return p
+}
+
+func tpRangeCard() kit.Widget {
+	return kit.TrackedRect("tpr#0", kit.TimePickerRange(tpRangeProps()))
 }
 
 func tpRow(demo string) kit.Widget {
