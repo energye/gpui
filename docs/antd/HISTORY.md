@@ -2867,3 +2867,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：逻辑 单测 U；视觉 fp Δ=0 + 官方读数 0 红 U；交互 真窗 + RTL 车道 U；无动画（声明差异）。
 - **验收**：roundgate/dockey 0；PROGRESS **27 🟩 / 38 🟨**。
 - **提交**：本提交（`[组件] TimePicker 转绿：hideDisabledOptions/changeOnScroll/prefix + 差异收敛`）。
+
+### 组件轮：ColorPicker 渐变/locale 基础件（F3，2026-11-27）
+
+- **实现**：渐变基础形态（两段 stops：触发框渐变条 + `GradientColorModelCSS` 文案 + 渐变预设条 + 首段经饱和度板编辑回调 `OnChangeGradient`）；`Locale` 覆盖（预设/清除文案 zh/en，`PresetsText` 查询口）；选择器 small 高度按 K14 口径（compact 22）。
+- **配套修**：面板高度纳入预设/渐变行（原预设行画在面板外不可点）；`onPanelTapAt` 支持单色/渐变预设命中；单色预设点击落地。
+- **自测**：`TestColorPickerGradientLocale`（渐变 css/预设应用/locale/small=22）。
+- **spec**：locale→Props.Locale；Color 方法表保持 DIFF-002（ColorModelColor 等价方法，api 名不可直映）；DIFF-001 更新为"渐变基础形态已实现（缺多 stop 增删/角度/第二段独立编辑）+ 吸管=平台 API"；api-audit 12/22 red=0。
+- **四主题读数**：生成 `official_dom_{dark,compact,dark-compact}`（demo 子集），按主题扩映射后对账（见下）。
+- **冗余复盘**：渐变条/预设复用既有 `ColorModelValue/GradientColorModelCSS` 与条带填充；locale 复用通用模式（Props>scope）；无第二份颜色算法。
+- **根因与修复层**：缺口=组件未消费渐变/locale（组件层）；另修面板高度未含预设行（原预设不可见/不可点）与预设点击缺失。
+- **方案取舍**：渐变先做两段基础形态（触发条/预设/首段编辑），多 stop 编辑器不做伪实现；吸管归平台（EyeDropper）；compact 高度 1px 差挂 K15。
+- **完美形态四象限**：逻辑 单测（渐变 css/预设/locale/small=22）U；视觉 四主题门禁 Δ=0（无卡变更）；交互 预设点击单测 U（真窗渐变卡未加，留待完整 stop 编辑器轮）；无动画。
+- **评估（能否转绿）：否**——真实剩余：多 stop 渐变编辑（增删/角度/第二段独立）、吸管（浏览器 EyeDropper，平台）+ web 专属项；本轮不伪造。
+- **提交**：本提交（`[组件] ColorPicker 渐变/locale 基础件`）。

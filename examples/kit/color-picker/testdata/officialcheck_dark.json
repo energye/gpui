@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "name": "基本使用 触发器高",
+      "card": "基本使用",
+      "cls_contains": "ant-color-picker-trigger",
+      "dim": "h",
+      "expect": 32
+    }
+  ]
+}

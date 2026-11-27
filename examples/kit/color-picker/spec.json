@@ -285,7 +285,7 @@
       "table": "Color",
       "parent": "color",
       "desc": "转换成 CSS 支持的格式",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "toHex",
@@ -294,7 +294,7 @@
       "table": "Color",
       "parent": "color",
       "desc": "转换成 `hex` 格式字符，返回格式如：`1677ff`",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "toHexString",
@@ -303,7 +303,7 @@
       "table": "Color",
       "parent": "color",
       "desc": "转换成 `hex` 格式颜色字符串，返回格式如：`#1677ff`",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "toHsb",
@@ -312,7 +312,7 @@
       "table": "Color",
       "parent": "color",
       "desc": "转换成 `hsb` 对象",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "toHsbString",
@@ -321,7 +321,7 @@
       "table": "Color",
       "parent": "color",
       "desc": "转换成 `hsb` 格式颜色字符串，返回格式如：`hsb(215, 91%, 100%)`",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "toRgb",
@@ -330,7 +330,7 @@
       "table": "Color",
       "parent": "color",
       "desc": "转换成 `rgb` 对象",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "toRgbString",
@@ -339,7 +339,7 @@
       "table": "Color",
       "parent": "color",
       "desc": "转换成 `rgb` 格式颜色字符串，返回格式如：`rgb(22, 119, 255)`",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     }
   ],
   "semanticDom": [
@@ -2248,16 +2248,16 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "取色器/渐变",
-      "official": "取色吸管/渐变模式/line-gradient",
-      "kit": "挂账",
-      "why": "取色器依赖系统 API；渐变 P1"
+      "item": "取色器/渐变（部分）",
+      "official": "EyeDropper 吸管；多 stop 线性渐变（增删/角度/独立编辑）",
+      "kit": "渐变基础形态已实现（两段 stops 触发条/预设/首段编辑/GradientColorCSS 文案）；吸管=浏览器 EyeDropper API（桌面无=平台）；余多 stop 增删/角度/第二段独立编辑",
+      "why": "吸管平台 API；完整 stop 编辑器独立小件"
     },
     {
       "id": "DIFF-002",
       "item": "Color 方法表",
       "official": "toHex/toRgb/toHsb 等（value 是 Color 对象方法）",
-      "kit": "ColorModelColor 已提供等价方法（ToHex/ToRgb/ToHSB）",
+      "kit": "ColorModelColor 等价方法（ToHex/ToHexString/ToRgbString/ToHsbString/ToCssString；equals 以组件值比较代）",
       "why": "数据对象方法非组件 props"
     },
     {
@@ -2271,7 +2271,7 @@
       "id": "DIFF-004",
       "item": "locale/RTL",
       "official": "多语言",
-      "kit": "默认 en",
+      "kit": "locale 覆盖已实现（预设/清除文案，zh/en）；RTL 未实现",
       "why": "locale P1"
     }
   ],

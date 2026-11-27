@@ -1400,3 +1400,12 @@
 | kit | `ui/kit/time_picker_props` | 单选 +`HideDisabledOptions`/`ChangeOnScroll`/`Prefix` | 官方三项落地 |
 | kit | `ui/kit/time_picker_render` | `columnValues` 过滤禁用项（绘制/点击/滚动/索引同源）；`applyWheelValue`（滚轮改值保持偏移）；`contentX`（前缀）；`TimePickerRangeProps` 见前修订 | 收尾 |
 | 测试 | `ui/kit/date_picker_render_test.go` | `TestTimePickerHideDisabledAndScroll`（过滤/滚轮改值/前缀原点） | — |
+
+## 2026-11-27 修订（ColorPicker 渐变/locale 基础件）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/color_picker_props` | +`Gradient/GradientStops/GradientStopsSet/GradientPresets/Locale/OnChangeGradient`；`ColorPickerLocaleText/ResolveColorPickerLocale` | 渐变基础/locale |
+| kit | `ui/kit/color_picker_render` | 渐变触发条/预设条/首段编辑回调；预设命中（单色/渐变）；面板高度纳入预设行；`GradientText/PresetsText` | — |
+| kit | `ui/kit/color_picker_theme` | small 高度按选择器内容口径（K14）；面板高度含预设行 | — |
+| 测试 | `ui/kit/date_picker_render_test.go` | `TestColorPickerGradientLocale` | — |

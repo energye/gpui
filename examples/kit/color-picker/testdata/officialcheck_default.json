@@ -1,7 +1,7 @@
 {
   "checks": [
     {
-      "name": "基本使用 触发框高",
+      "name": "基本使用 触发器高",
       "card": "基本使用",
       "cls_contains": "ant-color-picker-trigger",
       "dim": "h",

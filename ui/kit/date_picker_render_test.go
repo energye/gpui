@@ -934,3 +934,46 @@ func TestTimePickerHideDisabledAndScroll(t *testing.T) {
 		t.Fatalf("prefix contentX = %g must exceed PadInline %g", in3.contentX(), in3.r.PadInline)
 	}
 }
+
+func TestColorPickerGradientLocale(t *testing.T) {
+	red, _ := ParseColorModelColor("#ff0000")
+	blue, _ := ParseColorModelColor("#0000ff")
+	var applied []ColorModelStop
+	p := DefaultColorPickerProps()
+	p.TrackID = "t-cp-grad"
+	p.Gradient = true
+	p.GradientStops = []ColorModelStop{{Color: red, Percent: 0}, {Color: blue, Percent: 100}}
+	p.GradientPresets = [][]ColorModelStop{{{Color: red, Percent: 0}, {Color: blue, Percent: 100}}}
+	p.OnChangeGradient = func(s []ColorModelStop) { applied = s }
+	in := BuildColorPicker(DefaultScopeCtx(), p)
+	if txt := in.GradientText(); txt == "" || !containsFold(txt, "linear-gradient(90deg") {
+		t.Fatalf("gradient text = %q", txt)
+	}
+	// 渐变预设行点击（面板内、单色预设缺省时位于 baseBottom+8..）。
+	in.open = true
+	in.refresh()
+	in.onPanelTapAt(8+12, in.r.PanelWidth-16+(in.r.SliderHeight+8)*2+8+20)
+	if len(applied) != 2 {
+		t.Fatalf("gradient preset apply = %v", applied)
+	}
+	// locale 文案。
+	zh := DefaultColorPickerProps()
+	zh.Locale = "zh-CN"
+	zi := BuildColorPicker(DefaultScopeCtx(), zh)
+	if zi.PresetsText() != "预设" {
+		t.Fatalf("zh presets = %q", zi.PresetsText())
+	}
+	enP := DefaultColorPickerProps()
+	enP.Locale = "en-US"
+	en := BuildColorPicker(DefaultScopeCtx(), enP)
+	if en.PresetsText() != "Presets" {
+		t.Fatalf("en presets = %q", en.PresetsText())
+	}
+	// small 高度按选择器口径（compact 22）。
+	cp := DefaultColorPickerProps()
+	cp.Size = InputSizeSmall
+	r := ResolveColorPicker(theme.CompactTokens(), cp)
+	if r.Height != 22 {
+		t.Fatalf("compact small cp height = %g want 22", r.Height)
+	}
+}
