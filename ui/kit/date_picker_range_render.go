@@ -498,6 +498,11 @@ func (in *DatePickerRangeInstance) onTapAt(x, y float64) {
 			if fn != nil {
 				fn.RequestFocus()
 			}
+			if side == 0 {
+				in.tinL.SelectAll()
+			} else {
+				in.tinR.SelectAll()
+			}
 			if !in.open {
 				in.open = true
 				if in.props.OnOpenChange != nil {

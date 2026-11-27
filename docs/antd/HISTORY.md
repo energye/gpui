@@ -2703,7 +2703,7 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
   - **解析**：`a` 令牌（AM/PM/上午/下午）参与解析并在解析后应用 12h；时间/月-日等无年份格式用中性日期兜底（此前 `Year<0` 直接失败）。
   - **mask**：`DatePickerProps.Mask`（9=数字、其余字面量）在提交前校验；示例卡 dp#15（`9999-99-99`）。
 - **自测**：单测 4 组（`TestDateEngineParseMeridiem`、`TestDatePickerMask`、`TestTimePickerTyped`、`TestDatePickerRangeTyped`）全绿；真窗 **DP-t1**（dp#0 键入 `2026-10-05`→Enter→10/05、关面板）通过。
-- **K13（部分修，已入账）**：真窗 trace 定位根因之一——**聚焦后键入为追加**（`text="10:00:0011:22:33"` → 解析失败）；共享 `typedInput` 增加"聚焦全选"（键入替换）。修后 **RP-t1 两端键入真窗通过**；TP-t1、DP-mask1 仍失败（点击未进焦点分支/时序），两条先撤、单测覆盖，续查。
+- **K13（已结案）**：①聚焦后键入为追加（trace `"10:00:0011:22:33"`）；②根因细化=编辑器**已是主焦点**时 `RequestFocus` 为 no-op，焦点钩子不跑、SelectAll 不执行。修：点击显式 `RequestFocus + SelectAll`（DP/TP/RP 三处共享件）。另 dp#15 落空=第 6 卡超窗宽（x≈1304>1200），已独立「掩码」段置首屏。修后 **TP-t1 / DP-mask1 / RP-t1 三条真窗键入用例全部恢复并通过**。
 - **冗余复盘**：键入编辑单一实现 `typed_input.go`，三组件共用；解析复用 `ParseDateEngineDate`；无第二份。
 - **根因与修复层**：K11 缺口修在组件接线层；`a`/无年份解析修在格式引擎（共享）。
 - **方案取舍**：mask 先做"提交校验"（不自动补分隔符）；Enter 提交、失焦还原；K13 未修前不恢复真窗键入用例。

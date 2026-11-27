@@ -75,6 +75,16 @@ func (t *typedInput) SetText(s string) {
 	t.sync = false
 }
 
+// SelectAll selects the whole text (click-to-edit replaces old value).
+func (t *typedInput) SelectAll() {
+	if t == nil || t.box == nil {
+		return
+	}
+	if ed := t.box.Editor(); ed != nil {
+		ed.SelectAll()
+	}
+}
+
 func (t *typedInput) FocusNode() *focus.FocusNode {
 	if t == nil || t.box == nil {
 		return nil

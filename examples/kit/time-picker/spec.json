@@ -1035,6 +1035,60 @@
                 "note": "滚动 280px=10 行后点首行 → 10（K10 修复后）"
               }
             ]
+          },
+          {
+            "name": "TP-t1 键入时间（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "tp#7"
+            },
+            "when": [
+              {
+                "closeOverlays": true
+              },
+              {
+                "waitFor": "frames:6"
+              },
+              {
+                "click": {
+                  "anchor": "tp#7",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "typeText": "11:22:33"
+              },
+              {
+                "key": "Enter"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tp.live7_hour",
+                "expect": 11
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp.live7_minute",
+                "expect": 22
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp.popup_count",
+                "expect": 0
+              }
+            ]
           }
         ]
       },

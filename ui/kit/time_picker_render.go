@@ -269,6 +269,7 @@ func (in *TimePickerInstance) onTapAt(x, y float64) {
 	if in.tin != nil && x < w-in.r.PadInline-in.r.FontSize-in.r.AffixPadding {
 		if in.tin.FocusNode() != nil {
 			in.tin.FocusNode().RequestFocus()
+			in.tin.SelectAll()
 		}
 		if !in.open {
 			in.open = true

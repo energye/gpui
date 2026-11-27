@@ -446,6 +446,7 @@ func (in *DatePickerInstance) onTapAt(x, y float64) {
 		arrowX := w - in.r.PadInline - in.ctx.Theme.FontSizeIcon
 		if x < arrowX-in.r.AffixPadding && in.tin.FocusNode() != nil {
 			in.tin.FocusNode().RequestFocus()
+			in.tin.SelectAll()
 			if !in.open {
 				in.toggleOpen()
 			}

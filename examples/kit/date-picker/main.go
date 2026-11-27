@@ -44,6 +44,7 @@ const (
 	dpSize    = "三种大小"
 	dpWeek    = "周选择"
 	dpRange   = "区间选择"
+	dpMask    = "掩码"
 )
 
 var (
@@ -212,7 +213,7 @@ func dpFixtures() []dpFixture {
 		{ID: "dp#12", Demo: dpWeek, Props: f12},
 		{ID: "dp#13", Demo: dpWeek, Props: f13},
 		{ID: "dp#14", Demo: dpWeek, Props: f14},
-		{ID: "dp#15", Demo: dpWeek, Props: f15},
+		{ID: "dp#15", Demo: dpMask, Props: f15},
 	}
 }
 
@@ -375,6 +376,7 @@ func dpPageMeta() doc.Meta {
 		Demos: []doc.Demo{
 			{Title: dpRange, Note: "官方 range：双面板区间选择。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRangeCard() }},
 			{Title: dpWeek, Note: "官方 week：点任一日提交该周周首。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRow(dpWeek) }},
+			{Title: dpMask, Note: "官方 mask：键入掩码 9999-99-99。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRow(dpMask) }},
 			{Title: dpBasic, Note: "官方 basic：默认日期选择。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRow(dpBasic) }},
 			{Title: dpFormat, Note: "官方 format：YYYY/MM/DD。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRow(dpFormat) }},
 			{Title: dpDis, Note: "官方 disabled：禁用。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRow(dpDis) }},

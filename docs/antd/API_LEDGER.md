@@ -1338,3 +1338,11 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/typed_input.go` | 聚焦钩子内 `Editor.SelectAll()`（键入替换旧值） | antd 输入语义；K13 追加问题修复 |
 | 示例 | `examples/kit/date-picker` | 恢复 RP-t1（两端键入真窗）通过 | TP-t1/DP-mask1 暂撤（K13 续查） |
+
+## 2026-11-27 修订（typedInput 点击即全选；K13 结案）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/typed_input.go` | +`SelectAll()`；三组件点击聚焦路径显式 RequestFocus+SelectAll | 已聚焦时 RequestFocus 为 no-op 的补偿 |
+| 示例 | `examples/kit/date-picker` | 「掩码」独立段（dp#15 置首屏）；恢复 DP-mask1 | 卡超窗修复 |
+| 示例 | `examples/kit/time-picker` | 恢复 TP-t1（键入时间） | — |
