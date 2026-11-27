@@ -22,6 +22,14 @@ import (
 )
 
 // DatePickerRangeProps configures one RangePicker.
+// DatePickerRangeActiveBar reports whether the active bar shows (default true).
+func DatePickerRangeActiveBar(p DatePickerRangeProps) bool {
+	if p.ActiveBarSet {
+		return p.ActiveBar
+	}
+	return true
+}
+
 // DatePickerRangeOrder reports whether endpoints auto-sort ascending (default true).
 func DatePickerRangeOrder(p DatePickerRangeProps) bool {
 	if p.OrderSet {
@@ -141,6 +149,17 @@ func (in *DatePickerRangeInstance) Value() [2]*DateEngineDate { return in.value 
 
 // IsOpen reports panel state.
 func (in *DatePickerRangeInstance) IsOpen() bool { return in.open }
+
+// ActiveBarSide reports the active trigger side (0=start, 1=end, -1=closed).
+func (in *DatePickerRangeInstance) ActiveBarSide() int {
+	if !in.open || in.props.Disabled || !DatePickerRangeActiveBar(in.props) {
+		return -1
+	}
+	if in.pickStart {
+		return 0
+	}
+	return 1
+}
 
 // ViewMonths reports both panel months ("YYYY-MM").
 func (in *DatePickerRangeInstance) ViewMonths() (string, string) {
@@ -431,6 +450,13 @@ func (in *DatePickerRangeInstance) paintTrigger(pc *rendering.PaintContext, size
 		paintIconAt(pc, "CloseCircleFilled", w-r.PadInline-r.FontSize*2-r.AffixPadding, h/2, r.FontSize, r.PlaceholderColor)
 	}
 	paintIconAt(pc, "CalendarOutlined", w-r.PadInline-r.FontSize, h/2, r.FontSize, r.PlaceholderColor)
+	// activeBar：活动输入侧下划线（官方 2px colorPrimary）。
+	if side := in.ActiveBarSide(); side >= 0 {
+		bx := float64(side)*half + r.PadInline
+		bw := half - 2*r.PadInline
+		col := r.CellSelectedBg
+		rendering.FillRect(pc, bx, h-2, bw, 2, col.R, col.G, col.B, col.A)
+	}
 }
 
 func (in *DatePickerRangeInstance) paintPanel(pc *rendering.PaintContext, size rendering.Size) {

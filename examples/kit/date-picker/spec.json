@@ -4327,10 +4327,10 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "RangePicker 扩展",
-      "official": "allowEmpty/activeBar/hover 预览/时间范围",
-      "kit": "已实现：双面板区间/presets/order/allowClear/disabledDate；余 allowEmpty/activeBar/hover/时间",
-      "why": "区间扩展小件"
+      "item": "RangePicker 扩展（hover 预览/时间范围/allowEmpty）",
+      "official": "hover 区间预览、时间范围、allowEmpty（逐端输入清空语义）",
+      "kit": "已实现 双面板/presets/order/activeBar/allowClear/disabledDate；hover 缺 hover 通道；时间范围未做；allowEmpty 在桌面无逐端文本编辑=不适用",
+      "why": "hover 需指针移动通道；时间范围独立；allowEmpty 平台语义"
     },
     {
       "id": "DIFF-002",

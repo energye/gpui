@@ -504,3 +504,21 @@ func TestDatePickerRangeOrderKeep(t *testing.T) {
 		t.Fatalf("default order must swap: %+v..%+v", s0, e0)
 	}
 }
+
+func TestDatePickerRangeActiveBar(t *testing.T) {
+	p := DefaultDatePickerRangeProps()
+	p.TrackID = "t-activebar"
+	in := BuildDatePickerRange(DefaultScopeCtx(), p)
+	if got := in.ActiveBarSide(); got != -1 {
+		t.Fatalf("closed side = %d want -1", got)
+	}
+	in.open = true
+	in.pickStart = true
+	if got := in.ActiveBarSide(); got != 0 {
+		t.Fatalf("start side = %d want 0", got)
+	}
+	in.pickStart = false
+	if got := in.ActiveBarSide(); got != 1 {
+		t.Fatalf("end side = %d want 1", got)
+	}
+}

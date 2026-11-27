@@ -161,6 +161,8 @@ type DatePickerRangeProps struct {
 	DisabledDate  func(DateEngineDate) bool
 	Order         bool // true=端点按时间升序（默认）；false=保持点击顺序
 	OrderSet      bool
+	ActiveBar     bool // 活动端下划线（默认 true）
+	ActiveBarSet  bool
 	OnChangeRange func(start, end DateEngineDate)
 	OnOpenChange  func(bool)
 	OnClear       func()

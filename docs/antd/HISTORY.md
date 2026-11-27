@@ -2577,3 +2577,21 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收**：四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp` check Δ=0；api-audit red=0。
 - **未做**：range 的 allowEmpty/activeBar/hover/时间范围；locale 属性/RTL。
 - **提交**：本提交（`[组件] DatePicker RangePicker order`）。
+
+### 组件轮：DatePicker RangePicker activeBar（活动端下划线）（F3，2026-11-27）
+
+> **对标卡（模板 §3；取自 antd range picker `.ant-picker-active-bar`）**
+> - **几何**：下划线高 2px、colorPrimary；位于活动输入半区、左右各留 paddingInline；`activeBar=false` 时隐藏
+> - **交互规则**：面板打开时，下一次点击落点决定活动端（起点侧/终点侧）；关闭或禁用时不显示
+> - **demo 覆盖表**：activeBar → 对齐；hover 预览/时间范围 → 缺失；allowEmpty → 不适用（桌面无逐端文本编辑）
+> - **缺口清单**：hover 预览（缺指针移动通道）、时间范围、locale 属性/RTL
+
+- **实现**：`DatePickerRangeProps` +`ActiveBar/ActiveBarSet`（默认 true）、`DatePickerRangeActiveBar` 判定；`ActiveBarSide()`（0/1/-1）在触发框底绘制 2px 主色条。
+- **自测**：单测 `TestDatePickerRangeActiveBar`（关闭 -1 / 起点 0 / 终点 1 / 关闭开关 -1）。
+- **冗余复盘（file:line）**：条绘制复用 `r.CellSelectedBg` 与既有 trigger 绘制；无引擎增量。
+- **根因与修复层**：缺口=活动端无指示；修复在 trigger 绘制层。
+- **方案取舍**：活动端=下一次点击侧（与我们的两次点击语义一致）；hover 预览需 gesture hover 通道，按纪律挂账不硬造。
+- **完美形态四象限**：逻辑 单测 U；视觉 四主题 audit（default 首跑 1 次 P-INK 空帧瞬态、复跑 0）+ fp Δ=0 U；交互 活动端指示 U；无动画。
+- **验收**：四主题 `-spec-auto` failed=0、`--audit` failed=0（default 复跑）、`-fp` 4/4 Δ=0；api-audit red=0（53/59）；coverage PASS。
+- **未做**：hover 预览、时间范围、allowEmpty（不适用）、locale 属性/RTL。
+- **提交**：本提交（`[组件] DatePicker RangePicker activeBar`）。

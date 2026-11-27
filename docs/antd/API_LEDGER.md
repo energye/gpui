@@ -1266,3 +1266,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/date_picker_range` | +`Order/OrderSet`、`DatePickerRangeOrder`（默认 true 自动升序） | 官方 order |
 | 测试 | `ui/kit/date_picker_render_test.go` | order=false 保序 / 默认交换 | — |
+
+## 2026-11-27 修订（DatePicker RangePicker activeBar）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/date_picker_props` / `date_picker_range_render` | +`ActiveBar/ActiveBarSet`、`DatePickerRangeActiveBar`、`ActiveBarSide()`；trigger 底 2px 主色条 | 官方 activeBar |
+| 测试 | `ui/kit/date_picker_render_test.go` | 活动端 -1/0/1 与开关 | — |
