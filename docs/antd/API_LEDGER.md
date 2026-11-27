@@ -1259,3 +1259,10 @@
 | kit | `ui/kit/date_picker_render` | `multi` 活值/`toggleMulti`/`paintMultiTags`/grid `multi` 参数（共享）/clear 多选 | 多日期 |
 | 示例 | `examples/kit/date-picker` | dp#14（预设 2 项、MaxTagCount1）+ 真窗 DP-mu1；fact `live14_len` | 四主题 audit + fp 重基线 |
 | 测试 | `ui/kit/date_picker_render_test.go` | toggle on/off、保持展开、清空 | — |
+
+## 2026-11-27 修订（DatePicker RangePicker order）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/date_picker_range` | +`Order/OrderSet`、`DatePickerRangeOrder`（默认 true 自动升序） | 官方 order |
+| 测试 | `ui/kit/date_picker_render_test.go` | order=false 保序 / 默认交换 | — |

@@ -148,7 +148,7 @@
       "table": "共同的 API",
       "parent": "共同的 api",
       "desc": "多选、范围时是否自动排序",
-      "kit": "diff:DIFF-002"
+      "kit": "DatePickerRangeProps.Order/OrderSet"
     },
     {
       "name": "preserveInvalidOnBlur",
@@ -4328,15 +4328,15 @@
     {
       "id": "DIFF-001",
       "item": "RangePicker 扩展",
-      "official": "allowEmpty/order/activeBar/hover 预览/时间范围",
-      "kit": "已实现：双面板区间/presets/allowClear/disabledDate；余 allowEmpty/order/activeBar/hover/时间",
+      "official": "allowEmpty/activeBar/hover 预览/时间范围",
+      "kit": "已实现：双面板区间/presets/order/allowClear/disabledDate；余 allowEmpty/activeBar/hover/时间",
       "why": "区间扩展小件"
     },
     {
       "id": "DIFF-002",
-      "item": "order/web 专属",
+      "item": "web 专属（panelRender/cellRender/components）",
       "official": "order、panelRender/cellRender/components",
-      "kit": "面板族/mode/needConfirm/onPanelChange/presets/multiple 已实现；order 未实现",
+      "kit": "面板族/mode/needConfirm/onPanelChange/presets/multiple/order 已实现；仅 web 专属函数未实现",
       "why": "剩余交互小件"
     },
     {
@@ -5298,7 +5298,9 @@
       "ui/kit/date_picker_props.go",
       "ui/kit/date_picker_theme.go",
       "ui/kit/date_picker_render.go",
-      "ui/kit/date_picker_state.go"
+      "ui/kit/date_picker_state.go",
+      "ui/kit/date_picker_range_render.go",
+      "ui/kit/time_columns.go"
     ],
     "window": "date-picker",
     "state": "spec"

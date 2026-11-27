@@ -480,3 +480,27 @@ func TestDatePickerMultiple(t *testing.T) {
 		t.Fatal("clear must drop all dates")
 	}
 }
+
+func TestDatePickerRangeOrderKeep(t *testing.T) {
+	var s0, e0 DateEngineDate
+	p := DefaultDatePickerRangeProps()
+	p.TrackID = "t-order"
+	p.Order, p.OrderSet = false, true
+	p.OnChangeRange = func(a, b DateEngineDate) { s0, e0 = a, b }
+	in := BuildDatePickerRange(DefaultScopeCtx(), p)
+	in.pick(DateEngineDateOf(2026, 10, 5))
+	in.pick(DateEngineDateOf(2026, 9, 25))
+	if !s0.SameDay(DateEngineDateOf(2026, 10, 5)) || !e0.SameDay(DateEngineDateOf(2026, 9, 25)) {
+		t.Fatalf("order=false must keep click order: %+v..%+v", s0, e0)
+	}
+	// 默认 order=true 仍交换。
+	p2 := DefaultDatePickerRangeProps()
+	p2.TrackID = "t-order2"
+	p2.OnChangeRange = func(a, b DateEngineDate) { s0, e0 = a, b }
+	in2 := BuildDatePickerRange(DefaultScopeCtx(), p2)
+	in2.pick(DateEngineDateOf(2026, 10, 5))
+	in2.pick(DateEngineDateOf(2026, 9, 25))
+	if !s0.SameDay(DateEngineDateOf(2026, 9, 25)) || !e0.SameDay(DateEngineDateOf(2026, 10, 5)) {
+		t.Fatalf("default order must swap: %+v..%+v", s0, e0)
+	}
+}

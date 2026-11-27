@@ -139,3 +139,40 @@ func DatePickerIsDateDisabled(p DatePickerProps, d DateEngineDate) bool {
 func compareDate(a, b DateEngineDate) int {
 	return DefaultDateEngineGenerateConfig().Compare(a, b)
 }
+
+type DatePickerRangeProps struct {
+	Value         [2]DateEngineDate
+	ValueSet      bool
+	DefaultValue  [2]DateEngineDate
+	DefaultSet    bool
+	Placeholder   [2]string
+	Format        string
+	Size          InputSize
+	Variant       InputVariant
+	VariantSet    bool
+	Status        InputStatus
+	Disabled      bool
+	AllowClear    bool
+	Open          bool
+	OpenSet       bool
+	Width         float64
+	MinDate       *DateEngineDate
+	MaxDate       *DateEngineDate
+	DisabledDate  func(DateEngineDate) bool
+	Order         bool // true=端点按时间升序（默认）；false=保持点击顺序
+	OrderSet      bool
+	OnChangeRange func(start, end DateEngineDate)
+	OnOpenChange  func(bool)
+	OnClear       func()
+	Presets       []DatePickerPreset
+	TrackID       string
+}
+
+// DefaultDatePickerRangeProps returns antd aligned defaults.
+func DefaultDatePickerRangeProps() DatePickerRangeProps {
+	return DatePickerRangeProps{
+		Size:    InputSizeMedium,
+		Variant: InputVariantOutlined,
+		Width:   306,
+	}
+}

@@ -2565,3 +2565,15 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线 Δ=0；api-audit red=0（52 impl/60 diff）；coverage PASS；officialcheck 0/0。
 - **未做**：order；allowEmpty/activeBar/hover/时间范围；locale 属性/RTL。
 - **提交**：本提交（`[组件] DatePicker multiple：多日期选择 + tag`）。
+
+### 组件轮：DatePicker RangePicker order（保持点击顺序）（F3，2026-11-27）
+
+- **实现**：`DatePickerRangeProps` +`Order/OrderSet`（默认 true=自动升序；false=保持点击顺序），`DatePickerRangeOrder` 判定；仅在自动排序分支生效。
+- **自测**：单测 `TestDatePickerRangeOrderKeep`（order=false 保留 10-05→09-25；默认仍交换）。
+- **冗余复盘（file:line）**：纯属性，无新绘制/引擎增量；判定集中在 `DatePickerRangeOrder`（ui/kit/date_picker_range.go），与 Range 现有 pick 分支同处。
+- **根因与修复层**：缺口=order 未消费（区间总是排序）；修复在组件 pick 分支，不改示例。
+- **方案取舍**：默认 true 自动升序（官方默认），false 保留点击顺序；真窗点击受 K9 限制，语义由单测覆盖（与既有 RangePicker 一致）。
+- **完美形态四象限**：逻辑 单测（保序/默认交换）U；视觉 无绘制变化、`-fp` Δ=0 U；交互 order=false 语义 U（单测）；无动画。
+- **验收**：四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp` check Δ=0；api-audit red=0。
+- **未做**：range 的 allowEmpty/activeBar/hover/时间范围；locale 属性/RTL。
+- **提交**：本提交（`[组件] DatePicker RangePicker order`）。
