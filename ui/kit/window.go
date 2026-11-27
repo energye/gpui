@@ -636,12 +636,7 @@ func (w *Window) dismissOutsidePopups(px, py float64) {
 	var toDismiss []func()
 	for _, e := range entries {
 		// 锚点是页面坐标；指针是窗口坐标——统一减页面滚动（K9）。
-		anchor := e.Anchor
-		anchor.Min.Y -= sy
-		anchor.Max.Y -= sy
-		res := ResolvePopupPlacement(anchor, e.Width, e.Height, float64(vw), float64(vh), e.Placement)
-		inPopup := px >= res.X && py >= res.Y && px < res.X+e.Width && py < res.Y+e.Height
-		inTrigger := px >= anchor.Min.X && py >= anchor.Min.Y && px < anchor.Max.X && py < anchor.Max.Y
+		inPopup, inTrigger := popupHitInEntry(e, px, py, sy, float64(vw), float64(vh))
 		if !inPopup && !inTrigger && e.OnDismiss != nil {
 			toDismiss = append(toDismiss, e.OnDismiss)
 		}

@@ -121,11 +121,7 @@ func (l popupLayer) renderWithChildren(ctx BuildContext, children []rendering.Re
 		if i >= len(children) || children[i] == nil {
 			continue
 		}
-		anchor := e.Anchor
-		if l.scroll != 0 {
-			anchor.Min.Y -= l.scroll
-			anchor.Max.Y -= l.scroll
-		}
+		anchor := popupAnchorWindow(e.Anchor, l.scroll)
 		res := overlay.Resolve(anchor, e.Width, e.Height, e.Placement,
 			&overlay.ResolveOptions{ViewportW: l.vw, ViewportH: l.vh, Flip: true, Shift: true})
 		box.Place(children[i], res.X, res.Y)
@@ -135,6 +131,27 @@ func (l popupLayer) renderWithChildren(ctx BuildContext, children []rendering.Re
 
 // ResolvePopupPlacement is the canonical placement entry for popups: anchor rect
 // + popup size + viewport through overlay.Resolve (placement + flip + shift).
+// popupAnchorWindow converts a page-space anchor to window space (K9):
+// overload content is painted by a window-space layer, entries carry page coords.
+func popupAnchorWindow(anchor rendering.Rect, scroll float64) rendering.Rect {
+	if scroll == 0 {
+		return anchor
+	}
+	anchor.Min.Y -= scroll
+	anchor.Max.Y -= scroll
+	return anchor
+}
+
+// popupHitInEntry reports whether a window-space pointer is inside the popup
+// or its trigger anchor (outside-click dismissal).
+func popupHitInEntry(e PopupEntry, px, py, scroll, vw, vh float64) (inPopup, inTrigger bool) {
+	anchor := popupAnchorWindow(e.Anchor, scroll)
+	res := ResolvePopupPlacement(anchor, e.Width, e.Height, vw, vh, e.Placement)
+	inPopup = px >= res.X && py >= res.Y && px < res.X+e.Width && py < res.Y+e.Height
+	inTrigger = px >= anchor.Min.X && py >= anchor.Min.Y && px < anchor.Max.X && py < anchor.Max.Y
+	return
+}
+
 func ResolvePopupPlacement(anchor rendering.Rect, ow, oh, vw, vh float64, want overlay.Placement) overlay.Resolved {
 	return overlay.Resolve(anchor, ow, oh, want,
 		&overlay.ResolveOptions{ViewportW: vw, ViewportH: vh, Flip: true, Shift: true})

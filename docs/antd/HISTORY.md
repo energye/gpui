@@ -2800,3 +2800,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：逻辑 单测 U；视觉 compact 下 small 触发框 21→22（指纹重基线）U；交互 不变；官方读数 0 红 U。
 - **验收**：DP/TP 四主题 `-spec-auto`/`--audit`/`-fp`（重基线）+ officialcheck 四主题。
 - **提交**：本提交（`[组件] K14：选择器 small 高度按内容+1px 校准`）。
+
+### 断言机器线：验证债收口（K9/K10 常驻单测 + K12 空帧重取）（2026-11-27）
+
+- **K9 常驻单测**：抽出 `popupAnchorWindow/popupHitInEntry`（页面锚点→窗口坐标 + 外点判定，PopupHost 与 window 共用），新增 `TestPopupAnchorWindowScroll`（628/scroll84→544..576）、`TestPopupHitInEntryWithScroll`（滚动下触发框内不误判外点、面板中心在外点集合内、远点外点）。
+- **K10 常驻单测**：`TestRouterWheelConsumedSkipsGlobalSink`——WheelConsumer 消费时全局 `OnPointer` sink 收到 0 次，未消费时收到 1 次（两条分支都断言）。
+- **K12 修**：`uitest` 取帧检测"单色均匀帧"（疑似未绘制 retained buffer），最多重取 3 次，每次强制 `Invalidate + waitForPresents(1)`；避免把空帧当真实画面判色。DP 审计连跑 2 次 pass（无行为变化）。
+- **冗余复盘**：坐标换算收敛为两个共享 helper（无重复公式）；K12 只在取帧入口加防御，不改断言判据。
+- **根因与修复层**：验证缺口/快照时序，修在工具线（uitest/embedder）与组件内 helper 收敛。
+- **方案取舍**：均匀帧才重取（正常纯色小窗仍可能被重取一次，代价 1 帧）；不引入"失败即重试断言"的掩盖式修法。
+- **完美形态四象限**：逻辑 3 条常驻单测 U；视觉 现有门禁不变；交互 n/a；无动画。
+- **验收**：`go test ./ui/kit -run TestPopup`、`go test ./ui/embedder -run WheelConsumed` 绿；共享口径全示例编译 + 88 窗回归；DP default 审计 ×2 pass。
+- **未做**：K9/K10 的 GPU 级窗口集成测试（单测已覆盖公式与路由分支）。
+- **提交**：本提交（`[断言] 验证债：K9/K10 常驻单测 + K12 空帧重取`）。

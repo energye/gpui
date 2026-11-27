@@ -306,11 +306,48 @@ func (d *genericRealDriver) EvalContext() *specprobe.EvalContext {
 // captureFrame reads the current frame IN MEMORY (V1 数字证据通道:
 // 禁止产生任何图片文件, 2026-11-21 用户裁决).
 func (d *genericRealDriver) captureFrame() image.Image {
-	img, ok := d.win.SnapshotImage()
-	if !ok {
-		return nil
+	// K12：快照偶发取到"未绘制"的均匀帧（retained 时序）；检测均匀帧时强制
+	// 一帧并等呈现后重取（最多 3 次），避免把空帧当真实画面判色。
+	for attempt := 0; attempt < 3; attempt++ {
+		img, ok := d.win.SnapshotImage()
+		if !ok {
+			return nil
+		}
+		if attempt == 2 || !frameIsUniform(img) {
+			return img
+		}
+		_ = d.onUI(func() { d.win.Invalidate() })
+		_ = d.waitForPresents(1, time.Second)
 	}
-	return img
+	return nil
+}
+
+// frameIsUniform reports a single-color frame (likely an unpainted retained buffer).
+func frameIsUniform(img image.Image) bool {
+	if img == nil {
+		return true
+	}
+	b := img.Bounds()
+	if b.Dx() <= 0 || b.Dy() <= 0 {
+		return true
+	}
+	r0, g0, b0, a0 := img.At(b.Min.X, b.Min.Y).RGBA()
+	stx, sty := b.Dx()/16, b.Dy()/16
+	if stx < 1 {
+		stx = 1
+	}
+	if sty < 1 {
+		sty = 1
+	}
+	for y := b.Min.Y; y < b.Max.Y; y += sty {
+		for x := b.Min.X; x < b.Max.X; x += stx {
+			r, g, bb, a := img.At(x, y).RGBA()
+			if r != r0 || g != g0 || bb != b0 || a != a0 {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 func (d *genericRealDriver) Apply(op audit.Op) error {

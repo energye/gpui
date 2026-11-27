@@ -704,3 +704,37 @@ func TestMapFocusKeyCodeArrows(t *testing.T) {
 		}
 	}
 }
+
+type wheelTestNode struct {
+	*rendering.RenderBox
+	consume bool
+	hits    int
+}
+
+func (w *wheelTestNode) OnWheel(ev input.PointerEvent) bool { w.hits++; return w.consume }
+
+// TestRouterWheelConsumedSkipsGlobalSink：WheelConsumer 消费后全局 OnPointer
+// sink 不得再收到（K10：否则页面滚动器同时滚动、弹层被顶出屏）。
+func TestRouterWheelConsumedSkipsGlobalSink(t *testing.T) {
+	for _, consume := range []bool{true, false} {
+		n := &wheelTestNode{RenderBox: rendering.NewRenderBox(), consume: consume}
+		r := NewInputRouter(fixedHit(n), nil)
+		var sink int
+		r.OnPointer = func(ev input.PointerEvent, target rendering.RenderObject) {
+			if ev.Kind == input.PointerScroll {
+				sink++
+			}
+		}
+		r.RoutePlatform(platform.Event{Type: platform.EventPointer, Pointer: platform.PointerScroll, ScrollY: 3})
+		if n.hits != 1 {
+			t.Fatalf("consume=%v consumer hits=%d want 1", consume, n.hits)
+		}
+		wantSink := 0
+		if !consume {
+			wantSink = 1
+		}
+		if sink != wantSink {
+			t.Fatalf("consume=%v sink=%d want %d（消费即不得下滚页面）", consume, sink, wantSink)
+		}
+	}
+}

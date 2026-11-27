@@ -1368,3 +1368,11 @@
 | --- | --- | --- | --- |
 | 断言机器 | `uitest/audit` | `Case.Dir`（json `dir`）+ runner 按 `GPUI_AUDIT_DIR` 过滤；不匹配记 skip | LTR/RTL 双车道 |
 | 示例 | date-picker/time-picker | `-dir rtl`/`-rtl-check` 设 `GPUI_AUDIT_DIR=rtl`；主 spec +RTL 用例（d1/d2/r1、t1） | RTL 并入正式门禁 |
+
+## 2026-11-27 修订（验证债：K9/K10 单测 + K12 取帧）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit（内部） | `ui/kit/popup_host.go`/`window.go` | `popupAnchorWindow`/`popupHitInEntry`（未导出，PopupHost 与外点判定共用） | K9 公式收敛 + 单测 |
+| 测试 | `ui/kit/popup_coords_test.go`、`ui/embedder/input_router_test.go` | 滚动换算矩阵 / 滚轮消费不下发 sink | K9/K10 常驻单测 |
+| 断言机器 | `uitest/run.go` | 取帧均匀帧重取（≤3 次，Invalidate+等 1 帧） | K12 |
