@@ -98,6 +98,8 @@ type DatePickerRangeInstance struct {
 	open       bool
 	viewL      DateEngineDate // 左屏年月
 	viewR      DateEngineDate // 右屏年月
+	tm         timeColumnsModel
+	tScroll    [2][4]float64
 	region     *behavior.InteractiveRegion
 	trigger    *rendering.RenderBox
 	panel      *rendering.RenderBox
@@ -114,6 +116,7 @@ func BuildDatePickerRange(ctx ScopeCtx, p DatePickerRangeProps) *DatePickerRange
 	in := &DatePickerRangeInstance{props: p, ctx: c, popupID: "rp-popup-" + p.TrackID}
 	in.loc = ResolveDateEngineLocale(c.Locale)
 	in.weekStart = ResolveDateEngineWeekStart(DateEngineProps{}, c.Locale)
+	in.initTimeModel()
 	gen := DefaultDateEngineGenerateConfig()
 	if p.ValueSet {
 		in.setValue(p.Value)
@@ -181,10 +184,59 @@ func (in *DatePickerRangeInstance) displayFormat() string {
 	if in.props.Format != "" {
 		return in.props.Format
 	}
+	if in.showTime() {
+		tf := in.props.TimeFormat
+		if tf == "" {
+			tf = "HH:mm:ss"
+		}
+		return "YYYY-MM-DD " + tf
+	}
 	return "YYYY-MM-DD"
 }
 
-func (in *DatePickerRangeInstance) panelHeight() float64 { return in.r.PanelHeight }
+func (in *DatePickerRangeInstance) panelHeight() float64 {
+	h := in.r.PanelHeight
+	if in.showTime() {
+		h += in.r.TimeCellHeight*8 + in.r.TimeCellHeight
+	}
+	return h
+}
+
+func (in *DatePickerRangeInstance) showTime() bool { return in.props.ShowTime }
+
+func (in *DatePickerRangeInstance) initTimeModel() {
+	sec := true
+	if in.props.TimeFormat != "" {
+		sec = containsFold(in.props.TimeFormat, "ss")
+	}
+	in.tm = newTimeColumnsModel(sec, false, 1, 1, 1, in.loc)
+}
+
+// timeBase is the y where the time columns start.
+func (in *DatePickerRangeInstance) timeBase() float64 { return in.r.PanelHeight }
+
+// timeColsWidth is one side's time columns width.
+func (in *DatePickerRangeInstance) timeColsWidth() float64 {
+	return in.r.TimeColumnWidth * float64(in.tm.count())
+}
+
+// centerTime aligns the side's columns to its pending value.
+func (in *DatePickerRangeInstance) centerTime(side int) {
+	var d DateEngineDate
+	if in.value[side] != nil {
+		d = *in.value[side]
+	}
+	for c := 0; c < in.tm.count(); c++ {
+		in.tScroll[side][c] = float64(in.tm.indexOf(c, d)) * in.r.TimeCellHeight
+	}
+}
+
+func (in *DatePickerRangeInstance) pendingSide() int {
+	if in.pickStart {
+		return 0
+	}
+	return 1
+}
 
 func (in *DatePickerRangeInstance) presetsPad() float64 {
 	if len(in.props.Presets) == 0 {
@@ -250,6 +302,8 @@ func (in *DatePickerRangeInstance) onTapAt(x, y float64) {
 			in.viewL = gen.StartOfMonth(*in.value[0])
 		}
 		in.viewR = gen.AddMonths(in.viewL, 1)
+		in.centerTime(0)
+		in.centerTime(1)
 	}
 	if in.props.OnOpenChange != nil {
 		in.props.OnOpenChange(in.open)
@@ -259,6 +313,29 @@ func (in *DatePickerRangeInstance) onTapAt(x, y float64) {
 }
 
 func (in *DatePickerRangeInstance) onPanelTapAt(x, y float64) {
+	if in.showTime() && y >= in.timeBase() {
+		// OK 页脚。
+		if y >= in.timeBase()+in.r.TimeCellHeight*8 {
+			in.commitRange()
+			return
+		}
+		side := 0
+		if x >= in.r.PanelWidth {
+			side = 1
+		}
+		x0 := float64(side)*in.r.PanelWidth + (in.r.PanelWidth-in.timeColsWidth())/2
+		col := int((x - x0) / in.r.TimeColumnWidth)
+		if col < 0 || col >= in.tm.count() {
+			return
+		}
+		idx := int((y - in.timeBase() + in.tScroll[side][col]) / in.r.TimeCellHeight)
+		vals := in.tm.values(col)
+		if idx < 0 || idx >= len(vals) {
+			return
+		}
+		in.pickTime(side, col, vals[idx])
+		return
+	}
 	pad := in.presetsPad()
 	if pad > 0 && x < pad {
 		idx := int((y - in.r.TextHeight - 8) / 28)
@@ -330,6 +407,14 @@ func (in *DatePickerRangeInstance) pick(d DateEngineDate) {
 	if DatePickerRangeOrder(in.props) && in.gen().Compare(*in.value[0], *in.value[1]) > 0 {
 		in.value[0], in.value[1] = in.value[1], in.value[0]
 	}
+	if in.showTime() {
+		in.centerTime(0)
+		in.centerTime(1)
+		in.pickStart = true
+		in.refresh()
+		in.notifyChanged()
+		return
+	}
 	in.pickStart = true
 	if in.props.OnChangeRange != nil && in.value[0] != nil && in.value[1] != nil {
 		in.props.OnChangeRange(*in.value[0], *in.value[1])
@@ -340,6 +425,104 @@ func (in *DatePickerRangeInstance) pick(d DateEngineDate) {
 	}
 	in.refresh()
 	in.notifyChanged()
+}
+
+// pickTime applies one time-column pick to the given end.
+func (in *DatePickerRangeInstance) pickTime(side, col, v int) {
+	cur := DateEngineDate{}
+	if in.value[side] != nil {
+		cur = *in.value[side]
+	}
+	dis := DateEngineDisabledTime{}
+	if in.props.DisabledTime != nil {
+		dis = in.props.DisabledTime(cur)
+	}
+	if in.tm.disabled(dis, col, v, cur) {
+		return
+	}
+	if in.value[side] == nil {
+		d := DateEngineToday(in.gen())
+		in.value[side] = &d
+	}
+	d := in.tm.apply(col, v, *in.value[side])
+	in.value[side] = &d
+	in.centerTime(side)
+	in.refresh()
+	in.notifyChanged()
+}
+
+// commitRange commits both ends (OK footer) and closes.
+func (in *DatePickerRangeInstance) commitRange() {
+	if in.value[0] == nil && in.value[1] == nil {
+		in.open = false
+		in.refresh()
+		in.notifyChanged()
+		return
+	}
+	if in.value[0] == nil {
+		v := *in.value[1]
+		in.value[0] = &v
+	}
+	if in.value[1] == nil {
+		v := *in.value[0]
+		in.value[1] = &v
+	}
+	if in.props.OnChangeRange != nil {
+		in.props.OnChangeRange(*in.value[0], *in.value[1])
+	}
+	in.open = false
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+// paintTimePanels draws both time column blocks + OK footer.
+func (in *DatePickerRangeInstance) paintTimePanels(pc *rendering.PaintContext, size rendering.Size) {
+	r := in.r
+	split := in.ctx.Theme.ColorSplit
+	base := in.timeBase()
+	rendering.FillRect(pc, 0, base, size.Width, in.ctx.Theme.LineWidth, split.R, split.G, split.B, split.A)
+	for side := 0; side < 2; side++ {
+		x0 := float64(side)*r.PanelWidth + (r.PanelWidth-in.timeColsWidth())/2
+		var cur DateEngineDate
+		if in.value[side] != nil {
+			cur = *in.value[side]
+		}
+		dis := DateEngineDisabledTime{}
+		if in.props.DisabledTime != nil {
+			dis = in.props.DisabledTime(cur)
+		}
+		for col := 0; col < in.tm.count(); col++ {
+			cx := x0 + float64(col)*r.TimeColumnWidth
+			vals := in.tm.values(col)
+			sel := in.tm.indexOf(col, cur)
+			for i, v := range vals {
+				cy := base + float64(i)*r.TimeCellHeight - in.tScroll[side][col]
+				if cy+r.TimeCellHeight <= base || cy >= base+r.TimeCellHeight*8 {
+					continue
+				}
+				if i == sel {
+					rendering.FillRect(pc, cx, cy, r.TimeColumnWidth, r.TimeCellHeight, r.CellHoverBg.R, r.CellHoverBg.G, r.CellHoverBg.B, r.CellHoverBg.A)
+				}
+				col2 := r.CellInViewColor
+				if in.tm.disabled(dis, col, v, cur) {
+					col2 = r.CellOutViewColor
+				}
+				if i == sel {
+					col2 = r.CellSelectedBg
+				}
+				label := in.tm.label(col, v)
+				paintLabelAt(pc, in.ctx, label, cx+(r.TimeColumnWidth-measureLabel(in.ctx, label, r.FontSize, col2))/2, cy+r.TimeCellHeight/2, r.FontSize, col2)
+			}
+		}
+	}
+	// OK 页脚。
+	fy := base + r.TimeCellHeight*8 + r.TimeCellHeight/2
+	ok := in.loc.Ok
+	ow := measureLabel(in.ctx, ok, r.FontSize, r.CellSelectedBg)
+	paintLabelAt(pc, in.ctx, ok, size.Width-r.PadInline-ow, fy, r.FontSize, r.CellSelectedBg)
 }
 
 // applyPreset commits one range preset.
@@ -486,6 +669,9 @@ func (in *DatePickerRangeInstance) paintPanel(pc *rendering.PaintContext, size r
 	paintDateGrid(pc, in.ctx, r, in.loc, in.weekStart, in.viewL, selL, band, 0, 0, false, r.PanelWidth, in.props.toDateProps(), nil)
 	paintPanelHeaderAt(pc, in.ctx, r, r.PanelWidth, r.PanelWidth, in.headerTitle(in.viewR))
 	paintDateGrid(pc, in.ctx, r, in.loc, in.weekStart, in.viewR, selR, band, r.PanelWidth, 0, false, r.PanelWidth, in.props.toDateProps(), nil)
+	if in.showTime() {
+		in.paintTimePanels(pc, size)
+	}
 }
 
 func (in *DatePickerRangeInstance) headerTitle(view DateEngineDate) string {

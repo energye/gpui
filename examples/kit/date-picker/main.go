@@ -250,6 +250,14 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out["dp.live14_len"] = dpLive14Len
 	if rp := kit.BuildDatePickerRange(kit.DefaultScopeCtx().WithTheme(tokens), func() kit.DatePickerRangeProps {
 		r := kit.DefaultDatePickerRangeProps()
+		r.ShowTime = true
+		return r
+	}()); rp != nil {
+		_, h := rp.PanelSize()
+		out["rp.time_panel_h"] = h
+	}
+	if rp := kit.BuildDatePickerRange(kit.DefaultScopeCtx().WithTheme(tokens), func() kit.DatePickerRangeProps {
+		r := kit.DefaultDatePickerRangeProps()
 		r.Presets = []kit.DatePickerPreset{{Label: "一周", Value: []kit.DateEngineDate{
 			kit.DateEngineDateOf(2026, 9, 14), kit.DateEngineDateOf(2026, 9, 20)}}}
 		return r

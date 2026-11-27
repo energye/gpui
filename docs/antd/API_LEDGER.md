@@ -1273,3 +1273,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/date_picker_props` / `date_picker_range_render` | +`ActiveBar/ActiveBarSet`、`DatePickerRangeActiveBar`、`ActiveBarSide()`；trigger 底 2px 主色条 | 官方 activeBar |
 | 测试 | `ui/kit/date_picker_render_test.go` | 活动端 -1/0/1 与开关 | — |
+
+## 2026-11-27 修订（DatePicker RangePicker 时间范围）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/date_picker_props` / `date_picker_range_render` | +`ShowTime/TimeFormat/DisabledTime`；双时间块（`paintTimePanels`）/`pickTime`/`commitRange`/`centerTime`；面板 576×560 | 官方 range showTime |
+| 测试 | `ui/kit/date_picker_render_test.go` | 尺寸/格式/选日期不关/两端时间/OK 提交 | — |

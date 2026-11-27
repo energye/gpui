@@ -522,3 +522,40 @@ func TestDatePickerRangeActiveBar(t *testing.T) {
 		t.Fatalf("end side = %d want 1", got)
 	}
 }
+
+func TestDatePickerRangeShowTime(t *testing.T) {
+	var s0, e0 DateEngineDate
+	p := DefaultDatePickerRangeProps()
+	p.TrackID = "t-range-time"
+	p.ShowTime = true
+	p.DefaultSet = true
+	p.DefaultValue = [2]DateEngineDate{
+		{Year: 2026, Month: 9, Day: 10, Hour: 8},
+		{Year: 2026, Month: 9, Day: 20, Hour: 18},
+	}
+	p.OnChangeRange = func(a, b DateEngineDate) { s0, e0 = a, b }
+	in := BuildDatePickerRange(DefaultScopeCtx(), p)
+	if w, h := in.PanelSize(); w != 576 || h != 560 {
+		t.Fatalf("range showTime size = %gx%g want 576x560", w, h)
+	}
+	if f := in.displayFormat(); f != "YYYY-MM-DD HH:mm:ss" {
+		t.Fatalf("format = %q", f)
+	}
+	in.open = true
+	in.pick(DateEngineDateOf(2026, 9, 25))
+	if !in.IsOpen() {
+		t.Fatal("showTime range must keep panel open after second date pick")
+	}
+	in.pickTime(0, 0, 9)
+	in.pickTime(1, 0, 19)
+	in.commitRange()
+	if !s0.SameDay(DateEngineDateOf(2026, 9, 10)) || s0.Hour != 9 {
+		t.Fatalf("start = %+v", s0)
+	}
+	if !e0.SameDay(DateEngineDateOf(2026, 9, 25)) || e0.Hour != 19 {
+		t.Fatalf("end = %+v", e0)
+	}
+	if in.IsOpen() {
+		t.Fatal("OK must close")
+	}
+}

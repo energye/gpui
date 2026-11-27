@@ -2595,3 +2595,21 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收**：四主题 `-spec-auto` failed=0、`--audit` failed=0（default 复跑）、`-fp` 4/4 Δ=0；api-audit red=0（53/59）；coverage PASS。
 - **未做**：hover 预览、时间范围、allowEmpty（不适用）、locale 属性/RTL。
 - **提交**：本提交（`[组件] DatePicker RangePicker activeBar`）。
+
+### 组件轮：DatePicker RangePicker 时间范围（showTime × 区间）（F3，2026-11-27）
+
+> **对标卡（模板 §3；取自 antd range picker showTime demo 与 panel token）**
+> - **几何**：双屏 576 + 时间块 2×(3×56) 居中于各屏、时间块起点 y=308、块高 8×28=224、OK 页脚 28 → 面板 576×560
+> - **交互规则**：选日期两次后在 showTime 下**不关闭**，时间列分别编辑起/止；OK 提交两端（缺一端用另一端补齐）并关闭；disabledTime 分端生效；默认格式 `YYYY-MM-DD HH:mm:ss`
+> - **demo 覆盖表**：range showTime → 本轮对齐；hover 预览 → 缺失；allowEmpty → 桌面不适用
+> - **缺口清单**：hover 预览、locale 属性/RTL
+
+- **实现**：Range props +`ShowTime/TimeFormat/DisabledTime`；共享 `timeColumnsModel` 双块绘制（`paintTimePanels`）、`pickTime(side,col,v)`、`commitRange`、`centerTime`；面板高 560；showTime 下第二次选日期保持面板。
+- **自测**：单测 `TestDatePickerRangeShowTime`（576×560、格式、选日期不关、两端时间、OK 提交关闭）。
+- **冗余复盘（file:line）**：时间列语义复用 `timeColumnsModel`（date_picker_range_render.go），绘制与 TimePicker/DatePicker showTime 同源；无引擎增量。
+- **根因与修复层**：缺口=区间无时间面；实现在组件渲染/路由层。
+- **方案取舍**：OK 才提交（与单日期 showTime 一致）；缺一端用另一端补齐；hover 预览不在本轮硬造（需新增指针移动通道）。
+- **完美形态四象限**：逻辑 单测 U；视觉 四主题 audit+fp U（本轮无新增静态视觉）；交互 时间范围语义 U（单测；真窗两步点击受 K9）；无动画。
+- **验收**：四主题 `--audit` failed=0、`-fp` 4/4 Δ=0；api-audit red=0（53/59）；coverage PASS。
+- **未做**：hover 预览、allowEmpty（不适用）、locale 属性/RTL。
+- **提交**：本提交（`[组件] DatePicker RangePicker 时间范围`）。

@@ -163,6 +163,9 @@ type DatePickerRangeProps struct {
 	OrderSet      bool
 	ActiveBar     bool // 活动端下划线（默认 true）
 	ActiveBarSet  bool
+	ShowTime      bool   // 区间+时间联合面板（官方 range showTime）
+	TimeFormat    string // 默认 HH:mm:ss
+	DisabledTime  func(now DateEngineDate) DateEngineDisabledTime
 	OnChangeRange func(start, end DateEngineDate)
 	OnOpenChange  func(bool)
 	OnClear       func()
