@@ -1376,3 +1376,9 @@
 | kit（内部） | `ui/kit/popup_host.go`/`window.go` | `popupAnchorWindow`/`popupHitInEntry`（未导出，PopupHost 与外点判定共用） | K9 公式收敛 + 单测 |
 | 测试 | `ui/kit/popup_coords_test.go`、`ui/embedder/input_router_test.go` | 滚动换算矩阵 / 滚轮消费不下发 sink | K9/K10 常驻单测 |
 | 断言机器 | `uitest/run.go` | 取帧均匀帧重取（≤3 次，Invalidate+等 1 帧） | K12 |
+
+## 2026-11-27 修订（K8 收尾）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 示例 | `examples/kit/cascader` | +ca#8（非受控搜索首屏卡）+ facts live8_query/open；K8-t1/t2 真窗用例；CA-m2 断言按 K9 翻转口径调整 | 键入通道真窗验证 |

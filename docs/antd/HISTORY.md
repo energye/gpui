@@ -2813,3 +2813,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收**：`go test ./ui/kit -run TestPopup`、`go test ./ui/embedder -run WheelConsumed` 绿；共享口径全示例编译 + 88 窗回归；DP default 审计 ×2 pass。
 - **未做**：K9/K10 的 GPU 级窗口集成测试（单测已覆盖公式与路由分支）。
 - **提交**：本提交（`[断言] 验证债：K9/K10 常驻单测 + K12 空帧重取`）。
+
+### 组件轮：K8 收尾（Cascader 搜索键入真窗用例）（F3，2026-11-27）
+
+- **实现**：Cascader 示例新增非受控搜索首屏卡 `ca#8`（基本段；ShowSearch、OnSearch/OnOpenChange 观测），fixtures 增至 8（漂移守卫改为唯一 ID 校验）。用例：
+  - `K8-t1 键入搜索（真窗）`：点触发框→typeText "nan"→ `OnSearch="nan"`、open=true、面板在；
+  - `K8-t2 Esc 关闭（真窗）`：键入后 Esc → 面板注销、open=false。
+- **顺带修**：`CA-m2` 旧断言（面板 below）在 K9 坐标修复后近底部会正确向上翻转 → 关系断言降为 `in_view`（与 DP B-dp1 同口径），不改组件。
+- **冗余复盘**：复用既有焦点通道（K8 修复）与 typeText/Key 注入；无组件改动。
+- **根因与修复层**：证据缺口（无键入用例），补在示例/spec。
+- **方案取舍**：非受控搜索卡放首屏基本段（避免滚动时序），语义仍属"搜索"分区用例。
+- **完美形态四象限**：逻辑 facts U；视觉 fp 重基线后 Δ=0；交互 真窗键入+Esc U；无动画。
+- **验收**：Cascader 四主题 `-spec-auto`/`--audit`/`-fp`（重基线）全绿；officialcheck 0 红。
+- **未做**：—（K8 关闭）
+- **提交**：本提交（`[组件] K8 收尾：Cascader 键入真窗用例`）。

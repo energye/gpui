@@ -11,10 +11,12 @@ import (
 
 func TestCascaderFixtures_DriftGuard(t *testing.T) {
 	fx := caFixtures()
+	seen := map[string]bool{}
 	for i, f := range fx {
-		if f.ID != "ca#"+itoa(i) {
-			t.Fatalf("fixture[%d].ID = %q", i, f.ID)
+		if len(f.ID) < 3 || f.ID[:3] != "ca#" || seen[f.ID] {
+			t.Fatalf("fixture[%d].ID = %q (must be unique ca#*)", i, f.ID)
 		}
+		seen[f.ID] = true
 		if len(f.Props.Options) == 0 {
 			t.Fatalf("fixture[%d].Options empty", i)
 		}

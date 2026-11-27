@@ -45,7 +45,11 @@ const (
 	caLazy     = "异步加载"
 )
 
-var caLive4Open bool
+var (
+	caLive4Open  bool
+	caLive8Query string
+	caLive8Open  bool
+)
 
 type caFixture struct {
 	ID    string
@@ -122,6 +126,15 @@ func caFixtures() []caFixture {
 	f6.SearchValueSet = true
 	f6.SearchValue = "zh"
 
+	// 搜索键入（非受控，放首屏基本段）：K8 收尾——焦点通道修复后的真窗键入用例。
+	f8 := def
+	f8.TrackID = "ca#8"
+	f8.Options = caOptions()
+	f8.ShowSearch = true
+	f8.Placeholder = "Please select"
+	f8.OnSearch = func(t string) { caLive8Query = t }
+	f8.OnOpenChange = func(o bool) { caLive8Open = o }
+
 	return []caFixture{
 		{ID: "ca#0", Demo: caBasic, Props: f0},
 		{ID: "ca#1", Demo: caDefault, Props: f1},
@@ -130,6 +143,7 @@ func caFixtures() []caFixture {
 		{ID: "ca#4", Demo: caBasic, Props: f4},
 		{ID: "ca#5", Demo: caMultiple, Props: f5},
 		{ID: "ca#6", Demo: caSearch, Props: f6},
+		{ID: "ca#8", Demo: caBasic, Props: f8},
 	}
 }
 
@@ -146,6 +160,8 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		out[id+"search_len"] = len(inst.SearchText())
 	}
 	out["ca#4.is_open"] = caLive4Open
+	out["ca.live8_query"] = caLive8Query
+	out["ca.live8_open"] = caLive8Open
 	out["ca.lazy_loading"] = caLazyLoading
 	out["ca.lazy_loaded"] = caLazyLoaded
 	if win != nil {
