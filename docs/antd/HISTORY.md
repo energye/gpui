@@ -2304,3 +2304,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：逻辑 结论可复现（峰值 216）U；视觉 不涉画面改动 U；交互 无 U；动态 无 U。
 - **验收证据**：隔离探针 4 档字号峰值=216；CORRECTNESS_GATES §4.1-5/§4.2 已写回结论。
 - **提交**：本提交（`[文档] 暗色正文核心色 #bb 结案：取色口径非双重合成`）。
+
+### 台账校正轮：spec 差异去掉「依赖 F4/浮层未实现」陈旧表述（2026-11-27）
+
+- **校正（逐个核对实现后改，不盲改）**：F4 PopupHost 出流宿主已落地并经真窗几何断言（below/above+in_view）。把与之自相矛盾的陈旧 differences 改为「已实现+剩余真实缺口」：
+  - date-picker DIFF-004 浮层定位：`面板固定触发框下方 / 依赖 F4 overlay` → `已实现 PopupHost 出流 + Bottom + flip/shift + 真窗 below/above+in_view；余 12 向自定义 placement/getPopupContainer 挂账`。
+  - color-picker DIFF-003 web专属/浮层：`面板固定 / 桌面无 DOM + F4` → `无 DOM 函数渲染；面板定位已实现 below/in_view`。
+  - time-picker DIFF-003 web专属/浮层：→ `无 DOM 函数渲染；面板定位已实现 below/in_view；12h 面板/自定义滚动挂账`。
+  - typography DIFF-009 ellipsis tooltip：`Tooltip 组件待 F 期` → `Tooltip 组件已落地；省略态未接 Tooltip（接线挂账）`（更正失实：Tooltip 已是 🟩 组件）。
+  - auto-complete/mentions/cascader/tree-select 已在本轮前更新为「已实现」，核对无残留。
+- **未改（确为未建，保持挂账）**：select DIFF-001（AbsoluteBox 叠层、未迁 PopupHost）、avatar/float-button/qr-code/rate/segmented/slider/popover/popconfirm/tooltip（各组件未接浮层的小件），image DIFF-003（预览 Modal 整面）、modal-host/notice-queue/tour-mask（渲染集成随 F4 组件）。
+- **冗余复盘**：纯文档校正，无代码/规格结构改动；未新增差异项或改断言。
+- **根因与修复层**：台账陈旧（组件升级 F4 后未回填 differences）→ 修在 spec 文档层，逐个对实现与真窗用例取证后改。
+- **方案取舍**：保留真实未做部分（12 向 placement/getPopupContainer/cellRender 等）作为差异，只改「面板固定/依赖 F4」这类与现状矛盾的定性，避免把未做面误标已做。
+- **完美形态四象限**：逻辑 4 份 spec JSON 校验通过 U；视觉 不改画面 U；交互 不改行为 U；动态 无 U。
+- **验收证据**：date/color/time-picker spec JSON 解析通过 + `spectools validate` 通过；每条改动均对应该组件真窗 below/in_view 断言或组件状态真源。
+- **提交**：本提交（`[台账] 校正 spec 差异：F4 浮层已落地，去陈旧表述`）。

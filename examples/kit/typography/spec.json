@@ -2149,7 +2149,7 @@
       "id": "DIFF-009",
       "item": "ellipsis tooltip",
       "official": "省略时 Tooltip 提示",
-      "kit": "无浮层(Tooltip 组件待 F 期)",
+      "kit": "省略态未接 Tooltip 提示（Tooltip 组件已落地，接线挂账）",
       "why": "依赖组件未建"
     },
     {

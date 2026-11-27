@@ -2264,8 +2264,8 @@
       "id": "DIFF-003",
       "item": "web 专属/浮层",
       "official": "panelRender/trigger/placement/destroyOnHidden",
-      "kit": "无 DOM/函数渲染；面板固定",
-      "why": "桌面无 DOM + F4"
+      "kit": "无 DOM/函数渲染（panelRender/trigger 不做）；面板定位已实现：PopupHost 出流 + below/in_view（真窗断言）",
+      "why": "桌面无 DOM；面板定位已随 F4 落地（2026-11-26）"
     },
     {
       "id": "DIFF-004",

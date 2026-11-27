@@ -4350,8 +4350,8 @@
       "id": "DIFF-004",
       "item": "浮层定位",
       "official": "12 向 placement",
-      "kit": "面板固定触发框下方",
-      "why": "依赖 F4 overlay"
+      "kit": "已实现：PopupHost 出流 + overlay.Resolve（Bottom + 竖直 flip/shift）；真窗 below/above+in_view 几何断言。余 12 向自定义 placement/getPopupContainer 未开放",
+      "why": "F4 数据录入弹层宿主落地（2026-11-26）；自定义 12 向/容器挂账"
     },
     {
       "id": "DIFF-005",
