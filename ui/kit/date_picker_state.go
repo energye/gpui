@@ -49,6 +49,16 @@ func (s *datePickerState) Build(ctx BuildContext) Widget {
 	if w := ctx.Window(); w != nil {
 		s.inst.popups = w.Popups()
 	}
+	// 初始即 open（受控 open）也要把出流面板登记到 PopupHost，
+	// 否则首帧面板不显示、需一次交互才出现。
+	s.inst.syncPopup()
+	if w := ctx.Window(); w != nil {
+		n := 0
+		if s.inst.IsOpen() {
+			n = 1
+		}
+		w.SetOverlayCount("date-picker", n)
+	}
 	w, h := s.inst.Size()
 	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
 }

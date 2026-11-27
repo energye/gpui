@@ -1162,3 +1162,15 @@
 | kit | `ui/kit/tree_select_state` | `Build` 调 `syncPopup`（初始 open/defaultOpen 即登记出流面板） | 与 Cascader 同修 |
 | 示例 | `examples/kit/tree-select` | 窗 4→7 卡（+搜索 ts#5 / 空态 ts#6 / 异步宿主 ts#7）；facts `rows`/`search_len`/`lazy_loading`/`lazy_loaded`；用例 +6（搜索/异步/空态 三区）；修既有漂移守卫 `namespacedFacts` 少传参编译失败 | 四主题双车道 + fp 重基线 |
 | 测试 | `ui/kit/tree_select_render_test.go` | 搜索保留祖先/title 过滤/自定义 Filter/loadData 回填清 loading/autoClearSearch/notFound 默认与自定义 | — |
+
+## 2026-11-27 修订（DatePicker date 面板：官方几何/翻月/周头/locale/点选/清除）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/date_picker_props` | `DatePickerProps` +`OnClear func()` | allowClear 清除回调（清除图标独立热区） |
+| kit | `ui/kit/date_picker_theme` | `DatePickerResolved` +`PanelHeight`/`PanelRadius`/`CellPadV`/`DatePanelPadH`/`BodyPadV`/`WeekdayHeight`/`RowHeight`；`PanelWidth` 252→288（`cellWidth*7+2*pickerDatePanelPaddingHorizontal`） | 官方 panel.ts 算式 verbatim |
+| kit | `ui/kit/date_picker_render` | 面板重写：header ‹› 翻月（`shiftMonth`）、周头（`WeekHeader`）、今天环、标准网格 `MonthDateEngineMatrix`、选中 pill 24×24、点选关闭；触发框 `CalendarOutlined`/`CloseCircleFilled` 真图标 + 清除热区；`ViewMonth`/`WeekStart`/`WeekHeader` 查询口 | date 面板能力收口（其余 picker 模式仍 diff） |
+| kit | `ui/kit/date_picker_state` | `Build` 调 `syncPopup` + `SetOverlayCount("date-picker")` | 初始 open 首帧即出面板 |
+| 示例 | `examples/kit/date-picker` | +dp#6 可交互面板（默认 2026-09-10/allowClear/三回调）；facts +panel_height/weekday_h/view/week_start/live6_*；用例 +2（清除/点选）| 四主题双车道 + fp 重基线 |
+| 测试 | `ui/kit/date_picker_render_test.go` | 面板度量(288×308/周头行高 36)/locale 周头/网格首日+今天/翻月/点选+清除 | — |
+| 文档 | spec.json | `picker` 降级 diff（仅 date 面板）；`onClear`→implemented；DIFF-002/004/005 文案校正 | api-audit red=0（38 implemented/74 diff） |

@@ -9,7 +9,8 @@
 //----------------------------------------
 
 // DatePicker 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// RangePicker(DIFF-001)/多面板 web 专属(DIFF-002)/时间(DIFF-003)/浮层定位(DIFF-004)/locale(DIFF-005) 挂账。
+// 已实现 date 面板（官方 header/周头/网格几何 + 翻月 + 点选 + 清除 + locale 文案）；
+// 挂账 RangePicker(DIFF-001)/其余面板与 web 专属(DIFF-002)/时间(DIFF-003)/动效等。
 //
 //	go run ./examples/kit/date-picker [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -44,8 +45,11 @@ const (
 )
 
 var (
-	dpWin   *kit.Window
-	dpLive0 bool
+	dpWin        *kit.Window
+	dpLive0      bool
+	dpLive6Open  bool
+	dpLive6Sel   kit.DateEngineDate
+	dpLive6Clear bool
 )
 
 type dpFixture struct {
@@ -82,6 +86,17 @@ func dpFixtures() []dpFixture {
 	f5.TrackID = "dp#5"
 	f5.Size = kit.InputSizeLarge
 
+	// 打开的面板（默认值 2026-09-10；今天由 G4 引擎固定 2026-09-21）：
+	// 真窗开合/点选/清除，验证面板 header/周头/网格与回调。
+	f6 := def
+	f6.TrackID = "dp#6"
+	f6.DefaultSet = true
+	f6.DefaultValue = kit.DateEngineDateOf(2026, 9, 10)
+	f6.AllowClear = true
+	f6.OnOpenChange = func(o bool) { dpLive6Open = o }
+	f6.OnChange = func(d kit.DateEngineDate) { dpLive6Sel = d }
+	f6.OnClear = func() { dpLive6Clear = true }
+
 	return []dpFixture{
 		{ID: "dp#0", Demo: dpBasic, Props: f0},
 		{ID: "dp#1", Demo: dpFormat, Props: f1},
@@ -89,6 +104,7 @@ func dpFixtures() []dpFixture {
 		{ID: "dp#3", Demo: dpDisDate, Props: f3},
 		{ID: "dp#4", Demo: dpSize, Props: f4},
 		{ID: "dp#5", Demo: dpSize, Props: f5},
+		{ID: "dp#6", Demo: dpBasic, Props: f6},
 	}
 }
 
@@ -103,6 +119,8 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		out[id+"text_height"] = r.TextHeight
 		out[id+"time_cell_height"] = r.TimeCellHeight
 		out[id+"height"] = r.Height
+		out[id+"panel_height"] = r.PanelHeight
+		out[id+"weekday_h"] = r.WeekdayHeight
 		out[id+"picker"] = string(kit.DatePickerPickerKind(f.Props))
 		out[id+"format"] = f.Props.Format
 		out[id+"size"] = string(f.Props.Size)
@@ -110,9 +128,16 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		out[id+"has_disabled_date"] = f.Props.DisabledDate != nil
 		if inst := kit.BuildDatePicker(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
+			y, m := inst.ViewMonth()
+			out[id+"view"] = fmt.Sprintf("%d-%02d", y, m)
+			out[id+"week_start"] = inst.WeekStart()
 		}
 	}
 	out["dp#0.is_open"] = dpLive0
+	out["dp#6.is_open"] = dpLive6Open
+	out["dp.live6_sel_day"] = dpLive6Sel.Day
+	out["dp.live6_sel_month"] = dpLive6Sel.Month
+	out["dp.live6_cleared"] = dpLive6Clear
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["dp.popup_count"] = float64(reg.Len())
@@ -152,9 +177,10 @@ func dpPageMeta() doc.Meta {
 		ID: "date-picker", Title: "DatePicker 日期选择器",
 		What: []string{
 			"日期选择器（对齐 antd DatePicker 6.5.1：date 单面板 + 日历网格 + 格式化 + disabled-date）",
-			"几何官方 prepareComponentToken verbatim：cellWidth=controlHeightSM×1.5=36、cellHeight=24、textHeight=40、timeCellHeight=28、panelWidth=252",
-			"实例模式：触发框 paint 面 + 日历面板 6×7 网格（G4 日期引擎生成）；点击选日期",
-			"未实现：RangePicker/多 picker 面板/时间选择/浮层定位(F4)/locale",
+			"几何官方 prepareComponentToken verbatim：cellWidth=36、cellHeight=24、textHeight=40、面板宽 288=252+2×18、面板高 308=header40+body 上下 8+周头 36+6×36",
+			"实例模式：触发框 paint 面 + 日历面板（G4 日期引擎矩阵/今天/周起）；header ‹ › 翻月、周头（locale 缩写）、点选关闭、allowClear 清除",
+			"locale：面板文案/月份缩写/周头/占位符走 DateEngineLocaleText（zh-CN/en_US）",
+			"未实现：RangePicker(DIFF-001)/month·year·quarter·week 面板与 web 专属(DIFF-002)/时间选择(DIFF-003)/动效",
 		},
 		Demos: []doc.Demo{
 			{Title: dpBasic, Note: "官方 basic：默认日期选择。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRow(dpBasic) }},

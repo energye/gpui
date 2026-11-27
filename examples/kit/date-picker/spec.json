@@ -274,7 +274,7 @@
       "table": "共同的 API",
       "parent": "共同的 api",
       "desc": "设置选择器类型",
-      "kit": "DatePickerProps.Picker/PickerSet"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "placeholder",
@@ -437,7 +437,7 @@
       "table": "共同的 API",
       "parent": "共同的 api",
       "desc": "点击清除按钮时的回调",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.OnClear"
     },
     {
       "name": "onOpenChange",
@@ -4334,10 +4334,10 @@
     },
     {
       "id": "DIFF-002",
-      "item": "month/year/week/quarter 面板 + web 专属",
-      "official": "多 picker 面板/panelRender/presets/cellRender/nextIcon 等",
-      "kit": "date 单面板已实现；其余面板+web 专属挂账",
-      "why": "多面板与函数渲染 P1"
+      "item": "month/year/quarter/week 面板 + 多面板/mode/presets/multiple/web 专属",
+      "official": "picker=month|year|quarter|week、mode/switchable、presets、multiple、panelRender/external-panel、needConfirm、cellRender/dateRender、order、components",
+      "kit": "仅 date 面板；picker/mode/presets/multiple 等未实现",
+      "why": "面板族独立小件（date 面板已收口）"
     },
     {
       "id": "DIFF-003",
@@ -4349,16 +4349,16 @@
     {
       "id": "DIFF-004",
       "item": "浮层定位",
-      "official": "12 向 placement",
-      "kit": "已实现：PopupHost 出流 + overlay.Resolve（Bottom + 竖直 flip/shift）；真窗 below/above+in_view 几何断言。余 12 向自定义 placement/getPopupContainer 未开放",
-      "why": "F4 数据录入弹层宿主落地（2026-11-26）；自定义 12 向/容器挂账"
+      "official": "12 向 placement/getPopupContainer",
+      "kit": "已实现：PopupHost 出流 + overlay.Resolve（Bottom + 竖直 flip/shift）；12 向自定义未开放",
+      "why": "自定义 placement/getPopupContainer 挂账"
     },
     {
       "id": "DIFF-005",
       "item": "locale/RTL",
-      "official": "多语言月份星期",
-      "kit": "默认 en 文本",
-      "why": "locale 层接线 P1"
+      "official": "locale 属性、RTL",
+      "kit": "面板文案/周头/占位符已按 scope locale（zh-CN/en_US）；locale 属性与 RTL 未开放",
+      "why": "RTL/显式 locale 属性挂账"
     }
   ],
   "benchmark": {
@@ -4373,14 +4373,13 @@
       "panelWidth": "cellWidth*7=252"
     },
     "interactionRules": "触发框点击展开；日历格点击选日期（disabled 忽略）；受控只回调",
-    "demoCoverage": "basic/format/disabled/disabled-date/size/status/variant 全实现；range/time/month/year 挂账",
-    "fixtures": "dp#0 基本 / dp#1 format / dp#2 disabled / dp#3 disabled-date / dp#4 size-small / dp#5 size-large",
+    "demoCoverage": "basic/format/disabled/disabled-date/size 全实现（date 面板含翻月/周头/点选/清除）",
+    "fixtures": "dp#0 基本 / dp#1 格式 / dp#2 禁用 / dp#3 禁用日期 / dp#4,#5 尺寸 / dp#6 可交互面板",
     "gaps": [
       "RangePicker(DIFF-001)",
-      "多面板/web 专属(DIFF-002)",
-      "时间(DIFF-003)",
-      "浮层定位(DIFF-004)",
-      "locale(DIFF-005)"
+      "panel 族/时间(DIFF-002/003)",
+      "locale prop/RTL(DIFF-005)",
+      "动效"
     ],
     "perf": {
       "mount_ms": 10.49,
@@ -4507,8 +4506,25 @@
               {
                 "kind": "fact",
                 "expr": "fact:dp#0.panel_width",
-                "expect": 252,
-                "note": "36*7"
+                "expect": 288,
+                "note": "36*7+2*18（官方 pickerDatePanelPaddingHorizontal）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#0.panel_height",
+                "expect": 308,
+                "note": "header40+body16+周头36+6*36"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#0.weekday_h",
+                "expect": 36
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#0.week_start",
+                "expect": 1,
+                "note": "zh-CN 周一起"
               }
             ]
           },
@@ -4544,21 +4560,97 @@
               {
                 "kind": "fact",
                 "expr": "fact:dp.popup.h",
-                "expect": 200,
-                "note": "textHeight40 + 6×cellHeight24 + 16"
+                "expect": 308,
+                "note": "textHeight40 + body 上下 8 + 周头 36 + 6×36"
               },
               {
                 "kind": "geometry",
                 "anchor": "dp-popup-dp#0",
                 "ref": "dp#0",
                 "relation": "below",
-                "h_min": 190,
-                "h_max": 210,
+                "h_min": 306,
+                "h_max": 310,
                 "in_view": true,
-                "note": "F4 日历面板真实屏幕矩形 below+宽252+高200+视口内"
+                "note": "F4 日历面板真实屏幕矩形 below+宽288+高308+视口内",
+                "w_min": 286,
+                "w_max": 290
               }
             ],
             "theme": "default"
+          },
+          {
+            "name": "DP-c1 allowClear 清除",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "dp#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "dp#6",
+                  "frac": [
+                    0.82,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live6_cleared",
+                "expect": true,
+                "note": "清除图标独立热区 → OnClear"
+              }
+            ]
+          },
+          {
+            "name": "DP-s1 点选日期关闭",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "dp#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "dp#6",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "dp-popup-dp#6",
+                  "frac": [
+                    0.5,
+                    0.565
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live6_sel_month",
+                "expect": 9
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live6_sel_day",
+                "expect": 17,
+                "note": "Sep 2026 网格 row2col3（周一起，今天=2026-09-21）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.popup_count",
+                "expect": 0,
+                "note": "单选后关闭并注销出流面板"
+              }
+            ]
           }
         ]
       },

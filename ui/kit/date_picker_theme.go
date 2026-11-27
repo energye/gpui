@@ -19,22 +19,29 @@ import (
 
 // DatePickerResolved carries geometry + colors for one DatePicker panel.
 type DatePickerResolved struct {
-	InputResolved // 触发框复用 Input 几何
-	CellWidth       float64 // controlHeightSM*1.5=36
-	CellHeight      float64 // controlHeightSM=24
-	TextHeight      float64 // controlHeightLG=40
-	TimeCellHeight  float64 // 28
-	TimeColumnWidth float64 // controlHeightLG*1.4=56
-	PresetsWidth    float64 // 120
-	PanelWidth      float64 // cellWidth*7=252
-	PanelBg         theme.Color // colorBgElevated
-	CellHoverBg     theme.Color // controlItemBgHover
-	CellSelectedBg  theme.Color // colorPrimary
+	InputResolved                 // 触发框复用 Input 几何
+	CellWidth         float64     // controlHeightSM*1.5=36
+	CellHeight        float64     // controlHeightSM=24
+	TextHeight        float64     // controlHeightLG=40（面板 header 高）
+	TimeCellHeight    float64     // 28
+	TimeColumnWidth   float64     // controlHeightLG*1.4=56
+	PresetsWidth      float64     // 120
+	PanelWidth        float64     // cellWidth*7 + 2*pickerDatePanelPaddingHorizontal = 288
+	PanelHeight       float64     // textHeight + 2*paddingXS + weekday + 6 行 = 308
+	PanelRadius       float64     // borderRadiusLG = 8
+	CellPadV          float64     // pickerCellPaddingVertical = paddingXXS + paddingXXS/2 = 6
+	DatePanelPadH     float64     // pickerDatePanelPaddingHorizontal = padding + paddingXXS/2 = 18
+	BodyPadV          float64     // paddingXS = 8
+	WeekdayHeight     float64     // cellHeight + 2*cellPadV = 36
+	RowHeight         float64     // cellHeight + 2*cellPadV = 36
+	PanelBg           theme.Color // colorBgElevated
+	CellHoverBg       theme.Color // controlItemBgHover
+	CellSelectedBg    theme.Color // colorPrimary
 	CellSelectedColor theme.Color // colorTextLightSolid
-	CellInViewColor theme.Color // colorText
-	CellOutViewColor theme.Color // colorTextDisabled
-	CellDisabledBg  theme.Color // colorBgContainerDisabled
-	TodayBorder     theme.Color // colorPrimary
+	CellInViewColor   theme.Color // colorText
+	CellOutViewColor  theme.Color // colorTextDisabled
+	CellDisabledBg    theme.Color // colorBgContainerDisabled
+	TodayBorder       theme.Color // colorPrimary
 }
 
 // ResolveDatePicker resolves geometry + colors from seed + props.
@@ -44,6 +51,12 @@ func ResolveDatePicker(seed theme.Tokens, props DatePickerProps) DatePickerResol
 		Status: props.Status, Disabled: props.Disabled,
 	})
 	cw := seed.ControlHeightSM * 1.5
+	cellPadV := seed.PaddingXXS + seed.PaddingXXS/2
+	padH := seed.Padding + seed.PaddingXXS/2
+	weekdayH := seed.ControlHeightSM + 2*cellPadV
+	rowH := seed.ControlHeightSM + 2*cellPadV
+	panelW := cw*7 + 2*padH
+	panelH := seed.ControlHeightLG + 2*seed.PaddingXS + weekdayH + 6*rowH
 	r := DatePickerResolved{
 		InputResolved:     base,
 		CellWidth:         cw,
@@ -52,7 +65,14 @@ func ResolveDatePicker(seed theme.Tokens, props DatePickerProps) DatePickerResol
 		TimeCellHeight:    28,
 		TimeColumnWidth:   seed.ControlHeightLG * 1.4,
 		PresetsWidth:      120,
-		PanelWidth:        cw * 7,
+		PanelWidth:        panelW,
+		PanelHeight:       panelH,
+		PanelRadius:       seed.RadiusLG,
+		CellPadV:          cellPadV,
+		DatePanelPadH:     padH,
+		BodyPadV:          seed.PaddingXS,
+		WeekdayHeight:     weekdayH,
+		RowHeight:         rowH,
 		PanelBg:           seed.ColorBgElevated,
 		CellHoverBg:       seed.ControlItemBgHover,
 		CellSelectedBg:    seed.ColorPrimary,
@@ -65,7 +85,6 @@ func ResolveDatePicker(seed theme.Tokens, props DatePickerProps) DatePickerResol
 	return r
 }
 
-// DatePickerPanelHeight returns the calendar panel height (header + 6 weeks).
-func DatePickerPanelHeight(r DatePickerResolved) float64 {
-	return r.TextHeight + r.CellHeight*6 + 16 // header + 6 rows + padding
-}
+// DatePickerPanelHeight returns the calendar panel height (official layout:
+// header + body padding + weekday row + 6 cell rows).
+func DatePickerPanelHeight(r DatePickerResolved) float64 { return r.PanelHeight }

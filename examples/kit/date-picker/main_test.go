@@ -11,8 +11,8 @@ import (
 
 func TestDatePickerFixtures_DriftGuard(t *testing.T) {
 	fx := dpFixtures()
-	if len(fx) != 6 {
-		t.Fatalf("fixtures = %d want 6", len(fx))
+	if len(fx) != 7 {
+		t.Fatalf("fixtures = %d want 7", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "dp#"+itoa(i) {
@@ -40,7 +40,7 @@ func TestDatePickerFixtures_DriftGuard(t *testing.T) {
 	if spec.Case.Structure.APIRows != 112 {
 		t.Fatalf("apiRows = %d want 112", spec.Case.Structure.APIRows)
 	}
-	facts := namespacedFacts(uitest.ThemeTokens("default"))
+	facts := namespacedFacts(uitest.ThemeTokens("default"), nil)
 	n := 0
 	for k := range facts {
 		if len(k) > 3 && k[:3] == "dp#" {

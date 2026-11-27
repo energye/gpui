@@ -16,10 +16,10 @@ package kit
 type DatePickerPicker string
 
 const (
-	DatePickerPickerDate  DatePickerPicker = "date"
-	DatePickerPickerMonth DatePickerPicker = "month"
-	DatePickerPickerYear  DatePickerPicker = "year"
-	DatePickerPickerWeek  DatePickerPicker = "week"
+	DatePickerPickerDate    DatePickerPicker = "date"
+	DatePickerPickerMonth   DatePickerPicker = "month"
+	DatePickerPickerYear    DatePickerPicker = "year"
+	DatePickerPickerWeek    DatePickerPicker = "week"
 	DatePickerPickerQuarter DatePickerPicker = "quarter"
 )
 
@@ -47,6 +47,7 @@ type DatePickerProps struct {
 	DisabledDate func(DateEngineDate) bool
 	OnChange     func(DateEngineDate)
 	OnOpenChange func(bool)
+	OnClear      func()
 	TrackID      string
 }
 

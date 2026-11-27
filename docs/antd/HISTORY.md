@@ -2355,3 +2355,24 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：tree-select 四主题 `-spec-auto` failed=0；`--audit` failed=0（default skipped=3、其余 skipped=14 为按 theme 过滤的既有口径）；`-fp` 四主题重基线后 check Δ=0；api-audit red=0（37 implemented/34 diff/absent 0）；coverage PASS（sections=9 cases=18 apiRows=71，demo_coverage 官方 15/spec 16 missing 0）；officialcheck default 4 行 0 红 0 unmatched；officialrect red=0（报告面 matched=0/unmatched=77，与 Cascader 同口径：官方 DOM 细分元素多、我方锚点为卡级 paint 面，不判红）；`go test ./ui/kit -run TestTreeSelect` 绿；`go test ./examples/kit/tree-select` 漂移守卫绿；全示例 `go build ./examples/...` 绿。改动仅落在 TreeSelect 专属文件（未触共享件/引擎），按口径只跑组件门禁。
 - **未做（如实标注）**：虚拟滚动/treeLoadedKeys/onPopupScroll/maxCount/maxTagPlaceholder/maxTagTextLength（DIFF-001）；classNames/styles/portal/getPopupContainer（DIFF-002）；fieldNames/tagRender/treeTitleRender/switcherIcon/treeIcon/treeLine/treeExpandAction/labelInValue/onSelect/onTreeExpand/treeNodeLabelProp（DIFF-003）；展开过渡动效（DIFF-004）。
 - **提交**：本提交（`[组件] TreeSelect 收口：搜索/异步加载/locale + 多选 tag（🟨→🟩）`）。
+
+### 组件轮：DatePicker date 面板收口切片（官方面板几何/翻月/周头/locale/点选/清除）（F3，2026-11-27）
+
+- **实现**（`ui/kit/date_picker_*`）：
+  - **面板几何按官方 `date-picker/style/panel.ts`**：`pickerPanelWidth = cellWidth*7 + 2*pickerDatePanelPaddingHorizontal`（36×7+2×18=288）；高度=header(textHeight=40)+body 上下 paddingXS(8)+周头(cellHeight+2*pickerCellPaddingVertical=36)+6 行(每行 36)=308；新增 token `CellPadV=6`/`DatePanelPadH=18`/`BodyPadV=8`/`WeekdayHeight`/`RowHeight`/`PanelRadius=borderRadiusLG`。
+  - **header ‹ › 真翻月**：左/右 32px 热区 → `shiftMonth(±1)`（`AddMonths(viewStart)`），标题按 locale（en `Nov 2026` / zh `2026年 11月`）。
+  - **周头行**：`DateEngineLocaleText.WeekHeader(weekStart)`（zh-CN 周一起、en 周日起），风格 14、colorText。
+  - **今天环**：引擎固定今天 2026-09-21（`DateEngineToday`，非真实时钟 → 指纹稳定）；未选中今天画 1px primary 环（token `TodayBorder` 原未消费）。
+  - **网格**改用标准实现 `MonthDateEngineMatrix(gen, y, m, weekStart)`（去掉组件内重复的格子日期数学）；选中 pill 按官方 inner 24×24（原为整格 36 宽）；in-view/out-view/禁用色分流。
+  - **点选**：命中区 = body 起点 + 周头 + 行/列（36×36）；点选后关闭并注销出流面板。
+  - **清除**：allowClear 图标独立热区（原清除图标只画不可点=假交互件）→ `clear()` + 新增 `OnClear`；触发框 calendar/clear 由占位方块改真图标（`CalendarOutlined`/`CloseCircleFilled`）。
+  - **locale 接线**：占位符默认取 `loc.Placeholder`（Select date），面板/月份缩写/周头全部走 scope locale。
+  - 修：`state.Build` 初始 open 调 `syncPopup` + `SetOverlayCount("date-picker")`；漂移守卫 `namespacedFacts` 少传参编译失败。
+- **spec/示例**：新增 dp#6（默认 2026-09-10、allowClear、OnChange/OnOpenChange/OnClear 观测）进「基本」卡；facts +`panel_height`/`weekday_h`/`view`/`week_start`/`live6_sel_*`/`live6_cleared`；用例 +2（DP-c1 清除、DP-s1 点选关闭）+ DP-b1/B-dp1 期望改为官方 288×308；api：`picker` 诚实降级为 diff（仅 date 面板）、`onClear` 记 implemented，DIFF-002/004/005 文案校正。
+- **冗余复盘**：网格/今天/周起不再组件内自算，改用 G4 标准 helper（`MonthDateEngineMatrix`/`DateEngineToday`/`ResolveDateEngineWeekStart`）；locale 复用 `ResolveDateEngineLocale`/`WeekHeader`；图标复用 kit 既有 `PaintIconGlyph`（官方路径）。无重复副本、无新造算法。
+- **根因与修复层**：面板此前**从未被门禁覆盖**（示例无打开卡）+ header 无翻月/无周头/今天 token 未消费/清除不可点/占位方块，全部根因在组件层绘制与命中；修复均落在 `ui/kit/date_picker_*`，示例只摆位与观测。
+- **方案取舍**：①面板几何取 antd 源码 token 算式（而非沿用旧「252×200」占位值）；②「今天」用引擎固定日保证指纹稳定（与 G4 一致，不引真实时钟）；③`picker` 仅 date 面板落地，其余模式诚实标 diff 而非假实现；④locale 先接 scope（ConfigProvider locale 属性与 RTL 留 DIFF-005）。
+- **完美形态四象限**：逻辑 新增 `date_picker_render_test.go` 5 例（面板度量/周头 locale/网格首日+今天/翻月/点选+清除）全绿 U；视觉 四主题 `--audit` failed=0 + `-fp` 重基线后 Δ=0 U；交互 开合/翻月/点选关闭/清除 U；locale 面板文案 U。面板展开态进入真窗用例（此前零覆盖）。
+- **验收证据**：四主题 `-spec-auto`/`--audit` failed=0；`-fp` 重基线后 Δ=0；api-audit red=0（38 implemented/74 diff）；coverage PASS（sections=7 cases=15 apiRows=112）；officialcheck 触发框高 32 对上 0 unmatched；`go test ./ui/kit -run TestDatePicker` 绿；`go test ./examples/kit/date-picker` 漂移守卫绿。改动仅 DatePicker 专属文件。
+- **未做（如实标注）**：RangePicker（DIFF-001）；month/year/quarter/week 面板与 mode/presets/multiple/panelRender 等（DIFF-002，`picker` 已降级 diff）；showTime 时间列（DIFF-003）；locale 属性/RTL（DIFF-005）；动效。
+- **提交**：本提交（`[组件] DatePicker date 面板收口：官方几何/翻月/周头/locale/点选/清除`）。
