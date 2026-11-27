@@ -14,28 +14,39 @@ package kit
 // 触发框复用 Input 几何；下拉复用 Tree 展平/缩进/展开/勾选语义。
 
 import (
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/textinput"
 	"github.com/energye/gpui/ui/theme"
 )
 
 // TreeSelectInstance owns one mounted TreeSelect render tree.
 type TreeSelectInstance struct {
-	props   TreeSelectProps
-	ctx     ScopeCtx
-	r       TreeSelectResolved
-	live    []string
+	props    TreeSelectProps
+	ctx      ScopeCtx
+	r        TreeSelectResolved
+	live     []string
 	expanded []string
 	checked  []string
-	open    bool
-	region  *behavior.InteractiveRegion
-	trigger *rendering.RenderBox
-	list    *rendering.RenderBox
-	canvas  *rendering.AbsoluteBox
-	outer   rendering.RenderObject
-	rows    []tsRow
+	open     bool
+	search   string
+	input    *textinput.Box
+	// inputSyncing guards editor.SetTextSimple reflection so mirroring the
+	// controlled search text during refresh does not re-enter onSearchText.
+	inputSyncing bool
+	// loadingKey is the node value whose children are being fetched (official
+	// loadData). Cleared once the host appends children and updateProps runs.
+	loadingKey string
+	region     *behavior.InteractiveRegion
+	trigger    *rendering.RenderBox
+	list       *rendering.RenderBox
+	listH      float64
+	canvas     *rendering.AbsoluteBox
+	outer      rendering.RenderObject
+	rows       []tsRow
 	// onChanged rebuilds the owning widget state after runtime interaction
 	// (open/expand/select/clear) so the declarative host re-renders the new
 	// row tree and popup size.
@@ -71,6 +82,9 @@ func BuildTreeSelect(ctx ScopeCtx, p TreeSelectProps) *TreeSelectInstance {
 		in.expanded = append([]string(nil), p.TreeDefaultExpandedKeys...)
 	}
 	in.checked = append([]string(nil), in.live...)
+	if p.SearchValueSet {
+		in.search = p.SearchValue
+	}
 	if p.OpenSet {
 		in.open = p.Open
 	} else {
@@ -82,6 +96,12 @@ func BuildTreeSelect(ctx ScopeCtx, p TreeSelectProps) *TreeSelectInstance {
 
 // Value reports the live value.
 func (in *TreeSelectInstance) Value() []string { return append([]string(nil), in.live...) }
+
+// SearchText reports the live search text.
+func (in *TreeSelectInstance) SearchText() string { return in.search }
+
+// RowCount reports the visible popup row count (filtered when searching).
+func (in *TreeSelectInstance) RowCount() int { return len(in.rows) }
 
 // IsOpen reports the popup state.
 func (in *TreeSelectInstance) IsOpen() bool { return in.open }
@@ -99,22 +119,13 @@ func (in *TreeSelectInstance) width() float64 {
 // refresh rebuilds rows + render tree.
 func (in *TreeSelectInstance) refresh() {
 	in.r = ResolveTreeSelect(in.ctx.Theme, in.props)
-	in.rows = nil
-	rh := in.r.Tree.TitleHeight
-	gap := in.r.Tree.RowGap
-	rowFull := rh + gap
-	var walk func(nodes []TreeSelectNode, level int)
-	walk = func(nodes []TreeSelectNode, level int) {
-		for _, n := range nodes {
-			hasKid := len(n.Children) > 0
-			y := float64(len(in.rows)) * rowFull
-			in.rows = append(in.rows, tsRow{node: n, y: y, h: rh, level: level, hasKid: hasKid})
-			if hasKid && treeContainsStr(in.expanded, n.Value) {
-				walk(n.Children, level+1)
-			}
+	// loadData：子级已回填则退出 loading（宿主更新 TreeData 后经 updateProps 触发）。
+	if in.loadingKey != "" {
+		if n := in.findNode(in.loadingKey); n != nil && len(n.Children) > 0 {
+			in.loadingKey = ""
 		}
 	}
-	walk(in.props.TreeData, 0)
+	in.buildRows()
 
 	w := in.width()
 	h := in.r.Height
@@ -128,20 +139,59 @@ func (in *TreeSelectInstance) refresh() {
 	in.trigger = prim.NewCustomPaint(w, h, in.paintTrigger, true, nil)
 	in.trigger.SetDebugName("tree-select-trigger-" + in.props.TrackID)
 
-	var listH float64
+	// showSearch：触发框内可编辑输入框（复用 Cascader/Select 范式；chrome 由触发框自绘）。
+	inputX := in.inputOriginX(w)
+	if TreeSelectShowSearch(in.props) {
+		iw := w - inputX - in.inputReserve()
+		if iw < 0 {
+			iw = 0
+		}
+		ih := h - in.r.PadBlock*2
+		if in.input == nil {
+			ed := textinput.New()
+			in.input = textinput.NewInputBox(ed, iw, ih, in.r.FontSize)
+			in.input.SetOwnChrome(false)
+			in.input.SetFace(in.ctx.Face)
+			in.input.SetTextColor(in.r.TextColor.R, in.r.TextColor.G, in.r.TextColor.B, in.r.TextColor.A)
+			in.input.SetDisabled(in.props.Disabled)
+			boxSync := ed.OnChange
+			ed.OnChange = func() {
+				if boxSync != nil {
+					boxSync()
+				}
+				if in.inputSyncing {
+					return
+				}
+				in.onSearchText(ed.Text())
+			}
+			in.input.SetKeyHook(in.onSearchKey)
+		} else {
+			in.input.FixedWidth, in.input.FixedHeight = iw, ih
+		}
+		in.setInputText(in.search)
+	}
+
 	in.list = nil
+	in.listH = 0
 	if in.open {
-		listH = float64(len(in.rows)) * rowFull
-		if listH > in.r.ListHeight {
-			listH = in.r.ListHeight
+		rowFull := in.r.Tree.TitleHeight + in.r.Tree.RowGap
+		if len(in.rows) == 0 {
+			// 空态：官方空面板一行高（titleHeight + 上下 rowGap）。
+			in.listH = in.r.Tree.TitleHeight + in.r.Tree.RowGap*2
+		} else {
+			in.listH = float64(len(in.rows)) * rowFull
+			if in.listH > in.r.ListHeight {
+				in.listH = in.r.ListHeight
+			}
 		}
-		if listH > 0 {
-			in.list = prim.NewCustomPaint(w, listH, in.paintList, true, nil)
-			in.list.SetDebugName("tree-select-list-" + in.props.TrackID)
-		}
+		in.list = prim.NewCustomPaint(w, in.listH, in.paintList, true, nil)
+		in.list.SetDebugName("tree-select-list-" + in.props.TrackID)
 	}
 	in.canvas = rendering.NewAbsoluteBox(w, h)
 	in.canvas.Place(in.trigger, 0, 0)
+	if in.input != nil && TreeSelectShowSearch(in.props) {
+		in.canvas.Place(in.input, inputX, in.r.PadBlock)
+	}
 	// 树下拉由窗口 PopupHost 出流渲染（不再放进本组件 canvas）。
 
 	outer := rendering.RenderObject(in.canvas)
@@ -157,15 +207,120 @@ func (in *TreeSelectInstance) refresh() {
 	in.outer = outer
 }
 
-// onTapAt routes trigger toggle / clear (tree row clicks come via PopupHost).
+// buildRows flattens the tree into visible rows. With a live search text the
+// rows are the subtree of filtered matches (ancestors kept, official
+// filterTreeNode); otherwise they follow the expanded-key set.
+func (in *TreeSelectInstance) buildRows() {
+	in.rows = nil
+	rh := in.r.Tree.TitleHeight
+	gap := in.r.Tree.RowGap
+	rowFull := rh + gap
+	if in.search != "" {
+		var subMatch func(n TreeSelectNode) bool
+		subMatch = func(n TreeSelectNode) bool {
+			if in.matchNode(n) {
+				return true
+			}
+			for _, c := range n.Children {
+				if subMatch(c) {
+					return true
+				}
+			}
+			return false
+		}
+		var walk func(nodes []TreeSelectNode, level int)
+		walk = func(nodes []TreeSelectNode, level int) {
+			for _, n := range nodes {
+				if !subMatch(n) {
+					continue
+				}
+				y := float64(len(in.rows)) * rowFull
+				in.rows = append(in.rows, tsRow{node: n, y: y, h: rh, level: level, hasKid: in.rowHasKid(n)})
+				walk(n.Children, level+1)
+			}
+		}
+		walk(in.props.TreeData, 0)
+		return
+	}
+	var walk func(nodes []TreeSelectNode, level int)
+	walk = func(nodes []TreeSelectNode, level int) {
+		for _, n := range nodes {
+			y := float64(len(in.rows)) * rowFull
+			in.rows = append(in.rows, tsRow{node: n, y: y, h: rh, level: level, hasKid: in.rowHasKid(n)})
+			if len(n.Children) > 0 && treeContainsStr(in.expanded, n.Value) {
+				walk(n.Children, level+1)
+			}
+		}
+	}
+	walk(in.props.TreeData, 0)
+}
+
+// rowHasKid reports whether a row shows a switcher (loaded children or an
+// expandable loadData node).
+func (in *TreeSelectInstance) rowHasKid(n TreeSelectNode) bool {
+	if n.IsLeaf {
+		return false
+	}
+	return len(n.Children) > 0 || in.props.LoadData != nil
+}
+
+// matchNode applies the live search text to one node (official
+// filterTreeNode / treeNodeFilterProp, default prop = value).
+func (in *TreeSelectInstance) matchNode(n TreeSelectNode) bool {
+	if in.search == "" {
+		return false
+	}
+	if in.props.Filter != nil {
+		return in.props.Filter(in.search, n)
+	}
+	prop := n.Value
+	if in.props.TreeNodeFilterProp == "title" {
+		prop = n.Title
+	}
+	return containsFold(prop, in.search)
+}
+
+// findNode locates a node by value.
+func (in *TreeSelectInstance) findNode(value string) *TreeSelectNode {
+	var find func(nodes []TreeSelectNode) *TreeSelectNode
+	find = func(nodes []TreeSelectNode) *TreeSelectNode {
+		for i := range nodes {
+			if nodes[i].Value == value {
+				return &nodes[i]
+			}
+			if len(nodes[i].Children) > 0 {
+				if r := find(nodes[i].Children); r != nil {
+					return r
+				}
+			}
+		}
+		return nil
+	}
+	return find(in.props.TreeData)
+}
+
+// onTapAt routes trigger toggle / clear / search focus (tree row clicks come via PopupHost).
 func (in *TreeSelectInstance) onTapAt(x, y float64) {
 	h := in.r.Height
 	if y >= h {
 		return
 	}
 	w := in.width()
-	if TreeSelectAllowClear(in.props) && len(in.live) > 0 && x >= w-in.r.ClearIconSize-in.r.PadInline {
+	arrowX := w - in.r.PadInline - in.ctx.Theme.FontSizeIcon
+	clearX := arrowX - in.r.ClearIconSize - in.r.AffixPadding
+	// 清除图标独立命中区（与箭头分开，箭头仍可开合）。
+	if TreeSelectAllowClear(in.props) && len(in.live) > 0 && !in.props.Disabled &&
+		x >= clearX && x < clearX+in.r.ClearIconSize {
 		in.clear()
+		return
+	}
+	if TreeSelectShowSearch(in.props) && x < arrowX-in.r.AffixPadding {
+		if in.input != nil && in.input.FocusNode() != nil {
+			in.input.FocusNode().RequestFocus()
+		}
+		if !in.open {
+			in.openPopup()
+		}
 		return
 	}
 	in.toggle()
@@ -184,15 +339,19 @@ func (in *TreeSelectInstance) onPanelTapAt(x, y float64) {
 		return
 	}
 	indent := float64(row.level) * in.r.Tree.IndentSize
-	// switcher 展开。
+	// switcher：展开/折叠，或未加载节点的异步加载。
 	if x >= indent && x < indent+in.r.Tree.SwitcherSize && row.hasKid {
-		if treeContainsStr(in.expanded, row.node.Value) {
-			in.expanded = treeRemoveStr(in.expanded, row.node.Value)
+		if len(row.node.Children) > 0 {
+			if treeContainsStr(in.expanded, row.node.Value) {
+				in.expanded = treeRemoveStr(in.expanded, row.node.Value)
+			} else {
+				in.expanded = append(in.expanded, row.node.Value)
+			}
+			in.refresh()
+			in.notifyChanged()
 		} else {
-			in.expanded = append(in.expanded, row.node.Value)
+			in.beginLoad(row.node)
 		}
-		in.refresh()
-		in.notifyChanged()
 		return
 	}
 	// checkable 勾选。
@@ -207,6 +366,20 @@ func (in *TreeSelectInstance) onPanelTapAt(x, y float64) {
 	if tsNodeSelectable(row.node) {
 		in.selectNode(row.node)
 	}
+}
+
+// beginLoad requests lazy children for one node and shows a loading spinner.
+func (in *TreeSelectInstance) beginLoad(n TreeSelectNode) {
+	if in.loadingKey != "" || in.props.LoadData == nil {
+		return
+	}
+	in.loadingKey = n.Value
+	if !treeContainsStr(in.expanded, n.Value) {
+		in.expanded = append(in.expanded, n.Value)
+	}
+	in.refresh()
+	in.notifyChanged()
+	in.props.LoadData(n)
 }
 
 func (in *TreeSelectInstance) toggleCheck(key string) {
@@ -226,6 +399,7 @@ func (in *TreeSelectInstance) toggleCheck(key string) {
 	if in.props.OnChange != nil {
 		in.props.OnChange(append([]string(nil), in.checked...))
 	}
+	in.maybeClearSearch()
 	in.refresh()
 	in.notifyChanged()
 }
@@ -243,6 +417,7 @@ func (in *TreeSelectInstance) selectNode(n TreeSelectNode) {
 		if in.props.OnChange != nil {
 			in.props.OnChange(append([]string(nil), in.live...))
 		}
+		in.maybeClearSearch()
 		in.refresh()
 		in.notifyChanged()
 		return
@@ -253,12 +428,43 @@ func (in *TreeSelectInstance) selectNode(n TreeSelectNode) {
 	if in.props.OnChange != nil {
 		in.props.OnChange([]string{n.Value})
 	}
-	in.open = false
+	in.closePopup()
+	in.refresh()
+	in.notifyChanged()
+}
+
+// maybeClearSearch applies autoClearSearchValue after a selection.
+func (in *TreeSelectInstance) maybeClearSearch() {
+	if in.search != "" && TreeSelectAutoClearSearch(in.props) {
+		in.search = ""
+		in.setInputText("")
+	}
+}
+
+// openPopup opens the dropdown (from trigger click / typing).
+func (in *TreeSelectInstance) openPopup() {
+	if in.props.OpenSet {
+		if in.props.OnOpenChange != nil {
+			in.props.OnOpenChange(true)
+		}
+		return
+	}
+	in.open = true
 	if in.props.OnOpenChange != nil {
-		in.props.OnOpenChange(false)
+		in.props.OnOpenChange(true)
 	}
 	in.refresh()
 	in.notifyChanged()
+}
+
+// closePopup closes the dropdown and clears the search text.
+func (in *TreeSelectInstance) closePopup() {
+	in.open = false
+	in.search = ""
+	in.setInputText("")
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
+	}
 }
 
 func (in *TreeSelectInstance) toggle() {
@@ -269,6 +475,10 @@ func (in *TreeSelectInstance) toggle() {
 		return
 	}
 	in.open = !in.open
+	if !in.open {
+		in.search = ""
+		in.setInputText("")
+	}
 	if in.props.OnOpenChange != nil {
 		in.props.OnOpenChange(in.open)
 	}
@@ -284,8 +494,60 @@ func (in *TreeSelectInstance) clear() {
 	if in.props.OnChange != nil {
 		in.props.OnChange(nil)
 	}
+	if in.props.OnClear != nil {
+		in.props.OnClear()
+	}
 	in.refresh()
 	in.notifyChanged()
+}
+
+// onSearchText applies live search filtering and opens the dropdown.
+func (in *TreeSelectInstance) onSearchText(text string) {
+	in.search = text
+	if in.props.OnSearch != nil {
+		in.props.OnSearch(text)
+	}
+	if !in.open {
+		in.open = true
+		if in.props.OnOpenChange != nil {
+			in.props.OnOpenChange(true)
+		}
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+// onSearchKey handles Esc/Enter while typing in the search box.
+func (in *TreeSelectInstance) onSearchKey(ev input.KeyEvent) bool {
+	switch ev.Key {
+	case input.KeyEscape:
+		in.closePopup()
+		in.refresh()
+		in.notifyChanged()
+		return true
+	case input.KeyEnter:
+		for _, row := range in.rows {
+			if !row.node.Disabled && tsNodeSelectable(row.node) {
+				in.selectNode(row.node)
+				break
+			}
+		}
+		return true
+	}
+	return false
+}
+
+// setInputText mirrors text into the search editor without re-entering
+// onSearchText (used by close/toggle/controlled refresh).
+func (in *TreeSelectInstance) setInputText(t string) {
+	if in.input == nil {
+		return
+	}
+	if ed := in.input.Editor(); ed != nil && ed.Text() != t {
+		in.inputSyncing = true
+		ed.SetTextSimple(t)
+		in.inputSyncing = false
+	}
 }
 
 // labelFor returns the title for a value.
@@ -378,29 +640,121 @@ func (in *TreeSelectInstance) paintTrigger(pc *rendering.PaintContext, size rend
 		bw := in.ctx.Theme.LineWidth
 		rendering.StrokeRectBorder(pc, 0, 0, w, h, r.Radius, bw, border.R, border.G, border.B, border.A)
 	}
-	arrowX := w - r.PadInline - r.ShowArrowPad
-	contentX := r.PadInline
+	arrowX := w - r.PadInline - in.ctx.Theme.FontSizeIcon
+	contentX := in.contentX()
 	if in.props.Prefix != "" {
-		in.paintGlyph(pc, r.PadInline, h/2, r.ClearIconSize, r.PlaceholderColor)
-		contentX += r.ClearIconSize + r.AffixPadding
+		PaintAffix(pc, in.ctx.Theme, in.ctx.Face, in.props.Prefix, r.PadInline, h/2, r.FontSize, r.FontSize, r.PlaceholderColor, r.TextColor, true)
 	}
-	if len(in.live) > 0 {
-		labels := in.displayValues()
-		txt := ""
-		for i, l := range labels {
-			if i > 0 {
-				txt += ", "
-			}
-			txt += l
+	if TreeSelectIsMultiple(in.props) {
+		// 多选：横向 tag 链（maxTagCount 截断 + "+N"），搜索输入框接在末 tag 之后。
+		in.paintTags(pc, h, in.tagsMaxX(w))
+		if len(in.live) == 0 && in.search == "" && in.props.Placeholder != "" {
+			in.paintText(pc, in.props.Placeholder, contentX, h/2, r.FontSize, r.PlaceholderColor)
 		}
-		in.paintText(pc, txt, contentX, h/2, r.FontSize, r.TextColor)
-	} else if in.props.Placeholder != "" {
-		in.paintText(pc, in.props.Placeholder, contentX, h/2, r.FontSize, r.PlaceholderColor)
+	} else if in.search == "" {
+		// 单选搜索时输入框显示查询词，触发框不再画选中文案。
+		if len(in.live) > 0 {
+			labels := in.displayValues()
+			txt := ""
+			for i, l := range labels {
+				if i > 0 {
+					txt += ", "
+				}
+				txt += l
+			}
+			in.paintText(pc, txt, contentX, h/2, r.FontSize, r.TextColor)
+		} else if in.props.Placeholder != "" {
+			in.paintText(pc, in.props.Placeholder, contentX, h/2, r.FontSize, r.PlaceholderColor)
+		}
 	}
 	if TreeSelectAllowClear(in.props) && len(in.live) > 0 && !in.props.Disabled {
-		in.paintGlyph(pc, arrowX-r.ClearIconSize-r.AffixPadding, h/2, r.ClearIconSize, r.PlaceholderColor)
+		in.paintIcon(pc, "CloseCircleFilled", arrowX-r.ClearIconSize-r.AffixPadding, h/2, r.ClearIconSize-2, r.PlaceholderColor)
 	}
-	in.paintGlyph(pc, arrowX, h/2, r.ClearIconSize, r.PlaceholderColor)
+	in.paintIcon(pc, "DownOutlined", arrowX, h/2, in.ctx.Theme.FontSizeIcon, r.PlaceholderColor)
+}
+
+// contentX is the left content origin (after inline padding + optional prefix).
+func (in *TreeSelectInstance) contentX() float64 {
+	x := in.r.PadInline
+	if in.props.Prefix != "" {
+		x += AffixWidth(in.ctx.Theme, in.ctx.Face, in.props.Prefix, in.r.FontSize) + in.r.AffixPadding
+	}
+	return x
+}
+
+// tagsMaxX is the right edge available to the multiple-mode tag chain.
+func (in *TreeSelectInstance) tagsMaxX(w float64) float64 {
+	x := w - in.r.PadInline - in.ctx.Theme.FontSizeIcon - in.r.AffixPadding
+	if TreeSelectAllowClear(in.props) && len(in.live) > 0 && !in.props.Disabled {
+		x -= in.r.ClearIconSize + in.r.AffixPadding
+	}
+	return x
+}
+
+type tsTagBox struct {
+	label string
+	x, w  float64
+}
+
+// tagBoxes lays out the visible tags (maxTagCount) up to maxX.
+func (in *TreeSelectInstance) tagBoxes(maxX float64) []tsTagBox {
+	labels := in.displayValues()
+	if in.props.MaxTagCount > 0 && len(labels) > in.props.MaxTagCount {
+		labels = labels[:in.props.MaxTagCount]
+	}
+	cx := in.contentX()
+	var out []tsTagBox
+	for _, l := range labels {
+		tw := float64(len([]rune(l)))*in.r.FontSize*0.6 + in.r.AffixPadding*2
+		if cx+tw > maxX {
+			break
+		}
+		out = append(out, tsTagBox{label: l, x: cx, w: tw})
+		cx += tw + in.r.AffixPadding
+	}
+	return out
+}
+
+// paintTags draws the multiple-mode tag chips + overflow counter.
+func (in *TreeSelectInstance) paintTags(pc *rendering.PaintContext, h, maxX float64) {
+	boxes := in.tagBoxes(maxX)
+	th := in.r.MultipleItemHeight
+	ty := (h - th) / 2
+	for _, b := range boxes {
+		bg := in.r.MultipleItemBg
+		rendering.FillRoundRect(pc, b.x, ty, b.w, th, in.r.RadiusSM, bg.R, bg.G, bg.B, bg.A)
+		in.paintText(pc, b.label, b.x+in.r.AffixPadding, h/2, in.r.FontSize, in.r.TextColor)
+	}
+	if total := len(in.displayValues()); total > len(boxes) {
+		cx := in.contentX()
+		if len(boxes) > 0 {
+			last := boxes[len(boxes)-1]
+			cx = last.x + last.w + in.r.AffixPadding
+		}
+		in.paintText(pc, "+"+itoaInt(total-len(boxes)), cx, h/2, in.r.FontSize, in.r.PlaceholderColor)
+	}
+}
+
+// inputOriginX is the search input's left origin (after tags in multiple mode).
+func (in *TreeSelectInstance) inputOriginX(w float64) float64 {
+	if !TreeSelectIsMultiple(in.props) {
+		return in.contentX()
+	}
+	boxes := in.tagBoxes(in.tagsMaxX(w))
+	if len(boxes) == 0 {
+		return in.contentX()
+	}
+	last := boxes[len(boxes)-1]
+	return last.x + last.w + in.r.AffixPadding
+}
+
+// inputReserve is the right-hand space kept for clear + arrow affixes.
+func (in *TreeSelectInstance) inputReserve() float64 {
+	reserve := in.ctx.Theme.FontSizeIcon + in.r.PadInline
+	if TreeSelectAllowClear(in.props) && len(in.live) > 0 && !in.props.Disabled {
+		reserve += in.r.ClearIconSize + in.r.AffixPadding
+	}
+	return reserve
 }
 
 // paintList draws the tree dropdown.
@@ -410,6 +764,13 @@ func (in *TreeSelectInstance) paintList(pc *rendering.PaintContext, size renderi
 	}
 	r := in.r.Tree
 	rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, in.ctx.Theme.Radius, in.r.SelectorBg.R, in.r.SelectorBg.G, in.r.SelectorBg.B, in.r.SelectorBg.A)
+	if len(in.rows) == 0 {
+		// 空态（官方 notFoundContent / locale 默认 "No data"）。
+		if txt := TreeSelectNotFound(in.props); txt != "" {
+			in.paintText(pc, txt, r.NodePadInline+4, size.Height/2, in.ctx.Theme.FontSize, in.r.PlaceholderColor)
+		}
+		return
+	}
 	for _, row := range in.rows {
 		if row.y >= size.Height {
 			break
@@ -423,10 +784,13 @@ func (in *TreeSelectInstance) paintList(pc *rendering.PaintContext, size renderi
 		if row.node.Disabled {
 			col = r.TextDisabled
 		}
-		// switcher。
+		// switcher：加载中转圈 / 展开折叠箭头。
 		swX := indent + r.SwitcherSize/2
 		swY := row.y + row.h/2
-		if row.hasKid {
+		switch {
+		case in.loadingKey == row.node.Value:
+			in.paintSpinner(pc, swX, swY)
+		case row.hasKid:
 			in.paintSwitcher(pc, swX, swY, treeContainsStr(in.expanded, row.node.Value), col)
 		}
 		// checkbox。
@@ -439,6 +803,12 @@ func (in *TreeSelectInstance) paintList(pc *rendering.PaintContext, size renderi
 		}
 		in.paintText(pc, row.node.Title, x+r.NodePadInline, row.y+row.h/2, in.ctx.Theme.FontSize, col)
 	}
+}
+
+// paintSpinner draws a static loading arc (official loadData spinner).
+func (in *TreeSelectInstance) paintSpinner(pc *rendering.PaintContext, cx, cy float64) {
+	col := in.r.PlaceholderColor
+	rendering.StrokeArc(pc, cx, cy, 5, 0.35, 5.4, 1.5, col.R, col.G, col.B, col.A)
 }
 
 func (in *TreeSelectInstance) paintSwitcher(pc *rendering.PaintContext, cx, cy float64, open bool, col theme.Color) {
@@ -485,11 +855,16 @@ func (in *TreeSelectInstance) paintText(pc *rendering.PaintContext, text string,
 	}
 	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, x, cy - th/2)
+	pc.PaintChildAt(lbl, x, cy-th/2)
 }
 
-func (in *TreeSelectInstance) paintGlyph(pc *rendering.PaintContext, x, cy, edge float64, col theme.Color) {
-	rendering.FillRect(pc, x, cy-edge/2, edge, edge, col.R, col.G, col.B, col.A*0.7)
+// paintIcon draws a named icon glyph centered vertically at cy, left at x.
+func (in *TreeSelectInstance) paintIcon(pc *rendering.PaintContext, name string, x, cy, edge float64, col theme.Color) {
+	spec := prim.IconPaintSpec{Name: name, Theme: iconPaintTheme(name), Main: col}
+	pc.Save()
+	pc.Translate(x, cy-edge/2)
+	prim.PaintIconGlyph(pc, rendering.Size{Width: edge, Height: edge}, edge, spec)
+	pc.RestoreCanvas()
 }
 
 func (in *TreeSelectInstance) repaint() {
@@ -514,12 +889,8 @@ func (in *TreeSelectInstance) syncPopup() {
 		return
 	}
 	if in.open && in.list != nil {
-		lh := float64(len(in.rows)) * (in.r.Tree.TitleHeight + in.r.Tree.RowGap)
-		if lh > in.r.ListHeight {
-			lh = in.r.ListHeight
-		}
 		in.popups.Set(in.popupID, PopupEntry{
-			Anchor: in.triggerAbs, Width: in.width(), Height: lh,
+			Anchor: in.triggerAbs, Width: in.width(), Height: in.listH,
 			Placement: overlay.Bottom, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})
@@ -569,6 +940,9 @@ func (in *TreeSelectInstance) updateProps(p TreeSelectProps) {
 	if p.TreeExpandedKeysSet {
 		in.expanded = append([]string(nil), p.TreeExpandedKeys...)
 	}
+	if p.SearchValueSet {
+		in.search = p.SearchValue
+	}
 	if p.OpenSet {
 		in.open = p.Open
 	}
@@ -586,9 +960,9 @@ func tsNodeSelectable(n TreeSelectNode) bool {
 
 // tsNodeKey / tsNodeKids / tsNodeCheckDisabled are TreeSelectNode accessors
 // feeding the shared generic tree algorithms (tree_algo.go).
-func tsNodeKey(n TreeSelectNode) string          { return n.Value }
+func tsNodeKey(n TreeSelectNode) string            { return n.Value }
 func tsNodeKids(n TreeSelectNode) []TreeSelectNode { return n.Children }
-func tsNodeCheckDisabled(n TreeSelectNode) bool  { return n.DisableCheckbox }
+func tsNodeCheckDisabled(n TreeSelectNode) bool    { return n.DisableCheckbox }
 
 func tsAllKeys(nodes []TreeSelectNode) []string {
 	return treeAllExpandableKeys(nodes, tsNodeKey, tsNodeKids)

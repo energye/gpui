@@ -1150,3 +1150,15 @@
 | --- | --- | --- | --- |
 | 引擎 | `ui/rendering/text.go` | `RenderText.measureSize`：`MaxWidth` 配 `MaxLines/Ellipsis` 时不再强制撑满 cap；仅 `len(lines)>1 || IsOverflowed()` 填满，否则收缩到内容宽 | CSS/Flutter `max-width`（至多）语义；修 Form 短标签把尾随冒号挤入控件列（composition dark 2 findings→0） |
 | 测试 | `ui/rendering/text_maxwidth_test.go` | `TestMeasureSize_MaxWidthShrinkToFit`（短文本+Ellipsis 收缩 / 超长截断填满 / 换行填满） | — |
+
+## 2026-11-27 修订（TreeSelect 收口：搜索/异步加载/locale + 多选 tag）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tree_select_props` | `TreeSelectNode` +`IsLeaf`；`TreeSelectProps` +`ShowSearchSet`/`SearchValue`·`SearchValueSet`/`TreeNodeFilterProp`/`Filter func(input string, node TreeSelectNode) bool`/`OnSearch`/`LoadData func(node TreeSelectNode)`/`NotFoundContent`·`NotFoundContentSet`/`MaxTagCount`/`AutoClearSearchValue`·`AutoClearSearchValueSet`/`OnClear`；helper `TreeSelectShowSearch`（多选/勾选默认 true）、`TreeSelectAutoClearSearch`（默认 true）、`TreeSelectNotFound`（默认 "No data"） | 官方 showSearch/searchValue/filterTreeNode/treeNodeFilterProp/loadData/notFoundContent/onClear/maxTagCount/autoClearSearchValue/isLeaf 落地 |
+| kit | `ui/kit/tree_select_theme` | `TreeSelectResolved` +`MultipleItemBg`（colorFillSecondary）/`MultipleItemHeight`（=min(controlHeight-2·paddingXXS, controlHeight-2·lineWidth)）；-`ShowArrowPad`（箭头改官方 `right≈paddingInline+fontSizeIcon` 口径） | 多选 tag 几何复用 Select/Input 同源 token |
+| kit | `ui/kit/tree_select_render` | 搜索：`buildRows`/`matchNode`（默认按 value；`Filter`/`TreeNodeFilterProp` 覆盖；命中保留祖先）、触发框内持久 `textinput.Box`（`SetOwnChrome(false)`+KeyHook，`inputSyncing` 守卫）、Esc 关/Enter 选首项；异步：`beginLoad`/`loadingKey` + 静态 spinner，宿主回填后 `updateProps` 自动清 loading 并展开；空态：空面板画 `NotFoundContent`；多选：tag 链 + "+N"；`paintIcon` 真图标（DownOutlined/CloseCircleFilled，前缀走 `PaintAffix` 真正消费） | 能力全部落在组件层；无新造第二套算法 |
+| kit | `ui/kit/tree_select_render` | `SearchText`/`RowCount` 查询口 | 审计 facts 取数 |
+| kit | `ui/kit/tree_select_state` | `Build` 调 `syncPopup`（初始 open/defaultOpen 即登记出流面板） | 与 Cascader 同修 |
+| 示例 | `examples/kit/tree-select` | 窗 4→7 卡（+搜索 ts#5 / 空态 ts#6 / 异步宿主 ts#7）；facts `rows`/`search_len`/`lazy_loading`/`lazy_loaded`；用例 +6（搜索/异步/空态 三区）；修既有漂移守卫 `namespacedFacts` 少传参编译失败 | 四主题双车道 + fp 重基线 |
+| 测试 | `ui/kit/tree_select_render_test.go` | 搜索保留祖先/title 过滤/自定义 Filter/loadData 回填清 loading/autoClearSearch/notFound 默认与自定义 | — |

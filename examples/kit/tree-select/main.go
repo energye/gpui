@@ -9,7 +9,9 @@
 //----------------------------------------
 
 // TreeSelect 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// 异步 loadData(DIFF-001)/搜索(DIFF-001)/classNames(DIFF-002)/自定义渲染(DIFF-003)/动效(DIFF-004) 挂账。
+// 已实现 搜索 showSearch / 异步加载 loadData / 空态 notFoundContent；
+// 挂账 虚拟滚动/受控 treeLoadedKeys/onPopupScroll(DIFF-001)、classNames(DIFF-002)、
+// 自定义渲染(DIFF-003)、动效(DIFF-004)。
 //
 //	go run ./examples/kit/tree-select [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -36,10 +38,13 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	tsBasic   = "基本"
-	tsCheck   = "可勾选"
+	tsBasic    = "基本"
+	tsCheck    = "可勾选"
 	tsMultiple = "多选"
-	tsExpand  = "默认展开"
+	tsExpand   = "默认展开"
+	tsSearch   = "搜索"
+	tsEmpty    = "空态"
+	tsLazy     = "异步加载"
 )
 
 var tsLive4Open bool
@@ -99,12 +104,36 @@ func tsFixtures() []tsFixture {
 	f4.Placeholder = "Please select"
 	f4.OnOpenChange = func(o bool) { tsLive4Open = o }
 
+	// 搜索：showSearch + 受控查询词 "leaf"，命中叶子保留祖先链（官方 basic）。
+	f5 := def
+	f5.TrackID = "ts#5"
+	f5.TreeData = tsTreeData()
+	f5.ShowSearchSet = true
+	f5.ShowSearch = true
+	f5.SearchValueSet = true
+	f5.SearchValue = "leaf"
+	f5.Placeholder = "Please select"
+
+	// 空态：无命中 → 下拉显示 notFoundContent（官方 locale，可自定义）。
+	f6 := def
+	f6.TrackID = "ts#6"
+	f6.TreeData = tsTreeData()
+	f6.ShowSearchSet = true
+	f6.ShowSearch = true
+	f6.SearchValueSet = true
+	f6.SearchValue = "zzz"
+	f6.NotFoundContentSet = true
+	f6.NotFoundContent = "无匹配数据"
+	f6.Placeholder = "Please select"
+
 	return []tsFixture{
 		{ID: "ts#0", Demo: tsBasic, Props: f0},
 		{ID: "ts#1", Demo: tsCheck, Props: f1},
 		{ID: "ts#2", Demo: tsMultiple, Props: f2},
 		{ID: "ts#3", Demo: tsExpand, Props: f3},
 		{ID: "ts#4", Demo: tsBasic, Props: f4},
+		{ID: "ts#5", Demo: tsSearch, Props: f5},
+		{ID: "ts#6", Demo: tsEmpty, Props: f6},
 	}
 }
 
@@ -119,8 +148,12 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		out[id+"is_open"] = inst.IsOpen()
 		out[id+"value_len"] = len(inst.Value())
 		out[id+"expanded"] = len(inst.ExpandedKeys())
+		out[id+"rows"] = float64(inst.RowCount())
+		out[id+"search_len"] = len(inst.SearchText())
 	}
 	out["ts#4.is_open"] = tsLive4Open
+	out["ts.lazy_loading"] = tsLazyLoading
+	out["ts.lazy_loaded"] = tsLazyLoaded
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["ts.popup_count"] = float64(reg.Len())
@@ -163,13 +196,17 @@ func tsPageMeta() doc.Meta {
 			"树选择（对齐 antd TreeSelect 6.5.1：触发框 + 树下拉 + 单选/多选/勾选）",
 			"几何复用 Tree initComponentToken（titleHeight=controlHeightSM=24、indentSize=24、nodeSelectedBg=controlItemBgActive）+ Input 触发框几何",
 			"实例模式：树展平/缩进/展开 + 勾选父子联动（treeCheckStrictly 关）+ 单选/多选取值",
-			"未实现：异步 loadData/搜索(DIFF-001)/classNames(DIFF-002)/自定义渲染(DIFF-003)/动效(DIFF-004)",
+			"搜索（showSearch：触发框内可编辑输入 + 命中叶子保留祖先链）/ 异步加载（loadData：spinner + 子级回填）/ 空态（notFoundContent）",
+			"未实现：虚拟滚动/受控 treeLoadedKeys/onPopupScroll(classNames 等平台项见 spec 差异表)",
 		},
 		Demos: []doc.Demo{
 			{Title: tsBasic, Note: "官方 basic：单选树下拉。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsBasic) }},
 			{Title: tsCheck, Note: "官方 checkable：勾选父子联动。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsCheck) }},
-			{Title: tsMultiple, Note: "官方 multiple：多选。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsMultiple) }},
+			{Title: tsMultiple, Note: "官方 multiple：多选（tag 链）。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsMultiple) }},
 			{Title: tsExpand, Note: "官方 treeDefaultExpandAll：全展开。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsExpand) }},
+			{Title: tsSearch, Note: "官方 basic/showSearch：输入过滤，命中叶子保留祖先链。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsSearch) }},
+			{Title: tsEmpty, Note: "官方 notFoundContent：无命中时显示空态。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsEmpty) }},
+			{Title: tsLazy, Note: "官方 async：loadData 异步加载子级，加载中显示 spinner。", Build: func(ctx kit.BuildContext) kit.Widget { return tsLazyDemo{} }},
 		},
 		API: treeSelectAPITable(),
 	}
@@ -187,6 +224,88 @@ func tsRow(demo string) kit.Widget {
 		return kit.SizedBox(0, 0, nil)
 	}
 	return kit.ColumnSpacing(12, items...)
+}
+
+// ---- 异步加载（官方 loadData）：宿主帧计时 600ms 模拟请求，期间组件显示 spinner。 ----
+
+var (
+	tsLazyLoading bool
+	tsLazyLoaded  bool
+)
+
+type tsLazyDemo struct{}
+
+func (tsLazyDemo) CreateState() kit.State { return &tsLazyState{} }
+
+type tsLazyState struct {
+	kit.StateBase
+	win     *kit.Window
+	tk      *tsLazyTicker
+	data    []kit.TreeSelectNode
+	target  string
+	pending bool
+	elapsed float64
+}
+
+type tsLazyTicker struct{ s *tsLazyState }
+
+func (t *tsLazyTicker) Tick(dt float64) bool {
+	s := t.s
+	if !s.pending {
+		return false
+	}
+	s.elapsed += dt
+	if s.elapsed < 0.6 {
+		return true
+	}
+	s.pending = false
+	tsLazyLoading = false
+	for i := range s.data {
+		if s.data[i].Value == s.target {
+			s.data[i].Children = []kit.TreeSelectNode{
+				{Value: s.target + "-1", Title: "Tree Node", IsLeaf: true},
+				{Value: s.target + "-2", Title: "Expand to load"},
+			}
+		}
+	}
+	tsLazyLoaded = true
+	if s.win != nil {
+		s.win.RemoveTicker(t)
+	}
+	s.SetState(func() {})
+	return false
+}
+
+func (s *tsLazyState) Build(ctx kit.BuildContext) kit.Widget {
+	if s.win == nil {
+		s.win = ctx.Window()
+	}
+	if s.tk == nil {
+		s.tk = &tsLazyTicker{s: s}
+	}
+	if s.data == nil {
+		// 官方 async 初始树：两个未加载节点 + 一个真叶子。
+		s.data = []kit.TreeSelectNode{
+			{Value: "1", Title: "Expand to load"},
+			{Value: "2", Title: "Expand to load"},
+			{Value: "3", Title: "Tree Node", IsLeaf: true},
+		}
+	}
+	p := kit.DefaultTreeSelectProps()
+	p.TrackID = "ts#7"
+	p.TreeData = s.data
+	p.Placeholder = "Please select"
+	p.LoadData = func(node kit.TreeSelectNode) {
+		s.target = node.Value
+		s.pending = true
+		s.elapsed = 0
+		tsLazyLoading = true
+		if s.win != nil && s.tk != nil {
+			s.win.AddTicker(s.tk)
+		}
+		s.SetState(func() {})
+	}
+	return kit.TrackedRect("ts#7", kit.TreeSelect(p))
 }
 
 func main() {
@@ -223,7 +342,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit tree-select — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit tree-select — 7 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, tsPage{})
 	if err != nil {
@@ -276,7 +395,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F3-tree-select", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F3-tree-select", "ok": true, "demos": 7, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

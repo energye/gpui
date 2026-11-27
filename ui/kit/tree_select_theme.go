@@ -22,10 +22,11 @@ import (
 // TreeSelectResolved carries geometry + colors for one TreeSelect.
 type TreeSelectResolved struct {
 	InputResolved
-	Tree            TreeResolved // 树行几何复用
-	ListHeight      float64      // 256
-	SelectorBg      theme.Color
-	ShowArrowPad    float64      // ceil(fontSize*1.25)
+	Tree               TreeResolved // 树行几何复用
+	ListHeight         float64      // 256
+	SelectorBg         theme.Color
+	MultipleItemBg     theme.Color // colorFillSecondary（多选 tag 底）
+	MultipleItemHeight float64     // min(controlHeight-2*paddingXXS, controlHeight-2*lineWidth)
 }
 
 // ResolveTreeSelect resolves geometry + colors from seed + props.
@@ -38,11 +39,13 @@ func ResolveTreeSelect(seed theme.Tokens, props TreeSelectProps) TreeSelectResol
 	if lh <= 0 {
 		lh = 256
 	}
+	multiH := minF(seed.ControlHeight-seed.PaddingXXS*2, seed.ControlHeight-seed.LineWidth*2)
 	return TreeSelectResolved{
-		InputResolved: base,
-		Tree:          ResolveTree(seed),
-		ListHeight:    lh,
-		SelectorBg:    seed.ColorBgElevated,
-		ShowArrowPad:  ceilF(seed.FontSize * 1.25),
+		InputResolved:      base,
+		Tree:               ResolveTree(seed),
+		ListHeight:         lh,
+		SelectorBg:         seed.ColorBgElevated,
+		MultipleItemBg:     seed.ColorFillSecondary,
+		MultipleItemHeight: multiH,
 	}
 }

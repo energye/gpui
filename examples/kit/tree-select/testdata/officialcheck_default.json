@@ -6,6 +6,27 @@
       "cls_contains": "ant-tree-select",
       "dim": "h",
       "expect": 32
+    },
+    {
+      "name": "可勾选 触发框高",
+      "card": "可勾选",
+      "cls_contains": "ant-tree-select",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "可勾选 多选 tag 高",
+      "card": "可勾选",
+      "cls_contains": "ant-select-selection-item",
+      "dim": "h",
+      "expect": 24
+    },
+    {
+      "name": "基本 后缀图标边",
+      "card": "基本",
+      "cls_contains": "ant-select-suffix",
+      "dim": "h",
+      "expect": 12
     }
   ]
 }
