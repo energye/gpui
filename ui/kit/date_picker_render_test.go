@@ -586,3 +586,25 @@ func TestDatePickerLocaleOverride(t *testing.T) {
 		t.Fatalf("zh header = %q", got)
 	}
 }
+
+func TestDatePickerRangeHoverPreview(t *testing.T) {
+	p := DefaultDatePickerRangeProps()
+	p.TrackID = "t-hover"
+	in := BuildDatePickerRange(DefaultScopeCtx(), p)
+	in.open = true
+	in.pick(DateEngineDateOf(2026, 9, 10)) // 起点，进入选终点阶段
+	if pv := in.PreviewRange(); pv[0] != nil {
+		t.Fatalf("no preview before hover: %+v", pv)
+	}
+	// 面板左屏 Sep：grid row2 col2 → Sep16。
+	in.onPanelHover(18+2*36+18, in.r.TextHeight+in.r.BodyPadV+in.r.WeekdayHeight+2*36+18)
+	pv := in.PreviewRange()
+	if pv[0] == nil || pv[1] == nil || !pv[1].SameDay(DateEngineDateOf(2026, 9, 16)) {
+		t.Fatalf("preview = %+v", pv)
+	}
+	// 完成选择后预览清空。
+	in.pick(DateEngineDateOf(2026, 9, 18))
+	if pv := in.PreviewRange(); pv[0] != nil {
+		t.Fatalf("preview must clear after commit: %+v", pv)
+	}
+}

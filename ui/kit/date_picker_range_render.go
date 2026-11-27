@@ -100,6 +100,7 @@ type DatePickerRangeInstance struct {
 	viewR      DateEngineDate // 右屏年月
 	tm         timeColumnsModel
 	tScroll    [2][4]float64
+	hover      *DateEngineDate // 区间预览终点（hover 通道）
 	region     *behavior.InteractiveRegion
 	trigger    *rendering.RenderBox
 	panel      *rendering.RenderBox
@@ -152,6 +153,59 @@ func (in *DatePickerRangeInstance) Value() [2]*DateEngineDate { return in.value 
 
 // IsOpen reports panel state.
 func (in *DatePickerRangeInstance) IsOpen() bool { return in.open }
+
+// PreviewRange reports the preview band ([start, hover] while picking end).
+func (in *DatePickerRangeInstance) PreviewRange() [2]*DateEngineDate {
+	if in.hover == nil || in.pickStart || in.value[0] == nil || in.value[1] != nil {
+		return [2]*DateEngineDate{}
+	}
+	return [2]*DateEngineDate{in.value[0], in.hover}
+}
+
+// onPanelHover tracks the hovered date for the range preview.
+func (in *DatePickerRangeInstance) onPanelHover(x, y float64) {
+	if !in.open || in.pickStart || in.value[0] == nil || in.value[1] != nil {
+		in.hover = nil
+		return
+	}
+	side := 0
+	if x >= in.r.PanelWidth {
+		side = 1
+		x -= in.r.PanelWidth
+	}
+	if y < in.r.TextHeight {
+		return
+	}
+	gy := y - (in.r.TextHeight + in.r.BodyPadV + in.r.WeekdayHeight)
+	if gy < 0 {
+		return
+	}
+	row := int(gy / in.r.RowHeight)
+	col := int((x - in.r.DatePanelPadH) / in.r.CellWidth)
+	if row < 0 || row > 5 || col < 0 || col > 6 {
+		return
+	}
+	view := in.viewL
+	if side == 1 {
+		view = in.viewR
+	}
+	d := MonthDateEngineMatrix(in.gen(), view.Year, view.Month, in.weekStart)[row][col]
+	if in.hover != nil && in.gen().Compare(*in.hover, d) == 0 {
+		return
+	}
+	dd := d
+	in.hover = &dd
+	in.repaint()
+}
+
+func (in *DatePickerRangeInstance) repaint() {
+	if in.trigger != nil {
+		in.trigger.MarkNeedsPaint()
+	}
+	if in.panel != nil {
+		in.panel.MarkNeedsPaint()
+	}
+}
 
 // ActiveBarSide reports the active trigger side (0=start, 1=end, -1=closed).
 func (in *DatePickerRangeInstance) ActiveBarSide() int {
@@ -394,6 +448,7 @@ func (in *DatePickerRangeInstance) shift(side, delta int) {
 
 // pick implements the two-click range selection (auto-swap).
 func (in *DatePickerRangeInstance) pick(d DateEngineDate) {
+	in.hover = nil
 	if in.value[0] == nil || in.pickStart {
 		v := d
 		in.value[0], in.value[1] = &v, nil
@@ -579,10 +634,11 @@ func (in *DatePickerRangeInstance) syncPopup() {
 
 func (in *DatePickerRangeInstance) popupContent() Widget {
 	return GestureBox(renderObjectWidget{ro: in.panel},
-		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt})
+		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt, OnHoverPoint: in.onPanelHover})
 }
 
 func (in *DatePickerRangeInstance) dismiss() {
+	in.hover = nil
 	if !in.open {
 		return
 	}
@@ -663,6 +719,9 @@ func (in *DatePickerRangeInstance) paintPanel(pc *rendering.PaintContext, size r
 	band := [2]*DateEngineDate{}
 	if in.value[0] != nil && in.value[1] != nil {
 		band = in.value
+	}
+	if pv := in.PreviewRange(); pv[0] != nil {
+		band = pv
 	}
 	selL, selR := in.value[0], in.value[1]
 	paintPanelHeaderAt(pc, in.ctx, r, 0, r.PanelWidth, in.headerTitle(in.viewL))

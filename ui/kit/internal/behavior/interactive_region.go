@@ -75,6 +75,10 @@ type InteractiveRegion struct {
 	// Down point（跨区域拖拽：行/列拖拽需要走出自身 bounds 仍持续上报）.
 	OnDragDelta func(dx, dy float64)
 
+	// OnHoverPoint fires on Move with the region-LOCAL point while hovered
+	// (range 预览/后续 Tooltip/Popover 共用).
+	OnHoverPoint func(x, y float64)
+
 	// OnPointerForward forwards raw pointer samples to the wrapped content's
 	// own handler (textinput.Box focus/caret). Region 语义接管 tap 后，
 	// 内层编辑内核不在路由 handler 链上，点击聚焦必须显式转发。
@@ -239,6 +243,9 @@ func (r *InteractiveRegion) OnPointer(ev input.PointerEvent) {
 			r.OnDragDelta(ev.X-r.downX, ev.Y-r.downY)
 		}
 		r.ctl.SetHover(r.hitLocal(ev))
+		if r.ctl.States().Has(scope.StateHover) && r.ctl.cfg.OnHoverPoint != nil {
+			r.ctl.cfg.OnHoverPoint(r.hitX, r.hitY)
+		}
 		// press-drag：按下期间每次 move 带区域局部点（router move 沿当前
 		// hit path 分发——按住拖出后 origin 仍收 move，Slider 吸附语义；
 		// 点位用 descent 的 region-local 点，与 OnTapAt 同一空间）。

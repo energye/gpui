@@ -43,19 +43,21 @@ func (w interactiveWidget) renderWithChild(ctx BuildContext, child rendering.Ren
 
 // GestureProps configures one GestureBox（tap / tap-at / drag / state 观察）.
 type GestureProps struct {
-	Label      string
-	Disabled   bool
-	Loading    bool
-	OnTap      func()
-	OnTapAt    func(x, y float64)
-	OnDragMove func(x, y float64)
-	OnDragDelta  func(dx, dy float64)
-	OnDragEnd    func()
+	Label       string
+	Disabled    bool
+	Loading     bool
+	OnTap       func()
+	OnTapAt     func(x, y float64)
+	OnDragMove  func(x, y float64)
+	OnDragDelta func(dx, dy float64)
+	OnDragEnd   func()
 	// OnWheel consumes wheel over the region (virtual list scroll); true=consumed.
 	OnWheel func(input.PointerEvent) bool
+	// OnHoverPoint reports region-local pointer moves while hovered.
+	OnHoverPoint func(x, y float64)
 	// DragCapture 让拖拽手柄抢先于滚动 pan 赢得手势竞技场.
 	DragCapture bool
-	OnState    func(WidgetState)
+	OnState     func(WidgetState)
 }
 
 // GestureBox wraps a child with a full gesture region（表头排序点击/筛选图标/
@@ -73,11 +75,12 @@ func (w gestureBoxWidget) childWidget() Widget { return w.child }
 
 func (w gestureBoxWidget) renderWithChild(ctx BuildContext, child rendering.RenderObject) rendering.RenderObject {
 	r := behavior.NewInteractiveRegion(behavior.InteractiveConfig{
-		Disabled:    w.g.Disabled || ctx.Disabled(),
-		Loading:     w.g.Loading,
-		DragCapture: w.g.DragCapture,
-		Label:       w.g.Label,
-		OnWheel:     w.g.OnWheel,
+		Disabled:     w.g.Disabled || ctx.Disabled(),
+		Loading:      w.g.Loading,
+		DragCapture:  w.g.DragCapture,
+		Label:        w.g.Label,
+		OnWheel:      w.g.OnWheel,
+		OnHoverPoint: w.g.OnHoverPoint,
 	}, child)
 	r.SetDebugName("gesture-" + w.g.Label)
 	r.OnTap = w.g.OnTap

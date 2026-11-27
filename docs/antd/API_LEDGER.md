@@ -1287,3 +1287,12 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/date_picker_props` / `date_picker_render` | +`Locale`（组件级覆盖 scope）、`localeName()`、`HeaderText()` | 官方 locale 语义（ConfigProvider 级在桌面等价） |
 | 示例 | `examples/kit/date-picker` | facts `dp.locale_en_header/week_start/zh_header`（不加卡） | 零指纹变化 |
+
+## 2026-11-27 修订（hover 指针移动通道 + 区间预览）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 行为 | `ui/kit/internal/behavior` | `InteractiveConfig.OnHoverPoint func(x,y)`（Move 且 hovered 时回调区域局部点） | 共享 hover 通道（Tooltip/Popover 可复用） |
+| kit | `ui/kit/interactive_widget.go` | `GestureProps.OnHoverPoint` 接线 | 组合控件可用 |
+| kit | `ui/kit/date_picker_range_render` | `hover` 预览：`onPanelHover/PreviewRange/repaint`；band=[start,hover] | 官方 range hover 预览 |
+| 测试 | `ui/kit/date_picker_render_test.go` | `TestDatePickerRangeHoverPreview` | — |

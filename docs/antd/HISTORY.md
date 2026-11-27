@@ -2631,3 +2631,21 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收**：四主题 `-spec-auto` failed=0；`--audit` failed=0；`-fp` Δ=0；api-audit red=0（locale → implemented）。
 - **未做**：RTL；hover 预览。
 - **提交**：本提交（`[组件] DatePicker locale 覆盖`）。
+
+### 引擎/组件共享件轮：hover 指针移动通道 + DatePicker 区间预览（2026-11-27）
+
+> **对标卡（模板 §3；对齐 antd range hover 预览语义）**
+> - **状态矩阵**：区间选择中（已设起点、未设终点）→ 悬停日与起点之间填充 `CellHoverBg`（colorFillTertiary≈#f5f5f5）预览带
+> - **交互规则**：hover 通道在 Move 时回传**区域局部点**（nil 默认零成本）；选择完成/关闭清预览
+> - **demo 覆盖表**：range hover 预览 → 实现（单测）；真窗 hover 注入待 K9
+> - **缺口清单**：hover 真窗用例（K9）、Tooltip/Popover 接通道（后续轮）、RTL
+
+- **实现**：共享行为层 +`behavior.InteractiveConfig.OnHoverPoint` 与 `GestureProps.OnHoverPoint`（Move 时 hovered 才回调，区域局部坐标，与 OnTapAt 同空间）；DatePicker Range +`hover` 预览（`onPanelHover/PreviewRange/repaint`），band 取 [start,hover]，选择/关闭清空。
+- **自测**：单测 `TestDatePickerRangeHoverPreview`（起点后悬停 Sep16 → 预览命中；完成后清空）。真窗 hover 用例因「开面板后第二次锚点命中」受 K9 阻断，已回填 ISSUES；Tooltip/Popover 可直接复用通道。
+- **冗余复盘（file:line）**：通道单一实现（ui/kit/internal/behavior/interactive_region.go Move 分支 + interactive_widget.go 接线）；预览复用 `paintDateGrid` 的 inRange 参数（无第二套网格）。
+- **根因与修复层**：缺口=无 hover 坐标通道；修复在行为层（共享件），组件只消费。
+- **方案取舍**：①通道默认 nil，零行为/性能变化；②坐标与 OnTapAt 一致（区域局部）；③真窗注入受 K9 时不硬绕，登记待修。
+- **完美形态四象限**：逻辑 单测 U；视觉 静态 fp Δ=0（预览仅悬停态）U；交互 预览语义 U（单测）；共享件回归见验收。
+- **验收**：`go build ./examples/...` 绿 + 全窗 headless regression 88/88 + DatePicker 四主题 spec-auto/audit/fp 全绿（共享件改动门禁）。
+- **未做**：hover 真窗用例（K9）、Tooltip/Popover 接通道、RTL。
+- **提交**：本提交（`[引擎] hover 指针移动通道 + DatePicker 区间预览`）。

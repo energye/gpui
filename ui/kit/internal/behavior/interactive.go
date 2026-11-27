@@ -28,6 +28,9 @@ type InteractiveConfig struct {
 	DragCapture bool
 	Label       string
 	Role        semantics.Role
+	// OnHoverPoint fires on Move with the region-LOCAL point while hovered
+	// (Range 区间预览/后续 Tooltip/Popover 共用).
+	OnHoverPoint func(x, y float64)
 	// OnWheel consumes a wheel over the region (InputNumber changeOnWheel);
 	// true = consumed, enclosing scroll containers must not scroll.
 	OnWheel func(input.PointerEvent) bool
