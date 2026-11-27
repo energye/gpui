@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Cascader 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// 多选/搜索/异步 loadData(DIFF-001)/classNames(DIFF-002)/自定义渲染(DIFF-003)/动效(DIFF-004) 挂账。
+// 多选/搜索/异步 loadData 已实现；classNames(DIFF-002)/自定义渲染(DIFF-003)/动效(DIFF-004) 挂账。
 //
 //	go run ./examples/kit/cascader [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -36,10 +36,13 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	caBasic   = "基本"
-	caDefault = "默认值"
+	caBasic    = "基本"
+	caDefault  = "默认值"
 	caDisabled = "禁用选项"
-	caChange  = "点选每级"
+	caChange   = "点选每级"
+	caMultiple = "多选"
+	caSearch   = "搜索"
+	caLazy     = "异步加载"
 )
 
 var caLive4Open bool
@@ -99,12 +102,34 @@ func caFixtures() []caFixture {
 	f4.Placeholder = "Please select"
 	f4.OnOpenChange = func(o bool) { caLive4Open = o }
 
+	// 多选：默认选中两条路径，展开面板显示勾选（官方 multiple）。
+	f5 := def
+	f5.TrackID = "ca#5"
+	f5.Options = caOptions()
+	f5.Multiple = true
+	f5.Placeholder = "Please select"
+	f5.DefaultMultiValue = [][]string{
+		{"zhejiang", "hangzhou", "xihu"},
+		{"jiangsu", "nanjing", "zhonghuamen"},
+	}
+
+	// 搜索：showSearch + 受控搜索词 "zh"，展开显示扁平过滤结果（官方 search）。
+	f6 := def
+	f6.TrackID = "ca#6"
+	f6.Options = caOptions()
+	f6.ShowSearch = true
+	f6.Placeholder = "Please select"
+	f6.SearchValueSet = true
+	f6.SearchValue = "zh"
+
 	return []caFixture{
 		{ID: "ca#0", Demo: caBasic, Props: f0},
 		{ID: "ca#1", Demo: caDefault, Props: f1},
 		{ID: "ca#2", Demo: caDisabled, Props: f2},
 		{ID: "ca#3", Demo: caChange, Props: f3},
 		{ID: "ca#4", Demo: caBasic, Props: f4},
+		{ID: "ca#5", Demo: caMultiple, Props: f5},
+		{ID: "ca#6", Demo: caSearch, Props: f6},
 	}
 }
 
@@ -117,8 +142,12 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		inst := kit.BuildCascader(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
 		out[id+"is_open"] = inst.IsOpen()
 		out[id+"value_len"] = len(inst.Value())
+		out[id+"multi_len"] = len(inst.MultiValue())
+		out[id+"search_len"] = len(inst.SearchText())
 	}
 	out["ca#4.is_open"] = caLive4Open
+	out["ca.lazy_loading"] = caLazyLoading
+	out["ca.lazy_loaded"] = caLazyLoaded
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["ca.popup_count"] = float64(reg.Len())
@@ -161,13 +190,17 @@ func caPageMeta() doc.Meta {
 			"级联选择（对齐 antd Cascader 6.5.1：触发框 + 多列级联下拉 + 选中路径高亮）",
 			"几何官方 prepareComponentToken verbatim（controlWidth=184、controlItemWidth=111、dropdownHeight=180、optionHeight=controlHeight=32、optionPadH=paddingSM=12、menuPadding=paddingXXS=4）；触发框复用 Input 几何",
 			"实例模式：点击有子节点→展开下一列，点击叶子→取值并关闭；changeOnSelect 点选每级即取值；allowClear 清除",
-			"未实现：多选/搜索/异步 loadData(DIFF-001)/classNames(DIFF-002)/自定义渲染(DIFF-003)/动效(DIFF-004)",
+			"多选（multiple：触发框 tags + 面板勾选 + 保持展开）/ 搜索（showSearch：触发框内可编辑输入 + 扁平过滤结果）/ 异步加载（loadData：spinner + 子级回填）",
+			"未实现：classNames/styles(CSS)/portal 自定义渲染(DIFF-002/003)/展开动效(DIFF-004)",
 		},
 		Demos: []doc.Demo{
 			{Title: caBasic, Note: "官方 basic：三列级联，展开首列。", Build: func(ctx kit.BuildContext) kit.Widget { return caRow(caBasic) }},
 			{Title: caDefault, Note: "官方 default-value：默认选中浙江/杭州/西湖。", Build: func(ctx kit.BuildContext) kit.Widget { return caRow(caDefault) }},
 			{Title: caDisabled, Note: "官方 disabled-option：禁用节点不可选。", Build: func(ctx kit.BuildContext) kit.Widget { return caRow(caDisabled) }},
 			{Title: caChange, Note: "官方 change-on-select：点选每级即取值。", Build: func(ctx kit.BuildContext) kit.Widget { return caRow(caChange) }},
+			{Title: caMultiple, Note: "官方 multiple：多路径 tags + 面板勾选，保持展开。", Build: func(ctx kit.BuildContext) kit.Widget { return caRow(caMultiple) }},
+			{Title: caSearch, Note: "官方 search：输入过滤，扁平匹配路径。", Build: func(ctx kit.BuildContext) kit.Widget { return caRow(caSearch) }},
+			{Title: caLazy, Note: "官方 lazy-load：点击加载子级（spinner 600ms）。", Build: func(ctx kit.BuildContext) kit.Widget { return caLazyDemo{} }},
 		},
 		API: cascaderAPITable(),
 	}
@@ -185,6 +218,87 @@ func caRow(demo string) kit.Widget {
 		return kit.SizedBox(0, 0, nil)
 	}
 	return kit.ColumnSpacing(12, items...)
+}
+
+// ---- 异步加载（官方 loadData）：宿主帧计时 600ms 模拟请求，期间组件显示 spinner。 ----
+
+var (
+	caLazyLoading bool
+	caLazyLoaded  bool
+)
+
+type caLazyDemo struct{}
+
+func (caLazyDemo) CreateState() kit.State { return &caLazyState{} }
+
+type caLazyState struct {
+	kit.StateBase
+	win     *kit.Window
+	tk      *caLazyTicker
+	opts    []kit.CascaderOption
+	pending bool
+	elapsed float64
+	loading bool
+}
+
+type caLazyTicker struct{ s *caLazyState }
+
+func (t *caLazyTicker) Tick(dt float64) bool {
+	s := t.s
+	if !s.pending {
+		return false
+	}
+	s.elapsed += dt
+	if s.elapsed < 0.6 {
+		return true
+	}
+	s.pending = false
+	s.loading = false
+	caLazyLoading = false
+	for i := range s.opts {
+		if s.opts[i].Value == "lazy" {
+			s.opts[i].Children = []kit.CascaderOption{
+				{Value: "child1", Label: "Child 1", IsLeaf: true},
+				{Value: "child2", Label: "Child 2", IsLeaf: true},
+			}
+		}
+	}
+	caLazyLoaded = true
+	if s.win != nil {
+		s.win.RemoveTicker(t)
+	}
+	s.SetState(func() {})
+	return false
+}
+
+func (s *caLazyState) Build(ctx kit.BuildContext) kit.Widget {
+	if s.win == nil {
+		s.win = ctx.Window()
+	}
+	if s.tk == nil {
+		s.tk = &caLazyTicker{s: s}
+	}
+	if s.opts == nil {
+		s.opts = []kit.CascaderOption{
+			{Value: "lazy", Label: "Lazy Load"},
+			{Value: "leaf", Label: "Leaf", IsLeaf: true},
+		}
+	}
+	p := kit.DefaultCascaderProps()
+	p.TrackID = "ca#7"
+	p.Options = s.opts
+	p.Placeholder = "Please select"
+	p.LoadData = func(selected []kit.CascaderOption) {
+		s.loading = true
+		s.pending = true
+		s.elapsed = 0
+		caLazyLoading = true
+		if s.win != nil && s.tk != nil {
+			s.win.AddTicker(s.tk)
+		}
+		s.SetState(func() {})
+	}
+	return kit.TrackedRect("ca#7", kit.Cascader(p))
 }
 
 func main() {
@@ -221,7 +335,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit cascader — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit cascader — 7 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, caPage{})
 	if err != nil {
@@ -274,7 +388,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F3-cascader", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F3-cascader", "ok": true, "demos": 7, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

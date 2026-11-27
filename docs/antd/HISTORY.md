@@ -2320,3 +2320,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：逻辑 4 份 spec JSON 校验通过 U；视觉 不改画面 U；交互 不改行为 U；动态 无 U。
 - **验收证据**：date/color/time-picker spec JSON 解析通过 + `spectools validate` 通过；每条改动均对应该组件真窗 below/in_view 断言或组件状态真源。
 - **提交**：本提交（`[台账] 校正 spec 差异：F4 浮层已落地，去陈旧表述`）。
+
+### 组件轮：Cascader 收口（多选/搜索/异步加载/locale 空态，🟨→🟩）（F3，2026-11-27）
+
+- **实现**：在既有单选级联基础上补齐官方核心能力（组件层 `ui/kit/cascader_*`）：
+  - **多选 multiple**：值模型 `MultiValue [][]string` + `OnChangeMulti` + `MaxTagCount`；触发框画 tag 链（displayRender 每路径）、面板每行画勾选框（Checkbox 边框+check 图标）、点叶子切换选中并保持展开（`toggleMulti`/`isSelected`）。
+  - **搜索 showSearch**：触发框内叠加真实可编辑输入（`textinput.Box`，复用 Select 范式；chrome 由触发框自绘）；输入过滤为扁平匹配路径列表（`flatten`/`searchResults`，支持 `Filter`/`OnSearch`/`searchValue` 受控）；Esc 关闭、Enter 选中首项；`inputSyncing` 守卫避免受控搜索词回写触发 OnChange 自开弹层。
+  - **异步加载 loadData**：`LoadData(selectedOptions)` + `CascaderOption.IsLeaf`；点击无子且非真叶的节点进入 loading（右侧静态 spinner `StrokeArc`），宿主回填 `Options` 后 `updateProps` 自动清除 loading 并展开子列。
+  - **locale 空态**：`NotFoundContent/NotFoundContentSet`（搜索无结果/空列表）；`OnClear` 清除回调。
+  - 修复 `state.Build` 初始 open（defaultOpen/受控）不登记出流面板的问题——每次 Build 调 `syncPopup`；移除失效空壳 `ExpandTrigger`（无 hover 事件通道，仅 click 展开）。
+- **spec/示例**：窗口 4→7 官方卡（+多选 ca#5 / 搜索 ca#6 / 异步 ca#7）；spec 分区 4→7（+多选/搜索/异步 三区），structure.sections=9；新增真窗几何用例（多选面板 below+in_view、搜索扁平面板 flip above+in_view）与 facts（multi_len/search_len/lazy_loaded）；api 三态 17→25 implemented、32 diff、red=0；差异收敛：DIFF-001 仅余 maxTagPlaceholder/maxTagTextLength/showCheckedStrategy/limit/sort/autoClearSearchValue 开关/expandTrigger hover。
+- **冗余复盘**：多选 tag 绘制复用 Select 的 chip 公式与 InputResolved（RadiusSM/MultipleItemBg 由 `ResolveCascader` 从同一 token 取），未新造第二套；搜索输入复用 Select 的 `textinput.Box + SetOwnChrome(false) + KeyHook` 范式；异步复用 Mentions 的「宿主 ticker 驱动 + 组件只画 loading」分工；空态文案走 notFoundContent，未复制 Empty 绘制。无重复副本。
+- **根因与修复层**：缺口根因=组件层未消费官方 multiple/showSearch/loadData（且 Multiple/ShowSearch 曾是空壳）；全部修在 `ui/kit/cascader_*`（能力所在层），示例只摆位/演示数据/宿主异步，未在示例层绕洞。附带修根因：空壳 prop、初始 open 不登记出流面板、受控搜索词自触发。
+- **方案取舍**：①搜索框复用触发框内可编辑输入（官方 showSearch 形态），而非 popup 内独立搜索条；②多选选中后保持弹层展开、默认清空搜索（official autoClearSearchValue 默认 true），不开放关闭开关；③loadData 采用「组件请求 + 宿主回填 Options」官方数据流，loading 由组件按子级是否到达自动结束，不引入组件内部计时器；④hover 展开不实现（无 hover 事件通道），声明为差异；⑤异步延迟/网络在示例宿主用帧计时模拟（禁图/禁网络），组件无假延迟。
+- **完美形态四象限**：逻辑 多选 toggle/搜索过滤/loadData 状态单测全绿 U；视觉 四主题 `--audit` failed=0 + `-fp` 重基线后 Δ=0 U；交互 多选保持展开/搜索输入+Esc/Enter/加载 spinner U；动态 loading spinner 静态（无旋转动画，挂 P1）。
+- **验收证据**：cascader 四主题 `-spec-auto`/`--audit` pass=true failed=0；`-fp` 四主题重基线后 check Δ=0；api-audit red=0（25 implemented/32 diff）；coverage PASS；officialcheck default 0 红 0 unmatched；officialrect 0 红；`go test ./ui/kit -run TestCascader` 绿；`go test ./examples/kit/cascader` 漂移守卫绿；全示例 `go build ./examples/...` 绿 + 全窗 headless regression 88/88。
+- **未做（如实标注）**：classNames/styles(CSS)/portal（DIFF-002）；tagRender/optionRender/自定义展开图标等渲染定制（DIFF-003）；展开过渡动效（DIFF-004）；hover 展开、sort/limit、locale 主题文案接线（DIFF-001/004）。
+- **提交**：本提交（`[组件] Cascader 收口：多选/搜索/异步加载（🟨→🟩）`）。

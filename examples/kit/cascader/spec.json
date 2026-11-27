@@ -173,7 +173,7 @@
       "table": "API",
       "parent": "",
       "desc": "次级菜单的展开方式，可选 'click' 和 'hover'",
-      "kit": "Props.ExpandTrigger"
+      "kit": "diff:DIFF-001"
     },
     {
       "name": "fieldNames",
@@ -200,7 +200,7 @@
       "table": "API",
       "parent": "",
       "desc": "用于动态加载选项，无法与 `showSearch` 一起使用",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.LoadData / CascaderOption.IsLeaf"
     },
     {
       "name": "loadingIcon",
@@ -218,7 +218,7 @@
       "table": "API",
       "parent": "",
       "desc": "最多显示多少个 tag，响应式模式会对性能产生损耗",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.MaxTagCount"
     },
     {
       "name": "maxTagPlaceholder",
@@ -245,7 +245,7 @@
       "table": "API",
       "parent": "",
       "desc": "当下拉列表为空时显示的内容",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.NotFoundContent/NotFoundContentSet"
     },
     {
       "name": "open",
@@ -308,7 +308,7 @@
       "table": "API",
       "parent": "",
       "desc": "在选择框中显示搜索框",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.ShowSearch / SearchValue / SearchValueSet / OnSearch"
     },
     {
       "name": "size",
@@ -380,7 +380,7 @@
       "table": "API",
       "parent": "",
       "desc": "清除内容时回调",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.OnClear"
     },
     {
       "name": "onDropdownVisibleChange",
@@ -416,7 +416,7 @@
       "table": "API",
       "parent": "",
       "desc": "支持多选节点",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.Multiple / MultiValue / MultiValueSet / DefaultMultiValue / OnChangeMulti"
     },
     {
       "name": "removeIcon",
@@ -443,7 +443,7 @@
       "table": "API",
       "parent": "",
       "desc": "设置搜索的值，需要与 `showSearch` 配合使用",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.SearchValue/SearchValueSet"
     },
     {
       "name": "onSearch",
@@ -452,7 +452,7 @@
       "table": "API",
       "parent": "",
       "desc": "监听搜索，返回输入的值",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.OnSearch"
     },
     {
       "name": "dropdownMenuColumnStyle",
@@ -488,7 +488,7 @@
       "table": "showSearch",
       "parent": "showsearch",
       "desc": "接收 `inputValue` `path` 两个参数，当 `path` 符合筛选条件时，应返回 true，反之则返回 false",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.Filter"
     },
     {
       "name": "limit",
@@ -734,10 +734,10 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "多选/搜索/异步",
-      "official": "multiple/showSearch/loadData",
-      "kit": "未实现",
-      "why": "多选搜索异步独立小件"
+      "item": "multi/展开 剩余配置面",
+      "official": "maxTagPlaceholder/maxTagTextLength/showCheckedStrategy/limit/sort；autoClearSearchValue 开关；expandTrigger hover",
+      "kit": "核心多选/搜索/异步加载已实现（选中后默认清空搜索、click 展开）；上述配置项/ hover 展开未开放",
+      "why": "边界配置项与 hover 事件通道挂账"
     },
     {
       "id": "DIFF-002",
@@ -755,10 +755,10 @@
     },
     {
       "id": "DIFF-004",
-      "item": "动效/locale",
+      "item": "展开动效/locale",
       "official": "展开过渡",
-      "kit": "瞬现",
-      "why": "动效 P1"
+      "kit": "瞬现（无展开过渡）；locale 文案未接主题 locale（空态默认 'No data'）",
+      "why": "动效 P1；locale 接线挂账"
     }
   ],
   "benchmark": {
@@ -839,6 +839,9 @@
         "默认值",
         "禁用选项",
         "点选每级",
+        "多选",
+        "搜索",
+        "异步加载",
         "功能 API 表"
       ],
       "apiRows": 57,
@@ -1078,6 +1081,123 @@
                 "kind": "fact",
                 "expr": "fact:ca#3.change_on_select",
                 "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "多选",
+        "cases": [
+          {
+            "name": "CA-m1 默认多选两条路径",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ca#5.multi_len",
+                "expect": 2
+              }
+            ]
+          },
+          {
+            "name": "CA-m2 多选面板勾选（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "ca#5"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "ca#5",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "ca-popup-ca#5",
+                "ref": "ca#5",
+                "relation": "below",
+                "in_view": true,
+                "note": "F4 多选面板 below 触发框 + 视口内（含勾选列）"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "搜索",
+        "cases": [
+          {
+            "name": "CA-s1 受控搜索词命中过滤",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ca#6.search_len",
+                "expect": 2
+              }
+            ]
+          },
+          {
+            "name": "CA-s2 搜索扁平结果（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "ca#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "ca#6",
+                  "frac": [
+                    0.9,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "ca-popup-ca#6",
+                "ref": "ca#6",
+                "relation": "above",
+                "in_view": true,
+                "note": "F4 搜索扁平结果面板：贴视口底触发 flip → above + 视口内"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "异步加载",
+        "cases": [
+          {
+            "name": "CA-l1 懒加载实例存在",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "ca#7",
+                "min": 1
+              }
+            ]
+          },
+          {
+            "name": "CA-l2 初始未加载",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ca.lazy_loaded",
+                "expect": false
               }
             ]
           }

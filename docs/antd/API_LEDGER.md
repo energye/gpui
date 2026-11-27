@@ -569,6 +569,7 @@
 | uitest | `uitest/audit`（case.go/driver.go/run.go） | Op +`ScrollTop` 字段（executor-builtin）；cleanupOps 每例前后滚回顶部 | K3：用例间滚动残留会让后一例锚点被 ScrollY 换算到画外 → 区域空（TY-r1 root） |
 | uitest | `uitest/run.go` | Driver.SaveEvidence 语义改数字指纹 JSON；captureFrame 内存读帧 | 禁图硬规（用户裁决） |
 | 示例框架 | `examples/internal/doc`（doc.go） | tableRow +lastRow 参数与 NoSides 摆边；API 行文本 | border-collapse 语义 |
+| kit | `ui/kit`（cascader_props.go / cascader_render.go / cascader_state.go） | Cascader 补齐：CascaderOption +`IsLeaf`；CascaderProps +`MultiValue/MultiValueSet/DefaultMultiValue/OnChangeMulti/MaxTagCount/ShowSearch/SearchValue/SearchValueSet/Filter/OnSearch/NotFoundContent/NotFoundContentSet/OnClear/LoadData`；-`ExpandTrigger`（仅 click 展开）；CascaderInstance +`MultiValue()/SearchText()`；state.Build 初始 open 也登记出流面板 | F3 Cascader 收口：多选/搜索/异步加载/locale 空态（2026-11-27） |
 
 行为修订（API 面零增删）：①`ui/rendering` 行盒语义切 CSS/Flutter（见 RENDER_API_CATALOG render/text 行 2026-11-21 注）；②字重链装族（同上）；③垂直视口 scrollX 恒 0；④光栅期纯平移物理取整。
 

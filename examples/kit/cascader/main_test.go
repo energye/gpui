@@ -11,15 +11,29 @@ import (
 
 func TestCascaderFixtures_DriftGuard(t *testing.T) {
 	fx := caFixtures()
-	if len(fx) != 5 {
-		t.Fatalf("fixtures = %d want 5", len(fx))
-	}
 	for i, f := range fx {
 		if f.ID != "ca#"+itoa(i) {
 			t.Fatalf("fixture[%d].ID = %q", i, f.ID)
 		}
 		if len(f.Props.Options) == 0 {
 			t.Fatalf("fixture[%d].Options empty", i)
+		}
+	}
+	// 单源：除交互式 lazy 卡外，每个 demo 段都要有 fixture（改 demo 数不漂）。
+	demos := caPageMeta().Demos
+	for _, d := range demos {
+		if d.Title == caLazy {
+			continue
+		}
+		found := false
+		for _, f := range fx {
+			if f.Demo == d.Title {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Fatalf("demo %q has no fixture", d.Title)
 		}
 	}
 	raw, err := os.ReadFile(filepath.Join("spec.json"))
@@ -37,13 +51,14 @@ func TestCascaderFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 6 {
-		t.Fatalf("sections = %d want 6", len(spec.Case.Structure.Sections))
+	wantSections := len(demos) + 2 // 说明 + 每 demo 一段 + 功能 API 表
+	if len(spec.Case.Structure.Sections) != wantSections {
+		t.Fatalf("sections = %d want %d", len(spec.Case.Structure.Sections), wantSections)
 	}
 	if spec.Case.Structure.APIRows < 57 {
 		t.Fatalf("apiRows = %d want >= 57", spec.Case.Structure.APIRows)
 	}
-	facts := namespacedFacts(uitest.ThemeTokens("default"))
+	facts := namespacedFacts(uitest.ThemeTokens("default"), nil)
 	n := 0
 	for k := range facts {
 		if len(k) > 3 && k[:3] == "ca#" {

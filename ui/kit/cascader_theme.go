@@ -37,6 +37,9 @@ type CascaderResolved struct {
 	OptionFontSize      float64
 	ShowArrowPad        float64 // ceil(fontSize*1.25)
 	SelectorBg          theme.Color
+	// Multiple tag chip (official multiple selector item).
+	MultipleItemBg     theme.Color
+	MultipleItemHeight float64
 }
 
 // ResolveCascader resolves geometry + colors from seed + props.
@@ -46,6 +49,7 @@ func ResolveCascader(seed theme.Tokens, props CascaderProps) CascaderResolved {
 		Status: props.Status, Disabled: props.Disabled,
 	})
 	padV := math.Round((seed.ControlHeight - seed.FontSize*seed.LineHeight) / 2)
+	multiH := math.Min(seed.ControlHeight-2*seed.PaddingXXS, seed.ControlHeight-2*seed.LineWidth)
 	return CascaderResolved{
 		InputResolved:       base,
 		ControlWidth:        184,
@@ -60,5 +64,7 @@ func ResolveCascader(seed theme.Tokens, props CascaderProps) CascaderResolved {
 		OptionFontSize:      seed.FontSize,
 		ShowArrowPad:        ceilF(seed.FontSize * 1.25),
 		SelectorBg:          seed.ColorBgContainer,
+		MultipleItemBg:      seed.ColorFillSecondary,
+		MultipleItemHeight:  multiH,
 	}
 }
