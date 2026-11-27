@@ -1434,3 +1434,13 @@
 | kit | `ui/kit/color_picker_state` | 面板输入焦点节点按集合差量登记/注销 | 键盘路由 |
 | 示例 | `examples/kit/color-picker` | cp#6 +ModeOptions、cp#0 live hex/rgb/format、`panel_h` facts；新增模式/输入/format 真窗用例 | 四主题 audit |
 | 测试 | `ui/kit/color_picker_gradient_test.go` | 模式切换/输入提交/format 循环/渐变模式输入 4 组 | — |
+
+## 2026-11-28 修订（ColorPicker 转绿：RTL + onChangeComplete）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/color_picker_props` | +`OnChangeComplete func(ColorModelValue)` | 官方 onChangeComplete（聚合值） |
+| kit | `ui/kit/color_picker_render` | 完成事件出口 `currentValue/emitComplete`（取色块点击/渐变新增/拖动结束/删除触发；输入/预设/清除不触发） | — |
+| kit | `ui/kit/color_picker_input` | RTL 镜像基元 `rtl/mxBox/mxCenter/ltrX`（命中反射回 LTR 几何） | 方向布局 |
+| 示例 | `examples/kit/color-picker` | `-dir rtl` 车道 + `GPUI_AUDIT_DIR=rtl`；cp#11 complete 夹具；RTL 四例 + complete 一例 | — |
+| 测试 | `ui/kit/color_picker_gradient_test.go` | `TestColorPickerRTLMirror`/`TestColorPickerChangeComplete` | — |

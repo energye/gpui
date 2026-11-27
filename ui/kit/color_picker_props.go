@@ -61,6 +61,9 @@ type ColorPickerProps struct {
 	OpenSet          bool
 	Width            float64 // 触发框宽覆盖；0=按内容自适应（官方 inline-flex 语义）
 	OnChange         func(ColorModelColor)
+	// OnChangeComplete：交互完成（取色点击/渐变拖动结束）触发一次，携带
+	// 当前聚合值（单色或渐变 stops），官方 onChangeComplete 语义。
+	OnChangeComplete func(ColorModelValue)
 	OnOpenChange     func(bool)
 	OnClear          func()
 	OnFormatChange   func(ColorPickerFormat)

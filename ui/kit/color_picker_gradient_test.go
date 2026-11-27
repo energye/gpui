@@ -406,3 +406,93 @@ func TestColorPickerGradientModeInput(t *testing.T) {
 		t.Fatalf("active stop color = %+v", in.props.GradientStops[0].Color)
 	}
 }
+
+// onChangeComplete：取色点击/渐变增删拖动结束各触发一次聚合值；输入提交不触发。
+func TestColorPickerChangeComplete(t *testing.T) {
+	p := DefaultColorPickerProps()
+	p.TrackID = "t-cp-complete"
+	p.ModeOptions = []string{ColorPickerModeSingle, ColorPickerModeGradient}
+	p.DefaultValue, _ = ParseColorModelColor("#1677ff")
+	p.DefaultSet = true
+	var vals []ColorModelValue
+	p.OnChangeComplete = func(v ColorModelValue) { vals = append(vals, v) }
+	in := BuildColorPicker(DefaultScopeCtx(), p)
+	in.open = true
+	in.refresh()
+	// 单色取色块点击 → complete(单色)
+	_, ty, _, th := in.gradTrack()
+	_ = ty
+	_ = th
+	blockW := in.r.PanelWidth - 16
+	in.onPanelTapAt(8+blockW/2, in.panelSatTop()+blockW/2)
+	if len(vals) != 1 || vals[0].Gradient {
+		t.Fatalf("single complete = %+v", vals)
+	}
+	// 切渐变 + 点色条新增 stop → complete(渐变 stops=2 派生)
+	in.setMode(ColorPickerModeGradient)
+	if !in.gradientMode() {
+		t.Fatal("mode switch failed")
+	}
+	_, gy, _, gh := in.gradTrack()
+	in.onPanelTapAt(in.stopX(50), gy+gh/2)
+	// 单色值在渐变模式先派生两段显示，点条新增后为三段。
+	if len(vals) != 2 || !vals[1].Gradient || len(vals[1].Stops) != 3 {
+		t.Fatalf("gradient add complete = %+v", vals)
+	}
+	// 输入提交不触发 complete
+	in.inputs[cpFieldHex].SetText("000000")
+	in.commitInput(cpFieldHex)
+	if len(vals) != 2 {
+		t.Fatalf("input commit fired complete: %d", len(vals))
+	}
+}
+
+// RTL：触发框/面板命中复用 LTR 几何（显示坐标镜像），镜像清除与色条新增。
+func TestColorPickerRTLMirror(t *testing.T) {
+	ctx := DefaultScopeCtx()
+	ctx.Dir = ScopeDirRTL
+	// 触发框清除图标镜像到左端。
+	p := DefaultColorPickerProps()
+	p.TrackID = "t-cp-rtl-trigger"
+	p.Width = 120
+	p.ShowText = true
+	p.AllowClear = true
+	p.DefaultValue, _ = ParseColorModelColor("#1677ff")
+	p.DefaultSet = true
+	var cleared bool
+	p.OnClear = func() { cleared = true }
+	in := BuildColorPicker(ctx, p)
+	in.onTapAt(22, in.r.Height/2)
+	if !cleared || in.hasVal || in.open {
+		t.Fatalf("rtl trigger clear failed (cleared=%v has=%v open=%v)", cleared, in.hasVal, in.open)
+	}
+	// 面板渐变条镜像：屏幕左=轨道右端；点 171.5 → LTR 25% 处新增。
+	g := DefaultColorPickerProps()
+	g.TrackID = "t-cp-rtl-panel"
+	g.Gradient = true
+	g.GradientStops = []ColorModelStop{
+		{Color: mustColor(t, "rgb(16, 142, 233)"), Percent: 0},
+		{Color: mustColor(t, "rgb(128, 128, 128)"), Percent: 50},
+		{Color: mustColor(t, "rgb(135, 208, 104)"), Percent: 100},
+	}
+	gi := BuildColorPicker(ctx, g)
+	gi.open = true
+	gi.refresh()
+	_, gy, _, gh := gi.gradTrack()
+	gi.onPanelTapAt(171.5, gy+gh/2)
+	if len(gi.props.GradientStops) != 4 {
+		t.Fatalf("rtl add stop count = %d want 4", len(gi.props.GradientStops))
+	}
+	if gi.props.GradientStops[1].Percent != 25 {
+		t.Fatalf("rtl added percent = %g want 25", gi.props.GradientStops[1].Percent)
+	}
+}
+
+func mustColor(t *testing.T, s string) ColorModelColor {
+	t.Helper()
+	c, ok := ParseColorModelColor(s)
+	if !ok {
+		t.Fatalf("parse color %q", s)
+	}
+	return c
+}

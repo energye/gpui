@@ -95,6 +95,30 @@ func (in *ColorPickerInstance) Value() (ColorModelColor, bool) { return in.value
 // PanelHeight reports the current panel height (mode/format aware).
 func (in *ColorPickerInstance) PanelHeight() float64 { return in.panelHeight() }
 
+// CurrentValue reports the aggregated value (官方 AggregationColor 等价)。
+func (in *ColorPickerInstance) currentValue() ColorModelValue {
+	if in.isGradient() {
+		stops := append([]ColorModelStop(nil), in.props.GradientStops...)
+		v := ColorModelValue{Stops: stops, Gradient: true, Cleared: !in.hasVal}
+		if len(stops) > 0 {
+			idx := in.activeStop
+			if idx < 0 || idx >= len(stops) {
+				idx = 0
+			}
+			v.Single = stops[idx].Color
+		}
+		return v
+	}
+	return ColorModelValue{Single: in.value, Cleared: !in.hasVal}
+}
+
+// emitComplete fires onChangeComplete once per finished interaction.
+func (in *ColorPickerInstance) emitComplete() {
+	if in.props.OnChangeComplete != nil {
+		in.props.OnChangeComplete(in.currentValue())
+	}
+}
+
 // isGradient reports whether the trigger shows a gradient value.
 func (in *ColorPickerInstance) isGradient() bool {
 	return in.props.Gradient && len(in.props.GradientStops) >= 2
@@ -225,6 +249,7 @@ func (in *ColorPickerInstance) addStopAt(pct float64) {
 	next = NormalizeColorModelStops(next)
 	in.activeStop = stopIndexOf(next, col, pct)
 	in.gradEmit(next)
+	in.emitComplete()
 }
 
 // moveStopTo drags stop idx to pct keeping sorted order and active index
@@ -365,6 +390,7 @@ func (in *ColorPickerInstance) refresh() {
 
 // onTapAt routes trigger: clear icon (allowClear) 或开合面板。
 func (in *ColorPickerInstance) onTapAt(x, y float64) {
+	x = in.ltrX(x, in.width())
 	h := in.r.Height
 	if y >= h {
 		return
@@ -417,6 +443,7 @@ func (in *ColorPickerInstance) clearValue() {
 // add), saturation-brightness block, and preset rows (panel renders in the
 // window PopupHost; receives local panel coords).
 func (in *ColorPickerInstance) onPanelTapAt(x, y float64) {
+	x = in.ltrX(x, in.r.PanelWidth) // RTL：命中复用 LTR 几何
 	// 操作栏（官方 operation）：mode Segmented + 清除。
 	if in.showOperation() && y >= 8 && y <= 8+in.r.OpRowH {
 		for _, seg := range in.segmentRects() {
@@ -508,6 +535,7 @@ func (in *ColorPickerInstance) onPanelTapAt(x, y float64) {
 	b := 1 - py/blockW
 	hue, _, _, a := in.activeColor().ToHSB()
 	in.applyEditedColor(NewColorModelColor(hue, clamp01(s), clamp01(b), a))
+	in.emitComplete()
 }
 
 // gradDelta records the press-relative offset (OnDragDelta) so the next
@@ -522,8 +550,12 @@ func (in *ColorPickerInstance) gradDragMove(x, y float64) {
 	if !in.gradientMode() {
 		return
 	}
+	x = in.ltrX(x, in.r.PanelWidth)
 	if !in.gradDrag {
 		downX, downY := x-in.gradDx, y-in.gradDy
+		if in.rtl() {
+			downX = x + in.gradDx
+		}
 		idx := in.gradHandleAt(downX, downY)
 		if idx < 0 {
 			return
@@ -551,6 +583,7 @@ func (in *ColorPickerInstance) gradDragEnd() {
 		in.deleteStop(idx)
 	}
 	in.gradPublish()
+	in.emitComplete()
 }
 
 // paintTrigger draws the trigger box + color swatch + text.
@@ -569,7 +602,7 @@ func (in *ColorPickerInstance) paintTrigger(pc *rendering.PaintContext, size ren
 		bw := in.ctx.Theme.LineWidth
 		rendering.StrokeRectBorder(pc, 0, 0, w, h, r.Radius, bw, border.R, border.G, border.B, border.A)
 	}
-	// 色块（左）；渐变值画横向渐变条。
+	// 色块（LTR 左 / RTL 右）；渐变值画横向渐变条。
 	sw := r.TriggerBlock
 	bx, by := r.PadInline, r.PadBlock
 	if in.isGradient() {
@@ -579,19 +612,27 @@ func (in *ColorPickerInstance) paintTrigger(pc *rendering.PaintContext, size ren
 			t := float64(i) / float64(steps-1)
 			col := gradientColorAt(stops, t)
 			rr, gg, bb, _ := col.ToRGB()
-			rendering.FillRect(pc, bx+float64(i)*sw/float64(steps), by, sw/float64(steps)+0.6, sw, float64(rr)/255, float64(gg)/255, float64(bb)/255, 1)
+			sx := in.mxBox(bx+float64(i)*sw/float64(steps), sw/float64(steps)+0.6, w)
+			rendering.FillRect(pc, sx, by, sw/float64(steps)+0.6, sw, float64(rr)/255, float64(gg)/255, float64(bb)/255, 1)
 		}
 	} else {
 		rr, gg, bb, aa := in.value.ToRGB()
-		rendering.FillRoundRect(pc, bx, by, sw, sw, r.RadiusSM, float64(rr)/255, float64(gg)/255, float64(bb)/255, aa)
+		rendering.FillRoundRect(pc, in.mxBox(bx, sw, w), by, sw, sw, r.RadiusSM, float64(rr)/255, float64(gg)/255, float64(bb)/255, aa)
 	}
-	// 文本（showText 时显示格式值；渐变显示 css，起点 = 色块后 marginXS）。
+	// 文本（showText 时显示格式值；渐变显示 css，位于色块内侧）。
 	if txt := in.triggerText(); txt != "" {
-		in.paintText(pc, txt, bx+sw+in.ctx.Theme.MarginXS, h/2, r.FontSize, r.TextColor)
+		tw := measureLabel(in.ctx, txt, r.FontSize, r.TextColor)
+		tx := bx + sw + in.ctx.Theme.MarginXS
+		if in.rtl() {
+			tx = in.mxBox(bx, sw, w) - in.ctx.Theme.MarginXS - tw
+		}
+		in.paintText(pc, txt, tx, h/2, r.FontSize, r.TextColor)
 	}
 	// 清除图标（allowClear + 有值）。
 	if in.props.AllowClear && in.hasVal && !in.props.Disabled {
-		rendering.FillRect(pc, w-r.PadInline-r.FontSize*2-r.AffixPadding, h/2-r.FontSize/2, r.FontSize, r.FontSize, r.PlaceholderColor.R, r.PlaceholderColor.G, r.PlaceholderColor.B, r.PlaceholderColor.A*0.7)
+		cw := r.FontSize
+		cx := in.mxBox(w-r.PadInline-cw*2-r.AffixPadding, cw, w)
+		rendering.FillRect(pc, cx, h/2-cw/2, cw, cw, r.PlaceholderColor.R, r.PlaceholderColor.G, r.PlaceholderColor.B, r.PlaceholderColor.A*0.7)
 	}
 }
 
@@ -610,7 +651,7 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 		segs := in.segmentRects()
 		if len(segs) > 0 {
 			trackW := segs[len(segs)-1].X + segs[len(segs)-1].W - 8
-			rendering.FillRoundRect(pc, 8, 8, trackW, r.OpRowH, 4,
+			rendering.FillRoundRect(pc, in.mxBox(8, trackW, size.Width), 8, trackW, r.OpRowH, 4,
 				r.FillTertiary.R, r.FillTertiary.G, r.FillTertiary.B, r.FillTertiary.A)
 			active := ColorPickerModeGradient
 			if !in.gradientMode() {
@@ -618,7 +659,7 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 			}
 			for _, seg := range segs {
 				if seg.Mode == active {
-					rendering.FillRoundRect(pc, seg.X, seg.Y, seg.W, seg.H, 4,
+					rendering.FillRoundRect(pc, in.mxBox(seg.X, seg.W, size.Width), seg.Y, seg.W, seg.H, 4,
 						r.Bg.R, r.Bg.G, r.Bg.B, 1)
 				}
 			}
@@ -628,7 +669,8 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 					col = r.PlaceholderColor
 				}
 				lw := measureLabel(in.ctx, seg.Label, r.InputFont, r.TextColor)
-				in.paintText(pc, seg.Label, seg.X+(seg.W-lw)/2, seg.Y+seg.H/2, r.InputFont, col)
+				lcx := in.mxCenter(seg.X+seg.W/2, size.Width)
+				in.paintText(pc, seg.Label, lcx-lw/2, seg.Y+seg.H/2, r.InputFont, col)
 			}
 		}
 		if in.props.AllowClear {
@@ -637,7 +679,7 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 			if in.hasVal && !in.props.Disabled {
 				col = r.TextColor
 			}
-			drawCpX(pc, cx+cw/2, cy+ch/2, cw/2-1, col)
+			drawCpX(pc, in.mxCenter(cx+cw/2, size.Width), cy+ch/2, cw/2-1, col)
 		}
 	}
 	// 渐变 stop 色条：分段插值 + 手柄。
@@ -649,11 +691,12 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 			t := float64(i) / float64(steps-1)
 			col := gradientColorAt(stops, t)
 			rr, gg, bb, aa := col.ToRGB()
-			rendering.FillRect(pc, gx+float64(i)*gw/float64(steps), gy, gw/float64(steps)+0.6, gh, float64(rr)/255, float64(gg)/255, float64(bb)/255, aa)
+			sx := in.mxBox(gx+float64(i)*gw/float64(steps), gw/float64(steps)+0.6, size.Width)
+			rendering.FillRect(pc, sx, gy, gw/float64(steps)+0.6, gh, float64(rr)/255, float64(gg)/255, float64(bb)/255, aa)
 		}
 		cy := gy + gh/2
 		for i, s := range stops {
-			cx := in.stopX(s.Percent)
+			cx := in.mxCenter(in.stopX(s.Percent), size.Width)
 			rr, gg, bb, aa := s.Color.ToRGB()
 			rendering.FillCircle(pc, cx, cy, r.HandlerSizeSM/2, float64(rr)/255, float64(gg)/255, float64(bb)/255, aa)
 			rendering.StrokeCircle(pc, cx, cy, r.HandlerSizeSM/2, 2, r.PanelBg.R, r.PanelBg.G, r.PanelBg.B, 1)
@@ -668,12 +711,12 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 	// 饱和度-亮度方块（简化：从左白到右纯色相，纵向亮度渐变近似用底色块）。
 	hue, _, _, a := cur.ToHSB()
 	hr, hg, hb := ColorModelHSBToRGB(hue, 1, 1)
-	rendering.FillRoundRect(pc, 8, satTop, blockW, blockW, 0, float64(hr)/255, float64(hg)/255, float64(hb)/255, 1)
+	rendering.FillRoundRect(pc, in.mxBox(8, blockW, size.Width), satTop, blockW, blockW, 0, float64(hr)/255, float64(hg)/255, float64(hb)/255, 1)
 	// 白色→透明覆盖（饱和度方向）。
-	rendering.FillRect(pc, 8, satTop, blockW/2, blockW, 1, 1, 1, 0.5)
+	rendering.FillRect(pc, in.mxBox(8, blockW/2, size.Width), satTop, blockW/2, blockW, 1, 1, 1, 0.5)
 	// 选中点（handler）。
 	_, s, b, _ := cur.ToHSB()
-	hx := 8 + s*blockW
+	hx := in.mxCenter(8+s*blockW, size.Width)
 	hy := satTop + (1-b)*blockW
 	rendering.StrokeCircle(pc, hx, hy, r.HandlerSizeSM/2, 2, 1, 1, 1, 1)
 	// 色相条（下方）。
@@ -682,34 +725,57 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 	for i := 0; i < steps; i++ {
 		hh := float64(i) / float64(steps) * 360
 		cr, cg, cb := ColorModelHSBToRGB(hh, 1, 1)
-		rendering.FillRect(pc, 8+float64(i)*blockW/float64(steps), hy0, blockW/float64(steps)+1, r.SliderHeight, float64(cr)/255, float64(cg)/255, float64(cb)/255, 1)
+		sx := in.mxBox(8+float64(i)*blockW/float64(steps), blockW/float64(steps)+1, size.Width)
+		rendering.FillRect(pc, sx, hy0, blockW/float64(steps)+1, r.SliderHeight, float64(cr)/255, float64(cg)/255, float64(cb)/255, 1)
 	}
 	// 透明度条（再下方，disabledAlpha 时跳过）。
 	if !in.props.DisabledAlpha {
 		ay0 := hy0 + r.SliderHeight + 8
 		cr, cg, cb := ColorModelHSBToRGB(hue, 1, 1)
-		rendering.FillRect(pc, 8, ay0, blockW, r.SliderHeight, float64(cr)/255, float64(cg)/255, float64(cb)/255, a)
+		rendering.FillRect(pc, in.mxBox(8, blockW, size.Width), ay0, blockW, r.SliderHeight, float64(cr)/255, float64(cg)/255, float64(cb)/255, a)
 	}
 	// 颜色输入区（官方 ColorInput）：format 选择 + hex/rgb/hsb 输入 + alpha。
 	if !in.props.DisabledFormat {
 		fx, fy, fw, fh := in.formatRect()
 		label := strings.ToUpper(string(in.effectiveFormat()))
-		in.paintText(pc, label, fx+3, fy+fh/2, r.InputFont, r.TextColor)
-		drawCpCaret(pc, fx+fw-7, fy+fh/2, r.PlaceholderColor)
+		lw := measureLabel(in.ctx, label, r.InputFont, r.TextColor)
+		dx := in.mxBox(fx, fw, size.Width)
+		lx := dx + 3
+		if in.rtl() {
+			lx = dx + fw - 3 - lw
+		}
+		in.paintText(pc, label, lx, fy+fh/2, r.InputFont, r.TextColor)
+		caretX := fx + fw - 7
+		if in.rtl() {
+			caretX = fx + 1
+		}
+		drawCpCaret(pc, in.mxBox(caretX, 6, size.Width), fy+fh/2, r.PlaceholderColor)
 	}
 	for _, f := range in.inputFields {
-		rendering.FillRoundRect(pc, f.X, f.Y, f.W, f.H, 4, r.Bg.R, r.Bg.G, r.Bg.B, 1)
-		rendering.StrokeRectBorder(pc, f.X, f.Y, f.W, f.H, 4, 1,
+		dx := in.mxBox(f.X, f.W, size.Width)
+		rendering.FillRoundRect(pc, dx, f.Y, f.W, f.H, 4, r.Bg.R, r.Bg.G, r.Bg.B, 1)
+		rendering.StrokeRectBorder(pc, dx, f.Y, f.W, f.H, 4, 1,
 			r.InputBorder.R, r.InputBorder.G, r.InputBorder.B, r.InputBorder.A)
 		switch f.Kind {
 		case cpFieldHex:
-			in.paintText(pc, "#", f.X+5, f.Y+f.H/2, r.InputFont, r.PlaceholderColor)
+			px := dx + 5
+			if in.rtl() {
+				px = dx + f.W - 12
+			}
+			in.paintText(pc, "#", px, f.Y+f.H/2, r.InputFont, r.PlaceholderColor)
 		case cpFieldAlpha:
-			in.paintText(pc, "%", f.X+f.W-12, f.Y+f.H/2, r.InputFont, r.PlaceholderColor)
+			px := dx + f.W - 12
+			if in.rtl() {
+				px = dx + 5
+			}
+			in.paintText(pc, "%", px, f.Y+f.H/2, r.InputFont, r.PlaceholderColor)
 		default:
-			// 数字步进器：上下三角。
+			// 数字步进器：上下三角（RTL 在左）。
 			sx := f.X + f.W - r.StepperW
-			drawCpStepper(pc, sx, f.Y, r.StepperW, f.H, r.PlaceholderColor)
+			if in.rtl() {
+				sx = f.X
+			}
+			drawCpStepper(pc, in.mxBox(sx, r.StepperW, size.Width), f.Y, r.StepperW, f.H, r.PlaceholderColor)
 		}
 	}
 	// 渐变预设（单色预设行下方）。
@@ -729,7 +795,9 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 				t := float64(i) / float64(steps-1)
 				col := gradientColorAt(stops, t)
 				rr2, gg2, bb2, _ := col.ToRGB()
-				rendering.FillRect(pc, gx+float64(i)*r.PresetColorSize*2/float64(steps), gy, r.PresetColorSize*2/float64(steps)+0.6, r.PresetColorSize, float64(rr2)/255, float64(gg2)/255, float64(bb2)/255, 1)
+				stepW := r.PresetColorSize*2/float64(steps) + 0.6
+				sx := in.mxBox(gx+float64(i)*r.PresetColorSize*2/float64(steps), stepW, size.Width)
+				rendering.FillRect(pc, sx, gy, stepW, r.PresetColorSize, float64(rr2)/255, float64(gg2)/255, float64(bb2)/255, 1)
 			}
 		}
 	}
@@ -742,7 +810,7 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 			if px+r.PresetColorSize > size.Width-8 {
 				break
 			}
-			rendering.FillRoundRect(pc, px, py0, r.PresetColorSize, r.PresetColorSize, r.RadiusSM, float64(pr)/255, float64(pg)/255, float64(pb)/255, pa)
+			rendering.FillRoundRect(pc, in.mxBox(px, r.PresetColorSize, size.Width), py0, r.PresetColorSize, r.PresetColorSize, r.RadiusSM, float64(pr)/255, float64(pg)/255, float64(pb)/255, pa)
 		}
 	}
 }

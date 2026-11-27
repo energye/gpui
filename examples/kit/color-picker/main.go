@@ -50,15 +50,18 @@ var (
 	cpWin   *kit.Window
 	cpLive0 bool
 	// 渐变编辑 live 面：OnChangeGradient / OnOpenChange 回写（audit facts 读）。
-	cpLive6Open     bool
-	cpLive0Hex      string
-	cpLive0RGB      string
-	cpLive0Format   string
-	cpLive6Stops    = gradStopsAB()
-	cpLive7Stops    = gradStopsAB()
-	cpLive8Stops    = gradStopsABC()
-	cpLive9Stops    = gradStopsAB()
-	cpLive10Cleared bool
+	cpLive6Open      bool
+	cpLive0Hex       string
+	cpLive0RGB       string
+	cpLive6Cleared   bool
+	cpLive6Complete  int
+	cpLive11Complete int
+	cpLive0Format    string
+	cpLive6Stops     = gradStopsAB()
+	cpLive7Stops     = gradStopsAB()
+	cpLive8Stops     = gradStopsABC()
+	cpLive9Stops     = gradStopsAB()
+	cpLive10Cleared  bool
 )
 
 func gradStopsAB() []kit.ColorModelStop {
@@ -130,6 +133,8 @@ func cpFixtures() []cpFixture {
 	f6.AllowClear = true
 	f6.ModeOptions = []string{kit.ColorPickerModeSingle, kit.ColorPickerModeGradient}
 	f6.OnOpenChange = func(o bool) { cpLive6Open = o }
+	f6.OnClear = func() { cpLive6Cleared = true }
+	f6.OnChangeComplete = func(v kit.ColorModelValue) { cpLive6Complete++ }
 	f6.OnChangeGradient = func(s []kit.ColorModelStop) {
 		cpLive6Stops = append([]kit.ColorModelStop(nil), s...)
 	}
@@ -176,6 +181,13 @@ func cpFixtures() []cpFixture {
 	f10.DefaultSet = true
 	f10.OnClear = func() { cpLive10Cleared = true }
 
+	// onChangeComplete 专用夹具（避免其他用例累计干扰计数）。
+	f11 := def
+	f11.TrackID = "cp#11"
+	f11.Gradient = true
+	f11.GradientStops = gradStopsAB()
+	f11.OnChangeComplete = func(v kit.ColorModelValue) { cpLive11Complete++ }
+
 	return []cpFixture{
 		{ID: "cp#0", Demo: cpBasic, Props: f0},
 		{ID: "cp#1", Demo: cpPreset, Props: f1},
@@ -188,6 +200,7 @@ func cpFixtures() []cpFixture {
 		{ID: "cp#8", Demo: cpGrad, Props: f8},
 		{ID: "cp#9", Demo: cpGrad, Props: f9},
 		{ID: "cp#10", Demo: cpClear, Props: f10},
+		{ID: "cp#11", Demo: cpGrad, Props: f11},
 	}
 }
 
@@ -220,6 +233,9 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	}
 	out["cp#0.is_open"] = cpLive0
 	out["cp#6.is_open"] = cpLive6Open
+	out["cp#6.live_cleared"] = cpLive6Cleared
+	out["cp#6.live_complete_count"] = float64(cpLive6Complete)
+	out["cp#11.live_complete_count"] = float64(cpLive11Complete)
 	out["cp#10.live_cleared"] = cpLive10Cleared
 	out["cp#0.live_hex"] = cpLive0Hex
 	out["cp#0.live_rgb"] = cpLive0RGB
@@ -307,6 +323,7 @@ func main() {
 	auditReal := flag.Bool("audit", false, "real-window audit (JSON)")
 	fpMode := flag.String("fp", "", "fingerprint lane: baseline|check")
 	themeName := flag.String("theme", "default", "theme lane")
+	dirName := flag.String("dir", "", "direction lane: rtl")
 	flag.Parse()
 	specPath := filepath.Join("examples", "kit", "color-picker", "spec.json")
 
@@ -333,6 +350,10 @@ func main() {
 	}
 
 	cfg := kit.AppConfig{Name: "kit-color-picker", Theme: uitest.ThemeTokens(*themeName)}
+	if *dirName == "rtl" {
+		cfg.Dir = kit.ScopeDirRTL
+		os.Setenv("GPUI_AUDIT_DIR", "rtl")
+	}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{

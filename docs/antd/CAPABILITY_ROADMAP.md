@@ -50,7 +50,7 @@
 
 **TimePicker 运行期交互（2026-11-25）**：开合 onChanged→SetState 重建已修复并真窗四主题验证（B-tp1 加几何证明面板挂载）；官方读数 8 demo 生成（trigger 32/40 对上）。余 RangePicker/disabledTime/changeOnScroll/coloredPopup/placement/overlay flip(F4)/locale 待回填。
 
-**ColorPicker 运行期交互（2026-11-25）**：开合 onChanged→SetState 重建已修复并真窗四主题验证（B-cp1 加几何证明面板挂载）；官方读数 8 demo 生成（trigger 32×32/小 24×24 对上）。余 取色器吸管/渐变 Color/Color 方法/pure-panel/panel-render/placement/overlay flip(F4)/locale 待回填。
+**ColorPicker 收口（2026-11-28）**：渐变 stop 编辑器（点条新增/拖手柄/拖出删除）+ 面板 operation（mode Segmented 单色/渐变 + 清除）+ 颜色文本输入（HEX/RGB/HSB/alpha，键入/步进/失焦提交）+ format 点击循环 + RTL 镜像 + onChangeComplete；官方读数四主题 0 红；余 取色器吸管（平台）/Color 方法表/web 专属/面板绘制近似为声明差异。
 
 **Upload 运行期交互（2026-11-25）**：加/移除文件 onChanged→SetState 重建已修复并真窗四主题验证（UP-r1 移除文件后 rect 96→64 证列表缩减真挂载）；官方读数 9 demo 生成。余 原生文件对话框宿主接入/预览图(禁图)/拖拽排序裁剪/locale 待回填。
 

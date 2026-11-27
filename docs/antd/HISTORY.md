@@ -2917,3 +2917,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：四主题 `-spec-auto` failed=0；四主题 `--audit` pass（default 27 例；CP-i2 首跑一次 `cp-popup-cp#0` 锚点未命中=换帧抖动，连跑两次全绿按 flake 记录放行）；四主题 `-fp check` red=0；api-audit 16 implemented/18 diff/red=0；coverage/validate OK。
 - **评估（能否转 🟩）：否（如实）**——真实剩余=RTL 横排镜像、onChangeComplete；声明差异=吸管平台、Color 方法表、web 专属、面板绘制近似、format 点击循环。
 - **提交**：本提交（`[组件] ColorPicker 面板颜色输入 + 单色/渐变切换`）。
+
+### 组件轮：ColorPicker 转绿（🟨→🟩，第二十八个）（F3，2026-11-28）
+
+- **补齐最后两项**：
+  - **RTL 镜像**：`ScopeCtx.Dir` 驱动；触发框（色块/文本/清除图标）、面板（操作栏、渐变条与手柄、饱和度块与选中点、色相/透明度条、format/输入框/步进器、预设行）全部按 LTR 几何绘制并镜像显示；命中把显示 x 反射回 LTR 空间复用同一套几何，`-dir rtl` 车道 + `GPUI_AUDIT_DIR=rtl`。
+  - **onChangeComplete**：新增 `ColorPickerProps.OnChangeComplete(ColorModelValue)`（聚合值：单色或 stops）；取色块点击、渐变条新增/拖动结束/拖出删除各触发一次；输入提交/预设/清除按官方不触发。
+- **修复**：onChangeComplete 计数用例首版用共享夹具被其他用例累计（got 2）→ 新增专用夹具 cp#11；真窗用例打开后补 2 帧等待消除弹层登记换帧竞态（CP-i2 曾一次锚点未命中，连跑两次全绿）。
+- **spec**：用例 27 → 31（新增 CP-r1 镜像色条新增/CP-r2 镜像操作栏清除/CP-r3 镜像触发框清除/CP-r4 镜像 format/CP-i3 onChangeComplete）；差异收敛 DIFF-005/006/009 关闭，保留声明项 DIFF-001/002/003/004/007/008。
+- **性能**：mount 0.66ms / 批量 100 2.64ms / 失效重绘 0.006ms / 稳态 0 帧（本轮无新增常驻绘制成本；RTL 仅镜像坐标）。
+- **冗余复盘**：RTL 采用「命中反射回 LTR + 绘制镜像」单一机制，未复制第二套几何；complete 走 `currentValue/emitComplete` 单口；未新增重复状态。
+- **根因与修复层**：剩余缺口=方向布局与完成事件未消费（组件层 + 示例 dir 车道），全部落在 `ui/kit/color_picker_*`；未改引擎。
+- **方案取舍**：渐变 stop 手柄删除仅指针语义（拖出 130px），键盘 Delete 不造伪；format 下拉以点击循环代替（DIFF-008）；吸管平台不可做（DIFF-001）。
+- **完美形态四象限**：逻辑 单测 15 组（含 RTL 镜像/complete 语义）U；视觉 四主题 fp Δ=0 + 官方读数 0 红 U；交互 真窗 31 例 × 四主题 + RTL 车道 U；动画：无（声明差异）。
+- **验收证据**：四主题 `-spec-auto` failed=0、`--audit` pass、`-fp check` red=0；RTL 车道 default/compact/dark/dark-compact 全 pass；officialcheck 四主题 8 行 0 红 0 unmatched；api-audit 17 implemented/17 diff/red=0；coverage/validate OK；roundgate/dockey 0；全示例 build 绿。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（吸管=平台、Color 方法表、web 专属、面板绘制近似、format 点击循环、locale 仅 zh/en）。PROGRESS **28 🟩 / 37 🟨**。
+- **提交**：本提交（`[组件] ColorPicker 转绿：RTL 镜像 + onChangeComplete`）。

@@ -248,7 +248,7 @@
       "table": "API",
       "parent": "",
       "desc": "颜色选择完成的回调，通过 `onChangeComplete` 对 `value` 受控时拖拽不会改变展示颜色",
-      "kit": "diff:DIFF-009"
+      "kit": "ColorPickerProps.OnChangeComplete"
     },
     {
       "name": "onFormatChange",
@@ -2271,22 +2271,8 @@
       "id": "DIFF-004",
       "item": "locale/RTL",
       "official": "多语言",
-      "kit": "locale 覆盖已实现（预设/清除文案，zh/en）；RTL 未实现（触发框/面板横排镜像）",
-      "why": "locale 已落地；RTL 待回填（真实缺口）"
-    },
-    {
-      "id": "DIFF-005",
-      "item": "面板颜色文本输入",
-      "official": "面板内 hex/rgb/hsb 文本输入 + 步进器（ColorInput）",
-      "kit": "未实现：面板内无颜色文本输入/步进器（取色走饱和度板/色条/预设）",
-      "why": "真实缺口，待回填（输入类面板件）"
-    },
-    {
-      "id": "DIFF-006",
-      "item": "mode 单色/渐变切换",
-      "official": "mode='single'|'gradient'|数组，面板 Segmented 切换并显示操作栏",
-      "kit": "未实现 Segmented 切换；以 Gradient+stops 数据形态进入渐变模式（GradientStopsSet=受控）",
-      "why": "真实缺口，待回填（操作栏/Segmented）"
+      "kit": "locale 覆盖已实现（预设/清除/单色/渐变色文案，zh/en）；RTL 已实现（触发框/面板/输入行镜像）",
+      "why": "locale 仅 zh/en 覆盖（其余语言未接）；RTL 已落地"
     },
     {
       "id": "DIFF-007",
@@ -2301,13 +2287,6 @@
       "official": "面板 format 下拉 Select（HEX/HSB/RGB）",
       "kit": "点击 format 文本循环 HEX→HSB→RGB（无下拉弹层）；onFormatChange 回调同官方",
       "why": "下拉弹层与弹层内嵌套选择器未实现，循环为等价控制动词"
-    },
-    {
-      "id": "DIFF-009",
-      "item": "onChangeComplete",
-      "official": "交互完成回调（拖动/点击结束触发一次）",
-      "kit": "未实现：改值经 onChange/onChangeGradient 即时上报，无独立 complete 事件",
-      "why": "真实缺口，待回填（拖动生命周期事件）"
     }
   ],
   "benchmark": {
@@ -2349,7 +2328,7 @@
         "功能 API 表"
       ],
       "apiRows": 34,
-      "minElements": 11
+      "minElements": 12
     },
     "sections": [
       {
@@ -2361,8 +2340,8 @@
               {
                 "kind": "exists",
                 "anchor": "cp",
-                "min": 11,
-                "note": "11 个 TrackedRect（cp#0..#10）"
+                "min": 12,
+                "note": "12 个 TrackedRect（cp#0..#11）"
               }
             ]
           },
@@ -2658,6 +2637,42 @@
               }
             ],
             "theme": "dark-compact"
+          },
+          {
+            "name": "CP-r4 镜像 format 选择（RTL）",
+            "dir": "rtl",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#0",
+                  "frac": [
+                    0.940171,
+                    0.926174
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#0.live_format",
+                "expect": "hsb",
+                "note": "输入行 RTL：format 在右端"
+              }
+            ]
           }
         ]
       },
@@ -3279,6 +3294,9 @@
                 }
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "click": {
                   "anchor": "cp-popup-cp#6",
                   "frac": [
@@ -3317,6 +3335,9 @@
                     0.5
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "click": {
@@ -3371,6 +3392,9 @@
                 }
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "click": {
                   "anchor": "cp-popup-cp#0",
                   "frac": [
@@ -3415,6 +3439,9 @@
                 }
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "click": {
                   "anchor": "cp-popup-cp#0",
                   "frac": [
@@ -3445,6 +3472,145 @@
                 "expr": "fact:cp#0.live_format",
                 "expect": "rgb",
                 "note": "HEX→HSB→RGB 循环"
+              }
+            ]
+          },
+          {
+            "name": "CP-r1 镜像色条新增 stop（RTL）",
+            "dir": "rtl",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#8"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#8",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#8",
+                  "frac": [
+                    0.732906,
+                    0.038217
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#8.live_stop_count",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp#8.live_stops_css",
+                "expect": "linear-gradient(90deg, rgb(16, 142, 233) 0%, rgb(72, 135, 181) 25%, rgb(128, 128, 128) 50%, rgb(135, 208, 104) 100%)",
+                "note": "RTL 镜像：屏幕左侧=轨道右端，点击处 LTR=25% 插入插值 stop"
+              }
+            ]
+          },
+          {
+            "name": "CP-r2 镜像操作栏清除（RTL）",
+            "dir": "rtl",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#6",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#6",
+                  "frac": [
+                    0.059829,
+                    0.052023
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#6.live_cleared",
+                "expect": true,
+                "note": "操作栏清除图标在 RTL 行左端"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup_count",
+                "expect": 1,
+                "note": "官方 operation 清除不清面板（仅清值）"
+              }
+            ]
+          },
+          {
+            "name": "CP-i3 onChangeComplete 交互完成",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#11"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#11",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#11",
+                  "frac": [
+                    0.5,
+                    0.423567
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "cp-popup-cp#11",
+                  "frac": [
+                    0.42735,
+                    0.936306
+                  ]
+                }
+              },
+              {
+                "typeText": "00FF00"
+              },
+              {
+                "key": "Enter"
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#11.live_complete_count",
+                "expect": 1,
+                "note": "取色块点击触发一次 onChangeComplete；hex 输入提交不触发"
               }
             ]
           }
@@ -3482,6 +3648,38 @@
                 "expr": "fact:cp.popup_count",
                 "expect": 0,
                 "note": "清除点击不开面板"
+              }
+            ]
+          },
+          {
+            "name": "CP-r3 镜像触发框清除图标（RTL）",
+            "dir": "rtl",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cp#10"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cp#10",
+                  "frac": [
+                    0.183333,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp#10.live_cleared",
+                "expect": true,
+                "note": "触发框清除图标在 RTL 左端"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cp.popup_count",
+                "expect": 0
               }
             ]
           }

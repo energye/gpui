@@ -47,6 +47,34 @@ type cpSegment struct {
 	W, H  float64
 }
 
+// ---------- RTL ----------
+
+func (in *ColorPickerInstance) rtl() bool { return in.ctx.Dir == ScopeDirRTL }
+
+// mxBox mirrors an LTR box within total width (RTL display x).
+func (in *ColorPickerInstance) mxBox(x, w, total float64) float64 {
+	if in.rtl() {
+		return total - x - w
+	}
+	return x
+}
+
+// mxCenter mirrors an LTR center within total width.
+func (in *ColorPickerInstance) mxCenter(c, total float64) float64 {
+	if in.rtl() {
+		return total - c
+	}
+	return c
+}
+
+// ltrX converts a displayed x back to LTR space (hit-testing reuse).
+func (in *ColorPickerInstance) ltrX(x, total float64) float64 {
+	if in.rtl() {
+		return total - x
+	}
+	return x
+}
+
 // ---------- mode / format ----------
 
 func (in *ColorPickerInstance) modeOptions() []string {
@@ -347,7 +375,7 @@ func (in *ColorPickerInstance) syncPanelInputs() {
 		x, y, w, h := in.editorRect(f)
 		ti.Resize(w, h)
 		ti.SetText(in.inputText(f.Kind))
-		ti.Place(in.panelCanvas, x, y)
+		ti.Place(in.panelCanvas, in.mxBox(x, w, in.r.PanelWidth), y)
 	}
 }
 
