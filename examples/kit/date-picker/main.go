@@ -42,6 +42,7 @@ const (
 	dpDis     = "禁用"
 	dpDisDate = "不可选择日期"
 	dpSize    = "三种大小"
+	dpWeek    = "周选择"
 )
 
 var (
@@ -52,6 +53,7 @@ var (
 	dpLive6Clear bool
 	dpLive6View  kit.DateEngineDate
 	dpLive7Month int
+	dpLive10     kit.DateEngineDate
 )
 
 type dpFixture struct {
@@ -127,6 +129,14 @@ func dpFixtures() []dpFixture {
 	f9.DefaultSet = true
 	f9.DefaultValue = kit.DateEngineDateOf(2026, 8, 1)
 
+	// 周选择（picker=week）：点任一日提交该周周首（zh 周一起）。
+	f10 := def
+	f10.TrackID = "dp#10"
+	f10.Picker, f10.PickerSet = kit.DatePickerPickerWeek, true
+	f10.DefaultSet = true
+	f10.DefaultValue = kit.DateEngineDateOf(2026, 9, 16)
+	f10.OnChange = func(d kit.DateEngineDate) { dpLive10 = d }
+
 	return []dpFixture{
 		{ID: "dp#0", Demo: dpBasic, Props: f0},
 		{ID: "dp#1", Demo: dpFormat, Props: f1},
@@ -138,6 +148,7 @@ func dpFixtures() []dpFixture {
 		{ID: "dp#7", Demo: dpBasic, Props: f7},
 		{ID: "dp#8", Demo: dpBasic, Props: f8},
 		{ID: "dp#9", Demo: dpBasic, Props: f9},
+		{ID: "dp#10", Demo: dpWeek, Props: f10},
 	}
 }
 
@@ -181,6 +192,8 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out["dp.live6_cleared"] = dpLive6Clear
 	out["dp.live6_view"] = fmt.Sprintf("%04d-%02d", dpLive6View.Year, dpLive6View.Month)
 	out["dp.live7_month"] = dpLive7Month
+	out["dp.live10_day"] = dpLive10.Day
+	out["dp.live10_month"] = dpLive10.Month
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["dp.popup_count"] = float64(reg.Len())
@@ -227,6 +240,7 @@ func dpPageMeta() doc.Meta {
 			"未实现：RangePicker(DIFF-001)/week 面板·mode·presets·multiple(DIFF-002)/时间选择(DIFF-003)/动效",
 		},
 		Demos: []doc.Demo{
+			{Title: dpWeek, Note: "官方 week：点任一日提交该周周首。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRow(dpWeek) }},
 			{Title: dpBasic, Note: "官方 basic：默认日期选择。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRow(dpBasic) }},
 			{Title: dpFormat, Note: "官方 format：YYYY/MM/DD。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRow(dpFormat) }},
 			{Title: dpDis, Note: "官方 disabled：禁用。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRow(dpDis) }},

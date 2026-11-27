@@ -1205,3 +1205,11 @@
 | kit | `ui/kit/date_picker_render` | `kind/mode` + `panelSize`（按模式）/`shiftPanel`（月/年/十年）/`drill`/`selectMonth/selectYear/selectQuarter/commit`；`paintMonthPanel/paintYearPanel/paintQuarterPanel/paintMonthYearCell`；`DisplayFormat`/`PanelKind`/`PanelMode` 查询口；触发框默认格式按 picker | 面板族与切换 |
 | kit | `ui/kit/date_picker_props` | `DefaultDatePickerProps.Format` 置空（默认格式由 picker 派生） | month `YYYY-MM`/year `YYYY`/quarter `YYYY-[Q]Q`/week `YYYY-wo` |
 | 示例 | `examples/kit/date-picker` | +dp#7/#8/#9（month/year/quarter）；facts kind/panel_w/panel_h/text、live7_month；用例 +3（尺寸/选月/下钻） | 四主题 audit + fp 重基线 |
+
+## 2026-11-27 修订（DatePicker picker=week 面板）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/date_picker_theme` | +`WeekPadH`（paddingSM=12）；`DatePickerPanelSize` week → 8×cell+2×12=312 |
+| kit | `ui/kit/date_picker_render` | week 分支：周号首列/选中周整行/点任一日提交该周周首（locale 周起）/`YYYY-wo` 默认格式 | picker=week 落地 |
+| 示例 | `examples/kit/date-picker` | 「周选择」独立段（首屏）+ dp#10；真窗用例 DP-p4；facts live10_* | 四主题 audit + fp 重基线 |

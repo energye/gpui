@@ -2453,3 +2453,22 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp` Δ=0；api-audit red=0（40 impl/72 diff）；coverage PASS；officialcheck 0 红 0 unmatched；officialrect red=0（unmatched=40 报告面）；性能 headless：mount 0.14–0.19ms、batch100 1.86–2.82ms、稳态 ≤0.0016ms、失效 3.11–6.44ms；
 - **未做**：week 面板；mode/presets/multiple/order/needConfirm；showTime；RangePicker；locale 属性/RTL。
 - **提交**：本提交（`[组件] DatePicker 面板族：month/year/quarter + header 下钻`）。
+
+### 组件轮：DatePicker picker=week 面板（周号列 + 选周提交 + 窗口自测）（F3，2026-11-27）
+
+> **对标卡（模板 §3；数值取自 antd `date-picker/style/panel.ts` 与 demo 快照，零截图）**
+> - **几何**：week 面板宽=8×cellWidth36 + 2×paddingSM12=312、高同 date=308；body padding 8/12；首列周号列宽=cellWidth；选中周整行高亮 controlItemBgHover
+> - **交互规则**：点任一日 → 提交该周周首（zh 周一起/周日起随 locale）并关闭；周号列显示 `W{weekNumber}`；触发框默认格式 `YYYY-wo`
+> - **demo 覆盖表**：官方 week 模式 → 本轮对齐；mode/switchable/presets/multiple/order/needConfirm → 缺失(DIFF-002)
+> - **缺口清单**：mode/presets/multiple/order/needConfirm、showTime、RangePicker、locale 属性/RTL
+
+- **实现**：新增 week 面板——宽 8 列（`WeekPadH=paddingSM`）、首列周号（`WeekNumber(matrix[row][0])`）、选中周整行高亮；点击路由按「周号列 + 日期列 1..7」，提交 `weekStart` 行首日（locale 周起：`(DayOfWeek-view)-weekStart`）；触发框默认格式 `YYYY-wo`。
+- **窗口自测**：新增「周选择」独立段（放在「说明」之后=首屏）与 dp#10 卡；真窗 DP-p4 点 row2 日格 → 提交 2026-09-14（周一）并关闭；单测 `TestDatePickerWeekPanel` 同坐标验证 312×308 与周首提交。
+- **K9 实证**：dp#10 初版在 y≈808（需滚动）时同一局部点击落到约 2 行之上（提交 8-31），移到首屏零滚动后通过——**滚动后弹层内点击坐标偏移**实证，已回填 ISSUES K9。
+- **冗余复盘**：周号/周首复用引擎 `WeekNumber/DayOfWeek` 与 `weekStart`（未自算）；面板底/文本/选中色复用现有绘制；无第二份周计算。
+- **根因与修复层**：缺口=picker 无 week 分支；修复在渲染/路由（date_picker_render.go）。
+- **方案取舍**：week 面板自身宽度按 8 列+paddingSM（312，官方 body padding 语义），不沿用 date 的 288；周号文案用 `W{n}`（官方只显示数字，locale 前缀留差异）。
+- **完美形态四象限**：逻辑 单测覆盖尺寸/周首提交 U；视觉 四主题 audit failed=0 + fp Δ=0、lint 首跑 1 条 frame-suspect 复跑 0/0（瞬态，记录）；交互 真窗选周 U；无动画。
+- **验收证据**：四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线 Δ=0；api-audit red=0（40/72）；coverage PASS（8 分区）；officialcheck 0/0；officialrect red=0（unmatched=40）。
+- **未做**：mode/presets/multiple/order/needConfirm；showTime；RangePicker；locale 属性/RTL。
+- **提交**：本提交（`[组件] DatePicker picker=week 面板：周号列 + 选周提交`）。

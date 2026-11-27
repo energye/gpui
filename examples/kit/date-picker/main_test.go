@@ -11,8 +11,8 @@ import (
 
 func TestDatePickerFixtures_DriftGuard(t *testing.T) {
 	fx := dpFixtures()
-	if len(fx) != 10 {
-		t.Fatalf("fixtures = %d want 10", len(fx))
+	if len(fx) != 11 {
+		t.Fatalf("fixtures = %d want 11", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "dp#"+itoa(i) {
@@ -34,8 +34,8 @@ func TestDatePickerFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 7 {
-		t.Fatalf("sections = %d want 7", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 8 {
+		t.Fatalf("sections = %d want 8", len(spec.Case.Structure.Sections))
 	}
 	if spec.Case.Structure.APIRows != 112 {
 		t.Fatalf("apiRows = %d want 112", spec.Case.Structure.APIRows)

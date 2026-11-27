@@ -4334,9 +4334,9 @@
     },
     {
       "id": "DIFF-002",
-      "item": "week 面板 + mode/presets/multiple/order/needConfirm/web 专属",
-      "official": "picker=week、mode/switchable、presets、multiple、order、needConfirm、panelRender/cellRender/components",
-      "kit": "date/month/year/quarter 面板已实现（date header 下钻 date→month→year）；week 面板与 mode/presets/multiple 等未实现",
+      "item": "mode/presets/multiple/order/needConfirm/web 专属",
+      "official": "mode/switchable、presets、multiple、order、needConfirm、panelRender/cellRender/components",
+      "kit": "date/week/month/year/quarter 面板已实现（date header 下钻）；mode/presets/multiple 等未实现",
       "why": "面板族剩余 + 交互小件"
     },
     {
@@ -4393,6 +4393,7 @@
     "structure": {
       "sections": [
         "说明",
+        "周选择",
         "基本",
         "格式化",
         "禁用",
@@ -4424,6 +4425,63 @@
                 "kind": "fact",
                 "expr": "fact:dp#0.picker",
                 "expect": "date"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "周选择",
+        "cases": [
+          {
+            "name": "DP-p4 选周提交周首（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "dp#10"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "dp#10",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "dp-popup-dp#10",
+                  "frac": [
+                    0.426,
+                    0.565
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live10_month",
+                "expect": 9
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live10_day",
+                "expect": 14,
+                "note": "点 row2 日格 → 该周周首（2026-09-14 周一）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.popup_count",
+                "expect": 0
               }
             ]
           }
@@ -4743,6 +4801,17 @@
                 "kind": "fact",
                 "expr": "fact:dp#9.text",
                 "expect": "2026-Q3"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#10.kind",
+                "expect": "week"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#10.panel_w",
+                "expect": 312,
+                "note": "8 列 ×36 + 2×paddingSM12"
               }
             ]
           },

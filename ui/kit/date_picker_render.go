@@ -100,6 +100,8 @@ func (in *DatePickerInstance) panelSize() (float64, float64) {
 		return r.PanelWidth, r.TextHeight + r.QuarterContentHeight
 	case in.mode == DateEngineModeMonth || in.mode == DateEngineModeYear:
 		return r.PanelWidth, r.TextHeight + r.YearPanelCellHeight*4
+	case in.kind == DatePickerPickerWeek:
+		return r.CellWidth*8 + 2*r.WeekPadH, r.PanelHeight
 	default:
 		return r.PanelWidth, r.PanelHeight
 	}
@@ -366,6 +368,27 @@ func (in *DatePickerInstance) onPanelTapAt(x, y float64) {
 		}
 		return
 	}
+	// week 面板：首列周号，日期列 1..7；点任一日 → 提交该周周首。
+	if in.kind == DatePickerPickerWeek {
+		gy := y - in.gridTop()
+		if gy < 0 {
+			return
+		}
+		row := int(gy / in.r.RowHeight)
+		col := int((x - in.r.WeekPadH) / in.r.CellWidth)
+		if row < 0 || row > 5 || col < 1 || col > 7 {
+			return
+		}
+		d := in.grid()[row][col-1]
+		if DatePickerIsDateDisabled(in.props, d) {
+			return
+		}
+		gen := in.gen()
+		lead := (gen.DayOfWeek(in.view) - in.weekStart + 7) % 7
+		weekStart := gen.AddDays(in.view, -lead)
+		in.commit(gen.AddDays(weekStart, row*7))
+		return
+	}
 	// date 面板。
 	gy := y - in.gridTop()
 	if gy < 0 {
@@ -521,10 +544,17 @@ func (in *DatePickerInstance) paintPanel(pc *rendering.PaintContext, size render
 // paintDatePanel draws the weekday row and 6×7 date grid.
 func (in *DatePickerInstance) paintDatePanel(pc *rendering.PaintContext, size rendering.Size) {
 	r := in.r
+	week := in.kind == DatePickerPickerWeek
+	padH := r.DatePanelPadH
+	colOff := 0
+	if week {
+		padH = r.WeekPadH
+		colOff = 1
+	}
 	wh := in.loc.WeekHeader(in.weekStart)
 	wy := r.TextHeight + r.BodyPadV + r.WeekdayHeight/2
 	for c := 0; c < 7; c++ {
-		cx := r.DatePanelPadH + float64(c)*r.CellWidth
+		cx := padH + float64(c+colOff)*r.CellWidth
 		label := wh[c]
 		tw := in.measureText(label, r.FontSize)
 		in.paintText(pc, label, cx+(r.CellWidth-tw)/2, wy, r.FontSize, r.CellInViewColor)
@@ -534,10 +564,31 @@ func (in *DatePickerInstance) paintDatePanel(pc *rendering.PaintContext, size re
 	matrix := in.grid()
 	today := DateEngineToday(gen)
 	top := in.gridTop()
+	weekSelRow := -1
+	if week && in.hasVal {
+		// 选中周 → 行号（与值同周即高亮整行）。
+		lead := (gen.DayOfWeek(in.view) - in.weekStart + 7) % 7
+		ws := gen.AddDays(in.view, -lead)
+		for row := 0; row < 6; row++ {
+			if gen.WeekNumber(gen.AddDays(ws, row*7), in.weekStart) == gen.WeekNumber(in.value, in.weekStart) && matrix[row][0].Year == in.view.Year {
+				weekSelRow = row
+			}
+		}
+	}
 	for row := 0; row < 6; row++ {
+		if week {
+			// 周号列 + 选中周底。
+			if row == weekSelRow {
+				rendering.FillRect(pc, padH, top+float64(row)*r.RowHeight, r.CellWidth*8, r.RowHeight, r.CellHoverBg.R, r.CellHoverBg.G, r.CellHoverBg.B, r.CellHoverBg.A)
+			}
+			wn := gen.WeekNumber(matrix[row][0], in.weekStart)
+			label := "W" + itoaInt(wn)
+			tw := in.measureText(label, r.FontSize)
+			in.paintText(pc, label, padH+(r.CellWidth-tw)/2, top+float64(row)*r.RowHeight+r.RowHeight/2, r.FontSize, r.CellOutViewColor)
+		}
 		for col := 0; col < 7; col++ {
 			d := matrix[row][col]
-			cx := r.DatePanelPadH + float64(col)*r.CellWidth
+			cx := padH + float64(col+colOff)*r.CellWidth
 			cy := top + float64(row)*r.RowHeight
 			innerX := cx + (r.CellWidth-r.CellHeight)/2
 			innerY := cy + r.CellPadV

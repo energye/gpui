@@ -221,3 +221,27 @@ func TestDatePickerHeaderDrill(t *testing.T) {
 		t.Fatalf("view = %d-%d want 2024-2", y, m)
 	}
 }
+
+func TestDatePickerWeekPanel(t *testing.T) {
+	p := DefaultDatePickerProps()
+	p.TrackID = "t-week"
+	p.Picker, p.PickerSet = DatePickerPickerWeek, true
+	p.DefaultSet = true
+	p.DefaultValue = DateEngineDateOf(2026, 9, 16) // 周三
+	var got DateEngineDate
+	p.OnChange = func(d DateEngineDate) { got = d }
+	in := newTestDatePicker(p)
+	if pw, ph := DatePickerPanelSize(in.r, in.kind); pw != 312 || ph != 308 {
+		t.Fatalf("week size = %gx%g want 312x308 (8 列 + 2×12)", pw, ph)
+	}
+	// 点 row2 的日期列（x=12+3*36+18、y=gridTop+2*36+18）→ 提交该周周首（zh 周一起）。
+	x := in.r.WeekPadH + 3*in.r.CellWidth + in.r.CellWidth/2
+	y := in.gridTop() + 2*in.r.RowHeight + in.r.RowHeight/2
+	in.onPanelTapAt(x, y)
+	if !got.SameDay(DateEngineDateOf(2026, 9, 14)) {
+		t.Fatalf("week pick got %+v want 2026-09-14", got)
+	}
+	if in.IsOpen() {
+		t.Fatal("week pick must close")
+	}
+}

@@ -39,6 +39,7 @@ type DatePickerResolved struct {
 	YearMonthCellWidth    float64     // controlHeightLG*1.5 = 60
 	QuarterContentHeight  float64     // controlHeightLG*1.4 = 56
 	YearPanelCellHeight   float64     // withoutTimeCellHeight = 66（年/月面板行高）
+	WeekPadH              float64     // week 面板横向 padding = paddingSM = 12
 	PanelBg               theme.Color // colorBgElevated
 	CellHoverBg           theme.Color // controlItemBgHover
 	CellSelectedBg        theme.Color // colorPrimary
@@ -82,6 +83,7 @@ func ResolveDatePicker(seed theme.Tokens, props DatePickerProps) DatePickerResol
 		YearMonthCellWidth:    seed.ControlHeightLG * 1.5,
 		QuarterContentHeight:  seed.ControlHeightLG * 1.4,
 		YearPanelCellHeight:   seed.ControlHeightLG * 1.65,
+		WeekPadH:              seed.PaddingSM,
 		PanelBg:               seed.ColorBgElevated,
 		CellHoverBg:           seed.ControlItemBgHover,
 		CellSelectedBg:        seed.ColorPrimary,
@@ -107,6 +109,8 @@ func DatePickerPanelSize(r DatePickerResolved, picker DatePickerPicker) (float64
 		return r.PanelWidth, r.TextHeight + r.YearPanelCellHeight*4
 	case DatePickerPickerQuarter:
 		return r.PanelWidth, r.TextHeight + r.QuarterContentHeight
+	case DatePickerPickerWeek:
+		return r.CellWidth*8 + 2*r.WeekPadH, r.PanelHeight
 	default:
 		return r.PanelWidth, r.PanelHeight
 	}
