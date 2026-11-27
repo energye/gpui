@@ -289,7 +289,7 @@ func (c *layoutCache) patchRows(textStr string, oldA, oldB, newA, newB, delta in
 	}
 	lh := lineHeightFor(face, fontSize, lineSpacing)
 	if maxWidth > 0 && face != nil {
-		fresh, freshMarks = c.wrapSpan(parts, face, fontSize, maxWidth, lh, gen)
+		fresh, freshMarks = c.wrapSpan(parts, face, fontSize, maxWidth, lh, approxCharW, gen)
 	} else if maxWidth > 0 {
 		fresh, freshMarks = c.estSpan(parts, fontSize, maxWidth, approxCharW, lh, gen)
 	} else {
@@ -297,7 +297,7 @@ func (c *layoutCache) patchRows(textStr string, oldA, oldB, newA, newB, delta in
 			// 单行快径命中(遗留#1):只重整变更 run,前后缀复用。
 			fresh, freshMarks = row, marks
 		} else {
-			fresh, freshMarks = c.rowSpan(parts, face, fontSize, lh, gen)
+			fresh, freshMarks = c.rowSpan(parts, face, fontSize, lh, approxCharW, gen)
 		}
 	}
 	removedH := 0.0
@@ -555,12 +555,12 @@ func (c *layoutCache) patchIndex(lo, hi int, fresh []TextLayoutLine, removedH fl
 
 // rowSpan/wrapSpan/estSpan为变化区局部构建(调用方已切分为硬段并变基到
 // 全局,单段时免全量换行扫描),命中跨文档缓存.
-func (c *layoutCache) rowSpan(parts []hardPart, face text.Face, fontSize, lh float64, gen uint64) ([]TextLayoutLine, []uint64) {
-	return c.rowLinesParts(parts, face, fontSize, lh, gen)
+func (c *layoutCache) rowSpan(parts []hardPart, face text.Face, fontSize, lh, approxCharW float64, gen uint64) ([]TextLayoutLine, []uint64) {
+	return c.rowLinesParts(parts, face, fontSize, lh, approxCharW, gen)
 }
 
-func (c *layoutCache) wrapSpan(parts []hardPart, face text.Face, fontSize, maxWidth, lh float64, gen uint64) ([]TextLayoutLine, []uint64) {
-	return c.partLines(parts, face, fontSize, maxWidth, lh, 0, gen, c.segs,
+func (c *layoutCache) wrapSpan(parts []hardPart, face text.Face, fontSize, maxWidth, lh, approxCharW float64, gen uint64) ([]TextLayoutLine, []uint64) {
+	return c.partLines(parts, face, fontSize, maxWidth, lh, approxCharW, gen, c.segs,
 		func(seg string) []text.WrapResult { return wrapFaceResults(seg, face, maxWidth) })
 }
 

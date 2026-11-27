@@ -292,7 +292,7 @@ func BuildTextLayoutExWithSpacing(textStr string, face text.Face, fontSize float
 	}
 	for _, w := range wrapped {
 		lineText := w.Text
-		carets, width, glyphs, gruns, runRTL := buildCaretsForLineWithRuns(lineText, face, letterSpacing, wordSpacing)
+		carets, width, glyphs, gruns, runRTL := buildCaretsForLineWithRuns(lineText, face, letterSpacing, wordSpacing, fontSize, approxCharW)
 		lines = append(lines, assembleRow(w, lineText, w.Start, w.End, carets, width, glyphs, gruns, runRTL, lh))
 	}
 	truncated := false
@@ -475,11 +475,11 @@ func (l *TextLayout) DamageRectForRows(startRow, endRow int) Rect {
 
 // materializeWrappedRow把一段回绕结果物化为行(主构建与段缓存共用,同源).
 // 行内caret为行内相对偏移(绝对值=相对值+w.Start);行起止为父坐标.
-func materializeWrappedRow(w text.WrapResult, face text.Face, lh float64) TextLayoutLine {
+func materializeWrappedRow(w text.WrapResult, face text.Face, lh, fontSize, approxCharW float64) TextLayoutLine {
 	lineText := w.Text
 	start := w.Start
 	end := w.End
-	carets, width, glyphs, gruns, runRTL := buildCaretsForLineWithRuns(lineText, face, 0, 0)
+	carets, width, glyphs, gruns, runRTL := buildCaretsForLineWithRuns(lineText, face, 0, 0, fontSize, approxCharW)
 	return assembleRow(w, lineText, start, end, carets, width, glyphs, gruns, runRTL, lh)
 }
 
@@ -646,15 +646,10 @@ func (l *TextLayout) LineHeight(idx int) float64 {
 	return lineHeightFor(l.Face, l.FontSize, l.LineSpacing)
 }
 
-func buildCaretsForLine(line string, face text.Face) ([]GlyphCaret, float64, []text.ShapedGlyph) {
-	carets, width, glyphs, _, _ := buildCaretsForLineWithRuns(line, face, 0, 0)
-	return carets, width, glyphs
-}
-
 // Runs is nil when the line has no batchable glyphs (nil-face estimate or
 // unshaped fallback); callers keep the legacy paint path then.
 // runRTL mirrors the shaping runs (nil unless the shaped path succeeded).
-func buildCaretsForLineWithRuns(line string, face text.Face, letterSpacing, wordSpacing float64) ([]GlyphCaret, float64, []text.ShapedGlyph, []LineGlyphRun, []bool) {
+func buildCaretsForLineWithRuns(line string, face text.Face, letterSpacing, wordSpacing, fontSize, approxCharW float64) ([]GlyphCaret, float64, []text.ShapedGlyph, []LineGlyphRun, []bool) {
 	if line == "" {
 		return []GlyphCaret{{ByteOff: 0, X: 0}}, 0, nil, nil, nil
 	}
@@ -663,7 +658,15 @@ func buildCaretsForLineWithRuns(line string, face text.Face, letterSpacing, word
 		var carets []GlyphCaret
 		var glyphs []text.ShapedGlyph
 		x := 0.0
-		adv := 10.0
+		if fontSize <= 0 {
+			fontSize = 14
+		}
+		if approxCharW <= 0 {
+			approxCharW = 0.55
+		}
+		// 与 measureLine/naturalWidth 同一估算字宽（此前写死 10.0 导致布局宽
+		// 与度量宽不一致：长单行光标可滚动范围/内容宽打架，K5）。
+		adv := fontSize * approxCharW
 		carets = append(carets, GlyphCaret{ByteOff: 0, X: 0})
 		for idx, r := range line {
 			glyphs = append(glyphs, text.ShapedGlyph{GID: 0, Cluster: 0, X: x, XAdvance: adv})

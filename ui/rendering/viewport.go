@@ -67,7 +67,7 @@ type RenderViewport struct {
 
 // NewRenderViewport creates a viewport with optional content child.
 func NewRenderViewport(content RenderObject) *RenderViewport {
-	v := &RenderViewport{maxScrollY: -1}
+	v := &RenderViewport{maxScrollY: -1, maxScrollX: -1}
 	v.Init(v)
 	v.SetRelayoutBoundary(true)
 	// The viewport is its own repaint boundary (Flutter-aligned: a scroll
@@ -162,15 +162,17 @@ func (v *RenderViewport) setScrollOffset(x, y float64, cancelBallistic bool) {
 		// 垂直视口水平滚动范围恒 0（Flutter 垂直 ScrollView 语义）。
 		x = 0
 	} else {
-		maxX := v.maxScrollX
-		if maxX < 0 {
-			maxX = 0
-		}
-		if x < 0 {
+		// maxX < 0 = 尚未布局（内容宽度未知）：先允许正偏移，Layout 再按内容夹紧
+		//（与 maxScrollY 的未设哨兵同语义；编辑框长单行随光标滚动即依赖此序）。
+		if maxX := v.maxScrollX; maxX >= 0 {
+			if x < 0 {
+				x = 0
+			}
+			if x > maxX {
+				x = maxX
+			}
+		} else if x < 0 {
 			x = 0
-		}
-		if x > maxX {
-			x = maxX
 		}
 	}
 	if x == v.scrollX && y == v.scrollY {
@@ -276,9 +278,10 @@ func (v *RenderViewport) MaxScrollY() float64 {
 	return v.maxScrollY
 }
 
-// MaxScrollX returns the horizontal clamp (0 unless AllowHorizontal).
+// MaxScrollX returns the horizontal clamp (0 unless AllowHorizontal; unset
+// before first Layout reads as 0 for scrollbar/caller purposes).
 func (v *RenderViewport) MaxScrollX() float64 {
-	if v == nil || !v.AllowHorizontal {
+	if v == nil || !v.AllowHorizontal || v.maxScrollX < 0 {
 		return 0
 	}
 	return v.maxScrollX

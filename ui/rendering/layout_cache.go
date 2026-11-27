@@ -122,12 +122,12 @@ func (c *layoutCache) cachedLinesFull(textStr string, face text.Face, fontSize, 
 			var out []TextLayoutLine
 			var marks []uint64
 			for _, w := range wrapFaceResults(textStr, face, maxWidth) {
-				out = append(out, materializeWrappedRow(w, face, lh))
+				out = append(out, materializeWrappedRow(w, face, lh, fontSize, approxCharW))
 				marks = append(marks, gen)
 			}
 			return out, marks
 		}
-		return c.partLines(splitHardLines(textStr), face, fontSize, maxWidth, lh, 0, gen, c.segs,
+		return c.partLines(splitHardLines(textStr), face, fontSize, maxWidth, lh, approxCharW, gen, c.segs,
 			func(seg string) []text.WrapResult { return wrapFaceResults(seg, face, maxWidth) })
 	}
 	if maxWidth > 0 && face == nil {
@@ -136,7 +136,7 @@ func (c *layoutCache) cachedLinesFull(textStr string, face text.Face, fontSize, 
 				return wrapEstResults(seg, maxWidth, fontSize, approxCharW)
 			})
 	}
-	return c.rowLines(textStr, face, fontSize, lh, gen)
+	return c.rowLines(textStr, face, fontSize, lh, approxCharW, gen)
 }
 
 // wrapFaceResults按字回绕一段,空结果回退整段(与partLines的空段约定一致).
@@ -167,15 +167,15 @@ func hasCR(s string) bool {
 }
 
 // rowLines不回绕:每硬行独立key,改第K行只重建K.行高构造时填好.
-func (c *layoutCache) rowLines(textStr string, face text.Face, fontSize, lh float64, gen uint64) ([]TextLayoutLine, []uint64) {
-	return c.rowLinesParts(splitHardLines(textStr), face, fontSize, lh, gen)
+func (c *layoutCache) rowLines(textStr string, face text.Face, fontSize, lh, approxCharW float64, gen uint64) ([]TextLayoutLine, []uint64) {
+	return c.rowLinesParts(splitHardLines(textStr), face, fontSize, lh, approxCharW, gen)
 }
 
-func (c *layoutCache) rowLinesParts(parts []hardPart, face text.Face, fontSize, lh float64, gen uint64) ([]TextLayoutLine, []uint64) {
+func (c *layoutCache) rowLinesParts(parts []hardPart, face text.Face, fontSize, lh, approxCharW float64, gen uint64) ([]TextLayoutLine, []uint64) {
 	out := make([]TextLayoutLine, 0, len(parts))
 	marks := make([]uint64, 0, len(parts))
 	for _, p := range parts {
-		k := cacheKey{sum: c.hashStr(p.text), face: face, size: fontSize, lh: lh}
+		k := cacheKey{sum: c.hashStr(p.text), face: face, size: fontSize, lh: lh, aw: approxCharW}
 		if u, ok := c.rows[k]; ok && len(u.rows) == 1 {
 			c.hits++
 			out = append(out, rebaseLine(u.rows[0], p.start))
@@ -183,7 +183,7 @@ func (c *layoutCache) rowLinesParts(parts []hardPart, face text.Face, fontSize, 
 			continue
 		}
 		c.blds++
-		rel := materializeWrappedRow(text.WrapResult{Text: p.text, Start: 0, End: len(p.text)}, face, lh)
+		rel := materializeWrappedRow(text.WrapResult{Text: p.text, Start: 0, End: len(p.text)}, face, lh, fontSize, approxCharW)
 		putCached(c.rows, k, &cachedRows{rows: []TextLayoutLine{rel}, gen: gen})
 		out = append(out, rebaseLine(rel, p.start))
 		marks = append(marks, gen)
@@ -209,7 +209,7 @@ func (c *layoutCache) partLines(parts []hardPart, face text.Face, fontSize, maxW
 		c.blds++
 		stored := &cachedRows{gen: gen}
 		for _, w := range wrap(p.text) {
-			rel := materializeWrappedRow(w, face, lh)
+			rel := materializeWrappedRow(w, face, lh, fontSize, approxCharW)
 			stored.rows = append(stored.rows, rel)
 			out = append(out, rebaseLine(rel, p.start))
 			marks = append(marks, gen)

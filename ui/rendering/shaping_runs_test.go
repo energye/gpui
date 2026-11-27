@@ -43,7 +43,7 @@ func TestIntersectRuns_ArabicLatin(t *testing.T) {
 
 func TestIntersectRuns_RTLVisual(t *testing.T) {
 	face := testShapingMultiFace(t)
-	_, _, glyphs := buildCaretsForLine("مرحبا", face)
+	_, _, glyphs, _, _ := buildCaretsForLineWithRuns("مرحبا", face, 0, 0, 16, 0.55)
 	if len(glyphs) == 0 {
 		t.Fatalf("no glyphs for arabic run")
 	}
@@ -100,12 +100,12 @@ func caretBuildPerRune(t *testing.T, face text.Face, n int) float64 {
 	}
 	rs := []rune(b.String())[:n]
 	line := string(rs)
-	_, _, _ = buildCaretsForLine(line, face)
+	_, _, _, _, _ = buildCaretsForLineWithRuns(line, face, 0, 0, 16, 0.55)
 	const reps = 5
 	ds := make([]float64, 0, reps)
 	for i := 0; i < reps; i++ {
 		t0 := time.Now()
-		_, _, _ = buildCaretsForLine(line, face)
+		_, _, _, _, _ = buildCaretsForLineWithRuns(line, face, 0, 0, 16, 0.55)
 		ds = append(ds, float64(time.Since(t0).Nanoseconds())/float64(n))
 	}
 	sort.Float64s(ds)
@@ -141,7 +141,7 @@ func BenchmarkCaretBuild(b *testing.B) {
 		b.Run(fmt.Sprintf("n=%d", n), func(b *testing.B) {
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				_, _, _ = buildCaretsForLine(line, face)
+				_, _, _, _, _ = buildCaretsForLineWithRuns(line, face, 0, 0, 16, 0.55)
 			}
 		})
 	}

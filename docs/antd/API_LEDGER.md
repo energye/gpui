@@ -558,6 +558,8 @@
 | rendering | `ui/rendering`（layer_build.go） | viewport 层构建 +滚动条 overlay 层 | 非导出；视口右缘 10px 滑块/轨道（key=0 全矢量重放），修"滑块不显示" |
 | rendering | `ui/rendering`（scrollable.go） | Scrollable +`handleScrollbarDrag`（非导出方法）+ thumbDrag/thumbGrabDY 字段（非导出） | 滑块拖拽+轨道点击跳转交互 |
 | rendering | `ui/rendering`（viewport.go） | RenderViewport +builtScrollX/Y/builtScrollValid（非导出）；SetScrollOffset X 恒 0（行为修订） | 垂直视口水平偏移恒 0（Flutter 垂直 ScrollView 语义） |
+| rendering | `ui/rendering`（viewport.go） | NewRenderViewport 初始化 `maxScrollX=-1` 哨兵；setScrollOffset 对 maxScrollX<0（未布局）先放行正偏移、Layout 夹紧；MaxScrollX() 未设返回 0（行为修订，非导出语义） | K5：布局前 SetScrollOffset 不再把编辑框长单行光标偏移钳成 0 |
+| rendering | `ui/rendering`（text_layout.go/layout_cache.go/layout_update.go） | `buildCaretsForLineWithRuns`/`materializeWrappedRow`/`rowLines(Parts)`/`partLines`/`rowSpan`/`wrapSpan` 增 `fontSize,approxCharW` 参数（内部）；删死函数 `buildCaretsForLine` | K5：无 face 估算字宽由写死 10.0 改为 `fontSize*approxCharW`，与 measureLine/naturalWidth 同源；行缓存 key 补 `aw` |
 | scene | `ui/scene`（layer.go） | ClipRectLayer +`FullAreaDamage` 字段 | 滚动位移帧全区域 damage 预测标记 |
 | scene | `ui/scene`（textured.go） | +`snapTranslateX/Y`（非导出函数）；光栅期纯平移物理取整 | Flutter snapOffsetToPixel 语义 |
 | prim | `ui/kit/internal/prim`（decor.go） | DecorSpec +`NoSides`/`FixedW`/`FixedH` 字段；边框分支改 FillBorderBands（直角） | 逐边边框 + 装饰盒尺寸钉住 |

@@ -236,6 +236,8 @@ func NewBoxWithViewport(ed *Editor, w, h, fontSize float64) *Box {
 	vp := rendering.NewRenderViewport(b.content)
 	vp.FixedWidth = w - 2
 	vp.FixedHeight = h - 2
+	// 长单行需要随光标水平滚动（K5）；垂直页视口的 X 恒 0 规则不适用于编辑框。
+	vp.AllowHorizontal = true
 	outer.AddChild(vp)
 	b.Viewport = vp
 	vp.SetOffset(rendering.Point{X: 1, Y: 1})
@@ -1606,6 +1608,10 @@ func (b *Box) Layout(c rendering.Constraints) rendering.Size {
 		// blitting stale. The text child re-marks itself through band
 		// expiry (visW/visH inequality) inside sync above.
 		b.MarkNeedsPaint()
+	}
+	if b.content != nil {
+		// 内容盒按 padding 计宽，水平滚动范围才含左右留白（K5）。
+		b.content.Pad = b.Padding()
 	}
 	textOff := b.txt.Offset()
 	barOff := b.bar.Offset()

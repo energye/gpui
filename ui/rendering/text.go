@@ -690,7 +690,7 @@ func (t *RenderText) measureLine(s string) float64 {
 		// text.Measure sums isolated rune advances, which drops kerning and
 		// ligatures and disagrees with TextLayout for zero-spacing text
 		// (Skia/Flutter measure from the shaped paragraph, not per-rune).
-		_, w, _, _, _ = buildCaretsForLineWithRuns(s, face, t.LetterSpacing, t.WordSpacing)
+		_, w, _, _, _ = buildCaretsForLineWithRuns(s, face, t.LetterSpacing, t.WordSpacing, t.fontSize(), t.approxCharW())
 	} else {
 		fs := t.fontSize()
 		w = float64(utf8.RuneCountInString(s)) * fs * t.approxCharW()

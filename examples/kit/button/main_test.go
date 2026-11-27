@@ -22,14 +22,13 @@ import (
 // TestButtonFixtures_DriftGuard 守卫窗/spec/facts 三方同源.
 func TestButtonFixtures_DriftGuard(t *testing.T) {
 	fx := btnFixtures()
-	if len(fx) != 15 {
-		t.Fatalf("fixtures = %d want 15", len(fx))
-	}
 	for i, f := range fx {
 		if f.ID != "btn#"+itoa(i) {
 			t.Fatalf("fixture[%d].ID = %q", i, f.ID)
 		}
 	}
+	// sections 同源:说明 + 每个 demo 一段 + 功能 API 表,改 demo 数不漂.
+	wantSections := len(buttonPageMeta().Demos) + 2
 	raw, err := os.ReadFile(filepath.Join("spec.json"))
 	if err != nil {
 		t.Fatalf("read spec: %v", err)
@@ -46,8 +45,8 @@ func TestButtonFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 8 {
-		t.Fatalf("spec sections = %d want 8", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != wantSections {
+		t.Fatalf("spec sections = %d want %d", len(spec.Case.Structure.Sections), wantSections)
 	}
 	if spec.Case.Structure.APIRows != 26 {
 		t.Fatalf("apiRows = %d want 26", spec.Case.Structure.APIRows)
@@ -56,14 +55,12 @@ func TestButtonFixtures_DriftGuard(t *testing.T) {
 		t.Fatalf("minElements %d < fixtures %d", spec.Case.Structure.MinElements, len(fx))
 	}
 	facts := namespacedFacts(uitest.ThemeTokens("default"))
-	n := 0
-	for k := range facts {
-		if len(k) > 4 && k[:4] == "btn#" {
-			n++
+	for i := range fx {
+		for _, k := range []string{"height", "pad_h", "font_size", "radius", "bg", "text", "border", "disabled", "loading"} {
+			if _, ok := facts["btn#"+itoa(i)+"."+k]; !ok {
+				t.Fatalf("fixture %d missing fact %q", i, k)
+			}
 		}
-	}
-	if n != len(fx)*9 {
-		t.Fatalf("facts total = %d want %d", n, len(fx)*9)
 	}
 }
 

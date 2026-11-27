@@ -95,7 +95,7 @@ func TestReuseShapedRow_Equiv(t *testing.T) {
 	}
 	for lname, line := range lines {
 		rs := []rune(line)
-		oldRow := materializeWrappedRow(wrapSingle(line), face, lh)
+		oldRow := materializeWrappedRow(wrapSingle(line), face, lh, 16, 0.55)
 		for _, e := range edits {
 			at := e.at
 			if at < 0 {
@@ -115,7 +115,7 @@ func TestReuseShapedRow_Equiv(t *testing.T) {
 				ebo += sz
 			}
 			newLine := line[:bo] + e.ins + line[ebo:]
-			want := materializeWrappedRow(wrapSingle(newLine), face, lh)
+			want := materializeWrappedRow(wrapSingle(newLine), face, lh, 16, 0.55)
 			got, reused := tryReuseShapedRow(oldRow, line, newLine, face, lh)
 			if !reused {
 				t.Fatalf("%s/%s: 长行外也应复用，实际回退", lname, e.name)
@@ -135,8 +135,8 @@ func TestReuseShapedRow_Scale(t *testing.T) {
 	base := strings.Repeat("a世", n/2)
 	mid := len(base) / 2
 	edited := base[:mid] + "X" + base[mid+1:]
-	oldRow := materializeWrappedRow(wrapSingle(base), face, lh)
-	want := materializeWrappedRow(wrapSingle(edited), face, lh)
+	oldRow := materializeWrappedRow(wrapSingle(base), face, lh, 16, 0.55)
+	want := materializeWrappedRow(wrapSingle(edited), face, lh, 16, 0.55)
 	got, reused := tryReuseShapedRow(oldRow, base, edited, face, lh)
 	if !reused {
 		t.Fatalf("5万字单行单字改动未复用：仍是整行重整 O(L)")
@@ -147,7 +147,7 @@ func TestReuseShapedRow_Scale(t *testing.T) {
 // TestReuseShapedRow_Fallback documents the guard: estimate rows (nil face)
 // carry no run info and must fall back instead of reusing.
 func TestReuseShapedRow_Fallback(t *testing.T) {
-	oldRow := materializeWrappedRow(wrapSingle("hello world"), nil, 12)
+	oldRow := materializeWrappedRow(wrapSingle("hello world"), nil, 12, 16, 0.55)
 	if _, reused := tryReuseShapedRow(oldRow, "hello world", "hello WORLD", nil, 12); reused {
 		t.Fatalf("无 face 估算行不应复用")
 	}
