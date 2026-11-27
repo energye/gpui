@@ -2273,3 +2273,13 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：逻辑 单测绿 U；视觉 input 四主题 spec-auto+audit pass、fp Δ=0 U；交互 长行光标可滚到行末/resize 后光标贴可视区 U；动态 无新增动画 U。
 - **验收证据**：`go test ./ui/textinput` 全包绿；`go test ./ui/rendering` 全包仅 `TestBoxesForRange_FullLinear_M1`/`TestPaintPerRuneX_NoQuadratic_M1` 两个已知加载敏感门禁在全包并发下抖红（单独跑连绿，非本轮语义回归，按 known-env-reds 不放松阈值）；`go build ./examples/...` 绿；全窗 headless `spectools regression` **88/88 pass（skipped=1）**；input/input-number/select/auto-complete/mentions/tree-select/form 指纹 `-fp check` Δ=0；input 四主题 `-spec-auto`+`--audit` 全 pass；`go test ./examples/kit/button` 绿。
 - **提交**：本提交（`[引擎] 修长单行水平滚动（K5）+ 估算字宽统一；button 漂移守卫同源化（K7）`）。
+
+### 断言机器线：修用例间滚动残留致 TY-r1 区域空（K3）（2026-11-27）
+
+- **实现（uitest/audit）**：`Op` 增 `ScrollTop`（executor-builtin），`cleanupOps` 每例前后加「滚回顶部」；real driver 走 `kit.Window.ScrollToTop(0)` 并在滚动变化时等呈现帧；headless 车道 Apply 本就 no-op 不受影响。同步 typography spec TY-r1 注释与 `runner_test.go` 清理链顺序期望。
+- **冗余复盘**：复用既有 `Window.ScrollToTop`（FloatButton.BackTop 同一实现），未新造滚动复位入口；清理链沿用既有 `cleanupOps` 单入口，未加第二套前置/后置机制；无重复副本。
+- **根因与修复层**：根因在断言执行器（`uitest/audit/runner.go` 用例间不重置滚动）而非组件/示例——修在能力所在层（Driver.Apply + cleanupOps），typography 只改注释不改断言。前一例 `given.scrollTo` 残留 + `EvalContext` 按 ScrollY 换算锚点 → 画外空区域。
+- **方案取舍**：①每例统一滚回顶部（用例从真源起始态起判）而非改 TY-r1 锚点或加 unless——一处修全局、语义一致；②`ScrollTop` 作为 executor-builtin Op 而非示例层前置，避免各 spec 重复写；③滚回后若位置变化等呈现帧，沿用 V13「状态改变等呈现落地」既有范式。
+- **完美形态四象限**：逻辑 uitest 全包单测绿 U；视觉 typography 四主题 `--audit` pass=true failed=0（TY-r1 delta=0.000，skip 8→7）U；交互 用例间起始态确定（无滚动残留）U；动态 无新增动画 U。
+- **验收证据**：typography 四主题 `--audit` 全 pass；alert/calendar/float-button 真窗 `--audit` 全 pass（含 scrollTo 用例）；全示例 `go build ./examples/...` 绿；`go test ./uitest/...` 全绿；全窗 headless regression 88/88。
+- **提交**：本提交（`[断言] 用例间滚回顶部（K3）：修 typography TY-r1 区域空 skip`）。

@@ -34,6 +34,7 @@ func cleanupOps() []Op {
 	return []Op{
 		{CloseOverlays: true},
 		{MoveOut: true},
+		{ScrollTop: true},
 		{WaitFor: "settled"},
 	}
 }

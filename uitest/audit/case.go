@@ -90,6 +90,9 @@ type Op struct {
 	WaitFor       string     `json:"waitFor,omitempty"` // frames:n | settled | ms:n
 	CloseOverlays bool       `json:"closeOverlays,omitempty"`
 	ScrollTo      string     `json:"scrollTo,omitempty"`
+	// ScrollTop resets the page scroll to the top (executor-builtin between
+	// cases: 前一例 scrollTo 残留会让后一例锚点被换算到画外 → 区域空).
+	ScrollTop bool `json:"scrollTop,omitempty"`
 }
 
 // DragRef is one press-drag-release operation（from→to 帧间步进插值——

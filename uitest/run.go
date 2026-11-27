@@ -339,6 +339,15 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 			}
 		}
 		return d.waitForFrames(n, 15*time.Second)
+	case op.ScrollTop:
+		before := d.controller.ScrollY()
+		if d.win != nil {
+			_ = d.onUI(func() { d.win.ScrollToTop(0) })
+		}
+		if d.controller.ScrollY() != before {
+			return d.waitForPresents(1, 2*time.Second)
+		}
+		return nil
 	case op.ScrollTo != "":
 		var rect rendering.Rect
 		found := false

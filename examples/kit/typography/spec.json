@@ -2465,7 +2465,7 @@
                 "kind": "colorDelta",
                 "anchor": "typography#0",
                 "max_delta": 0,
-                "note": "反向断言: 静止窗零逐帧差(real-window)；当前 skip=colorDelta Baseline 通道回归，待查记账（不阻塞门禁，反向断言）"
+                "note": "反向断言: 静止窗零逐帧差(real-window)；用例间清理链已滚回顶部（每例从真源起始态起判）"
               }
             ],
             "mode": "real-window"

@@ -135,7 +135,7 @@ func TestRunnerPassAndExitCode(t *testing.T) {
 	}
 	// Executor-builtin cleanup ran before AND after the case.
 	joined := strings.Join(d.ops, ",")
-	if !strings.Contains(joined, "closeOverlays,moveOut,wait:settled,click:t-b,key:Escape") {
+	if !strings.Contains(joined, "closeOverlays,moveOut,?,wait:settled,click:t-b,key:Escape") {
 		t.Fatalf("ops = %v", d.ops)
 	}
 	if strings.Count(joined, "closeOverlays") != 2 {

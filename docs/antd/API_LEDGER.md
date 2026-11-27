@@ -566,6 +566,7 @@
 | embedder | `ui/embedder`（pipeline_app.go） | PipelineApp +`RetainedSnapshotImage`/`CompositeSurfaceImage`（方法）；RetainedSnapshot 抽 replayComposite 共享闭包 | 内存读帧（V1 禁图证据通道）+ 滚动帧全区域 damage |
 | application | `ui/application`（app.go） | Window +`SnapshotImage`/`CompositeSurfaceImage`（方法） | 透传 |
 | kit | `ui/kit`（window.go） | Window +`SnapshotImage`/`CompositeSurfaceImage`（方法） | 透传 |
+| uitest | `uitest/audit`（case.go/driver.go/run.go） | Op +`ScrollTop` 字段（executor-builtin）；cleanupOps 每例前后滚回顶部 | K3：用例间滚动残留会让后一例锚点被 ScrollY 换算到画外 → 区域空（TY-r1 root） |
 | uitest | `uitest/run.go` | Driver.SaveEvidence 语义改数字指纹 JSON；captureFrame 内存读帧 | 禁图硬规（用户裁决） |
 | 示例框架 | `examples/internal/doc`（doc.go） | tableRow +lastRow 参数与 NoSides 摆边；API 行文本 | border-collapse 语义 |
 
