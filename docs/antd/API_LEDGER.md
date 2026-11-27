@@ -1196,3 +1196,12 @@
 | kit | `ui/kit/time_picker_state` | `Build` 调 `syncPopup` + `SetOverlayCount("time-picker")` | 初始 open 首帧出面板 |
 | 示例 | `examples/kit/time-picker` | +tp#7（交互）/tp#8（disabledTime）首屏卡；facts panel_columns/width/height/text/live7_*/live8_hour；用例 +4 真窗（开合/点选/清除/禁用） | 四主题 audit + fp 重基线 |
 | 测试 | `ui/kit/time_picker_render_test.go` | 滚动可达 16 点/禁用守卫/上下午/清除/meridiem 格式 5 例 | — |
+
+## 2026-11-27 修订（DatePicker 面板族：month/year/quarter + header 下钻）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/date_picker_theme` | `DatePickerResolved` +`WithoutTimeCellHeight`/`YearMonthCellWidth`/`QuarterContentHeight`/`YearPanelCellHeight`；+`DatePickerPanelSize(r, picker)`；`PanelWidth` 公式（288）不变 | 官方 panel.ts 面板族 token |
+| kit | `ui/kit/date_picker_render` | `kind/mode` + `panelSize`（按模式）/`shiftPanel`（月/年/十年）/`drill`/`selectMonth/selectYear/selectQuarter/commit`；`paintMonthPanel/paintYearPanel/paintQuarterPanel/paintMonthYearCell`；`DisplayFormat`/`PanelKind`/`PanelMode` 查询口；触发框默认格式按 picker | 面板族与切换 |
+| kit | `ui/kit/date_picker_props` | `DefaultDatePickerProps.Format` 置空（默认格式由 picker 派生） | month `YYYY-MM`/year `YYYY`/quarter `YYYY-[Q]Q`/week `YYYY-wo` |
+| 示例 | `examples/kit/date-picker` | +dp#7/#8/#9（month/year/quarter）；facts kind/panel_w/panel_h/text、live7_month；用例 +3（尺寸/选月/下钻） | 四主题 audit + fp 重基线 |

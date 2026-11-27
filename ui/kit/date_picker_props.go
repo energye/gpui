@@ -66,7 +66,6 @@ func DefaultDatePickerProps2() DatePickerProps {
 		Picker:  DatePickerPickerDate,
 		Size:    InputSizeMedium,
 		Variant: InputVariantOutlined,
-		Format:  "YYYY-MM-DD",
 		Width:   200,
 	}
 }

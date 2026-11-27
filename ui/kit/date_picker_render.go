@@ -34,7 +34,9 @@ type DatePickerInstance struct {
 	value     DateEngineDate
 	hasVal    bool
 	open      bool
-	view      DateEngineDate // 当前面板显示的年月（当月首日）
+	view      DateEngineDate   // 当前面板显示的年月（当月首日）
+	kind      DatePickerPicker // 生效 picker（date/week/month/year/quarter）
+	mode      DateEngineMode   // 可见面板：date/month/year（quarter 走 month 导航）
 	region    *behavior.InteractiveRegion
 	trigger   *rendering.RenderBox
 	panel     *rendering.RenderBox
@@ -66,6 +68,8 @@ func BuildDatePicker(ctx ScopeCtx, p DatePickerProps) *DatePickerInstance {
 	} else {
 		in.view = gen.StartOfMonth(DateEngineToday(gen))
 	}
+	in.kind = DatePickerPickerKind(p)
+	in.mode = dpInitialMode(in.kind)
 	if p.OpenSet {
 		in.open = p.Open
 	}
@@ -88,11 +92,51 @@ func (in *DatePickerInstance) WeekStart() int { return in.weekStart }
 // WeekHeader returns the visible weekday header labels.
 func (in *DatePickerInstance) WeekHeader() [7]string { return in.loc.WeekHeader(in.weekStart) }
 
+// panelSize returns the live panel size for the visible mode.
+func (in *DatePickerInstance) panelSize() (float64, float64) {
+	r := in.r
+	switch {
+	case in.kind == DatePickerPickerQuarter:
+		return r.PanelWidth, r.TextHeight + r.QuarterContentHeight
+	case in.mode == DateEngineModeMonth || in.mode == DateEngineModeYear:
+		return r.PanelWidth, r.TextHeight + r.YearPanelCellHeight*4
+	default:
+		return r.PanelWidth, r.PanelHeight
+	}
+}
+
+// PanelKind reports the effective picker kind.
+func (in *DatePickerInstance) PanelKind() DatePickerPicker { return in.kind }
+
+// PanelMode reports the visible panel (date/month/year).
+func (in *DatePickerInstance) PanelMode() DateEngineMode { return in.mode }
+
 func (in *DatePickerInstance) width() float64 {
 	if in.props.Width > 0 {
 		return in.props.Width
 	}
 	return 200
+}
+
+// DisplayFormat exposes the resolved trigger format.
+func (in *DatePickerInstance) DisplayFormat() string { return in.displayFormat() }
+
+// displayFormat resolves the trigger format (defaults per picker kind).
+func (in *DatePickerInstance) displayFormat() string {
+	if in.props.Format != "" {
+		return in.props.Format
+	}
+	switch in.kind {
+	case DatePickerPickerMonth:
+		return "YYYY-MM"
+	case DatePickerPickerYear:
+		return "YYYY"
+	case DatePickerPickerQuarter:
+		return "YYYY-[Q]Q"
+	case DatePickerPickerWeek:
+		return "YYYY-wo"
+	}
+	return "YYYY-MM-DD"
 }
 
 func (in *DatePickerInstance) gen() DateEngineGenerateConfig {
@@ -130,7 +174,8 @@ func (in *DatePickerInstance) refresh() {
 	in.canvas = rendering.NewAbsoluteBox(w, h)
 	in.canvas.Place(in.trigger, 0, 0)
 	if in.open {
-		in.panel = prim.NewCustomPaint(in.r.PanelWidth, in.r.PanelHeight, in.paintPanel, true, nil)
+		pw, ph := in.panelSize()
+		in.panel = prim.NewCustomPaint(pw, ph, in.paintPanel, true, nil)
 		in.panel.SetDebugName("datepicker-panel-" + in.props.TrackID)
 	} else {
 		in.panel = nil
@@ -184,11 +229,92 @@ func (in *DatePickerInstance) toggleOpen() {
 	in.notifyChanged()
 }
 
-// shiftMonth moves the visible month by delta (+1 next).
-func (in *DatePickerInstance) shiftMonth(delta int) {
-	in.view = in.gen().AddMonths(in.viewStart(), delta)
+// shiftPanel moves the visible panel by delta (+1 next).
+func (in *DatePickerInstance) shiftPanel(delta int) {
+	gen := in.gen()
+	switch in.mode {
+	case DateEngineModeYear:
+		in.view = gen.AddYears(in.viewStart(), delta*10)
+	case DateEngineModeMonth:
+		in.view = gen.AddYears(in.viewStart(), delta)
+	default:
+		in.view = gen.AddMonths(in.viewStart(), delta)
+	}
 	if in.props.OnPanelChange != nil {
 		in.props.OnPanelChange(in.view)
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+// dpInitialMode maps picker kind to the initial panel.
+func dpInitialMode(k DatePickerPicker) DateEngineMode {
+	switch k {
+	case DatePickerPickerMonth, DatePickerPickerQuarter:
+		return DateEngineModeMonth
+	case DatePickerPickerYear:
+		return DateEngineModeYear
+	}
+	return DateEngineModeDate
+}
+
+// drill moves date panel to month/year panels (official header drill).
+func (in *DatePickerInstance) drill() {
+	if in.kind != DatePickerPickerDate {
+		return
+	}
+	switch in.mode {
+	case DateEngineModeDate:
+		in.mode = DateEngineModeMonth
+	case DateEngineModeMonth:
+		in.mode = DateEngineModeYear
+	default:
+		return
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
+// selectMonth handles month-cell clicks (drill vs commit).
+func (in *DatePickerInstance) selectMonth(m int) {
+	if in.kind == DatePickerPickerMonth {
+		in.commit(DateEngineDateOf(in.view.Year, m, 1))
+		return
+	}
+	in.view = DateEngineDateOf(in.view.Year, m, 1)
+	in.mode = DateEngineModeDate
+	in.refresh()
+	in.notifyChanged()
+}
+
+// selectYear handles year-cell clicks (drill vs commit).
+func (in *DatePickerInstance) selectYear(y int) {
+	if in.kind == DatePickerPickerYear {
+		in.commit(DateEngineDateOf(y, 1, 1))
+		return
+	}
+	in.view = DateEngineDateOf(y, in.view.Month, 1)
+	in.mode = DateEngineModeMonth
+	in.refresh()
+	in.notifyChanged()
+}
+
+// selectQuarter commits the first day of one quarter.
+func (in *DatePickerInstance) selectQuarter(q int) {
+	in.commit(DateEngineDateOf(in.view.Year, (q-1)*3+1, 1))
+}
+
+// commit applies one picked value and closes (single picker).
+func (in *DatePickerInstance) commit(d DateEngineDate) {
+	if !in.props.ValueSet {
+		in.value, in.hasVal = d, true
+	}
+	if in.props.OnChange != nil {
+		in.props.OnChange(d)
+	}
+	in.open = false
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
 	}
 	in.refresh()
 	in.notifyChanged()
@@ -198,20 +324,49 @@ func (in *DatePickerInstance) viewStart() DateEngineDate {
 	return DateEngineDateOf(in.view.Year, in.view.Month, 1)
 }
 
-// onPanelTapAt routes a click inside the panel (header nav / date cells).
+// onPanelTapAt routes a click inside the panel (header nav/drill, body cells).
 func (in *DatePickerInstance) onPanelTapAt(x, y float64) {
-	w := in.r.PanelWidth
+	pw, _ := in.panelSize()
 	if y < in.r.TextHeight {
-		// header：左右导航（chevron 区 32 宽）。
 		const nav = 32.0
 		switch {
 		case x < nav:
-			in.shiftMonth(-1)
-		case x > w-nav:
-			in.shiftMonth(1)
+			in.shiftPanel(-1)
+		case x > pw-nav:
+			in.shiftPanel(1)
+		default:
+			in.drill()
 		}
 		return
 	}
+	if in.kind == DatePickerPickerQuarter {
+		pad := in.ctx.Theme.PaddingXS
+		cw := (pw - 2*pad) / 4
+		col := int((x - pad) / cw)
+		if col < 0 || col > 3 {
+			return
+		}
+		in.selectQuarter(col + 1)
+		return
+	}
+	if in.mode == DateEngineModeMonth || in.mode == DateEngineModeYear {
+		pad := in.ctx.Theme.PaddingXS
+		cw := (pw - 2*pad) / 3
+		row := int((y - in.r.TextHeight) / in.r.YearPanelCellHeight)
+		col := int((x - pad) / cw)
+		if row < 0 || row > 3 || col < 0 || col > 2 {
+			return
+		}
+		idx := row*3 + col
+		if in.mode == DateEngineModeMonth {
+			in.selectMonth(idx + 1)
+		} else {
+			start := dpDecadeStart(in.view.Year) - 1
+			in.selectYear(start + idx)
+		}
+		return
+	}
+	// date 面板。
 	gy := y - in.gridTop()
 	if gy < 0 {
 		return // weekday row
@@ -227,6 +382,9 @@ func (in *DatePickerInstance) onPanelTapAt(x, y float64) {
 	}
 	in.selectDate(d)
 }
+
+// dpDecadeStart returns the decade start year for a year panel.
+func dpDecadeStart(y int) int { return (y / 10) * 10 }
 
 // selectDate picks a date and closes the panel.
 func (in *DatePickerInstance) selectDate(d DateEngineDate) {
@@ -270,8 +428,9 @@ func (in *DatePickerInstance) syncPopup() {
 		return
 	}
 	if in.open && in.panel != nil {
+		pw, ph := in.panelSize()
 		in.popups.Set(in.popupID, PopupEntry{
-			Anchor: in.triggerAbs, Width: in.r.PanelWidth, Height: in.r.PanelHeight,
+			Anchor: in.triggerAbs, Width: pw, Height: ph,
 			Placement: overlay.Bottom, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})
@@ -320,11 +479,7 @@ func (in *DatePickerInstance) paintTrigger(pc *rendering.PaintContext, size rend
 	}
 	col := r.PlaceholderColor
 	if in.hasVal {
-		format := in.props.Format
-		if format == "" {
-			format = "YYYY-MM-DD"
-		}
-		txt = FormatDateEngineDate(in.value, format, false, in.loc, in.weekStart)
+		txt = FormatDateEngineDate(in.value, in.displayFormat(), false, in.loc, in.weekStart)
 		col = r.TextColor
 	}
 	in.paintText(pc, txt, r.PadInline, h/2, r.FontSize, col)
@@ -335,7 +490,7 @@ func (in *DatePickerInstance) paintTrigger(pc *rendering.PaintContext, size rend
 	in.paintIcon(pc, "CalendarOutlined", suffixX, h/2, r.FontSize, r.PlaceholderColor)
 }
 
-// paintPanel draws the panel header, weekday row and 6×7 date grid.
+// paintPanel draws the header + the body for the active panel kind/mode.
 func (in *DatePickerInstance) paintPanel(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
@@ -344,7 +499,6 @@ func (in *DatePickerInstance) paintPanel(pc *rendering.PaintContext, size render
 	w := size.Width
 	rendering.FillRoundRect(pc, 0, 0, w, size.Height, r.PanelRadius, r.PanelBg.R, r.PanelBg.G, r.PanelBg.B, r.PanelBg.A)
 
-	// header：‹ [标题] ›。
 	arrowCol := in.ctx.Theme.ColorText
 	in.paintIcon(pc, "LeftOutlined", in.ctx.Theme.PaddingXS, r.TextHeight/2, in.ctx.Theme.FontSizeIcon, arrowCol)
 	in.paintIcon(pc, "RightOutlined", w-in.ctx.Theme.PaddingXS-in.ctx.Theme.FontSizeIcon, r.TextHeight/2, in.ctx.Theme.FontSizeIcon, arrowCol)
@@ -352,7 +506,21 @@ func (in *DatePickerInstance) paintPanel(pc *rendering.PaintContext, size render
 	tw := in.measureText(title, r.FontSize)
 	in.paintText(pc, title, (w-tw)/2, r.TextHeight/2, r.FontSize, in.ctx.Theme.ColorTextHeading)
 
-	// weekday 行。
+	switch {
+	case in.kind == DatePickerPickerQuarter:
+		in.paintQuarterPanel(pc, size)
+	case in.mode == DateEngineModeMonth:
+		in.paintMonthPanel(pc, size)
+	case in.mode == DateEngineModeYear:
+		in.paintYearPanel(pc, size)
+	default:
+		in.paintDatePanel(pc, size)
+	}
+}
+
+// paintDatePanel draws the weekday row and 6×7 date grid.
+func (in *DatePickerInstance) paintDatePanel(pc *rendering.PaintContext, size rendering.Size) {
+	r := in.r
 	wh := in.loc.WeekHeader(in.weekStart)
 	wy := r.TextHeight + r.BodyPadV + r.WeekdayHeight/2
 	for c := 0; c < 7; c++ {
@@ -362,7 +530,6 @@ func (in *DatePickerInstance) paintPanel(pc *rendering.PaintContext, size render
 		in.paintText(pc, label, cx+(r.CellWidth-tw)/2, wy, r.FontSize, r.CellInViewColor)
 	}
 
-	// 日期网格。
 	gen := in.gen()
 	matrix := in.grid()
 	today := DateEngineToday(gen)
@@ -386,10 +553,7 @@ func (in *DatePickerInstance) paintPanel(pc *rendering.PaintContext, size render
 				rendering.StrokeRoundRect(pc, innerX, innerY, r.CellHeight, r.CellHeight, r.RadiusSM, bw, r.TodayBorder.R, r.TodayBorder.G, r.TodayBorder.B, r.TodayBorder.A)
 			}
 			col2 := r.CellInViewColor
-			if !inView {
-				col2 = r.CellOutViewColor
-			}
-			if disabled {
+			if !inView || disabled {
 				col2 = r.CellOutViewColor
 			}
 			if selected {
@@ -402,10 +566,130 @@ func (in *DatePickerInstance) paintPanel(pc *rendering.PaintContext, size render
 	}
 }
 
-// headerTitle renders the header copy (official locale words):
-// en "Nov 2026" / zh "2026年 11月".
+// paintMonthPanel draws the 3×4 month grid.
+func (in *DatePickerInstance) paintMonthPanel(pc *rendering.PaintContext, size rendering.Size) {
+	r := in.r
+	pad := in.ctx.Theme.PaddingXS
+	cw := (size.Width - 2*pad) / 3
+	for i := 0; i < 12; i++ {
+		m := i + 1
+		row, col := i/3, i%3
+		cx := pad + float64(col)*cw
+		cy := r.TextHeight + float64(row)*r.YearPanelCellHeight
+		selected := in.hasVal && in.value.Year == in.view.Year && in.value.Month == m
+		disabled := dpMonthDisabled(in.props, in.view.Year, m)
+		in.paintMonthYearCell(pc, cx, cy, cw, r.YearPanelCellHeight, r.YearMonthCellWidth, in.loc.ShortMonth(m), selected, disabled)
+	}
+}
+
+// paintYearPanel draws the 3×4 year grid (decadeStart-1 .. +10, official 12 cells).
+func (in *DatePickerInstance) paintYearPanel(pc *rendering.PaintContext, size rendering.Size) {
+	r := in.r
+	pad := in.ctx.Theme.PaddingXS
+	cw := (size.Width - 2*pad) / 3
+	start := dpDecadeStart(in.view.Year) - 1
+	for i := 0; i < 12; i++ {
+		y := start + i
+		row, col := i/3, i%3
+		cx := pad + float64(col)*cw
+		cy := r.TextHeight + float64(row)*r.YearPanelCellHeight
+		selected := in.hasVal && in.value.Year == y
+		disabled := dpYearDisabled(in.props, y)
+		in.paintMonthYearCell(pc, cx, cy, cw, r.YearPanelCellHeight, r.YearMonthCellWidth, itoaInt(y), selected, disabled)
+	}
+}
+
+// paintQuarterPanel draws the 4-cell quarter row.
+func (in *DatePickerInstance) paintQuarterPanel(pc *rendering.PaintContext, size rendering.Size) {
+	r := in.r
+	pad := in.ctx.Theme.PaddingXS
+	cw := (size.Width - 2*pad) / 4
+	for i := 0; i < 4; i++ {
+		q := i + 1
+		cx := pad + float64(i)*cw
+		selected := in.hasVal && in.value.Year == in.view.Year && (in.value.Month-1)/3 == i
+		disabled := dpQuarterDisabled(in.props, in.view.Year, q)
+		in.paintMonthYearCell(pc, cx, r.TextHeight, cw, r.QuarterContentHeight, r.YearMonthCellWidth, "Q"+itoaInt(q), selected, disabled)
+	}
+}
+
+// paintMonthYearCell paints one month/year/quarter cell (inner pill + centered text).
+func (in *DatePickerInstance) paintMonthYearCell(pc *rendering.PaintContext, cx, cy, cw, rh, innerW float64, label string, selected, disabled bool) {
+	r := in.r
+	ih := rh - 10
+	if ih < r.CellHeight {
+		ih = r.CellHeight
+	}
+	ix := cx + (cw-innerW)/2
+	iy := cy + (rh-ih)/2
+	if selected {
+		rendering.FillRoundRect(pc, ix, iy, innerW, ih, r.RadiusSM, r.CellSelectedBg.R, r.CellSelectedBg.G, r.CellSelectedBg.B, r.CellSelectedBg.A)
+	}
+	col := r.CellInViewColor
+	if disabled {
+		col = r.CellOutViewColor
+	}
+	if selected {
+		col = r.CellSelectedColor
+	}
+	tw := in.measureText(label, r.FontSize)
+	in.paintText(pc, label, cx+(cw-tw)/2, cy+rh/2, r.FontSize, col)
+}
+
+// dpMonthDisabled reports a fully-out-of-range month (min/max only).
+func dpMonthDisabled(p DatePickerProps, y, m int) bool {
+	first := DateEngineDateOf(y, m, 1)
+	last := DateEngineDateOf(y, m, 31)
+	if p.MinDate != nil && compareDate(last, *p.MinDate) < 0 {
+		return true
+	}
+	if p.MaxDate != nil && compareDate(first, *p.MaxDate) > 0 {
+		return true
+	}
+	return false
+}
+
+func dpYearDisabled(p DatePickerProps, y int) bool {
+	if p.MinDate != nil && y < p.MinDate.Year {
+		return true
+	}
+	if p.MaxDate != nil && y > p.MaxDate.Year {
+		return true
+	}
+	return false
+}
+
+func dpQuarterDisabled(p DatePickerProps, y, q int) bool {
+	first := DateEngineDateOf(y, (q-1)*3+1, 1)
+	last := DateEngineDateOf(y, q*3, 30)
+	if p.MinDate != nil && compareDate(last, *p.MinDate) < 0 {
+		return true
+	}
+	if p.MaxDate != nil && compareDate(first, *p.MaxDate) > 0 {
+		return true
+	}
+	return false
+}
+
+// headerTitle renders the header copy per panel (official locale words).
 func (in *DatePickerInstance) headerTitle() string {
-	if in.loc.Locale == "zh_CN" {
+	zh := in.loc.Locale == "zh_CN"
+	switch {
+	case in.kind == DatePickerPickerQuarter:
+		if zh {
+			return itoaInt(in.view.Year) + "年"
+		}
+		return itoaInt(in.view.Year)
+	case in.mode == DateEngineModeYear:
+		start := dpDecadeStart(in.view.Year) - 1
+		return itoaInt(start) + "-" + itoaInt(start+11)
+	case in.mode == DateEngineModeMonth:
+		if zh {
+			return itoaInt(in.view.Year) + "年"
+		}
+		return itoaInt(in.view.Year)
+	}
+	if zh {
 		return itoaInt(in.view.Year) + "年 " + itoaInt(in.view.Month) + "月"
 	}
 	return in.loc.ShortMonth(in.view.Month) + " " + itoaInt(in.view.Year)

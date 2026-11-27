@@ -51,12 +51,20 @@ var (
 	dpLive6Sel   kit.DateEngineDate
 	dpLive6Clear bool
 	dpLive6View  kit.DateEngineDate
+	dpLive7Month int
 )
 
 type dpFixture struct {
 	ID    string
 	Demo  string
 	Props kit.DatePickerProps
+}
+
+func dpDisplayFormat(p kit.DatePickerProps) string {
+	if p.Format != "" {
+		return p.Format
+	}
+	return kit.BuildDatePicker(kit.DefaultScopeCtx(), p).DisplayFormat()
 }
 
 func dpFixtures() []dpFixture {
@@ -99,6 +107,26 @@ func dpFixtures() []dpFixture {
 	f6.OnClear = func() { dpLive6Clear = true }
 	f6.OnPanelChange = func(v kit.DateEngineDate) { dpLive6View = v }
 
+	// 面板族（官方 picker=month/year/quarter）：默认值定 2026，方便真窗点选。
+	f7 := def
+	f7.TrackID = "dp#7"
+	f7.Picker, f7.PickerSet = kit.DatePickerPickerMonth, true
+	f7.DefaultSet = true
+	f7.DefaultValue = kit.DateEngineDateOf(2026, 5, 10)
+	f7.OnChange = func(d kit.DateEngineDate) { dpLive7Month = d.Month }
+
+	f8 := def
+	f8.TrackID = "dp#8"
+	f8.Picker, f8.PickerSet = kit.DatePickerPickerYear, true
+	f8.DefaultSet = true
+	f8.DefaultValue = kit.DateEngineDateOf(2026, 5, 10)
+
+	f9 := def
+	f9.TrackID = "dp#9"
+	f9.Picker, f9.PickerSet = kit.DatePickerPickerQuarter, true
+	f9.DefaultSet = true
+	f9.DefaultValue = kit.DateEngineDateOf(2026, 8, 1)
+
 	return []dpFixture{
 		{ID: "dp#0", Demo: dpBasic, Props: f0},
 		{ID: "dp#1", Demo: dpFormat, Props: f1},
@@ -107,6 +135,9 @@ func dpFixtures() []dpFixture {
 		{ID: "dp#4", Demo: dpSize, Props: f4},
 		{ID: "dp#5", Demo: dpSize, Props: f5},
 		{ID: "dp#6", Demo: dpBasic, Props: f6},
+		{ID: "dp#7", Demo: dpBasic, Props: f7},
+		{ID: "dp#8", Demo: dpBasic, Props: f8},
+		{ID: "dp#9", Demo: dpBasic, Props: f9},
 	}
 }
 
@@ -124,7 +155,7 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		out[id+"panel_height"] = r.PanelHeight
 		out[id+"weekday_h"] = r.WeekdayHeight
 		out[id+"picker"] = string(kit.DatePickerPickerKind(f.Props))
-		out[id+"format"] = f.Props.Format
+		out[id+"format"] = dpDisplayFormat(f.Props)
 		out[id+"size"] = string(f.Props.Size)
 		out[id+"disabled"] = f.Props.Disabled
 		out[id+"has_disabled_date"] = f.Props.DisabledDate != nil
@@ -133,6 +164,14 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 			y, m := inst.ViewMonth()
 			out[id+"view"] = fmt.Sprintf("%d-%02d", y, m)
 			out[id+"week_start"] = inst.WeekStart()
+			out[id+"kind"] = string(inst.PanelKind())
+			pw, ph := kit.DatePickerPanelSize(r, inst.PanelKind())
+			out[id+"panel_w"] = pw
+			out[id+"panel_h"] = ph
+			if v, has := inst.Value(); has {
+				loc := kit.ResolveDateEngineLocale(kit.DefaultScopeCtx().Locale)
+				out[id+"text"] = kit.FormatDateEngineDate(v, inst.DisplayFormat(), false, loc, 0)
+			}
 		}
 	}
 	out["dp#0.is_open"] = dpLive0
@@ -141,6 +180,7 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out["dp.live6_sel_month"] = dpLive6Sel.Month
 	out["dp.live6_cleared"] = dpLive6Clear
 	out["dp.live6_view"] = fmt.Sprintf("%04d-%02d", dpLive6View.Year, dpLive6View.Month)
+	out["dp.live7_month"] = dpLive7Month
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["dp.popup_count"] = float64(reg.Len())
@@ -183,7 +223,8 @@ func dpPageMeta() doc.Meta {
 			"几何官方 prepareComponentToken verbatim：cellWidth=36、cellHeight=24、textHeight=40、面板宽 288=252+2×18、面板高 308=header40+body 上下 8+周头 36+6×36",
 			"实例模式：触发框 paint 面 + 日历面板（G4 日期引擎矩阵/今天/周起）；header ‹ › 翻月、周头（locale 缩写）、点选关闭、allowClear 清除",
 			"locale：面板文案/月份缩写/周头/占位符走 DateEngineLocaleText（zh-CN/en_US）",
-			"未实现：RangePicker(DIFF-001)/month·year·quarter·week 面板与 web 专属(DIFF-002)/时间选择(DIFF-003)/动效",
+			"面板族：picker=date/month/year/quarter（date header 下钻 date→month→year）；week 面板待回填",
+			"未实现：RangePicker(DIFF-001)/week 面板·mode·presets·multiple(DIFF-002)/时间选择(DIFF-003)/动效",
 		},
 		Demos: []doc.Demo{
 			{Title: dpBasic, Note: "官方 basic：默认日期选择。", Build: func(ctx kit.BuildContext) kit.Widget { return dpRow(dpBasic) }},

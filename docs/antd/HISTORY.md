@@ -2434,3 +2434,22 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：四主题 `-spec-auto` failed=0；`--audit` failed=0（default skipped=5）；`-fp` 重基线后 Δ=0；api-audit red=0（20 implemented/18 diff/unknown_field 0）；coverage PASS（8 分区 21 用例 apiRows=83）；officialcheck 0 红 0 unmatched；officialrect red=0（unmatched=8 报告面）；性能 headless：mount 0.26ms（面板开 0.17）、batch100 5.84ms（开 18.45）、稳态 0.0007–0.0021ms、失效 4.0–5.71ms；`go test ./ui/kit -run TestTimePicker` 绿；漂移守卫绿（并修复其一参调用编译失败）。
 - **未做（如实标注）**：RangePicker(DIFF-001)；needConfirm/renderExtraFooter(DIFF-002)；changeOnScroll/suffixIcon/custom render(DIFF-003)；locale 属性/RTL(DIFF-004)；滚轮真窗链路(K10)。
 - **提交**：本提交（`[组件] TimePicker 收口：列滚动/disabledTime/12h/清除/locale + 窗口自测`）。
+
+### 组件轮：DatePicker 面板族（month/year/quarter + header 下钻 + 窗口自测）（F3，2026-11-27）
+
+> **对标卡（模板 §3；数值取自 antd `date-picker/style/{panel,token}.ts` 与 demo 快照，零截图）**
+> - **状态矩阵**：同 date 面板（trigger token）+ 面板选中=colorPrimary/文字 colorTextLightSolid、禁用=colorTextDisabled
+> - **几何**：month/year 面板高=header40+4×withoutTimeCellHeight66=304（body 仅横向 paddingXS8）；quarter 高=40+pickerQuarterPanelContentHeight56=96；月/年格 inner 宽 pickerYearMonthCellWidth60、3 列 × 4 行；year 面板 12 格（decadeStart−1..+10，官方快照实测 2009..2020）；quarter 4 格一行
+> - **交互规则**：header ‹ ›（date ±1月 / month·quarter ±1年 / year ±10年）；date 面板点标题下钻 date→month→year，month 面板选月回 date、year 面板选年回 month；picker=month/year/quarter 点格直接提交（月/年首日、季度首月 1 日）并关闭；min/max 对月/年/季整格禁用
+> - **demo 覆盖表**：basic/format/disabled/disabled-date/size/status/variant → 已对齐；picker=month/year/quarter + header 切换 → 本轮对齐；picker=week → 缺失；mode/presets/multiple/order/needConfirm → 缺失(DIFF-002)
+> - **缺口清单**：week 面板；mode/presets/multiple/order/needConfirm；showTime；RangePicker；locale 属性/RTL
+
+- **实现**：新增面板族——`kind`（生效 picker）+ `mode`（可见 date/month/year），`panelSize` 按可见模式（ui/kit/date_picker_render.go:panelSize），header 分区（‹ › / 标题下钻 `drill`）、`shiftPanel`（月/年/十年）、点格路由与选择（`selectMonth/selectYear/selectQuarter/commit`）；月/年/季三套绘制（`paintMonthPanel/paintYearPanel/paintQuarterPanel/paintMonthYearCell`），年面板按官方 12 格（decadeStart−1 起）；触发框默认格式按 picker（month `YYYY-MM`/year `YYYY`/quarter `YYYY-[Q]Q`/week `YYYY-wo`，`DefaultDatePickerProps.Format` 置空由 `DisplayFormat` 解析）；整格禁用按 min/max（月/年/季）。
+- **窗口自测（先补）**：新增 dp#7（month）/dp#8（year）/dp#9（quarter）首屏卡；facts 增 kind/panel_w/panel_h/text（显示格式）+ live7_month；真窗用例 DP-p2（点月格 8 月 → 提交 2026-08-01、面板关）、DP-p3（点标题下钻 → 面板高 308→304、不关）；单测覆盖三模式尺寸/提交语义/下钻往返。
+- **冗余复盘**：月/年网格继续用引擎 `DateEngineToday/WeekStart/locale`（未自算今天/周起）；面板底/图标/文本复用 `PanelBg`/`PaintIconGlyph`/`FormatDateEngineDate`；**未使用** 引擎 `YearMonthDateEngineCells`（10 年与官方 12 格不符，按官方快照生成 12 格并在此记录取舍）；无第二份选择/导航实现。
+- **根因与修复层**：缺口根因=picker 只实现 date 面板且 header 无下钻/无视图切换；修复在组件渲染与路由层（date_picker_render.go），示例只摆位/观测。
+- **方案取舍**：①年面板按官方快照 12 格（而非引擎旧 10 格 helper），engine helper 保留不动；②picker=week 不在本轮硬凑，如实留 DIFF-002；③月/年/季禁用只按 min/max（自定义 disabledDate 的整月判定留后续）。
+- **完美形态四象限**：逻辑 新增 3 例单测（面板尺寸/提交语义/下钻）全绿 U；视觉 四主题 `--audit` failed=0 + `-fp` 重基线 Δ=0、lint 0/0 U；交互 真窗选月/下钻 U；无动画。
+- **验收证据**：四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp` Δ=0；api-audit red=0（40 impl/72 diff）；coverage PASS；officialcheck 0 红 0 unmatched；officialrect red=0（unmatched=40 报告面）；性能 headless：mount 0.14–0.19ms、batch100 1.86–2.82ms、稳态 ≤0.0016ms、失效 3.11–6.44ms；
+- **未做**：week 面板；mode/presets/multiple/order/needConfirm；showTime；RangePicker；locale 属性/RTL。
+- **提交**：本提交（`[组件] DatePicker 面板族：month/year/quarter + header 下钻`）。

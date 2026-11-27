@@ -71,14 +71,14 @@ func TestDatePickerShiftMonth(t *testing.T) {
 	p.DefaultSet = true
 	p.DefaultValue = DateEngineDateOf(2026, 9, 10)
 	inst := newTestDatePicker(p)
-	inst.shiftMonth(1)
+	inst.shiftPanel(1)
 	if y, m := inst.ViewMonth(); y != 2026 || m != 10 {
 		t.Fatalf("after next = %d-%d want 2026-10", y, m)
 	}
 	if inst.view.Day != 1 {
 		t.Fatalf("view day = %d want 1 (month start)", inst.view.Day)
 	}
-	inst.shiftMonth(-2)
+	inst.shiftPanel(-2)
 	if y, m := inst.ViewMonth(); y != 2026 || m != 8 {
 		t.Fatalf("after prev = %d-%d want 2026-8", y, m)
 	}
@@ -114,5 +114,110 @@ func TestDatePickerSelectAndClear(t *testing.T) {
 	}
 	if cleared != 1 {
 		t.Fatalf("OnClear calls = %d want 1", cleared)
+	}
+}
+
+func TestDatePickerPanelKinds(t *testing.T) {
+	cases := []struct {
+		kind DatePickerPicker
+		mode DateEngineMode
+		w, h float64
+	}{
+		{DatePickerPickerMonth, DateEngineModeMonth, 288, 304},
+		{DatePickerPickerYear, DateEngineModeYear, 288, 304},
+		{DatePickerPickerQuarter, DateEngineModeMonth, 288, 96},
+	}
+	for _, c := range cases {
+		p := DefaultDatePickerProps()
+		p.TrackID = "t-kind-" + string(c.kind)
+		p.Picker, p.PickerSet = c.kind, true
+		p.DefaultSet = true
+		p.DefaultValue = DateEngineDateOf(2026, 5, 10)
+		in := newTestDatePicker(p)
+		if in.PanelKind() != c.kind || in.PanelMode() != c.mode {
+			t.Fatalf("%s kind/mode = %s/%s want %s/%s", c.kind, in.PanelKind(), in.PanelMode(), c.kind, c.mode)
+		}
+		pw, ph := DatePickerPanelSize(in.r, in.kind)
+		if pw != c.w || ph != c.h {
+			t.Fatalf("%s size = %gx%g want %gx%g", c.kind, pw, ph, c.w, c.h)
+		}
+	}
+}
+
+func TestDatePickerMonthYearQuarterSelect(t *testing.T) {
+	// month：选月提交当月 1 日并关闭。
+	p := DefaultDatePickerProps()
+	p.TrackID = "t-month"
+	p.Picker, p.PickerSet = DatePickerPickerMonth, true
+	p.DefaultSet = true
+	p.DefaultValue = DateEngineDateOf(2026, 5, 10)
+	var got DateEngineDate
+	p.OnChange = func(d DateEngineDate) { got = d }
+	in := newTestDatePicker(p)
+	in.toggleOpen()
+	in.selectMonth(8)
+	if !got.SameDay(DateEngineDateOf(2026, 8, 1)) || in.IsOpen() {
+		t.Fatalf("month pick got %+v open=%v", got, in.IsOpen())
+	}
+
+	// year：选年提交 1 月 1 日。
+	p2 := DefaultDatePickerProps()
+	p2.TrackID = "t-year"
+	p2.Picker, p2.PickerSet = DatePickerPickerYear, true
+	p2.DefaultSet = true
+	p2.DefaultValue = DateEngineDateOf(2026, 5, 10)
+	var got2 DateEngineDate
+	p2.OnChange = func(d DateEngineDate) { got2 = d }
+	in2 := newTestDatePicker(p2)
+	in2.selectYear(2028)
+	if !got2.SameDay(DateEngineDateOf(2028, 1, 1)) {
+		t.Fatalf("year pick got %+v", got2)
+	}
+
+	// quarter：Q3 → 7 月 1 日。
+	p3 := DefaultDatePickerProps()
+	p3.TrackID = "t-quarter"
+	p3.Picker, p3.PickerSet = DatePickerPickerQuarter, true
+	p3.DefaultSet = true
+	p3.DefaultValue = DateEngineDateOf(2026, 5, 10)
+	var got3 DateEngineDate
+	p3.OnChange = func(d DateEngineDate) { got3 = d }
+	in3 := newTestDatePicker(p3)
+	in3.selectQuarter(3)
+	if !got3.SameDay(DateEngineDateOf(2026, 7, 1)) {
+		t.Fatalf("quarter pick got %+v", got3)
+	}
+	if f := in3.displayFormat(); f != "YYYY-[Q]Q" {
+		t.Fatalf("quarter format = %q", f)
+	}
+}
+
+func TestDatePickerHeaderDrill(t *testing.T) {
+	p := DefaultDatePickerProps()
+	p.TrackID = "t-drill"
+	p.DefaultSet = true
+	p.DefaultValue = DateEngineDateOf(2026, 5, 10)
+	in := newTestDatePicker(p)
+	if in.PanelMode() != DateEngineModeDate {
+		t.Fatalf("mode = %s want date", in.PanelMode())
+	}
+	in.drill()
+	if in.PanelMode() != DateEngineModeMonth {
+		t.Fatalf("after drill1 mode = %s want month", in.PanelMode())
+	}
+	in.drill()
+	if in.PanelMode() != DateEngineModeYear {
+		t.Fatalf("after drill2 mode = %s want year", in.PanelMode())
+	}
+	in.selectYear(2024)
+	if in.PanelMode() != DateEngineModeMonth {
+		t.Fatalf("year pick mode = %s want month", in.PanelMode())
+	}
+	in.selectMonth(2)
+	if in.PanelMode() != DateEngineModeDate {
+		t.Fatalf("month pick mode = %s want date", in.PanelMode())
+	}
+	if y, m := in.ViewMonth(); y != 2024 || m != 2 {
+		t.Fatalf("view = %d-%d want 2024-2", y, m)
 	}
 }

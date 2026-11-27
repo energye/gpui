@@ -4334,10 +4334,10 @@
     },
     {
       "id": "DIFF-002",
-      "item": "month/year/quarter/week 面板 + 多面板/mode/presets/multiple/web 专属",
-      "official": "picker=month|year|quarter|week、mode/switchable、presets、multiple、panelRender/external-panel、needConfirm、cellRender/dateRender、order、components",
-      "kit": "仅 date 面板；picker/mode/presets/multiple 等未实现（onPanelChange 暂只给 value 面，mode 参数待面板族）",
-      "why": "面板族独立小件（date 面板已收口）"
+      "item": "week 面板 + mode/presets/multiple/order/needConfirm/web 专属",
+      "official": "picker=week、mode/switchable、presets、multiple、order、needConfirm、panelRender/cellRender/components",
+      "kit": "date/month/year/quarter 面板已实现（date header 下钻 date→month→year）；week 面板与 mode/presets/multiple 等未实现",
+      "why": "面板族剩余 + 交互小件"
     },
     {
       "id": "DIFF-003",
@@ -4382,11 +4382,11 @@
       "动效"
     ],
     "perf": {
-      "mount_ms": 0.18,
-      "batch_100": 4.24,
-      "note": "headless 实测 2026-11-27：mount 0.18ms / batch100 4.24ms（build+layout）；稳态帧 0.0004ms（retained 清脏后合成帧）/失效重绘 2.89ms（组件根标脏单帧重绘含合成，400×300 CPU context，20 次均值；面板打开态 2.89ms）",
-      "steady_frame_ms": 0.0004,
-      "invalidation_ms": 2.89
+      "mount_ms": 0.14,
+      "batch_100": 2.82,
+      "steady_frame_ms": 0.0016,
+      "invalidation_ms": 6.44,
+      "note": "headless 实测 2026-11-27（面板族）：mount 0.14–0.19ms、batch100 1.86–2.82ms；稳态帧 ≤0.0016ms（retained 清脏后合成帧）；失效重绘 3.11（date）/4.60（month）/6.44（year）/4.81（quarter）ms，400×300 CPU context 20 次均值，≤16ms"
     }
   },
   "case": {
@@ -4700,6 +4700,143 @@
                 "expr": "fact:dp.popup_count",
                 "expect": 1,
                 "note": "翻月不关闭面板"
+              }
+            ]
+          },
+          {
+            "name": "DP-p1 面板族尺寸/文本",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp#7.kind",
+                "expect": "month"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#7.panel_h",
+                "expect": 304,
+                "note": "header40 + 4×withoutTimeCellHeight66"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#8.kind",
+                "expect": "year"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#8.text",
+                "expect": "2026"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#9.kind",
+                "expect": "quarter"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#9.panel_h",
+                "expect": 96,
+                "note": "header40 + pickerQuarterPanelContentHeight56"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp#9.text",
+                "expect": "2026-Q3"
+              }
+            ]
+          },
+          {
+            "name": "DP-p2 选月提交（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "dp#7"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "dp#7",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "dp-popup-dp#7",
+                  "frac": [
+                    0.5,
+                    0.674
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live7_month",
+                "expect": 8,
+                "note": "3×4 月格 row2col1=8 月，提交当月 1 日并关闭"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.popup_count",
+                "expect": 0
+              }
+            ]
+          },
+          {
+            "name": "DP-p3 header 下钻（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "dp#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "dp#0",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "dp-popup-dp#0",
+                  "frac": [
+                    0.5,
+                    0.065
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp.popup.h",
+                "expect": 304,
+                "note": "点标题下钻到月面板（高 308→304）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.popup_count",
+                "expect": 1
               }
             ]
           }
