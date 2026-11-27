@@ -1318,3 +1318,23 @@
 | kit | `ui/kit/date_picker_render/state` | 触发框持久 `textinput.Box`；`InputText/parseCommit/onInputKey`；FocusNode 注册；值文本单次绘制 | 官方可键入日期（单选） |
 | 测试 | `ui/kit/date_picker_render_test.go` | `TestDatePickerTypedInput`（ISO/斜杠/非法回填） | — |
 | 示例 | `examples/kit/date-picker` | 真窗 DP-t1 键入提交用例 + facts live0_day/month | — |
+
+## 2026-11-27 修订（K11 续刀）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/typed_input.go`（新） | `typedInput`（Box/Resize/Text/SetText/FocusNode/Place） | 三选择器共用键入编辑 |
+| kit | `ui/kit/date_picker_props` | +`Mask`（9=数字占位，提交前校验） | 官方 mask |
+| kit | `ui/kit/date_picker_render` | DP 改共享 typedInput；`matchMask` | — |
+| kit | `ui/kit/time_picker_render/state` | 键入（parseCommit/onInputKey/displayValue/焦点注册/单次绘制） | 时间键入 |
+| kit | `ui/kit/date_picker_range_render` | 双编辑器（分侧解析/双焦点注册/单次绘制/两端齐备提交） | 区间键入 |
+| 引擎 | `ui/kit/date_engine_format` | `a` 令牌解析（AM/PM/上午/下午）+ 解析后应用 12h；无年份格式中性日期兜底；解析缓存按 locale 区分 | 12h/时间片段解析 |
+| 示例 | date-picker/time-picker | dp#15 mask 卡；facts（live15/live7_minute） | 卡/数据 |
+| 测试 | `ui/kit/date_picker_render_test.go` | meridiem/mask/TP/RP 键入 4 组单测 | — |
+
+## 2026-11-27 修订（typedInput 聚焦全选）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/typed_input.go` | 聚焦钩子内 `Editor.SelectAll()`（键入替换旧值） | antd 输入语义；K13 追加问题修复 |
+| 示例 | `examples/kit/date-picker` | 恢复 RP-t1（两端键入真窗）通过 | TP-t1/DP-mask1 暂撤（K13 续查） |

@@ -17,6 +17,7 @@ package kit
 import (
 	"time"
 
+	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
@@ -34,6 +35,7 @@ type TimePickerInstance struct {
 	r       DatePickerResolved
 	loc     DateEngineLocaleText
 	tm      timeColumnsModel
+	tin     *typedInput
 	value   DateEngineDate
 	hasVal  bool
 	open    bool
@@ -196,6 +198,39 @@ func (in *TimePickerInstance) refresh() {
 
 	in.canvas = rendering.NewAbsoluteBox(w, h)
 	in.canvas.Place(in.trigger, 0, 0)
+	if !in.props.Disabled {
+		reserve := in.r.PadInline + in.r.FontSize + in.r.AffixPadding
+		if in.props.AllowClear && in.hasVal {
+			reserve += in.r.FontSize + in.r.AffixPadding
+		}
+		iw := w - in.r.PadInline - reserve
+		if iw < 0 {
+			iw = 0
+		}
+		ih := h - in.r.PadBlock*2
+		if in.tin == nil {
+			in.tin = newTypedInput(in.ctx, iw, ih, in.r.FontSize, in.r.TextColor, false,
+				in.onInputKey, func(on bool) {
+					if on {
+						if !in.open {
+							in.open = true
+							if in.props.OnOpenChange != nil {
+								in.props.OnOpenChange(true)
+							}
+							in.centerScroll()
+							in.refresh()
+							in.notifyChanged()
+						}
+						return
+					}
+					in.setInputText(in.displayValue())
+				})
+		} else {
+			in.tin.Resize(iw, ih)
+		}
+		in.setInputText(in.displayValue())
+		in.tin.Place(in.canvas, in.r.PadInline, in.r.PadBlock)
+	}
 	if in.open {
 		in.panel = prim.NewCustomPaint(in.panelWidth(), in.panelHeight(), in.paintPanel, true, nil)
 		in.panel.SetDebugName("timepicker-panel-" + in.props.TrackID)
@@ -229,6 +264,21 @@ func (in *TimePickerInstance) onTapAt(x, y float64) {
 	clearX := suffixX - in.r.FontSize - in.r.AffixPadding
 	if in.props.AllowClear && in.hasVal && !in.props.Disabled && x >= clearX && x < clearX+in.r.FontSize {
 		in.clear()
+		return
+	}
+	if in.tin != nil && x < w-in.r.PadInline-in.r.FontSize-in.r.AffixPadding {
+		if in.tin.FocusNode() != nil {
+			in.tin.FocusNode().RequestFocus()
+		}
+		if !in.open {
+			in.open = true
+			if in.props.OnOpenChange != nil {
+				in.props.OnOpenChange(true)
+			}
+			in.centerScroll()
+			in.refresh()
+			in.notifyChanged()
+		}
 		return
 	}
 	if in.props.OpenSet {
@@ -335,6 +385,73 @@ func (in *TimePickerInstance) clear() {
 	in.notifyChanged()
 }
 
+// InputText / InputFocusNode expose the typed editor.
+func (in *TimePickerInstance) InputText() string { return in.tin.Text() }
+
+func (in *TimePickerInstance) InputFocusNode() *focus.FocusNode { return in.tin.FocusNode() }
+
+func (in *TimePickerInstance) displayValue() string {
+	if !in.hasVal {
+		return ""
+	}
+	f := in.props.Format
+	if f == "" {
+		f = "HH:mm:ss"
+	}
+	return FormatDateEngineDate(in.value, f, false, in.loc, 0)
+}
+
+func (in *TimePickerInstance) setInputText(t string) { in.tin.SetText(t) }
+
+func (in *TimePickerInstance) onInputKey(ev input.KeyEvent) bool {
+	switch ev.Key {
+	case input.KeyEscape:
+		in.setInputText(in.displayValue())
+		if in.open {
+			in.open = false
+			if in.props.OnOpenChange != nil {
+				in.props.OnOpenChange(false)
+			}
+			in.refresh()
+			in.notifyChanged()
+		}
+		return true
+	case input.KeyEnter:
+		in.parseCommit(in.tin.Text())
+		return true
+	}
+	return false
+}
+
+// parseCommit parses typed time text and commits (official typing).
+func (in *TimePickerInstance) parseCommit(text string) bool {
+	f := in.props.Format
+	if f == "" {
+		f = "HH:mm:ss"
+	}
+	d, ok := ParseDateEngineDate(text, []string{f, "HH:mm:ss", "HH:mm"}, false, in.loc)
+	if !ok {
+		in.setInputText(in.displayValue())
+		return false
+	}
+	if !in.hasVal {
+		in.value, in.hasVal = DateEngineDate{}, true
+	}
+	in.value.Hour, in.value.Minute, in.value.Second = d.Hour, d.Minute, d.Second
+	if in.props.OnChange != nil {
+		in.props.OnChange(in.value)
+	}
+	in.open = false
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
+	}
+	in.centerScroll()
+	in.refresh()
+	in.notifyChanged()
+	in.setInputText(in.displayValue())
+	return true
+}
+
 // paintTrigger draws the input box + selected time text.
 func (in *TimePickerInstance) paintTrigger(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
@@ -364,7 +481,9 @@ func (in *TimePickerInstance) paintTrigger(pc *rendering.PaintContext, size rend
 		txt = FormatDateEngineDate(in.value, format, false, in.loc, 0)
 		col = r.TextColor
 	}
-	in.paintText(pc, txt, r.PadInline, h/2, r.FontSize, col)
+	if !(in.tin != nil && in.hasVal) {
+		in.paintText(pc, txt, r.PadInline, h/2, r.FontSize, col)
+	}
 	suffixX := w - r.PadInline - r.FontSize
 	if in.props.AllowClear && in.hasVal && !in.props.Disabled {
 		in.paintIcon(pc, "CloseCircleFilled", suffixX-r.FontSize-r.AffixPadding, h/2, r.FontSize, r.PlaceholderColor)

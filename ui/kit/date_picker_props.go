@@ -53,6 +53,7 @@ type DatePickerProps struct {
 	DefaultSet       bool
 	Placeholder      string
 	Locale           string // 组件级 locale 覆盖（空=scope locale）
+	Mask             string // 键入掩码（9=数字、其余为占位字面量，官方 mask）
 	Format           string // 显示格式（默认按 picker/showTime 派生）
 	ShowTime         bool   // 日期+时间联合面板（官方 showTime）
 	TimeFormat       string // showTime 时间列格式（默认 HH:mm:ss）

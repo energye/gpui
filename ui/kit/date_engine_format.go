@@ -187,16 +187,17 @@ type dateEngineCachedParser struct {
 
 // buildDateEngineParser compiles one format into a full-match regex,
 // reusing the cached build for repeat formats.
-func buildDateEngineParser(format string) (*regexp.Regexp, []dateEngineParseGroup) {
+func buildDateEngineParser(format string, loc DateEngineLocaleText) (*regexp.Regexp, []dateEngineParseGroup) {
+	key := format + "\x00" + loc.MeridiemAM + "\x00" + loc.MeridiemPM
 	dateEngineParserCache.RLock()
-	if c, ok := dateEngineParserCache.m[format]; ok {
+	if c, ok := dateEngineParserCache.m[key]; ok {
 		dateEngineParserCache.RUnlock()
 		return c.re, c.groups
 	}
 	dateEngineParserCache.RUnlock()
-	re, groups := compileDateEngineParser(format)
+	re, groups := compileDateEngineParser(format, loc)
 	dateEngineParserCache.Lock()
-	if c, ok := dateEngineParserCache.m[format]; ok {
+	if c, ok := dateEngineParserCache.m[key]; ok {
 		dateEngineParserCache.Unlock()
 		return c.re, c.groups
 	}
@@ -206,7 +207,7 @@ func buildDateEngineParser(format string) (*regexp.Regexp, []dateEngineParseGrou
 }
 
 // compileDateEngineParser builds one format parser from scratch.
-func compileDateEngineParser(format string) (*regexp.Regexp, []dateEngineParseGroup) {
+func compileDateEngineParser(format string, loc DateEngineLocaleText) (*regexp.Regexp, []dateEngineParseGroup) {
 	var b strings.Builder
 	var groups []dateEngineParseGroup
 	b.WriteString("^")
@@ -234,6 +235,9 @@ func compileDateEngineParser(format string) (*regexp.Regexp, []dateEngineParseGr
 			num("h", 1, 2)
 		case "h":
 			num("h", 1, 2)
+		case "a":
+			groups = append(groups, dateEngineParseGroup{field: "A"})
+			b.WriteString("(" + regexp.QuoteMeta(loc.MeridiemAM) + "|" + regexp.QuoteMeta(loc.MeridiemPM) + ")")
 		case "mm":
 			num("m", 1, 2)
 		case "ss":
@@ -269,12 +273,13 @@ func ParseDateEngineDate(text string, formats []string, buddhist bool, loc DateE
 }
 
 func parseDateEngineOne(text, format string, buddhist bool, loc DateEngineLocaleText) (DateEngineDate, bool) {
-	re, groups := buildDateEngineParser(format)
+	re, groups := buildDateEngineParser(format, loc)
 	m := re.FindStringSubmatch(text)
 	if m == nil {
 		return DateEngineDate{}, false
 	}
 	d := DateEngineDate{Year: -1, Month: -1, Day: 1}
+	meridiemPM, hasMeridiem := false, false
 	for i, g := range groups {
 		raw := m[i+1]
 		switch g.field {
@@ -311,6 +316,9 @@ func parseDateEngineOne(text, format string, buddhist bool, loc DateEngineLocale
 				return DateEngineDate{}, false
 			}
 			d.Minute = v
+		case "A":
+			hasMeridiem = true
+			meridiemPM = raw == loc.MeridiemPM
 		case "s":
 			v, err := strconv.Atoi(raw)
 			if err != nil || v > 59 {
@@ -336,11 +344,18 @@ func parseDateEngineOne(text, format string, buddhist bool, loc DateEngineLocale
 			}
 		}
 	}
+	// 时间/月-日等片段格式（无年份 token）用中性日期兜底，交给调用方只取所需字段。
 	if d.Year < 0 {
-		return DateEngineDate{}, false
+		d.Year = 1970
 	}
 	if d.Month < 0 {
 		d.Month = 1
+	}
+	if hasMeridiem {
+		d.Hour = d.Hour % 12
+		if meridiemPM {
+			d.Hour += 12
+		}
 	}
 	if !d.IsValid() {
 		return DateEngineDate{}, false

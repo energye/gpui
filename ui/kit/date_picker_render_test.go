@@ -638,3 +638,72 @@ func TestDatePickerTypedInput(t *testing.T) {
 		t.Fatalf("slash format = %+v", got)
 	}
 }
+
+func TestDateEngineParseMeridiem(t *testing.T) {
+	en := ResolveDateEngineLocale("en-US")
+	zh := ResolveDateEngineLocale("zh-CN")
+	if d, ok := ParseDateEngineDate("1:05 PM", []string{"h:mm a"}, false, en); !ok || d.Hour != 13 || d.Minute != 5 {
+		t.Fatalf("PM parse = %+v ok=%v", d, ok)
+	}
+	if d, ok := ParseDateEngineDate("12:00 AM", []string{"h:mm a"}, false, en); !ok || d.Hour != 0 {
+		t.Fatalf("12 AM = %+v ok=%v", d, ok)
+	}
+	if d, ok := ParseDateEngineDate("下午 1:05", []string{"a h:mm"}, false, zh); !ok || d.Hour != 13 {
+		t.Fatalf("zh PM = %+v ok=%v", d, ok)
+	}
+}
+
+func TestDatePickerMask(t *testing.T) {
+	var got DateEngineDate
+	p := DefaultDatePickerProps()
+	p.TrackID = "t-mask"
+	p.Mask = "9999-99-99"
+	p.OnChange = func(d DateEngineDate) { got = d }
+	in := newTestDatePicker(p)
+	if !in.parseCommit("2026-10-05") || got.Day != 5 {
+		t.Fatalf("mask accept = %+v", got)
+	}
+	if in.parseCommit("2026/10/05") {
+		t.Fatal("mask must reject wrong separator")
+	}
+}
+
+func TestTimePickerTyped(t *testing.T) {
+	var got DateEngineDate
+	p := DefaultTimePickerProps()
+	p.TrackID = "t-tp-typed"
+	p.OnChange = func(d DateEngineDate) { got = d }
+	in := newTestTimePicker(p)
+	if in.InputFocusNode() == nil {
+		t.Fatal("typed time trigger needs focus node")
+	}
+	if !in.parseCommit("11:22:33") || got.Hour != 11 || got.Minute != 22 {
+		t.Fatalf("typed time = %+v", got)
+	}
+	if in.parseCommit("bad") {
+		t.Fatal("invalid time must not commit")
+	}
+}
+
+func TestDatePickerRangeTyped(t *testing.T) {
+	var s0, e0 DateEngineDate
+	p := DefaultDatePickerRangeProps()
+	p.TrackID = "t-rp-typed"
+	p.OnChangeRange = func(a, b DateEngineDate) { s0, e0 = a, b }
+	in := BuildDatePickerRange(DefaultScopeCtx(), p)
+	if !in.parseSide(0, "2026-10-01") {
+		t.Fatal("start parse failed")
+	}
+	if in.open && s0.Day != 0 {
+		t.Fatal("should not commit before both ends")
+	}
+	if !in.parseSide(1, "2026-10-09") {
+		t.Fatal("end parse failed")
+	}
+	if !s0.SameDay(DateEngineDateOf(2026, 10, 1)) || !e0.SameDay(DateEngineDateOf(2026, 10, 9)) {
+		t.Fatalf("range typed = %+v..%+v", s0, e0)
+	}
+	if in.IsOpen() {
+		t.Fatal("range typed commit must close")
+	}
+}

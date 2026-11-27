@@ -59,6 +59,8 @@ var (
 	dpLive0Month int
 	dpLive13Day  int
 	dpLive14Len  int
+	dpLive15Day  int
+	dpLive15Mon  int
 	dpLive7Month int
 	dpLive10     kit.DateEngineDate
 	dpLive11     kit.DateEngineDate
@@ -188,6 +190,12 @@ func dpFixtures() []dpFixture {
 	}
 	f14.OnChangeMultiple = func(ds []kit.DateEngineDate) { dpLive14Len = len(ds) }
 
+	// mask：键入掩码（9=数字，其余字面量）。
+	f15 := def
+	f15.TrackID = "dp#15"
+	f15.Mask = "9999-99-99"
+	f15.OnChange = func(d kit.DateEngineDate) { dpLive15Day, dpLive15Mon = d.Day, d.Month }
+
 	return []dpFixture{
 		{ID: "dp#0", Demo: dpBasic, Props: f0},
 		{ID: "dp#1", Demo: dpFormat, Props: f1},
@@ -204,6 +212,7 @@ func dpFixtures() []dpFixture {
 		{ID: "dp#12", Demo: dpWeek, Props: f12},
 		{ID: "dp#13", Demo: dpWeek, Props: f13},
 		{ID: "dp#14", Demo: dpWeek, Props: f14},
+		{ID: "dp#15", Demo: dpWeek, Props: f15},
 	}
 }
 
@@ -253,6 +262,8 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out["dp.live0_month"] = dpLive0Month
 	out["dp.live13_day"] = dpLive13Day
 	out["dp.live14_len"] = dpLive14Len
+	out["dp.live15_day"] = dpLive15Day
+	out["dp.live15_month"] = dpLive15Mon
 	if rp := kit.BuildDatePickerRange(kit.DefaultScopeCtx().WithTheme(tokens), func() kit.DatePickerRangeProps {
 		r := kit.DefaultDatePickerRangeProps()
 		r.ShowTime = true

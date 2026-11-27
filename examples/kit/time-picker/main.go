@@ -50,6 +50,7 @@ var (
 	tpLive7Open    bool
 	tpLive7Sel     kit.DateEngineDate
 	tpLive7Has     bool
+	tpLive7Minute  int
 	tpLive7Cleared bool
 	tpLive8Sel     kit.DateEngineDate
 )
@@ -102,7 +103,7 @@ func tpFixtures() []tpFixture {
 	f7.DefaultValue = kit.DateEngineDate{}
 	f7.AllowClear = true
 	f7.OnOpenChange = func(o bool) { tpLive7Open = o }
-	f7.OnChange = func(d kit.DateEngineDate) { tpLive7Sel, tpLive7Has = d, true }
+	f7.OnChange = func(d kit.DateEngineDate) { tpLive7Sel, tpLive7Has, tpLive7Minute = d, true, d.Minute }
 	f7.OnClear = func() { tpLive7Cleared, tpLive7Has = true, false }
 
 	// disabledTime：1/2 点不可选（官方 disabledTime）。

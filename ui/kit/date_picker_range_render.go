@@ -15,6 +15,8 @@ package kit
 // 点两次完成区间（倒序自动交换），allowClear 清空。
 
 import (
+	"github.com/energye/gpui/ui/focus"
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/overlay"
@@ -51,6 +53,7 @@ type datePickerRangeState struct {
 	StateBase
 	props DatePickerRangeProps
 	inst  *DatePickerRangeInstance
+	win   *Window
 }
 
 func (s *datePickerRangeState) DidUpdateWidget(old, next Widget) {
@@ -70,7 +73,15 @@ func (s *datePickerRangeState) Build(ctx BuildContext) Widget {
 	s.inst.onChanged = func() { s.SetState(func() {}) }
 	s.inst.popups = nil
 	if w := ctx.Window(); w != nil {
+		s.win = w
 		s.inst.popups = w.Popups()
+		l, r := s.inst.InputFocusNodes()
+		if l != nil {
+			w.FocusManager().Register(l)
+		}
+		if r != nil {
+			w.FocusManager().Register(r)
+		}
 	}
 	s.inst.syncPopup()
 	if w := ctx.Window(); w != nil {
@@ -84,7 +95,18 @@ func (s *datePickerRangeState) Build(ctx BuildContext) Widget {
 	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
 }
 
-func (s *datePickerRangeState) Dispose() { s.inst = nil }
+func (s *datePickerRangeState) Dispose() {
+	if s.win != nil && s.inst != nil {
+		l, r := s.inst.InputFocusNodes()
+		if l != nil {
+			s.win.FocusManager().Unregister(l)
+		}
+		if r != nil {
+			s.win.FocusManager().Unregister(r)
+		}
+	}
+	s.inst = nil
+}
 
 // DatePickerRangeInstance owns one mounted RangePicker render tree.
 type DatePickerRangeInstance struct {
@@ -99,6 +121,7 @@ type DatePickerRangeInstance struct {
 	viewL      DateEngineDate // 左屏年月
 	viewR      DateEngineDate // 右屏年月
 	tm         timeColumnsModel
+	tinL, tinR *typedInput
 	tScroll    [2][4]float64
 	hover      *DateEngineDate // 区间预览终点（hover 通道）
 	region     *behavior.InteractiveRegion
@@ -210,6 +233,91 @@ func (in *DatePickerRangeInstance) repaint() {
 	}
 }
 
+// InputTexts / InputFocusNodes expose both typed editors.
+func (in *DatePickerRangeInstance) InputTexts() (string, string) {
+	return in.tinL.Text(), in.tinR.Text()
+}
+
+func (in *DatePickerRangeInstance) InputFocusNodes() (*focus.FocusNode, *focus.FocusNode) {
+	return in.tinL.FocusNode(), in.tinR.FocusNode()
+}
+
+func (in *DatePickerRangeInstance) displaySide(side int) string {
+	if in.value[side] == nil {
+		return ""
+	}
+	return FormatDateEngineDate(*in.value[side], in.displayFormat(), false, in.loc, in.weekStart)
+}
+
+func (in *DatePickerRangeInstance) setInputTexts() {
+	in.tinL.SetText(in.displaySide(0))
+	in.tinR.SetText(in.displaySide(1))
+}
+
+func (in *DatePickerRangeInstance) onInputFocus(side int, on bool) {
+	if on {
+		if !in.open {
+			in.open = true
+			if in.props.OnOpenChange != nil {
+				in.props.OnOpenChange(true)
+			}
+			in.refresh()
+			in.notifyChanged()
+		}
+		return
+	}
+	in.setInputTexts()
+}
+
+func (in *DatePickerRangeInstance) onInputKey(side int, ev input.KeyEvent) bool {
+	switch ev.Key {
+	case input.KeyEscape:
+		in.setInputTexts()
+		if in.open {
+			in.dismiss()
+		}
+		return true
+	case input.KeyEnter:
+		var t string
+		if side == 0 {
+			t = in.tinL.Text()
+		} else {
+			t = in.tinR.Text()
+		}
+		in.parseSide(side, t)
+		return true
+	}
+	return false
+}
+
+// parseSide parses one side's typed text; commits when both ends exist.
+func (in *DatePickerRangeInstance) parseSide(side int, text string) bool {
+	cands := []string{in.displayFormat(), "YYYY-MM-DD", "YYYY/MM/DD", "YYYY-MM-DD HH:mm:ss"}
+	d, ok := ParseDateEngineDate(text, cands, false, in.loc)
+	if !ok || !d.IsValid() {
+		in.setInputTexts()
+		return false
+	}
+	dd := d
+	in.value[side] = &dd
+	if in.value[0] != nil && in.value[1] != nil {
+		in.pickStart = true
+		if in.props.OnChangeRange != nil {
+			in.props.OnChangeRange(*in.value[0], *in.value[1])
+		}
+		in.open = false
+		if in.props.OnOpenChange != nil {
+			in.props.OnOpenChange(false)
+		}
+	} else {
+		in.pickStart = in.value[1] == nil
+	}
+	in.refresh()
+	in.notifyChanged()
+	in.setInputTexts()
+	return true
+}
+
 // ActiveBarSide reports the active trigger side (0=start, 1=end, -1=closed).
 func (in *DatePickerRangeInstance) ActiveBarSide() int {
 	if !in.open || in.props.Disabled || !DatePickerRangeActiveBar(in.props) {
@@ -319,6 +427,35 @@ func (in *DatePickerRangeInstance) refresh() {
 	in.trigger.SetDebugName("rangepicker-trigger-" + in.props.TrackID)
 	in.canvas = rendering.NewAbsoluteBox(w, h)
 	in.canvas.Place(in.trigger, 0, 0)
+	if !in.props.Disabled {
+		half := w / 2
+		ih := h - in.r.PadBlock*2
+		lw := half - 2*in.r.PadInline
+		rw := half - in.r.PadInline - (in.r.FontSize + in.r.PadInline)
+		if lw < 0 {
+			lw = 0
+		}
+		if rw < 0 {
+			rw = 0
+		}
+		if in.tinL == nil {
+			in.tinL = newTypedInput(in.ctx, lw, ih, in.r.FontSize, in.r.TextColor, false,
+				func(ev input.KeyEvent) bool { return in.onInputKey(0, ev) },
+				func(on bool) { in.onInputFocus(0, on) })
+		} else {
+			in.tinL.Resize(lw, ih)
+		}
+		if in.tinR == nil {
+			in.tinR = newTypedInput(in.ctx, rw, ih, in.r.FontSize, in.r.TextColor, false,
+				func(ev input.KeyEvent) bool { return in.onInputKey(1, ev) },
+				func(on bool) { in.onInputFocus(1, on) })
+		} else {
+			in.tinR.Resize(rw, ih)
+		}
+		in.setInputTexts()
+		in.tinL.Place(in.canvas, in.r.PadInline, in.r.PadBlock)
+		in.tinR.Place(in.canvas, half+in.r.PadInline, in.r.PadBlock)
+	}
 	if in.open {
 		in.panel = prim.NewCustomPaint(in.r.PanelWidth*2+in.presetsPad(), in.panelHeight(), in.paintPanel, true, nil)
 		in.panel.SetDebugName("rangepicker-panel-" + in.props.TrackID)
@@ -345,6 +482,32 @@ func (in *DatePickerRangeInstance) onTapAt(x, y float64) {
 		x >= w-in.r.PadInline-in.r.FontSize {
 		in.clear()
 		return
+	}
+	if in.tinL != nil && !in.props.Disabled {
+		side := 0
+		if x >= w/2 {
+			side = 1
+		}
+		if x < w-in.r.PadInline-in.r.FontSize {
+			var fn *focus.FocusNode
+			if side == 0 {
+				fn = in.tinL.FocusNode()
+			} else {
+				fn = in.tinR.FocusNode()
+			}
+			if fn != nil {
+				fn.RequestFocus()
+			}
+			if !in.open {
+				in.open = true
+				if in.props.OnOpenChange != nil {
+					in.props.OnOpenChange(true)
+				}
+				in.refresh()
+				in.notifyChanged()
+			}
+			return
+		}
 	}
 	if in.props.OpenSet {
 		if in.props.OnOpenChange != nil {
@@ -685,8 +848,12 @@ func (in *DatePickerRangeInstance) paintTrigger(pc *rendering.PaintContext, size
 		endTxt = FormatDateEngineDate(*in.value[1], in.displayFormat(), false, in.loc, in.weekStart)
 		endCol = r.TextColor
 	}
-	paintLabelAt(pc, in.ctx, startTxt, r.PadInline, h/2, r.FontSize, startCol)
-	paintLabelAt(pc, in.ctx, endTxt, half+r.PadInline, h/2, r.FontSize, endCol)
+	if in.tinL == nil || in.value[0] == nil {
+		paintLabelAt(pc, in.ctx, startTxt, r.PadInline, h/2, r.FontSize, startCol)
+	}
+	if in.tinR == nil || in.value[1] == nil {
+		paintLabelAt(pc, in.ctx, endTxt, half+r.PadInline, h/2, r.FontSize, endCol)
+	}
 	paintIconAt(pc, "SwapRightOutlined", half-8, h/2, in.ctx.Theme.FontSizeIcon, r.PlaceholderColor)
 	if in.props.AllowClear && (in.value[0] != nil || in.value[1] != nil) && !in.props.Disabled {
 		paintIconAt(pc, "CloseCircleFilled", w-r.PadInline-r.FontSize*2-r.AffixPadding, h/2, r.FontSize, r.PlaceholderColor)

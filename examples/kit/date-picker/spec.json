@@ -4643,6 +4643,86 @@
                 "min_ratio": 0.005
               }
             ]
+          },
+          {
+            "name": "RP-t1 键入两端（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "rp#0"
+            },
+            "when": [
+              {
+                "closeOverlays": true
+              },
+              {
+                "waitFor": "frames:6"
+              },
+              {
+                "click": {
+                  "anchor": "rp#0",
+                  "frac": [
+                    0.2,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "typeText": "2026-10-01"
+              },
+              {
+                "key": "Enter"
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "rp#0",
+                  "frac": [
+                    0.8,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "typeText": "2026-10-09"
+              },
+              {
+                "key": "Enter"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rp.live_start_day",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rp.live_end_day",
+                "expect": 9
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rp.live_end_month",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rp.live_open",
+                "expect": false
+              }
+            ]
           }
         ]
       },
@@ -5295,6 +5375,12 @@
               "scrollTo": "dp#0"
             },
             "when": [
+              {
+                "closeOverlays": true
+              },
+              {
+                "waitFor": "frames:4"
+              },
               {
                 "click": {
                   "anchor": "dp#0",

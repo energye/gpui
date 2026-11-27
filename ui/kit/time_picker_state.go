@@ -23,6 +23,7 @@ type timePickerState struct {
 	StateBase
 	props TimePickerProps
 	inst  *TimePickerInstance
+	win   *Window
 }
 
 func (s *timePickerState) DidUpdateWidget(old, next Widget) {
@@ -47,7 +48,11 @@ func (s *timePickerState) Build(ctx BuildContext) Widget {
 	s.inst.onChanged = func() { s.SetState(func() {}) }
 	s.inst.popups = nil
 	if w := ctx.Window(); w != nil {
+		s.win = w
 		s.inst.popups = w.Popups()
+		if n := s.inst.InputFocusNode(); n != nil {
+			w.FocusManager().Register(n)
+		}
 	}
 	// 初始即 open（受控 open）也要登记出流面板。
 	s.inst.syncPopup()
@@ -62,4 +67,11 @@ func (s *timePickerState) Build(ctx BuildContext) Widget {
 	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
 }
 
-func (s *timePickerState) Dispose() { s.inst = nil }
+func (s *timePickerState) Dispose() {
+	if s.win != nil && s.inst != nil {
+		if n := s.inst.InputFocusNode(); n != nil {
+			s.win.FocusManager().Unregister(n)
+		}
+	}
+	s.inst = nil
+}

@@ -2692,3 +2692,21 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：逻辑 单测 U；视觉 触发框文本单次绘制（fp 校验）；交互 真窗键入 U；无动画。
 - **验收**：DP 四主题门禁（下条命令）+ 单测。
 - **提交**：本提交（`[组件] DatePicker 键入编辑（K11 单选日期）`）。
+
+### 组件轮：K11 续刀（共享 typedInput + Time/Range 键入 + `a` 令牌 + mask）（F3，2026-11-27）
+
+> **对标卡**：antd 三个选择器均为真输入（可键入日期/时间）；`mask` 限定键入形状（9=数字）；12h 用 `h`+`a` 令牌，`a` 可解析上下午。
+- **实现**：
+  - **共享件** `ui/kit/typed_input.go`：持久 `textinput.Box` + Resize/Text/SetText/FocusNode/Place（chrome 仍由各组件触发框自绘），DatePicker 改为复用（删自有实现）。
+  - **TimePicker**：触发框键入（`HH:mm:ss`/`HH:mm` 解析、Enter 提交关闭、Esc/失焦还原、值文本单次绘制）、状态层焦点注册。
+  - **RangePicker**：左右两个编辑器（分侧聚焦/解析），两端齐备即 `OnChangeRange` 并关闭；值文本单次绘制；焦点双注册。
+  - **解析**：`a` 令牌（AM/PM/上午/下午）参与解析并在解析后应用 12h；时间/月-日等无年份格式用中性日期兜底（此前 `Year<0` 直接失败）。
+  - **mask**：`DatePickerProps.Mask`（9=数字、其余字面量）在提交前校验；示例卡 dp#15（`9999-99-99`）。
+- **自测**：单测 4 组（`TestDateEngineParseMeridiem`、`TestDatePickerMask`、`TestTimePickerTyped`、`TestDatePickerRangeTyped`）全绿；真窗 **DP-t1**（dp#0 键入 `2026-10-05`→Enter→10/05、关面板）通过。
+- **K13（部分修，已入账）**：真窗 trace 定位根因之一——**聚焦后键入为追加**（`text="10:00:0011:22:33"` → 解析失败）；共享 `typedInput` 增加"聚焦全选"（键入替换）。修后 **RP-t1 两端键入真窗通过**；TP-t1、DP-mask1 仍失败（点击未进焦点分支/时序），两条先撤、单测覆盖，续查。
+- **冗余复盘**：键入编辑单一实现 `typed_input.go`，三组件共用；解析复用 `ParseDateEngineDate`；无第二份。
+- **根因与修复层**：K11 缺口修在组件接线层；`a`/无年份解析修在格式引擎（共享）。
+- **方案取舍**：mask 先做"提交校验"（不自动补分隔符）；Enter 提交、失焦还原；K13 未修前不恢复真窗键入用例。
+- **完美形态四象限**：逻辑 单测 U；视觉 值文本单次绘制、指纹重基线；交互 DP/RP 真窗 U，TP 单测 U；无动画。
+- **验收**：全示例编译 + 88 窗回归 + DP/TP 四主题（spec-auto/audit/fp baseline→check）。
+- **提交**：本提交（`[组件] K11 续刀：共享键入件 + Time/Range 键入 + a 令牌 + mask`）。
