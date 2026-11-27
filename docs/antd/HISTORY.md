@@ -2749,3 +2749,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收**：两组件 officialcheck 0 红 0 unmatched。
 - **未做**：dark/compact 主题的 official DOM（当前仅 default 有读数）；面板内部（打开态）读数。
 - **提交**：本提交（`[台账] DP/TP 官方读数扩映射（10/11 行 0 红）`）。
+
+### 组件轮：RTL 真窗车道 v1（含 Range）+ audit dir 维度结论（F3，2026-11-27）
+
+- **audit dir 维度结论（如实）**：spec v2 schema 不接受"子集 RTL spec"（要求 api/demos/semanticDom 等最小项，伪造会违反口径），整套用例的坐标假设也不适用于 RTL。因此本轮**不做伪 spec**，改为把 RTL 车道固化在示例自检：`-dir rtl` + `-rtl-check`（真窗镜像注入→回调观测→JSON/退出码）。
+- **lane v1（Date）**：`{"lane":"rtl-date","ok":true,"view":202610,"range_ok":true,"start":17,"end":15}`——RTL 左箭头=下一月；**Range 左右屏交换**：右半(起始屏)点 17、左半(终止屏)点 15，跨月不交换并提交。
+- **lane v1（Time）**：`{"lane":"rtl-time","ok":true,"hour":3}`——最右列第 3 行=3 点。
+- **冗余复盘**：自检只调 `TrackedRects`/`InjectPointer` 与既有回调，不新增组件 API；镜像逻辑仍是组件内单一映射。
+- **根因与修复层**：证据层缺口；补在示例自检，未改组件。
+- **方案取舍**：不做伪 RTL spec；若要把 RTL 并入正式 audit，需给 uitest 增 dir 维度（按 dir 生成镜像用例或双窗），单列工具线。
+- **完美形态四象限**：逻辑 单测 U；视觉 LTR 默认不变；交互 真窗 RTL 自检 U；无动画。
+- **验收**：两条 lane 退出码 0（date 已含 Range）；DP/TP 现有 LTR 四主题门禁不受影响。
+- **未做**：uitest 的正式 dir 维度；dark/compact 官方 DOM；K9/K10 常驻单测；K12。
+- **提交**：本提交（`[组件] RTL 真窗车道 v1：Date(+Range)/Time 自检`）。

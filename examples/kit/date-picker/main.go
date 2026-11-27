@@ -548,11 +548,33 @@ func runRTLDateLane(win *kit.Window, app *kit.App) {
 	win.InjectPointer(input.PointerEvent{Kind: input.PointerUp, X: pr.Min.X + 10, Y: pr.Min.Y + 15})
 	wait(4)
 	want := 202610
-	ok = dpLive0View == want
-	raw, _ := json.Marshal(map[string]any{"lane": "rtl-date", "ok": ok, "view": dpLive0View, "want": want})
+	dateOK := dpLive0View == want
+	// Range RTL 段：开 rp#0，RTL 右半=起始屏、左半=终止屏；两次点击应提交。
+	win.DismissAllPopups()
+	wait(2)
+	rp, ok := kit.TrackedRects(win.RootNode())["rp#0"]
+	rangeOK := false
+	if ok {
+		win.InjectPointer(input.PointerEvent{Kind: input.PointerDown, X: (rp.Min.X + rp.Max.X) / 2, Y: (rp.Min.Y + rp.Max.Y) / 2})
+		win.InjectPointer(input.PointerEvent{Kind: input.PointerUp, X: (rp.Min.X + rp.Max.X) / 2, Y: (rp.Min.Y + rp.Max.Y) / 2})
+		wait(4)
+		if pr2, ok2 := kit.TrackedRects(win.RootNode())["rp-popup-rp#0"]; ok2 {
+			w2, h2 := pr2.Max.X-pr2.Min.X, pr2.Max.Y-pr2.Min.Y
+			// 起点：右半（RTL）；终点：左半。
+			win.InjectPointer(input.PointerEvent{Kind: input.PointerDown, X: pr2.Min.X + w2*0.75, Y: pr2.Min.Y + h2*0.565})
+			win.InjectPointer(input.PointerEvent{Kind: input.PointerUp, X: pr2.Min.X + w2*0.75, Y: pr2.Min.Y + h2*0.565})
+			wait(3)
+			win.InjectPointer(input.PointerEvent{Kind: input.PointerDown, X: pr2.Min.X + w2*0.25, Y: pr2.Min.Y + h2*0.565})
+			win.InjectPointer(input.PointerEvent{Kind: input.PointerUp, X: pr2.Min.X + w2*0.25, Y: pr2.Min.Y + h2*0.565})
+			wait(4)
+			rangeOK = rpLiveStart.Day != 0 && rpLiveEnd.Day != 0
+		}
+	}
+	raw, _ := json.Marshal(map[string]any{"lane": "rtl-date", "ok": dateOK && rangeOK,
+		"view": dpLive0View, "want": want, "range_ok": rangeOK, "start": rpLiveStart.Day, "end": rpLiveEnd.Day})
 	fmt.Println(string(raw))
 	app.Quit()
-	if !ok {
+	if !(dateOK && rangeOK) {
 		os.Exit(1)
 	}
 }
