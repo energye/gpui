@@ -92,7 +92,7 @@
 2. `typography` 5 条（more/展开/--William Shakespeare，右侧 x≥994）—— **待 Phase B 判定**：复测（含取帧泵一帧呈现）仍"白区无墨"；邻域探测出现 ±14~15px 墨迹，可能是旁边另一段文字而非同节点，不能据此定性。保持 red 报告、不做无依据豁免；由 L0 绘制归属（谁画了什么/是否被盖）给出结论。
 3. `table` 3 个零尺寸（`tb-row-selection-custom#sel-1..3`）—— **已修（2026-11-26）**：自定义行选择单元格锚点包在自定义内容（未选中时空文本=0 尺寸）上 → 点击落空（禁用行用例假绿）且 custom 路径未接禁用。修复=锚点包成整格尺寸 + GestureBox Disabled 生效；table lint zero_rects 0、V9 四主题绿、fp Δ=0。
 4. `date-picker` 首次扫描出现 112/112 全量无墨迹（已按洪泛哨兵归并）；最终口径重跑 0 findings —— 判定为**偶发陈旧帧**（K1 类），哨兵守门有效，继续观察。
-5. **render/text 线**：文字 alpha 合成偏重（暗色正文核心 #bb vs 单次合成 #dd；禁用字 α0.25 实测中心≈245 vs 单次合成≈184）——与 §4.2 同指，Phase C 前需在合成路径定位。
+5. **render/text 线 —— 已结案（2026-11-27，非合成缺陷）**：暗色正文「核心 #bb vs 单次合成 #dd」经隔离绘制实测澄清：`RenderText`（白 α0.85 / 底 #141414，fontSize 12/13/14/16）平铺到 CPU pixmap，**满覆盖核心像素峰值恒 = 216 (#d8)，与单次 α 合成理论 220 (#dc) 一致**，12~16px 无尺寸依赖。故**不存在「双重 alpha 合成」**；窗口里被 colorRatio 采到的 #bb(187) 是区域采样命中的**抗锯齿边/半覆盖像素**（tol15 只匹配边色，不匹配核心 #d8），属取色口径问题，非合成路径缺陷。处置：文本可见类断言沿用「校准 AA 边色 + min_ratio」即可表「有墨」，无需改合成；若要做「核心色」精确判，应改取**区域满覆盖峰值**而非区域占比。禁用字 α0.25 的中心≈245 同为 AA/尺寸覆盖率口径（禁用态文字几何本就更薄）。
 
 **组合窗冒号 findings 已修（2026-11-27，引擎 max-width 语义修复）**：composition 新增 Form×Mentions 后 dark/dark-compact 各 2 条 `text-invisible`（Form label 冒号 ":"）。
 - **根因（实测）**：`ui/rendering` 的 `RenderText.measureSize` 在 `MaxLines>0` 或 `Ellipsis` 时把文本盒宽**强制等于 MaxWidth**；Form label 给短标签设了 `TextMaxWidth(cap)+Ellipsis` → 短标签「Top coders」盒宽被撑到 120，尾随冒号被推到标签列之外、落进控件列并被输入框底盖住（探针实测冒号区全底色，墨迹偏移是相邻卡边框）。
@@ -128,7 +128,7 @@
 - **根因**：`ui/kit/button_render.go` refresh 建文本用 `r.Face.Text`（启用态字色）；`faceNow()` 的 DisabledText 只在 hover/active 翻转的 `repaintState` 里应用，**初建 disabled 态从未生效**。
 - **修复（组件层）**：初建字色改取 `in.faceNow().Text`（按当前活态面，含 disabled/hover/active）；未改主题/引擎。
 - **验证**：config-provider lint findings 2→0；fp 差异检测命中两窗（config-provider 墨带 20→21、transfer 颜色网格 Δ287）→ 两窗 4 主题重基线 + check Δ=0；Button V9 四主题 headless/真窗 failed=0、fp 4 主题 Δ=0、api-audit red=0、coverage PASS；全示例 build + 全窗 headless regression 87/87 绿。
-- **遗留观察（降级为待核）**：暗色正文核心色实测 #bb（单次 α 合成理论 #dd）为取色/容差口径疑点，未再主张"alpha 双重合成"；本 P0 修复后禁用字检测已通过，归 L2 抽样校准核对。
+- **遗留观察——已结案（2026-11-27）**：暗色正文核心色 #bb 与单次 α 合成 #dd 的差异已定位为**取色口径/抗锯齿边色**，非 alpha 双重合成。证据：隔离 `RenderText` 绘制（白 α0.85 on #141414，12/13/14/16px）满覆盖核心峰值恒 216(#d8)≈理论 220(#dc)；#bb=187 为区域 colorRatio 命中的半覆盖边色。详见 §4.1 第 5 条。
 
 ## 5. 阶段计划
 
