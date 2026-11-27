@@ -14,6 +14,8 @@ package kit
 // prepareComponentToken + initPanelComponentToken verbatim）。
 
 import (
+	"math"
+
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -56,6 +58,11 @@ func ResolveDatePicker(seed theme.Tokens, props DatePickerProps) DatePickerResol
 		Size: props.Size, Variant: props.Variant, VariantSet: props.VariantSet,
 		Status: props.Status, Disabled: props.Disabled,
 	})
+	// 选择器 small 档高度按官方口径取"内容行高 + 上下 1px"，而非 controlHeightSM
+	// （compact 下官方 small=22，SM token=21；default 两者同为 24）。
+	if props.Size == InputSizeSmall {
+		base.Height = math.Round(base.FontSize*seed.LineHeight) + 2*seed.LineWidth
+	}
 	cw := seed.ControlHeightSM * 1.5
 	cellPadV := seed.PaddingXXS + seed.PaddingXXS/2
 	padH := seed.Padding + seed.PaddingXXS/2

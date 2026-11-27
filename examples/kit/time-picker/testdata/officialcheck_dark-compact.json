@@ -29,6 +29,13 @@
       "expect": 35
     },
     {
+      "name": "三种大小 small 高",
+      "card": "三种大小",
+      "cls_contains": "ant-picker-small",
+      "dim": "h",
+      "expect": 22
+    },
+    {
       "name": "自定义状态 error 高",
       "card": "自定义状态",
       "cls_contains": "ant-picker-status-error",

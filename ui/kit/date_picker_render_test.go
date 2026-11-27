@@ -1,6 +1,7 @@
 package kit
 
 import (
+	"github.com/energye/gpui/ui/theme"
 	"testing"
 )
 
@@ -760,5 +761,26 @@ func TestTimePickerRTLMirror(t *testing.T) {
 	rv, _ := rtl.Value()
 	if lv.Hour != 3 || rv.Hour != 3 {
 		t.Fatalf("tp rtl mirror ltr=%d rtl=%d want 3", lv.Hour, rv.Hour)
+	}
+}
+
+func TestDatePickerSmallHeightPerTheme(t *testing.T) {
+	cases := []struct {
+		name string
+		tok  func() theme.Tokens
+		want float64
+	}{
+		{"default", theme.DefaultTokens, 24},
+		{"dark", theme.DarkTokens, 24},
+		{"compact", theme.CompactTokens, 22},
+		{"dark-compact", theme.DarkCompactTokens, 22},
+	}
+	for _, c := range cases {
+		p := DefaultDatePickerProps()
+		p.Size = InputSizeSmall
+		r := ResolveDatePicker(c.tok(), p)
+		if r.Height != c.want {
+			t.Fatalf("%s small height = %g want %g", c.name, r.Height, c.want)
+		}
 	}
 }

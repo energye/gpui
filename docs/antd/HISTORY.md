@@ -2788,3 +2788,15 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收**：8 组 officialcheck 全 0 红 0 unmatched。
 - **未做**：K14 compact small 1px（令牌线）；officialrect 多主题（报告面）。
 - **提交**：本提交（`[台账] DP/TP 官方 DOM 扩 dark/compact（0 红）`）。
+
+### 组件轮：K14 small 高度校准（选择器口径）（F3，2026-11-27）
+
+- **根因**：官方选择器 small 档高度 = 内容行高 + 上下各 1px（default 14×1.5714≈22 +2=24；compact 12×1.6667=20 +2=22）；我方 `ResolveInput` 对该档直接用了 `controlHeightSM`（compact=21）→ 官方 22 差 1px。
+- **修复**：`ResolveDatePicker` 对 `Size==small` 用 `round(FontSize*LineHeight)+2*LineWidth` 复核高度（Date/Time/Range 共用同一入口）；其余档位仍用 control token。
+- **自测**：单测 `TestDatePickerSmallHeightPerTheme`（default/dark=24、compact/dark-compact=22 全过）；TimePicker `officialcheck` compact/dark-compact 恢复 `small=22` 硬门行 → 0 红 0 unmatched。
+- **冗余复盘**：口径只在 Resolve 一处；未改全局令牌（避免波及其他组件）。
+- **根因与修复层**：组件解析层公式错误，非示例问题。
+- **方案取舍**：只校准 small档、只落在选择器 Resolve（全局 controlHeightSM 保持与 antd token 一致）。
+- **完美形态四象限**：逻辑 单测 U；视觉 compact 下 small 触发框 21→22（指纹重基线）U；交互 不变；官方读数 0 红 U。
+- **验收**：DP/TP 四主题 `-spec-auto`/`--audit`/`-fp`（重基线）+ officialcheck 四主题。
+- **提交**：本提交（`[组件] K14：选择器 small 高度按内容+1px 校准`）。
