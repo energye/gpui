@@ -62,7 +62,18 @@ func (s *resultState) Build(ctx BuildContext) Widget {
 		items = append(items, Center(Padding(EdgeInsets{Bottom: r.IconMarginBottom}, Icon(ip))))
 	}
 	if r.HasTitle {
-		items = append(items, Center(Padding(EdgeInsets{Top: r.TitleMarginBlock, Bottom: r.TitleMarginBlock},
+		// 官方 title marginBlock=8 与相邻区块做 CSS margin 折叠（取 max，不相加）：
+		// icon 底距 24 吞掉 title 顶 8 → title 顶距仅 image 态（无 icon 底距）保留 8；
+		// title 底 8 仅在有 subtitle 时生效（否则被 extra/body 的 24 顶距吞掉）。
+		top := 0.0
+		if r.Kind == "image" {
+			top = r.TitleMarginBlock
+		}
+		bottom := 0.0
+		if r.HasSubTitle || (p.Extra == nil && p.Children == nil) {
+			bottom = r.TitleMarginBlock
+		}
+		items = append(items, Center(Padding(EdgeInsets{Top: top, Bottom: bottom},
 			Text(p.Title, TextSize(r.TitleFontSize), TextColor(r.TitleColor),
 				TextLineHeight(r.TitleLineHeight)))))
 	}

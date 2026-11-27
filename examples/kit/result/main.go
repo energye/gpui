@@ -184,32 +184,12 @@ func resultCol(demo string) kit.Widget {
 		if f.Demo != demo {
 			continue
 		}
-		r := kit.ResolveResult(uitest.ThemeTokens("default"), f.Props)
-		h := r.RootPadV * 2
-		if r.Kind == "icon" {
-			h += r.IconFontSize + r.IconMarginBottom
-		} else {
-			h += r.ImageH
-		}
-		if r.HasTitle {
-			h += r.TitleMarginBlock*2 + r.TitleFontSize*r.TitleLineHeight
-		}
-		if r.HasSubTitle {
-			h += r.SubTitleFontSize * seedLineHeight()
-		}
-		if f.Props.Children != nil {
-			h += r.BodyMarginTop + r.BodyPadV*2 + 22
-		}
-		if f.Props.Extra != nil {
-			h += r.ExtraMarginTop + 22
-		}
-		id := f.ID
-		items = append(items, kit.TrackedRect(id, kit.SizedBox(600, h, kit.Result(f.Props))))
+		// 只定宽度：高度由组件自然布局决定（示例不再硬编码高度——此前算术与组件
+		// 折叠语义脱节，是 result 高度对账 Δ 的来源之一）。
+		items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(600, 0, kit.Result(f.Props))))
 	}
 	return kit.ColumnSpacing(12, items...)
 }
-
-func seedLineHeight() float64 { return uitest.ThemeTokens("default").LineHeight }
 
 func main() {
 	specAuto := flag.Bool("spec-auto", false, "headless audit (JSON)")

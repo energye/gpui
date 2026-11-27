@@ -2283,3 +2283,13 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：逻辑 uitest 全包单测绿 U；视觉 typography 四主题 `--audit` pass=true failed=0（TY-r1 delta=0.000，skip 8→7）U；交互 用例间起始态确定（无滚动残留）U；动态 无新增动画 U。
 - **验收证据**：typography 四主题 `--audit` 全 pass；alert/calendar/float-button 真窗 `--audit` 全 pass（含 scrollTo 用例）；全示例 `go build ./examples/...` 绿；`go test ./uitest/...` 全绿；全窗 headless regression 88/88。
 - **提交**：本提交（`[断言] 用例间滚回顶部（K3）：修 typography TY-r1 区域空 skip`）。
+
+### 组件轮：result 高度对账定性 + title margin 折叠修复（2026-11-27）
+
+- **实现**：`officialrect --component result` 4 条红定性为组件层真缺陷+能力缺口：官方 title `marginBlock:8` 与相邻 icon 底 24 / extra 顶 24 在 CSS 中 **margin 折叠取 max（不相加）**，我方 Flex 列 + Padding 相加，icon→title、title→extra 各多 8px，共 +16。修在 `ui/kit/result_widget.go`：icon 态 title 不设顶距（被 icon 底 24 吞），title 底 8 仅在带 subtitle 时生效（否则被 extra/body 顶 24 吞），image 态（无 icon 底距）title 顶距保留 8。示例 `resultCol` 去掉硬编码高度算术（此前 `h=r.RootPadV*2+…+22` 与折叠语义脱节），改 `SizedBox(600,0,…)` 只定宽、高度交组件自然布局（逐项实测旧硬编码 h ≡ 自然高，布局不变）。
+- **冗余复盘**：删除示例里第二套「高度估算」副本（与组件布局并存的算式），高度回归组件单一真源；未新增折叠专用容器，复用既有 Padding/Flex 组合表达 max 语义；无重复实现。
+- **根因与修复层**：根因①在组件层（`result_widget.go` 用 padding 相加模拟 CSS margin，忽略折叠）→ 修在组件；根因②在示例层（硬编码高度）→ 修为只定宽。两处各归其层，未跨层绕洞。
+- **方案取舍**：①折叠用「按相邻区块选择性置 0」直接表达 max，而非引入通用 margin-collapsing 容器（当前仅 Result 需要、不提前抽象）；②保留 extra=静态 Text（`一窗一种`，不引入 Button 组件进 result 窗），由此残差 Δ=-10 作为 F2 extra Button 高度缺口显式挂账，不在示例层用别组件补位；③指纹按新语义重基线（布局上移/总高变化为预期修正）。
+- **完美形态四象限**：逻辑 result 四主题 spec-auto pass U；视觉 四主题 `--audit` failed=0 + `-fp` 重基线后 Δ=0 U；交互 extra 内容静态（无交互面）U；动态 静态组件 U。
+- **验收证据**：`officialrect --component result` 修前 4 红 Δ(-2/+6/+6/+6) → 修后统一 Δ=-10（=F2 extra Button 32 vs 文本 22），组件折叠语义与官方一致；result 四主题 `-spec-auto`/`--audit` pass=true failed=0；四主题 `-fp` 重基线后 check Δ=0；`go test ./ui/kit -run Result` 绿；全示例 build 绿 + 全窗 headless regression 88/88。
+- **提交**：本提交（`[组件] result title margin 折叠对齐 + 示例只定宽（officialrect Δ 定性）`）。
