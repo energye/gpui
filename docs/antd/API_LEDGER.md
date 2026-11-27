@@ -1250,3 +1250,12 @@
 | kit | `ui/kit/date_picker_render` / `date_picker_range` | 左列绘制/点击分流/内容平移；`applyPreset`；`presetsPad`（120）；`PanelSize` 含列 | 快捷项 |
 | 示例 | `examples/kit/date-picker` | dp#13（presets）+ 真窗 DP-pre1；facts `live13_day`/`rp.presets_panel_w` | 四主题 audit + fp 重基线 |
 | 测试 | `ui/kit/date_picker_render_test.go` | 单/区间预设、ValueFunc、面板宽 | — |
+
+## 2026-11-27 修订（DatePicker multiple）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/date_picker_props` | +`Multiple/ValueMultiple/ValueMultipleSet/DefaultMultiple/MaxTagCount/OnChangeMultiple` | 官方 multiple |
+| kit | `ui/kit/date_picker_render` | `multi` 活值/`toggleMulti`/`paintMultiTags`/grid `multi` 参数（共享）/clear 多选 | 多日期 |
+| 示例 | `examples/kit/date-picker` | dp#14（预设 2 项、MaxTagCount1）+ 真窗 DP-mu1；fact `live14_len` | 四主题 audit + fp 重基线 |
+| 测试 | `ui/kit/date_picker_render_test.go` | toggle on/off、保持展开、清空 | — |

@@ -56,6 +56,7 @@ var (
 	dpLive6Mode  string
 	dpLive0Mode  string
 	dpLive13Day  int
+	dpLive14Len  int
 	dpLive7Month int
 	dpLive10     kit.DateEngineDate
 	dpLive11     kit.DateEngineDate
@@ -173,6 +174,17 @@ func dpFixtures() []dpFixture {
 	}
 	f13.OnChange = func(d kit.DateEngineDate) { dpLive13Day = d.Day }
 
+	// multiple：多日期（tags + 勾选切换，面板保持）。
+	f14 := def
+	f14.TrackID = "dp#14"
+	f14.Multiple = true
+	f14.MaxTagCount = 1
+	f14.DefaultMultiple = []kit.DateEngineDate{
+		kit.DateEngineDateOf(2026, 9, 10),
+		kit.DateEngineDateOf(2026, 9, 12),
+	}
+	f14.OnChangeMultiple = func(ds []kit.DateEngineDate) { dpLive14Len = len(ds) }
+
 	return []dpFixture{
 		{ID: "dp#0", Demo: dpBasic, Props: f0},
 		{ID: "dp#1", Demo: dpFormat, Props: f1},
@@ -188,6 +200,7 @@ func dpFixtures() []dpFixture {
 		{ID: "dp#11", Demo: dpWeek, Props: f11},
 		{ID: "dp#12", Demo: dpWeek, Props: f12},
 		{ID: "dp#13", Demo: dpWeek, Props: f13},
+		{ID: "dp#14", Demo: dpWeek, Props: f14},
 	}
 }
 
@@ -234,6 +247,7 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out["dp.live6_mode"] = dpLive6Mode
 	out["dp.live0_mode"] = dpLive0Mode
 	out["dp.live13_day"] = dpLive13Day
+	out["dp.live14_len"] = dpLive14Len
 	if rp := kit.BuildDatePickerRange(kit.DefaultScopeCtx().WithTheme(tokens), func() kit.DatePickerRangeProps {
 		r := kit.DefaultDatePickerRangeProps()
 		r.Presets = []kit.DatePickerPreset{{Label: "一周", Value: []kit.DateEngineDate{

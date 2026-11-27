@@ -484,9 +484,9 @@ func (in *DatePickerRangeInstance) paintPanel(pc *rendering.PaintContext, size r
 	}
 	selL, selR := in.value[0], in.value[1]
 	paintPanelHeaderAt(pc, in.ctx, r, 0, r.PanelWidth, in.headerTitle(in.viewL))
-	paintDateGrid(pc, in.ctx, r, in.loc, in.weekStart, in.viewL, selL, band, 0, 0, false, r.PanelWidth, in.props.toDateProps())
+	paintDateGrid(pc, in.ctx, r, in.loc, in.weekStart, in.viewL, selL, band, 0, 0, false, r.PanelWidth, in.props.toDateProps(), nil)
 	paintPanelHeaderAt(pc, in.ctx, r, r.PanelWidth, r.PanelWidth, in.headerTitle(in.viewR))
-	paintDateGrid(pc, in.ctx, r, in.loc, in.weekStart, in.viewR, selR, band, r.PanelWidth, 0, false, r.PanelWidth, in.props.toDateProps())
+	paintDateGrid(pc, in.ctx, r, in.loc, in.weekStart, in.viewR, selR, band, r.PanelWidth, 0, false, r.PanelWidth, in.props.toDateProps(), nil)
 }
 
 func (in *DatePickerRangeInstance) headerTitle(view DateEngineDate) string {

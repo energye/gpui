@@ -41,38 +41,44 @@ func (p DatePickerPreset) Resolve() []DateEngineDate {
 
 // DatePickerProps configures one DatePicker.
 type DatePickerProps struct {
-	Picker         DatePickerPicker
-	PickerSet      bool
-	Mode           DatePickerPicker // 受控视图（date/month/year）
-	ModeSet        bool
-	NeedConfirm    bool // showTime 下是否需「确定」（默认 true）
-	NeedConfirmSet bool
-	Value          DateEngineDate
-	ValueSet       bool
-	DefaultValue   DateEngineDate
-	DefaultSet     bool
-	Placeholder    string
-	Format         string // 显示格式（默认按 picker/showTime 派生）
-	ShowTime       bool   // 日期+时间联合面板（官方 showTime）
-	TimeFormat     string // showTime 时间列格式（默认 HH:mm:ss）
-	DisabledTime   func(now DateEngineDate) DateEngineDisabledTime
-	Size           InputSize
-	Variant        InputVariant
-	VariantSet     bool
-	Status         InputStatus
-	Disabled       bool
-	AllowClear     bool
-	Open           bool
-	OpenSet        bool
-	Width          float64
-	MinDate        *DateEngineDate
-	MaxDate        *DateEngineDate
-	DisabledDate   func(DateEngineDate) bool
-	OnChange       func(DateEngineDate)
-	OnOpenChange   func(bool)
-	OnClear        func()
-	OnOk           func(value DateEngineDate)
-	Presets        []DatePickerPreset
+	Picker           DatePickerPicker
+	PickerSet        bool
+	Mode             DatePickerPicker // 受控视图（date/month/year）
+	ModeSet          bool
+	NeedConfirm      bool // showTime 下是否需「确定」（默认 true）
+	NeedConfirmSet   bool
+	Value            DateEngineDate
+	ValueSet         bool
+	DefaultValue     DateEngineDate
+	DefaultSet       bool
+	Placeholder      string
+	Format           string // 显示格式（默认按 picker/showTime 派生）
+	ShowTime         bool   // 日期+时间联合面板（官方 showTime）
+	TimeFormat       string // showTime 时间列格式（默认 HH:mm:ss）
+	DisabledTime     func(now DateEngineDate) DateEngineDisabledTime
+	Size             InputSize
+	Variant          InputVariant
+	VariantSet       bool
+	Status           InputStatus
+	Disabled         bool
+	AllowClear       bool
+	Open             bool
+	OpenSet          bool
+	Width            float64
+	MinDate          *DateEngineDate
+	MaxDate          *DateEngineDate
+	DisabledDate     func(DateEngineDate) bool
+	OnChange         func(DateEngineDate)
+	OnOpenChange     func(bool)
+	OnClear          func()
+	OnOk             func(value DateEngineDate)
+	Presets          []DatePickerPreset
+	Multiple         bool // 多日期选择（官方 multiple）
+	ValueMultiple    []DateEngineDate
+	ValueMultipleSet bool
+	DefaultMultiple  []DateEngineDate
+	MaxTagCount      int
+	OnChangeMultiple func(dates []DateEngineDate)
 	// OnPanelChange fires after header navigation with the new panel month
 	// (official onPanelChange(value, mode) 的 value 面；mode 参数待面板族落地).
 	OnPanelChange func(view DateEngineDate, mode DatePickerPicker)

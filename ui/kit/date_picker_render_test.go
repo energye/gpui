@@ -448,3 +448,35 @@ func TestDatePickerRangePresets(t *testing.T) {
 		t.Fatal("range preset must close")
 	}
 }
+
+func TestDatePickerMultiple(t *testing.T) {
+	var last []DateEngineDate
+	p := DefaultDatePickerProps()
+	p.TrackID = "t-multiple"
+	p.Multiple = true
+	p.DefaultMultiple = []DateEngineDate{DateEngineDateOf(2026, 9, 10), DateEngineDateOf(2026, 9, 12)}
+	p.MaxTagCount = 1
+	p.OnChangeMultiple = func(ds []DateEngineDate) { last = ds }
+	in := newTestDatePicker(p)
+	if got := len(in.MultiValue()); got != 2 {
+		t.Fatalf("multi len = %d want 2", got)
+	}
+	in.toggleMulti(DateEngineDateOf(2026, 9, 15))
+	if len(last) != 3 {
+		t.Fatalf("toggle on = %d want 3", len(last))
+	}
+	in.toggleMulti(DateEngineDateOf(2026, 9, 15))
+	if len(last) != 2 {
+		t.Fatalf("toggle off = %d want 2", len(last))
+	}
+	// 面板保持打开（由宿主控制 open；此处验证切换不关闭）。
+	in.open = true
+	in.toggleMulti(DateEngineDateOf(2026, 9, 16))
+	if !in.IsOpen() {
+		t.Fatal("multiple toggle must keep panel open")
+	}
+	in.clear()
+	if len(in.MultiValue()) != 0 {
+		t.Fatal("clear must drop all dates")
+	}
+}

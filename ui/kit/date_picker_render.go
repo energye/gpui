@@ -42,6 +42,7 @@ type DatePickerInstance struct {
 	mode      DateEngineMode   // 可见面板：date/month/year（quarter 走 month 导航）
 	tm        timeColumnsModel // showTime 时间列模型（共享 TimePicker）
 	tScroll   [4]float64       // showTime 时间列滚动
+	multi     []DateEngineDate // multiple 活值
 	region    *behavior.InteractiveRegion
 	trigger   *rendering.RenderBox
 	panel     *rendering.RenderBox
@@ -62,6 +63,13 @@ func BuildDatePicker(ctx ScopeCtx, p DatePickerProps) *DatePickerInstance {
 	in := &DatePickerInstance{props: p, ctx: c, r: ResolveDatePicker(c.Theme, p), popupID: "dp-popup-" + p.TrackID}
 	in.loc = ResolveDateEngineLocale(c.Locale)
 	in.weekStart = ResolveDateEngineWeekStart(DateEngineProps{}, c.Locale)
+	if p.Multiple {
+		if p.ValueMultipleSet {
+			in.multi = append([]DateEngineDate(nil), p.ValueMultiple...)
+		} else {
+			in.multi = append([]DateEngineDate(nil), p.DefaultMultiple...)
+		}
+	}
 	if p.ValueSet {
 		in.value, in.hasVal = p.Value, true
 	} else if p.DefaultSet {
@@ -102,6 +110,43 @@ func (in *DatePickerInstance) WeekStart() int { return in.weekStart }
 func (in *DatePickerInstance) WeekHeader() [7]string { return in.loc.WeekHeader(in.weekStart) }
 
 // showTimeActive reports whether the time columns are visible.
+// MultiValue reports the live multiple selection.
+func (in *DatePickerInstance) MultiValue() []DateEngineDate {
+	return append([]DateEngineDate(nil), in.multi...)
+}
+
+func (in *DatePickerInstance) isMultiSelected(d DateEngineDate) bool {
+	gen := in.gen()
+	for _, m := range in.multi {
+		if gen.Compare(m, d) == 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// toggleMulti toggles one date and reports it (panel stays open).
+func (in *DatePickerInstance) toggleMulti(d DateEngineDate) {
+	gen := in.gen()
+	for i, m := range in.multi {
+		if gen.Compare(m, d) == 0 {
+			in.multi = append(in.multi[:i], in.multi[i+1:]...)
+			in.afterMulti()
+			return
+		}
+	}
+	in.multi = append(in.multi, d)
+	in.afterMulti()
+}
+
+func (in *DatePickerInstance) afterMulti() {
+	if in.props.OnChangeMultiple != nil {
+		in.props.OnChangeMultiple(append([]DateEngineDate(nil), in.multi...))
+	}
+	in.refresh()
+	in.notifyChanged()
+}
+
 func (in *DatePickerInstance) showTimeActive() bool {
 	return in.props.ShowTime && (in.kind == DatePickerPickerDate || in.kind == DatePickerPickerWeek) && in.mode == DateEngineModeDate
 }
@@ -263,7 +308,8 @@ func (in *DatePickerInstance) onTapAt(x, y float64) {
 	w := in.width()
 	suffixX := w - in.r.PadInline - in.r.FontSize
 	clearX := suffixX - in.r.FontSize - in.r.AffixPadding
-	if in.props.AllowClear && in.hasVal && !in.props.Disabled &&
+	withVal := in.hasVal || len(in.multi) > 0
+	if in.props.AllowClear && withVal && !in.props.Disabled &&
 		x >= clearX && x < clearX+in.r.FontSize {
 		in.clear()
 		return
@@ -531,6 +577,10 @@ func (in *DatePickerInstance) onPanelTapAt(x, y float64) {
 	if DatePickerIsDateDisabled(in.props, d) {
 		return
 	}
+	if in.props.Multiple {
+		in.toggleMulti(d)
+		return
+	}
 	in.selectDate(d)
 }
 
@@ -571,6 +621,18 @@ func (in *DatePickerInstance) selectDate(d DateEngineDate) {
 
 // clear empties the selection (allowClear).
 func (in *DatePickerInstance) clear() {
+	if in.props.Multiple {
+		in.multi = nil
+		if in.props.OnChangeMultiple != nil {
+			in.props.OnChangeMultiple(nil)
+		}
+		if in.props.OnClear != nil {
+			in.props.OnClear()
+		}
+		in.refresh()
+		in.notifyChanged()
+		return
+	}
 	if !in.props.ValueSet {
 		in.hasVal = false
 		in.value = DateEngineDate{}
@@ -864,6 +926,35 @@ func (in *DatePickerInstance) paintPanelHeader(pc *rendering.PaintContext, w flo
 	paintPanelHeaderAt(pc, in.ctx, in.r, 0, w, title)
 }
 
+// paintMultiTags draws multiple-mode tag chips (+N overflow).
+func (in *DatePickerInstance) paintMultiTags(pc *rendering.PaintContext, w, h float64) {
+	r := in.r
+	arrowX := w - r.PadInline - r.FontSize
+	cx := r.PadInline
+	shown := in.multi
+	truncated := false
+	if in.props.MaxTagCount > 0 && len(in.multi) > in.props.MaxTagCount {
+		shown = in.multi[:in.props.MaxTagCount]
+		truncated = true
+	}
+	th := minF(r.Height-in.ctx.Theme.PaddingXXS*2, r.Height-in.ctx.Theme.LineWidth*2)
+	bg := in.ctx.Theme.ColorFillSecondary
+	for _, d := range shown {
+		label := FormatDateEngineDate(d, in.displayFormat(), false, in.loc, in.weekStart)
+		tw := float64(len([]rune(label)))*r.FontSize*0.6 + r.AffixPadding*2
+		if cx+tw > arrowX-r.AffixPadding {
+			truncated = true
+			break
+		}
+		rendering.FillRoundRect(pc, cx, (h-th)/2, tw, th, r.RadiusSM, bg.R, bg.G, bg.B, bg.A)
+		in.paintText(pc, label, cx+r.AffixPadding, h/2, r.FontSize, r.TextColor)
+		cx += tw + r.AffixPadding
+	}
+	if truncated {
+		in.paintText(pc, "+"+itoaInt(len(in.multi)-len(shown)), cx, h/2, r.FontSize, r.PlaceholderColor)
+	}
+}
+
 // paintPanelHeaderAt draws one header row at x0 (shared with RangePicker).
 func paintPanelHeaderAt(pc *rendering.PaintContext, ctx ScopeCtx, r DatePickerResolved, x0, w float64, title string) {
 	arrowCol := ctx.Theme.ColorText
@@ -886,7 +977,7 @@ func paintIconAt(pc *rendering.PaintContext, name string, x, cy, edge float64, c
 // x0/y0 translate the grid; range optionally paints the in-range band.
 func paintDateGrid(pc *rendering.PaintContext, ctx ScopeCtx, r DatePickerResolved, loc DateEngineLocaleText,
 	weekStart int, view DateEngineDate, sel *DateEngineDate, inRange [2]*DateEngineDate,
-	x0, y0 float64, weekNum bool, vw float64, props DatePickerProps) {
+	x0, y0 float64, weekNum bool, vw float64, props DatePickerProps, multi []DateEngineDate) {
 	if pc == nil || pc.DC == nil {
 		return
 	}
@@ -922,6 +1013,11 @@ func paintDateGrid(pc *rendering.PaintContext, ctx ScopeCtx, r DatePickerResolve
 			innerX := cx + (r.CellWidth-r.CellHeight)/2
 			innerY := cy + r.CellPadV
 			selected := sel != nil && gen.Compare(d, *sel) == 0
+			for _, m := range multi {
+				if gen.Compare(m, d) == 0 {
+					selected = true
+				}
+			}
 			isToday := d.SameDay(today)
 			disabled := DatePickerIsDateDisabled(props, d)
 			inView := d.Month == view.Month && d.Year == view.Year
@@ -964,7 +1060,7 @@ func (in *DatePickerInstance) paintDatePanel(pc *rendering.PaintContext, size re
 		sel = &v
 	}
 	paintDateGrid(pc, in.ctx, in.r, in.loc, in.weekStart, in.view, sel, [2]*DateEngineDate{},
-		0, 0, in.kind == DatePickerPickerWeek, size.Width, in.props)
+		0, 0, in.kind == DatePickerPickerWeek, size.Width, in.props, in.multi)
 }
 
 // measureLabel / paintLabelAt are package helpers shared by grids.
@@ -1179,6 +1275,9 @@ func (in *DatePickerInstance) updateProps(p DatePickerProps) {
 	}
 	if p.ModeSet {
 		in.mode = dpModeToEngine(p.Mode)
+	}
+	if p.Multiple && p.ValueMultipleSet {
+		in.multi = append([]DateEngineDate(nil), p.ValueMultiple...)
 	}
 	in.refresh()
 }

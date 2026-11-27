@@ -2547,3 +2547,21 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线 Δ=0；api-audit red=0（**47 impl**/65 diff）；coverage PASS；officialcheck 0/0。
 - **未做**：multiple/order；allowEmpty/activeBar/hover/时间范围；locale 属性/RTL。
 - **提交**：本提交（`[组件] DatePicker presets：左列快捷项（日期/区间）`）。
+
+### 组件轮：DatePicker multiple（多日期选择 + tag）（F3，2026-11-27）
+
+> **对标卡（模板 §3；取自 antd `date-picker/demo/multiple` 与 Select 多选 tag token）**
+> - **几何**：触发框 tag 高 = min(controlHeight-2·paddingXXS, controlHeight-2·lineWidth)、底 colorFillSecondary、圆角 borderRadiusSM；面板同 date 288×308（多选勾选）
+> - **交互规则**：点日期切换选中（保持面板展开）、已选高亮；`MaxTagCount` 截断 + “+N”；allowClear 清空全部；`OnChangeMultiple` 每次切换回调；`ValueMultiple/DefaultMultiple` 受控/默认
+> - **demo 覆盖表**：multiple → 本轮对齐；order → 缺失(DIFF-002)
+> - **缺口清单**：order；allowEmpty/activeBar/hover/时间范围；locale 属性/RTL
+
+- **实现**：`DatePickerProps` +`Multiple/ValueMultiple/ValueMultipleSet/DefaultMultiple/MaxTagCount/OnChangeMultiple`；`multi` 活值、`toggleMulti`（保持展开）、`paintMultiTags`（tag/+N）、grid 增 `multi` 多选参数（`paintDateGrid` 第 10 参，Range 传 nil）；clear 清空多选。
+- **窗口自测**：dp#14（预设 2 项、MaxTagCount=1）首屏；真窗 DP-mu1：开面板 → 点 9-16 → `live14_len=3`、面板仍开；单测覆盖 toggle on/off、保持展开、清空。
+- **冗余复盘（file:line）**：tag 公式复用 Select/TreeSelect 同式；网格多选通过共享 `paintDateGrid` 参数（无第二份网格）；无引擎增量。
+- **根因与修复层**：缺口=无多选面；实现在组件层。
+- **方案取舍**：①多选勾选即提交（onChange 每切换），不需要 OK；②tag 宽度估算与 Select 同口径；③`order` 留 DIFF-002。
+- **完美形态四象限**：逻辑 单测 U；视觉 四主题 audit+fp U；交互 真窗切换 U；无动画。
+- **验收证据**：四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线 Δ=0；api-audit red=0（52 impl/60 diff）；coverage PASS；officialcheck 0/0。
+- **未做**：order；allowEmpty/activeBar/hover/时间范围；locale 属性/RTL。
+- **提交**：本提交（`[组件] DatePicker multiple：多日期选择 + tag`）。

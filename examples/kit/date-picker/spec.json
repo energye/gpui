@@ -513,7 +513,7 @@
       "table": "DatePicker",
       "parent": "datepicker",
       "desc": "是否为多选，不支持 `showTime`",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Multiple/ValueMultiple/MaxTagCount/OnChangeMultiple"
     },
     {
       "name": "pickerValue",
@@ -644,7 +644,7 @@
       "table": "DatePicker\\[picker=year]",
       "parent": "datepicker\\[picker=year]",
       "desc": "是否为多选",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Multiple/ValueMultiple/MaxTagCount/OnChangeMultiple"
     },
     {
       "name": "renderExtraFooter",
@@ -709,7 +709,7 @@
       "table": "DatePicker\\[picker=quarter]",
       "parent": "datepicker\\[picker=quarter]",
       "desc": "是否为多选",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Multiple/ValueMultiple/MaxTagCount/OnChangeMultiple"
     },
     {
       "name": "renderExtraFooter",
@@ -774,7 +774,7 @@
       "table": "DatePicker\\[picker=month]",
       "parent": "datepicker\\[picker=month]",
       "desc": "是否为多选",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Multiple/ValueMultiple/MaxTagCount/OnChangeMultiple"
     },
     {
       "name": "renderExtraFooter",
@@ -839,7 +839,7 @@
       "table": "DatePicker\\[picker=week]",
       "parent": "datepicker\\[picker=week]",
       "desc": "是否为多选",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Multiple/ValueMultiple/MaxTagCount/OnChangeMultiple"
     },
     {
       "name": "renderExtraFooter",
@@ -4334,9 +4334,9 @@
     },
     {
       "id": "DIFF-002",
-      "item": "multiple/order/web 专属",
-      "official": "multiple、order、panelRender/cellRender/components",
-      "kit": "面板族/mode/needConfirm/onPanelChange/presets 已实现；multiple/order 未实现",
+      "item": "order/web 专属",
+      "official": "order、panelRender/cellRender/components",
+      "kit": "面板族/mode/needConfirm/onPanelChange/presets/multiple 已实现；order 未实现",
       "why": "剩余交互小件"
     },
     {
@@ -4670,6 +4670,54 @@
                 "kind": "fact",
                 "expr": "fact:dp.popup_count",
                 "expect": 0
+              }
+            ]
+          },
+          {
+            "name": "DP-mu1 multiple 切换（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "dp#14"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "dp#14",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "click": {
+                  "anchor": "dp-popup-dp#14",
+                  "frac": [
+                    0.5,
+                    0.565
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dp.live14_len",
+                "expect": 3,
+                "note": "默认 2 项 + 点 9-16 → 3"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dp.popup_count",
+                "expect": 1,
+                "note": "多选切换保持面板"
               }
             ]
           }
