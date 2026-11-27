@@ -5,7 +5,7 @@
 
 > 地位：本表是“干到哪了”的唯一答案。范围/顺序单源 = [COMPONENT_MASTER_PLAN.md](COMPONENT_MASTER_PLAN.md) §7.1 roster；期次节奏 = §8；“干完没”只认本表。（旧 F0_FOUNDATION_PLAN/F0_GATE_CHECK 已删除，2026-11-21 收敛）
 > 更新纪律：代码绿了表没绿 = 没干完。每一波/每个组件/每个大件完成时，必须在同一批里把本表对应行的状态、证据、验证 commit 一起更新，不许只改代码不改表。
-> 当前态（2026-11-27 更新）：**25 🟩 / 40 🟨待复核 / 0 🟡进行中 / 3 ⬜未开 / 6 ⛔阻塞**（74 行交付项 = 71 官方组件 + Util/Theme/Locale 基座；官方别名 back-top/qrcode 已声明、不计行）。🟩 = 官方读数 0 红 + 门禁自洽（含 Util 无 UI 单测）；🟨 = 自洽绿但未留官方读数证据（或仍有真实能力缺口待回填）；AutoComplete/Mentions/Cascader/TreeSelect 已收口（2026-11-27：四主题双车道+fp+officialcheck 全绿）；⛔ = BorderBeam（引擎 P2）、Typography（富子节点/容器）、FloatButton（group overlay/shadow/tooltip/motion）、Input/InputNumber/Select（能力前置）；⬜ = App（窗目录为空=未建）/Theme/Locale。下一项 = 按 roster 队列 ColorPicker（DatePicker 仍余 RangePicker/时间/面板族，TimePicker 余 RangePicker/needConfirm）；Typography/FloatButton/Input/InputNumber/Select/BorderBeam 能力解除后回填。挂账池余量 = wave 动效/href/RTL/异步校验/拖拽交互。
+> 当前态（2026-11-27 更新）：**25 🟩 / 40 🟨待复核 / 0 🟡进行中 / 3 ⬜未开 / 6 ⛔阻塞**（74 行交付项 = 71 官方组件 + Util/Theme/Locale 基座；官方别名 back-top/qrcode 已声明、不计行）。🟩 = 官方读数 0 红 + 门禁自洽（含 Util 无 UI 单测）；🟨 = 自洽绿但未留官方读数证据（或仍有真实能力缺口待回填）；AutoComplete/Mentions/Cascader/TreeSelect 已收口（2026-11-27：四主题双车道+fp+officialcheck 全绿）；⛔ = BorderBeam（引擎 P2）、Typography（富子节点/容器）、FloatButton（group overlay/shadow/tooltip/motion）、Input/InputNumber/Select（能力前置）；⬜ = App（窗目录为空=未建）/Theme/Locale。下一项 = 机器队列头 **DatePicker**（余 month/year/quarter/week 面板族 + showTime + RangePicker + locale 属性）；其后 **TimePicker**（余 RangePicker/needConfirm/renderExtraFooter + K10 滚轮链路）→ **ColorPicker**（取色器/渐变/Color 方法表）→ Upload/Tooltip/Popover/Popconfirm/Dropdown…；Typography/FloatButton/Input/InputNumber/Select/BorderBeam 能力解除后回填。挂账池余量 = wave 动效/href/RTL/异步校验/拖拽交互。
 
 
 > **地位/管什么**：见 README 真源层级表；本文件**非组件产品真值**（产品真值→docs/antd/<comp>.md）。
