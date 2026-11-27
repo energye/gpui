@@ -610,9 +610,13 @@ func (r *InputRouter) routePointer(ev input.Event) {
 	}
 	upSent := make(map[input.PointerHandler]bool, len(upChain))
 	var downChain []input.PointerHandler
+	wheelConsumed := false
 	for n := target; n != nil; {
 		if ev.Pointer.Kind == input.PointerScroll {
 			if wc, ok := n.(WheelConsumer); ok && wc.OnWheel(ev.Pointer) {
+				// 消费即停止：全局 sink（页面滚动器）不得再收到，否则弹层内
+				// 滚轮会同时滚页面（K10：页滚 1179 → 弹层移出屏幕 → 点击判外点）。
+				wheelConsumed = true
 				break
 			}
 		}
@@ -699,7 +703,7 @@ func (r *InputRouter) routePointer(ev input.Event) {
 			}
 		}
 	}
-	if r.OnPointer != nil {
+	if r.OnPointer != nil && !wheelConsumed {
 		r.OnPointer(ev.Pointer, target)
 	}
 	// Click-to-place-caret edits the buffer inside the handler — refresh the

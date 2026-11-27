@@ -81,13 +81,20 @@ func (s *popupHostState) Build(ctx BuildContext) Widget {
 			}
 		}
 	}
-	return popupLayer{entries: entries, vw: vw, vh: vh}
+	scroll := 0.0
+	if w := ctx.Window(); w != nil {
+		scroll = w.PageScrollY()
+	}
+	return popupLayer{entries: entries, vw: vw, vh: vh, scroll: scroll}
 }
 
 // popupLayer composes the entries into a full-window pass-through AbsoluteBox.
 type popupLayer struct {
 	entries []PopupEntry
 	vw, vh  float64
+	// scroll is the page scroll offset at build time: entry anchors are page
+	// coords, this layer paints in window coords (K9).
+	scroll float64
 }
 
 func (l popupLayer) childWidgets() []Widget {
@@ -114,7 +121,12 @@ func (l popupLayer) renderWithChildren(ctx BuildContext, children []rendering.Re
 		if i >= len(children) || children[i] == nil {
 			continue
 		}
-		res := overlay.Resolve(e.Anchor, e.Width, e.Height, e.Placement,
+		anchor := e.Anchor
+		if l.scroll != 0 {
+			anchor.Min.Y -= l.scroll
+			anchor.Max.Y -= l.scroll
+		}
+		res := overlay.Resolve(anchor, e.Width, e.Height, e.Placement,
 			&overlay.ResolveOptions{ViewportW: l.vw, ViewportH: l.vh, Flip: true, Shift: true})
 		box.Place(children[i], res.X, res.Y)
 	}

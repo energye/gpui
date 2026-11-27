@@ -1296,3 +1296,11 @@
 | kit | `ui/kit/interactive_widget.go` | `GestureProps.OnHoverPoint` 接线 | 组合控件可用 |
 | kit | `ui/kit/date_picker_range_render` | `hover` 预览：`onPanelHover/PreviewRange/repaint`；band=[start,hover] | 官方 range hover 预览 |
 | 测试 | `ui/kit/date_picker_render_test.go` | `TestDatePickerRangeHoverPreview` | — |
+
+## 2026-11-27 修订（弹层坐标空间/滚轮消费）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit/浮层 | `ui/kit/popup_host.go` | 解析前锚点减 `PageScrollY`（页面→窗口坐标） | K9 主因修复 |
+| kit/窗口 | `ui/kit/window.go` | 外点关闭判定同样换算 | K9 |
+| 路由 | `ui/embedder/input_router.go` | WheelConsumer 消费后不再下发全局 `OnPointer` sink | K10 结案 |

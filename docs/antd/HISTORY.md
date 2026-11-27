@@ -2649,3 +2649,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收**：`go build ./examples/...` 绿 + 全窗 headless regression 88/88 + DatePicker 四主题 spec-auto/audit/fp 全绿（共享件改动门禁）。
 - **未做**：hover 真窗用例（K9）、Tooltip/Popover 接通道、RTL。
 - **提交**：本提交（`[引擎] hover 指针移动通道 + DatePicker 区间预览`）。
+
+### 引擎/共享件轮：弹层坐标空间统一（K9 主因）+ 滚轮消费（K10 结案）（2026-11-27）
+
+- **复现台（先证据）**：临时 `tools/repro`（用后即删）在一个 800×600 可滚窗里打印 `tracked page rect / scrollY / 注入点 / 弹层实画位置 / 滚轮后 hour`：
+  - 修前：`ts anchor.page=628 scroll=84`，弹层按"页面坐标当视口坐标"解析（628>vh → 翻转），实画 y=572 与应得 544 错位；滚轮注入后页面被滚到 `sy=1179`，弹层被顶出屏幕，点击被判外点（`hour` 恒 0）。
+  - 修后：弹层画到正确窗口位置；滚轮只滚列，`hour(after wheel+click)=10`。
+- **修复 1（K9 主因，窗口/浮层空间统一）**：`popup_host.go` 解析前把页面锚点减当前 `PageScrollY`；`window.dismissOutsidePopups` 同样换算后再判 `inPopup/inTrigger`。
+- **修复 2（K10，滚轮消费）**：`embedder/input_router.go` WheelConsumer 返回 true 时置 `wheelConsumed`，**不再调用全局 OnPointer sink**（此前页面滚动器照样收到 → 页面滚、弹层移出屏）。
+- **用例恢复**：`TP-w1 滚轮越 8 行`（真窗）恢复并通过（10 点）；`RP-hv1 悬停预览`（真窗 colorRatio）通过；`RP-s1 两次点击` 仍报 `rp-popup` 锚点丢失（RP-b1 开面板通过），按单项保留待查，未宣称解决。
+- **冗余复盘**：坐标换算只在 PopupHost 与窗口外点判定两处（同一公式），未新增抽象；滚轮消费沿用 router 既有 WheelConsumer 协议。
+- **根因与修复层**：根因在窗口/浮层/路由（共享层），不在组件；组件未做规避改动。
+- **方案取舍**：①统一减 `PageScrollY`（弹层为窗口空间兄弟层，语义清晰）；②保留 `ResolvePopupPlacement` 为"窗口坐标入参"的纯函数；③RP 二次点击不硬凑，单列待查。
+- **完美形态四象限**：逻辑 复现台证据（修前/修后数字）；视觉 静态 fp Δ=0（弹层仅开态位置变）；交互 TP-w1/RP-hv1 真窗通过；回归见验收。
+- **验收**：`go build ./examples/...` 绿 + 全窗 headless regression 88/88 + TimePicker/DatePicker 四主题 `-spec-auto`/`--audit`/`-fp check` 全绿（共享层改动门禁）。
+- **未做**：RP 二次点击（K9 残留项）、P-INK 空白帧偶发（复跑通过，既往记录）。
+- **提交**：本提交（`[引擎] 弹层坐标空间统一（K9 主因）+ 滚轮消费（K10）`）。
