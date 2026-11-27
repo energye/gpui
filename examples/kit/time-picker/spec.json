@@ -628,7 +628,7 @@
       "id": "DIFF-003",
       "item": "web 专属/自定义滚动",
       "official": "cellRender/getPopupContainer/changeOnScroll/suffixIcon 自定义",
-      "kit": "面板定位已实现（PopupHost 出流 below/in_view）；列滚动已实现（滚轮/点击带偏移）；12h 面板+上下午列已实现；自定义渲染/web 专属不做",
+      "kit": "面板定位已实现（PopupHost 出流 below/in_view）；列滚动已实现（滚轮/点击带偏移）；12h 面板+上下午列已实现；自定义渲染/web 专属不做；触发框键盘键入编辑未接 ui/textinput（antd 可键入日期/时间，K11）",
       "why": "平台函数/host 通道"
     },
     {

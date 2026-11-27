@@ -4336,7 +4336,7 @@
       "id": "DIFF-002",
       "item": "web 专属（panelRender/cellRender/components）",
       "official": "order、panelRender/cellRender/components",
-      "kit": "面板族/mode/needConfirm/onPanelChange/presets/multiple/order 已实现；仅 web 专属函数未实现",
+      "kit": "面板族/mode/needConfirm/onPanelChange/presets/multiple/order 已实现；仅 web 专属函数未实现；触发框键盘键入编辑未接 ui/textinput（antd 可键入日期/时间，K11）",
       "why": "剩余交互小件"
     },
     {
