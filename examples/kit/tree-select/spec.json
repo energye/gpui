@@ -842,7 +842,9 @@
     "perf": {
       "mount_ms": 0.14,
       "batch_100": 3.35,
-      "note": "headless 实测 2026-11-27（build+layout；100 实例总耗时 3.35ms/实例 0.033ms）；steady/invalidate 本轮未重测，沿用上轮 0.0002/2ms 口径"
+      "note": "headless 实测 2026-11-27：mount 0.14ms / batch100 3.35ms（build+layout）；稳态帧 0.0004ms（retained 清脏后合成帧）/失效重绘 2.89ms（组件根标脏单帧重绘含合成，400×300 CPU context，20 次均值）",
+      "steady_frame_ms": 0.0004,
+      "invalidation_ms": 2.89
     }
   },
   "implementation": {

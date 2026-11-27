@@ -2340,6 +2340,13 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 
 ### 组件轮：TreeSelect 收口（搜索/异步加载/locale 空态 + 多选 tag，🟨→🟩）（F3，2026-11-27）
 
+> **对标卡（每轮立项输入，模板 §3；数值取自 antd 6.5.1 源码 token/panel/index.zh-CN.md，零截图）**
+> - **状态矩阵**：normal/disabled × size(24/32/40) × variant(outlined/filled/borderless/underlined) × status(error/warning) → 触发框 bg=colorBgContainer、border=colorBorder/colorError/colorWarning、text=colorText、placeholder=colorTextPlaceholder；树节点选中=controlItemBgActive、禁用=colorTextDisabled（Tree initComponentToken）
+> - **几何**：触发框 controlHeight=32 / borderRadius=6 / paddingInline=11；树 titleHeight=controlHeightSM=24、indentSize=24、listHeight=256、checkbox=16、rowGap=paddingXS/2=4；多选 tag 高=min(controlHeight-2·paddingXXS, controlHeight-2·lineWidth)=24、底=colorFillSecondary
+> - **交互规则**：switcher 展开/折叠 + loadData 懒加载 spinner；treeCheckable 父子联动（treeCheckStrictly 关）；单选选中即关、多选保持展开；showSearch 命中保留祖先（默认 value，可 title/自定义 Filter）；Esc 关、Enter 选首行；autoClearSearchValue 默认 true；外点关
+> - **demo 覆盖表**：basic/checkable/multiple/treeData/treeDefaultExpandAll(D2)/async(loadData)/notFoundContent/status/variant → 已对齐；maxCount/maxCountNoEffect → 缺失(DIFF-001)；treeLine/treeIcon/suffix/switcherIcon/tagRender/fieldNames/placement 自定义 → 缺失(DIFF-003/002)；component-token/style-class → 平台 CSS 不适用；treeDataSimpleMode → 不适用（桌面由宿主构树，无 id/pId 简单模式）
+> - **缺口清单（本轮不做）**：虚拟滚动/受控 treeLoadedKeys/onPopupScroll/maxCount(DIFF-001)；classNames/styles/portal(DIFF-002)；自定义渲染族(DIFF-003)；展开动效(DIFF-004)
+
 - **实现**（全部落在组件层 `ui/kit/tree_select_*`）：
   - **搜索 showSearch**：触发框内叠加持久可编辑输入（`textinput.Box`，复用 Cascader/Select 范式；chrome 由触发框自绘）；过滤语义按官方 `filterTreeNode`——命中节点保留祖先链并自动展开（`buildRows`/`matchNode`，默认按 `value`，`TreeNodeFilterProp` 可选 `title`，`Filter` 自定义覆盖）；`searchValue` 受控 + `OnSearch` 每次变化回调；Esc 关闭、Enter 选中首行；`inputSyncing` 守卫防受控词回写自开弹层；`showSearch` 默认值按官方「多选/勾选=true、单选=false」。
   - **异步加载 loadData**：`TreeSelectNode.IsLeaf` + `LoadData(node)`；未加载节点画 switcher，点击进入 loading（静态圆弧 spinner），宿主回填子级后 `updateProps` 自动退出 loading 并展开；组件无假延迟（延迟/网络在示例宿主帧计时模拟）。
@@ -2356,7 +2363,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：虚拟滚动/treeLoadedKeys/onPopupScroll/maxCount/maxTagPlaceholder/maxTagTextLength（DIFF-001）；classNames/styles/portal/getPopupContainer（DIFF-002）；fieldNames/tagRender/treeTitleRender/switcherIcon/treeIcon/treeLine/treeExpandAction/labelInValue/onSelect/onTreeExpand/treeNodeLabelProp（DIFF-003）；展开过渡动效（DIFF-004）。
 - **提交**：本提交（`[组件] TreeSelect 收口：搜索/异步加载/locale + 多选 tag（🟨→🟩）`）。
 
+- **收敛两问结论（file:line 证据，2026-11-27 补）**：①重复副本=无——树展开/勾选/半选复用 `ui/kit/tree_algo.go:30/63/138` 泛型实现，组件只做薄包装；搜索编辑器与 Cascader 同型（`ui/kit/tree_select_render.go:163` 对照 `ui/kit/cascader_render.go:387`）；tag chip 复用 Select 公式（`ui/kit/select_render.go:396-407`）；图标 `ui/kit/internal/prim/icon.go:96`、前缀 `ui/kit/affix_paint.go:19/37`。②多入口=无（查询口 RowCount/SearchText/ViewMonth 均为单一入口）。③引擎增量=无新增引擎 API。
+
 ### 组件轮：DatePicker date 面板收口切片（官方面板几何/翻月/周头/locale/点选/清除）（F3，2026-11-27）
+
+> **对标卡（每轮立项输入，模板 §3；数值取自 antd `date-picker/style/{panel,token}.ts`，零截图）**
+> - **状态矩阵**：normal/disabled × size(24/32/40) × variant(outlined/filled/borderless/underlined) × status(error/warning) → 触发框 bg/border/text 同 Input；面板 bg=colorBgElevated、选中=colorPrimary + colorTextLightSolid、今天=colorPrimary 环、视外/禁用=colorTextDisabled、禁用底=colorBgContainerDisabled
+> - **几何**：触发框 controlHeight / borderRadius / paddingInline；面板宽=cellWidth·7+2·pickerDatePanelPaddingHorizontal=36·7+36=288、高=textHeight40+2·paddingXS8+周头36+6·36=308；cell 36×24、行/周头 36、圆角 borderRadiusSM=4、pickerCellPaddingVertical=6、timeCellHeight=28、timeColumnWidth=56、withoutTimeCellHeight=66
+> - **交互规则**：点触发框开/关、外点关；header ‹ › 翻月（对应引擎 GoPanel）、标题 drill（待面板族）；点日期选中并关；allowClear 清除（独立热区）；min/max/disabledDate 禁用；受控 value 回显 + onChange/onOpenChange/onPanelChange(value)
+> - **demo 覆盖表**：basic/format/disabled/disabled-date/size/status/variant → 已对齐；suffix/suffixIcon → 部分（图标固定 CalendarOutlined）；time → 缺失(DIFF-003)；date-range/range-picker/select-in-range/start-end → 缺失(DIFF-001)；mode/multiple/presets/needConfirm/cellRender/panelRender/components/order → 缺失(DIFF-002)；style-class/component-token → 平台 CSS 不适用
+> - **缺口清单（本轮不做）**：RangePicker；month/year/quarter/week 面板与 mode/presets/multiple；showTime；locale prop/RTL；动效
 
 - **实现**（`ui/kit/date_picker_*`）：
   - **面板几何按官方 `date-picker/style/panel.ts`**：`pickerPanelWidth = cellWidth*7 + 2*pickerDatePanelPaddingHorizontal`（36×7+2×18=288）；高度=header(textHeight=40)+body 上下 paddingXS(8)+周头(cellHeight+2*pickerCellPaddingVertical=36)+6 行(每行 36)=308；新增 token `CellPadV=6`/`DatePanelPadH=18`/`BodyPadV=8`/`WeekdayHeight`/`RowHeight`/`PanelRadius=borderRadiusLG`。
@@ -2377,6 +2393,8 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：RangePicker（DIFF-001）；month/year/quarter/week 面板与 mode/presets/multiple/panelRender 等（DIFF-002，`picker` 已降级 diff）；showTime 时间列（DIFF-003）；locale 属性/RTL（DIFF-005）；动效。
 - **提交**：本提交（`[组件] DatePicker date 面板收口：官方几何/翻月/周头/locale/点选/清除`）。
 
+- **收敛两问结论（file:line 证据，2026-11-27 补）**：①重复副本=已删——组件内原 `cellAt` 自算 42 格已移除，改标准 `MonthDateEngineMatrix`（`ui/kit/date_engine_render.go:27`）；今天/周起/文案复用 `DateEngineToday`（`ui/kit/date_engine_state.go:78`）、`ResolveDateEngineWeekStart`（`ui/kit/date_engine_props.go:132`）、`ResolveDateEngineLocale/WeekHeader`（`ui/kit/date_engine_theme.go:37/67`）；图标 `ui/kit/internal/prim/icon.go:96`。②多入口=无（ViewMonth/WeekStart/WeekHeader 单一入口）。③引擎增量=无（仅消费既有 helper）。
+
 ### 组件轮：窗口自测补强（搜索键入/Esc/异步回填/翻月真窗用例 + K8 焦点修复）（2026-11-27）
 
 - **背景**：此前 TreeSelect/DatePicker 的真窗门禁只覆盖"开合/点选/清除"，**搜索键入、Esc、异步回填、翻月**只有单测——窗口自测补齐时立刻抓到两个真问题（K8/K9）。
@@ -2394,5 +2412,5 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
   - **对标卡（补记）**：TreeSelect——状态矩阵 open×multiple×checkable×expandAll×strictly×search×loading×空态×size×variant×theme(4)；几何 titleHeight=24/indent=24/listHeight=256/触发框 32；交互 switcher 展开·异步加载/checkbox 父子联动/节点选择/搜索过滤/单选关多选留；demo basic/checkable/multiple/treeData/async/notFound。DatePicker——open×value×disabled×disabledDate×size×theme(4)；cell 36×24、textHeight=40、panel 288×308、周头/行高 36；交互 翻月/点选/清除/外点关；demo basic/format/disabled/disabled-date/size。
   - **⑨ 正确性机器门补记**：audit lint（视觉不变式）本轮报告读数——TreeSelect/DatePicker 四主题 findings=0、zero_rects=0；Cascader 首跑 1 条 `frame-suspect`（21/21 texts no ink，快照/树时序可疑）+2 zero_rects，**复跑 0/0**，判为快照时序瞬态（非组件断言红），按报告面口径记录不阻断。
   - **官方 rect 补跑**：`officialrect --component date-picker` → red=0（matched=0/unmatched=40，report-only，与 Cascader/TreeSelect 同口径）；Cascader V9 补跑 `coverage` PASS + `officialcheck` 0 红 0 unmatched（焦点修复轮此前只跑了 audit/fp/api）。
-  - **⑥ 性能补跑（一次性 headless 探针，用后即删）**：TreeSelect mount 0.14ms / 100 实例总 3.35ms；DatePicker mount 0.18ms（面板开 0.12ms）/ 100 实例总 4.24ms——≤50ms 与批量阈值达标，已写入两组件 spec `benchmark.perf`。**未重测**：steady_frame/invalidation（无导出失效入口，探针口径不足），沿用上轮数值，待补专用 bench 通道。
-  - **偏差如实记录**：①对标卡未按模板贴在本轮记录开头（已在此补）；②⑦"用例先行先红"未严格——本轮真窗用例为实现后补写，首次运行只出现规格性失败（坐标/顺序），未经历"先红后绿"；③⑥稳态/失效两阈值本轮未实测。
+  - **⑥ 性能补跑（一次性 headless 探针，用后即删）**：TreeSelect mount 0.14ms / 100 实例总 3.35ms；DatePicker mount 0.18ms（面板开 0.12ms）/ 100 实例总 4.24ms——≤50ms 与批量阈值达标，已写入两组件 spec `benchmark.perf`。**稳态帧/失效重绘（2026-11-27 补测，headless retained 管线）**：稳态帧 0.0004ms（清脏后合成帧，≤2ms）、失效重绘 2.89ms（组件根标脏单帧重绘含合成，400×300 CPU context，20 次均值，≤16ms）；TreeSelect/DatePicker 开合两态数值一致，已写入两组件 spec `benchmark.perf`。
+  - **偏差如实记录**：①对标卡当时未按模板贴（**已在 TreeSelect/DatePicker 两条组件记录开头按 §3 模板补齐**）；②⑦"用例先行先红"未严格——本轮真窗用例为实现后补写，首次运行只出现规格性失败（坐标/顺序），未经历"先红后绿"（后续按②执行）；③⑥稳态/失效两阈值当时未实测，**已补测（0.0004ms / 2.89ms，见上）**；④收敛结论已补 file:line（见各组件记录）。
