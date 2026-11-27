@@ -4350,14 +4350,14 @@
       "id": "DIFF-004",
       "item": "RTL",
       "official": "RTL 镜像布局",
-      "kit": "RTL 镜像语义已实现（日期网格/表头箭头/时间列/区间左右屏，单测 LTR↔RTL 对照）；真窗 RTL 车道与官方读数待补",
+      "kit": "RTL 镜像语义已实现（网格/表头/时间列/区间左右屏，单测 LTR↔RTL 对照）+ 真窗 RTL 自检车道（`-rtl-check`：date 左箭头=下一月、time 显式首列=3 点）通过；余整套 audit dir 维度与官方 RTL 读数",
       "why": "真窗 RTL 车道需整套用例带 dir 维度"
     },
     {
       "id": "DIFF-005",
       "item": "RTL",
       "official": "RTL 镜像布局",
-      "kit": "RTL 镜像语义已实现（日期网格/表头箭头/时间列/区间左右屏，单测 LTR↔RTL 对照）；真窗 RTL 车道与官方读数待补",
+      "kit": "RTL 镜像语义已实现（网格/表头/时间列/区间左右屏，单测 LTR↔RTL 对照）+ 真窗 RTL 自检车道（`-rtl-check`：date 左箭头=下一月、time 显式首列=3 点）通过；余整套 audit dir 维度与官方 RTL 读数",
       "why": "真窗 RTL 车道需整套用例带 dir 维度"
     }
   ],

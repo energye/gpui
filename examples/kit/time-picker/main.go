@@ -246,6 +246,8 @@ func main() {
 	auditReal := flag.Bool("audit", false, "real-window audit (JSON)")
 	fpMode := flag.String("fp", "", "fingerprint lane: baseline|check")
 	themeName := flag.String("theme", "default", "theme lane")
+	dirName := flag.String("dir", "ltr", "layout direction: ltr|rtl")
+	rtlCheck := flag.Bool("rtl-check", false, "real-window RTL lane self-check")
 	flag.Parse()
 	specPath := filepath.Join("examples", "kit", "time-picker", "spec.json")
 
@@ -272,6 +274,9 @@ func main() {
 	}
 
 	cfg := kit.AppConfig{Name: "kit-time-picker", Theme: uitest.ThemeTokens(*themeName)}
+	if *dirName == "rtl" || *rtlCheck {
+		cfg.Dir = kit.ScopeDirRTL
+	}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
@@ -309,6 +314,10 @@ func main() {
 		}()
 	}
 
+	if *rtlCheck {
+		go runRTLTimeLane(win, app)
+	}
+
 	if err := app.Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "time-picker: run:", err)
 		os.Exit(1)
@@ -331,6 +340,45 @@ func main() {
 	}
 	raw, _ := json.Marshal(map[string]any{"ability": "F3-time-picker", "ok": true, "demos": 6, "spec": "v2"})
 	fmt.Println(string(raw))
+}
+
+// runRTLTimeLane：真窗 RTL 自检——开 tp#7 面板，点视觉首列（最右）第 3 行，
+// RTL 镜像语义应选中逻辑首列（小时）第 3 行 → 3 点。
+func runRTLTimeLane(win *kit.Window, app *kit.App) {
+	wait := func(n int) {
+		start := win.FrameStats().Presents
+		for i := 0; i < 200; i++ {
+			if win.FrameStats().Presents-start >= int64(n) {
+				return
+			}
+			win.Invalidate()
+			time.Sleep(16 * time.Millisecond)
+		}
+	}
+	wait(2)
+	r := kit.TrackedRects(win.RootNode())["tp#7"]
+	cx, cy := (r.Min.X+r.Max.X)/2, (r.Min.Y+r.Max.Y)/2
+	win.InjectPointer(input.PointerEvent{Kind: input.PointerDown, X: cx, Y: cy})
+	win.InjectPointer(input.PointerEvent{Kind: input.PointerUp, X: cx, Y: cy})
+	wait(4)
+	pr, ok := kit.TrackedRects(win.RootNode())["tp-popup-tp#7"]
+	if !ok {
+		fmt.Println(`{"lane":"rtl-time","ok":false,"why":"popup not found"}`)
+		app.Quit()
+		os.Exit(1)
+	}
+	px := pr.Max.X - 28
+	py := pr.Min.Y + 3*28 + 14
+	win.InjectPointer(input.PointerEvent{Kind: input.PointerDown, X: px, Y: py})
+	win.InjectPointer(input.PointerEvent{Kind: input.PointerUp, X: px, Y: py})
+	wait(4)
+	ok = tpLive7Sel.Hour == 3
+	raw, _ := json.Marshal(map[string]any{"lane": "rtl-time", "ok": ok, "hour": tpLive7Sel.Hour, "want": 3})
+	fmt.Println(string(raw))
+	app.Quit()
+	if !ok {
+		os.Exit(1)
+	}
 }
 
 func fpRunTimePicker(mode, fpPath, themeName string) {

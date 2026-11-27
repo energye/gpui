@@ -1355,3 +1355,9 @@
 | kit | `ui/kit/date_picker_range_render` | 左右屏交换 + 网格镜像（`rtl()`） | 区间 RTL |
 | kit | `ui/kit/time_picker_render` | `colX/colFromX`（时间列顺序镜像，滚轮取列同步） | 时间 RTL |
 | 测试 | `ui/kit/date_picker_render_test.go` | LTR↔RTL 点击对照、RTL 表头语义 | — |
+
+## 2026-11-27 修订（真窗 RTL 车道 v0）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 示例 | `examples/kit/date-picker` / `time-picker` | +`-dir ltr|rtl`、`-rtl-check`（真窗自检：镜像点击→回调观测→JSON/退出码） | RTL 真窗证据车道 |

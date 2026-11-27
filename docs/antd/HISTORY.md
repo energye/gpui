@@ -2723,3 +2723,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收**：DP/TP 四主题 `-spec-auto`/`--audit`/`-fp check`（LTR 车道）。
 - **未做**：真窗 RTL 车道与官方 RTL 读数（下一轮）。
 - **提交**：本提交（`[组件] RTL 镜像语义（Date/Time/区间）`）。
+
+### 组件轮：真窗 RTL 车道 v0（Date/Time 自检）（F3，2026-11-27）
+
+> **对标卡**：RTL 下"视觉左＝语义下一月"、时间列视觉顺序反转；真窗需在真实窗口空间验证镜像命中。
+- **实现**：两个示例 +`-dir ltr|rtl`（AppConfig.Dir）与 `-rtl-check` 真窗自检：开面板 → 在镜像坐标注入点击 → 用 OnChange/OnPanelChange 观测值 → 输出 JSON 并按结果退出码。
+- **结果**：`date-picker -rtl-check` → `{"lane":"rtl-date","ok":true,"view":202610}`（RTL 左箭头=下一月）；`time-picker -rtl-check` → `{"lane":"rtl-time","ok":true,"hour":3}`（最右列第 3 行=3 点）。
+- **冗余复盘**：自检复用窗口 `TrackedRects` + 既有回调观测，不新增组件 API；镜像映射仍是组件内 `gridCX/colX` 单一实现。
+- **根因与修复层**：证据缺口（RTL 只有单测），补真窗自检在示例层（只做摆位/注入/观测，不实现组件行为）。
+- **方案取舍**：audit 的 spec 用例目前无 dir 维度，先以示例自检车道提供真窗证据；整套 audit dir 维度单列。
+- **完美形态四象限**：逻辑 单测 U；视觉 LTR fp Δ=0（默认不变）；交互 真窗 RTL 自检 U；无动画。
+- **验收**：两条 lane 退出码 0；默认 LTR 门禁不受影响（上一轮 4 主题绿）。
+- **未做**：RangePicker RTL 真窗车道；audit 全套 dir 维度与官方 RTL 读数。
+- **提交**：本提交（`[组件] 真窗 RTL 车道 v0（Date/Time -rtl-check）`）。

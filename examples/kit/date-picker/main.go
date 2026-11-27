@@ -56,6 +56,7 @@ var (
 	dpLive6View  kit.DateEngineDate
 	dpLive6Mode  string
 	dpLive0Mode  string
+	dpLive0View  int
 	dpLive0Day   int
 	dpLive0Month int
 	dpLive13Day  int
@@ -91,7 +92,10 @@ func dpFixtures() []dpFixture {
 	f0.TrackID = "dp#0"
 	f0.Placeholder = "Select date"
 	f0.OnOpenChange = func(o bool) { dpLive0 = o }
-	f0.OnPanelChange = func(v kit.DateEngineDate, m kit.DatePickerPicker) { dpLive0Mode = string(m) }
+	f0.OnPanelChange = func(v kit.DateEngineDate, m kit.DatePickerPicker) {
+		dpLive0Mode = string(m)
+		dpLive0View = v.Year*100 + v.Month
+	}
 	f0.OnChange = func(d kit.DateEngineDate) { dpLive0Day, dpLive0Month = d.Day, d.Month }
 
 	f1 := def
@@ -259,6 +263,7 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out["dp.live6_view"] = fmt.Sprintf("%04d-%02d", dpLive6View.Year, dpLive6View.Month)
 	out["dp.live6_mode"] = dpLive6Mode
 	out["dp.live0_mode"] = dpLive0Mode
+	out["dp.live0_view"] = dpLive0View
 	out["dp.live0_day"] = dpLive0Day
 	out["dp.live0_month"] = dpLive0Month
 	out["dp.live13_day"] = dpLive13Day
@@ -418,6 +423,8 @@ func main() {
 	auditReal := flag.Bool("audit", false, "real-window audit (JSON)")
 	fpMode := flag.String("fp", "", "fingerprint lane: baseline|check")
 	themeName := flag.String("theme", "default", "theme lane")
+	dirName := flag.String("dir", "ltr", "layout direction: ltr|rtl")
+	rtlCheck := flag.Bool("rtl-check", false, "real-window RTL lane self-check")
 	flag.Parse()
 	specPath := filepath.Join("examples", "kit", "date-picker", "spec.json")
 
@@ -444,6 +451,9 @@ func main() {
 	}
 
 	cfg := kit.AppConfig{Name: "kit-date-picker", Theme: uitest.ThemeTokens(*themeName)}
+	if *dirName == "rtl" || *rtlCheck {
+		cfg.Dir = kit.ScopeDirRTL
+	}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
@@ -481,6 +491,10 @@ func main() {
 		}()
 	}
 
+	if *rtlCheck {
+		go runRTLDateLane(win, app)
+	}
+
 	if err := app.Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "date-picker: run:", err)
 		os.Exit(1)
@@ -503,6 +517,44 @@ func main() {
 	}
 	raw, _ := json.Marshal(map[string]any{"ability": "F3-date-picker", "ok": true, "demos": 5, "spec": "v2"})
 	fmt.Println(string(raw))
+}
+
+// runRTLDateLane：真窗 RTL 自检——点开 dp#0 面板，点左侧箭头，
+// RTL 语义应为"下一月"（2026-09 → 2026-10）。
+func runRTLDateLane(win *kit.Window, app *kit.App) {
+	wait := func(n int) {
+		start := win.FrameStats().Presents
+		for i := 0; i < 200; i++ {
+			if win.FrameStats().Presents-start >= int64(n) {
+				return
+			}
+			win.Invalidate()
+			time.Sleep(16 * time.Millisecond)
+		}
+	}
+	wait(2)
+	r := kit.TrackedRects(win.RootNode())["dp#0"]
+	cx, cy := (r.Min.X+r.Max.X)/2, (r.Min.Y+r.Max.Y)/2
+	win.InjectPointer(input.PointerEvent{Kind: input.PointerDown, X: cx, Y: cy})
+	win.InjectPointer(input.PointerEvent{Kind: input.PointerUp, X: cx, Y: cy})
+	wait(4)
+	pr, ok := kit.TrackedRects(win.RootNode())["dp-popup-dp#0"]
+	if !ok {
+		fmt.Println(`{"lane":"rtl-date","ok":false,"why":"popup not found"}`)
+		app.Quit()
+		os.Exit(1)
+	}
+	win.InjectPointer(input.PointerEvent{Kind: input.PointerDown, X: pr.Min.X + 10, Y: pr.Min.Y + 15})
+	win.InjectPointer(input.PointerEvent{Kind: input.PointerUp, X: pr.Min.X + 10, Y: pr.Min.Y + 15})
+	wait(4)
+	want := 202610
+	ok = dpLive0View == want
+	raw, _ := json.Marshal(map[string]any{"lane": "rtl-date", "ok": ok, "view": dpLive0View, "want": want})
+	fmt.Println(string(raw))
+	app.Quit()
+	if !ok {
+		os.Exit(1)
+	}
 }
 
 func fpRunDatePicker(mode, fpPath, themeName string) {
