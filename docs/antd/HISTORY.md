@@ -2736,3 +2736,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收**：两条 lane 退出码 0；默认 LTR 门禁不受影响（上一轮 4 主题绿）。
 - **未做**：RangePicker RTL 真窗车道；audit 全套 dir 维度与官方 RTL 读数。
 - **提交**：本提交（`[组件] 真窗 RTL 车道 v0（Date/Time -rtl-check）`）。
+
+### 组件轮：DatePicker/TimePicker 官方读数扩映射（F3，2026-11-27）
+
+> **对标卡**：官方 DOM 读数（styletruth/browserbase）逐项对账，expect=我方声明值（Resolve/token），校验"官方真值 == 我方声明"。
+- **实现**：`testdata/officialcheck_default.json` 由 1 行扩到 —— DatePicker **10 行**（基本/后缀 14/禁用/error/warning/filled/borderless/underlined/允许留空区间 32/active-bar 2）、TimePicker **11 行**（基本/后缀/禁用/large 40/small 24/error/warning/filled/borderless/underlined/12h）。
+- **结果**：两组件 `officialcheck --theme default` → **0 红 0 unmatched**（matched 10 / 11）。
+- **冗余复盘**：仅补映射数据，无代码/绘制变更；期待值全部来自既有 Resolve 输出（未新增声明）。
+- **根因与修复层**：证据缺口（官方读数只 1 行），补在验收数据层。
+- **方案取舍**：只列"官方值与实现一致"的硬尺寸行；宽度因官方 demo 自带 style 宽度（158/231/1136）与我方默认不同，不纳入硬门。
+- **完美形态四象限**：逻辑 n/a；视觉 官方读数 0 红 U；交互 n/a；无动画。
+- **验收**：两组件 officialcheck 0 红 0 unmatched。
+- **未做**：dark/compact 主题的 official DOM（当前仅 default 有读数）；面板内部（打开态）读数。
+- **提交**：本提交（`[台账] DP/TP 官方读数扩映射（10/11 行 0 红）`）。
