@@ -124,6 +124,9 @@ func BuildDatePickerRange(ctx ScopeCtx, p DatePickerRangeProps) *DatePickerRange
 	} else if p.DefaultSet {
 		in.setValue(p.DefaultValue)
 	}
+	// 下一次点击的语义：无起点或两端都已选定 → 开始新一次选择（set start）；
+	// 仅有起点 → 选终点。
+	in.pickStart = in.value[0] == nil || in.value[1] != nil
 	base := DateEngineToday(gen)
 	if in.value[0] != nil {
 		base = *in.value[0]
@@ -757,6 +760,7 @@ func (in *DatePickerRangeInstance) updateProps(p DatePickerRangeProps) {
 	if p.OpenSet {
 		in.open = p.Open
 	}
+	in.pickStart = in.value[0] == nil || in.value[1] != nil
 	in.refresh()
 }
 

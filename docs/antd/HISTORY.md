@@ -2665,3 +2665,15 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收**：`go build ./examples/...` 绿 + 全窗 headless regression 88/88 + TimePicker/DatePicker 四主题 `-spec-auto`/`--audit`/`-fp check` 全绿（共享层改动门禁）。
 - **未做**：RP 二次点击（K9 残留项）、P-INK 空白帧偶发（复跑通过，既往记录）。
 - **提交**：本提交（`[引擎] 弹层坐标空间统一（K9 主因）+ 滚轮消费（K10）`）。
+
+### 组件轮：RangePicker 二次交互根因（K9 结案）（F3，2026-11-27）
+
+> **对标卡**：antd RangePicker 在已有两端值时，再次点日期从"新起点"开始；仅当只有起点（或空）时才处于"选终点"阶段。
+- **实现**：`DatePickerRangeInstance.pickStart` 初始/更新语义修正（`value[0]==nil || value[1]!=nil` → 起点阶段）；updateProps 同步。
+- **自测**：恢复真窗 RP-s1（两次点击：Sep5 → Oct10，提交关闭）与 RP-hv1（悬停预览带 colorRatio）并通过；单测 showTime range 语义按新规则更新（两端已有 → 先起后终）。
+- **冗余复盘（file:line）**：仅一处状态初始化（ui/kit/date_picker_range_render.go），无绘制/引擎增量。
+- **根因与修复层**：状态机初值错误（非坐标问题），修在组件层。
+- **方案取舍**：按 antd"已有完整区间时再点=开始新选择"语义，而不是首击替换终点。
+- **完美形态四象限**：逻辑 单测 U；视觉 fp Δ=0；交互 RP-s1/RP-hv1 真窗 U；无动画。
+- **验收**：四主题 `-spec-auto`/`--audit`/`-fp check` 全绿；rp 两条用例恢复。
+- **提交**：本提交（`[组件] RangePicker pickStart 语义（K9 结案）`）。

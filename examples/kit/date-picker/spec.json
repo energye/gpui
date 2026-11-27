@@ -4508,6 +4508,141 @@
                 "h_max": 310
               }
             ]
+          },
+          {
+            "name": "RP-s1 两次点击选区间（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "rp#0"
+            },
+            "when": [
+              {
+                "closeOverlays": true
+              },
+              {
+                "waitFor": "frames:4"
+              },
+              {
+                "click": {
+                  "anchor": "rp#0",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "click": {
+                  "anchor": "rp-popup-rp#0",
+                  "frac": [
+                    0.375,
+                    0.331
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "rp-popup-rp#0",
+                  "frac": [
+                    0.875,
+                    0.448
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rp.live_start_day",
+                "expect": 5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rp.live_end_month",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rp.live_end_day",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rp.live_open",
+                "expect": false
+              }
+            ]
+          },
+          {
+            "name": "RP-hv1 悬停区间预览（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "rp#0"
+            },
+            "when": [
+              {
+                "closeOverlays": true
+              },
+              {
+                "waitFor": "frames:4"
+              },
+              {
+                "click": {
+                  "anchor": "rp#0",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "click": {
+                  "anchor": "rp-popup-rp#0",
+                  "frac": [
+                    0.4375,
+                    0.448
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "hover": {
+                  "anchor": "rp-popup-rp#0",
+                  "frac": [
+                    0.156,
+                    0.565
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "rp-popup-rp#0",
+                "color": "#f5f5f5",
+                "tolerance": 2,
+                "min_ratio": 0.005
+              }
+            ]
           }
         ]
       },

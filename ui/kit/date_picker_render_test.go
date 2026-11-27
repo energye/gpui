@@ -542,17 +542,19 @@ func TestDatePickerRangeShowTime(t *testing.T) {
 		t.Fatalf("format = %q", f)
 	}
 	in.open = true
+	// 两端已有值：第一次点日期开始新一次选择（起点），第二次点终点。
 	in.pick(DateEngineDateOf(2026, 9, 25))
+	in.pick(DateEngineDateOf(2026, 9, 28))
 	if !in.IsOpen() {
 		t.Fatal("showTime range must keep panel open after second date pick")
 	}
 	in.pickTime(0, 0, 9)
 	in.pickTime(1, 0, 19)
 	in.commitRange()
-	if !s0.SameDay(DateEngineDateOf(2026, 9, 10)) || s0.Hour != 9 {
+	if !s0.SameDay(DateEngineDateOf(2026, 9, 25)) || s0.Hour != 9 {
 		t.Fatalf("start = %+v", s0)
 	}
-	if !e0.SameDay(DateEngineDateOf(2026, 9, 25)) || e0.Hour != 19 {
+	if !e0.SameDay(DateEngineDateOf(2026, 9, 28)) || e0.Hour != 19 {
 		t.Fatalf("end = %+v", e0)
 	}
 	if in.IsOpen() {

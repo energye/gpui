@@ -30,3 +30,4 @@
 | K10 结案（2026-11-27） | 路由 `input_router`：WheelConsumer 返回 true 时不再调用全局 `OnPointer` sink；复现台/TP-w1 实证滚轮只滚列、页面不动，`hour(after)=10`。 |
 | K9 进展补充（2026-11-27 晚） | RP-hv1（悬停预览真窗）在 4 主题矩阵中又出现 `rp-popup-rp#0` 锚点丢失（与 RP-s1 同）；已把两条 RP 二次交互真窗用例一并撤下（语义由单测覆盖），K9 残留单项锁定为「RP 弹层第二次交互时锚点/状态丢失」，DatePicker 单面板与 TimePicker 全部交互已通过。 |
 | K12 | **audit P-INK 偶发空帧（快照时序）**：DatePicker/Cascader 等多窗约 1/3 概率出现 `colorRatio 0.0000 (6400 px)` 或 `frame-suspect 19/19 no ink`，**复跑必绿**；未改判据。属 retained 快照取帧时序（与 K1 同类），已并入浮层坐标轮记录；建议后续在 audit 取帧前做 `flush+settled` 二次确认。 | 历次 default 首跑失败、复跑 0 的报告路径（如 /tmp/gpui-dp-audit2479975092 → /tmp/gpui-dp-audit62783926） | 断言机器线（uitest 快照） | 🟡待修（复跑绿，不阻断） |
+| K9 结案（2026-11-27，RangePicker 残留） | 残留根因非坐标：`rp#0` 初始两端都有值，但 `pickStart` 初值 false → 第一次点日期被当成"第二击"直接提交并关面板（第二次交互自然找不到 `rp-popup`）。修复：Build/updateProps 初始化 `pickStart = value[0]==nil || value[1]!=nil`（无起点或两端已满 → 下一次点击开始新选择）。RP-s1（两次点击选区间）与 RP-hv1（悬停预览）恢复并通过；K9 关。 |

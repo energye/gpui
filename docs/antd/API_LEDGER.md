@@ -1304,3 +1304,9 @@
 | kit/浮层 | `ui/kit/popup_host.go` | 解析前锚点减 `PageScrollY`（页面→窗口坐标） | K9 主因修复 |
 | kit/窗口 | `ui/kit/window.go` | 外点关闭判定同样换算 | K9 |
 | 路由 | `ui/embedder/input_router.go` | WheelConsumer 消费后不再下发全局 `OnPointer` sink | K10 结案 |
+
+## 2026-11-27 修订（RangePicker pickStart 语义）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/date_picker_range_render` | `pickStart` 初值/updateProps 语义：无起点或两端已满 → 起点阶段 | antd 二次选择语义（K9 残留根因） |
