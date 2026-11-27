@@ -2827,3 +2827,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收**：Cascader 四主题 `-spec-auto`/`--audit`/`-fp`（重基线）全绿；officialcheck 0 红。
 - **未做**：—（K8 关闭）
 - **提交**：本提交（`[组件] K8 收尾：Cascader 键入真窗用例`）。
+
+### 组件轮：DatePicker 转绿（🟨→🟩，第二十六个）（F3，2026-11-27）
+
+- **差异收敛**：把陈旧/重复差异（hover 缺通道、键入未接、needConfirm 开关、两个重复 RTL 条目）按真源清理，spec 只保留 **单一 DIFF-002（web 专属 React 函数/CSS + allowEmpty 不适用=桌面语义）**；58 条 diff api 全部指向该平台项，api-audit red=0。
+- **验收证据**：四主题 `-spec-auto` failed=0；`--audit` pass（default/暗/紧凑/暗紧凑）；`-fp check` 四主题 Δ=0；api-audit 54 implemented/58 diff/red=0；coverage PASS；**officialcheck 四主题各 10 行 0 红 0 unmatched**；officialrect red=0（报告面）；RTL audit 车道 pass=true；真窗用例覆盖开合/面板族/选月选周/下钻/点选/清除/showTime/Range 点选与键入/悬停预览/presets/multiple/mask/键入。
+- **冗余复盘**：网格/表头/图标/时间列/键入均为共享单实现（paintDateGrid/paintPanelHeaderAt/timeColumnsModel/typedInput）；差异收敛后无重复声明。
+- **根因与修复层**：此前 🟨 因差异表陈旧与官方读数缺主题；本轮按真源校正差异 + 补齐 dark/compact 官方读数后达标，无代码返工。
+- **方案取舍**：web 专属 React 渲染函数与 CSS 类归 C11-B（桌面不适用）而非伪实现；allowEmpty（逐端输入清空）标不适用。
+- **完美形态四象限**：逻辑 单测矩阵（面板/键入/needConfirm/RTL/预设/多选）U；视觉 四主题 fp Δ=0 + 官方读数 0 红 U；交互 真窗用例 U；动态 hover 预览 U（无展开动画，属声明差异）。
+- **验收**：`roundgate`/`dockey` 0；PROGRESS 26 🟩 / 39 🟨。
+- **提交**：本提交（`[组件] DatePicker 转绿：差异收敛到平台项 + 官方读数四主题`）。

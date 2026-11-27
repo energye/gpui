@@ -4326,39 +4326,11 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "RangePicker 扩展（hover 预览）",
-      "official": "hover 区间预览",
-      "kit": "已实现 双面板/presets/order/activeBar/showTime/allowClear/disabledDate；hover 缺指针移动通道；allowEmpty 桌面不适用",
-      "why": "hover 需新增指针移动通道"
-    },
-    {
       "id": "DIFF-002",
-      "item": "web 专属（panelRender/cellRender/components）",
-      "official": "order、panelRender/cellRender/components",
-      "kit": "面板族/mode/needConfirm/onPanelChange/presets/multiple/order 已实现；仅 web 专属函数未实现；触发框键盘键入编辑未接 ui/textinput（antd 可键入日期/时间，K11）",
-      "why": "剩余交互小件"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "时间选择（DatePicker showTime）",
-      "official": "showTime 时分秒",
-      "kit": "已实现：showTime 联合面板（时间列复用共享 timeColumnsModel、DisabledTime、此刻/确定页脚）；余 needConfirm 开关",
-      "why": "needConfirm 开关挂账"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "RTL",
-      "official": "RTL 镜像布局",
-      "kit": "RTL 镜像语义已实现（网格/表头/时间列/区间左右屏，单测 LTR↔RTL 对照）+ 真窗 RTL 自检车道（`-rtl-check`：date 左箭头=下一月、time 显式首列=3 点）通过；余整套 audit dir 维度与官方 RTL 读数",
-      "why": "真窗 RTL 车道需整套用例带 dir 维度"
-    },
-    {
-      "id": "DIFF-005",
-      "item": "RTL",
-      "official": "RTL 镜像布局",
-      "kit": "RTL 镜像语义已实现（网格/表头/时间列/区间左右屏，单测 LTR↔RTL 对照）+ 真窗 RTL 自检车道（`-rtl-check`：date 左箭头=下一月、time 显式首列=3 点）通过；余整套 audit dir 维度与官方 RTL 读数",
-      "why": "真窗 RTL 车道需整套用例带 dir 维度"
+      "item": "web 专属/平台函数（C11-B）",
+      "official": "panelRender/cellRender/components/getPopupContainer/classNames/styles、allowEmpty 逐端输入清空",
+      "kit": "核心全部实现（面板族/week/showTime/Range/时间范围/presets/multiple/mode/needConfirm/onPanelChange/order/activeBar/hover 预览/键入+mask/RTL 镜像与车道）；未实现=React 函数类 web 专属与 CSS 项；allowEmpty 桌面无逐端文本编辑=不适用",
+      "why": "desktop 无 React 渲染函数/DOM CSS；逐端输入清空语义不适用"
     }
   ],
   "benchmark": {
@@ -4376,10 +4348,8 @@
     "demoCoverage": "basic/format/disabled/disabled-date/size 全实现（date 面板含翻月/周头/点选/清除）",
     "fixtures": "dp#0 基本 / dp#1 格式 / dp#2 禁用 / dp#3 禁用日期 / dp#4,#5 尺寸 / dp#6 可交互面板",
     "gaps": [
-      "RangePicker(DIFF-001)",
-      "panel 族/时间(DIFF-002/003)",
-      "locale prop/RTL(DIFF-005)",
-      "动效"
+      "web 专属 React 函数/CSS（C11-B）",
+      "allowEmpty 平台不适用"
     ],
     "perf": {
       "mount_ms": 0.14,
@@ -5803,12 +5773,7 @@
   "notes": {
     "p1": [],
     "skip": [
-      "RangePicker DIFF-001",
-      "多面板/web 专属 DIFF-002",
-      "时间 DIFF-003",
-      "浮层定位 F4 DIFF-004",
-      "locale DIFF-005",
-      "style-class/_semantic 工具不入窗"
+      "web 专属函数/classNames/styles（C11-B）"
     ]
   },
   "implementation": {
