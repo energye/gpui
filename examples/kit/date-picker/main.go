@@ -50,6 +50,7 @@ var (
 	dpLive6Open  bool
 	dpLive6Sel   kit.DateEngineDate
 	dpLive6Clear bool
+	dpLive6View  kit.DateEngineDate
 )
 
 type dpFixture struct {
@@ -96,6 +97,7 @@ func dpFixtures() []dpFixture {
 	f6.OnOpenChange = func(o bool) { dpLive6Open = o }
 	f6.OnChange = func(d kit.DateEngineDate) { dpLive6Sel = d }
 	f6.OnClear = func() { dpLive6Clear = true }
+	f6.OnPanelChange = func(v kit.DateEngineDate) { dpLive6View = v }
 
 	return []dpFixture{
 		{ID: "dp#0", Demo: dpBasic, Props: f0},
@@ -138,6 +140,7 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out["dp.live6_sel_day"] = dpLive6Sel.Day
 	out["dp.live6_sel_month"] = dpLive6Sel.Month
 	out["dp.live6_cleared"] = dpLive6Clear
+	out["dp.live6_view"] = fmt.Sprintf("%04d-%02d", dpLive6View.Year, dpLive6View.Month)
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["dp.popup_count"] = float64(reg.Len())

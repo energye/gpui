@@ -187,6 +187,9 @@ func (in *DatePickerInstance) toggleOpen() {
 // shiftMonth moves the visible month by delta (+1 next).
 func (in *DatePickerInstance) shiftMonth(delta int) {
 	in.view = in.gen().AddMonths(in.viewStart(), delta)
+	if in.props.OnPanelChange != nil {
+		in.props.OnPanelChange(in.view)
+	}
 	in.refresh()
 	in.notifyChanged()
 }

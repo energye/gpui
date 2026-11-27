@@ -1174,3 +1174,13 @@
 | 示例 | `examples/kit/date-picker` | +dp#6 可交互面板（默认 2026-09-10/allowClear/三回调）；facts +panel_height/weekday_h/view/week_start/live6_*；用例 +2（清除/点选）| 四主题双车道 + fp 重基线 |
 | 测试 | `ui/kit/date_picker_render_test.go` | 面板度量(288×308/周头行高 36)/locale 周头/网格首日+今天/翻月/点选+清除 | — |
 | 文档 | spec.json | `picker` 降级 diff（仅 date 面板）；`onClear`→implemented；DIFF-002/004/005 文案校正 | api-audit red=0（38 implemented/74 diff） |
+
+## 2026-11-27 修订（窗口自测补强：搜索焦点 + 翻月回调）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tree_select_render` / `cascader_render` | +`SearchFocusNode() *focus.FocusNode` | 供状态层把搜索编辑器节点登记到窗口焦点管理器（K8） |
+| kit | `ui/kit/tree_select_state` / `cascader_state` | Build 注册 `w.FocusManager().Register`、Dispose 注销 | 真窗键入可达（此前 RequestFocus 静默失败） |
+| kit | `ui/kit/date_picker_props` / `date_picker_render` | +`OnPanelChange func(view DateEngineDate)`；`shiftMonth` 触发 | 官方 onPanelChange 的 value 面（mode 待面板族） |
+| 示例 | `examples/kit/tree-select` | +ts#8（非受控搜索）、异步卡移首屏；真窗用例 +3（键入/Esc/异步回填） | 四主题 audit + fp 重基线 |
+| 示例 | `examples/kit/date-picker` | 真窗用例 +1（header 翻月） | 四主题 audit + fp check |

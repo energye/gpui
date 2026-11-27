@@ -17,6 +17,7 @@ package kit
 import (
 	"strings"
 
+	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
@@ -103,6 +104,15 @@ func (in *CascaderInstance) MultiValue() [][]string { return cloneMulti(in.multi
 
 // SearchText reports the live search text.
 func (in *CascaderInstance) SearchText() string { return in.search }
+
+// SearchFocusNode exposes the search editor focus node for window registration
+// (Box nodes are not in the focus registry by default).
+func (in *CascaderInstance) SearchFocusNode() *focus.FocusNode {
+	if in.input == nil {
+		return nil
+	}
+	return in.input.FocusNode()
+}
 
 // IsOpen reports the popup state.
 func (in *CascaderInstance) IsOpen() bool { return in.open }

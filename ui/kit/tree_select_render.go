@@ -14,6 +14,7 @@ package kit
 // 触发框复用 Input 几何；下拉复用 Tree 展平/缩进/展开/勾选语义。
 
 import (
+	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
@@ -102,6 +103,16 @@ func (in *TreeSelectInstance) SearchText() string { return in.search }
 
 // RowCount reports the visible popup row count (filtered when searching).
 func (in *TreeSelectInstance) RowCount() int { return len(in.rows) }
+
+// SearchFocusNode exposes the search editor's focus node so the state layer
+// can register it with the window focus manager (else RequestFocus is a
+// no-op: Box nodes are not in the focus registry by default).
+func (in *TreeSelectInstance) SearchFocusNode() *focus.FocusNode {
+	if in.input == nil {
+		return nil
+	}
+	return in.input.FocusNode()
+}
 
 // IsOpen reports the popup state.
 func (in *TreeSelectInstance) IsOpen() bool { return in.open }

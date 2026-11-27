@@ -48,7 +48,10 @@ type DatePickerProps struct {
 	OnChange     func(DateEngineDate)
 	OnOpenChange func(bool)
 	OnClear      func()
-	TrackID      string
+	// OnPanelChange fires after header navigation with the new panel month
+	// (official onPanelChange(value, mode) 的 value 面；mode 参数待面板族落地).
+	OnPanelChange func(view DateEngineDate)
+	TrackID       string
 }
 
 // DefaultDatePickerProps returns antd 6.5.1 aligned defaults.

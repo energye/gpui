@@ -11,13 +11,15 @@ import (
 
 func TestTreeSelectFixtures_DriftGuard(t *testing.T) {
 	fx := tsFixtures()
-	if len(fx) != 7 {
-		t.Fatalf("fixtures = %d want 7", len(fx))
+	if len(fx) != 8 {
+		t.Fatalf("fixtures = %d want 8", len(fx))
 	}
+	seen := map[string]bool{}
 	for i, f := range fx {
-		if f.ID != "ts#"+itoa(i) {
-			t.Fatalf("fixture[%d].ID = %q", i, f.ID)
+		if len(f.ID) < 3 || f.ID[:3] != "ts#" || seen[f.ID] {
+			t.Fatalf("fixture[%d].ID = %q (must be unique ts#*)", i, f.ID)
 		}
+		seen[f.ID] = true
 		if len(f.Props.TreeData) != 1 {
 			t.Fatalf("fixture[%d].TreeData roots = %d want 1", i, len(f.Props.TreeData))
 		}

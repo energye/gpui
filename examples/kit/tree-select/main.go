@@ -47,7 +47,11 @@ const (
 	tsLazy     = "异步加载"
 )
 
-var tsLive4Open bool
+var (
+	tsLive4Open  bool
+	tsLive8Query string
+	tsLive8Open  bool
+)
 
 type tsFixture struct {
 	ID    string
@@ -126,6 +130,16 @@ func tsFixtures() []tsFixture {
 	f6.NotFoundContent = "无匹配数据"
 	f6.Placeholder = "Please select"
 
+	// 真窗键入搜索（非受控）：OnSearch/OnOpenChange 观测，供真窗 text 注入用例。
+	f7 := def
+	f7.TrackID = "ts#8"
+	f7.TreeData = tsTreeData()
+	f7.ShowSearchSet = true
+	f7.ShowSearch = true
+	f7.Placeholder = "Please select"
+	f7.OnSearch = func(t string) { tsLive8Query = t }
+	f7.OnOpenChange = func(o bool) { tsLive8Open = o }
+
 	return []tsFixture{
 		{ID: "ts#0", Demo: tsBasic, Props: f0},
 		{ID: "ts#1", Demo: tsCheck, Props: f1},
@@ -134,6 +148,7 @@ func tsFixtures() []tsFixture {
 		{ID: "ts#4", Demo: tsBasic, Props: f4},
 		{ID: "ts#5", Demo: tsSearch, Props: f5},
 		{ID: "ts#6", Demo: tsEmpty, Props: f6},
+		{ID: "ts#8", Demo: tsSearch, Props: f7},
 	}
 }
 
@@ -152,8 +167,11 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		out[id+"search_len"] = len(inst.SearchText())
 	}
 	out["ts#4.is_open"] = tsLive4Open
+	out["ts.live8_query"] = tsLive8Query
+	out["ts.live8_open"] = tsLive8Open
 	out["ts.lazy_loading"] = tsLazyLoading
 	out["ts.lazy_loaded"] = tsLazyLoaded
+	out["ts.lazy_open"] = tsLazyOpen
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["ts.popup_count"] = float64(reg.Len())
@@ -201,12 +219,12 @@ func tsPageMeta() doc.Meta {
 		},
 		Demos: []doc.Demo{
 			{Title: tsBasic, Note: "官方 basic：单选树下拉。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsBasic) }},
+			{Title: tsLazy, Note: "官方 async：loadData 异步加载子级，加载中显示 spinner。", Build: func(ctx kit.BuildContext) kit.Widget { return tsLazyDemo{} }},
 			{Title: tsCheck, Note: "官方 checkable：勾选父子联动。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsCheck) }},
 			{Title: tsMultiple, Note: "官方 multiple：多选（tag 链）。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsMultiple) }},
 			{Title: tsExpand, Note: "官方 treeDefaultExpandAll：全展开。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsExpand) }},
 			{Title: tsSearch, Note: "官方 basic/showSearch：输入过滤，命中叶子保留祖先链。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsSearch) }},
 			{Title: tsEmpty, Note: "官方 notFoundContent：无命中时显示空态。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsEmpty) }},
-			{Title: tsLazy, Note: "官方 async：loadData 异步加载子级，加载中显示 spinner。", Build: func(ctx kit.BuildContext) kit.Widget { return tsLazyDemo{} }},
 		},
 		API: treeSelectAPITable(),
 	}
@@ -231,6 +249,7 @@ func tsRow(demo string) kit.Widget {
 var (
 	tsLazyLoading bool
 	tsLazyLoaded  bool
+	tsLazyOpen    bool
 )
 
 type tsLazyDemo struct{}
@@ -294,6 +313,7 @@ func (s *tsLazyState) Build(ctx kit.BuildContext) kit.Widget {
 	p := kit.DefaultTreeSelectProps()
 	p.TrackID = "ts#7"
 	p.TreeData = s.data
+	p.OnOpenChange = func(o bool) { tsLazyOpen = o }
 	p.Placeholder = "Please select"
 	p.LoadData = func(node kit.TreeSelectNode) {
 		s.target = node.Value

@@ -2376,3 +2376,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：四主题 `-spec-auto`/`--audit` failed=0；`-fp` 重基线后 Δ=0；api-audit red=0（38 implemented/74 diff）；coverage PASS（sections=7 cases=15 apiRows=112）；officialcheck 触发框高 32 对上 0 unmatched；`go test ./ui/kit -run TestDatePicker` 绿；`go test ./examples/kit/date-picker` 漂移守卫绿。改动仅 DatePicker 专属文件。
 - **未做（如实标注）**：RangePicker（DIFF-001）；month/year/quarter/week 面板与 mode/presets/multiple/panelRender 等（DIFF-002，`picker` 已降级 diff）；showTime 时间列（DIFF-003）；locale 属性/RTL（DIFF-005）；动效。
 - **提交**：本提交（`[组件] DatePicker date 面板收口：官方几何/翻月/周头/locale/点选/清除`）。
+
+### 组件轮：窗口自测补强（搜索键入/Esc/异步回填/翻月真窗用例 + K8 焦点修复）（2026-11-27）
+
+- **背景**：此前 TreeSelect/DatePicker 的真窗门禁只覆盖"开合/点选/清除"，**搜索键入、Esc、异步回填、翻月**只有单测——窗口自测补齐时立刻抓到两个真问题（K8/K9）。
+- **K8（真缺陷，已修）**：`textinput.Box` 的 FocusNode 不在窗口焦点管理器里，组件只调 `RequestFocus()` 会静默失败 → 搜索框点得开、**键入无反应**（单测/headless 抓不到）。修复：`TreeSelectInstance.SearchFocusNode()`/`CascaderInstance.SearchFocusNode()` 暴露节点，状态层 `Build` 注册 `w.FocusManager().Register(n)`、`Dispose` 注销。TreeSelect 新增真窗用例 TS-s3（`typeText "leaf"` → `OnSearch` 收到 + 面板在视口）/TS-s4（Esc → 面板注销、open=false）；Cascader 同型代码已修并 V9 四主题复认证（键入真窗用例待补，K8 挂账）。
+- **K9（断言机器线，待查；已规避）**：`scrollTo` 到二屏以下后点击注入命中错位——点 ts#7 实际打开 ts#8（报告：`ts.live8_open=true`/`ts.lazy_open=false`/popup.h=28=ts#8 单行树），即指针注入的 Y 与视口/页面坐标系不一致。规避：把异步/搜索卡移到首屏（不动判据），并登记 ISSUES K9 待 real driver 修。
+- **新增真窗用例**：TreeSelect TS-l3（点 ts#7 switcher → 宿主 600ms 回填 → `lazy_loaded=true`、popup 高 84→140 证明子级可见）；DatePicker DP-n1（点 header › → `OnPanelChange` 视图 2026-09→2026-10、面板不关）——为此新增 `DatePickerProps.OnPanelChange func(view DateEngineDate)`（官方 onPanelChange 的 value 面，mode 参数待面板族）。
+- **冗余复盘**：焦点注册复用窗口既有 `FocusManager`（不新造焦点机制）；真窗用例复用 audit `typeText/key/waitFor` 注入通道；异步卡只是搬位置（不改组件与宿主逻辑）。
+- **根因与修复层**：K8 根因在"编辑器节点未登记"，修在组件状态层接线（`ui/kit/*_state.go`），不在示例层绕；K9 根因在断言执行器坐标换算，按纪律只登记不改组件。
+- **方案取舍**：①搜索焦点采用"状态层注册/注销"（最小侵入，Editor 行为不变）；②异步卡移首屏换取可复现真窗用例（K9 修复后可复位）；③`OnPanelChange` 先给 value 面并如实标注 mode 未开放。
+- **完美形态四象限**：交互 搜索键入/Esc/异步回填/翻月均进真窗用例并通过 U；逻辑/视觉沿用既有（本轮回改不触绘制）。K8/K9 如实入台账。
+- **验收证据**：TreeSelect 四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线 Δ=0（页面新增 ts#8/段序调整）；DatePicker 四主题 `--audit` failed=0、`-fp` check Δ=0；Cascader 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0、api-audit red=0；两组件单测/漂移守卫绿。
+- **未做**：Cascader 键入真窗用例（K8 挂账）；K9 修复。
+- **提交**：本提交（`[组件] 窗口自测补强：搜索键入/Esc/异步回填/翻月 + K8 焦点修复`）。

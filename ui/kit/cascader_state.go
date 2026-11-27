@@ -23,6 +23,7 @@ type cascaderState struct {
 	StateBase
 	props CascaderProps
 	inst  *CascaderInstance
+	win   *Window
 }
 
 func (s *cascaderState) DidUpdateWidget(old, next Widget) {
@@ -47,7 +48,11 @@ func (s *cascaderState) Build(ctx BuildContext) Widget {
 	s.inst.onChanged = func() { s.SetState(func() {}) }
 	s.inst.popups = nil
 	if w := ctx.Window(); w != nil {
+		s.win = w
 		s.inst.popups = w.Popups()
+		if n := s.inst.SearchFocusNode(); n != nil {
+			w.FocusManager().Register(n)
+		}
 	}
 	// 初始即 open（defaultOpen/受控 open）也要把出流面板登记到 PopupHost，
 	// 否则首帧面板不显示、需一次交互才出现。
@@ -62,4 +67,11 @@ func (s *cascaderState) Build(ctx BuildContext) Widget {
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
-func (s *cascaderState) Dispose() { s.inst = nil }
+func (s *cascaderState) Dispose() {
+	if s.win != nil && s.inst != nil {
+		if n := s.inst.SearchFocusNode(); n != nil {
+			s.win.FocusManager().Unregister(n)
+		}
+	}
+	s.inst = nil
+}
