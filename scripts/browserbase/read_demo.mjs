@@ -6,7 +6,7 @@
 // Usage:
 //   node read_demo.mjs <page.html> [--profile generic|divider]
 //        [--component name] [--theme label] [--width 1200]
-//        [--selector .anticon] [--max-elements 3000]
+//        [--selector .anticon] [--max-elements 3000] [--hover]
 // stdout = JSON.
 //
 // Profiles:
@@ -35,6 +35,7 @@ const themeLabel = arg('theme', 'default');
 const width = Number(arg('width', '1200'));
 const selector = arg('selector', '');
 const maxElements = Number(arg('max-elements', '3000'));
+const hover = process.argv.includes('--hover');
 
 const launchOpts = {};
 if (process.env.GPUI_CHROMIUM_PATH) {
@@ -69,6 +70,21 @@ await page.goto('file://' + resolve(htmlPath));
 const readySelector = profile === 'divider' ? '.ant-divider' : '[data-card]';
 await page.waitForSelector(readySelector, { timeout: 15000 });
 await page.waitForTimeout(300); // cssinjs 注入落定
+
+// --hover opens hover-driven overlays (Tooltip 等) before reading: bump a
+// bubbling mouseover + mouseenter through every card descendant so each
+// trigger's onMouseEnter fires. Popups land inside their card because the
+// bundle pins getPopupContainer to the owner [data-card].
+if (hover) {
+  await page.evaluate(() => {
+    for (const el of document.querySelectorAll('[data-card] *')) {
+      el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
+      el.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false, cancelable: true, view: window }));
+    }
+  });
+  await page.waitForTimeout(150);
+  await page.waitForTimeout(350); // enterDelay 100ms + CSSMotion 落定
+}
 
 let data;
 if (profile === 'divider') {

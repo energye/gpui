@@ -1,0 +1,88 @@
+{
+  "checks": [
+    {
+      "name": "基本 气泡高",
+      "card": "基本",
+      "cls_contains": "ant-tooltip-container",
+      "dim": "h",
+      "expect": 34
+    },
+    {
+      "name": "基本 内边距上",
+      "card": "基本",
+      "cls_contains": "ant-tooltip-container",
+      "prop": "paddingTop",
+      "expect": 6
+    },
+    {
+      "name": "基本 内边距左",
+      "card": "基本",
+      "cls_contains": "ant-tooltip-container",
+      "prop": "paddingLeft",
+      "expect": 8
+    },
+    {
+      "name": "基本 圆角",
+      "card": "基本",
+      "cls_contains": "ant-tooltip-container",
+      "prop": "borderTopLeftRadius",
+      "expect": 6
+    },
+    {
+      "name": "基本 字号",
+      "card": "基本",
+      "cls_contains": "ant-tooltip-container",
+      "prop": "fontSize",
+      "expect": 14
+    },
+    {
+      "name": "基本 行高",
+      "card": "基本",
+      "cls_contains": "ant-tooltip-container",
+      "prop": "lineHeight",
+      "expect": 22
+    },
+    {
+      "name": "基本 最小高",
+      "card": "基本",
+      "cls_contains": "ant-tooltip-container",
+      "prop": "minHeight",
+      "expect": 32
+    },
+    {
+      "name": "基本 箭头宽",
+      "card": "基本",
+      "cls_contains": "ant-tooltip-arrow",
+      "dim": "w",
+      "expect": 16
+    },
+    {
+      "name": "基本 箭头高",
+      "card": "基本",
+      "cls_contains": "ant-tooltip-arrow",
+      "dim": "h",
+      "expect": 16
+    },
+    {
+      "name": "基本 底色",
+      "card": "基本",
+      "cls_contains": "ant-tooltip-container",
+      "prop": "backgroundColor",
+      "expect_text": "rgb(66, 66, 66)"
+    },
+    {
+      "name": "多彩 底色",
+      "card": "多彩文字提示",
+      "cls_contains": "ant-tooltip-container",
+      "prop": "backgroundColor",
+      "expect_text": "rgb(203, 43, 131)"
+    },
+    {
+      "name": "多彩 文字色",
+      "card": "多彩文字提示",
+      "cls_contains": "ant-tooltip-container",
+      "prop": "color",
+      "expect_text": "rgb(255, 255, 255)"
+    }
+  ]
+}

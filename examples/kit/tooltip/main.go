@@ -9,7 +9,8 @@
 //----------------------------------------
 
 // Tooltip 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// 12向定位/overflow(DIFF-001 F4)/web 专属(DIFF-002)/classNames(DIFF-003)/动效locale(DIFF-004) 挂账。
+// 气泡 F4 出流（PopupHost：12 向 placement + 视口 flip/shift）；
+// web 专属(DIFF-002)/classNames(DIFF-003)/动效·locale(DIFF-004) 为声明差异。
 //
 //	go run ./examples/kit/tooltip [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -36,86 +37,127 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	ttBasic = "基本"
-	ttPlace = "位置"
-	ttArrow = "箭头"
-	ttColor = "多彩样式"
-	ttDis   = "隐藏后不消失"
+	ttBasic   = "基本"
+	ttPlace   = "位置"
+	ttArrow   = "箭头展示"
+	ttColor   = "多彩文字提示"
+	ttDisable = "禁用"
 )
 
 var (
 	ttWin   *kit.Window
 	ttLive0 bool
-	ttLive1 bool
 )
 
 type ttFixture struct {
 	ID    string
 	Demo  string
+	Label string
 	Props kit.TooltipProps
 }
 
 func ttFixtures() []ttFixture {
 	def := kit.DefaultTooltipProps()
 
-	f0 := def
-	f0.TrackID = "tt#0"
-	f0.Title = "prompt text"
-	f0.Open = true
-	f0.OpenSet = true // 窗内常显便于断言（真窗点击用例走 toggle）
-	f0.OnOpenChange = func(o bool) { ttLive0 = o }
-
-	f1 := def
-	f1.TrackID = "tt#1"
-	f1.Title = "top tooltip"
-	f1.Placement = kit.TooltipTop
-	f1.Trigger = "click"
-	f1.OnOpenChange = func(o bool) { ttLive1 = o }
-
-	f2 := def
-	f2.TrackID = "tt#2"
-	f2.Title = "no arrow"
-	f2.Arrow = false
-	f2.ArrowSet = true
-
-	f3 := def
-	f3.TrackID = "tt#3"
-	f3.Title = "colorful"
-	f3.Color = "#ff4d4f"
-
-	f4 := def
-	f4.TrackID = "tt#4"
-	f4.Title = "" // 空 title 不显示（官方 disabled 语义）
-
-	return []ttFixture{
-		{ID: "tt#0", Demo: ttBasic, Props: f0},
-		{ID: "tt#1", Demo: ttPlace, Props: f1},
-		{ID: "tt#2", Demo: ttArrow, Props: f2},
-		{ID: "tt#3", Demo: ttColor, Props: f3},
-		{ID: "tt#4", Demo: ttDis, Props: f4},
+	var out []ttFixture
+	add := func(id, demo, label string, p kit.TooltipProps) {
+		p.TrackID = id
+		p.Child = kit.Text(label, kit.TextSize(14))
+		out = append(out, ttFixture{ID: id, Demo: demo, Label: label, Props: p})
 	}
+
+	basic := def
+	basic.Title = "prompt text"
+	basic.OnOpenChange = func(o bool) { ttLive0 = o }
+	add("tt#0", ttBasic, "Hover me", basic)
+
+	placements := []struct {
+		p  kit.TooltipPlacement
+		lb string
+	}{
+		{kit.TooltipTopLeft, "TL"}, {kit.TooltipTop, "Top"}, {kit.TooltipTopRight, "TR"},
+		{kit.TooltipLeftTop, "LT"}, {kit.TooltipLeft, "Left"}, {kit.TooltipLeftBottom, "LB"},
+		{kit.TooltipRightTop, "RT"}, {kit.TooltipRight, "Right"}, {kit.TooltipRightBottom, "RB"},
+		{kit.TooltipBottomLeft, "BL"}, {kit.TooltipBottom, "Bottom"}, {kit.TooltipBottomRight, "BR"},
+	}
+	for i, pl := range placements {
+		p := def
+		p.Title = "prompt text"
+		p.Placement = pl.p
+		add(fmt.Sprintf("tt#%d", 1+i), ttPlace, pl.lb, p)
+	}
+
+	arrow := def
+	arrow.Title = "prompt text"
+	add("tt#13", ttArrow, "Show", arrow)
+
+	noArrow := def
+	noArrow.Title = "prompt text"
+	noArrow.Arrow = false
+	noArrow.ArrowSet = true
+	add("tt#14", ttArrow, "Hide", noArrow)
+
+	for i, hex := range []string{"#eb2f96", "#fadb14", "#2db7f5"} {
+		p := def
+		p.Title = "prompt text"
+		p.Color = hex
+		add(fmt.Sprintf("tt#%d", 15+i), ttColor, hex, p)
+	}
+
+	muted := def
+	muted.Title = ""
+	add("tt#18", ttDisable, "disabled", muted)
+
+	// 翻转探针：右缘（Right→左翻转）与贴底（Bottom→上翻转）。
+	flipR := def
+	flipR.Title = "prompt text"
+	flipR.Placement = kit.TooltipRight
+	add("tt#19", ttPlace, "FlipR", flipR)
+
+	flipB := def
+	flipB.Title = "prompt text"
+	flipB.Placement = kit.TooltipBottom
+	add("tt#20", ttPlace, "FlipB", flipB)
+
+	return out
+}
+
+func ttPopupCount() int {
+	if ttWin == nil {
+		return 0
+	}
+	if reg := ttWin.Popups(); reg != nil {
+		return reg.Len()
+	}
+	return 0
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
-	for i, f := range ttFixtures() {
-		id := fmt.Sprintf("tt#%d.", i)
+	for _, f := range ttFixtures() {
+		id := f.ID + "."
 		r := kit.ResolveTooltip(tokens, f.Props)
 		out[id+"max_width"] = r.MaxWidth
 		out[id+"radius"] = r.Radius
 		out[id+"pad_h"] = r.PadH
 		out[id+"pad_v"] = r.PadV
 		out[id+"font_size"] = r.FontSize
+		out[id+"min_height"] = r.MinHeight
 		out[id+"arrow_size"] = r.ArrowSize
+		out[id+"fg"] = r.Fg
 		out[id+"placement"] = string(kit.TooltipPlacementOf(f.Props))
 		out[id+"arrow"] = kit.TooltipArrowVisible(f.Props)
 		out[id+"color"] = f.Props.Color
 		out[id+"title"] = f.Props.Title
 		if inst := kit.BuildTooltip(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
+			w, h := inst.BubbleSize()
+			out[id+"bubble_w"] = w
+			out[id+"bubble_h"] = h
 		}
 	}
-	out["tt#1.is_open"] = ttLive1
+	out["tt#0.is_open"] = ttLive0
+	out["tt.popup_count"] = float64(ttPopupCount())
 	return out
 }
 
@@ -138,39 +180,52 @@ func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(e
 
 type ttPage struct{}
 
-func (ttPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(ttPageMeta()) }
+func (ttPage) Build(ctx kit.BuildContext) kit.Widget {
+	// F4：页面根叠全窗 PopupHost，气泡出流到这里（placement/flip/shift）。
+	return kit.Stack(doc.Page(ttPageMeta()), kit.PopupHost{})
+}
 
 func ttPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "tooltip", Title: "Tooltip 文字提示",
 		What: []string{
 			"文字提示（对齐 antd Tooltip 6.5.1：title 气泡 + 箭头 + placement 12 向 + trigger）",
-			"几何官方 prepareComponentToken verbatim：maxWidth=250、radius=borderRadius=6、padH=paddingXS=8、padV=paddingXXS=4、fontSize=14、bg=colorBgSpotlight",
-			"实例模式：触发内容 + 气泡叠层（placement 偏移）；Build 时向窗口注册 popup 浮层计数（K4 采集接线）",
-			"未实现：12 向精确定位/overflow(F4)/web 专属/classNames/动效locale",
+			"几何官方读数：padding=paddingSM/2×paddingXS（6/8、compact 4/4）、minHeight=controlHeight（32/28）、radius=6、箭头 16×16、气泡距触发区 12",
+			"气泡走 F4 PopupHost 出流：12 向 placement + 视口 flip/shift（不再 in-tree 贴下方撑高）",
+			"未实现（声明差异）：淡入动效、mouseEnter/LeaveDelay 精确定时、focus trigger、locale（默认 zh）",
 		},
 		Demos: []doc.Demo{
-			{Title: ttBasic, Note: "官方 basic：常显气泡。", Build: func(ctx kit.BuildContext) kit.Widget { return ttRow(ttBasic) }},
-			{Title: ttPlace, Note: "官方 placement：top 定位。", Build: func(ctx kit.BuildContext) kit.Widget { return ttRow(ttPlace) }},
+			{Title: ttBasic, Note: "官方 basic：悬停触发气泡。", Build: func(ctx kit.BuildContext) kit.Widget { return ttRow(ttBasic) }},
+			{Title: ttPlace, Note: "官方 placement：12 个方向。", Build: func(ctx kit.BuildContext) kit.Widget { return ttRow(ttPlace) }},
 			{Title: ttArrow, Note: "官方 arrow：无箭头。", Build: func(ctx kit.BuildContext) kit.Widget { return ttRow(ttArrow) }},
-			{Title: ttColor, Note: "官方 colorful：自定义底色。", Build: func(ctx kit.BuildContext) kit.Widget { return ttRow(ttColor) }},
-			{Title: ttDis, Note: "官方 disabled：空 title 不显示。", Build: func(ctx kit.BuildContext) kit.Widget { return ttRow(ttDis) }},
+			{Title: ttColor, Note: "官方 colorful：自定义底色（文字按亮度自适应）。", Build: func(ctx kit.BuildContext) kit.Widget { return ttRow(ttColor) }},
+			{Title: ttDisable, Note: "官方 disabled：空 title 不出气泡。", Build: func(ctx kit.BuildContext) kit.Widget { return ttRow(ttDisable) }},
 		},
 		API: tooltipAPITable(),
 	}
 }
 
+func ttOne(f ttFixture) kit.Widget {
+	return kit.TrackedRect(f.ID, kit.Tooltip(f.Props))
+}
+
 func ttRow(demo string) kit.Widget {
 	var items []kit.Widget
 	for _, f := range ttFixtures() {
-		if f.Demo != demo {
-			continue
+		if f.Demo == demo {
+			items = append(items, ttOne(f))
 		}
-		p := f.Props
-		if p.Child == nil {
-			p.Child = kit.Text("hover me", kit.TextSize(13))
-		}
-		items = append(items, kit.TrackedRect(f.ID, kit.Tooltip(p)))
+	}
+	if demo == ttPlace && len(items) == 14 {
+		row := func(from, to int) kit.Widget { return kit.RowSpacing(64, items[from:to]...) }
+		return kit.ColumnSpacing(24,
+			row(0, 3),
+			// 左向组右移，避免贴左缘真实翻转（翻转本身由 tt#19/tt#20 专项验证）。
+			kit.RowSpacing(64, kit.SizedBox(480, 1, nil), items[3], items[4], items[5]),
+			row(6, 9), row(9, 12),
+			kit.RowSpacing(24, kit.SizedBox(1040, 1, nil), items[12]),
+			// 贴底探针：先撑出一段竖直空间，滚动后触发区贴近视口底。
+			kit.ColumnSpacing(0, kit.SizedBox(0, 260, nil), items[13]))
 	}
 	return kit.RowSpacing(48, items...)
 }

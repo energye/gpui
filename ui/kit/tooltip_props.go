@@ -12,7 +12,7 @@ package kit
 
 // tooltip_props.go — Tooltip 配置面（官方 TooltipProps + 共享 API）。
 
-// TooltipPlacement selects the bubble side (12 directions).
+// TooltipPlacement selects the bubble side (12 directions, 官方同名).
 type TooltipPlacement string
 
 const (
@@ -24,6 +24,10 @@ const (
 	TooltipTopRight    TooltipPlacement = "topRight"
 	TooltipBottomLeft  TooltipPlacement = "bottomLeft"
 	TooltipBottomRight TooltipPlacement = "bottomRight"
+	TooltipLeftTop     TooltipPlacement = "leftTop"
+	TooltipLeftBottom  TooltipPlacement = "leftBottom"
+	TooltipRightTop    TooltipPlacement = "rightTop"
+	TooltipRightBottom TooltipPlacement = "rightBottom"
 )
 
 // TooltipProps configures one Tooltip.

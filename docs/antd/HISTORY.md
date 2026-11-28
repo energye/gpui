@@ -2950,3 +2950,22 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0（default skipped=6 / dark=20 / compact=19 / dark-compact=20）；四主题 `-fp check` red=0（compact 首跑快照读回超时、重跑通过，按 flake 记录）；RTL 车道 default 2 例执行 pass、compact theme 门控全 skip；officialcheck 四主题各 12 行 0 红 0 unmatched；api-audit 15 implemented/37 diff/red=0；coverage PASS（11 分区 24 用例 apiRows=52）；validate OK；`go test ./ui/kit ./examples/kit/upload` 绿。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（禁图预览/缩略、web 宿主事件、拖拽排序/裁剪/OSS、locale 仅 zh/en）。PROGRESS **29 🟩 / 36 🟨**。
 - **提交**：本提交（`[组件] Upload 收口：官方 9 卡 + 九类窗口自测 + 四主题读数（🟨→🟩）`）。
+
+### 组件轮：Tooltip 收口（🟨→🟩，第三十个）（F4，2026-11-28）
+
+- **实现**：
+  - **气泡出流（F4 PopupHost）**：气泡不再 in-tree 叠在组件内（恒贴下方/撑高/被父裁剪），改为登记 `PopupEntry` 由页根 `PopupHost` 出流，`overlay.Resolve` 做 12 向 placement + 视口 flip/shift；组件尺寸只算触发区；锚点取布局后触发 render object（`AbsRenderRect`），open/close 同步登记/清理，首帧未布局时重试一次。
+  - **几何对齐官方读数**：padding = `paddingSM/2`（纵）× `paddingXS`（横）→ 6/8（default）、4/4（compact）；`minHeight=controlHeight`（32/28）；圆角 6；箭头盒 16×16 菱形（凸出气泡边 8）；气泡距触发区 12（Resolve Gap）；字号/行高随主题（14/22、12/20）。
+  - **12 向定位**：placement 常量补齐 `leftTop/leftBottom/rightTop/rightBottom`；角位箭头水平 12/垂直 8 内缩，居中对齐触发中心（clamp 气泡内）。
+  - **自定义色**：`color` 覆盖底色，文字按官方 `util.ts` 亮度规则（luminance<0.5 → 白字，否则黑字）。
+  - **延时托管**：`mouseEnterDelay/mouseLeaveDelay`（默认 0.1s）走 `Window` 帧 ticker 真消费；click 触发即时。
+- **读数管线（工具层）**：`bundle_demo.mjs` 每卡 `getPopupContainer`（弹层落卡内）+ `token:{motion:false}`（读最终态）；`read_demo.mjs --hover` 派发 mouseover/mouseenter 打开悬停弹层；`styletruth --hover` 透传；`officialcheck` 增 `prop/expect_text` computed-style 层。
+- **spec**：7 分区 22 用例、21 夹具（tt#0..tt#20；12 向 + 右缘/贴底翻转探针 + 多彩三色 + 禁用空 title）、minElements 21；差异收敛——DIFF-001 仅余 align(dom-align)/pointAtCenter，12 向与 flip/shift 已落地。
+- **性能**：mount 0.04–0.09ms（冷启 0.09）/ 批量100 1.6–4.4ms / 失效重绘 0.003–0.005ms / 稳态 0 帧（一次性 headless 探针用后即删）。
+- **冗余复盘**：复用共享 `PopupHost`/`ResolvePopupPlacement`/`overlay.Resolve`（未建第二套定位）；箭头与延时只落 Tooltip 专属文件；Popover/Popconfirm 共用的 `TooltipPlacementOf`/`BubbleOffset` 接口保留（间距同步 12），未复制实现。
+- **根因与修复层**：缺口=in-tree 叠层无视口翻转、placement 偏移近似、箭头未画、延时未托管（组件层 `ui/kit/tooltip_*`）+ 读数管线缺「悬停开弹层」通道（工具层 scripts）；均在实际层修复，未在示例层绕。
+- **方案取舍**：官方 `align`(dom-align 自定义对齐)/`arrow.pointAtCenter`/淡入动效/多语言留声明差异（DIFF-001/004）；PopupHost 接口不动（entry 尺寸只含气泡，箭头在气泡面内绘制），避免牵动已迁的 7 个数据录入弹层。
+- **完美形态四象限**：逻辑 单测 5 组（四主题几何/12 向映射/箭头边位/贴底翻转/亮度文字）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 12 行 0 红 U；交互 22 例（悬停展开/12 向/右缘水平翻转/贴底竖直翻转/无箭头/多彩/禁用/API 表）U；动画：无淡入（声明差异）。
+- **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0（default skipped=4 / dark=18 / compact=17 / dark-compact=18，均为主题门控）；四主题 `-fp check` red=0；officialcheck 四主题各 12 行 0 红 0 unmatched；officialrect red=0（unmatched=241 报告面）；api-audit 11 implemented/14 diff/red=0；coverage PASS（7 分区 22 用例 apiRows=25）；`go test ./ui/kit ./examples/kit/tooltip` 绿。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（align/pointAtCenter、web 专属、classNames、淡入动效/delay 精确档/locale）。PROGRESS **30 🟩 / 35 🟨**。
+- **提交**：本提交（`[组件] Tooltip 收口：气泡 PopupHost 出流 + 12 向定位/翻转 + 官方四主题读数（🟨→🟩）`）。

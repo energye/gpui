@@ -32,6 +32,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -43,10 +44,11 @@ type ocRect struct {
 }
 
 type ocElem struct {
-	Tag  string  `json:"tag"`
-	Cls  string  `json:"cls"`
-	Text string  `json:"text"`
-	Rect *ocRect `json:"rect"`
+	Tag   string            `json:"tag"`
+	Cls   string            `json:"cls"`
+	Text  string            `json:"text"`
+	Rect  *ocRect           `json:"rect"`
+	Style map[string]string `json:"style"`
 }
 
 type ocCard struct {
@@ -76,10 +78,21 @@ type ocCheck struct {
 	// Text 精确锁定官方元素（同 cls 多实例时必需）；RefText 同理锁参考元素。
 	Text    string `json:"text,omitempty"`
 	RefText string `json:"ref_text,omitempty"`
+	// Prop 走 computed-style 层（如 paddingTop/borderRadius/backgroundColor），
+	// 此时 Dim 忽略；ExpectText 非空时按字符串精确比对（颜色等），否则按 px 数值。
+	Prop       string `json:"prop,omitempty"`
+	ExpectText string `json:"expect_text,omitempty"`
 }
 
 type ocMap struct {
 	Checks []ocCheck `json:"checks"`
+}
+
+func ocPx(s string) (float64, bool) {
+	s = strings.TrimSpace(s)
+	s = strings.TrimSuffix(s, "px")
+	v, err := strconv.ParseFloat(s, 64)
+	return v, err == nil
 }
 
 func cmdOfficialCheck(args []string) int {
@@ -130,11 +143,12 @@ func cmdOfficialCheck(args []string) int {
 		}
 	}
 	type row struct {
-		Name      string  `json:"name"`
-		Official  float64 `json:"official"`
-		Expect    float64 `json:"expect"`
-		OK        bool    `json:"ok"`
-		Unmatched bool    `json:"unmatched,omitempty"`
+		Name         string  `json:"name"`
+		Official     float64 `json:"official,omitempty"`
+		OfficialText string  `json:"official_text,omitempty"`
+		Expect       float64 `json:"expect,omitempty"`
+		OK           bool    `json:"ok"`
+		Unmatched    bool    `json:"unmatched,omitempty"`
 	}
 	var rows []row
 	matched, unmatched, red := 0, 0, 0
@@ -145,6 +159,7 @@ func cmdOfficialCheck(args []string) int {
 		}
 		found := false
 		var val float64
+		var foundText string
 		for _, card := range off.Cards {
 			if c.Card != "" && !strings.Contains(card.Card, c.Card) {
 				continue
@@ -155,6 +170,27 @@ func cmdOfficialCheck(args []string) int {
 				}
 				if c.Text != "" && strings.TrimSpace(e.Text) != c.Text {
 					continue
+				}
+				if c.Prop != "" {
+					raw, ok := e.Style[c.Prop]
+					if !ok {
+						continue
+					}
+					if c.ExpectText != "" {
+						if !strings.EqualFold(strings.TrimSpace(raw), c.ExpectText) {
+							continue
+						}
+						foundText = raw
+						found = true
+						break
+					}
+					v, ok2 := ocPx(raw)
+					if !ok2 {
+						continue
+					}
+					val = v
+					found = true
+					break
 				}
 				switch c.Dim {
 				case "w":
@@ -195,6 +231,11 @@ func cmdOfficialCheck(args []string) int {
 		if !found {
 			unmatched++
 			rows = append(rows, row{Name: c.Name, Unmatched: true})
+			continue
+		}
+		if foundText != "" {
+			matched++
+			rows = append(rows, row{Name: c.Name, OfficialText: foundText, OK: true})
 			continue
 		}
 		want := c.Expect

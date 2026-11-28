@@ -1454,3 +1454,15 @@
 | kit | `ui/kit/locale.go` | locale 表新增键 `Upload.trigger` / `Upload.dragText` / `Upload.dragHint` / `Upload.uploadButton`（zh-CN + en-US） | 官方 zh/en 文案 |
 | 示例 | `examples/kit/upload` | 11 夹具 up#0..#10 + 9 官方卡；facts `row_height/card_size/list_type/upload_type/max_count/file_count/statuses/trigger_visible/live_*`；`-dir rtl` 车道；新增 `officialcheck_{default,dark,compact,dark-compact}.json`（各 12 行） | 四主题读数 0 红 0 unmatched |
 | 测试 | `ui/kit/upload_*_test.go` + `ui/kit/testdata/upload_cases.json` | defaults 三文案改空（locale 驱动） | — |
+
+## 2026-11-28 修订（Tooltip 收口：PopupHost 出流 + 12 向定位 + 官方读数）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tooltip_props.go` | +`TooltipLeftTop`/`TooltipLeftBottom`/`TooltipRightTop`/`TooltipRightBottom`（placement 常量补齐 12 向，官方同名） | 官方 placement 12 向 |
+| kit | `ui/kit/tooltip_theme.go` | `TooltipResolved` +`MinHeight`；`ResolveTooltip`：`PadV=paddingSM/2`（4→6/4）、`ArrowSize` 8→16、`MinHeight=controlHeight`；自定义 `Color` 时文字按官方 util.ts 亮度规则取 `#FFF/#000` | 官方 6.5.1 DOM 读数 |
+| kit | `ui/kit/tooltip_render.go` | 气泡迁 F4 `PopupHost` 出流（`PopupEntry` 注册/`ResolvePopupPlacement` 12 向 + flip/shift）；箭头菱形绘制 `paintArrow/arrowBox`；`tooltipOverlayPlacement`；hover `mouseEnterDelay/mouseLeaveDelay` 走窗口 ticker（`tooltipDelayTicker`/`SetWindow`/`cancelDelay`）；+`PopupID()`；`BubbleOffset` 间距 8→12（保留给 Popover/Popconfirm 共享面） | F4 弹层能力 |
+| kit | `ui/kit/tooltip_state.go` | 触发区交互壳（捕获布局后 render object 作锚点）+ open 时登记/关闭清除 popup + K4 计数 + 首帧未布局重试一次 | — |
+| tooling | `scripts/browserbase/{bundle_demo,read_demo}.mjs` + `scripts/spectools/{styletruth,officialcheck}.go` | bundle：每卡 `getPopupContainer`（弹层落在卡内）+ `token:{motion:false}`（读数取最终态）；read：`--hover` 派发 mouseover/mouseenter 打开悬停弹层；styletruth：`--hover` 透传；officialcheck：+`prop`/`expect_text` computed-style 层（padding/圆角/字号/底色） | 读数管线（后续 Popover/Dropdown 复用） |
+| 示例 | `examples/kit/tooltip` | 5 官方卡（基本/位置/箭头展示/多彩文字提示/禁用）+ 21 夹具（12 向 + 右缘/贴底翻转探针 + 多彩三色）；facts 增 min_height/fg/bubble_w/bubble_h/popup_count；`official_dom_*.json` + `officialcheck_*.json` 四主题 | 四主题读数 0 红 0 unmatched |
+| 测试 | `ui/kit/tooltip_placement_test.go`（新） | 几何四主题（PadV/MinHeight/字号/气泡高/箭头盒）、12 向映射、箭头边位、贴底翻转、亮度文字 | — |

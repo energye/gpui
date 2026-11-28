@@ -56,10 +56,10 @@ if (demos.length === 0) {
 }
 
 const themeExpr = {
-  default: '',
-  dark: ' theme={{ algorithm: theme.darkAlgorithm }}',
-  compact: ' theme={{ algorithm: theme.compactAlgorithm }}',
-  'dark-compact': ' theme={{ algorithm: [theme.darkAlgorithm, theme.compactAlgorithm] }}',
+  default: ' theme={{ token: { motion: false } }}',
+  dark: ' theme={{ token: { motion: false }, algorithm: theme.darkAlgorithm }}',
+  compact: ' theme={{ token: { motion: false }, algorithm: theme.compactAlgorithm }}',
+  'dark-compact': ' theme={{ token: { motion: false }, algorithm: [theme.darkAlgorithm, theme.compactAlgorithm] }}',
 }[themeName];
 if (themeExpr === undefined) {
   console.error(`unknown theme ${themeName}`);
@@ -84,7 +84,7 @@ ${cards}
 
 function Page() {
   return (
-    <ConfigProvider locale={zhCN}${themeExpr}>
+    <ConfigProvider locale={zhCN}${themeExpr} getPopupContainer={(node) => (node && node.closest && node.closest('[data-card]')) || document.body}>
       <div style={{ padding: 24, background: '${themeName.includes('dark') ? '#141414' : '#fff'}' }}>
         {cards.map(([title, Demo]) => (
           <section key={title} data-card={title} style={{ marginBottom: 24 }}>
