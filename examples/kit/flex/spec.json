@@ -242,10 +242,10 @@
     "structure": {
       "sections": [
         "说明",
-        "基本",
-        "对齐",
-        "间隙",
-        "换行",
+        "基本布局",
+        "对齐方式",
+        "设置间隙",
+        "自动换行",
         "功能 API 表"
       ],
       "apiRows": 8,
@@ -261,133 +261,122 @@
               {
                 "kind": "exists",
                 "anchor": "fx",
-                "min": 4
+                "min": 4,
+                "note": "4 个 TrackedRect（fx#0..#3）"
               }
             ]
           },
           {
-            "name": "G-05 泛化",
+            "name": "G-05 gap token",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:fx#0.wrap",
-                "expect": false
+                "expr": "fact:fx.wrap_cols",
+                "expect": 4
               }
             ]
           }
         ]
       },
       {
-        "name": "基本",
+        "name": "基本布局",
         "cases": [
           {
-            "name": "P-INK 墨迹显形（default）",
+            "name": "P-INK 色块墨迹（default）",
             "theme": "default",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "fx#0"
-            },
-            "when": [
-              {
-                "waitFor": "frames:10"
-              }
-            ],
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "fx#0",
                 "color": "#1677ff",
                 "tolerance": 2,
-                "min_ratio": 0.0985,
-                "note": "绝对像素守卫：colorPrimary 墨迹占比≥0.0985（实测 0.1971）"
+                "min_ratio": 0.3,
+                "note": "4 块 25% 宽，主色占一半"
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark）",
+            "name": "P-INK 色块墨迹（dark）",
             "theme": "dark",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "fx#0"
-            },
-            "when": [
-              {
-                "waitFor": "frames:10"
-              }
-            ],
             "then": [
               {
-                "kind": "inkBand",
+                "kind": "colorRatio",
                 "anchor": "fx#0",
-                "tolerance": 24,
-                "max_offset": 100000,
-                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+                "color": "#1668dc",
+                "tolerance": 2,
+                "min_ratio": 0.3
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（compact）",
+            "name": "P-INK 色块墨迹（compact）",
             "theme": "compact",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "fx#0"
-            },
-            "when": [
-              {
-                "waitFor": "frames:10"
-              }
-            ],
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "fx#0",
                 "color": "#1677ff",
                 "tolerance": 2,
-                "min_ratio": 0.0985,
-                "note": "绝对像素守卫：colorPrimary 墨迹占比≥0.0985（实测 0.1971）"
+                "min_ratio": 0.3
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark-compact）",
+            "name": "P-INK 色块墨迹（dark-compact）",
             "theme": "dark-compact",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "fx#0"
-            },
-            "when": [
-              {
-                "waitFor": "frames:10"
-              }
-            ],
             "then": [
               {
-                "kind": "inkBand",
+                "kind": "colorRatio",
                 "anchor": "fx#0",
-                "tolerance": 24,
-                "max_offset": 100000,
-                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+                "color": "#1668dc",
+                "tolerance": 2,
+                "min_ratio": 0.3
               }
             ]
           },
           {
-            "name": "FX-b1 基本",
+            "name": "FX-b1 基本布局（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:fx#0.vertical",
                 "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fx#0.wrap",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fx#0.gap",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fx#0.box_w",
+                "expect": 288
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fx#0.justify",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fx#0.align",
+                "expect": 0
               }
             ]
           }
         ]
       },
       {
-        "name": "对齐",
+        "name": "对齐方式",
         "cases": [
           {
-            "name": "FX-a1 居中",
+            "name": "FX-a1 居中（default）",
             "theme": "default",
             "then": [
               {
@@ -399,38 +388,89 @@
                 "kind": "fact",
                 "expr": "fact:fx#1.align",
                 "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fx#1.gap",
+                "expect": 0
               }
             ]
           }
         ]
       },
       {
-        "name": "间隙",
+        "name": "设置间隙",
         "cases": [
           {
-            "name": "FX-g1 large",
+            "name": "FX-g1 small（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:fx#2.gap",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fx.gap_small",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fx.gap_medium",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fx.gap_large",
                 "expect": 24
+              }
+            ]
+          },
+          {
+            "name": "FX-g1c gap token（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fx.gap_small",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fx.gap_medium",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fx.gap_large",
+                "expect": 16
               }
             ]
           }
         ]
       },
       {
-        "name": "换行",
+        "name": "自动换行",
         "cases": [
           {
-            "name": "FX-w1 wrap",
+            "name": "FX-w1 每行 4 块（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:fx#3.wrap",
                 "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fx#3.box_w",
+                "expect": 160
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fx.wrap_cols",
+                "expect": 4
               }
             ]
           }

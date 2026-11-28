@@ -1581,3 +1581,9 @@
 | kit | `ui/kit/grid_widget.go` | 列宽改 `span/24×行宽` 固定宽（删尾部 spacer）；offset 等宽占位；gutter 改列内距 gutter/2（水平）/gutterV/2（垂直）；justify/align 由引擎 Flex 真生效 | 官方 Row/Col 模型 |
 | kit | `ui/kit/grid_props.go` | `ResolveColSpan` 的 xs 改为上限断点（<576），sm..xxxl 维持 min-width | 官方 responsiveArray 语义 |
 | 示例 | `examples/kit/grid` | 3 官方卡（基础栅格/区块间隔/对齐）；facts 覆盖栏数/span/列宽/gutter/断点表/justify；`official_dom_*.json` + `officialcheck_*.json` 四主题各 3 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Flex 收口：gap token 官方读数）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 示例 | `examples/kit/flex` | 4 官方卡（基本布局/对齐方式/设置间隙/自动换行）；facts 覆盖 gap token 三档、对齐/换行、wrap 每行块数；色块改吃 `ctx.Theme()`；`official_dom_*.json` + `officialcheck_*.json` 四主题各 4 行 | 四主题读数 0 红 0 unmatched（gap 8/16/24，compact 4/8/16 与官方一致） |

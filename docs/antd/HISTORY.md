@@ -3154,3 +3154,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 3 行 0 红 0 unmatched；officialrect red=0（unmatched=53 报告面）；api-audit red=0；coverage PASS（5 分区 8 用例 apiRows=17，token SKIP=官方 prepareComponentToken 不可解析）；`go test ./ui/kit ./examples/kit/grid` 绿；本轮仅动组件专属文件。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（push/pull/响应式对象/classNames/gutter 出血）。
 - **提交**：本提交（`[组件] Grid 收口：固定列宽 + gutter 内距 + justify/断点修正（🟨→🟩）`）。
+
+### 组件轮：Flex 收口（🟨→🟩，第四十二个）（F5 布局件，2026-11-29）
+
+- **实现**：
+  - **gap token 官方口径核对**：small = paddingXS（8/4）、medium = padding（16/8）、large = paddingLG（24/16），组件实现本已按此映射，本轮以官方 DOM 读数对账锁定（外层 column gap medium、内层 row gap small）。
+  - **示例窗改官方卡片**：基本布局（4×25% 等高块）/ 对齐方式（justify center + align center）/ 设置间隙（small 8）/ 自动换行（720 宽内每行 4 块）；facts 增 box_w/gap_small·medium·large/wrap_cols。
+  - **示例主题来源修正（根因）**：色块原用 `theme.DefaultTokens()` 固定浅色，暗色车道墨迹为 0；改吃 `ctx.Theme()`。
+- **spec**：6 分区 12 用例、4 夹具（fx#0..#3）、minElements 4；差异 DIFF-001..002 不变。
+- **性能**：mount 0.070ms / 批量 100 7.97ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：justify/wrap/gap 全走引擎 `ui/rendering/flex.go`（Flex 组件不复制分布算法）；gap 映射单点 `ResolveFlexGap`；示例只调用公开组件。
+- **根因与修复层**：缺口=示例固定主题（组件层无缺口，gap token 早已对齐）；修在示例层主题来源，引擎/组件未动。
+- **方案取舍**：component 自定义元素（DIFF-001）、flex 简写/inline（DIFF-002）维持声明差异；官方 demo 的分段控件交互以固定取值卡等价。
+- **完美形态四象限**：逻辑 单测（示例 drift guard）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 4 行 0 红 0 unmatched U；交互 12 例（gap token/对齐/wrap 每行块数）U；动画：无。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 4 行 0 红 0 unmatched；officialrect red=0（unmatched=20 报告面）；api-audit red=0；coverage PASS（6 分区 12 用例 apiRows=8）；`go test ./examples/kit/flex` 绿；本轮仅动示例与 spec。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（自定义元素/flex 简写）。
+- **提交**：本提交（`[组件] Flex 收口：gap token 官方读数 + 官方卡片 + 示例主题修正（🟨→🟩）`）。

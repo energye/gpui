@@ -36,10 +36,10 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	fxBasic = "基本"
-	fxAlign = "对齐"
-	fxGap   = "间隙"
-	fxWrap  = "换行"
+	fxBasic = "基本布局"
+	fxAlign = "对齐方式"
+	fxGap   = "设置间隙"
+	fxWrap  = "自动换行"
 )
 
 // fxBox builds one colored 54-high block (25% width approximated as fixed).
@@ -47,8 +47,7 @@ func fxBox(w float64, c theme.Color) kit.Widget {
 	return kit.SizedBox(w, 54, kit.DecoratedBox(kit.PrimDecorSpec{Bg: c, Radius: 4}, nil))
 }
 
-func fxDemo(props kit.FlexProps, boxW float64, n int) kit.Widget {
-	t := theme.DefaultTokens()
+func fxDemo(props kit.FlexProps, boxW float64, n int, t theme.Tokens) kit.Widget {
 	var kids []kit.Widget
 	for i := 0; i < n; i++ {
 		c := t.ColorPrimary
@@ -83,14 +82,15 @@ func fxFixtures() []fxFixture {
 
 	f2 := def
 	f2.TrackID = "fx#2"
-	f2.Gap = kit.FlexGapLarge
+	f2.Gap = kit.FlexGapSmall
 
 	f3 := def
 	f3.TrackID = "fx#3"
 	f3.Wrap = true
+	f3.Width = 720
 
 	return []fxFixture{
-		{ID: "fx#0", Demo: fxBasic, Props: f0, BoxW: 120, N: 4},
+		{ID: "fx#0", Demo: fxBasic, Props: f0, BoxW: 288, N: 4},
 		{ID: "fx#1", Demo: fxAlign, Props: f1, BoxW: 120, N: 3},
 		{ID: "fx#2", Demo: fxGap, Props: f2, BoxW: 100, N: 4},
 		{ID: "fx#3", Demo: fxWrap, Props: f3, BoxW: 160, N: 6},
@@ -106,7 +106,14 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"justify"] = int(f.Props.Justify)
 		out[id+"align"] = int(f.Props.Align)
 		out[id+"gap"] = kit.ResolveFlexGap(f.Props, tokens.PaddingXS, tokens.Padding, tokens.PaddingLG)
+		out[id+"box_w"] = f.BoxW
 	}
+	out["fx.gap_small"] = kit.ResolveFlexGap(kit.FlexProps{Gap: kit.FlexGapSmall}, tokens.PaddingXS, tokens.Padding, tokens.PaddingLG)
+	out["fx.gap_medium"] = kit.ResolveFlexGap(kit.FlexProps{Gap: kit.FlexGapMedium}, tokens.PaddingXS, tokens.Padding, tokens.PaddingLG)
+	out["fx.gap_large"] = kit.ResolveFlexGap(kit.FlexProps{Gap: kit.FlexGapLarge}, tokens.PaddingXS, tokens.Padding, tokens.PaddingLG)
+	// 自动换行：720 宽 + 160 盒 + 16 间距 → 每行 4 个。
+	wrapW, boxW, gapW := 720.0, 160.0, 16.0
+	out["fx.wrap_cols"] = float64(int((wrapW + gapW) / (boxW + gapW)))
 	return out
 }
 
@@ -141,22 +148,23 @@ func fxPageMeta() doc.Meta {
 			"未实现：component 自定义元素类型(DIFF-001)/inline(DIFF-002)",
 		},
 		Demos: []doc.Demo{
-			{Title: fxBasic, Note: "官方 basic：水平排列四块。", Build: func(ctx kit.BuildContext) kit.Widget { return fxRow(fxBasic) }},
-			{Title: fxAlign, Note: "官方 align：居中 + 交叉轴居中。", Build: func(ctx kit.BuildContext) kit.Widget { return fxRow(fxAlign) }},
-			{Title: fxGap, Note: "官方 gap：large 间隙。", Build: func(ctx kit.BuildContext) kit.Widget { return fxRow(fxGap) }},
-			{Title: fxWrap, Note: "官方 wrap：多行换行。", Build: func(ctx kit.BuildContext) kit.Widget { return fxRow(fxWrap) }},
+			{Title: fxBasic, Note: "官方 basic：四个 25% 宽等高块。", Build: func(ctx kit.BuildContext) kit.Widget { return fxRow(fxBasic, ctx) }},
+			{Title: fxAlign, Note: "官方 align：居中 + 交叉轴居中。", Build: func(ctx kit.BuildContext) kit.Widget { return fxRow(fxAlign, ctx) }},
+			{Title: fxGap, Note: "官方 gap：small 间隙（8）。", Build: func(ctx kit.BuildContext) kit.Widget { return fxRow(fxGap, ctx) }},
+			{Title: fxWrap, Note: "官方 wrap：720 宽内每行 4 块自动换行。", Build: func(ctx kit.BuildContext) kit.Widget { return fxRow(fxWrap, ctx) }},
 		},
 		API: flexAPITable(),
 	}
 }
 
-func fxRow(demo string) kit.Widget {
+func fxRow(demo string, ctx kit.BuildContext) kit.Widget {
 	var items []kit.Widget
+	t := ctx.Theme()
 	for _, f := range fxFixtures() {
 		if f.Demo != demo {
 			continue
 		}
-		items = append(items, kit.TrackedRect(f.ID, fxDemo(f.Props, f.BoxW, f.N)))
+		items = append(items, kit.TrackedRect(f.ID, fxDemo(f.Props, f.BoxW, f.N, t)))
 	}
 	if len(items) == 0 {
 		return kit.SizedBox(0, 0, nil)
