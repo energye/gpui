@@ -1,0 +1,18 @@
+{
+ "checks": [
+  {
+   "name": "间距",
+   "card": "间距大小",
+   "cls_contains": "ant-space",
+   "prop": "gap",
+   "expect": 8.0
+  },
+  {
+   "name": "方向",
+   "card": "间距大小",
+   "cls_contains": "ant-space",
+   "prop": "flexDirection",
+   "expect_text": "row"
+  }
+ ]
+}

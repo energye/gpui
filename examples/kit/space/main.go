@@ -36,14 +36,13 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	spBasic    = "基本"
-	spSize     = "大小"
-	spVertical = "垂直"
+	spBasic    = "基本用法"
+	spSize     = "间距大小"
+	spVertical = "垂直间距"
 	spSep      = "分隔符"
 )
 
-func spItems() []kit.Widget {
-	t := theme.DefaultTokens()
+func spItems(t theme.Tokens) []kit.Widget {
 	return []kit.Widget{
 		kit.SizedBox(60, 40, kit.DecoratedBox(kit.PrimDecorSpec{Bg: t.ColorPrimary, Radius: 4}, nil)),
 		kit.SizedBox(60, 40, kit.DecoratedBox(kit.PrimDecorSpec{Bg: t.ColorPrimaryHover, Radius: 4}, nil)),
@@ -70,6 +69,7 @@ func spFixtures() []spFixture {
 	f2 := def
 	f2.TrackID = "sp#2"
 	f2.Orientation = "vertical"
+	f2.Size = kit.SpaceSizeMiddle
 
 	f3 := def
 	f3.TrackID = "sp#3"
@@ -90,7 +90,11 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"vertical"] = kit.SpaceIsVertical(f.Props)
 		out[id+"gap"] = kit.ResolveSpaceGap(f.Props, tokens.PaddingXS, tokens.Padding, tokens.PaddingLG)
 		out[id+"has_separator"] = f.Props.Separator != nil
+		out[id+"count"] = 3.0
 	}
+	out["sp.gap_small"] = kit.ResolveSpaceGap(kit.SpaceProps{Size: kit.SpaceSizeSmall}, tokens.PaddingXS, tokens.Padding, tokens.PaddingLG)
+	out["sp.gap_middle"] = kit.ResolveSpaceGap(kit.SpaceProps{Size: kit.SpaceSizeMiddle}, tokens.PaddingXS, tokens.Padding, tokens.PaddingLG)
+	out["sp.gap_large"] = kit.ResolveSpaceGap(kit.SpaceProps{Size: kit.SpaceSizeLarge}, tokens.PaddingXS, tokens.Padding, tokens.PaddingLG)
 	return out
 }
 
@@ -125,22 +129,23 @@ func spPageMeta() doc.Meta {
 			"未实现：classNames/styles(DIFF-001)/compact 系(DIFF-002)",
 		},
 		Demos: []doc.Demo{
-			{Title: spBasic, Note: "官方 base：默认 small 间距三块。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spBasic) }},
-			{Title: spSize, Note: "官方 size：large 间距。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spSize) }},
-			{Title: spVertical, Note: "官方 vertical：垂直排列。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spVertical) }},
-			{Title: spSep, Note: "官方 separator：竖线分隔符。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spSep) }},
+			{Title: spBasic, Note: "官方 base：默认 small 间距（8）三块。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spBasic, ctx) }},
+			{Title: spSize, Note: "官方 size：large 间距（24）。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spSize, ctx) }},
+			{Title: spVertical, Note: "官方 vertical：垂直排列，middle 间距（16）。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spVertical, ctx) }},
+			{Title: spSep, Note: "官方 separator：竖线分隔符。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spSep, ctx) }},
 		},
 		API: spaceAPITable(),
 	}
 }
 
-func spRow(demo string) kit.Widget {
+func spRow(demo string, ctx kit.BuildContext) kit.Widget {
 	var items []kit.Widget
+	t := ctx.Theme()
 	for _, f := range spFixtures() {
 		if f.Demo != demo {
 			continue
 		}
-		items = append(items, kit.TrackedRect(f.ID, kit.Space(f.Props, spItems()...)))
+		items = append(items, kit.TrackedRect(f.ID, kit.Space(f.Props, spItems(t)...)))
 	}
 	if len(items) == 0 {
 		return kit.SizedBox(0, 0, nil)

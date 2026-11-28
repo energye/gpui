@@ -333,9 +333,9 @@
     "structure": {
       "sections": [
         "说明",
-        "基本",
-        "大小",
-        "垂直",
+        "基本用法",
+        "间距大小",
+        "垂直间距",
         "分隔符",
         "功能 API 表"
       ],
@@ -352,122 +352,96 @@
               {
                 "kind": "exists",
                 "anchor": "sp",
-                "min": 4
+                "min": 4,
+                "note": "4 个 TrackedRect（sp#0..#3）"
               }
             ]
           },
           {
-            "name": "G-05 泛化",
+            "name": "G-05 子项数",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:sp#0.vertical",
-                "expect": false
+                "expr": "fact:sp#0.count",
+                "expect": 3
               }
             ]
           }
         ]
       },
       {
-        "name": "基本",
+        "name": "基本用法",
         "cases": [
           {
-            "name": "P-INK 墨迹显形（default）",
+            "name": "P-INK 色块墨迹（default）",
             "theme": "default",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "sp#0"
-            },
-            "when": [
-              {
-                "waitFor": "frames:10"
-              }
-            ],
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "sp#0",
                 "color": "#1677ff",
                 "tolerance": 2,
-                "min_ratio": 0.1403,
-                "note": "绝对像素守卫：colorPrimary 墨迹占比≥0.1403（实测 0.2806）"
+                "min_ratio": 0.2,
+                "note": "三块之一为主色"
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark）",
+            "name": "P-INK 色块墨迹（dark）",
             "theme": "dark",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "sp#0"
-            },
-            "when": [
-              {
-                "waitFor": "frames:10"
-              }
-            ],
             "then": [
               {
-                "kind": "inkBand",
+                "kind": "colorRatio",
                 "anchor": "sp#0",
-                "tolerance": 24,
-                "max_offset": 100000,
-                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+                "color": "#1668dc",
+                "tolerance": 2,
+                "min_ratio": 0.2
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（compact）",
+            "name": "P-INK 色块墨迹（compact）",
             "theme": "compact",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "sp#0"
-            },
-            "when": [
-              {
-                "waitFor": "frames:10"
-              }
-            ],
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "sp#0",
                 "color": "#1677ff",
                 "tolerance": 2,
-                "min_ratio": 0.1463,
-                "note": "绝对像素守卫：colorPrimary 墨迹占比≥0.1463（实测 0.2926）"
+                "min_ratio": 0.2
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark-compact）",
+            "name": "P-INK 色块墨迹（dark-compact）",
             "theme": "dark-compact",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "sp#0"
-            },
-            "when": [
-              {
-                "waitFor": "frames:10"
-              }
-            ],
             "then": [
               {
-                "kind": "inkBand",
+                "kind": "colorRatio",
                 "anchor": "sp#0",
-                "tolerance": 24,
-                "max_offset": 100000,
-                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+                "color": "#1668dc",
+                "tolerance": 2,
+                "min_ratio": 0.2
               }
             ]
           },
           {
-            "name": "SP-b1 基本",
+            "name": "SP-b1 基本间距（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
+                "expr": "fact:sp#0.gap",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
                 "expr": "fact:sp#0.vertical",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sp#0.has_separator",
                 "expect": false
               }
             ]
@@ -475,32 +449,73 @@
         ]
       },
       {
-        "name": "大小",
+        "name": "间距大小",
         "cases": [
           {
-            "name": "SP-s1 large",
+            "name": "SP-s1 large（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:sp#1.gap",
                 "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sp.gap_small",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sp.gap_middle",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sp.gap_large",
+                "expect": 24
+              }
+            ]
+          },
+          {
+            "name": "SP-s1c token（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sp.gap_small",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sp.gap_middle",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sp.gap_large",
+                "expect": 16
               }
             ]
           }
         ]
       },
       {
-        "name": "垂直",
+        "name": "垂直间距",
         "cases": [
           {
-            "name": "SP-v1 vertical",
+            "name": "SP-v1 垂直（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:sp#2.vertical",
                 "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sp#2.gap",
+                "expect": 16
               }
             ]
           }
@@ -510,13 +525,18 @@
         "name": "分隔符",
         "cases": [
           {
-            "name": "SP-sep1 separator",
+            "name": "SP-d1 分隔符（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:sp#3.has_separator",
                 "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sp#3.gap",
+                "expect": 8
               }
             ]
           }

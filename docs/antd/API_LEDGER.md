@@ -1587,3 +1587,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | 示例 | `examples/kit/flex` | 4 官方卡（基本布局/对齐方式/设置间隙/自动换行）；facts 覆盖 gap token 三档、对齐/换行、wrap 每行块数；色块改吃 `ctx.Theme()`；`official_dom_*.json` + `officialcheck_*.json` 四主题各 4 行 | 四主题读数 0 红 0 unmatched（gap 8/16/24，compact 4/8/16 与官方一致） |
+
+## 2026-11-29 修订（Space 收口：preset gap 官方读数）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 示例 | `examples/kit/space` | 4 官方卡（基本用法/间距大小/垂直间距/分隔符）；facts 覆盖三档 gap token、垂直/分隔符/子项数；色块改吃 `ctx.Theme()`；`official_dom_*.json` + `officialcheck_*.json` 四主题各 2 行 | 四主题读数 0 红 0 unmatched（gap 8/4 与官方一致） |

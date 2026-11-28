@@ -3170,3 +3170,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 4 行 0 红 0 unmatched；officialrect red=0（unmatched=20 报告面）；api-audit red=0；coverage PASS（6 分区 12 用例 apiRows=8）；`go test ./examples/kit/flex` 绿；本轮仅动示例与 spec。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（自定义元素/flex 简写）。
 - **提交**：本提交（`[组件] Flex 收口：gap token 官方读数 + 官方卡片 + 示例主题修正（🟨→🟩）`）。
+
+### 组件轮：Space 收口（🟨→🟩，第四十三个）（F5 布局件，2026-11-29）
+
+- **实现**：
+  - **preset gap 官方口径核对**：small = paddingXS（8/4）、middle = padding（16/8）、large = paddingLG（24/16），官方 DOM `.ant-space { gap }` 四主题读数一致；垂直排列与分隔符路径同轮验证。
+  - **示例窗改官方卡片**：基本用法（默认 small）/ 间距大小（large 24）/ 垂直间距（middle 16，vertical）/ 分隔符（`|` 文本分隔）；facts 增 count 与三档 gap token。
+  - **示例主题来源修正**：色块由 `DefaultTokens()` 改为 `ctx.Theme()`，暗色车道墨迹恢复可判。
+- **spec**：6 分区 12 用例、4 夹具（sp#0..#3）、minElements 4；差异 DIFF-001..002 不变。
+- **性能**：mount 0.073ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：gap/方向/换行全走引擎 Flex（Space 不复制分布算法）；gap 映射单点 `ResolveSpaceGap`；分隔符以 childWidgets 插入，不另建渲染路径。
+- **根因与修复层**：缺口=示例固定主题（组件 gap token 早已对齐）；修在示例层主题来源。
+- **方案取舍**：classNames/styles（DIFF-001）、compact 系/direction 别名（DIFF-002）维持声明差异；官方 demo 的分段/滑块控件以固定取值卡等价。
+- **完美形态四象限**：逻辑 单测（示例 drift guard）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 2 行 0 红 0 unmatched U；交互 12 例（三档 gap/垂直/分隔符）U；动画：无。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 2 行 0 红 0 unmatched；officialrect red=0（unmatched=23 报告面）；api-audit red=0；coverage PASS（6 分区 12 用例 apiRows=12）；`go test ./examples/kit/space` 绿；本轮仅动示例与 spec。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（classNames/styles/compact 系）。
+- **提交**：本提交（`[组件] Space 收口：preset gap 官方读数 + 官方卡片 + 示例主题修正（🟨→🟩）`）。
