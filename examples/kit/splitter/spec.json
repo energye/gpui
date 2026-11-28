@@ -411,14 +411,12 @@
     "structure": {
       "sections": [
         "说明",
-        "基本",
-        "垂直",
-        "阈值",
-        "三面板",
+        "基本用法",
+        "垂直方向",
         "功能 API 表"
       ],
       "apiRows": 20,
-      "minElements": 4
+      "minElements": 2
     },
     "sections": [
       {
@@ -430,141 +428,191 @@
               {
                 "kind": "exists",
                 "anchor": "sl",
-                "min": 4
+                "min": 2,
+                "note": "2 个 TrackedRect（sl#0..#1）"
               }
             ]
           },
           {
-            "name": "G-05 泛化",
+            "name": "G-05 初始占比",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.first_size",
+                "expect": 40
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基本用法",
+        "cases": [
+          {
+            "name": "P-INK 面板底色（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "sl#0",
+                "color": "#e6f4ff",
+                "tolerance": 2,
+                "min_ratio": 0.3,
+                "note": "首面板 40% 主色浅底"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 面板底色（dark）",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "sl#0",
+                "color": "#15325b",
+                "tolerance": 2,
+                "min_ratio": 0.3
+              }
+            ]
+          },
+          {
+            "name": "P-INK 面板底色（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "sl#0",
+                "color": "#e6f4ff",
+                "tolerance": 2,
+                "min_ratio": 0.3
+              }
+            ]
+          },
+          {
+            "name": "P-INK 面板底色（dark-compact）",
+            "theme": "dark-compact",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "sl#0",
+                "color": "#15325b",
+                "tolerance": 2,
+                "min_ratio": 0.3
+              }
+            ]
+          },
+          {
+            "name": "SL-b1 分割线几何（default）",
+            "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:sl#0.panels",
                 "expect": 2
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "基本",
-        "cases": [
-          {
-            "name": "P-INK 墨迹显形（default）",
-            "theme": "default",
-            "mode": "real-window",
-            "then": [
+              },
               {
-                "kind": "colorRatio",
-                "anchor": "sl#0",
-                "color": "#f0f0f0",
-                "tolerance": 2,
-                "min_ratio": 0.0056,
-                "note": "绝对像素守卫：colorSplit 墨迹占比≥0.0056（实测 0.0112）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark）",
-            "theme": "dark",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "sl#0",
-                "color": "#303030",
-                "tolerance": 2,
-                "min_ratio": 0.0056,
-                "note": "绝对像素守卫：colorSplit 墨迹占比≥0.0056（实测 0.0112）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（compact）",
-            "theme": "compact",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "sl#0",
-                "color": "#f0f0f0",
-                "tolerance": 2,
-                "min_ratio": 0.0081,
-                "note": "绝对像素守卫：colorSplit 墨迹占比≥0.0081（实测 0.0162）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark-compact）",
-            "theme": "dark-compact",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "sl#0",
-                "color": "#303030",
-                "tolerance": 2,
-                "min_ratio": 0.0081,
-                "note": "绝对像素守卫：colorSplit 墨迹占比≥0.0081（实测 0.0162）"
-              }
-            ]
-          },
-          {
-            "name": "SL-b1 50/50",
-            "theme": "default",
-            "then": [
+                "kind": "fact",
+                "expr": "fact:sl#0.vertical",
+                "expect": false
+              },
               {
                 "kind": "fact",
                 "expr": "fact:sl#0.first_size",
-                "expect": 50
+                "expect": 40
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.bar",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.trigger",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.draggable",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.line_color",
+                "expect": "token:controlItemBgHover"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#0.handle_color",
+                "expect": "token:colorFill"
+              }
+            ]
+          },
+          {
+            "name": "SL-c1 拖拽调整占比",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "sl#0"
+              },
+              {
+                "drag": {
+                  "from": {
+                    "anchor": "sl#0",
+                    "frac": [
+                      0.4,
+                      0.5
+                    ]
+                  },
+                  "to": {
+                    "anchor": "sl#0",
+                    "frac": [
+                      0.6,
+                      0.5
+                    ]
+                  }
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl.resize_end_count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl.first_size_after",
+                "expect": 60
               }
             ]
           }
         ]
       },
       {
-        "name": "垂直",
+        "name": "垂直方向",
         "cases": [
           {
-            "name": "SL-v1 vertical",
+            "name": "SL-v1 垂直（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:sl#1.vertical",
                 "expect": true
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "阈值",
-        "cases": [
-          {
-            "name": "SL-m1 首面板30",
-            "theme": "default",
-            "then": [
+              },
               {
                 "kind": "fact",
-                "expr": "fact:sl#2.first_size",
-                "expect": 30
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "三面板",
-        "cases": [
-          {
-            "name": "SL-t1 3面板",
-            "theme": "default",
-            "then": [
+                "expr": "fact:sl#1.first_size",
+                "expect": 50
+              },
               {
                 "kind": "fact",
-                "expr": "fact:sl#3.panels",
-                "expect": 3
+                "expr": "fact:sl#1.panels",
+                "expect": 2
               }
             ]
           }

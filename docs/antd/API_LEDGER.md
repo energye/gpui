@@ -1593,3 +1593,12 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | 示例 | `examples/kit/space` | 4 官方卡（基本用法/间距大小/垂直间距/分隔符）；facts 覆盖三档 gap token、垂直/分隔符/子项数；色块改吃 `ctx.Theme()`；`official_dom_*.json` + `officialcheck_*.json` 四主题各 2 行 | 四主题读数 0 红 0 unmatched（gap 8/4 与官方一致） |
+
+## 2026-11-29 修订（Splitter 收口：拖拽条几何 + 面板内容）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/splitter_theme.go` | `SplitterResolved` 字段改为 LineColor/LineHover/HandleColor/PreviewColor（controlItemBgHover·controlItemBgActive·colorFill·colorPrimary）；BarSize 2 / TriggerSize 6 / DraggableSize 20 | 官方 style 读数 |
+| kit | `ui/kit/splitter_render.go` | 面板透明 + AbsoluteBox 承载内容子盒；拖拽就地重排（不重建树）；分隔线 + 20px 手柄实绘；起始条锁定（2×容差）；lazy/destroyOnHidden 真消费；`BuildSplitter(ctx,p,children...)` | 官方拖拽条几何 |
+| kit | `ui/kit/splitter_state.go` | `Splitter(props, children...)` 面板内容按序对应；multi-child body widget | 内容承载 |
+| 示例 | `examples/kit/splitter` | 2 官方卡（基本用法 40/60 min20 max70 / 垂直方向 50/50）；facts 覆盖几何/占比/颜色 + 拖拽回调；`official_dom_*.json` + `officialcheck_*.json` 四主题各 4 行 | 四主题读数 0 红 0 unmatched |

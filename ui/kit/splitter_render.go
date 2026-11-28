@@ -22,26 +22,43 @@ import (
 
 // SplitterInstance owns one mounted Splitter render tree.
 type SplitterInstance struct {
-	props  SplitterProps
-	ctx    ScopeCtx
-	r      SplitterResolved
-	sizes  []float64 // 面板百分比
-	region *behavior.InteractiveRegion
-	face   *rendering.RenderBox
-	outer  rendering.RenderObject
+	props     SplitterProps
+	ctx       ScopeCtx
+	r         SplitterResolved
+	sizes     []float64 // 面板百分比
+	region    *behavior.InteractiveRegion
+	face      *rendering.RenderBox
+	outer     rendering.RenderObject
+	children  []rendering.RenderObject
+	canvas    *rendering.AbsoluteBox
+	contentBs []*rendering.RenderBox
+	dragging  int
+	lazyReady bool
 	// 拖拽条命中区。
 	barRects []rendering.Rect
-	dragging int // 当前拖拽的条索引（-1 无）
 	w, h     float64
 }
 
 // BuildSplitter constructs one Splitter render subtree.
-func BuildSplitter(ctx ScopeCtx, p SplitterProps) *SplitterInstance {
+func BuildSplitter(ctx ScopeCtx, p SplitterProps, children ...rendering.RenderObject) *SplitterInstance {
 	c := ctx.Normalize()
-	in := &SplitterInstance{props: p, ctx: c, r: ResolveSplitter(c.Theme), dragging: -1}
+	in := &SplitterInstance{props: p, ctx: c, r: ResolveSplitter(c.Theme), dragging: -1, children: children}
 	in.sizes = SplitterInitialSizes(p.Panels)
 	in.refresh()
 	return in
+}
+
+// Update swaps props/children; panel count change resets sizes.
+func (in *SplitterInstance) Update(ctx ScopeCtx, p SplitterProps, children []rendering.RenderObject) {
+	in.ctx = ctx.Normalize()
+	in.props = p
+	in.children = children
+	if len(p.Panels) != len(in.sizes) {
+		in.sizes = SplitterInitialSizes(p.Panels)
+	}
+	in.canvas = nil
+	in.contentBs = nil
+	in.refresh()
 }
 
 // Sizes reports the live panel sizes (facts).
@@ -64,20 +81,20 @@ func (in *SplitterInstance) height() float64 {
 	return 200
 }
 
-// refresh rebuilds the paint face + bar rects.
+// refresh rebuilds geometry; the render structure is built once and content
+// boxes are resized/offset in place so an active drag never swaps the region.
 func (in *SplitterInstance) refresh() {
 	in.r = ResolveSplitter(in.ctx.Theme)
 	in.w, in.h = in.width(), in.height()
-	in.barRects = in.barRects[:0]
 	vertical := SplitterIsVertical(in.props)
 	total := in.w
 	if vertical {
 		total = in.h
 	}
+	in.barRects = in.barRects[:0]
 	pos := 0.0
 	for i := 0; i < len(in.sizes)-1; i++ {
 		pos += total * in.sizes[i] / 100
-		// 拖拽条（可拖拽区 splitBarDraggableSize 居中）。
 		half := in.r.DraggableSize / 2
 		if vertical {
 			in.barRects = append(in.barRects, rendering.Rect{Min: rendering.Point{X: 0, Y: pos - half}, Max: rendering.Point{X: in.w, Y: pos + half}})
@@ -85,28 +102,80 @@ func (in *SplitterInstance) refresh() {
 			in.barRects = append(in.barRects, rendering.Rect{Min: rendering.Point{X: pos - half, Y: 0}, Max: rendering.Point{X: pos + half, Y: in.h}})
 		}
 	}
-	in.face = prim.NewCustomPaint(in.w, in.h, in.paint, true, nil)
-	in.face.SetDebugName("splitter-" + in.props.TrackID)
-	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID}, in.face)
-	reg.OnDragMove = in.onDragMove
-	reg.OnDragEnd = in.onDragEnd
-	in.region = reg
-	in.outer = reg
+
+	if in.canvas == nil || len(in.contentBs) != len(in.children) {
+		in.face = prim.NewCustomPaint(in.w, in.h, in.paint, true, nil)
+		in.face.SetDebugName("splitter-" + in.props.TrackID)
+		in.canvas = rendering.NewAbsoluteBox(in.w, in.h)
+		in.contentBs = make([]*rendering.RenderBox, len(in.children))
+		for i, ch := range in.children {
+			if ch == nil {
+				continue
+			}
+			box := prim.NewSizedBox(0, 0, ch)
+			in.contentBs[i] = box
+			in.canvas.Place(box, 0, 0)
+		}
+		in.canvas.Place(in.face, 0, 0)
+		reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID}, in.canvas)
+		reg.OnDragMove = in.onDragMove
+		reg.OnDragEnd = in.onDragEnd
+		in.region = reg
+		in.outer = reg
+	}
+	in.layoutContent()
+}
+
+// layoutContent sizes/positions panel content boxes from the current sizes.
+func (in *SplitterInstance) layoutContent() {
+	vertical := SplitterIsVertical(in.props)
+	total := in.w
+	if vertical {
+		total = in.h
+	}
+	p := 0.0
+	for i, sz := range in.sizes {
+		extent := total * sz / 100
+		// lazy：延迟渲染——首次交互（拖拽）前不布局面板内容。
+		if in.props.Lazy && !in.lazyReady {
+			p += extent
+			continue
+		}
+		// destroyOnHidden：面板收起（占比 0）时不渲染内容。
+		if in.props.DestroyOnHidden && extent <= 0 {
+			if i < len(in.contentBs) && in.contentBs[i] != nil {
+				in.contentBs[i].Layout(rendering.Constraints{MinWidth: 0, MaxWidth: 0, MinHeight: 0, MaxHeight: 0})
+				in.contentBs[i].SetOffset(rendering.Point{X: -100000, Y: -100000})
+			}
+			p += extent
+			continue
+		}
+		if i < len(in.contentBs) && in.contentBs[i] != nil {
+			pw, ph := extent, in.h
+			if vertical {
+				pw, ph = in.w, extent
+			}
+			in.contentBs[i].FixedWidth = pw
+			in.contentBs[i].FixedHeight = ph
+			in.contentBs[i].Layout(rendering.Constraints{MinWidth: pw, MaxWidth: pw, MinHeight: ph, MaxHeight: ph})
+			if vertical {
+				in.contentBs[i].SetOffset(rendering.Point{X: 0, Y: p})
+			} else {
+				in.contentBs[i].SetOffset(rendering.Point{X: p, Y: 0})
+			}
+		}
+		p += extent
+	}
+	in.face.MarkNeedsPaint()
 }
 
 // onDragMove adjusts adjacent panels when dragging a bar.
 func (in *SplitterInstance) onDragMove(x, y float64) {
-	// 定位命中的拖拽条。
-	bar := -1
-	for i, rc := range in.barRects {
-		if rectContains(rc, x, y) {
-			bar = i
-			break
-		}
-	}
+	// 拖拽中锁定起始条（指针移出条带仍保持同一条）；按起点激活时用
+	// 拖拽柄宽度容差（首次 move 已离开按下点，按 DraggableSize 取最近）。
+	bar := in.dragging
 	if bar < 0 {
-		// 拖拽中：按坐标反查最近的条（拖动时指针可能偏离条带）。
-		bar = in.nearestBar(x, y)
+		bar = in.nearestBarTol(x, y, in.r.DraggableSize*2)
 	}
 	if bar < 0 {
 		return
@@ -115,6 +184,7 @@ func (in *SplitterInstance) onDragMove(x, y float64) {
 	if !SplitterPanelResizable(in.props.Panels[bar]) || !SplitterPanelResizable(in.props.Panels[bar+1]) {
 		return
 	}
+	in.lazyReady = true
 	if in.dragging < 0 {
 		in.dragging = bar
 		if in.props.OnResizeStart != nil {
@@ -158,17 +228,17 @@ func (in *SplitterInstance) onDragMove(x, y float64) {
 	if in.props.OnResize != nil {
 		in.props.OnResize(append([]float64(nil), in.sizes...))
 	}
-	in.refresh()
+	in.layoutContent()
 }
 
-// nearestBar finds the bar closest to (x,y) along the split axis.
-func (in *SplitterInstance) nearestBar(x, y float64) int {
+// nearestBarTol finds the bar closest to (x,y) within tol along the split axis.
+func (in *SplitterInstance) nearestBarTol(x, y, tol float64) int {
 	vertical := SplitterIsVertical(in.props)
 	pos := x
 	if vertical {
 		pos = y
 	}
-	best, bestDist := -1, in.r.DraggableSize
+	best, bestDist := -1, tol
 	for i, rc := range in.barRects {
 		center := (rc.Min.X + rc.Max.X) / 2
 		if vertical {
@@ -194,7 +264,7 @@ func (in *SplitterInstance) onDragEnd() {
 	}
 }
 
-// paint draws panels + bars.
+// paint draws the split bars (official: 2px line + 20px handle, panels透明).
 func (in *SplitterInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
@@ -206,37 +276,23 @@ func (in *SplitterInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 		total = size.Height
 	}
 	pos := 0.0
-	for i, s := range in.sizes {
-		extent := total * s / 100
-		// destroyOnHidden：面板 size=0（收起）时销毁内容（此处无内容子节点，仅语义占位）。
-		hidden := in.props.DestroyOnHidden && extent <= 0
-		// lazy：延迟渲染（首帧标记，静态窗直接渲染）。
-		_ = in.props.Lazy
-		if !hidden {
-			if vertical {
-				rendering.FillRect(pc, 0, pos, size.Width, extent, r.PanelBg.R, r.PanelBg.G, r.PanelBg.B, r.PanelBg.A)
-			} else {
-				rendering.FillRect(pc, pos, 0, extent, size.Height, r.PanelBg.R, r.PanelBg.G, r.PanelBg.B, r.PanelBg.A)
-			}
-			if vertical {
-				rendering.StrokeRectBorder(pc, 0, pos, size.Width, extent, 0, 1, r.BarColor.R, r.BarColor.G, r.BarColor.B, r.BarColor.A)
-			} else {
-				rendering.StrokeRectBorder(pc, pos, 0, extent, size.Height, 0, 1, r.BarColor.R, r.BarColor.G, r.BarColor.B, r.BarColor.A)
-			}
+	for i := 0; i < len(in.sizes)-1; i++ {
+		pos += total * in.sizes[i] / 100
+		line := r.LineColor
+		if in.dragging == i {
+			line = r.LineHover
 		}
-		pos += extent
-		// 拖拽条（除最后一个面板）。
-		if i < len(in.sizes)-1 {
-			barCol := r.BarColor
-			if in.dragging == i {
-				barCol = r.BarHoverColor
-			}
-			half := r.BarSize / 2
-			if vertical {
-				rendering.FillRect(pc, 0, pos-half, size.Width, r.BarSize, barCol.R, barCol.G, barCol.B, barCol.A)
-			} else {
-				rendering.FillRect(pc, pos-half, 0, r.BarSize, size.Height, barCol.R, barCol.G, barCol.B, barCol.A)
-			}
+		halfBar := r.BarSize / 2
+		halfHandle := r.DraggableSize / 2
+		if vertical {
+			// ::before 竖线整宽，::after 手柄 20px 宽横条。
+			rendering.FillRect(pc, 0, pos-halfBar, size.Width, r.BarSize, line.R, line.G, line.B, line.A)
+			cx := size.Width / 2
+			rendering.FillRect(pc, cx-halfHandle, pos-halfBar, r.DraggableSize, r.BarSize, r.HandleColor.R, r.HandleColor.G, r.HandleColor.B, r.HandleColor.A)
+		} else {
+			rendering.FillRect(pc, pos-halfBar, 0, r.BarSize, size.Height, line.R, line.G, line.B, line.A)
+			cy := size.Height / 2
+			rendering.FillRect(pc, pos-halfBar, cy-halfHandle, r.BarSize, r.DraggableSize, r.HandleColor.R, r.HandleColor.G, r.HandleColor.B, r.HandleColor.A)
 		}
 	}
 }

@@ -3186,3 +3186,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 2 行 0 红 0 unmatched；officialrect red=0（unmatched=23 报告面）；api-audit red=0；coverage PASS（6 分区 12 用例 apiRows=12）；`go test ./examples/kit/space` 绿；本轮仅动示例与 spec。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（classNames/styles/compact 系）。
 - **提交**：本提交（`[组件] Space 收口：preset gap 官方读数 + 官方卡片 + 示例主题修正（🟨→🟩）`）。
+
+### 组件轮：Splitter 收口（🟨→🟩，第四十四个）（F5 布局，2026-11-29）
+
+- **实现**：
+  - **面板内容承载**：`Splitter(props, children...)` 面板内容按 Panels 顺序对应；内容放 AbsoluteBox 的子盒（tight 尺寸 = 面板宽高），拖拽时就地 `Layout+SetOffset` 重排（不重建渲染树，避免拖拽中 region 被替换）。
+  - **官方拖拽条几何**：分隔线 `splitBarSize`=2（controlItemBgHover，拖动中 controlItemBgActive）、拖拽柄区 `splitTriggerSize`=6、手柄 `splitBarDraggableSize`=20（colorFill 居中线）、拖动预览色 colorPrimary；面板改透明（官方无底色）。
+  - **拖拽语义修正**：起始条在首次 move 时以 2×draggable 容差锁定（首次 move 已离按下点，原实现每次按当前位置找条导致永不合格）；锁定后不再重新定位。
+  - **lazy / destroyOnHidden 真消费**：lazy 在首次交互前不布局内容；destroyOnHidden 在占比 0 时不布局内容（api-audit 由 shell 转 implemented）。
+- **spec**：4 分区 10 用例、2 夹具（sl#0 基本用法 40%/60% + min20 max70 / sl#1 垂直 50/50）、minElements 2；差异 DIFF-001..004（collapsible/lazy 交互面/classNames+draggerIcon/拖动预览线）。
+- **性能**：mount 0.101ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：几何单点 `ResolveSplitter`；内容容器复用 prim SizedBox/AbsoluteBox；拖拽命中沿用 `InteractiveRegion`（不新建手势通路）；无第二套百分比布局。
+- **根因与修复层**：缺口=面板无内容、分隔线/手柄颜色与尺寸近似、拖拽按当前点找条导致大位移失效、拖拽中重建树打断手势（组件层 `splitter_render.go`/`splitter_state.go` 修复）；lazy/destroyOnHidden 空壳（组件层补消费）。
+- **方案取舍**：collapsible 折叠（DIFF-001）、lazy 的交互细节（DIFF-002）、classNames/draggerIcon（DIFF-003）、拖动预览线（DIFF-004）维持声明差异；面板底色按官方透明，示例内容自着色。
+- **完美形态四象限**：逻辑 单测（示例 drift guard）+ facts（尺寸/占比/颜色）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 4 行 0 红 0 unmatched U；交互 10 例（拖拽 40→60 占比、OnResizeEnd、min/max 钳制）U；动画：无。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 4 行 0 红 0 unmatched；officialrect red=0（unmatched=8 报告面）；api-audit 12 implemented/8 diff/red=0；coverage PASS（4 分区 10 用例 apiRows=20）；`go test ./ui/kit ./examples/kit/splitter` 绿；本轮仅动组件专属文件与示例。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（collapsible/lazy 交互面/classNames+draggerIcon/预览线）。
+- **提交**：本提交（`[组件] Splitter 收口：官方拖拽条几何 + 面板内容 + 拖拽占比（🟨→🟩）`）。

@@ -1,6 +1,6 @@
 //----------------------------------------
 //
-// Copyright © yanghy. All Rights Reserved.
+// Copyright yanghy. All Rights Reserved.
 //
 // Licensed under Apache License Version 2.0, January 2004
 //
@@ -12,35 +12,60 @@ package kit
 
 // splitter_state.go — Splitter 声明式 Widget（Flutter W1-W7）。
 
-// Splitter builds one antd Splitter（声明式入口）.
-func Splitter(props SplitterProps) Widget { return splitterWidget{props: props} }
+import "github.com/energye/gpui/ui/rendering"
 
-type splitterWidget struct{ props SplitterProps }
+// Splitter builds one antd Splitter（面板内容按 Panels 顺序对应 children）.
+func Splitter(props SplitterProps, children ...Widget) Widget {
+	return splitterWidget{props: props, children: children}
+}
 
-func (w splitterWidget) CreateState() State { return &splitterState{props: w.props} }
+type splitterWidget struct {
+	props    SplitterProps
+	children []Widget
+}
+
+func (w splitterWidget) CreateState() State {
+	return &splitterState{props: w.props, children: w.children}
+}
 
 type splitterState struct {
 	StateBase
-	props SplitterProps
-	inst  *SplitterInstance
+	props    SplitterProps
+	children []Widget
+	inst     *SplitterInstance
 }
 
 func (s *splitterState) DidUpdateWidget(old, next Widget) {
 	if w, ok := next.(splitterWidget); ok {
 		s.props = w.props
+		s.children = w.children
 	}
 }
 
 func (s *splitterState) Build(ctx BuildContext) Widget {
-	if s.inst == nil {
-		s.inst = BuildSplitter(ctx.ScopeCtx(), s.props)
-	} else {
-		s.inst.updateProps(s.props)
-	}
 	if len(s.props.Panels) == 0 {
 		return SizedBox(0, 0, nil)
 	}
-	return renderObjectWidget{ro: s.inst.Outer()}
+	return splitterBodyWidget{st: s, props: s.props, children: s.children}
 }
 
 func (s *splitterState) Dispose() { s.inst = nil }
+
+// splitterBodyWidget hosts panel content through SplitterInstance; drag
+// updates request a rebuild so panel content re-lays with new extents.
+type splitterBodyWidget struct {
+	st       *splitterState
+	props    SplitterProps
+	children []Widget
+}
+
+func (w splitterBodyWidget) childWidgets() []Widget { return w.children }
+
+func (w splitterBodyWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
+	if w.st.inst == nil {
+		w.st.inst = BuildSplitter(ctx.ScopeCtx(), w.props, children...)
+	} else {
+		w.st.inst.Update(ctx.ScopeCtx(), w.props, children)
+	}
+	return w.st.inst.Outer()
+}

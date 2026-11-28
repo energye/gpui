@@ -36,10 +36,14 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	slBasic    = "基本"
-	slVertical = "垂直"
-	slMinMax   = "阈值"
-	slThree    = "三面板"
+	slBasic    = "基本用法"
+	slVertical = "垂直方向"
+)
+
+var (
+	slResizeCount    int
+	slResizeEndCount int
+	slLastSizes      []float64
 )
 
 type slFixture struct {
@@ -53,39 +57,50 @@ func slFixtures() []slFixture {
 
 	f0 := def
 	f0.TrackID = "sl#0"
-	f0.Panels = []kit.SplitterPanel{{DefaultSizePct: 50}, {DefaultSizePct: 50}}
+	f0.Width = 1152
+	f0.Height = 200
+	f0.Panels = []kit.SplitterPanel{{DefaultSizePct: 40, MinPct: 20, MaxPct: 70}, {}}
+	f0.OnResize = func(sizes []float64) { slResizeCount++; slLastSizes = append([]float64(nil), sizes...) }
+	f0.OnResizeEnd = func(sizes []float64) { slResizeEndCount++; slLastSizes = append([]float64(nil), sizes...) }
 
 	f1 := def
 	f1.TrackID = "sl#1"
 	f1.Orientation = "vertical"
-	f1.Panels = []kit.SplitterPanel{{DefaultSizePct: 50}, {DefaultSizePct: 50}}
-
-	f2 := def
-	f2.TrackID = "sl#2"
-	f2.Panels = []kit.SplitterPanel{{DefaultSizePct: 30, MinPct: 20, MaxPct: 70}, {DefaultSizePct: 70}}
-
-	f3 := def
-	f3.TrackID = "sl#3"
-	f3.Panels = []kit.SplitterPanel{{DefaultSizePct: 33}, {DefaultSizePct: 34}, {DefaultSizePct: 33}}
+	f1.Width = 720
+	f1.Height = 200
+	f1.Panels = []kit.SplitterPanel{{}, {}}
+	f1.OnResize = func(sizes []float64) { slResizeCount++; slLastSizes = append([]float64(nil), sizes...) }
+	f1.OnResizeEnd = func(sizes []float64) { slResizeEndCount++; slLastSizes = append([]float64(nil), sizes...) }
 
 	return []slFixture{
 		{ID: "sl#0", Demo: slBasic, Props: f0},
 		{ID: "sl#1", Demo: slVertical, Props: f1},
-		{ID: "sl#2", Demo: slMinMax, Props: f2},
-		{ID: "sl#3", Demo: slThree, Props: f3},
 	}
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	r := kit.ResolveSplitter(tokens)
 	for i, f := range slFixtures() {
 		id := fmt.Sprintf("sl#%d.", i)
 		inst := kit.BuildSplitter(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
-		out[id+"panels"] = len(f.Props.Panels)
-		out[id+"vertical"] = kit.SplitterIsVertical(f.Props)
 		sizes := inst.Sizes()
+		out[id+"panels"] = float64(len(f.Props.Panels))
+		out[id+"vertical"] = kit.SplitterIsVertical(f.Props)
 		out[id+"first_size"] = sizes[0]
+		out[id+"bar"] = r.BarSize
+		out[id+"trigger"] = r.TriggerSize
+		out[id+"draggable"] = r.DraggableSize
+		out[id+"line_color"] = r.LineColor
+		out[id+"handle_color"] = r.HandleColor
 	}
+	out["sl.resize_count"] = float64(slResizeCount)
+	out["sl.resize_end_count"] = float64(slResizeEndCount)
+	first := 0.0
+	if len(slLastSizes) > 0 {
+		first = slLastSizes[0]
+	}
+	out["sl.first_size_after"] = first
 	return out
 }
 
@@ -115,27 +130,36 @@ func slPageMeta() doc.Meta {
 		ID: "splitter", Title: "Splitter 分隔面板",
 		What: []string{
 			"分隔面板（对齐 antd Splitter 6.5.1：可拖拽调整面板大小 + 水平/垂直 + min/max 阈值）",
-			"几何官方 prepareComponentToken verbatim（splitBarSize=2、splitTriggerSize=6、splitBarDraggableSize=20、resizeSpinnerSize=20）",
-			"实例模式：面板按百分比排 + 拖拽条 OnDragMove 调整相邻面板（min/max 钳制）；OnResize/Start/End 回调",
-			"未实现：collapsible 折叠(DIFF-001)/lazy 延迟渲染(DIFF-002)/draggerIcon(DIFF-003)",
+			"官方几何：splitBarSize=2（分隔线）、splitTriggerSize=6（拖拽柄）、splitBarDraggableSize=20（手柄长度）；线色 controlItemBgHover（hover/active 用 controlItemBgActive）、手柄 colorFill、拖动预览 colorPrimary",
+			"面板内容按 Panels 顺序承载 children；拖拽条命中区内拖动调整相邻面板（min/max 钳制），OnResize/Start/End 回调",
+			"未实现：collapsible 折叠(DIFF-001)/lazy 延迟渲染(DIFF-002)/draggerIcon(DIFF-003)/拖动预览线(DIFF-004)",
 		},
 		Demos: []doc.Demo{
-			{Title: slBasic, Note: "官方 basic：水平两面板 50/50。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slBasic) }},
-			{Title: slVertical, Note: "官方 vertical：垂直两面板。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slVertical) }},
-			{Title: slMinMax, Note: "官方 size：min/max 阈值。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slMinMax) }},
-			{Title: slThree, Note: "官方 multiple：三面板。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slThree) }},
+			{Title: slBasic, Note: "官方 size：两面板 40% / 60%，min 20 max 70。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slBasic, ctx) }},
+			{Title: slVertical, Note: "官方 vertical：垂直两面板 50/50。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slVertical, ctx) }},
 		},
 		API: splitterAPITable(),
 	}
 }
 
-func slRow(demo string) kit.Widget {
+func slPanelBox(label string, t theme.Tokens) kit.Widget {
+	return kit.DecoratedBox(kit.PrimDecorSpec{Bg: t.ColorPrimaryBg},
+		kit.Center(kit.Text(label, kit.TextColor(t.ColorText))))
+}
+
+func slRow(demo string, ctx kit.BuildContext) kit.Widget {
 	var items []kit.Widget
+	t := ctx.Theme()
+	labels := []string{"First", "Second"}
 	for _, f := range slFixtures() {
 		if f.Demo != demo {
 			continue
 		}
-		items = append(items, kit.TrackedRect(f.ID, kit.Splitter(f.Props)))
+		kids := make([]kit.Widget, len(f.Props.Panels))
+		for i := range f.Props.Panels {
+			kids[i] = slPanelBox(labels[i%len(labels)], t)
+		}
+		items = append(items, kit.TrackedRect(f.ID, kit.Splitter(f.Props, kids...)))
 	}
 	if len(items) == 0 {
 		return kit.SizedBox(0, 0, nil)
@@ -177,7 +201,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit splitter — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit splitter — 2 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, slPage{})
 	if err != nil {
@@ -230,7 +254,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F5-splitter", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F5-splitter", "ok": true, "demos": 2, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

@@ -1,0 +1,32 @@
+{
+ "checks": [
+  {
+   "name": "高度",
+   "card": "基本用法",
+   "cls_contains": "ant-splitter-horizontal",
+   "prop": "height",
+   "expect": 200.0
+  },
+  {
+   "name": "拖拽柄宽",
+   "card": "基本用法",
+   "cls_contains": "ant-splitter-bar-dragger",
+   "prop": "width",
+   "expect": 6.0
+  },
+  {
+   "name": "拖拽柄高",
+   "card": "基本用法",
+   "cls_contains": "ant-splitter-bar-dragger",
+   "prop": "height",
+   "expect": 200.0
+  },
+  {
+   "name": "面板底色",
+   "card": "基本用法",
+   "cls_contains": "ant-splitter-panel",
+   "prop": "backgroundColor",
+   "expect_text": "rgba(0, 0, 0, 0)"
+  }
+ ]
+}

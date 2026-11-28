@@ -19,13 +19,13 @@ import (
 
 // SplitterResolved carries splitter geometry + colors.
 type SplitterResolved struct {
-	BarSize         float64 // 2
-	TriggerSize     float64 // 6
-	DraggableSize   float64 // 20
-	BarColor        theme.Color
-	BarHoverColor   theme.Color
-	PanelBg         theme.Color
-	TriggerColor    theme.Color
+	BarSize       float64 // 2（splitBarSize）
+	TriggerSize   float64 // 6（splitTriggerSize）
+	DraggableSize float64 // 20（splitBarDraggableSize / 手柄长度）
+	LineColor     theme.Color // ::before 常态 controlItemBgHover
+	LineHover     theme.Color // hover/active controlItemBgActive
+	HandleColor   theme.Color // ::after 手柄 colorFill
+	PreviewColor  theme.Color // 拖拽预览 colorPrimary
 }
 
 // ResolveSplitter resolves splitter geometry/colors from the theme seed.
@@ -34,9 +34,9 @@ func ResolveSplitter(seed theme.Tokens) SplitterResolved {
 		BarSize:       2,
 		TriggerSize:   6,
 		DraggableSize: 20,
-		BarColor:      seed.ColorSplit,
-		BarHoverColor: seed.ColorPrimary,
-		PanelBg:       seed.ColorBgContainer,
-		TriggerColor:  seed.ColorFill,
+		LineColor:     seed.ControlItemBgHover,
+		LineHover:     seed.ControlItemBgActive,
+		HandleColor:   seed.ColorFill,
+		PreviewColor:  seed.ColorPrimary,
 	}
 }
