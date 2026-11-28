@@ -3071,3 +3071,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 12 行 0 红 0 unmatched；officialrect red=0（unmatched=13 报告面）；api-audit 11 implemented/29 diff/red=0；coverage PASS（4 分区 14 用例 apiRows=40）；`go test ./ui/kit ./examples/kit/drawer` 绿；本轮仅动组件专属文件（drawer_* / examples/kit/drawer / 读数工具），无共享件改动。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（多级/拖拽、web 专属、classNames、动效）。
 - **提交**：本提交（`[组件] Drawer 收口：官方读数 + header/body/footer 几何 + 开合回调语义（🟨→🟩）`）。
+
+### 组件轮：Message 收口（🟨→🟩，第三十七个）（F4，2026-11-28）
+
+- **实现**：
+  - **几何按官方 6.5.1 读数落地**：新增 `ResolveMessageChrome`（toast 高 `controlHeightLG` 40/35、内距 `(controlHeightLG−fontSize×lineHeight)/2`=9 / `paddingSM`=12（compact 7.5/8）、图标 `fontSizeLG`(16/14)、图标间距 `marginXS`(8/4)、相邻 toast 间距 `margin`(16/8)、圆角 `borderRadiusLG`=8、字号/行高 14/22（12/20））。
+  - **宽 max-content + 新版在顶**：每个 toast 宽 = 内距×2 + 图标 + 间距 + 文本实测；画布取最大宽、逐条居中；渲染顺序取最新在顶（官方 Notice 反向堆叠）。
+  - **图标实绘**：check-circle/close-circle/exclamation-circle/info-circle/loading 走 `prim.PaintAntdIcon`（官方矢量），色按类型 token；旧实心圆占位删除。
+  - **声明式种子入口**：新增 `MessageStack(props, initial []MessageProps)`，首建时用同一公开控制动词 `OpenToast` 播种；示例改用它，真实窗显示真实 toast 且保留 K4 浮层计数（旧示例把 toast 开在一次性实例上、整窗实际为空的问题一并修掉）。
+- **spec**：4 分区 12 用例、2 夹具（msg#0 其他提示类型三条 success/error/warning / msg#1 加载中 duration 0）、minElements 2；差异 DIFF-001..004 不变。
+- **性能**：mount 0.034ms / 批量 100 5.47ms / 失效重算 0.004ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：几何单点 `ResolveMessageChrome`；语义/队列复用 G2 `NoticeQueueInstance`（未复制计时/去重逻辑）；绘制复用 `PaintAntdIcon` 矢量（未复制图标路径）；示例只调 `MessageStack` 公开入口。
+- **根因与修复层**：缺口=固定宽 360 + 右偏绘制 + 色块图标 + toast 只开在一次性实例导致真窗为空（均在组件层 `ui/kit/message_*` 修复）；示例改为公开种子入口，未在示例层写渲染。
+- **方案取舍**：静态方法（DIFF-001，G2 命令式）、thenable（DIFF-002）、classNames（DIFF-003）、入场/loading 旋转动效（DIFF-004）维持声明差异；boxShadow 未画（elevation 面挂账）；toast 宽随本机字体测量，officialcheck 只锁高度/内距/字号/图标等字体无关量。
+- **完美形态四象限**：逻辑 单测（queue 语义 + 示例 drift guard）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 8 行 0 红 0 unmatched U；交互 12 例（三条堆叠计数/类型、加载常驻、compact 档）U；动画：无（声明差异）。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 8 行 0 红 0 unmatched；officialrect red=0（unmatched=22 报告面）；api-audit 10 implemented/11 diff/red=0；coverage PASS（4 分区 12 用例 apiRows=21）；`go test ./ui/kit ./examples/kit/message` 绿；本轮仅动组件专属文件（message_* / examples/kit/message），无共享件改动。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（静态方法/thenable/classNames/动效）。
+- **提交**：本提交（`[组件] Message 收口：官方读数 + 内容宽 toast + 图标实绘 + 种子入口（🟨→🟩）`）。

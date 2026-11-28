@@ -16,14 +16,26 @@ package kit
 // MessageHost builds one Message host（声明式入口）.
 func MessageHost(props NoticeQueueProps) Widget { return messageHostWidget{props: props} }
 
-type messageHostWidget struct{ props NoticeQueueProps }
+// MessageStack builds a Message host seeded with initial toasts (declarative
+// demo/app use: the same public control verbs, applied once at first build).
+func MessageStack(props NoticeQueueProps, initial []MessageProps) Widget {
+	return messageHostWidget{props: props, initial: initial}
+}
 
-func (w messageHostWidget) CreateState() State { return &messageHostState{props: w.props} }
+type messageHostWidget struct {
+	props   NoticeQueueProps
+	initial []MessageProps
+}
+
+func (w messageHostWidget) CreateState() State {
+	return &messageHostState{props: w.props, initial: w.initial}
+}
 
 type messageHostState struct {
 	StateBase
-	props NoticeQueueProps
-	inst  *MessageHostInstance
+	props   NoticeQueueProps
+	initial []MessageProps
+	inst    *MessageHostInstance
 }
 
 func (s *messageHostState) DidUpdateWidget(old, next Widget) {
@@ -35,6 +47,9 @@ func (s *messageHostState) DidUpdateWidget(old, next Widget) {
 func (s *messageHostState) Build(ctx BuildContext) Widget {
 	if s.inst == nil {
 		s.inst = BuildMessageHost(ctx.ScopeCtx(), s.props)
+		for _, m := range s.initial {
+			s.inst.OpenToast(m)
+		}
 	} else {
 		s.inst.updateProps(s.props)
 	}

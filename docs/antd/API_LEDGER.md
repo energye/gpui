@@ -1537,3 +1537,12 @@
 | kit | `ui/kit/drawer_state.go` | drawer 打开时向窗口注册 Esc 拦截（keyboard 门控），关闭/Dispose 移除 | 复用 `Window.AddKeyHandler` |
 | 示例 | `examples/kit/drawer` | 2 官方卡（基础抽屉 / 自定义尺寸 736）；三段正文夹具；facts 覆盖 panel 几何/header/body/关闭/回调计数；`official_dom_*.json` + `officialcheck_*.json` 四主题各 12 行 | 四主题读数 0 红 0 unmatched |
 | 工具 | `scripts/browserbase/read_demo.mjs` | portal 采集根新增 `.ant-drawer`（rc-drawer 根类） | Drawer 读数可达 |
+
+## 2026-11-28 修订（Message 收口：内容宽 toast + 官方读数）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/message_theme.go`（新） | +`MessageChrome`；+`ResolveMessageChrome(seed)`（行高 controlHeightLG、内距 (controlHeightLG−fontSize×lineHeight)/2 / paddingSM、图标 fontSizeLG、间距 marginXS、堆叠距 margin、圆角 borderRadiusLG + 颜色） | 官方 6.5.1 message 读数（default/compact 双档） |
+| kit | `ui/kit/message_render.go` | toast 宽 max-content（内距×2+图标+间距+实测文本）、画布取最大宽逐条居中、新版在顶；图标改 `prim.PaintAntdIcon` 官方矢量（check/close/exclamation/info/loading）；+`Widths()`/`RowHeight()`/`StackGap()` | 官方读数对齐 |
+| kit | `ui/kit/message_state.go` | +`MessageStack(props, initial []MessageProps)`（首建用 `OpenToast` 播种，保留 K4 计数） | 声明式种子入口 |
+| 示例 | `examples/kit/message` | 2 官方卡（其他提示类型三条堆叠 / 加载中）；facts 覆盖宽度/行高/内距/图标/间距/类型；`official_dom_*.json` + `officialcheck_*.json` 四主题各 8 行 | 四主题读数 0 红 0 unmatched |

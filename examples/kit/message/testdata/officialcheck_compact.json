@@ -1,0 +1,67 @@
+{
+ "checks": [
+  {
+   "name": "提示高",
+   "card": "portal",
+   "cls_contains": "ant-message-notice",
+   "prop": "height",
+   "text": "This is a warning message",
+   "expect": 35.0
+  },
+  {
+   "name": "提示内距上",
+   "card": "portal",
+   "cls_contains": "ant-message-notice",
+   "prop": "paddingTop",
+   "text": "This is a warning message",
+   "expect": 7.5
+  },
+  {
+   "name": "提示内距左",
+   "card": "portal",
+   "cls_contains": "ant-message-notice",
+   "prop": "paddingLeft",
+   "text": "This is a warning message",
+   "expect": 8.0
+  },
+  {
+   "name": "提示圆角",
+   "card": "portal",
+   "cls_contains": "ant-message-notice",
+   "prop": "borderTopLeftRadius",
+   "text": "This is a warning message",
+   "expect": 8.0
+  },
+  {
+   "name": "提示底色",
+   "card": "portal",
+   "cls_contains": "ant-message-notice",
+   "prop": "backgroundColor",
+   "text": "This is a warning message",
+   "expect_text": "rgb(255, 255, 255)"
+  },
+  {
+   "name": "标题字号",
+   "card": "portal",
+   "cls_contains": "ant-message-notice-title",
+   "prop": "fontSize",
+   "text": "This is a warning message",
+   "expect": 12.0
+  },
+  {
+   "name": "标题行高",
+   "card": "portal",
+   "cls_contains": "ant-message-notice-title",
+   "prop": "lineHeight",
+   "text": "This is a warning message",
+   "expect": 20.0
+  },
+  {
+   "name": "图标宽",
+   "card": "portal",
+   "cls_contains": "anticon",
+   "prop": "width",
+   "expect": 14.0
+  }
+ ]
+}

@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/energye/gpui/examples/internal/doc"
@@ -36,39 +37,55 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	msgSuccess = "成功提示"
-	msgError   = "错误提示"
-	msgWarning = "警告提示"
-	msgLoading = "加载提示"
+	msgOther   = "其他提示类型"
+	msgLoading = "加载中"
 )
 
-type msgFixture struct {
-	ID    string
-	Demo  string
-	Type  kit.NoticeQueueMessageType
-	Content string
+type msgStack struct {
+	ID       string
+	Demo     string
+	Messages []kit.MessageProps
 }
 
-func msgFixtures() []msgFixture {
-	return []msgFixture{
-		{ID: "msg#0", Demo: msgSuccess, Type: kit.NoticeQueueMessageSuccess, Content: "This is a success message"},
-		{ID: "msg#1", Demo: msgError, Type: kit.NoticeQueueMessageError, Content: "This is an error message"},
-		{ID: "msg#2", Demo: msgWarning, Type: kit.NoticeQueueMessageWarning, Content: "This is a warning message"},
-		{ID: "msg#3", Demo: msgLoading, Type: kit.NoticeQueueMessageLoading, Content: "Loading..."},
+func msgFixtures() []msgStack {
+	return []msgStack{
+		{ID: "msg#0", Demo: msgOther, Messages: []kit.MessageProps{
+			{Content: "This is a success message", Type: kit.NoticeQueueMessageSuccess, Duration: 3, DurationSet: true},
+			{Content: "This is an error message", Type: kit.NoticeQueueMessageError, Duration: 3, DurationSet: true},
+			{Content: "This is a warning message", Type: kit.NoticeQueueMessageWarning, Duration: 3, DurationSet: true},
+		}},
+		{ID: "msg#1", Demo: msgLoading, Messages: []kit.MessageProps{
+			{Content: "Action in progress..", Type: kit.NoticeQueueMessageLoading, Duration: 0, DurationSet: true},
+		}},
 	}
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	ch := kit.ResolveMessageChrome(tokens)
+	ctx := kit.DefaultScopeCtx().WithTheme(tokens)
 	for i, f := range msgFixtures() {
 		id := fmt.Sprintf("msg#%d.", i)
-		out[id+"type"] = string(f.Type)
-		out[id+"row_h"] = 40.0
-		// 每卡一个 host，打开一条消息。
-		p := kit.DefaultNoticeQueueProps()
-		host := kit.BuildMessageHost(kit.DefaultScopeCtx().WithTheme(tokens), p)
-		host.OpenToast(kit.MessageProps{Content: f.Content, Type: f.Type})
+		host := kit.BuildMessageHost(ctx, kit.DefaultNoticeQueueProps())
+		types := make([]string, 0, len(f.Messages))
+		for _, m := range f.Messages {
+			host.OpenToast(m)
+			types = append(types, string(m.Type))
+		}
 		out[id+"count"] = float64(host.Count())
+		out[id+"row_h"] = host.RowHeight()
+		out[id+"stack_gap"] = host.StackGap()
+		out[id+"pad_v"] = ch.PadV
+		out[id+"pad_h"] = ch.PadH
+		out[id+"icon"] = ch.IconSize
+		out[id+"gap"] = ch.Gap
+		out[id+"radius"] = ch.Radius
+		out[id+"font"] = ch.FontSize
+		out[id+"line"] = ch.LineH
+		out[id+"types"] = strings.Join(types, ",")
+		for j, w := range host.Widths() {
+			out[fmt.Sprintf("%sw%d", id, j)] = w
+		}
 	}
 	return out
 }
@@ -98,16 +115,14 @@ func msgPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "message", Title: "Message 全局提示",
 		What: []string{
-			"全局提示（对齐 antd Message 6.5.1：success/error/info/warning/loading + duration 自动关闭 + 堆叠）",
-			"几何：toast 高 40、宽 360、radius=borderRadiusLG=8、图标按类型色",
-			"声明式 MessageHost 渲染顶部居中 toast 列表；控制动词走 Core.MessageSuccess/OpenMessage（G2 队列语义）",
-			"未实现：静态方法(DIFF-001 G2)/thenable/classNames/动效",
+			"全局提示（对齐 antd Message 6.5.1：success/error/info/warning/loading + duration 自动关闭 + 新版在顶）",
+			"几何官方 style verbatim：宽 max-content、高 controlHeightLG（40/35）、内距 (40−22)/2=9 / paddingSM=12（compact 7.5/8）、图标 fontSizeLG(16/14)+marginXS 间距、相邻间距 margin（16/8）、圆角 8",
+			"声明式 MessageHost 渲染顶部居中 toast 列表；控制动词走 Core.MessageSuccess/OpenMessage（G2 队列语义）；onOk/关闭只回调",
+			"未实现：静态方法(DIFF-001 G2)/thenable/classNames/动效（loading 旋转）",
 		},
 		Demos: []doc.Demo{
-			{Title: msgSuccess, Note: "官方 info：成功提示。", Build: func(ctx kit.BuildContext) kit.Widget { return msgCard(msgSuccess) }},
-			{Title: msgError, Note: "官方 other：错误提示。", Build: func(ctx kit.BuildContext) kit.Widget { return msgCard(msgError) }},
-			{Title: msgWarning, Note: "官方 other：警告提示。", Build: func(ctx kit.BuildContext) kit.Widget { return msgCard(msgWarning) }},
-			{Title: msgLoading, Note: "官方 loading：加载提示。", Build: func(ctx kit.BuildContext) kit.Widget { return msgCard(msgLoading) }},
+			{Title: msgOther, Note: "官方 other：成功 + 失败 + 警告三条堆叠。", Build: func(ctx kit.BuildContext) kit.Widget { return msgCard(msgOther) }},
+			{Title: msgLoading, Note: "官方 loading：持续显示的行动提示。", Build: func(ctx kit.BuildContext) kit.Widget { return msgCard(msgLoading) }},
 		},
 		API: messageAPITable(),
 	}
@@ -118,10 +133,7 @@ func msgCard(demo string) kit.Widget {
 		if f.Demo != demo {
 			continue
 		}
-		p := kit.DefaultNoticeQueueProps()
-		host := kit.BuildMessageHost(kit.DefaultScopeCtx(), p)
-		host.OpenToast(kit.MessageProps{Content: f.Content, Type: f.Type})
-		return kit.TrackedRect(f.ID, kit.MessageHost(p))
+		return kit.TrackedRect(f.ID, kit.MessageStack(kit.DefaultNoticeQueueProps(), f.Messages))
 	}
 	return kit.SizedBox(0, 0, nil)
 }
@@ -160,7 +172,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit message — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit message — 2 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, msgPage{})
 	if err != nil {
@@ -213,7 +225,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F4-message", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F4-message", "ok": true, "demos": 2, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

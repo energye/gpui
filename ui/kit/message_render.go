@@ -12,11 +12,12 @@ package kit
 
 // message_render.go — Message 声明式渲染（复用 G2 NoticeQueueInstance 消息语义：
 // 顶部居中 toast 列表，success/error/info/warning/loading + duration）。
+// 几何按官方 6.5.1 读数：宽 max-content、内距 9/12（compact 7.5/8）、
+// 图标 fontSizeLG + marginXS 间距、相邻 toast 间距 margin（16/8）、新版在顶。
 
 import (
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
-	"github.com/energye/gpui/ui/theme"
 )
 
 // MessageHostInstance owns one mounted Message host render tree.
@@ -26,8 +27,10 @@ type MessageHostInstance struct {
 	ctx    ScopeCtx
 	face   *rendering.RenderBox
 	outer  rendering.RenderObject
-	rowH   float64
-	width  float64
+	chrome MessageChrome
+	widths []float64
+	canvasW float64
+	canvasH float64
 }
 
 // BuildMessageHost constructs one Message host render subtree.
@@ -35,8 +38,6 @@ func BuildMessageHost(ctx ScopeCtx, p NoticeQueueProps) *MessageHostInstance {
 	c := ctx.Normalize()
 	in := &MessageHostInstance{props: p, ctx: c}
 	in.core = BuildNoticeQueue(c, p)
-	in.rowH = 40
-	in.width = 360
 	in.refresh()
 	return in
 }
@@ -71,50 +72,99 @@ func (in *MessageHostInstance) RefreshForFacts() { in.refresh() }
 // Count reports the live message count.
 func (in *MessageHostInstance) Count() int { return len(in.core.Messages()) }
 
+// Widths reports each toast width (oldest-first, matching Messages order).
+func (in *MessageHostInstance) Widths() []float64 {
+	out := make([]float64, len(in.widths))
+	copy(out, in.widths)
+	return out
+}
+
+// RowHeight reports the toast height.
+func (in *MessageHostInstance) RowHeight() float64 { return in.chrome.RowH }
+
+// StackGap reports the gap between adjacent toasts.
+func (in *MessageHostInstance) StackGap() float64 { return in.chrome.StackGap }
+
+func (in *MessageHostInstance) measure(text string) float64 {
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.chrome.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	return probe.MeasureWidth(text)
+}
+
 func (in *MessageHostInstance) refresh() {
-	n := in.Count()
-	h := float64(n) * (in.rowH + 8)
-	if h < 1 {
-		h = 1
+	in.chrome = ResolveMessageChrome(in.ctx.Theme)
+	msgs := in.core.Messages()
+	in.widths = make([]float64, len(msgs))
+	maxW := 1.0
+	for i, m := range msgs {
+		w := in.chrome.PadH*2 + in.chrome.IconSize + in.chrome.Gap + in.measure(m.Content)
+		in.widths[i] = w
+		if w > maxW {
+			maxW = w
+		}
 	}
-	in.face = prim.NewCustomPaint(in.width, h, in.paint, true, nil)
+	in.canvasW = maxW
+	n := len(msgs)
+	in.canvasH = 1
+	if n > 0 {
+		in.canvasH = float64(n)*in.chrome.RowH + float64(n-1)*in.chrome.StackGap
+	}
+	in.face = prim.NewCustomPaint(in.canvasW, in.canvasH, in.paint, true, nil)
 	in.face.SetDebugName("message-host")
 	in.outer = in.face
 }
 
-// paint draws the top-centered toast stack.
+// paint draws the top-centered toast stack (newest on top, antd order).
 func (in *MessageHostInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
 	}
-	t := in.ctx.Theme
+	ch := in.chrome
 	msgs := in.core.Messages()
-	for i, m := range msgs {
-		y := float64(i) * (in.rowH + 8)
-		bg := t.ColorBgElevated
-		rendering.FillRoundRect(pc, 0, y, size.Width, in.rowH, t.RadiusLG, bg.R, bg.G, bg.B, bg.A)
-		// 图标色（按类型）。
-		iconCol := t.ColorPrimary
-		switch m.Type {
-		case NoticeQueueMessageSuccess:
-			iconCol = t.ColorSuccess
-		case NoticeQueueMessageError:
-			iconCol = t.ColorError
-		case NoticeQueueMessageWarning:
-			iconCol = t.ColorWarning
+	for k := 0; k < len(msgs); k++ {
+		i := len(msgs) - 1 - k
+		m := msgs[i]
+		y := float64(k) * (ch.RowH + ch.StackGap)
+		w := in.widths[i]
+		x := (size.Width - w) / 2
+		rendering.FillRoundRect(pc, x, y, w, ch.RowH, ch.Radius, ch.Bg.R, ch.Bg.G, ch.Bg.B, ch.Bg.A)
+		col := NoticeQueueMessageIconBg(in.ctx.Theme, m.Type)
+		iconX := x + ch.PadH
+		iconY := y + (ch.RowH-ch.IconSize)/2
+		name := messageIconName(m)
+		if !prim.PaintAntdIcon(pc, ch.IconSize, name, "outlined", col, col, false) {
+			rendering.FillCircle(pc, iconX+ch.IconSize/2, iconY+ch.IconSize/2, ch.IconSize/2, col.R, col.G, col.B, col.A)
 		}
-		rendering.FillCircle(pc, 20, y+in.rowH/2, 7, iconCol.R, iconCol.G, iconCol.B, iconCol.A)
-		in.paintText(pc, m.Content, 36, y+in.rowH/2, t.FontSize, t.ColorText)
+		tx := iconX + ch.IconSize + ch.Gap
+		in.paintText(pc, m.Content, tx, y+(ch.RowH-ch.LineH)/2)
 	}
 }
 
-func (in *MessageHostInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color) {
+// messageIconName maps a toast type onto the official anticon glyph.
+func messageIconName(m *NoticeQueueMessageEntry) string {
+	if m.IconName != "" {
+		return m.IconName
+	}
+	switch m.Type {
+	case NoticeQueueMessageSuccess:
+		return "check-circle"
+	case NoticeQueueMessageError:
+		return "close-circle"
+	case NoticeQueueMessageWarning:
+		return "exclamation-circle"
+	case NoticeQueueMessageLoading:
+		return "loading"
+	default:
+		return "info-circle"
+	}
+}
+
+func (in *MessageHostInstance) paintText(pc *rendering.PaintContext, text string, x, y float64) {
 	if text == "" {
 		return
 	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, x, cy - th/2)
+	ch := in.chrome
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: ch.FontSize, Color: ch.Text, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	pc.PaintChildAt(lbl, x, y)
 }
 
 // Outer returns the render root.
@@ -127,12 +177,7 @@ func (in *MessageHostInstance) Outer() rendering.RenderObject {
 
 // Size reports the host edges.
 func (in *MessageHostInstance) Size() (float64, float64) {
-	n := in.Count()
-	h := float64(n) * (in.rowH + 8)
-	if h < 1 {
-		h = 1
-	}
-	return in.width, h
+	return in.canvasW, in.canvasH
 }
 
 // updateProps swaps props and refreshes.
@@ -141,3 +186,4 @@ func (in *MessageHostInstance) updateProps(p NoticeQueueProps) {
 	in.core.Update(in.ctx, p)
 	in.refresh()
 }
+

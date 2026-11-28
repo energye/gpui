@@ -367,6 +367,7 @@
     ],
     "kitFiles": [
       "ui/kit/message_props.go",
+      "ui/kit/message_theme.go",
       "ui/kit/message_render.go",
       "ui/kit/message_state.go"
     ],
@@ -409,14 +410,12 @@
     "structure": {
       "sections": [
         "说明",
-        "成功",
-        "错误",
-        "警告",
-        "加载",
+        "其他提示类型",
+        "加载中",
         "功能 API 表"
       ],
       "apiRows": 21,
-      "minElements": 4
+      "minElements": 2
     },
     "sections": [
       {
@@ -428,7 +427,8 @@
               {
                 "kind": "exists",
                 "anchor": "msg",
-                "min": 4
+                "min": 2,
+                "note": "2 个 TrackedRect（msg#0..#1）"
               }
             ]
           },
@@ -437,77 +437,224 @@
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:msg#0.row_h",
-                "expect": 40
+                "expr": "fact:msg#0.count",
+                "expect": 3
               }
             ]
           }
         ]
       },
       {
-        "name": "成功",
+        "name": "其他提示类型",
         "cases": [
           {
-            "name": "MSG-s1 success",
+            "name": "P-INK 提示底色（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "msg#0",
+                "color": "#ffffff",
+                "tolerance": 2,
+                "min_ratio": 0.7,
+                "note": "三条 toast 实底 colorBgElevated"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 提示底色（dark）",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "msg#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.6
+              }
+            ]
+          },
+          {
+            "name": "P-INK 提示底色（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "msg#0",
+                "color": "#ffffff",
+                "tolerance": 2,
+                "min_ratio": 0.7
+              }
+            ]
+          },
+          {
+            "name": "P-INK 提示底色（dark-compact）",
+            "theme": "dark-compact",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "msg#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.7
+              }
+            ]
+          },
+          {
+            "name": "MSG-o1 几何（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:msg#0.type",
-                "expect": "success"
+                "expr": "fact:msg#0.row_h",
+                "expect": 40
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.pad_v",
+                "expect": 9
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.pad_h",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.icon",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.gap",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.stack_gap",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.radius",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.font",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.line",
+                "expect": 22
               },
               {
                 "kind": "fact",
                 "expr": "fact:msg#0.count",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.types",
+                "expect": "success,error,warning"
+              }
+            ]
+          },
+          {
+            "name": "MSG-o1c 几何（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.row_h",
+                "expect": 35
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.pad_v",
+                "expect": 7.5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.pad_h",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.icon",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.gap",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.stack_gap",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.font",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#0.line",
+                "expect": 20
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "加载中",
+        "cases": [
+          {
+            "name": "MSG-l1 持续提示（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:msg#1.count",
                 "expect": 1
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "错误",
-        "cases": [
-          {
-            "name": "MSG-e1 error",
-            "theme": "default",
-            "then": [
+              },
               {
                 "kind": "fact",
-                "expr": "fact:msg#1.type",
-                "expect": "error"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "警告",
-        "cases": [
-          {
-            "name": "MSG-w1 warning",
-            "theme": "default",
-            "then": [
-              {
-                "kind": "fact",
-                "expr": "fact:msg#2.type",
-                "expect": "warning"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "加载",
-        "cases": [
-          {
-            "name": "MSG-l1 loading",
-            "theme": "default",
-            "then": [
-              {
-                "kind": "fact",
-                "expr": "fact:msg#3.type",
+                "expr": "fact:msg#1.types",
                 "expect": "loading"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:msg#1.row_h",
+                "expect": 40
+              }
+            ]
+          },
+          {
+            "name": "P-INK 加载提示底色（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "msg#1",
+                "color": "#ffffff",
+                "tolerance": 2,
+                "min_ratio": 0.7,
+                "note": "加载 toast 实底 colorBgElevated"
+              }
+            ]
+          },
+          {
+            "name": "MSG-l1c 持续提示（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:msg#1.row_h",
+                "expect": 35
               }
             ]
           }
