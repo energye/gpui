@@ -3088,3 +3088,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 8 行 0 红 0 unmatched；officialrect red=0（unmatched=22 报告面）；api-audit 10 implemented/11 diff/red=0；coverage PASS（4 分区 12 用例 apiRows=21）；`go test ./ui/kit ./examples/kit/message` 绿；本轮仅动组件专属文件（message_* / examples/kit/message），无共享件改动。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（静态方法/thenable/classNames/动效）。
 - **提交**：本提交（`[组件] Message 收口：官方读数 + 内容宽 toast + 图标实绘 + 种子入口（🟨→🟩）`）。
+
+### 组件轮：Notification 收口（🟨→🟩，第三十八个）（F4，2026-11-28）
+
+- **实现**：
+  - **几何按官方 6.5.1 读数落地**：新增 `ResolveNotificationChrome`（卡宽 384、内距 `paddingMD paddingContentHorizontalLG`=20/24（compact 16/16）、标题 `fontSizeLG/lineHeightLG`=16/24（14/22）、描述 14/22（12/20）、段距 `marginXS`（8/4）、图标 `fontSizeLG×lineHeightLG`=24（22）+间距 `marginSM`（12/8）、关闭 `controlHeightLG×0.55`=22（19.25）、堆叠距 `margin`（16/8）、操作小按钮 `controlHeightSM`(24/21) 内距 7/圆角 `borderRadiusSM`4/间距 `marginXS`、进度条高 2 内缩 8）。
+  - **内容驱动卡片高 + 文本换行**：标题/描述按实测宽度折行（关闭按钮占位使标题右侧留 `paddingLG`），卡高 = 内距×2 + 标题行×24 + 段距 + 描述行×22 +（操作区 段距+24）；新版在顶。
+  - **图标/操作/关闭实绘**：类型图标走 `prim.PaintAntdIcon` 官方矢量；操作按钮 primary 实心/次要链接式（小号几何）；关闭叉描线。
+  - **声明式种子入口**：新增 `NotificationStack(props, initial []NotificationProps)`（首建用同一公开控制动词 `OpenCard` 播种并保留 K4 计数）；示例改为右对齐摆位 + 该入口，真实窗显示真实卡片（旧示例把卡片开在一次性实例上、整窗为空的洞一并修掉）。
+- **spec**：4 分区 11 用例、2 夹具（nt#0 自定义按钮 / nt#1 成功图标卡）、minElements 2；差异 DIFF-001..004 不变。
+- **性能**：mount 0.114ms / 批量 100 5.95ms / 失效重算 2.47ms（含尾部卡片增长）/ 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：几何单点 `ResolveNotificationChrome`；队列/计时复用 G2 `NoticeQueueInstance`；图标/按钮绘制复用 `PaintAntdIcon` 与既有小按钮几何；示例只调 `NotificationStack` 公开入口。
+- **根因与修复层**：缺口=卡片固定 88 高 + 位置/宽度近似 + 色块图标 + 卡片只开在一次性实例导致真窗为空（均在组件层 `ui/kit/notification_*` 修复）；示例改为公开种子入口与右对齐摆位，未在示例层写渲染。
+- **方案取舍**：静态方法（DIFF-001，G2 命令式）、thenable-destroy（DIFF-002）、classNames（DIFF-003）、入场/进度动效（DIFF-004）维持声明差异；操作按钮为文本等价（Widget 插槽未建）；boxShadow 未画（elevation 面挂账）；四角 placement 的绝对定位在组件内按视口计算，示例仅摆 topRight。
+- **完美形态四象限**：逻辑 单测（queue 语义 + 示例 drift guard）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 13 行 0 红 0 unmatched U；交互 11 例（操作/图标/关闭/compact 几何）U；动画：无（声明差异）。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 13 行 0 红 0 unmatched；officialrect red=0（unmatched=17 报告面）；api-audit 20 implemented/23 diff/red=0；coverage PASS（4 分区 11 用例 apiRows=43）；`go test ./ui/kit ./examples/kit/notification` 绿；本轮仅动组件专属文件（notification_* / examples/kit/notification），无共享件改动。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（静态方法/thenable/classNames/动效/操作按钮 Widget 槽）。
+- **提交**：本提交（`[组件] Notification 收口：官方读数 + 内容驱动卡片几何 + 种子入口（🟨→🟩）`）。

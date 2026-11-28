@@ -15,14 +15,26 @@ package kit
 // NotificationHost builds one Notification host（声明式入口）.
 func NotificationHost(props NoticeQueueProps) Widget { return notificationHostWidget{props: props} }
 
-type notificationHostWidget struct{ props NoticeQueueProps }
+// NotificationStack builds a Notification host seeded with initial cards
+// (declarative app/demo use: OpenCard applied once at first build).
+func NotificationStack(props NoticeQueueProps, initial []NotificationProps) Widget {
+	return notificationHostWidget{props: props, initial: initial}
+}
 
-func (w notificationHostWidget) CreateState() State { return &notificationHostState{props: w.props} }
+type notificationHostWidget struct {
+	props   NoticeQueueProps
+	initial []NotificationProps
+}
+
+func (w notificationHostWidget) CreateState() State {
+	return &notificationHostState{props: w.props, initial: w.initial}
+}
 
 type notificationHostState struct {
 	StateBase
-	props NoticeQueueProps
-	inst  *NotificationHostInstance
+	props   NoticeQueueProps
+	initial []NotificationProps
+	inst    *NotificationHostInstance
 }
 
 func (s *notificationHostState) DidUpdateWidget(old, next Widget) {
@@ -34,6 +46,9 @@ func (s *notificationHostState) DidUpdateWidget(old, next Widget) {
 func (s *notificationHostState) Build(ctx BuildContext) Widget {
 	if s.inst == nil {
 		s.inst = BuildNotificationHost(ctx.ScopeCtx(), s.props)
+		for _, c := range s.initial {
+			s.inst.OpenCard(c)
+		}
 	} else {
 		s.inst.updateProps(s.props)
 	}

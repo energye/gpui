@@ -1,0 +1,95 @@
+{
+ "checks": [
+  {
+   "name": "卡片宽",
+   "card": "portal",
+   "cls_contains": "ant-notification-notice",
+   "prop": "width",
+   "expect": 384.0
+  },
+  {
+   "name": "卡片内距上",
+   "card": "portal",
+   "cls_contains": "ant-notification-notice",
+   "prop": "paddingTop",
+   "expect": 16.0
+  },
+  {
+   "name": "卡片内距左",
+   "card": "portal",
+   "cls_contains": "ant-notification-notice",
+   "prop": "paddingLeft",
+   "expect": 16.0
+  },
+  {
+   "name": "卡片圆角",
+   "card": "portal",
+   "cls_contains": "ant-notification-notice",
+   "prop": "borderTopLeftRadius",
+   "expect": 8.0
+  },
+  {
+   "name": "卡片底色",
+   "card": "portal",
+   "cls_contains": "ant-notification-notice",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(255, 255, 255)"
+  },
+  {
+   "name": "标题字号",
+   "card": "portal",
+   "cls_contains": "ant-notification-notice-title",
+   "prop": "fontSize",
+   "expect": 14.0
+  },
+  {
+   "name": "标题行高",
+   "card": "portal",
+   "cls_contains": "ant-notification-notice-title",
+   "prop": "lineHeight",
+   "expect": 22.0
+  },
+  {
+   "name": "描述字号",
+   "card": "portal",
+   "cls_contains": "ant-notification-notice-description",
+   "prop": "fontSize",
+   "expect": 12.0
+  },
+  {
+   "name": "描述行高",
+   "card": "portal",
+   "cls_contains": "ant-notification-notice-description",
+   "prop": "lineHeight",
+   "expect": 20.0
+  },
+  {
+   "name": "操作区高",
+   "card": "portal",
+   "cls_contains": "ant-notification-notice-actions",
+   "prop": "height",
+   "expect": 21.0
+  },
+  {
+   "name": "操作区上距",
+   "card": "portal",
+   "cls_contains": "ant-notification-notice-actions",
+   "prop": "marginTop",
+   "expect": 8.0
+  },
+  {
+   "name": "关闭按钮宽",
+   "card": "portal",
+   "cls_contains": "ant-notification-notice-close",
+   "prop": "width",
+   "expect": 19.25
+  },
+  {
+   "name": "关闭按钮高",
+   "card": "portal",
+   "cls_contains": "ant-notification-notice-close",
+   "prop": "height",
+   "expect": 19.25
+  }
+ ]
+}

@@ -1546,3 +1546,12 @@
 | kit | `ui/kit/message_render.go` | toast 宽 max-content（内距×2+图标+间距+实测文本）、画布取最大宽逐条居中、新版在顶；图标改 `prim.PaintAntdIcon` 官方矢量（check/close/exclamation/info/loading）；+`Widths()`/`RowHeight()`/`StackGap()` | 官方读数对齐 |
 | kit | `ui/kit/message_state.go` | +`MessageStack(props, initial []MessageProps)`（首建用 `OpenToast` 播种，保留 K4 计数） | 声明式种子入口 |
 | 示例 | `examples/kit/message` | 2 官方卡（其他提示类型三条堆叠 / 加载中）；facts 覆盖宽度/行高/内距/图标/间距/类型；`official_dom_*.json` + `officialcheck_*.json` 四主题各 8 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-28 修订（Notification 收口：内容驱动卡片几何 + 官方读数）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/notification_theme.go`（新） | +`NotificationChrome`；+`ResolveNotificationChrome(seed)`（卡宽 384、内距 paddingMD/paddingContentHorizontalLG、标题/描述字号行高、段距 marginXS、图标 fontSizeLG×lineHeightLG + marginSM、关闭 controlHeightLG×0.55、堆叠距 margin、操作小按钮几何、进度 2px + 颜色） | 官方 6.5.1 notification 读数（default/compact 双档） |
+| kit | `ui/kit/notification_render.go` | 卡片内容驱动高 + 标题/描述测量折行、新版在顶、类型图标 `PaintAntdIcon` 实绘、操作小按钮（primary/链接式）、关闭叉、进度条；+`CardHeights()`/`CanvasWidth()`/`StackGap()` | 官方读数对齐 |
+| kit | `ui/kit/notification_state.go` | +`NotificationStack(props, initial []NotificationProps)`（首建 `OpenCard` 播种，保留 K4 计数） | 声明式种子入口 |
+| 示例 | `examples/kit/notification` | 2 官方卡（自定义按钮 / 带有图标的通知提醒框）；右对齐摆位；facts 覆盖宽度/高度/内距/图标/操作/关闭；`official_dom_*.json` + `officialcheck_*.json` 四主题各 13 行 | 四主题读数 0 红 0 unmatched |

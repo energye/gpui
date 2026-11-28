@@ -35,11 +35,19 @@ import (
 
 const windowW, windowH = 1200, 800
 
+// contentW is the doc page content width (window − 2×24 padding).
+const contentW = windowW - 48
+
 const (
-	ntBasic = "基本"
-	ntIcon  = "带图标"
-	ntPlace = "位置"
-	ntProg  = "进度条"
+	ntActions = "自定义按钮"
+	ntIcon    = "带有图标的通知提醒框"
+)
+
+const (
+	ntTitleBtn  = "Notification Title"
+	ntDescBtn   = "A function will be be called after the notification is closed (automatically after the \"duration\" time of manually)."
+	ntTitleIcon = "Notification Title"
+	ntDescIcon  = "This is the content of the notification. This is the content of the notification. This is the content of the notification."
 )
 
 type ntFixture struct {
@@ -52,47 +60,57 @@ func ntFixtures() []ntFixture {
 	def := kit.DefaultNotificationProps()
 
 	f0 := def
-	f0.Title = "Notification Title"
-	f0.Description = "This is the content of the notification."
+	f0.Title = ntTitleBtn
+	f0.Description = ntDescBtn
+	f0.Duration = 4.5
+	f0.DurationSet = true
+	f0.Actions = []kit.NoticeQueueAction{
+		{Label: "Destroy All"},
+		{Label: "Confirm", Primary: true},
+	}
 
 	f1 := def
 	f1.Type = kit.NoticeQueueNotificationSuccess
-	f1.Title = "Success"
-	f1.Description = "with icon"
-
-	f2 := def
-	f2.Title = "TopLeft"
-	f2.Placement = kit.NoticeQueuePlacementTopLeft
-	f2.PlacementSet = true
-
-	f3 := def
-	f3.Title = "Progress"
-	f3.Description = "show progress bar"
-	f3.ShowProgress = true
-	f3.Duration = 4.5
-	f3.DurationSet = true
+	f1.Title = ntTitleIcon
+	f1.Description = ntDescIcon
 
 	return []ntFixture{
-		{ID: "nt#0", Demo: ntBasic, Props: f0},
+		{ID: "nt#0", Demo: ntActions, Props: f0},
 		{ID: "nt#1", Demo: ntIcon, Props: f1},
-		{ID: "nt#2", Demo: ntPlace, Props: f2},
-		{ID: "nt#3", Demo: ntProg, Props: f3},
 	}
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	ch := kit.ResolveNotificationChrome(tokens)
+	ctx := kit.DefaultScopeCtx().WithTheme(tokens)
 	for i, f := range ntFixtures() {
 		id := fmt.Sprintf("nt#%d.", i)
-		out[id+"card_height"] = 88.0
-		out[id+"width"] = 384.0
-		out[id+"type"] = string(f.Props.Type)
-		out[id+"placement"] = string(f.Props.Placement)
-		out[id+"show_progress"] = f.Props.ShowProgress
-		p := kit.DefaultNoticeQueueProps()
-		host := kit.BuildNotificationHost(kit.DefaultScopeCtx().WithTheme(tokens), p)
+		host := kit.BuildNotificationHost(ctx, kit.DefaultNoticeQueueProps())
 		host.OpenCard(f.Props)
+		heights := host.CardHeights()
+		out[id+"width"] = host.CanvasWidth()
+		out[id+"card_h"] = heights[0]
+		out[id+"pad_v"] = ch.PadV
+		out[id+"pad_h"] = ch.PadH
+		out[id+"radius"] = ch.Radius
+		out[id+"title_font"] = ch.TitleFont
+		out[id+"title_line"] = ch.TitleLine
+		out[id+"desc_font"] = ch.DescFont
+		out[id+"desc_line"] = ch.DescLine
+		out[id+"section_gap"] = ch.SectionGap
+		out[id+"icon"] = ch.IconSize
+		out[id+"icon_gap"] = ch.IconGap
+		out[id+"close"] = ch.CloseSize
+		out[id+"stack_gap"] = host.StackGap()
+		out[id+"action_h"] = ch.ActionH
+		out[id+"action_pad"] = ch.ActionPad
+		out[id+"action_radius"] = ch.ActionR
+		out[id+"action_gap"] = ch.ActionGap
 		out[id+"count"] = float64(host.Count())
+		out[id+"type"] = string(f.Props.Type)
+		out[id+"actions"] = float64(len(f.Props.Actions))
+		out[id+"closable"] = true
 	}
 	return out
 }
@@ -123,15 +141,13 @@ func ntPageMeta() doc.Meta {
 		ID: "notification", Title: "Notification 通知提醒框",
 		What: []string{
 			"通知提醒框（对齐 antd Notification 6.5.1：角落卡片 title/description/icon/actions + 进度条 + 四角 placement）",
-			"几何：卡片宽 384/高 88、radius=borderRadiusLG=8、图标按类型色",
-			"声明式 NotificationHost 渲染角落通知卡；控制动词走 Core.OpenNotification（G2 队列语义）",
-			"未实现：静态方法(G2)/thenable/classNames/动效",
+			"几何官方 style verbatim：卡宽 384、内距 20/24（compact 16/16）、标题 16/24、描述 14/22、图标 24 + 间距 12、关闭 22（compact 19.25）、操作小按钮 24（内距 7/圆角 4/间距 8）",
+			"声明式 NotificationHost 渲染角落通知卡；控制动词走 Core.OpenCard（G2 队列语义）；新版在顶",
+			"未实现：静态方法(DIFF-001 G2)/thenable-destroy/classNames/动效/自定义图标组件",
 		},
 		Demos: []doc.Demo{
-			{Title: ntBasic, Note: "官方 basic：标题+描述。", Build: func(ctx kit.BuildContext) kit.Widget { return ntCard(ntBasic) }},
-			{Title: ntIcon, Note: "官方 with-icon：成功图标。", Build: func(ctx kit.BuildContext) kit.Widget { return ntCard(ntIcon) }},
-			{Title: ntPlace, Note: "官方 placement：左上。", Build: func(ctx kit.BuildContext) kit.Widget { return ntCard(ntPlace) }},
-			{Title: ntProg, Note: "官方 show-with-progress：进度条。", Build: func(ctx kit.BuildContext) kit.Widget { return ntCard(ntProg) }},
+			{Title: ntActions, Note: "官方 with-btn：标题 + 长描述 + 两个操作按钮。", Build: func(ctx kit.BuildContext) kit.Widget { return ntCard(ntActions) }},
+			{Title: ntIcon, Note: "官方 with-icon：成功图标通知。", Build: func(ctx kit.BuildContext) kit.Widget { return ntCard(ntIcon) }},
 		},
 		API: notificationAPITable(),
 	}
@@ -142,10 +158,8 @@ func ntCard(demo string) kit.Widget {
 		if f.Demo != demo {
 			continue
 		}
-		p := kit.DefaultNoticeQueueProps()
-		host := kit.BuildNotificationHost(kit.DefaultScopeCtx(), p)
-		host.OpenCard(f.Props)
-		return kit.TrackedRect(f.ID, kit.NotificationHost(p))
+		host := kit.TrackedRect(f.ID, kit.NotificationStack(kit.DefaultNoticeQueueProps(), []kit.NotificationProps{f.Props}))
+		return kit.Row(kit.SizedBox(contentW-384, 1, nil), host)
 	}
 	return kit.SizedBox(0, 0, nil)
 }
@@ -184,7 +198,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit notification — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit notification — 2 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, ntPage{})
 	if err != nil {
@@ -237,7 +251,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F4-notification", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F4-notification", "ok": true, "demos": 2, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

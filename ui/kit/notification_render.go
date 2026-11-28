@@ -12,8 +12,12 @@ package kit
 
 // notification_render.go — Notification 声明式渲染（复用 G2 NoticeQueueInstance
 // 通知语义：角落卡片 title/description/icon/actions + 进度条）。
+// 几何按官方 6.5.1 读数：卡宽 384、内距 20/24（compact 16/16）、标题 16/24、
+// 描述 14/22、图标 24 + 间距 12、关闭按钮 22、操作小按钮 24（内距 7/圆角 4/间距 8）。
 
 import (
+	"strings"
+
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
@@ -21,12 +25,22 @@ import (
 
 // NotificationHostInstance owns one mounted Notification host render tree.
 type NotificationHostInstance struct {
-	core  *NoticeQueueInstance
-	props NoticeQueueProps
-	ctx   ScopeCtx
-	face  *rendering.RenderBox
-	outer rendering.RenderObject
-	width float64
+	core   *NoticeQueueInstance
+	props  NoticeQueueProps
+	ctx    ScopeCtx
+	face   *rendering.RenderBox
+	outer  rendering.RenderObject
+	chrome NotificationChrome
+	cards  []notificationCardLayout
+	canvasH float64
+}
+
+type notificationCardLayout struct {
+	entry     *NoticeQueueNotificationEntry
+	title     []string
+	desc      []string
+	height    float64
+	iconOn    bool
 }
 
 // BuildNotificationHost constructs one Notification host render subtree.
@@ -34,7 +48,6 @@ func BuildNotificationHost(ctx ScopeCtx, p NoticeQueueProps) *NotificationHostIn
 	c := ctx.Normalize()
 	in := &NotificationHostInstance{props: p, ctx: c}
 	in.core = BuildNoticeQueue(c, p)
-	in.width = 384
 	in.refresh()
 	return in
 }
@@ -72,73 +85,208 @@ func (in *NotificationHostInstance) OpenCard(p NotificationProps) *NoticeQueueNo
 	return h
 }
 
-// cardHeight estimates one card height (title+desc+actions).
-func notificationCardHeight() float64 { return 88 }
+// CardHeights reports each card height (oldest-first, matching Notifications).
+func (in *NotificationHostInstance) CardHeights() []float64 {
+	out := make([]float64, len(in.cards))
+	for i, c := range in.cards {
+		out[i] = c.height
+	}
+	return out
+}
+
+// CanvasWidth reports the host width.
+func (in *NotificationHostInstance) CanvasWidth() float64 { return in.chrome.Width }
+
+// StackGap reports the gap between cards.
+func (in *NotificationHostInstance) StackGap() float64 { return in.chrome.StackGap }
+
+func (in *NotificationHostInstance) measure(text string, size float64, weight int) float64 {
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: size, Weight: prim.FontWeight(weight)}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	return probe.MeasureWidth(text)
+}
 
 func (in *NotificationHostInstance) refresh() {
-	n := in.Count()
-	h := float64(n) * (notificationCardHeight() + 16)
-	if h < 1 {
-		h = 1
+	in.chrome = ResolveNotificationChrome(in.ctx.Theme)
+	ch := in.chrome
+	entries := in.core.Notifications()
+	in.cards = make([]notificationCardLayout, len(entries))
+	for i, n := range entries {
+		iconW := 0.0
+		iconOn := n.IconName != "" || n.Type != NoticeQueueNotificationOpen
+		if iconOn {
+			iconW = ch.IconSize + ch.IconGap
+		}
+		sectionW := ch.Width - ch.PadH*2 - iconW
+		titleW := sectionW
+		if n.Closable {
+			titleW -= ch.PadH
+		}
+		lay := notificationCardLayout{entry: n, iconOn: iconOn}
+		lay.title = wrapNotificationText(in.measure, n.Title, titleW, ch.TitleFont, 600)
+		lay.desc = wrapNotificationText(in.measure, n.Description, sectionW, ch.DescFont, 400)
+		h := ch.PadV*2 + float64(len(lay.title))*ch.TitleLine
+		if len(lay.desc) > 0 && len(lay.title) > 0 {
+			h += ch.SectionGap
+		}
+		h += float64(len(lay.desc)) * ch.DescLine
+		if len(n.Actions) > 0 {
+			h += ch.SectionGap + ch.ActionH
+		}
+		lay.height = h
+		in.cards[i] = lay
 	}
-	in.face = prim.NewCustomPaint(in.width, h, in.paint, true, nil)
+	in.canvasH = 1
+	if len(in.cards) > 0 {
+		in.canvasH = 0
+		for _, c := range in.cards {
+			in.canvasH += c.height
+		}
+		in.canvasH += float64(len(in.cards)-1) * ch.StackGap
+	}
+	in.face = prim.NewCustomPaint(ch.Width, in.canvasH, in.paint, true, nil)
 	in.face.SetDebugName("notification-host")
 	in.outer = in.face
 }
 
-// paint draws the corner notification cards.
+// wrapNotificationText breaks text into measured lines at maxW (std wrap).
+func wrapNotificationText(measure func(string, float64, int) float64, text string, maxW, size float64, weight int) []string {
+	if text == "" {
+		return nil
+	}
+	words := strings.Fields(text)
+	if len(words) == 0 {
+		return nil
+	}
+	var lines []string
+	cur := words[0]
+	for _, w := range words[1:] {
+		cand := cur + " " + w
+		if measure(cand, size, weight) <= maxW {
+			cur = cand
+			continue
+		}
+		lines = append(lines, cur)
+		cur = w
+	}
+	return append(lines, cur)
+}
+
+// paint draws the corner notification cards (newest on top).
 func (in *NotificationHostInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
 	}
-	t := in.ctx.Theme
-	cards := in.core.Notifications()
-	cardH := notificationCardHeight()
-	for i, n := range cards {
-		y := float64(i) * (cardH + 16)
-		bg := t.ColorBgElevated
-		rendering.FillRoundRect(pc, 0, y, size.Width, cardH, t.RadiusLG, bg.R, bg.G, bg.B, bg.A)
-		// 图标。
-		iconCol := t.ColorPrimary
-		switch n.Type {
-		case NoticeQueueNotificationSuccess:
-			iconCol = t.ColorSuccess
-		case NoticeQueueNotificationError:
-			iconCol = t.ColorError
-		case NoticeQueueNotificationWarning:
-			iconCol = t.ColorWarning
-		}
-		rendering.FillCircle(pc, 24, y+24, 8, iconCol.R, iconCol.G, iconCol.B, iconCol.A)
-		// title。
-		in.paintText(pc, n.Title, 44, y+20, t.FontSizeLG, t.ColorTextHeading, 600)
-		// description。
-		in.paintText(pc, n.Description, 44, y+44, t.FontSize, t.ColorText, 400)
-		// 关闭图标。
-		if n.Closable {
-			rendering.FillRect(pc, size.Width-28, y+16, 12, 12, t.ColorText.R, t.ColorText.G, t.ColorText.B, t.ColorText.A*0.6)
-		}
-		// 进度条（ShowProgress）。
-		if n.ShowProgress {
-			ratio := 0.6
-			if n.Duration > 0 {
-				ratio = n.Remaining / n.Duration
-			}
-			rendering.FillRect(pc, 0, y+cardH-3, size.Width*ratio, 3, t.ColorPrimary.R, t.ColorPrimary.G, t.ColorPrimary.B, t.ColorPrimary.A)
-		}
+	ch := in.chrome
+	// Canvas top is the first (topmost/newest) card: iterate reversed entries.
+	y := 0.0
+	for k := 0; k < len(in.cards); k++ {
+		lay := in.cards[len(in.cards)-1-k]
+		in.paintCard(pc, lay, y, ch)
+		y += lay.height + ch.StackGap
 	}
 }
 
-func (in *NotificationHostInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color, weight int) {
+func (in *NotificationHostInstance) paintCard(pc *rendering.PaintContext, lay notificationCardLayout, y float64, ch NotificationChrome) {
+	n := lay.entry
+	rendering.FillRoundRect(pc, 0, y, ch.Width, lay.height, ch.Radius, ch.Bg.R, ch.Bg.G, ch.Bg.B, ch.Bg.A)
+	closable := n.Closable
+	contentX := ch.PadH
+	if lay.iconOn {
+		col := NoticeQueueNotificationIconBg(in.ctx.Theme, n.Type)
+		name := notificationIconName(n)
+		if !prim.PaintAntdIcon(pc, ch.IconSize, name, "outlined", col, col, false) {
+			rendering.FillCircle(pc, contentX+ch.IconSize/2, y+ch.PadV+ch.IconSize/2, ch.IconSize/2, col.R, col.G, col.B, col.A)
+		}
+		contentX += ch.IconSize + ch.IconGap
+	}
+	cy := y + ch.PadV
+	for _, line := range lay.title {
+		in.paintText(pc, line, contentX, cy, ch.TitleFont, ch.TitleLine, ch.Title, 600)
+		cy += ch.TitleLine
+	}
+	if len(lay.desc) > 0 {
+		if len(lay.title) > 0 {
+			cy += ch.SectionGap
+		}
+		for _, line := range lay.desc {
+			in.paintText(pc, line, contentX, cy, ch.DescFont, ch.DescLine, ch.Desc, 400)
+			cy += ch.DescLine
+		}
+	}
+	if len(n.Actions) > 0 {
+		sectionRight := ch.Width - ch.PadH
+		ay := y + lay.height - ch.PadV - ch.ActionH
+		total := 0.0
+		widths := make([]float64, len(n.Actions))
+		for i, a := range n.Actions {
+			widths[i] = in.measure(a.Label, ch.ActionFont, 400) + ch.ActionPad*2
+			total += widths[i]
+		}
+		total += float64(len(n.Actions)-1) * ch.ActionGap
+		ax := sectionRight - total
+		for i, a := range n.Actions {
+			w := widths[i]
+			if a.Primary {
+				rendering.FillRoundRect(pc, ax, ay, w, ch.ActionH, ch.ActionR, ch.Primary.R, ch.Primary.G, ch.Primary.B, ch.Primary.A)
+				in.paintText(pc, a.Label, ax+ch.ActionPad, ay+(ch.ActionH-ch.ActionFont*in.ctx.Theme.LineHeight)/2, ch.ActionFont, ch.ActionFont*in.ctx.Theme.LineHeight, ch.OnPrimary, 400)
+			} else {
+				in.paintText(pc, a.Label, ax+ch.ActionPad, ay+(ch.ActionH-ch.ActionFont*in.ctx.Theme.LineHeight)/2, ch.ActionFont, ch.ActionFont*in.ctx.Theme.LineHeight, ch.Primary, 400)
+			}
+			ax += w + ch.ActionGap
+		}
+	}
+	if closable {
+		rc := rendering.Rect{Min: rendering.Point{X: ch.Width - ch.PadH - ch.CloseSize, Y: y + ch.PadV}, Max: rendering.Point{X: ch.Width - ch.PadH, Y: y + ch.PadV + ch.CloseSize}}
+		in.paintClose(pc, rc, ch)
+	}
+	if n.ShowProgress {
+		ratio := 1.0
+		if n.Duration > 0 {
+			ratio = n.Remaining / n.Duration
+			if ratio < 0 {
+				ratio = 0
+			} else if ratio > 1 {
+				ratio = 1
+			}
+		}
+		inset := ch.Radius
+		w := (ch.Width - inset*2) * ratio
+		rendering.FillRect(pc, inset, y+lay.height-ch.ProgressH, w, ch.ProgressH, ch.Progress.R, ch.Progress.G, ch.Progress.B, ch.Progress.A)
+	}
+}
+
+// notificationIconName maps a card type onto the official anticon glyph.
+func notificationIconName(n *NoticeQueueNotificationEntry) string {
+	if n.IconName != "" {
+		return n.IconName
+	}
+	switch n.Type {
+	case NoticeQueueNotificationSuccess:
+		return "check-circle"
+	case NoticeQueueNotificationError:
+		return "close-circle"
+	case NoticeQueueNotificationWarning:
+		return "exclamation-circle"
+	default:
+		return "info-circle"
+	}
+}
+
+func (in *NotificationHostInstance) paintText(pc *rendering.PaintContext, text string, x, y, fontSize, lineHeight float64, col theme.Color, weight int) {
 	if text == "" {
 		return
 	}
-	w := 400
-	if weight > 400 {
-		w = 600
-	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: prim.FontWeight(w)}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, x, cy - th/2)
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: prim.FontWeight(weight)}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	pc.PaintChildAt(lbl, x, y+(lineHeight-fontSize*in.ctx.Theme.LineHeight)/2)
+}
+
+func (in *NotificationHostInstance) paintClose(pc *rendering.PaintContext, rc rendering.Rect, ch NotificationChrome) {
+	cx := (rc.Min.X + rc.Max.X) / 2
+	cy := (rc.Min.Y + rc.Max.Y) / 2
+	half := ch.CloseSize * 0.3
+	col := ch.Icon
+	rendering.StrokeLine(pc, cx-half, cy-half, cx+half, cy+half, 1, col.R, col.G, col.B, col.A)
+	rendering.StrokeLine(pc, cx+half, cy-half, cx-half, cy+half, 1, col.R, col.G, col.B, col.A)
 }
 
 // Outer returns the render root.
@@ -151,12 +299,7 @@ func (in *NotificationHostInstance) Outer() rendering.RenderObject {
 
 // Size reports the host edges.
 func (in *NotificationHostInstance) Size() (float64, float64) {
-	n := in.Count()
-	h := float64(n) * (notificationCardHeight() + 16)
-	if h < 1 {
-		h = 1
-	}
-	return in.width, h
+	return in.chrome.Width, in.canvasH
 }
 
 // updateProps swaps props and refreshes.
