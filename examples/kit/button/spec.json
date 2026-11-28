@@ -1107,7 +1107,7 @@
     },
     {
       "key": "paddingInline",
-      "value": "paddingContentHorizontal-lineWidth=23"
+      "value": "paddingContentHorizontal-lineWidth=15"
     },
     {
       "key": "height",
@@ -1249,7 +1249,7 @@
     "stateMatrix": "color(3)×variant(6)×size(3)×disabled×loading×ghost×block×icon×theme(4)",
     "geometry": {
       "height": "controlHeight=32/SM=24/LG=40",
-      "padding": "paddingInline=paddingContentHorizontal-lineWidth=23/SM=7",
+      "padding": "paddingInline=paddingContentHorizontal-lineWidth=15/SM=7",
       "icon": "iconGap=marginXS=8；icon-only 宽=高",
       "font": "contentFontSize=fontSize 三档 fontWeight 400"
     },
@@ -1387,7 +1387,7 @@
               {
                 "kind": "fact",
                 "expr": "fact:btn#0.pad_h",
-                "expect": 23
+                "expect": 15
               },
               {
                 "kind": "fact",

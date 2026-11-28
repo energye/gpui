@@ -1514,3 +1514,16 @@
 | kit | `ui/kit/menu_state.go` | 菜单根包裹（Popup 锚点源）+ popup 登记/清理 + K4 计数 | — |
 | 示例 | `examples/kit/menu` | 3 官方卡（顶部导航/内嵌菜单/垂直菜单）+ 3 夹具；facts 覆盖模式/行高/缩进/组标题/浮层登记/live 选中与展开；`official_dom_*.json` + `officialcheck_*.json` 四主题 | 四主题读数 0 红 0 unmatched |
 | 测试 | `ui/kit/menu_placement_test.go`（新） | 三模式几何、浮层口径、dark 主题 | — |
+
+## 2026-11-28 修订（Modal 收口：内容驱动几何 + 官方读数 + Esc 拦截）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| theme | `ui/theme/algorithm.go` | `PaddingContentHorizontal` 由 sizeLG(24) 修正为 sizeMS(16)（官方 theme/util/alias.ts；`PaddingContentHorizontalLG` 仍 sizeLG）；`algorithm_test.go` 增 `paddingContentHorizontal`/`paddingContentHorizontalLG` 两行黄金对账 | 修正 Button paddingInline 15、Modal 页脚按钮内距 15 |
+| kit | `ui/kit/modal_host_theme.go` | +`ModalChrome`；+`ResolveModalChrome(seed) ModalChrome`（内容内距 paddingMD/paddingContentHorizontalLG、header 行高与下距 marginXS、body 行高/段距、footer 上距 marginSM、按钮高/内距/圆角/间距、关闭按钮尺寸/内缩/图标、面板·遮罩·按钮色） | 官方 6.5.1 modal 读数（default/compact 双档） |
+| kit | `ui/kit/modal_host_render.go` | +`ModalPanelLayout`（面板 + header/body/footer 带 + close/ok/cancel 矩形）；+`ComputeModalPanel(...)` 内容驱动面板高（三段正文 218、compact 190；header/body、body/footer 边距按 margin collapse）；移除 `ComputeModalHostPanel`（由 `ComputeModalPanel` 承接；`ResolveModalHostWidth`/`ZIndexForDepth` 保留） | 组件与宿主共用单点几何 |
+| kit | `ui/kit/modal_render.go` | 标题 16/24·600、正文多段渲染、关闭图标描线、页脚按钮几何（高 32/28、内距 15/11、圆角 6、间距 8/4、右内距 24/16）；onOk/onCancel/关闭/遮罩只回调不改开合（官方语义）；+`Layout()` / `PressEsc()` / `HandleKey(input.KeyEvent)`；面板/正文色走 `ModalChrome` | 官方读数对齐 |
+| kit | `ui/kit/modal_state.go` | modal 打开时向窗口注册 Esc 拦截（keyboard 选项门控），关闭/Dispose 移除 | Esc 关闭链路 |
+| kit | `ui/kit/window.go`（共享件） | +`AddKeyHandler(fn func(input.KeyEvent) bool) func()`（顶层优先，返回移除函数）；+`dispatchKey`（拦截器 true 即吞掉，之后才到 `OnKey` 观察者） | Modal/Drawer Esc 通道 |
+| 示例 | `examples/kit/modal` | 2 官方卡（基本 / 自定义模态的宽度 1000+居中）；三段正文夹具；facts 覆盖 panel_x/y/w/h、内距、header/footer、按钮、关闭、回调计数；`official_dom_*.json` + `officialcheck_*.json` 四主题各 20 行 | 四主题读数 0 红 0 unmatched |
+| 测试 | `ui/kit/modal_host_render_test.go` | 改走 `ComputeModalPanel`（内容驱动）；`testdata/modal_host_cases.json` centered 期望改 291/218 | — |

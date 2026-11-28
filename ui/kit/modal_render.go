@@ -10,10 +10,14 @@
 
 package kit
 
-// modal_render.go — Modal 实例（遮罩铺满 + 面板：title/content/footer 按钮）。
-// 几何复用 G1 ComputeModalHostPanel；确认/取消按钮 OnTapAt 分区命中。
+// modal_render.go — Modal 实例（遮罩铺满 + 内容驱动面板：title/body/footer 按钮）。
+// 几何走 ComputeModalPanel（官方 6.5.1 读数），点击回调不改开合状态（官方语义：
+// onOk/onCancel 由使用方决定是否关闭）。
 
 import (
+	"strings"
+
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
@@ -25,11 +29,12 @@ type ModalInstance struct {
 	props  ModalProps
 	ctx    ScopeCtx
 	open   bool
-	panel  ModalHostPanelRect
+	chrome ModalChrome
+	lines  []string
+	layout ModalPanelLayout
 	region *behavior.InteractiveRegion
 	face   *rendering.RenderBox
 	outer  rendering.RenderObject
-	okRect, cancelRect rendering.Rect
 }
 
 // BuildModal constructs one Modal render subtree.
@@ -48,30 +53,67 @@ func (in *ModalInstance) IsOpen() bool { return in.open }
 
 // SetOpen flips the modal.
 func (in *ModalInstance) SetOpen(o bool) {
+	was := in.open
 	in.open = o
-	if o == false && in.props.AfterClose != nil {
+	if was && !o && in.props.AfterClose != nil {
 		in.props.AfterClose()
 	}
 	in.refresh()
 }
 
 // PanelRect reports the panel geometry (facts).
-func (in *ModalInstance) PanelRect() ModalHostPanelRect { return in.panel }
+func (in *ModalInstance) PanelRect() ModalHostPanelRect { return in.layout.ModalHostPanelRect }
+
+// Layout reports the full panel layout (facts).
+func (in *ModalInstance) Layout() ModalPanelLayout { return in.layout }
+
+// PressEsc fires onCancel when the keyboard option is on.
+func (in *ModalInstance) PressEsc() bool {
+	if !in.open {
+		return false
+	}
+	kb := true
+	if in.props.KeyboardSet {
+		kb = in.props.Keyboard
+	}
+	if !kb {
+		return false
+	}
+	if in.props.OnCancel != nil {
+		in.props.OnCancel()
+	}
+	return true
+}
+
+// HandleKey routes one key event into the modal (window overlay interceptor).
+func (in *ModalInstance) HandleKey(ev input.KeyEvent) bool {
+	if ev.Pressed && ev.Key == input.KeyEscape {
+		return in.PressEsc()
+	}
+	return false
+}
+
+// measure returns text width in logical px for the current face.
+func (in *ModalInstance) measure(fontSize float64, weight int) func(string) float64 {
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fontSize, Weight: prim.FontWeight(weight)}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	return probe.MeasureWidth
+}
 
 // refresh rebuilds the overlay face (mask + panel).
 func (in *ModalInstance) refresh() {
-	cfg := ModalToHostConfig(in.props)
-	in.panel = ComputeModalHostPanel(in.props.ViewportW, in.props.ViewportH, cfg, 1000)
-	// 页脚按钮几何（右对齐）。
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	btnH := 32.0
-	by := in.panel.Y + in.panel.H - 16 - btnH
-	okW := probe.MeasureWidth(in.props.OkText) + 24
-	okX := in.panel.X + in.panel.W - 16 - okW
-	in.okRect = rendering.Rect{Min: rendering.Point{X: okX, Y: by}, Max: rendering.Point{X: okX + okW, Y: by + btnH}}
-	canW := probe.MeasureWidth(in.props.CancelText) + 24
-	canX := okX - 8 - canW
-	in.cancelRect = rendering.Rect{Min: rendering.Point{X: canX, Y: by}, Max: rendering.Point{X: canX + canW, Y: by + btnH}}
+	in.chrome = ResolveModalChrome(in.ctx.Theme)
+	in.lines = splitModalLines(in.props.Content)
+	w := in.props.Width
+	if !in.props.WidthSet && w <= 0 {
+		w = 520
+	}
+	hasTitle := in.props.Title != ""
+	hasBody := len(in.lines) > 0
+	hasFooter := in.props.Footer
+	hasClose := in.props.Closable
+	in.layout = ComputeModalPanel(in.props.ViewportW, in.props.ViewportH, w, in.props.Centered, 1000,
+		in.chrome, len(in.lines), hasTitle, hasBody, hasFooter, hasClose,
+		in.measure(in.chrome.ButtonFontSize, 400), in.props.OkText, in.props.CancelText)
 
 	in.face = prim.NewCustomPaint(in.props.ViewportW, in.props.ViewportH, in.paint, true, nil)
 	in.face.SetDebugName("modal-" + in.props.TrackID)
@@ -85,26 +127,42 @@ func (in *ModalInstance) refresh() {
 	in.outer = outer
 }
 
-// onTapAt routes ok/cancel/mask clicks.
-func (in *ModalInstance) onTapAt(x, y float64) {
-	if rectContains(in.okRect, x, y) {
-		if in.props.OnOk != nil {
-			in.props.OnOk()
-		}
-		return
+func splitModalLines(content string) []string {
+	if content == "" {
+		return nil
 	}
-	if rectContains(in.cancelRect, x, y) {
+	raw := strings.Split(content, "\n")
+	out := raw[:0]
+	for _, s := range raw {
+		out = append(out, s)
+	}
+	return out
+}
+
+// onTapAt routes close/ok/cancel/mask clicks (callbacks only; no auto-close).
+func (in *ModalInstance) onTapAt(x, y float64) {
+	if in.props.Closable && rectContains(in.layout.Close, x, y) {
 		if in.props.OnCancel != nil {
 			in.props.OnCancel()
 		}
-		in.SetOpen(false)
 		return
 	}
-	// 遮罩点击关闭（maskClosable 默认 true）。
-	if in.props.Mask && !rectContains(rendering.Rect{
-		Min: rendering.Point{X: in.panel.X, Y: in.panel.Y},
-		Max: rendering.Point{X: in.panel.X + in.panel.W, Y: in.panel.Y + in.panel.H},
-	}, x, y) {
+	if in.props.Footer {
+		if rectContains(in.layout.OkRect, x, y) {
+			if in.props.OnOk != nil {
+				in.props.OnOk()
+			}
+			return
+		}
+		if rectContains(in.layout.CancelRect, x, y) {
+			if in.props.OnCancel != nil {
+				in.props.OnCancel()
+			}
+			return
+		}
+	}
+	panel := rectXYWH(in.layout.X, in.layout.Y, in.layout.W, in.layout.H)
+	if in.props.Mask && !rectContains(panel, x, y) {
 		closable := true
 		if in.props.MaskClosable != nil {
 			closable = *in.props.MaskClosable
@@ -113,76 +171,78 @@ func (in *ModalInstance) onTapAt(x, y float64) {
 			if in.props.OnCancel != nil {
 				in.props.OnCancel()
 			}
-			in.SetOpen(false)
 		}
 	}
 }
 
-// paint draws mask + panel + title + content + footer.
+// paint draws mask + panel + title + body + close icon + footer.
 func (in *ModalInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
 	}
-	t := in.ctx.Theme
-	// 遮罩。
+	ch := in.chrome
 	if in.props.Mask {
-		m := t.ColorBgMask
+		m := ch.Mask
 		rendering.FillRect(pc, 0, 0, size.Width, size.Height, m.R, m.G, m.B, m.A)
 	}
-	// 面板。
-	p := in.panel
-	rendering.FillRoundRect(pc, p.X, p.Y, p.W, p.H, t.RadiusLG, t.ColorBgElevated.R, t.ColorBgElevated.G, t.ColorBgElevated.B, t.ColorBgElevated.A)
-	// title。
-	y := p.Y + 16
-	if in.props.Title != "" {
-		in.paintText(pc, in.props.Title, p.X+24, y+12, t.FontSizeLG, t.ColorTextHeading, 600)
-		y += 32
+	p := in.layout
+	if p.W > 0 && p.H > 0 {
+		bg := ch.PanelBg
+		rendering.FillRoundRect(pc, p.X, p.Y, p.W, p.H, ch.Radius, bg.R, bg.G, bg.B, bg.A)
 	}
-	// content。
-	if in.props.Content != "" {
-		in.paintText(pc, in.props.Content, p.X+24, y+10, t.FontSize, t.ColorText, 400)
+	if p.Header.Max.Y > p.Header.Min.Y {
+		in.paintText(pc, in.props.Title, p.Header.Min.X, p.Header.Min.Y, ch.HeaderFontSize, ch.HeaderLineHeight, ch.Title, 600)
 	}
-	// 关闭图标（右上）。
-	if in.props.Closable {
-		rendering.FillRect(pc, p.X+p.W-32, p.Y+16, 14, 14, t.ColorText.R, t.ColorText.G, t.ColorText.B, t.ColorText.A*0.6)
+	for i, line := range in.lines {
+		ly := p.Body.Min.Y + float64(i)*(ch.BodyLineHeight+ch.ParagraphMargin)
+		in.paintText(pc, line, p.Body.Min.X, ly, ch.BodyFontSize, ch.BodyLineHeight, ch.Content, 400)
 	}
-	// 页脚按钮（Footer=true 时）。
+	if p.Close.Max.X > p.Close.Min.X {
+		in.paintClose(pc, p.Close, ch)
+	}
 	if in.props.Footer {
-		in.paintButton(pc, in.cancelRect, in.props.CancelText, t.ColorText, theme.RGBA(0, 0, 0, 0), t.ColorBorder)
+		in.paintButton(pc, p.CancelRect, in.props.CancelText, ch.ButtonText, ch.ButtonBg, ch.ButtonBorder, ch)
+		okBg, okBorder, okText := ch.OkBg, ch.OkBorder, ch.OkText
 		if in.props.OkType == "default" {
-			in.paintButton(pc, in.okRect, in.props.OkText, t.ColorText, theme.RGBA(0, 0, 0, 0), t.ColorBorder)
-		} else {
-			in.paintButton(pc, in.okRect, in.props.OkText, theme.Hex("#ffffff"), t.ColorPrimary, t.ColorPrimary)
+			okBg, okBorder, okText = ch.ButtonBg, ch.ButtonBorder, ch.ButtonText
 		}
+		in.paintButton(pc, p.OkRect, in.props.OkText, okText, okBg, okBorder, ch)
 	}
 }
 
-func (in *ModalInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color, weight int) {
+func (in *ModalInstance) paintText(pc *rendering.PaintContext, text string, x, y, fontSize, lineHeight float64, col theme.Color, weight int) {
 	if text == "" {
 		return
 	}
-	w := 400
-	if weight > 400 {
-		w = 600
-	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: prim.FontWeight(w)}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, x, cy - th/2)
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: prim.FontWeight(weight)}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	pc.PaintChildAt(lbl, x, y+(lineHeight-fontSize*in.ctx.Theme.LineHeight)/2)
 }
 
-func (in *ModalInstance) paintButton(pc *rendering.PaintContext, rc rendering.Rect, text string, fg, bg, border theme.Color) {
+func (in *ModalInstance) paintClose(pc *rendering.PaintContext, rc rendering.Rect, ch ModalChrome) {
+	cx := (rc.Min.X + rc.Max.X) / 2
+	cy := (rc.Min.Y + rc.Max.Y) / 2
+	half := ch.CloseIconSize * 0.34 // anticon close path spans ~12.3 of the 16 box
+	col := ch.Icon
+	rendering.StrokeLine(pc, cx-half, cy-half, cx+half, cy+half, 1, col.R, col.G, col.B, col.A)
+	rendering.StrokeLine(pc, cx+half, cy-half, cx-half, cy+half, 1, col.R, col.G, col.B, col.A)
+}
+
+func (in *ModalInstance) paintButton(pc *rendering.PaintContext, rc rendering.Rect, text string, fg, bg, border theme.Color, ch ModalChrome) {
 	w := rc.Max.X - rc.Min.X
 	h := rc.Max.Y - rc.Min.Y
+	if w <= 0 || h <= 0 {
+		return
+	}
 	if bg.A > 0 {
-		rendering.FillRoundRect(pc, rc.Min.X, rc.Min.Y, w, h, in.ctx.Theme.Radius, bg.R, bg.G, bg.B, bg.A)
+		rendering.FillRoundRect(pc, rc.Min.X, rc.Min.Y, w, h, ch.ButtonRadius, bg.R, bg.G, bg.B, bg.A)
 	}
 	if border.A > 0 {
-		rendering.StrokeRectBorder(pc, rc.Min.X, rc.Min.Y, w, h, in.ctx.Theme.Radius, 1, border.R, border.G, border.B, border.A)
+		rendering.StrokeRectBorder(pc, rc.Min.X, rc.Min.Y, w, h, ch.ButtonRadius, 1, border.R, border.G, border.B, border.A)
 	}
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	tw := probe.MeasureWidth(text)
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Color: fg, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	pc.PaintChildAt(lbl, rc.Min.X + (w-tw)/2, rc.Min.Y + (h-in.ctx.Theme.FontSize*in.ctx.Theme.LineHeight)/2)
+	tw := in.measure(ch.ButtonFontSize, 400)(text)
+	lineH := ch.ButtonFontSize * in.ctx.Theme.LineHeight
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: ch.ButtonFontSize, Color: fg, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	pc.PaintChildAt(lbl, rc.Min.X+(w-tw)/2, rc.Min.Y+(h-lineH)/2)
 }
 
 // Outer returns the overlay render root.

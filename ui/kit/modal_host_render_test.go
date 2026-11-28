@@ -4,21 +4,25 @@ import (
 	"testing"
 
 	"github.com/energye/gpui/ui/kit"
+	"github.com/energye/gpui/ui/theme"
 )
 
 func TestModalHost_PanelGeometryMatchesCases(t *testing.T) {
 	cases := loadHostCases(t)
 	top := cases["panel_top"].(map[string]any)
 	cfg := kit.DefaultModalHostConfirmConfig()
-	r := kit.ComputeModalHostPanel(1200, 800, cfg, 1000)
-	if r.W != top["want_w"].(float64) || r.X != top["want_x"].(float64) || r.Y != top["want_y"].(float64) {
-		t.Fatalf("panel = %.1f,%.1f,%.1f want 392,100,416", r.X, r.Y, r.W)
+	ch := kit.ResolveModalChrome(theme.DefaultTokens())
+	measure := func(s string) float64 { return float64(len([]rune(s))) * 7 }
+	lay := kit.ComputeModalPanel(1200, 800, kit.ResolveModalHostWidth(cfg), cfg.Centered, 1000,
+		ch, 1, true, true, true, false, measure, "OK", "Cancel")
+	if lay.W != top["want_w"].(float64) || lay.X != top["want_x"].(float64) || lay.Y != top["want_y"].(float64) {
+		t.Fatalf("panel = %.1f,%.1f,%.1f want 392,100,416", lay.X, lay.Y, lay.W)
 	}
 	cc := cases["centered_y"].(map[string]any)
-	cfg.Centered = true
-	rc := kit.ComputeModalHostPanel(1200, 800, cfg, 1010)
-	if rc.Y != cc["want_y"].(float64) {
-		t.Fatalf("centered y = %.1f want 290", rc.Y)
+	layC := kit.ComputeModalPanel(1200, 800, kit.ResolveModalHostWidth(cfg), true, 1010,
+		ch, 3, true, true, true, false, measure, "OK", "Cancel")
+	if layC.Y != cc["want_y"].(float64) || layC.H != cc["panel_h"].(float64) {
+		t.Fatalf("centered y/h = %.1f/%.1f want %v/%v", layC.Y, layC.H, cc["want_y"], cc["panel_h"])
 	}
 	if kit.ZIndexForDepth(1000, 2) != 1020 {
 		t.Fatal("depth 2 must be 1020")

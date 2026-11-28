@@ -49,6 +49,9 @@ type Window struct {
 	onResize         func(width, height float64)
 	onScale          func(scale float64)
 	onKey            func(input.KeyEvent)
+	// keyHandlers are overlay key interceptors (topmost last). A handler
+	// returning true consumes the event before it reaches onKey.
+	keyHandlers []*keyHandler
 	onPointer        func(input.PointerEvent)
 	onEvent          func(platform.Event)
 	// overlayCounts is the per-window overlay band counter registry
@@ -95,12 +98,7 @@ func newKitWindow(a *App, aw *application.Window, root Widget) (*Window, error) 
 	aw.OnResize(w.handleResize)
 	aw.OnScale(w.handleScale)
 	aw.OnKey(func(ev input.KeyEvent) {
-		w.mu.Lock()
-		fn := w.onKey
-		w.mu.Unlock()
-		if fn != nil {
-			fn(ev)
-		}
+		w.dispatchKey(ev)
 	})
 	aw.OnPointer(w.dispatchPointer)
 	aw.OnEvent(func(ev platform.Event) {
@@ -567,7 +565,7 @@ func (w *Window) OnScale(fn func(scale float64)) {
 	w.mu.Unlock()
 }
 
-// OnKey observes key events (chained after the input router).
+// OnKey observes key events (chained after overlay interceptors).
 func (w *Window) OnKey(fn func(input.KeyEvent)) {
 	if w == nil {
 		return
@@ -575,6 +573,54 @@ func (w *Window) OnKey(fn func(input.KeyEvent)) {
 	w.mu.Lock()
 	w.onKey = fn
 	w.mu.Unlock()
+}
+
+// keyHandler is one registered overlay key interceptor.
+type keyHandler struct {
+	fn func(input.KeyEvent) bool
+}
+
+// AddKeyHandler registers an overlay key interceptor (Modal/Drawer escape
+// handling). Handlers run topmost-first; returning true consumes the event.
+// The returned func removes this handler.
+func (w *Window) AddKeyHandler(fn func(input.KeyEvent) bool) func() {
+	if w == nil || fn == nil {
+		return func() {}
+	}
+	h := &keyHandler{fn: fn}
+	w.mu.Lock()
+	w.keyHandlers = append(w.keyHandlers, h)
+	w.mu.Unlock()
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			w.mu.Lock()
+			defer w.mu.Unlock()
+			for i, cur := range w.keyHandlers {
+				if cur == h {
+					w.keyHandlers = append(w.keyHandlers[:i], w.keyHandlers[i+1:]...)
+					return
+				}
+			}
+		})
+	}
+}
+
+// dispatchKey runs overlay interceptors topmost-first, then the observer.
+func (w *Window) dispatchKey(ev input.KeyEvent) {
+	w.mu.Lock()
+	handlers := make([]*keyHandler, len(w.keyHandlers))
+	copy(handlers, w.keyHandlers)
+	fn := w.onKey
+	w.mu.Unlock()
+	for i := len(handlers) - 1; i >= 0; i-- {
+		if handlers[i].fn(ev) {
+			return
+		}
+	}
+	if fn != nil {
+		fn(ev)
+	}
 }
 
 // addScrollable registers a scroll adapter for wheel handling. Deduped by

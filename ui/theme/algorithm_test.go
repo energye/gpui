@@ -166,6 +166,8 @@ func officialMap(t Tokens) map[string]any {
 	putN("padding", t.Padding)
 	putN("paddingMD", t.PaddingMD)
 	putN("paddingLG", t.PaddingLG)
+	putN("paddingContentHorizontal", t.PaddingContentHorizontal)
+	putN("paddingContentHorizontalLG", t.PaddingContentHorizontalLG)
 	putN("paddingXL", t.PaddingXL)
 	putN("marginXXS", t.MarginXXS)
 	putN("marginXS", t.MarginXS)

@@ -429,7 +429,9 @@ func applyAlias(t Tokens, seed Seed) Tokens {
 
 	t.PaddingXXS = t.SizeXXS
 	t.PaddingXS = t.SizeXS
-	t.PaddingContentHorizontal = t.SizeLG
+	// alias.ts: paddingContentHorizontal = sizeMS（Button paddingInline 消费），
+	// paddingContentHorizontalLG = sizeLG（Modal contentPadding 消费）。
+	t.PaddingContentHorizontal = t.SizeMS
 	t.PaddingContentHorizontalLG = t.SizeLG
 	t.PaddingContentVerticalSM = t.SizeXS
 	t.PaddingContentVertical = t.SizeSM

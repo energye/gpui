@@ -71,7 +71,7 @@
 > 2026-11-25 调研结论：**基础已备、缺采用**——不是从零造 F4。
 
 - **现状（已具备）**：`ui/overlay` 有完整 placement/flip（`Placement`/`Resolve`+`FlipPlacement`，`ResolveOptions{Flip,Shift,ViewportW/H,Gap}` 默认开 flip+shift）+ `Entry`（携带 Child RenderObject、X/Y/W/H 命中）+ `State`（`Insert/Remove`、`HitTestStack` overlay-first、`Paint` 由 embedder 在 `walkPresentTree` 里 `ov.Paint(pc)` 绘制出流）+ `FocusLock`；`behavior.OverlayTrigger` 封装 open/outside/Esc。
-- **真实架构（2026-11-25 复核修正）**：kit 现有弹层（Tooltip/Popover/Popconfirm/Dropdown/Menu）**并非**走 `overlay.State` 出流 band，而是 in-tree 的 `renderWithChildren` 叠层（`kit/element.go:475/482/559`，AbsoluteBox 在组件自身 render tree 内绝对定位）；**Modal/Drawer 走的是专门的「全窗宿主」`ModalHost`（`ui/kit/modal_host_*.go`，页面根渲染 `ViewportW/H` 全窗 paint）**。即 kit 层没有"通用弹层宿主"给下拉复用；`overlay.State` band 目前基本未被 kit 组件使用。
+- **真实架构（2026-11-25 复核修正）**：kit 现有弹层（Tooltip/Popover/Popconfirm/Dropdown/Menu）**并非**走 `overlay.State` 出流 band，而是 in-tree 的 `renderWithChildren` 叠层（`kit/element.go:475/482/559`，AbsoluteBox 在组件自身 render tree 内绝对定位）；**Modal/Drawer 走的是专门的「全窗宿主」`ModalHost`（`ui/kit/modal_host_*.go`，页面根渲染 `ViewportW/H` 全窗 paint）**。即 kit 层没有"通用弹层宿主"给下拉复用；`overlay.State` band 目前基本未被 kit 组件使用。**2026-11-28 补**：Modal 的 Esc 拦截经共享件 `Window.AddKeyHandler`（顶层优先、true 吞掉、之后才到 OnKey 观察者）落地，Drawer 可直接复用同一条按键拦截通道。
 - **缺口**：数据录入弹层（Select/AutoComplete/Mentions/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker）在组件内部 in-flow AbsoluteBox（弹层恒贴下方、撑高组件、被父裁剪、无 flip/placement）。
 - **标准做法（对齐 Flutter OverlayEntry / antd rc-trigger）**：两条路二选一——
   - **(A) 通用弹层宿主（对齐 ModalHost 范式，推荐)**：建一个窗口级 `PopupHost`（页面根、全窗），每个打开的下拉把弹层 RenderObject 交给 host，host 用 `overlay.Resolve(triggerWindowRect, ow, oh, Placement, {ViewportW/H,Gap,Flip,Shift})` 定位并出流绘制；组件 `Size()` 只算 trigger；命中/外点/Esc 走 host。与 Modal/Drawer 同构，复用其全窗宿主经验。

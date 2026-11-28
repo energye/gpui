@@ -1,6 +1,6 @@
 //----------------------------------------
 //
-// Copyright yanghy. All Rights Reserved.
+// Copyright © yanghy. All Rights Reserved.
 //
 // Licensed under Apache License Version 2.0, January 2004
 //
@@ -11,9 +11,10 @@
 package kit
 
 // modal_state.go — Modal 声明式 Widget（Flutter W1-W7）。open 时全屏叠遮罩+面板；
-// Build 注册 modal 浮层计数（K4）。
+// Build 注册 modal 浮层计数（K4）与窗口 Esc 拦截（keyboard 选项）。
 
 import (
+	"github.com/energye/gpui/ui/input"
 )
 
 // Modal builds one antd Modal（声明式入口）.
@@ -25,8 +26,9 @@ func (w modalWidget) CreateState() State { return &modalState{props: w.props} }
 
 type modalState struct {
 	StateBase
-	props ModalProps
-	inst  *ModalInstance
+	props     ModalProps
+	inst      *ModalInstance
+	removeKey func()
 }
 
 func (s *modalState) DidUpdateWidget(old, next Widget) {
@@ -47,6 +49,7 @@ func (s *modalState) Build(ctx BuildContext) Widget {
 			n = 1
 		}
 		w.SetOverlayCount("modal", n)
+		s.syncKeyHandler(w)
 	}
 	if !s.inst.IsOpen() {
 		return SizedBox(0, 0, nil)
@@ -54,4 +57,21 @@ func (s *modalState) Build(ctx BuildContext) Widget {
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
-func (s *modalState) Dispose() { s.inst = nil }
+// syncKeyHandler keeps one window escape interceptor while the modal is open.
+func (s *modalState) syncKeyHandler(w *Window) {
+	if s.inst.IsOpen() && s.removeKey == nil {
+		in := s.inst
+		s.removeKey = w.AddKeyHandler(func(ev input.KeyEvent) bool { return in.HandleKey(ev) })
+	} else if !s.inst.IsOpen() && s.removeKey != nil {
+		s.removeKey()
+		s.removeKey = nil
+	}
+}
+
+func (s *modalState) Dispose() {
+	if s.removeKey != nil {
+		s.removeKey()
+		s.removeKey = nil
+	}
+	s.inst = nil
+}

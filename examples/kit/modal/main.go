@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/energye/gpui/examples/internal/doc"
@@ -37,12 +38,16 @@ const windowW, windowH = 1200, 800
 
 const (
 	mdBasic = "基本"
-	mdWidth = "自定义宽度"
-	mdCenter = "垂直居中"
-	mdMask  = "无遮罩"
+	mdWidth = "自定义模态的宽度"
 )
 
-var mdOkCount int
+// 官方 basic 内容为三段 <p>Some contents...</p>（面板高由内容驱动 218/190）。
+const mdBody = "Some contents...\nSome contents...\nSome contents..."
+
+var (
+	mdOkCount     int
+	mdCancelCount int
+)
 
 type mdFixture struct {
 	ID    string
@@ -58,56 +63,60 @@ func mdFixtures() []mdFixture {
 	f0.Open = true
 	f0.OpenSet = true
 	f0.Title = "Basic Modal"
-	f0.Content = "Some contents..."
+	f0.Content = mdBody
 	f0.Width = 520
 	f0.WidthSet = true
 	f0.OnOk = func() { mdOkCount++ }
+	f0.OnCancel = func() { mdCancelCount++ }
 
 	f1 := def
 	f1.TrackID = "md#1"
 	f1.Open = true
 	f1.OpenSet = true
-	f1.Title = "Width Modal"
-	f1.Width = 800
+	f1.Title = "Modal 1000px width"
+	f1.Content = mdBody
+	f1.Width = 1000
 	f1.WidthSet = true
-
-	f2 := def
-	f2.TrackID = "md#2"
-	f2.Open = true
-	f2.OpenSet = true
-	f2.Title = "Centered"
-	f2.Centered = true
-
-	f3 := def
-	f3.TrackID = "md#3"
-	f3.Open = true
-	f3.OpenSet = true
-	f3.Title = "No Mask"
-	f3.Mask = false
-	f3.MaskSet = true
+	f1.Centered = true
+	f1.OnOk = func() { mdOkCount++ }
+	f1.OnCancel = func() { mdCancelCount++ }
 
 	return []mdFixture{
 		{ID: "md#0", Demo: mdBasic, Props: f0},
 		{ID: "md#1", Demo: mdWidth, Props: f1},
-		{ID: "md#2", Demo: mdCenter, Props: f2},
-		{ID: "md#3", Demo: mdMask, Props: f3},
 	}
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	ch := kit.ResolveModalChrome(tokens)
 	for i, f := range mdFixtures() {
 		id := fmt.Sprintf("md#%d.", i)
+		inst := kit.BuildModal(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
+		lay := inst.Layout()
 		out[id+"width"] = f.Props.Width
 		out[id+"centered"] = f.Props.Centered
 		out[id+"mask"] = f.Props.Mask
-		inst := kit.BuildModal(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
-		pr := inst.PanelRect()
-		out[id+"panel_w"] = pr.W
-		out[id+"panel_h"] = pr.H
 		out[id+"is_open"] = inst.IsOpen()
+		out[id+"panel_x"] = lay.X
+		out[id+"panel_y"] = lay.Y
+		out[id+"panel_w"] = lay.W
+		out[id+"panel_h"] = lay.H
+		out[id+"pad_top"] = lay.PadTop
+		out[id+"pad_left"] = lay.PadLeft
+		out[id+"header_h"] = lay.Header.Max.Y - lay.Header.Min.Y
+		out[id+"title_font"] = ch.HeaderFontSize
+		out[id+"footer_h"] = lay.Footer.Max.Y - lay.Footer.Min.Y
+		out[id+"btn_h"] = ch.ButtonHeight
+		out[id+"btn_pad"] = ch.ButtonPadH
+		out[id+"btn_radius"] = ch.ButtonRadius
+		out[id+"btn_gap"] = ch.ButtonGap
+		out[id+"close_size"] = ch.CloseSize
+		out[id+"ok_primary"] = f.Props.OkType == "primary"
+		out[id+"lines"] = float64(len(strings.Split(f.Props.Content, "\n")))
 	}
 	out["md.ok_count"] = float64(mdOkCount)
+	out["md.cancel_count"] = float64(mdCancelCount)
 	return out
 }
 
@@ -136,16 +145,14 @@ func mdPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "modal", Title: "Modal 对话框",
 		What: []string{
-			"对话框（对齐 antd Modal 6.5.1：遮罩 + 面板 + title/content/footer 按钮）",
-			"几何复用 G1 ComputeModalHostPanel：width=520、radius=borderRadiusLG=8、mask=colorBgMask、按钮高 32",
-			"实例模式：全屏遮罩 + 面板（ok/cancel/mask 点击分区）；Build 注册 modal 浮层计数（K4）",
+			"对话框（对齐 antd Modal 6.5.1：遮罩 + 内容驱动面板 + title/body/footer）",
+			"几何：面板宽 520、圆角 8、内容内距 20/24、header 24(标题 16/24)+8、footer 32(按钮高 32/内距 15/圆角 6/间距 8)",
+			"面板高由内容决定（三段正文 → 218；compact → 190）；onOk/onCancel/遮罩/Esc 只回调，开合由使用方控制",
 			"未实现：confirm 静态方法(G1 宿主)/web 专属 portal/classNames/动效",
 		},
 		Demos: []doc.Demo{
-			{Title: mdBasic, Note: "官方 basic：title+content+页脚。", Build: func(ctx kit.BuildContext) kit.Widget { return mdRow(mdBasic) }},
-			{Title: mdWidth, Note: "官方 width：宽 800。", Build: func(ctx kit.BuildContext) kit.Widget { return mdRow(mdWidth) }},
-			{Title: mdCenter, Note: "官方 centered：垂直居中。", Build: func(ctx kit.BuildContext) kit.Widget { return mdRow(mdCenter) }},
-			{Title: mdMask, Note: "官方 mask=false：无遮罩。", Build: func(ctx kit.BuildContext) kit.Widget { return mdRow(mdMask) }},
+			{Title: mdBasic, Note: "官方 basic：标题 + 三段正文 + 页脚。", Build: func(ctx kit.BuildContext) kit.Widget { return mdRow(mdBasic) }},
+			{Title: mdWidth, Note: "官方 width：宽 1000 + 垂直居中。", Build: func(ctx kit.BuildContext) kit.Widget { return mdRow(mdWidth) }},
 		},
 		API: modalAPITable(),
 	}
@@ -199,7 +206,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit modal — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit modal — 2 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, mdPage{})
 	if err != nil {
@@ -252,7 +259,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F4-modal", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F4-modal", "ok": true, "demos": 2, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

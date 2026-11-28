@@ -1,0 +1,148 @@
+{
+ "checks": [
+  {
+   "name": "遮罩底色",
+   "card": "portal",
+   "cls_contains": "ant-modal-mask",
+   "prop": "backgroundColor",
+   "expect_text": "rgba(0, 0, 0, 0.45)"
+  },
+  {
+   "name": "面板宽",
+   "card": "portal",
+   "cls_contains": "ant-modal-container",
+   "dim": "w",
+   "expect": 520
+  },
+  {
+   "name": "面板高",
+   "card": "portal",
+   "cls_contains": "ant-modal-container",
+   "dim": "h",
+   "expect": 218
+  },
+  {
+   "name": "面板底色",
+   "card": "portal",
+   "cls_contains": "ant-modal-container",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(255, 255, 255)"
+  },
+  {
+   "name": "内距上",
+   "card": "portal",
+   "cls_contains": "ant-modal-container",
+   "prop": "paddingTop",
+   "expect": 20.0
+  },
+  {
+   "name": "内距左",
+   "card": "portal",
+   "cls_contains": "ant-modal-container",
+   "prop": "paddingLeft",
+   "expect": 24.0
+  },
+  {
+   "name": "面板圆角",
+   "card": "portal",
+   "cls_contains": "ant-modal-container",
+   "prop": "borderTopLeftRadius",
+   "expect": 8.0
+  },
+  {
+   "name": "header 高",
+   "card": "portal",
+   "cls_contains": "ant-modal-header",
+   "dim": "h",
+   "expect": 24
+  },
+  {
+   "name": "header 下距",
+   "card": "portal",
+   "cls_contains": "ant-modal-header",
+   "prop": "marginBottom",
+   "expect": 8.0
+  },
+  {
+   "name": "标题字号",
+   "card": "portal",
+   "cls_contains": "ant-modal-title",
+   "prop": "fontSize",
+   "expect": 16.0
+  },
+  {
+   "name": "标题行高",
+   "card": "portal",
+   "cls_contains": "ant-modal-title",
+   "prop": "lineHeight",
+   "expect": 24.0
+  },
+  {
+   "name": "body 高",
+   "card": "portal",
+   "cls_contains": "ant-modal-body",
+   "dim": "h",
+   "expect": 94
+  },
+  {
+   "name": "footer 高",
+   "card": "portal",
+   "cls_contains": "ant-modal-footer",
+   "dim": "h",
+   "expect": 32
+  },
+  {
+   "name": "footer 上距",
+   "card": "portal",
+   "cls_contains": "ant-modal-footer",
+   "prop": "marginTop",
+   "expect": 12.0
+  },
+  {
+   "name": "确定按钮高",
+   "card": "portal",
+   "cls_contains": "ant-btn",
+   "text": "确 定",
+   "dim": "h",
+   "expect": 32
+  },
+  {
+   "name": "确定按钮内距",
+   "card": "portal",
+   "cls_contains": "ant-btn",
+   "text": "确 定",
+   "prop": "paddingLeft",
+   "expect": 15.0
+  },
+  {
+   "name": "确定按钮圆角",
+   "card": "portal",
+   "cls_contains": "ant-btn",
+   "text": "确 定",
+   "prop": "borderTopLeftRadius",
+   "expect": 6.0
+  },
+  {
+   "name": "确定按钮底色",
+   "card": "portal",
+   "cls_contains": "ant-btn",
+   "text": "确 定",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(22, 119, 255)"
+  },
+  {
+   "name": "关闭按钮宽",
+   "card": "portal",
+   "cls_contains": "ant-modal-close",
+   "dim": "w",
+   "expect": 32
+  },
+  {
+   "name": "关闭按钮高",
+   "card": "portal",
+   "cls_contains": "ant-modal-close",
+   "dim": "h",
+   "expect": 32
+  }
+ ]
+}

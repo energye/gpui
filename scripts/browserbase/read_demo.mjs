@@ -37,6 +37,7 @@ const selector = arg('selector', '');
 const maxElements = Number(arg('max-elements', '3000'));
 const hover = process.argv.includes('--hover');
 const click = process.argv.includes('--click');
+const portals = process.argv.includes('--portals');
 let clickCards = null;
 let clickBody = null;
 
@@ -245,6 +246,34 @@ if (profile === 'divider') {
     let n = 0;
     for (const c of clickCards) n += c.elements.length;
     data = { cards: clickCards, body: clickBody, count: n, truncated: false };
+  }
+  if (portals) {
+    const portal = await page.evaluate(({ selector, maxElements }) => {
+      const cs = (el, pseudo) => getComputedStyle(el, pseudo);
+      const rectOf = (el) => {
+        const r = el.getBoundingClientRect();
+        return { x: +r.x.toFixed(2), y: +r.y.toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2) };
+      };
+      const clsOf = (el) => (typeof el.className === 'string' ? el.className : (el.getAttribute('class') || ''));
+      const PROPS = ['color','backgroundColor','fontSize','fontWeight','lineHeight','width','height','minWidth','minHeight','maxWidth','marginTop','marginBottom','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderTopColor','borderTopLeftRadius','boxShadow','opacity','display','position','top','left'];
+      const roots = [...document.querySelectorAll('.ant-modal-root, .ant-message, .ant-notification, .ant-drawer-root')];
+      const elements = [];
+      let total = 0;
+      for (const root of roots) {
+        for (const el of [root, ...root.querySelectorAll('*')]) {
+          if (selector && !el.matches(selector)) continue;
+          if (total >= maxElements) break;
+          total++;
+          const st = cs(el);
+          const style = {};
+          for (const p of PROPS) style[p] = st[p];
+          elements.push({ tag: el.tagName.toLowerCase(), cls: clsOf(el), rect: rectOf(el), text: (el.textContent || '').trim().slice(0, 200), style });
+        }
+      }
+      return { card: 'portal', rect: roots.length ? rectOf(roots[0]) : { x: 0, y: 0, w: 0, h: 0 }, tree: { tag: 'div', cls: '', children: [] }, elements };
+    }, { selector, maxElements });
+    data.cards = [...data.cards, portal];
+    data.count += portal.elements.length;
   }
   console.log(JSON.stringify({ component, theme: themeLabel, profile: 'generic', width, ...data }, null, 1));
 }

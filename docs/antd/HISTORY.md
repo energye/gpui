@@ -3037,3 +3037,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0（default skipped=6 / dark=16 / compact=13 / dark-compact=16，均为主题门控）；四主题 `-fp check` red=0；officialcheck 四主题各 24 行 0 红 0 unmatched；officialrect red=0（unmatched=107 报告面）；api-audit 14 implemented/31 diff/red=0；coverage PASS（5 分区 20 用例 apiRows=45）；`go test ./ui/kit ./examples/kit/menu` 绿。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（水平 overflow/折叠、web 专属、classNames、动效/locale、item 渲染面 extra/href<已登记>）。PROGRESS **34 🟩 / 31 🟨**。
 - **提交**：本提交（`[组件] Menu 收口：三模式 + 子菜单浮层 PopupHost 出流 + 官方四主题读数（🟨→🟩）`）。
+
+### 组件轮：Modal 收口（🟨→🟩，第三十五个）（F4，2026-11-28）
+
+- **实现**：
+  - **面板几何改为内容驱动（官方 6.5.1 读数）**：`ResolveModalChrome` 从 token 链解出内容内距 `paddingMD paddingContentHorizontalLG`（20/24，compact 16/16）、header 行高 `lineHeightHeading5×fontSizeHeading5`（24/22）+ 下距 `marginXS`（8/4）、正文行高 22/20 与段距（=fontSize 14/12）、footer 上距 `marginSM`（12/8）、按钮高 `controlHeight`（32/28）、内距 `paddingContentHorizontal-lineWidth`（15/11）、圆角 6、间距 `marginXS`（8/4）、右内距 `paddingContentHorizontalLG`（24/16）、关闭按钮 `controlHeight` 方、内缩 `(heading 行高+2×padding-controlHeight)/2`（12/5）、图标 `fontSizeHeading5`。`ComputeModalPanel` 按 margin collapse 算 header→body / body→footer 间距：三段正文面板 520×218（compact 520×190），与官方 DOM 读数逐值一致。
+  - **绘制**：title 16/24·600、正文多段逐行、关闭图标两笔描线（`colorTextTertiary`）、页脚 cancel（白底+边框）与 OK（primary 实心）按官方按钮几何绘制。
+  - **交互语义修正**：onOk/onCancel/关闭叉/遮罩点击/Esc 只回调、不自行改开合（官方：开合由使用方控制）；Esc 经新增共享件 `Window.AddKeyHandler`（顶层优先、true 吞掉）落到 modal（keyboard 选项门控），Dispose 时移除。
+  - **共享根因修复**：`theme.PaddingContentHorizontal` 由 sizeLG(24) 修正为官方 sizeMS(16)（alias.ts），连带 Button paddingInline 15 归正、Radio/List 内距同步；`algorithm_test` 增两行黄金对账锁死。
+- **spec**：4 分区 15 用例、2 夹具（md#0 基本三段正文 / md#1 宽度 1000+居中）、minElements 2；差异 DIFF-001..004 不变。
+- **性能**：mount 0.014ms / 批量 100 1.78ms / 失效重算 0.007ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：面板几何单点 `ComputeModalPanel`（组件实例与 G1 宿主共用，删除旧 `ComputeModalHostPanel` 固定 220 分支）；颜色/几何单点 `ResolveModalChrome`；Esc 走共享 `Window.AddKeyHandler`（Drawer 可复用），未新建第二套按键通道；示例只调用公开 API，无组件行为副本。
+- **根因与修复层**：缺口=面板高写死 220、内距/header/footer/标题/按钮全按近似值画、点击自行改开合（偏离官方语义）、Esc 无窗口级拦截（均在组件层 `ui/kit/modal_*` 修复）；Button 内距偏差的根因在主题 token（`ui/theme/algorithm.go`），同轮修根、未在示例或组件层绕。
+- **方案取舍**：`Modal.confirm` 静态命令式（DIFF-001，G1 宿主）、web portal/modalRender（DIFF-002）、classNames/styles（DIFF-003）、动效与 locale 文案（DIFF-004）维持声明差异；遮罩按视口铺满（桌面无 document 滚动高度概念）；页面示例中弹层为文档流内 1200×800 画布块（非 Window 级 host），宽度卡官方读数未采（facts 自证 1000+居中）；按钮 hover/active 五态在 Modal 页脚未接（静态读数面）。
+- **完美形态四象限**：逻辑 单测（宿主几何/文案/主题皮肤）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 20 行 0 红 0 unmatched U；交互 15 例（OK/Cancel/遮罩/Esc 回调计数、宽度与居中）U；动画：无（声明差异）。
+- **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0（default skipped=5 / dark=11 / compact=9 / dark-compact=11，均为主题/车道门控）；四主题 `-fp check` red=0；officialcheck 四主题各 20 行 0 红 0 unmatched；officialrect red=0（unmatched=18 报告面）；api-audit 30 implemented/35 diff/red=0；coverage PASS（4 分区 15 用例 apiRows=65）；`go test ./ui/kit ./ui/theme ./examples/kit/modal` 绿；受影响 Button/Radio 四主题 fp 重基线 + `-spec-auto` failed=0（Button 旧 23 内距期望改 15）。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（confirm 静态/web 专属/classNames/动效·locale）。
+- **提交**：本提交（`[组件] Modal 收口：官方读数 + 内容驱动面板几何 + 宽度/键盘（🟨→🟩）`）。

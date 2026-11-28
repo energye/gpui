@@ -67,13 +67,13 @@
    "#ffffff",
    "#f9f9f9",
    "#adcfff",
-   "#d0e2fa",
-   "#f8f8f8",
-   "#f8f8f8",
-   "#fafcff",
-   "#f4f9ff",
-   "#c1dbff",
-   "#c1dbff",
+   "#dce7f8",
+   "#f6f6f6",
+   "#f7f9fc",
+   "#fbfdff",
+   "#e7f2ff",
+   "#a2c9ff",
+   "#ffffff",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -98,8 +98,8 @@
    "#ffffff",
    "#ffffff",
    "#f9f9f9",
-   "#fec0c0",
-   "#fee0e1",
+   "#fec0c1",
+   "#feebeb",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -131,7 +131,7 @@
    "#ffffff",
    "#f9f9f9",
    "#eff4fc",
-   "#f9fbfd",
+   "#fafbfd",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -164,7 +164,7 @@
    "#fdfdfd",
    "#f5f5f5",
    "#f2f2f2",
-   "#f8f8f8",
+   "#fafafa",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -194,8 +194,8 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#a6c9fa",
-   "#b4d1f8",
+   "#a7cafa",
+   "#c2d8f8",
    "#fefefe",
    "#ffffff",
    "#ffffff",
@@ -227,9 +227,9 @@
    "#ffffff",
    "#fdfdfd",
    "#a6c9fa",
-   "#95c0fc",
-   "#abceff",
-   "#f4f9ff",
+   "#97c1fc",
+   "#bad7ff",
+   "#ffffff",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -243,7 +243,7 @@
    "#ffffff",
    "#fdfdfd",
    "#dae1ec",
-   "#f9fbff",
+   "#fcfdff",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -264,12 +264,12 @@
   {
    "start": 5,
    "end": 432,
-   "ratio": 0.019377409765894908
+   "ratio": 0.0193773589032647
   },
   {
    "start": 441,
    "end": 443,
-   "ratio": 0.027916666666666666
+   "ratio": 0.024583333333333336
   },
   {
    "start": 468,
@@ -284,7 +284,7 @@
   {
    "start": 517,
    "end": 519,
-   "ratio": 0.065
+   "ratio": 0.058333333333333334
   },
   {
    "start": 524,
@@ -294,7 +294,7 @@
   {
    "start": 543,
    "end": 545,
-   "ratio": 0.065
+   "ratio": 0.058333333333333334
   },
   {
    "start": 570,
@@ -309,7 +309,7 @@
   {
    "start": 619,
    "end": 647,
-   "ratio": 0.07494233518218
+   "ratio": 0.06827566851551334
   },
   {
    "start": 672,
@@ -324,7 +324,7 @@
   {
    "start": 721,
    "end": 756,
-   "ratio": 0.053152447599859445
+   "ratio": 0.04643369759985944
   },
   {
    "start": 781,

@@ -22,7 +22,7 @@ func TestResolveButton_Geometry(t *testing.T) {
 	if r.Height != seed.ControlHeight {
 		t.Fatalf("height = %v", r.Height)
 	}
-	// paddingInline = paddingContentHorizontal-lineWidth = 24-1=23。
+	// paddingInline = paddingContentHorizontal-lineWidth = 16-1=15。
 	if r.PadH != seed.PaddingContentHorizontal-seed.LineWidth {
 		t.Fatalf("padH = %v", r.PadH)
 	}
