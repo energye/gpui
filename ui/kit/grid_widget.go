@@ -68,15 +68,24 @@ func (w rowWidget) renderWithChildren(ctx BuildContext, children []rendering.Ren
 	if hasOrder {
 		sort.SliceStable(entries, func(a, b int) bool { return entries[a].order < entries[b].order })
 	}
+	// 官方 gutter 模型（useGutter）：Row 负外边距 −g/2 + 每列 padding g/2；
+	// 这里用列内距等价（内容间距 = gutter），外缘不做出血（DIFF-004）。
+	g := w.props.Gutter
+	if g < 0 {
+		g = 0
+	}
+	gv := w.props.GutterV
+	if gv < 0 {
+		gv = 0
+	}
+	rowW := rowViewport(w.props)
+	unit := rowW / GridColumns
 	var items []prim.FlexItem
-	total := 0
 	for _, e := range entries {
 		if e.offset > 0 {
-			items = append(items, prim.FlexItem{Flex: e.offset, IsSpacer: true, Tight: true})
-			total += e.offset
+			sp := prim.NewSizedBox(unit*float64(e.offset), 0, nil)
+			items = append(items, prim.FlexItem{Child: sp, IsSpacer: true})
 		}
-		// ColProps.Flex 显式份额优先（官方 flex 属性：数字=flex:n n auto）；
-		// 否则按 span 占份。
 		share := e.span
 		if e.flexSet && e.flex > 0 {
 			share = int(e.flex)
@@ -84,13 +93,14 @@ func (w rowWidget) renderWithChildren(ctx BuildContext, children []rendering.Ren
 				share = 1
 			}
 		}
-		items = append(items, prim.FlexItem{Child: e.ro, Flex: share, Tight: true})
-		total += share
+		child := e.ro
+		if g > 0 || gv > 0 {
+			child = prim.NewPaddingBox(prim.EdgeInsets{Top: gv / 2, Bottom: gv / 2, Left: g / 2, Right: g / 2}, child)
+		}
+		col := prim.NewSizedBox(unit*float64(share), 0, child)
+		items = append(items, prim.FlexItem{Child: col})
 	}
-	if total < GridColumns {
-		items = append(items, prim.FlexItem{Flex: GridColumns - total, IsSpacer: true, Tight: true})
-	}
-	f := prim.NewFlexBoxJustify(true, w.props.Gutter, flexCrossAlign(w.props.Align), w.props.Justify, RowWrap(w.props), ctx.Dir(), items)
+	f := prim.NewFlexBoxJustify(true, 0, flexCrossAlign(w.props.Align), w.props.Justify, RowWrap(w.props), ctx.Dir(), items)
 	return f
 }
 

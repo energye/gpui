@@ -353,14 +353,13 @@
     "structure": {
       "sections": [
         "说明",
-        "基本",
-        "间隔",
-        "偏移",
+        "基础栅格",
+        "区块间隔",
         "对齐",
         "功能 API 表"
       ],
       "apiRows": 17,
-      "minElements": 4
+      "minElements": 3
     },
     "sections": [
       {
@@ -372,134 +371,167 @@
               {
                 "kind": "exists",
                 "anchor": "gr",
-                "min": 4
+                "min": 3,
+                "note": "3 个 TrackedRect（gr#0..#2）"
               }
             ]
           },
           {
-            "name": "G-05 泛化",
+            "name": "G-05 断点表",
             "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:gr.bp_md",
+                "expect": 768
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "基础栅格",
+        "cases": [
+          {
+            "name": "GR-b1 栏数与列宽（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:gr#0.cols",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr#0.span_sum",
+                "expect": 96
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr#0.row_w",
+                "expect": 1152
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr#0.col6_w",
+                "expect": 288
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr#0.gutter",
+                "expect": 0
+              },
               {
                 "kind": "fact",
                 "expr": "fact:gr#0.wrap",
                 "expect": true
               }
             ]
-          }
-        ]
-      },
-      {
-        "name": "基本",
-        "cases": [
-          {
-            "name": "P-INK 墨迹显形（default）",
-            "theme": "default",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "gr#0"
-            },
-            "then": [
-              {
-                "kind": "inkBand",
-                "anchor": "gr#0",
-                "max_offset": 100000,
-                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
-              }
-            ]
           },
           {
-            "name": "P-INK 墨迹显形（dark）",
-            "theme": "dark",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "gr#0"
-            },
-            "then": [
-              {
-                "kind": "inkBand",
-                "anchor": "gr#0",
-                "max_offset": 100000,
-                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（compact）",
-            "theme": "compact",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "gr#0"
-            },
-            "then": [
-              {
-                "kind": "inkBand",
-                "anchor": "gr#0",
-                "max_offset": 100000,
-                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark-compact）",
-            "theme": "dark-compact",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "gr#0"
-            },
-            "then": [
-              {
-                "kind": "inkBand",
-                "anchor": "gr#0",
-                "max_offset": 100000,
-                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
-              }
-            ]
-          },
-          {
-            "name": "GR-b1 3列",
+            "name": "GR-b2 响应式断点",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:gr#0.cols",
-                "expect": 3
+                "expr": "fact:gr.bp0",
+                "expect": 24
               },
               {
                 "kind": "fact",
-                "expr": "fact:gr#0.span_sum",
-                "expect": 24
+                "expr": "fact:gr.bp1",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr.bp2",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr.bp3",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr.bp4",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr.bp5",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr.bp_xs",
+                "expect": 480
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr.bp_sm",
+                "expect": 576
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr.bp_lg",
+                "expect": 992
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr.bp_xl",
+                "expect": 1200
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr.bp_xxl",
+                "expect": 1600
               }
             ]
           }
         ]
       },
       {
-        "name": "间隔",
+        "name": "区块间隔",
         "cases": [
           {
-            "name": "GR-g1 gutter",
+            "name": "GR-g1 gutter 几何（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:gr#1.gutter",
                 "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr#1.gutter_pad",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr#1.cols",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr#1.span_sum",
+                "expect": 24
               }
             ]
-          }
-        ]
-      },
-      {
-        "name": "偏移",
-        "cases": [
+          },
           {
-            "name": "GR-o1 2列",
-            "theme": "default",
+            "name": "GR-g1c gutter（compact 同档）",
+            "theme": "compact",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:gr#2.cols",
-                "expect": 2
+                "expr": "fact:gr#1.gutter",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr#1.col6_w",
+                "expect": 288
               }
             ]
           }
@@ -509,13 +541,23 @@
         "name": "对齐",
         "cases": [
           {
-            "name": "GR-j1 justify",
+            "name": "GR-j1 居中（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:gr#3.justify",
-                "expect": 3
+                "expr": "fact:gr#2.justify",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr#2.cols",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:gr#2.span_sum",
+                "expect": 16
               }
             ]
           }

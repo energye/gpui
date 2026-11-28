@@ -3138,3 +3138,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 10 行 0 红 0 unmatched；officialrect red=0（见输出报告面）；api-audit red=0；coverage PASS（4 分区 12 用例 apiRows=15）；`go test ./ui/kit ./ui/rendering ./examples/kit/layout` 绿。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（响应式 breakpoint/classNames·styles/自定义 trigger）。
 - **提交**：本提交（`[组件] Layout 收口：官方读数 + header/footer/sider 几何 + Flex stretch 修正（🟨→🟩）`）。
+
+### 组件轮：Grid 收口（🟨→🟩，第四十一个）（F5 栅格，2026-11-28）
+
+- **实现**：
+  - **列宽模型修正（根因）**：原实现用「span 份额 + 尾部 spacer」把比例拉回 24 栏，导致 justify/offset 失效、列宽随兄弟变化。改为官方模型：列宽 = span/24 × 行宽（`SizedBox` 固定宽），offset 以等宽占位列前移，行内不再追加尾部 spacer——justify（start/center/end/space-*）与 align 由引擎 Flex 真生效。
+  - **gutter 官方模型**：列内距 = gutter/2（水平）、gutterV/2（垂直），内容间距 = gutter；外缘负边距出血未做（DIFF-004，差 g/2）。
+  - **响应式断点修正**：`xs` 为上限断点（<576）而非 min-width 480；sm..xxxl 维持 min-width（480/576/768/992/1200/1600/1920）。
+- **spec**：5 分区 8 用例、3 夹具（gr#0 基础栅格 4 行 / gr#1 区块间隔 / gr#2 对齐）、minElements 3；差异 DIFF-001..004。
+- **性能**：mount 0.207ms / 批量 100 13.4ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：列宽/offset 单点 `GridColumns` 与 `rowViewport`；justify/align 复用引擎 Flex（不复制分布算法）；gutter 内距与 Row 无第二套间距实现。
+- **根因与修复层**：缺口=尾部 spacer 干扰 justify/offset、gutter 双倍间距、xs 断点语义错（组件层 `ui/kit/grid_widget.go`/`grid_props.go` 修复，非示例绕）。
+- **方案取舍**：push/pull（DIFF-001，相对位移 transform）、响应式对象写法（DIFF-002，当前按数字断点字段）、classNames（DIFF-003）、gutter 外缘负边距出血（DIFF-004）维持声明差异；栅格不画背景/边框（内容由使用方）。
+- **完美形态四象限**：逻辑 单测（断点/预算 facts）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 3 行 0 红 0 unmatched U；交互 8 例（栏数/断点表/gutter/对齐）U；动画：无。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 3 行 0 红 0 unmatched；officialrect red=0（unmatched=53 报告面）；api-audit red=0；coverage PASS（5 分区 8 用例 apiRows=17，token SKIP=官方 prepareComponentToken 不可解析）；`go test ./ui/kit ./examples/kit/grid` 绿；本轮仅动组件专属文件。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（push/pull/响应式对象/classNames/gutter 出血）。
+- **提交**：本提交（`[组件] Grid 收口：固定列宽 + gutter 内距 + justify/断点修正（🟨→🟩）`）。

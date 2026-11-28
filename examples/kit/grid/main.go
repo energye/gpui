@@ -36,30 +36,23 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	grBasic  = "基本"
-	grGutter = "间隔"
-	grOffset = "偏移"
+	grBasic   = "基础栅格"
+	grGutter  = "区块间隔"
 	grJustify = "对齐"
 )
-
-func grCell(span int, label string) kit.Widget {
-	t := theme.DefaultTokens()
-	return kit.GridCol(kit.ColProps{Span: span},
-		kit.Padding(kit.EdgeInsetsAll(8),
-			kit.SizedBox(0, 40, kit.DecoratedBox(kit.PrimDecorSpec{Bg: t.ColorPrimaryBg, Radius: 4},
-				kit.Center(kit.Text(label, kit.TextColor(t.ColorText)))))))
-}
 
 type grFixture struct {
 	ID    string
 	Demo  string
 	Props kit.RowProps
-	Spans []int
+	Rows  [][]int
 }
+
+const grRowWidth = 1152.0
 
 func grFixtures() []grFixture {
 	def := kit.DefaultRowProps()
-	def.Width = 720
+	def.Width = grRowWidth
 
 	f0 := def
 	f0.TrackID = "gr#0"
@@ -70,38 +63,70 @@ func grFixtures() []grFixture {
 
 	f2 := def
 	f2.TrackID = "gr#2"
-
-	f3 := def
-	f3.TrackID = "gr#3"
-	f3.Justify = kit.FlexJustifySpaceBetween
+	f2.Justify = kit.FlexJustifyCenter
+	f2.JustifySet = true
 
 	return []grFixture{
-		{ID: "gr#0", Demo: grBasic, Props: f0, Spans: []int{8, 8, 8}},
-		{ID: "gr#1", Demo: grGutter, Props: f1, Spans: []int{6, 6, 6, 6}},
-		{ID: "gr#2", Demo: grOffset, Props: f2, Spans: []int{12, 12}},
-		{ID: "gr#3", Demo: grJustify, Props: f3, Spans: []int{6, 6}},
+		{ID: "gr#0", Demo: grBasic, Props: f0, Rows: [][]int{{24}, {12, 12}, {8, 8, 8}, {6, 6, 6, 6}}},
+		{ID: "gr#1", Demo: grGutter, Props: f1, Rows: [][]int{{6, 6, 6, 6}}},
+		{ID: "gr#2", Demo: grJustify, Props: f2, Rows: [][]int{{4, 4, 4, 4}}},
 	}
+}
+
+func grCell(span int, label string) kit.Widget {
+	t := theme.DefaultTokens()
+	return kit.GridCol(kit.ColProps{Span: span},
+		kit.Padding(kit.EdgeInsetsAll(8),
+			kit.SizedBox(0, 40, kit.DecoratedBox(kit.PrimDecorSpec{Bg: t.ColorPrimaryBg, Radius: 4},
+				kit.Center(kit.Text(label, kit.TextColor(t.ColorText)))))))
+}
+
+func grRowWidget(f grFixture) kit.Widget {
+	var rows []kit.Widget
+	for _, spans := range f.Rows {
+		var cols []kit.Widget
+		for _, sp := range spans {
+			cols = append(cols, grCell(sp, fmt.Sprintf("col-%d", sp)))
+		}
+		rows = append(rows, kit.GridRow(f.Props, cols...))
+	}
+	return kit.ColumnSpacing(12, rows...)
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
 	for i, f := range grFixtures() {
 		id := fmt.Sprintf("gr#%d.", i)
+		cols := 0
+		sum := 0
+		for _, row := range f.Rows {
+			cols += len(row)
+			for _, sp := range row {
+				sum += sp
+			}
+		}
 		out[id+"gutter"] = f.Props.Gutter
+		out[id+"gutter_pad"] = f.Props.Gutter / 2
 		out[id+"wrap"] = kit.RowWrap(f.Props)
-		out[id+"cols"] = len(f.Spans)
-		out[id+"span_sum"] = sumSpans(f.Spans)
+		out[id+"cols"] = float64(cols)
+		out[id+"span_sum"] = float64(sum)
 		out[id+"justify"] = int(f.Props.Justify)
+		out[id+"row_w"] = f.Props.Width
+		out[id+"col6_w"] = f.Props.Width / kit.GridColumns * 6
 	}
+	// 响应式断点：span=6 + xs24 sm12 md8 lg6 xl4 xxl2 在六个宽度下的命中 span。
+	sample := kit.ColProps{Span: 6, XS: 24, SM: 12, MD: 8, LG: 6, XL: 4, XXL: 2}
+	widths := []float64{400, 600, 800, 1100, 1300, 1700}
+	for i, wgt := range widths {
+		out[fmt.Sprintf("gr.bp%d", i)] = float64(kit.ResolveColSpan(sample, wgt))
+	}
+	out["gr.bp_xs"] = kit.GridBreakpointWidth(kit.GridXS)
+	out["gr.bp_sm"] = kit.GridBreakpointWidth(kit.GridSM)
+	out["gr.bp_md"] = kit.GridBreakpointWidth(kit.GridMD)
+	out["gr.bp_lg"] = kit.GridBreakpointWidth(kit.GridLG)
+	out["gr.bp_xl"] = kit.GridBreakpointWidth(kit.GridXL)
+	out["gr.bp_xxl"] = kit.GridBreakpointWidth(kit.GridXXL)
 	return out
-}
-
-func sumSpans(s []int) int {
-	n := 0
-	for _, v := range s {
-		n += v
-	}
-	return n
 }
 
 type headlessController struct{ tokens theme.Tokens }
@@ -129,16 +154,15 @@ func grPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "grid", Title: "Grid 栅格",
 		What: []string{
-			"栅格系统（对齐 antd Grid 6.5.1：24 栏 Row/Col + gutter/offset/order/justify/align）",
-			"Col 宽 = span/24 × 行宽（flex 份额实现）；offset 前置 spacer；order 稳定排序；wrap 默认 true",
-			"实例模式：Row 容器 + GridCol 列；justify/align 复用引擎 Flex（space-between 等）",
-			"未实现：push/pull 相对位移(DIFF-001)/响应式对象写法(DIFF-002)/classNames(DIFF-003)",
+			"栅格系统（对齐 antd Grid 6.5.1：24 栏 Row/Col + gutter/offset/order/justify/align + 响应式断点）",
+			"列宽 = span/24 × 行宽；官方 gutter 模型：列内距 gutter/2（内容间距 = gutter，外缘不出血）；offset 以等宽占位列前移；justify/align 复用引擎 Flex",
+			"响应式断点：xs 480 / sm 576 / md 768 / lg 992 / xl 1200 / xxl 1600 / xxxl 1920，命中最大断点生效",
+			"未实现：push/pull 相对位移(DIFF-001)/响应式对象写法(DIFF-002)/classNames(DIFF-003)/gutter 外缘负边距出血(DIFF-004)",
 		},
 		Demos: []doc.Demo{
-			{Title: grBasic, Note: "官方 basic：3 列各 span 8。", Build: func(ctx kit.BuildContext) kit.Widget { return grRow(grBasic) }},
-			{Title: grGutter, Note: "官方 gutter：间隔 16，4 列各 span 6。", Build: func(ctx kit.BuildContext) kit.Widget { return grRow(grGutter) }},
-			{Title: grOffset, Note: "官方 offset：2 列各 span 12。", Build: func(ctx kit.BuildContext) kit.Widget { return grRow(grOffset) }},
-			{Title: grJustify, Note: "官方 justify：space-between。", Build: func(ctx kit.BuildContext) kit.Widget { return grRow(grJustify) }},
+			{Title: grBasic, Note: "官方 basic：24/12/8/6 四种栏数。", Build: func(ctx kit.BuildContext) kit.Widget { return grRow(grBasic) }},
+			{Title: grGutter, Note: "官方 gutter：间隔 16，4 列 span 6。", Build: func(ctx kit.BuildContext) kit.Widget { return grRow(grGutter) }},
+			{Title: grJustify, Note: "官方 flex-align：居中（4 列 span 4）。", Build: func(ctx kit.BuildContext) kit.Widget { return grRow(grJustify) }},
 		},
 		API: gridAPITable(),
 	}
@@ -150,11 +174,7 @@ func grRow(demo string) kit.Widget {
 		if f.Demo != demo {
 			continue
 		}
-		var cols []kit.Widget
-		for i, sp := range f.Spans {
-			cols = append(cols, grCell(sp, fmt.Sprintf("%d", i+1)))
-		}
-		items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(720, 0, kit.GridRow(f.Props, cols...))))
+		items = append(items, kit.TrackedRect(f.ID, grRowWidget(f)))
 	}
 	if len(items) == 0 {
 		return kit.SizedBox(0, 0, nil)
@@ -196,7 +216,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit grid — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit grid — 3 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, grPage{})
 	if err != nil {
@@ -249,7 +269,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F5-grid", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F5-grid", "ok": true, "demos": 3, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

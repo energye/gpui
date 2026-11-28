@@ -109,8 +109,9 @@ func RowWrap(p RowProps) bool {
 // responsive breakpoints (largest matching breakpoint wins; falls back to Span).
 func ResolveColSpan(p ColProps, width float64) int {
 	span := p.Span
-	// 从小到大覆盖：命中的最大断点生效。
-	if p.XS > 0 && width >= GridBreakpointWidth(GridXS) {
+	// 从小到大覆盖：命中的最大断点生效。xs 是上限断点（< sm 576），
+	// 其余断点为 min-width（官方 responsiveArray 语义）。
+	if p.XS > 0 && width < GridBreakpointWidth(GridSM) {
 		span = p.XS
 	}
 	if p.SM > 0 && width >= GridBreakpointWidth(GridSM) {

@@ -1,0 +1,25 @@
+{
+ "checks": [
+  {
+   "name": "列宽",
+   "card": "区块间隔",
+   "cls_contains": "ant-col",
+   "prop": "width",
+   "expect": 288.0
+  },
+  {
+   "name": "列内距左",
+   "card": "区块间隔",
+   "cls_contains": "ant-col",
+   "prop": "paddingLeft",
+   "expect": 8.0
+  },
+  {
+   "name": "列内距右",
+   "card": "区块间隔",
+   "cls_contains": "ant-col",
+   "prop": "paddingRight",
+   "expect": 8.0
+  }
+ ]
+}

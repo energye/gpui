@@ -1573,3 +1573,11 @@
 | rendering | `ui/rendering/flex.go` | cross-stretch 补作用于非 flex 子项（保持自然主轴尺寸、交叉轴 tight 到 flex 行尺寸），对齐 Flutter RenderFlex | Layout Sider 在自动高行填满行高根因 |
 | kit | `ui/kit/layout_widget.go` | Header 补 padding 0·paddingInline；Content 去 24 内距；`Sider` 改有状态（`siderState` + `siderBodyWidget`），`SiderInstance` 增 `SetOnChange`/`Update`，触发条底部 expander 布局 + 点击切换（200↔80、OnCollapse） | 官方骨架几何/交互 |
 | 示例 | `examples/kit/layout` | 2 官方卡（基本结构/侧边布局）；facts 覆盖 header/footer/sider/trigger 几何与颜色、收起回调；`official_dom_*.json` + `officialcheck_*.json` 四主题各 10 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-28 修订（Grid 收口：固定列宽 + gutter 内距 + 断点修正）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/grid_widget.go` | 列宽改 `span/24×行宽` 固定宽（删尾部 spacer）；offset 等宽占位；gutter 改列内距 gutter/2（水平）/gutterV/2（垂直）；justify/align 由引擎 Flex 真生效 | 官方 Row/Col 模型 |
+| kit | `ui/kit/grid_props.go` | `ResolveColSpan` 的 xs 改为上限断点（<576），sm..xxxl 维持 min-width | 官方 responsiveArray 语义 |
+| 示例 | `examples/kit/grid` | 3 官方卡（基础栅格/区块间隔/对齐）；facts 覆盖栏数/span/列宽/gutter/断点表/justify；`official_dom_*.json` + `officialcheck_*.json` 四主题各 3 行 | 四主题读数 0 红 0 unmatched |
