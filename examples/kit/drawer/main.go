@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/energye/gpui/examples/internal/doc"
@@ -35,12 +36,18 @@ import (
 
 const windowW, windowH = 1200, 800
 
+// contentW is the doc page content width (window − 2×24 padding): the demo
+// canvas uses it as the drawer viewport so the right drawer sits flush.
+const contentW = windowW - 48
+
 const (
-	dwRight = "右侧"
-	dwLeft  = "左侧"
-	dwTop   = "顶部"
-	dwNoMask = "无遮罩"
+	dwBasic = "基础抽屉"
+	dwSize  = "自定义尺寸"
 )
+
+const dwBody = "Some contents...\nSome contents...\nSome contents..."
+
+var dwCloseCount int
 
 type dwFixture struct {
 	ID    string
@@ -50,57 +57,59 @@ type dwFixture struct {
 
 func dwFixtures() []dwFixture {
 	def := kit.DefaultDrawerProps()
+	def.ViewportW = contentW
 
 	f0 := def
 	f0.TrackID = "dw#0"
 	f0.Open = true
 	f0.OpenSet = true
 	f0.Title = "Basic Drawer"
-	f0.Content = "Some contents..."
+	f0.Content = dwBody
+	f0.OnClose = func() { dwCloseCount++ }
 
 	f1 := def
 	f1.TrackID = "dw#1"
 	f1.Open = true
 	f1.OpenSet = true
-	f1.Title = "Left"
-	f1.Placement = kit.DrawerLeft
-
-	f2 := def
-	f2.TrackID = "dw#2"
-	f2.Open = true
-	f2.OpenSet = true
-	f2.Title = "Top"
-	f2.Placement = kit.DrawerTop
-
-	f3 := def
-	f3.TrackID = "dw#3"
-	f3.Open = true
-	f3.OpenSet = true
-	f3.Title = "No Mask"
-	f3.Mask = false
-	f3.MaskSet = true
+	f1.Title = "Drawer 736px"
+	f1.Content = dwBody
+	f1.Size = 736
+	f1.SizeSet = true
+	f1.OnClose = func() { dwCloseCount++ }
 
 	return []dwFixture{
-		{ID: "dw#0", Demo: dwRight, Props: f0},
-		{ID: "dw#1", Demo: dwLeft, Props: f1},
-		{ID: "dw#2", Demo: dwTop, Props: f2},
-		{ID: "dw#3", Demo: dwNoMask, Props: f3},
+		{ID: "dw#0", Demo: dwBasic, Props: f0},
+		{ID: "dw#1", Demo: dwSize, Props: f1},
 	}
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	ch := kit.ResolveDrawerChrome(tokens)
 	for i, f := range dwFixtures() {
 		id := fmt.Sprintf("dw#%d.", i)
+		inst := kit.BuildDrawer(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
+		lay := inst.Layout()
+		panel := lay.Panel
 		out[id+"size"] = kit.DrawerSize(f.Props)
 		out[id+"placement"] = string(f.Props.Placement)
 		out[id+"mask"] = f.Props.Mask
-		inst := kit.BuildDrawer(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
-		pr := inst.PanelRect()
-		out[id+"panel_w"] = pr.Max.X - pr.Min.X
-		out[id+"panel_h"] = pr.Max.Y - pr.Min.Y
 		out[id+"is_open"] = inst.IsOpen()
+		out[id+"panel_x"] = panel.Min.X
+		out[id+"panel_y"] = panel.Min.Y
+		out[id+"panel_w"] = panel.Max.X - panel.Min.X
+		out[id+"panel_h"] = panel.Max.Y - panel.Min.Y
+		out[id+"header_h"] = lay.Header.Max.Y - lay.Header.Min.Y
+		out[id+"pad_block"] = ch.PadBlock
+		out[id+"pad_inline"] = ch.PadInline
+		out[id+"title_font"] = ch.FontSize
+		out[id+"title_line"] = ch.LineHeight
+		out[id+"close_size"] = ch.CloseSize
+		out[id+"title_x"] = lay.Title.Min.X
+		out[id+"body_pad"] = ch.BodyPad
+		out[id+"lines"] = float64(len(strings.Split(f.Props.Content, "\n")))
 	}
+	out["dw.close_count"] = float64(dwCloseCount)
 	return out
 }
 
@@ -129,16 +138,14 @@ func dwPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "drawer", Title: "Drawer 抽屉",
 		What: []string{
-			"抽屉（对齐 antd Drawer 6.5.1：遮罩 + 侧边面板 right/left/top/bottom + title/content/footer）",
-			"几何官方 prepareComponentToken verbatim：defaultSize=378、footerPaddingBlock=paddingXS、footerPaddingInline=padding、draggerSize=4、mask=colorBgMask",
-			"实例模式：全屏遮罩 + 侧边面板（mask 点击关闭）；Build 注册 drawer 浮层计数（K4）",
+			"抽屉（对齐 antd Drawer 6.5.1：遮罩 + 侧边面板 right/left/top/bottom + header/body/footer）",
+			"几何官方 style verbatim：默认 378、header padding 16/24 + 下边线 1（高 57）、关闭按钮 fontSizeLG+paddingXS=24、body padding 24、footer padding 8/16",
+			"面板贴视口边缘；onClose/关闭叉/遮罩/Esc 只回调（开合由使用方控制）",
 			"未实现：多级/拖拽/web 专属 portal/classNames/动效",
 		},
 		Demos: []doc.Demo{
-			{Title: dwRight, Note: "官方 basic-right：右侧抽屉。", Build: func(ctx kit.BuildContext) kit.Widget { return dwRow(dwRight) }},
-			{Title: dwLeft, Note: "官方 placement：左侧。", Build: func(ctx kit.BuildContext) kit.Widget { return dwRow(dwLeft) }},
-			{Title: dwTop, Note: "官方 placement：顶部。", Build: func(ctx kit.BuildContext) kit.Widget { return dwRow(dwTop) }},
-			{Title: dwNoMask, Note: "官方 no-mask：无遮罩。", Build: func(ctx kit.BuildContext) kit.Widget { return dwRow(dwNoMask) }},
+			{Title: dwBasic, Note: "官方 basic-right：右侧抽屉，标题 + 三段正文。", Build: func(ctx kit.BuildContext) kit.Widget { return dwRow(dwBasic) }},
+			{Title: dwSize, Note: "官方 size：大号抽屉 736。", Build: func(ctx kit.BuildContext) kit.Widget { return dwRow(dwSize) }},
 		},
 		API: drawerAPITable(),
 	}
@@ -192,7 +199,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit drawer — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit drawer — 2 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, dwPage{})
 	if err != nil {
@@ -245,7 +252,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F4-drawer", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F4-drawer", "ok": true, "demos": 2, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

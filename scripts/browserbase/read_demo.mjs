@@ -256,7 +256,7 @@ if (profile === 'divider') {
       };
       const clsOf = (el) => (typeof el.className === 'string' ? el.className : (el.getAttribute('class') || ''));
       const PROPS = ['color','backgroundColor','fontSize','fontWeight','lineHeight','width','height','minWidth','minHeight','maxWidth','marginTop','marginBottom','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderTopColor','borderTopLeftRadius','boxShadow','opacity','display','position','top','left'];
-      const roots = [...document.querySelectorAll('.ant-modal-root, .ant-message, .ant-notification, .ant-drawer-root')];
+      const roots = [...document.querySelectorAll('.ant-modal-root, .ant-message, .ant-notification, .ant-drawer-root, .ant-drawer')];
       const elements = [];
       let total = 0;
       for (const root of roots) {

@@ -12,6 +12,8 @@ package kit
 
 // drawer_state.go — Drawer 声明式 Widget（Flutter W1-W7）。
 
+import "github.com/energye/gpui/ui/input"
+
 // Drawer builds one antd Drawer（声明式入口）.
 func Drawer(props DrawerProps) Widget { return drawerWidget{props: props} }
 
@@ -21,8 +23,9 @@ func (w drawerWidget) CreateState() State { return &drawerState{props: w.props} 
 
 type drawerState struct {
 	StateBase
-	props DrawerProps
-	inst  *DrawerInstance
+	props     DrawerProps
+	inst      *DrawerInstance
+	removeKey func()
 }
 
 func (s *drawerState) DidUpdateWidget(old, next Widget) {
@@ -43,6 +46,7 @@ func (s *drawerState) Build(ctx BuildContext) Widget {
 			n = 1
 		}
 		w.SetOverlayCount("drawer", n)
+		s.syncKeyHandler(w)
 	}
 	if !s.inst.IsOpen() {
 		return SizedBox(0, 0, nil)
@@ -50,4 +54,21 @@ func (s *drawerState) Build(ctx BuildContext) Widget {
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
-func (s *drawerState) Dispose() { s.inst = nil }
+// syncKeyHandler keeps one window escape interceptor while the drawer is open.
+func (s *drawerState) syncKeyHandler(w *Window) {
+	if s.inst.IsOpen() && s.removeKey == nil {
+		in := s.inst
+		s.removeKey = w.AddKeyHandler(func(ev input.KeyEvent) bool { return in.HandleKey(ev) })
+	} else if !s.inst.IsOpen() && s.removeKey != nil {
+		s.removeKey()
+		s.removeKey = nil
+	}
+}
+
+func (s *drawerState) Dispose() {
+	if s.removeKey != nil {
+		s.removeKey()
+		s.removeKey = nil
+	}
+	s.inst = nil
+}

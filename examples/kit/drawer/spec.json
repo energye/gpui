@@ -583,6 +583,7 @@
     ],
     "kitFiles": [
       "ui/kit/drawer_props.go",
+      "ui/kit/drawer_theme.go",
       "ui/kit/drawer_render.go",
       "ui/kit/drawer_state.go"
     ],
@@ -624,14 +625,12 @@
     "structure": {
       "sections": [
         "说明",
-        "右侧",
-        "左侧",
-        "顶部",
-        "无遮罩",
+        "基础抽屉",
+        "自定义尺寸",
         "功能 API 表"
       ],
       "apiRows": 40,
-      "minElements": 5
+      "minElements": 2
     },
     "sections": [
       {
@@ -643,7 +642,8 @@
               {
                 "kind": "exists",
                 "anchor": "dw",
-                "min": 5
+                "min": 2,
+                "note": "2 个 TrackedRect（dw#0..#1）"
               }
             ]
           },
@@ -660,131 +660,305 @@
         ]
       },
       {
-        "name": "右侧",
+        "name": "基础抽屉",
         "cases": [
           {
-            "name": "P-INK 墨迹显形（default）",
+            "name": "P-INK 面板底色（default）",
             "theme": "default",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "dw#0"
-            },
             "then": [
               {
-                "kind": "inkBand",
+                "kind": "colorRatio",
                 "anchor": "dw#0",
-                "max_offset": 100000,
-                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+                "color": "#ffffff",
+                "tolerance": 2,
+                "min_ratio": 0.3,
+                "note": "右侧面板实底 colorBgElevated"
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark）",
+            "name": "P-INK 面板底色（dark）",
             "theme": "dark",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "dw#0",
-                "color": "#1d1d1d",
+                "color": "#1f1f1f",
                 "tolerance": 2,
-                "min_ratio": 0.142,
-                "note": "绝对像素守卫：colorFillAlter 墨迹占比≥0.142（实测 0.2840）"
+                "min_ratio": 0.3
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（compact）",
+            "name": "P-INK 面板底色（compact）",
             "theme": "compact",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "dw#0"
-            },
-            "then": [
-              {
-                "kind": "inkBand",
-                "anchor": "dw#0",
-                "max_offset": 100000,
-                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark-compact）",
-            "theme": "dark-compact",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "dw#0",
-                "color": "#1d1d1d",
+                "color": "#ffffff",
                 "tolerance": 2,
-                "min_ratio": 0.1425,
-                "note": "绝对像素守卫：colorFillAlter 墨迹占比≥0.1425（实测 0.2850）"
+                "min_ratio": 0.3
               }
             ]
           },
           {
-            "name": "DW-r1 几何",
+            "name": "P-INK 面板底色（dark-compact）",
+            "theme": "dark-compact",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "dw#0",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.3
+              }
+            ]
+          },
+          {
+            "name": "DW-b1 面板几何（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:dw#0.size",
-                "expect": 378
+                "expr": "fact:dw#0.panel_x",
+                "expect": 774
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.panel_y",
+                "expect": 0
               },
               {
                 "kind": "fact",
                 "expr": "fact:dw#0.panel_w",
                 "expect": 378
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.panel_h",
+                "expect": 800
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.header_h",
+                "expect": 57
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.pad_block",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.pad_inline",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.title_font",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.title_line",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.close_size",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.title_x",
+                "expect": 830
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.body_pad",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.placement",
+                "expect": "right"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.mask",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "DW-b1c 面板几何（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.header_h",
+                "expect": 39
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.pad_block",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.pad_inline",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.title_font",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.title_line",
+                "expect": 22
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.close_size",
+                "expect": 18
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.title_x",
+                "expect": 812
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#0.body_pad",
+                "expect": 16
+              }
+            ]
+          },
+          {
+            "name": "DW-c1 点击遮罩回调",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "dw#0"
+              },
+              {
+                "click": {
+                  "anchor": "dw#0",
+                  "frac": [
+                    0.1736,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dw.close_count",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "DW-c2 点击关闭叉回调",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "dw#0"
+              },
+              {
+                "click": {
+                  "anchor": "dw#0",
+                  "frac": [
+                    0.7031,
+                    0.035
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dw.close_count",
+                "expect": 2
+              }
+            ]
+          },
+          {
+            "name": "DW-c3 Esc 回调（keyboard）",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "key": "escape"
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dw.close_count",
+                "expect": 3
               }
             ]
           }
         ]
       },
       {
-        "name": "左侧",
+        "name": "自定义尺寸",
         "cases": [
           {
-            "name": "DW-l1 placement",
+            "name": "DW-s1 大号 736（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:dw#1.placement",
-                "expect": "left"
+                "expr": "fact:dw#1.size",
+                "expect": 736
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#1.panel_x",
+                "expect": 416
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#1.panel_w",
+                "expect": 736
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#1.panel_h",
+                "expect": 800
               }
             ]
-          }
-        ]
-      },
-      {
-        "name": "顶部",
-        "cases": [
+          },
           {
-            "name": "DW-t1 placement",
-            "theme": "default",
+            "name": "DW-s1c 大号 736（compact）",
+            "theme": "compact",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:dw#2.placement",
-                "expect": "top"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "无遮罩",
-        "cases": [
-          {
-            "name": "DW-nm1 mask",
-            "theme": "default",
-            "then": [
+                "expr": "fact:dw#1.panel_w",
+                "expect": 736
+              },
               {
                 "kind": "fact",
-                "expr": "fact:dw#3.mask",
-                "expect": false
+                "expr": "fact:dw#1.header_h",
+                "expect": 39
               }
             ]
           }

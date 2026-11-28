@@ -3054,3 +3054,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0（default skipped=5 / dark=11 / compact=9 / dark-compact=11，均为主题/车道门控）；四主题 `-fp check` red=0；officialcheck 四主题各 20 行 0 红 0 unmatched；officialrect red=0（unmatched=18 报告面）；api-audit 30 implemented/35 diff/red=0；coverage PASS（4 分区 15 用例 apiRows=65）；`go test ./ui/kit ./ui/theme ./examples/kit/modal` 绿；受影响 Button/Radio 四主题 fp 重基线 + `-spec-auto` failed=0（Button 旧 23 内距期望改 15）。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（confirm 静态/web 专属/classNames/动效·locale）。
 - **提交**：本提交（`[组件] Modal 收口：官方读数 + 内容驱动面板几何 + 宽度/键盘（🟨→🟩）`）。
+
+### 组件轮：Drawer 收口（🟨→🟩，第三十六个）（F4，2026-11-28）
+
+- **实现**：
+  - **几何按官方 6.5.1 读数落地**：新增 `ResolveDrawerChrome`（header padding `padding paddingLG`=16/24（compact 8/16）、标题 `fontSizeLG/lineHeightLG`=16/24（14/22）、header 下边线 `lineWidth` 1（header 高 57/39）、关闭按钮 `fontSizeLG+paddingXS`=24/18（带 `marginXS` 与标题间距 8/4）、正文内距 `paddingLG`=24/16、footer padding `paddingXS padding`=8/16、面板/遮罩/边线色）。
+  - **布局**：新增 `ComputeDrawerLayout`（right/left/top/bottom 贴边、header/close/title/body/footer 分带；默认 378、大号 736）；body 段落按浏览器 normal 行高 1.15×字号 + 段距=字号（官方 p 读数 16+14 节奏）。
+  - **绘制**：标题 16/24·600、extra 右对齐、关闭叉两笔描线（colorTextTertiary）、header/footer 边线 colorSplit、正文多段。
+  - **交互语义修正**：onClose（关闭叉/遮罩/Esc）只回调、不自行改开合（官方：开合由使用方控制）；Esc 经共享 `Window.AddKeyHandler`（顶层优先），Dispose 移除；keyboard 选项门控。
+- **spec**：4 分区 14 用例、2 夹具（dw#0 基础抽屉三段正文 / dw#1 大号 736）、minElements 2；差异 DIFF-001..004 不变。
+- **性能**：mount 0.009ms / 批量 100 1.15ms / 失效重算 0.002ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：几何单点 `ResolveDrawerChrome` + `ComputeDrawerLayout`；Esc 复用上轮 Modal 建立的 `Window.AddKeyHandler`（未新建第二套按键通道）；示例只调公开 API。
+- **根因与修复层**：缺口=面板几何近似（title/content/footer 写死偏移）、点击自行改开合、Esc 无窗口拦截（均在组件层 `ui/kit/drawer_*` 修复）；portal 读数工具漏采 `.ant-drawer` 根（在工具层 `read_demo.mjs` 修根，非示例绕）。
+- **方案取舍**：多级 Drawer/拖拽 resizable（DIFF-001）、web portal/render-in-current（DIFF-002）、classNames/styles（DIFF-003）、动效（DIFF-004）维持声明差异；示例画布视口取内容宽 1152（面板贴内容区右缘，官方 1200 视口仅差绝对 x）；extra/footer 以文本等价绘制（内容控件插槽未建）。
+- **完美形态四象限**：逻辑 单测（示例 drift guard + 布局 facts）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 12 行 0 红 0 unmatched U；交互 14 例（遮罩/关闭叉/Esc 回调计数、736 宽度、compact 档）U；动画：无（声明差异）。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 12 行 0 红 0 unmatched；officialrect red=0（unmatched=13 报告面）；api-audit 11 implemented/29 diff/red=0；coverage PASS（4 分区 14 用例 apiRows=40）；`go test ./ui/kit ./examples/kit/drawer` 绿；本轮仅动组件专属文件（drawer_* / examples/kit/drawer / 读数工具），无共享件改动。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（多级/拖拽、web 专属、classNames、动效）。
+- **提交**：本提交（`[组件] Drawer 收口：官方读数 + header/body/footer 几何 + 开合回调语义（🟨→🟩）`）。

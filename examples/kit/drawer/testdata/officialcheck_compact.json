@@ -1,0 +1,88 @@
+{
+ "checks": [
+  {
+   "name": "遮罩底色",
+   "card": "portal",
+   "cls_contains": "ant-drawer-mask",
+   "prop": "backgroundColor",
+   "expect_text": "rgba(0, 0, 0, 0.45)"
+  },
+  {
+   "name": "面板宽",
+   "card": "portal",
+   "cls_contains": "ant-drawer-content-wrapper",
+   "prop": "width",
+   "expect": 378.0
+  },
+  {
+   "name": "面板底色",
+   "card": "portal",
+   "cls_contains": "ant-drawer-section",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(255, 255, 255)"
+  },
+  {
+   "name": "header 高",
+   "card": "portal",
+   "cls_contains": "ant-drawer-header",
+   "prop": "height",
+   "expect": 39.0
+  },
+  {
+   "name": "header 内距上",
+   "card": "portal",
+   "cls_contains": "ant-drawer-header",
+   "prop": "paddingTop",
+   "expect": 8.0
+  },
+  {
+   "name": "header 内距左",
+   "card": "portal",
+   "cls_contains": "ant-drawer-header",
+   "prop": "paddingLeft",
+   "expect": 16.0
+  },
+  {
+   "name": "标题字号",
+   "card": "portal",
+   "cls_contains": "ant-drawer-title",
+   "prop": "fontSize",
+   "expect": 14.0
+  },
+  {
+   "name": "标题行高",
+   "card": "portal",
+   "cls_contains": "ant-drawer-title",
+   "prop": "lineHeight",
+   "expect": 22.0
+  },
+  {
+   "name": "关闭宽",
+   "card": "portal",
+   "cls_contains": "ant-drawer-close",
+   "prop": "width",
+   "expect": 18.0
+  },
+  {
+   "name": "关闭高",
+   "card": "portal",
+   "cls_contains": "ant-drawer-close",
+   "prop": "height",
+   "expect": 18.0
+  },
+  {
+   "name": "body 内距上",
+   "card": "portal",
+   "cls_contains": "ant-drawer-body",
+   "prop": "paddingTop",
+   "expect": 16.0
+  },
+  {
+   "name": "body 内距左",
+   "card": "portal",
+   "cls_contains": "ant-drawer-body",
+   "prop": "paddingLeft",
+   "expect": 16.0
+  }
+ ]
+}

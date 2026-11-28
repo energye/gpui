@@ -1527,3 +1527,13 @@
 | kit | `ui/kit/window.go`（共享件） | +`AddKeyHandler(fn func(input.KeyEvent) bool) func()`（顶层优先，返回移除函数）；+`dispatchKey`（拦截器 true 即吞掉，之后才到 `OnKey` 观察者） | Modal/Drawer Esc 通道 |
 | 示例 | `examples/kit/modal` | 2 官方卡（基本 / 自定义模态的宽度 1000+居中）；三段正文夹具；facts 覆盖 panel_x/y/w/h、内距、header/footer、按钮、关闭、回调计数；`official_dom_*.json` + `officialcheck_*.json` 四主题各 20 行 | 四主题读数 0 红 0 unmatched |
 | 测试 | `ui/kit/modal_host_render_test.go` | 改走 `ComputeModalPanel`（内容驱动）；`testdata/modal_host_cases.json` centered 期望改 291/218 | — |
+
+## 2026-11-28 修订（Drawer 收口：官方读数 + header/body/footer 几何）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/drawer_theme.go`（新） | +`DrawerChrome`；+`ResolveDrawerChrome(seed)`（header padding padding/paddingLG、标题 fontSizeLG/lineHeightLG、关闭 fontSizeLG+paddingXS、正文 paddingLG、footer paddingXS/padding、边线 lineWidth + 面板/遮罩/边线色） | 官方 6.5.1 drawer 读数（default/compact 双档） |
+| kit | `ui/kit/drawer_render.go` | +`DrawerLayout`（panel/header/close/title/body/footer）；+`ComputeDrawerLayout(p, chrome)`（四向贴边、默认 378/大号 736、header 高含 1px 下边线）；title 16/24·600、extra 右对齐、关闭叉描线、header/footer 边线；onClose/关闭叉/遮罩只回调不改开合；+`Layout()` / `HandleKey(input.KeyEvent)`；`CloseByKeyboard()` 只回调 | 官方读数对齐 |
+| kit | `ui/kit/drawer_state.go` | drawer 打开时向窗口注册 Esc 拦截（keyboard 门控），关闭/Dispose 移除 | 复用 `Window.AddKeyHandler` |
+| 示例 | `examples/kit/drawer` | 2 官方卡（基础抽屉 / 自定义尺寸 736）；三段正文夹具；facts 覆盖 panel 几何/header/body/关闭/回调计数；`official_dom_*.json` + `officialcheck_*.json` 四主题各 12 行 | 四主题读数 0 红 0 unmatched |
+| 工具 | `scripts/browserbase/read_demo.mjs` | portal 采集根新增 `.ant-drawer`（rc-drawer 根类） | Drawer 读数可达 |
