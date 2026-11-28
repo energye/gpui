@@ -3021,3 +3021,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0（default skipped=4 / dark=18 / compact=17 / dark-compact=18）；四主题 `-fp check` red=0；officialcheck 四主题各 13 行 0 红 0 unmatched；officialrect red=0（unmatched=230 报告面）；api-audit 7 implemented/10 diff/red=0；coverage PASS（5 分区 22 用例 apiRows=17）；`go test ./ui/kit ./examples/kit/dropdown` 绿。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（子菜单/extra、web 专属/contextMenu、classNames、动效/locale）。PROGRESS **33 🟩 / 32 🟨**。
 - **提交**：本提交（`[组件] Dropdown 收口：菜单 PopupHost 出流 + 指针移入保持 + 官方四主题读数（🟨→🟩）`）。
+
+### 组件轮：Menu 收口（🟨→🟩，第三十四个）（F4，2026-11-28）
+
+- **实现**：
+  - **三模式几何按官方读数重排**：顶部导航行高 `46×(controlHeightLG/40)`（46/40.25）、左右内距 `padding`（16/8）、选中下划线 2px primary、底边 1px colorSplit；内嵌/垂直行高 `controlHeightLG`（40/35）、外边距 4、圆角 8；内嵌缩进固定 24（子菜单标题 24、组标题 `8+24×depth`、组内条目 `24+24×depth`，不随 compact 缩放）；组标题高 `fontHeight+2×marginXS`（38/28）；图标 14 + 间距 10 实绘（`PaintAntdIcon`）；选中底 `colorPrimaryBg` + 文字 primary（移除旧左 3px 指示条）；dark 主题（`#001529`/`#000c17` 等）按 token。
+  - **子菜单浮层迁 F4 PopupHost**：顶部导航下开（BottomLeft）、垂直右开（RightTop），间隙 0；浮层只在朝向侧 padding（8/4），内层圆角 8；浮层内容为 `Popup` 口径的纵向 Menu（组标题 38/28（8/4×16/8）、条目 40/35、外边距 4、左内距 `16+paddingSM`（28/24）、圆角 4）；hover 经 `OnHoverPoint` 打开，指针移入浮层经 `OnHoverInside` 保持、离开延时关闭；内嵌模式仍就地展开。
+  - **交互**：内嵌子菜单点击展开（受控/非受控 OpenKeys）；条目点击单选/多选 + OnSelect/OnClick；disabled 不响应。
+- **spec**：5 分区 20 用例、3 夹具（mn#0 顶部导航含子菜单浮层 / mn#1 内嵌默认展开 sub1 且选中 Option 1 / mn#2 垂直三子菜单浮层）、minElements 3；差异 DIFF-001..005（水平 overflow/折叠、web 专属、classNames、动效/locale、item 渲染面 extra/href）。
+- **性能**：mount 0.04–0.07ms / 批量100 0.7–2.1ms / 失效重绘 0.006–0.01ms / 稳态 0 帧（一次性 headless 探针用后即删）。
+- **冗余复盘**：浮层复用共享 `PopupHost`/`PopupEntry`（Gap/OnHoverInside）与 `hoverDelay`；浮层内容复用同一 `Menu`（`Popup` 口径）渲染路径，无第二套列表实现；几何单点 `ResolveMenu`；未复制定位/注册逻辑。
+- **根因与修复层**：缺口=子菜单在任何模式都就地展开（vertical/horizontal 应为浮层）、行高写死 40、分组/缩进/选中样式与官方读数不符、图标为色块、无组标题几何（组件层 `ui/kit/menu_*`）；均在实际层修复，未在示例层绕。
+- **方案取舍**：水平 overflow 收纳与 inlineCollapsed 折叠未建（DIFF-001）；item label 为文本（链接/extra 以文本等价，DIFF-005 并登记能力前置）；classNames/styles C11；展开/浮层动效未做；官方 horizontal-dark/theme/inline-collapsed/tooltip/custom-popup demo 依赖主题切换/折叠/跨组件，不列单组件窗。
+- **完美形态四象限**：逻辑 单测 3 组（三模式几何/浮层口径/dark 主题）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 24 行 0 红 U；交互 20 例（子菜单浮层/条目选中/内嵌展开与选中/垂直浮层内点击/dark 底色）U；动画：无（声明差异）。
+- **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0（default skipped=6 / dark=16 / compact=13 / dark-compact=16，均为主题门控）；四主题 `-fp check` red=0；officialcheck 四主题各 24 行 0 红 0 unmatched；officialrect red=0（unmatched=107 报告面）；api-audit 14 implemented/31 diff/red=0；coverage PASS（5 分区 20 用例 apiRows=45）；`go test ./ui/kit ./examples/kit/menu` 绿。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（水平 overflow/折叠、web 专属、classNames、动效/locale、item 渲染面 extra/href<已登记>）。PROGRESS **34 🟩 / 31 🟨**。
+- **提交**：本提交（`[组件] Menu 收口：三模式 + 子菜单浮层 PopupHost 出流 + 官方四主题读数（🟨→🟩）`）。

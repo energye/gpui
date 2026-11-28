@@ -1503,3 +1503,14 @@
 | kit | `ui/kit/dropdown_state.go` | 触发区交互壳（hover 延时 / click；contextMenu/manual/disabled 不响应）+ popup 登记/清理 + K4 计数 + 首帧未布局重试一次 | — |
 | 示例 | `examples/kit/dropdown` | 3 官方卡（基本/弹出位置/箭头）+ 17 夹具（4 项含图标禁用/禁用/危险 + 12 向 + 翻转探针）；facts 增菜单/项/图标几何、`dd.open0`/`dd.clicked`/`dd.clicks`；`official_dom_*.json` + `officialcheck_*.json` 四主题 | 四主题读数 0 红 0 unmatched |
 | 测试 | `ui/kit/dropdown_placement_test.go`（新） | 四主题菜单几何 + 箭头默认隐藏 | — |
+
+## 2026-11-28 修订（Menu 收口：三模式 + 子菜单浮层出流 + 官方读数）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/menu_props.go` | `MenuProps` +`Popup`（子菜单浮层内的纵向菜单口径） | 浮层内距/圆角/缩进口径 |
+| kit | `ui/kit/menu_theme.go`（新） | +`ResolveMenu(seed, props) MenuResolved`（三模式行高/外边距/圆角/内距/缩进/组标题/浮层内距 + 颜色 + dark 主题）；+`MenuGroupPadHAt`/`MenuItemPadHAt` | 官方 6.5.1 menu 读数（含 compact 35/40.25/28 档） |
+| kit | `ui/kit/menu_render.go` | 三模式重排（横向行内平铺+下划线；内嵌递归缩进+组标题+子菜单就地展开；垂直列表）；子菜单浮层迁 F4 `PopupHost`（下开/右开、间隙 0、朝向侧 padding、指针移入保持、`OnHoverPoint` 开浮层）；图标 `PaintAntdIcon` 实绘；组标题/选中/危险配色；`Outer()` 改为触发/菜单根；+`SetWindow`；`RowHeight` 返回模式行高（移除硬编码 40 与左 3px 指示条） | F4 弹层能力 |
+| kit | `ui/kit/menu_state.go` | 菜单根包裹（Popup 锚点源）+ popup 登记/清理 + K4 计数 | — |
+| 示例 | `examples/kit/menu` | 3 官方卡（顶部导航/内嵌菜单/垂直菜单）+ 3 夹具；facts 覆盖模式/行高/缩进/组标题/浮层登记/live 选中与展开；`official_dom_*.json` + `officialcheck_*.json` 四主题 | 四主题读数 0 红 0 unmatched |
+| 测试 | `ui/kit/menu_placement_test.go`（新） | 三模式几何、浮层口径、dark 主题 | — |

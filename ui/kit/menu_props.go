@@ -57,6 +57,7 @@ type MenuProps struct {
 	DefaultOpenKeys  []string
 	InlineIndent     int
 	Width            float64
+	Popup            bool // 子菜单浮层内的纵向菜单（浮层内距/圆角/缩进口径）
 	OnClick          func(MenuItem)
 	OnSelect         func([]string)
 	OnOpenChange     func([]string)

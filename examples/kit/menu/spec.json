@@ -1053,58 +1053,72 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "horizontal 弹出子菜单浮层",
-      "official": "水平模式子菜单浮层定位",
-      "kit": "inline/vertical 子菜单内嵌展开；horizontal 弹出挂 F4 overlay",
-      "why": "F4 overlay 精定位 P1"
+      "item": "水平 overflow/折叠",
+      "official": "horizontal overflowedIndicator 收纳 + inlineCollapsed 折叠",
+      "kit": "顶部导航按内容原宽平铺（不收纳）；inlineCollapsed 未建",
+      "why": "折叠/收纳交互 P1"
     },
     {
       "id": "DIFF-002",
-      "item": "折叠/overflow",
-      "official": "inlineCollapsed/overflowedIndicator",
-      "kit": "挂账",
-      "why": "折叠 P1"
+      "item": "web 专属面",
+      "official": "popupRender/getPopupContainer/漂浮覆盖容器",
+      "kit": "无 DOM；浮层走 F4 PopupHost",
+      "why": "桌面无 DOM"
     },
     {
       "id": "DIFF-003",
       "item": "classNames/styles",
-      "official": "语义 class",
+      "official": "语义 class/style",
       "kit": "无 CSS class（C11）",
       "why": "桌面无 CSS class"
     },
     {
       "id": "DIFF-004",
       "item": "动效/locale",
-      "official": "展开动画",
-      "kit": "瞬现",
+      "official": "展开/浮层动效 + 多语言",
+      "kit": "瞬现；locale 默认 zh（文案由调用方传入）",
       "why": "动效 P1"
+    },
+    {
+      "id": "DIFF-005",
+      "item": "item 渲染面",
+      "official": "label 为 ReactNode（链接/extra/自定义）+ item.title/危险项等",
+      "kit": "label 为文本；href/extra 未建（链接以文本等价）",
+      "why": "ReactNode 渲染属 web 机制；extra/href 能力登记 CAPABILITY_ROADMAP"
     }
   ],
   "benchmark": {
-    "stateMatrix": "mode(vertical/inline/horizontal)×theme(light/dark)×selected×open×multiple×theme(4)",
+    "stateMatrix": "mode(horizontal/inline/vertical)×theme(light/dark)×selectable/multiple×open×depth×theme(4)",
     "geometry": {
-      "rowH": "40",
-      "inlineIndent": "24",
-      "indicator": "左 3px primary 条"
+      "vertical/inline": "行高 controlHeightLG（40/35）、外边距 4、圆角 8、图标 14+间距 10",
+      "inline-indent": "子菜单标题 24、组标题 8+24×depth、组内条目 24+24×depth（缩进不随 compact 缩放）",
+      "group": "组标题高 fontHeight+2×marginXS（38/28）、上下 marginXS、内嵌左 8+24×depth",
+      "horizontal": "行高 46×(controlHeightLG/40)（46/40.25）、左右内距 padding（16/8）、选中下划线 2px primary",
+      "popup": "朝向侧 padding paddingXS（8/4）、内层圆角 8、组标题同根、条目高 controlHeightLG、外边距 4、左内距 16+paddingSM（28/24）、圆角 4；间隙 0"
     },
-    "interactionRules": "项点击选（multiple 切换）；SubMenu 点击展开/收起；disabled 忽略",
-    "demoCoverage": "horizontal/inline/vertical/theme/switch-mode 全实现",
-    "fixtures": "mn#0 垂直 / mn#1 内嵌子菜单 / mn#2 分组 / mn#3 多选 / mn#4 暗色",
+    "interactionRules": "内嵌子菜单点击就地展开；顶部/垂直子菜单 hover 开浮层（PopupHost 出流，右开/下开），指针移入浮层保持、离开延时关闭；条目点击选中（单选/多选）+ OnClick",
+    "demoCoverage": "horizontal/inline/vertical 列窗；horizontal-dark/theme/inline-collapsed/tooltip/custom-popup 依赖主题切换/折叠/跨组件",
+    "fixtures": "mn#0 顶部导航（含子菜单浮层）/ mn#1 内嵌菜单（默认展开 sub1、选中 Option 1）/ mn#2 垂直菜单（3 个子菜单浮层）",
     "gaps": [
-      "horizontal 浮层(DIFF-001)",
-      "折叠/overflow(DIFF-002)",
+      "水平 overflow/折叠(DIFF-001)",
+      "web 专属(DIFF-002)",
       "classNames(DIFF-003)",
-      "动效(DIFF-004)"
+      "动效/locale(DIFF-004)",
+      "item 渲染面 extra/href(DIFF-005)"
     ],
     "perf": {
-      "mount_ms": 3.38,
-      "note": "headless 实测 2026-11-24"
+      "mount_ms": 0.07,
+      "batch_100_ms": 2.2,
+      "invalidation_ms": 0.01,
+      "steady_frame_ms": 0,
+      "note": "headless 实测 2026-11-28（warm mount 0.04–0.07ms；静态保留稳态 0 帧）"
     }
   },
   "implementation": {
     "depends": [],
     "kitFiles": [
       "ui/kit/menu_props.go",
+      "ui/kit/menu_theme.go",
       "ui/kit/menu_render.go",
       "ui/kit/menu_state.go"
     ],
@@ -1114,10 +1128,11 @@
   "notes": {
     "p1": [],
     "skip": [
-      "horizontal 浮层 DIFF-001",
-      "折叠/overflow DIFF-002",
+      "水平 overflow/折叠 DIFF-001",
+      "web 专属 DIFF-002",
       "classNames DIFF-003",
-      "动效 DIFF-004"
+      "动效/locale DIFF-004",
+      "item 渲染面 extra/href DIFF-005"
     ]
   },
   "performance": [
@@ -1146,14 +1161,13 @@
     "structure": {
       "sections": [
         "说明",
+        "顶部导航",
+        "内嵌菜单",
         "垂直菜单",
-        "内嵌子菜单",
-        "分组",
-        "多选",
         "功能 API 表"
       ],
       "apiRows": 45,
-      "minElements": 4
+      "minElements": 3
     },
     "sections": [
       {
@@ -1165,7 +1179,8 @@
               {
                 "kind": "exists",
                 "anchor": "mn",
-                "min": 4
+                "min": 3,
+                "note": "3 个 TrackedRect（mn#0..#2）"
               }
             ]
           },
@@ -1174,10 +1189,337 @@
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:mn#0.row_h",
-                "expect": 40
+                "expr": "fact:mn#1.inline_step",
+                "expect": 24
               }
             ]
+          }
+        ]
+      },
+      {
+        "name": "顶部导航",
+        "cases": [
+          {
+            "name": "P-INK 菜单底色（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "mn#0",
+                "color": "#ffffff",
+                "tolerance": 2,
+                "min_ratio": 0.5,
+                "note": "菜单实心底色 colorBgContainer"
+              }
+            ]
+          },
+          {
+            "name": "P-INK 菜单底色（dark）",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "mn#0",
+                "color": "#141414",
+                "tolerance": 2,
+                "min_ratio": 0.5
+              }
+            ]
+          },
+          {
+            "name": "P-INK 菜单底色（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "mn#0",
+                "color": "#ffffff",
+                "tolerance": 2,
+                "min_ratio": 0.5
+              }
+            ]
+          },
+          {
+            "name": "P-INK 菜单底色（dark-compact）",
+            "theme": "dark-compact",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "mn#0",
+                "color": "#141414",
+                "tolerance": 2,
+                "min_ratio": 0.5
+              }
+            ]
+          },
+          {
+            "name": "MH-b1 几何（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:mn#0.mode",
+                "expect": "horizontal"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#0.row_h",
+                "expect": 46
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#0.item_pad_h",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#0.icon_size",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#0.icon_gap",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#0.size_h",
+                "expect": 46
+              }
+            ]
+          },
+          {
+            "name": "MH-b1c 几何（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:mn#0.row_h",
+                "expect": 40.25,
+                "note": "46 × (35/40)"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#0.item_pad_h",
+                "expect": 8
+              }
+            ]
+          },
+          {
+            "name": "MH-p1 子菜单浮层",
+            "theme": "default",
+            "when": [
+              {
+                "scrollTo": "mn#0"
+              },
+              {
+                "hover": {
+                  "anchor": "mn#0",
+                  "frac": [
+                    0.45,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:mn#0.popup_sub",
+                "expect": true,
+                "note": "PopupHost 已登记 SubMenu 浮层"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "mn#0.sub.SubMenu",
+                "ref": "mn#0",
+                "relation": "below",
+                "in_view": true,
+                "h_min": 267.5,
+                "h_max": 268.5,
+                "note": "下开浮层（朝向侧 padding 8）"
+              }
+            ],
+            "mode": "real-window"
+          },
+          {
+            "name": "MH-c1 菜单项选中",
+            "theme": "default",
+            "when": [
+              {
+                "scrollTo": "mn#0"
+              },
+              {
+                "click": {
+                  "anchor": "mn#0",
+                  "frac": [
+                    0.05,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:mn#0.live_selected",
+                "expect": "mail"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn.clicked",
+                "expect": "mail"
+              }
+            ],
+            "mode": "real-window"
+          }
+        ]
+      },
+      {
+        "name": "内嵌菜单",
+        "cases": [
+          {
+            "name": "MI-b1 几何（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:mn#1.mode",
+                "expect": "inline"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#1.row_h",
+                "expect": 40
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#1.group_h",
+                "expect": 38
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#1.inline_step",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#1.item_radius",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#1.item_margin",
+                "expect": 4
+              }
+            ]
+          },
+          {
+            "name": "MI-b1c 几何（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:mn#1.row_h",
+                "expect": 35
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#1.group_h",
+                "expect": 28
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#1.inline_step",
+                "expect": 24,
+                "note": "缩进不随 compact 缩放"
+              }
+            ]
+          },
+          {
+            "name": "MI-c1 默认展开与选中",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:mn#1.open",
+                "expect": "sub1"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#1.selected",
+                "expect": "1"
+              }
+            ]
+          },
+          {
+            "name": "MI-c2 点击展开 sub2",
+            "theme": "default",
+            "when": [
+              {
+                "scrollTo": "mn#1"
+              },
+              {
+                "click": {
+                  "anchor": "mn#1",
+                  "frac": [
+                    0.5,
+                    0.734
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:mn#1.live_open",
+                "expect": "sub1,sub2"
+              }
+            ],
+            "mode": "real-window"
+          },
+          {
+            "name": "MI-c3 点击选项选中",
+            "theme": "default",
+            "when": [
+              {
+                "scrollTo": "mn#1"
+              },
+              {
+                "click": {
+                  "anchor": "mn#1",
+                  "frac": [
+                    0.5,
+                    0.335
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:mn#1.live_selected",
+                "expect": "2"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn.clicked",
+                "expect": "2"
+              }
+            ],
+            "mode": "real-window"
           }
         ]
       },
@@ -1185,130 +1527,144 @@
         "name": "垂直菜单",
         "cases": [
           {
-            "name": "P-INK 墨迹显形（default）",
-            "theme": "default",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "mn#0",
-                "color": "#1f1f1f",
-                "tolerance": 2,
-                "min_ratio": 0.0014,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0014（实测 0.0028）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark）",
-            "theme": "dark",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "mn#0",
-                "color": "#1d1d1d",
-                "tolerance": 2,
-                "min_ratio": 0.0034,
-                "note": "绝对像素守卫：colorFillAlter 墨迹占比≥0.0034（实测 0.0068）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（compact）",
-            "theme": "compact",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "mn#0",
-                "color": "#1f1f1f",
-                "tolerance": 2,
-                "min_ratio": 0.0008,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0008（实测 0.0015）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark-compact）",
-            "theme": "dark-compact",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "mn#0",
-                "color": "#adadad",
-                "tolerance": 2,
-                "min_ratio": 0.001,
-                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.001（实测 0.0021）"
-              }
-            ]
-          },
-          {
-            "name": "MN-v1 几何",
+            "name": "MV-b1 几何（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:mn#0.row_h",
+                "expr": "fact:mn#2.mode",
+                "expect": "vertical"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#2.row_h",
                 "expect": 40
               },
               {
                 "kind": "fact",
-                "expr": "fact:mn#0.row_count",
-                "expect": 3
+                "expr": "fact:mn#2.item_margin",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#2.item_radius",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#2.item_pad_h",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#2.size_h",
+                "expect": 136,
+                "note": "4 + 3×44"
               }
             ]
-          }
-        ]
-      },
-      {
-        "name": "内嵌子菜单",
-        "cases": [
+          },
           {
-            "name": "MN-in1 展开",
-            "theme": "default",
+            "name": "MV-b1c 几何（compact）",
+            "theme": "compact",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:mn#1.open_count",
-                "expect": 1,
-                "note": "默认展开子菜单"
+                "expr": "fact:mn#2.row_h",
+                "expect": 35
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#2.size_h",
+                "expect": 121,
+                "note": "4 + 3×39"
               }
             ]
-          }
-        ]
-      },
-      {
-        "name": "分组",
-        "cases": [
+          },
           {
-            "name": "MN-g1 group",
+            "name": "MV-p1 右开浮层",
             "theme": "default",
+            "when": [
+              {
+                "scrollTo": "mn#2"
+              },
+              {
+                "hover": {
+                  "anchor": "mn#2",
+                  "frac": [
+                    0.5,
+                    0.176
+                  ]
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:mn#2.row_count",
-                "expect": 5,
-                "note": "group头+2项+分隔线+1项=5"
+                "expr": "fact:mn#2.popup_sub1",
+                "expect": true,
+                "note": "PopupHost 已登记 sub1 浮层"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "mn#2.sub.sub1",
+                "in_view": true,
+                "w_min": 167.5,
+                "w_max": 168.5,
+                "h_min": 95.5,
+                "h_max": 96.5,
+                "note": "右开浮层（朝向侧 padding 8）"
               }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "多选",
-        "cases": [
+            ],
+            "mode": "real-window"
+          },
           {
-            "name": "MN-m1 multiple",
+            "name": "MV-c1 浮层内选项点击",
             "theme": "default",
+            "when": [
+              {
+                "scrollTo": "mn#2"
+              },
+              {
+                "hover": {
+                  "anchor": "mn#2",
+                  "frac": [
+                    0.5,
+                    0.176
+                  ]
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              },
+              {
+                "click": {
+                  "anchor": "mn#2.sub.sub1",
+                  "frac": [
+                    0.5,
+                    0.25
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:mn#3.multiple",
-                "expect": true
+                "expr": "fact:mn.clicked",
+                "expect": "1-1"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:mn#2.live_selected",
+                "expect": "1-1"
               }
-            ]
+            ],
+            "mode": "real-window"
           }
         ]
       },
@@ -1317,7 +1673,6 @@
         "cases": [
           {
             "name": "API 表滚动可达（真窗）",
-            "mode": "real-window",
             "given": {
               "scrollTo": "api-table"
             },
@@ -1325,9 +1680,11 @@
               {
                 "kind": "geometry",
                 "anchor": "api-table",
-                "in_view": true
+                "in_view": true,
+                "note": "API 表可达"
               }
-            ]
+            ],
+            "mode": "real-window"
           }
         ]
       }

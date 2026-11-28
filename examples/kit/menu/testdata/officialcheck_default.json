@@ -1,0 +1,177 @@
+{
+  "checks": [
+    {
+      "name": "顶部 菜单高",
+      "card": "顶部导航",
+      "cls_contains": "ant-menu-horizontal",
+      "dim": "h",
+      "expect": 46.0
+    },
+    {
+      "name": "顶部 菜单项高",
+      "card": "顶部导航",
+      "cls_contains": "ant-menu-item",
+      "dim": "h",
+      "expect": 46.0
+    },
+    {
+      "name": "顶部 菜单项左内距",
+      "card": "顶部导航",
+      "cls_contains": "ant-menu-item",
+      "prop": "paddingLeft",
+      "expect": 16
+    },
+    {
+      "name": "顶部 菜单底色",
+      "card": "顶部导航",
+      "cls_contains": "ant-menu-horizontal",
+      "prop": "backgroundColor",
+      "expect_text": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "内嵌 子菜单标题高",
+      "card": "内嵌菜单",
+      "cls_contains": "ant-menu-submenu-title",
+      "dim": "h",
+      "expect": 40
+    },
+    {
+      "name": "内嵌 子菜单标题左内距",
+      "card": "内嵌菜单",
+      "cls_contains": "ant-menu-submenu-title",
+      "prop": "paddingLeft",
+      "expect": 24
+    },
+    {
+      "name": "内嵌 组标题高",
+      "card": "内嵌菜单",
+      "cls_contains": "ant-menu-item-group-title",
+      "dim": "h",
+      "expect": 38
+    },
+    {
+      "name": "内嵌 组标题左内距",
+      "card": "内嵌菜单",
+      "cls_contains": "ant-menu-item-group-title",
+      "prop": "paddingLeft",
+      "expect": 32
+    },
+    {
+      "name": "内嵌 组标题上内距",
+      "card": "内嵌菜单",
+      "cls_contains": "ant-menu-item-group-title",
+      "prop": "paddingTop",
+      "expect": 8
+    },
+    {
+      "name": "内嵌 选中项高",
+      "card": "内嵌菜单",
+      "cls_contains": "ant-menu-item-selected",
+      "dim": "h",
+      "expect": 40
+    },
+    {
+      "name": "内嵌 选中项左内距",
+      "card": "内嵌菜单",
+      "cls_contains": "ant-menu-item-selected",
+      "prop": "paddingLeft",
+      "expect": 48
+    },
+    {
+      "name": "内嵌 选中项底色",
+      "card": "内嵌菜单",
+      "cls_contains": "ant-menu-item-selected",
+      "prop": "backgroundColor",
+      "expect_text": "rgb(230, 244, 255)"
+    },
+    {
+      "name": "垂直 菜单高",
+      "card": "垂直菜单",
+      "cls_contains": "ant-menu-vertical",
+      "dim": "h",
+      "expect": 136
+    },
+    {
+      "name": "垂直 子菜单标题高",
+      "card": "垂直菜单",
+      "cls_contains": "ant-menu-submenu-title",
+      "dim": "h",
+      "expect": 40
+    },
+    {
+      "name": "垂直 子菜单标题左内距",
+      "card": "垂直菜单",
+      "cls_contains": "ant-menu-submenu-title",
+      "prop": "paddingLeft",
+      "expect": 16
+    },
+    {
+      "name": "顶部浮层 高",
+      "card": "顶部导航",
+      "cls_contains": "ant-menu-submenu-popup",
+      "dim": "h",
+      "expect": 268
+    },
+    {
+      "name": "顶部浮层 组标题高",
+      "card": "顶部导航",
+      "cls_contains": "ant-menu-item-group-title",
+      "dim": "h",
+      "expect": 38
+    },
+    {
+      "name": "顶部浮层 组标题左内距",
+      "card": "顶部导航",
+      "cls_contains": "ant-menu-item-group-title",
+      "prop": "paddingLeft",
+      "expect": 16
+    },
+    {
+      "name": "顶部浮层 条目高",
+      "card": "顶部导航",
+      "cls_contains": "ant-menu-item-only-child",
+      "dim": "h",
+      "expect": 40,
+      "text": "Option 1"
+    },
+    {
+      "name": "顶部浮层 条目左内距",
+      "card": "顶部导航",
+      "cls_contains": "ant-menu-item-only-child",
+      "prop": "paddingLeft",
+      "expect": 28,
+      "text": "Option 1"
+    },
+    {
+      "name": "顶部浮层 条目圆角",
+      "card": "顶部导航",
+      "cls_contains": "ant-menu-item-only-child",
+      "prop": "borderTopLeftRadius",
+      "expect": 4,
+      "text": "Option 1"
+    },
+    {
+      "name": "垂直浮层 宽",
+      "card": "垂直菜单",
+      "cls_contains": "ant-menu-submenu-popup",
+      "dim": "w",
+      "expect": 168
+    },
+    {
+      "name": "垂直浮层 条目高",
+      "card": "垂直菜单",
+      "cls_contains": "ant-menu-item-only-child",
+      "dim": "h",
+      "expect": 40,
+      "text": "Option 1"
+    },
+    {
+      "name": "垂直浮层 条目左内距",
+      "card": "垂直菜单",
+      "cls_contains": "ant-menu-item-only-child",
+      "prop": "paddingLeft",
+      "expect": 28,
+      "text": "Option 1"
+    }
+  ]
+}
