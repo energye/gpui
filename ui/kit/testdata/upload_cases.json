@@ -9,13 +9,13 @@
   },
   "default_props": {
     "disabled": false,
-    "drag_hint": "Support for a single or bulk upload.",
-    "drag_text": "Click or drag file to this area to upload",
+    "drag_hint": "",
+    "drag_text": "",
     "list_type": "text",
     "max_count": 0,
     "multiple": false,
     "show_upload_list": true,
-    "trigger_label": "Click to Upload",
+    "trigger_label": "",
     "type": "select"
   },
   "geometry": {

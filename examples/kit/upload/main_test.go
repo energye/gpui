@@ -11,8 +11,8 @@ import (
 
 func TestUploadFixtures_DriftGuard(t *testing.T) {
 	fx := upFixtures()
-	if len(fx) != 5 {
-		t.Fatalf("fixtures = %d want 5", len(fx))
+	if len(fx) != 11 {
+		t.Fatalf("fixtures = %d want 11", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "up#"+itoa(i) {
@@ -34,8 +34,8 @@ func TestUploadFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 7 {
-		t.Fatalf("sections = %d want 7", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 11 {
+		t.Fatalf("sections = %d want 11", len(spec.Case.Structure.Sections))
 	}
 	if spec.Case.Structure.APIRows != 52 {
 		t.Fatalf("apiRows = %d want 52", spec.Case.Structure.APIRows)

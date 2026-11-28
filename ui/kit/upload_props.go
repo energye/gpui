@@ -136,9 +136,11 @@ func DefaultUploadProps() UploadProps {
 		ListType:       UploadListText,
 		ShowUploadList: true,
 		ShowUploadSet:  false,
-		TriggerLabel:   "Click to Upload",
-		DragText:       "Click or drag file to this area to upload",
-		DragHint:       "Support for a single or bulk upload.",
+		// 文案留空 → 绘制时走 locale（Upload.trigger/dragText/dragHint），
+		// 显式 props 覆盖仍优先（不写死英文=对齐 antd locale 口径）。
+		TriggerLabel: "",
+		DragText:     "",
+		DragHint:     "",
 	}
 }
 

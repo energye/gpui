@@ -1444,3 +1444,13 @@
 | kit | `ui/kit/color_picker_input` | RTL 镜像基元 `rtl/mxBox/mxCenter/ltrX`（命中反射回 LTR 几何） | 方向布局 |
 | 示例 | `examples/kit/color-picker` | `-dir rtl` 车道 + `GPUI_AUDIT_DIR=rtl`；cp#11 complete 夹具；RTL 四例 + complete 一例 | — |
 | 测试 | `ui/kit/color_picker_gradient_test.go` | `TestColorPickerRTLMirror`/`TestColorPickerChangeComplete` | — |
+
+## 2026-11-28 修订（Upload 收口：官方 9 卡 + 主题分档几何 + locale/RTL）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/upload_kit_widget.go` | +`ResolveUploadLocale(lang string) (trigger, dragText, dragHint, upload string)`；`UploadPaintResolved` 新增导出字段 `ButtonPadX/ButtonGap/RowPitch/ItemHeight/ItemPadX/ActionSize/CardGap/CardInset/CardThumb/ThumbSize/ProgressLine/DragPad/DragRadius/DragIcon/DragHeight/DragTitle/DragHint/SpanPad/InnerPad/GapIconText/GapTextHint/TitleLine/HintLine/ThumbBg/RadiusLGx`（旧 `RowHeight` 移除、`CardSize` 改 102） | 几何对齐官方 6.5.1 DOM 且按主题分档 |
+| kit | `ui/kit/upload_props.go` | `DefaultUploadProps()` 行为变更：`TriggerLabel/DragText/DragHint` 默认值由写死英文改为空串（绘制时走 locale，显式 props 仍优先） | 不写死用户可控文案 |
+| kit | `ui/kit/locale.go` | locale 表新增键 `Upload.trigger` / `Upload.dragText` / `Upload.dragHint` / `Upload.uploadButton`（zh-CN + en-US） | 官方 zh/en 文案 |
+| 示例 | `examples/kit/upload` | 11 夹具 up#0..#10 + 9 官方卡；facts `row_height/card_size/list_type/upload_type/max_count/file_count/statuses/trigger_visible/live_*`；`-dir rtl` 车道；新增 `officialcheck_{default,dark,compact,dark-compact}.json`（各 12 行） | 四主题读数 0 红 0 unmatched |
+| 测试 | `ui/kit/upload_*_test.go` + `ui/kit/testdata/upload_cases.json` | defaults 三文案改空（locale 驱动） | — |

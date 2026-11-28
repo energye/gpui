@@ -1,0 +1,90 @@
+{
+  "checks": [
+    {
+      "name": "紧凑 按钮高",
+      "card": "点击上传",
+      "cls_contains": "ant-upload-select",
+      "dim": "h",
+      "expect": 28
+    },
+    {
+      "name": "紧凑 按钮图标宽",
+      "card": "点击上传",
+      "cls_contains": "anticon-upload",
+      "dim": "w",
+      "expect": 12
+    },
+    {
+      "name": "紧凑 列表行高",
+      "card": "完全控制的上传列表",
+      "cls_contains": "ant-upload-list-item-container",
+      "dim": "h",
+      "expect": 24
+    },
+    {
+      "name": "紧凑 进度线高",
+      "card": "照片墙",
+      "cls_contains": "ant-progress-track",
+      "dim": "h",
+      "expect": 2
+    },
+    {
+      "name": "紧凑 限制数量按钮高",
+      "card": "限制数量",
+      "cls_contains": "ant-upload-select",
+      "dim": "h",
+      "expect": 28
+    },
+    {
+      "name": "紧凑 拖拽外框高",
+      "card": "拖拽上传",
+      "cls_contains": "ant-upload-drag",
+      "dim": "h",
+      "expect": 146.333333,
+      "tol": 0.5
+    },
+    {
+      "name": "紧凑 照片墙卡片",
+      "card": "照片墙",
+      "cls_contains": "ant-upload-list-item-container",
+      "dim": "w",
+      "expect": 89.25
+    },
+    {
+      "name": "紧凑 照片墙缩略",
+      "card": "照片墙",
+      "cls_contains": "ant-upload-list-item-thumbnail",
+      "dim": "w",
+      "expect": 79.25,
+      "tol": 0.5
+    },
+    {
+      "name": "紧凑 圆形墙卡片",
+      "card": "圆形照片墙",
+      "cls_contains": "ant-upload-list-item-container",
+      "dim": "w",
+      "expect": 89.25
+    },
+    {
+      "name": "紧凑 头像选择区",
+      "card": "用户头像",
+      "cls_contains": "ant-upload-select",
+      "dim": "w",
+      "expect": 89.25
+    },
+    {
+      "name": "紧凑 自定义icon卡片",
+      "card": "自定义显示 icon",
+      "cls_contains": "ant-upload-list-item-container",
+      "dim": "w",
+      "expect": 89.25
+    },
+    {
+      "name": "紧凑 png按钮高",
+      "card": "只上传 png 图片",
+      "cls_contains": "ant-upload-select",
+      "dim": "h",
+      "expect": 28
+    }
+  ]
+}

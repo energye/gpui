@@ -54,6 +54,10 @@ var builtinZhCN = LocaleTable{
 	"Transfer.notFoundContent":   "暂无数据",
 	"Transfer.itemUnit":          "项",
 	"Transfer.itemsUnit":         "项",
+	"Upload.trigger":             "点击上传",
+	"Upload.dragText":            "点击或拖拽文件到此区域上传",
+	"Upload.dragHint":            "支持单个或批量上传。",
+	"Upload.uploadButton":        "上传",
 }
 
 // builtinEnUS mirrors the antd en_US counterparts for switching tests.
@@ -72,6 +76,10 @@ var builtinEnUS = LocaleTable{
 	"Transfer.notFoundContent":   "No data",
 	"Transfer.itemUnit":          "item",
 	"Transfer.itemsUnit":         "items",
+	"Upload.trigger":             "Click to Upload",
+	"Upload.dragText":            "Click or drag file to this area to upload",
+	"Upload.dragHint":            "Support for a single or bulk upload.",
+	"Upload.uploadButton":        "Upload",
 }
 
 func init() {

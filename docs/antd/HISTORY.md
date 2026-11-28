@@ -2933,3 +2933,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：四主题 `-spec-auto` failed=0、`--audit` pass、`-fp check` red=0；RTL 车道 default/compact/dark/dark-compact 全 pass；officialcheck 四主题 8 行 0 红 0 unmatched；api-audit 17 implemented/17 diff/red=0；coverage/validate OK；roundgate/dockey 0；全示例 build 绿。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（吸管=平台、Color 方法表、web 专属、面板绘制近似、format 点击循环、locale 仅 zh/en）。PROGRESS **28 🟩 / 37 🟨**。
 - **提交**：本提交（`[组件] ColorPicker 转绿：RTL 镜像 + onChangeComplete`）。
+
+### 组件轮：Upload 收口（🟨→🟩，第二十九个）（F3，2026-11-28）
+
+- **实现**：
+  - **几何主题分档（对齐官方 6.5.1 DOM）**：触发按钮高=`controlHeight`（32/28）、内边距 16/8、图标=`fontSizeIcon`（14/12）、图标-文案间距 8；文本列表行距 30/24（行内容 22/20、行内左距 14/12）；照片墙单元 `round(controlHeightLG*2.55)`=102/89.25、gap 8/4、缩略内缩 9/5（缩略 84/79.25）；拖拽区外高 `2*lineWidth+2*spanPad+2*innerPad+dragIcon+gapIcon+titleLine+gapHint+hintLine`=187.142857/146.333333；进度线 2。
+  - **视图面**：触发按钮（upload 图标+文案）、文本/picture 列表（错误红名、uploading 进度轨）、拖拽区（虚线框 + inbox 48/40 + 标题 16 + 提示 14）、照片墙/圆形墙（缩略色块占位、error 文件图标+底部文件名、uploading 进度、悬停遮罩）、按扩展名图标（file-pdf/file-word/file-excel/file-zip/picture/file）；卡片网格固定 7 列（官方单行容量），超列换行；头像（picture-circle+maxCount=1）宽=单元边长、有图隐藏触发卡。
+  - **交互**：点击触发区→`PickFromHost`（单选先清旧列表）；行/卡片体点击→`Preview`；悬停（`InteractiveConfig.OnHoverPoint`）后显示动作图标（行右侧 eye/delete、卡片底部 eye/delete）；MaxCount 裁剪与 Accept 过滤由 core 处理。
+  - **locale/RTL**：新增 `ResolveUploadLocale(lang)`，文案走 locale 键 `Upload.trigger/dragText/dragHint/uploadButton`（zh/en）；`DefaultUploadProps` 三文案默认转空（显式 props 优先）；RTL 命中把显示 x 反射回 LTR 复用几何、绘制镜像（按钮/行名/动作/卡片网格/拖拽内容），`-dir rtl` 车道。
+- **spec**：11 分区 24 用例、apiRows 52、minElements 11；9 张官方卡（点击上传/已上传的文件列表/限制数量/拖拽上传/照片墙/圆形照片墙/用户头像/自定义显示 icon/只上传 png 图片）+ 11 夹具 up#0..#10；differences 更新（DIFF-001 增「预览仅 OnPreview 回调（无预览弹层/图片）」，DIFF-004 改「locale 已接 zh/en；RTL 已实现」）；benchmark 几何与 perf 同步实测。
+- **性能**：mount 0.05ms（冷启 0.31ms）/ 批量100 14–43ms / 失效重绘 0.05ms / 稳态 0 帧（静态保留策略；一次性 headless 探针用后即删）。
+- **冗余复盘**：文件语义/裁剪/进度全走既有 G6 `UploadInstance` 单实现，组件只做油漆与命中；RTL 采用「命中反射 + 绘制镜像」单一机制，无第二套几何；文案统一 locale 表、图标复用 prim 图标集；未新增重复状态或第二套坐标。
+- **根因与修复层**：缺口=旧几何复用 Input（rowHeight 32/cardSize 104/triggerIcon 18）与官方 DOM 不符、文案写死英文、无 RTL 与悬停动作、窗口只摆 5 夹具——全部在组件层（`ui/kit/upload_kit_widget.go`/`upload_props.go`/`locale.go`）与示例窗（`examples/kit/upload`）修复，未改引擎、未在示例层绕引擎洞。
+- **方案取舍**：缩略图/预览受禁图硬规→色块+文件型图标并声明 DIFF-001（预览仅回调）；web 宿主事件（拖入/Paste 注入）不造宿主伪装，只保留 Picker/PasteProvider 注入口（DIFF-002）；拖拽排序/裁剪/OSS 直传第三方依赖留挂账（DIFF-003）；locale 仅 zh/en（DIFF-004）。
+- **完美形态四象限**：逻辑 单测 5 文件（props/host/render/request/state）绿 U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 0 红 U；交互 真窗 18 例（四主题 P-INK + 触发/预览/悬停移除去行与卡片/maxCount/accept/拖拽/头像/文件类型/API 表）U；动画：无（uploading 进度为静态画线，声明差异）。
+- **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0（default skipped=6 / dark=20 / compact=19 / dark-compact=20）；四主题 `-fp check` red=0（compact 首跑快照读回超时、重跑通过，按 flake 记录）；RTL 车道 default 2 例执行 pass、compact theme 门控全 skip；officialcheck 四主题各 12 行 0 红 0 unmatched；api-audit 15 implemented/37 diff/red=0；coverage PASS（11 分区 24 用例 apiRows=52）；validate OK；`go test ./ui/kit ./examples/kit/upload` 绿。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（禁图预览/缩略、web 宿主事件、拖拽排序/裁剪/OSS、locale 仅 zh/en）。PROGRESS **29 🟩 / 36 🟨**。
+- **提交**：本提交（`[组件] Upload 收口：官方 9 卡 + 九类窗口自测 + 四主题读数（🟨→🟩）`）。

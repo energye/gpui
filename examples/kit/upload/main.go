@@ -8,10 +8,11 @@
 //
 //----------------------------------------
 
-// Upload 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// 预览图(DIFF-001 禁图)/web 专属宿主(DIFF-002)/拖拽排序裁剪(DIFF-003)/locale(DIFF-004) 挂账。
+// Upload 示例窗：doc 标准窗 + fixtures 单源 + 审计接线（9 官方 demo 卡）。
+// 禁图资产（缩略图色块占位）/web 宿主注入（Picker/PasteProvider）/拖拽排序裁剪 挂账；
+// 触发/移除/预览/maxCount/accept/拖拽/头像隐藏触发 全部真窗用例。
 //
-//	go run ./examples/kit/upload [-spec-auto|--audit|-fp baseline|check] [-theme ...]
+//	go run ./examples/kit/upload [-spec-auto|--audit|-fp baseline|check] [-theme ...] [-dir rtl]
 
 package main
 
@@ -36,11 +37,15 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	upText   = "文本列表"
-	upCard   = "卡片列表"
+	upBasic  = "点击上传"
+	upFiled  = "已上传的文件列表"
 	upMax    = "限制数量"
-	upDis    = "禁用"
 	upDrag   = "拖拽上传"
+	upWall   = "照片墙"
+	upCircle = "圆形照片墙"
+	upAvatar = "用户头像"
+	upIcons  = "自定义显示 icon"
+	upAccept = "只上传 png 图片"
 )
 
 type upFixture struct {
@@ -49,40 +54,171 @@ type upFixture struct {
 	Props kit.UploadProps
 }
 
+// upLive is the live observation面（callbacks 回写，audit facts 读）。
+type upLive struct {
+	count    int
+	changes  int
+	added    string
+	preview  string
+	removed  string
+	beforeN  int
+}
+
+var upLives [11]upLive
+
+func localFiles(names ...string) []kit.UploadLocalFile {
+	out := make([]kit.UploadLocalFile, 0, len(names))
+	for _, n := range names {
+		out = append(out, kit.UploadLocalFile{Name: n})
+	}
+	return out
+}
+
+func pickerOf(names ...string) kit.UploadFilePicker {
+	return func() ([]kit.UploadLocalFile, bool) { return localFiles(names...), true }
+}
+
+func wireLive(i int, p *kit.UploadProps) {
+	p.OnChange = func(ev kit.UploadChangeParam) {
+		upLives[i].count = len(ev.FileList)
+		upLives[i].changes++
+		upLives[i].added = ev.File.Name
+	}
+	p.OnPreview = func(f kit.UploadFile) { upLives[i].preview = f.Name }
+	p.OnRemove = func(f kit.UploadFile) bool {
+		upLives[i].removed = f.Name
+		return true
+	}
+}
+
 func upFixtures() []upFixture {
-	textDef := kit.DefaultUploadProps()
-	textDef.AriaLabel = "up#0"
-	textDef.DefaultFileList = []kit.UploadFile{
-		{UID: "1", Name: "file-1.txt", Status: kit.UploadStatusDone, Percent: 100},
-		{UID: "2", Name: "file-2.txt", Status: kit.UploadStatusUploading, Percent: 50},
+	// 点击上传
+	basic := kit.DefaultUploadProps()
+	basic.AriaLabel = "up#0"
+	basic.Picker = pickerOf("picked.txt")
+
+	// 已上传的文件列表：uploading 50 / done / error
+	filed := kit.DefaultUploadProps()
+	filed.AriaLabel = "up#1"
+	filed.Picker = pickerOf("new.png")
+	filed.DefaultFileList = []kit.UploadFile{
+		{UID: "1", Name: "xxx.png", Status: kit.UploadStatusUploading, Percent: 50},
+		{UID: "2", Name: "yyy.png", Status: kit.UploadStatusDone, Percent: 100},
+		{UID: "3", Name: "zzz.png", Status: kit.UploadStatusError},
 	}
 
-	cardDef := kit.DefaultUploadProps()
-	cardDef.AriaLabel = "up#1"
-	cardDef.ListType = kit.UploadListPictureCard
-	cardDef.DefaultFileList = []kit.UploadFile{
-		{UID: "1", Name: "pic-1.png", Status: kit.UploadStatusDone},
+	// 限制数量：Max 1 / Max 3（picture 列表）
+	max1 := kit.DefaultUploadProps()
+	max1.AriaLabel = "up#2"
+	max1.ListType = kit.UploadListPicture
+	max1.MaxCount = 1
+	max1.TriggerLabel = "Upload (Max: 1)"
+	max1.Picker = pickerOf("a.png", "b.png")
+
+	max3 := kit.DefaultUploadProps()
+	max3.AriaLabel = "up#3"
+	max3.ListType = kit.UploadListPicture
+	max3.MaxCount = 3
+	max3.Multiple = true
+	max3.TriggerLabel = "Upload (Max: 3)"
+	max3.Picker = pickerOf("a.png")
+
+	// 拖拽上传
+	drag := kit.DefaultUploadDraggerProps()
+	drag.AriaLabel = "up#4"
+	drag.Multiple = true
+	drag.Picker = pickerOf("drop.txt")
+
+	// 照片墙：4 done + 1 uploading + 1 error
+	wall := kit.DefaultUploadProps()
+	wall.AriaLabel = "up#5"
+	wall.ListType = kit.UploadListPictureCard
+	wall.Picker = pickerOf("image.png")
+	wall.DefaultFileList = []kit.UploadFile{
+		{UID: "1", Name: "image.png", Status: kit.UploadStatusDone},
+		{UID: "2", Name: "image.png", Status: kit.UploadStatusDone},
+		{UID: "3", Name: "image.png", Status: kit.UploadStatusDone},
+		{UID: "4", Name: "image.png", Status: kit.UploadStatusDone},
+		{UID: "5", Name: "image.png", Status: kit.UploadStatusUploading, Percent: 50},
+		{UID: "6", Name: "image.png", Status: kit.UploadStatusError},
 	}
 
-	maxDef := kit.DefaultUploadProps()
-	maxDef.AriaLabel = "up#2"
-	maxDef.MaxCount = 1
-	maxDef.DefaultFileList = []kit.UploadFile{{UID: "1", Name: "only.txt", Status: kit.UploadStatusDone}}
-
-	disDef := kit.DefaultUploadProps()
-	disDef.AriaLabel = "up#3"
-	disDef.Disabled = true
-
-	dragDef := kit.DefaultUploadDraggerProps()
-	dragDef.AriaLabel = "up#4"
-
-	return []upFixture{
-		{ID: "up#0", Demo: upText, Props: textDef},
-		{ID: "up#1", Demo: upCard, Props: cardDef},
-		{ID: "up#2", Demo: upMax, Props: maxDef},
-		{ID: "up#3", Demo: upDis, Props: disDef},
-		{ID: "up#4", Demo: upDrag, Props: dragDef},
+	// 圆形照片墙
+	circle := kit.DefaultUploadProps()
+	circle.AriaLabel = "up#6"
+	circle.ListType = kit.UploadListPictureCircle
+	circle.Picker = pickerOf("image.png")
+	circle.DefaultFileList = []kit.UploadFile{
+		{UID: "1", Name: "image.png", Status: kit.UploadStatusDone},
+		{UID: "2", Name: "image.png", Status: kit.UploadStatusUploading, Percent: 50},
+		{UID: "3", Name: "image.png", Status: kit.UploadStatusError},
 	}
+
+	// 用户头像：空 + 已有图（MaxCount 1 → 有图时隐藏触发）
+	avatarEmpty := kit.DefaultUploadProps()
+	avatarEmpty.AriaLabel = "up#7"
+	avatarEmpty.ListType = kit.UploadListPictureCircle
+	avatarEmpty.MaxCount = 1
+	avatarEmpty.Picker = pickerOf("avatar.png")
+
+	avatarFilled := kit.DefaultUploadProps()
+	avatarFilled.AriaLabel = "up#8"
+	avatarFilled.ListType = kit.UploadListPictureCircle
+	avatarFilled.MaxCount = 1
+	avatarFilled.Picker = pickerOf("avatar.png")
+	avatarFilled.DefaultFileList = []kit.UploadFile{
+		{UID: "1", Name: "image.png", Status: kit.UploadStatusDone},
+	}
+
+	// 自定义显示 icon：pdf / word / excel / 图片 / error
+	icons := kit.DefaultUploadProps()
+	icons.AriaLabel = "up#9"
+	icons.ListType = kit.UploadListPictureCard
+	icons.Picker = pickerOf("image.png")
+	icons.DefaultFileList = []kit.UploadFile{
+		{UID: "1", Name: "pdf.pdf", Status: kit.UploadStatusDone},
+		{UID: "2", Name: "doc.doc", Status: kit.UploadStatusDone},
+		{UID: "3", Name: "sheet.xlsx", Status: kit.UploadStatusDone},
+		{UID: "4", Name: "image.png", Status: kit.UploadStatusError},
+		{UID: "5", Name: "pack.zip", Status: kit.UploadStatusDone},
+	}
+
+	// 只上传 png 图片：picker 返回 pdf+png，Accept 过滤只留 png
+	accept := kit.DefaultUploadProps()
+	accept.AriaLabel = "up#10"
+	accept.TriggerLabel = "Upload png only"
+	accept.Accept = ".png"
+	accept.Picker = pickerOf("bad.pdf", "ok.png")
+
+	props := []kit.UploadProps{
+		basic, filed, max1, max3, drag, wall, circle, avatarEmpty, avatarFilled, icons, accept,
+	}
+	for i := range props {
+		wireLive(i, &props[i])
+	}
+	demos := []string{
+		upBasic, upFiled, upMax, upMax, upDrag, upWall, upCircle, upAvatar, upAvatar, upIcons, upAccept,
+	}
+	out := make([]upFixture, 0, len(props))
+	for i := range props {
+		out = append(out, upFixture{ID: fmt.Sprintf("up#%d", i), Demo: demos[i], Props: props[i]})
+	}
+	return out
+}
+
+func joinStatuses(files []kit.UploadFile) string {
+	out := ""
+	for i, f := range files {
+		if i > 0 {
+			out += ","
+		}
+		s := string(f.Status)
+		if s == "" {
+			s = "none"
+		}
+		out += s
+	}
+	return out
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
@@ -90,12 +226,20 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	for i, f := range upFixtures() {
 		id := fmt.Sprintf("up#%d.", i)
 		r := kit.ResolveUploadPaint(tokens, f.Props)
-		out[id+"row_height"] = r.RowHeight
+		out[id+"row_height"] = r.RowPitch
 		out[id+"card_size"] = r.CardSize
 		out[id+"list_type"] = string(f.Props.ListType)
-		out[id+"disabled"] = f.Props.Disabled
+		out[id+"upload_type"] = string(f.Props.Type)
 		out[id+"max_count"] = float64(f.Props.MaxCount)
 		out[id+"file_count"] = float64(len(f.Props.DefaultFileList))
+		out[id+"statuses"] = joinStatuses(f.Props.DefaultFileList)
+		out[id+"trigger_visible"] = kit.UploadTriggerVisible(len(f.Props.DefaultFileList), f.Props.MaxCount)
+		l := upLives[i]
+		out[id+"live_count"] = float64(l.count)
+		out[id+"live_changes"] = float64(l.changes)
+		out[id+"live_added"] = l.added
+		out[id+"live_preview"] = l.preview
+		out[id+"live_removed"] = l.removed
 	}
 	return out
 }
@@ -125,17 +269,21 @@ func upPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "upload", Title: "Upload 上传",
 		What: []string{
-			"上传（对齐 antd Upload 6.5.1：text/picture-card 文件列表 + 触发 + 移除 + 拖拽）",
-			"几何复用 Input：rowHeight=controlHeight=32、cardSize=104、triggerIcon=fontSizeIcon×2",
-			"实例模式：复用 G6 UploadInstance 文件语义 + 组件油漆（文件列表/触发按钮/拖拽区；禁图资产缩略图色块占位）",
-			"未实现：预览图(禁图)/web 专属宿主/拖拽排序裁剪/locale",
+			"上传（对齐 antd Upload 6.5.1：按钮触发 + text/picture/picture-card/picture-circle 列表 + 拖拽区）",
+			"几何官方 DOM：触发按钮高 32（pad 16 + 图标 14 + 间距 8）、行距 30、照片墙单元 102（缩略 84、gap 8）、拖拽区高 187",
+			"交互：触发选择（宿主 Picker 注入）/ 行与卡片预览与移除（悬停动作）/ maxCount 裁剪 / accept 过滤 / 头像有图隐藏触发",
+			"未实现：预览图与缩略图资产（禁图色块占位）/web 宿主（拖入/Paste 事件）/拖拽排序裁剪/OSS 直传",
 		},
 		Demos: []doc.Demo{
-			{Title: upText, Note: "官方 fileList：文本文件列表。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upText) }},
-			{Title: upCard, Note: "官方 picture-card：卡片列表。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upCard) }},
-			{Title: upMax, Note: "官方 max-count：限制 1 个。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upMax) }},
-			{Title: upDis, Note: "官方 disabled：禁用。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upDis) }},
-			{Title: upDrag, Note: "官方 drag：拖拽上传区。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upDrag) }},
+			{Title: upBasic, Note: "官方 basic：按钮触发 + 文本列表。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upBasic) }},
+			{Title: upFiled, Note: "官方 fileList：uploading/done/error 三态列表。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upFiled) }},
+			{Title: upMax, Note: "官方 max-count：picture 列表 Max 1 / Max 3。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upMax) }},
+			{Title: upDrag, Note: "官方 drag：拖拽区（点击同样可选文件）。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upDrag) }},
+			{Title: upWall, Note: "官方 picture-card：照片墙（缩略色块占位）。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upWall) }},
+			{Title: upCircle, Note: "官方 picture-circle：圆形照片墙。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upCircle) }},
+			{Title: upAvatar, Note: "官方 avatar：有图时隐藏触发（Max 1）。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upAvatar) }},
+			{Title: upIcons, Note: "官方 file-type：按扩展名渲染 file/picture 图标。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upIcons) }},
+			{Title: upAccept, Note: "官方 accept：只接收 .png（picker 混入 pdf 被过滤）。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upAccept) }},
 		},
 		API: uploadAPITable(),
 	}
@@ -157,6 +305,7 @@ func main() {
 	auditReal := flag.Bool("audit", false, "real-window audit (JSON)")
 	fpMode := flag.String("fp", "", "fingerprint lane: baseline|check")
 	themeName := flag.String("theme", "default", "theme lane")
+	dirName := flag.String("dir", "", "direction lane: rtl")
 	flag.Parse()
 	specPath := filepath.Join("examples", "kit", "upload", "spec.json")
 
@@ -183,10 +332,14 @@ func main() {
 	}
 
 	cfg := kit.AppConfig{Name: "kit-upload", Theme: uitest.ThemeTokens(*themeName)}
+	if *dirName == "rtl" {
+		cfg.Dir = kit.ScopeDirRTL
+		os.Setenv("GPUI_AUDIT_DIR", "rtl")
+	}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit upload — 5 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit upload — 9 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, upPage{})
 	if err != nil {
@@ -239,7 +392,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F3-upload", "ok": true, "demos": 5, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F3-upload", "ok": true, "demos": 9, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 
