@@ -77,80 +77,106 @@ func (w layoutBandWidget) renderWithChildren(ctx BuildContext, children []render
 	inner := prim.NewFlexBoxJustify(true, 0, prim.CrossCenter, rendering.FlexJustifyStart, false, ctx.Dir(), items)
 	switch w.kind {
 	case "header":
-		box := prim.NewSizedBox(0, r.HeaderHeight, inner)
+		pad := prim.NewPaddingBox(prim.EdgeInsets{Left: r.HeaderPadding, Right: r.HeaderPadding}, inner)
+		box := prim.NewSizedBox(0, r.HeaderHeight, pad)
 		return prim.NewDecoratedBox(0, 0, prim.DecorSpec{Bg: r.HeaderBg, FixedH: r.HeaderHeight}, box)
 	case "footer":
 		pad := prim.NewPaddingBox(prim.EdgeInsets{Top: r.FooterPadV, Bottom: r.FooterPadV, Left: r.FooterPadH, Right: r.FooterPadH}, inner)
 		return prim.NewDecoratedBox(0, 0, prim.DecorSpec{Bg: r.FooterBg}, pad)
 	default:
-		return prim.NewPaddingBox(prim.EdgeInsets{Top: 24, Right: 24, Bottom: 24, Left: 24}, inner)
+		return inner
 	}
 }
 
-// Sider is the collapsible side panel.
+// Sider is the collapsible side panel (stateful: trigger toggles collapse).
 func Sider(props SiderProps, children ...Widget) Widget {
-	return layoutSiderWidget{props: props, children: children}
+	return siderWidget{props: props, children: children}
 }
 
-type layoutSiderWidget struct {
+type siderWidget struct {
 	props    SiderProps
 	children []Widget
 }
 
-func (w layoutSiderWidget) childWidgets() []Widget { return w.children }
+func (w siderWidget) CreateState() State { return &siderState{props: w.props, children: w.children} }
 
-func (w layoutSiderWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
-	r := ResolveLayout(ctx.Theme())
-	p := w.props
-	collapsed := p.DefaultCollapsed
-	if p.CollapsedSet {
-		collapsed = p.Collapsed
+type siderState struct {
+	StateBase
+	props    SiderProps
+	children []Widget
+	inst     *SiderInstance
+}
+
+func (s *siderState) DidUpdateWidget(old, next Widget) {
+	if w, ok := next.(siderWidget); ok {
+		s.props = w.props
+		s.children = w.children
 	}
-	wid := p.Width
-	if wid <= 0 {
-		wid = 200
+}
+
+func (s *siderState) Build(ctx BuildContext) Widget {
+	return siderBodyWidget{st: s, props: s.props, children: s.children}
+}
+
+func (s *siderState) Dispose() { s.inst = nil }
+
+// siderBodyWidget renders the sider through SiderInstance; the instance keeps
+// collapse state and reports trigger clicks back into the State.
+type siderBodyWidget struct {
+	st       *siderState
+	props    SiderProps
+	children []Widget
+}
+
+func (w siderBodyWidget) childWidgets() []Widget { return w.children }
+
+func (w siderBodyWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
+	if w.st.inst == nil {
+		w.st.inst = BuildSider(ctx.ScopeCtx(), w.props, children...)
+		w.st.inst.SetOnChange(func() { w.st.SetState(func() {}) })
+	} else {
+		w.st.inst.Update(ctx.ScopeCtx(), w.props, children)
 	}
-	if collapsed {
-		wid = p.CollapsedWidth
-		if wid <= 0 {
-			wid = 80
-		}
-	}
-	bg := r.SiderBg
-	if SiderTheme(p) == "light" {
-		bg = r.SiderLightBg
-	}
-	items := make([]prim.FlexItem, len(children))
-	for i, ch := range children {
-		items[i] = prim.FlexItem{Child: ch}
-	}
-	col := prim.NewFlexBoxJustify(false, 0, prim.CrossStretch, rendering.FlexJustifyStart, false, ctx.Dir(), items)
-	box := prim.NewSizedBox(wid, 0, col)
-	return prim.NewDecoratedBox(0, 0, prim.DecorSpec{Bg: bg, FixedW: wid}, box)
+	return w.st.inst.Outer()
 }
 
 // SiderInstance owns one collapsible sider with a clickable trigger.
-// Collapsible/ReverseArrow/OnCollapse drive the trigger bar and toggle.
 type SiderInstance struct {
 	props     SiderProps
 	ctx       ScopeCtx
 	collapsed bool
+	children  []rendering.RenderObject
 	trigger   rendering.Rect
 	region    *behavior.InteractiveRegion
-	face      *rendering.AbsoluteBox
 	outer     rendering.RenderObject
+	onChange  func()
 }
 
-// BuildSider constructs one interactive sider (click trigger toggles collapse).
+// BuildSider constructs one interactive sider (trigger click toggles collapse).
 func BuildSider(ctx ScopeCtx, p SiderProps, children ...rendering.RenderObject) *SiderInstance {
 	c := ctx.Normalize()
-	in := &SiderInstance{props: p, ctx: c}
+	in := &SiderInstance{props: p, ctx: c, children: children}
 	in.collapsed = p.DefaultCollapsed
 	if p.CollapsedSet {
 		in.collapsed = p.Collapsed
 	}
-	in.refresh(children)
+	in.refresh()
 	return in
+}
+
+// SetOnChange installs the rebuild callback fired after a trigger toggle.
+func (in *SiderInstance) SetOnChange(fn func()) { in.onChange = fn }
+
+// Update swaps props/children (external updates do not reset collapse state
+// unless the caller drives it explicitly).
+func (in *SiderInstance) Update(ctx ScopeCtx, p SiderProps, children []rendering.RenderObject) {
+	in.ctx = ctx.Normalize()
+	in.props = p
+	in.children = children
+	if p.CollapsedSet {
+		in.collapsed = p.Collapsed
+	}
+	in.refresh()
 }
 
 // Collapsed reports the live collapsed state.
@@ -170,28 +196,26 @@ func (in *SiderInstance) width() float64 {
 	return wid
 }
 
-func (in *SiderInstance) refresh(children []rendering.RenderObject) {
+func (in *SiderInstance) refresh() {
 	r := ResolveLayout(in.ctx.Theme)
 	wid := in.width()
 	bg := r.SiderBg
 	if SiderTheme(in.props) == "light" {
 		bg = r.SiderLightBg
 	}
-	items := make([]prim.FlexItem, len(children))
-	for i, ch := range children {
-		items[i] = prim.FlexItem{Child: ch}
+	childItems := make([]prim.FlexItem, 0, len(in.children))
+	for _, ch := range in.children {
+		childItems = append(childItems, prim.FlexItem{Child: ch})
 	}
-	col := prim.NewFlexBoxJustify(false, 0, prim.CrossStretch, rendering.FlexJustifyStart, false, in.ctx.Dir, items)
-	h := in.ctx.Theme.ControlHeight * 6
-	// trigger 条（可收起时显示在底部；reverseArrow 决定箭头方向）。
-	trigH := 0.0
-	if in.props.Collapsible {
-		trigH = r.TriggerHeight
-		in.trigger = rendering.Rect{Min: rendering.Point{X: 0, Y: h - trigH}, Max: rendering.Point{X: wid, Y: h}}
+	content := prim.NewFlexBoxJustify(false, 0, prim.CrossStretch, rendering.FlexJustifyStart, false, in.ctx.Dir, childItems)
+	items := []prim.FlexItem{{Child: content, Flex: 1}}
+	in.trigger = rendering.Rect{}
+	showTrigger := in.props.Collapsible
+	if in.props.TriggerSet {
+		showTrigger = in.props.Trigger
 	}
-	canvas := rendering.NewAbsoluteBox(wid, h)
-	canvas.Place(prim.NewDecoratedBox(0, 0, prim.DecorSpec{Bg: bg, FixedW: wid}, col), 0, 0)
-	if trigH > 0 {
+	if showTrigger {
+		trigH := r.TriggerHeight
 		arrow := "«"
 		if in.collapsed {
 			arrow = "»"
@@ -204,27 +228,26 @@ func (in *SiderInstance) refresh(children []rendering.RenderObject) {
 			}
 		}
 		lbl := prim.NewLabel(prim.LabelProps{Text: arrow, Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Color: r.TriggerColor, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-		lbl.SetOffset(rendering.Point{X: wid/2 - 4, Y: h - trigH + trigH/2 - in.ctx.Theme.FontSize/2})
+		tw := lbl.MeasureWidth(arrow)
+		lbl.SetOffset(rendering.Point{X: wid/2 - tw/2, Y: trigH/2 - in.ctx.Theme.FontSize*in.ctx.Theme.LineHeight/2})
 		tb := prim.NewDecoratedBox(0, 0, prim.DecorSpec{Bg: r.TriggerBg, FixedW: wid, FixedH: trigH}, lbl)
-		canvas.Place(tb, 0, h-trigH)
+		tb.SetDebugName("layout-trigger-" + in.props.TrackID)
+		reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID + ".trigger"}, tb)
+		reg.OnTapAt = func(x, y float64) { in.toggle() }
+		in.region = reg
+		items = append(items, prim.FlexItem{Child: reg})
 	}
-	in.face = canvas
-	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID}, canvas)
-	reg.OnTapAt = in.onTapAt
-	in.region = reg
-	in.outer = reg
+	col := prim.NewFlexBoxJustify(false, 0, prim.CrossStretch, rendering.FlexJustifyStart, false, in.ctx.Dir, items)
+	in.outer = prim.NewDecoratedBox(0, 0, prim.DecorSpec{Bg: bg, FixedW: wid}, col)
 }
 
-func (in *SiderInstance) onTapAt(x, y float64) {
-	if !in.props.Collapsible || in.trigger.Max.X <= 0 {
-		return
+func (in *SiderInstance) toggle() {
+	in.collapsed = !in.collapsed
+	if in.props.OnCollapse != nil {
+		in.props.OnCollapse(in.collapsed)
 	}
-	if rectContains(in.trigger, x, y) {
-		in.collapsed = !in.collapsed
-		if in.props.OnCollapse != nil {
-			in.props.OnCollapse(in.collapsed)
-		}
-		in.refresh(in.region.Children())
+	if in.onChange != nil {
+		in.onChange()
 	}
 }
 
@@ -233,4 +256,3 @@ func (in *SiderInstance) Outer() rendering.RenderObject { return in.outer }
 
 // FooterProps2Header bridges the FooterProps→HeaderProps for the shared band widget.
 func FooterProps2Header(p FooterProps) HeaderProps { return HeaderProps{TrackID: p.TrackID} }
-

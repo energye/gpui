@@ -36,50 +36,53 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	lyBasic = "基本"
-	lySide  = "侧边栏"
-	lyLight = "浅色侧栏"
-	lyColl  = "可收起"
+	lyBasic = "基本结构"
+	lySide  = "侧边布局"
 )
 
+var lyCollapseCount int
+
 type lyFixture struct {
-	ID    string
-	Demo  string
-	Props kit.LayoutProps
-	Sider kit.SiderProps
+	ID       string
+	Demo     string
+	Props    kit.LayoutProps
+	Sider    kit.SiderProps
 	UseSider bool
 }
 
 func lyFixtures() []lyFixture {
 	def := kit.DefaultLayoutProps()
 	sd := kit.DefaultSiderProps()
+	sd.Collapsible = true
+	sd.TrackID = "ly#1.sider"
+	sd.OnCollapse = func(bool) { lyCollapseCount++ }
 
 	f0 := lyFixture{ID: "ly#0", Demo: lyBasic, Props: def}
-
-	f1 := lyFixture{ID: "ly#1", Demo: lySide, Props: def, Sider: sd, UseSider: true}
-
-	f2 := lyFixture{ID: "ly#2", Demo: lyLight, Props: def, Sider: sd, UseSider: true}
-	f2.Sider.Theme = "light"
-
-	f3 := lyFixture{ID: "ly#3", Demo: lyColl, Props: def, Sider: sd, UseSider: true}
-	f3.Sider.Collapsible = true
-	f3.Sider.Collapsed = true
-	f3.Sider.CollapsedSet = true
-
-	return []lyFixture{f0, f1, f2, f3}
+	f1 := lyFixture{ID: "ly#1", Demo: lySide, Props: kit.LayoutProps{HasSider: true}, Sider: sd, UseSider: true}
+	return []lyFixture{f0, f1}
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	r := kit.ResolveLayout(tokens)
 	for i, f := range lyFixtures() {
 		id := fmt.Sprintf("ly#%d.", i)
 		out[id+"has_sider"] = f.UseSider
-		out[id+"sider_width"] = f.Sider.Width
-		out[id+"sider_collapsed"] = f.Sider.Collapsed
-		out[id+"sider_theme"] = kit.SiderTheme(f.Sider)
-		r := kit.ResolveLayout(tokens)
 		out[id+"header_h"] = r.HeaderHeight
+		out[id+"header_pad"] = r.HeaderPadding
+		out[id+"footer_v"] = r.FooterPadV
+		out[id+"footer_h"] = r.FooterPadH
+		out[id+"content_pad"] = 0.0
+		out[id+"body_bg"] = r.BodyBg
+		out[id+"header_bg"] = r.HeaderBg
+		out[id+"sider_bg"] = r.SiderBg
+		out[id+"trigger_h"] = r.TriggerHeight
+		out[id+"trigger_bg"] = r.TriggerBg
+		out[id+"sider_width"] = kit.DefaultSiderProps().Width
+		out[id+"sider_collapsed_width"] = kit.DefaultSiderProps().CollapsedWidth
+		out[id+"sider_theme"] = kit.SiderTheme(f.Sider)
 	}
+	out["ly.collapse_count"] = float64(lyCollapseCount)
 	return out
 }
 
@@ -109,15 +112,13 @@ func lyPageMeta() doc.Meta {
 		ID: "layout", Title: "Layout 布局",
 		What: []string{
 			"布局骨架（对齐 antd Layout 6.5.1：Layout/Header/Sider/Content/Footer）",
-			"几何官方 prepareComponentToken verbatim（headerHeight=controlHeight*2=64、headerBg/siderBg=#001529、footerBg=bodyBg=colorBgLayout、triggerHeight=controlHeightLG+marginXXS*2、paddingInline=controlHeightLG*1.25）",
-			"实例模式：Layout 纵向列（含 Sider 横排）；Header 深色高 64；Sider 深色可折叠（宽 200/收起 80/light 主题）；Footer 布局底色",
-			"未实现：响应式 breakpoint(DIFF-001)/classNames/styles(DIFF-002)/自定义 trigger(DIFF-003)",
+			"几何官方 prepareComponentToken verbatim：headerHeight=controlHeight×2（64/56）、headerPadding 0 paddingInline（50/43.75）、headerBg/siderBg=#001529、bodyBg/footerBg=colorBgLayout（#f5f5f5 / dark #000）、footerPadding controlHeightSM paddingInline（24·50 / 21·43.75）、triggerHeight=controlHeightLG+marginXXS×2（48/43）、triggerBg=#002140",
+			"Sider 宽 200/收起 80，可收起时底部触发条点击切换；Layout 含 Sider 时横向排",
+			"未实现：响应式 breakpoint(DIFF-001)/classNames/styles(DIFF-002)/自定义 trigger 节点(DIFF-003)",
 		},
 		Demos: []doc.Demo{
 			{Title: lyBasic, Note: "官方 basic：Header/Content/Footer 骨架。", Build: func(ctx kit.BuildContext) kit.Widget { return lyRow(lyBasic) }},
-			{Title: lySide, Note: "官方 side：深色 Sider + Content。", Build: func(ctx kit.BuildContext) kit.Widget { return lyRow(lySide) }},
-			{Title: lyLight, Note: "官方 theme=light：浅色 Sider。", Build: func(ctx kit.BuildContext) kit.Widget { return lyRow(lyLight) }},
-			{Title: lyColl, Note: "官方 collapsible：收起态 Sider（宽 80）。", Build: func(ctx kit.BuildContext) kit.Widget { return lyRow(lyColl) }},
+			{Title: lySide, Note: "官方 side：Sider + 内层 Header/Content/Footer。", Build: func(ctx kit.BuildContext) kit.Widget { return lyRow(lySide) }},
 		},
 		API: layoutAPITable(),
 	}
@@ -130,15 +131,15 @@ func lyText(s string, c theme.Color) kit.Widget {
 func lyDemo(f lyFixture) kit.Widget {
 	t := theme.DefaultTokens()
 	content := kit.DecoratedBox(kit.PrimDecorSpec{Bg: t.ColorBgContainer},
-		kit.Padding(kit.EdgeInsetsAll(16), lyText("Content", t.ColorText)))
+		kit.Padding(kit.EdgeInsetsAll(16), kit.SizedBox(0, 120, lyText("Content", t.ColorText))))
 	header := kit.Header(kit.HeaderProps{}, lyText("Header", theme.Hex("#ffffff")))
 	footer := kit.Footer(kit.FooterProps{}, lyText("Footer", t.ColorTextSecondary))
 	if !f.UseSider {
 		return kit.Layout(f.Props, header, content, footer)
 	}
 	sider := kit.Sider(f.Sider, kit.Padding(kit.EdgeInsetsAll(12), lyText("Sider", theme.Hex("#ffffff"))))
-	inner := kit.Layout(kit.LayoutProps{}, sider, content)
-	return kit.Layout(f.Props, header, inner, footer)
+	inner := kit.Layout(kit.LayoutProps{}, header, content, footer)
+	return kit.Layout(f.Props, sider, inner)
 }
 
 func lyRow(demo string) kit.Widget {
@@ -147,7 +148,7 @@ func lyRow(demo string) kit.Widget {
 		if f.Demo != demo {
 			continue
 		}
-		items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(600, 240, lyDemo(f))))
+		items = append(items, kit.TrackedRect(f.ID, lyDemo(f)))
 	}
 	if len(items) == 0 {
 		return kit.SizedBox(0, 0, nil)
@@ -189,7 +190,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit layout — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit layout — 2 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, lyPage{})
 	if err != nil {
@@ -242,7 +243,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F5-layout", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F5-layout", "ok": true, "demos": 2, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

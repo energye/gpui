@@ -1565,3 +1565,11 @@
 | kit | `ui/kit/tour_render.go` | 面板 fit-content + 内容驱动高、header/description/footer 三带布局、标题 600、指示器/小按钮/关闭叉/16×16 菱形箭头实绘；+`HeaderHeight()`/`FooterHeight()`；Next/Prev/指示器/遮罩路由沿用 G3 语义 | 官方读数对齐 |
 | 示例 | `examples/kit/tour` | 2 官方卡（基本三目标 / 非模态）；facts 覆盖打洞/面板/用色/按钮/指示器 + next/change/close 计数；`official_dom_*.json` + `officialcheck_*.json` 四主题各 21 行 | 四主题读数 0 红 0 unmatched |
 | 工具 | `scripts/browserbase/read_demo.mjs` | portal 采集根新增 `.ant-tour` | Tour 读数可达 |
+
+## 2026-11-28 修订（Layout 收口：骨架几何 + Flex stretch 修正）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| rendering | `ui/rendering/flex.go` | cross-stretch 补作用于非 flex 子项（保持自然主轴尺寸、交叉轴 tight 到 flex 行尺寸），对齐 Flutter RenderFlex | Layout Sider 在自动高行填满行高根因 |
+| kit | `ui/kit/layout_widget.go` | Header 补 padding 0·paddingInline；Content 去 24 内距；`Sider` 改有状态（`siderState` + `siderBodyWidget`），`SiderInstance` 增 `SetOnChange`/`Update`，触发条底部 expander 布局 + 点击切换（200↔80、OnCollapse） | 官方骨架几何/交互 |
+| 示例 | `examples/kit/layout` | 2 官方卡（基本结构/侧边布局）；facts 覆盖 header/footer/sider/trigger 几何与颜色、收起回调；`official_dom_*.json` + `officialcheck_*.json` 四主题各 10 行 | 四主题读数 0 红 0 unmatched |

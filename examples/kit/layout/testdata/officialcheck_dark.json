@@ -1,0 +1,74 @@
+{
+ "checks": [
+  {
+   "name": "根底底色",
+   "card": "侧边布局",
+   "cls_contains": "ant-layout-has-sider",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(0, 0, 0)"
+  },
+  {
+   "name": "侧栏宽",
+   "card": "侧边布局",
+   "cls_contains": "ant-layout-sider",
+   "prop": "width",
+   "expect": 200.0
+  },
+  {
+   "name": "侧栏底色",
+   "card": "侧边布局",
+   "cls_contains": "ant-layout-sider",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(0, 21, 41)"
+  },
+  {
+   "name": "触发条高",
+   "card": "侧边布局",
+   "cls_contains": "ant-layout-sider-trigger",
+   "prop": "height",
+   "expect": 48.0
+  },
+  {
+   "name": "触发条宽",
+   "card": "侧边布局",
+   "cls_contains": "ant-layout-sider-trigger",
+   "prop": "width",
+   "expect": 200.0
+  },
+  {
+   "name": "触发条底色",
+   "card": "侧边布局",
+   "cls_contains": "ant-layout-sider-trigger",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(0, 33, 64)"
+  },
+  {
+   "name": "header 高",
+   "card": "侧边布局",
+   "cls_contains": "ant-layout-header",
+   "prop": "height",
+   "expect": 64.0
+  },
+  {
+   "name": "footer 内距上",
+   "card": "侧边布局",
+   "cls_contains": "ant-layout-footer",
+   "prop": "paddingTop",
+   "expect": 24.0
+  },
+  {
+   "name": "footer 内距左",
+   "card": "侧边布局",
+   "cls_contains": "ant-layout-footer",
+   "prop": "paddingLeft",
+   "expect": 50.0
+  },
+  {
+   "name": "content 内距上",
+   "card": "侧边布局",
+   "cls_contains": "ant-layout-content",
+   "prop": "paddingTop",
+   "expect": 0.0
+  }
+ ]
+}

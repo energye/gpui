@@ -431,6 +431,18 @@ func (f *RenderFlex) Layout(c Constraints) Size {
 				box.X = (res.Outer.Width - it.Child.Size().Width) / 2
 			}
 		}
+		// Flutter RenderFlex: align-items stretch applies to fixed children
+		// too (not only flex:1 ones) — a non-flex child keeps its natural main
+		// size and is re-laid out tight on the cross axis (Layout with Sider
+		// in an auto-height row: sider must fill the row height).
+		if it.Flex == 0 && !it.IsSpacer && it.Child != nil && f.Align == FlexAlignStretch {
+			sz := it.Child.Size()
+			if f.Horizontal && sz.Height != res.Outer.Height {
+				it.Child.Layout(Constraints{MinWidth: sz.Width, MaxWidth: sz.Width, MinHeight: res.Outer.Height, MaxHeight: res.Outer.Height})
+			} else if !f.Horizontal && sz.Width != res.Outer.Width {
+				it.Child.Layout(Constraints{MinWidth: res.Outer.Width, MaxWidth: res.Outer.Width, MinHeight: sz.Height, MaxHeight: sz.Height})
+			}
+		}
 		if it.Child != nil {
 			it.Child.SetOffset(Point{X: box.X, Y: box.Y})
 		}

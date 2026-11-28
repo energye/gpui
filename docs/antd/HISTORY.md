@@ -3122,3 +3122,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 21 行 0 红 0 unmatched；officialrect red=0（unmatched=20 报告面）；api-audit 22 implemented/4 diff/red=0；coverage PASS（4 分区 12 用例 apiRows=26）；`go test ./ui/kit ./examples/kit/tour` 绿；G3 共享窗 `examples/kit/tour-mask -spec-auto` 四主题复跑 failed=0。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（cover/classNames/getPopupContainer/动效）。
 - **提交**：本提交（`[组件] Tour 收口：官方读数 + fit-content 卡片 + 打洞/指示器几何（🟨→🟩）`）。
+
+### 组件轮：Layout 收口（🟨→🟩，第四十个）（F5 布局骨架，2026-11-28）
+
+- **实现**：
+  - **几何按官方 6.5.1 读数落地**：`ResolveLayout` 已有 token 链（headerHeight=controlHeight×2=64/56、headerPadding 0·paddingInline=50/43.75、headerBg/siderBg=#001529、bodyBg/footerBg=colorBgLayout=#f5f5f5（dark #000）、footerPadding controlHeightSM·paddingInline=24·50/21·43.75、triggerHeight=controlHeightLG+marginXXS×2=48/43、triggerBg=#002140）。
+  - **Header 补内距** 0·paddingInline（此前缺失）；**Content 去 24 内距**（官方 content 无 padding）；**Sider 改有状态**（`siderWidget/siderState` + `SiderInstance`）：可收起时底部触发条（高 48/43、底 #002140、箭头 label）点击切换收起/展开（200↔80），OnCollapse 回调；触发条用 expander 撑到底部。
+  - **引擎修正（根因）**：`ui/rendering/flex.go` 的 cross-stretch 只作用于 flex:1 子项，定宽子项（Sider）在自动高行里不填满行高——按 Flutter RenderFlex 行为给非 flex 子项补 cross 轴 stretch（保留自然主轴尺寸）。
+- **spec**：4 分区 12 用例、2 夹具（ly#0 基本结构 / ly#1 侧边布局）、minElements 2；差异 DIFF-001..003 不变（响应式 breakpoint/classNames·styles/自定义 trigger 节点）。
+- **性能**：mount 0.214ms / 批量 100 17.2ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：几何单点 `ResolveLayout`；Sider 复用 `SiderInstance` 渲染逻辑（Widget 壳只加状态与触发回调）；未复制 Flex 布局；Content/Header/Footer 复用同一 band widget。
+- **根因与修复层**：缺口=Header 无内距、Content 多 24 内距、Sider 无触发条/不可切换、Sider 在自动高行不填满（组件层 + 引擎层 `flex.go` 修复，非示例绕）。
+- **方案取舍**：Sider 响应式 breakpoint 未建（DIFF-001，需窗口宽度宿主）；classNames/styles（DIFF-002）；自定义 trigger 节点（DIFF-003）；Sider 内 Menu 以文本等价（Menu 组件可组合）；示例页保留官方基础/侧边两卡，内容样式为演示等价。
+- **完美形态四象限**：逻辑 单测（示例 drift guard）+ facts（几何/颜色/尺寸）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 10 行 0 红 0 unmatched U；交互 12 例（触发条收起回调、侧栏/浅色主题事实、compact 档）U；动画：无（声明差异）。
+- **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 10 行 0 红 0 unmatched；officialrect red=0（见输出报告面）；api-audit red=0；coverage PASS（4 分区 12 用例 apiRows=15）；`go test ./ui/kit ./ui/rendering ./examples/kit/layout` 绿。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（响应式 breakpoint/classNames·styles/自定义 trigger）。
+- **提交**：本提交（`[组件] Layout 收口：官方读数 + header/footer/sider 几何 + Flex stretch 修正（🟨→🟩）`）。

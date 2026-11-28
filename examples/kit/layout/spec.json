@@ -448,14 +448,12 @@
     "structure": {
       "sections": [
         "说明",
-        "基本",
-        "侧边栏",
-        "浅色侧栏",
-        "可收起",
+        "基本结构",
+        "侧边布局",
         "功能 API 表"
       ],
       "apiRows": 15,
-      "minElements": 4
+      "minElements": 2
     },
     "sections": [
       {
@@ -467,7 +465,8 @@
               {
                 "kind": "exists",
                 "anchor": "ly",
-                "min": 4
+                "min": 2,
+                "note": "2 个 TrackedRect（ly#0..#1）"
               }
             ]
           },
@@ -476,96 +475,143 @@
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:ly#0.has_sider",
-                "expect": false
+                "expr": "fact:ly#1.sider_width",
+                "expect": 200
               }
             ]
           }
         ]
       },
       {
-        "name": "基本",
+        "name": "基本结构",
         "cases": [
           {
-            "name": "P-INK 墨迹显形（default）",
+            "name": "P-INK 布局底色（default）",
             "theme": "default",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "ly#0"
-            },
             "then": [
               {
-                "kind": "inkBand",
+                "kind": "colorRatio",
                 "anchor": "ly#0",
-                "max_offset": 100000,
-                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
+                "color": "#f5f5f5",
+                "tolerance": 2,
+                "min_ratio": 0.3,
+                "note": "Layout 根底 colorBgLayout"
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark）",
+            "name": "P-INK 布局底色（dark）",
             "theme": "dark",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "ly#0",
-                "color": "#ffffff",
+                "color": "#000000",
                 "tolerance": 2,
-                "min_ratio": 0.0148,
-                "note": "绝对像素守卫：colorTextLightSolid 墨迹占比≥0.0148（实测 0.0296）"
+                "min_ratio": 0.3
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（compact）",
+            "name": "P-INK 布局底色（compact）",
             "theme": "compact",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "ly#0"
-            },
-            "then": [
-              {
-                "kind": "inkBand",
-                "anchor": "ly#0",
-                "max_offset": 100000,
-                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark-compact）",
-            "theme": "dark-compact",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "ly#0",
-                "color": "#ffffff",
+                "color": "#f5f5f5",
                 "tolerance": 2,
-                "min_ratio": 0.0129,
-                "note": "绝对像素守卫：colorTextLightSolid 墨迹占比≥0.0129（实测 0.0257）"
+                "min_ratio": 0.3
               }
             ]
           },
           {
-            "name": "LY-b1 header",
+            "name": "P-INK 布局底色（dark-compact）",
+            "theme": "dark-compact",
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "ly#0",
+                "color": "#000000",
+                "tolerance": 2,
+                "min_ratio": 0.3
+              }
+            ]
+          },
+          {
+            "name": "LY-b1 骨架几何（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:ly#0.header_h",
                 "expect": 64
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#0.header_pad",
+                "expect": 50
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#0.footer_v",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#0.footer_h",
+                "expect": 50
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#0.content_pad",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#0.body_bg",
+                "expect": "#f5f5f5"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#0.header_bg",
+                "expect": "#001529"
+              }
+            ]
+          },
+          {
+            "name": "LY-b1c 骨架几何（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ly#0.header_h",
+                "expect": 56
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#0.header_pad",
+                "expect": 43.75
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#0.footer_v",
+                "expect": 21
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#0.footer_h",
+                "expect": 43.75
               }
             ]
           }
         ]
       },
       {
-        "name": "侧边栏",
+        "name": "侧边布局",
         "cases": [
           {
-            "name": "LY-s1 sider",
+            "name": "LY-s1 侧栏几何（default）",
             "theme": "default",
             "then": [
               {
@@ -577,38 +623,76 @@
                 "kind": "fact",
                 "expr": "fact:ly#1.sider_width",
                 "expect": 200
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#1.sider_collapsed_width",
+                "expect": 80
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#1.sider_bg",
+                "expect": "#001529"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#1.trigger_h",
+                "expect": 48
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#1.trigger_bg",
+                "expect": "#002140"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#1.sider_theme",
+                "expect": "dark"
               }
             ]
-          }
-        ]
-      },
-      {
-        "name": "浅色侧栏",
-        "cases": [
+          },
           {
-            "name": "LY-l1 light",
-            "theme": "default",
+            "name": "LY-s1c 侧栏几何（compact）",
+            "theme": "compact",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:ly#2.sider_theme",
-                "expect": "light"
+                "expr": "fact:ly#1.trigger_h",
+                "expect": 43
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#1.sider_width",
+                "expect": 200
               }
             ]
-          }
-        ]
-      },
-      {
-        "name": "可收起",
-        "cases": [
+          },
           {
-            "name": "LY-c1 collapsed",
+            "name": "LY-c1 点击触发条收起",
             "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "ly#1"
+              },
+              {
+                "click": {
+                  "anchor": "ly#1",
+                  "frac": [
+                    0.0868,
+                    0.9161
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:ly#3.sider_collapsed",
-                "expect": true
+                "expr": "fact:ly.collapse_count",
+                "expect": 1
               }
             ]
           }
