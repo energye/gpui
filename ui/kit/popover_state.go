@@ -10,10 +10,11 @@
 
 package kit
 
-// popover_state.go — Popover 声明式 Widget（Flutter W1-W7）。open 时叠气泡；
-// Build 时向窗口注册 popup 浮层计数（K4 采集）。
+// popover_state.go — Popover 声明式 Widget。触发内容包一层交互区（hover/click），
+// 气泡由窗口 PopupHost 出流渲染（placement/flip/shift；组件尺寸只算触发区）。
 
 import (
+	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/rendering"
 )
 
@@ -26,8 +27,9 @@ func (w popoverWidget) CreateState() State { return &popoverState{props: w.props
 
 type popoverState struct {
 	StateBase
-	props PopoverProps
-	inst  *PopoverInstance
+	props        PopoverProps
+	inst         *PopoverInstance
+	retryPending bool
 }
 
 func (s *popoverState) DidUpdateWidget(old, next Widget) {
@@ -42,54 +44,74 @@ func (s *popoverState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.inst.onChanged = func() { s.SetState(func() {}) }
+
+	child := s.props.Child
+	if child == nil {
+		child = SizedBox(0, 0, nil)
+	}
+
 	if w := ctx.Window(); w != nil {
+		s.inst.SetWindow(w)
+		s.inst.popups = w.Popups()
+		if a, b := w.Size(); a > 0 && b > 0 {
+			s.inst.viewportW, s.inst.viewportH = float64(a), float64(b)
+		}
+		s.inst.scroll = w.PageScrollY()
 		n := 0
 		if s.inst.IsOpen() {
 			n = 1
 		}
 		w.SetOverlayCount("popup", n)
-	}
-	child := s.props.Child
-	if child == nil {
-		child = SizedBox(0, 0, nil)
-	}
-	if !s.inst.IsOpen() {
-		if !s.props.OpenSet && s.props.Trigger != "manual" {
-			return Interactive(child, s.toggle, false, s.props.TrackID)
+		s.inst.syncPopup()
+		// 首帧 layout 前 triggerRO 未捕获：提交一次重建，在已布局树上登记气泡。
+		if s.inst.IsOpen() && s.inst.triggerRO == nil && !s.retryPending {
+			s.retryPending = true
+			w.Post(func() {
+				s.retryPending = false
+				s.SetState(func() {})
+			})
 		}
-		return child
 	}
-	return popoverOverlayWidget{child: child, bubble: renderObjectWidget{ro: s.inst.Outer()}, inst: s.inst}
+
+	return popoverTriggerWidget{child: child, inst: s.inst}
 }
 
-func (s *popoverState) toggle() {
-	if s.inst == nil {
-		return
+func (s *popoverState) Dispose() {
+	if s.inst != nil {
+		s.inst.cancelDelay()
+		if s.inst.popups != nil {
+			s.inst.popups.Clear(s.inst.popupID)
+		}
 	}
-	s.inst.SetOpen(!s.inst.IsOpen())
-	s.SetState(func() {})
+	s.inst = nil
 }
 
-func (s *popoverState) Dispose() { s.inst = nil }
-
-// popoverOverlayWidget stacks the trigger + bubble.
-type popoverOverlayWidget struct {
-	child  Widget
-	bubble Widget
-	inst   *PopoverInstance
+// popoverTriggerWidget captures the laid-out trigger render object (anchor) and
+// wraps it with the hover/click interaction region.
+type popoverTriggerWidget struct {
+	child Widget
+	inst  *PopoverInstance
 }
 
-func (w popoverOverlayWidget) childWidgets() []Widget { return []Widget{w.child, w.bubble} }
+func (w popoverTriggerWidget) childWidgets() []Widget { return []Widget{w.child} }
 
-func (w popoverOverlayWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
-	box := rendering.NewAbsoluteBox(0, 0)
-	if len(children) > 0 && children[0] != nil {
-		box.Place(children[0], 0, 0)
+func (w popoverTriggerWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
+	if len(children) == 0 || children[0] == nil {
+		return nil
 	}
-	if len(children) > 1 && children[1] != nil {
-		bw, _ := w.inst.BubbleSize()
-		_, by := w.inst.BubbleOffset(bw, 0)
-		box.Place(children[1], 0, by)
+	inst := w.inst
+	inst.triggerRO = children[0]
+	if inst.props.OpenSet || inst.props.Trigger == "manual" {
+		return children[0]
 	}
-	return box
+	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: inst.props.TrackID}, children[0])
+	reg.SetDebugName("popover-region-" + inst.props.TrackID)
+	if inst.props.Trigger == "click" {
+		reg.OnTap = inst.toggle
+	}
+	reg.OnStateChange = inst.onHoverChange
+	inst.region = reg
+	inst.triggerRO = reg
+	return reg
 }

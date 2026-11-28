@@ -2969,3 +2969,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0（default skipped=4 / dark=18 / compact=17 / dark-compact=18，均为主题门控）；四主题 `-fp check` red=0；officialcheck 四主题各 12 行 0 红 0 unmatched；officialrect red=0（unmatched=241 报告面）；api-audit 11 implemented/14 diff/red=0；coverage PASS（7 分区 22 用例 apiRows=25）；`go test ./ui/kit ./examples/kit/tooltip` 绿。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（align/pointAtCenter、web 专属、classNames、淡入动效/delay 精确档/locale）。PROGRESS **30 🟩 / 35 🟨**。
 - **提交**：本提交（`[组件] Tooltip 收口：气泡 PopupHost 出流 + 12 向定位/翻转 + 官方四主题读数（🟨→🟩）`）。
+
+### 组件轮：Popover 收口（🟨→🟩，第三十一个）（F4，2026-11-28）
+
+- **实现**：
+  - **气泡出流（复用 Tooltip 模板）**：登记 `PopupEntry` 由页根 `PopupHost` 出流，`overlay.Resolve` 12 向 placement + 视口 flip/shift；组件尺寸只算触发区；锚点取布局后触发 render object，open/close 同步登记/清理，首帧未布局重试一次（受控常显的线框面板也走同一通道）。
+  - **几何对齐官方读数**：普通档 `innerPadding=12`、`titleMarginBottom=marginXS`（8/4）、`radius=borderRadiusLG=8`、`titleMinWidth=177`、行高 22/20；线框档 `innerPadding=0`，标题 padding 上下 `(controlHeight-fontHeight)/2`（底再减 1 给分隔线）× 横向 `padding`（5/4×16、4/3×8），内容 padding `paddingSM×padding`（12×16、8×8），标题底 1px `colorSplit` 分隔线；箭头盒 16×16、气泡距触发区 12。
+  - **共享件抽取（收敛）**：新增 `ui/kit/popup_chrome.go` —— `PopupArrowBox`（箭头盒定位）与 `hoverDelay`（窗口帧 ticker 托管 enter/leave 延时）；Tooltip 同步改用并删除自身第二份实现。
+  - **其它**：内容行尾空行剔除（`Content\nContent\n` 不多画一行）；受控 open 面板首帧重试登记。
+- **spec**：6 分区 22 用例、18 夹具（pop#0 基本 / pop#1..12 十二向 / pop#13 箭头 / pop#14 无箭头 / pop#15 线框常显 / pop#16 右缘翻转 / pop#17 贴底翻转）、minElements 18；差异 DIFF-001..005（新增 DIFF-005 内容控件插槽，已登记 CAPABILITY_ROADMAP）。
+- **性能**：mount 0.044–0.101ms / 批量100 1.8–3.3ms / 失效重绘 0.003–0.005ms / 稳态 0 帧（一次性 headless 探针用后即删）。
+- **冗余复盘**：箭头盒与悬停延时抽 `popup_chrome.go` 单一实现（Tooltip 重构复用，删第二份）；placement 映射复用 `tooltipOverlayPlacement`；Popconfirm 共享的 `PopoverResolved.PadH` 语义保持不变；未复制定位/注册逻辑。
+- **根因与修复层**：缺口=in-tree 叠层无视口翻转、箭头矩形近似、延时未托管、普通内距误用 `padding=16`（官方 12）、线框内距缺失（组件层 `ui/kit/popover_*` + 共享件）；读数管线沿用 Tooltip 轮已建的 `--hover`/computed-style 通道；未在示例层绕。
+- **方案取舍**：官方 `content/title` 为 ReactNode（从浮层内关闭/悬停点击窗口 demo 依赖内容控件）——文本等价 + DIFF-005 并登记能力前置（浮层内容 Widget 槽）；align/pointAtCenter、淡入动效、locale 留声明差异；线框 demo 的内容为带默认 margin 的 `<p>`，文本等价只对比标题/内距/宽度，不逐像素对比内容块高。
+- **完美形态四象限**：逻辑 单测 2 组（普通/线框四主题尺寸 + 箭头开关）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 18 行 0 红 U；交互 22 例（悬停展开/12 向/两向翻转/无箭头/线框面板/气泡底色）U；动画：无淡入（声明差异）。
+- **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0（default skipped=7 / dark=18 / compact=16 / dark-compact=18，均为主题门控）；四主题 `-fp check` red=0；officialcheck 四主题各 18 行 0 红 0 unmatched；officialrect red=0（unmatched=287 报告面）；api-audit 11 implemented/14 diff/red=0；coverage PASS（6 分区 22 用例 apiRows=25）；`go test ./ui/kit ./examples/kit/popover` 绿；Tooltip 共享件重构后复认证（单测 + headless + 真窗 audit default 全绿）。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（align/pointAtCenter、web 专属、classNames、动效/locale、内容控件插槽<已登记>）。PROGRESS **31 🟩 / 34 🟨**。
+- **提交**：本提交（`[组件] Popover 收口：气泡 PopupHost 出流 + 线框两套内距 + 官方四主题读数（🟨→🟩）`）。

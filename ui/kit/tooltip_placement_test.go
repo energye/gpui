@@ -71,7 +71,7 @@ func TestTooltipArrowBoxEdges(t *testing.T) {
 		}
 	}
 	check := func(name string, in *TooltipInstance, wx, wy float64) {
-		x, y := in.arrowBox()
+		x, y := PopupArrowBox(in.actual, in.bubbleW, in.bubbleH, in.anchorCx, in.anchorCy, in.originX, in.originY, in.r.ArrowSize)
 		if x != wx || y != wy {
 			t.Fatalf("%s arrow box = (%v,%v) want (%v,%v)", name, x, y, wx, wy)
 		}

@@ -9,7 +9,8 @@
 //----------------------------------------
 
 // Popover 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// 12向定位(DIFF-001 F4)/web 专属(DIFF-002)/classNames(DIFF-003)/动效(DIFF-004) 挂账。
+// 气泡 F4 出流（PopupHost：12 向 placement + 视口 flip/shift）；
+// web 专属(DIFF-002)/classNames(DIFF-003)/动效(DIFF-004)/内容控件(DIFF-005) 为声明差异。
 //
 //	go run ./examples/kit/popover [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -38,9 +39,11 @@ const windowW, windowH = 1200, 800
 const (
 	popBasic = "基本"
 	popPlace = "位置"
-	popCtrl  = "受控模式"
-	popWire  = "线框"
+	popArrow = "箭头展示"
+	popWire  = "线框风格"
 )
+
+var popLive0 bool
 
 type popFixture struct {
 	ID    string
@@ -51,55 +54,124 @@ type popFixture struct {
 func popFixtures() []popFixture {
 	def := kit.DefaultPopoverProps()
 
-	f0 := def
-	f0.TrackID = "pop#0"
-	f0.Title = "Title"
-	f0.Content = "Content\nContent"
-	f0.Open = true
-	f0.OpenSet = true
-
-	f1 := def
-	f1.TrackID = "pop#1"
-	f1.Title = "Title"
-	f1.Content = "Content"
-	f1.Placement = kit.TooltipTop
-
-	f2 := def
-	f2.TrackID = "pop#2"
-	f2.Title = "Title"
-	f2.Content = "Content"
-	f2.Open = true
-	f2.OpenSet = true
-
-	f3 := def
-	f3.TrackID = "pop#3"
-	f3.Title = "Title"
-	f3.Content = "Content"
-	f3.Wireframe = true
-
-	return []popFixture{
-		{ID: "pop#0", Demo: popBasic, Props: f0},
-		{ID: "pop#1", Demo: popPlace, Props: f1},
-		{ID: "pop#2", Demo: popCtrl, Props: f2},
-		{ID: "pop#3", Demo: popWire, Props: f3},
+	var out []popFixture
+	add := func(id, demo string, p kit.PopoverProps) {
+		p.TrackID = id
+		if p.Child == nil {
+			p.Child = kit.Text("Hover me", kit.TextSize(14))
+		}
+		out = append(out, popFixture{ID: id, Demo: demo, Props: p})
 	}
+	pick := func(label string) kit.Widget { return kit.Text(label, kit.TextSize(14)) }
+
+	basic := def
+	basic.Title = "Title"
+	basic.Content = "Content\nContent"
+	basic.OnOpenChange = func(o bool) { popLive0 = o }
+	add("pop#0", popBasic, basic)
+
+	placements := []struct {
+		p  kit.TooltipPlacement
+		lb string
+	}{
+		{kit.TooltipTopLeft, "TL"}, {kit.TooltipTop, "Top"}, {kit.TooltipTopRight, "TR"},
+		{kit.TooltipLeftTop, "LT"}, {kit.TooltipLeft, "Left"}, {kit.TooltipLeftBottom, "LB"},
+		{kit.TooltipRightTop, "RT"}, {kit.TooltipRight, "Right"}, {kit.TooltipRightBottom, "RB"},
+		{kit.TooltipBottomLeft, "BL"}, {kit.TooltipBottom, "Bottom"}, {kit.TooltipBottomRight, "BR"},
+	}
+	for i, pl := range placements {
+		p := def
+		p.Title = "Title"
+		p.Content = "Content"
+		p.Placement = pl.p
+		p.Child = pick(pl.lb)
+		add(fmt.Sprintf("pop#%d", 1+i), popPlace, p)
+	}
+
+	arrow := def
+	arrow.Title = "Title"
+	arrow.Content = "Content"
+	arrow.Child = pick("Show")
+	add("pop#13", popArrow, arrow)
+
+	noArrow := arrow
+	noArrow.Arrow = false
+	noArrow.ArrowSet = true
+	noArrow.Child = pick("Hide")
+	add("pop#14", popArrow, noArrow)
+
+	wire := def
+	wire.Title = "Title"
+	wire.Content = "Content\nContent"
+	wire.Wireframe = true
+	wire.Open = true
+	wire.OpenSet = true
+	wire.Child = pick("panel")
+	add("pop#15", popWire, wire)
+
+	// 翻转探针：右缘（Right→左翻转）与贴底（Bottom→上翻转）。
+	flipR := def
+	flipR.Title = "Title"
+	flipR.Content = "Content"
+	flipR.Placement = kit.TooltipRight
+	flipR.Child = pick("FlipR")
+	add("pop#16", popPlace, flipR)
+
+	flipB := def
+	flipB.Title = "Title"
+	flipB.Content = "Content"
+	flipB.Placement = kit.TooltipBottom
+	flipB.Child = pick("FlipB")
+	add("pop#17", popPlace, flipB)
+
+	return out
+}
+
+func popPopupCount() int {
+	if popWin == nil {
+		return 0
+	}
+	if reg := popWin.Popups(); reg != nil {
+		return reg.Len()
+	}
+	return 0
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
-	for i, f := range popFixtures() {
-		id := fmt.Sprintf("pop#%d.", i)
+	for _, f := range popFixtures() {
+		id := f.ID + "."
 		r := kit.ResolvePopover(tokens, f.Props)
 		out[id+"title_min_width"] = r.TitleMinWidth
 		out[id+"inner_padding"] = r.InnerPadding
 		out[id+"title_margin_bottom"] = r.TitleMarginBottom
 		out[id+"radius"] = r.Radius
 		out[id+"pad_h"] = r.PadH
+		out[id+"title_pad_top"] = r.TitlePadTop
+		out[id+"content_pad_v"] = r.ContentPadV
+		out[id+"arrow_size"] = r.ArrowSize
 		out[id+"placement"] = string(f.Props.Placement)
 		out[id+"wireframe"] = f.Props.Wireframe
+		out[id+"arrow"] = kit.PopoverArrowVisible(f.Props)
+		out[id+"title"] = f.Props.Title
 		if inst := kit.BuildPopover(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
+			w, h := inst.BubbleSize()
+			out[id+"bubble_w"] = w
+			out[id+"bubble_h"] = h
 		}
+	}
+	out["pop#0.is_open"] = popLive0
+	out["pop.popup_count"] = float64(popPopupCount())
+	if popWin != nil {
+		ids := map[string]bool{}
+		if reg := popWin.Popups(); reg != nil {
+			for _, e := range reg.Entries() {
+				ids[e.ID] = true
+			}
+		}
+		out["pop.hover_open"] = ids["pop#0.popup"]
+		out["pop.wire_open"] = ids["pop#15.popup"]
 	}
 	return out
 }
@@ -123,38 +195,53 @@ func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(e
 
 type popPage struct{}
 
-func (popPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(popPageMeta()) }
+func (popPage) Build(ctx kit.BuildContext) kit.Widget {
+	// F4：页面根叠全窗 PopupHost，气泡出流到这里（placement/flip/shift）。
+	return kit.Stack(doc.Page(popPageMeta()), kit.PopupHost{})
+}
+
+var popWin *kit.Window
 
 func popPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "popover", Title: "Popover 气泡卡片",
 		What: []string{
-			"气泡卡片（对齐 antd Popover 6.5.1：title + content + placement + wireframe）",
-			"几何官方 prepareComponentToken verbatim：titleMinWidth=177、innerPadding=12（wireframe 0）、titleMarginBottom=marginXS=8、radius=borderRadiusLG=8、padH=padding=16",
-			"实例模式：触发内容 + 气泡叠层（title 行 + 可选分隔线 + content 多行）；Build 注册 popup 浮层计数（K4）",
-			"未实现：12 向精确定位/overflow(F4)/web 专属/classNames/动效",
+			"气泡卡片（对齐 antd Popover 6.5.1：title + content + placement 12 向 + wireframe）",
+			"几何官方读数：普通 innerPadding=12、titleMarginBottom=marginXS（8/4）、radius=8、titleMinWidth=177；线框标题 padding 5/4×16、内容 12×16（compact 4/3×8、8×8）、标题底 1px 分隔线",
+			"气泡走 F4 PopupHost 出流：12 向 placement + 视口 flip/shift；箭头 16×16、距触发区 12",
+			"未实现（声明差异）：内容控件插槽（官方 ReactNode）、淡入动效、align/pointAtCenter、locale",
 		},
 		Demos: []doc.Demo{
 			{Title: popBasic, Note: "官方 basic：title + 两行 content。", Build: func(ctx kit.BuildContext) kit.Widget { return popRow(popBasic) }},
-			{Title: popPlace, Note: "官方 placement：top 定位。", Build: func(ctx kit.BuildContext) kit.Widget { return popRow(popPlace) }},
-			{Title: popCtrl, Note: "官方 control：受控常显。", Build: func(ctx kit.BuildContext) kit.Widget { return popRow(popCtrl) }},
-			{Title: popWire, Note: "官方 wireframe：线框样式。", Build: func(ctx kit.BuildContext) kit.Widget { return popRow(popWire) }},
+			{Title: popPlace, Note: "官方 placement：12 个方向。", Build: func(ctx kit.BuildContext) kit.Widget { return popRow(popPlace) }},
+			{Title: popArrow, Note: "官方 arrow：无箭头。", Build: func(ctx kit.BuildContext) kit.Widget { return popRow(popArrow) }},
+			{Title: popWire, Note: "官方 wireframe：线框标题分隔线 + 内距。", Build: func(ctx kit.BuildContext) kit.Widget { return popRow(popWire) }},
 		},
 		API: popoverAPITable(),
 	}
 }
 
+func popOne(f popFixture) kit.Widget {
+	return kit.TrackedRect(f.ID, kit.Popover(f.Props))
+}
+
 func popRow(demo string) kit.Widget {
 	var items []kit.Widget
 	for _, f := range popFixtures() {
-		if f.Demo != demo {
-			continue
+		if f.Demo == demo {
+			items = append(items, popOne(f))
 		}
-		p := f.Props
-		if p.Child == nil {
-			p.Child = kit.Text("hover me", kit.TextSize(13))
-		}
-		items = append(items, kit.TrackedRect(f.ID, kit.Popover(p)))
+	}
+	if demo == popPlace && len(items) == 14 {
+		row := func(from, to int) kit.Widget { return kit.RowSpacing(64, items[from:to]...) }
+		return kit.ColumnSpacing(24,
+			row(0, 3),
+			// 左向组右移，避免贴左缘真实翻转（翻转本身由 pop#16/pop#17 专项验证）。
+			kit.RowSpacing(64, kit.SizedBox(480, 1, nil), items[3], items[4], items[5]),
+			row(6, 9), row(9, 12),
+			kit.RowSpacing(24, kit.SizedBox(1040, 1, nil), items[12]),
+			// 贴底探针：先撑出一段竖直空间，滚动后触发区贴近视口底。
+			kit.ColumnSpacing(0, kit.SizedBox(0, 260, nil), items[13]))
 	}
 	return kit.RowSpacing(48, items...)
 }
@@ -200,6 +287,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "popover: window:", err)
 		os.Exit(1)
 	}
+	popWin = win
 
 	reportPath := ""
 	if *auditReal {

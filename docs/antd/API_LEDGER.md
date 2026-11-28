@@ -1466,3 +1466,15 @@
 | tooling | `scripts/browserbase/{bundle_demo,read_demo}.mjs` + `scripts/spectools/{styletruth,officialcheck}.go` | bundle：每卡 `getPopupContainer`（弹层落在卡内）+ `token:{motion:false}`（读数取最终态）；read：`--hover` 派发 mouseover/mouseenter 打开悬停弹层；styletruth：`--hover` 透传；officialcheck：+`prop`/`expect_text` computed-style 层（padding/圆角/字号/底色） | 读数管线（后续 Popover/Dropdown 复用） |
 | 示例 | `examples/kit/tooltip` | 5 官方卡（基本/位置/箭头展示/多彩文字提示/禁用）+ 21 夹具（12 向 + 右缘/贴底翻转探针 + 多彩三色）；facts 增 min_height/fg/bubble_w/bubble_h/popup_count；`official_dom_*.json` + `officialcheck_*.json` 四主题 | 四主题读数 0 红 0 unmatched |
 | 测试 | `ui/kit/tooltip_placement_test.go`（新） | 几何四主题（PadV/MinHeight/字号/气泡高/箭头盒）、12 向映射、箭头边位、贴底翻转、亮度文字 | — |
+
+## 2026-11-28 修订（Popover 收口：PopupHost 出流 + 线框内距 + 官方读数）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/popup_chrome.go`（新，共享件） | +`PopupArrowBox(actual, ow, oh, anchorCx, anchorCy, originX, originY, box)`；+`hoverDelay`（`Schedule/Cancel`，窗口帧 ticker 托管 enter/leave 延时） | Tooltip/Popover 单一箭头/延时实现（后续 Dropdown/Menu 复用） |
+| kit | `ui/kit/tooltip_render.go` | 箭头改调共享 `PopupArrowBox`；延时改用共享 `hoverDelay`（行为不变，删本组件第二份实现） | 收敛：去重复副本 |
+| kit | `ui/kit/popover_theme.go` | `PopoverResolved` 新增 `TitlePadTop/TitlePadBottom/TitlePadH/ContentPadV/ContentPadH/BorderWidth/LineHeight/ArrowSize`；`InnerPadding` 固定 12（官方 innerPadding）；`PadH` 保留=`padding`（Popconfirm 共享面沿用）；线框内距按官方公式（(controlHeight-fontHeight)/2 上下、底减 1 给分隔线） | 官方 6.5.1 DOM 读数 |
+| kit | `ui/kit/popover_render.go` | 气泡迁 F4 `PopupHost` 出流（12 向 + flip/shift）；`Outer()` 改回触发区 render root；箭头菱形 `paintArrow`；+`PopoverArrowVisible`/`PopupID()`/`SetWindow()`；`BubbleOffset` 间距 8→12（共享面保留）；内容行尾空行剔除 | F4 弹层能力 |
+| kit | `ui/kit/popover_state.go` | 触发区交互壳（布局后锚点捕获）+ popup 登记/清理 + K4 计数 + 首帧未布局重试一次 | — |
+| 示例 | `examples/kit/popover` | 4 官方卡（基本/位置/箭头展示/线框风格）+ 18 夹具（12 向 + 翻转探针 + 线框常显面板）；facts 增 title_pad_top/content_pad_v/arrow_size/bubble_w/bubble_h、`pop.hover_open`/`pop.wire_open`；`official_dom_*.json` + `officialcheck_*.json` 四主题 | 四主题读数 0 红 0 unmatched |
+| 测试 | `ui/kit/popover_placement_test.go`（新）+ `ui/kit/tooltip_placement_test.go` | 普通/线框四主题尺寸、线框内距、箭头开关；Tooltip 箭头边位改共享函数 | — |

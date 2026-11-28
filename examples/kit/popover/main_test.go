@@ -11,8 +11,8 @@ import (
 
 func TestPopoverFixtures_DriftGuard(t *testing.T) {
 	fx := popFixtures()
-	if len(fx) != 4 {
-		t.Fatalf("fixtures = %d want 4", len(fx))
+	if len(fx) != 18 {
+		t.Fatalf("fixtures = %d want 18", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "pop#"+itoa(i) {

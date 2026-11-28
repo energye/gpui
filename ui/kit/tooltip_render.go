@@ -49,25 +49,9 @@ type TooltipInstance struct {
 	viewportW, viewportH   float64
 	scroll                 float64
 	onChanged              func()
-	// win drives mouseEnterDelay/mouseLeaveDelay through the frame ticker.
-	win                   *Window
-	delay                 *tooltipDelayTicker
-	pendingOpen           bool
-	pendingDelay, elapsed float64
-}
-
-// tooltipDelayTicker fires the pending hover open/close after the configured
-// mouseEnterDelay/mouseLeaveDelay（官方默认 0.1s）.
-type tooltipDelayTicker struct{ inst *TooltipInstance }
-
-func (t *tooltipDelayTicker) Tick(dt float64) bool {
-	in := t.inst
-	in.elapsed += dt
-	if in.elapsed < in.pendingDelay {
-		return true
-	}
-	in.setOpenInternal(in.pendingOpen)
-	return false
+	// delay 托管 mouseEnterDelay/mouseLeaveDelay（共享 hoverDelay）。
+	win   *Window
+	delay hoverDelay
 }
 
 // BuildTooltip constructs one Tooltip instance（trigger 由 widget 层包裹）.
@@ -202,31 +186,17 @@ func (in *TooltipInstance) scheduleOpen(open bool) {
 	if !open {
 		d = in.props.MouseLeaveDelay
 	}
-	if d <= 0 {
-		in.cancelDelay()
-		in.setOpenInternal(open)
-		return
-	}
-	in.pendingOpen = open
-	in.pendingDelay = d
-	in.elapsed = 0
-	if in.win != nil {
-		if in.delay == nil {
-			in.delay = &tooltipDelayTicker{inst: in}
-		}
-		in.win.AddTicker(in.delay)
-	}
+	in.delay.Schedule(d, func() { in.setOpenInternal(open) })
 }
 
 // cancelDelay unregisters a pending hover action.
-func (in *TooltipInstance) cancelDelay() {
-	if in.win != nil && in.delay != nil {
-		in.win.RemoveTicker(in.delay)
-	}
-}
+func (in *TooltipInstance) cancelDelay() { in.delay.Cancel() }
 
 // SetWindow wires the owning window (frame ticker for hover delays).
-func (in *TooltipInstance) SetWindow(w *Window) { in.win = w }
+func (in *TooltipInstance) SetWindow(w *Window) {
+	in.win = w
+	in.delay.win = w
+}
 
 // setOpenInternal flips open once, syncing the popup registration.
 func (in *TooltipInstance) setOpenInternal(o bool) {
@@ -270,7 +240,7 @@ func (in *TooltipInstance) paintBubble(pc *rendering.PaintContext, size renderin
 
 // paintArrow draws the 16×16 diamond caret at the bubble edge facing the anchor.
 func (in *TooltipInstance) paintArrow(pc *rendering.PaintContext) {
-	x, y := in.arrowBox()
+	x, y := PopupArrowBox(in.actual, in.bubbleW, in.bubbleH, in.anchorCx, in.anchorCy, in.originX, in.originY, in.r.ArrowSize)
 	b := in.r.ArrowSize
 	half := b / 2
 	path := rendering.NewPath()
@@ -281,70 +251,6 @@ func (in *TooltipInstance) paintArrow(pc *rendering.PaintContext) {
 	path.Close()
 	col := in.r.Bg
 	rendering.FillPath(pc, path, col.R, col.G, col.B, col.A)
-}
-
-// arrowBox resolves the caret box in bubble-local coords (官方 DOM 读数：
-// 顶/底族盒边贴气泡边凸出 16；角位水平 12 / 垂直 8 内缩；居中对齐触发中心）。
-func (in *TooltipInstance) arrowBox() (x, y float64) {
-	b := in.r.ArrowSize
-	w, h := in.bubbleW, in.bubbleH
-	cx := in.anchorCx - in.originX
-	cy := in.anchorCy - in.originY
-	clampF := func(v, lo, hi float64) float64 {
-		if hi < lo {
-			hi = lo
-		}
-		if v < lo {
-			return lo
-		}
-		if v > hi {
-			return hi
-		}
-		return v
-	}
-	switch in.actual {
-	case overlay.Top, overlay.TopLeft, overlay.TopRight:
-		y = h
-		switch in.actual {
-		case overlay.TopLeft:
-			x = 12
-		case overlay.TopRight:
-			x = w - b - 12
-		default:
-			x = clampF(cx-b/2, 12, w-b-12)
-		}
-	case overlay.Bottom, overlay.BottomLeft, overlay.BottomRight:
-		y = -b
-		switch in.actual {
-		case overlay.BottomLeft:
-			x = 12
-		case overlay.BottomRight:
-			x = w - b - 12
-		default:
-			x = clampF(cx-b/2, 12, w-b-12)
-		}
-	case overlay.Left, overlay.LeftTop, overlay.LeftBottom:
-		x = w
-		switch in.actual {
-		case overlay.LeftTop:
-			y = 8
-		case overlay.LeftBottom:
-			y = h - b - 8
-		default:
-			y = clampF(cy-b/2, 8, h-b-8)
-		}
-	case overlay.Right, overlay.RightTop, overlay.RightBottom:
-		x = -b
-		switch in.actual {
-		case overlay.RightTop:
-			y = 8
-		case overlay.RightBottom:
-			y = h - b - 8
-		default:
-			y = clampF(cy-b/2, 8, h-b-8)
-		}
-	}
-	return x, y
 }
 
 // tooltipOverlayPlacement maps the public placement onto overlay.Placement.

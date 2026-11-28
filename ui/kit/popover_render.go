@@ -10,12 +10,18 @@
 
 package kit
 
-// popover_render.go — Popover 实例（气泡：title 行 + 可选分隔线 + content）。
+// popover_render.go — Popover 实例（title 行 + 可选分隔线 + content）。
+// 气泡走 F4 PopupHost 出流（12 向 placement + 视口 flip/shift），箭头 16×16
+// 菱形在气泡面内绘制；几何对齐官方 6.5.1 DOM 读数（普通/线框两套内距）。
 
 import (
+	"fmt"
+	"strings"
+
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
+	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
 )
 
@@ -25,17 +31,34 @@ type PopoverInstance struct {
 	ctx    ScopeCtx
 	r      PopoverResolved
 	open   bool
-	region *behavior.InteractiveRegion
 	face   *rendering.RenderBox
-	outer  rendering.RenderObject
+	region *behavior.InteractiveRegion
+	// triggerRO is the laid-out trigger render object (anchor source).
+	triggerRO rendering.RenderObject
 	bubbleW, bubbleH float64
-	contentLines []string
+	contentLines     []string
+
+	actual             overlay.Placement
+	originX, originY   float64
+	anchorCx, anchorCy float64
+	popupID            string
+
+	popups               *PopupRegistry
+	viewportW, viewportH float64
+	scroll               float64
+	onChanged            func()
+	win                  *Window
+	delay                hoverDelay
 }
 
-// BuildPopover constructs one Popover render subtree.
+// BuildPopover constructs one Popover instance（trigger 由 widget 层包裹）.
 func BuildPopover(ctx ScopeCtx, p PopoverProps) *PopoverInstance {
 	c := ctx.Normalize()
 	in := &PopoverInstance{props: p, ctx: c, r: ResolvePopover(c.Theme, p)}
+	in.popupID = p.TrackID + ".popup"
+	if p.TrackID == "" {
+		in.popupID = fmt.Sprintf("popover-popup-%p", in)
+	}
 	if p.OpenSet {
 		in.open = p.Open
 	} else {
@@ -48,30 +71,33 @@ func BuildPopover(ctx ScopeCtx, p PopoverProps) *PopoverInstance {
 // IsOpen reports the bubble state.
 func (in *PopoverInstance) IsOpen() bool { return in.open }
 
-// SetOpen flips the bubble.
+// SetOpen flips the bubble (controlled props only fire the callback).
 func (in *PopoverInstance) SetOpen(o bool) {
+	in.cancelDelay()
 	if in.props.OpenSet {
 		if in.props.OnOpenChange != nil {
 			in.props.OnOpenChange(o)
 		}
 		return
 	}
-	in.open = o
-	if in.props.OnOpenChange != nil {
-		in.props.OnOpenChange(o)
-	}
-	in.repaint()
+	in.setOpenInternal(o)
 }
 
 // toggle flips on trigger.
 func (in *PopoverInstance) toggle() { in.SetOpen(!in.open) }
 
-// refresh rebuilds the bubble face + measures content.
+// refresh rebuilds the bubble face + geometry.
 func (in *PopoverInstance) refresh() {
 	in.r = ResolvePopover(in.ctx.Theme, in.props)
-	// content 按换行拆行（文本等价）。
 	in.contentLines = splitLines(in.props.Content)
+	in.measureBubble()
+	in.face = prim.NewCustomPaint(in.bubbleW, in.bubbleH, in.paintBubble, true, nil)
+	in.face.SetDebugName("popover-" + in.props.TrackID)
+	in.syncPopup()
+}
 
+// measureBubble resolves bubble size（普通/线框两套官方内距）.
+func (in *PopoverInstance) measureBubble() {
 	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.ContentFontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	titleW := probe.MeasureWidth(in.props.Title)
 	contentW := 0.0
@@ -80,51 +106,113 @@ func (in *PopoverInstance) refresh() {
 			contentW = w
 		}
 	}
-	w := contentW
-	if titleW > w {
-		w = titleW
+	inner := contentW
+	if titleW > inner {
+		inner = titleW
 	}
-	if w < in.r.TitleMinWidth {
-		w = in.r.TitleMinWidth
+	if inner < in.r.TitleMinWidth {
+		inner = in.r.TitleMinWidth
 	}
-	in.bubbleW = w + in.r.PadH*2
-	lineH := in.r.ContentFontSize * in.ctx.Theme.LineHeight
-	titleH := 0.0
-	if in.props.Title != "" {
-		titleH = in.r.TitleFontSize*in.ctx.Theme.LineHeight + in.r.TitleMarginBottom
-	}
-	in.bubbleH = in.r.InnerPadding*2 + titleH + float64(len(in.contentLines))*lineH
-
-	in.face = prim.NewCustomPaint(in.bubbleW, in.bubbleH, in.paintBubble, true, nil)
-	in.face.SetDebugName("popover-" + in.props.TrackID)
-	outer := rendering.RenderObject(in.face)
-	if !in.props.OpenSet && in.props.Trigger != "manual" {
-		reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID}, in.face)
-		reg.OnTap = in.toggle
-		reg.OnStateChange = in.onHoverChange
-		in.region = reg
-		outer = reg
-	}
-	in.outer = outer
-}
-
-// onHoverChange reacts to region hover flips (consumes MouseEnterDelay/LeaveDelay).
-func (in *PopoverInstance) onHoverChange() {
-	if in.region == nil || in.props.Trigger != "hover" {
+	lineH := in.r.ContentFontSize * in.r.LineHeight
+	lines := float64(len(in.contentLines))
+	if in.props.Wireframe {
+		titleH := 0.0
+		if in.props.Title != "" {
+			titleH = in.r.TitlePadTop + lineH + in.r.TitlePadBottom + in.r.BorderWidth
+		}
+		in.bubbleW = inner + in.r.TitlePadH*2
+		in.bubbleH = titleH + in.r.ContentPadV*2 + lines*lineH
 		return
 	}
-	hovered := in.region.States().Has(scope.StateHover)
-	delay := in.props.MouseLeaveDelay
-	if hovered {
-		delay = in.props.MouseEnterDelay
+	titleH := 0.0
+	if in.props.Title != "" {
+		titleH = lineH + in.r.TitleMarginBottom
 	}
-	_ = delay // 精确定时归宿主；字段真读
-	if in.open != hovered {
-		in.open = hovered
+	in.bubbleW = inner + in.r.InnerPadding*2
+	in.bubbleH = in.r.InnerPadding*2 + titleH + lines*lineH
+}
+
+// syncPopup registers/clears the out-of-flow bubble in the window PopupRegistry.
+func (in *PopoverInstance) syncPopup() {
+	if in.popups == nil {
+		return
+	}
+	if !in.open || in.triggerRO == nil || in.bubbleW <= 0 {
+		in.popups.Clear(in.popupID)
+		return
+	}
+	anchor := AbsRenderRect(in.triggerRO)
+	if anchor.Max.X-anchor.Min.X <= 0 && anchor.Max.Y-anchor.Min.Y <= 0 {
+		return // 未布局：等下一帧再登记
+	}
+	vw, vh := in.viewportW, in.viewportH
+	if vw <= 0 || vh <= 0 {
+		vw, vh = 1200, 800
+	}
+	win := popupAnchorWindow(anchor, in.scroll)
+	place := tooltipOverlayPlacement(TooltipPlacementOf(TooltipProps{Placement: in.props.Placement}))
+	res := ResolvePopupPlacement(win, in.bubbleW, in.bubbleH, vw, vh, place)
+	in.actual = res.Actual
+	in.originX, in.originY = res.X, res.Y
+	in.anchorCx = (win.Min.X + win.Max.X) / 2
+	in.anchorCy = (win.Min.Y + win.Max.Y) / 2
+	in.popups.Set(in.popupID, PopupEntry{
+		Anchor: anchor, Width: in.bubbleW, Height: in.bubbleH,
+		Placement: place, Content: renderObjectWidget{ro: in.face},
+		OnDismiss: in.dismiss,
+	})
+}
+
+// dismiss closes the bubble (outside click via window popup hook).
+func (in *PopoverInstance) dismiss() {
+	in.cancelDelay()
+	if in.props.OpenSet {
 		if in.props.OnOpenChange != nil {
-			in.props.OnOpenChange(hovered)
+			in.props.OnOpenChange(false)
 		}
-		in.repaint()
+		return
+	}
+	in.setOpenInternal(false)
+}
+
+// onHoverChange reacts to region hover flips (hover trigger, 延时托管).
+func (in *PopoverInstance) onHoverChange() {
+	if in.region == nil || in.props.Trigger == "click" {
+		return
+	}
+	in.scheduleOpen(in.region.States().Has(scope.StateHover))
+}
+
+// scheduleOpen arms the enter/leave delay on the window ticker.
+func (in *PopoverInstance) scheduleOpen(open bool) {
+	d := in.props.MouseEnterDelay
+	if !open {
+		d = in.props.MouseLeaveDelay
+	}
+	in.delay.Schedule(d, func() { in.setOpenInternal(open) })
+}
+
+// cancelDelay unregisters a pending hover action.
+func (in *PopoverInstance) cancelDelay() { in.delay.Cancel() }
+
+// SetWindow wires the owning window (frame ticker for hover delays).
+func (in *PopoverInstance) SetWindow(w *Window) {
+	in.win = w
+	in.delay.win = w
+}
+
+// setOpenInternal flips open once, syncing the popup registration.
+func (in *PopoverInstance) setOpenInternal(o bool) {
+	if in.open == o {
+		return
+	}
+	in.open = o
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(o)
+	}
+	in.syncPopup()
+	if in.onChanged != nil {
+		in.onChanged()
 	}
 }
 
@@ -137,51 +225,87 @@ func (in *PopoverInstance) paintBubble(pc *rendering.PaintContext, size renderin
 	if r.Bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
 	}
-	// 箭头（arrow 默认 true；ArrowSet 显式 false 时不画）。
-	arrow := true
-	if in.props.ArrowSet {
-		arrow = in.props.Arrow
+	if PopoverArrowVisible(in.props) {
+		in.paintArrow(pc)
 	}
-	if arrow && r.Bg.A > 0 {
-		aw := 8.0
-		cx := size.Width / 2
-		// 底边中点小三角（色块占位）。
-		rendering.FillRect(pc, cx-aw/2, size.Height, aw, aw/2, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
+	lineH := r.ContentFontSize * r.LineHeight
+	if in.props.Wireframe {
+		if in.props.Title != "" {
+			lbl := prim.NewLabel(prim.LabelProps{
+				Text:  in.props.Title,
+				Style: prim.TextStyle{FontSize: r.TitleFontSize, Color: r.TitleColor, HasColor: true, Weight: 600},
+				Seed:  in.ctx.Theme, Face: in.ctx.Face,
+			})
+			pc.PaintChildAt(lbl, r.TitlePadH, r.TitlePadTop)
+		}
+		titleH := 0.0
+		if in.props.Title != "" {
+			titleH = r.TitlePadTop + lineH + r.TitlePadBottom
+			if r.Border.A > 0 {
+				rendering.FillRect(pc, 0, titleH, size.Width, r.BorderWidth, r.Border.R, r.Border.G, r.Border.B, r.Border.A)
+			}
+			titleH += r.BorderWidth
+		}
+		y := titleH + r.ContentPadV
+		for _, ln := range in.contentLines {
+			lbl := prim.NewLabel(prim.LabelProps{
+				Text:  ln,
+				Style: prim.TextStyle{FontSize: r.ContentFontSize, Color: r.ContentColor, HasColor: true, Weight: 400},
+				Seed:  in.ctx.Theme, Face: in.ctx.Face,
+			})
+			pc.PaintChildAt(lbl, r.ContentPadH, y)
+			y += lineH
+		}
+		return
 	}
 	y := r.InnerPadding
-	lineH := r.ContentFontSize * in.ctx.Theme.LineHeight
-	// title。
 	if in.props.Title != "" {
 		lbl := prim.NewLabel(prim.LabelProps{
 			Text:  in.props.Title,
 			Style: prim.TextStyle{FontSize: r.TitleFontSize, Color: r.TitleColor, HasColor: true, Weight: 600},
-			Seed:  in.ctx.Theme,
-			Face: in.ctx.Face,
+			Seed:  in.ctx.Theme, Face: in.ctx.Face,
 		})
-		pc.PaintChildAt(lbl, r.PadH, y)
-		y += r.TitleFontSize*in.ctx.Theme.LineHeight
-		// wireframe 分隔线。
-		if in.props.Wireframe && r.Border.A > 0 {
-			rendering.FillRect(pc, 0, y, size.Width, 1, r.Border.R, r.Border.G, r.Border.B, r.Border.A)
-		}
-		y += r.TitleMarginBottom
+		pc.PaintChildAt(lbl, r.InnerPadding, y)
+		y += lineH + r.TitleMarginBottom
 	}
-	// content 行。
 	for _, ln := range in.contentLines {
 		lbl := prim.NewLabel(prim.LabelProps{
 			Text:  ln,
 			Style: prim.TextStyle{FontSize: r.ContentFontSize, Color: r.ContentColor, HasColor: true, Weight: 400},
-			Seed:  in.ctx.Theme,
-			Face: in.ctx.Face,
+			Seed:  in.ctx.Theme, Face: in.ctx.Face,
 		})
-		pc.PaintChildAt(lbl, r.PadH, y)
+		pc.PaintChildAt(lbl, r.InnerPadding, y)
 		y += lineH
 	}
 }
 
-// BubbleOffset returns the bubble position relative to the trigger box.
+// paintArrow draws the 16×16 diamond caret at the bubble edge facing the anchor.
+func (in *PopoverInstance) paintArrow(pc *rendering.PaintContext) {
+	x, y := PopupArrowBox(in.actual, in.bubbleW, in.bubbleH, in.anchorCx, in.anchorCy, in.originX, in.originY, in.r.ArrowSize)
+	b := in.r.ArrowSize
+	half := b / 2
+	path := rendering.NewPath()
+	path.MoveTo(x+half, y)
+	path.LineTo(x+b, y+half)
+	path.LineTo(x+half, y+b)
+	path.LineTo(x, y+half)
+	path.Close()
+	col := in.r.Bg
+	rendering.FillPath(pc, path, col.R, col.G, col.B, col.A)
+}
+
+// PopoverArrowVisible resolves whether the caret shows（arrow 默认 true）.
+func PopoverArrowVisible(p PopoverProps) bool {
+	if p.ArrowSet {
+		return p.Arrow
+	}
+	return true
+}
+
+// BubbleOffset returns the bubble position relative to the trigger box
+// (kept for shared placement chrome).
 func (in *PopoverInstance) BubbleOffset(triggerW, triggerH float64) (x, y float64) {
-	gap := 8.0
+	gap := 12.0
 	switch TooltipPlacementOf(TooltipProps{Placement: in.props.Placement}) {
 	case TooltipBottom:
 		return (triggerW - in.bubbleW) / 2, triggerH + gap
@@ -198,22 +322,19 @@ func (in *PopoverInstance) BubbleOffset(triggerW, triggerH float64) (x, y float6
 	}
 }
 
-func (in *PopoverInstance) repaint() {
-	if in.face != nil {
-		in.face.MarkNeedsPaint()
-	}
-}
-
-// Outer returns the bubble render root.
+// Outer returns the trigger render root (bubble is out-of-flow via PopupHost).
 func (in *PopoverInstance) Outer() rendering.RenderObject {
 	if in == nil {
 		return nil
 	}
-	return in.outer
+	return in.triggerRO
 }
 
 // BubbleSize reports the bubble edges.
 func (in *PopoverInstance) BubbleSize() (float64, float64) { return in.bubbleW, in.bubbleH }
+
+// PopupID reports the out-of-flow bubble tracked id (audit locator).
+func (in *PopoverInstance) PopupID() string { return in.popupID }
 
 // updateProps swaps props and refreshes.
 func (in *PopoverInstance) updateProps(p PopoverProps) {
@@ -224,21 +345,14 @@ func (in *PopoverInstance) updateProps(p PopoverProps) {
 	in.refresh()
 }
 
-// splitLines splits content by newlines.
+// splitLines splits content by newlines, dropping a trailing empty line.
 func splitLines(s string) []string {
 	if s == "" {
 		return nil
 	}
-	var out []string
-	cur := ""
-	for _, c := range s {
-		if c == '\n' {
-			out = append(out, cur)
-			cur = ""
-		} else {
-			cur += string(c)
-		}
+	out := strings.Split(s, "\n")
+	for len(out) > 0 && out[len(out)-1] == "" {
+		out = out[:len(out)-1]
 	}
-	out = append(out, cur)
 	return out
 }

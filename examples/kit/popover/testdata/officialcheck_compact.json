@@ -1,0 +1,130 @@
+{
+  "checks": [
+    {
+      "name": "基本 气泡高",
+      "card": "基本",
+      "cls_contains": "ant-popover-container",
+      "dim": "h",
+      "expect": 88
+    },
+    {
+      "name": "基本 内边距上",
+      "card": "基本",
+      "cls_contains": "ant-popover-container",
+      "prop": "paddingTop",
+      "expect": 12
+    },
+    {
+      "name": "基本 内边距左",
+      "card": "基本",
+      "cls_contains": "ant-popover-container",
+      "prop": "paddingLeft",
+      "expect": 12
+    },
+    {
+      "name": "基本 圆角",
+      "card": "基本",
+      "cls_contains": "ant-popover-container",
+      "prop": "borderTopLeftRadius",
+      "expect": 8
+    },
+    {
+      "name": "基本 底色",
+      "card": "基本",
+      "cls_contains": "ant-popover-container",
+      "prop": "backgroundColor",
+      "expect_text": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "基本 标题高",
+      "card": "基本",
+      "cls_contains": "ant-popover-title",
+      "dim": "h",
+      "expect": 20
+    },
+    {
+      "name": "基本 标题最小宽",
+      "card": "基本",
+      "cls_contains": "ant-popover-title",
+      "prop": "minWidth",
+      "expect": 177
+    },
+    {
+      "name": "基本 标题字重",
+      "card": "基本",
+      "cls_contains": "ant-popover-title",
+      "prop": "fontWeight",
+      "expect_text": "600"
+    },
+    {
+      "name": "基本 箭头宽",
+      "card": "基本",
+      "cls_contains": "ant-popover-arrow",
+      "dim": "w",
+      "expect": 16
+    },
+    {
+      "name": "基本 箭头高",
+      "card": "基本",
+      "cls_contains": "ant-popover-arrow",
+      "dim": "h",
+      "expect": 16
+    },
+    {
+      "name": "线框 容器内边距",
+      "card": "线框风格",
+      "cls_contains": "ant-popover-container",
+      "prop": "paddingTop",
+      "expect": 0
+    },
+    {
+      "name": "线框 圆角",
+      "card": "线框风格",
+      "cls_contains": "ant-popover-container",
+      "prop": "borderTopLeftRadius",
+      "expect": 8
+    },
+    {
+      "name": "线框 宽度",
+      "card": "线框风格",
+      "cls_contains": "ant-popover-container",
+      "dim": "w",
+      "expect": 193
+    },
+    {
+      "name": "线框 标题高",
+      "card": "线框风格",
+      "cls_contains": "ant-popover-title",
+      "dim": "h",
+      "expect": 28
+    },
+    {
+      "name": "线框 标题内边距上",
+      "card": "线框风格",
+      "cls_contains": "ant-popover-title",
+      "prop": "paddingTop",
+      "expect": 4
+    },
+    {
+      "name": "线框 标题内边距左",
+      "card": "线框风格",
+      "cls_contains": "ant-popover-title",
+      "prop": "paddingLeft",
+      "expect": 8
+    },
+    {
+      "name": "线框 内容内边距上",
+      "card": "线框风格",
+      "cls_contains": "ant-popover-content",
+      "prop": "paddingTop",
+      "expect": 8
+    },
+    {
+      "name": "线框 内容内边距左",
+      "card": "线框风格",
+      "cls_contains": "ant-popover-content",
+      "prop": "paddingLeft",
+      "expect": 8
+    }
+  ]
+}
