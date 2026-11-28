@@ -22,7 +22,9 @@ type PopconfirmProps struct {
 	OkType      string // primary（默认）
 	ShowCancel  bool
 	ShowCancelSet bool
-	Icon        string // 图标名（禁图资产）
+	Icon        string // 图标名（antd 图标名，空=默认 ExclamationCircleFilled）
+	IconColor   string // 图标色（空=colorWarning）
+	NoIcon      bool   // 隐藏图标（官方 icon={null}）
 	Disabled    bool
 	Placement   TooltipPlacement
 	Open        bool
@@ -39,14 +41,20 @@ type PopconfirmProps struct {
 // DefaultPopconfirmProps returns antd 6.5.1 aligned defaults.
 func DefaultPopconfirmProps() PopconfirmProps {
 	return PopconfirmProps{
-		OkText:     "OK",
-		CancelText: "Cancel",
+		// 文案留空 → 绘制时走 locale（Popconfirm.okText/cancelText），显式 props 覆盖仍优先。
+		OkText:     "",
+		CancelText: "",
 		OkType:     "primary",
 		ShowCancel: true,
 		Icon:       "exclamation-circle",
 		Placement:  TooltipTop,
 		Trigger:    "click",
 	}
+}
+
+// ResolvePopconfirmLocale resolves the default ok/cancel labels from locale.
+func ResolvePopconfirmLocale(lang string) (ok, cancel string) {
+	return LocaleText(lang, "Popconfirm.okText"), LocaleText(lang, "Popconfirm.cancelText")
 }
 
 // PopconfirmShowCancel resolves whether the cancel button shows.

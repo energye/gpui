@@ -1,0 +1,119 @@
+{
+  "checks": [
+    {
+      "name": "基本 容器高",
+      "card": "基本",
+      "cls_contains": "ant-popover-container",
+      "dim": "h",
+      "expect": 93
+    },
+    {
+      "name": "基本 内边距上",
+      "card": "基本",
+      "cls_contains": "ant-popover-container",
+      "prop": "paddingTop",
+      "expect": 12
+    },
+    {
+      "name": "基本 内边距左",
+      "card": "基本",
+      "cls_contains": "ant-popover-container",
+      "prop": "paddingLeft",
+      "expect": 12
+    },
+    {
+      "name": "基本 圆角",
+      "card": "基本",
+      "cls_contains": "ant-popover-container",
+      "prop": "borderTopLeftRadius",
+      "expect": 8
+    },
+    {
+      "name": "基本 底色",
+      "card": "基本",
+      "cls_contains": "ant-popover-container",
+      "prop": "backgroundColor",
+      "expect_text": "rgb(31, 31, 31)"
+    },
+    {
+      "name": "基本 图标宽",
+      "card": "基本",
+      "cls_contains": "ant-popconfirm-message-icon",
+      "dim": "w",
+      "expect": 16
+    },
+    {
+      "name": "基本 图标高",
+      "card": "基本",
+      "cls_contains": "ant-popconfirm-message-icon",
+      "dim": "h",
+      "expect": 20
+    },
+    {
+      "name": "基本 标题高",
+      "card": "基本",
+      "cls_contains": "ant-popconfirm-title",
+      "dim": "h",
+      "expect": 20
+    },
+    {
+      "name": "基本 标题字重",
+      "card": "基本",
+      "cls_contains": "ant-popconfirm-title",
+      "prop": "fontWeight",
+      "expect_text": "600"
+    },
+    {
+      "name": "基本 描述高",
+      "card": "基本",
+      "cls_contains": "ant-popconfirm-description",
+      "dim": "h",
+      "expect": 20
+    },
+    {
+      "name": "基本 按钮区高",
+      "card": "基本",
+      "cls_contains": "ant-popconfirm-buttons",
+      "dim": "h",
+      "expect": 21
+    },
+    {
+      "name": "基本 取消按钮高",
+      "card": "基本",
+      "cls_contains": "ant-btn",
+      "text": "No",
+      "dim": "h",
+      "expect": 21
+    },
+    {
+      "name": "基本 按钮圆角",
+      "card": "基本",
+      "cls_contains": "ant-btn",
+      "text": "Yes",
+      "prop": "borderTopLeftRadius",
+      "expect": 4
+    },
+    {
+      "name": "基本 按钮水平内边距",
+      "card": "基本",
+      "cls_contains": "ant-btn",
+      "text": "No",
+      "prop": "paddingLeft",
+      "expect": 7
+    },
+    {
+      "name": "基本 箭头宽",
+      "card": "基本",
+      "cls_contains": "ant-popover-arrow",
+      "dim": "w",
+      "expect": 16
+    },
+    {
+      "name": "基本 箭头高",
+      "card": "基本",
+      "cls_contains": "ant-popover-arrow",
+      "dim": "h",
+      "expect": 16
+    }
+  ]
+}

@@ -2986,3 +2986,21 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0（default skipped=7 / dark=18 / compact=16 / dark-compact=18，均为主题门控）；四主题 `-fp check` red=0；officialcheck 四主题各 18 行 0 红 0 unmatched；officialrect red=0（unmatched=287 报告面）；api-audit 11 implemented/14 diff/red=0；coverage PASS（6 分区 22 用例 apiRows=25）；`go test ./ui/kit ./examples/kit/popover` 绿；Tooltip 共享件重构后复认证（单测 + headless + 真窗 audit default 全绿）。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（align/pointAtCenter、web 专属、classNames、动效/locale、内容控件插槽<已登记>）。PROGRESS **31 🟩 / 34 🟨**。
 - **提交**：本提交（`[组件] Popover 收口：气泡 PopupHost 出流 + 线框两套内距 + 官方四主题读数（🟨→🟩）`）。
+
+### 组件轮：Popconfirm 收口（🟨→🟩，第三十二个）（F4，2026-11-28）
+
+- **实现**：
+  - **气泡出流（复用 PopupHost 模板）**：登记 `PopupEntry` 由页根 `PopupHost` 出流（12 向 placement + 视口 flip/shift）；组件尺寸只算触发区；锚点取布局后触发 render object，首帧未布局重试一次。
+  - **几何对齐官方读数**：容器复用 Popover（内距 12、圆角 8、bg colorBgElevated）；图标块 `fontSize+marginXS`（22/16）× fontHeight（22/20），默认色 colorWarning；标题有描述时 fontWeightStrong（无描述 normal）；description 间距 marginXXS=4；消息区底距 marginXS（8/4）；按钮高 controlHeightSM（24/21）、圆角 4、水平内边距 7、间距 marginXS（8/4）；箭头 16×16、气泡距触发区 12。
+  - **图标与文案**：默认图标用 `prim.PaintAntdIcon` 实绘 ExclamationCircleFilled；自定义图标名支持 Pascal/kebab（QuestionCircleOutlined → question-circle|outlined）+ `IconColor` 覆盖；`NoIcon` 隐藏；OK/取消文案默认走 locale（zh 确定/取消、en OK/Cancel），显式 props 优先。
+  - **交互**：click 触发开合（hover 亦可）；气泡内容 `GestureBox` 路由确认/取消命中（OnConfirm/OnCancel 后立即关闭）；窗口外点关闭；Disabled 不响应触发。
+- **读数管线（工具层）**：`read_demo.mjs --click` 逐卡点击触发件一次 → 立即快照 → 合并（避免后点关前卡导致的假隐藏）；`collectGeneric` 抽成共享函数；`styletruth --click` 透传。
+- **spec**：5 分区 21 用例、16 夹具（popc#0 基本 / popc#1..12 十二向 / popc#13 自定义图标 / popc#14 右缘翻转 / popc#15 贴底翻转）、minElements 16；差异 DIFF-001..005（新增 DIFF-005 异步关闭/promise 与 ReactNode icon，已登记 CAPABILITY_ROADMAP）。
+- **性能**：mount 0.04–0.14ms / 批量100 2.0–2.9ms / 失效重绘 0.004–0.005ms / 稳态 0 帧（一次性 headless 探针用后即删）。
+- **冗余复盘**：箭头盒复用共享 `PopupArrowBox`；placement 映射复用 `tooltipOverlayPlacement`；容器内距/底色复用 `ResolvePopover`；locale 走统一表；未复制定位/注册逻辑，无第二套几何。
+- **根因与修复层**：缺口=in-tree 叠层无视口翻转、几何手写偏离官方（minWidth 200/padH 16/按钮 32）、图标为色块占位、按钮命中在旧叠层内而无法随出流工作、文案写死英文（组件层）+ 读数管线缺点击型浮层通道（工具层）；均在实际层修复，未在示例层绕。
+- **方案取舍**：官方 async onConfirm/Promise 加载态与 ReactNode icon 槽未建——同步回调 + 图标名/颜色等价，如实 DIFF-005 并登记能力前置；align/pointAtCenter、淡入动效、locale 多语言留声明差异；官方 locale/async/promise/dynamic-trigger demo 依赖外部状态或异步，不列单组件窗。
+- **完美形态四象限**：逻辑 单测 3 组（四主题几何/图标名解析/locale 文案）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 16 行 0 红 U；交互 21 例（点击展开/确认/取消/外点关闭/12 向/两向翻转/自定义图标）U；动画：无淡入（声明差异）。
+- **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0（default skipped=5 / dark=17 / compact=16 / dark-compact=17，均为主题门控）；四主题 `-fp check` red=0；officialcheck 四主题各 16 行 0 红 0 unmatched；officialrect red=0（unmatched=219 报告面）；api-audit 14 implemented/20 diff/red=0；coverage PASS（5 分区 21 用例 apiRows=25）；`go test ./ui/kit ./examples/kit/popconfirm` 绿。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（align/pointAtCenter、web 专属、classNames、动效/locale、异步关闭+内容控件<已登记>）。PROGRESS **32 🟩 / 33 🟨**。
+- **提交**：本提交（`[组件] Popconfirm 收口：PopupHost 出流 + 气泡内按钮命中 + 官方四主题读数（🟨→🟩）`）。

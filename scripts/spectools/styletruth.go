@@ -39,7 +39,7 @@ import (
 // DOM reading output: <out>/official_dom_<theme>.json (testdata, committed);
 // bundles live in scripts/browserbase/out (gitignored build artifacts).
 func cmdStyleTruth(args []string) int {
-	var tokens, hover bool
+	var tokens, hover, clickSim bool
 	var component, theme, demos, profile, width, selector, out string
 	i := 0
 	need := func(flag string) (string, bool) {
@@ -58,6 +58,9 @@ func cmdStyleTruth(args []string) int {
 			i++
 		case "--hover":
 			hover = true
+			i++
+		case "--click":
+			clickSim = true
 			i++
 		case "--component":
 			v, ok := need("--component")
@@ -148,6 +151,9 @@ func cmdStyleTruth(args []string) int {
 	}
 	if hover {
 		readArgs = append(readArgs, "--hover")
+	}
+	if clickSim {
+		readArgs = append(readArgs, "--click")
 	}
 	if err := os.MkdirAll(out, 0o755); err != nil {
 		fmt.Fprintln(os.Stderr, "styletruth:", err)

@@ -11,11 +11,11 @@ import (
 
 func TestPopconfirmFixtures_DriftGuard(t *testing.T) {
 	fx := pcFixtures()
-	if len(fx) != 5 {
-		t.Fatalf("fixtures = %d want 5", len(fx))
+	if len(fx) != 16 {
+		t.Fatalf("fixtures = %d want 16", len(fx))
 	}
 	for i, f := range fx {
-		if f.ID != "pc#"+itoa(i) {
+		if f.ID != "popc#"+itoa(i) {
 			t.Fatalf("fixture[%d].ID = %q", i, f.ID)
 		}
 	}
@@ -34,18 +34,18 @@ func TestPopconfirmFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 6 {
-		t.Fatalf("sections = %d want 6", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 5 {
+		t.Fatalf("sections = %d want 5", len(spec.Case.Structure.Sections))
 	}
 	facts := namespacedFacts(uitest.ThemeTokens("default"))
 	n := 0
 	for k := range facts {
-		if len(k) > 3 && k[:3] == "pc#" {
+		if len(k) > 5 && k[:5] == "popc#" {
 			n++
 		}
 	}
 	if n == 0 {
-		t.Fatal("facts must expose pc# keys")
+		t.Fatal("facts must expose popc# keys")
 	}
 }
 

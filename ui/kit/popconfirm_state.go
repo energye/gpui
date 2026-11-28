@@ -10,9 +10,12 @@
 
 package kit
 
-// popconfirm_state.go — Popconfirm 声明式 Widget（Flutter W1-W7）。
+// popconfirm_state.go — Popconfirm 声明式 Widget。触发内容包一层交互区
+// （click 默认 / hover），气泡由窗口 PopupHost 出流渲染。
 
 import (
+	"github.com/energye/gpui/ui/kit/internal/behavior"
+	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
 )
 
@@ -25,8 +28,9 @@ func (w popconfirmWidget) CreateState() State { return &popconfirmState{props: w
 
 type popconfirmState struct {
 	StateBase
-	props PopconfirmProps
-	inst  *PopconfirmInstance
+	props        PopconfirmProps
+	inst         *PopconfirmInstance
+	retryPending bool
 }
 
 func (s *popconfirmState) DidUpdateWidget(old, next Widget) {
@@ -41,54 +45,74 @@ func (s *popconfirmState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.inst.onChanged = func() { s.SetState(func() {}) }
+
+	child := s.props.Child
+	if child == nil {
+		child = SizedBox(0, 0, nil)
+	}
+
 	if w := ctx.Window(); w != nil {
+		s.inst.SetWindow(w)
+		s.inst.popups = w.Popups()
+		if a, b := w.Size(); a > 0 && b > 0 {
+			s.inst.viewportW, s.inst.viewportH = float64(a), float64(b)
+		}
+		s.inst.scroll = w.PageScrollY()
 		n := 0
 		if s.inst.IsOpen() {
 			n = 1
 		}
 		w.SetOverlayCount("popup", n)
-	}
-	child := s.props.Child
-	if child == nil {
-		child = SizedBox(0, 0, nil)
-	}
-	if !s.inst.IsOpen() {
-		if !s.props.OpenSet && !s.props.Disabled && s.props.Trigger != "manual" {
-			return Interactive(child, s.toggle, false, s.props.TrackID)
+		s.inst.syncPopup()
+		// 首帧 layout 前 triggerRO 未捕获：提交一次重建，在已布局树上登记气泡。
+		if s.inst.IsOpen() && s.inst.triggerRO == nil && !s.retryPending {
+			s.retryPending = true
+			w.Post(func() {
+				s.retryPending = false
+				s.SetState(func() {})
+			})
 		}
-		return child
 	}
-	return popconfirmOverlayWidget{child: child, bubble: renderObjectWidget{ro: s.inst.Outer()}, inst: s.inst}
+
+	return popconfirmTriggerWidget{child: child, inst: s.inst}
 }
 
-func (s *popconfirmState) toggle() {
-	if s.inst == nil {
-		return
+func (s *popconfirmState) Dispose() {
+	if s.inst != nil && s.inst.popups != nil {
+		s.inst.popups.Clear(s.inst.popupID)
 	}
-	s.inst.SetOpen(!s.inst.IsOpen())
-	s.SetState(func() {})
+	s.inst = nil
 }
 
-func (s *popconfirmState) Dispose() { s.inst = nil }
-
-// popconfirmOverlayWidget stacks the trigger + bubble.
-type popconfirmOverlayWidget struct {
-	child  Widget
-	bubble Widget
-	inst   *PopconfirmInstance
+// popconfirmTriggerWidget captures the laid-out trigger render object (anchor)
+// and wraps it with the click/hover interaction region.
+type popconfirmTriggerWidget struct {
+	child Widget
+	inst  *PopconfirmInstance
 }
 
-func (w popconfirmOverlayWidget) childWidgets() []Widget { return []Widget{w.child, w.bubble} }
+func (w popconfirmTriggerWidget) childWidgets() []Widget { return []Widget{w.child} }
 
-func (w popconfirmOverlayWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
-	box := rendering.NewAbsoluteBox(0, 0)
-	if len(children) > 0 && children[0] != nil {
-		box.Place(children[0], 0, 0)
+func (w popconfirmTriggerWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
+	if len(children) == 0 || children[0] == nil {
+		return nil
 	}
-	if len(children) > 1 && children[1] != nil {
-		bw, _ := w.inst.BubbleSize()
-		_, by := w.inst.BubbleOffset(bw, 0)
-		box.Place(children[1], 0, by)
+	inst := w.inst
+	inst.triggerRO = children[0]
+	if inst.props.OpenSet || inst.props.Trigger == "manual" || inst.props.Disabled {
+		return children[0]
 	}
-	return box
+	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: inst.props.TrackID}, children[0])
+	reg.SetDebugName("popconfirm-region-" + inst.props.TrackID)
+	if inst.props.Trigger == "hover" {
+		reg.OnStateChange = func() {
+			inst.SetOpen(reg.States().Has(scope.StateHover))
+		}
+	} else {
+		reg.OnTap = inst.toggle
+	}
+	inst.region = reg
+	inst.triggerRO = reg
+	return reg
 }

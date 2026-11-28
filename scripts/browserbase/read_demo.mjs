@@ -6,7 +6,7 @@
 // Usage:
 //   node read_demo.mjs <page.html> [--profile generic|divider]
 //        [--component name] [--theme label] [--width 1200]
-//        [--selector .anticon] [--max-elements 3000] [--hover]
+//        [--selector .anticon] [--max-elements 3000] [--hover] [--click]
 // stdout = JSON.
 //
 // Profiles:
@@ -36,6 +36,9 @@ const width = Number(arg('width', '1200'));
 const selector = arg('selector', '');
 const maxElements = Number(arg('max-elements', '3000'));
 const hover = process.argv.includes('--hover');
+const click = process.argv.includes('--click');
+let clickCards = null;
+let clickBody = null;
 
 const launchOpts = {};
 if (process.env.GPUI_CHROMIUM_PATH) {
@@ -86,63 +89,31 @@ if (hover) {
   await page.waitForTimeout(350); // enterDelay 100ms + CSSMotion 落定
 }
 
-let data;
-if (profile === 'divider') {
-  // Legacy divider collection contract (card-aware, consumed by fp_restyle.go).
-  data = await page.evaluate(() => {
-    const cs = (el) => getComputedStyle(el);
-    const rectOf = (el) => {
-      const r = el.getBoundingClientRect();
-      return { x: +r.x.toFixed(2), y: +r.y.toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2) };
-    };
-    const dividers = [...document.querySelectorAll('.ant-divider')].map((el) => ({
-      cls: el.className,
-      card: el.closest('[data-card]')?.dataset.card ?? '',
-      text: el.querySelector('.ant-divider-inner-text')?.textContent ?? '',
-      rect: rectOf(el),
-      style: {
-        borderTopWidth: cs(el).borderTopWidth,
-        borderLeftWidth: cs(el).borderLeftWidth,
-        borderStyle: cs(el).borderTopStyle,
-        borderTopColor: cs(el).borderTopColor,
-        backgroundColor: cs(el).backgroundColor,
-        width: cs(el).width,
-        marginBlock: cs(el).marginBlock,
-        marginInline: cs(el).marginInline,
-        orientation: el.className.includes('-vertical') ? 'vertical' : 'horizontal',
-        dashed: el.className.includes('-dashed'),
-        plain: el.className.includes('-plain'),
-      },
-      title: (t => t ? { text: t.textContent, rect: rectOf(t),
-        fontSize: cs(t).fontSize, fontWeight: cs(t).fontWeight, color: cs(t).color } : null)
-        (el.querySelector('.ant-divider-inner-text')),
-      pseudo: {
-        borderTopWidth: cs(el, '::before').borderTopWidth,
-        borderStyle: cs(el, '::before').borderTopStyle,
-        borderTopColor: cs(el, '::before').borderTopColor,
-        background: cs(el, '::before').backgroundColor,
-        height: cs(el, '::before').height,
-      },
-    }));
-    const titles = [...document.querySelectorAll('.ant-divider-inner-text')].map((el) => ({
-      text: el.textContent,
-      rect: rectOf(el),
-      style: { fontSize: cs(el).fontSize, fontWeight: cs(el).fontWeight, color: cs(el).color },
-    }));
-    const cards = [...document.querySelectorAll('[data-card]')].map((el) => ({
-      card: el.dataset.card,
-      rect: rectOf(el),
-    }));
-    const body = {
-      bg: cs(document.body).backgroundColor,
-      color: cs(document.body).color,
-      fontSize: cs(document.body).fontSize,
-    };
-    return { dividers, titles, cards, body, count: dividers.length };
-  });
-  console.log(JSON.stringify({ page: 'divider', width, ...data }, null, 1));
-} else {
-  data = await page.evaluate(({ selector, maxElements }) => {
+// --click opens click-driven overlays (Popconfirm/Dropdown 等)：向每张卡内、
+// 浮层之外的元素派发一次完整 click 序列；点进浮层会误触按钮，故排除浮层子树。
+if (click) {
+  // 逐卡点击读取：后点会关前卡，故每卡点完立即快照，最后合并。
+  clickCards = [];
+  const cardHandles = await page.$$('[data-card]');
+  for (const h of cardHandles) {
+    const title = await h.getAttribute('data-card');
+    await page.mouse.click(2, 2);
+    await page.waitForTimeout(60);
+    const btns = await h.$$('button, [role="button"]');
+    for (const b of btns) {
+      try { await b.click({ force: true, timeout: 1000 }); } catch {}
+    }
+    await page.waitForTimeout(300);
+    const snap = await page.evaluate(collectGeneric, { selector, maxElements });
+    const one = snap.cards.find((c) => c.card === title);
+    if (one) clickCards.push(one);
+    clickBody = snap.body;
+  }
+}
+
+// collectGeneric is shared by the plain lane and the per-card --click lane.
+function collectGeneric({ selector, maxElements }) {
+
     const cs = (el, pseudo) => getComputedStyle(el, pseudo);
     const rectOf = (el) => {
       const r = el.getBoundingClientRect();
@@ -211,7 +182,70 @@ if (profile === 'divider') {
       fontSize: cs(document.body).fontSize,
     };
     return { cards, body, count: total, truncated };
-  }, { selector, maxElements });
+}
+
+let data;
+if (profile === 'divider') {
+  // Legacy divider collection contract (card-aware, consumed by fp_restyle.go).
+  data = await page.evaluate(() => {
+    const cs = (el) => getComputedStyle(el);
+    const rectOf = (el) => {
+      const r = el.getBoundingClientRect();
+      return { x: +r.x.toFixed(2), y: +r.y.toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2) };
+    };
+    const dividers = [...document.querySelectorAll('.ant-divider')].map((el) => ({
+      cls: el.className,
+      card: el.closest('[data-card]')?.dataset.card ?? '',
+      text: el.querySelector('.ant-divider-inner-text')?.textContent ?? '',
+      rect: rectOf(el),
+      style: {
+        borderTopWidth: cs(el).borderTopWidth,
+        borderLeftWidth: cs(el).borderLeftWidth,
+        borderStyle: cs(el).borderTopStyle,
+        borderTopColor: cs(el).borderTopColor,
+        backgroundColor: cs(el).backgroundColor,
+        width: cs(el).width,
+        marginBlock: cs(el).marginBlock,
+        marginInline: cs(el).marginInline,
+        orientation: el.className.includes('-vertical') ? 'vertical' : 'horizontal',
+        dashed: el.className.includes('-dashed'),
+        plain: el.className.includes('-plain'),
+      },
+      title: (t => t ? { text: t.textContent, rect: rectOf(t),
+        fontSize: cs(t).fontSize, fontWeight: cs(t).fontWeight, color: cs(t).color } : null)
+        (el.querySelector('.ant-divider-inner-text')),
+      pseudo: {
+        borderTopWidth: cs(el, '::before').borderTopWidth,
+        borderStyle: cs(el, '::before').borderTopStyle,
+        borderTopColor: cs(el, '::before').borderTopColor,
+        background: cs(el, '::before').backgroundColor,
+        height: cs(el, '::before').height,
+      },
+    }));
+    const titles = [...document.querySelectorAll('.ant-divider-inner-text')].map((el) => ({
+      text: el.textContent,
+      rect: rectOf(el),
+      style: { fontSize: cs(el).fontSize, fontWeight: cs(el).fontWeight, color: cs(el).color },
+    }));
+    const cards = [...document.querySelectorAll('[data-card]')].map((el) => ({
+      card: el.dataset.card,
+      rect: rectOf(el),
+    }));
+    const body = {
+      bg: cs(document.body).backgroundColor,
+      color: cs(document.body).color,
+      fontSize: cs(document.body).fontSize,
+    };
+    return { dividers, titles, cards, body, count: dividers.length };
+  });
+  console.log(JSON.stringify({ page: 'divider', width, ...data }, null, 1));
+} else {
+  data = await page.evaluate(collectGeneric, { selector, maxElements });
+  if (clickCards) {
+    let n = 0;
+    for (const c of clickCards) n += c.elements.length;
+    data = { cards: clickCards, body: clickBody, count: n, truncated: false };
+  }
   console.log(JSON.stringify({ component, theme: themeLabel, profile: 'generic', width, ...data }, null, 1));
 }
 await browser.close();

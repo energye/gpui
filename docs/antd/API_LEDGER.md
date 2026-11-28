@@ -1478,3 +1478,15 @@
 | kit | `ui/kit/popover_state.go` | 触发区交互壳（布局后锚点捕获）+ popup 登记/清理 + K4 计数 + 首帧未布局重试一次 | — |
 | 示例 | `examples/kit/popover` | 4 官方卡（基本/位置/箭头展示/线框风格）+ 18 夹具（12 向 + 翻转探针 + 线框常显面板）；facts 增 title_pad_top/content_pad_v/arrow_size/bubble_w/bubble_h、`pop.hover_open`/`pop.wire_open`；`official_dom_*.json` + `officialcheck_*.json` 四主题 | 四主题读数 0 红 0 unmatched |
 | 测试 | `ui/kit/popover_placement_test.go`（新）+ `ui/kit/tooltip_placement_test.go` | 普通/线框四主题尺寸、线框内距、箭头开关；Tooltip 箭头边位改共享函数 | — |
+
+## 2026-11-28 修订（Popconfirm 收口：PopupHost 出流 + 官方读数 + 气泡内按钮命中）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/popconfirm_theme.go`（新） | +`ResolvePopconfirm(seed, props) PopconfirmResolved`（Pad/Radius/FontSize/LineHeight/IconW/IconH/DescGap/MsgGap/BtnGap/BtnH/BtnRadius/BtnPadX/ArrowSize + 颜色）；+`PopconfirmIconName(name)`（Pascal/kebab → 官方 `name|theme`，默认 exclamation-circle|filled） | 官方 6.5.1 读数（图标/标题/按钮几何） |
+| kit | `ui/kit/popconfirm_props.go` | +`IconColor`/`NoIcon`；`OkText/CancelText` 默认改空 → locale（Popconfirm.okText/cancelText，zh 确定/取消、en OK/Cancel）；+`ResolvePopconfirmLocale(lang)` | 文案不写死 + 图标可定制 |
+| kit | `ui/kit/popconfirm_render.go` | 气泡迁 F4 `PopupHost` 出流（12 向 + flip/shift）；图标用 `prim.PaintAntdIcon` 绘制（默认 colorWarning，IconColor 覆盖）；标题有描述时 fontWeightStrong（无描述 normal）；气泡内容 `GestureBox` 路由确认/取消命中（`OnConfirm/OnCancel` 后关闭）；+`PopupID()`/`SetWindow()`；`Outer()` 改回触发区；`BubbleOffset` 间距 8→12 | F4 弹层能力 |
+| kit | `ui/kit/popconfirm_state.go` | 触发区交互壳（click 默认 / hover；Disabled 不响应）+ popup 登记/清理 + K4 计数 + 首帧未布局重试一次 | — |
+| tooling | `scripts/browserbase/read_demo.mjs` + `scripts/spectools/styletruth.go` | +`--click`（逐卡点触发件一次 → 立即快照 → 合并；避免后点关前卡）；`collectGeneric` 抽为共享函数 | 点击型浮层读数通道（Dropdown/Menu 复用） |
+| 示例 | `examples/kit/popconfirm` | 3 官方卡（基本/位置/自定义 Icon 图标）+ 16 夹具（12 向 + 翻转探针 + 自定义图标）；facts 增图标/间距/按钮几何、`popc.open0`/`popc.confirmed`/`popc.canceled`；`official_dom_*.json` + `officialcheck_*.json` 四主题 | 四主题读数 0 红 0 unmatched |
+| 测试 | `ui/kit/popconfirm_placement_test.go`（新） | 四主题几何（图标/按钮/气泡高）、图标名解析（Pascal/kebab/未知回退）、locale 默认文案 | — |
