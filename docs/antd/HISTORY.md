@@ -3105,3 +3105,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 13 行 0 红 0 unmatched；officialrect red=0（unmatched=17 报告面）；api-audit 20 implemented/23 diff/red=0；coverage PASS（4 分区 11 用例 apiRows=43）；`go test ./ui/kit ./examples/kit/notification` 绿；本轮仅动组件专属文件（notification_* / examples/kit/notification），无共享件改动。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（静态方法/thenable/classNames/动效/操作按钮 Widget 槽）。
 - **提交**：本提交（`[组件] Notification 收口：官方读数 + 内容驱动卡片几何 + 种子入口（🟨→🟩）`）。
+
+### 组件轮：Tour 收口（🟨→🟩，第三十九个）（F4 收官件，2026-11-28）
+
+- **实现**：
+  - **卡片改 fit-content（官方 6.5.1 读数）**：新增 `ResolveTourChrome`（面板最大宽 520、内距 `padding`=16（compact 8）、`paddingXS`=8/4、标题/描述 14/22（12/20）、关闭 `fontSize×lineHeight`=22/20、指示点 6+间距 6、小按钮 `controlHeightSM` 24/21 内距 7/圆角 4/间距 `marginXS` 8/4、面板到洞口 12、箭头 16、圆角 `borderRadiusLG`=8）。
+  - **新增 `ComputeTourPanelFit`**：面板宽 = min(520, 标题+关闭 / 描述 / 指示器+按钮 的最大内容宽 + 2×内距)，高 = header(内距+padXS+行高) + 描述行×行高 + footer(padXS+行高+内距)；面板位置沿用 G3 Placement 数学（edge clamp margin 0，官方允许贴边）；G3 `ComputeTourMaskPanel` 改走共享 `placeTourPanel`（margin 16，行为不变）。
+  - **绘制分区**：header/description/footer 三带；标题 600 粗；指示器圆点（激活 primary / 非激活 colorFill）；小按钮 primary 实心（Next/Finish）与描边（Prev）；关闭叉描线；箭头改官方 16×16 菱形半贴边。
+  - **交互**：Next/Prev/指示器/关闭/遮罩路由沿用 G3 语义；示例新增 next/change/close 计数事实。
+- **spec**：4 分区 12 用例、2 夹具（tr#0 基本三目标 / tr#1 非模态）、minElements 2；差异 DIFF-001..004 不变。
+- **性能**：mount 0.054ms / 批量 100 6.54ms / 失效重算 0.044ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：几何单点 `ComputeTourPanelFit` + 共享 `placeTourPanel`（G3/G4 同一套 Placement 数学）；打洞/步骤语义复用 G3 `TourMaskInstance`；图标无新增；示例只调公开入口。
+- **根因与修复层**：缺口=面板固定 520×180、按钮 32 高、内距/指示器/关闭未按官方（组件层 `ui/kit/tour_render.go`/`tour_theme.go` 修复）；G3 定位数学抽出共享 helper，未在示例层绕；官方 portal 采集补 `.ant-tour` 根（工具层）。
+- **方案取舍**：cover 图片（DIFF-001，桌面无位图资产，仍留占位带）、classNames（DIFF-002）、getPopupContainer（DIFF-003）、缩放动效（DIFF-004）维持声明差异；面板自适应宽随本机字体测量，officialcheck 只锁字体无关量（内距/行高/指示点/按钮/圆角/颜色）。
+- **完美形态四象限**：逻辑 单测（G3 洞几何 + 示例 drift guard）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 21 行 0 红 0 unmatched U；交互 12 例（下一步/遮罩关闭/非模态/compact 档）U；动画：无（声明差异）。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 21 行 0 红 0 unmatched；officialrect red=0（unmatched=20 报告面）；api-audit 22 implemented/4 diff/red=0；coverage PASS（4 分区 12 用例 apiRows=26）；`go test ./ui/kit ./examples/kit/tour` 绿；G3 共享窗 `examples/kit/tour-mask -spec-auto` 四主题复跑 failed=0。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（cover/classNames/getPopupContainer/动效）。
+- **提交**：本提交（`[组件] Tour 收口：官方读数 + fit-content 卡片 + 打洞/指示器几何（🟨→🟩）`）。

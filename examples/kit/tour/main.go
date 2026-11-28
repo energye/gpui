@@ -36,13 +36,15 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	trBasic = "基本"
-	trPrimary = "主色"
-	trNoMask = "无遮罩"
-	trPlace  = "放置"
+	trBasic  = "基本"
+	trNoMask = "非模态"
 )
 
-var trFinishCount int
+var (
+	trNextCount   int
+	trChangeCount int
+	trCloseCount  int
+)
 
 type trFixture struct {
 	ID    string
@@ -50,13 +52,25 @@ type trFixture struct {
 	Props kit.TourProps
 }
 
+// trSteps mirrors the official basic demo steps against fixed targets inside
+// the demo canvas (official targets are page buttons; the canvas stands in).
 func trSteps() []kit.TourStepProps {
-	target := kit.TourMaskRect{X: 420, Y: 240, W: 160, H: 40}
-	return []kit.TourStepProps{
-		{Target: target, TargetSet: true, Title: "Upload File", Description: "Put your files here."},
-		{Target: kit.TourMaskRect{X: 600, Y: 300, W: 160, H: 40}, TargetSet: true, Title: "Save", Description: "Save your changes."},
-		{Target: kit.TourMaskRect{X: 780, Y: 360, W: 160, H: 40}, TargetSet: true, Title: "Other Actions", Description: "Click to see other actions."},
+	targets := []kit.TourMaskRect{
+		{X: 20, Y: 200, W: 80, H: 32},
+		{X: 220, Y: 200, W: 60, H: 32},
+		{X: 360, Y: 200, W: 72, H: 32},
 	}
+	titles := []string{"Upload File", "Save", "Other Actions"}
+	descs := []string{"Put your files here.", "Save your changes.", "Click to see other actions."}
+	steps := make([]kit.TourStepProps, len(targets))
+	for i := range targets {
+		steps[i] = kit.TourStepProps{
+			Target: targets[i], TargetSet: true,
+			Title: titles[i], Description: descs[i],
+		}
+	}
+	steps[0].NextButtonProps = kit.TourButtonProps{OnClick: func() { trNextCount++ }}
+	return steps
 }
 
 func trFixtures() []trFixture {
@@ -69,60 +83,71 @@ func trFixtures() []trFixture {
 	f0.CurrentSet = true
 	f0.Current = 0
 	f0.Steps = trSteps()
+	f0.OnChange = func(int) { trChangeCount++ }
+	f0.OnClose = func() { trCloseCount++ }
 
 	f1 := def
 	f1.TrackID = "tr#1"
 	f1.Open = true
 	f1.OpenSet = true
 	f1.CurrentSet = true
-	f1.Current = 1
-	f1.Type = kit.TourTypePrimary
+	f1.Current = 0
+	f1.Mask = false
+	f1.MaskSet = true
 	f1.Steps = trSteps()
-
-	f2 := def
-	f2.TrackID = "tr#2"
-	f2.Open = true
-	f2.OpenSet = true
-	f2.CurrentSet = true
-	f2.Current = 0
-	f2.Mask = false
-	f2.MaskSet = true
-	f2.Steps = trSteps()
-
-	f3 := def
-	f3.TrackID = "tr#3"
-	f3.Open = true
-	f3.OpenSet = true
-	f3.CurrentSet = true
-	f3.Current = 0
-	f3.Placement = kit.TourMaskPlacementRight
-	f3.PlacementSet = true
-	f3.Steps = trSteps()
+	f1.OnChange = func(int) { trChangeCount++ }
+	f1.OnClose = func() { trCloseCount++ }
 
 	return []trFixture{
 		{ID: "tr#0", Demo: trBasic, Props: f0},
-		{ID: "tr#1", Demo: trPrimary, Props: f1},
-		{ID: "tr#2", Demo: trNoMask, Props: f2},
-		{ID: "tr#3", Demo: trPlace, Props: f3},
+		{ID: "tr#1", Demo: trNoMask, Props: f1},
 	}
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	ch := kit.ResolveTourChrome(tokens)
 	for i, f := range trFixtures() {
 		id := fmt.Sprintf("tr#%d.", i)
-		out[id+"step_count"] = len(f.Props.Steps)
-		out[id+"current"] = f.Props.Current
-		out[id+"type"] = string(f.Props.Type)
-		out[id+"mask"] = f.Props.Mask
 		inst := kit.BuildTour(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
-		out[id+"panel_w"] = inst.PanelRect().W
-		out[id+"panel_h"] = inst.PanelRect().H
-		out[id+"hole_w"] = inst.HoleRect().W
-		out[id+"hole_h"] = inst.HoleRect().H
+		hole := inst.HoleRect()
+		panel := inst.PanelRect()
+		out[id+"step_count"] = float64(inst.StepCount())
+		out[id+"current"] = float64(inst.Current())
+		out[id+"mask"] = f.Props.Mask
 		out[id+"is_open"] = inst.IsOpen()
+		out[id+"hole_x"] = hole.X
+		out[id+"hole_y"] = hole.Y
+		out[id+"hole_w"] = hole.W
+		out[id+"hole_h"] = hole.H
+		out[id+"hole_radius"] = hole.Radius
+		out[id+"panel_x"] = panel.X
+		out[id+"panel_y"] = panel.Y
+		out[id+"panel_w"] = panel.W
+		out[id+"panel_h"] = panel.H
+		out[id+"panel_max"] = ch.MaxWidth
+		out[id+"placement"] = string(panel.Placement)
+		out[id+"radius"] = ch.Radius
+		out[id+"pad"] = ch.Pad
+		out[id+"pad_xs"] = ch.PadXS
+		out[id+"close"] = ch.CloseSize
+		out[id+"title_font"] = ch.TitleFont
+		out[id+"desc_font"] = ch.DescFont
+		out[id+"desc_line"] = ch.DescLine
+		out[id+"arrow"] = ch.ArrowSize
+		out[id+"panel_gap"] = ch.PanelGap
+		out[id+"indicator"] = ch.Indicator
+		out[id+"indicator_gap"] = ch.IndicatorGap
+		out[id+"btn_h"] = ch.BtnH
+		out[id+"btn_pad"] = ch.BtnPad
+		out[id+"btn_radius"] = ch.BtnRadius
+		out[id+"btn_gap"] = ch.BtnGap
+		out[id+"header_h"] = inst.HeaderHeight()
+		out[id+"footer_h"] = inst.FooterHeight()
 	}
-	out["tr.finish_count"] = float64(trFinishCount)
+	out["tr.next_count"] = float64(trNextCount)
+	out["tr.change_count"] = float64(trChangeCount)
+	out["tr.close_count"] = float64(trCloseCount)
 	return out
 }
 
@@ -151,16 +176,14 @@ func trPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "tour", Title: "Tour 漫游式引导",
 		What: []string{
-			"漫游式引导（对齐 antd Tour 6.5.1：打洞遮罩 + 引导卡片 title/description/cover/指示器/上下步）",
-			"几何复用 G3 ComputeTourMaskHole/Panel：hole=target±gap(6)、radius=borderRadiusLG=8、panel 宽 520",
-			"卡片分区：close/title/description/cover/indicators/actions；点击路由 G3 Next/Prev/Close/ClickHole 语义",
+			"漫游式引导（对齐 antd Tour 6.5.1：打洞遮罩 + 引导卡片 title/description/indicators/actions）",
+			"几何官方 style verbatim：hole=target±gap(6)、面板 fit-content 最大 520、圆角 8、内距 16（compact 8）、header 16/16/8、footer 8/16/16、关闭 22/20、指示点 6 + 间距 6、小按钮 24/21（内距 7/圆角 4/间距 8）",
+			"面板到洞口 12、箭头 16；点击路由 G3 Next/Prev/Close/ClickHole",
 			"未实现：cover 图片(DIFF-001)/classNames(DIFF-002)/getPopupContainer(DIFF-003)/动效(DIFF-004)",
 		},
 		Demos: []doc.Demo{
 			{Title: trBasic, Note: "官方 basic：3 步引导 + 打洞 + 指示器。", Build: func(ctx kit.BuildContext) kit.Widget { return trRow(trBasic) }},
-			{Title: trPrimary, Note: "官方 type=primary：主色卡片。", Build: func(ctx kit.BuildContext) kit.Widget { return trRow(trPrimary) }},
-			{Title: trNoMask, Note: "官方 non-modal：无遮罩。", Build: func(ctx kit.BuildContext) kit.Widget { return trRow(trNoMask) }},
-			{Title: trPlace, Note: "官方 placement=right：右侧放置。", Build: func(ctx kit.BuildContext) kit.Widget { return trRow(trPlace) }},
+			{Title: trNoMask, Note: "官方 non-modal：无遮罩引导。", Build: func(ctx kit.BuildContext) kit.Widget { return trRow(trNoMask) }},
 		},
 		API: tourAPITable(),
 	}
@@ -214,7 +237,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit tour — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit tour — 2 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, trPage{})
 	if err != nil {
@@ -267,7 +290,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F4-tour", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F4-tour", "ok": true, "demos": 2, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

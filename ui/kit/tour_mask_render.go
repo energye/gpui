@@ -80,6 +80,17 @@ func ComputeTourMaskPanel(viewportW, viewportH float64, hole TourMaskHoleRect, t
 	if h > viewportH-48 {
 		h = viewportH - 48
 	}
+	return placeTourPanel(viewportW, viewportH, hole, target, placement, zIndex, w, h, TourMaskPanelGap, 16)
+}
+
+// ComputeTourPanelFit places a content-sized panel (Tour fit-content) around
+// the hole; official clamps the panel to the viewport edge (margin 0).
+func ComputeTourPanelFit(viewportW, viewportH float64, hole TourMaskHoleRect, target TourMaskRect, placement TourMaskPlacement, zIndex int, w, h, gap float64) TourMaskPanelRect {
+	return placeTourPanel(viewportW, viewportH, hole, target, placement, zIndex, w, h, gap, 0)
+}
+
+// placeTourPanel shares the placement math (margin = edge clamp inset).
+func placeTourPanel(viewportW, viewportH float64, hole TourMaskHoleRect, target TourMaskRect, placement TourMaskPlacement, zIndex int, w, h, gap, margin float64) TourMaskPanelRect {
 	place := placement
 	if place == "" {
 		place = TourMaskPlacementBottom
@@ -94,31 +105,31 @@ func ComputeTourMaskPanel(viewportW, viewportH float64, hole TourMaskHoleRect, t
 		y = (viewportH - h) / 2
 	case TourMaskPlacementTop, TourMaskPlacementTopLeft, TourMaskPlacementTopRight:
 		x = hole.X + hole.W/2 - w/2
-		y = hole.Y - h - TourMaskPanelGap
+		y = hole.Y - h - gap
 	case TourMaskPlacementBottom, TourMaskPlacementBottomLeft, TourMaskPlacementBottomRight:
 		x = hole.X + hole.W/2 - w/2
-		y = hole.Y + hole.H + TourMaskPanelGap
+		y = hole.Y + hole.H + gap
 	case TourMaskPlacementLeft, TourMaskPlacementLeftTop, TourMaskPlacementLeftBottom:
-		x = hole.X - w - TourMaskPanelGap
+		x = hole.X - w - gap
 		y = hole.Y + hole.H/2 - h/2
 	case TourMaskPlacementRight, TourMaskPlacementRightTop, TourMaskPlacementRightBottom:
-		x = hole.X + hole.W + TourMaskPanelGap
+		x = hole.X + hole.W + gap
 		y = hole.Y + hole.H/2 - h/2
 	default:
 		x = hole.X + hole.W/2 - w/2
-		y = hole.Y + hole.H + TourMaskPanelGap
+		y = hole.Y + hole.H + gap
 	}
-	if x < 16 {
-		x = 16
+	if x < margin {
+		x = margin
 	}
-	if x+w > viewportW-16 {
-		x = viewportW - w - 16
+	if x+w > viewportW-margin {
+		x = viewportW - w - margin
 	}
-	if y < 16 {
-		y = 16
+	if y < margin {
+		y = margin
 	}
-	if y+h > viewportH-16 {
-		y = viewportH - h - 16
+	if y+h > viewportH-margin {
+		y = viewportH - h - margin
 	}
 	return TourMaskPanelRect{X: x, Y: y, W: w, H: h, ZIndex: zIndex, Placement: place}
 }

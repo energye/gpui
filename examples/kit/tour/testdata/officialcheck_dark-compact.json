@@ -1,0 +1,152 @@
+{
+ "checks": [
+  {
+   "name": "面板圆角",
+   "card": "portal",
+   "cls_contains": "ant-tour-section",
+   "prop": "borderTopLeftRadius",
+   "expect": 8.0
+  },
+  {
+   "name": "面板底色",
+   "card": "portal",
+   "cls_contains": "ant-tour-section",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(31, 31, 31)"
+  },
+  {
+   "name": "关闭宽",
+   "card": "portal",
+   "cls_contains": "ant-tour-close",
+   "prop": "width",
+   "expect": 20.0
+  },
+  {
+   "name": "关闭高",
+   "card": "portal",
+   "cls_contains": "ant-tour-close",
+   "prop": "height",
+   "expect": 20.0
+  },
+  {
+   "name": "header 高",
+   "card": "portal",
+   "cls_contains": "ant-tour-header",
+   "prop": "height",
+   "expect": 32.0
+  },
+  {
+   "name": "header 内距上",
+   "card": "portal",
+   "cls_contains": "ant-tour-header",
+   "prop": "paddingTop",
+   "expect": 8.0
+  },
+  {
+   "name": "header 内距左",
+   "card": "portal",
+   "cls_contains": "ant-tour-header",
+   "prop": "paddingLeft",
+   "expect": 8.0
+  },
+  {
+   "name": "header 下距",
+   "card": "portal",
+   "cls_contains": "ant-tour-header",
+   "prop": "paddingBottom",
+   "expect": 4.0
+  },
+  {
+   "name": "标题字号",
+   "card": "portal",
+   "cls_contains": "ant-tour-title",
+   "prop": "fontSize",
+   "expect": 12.0
+  },
+  {
+   "name": "描述内距左",
+   "card": "portal",
+   "cls_contains": "ant-tour-description",
+   "prop": "paddingLeft",
+   "expect": 8.0
+  },
+  {
+   "name": "footer 高",
+   "card": "portal",
+   "cls_contains": "ant-tour-footer",
+   "prop": "height",
+   "expect": 34.0
+  },
+  {
+   "name": "footer 内距上",
+   "card": "portal",
+   "cls_contains": "ant-tour-footer",
+   "prop": "paddingTop",
+   "expect": 4.0
+  },
+  {
+   "name": "footer 下距",
+   "card": "portal",
+   "cls_contains": "ant-tour-footer",
+   "prop": "paddingBottom",
+   "expect": 8.0
+  },
+  {
+   "name": "指示点宽",
+   "card": "portal",
+   "cls_contains": "ant-tour-indicator",
+   "prop": "width",
+   "expect": 30.0
+  },
+  {
+   "name": "指示点高",
+   "card": "portal",
+   "cls_contains": "ant-tour-indicator",
+   "prop": "height",
+   "expect": 22.0
+  },
+  {
+   "name": "激活点色",
+   "card": "portal",
+   "cls_contains": "ant-tour-indicator-active",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(22, 104, 220)"
+  },
+  {
+   "name": "非激活点色",
+   "card": "portal",
+   "cls_contains": "ant-tour-indicator",
+   "prop": "backgroundColor",
+   "expect_text": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "name": "按钮高",
+   "card": "portal",
+   "cls_contains": "ant-btn",
+   "prop": "height",
+   "expect": 21.0
+  },
+  {
+   "name": "按钮内距左",
+   "card": "portal",
+   "cls_contains": "ant-btn",
+   "prop": "paddingLeft",
+   "expect": 7.0
+  },
+  {
+   "name": "按钮圆角",
+   "card": "portal",
+   "cls_contains": "ant-btn",
+   "prop": "borderTopLeftRadius",
+   "expect": 4.0
+  },
+  {
+   "name": "指示点间距",
+   "card": "portal",
+   "cls_contains": "ant-tour-indicator-active",
+   "ref_cls_contains": "ant-tour-indicator",
+   "dim": "dx",
+   "expect": -12
+  }
+ ]
+}

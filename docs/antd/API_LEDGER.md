@@ -1555,3 +1555,13 @@
 | kit | `ui/kit/notification_render.go` | 卡片内容驱动高 + 标题/描述测量折行、新版在顶、类型图标 `PaintAntdIcon` 实绘、操作小按钮（primary/链接式）、关闭叉、进度条；+`CardHeights()`/`CanvasWidth()`/`StackGap()` | 官方读数对齐 |
 | kit | `ui/kit/notification_state.go` | +`NotificationStack(props, initial []NotificationProps)`（首建 `OpenCard` 播种，保留 K4 计数） | 声明式种子入口 |
 | 示例 | `examples/kit/notification` | 2 官方卡（自定义按钮 / 带有图标的通知提醒框）；右对齐摆位；facts 覆盖宽度/高度/内距/图标/操作/关闭；`official_dom_*.json` + `officialcheck_*.json` 四主题各 13 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-28 修订（Tour 收口：fit-content 引导卡 + 官方读数）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tour_theme.go`（新） | +`TourChrome`；+`ResolveTourChrome(seed)`（最大宽 520、内距 padding/paddingXS、标题/描述字号行高、关闭 fontSize×lineHeight、指示点 6+间距 6、小按钮 controlHeightSM/内距 8−lineWidth/圆角 SM/间距 marginXS、面板到洞口 12、箭头 16 + 颜色） | 官方 6.5.1 tour 读数（default/compact 双档） |
+| kit | `ui/kit/tour_mask_render.go`（G3 共享） | +`ComputeTourPanelFit(...)`（内容定宽面板、edge clamp 0）；定位数学抽出 `placeTourPanel`，`ComputeTourMaskPanel` 改走同一 helper（margin 16，行为不变） | G3/G4 单点定位 |
+| kit | `ui/kit/tour_render.go` | 面板 fit-content + 内容驱动高、header/description/footer 三带布局、标题 600、指示器/小按钮/关闭叉/16×16 菱形箭头实绘；+`HeaderHeight()`/`FooterHeight()`；Next/Prev/指示器/遮罩路由沿用 G3 语义 | 官方读数对齐 |
+| 示例 | `examples/kit/tour` | 2 官方卡（基本三目标 / 非模态）；facts 覆盖打洞/面板/用色/按钮/指示器 + next/change/close 计数；`official_dom_*.json` + `officialcheck_*.json` 四主题各 21 行 | 四主题读数 0 红 0 unmatched |
+| 工具 | `scripts/browserbase/read_demo.mjs` | portal 采集根新增 `.ant-tour` | Tour 读数可达 |

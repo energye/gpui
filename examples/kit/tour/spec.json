@@ -1110,6 +1110,7 @@
     ],
     "kitFiles": [
       "ui/kit/tour_props.go",
+      "ui/kit/tour_theme.go",
       "ui/kit/tour_render.go",
       "ui/kit/tour_state.go"
     ],
@@ -1152,13 +1153,11 @@
       "sections": [
         "说明",
         "基本",
-        "主色",
-        "无遮罩",
-        "放置",
+        "非模态",
         "功能 API 表"
       ],
       "apiRows": 26,
-      "minElements": 5
+      "minElements": 2
     },
     "sections": [
       {
@@ -1170,7 +1169,8 @@
               {
                 "kind": "exists",
                 "anchor": "tr",
-                "min": 4
+                "min": 2,
+                "note": "2 个 TrackedRect（tr#0..#1）"
               }
             ]
           },
@@ -1190,98 +1190,304 @@
         "name": "基本",
         "cases": [
           {
-            "name": "P-INK 墨迹显形（default）",
+            "name": "P-INK 面板底色（default）",
             "theme": "default",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "tr#0",
-                "color": "#1677ff",
+                "color": "#ffffff",
                 "tolerance": 2,
-                "min_ratio": 0.0013,
-                "note": "绝对像素守卫：colorPrimary 墨迹占比≥0.0013（实测 0.0026）"
+                "min_ratio": 0.015,
+                "note": "内容定宽引导卡 colorBgElevated"
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark）",
+            "name": "P-INK 面板底色（dark）",
             "theme": "dark",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "tr#0",
-                "color": "#1668dc",
+                "color": "#1f1f1f",
                 "tolerance": 2,
-                "min_ratio": 0.0013,
-                "note": "绝对像素守卫：colorPrimary 墨迹占比≥0.0013（实测 0.0026）"
+                "min_ratio": 0.015
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（compact）",
+            "name": "P-INK 面板底色（compact）",
             "theme": "compact",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "tr#0",
-                "color": "#1677ff",
+                "color": "#ffffff",
                 "tolerance": 2,
-                "min_ratio": 0.0012,
-                "note": "绝对像素守卫：colorPrimary 墨迹占比≥0.0012（实测 0.0024）"
+                "min_ratio": 0.015
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark-compact）",
+            "name": "P-INK 面板底色（dark-compact）",
             "theme": "dark-compact",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "tr#0",
-                "color": "#1668dc",
+                "color": "#1f1f1f",
                 "tolerance": 2,
-                "min_ratio": 0.0012,
-                "note": "绝对像素守卫：colorPrimary 墨迹占比≥0.0012（实测 0.0024）"
+                "min_ratio": 0.01
               }
             ]
           },
           {
-            "name": "TR-b1 几何",
+            "name": "TR-b1 打洞与卡片几何（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:tr#0.step_count",
-                "expect": 3
+                "expr": "fact:tr#0.hole_x",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.hole_y",
+                "expect": 194
               },
               {
                 "kind": "fact",
                 "expr": "fact:tr#0.hole_w",
-                "expect": 172
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "主色",
-        "cases": [
-          {
-            "name": "TR-p1 type",
-            "theme": "default",
-            "then": [
-              {
-                "kind": "fact",
-                "expr": "fact:tr#1.type",
-                "expect": "primary"
+                "expect": 92
               },
               {
                 "kind": "fact",
-                "expr": "fact:tr#1.current",
+                "expr": "fact:tr#0.hole_h",
+                "expect": 44
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.hole_radius",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.panel_x",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.panel_y",
+                "expect": 250
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.panel_h",
+                "expect": 116
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.panel_max",
+                "expect": 520
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.placement",
+                "expect": "bottom"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.pad",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.pad_xs",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.close",
+                "expect": 22
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.title_font",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.desc_font",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.desc_line",
+                "expect": 22
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.arrow",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.panel_gap",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.indicator",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.indicator_gap",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.btn_h",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.btn_pad",
+                "expect": 7
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.btn_radius",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.btn_gap",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.header_h",
+                "expect": 46
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.footer_h",
+                "expect": 48
+              }
+            ]
+          },
+          {
+            "name": "TR-b1c 打洞与卡片几何（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.panel_y",
+                "expect": 250
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.panel_h",
+                "expect": 86
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.pad",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.pad_xs",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.close",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.desc_line",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.btn_h",
+                "expect": 21
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.btn_gap",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.header_h",
+                "expect": 32
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#0.footer_h",
+                "expect": 34
+              }
+            ]
+          },
+          {
+            "name": "TR-c1 点下一步",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "tr#0"
+              },
+              {
+                "click": {
+                  "anchor": "tr#0",
+                  "frac": [
+                    0.1233,
+                    0.4225
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.next_count",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "TR-c2 点遮罩关闭",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "tr#0"
+              },
+              {
+                "click": {
+                  "anchor": "tr#0",
+                  "frac": [
+                    0.5208,
+                    0.9
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.close_count",
                 "expect": 1
               }
             ]
@@ -1289,32 +1495,26 @@
         ]
       },
       {
-        "name": "无遮罩",
+        "name": "非模态",
         "cases": [
           {
-            "name": "TR-n1 mask",
+            "name": "TR-n1 无遮罩",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:tr#2.mask",
+                "expr": "fact:tr#1.mask",
                 "expect": false
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "放置",
-        "cases": [
-          {
-            "name": "TR-pl1 placement",
-            "theme": "default",
-            "then": [
+              },
               {
                 "kind": "fact",
-                "expr": "fact:tr#3.panel_w",
-                "expect": 520
+                "expr": "fact:tr#1.panel_y",
+                "expect": 250
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr#1.hole_w",
+                "expect": 92
               }
             ]
           }

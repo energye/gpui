@@ -1,6 +1,6 @@
 //----------------------------------------
 //
-// Copyright © yanghy. All Rights Reserved.
+// Copyright yanghy. All Rights Reserved.
 //
 // Licensed under Apache License Version 2.0, January 2004
 //
@@ -11,9 +11,9 @@
 package kit
 
 // tour_render.go — Tour 实例（打洞遮罩 + 引导卡片）。几何复用 G3
-// ComputeTourMaskHole/ComputeTourMaskPanel，主题复用 ResolveTourMask；
-// 卡片分区：close / cover / title / description / indicators / actions
-// （prev/next）。点击分区路由到 G3 TourMaskInstance 语义（Next/Prev/Close）。
+// ComputeTourMaskHole + ComputeTourPanelFit（内容定宽、最大 520）；
+// 卡片分区：close / cover / header(title) / description / footer(indicators+actions)。
+// 点击分区路由到 G3 TourMaskInstance 语义（Next/Prev/Close）。
 
 import (
 	"github.com/energye/gpui/ui/kit/internal/behavior"
@@ -22,14 +22,13 @@ import (
 	"github.com/energye/gpui/ui/theme"
 )
 
-// Tour geometry aligned to antd 6.5.1 tour tokens.
+// Tour geometry defaults aligned to antd 6.5.1 tour tokens.
 const (
 	TourPanelWidth    = 520.0
 	TourPanelPad      = 16.0
 	TourPanelPadXS    = 8.0
 	TourPanelGap      = 12.0
 	TourIndicatorSize = 6.0
-	TourBtnH          = 32.0
 	TourCloseBtnSize  = 22.0 // fontSize * lineHeight (14 * 1.5714 ≈ 22)
 )
 
@@ -41,8 +40,13 @@ type TourInstance struct {
 	host       *TourMaskInstance
 	open       bool
 	current    int
+	chrome     TourChrome
 	hole       TourMaskHoleRect
 	panel      TourMaskPanelRect
+	descLines  []string
+	headerH    float64
+	footerH    float64
+	rowH       float64
 	region     *behavior.InteractiveRegion
 	face       *rendering.RenderBox
 	outer      rendering.RenderObject
@@ -113,6 +117,12 @@ func (in *TourInstance) HoleRect() TourMaskHoleRect { return in.hole }
 
 // StepCount reports total steps.
 func (in *TourInstance) StepCount() int { return len(in.steps) }
+
+// HeaderHeight reports the header band height (facts).
+func (in *TourInstance) HeaderHeight() float64 { return in.headerH }
+
+// FooterHeight reports the footer band height (facts).
+func (in *TourInstance) FooterHeight() float64 { return in.footerH }
 
 // effectiveStep returns the visible step and whether one exists.
 func (in *TourInstance) effectiveStep() (TourStepProps, bool) {
@@ -188,14 +198,63 @@ func (in *TourInstance) effectiveGap() TourGap {
 	return DefaultTourGap()
 }
 
+func (in *TourInstance) measure(text string, size float64, weight int) float64 {
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: size, Weight: prim.FontWeight(weight)}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	return probe.MeasureWidth(text)
+}
+
+// measurePanel resolves the content-driven panel size.
+func (in *TourInstance) measurePanel(step TourStepProps, prevText, nextText string) (float64, float64) {
+	ch := in.chrome
+	contentW := in.measure(step.Title, ch.TitleFont, 600) + ch.CloseSize
+	if d := in.measure(step.Description, ch.DescFont, 400); d > contentW {
+		contentW = d
+	}
+	indW := float64(len(in.steps))*ch.Indicator + float64(maxInt(len(in.steps)-1, 0))*ch.IndicatorGap
+	actW := in.measure(nextText, ch.BtnFont, 400) + ch.BtnPad*2
+	if in.current > 0 {
+		actW += ch.BtnGap + in.measure(prevText, ch.BtnFont, 400) + ch.BtnPad*2
+	}
+	if f := indW + ch.BtnGap + actW; f > contentW {
+		contentW = f
+	}
+	w := contentW + ch.Pad*2
+	if w > ch.MaxWidth {
+		w = ch.MaxWidth
+	}
+	if w < ch.CloseSize+ch.Pad*2+8 {
+		w = ch.CloseSize + ch.Pad*2 + 8
+	}
+
+	headerH := ch.Pad + ch.PadXS + ch.DescLine
+	innerW := w - ch.Pad*2
+	in.descLines = wrapNotificationText(func(s string, size float64, weight int) float64 { return in.measure(s, size, weight) }, step.Description, innerW, ch.DescFont, 400)
+	descH := float64(len(in.descLines)) * ch.DescLine
+	rowH := ch.BtnH
+	if ch.DescLine+2 > rowH {
+		rowH = ch.DescLine + 2
+	}
+	in.rowH = rowH
+	in.headerH = headerH
+	in.footerH = ch.PadXS + rowH + ch.Pad
+	h := headerH + descH + in.footerH
+	if step.CoverSet && step.Cover {
+		h += 96
+	}
+	return w, h
+}
+
 // refresh recomputes geometry and rebuilds the overlay face.
 func (in *TourInstance) refresh() {
+	in.chrome = ResolveTourChrome(in.ctx.Theme)
 	step, _ := in.effectiveStep()
 	gap := TourMaskGap{OffsetX: in.effectiveGap().OffsetX, OffsetY: in.effectiveGap().OffsetY, Radius: in.effectiveGap().Radius}
 	in.hole = ComputeTourMaskHole(step.Target, gap)
-	in.panel = ComputeTourMaskPanel(in.props.ViewportW, in.props.ViewportH, in.hole, step.Target, in.effectivePlacement(), ResolveTourMaskZ(TourToMaskProps(in.props)))
+	prevText, nextText := ResolveTourMaskStepButtons(step.PrevButtonProps.Children, step.NextButtonProps.Children, in.current >= len(in.steps)-1, in.props.Locale)
+	w, h := in.measurePanel(step, prevText, nextText)
+	in.panel = ComputeTourPanelFit(in.props.ViewportW, in.props.ViewportH, in.hole, step.Target, in.effectivePlacement(), ResolveTourMaskZ(TourToMaskProps(in.props)), w, h, in.chrome.PanelGap)
 
-	in.computeChrome(step)
+	in.computeChrome(step, prevText, nextText)
 	in.face = prim.NewCustomPaint(in.props.ViewportW, in.props.ViewportH, in.paint, true, nil)
 	in.face.SetDebugName("tour-" + in.props.TrackID)
 	outer := rendering.RenderObject(in.face)
@@ -209,33 +268,28 @@ func (in *TourInstance) refresh() {
 }
 
 // computeChrome lays out close/indicators/actions rects inside the panel.
-func (in *TourInstance) computeChrome(step TourStepProps) {
+func (in *TourInstance) computeChrome(step TourStepProps, prevText, nextText string) {
+	ch := in.chrome
 	p := in.panel
-	// close (top-right).
-	in.closeRect = rendering.Rect{
-		Min: rendering.Point{X: p.X + p.W - TourPanelPad - TourCloseBtnSize, Y: p.Y + TourPanelPad},
-		Max: rendering.Point{X: p.X + p.W - TourPanelPad, Y: p.Y + TourPanelPad + TourCloseBtnSize},
+	in.closeRect = rectXYWH(p.X+p.W-ch.Pad-ch.CloseSize, p.Y+ch.Pad, ch.CloseSize, ch.CloseSize)
+
+	footerTop := p.Y + p.H - in.footerH
+	rowY := footerTop + ch.PadXS
+	in.nextRect = rendering.Rect{}
+	nextW := in.measure(nextText, ch.BtnFont, 400) + ch.BtnPad*2
+	nextX := p.X + p.W - ch.Pad - nextW
+	in.nextRect = rectXYWH(nextX, rowY, nextW, ch.BtnH)
+	in.prevRect = rendering.Rect{}
+	if in.current > 0 {
+		prevW := in.measure(prevText, ch.BtnFont, 400) + ch.BtnPad*2
+		in.prevRect = rectXYWH(nextX-ch.BtnGap-prevW, rowY, prevW, ch.BtnH)
 	}
-	// footer buttons (bottom-right).
-	prevText, nextLabel := ResolveTourMaskStepButtons(step.PrevButtonProps.Children, step.NextButtonProps.Children, in.current >= len(in.steps)-1, in.props.Locale)
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	by := p.Y + p.H - TourPanelPad - TourBtnH
-	nextW := probe.MeasureWidth(nextLabel) + 24
-	nextX := p.X + p.W - TourPanelPad - nextW
-	in.nextRect = rendering.Rect{Min: rendering.Point{X: nextX, Y: by}, Max: rendering.Point{X: nextX + nextW, Y: by + TourBtnH}}
-	prevW := probe.MeasureWidth(prevText) + 24
-	prevX := nextX - TourPanelPadXS - prevW
-	in.prevRect = rendering.Rect{Min: rendering.Point{X: prevX, Y: by}, Max: rendering.Point{X: prevX + prevW, Y: by + TourBtnH}}
-	// indicators (bottom-left).
 	in.indicators = in.indicators[:0]
-	ix := p.X + TourPanelPad
-	iy := by + (TourBtnH-TourIndicatorSize)/2
+	ix := p.X + ch.Pad
+	iy := rowY + (in.rowH-ch.Indicator)/2
 	for i := 0; i < len(in.steps); i++ {
-		in.indicators = append(in.indicators, rendering.Rect{
-			Min: rendering.Point{X: ix, Y: iy},
-			Max: rendering.Point{X: ix + TourIndicatorSize, Y: iy + TourIndicatorSize},
-		})
-		ix += TourIndicatorSize + TourIndicatorSize
+		in.indicators = append(in.indicators, rectXYWH(ix, iy, ch.Indicator, ch.Indicator))
+		ix += ch.Indicator + ch.IndicatorGap
 	}
 }
 
@@ -252,7 +306,7 @@ func (in *TourInstance) onTapAt(x, y float64) {
 				s.NextButtonProps.OnClick()
 			}
 			in.open = false
-			in.host.Next() // last step → finish
+			in.host.Next()
 		} else {
 			if s, ok := in.effectiveStep(); ok && s.NextButtonProps.OnClick != nil {
 				s.NextButtonProps.OnClick()
@@ -287,10 +341,7 @@ func (in *TourInstance) onTapAt(x, y float64) {
 	if in.host.ClickHole(x, y) {
 		return
 	}
-	panel := rendering.Rect{
-		Min: rendering.Point{X: in.panel.X, Y: in.panel.Y},
-		Max: rendering.Point{X: in.panel.X + in.panel.W, Y: in.panel.Y + in.panel.H},
-	}
+	panel := rectXYWH(in.panel.X, in.panel.Y, in.panel.W, in.panel.H)
 	if !rectContains(panel, x, y) {
 		if in.host.ClickMask() {
 			in.open = false
@@ -299,16 +350,19 @@ func (in *TourInstance) onTapAt(x, y float64) {
 	}
 }
 
+func (in *TourInstance) holeEmpty() bool {
+	return in.hole.W <= 0 || in.hole.H <= 0
+}
+
 // paint draws mask-with-hole + panel + chrome.
 func (in *TourInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil || !in.open {
 		return
 	}
-	t := in.ctx.Theme
-	res := ResolveTourMask(t)
-	// mask with hole punched out (even-odd).
+	ch := in.chrome
+	res := ResolveTourMask(in.ctx.Theme)
 	if in.effectiveMask() {
-		m := TourMaskMaskColor(t, TourToMaskProps(in.props))
+		m := TourMaskMaskColor(in.ctx.Theme, TourToMaskProps(in.props))
 		if !in.holeEmpty() {
 			rendering.FillDRRect(pc, 0, 0, size.Width, size.Height, 0,
 				in.hole.X, in.hole.Y, in.hole.W, in.hole.H, in.hole.Radius, m.R, m.G, m.B, m.A)
@@ -316,102 +370,91 @@ func (in *TourInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 			rendering.FillRect(pc, 0, 0, size.Width, size.Height, m.R, m.G, m.B, m.A)
 		}
 	}
-	// panel section.
 	p := in.panel
 	step, _ := in.effectiveStep()
-	panelBg := TourMaskPanelBg(t, in.host)
-	textCol := TourMaskPanelText(t, in.host)
 	typ := in.effectiveType()
-	rendering.FillRoundRect(pc, p.X, p.Y, p.W, p.H, t.RadiusLG, panelBg.R, panelBg.G, panelBg.B, panelBg.A)
-	// arrow (small triangle toward the hole).
-	if in.effectiveArrow() && !in.holeEmpty() {
-		in.paintArrow(pc, panelBg)
-	}
-	// close icon.
-	if in.effectiveCloseIcon() {
-		iconCol := res.IndicatorOff
-		if typ == TourMaskTypePrimary {
-			iconCol = res.PrimaryText
-		}
-		rendering.StrokeLine(pc, in.closeRect.Min.X+4, in.closeRect.Min.Y+4, in.closeRect.Max.X-4, in.closeRect.Max.Y-4, 1.5, iconCol.R, iconCol.G, iconCol.B, iconCol.A)
-		rendering.StrokeLine(pc, in.closeRect.Max.X-4, in.closeRect.Min.Y+4, in.closeRect.Min.X+4, in.closeRect.Max.Y-4, 1.5, iconCol.R, iconCol.G, iconCol.B, iconCol.A)
-	}
-	// content: title (header) + description.
-	y := p.Y + TourPanelPad
-	if step.CoverSet && step.Cover {
-		coverH := 96.0
-		rendering.FillRoundRect(pc, p.X+TourPanelPad, y, p.W-2*TourPanelPad, coverH, t.Radius, t.ColorFillSecondary.R, t.ColorFillSecondary.G, t.ColorFillSecondary.B, t.ColorFillSecondary.A)
-		y += coverH + TourPanelPadXS
-	}
-	if step.Title != "" {
-		in.paintText(pc, step.Title, p.X+TourPanelPad, y+10, t.FontSizeLG, textCol, 600)
-		y += 24 + TourPanelPadXS
-	}
-	if step.Description != "" {
-		in.paintText(pc, step.Description, p.X+TourPanelPad, y+8, t.FontSize, textCol, 400)
-	}
-	// indicators (dots).
-	indOn, indOff := res.IndicatorOn, res.IndicatorOff
+	sectionBg := ch.Bg
+	textCol := ch.Text
+	indOn, indOff := ch.IndicatorOn, ch.IndicatorOff
 	if typ == TourMaskTypePrimary {
-		indOn = res.PrimaryText
+		sectionBg = ch.Primary
+		textCol = ch.OnPrimary
+		indOn = ch.OnPrimary
 		indOff = theme.RGBA(255, 255, 255, 0.15*255)
 	}
+	rendering.FillRoundRect(pc, p.X, p.Y, p.W, p.H, ch.Radius, sectionBg.R, sectionBg.G, sectionBg.B, sectionBg.A)
+	if in.effectiveArrow() && !in.holeEmpty() {
+		in.paintArrow(pc, sectionBg, ch)
+	}
+	if in.effectiveCloseIcon() {
+		iconCol := ch.IndicatorOff
+		if typ == TourMaskTypePrimary {
+			iconCol = ch.OnPrimary
+		} else {
+			iconCol = res.IndicatorOff
+		}
+		cx := (in.closeRect.Min.X + in.closeRect.Max.X) / 2
+		cy := (in.closeRect.Min.Y + in.closeRect.Max.Y) / 2
+		half := ch.CloseSize * 0.3
+		rendering.StrokeLine(pc, cx-half, cy-half, cx+half, cy+half, 1, iconCol.R, iconCol.G, iconCol.B, iconCol.A)
+		rendering.StrokeLine(pc, cx+half, cy-half, cx-half, cy+half, 1, iconCol.R, iconCol.G, iconCol.B, iconCol.A)
+	}
+	// cover placeholder band (official cover is a custom node; DIFF).
+	y := p.Y
+	if step.CoverSet && step.Cover {
+		coverPadTop := ch.Pad + ch.CloseSize + ch.PadXS
+		rendering.FillRoundRect(pc, p.X+ch.Pad, y+coverPadTop, p.W-2*ch.Pad, 96, ch.Radius, in.ctx.Theme.ColorFillSecondary.R, in.ctx.Theme.ColorFillSecondary.G, in.ctx.Theme.ColorFillSecondary.B, in.ctx.Theme.ColorFillSecondary.A)
+		y += 96
+	}
+	// header (title).
+	in.paintText(pc, step.Title, p.X+ch.Pad, y+ch.Pad+(ch.DescLine-ch.TitleFont*in.ctx.Theme.LineHeight)/2, ch.TitleFont, ch.DescLine, textCol, 600)
+	y += in.headerH
+	// description.
+	for i, line := range in.descLines {
+		in.paintText(pc, line, p.X+ch.Pad, y+float64(i)*ch.DescLine+(ch.DescLine-ch.DescFont*in.ctx.Theme.LineHeight)/2, ch.DescFont, ch.DescLine, textCol, 400)
+	}
+	// indicators.
 	for i, rc := range in.indicators {
 		c := indOff
 		if i == in.current {
 			c = indOn
 		}
-		cx := (rc.Min.X + rc.Max.X) / 2
-		cy := (rc.Min.Y + rc.Max.Y) / 2
-		rendering.FillCircle(pc, cx, cy, TourIndicatorSize/2, c.R, c.G, c.B, c.A)
+		rendering.FillCircle(pc, (rc.Min.X+rc.Max.X)/2, (rc.Min.Y+rc.Max.Y)/2, ch.Indicator/2, c.R, c.G, c.B, c.A)
 	}
-	// custom indicatorsRender replaces dots with a text chip.
 	if in.props.IndicatorsRender != nil {
-		txt := in.props.IndicatorsRender(in.current, len(in.steps))
-		if txt != "" {
-			in.paintText(pc, txt, p.X+TourPanelPad, in.nextRect.Min.Y+10, t.FontSize, textCol, 400)
+		if txt := in.props.IndicatorsRender(in.current, len(in.steps)); txt != "" {
+			in.paintText(pc, txt, p.X+ch.Pad, in.nextRect.Min.Y+(in.rowH-ch.BtnFont*in.ctx.Theme.LineHeight)/2, ch.BtnFont, ch.BtnFont*in.ctx.Theme.LineHeight, textCol, 400)
 		}
 	}
 	// actions: prev (when past first) + next/finish.
 	prevText, nextLabel := ResolveTourMaskStepButtons(step.PrevButtonProps.Children, step.NextButtonProps.Children, in.current >= len(in.steps)-1, in.props.Locale)
 	if in.current > 0 {
-		if typ == TourMaskTypePrimary {
-			rendering.FillRoundRect(pc, in.prevRect.Min.X, in.prevRect.Min.Y, in.prevRect.Max.X-in.prevRect.Min.X, in.prevRect.Max.Y-in.prevRect.Min.Y, t.Radius, 0, 0, 0, 0)
-			in.paintButtonText(pc, in.prevRect, prevText, res.PrimaryText)
-			rendering.StrokeRoundRect(pc, in.prevRect.Min.X, in.prevRect.Min.Y, in.prevRect.Max.X-in.prevRect.Min.X, in.prevRect.Max.Y-in.prevRect.Min.Y, t.Radius, 1, res.PrimaryText.R, res.PrimaryText.G, res.PrimaryText.B, res.PrimaryText.A*0.4)
-		} else {
-			in.paintOutlineButton(pc, in.prevRect, prevText, textCol, t.ColorBorder)
-		}
+		in.paintButton(pc, in.prevRect, prevText, textCol, theme.RGBA(0, 0, 0, 0), in.ctx.Theme.ColorBorder, ch)
 	}
 	if in.props.ActionsRender != nil {
 		if txt := in.props.ActionsRender(in.current, len(in.steps)); txt != "" {
-			in.paintButtonText(pc, in.nextRect, txt, res.PrimaryText)
+			in.paintButton(pc, in.nextRect, txt, ch.OnPrimary, ch.Primary, ch.Primary, ch)
+			return
 		}
 	}
-	if typ == TourMaskTypePrimary {
-		rendering.FillRoundRect(pc, in.nextRect.Min.X, in.nextRect.Min.Y, in.nextRect.Max.X-in.nextRect.Min.X, in.nextRect.Max.Y-in.nextRect.Min.Y, t.Radius, res.PrimaryText.R, res.PrimaryText.G, res.PrimaryText.B, res.PrimaryText.A)
-		in.paintButtonText(pc, in.nextRect, nextLabel, res.PrimaryBg)
-	} else {
-		rendering.FillRoundRect(pc, in.nextRect.Min.X, in.nextRect.Min.Y, in.nextRect.Max.X-in.nextRect.Min.X, in.nextRect.Max.Y-in.nextRect.Min.Y, t.Radius, t.ColorPrimary.R, t.ColorPrimary.G, t.ColorPrimary.B, t.ColorPrimary.A)
-		in.paintButtonText(pc, in.nextRect, nextLabel, theme.Hex("#ffffff"))
-	}
+	in.paintButton(pc, in.nextRect, nextLabel, ch.OnPrimary, ch.Primary, ch.Primary, ch)
 }
 
-// paintArrow draws a triangle from the panel edge toward the hole.
-func (in *TourInstance) paintArrow(pc *rendering.PaintContext, bg theme.Color) {
+// paintArrow draws the official 16×16 diamond half-overlapping the panel edge.
+func (in *TourInstance) paintArrow(pc *rendering.PaintContext, bg theme.Color, ch TourChrome) {
 	p := in.panel
+	half := ch.ArrowSize / 2
 	cx := in.hole.X + in.hole.W/2
 	var ax, ay, bx, by, tx, ty float64
-	const s = 8.0
 	switch p.Placement {
 	case TourMaskPlacementTop, TourMaskPlacementTopLeft, TourMaskPlacementTopRight:
-		ax, ay, bx, by, tx, ty = cx-s, p.Y+p.H, cx+s, p.Y+p.H, cx, p.Y+p.H+s
+		ax, ay, bx, by, tx, ty = cx, p.Y+p.H-half, cx-half, p.Y+p.H, cx+half, p.Y+p.H
 	case TourMaskPlacementLeft, TourMaskPlacementLeftTop, TourMaskPlacementLeftBottom:
-		ax, ay, bx, by, tx, ty = p.X+p.W, p.Y+p.H/2-s, p.X+p.W, p.Y+p.H/2+s, p.X+p.W+s, p.Y+p.H/2
+		ax, ay, bx, by, tx, ty = p.X+p.W-half, p.Y+p.H/2, p.X+p.W, p.Y+p.H/2-half, p.X+p.W, p.Y+p.H/2+half
 	case TourMaskPlacementRight, TourMaskPlacementRightTop, TourMaskPlacementRightBottom:
-		ax, ay, bx, by, tx, ty = p.X, p.Y+p.H/2-s, p.X, p.Y+p.H/2+s, p.X-s, p.Y+p.H/2
+		ax, ay, bx, by, tx, ty = p.X+half, p.Y+p.H/2, p.X, p.Y+p.H/2-half, p.X, p.Y+p.H/2+half
 	default:
-		ax, ay, bx, by, tx, ty = cx-s, p.Y, cx+s, p.Y, cx, p.Y-s
+		ax, ay, bx, by, tx, ty = cx, p.Y+half, cx-half, p.Y, cx+half, p.Y
 	}
 	path := rendering.NewPath()
 	path.MoveTo(ax, ay)
@@ -421,40 +464,29 @@ func (in *TourInstance) paintArrow(pc *rendering.PaintContext, bg theme.Color) {
 	rendering.FillPath(pc, path, bg.R, bg.G, bg.B, bg.A)
 }
 
-func (in *TourInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color, weight int) {
+func (in *TourInstance) paintText(pc *rendering.PaintContext, text string, x, y, fontSize, lineHeight float64, col theme.Color, weight int) {
 	if text == "" {
 		return
 	}
-	w := 400
-	if weight > 400 {
-		w = 600
-	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: prim.FontWeight(w)}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, x, cy - th/2)
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: prim.FontWeight(weight)}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	pc.PaintChildAt(lbl, x, y)
 }
 
-func (in *TourInstance) paintButtonText(pc *rendering.PaintContext, rc rendering.Rect, text string, fg theme.Color) {
-	if text == "" {
+func (in *TourInstance) paintButton(pc *rendering.PaintContext, rc rendering.Rect, text string, fg, bg, border theme.Color, ch TourChrome) {
+	w := rc.Max.X - rc.Min.X
+	h := rc.Max.Y - rc.Min.Y
+	if w <= 0 || h <= 0 {
 		return
 	}
-	w := rc.Max.X - rc.Min.X
-	h := rc.Max.Y - rc.Min.Y
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	tw := probe.MeasureWidth(text)
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Color: fg, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	pc.PaintChildAt(lbl, rc.Min.X + (w-tw)/2, rc.Min.Y + (h-in.ctx.Theme.FontSize*in.ctx.Theme.LineHeight)/2)
-}
-
-func (in *TourInstance) paintOutlineButton(pc *rendering.PaintContext, rc rendering.Rect, text string, fg, border theme.Color) {
-	w := rc.Max.X - rc.Min.X
-	h := rc.Max.Y - rc.Min.Y
-	rendering.StrokeRoundRect(pc, rc.Min.X, rc.Min.Y, w, h, in.ctx.Theme.Radius, 1, border.R, border.G, border.B, border.A)
-	in.paintButtonText(pc, rc, text, fg)
-}
-
-func (in *TourInstance) holeEmpty() bool {
-	return in.hole.W <= 0 || in.hole.H <= 0
+	if bg.A > 0 {
+		rendering.FillRoundRect(pc, rc.Min.X, rc.Min.Y, w, h, ch.BtnRadius, bg.R, bg.G, bg.B, bg.A)
+	}
+	if border.A > 0 && border != bg {
+		rendering.StrokeRectBorder(pc, rc.Min.X, rc.Min.Y, w, h, ch.BtnRadius, 1, border.R, border.G, border.B, border.A)
+	}
+	tw := in.measure(text, ch.BtnFont, 400)
+	lineH := ch.BtnFont * in.ctx.Theme.LineHeight
+	in.paintText(pc, text, rc.Min.X+(w-tw)/2, rc.Min.Y+(h-lineH)/2, ch.BtnFont, lineH, fg, 400)
 }
 
 // Outer returns the overlay render root.
@@ -468,14 +500,20 @@ func (in *TourInstance) Outer() rendering.RenderObject {
 // updateProps swaps props and refreshes.
 func (in *TourInstance) updateProps(p TourProps) {
 	in.props = p
-	in.steps = append([]TourStepProps(nil), p.Steps...)
+	in.steps = append(in.steps[:0], p.Steps...)
 	if p.OpenSet {
 		in.open = p.Open
 	}
 	if p.CurrentSet {
 		in.current = p.Current
 	}
-	in.host.Update(in.ctx, TourToMaskProps(p))
-	in.host.SetSteps(TourStepsToMask(p.Steps))
 	in.refresh()
 }
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+
