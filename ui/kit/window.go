@@ -615,11 +615,34 @@ func (w *Window) dispatchPointer(ev input.PointerEvent) {
 	}
 	// F4 出流弹层外点关闭：按下时若落在弹层与触发锚点之外，关掉该弹层（antd 语义；
 	// 同时避免上一用例/上次点击留下的弹层拦截后续点击）。
+	if ev.Kind == input.PointerMove {
+		w.hoverInsidePopups(ev.X, ev.Y)
+	}
 	if ev.Kind == input.PointerDown {
 		w.dismissOutsidePopups(ev.X, ev.Y)
 	}
 	if fn != nil {
 		fn(ev)
+	}
+}
+
+// hoverInsidePopups notifies popups whose bounds contain the moving pointer
+// (hover 型弹层取消待定关闭，允许指针移入菜单).
+func (w *Window) hoverInsidePopups(px, py float64) {
+	reg := w.Popups()
+	if reg == nil || reg.Len() == 0 {
+		return
+	}
+	entries := reg.Entries()
+	vw, vh := w.Size()
+	sy := w.PageScrollY()
+	for _, e := range entries {
+		if e.OnHoverInside == nil {
+			continue
+		}
+		if inPopup, _ := popupHitInEntry(e, px, py, sy, float64(vw), float64(vh)); inPopup {
+			e.OnHoverInside()
+		}
 	}
 }
 

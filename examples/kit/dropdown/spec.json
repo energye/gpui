@@ -335,22 +335,22 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "子菜单/嵌套",
-      "official": "SubMenu 多级嵌套",
-      "kit": "单层菜单；子菜单挂账",
-      "why": "子菜单 P1"
+      "item": "子菜单/嵌套与额外节点",
+      "official": "Menu SubMenu 多级嵌套 + item extra 右侧节点",
+      "kit": "单层菜单；子菜单/extra 挂账",
+      "why": "依赖 Menu 子菜单能力（P1）"
     },
     {
       "id": "DIFF-002",
       "item": "web 专属/contextMenu",
-      "official": "popupRender/getPopupContainer/contextMenu",
-      "kit": "无 DOM/右键",
+      "official": "popupRender/getPopupContainer/destroyOnHidden/contextMenu 右键",
+      "kit": "无 DOM/右键；contextMenu 触发不响应",
       "why": "桌面无 DOM"
     },
     {
       "id": "DIFF-003",
       "item": "classNames/styles",
-      "official": "语义 class",
+      "official": "语义 class/style",
       "kit": "无 CSS class（C11）",
       "why": "桌面无 CSS class"
     },
@@ -358,29 +358,33 @@
       "id": "DIFF-004",
       "item": "动效/locale",
       "official": "淡入淡出",
-      "kit": "瞬现",
+      "kit": "瞬现；enter/leave delay 已托管",
       "why": "动效 P1"
     }
   ],
   "benchmark": {
-    "stateMatrix": "placement(bottomLeft/bottom/...)×trigger(hover/click)×arrow×disabled×open×theme(4)",
+    "stateMatrix": "placement(12向)×arrow×trigger(hover/click)×item(icon/disabled/danger/divider)×open×theme(4)",
     "geometry": {
-      "rowH": "32",
-      "menuRadius": "borderRadius=6",
-      "menuBg": "colorBgElevated"
+      "menu": "padding=paddingXXS=4、radius=borderRadiusLG=8、bg=colorBgElevated",
+      "item": "高 controlHeight（32/28）、纵向内距 5/4、横向 controlPaddingHorizontal=12、圆角 borderRadiusSM=4",
+      "icon": "fontSizeSM（12/10）+盒宽 2（14/12）、图标间距 marginXS（8/4）",
+      "offset": "菜单与触发区 4；箭头盒 16×16；菜单 min-width=触发区宽"
     },
-    "interactionRules": "hover/click 触发 open；菜单项点击选（disabled/divider 忽略）；SetOverlayCount popup",
-    "demoCoverage": "basic/placement/arrow/event/loading/selectable 全实现",
-    "fixtures": "dd#0 基本 / dd#1 位置 / dd#2 无箭头 / dd#3 禁用项 / dd#4 分隔线",
+    "interactionRules": "hover（默认，enter 0.15s/leave 0.1s 走窗口 ticker）/click 触发 open；菜单登记 Window.Popups() 由 PopupHost 出流；菜单项命中 → OnClick + 关闭；外点关闭；disabled/divider 不响应",
+    "demoCoverage": "basic/placement/arrow 列窗；sub-menu/extra/contextMenu/dropdown-button/custom 依赖 Menu/Button 或 web 机制",
+    "fixtures": "dd#0 基本 / dd#1..12 十二向 / dd#13 箭头 / dd#14 无箭头 / dd#15 右缘翻转 / dd#16 贴底翻转",
     "gaps": [
-      "子菜单(DIFF-001)",
-      "web 专属(DIFF-002)",
+      "子菜单/extra(DIFF-001)",
+      "web 专属/contextMenu(DIFF-002)",
       "classNames(DIFF-003)",
-      "动效(DIFF-004)"
+      "动效/locale(DIFF-004)"
     ],
     "perf": {
-      "mount_ms": 3.35,
-      "note": "headless 实测 2026-11-24"
+      "mount_ms": 0.14,
+      "batch_100_ms": 1.9,
+      "invalidation_ms": 0.003,
+      "steady_frame_ms": 0,
+      "note": "headless 实测 2026-11-28（warm mount 0.09–0.14ms；静态保留稳态 0 帧）"
     }
   },
   "implementation": {
@@ -398,10 +402,10 @@
   "notes": {
     "p1": [],
     "skip": [
-      "子菜单 DIFF-001",
-      "web 专属 DIFF-002",
+      "子菜单/extra DIFF-001",
+      "web 专属/contextMenu DIFF-002",
       "classNames DIFF-003",
-      "动效 DIFF-004"
+      "动效/locale DIFF-004"
     ]
   },
   "performance": [
@@ -431,13 +435,12 @@
       "sections": [
         "说明",
         "基本",
-        "位置",
-        "无箭头",
-        "禁用项",
+        "弹出位置",
+        "箭头",
         "功能 API 表"
       ],
       "apiRows": 17,
-      "minElements": 5
+      "minElements": 17
     },
     "sections": [
       {
@@ -449,7 +452,8 @@
               {
                 "kind": "exists",
                 "anchor": "dd",
-                "min": 5
+                "min": 17,
+                "note": "17 个 TrackedRect（dd#0..#16）"
               }
             ]
           },
@@ -458,8 +462,8 @@
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:dd#0.row_h",
-                "expect": 32
+                "expr": "fact:dd#0.pad",
+                "expect": 4
               }
             ]
           }
@@ -469,160 +473,631 @@
         "name": "基本",
         "cases": [
           {
-            "name": "P-INK 墨迹显形（default）",
+            "name": "P-INK 菜单底色（default）",
             "theme": "default",
             "mode": "real-window",
-            "given": {
-              "scrollTo": "dd#0"
-            },
             "when": [
               {
-                "waitFor": "frames:10"
+                "hover": {
+                  "anchor": "dd#0"
+                }
+              },
+              {
+                "waitFor": "ms:300"
               }
             ],
             "then": [
               {
                 "kind": "colorRatio",
-                "anchor": "dd#0",
-                "color": "#1f1f1f",
+                "anchor": "dd#0.popup",
+                "color": "#ffffff",
                 "tolerance": 2,
-                "min_ratio": 0.0036,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0036（实测 0.0072）"
+                "min_ratio": 0.5,
+                "note": "悬停后菜单实心底色 colorBgElevated"
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark）",
+            "name": "P-INK 菜单底色（dark）",
             "theme": "dark",
             "mode": "real-window",
-            "given": {
-              "scrollTo": "dd#0"
-            },
             "when": [
               {
-                "waitFor": "frames:10"
+                "hover": {
+                  "anchor": "dd#0"
+                }
+              },
+              {
+                "waitFor": "ms:300"
               }
             ],
             "then": [
               {
                 "kind": "colorRatio",
-                "anchor": "dd#0",
-                "color": "#7e7e7e",
-                "tolerance": 2,
-                "min_ratio": 0.0014,
-                "note": "绝对像素守卫：colorTextDescription 墨迹占比≥0.0014（实测 0.0028）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（compact）",
-            "theme": "compact",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "dd#0"
-            },
-            "when": [
-              {
-                "waitFor": "frames:10"
-              }
-            ],
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "dd#0",
+                "anchor": "dd#0.popup",
                 "color": "#1f1f1f",
                 "tolerance": 2,
-                "min_ratio": 0.002,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.002（实测 0.0040）"
+                "min_ratio": 0.5
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark-compact）",
-            "theme": "dark-compact",
+            "name": "P-INK 菜单底色（compact）",
+            "theme": "compact",
             "mode": "real-window",
-            "given": {
-              "scrollTo": "dd#0"
-            },
             "when": [
               {
-                "waitFor": "frames:10"
+                "hover": {
+                  "anchor": "dd#0"
+                }
+              },
+              {
+                "waitFor": "ms:300"
               }
             ],
             "then": [
               {
                 "kind": "colorRatio",
-                "anchor": "dd#0",
-                "color": "#adadad",
+                "anchor": "dd#0.popup",
+                "color": "#ffffff",
                 "tolerance": 2,
-                "min_ratio": 0.0027,
-                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.0027（实测 0.0055）"
+                "min_ratio": 0.5
               }
             ]
           },
           {
-            "name": "DD-b1 几何",
+            "name": "P-INK 菜单底色（dark-compact）",
+            "theme": "dark-compact",
+            "mode": "real-window",
+            "when": [
+              {
+                "hover": {
+                  "anchor": "dd#0"
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "dd#0.popup",
+                "color": "#1f1f1f",
+                "tolerance": 2,
+                "min_ratio": 0.5
+              }
+            ]
+          },
+          {
+            "name": "DD-b1 几何（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:dd#0.row_h",
+                "expr": "fact:dd#0.pad",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.radius",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.item_h",
                 "expect": 32
               },
               {
                 "kind": "fact",
+                "expr": "fact:dd#0.item_pad_v",
+                "expect": 5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.item_pad_h",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.item_radius",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.icon_size",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.icon_w",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.icon_gap",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.arrow_size",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.gap",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.menu_h",
+                "expect": 136,
+                "note": "8 + 4×32"
+              },
+              {
+                "kind": "fact",
                 "expr": "fact:dd#0.item_count",
-                "expect": 3
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.arrow",
+                "expect": false,
+                "note": "官方 dropdown 默认无箭头"
               }
             ]
-          }
-        ]
-      },
-      {
-        "name": "位置",
-        "cases": [
+          },
           {
-            "name": "DD-p1 placement",
-            "theme": "default",
+            "name": "DD-b1c 几何（compact）",
+            "theme": "compact",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:dd#1.placement",
-                "expect": "bottom"
+                "expr": "fact:dd#0.item_h",
+                "expect": 28
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.item_pad_v",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.icon_size",
+                "expect": 10
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.icon_w",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.icon_gap",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.menu_h",
+                "expect": 120,
+                "note": "8 + 4×28"
               }
             ]
-          }
-        ]
-      },
-      {
-        "name": "无箭头",
-        "cases": [
+          },
           {
-            "name": "DD-a1 arrow",
+            "name": "B-dd1 悬停展开",
             "theme": "default",
+            "when": [
+              {
+                "hover": {
+                  "anchor": "dd#0"
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:dd#2.arrow",
+                "expr": "fact:dd#0.is_open",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd.open0",
+                "expect": true,
+                "note": "PopupHost 已登记 dd#0 菜单"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "dd#0.popup",
+                "ref": "dd#0",
+                "relation": "below",
+                "gap": 4,
+                "h_min": 135.5,
+                "h_max": 136.5,
+                "in_view": true
+              }
+            ],
+            "mode": "real-window"
+          },
+          {
+            "name": "DD-i1 点击首项",
+            "theme": "default",
+            "when": [
+              {
+                "hover": {
+                  "anchor": "dd#0"
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              },
+              {
+                "click": {
+                  "anchor": "dd#0.popup",
+                  "frac": [
+                    0.5,
+                    0.147
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dd.clicked",
+                "expect": "1"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd.clicks",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#0.is_open",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd.open0",
                 "expect": false
               }
-            ]
+            ],
+            "mode": "real-window"
+          },
+          {
+            "name": "DD-i2 禁用项不响应",
+            "theme": "default",
+            "when": [
+              {
+                "hover": {
+                  "anchor": "dd#0"
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              },
+              {
+                "click": {
+                  "anchor": "dd#0.popup",
+                  "frac": [
+                    0.5,
+                    0.382
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dd.clicks",
+                "expect": 1,
+                "note": "禁用项点击不触发 OnClick"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd.open0",
+                "expect": true,
+                "note": "菜单保持打开"
+              }
+            ],
+            "mode": "real-window"
+          },
+          {
+            "name": "DD-i3 危险项",
+            "theme": "default",
+            "when": [
+              {
+                "hover": {
+                  "anchor": "dd#0"
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              },
+              {
+                "click": {
+                  "anchor": "dd#0.popup",
+                  "frac": [
+                    0.5,
+                    0.853
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dd.clicked",
+                "expect": "4"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd.clicks",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd.open0",
+                "expect": false
+              }
+            ],
+            "mode": "real-window"
           }
         ]
       },
       {
-        "name": "禁用项",
+        "name": "弹出位置",
         "cases": [
           {
-            "name": "DD-d1 disabled item",
+            "name": "DD-p1 bottomLeft",
+            "theme": "default",
+            "when": [
+              {
+                "scrollTo": "dd#10"
+              },
+              {
+                "hover": {
+                  "anchor": "dd#10"
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "dd#10.popup",
+                "ref": "dd#10",
+                "relation": "below",
+                "gap": 4,
+                "in_view": true
+              }
+            ],
+            "mode": "real-window"
+          },
+          {
+            "name": "DD-p2 right",
+            "theme": "default",
+            "when": [
+              {
+                "hover": {
+                  "anchor": "dd#8"
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "dd#8.popup",
+                "ref": "dd#8",
+                "relation": "rightOf",
+                "in_view": true
+              }
+            ],
+            "mode": "real-window"
+          },
+          {
+            "name": "DD-p3 left",
+            "theme": "default",
+            "when": [
+              {
+                "hover": {
+                  "anchor": "dd#5"
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "dd#5.popup",
+                "ref": "dd#5",
+                "relation": "leftOf",
+                "in_view": true
+              }
+            ],
+            "mode": "real-window"
+          },
+          {
+            "name": "DD-p4 top",
+            "theme": "default",
+            "when": [
+              {
+                "scrollTo": "dd#2"
+              },
+              {
+                "hover": {
+                  "anchor": "dd#2"
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "dd#2.popup",
+                "ref": "dd#2",
+                "relation": "above",
+                "in_view": true
+              }
+            ],
+            "mode": "real-window"
+          },
+          {
+            "name": "DD-p5 右缘水平翻转",
+            "theme": "default",
+            "when": [
+              {
+                "hover": {
+                  "anchor": "dd#15"
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "dd#15.popup",
+                "ref": "dd#15",
+                "relation": "leftOf",
+                "in_view": true,
+                "note": "右缘空间不足：Right 翻到左侧"
+              }
+            ],
+            "mode": "real-window"
+          },
+          {
+            "name": "DD-p6 贴底竖直翻转",
+            "theme": "default",
+            "when": [
+              {
+                "scrollTo": "dd#16"
+              },
+              {
+                "hover": {
+                  "anchor": "dd#16"
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "dd#16.popup",
+                "ref": "dd#16",
+                "relation": "above",
+                "in_view": true,
+                "note": "贴视口底：Bottom 翻到上方"
+              }
+            ],
+            "mode": "real-window"
+          }
+        ]
+      },
+      {
+        "name": "箭头",
+        "cases": [
+          {
+            "name": "DD-a1 箭头尺寸",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:dd#3.disabled_items",
-                "expect": 1
+                "expr": "fact:dd#13.arrow_size",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#13.arrow",
+                "expect": true
               }
             ]
+          },
+          {
+            "name": "DD-a2 箭头菜单出流",
+            "theme": "default",
+            "when": [
+              {
+                "scrollTo": "dd#13"
+              },
+              {
+                "hover": {
+                  "anchor": "dd#13"
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "dd#13.popup",
+                "ref": "dd#13",
+                "relation": "above",
+                "in_view": true,
+                "note": "贴视口底自动翻转到上方"
+              }
+            ],
+            "mode": "real-window"
+          },
+          {
+            "name": "DD-a3 无箭头仍出菜单",
+            "theme": "default",
+            "when": [
+              {
+                "scrollTo": "dd#14"
+              },
+              {
+                "hover": {
+                  "anchor": "dd#14"
+                }
+              },
+              {
+                "waitFor": "ms:300"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dd#14.arrow",
+                "expect": false
+              },
+              {
+                "kind": "geometry",
+                "anchor": "dd#14.popup",
+                "ref": "dd#14",
+                "relation": "above",
+                "in_view": true,
+                "note": "贴视口底自动翻转到上方"
+              }
+            ],
+            "mode": "real-window"
           }
         ]
       },
@@ -631,7 +1106,6 @@
         "cases": [
           {
             "name": "API 表滚动可达（真窗）",
-            "mode": "real-window",
             "given": {
               "scrollTo": "api-table"
             },
@@ -639,9 +1113,11 @@
               {
                 "kind": "geometry",
                 "anchor": "api-table",
-                "in_view": true
+                "in_view": true,
+                "note": "API 表可达"
               }
-            ]
+            ],
+            "mode": "real-window"
           }
         ]
       }

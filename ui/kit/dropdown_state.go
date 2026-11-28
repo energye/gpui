@@ -10,9 +10,11 @@
 
 package kit
 
-// dropdown_state.go — Dropdown 声明式 Widget（Flutter W1-W7）。
+// dropdown_state.go — Dropdown 声明式 Widget。触发内容包一层交互区（hover 默认 /
+// click），菜单由窗口 PopupHost 出流渲染。
 
 import (
+	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/rendering"
 )
 
@@ -25,8 +27,9 @@ func (w dropdownWidget) CreateState() State { return &dropdownState{props: w.pro
 
 type dropdownState struct {
 	StateBase
-	props DropdownProps
-	inst  *DropdownInstance
+	props        DropdownProps
+	inst         *DropdownInstance
+	retryPending bool
 }
 
 func (s *dropdownState) DidUpdateWidget(old, next Widget) {
@@ -41,54 +44,75 @@ func (s *dropdownState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.inst.onChanged = func() { s.SetState(func() {}) }
+
+	child := s.props.Child
+	if child == nil {
+		child = SizedBox(0, 0, nil)
+	}
+
 	if w := ctx.Window(); w != nil {
+		s.inst.SetWindow(w)
+		s.inst.popups = w.Popups()
+		if a, b := w.Size(); a > 0 && b > 0 {
+			s.inst.viewportW, s.inst.viewportH = float64(a), float64(b)
+		}
+		s.inst.scroll = w.PageScrollY()
 		n := 0
 		if s.inst.IsOpen() {
 			n = 1
 		}
 		w.SetOverlayCount("popup", n)
-	}
-	child := s.props.Child
-	if child == nil {
-		child = SizedBox(0, 0, nil)
-	}
-	if !s.inst.IsOpen() {
-		if !s.props.OpenSet && !s.props.Disabled && s.props.Trigger != "manual" {
-			return Interactive(child, s.toggle, false, s.props.TrackID)
+		s.inst.syncPopup()
+		// 首帧 layout 前 triggerRO 未捕获：提交一次重建，在已布局树上登记菜单。
+		if s.inst.IsOpen() && s.inst.triggerRO == nil && !s.retryPending {
+			s.retryPending = true
+			w.Post(func() {
+				s.retryPending = false
+				s.SetState(func() {})
+			})
 		}
-		return child
 	}
-	return dropdownOverlayWidget{child: child, menu: renderObjectWidget{ro: s.inst.Outer()}, inst: s.inst}
+
+	return dropdownTriggerWidget{child: child, inst: s.inst}
 }
 
-func (s *dropdownState) toggle() {
-	if s.inst == nil {
-		return
+func (s *dropdownState) Dispose() {
+	if s.inst != nil {
+		s.inst.cancelDelay()
+		if s.inst.popups != nil {
+			s.inst.popups.Clear(s.inst.popupID)
+		}
 	}
-	s.inst.SetOpen(!s.inst.IsOpen())
-	s.SetState(func() {})
+	s.inst = nil
 }
 
-func (s *dropdownState) Dispose() { s.inst = nil }
-
-// dropdownOverlayWidget stacks the trigger + menu.
-type dropdownOverlayWidget struct {
+// dropdownTriggerWidget captures the laid-out trigger render object (anchor) and
+// wraps it with the hover/click interaction region.
+type dropdownTriggerWidget struct {
 	child Widget
-	menu  Widget
 	inst  *DropdownInstance
 }
 
-func (w dropdownOverlayWidget) childWidgets() []Widget { return []Widget{w.child, w.menu} }
+func (w dropdownTriggerWidget) childWidgets() []Widget { return []Widget{w.child} }
 
-func (w dropdownOverlayWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
-	box := rendering.NewAbsoluteBox(0, 0)
-	if len(children) > 0 && children[0] != nil {
-		box.Place(children[0], 0, 0)
+func (w dropdownTriggerWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
+	if len(children) == 0 || children[0] == nil {
+		return nil
 	}
-	if len(children) > 1 && children[1] != nil {
-		mw, _ := w.inst.MenuSize()
-		_, my := w.inst.MenuOffset(mw, 0)
-		box.Place(children[1], 0, my)
+	inst := w.inst
+	inst.triggerRO = children[0]
+	if inst.props.OpenSet || inst.props.Disabled || inst.props.Trigger == "manual" || inst.props.Trigger == "contextMenu" {
+		return children[0]
 	}
-	return box
+	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: inst.props.TrackID}, children[0])
+	reg.SetDebugName("dropdown-region-" + inst.props.TrackID)
+	if inst.props.Trigger == "click" {
+		reg.OnTap = inst.toggle
+	} else {
+		reg.OnStateChange = inst.onHoverChange
+	}
+	inst.region = reg
+	inst.triggerRO = reg
+	return reg
 }

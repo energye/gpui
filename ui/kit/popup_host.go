@@ -36,10 +36,15 @@ type PopupEntry struct {
 	Anchor        rendering.Rect
 	Width, Height float64
 	Placement     overlay.Placement
+	// Gap is the popup-to-anchor offset（0 = overlay 默认 12）。
+	Gap float64
 	Content       Widget
 	// OnDismiss closes the owning dropdown (outside-click). Window calls it when
 	// a pointer-down lands outside both the popup bounds and the trigger anchor.
 	OnDismiss func()
+	// OnHoverInside fires when the pointer moves inside the popup bounds
+	// (hover 型弹层据此取消“离开触发区即关”的待定动作，允许指针进入菜单).
+	OnHoverInside func()
 }
 
 // PopupHost renders floating popups in a full-window pass-through layer.
@@ -147,15 +152,21 @@ func popupAnchorWindow(anchor rendering.Rect, scroll float64) rendering.Rect {
 // or its trigger anchor (outside-click dismissal).
 func popupHitInEntry(e PopupEntry, px, py, scroll, vw, vh float64) (inPopup, inTrigger bool) {
 	anchor := popupAnchorWindow(e.Anchor, scroll)
-	res := ResolvePopupPlacement(anchor, e.Width, e.Height, vw, vh, e.Placement)
+	res := ResolvePopupPlacementGap(anchor, e.Width, e.Height, vw, vh, e.Placement, e.Gap)
 	inPopup = px >= res.X && py >= res.Y && px < res.X+e.Width && py < res.Y+e.Height
 	inTrigger = px >= anchor.Min.X && py >= anchor.Min.Y && px < anchor.Max.X && py < anchor.Max.Y
 	return
 }
 
 func ResolvePopupPlacement(anchor rendering.Rect, ow, oh, vw, vh float64, want overlay.Placement) overlay.Resolved {
+	return ResolvePopupPlacementGap(anchor, ow, oh, vw, vh, want, 0)
+}
+
+// ResolvePopupPlacementGap is ResolvePopupPlacement with an explicit gap
+// (Dropdown 官方与触发区偏移 4；0 = overlay 默认 12）。
+func ResolvePopupPlacementGap(anchor rendering.Rect, ow, oh, vw, vh float64, want overlay.Placement, gap float64) overlay.Resolved {
 	return overlay.Resolve(anchor, ow, oh, want,
-		&overlay.ResolveOptions{ViewportW: vw, ViewportH: vh, Flip: true, Shift: true})
+		&overlay.ResolveOptions{ViewportW: vw, ViewportH: vh, Flip: true, Shift: true, Gap: gap})
 }
 
 // AbsRenderRect returns n's absolute window rect by summing offsets to the root

@@ -1490,3 +1490,16 @@
 | tooling | `scripts/browserbase/read_demo.mjs` + `scripts/spectools/styletruth.go` | +`--click`（逐卡点触发件一次 → 立即快照 → 合并；避免后点关前卡）；`collectGeneric` 抽为共享函数 | 点击型浮层读数通道（Dropdown/Menu 复用） |
 | 示例 | `examples/kit/popconfirm` | 3 官方卡（基本/位置/自定义 Icon 图标）+ 16 夹具（12 向 + 翻转探针 + 自定义图标）；facts 增图标/间距/按钮几何、`popc.open0`/`popc.confirmed`/`popc.canceled`；`official_dom_*.json` + `officialcheck_*.json` 四主题 | 四主题读数 0 红 0 unmatched |
 | 测试 | `ui/kit/popconfirm_placement_test.go`（新） | 四主题几何（图标/按钮/气泡高）、图标名解析（Pascal/kebab/未知回退）、locale 默认文案 | — |
+
+## 2026-11-28 修订（Dropdown 收口：菜单出流 + 官方读数 + 指针移入保持）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/popup_host.go`（共享件） | `PopupEntry` +`Gap`（弹层与锚点偏移，0=默认 12）/+`OnHoverInside`；+`ResolvePopupPlacementGap(anchor,ow,oh,vw,vh,want,gap)` | Dropdown 偏移 4；hover 型弹层保持 |
+| kit | `ui/kit/window.go`（共享件） | PointerMove → `hoverInsidePopups`（指针落入弹层时回调 `OnHoverInside`，取消“离开触发区即关”的待定动作） | 允许指针移入菜单 |
+| kit | `ui/kit/dropdown_props.go` | `DropdownMenuItem` +`Danger`；`DropdownProps` +`MouseEnterDelay/MouseLeaveDelay`（默认 0.15/0.1，rc-trigger 官方） | 危险项 + hover 延时 |
+| kit | `ui/kit/dropdown_theme.go`（新） | +`ResolveDropdown(seed, props) DropdownResolved`（Pad/Radius/ItemH/ItemPadV/ItemPadH/ItemRadius/IconSize/IconW/IconGap/ArrowSize/Gap + 颜色） | 官方 6.5.1 menu 读数 |
+| kit | `ui/kit/dropdown_render.go` | 菜单迁 F4 `PopupHost` 出流（Gap=4；min-width=触发区宽；12 向 + flip/shift）；图标 `PaintAntdIcon` 实绘；危险/禁用配色；菜单项命中（GestureBox OnTapAt）；箭头菱形（默认不显示）；+`DropdownArrowVisible`/`PopupID()`/`SetWindow()`；`Outer()` 改回触发区；`MenuOffset` 间距 8→4 | F4 弹层能力 |
+| kit | `ui/kit/dropdown_state.go` | 触发区交互壳（hover 延时 / click；contextMenu/manual/disabled 不响应）+ popup 登记/清理 + K4 计数 + 首帧未布局重试一次 | — |
+| 示例 | `examples/kit/dropdown` | 3 官方卡（基本/弹出位置/箭头）+ 17 夹具（4 项含图标禁用/禁用/危险 + 12 向 + 翻转探针）；facts 增菜单/项/图标几何、`dd.open0`/`dd.clicked`/`dd.clicks`；`official_dom_*.json` + `officialcheck_*.json` 四主题 | 四主题读数 0 红 0 unmatched |
+| 测试 | `ui/kit/dropdown_placement_test.go`（新） | 四主题菜单几何 + 箭头默认隐藏 | — |

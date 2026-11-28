@@ -3004,3 +3004,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0（default skipped=5 / dark=17 / compact=16 / dark-compact=17，均为主题门控）；四主题 `-fp check` red=0；officialcheck 四主题各 16 行 0 红 0 unmatched；officialrect red=0（unmatched=219 报告面）；api-audit 14 implemented/20 diff/red=0；coverage PASS（5 分区 21 用例 apiRows=25）；`go test ./ui/kit ./examples/kit/popconfirm` 绿。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（align/pointAtCenter、web 专属、classNames、动效/locale、异步关闭+内容控件<已登记>）。PROGRESS **32 🟩 / 33 🟨**。
 - **提交**：本提交（`[组件] Popconfirm 收口：PopupHost 出流 + 气泡内按钮命中 + 官方四主题读数（🟨→🟩）`）。
+
+### 组件轮：Dropdown 收口（🟨→🟩，第三十三个）（F4，2026-11-28）
+
+- **实现**：
+  - **菜单出流（复用 PopupHost 模板）**：登记 `PopupEntry` 由页根 `PopupHost` 出流（12 向 placement + 视口 flip/shift）；**菜单偏移 4**（官方 rc-trigger）；`min-width=触发区宽`；组件尺寸只算触发区；首帧未布局重试一次。
+  - **几何对齐官方读数**：菜单 `padding=4`、`radius=8`、`bg=colorBgElevated`；菜单项高 `controlHeight`（32/28）、纵向内距 `(高-行高)/2`（5/4）、横向 `controlPaddingHorizontal=12`、圆角 4；图标 `fontSizeSM`（12/10）+盒宽 2（14/12）、图标→文字 `marginXS`（8/4）；分隔线 colorSplit；危险项 colorError、禁用 colorTextDisabled；箭头盒 16×16（默认隐藏）。
+  - **交互**：hover（默认，enter 0.15s/leave 0.1s 走窗口 ticker）/click 触发；菜单项命中在气泡内容 `GestureBox` 内路由（危险项可点、禁用/分隔线不响应、点击后关闭）；外点关闭；**指针移入菜单时取消“离开触发区即关”的待定动作**（共享件 `PopupEntry.OnHoverInside` + 窗口 PointerMove 通知），实现“悬停移到菜单继续操作”。
+- **共享件增量**：`PopupEntry.Gap`（偏移可配）+`OnHoverInside`；`ResolvePopupPlacementGap`；`Window.hoverInsidePopups`（PointerMove 派发）。
+- **spec**：5 分区 22 用例、17 夹具（dd#0 基本 / dd#1..12 十二向 / dd#13 箭头 / dd#14 无箭头 / dd#15 右缘翻转 / dd#16 贴底翻转）、minElements 17；差异 DIFF-001..004（子菜单/extra、web 专属/contextMenu、classNames、动效/locale）。
+- **性能**：mount 0.09–0.14ms / 批量100 1.4–1.9ms / 失效重绘 0.002–0.003ms / 稳态 0 帧（一次性 headless 探针用后即删）。
+- **冗余复盘**：箭头复用 `PopupArrowBox`、定位映射复用 `tooltipOverlayPlacement`、hover 延时复用 `hoverDelay`；菜单几何单一 `ResolveDropdown`；未复制第二套定位/注册实现。
+- **根因与修复层**：缺口=in-tree 叠层无视口翻转、几何手写（rowH 32/minW 120/无 padding 圆角）、图标色块占位、hover 离开触发区即关（指针进菜单即被关）、无 enter/leave 延时、菜单 min-width 未随触发区（组件层）+ 共享件缺“弹层可配偏移/指针移入保持”（popup_host/window）；均在实际层修复。
+- **方案取舍**：子菜单/extra 依赖 Menu 能力（DIFF-001）；contextMenu 右键属 web 机制（DIFF-002）；classNames/styles C11；淡入动效未做；官方 dropdown-button/custom/sub-menu demo 依赖 Button/Menu，不列单组件窗。
+- **完美形态四象限**：逻辑 单测 2 组（四主题菜单几何 + 箭头默认隐藏）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 13 行 0 红 U；交互 22 例（悬停展开/首项点击/禁用不响应/危险项/12 向/两向翻转/箭头）U；动画：无淡入（声明差异）。
+- **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0（default skipped=4 / dark=18 / compact=17 / dark-compact=18）；四主题 `-fp check` red=0；officialcheck 四主题各 13 行 0 红 0 unmatched；officialrect red=0（unmatched=230 报告面）；api-audit 7 implemented/10 diff/red=0；coverage PASS（5 分区 22 用例 apiRows=17）；`go test ./ui/kit ./examples/kit/dropdown` 绿。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（子菜单/extra、web 专属/contextMenu、classNames、动效/locale）。PROGRESS **33 🟩 / 32 🟨**。
+- **提交**：本提交（`[组件] Dropdown 收口：菜单 PopupHost 出流 + 指针移入保持 + 官方四主题读数（🟨→🟩）`）。

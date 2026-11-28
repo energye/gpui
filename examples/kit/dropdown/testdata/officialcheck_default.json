@@ -1,0 +1,95 @@
+{
+  "checks": [
+    {
+      "name": "基本 菜单内边距上",
+      "card": "基本",
+      "cls_contains": "ant-dropdown-menu-root",
+      "prop": "paddingTop",
+      "expect": 4
+    },
+    {
+      "name": "基本 菜单内边距左",
+      "card": "基本",
+      "cls_contains": "ant-dropdown-menu-root",
+      "prop": "paddingLeft",
+      "expect": 4
+    },
+    {
+      "name": "基本 菜单圆角",
+      "card": "基本",
+      "cls_contains": "ant-dropdown-menu-root",
+      "prop": "borderTopLeftRadius",
+      "expect": 8
+    },
+    {
+      "name": "基本 菜单底色",
+      "card": "基本",
+      "cls_contains": "ant-dropdown-menu-root",
+      "prop": "backgroundColor",
+      "expect_text": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "基本 菜单高",
+      "card": "基本",
+      "cls_contains": "ant-dropdown-menu-root",
+      "dim": "h",
+      "expect": 136
+    },
+    {
+      "name": "基本 菜单项高",
+      "card": "基本",
+      "cls_contains": "ant-dropdown-menu-item",
+      "dim": "h",
+      "expect": 32
+    },
+    {
+      "name": "基本 菜单项内边距上",
+      "card": "基本",
+      "cls_contains": "ant-dropdown-menu-item",
+      "prop": "paddingTop",
+      "expect": 5
+    },
+    {
+      "name": "基本 菜单项内边距左",
+      "card": "基本",
+      "cls_contains": "ant-dropdown-menu-item",
+      "prop": "paddingLeft",
+      "expect": 12
+    },
+    {
+      "name": "基本 菜单项圆角",
+      "card": "基本",
+      "cls_contains": "ant-dropdown-menu-item",
+      "prop": "borderTopLeftRadius",
+      "expect": 4
+    },
+    {
+      "name": "基本 图标宽",
+      "card": "基本",
+      "cls_contains": "ant-dropdown-menu-item-icon",
+      "dim": "w",
+      "expect": 14
+    },
+    {
+      "name": "基本 图标高",
+      "card": "基本",
+      "cls_contains": "ant-dropdown-menu-item-icon",
+      "dim": "h",
+      "expect": 12
+    },
+    {
+      "name": "箭头 箭头宽",
+      "card": "箭头",
+      "cls_contains": "ant-dropdown-arrow",
+      "dim": "w",
+      "expect": 16
+    },
+    {
+      "name": "箭头 箭头高",
+      "card": "箭头",
+      "cls_contains": "ant-dropdown-arrow",
+      "dim": "h",
+      "expect": 16
+    }
+  ]
+}

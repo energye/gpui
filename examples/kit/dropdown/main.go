@@ -9,7 +9,8 @@
 //----------------------------------------
 
 // Dropdown 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// 子菜单(DIFF-001)/web 专属(DIFF-002)/classNames(DIFF-003)/动效(DIFF-004) 挂账。
+// 菜单 F4 出流（PopupHost：12 向 placement + 视口 flip/shift，间距 4）；
+// 子菜单/contextMenu/web 专属/classNames/动效 为声明差异。
 //
 //	go run ./examples/kit/dropdown [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -39,10 +40,14 @@ const (
 	ddBasic = "基本"
 	ddPlace = "弹出位置"
 	ddArrow = "箭头"
-	ddDis   = "禁用"
 )
 
-var ddClickCount int
+var (
+	ddWin      *kit.Window
+	ddLive0    bool
+	ddClicked  string
+	ddClicks   int
+)
 
 type ddFixture struct {
 	ID    string
@@ -50,10 +55,19 @@ type ddFixture struct {
 	Props kit.DropdownProps
 }
 
-func ddItems() []kit.DropdownMenuItem {
+func ddBasicItems() []kit.DropdownMenuItem {
 	return []kit.DropdownMenuItem{
 		{Key: "1", Label: "1st menu item"},
-		{Key: "2", Label: "2nd menu item", Icon: "smile", Disabled: true},
+		{Key: "2", Label: "2nd menu item (disabled)", Icon: "SmileOutlined", Disabled: true},
+		{Key: "3", Label: "3rd menu item (disabled)", Disabled: true},
+		{Key: "4", Label: "a danger item", Danger: true},
+	}
+}
+
+func ddPlaceItems() []kit.DropdownMenuItem {
+	return []kit.DropdownMenuItem{
+		{Key: "1", Label: "1st menu item"},
+		{Key: "2", Label: "2nd menu item"},
 		{Key: "3", Label: "3rd menu item"},
 	}
 }
@@ -61,67 +75,122 @@ func ddItems() []kit.DropdownMenuItem {
 func ddFixtures() []ddFixture {
 	def := kit.DefaultDropdownProps()
 
-	f0 := def
-	f0.TrackID = "dd#0"
-	f0.Items = ddItems()
-	f0.Open = true
-	f0.OpenSet = true
-	f0.OnClick = func(kit.DropdownMenuItem) { ddClickCount++ }
-
-	f1 := def
-	f1.TrackID = "dd#1"
-	f1.Items = ddItems()
-	f1.Placement = kit.TooltipBottom
-
-	f2 := def
-	f2.TrackID = "dd#2"
-	f2.Items = ddItems()
-	f2.Arrow = false
-	f2.ArrowSet = true
-
-	f3 := def
-	f3.TrackID = "dd#3"
-	f3.Items = []kit.DropdownMenuItem{
-		{Key: "1", Label: "item 1"},
-		{Key: "2", Label: "item 2", Disabled: true},
+	var out []ddFixture
+	add := func(id, demo, label string, p kit.DropdownProps) {
+		p.TrackID = id
+		if p.Child == nil {
+			p.Child = kit.Text(label, kit.TextSize(14))
+		}
+		out = append(out, ddFixture{ID: id, Demo: demo, Props: p})
 	}
 
-	f4 := def
-	f4.TrackID = "dd#4"
-	f4.Items = []kit.DropdownMenuItem{
-		{Key: "1", Label: "item 1"},
-		{Key: "d", Divider: true},
-		{Key: "3", Label: "item 3"},
+	basic := def
+	basic.Items = ddBasicItems()
+	basic.OnOpenChange = func(o bool) { ddLive0 = o }
+	basic.OnClick = func(it kit.DropdownMenuItem) { ddClicked = it.Key; ddClicks++ }
+	add("dd#0", ddBasic, "Hover me", basic)
+
+	placements := []struct {
+		p  kit.TooltipPlacement
+		lb string
+	}{
+		{kit.TooltipTopLeft, "TL"}, {kit.TooltipTop, "Top"}, {kit.TooltipTopRight, "TR"},
+		{kit.TooltipLeftTop, "LT"}, {kit.TooltipLeft, "Left"}, {kit.TooltipLeftBottom, "LB"},
+		{kit.TooltipRightTop, "RT"}, {kit.TooltipRight, "Right"}, {kit.TooltipRightBottom, "RB"},
+		{kit.TooltipBottomLeft, "BL"}, {kit.TooltipBottom, "Bottom"}, {kit.TooltipBottomRight, "BR"},
+	}
+	for i, pl := range placements {
+		p := def
+		p.Items = ddPlaceItems()
+		p.Placement = pl.p
+		p.Child = kit.Text(pl.lb, kit.TextSize(14))
+		add(fmt.Sprintf("dd#%d", 1+i), ddPlace, pl.lb, p)
 	}
 
-	return []ddFixture{
-		{ID: "dd#0", Demo: ddBasic, Props: f0},
-		{ID: "dd#1", Demo: ddPlace, Props: f1},
-		{ID: "dd#2", Demo: ddArrow, Props: f2},
-		{ID: "dd#3", Demo: ddDis, Props: f3},
+	arrow := def
+	arrow.Items = ddPlaceItems()
+	arrow.Arrow = true
+	arrow.ArrowSet = true
+	arrow.Child = kit.Text("Show", kit.TextSize(14))
+	add("dd#13", ddArrow, "Show", arrow)
+
+	noArrow := def
+	noArrow.Items = ddPlaceItems()
+	noArrow.Child = kit.Text("Hide", kit.TextSize(14))
+	add("dd#14", ddArrow, "Hide", noArrow)
+
+	flipR := def
+	flipR.Items = ddPlaceItems()
+	flipR.Placement = kit.TooltipRight
+	flipR.Child = kit.Text("FlipR", kit.TextSize(14))
+	add("dd#15", ddPlace, "FlipR", flipR)
+
+	flipB := def
+	flipB.Items = ddPlaceItems()
+	flipB.Placement = kit.TooltipBottom
+	flipB.Child = kit.Text("FlipB", kit.TextSize(14))
+	add("dd#16", ddPlace, "FlipB", flipB)
+
+	return out
+}
+
+func ddPopupCount() int {
+	if ddWin == nil {
+		return 0
 	}
+	if reg := ddWin.Popups(); reg != nil {
+		return reg.Len()
+	}
+	return 0
+}
+
+func ddRegistryIDs() map[string]bool {
+	ids := map[string]bool{}
+	if ddWin == nil {
+		return ids
+	}
+	if reg := ddWin.Popups(); reg != nil {
+		for _, e := range reg.Entries() {
+			ids[e.ID] = true
+		}
+	}
+	return ids
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
-	for i, f := range ddFixtures() {
-		id := fmt.Sprintf("dd#%d.", i)
-		disabledN := 0
-		for _, it := range f.Props.Items {
-			if it.Disabled {
-				disabledN++
-			}
-		}
-		out[id+"row_h"] = 32.0
-		out[id+"item_count"] = float64(len(f.Props.Items))
+	for _, f := range ddFixtures() {
+		id := f.ID + "."
+		r := kit.ResolveDropdown(tokens, f.Props)
+		out[id+"pad"] = r.Pad
+		out[id+"radius"] = r.Radius
+		out[id+"item_h"] = r.ItemH
+		out[id+"item_pad_v"] = r.ItemPadV
+		out[id+"item_pad_h"] = r.ItemPadH
+		out[id+"item_radius"] = r.ItemRadius
+		out[id+"icon_size"] = r.IconSize
+		out[id+"icon_w"] = r.IconW
+		out[id+"icon_gap"] = r.IconGap
+		out[id+"font_size"] = r.FontSize
+		out[id+"line_height"] = r.FontSize * r.LineHeight
+		out[id+"arrow_size"] = r.ArrowSize
+		out[id+"gap"] = r.Gap
 		out[id+"placement"] = string(f.Props.Placement)
-		out[id+"arrow"] = f.Props.Arrow || !f.Props.ArrowSet
-		out[id+"disabled_items"] = float64(disabledN)
+		out[id+"arrow"] = kit.DropdownArrowVisible(f.Props)
+		out[id+"item_count"] = float64(len(f.Props.Items))
 		if inst := kit.BuildDropdown(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
+			w, h := inst.MenuSize()
+			out[id+"menu_w"] = w
+			out[id+"menu_h"] = h
 		}
 	}
-	out["dd.click_count"] = float64(ddClickCount)
+	out["dd#0.is_open"] = ddLive0
+	out["dd.clicked"] = ddClicked
+	out["dd.clicks"] = float64(ddClicks)
+	out["dd.popup_count"] = float64(ddPopupCount())
+	ids := ddRegistryIDs()
+	out["dd.open0"] = ids["dd#0.popup"]
 	return out
 }
 
@@ -144,38 +213,50 @@ func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(e
 
 type ddPage struct{}
 
-func (ddPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(ddPageMeta()) }
+func (ddPage) Build(ctx kit.BuildContext) kit.Widget {
+	// F4：页面根叠全窗 PopupHost，菜单出流到这里（placement/flip/shift）。
+	return kit.Stack(doc.Page(ddPageMeta()), kit.PopupHost{})
+}
 
 func ddPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "dropdown", Title: "Dropdown 下拉菜单",
 		What: []string{
-			"下拉菜单（对齐 antd Dropdown 6.5.1：触发内容 + 菜单列表弹层 + 选中项/禁用/分隔线）",
-			"几何：rowH=32、menuRadius=borderRadius=6、menuBg=colorBgElevated",
-			"实例模式：触发内容 + 菜单弹层（菜单项 OnTapAt 分区命中）；Build 注册 popup 浮层计数（K4）",
-			"未实现：子菜单/嵌套/web 专属/classNames/动效",
+			"下拉菜单（对齐 antd Dropdown 6.5.1：菜单列表 + 图标/禁用/危险项 + placement 12 向 + arrow）",
+			"几何官方读数：菜单 padding=4、radius=8、bg=colorBgElevated；菜单项高 controlHeight（32/28）、纵向内距 5/4、横向 12、圆角 4；图标 fontSizeSM（12/10）+盒宽 2、图标间距 marginXS（8/4）；菜单与触发区偏移 4；箭头 16×16",
+			"菜单走 F4 PopupHost 出流：12 向 placement + 视口 flip/shift；菜单项命中在气泡内容内路由",
+			"未实现（声明差异）：子菜单/嵌套、额外节点 extra、contextMenu 右键、popupRender/destroyOnHidden、classNames/styles、动效",
 		},
 		Demos: []doc.Demo{
-			{Title: ddBasic, Note: "官方 basic：菜单列表。", Build: func(ctx kit.BuildContext) kit.Widget { return ddRow(ddBasic) }},
-			{Title: ddPlace, Note: "官方 placement：bottom 定位。", Build: func(ctx kit.BuildContext) kit.Widget { return ddRow(ddPlace) }},
-			{Title: ddArrow, Note: "官方 arrow：无箭头。", Build: func(ctx kit.BuildContext) kit.Widget { return ddRow(ddArrow) }},
-			{Title: ddDis, Note: "官方 disabled：禁用项。", Build: func(ctx kit.BuildContext) kit.Widget { return ddRow(ddDis) }},
+			{Title: ddBasic, Note: "官方 basic：4 项（含图标禁用/禁用/危险项）。", Build: func(ctx kit.BuildContext) kit.Widget { return ddRow(ddBasic) }},
+			{Title: ddPlace, Note: "官方 placement：12 个方向。", Build: func(ctx kit.BuildContext) kit.Widget { return ddRow(ddPlace) }},
+			{Title: ddArrow, Note: "官方 arrow：带箭头菜单。", Build: func(ctx kit.BuildContext) kit.Widget { return ddRow(ddArrow) }},
 		},
 		API: dropdownAPITable(),
 	}
 }
 
+func ddOne(f ddFixture) kit.Widget {
+	return kit.TrackedRect(f.ID, kit.Dropdown(f.Props))
+}
+
 func ddRow(demo string) kit.Widget {
 	var items []kit.Widget
 	for _, f := range ddFixtures() {
-		if f.Demo != demo {
-			continue
+		if f.Demo == demo {
+			items = append(items, ddOne(f))
 		}
-		p := f.Props
-		if p.Child == nil {
-			p.Child = kit.Text("hover me", kit.TextSize(13))
-		}
-		items = append(items, kit.TrackedRect(f.ID, kit.Dropdown(p)))
+	}
+	if demo == ddPlace && len(items) == 14 {
+		row := func(from, to int) kit.Widget { return kit.RowSpacing(64, items[from:to]...) }
+		return kit.ColumnSpacing(24,
+			row(0, 3),
+			// 左向组右移，避免贴左缘真实翻转（翻转本身由 dd#15/dd#16 专项验证）。
+			kit.RowSpacing(64, kit.SizedBox(480, 1, nil), items[3], items[4], items[5]),
+			row(6, 9), row(9, 12),
+			kit.RowSpacing(24, kit.SizedBox(1040, 1, nil), items[12]),
+			// 贴底探针：先撑出一段竖直空间，滚动后触发区贴近视口底。
+			kit.ColumnSpacing(0, kit.SizedBox(0, 260, nil), items[13]))
 	}
 	return kit.RowSpacing(48, items...)
 }
@@ -214,13 +295,14 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit dropdown — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit dropdown — 3 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, ddPage{})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "dropdown: window:", err)
 		os.Exit(1)
 	}
+	ddWin = win
 
 	reportPath := ""
 	if *auditReal {
@@ -267,7 +349,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F4-dropdown", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F4-dropdown", "ok": true, "demos": 3, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

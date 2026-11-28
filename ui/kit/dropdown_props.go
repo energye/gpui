@@ -18,6 +18,7 @@ type DropdownMenuItem struct {
 	Label    string
 	Icon     string
 	Disabled bool
+	Danger   bool // 危险项（colorError 文字）
 	Divider  bool // 分隔线
 }
 
@@ -34,10 +35,17 @@ type DropdownProps struct {
 	Child      Widget
 	OnClick    func(DropdownMenuItem)
 	OnOpenChange func(bool)
+	MouseEnterDelay float64
+	MouseLeaveDelay float64
 	TrackID    string
 }
 
 // DefaultDropdownProps returns antd 6.5.1 aligned defaults.
 func DefaultDropdownProps() DropdownProps {
-	return DropdownProps{Placement: TooltipBottomLeft, Trigger: "hover"}
+	return DropdownProps{
+		Placement:       TooltipBottomLeft,
+		Trigger:         "hover",
+		MouseEnterDelay: 0.15, // 官方 rc-trigger 默认
+		MouseLeaveDelay: 0.1,
+	}
 }
