@@ -251,12 +251,12 @@ func (s *calendarState) datePanel(ctx BuildContext, r CalendarResolved) (Widget,
 
 	var hdr []Widget
 	if s.props.ShowWeek {
-		hdr = append(hdr, SizedBox(weekW, r.WeekHeight, nil))
+		hdr = append(hdr, SizedBox(weekW, r.WeekRowH, nil))
 	}
 	for i := 0; i < 7; i++ {
-		hdr = append(hdr, SizedBox(cellW, r.WeekHeight, Center(Text(wh[i], TextSize(r.FontSizeSM), TextColor(r.TextSecondary)))))
+		hdr = append(hdr, SizedBox(cellW, r.WeekRowH, Padding(EdgeInsetsOnly(0, 0, 0, r.CellPadTop*2), Center(Text(wh[i], TextSize(r.FontSize), TextColor(r.Text))))))
 	}
-	rows := []Widget{SizedBox(r.Width, r.WeekHeight, RowMin(hdr...))}
+	rows := []Widget{SizedBox(r.Width, r.WeekRowH, RowMin(hdr...))}
 	today := DateEngineToday(gen)
 
 	for ri := 0; ri < 6; ri++ {
@@ -271,7 +271,7 @@ func (s *calendarState) datePanel(ctx BuildContext, r CalendarResolved) (Widget,
 		}
 		rows = append(rows, SizedBox(r.Width, cellH, RowMin(cells...)))
 	}
-	return ColumnMin(rows...), r.WeekHeight + 6*cellH
+	return ColumnMin(rows...), r.WeekRowH + 6*cellH
 }
 
 // ---- 年面板（mode=year，12 月格 3×4）----
@@ -453,25 +453,25 @@ func (s *calendarDateCellState) Build(ctx BuildContext) Widget {
 	} else if s.hover && !dis {
 		bg = r.HoverBg
 	}
-	border := theme.RGBA(0, 0, 0, 0)
-	bw := 0.0
-	if today && !sel {
+	// 官方：日期格顶边 2px（常态 colorSplit；今天/选中 colorPrimary）。
+	border := r.Split
+	bw := r.LineWidthBold
+	if today || sel {
 		border = r.TodayColor
-		bw = r.LineWidth
 	}
 
 	dayColor := r.Text
 	if !w.inView {
-		dayColor = r.TextTertiary
+		dayColor = r.TextDisabled
 	}
 	if dis {
 		dayColor = r.TextDisabled
 	}
-	if sel {
+	if today || sel {
 		dayColor = r.SelectedText
 	}
 
-	innerW := w.w - r.CellPadInline*2
+	innerW := w.w - 8 - r.CellPadInline*2
 	contentH := 0.0
 	if r.Fullscreen {
 		contentH = r.DateContentH
@@ -481,12 +481,12 @@ func (s *calendarDateCellState) Build(ctx BuildContext) Widget {
 		content = t.props.CellRender(w.d, info)
 	}
 	body := ColumnMin(
-		SizedBox(innerW, r.DateValueHeight, Center(Text(pad2Int(w.d.Day), TextSize(r.FontSize), TextColor(dayColor)))),
+		SizedBox(innerW, r.DateValueHeight, Text(pad2Int(w.d.Day), TextSize(r.FontSize), TextColor(dayColor))),
 		SizedBox(innerW, contentH, content),
 	)
-	deco := prim.DecorSpec{FixedW: w.w, FixedH: w.h, Bg: bg, Border: border, BorderWidth: bw}
-	box := SizedBox(w.w, w.h, DecoratedBox(deco,
-		Padding(EdgeInsetsOnly(r.CellPadInline, r.CellPadTop, r.CellPadInline, 0), body)))
+	deco := prim.DecorSpec{FixedW: w.w - 8, FixedH: w.h, Bg: bg, Border: border, BorderWidth: bw}
+	box := SizedBox(w.w, w.h, Padding(EdgeInsetsOnly(4, 0, 4, 0), DecoratedBox(deco,
+		Padding(EdgeInsetsOnly(r.CellPadInline, r.CellPadTop, r.CellPadInline, 0), body))))
 	return tbAnchor(t.props.TrackID, anchor, GestureBox(box, GestureProps{Label: "cal-cell",
 		OnState: func(st WidgetState) {
 			h := st.Has(StateHover)

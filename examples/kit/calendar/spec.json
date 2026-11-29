@@ -1264,7 +1264,7 @@
         "跨日期事件",
         "卡片模式",
         "选择功能",
-        "农历钩子",
+        "农历日历",
         "周数",
         "自定义头部",
         "禁用",
@@ -1598,6 +1598,139 @@
                 "expect": 20191118
               }
             ]
+          },
+          {
+            "name": "CAL-geo 官方几何（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.headerh",
+                "expect": 56
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.weekrowh",
+                "expect": 22
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.cellh",
+                "expect": 116
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.datevalueh",
+                "expect": "token:controlHeightSM"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.contenth",
+                "expect": 86
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.borderw",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.cellpad",
+                "expect": 8
+              }
+            ]
+          },
+          {
+            "name": "CAL-c1 切月（年面板选月）",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "cal-basic"
+              },
+              {
+                "click": {
+                  "anchor": "cal-basic#mode",
+                  "frac": [
+                    0.75,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "cal-basic#m-1-0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.panelmonth",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.mode",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.selday",
+                "expect": 20190418
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.pchange",
+                "expect": 2
+              }
+            ]
+          },
+          {
+            "name": "CAL-geo 官方几何（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.headerh",
+                "expect": 44
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.weekrowh",
+                "expect": 19.75
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.cellh",
+                "expect": 93
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.contenth",
+                "expect": 68
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.borderw",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.basic.cellpad",
+                "expect": 4
+              }
+            ]
           }
         ]
       },
@@ -1806,7 +1939,7 @@
         ]
       },
       {
-        "name": "农历钩子",
+        "name": "农历日历",
         "cases": [
           {
             "name": "S-l1 业务副文注入",

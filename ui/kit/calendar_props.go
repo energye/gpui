@@ -270,5 +270,9 @@ func (c *CalendarController) Geo() map[string]float64 {
 		"cellh":      CalendarCellHeight(r),
 		"weekcolw":   r.WeekColW,
 		"controlh":   r.ControlH,
+		"headerh":    r.ControlH + 2*r.HeaderPadV,
+		"weekrowh":   r.WeekRowH,
+		"cellpad":    r.CellPadInline,
+		"borderw":    r.LineWidthBold,
 	}
 }

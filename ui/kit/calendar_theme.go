@@ -29,13 +29,14 @@ type CalendarResolved struct {
 	HeaderGap    float64 // marginXS 8
 
 	// 根/面板。
-	Radius  float64 // full=borderRadius 6；mini=borderRadiusLG 8
+	Radius  float64     // full=borderRadius 6；mini=borderRadiusLG 8
 	Bg      theme.Color // fullBg = colorBgContainer
 	PanelBg theme.Color // fullPanelBg = colorBgContainer
 	RadiusL float64
 
 	// 网格几何（mergeToken：dateValueHeight/weekHeight/dateContentHeight）。
-	WeekHeight      float64 // controlHeightSM*0.75
+	WeekHeight      float64 // controlHeightSM*0.75（th 行高）
+	WeekRowH        float64 // WeekHeight + paddingXXS = 22（周头行高）
 	DateValueHeight float64 // controlHeightSM
 	DateContentH    float64 // (fontHeightSM+marginXS)*3 + lineWidth*2
 	DateCellH       float64 // lineWidthBold + paddingXS/2 + value + content
@@ -47,16 +48,16 @@ type CalendarResolved struct {
 	CellPadTop      float64 // paddingXS/2
 
 	// 颜色语义。
-	Text         theme.Color // colorText
+	Text          theme.Color // colorText
 	TextSecondary theme.Color // colorTextSecondary（周头）
-	TextTertiary theme.Color // colorTextTertiary（他月）
-	TextDisabled theme.Color // colorTextDisabled（禁用）
-	ItemActiveBg theme.Color // itemActiveBg = controlItemBgActive
-	HoverBg      theme.Color // controlItemBgHover
-	TodayColor   theme.Color // colorPrimary
-	SelectedText theme.Color // colorPrimary（选中日期值）
-	Split        theme.Color // colorSplit
-	BorderColor  theme.Color // colorBorderSecondary（卡片边框）
+	TextTertiary  theme.Color // colorTextTertiary（他月）
+	TextDisabled  theme.Color // colorTextDisabled（禁用）
+	ItemActiveBg  theme.Color // itemActiveBg = controlItemBgActive
+	HoverBg       theme.Color // controlItemBgHover
+	TodayColor    theme.Color // colorPrimary
+	SelectedText  theme.Color // colorPrimary（选中日期值）
+	Split         theme.Color // colorSplit
+	BorderColor   theme.Color // colorBorderSecondary（卡片边框）
 
 	LineWidth     float64
 	LineWidthBold float64
@@ -95,6 +96,7 @@ func ResolveCalendar(seed theme.Tokens, p CalendarProps) CalendarResolved {
 		PanelBg: seed.ColorBgContainer,
 
 		WeekHeight:      seed.ControlHeightSM * 0.75,
+		WeekRowH:        seed.ControlHeightSM*0.75 + seed.PaddingXXS,
 		DateValueHeight: seed.ControlHeightSM,
 		DateContentH:    dateContentH,
 		DateCellH:       dateCellH,
@@ -105,16 +107,16 @@ func ResolveCalendar(seed theme.Tokens, p CalendarProps) CalendarResolved {
 		CellPadInline:   seed.PaddingXS,
 		CellPadTop:      seed.PaddingXS / 2,
 
-		Text:         seed.ColorText,
+		Text:          seed.ColorText,
 		TextSecondary: seed.ColorTextSecondary,
-		TextTertiary: seed.ColorTextTertiary,
-		TextDisabled: seed.ColorTextDisabled,
-		ItemActiveBg: seed.ControlItemBgActive,
-		HoverBg:      seed.ControlItemBgHover,
-		TodayColor:   seed.ColorPrimary,
-		SelectedText: seed.ColorPrimary,
-		Split:        seed.ColorSplit,
-		BorderColor:  seed.ColorBorderSecondary,
+		TextTertiary:  seed.ColorTextTertiary,
+		TextDisabled:  seed.ColorTextDisabled,
+		ItemActiveBg:  seed.ControlItemBgActive,
+		HoverBg:       seed.ControlItemBgHover,
+		TodayColor:    seed.ColorPrimary,
+		SelectedText:  seed.ColorPrimary,
+		Split:         seed.ColorSplit,
+		BorderColor:   seed.ColorBorderSecondary,
 
 		LineWidth:     seed.LineWidth,
 		LineWidthBold: seed.LineWidthBold,

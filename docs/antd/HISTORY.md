@@ -3300,3 +3300,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 10 行 0 红 0 unmatched；officialrect red=0（unmatched=14 报告面）；api-audit red=0；coverage PASS（4 分区 7 用例 apiRows=36）；`go test ./ui/kit ./examples/kit/tabs` 绿；本轮仅动组件专属文件。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（editable/动画/more/icon/placement）。
 - **提交**：本提交（`[组件] Tabs 收口：line 标签/ink/栏距几何 + 点标签切页（🟨→🟩）`）。
+
+### 组件轮：Calendar 收口（🟨→🟩，第五十一个）（F5 数据，2026-11-29）
+
+- **实现**：
+  - **官方几何**：头部高 56（compact 44，padding 12/8）、周头行 22（compact 19.75，行高 18/15.75）、日期格 116（compact 93）；日期内盒左右内缩 4、上内距 4/2、左内距 8/4、顶边 2px 常态 `colorSplit`（今天/选中 `colorPrimary`）；日期值高 24/21、行高 24/21、内容区 86/68；选中底 `colorPrimaryBg`（dark #15325b）、值色主色；他月值色 `colorTextDisabled`（0.25）；内容区恒 `colorText`。
+  - **值对齐**：日期数字改左对齐（官方日期值靠左，不再居中）；周头文字改正文色 14（原 12 副色）。
+  - **切月交互**：年面板 3×4 月格点击 → 选中该月并回月视图（`selectMonthCell`），真窗用例走「模式切到年 → 点 4 月格」验证 panelmonth/mode/选中日/panelChange 计数。
+- **spec**：11 分区 36 用例（新增默认/compact 几何、切月真窗用例）；农历钩子改名「农历日历」对齐官方卡名；差异维持既有挂账。
+- **性能**：mount 2.17ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：几何 token 单点 `ResolveCalendar`；周头/日期格/月格共用同一网格尺寸；Geo 事实单点（新增 headerh/weekrowh/cellpad/borderw）。
+- **根因与修复层**：缺口=周头行高/文字色、日期格无顶边 2px、值居中、他月色用 tertiary（应 disabled）、选中/今天未区分底色（组件层 `calendar_widget.go`/`calendar_theme.go` 修复）。
+- **方案取舍**：头部 Select/Segmented 下拉选择（跨组件）作为切月主路径之一未进审计用例（以年面板选月覆盖切月）；classNames/token/styles 等维持既有差异。
+- **完美形态四象限**：逻辑 单测（calendar_test 全绿）+ facts（头/周头/格/值/内容/边框/cellpad）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 12 行 0 红 0 unmatched U；交互 36 例（含切月、点选、hover）U；动画：无。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 12 行 0 红 0 unmatched；officialrect red=0（unmatched=158 报告面）；api-audit red=0；coverage PASS（11 分区 36 用例 apiRows=17）；`go test ./ui/kit ./examples/kit/calendar` 绿；本轮仅动组件专属文件与示例。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（跨组件下拉/样式类等既有挂账）。
+- **提交**：本提交（`[组件] Calendar 收口：头/周头/日期格几何 + 年面板选月切月（🟨→🟩）`）。

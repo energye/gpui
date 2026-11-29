@@ -41,7 +41,7 @@ const (
 	calEvent    = "跨日期事件"
 	calCard     = "卡片模式"
 	calSelect   = "选择功能"
-	calLunar    = "农历钩子"
+	calLunar    = "农历日历"
 	calWeek     = "周数"
 	calCustomHd = "自定义头部"
 	calDisabled = "禁用"

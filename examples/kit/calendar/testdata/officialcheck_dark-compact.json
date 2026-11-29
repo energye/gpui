@@ -1,0 +1,89 @@
+{
+ "checks": [
+  {
+   "name": "头高",
+   "card": "基本",
+   "cls_contains": "ant-picker-calendar-header",
+   "dim": "h",
+   "expect": 44
+  },
+  {
+   "name": "头上内距",
+   "card": "基本",
+   "cls_contains": "ant-picker-calendar-header",
+   "prop": "paddingTop",
+   "expect": 8.0
+  },
+  {
+   "name": "日期格高",
+   "card": "基本",
+   "cls_contains": "ant-picker-cell ",
+   "dim": "h",
+   "expect": 93
+  },
+  {
+   "name": "日期内高",
+   "card": "基本",
+   "cls_contains": "ant-picker-calendar-date ",
+   "dim": "h",
+   "expect": 93
+  },
+  {
+   "name": "日期内上内距",
+   "card": "基本",
+   "cls_contains": "ant-picker-calendar-date ",
+   "prop": "paddingTop",
+   "expect": 2.0
+  },
+  {
+   "name": "日期内左内距",
+   "card": "基本",
+   "cls_contains": "ant-picker-calendar-date ",
+   "prop": "paddingLeft",
+   "expect": 4.0
+  },
+  {
+   "name": "日期顶边宽",
+   "card": "基本",
+   "cls_contains": "ant-picker-calendar-date ",
+   "prop": "borderTopWidth",
+   "expect": 2.0
+  },
+  {
+   "name": "日期值高",
+   "card": "基本",
+   "cls_contains": "ant-picker-calendar-date-value",
+   "dim": "h",
+   "expect": 21
+  },
+  {
+   "name": "日期值行高",
+   "card": "基本",
+   "cls_contains": "ant-picker-calendar-date-value",
+   "prop": "lineHeight",
+   "expect": 21.0
+  },
+  {
+   "name": "日期内容高",
+   "card": "基本",
+   "cls_contains": "ant-picker-calendar-date-content",
+   "dim": "h",
+   "expect": 68
+  },
+  {
+   "name": "选中值色",
+   "card": "基本",
+   "cls_contains": "ant-picker-calendar-date-value",
+   "text": "29",
+   "prop": "color",
+   "expect_text": "rgb(22, 104, 220)"
+  },
+  {
+   "name": "选中格底",
+   "card": "基本",
+   "cls_contains": "ant-picker-calendar-date-today",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(21, 50, 91)"
+  }
+ ]
+}

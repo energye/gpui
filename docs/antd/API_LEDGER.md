@@ -1651,3 +1651,12 @@
 | kit | `ui/kit/tabs_theme.go` | +`NavGap`（horizontalMargin 下距 = margin 16/8） | 官方 style 读数 |
 | kit | `ui/kit/tabs_render.go` | line 标签去水平内距、宽=文字宽；栏底 1px colorSplit + ink 2px；contentY = 栏高 + NavGap；内容面板无底色；bodyH 缺省取行高 | 官方几何 |
 | 示例 | `examples/kit/tabs` | 2 官方卡（基本 / 卡片式页签）；facts 覆盖标签数/高/间距/字号/ink + 点标签切页；`official_dom_*.json` + `officialcheck_*.json` 四主题各 10 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Calendar 收口：头/周头/日期格几何）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/calendar_theme.go` | +`WeekRowH`（weekHeight + paddingXXS = 22/19.75） | 官方 th 行高 |
+| kit | `ui/kit/calendar_widget.go` | 周头行高/字号/色；日期格左右内缩 4 + 顶边 2px（常态 colorSplit、今天/选中 primary）；值左对齐；他月值 disabled 色；选中底 primaryBg | 官方几何 |
+| kit | `ui/kit/calendar_props.go` | `CalendarController.Geo()` +headerh/weekrowh/cellpad/borderw | facts |
+| 示例 | `examples/kit/calendar` | 农历钩子→农历日历；新增几何 facts 用例与年面板选月切月真窗用例；`official_dom_*.json` + `officialcheck_*.json` 四主题各 12 行 | 四主题读数 0 红 0 unmatched |
