@@ -260,7 +260,10 @@
       "dotSize": "controlHeightLG/2=20",
       "dotSizeSM": "controlHeightLG*0.35=14",
       "dotSizeLG": "controlHeight=32",
-      "dotColor": "colorTextDescription"
+      "dotColor": "colorPrimary（#1677ff / dark #1668dc；官方 .ant-spin-section color=colorPrimary，点与描述文字同色；此前误为 colorTextDescription）",
+      "dotItem": "(dotSize−marginXXS/2)/2 = 9·6·15，transform scale(0.75)",
+      "shape": "非 percent=四点旋转符（四点围方、整体转 45°→菱形）；percent=环进度 + 百分比文字",
+      "descGap": "paddingSM（.ant-spin-section gap）"
     },
     "interactionRules": "纯展示：圆弧环 + 描述 + percent；spinning=false 不渲染；无交互",
     "demoCoverage": "basic/tip/size/percent 全实现",
@@ -368,10 +371,10 @@
               {
                 "kind": "colorRatio",
                 "anchor": "sp#0",
-                "color": "#8c8c8c",
+                "color": "#1677ff",
                 "tolerance": 2,
-                "min_ratio": 0.0262,
-                "note": "绝对像素守卫：colorTextDescription 墨迹占比≥0.0262（实测 0.0525）"
+                "min_ratio": 0.04,
+                "note": "绝对像素守卫：colorPrimary 点墨迹占比≥0.04（官方四点=colorPrimary，实测 0.0700）"
               }
             ]
           },
@@ -383,10 +386,10 @@
               {
                 "kind": "colorRatio",
                 "anchor": "sp#0",
-                "color": "#7e7e7e",
+                "color": "#1668dc",
                 "tolerance": 2,
-                "min_ratio": 0.0262,
-                "note": "绝对像素守卫：colorTextDescription 墨迹占比≥0.0262（实测 0.0525）"
+                "min_ratio": 0.04,
+                "note": "绝对像素守卫：colorPrimary 点墨迹占比≥0.04（官方四点=colorPrimary，实测 0.0700）"
               }
             ]
           },
@@ -398,10 +401,10 @@
               {
                 "kind": "colorRatio",
                 "anchor": "sp#0",
-                "color": "#8c8c8c",
+                "color": "#1677ff",
                 "tolerance": 2,
-                "min_ratio": 0.0294,
-                "note": "绝对像素守卫：colorTextDescription 墨迹占比≥0.0294（实测 0.0588）"
+                "min_ratio": 0.03,
+                "note": "绝对像素守卫：colorPrimary 点墨迹占比≥0.03（官方四点=colorPrimary，实测 0.0554）"
               }
             ]
           },
@@ -413,10 +416,10 @@
               {
                 "kind": "colorRatio",
                 "anchor": "sp#0",
-                "color": "#7e7e7e",
+                "color": "#1668dc",
                 "tolerance": 2,
-                "min_ratio": 0.0312,
-                "note": "绝对像素守卫：colorTextDescription 墨迹占比≥0.0312（实测 0.0623）"
+                "min_ratio": 0.03,
+                "note": "绝对像素守卫：colorPrimary 点墨迹占比≥0.03（官方四点=colorPrimary，实测 0.0588）"
               }
             ]
           },

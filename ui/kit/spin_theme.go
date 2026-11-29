@@ -24,8 +24,9 @@ type SpinResolved struct {
 	DotSizeSM     float64 // controlHeightLG*0.35 = 14
 	DotSizeLG     float64 // controlHeight = 32
 	ContentHeight float64 // 400
-	DotColor      theme.Color // colorTextDescription
+	DotColor      theme.Color // 官方 .ant-spin-section color=colorPrimary（点/文字均主色蓝）
 	DescColor     theme.Color
+	DescGap       float64 // .ant-spin-section gap=paddingSM
 	FontSize      float64
 }
 
@@ -36,8 +37,9 @@ func ResolveSpin(seed theme.Tokens) SpinResolved {
 		DotSizeSM:     seed.ControlHeightLG * 0.35,
 		DotSizeLG:     seed.ControlHeight,
 		ContentHeight: 400,
-		DotColor:      seed.ColorTextDescription,
-		DescColor:     seed.ColorTextDescription,
+		DotColor:      seed.ColorPrimary,
+		DescColor:     seed.ColorPrimary,
+		DescGap:       seed.PaddingSM,
 		FontSize:      seed.FontSize,
 	}
 }

@@ -1,0 +1,39 @@
+{
+ "checks": [
+  {
+   "name": "中号点径",
+   "card": "基本用法",
+   "cls_contains": "ant-spin-dot-holder",
+   "dim": "w",
+   "expect": 20
+  },
+  {
+   "name": "中号点高",
+   "card": "基本用法",
+   "cls_contains": "ant-spin-dot-holder",
+   "dim": "h",
+   "expect": 20
+  },
+  {
+   "name": "小号点径",
+   "card": "各种大小",
+   "cls_contains": "ant-spin-sm",
+   "dim": "w",
+   "expect": 14
+  },
+  {
+   "name": "大号点径",
+   "card": "各种大小",
+   "cls_contains": "ant-spin-lg",
+   "dim": "w",
+   "expect": 32
+  },
+  {
+   "name": "点色",
+   "card": "基本用法",
+   "cls_contains": "ant-spin-dot-item",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(22, 104, 220)"
+  }
+ ]
+}

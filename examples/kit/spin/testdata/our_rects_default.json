@@ -1,0 +1,72 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 566.4285714285714,
+    "w": 1152,
+    "h": 377.1428571428571,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明classNamesRecord\u003c[SemanticDOM](#semantic-dom), string\u003e | (in-用于自定义组件内部各语义化结构的 class，支持对象或函数delaynumber (毫秒)-延迟显示加载效果的时间（防止闪烁）descriptionReactNode-可以自定义描述文案fullscreenbooleanfalse显示带有 `Spin` 组件的背景indicatorReactNode-加载指示符percentnumber | 'auto'-展示进度，当设置 `percent=\"auto\"` 时会预估一个永远不会停止的进度sizestringmedium组件大小，可选值为 `small` `medium` `large`spinningbooleantrue是否为加载中状态stylesRecord\u003c[SemanticDOM](#semantic-dom), CSSProperties-用于自定义组件内部各语义化结构的行内 style，支持对象或函数tipReactNode-当作为包裹元素时，可以自定义描述文案。已废弃，请使用 `description`wrapperClassNamestring-包装器的类属性。已废弃，请使用 `classNames.root`"
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 142.55419921875,
+    "h": 69.71428571428572,
+    "text": "基本官方 basic：默认 spinner。"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 245.28571428571428,
+    "w": 94.84814453125,
+    "h": 103.71428571428572,
+    "text": "带描述官方 tip：带描述。"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 371,
+    "w": 122.19775390625,
+    "h": 81.71428571428572,
+    "text": "尺寸官方 size：large 大号。"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 474.7142857142857,
+    "w": 139.5732421875,
+    "h": 69.71428571428572,
+    "text": "百分比官方 percent：50% 进度。"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 1033.3232421875,
+    "h": 107.57142857142856,
+    "text": "说明· 加载指示器（对齐 antd Spin 6.5.1：旋转环 + 描述 + percent + 尺寸）· 几何官方 prepareComponentToken verbatim（dotSize=controlHeightLG/2=20/dotSizeSM=controlHeightLG*0.35=14/dotSizeLG=controlHeight=32、spinDotDefault=colorTextDescription）· 实例模式：圆弧环（静态表示 spinner 一帧）+ 描述文本 + percent；spinning=false 不渲染· 未实现：转圈动画(DIFF-001)/包裹内容+fullscreen(DIFF-002)/custom indicator(DIFF-003)/classNames(DIFF-004)"
+  },
+  "sp#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 20,
+    "h": 20,
+    "text": ""
+  },
+  "sp#1": {
+    "x": 24,
+    "y": 295,
+    "w": 68.5849609375,
+    "h": 54,
+    "text": ""
+  },
+  "sp#2": {
+    "x": 24,
+    "y": 420.7142857142857,
+    "w": 32,
+    "h": 32,
+    "text": ""
+  },
+  "sp#3": {
+    "x": 24,
+    "y": 524.4285714285714,
+    "w": 20,
+    "h": 20,
+    "text": ""
+  }
+}

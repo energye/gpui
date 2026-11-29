@@ -1710,3 +1710,11 @@
 | kit | `ui/kit/carousel_render.go` | 点间隔 2×dotGap（marginInline 两侧）；箭头改 `prim.PaintAntdIcon(left/right)` 白 chevron | 官方几何/结构 |
 | 工具 | `scripts/spectools/officialcheck.go` | `ocCheck` 增可选 `Tag`（按元素标签名精确隔离；空=不过滤，向后兼容） | 同 cls 跨标签复用隔离 |
 | 示例 | `examples/kit/carousel` | `P-INK dark/dark-compact` min_ratio→0.0003；benchmark 注记；`official_dom_*.json`+`officialcheck_*.json` 四主题各 7 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Spin 收口：四点旋转符/colorPrimary/percent 环）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/spin_theme.go` | DotColor/DescColor=colorPrimary（此前 colorTextDescription）；+DescGap=paddingSM | 官方 .ant-spin-section color=colorPrimary |
+| kit | `ui/kit/spin_render.go` | 圆弧环→四点旋转符 `paintDots`（item=(dotSize−2)/2、scale0.75、菱形四向）；percent `paintProgress` 环进度+百分比；描述 gap=paddingSM | 官方 spin 结构 verbatim |
+| 示例 | `examples/kit/spin` | P-INK 四主题改 colorPrimary（#1677ff/#1668dc）；benchmark 注记；`official_dom_*.json`+`officialcheck_*.json` 四主题各 5 行 | 四主题读数 0 红 0 unmatched |

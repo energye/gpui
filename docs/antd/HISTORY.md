@@ -3422,3 +3422,22 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/kit/carousel` + `./scripts/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 7 行 0 红 0 unmatched；officialrect red=0（unmatched=174 报告面）；api-audit red=0（7 implemented+9 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/carousel` 绿；tree officialcheck 复核 0 红（工具加法无回归）。
 - **评估（转 🟩）：是**——点/箭头几何与颜色对齐官方读数；余为既有声明差异。
 - **提交**：本提交（`[组件] Carousel 收口：点间隔/点色 colorBgContainer/箭头透明白 chevron + 官方四主题读数（🟨→🟩）`）。
+
+### 组件轮：Spin 收口（🟨→🟩，第五十八个）（F5 反馈，2026-11-29）
+
+- **实现**：
+  - **形状根因修正：圆弧环→官方四点旋转符**。官方 spinner 是 `.ant-spin-dot`（dotSize 方框）内 4 个 `.ant-spin-dot-item`（四角圆点，整体 rotate(45deg) 呈菱形、逐点 opacity 0.3→1 闪烁）。此前画的是圆弧环（形状完全不同）。改 `paintDots`：四点定位 N/E/S/W（距心 =（dot/2−item/2)×√2），item=(dotSize−marginXXS/2)/2=9·6·15、半径 ×scale 0.75、逐点 opacity 序列取一瞬（首点峰值=实色主色）。
+  - **颜色根因修正：description 灰→colorPrimary**。官方 `.ant-spin-section { color: colorPrimary }` → 四点、描述文字（`.ant-spin-description`）均主色蓝（default/compact #1677ff、dark/dark-compact #1668dc）。此前 DotColor/DescColor 误用 colorTextDescription 灰。
+  - **percent 环形进度**：官方 percent 态为 SVG 环进度（`.ant-spin-dot-circle`）；改 `paintProgress`（rail + 按 percent 的进度弧 + 中间百分比文字），此前是整环+文字。
+  - **描述 gap**：官方 `.ant-spin-section gap=paddingSM`（dot 到文字间距 12，compact 8）；此前硬编码 8。
+  - 尺寸 token 已对（dotSize=controlHeightLG/2：default 20 / compact 17.5；SM 14/12.25；LG 32/28）。
+- **spec**：P-INK 四主题从 colorTextDescription 灰改 colorPrimary（default/compact #1677ff、dark/dark-compact #1668dc）机检（4 点实色占比：default/dark 0.0700、compact 0.0554、dark-compact 0.0588 → 阈值 0.04/0.03，V9）；benchmark 几何注记 dotColor/dotItem/shape/descGap。
+- **性能**：mount 0.01ms 量级 / 稳态 0 帧（静态窗）。
+- **冗余复盘**：几何/颜色单点 `ResolveSpin`；四点/环进度单点 `paintDots`/`paintProgress`；文字复用 `prim.NewLabel`。无重复副本。
+- **根因与修复层**：缺口=形状（环≠四点）、颜色（灰≠主色）、percent 形态、间距。全部修在组件层 `spin_theme.go`+`spin_render.go`（能力所在层，非示例绕）。
+- **方案取舍**：转圈动画仍挂 DIFF-001（静态画一帧四点序列；首点取峰值实色以便机检色值）；tie-break：四点颜色统一 colorPrimary、逐点 opacity 近似官方闪烁序列（未做逐帧相位）。
+- **完美形态四象限**：API 7 implemented/4 diff U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 5 行 0 红 0 unmatched U；交互（spinning 开关/delay）U；动画（转圈）挂 DIFF-001。
+- **未做（如实标注）**：转圈动画（DIFF-001）/包裹内容 nested（DIFF-002）/fullscreen 遮罩铺满宿主（DIFF-003）/custom indicator（DIFF-004）/percent SVG 精确环（用近似环）/classNames。
+- **验收证据**：`go build ./examples/kit/spin` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 5 行 0 红 0 unmatched；officialrect red=0（unmatched=28 报告面）；api-audit red=0（7 implemented+4 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/spin` 绿。
+- **评估（转 🟩）：是**——形状/颜色/尺寸对齐官方读数；余为既有声明差异。
+- **提交**：本提交（`[组件] Spin 收口：四点旋转符/colorPrimary/percent 环进度 + 官方四主题读数（🟨→🟩）`）。

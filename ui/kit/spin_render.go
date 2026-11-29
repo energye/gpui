@@ -14,6 +14,7 @@ package kit
 // （DIFF 挂账），静态窗画一个圆弧环 + 缺口表示 spinner。
 
 import (
+	"math"
 	"time"
 
 	"github.com/energye/gpui/ui/kit/internal/prim"
@@ -53,7 +54,7 @@ func (in *SpinInstance) refresh() {
 	in.w, in.h = dot, dot
 	desc := SpinDescription(in.props)
 	if desc != "" {
-		in.h = dot + 8 + in.r.FontSize*in.ctx.Theme.LineHeight
+		in.h = dot + in.r.DescGap + in.r.FontSize*in.ctx.Theme.LineHeight
 		probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 		dw := probe.MeasureWidth(desc)
 		if dw > in.w {
@@ -98,34 +99,60 @@ func (in *SpinInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 		rendering.FillRect(pc, 0, 0, size.Width, size.Height, m.R, m.G, m.B, m.A)
 	}
 	dot := SpinDotSize(in.props, r.DotSize, r.DotSizeSM, r.DotSizeLG)
-	stroke := dot / 8
-	if stroke < 2 {
-		stroke = 2
-	}
-	radius := dot/2 - stroke/2
 	cx := size.Width / 2
 	cy := dot/2 + (size.Height-dot)/2
 	if !in.props.Fullscreen {
 		cy = dot / 2
 	}
-	// 轨道环（淡）。
-	railCol := theme.RGBA(0, 0, 0, 0)
-	_ = railCol
-	rendering.StrokeArc(pc, cx, cy, radius, 0, 360, stroke, r.DotColor.R, r.DotColor.G, r.DotColor.B, r.DotColor.A*0.2)
-	// 旋转弧（约 90°，静态表示 spinner 一帧）。
-	rendering.StrokeArc(pc, cx, cy, radius, -90, 0, stroke, r.DotColor.R, r.DotColor.G, r.DotColor.B, r.DotColor.A)
-	// 描述。
+	// 官方：非 percent=四点旋转符（colorPrimary）；percent=环进度。
+	if in.props.PercentSet {
+		in.paintProgress(pc, cx, cy, dot, r.DotColor, in.props.Percent)
+	} else {
+		in.paintDots(pc, cx, cy, dot, r.DotColor)
+	}
+	// 描述（gap=paddingSM）。
 	desc := SpinDescription(in.props)
 	if desc != "" {
 		tw := in.measure(desc)
-		in.paintText(pc, desc, (size.Width-tw)/2, dot+8, r.FontSize, r.DescColor)
+		in.paintText(pc, desc, (size.Width-tw)/2, dot+r.DescGap, r.FontSize, r.DescColor)
 	}
-	// percent。
-	if in.props.PercentSet {
-		txt := itoaInt(int(in.props.Percent+0.5)) + "%"
-		tw := in.measure(txt)
-		in.paintText(pc, txt, (size.Width-tw)/2, cy-r.FontSize/2, r.FontSize, r.DescColor)
+}
+
+// paintDots draws the official 4-dot spinner（四点围成方、整体旋转 45°→菱形；静止帧）。
+func (in *SpinInstance) paintDots(pc *rendering.PaintContext, cx, cy, dot float64, col theme.Color) {
+	item := (dot - in.ctx.Theme.MarginXXS/2) / 2 // 官方 dot-item-size=(dotSize−marginXXS/2)/2
+	if item <= 0 {
+		item = dot / 4
 	}
+	rr := item / 2 * 0.75 // 官方 dot-item transform scale(0.75)
+	d := (dot/2 - item/2) * math.Sqrt2
+	pts := [4][2]float64{{cx, cy - d}, {cx + d, cy}, {cx, cy + d}, {cx - d, cy}}
+	ops := [4]float64{1.0, 0.7, 0.4, 0.3} // 官方逐点 opacity 走 0.3→1→0.3；静止帧取一瞬（首点峰值=实色主色）
+	for i := 0; i < 4; i++ {
+		rendering.FillRoundRect(pc, pts[i][0]-rr, pts[i][1]-rr, 2*rr, 2*rr, rr, col.R, col.G, col.B, col.A*ops[i])
+	}
+}
+
+// paintProgress draws the circular percent progress ring（官方 percent 环形进度）。
+func (in *SpinInstance) paintProgress(pc *rendering.PaintContext, cx, cy, dot float64, col theme.Color, percent float64) {
+	stroke := dot / 8
+	if stroke < 2 {
+		stroke = 2
+	}
+	radius := dot/2 - stroke/2
+	rendering.StrokeArc(pc, cx, cy, radius, 0, 360, stroke, col.R, col.G, col.B, col.A*0.2)
+	frac := percent / 100
+	if frac < 0 {
+		frac = 0
+	} else if frac > 1 {
+		frac = 1
+	}
+	if frac > 0 {
+		rendering.StrokeArc(pc, cx, cy, radius, -90, -90+360*frac, stroke, col.R, col.G, col.B, col.A)
+	}
+	txt := itoaInt(int(percent+0.5)) + "%"
+	tw := in.measure(txt)
+	in.paintText(pc, txt, cx-tw/2, cy-in.r.FontSize/2, in.r.FontSize, in.r.DescColor)
 }
 
 func (in *SpinInstance) paintText(pc *rendering.PaintContext, text string, x, y, fontSize float64, col theme.Color) {
