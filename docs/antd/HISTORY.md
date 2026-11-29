@@ -3268,3 +3268,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 9 行 0 红 0 unmatched；officialrect red=0（unmatched=12 报告面）；api-audit red=0；coverage PASS（4 分区 7 用例 apiRows=23）；`go test ./ui/kit ./examples/kit/pagination` 绿；本轮仅动组件专属文件。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（size changer/quick jumper/classNames/simple 输入框）。
 - **提交**：本提交（`[组件] Pagination 收口：官方页码项/间距几何 + prev-next 图标 + 切页回调（🟨→🟩）`）。
+
+### 组件轮：Steps 收口（🟨→🟩，第四十九个）（F5 导航，2026-11-29）
+
+- **实现**：
+  - **官方几何**：图标 32（small 24，compact 28）圆形且 default 变体无描边；完成图标底 `colorPrimaryBg` + 14px 主色勾；进行中底主色 + 白色序号；等待底 `colorFillQuaternary` + `colorTextLabel` 序号；标题 16/24（compact 14/22）、副标题 14/22（左距 8）、描述 14/22（compact 12/20）；rail 1px `colorSplit`（完成段主色）；有描述时容器高 = 图标 + 22（54/48）。
+  - **布局修正**：标题在图标行内垂直居中（offset 4）；描述固定排在图标下方（原先仅在 titlePlacement=vertical 绘制，水平模式丢失描述）；item 宽按宿主宽均分；描述/标题颜色按状态（进行中正文色、其余描述色）。
+- **spec**：4 分区 11 用例、2 夹具（st#0 基本用法 / st#1 步骤运行错误）、minElements 2；差异 DIFF-001..004。
+- **性能**：mount 0.045ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：图标/rail/标题/描述单点绘制；几何/颜色单点 `ResolveSteps`；勾图标复用 `PaintAntdIcon`，无第二套步骤渲染。
+- **根因与修复层**：缺口=水平模式描述丢失、标题字号 14（应 16）、图标带描边、rail 2px、等待底用 colorFillContent（应 quaternary）（组件层 `steps_theme.go`/`steps_render.go` 修复）。
+- **文档修正**：上一轮 Pagination 状态替换误伤 Steps 行（变成伪绿），本轮已按 5e0852fb 原文恢复并重新以真实读数转绿。
+- **方案取舍**：outlined/navigation/panel 变体（DIFF-001）、maxCount 省略（DIFF-002）、clickable hover（DIFF-003）、自定义 icon 节点（DIFF-004）维持声明差异。
+- **完美形态四象限**：逻辑 单测（示例 drift guard）+ facts（步骤数/当前/图标/字号/行高/rail/高度）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 10 行 0 红 0 unmatched U；交互 11 例（点步骤回调、错误态）U；动画：无。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 10 行 0 红 0 unmatched；officialrect red=0（unmatched=98 报告面）；api-audit red=0；coverage PASS（4 分区 11 用例 apiRows=25）；`go test ./ui/kit ./examples/kit/steps` 绿；本轮仅动组件专属文件与示例。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（变体/maxCount/hover/icon 节点）。
+- **提交**：本提交（`[组件] Steps 收口：图标/标题/描述带几何 + rail 1px + 点击回调（🟨→🟩）`）。

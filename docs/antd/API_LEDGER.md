@@ -1635,3 +1635,11 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/pagination_render.go` | 页码项白底 + 选中主色描边、未选中不描边；prev/next 改 12px `left/right` anticon（disabled colorTextDisabled）；省略号无底无框 | 官方几何 |
 | 示例 | `examples/kit/pagination` | 2 官方卡（基本 / 更多）；facts 覆盖页数/当前页/项尺寸/间距/圆角/颜色 + next 切页回调；`official_dom_*.json` + `officialcheck_*.json` 四主题各 9 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Steps 收口：图标/标题/描述带几何）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/steps_theme.go` | +TitleFontSize（fontSizeLG）/TitleLine（lineHeightLG×fontSizeLG）/ContentFont/ContentLine/RailWidth；WaitIconBg 改 `ColorFillQuaternary` | 官方 style 读数 |
+| kit | `ui/kit/steps_render.go` | 水平模式标题 16/24 垂直居中、描述固定在图标下方并按状态着色、副标题 14/22 左距 8、图标去描边（勾/序号/等待三态）、rail 1px、item 宽按宿宽均分、容器高 = 图标+22 | 官方几何 |
+| 示例 | `examples/kit/steps` | 2 官方卡（基本用法 / 步骤运行错误）；facts 覆盖图标/标题/描述/rail/高度 + 点击回调；`official_dom_*.json` + `officialcheck_*.json` 四主题各 10 行 | 四主题读数 0 红 0 unmatched |

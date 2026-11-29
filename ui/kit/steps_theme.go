@@ -25,8 +25,13 @@ type StepsResolved struct {
 	IconSizeSM     float64 // fontSizeHeading3 = 24
 	DotSize        float64 // controlHeight/4 = 8
 	DotCurrentSize float64 // controlHeightLG/4 = 10
-	TitleLineHeight float64 // controlHeight = 32
-	IconFontSize   float64 // fontSize = 14
+	TitleLineHeight float64 // controlHeight = 32（容器标题行高基线）
+	TitleFontSize   float64 // fontSizeLG = 16
+	TitleLine       float64 // lineHeightLG × fontSizeLG = 24
+	ContentFont     float64 // fontSize = 14
+	ContentLine     float64 // lineHeight × fontSize = 22
+	RailWidth       float64 // lineWidth = 1
+	IconFontSize    float64 // fontSize = 14
 	FinishIconBg   theme.Color
 	FinishBorder   theme.Color
 	WaitIconBg     theme.Color
@@ -46,10 +51,15 @@ func ResolveSteps(seed theme.Tokens) StepsResolved {
 		DotSize:         seed.ControlHeight / 4,
 		DotCurrentSize:  seed.ControlHeightLG / 4,
 		TitleLineHeight: seed.ControlHeight,
+		TitleFontSize:   seed.FontSizeLG,
+		TitleLine:       seed.LineHeightLG * seed.FontSizeLG,
+		ContentFont:     seed.FontSize,
+		ContentLine:     seed.LineHeight * seed.FontSize,
+		RailWidth:       seed.LineWidth,
 		IconFontSize:    seed.FontSize,
 		FinishIconBg:    seed.ControlItemBgActive,
 		FinishBorder:    seed.ColorPrimary,
-		WaitIconBg:      seed.ColorFillContent,
+		WaitIconBg:      seed.ColorFillQuaternary,
 		WaitIconColor:   seed.ColorTextLabel,
 		ProcessColor:    seed.ColorPrimary,
 		ErrorColor:      seed.ColorError,

@@ -36,10 +36,13 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	stBasic    = "基本"
-	stError    = "错误态"
-	stDot      = "点状"
-	stVertical = "垂直"
+	stBasic = "基本用法"
+	stError = "步骤运行错误"
+)
+
+var (
+	stClicked     int
+	stChangeCount int
 )
 
 type stFixture struct {
@@ -50,9 +53,9 @@ type stFixture struct {
 
 func stItems() []kit.StepsItem {
 	return []kit.StepsItem{
-		{Title: "Finished", Description: "This is a description."},
-		{Title: "In Process", SubTitle: "Left 00:00:08", Description: "This is a description."},
-		{Title: "Waiting", Description: "This is a description."},
+		{Title: "Finished", Content: "This is a content."},
+		{Title: "In Progress", SubTitle: "Left 00:00:08", Content: "This is a content."},
+		{Title: "Waiting", Content: "This is a content."},
 	}
 }
 
@@ -63,49 +66,44 @@ func stFixtures() []stFixture {
 	f0.TrackID = "st#0"
 	f0.CurrentSet = true
 	f0.Current = 1
+	f0.Width = 1152
 	f0.Items = stItems()
+	f0.OnChange = func(cur int) { stClicked = cur; stChangeCount++ }
 
 	f1 := def
 	f1.TrackID = "st#1"
 	f1.CurrentSet = true
-	f1.Current = 2
+	f1.Current = 1
 	f1.Status = kit.StepsError
 	f1.StatusSet = true
+	f1.Width = 1152
 	f1.Items = stItems()
-
-	f2 := def
-	f2.TrackID = "st#2"
-	f2.Type = "dot"
-	f2.CurrentSet = true
-	f2.Current = 1
-	f2.Items = stItems()
-
-	f3 := def
-	f3.TrackID = "st#3"
-	f3.Orientation = "vertical"
-	f3.CurrentSet = true
-	f3.Current = 1
-	f3.Items = stItems()
+	f1.OnChange = func(cur int) { stClicked = cur; stChangeCount++ }
 
 	return []stFixture{
 		{ID: "st#0", Demo: stBasic, Props: f0},
 		{ID: "st#1", Demo: stError, Props: f1},
-		{ID: "st#2", Demo: stDot, Props: f2},
-		{ID: "st#3", Demo: stVertical, Props: f3},
 	}
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	r := kit.ResolveSteps(tokens)
 	for i, f := range stFixtures() {
 		id := fmt.Sprintf("st#%d.", i)
 		inst := kit.BuildSteps(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
-		out[id+"steps"] = inst.StepCount()
-		out[id+"current"] = inst.Current()
-		out[id+"status"] = string(f.Props.Status)
-		out[id+"vertical"] = kit.StepsIsVertical(f.Props)
-		out[id+"type"] = f.Props.Type
+		out[id+"steps"] = float64(inst.StepCount())
+		out[id+"current"] = float64(inst.Current())
+		out[id+"status"] = string(kit.StepsItemStatus(f.Props, f.Props.Current))
+		out[id+"icon_size"] = r.IconSize
+		out[id+"title_font"] = r.TitleFontSize
+		out[id+"title_line"] = r.TitleLine
+		out[id+"content_line"] = r.ContentLine
+		out[id+"rail_w"] = r.RailWidth
+		out[id+"height"] = r.IconSize + r.ContentLine
 	}
+	out["st.clicked"] = float64(stClicked)
+	out["st.change_count"] = float64(stChangeCount)
 	return out
 }
 
@@ -134,16 +132,14 @@ func stPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "steps", Title: "Steps 步骤条",
 		What: []string{
-			"步骤条（对齐 antd Steps 6.5.1：水平/垂直 + 图标/点状 + wait/process/finish/error 四态）",
-			"几何官方 prepareComponentToken verbatim（iconSize=controlHeight=32/iconSizeSM=fontSizeHeading3=24/dotSize=controlHeight/4=8/titleLineHeight=32、waitIconBg=colorFillContent、finishIconBg=controlItemBgActive、finishBorder=colorPrimary）",
-			"实例模式：图标圆（finish 勾/process 序号/wait 灰/error ×）+ 连接线；dot 类型圆点；点击项切步（onChange）",
-			"未实现：inline/navigation/panel 类型(DIFF-001)/maxCount 聚合(DIFF-002)/classNames(DIFF-003)",
+			"步骤条（对齐 antd Steps 6.5.1：图标 + 标题/副标题 + 描述 + 连接线，水平/垂直）",
+			"官方几何：图标 32（small 24）圆形无描边、标题 16/24、副标题 14/22（左距 8）、描述 14/22、rail 1px colorSplit、完成底 colorPrimaryBg + 主色勾、进行中底主色 + 白色序号、等待底 colorFillQuaternary + 文字 0.65",
+			"有描述时容器高 = 图标 + 22（54/48）；描述在图标下方、颜色按状态（进行中正文色，其余描述色）",
+			"未实现：outlined/navigation/panel 变体(DIFF-001)/maxCount 省略(DIFF-002)/clickable hover(DIFF-003)/icon 自定义节点(DIFF-004)",
 		},
 		Demos: []doc.Demo{
-			{Title: stBasic, Note: "官方 basic：3 步当前第 2 步。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stBasic) }},
-			{Title: stError, Note: "官方 error：错误态步骤。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stError) }},
-			{Title: stDot, Note: "官方 progress-dot：点状步骤条。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stDot) }},
-			{Title: stVertical, Note: "官方 vertical：垂直步骤条。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stVertical) }},
+			{Title: stBasic, Note: "官方 simple：3 步，当前第 2 步。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stBasic) }},
+			{Title: stError, Note: "官方 error：当前步运行错误。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stError) }},
 		},
 		API: stepsAPITable(),
 	}
@@ -197,7 +193,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit steps — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit steps — 2 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, stPage{})
 	if err != nil {
@@ -250,7 +246,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F5-steps", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F5-steps", "ok": true, "demos": 2, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

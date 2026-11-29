@@ -1,0 +1,74 @@
+{
+ "checks": [
+  {
+   "name": "图标宽",
+   "card": "基本用法",
+   "cls_contains": "ant-steps-item-icon",
+   "prop": "width",
+   "expect": 28.0
+  },
+  {
+   "name": "图标高",
+   "card": "基本用法",
+   "cls_contains": "ant-steps-item-icon",
+   "prop": "height",
+   "expect": 28.0
+  },
+  {
+   "name": "图标圆角",
+   "card": "基本用法",
+   "cls_contains": "ant-steps-item-icon",
+   "prop": "borderTopLeftRadius",
+   "expect": 28.0
+  },
+  {
+   "name": "勾图标色",
+   "card": "基本用法",
+   "cls_contains": "ant-steps-item-icon-finish",
+   "prop": "color",
+   "expect_text": "rgb(22, 104, 220)"
+  },
+  {
+   "name": "进行中序号色",
+   "card": "基本用法",
+   "cls_contains": "ant-steps-item-icon-number",
+   "prop": "color",
+   "expect_text": "rgb(255, 255, 255)"
+  },
+  {
+   "name": "标题字号",
+   "card": "基本用法",
+   "cls_contains": "ant-steps-item-title",
+   "prop": "fontSize",
+   "expect": 14.0
+  },
+  {
+   "name": "标题行高",
+   "card": "基本用法",
+   "cls_contains": "ant-steps-item-title",
+   "prop": "lineHeight",
+   "expect": 22.0
+  },
+  {
+   "name": "描述字号",
+   "card": "基本用法",
+   "cls_contains": "ant-steps-item-content",
+   "prop": "fontSize",
+   "expect": 12.0
+  },
+  {
+   "name": "描述行高",
+   "card": "基本用法",
+   "cls_contains": "ant-steps-item-content",
+   "prop": "lineHeight",
+   "expect": 20.0
+  },
+  {
+   "name": "容器高",
+   "card": "基本用法",
+   "cls_contains": "ant-steps-horizontal",
+   "prop": "height",
+   "expect": 48.0
+  }
+ ]
+}

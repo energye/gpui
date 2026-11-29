@@ -589,14 +589,12 @@
     "structure": {
       "sections": [
         "说明",
-        "基本",
-        "错误态",
-        "点状",
-        "垂直",
+        "基本用法",
+        "步骤运行错误",
         "功能 API 表"
       ],
       "apiRows": 25,
-      "minElements": 4
+      "minElements": 2
     },
     "sections": [
       {
@@ -608,12 +606,13 @@
               {
                 "kind": "exists",
                 "anchor": "st",
-                "min": 4
+                "min": 2,
+                "note": "2 个 TrackedRect（st#0..#1）"
               }
             ]
           },
           {
-            "name": "G-05 泛化",
+            "name": "G-05 步骤数",
             "then": [
               {
                 "kind": "fact",
@@ -625,75 +624,171 @@
         ]
       },
       {
-        "name": "基本",
+        "name": "基本用法",
         "cases": [
           {
-            "name": "P-INK 墨迹显形（default）",
+            "name": "P-INK 进行中图标（default）",
             "theme": "default",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "st#0",
-                "color": "#1f1f1f",
+                "color": "#1677ff",
                 "tolerance": 2,
-                "min_ratio": 0.0029,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0029（实测 0.0059）"
+                "min_ratio": 0.012,
+                "note": "当前步图标实心主色"
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark）",
+            "name": "P-INK 进行中图标（dark）",
             "theme": "dark",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "st#0",
-                "color": "#7e7e7e",
+                "color": "#1668dc",
                 "tolerance": 2,
-                "min_ratio": 0.0019,
-                "note": "绝对像素守卫：colorTextDescription 墨迹占比≥0.0019（实测 0.0038）"
+                "min_ratio": 0.012
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（compact）",
+            "name": "P-INK 进行中图标（compact）",
             "theme": "compact",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "st#0",
-                "color": "#1f1f1f",
+                "color": "#1677ff",
                 "tolerance": 2,
-                "min_ratio": 0.0019,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0019（实测 0.0038）"
+                "min_ratio": 0.012
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark-compact）",
+            "name": "P-INK 进行中图标（dark-compact）",
             "theme": "dark-compact",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "st#0",
-                "color": "#adadad",
+                "color": "#1668dc",
                 "tolerance": 2,
-                "min_ratio": 0.0022,
-                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.0022（实测 0.0043）"
+                "min_ratio": 0.012
               }
             ]
           },
           {
-            "name": "ST-b1 当前1",
+            "name": "ST-b1 基本几何（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
+                "expr": "fact:st#0.steps",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
                 "expr": "fact:st#0.current",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:st#0.icon_size",
+                "expect": 32
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:st#0.title_font",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:st#0.title_line",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:st#0.content_line",
+                "expect": 22
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:st#0.rail_w",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:st#0.height",
+                "expect": 54
+              }
+            ]
+          },
+          {
+            "name": "ST-b1c 基本几何（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:st#0.icon_size",
+                "expect": 28
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:st#0.title_font",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:st#0.title_line",
+                "expect": 22
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:st#0.content_line",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:st#0.height",
+                "expect": 48
+              }
+            ]
+          },
+          {
+            "name": "ST-c1 点击步骤回调",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "st#0"
+              },
+              {
+                "waitFor": "frames:1"
+              },
+              {
+                "click": {
+                  "anchor": "st#0",
+                  "frac": [
+                    0.75,
+                    0.2
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:st.clicked",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:st.change_count",
                 "expect": 1
               }
             ]
@@ -701,48 +796,16 @@
         ]
       },
       {
-        "name": "错误态",
+        "name": "步骤运行错误",
         "cases": [
           {
-            "name": "ST-e1 error",
+            "name": "ST-e1 错误态（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:st#1.status",
                 "expect": "error"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "点状",
-        "cases": [
-          {
-            "name": "ST-d1 dot",
-            "theme": "default",
-            "then": [
-              {
-                "kind": "fact",
-                "expr": "fact:st#2.type",
-                "expect": "dot"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "垂直",
-        "cases": [
-          {
-            "name": "ST-v1 vertical",
-            "theme": "default",
-            "then": [
-              {
-                "kind": "fact",
-                "expr": "fact:st#3.vertical",
-                "expect": true
               }
             ]
           }

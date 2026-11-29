@@ -23,14 +23,14 @@ import (
 
 // StepsInstance owns one mounted Steps render tree.
 type StepsInstance struct {
-	props  StepsProps
-	ctx    ScopeCtx
-	r      StepsResolved
-	region *behavior.InteractiveRegion
-	face   *rendering.RenderBox
-	outer  rendering.RenderObject
+	props     StepsProps
+	ctx       ScopeCtx
+	r         StepsResolved
+	region    *behavior.InteractiveRegion
+	face      *rendering.RenderBox
+	outer     rendering.RenderObject
 	itemRects []rendering.Rect
-	w, h   float64
+	w, h      float64
 }
 
 // BuildSteps constructs one Steps render subtree.
@@ -63,6 +63,7 @@ func (in *StepsInstance) refresh() {
 	if in.props.Size == "small" {
 		iconSize = in.r.IconSizeSM
 	}
+	titleVert := in.props.TitlePlacement == "vertical"
 	in.itemRects = in.itemRects[:0]
 	if vertical {
 		itemH := in.r.TitleLineHeight + 8
@@ -79,14 +80,19 @@ func (in *StepsInstance) refresh() {
 		}
 	} else {
 		itemW := in.itemWidth()
+		if in.props.Width > 0 && n > 0 {
+			itemW = in.props.Width / float64(n)
+		}
 		in.w = float64(n) * itemW
-		in.h = iconSize + 8
-		if in.props.TitlePlacement != "vertical" {
-			in.h = in.r.TitleLineHeight
-		} else {
-			in.h = iconSize + 8 + in.r.IconFontSize*2
+		// 官方：图标 32（small 24）+（有描述时）正文行 22；标题行 24 居中在图标行内。
+		in.h = iconSize
+		if in.hasDesc() {
+			in.h = iconSize + in.r.ContentLine
+		}
+		if titleVert {
+			in.h = iconSize + in.r.TitleLine + in.r.ContentLine
 			if in.hasDesc() {
-				in.h += in.r.IconFontSize * 2
+				in.h += in.r.ContentLine
 			}
 		}
 		for i := 0; i < n; i++ {
@@ -114,6 +120,9 @@ func (in *StepsInstance) hasDesc() bool {
 }
 
 func (in *StepsInstance) itemWidth() float64 {
+	if in.props.Width > 0 && len(in.props.Items) > 0 {
+		return in.props.Width / float64(len(in.props.Items))
+	}
 	w := 160.0
 	if in.props.Type == "navigation" || in.props.Type == "inline" {
 		w = 120
@@ -156,57 +165,84 @@ func (in *StepsInstance) paintHorizontal(pc *rendering.PaintContext, size render
 	}
 	itemW := in.itemWidth()
 	titleVert := in.props.TitlePlacement == "vertical"
-	cy := iconSize / 2
-	if !titleVert {
-		cy = size.Height / 2
-	} else {
-		cy = iconSize/2 + 4
-	}
 	n := len(in.props.Items)
+	cy := iconSize / 2
+	titleY := (iconSize - r.TitleLine) / 2
 	for i, it := range in.props.Items {
 		st := StepsItemStatus(in.props, i)
-		iconCX := float64(i)*itemW + iconSize/2
-		// 连接线（项之间）。
+		itemX := float64(i) * itemW
+		iconCX := itemX + iconSize/2
+		// 连接线（官方 rail：1px，图标右侧到下一图标）。
 		if i < n-1 {
-			lx := float64(i)*itemW + iconSize
 			railCol := r.RailColor
 			nextSt := StepsItemStatus(in.props, i+1)
 			if st == StepsFinish && nextSt != StepsWait {
 				railCol = r.FinishBorder
 			}
-			rendering.FillRect(pc, lx, cy-1, itemW-iconSize, 2, railCol.R, railCol.G, railCol.B, railCol.A)
+			rendering.FillRect(pc, itemX+iconSize, cy-r.RailWidth/2, itemW-iconSize, r.RailWidth, railCol.R, railCol.G, railCol.B, railCol.A)
 		}
-		// 图标。
 		in.paintIcon(pc, iconCX, cy, iconSize, i, st, it)
-		// 标题（图标右侧或下方）。
-		titleX := iconCX + iconSize/2 + 8
-		titleY := cy
 		if titleVert {
-			titleX = iconCX
-			titleY = iconSize + 8 + r.IconFontSize/2
-		}
-		in.paintText(pc, it.Title, titleX, titleY, r.IconFontSize, r.TitleColor)
-		if titleVert && it.Description != "" {
-			in.paintText(pc, it.Description, iconCX, titleY+r.IconFontSize*1.5, r.IconFontSize, r.DescColor)
-		} else if !titleVert && it.SubTitle != "" {
-			in.paintText(pc, it.SubTitle, titleX+in.measure(it.Title)+6, titleY, r.IconFontSize, r.DescColor)
-		}
-		// content：项详情（图标下方）。
-		if titleVert && it.Content != "" {
-			in.paintText(pc, it.Content, iconCX, titleY+r.IconFontSize*1.5, r.IconFontSize, r.DescColor)
-		}
-		// percent：当前 process 步骤进度条（图标下方横条）。
-		if st == StepsProcess && in.props.PercentSet {
-			bw := itemW - iconSize - 16
-			by := cy + iconSize/2 + 6
-			rendering.FillRect(pc, iconCX-iconSize/2, by, bw, 2, r.RailColor.R, r.RailColor.G, r.RailColor.B, r.RailColor.A)
-			pw := bw * in.props.Percent / 100
-			if pw > bw {
-				pw = bw
+			in.paintText(pc, it.Title, itemX, iconSize+2, r.TitleFontSize, in.titleColor(st))
+			y := iconSize + 2 + r.TitleLine
+			if it.SubTitle != "" {
+				in.paintText(pc, it.SubTitle, itemX, y, r.ContentFont, r.DescColor)
+				y += r.ContentLine
 			}
-			rendering.FillRect(pc, iconCX-iconSize/2, by, pw, 2, r.ProcessColor.R, r.ProcessColor.G, r.ProcessColor.B, r.ProcessColor.A)
+			if it.Description != "" {
+				in.paintText(pc, it.Description, itemX, y, r.ContentFont, in.contentColor(st))
+			}
+			continue
+		}
+		tx := itemX + iconSize + 8
+		in.paintText(pc, it.Title, tx, titleY, r.TitleFontSize, in.titleColor(st))
+		if it.SubTitle != "" {
+			sw := in.measureTitle(it.Title, r.TitleFontSize)
+			in.paintText(pc, it.SubTitle, tx+sw+8, (iconSize-r.ContentLine)/2, r.ContentFont, r.DescColor)
+		}
+		if it.Description != "" || it.Content != "" {
+			txt := it.Description
+			if txt == "" {
+				txt = it.Content
+			}
+			in.paintText(pc, txt, tx, iconSize, r.ContentFont, in.contentColor(st))
+		}
+		if st == StepsProcess && in.props.PercentSet {
+			bw := itemW - iconSize - 8
+			by := iconSize + r.ContentLine
+			rendering.FillRect(pc, itemX, by, bw, 2, r.RailColor.R, r.RailColor.G, r.RailColor.B, r.RailColor.A)
+			pw := bw * in.props.Percent / 100
+			rendering.FillRect(pc, itemX, by, pw, 2, r.ProcessColor.R, r.ProcessColor.G, r.ProcessColor.B, r.ProcessColor.A)
 		}
 	}
+}
+
+// titleColor resolves the official title color per step status.
+func (in *StepsInstance) titleColor(st StepsStatus) theme.Color {
+	if st == StepsWait {
+		return in.r.DescColor
+	}
+	if st == StepsError {
+		return in.r.ErrorColor
+	}
+	return in.r.TitleColor
+}
+
+// contentColor resolves the official description color per step status.
+func (in *StepsInstance) contentColor(st StepsStatus) theme.Color {
+	if st == StepsProcess {
+		return in.r.TitleColor
+	}
+	return in.r.DescColor
+}
+
+// measureTitle measures a title at its rendered font size.
+func (in *StepsInstance) measureTitle(text string, fs float64) float64 {
+	if text == "" {
+		return 0
+	}
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fs, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	return probe.MeasureWidth(text)
 }
 
 func (in *StepsInstance) paintVertical(pc *rendering.PaintContext, size rendering.Size) {
@@ -240,10 +276,9 @@ func (in *StepsInstance) paintVertical(pc *rendering.PaintContext, size renderin
 	}
 }
 
-// paintIcon draws one step icon (dot/circle/digit/check/error).
+// paintIcon draws one step icon (dot/circle/number/check/error).
 func (in *StepsInstance) paintIcon(pc *rendering.PaintContext, cx, cy, iconSize float64, idx int, st StepsStatus, it StepsItem) {
 	r := in.r
-	// dot 类型：小圆点。
 	if in.props.Type == "dot" {
 		ds := r.DotSize
 		col := r.WaitIconBg
@@ -258,49 +293,37 @@ func (in *StepsInstance) paintIcon(pc *rendering.PaintContext, cx, cy, iconSize 
 		rendering.FillCircle(pc, cx, cy, ds/2, col.R, col.G, col.B, col.A)
 		return
 	}
-	// 圆形底 + 边框。
-	var bg, border theme.Color
+	// 官方 default 变体：圆形底无描边。
+	var bg, fg theme.Color
 	switch st {
 	case StepsFinish:
-		bg, border = r.FinishIconBg, r.FinishBorder
+		bg, fg = r.FinishIconBg, r.FinishBorder
 	case StepsProcess:
-		bg, border = r.FinishIconBg, r.ProcessColor
+		bg, fg = r.ProcessColor, theme.Hex("#ffffff")
 	case StepsError:
-		bg, border = r.WaitIconBg, r.ErrorColor
+		bg, fg = in.ctx.Theme.ColorErrorBg, r.ErrorColor
 	default:
-		bg, border = r.WaitIconBg, r.WaitIconBg
+		bg, fg = r.WaitIconBg, r.WaitIconColor
 	}
 	rendering.FillCircle(pc, cx, cy, iconSize/2, bg.R, bg.G, bg.B, bg.A)
-	rendering.StrokeCircle(pc, cx, cy, iconSize/2, 1, border.R, border.G, border.B, border.A)
-	// 内容：finish=勾 / error=× / 其余=序号。
+	gs := r.IconFontSize
 	switch st {
 	case StepsFinish:
-		white := theme.Hex("#ffffff")
-		if bg.R > 0.9 && bg.G > 0.9 && bg.B > 0.9 {
-			white = r.FinishBorder
+		pc.Save()
+		pc.Translate(cx-gs/2, cy-gs/2)
+		if !prim.PaintAntdIcon(pc, gs, "check", "outlined", fg, fg, false) {
+			rendering.StrokeLine(pc, cx-4, cy, cx+4, cy+1, 1.6, fg.R, fg.G, fg.B, fg.A)
 		}
-		rendering.StrokeLine(pc, cx-4, cy, cx-1, cy+3, 1.6, white.R, white.G, white.B, white.A)
-		rendering.StrokeLine(pc, cx-1, cy+3, cx+5, cy-4, 1.6, white.R, white.G, white.B, white.A)
+		pc.RestoreCanvas()
 	case StepsError:
-		red := r.ErrorColor
-		rendering.StrokeLine(pc, cx-4, cy-4, cx+4, cy+4, 1.6, red.R, red.G, red.B, red.A)
-		rendering.StrokeLine(pc, cx+4, cy-4, cx-4, cy+4, 1.6, red.R, red.G, red.B, red.A)
+		rendering.StrokeLine(pc, cx-4, cy-4, cx+4, cy+4, 1.6, fg.R, fg.G, fg.B, fg.A)
+		rendering.StrokeLine(pc, cx+4, cy-4, cx-4, cy+4, 1.6, fg.R, fg.G, fg.B, fg.A)
 	default:
-		// 自定义图标（icon）：画一个实心方块占位代替序号。
 		if it.Icon {
-			col := r.WaitIconColor
-			if st == StepsProcess {
-				col = r.ProcessColor
-			}
-			rendering.FillRect(pc, cx-r.IconFontSize/2, cy-r.IconFontSize/2, r.IconFontSize, r.IconFontSize, col.R, col.G, col.B, col.A*0.85)
+			rendering.FillRect(pc, cx-gs/2, cy-gs/2, gs, gs, fg.R, fg.G, fg.B, fg.A*0.85)
 			return
 		}
-		col := r.WaitIconColor
-		if st == StepsProcess {
-			col = r.ProcessColor
-		}
-		// initial：序号从 initial 起计。
-		in.paintText(pc, itoaInt(idx+1+in.props.Initial), cx, cy-r.IconFontSize/2, r.IconFontSize, col)
+		in.paintText(pc, itoaInt(idx+1+in.props.Initial), cx-gs/2, cy-gs*in.ctx.Theme.LineHeight/2, gs, fg)
 	}
 }
 
