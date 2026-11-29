@@ -3603,3 +3603,18 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/kit/theme` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；coverage PASS；`go test ./ui/theme`（golden）绿；api-audit：基座无 props → DIFF-004 挂账（同 F0）。
 - **评估（转 🟩）：是**——换肤基座（算法/Seed/Token）经 facts 全绿 + ui/theme golden 对账官方；api-audit 基座面按 F0 先例挂账。
 - **提交**：本提交（`[组件] Theme 新建收口：换肤基座窗（算法/Seed/Token）⬜→🟩`）。
+
+### 组件轮：Locale 新建闭环（⬜→🟩，第六十八个，最后一个非阻塞项）（F6 基座，2026-11-29）
+
+- **对标（antd locale）**：组件内置文案本地化；zh_CN/en_US 逐条镜像 antd `components/locale`；`LocaleText`/`RegisterLocale` 已在 ui/kit/locale.go（F0-1 基座）。本基座补 **演示窗 + spec + 门禁**。
+- **实现（新建基座窗）**：3 demo——①中文文案（zh-CN：Modal/Empty/Pagination/Transfer 内置文案）；②English 文案（en-US 对应）；③注册自定义语言（RegisterLocale("xx-XX")）。文案以 `text` 子串断言（字符串事实工具不比对，用真窗文本通道）。
+- **spec**：v2（api=LocaleText/RegisterLocale/LocaleTable；case=中文/English/自定义三区 text 断言；differences DIFF-001..003）。
+- **验证**：四主题 `-spec-auto` failed=0（text 子串 确定/暂无数据/下一页、OK/No data/Next Page、Sehr gut/Keine Daten）；四主题 `--audit` failed=0；四主题 `-fp` Δ=0；coverage PASS。
+- **冗余复盘**：文案解析/注册单点 locale.go；组件内置文案全走 LocaleText（写死即缺陷）；窗只做演示；无重复。
+- **根因与修复层**：⬜空目录 → 新建基座窗（七步）；无组件代码新写（LocaleText 基座已建）。
+- **方案取舍**：基座无 props → facts+text 车道（同 F0/Theme）；api-audit 机械面无 props → DIFF-003 挂账。**观察（不在本轮修）**：组件族（calendar/date/color_picker 等）传 `zh_CN`/`en_US`（下划线），而 locale 表注册 `zh-CN`/`en-US`（连字符），`LocaleText("en_US")` 会落 zh-CN 兜底返回中文——记观察，需统一语言标签口径（跨组件回归后另轮处理）。
+- **完美形态四象限**：API（LocaleText/RegisterLocale/LocaleTable）；视觉（基座无自身几何）；交互（zh/en/自定义切换）U；动画 无。
+- **未做（如实标注）**：全量 50+ 语言包（DIFF-001）/Form validateMessages 深合并（DIFF-002）/api-audit 无 props（DIFF-003）/语言标签下划线↔连字符统一（观察）。
+- **验收证据**：`go build ./examples/kit/locale` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；coverage PASS。
+- **评估（转 🟩）：是**——文案表基座（LocaleText/RegisterLocale/zh/en 镜像）经 text 断言全绿 + ui/kit 基座已建；基座面按 F0 先例挂账。
+- **提交**：本提交（`[组件] Locale 新建收口：文案表基座窗（zh/en/自定义）（⬜→🟩）`）。

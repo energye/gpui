@@ -1,0 +1,232 @@
+{
+  "specVersion": 2,
+  "component": "locale",
+  "behaviorPrefix": "LOCALE",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/locale/zh_CN.ts",
+      "style": "components/locale/en_US.ts",
+      "demos": [
+        "zh",
+        "en",
+        "custom"
+      ],
+      "semantic": "",
+      "tests": "components/locale/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "LocaleText",
+      "type": "(lang,key,args...) => string",
+      "default": "-",
+      "table": "locale",
+      "parent": "",
+      "desc": "解析组件内置文案（表→zh-CN 兜底→key）",
+      "kit": "kit.LocaleText"
+    },
+    {
+      "name": "RegisterLocale",
+      "type": "(lang,table)",
+      "default": "-",
+      "table": "locale",
+      "parent": "",
+      "desc": "注册/覆盖语言文案表",
+      "kit": "kit.RegisterLocale"
+    },
+    {
+      "name": "LocaleTable",
+      "type": "map[string]string",
+      "default": "-",
+      "table": "locale",
+      "parent": "",
+      "desc": "dotted key → 文案",
+      "kit": "kit.LocaleTable"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "demos": [
+    {
+      "id": "zh",
+      "file": "-"
+    },
+    {
+      "id": "en",
+      "file": "-"
+    },
+    {
+      "id": "custom",
+      "file": "-"
+    }
+  ],
+  "selectors": [],
+  "tokens": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [],
+  "a11y": [],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "全量 50+ antd 语言包",
+      "official": "antd/locale 全语言",
+      "kit": "zh-CN/en-US 内置 + RegisterLocale 自定义",
+      "why": "按需注册；全量包随需求回填"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "Form validateMessages 全表 / locale 深合并",
+      "official": "locale.Form 深合并",
+      "kit": "zh 默认校验文案 + 组件级 LocaleText",
+      "why": "深合并语义部分挂账"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "api-audit 机械面无 props 文件（基座）",
+      "official": "-",
+      "kit": "Locale 为函数/表，无 *_props.go",
+      "why": "基座 facts+text 车道（同 F0）"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "lang(zh-CN/en-US/custom)×theme(4)",
+    "geometry": "基座无自身几何；文案经 LocaleText 解析为文本",
+    "interactionRules": "LocaleText 表→zh 兜底→key；RegisterLocale 覆盖",
+    "demoCoverage": "基座（zh/en/自定义）",
+    "fixtures": "3 demo",
+    "performance": "无逐帧成本",
+    "gaps": [
+      "全量语言包 DIFF-001",
+      "深合并 DIFF-002",
+      "api-audit 无 props DIFF-003"
+    ]
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "中文文案",
+        "English 文案",
+        "注册自定义语言"
+      ],
+      "apiRows": 3,
+      "minElements": 1
+    },
+    "sections": [
+      {
+        "name": "中文文案",
+        "cases": [
+          {
+            "name": "LC-zh 中文内置文案",
+            "theme": "",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "locale-zh",
+                "substr": "确定"
+              },
+              {
+                "kind": "text",
+                "anchor": "locale-zh",
+                "substr": "暂无数据"
+              },
+              {
+                "kind": "text",
+                "anchor": "locale-zh",
+                "substr": "下一页"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "English 文案",
+        "cases": [
+          {
+            "name": "LC-en 英文内置文案",
+            "theme": "",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "locale-en",
+                "substr": "OK"
+              },
+              {
+                "kind": "text",
+                "anchor": "locale-en",
+                "substr": "No data"
+              },
+              {
+                "kind": "text",
+                "anchor": "locale-en",
+                "substr": "Next Page"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "注册自定义语言",
+        "cases": [
+          {
+            "name": "LC-xx 自定义语言",
+            "theme": "",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "locale-custom",
+                "substr": "Sehr gut"
+              },
+              {
+                "kind": "text",
+                "anchor": "locale-custom",
+                "substr": "Keine Daten"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "全量语言包 DIFF-001",
+      "深合并 DIFF-002",
+      "api-audit 无 props DIFF-003"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/locale.go"
+    ],
+    "window": "locale",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}
