@@ -192,7 +192,7 @@
       "table": "Select props",
       "parent": "select props",
       "desc": "是否根据输入项进行筛选。当其为一个函数时，会接收 `inputValue` `option` 两个参数，当 `option` 符合筛选条件时，应返回 true，反之则返回 false。[示例](#select-demo-search)",
-      "kit": "diff:DIFF-005"
+      "kit": "SelectProps.FilterOption"
     },
     {
       "name": "filterSort",
@@ -221,7 +221,7 @@
       "table": "Select props",
       "parent": "select props",
       "desc": "是否把每个选项的 label 包装到 value 中，会把 Select 的 value 类型从 `string` 变为 { value: string, label: ReactNode } 的格式",
-      "kit": "diff:DIFF-005"
+      "kit": "SelectProps.LabelInValue"
     },
     {
       "name": "listHeight",
@@ -377,7 +377,7 @@
       "table": "Select props",
       "parent": "select props",
       "desc": "选择框弹出的位置",
-      "kit": "diff:DIFF-005"
+      "kit": "SelectProps.Placement"
     },
     {
       "name": "prefix",
@@ -493,7 +493,7 @@
       "table": "Select props",
       "parent": "select props",
       "desc": "自动分词的分隔符或自定义分词函数，仅在 `mode=\"tags\"` 或 `mode=\"multiple\"` 时生效",
-      "kit": "diff:DIFF-005"
+      "kit": "SelectProps.TokenSeparators"
     },
     {
       "name": "value",
@@ -522,7 +522,7 @@
       "table": "Select props",
       "parent": "select props",
       "desc": "设置 false 时关闭虚拟滚动",
-      "kit": "diff:DIFF-005"
+      "kit": "SelectProps.Virtual"
     },
     {
       "name": "onActive",
@@ -559,7 +559,7 @@
       "table": "Select props",
       "parent": "select props",
       "desc": "清除内容时回调",
-      "kit": "diff:DIFF-006"
+      "kit": "SelectProps.OnClear"
     },
     {
       "name": "onDeselect",
@@ -614,7 +614,7 @@
       "table": "Select props",
       "parent": "select props",
       "desc": "下拉列表滚动时的回调",
-      "kit": "diff:DIFF-005"
+      "kit": "SelectProps.OnPopupScroll"
     },
     {
       "name": "onSearch",
@@ -651,7 +651,7 @@
       "table": "showSearch",
       "parent": "showsearch",
       "desc": "是否根据输入项进行筛选。当其为一个函数时，会接收 `inputValue` `option` 两个参数，当 `option` 符合筛选条件时，应返回 true，反之则返回 false。[示例](#select-demo-search)",
-      "kit": "diff:DIFF-005"
+      "kit": "SelectProps.FilterOption"
     },
     {
       "name": "filterSort",
@@ -2710,17 +2710,17 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "自定义弹层方向 placement",
-      "official": "placement = bottomLeft/bottomRight/topLeft/topRight",
-      "kit": "F4 PopupHost 出流已实现（placement=Bottom + 视口 flip/shift，贴底自动翻上）；四角方向 prop 未暴露",
-      "why": "四角方向经官方 diff；默认 bottom 左对齐 = 官方 bottomLeft 行为"
+      "item": "弹层入场动效",
+      "official": "slideUpIn/slideDownIn 过渡",
+      "kit": "无入场动效（直接显隐）",
+      "why": "动效快照能力（CAPABILITY 动效池）"
     },
     {
       "id": "DIFF-002",
-      "item": "虚拟滚动",
-      "official": "virtual 大列表按需建行",
-      "kit": "全量渲染（ListHeight 裁剪视口）",
-      "why": "虚拟滚动 P1"
+      "item": "virtual 开关语义",
+      "official": "virtual=false 关闭虚拟滚动渲染全部",
+      "kit": "默认窗口化；virtual=false 关闭窗口化渲染全部行",
+      "why": "桌面无 DOM，virtual 仅切换窗口化与否（语义等价）"
     },
     {
       "id": "DIFF-003",
@@ -2733,29 +2733,22 @@
       "id": "DIFF-004",
       "item": "loadingIcon/menuItemSelectedIcon",
       "official": "内置 loading/选中图标",
-      "kit": "suffixIcon 已接；loading/选中图标名占位",
+      "kit": "suffixIcon 已接；loading/选中图标内置名未接",
       "why": "禁图资产，图标名等价（loading/selected 图标）"
     },
     {
       "id": "DIFF-005",
-      "item": "web 专属面",
-      "official": "getPopupContainer/fieldNames/optionRender/tagRender/tokenSeparators",
-      "kit": "无 DOM/函数渲染",
-      "why": "桌面无 DOM"
-    },
-    {
-      "id": "DIFF-006",
-      "item": "onClear 回调",
-      "official": "清除回调",
-      "kit": "清除已实现（onChange nil）；onClear 挂账",
-      "why": "onClear 细分回调 P1"
+      "item": "自定义渲染插槽/CSS",
+      "official": "optionRender/tagRender/labelRender/popupRender/fieldNames/maxTagPlaceholder/CSS",
+      "kit": "由组合 Widget/token 承载；无 React 渲染函数/CSS",
+      "why": "C11-B 平台/机制（去 API 无桌面可感知差异）"
     },
     {
       "id": "DIFF-007",
-      "item": "搜索键盘高亮/IME 细节",
+      "item": "搜索 IME 组字",
       "official": "方向键高亮+IME 组合",
-      "kit": "搜索输入/过滤/↑↓/Enter 已接；选项键盘高亮(active 底)与 IME 组字细节挂账",
-      "why": "议题：Select 搜索余项（不得长期挂账）"
+      "kit": "搜索输入/过滤/↑↓/Enter/active 高亮已接；IME 组字宿主承载",
+      "why": "IME 为平台输入法（宿主承载，同 Input 族）"
     },
     {
       "id": "DIFF-008",
@@ -2779,13 +2772,12 @@
     "demoCoverage": "basic/multiple/tags/search/optgroup/size/status/variant/allowClear/maxCount/labelInValue 全实现",
     "fixtures": "sel#0 基本 / sel#1 多选 / sel#2 tags / sel#3 搜索 / sel#4 清除 / sel#5 size-small / sel#6 size-large / sel#7 disabled",
     "gaps": [
-      "自定义弹层方向 placement(DIFF-001)",
-      "虚拟滚动(DIFF-002)",
+      "弹层入场动效(DIFF-001)",
+      "virtual 开关语义(DIFF-002)",
       "classNames(DIFF-003)",
-      "自定义图标(DIFF-004)",
-      "web 专属·optgroup/hide-selected/label-in-value/token/自定义渲染(DIFF-005)",
-      "onClear(DIFF-006)",
-      "搜索选项高亮/IME(DIFF-007)"
+      "自定义 loading/选中图标(DIFF-004)",
+      "自定义渲染插槽/CSS·fieldNames/maxTagPlaceholder(DIFF-005)",
+      "搜索 IME 组字(DIFF-007)"
     ],
     "perf": {
       "mount_ms": 12.42,
@@ -2807,10 +2799,16 @@
         "自定义状态",
         "前后缀",
         "最大选中数量",
+        "分组",
+        "大数据",
+        "获得选项的文本",
+        "自动分词",
+        "隐藏已选择选项",
+        "弹出位置",
         "功能 API 表"
       ],
       "apiRows": 79,
-      "minElements": 8
+      "minElements": 14
     },
     "sections": [
       {
@@ -3515,6 +3513,344 @@
                 "kind": "fact",
                 "expr": "fact:sel#16.max_count",
                 "expect": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "分组",
+        "cases": [
+          {
+            "name": "SEL-g1 分组行",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#23.rows",
+                "expect": 6,
+                "note": "2 组标题 + 4 选项"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#23.nav",
+                "expect": 4,
+                "note": "组标题不计入键盘导航"
+              }
+            ]
+          },
+          {
+            "name": "SEL-g2 分组弹层（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sel#23"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sel#23",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel.popup.h",
+                "expect": 192,
+                "note": "6 行×32（含 2 组标题）"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "大数据",
+        "cases": [
+          {
+            "name": "SEL-big1 窗口化行数",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#24.rows",
+                "expect": 1000
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel#24.nav",
+                "expect": 1000
+              }
+            ]
+          },
+          {
+            "name": "SEL-big2 弹层裁剪（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sel#24"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sel#24",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel.popup.h",
+                "expect": 256,
+                "note": "1000 选项但弹层裁剪到 listHeight 256（窗口化只画可见行）"
+              }
+            ]
+          },
+          {
+            "name": "SEL-big3 滚轮翻窗（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sel#24"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sel#24",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "wheel": {
+                  "dy": 96,
+                  "target": {
+                    "anchor": "sel-popup-sel#24",
+                    "frac": [
+                      0.5,
+                      0.5
+                    ]
+                  }
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel.popup_scroll_count",
+                "expect": 1,
+                "note": "下拉窗口滚动触发 onPopupScroll"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "获得选项的文本",
+        "cases": [
+          {
+            "name": "SEL-liv1 labelInValue 回调（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sel#25"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sel#25",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "sel-popup-sel#25",
+                  "frac": [
+                    0.5,
+                    0.1667
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel.labeled_text",
+                "expect": "Lucy:Lucy",
+                "note": "onChange 携带 {value,label}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自动分词",
+        "cases": [
+          {
+            "name": "SEL-tok1 逗号分词（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sel#26"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sel#26",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "typeText": "apple,banana,"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel.token_values",
+                "expect": "apple,banana",
+                "note": "tokenSeparators 逗号把输入拆成两个 tag"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "隐藏已选择选项",
+        "cases": [
+          {
+            "name": "SEL-hid1 已选不在下拉",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#27.rows",
+                "expect": 3,
+                "note": "options 已排除 Tom"
+              }
+            ]
+          },
+          {
+            "name": "SEL-hid2 下拉高（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sel#27"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sel#27",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel.popup.h",
+                "expect": 96,
+                "note": "3 行×32（Tom 被宿主过滤，仅 Lucy/Jack/Jerry）"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "弹出位置",
+        "cases": [
+          {
+            "name": "SEL-pl1 topLeft",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#28.placement",
+                "expect": "topLeft"
+              }
+            ]
+          },
+          {
+            "name": "SEL-pl2 打开（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sel#28"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sel#28",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel.popup_count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel.popup.h",
+                "expect": 128,
+                "note": "4 选项×32"
               }
             ]
           }

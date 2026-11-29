@@ -30,6 +30,10 @@ type SelectResolved struct {
 	ShowArrowPad       float64 // ceil(fontSize*1.25)
 	SelectorBg         theme.Color // colorBgContainer
 	ListHeight         float64 // 下拉高度（默认 256）
+	// GroupTitleFontSize/Color: 官方 ant-select-item-group（fontSizeSM / colorTextDescription）；
+	// 组标题行高与 option 一致（genItemStyle minHeight=optionHeight）。
+	GroupTitleFontSize float64
+	GroupTitleColor    theme.Color
 }
 
 // ResolveSelect resolves geometry + colors from seed + props.
@@ -51,6 +55,8 @@ func ResolveSelect(seed theme.Tokens, props SelectProps) SelectResolved {
 		ShowArrowPad:       ceilF(seed.FontSize * 1.25),
 		SelectorBg:         seed.ColorBgContainer,
 		ListHeight:         float64(props.ListHeight),
+		GroupTitleFontSize: seed.FontSizeSM,
+		GroupTitleColor:    seed.ColorTextDescription,
 	}
 	if r.ListHeight <= 0 {
 		r.ListHeight = 256

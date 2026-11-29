@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/energye/gpui/examples/internal/doc"
@@ -46,6 +47,12 @@ const (
 	selSt     = "自定义状态"
 	selMax    = "最大选中数量"
 	selSuffix = "前后缀"
+	selGroup  = "分组"
+	selBig    = "大数据"
+	selLabeled = "获得选项的文本"
+	selToken  = "自动分词"
+	selHide   = "隐藏已选择选项"
+	selPlace  = "弹出位置"
 )
 
 var (
@@ -54,6 +61,9 @@ var (
 	selLive0Open  bool // sel#0 展开态（真窗点击改写）
 	selSearchText string
 	selSearchN    int
+	selLabeledText string // label-in-value 最近一次 {value,label}
+	selTokenValues string // 自动分词最近一次值
+	selPopupScrollN int   // 大数据下拉滚动回调次数
 )
 
 func selOpts(labels ...string) []kit.SelectOption {
@@ -206,6 +216,60 @@ func selFixtures() []selFixture {
 	f22.Disabled = true
 	f22.Width = 120
 
+	f23 := def
+	f23.TrackID = "sel#23"
+	f23.Options = []kit.SelectOption{
+		{Label: "Manager", Options: selOpts("Lucy", "Jack")},
+		{Label: "Engineer", Options: selOpts("Tom", "Jerry")},
+	}
+	f23.Placeholder = "Group"
+
+	bigOpts := make([]kit.SelectOption, 1000)
+	for i := range bigOpts {
+		v := fmt.Sprintf("Item %d", i)
+		bigOpts[i] = kit.SelectOption{Label: v, Value: v}
+	}
+	f24 := def
+	f24.TrackID = "sel#24"
+	f24.Options = bigOpts
+	f24.Placeholder = "Big data"
+	f24.OnPopupScroll = func() { selPopupScrollN++ }
+
+	f25 := def
+	f25.TrackID = "sel#25"
+	f25.Options = opts
+	f25.LabelInValue = true
+	f25.Placeholder = "Label in value"
+	f25.OnChangeLabeled = func(v []kit.SelectLabeledValue) {
+		parts := make([]string, 0, len(v))
+		for _, x := range v {
+			parts = append(parts, x.Value+":"+x.Label)
+		}
+		selLabeledText = strings.Join(parts, ",")
+	}
+
+	f26 := def
+	f26.TrackID = "sel#26"
+	f26.Mode = kit.SelectModeTags
+	f26.ShowSearch = true
+	f26.TokenSeparators = []string{","}
+	f26.Placeholder = "Tokenize"
+	f26.OnChange = func(v []string) { selTokenValues = strings.Join(v, ",") }
+
+	f27 := def
+	f27.TrackID = "sel#27"
+	f27.Options = selOpts("Lucy", "Jack", "Jerry")
+	f27.Mode = kit.SelectModeMultiple
+	f27.DefaultValue = []string{"Tom"}
+	f27.DefaultSet = true
+	f27.Placeholder = "Hide selected"
+
+	f28 := def
+	f28.TrackID = "sel#28"
+	f28.Options = opts
+	f28.Placement = kit.SelectPlacementTopLeft
+	f28.Placeholder = "Top left"
+
 	return []selFixture{
 		{ID: "sel#0", Demo: selBasic, Props: f0},
 		{ID: "sel#1", Demo: selMulti, Props: f1},
@@ -230,6 +294,12 @@ func selFixtures() []selFixture {
 		{ID: "sel#20", Demo: selSuffix, Props: f20},
 		{ID: "sel#21", Demo: selSuffix, Props: f21},
 		{ID: "sel#22", Demo: selSuffix, Props: f22},
+		{ID: "sel#23", Demo: selGroup, Props: f23},
+		{ID: "sel#24", Demo: selBig, Props: f24},
+		{ID: "sel#25", Demo: selLabeled, Props: f25},
+		{ID: "sel#26", Demo: selToken, Props: f26},
+		{ID: "sel#27", Demo: selHide, Props: f27},
+		{ID: "sel#28", Demo: selPlace, Props: f28},
 	}
 }
 
@@ -256,14 +326,20 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		out[id+"max_count"] = float64(f.Props.MaxCount)
 		out[id+"prefix"] = f.Props.Prefix
 		out[id+"suffix_icon"] = f.Props.SuffixIcon
+		out[id+"placement"] = string(f.Props.Placement)
 		if inst := kit.BuildSelect(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
+			out[id+"rows"] = float64(inst.RowCount())
+			out[id+"nav"] = float64(inst.NavCount())
 		}
 	}
 	out["sel#0.is_open"] = selLive0Open
 	out["sel.change_count"] = float64(selChangeN)
 	out["sel.search_text"] = selSearchText
 	out["sel.search_count"] = float64(selSearchN)
+	out["sel.labeled_text"] = selLabeledText
+	out["sel.token_values"] = selTokenValues
+	out["sel.popup_scroll_count"] = float64(selPopupScrollN)
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["sel.popup_count"] = float64(reg.Len())
@@ -304,10 +380,10 @@ func selPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "select", Title: "Select 选择器",
 		What: []string{
-			"选择器（对齐 antd Select 6.5.1：单选/多选/tags/搜索/清除 + size/variant/status）",
-			"几何官方 prepareComponentToken verbatim：optionHeight=controlHeight=32、optionFontSize=fontSize=14、optionSelectedBg=controlItemBgActive、multipleItemHeight=24、showArrowPad=18",
-			"实例模式：触发框 paint 面（底/边框/tag/箭头/清除）+ 下拉列表经 F4 PopupHost 出流（placement=Bottom + 视口 flip/shift）",
-			"未实现：虚拟滚动/optgroup/hide-selected/label-in-value/自定义渲染/搜索选项高亮+IME（见 spec 差异表）",
+			"选择器（对齐 antd Select 6.5.1：单选/多选/tags/搜索/清除/分组/虚拟滚动/分词/labelInValue/placement + size/variant/status）",
+			"几何官方 prepareComponentToken verbatim：optionHeight=controlHeight=32、optionFontSize=fontSize=14、optionSelectedBg=controlItemBgActive、multipleItemHeight=24、showArrowPad=18、组标题 fontSizeSM",
+			"实例模式：触发框 paint 面（底/边框/tag/箭头/清除）+ 下拉列表经 F4 PopupHost 出流（placement/flip/shift，默认 bottomLeft）+ 窗口化渲染（虚拟滚动）+ 键盘 active 高亮",
+			"未实现：自定义渲染插槽 optionRender/tagRender/labelRender（组合 Widget 承载）/classNames·CSS/IME 组字（平台）",
 		},
 		Demos: []doc.Demo{
 			{Title: selBasic, Note: "官方 basic：单选下拉；下行为空 options 空态实例。", Build: func(ctx kit.BuildContext) kit.Widget {
@@ -315,12 +391,18 @@ func selPageMeta() doc.Meta {
 			}},
 			{Title: selMulti, Note: "官方 multiple：多选 tag。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selMulti) }},
 			{Title: selTags, Note: "官方 tags：标签模式。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selTags) }},
-			{Title: selSearch, Note: "官方 search：搜索输入未接线（CAPABILITY P3），当前仅展示触发框。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selSearch) }},
+			{Title: selSearch, Note: "官方 search：真键入过滤 + ↑↓ 键盘 active 高亮 + Enter 选中。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selSearch) }},
 			{Title: selSize, Note: "官方 size：small/large。", Build: func(ctx kit.BuildContext) kit.Widget { return selCol(selSize) }},
 			{Title: selVar, Note: "官方 variant：outlined/filled/borderless/underlined。", Build: func(ctx kit.BuildContext) kit.Widget { return selCol(selVar) }},
 			{Title: selSt, Note: "官方 status：error/warning。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selSt) }},
 			{Title: selSuffix, Note: "官方 前后缀：prefix 文本 + suffixIcon + 多选/禁用。", Build: func(ctx kit.BuildContext) kit.Widget { return selCol(selSuffix) }},
 			{Title: selMax, Note: "官方 maxCount：多选上限 2。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selMax) }},
+			{Title: selGroup, Note: "官方 optgroup：一层分组，组标题（fontSizeSM/colorTextDescription）+ 组内选项。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selGroup) }},
+			{Title: selBig, Note: "官方 big-data：1000 选项，窗口化渲染（只画可见行，滚动换窗）。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selBig) }},
+			{Title: selLabeled, Note: "官方 label-in-value：onChange 携带 {value,label}。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selLabeled) }},
+			{Title: selToken, Note: "官方 automatic-tokenization：tokenSeparators（逗号）自动分词成 tag。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selToken) }},
+			{Title: selHide, Note: "官方 hide-selected：宿主按已选过滤 options（下拉不含已选项 Tom）。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selHide) }},
+			{Title: selPlace, Note: "官方 placement：topLeft 弹层方向。", Build: func(ctx kit.BuildContext) kit.Widget { return selRow(selPlace) }},
 		},
 		API: selectAPITable(),
 	}

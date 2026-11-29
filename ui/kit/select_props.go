@@ -21,6 +21,24 @@ const (
 	SelectModeTags     SelectMode = "tags"
 )
 
+// SelectPlacement is the dropdown position (official placement:
+// bottomLeft/bottomRight/topLeft/topRight; default bottomLeft).
+type SelectPlacement string
+
+const (
+	SelectPlacementBottomLeft  SelectPlacement = "bottomLeft"
+	SelectPlacementBottomRight SelectPlacement = "bottomRight"
+	SelectPlacementTopLeft     SelectPlacement = "topLeft"
+	SelectPlacementTopRight    SelectPlacement = "topRight"
+)
+
+// SelectLabeledValue is {value,label} produced when LabelInValue is on
+// (official labelInValue value shape).
+type SelectLabeledValue struct {
+	Value string
+	Label string
+}
+
 // SelectOption is one option (官方 {label,value}).
 //
 // Options non-empty marks a one-level group: Label is the group title and
@@ -68,9 +86,28 @@ type SelectProps struct {
 	Prefix             string
 	ListHeight         int // 下拉高度（默认 256）
 	Width              float64
+	// FilterOption overrides the default label substring filter (official
+	// filterOption function form). When nil the default contains-fold applies.
+	FilterOption func(input string, option SelectOption) bool
+	// TokenSeparators splits typed tags input into values (official
+	// tokenSeparators; only tags mode).
+	TokenSeparators []string
+	// LabelInValue delivers {value,label} via OnChangeLabeled (official
+	// labelInValue).
+	LabelInValue    bool
+	OnChangeLabeled func([]SelectLabeledValue)
+	// Placement selects the dropdown corner (official placement).
+	Placement SelectPlacement
+	// OnPopupScroll fires when the dropdown is scrolled (official onPopupScroll).
+	OnPopupScroll func()
+	// Virtual disables windowed rendering when VirtualSet && !Virtual
+	// (official virtual; default true).
+	Virtual    bool
+	VirtualSet bool
 	OnChange           func([]string)
 	OnSelect           func(string)
 	OnDeselect         func(string)
+	OnClear            func()
 	OnOpenChange       func(bool)
 	TrackID            string
 }
@@ -82,6 +119,7 @@ func DefaultSelectProps() SelectProps {
 		Variant:    InputVariantOutlined,
 		ListHeight: 256,
 		Width:      200,
+		Placement:  SelectPlacementBottomLeft,
 	}
 }
 

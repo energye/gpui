@@ -24,6 +24,24 @@ import (
 	"github.com/energye/gpui/ui/theme"
 )
 
+// selRowKind distinguishes a group title row from an option row.
+type selRowKind uint8
+
+const (
+	selRowGroup selRowKind = iota
+	selRowOption
+)
+
+// selRow is one flattened dropdown row (group title or option). All rows are
+// OptionHeight tall (official genItemStyle minHeight=optionHeight; the group
+// title also clamps to optionHeight).
+type selRow struct {
+	kind  selRowKind
+	label string       // group title
+	opt   SelectOption // option (selRowOption)
+	y     float64      // content-space y
+}
+
 // SelectInstance owns one mounted Select render tree.
 type SelectInstance struct {
 	props   SelectProps
@@ -37,6 +55,14 @@ type SelectInstance struct {
 	// search text during refresh/close does not re-enter onSearchText (which
 	// would reopen a closing dropdown).
 	inputSyncing bool
+	// rows = flattened option/group list (optgroup); navSel/navRowY index the
+	// selectable (non-disabled, non-group) rows for keyboard navigation.
+	rows     []selRow
+	navSel   []SelectOption
+	navRowY  []float64
+	contentH float64 // total dropdown content height
+	scrollTop float64 // virtual-scroll offset
+	// active is the keyboard-highlight index into navSel (-1 = none).
 	active  int
 	region  *behavior.InteractiveRegion
 	trigger *rendering.RenderBox
@@ -76,6 +102,18 @@ func (in *SelectInstance) Value() []string { return SelectResolveValue(in.props,
 // IsOpen reports the popup state.
 func (in *SelectInstance) IsOpen() bool { return in.open }
 
+// RowCount reports the flattened dropdown row count (group titles + options).
+func (in *SelectInstance) RowCount() int { return len(in.rows) }
+
+// NavCount reports the keyboard-navigable (selectable, non-disabled) row count.
+func (in *SelectInstance) NavCount() int { return len(in.navSel) }
+
+// ContentHeight reports the full dropdown content height (pre-clamp).
+func (in *SelectInstance) ContentHeight() float64 { return in.contentH }
+
+// ScrollTop reports the virtual-scroll offset.
+func (in *SelectInstance) ScrollTop() float64 { return in.scrollTop }
+
 // FocusNode returns the search edit focus node (nil when ShowSearch is off).
 func (in *SelectInstance) FocusNode() any {
 	if in == nil || in.input == nil {
@@ -100,7 +138,7 @@ func (in *SelectInstance) syncPopup() {
 	if in.open && in.list != nil {
 		in.popups.Set(in.popupID, PopupEntry{
 			Anchor: in.triggerAbs, Width: in.width(), Height: in.listH,
-			Placement: overlay.Bottom, Content: in.popupContent(),
+			Placement: selectPlacement(in.props.Placement), Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})
 	} else {
@@ -108,9 +146,23 @@ func (in *SelectInstance) syncPopup() {
 	}
 }
 
+// selectPlacement maps the official placement prop to the overlay placement.
+func selectPlacement(p SelectPlacement) overlay.Placement {
+	switch p {
+	case SelectPlacementBottomRight:
+		return overlay.BottomRight
+	case SelectPlacementTopLeft:
+		return overlay.TopLeft
+	case SelectPlacementTopRight:
+		return overlay.TopRight
+	default:
+		return overlay.BottomLeft
+	}
+}
+
 func (in *SelectInstance) popupContent() Widget {
 	return GestureBox(renderObjectWidget{ro: in.list},
-		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt})
+		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt, OnWheel: in.onWheel})
 }
 
 // dismiss closes the dropdown on outside-click (official popup dismiss).
@@ -129,18 +181,113 @@ func (in *SelectInstance) dismiss() {
 	in.notifyChanged()
 }
 
-// filteredOptions returns the visible options (search filter).
-func (in *SelectInstance) filteredOptions() []SelectOption {
-	if in.search == "" {
-		return in.props.Options
+// buildRows flattens options into group-title + option rows, applying the live
+// search (official filterOption; default label contains-fold). Group titles are
+// kept only while they have at least one matching child. navSel/navRowY index
+// the selectable (non-disabled, non-group) rows for keyboard navigation.
+func (in *SelectInstance) buildRows() {
+	in.rows = nil
+	in.navSel = nil
+	in.navRowY = nil
+	h := in.r.OptionHeight
+	match := func(o SelectOption) bool {
+		if in.search == "" {
+			return true
+		}
+		if in.props.FilterOption != nil {
+			return in.props.FilterOption(in.search, o)
+		}
+		return containsFold(o.Label, in.search)
 	}
-	var out []SelectOption
-	for _, o := range in.props.Options {
-		if containsFold(o.Label, in.search) {
-			out = append(out, o)
+	pushOption := func(o SelectOption) {
+		y := float64(len(in.rows)) * h
+		in.rows = append(in.rows, selRow{kind: selRowOption, opt: o, y: y})
+		if !o.Disabled {
+			in.navSel = append(in.navSel, o)
+			in.navRowY = append(in.navRowY, y)
 		}
 	}
-	return out
+	for _, o := range in.props.Options {
+		if len(o.Options) > 0 {
+			var kids []SelectOption
+			for _, c := range o.Options {
+				if match(c) {
+					kids = append(kids, c)
+				}
+			}
+			if len(kids) == 0 {
+				continue
+			}
+			y := float64(len(in.rows)) * h
+			in.rows = append(in.rows, selRow{kind: selRowGroup, label: o.Label, y: y})
+			for _, c := range kids {
+				pushOption(c)
+			}
+		} else if match(o) {
+			pushOption(o)
+		}
+	}
+}
+
+// clampScroll clamps scrollTop into [0, contentH-listH] after a rebuild.
+func (in *SelectInstance) clampScroll() {
+	max := in.contentH - in.listH
+	if max < 0 {
+		max = 0
+	}
+	if in.scrollTop < 0 {
+		in.scrollTop = 0
+	}
+	if in.scrollTop > max {
+		in.scrollTop = max
+	}
+}
+
+// clampActive keeps the keyboard-highlight index valid.
+func (in *SelectInstance) clampActive() {
+	if len(in.navSel) == 0 {
+		in.active = -1
+		return
+	}
+	if in.active < 0 {
+		in.active = 0
+	}
+	if in.active >= len(in.navSel) {
+		in.active = len(in.navSel) - 1
+	}
+}
+
+// ensureActiveVisible scrolls the active row into the visible window.
+func (in *SelectInstance) ensureActiveVisible() {
+	if in.active < 0 || in.active >= len(in.navRowY) {
+		return
+	}
+	y := in.navRowY[in.active]
+	h := in.r.OptionHeight
+	if y < in.scrollTop {
+		in.scrollTop = y
+	} else if y+h > in.scrollTop+in.listH {
+		in.scrollTop = y + h - in.listH
+	}
+	in.clampScroll()
+}
+
+// onWheel scrolls the virtual dropdown window (official onPopupScroll).
+func (in *SelectInstance) onWheel(ev input.PointerEvent) bool {
+	if !in.open || in.contentH <= in.listH {
+		return false
+	}
+	before := in.scrollTop
+	in.scrollTop += ev.ScrollY
+	in.clampScroll()
+	if in.scrollTop != before {
+		in.repaint()
+		if in.props.OnPopupScroll != nil {
+			in.props.OnPopupScroll()
+		}
+		return true
+	}
+	return false
 }
 
 // width returns the trigger width.
@@ -214,26 +361,30 @@ func (in *SelectInstance) refresh() {
 	}
 
 	// 下拉是出流弹层：只算高度，不放进组件 canvas（PopupHost 渲染）。
+	in.buildRows()
+	in.contentH = float64(len(in.rows)) * in.r.OptionHeight
 	in.list = nil
 	in.listH = 0
 	if in.open {
-		opts := in.filteredOptions()
-		if len(opts) == 0 {
+		if len(in.rows) == 0 {
+			in.contentH = 0
 			in.listH = in.emptyHeight()
 			if in.listH > 0 {
 				in.list = in.buildEmptyList(w, in.listH)
 				in.list.SetDebugName("select-empty-" + in.props.TrackID)
 			}
 		} else {
-			lh := float64(len(opts)) * in.r.OptionHeight
-			if lh > in.r.ListHeight {
-				lh = in.r.ListHeight
+			view := in.contentH
+			if view > in.r.ListHeight {
+				view = in.r.ListHeight
 			}
-			in.listH = lh
-			in.list = prim.NewCustomPaint(w, lh, in.paintList, true, nil)
+			in.listH = view
+			in.list = prim.NewCustomPaint(w, view, in.paintList, true, nil)
 			in.list.SetDebugName("select-list-" + in.props.TrackID)
 		}
 	}
+	in.clampScroll()
+	in.clampActive()
 
 	outer := rendering.RenderObject(in.canvas)
 	in.region = nil
@@ -272,16 +423,28 @@ func (in *SelectInstance) onTapAt(x, y float64) {
 
 // onPanelTapAt routes a click inside the dropdown row area (popup content).
 func (in *SelectInstance) onPanelTapAt(x, y float64) {
-	idx := int(y / in.r.OptionHeight)
-	opts := in.filteredOptions()
-	if idx >= 0 && idx < len(opts) && !opts[idx].Disabled {
-		in.selectOption(opts[idx])
+	idx := int((y + in.scrollTop) / in.r.OptionHeight)
+	if idx >= 0 && idx < len(in.rows) && in.rows[idx].kind == selRowOption && !in.rows[idx].opt.Disabled {
+		in.selectOption(in.rows[idx].opt)
 	}
 }
 
 // toggle opens/closes the popup.
-// onSearchText applies live search filtering (official showSearch).
+// onSearchText applies live search filtering (official showSearch) and, in
+// multiple/tags mode with tokenSeparators, splits completed tokens into values.
 func (in *SelectInstance) onSearchText(text string) {
+	if SelectIsMultiple(in.props) && len(in.props.TokenSeparators) > 0 {
+		toks, rest := splitTokenText(text, in.props.TokenSeparators)
+		if len(toks) > 0 {
+			for _, t := range toks {
+				in.addTagValue(t)
+			}
+			text = rest
+			if in.input != nil {
+				in.setInputText(in.input.Editor(), text)
+			}
+		}
+	}
 	in.search = text
 	in.open = true
 	in.active = 0
@@ -293,29 +456,27 @@ func (in *SelectInstance) onSearchText(text string) {
 
 // onSearchKey handles dropdown navigation while typing (official keyboard).
 func (in *SelectInstance) onSearchKey(ev input.KeyEvent) bool {
-	opts := in.filteredOptions()
 	switch ev.Key {
 	case input.KeyArrowDown:
-		if len(opts) > 0 {
-			in.active++
-			if in.active >= len(opts) {
-				in.active = 0
-			}
+		if len(in.navSel) > 0 {
+			in.active = (in.active + 1) % len(in.navSel)
+			in.ensureActiveVisible()
 			in.repaint()
 		}
 		return true
 	case input.KeyArrowUp:
-		if len(opts) > 0 {
+		if len(in.navSel) > 0 {
 			in.active--
 			if in.active < 0 {
-				in.active = len(opts) - 1
+				in.active = len(in.navSel) - 1
 			}
+			in.ensureActiveVisible()
 			in.repaint()
 		}
 		return true
 	case input.KeyEnter:
-		if in.active >= 0 && in.active < len(opts) && !opts[in.active].Disabled {
-			in.selectOption(opts[in.active])
+		if in.active >= 0 && in.active < len(in.navSel) {
+			in.selectOption(in.navSel[in.active])
 		}
 		return true
 	case input.KeyEscape:
@@ -338,9 +499,10 @@ func (in *SelectInstance) toggle() {
 		return
 	}
 	in.open = !in.open
+	in.scrollTop = 0
+	in.active = 0
 	if !in.open {
 		in.search = ""
-		in.active = 0
 		if in.input != nil {
 			in.setInputText(in.input.Editor(), "")
 		}
@@ -385,6 +547,9 @@ func (in *SelectInstance) selectOption(o SelectOption) {
 	if in.props.OnChange != nil {
 		in.props.OnChange(vals)
 	}
+	if in.props.LabelInValue && in.props.OnChangeLabeled != nil {
+		in.props.OnChangeLabeled(in.labeled(vals))
+	}
 	in.notifyChanged()
 }
 
@@ -395,6 +560,12 @@ func (in *SelectInstance) clear() {
 	}
 	if in.props.OnChange != nil {
 		in.props.OnChange(nil)
+	}
+	if in.props.OnClear != nil {
+		in.props.OnClear()
+	}
+	if in.props.LabelInValue && in.props.OnChangeLabeled != nil {
+		in.props.OnChangeLabeled(nil)
 	}
 	in.notifyChanged()
 }
@@ -496,20 +667,51 @@ func (in *SelectInstance) paintList(pc *rendering.PaintContext, size rendering.S
 	}
 	r := in.r
 	w := size.Width
+	h := r.OptionHeight
+	view := size.Height
 	in.paintListBg(pc, size)
 	vals := in.Value()
-	opts := in.filteredOptions()
-	for i, o := range opts {
-		oy := float64(i) * r.OptionHeight
-		selected := SelectHas(vals, o.Value)
-		if selected {
-			rendering.FillRect(pc, 0, oy, w, r.OptionHeight, r.OptionSelectedBg.R, r.OptionSelectedBg.G, r.OptionSelectedBg.B, r.OptionSelectedBg.A)
+	activeVal := ""
+	if in.active >= 0 && in.active < len(in.navSel) {
+		activeVal = in.navSel[in.active].Value
+	}
+	useVirtual := !in.props.VirtualSet || in.props.Virtual
+	start, end := 0, len(in.rows)
+	if useVirtual {
+		start = int(in.scrollTop / h)
+		end = int((in.scrollTop+view)/h) + 1
+		if start < 0 {
+			start = 0
+		}
+		if end > len(in.rows) {
+			end = len(in.rows)
+		}
+	}
+	for i := start; i < end; i++ {
+		row := in.rows[i]
+		oy := row.y - in.scrollTop
+		if oy+h <= 0 || oy >= view {
+			continue
+		}
+		if row.kind == selRowGroup {
+			in.paintText(pc, row.label, r.PadInline, oy+h/2, r.GroupTitleFontSize, r.GroupTitleColor)
+			continue
+		}
+		selected := SelectHas(vals, row.opt.Value)
+		active := activeVal != "" && row.opt.Value == activeVal && !row.opt.Disabled
+		switch {
+		case selected && active:
+			rendering.FillRect(pc, 0, oy, w, h, r.OptionActiveBg.R, r.OptionActiveBg.G, r.OptionActiveBg.B, r.OptionActiveBg.A)
+		case selected:
+			rendering.FillRect(pc, 0, oy, w, h, r.OptionSelectedBg.R, r.OptionSelectedBg.G, r.OptionSelectedBg.B, r.OptionSelectedBg.A)
+		case active:
+			rendering.FillRect(pc, 0, oy, w, h, r.OptionActiveBg.R, r.OptionActiveBg.G, r.OptionActiveBg.B, r.OptionActiveBg.A)
 		}
 		col := r.TextColor
-		if o.Disabled {
+		if row.opt.Disabled {
 			col = r.DisabledColor
 		}
-		in.paintText(pc, o.Label, r.PadInline, oy+r.OptionHeight/2, r.OptionFontSize, col)
+		in.paintText(pc, row.opt.Label, r.PadInline, oy+h/2, r.OptionFontSize, col)
 	}
 }
 
@@ -556,12 +758,89 @@ func (in *SelectInstance) buildEmptyList(w, h float64) *rendering.RenderBox {
 }
 
 func (in *SelectInstance) labelFor(v string) string {
-	for _, o := range in.props.Options {
-		if o.Value == v {
-			return o.Label
-		}
+	if l, ok := findOptionLabel(in.props.Options, v); ok {
+		return l
 	}
 	return v
+}
+
+func findOptionLabel(opts []SelectOption, v string) (string, bool) {
+	for _, o := range opts {
+		if o.Value == v {
+			return o.Label, true
+		}
+		if len(o.Options) > 0 {
+			if l, ok := findOptionLabel(o.Options, v); ok {
+				return l, true
+			}
+		}
+	}
+	return "", false
+}
+
+// labeled builds {value,label} pairs for labelInValue (official labelInValue).
+func (in *SelectInstance) labeled(vals []string) []SelectLabeledValue {
+	out := make([]SelectLabeledValue, 0, len(vals))
+	for _, v := range vals {
+		out = append(out, SelectLabeledValue{Value: v, Label: in.labelFor(v)})
+	}
+	return out
+}
+
+// addTagValue adds one tokenized value (tags/multiple tokenSeparators).
+func (in *SelectInstance) addTagValue(v string) bool {
+	if v == "" {
+		return false
+	}
+	vals := append([]string(nil), in.Value()...)
+	if SelectHas(vals, v) {
+		return false
+	}
+	if in.props.MaxCount > 0 && len(vals) >= in.props.MaxCount {
+		return false
+	}
+	vals = append(vals, v)
+	if !in.props.ValueSet {
+		in.live = vals
+	}
+	if in.props.OnSelect != nil {
+		in.props.OnSelect(v)
+	}
+	if in.props.OnChange != nil {
+		in.props.OnChange(vals)
+	}
+	if in.props.LabelInValue && in.props.OnChangeLabeled != nil {
+		in.props.OnChangeLabeled(in.labeled(vals))
+	}
+	return true
+}
+
+// splitTokenText splits text on the first-level separators; the trailing
+// segment (after the last separator) is returned as rest (still being typed).
+func splitTokenText(text string, seps []string) (tokens []string, rest string) {
+	if len(seps) == 0 {
+		return nil, text
+	}
+	cur := ""
+	for _, r := range text {
+		s := string(r)
+		isSep := false
+		for _, sep := range seps {
+			if sep == s {
+				isSep = true
+				break
+			}
+		}
+		if isSep {
+			if cur != "" {
+				tokens = append(tokens, cur)
+				cur = ""
+			}
+			continue
+		}
+		cur += s
+	}
+	return tokens, cur
 }
 
 func (in *SelectInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color) {
