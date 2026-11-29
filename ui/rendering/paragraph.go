@@ -32,6 +32,18 @@ type TextRun struct {
 	IsColor bool
 	// Decoration is a render.TextDecoration bitset (underline etc.); 0 = none.
 	Decoration render.TextDecoration
+	// Inline chrome (code/mark/kbd chip): when BgA>0 the run paints a rounded
+	// background behind its glyphs with PadInline/PadTop/PadBottom; an optional
+	// bottom band (BorderBottomWidth, BorderR..A) gives kbd its key look. Zero
+	// values paint nothing (plain text unaffected). Padding expands the paint
+	// box only, not the advances (line flow unchanged).
+	BgR, BgG, BgB, BgA       float64
+	PadInline                float64
+	PadTop, PadBottom        float64
+	Radius                   float64
+	BorderR, BorderG, BorderB, BorderA float64
+	BorderWidth              float64
+	BorderBottomWidth        float64
 }
 
 // paragraphStyle is one stack frame for PushStyle / PopStyle.
@@ -207,6 +219,14 @@ type displaySpan struct {
 	Width       float64
 	IsColor     bool // carried from TextRun
 	Decoration  render.TextDecoration
+	// Inline chrome carried from TextRun (code/mark/kbd chip).
+	BgR, BgG, BgB, BgA       float64
+	PadInline                float64
+	PadTop, PadBottom        float64
+	Radius                   float64
+	BorderR, BorderG, BorderB, BorderA float64
+	BorderWidth              float64
+	BorderBottomWidth        float64
 }
 
 // displayLine is one visual line of spans.
@@ -347,6 +367,11 @@ func (t *RenderText) layoutRunLines() []displayLine {
 					Text: chunk, Face: t.runFace(run), FontSize: t.runFontSize(run),
 					R: rr, G: gg, B: bb, A: a, ApproxCharW: t.runApprox(run),
 					X: x, Width: w, IsColor: run.IsColor, Decoration: run.Decoration,
+					BgR: run.BgR, BgG: run.BgG, BgB: run.BgB, BgA: run.BgA,
+					PadInline: run.PadInline, PadTop: run.PadTop, PadBottom: run.PadBottom,
+					Radius: run.Radius,
+					BorderR: run.BorderR, BorderG: run.BorderG, BorderB: run.BorderB, BorderA: run.BorderA,
+					BorderWidth: run.BorderWidth, BorderBottomWidth: run.BorderBottomWidth,
 				})
 				x += w
 				remain = rest

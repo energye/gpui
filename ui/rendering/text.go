@@ -1801,6 +1801,24 @@ func (t *RenderText) paintRuns(pc *PaintContext) {
 			if sp.Text == "" {
 				continue
 			}
+			// Inline chrome (code/mark/kbd chip): background + bottom band behind
+			// the glyphs (padding expands paint box only; advances unchanged).
+			if sp.BgA > 0 || sp.BorderA > 0 || sp.BorderBottomWidth > 0 {
+				glyphH := maxAscent + maxDescent
+				bx := sp.X - sp.PadInline
+				by := lineTop + (ln.Height-glyphH)/2 - sp.PadTop
+				bw := sp.Width + 2*sp.PadInline
+				bh := glyphH + sp.PadTop + sp.PadBottom
+				if sp.BgA > 0 {
+					FillRoundRect(pc, bx, by, bw, bh, sp.Radius, sp.BgR, sp.BgG, sp.BgB, sp.BgA)
+				}
+				if sp.BorderA > 0 && sp.BorderWidth > 0 {
+					StrokeRectBorder(pc, bx, by, bw, bh, sp.Radius, sp.BorderWidth, sp.BorderR, sp.BorderG, sp.BorderB, sp.BorderA)
+				}
+				if sp.BorderA > 0 && sp.BorderBottomWidth > sp.BorderWidth {
+					FillRoundRect(pc, bx, by+bh-sp.BorderBottomWidth, bw, sp.BorderBottomWidth, sp.Radius, sp.BorderR, sp.BorderG, sp.BorderB, sp.BorderA)
+				}
+			}
 			// Prefer span face at span size; fall back to parent effective face.
 			var face text.Face
 			if sp.Face != nil {

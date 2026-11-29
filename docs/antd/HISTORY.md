@@ -3691,3 +3691,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：DIFF-001 hover（CSS :hover 控制，桌面无指针态挂账）/DIFF-002 classNames/styles/DIFF-003 宿主 border-radius 自动读取（DOM 计算样式）/DIFF-004 outset 负值。
 - **验收证据**：BorderBeam 四主题 `-spec-auto` failed=0、`--audit` failed=0（G-17 通过）、`-fp` 四主题 Δ=0、api-audit red=0（6 implemented）、coverage PASS、official_dom 四主题（8 卡，hover 因 antd-style 依赖缺声明）；`ui/rendering` 单测（含 overlay 新测）绿；`go build ./examples/...` 绿；全窗 headless regression 绿。
 - **提交**：本提交（`[引擎+组件] P2 后置自定义绘制节点进真窗快照（OverlayPainter）+ BorderBeam 回填（⛔→🟩）`）。
+
+### 引擎能力轮（第 1 片）：RichText 逐 run 内联 chrome（code/mark/kbd）——Typography 富子节点前置（2026-11-29）
+
+- **现象/真源（动手修门槛）**：Typography ⛔「富子节点/容器」（DIFF-006 内联混排 / DIFF-007 块子节点）。官方 basic demo 的 `<Paragraph>` 内联子节点=strong(粗)/code/kbd/mark **行内 chip**（底/边/圆角）混排；引擎 `RenderText.SetRuns`（TextRun/ParagraphBuilder）已支持多 run、逐 run face/color/decoration/**wrapping**，但 **TextRun 无内联 chrome（背景/边/圆角）** → code/mark/kbd 无法在行内成形（引擎洞）。strong 走 `render/text` 权重（`DeriveFace`/WeightBold，fakeBold 兜底）已具备。
+- **修复层（渲染层 ui/rendering）**：`TextRun`/`displaySpan` 增内联 chrome 字段（Bg RGBA / PadInline / PadTop·Bottom / Radius / Border RGBA / BorderWidth / BorderBottomWidth）；`paragraph.layoutRunLines` 逐 fragment 携带；`paintRuns` 在字形之后绘背景圆角底 + 可选描边/加粗底带（仅当 chrome 非零；**零值零影响**，普通文本/其它窗完全不变）。padding 只扩绘制盒、不改 advance（行流不变）。
+- **验收（headless 实证）**：`TestRichRunInlineChrome`——chrome 正确进入 displaySpan（数据路）+ 绘制 ops 严格多于无 chrome（背景真绘）；`TestRichLineMaxHeight_M5`/ColorRun 等存量 rich-line 测试全绿；`ui/rendering` 全包绿（`TestCaretBuild_NoQuadratic` 全包偶发比率 1.62 系负载抖动，单跑 3/3 绿，已核非本改动）。
+- **性能**：chrome 绘制按 run 条件触发（code/mark/kbd 段才画 1~2 个圆角矩形），不引入全文本成本；advance/测量/换行零改动。
+- **冗余复盘**：复用既有 `RenderText.SetRuns`/`ParagraphBuilder`/`displaySpan`（未新造 run 模型）；chrome 绘制复用 `FillRoundRect`/`StrokeRectBorder`；无第二份富文本实现。
+- **根因与修复层**：现象=行内 code/mark/kbd 无底/边；根因=TextRun 缺内联 chrome 字段与 paint 分支；修在 `ui/rendering`（能力所在层），additive/conditional。
+- **方案取舍**：采「run 级 chrome 字段 + paintRuns 局部绘制」而非「行内 placeholder 子节点（Flutter PlaceholderSpan）」——后者需整条内联布局引擎改造，面太大；run chrome 对 code/mark/kbd 足够、零回归。italic 仍属 render/text 轴接线（DIFF-005，另一渲染线工单）。
+- **完美形态四象限**：API（TextRun 增 chrome 字段）U；视觉（内联 chip 底/边/圆角可绘）U（引擎层）；交互（本片无）—；动态 无。
+- **未做（如实标注，下一片）**：组件层 `TypographyProps.Segments` 内联编排（strong/code/mark/kbd/underline/delete/type → 逐 run 组装）+ 块子节点 ul/blockquote/pre 组合 + 窗 basic 卡重建 + 四主题/官方读数收口；italic（render/text 轴，DIFF-005）。
+- **验收证据**：`ui/rendering` 全包绿（含新 `TestRichRunInlineChrome`）；`go build ./examples/...` 绿；全窗 headless regression 绿（core 改动，仅 conditional chrome 分支，其余零影响）。
+- **提交**：本提交（`[引擎] RichText 逐 run 内联 chrome（code/mark/kbd）——Typography 富子节点前置`）。
