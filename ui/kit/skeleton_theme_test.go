@@ -61,9 +61,9 @@ func TestResolveSkeleton_Overrides(t *testing.T) {
 	if r.ParaRows != 5 || r.TitleWidthPct != 80 {
 		t.Fatalf("overrides = %v/%v", r.ParaRows, r.TitleWidthPct)
 	}
-	// round → borderRadiusLG。
+	// round → borderRadius（官方 &-round 用 borderRadius，非 borderRadiusLG）。
 	rr := ResolveSkeleton(seed, SkeletonProps{Round: true})
-	if rr.BlockRadius != seed.RadiusLG {
+	if rr.BlockRadius != seed.Radius {
 		t.Fatalf("round radius = %v", rr.BlockRadius)
 	}
 	// styles.Bg 覆盖 gradientFrom。

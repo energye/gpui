@@ -1,0 +1,86 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 1000.4285714285714,
+    "w": 1152,
+    "h": 377.142857142857,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明loadingboolean-[Skeleton] 加载态（false 直出 children）activebooleanfalse[Skeleton] 脉冲动画（ticker 推进）avatarboolean | SkeletonAvatarPropsfalse[Skeleton] avatar 圆titleboolean | SkeletonTitlePropstrue[Skeleton] title 条（width 百分比面）paragraphboolean | SkeletonParagraphPropstrue[Skeleton] paragraph 行（rows/width 数组面）roundbooleanfalse[Skeleton] 圆角title.widthnumber | string-[SkeletonTitle] 宽（百分比面已建）paragraph.rowsnumber2/3[SkeletonParagraph] 行数paragraph.widthnumber | string | Array-[SkeletonParagraph] 行宽数组（DIFF-006）Avatar/Button/Input/Image/Element子组件-[Skeleton] 独立骨架子组件（DIFF-003 挂账）children 混合ReactNode-[Skeleton] loading=false 直出 children（已建 Widget face）"
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 1152,
+    "h": 189.71428571428572,
+    "text": "基本官方 basic：title+paragraph 38%。"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 365.2857142857143,
+    "w": 1152,
+    "h": 189.71428571428572,
+    "text": "组合官方 complex：avatar 组合三态。"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 577,
+    "w": 1152,
+    "h": 189.71428571428578,
+    "text": "圆角官方 round：圆角。"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 788.7142857142857,
+    "w": 1152,
+    "h": 189.71428571428567,
+    "text": "脉冲官方 active：脉冲动画（静态帧）。"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 667.73974609375,
+    "h": 107.57142857142856,
+    "text": "说明· 骨架屏（对齐 antd Skeleton 6.5.1：title+paragraph/avatar/round 组合）· gradientFrom=colorFillContent gradientTo=colorFill；titleHeight=controlHeight/2=16· 官方 defaults：avatar+para title 50% / para only 38% / 末行 61%；rows 2/3· 未实现：Avatar/Button/Input/Image/Element 子组件（DIFF-003）/children 混合（DIFF-004）/active 脉冲 ticker（DIFF-005）"
+  },
+  "skel#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 220,
+    "h": 140,
+    "text": ""
+  },
+  "skel#1": {
+    "x": 24,
+    "y": 415,
+    "w": 220,
+    "h": 140,
+    "text": ""
+  },
+  "skel#2": {
+    "x": 260,
+    "y": 415,
+    "w": 220,
+    "h": 140,
+    "text": ""
+  },
+  "skel#3": {
+    "x": 496,
+    "y": 415,
+    "w": 220,
+    "h": 140,
+    "text": ""
+  },
+  "skel#4": {
+    "x": 24,
+    "y": 626.7142857142857,
+    "w": 220,
+    "h": 140,
+    "text": ""
+  },
+  "skel#5": {
+    "x": 24,
+    "y": 838.4285714285713,
+    "w": 220,
+    "h": 140,
+    "text": ""
+  }
+}

@@ -1,0 +1,33 @@
+{
+ "checks": [
+  {
+   "name": "标题高",
+   "card": "基本",
+   "cls_contains": "ant-skeleton-title",
+   "dim": "h",
+   "expect": 14
+  },
+  {
+   "name": "行高",
+   "card": "基本",
+   "tag": "li",
+   "cls_contains": "",
+   "dim": "h",
+   "expect": 14
+  },
+  {
+   "name": "块圆角",
+   "card": "基本",
+   "cls_contains": "ant-skeleton-title",
+   "prop": "borderTopLeftRadius",
+   "expect": 4
+  },
+  {
+   "name": "头像径",
+   "card": "复杂的组合",
+   "cls_contains": "ant-skeleton-avatar",
+   "dim": "w",
+   "expect": 35
+  }
+ ]
+}

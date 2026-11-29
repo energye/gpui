@@ -1718,3 +1718,11 @@
 | kit | `ui/kit/spin_theme.go` | DotColor/DescColor=colorPrimary（此前 colorTextDescription）；+DescGap=paddingSM | 官方 .ant-spin-section color=colorPrimary |
 | kit | `ui/kit/spin_render.go` | 圆弧环→四点旋转符 `paintDots`（item=(dotSize−2)/2、scale0.75、菱形四向）；percent `paintProgress` 环进度+百分比；描述 gap=paddingSM | 官方 spin 结构 verbatim |
 | 示例 | `examples/kit/spin` | P-INK 四主题改 colorPrimary（#1677ff/#1668dc）；benchmark 注记；`official_dom_*.json`+`officialcheck_*.json` 四主题各 5 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Skeleton 收口：avatar 40/形状/末行规则/round 圆角/填宽）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/skeleton_theme.go` | AvatarSize=controlHeightLG(40)；+AvatarSquare（hasTitle&&!hasParagraph）；末行 61% 规则（rows≥3 或 !avatar||!title）；round→borderRadius(6) | 官方 getAvatarBasicProps/Paragraph CSS verbatim |
+| kit | `ui/kit/skeleton_render.go` | 骨架填满父宽（RenderBox.FillParent + paint 按 size.Width 百分比）；avatar 方/圆；title/para 间距官方 verbatim | .ant-skeleton width:100% |
+| 示例 | `examples/kit/skeleton` | `skel#4.block_radius` 8→6；`skeleton_theme_test` round 期望 seed.Radius；benchmark 注记；`official_dom_*.json`+`officialcheck_*.json` 四主题各 4 行 | 四主题读数 0 红 0 unmatched |

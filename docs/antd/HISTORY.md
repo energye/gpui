@@ -3441,3 +3441,22 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/kit/spin` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 5 行 0 红 0 unmatched；officialrect red=0（unmatched=28 报告面）；api-audit red=0（7 implemented+4 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/spin` 绿。
 - **评估（转 🟩）：是**——形状/颜色/尺寸对齐官方读数；余为既有声明差异。
 - **提交**：本提交（`[组件] Spin 收口：四点旋转符/colorPrimary/percent 环进度 + 官方四主题读数（🟨→🟩）`）。
+
+### 组件轮：Skeleton 收口（🟨→🟩，第五十九个）（F5 落地，2026-11-29）
+
+- **实现**：
+  - **avatar 尺寸 32→40**：官方 `getAvatarBasicProps` 返回 `size:'large'` = controlHeightLG(40/compact 35)，此前用 controlHeight(32)。
+  - **avatar 形状**：官方 `hasTitle && !hasParagraph → square`，否则 circle；此前恒画圆。新增 `AvatarSquare`。
+  - **末行 61% 规则修正**：官方 CSS `paragraph>li:last-child:not(:first-child):not(:nth-child(2)){width:61%}`（即 rows≥3），或 inline width=61%（!avatar||!title）。此前 avatar+title 组合末行误判为 100%（应 61%，complex demo rows4 实测 658.8/1080=61%）。
+  - **round 圆角**：官方 `&-round` 用 `borderRadius`(6)，此前用 borderRadiusLG(8)。
+  - **填满父宽**：官方 `.ant-skeleton{display:table;width:100%}`；骨架改 `NewCustomPaint(0,h).FillParent=true` + paint 按 `size.Width` 百分比绘制（此前写死 220 宽）。title/para 间距按官方（avatar title marginSM 12 / title→para avatar=paragraphMarginTop 28、非 avatar=controlHeightSM 24 / row gap controlHeightXS 16）。
+- **spec**：`skel#4.block_radius` 8→6（round 修正，V9）；benchmark 几何注记 avatar/width/末行规则；`skeleton_theme_test` round 期望改 seed.Radius。
+- **性能**：mount ~1.5ms 量级 / 稳态 0 帧（静态窗）。
+- **冗余复盘**：几何单点 `ResolveSkeleton`；绘制单点 `paint`（avatar/title/para 同源）；无第二份常量；填宽用既有 `RenderBox.FillParent`（Flutter 语义，非新造）。无重复副本。
+- **根因与修复层**：缺口=avatar 尺寸/形状、末行百分比规则、round 圆角、宽度写死。全部修在组件层 `skeleton_theme.go`+`skeleton_render.go`（能力所在层）。
+- **方案取舍**：骨架填宽改用 `RenderBox.FillParent`（既有引擎能力）；bar 由 `size.Width` 百分比绘制（官方 width:100%）；渐变条（gradientFromColor 90° 三段）暂用 solid colorFillContent 近似（差异 < 1 阶灰，挂既有声明）。active 脉冲/独立子组件维持 DIFF。
+- **完美形态四象限**：API 8 implemented/10 diff U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 4 行 0 红 0 unmatched U；交互（active 挂 DIFF/children 混合挂 DIFF）—；动画 active 脉冲挂 DIFF-005。
+- **未做（如实标注）**：独立骨架子组件 Button/Input/Avatar/Image/Node（DIFF-003）/children 混合切换（DIFF-004）/active 脉冲 ticker（DIFF-005）/paragraph.width 数组（DIFF-006）/gradient 条渐变（solid 近似）/classNames/RTL。
+- **验收证据**：`go build ./examples/kit/skeleton` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 4 行 0 红 0 unmatched；officialrect red=0（unmatched=2 报告面）；api-audit red=0（8 implemented+10 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/skeleton` 绿。
+- **评估（转 🟩）：是**——avatar 尺寸/形状、末行规则、圆角、填宽对齐官方；余为既有声明差异。
+- **提交**：本提交（`[组件] Skeleton 收口：avatar 40/方形规则/末行 61%/round 圆角/填满父宽 + 官方四主题读数（🟨→🟩）`）。

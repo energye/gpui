@@ -34,116 +34,99 @@ func BuildSkeleton(ctx ScopeCtx, p SkeletonProps) *SkeletonInstance {
 	return in
 }
 
-// refresh rebuilds all paint surfaces（根链身份稳定）.
+// refresh rebuilds the fill-width skeleton paint box.
 func (in *SkeletonInstance) refresh() {
+	in.r = ResolveSkeleton(in.ctx.Theme, in.props)
+	box := prim.NewCustomPaint(0, in.skeletonHeight(), in.paint, true, nil)
+	box.FillParent = true // 官方 .ant-skeleton width:100%（填满父宽）
+	box.SetDebugName("skeleton-" + in.props.TrackID)
+	in.outer = box
+}
+
+// paint draws avatar + title + paragraph bars（按容器宽度百分比；官方 width:100%）.
+func (in *SkeletonInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
+	if pc == nil || pc.DC == nil {
+		return
+	}
 	r := in.r
-	seed := in.ctx.Theme
+	W := size.Width
+	if W <= 0 {
+		return
+	}
 	from := r.GradientFrom
-
-	// 根：Column（header avatar 行 + section title/paragraph 行）。
-	root := rendering.NewAbsoluteBox(220, in.skeletonHeight())
-
-	// 内容宽（根 220，descCol 左缘由 avatar 占位决定）。
 	descX := 0.0
 	if r.HasAvatar {
-		av := prim.NewCustomPaint(r.AvatarSize, r.AvatarSize, func(pc *rendering.PaintContext, size rendering.Size) {
-			if pc == nil || pc.DC == nil {
-				return
-			}
-			rendering.FillCircle(pc, size.Width/2, size.Height/2, size.Width/2, from.R, from.G, from.B, from.A)
-		}, false, nil)
-		root.Place(av, 0, 0)
-		descX = r.AvatarSize + seed.Padding
+		if r.AvatarSquare {
+			rendering.FillRoundRect(pc, 0, 0, r.AvatarSize, r.AvatarSize, r.BlockRadius, from.R, from.G, from.B, from.A)
+		} else {
+			rendering.FillCircle(pc, r.AvatarSize/2, r.AvatarSize/2, r.AvatarSize/2, from.R, from.G, from.B, from.A)
+		}
+		descX = r.AvatarSize + 16 // 官方 header paddingInlineEnd=padding
 	}
-
-	// title 行（avatar+para=50% / para only=38% / 无 para=全宽）。
-	barW := func(pct float64) float64 {
-		return (220 - descX) * pct / 100
-	}
-	var ty float64
-	if r.HasAvatar && r.HasTitle {
-		ty = seed.MarginSM
-	}
+	contentW := W - descX
+	y := 0.0
 	if r.HasTitle {
-		tw := 220 - descX
+		if r.HasAvatar {
+			y = 12 // 官方 with-avatar title marginBlockStart=marginSM
+		}
+		tw := contentW
 		if r.TitleWidthPct > 0 {
-			tw = barW(r.TitleWidthPct)
+			tw = contentW * r.TitleWidthPct / 100
 		}
-		title := prim.NewCustomPaint(tw, r.TitleHeight, in.barPaint(), false, nil)
-		title.SetDebugName("skeleton-title")
-		root.Place(title, descX, ty)
-		ty += r.TitleHeight
-		if r.HasParagraph && !r.HasAvatar {
-			ty += r.TitleGapSM
-		} else if r.HasParagraph && r.HasAvatar {
-			ty = r.ParaMarginTop
-		}
-	}
-	// paragraph 行（rows；末行 61% 当 !avatar||!title）。
-	if r.HasParagraph {
-		for i := 0; i < r.ParaRows; i++ {
-			last := i == r.ParaRows-1
-			w := 220 - descX
-			if last && r.ParaLastPct > 0 && (i > 0 || r.ParaRows > 1) {
-				w = (220 - descX) * r.ParaLastPct / 100
-			}
-			if i == 0 && r.ParaRows == 1 {
-				w = 220 - descX
-			}
-			bar := prim.NewCustomPaint(w, r.ParaLiHeight, in.barPaint(), false, nil)
-			root.Place(bar, descX, ty)
-			ty += r.ParaLiHeight + r.ParaRowGap
-		}
-	}
-
-	in.outer = root
-}
-
-// barPaint returns one state-resolved bar painter.
-func (in *SkeletonInstance) barPaint() func(*rendering.PaintContext, rendering.Size) {
-	r := in.r
-	return func(pc *rendering.PaintContext, size rendering.Size) {
-		if pc == nil || pc.DC == nil {
-			return
-		}
-		rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.BlockRadius, r.GradientFrom.R, r.GradientFrom.G, r.GradientFrom.B, r.GradientFrom.A)
-	}
-}
-
-// skeletonHeight computes the total content height.
-func (in *SkeletonInstance) skeletonHeight() float64 {
-	r := in.r
-	h := 0.0
-	if r.HasAvatar {
-		if h < r.AvatarSize {
-			h = r.AvatarSize
-		}
-	}
-	if r.HasTitle {
-		h += r.TitleHeight
+		rendering.FillRoundRect(pc, descX, y, tw, r.TitleHeight, r.BlockRadius, from.R, from.G, from.B, from.A)
+		y += r.TitleHeight
 		if r.HasParagraph {
 			if r.HasAvatar {
-				h = r.AvatarSize
-				if r.ParaMarginTop > h {
-					h = r.ParaMarginTop
-				}
+				y += r.ParaMarginTop // 官方 with-avatar title+paragraph marginBlockStart
 			} else {
-				h += r.TitleGapSM
+				y += r.TitleGapSM // 官方 title+paragraph marginBlockStart=controlHeightSM
 			}
 		}
 	}
 	if r.HasParagraph {
 		for i := 0; i < r.ParaRows; i++ {
-			h += r.ParaLiHeight
-			if i < r.ParaRows-1 {
-				h += r.ParaRowGap
+			w := contentW
+			if i == r.ParaRows-1 && r.ParaLastPct > 0 {
+				w = contentW * r.ParaLastPct / 100
+			}
+			rendering.FillRoundRect(pc, descX, y, w, r.ParaLiHeight, r.BlockRadius, from.R, from.G, from.B, from.A)
+			y += r.ParaLiHeight + r.ParaRowGap
+		}
+	}
+}
+
+// skeletonHeight computes the painted content extent (matches paint()).
+func (in *SkeletonInstance) skeletonHeight() float64 {
+	r := in.r
+	y := 0.0
+	if r.HasTitle {
+		if r.HasAvatar {
+			y = 12
+		}
+		y += r.TitleHeight
+		if r.HasParagraph {
+			if r.HasAvatar {
+				y += r.ParaMarginTop
+			} else {
+				y += r.TitleGapSM
 			}
 		}
 	}
-	if h == 0 {
-		h = r.TitleHeight
+	if r.HasParagraph {
+		for i := 0; i < r.ParaRows; i++ {
+			y += r.ParaLiHeight
+			if i < r.ParaRows-1 {
+				y += r.ParaRowGap
+			}
+		}
 	}
-	return h
+	if r.HasAvatar && r.AvatarSize > y {
+		y = r.AvatarSize
+	}
+	if y == 0 {
+		y = r.TitleHeight
+	}
+	return y
 }
 
 // Outer returns the render root.

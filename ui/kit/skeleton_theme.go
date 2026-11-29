@@ -23,10 +23,11 @@ type ResolvedSkeleton struct {
 	TitleGapSM      float64     // controlHeightSM=24（title+paragraph 非 avatar）
 	ParaLiHeight    float64     // controlHeight/2=16
 	ParaRowGap      float64     // controlHeightXS=16
-	AvatarSize      float64     // controlHeight=32
-	TitleWidthPct   float64     // 官方 defaults：avatar+para=50 / para only=38 / 0=auto
+	AvatarSize      float64     // controlHeightLG=40（官方 avatar 默认 size=large）
+	AvatarSquare    bool        // 官方 getAvatarBasicProps：hasTitle&&!hasParagraph → square
+	TitleWidthPct   float64     // 官方 defaults：avatar+para=50 / para only=38 / 0=auto(100%)
 	ParaRows        int         // 官方 defaults：no avatar+title=3 / else=2
-	ParaLastPct     float64     // 61（非首非第二行末行）
+	ParaLastPct     float64     // 末行 61%（rows≥3 或 !avatar||!title）/ 0=100%
 	HasAvatar       bool
 	HasTitle        bool
 	HasParagraph    bool
@@ -45,7 +46,7 @@ func ResolveSkeleton(seed theme.Tokens, p SkeletonProps) ResolvedSkeleton {
 		TitleGapSM:    seed.ControlHeightSM,
 		ParaLiHeight:  seed.ControlHeight / 2,
 		ParaRowGap:    seed.ControlHeightXS,
-		AvatarSize:    seed.ControlHeight,
+		AvatarSize:    seed.ControlHeightLG,
 		HasAvatar:     p.Avatar,
 	}
 	hasTitle := true
@@ -67,9 +68,9 @@ func ResolveSkeleton(seed theme.Tokens, p SkeletonProps) ResolvedSkeleton {
 	} else if hasPara {
 		r.TitleWidthPct = 38
 	}
-	if !p.Avatar || !hasTitle {
-		r.ParaLastPct = 61
-	}
+	// 官方 avatar 形状：hasTitle && !hasParagraph → square，否则 circle。
+	r.AvatarSquare = hasTitle && !hasPara
+	// 官方 rows：no avatar+title=3 / else=2。
 	if !p.Avatar && hasTitle {
 		r.ParaRows = skeletonRowsWithoutAvatar
 	} else {
@@ -78,11 +79,16 @@ func ResolveSkeleton(seed theme.Tokens, p SkeletonProps) ResolvedSkeleton {
 	if p.ParagraphRowsSet && p.ParagraphRows > 0 {
 		r.ParaRows = p.ParagraphRows
 	}
+	// 官方末行 61%：CSS li:last-child:not(:first):not(:nth-child(2))（rows≥3）
+	// 或 inline width=61%（!avatar || !title）。
+	if !p.Avatar || !hasTitle || r.ParaRows >= 3 {
+		r.ParaLastPct = 61
+	}
 	if p.TitleWidthPct > 0 {
 		r.TitleWidthPct = p.TitleWidthPct
 	}
 	if p.Round {
-		r.BlockRadius = seed.RadiusLG
+		r.BlockRadius = seed.Radius // 官方 &-round → borderRadius(6)，非 borderRadiusLG
 	}
 	if p.Styles.Bg != nil {
 		r.GradientFrom = *p.Styles.Bg

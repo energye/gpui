@@ -968,11 +968,12 @@
   "benchmark": {
     "stateMatrix": "avatar×title×paragraph×round×active×theme(4)",
     "geometry": {
-      "title": "height controlHeight/2=16 radius borderRadiusSM",
+      "title": "height controlHeight/2=16（compact 14）radius borderRadiusSM=4（round→borderRadius 6）",
       "paragraph": "li height controlHeight/2=16 rowGap controlHeightXS=16",
-      "avatar": "controlHeight=32 circle",
+      "avatar": "controlHeightLG=40（compact 35）；形状 hasTitle&&!hasParagraph→square，否则 circle（此前误 32 且恒圆）",
       "title 默认宽": "avatar+para 50% / para only 38%",
-      "paragraph 末行": "61%"
+      "paragraph 末行": "61%（li:last-child:not(:first):not(:2nd)，即 rows≥3；或 inline width 61% 当 !avatar||!title）",
+      "width": "官方 .ant-skeleton width:100%（填满父宽；此前写死 220）"
     },
     "interactionRules": "静态骨架条无交互面；active 脉冲动效面挂账",
     "demoCoverage": "4/10 official 非 debug（element 系 DIFF-003；children DIFF-004；style-class C11；_semantic 工具）",
@@ -1213,8 +1214,8 @@
               {
                 "kind": "fact",
                 "expr": "fact:skel#4.block_radius",
-                "expect": 8,
-                "note": "round → borderRadiusLG"
+                "expect": 6,
+                "note": "round → borderRadius(6)（官方 &-round 用 borderRadius，非 borderRadiusLG）"
               }
             ]
           }
