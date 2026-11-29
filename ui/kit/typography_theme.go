@@ -69,11 +69,11 @@ const (
 func ResolveTypography(seed theme.Tokens, p TypographyProps, disabled bool) ResolvedTypography {
 	r := ResolvedTypography{
 		FontSize:     seed.FontSize,
-		MarkBg:       theme.Hex("#ffe58f"),                             // antd gold-2, component constant
-		ChipRadius:   3,                                                // antd code/kbd radius, style constant
-		ChipBg:       theme.RGBA(150.0/255, 150.0/255, 150.0/255, 0.1), // code bg: rgba(150,150,150,0.1) 官方 getResetStyles
-		ChipBorder:   theme.RGBA(100.0/255, 100.0/255, 100.0/255, 0.2), // code/kbd border: rgba(100,100,100,0.2)
-		OperatorGap:  4,                                                // marginXXS
+		MarkBg:       theme.Hex("#ffe58f"),                                                // antd gold-2, component constant
+		ChipRadius:   3,                                                                   // antd code/kbd radius, style constant
+		ChipBg:       theme.Color{R: 150.0 / 255, G: 150.0 / 255, B: 150.0 / 255, A: 0.1}, // code bg: rgba(150,150,150,0.1) 官方 getResetStyles
+		ChipBorder:   theme.Color{R: 100.0 / 255, G: 100.0 / 255, B: 100.0 / 255, A: 0.2}, // code/kbd border: rgba(100,100,100,0.2)
+		OperatorGap:  4,                                                                   // marginXXS
 		ExpandCopy:   "展开",
 		CollapseCopy: "收起",
 	}
@@ -82,7 +82,7 @@ func ResolveTypography(seed theme.Tokens, p TypographyProps, disabled bool) Reso
 	}
 	// kbd 底色 rgba(150,150,150,0.06)+底边 2px（getResetStyles kbd）：
 	// 沿用 ChipBg/Border 通道但保留差异由渲染段区分（kbd 用 KbdBg）。
-	r.KbdBg = theme.RGBA(150.0/255, 150.0/255, 150.0/255, 0.06)
+	r.KbdBg = theme.Color{R: 150.0 / 255, G: 150.0 / 255, B: 150.0 / 255, A: 0.06}
 	// Size ladder: Title picks the heading token for its level (1..5,
 	// clamped), everything else keeps the body size.
 	if p.Kind == TypographyTitle {

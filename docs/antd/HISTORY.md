@@ -3316,3 +3316,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 12 行 0 红 0 unmatched；officialrect red=0（unmatched=158 报告面）；api-audit red=0；coverage PASS（11 分区 36 用例 apiRows=17）；`go test ./ui/kit ./examples/kit/calendar` 绿；本轮仅动组件专属文件与示例。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（跨组件下拉/样式类等既有挂账）。
 - **提交**：本提交（`[组件] Calendar 收口：头/周头/日期格几何 + 年面板选月切月（🟨→🟩）`）。
+
+### 组件轮：Table 收口（🟨→🟩，第五十二个）（F5 数据，2026-11-29）
+
+- **实现**：
+  - **官方几何**：单元格内距 16/16（middle 12/8、small 8/8）、字号 14/12、行高 = 内距×2 + 行高 + 1px 底边线 → **55/37**（原 54/36 少 1px）；表头底 `colorFillAlter` 合成色 #fafafa（dark #1d1d1d）、表头字重 600、底边 `colorBorderSecondary`（#f0f0f0/#303030）、表体底色容器白/#141414。
+  - **根因修正（颜色合成）**：`tableSolid` 把 0–1 归一值传给吃 0–255 的 `theme.RGBA`，表头/排序/悬停/页脚底色被二次除以 255（近黑）。改为直接构造 Color 并按 8bit 取整，与 CSS 合成/官方读数一致；Table 加载遮罩同型错误一并修正。
+  - **跨线同型错误**：`typography_theme.go` 3 处 `theme.RGBA(150/255,…)` 同病（code/kbd 底色近黑），本轮一并修正并重跑 Typography 四主题 spec/audit、重基线指纹（Typography 仍 ⛔，不改变其阻塞状态）。
+- **spec**：新增 default/dark/compact 几何 facts 用例（tb.geo.pad/row_h/font/header_bg/border）；48 分区 74 用例；既有 62 implemented+50 diff 差异不变。
+- **性能**：mount 0.303ms（3 行）。
+- **冗余复盘**：度量/颜色单点 `ResolveTable`；几何事实集中 `tb.geo.*`；颜色合成单点 `tableSolid`。
+- **根因与修复层**：缺口=行高漏 1px 边框、底色合成 API 单位错（组件层 `table_theme.go`/`table_render.go`；跨线 `typography_theme.go` 同修）。
+- **方案取舍**：既有差异（50 项 API diff）维持挂账；本轮不扩交互面。
+- **完美形态四象限**：逻辑 单测（table_model_test 全绿）+ facts（内距/行高/字号/表头底色/边框）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 10 行 0 红 0 unmatched U；交互 既有 74 例 U；动画：无。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0（Table/Typography 均已重基线）；officialcheck 四主题各 10 行 0 红 0 unmatched；officialrect red=0（unmatched=63 报告面）；api-audit red=0；coverage PASS（48 分区 71 用例 apiRows=112）；`go test ./ui/kit ./examples/kit/table ./examples/kit/typography` 绿。
+- **评估（转 🟩）：是**——真实缺口清零；余为既有声明差异。
+- **提交**：本提交（`[组件] Table 收口：单元格 55·37 几何 + 表头底色合成根因修正（🟨→🟩）`，含 Typography 同型颜色修正与指纹重基线）。

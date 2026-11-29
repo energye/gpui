@@ -87,7 +87,7 @@ func (s *tableState) buildTable(ctx BuildContext, r TableResolved) Widget {
 	// Loading overlay.
 	if p.Loading {
 		overlayH := titleH + float64(s.model.headerRows)*r.RowExtent + s.bodyHeight(r)
-		bg := theme.RGBA(r.FilterMenuBg.R, r.FilterMenuBg.G, r.FilterMenuBg.B, 0.65)
+		bg := theme.Color{R: r.FilterMenuBg.R, G: r.FilterMenuBg.G, B: r.FilterMenuBg.B, A: 0.65}
 		root = Stack(root, PositionedSize(0, 0, width, overlayH,
 			DecoratedBox(prim.DecorSpec{Bg: bg}, Center(Spin(SpinProps{Spinning: true})))))
 	}
@@ -553,11 +553,11 @@ func (s *tableState) bodyCell(ctx BuildContext, r TableResolved, l tableLeaf, rv
 			cbW = Checkbox(CheckboxProps{Checked: checked, CheckedSet: true, Disabled: disabled,
 				OnChange: func(v bool) { s.toggleRow(row, idx, v) }})
 		}
-		decor := tableCellDecor(theme.RGBA(0,0,0,0), r.BorderColor, s.props.Bordered)
+		decor := tableCellDecor(theme.RGBA(0, 0, 0, 0), r.BorderColor, s.props.Bordered)
 		return SizedBox(w, h, DecoratedBox(decor, Center(tbAnchor(s.props.TrackID, "#sel-"+rv.Key, cbW))))
 	}
 	if l.expandCol {
-		decor := tableCellDecor(theme.RGBA(0,0,0,0), r.BorderColor, s.props.Bordered)
+		decor := tableCellDecor(theme.RGBA(0, 0, 0, 0), r.BorderColor, s.props.Bordered)
 		if !rv.HasChildren {
 			return SizedBox(w, h, DecoratedBox(decor, SizedBox(w, h, nil)))
 		}
@@ -660,7 +660,7 @@ func (s *tableState) bodyCell(ctx BuildContext, r TableResolved, l tableLeaf, rv
 			wrapper = Padding(EdgeInsets{Left: r.CellPadInline, Right: r.CellPadInline}, content)
 		}
 	}
-	decor := tableCellDecor(theme.RGBA(0,0,0,0), r.BorderColor, p.Bordered || span.RowSpan > 1 || span.ColSpan > 1)
+	decor := tableCellDecor(theme.RGBA(0, 0, 0, 0), r.BorderColor, p.Bordered || span.RowSpan > 1 || span.ColSpan > 1)
 	return SizedBox(w, h, DecoratedBox(decor, SizedBox(w, h, Center(tbAnchor(s.props.TrackID, "#cell-"+rv.Key+"-"+l.key, wrapper)))))
 }
 

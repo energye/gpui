@@ -4832,6 +4832,84 @@
                 "expect": "1,2,3"
               }
             ]
+          },
+          {
+            "name": "TB-geo 官方几何（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.geo.pad_block",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.geo.pad_inline",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.geo.row_h",
+                "expect": 55
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.geo.font",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.geo.header_bg",
+                "expect": "#fafafa"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.geo.border",
+                "expect": "#f0f0f0"
+              }
+            ]
+          },
+          {
+            "name": "TB-geo 官方几何（dark）",
+            "theme": "dark",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.geo.header_bg",
+                "expect": "#1d1d1d"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.geo.border",
+                "expect": "#303030"
+              }
+            ]
+          },
+          {
+            "name": "TB-geo 官方几何（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.geo.pad_block",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.geo.pad_inline",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.geo.row_h",
+                "expect": 37
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.geo.font",
+                "expect": 12
+              }
+            ]
           }
         ]
       },

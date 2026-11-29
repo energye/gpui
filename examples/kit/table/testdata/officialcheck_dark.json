@@ -1,0 +1,83 @@
+{
+ "checks": [
+  {
+   "name": "单元格内距上",
+   "card": "基本用法",
+   "cls_contains": "ant-table-cell",
+   "text": "John Brown",
+   "prop": "paddingTop",
+   "expect": 16.0
+  },
+  {
+   "name": "单元格内距左",
+   "card": "基本用法",
+   "cls_contains": "ant-table-cell",
+   "text": "John Brown",
+   "prop": "paddingLeft",
+   "expect": 16.0
+  },
+  {
+   "name": "单元格高",
+   "card": "基本用法",
+   "cls_contains": "ant-table-cell",
+   "text": "John Brown",
+   "dim": "h",
+   "expect": 55
+  },
+  {
+   "name": "表头高",
+   "card": "基本用法",
+   "cls_contains": "ant-table-cell",
+   "text": "Name",
+   "dim": "h",
+   "expect": 55
+  },
+  {
+   "name": "表头底色",
+   "card": "基本用法",
+   "cls_contains": "ant-table-cell",
+   "text": "Name",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(29, 29, 29)"
+  },
+  {
+   "name": "表头字重",
+   "card": "基本用法",
+   "cls_contains": "ant-table-cell",
+   "text": "Name",
+   "prop": "fontWeight",
+   "expect_text": "600"
+  },
+  {
+   "name": "表头底边色",
+   "card": "基本用法",
+   "cls_contains": "ant-table-cell",
+   "text": "Name",
+   "prop": "borderBottomColor",
+   "expect_text": "rgb(48, 48, 48)"
+  },
+  {
+   "name": "单元格字号",
+   "card": "基本用法",
+   "cls_contains": "ant-table-cell",
+   "text": "John Brown",
+   "prop": "fontSize",
+   "expect": 14.0
+  },
+  {
+   "name": "表头字号",
+   "card": "基本用法",
+   "cls_contains": "ant-table-cell",
+   "text": "Name",
+   "prop": "fontSize",
+   "expect": 14.0
+  },
+  {
+   "name": "表格底色",
+   "card": "基本用法",
+   "cls_contains": "ant-table ",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(20, 20, 20)"
+  }
+ ]
+}

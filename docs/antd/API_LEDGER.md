@@ -1660,3 +1660,13 @@
 | kit | `ui/kit/calendar_widget.go` | 周头行高/字号/色；日期格左右内缩 4 + 顶边 2px（常态 colorSplit、今天/选中 primary）；值左对齐；他月值 disabled 色；选中底 primaryBg | 官方几何 |
 | kit | `ui/kit/calendar_props.go` | `CalendarController.Geo()` +headerh/weekrowh/cellpad/borderw | facts |
 | 示例 | `examples/kit/calendar` | 农历钩子→农历日历；新增几何 facts 用例与年面板选月切月真窗用例；`official_dom_*.json` + `officialcheck_*.json` 四主题各 12 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Table 收口：单元格几何 + 底色合成修正）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/table_theme.go` | `RowExtent` = 内距×2 + 行高 + lineWidth（55/37）；`tableSolid` 改为直接构造 Color 并按 8bit 取整（修正 RGBA 单位错导致的近黑表头） | 官方读数 |
+| kit | `ui/kit/table_render.go` | 加载遮罩底色改用 Color 直接构造（同型单位错） | 修正 |
+| kit | `ui/kit/typography_theme.go` | code/kbd ChipBg/ChipBorder/KbdBg 3 处 `theme.RGBA(150/255…)` 单位错修正为 Color | 跨线同型修正 |
+| 示例 | `examples/kit/table` | facts +tb.geo.pad_block/pad_inline/row_h/font/header_bg/border；spec 新增 default/dark/compact 几何用例；`official_dom_*.json` + `officialcheck_*.json` 四主题各 10 行 | 四主题读数 0 红 0 unmatched |
+| 测试 | `examples/kit/typography/testdata/spec_golden/*` | 颜色修正后四主题指纹重基线 | 自比 Δ=0 |

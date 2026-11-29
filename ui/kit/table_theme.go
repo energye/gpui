@@ -11,6 +11,8 @@
 package kit
 
 import (
+	"math"
+
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -27,62 +29,64 @@ import (
 
 // TableResolved carries resolved table metrics + colors.
 type TableResolved struct {
-	Size           string
-	HeaderBg       theme.Color
-	HeaderColor    theme.Color
-	SortActiveBg   theme.Color
-	SortHoverBg    theme.Color
-	BodySortBg     theme.Color
-	RowHoverBg     theme.Color
-	RowSelectedBg  theme.Color
+	Size               string
+	HeaderBg           theme.Color
+	HeaderColor        theme.Color
+	SortActiveBg       theme.Color
+	SortHoverBg        theme.Color
+	BodySortBg         theme.Color
+	RowHoverBg         theme.Color
+	RowSelectedBg      theme.Color
 	RowSelectedHoverBg theme.Color
-	RowExpandedBg  theme.Color
-	FooterBg       theme.Color
-	FooterColor    theme.Color
-	BorderColor    theme.Color
-	HeaderSplit    theme.Color
-	FilterMenuBg   theme.Color
-	EmptyTextColor theme.Color
-	TextColor      theme.Color
-	IconColor      theme.Color
-	StickyBar      theme.Color
+	RowExpandedBg      theme.Color
+	FooterBg           theme.Color
+	FooterColor        theme.Color
+	BorderColor        theme.Color
+	HeaderSplit        theme.Color
+	FilterMenuBg       theme.Color
+	EmptyTextColor     theme.Color
+	TextColor          theme.Color
+	IconColor          theme.Color
+	StickyBar          theme.Color
 
-	CellPadBlock  float64
-	CellPadInline float64
-	FontSize      float64
-	RowExtent     float64
-	HeaderRadius  float64
-	SelectionW    float64
-	TreeIndent    float64
-	RadiusSM      float64
-	ExpandIconSize float64
+	CellPadBlock    float64
+	CellPadInline   float64
+	FontSize        float64
+	RowExtent       float64
+	HeaderRadius    float64
+	SelectionW      float64
+	TreeIndent      float64
+	RadiusSM        float64
+	ExpandIconSize  float64
 	ExpandHalfInner float64
 	ExpandIconScale float64
-	CheckboxSize  float64
+	CheckboxSize    float64
 }
 
 // tableSolid composites an alias color over the container bg (FastColor onBackground).
 func tableSolid(c, bg theme.Color) theme.Color {
 	a := c.A
-	return theme.RGBA(c.R*a+bg.R*(1-a), c.G*a+bg.G*(1-a), c.B*a+bg.B*(1-a), 1)
+	// 归一值合成后按 8bit 取整（与 CSS 合成/读数一致）。
+	q := func(x float64) float64 { return math.Round(x*255) / 255 }
+	return theme.Color{R: q(c.R*a + bg.R*(1-a)), G: q(c.G*a + bg.G*(1-a)), B: q(c.B*a + bg.B*(1-a)), A: 1}
 }
 
 // ResolveTable resolves geometry/colors from seed + props.
 func ResolveTable(seed theme.Tokens, p TableProps) TableResolved {
 	r := TableResolved{
-		Size:       p.Size,
-		BorderColor: seed.ColorBorderSecondary,
-		HeaderSplit: seed.ColorBorderSecondary,
-		HeaderRadius: seed.RadiusLG,
-		FontSize:    seed.FontSize,
-		CellPadBlock: seed.Padding,
+		Size:          p.Size,
+		BorderColor:   seed.ColorBorderSecondary,
+		HeaderSplit:   seed.ColorBorderSecondary,
+		HeaderRadius:  seed.RadiusLG,
+		FontSize:      seed.FontSize,
+		CellPadBlock:  seed.Padding,
 		CellPadInline: seed.Padding,
-		SelectionW:  seed.ControlHeight,
-		TreeIndent:  seed.ControlHeightSM,
-		RadiusSM:    seed.RadiusSM,
-		CheckboxSize: seed.ControlInteractiveSize,
-		IconColor:   seed.ColorTextTertiary,
-		StickyBar:   seed.ColorTextPlaceholder,
+		SelectionW:    seed.ControlHeight,
+		TreeIndent:    seed.ControlHeightSM,
+		RadiusSM:      seed.RadiusSM,
+		CheckboxSize:  seed.ControlInteractiveSize,
+		IconColor:     seed.ColorTextTertiary,
+		StickyBar:     seed.ColorTextPlaceholder,
 	}
 	r.HeaderBg = tableSolid(seed.ColorFillAlter, seed.ColorBgContainer)
 	r.HeaderColor = seed.ColorTextHeading
@@ -104,7 +108,8 @@ func ResolveTable(seed theme.Tokens, p TableProps) TableResolved {
 	case "small":
 		r.CellPadBlock, r.CellPadInline = seed.PaddingXS, seed.PaddingXS
 	}
-	r.RowExtent = r.CellPadBlock*2 + float64(int(seed.FontSize*seed.LineHeight+0.5))
+	// 官方 .ant-table-cell 高 = padding×2 + 行高 + 1px 底边线。
+	r.RowExtent = r.CellPadBlock*2 + float64(int(seed.FontSize*seed.LineHeight+0.5)) + seed.LineWidth
 	r.ExpandHalfInner = seed.ControlInteractiveSize/2 - seed.LineWidth
 	r.ExpandIconSize = r.ExpandHalfInner*2 + seed.LineWidth*3
 	if r.ExpandIconSize > 0 {

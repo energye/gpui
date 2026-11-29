@@ -129,6 +129,13 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	for k, fn := range tbExtraFacts {
 		out["tb."+k] = fn()
 	}
+	r := kit.ResolveTable(tokens, kit.DefaultTableProps())
+	out["tb.geo.pad_block"] = r.CellPadBlock
+	out["tb.geo.pad_inline"] = r.CellPadInline
+	out["tb.geo.row_h"] = r.RowExtent
+	out["tb.geo.font"] = r.FontSize
+	out["tb.geo.header_bg"] = r.HeaderBg
+	out["tb.geo.border"] = r.BorderColor
 	return out
 }
 
