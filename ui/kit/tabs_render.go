@@ -22,15 +22,15 @@ import (
 
 // TabsInstance owns one mounted Tabs render tree.
 type TabsInstance struct {
-	props  TabsProps
-	ctx    ScopeCtx
-	r      TabsResolved
-	active string
-	region *behavior.InteractiveRegion
-	face   *rendering.RenderBox
-	outer  rendering.RenderObject
+	props    TabsProps
+	ctx      ScopeCtx
+	r        TabsResolved
+	active   string
+	region   *behavior.InteractiveRegion
+	face     *rendering.RenderBox
+	outer    rendering.RenderObject
 	tabRects map[string]rendering.Rect
-	w, h   float64
+	w, h     float64
 }
 
 // BuildTabs constructs one Tabs render subtree.
@@ -73,10 +73,15 @@ func (in *TabsInstance) refresh() {
 	in.tabRects = map[string]rendering.Rect{}
 	x := 0.0
 	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.TitleFontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	cardType := in.props.Type == "card" || in.props.Type == "editable-card"
+	padH := 0.0
+	if cardType {
+		padH = in.r.CardPadH
+	}
 	// 先量总宽（centered 居中用）。
 	totalW := 0.0
 	for _, it := range in.props.Items {
-		totalW += probe.MeasureWidth(it.Label) + in.r.CardPadH*2 + gutter
+		totalW += probe.MeasureWidth(it.Label) + padH*2 + gutter
 	}
 	if len(in.props.Items) > 0 {
 		totalW -= gutter
@@ -85,7 +90,7 @@ func (in *TabsInstance) refresh() {
 		x = (in.width() - totalW) / 2
 	}
 	for _, it := range in.props.Items {
-		tw := probe.MeasureWidth(it.Label) + in.r.CardPadH*2
+		tw := probe.MeasureWidth(it.Label) + padH*2
 		// icon：标签前图标占位。
 		if it.Icon {
 			tw += in.r.TitleFontSize + 4
@@ -100,9 +105,10 @@ func (in *TabsInstance) refresh() {
 	in.w = in.width()
 	bodyH := in.props.ContentHeight
 	if bodyH <= 0 {
-		bodyH = 120
+		bodyH = in.r.TitleFontSize * in.ctx.Theme.LineHeight
 	}
-	in.h = barH + bodyH
+	// 官方：标签栏下 margin（16/8）再晒内容面板。
+	in.h = barH + in.r.NavGap + bodyH
 	in.face = prim.NewCustomPaint(in.w, in.h, in.paint, true, nil)
 	in.face.SetDebugName("tabs-" + in.props.TrackID)
 	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID}, in.face)
@@ -146,11 +152,15 @@ func (in *TabsInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	cardType := in.props.Type == "card" || in.props.Type == "editable-card"
 	// tabPlacement=bottom：标签栏画在底部（内容在上）。
 	barY := 0.0
-	contentY := barH
-	contentH := size.Height - barH
+	contentY := barH + in.r.NavGap
 	if in.props.TabPlacement == "bottom" {
 		barY = size.Height - barH
 		contentY = 0
+	}
+	// 官方 line：标签栏底部 1px colorSplit 分隔线（整幅）。
+	if !cardType {
+		b := r.CardBorder
+		rendering.FillRect(pc, 0, barY+barH-1, size.Width, 1, b.R, b.G, b.B, b.A)
 	}
 	// 标签。
 	for _, it := range in.props.Items {
@@ -175,7 +185,10 @@ func (in *TabsInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 		if it.Disabled {
 			col = in.ctx.Theme.ColorTextDisabled
 		}
-		tx := rc.Min.X + r.CardPadH
+		tx := rc.Min.X
+		if cardType {
+			tx = rc.Min.X + r.CardPadH
+		}
 		// icon：标签前图标占位方块。
 		if it.Icon {
 			rendering.FillRect(pc, tx, barY+barH/2-r.TitleFontSize/2, r.TitleFontSize, r.TitleFontSize, col.R, col.G, col.B, col.A*0.7)
@@ -192,8 +205,7 @@ func (in *TabsInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 			rendering.FillRect(pc, rc.Min.X, barY+barH-r.InkBarHeight, w, r.InkBarHeight, r.InkBarColor.R, r.InkBarColor.G, r.InkBarColor.B, r.InkBarColor.A)
 		}
 	}
-	// 内容面板（当前 active）。
-	rendering.FillRect(pc, 0, contentY, size.Width, contentH, r.ContentBg.R, r.ContentBg.G, r.ContentBg.B, r.ContentBg.A)
+	// 内容面板（当前 active；官方无底色，随页面背景）。
 	for _, it := range in.props.Items {
 		if it.Key != in.active {
 			continue
@@ -202,7 +214,7 @@ func (in *TabsInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 		_ = it.ForceRender
 		_ = in.props.DestroyOnHidden
 		if it.Children != "" {
-			in.paintText(pc, it.Children, r.CardPadH, contentY+r.CardPadH, in.ctx.Theme.FontSize, r.ItemColor)
+			in.paintText(pc, it.Children, 0, contentY, in.ctx.Theme.FontSize, r.ItemColor)
 		}
 		break
 	}

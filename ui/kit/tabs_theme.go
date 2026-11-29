@@ -26,6 +26,7 @@ type TabsResolved struct {
 	CardHeight    float64 // controlHeightLG = 40
 	CardPadH      float64 // padding = 16
 	InkBarHeight  float64 // 2
+	NavGap        float64 // horizontalMargin 下距 = margin（16/8）
 	ItemColor     theme.Color
 	ItemSelColor  theme.Color
 	ItemHoverColor theme.Color
@@ -45,6 +46,7 @@ func ResolveTabs(seed theme.Tokens, p TabsProps) TabsResolved {
 		CardHeight:    seed.ControlHeightLG,
 		CardPadH:      seed.Padding,
 		InkBarHeight:  2,
+		NavGap:        seed.Margin,
 		ItemColor:     seed.ColorText,
 		ItemSelColor:  seed.ColorPrimary,
 		ItemHoverColor: seed.ColorPrimaryHover,

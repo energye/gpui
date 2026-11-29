@@ -3284,3 +3284,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 10 行 0 红 0 unmatched；officialrect red=0（unmatched=98 报告面）；api-audit red=0；coverage PASS（4 分区 11 用例 apiRows=25）；`go test ./ui/kit ./examples/kit/steps` 绿；本轮仅动组件专属文件与示例。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（变体/maxCount/hover/icon 节点）。
 - **提交**：本提交（`[组件] Steps 收口：图标/标题/描述带几何 + rail 1px + 点击回调（🟨→🟩）`）。
+
+### 组件轮：Tabs 收口（🟨→🟩，第五十个）（F5 导航，2026-11-29）
+
+- **实现**：
+  - **官方 line 几何**：标签内距 12·0（高 46，compact 8·0 高 36）、标签间距 gutter 32、ink 2px 主色、标签栏底部 1px `colorSplit` 分隔线（整幅）、栏下 margin 16（compact 8）再晒内容、内容无底色随页面背景；标签字号 14/22（compact 12/20），选中文字 `colorPrimary`。
+  - **布局修正**：line 标签不再套用卡片水平内距（原每项多 32px）；item 宽度=文字宽；contentY = 栏高 + NavGap；`bodyH` 缺省取内容行高，容器高 = 栏高 + NavGap + 行高（84/64）。
+  - **示例窗改官方卡片**：基本（line 3 标签）/ 卡片式页签（card），点标签切页真窗回调。
+- **spec**：4 分区 7 用例、2 夹具（tb#0 基本 / tb#1 卡片）、minElements 2；差异 DIFF-001..005。
+- **性能**：mount 0.046ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：栏高/内距/gutter/ink 单点 `ResolveTabs`；line/card 共用同一绘制分支；无第二套标签排布。
+- **根因与修复层**：缺口=line 标签额外 32px 内距、缺栏底分隔线与栏下 16 间距、内容面板自带底色（组件层 `tabs_render.go`/`tabs_theme.go` 修复）。
+- **方案取舍**：editable-card（DIFF-001）、滑动动画（DIFF-002）、more 操作（DIFF-003）、icon 真实图标（DIFF-004）、placement start/end（DIFF-005）维持声明差异。
+- **完美形态四象限**：逻辑 单测（示例 drift guard）+ facts（标签数/高/间距/字号/ink）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 10 行 0 红 0 unmatched U；交互 7 例（点标签切页、卡片型）U；动画：无。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 10 行 0 红 0 unmatched；officialrect red=0（unmatched=14 报告面）；api-audit red=0；coverage PASS（4 分区 7 用例 apiRows=36）；`go test ./ui/kit ./examples/kit/tabs` 绿；本轮仅动组件专属文件。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（editable/动画/more/icon/placement）。
+- **提交**：本提交（`[组件] Tabs 收口：line 标签/ink/栏距几何 + 点标签切页（🟨→🟩）`）。

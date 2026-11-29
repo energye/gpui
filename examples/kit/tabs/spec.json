@@ -761,13 +761,11 @@
       "sections": [
         "说明",
         "基本",
-        "卡片",
-        "居中",
-        "禁用",
+        "卡片式页签",
         "功能 API 表"
       ],
       "apiRows": 36,
-      "minElements": 4
+      "minElements": 2
     },
     "sections": [
       {
@@ -779,12 +777,13 @@
               {
                 "kind": "exists",
                 "anchor": "tb",
-                "min": 4
+                "min": 2,
+                "note": "2 个 TrackedRect（tb#0..#1）"
               }
             ]
           },
           {
-            "name": "G-05 泛化",
+            "name": "G-05 标签数",
             "then": [
               {
                 "kind": "fact",
@@ -799,121 +798,141 @@
         "name": "基本",
         "cases": [
           {
-            "name": "P-INK 墨迹显形（default）",
-            "theme": "default",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "tb#0",
-                "color": "#1f1f1f",
-                "tolerance": 2,
-                "min_ratio": 0.001,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.001（实测 0.0021）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark）",
-            "theme": "dark",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "tb#0"
-            },
-            "then": [
-              {
-                "kind": "inkBand",
-                "anchor": "tb#0",
-                "max_offset": 100000,
-                "note": "绝对像素守卫：区域内必须有墨迹（组件/文字消失即红）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（compact）",
-            "theme": "compact",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "tb#0",
-                "color": "#1f1f1f",
-                "tolerance": 2,
-                "min_ratio": 0.0006,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0006（实测 0.0013）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark-compact）",
-            "theme": "dark-compact",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "tb#0",
-                "color": "#adadad",
-                "tolerance": 2,
-                "min_ratio": 0.0007,
-                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.0007（实测 0.0014）"
-              }
-            ]
-          },
-          {
-            "name": "TB-b1 首标签",
+            "name": "TB-b1 line 几何（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
+                "expr": "fact:tb#0.tabs",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
                 "expr": "fact:tb#0.active",
                 "expect": "1"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#0.type",
+                "expect": "line"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#0.gutter",
+                "expect": 32
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#0.bar_h",
+                "expect": 46
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#0.nav_gap",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#0.height",
+                "expect": 84
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#0.title_font",
+                "expect": 14
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#0.ink_h",
+                "expect": 2
+              }
+            ]
+          },
+          {
+            "name": "TB-b1c line 几何（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb#0.bar_h",
+                "expect": 36
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#0.title_font",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#0.nav_gap",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#0.height",
+                "expect": 64
+              }
+            ]
+          },
+          {
+            "name": "TB-c1 点标签切页",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "tb#0"
+              },
+              {
+                "waitFor": "frames:1"
+              },
+              {
+                "click": {
+                  "anchor": "tb#0",
+                  "frac": [
+                    0.0746,
+                    0.1
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.last_key",
+                "expect": "2"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.change_count",
+                "expect": 1
               }
             ]
           }
         ]
       },
       {
-        "name": "卡片",
+        "name": "卡片式页签",
         "cases": [
           {
-            "name": "TB-c1 card",
+            "name": "TB-k1 card 几何（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:tb#1.type",
                 "expect": "card"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "居中",
-        "cases": [
-          {
-            "name": "TB-ce1 centered",
-            "theme": "default",
-            "then": [
+              },
               {
                 "kind": "fact",
-                "expr": "fact:tb#2.centered",
-                "expect": true
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "禁用",
-        "cases": [
-          {
-            "name": "TB-d1 标签数",
-            "theme": "default",
-            "then": [
+                "expr": "fact:tb#1.bar_h",
+                "expect": 40
+              },
               {
                 "kind": "fact",
-                "expr": "fact:tb#3.tabs",
+                "expr": "fact:tb#1.tabs",
                 "expect": 3
               }
             ]

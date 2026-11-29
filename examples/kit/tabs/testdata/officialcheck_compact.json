@@ -1,0 +1,78 @@
+{
+ "checks": [
+  {
+   "name": "标签栏高",
+   "card": "基本",
+   "cls_contains": "ant-tabs-nav",
+   "prop": "height",
+   "expect": 36.0
+  },
+  {
+   "name": "标签上内距",
+   "card": "基本",
+   "cls_contains": "ant-tabs-tab",
+   "prop": "paddingTop",
+   "text": "Tab 1",
+   "expect": 8.0
+  },
+  {
+   "name": "标签字号",
+   "card": "基本",
+   "cls_contains": "ant-tabs-tab-btn",
+   "prop": "fontSize",
+   "text": "Tab 2",
+   "expect": 12.0
+  },
+  {
+   "name": "标签行高",
+   "card": "基本",
+   "cls_contains": "ant-tabs-tab-btn",
+   "prop": "lineHeight",
+   "text": "Tab 2",
+   "expect": 20.0
+  },
+  {
+   "name": "标签下距",
+   "card": "基本",
+   "cls_contains": "ant-tabs-nav",
+   "prop": "marginBottom",
+   "expect": 8.0
+  },
+  {
+   "name": "ink 高",
+   "card": "基本",
+   "cls_contains": "ant-tabs-ink-bar",
+   "prop": "height",
+   "expect": 2.0
+  },
+  {
+   "name": "ink 底色",
+   "card": "基本",
+   "cls_contains": "ant-tabs-ink-bar",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(22, 119, 255)"
+  },
+  {
+   "name": "选中文字色",
+   "card": "基本",
+   "cls_contains": "ant-tabs-tab-btn",
+   "prop": "color",
+   "text": "Tab 1",
+   "expect_text": "rgb(22, 119, 255)"
+  },
+  {
+   "name": "内容字号",
+   "card": "基本",
+   "cls_contains": "ant-tabs-content",
+   "prop": "fontSize",
+   "expect": 12.0
+  },
+  {
+   "name": "内容行高",
+   "card": "基本",
+   "cls_contains": "ant-tabs-content",
+   "prop": "lineHeight",
+   "expect": 20.0
+  }
+ ]
+}

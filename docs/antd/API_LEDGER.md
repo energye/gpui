@@ -1643,3 +1643,11 @@
 | kit | `ui/kit/steps_theme.go` | +TitleFontSize（fontSizeLG）/TitleLine（lineHeightLG×fontSizeLG）/ContentFont/ContentLine/RailWidth；WaitIconBg 改 `ColorFillQuaternary` | 官方 style 读数 |
 | kit | `ui/kit/steps_render.go` | 水平模式标题 16/24 垂直居中、描述固定在图标下方并按状态着色、副标题 14/22 左距 8、图标去描边（勾/序号/等待三态）、rail 1px、item 宽按宿宽均分、容器高 = 图标+22 | 官方几何 |
 | 示例 | `examples/kit/steps` | 2 官方卡（基本用法 / 步骤运行错误）；facts 覆盖图标/标题/描述/rail/高度 + 点击回调；`official_dom_*.json` + `officialcheck_*.json` 四主题各 10 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Tabs 收口：line 标签/ink/栏距几何）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tabs_theme.go` | +`NavGap`（horizontalMargin 下距 = margin 16/8） | 官方 style 读数 |
+| kit | `ui/kit/tabs_render.go` | line 标签去水平内距、宽=文字宽；栏底 1px colorSplit + ink 2px；contentY = 栏高 + NavGap；内容面板无底色；bodyH 缺省取行高 | 官方几何 |
+| 示例 | `examples/kit/tabs` | 2 官方卡（基本 / 卡片式页签）；facts 覆盖标签数/高/间距/字号/ink + 点标签切页；`official_dom_*.json` + `officialcheck_*.json` 四主题各 10 行 | 四主题读数 0 红 0 unmatched |

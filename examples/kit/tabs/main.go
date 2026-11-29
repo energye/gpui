@@ -36,10 +36,13 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	tbBasic  = "基本"
-	tbCard   = "卡片"
-	tbCenter = "居中"
-	tbDis    = "禁用"
+	tbBasic = "基本"
+	tbCard  = "卡片式页签"
+)
+
+var (
+	tbLastKey     string
+	tbChangeCount int
 )
 
 func tbItems() []kit.TabItem {
@@ -58,34 +61,22 @@ type tbFixture struct {
 
 func tbFixtures() []tbFixture {
 	def := kit.DefaultTabsProps()
+	def.Width = 1152
 
 	f0 := def
 	f0.TrackID = "tb#0"
 	f0.Items = tbItems()
+	f0.OnChange = func(key string) { tbLastKey = key; tbChangeCount++ }
 
 	f1 := def
 	f1.TrackID = "tb#1"
 	f1.Type = "card"
 	f1.Items = tbItems()
-
-	f2 := def
-	f2.TrackID = "tb#2"
-	f2.Centered = true
-	f2.Items = tbItems()
-
-	f3 := def
-	f3.TrackID = "tb#3"
-	f3.Items = []kit.TabItem{
-		{Key: "1", Label: "Tab 1", Children: "Content 1"},
-		{Key: "2", Label: "Tab 2", Disabled: true, Children: "Content 2"},
-		{Key: "3", Label: "Tab 3", Children: "Content 3"},
-	}
+	f1.OnChange = func(key string) { tbLastKey = key; tbChangeCount++ }
 
 	return []tbFixture{
 		{ID: "tb#0", Demo: tbBasic, Props: f0},
 		{ID: "tb#1", Demo: tbCard, Props: f1},
-		{ID: "tb#2", Demo: tbCenter, Props: f2},
-		{ID: "tb#3", Demo: tbDis, Props: f3},
 	}
 }
 
@@ -94,11 +85,25 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	for i, f := range tbFixtures() {
 		id := fmt.Sprintf("tb#%d.", i)
 		inst := kit.BuildTabs(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
-		out[id+"tabs"] = inst.TabCount()
+		r := kit.ResolveTabs(tokens, f.Props)
+		barH := 46.0
+		if f.Props.Type == "card" || f.Props.Type == "editable-card" {
+			barH = r.CardHeight
+		} else {
+			barH = r.ItemPadV*2 + r.TitleFontSize*tokens.LineHeight
+		}
+		out[id+"tabs"] = float64(inst.TabCount())
 		out[id+"active"] = inst.ActiveKey()
 		out[id+"type"] = f.Props.Type
-		out[id+"centered"] = f.Props.Centered
+		out[id+"gutter"] = kit.TabsGutter(f.Props)
+		out[id+"bar_h"] = barH
+		out[id+"nav_gap"] = r.NavGap
+		out[id+"height"] = barH + r.NavGap + r.TitleFontSize*tokens.LineHeight
+		out[id+"title_font"] = r.TitleFontSize
+		out[id+"ink_h"] = r.InkBarHeight
 	}
+	out["tb.last_key"] = tbLastKey
+	out["tb.change_count"] = float64(tbChangeCount)
 	return out
 }
 
@@ -127,16 +132,14 @@ func tbPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "tabs", Title: "Tabs 标签页",
 		What: []string{
-			"标签页（对齐 antd Tabs 6.5.1：标签栏 + 内容面板，line/card 类型 + activeKey 切换）",
-			"几何官方 prepareComponentToken verbatim（horizontalItemGutter=32、itemSelectedColor=colorPrimary、inkBarColor=colorPrimary、cardHeight=controlHeightLG=40、cardBg=colorFillAlter、titleFontSize=fontSize）",
-			"实例模式：标签栏 + 底部 ink bar（line）/卡片边框（card）+ 当前面板内容；点击标签切换（受控只回调）",
-			"未实现：切换动效(DIFF-001)/editable-card 增删(DIFF-002)/overflow 折叠+placement(DIFF-003)",
+			"标签页（对齐 antd Tabs 6.5.1：line/card 标签栏 + ink 指示条 + 内容面板）",
+			"官方几何：line 标签内距 12·0（高 46，compact 36）、标签间距 gutter 32、ink 2px 主色、栏底 1px colorSplit、栏下 16 再晒内容、标签 14/22（compact 12/20）",
+			"实例模式：点击标签切 active（受控只回调）；line/card 两型；内容面板无底色随页面背景",
+			"未实现：editable-card(DIFF-001)/滑动动画(DIFF-002)/more 操作(DIFF-003)/icon 真实图标(DIFF-004)/placement start-end(DIFF-005)",
 		},
 		Demos: []doc.Demo{
-			{Title: tbBasic, Note: "官方 basic：line 类型 3 标签。", Build: func(ctx kit.BuildContext) kit.Widget { return tbRow(tbBasic) }},
-			{Title: tbCard, Note: "官方 card：卡片类型。", Build: func(ctx kit.BuildContext) kit.Widget { return tbRow(tbCard) }},
-			{Title: tbCenter, Note: "官方 centered：标签居中。", Build: func(ctx kit.BuildContext) kit.Widget { return tbRow(tbCenter) }},
-			{Title: tbDis, Note: "官方 disabled：禁用标签。", Build: func(ctx kit.BuildContext) kit.Widget { return tbRow(tbDis) }},
+			{Title: tbBasic, Note: "官方 basic：3 个 line 标签。", Build: func(ctx kit.BuildContext) kit.Widget { return tbRow(tbBasic) }},
+			{Title: tbCard, Note: "官方 card：卡片式页签。", Build: func(ctx kit.BuildContext) kit.Widget { return tbRow(tbCard) }},
 		},
 		API: tabsAPITable(),
 	}
@@ -190,7 +193,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit tabs — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit tabs — 2 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, tbPage{})
 	if err != nil {
@@ -243,7 +246,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F5-tabs", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F5-tabs", "ok": true, "demos": 2, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 
