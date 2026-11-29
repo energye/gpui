@@ -124,7 +124,7 @@ function collectGeneric({ selector, maxElements }) {
       typeof el.className === 'string' ? el.className : (el.getAttribute('class') || '');
     // Appearance + layout property set for computed-style ↔ Resolve diff.
     const PROPS = [
-      'color', 'backgroundColor', 'fontSize', 'fontWeight', 'fontFamily',
+      'color', 'backgroundColor', 'backgroundSize', 'backgroundPosition', 'fontSize', 'fontWeight', 'fontFamily',
       'lineHeight', 'letterSpacing', 'textAlign', 'textDecorationLine',
       'width', 'height', 'minWidth', 'minHeight', 'maxWidth', 'maxHeight',
       'marginTop', 'marginRight', 'marginBottom', 'marginLeft',
@@ -255,7 +255,7 @@ if (profile === 'divider') {
         return { x: +r.x.toFixed(2), y: +r.y.toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2) };
       };
       const clsOf = (el) => (typeof el.className === 'string' ? el.className : (el.getAttribute('class') || ''));
-      const PROPS = ['color','backgroundColor','fontSize','fontWeight','lineHeight','width','height','minWidth','minHeight','maxWidth','marginTop','marginBottom','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderTopColor','borderTopLeftRadius','boxShadow','opacity','display','position','top','left'];
+      const PROPS = ['color','backgroundColor','backgroundSize','fontSize','fontWeight','lineHeight','width','height','minWidth','minHeight','maxWidth','marginTop','marginBottom','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderTopColor','borderTopLeftRadius','boxShadow','opacity','display','position','top','left'];
       const roots = [...document.querySelectorAll('.ant-modal-root, .ant-message, .ant-notification, .ant-drawer-root, .ant-drawer, .ant-tour')];
       const elements = [];
       let total = 0;

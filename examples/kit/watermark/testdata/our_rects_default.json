@@ -1,0 +1,72 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 1200.4285714285716,
+    "w": 1152,
+    "h": 595.4285714285713,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明widthnumber120水印的宽度，`content` 的默认值为自身的宽度heightnumber64水印的高度，`content` 的默认值为自身的高度inheritbooleantrue是否将水印传导给弹出组件如 Modal、Drawerrotatenumber-22水印绘制时，旋转的角度，单位 `°`zIndexnumber999追加的水印元素的 z-indeximagestring-图片源，建议导出 2 倍或 3 倍图，优先级高 (支持 base64 格式)contentstring | [WatermarkText](#watermarktext) | (string | [Wat-水印文字内容font[Font](#font)[Font](#font)文字样式gap\\[number, number\\]\\[100, 100\\]水印之间的间距offset\\[number, number\\]\\[gap\\[0\\]/2, gap\\[1\\]/2\\]水印距离容器左上角的偏移量，默认为 `gap/2`onRemove`() =\u003e void`-水印因 DOM 变更被移除时触发的回调font[Font](#font)-自定义单行文字样式（WatermarkText）textstring-单行文字内容（WatermarkText）colorCanvasFillStrokeStyles.fillStylergba(0,0,0,.15)字体颜色fontSizenumber16字体大小fontWeight`normal` | `lighter` | `bold` | `bolder` | numbernormal字体粗细fontFamilystringsans-serif字体类型fontStyle`none` | `normal` | `italic` | `oblique`normal字体样式textAlignCanvasTextAlign`center`指定文本对齐方向"
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 400,
+    "h": 249.71428571428572,
+    "text": "基本官方 basic：单行 content「Ant Design」。"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 425.2857142857143,
+    "w": 400,
+    "h": 249.71428571428572,
+    "text": "多行水印官方 multi-line：两行 + per-line font。"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 697,
+    "w": 400,
+    "h": 209.71428571428578,
+    "text": "图片水印官方 image：图片印 130×30（内存缓冲等价）。"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 928.7142857142857,
+    "w": 400,
+    "h": 249.71428571428567,
+    "text": "自定义配置官方 custom：字色/字号/粗细/对齐 + rotate/gap/offset。"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 555.36572265625,
+    "h": 107.57142857142856,
+    "text": "说明· 水印装饰层（对齐 antd Watermark 6.5.1：单行/多行/图片印，rotate/-22、gap 100/100、offset=gap/2）· 印平铺数学官方 useClips verbatim（旋转包围盒 + 一页三枚交错 + backgroundSize 向下取整）· 印层叠在内容之上但不吃命中（HitTransparent，等价 pointer-events:none）；每行按 textAlign 锚在印中线· 未实现：portal/inherit 传导(DIFF-001)/onRemove DOM 观察(DIFF-002)/zIndex 叠序(DIFF-003)"
+  },
+  "wm#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 400,
+    "h": 200,
+    "text": ""
+  },
+  "wm#1": {
+    "x": 24,
+    "y": 475,
+    "w": 400,
+    "h": 200,
+    "text": ""
+  },
+  "wm#2": {
+    "x": 24,
+    "y": 746.7142857142857,
+    "w": 400,
+    "h": 160,
+    "text": ""
+  },
+  "wm#3": {
+    "x": 24,
+    "y": 978.4285714285713,
+    "w": 400,
+    "h": 200,
+    "text": ""
+  }
+}

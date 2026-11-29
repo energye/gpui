@@ -167,3 +167,17 @@ func TestResolveWatermark_ImageDefaults(t *testing.T) {
 		t.Fatalf("lines = %d, want 0 when image wins", len(r.Lines))
 	}
 }
+// TestComputeWatermarkTile_OfficialImageDemo pins the tile to the official
+// image demo (demo/image.tsx: width=130 height=30, rotate -22, gap [100,100])
+// whose browser backgroundSize reading is 463px (font-independent — image
+// mark, so comparable across engines). tileW=floor((cutW+100)*2)=463,
+// tileH=floor(cutH+100)=176.
+func TestComputeWatermarkTile_OfficialImageDemo(t *testing.T) {
+	tile := ComputeWatermarkTile(130, 30, -22, 100, 100)
+	if tile.TileW != 463 {
+		t.Fatalf("image demo tile width = %v, want 463 (official backgroundSize)", tile.TileW)
+	}
+	if tile.TileH != 176 {
+		t.Fatalf("image demo tile height = %v, want 176", tile.TileH)
+	}
+}

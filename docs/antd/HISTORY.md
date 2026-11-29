@@ -3460,3 +3460,22 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/kit/skeleton` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 4 行 0 红 0 unmatched；officialrect red=0（unmatched=2 报告面）；api-audit red=0（8 implemented+10 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/skeleton` 绿。
 - **评估（转 🟩）：是**——avatar 尺寸/形状、末行规则、圆角、填宽对齐官方；余为既有声明差异。
 - **提交**：本提交（`[组件] Skeleton 收口：avatar 40/方形规则/末行 61%/round 圆角/填满父宽 + 官方四主题读数（🟨→🟩）`）。
+
+### 组件轮：Watermark 收口（🟨→🟩，第六十个）（F5 装饰，2026-11-29）
+
+- **验证模式（canvas 栅格组件，非 DOM rect 可测）**：Watermark 的印是 antd 用 canvas 画的栅格（`getClips → toDataURL → background-image`），DOM 无逐印 rect。故官方 truth = **印平铺算法 useClips + 默认值**，以 golden 单元测试钉死（与 token 黄金值同口径）：
+  - `TestComputeWatermarkTile_OfficialCase`（200×200/rotate -22/gap100 → tileW 720 官方 useClips）、`TestComputeWatermarkTile_NoRotateInterleave`（rotate0 → 440×164）。
+  - `TestWatermarkDefaults`（rotate -22 / gap[100,100] / offset[50,50] / box400·200 / font colorFill / fontSizeLG —— 对齐 antd `DEFAULT_GAP_X=100、rotate=-22、color=colorFill、fontSize=fontSizeLG`）。
+  - `TestResolveWatermark_*`（多行/per-line font/FontGap3/显式 size/图 120·64）。
+  - **新增 `TestComputeWatermarkTile_OfficialImageDemo`**：图片印 demo（antd `demo/image.tsx` width=130 height=30）→ tile 463×176，**精确==官方 backgroundSize 463px**（图片印 font-无关，四主题恒定）——这是可跨引擎比对的官方读数。
+- **官方读数增补**：read_demo 采集 `backgroundSize`/`backgroundPosition`（加法，空=不影响既有）；据此确认官方印块 size：基本359/多行377/图片463/自定义359。图片印 463 与我方 ComputeWatermarkTile(130,30,-22,100,100)=463 精确一致。
+- **声明差异（字体度量）**：字印 tile 由文本宽度决定（my face vs 浏览器字体）→ 基本我方 382 vs 官方 359 等，属跨引擎字体度量的通用差异（与 Typography 同类，不做 px 硬比）；图片印因尺寸显式（font-无关）故 463 精确对齐。
+- **spec**：既有 facts（rotate/gap/offset/mark_w/mark_h/tile_w/tile_h/marks/tileCount）+ 四主题双车道全绿；无代码改动（组件实现本已 antd-verbatim，🟨 仅缺“官方测法”说明与图片印官方读数）。
+- **冗余复盘**：印平铺单点 `ComputeWatermarkTile`；resolved 单点 `ResolveWatermark`；绘制单点 `watermark_render`；无重复副本。工具 read_demo 加法（backgroundSize/Position）为通用可复用。
+- **根因与修复层**：本轮为**验证方式归位**（canvas 组件官方 truth=算法+默认值，非像素 DOM），无渲染代码改动；补图片印 font-无关 tile 官方 golden。
+- **方案取舍**：不引入“canvas 截图对账”（Ve 禁令）；不追字印 px（字体不可跨引擎复现）→ 声明差异；图片印用 backgroundSize 官方读数 golden 对齐（唯一 font-无关可精比项）。
+- **完美形态四象限**：API 16 implemented/3 diff U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + 印平铺算法/默认值 golden U + 图片印 tile 463 精确对齐官方；交互（HitTransparent 不吃命中）U；动画 无。
+- **未做（如实标注）**：modal/drawer portal 叠印（DIFF-001）/inherit 传导（DIFF-002）/onRemove DOM 观察（DIFF-003）/zIndex 叠序（DIFF-004）/外源 URL 图（禁图资产）；字印 tile 字体度量差异（声明）。
+- **验收证据**：`go build ./examples/kit/watermark` + `./scripts/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；印平铺 golden（含图片印 463==官方 backgroundSize）+ 默认值 golden 全绿；officialrect red=0（unmatched=39 报告面）；api-audit red=0（16 implemented+3 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/watermark` 绿。
+- **评估（转 🟩）：是**——canvas 组件官方 truth（useClips 算法+默认值+图片印 font-无关 tile）golden 对齐；字印字体度量差异为跨引擎通用声明。
+- **提交**：本提交（`[组件] Watermark 收口：useClips/默认值 golden + 图片印 tile 463 官方 backgroundSize + read_demo 增补读数（🟨→🟩）`）。

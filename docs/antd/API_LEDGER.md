@@ -1726,3 +1726,11 @@
 | kit | `ui/kit/skeleton_theme.go` | AvatarSize=controlHeightLG(40)；+AvatarSquare（hasTitle&&!hasParagraph）；末行 61% 规则（rows≥3 或 !avatar||!title）；round→borderRadius(6) | 官方 getAvatarBasicProps/Paragraph CSS verbatim |
 | kit | `ui/kit/skeleton_render.go` | 骨架填满父宽（RenderBox.FillParent + paint 按 size.Width 百分比）；avatar 方/圆；title/para 间距官方 verbatim | .ant-skeleton width:100% |
 | 示例 | `examples/kit/skeleton` | `skel#4.block_radius` 8→6；`skeleton_theme_test` round 期望 seed.Radius；benchmark 注记；`official_dom_*.json`+`officialcheck_*.json` 四主题各 4 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Watermark 收口：canvas 组件官方 truth=算法+默认值 golden）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 工具 | `scripts/browserbase/read_demo.mjs` | 采集 props 增 `backgroundSize`/`backgroundPosition`（加法，空值不影响既有） | 官方印块 size 可读 |
+| kit 测试 | `ui/kit/watermark_test.go` | +`TestComputeWatermarkTile_OfficialImageDemo`（130×30 rotate-22 gap100 → 463×176 == 官方 image demo backgroundSize 463） | 图片印 font-无关 tile 官方对齐 |
+| 示例 | `examples/kit/watermark` | `official_dom_*.json` 四主题（含 backgroundSize 读数）；our_rects_default | canvas 印无 DOM rect，truth=算法 golden + backgroundSize |
