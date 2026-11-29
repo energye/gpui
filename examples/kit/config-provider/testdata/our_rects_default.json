@@ -1,0 +1,352 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 3144.1428571428573,
+    "w": 1152,
+    "h": 650,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明componentDisabledbooleanfalse设置 antd 组件禁用（子树 disabled）componentSize`small` \\| `medium` \\| `large`-设置 antd 组件大小csp{ nonce: string }-设置 Content Security Policy 配置direction`ltr` \\| `rtl``ltr`设置文本展示方向getPopupContainer(triggerNode) =\u003e HTMLElement() =\u003e document.body浮层挂载父节点（DOM）getTargetContainer() =\u003e HTMLElement | Window-滚动监听容器（DOM）iconPrefixClsstring-设置图标样式类名前缀localeobjectzhCN设置语言包popupMatchSelectWidthboolean | numbertrue浮层匹配触发宽度popupOverflow'viewport' | 'scroll''viewport'浮层溢出策略prefixClsstringant设置统一样式前缀renderEmpty(componentName) =\u003e ReactNode-自定义组件空状态themeTheme-设置主题（token/algorithm/components）variant`outlined` \\| `filled` \\| `borderless`-设置输入框外观virtualboolean-是否开启虚拟滚动warning{ strict: boolean }-警告配置autoInsertSpaceInButtonboolean-按钮两汉字间插空格（使用 Button.autoInsertSpace）dropdownMatchSelectWidthboolean | number-下拉匹配宽度（使用 popupMatchSelectWidth）disabledbooleanfalse组件禁用（使用 componentDisabled）showEffect(node, info) =\u003e void-自定义水波纹效果triggerType`click` \\| `pointerdown` \\| `pointerup``pointerdown`下拉触发时机"
+  },
+  "cc-auto-complete-l": {
+    "x": 24,
+    "y": 1684.2857142857142,
+    "w": 200,
+    "h": 40,
+    "text": ""
+  },
+  "cc-auto-complete-s": {
+    "x": 236,
+    "y": 1684.2857142857142,
+    "w": 200,
+    "h": 24,
+    "text": ""
+  },
+  "cc-btn-disabled": {
+    "x": 24,
+    "y": 214,
+    "w": 50.2001953125,
+    "h": 32,
+    "text": "OK"
+  },
+  "cc-button-l": {
+    "x": 24,
+    "y": 2140.285714285714,
+    "w": 53.0859375,
+    "h": 40,
+    "text": "OK"
+  },
+  "cc-button-s": {
+    "x": 89.0859375,
+    "y": 2140.285714285714,
+    "w": 34.2001953125,
+    "h": 24,
+    "text": "OK"
+  },
+  "cc-cascader-l": {
+    "x": 24,
+    "y": 1760.2857142857142,
+    "w": 184,
+    "h": 40,
+    "text": ""
+  },
+  "cc-cascader-s": {
+    "x": 220,
+    "y": 1760.2857142857142,
+    "w": 184,
+    "h": 24,
+    "text": ""
+  },
+  "cc-color-picker-l": {
+    "x": 24,
+    "y": 2064.285714285714,
+    "w": 40,
+    "h": 40,
+    "text": ""
+  },
+  "cc-color-picker-s": {
+    "x": 76,
+    "y": 2064.285714285714,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "cc-date-picker-l": {
+    "x": 24,
+    "y": 1912.2857142857142,
+    "w": 200,
+    "h": 40,
+    "text": ""
+  },
+  "cc-date-picker-s": {
+    "x": 236,
+    "y": 1912.2857142857142,
+    "w": 200,
+    "h": 24,
+    "text": ""
+  },
+  "cc-input-l": {
+    "x": 24,
+    "y": 1456.2857142857142,
+    "w": 200,
+    "h": 40,
+    "text": ""
+  },
+  "cc-input-number-l": {
+    "x": 24,
+    "y": 1532.2857142857142,
+    "w": 90,
+    "h": 40,
+    "text": "0"
+  },
+  "cc-input-number-s": {
+    "x": 126,
+    "y": 1532.2857142857142,
+    "w": 90,
+    "h": 24,
+    "text": "0"
+  },
+  "cc-input-s": {
+    "x": 236,
+    "y": 1456.2857142857142,
+    "w": 200,
+    "h": 24,
+    "text": ""
+  },
+  "cc-locale-list": {
+    "x": 24,
+    "y": 2920.1428571428573,
+    "w": 400,
+    "h": 47,
+    "text": ""
+  },
+  "cc-locale-select": {
+    "x": 24,
+    "y": 3009.1428571428573,
+    "w": 200,
+    "h": 113,
+    "text": "No data"
+  },
+  "cc-locale-transfer": {
+    "x": 24,
+    "y": 2678.1428571428573,
+    "w": 400,
+    "h": 200,
+    "text": "0 itemLeftNo data0 itemRightNo data"
+  },
+  "cc-mentions-l": {
+    "x": 24,
+    "y": 2350.285714285714,
+    "w": 240,
+    "h": 88.42857142857156,
+    "text": ""
+  },
+  "cc-mentions-s": {
+    "x": 276,
+    "y": 2350.285714285714,
+    "w": 240,
+    "h": 66,
+    "text": ""
+  },
+  "cc-radio-l": {
+    "x": 24,
+    "y": 2216.285714285714,
+    "w": 40.9453125,
+    "h": 40,
+    "text": "A"
+  },
+  "cc-radio-s": {
+    "x": 76.9453125,
+    "y": 2216.285714285714,
+    "w": 23.5771484375,
+    "h": 24,
+    "text": "A"
+  },
+  "cc-select-l": {
+    "x": 24,
+    "y": 1608.2857142857142,
+    "w": 200,
+    "h": 40,
+    "text": ""
+  },
+  "cc-select-s": {
+    "x": 236,
+    "y": 1608.2857142857142,
+    "w": 200,
+    "h": 24,
+    "text": ""
+  },
+  "cc-switch-l": {
+    "x": 24,
+    "y": 2292.285714285714,
+    "w": 44,
+    "h": 22,
+    "text": ""
+  },
+  "cc-switch-s": {
+    "x": 80,
+    "y": 2292.285714285714,
+    "w": 28,
+    "h": 16,
+    "text": ""
+  },
+  "cc-time-picker-l": {
+    "x": 24,
+    "y": 1988.2857142857142,
+    "w": 200,
+    "h": 40,
+    "text": ""
+  },
+  "cc-time-picker-s": {
+    "x": 236,
+    "y": 1988.2857142857142,
+    "w": 200,
+    "h": 24,
+    "text": ""
+  },
+  "cc-tree-select-l": {
+    "x": 24,
+    "y": 1836.2857142857142,
+    "w": 184,
+    "h": 40,
+    "text": ""
+  },
+  "cc-tree-select-s": {
+    "x": 220,
+    "y": 1836.2857142857142,
+    "w": 184,
+    "h": 24,
+    "text": ""
+  },
+  "cc-variant-filled": {
+    "x": 24,
+    "y": 2542.4285714285716,
+    "w": 200,
+    "h": 32,
+    "text": ""
+  },
+  "cp-direction": {
+    "x": 24,
+    "y": 503.14285714285717,
+    "w": 358.916015625,
+    "h": 113.71428571428572,
+    "text": "locale = zh-CNsize=medium  dir=rtl  disabled=false  variant=outlined"
+  },
+  "cp-disabled": {
+    "x": 24,
+    "y": 1059.4285714285716,
+    "w": 354.99609375,
+    "h": 113.71428571428578,
+    "text": "locale = zh-CNsize=medium  dir=ltr  disabled=true  variant=outlined"
+  },
+  "cp-locale": {
+    "x": 24,
+    "y": 317.7142857142857,
+    "w": 358.916015625,
+    "h": 113.71428571428572,
+    "text": "locale = en-USsize=medium  dir=ltr  disabled=false  variant=outlined"
+  },
+  "cp-size": {
+    "x": 24,
+    "y": 688.5714285714286,
+    "w": 340.0078125,
+    "h": 113.71428571428567,
+    "text": "locale = zh-CNsize=large  dir=ltr  disabled=false  variant=outlined"
+  },
+  "cp-theme": {
+    "x": 24,
+    "y": 873.9999999999999,
+    "w": 358.916015625,
+    "h": 113.71428571428567,
+    "text": "locale = zh-CNsize=medium  dir=ltr  disabled=false  variant=outlined"
+  },
+  "cp-variant": {
+    "x": 24,
+    "y": 1244.857142857143,
+    "w": 339.216796875,
+    "h": 113.71428571428578,
+    "text": "locale = zh-CNsize=medium  dir=ltr  disabled=false  variant=filled"
+  },
+  "opt0": {
+    "x": 76.9453125,
+    "y": 2216.285714285714,
+    "w": 23.5771484375,
+    "h": 24,
+    "text": "A"
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 132.28571428571428,
+    "w": 389.404296875,
+    "h": 113.71428571428572,
+    "text": "消费者禁用实测真 Button 在 componentDisabled 下点击零变化（真窗 disabled-no-op）。componentDisabled=true → ButtonOK"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 268,
+    "w": 358.916015625,
+    "h": 163.42857142857144,
+    "text": "国际化官方 locale：注入 en-US，子树 locale 跟随。locale = en-USsize=medium  dir=ltr  disabled=false  variant=outlined"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 453.42857142857144,
+    "w": 358.916015625,
+    "h": 163.42857142857144,
+    "text": "方向官方 direction：注入 rtl，子树方向跟随。locale = zh-CNsize=medium  dir=rtl  disabled=false  variant=outlined"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 638.8571428571429,
+    "w": 340.0078125,
+    "h": 163.42857142857144,
+    "text": "组件尺寸官方 componentSize：注入 large，子树尺寸档跟随。locale = zh-CNsize=large  dir=ltr  disabled=false  variant=outlined"
+  },
+  "sec-demo-4": {
+    "x": 24,
+    "y": 824.2857142857142,
+    "w": 358.916015625,
+    "h": 163.42857142857144,
+    "text": "主题官方 theme：注入暗色 Tokens，子树主题/文字/色块跟随。locale = zh-CNsize=medium  dir=ltr  disabled=false  variant=outlined"
+  },
+  "sec-demo-5": {
+    "x": 24,
+    "y": 1009.7142857142858,
+    "w": 354.99609375,
+    "h": 163.42857142857156,
+    "text": "禁用componentDisabled：注入禁用，子树 disabled 跟随。locale = zh-CNsize=medium  dir=ltr  disabled=true  variant=outlined"
+  },
+  "sec-demo-6": {
+    "x": 24,
+    "y": 1195.142857142857,
+    "w": 339.216796875,
+    "h": 163.42857142857133,
+    "text": "全局外观variant：注入 filled，子树输入外观档跟随。locale = zh-CNsize=medium  dir=ltr  disabled=false  variant=filled"
+  },
+  "sec-demo-7": {
+    "x": 24,
+    "y": 1380.5714285714284,
+    "w": 1152,
+    "h": 1058.1428571428569,
+    "text": "消费者尺寸实测真组件在 componentSize=large/small 下的触发框高度档（真窗几何断言，default 主题）。inputinput-number00selectauto-completecascadertree-selectdate-pickertime-pickercolor-pickerbuttonOKOKradioAAswitchmentions"
+  },
+  "sec-demo-8": {
+    "x": 24,
+    "y": 2460.714285714286,
+    "w": 440.16650390625,
+    "h": 113.71428571428578,
+    "text": "消费者外观实测真 Select 在 variant=filled 下底色=colorFillAlter（真窗色占比断言，default 主题）。Select variant=filled"
+  },
+  "sec-demo-9": {
+    "x": 24,
+    "y": 2596.4285714285716,
+    "w": 400,
+    "h": 525.7142857142858,
+    "text": "消费者语言实测真 Transfer/List 在 locale=en-US 下文案（真窗文本断言）。Transfer locale=en-US0 itemLeftNo data0 itemRightNo dataList locale=en-USSelect locale=en-USNo data"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 944.92578125,
+    "h": 86.28571428571428,
+    "text": "说明· 全局化配置（对齐 antd ConfigProvider 6.5.1：为子树注入 theme / componentSize / direction / locale / componentDisabled / variant / 浮层容器 / renderEmpty / holderRender）· ConfigProvider 无自有外观：本体只透传 children；效果经子树 ctx 继承（InheritedWidget 等价）下达。本窗用探针内容读取注入的 ctx 并以基础 Text/色块呈现（守一窗一种白名单）· 未做：自定义波纹 wave（web ripple，C11）；静态方法 holderRender（依赖 message·modal·notification G1/G2）；prefixCls/iconPrefixCls/csp（无 CSS/DOM，C11）"
+  }
+}

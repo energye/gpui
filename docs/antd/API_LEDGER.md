@@ -1764,3 +1764,10 @@
 | kit | `ui/kit/qrcode_render.go` | `ComputeQRCodeLayout(edge, pad, bordered, iconW, iconH, hasIcon)` 增 pad 参数；content 按 border-box（edge−2·pad−2·border） | 官方 border-box 画布 134/142 |
 | kit | `ui/kit/qrcode_theme.go` | +`QRCodePadSize(seed, bordered)` = bordered?paddingSM:0 | 官方内距 = paddingSM（12/8） |
 | 示例 | `examples/kit/qr-code` | 示例 facts 调用补 pad；spec content 136→134/176→174、G-05 移除 theme 变项；`official_dom_*.json`+`officialcheck_*.json` 四主题各 7 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（ConfigProvider 收口：provider facts-golden 车道）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 示例 | `examples/kit/config-provider` | `official_dom_*.json` 四主题（theme/size/locale demo 记录）；provider 无自身几何 → 官方读数按子组件归属 | 基础设施 facts+golden 车道 |
+| kit | `ui/kit/config_provider.go`/`config_provider_test.go` | cascade 六项（theme/locale/size/direction/disabled/variant）+ 嵌套隔离单测（既有，本轮零改动） | scope 级联为真值 |

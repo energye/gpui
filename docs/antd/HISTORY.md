@@ -3548,3 +3548,21 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/kit/qr-code` + `./scripts/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 7 行 0 红 0 unmatched；officialrect red=0（unmatched=18 报告面）；api-audit red=0（14 implemented+1 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/qr-code` 绿。
 - **评估（转 🟩）：是**——容器/边框/圆角/内距/画布几何对齐官方读数；余为声明差异。
 - **提交**：本提交（`[组件] QRCode 收口：画布 border-box/内距 paddingSM + 官方四主题读数（🟨→🟩）`）。
+
+### 组件轮：ConfigProvider 收口（🟨→🟩，第六十五个）（F6 基座，2026-11-29）
+
+- **验证归位（provider/基础设施车道）**：ConfigProvider 是**上下文 provider**，无自身 DOM 几何（它把 theme/locale/componentSize/direction/componentDisabled/variant 注入子树 scope）。其正确性 = **scope 级联**，不做「子组件像素官方读数」（子组件各为独立组件；本项目 Input 为 ⛔）。故按 F0 基础设施 facts+golden 车道验收：
+  - **级联单测 `TestConfigProviderSubtreeAndNesting`**：注入 locale=en / size=small / direction=rtl / disabled / variant=filled / theme=dark → 子树探针 ctx 逐项读到；**嵌套隔离**（内层覆盖 + 同级不受影响）——全绿。
+  - **窗 facts**：cp.*.size/locale/dir/disabled/variant/theme 探针真读注入值；真组件档位 cc-*-l/-s（Input/Select/TreeSelect/InputNumber）真渲染：large=controlHeightLG 40、small=controlHeightSM 24。
+  - **官方锚点**：官方 `size` demo 默认 componentSize=small → 其 `.ant-input` 高 **24**（controlHeightSM），与我方 cc-input-s 24 一致（default/dark）——size 级联经官方 demo 交叉印证。
+- **发现（Input ⛔，记入观察不并入本 provider）**：官方 compact 的 small Input 高 **22**，我方 compact cc-input-s=**21**（controlHeightSM compact=21）；属 Input 组件紧凑档高度差（Input 为 ⛔ 能力前置未建，归 Input 线），非 ConfigProvider 级联问题（级联把 Size=small 正确下发，渲染高度是 Input 自身）。
+- **spec**：facts 车道不变（cascade 探针 + 真组件档位全绿）；无 spec 变更；指纹四主题 Δ=0。
+- **性能**：无引擎/组件改动（本轮仅验证 + 生成官方读数记录）。
+- **冗余复盘**：级联实现单点 `config_provider.go`（scope 写入）；探针/真组件示例在 combo.go/main.go；无重复副本。
+- **根因与修复层**：本轮为**验证方式归位**（provider 无自身几何，官方读数应按子组件归属，子组件如 Input ⛔ 不并入）；无代码改动。
+- **方案取舍**：provider 不追「子组件像素官方读数」（会把子组件 bug 混入 provider 判定）；以 scope 级联单测 + facts 为真值；size 级联用官方 size demo 的 Input 24 作交叉锚点。
+- **完美形态四象限**：API（ConfigProvider 面：theme/locale/size/direction/disabled/variant/浮层容器/empty/holder 全消费，prefixCls/config 静态方法 C11 挂账）；视觉（provider 无自身视觉，子组件各归其标）；交互（级联切换/嵌套隔离）U；动画 无。
+- **未做（如实标注）**：ConfigProvider.config 静态方法（message/modal holder，G2 承载）；prefixCls（C11）；HolderRender 完整；wave 波纹主题（动效）。
+- **验收证据**：`go build ./examples/kit/config-provider` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` Δ 小 ✓；`TestConfigProviderSubtreeAndNesting` 绿；officialrect red=0（unmatched=388 报告面）；api-audit red=0；coverage PASS；`go test ./ui/kit` 绿。
+- **评估（转 🟩）：是**——provider 级联经单测（六项+嵌套）+ 窗 facts 全绿，size 级联与官方 size demo（Input 24）一致；provider 无自身几何，子组件像素归子组件（Input ⛔ 紧凑高差已记观察）。
+- **提交**：本提交（`[组件] ConfigProvider 收口：cascade 单测+facts（provider facts-golden 车道）🟨→🟩`）。
