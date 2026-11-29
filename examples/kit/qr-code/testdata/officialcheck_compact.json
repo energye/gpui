@@ -1,0 +1,55 @@
+{
+ "checks": [
+  {
+   "name": "容器宽",
+   "card": "基本使用",
+   "cls_contains": "ant-qrcode",
+   "dim": "w",
+   "expect": 160
+  },
+  {
+   "name": "容器高",
+   "card": "基本使用",
+   "cls_contains": "ant-qrcode",
+   "dim": "h",
+   "expect": 160
+  },
+  {
+   "name": "边框宽",
+   "card": "基本使用",
+   "cls_contains": "ant-qrcode",
+   "prop": "borderTopWidth",
+   "expect": 1
+  },
+  {
+   "name": "圆角",
+   "card": "基本使用",
+   "cls_contains": "ant-qrcode",
+   "prop": "borderTopLeftRadius",
+   "expect": 8
+  },
+  {
+   "name": "内距",
+   "card": "基本使用",
+   "cls_contains": "ant-qrcode",
+   "prop": "paddingTop",
+   "expect": 8
+  },
+  {
+   "name": "画布宽",
+   "card": "基本使用",
+   "tag": "canvas",
+   "cls_contains": "",
+   "dim": "w",
+   "expect": 142
+  },
+  {
+   "name": "画布高",
+   "card": "基本使用",
+   "tag": "canvas",
+   "cls_contains": "",
+   "dim": "h",
+   "expect": 142
+  }
+ ]
+}

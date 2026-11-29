@@ -3531,3 +3531,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/kit/form` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0（重基线后）；officialcheck 四主题各 5 行 0 红 0 unmatched；officialrect red=0（unmatched=170 报告面）；api-audit red=0（51 implemented+24 diff）；coverage PASS；`go test ./ui/kit` 绿。
 - **评估（转 🟩）：是**——item/label/control 几何官方读数 0 红；余为声明差异（业务组装/异步/Provider 等）。
 - **提交**：本提交（`[组件] Form 收口：官方 item/label/control 几何读数对账 + 指纹重基线（🟨→🟩）`）。
+
+### 组件轮：QRCode 收口（🟨→🟩，第六十四个）（F1 波次，2026-11-29）
+
+- **实现（画布与内距根修）**：
+  - **画布 border-box 根修**：官方 `.ant-qrcode` 160 含 1px 边框 + paddingSM 内距，box-sizing border-box → 画布 = 160 − 2·12 − 2·1 = **134**；此前 content = edge − 2·pad = 136（漏减 1px 边框 ×2），QR 略大且外移 1px。改 `ComputeQRCodeLayout` 按 border-box（content=edge−2·pad−2·border，origin=pad+border），图标居中随之用 content 原点（仍 60）。
+  - **内距改 theme paddingSM**：官方内距 = paddingSM（default 12 / **compact 8**）；此前写死 QRCodePad=12 → compact 画布错为 136（应 142）。新增 `QRCodePadSize(seed, bordered)` = bordered ? seed.PaddingSM : 0；`ComputeQRCodeLayout` 增 pad 参数（接口全量切换：instance/示例 facts 同步）；QRCodePad 常量保留为默认参考。
+- **spec**：`qr#0.content` 136→134（默认）、`qr#6.content` 176→174（size 200）——V9；G-05「几何泛化（四主题）」移除 pad/content（**theme 变**：compact pad 8/content 142，原「各主题均为 12」假设错误）只留 size/radius/line_width/bordered 不变项；单测 qrcode_cases content 136→134 + 模块 math + ComputeQRCodeLayout 调用补 pad。
+- **官方读数对账**：容器 160、边框 1、圆角 8、内距 12·8（paddingSM）、画布 134·142（border-box）四主题 0 红 0 unmatched（base 卡 canvas 元素）。
+- **性能**：mount 量级不变（QR 编码/绘制无逐帧路径改动）。
+- **冗余复盘**：布局单点 `ComputeQRCodeLayout`；内距单点 `QRCodePadSize`；编码单点 `qrcode_encode`；无重复副本。
+- **根因与修复层**：缺口=画布漏减边框（非 border-box）、内距写死非 token。修在能力所在层 `qrcode_render.go`+`qrcode_theme.go`（组件层）。
+- **方案取舍**：内距走 token（paddingSM）而非常量，符合"引擎/组件不写死用户可控值"；布局函数增 pad 参数（最小签名，纯函数保持）。
+- **完美形态四象限**：API 14 implemented/1 diff U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 7 行 0 红 0 unmatched U；交互（status expired/scanned/loading 覆盖/icon/type svg/canvas）U；动画 无。
+- **未做（如实标注）**：statusRender 自定义渲染（DIFF-001）；下载/Popover 包裹示例业务组装；classNames/styles 等 C11 平台项。
+- **验收证据**：`go build ./examples/kit/qr-code` + `./scripts/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 7 行 0 红 0 unmatched；officialrect red=0（unmatched=18 报告面）；api-audit red=0（14 implemented+1 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/qr-code` 绿。
+- **评估（转 🟩）：是**——容器/边框/圆角/内距/画布几何对齐官方读数；余为声明差异。
+- **提交**：本提交（`[组件] QRCode 收口：画布 border-box/内距 paddingSM + 官方四主题读数（🟨→🟩）`）。

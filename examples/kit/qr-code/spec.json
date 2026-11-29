@@ -626,7 +626,7 @@
       "lineWidth": "lineWidth=1",
       "iconSize": "默认 40×40",
       "marginSize": "默认 0（安静区模块数）",
-      "content": "size - 2*pad = 136（160 bordered）"
+      "content": "size - 2*pad - 2*border = 134（160 bordered；border-box）"
     },
     "interactionRules": "status=active 仅矩阵；expired→cover+文案+Refresh（OnRefresh 存在时）；loading→cover+转圈（ticker）；scanned→cover+文案；statusRender 覆盖默认内容；value 空→不渲染（antd null）",
     "demoCoverage": [
@@ -755,12 +755,6 @@
               },
               {
                 "kind": "fact",
-                "expr": "fact:qr#0.pad",
-                "expect": 12,
-                "note": "paddingSM 各主题均为 12"
-              },
-              {
-                "kind": "fact",
                 "expr": "fact:qr#0.radius",
                 "expect": 8,
                 "note": "borderRadiusLG 各主题均为 8"
@@ -769,11 +763,6 @@
                 "kind": "fact",
                 "expr": "fact:qr#0.line_width",
                 "expect": 1
-              },
-              {
-                "kind": "fact",
-                "expr": "fact:qr#0.content",
-                "expect": 136
               },
               {
                 "kind": "fact",
@@ -893,7 +882,7 @@
               {
                 "kind": "fact",
                 "expr": "fact:qr#0.content",
-                "expect": 136,
+                "expect": 134,
                 "note": "160-2*12"
               },
               {
@@ -1116,7 +1105,7 @@
               {
                 "kind": "fact",
                 "expr": "fact:qr#6.content",
-                "expect": 176,
+                "expect": 174,
                 "note": "200-2*12"
               }
             ]

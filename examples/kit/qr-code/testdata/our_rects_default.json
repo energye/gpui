@@ -1,0 +1,170 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 2510.714285714286,
+    "w": 1152,
+    "h": 486.2857142857142,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明valuestring | string[]-[QRCode] 扫描内容（空→不渲染；string[] 取首值编码）typecanvas | svgcanvas[QRCode] 渲染类型（桌面同画矩阵，仅语义标签 DIFF-005）iconstring-[QRCode] 中心图（禁图资产：IconBuf 内存缓冲；字符串画占位 DIFF-004）sizenumber160[QRCode] 外框边长iconSizenumber | {w,h}40[QRCode] 中心图尺寸colorstring#000[QRCode] 模块前景色（默认走 colorText）classNamesRecord\u003cSemanticDOM,string\u003e-[QRCode] 语义类名（桌面无 class 语义 DIFF-003）bgColorstringtransparent[QRCode] 模块背景色marginSizenumber0[QRCode] 安静区模块数（0=无留白）borderedbooleantrue[QRCode] 是否边框+内边距errorLevelL | M | Q | HM[QRCode] 纠错等级boostLevelbooleantrue[QRCode] 自动抬升纠错等级statusactive | expired | loading | scannedactive[QRCode] 二维码状态statusRender(info)=\u003eWidget-[QRCode] 自定义状态渲染器stylesRecord\u003cSemanticDOM,CSSProperties\u003e-[QRCode] 语义样式（类型化 RootBg/RootBorder/CoverBg/CoverColor）"
+  },
+  "qr#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 160,
+    "h": 160,
+    "text": ""
+  },
+  "qr#1": {
+    "x": 24,
+    "y": 435,
+    "w": 160,
+    "h": 160,
+    "text": ""
+  },
+  "qr#10": {
+    "x": 24,
+    "y": 898.4285714285713,
+    "w": 160,
+    "h": 160,
+    "text": "已失效点击刷新"
+  },
+  "qr#11": {
+    "x": 24,
+    "y": 2328.714285714286,
+    "w": 160,
+    "h": 160,
+    "text": ""
+  },
+  "qr#2": {
+    "x": 24,
+    "y": 666.7142857142857,
+    "w": 160,
+    "h": 160,
+    "text": ""
+  },
+  "qr#3": {
+    "x": 200,
+    "y": 666.7142857142857,
+    "w": 160,
+    "h": 160,
+    "text": "二维码过期点击刷新"
+  },
+  "qr#4": {
+    "x": 376,
+    "y": 666.7142857142857,
+    "w": 160,
+    "h": 160,
+    "text": "已扫描"
+  },
+  "qr#5": {
+    "x": 24,
+    "y": 1130.1428571428573,
+    "w": 160,
+    "h": 160,
+    "text": ""
+  },
+  "qr#6": {
+    "x": 24,
+    "y": 1361.8571428571431,
+    "w": 200,
+    "h": 200,
+    "text": ""
+  },
+  "qr#7": {
+    "x": 24,
+    "y": 1633.571428571429,
+    "w": 160,
+    "h": 160,
+    "text": ""
+  },
+  "qr#8": {
+    "x": 24,
+    "y": 1865.2857142857147,
+    "w": 160,
+    "h": 160,
+    "text": ""
+  },
+  "qr#9": {
+    "x": 24,
+    "y": 2097.0000000000005,
+    "w": 160,
+    "h": 160,
+    "text": ""
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 1152,
+    "h": 209.71428571428572,
+    "text": "基本使用官方 base：默认 160 二维码。"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 385.2857142857143,
+    "w": 1152,
+    "h": 209.71428571428572,
+    "text": "带 Icon 的例子官方 icon：errorLevel H + 中心图标（内存缓冲）。"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 617,
+    "w": 1152,
+    "h": 209.71428571428578,
+    "text": "不同的状态官方 status：loading/expired/scanned 三态 cover。二维码过期点击刷新已扫描"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 848.7142857142857,
+    "w": 1152,
+    "h": 209.71428571428567,
+    "text": "自定义状态渲染器官方 customStatusRender：自定义状态渲染器。已失效点击刷新"
+  },
+  "sec-demo-4": {
+    "x": 24,
+    "y": 1080.4285714285716,
+    "w": 1152,
+    "h": 209.71428571428578,
+    "text": "自定义渲染类型官方 type：svg 标签（桌面同画矩阵 DIFF-005）。"
+  },
+  "sec-demo-5": {
+    "x": 24,
+    "y": 1312.1428571428573,
+    "w": 1152,
+    "h": 249.71428571428578,
+    "text": "自定义尺寸官方 customSize：size=200。"
+  },
+  "sec-demo-6": {
+    "x": 24,
+    "y": 1583.8571428571431,
+    "w": 1152,
+    "h": 209.71428571428578,
+    "text": "自定义颜色官方 customColor：color 覆盖模块前景。"
+  },
+  "sec-demo-7": {
+    "x": 24,
+    "y": 1815.571428571429,
+    "w": 1152,
+    "h": 209.71428571428578,
+    "text": "纠错比例官方 errorlevel：L 级（不 boost）。"
+  },
+  "sec-demo-8": {
+    "x": 24,
+    "y": 2047.2857142857147,
+    "w": 1152,
+    "h": 209.71428571428578,
+    "text": "高级用法官方 Popover：borderless 内容（Popover 容器挂 F4）。"
+  },
+  "sec-demo-9": {
+    "x": 24,
+    "y": 2279,
+    "w": 1152,
+    "h": 209.71428571428578,
+    "text": "自定义语义结构的样式和类官方 style-class：styles root 覆盖。"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 797.1025390625,
+    "h": 107.57142857142856,
+    "text": "说明· 二维码（对齐 antd QRCode 6.5.1：value/size/color/bgColor/bordered/errorLevel/marginSize/icon/status/statusRender/type）· 几何官方 genQRCodeStyle verbatim：pad=paddingSM=12、radius=borderRadiusLG=8、border=colorSplit 1px、cover=colorBgContainer@0.96· 实例模式：base paint 面画根框+矩阵+icon excavate；cover 层 Stack 叠加（expired/scanned/loading + statusRender 自定义）· 未实现：download 宿主导出/Popover 容器(F4)/classNames(C11)/HTTP icon(禁图)/SVG 序列化"
+  }
+}

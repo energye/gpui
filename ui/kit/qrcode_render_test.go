@@ -19,14 +19,14 @@ func TestQRCode_GeometryMatchesCases(t *testing.T) {
 	if kit.ResolveQRCodePadding(false) != geo["pad_borderless"].(float64) {
 		t.Fatal("borderless pad must be 0")
 	}
-	lay := kit.ComputeQRCodeLayout(160, true, 40, 40, true)
+	lay := kit.ComputeQRCodeLayout(160, 12, true, 40, 40, true)
 	if lay.Content.W != geo["content_160_bordered"].(float64) {
-		t.Fatalf("content = %v want 136", lay.Content.W)
+		t.Fatalf("content = %v want 134", lay.Content.W)
 	}
 	if lay.Radius != geo["radius_bordered"].(float64) {
 		t.Fatalf("radius = %v want 8", lay.Radius)
 	}
-	bare := kit.ComputeQRCodeLayout(200, false, 0, 0, false)
+	bare := kit.ComputeQRCodeLayout(200, 0, false, 0, 0, false)
 	if bare.Outer.W != 200 || bare.Pad != 0 || bare.Radius != 0 || bare.HasIcon {
 		t.Fatalf("borderless 200 = %+v", bare)
 	}
@@ -34,9 +34,9 @@ func TestQRCode_GeometryMatchesCases(t *testing.T) {
 	if lay.Icon.X != 60 || lay.Icon.Y != 60 {
 		t.Fatalf("icon at %v,%v want 60,60", lay.Icon.X, lay.Icon.Y)
 	}
-	// Module math: 33 modules fill 136 content exactly.
-	mod := kit.QRCodeModuleSize(136, 33, 0)
-	if mod <= 0 || mod*33 != 136 {
+	// Module math: 33 modules fill 134 content exactly.
+	mod := kit.QRCodeModuleSize(134, 33, 0)
+	if mod <= 0 || mod*33 != 134 {
 		t.Fatalf("module = %v", mod)
 	}
 	x, y := kit.QRCodeModuleXY(12, 12, mod, 0, 0, 0)

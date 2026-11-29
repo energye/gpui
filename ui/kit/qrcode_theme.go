@@ -90,3 +90,12 @@ func ResolveQRCodeStyled(seed theme.Tokens, props QRCodeProps) QRCodeResolved {
 		Focus:    scope.ResolveFocusRing(seed),
 	}
 }
+
+// QRCodePadSize returns the bordered inner padding = paddingSM（官方 .ant-qrcode
+// padding: paddingSM → default 12 / compact 8）；borderless = 0。
+func QRCodePadSize(seed theme.Tokens, bordered bool) float64 {
+	if bordered {
+		return seed.PaddingSM
+	}
+	return 0
+}

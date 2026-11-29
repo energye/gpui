@@ -1756,3 +1756,11 @@
 | --- | --- | --- | --- |
 | 示例 | `examples/kit/form` | `official_dom_*.json`+`officialcheck_*.json` 四主题各 5 行（项高 32·28/项下距 24·16/标签 200×32·28/控制 400）；spec_golden 指纹重基线（共享 Input/theme 漂移） | 四主题读数 0 红 0 unmatched |
 | kit | `ui/kit/form_theme.go`/`form_layout.go` | 几何 antd-verbatim（本已实现，本轮零改动）；spannedWidth=width*span/24 + LabelHeight | labelHeight=controlHeight/itemMargin=marginLG/cols 8·16 |
+
+## 2026-11-29 修订（QRCode 收口：画布 border-box / 内距 paddingSM）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/qrcode_render.go` | `ComputeQRCodeLayout(edge, pad, bordered, iconW, iconH, hasIcon)` 增 pad 参数；content 按 border-box（edge−2·pad−2·border） | 官方 border-box 画布 134/142 |
+| kit | `ui/kit/qrcode_theme.go` | +`QRCodePadSize(seed, bordered)` = bordered?paddingSM:0 | 官方内距 = paddingSM（12/8） |
+| 示例 | `examples/kit/qr-code` | 示例 facts 调用补 pad；spec content 136→134/176→174、G-05 移除 theme 变项；`official_dom_*.json`+`officialcheck_*.json` 四主题各 7 行 | 四主题读数 0 红 0 unmatched |

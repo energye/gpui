@@ -191,7 +191,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		id := fmt.Sprintf("qr#%d.", i)
 		r := kit.ResolveQRCodeStyled(tokens, f.Props)
 		size := kit.ResolveQRCodeSize(f.Props)
-		lay := kit.ComputeQRCodeLayout(size, f.Props.Bordered, func() float64 {
+		lay := kit.ComputeQRCodeLayout(size, kit.QRCodePadSize(tokens, f.Props.Bordered), f.Props.Bordered, func() float64 {
 			w, _ := kit.ResolveQRCodeIconSize(f.Props)
 			return w
 		}(), func() float64 {

@@ -51,7 +51,7 @@ type QRCodeLayout struct {
 	Radius  float64
 }
 
-// ResolveQRCodePadding returns 12 bordered else 0 (borderless).
+// ResolveQRCodePadding returns 12 bordered else 0 (borderless；默认主题值).
 func ResolveQRCodePadding(bordered bool) float64 {
 	if bordered {
 		return QRCodePad
@@ -60,17 +60,20 @@ func ResolveQRCodePadding(bordered bool) float64 {
 }
 
 // ComputeQRCodeLayout returns outer/content/icon rects for an edge.
+// pad = bordered inner padding（官方 paddingSM：default 12 / compact 8）；
 // Icon is centered in content; empty icon source hides it.
-func ComputeQRCodeLayout(edge float64, bordered bool, iconW, iconH float64, hasIcon bool) QRCodeLayout {
+func ComputeQRCodeLayout(edge, pad float64, bordered bool, iconW, iconH float64, hasIcon bool) QRCodeLayout {
 	if edge <= 0 {
 		edge = QRCodeDefaultSize
 	}
-	pad := ResolveQRCodePadding(bordered)
 	radius := QRCodeRadius
+	border := 0.0
 	if !bordered {
 		radius = 0
+	} else {
+		border = 1.0 // 官方 border-box：1px 边框占内，content = edge-2·pad-2·border（160→134）
 	}
-	content := QRCodeRect{X: pad, Y: pad, W: edge - pad*2, H: edge - pad*2}
+	content := QRCodeRect{X: pad + border, Y: pad + border, W: edge - pad*2 - border*2, H: edge - pad*2 - border*2}
 	var icon QRCodeRect
 	if hasIcon && iconW > 0 && iconH > 0 {
 		if iconW > content.W {
@@ -80,8 +83,8 @@ func ComputeQRCodeLayout(edge float64, bordered bool, iconW, iconH float64, hasI
 			iconH = content.H
 		}
 		icon = QRCodeRect{
-			X: pad + (content.W-iconW)/2,
-			Y: pad + (content.H-iconH)/2,
+			X: content.X + (content.W-iconW)/2,
+			Y: content.Y + (content.H-iconH)/2,
 			W: iconW,
 			H: iconH,
 		}
@@ -222,7 +225,7 @@ func (in *QRCodeInstance) edge() float64 { return ResolveQRCodeSize(in.props) }
 func (in *QRCodeInstance) layout() QRCodeLayout {
 	iw, ih := ResolveQRCodeIconSize(in.props)
 	hasIcon := in.hasIcon()
-	return ComputeQRCodeLayout(in.edge(), in.bordered(), iw, ih, hasIcon)
+	return ComputeQRCodeLayout(in.edge(), QRCodePadSize(in.ctx.Theme, in.bordered()), in.bordered(), iw, ih, hasIcon)
 }
 
 func (in *QRCodeInstance) bordered() bool { return in.props.Bordered }
