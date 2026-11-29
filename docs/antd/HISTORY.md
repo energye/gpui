@@ -3514,3 +3514,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/kit/masonry` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 2 行 0 红 0 unmatched；列布局 golden 单测绿；officialrect red=0（unmatched=196 报告面）；api-audit red=0（10 implemented+3 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/masonry` 绿。
 - **评估（转 🟩）：是**——列布局算法 antd-verbatim golden + 列宽/容器官方 JSON 对账；项高内容自动测量为声明差异（kit 显式高度设计）。
 - **提交**：本提交（`[组件] Masonry 收口：basic 对齐官方 4列/1136 + 列布局 golden + 官方列宽读数（🟨→🟩）`）。
+
+### 组件轮：Form 收口（🟨→🟩，第六十三个）（F5 录入，2026-11-29）
+
+- **验证归位（联调组件官方读数）**：Form 为联调窗（9 卡，复用 Input/Button 载荷）；几何 antd-verbatim 已在 ResolveForm（labelHeight=controlHeight 32/28/40、itemMarginBottom=marginLG 24/16、colon 前 marginXXS/2=2 后 marginXS=8、verticalLabelGap=paddingXS 8、错误 fontSizeSM 12+marginXXS 4、默认 labelCol/wrapperCol 8/16）。本轮补官方 DOM 读数对账：
+  - basic 窗表单宽 600 == 官方 basic 600 → 标签列 8/24=200、控制列 16/24=400。
+  - 官方读数（四主题）：项高 32·28、项下距 24·16（marginLG，compact 16）、标签高 32·28（controlHeight）、标签宽 200、控制宽 400（600 宽固定，cols 8/16）——与我方 ResolveForm/form_layout（spannedWidth=width*span/24 + LabelHeight）逐项一致，0 红 0 unmatched。
+- **指纹重基线**：form_frame 四主题基线为 2026-11-24 旧值，其后**共享件漂移**（Input 焦点/渲染、Modal 轮共享 token PaddingContentHorizontal 等）改变了 form 内嵌 Input 的像素；Form 自身代码本轮零改动，fp 为「我方自比回归」，故按当前正确渲染重基线（Δ=0 四主题）。此为基座共享件变更的自比基线刷新，非 Form 语义变更。
+- **spec**：facts 车道不变（校验/值域/布局/List 行为事实全绿）；无 spec 变更。
+- **性能**：mount 9.00ms/批量100 17ms（0.17ms/实例，本轮无引擎/组件改动，沿用）。
+- **冗余复盘**：Form 校验/布局/值域单一实现（form_model/form_rules/form_layout）；复用它组件 Input/Button 作载荷，无重复画法；无新增引擎节点。
+- **根因与修复层**：本轮为**官方读数补验**（🟨=自洽绿无官方证据）；无渲染代码改动；几何本已 antd-verbatim，经官方 JSON 对账确认。
+- **方案取舍**：不追 Form 各业务组装 demo 的绝对像素（业务内容驱动）；核验 Form 自身 item/label/control 几何（宽 600 对齐官方 basic）。
+- **完美形态四象限**：API 51 implemented/24 diff U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 5 行 0 红 0 unmatched U；交互（onChange/onBlur/Submit 校验、Fill/Validate/Reset、List add/remove、disabled 下发、变体/尺寸/必选样式）U；动画 无。
+- **未做（如实标注）**：clone-child 语义 DIFF-001、异步校验 DIFF-002、Provider DIFF-003、fields 受控/preserve DIFF-004、scrollToFirstError DIFF-005、feedback 图标 DIFF-006、shouldUpdate 等钩子 DIFF-007、debounce/parallel DIFF-008、classNames/styles DIFF-009、ConfigProvider DIFF-010、component/tooltip/htmlFor DIFF-011、List 拖拽 DIFF-012、其余 28 官方 P1 业务示例待回填。
+- **验收证据**：`go build ./examples/kit/form` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0（重基线后）；officialcheck 四主题各 5 行 0 红 0 unmatched；officialrect red=0（unmatched=170 报告面）；api-audit red=0（51 implemented+24 diff）；coverage PASS；`go test ./ui/kit` 绿。
+- **评估（转 🟩）：是**——item/label/control 几何官方读数 0 红；余为声明差异（业务组装/异步/Provider 等）。
+- **提交**：本提交（`[组件] Form 收口：官方 item/label/control 几何读数对账 + 指纹重基线（🟨→🟩）`）。

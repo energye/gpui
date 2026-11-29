@@ -1,0 +1,485 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 2146.4285714285716,
+    "w": 1152,
+    "h": 1932.4285714285702,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明classNamesRecord\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })-用于自定义组件内部各语义化结构的 class，支持对象或函数colonbooleantrue配置 Form.Item 的 `colon` 的默认值。表示是否显示 label 后面的冒号 (只有在属性 layout 为 horizondisabledbooleanfalse设置表单组件禁用，仅对 antd 组件有效componentComponentType | falseform设置 Form 渲染元素，为 `false` 则不创建 DOM 节点fields[FieldData](#fielddata)\\[]-通过状态管理（如 redux）控制表单字段，如非强需求不推荐使用。查看[示例](#form-demo-global-state)form[FormInstance](#forminstance)-经 `Form.useForm()` 创建的 form 控制实例，不提供时会自动创建feedbackIcons[FeedbackIcons](#feedbackicons)-当 `Form.Item` 有 `hasFeedback` 属性时可以自定义图标initialValuesobject-表单默认值，只有初始化以及重置时生效labelAlign`left` | `right``right`label 标签的文本对齐方式labelWrapbooleanfalselabel 标签的文本换行方式labelCol[object](/components/grid-cn#col)-label 标签布局，同 `\u003cCol\u003e` 组件，设置 `span` `offset` 值，如 `{span: 3, offset: 12}`layout`horizontal` | `vertical` | `inline``horizontal`表单布局namestring-表单名称，会作为表单字段 `id` 前缀使用preservebooleantrue当字段被删除时保留字段值。你可以通过 `getFieldsValue(true)` 来获取保留字段值requiredMarkboolean | `optional` | ((label: ReactNode, info: { required: bootrue必选样式，可以切换为必选或者可选展示样式。此为 Form 配置，Form.Item 无法单独配置scrollToFirstErrorboolean | [Options](https://github.com/stipsan/scroll-into-view-false提交失败自动滚动到第一个错误字段size`small` | `medium` | `large`-设置字段组件的尺寸（仅限 antd 组件）stylesRecord\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { p-用于自定义组件内部各语义化结构的行内 style，支持对象或函数tooltip[TooltipProps](/components/tooltip-cn#api) \u0026 { icon?: ReactNode -配置提示属性validateMessages[ValidateMessages](https://github.com/ant-design/ant-design/blob-验证提示模板，说明[见下](#validatemessages)validateTriggerstring | string\\[]`onChange`统一设置字段触发验证的时机variant`outlined` | `borderless` | `filled` | `underlined``outlined`表单内控件变体wrapperCol[object](/components/grid-cn#col)-需要为输入控件设置布局样式时，使用该属性，用法同 labelColonFieldsChangefunction(changedFields, allFields)-字段更新时触发回调事件onFinishfunction(values)-提交表单且数据验证成功后回调事件onFinishFailedfunction({ values, errorFields, outOfDate })-提交表单且数据验证失败后回调事件onValuesChangefunction(changedValues, allValues)-字段值更新时触发回调事件clearOnDestroybooleanfalse当表单被卸载时清空表单值colonbooleantrue配合 `label` 属性使用，表示是否显示 `label` 后面的冒号dependencies[NamePath](#namepath)\\[]-设置依赖字段，说明[见下](#dependencies)extraReactNode-额外的提示信息，和 `help` 类似，当需要错误信息和提示文案同时出现时，可以使用这个。getValueFromEvent(..args: any\\[]) =\u003e any-设置如何将 event 的值转换成字段值getValueProps(value: any) =\u003e Record\u003cstring, any\u003e-为子元素添加额外的属性 (不建议通过 `getValueProps` 生成动态函数 prop，请直接将其传递给子组件)hasFeedbackboolean | { icons: [FeedbackIcons](#feedbackicons) }false配合 `validateStatus` 属性使用，展示校验状态图标，建议只配合 Input 组件使用 此外，它还可以通过 Icons 属性获helpReactNode-提示信息，如不设置，则会根据校验规则自动生成hiddenbooleanfalse是否隐藏字段（依然会收集和校验字段）htmlForstring-设置子元素 label `htmlFor` 属性initialValuestring-设置子元素默认值，如果与 Form 的 `initialValues` 冲突则以 Form 为准labelReactNode-`label` 标签的文本，当不需要 label 又需要与冒号对齐，可以设为 nulllabelAlign`left` | `right``right`标签文本对齐方式labelCol[object](/components/grid-cn#col)-`label` 标签布局，同 `\u003cCol\u003e` 组件，设置 `span` `offset` 值，如 `{span: 3, offset: 12messageVariablesRecord\u0026lt;string, string\u003e-默认验证字段的信息，查看[详情](#messagevariables)name[NamePath](#namepath)-字段名，支持数组normalize(value, prevValue, prevValues) =\u003e any-组件获取值后进行转换，再放入 Form 中。不支持异步noStylebooleanfalse为 `true` 时不带样式，作为纯字段控件使用。当自身没有 `validateStatus` 而父元素存在有 `validateStatupreservebooleantrue当字段被删除时保留字段值requiredbooleanfalse必填样式设置。如不设置，则会根据校验规则自动生成rules[Rule](#rule)\\[]-校验规则，设置字段的校验逻辑。点击[此处](#form-demo-basic)查看示例shouldUpdateboolean | (prevValue, curValue) =\u003e booleanfalse自定义字段更新逻辑，说明[见下](#shouldupdate)tooltipReactNode | ([TooltipProps](/components/tooltip-cn#api) \u0026 { icon-配置提示信息triggerstring`onChange`设置收集字段值变更的时机。点击[此处](#form-demo-customized-form-controls)查看示例validateFirstboolean | `parallel`false当某一规则校验不通过时，是否停止剩下的规则的校验。设置 `parallel` 时会并行校验validateDebouncenumber-设置防抖，延迟毫秒数后进行校验validateStatusstring-校验状态，如不设置，则会根据校验规则自动生成，可选：'success' 'warning' 'error' 'validating'validateTriggerstring | string\\[]`onChange`设置字段校验的时机valuePropNamestring`value`子节点的值的属性。注意：Switch、Checkbox 的 valuePropName 应该是 `checked`，否则无法获取这个两个组件wrapperCol[object](/components/grid-cn#col)-需要为输入控件设置布局样式时，使用该属性，用法同 `labelCol`。你可以通过 Form 的 `wrapperCol` 进行统一设置，不layout`horizontal` | `vertical`-表单项布局children(fields: Field\\[], operation: { add, remove, move }, meta: { err-渲染函数initialValueany\\[]-设置子元素默认值，如果与 Form 的 `initialValues` 冲突则以 Form 为准name[NamePath](#namepath)-字段名，支持数组。List 本身也是字段，因而 `getFieldsValue()` 默认会返回 List 下所有值，你可以通过[参数](#rules{ validator, message }\\[]-校验规则，仅支持自定义规则。需要配合 [ErrorList](#formerrorlist) 一同使用。add(defaultValue?: any, insertIndex?: number) =\u003e voidinsertIndex新增表单项move(from: number, to: number) =\u003e void-移动表单项remove(index: number | number\\[]) =\u003e voidnumber\\[]删除表单项errorsReactNode\\[]-错误列表onFormChangefunction(formName: string, info: { changedFields, forms })-子表单字段更新时触发onFormFinishfunction(formName: string, info: { values, forms })-子表单提交时触发"
+  },
+  "fm-basic": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 600,
+    "h": 213.71428571428572,
+    "text": "*Username:ab至少 3 个字符*Password:Please input your password!SubmitType abReset"
+  },
+  "fm-basic-pass": {
+    "x": 224,
+    "y": 282.1428571428571,
+    "w": 400,
+    "h": 32,
+    "text": ""
+  },
+  "fm-basic-reset": {
+    "x": 411.7353515625,
+    "y": 361,
+    "w": 69.1083984375,
+    "h": 32,
+    "text": "Reset"
+  },
+  "fm-basic-submit": {
+    "x": 224,
+    "y": 361,
+    "w": 79.6630859375,
+    "h": 32,
+    "text": "Submit"
+  },
+  "fm-basic-type": {
+    "x": 315.6630859375,
+    "y": 361,
+    "w": 84.072265625,
+    "h": 32,
+    "text": "Type ab"
+  },
+  "fm-basic-user": {
+    "x": 224,
+    "y": 203.28571428571428,
+    "w": 400,
+    "h": 32,
+    "text": "ab"
+  },
+  "fm-disabled": {
+    "x": 24,
+    "y": 1006.1428571428571,
+    "w": 600,
+    "h": 56,
+    "text": "Disabled:disabled value"
+  },
+  "fm-disabled-input": {
+    "x": 224,
+    "y": 1006.1428571428571,
+    "w": 400,
+    "h": 32,
+    "text": "disabled value"
+  },
+  "fm-lay-h": {
+    "x": 24,
+    "y": 728.4285714285713,
+    "w": 420,
+    "h": 56,
+    "text": "Horizontal:"
+  },
+  "fm-lay-h-input": {
+    "x": 164,
+    "y": 728.4285714285713,
+    "w": 280,
+    "h": 32,
+    "text": ""
+  },
+  "fm-lay-i": {
+    "x": 24,
+    "y": 902.4285714285713,
+    "w": 1152,
+    "h": 32,
+    "text": "Inline"
+  },
+  "fm-lay-v": {
+    "x": 24,
+    "y": 800.4285714285713,
+    "w": 420,
+    "h": 86,
+    "text": "Vertical"
+  },
+  "fm-lay-v-input": {
+    "x": 24,
+    "y": 830.4285714285713,
+    "w": 420,
+    "h": 32,
+    "text": ""
+  },
+  "fm-list": {
+    "x": 24,
+    "y": 1994.4285714285716,
+    "w": 660,
+    "h": 130,
+    "text": "*FirstAnnLastLeeRemoveAddMove first→last"
+  },
+  "fm-list-add": {
+    "x": 24,
+    "y": 2092.4285714285716,
+    "w": 57.1044921875,
+    "h": 32,
+    "text": "Add"
+  },
+  "fm-list-del-0": {
+    "x": 488,
+    "y": 1994.4285714285716,
+    "w": 86.8134765625,
+    "h": 32,
+    "text": "Remove"
+  },
+  "fm-list-first-0": {
+    "x": 24,
+    "y": 2024.4285714285716,
+    "w": 660,
+    "h": 32,
+    "text": "Ann"
+  },
+  "fm-list-last-0": {
+    "x": 256,
+    "y": 2024.4285714285716,
+    "w": 660,
+    "h": 32,
+    "text": "Lee"
+  },
+  "fm-list-move": {
+    "x": 93.1044921875,
+    "y": 2092.4285714285716,
+    "w": 136.3330078125,
+    "h": 32,
+    "text": "Move first→last"
+  },
+  "fm-method": {
+    "x": 24,
+    "y": 488.7142857142857,
+    "w": 600,
+    "h": 168.00000000000006,
+    "text": "*Store:filledFillValidateResetLast:"
+  },
+  "fm-method-fill": {
+    "x": 224,
+    "y": 544.7142857142858,
+    "w": 48.703125,
+    "h": 32,
+    "text": "Fill"
+  },
+  "fm-method-reset": {
+    "x": 383.1201171875,
+    "y": 544.7142857142858,
+    "w": 69.1083984375,
+    "h": 32,
+    "text": "Reset"
+  },
+  "fm-method-store": {
+    "x": 224,
+    "y": 488.7142857142857,
+    "w": 400,
+    "h": 32.00000000000006,
+    "text": "filled"
+  },
+  "fm-method-validate": {
+    "x": 284.703125,
+    "y": 544.7142857142858,
+    "w": 86.4169921875,
+    "h": 32,
+    "text": "Validate"
+  },
+  "fm-req-0": {
+    "x": 24,
+    "y": 1261.571428571429,
+    "w": 360,
+    "h": 112,
+    "text": "*Required:requiredOptional:"
+  },
+  "fm-req-1": {
+    "x": 400,
+    "y": 1261.571428571429,
+    "w": 360,
+    "h": 112,
+    "text": "Required:requiredOptional:（可选）"
+  },
+  "fm-req-2": {
+    "x": 776,
+    "y": 1261.571428571429,
+    "w": 360,
+    "h": 112,
+    "text": "Required:requiredOptional:"
+  },
+  "fm-req-input-0": {
+    "x": 144,
+    "y": 1261.571428571429,
+    "w": 240,
+    "h": 32,
+    "text": "required"
+  },
+  "fm-req-input-1": {
+    "x": 520,
+    "y": 1261.571428571429,
+    "w": 240,
+    "h": 32,
+    "text": "required"
+  },
+  "fm-req-input-2": {
+    "x": 896,
+    "y": 1261.571428571429,
+    "w": 240,
+    "h": 32,
+    "text": "required"
+  },
+  "fm-req-input-opt-0": {
+    "x": 144,
+    "y": 1317.571428571429,
+    "w": 240,
+    "h": 32,
+    "text": ""
+  },
+  "fm-req-input-opt-1": {
+    "x": 520,
+    "y": 1317.571428571429,
+    "w": 240,
+    "h": 32,
+    "text": ""
+  },
+  "fm-req-input-opt-2": {
+    "x": 896,
+    "y": 1317.571428571429,
+    "w": 240,
+    "h": 32,
+    "text": ""
+  },
+  "fm-req-opt-0": {
+    "x": 24,
+    "y": 1317.571428571429,
+    "w": 360,
+    "h": 56,
+    "text": "Optional:"
+  },
+  "fm-req-opt-1": {
+    "x": 400,
+    "y": 1317.571428571429,
+    "w": 360,
+    "h": 56,
+    "text": "Optional:（可选）"
+  },
+  "fm-req-opt-2": {
+    "x": 776,
+    "y": 1317.571428571429,
+    "w": 360,
+    "h": 56,
+    "text": "Optional:"
+  },
+  "fm-size-0": {
+    "x": 24,
+    "y": 1445.2857142857147,
+    "w": 360,
+    "h": 56,
+    "text": "small:small"
+  },
+  "fm-size-1": {
+    "x": 400,
+    "y": 1445.2857142857147,
+    "w": 360,
+    "h": 56,
+    "text": "middle:middle"
+  },
+  "fm-size-2": {
+    "x": 776,
+    "y": 1445.2857142857147,
+    "w": 360,
+    "h": 64,
+    "text": "large:large"
+  },
+  "fm-size-input-0": {
+    "x": 144,
+    "y": 1445.2857142857147,
+    "w": 240,
+    "h": 24,
+    "text": "small"
+  },
+  "fm-size-input-1": {
+    "x": 520,
+    "y": 1445.2857142857147,
+    "w": 240,
+    "h": 32,
+    "text": "middle"
+  },
+  "fm-size-input-2": {
+    "x": 896,
+    "y": 1445.2857142857147,
+    "w": 240,
+    "h": 40,
+    "text": "large"
+  },
+  "fm-timing-blur": {
+    "x": 24,
+    "y": 1731.8571428571433,
+    "w": 600,
+    "h": 190.8571428571429,
+    "text": "Email (onBlur):bad不是合法邮箱Blur target:Set silent invalidBlur email"
+  },
+  "fm-timing-blur-bad": {
+    "x": 224,
+    "y": 1866.7142857142862,
+    "w": 146.2314453125,
+    "h": 32,
+    "text": "Set silent invalid"
+  },
+  "fm-timing-blur-commit": {
+    "x": 382.2314453125,
+    "y": 1866.7142857142862,
+    "w": 101.1826171875,
+    "h": 32,
+    "text": "Blur email"
+  },
+  "fm-timing-blur-input": {
+    "x": 224,
+    "y": 1731.8571428571433,
+    "w": 400,
+    "h": 32,
+    "text": "bad"
+  },
+  "fm-timing-blur-target": {
+    "x": 224,
+    "y": 1810.7142857142862,
+    "w": 400,
+    "h": 32,
+    "text": ""
+  },
+  "fm-timing-on": {
+    "x": 24,
+    "y": 1581.0000000000005,
+    "w": 600,
+    "h": 134.8571428571429,
+    "text": "Email (onChange):bad不是合法邮箱Set invalid"
+  },
+  "fm-timing-on-bad": {
+    "x": 224,
+    "y": 1659.8571428571433,
+    "w": 103.732421875,
+    "h": 32,
+    "text": "Set invalid"
+  },
+  "fm-timing-on-input": {
+    "x": 224,
+    "y": 1581.0000000000005,
+    "w": 400,
+    "h": 32,
+    "text": "bad"
+  },
+  "fm-var-0": {
+    "x": 24,
+    "y": 1133.8571428571431,
+    "w": 270,
+    "h": 56,
+    "text": "outlined:outlined"
+  },
+  "fm-var-1": {
+    "x": 310,
+    "y": 1133.8571428571431,
+    "w": 270,
+    "h": 56,
+    "text": "filled:filled"
+  },
+  "fm-var-2": {
+    "x": 596,
+    "y": 1133.8571428571431,
+    "w": 270,
+    "h": 56,
+    "text": "borderless:borderless"
+  },
+  "fm-var-3": {
+    "x": 882,
+    "y": 1133.8571428571431,
+    "w": 270,
+    "h": 56,
+    "text": "underlined:underlined"
+  },
+  "fm-var-input-0": {
+    "x": 114,
+    "y": 1133.8571428571431,
+    "w": 180,
+    "h": 32,
+    "text": "outlined"
+  },
+  "fm-var-input-1": {
+    "x": 400,
+    "y": 1133.8571428571431,
+    "w": 180,
+    "h": 32,
+    "text": "filled"
+  },
+  "fm-var-input-2": {
+    "x": 686,
+    "y": 1133.8571428571431,
+    "w": 180,
+    "h": 32,
+    "text": "borderless"
+  },
+  "fm-var-input-3": {
+    "x": 972,
+    "y": 1133.8571428571431,
+    "w": 180,
+    "h": 32,
+    "text": "underlined"
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 600,
+    "h": 263.42857142857144,
+    "text": "基本使用官方 basic：两字段 + 提交/重置，onChange 默认校验。*Username:ab至少 3 个字符*Password:Please input your password!SubmitType abReset"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 439,
+    "w": 600,
+    "h": 217.71428571428578,
+    "text": "表单方法调用官方 表单方法调用：Fill/Validate/Reset（实例方法）。*Store:filledFillValidateResetLast:"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 678.7142857142857,
+    "w": 1152,
+    "h": 255.71428571428567,
+    "text": "表单布局官方 表单布局：horizontal / vertical / inline。Horizontal:VerticalInline"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 956.4285714285714,
+    "w": 600,
+    "h": 105.71428571428567,
+    "text": "表单禁用官方 表单禁用：disabled 下发控件。Disabled:disabled value"
+  },
+  "sec-demo-4": {
+    "x": 24,
+    "y": 1084.1428571428573,
+    "w": 1152,
+    "h": 105.71428571428578,
+    "text": "表单变体官方 表单变体：outlined/filled/borderless/underlined。outlined:outlinedfilled:filledborderless:borderlessunderlined:underlined"
+  },
+  "sec-demo-5": {
+    "x": 24,
+    "y": 1211.8571428571431,
+    "w": 1152,
+    "h": 161.71428571428578,
+    "text": "必选样式官方 必选样式：requiredMark true/optional/false。*Required:requiredOptional:Required:requiredOptional:（可选）Required:requiredOptional:"
+  },
+  "sec-demo-6": {
+    "x": 24,
+    "y": 1395.571428571429,
+    "w": 1152,
+    "h": 113.71428571428578,
+    "text": "表单尺寸官方 表单尺寸：small/middle/large。small:smallmiddle:middlelarge:large"
+  },
+  "sec-demo-7": {
+    "x": 24,
+    "y": 1531.2857142857147,
+    "w": 600,
+    "h": 391.42857142857156,
+    "text": "校验时机官方 校验时机：onChange 键入即验 vs onBlur 失焦才验。Email (onChange):bad不是合法邮箱Set invalidEmail (onBlur):bad不是合法邮箱Blur target:Set silent invalidBlur email"
+  },
+  "sec-demo-8": {
+    "x": 24,
+    "y": 1944.7142857142858,
+    "w": 660,
+    "h": 179.71428571428578,
+    "text": "动态增减官方 动态增减：Form.List add/remove（可提交数组）。*FirstAnnLastLeeRemoveAddMove first→last"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 669.18994140625,
+    "h": 107.57142857142856,
+    "text": "说明· 表单（对齐 antd Form 6.5.1：数据域、校验状态机、布局三段式）· 字段绑定为显式 builder(FieldState)（React clone-child 语义挂 DIFF）；Input 家族作 Item 载荷· 度量官方 prepareComponentToken verbatim（label 高=controlHeight 32、项距 marginLG 24、冒号 2/8、错误距 4/字号 12）· 未实现：异步/并行校验、fields 受控、scrollToFirstError、Form.Provider、hasFeedback 动效（见 PROGRESS DIFF）"
+  }
+}

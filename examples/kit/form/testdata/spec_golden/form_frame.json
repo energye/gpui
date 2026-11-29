@@ -102,9 +102,9 @@
    "#ffffff",
    "#fdfeff",
    "#74aeff",
-   "#d4e4fa",
+   "#eff2f6",
    "#f7f7f7",
-   "#f6f6f6",
+   "#fbfbfb",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -165,10 +165,10 @@
    "#ffffff",
    "#ffffff",
    "#ffffff",
-   "#fafafa",
-   "#f3f3f3",
-   "#fafafa",
    "#f9f9f9",
+   "#f2f2f2",
+   "#f6f6f6",
+   "#ffffff",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -309,7 +309,7 @@
   {
    "start": 316,
    "end": 348,
-   "ratio": 0.14959931280308714
+   "ratio": 0.12293264612400284
   },
   {
    "start": 397,
@@ -339,7 +339,7 @@
   {
    "start": 500,
    "end": 532,
-   "ratio": 0.0987632017225648
+   "ratio": 0.07876320170393834
   },
   {
    "start": 562,

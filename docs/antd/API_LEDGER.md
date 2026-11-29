@@ -1749,3 +1749,10 @@
 | 示例 | `examples/kit/masonry` | basic demo 3列/900 → 官方 4列·16gap·1136（列宽 272）；spec 事实 cols 4/height 422 | 对齐官方 basic demo |
 | 示例 | `examples/kit/masonry/testdata` | `official_dom_*.json`+`officialcheck_*.json` 四主题各 2 行（容器 1136/列宽 272） | 四主题读数 0 红 0 unmatched |
 | 引擎测试 | `ui/kit/masonry_test.go` | 列布局算法（colW 公式/最短列/断点列/显式列）golden（既有） | antd verbatim |
+
+## 2026-11-29 修订（Form 收口：item/label/control 几何官方读数）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 示例 | `examples/kit/form` | `official_dom_*.json`+`officialcheck_*.json` 四主题各 5 行（项高 32·28/项下距 24·16/标签 200×32·28/控制 400）；spec_golden 指纹重基线（共享 Input/theme 漂移） | 四主题读数 0 红 0 unmatched |
+| kit | `ui/kit/form_theme.go`/`form_layout.go` | 几何 antd-verbatim（本已实现，本轮零改动）；spannedWidth=width*span/24 + LabelHeight | labelHeight=controlHeight/itemMargin=marginLG/cols 8·16 |

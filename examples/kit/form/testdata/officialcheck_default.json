@@ -1,0 +1,39 @@
+{
+ "checks": [
+  {
+   "name": "项高",
+   "card": "基本使用",
+   "cls_contains": "ant-form-item",
+   "dim": "h",
+   "expect": 32
+  },
+  {
+   "name": "项下距",
+   "card": "基本使用",
+   "cls_contains": "ant-form-item",
+   "prop": "marginBottom",
+   "expect": 24
+  },
+  {
+   "name": "标签高",
+   "card": "基本使用",
+   "cls_contains": "ant-form-item-label",
+   "dim": "h",
+   "expect": 32
+  },
+  {
+   "name": "标签宽",
+   "card": "基本使用",
+   "cls_contains": "ant-form-item-label",
+   "dim": "w",
+   "expect": 200
+  },
+  {
+   "name": "控制宽",
+   "card": "基本使用",
+   "cls_contains": "ant-form-item-control",
+   "dim": "w",
+   "expect": 400
+  }
+ ]
+}
