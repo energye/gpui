@@ -36,7 +36,7 @@
       "table": "Anchor Props",
       "parent": "anchor props",
       "desc": "锚点区域边界",
-      "kit": "Props.Bounds"
+      "kit": "diff:DIFF-001"
     },
     {
       "name": "classNames",
@@ -403,13 +403,11 @@
       "sections": [
         "说明",
         "基本",
-        "嵌套",
-        "指定高亮",
-        "水平",
+        "横向 Anchor",
         "功能 API 表"
       ],
       "apiRows": 19,
-      "minElements": 4
+      "minElements": 2
     },
     "sections": [
       {
@@ -421,12 +419,13 @@
               {
                 "kind": "exists",
                 "anchor": "an",
-                "min": 4
+                "min": 2,
+                "note": "2 个 TrackedRect（an#0..#1）"
               }
             ]
           },
           {
-            "name": "G-05 泛化",
+            "name": "G-05 链接数",
             "then": [
               {
                 "kind": "fact",
@@ -441,121 +440,137 @@
         "name": "基本",
         "cases": [
           {
-            "name": "P-INK 墨迹显形（default）",
-            "theme": "default",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "an#0",
-                "color": "#1f1f1f",
-                "tolerance": 2,
-                "min_ratio": 0.0019,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0019（实测 0.0038）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark）",
-            "theme": "dark",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "an#0",
-                "color": "#7e7e7e",
-                "tolerance": 2,
-                "min_ratio": 0.0011,
-                "note": "绝对像素守卫：colorTextDescription 墨迹占比≥0.0011（实测 0.0022）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（compact）",
-            "theme": "compact",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "an#0",
-                "color": "#1f1f1f",
-                "tolerance": 2,
-                "min_ratio": 0.0013,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0013（实测 0.0026）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark-compact）",
-            "theme": "dark-compact",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "an#0",
-                "color": "#adadad",
-                "tolerance": 2,
-                "min_ratio": 0.0013,
-                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.0013（实测 0.0025）"
-              }
-            ]
-          },
-          {
-            "name": "AN-b1 3链接",
+            "name": "AN-b1 竖直几何（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:an#0.links",
+                "expr": "fact:an#0.direction",
+                "expect": "vertical"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:an#0.active",
+                "expect": ""
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:an#0.row_h",
+                "expect": 30
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:an#0.pad_block",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:an#0.pad_inline",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:an#0.line_w",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:an#0.line_color",
+                "expect": "token:colorSplit"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:an#0.secondary_pad",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:an#0.title_margin",
                 "expect": 3
               }
             ]
+          },
+          {
+            "name": "AN-b1c 竖直几何（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:an#0.row_h",
+                "expect": 28
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:an#0.pad_inline",
+                "expect": 8
+              }
+            ]
+          },
+          {
+            "name": "AN-c1 点击链接触发回调",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "an#0"
+              },
+              {
+                "waitFor": "frames:1"
+              },
+              {
+                "click": {
+                  "anchor": "an#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:an.clicked_second",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:an.changed_second",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:an.change_count",
+                "expect": 1
+              }
+            ]
           }
         ]
       },
       {
-        "name": "嵌套",
+        "name": "横向 Anchor",
         "cases": [
           {
-            "name": "AN-n1 4链接",
+            "name": "AN-h1 横向（default）",
             "theme": "default",
             "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:an#1.direction",
+                "expect": "horizontal"
+              },
               {
                 "kind": "fact",
                 "expr": "fact:an#1.links",
-                "expect": 4
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "指定高亮",
-        "cases": [
-          {
-            "name": "AN-a1 高亮",
-            "theme": "default",
-            "then": [
+                "expect": 3
+              },
               {
                 "kind": "fact",
-                "expr": "fact:an#2.active",
-                "expect": "api"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "水平",
-        "cases": [
-          {
-            "name": "AN-h1 水平",
-            "theme": "default",
-            "then": [
-              {
-                "kind": "fact",
-                "expr": "fact:an#3.direction",
-                "expect": "horizontal"
+                "expr": "fact:an#1.active",
+                "expect": ""
               }
             ]
           }

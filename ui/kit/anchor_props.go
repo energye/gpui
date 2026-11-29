@@ -59,13 +59,8 @@ func AnchorTargetOffset(p AnchorProps) float64 {
 	return p.OffsetTop
 }
 
-// AnchorActiveKey resolves the active link (受控 CurrentAnchor 优先，否则首个一级项)。
+// AnchorActiveKey resolves the active link: 受控 CurrentAnchor，否则为空
+// （官方初始无高亮，滚动进入区域后才设置）。
 func AnchorActiveKey(p AnchorProps) string {
-	if p.CurrentAnchor != "" {
-		return p.CurrentAnchor
-	}
-	if len(p.Items) > 0 {
-		return p.Items[0].Href
-	}
-	return ""
+	return p.CurrentAnchor
 }

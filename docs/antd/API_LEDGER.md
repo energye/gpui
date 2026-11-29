@@ -1612,3 +1612,12 @@
 | kit | `ui/kit/affix_render.go` | `AffixInstance` 改为纯几何快照（Affixed/Size/ZIndex/FixedTop/FixedBottom），移除占位绘制 | 几何单点 |
 | kit | `ui/kit/affix_state.go` | `Affix(props, children...)`：订阅窗口滚动重建；固定时内容按视口偏移摆放；`onChange` 仅在固定态变化时回调 | 滚动跟随 + 内容承载 |
 | 示例 | `examples/kit/affix` | 2 官方卡（基本 / 固定状态改变的回调）；facts 覆盖固定态/几何/zIndex/回调；`official_dom_*.json` + `officialcheck_*.json` 四主题 3-4 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Anchor 收口：官方竖线/链接几何）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/anchor_theme.go` | `AnchorResolved` +LineWidth（lineWidthBold 2）/SecondaryPadBlock（paddingXXS/2）/TitleMarginBlock（fontSize/14×3）/LineColor（colorSplit）；BallSize=fontSizeLG/2 | 官方 style 读数 |
+| kit | `ui/kit/anchor_props.go` | `AnchorActiveKey` 初始仅认受控 CurrentAnchor（官方初始无高亮） | 官方行为 |
+| kit | `ui/kit/anchor_render.go` | 竖直 2px 分割线 + 链接起点 2+16、组标题下边距/嵌套内距进行高、水平底线 1px + 选中下划线 2px、affix 时 ink 仅 showInkInFixed 显示 | 官方几何 |
+| 示例 | `examples/kit/anchor` | 2 官方卡（基本 / 横向 Anchor）；facts 覆盖行高/内距/线宽/颜色/链接数 + 点击回调布尔；`official_dom_*.json` + `officialcheck_*.json` 四主题各 6 行 | 四主题读数 0 红 0 unmatched |

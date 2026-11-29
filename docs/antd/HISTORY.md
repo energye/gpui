@@ -3219,3 +3219,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**（窗口滚动通道为共享件）；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题 0 红 0 unmatched；officialrect red=0（unmatched=9 报告面）；api-audit 3 implemented/1 diff/red=0；coverage PASS（4 分区 10 用例 apiRows=4）；`go test ./ui/kit ./examples/kit/affix` 绿。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（target 滚动容器/classNames/resize 重算）。
 - **提交**：本提交（`[组件] Affix 收口：官方固定几何 + 窗口滚动跟随 + 内容承载（🟨→🟩）`）。
+
+### 组件轮：Anchor 收口（🟨→🟩，第四十六个）（F5 导航，2026-11-29）
+
+- **实现**：
+  - **官方几何**：竖直线 `lineWidthBold`=2（colorSplit，贯穿全高，链接起点 = 2+16）、链接内距 4/16、行高 30（compact 28）、标题 14/22（12/20）、嵌套链接上下内距 `paddingXXS/2`=2、含子项标题下边距 `fontSize/14×3`=3；水平模式底部 1px 分隔线、链接横排（首个左内距 0、其余 16）、选中条 2px 主色。
+  - **初始高亮修正**：官方初始无高亮（此前默认首个激活）；`AnchorActiveKey` 只认受控 CurrentAnchor。
+  - **ink 显示规则**：affix 固定状态下 ink 隐藏，`showInkInFixed` 才显示（官方 `.ant-anchor-fixed .ant-anchor-ink` 语义），字段真消费。
+  - **点击**：链接触发 onClick/onChange 并更新高亮文字色；`bounds` 归入滚动联动高亮差异（DIFF-001）。
+- **spec**：4 分区 7 用例、2 夹具（an#0 竖直 / an#1 横向）、minElements 2；差异 DIFF-001..004。
+- **性能**：mount 0.060ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：几何/颜色单点 `ResolveAnchor`；行高/嵌套内距在单一 walk 中派生；ink/线绘制复用 rendering 基元，无第二套列表实现。
+- **根因与修复层**：缺口=竖线缺失、行高按固定公式（忽略组标题下边距/嵌套内距）、初始错误高亮、showInkInFixed 空壳（组件层 `anchor_*` 修复，非示例绕）。
+- **方案取舍**：滚动联动高亮（DIFF-001，需目标区位置源）、affix 固定（DIFF-002）、replace（DIFF-003）、嵌套缩进精确值（DIFF-004）维持声明差异；horizontal 用自绘底线与选中条。
+- **完美形态四象限**：逻辑 单测（示例 drift guard）+ facts（行高/内距/线宽/颜色/链接数）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 6 行 0 红 0 unmatched U；交互 7 例（点击链接触发 onClick/onChange、初始无高亮）U；动画：无。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 6 行 0 红 0 unmatched；officialrect red=0（unmatched=13 报告面）；api-audit red=0；coverage PASS（4 分区 7 用例 apiRows=19）；`go test ./ui/kit ./examples/kit/anchor` 绿；本轮仅动组件专属文件。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（滚动高亮/affix/replace/缩进精确值）。
+- **提交**：本提交（`[组件] Anchor 收口：官方竖线/链接几何 + 初始无高亮 + ink 规则（🟨→🟩）`）。

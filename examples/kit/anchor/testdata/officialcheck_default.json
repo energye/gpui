@@ -1,0 +1,46 @@
+{
+ "checks": [
+  {
+   "name": "顶部偏移",
+   "card": "基本",
+   "cls_contains": "ant-anchor-wrapper",
+   "prop": "paddingTop",
+   "expect": 4.0
+  },
+  {
+   "name": "链接高",
+   "card": "基本",
+   "cls_contains": "ant-anchor-link",
+   "prop": "height",
+   "expect": 30.0
+  },
+  {
+   "name": "链接上内距",
+   "card": "基本",
+   "cls_contains": "ant-anchor-link",
+   "prop": "paddingTop",
+   "expect": 4.0
+  },
+  {
+   "name": "链接左内距",
+   "card": "基本",
+   "cls_contains": "ant-anchor-link",
+   "prop": "paddingLeft",
+   "expect": 16.0
+  },
+  {
+   "name": "标题字号",
+   "card": "基本",
+   "cls_contains": "ant-anchor-link-title",
+   "prop": "fontSize",
+   "expect": 14.0
+  },
+  {
+   "name": "标题行高",
+   "card": "基本",
+   "cls_contains": "ant-anchor-link-title",
+   "prop": "lineHeight",
+   "expect": 22.0
+  }
+ ]
+}

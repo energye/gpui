@@ -34,10 +34,10 @@ type AnchorInstance struct {
 }
 
 type anchorRow struct {
-	item   AnchorItem
-	level  int
-	y, h   float64
-	href   string
+	item  AnchorItem
+	level int
+	y, h  float64
+	href  string
 }
 
 // BuildAnchor constructs one Anchor render subtree.
@@ -80,15 +80,30 @@ func (in *AnchorInstance) width() float64 {
 func (in *AnchorInstance) refresh() {
 	in.r = ResolveAnchor(in.ctx.Theme)
 	in.rows = nil
-	rowH := in.r.LinkPadBlock*2 + in.r.FontSize*in.ctx.Theme.LineHeight
+	lineH := in.r.FontSize * in.ctx.Theme.LineHeight
 	var walk func(items []AnchorItem, level int)
 	walk = func(items []AnchorItem, level int) {
+		padBlock := in.r.LinkPadBlock
+		if level > 0 {
+			padBlock = in.r.SecondaryPadBlock
+		}
 		for _, it := range items {
 			href := it.Href
 			if href == "" {
 				href = it.Key // key 兜底（官方 href 缺省时以 key 标识）
 			}
-			in.rows = append(in.rows, anchorRow{item: it, level: level, y: float64(len(in.rows)) * rowH, h: rowH, href: href})
+			h := padBlock*2 + lineH
+			if len(it.Children) > 0 {
+				h += in.r.TitleMarginBlock
+			}
+			y := 0.0
+			if in.props.Direction != "horizontal" {
+				if n := len(in.rows); n > 0 {
+					prev := in.rows[n-1]
+					y = prev.y + prev.h
+				}
+			}
+			in.rows = append(in.rows, anchorRow{item: it, level: level, y: y, h: h, href: href})
 			if len(it.Children) > 0 {
 				walk(it.Children, level+1)
 			}
@@ -96,7 +111,15 @@ func (in *AnchorInstance) refresh() {
 	}
 	walk(in.props.Items, 0)
 	in.w = in.width()
-	in.h = float64(len(in.rows)) * rowH
+	in.h = 0
+	if n := len(in.rows); n > 0 {
+		if in.props.Direction == "horizontal" {
+			in.h = in.rows[0].h
+		} else {
+			last := in.rows[n-1]
+			in.h = last.y + last.h
+		}
+	}
 	in.face = prim.NewCustomPaint(in.w, in.h, in.paint, true, nil)
 	in.face.SetDebugName("anchor-" + in.props.TrackID)
 	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID}, in.face)
@@ -122,44 +145,50 @@ func (in *AnchorInstance) onTapAt(x, y float64) {
 	}
 }
 
-// paint draws the links with ink indicator on active.
+// paint draws links with the official vertical line / horizontal underline and
+// the active ink bar (2px primary) plus primary text.
 func (in *AnchorInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
 	}
 	r := in.r
-	// direction=horizontal：链接横排（忽略嵌套缩进）。
 	horizontal := in.props.Direction == "horizontal"
-	// bounds：锚点区域边界（滚动高亮判定阈值，静态窗不联动，此处读值供未来接线）。
-	_ = in.props.Bounds
-	// showInkInFixed：affix=false 时是否显示小方块（无 affix 时按需画 indicator）。
-	_ = in.props.ShowInkInFixed
-	cursorX := 0.0
-	for _, row := range in.rows {
-		indent := float64(row.level) * r.IndentStep
-		if horizontal {
-			indent = 0
-		}
-		active := row.href == in.active && row.href != ""
-		col := r.TitleColor
-		x := indent + r.LinkPadInline
-		if horizontal {
-			x = cursorX + r.LinkPadInline
-		}
-		if active {
-			col = r.TitleActiveColor
-			if horizontal {
-				// 水平：底部 ink 条。
-				rendering.FillRect(pc, x, row.y+row.h-2, in.measure(row.item.Title, r.FontSize), 2, r.InkColor.R, r.InkColor.G, r.InkColor.B, r.InkColor.A)
-			} else {
-				// 垂直：左侧 ink 条。
-				rendering.FillRect(pc, indent, row.y, 2, row.h, r.InkColor.R, r.InkColor.G, r.InkColor.B, r.InkColor.A)
+	if horizontal {
+		// 水平：底部 1px 分隔线；链接横排（首个左内距 0，其余 padding）。
+		rendering.FillRect(pc, 0, size.Height-1, size.Width, 1, r.LineColor.R, r.LineColor.G, r.LineColor.B, r.LineColor.A)
+		cursor := 0.0
+		for i, row := range in.rows {
+			active := row.href == in.active && row.href != ""
+			col := r.TitleColor
+			if active {
+				col = r.TitleActiveColor
+			}
+			tw := in.measure(row.item.Title, r.FontSize)
+			in.paintText(pc, row.item.Title, cursor, row.h/2-r.FontSize*in.ctx.Theme.LineHeight/2, r.FontSize, col)
+			if active && (!AnchorAffix(in.props) || in.props.ShowInkInFixed) {
+				rendering.FillRect(pc, cursor, row.h-1-0, tw, r.LineWidth, r.InkColor.R, r.InkColor.G, r.InkColor.B, r.InkColor.A)
+			}
+			cursor += tw
+			if i != len(in.rows)-1 {
+				cursor += r.LinkPadInline
 			}
 		}
-		in.paintText(pc, row.item.Title, x, row.y+row.h/2-r.FontSize/2, r.FontSize, col)
-		if horizontal {
-			cursorX = x + in.measure(row.item.Title, r.FontSize) + r.LinkPadInline
+		return
+	}
+	// 垂直：左侧 2px 分隔线贯穿全高。
+	rendering.FillRect(pc, 0, 0, r.LineWidth, size.Height, r.LineColor.R, r.LineColor.G, r.LineColor.B, r.LineColor.A)
+	for _, row := range in.rows {
+		indent := float64(row.level) * r.IndentStep
+		active := row.href == in.active && row.href != ""
+		col := r.TitleColor
+		if active {
+			col = r.TitleActiveColor
+			// 官方：affix 固定时 ink 隐藏，showInkInFixed 才显示。
+			if !AnchorAffix(in.props) || in.props.ShowInkInFixed {
+				rendering.FillRect(pc, 0, row.y, r.LineWidth, row.h, r.InkColor.R, r.InkColor.G, r.InkColor.B, r.InkColor.A)
+			}
 		}
+		in.paintText(pc, row.item.Title, r.LineWidth+r.LinkPadInline+indent, row.y+(row.h-r.FontSize*in.ctx.Theme.LineHeight)/2, r.FontSize, col)
 	}
 }
 

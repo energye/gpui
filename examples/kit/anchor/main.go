@@ -36,17 +36,21 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	anBasic  = "基本"
-	anNested = "嵌套"
-	anActive = "指定高亮"
-	anHoriz  = "水平"
+	anBasic = "基本"
+	anHoriz = "横向 Anchor"
+)
+
+var (
+	anClickHref   string
+	anChangeHref  string
+	anChangeCount int
 )
 
 func anItems() []kit.AnchorItem {
 	return []kit.AnchorItem{
-		{Key: "1", Href: "components", Title: "Components"},
-		{Key: "2", Href: "api", Title: "API"},
-		{Key: "3", Href: "design", Title: "Design Token"},
+		{Key: "1", Href: "#part-1", Title: "Part 1"},
+		{Key: "2", Href: "#part-2", Title: "Part 2"},
+		{Key: "3", Href: "#part-3", Title: "Part 3"},
 	}
 }
 
@@ -62,44 +66,44 @@ func anFixtures() []anFixture {
 	f0 := def
 	f0.TrackID = "an#0"
 	f0.Items = anItems()
+	f0.OnClick = func(href string) { anClickHref = href }
+	f0.OnChange = func(href string) { anChangeCount++; anChangeHref = href }
 
 	f1 := def
 	f1.TrackID = "an#1"
-	f1.Items = []kit.AnchorItem{
-		{Key: "1", Href: "#part-1", Title: "Part 1", Children: []kit.AnchorItem{
-			{Key: "1-1", Href: "#part-1-1", Title: "Part 1-1"},
-			{Key: "1-2", Href: "#part-1-2", Title: "Part 1-2"},
-		}},
-		{Key: "2", Href: "#part-2", Title: "Part 2"},
-	}
-
-	f2 := def
-	f2.TrackID = "an#2"
-	f2.Items = anItems()
-	f2.CurrentAnchor = "api"
-
-	f3 := def
-	f3.TrackID = "an#3"
-	f3.Direction = "horizontal"
-	f3.Items = anItems()
+	f1.Direction = "horizontal"
+	f1.AffixSet = true
+	f1.Affix = false
+	f1.Items = anItems()
+	f1.OnClick = func(href string) { anClickHref = href }
+	f1.OnChange = func(href string) { anChangeCount++; anChangeHref = href }
 
 	return []anFixture{
 		{ID: "an#0", Demo: anBasic, Props: f0},
-		{ID: "an#1", Demo: anNested, Props: f1},
-		{ID: "an#2", Demo: anActive, Props: f2},
-		{ID: "an#3", Demo: anHoriz, Props: f3},
+		{ID: "an#1", Demo: anHoriz, Props: f1},
 	}
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	r := kit.ResolveAnchor(tokens)
 	for i, f := range anFixtures() {
 		id := fmt.Sprintf("an#%d.", i)
 		inst := kit.BuildAnchor(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
-		out[id+"links"] = inst.LinkCount()
+		out[id+"links"] = float64(inst.LinkCount())
 		out[id+"active"] = inst.ActiveLink()
 		out[id+"direction"] = f.Props.Direction
+		out[id+"row_h"] = r.LinkPadBlock*2 + r.FontSize*tokens.LineHeight
+		out[id+"pad_block"] = r.LinkPadBlock
+		out[id+"pad_inline"] = r.LinkPadInline
+		out[id+"line_w"] = r.LineWidth
+		out[id+"line_color"] = r.LineColor
+		out[id+"secondary_pad"] = r.SecondaryPadBlock
+		out[id+"title_margin"] = r.TitleMarginBlock
 	}
+	out["an.clicked_second"] = anClickHref == "#part-2"
+	out["an.changed_second"] = anChangeHref == "#part-2"
+	out["an.change_count"] = float64(anChangeCount)
 	return out
 }
 
@@ -128,16 +132,14 @@ func anPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "anchor", Title: "Anchor 锚点",
 		What: []string{
-			"锚点导航（对齐 antd Anchor 6.5.1：链接列表 + 嵌套 + 当前高亮 + 点击）",
-			"几何官方 prepareComponentToken verbatim（linkPaddingBlock=paddingXXS=4、linkPaddingInlineStart=padding=16、高亮色 colorPrimary）",
-			"实例模式：链接列表 + 嵌套缩进 + 当前项左侧 ink 条 + 主色文字；点击链接触发 onClick/onChange",
-			"未实现：滚动联动高亮(DIFF-001)/affix 固定(DIFF-002)/horizontal/replace(DIFF-003)",
+			"锚点导航（对齐 antd Anchor 6.5.1：链接列表 + 当前高亮 + 点击 + 水平/垂直）",
+			"官方几何：容器左线 lineWidthBold=2（colorSplit）、链接内距 4/16、行高 30（compact 28）、标题 14/22（12/20）、嵌套链接上下内距 paddingXXS/2=2、组标题下边距 fontSize/14×3=3；竖直 ink 2px 主色 / 水平底线 1px",
+			"初始无高亮（官方行为），点击链接触发 onClick/onChange；滚动联动高亮挂账",
+			"未实现：滚动联动高亮(DIFF-001)/affix 固定(DIFF-002)/replace(DIFF-003)/嵌套缩进精确值(DIFF-004)",
 		},
 		Demos: []doc.Demo{
-			{Title: anBasic, Note: "官方 basic：3 个锚点链接。", Build: func(ctx kit.BuildContext) kit.Widget { return anRow(anBasic) }},
-			{Title: anNested, Note: "官方 basic：嵌套锚点。", Build: func(ctx kit.BuildContext) kit.Widget { return anRow(anNested) }},
-			{Title: anActive, Note: "官方 customizeHighlight：指定高亮。", Build: func(ctx kit.BuildContext) kit.Widget { return anRow(anActive) }},
-			{Title: anHoriz, Note: "官方 horizontal：水平方向。", Build: func(ctx kit.BuildContext) kit.Widget { return anRow(anHoriz) }},
+			{Title: anBasic, Note: "官方 basic：3 个锚点链接（竖直）。", Build: func(ctx kit.BuildContext) kit.Widget { return anRow(anBasic) }},
+			{Title: anHoriz, Note: "官方 horizontal：横向锚点。", Build: func(ctx kit.BuildContext) kit.Widget { return anRow(anHoriz) }},
 		},
 		API: anchorAPITable(),
 	}
@@ -191,7 +193,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit anchor — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit anchor — 2 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, anPage{})
 	if err != nil {
@@ -244,7 +246,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F5-anchor", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F5-anchor", "ok": true, "demos": 2, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 
