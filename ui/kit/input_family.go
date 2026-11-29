@@ -97,6 +97,9 @@ type inputSearchState struct {
 	StateBase
 	props InputSearchProps
 	inst  *InputInstance
+	// liveSearch mirrors the input text for the enterButton tap/Enter (the
+	// declarative Input widget has no instance handle to read).
+	liveSearch string
 }
 
 func (s *inputSearchState) DidUpdateWidget(old, next Widget) {
@@ -112,15 +115,15 @@ func (s *inputSearchState) Build(ctx BuildContext) Widget {
 	if ip.TrackID == "" {
 		ip.TrackID = p.TrackID
 	}
-	// Search 后缀是搜索图标；enterButton 非空时右侧加按钮宽；loading 用加载图标。
+	// enterButton：真附加按钮，走 Space.Compact 拼（输入框 borderless，组外框+拼缝
+	// 只一条边；loading 由按钮 spinner 承担）。
+	if p.EnterButtonSet {
+		return s.buildEnterButton(ip)
+	}
+	// 非 enterButton：单框 + 搜索/加载图标后缀 + 回车搜索（沿用实例路径）。
 	ip.Suffix = "SearchOutlined"
 	if p.Loading {
 		ip.Suffix = "LoadingOutlined"
-	}
-	if p.EnterButtonSet && p.EnterButton != "" {
-		// enterButton 按钮：右缘预留按钮宽（≈ 字数×字号 + 2×pad）。
-		fs := ctx.Theme().FontSize
-		ip.Width += float64(len([]rune(p.EnterButton)))*fs + 24
 	}
 	ip.OnPressEnter = func() {
 		if p.OnSearch != nil {
@@ -329,4 +332,55 @@ func itoaInt(i int) string {
 		b = append([]byte{'-'}, b...)
 	}
 	return string(b)
+}
+
+// buildEnterButton composes the Search input + a real attached button via
+// Space.Compact: the input is borderless (the compact frame is the only border),
+// the seam between input and button is a single shared edge. Loading rides the
+// button's spinner.
+func (s *inputSearchState) buildEnterButton(ip InputProps) Widget {
+	ip.Variant = InputVariantBorderless
+	ip.VariantSet = true
+	ip.Suffix = ""
+	if ip.Width <= 0 {
+		ip.Width = 240
+	}
+	s.liveSearch = ""
+	origChange := ip.OnChange
+	ip.OnChange = func(v string) {
+		s.liveSearch = v
+		if origChange != nil {
+			origChange(v)
+		}
+	}
+	ip.OnPressEnter = func() {
+		if s.props.OnSearch != nil {
+			s.props.OnSearch(s.liveSearch)
+		}
+	}
+	bp := ButtonProps{
+		Color: "primary", Variant: "solid", Title: s.props.EnterButton,
+		Size: enterButtonSize(ip.Size), Loading: s.props.Loading, Disabled: ip.Disabled,
+	}
+	if s.props.EnterButton == "" {
+		bp.Icon = "SearchOutlined" // bool 形态=图标按钮
+	}
+	bp.OnTap = func() {
+		if s.props.OnSearch != nil {
+			s.props.OnSearch(s.liveSearch)
+		}
+	}
+	return SpaceCompact(Input(ip), Button(bp))
+}
+
+// enterButtonSize maps the input size tier to the button size tier.
+func enterButtonSize(sz InputSize) string {
+	switch sz {
+	case InputSizeLarge:
+		return "large"
+	case InputSizeSmall:
+		return "small"
+	default:
+		return "middle"
+	}
 }

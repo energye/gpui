@@ -3745,3 +3745,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（SpaceCompact）U；视觉（组宽=成员和、边框合并、首尾圆角）U；交互（成员命中委托）U；动态 无。
 - **未做（如实标注，Input 仍 ⛔）**：Search enterButton 真附加按钮 / loading spinner（Ticker）/ align（textinput 对齐轴）——下一片。
 - **提交**：本提交（`[引擎+组件] Input 片2：Space.Compact 紧凑容器（边框合并）`）。
+
+### 能力轮（Input 片 3）：Search enterButton 真附加按钮 + loading（2026-11-29）
+
+- **真源/现象**：官方 Input.Search `enterButton`（bool 图标 / 文字）+ `loading`；Search 输入框与确认按钮贴边拼、拼接处只一条边。现状 enterButton 仅把输入框加宽（无真按钮）。
+- **实现（Input 专属 `ui/kit/input_family.go` + 窗）**：`InputSearchState.Build` 在 `EnterButtonSet` 时改走 `SpaceCompact(Input(borderless), Button(primary))`——输入框 borderless、外层紧凑容器画唯一外框+拼缝（复用片 2 的 Space.Compact）；`EnterButton==""`=图标按钮（SearchOutlined），非空=文字按钮；`loading` 由 Button 的 spinner 承担（真转圈、拦截点击）；按钮 tap / Enter 触发 `onSearch(liveSearch)`（`liveSearch` 镜像输入文本；尺寸档映射 Button size large/middle/small）。窗新增 se#2(图标)/se#3(文字)/se#4(loading 文字)。
+- **spec**：搜索框分区 + SE-eb1（真窗点组右缘按钮 → onSearch 计数==1）+ SE-eb2（紧凑组宽>纯输入 240）。
+- **验收**：input 四主题 `-spec-auto` failed=0、`-fp` Δ=0（重基线）、`--audit` 四主题 failed=0；`go test ./ui/kit -run TestInput` 绿；改动落 Input 专属文件+窗+spec。
+- **冗余复盘**：附加按钮复用片 2 `SpaceCompact`（不在 Search 内自拼边框）+ 复用 `Button` 组件（loading/主色/尺寸），无第二份按钮/边框实现；`liveSearch` 镜像复用 Input.OnChange。
+- **根因与修复层**：enterButton 之前只是宽度占位 → 改在 InputSearch 组件层用 SpaceCompact+Button 组合（能力所在层），非示例绕。
+- **方案取舍**：采「SpaceCompact 拼 Input+Button」而非 Search 内自绘按钮/自拼边框——复用品 2 的边框合并，一条边、圆角正确；loading 用 Button spinner（真动效）而非再造。
+- **完美形态四象限**：API（enterButton 图标/文字、loading）U；视觉（Input+按钮贴边一条边）U；交互（按钮点击/Enter 触发 onSearch）U；动态（按钮 loading 转圈）U。
+- **未做（如实标注，Input 仍 ⛔）**：无 enterButton 的 Input.Search 纯 loading 仍是静态图标（真 Ticker 转圈挂账·动效）；align（文本对齐——textinput 对齐轴）——下一片。
+- **提交**：本提交（`[组件] Input 片3：Search enterButton 真附加按钮 + loading`）。

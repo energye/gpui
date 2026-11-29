@@ -55,6 +55,7 @@ const (
 var (
 	inChangeCount int
 	inWin         *kit.Window
+	inputSearchN  int
 )
 
 func inRebuild() {
@@ -210,7 +211,9 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out["ta.allow_clear"] = true
 	out["ta.max_length"] = 6.0
 	out["se.allow_clear"] = true
+	out["se.enter_button"] = true
 	out["sl.loading"] = true
+	out["input.search_n"] = float64(inputSearchN)
 	out["ac#0.count_max"] = 10.0
 	out["ac#0.show_count"] = true
 	out["ac#1.show_count"] = true
@@ -362,9 +365,20 @@ func inSearchCard() kit.Widget {
 	p1 := p0
 	p1.TrackID = "se#1"
 	p1.AllowClear = true
+	// enterButton：真附加按钮（图标 / 文字）+ loading 文字按钮。
+	onSearch := func(string) { inputSearchN++ }
+	p2 := p0
+	p2.TrackID = "se#2"
+	p3 := p0
+	p3.TrackID = "se#3"
+	p4 := p0
+	p4.TrackID = "se#4"
 	return kit.ColumnSpacing(12,
 		kit.TrackedRect("se#0", kit.InputSearch(kit.InputSearchProps{InputProps: p0})),
 		kit.TrackedRect("se#1", kit.InputSearch(kit.InputSearchProps{InputProps: p1})),
+		kit.TrackedRect("se#2", kit.InputSearch(kit.InputSearchProps{InputProps: p2, EnterButtonSet: true, OnSearch: onSearch})),
+		kit.TrackedRect("se#3", kit.InputSearch(kit.InputSearchProps{InputProps: p3, EnterButtonSet: true, EnterButton: "Search", OnSearch: onSearch})),
+		kit.TrackedRect("se#4", kit.InputSearch(kit.InputSearchProps{InputProps: p4, EnterButtonSet: true, EnterButton: "Search", Loading: true})),
 	)
 }
 
