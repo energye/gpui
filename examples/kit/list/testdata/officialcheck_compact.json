@@ -1,0 +1,64 @@
+{
+ "checks": [
+  {
+   "name": "根边框色",
+   "card": "简单列表",
+   "cls_contains": "ant-list-bordered",
+   "prop": "borderBottomColor",
+   "expect_text": "rgb(217, 217, 217)"
+  },
+  {
+   "name": "条目高",
+   "card": "简单列表",
+   "cls_contains": "ant-list-item-no-flex",
+   "text": "[ITEM] Racing car sprays burning fuel into crowd.",
+   "dim": "h",
+   "expect": 37
+  },
+  {
+   "name": "条目内距上",
+   "card": "简单列表",
+   "cls_contains": "ant-list-item-no-flex",
+   "text": "[ITEM] Racing car sprays burning fuel into crowd.",
+   "prop": "paddingTop",
+   "expect": 8.0
+  },
+  {
+   "name": "条目内距左",
+   "card": "简单列表",
+   "cls_contains": "ant-list-item-no-flex",
+   "text": "[ITEM] Racing car sprays burning fuel into crowd.",
+   "prop": "paddingLeft",
+   "expect": 16.0
+  },
+  {
+   "name": "条目分割线色",
+   "card": "简单列表",
+   "cls_contains": "ant-list-item-no-flex",
+   "text": "[ITEM] Racing car sprays burning fuel into crowd.",
+   "prop": "borderBottomColor",
+   "expect_text": "rgba(5, 5, 5, 0.06)"
+  },
+  {
+   "name": "表头高",
+   "card": "简单列表",
+   "cls_contains": "ant-list-header",
+   "dim": "h",
+   "expect": 37
+  },
+  {
+   "name": "表头内距上",
+   "card": "简单列表",
+   "cls_contains": "ant-list-header",
+   "prop": "paddingTop",
+   "expect": 8.0
+  },
+  {
+   "name": "表头内距左",
+   "card": "简单列表",
+   "cls_contains": "ant-list-header",
+   "prop": "paddingLeft",
+   "expect": 16.0
+  }
+ ]
+}

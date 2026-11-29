@@ -36,10 +36,8 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	lsBasic    = "基本"
-	lsBordered = "边框"
-	lsVertical = "竖直"
-	lsGrid     = "网格"
+	lsSimple = "简单列表"
+	lsBasic  = "基础列表"
 )
 
 type lsFixture struct {
@@ -48,43 +46,31 @@ type lsFixture struct {
 	Props kit.ListProps
 }
 
-func lsItems() []kit.ListItem {
-	return []kit.ListItem{
-		{Title: "Racing car sprays burning fuel into crowd.", Description: "1st item"},
-		{Title: "Japanese princess to wed commoner.", Description: "2nd item"},
-		{Title: "Australian walks 100km after outback crash.", Description: "3rd item"},
-	}
-}
-
 func lsFixtures() []lsFixture {
 	def := kit.DefaultListProps()
 
 	f0 := def
 	f0.TrackID = "ls#0"
+	f0.Bordered = true
 	f0.Header = "Header"
 	f0.Footer = "Footer"
-	f0.Items = lsItems()
+	f0.Items = []kit.ListItem{
+		{Title: "Racing car sprays burning fuel into crowd."},
+		{Title: "Japanese princess to wed commoner."},
+		{Title: "Australian walks 100km after outback crash."},
+	}
 
 	f1 := def
 	f1.TrackID = "ls#1"
-	f1.Bordered = true
-	f1.Items = lsItems()
-
-	f2 := def
-	f2.TrackID = "ls#2"
-	f2.ItemLayout = "vertical"
-	f2.Items = lsItems()
-
-	f3 := def
-	f3.TrackID = "ls#3"
-	f3.GridColumn = 3
-	f3.Items = lsItems()
+	f1.Items = []kit.ListItem{
+		{Title: "Ant Design Title 1", Description: "Ant Design, a design language for background applications."},
+		{Title: "Ant Design Title 2", Description: "Ant Design, a design language for background applications."},
+		{Title: "Ant Design Title 3", Description: "Ant Design, a design language for background applications."},
+	}
 
 	return []lsFixture{
-		{ID: "ls#0", Demo: lsBasic, Props: f0},
-		{ID: "ls#1", Demo: lsBordered, Props: f1},
-		{ID: "ls#2", Demo: lsVertical, Props: f2},
-		{ID: "ls#3", Demo: lsGrid, Props: f3},
+		{ID: "ls#0", Demo: lsSimple, Props: f0},
+		{ID: "ls#1", Demo: lsBasic, Props: f1},
 	}
 }
 
@@ -93,10 +79,16 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	for i, f := range lsFixtures() {
 		id := fmt.Sprintf("ls#%d.", i)
 		inst := kit.BuildList(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
-		out[id+"items"] = inst.ItemCount()
+		r := kit.ResolveList(tokens, f.Props)
+		out[id+"items"] = float64(inst.ItemCount())
 		out[id+"bordered"] = f.Props.Bordered
 		out[id+"split"] = kit.ListSplit(f.Props)
-		out[id+"grid_col"] = f.Props.GridColumn
+		out[id+"pad_v"] = r.ItemPadV
+		out[id+"pad_h"] = r.ItemPadH
+		out[id+"item_h"] = r.ItemHeight
+		out[id+"radius"] = r.Radius
+		out[id+"border"] = r.Border
+		out[id+"split_color"] = r.Split
 	}
 	return out
 }
@@ -127,15 +119,13 @@ func lsPageMeta() doc.Meta {
 		ID: "list", Title: "List 列表",
 		What: []string{
 			"列表（对齐 antd List 6.5.1：header + items + footer，分割线/边框/尺寸/网格）",
-			"几何官方 prepareComponentToken verbatim（itemPadding=paddingContentVertical·0、itemPaddingSM=paddingContentVerticalSM·paddingContentHorizontal、contentWidth=220、headerBg/footerBg=transparent）",
+			"官方几何：条目 padding 12·0（bordered 24；sm 8·16）、条目高 = 内距×2 + 行高 + 1px 分割线（47/37）、header 高含分割线（47）、footer 不含（46）、bordered 根边框 1px colorBorder + 圆角 8、分割线 colorSplit",
 			"实例模式：header + items（横向/竖直 itemLayout + avatar/extra）+ footer + loadMore + 空态；分割线/边框/网格列",
-			"未实现：renderItem 自定义渲染(DIFF-001)/drag-sorting(DIFF-002)/virtual-list(DIFF-003)/classNames(DIFF-004)",
+			"未实现：renderItem 自定义渲染(DIFF-001)/drag-sorting(DIFF-002)/virtual-list(DIFF-003)/classNames(DIFF-004)/头像图片(DIFF-005)",
 		},
 		Demos: []doc.Demo{
-			{Title: lsBasic, Note: "官方 basic：header/footer + 3 项。", Build: func(ctx kit.BuildContext) kit.Widget { return lsRow(lsBasic) }},
-			{Title: lsBordered, Note: "官方 bordered：带边框。", Build: func(ctx kit.BuildContext) kit.Widget { return lsRow(lsBordered) }},
-			{Title: lsVertical, Note: "官方 vertical：竖直 itemLayout。", Build: func(ctx kit.BuildContext) kit.Widget { return lsRow(lsVertical) }},
-			{Title: lsGrid, Note: "官方 grid：3 列网格。", Build: func(ctx kit.BuildContext) kit.Widget { return lsRow(lsGrid) }},
+			{Title: lsSimple, Note: "官方 simple：bordered + header/footer + 纯文本项。", Build: func(ctx kit.BuildContext) kit.Widget { return lsRow(lsSimple) }},
+			{Title: lsBasic, Note: "官方 basic：无边框 + 标题/描述两项内容。", Build: func(ctx kit.BuildContext) kit.Widget { return lsRow(lsBasic) }},
 		},
 		API: listAPITable(),
 	}
@@ -189,7 +179,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit list — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit list — 2 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, lsPage{})
 	if err != nil {
@@ -242,7 +232,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F5-list", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F5-list", "ok": true, "demos": 2, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

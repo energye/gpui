@@ -591,14 +591,12 @@
     "structure": {
       "sections": [
         "说明",
-        "基本",
-        "边框",
-        "竖直",
-        "网格",
+        "简单列表",
+        "基础列表",
         "功能 API 表"
       ],
       "apiRows": 32,
-      "minElements": 4
+      "minElements": 2
     },
     "sections": [
       {
@@ -610,12 +608,13 @@
               {
                 "kind": "exists",
                 "anchor": "ls",
-                "min": 4
+                "min": 2,
+                "note": "2 个 TrackedRect（ls#0..#1）"
               }
             ]
           },
           {
-            "name": "G-05 泛化",
+            "name": "G-05 条目数",
             "then": [
               {
                 "kind": "fact",
@@ -627,124 +626,103 @@
         ]
       },
       {
-        "name": "基本",
+        "name": "简单列表",
         "cases": [
           {
-            "name": "P-INK 墨迹显形（default）",
+            "name": "LS-b1 简单列表几何（default）",
             "theme": "default",
-            "mode": "real-window",
             "then": [
               {
-                "kind": "colorRatio",
-                "anchor": "ls#0",
-                "color": "#1f1f1f",
-                "tolerance": 2,
-                "min_ratio": 0.0031,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0031（实测 0.0062）"
+                "kind": "fact",
+                "expr": "fact:ls#0.items",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#0.bordered",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#0.pad_v",
+                "expect": 12
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#0.pad_h",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#0.item_h",
+                "expect": 47
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#0.radius",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#0.border",
+                "expect": "token:colorBorder"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#0.split_color",
+                "expect": "token:colorSplit"
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark）",
-            "theme": "dark",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "ls#0",
-                "color": "#303030",
-                "tolerance": 2,
-                "min_ratio": 0.0079,
-                "note": "绝对像素守卫：colorSplit 墨迹占比≥0.0079（实测 0.0158）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（compact）",
+            "name": "LS-b1c 简单列表几何（compact）",
             "theme": "compact",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "ls#0",
-                "color": "#1f1f1f",
-                "tolerance": 2,
-                "min_ratio": 0.0021,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0021（实测 0.0041）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark-compact）",
-            "theme": "dark-compact",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "ls#0",
-                "color": "#adadad",
-                "tolerance": 2,
-                "min_ratio": 0.0026,
-                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.0026（实测 0.0052）"
-              }
-            ]
-          },
-          {
-            "name": "LS-b1 3项",
-            "theme": "default",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:ls#0.items",
-                "expect": 3
+                "expr": "fact:ls#0.pad_v",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#0.pad_h",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#0.item_h",
+                "expect": 37
               }
             ]
           }
         ]
       },
       {
-        "name": "边框",
+        "name": "基础列表",
         "cases": [
           {
-            "name": "LS-bd1 bordered",
+            "name": "LS-b2 基础列表几何（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:ls#1.bordered",
-                "expect": true
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "竖直",
-        "cases": [
-          {
-            "name": "LS-v1 split",
-            "theme": "default",
-            "then": [
+                "expect": false
+              },
               {
                 "kind": "fact",
-                "expr": "fact:ls#2.split",
-                "expect": true
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "网格",
-        "cases": [
-          {
-            "name": "LS-g1 grid3",
-            "theme": "default",
-            "then": [
+                "expr": "fact:ls#1.pad_h",
+                "expect": 0
+              },
               {
                 "kind": "fact",
-                "expr": "fact:ls#3.grid_col",
-                "expect": 3
+                "expr": "fact:ls#1.item_h",
+                "expect": 69
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#1.split",
+                "expect": true
               }
             ]
           }

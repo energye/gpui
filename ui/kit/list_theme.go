@@ -18,21 +18,33 @@ import (
 	"github.com/energye/gpui/ui/theme"
 )
 
+// listHasDescription reports whether any item renders a second text line.
+func listHasDescription(p ListProps) bool {
+	for _, it := range p.Items {
+		if it.Description != "" {
+			return true
+		}
+	}
+	return false
+}
+
 // ListResolved carries list geometry + colors.
 type ListResolved struct {
-	ItemPadV      float64 // paddingContentVertical
-	ItemPadH      float64 // 0 (default)
-	ContentWidth  float64 // 220
-	HeaderBg      theme.Color
-	FooterBg      theme.Color
-	Border        theme.Color
-	Split         theme.Color
-	Text          theme.Color
-	DescColor     theme.Color
-	DescFontSize  float64
-	FontSize      float64
-	FontSizeLG    float64
-	ItemHeight    float64
+	ItemPadV     float64 // paddingContentVertical
+	ItemPadH     float64 // 0 (default)
+	ContentWidth float64 // 220
+	HeaderBg     theme.Color
+	FooterBg     theme.Color
+	Border       theme.Color
+	Split        theme.Color
+	SplitLine    float64
+	Radius       float64 // bordered 圆角 borderRadiusLG
+	Text         theme.Color
+	DescColor    theme.Color
+	DescFontSize float64
+	FontSize     float64
+	FontSizeLG   float64
+	ItemHeight   float64
 }
 
 // ResolveList resolves list geometry/colors from seed + props.
@@ -41,6 +53,8 @@ func ResolveList(seed theme.Tokens, p ListProps) ListResolved {
 		ItemPadV:     seed.PaddingContentVertical,
 		ItemPadH:     0,
 		ContentWidth: 220,
+		SplitLine:    seed.LineWidth,
+		Radius:       seed.RadiusLG,
 		HeaderBg:     theme.RGBA(0, 0, 0, 0),
 		FooterBg:     theme.RGBA(0, 0, 0, 0),
 		Border:       seed.ColorBorder,
@@ -50,17 +64,28 @@ func ResolveList(seed theme.Tokens, p ListProps) ListResolved {
 		DescFontSize: seed.FontSize,
 		FontSize:     seed.FontSize,
 		FontSizeLG:   seed.FontSizeLG,
-		ItemHeight:   seed.FontSize*seed.LineHeight + seed.PaddingContentVertical*2,
 	}
 	switch p.Size {
 	case "small":
 		r.ItemPadV = seed.PaddingContentVerticalSM
-		r.ItemPadH = seed.PaddingContentHorizontal
-		r.ItemHeight = seed.FontSize*seed.LineHeight + seed.PaddingContentVerticalSM*2
+		r.ItemPadH = seed.PaddingContentHorizontal // itemPaddingSM 横向
 	case "large":
-		r.ItemPadV = seed.PaddingContentVertical
+		r.ItemPadV = seed.PaddingContentVerticalLG
 		r.ItemPadH = seed.PaddingContentHorizontalLG
-		r.ItemHeight = seed.FontSizeLG*seed.LineHeight + seed.PaddingContentVertical*2
+		r.FontSize = seed.FontSizeLG
+	}
+	if p.Bordered {
+		// 官方 bordered：header/footer/item paddingInline = paddingLG（sm 走 itemPaddingSM）。
+		if p.Size != "small" {
+			r.ItemPadH = seed.PaddingContentHorizontalLG
+		}
+	}
+	r.ItemHeight = r.ItemPadV*2 + r.FontSize*seed.LineHeight
+	if listHasDescription(p) {
+		r.ItemHeight += seed.FontSize * seed.LineHeight
+	}
+	if ListSplit(p) {
+		r.ItemHeight += r.SplitLine
 	}
 	return r
 }

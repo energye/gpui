@@ -68,8 +68,12 @@ func (in *ListInstance) refresh() {
 	if len(in.props.Items) == 0 {
 		h += in.r.ItemHeight
 	}
+	footerH := in.r.ItemHeight
+	if ListSplit(in.props) {
+		footerH -= in.r.SplitLine
+	}
 	if in.props.Footer != "" {
-		h += in.r.ItemHeight
+		h += footerH
 	}
 	if in.props.LoadMore != "" {
 		h += in.r.ItemHeight
@@ -90,7 +94,7 @@ func (in *ListInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	if in.props.Loading {
 		y := 0.0
 		for i := 0; i < 3; i++ {
-			rendering.FillRect(pc, r.ItemPadH+8, y+r.ItemPadV+4, size.Width-r.ItemPadH*2-16, r.FontSize, r.DescColor.R, r.DescColor.G, r.DescColor.B, r.DescColor.A*0.2)
+			rendering.FillRect(pc, r.ItemPadH, y+r.ItemPadV+4, size.Width-r.ItemPadH*2, r.FontSize, r.DescColor.R, r.DescColor.G, r.DescColor.B, r.DescColor.A*0.2)
 			y += r.ItemHeight
 		}
 		return
@@ -100,7 +104,7 @@ func (in *ListInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	// header。
 	if in.props.Header != "" {
 		rendering.FillRect(pc, 0, y, size.Width, r.ItemHeight, r.HeaderBg.R, r.HeaderBg.G, r.HeaderBg.B, r.HeaderBg.A)
-		in.paintText(pc, in.props.Header, r.ItemPadH+8, y+r.ItemHeight/2-r.FontSize/2, r.FontSizeLG, r.Text)
+		in.paintText(pc, in.props.Header, r.ItemPadH, y+r.ItemHeight/2-r.FontSize/2, r.FontSize, r.Text)
 		y += r.ItemHeight
 		if ListSplit(in.props) {
 			rendering.FillRect(pc, 0, y-1, size.Width, 1, r.Split.R, r.Split.G, r.Split.B, r.Split.A)
@@ -116,7 +120,7 @@ func (in *ListInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	cellW := (size.Width - gutter*float64(col-1)) / float64(col)
 	itemH := r.ItemHeight
 	if len(in.props.Items) == 0 {
-		in.paintText(pc, ListEmptyText(in.props, in.ctx.Locale), r.ItemPadH+8, y+itemH/2-r.FontSize/2, r.FontSize, r.DescColor)
+		in.paintText(pc, ListEmptyText(in.props, in.ctx.Locale), r.ItemPadH, y+itemH/2-r.FontSize/2, r.FontSize, r.DescColor)
 		y += itemH
 	}
 	for i, it := range in.props.Items {
@@ -133,17 +137,25 @@ func (in *ListInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	}
 	// loadMore。
 	if in.props.LoadMore != "" {
-		in.paintText(pc, in.props.LoadMore, r.ItemPadH+8, y+itemH/2-r.FontSize/2, r.FontSize, r.DescColor)
+		in.paintText(pc, in.props.LoadMore, r.ItemPadH, y+itemH/2-r.FontSize/2, r.FontSize, r.DescColor)
 		y += itemH
 	}
 	// footer。
 	if in.props.Footer != "" {
-		rendering.FillRect(pc, 0, y, size.Width, r.ItemHeight, r.FooterBg.R, r.FooterBg.G, r.FooterBg.B, r.FooterBg.A)
-		in.paintText(pc, in.props.Footer, r.ItemPadH+8, y+r.ItemHeight/2-r.FontSize/2, r.FontSize, r.Text)
+		footerH := r.ItemHeight
+		if ListSplit(in.props) {
+			footerH -= r.SplitLine
+		}
+		rendering.FillRect(pc, 0, y, size.Width, footerH, r.FooterBg.R, r.FooterBg.G, r.FooterBg.B, r.FooterBg.A)
+		in.paintText(pc, in.props.Footer, r.ItemPadH, y+footerH/2-r.FontSize/2, r.FontSize, r.Text)
 	}
 	// 边框。
 	if bordered {
-		rendering.StrokeRectBorder(pc, 0, 0, size.Width, size.Height, 0, 1, r.Border.R, r.Border.G, r.Border.B, r.Border.A)
+		radius := 0.0
+		if bordered {
+			radius = r.Radius
+		}
+		rendering.StrokeRectBorder(pc, 0, 0, size.Width, size.Height, radius, r.SplitLine, r.Border.R, r.Border.G, r.Border.B, r.Border.A)
 	}
 }
 
@@ -171,7 +183,7 @@ func (in *ListInstance) paintItem(pc *rendering.PaintContext, it ListItem, x, y,
 	// extra（右侧）。
 	if it.Extra != "" {
 		ew := in.measure(it.Extra, r.FontSize)
-		in.paintText(pc, it.Extra, x+w-r.ItemPadH-8-ew, y+h/2-r.FontSize/2, r.FontSize, r.DescColor)
+		in.paintText(pc, it.Extra, x+w-r.ItemPadH-ew, y+h/2-r.FontSize/2, r.FontSize, r.DescColor)
 	}
 	// actions：项底部操作链接（horizontal 行尾 / 竖直行末）。
 	if len(it.Actions) > 0 {

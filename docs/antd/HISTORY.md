@@ -3332,3 +3332,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0（Table/Typography 均已重基线）；officialcheck 四主题各 10 行 0 红 0 unmatched；officialrect red=0（unmatched=63 报告面）；api-audit red=0；coverage PASS（48 分区 71 用例 apiRows=112）；`go test ./ui/kit ./examples/kit/table ./examples/kit/typography` 绿。
 - **评估（转 🟩）：是**——真实缺口清零；余为既有声明差异。
 - **提交**：本提交（`[组件] Table 收口：单元格 55·37 几何 + 表头底色合成根因修正（🟨→🟩）`，含 Typography 同型颜色修正与指纹重基线）。
+
+### 组件轮：List 收口（🟨→🟩，第五十三个）（F5 数据，2026-11-29）
+
+- **实现**：
+  - **官方几何**：条目 padding 12·0（bordered 横向 24；sm 8·16）、条目高 = 内距×2 + 行高 + 1px 分割线（47/37；带描述再加一行 22 → 69）、header 高含分割线（47，sm 37）、footer 高不含（46）、bordered 根边框 1px `colorBorder` + 圆角 8、分割线 `colorSplit`；header 字号 14（原误用 16）。
+  - **文本起点修正**：去掉条目/表头/页脚额外的 +8 缩进，改用官方内距（bordered 24、sm 16、无边框 0）。
+  - **示例窗改官方卡片**：简单列表（bordered + header/footer + 纯文本项）/ 基础列表（无边框 + 标题/描述两行），头像图片挂 DIFF-005。
+- **spec**：4 分区 6 用例、2 夹具（ls#0 简单列表 / ls#1 基础列表）、minElements 2；差异 DIFF-001..005。
+- **性能**：mount 0.049ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：内距/行高/圆角单点 `ResolveList`；描述行高由 `listHasDescription` 统一判定；无第二套条目布局。
+- **根因与修复层**：缺口=默认内距为 0（bordered 应 24）、条目高漏 1px 分割线、文字多缩 8、header 字号用 LG、footer 高度误含分割线（组件层 `list_theme.go`/`list_render.go` 修复）。
+- **方案取舍**：renderItem 自定义渲染（DIFF-001）、拖拽排序（DIFF-002）、虚拟列表（DIFF-003）、classNames（DIFF-004）、头像图片（DIFF-005）维持声明差异。
+- **完美形态四象限**：逻辑 单测（示例 drift guard）+ facts（内距/行高/圆角/颜色）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 8 行 0 红 0 unmatched U；交互 6 例（无边框/边框/尺寸档）U；动画：无。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 8 行 0 红 0 unmatched；officialrect red=0（unmatched=56 报告面）；api-audit red=0；coverage PASS（4 分区 6 用例 apiRows=32）；`go test ./ui/kit ./examples/kit/list` 绿；本轮仅动组件专属文件与示例。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（renderItem/拖拽/虚拟/classNames/头像）。
+- **提交**：本提交（`[组件] List 收口：条目 47·37/内距/边框圆角几何（🟨→🟩）`）。

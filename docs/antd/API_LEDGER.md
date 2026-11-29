@@ -1670,3 +1670,11 @@
 | kit | `ui/kit/typography_theme.go` | code/kbd ChipBg/ChipBorder/KbdBg 3 处 `theme.RGBA(150/255…)` 单位错修正为 Color | 跨线同型修正 |
 | 示例 | `examples/kit/table` | facts +tb.geo.pad_block/pad_inline/row_h/font/header_bg/border；spec 新增 default/dark/compact 几何用例；`official_dom_*.json` + `officialcheck_*.json` 四主题各 10 行 | 四主题读数 0 红 0 unmatched |
 | 测试 | `examples/kit/typography/testdata/spec_golden/*` | 颜色修正后四主题指纹重基线 | 自比 Δ=0 |
+
+## 2026-11-29 修订（List 收口：条目/内距/边框几何）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/list_theme.go` | +`SplitLine`/`Radius`；内距按尺寸与 bordered 解析（12·0 / bordered 24 / sm 8·16 / lg 16·24）；条目高 = 内距×2 + 行高 + 分割线（+ 描述行）；header 44→47（含线） | 官方读数 |
+| kit | `ui/kit/list_render.go` | 去条目/表头/页脚额外 8 缩进；header 字号 14；footer 高不含分割线；bordered 根边框圆角 8 | 官方几何 |
+| 示例 | `examples/kit/list` | 2 官方卡（简单列表 / 基础列表）；facts 覆盖内距/行高/圆角/颜色；`official_dom_*.json` + `officialcheck_*.json` 四主题各 8 行 | 四主题读数 0 红 0 unmatched |
