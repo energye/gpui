@@ -1,0 +1,18 @@
+{
+ "checks": [
+  {
+   "name": "触发框高",
+   "card": "基本使用",
+   "cls_contains": "ant-select-single",
+   "dim": "h",
+   "expect": 28.0
+  },
+  {
+   "name": "触发框字号",
+   "card": "基本使用",
+   "cls_contains": "ant-select-single",
+   "prop": "fontSize",
+   "expect": 12.0
+  }
+ ]
+}

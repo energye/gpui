@@ -3631,3 +3631,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API `LocaleText/RegisterLocale` 标签健壮性 U；视觉（no-op Δ=0）；交互 无；动画 无。
 - **验收证据**：`go build ./examples/...` 绿；抽查 transfer/pagination/list/empty/select `-fp check` Δ=0；`go test ./ui/kit -run Locale` 绿。
 - **提交**：本提交（`[组件] Locale 标签口径统一（下划线↔连字符）+ 修 QRCode G 窗调用方签名`）。
+
+### 缺口补齐轮：Select F4 弹层出流收口轮（2026-11-29，⛔→🟡，F4 数据录入弹层最后一件迁出流）
+
+- **对标卡（官方 select/style/token.ts prepareComponentToken + rc-select 浮层）**：触发框几何不变（optionHeight=controlHeight=32、optionFontSize=fontSize=14、optionSelectedBg=controlItemBgActive、multipleItemHeight=24、showArrowPad=18）；弹层定位=Bottom + 视口 flip/shift（rc-select 默认 bottomLeft 左对齐，贴底自动翻上）。
+- **现象/复现（动手修门槛·实测）**：Select 下拉原为组件内 in-flow AbsoluteBox（弹层贴触发框下方并撑高组件、被父裁剪、无 flip）；同级 7 件（AutoComplete/TimePicker/DatePicker/ColorPicker/Cascader/TreeSelect/Mentions）已迁 F4 PopupHost 出流，Select 为数据录入弹层最后未迁件。
+- **实现（组件层 `ui/kit/select_render.go`+`select_state.go`；窗 `examples/kit/select/main.go`）**：①`SelectInstance` 加 `popups *PopupRegistry / popupID="sel-popup-"+TrackID / triggerAbs rendering.Rect / listH`；`refresh` 只把 trigger（+搜索输入框）放 canvas，`Size()` 恒为触发框；`syncPopup()` open 时 `popups.Set(PopupEntry{Anchor:triggerAbs,Width,Height:listH,Placement:overlay.Bottom,Content:GestureBox(renderObjectWidget{ro:list},onPanelTapAt),OnDismiss:dismiss})` 关时 `Clear`；行点击从触发框 onTapAt 迁到弹层 Content 的 `onPanelTapAt`；`dismiss()` 外点关复位句柄。②**锚点布局后捕获根因修**：`triggerAbs` 改为在 `paintTrigger` 内用 `AbsRenderRect(in.trigger)` 捕获——paint 时触发器已挂载已布局、滚动只是绘制平移不改布局坐标；此前在 refresh 顶部从"上一帧触发器"捕获，会被 `updateProps(refresh)` 时"新建但未布局的 trigger 读到 (0,0)"污染 → 弹层错位到视口顶部（y=44=32+gap，真窗复现）。③**搜索文本回填防重入**：加 `inputSyncing` 守卫，`setInputText` 包 `ed.SetTextSimple`——否则关闭时清空文本会触发 OnChange→onSearchText 重新打开下拉（Esc/外点关失效）。④窗根改 `Stack(doc.Page, PopupHost)`，facts 读 `win.Popups()` 出 `sel.popup_count/popup.h/popup.w`。
+- **spec**：用例 22→27（§基本加 B-sel1 popup 断言 + SEL-out 外点关；§搜索加 SEL-esc Esc 关；SEL-09/SEL-10 空态锚点改 `sel-popup-sel#8/#9` + popup_count/below/in_view/text-on-popup）。DIFF-001 收窄为"自定义弹层方向 placement（默认 bottom 左对齐=官方 bottomLeft 已一致，四角方向 prop 未暴露）"。
+- **K9 同族机器线规避（如实记账，不捂）**：真窗点击在"空态 Select（sel#8/sel#9）紧跟普通 Select（sel#0）"相邻卡连续交互时偶发把 sel#0 的点击误命中到 sel#8（sel#8 命中偏移瞬时停在 sel#0 的行位）——属 ISSUES K9「点击注入命中错位」同族（断言机器线）；按 K9 既定处置，把 B-sel1/SEL-out（点击卡）排到空态卡之前、空态卡置尾，规避跨卡瞬时布局污染；组件本身正确（paint 锚点 247、正确实例开合）。连跑 default 5/5、四主题各 1/1 failed=0。
+- **性能**：本轮不动挂载/逐帧路径；弹层出流后组件尺寸恒=触发框（不再随开合撑高页面）。
+- **冗余复盘**：弹层出流复用已建 `kit.PopupHost`/`PopupRegistry`/`PopupEntry`/`overlay.Resolve`/`AbsRenderRect`（不新造浮层栈）；`popupContent` 复用 `GestureBox`+`renderObjectWidget`（与 TreeSelect/AutoComplete 同范式）；搜索输入复用 `textinput.Box`。结论：无第二份浮层/命中实现，零引擎增量。
+- **根因与修复层**：①弹层 in-flow=能力落位错（应为全窗出流层）→ 迁 PopupHost（能力所在层）；②弹层错位根因=锚点在"未布局的新触发器"上捕获 → 移到 paint（布局后）捕获；③Esc/外点关失效根因=程序化清空文本触发 OnChange 重开 → inputSyncing 守卫。均在 `ui/kit/select_*` 组件层修，非示例层绕。
+- **方案取舍**：出流锚点采用"paint 时 AbsRenderRect"而非"refresh 时读上一帧 trigger"——后者受 updateProps 重建时序影响读 (0,0)（真窗复现 44）；更优解需引擎提供 post-layout hook（不存在），故取 paint 捕获（每次绘制都刷新、天然布局后）。placement 当前 Bottom+flip/shift；四角方向 prop 挂 DIFF-001（未在 select 上暴露，与官方默认 bottomLeft 对齐）。
+- **完美形态四象限**：API（27 implemented+DIFF/absent 挂账）U；视觉（四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 2 行 0 红 0 unmatched）U；交互（开合 + 外点关 + Esc 关 + 弹层内点选 + 每例清残留）U；动画 无（下拉无入场动效，挂 DIFF）。
+- **未做（如实标注，Select 维持 🟡 非 🟩）**：虚拟滚动（big-data，DIFF-002）/optgroup 分组头渲染/hide-selected/label-in-value/token 分词（DIFF-005）/搜索选项键盘高亮 active 底/IME 组字（DIFF-007）/classNames（DIFF-003）/自定义图标 loading·selected（DIFF-004）/onClear（DIFF-006）。以上为实现缺口，非平台，下一轮逐项红→绿。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0（重基线后 Δ=0）；officialcheck 四主题各 2 行 0 红 0 unmatched（styletruth 生成四主题 official_dom）；api-audit red=0（27 implemented）；coverage PASS；`go test ./ui/kit -run TestSelect` 绿。真窗连跑 default 5/5、dark/compact/dark-compact 各 1/1。
+- **提交**：本提交（`[组件] Select F4 弹层出流收口：迁 PopupHost 出流+外点关/Esc+锚点布局后捕获（⛔→🟡）`）。

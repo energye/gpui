@@ -11,13 +11,14 @@
 package kit
 
 // select_render.go — Select 实例模式（触发框 paint 面 + 下拉列表叠层）。
-// 单选/多选/tags + 搜索过滤 + 清除；下拉用组件内 AbsoluteBox 叠层（不依赖
-// F4 overlay 栈，audit 用 exists/geometry 定位）。
+// 单选/多选/tags + 搜索过滤 + 清除；下拉经 F4 PopupHost 出流（overlay.Resolve
+// placement/flip/shift），不再在组件 canvas 内 in-flow 撑高。
 
 import (
 	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/textinput"
 	"github.com/energye/gpui/ui/theme"
@@ -32,22 +33,31 @@ type SelectInstance struct {
 	open    bool
 	search  string // 搜索过滤文本
 	input   *textinput.Box
+	// inputSyncing guards programmatic editor.SetTextSimple so mirroring the
+	// search text during refresh/close does not re-enter onSearchText (which
+	// would reopen a closing dropdown).
+	inputSyncing bool
 	active  int
 	region  *behavior.InteractiveRegion
 	trigger *rendering.RenderBox
 	list    *rendering.RenderBox
+	listH   float64
 	canvas  *rendering.AbsoluteBox
 	outer   rendering.RenderObject
 	// onChanged rebuilds the owning widget state after the instance tree
 	// changes (toggle/select/clear). Without it the rendered tree keeps the
 	// old trigger-only subtree and the dropdown never appears.
 	onChanged func()
+	// F4 out-of-flow popup: registry handle + id + trigger absolute anchor.
+	popups     *PopupRegistry
+	popupID    string
+	triggerAbs rendering.Rect
 }
 
 // BuildSelect constructs one Select render subtree.
 func BuildSelect(ctx ScopeCtx, p SelectProps) *SelectInstance {
 	c := ctx.Normalize()
-	in := &SelectInstance{props: p, ctx: c, r: ResolveSelect(c.Theme, p)}
+	in := &SelectInstance{props: p, ctx: c, r: ResolveSelect(c.Theme, p), popupID: "sel-popup-" + p.TrackID}
 	if p.ValueSet {
 		in.live = append([]string(nil), p.Value...)
 	} else {
@@ -75,9 +85,48 @@ func (in *SelectInstance) FocusNode() any {
 }
 
 func (in *SelectInstance) notifyChanged() {
+	in.syncPopup()
 	if in.onChanged != nil {
 		in.onChanged()
 	}
+}
+
+// syncPopup registers/clears the out-of-flow dropdown panel in the window
+// popup registry (F4 PopupHost renders it with placement/flip/shift).
+func (in *SelectInstance) syncPopup() {
+	if in.popups == nil {
+		return
+	}
+	if in.open && in.list != nil {
+		in.popups.Set(in.popupID, PopupEntry{
+			Anchor: in.triggerAbs, Width: in.width(), Height: in.listH,
+			Placement: overlay.Bottom, Content: in.popupContent(),
+			OnDismiss: in.dismiss,
+		})
+	} else {
+		in.popups.Clear(in.popupID)
+	}
+}
+
+func (in *SelectInstance) popupContent() Widget {
+	return GestureBox(renderObjectWidget{ro: in.list},
+		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt})
+}
+
+// dismiss closes the dropdown on outside-click (official popup dismiss).
+func (in *SelectInstance) dismiss() {
+	if !in.open {
+		return
+	}
+	in.open = false
+	in.search = ""
+	if in.input != nil {
+		in.setInputText(in.input.Editor(), "")
+	}
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
+	}
+	in.notifyChanged()
 }
 
 // filteredOptions returns the visible options (search filter).
@@ -111,21 +160,6 @@ func (in *SelectInstance) refresh() {
 	in.trigger = prim.NewCustomPaint(w, h, in.paintTrigger, true, nil)
 	in.trigger.SetDebugName("select-trigger-" + in.props.TrackID)
 
-	opts := in.filteredOptions()
-	totalH := h
-	if in.open {
-		if len(opts) == 0 {
-			totalH = h + in.emptyHeight()
-		} else {
-			lh := in.r.ListHeight
-			if float64(len(opts))*in.r.OptionHeight < lh {
-				lh = float64(len(opts)) * in.r.OptionHeight
-			}
-			totalH = h + lh
-		}
-	}
-	in.canvas = rendering.NewAbsoluteBox(w, totalH)
-	in.canvas.Place(in.trigger, 0, 0)
 	if in.props.ShowSearch {
 		prefixW := 0.0
 		if in.props.Prefix != "" {
@@ -153,6 +187,9 @@ func (in *SelectInstance) refresh() {
 				if boxSync != nil {
 					boxSync()
 				}
+				if in.inputSyncing {
+					return
+				}
 				in.onSearchText(ed.Text())
 			}
 			in.input.SetKeyHook(in.onSearchKey)
@@ -165,26 +202,36 @@ func (in *SelectInstance) refresh() {
 				}
 			}
 			if ed.Text() != want {
-				ed.SetTextSimple(want)
+				in.setInputText(ed, want)
 			}
 		}
+		in.canvas = rendering.NewAbsoluteBox(w, h)
+		in.canvas.Place(in.trigger, 0, 0)
 		in.canvas.Place(in.input, in.r.PadInline+prefixW, in.r.PadBlock)
+	} else {
+		in.canvas = rendering.NewAbsoluteBox(w, h)
+		in.canvas.Place(in.trigger, 0, 0)
 	}
 
+	// 下拉是出流弹层：只算高度，不放进组件 canvas（PopupHost 渲染）。
 	in.list = nil
-	if in.open && len(opts) > 0 {
-		lh := float64(len(opts)) * in.r.OptionHeight
-		if lh > in.r.ListHeight {
-			lh = in.r.ListHeight
-		}
-		in.list = prim.NewCustomPaint(w, lh, in.paintList, true, nil)
-		in.list.SetDebugName("select-list-" + in.props.TrackID)
-		in.canvas.Place(in.list, 0, h)
-	} else if in.open {
-		if eh := in.emptyHeight(); eh > 0 {
-			in.list = in.buildEmptyList(w, eh)
-			in.list.SetDebugName("select-empty-" + in.props.TrackID)
-			in.canvas.Place(in.list, 0, h)
+	in.listH = 0
+	if in.open {
+		opts := in.filteredOptions()
+		if len(opts) == 0 {
+			in.listH = in.emptyHeight()
+			if in.listH > 0 {
+				in.list = in.buildEmptyList(w, in.listH)
+				in.list.SetDebugName("select-empty-" + in.props.TrackID)
+			}
+		} else {
+			lh := float64(len(opts)) * in.r.OptionHeight
+			if lh > in.r.ListHeight {
+				lh = in.r.ListHeight
+			}
+			in.listH = lh
+			in.list = prim.NewCustomPaint(w, lh, in.paintList, true, nil)
+			in.list.SetDebugName("select-list-" + in.props.TrackID)
 		}
 	}
 
@@ -203,24 +250,29 @@ func (in *SelectInstance) refresh() {
 	in.outer = outer
 }
 
-// onTapAt routes trigger (toggle) / list (select option) clicks.
+// onTapAt routes trigger clicks (clear / focus / toggle). The dropdown rows are
+// handled by onPanelTapAt inside the out-of-flow popup content.
 func (in *SelectInstance) onTapAt(x, y float64) {
 	h := in.r.Height
-	if y < h {
-		// 触发框点击：清除区 / 搜索聚焦 / 展开切换。
-		w := in.width()
-		if in.props.AllowClear && len(in.Value()) > 0 && x >= w-in.r.ClearIconSize-in.r.PadInline {
-			in.clear()
-			return
-		}
-		if in.props.ShowSearch && in.input != nil {
-			in.input.FocusNode().RequestFocus()
-		}
-		in.toggle()
+	if y >= h {
+		return // trigger-only canvas: below-trigger hits belong to the popup layer
+	}
+	w := in.width()
+	if in.props.AllowClear && len(in.Value()) > 0 && x >= w-in.r.ClearIconSize-in.r.PadInline {
+		in.clear()
 		return
 	}
-	// 下拉列表点击：按行选选项。
-	idx := int((y - h) / in.r.OptionHeight)
+	if in.props.ShowSearch && in.input != nil {
+		if n := in.input.FocusNode(); n != nil {
+			n.RequestFocus()
+		}
+	}
+	in.toggle()
+}
+
+// onPanelTapAt routes a click inside the dropdown row area (popup content).
+func (in *SelectInstance) onPanelTapAt(x, y float64) {
+	idx := int(y / in.r.OptionHeight)
 	opts := in.filteredOptions()
 	if idx >= 0 && idx < len(opts) && !opts[idx].Disabled {
 		in.selectOption(opts[idx])
@@ -236,7 +288,6 @@ func (in *SelectInstance) onSearchText(text string) {
 	if in.props.OnSearch != nil {
 		in.props.OnSearch(text)
 	}
-	in.refresh()
 	in.notifyChanged()
 }
 
@@ -271,11 +322,8 @@ func (in *SelectInstance) onSearchKey(ev input.KeyEvent) bool {
 		in.open = false
 		in.search = ""
 		if in.input != nil {
-			if ed := in.input.Editor(); ed != nil {
-				ed.SetTextSimple("")
-			}
+			in.setInputText(in.input.Editor(), "")
 		}
-		in.refresh()
 		in.notifyChanged()
 		return true
 	}
@@ -294,15 +342,12 @@ func (in *SelectInstance) toggle() {
 		in.search = ""
 		in.active = 0
 		if in.input != nil {
-			if ed := in.input.Editor(); ed != nil {
-				ed.SetTextSimple("")
-			}
+			in.setInputText(in.input.Editor(), "")
 		}
 	}
 	if in.props.OnOpenChange != nil {
 		in.props.OnOpenChange(in.open)
 	}
-	in.refresh()
 	in.notifyChanged()
 }
 
@@ -340,7 +385,6 @@ func (in *SelectInstance) selectOption(o SelectOption) {
 	if in.props.OnChange != nil {
 		in.props.OnChange(vals)
 	}
-	in.refresh()
 	in.notifyChanged()
 }
 
@@ -352,7 +396,6 @@ func (in *SelectInstance) clear() {
 	if in.props.OnChange != nil {
 		in.props.OnChange(nil)
 	}
-	in.refresh()
 	in.notifyChanged()
 }
 
@@ -360,6 +403,12 @@ func (in *SelectInstance) clear() {
 func (in *SelectInstance) paintTrigger(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
+	}
+	// 布局后捕获触发器绝对锚点：paint 时触发器已挂载且已布局，滚动只是绘制
+	// 平移不改布局坐标——出流弹层锚点在事件时刻读它稳定（新建但未布局的
+	// 触发器会读成 (0,0)，正是弹层错位到视口顶部的根因）。
+	if in.trigger != nil {
+		in.triggerAbs = AbsRenderRect(in.trigger)
 	}
 	r := in.r
 	w, h := size.Width, size.Height
@@ -554,21 +603,9 @@ func (in *SelectInstance) Outer() rendering.RenderObject {
 	return in.outer
 }
 
-// Size reports the trigger edges.
+// Size reports the trigger edges (the dropdown is out-of-flow via PopupHost).
 func (in *SelectInstance) Size() (float64, float64) {
-	h := in.r.Height
-	if in.open {
-		if opts := in.filteredOptions(); len(opts) > 0 {
-			lh := float64(len(opts)) * in.r.OptionHeight
-			if lh > in.r.ListHeight {
-				lh = in.r.ListHeight
-			}
-			h += lh
-		} else {
-			h += in.emptyHeight()
-		}
-	}
-	return in.width(), h
+	return in.width(), in.r.Height
 }
 
 // updateProps swaps props and refreshes.
@@ -582,6 +619,17 @@ func (in *SelectInstance) updateProps(p SelectProps) {
 	}
 	in.r = ResolveSelect(in.ctx.Theme, p)
 	in.refresh()
+}
+
+// setInputText mirrors search text into the editor without re-entering
+// onSearchText (programmatic sync must not reopen a closing dropdown).
+func (in *SelectInstance) setInputText(ed *textinput.Editor, s string) {
+	if ed == nil {
+		return
+	}
+	in.inputSyncing = true
+	ed.SetTextSimple(s)
+	in.inputSyncing = false
 }
 
 func containsFold(s, sub string) bool {

@@ -233,7 +233,7 @@ func selFixtures() []selFixture {
 	}
 }
 
-func namespacedFacts(tokens theme.Tokens) map[string]any {
+func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	out := map[string]any{}
 	for i, f := range selFixtures() {
 		id := fmt.Sprintf("sel#%d.", i)
@@ -264,12 +264,21 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out["sel.change_count"] = float64(selChangeN)
 	out["sel.search_text"] = selSearchText
 	out["sel.search_count"] = float64(selSearchN)
+	if win != nil {
+		if reg := win.Popups(); reg != nil {
+			out["sel.popup_count"] = float64(reg.Len())
+			if es := reg.Entries(); len(es) > 0 {
+				out["sel.popup.h"] = es[0].Height
+				out["sel.popup.w"] = es[0].Width
+			}
+		}
+	}
 	return out
 }
 
 type headlessController struct{ tokens theme.Tokens }
 
-func (c headlessController) Facts() map[string]any            { return namespacedFacts(c.tokens) }
+func (c headlessController) Facts() map[string]any            { return namespacedFacts(c.tokens, nil) }
 func (c headlessController) ScrollY() float64                 { return 0 }
 func (c headlessController) InjectPointer(input.PointerEvent) {}
 func (c headlessController) InjectKey(input.KeyEvent)         {}
@@ -279,14 +288,17 @@ type realController struct {
 	tokens theme.Tokens
 }
 
-func (c realController) Facts() map[string]any               { return namespacedFacts(c.tokens) }
+func (c realController) Facts() map[string]any               { return namespacedFacts(c.tokens, c.win) }
 func (c realController) ScrollY() float64                    { return c.win.PageScrollY() }
 func (c realController) InjectPointer(ev input.PointerEvent) { c.win.InjectPointer(ev) }
 func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(ev) }
 
 type selPage struct{}
 
-func (selPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(selPageMeta()) }
+func (selPage) Build(ctx kit.BuildContext) kit.Widget {
+	// F4：页面根叠一个全窗 PopupHost，Select 下拉出流到这里渲染（可翻转到触发框上方）。
+	return kit.Stack(doc.Page(selPageMeta()), kit.PopupHost{})
+}
 
 func selPageMeta() doc.Meta {
 	return doc.Meta{
@@ -294,8 +306,8 @@ func selPageMeta() doc.Meta {
 		What: []string{
 			"选择器（对齐 antd Select 6.5.1：单选/多选/tags/搜索/清除 + size/variant/status）",
 			"几何官方 prepareComponentToken verbatim：optionHeight=controlHeight=32、optionFontSize=fontSize=14、optionSelectedBg=controlItemBgActive、multipleItemHeight=24、showArrowPad=18",
-			"实例模式：触发框 paint 面（底/边框/tag/箭头/清除）+ 下拉列表叠层（选项行/选中态/搜索过滤）；组件内 AbsoluteBox 叠层",
-			"未实现：搜索输入(ShowSearch 键入/过滤/键盘导航, CAPABILITY P3)/浮层 12 向定位 flip(F4)/虚拟滚动/classNames/自定义图标",
+			"实例模式：触发框 paint 面（底/边框/tag/箭头/清除）+ 下拉列表经 F4 PopupHost 出流（placement=Bottom + 视口 flip/shift）",
+			"未实现：虚拟滚动/optgroup/hide-selected/label-in-value/自定义渲染/搜索选项高亮+IME（见 spec 差异表）",
 		},
 		Demos: []doc.Demo{
 			{Title: selBasic, Note: "官方 basic：单选下拉；下行为空 options 空态实例。", Build: func(ctx kit.BuildContext) kit.Widget {

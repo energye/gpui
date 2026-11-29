@@ -49,11 +49,14 @@ func collectRenderText(n rendering.RenderObject) string {
 
 func TestSelectEmptyListRenders(t *testing.T) {
 	in := BuildSelect(DefaultScopeCtx(), SelectProps{Options: nil, Open: true, OpenSet: true})
-	_, h := in.Size()
-	if h <= in.r.Height {
-		t.Fatalf("empty open height = %v, want > trigger %v", h, in.r.Height)
+	// F4：下拉出流——组件尺寸只算触发框，空态面板在弹层内容里。
+	if _, h := in.Size(); h != in.r.Height {
+		t.Fatalf("open Size height = %v, want trigger %v (popup out-of-flow)", h, in.r.Height)
 	}
-	if got := collectRenderText(in.Outer()); got != "暂无数据" {
+	if in.listH <= 0 {
+		t.Fatalf("empty open listH = %v, want > 0", in.listH)
+	}
+	if got := collectRenderText(in.list); got != "暂无数据" {
 		t.Fatalf("empty list text = %q want 暂无数据", got)
 	}
 }

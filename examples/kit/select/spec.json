@@ -2710,10 +2710,10 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "下拉弹层定位/flip",
-      "official": "rc-select 浮层 12 向定位+flip",
-      "kit": "组件内 AbsoluteBox 叠层（下拉在触发框下方）；overlay 栈定位挂 F4",
-      "why": "依赖 F4 overlay 栈接线"
+      "item": "自定义弹层方向 placement",
+      "official": "placement = bottomLeft/bottomRight/topLeft/topRight",
+      "kit": "F4 PopupHost 出流已实现（placement=Bottom + 视口 flip/shift，贴底自动翻上）；四角方向 prop 未暴露",
+      "why": "四角方向经官方 diff；默认 bottom 左对齐 = 官方 bottomLeft 行为"
     },
     {
       "id": "DIFF-002",
@@ -2754,7 +2754,7 @@
       "id": "DIFF-007",
       "item": "搜索键盘高亮/IME 细节",
       "official": "方向键高亮+IME 组合",
-      "kit": "搜索输入/过滤/↑↓/Enter 已接；选项高亮/IME 细节挂账",
+      "kit": "搜索输入/过滤/↑↓/Enter 已接；选项键盘高亮(active 底)与 IME 组字细节挂账",
       "why": "议题：Select 搜索余项（不得长期挂账）"
     },
     {
@@ -2779,13 +2779,13 @@
     "demoCoverage": "basic/multiple/tags/search/optgroup/size/status/variant/allowClear/maxCount/labelInValue 全实现",
     "fixtures": "sel#0 基本 / sel#1 多选 / sel#2 tags / sel#3 搜索 / sel#4 清除 / sel#5 size-small / sel#6 size-large / sel#7 disabled",
     "gaps": [
-      "浮层定位 flip(DIFF-001 F4)",
+      "自定义弹层方向 placement(DIFF-001)",
       "虚拟滚动(DIFF-002)",
       "classNames(DIFF-003)",
       "自定义图标(DIFF-004)",
-      "web 专属(DIFF-005)",
+      "web 专属·optgroup/hide-selected/label-in-value/token/自定义渲染(DIFF-005)",
       "onClear(DIFF-006)",
-      "键盘导航(DIFF-007)"
+      "搜索选项高亮/IME(DIFF-007)"
     ],
     "perf": {
       "mount_ms": 12.42,
@@ -2936,6 +2936,94 @@
             ]
           },
           {
+            "name": "B-sel1 展开+选",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "sel#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sel#0",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#0.is_open",
+                "expect": true,
+                "note": "点击展开下拉"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel.popup_count",
+                "expect": 1,
+                "note": "F4 open 时下拉登记到 Window.Popups()（出流宿主渲染）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel.popup.h",
+                "expect": 128,
+                "note": "4 选项×optionHeight 32=128"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "sel-popup-sel#0",
+                "ref": "sel#0",
+                "relation": "below",
+                "in_view": true,
+                "note": "F4 下拉真实屏幕矩形 below 触发框 + 视口内"
+              }
+            ],
+            "theme": "default"
+          },
+          {
+            "name": "SEL-out 外点关闭（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sel#0"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sel#0",
+                  "frac": [
+                    0.5,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "click": {
+                  "anchor": "sel#7",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel#0.is_open",
+                "expect": false,
+                "note": "点禁用 sel#7（弹层与触发锚点之外）→ 外点关闭"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sel.popup_count",
+                "expect": 0
+              }
+            ]
+          },
+          {
             "name": "SEL-09 空 options 默认文案(zh)",
             "mode": "real-window",
             "when": [
@@ -2951,14 +3039,22 @@
             ],
             "then": [
               {
+                "kind": "fact",
+                "expr": "fact:sel.popup_count",
+                "expect": 1,
+                "note": "F4 空态下拉出流登记"
+              },
+              {
                 "kind": "geometry",
-                "anchor": "sel#8",
-                "h_min": 40,
-                "note": "展开后空态下拉出现（tracked rect 高度 > trigger 32）"
+                "anchor": "sel-popup-sel#8",
+                "ref": "sel#8",
+                "relation": "below",
+                "in_view": true,
+                "note": "展开后空态下拉出流：真实矩形 below 触发框 + 视口内"
               },
               {
                 "kind": "text",
-                "anchor": "sel#8",
+                "anchor": "sel-popup-sel#8",
                 "substr": "暂无数据",
                 "note": "官方 renderEmpty('Select') 默认文案随 locale（Empty.description）"
               }
@@ -2984,14 +3080,22 @@
             ],
             "then": [
               {
+                "kind": "fact",
+                "expr": "fact:sel.popup_count",
+                "expect": 1,
+                "note": "F4 空态下拉出流登记"
+              },
+              {
                 "kind": "geometry",
-                "anchor": "sel#9",
-                "h_min": 40,
-                "note": "展开后显式空态下拉出现"
+                "anchor": "sel-popup-sel#9",
+                "ref": "sel#9",
+                "relation": "below",
+                "in_view": true,
+                "note": "展开后显式空态下拉出流：真实矩形 below 触发框 + 视口内"
               },
               {
                 "kind": "text",
-                "anchor": "sel#9",
+                "anchor": "sel-popup-sel#9",
                 "substr": "No options",
                 "note": "显式 notFoundContent 覆盖默认 Empty（不再画插图）"
               }
@@ -3000,33 +3104,6 @@
             "given": {
               "scrollTo": "sel#9"
             }
-          },
-          {
-            "name": "B-sel1 展开+选",
-            "mode": "real-window",
-            "given": {
-              "scrollTo": "sel#0"
-            },
-            "when": [
-              {
-                "click": {
-                  "anchor": "sel#0",
-                  "frac": [
-                    0.5,
-                    0.4
-                  ]
-                }
-              }
-            ],
-            "then": [
-              {
-                "kind": "fact",
-                "expr": "fact:sel#0.is_open",
-                "expect": true,
-                "note": "点击展开下拉"
-              }
-            ],
-            "theme": "default"
           }
         ]
       },
@@ -3112,6 +3189,45 @@
                 "kind": "fact",
                 "expr": "fact:sel.search_count",
                 "expect": 2
+              }
+            ]
+          },
+          {
+            "name": "SEL-esc 搜索 Esc 关闭（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sel#3"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "sel#3",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "typeText": "Lu"
+              },
+              {
+                "waitFor": "frames:3"
+              },
+              {
+                "key": "Escape"
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sel.popup_count",
+                "expect": 0,
+                "note": "Esc 关闭出流下拉"
               }
             ]
           },

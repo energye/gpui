@@ -48,8 +48,10 @@ func (s *selectState) Build(ctx BuildContext) Widget {
 		s.inst.updateProps(p)
 	}
 	s.inst.onChanged = func() { s.SetState(func() {}) }
-	if !s.registered {
-		if w := ctx.Window(); w != nil {
+	s.inst.popups = nil
+	if w := ctx.Window(); w != nil {
+		s.inst.popups = w.Popups()
+		if !s.registered {
 			if mgr := w.FocusManager(); mgr != nil {
 				if n, ok := s.inst.FocusNode().(*focus.FocusNode); ok && n != nil {
 					mgr.Register(n)
@@ -57,6 +59,15 @@ func (s *selectState) Build(ctx BuildContext) Widget {
 				}
 			}
 		}
+	}
+	// 初始即 open（受控 open）也要把出流下拉登记到 PopupHost，否则首帧不显示。
+	s.inst.syncPopup()
+	if w := ctx.Window(); w != nil {
+		n := 0
+		if s.inst.IsOpen() {
+			n = 1
+		}
+		w.SetOverlayCount("select", n)
 	}
 	w, h := s.inst.Size()
 	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
