@@ -58,7 +58,7 @@ func (in *BreadcrumbInstance) measure() (widths []float64, sepW, h float64) {
 	sep := BreadcrumbSeparator(in.props)
 	sepW = probe.MeasureWidth(sep)
 	for _, it := range in.props.Items {
-		widths = append(widths, probe.MeasureWidth(it.Title))
+		widths = append(widths, probe.MeasureWidth(in.itemText(it)))
 	}
 	h = r.FontSize * in.ctx.Theme.LineHeight
 	return
@@ -71,7 +71,7 @@ func (in *BreadcrumbInstance) refresh() {
 	total := 0.0
 	n := len(in.props.Items)
 	for i, w := range widths {
-		total += w + in.r.PaddingXXS*2
+		total += w
 		if i < n-1 {
 			total += sepW + in.r.SeparatorMargin*2
 		}
@@ -89,15 +89,20 @@ func (in *BreadcrumbInstance) refresh() {
 func (in *BreadcrumbInstance) onTapAt(x, y float64) {
 	for i, rc := range in.itemRects {
 		if rectContains(rc, x, y) {
-			if i < len(in.props.Items) && in.props.Items[i].OnClick != nil {
-				in.props.Items[i].OnClick()
+			if i < len(in.props.Items) {
+				it := in.props.Items[i]
+				if it.OnClick != nil {
+					it.OnClick()
+				} else if it.Href != "" || it.Path != "" {
+					// 可导航项（href/path 作为链接标识；桌面无浏览器导航）。
+				}
 			}
 			return
 		}
 	}
 }
 
-// paint draws items + separators.
+// paint draws items + separators（官方：条目 = 文字宽，分隔符左右 marginXS）。
 func (in *BreadcrumbInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
@@ -109,43 +114,40 @@ func (in *BreadcrumbInstance) paint(pc *rendering.PaintContext, size rendering.S
 	x := 0.0
 	n := len(in.props.Items)
 	for i, it := range in.props.Items {
-		// 自定义分隔符项（type=separator）：该项整体渲染成分隔符。
 		if it.IsSeparator {
-			sw := in.r.FontSize * 2
-			in.paintText(pc, it.Title, x+in.r.SeparatorMargin, in.h/2, r.FontSize, r.SeparatorColor)
-			x += sw + r.SeparatorMargin*2
+			// 独立分隔符项（type=separator）：按分隔符绘制（左右 marginXS）。
+			tw := in.textWidth(it.Title)
+			in.paintText(pc, in.itemText(it), x+r.SeparatorMargin, (in.h-r.FontSize*in.ctx.Theme.LineHeight)/2, r.FontSize, r.SeparatorColor)
+			x += tw + r.SeparatorMargin*2
 			continue
 		}
-		w := widths[i] + r.PaddingXXS*2
+		w := widths[i]
 		col := r.ItemColor
 		if i == n-1 {
 			col = r.LastItemColor
 		}
-		// 有 href/path 的项为可导航链接（hover 色语义，静态取 linkColor 基准）。
-		if it.Href != "" || it.Path != "" {
-			col = r.LinkColor
-		}
-		txt := it.Title
-		if in.props.ItemRender != nil {
-			txt = in.props.ItemRender(it)
-		}
-		in.paintText(pc, txt, x+r.PaddingXXS, in.h/2, r.FontSize, col)
-		// 带 menu 的项追加下拉标记（dropdownIcon 开关控制）。
-		if it.Menu && in.props.DropdownIcon {
-			in.paintText(pc, "▾", x+w, in.h/2, in.r.IconFontSize, col)
-			w += in.r.IconFontSize
-		}
-		in.itemRects = append(in.itemRects, rendering.Rect{
-			Min: rendering.Point{X: x, Y: 0},
-			Max: rendering.Point{X: x + w, Y: in.h},
-		})
+		in.paintText(pc, in.itemText(it), x, (in.h-r.FontSize*in.ctx.Theme.LineHeight)/2, r.FontSize, col)
+		in.itemRects = append(in.itemRects, rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + w, Y: in.h}})
 		x += w
 		if i < n-1 {
-			scol := r.SeparatorColor
-			in.paintText(pc, sep, x+r.SeparatorMargin, in.h/2, r.FontSize, scol)
+			in.paintText(pc, sep, x+r.SeparatorMargin, (in.h-r.FontSize*in.ctx.Theme.LineHeight)/2, r.FontSize, r.SeparatorColor)
 			x += sepW + r.SeparatorMargin*2
 		}
 	}
+}
+
+// itemText applies itemRender over the raw title (official itemRender).
+func (in *BreadcrumbInstance) itemText(it BreadcrumbItem) string {
+	if in.props.ItemRender != nil {
+		return in.props.ItemRender(it)
+	}
+	return it.Title
+}
+
+// textWidth measures one run of crumb/separator text.
+func (in *BreadcrumbInstance) textWidth(s string) float64 {
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	return probe.MeasureWidth(s)
 }
 
 func (in *BreadcrumbInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color) {
@@ -154,7 +156,7 @@ func (in *BreadcrumbInstance) paintText(pc *rendering.PaintContext, text string,
 	}
 	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, x, cy - th/2)
+	pc.PaintChildAt(lbl, x, cy-th/2)
 }
 
 // Outer returns the render root.

@@ -1,0 +1,56 @@
+{
+ "checks": [
+  {
+   "name": "容器字号",
+   "card": "基本",
+   "cls_contains": "ant-breadcrumb",
+   "prop": "fontSize",
+   "expect": 14.0
+  },
+  {
+   "name": "容器行高",
+   "card": "基本",
+   "cls_contains": "ant-breadcrumb",
+   "prop": "lineHeight",
+   "expect": 22.0
+  },
+  {
+   "name": "条目高",
+   "card": "基本",
+   "cls_contains": "ant-breadcrumb-item",
+   "prop": "height",
+   "text": "Home",
+   "expect": 22.0
+  },
+  {
+   "name": "条目色",
+   "card": "基本",
+   "cls_contains": "ant-breadcrumb-item",
+   "prop": "color",
+   "text": "Home",
+   "expect_text": "rgba(0, 0, 0, 0.45)"
+  },
+  {
+   "name": "末项色",
+   "card": "基本",
+   "cls_contains": "ant-breadcrumb-item",
+   "prop": "color",
+   "text": "An Application",
+   "expect_text": "rgba(0, 0, 0, 0.88)"
+  },
+  {
+   "name": "分隔符左距",
+   "card": "基本",
+   "cls_contains": "ant-breadcrumb-separator",
+   "prop": "marginLeft",
+   "expect": 8.0
+  },
+  {
+   "name": "分隔符色",
+   "card": "基本",
+   "cls_contains": "ant-breadcrumb-separator",
+   "prop": "color",
+   "expect_text": "rgba(0, 0, 0, 0.45)"
+  }
+ ]
+}

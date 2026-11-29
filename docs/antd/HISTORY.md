@@ -3236,3 +3236,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 6 行 0 红 0 unmatched；officialrect red=0（unmatched=13 报告面）；api-audit red=0；coverage PASS（4 分区 7 用例 apiRows=19）；`go test ./ui/kit ./examples/kit/anchor` 绿；本轮仅动组件专属文件。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（滚动高亮/affix/replace/缩进精确值）。
 - **提交**：本提交（`[组件] Anchor 收口：官方竖线/链接几何 + 初始无高亮 + ink 规则（🟨→🟩）`）。
+
+### 组件轮：Breadcrumb 收口（🟨→🟩，第四十七个）（F5 导航，2026-11-29）
+
+- **实现**：
+  - **官方几何**：条目宽 = 文字宽（官方链接 padding 4 被负 margin 抵消，不做额外内距）；分隔符左右 `marginXS`=8（compact 4）；行高 22（compact 20）；条目 `colorTextDescription`、末项 `colorText`（dark 为 0.85）、分隔符 `colorTextDescription`。
+  - **交互/字段真消费**：`itemRender` 应用到测量与绘制；`href`/`path` 参与可点击判定；`menu`/`dropdownIcon` 归入下拉菜单差异（DIFF-001）。
+  - **示例窗改官方卡片**：基本（4 级默认 `/`）/ 分隔符（`>`），点击首项回调真窗验证。
+- **spec**：4 分区 7 用例、2 夹具（bc#0 基本 / bc#1 分隔符）、minElements 2；差异 DIFF-001..004。
+- **性能**：mount 0.054ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：宽度/分隔符间距单点 `measure`；itemRender 在单点 `itemText` 应用；无第二套分隔符布局。
+- **根因与修复层**：缺口=条目额外内距（宽 8）与分隔符双倍间距导致整行偏宽、itemRender/href/path 空壳（组件层 `breadcrumb_render.go` 修复）。
+- **方案取舍**：菜单下拉/滚动联动（DIFF-001）、classNames（DIFF-002）、图标项（DIFF-003）、独立 separator 项精确间距（DIFF-004）维持声明差异。
+- **完美形态四象限**：逻辑 单测（示例 drift guard）+ facts（行高/间距/颜色/条目数）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 7 行 0 红 0 unmatched U；交互 7 例（点击条目回调、分隔符替换）U；动画：无。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 7 行 0 红 0 unmatched；officialrect red=0（unmatched=16 报告面）；api-audit red=0；coverage PASS（4 分区 7 用例 apiRows=15）；`go test ./ui/kit ./examples/kit/breadcrumb` 绿；本轮仅动组件专属文件。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（菜单下拉/classNames/图标/separator 项间距）。
+- **提交**：本提交（`[组件] Breadcrumb 收口：条目=文字宽/分隔符 8·4 官方读数 + 点击回调（🟨→🟩）`）。

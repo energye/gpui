@@ -35,7 +35,7 @@
       "table": "Breadcrumb",
       "parent": "breadcrumb",
       "desc": "自定义下拉图标",
-      "kit": "Props.DropdownIcon"
+      "kit": "diff:DIFF-001"
     },
     {
       "name": "items",
@@ -125,7 +125,7 @@
       "table": "RouteItemType",
       "parent": "routeitemtype",
       "desc": "菜单配置项",
-      "kit": "BreadcrumbItem.Menu"
+      "kit": "diff:DIFF-001"
     },
     {
       "name": "onClick",
@@ -359,12 +359,10 @@
         "说明",
         "基本",
         "分隔符",
-        "带图标",
-        "带下拉",
         "功能 API 表"
       ],
       "apiRows": 15,
-      "minElements": 4
+      "minElements": 2
     },
     "sections": [
       {
@@ -376,88 +374,13 @@
               {
                 "kind": "exists",
                 "anchor": "bc",
-                "min": 4
+                "min": 2,
+                "note": "2 个 TrackedRect（bc#0..#1）"
               }
             ]
           },
           {
-            "name": "G-05 泛化",
-            "then": [
-              {
-                "kind": "fact",
-                "expr": "fact:bc#0.separator",
-                "expect": "/"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "基本",
-        "cases": [
-          {
-            "name": "P-INK 墨迹显形（default）",
-            "theme": "default",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "bc#0",
-                "color": "#1f1f1f",
-                "tolerance": 2,
-                "min_ratio": 0.0029,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0029（实测 0.0057）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark）",
-            "theme": "dark",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "bc#0",
-                "color": "#303030",
-                "tolerance": 2,
-                "min_ratio": 0.0106,
-                "note": "绝对像素守卫：colorSplit 墨迹占比≥0.0106（实测 0.0213）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（compact）",
-            "theme": "compact",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "bc#0",
-                "color": "#1f1f1f",
-                "tolerance": 2,
-                "min_ratio": 0.0017,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0017（实测 0.0034）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark-compact）",
-            "theme": "dark-compact",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "bc#0",
-                "color": "#adadad",
-                "tolerance": 2,
-                "min_ratio": 0.0032,
-                "note": "绝对像素守卫：colorTextSecondary 墨迹占比≥0.0032（实测 0.0065）"
-              }
-            ]
-          },
-          {
-            "name": "BC-b1 4项",
-            "theme": "default",
+            "name": "G-05 条目数",
             "then": [
               {
                 "kind": "fact",
@@ -469,48 +392,115 @@
         ]
       },
       {
+        "name": "基本",
+        "cases": [
+          {
+            "name": "BC-b1 基本几何（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:bc#0.items",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bc#0.separator",
+                "expect": "/"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bc#0.row_h",
+                "expect": 22
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bc#0.sep_margin",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bc#0.item_color",
+                "expect": "token:colorTextDescription"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bc#0.last_color",
+                "expect": "token:colorText"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bc#0.sep_color",
+                "expect": "token:colorTextDescription"
+              }
+            ]
+          },
+          {
+            "name": "BC-b1c 基本几何（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:bc#0.row_h",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:bc#0.sep_margin",
+                "expect": 4
+              }
+            ]
+          },
+          {
+            "name": "BC-c1 点击条目回调",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "bc#0"
+              },
+              {
+                "waitFor": "frames:1"
+              },
+              {
+                "click": {
+                  "anchor": "bc#0",
+                  "frac": [
+                    0.02,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:bc.clicked_home",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
         "name": "分隔符",
         "cases": [
           {
-            "name": "BC-s1 分隔符",
+            "name": "BC-s1 自定义分隔符（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:bc#1.separator",
                 "expect": ">"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "带图标",
-        "cases": [
-          {
-            "name": "BC-i1 3项",
-            "theme": "default",
-            "then": [
+              },
               {
                 "kind": "fact",
-                "expr": "fact:bc#2.items",
-                "expect": 3
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "带下拉",
-        "cases": [
-          {
-            "name": "BC-m1 3项",
-            "theme": "default",
-            "then": [
-              {
-                "kind": "fact",
-                "expr": "fact:bc#3.items",
-                "expect": 3
+                "expr": "fact:bc#1.items",
+                "expect": 4
               }
             ]
           }

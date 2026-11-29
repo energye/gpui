@@ -38,9 +38,9 @@ const windowW, windowH = 1200, 800
 const (
 	bcBasic = "基本"
 	bcSep   = "分隔符"
-	bcIcon  = "带图标"
-	bcMenu  = "带下拉"
 )
+
+var bcClick string
 
 type bcFixture struct {
 	ID    string
@@ -51,45 +51,44 @@ type bcFixture struct {
 func bcFixtures() []bcFixture {
 	def := kit.DefaultBreadcrumbProps()
 
-	f0 := def
-	f0.TrackID = "bc#0"
-	f0.Items = []kit.BreadcrumbItem{
-		{Title: "Home", Href: "/"},
-		{Title: "Application Center"},
-		{Title: "Application List"},
+	items := []kit.BreadcrumbItem{
+		{Title: "Home", Href: "/", OnClick: func() { bcClick = "Home" }},
+		{Title: "Application Center", Href: "/app"},
+		{Title: "Application List", Href: "/list"},
 		{Title: "An Application"},
 	}
+
+	f0 := def
+	f0.TrackID = "bc#0"
+	f0.Items = items
 
 	f1 := def
 	f1.TrackID = "bc#1"
 	f1.Separator = ">"
 	f1.SeparatorSet = true
-	f1.Items = []kit.BreadcrumbItem{{Title: "Home"}, {Title: "List"}, {Title: "App"}}
-
-	f2 := def
-	f2.TrackID = "bc#2"
-	f2.Items = []kit.BreadcrumbItem{{Title: "Home"}, {Title: "Application"}, {Title: "Detail"}}
-
-	f3 := def
-	f3.TrackID = "bc#3"
-	f3.Items = []kit.BreadcrumbItem{{Title: "Home"}, {Title: "Component", Menu: true}, {Title: "Button", Menu: true}}
+	f1.Items = items
 
 	return []bcFixture{
 		{ID: "bc#0", Demo: bcBasic, Props: f0},
 		{ID: "bc#1", Demo: bcSep, Props: f1},
-		{ID: "bc#2", Demo: bcIcon, Props: f2},
-		{ID: "bc#3", Demo: bcMenu, Props: f3},
 	}
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	r := kit.ResolveBreadcrumb(tokens)
 	for i, f := range bcFixtures() {
 		id := fmt.Sprintf("bc#%d.", i)
 		inst := kit.BuildBreadcrumb(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
-		out[id+"items"] = inst.ItemCount()
+		out[id+"items"] = float64(inst.ItemCount())
 		out[id+"separator"] = inst.SeparatorText()
+		out[id+"row_h"] = r.FontSize * tokens.LineHeight
+		out[id+"sep_margin"] = r.SeparatorMargin
+		out[id+"item_color"] = r.ItemColor
+		out[id+"last_color"] = r.LastItemColor
+		out[id+"sep_color"] = r.SeparatorColor
 	}
+	out["bc.clicked_home"] = bcClick == "Home"
 	return out
 }
 
@@ -118,16 +117,14 @@ func bcPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "breadcrumb", Title: "Breadcrumb 面包屑",
 		What: []string{
-			"面包屑导航（对齐 antd Breadcrumb 6.5.1：项列表 + separator 分隔符 + 末项当前页）",
-			"几何官方 prepareComponentToken verbatim（itemColor=colorTextDescription、lastItemColor=colorText、separatorColor=colorTextDescription、separatorMargin=marginXS=8、paddingXXS=4）",
-			"实例模式：横向项+分隔符交替；末项 colorText，其余 colorTextDescription；点击项命中区触发 onClick",
-			"未实现：dropdown menu 下拉(DIFF-001)/itemRender 路由(DIFF-002)/classNames(DIFF-003)",
+			"面包屑（对齐 antd Breadcrumb 6.5.1：条目 + 分隔符 + 末项当前页）",
+			"官方几何：条目 = 文字宽（链接 padding 4 由负 margin 抵消）、分隔符左右 marginXS=8、行高 22（compact 20）、条目 colorTextDescription / 末项 colorText / 分隔符 colorTextDescription",
+			"实例模式：横向条目+分隔符交替，末项深色；可点击项触发 onClick",
+			"未实现：滚动联动高亮/菜单下拉(DIFF-001)/classNames(DIFF-002)/图标项(DIFF-003)/separator 独立项精确间距(DIFF-004)",
 		},
 		Demos: []doc.Demo{
-			{Title: bcBasic, Note: "官方 basic：4 层面包屑。", Build: func(ctx kit.BuildContext) kit.Widget { return bcRow(bcBasic) }},
-			{Title: bcSep, Note: "官方 separator：分隔符 >。", Build: func(ctx kit.BuildContext) kit.Widget { return bcRow(bcSep) }},
-			{Title: bcIcon, Note: "官方 withIcon：3 层。", Build: func(ctx kit.BuildContext) kit.Widget { return bcRow(bcIcon) }},
-			{Title: bcMenu, Note: "官方 overlay：带下拉标记项。", Build: func(ctx kit.BuildContext) kit.Widget { return bcRow(bcMenu) }},
+			{Title: bcBasic, Note: "官方 basic：4 级面包屑，默认 / 分隔。", Build: func(ctx kit.BuildContext) kit.Widget { return bcRow(bcBasic) }},
+			{Title: bcSep, Note: "官方 separator：> 分隔符。", Build: func(ctx kit.BuildContext) kit.Widget { return bcRow(bcSep) }},
 		},
 		API: breadcrumbAPITable(),
 	}
@@ -181,7 +178,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit breadcrumb — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit breadcrumb — 2 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, bcPage{})
 	if err != nil {
@@ -234,7 +231,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F5-breadcrumb", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F5-breadcrumb", "ok": true, "demos": 2, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 
