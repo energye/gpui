@@ -95,7 +95,9 @@ type TransferProps struct {
 
 // DefaultTransferProps returns antd 6.5.1 aligned defaults.
 func DefaultTransferProps() TransferProps {
-	return TransferProps{Actions: []string{">", "<"}, ShowSelectAll: boolTrue(), PageSize: 10}
+	// 官方 index.tsx `mergedActions = actions || operations || []`：未指定时为空 →
+	// 操作钮渲染箭头图标（icon-only 24×24），非 ">" 文本。
+	return TransferProps{ShowSelectAll: boolTrue(), PageSize: 10}
 }
 
 func boolTrue() *bool { v := true; return &v }

@@ -1685,3 +1685,11 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/tree_render.go` | 选中底从内容区起（不含 switcher/checkbox；blockNode 才铺满行）；展开器改官方 10px caret 矢量；单选重复点击不再取消选中 | 官方几何/行为 |
 | 示例 | `examples/kit/tree` | facts +geo.row_h/row_full/indent/switcher/switcher_gap/checkbox/pad/radius/select_bg + 展开/点选计数；spec 新增 default/compact 几何与点选/折叠真窗用例；`official_dom_*.json` + `officialcheck_*.json` 四主题各 11 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Transfer 收口：栏高/内宽/头项内距/操作钮箭头）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/transfer_render.go` | 栏定高=ListH（body=ListH−头−2 边框，158·163）；内容宽=ListW−2（边框内缩，178）；头 padT 8·6/padL·R 12·8/padB 9·7 + 下拉箭头/计数/右对齐标题；项 padT 5·4/padL·R 12·8 + 勾选间距 marginXS；操作钮默认图标箭头 icon-only 24·21 + marginXXS 间距，整栏高居中 | 官方几何/行为 |
+| kit | `ui/kit/transfer_props.go` | `DefaultTransferProps` 去 `Actions` 默认（官方未指定=图标箭头，非 ">" 文本） | 官方行为 |
+| 示例 | `examples/kit/transfer` | `tr.large-data.mounted` 事实 9→7（体高对齐 158）；`official_dom_*.json` + `officialcheck_*.json` 四主题各 15 行 | 四主题读数 0 红 0 unmatched |

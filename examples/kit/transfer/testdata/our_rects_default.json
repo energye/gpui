@@ -1,0 +1,1213 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 3174.714285714286,
+    "w": 1152,
+    "h": 950.1428571428573,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明actionsReactNode\\[]\\[`\u003e`, `\u003c`]操作文案集合，顺序从上至下。当为字符串数组时使用默认的按钮，当为 ReactNode 数组时直接使用自定义元素classNamesRecord\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { props })-用于自定义组件内部各语义化结构的 class，支持对象或函数dataSource[RecordType extends TransferItem = TransferItem](https://github.\\[]数据源，其中的数据将会被渲染到左边一栏中，`targetKeys` 中指定的除外disabledbooleanfalse是否禁用selectionsIconReact.ReactNode-自定义下拉菜单图标filterOption(inputValue, option, direction: `left` | `right`): boolean-根据搜索内容进行筛选，接收 `inputValue` `option` `direction` 三个参数，(`directionfooter(props, { direction }) =\u003e ReactNode-底部渲染函数listStyleobject|({direction: `left` | `right`}) =\u003e object-两个穿梭框的自定义样式，使用 `styles.section` 代替locale{ itemUnit: string; itemsUnit: string; searchPlaceholder: string{ itemUnit: `项`, itemsUnit: `项`, searchPlaceholder: `请输入搜索内容` }各种语言oneWaybooleanfalse展示为单向样式operationsstring\\[]\\[`\u003e`, `\u003c`]操作文案集合，顺序从上至下。使用 `actions` 代替operationStyleCSSProperties-操作栏的自定义样式，使用 `styles.actions` 代替paginationboolean | { pageSize: number, simple: boolean, showSizeChanger?:false使用分页样式，自定义渲染列表下无效render(record) =\u003e ReactNode-每行数据渲染函数，该函数的入参为 `dataSource` 中的项，返回值为 ReactElement。或者返回一个普通对象，其selectAllLabels(ReactNode | (info: { selectedCount: number, totalCount: number -自定义顶部多选框标题的集合selectedKeysstring\\[] | number\\[]\\[]设置哪些项应该被选中showSearchboolean | { placeholder:string,defaultValue:string }false是否显示搜索框，或可对两侧搜索框进行配置showSelectAllbooleantrue是否展示全选勾选框status'error' | 'warning'-设置校验状态stylesRecord\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | (info: { p-用于自定义组件内部各语义化结构的行内 style，支持对象或函数targetKeysstring\\[] | number\\[]\\[]显示在右侧框数据的 key 集合titlesReactNode\\[]-标题集合，顺序从左至右onChange(targetKeys, direction, moveKeys): void-选项在两栏之间转移时的回调函数onScroll(direction, event): void-选项列表滚动时的回调函数onSearch(direction: `left` | `right`, value: string): void-搜索框内容时改变时的回调函数onSelectChange(sourceSelectedKeys, targetSelectedKeys): void-选中项发生改变时的回调函数direction`left` | `right`-渲染列表的方向disabledboolean-是否禁用列表filteredItemsRecordType\\[]-过滤后的数据selectedKeysstring\\[] | number\\[]-选中的条目onItemSelect(key: string | number, selected: boolean)-勾选条目onItemSelectAll(keys: string\\[] | number\\[], selected: boolean)-勾选一组条目"
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 400,
+    "h": 249.71428571428572,
+    "text": "基本官方 basic：20 项，右栏默认 11-20。9 项Sourcecontent2content3content4content5content6content7content811 项Targetcontent1content11content12content13content14content15content16"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 425.2857142857143,
+    "w": 400,
+    "h": 249.71428571428572,
+    "text": "搜索官方 search：两侧搜索按 description 过滤。10 项content1content2content3content4content5content610 项content11content12content13content14content15content16"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 697,
+    "w": 463.3994140625,
+    "h": 249.71428571428578,
+    "text": "自定义操作官方 actions：自定义操作按钮文案。7 项content1content2content3content4content5content6content7to rightto left3 项content8content9content10"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 968.7142857142857,
+    "w": 400,
+    "h": 249.71428571428567,
+    "text": "自定义渲染官方 custom-item：标题+描述两行渲染。7 项content1description of content 1content2description of content 2content3description of content 3content4description of content 4content5description of content 5content6description of content 6content7description of content 73 项content8description of content 8content9description of content 9content10description of content 10"
+  },
+  "sec-demo-4": {
+    "x": 24,
+    "y": 1240.4285714285716,
+    "w": 400,
+    "h": 249.71428571428578,
+    "text": "自定义全选文案官方 custom-select-all-labels：全选文案自定义。全选左侧content1content2content3content4content5content6content7全选右侧content8content9content10"
+  },
+  "sec-demo-5": {
+    "x": 24,
+    "y": 1512.1428571428573,
+    "w": 400,
+    "h": 249.71428571428578,
+    "text": "单向官方 oneWay：仅左→右，无回退按钮。7 项content1content2content3content4content5content6content73 项content8content9content10"
+  },
+  "sec-demo-6": {
+    "x": 24,
+    "y": 1783.8571428571431,
+    "w": 400,
+    "h": 465.7142857142858,
+    "text": "校验状态官方 status：error / warning 面板边框。6 项content1content2content3content4content5content60 项暂无数据6 项content1content2content3content4content5content60 项暂无数据"
+  },
+  "sec-demo-7": {
+    "x": 24,
+    "y": 2271.5714285714284,
+    "w": 540,
+    "h": 337.7142857142858,
+    "text": "高级官方 advanced：分页 + 底部自定义刷新。10 项Sourcecontent1content2content3content4content5content6Reload left10 项Targetcontent11content12content13content14content15content16Reload right"
+  },
+  "sec-demo-8": {
+    "x": 24,
+    "y": 2631.285714285714,
+    "w": 400,
+    "h": 249.71428571428578,
+    "text": "大数据官方 large-data：1000 项虚拟滚动。990 项Sourcecontent1content2content3content4content5content6content710 项Targetcontent11content12content13content14content15content16content17"
+  },
+  "sec-demo-9": {
+    "x": 24,
+    "y": 2903,
+    "w": 876,
+    "h": 249.71428571428578,
+    "text": "表格穿梭官方 table-transfer：PanelRender 复用 Table。NameTagcontent1dogcontent2birdcontent3catcontent4dogcontent5birdcontent6catcontent7dogcontent8birdcontent9catcontent10dogName (target)Tagcontent11birdcontent12catcontent13dogcontent14birdcontent15catcontent16dogcontent17birdcontent18catcontent19dogcontent20bird"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 854.81494140625,
+    "h": 107.57142857142856,
+    "text": "说明· 穿梭框（对齐 antd Transfer 6.5.1：双栏 + 全选/搜索 + targetKeys 受控 + actions + oneWay + status + 分页 + PanelRender）· 几何官方 prepareComponentToken verbatim（listWidth=180/listHeight=200/listWidthLG=250/headerHeight=controlHeightLG/itemHeight=controlHeight）· 列表项复用 Checkbox；PanelRender 复用 Table（表格穿梭卡）；虚拟窗口支持 1000 项· 未实现：tree-transfer 树形穿梭（节点级禁用/勾选映射挂 DIFF-003）/component-token(F6)/style-class(C11)"
+  },
+  "tr-actions": {
+    "x": 24,
+    "y": 746.7142857142857,
+    "w": 463.3994140625,
+    "h": 200,
+    "text": "7 项content1content2content3content4content5content6content7to rightto left3 项content8content9content10"
+  },
+  "tr-actions#all-left": {
+    "x": 37,
+    "y": 755.7142857142857,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-actions#all-right": {
+    "x": 320.3994140625,
+    "y": 755.7142857142857,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-actions#item-left-1": {
+    "x": 25,
+    "y": 787.7142857142857,
+    "w": 178,
+    "h": 32,
+    "text": "content1"
+  },
+  "tr-actions#item-left-2": {
+    "x": 25,
+    "y": 819.7142857142857,
+    "w": 178,
+    "h": 32,
+    "text": "content2"
+  },
+  "tr-actions#item-left-3": {
+    "x": 25,
+    "y": 851.7142857142857,
+    "w": 178,
+    "h": 32,
+    "text": "content3"
+  },
+  "tr-actions#item-left-4": {
+    "x": 25,
+    "y": 883.7142857142857,
+    "w": 178,
+    "h": 32,
+    "text": "content4"
+  },
+  "tr-actions#item-left-5": {
+    "x": 25,
+    "y": 915.7142857142857,
+    "w": 178,
+    "h": 32,
+    "text": "content5"
+  },
+  "tr-actions#item-left-6": {
+    "x": 25,
+    "y": 947.7142857142857,
+    "w": 178,
+    "h": 32,
+    "text": "content6"
+  },
+  "tr-actions#item-left-7": {
+    "x": 25,
+    "y": 979.7142857142857,
+    "w": 178,
+    "h": 32,
+    "text": "content7"
+  },
+  "tr-actions#item-right-10": {
+    "x": 308.3994140625,
+    "y": 851.7142857142857,
+    "w": 178,
+    "h": 32,
+    "text": "content10"
+  },
+  "tr-actions#item-right-8": {
+    "x": 308.3994140625,
+    "y": 787.7142857142857,
+    "w": 178,
+    "h": 32,
+    "text": "content8"
+  },
+  "tr-actions#item-right-9": {
+    "x": 308.3994140625,
+    "y": 819.7142857142857,
+    "w": 178,
+    "h": 32,
+    "text": "content9"
+  },
+  "tr-actions#move-left": {
+    "x": 212,
+    "y": 848.7142857142857,
+    "w": 77.1796875,
+    "h": 24,
+    "text": "to left"
+  },
+  "tr-actions#move-right": {
+    "x": 212,
+    "y": 820.7142857142857,
+    "w": 87.3994140625,
+    "h": 24,
+    "text": "to right"
+  },
+  "tr-advanced": {
+    "x": 24,
+    "y": 2321.285714285714,
+    "w": 540,
+    "h": 288,
+    "text": "10 项Sourcecontent1content2content3content4content5content6Reload left10 项Targetcontent11content12content13content14content15content16Reload right"
+  },
+  "tr-advanced#all-left": {
+    "x": 37,
+    "y": 2330.285714285714,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-advanced#all-right": {
+    "x": 327,
+    "y": 2330.285714285714,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-advanced#item-left-1": {
+    "x": 25,
+    "y": 2418.285714285714,
+    "w": 248,
+    "h": 32,
+    "text": "content1"
+  },
+  "tr-advanced#item-left-2": {
+    "x": 25,
+    "y": 2450.285714285714,
+    "w": 248,
+    "h": 32,
+    "text": "content2"
+  },
+  "tr-advanced#item-left-3": {
+    "x": 25,
+    "y": 2482.285714285714,
+    "w": 248,
+    "h": 32,
+    "text": "content3"
+  },
+  "tr-advanced#item-left-4": {
+    "x": 25,
+    "y": 2514.285714285714,
+    "w": 248,
+    "h": 32,
+    "text": "content4"
+  },
+  "tr-advanced#item-left-5": {
+    "x": 25,
+    "y": 2546.285714285714,
+    "w": 248,
+    "h": 32,
+    "text": "content5"
+  },
+  "tr-advanced#item-left-6": {
+    "x": 25,
+    "y": 2578.285714285714,
+    "w": 248,
+    "h": 32,
+    "text": "content6"
+  },
+  "tr-advanced#item-right-11": {
+    "x": 315,
+    "y": 2418.285714285714,
+    "w": 248,
+    "h": 32,
+    "text": "content11"
+  },
+  "tr-advanced#item-right-12": {
+    "x": 315,
+    "y": 2450.285714285714,
+    "w": 248,
+    "h": 32,
+    "text": "content12"
+  },
+  "tr-advanced#item-right-13": {
+    "x": 315,
+    "y": 2482.285714285714,
+    "w": 248,
+    "h": 32,
+    "text": "content13"
+  },
+  "tr-advanced#item-right-14": {
+    "x": 315,
+    "y": 2514.285714285714,
+    "w": 248,
+    "h": 32,
+    "text": "content14"
+  },
+  "tr-advanced#item-right-15": {
+    "x": 315,
+    "y": 2546.285714285714,
+    "w": 248,
+    "h": 32,
+    "text": "content15"
+  },
+  "tr-advanced#item-right-16": {
+    "x": 315,
+    "y": 2578.285714285714,
+    "w": 248,
+    "h": 32,
+    "text": "content16"
+  },
+  "tr-advanced#move-left": {
+    "x": 282,
+    "y": 2423.285714285714,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-advanced#move-right": {
+    "x": 282,
+    "y": 2395.285714285714,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-advanced#search-left": {
+    "x": 37,
+    "y": 2374.285714285714,
+    "w": 224,
+    "h": 32,
+    "text": ""
+  },
+  "tr-advanced#search-right": {
+    "x": 327,
+    "y": 2374.285714285714,
+    "w": 224,
+    "h": 32,
+    "text": ""
+  },
+  "tr-basic": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 400,
+    "h": 200,
+    "text": "9 项Sourcecontent2content3content4content5content6content7content811 项Targetcontent1content11content12content13content14content15content16"
+  },
+  "tr-basic#all-left": {
+    "x": 37,
+    "y": 212.28571428571428,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-basic#all-right": {
+    "x": 257,
+    "y": 212.28571428571428,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-basic#item-left-2": {
+    "x": 25,
+    "y": 244.28571428571428,
+    "w": 178,
+    "h": 32,
+    "text": "content2"
+  },
+  "tr-basic#item-left-3": {
+    "x": 25,
+    "y": 276.2857142857143,
+    "w": 178,
+    "h": 32,
+    "text": "content3"
+  },
+  "tr-basic#item-left-4": {
+    "x": 25,
+    "y": 308.2857142857143,
+    "w": 178,
+    "h": 32,
+    "text": "content4"
+  },
+  "tr-basic#item-left-5": {
+    "x": 25,
+    "y": 340.2857142857143,
+    "w": 178,
+    "h": 32,
+    "text": "content5"
+  },
+  "tr-basic#item-left-6": {
+    "x": 25,
+    "y": 372.2857142857143,
+    "w": 178,
+    "h": 32,
+    "text": "content6"
+  },
+  "tr-basic#item-left-7": {
+    "x": 25,
+    "y": 404.2857142857143,
+    "w": 178,
+    "h": 32,
+    "text": "content7"
+  },
+  "tr-basic#item-left-8": {
+    "x": 25,
+    "y": 436.2857142857143,
+    "w": 178,
+    "h": 32,
+    "text": "content8"
+  },
+  "tr-basic#item-right-1": {
+    "x": 245,
+    "y": 244.28571428571428,
+    "w": 178,
+    "h": 32,
+    "text": "content1"
+  },
+  "tr-basic#item-right-11": {
+    "x": 245,
+    "y": 276.2857142857143,
+    "w": 178,
+    "h": 32,
+    "text": "content11"
+  },
+  "tr-basic#item-right-12": {
+    "x": 245,
+    "y": 308.2857142857143,
+    "w": 178,
+    "h": 32,
+    "text": "content12"
+  },
+  "tr-basic#item-right-13": {
+    "x": 245,
+    "y": 340.2857142857143,
+    "w": 178,
+    "h": 32,
+    "text": "content13"
+  },
+  "tr-basic#item-right-14": {
+    "x": 245,
+    "y": 372.2857142857143,
+    "w": 178,
+    "h": 32,
+    "text": "content14"
+  },
+  "tr-basic#item-right-15": {
+    "x": 245,
+    "y": 404.2857142857143,
+    "w": 178,
+    "h": 32,
+    "text": "content15"
+  },
+  "tr-basic#item-right-16": {
+    "x": 245,
+    "y": 436.2857142857143,
+    "w": 178,
+    "h": 32,
+    "text": "content16"
+  },
+  "tr-basic#move-left": {
+    "x": 212,
+    "y": 305.2857142857143,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-basic#move-right": {
+    "x": 212,
+    "y": 277.2857142857143,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-custom-item": {
+    "x": 24,
+    "y": 1018.4285714285713,
+    "w": 400,
+    "h": 200,
+    "text": "7 项content1description of content 1content2description of content 2content3description of content 3content4description of content 4content5description of content 5content6description of content 6content7description of content 73 项content8description of content 8content9description of content 9content10description of content 10"
+  },
+  "tr-custom-item#all-left": {
+    "x": 37,
+    "y": 1027.4285714285713,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-custom-item#all-right": {
+    "x": 257,
+    "y": 1027.4285714285713,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-custom-item#item-left-1": {
+    "x": 25,
+    "y": 1059.4285714285713,
+    "w": 178,
+    "h": 32,
+    "text": "content1description of content 1"
+  },
+  "tr-custom-item#item-left-2": {
+    "x": 25,
+    "y": 1091.4285714285713,
+    "w": 178,
+    "h": 32,
+    "text": "content2description of content 2"
+  },
+  "tr-custom-item#item-left-3": {
+    "x": 25,
+    "y": 1123.4285714285713,
+    "w": 178,
+    "h": 32,
+    "text": "content3description of content 3"
+  },
+  "tr-custom-item#item-left-4": {
+    "x": 25,
+    "y": 1155.4285714285713,
+    "w": 178,
+    "h": 32,
+    "text": "content4description of content 4"
+  },
+  "tr-custom-item#item-left-5": {
+    "x": 25,
+    "y": 1187.4285714285713,
+    "w": 178,
+    "h": 32,
+    "text": "content5description of content 5"
+  },
+  "tr-custom-item#item-left-6": {
+    "x": 25,
+    "y": 1219.4285714285713,
+    "w": 178,
+    "h": 32,
+    "text": "content6description of content 6"
+  },
+  "tr-custom-item#item-left-7": {
+    "x": 25,
+    "y": 1251.4285714285713,
+    "w": 178,
+    "h": 32,
+    "text": "content7description of content 7"
+  },
+  "tr-custom-item#item-right-10": {
+    "x": 245,
+    "y": 1123.4285714285713,
+    "w": 178,
+    "h": 32,
+    "text": "content10description of content 10"
+  },
+  "tr-custom-item#item-right-8": {
+    "x": 245,
+    "y": 1059.4285714285713,
+    "w": 178,
+    "h": 32,
+    "text": "content8description of content 8"
+  },
+  "tr-custom-item#item-right-9": {
+    "x": 245,
+    "y": 1091.4285714285713,
+    "w": 178,
+    "h": 32,
+    "text": "content9description of content 9"
+  },
+  "tr-custom-item#move-left": {
+    "x": 212,
+    "y": 1120.4285714285713,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-custom-item#move-right": {
+    "x": 212,
+    "y": 1092.4285714285713,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-custom-select-all-labels": {
+    "x": 24,
+    "y": 1290.1428571428573,
+    "w": 400,
+    "h": 200,
+    "text": "全选左侧content1content2content3content4content5content6content7全选右侧content8content9content10"
+  },
+  "tr-custom-select-all-labels#all-left": {
+    "x": 37,
+    "y": 1299.1428571428573,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-custom-select-all-labels#all-right": {
+    "x": 257,
+    "y": 1299.1428571428573,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-custom-select-all-labels#item-left-1": {
+    "x": 25,
+    "y": 1331.1428571428573,
+    "w": 178,
+    "h": 32,
+    "text": "content1"
+  },
+  "tr-custom-select-all-labels#item-left-2": {
+    "x": 25,
+    "y": 1363.1428571428573,
+    "w": 178,
+    "h": 32,
+    "text": "content2"
+  },
+  "tr-custom-select-all-labels#item-left-3": {
+    "x": 25,
+    "y": 1395.1428571428573,
+    "w": 178,
+    "h": 32,
+    "text": "content3"
+  },
+  "tr-custom-select-all-labels#item-left-4": {
+    "x": 25,
+    "y": 1427.1428571428573,
+    "w": 178,
+    "h": 32,
+    "text": "content4"
+  },
+  "tr-custom-select-all-labels#item-left-5": {
+    "x": 25,
+    "y": 1459.1428571428573,
+    "w": 178,
+    "h": 32,
+    "text": "content5"
+  },
+  "tr-custom-select-all-labels#item-left-6": {
+    "x": 25,
+    "y": 1491.1428571428573,
+    "w": 178,
+    "h": 32,
+    "text": "content6"
+  },
+  "tr-custom-select-all-labels#item-left-7": {
+    "x": 25,
+    "y": 1523.1428571428573,
+    "w": 178,
+    "h": 32,
+    "text": "content7"
+  },
+  "tr-custom-select-all-labels#item-right-10": {
+    "x": 245,
+    "y": 1395.1428571428573,
+    "w": 178,
+    "h": 32,
+    "text": "content10"
+  },
+  "tr-custom-select-all-labels#item-right-8": {
+    "x": 245,
+    "y": 1331.1428571428573,
+    "w": 178,
+    "h": 32,
+    "text": "content8"
+  },
+  "tr-custom-select-all-labels#item-right-9": {
+    "x": 245,
+    "y": 1363.1428571428573,
+    "w": 178,
+    "h": 32,
+    "text": "content9"
+  },
+  "tr-custom-select-all-labels#move-left": {
+    "x": 212,
+    "y": 1392.1428571428573,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-custom-select-all-labels#move-right": {
+    "x": 212,
+    "y": 1364.1428571428573,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-large-data": {
+    "x": 24,
+    "y": 2681,
+    "w": 400,
+    "h": 200,
+    "text": "990 项Sourcecontent1content2content3content4content5content6content710 项Targetcontent11content12content13content14content15content16content17"
+  },
+  "tr-large-data#all-left": {
+    "x": 37,
+    "y": 2690,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-large-data#all-right": {
+    "x": 257,
+    "y": 2690,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-large-data#item-left-1": {
+    "x": 25,
+    "y": 2722,
+    "w": 178,
+    "h": 32,
+    "text": "content1"
+  },
+  "tr-large-data#item-left-2": {
+    "x": 25,
+    "y": 2754,
+    "w": 178,
+    "h": 32,
+    "text": "content2"
+  },
+  "tr-large-data#item-left-3": {
+    "x": 25,
+    "y": 2786,
+    "w": 178,
+    "h": 32,
+    "text": "content3"
+  },
+  "tr-large-data#item-left-4": {
+    "x": 25,
+    "y": 2818,
+    "w": 178,
+    "h": 32,
+    "text": "content4"
+  },
+  "tr-large-data#item-left-5": {
+    "x": 25,
+    "y": 2850,
+    "w": 178,
+    "h": 32,
+    "text": "content5"
+  },
+  "tr-large-data#item-left-6": {
+    "x": 25,
+    "y": 2882,
+    "w": 178,
+    "h": 32,
+    "text": "content6"
+  },
+  "tr-large-data#item-left-7": {
+    "x": 25,
+    "y": 2914,
+    "w": 178,
+    "h": 32,
+    "text": "content7"
+  },
+  "tr-large-data#item-right-11": {
+    "x": 245,
+    "y": 2722,
+    "w": 178,
+    "h": 32,
+    "text": "content11"
+  },
+  "tr-large-data#item-right-12": {
+    "x": 245,
+    "y": 2754,
+    "w": 178,
+    "h": 32,
+    "text": "content12"
+  },
+  "tr-large-data#item-right-13": {
+    "x": 245,
+    "y": 2786,
+    "w": 178,
+    "h": 32,
+    "text": "content13"
+  },
+  "tr-large-data#item-right-14": {
+    "x": 245,
+    "y": 2818,
+    "w": 178,
+    "h": 32,
+    "text": "content14"
+  },
+  "tr-large-data#item-right-15": {
+    "x": 245,
+    "y": 2850,
+    "w": 178,
+    "h": 32,
+    "text": "content15"
+  },
+  "tr-large-data#item-right-16": {
+    "x": 245,
+    "y": 2882,
+    "w": 178,
+    "h": 32,
+    "text": "content16"
+  },
+  "tr-large-data#item-right-17": {
+    "x": 245,
+    "y": 2914,
+    "w": 178,
+    "h": 32,
+    "text": "content17"
+  },
+  "tr-large-data#move-left": {
+    "x": 212,
+    "y": 2783,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-large-data#move-right": {
+    "x": 212,
+    "y": 2755,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-oneWay": {
+    "x": 24,
+    "y": 1561.8571428571431,
+    "w": 400,
+    "h": 200,
+    "text": "7 项content1content2content3content4content5content6content73 项content8content9content10"
+  },
+  "tr-oneWay#all-left": {
+    "x": 37,
+    "y": 1570.8571428571431,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-oneWay#all-right": {
+    "x": 257,
+    "y": 1570.8571428571431,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-oneWay#item-left-1": {
+    "x": 25,
+    "y": 1602.8571428571431,
+    "w": 178,
+    "h": 32,
+    "text": "content1"
+  },
+  "tr-oneWay#item-left-2": {
+    "x": 25,
+    "y": 1634.8571428571431,
+    "w": 178,
+    "h": 32,
+    "text": "content2"
+  },
+  "tr-oneWay#item-left-3": {
+    "x": 25,
+    "y": 1666.8571428571431,
+    "w": 178,
+    "h": 32,
+    "text": "content3"
+  },
+  "tr-oneWay#item-left-4": {
+    "x": 25,
+    "y": 1698.8571428571431,
+    "w": 178,
+    "h": 32,
+    "text": "content4"
+  },
+  "tr-oneWay#item-left-5": {
+    "x": 25,
+    "y": 1730.8571428571431,
+    "w": 178,
+    "h": 32,
+    "text": "content5"
+  },
+  "tr-oneWay#item-left-6": {
+    "x": 25,
+    "y": 1762.8571428571431,
+    "w": 178,
+    "h": 32,
+    "text": "content6"
+  },
+  "tr-oneWay#item-left-7": {
+    "x": 25,
+    "y": 1794.8571428571431,
+    "w": 178,
+    "h": 32,
+    "text": "content7"
+  },
+  "tr-oneWay#item-right-10": {
+    "x": 245,
+    "y": 1666.8571428571431,
+    "w": 178,
+    "h": 32,
+    "text": "content10"
+  },
+  "tr-oneWay#item-right-8": {
+    "x": 245,
+    "y": 1602.8571428571431,
+    "w": 178,
+    "h": 32,
+    "text": "content8"
+  },
+  "tr-oneWay#item-right-9": {
+    "x": 245,
+    "y": 1634.8571428571431,
+    "w": 178,
+    "h": 32,
+    "text": "content9"
+  },
+  "tr-oneWay#move-right": {
+    "x": 212,
+    "y": 1649.8571428571431,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-search": {
+    "x": 24,
+    "y": 475,
+    "w": 400,
+    "h": 200,
+    "text": "10 项content1content2content3content4content5content610 项content11content12content13content14content15content16"
+  },
+  "tr-search#all-left": {
+    "x": 37,
+    "y": 484,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-search#all-right": {
+    "x": 257,
+    "y": 484,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-search#item-left-1": {
+    "x": 25,
+    "y": 572,
+    "w": 178,
+    "h": 32,
+    "text": "content1"
+  },
+  "tr-search#item-left-2": {
+    "x": 25,
+    "y": 604,
+    "w": 178,
+    "h": 32,
+    "text": "content2"
+  },
+  "tr-search#item-left-3": {
+    "x": 25,
+    "y": 636,
+    "w": 178,
+    "h": 32,
+    "text": "content3"
+  },
+  "tr-search#item-left-4": {
+    "x": 25,
+    "y": 668,
+    "w": 178,
+    "h": 32,
+    "text": "content4"
+  },
+  "tr-search#item-left-5": {
+    "x": 25,
+    "y": 700,
+    "w": 178,
+    "h": 32,
+    "text": "content5"
+  },
+  "tr-search#item-left-6": {
+    "x": 25,
+    "y": 732,
+    "w": 178,
+    "h": 32,
+    "text": "content6"
+  },
+  "tr-search#item-right-11": {
+    "x": 245,
+    "y": 572,
+    "w": 178,
+    "h": 32,
+    "text": "content11"
+  },
+  "tr-search#item-right-12": {
+    "x": 245,
+    "y": 604,
+    "w": 178,
+    "h": 32,
+    "text": "content12"
+  },
+  "tr-search#item-right-13": {
+    "x": 245,
+    "y": 636,
+    "w": 178,
+    "h": 32,
+    "text": "content13"
+  },
+  "tr-search#item-right-14": {
+    "x": 245,
+    "y": 668,
+    "w": 178,
+    "h": 32,
+    "text": "content14"
+  },
+  "tr-search#item-right-15": {
+    "x": 245,
+    "y": 700,
+    "w": 178,
+    "h": 32,
+    "text": "content15"
+  },
+  "tr-search#item-right-16": {
+    "x": 245,
+    "y": 732,
+    "w": 178,
+    "h": 32,
+    "text": "content16"
+  },
+  "tr-search#move-left": {
+    "x": 212,
+    "y": 577,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-search#move-right": {
+    "x": 212,
+    "y": 549,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-search#search-left": {
+    "x": 37,
+    "y": 528,
+    "w": 154,
+    "h": 32,
+    "text": ""
+  },
+  "tr-search#search-right": {
+    "x": 257,
+    "y": 528,
+    "w": 154,
+    "h": 32,
+    "text": ""
+  },
+  "tr-status": {
+    "x": 24,
+    "y": 1833.571428571429,
+    "w": 400,
+    "h": 416,
+    "text": "6 项content1content2content3content4content5content60 项暂无数据6 项content1content2content3content4content5content60 项暂无数据"
+  },
+  "tr-status-error#all-left": {
+    "x": 37,
+    "y": 1842.571428571429,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-status-error#all-right": {
+    "x": 257,
+    "y": 1842.571428571429,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-status-error#item-left-1": {
+    "x": 25,
+    "y": 1874.571428571429,
+    "w": 178,
+    "h": 32,
+    "text": "content1"
+  },
+  "tr-status-error#item-left-2": {
+    "x": 25,
+    "y": 1906.571428571429,
+    "w": 178,
+    "h": 32,
+    "text": "content2"
+  },
+  "tr-status-error#item-left-3": {
+    "x": 25,
+    "y": 1938.571428571429,
+    "w": 178,
+    "h": 32,
+    "text": "content3"
+  },
+  "tr-status-error#item-left-4": {
+    "x": 25,
+    "y": 1970.571428571429,
+    "w": 178,
+    "h": 32,
+    "text": "content4"
+  },
+  "tr-status-error#item-left-5": {
+    "x": 25,
+    "y": 2002.571428571429,
+    "w": 178,
+    "h": 32,
+    "text": "content5"
+  },
+  "tr-status-error#item-left-6": {
+    "x": 25,
+    "y": 2034.571428571429,
+    "w": 178,
+    "h": 32,
+    "text": "content6"
+  },
+  "tr-status-error#move-left": {
+    "x": 212,
+    "y": 1935.571428571429,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-status-error#move-right": {
+    "x": 212,
+    "y": 1907.571428571429,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-status-warning#all-left": {
+    "x": 37,
+    "y": 2058.571428571429,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-status-warning#all-right": {
+    "x": 257,
+    "y": 2058.571428571429,
+    "w": 16,
+    "h": 16,
+    "text": ""
+  },
+  "tr-status-warning#item-left-1": {
+    "x": 25,
+    "y": 2146.571428571429,
+    "w": 178,
+    "h": 32,
+    "text": "content1"
+  },
+  "tr-status-warning#item-left-2": {
+    "x": 25,
+    "y": 2178.571428571429,
+    "w": 178,
+    "h": 32,
+    "text": "content2"
+  },
+  "tr-status-warning#item-left-3": {
+    "x": 25,
+    "y": 2210.571428571429,
+    "w": 178,
+    "h": 32,
+    "text": "content3"
+  },
+  "tr-status-warning#item-left-4": {
+    "x": 25,
+    "y": 2242.571428571429,
+    "w": 178,
+    "h": 32,
+    "text": "content4"
+  },
+  "tr-status-warning#item-left-5": {
+    "x": 25,
+    "y": 2274.571428571429,
+    "w": 178,
+    "h": 32,
+    "text": "content5"
+  },
+  "tr-status-warning#item-left-6": {
+    "x": 25,
+    "y": 2306.571428571429,
+    "w": 178,
+    "h": 32,
+    "text": "content6"
+  },
+  "tr-status-warning#move-left": {
+    "x": 212,
+    "y": 2151.571428571429,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-status-warning#move-right": {
+    "x": 212,
+    "y": 2123.571428571429,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-status-warning#search-left": {
+    "x": 37,
+    "y": 2102.571428571429,
+    "w": 154,
+    "h": 32,
+    "text": ""
+  },
+  "tr-status-warning#search-right": {
+    "x": 257,
+    "y": 2102.571428571429,
+    "w": 154,
+    "h": 32,
+    "text": ""
+  },
+  "tr-table-transfer": {
+    "x": 24,
+    "y": 2952.714285714286,
+    "w": 876,
+    "h": 200,
+    "text": "NameTagcontent1dogcontent2birdcontent3catcontent4dogcontent5birdcontent6catcontent7dogcontent8birdcontent9catcontent10dogName (target)Tagcontent11birdcontent12catcontent13dogcontent14birdcontent15catcontent16dogcontent17birdcontent18catcontent19dogcontent20bird"
+  },
+  "tr-table-transfer#move-left": {
+    "x": 450,
+    "y": 3054.714285714286,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  },
+  "tr-table-transfer#move-right": {
+    "x": 450,
+    "y": 3026.714285714286,
+    "w": 24,
+    "h": 24,
+    "text": ""
+  }
+}

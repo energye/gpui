@@ -1,0 +1,109 @@
+{
+ "checks": [
+  {
+   "name": "栏宽",
+   "card": "基本",
+   "cls_contains": "ant-transfer-section",
+   "dim": "w",
+   "expect": 180
+  },
+  {
+   "name": "栏高",
+   "card": "基本",
+   "cls_contains": "ant-transfer-section",
+   "dim": "h",
+   "expect": 200
+  },
+  {
+   "name": "头高",
+   "card": "基本",
+   "cls_contains": "ant-transfer-list-header",
+   "dim": "h",
+   "expect": 40
+  },
+  {
+   "name": "头上内距",
+   "card": "基本",
+   "cls_contains": "ant-transfer-list-header",
+   "prop": "paddingTop",
+   "expect": 8
+  },
+  {
+   "name": "头左内距",
+   "card": "基本",
+   "cls_contains": "ant-transfer-list-header",
+   "prop": "paddingLeft",
+   "expect": 12
+  },
+  {
+   "name": "头底内距",
+   "card": "基本",
+   "cls_contains": "ant-transfer-list-header",
+   "prop": "paddingBottom",
+   "expect": 9
+  },
+  {
+   "name": "体高",
+   "card": "基本",
+   "cls_contains": "ant-transfer-list-body",
+   "dim": "h",
+   "expect": 158
+  },
+  {
+   "name": "项高",
+   "card": "基本",
+   "cls_contains": "ant-transfer-list-content-item",
+   "dim": "h",
+   "expect": 32
+  },
+  {
+   "name": "项上内距",
+   "card": "基本",
+   "cls_contains": "ant-transfer-list-content-item",
+   "prop": "paddingTop",
+   "expect": 5
+  },
+  {
+   "name": "项左内距",
+   "card": "基本",
+   "cls_contains": "ant-transfer-list-content-item",
+   "prop": "paddingLeft",
+   "expect": 12
+  },
+  {
+   "name": "项文字宽",
+   "card": "基本",
+   "cls_contains": "ant-transfer-list-content-item-text",
+   "dim": "w",
+   "expect": 130
+  },
+  {
+   "name": "勾选框宽",
+   "card": "基本",
+   "cls_contains": "ant-transfer-list-checkbox",
+   "dim": "w",
+   "expect": 16
+  },
+  {
+   "name": "操作钮宽",
+   "card": "基本",
+   "cls_contains": "ant-btn-icon-only",
+   "dim": "w",
+   "expect": 24
+  },
+  {
+   "name": "操作钮高",
+   "card": "基本",
+   "cls_contains": "ant-btn-icon-only",
+   "dim": "h",
+   "expect": 24
+  },
+  {
+   "name": "操作列高",
+   "card": "基本",
+   "cls_contains": "ant-transfer-actions",
+   "dim": "h",
+   "expect": 52
+  }
+ ]
+}

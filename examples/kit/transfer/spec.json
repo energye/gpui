@@ -1307,12 +1307,15 @@
     "stateMatrix": "targetKeys∈{空/部分/全}×selected×search×disabled×oneWay×status(error/warning)×pagination×theme(4)",
     "geometry": {
       "listWidth": "180（分页 250）",
-      "listHeight": "200",
+      "listHeight": "200（整栏高=头+体+边框；body=158·163）",
       "headerHeight": "controlHeightLG 40",
       "itemHeight": "controlHeight 32",
-      "itemPaddingBlock": "(32-22)/2=5",
+      "itemPaddingBlock": "(controlHeight−fontH)/2 = 5·4",
       "radius": "borderRadiusLG",
-      "actionGap": "marginXS 8"
+      "actionGap": "marginXS 8",
+      "contentWidth": "178（ListW−2 边框；分页 250−2）",
+      "headerPadding": "padT 8·6 / padL·R 12·8 / padB 9·7（paddingSM 横向）",
+      "actionButton": "图标箭头 icon-only 24·21（controlHeightSM），两钮间距 marginXXS 4"
     },
     "interactionRules": "勾选/全选半选/搜索过滤/左右移动/分页/一键 reload（footer）/PanelRender 自定义",
     "demoCoverage": "10/11 官方非 debug（tree-transfer DIFF-003；component-token F6/style-class C11；_semantic 工具）",
@@ -1697,7 +1700,7 @@
               {
                 "kind": "fact",
                 "expr": "fact:tr.large-data.mounted",
-                "expect": 9
+                "expect": 7
               }
             ]
           }

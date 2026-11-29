@@ -320,7 +320,8 @@ func (s *transferState) Build(ctx BuildContext) Widget {
 
 func (s *transferState) buildRoot(ctx BuildContext) Widget {
 	p := s.props
-	r := ResolveTransfer(ctx.Theme(), p)
+	seed := ctx.Theme()
+	r := ResolveTransfer(seed, p)
 	leftW := r.ListW
 	rightW := r.ListW
 	if p.Pagination {
@@ -336,19 +337,22 @@ func (s *transferState) buildRoot(ctx BuildContext) Widget {
 	}
 	left := s.panel(ctx, r, "left", leftW)
 	right := s.panel(ctx, r, "right", rightW)
-	// 操作按钮。
-	labels := p.Actions
-	if len(labels) == 0 {
-		labels = []string{">", "<"}
+	// 操作按钮（官方 Actions 默认=箭头图标 icon-only 24×24；自定义文案则图标+文字）。
+	var rightLabel, leftLabel string
+	if len(p.Actions) >= 1 {
+		rightLabel = p.Actions[0]
+	}
+	if len(p.Actions) >= 2 {
+		leftLabel = p.Actions[1]
 	}
 	var btns []Widget
-	addBtn := func(label string, dir string) {
+	addBtn := func(icon, label, dir string) {
 		src := "left"
 		if dir == "left" {
 			src = "right"
 		}
 		enabled := len(s.sideSelected(src)) > 0 && !p.Disabled
-		bp := ButtonProps{Title: label, Size: ButtonSizeSmall, Color: ButtonColorPrimary, Variant: ButtonVariantSolid,
+		bp := ButtonProps{Icon: icon, Title: label, Size: ButtonSizeSmall, Color: ButtonColorPrimary, Variant: ButtonVariantSolid,
 			OnTap: func() {
 				if enabled {
 					s.move(dir)
@@ -359,14 +363,15 @@ func (s *transferState) buildRoot(ctx BuildContext) Widget {
 		}
 		btns = append(btns, tbAnchor(p.TrackID, "#move-"+dir, Button(bp)))
 	}
-	if len(labels) > 0 {
-		addBtn(labels[0], "right")
+	addBtn("right", rightLabel, "right")
+	if !p.OneWay {
+		addBtn("left", leftLabel, "left")
 	}
-	if !p.OneWay && len(labels) > 1 {
-		addBtn(labels[1], "left")
-	}
-	btnsWidget := ColumnSpacing(r.ActionGap, btns...)
-	topPad := r.HeaderH + (r.ListH-float64(len(btns))*24-float64(len(btns)-1)*r.ActionGap)/2
+	btnsWidget := ColumnSpacing(seed.MarginXXS, btns...)
+	btnH := ResolveButton(ctx.Theme(), ButtonProps{Size: ButtonSizeSmall}).Height
+	totalBtnH := float64(len(btns))*btnH + float64(len(btns)-1)*seed.MarginXXS
+	// 官方按钮在整栏高（listHeight）内垂直居中（含头部高度）。
+	topPad := (r.ListH - totalBtnH) / 2
 	if topPad < 0 {
 		topPad = 0
 	}
@@ -385,6 +390,10 @@ func (s *transferState) panel(ctx BuildContext, r TransferResolved, dir string, 
 	if p.Disabled {
 		bg = r.DisabledBg
 	}
+	lw := seed.LineWidth
+	contentW := width - 2*lw                 // 边框内内容宽（180→178）
+	bodyRegion := r.ListH - r.HeaderH - 2*lw // 头部下内容区高（200-40-2=158）
+	searchH := 0.0
 	var kids []Widget
 	if p.PanelRender != nil {
 		items := s.filtered(dir)
@@ -402,47 +411,32 @@ func (s *transferState) panel(ctx BuildContext, r TransferResolved, dir string, 
 				}
 			},
 		}
-		kids = append(kids, SizedBox(width, r.ListH, p.PanelRender(state)))
+		kids = append(kids, SizedBox(contentW, bodyRegion, p.PanelRender(state)))
 	} else {
-		// 头部（全选 + 标题 + 计数）。
+		// 头部（全选 + 下拉 + 计数 + 右对齐标题）。
 		title := ""
 		if dir == "left" {
 			title = p.Titles[0]
 		} else {
 			title = p.Titles[1]
 		}
-		count := len(s.sideAll(dir))
-		loc := TransferLocaleResolved(p, ctx.Locale())
-		var head []Widget
-		if TransferShowSelectAll(p) {
-			checked, ind := s.headerState(dir)
-			cb := tbAnchor(p.TrackID, "#all-"+dir, Checkbox(CheckboxProps{Checked: checked, CheckedSet: true, Indeterminate: ind, Disabled: p.Disabled,
-				OnChange: func(v bool) { s.toggleAll(dir, v) }}))
-			label := ""
-			if dir == "left" {
-				label = p.SelectAllLabels[0]
-			} else {
-				label = p.SelectAllLabels[1]
-			}
-			if label != "" {
-				head = append(head, cb, SizedBox(8, 0, nil), Text(label, TextSize(seed.FontSizeSM), TextColor(r.Text)))
-			} else {
-				head = append(head, cb)
+		totalCount := len(s.filtered(dir))
+		selectedCount := 0
+		for _, it := range s.filtered(dir) {
+			if !it.Disabled && s.isSelected(it.Key) {
+				selectedCount++
 			}
 		}
-		head = append(head, Text(title, TextSize(seed.FontSize), TextColor(r.Text), TextWeight(600)))
-		countText := Text(fmt.Sprintf("%d %s", count, loc.ItemUnit), TextSize(seed.FontSizeSM), TextColor(r.CountColor))
-		header := SizedBox(width, r.HeaderH, DecoratedBox(prim.DecorSpec{Bg: r.Bg, Border: r.HeaderDivider, BorderBottomWidth: 1, BorderWidth: 0},
-			Padding(EdgeInsets{Left: 8, Right: 8, Top: r.HeaderPadV, Bottom: r.HeaderPadV},
-				RowMin(append(head, SizedBox(12, 0, nil), countText)...))))
-		kids = append(kids, header)
-		// 搜索。
+		loc := TransferLocaleResolved(p, ctx.Locale())
+		kids = append(kids, s.buildHeader(ctx, r, dir, title, totalCount, selectedCount, loc, contentW, seed))
+		// 搜索（官方 body-search-wrapper padding=paddingSM，占 body 内一段）。
 		if p.ShowSearch {
+			searchH = seed.ControlHeight + 2*seed.PaddingSM
 			val := s.leftSearch
 			if dir == "right" {
 				val = s.rightSearch
 			}
-			ip := tbAnchor(p.TrackID, "#search-"+dir, Input(InputProps{Value: val, ValueSet: true, Width: width - r.SearchPad*2,
+			ip := tbAnchor(p.TrackID, "#search-"+dir, Input(InputProps{Value: val, ValueSet: true, Width: contentW - 2*seed.PaddingSM,
 				Placeholder: localePlaceholder(p, ctx.Locale()),
 				Disabled:    p.Disabled,
 				OnChange: func(v string) {
@@ -456,9 +450,13 @@ func (s *transferState) panel(ctx BuildContext, r TransferResolved, dir string, 
 					}
 					s.requestWake()
 				}}))
-			kids = append(kids, Padding(EdgeInsetsAll(r.SearchPad), ip))
+			kids = append(kids, SizedBox(contentW, searchH, Padding(EdgeInsetsAll(seed.PaddingSM), ip)))
 		}
-		// 列表（虚拟窗口）。
+		// 列表（虚拟窗口，占 body 剩余高度）。
+		contentH := bodyRegion - searchH
+		if contentH < 0 {
+			contentH = 0
+		}
 		items := s.visibleItems(dir)
 		win := s.leftWin
 		if dir == "right" {
@@ -473,17 +471,17 @@ func (s *transferState) panel(ctx BuildContext, r TransferResolved, dir string, 
 			}
 		}
 		win.Extent = r.ItemH
-		win.SetHeight(r.ListH)
-		listW := width
+		win.SetHeight(contentH)
+		listW := contentW
 		vw := VirtualWindow{Count: len(items), Width: listW, Extent: r.ItemH, Window: win,
 			Builder: func(i int) Widget { return s.itemRow(ctx, r, dir, listW, items[i]) }}
 		content := SizedBox(listW, float64(len(items))*r.ItemH, vw)
 		var list Widget
-		list = SizedBox(width, r.ListH, ScrollViewBoth(content, r.ListH, func(x, y float64) {
+		list = SizedBox(contentW, contentH, ScrollViewBoth(content, contentH, func(x, y float64) {
 			win.SetOffset(y)
 		}, nil))
 		if len(items) == 0 {
-			list = SizedBox(width, r.ListH, Center(Text(TransferLocaleResolved(p, ctx.Locale()).NotFoundContent, TextSize(seed.FontSizeSM), TextColor(r.DescColor))))
+			list = SizedBox(contentW, contentH, Center(Text(TransferLocaleResolved(p, ctx.Locale()).NotFoundContent, TextSize(seed.FontSizeSM), TextColor(r.DescColor))))
 		}
 		kids = append(kids, list)
 		if p.Footer != nil {
@@ -497,8 +495,71 @@ func (s *transferState) panel(ctx BuildContext, r TransferResolved, dir string, 
 			kids = append(kids, Padding(EdgeInsetsAll(8), Pagination(pg)))
 		}
 	}
-	return SizedBox(width, 0, DecoratedBox(prim.DecorSpec{Bg: bg, Border: border, BorderWidth: 1, Radius: r.Radius},
-		ColumnMin(kids...)))
+	h := r.ListH
+	if p.Footer != nil || p.Pagination {
+		h = 0 // 含 footer/分页时高度自适应（官方分页在 body 内，见差异挂账）
+	}
+	return SizedBox(width, h, DecoratedBox(prim.DecorSpec{Bg: bg, Border: border, BorderWidth: lw, Radius: r.Radius},
+		Padding(EdgeInsetsAll(lw), ColumnMin(kids...))))
+}
+
+// buildHeader renders the list header：全选勾选 + 下拉箭头 + 计数（left）+ 右对齐标题。
+// 官方 Section.tsx 头部 `> *:not(:last-child){marginInlineEnd:4}` + title `marginInlineStart:auto`。
+func (s *transferState) buildHeader(ctx BuildContext, r TransferResolved, dir, title string, totalCount, selectedCount int, loc TransferLocale, contentW float64, seed theme.Tokens) Widget {
+	p := s.props
+	innerW := contentW - 2*seed.PaddingSM
+	label := fmt.Sprintf("%d %s", totalCount, loc.ItemUnit)
+	if selectedCount > 0 {
+		label = fmt.Sprintf("%d/%d %s", selectedCount, totalCount, loc.ItemUnit)
+	}
+	var selAll string
+	if dir == "left" && len(p.SelectAllLabels) > 0 {
+		selAll = p.SelectAllLabels[0]
+	} else if dir == "right" && len(p.SelectAllLabels) > 1 {
+		selAll = p.SelectAllLabels[1]
+	}
+	if selAll != "" {
+		label = selAll
+	}
+	var row []Widget
+	used := 0.0
+	add := func(w Widget, wpx float64) {
+		if len(row) > 0 {
+			row = append(row, SizedBox(4, 0, nil))
+			used += 4
+		}
+		row = append(row, w)
+		used += wpx
+	}
+	if TransferShowSelectAll(p) {
+		all, ind := s.headerState(dir)
+		cb := tbAnchor(p.TrackID, "#all-"+dir, Checkbox(CheckboxProps{Checked: all, CheckedSet: true, Indeterminate: ind, Disabled: p.Disabled,
+			OnChange: func(v bool) { s.toggleAll(dir, v) }}))
+		add(cb, 16)
+		dd := Icon(IconProps{Name: "down", Variant: "outlined", Size: seed.FontSizeIcon, SizeSet: true, Color: colorString(r.Text), ColorSet: true, Decorative: true})
+		add(dd, seed.FontSizeIcon)
+	}
+	countText := Text(label, TextSize(seed.FontSize), TextColor(r.CountColor))
+	add(countText, transferMeasureWidth(ctx, seed.FontSize, label))
+	titleW := transferMeasureWidth(ctx, seed.FontSize, title)
+	spacer := innerW - used - titleW
+	if spacer < 0 {
+		spacer = 0
+	}
+	row = append(row, SizedBox(spacer, 0, nil), Text(title, TextSize(seed.FontSize), TextColor(r.Text)))
+	return SizedBox(contentW, r.HeaderH,
+		DecoratedBox(prim.DecorSpec{Bg: r.Bg, Border: r.HeaderDivider, BorderBottomWidth: 1, BorderWidth: 0},
+			Padding(EdgeInsets{Left: seed.PaddingSM, Right: seed.PaddingSM, Top: r.HeaderPadV - seed.LineWidth, Bottom: r.HeaderPadV},
+				RowMin(row...))))
+}
+
+// transferMeasureWidth measures a text width under the current theme/face.
+func transferMeasureWidth(ctx BuildContext, fontSize float64, text string) float64 {
+	if text == "" {
+		return 0
+	}
+	lbl := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fontSize}, Seed: ctx.Theme(), Face: ctx.Face()})
+	return lbl.MeasureWidth(text)
 }
 
 func localePlaceholder(p TransferProps, lang string) string {
@@ -555,11 +616,11 @@ func (s *transferItemState) Build(ctx BuildContext) Widget {
 	row := RowMin(
 		Checkbox(CheckboxProps{Checked: checked, CheckedSet: true, Disabled: it.Disabled || t.props.Disabled,
 			OnChange: func(v bool) { t.toggleSelect(w.dir, it.Key, v) }}),
-		SizedBox(8, 0, nil),
+		SizedBox(seed.MarginXS, 0, nil),
 		content,
 	)
 	box := SizedBox(w.width, r.ItemH, DecoratedBox(prim.DecorSpec{Bg: bg},
-		Padding(EdgeInsets{Left: 8, Right: 8, Top: r.ItemPadBlock, Bottom: r.ItemPadBlock}, row)))
+		Padding(EdgeInsets{Left: seed.PaddingSM, Right: seed.PaddingSM, Top: r.ItemPadBlock, Bottom: r.ItemPadBlock}, row)))
 	return tbAnchor(t.props.TrackID, "#item-"+w.dir+"-"+it.Key, GestureBox(box, GestureProps{Label: "transfer-item-" + it.Key, OnState: func(st WidgetState) {
 		h := st.Has(StateHover)
 		if h != s.hover {

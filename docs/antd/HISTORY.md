@@ -3365,3 +3365,23 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 11 行 0 红 0 unmatched；officialrect red=0（unmatched=25 报告面）；api-audit red=0；coverage PASS（6 分区 15 用例 apiRows=51）；`go test ./ui/kit ./examples/kit/tree` 绿。
 - **评估（转 🟩）：是**——真实缺口清零；余为既有声明差异。
 - **提交**：本提交（`[组件] Tree 收口：选中底/展开器/单选行为 + 官方四主题读数（🟨→🟩）`）。
+
+### 组件轮：Transfer 收口（🟨→🟩，第五十五个）（F5 数据族，2026-11-29）
+
+- **实现**：
+  - **栏总高=200（根因修正）**：官方 `.ant-transfer-list{height:listHeight}`——listHeight 是整栏高（头 + 体 + 边框），此前把 listHeight 当滚动体高再叠 40 头 → 整栏 240（高出 40）。改：栏定高 ListH，内容区 = ListH−头−2 边框（body 158·163），头部定 HeaderH。
+  - **内容宽 178（边框内缩）**：DecoratedBox 边框画在盒内、不内缩子项，此前 header/item 用整宽 180 盖住左右 1px 边框。改：栏外宽 = ListW，内层 Padding(线宽) 后内容 = ListW−2，header/item/列表全用 178。
+  - **头部内距**：官方 `padding: (transferHeaderVerticalPadding−lineWidth) paddingSM transferHeaderVerticalPadding` → padT 8·6 / padL·R 12·8 / padB 9·7（此前 padL 8、padT 9）。
+  - **头部结构**：按 Section.tsx——全选勾选 + 下拉箭头（DownOutlined）+ 计数（selected/total）+ 右对齐标题（`marginInlineStart:auto`，用实测宽度算填充 spacer）；子项间距固定 4（官方 magic number）。
+  - **项内距**：padT 5·4（itemPaddingBlock）/ padL·R 12·8（paddingSM）；项内勾选→文字间距改 `marginXS`（default 8 / compact 4，此前硬编码 8 → compact 文字宽差 4）。
+  - **操作钮**：官方 `actions||operations||[]`=空 → 图标箭头 `Button(icon=right/left, small, primary)` icon-only 24·21；默认不再渲染 ">" 文本（DefaultTransferProps 去 Actions 默认）；两钮垂直间距 `marginXXS`=4（此前用 8）、整栏高内垂直居中（此前多加了头高偏移）。
+- **spec**：6 分区 15 用例不变；`tr.large-data.mounted` 事实 9→7（体高 200→158 后虚拟窗口挂载行数正确下降，V9）；benchmark 几何更新（listHeight=整栏高/body=158）。
+- **性能**：mount 0.04ms 量级 / 稳态 0 帧（静态窗）；本轮无逐帧路径改动。
+- **冗余复盘**：几何/颜色单点 `ResolveTransfer`；头部构建单点 `buildHeader`；文字测宽单点 `transferMeasureWidth`；操作钮/勾选复用 Button/Checkbox/Icon；下拉箭头复用 `Icon` 原语。无重复副本。
+- **根因与修复层**：缺口=整栏高被叠成 240（listHeight 语义误用）、内容盖边框、内距 8 非 12、操作钮渲染 ">" 文本（应图标）、compact 项间距硬编码。全部修在组件层 `transfer_render.go` + `transfer_props.go`（能力所在层，非示例绕）。
+- **方案取舍**：标题右对齐用实测 Text 宽度算 spacer（kit 无 flex 填充件；不新造引擎件，按需就地测宽，更优解=通用 flex spacer 原语，暂不为此单例引入）。footer/分页卡片仍自适应高（官方分页在 body 内降到 200，此路径未改，挂既有差异）。
+- **完美形态四象限**：API 25 implemented/7 diff U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 15 行 0 红 0 unmatched U；交互 15 例（勾选/移动/搜索/全选/单向）U；动画 无。
+- **未做（如实标注）**：tree-transfer（树形穿梭 DIFF-003）/selectionsIcon 下拉菜单/classNames·styles(C11)/onScroll/分页在 200 内降体高——维持既有挂账。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 15 行 0 红 0 unmatched；api-audit red=0（25 implemented+7 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/transfer` 绿。
+- **评估（转 🟩）：是**——栏/头/体/项/钮几何全部对齐官方读数；余为既有声明差异。
+- **提交**：本提交（`[组件] Transfer 收口：栏 200/内容 178/头项内距/操作钮箭头 + 官方四主题读数（🟨→🟩）`）。
