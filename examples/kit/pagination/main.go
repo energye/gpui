@@ -37,12 +37,13 @@ const windowW, windowH = 1200, 800
 
 const (
 	pgBasic = "基本"
-	pgMany  = "多页"
-	pgSmall = "小尺寸"
-	pgDis   = "禁用"
+	pgMany  = "更多"
 )
 
-var pgLastPage int
+var (
+	pgLastPage    int
+	pgChangeCount int
+)
 
 type pgFixture struct {
 	ID    string
@@ -56,42 +57,38 @@ func pgFixtures() []pgFixture {
 	f0 := def
 	f0.TrackID = "pg#0"
 	f0.Total = 50
+	f0.OnChange = func(page, size int) { pgLastPage = page; pgChangeCount++ }
 
 	f1 := def
 	f1.TrackID = "pg#1"
 	f1.Total = 500
 	f1.CurrentSet = true
 	f1.Current = 6
-
-	f2 := def
-	f2.TrackID = "pg#2"
-	f2.Total = 50
-	f2.Size = "small"
-
-	f3 := def
-	f3.TrackID = "pg#3"
-	f3.Total = 50
-	f3.Disabled = true
+	f1.OnChange = func(page, size int) { pgLastPage = page; pgChangeCount++ }
 
 	return []pgFixture{
 		{ID: "pg#0", Demo: pgBasic, Props: f0},
 		{ID: "pg#1", Demo: pgMany, Props: f1},
-		{ID: "pg#2", Demo: pgSmall, Props: f2},
-		{ID: "pg#3", Demo: pgDis, Props: f3},
 	}
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	r := kit.ResolvePagination(tokens)
 	for i, f := range pgFixtures() {
 		id := fmt.Sprintf("pg#%d.", i)
 		inst := kit.BuildPagination(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
-		out[id+"page_count"] = inst.PageCount()
-		out[id+"current"] = inst.Current()
-		out[id+"size"] = f.Props.Size
-		out[id+"disabled"] = f.Props.Disabled
+		out[id+"page_count"] = float64(inst.PageCount())
+		out[id+"current"] = float64(inst.Current())
+		out[id+"item_size"] = r.ItemSize
+		out[id+"gap"] = r.ItemGap
+		out[id+"radius"] = r.Radius
+		out[id+"active_color"] = r.ItemActiveColor
+		out[id+"item_bg"] = r.ItemBg
+		out[id+"border"] = r.Border
 	}
 	out["pg.last_page"] = float64(pgLastPage)
+	out["pg.change_count"] = float64(pgChangeCount)
 	return out
 }
 
@@ -120,16 +117,14 @@ func pgPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "pagination", Title: "Pagination 分页",
 		What: []string{
-			"分页器（对齐 antd Pagination 6.5.1：页码列表 + prev/next + 省略号 + 尺寸）",
-			"几何官方 prepareComponentToken verbatim（itemSize=controlHeight=32/itemSizeSM=24/itemSizeLG=40、itemActiveColor=colorPrimary、itemActiveBg=colorBgContainer、项间距 marginXS=8）",
+			"分页器（对齐 antd Pagination 6.5.1：页码列表 + prev/next 图标 + 省略号 + 尺寸）",
+			"官方几何：itemSize=controlHeight 32（small 24 / large 40，compact 28）、项间距 marginXS 8（compact 4）、圆角 6、页码项白底+选中主色描边、prev/next 无边框图标（12px）、激活文字 colorPrimary",
 			"实例模式：页码计算（首末页常显 + 当前页±窗口 + 省略号）；点击项命中区切页（受控只回调）",
-			"未实现：size changer(DIFF-001)/quick jumper(DIFF-002)/classNames(DIFF-003)",
+			"未实现：size changer(DIFF-001)/quick jumper(DIFF-002)/classNames(DIFF-003)/simple 输入框(DIFF-004)",
 		},
 		Demos: []doc.Demo{
 			{Title: pgBasic, Note: "官方 basic：total 50 五页。", Build: func(ctx kit.BuildContext) kit.Widget { return pgRow(pgBasic) }},
 			{Title: pgMany, Note: "官方 more：total 500 当前第 6 页省略号。", Build: func(ctx kit.BuildContext) kit.Widget { return pgRow(pgMany) }},
-			{Title: pgSmall, Note: "官方 mini：small 尺寸。", Build: func(ctx kit.BuildContext) kit.Widget { return pgRow(pgSmall) }},
-			{Title: pgDis, Note: "官方 disabled：禁用态。", Build: func(ctx kit.BuildContext) kit.Widget { return pgRow(pgDis) }},
 		},
 		API: paginationAPITable(),
 	}
@@ -183,7 +178,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit pagination — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit pagination — 2 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, pgPage{})
 	if err != nil {
@@ -236,7 +231,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F5-pagination", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F5-pagination", "ok": true, "demos": 2, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

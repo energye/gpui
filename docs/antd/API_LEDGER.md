@@ -1628,3 +1628,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/breadcrumb_render.go` | 条目宽=文字宽（去额外内距）、分隔符左右 marginXS、行高=fontSize×lineHeight；`itemRender` 经 `itemText` 参与测量/绘制；`href`/`path` 参与可点击判定 | 官方几何与字段消费 |
 | 示例 | `examples/kit/breadcrumb` | 2 官方卡（基本 / 分隔符）；facts 覆盖条目数/分隔符/行高/间距/三色 + 点击回调布尔；`official_dom_*.json` + `officialcheck_*.json` 四主题各 7 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Pagination 收口：页码项/prev-next 几何）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/pagination_render.go` | 页码项白底 + 选中主色描边、未选中不描边；prev/next 改 12px `left/right` anticon（disabled colorTextDisabled）；省略号无底无框 | 官方几何 |
+| 示例 | `examples/kit/pagination` | 2 官方卡（基本 / 更多）；facts 覆盖页数/当前页/项尺寸/间距/圆角/颜色 + next 切页回调；`official_dom_*.json` + `officialcheck_*.json` 四主题各 9 行 | 四主题读数 0 红 0 unmatched |

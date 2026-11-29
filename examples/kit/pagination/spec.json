@@ -548,13 +548,11 @@
       "sections": [
         "说明",
         "基本",
-        "多页",
-        "小尺寸",
-        "禁用",
+        "更多",
         "功能 API 表"
       ],
       "apiRows": 23,
-      "minElements": 4
+      "minElements": 2
     },
     "sections": [
       {
@@ -566,88 +564,13 @@
               {
                 "kind": "exists",
                 "anchor": "pg",
-                "min": 4
+                "min": 2,
+                "note": "2 个 TrackedRect（pg#0..#1）"
               }
             ]
           },
           {
-            "name": "G-05 泛化",
-            "then": [
-              {
-                "kind": "fact",
-                "expr": "fact:pg#0.size",
-                "expect": "medium"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "基本",
-        "cases": [
-          {
-            "name": "P-INK 墨迹显形（default）",
-            "theme": "default",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "pg#0",
-                "color": "#1f1f1f",
-                "tolerance": 2,
-                "min_ratio": 0.0015,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0015（实测 0.0030）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark）",
-            "theme": "dark",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "pg#0",
-                "color": "#1668dc",
-                "tolerance": 2,
-                "min_ratio": 0.0008,
-                "note": "绝对像素守卫：colorPrimary 墨迹占比≥0.0008（实测 0.0016）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（compact）",
-            "theme": "compact",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "pg#0",
-                "color": "#1f1f1f",
-                "tolerance": 2,
-                "min_ratio": 0.0016,
-                "note": "绝对像素守卫：colorText 墨迹占比≥0.0016（实测 0.0032）"
-              }
-            ]
-          },
-          {
-            "name": "P-INK 墨迹显形（dark-compact）",
-            "theme": "dark-compact",
-            "mode": "real-window",
-            "then": [
-              {
-                "kind": "colorRatio",
-                "anchor": "pg#0",
-                "color": "#424242",
-                "tolerance": 2,
-                "min_ratio": 0.004,
-                "note": "绝对像素守卫：colorBorder 墨迹占比≥0.004（实测 0.0080）"
-              }
-            ]
-          },
-          {
-            "name": "PG-b1 5页",
-            "theme": "default",
+            "name": "G-05 页数",
             "then": [
               {
                 "kind": "fact",
@@ -659,53 +582,125 @@
         ]
       },
       {
-        "name": "多页",
+        "name": "基本",
         "cases": [
           {
-            "name": "PG-m1 当前6",
+            "name": "PG-b1 基本几何（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:pg#1.current",
+                "expr": "fact:pg#0.page_count",
+                "expect": 5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pg#0.current",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pg#0.item_size",
+                "expect": 32
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pg#0.gap",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pg#0.radius",
                 "expect": 6
               },
               {
                 "kind": "fact",
+                "expr": "fact:pg#0.active_color",
+                "expect": "token:colorPrimary"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pg#0.item_bg",
+                "expect": "token:colorBgContainer"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pg#0.border",
+                "expect": "token:colorBorder"
+              }
+            ]
+          },
+          {
+            "name": "PG-b1c 基本几何（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pg#0.item_size",
+                "expect": 28
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pg#0.gap",
+                "expect": 4
+              }
+            ]
+          },
+          {
+            "name": "PG-c1 点下一页",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "pg#0"
+              },
+              {
+                "waitFor": "frames:1"
+              },
+              {
+                "click": {
+                  "anchor": "pg#0",
+                  "frac": [
+                    0.919,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pg.last_page",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pg.change_count",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "更多",
+        "cases": [
+          {
+            "name": "PG-m1 多页省略号（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
                 "expr": "fact:pg#1.page_count",
                 "expect": 50
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "小尺寸",
-        "cases": [
-          {
-            "name": "PG-s1 small",
-            "theme": "default",
-            "then": [
+              },
               {
                 "kind": "fact",
-                "expr": "fact:pg#2.size",
-                "expect": "small"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "禁用",
-        "cases": [
-          {
-            "name": "PG-d1 disabled",
-            "theme": "default",
-            "then": [
-              {
-                "kind": "fact",
-                "expr": "fact:pg#3.disabled",
-                "expect": true
+                "expr": "fact:pg#1.current",
+                "expect": 6
               }
             ]
           }

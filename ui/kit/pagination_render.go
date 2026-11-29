@@ -22,25 +22,25 @@ import (
 
 // PaginationInstance owns one mounted Pagination render tree.
 type PaginationInstance struct {
-	props   PaginationProps
-	ctx     ScopeCtx
-	r       PaginationResolved
-	current int
-	region  *behavior.InteractiveRegion
-	face    *rendering.RenderBox
-	outer   rendering.RenderObject
-	items   []paginationItem
+	props    PaginationProps
+	ctx      ScopeCtx
+	r        PaginationResolved
+	current  int
+	region   *behavior.InteractiveRegion
+	face     *rendering.RenderBox
+	outer    rendering.RenderObject
+	items    []paginationItem
 	sizeChip rendering.Rect
-	w, h    float64
+	w, h     float64
 }
 
 type paginationItem struct {
-	label  string
-	page   int  // 0 = 非页码（prev/next/ellipsis）
-	kind   string // prev | page | next | ellipsis
-	active bool
+	label    string
+	page     int    // 0 = 非页码（prev/next/ellipsis）
+	kind     string // prev | page | next | ellipsis
+	active   bool
 	disabled bool
-	rect   rendering.Rect
+	rect     rendering.Rect
 }
 
 // BuildPagination constructs one Pagination render subtree.
@@ -251,13 +251,12 @@ func (in *PaginationInstance) gotoPage(pg int) {
 	in.refresh()
 }
 
-// paint draws the page items.
+// paint draws the page items（官方：页码项白底+选中主色描边；prev/next 无边框图标）。
 func (in *PaginationInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
 	}
 	r := in.r
-	// showTotal：左侧总数文本。
 	if in.props.ShowTotal {
 		txt := in.showTotalText()
 		probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
@@ -267,25 +266,43 @@ func (in *PaginationInstance) paint(pc *rendering.PaintContext, size rendering.S
 	for _, it := range in.items {
 		rc := it.rect
 		w := rc.Max.X - rc.Min.X
-		// 项底 + 边框。
-		if it.active {
-			rendering.FillRoundRect(pc, rc.Min.X, rc.Min.Y, w, in.h, r.Radius, r.ItemActiveBg.R, r.ItemActiveBg.G, r.ItemActiveBg.B, r.ItemActiveBg.A)
+		switch it.kind {
+		case "prev", "next":
+			icon := "left"
+			if it.kind == "next" {
+				icon = "right"
+			}
+			col := r.Text
+			if it.disabled {
+				col = r.TextDisabled
+			}
+			gs := 12.0
+			if prim.IsKnownAntdIcon(icon, "outlined") {
+				pc.Save()
+				pc.Translate(rc.Min.X+(w-gs)/2, rc.Min.Y+(in.h-gs)/2)
+				prim.PaintAntdIcon(pc, gs, icon, "outlined", col, col, false)
+				pc.RestoreCanvas()
+			} else {
+				lbl := "‹"
+				if it.kind == "next" {
+					lbl = "›"
+				}
+				in.paintText(pc, lbl, rc.Min.X+w/2, r.FontSize, col)
+			}
+		case "ellipsis":
+			in.paintText(pc, "•••", rc.Min.X+w/2, r.FontSize, r.Text)
+		default: // page
+			rendering.FillRoundRect(pc, rc.Min.X, rc.Min.Y, w, in.h, r.Radius, r.ItemBg.R, r.ItemBg.G, r.ItemBg.B, r.ItemBg.A)
+			if it.active {
+				rendering.StrokeRoundRect(pc, rc.Min.X, rc.Min.Y, w, in.h, r.Radius, 1, r.ItemActiveColor.R, r.ItemActiveColor.G, r.ItemActiveColor.B, r.ItemActiveColor.A)
+			}
+			col := r.Text
+			if it.active {
+				col = r.ItemActiveColor
+			}
+			in.paintText(pc, it.label, rc.Min.X+w/2, r.FontSize, col)
 		}
-		border := r.Border
-		if it.disabled {
-			border = r.TextDisabled
-		}
-		rendering.StrokeRoundRect(pc, rc.Min.X, rc.Min.Y, w, in.h, r.Radius, 1, border.R, border.G, border.B, border.A)
-		col := r.Text
-		if it.active {
-			col = r.ItemActiveColor
-		}
-		if it.disabled {
-			col = r.TextDisabled
-		}
-		in.paintText(pc, it.label, rc.Min.X+w/2, r.FontSize, col)
 	}
-	// 每页条数切换 chip：显示当前 "N 条/页"。
 	if in.sizeChip.Max.X > in.sizeChip.Min.X {
 		rc := in.sizeChip
 		w := rc.Max.X - rc.Min.X
@@ -304,7 +321,7 @@ func (in *PaginationInstance) paintText(pc *rendering.PaintContext, text string,
 	tw := probe.MeasureWidth(text)
 	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, cx - tw/2, in.h/2 - th/2)
+	pc.PaintChildAt(lbl, cx-tw/2, in.h/2-th/2)
 }
 
 // Outer returns the render root.

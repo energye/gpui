@@ -3252,3 +3252,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 7 行 0 红 0 unmatched；officialrect red=0（unmatched=16 报告面）；api-audit red=0；coverage PASS（4 分区 7 用例 apiRows=15）；`go test ./ui/kit ./examples/kit/breadcrumb` 绿；本轮仅动组件专属文件。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（菜单下拉/classNames/图标/separator 项间距）。
 - **提交**：本提交（`[组件] Breadcrumb 收口：条目=文字宽/分隔符 8·4 官方读数 + 点击回调（🟨→🟩）`）。
+
+### 组件轮：Pagination 收口（🟨→🟩，第四十八个）（F5 导航，2026-11-29）
+
+- **实现**：
+  - **官方几何**：页码项 `itemSize=controlHeight`=32（small 24 / large 40，compact 28）、项间距 `marginXS`=8（compact 4）、圆角 6、项底 `colorBgContainer`（dark #141414）、激活描边+文字 `colorPrimary`（dark #1668dc）、未选中项无可见边框（官方 border transparent）。
+  - **prev/next 改官方图标**：12px `left/right` anticon 矢量（disabled 用 `colorTextDisabled`），不再用字符箭头；省略号项无底无边框。
+  - **示例窗改官方卡片**：基本（total 50）/ 更多（total 500，第 6 页省略号），并加真窗「点下一页」切页回调用例。
+- **spec**：4 分区 7 用例、2 夹具（pg#0 基本 / pg#1 更多）、minElements 2；差异 DIFF-001..004。
+- **性能**：mount 0.049ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：页码窗口计算单点 `buildItems`；几何/颜色单点 `ResolvePagination`；图标复用 `PaintAntdIcon`，无第二套分页列表。
+- **根因与修复层**：缺口=未选中项画边框（视觉偏重）、prev/next 用字符箭头、未选中项缺白底（组件层 `pagination_render.go` 修复）。
+- **方案取舍**：size changer/quick jumper（DIFF-001/002，桌面暂无选择器/输入宿主接线）、classNames（DIFF-003）、simple 输入框（DIFF-004）维持声明差异。
+- **完美形态四象限**：逻辑 单测（locale + 示例 drift guard）+ facts（页数/当前页/项尺寸/间距/颜色）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 9 行 0 红 0 unmatched U；交互 7 例（next 切页、更多页省略号、compact 档）U；动画：无。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 9 行 0 红 0 unmatched；officialrect red=0（unmatched=12 报告面）；api-audit red=0；coverage PASS（4 分区 7 用例 apiRows=23）；`go test ./ui/kit ./examples/kit/pagination` 绿；本轮仅动组件专属文件。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（size changer/quick jumper/classNames/simple 输入框）。
+- **提交**：本提交（`[组件] Pagination 收口：官方页码项/间距几何 + prev-next 图标 + 切页回调（🟨→🟩）`）。

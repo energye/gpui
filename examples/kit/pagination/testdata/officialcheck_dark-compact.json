@@ -1,0 +1,73 @@
+{
+ "checks": [
+  {
+   "name": "容器高",
+   "card": "基本",
+   "cls_contains": "ant-pagination css-dev-only",
+   "prop": "height",
+   "expect": 28.0
+  },
+  {
+   "name": "页码项宽",
+   "card": "基本",
+   "cls_contains": "ant-pagination-item ",
+   "prop": "width",
+   "text": "2",
+   "expect": 28.0
+  },
+  {
+   "name": "页码项高",
+   "card": "基本",
+   "cls_contains": "ant-pagination-item ",
+   "prop": "height",
+   "text": "2",
+   "expect": 28.0
+  },
+  {
+   "name": "项间距",
+   "card": "基本",
+   "cls_contains": "ant-pagination-item ",
+   "prop": "marginRight",
+   "text": "2",
+   "expect": 4.0
+  },
+  {
+   "name": "项圆角",
+   "card": "基本",
+   "cls_contains": "ant-pagination-item ",
+   "prop": "borderTopLeftRadius",
+   "text": "2",
+   "expect": 6.0
+  },
+  {
+   "name": "激活边框色",
+   "card": "基本",
+   "cls_contains": "ant-pagination-item-active",
+   "prop": "borderTopColor",
+   "expect_text": "rgb(22, 104, 220)"
+  },
+  {
+   "name": "项底色",
+   "card": "基本",
+   "cls_contains": "ant-pagination-item ",
+   "prop": "backgroundColor",
+   "text": "2",
+   "expect_text": "rgb(20, 20, 20)"
+  },
+  {
+   "name": "字号",
+   "card": "基本",
+   "cls_contains": "ant-pagination-item ",
+   "prop": "fontSize",
+   "text": "2",
+   "expect": 12.0
+  },
+  {
+   "name": "上一页宽",
+   "card": "基本",
+   "cls_contains": "ant-pagination-prev",
+   "prop": "width",
+   "expect": 28.0
+  }
+ ]
+}
