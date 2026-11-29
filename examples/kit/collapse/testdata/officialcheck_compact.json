@@ -1,0 +1,74 @@
+{
+ "checks": [
+  {
+   "name": "头高",
+   "card": "折叠面板",
+   "cls_contains": "ant-collapse-header",
+   "dim": "h",
+   "expect": 36
+  },
+  {
+   "name": "头上内距",
+   "card": "折叠面板",
+   "cls_contains": "ant-collapse-header",
+   "prop": "paddingTop",
+   "expect": 8
+  },
+  {
+   "name": "头左内距",
+   "card": "折叠面板",
+   "cls_contains": "ant-collapse-header",
+   "prop": "paddingLeft",
+   "expect": 8
+  },
+  {
+   "name": "头右内距",
+   "card": "折叠面板",
+   "cls_contains": "ant-collapse-header",
+   "prop": "paddingRight",
+   "expect": 8
+  },
+  {
+   "name": "体上内距",
+   "card": "折叠面板",
+   "cls_contains": "ant-collapse-body",
+   "prop": "paddingTop",
+   "expect": 8
+  },
+  {
+   "name": "体左内距",
+   "card": "折叠面板",
+   "cls_contains": "ant-collapse-body",
+   "prop": "paddingLeft",
+   "expect": 16
+  },
+  {
+   "name": "容器圆角",
+   "card": "折叠面板",
+   "cls_contains": "ant-collapse-icon-placement-start",
+   "prop": "borderTopLeftRadius",
+   "expect": 8
+  },
+  {
+   "name": "容器底",
+   "card": "折叠面板",
+   "cls_contains": "ant-collapse-icon-placement-start",
+   "prop": "backgroundColor",
+   "expect_text": "rgba(0, 0, 0, 0.02)"
+  },
+  {
+   "name": "边框色",
+   "card": "折叠面板",
+   "cls_contains": "ant-collapse-icon-placement-start",
+   "prop": "borderTopColor",
+   "expect_text": "rgb(217, 217, 217)"
+  },
+  {
+   "name": "内容底",
+   "card": "折叠面板",
+   "cls_contains": "ant-collapse-panel",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(255, 255, 255)"
+  }
+ ]
+}

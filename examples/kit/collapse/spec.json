@@ -405,11 +405,13 @@
   "benchmark": {
     "stateMatrix": "active×accordion×bordered×ghost×size(3)×expandIconPlacement×theme(4)",
     "geometry": {
-      "headerPadding": "paddingSM·padding=12·16",
+      "headerPadding": "T R B L — medium 12·16·12·16 / small 8·12·8·8 / large 16·24·16·16",
       "headerBg": "colorFillAlter",
-      "contentPadding": "padding·16",
+      "contentPadding": "padding·16（medium 16·16 / compact 8·16）",
       "contentBg": "colorBgContainer",
-      "radius": "borderRadiusLG=8"
+      "radius": "borderRadiusLG=8",
+      "headerHeight": "medium 46 / small 38 / large 57.1（padding 上下 + 行高；compact 36）",
+      "iconMargin": "expand-icon marginInlineStart 0·4·8 + marginInlineEnd marginSM 12"
     },
     "interactionRules": "header 点击切换 active（手风琴互斥）；collapsible=disabled 不可折叠；展开项画 body",
     "demoCoverage": "basic/accordion/ghost/size 全实现",

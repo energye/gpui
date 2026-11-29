@@ -3385,3 +3385,22 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 15 行 0 红 0 unmatched；api-audit red=0（25 implemented+7 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/transfer` 绿。
 - **评估（转 🟩）：是**——栏/头/体/项/钮几何全部对齐官方读数；余为既有声明差异。
 - **提交**：本提交（`[组件] Transfer 收口：栏 200/内容 178/头项内距/操作钮箭头 + 官方四主题读数（🟨→🟩）`）。
+
+### 组件轮：Collapse 收口（🟨→🟩，第五十六个）（F5 反馈，2026-11-29）
+
+- **实现**：
+  - **头部内距按官方 4 值拆 T/R/B/L**：官方 `headerPadding = paddingSM padding` / `headerPaddingSM = paddingXS paddingSM paddingXS paddingXS` / `headerPaddingLG = padding paddingLG padding padding` → medium 12·16·12·16、small 8·12·8·8、large 16·24·16·16。此前用单一 HeaderPadH 做左右 → small/large 的 padL 误用 padR 值（small 应 8 非 12、large 应 16 非 24）。
+  - **large 字号/行高升档**：官方 `.ant-collapse-large > item {fontSize:fontSizeLG; lineHeight:lineHeightLG}` → 头高 16·2+16·1.571=57.1（此前沿用 14 号算成 54）。ResolveCollapse 增 FontSize/LineHeight 随 size。
+  - **图标/标题位置用 resolve 内距**：expand-icon 位于 `padL+marginInlineStart`（0·4·8），title 位于 `icon + fontSizeIcon + marginInlineEnd(marginSM)`；此前硬编码 iconX=12/titleX=28。
+  - **结构对齐**：容器底 `colorFillAlter`（圆角 8）+ 外边框 1px + 项底分隔线 1px + 内容面板白底 + 顶边线 1px（官方 `.ant-collapse-content{borderTop}`）；此前每个 header 四周描边、内容无顶线。
+  - **箭头**：官方 `anticon-right`（展开转 down）chevron，改用 `prim.PaintAntdIcon("right"/"down")`；此前自绘三角且方向相反。
+- **spec**：分区/用例不变；benchmark 几何更新（头高 46/38/57.1、头部 4 值内距、内容内距）。
+- **性能**：mount 0.01ms 量级 / 稳态 0 帧（静态窗）。
+- **冗余复盘**：几何/颜色单点 `ResolveCollapse`；内距/图标/分隔线全部读 resolve，无第二份常量；箭头复用 `prim.PaintAntdIcon`。无重复副本。
+- **根因与修复层**：缺口=头部左右内距对称化（4 值被压成 1 值）、large 未升字号、图标/标题硬编码位置、结构（容器底/分隔线/内容顶线/箭头）粗糙。全部修在组件层 `collapse_theme.go` + `collapse_render.go`（能力所在层）。
+- **方案取舍**：small/large 头部与 medium 共用 `ant-collapse-header` 基类（仅祖先容器类区分），officialcheck 无法按元素自身类区分 → 本轮 officialcheck 精确覆盖 medium（默认尺寸，四主题 10 行）+ small/large 按 antd `headerPaddingSM/LG` verbatim 实现并由 Resolve 公式与紧凑头高 36 真窗 rect 自证（工具限制，声明）。箭头用 chevron 图标（比三角更接近官方）。
+- **完美形态四象限**：API 19 implemented/4 diff U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 10 行 0 红 0 unmatched U；交互（header 点击切换/手风琴/disabled）U；动画 无。
+- **未做（如实标注）**：展开/收起过渡动画（DIFF-001）/custom 展开图标与 extra 渲染（DIFF-002）/classNames（DIFF-003）/内容多行文本按单行高近似渲染（既有）。
+- **验收证据**：`go build ./examples/kit/collapse` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 10 行 0 红 0 unmatched；officialrect red=0（unmatched=58 报告面）；api-audit red=0（19 implemented+4 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/collapse` 绿。
+- **评估（转 🟩）：是**——头部内距/字号/结构全部对齐官方读数（medium 精确机检 + small/large 公式对齐+真窗自证）；余为既有声明差异。
+- **提交**：本提交（`[组件] Collapse 收口：头部 4 值内距/large 字号/容器底分隔线/chevron + 官方四主题读数（🟨→🟩）`）。

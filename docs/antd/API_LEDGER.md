@@ -1693,3 +1693,11 @@
 | kit | `ui/kit/transfer_render.go` | 栏定高=ListH（body=ListH−头−2 边框，158·163）；内容宽=ListW−2（边框内缩，178）；头 padT 8·6/padL·R 12·8/padB 9·7 + 下拉箭头/计数/右对齐标题；项 padT 5·4/padL·R 12·8 + 勾选间距 marginXS；操作钮默认图标箭头 icon-only 24·21 + marginXXS 间距，整栏高居中 | 官方几何/行为 |
 | kit | `ui/kit/transfer_props.go` | `DefaultTransferProps` 去 `Actions` 默认（官方未指定=图标箭头，非 ">" 文本） | 官方行为 |
 | 示例 | `examples/kit/transfer` | `tr.large-data.mounted` 事实 9→7（体高对齐 158）；`official_dom_*.json` + `officialcheck_*.json` 四主题各 15 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Collapse 收口：头部 4 值内距/large 字号/容器结构/chevron）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/collapse_theme.go` | `CollapseResolved` 拆 HeaderPadT/R/B/L（medium 12·16·12·16、small 8·12·8·8、large 16·24·16·16）+ FontSize/LineHeight 随 size（large→fontSizeLG/lineHeightLG）+ IconGapStart(0·4·8)/IconGapEnd(marginSM) | 官方 prepareComponentToken verbatim |
+| kit | `ui/kit/collapse_render.go` | 图标/标题位置用 resolve 内距；容器底 fillAlter 圆角 8 + 外边框 + 项底分隔线 + 内容白底+顶线；箭头改 `prim.PaintAntdIcon(right/down)` chevron | 官方几何/结构 |
+| 示例 | `examples/kit/collapse` | benchmark 几何更新（头高 46/38/57.1、4 值内距）；`official_dom_*.json` + `officialcheck_*.json` 四主题各 10 行 | 四主题读数 0 红 0 unmatched |

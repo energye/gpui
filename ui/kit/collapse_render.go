@@ -63,10 +63,15 @@ func (in *CollapseInstance) width() float64 {
 	return 400
 }
 
+// headerHeight returns the resolved header height (padding + line-height).
+func (in *CollapseInstance) headerHeight() float64 {
+	return in.r.HeaderPadT + in.r.HeaderPadB + in.r.FontSize*in.r.LineHeight
+}
+
 // refresh rebuilds the paint face + header rects.
 func (in *CollapseInstance) refresh() {
 	in.r = ResolveCollapse(in.ctx.Theme, in.props)
-	headerH := in.r.HeaderPadV*2 + in.r.FontSize*in.ctx.Theme.LineHeight
+	headerH := in.headerHeight()
 	y := 0.0
 	in.headerRects = map[string]rendering.Rect{}
 	for _, it := range in.props.Items {
@@ -125,78 +130,88 @@ func (in *CollapseInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 	}
 	r := in.r
 	bordered := CollapseBordered(in.props)
-	headerH := r.HeaderPadV*2 + r.FontSize*in.ctx.Theme.LineHeight
+	ghost := in.props.Ghost
+	headerH := r.HeaderPadT + r.HeaderPadB + r.FontSize*r.LineHeight
+	// 容器底（官方 .ant-collapse 背景 colorFillAlter；ghost 透明）。
+	if !ghost {
+		rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.Radius, r.HeaderBg.R, r.HeaderBg.G, r.HeaderBg.B, r.HeaderBg.A)
+	}
 	y := 0.0
-	for _, it := range in.props.Items {
+	for idx, it := range in.props.Items {
 		active := CollapseHasKey(in.active, it.Key)
-		// header 底。
-		if !in.props.Ghost {
-			hbg := r.HeaderBg
-			rendering.FillRect(pc, 0, y, size.Width, headerH, hbg.R, hbg.G, hbg.B, hbg.A)
-		}
-		// 边框（bordered 非 ghost）。
-		if bordered && !in.props.Ghost {
-			rendering.StrokeRectBorder(pc, 0, y, size.Width, headerH, 0, 1, r.Border.R, r.Border.G, r.Border.B, r.Border.A)
-		}
-		// 展开图标（start 左 / end 右）。
-		iconX := 12.0
+		// 展开图标（start 左 / end 右）：官方 expand-icon marginInlineStart/End。
+		var iconX, titleX float64
 		if in.props.ExpandIconPlacement == "end" {
-			iconX = size.Width - 20
-		}
-		if it.ShowArrowSet && !it.ShowArrow {
-			// 不画箭头。
+			iconX = size.Width - r.HeaderPadR - r.IconSize
+			titleX = r.HeaderPadL
 		} else {
-			in.paintArrow(pc, iconX, y+headerH/2, active, r.IconColor)
+			iconX = r.HeaderPadL + r.IconGapStart
+			titleX = iconX + r.IconSize + r.IconGapEnd
 		}
-		// 标题（图标右侧）。
-		titleX := iconX + 16
-		if in.props.ExpandIconPlacement == "end" {
-			titleX = r.HeaderPadH
+		if !(it.ShowArrowSet && !it.ShowArrow) {
+			in.paintArrow(pc, iconX+r.IconSize/2, y+headerH/2, active, r.IconColor)
 		}
-		in.paintText(pc, it.Label, titleX, y+headerH/2-r.FontSize/2, r.FontSize, r.Text)
-		// extra（右上）。
+		in.paintText(pc, it.Label, titleX, y+headerH/2-r.FontSize*r.LineHeight/2, r.FontSize, r.Text)
+		// extra（右上，抵 padR）。
 		if it.Extra != "" {
-			ex := size.Width - r.HeaderPadH - in.measure(it.Extra)
-			in.paintText(pc, it.Extra, ex, y+headerH/2-r.FontSize/2, r.FontSize, r.IconColor)
+			ex := size.Width - r.HeaderPadR - in.measure(it.Extra)
+			in.paintText(pc, it.Extra, ex, y+headerH/2-r.FontSize*r.LineHeight/2, r.FontSize, r.IconColor)
 		}
 		y += headerH
-		// body（展开时渲染；forceRender 时隐藏态也渲染结构；destroyOnHidden 关闭时彻底不渲染）。
+		// body（展开时渲染；forceRender 隐藏态不画）。
 		destroyHidden := in.props.DestroyOnHidden || in.props.DestroyInactivePanel
 		renderBody := active && it.Children != ""
 		if !active && it.ForceRender && !destroyHidden {
-			renderBody = false // forceRender 保留 DOM 结构但不显示（桌面静态窗不画）
+			renderBody = false
 		}
 		if renderBody {
 			bodyH := r.ContentPadV*2 + in.bodyTextHeight(it.Children)
-			if !in.props.Ghost {
+			if !ghost {
 				rendering.FillRect(pc, 0, y, size.Width, bodyH, r.ContentBg.R, r.ContentBg.G, r.ContentBg.B, r.ContentBg.A)
-			}
-			if bordered && !in.props.Ghost {
-				rendering.StrokeRectBorder(pc, 0, y, size.Width, bodyH, 0, 1, r.Border.R, r.Border.G, r.Border.B, r.Border.A)
+				// 内容区顶边线（官方 .ant-collapse-content borderTop 1px）。
+				if bordered {
+					rendering.FillRect(pc, 0, y, size.Width, 1, r.Border.R, r.Border.G, r.Border.B, r.Border.A)
+				}
 			}
 			in.paintText(pc, it.Children, r.ContentPadH, y+r.ContentPadV, r.FontSize, r.Text)
 			y += bodyH
 		}
+		// 项底分隔线（官方 item borderBottom 1px；末项无；bordered 非 ghost）。
+		if bordered && !ghost && idx < len(in.props.Items)-1 {
+			rendering.FillRect(pc, 0, y, size.Width, 1, r.Border.R, r.Border.G, r.Border.B, r.Border.A)
+		}
+	}
+	// 外边框（bordered 非 ghost；圆角 8）。
+	if bordered && !ghost {
+		rendering.StrokeRectBorder(pc, 0, 0, size.Width, size.Height, r.Radius, 1, r.Border.R, r.Border.G, r.Border.B, r.Border.A)
 	}
 }
 
-// paintArrow draws the expand/collapse chevron.
+// paintArrow draws the expand/collapse chevron（官方 anticon-right，展开转 down）。
 func (in *CollapseInstance) paintArrow(pc *rendering.PaintContext, cx, cy float64, active bool, col theme.Color) {
-	path := rendering.NewPath()
-	const s = 4.0
+	name := "right"
 	if active {
-		// 展开：向上箭头。
-		path.MoveTo(cx-s, cy+s/2)
-		path.LineTo(cx+s, cy+s/2)
-		path.LineTo(cx, cy-s)
-	} else {
-		// 收起：向下箭头。
-		path.MoveTo(cx-s, cy-s/2)
-		path.LineTo(cx+s, cy-s/2)
-		path.LineTo(cx, cy+s)
+		name = "down"
 	}
-	path.Close()
-	rendering.FillPath(pc, path, col.R, col.G, col.B, col.A)
+	sz := in.r.IconSize
+	pc.Save()
+	pc.Translate(cx-sz/2, cy-sz/2)
+	if !prim.PaintAntdIcon(pc, sz, name, "outlined", col, col, false) {
+		path := rendering.NewPath()
+		const s = 4.0
+		if active {
+			path.MoveTo(cx-s, cy+s/2)
+			path.LineTo(cx+s, cy+s/2)
+			path.LineTo(cx, cy-s)
+		} else {
+			path.MoveTo(cx-s, cy-s/2)
+			path.LineTo(cx+s, cy-s/2)
+			path.LineTo(cx, cy+s)
+		}
+		path.Close()
+		rendering.FillPath(pc, path, col.R, col.G, col.B, col.A)
+	}
+	pc.RestoreCanvas()
 }
 
 func (in *CollapseInstance) paintText(pc *rendering.PaintContext, text string, x, y, fontSize float64, col theme.Color) {

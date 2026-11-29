@@ -1,0 +1,72 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 1122.4285714285716,
+    "w": 1152,
+    "h": 704.5714285714287,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明accordionbooleanfalse手风琴模式activeKeystring\\[] | string \u003cbr/\u003e number\\[] | number[手风琴模式](#collapse-demo-accordion)下默认第一个元素当前激活 tab 面板的 keyborderedbooleantrue带边框风格的折叠面板classNamesRecord\u003c[SemanticDOM](#semantic-dom), string\u003e | (in-用于自定义组件内部各语义化结构的 class，支持对象或函数collapsibleheader | icon | disabled-所有子面板是否可折叠或指定可折叠触发区域defaultActiveKeystring\\[] | string\u003cbr/\u003e number\\[] | number-初始化选中面板的 keydestroyInactivePanelbooleanfalse销毁折叠隐藏的面板destroyOnHiddenbooleanfalse销毁折叠隐藏的面板expandIcon(panelProps) =\u003e ReactNode-自定义切换图标expandIconPlacementstart | endstart设置图标位置expandIconPositionstart | end-设置图标位置，请使用 `expandIconPlacement` 替换ghostbooleanfalse使折叠面板透明且无边框sizelarge | medium | smallmedium设置折叠面板大小stylesRecord\u003c[SemanticDOM](#semantic-dom), CSSProperties-用于自定义组件内部各语义化结构的行内 style，支持对象或函数onChangefunction-切换面板的回调items[ItemType](#itemtype)-折叠项目内容childrenReactNode-body 区域内容extraReactNode-自定义渲染每个面板右上角的内容forceRenderbooleanfalse被隐藏时是否渲染 body 区域 DOM 结构keystring | number-对应 activeKeylabelReactNode-面板标题showArrowbooleantrue是否展示当前面板上的箭头（为 false 时，collapsible 不能设为 iconheaderReactNode-面板标题"
+  },
+  "cl#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 400,
+    "h": 192,
+    "text": ""
+  },
+  "cl#1": {
+    "x": 24,
+    "y": 467,
+    "w": 400,
+    "h": 192,
+    "text": ""
+  },
+  "cl#2": {
+    "x": 24,
+    "y": 730.7142857142857,
+    "w": 400,
+    "h": 138,
+    "text": ""
+  },
+  "cl#3": {
+    "x": 24,
+    "y": 940.4285714285713,
+    "w": 400,
+    "h": 160,
+    "text": ""
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 400,
+    "h": 241.71428571428572,
+    "text": "基本官方 basic：3 面板首项展开。"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 417.2857142857143,
+    "w": 400,
+    "h": 241.71428571428572,
+    "text": "手风琴官方 accordion：手风琴互斥。"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 681,
+    "w": 400,
+    "h": 187.71428571428578,
+    "text": "幽灵官方 ghost：透明无边框。"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 890.7142857142857,
+    "w": 400,
+    "h": 209.71428571428567,
+    "text": "小尺寸官方 size：small 小尺寸。"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 1148.296875,
+    "h": 107.57142857142856,
+    "text": "说明· 折叠面板（对齐 antd Collapse 6.5.1：header + body，展开/收起 + 手风琴 + ghost + 尺寸）· 几何官方 prepareComponentToken verbatim（headerPadding=paddingSM·padding、headerBg=colorFillAlter、contentPadding=padding·16、contentBg=colorBgContainer、borderRadius=borderRadiusLG=8）· 实例模式：header 点击切换 active（手风琴互斥）；展开项画 body；expandIconPlacement start/end· 未实现：展开动画(DIFF-001)/custom icon+extra 渲染(DIFF-002)/classNames(DIFF-003)"
+  }
+}
