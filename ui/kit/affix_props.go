@@ -18,16 +18,18 @@ type AffixProps struct {
 	OffsetTopSet bool
 	OffsetBottom float64
 	OffsetBottomSet bool
-	ScrollY      float64 // 宿主滚动位置（固定态判定）
-	ChildHeight  float64 // 被包裹内容高度
-	ViewportH    float64 // 视口高度
+	ScrollY     float64 // 宿主滚动位置（固定态判定）
+	Top         float64 // 包裹元素在文档中的页面 y（固定判定的锚点）
+	Width       float64 // 包裹宽度（官方 block 宽度=父宽）
+	ChildHeight float64 // 被包裹内容高度
+	ViewportH   float64 // 视口高度
 	OnChange     func(affixed bool)
 	TrackID      string
 }
 
 // DefaultAffixProps returns antd 6.5.1 aligned defaults (offsetTop=0).
 func DefaultAffixProps() AffixProps {
-	return AffixProps{ViewportH: 800}
+	return AffixProps{ViewportH: 800, Width: 160, ChildHeight: 32}
 }
 
 // AffixOffsetTop resolves the top offset (default 0).
@@ -38,19 +40,28 @@ func AffixOffsetTop(p AffixProps) float64 {
 	return 0
 }
 
-// AffixAffixed reports whether the element is affixed given the scroll state.
-// 顶部固定：scrollY >= offsetTop；底部固定：scrollY + viewportH >= childBottom - offsetBottom。
-func AffixAffixed(p AffixProps) bool {
-	childH := p.ChildHeight
-	if childH <= 0 {
-		childH = 32
+// AffixedTop reports whether the wrapper is pinned to the viewport top:
+// the element's document top scrolled above offsetTop.
+func affixChildHeight(p AffixProps) float64 {
+	if p.ChildHeight > 0 {
+		return p.ChildHeight
 	}
-	if p.OffsetBottomSet {
-		// 底部固定：元素原始底边超过视口底 - offsetBottom 时固定。
-		return p.ScrollY+p.ViewportH >= childH-p.OffsetBottom
-	}
-	return p.ScrollY >= AffixOffsetTop(p)
+	return 32
 }
+
+func AffixAffixed(p AffixProps) bool {
+	if p.OffsetBottomSet {
+		// 底部固定：元素底边低于「视口底 − offsetBottom」时固定。
+		return p.Top+affixChildHeight(p)-p.ScrollY > p.ViewportH-p.OffsetBottom
+	}
+	return p.Top-p.ScrollY < AffixOffsetTop(p)
+}
+
+// AffixFixedTop returns the viewport y when pinned to the top.
+func AffixFixedTop(p AffixProps) float64 { return AffixOffsetTop(p) }
+
+// AffixFixedBottom returns the viewport bottom inset when pinned to bottom.
+func AffixFixedBottom(p AffixProps) float64 { return p.OffsetBottom }
 
 // AffixZIndex resolves the affix z-index (zIndexBase+10=1010).
 func AffixZIndex(p AffixProps, zIndexBase float64) float64 {

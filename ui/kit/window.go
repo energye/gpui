@@ -52,8 +52,10 @@ type Window struct {
 	// keyHandlers are overlay key interceptors (topmost last). A handler
 	// returning true consumes the event before it reaches onKey.
 	keyHandlers []*keyHandler
-	onPointer        func(input.PointerEvent)
-	onEvent          func(platform.Event)
+	// scrollHandlers observe page scroll changes (Affix follow).
+	scrollHandlers []*scrollHandler
+	onPointer      func(input.PointerEvent)
+	onEvent        func(platform.Event)
 	// overlayCounts is the per-window overlay band counter registry
 	// (production semantic: automated/remote/a11y read the live popup stack
 	// depth). Components register their band count at Build.
@@ -420,6 +422,7 @@ func (w *Window) ScrollToRect(r rendering.Rect, margin float64) bool {
 	}
 	vp.SetScrollOffset(vp.ScrollOffset().X, target)
 	w.Invalidate()
+	w.notifyScroll()
 	return true
 }
 
@@ -441,6 +444,7 @@ func (w *Window) ScrollToTop(durationMs int) bool {
 	}
 	vp.SetScrollOffset(vp.ScrollOffset().X, 0)
 	w.Invalidate()
+	w.notifyScroll()
 	return true
 }
 
@@ -606,6 +610,50 @@ func (w *Window) AddKeyHandler(fn func(input.KeyEvent) bool) func() {
 	}
 }
 
+// scrollHandler is one page-scroll observer.
+type scrollHandler struct {
+	fn func(y float64)
+}
+
+// AddScrollHandler observes page scroll changes; returns a remove func.
+func (w *Window) AddScrollHandler(fn func(y float64)) func() {
+	if w == nil || fn == nil {
+		return func() {}
+	}
+	h := &scrollHandler{fn: fn}
+	w.mu.Lock()
+	w.scrollHandlers = append(w.scrollHandlers, h)
+	w.mu.Unlock()
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			w.mu.Lock()
+			defer w.mu.Unlock()
+			for i, cur := range w.scrollHandlers {
+				if cur == h {
+					w.scrollHandlers = append(w.scrollHandlers[:i], w.scrollHandlers[i+1:]...)
+					return
+				}
+			}
+		})
+	}
+}
+
+// notifyScroll fans the live page scroll offset out to observers.
+func (w *Window) notifyScroll() {
+	w.mu.Lock()
+	handlers := make([]*scrollHandler, len(w.scrollHandlers))
+	copy(handlers, w.scrollHandlers)
+	w.mu.Unlock()
+	if len(handlers) == 0 {
+		return
+	}
+	y := w.PageScrollY()
+	for _, h := range handlers {
+		h.fn(y)
+	}
+}
+
 // dispatchKey runs overlay interceptors topmost-first, then the observer.
 func (w *Window) dispatchKey(ev input.KeyEvent) {
 	w.mu.Lock()
@@ -658,6 +706,7 @@ func (w *Window) dispatchPointer(ev input.PointerEvent) {
 	}
 	if changed {
 		w.Invalidate()
+		w.notifyScroll()
 	}
 	// F4 出流弹层外点关闭：按下时若落在弹层与触发锚点之外，关掉该弹层（antd 语义；
 	// 同时避免上一用例/上次点击留下的弹层拦截后续点击）。

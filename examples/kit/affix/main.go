@@ -37,12 +37,13 @@ const windowW, windowH = 1200, 800
 
 const (
 	afBasic  = "基本"
-	afBottom = "底部固定"
-	afAffixed = "已固定"
-	afChange = "回调"
+	afChange = "固定状态改变的回调"
 )
 
-var afChangeCount int
+var (
+	afChangeCount int
+	afLastAffixed bool
+)
 
 type afFixture struct {
 	ID    string
@@ -57,33 +58,25 @@ func afFixtures() []afFixture {
 	f0.TrackID = "af#0"
 	f0.OffsetTopSet = true
 	f0.OffsetTop = 100
-	f0.ScrollY = 0 // 未固定
+	f0.Top = 99
+	f0.Width = 1152
+	f0.ChildHeight = 32
 
 	f1 := def
 	f1.TrackID = "af#1"
-	f1.OffsetBottomSet = true
-	f1.OffsetBottom = 100
+	f1.OffsetTopSet = true
+	f1.OffsetTop = 300
+	f1.Top = 900
+	f1.Width = 1152
 	f1.ChildHeight = 32
-	f1.ScrollY = 0
-
-	f2 := def
-	f2.TrackID = "af#2"
-	f2.OffsetTopSet = true
-	f2.OffsetTop = 100
-	f2.ScrollY = 200 // 已固定
-
-	f3 := def
-	f3.TrackID = "af#3"
-	f3.OffsetTopSet = true
-	f3.OffsetTop = 50
-	f3.ScrollY = 100
-	f3.OnChange = func(affixed bool) { afChangeCount++ }
+	f1.OnChange = func(affixed bool) {
+		afChangeCount++
+		afLastAffixed = affixed
+	}
 
 	return []afFixture{
 		{ID: "af#0", Demo: afBasic, Props: f0},
-		{ID: "af#1", Demo: afBottom, Props: f1},
-		{ID: "af#2", Demo: afAffixed, Props: f2},
-		{ID: "af#3", Demo: afChange, Props: f3},
+		{ID: "af#1", Demo: afChange, Props: f1},
 	}
 }
 
@@ -92,10 +85,16 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	for i, f := range afFixtures() {
 		id := fmt.Sprintf("af#%d.", i)
 		inst := kit.BuildAffix(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
+		w, h := inst.Size()
 		out[id+"affixed"] = inst.Affixed()
 		out[id+"offset_top"] = kit.AffixOffsetTop(f.Props)
-		out[id+"scroll_y"] = f.Props.ScrollY
+		out[id+"top"] = inst.FixedTop()
+		out[id+"width"] = w
+		out[id+"height"] = h
+		out[id+"zindex"] = inst.ZIndex()
 	}
+	out["af.change_count"] = float64(afChangeCount)
+	out["af.last_affixed"] = afLastAffixed
 	return out
 }
 
@@ -124,28 +123,36 @@ func afPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "affix", Title: "Affix 固钉",
 		What: []string{
-			"固钉（对齐 antd Affix 6.5.1：offsetTop/offsetBottom 固定态 + onChange 回调）",
-			"几何官方 prepareComponentToken verbatim（zIndexPopup=zIndexBase+10=1010、fixed 定位）",
-			"实例模式：按给定 ScrollY 判定固定态（scrollY>=offsetTop 顶部固定 / 底部固定），固定态主色底+边框",
-			"未实现：实时滚动联动(DIFF-001)/target 自定义滚动容器(DIFF-002)",
+			"固钉（对齐 antd Affix 6.5.1：offsetTop/offsetBottom 固定态 + onChange 回调 + 滚动跟随）",
+			"官方几何：固定层 position=fixed、zIndexPopup=zIndexBase+10=10、固定 y=offsetTop（bottom 模式=视口底−offsetBottom）；包裹宽度=父宽（block）",
+			"实例模式：滚动由窗口滚动观察通道驱动（滚动即重建判定），固定时子内容按视口偏移摆放；非固定随流",
+			"未实现：target 自定义滚动容器(DIFF-002)/classNames(DIFF-003)/resize 监听精确重算(DIFF-004)",
 		},
 		Demos: []doc.Demo{
-			{Title: afBasic, Note: "官方 basic：offsetTop=100 未固定态。", Build: func(ctx kit.BuildContext) kit.Widget { return afRow(afBasic) }},
-			{Title: afBottom, Note: "官方 basic：offsetBottom 底部固定。", Build: func(ctx kit.BuildContext) kit.Widget { return afRow(afBottom) }},
-			{Title: afAffixed, Note: "已固定：scrollY 超过 offsetTop。", Build: func(ctx kit.BuildContext) kit.Widget { return afRow(afAffixed) }},
-			{Title: afChange, Note: "官方 on-change：固定态回调。", Build: func(ctx kit.BuildContext) kit.Widget { return afRow(afChange) }},
+			{Title: afBasic, Note: "官方 basic：offsetTop=100 固定于视口顶。", Build: func(ctx kit.BuildContext) kit.Widget { return afRow(afBasic, ctx) }},
+			{Title: afChange, Note: "官方 on-change：滚动跨越阈值时回调固定态。", Build: func(ctx kit.BuildContext) kit.Widget { return afRow(afChange, ctx) }},
 		},
 		API: affixAPITable(),
 	}
 }
 
-func afRow(demo string) kit.Widget {
+func afRow(demo string, ctx kit.BuildContext) kit.Widget {
 	var items []kit.Widget
+	t := ctx.Theme()
 	for _, f := range afFixtures() {
 		if f.Demo != demo {
 			continue
 		}
-		items = append(items, kit.TrackedRect(f.ID, kit.Affix(f.Props)))
+		label := "Affix top"
+		if f.Demo == afChange {
+			label = "Affix bottom"
+		}
+		content := kit.DecoratedBox(kit.PrimDecorSpec{Bg: t.ColorPrimaryBg, Radius: 4},
+			kit.Center(kit.Text(label, kit.TextColor(t.ColorText))))
+		if f.Demo == afChange {
+			items = append(items, kit.SizedBox(0, 900, nil))
+		}
+		items = append(items, kit.TrackedRect(f.ID, kit.Affix(f.Props, content)))
 	}
 	if len(items) == 0 {
 		return kit.SizedBox(0, 0, nil)
@@ -187,7 +194,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit affix — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit affix — 2 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, afPage{})
 	if err != nil {
@@ -240,7 +247,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F5-affix", "ok": true, "demos": 4, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F5-affix", "ok": true, "demos": 2, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

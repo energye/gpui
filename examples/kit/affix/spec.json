@@ -177,13 +177,11 @@
       "sections": [
         "说明",
         "基本",
-        "底部固定",
-        "已固定",
-        "回调",
+        "固定状态改变的回调",
         "功能 API 表"
       ],
       "apiRows": 4,
-      "minElements": 4
+      "minElements": 2
     },
     "sections": [
       {
@@ -195,17 +193,18 @@
               {
                 "kind": "exists",
                 "anchor": "af",
-                "min": 4
+                "min": 2,
+                "note": "2 个 TrackedRect（af#0..#1）"
               }
             ]
           },
           {
-            "name": "G-05 泛化",
+            "name": "G-05 固定态",
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:af#0.offset_top",
-                "expect": 100
+                "expr": "fact:af#0.affixed",
+                "expect": true
               }
             ]
           }
@@ -215,120 +214,131 @@
         "name": "基本",
         "cases": [
           {
-            "name": "P-INK 墨迹显形（default）",
+            "name": "P-INK 内容底色（default）",
             "theme": "default",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "af#0",
-                "color": "#d9d9d9",
+                "color": "#e6f4ff",
                 "tolerance": 2,
-                "min_ratio": 0.0234,
-                "note": "绝对像素守卫：colorBorder 墨迹占比≥0.0234（实测 0.0469）"
+                "min_ratio": 0.8,
+                "note": "内容条主色浅底铺满"
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark）",
+            "name": "P-INK 内容底色（dark）",
             "theme": "dark",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "af#0",
-                "color": "#424242",
+                "color": "#15325b",
                 "tolerance": 2,
-                "min_ratio": 0.0234,
-                "note": "绝对像素守卫：colorBorder 墨迹占比≥0.0234（实测 0.0469）"
+                "min_ratio": 0.8
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（compact）",
+            "name": "P-INK 内容底色（compact）",
             "theme": "compact",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "af#0",
-                "color": "#d9d9d9",
+                "color": "#e6f4ff",
                 "tolerance": 2,
-                "min_ratio": 0.0391,
-                "note": "绝对像素守卫：colorBorder 墨迹占比≥0.0391（实测 0.0781）"
+                "min_ratio": 0.8
               }
             ]
           },
           {
-            "name": "P-INK 墨迹显形（dark-compact）",
+            "name": "P-INK 内容底色（dark-compact）",
             "theme": "dark-compact",
-            "mode": "real-window",
             "then": [
               {
                 "kind": "colorRatio",
                 "anchor": "af#0",
-                "color": "#424242",
+                "color": "#15325b",
                 "tolerance": 2,
-                "min_ratio": 0.0391,
-                "note": "绝对像素守卫：colorBorder 墨迹占比≥0.0391（实测 0.0781）"
+                "min_ratio": 0.8
               }
             ]
           },
           {
-            "name": "AF-b1 未固定",
+            "name": "AF-b1 固定几何（default）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:af#0.affixed",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:af#0.offset_top",
+                "expect": 100
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:af#0.top",
+                "expect": 100
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:af#0.width",
+                "expect": 1152
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:af#0.height",
+                "expect": 32
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:af#0.zindex",
+                "expect": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "固定状态改变的回调",
+        "cases": [
+          {
+            "name": "AF-c1 初始未固定（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:af#1.affixed",
                 "expect": false
               }
             ]
-          }
-        ]
-      },
-      {
-        "name": "底部固定",
-        "cases": [
+          },
           {
-            "name": "AF-bot1 底部",
+            "name": "AF-c2 滚动跟随",
             "theme": "default",
-            "then": [
+            "mode": "real-window",
+            "when": [
               {
-                "kind": "fact",
-                "expr": "fact:af#1.scroll_y",
-                "expect": 0
+                "scrollTo": "api-table"
+              },
+              {
+                "waitFor": "frames:3"
               }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "已固定",
-        "cases": [
-          {
-            "name": "AF-a1 固定",
-            "theme": "default",
+            ],
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:af#2.affixed",
-                "expect": true
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "回调",
-        "cases": [
-          {
-            "name": "AF-c1 回调",
-            "theme": "default",
-            "then": [
+                "expr": "fact:af.change_count",
+                "expect": 1
+              },
               {
                 "kind": "fact",
-                "expr": "fact:af#3.affixed",
+                "expr": "fact:af.last_affixed",
                 "expect": true
               }
             ]

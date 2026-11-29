@@ -1,0 +1,32 @@
+{
+ "checks": [
+  {
+   "name": "固定定位",
+   "card": "基本",
+   "cls_contains": "ant-affix",
+   "prop": "position",
+   "expect_text": "fixed"
+  },
+  {
+   "name": "层级",
+   "card": "基本",
+   "cls_contains": "ant-affix",
+   "prop": "zIndex",
+   "expect": 10.0
+  },
+  {
+   "name": "固定距顶",
+   "card": "基本",
+   "cls_contains": "ant-affix",
+   "prop": "top",
+   "expect": 100.0
+  },
+  {
+   "name": "内容高",
+   "card": "基本",
+   "cls_contains": "ant-affix",
+   "prop": "height",
+   "expect": 32.0
+  }
+ ]
+}

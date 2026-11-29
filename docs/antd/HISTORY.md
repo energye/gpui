@@ -3203,3 +3203,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 4 行 0 红 0 unmatched；officialrect red=0（unmatched=8 报告面）；api-audit 12 implemented/8 diff/red=0；coverage PASS（4 分区 10 用例 apiRows=20）；`go test ./ui/kit ./examples/kit/splitter` 绿；本轮仅动组件专属文件与示例。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（collapsible/lazy 交互面/classNames+draggerIcon/预览线）。
 - **提交**：本提交（`[组件] Splitter 收口：官方拖拽条几何 + 面板内容 + 拖拽占比（🟨→🟩）`）。
+
+### 组件轮：Affix 收口（🟨→🟩，第四十五个）（F5 导航，2026-11-29）
+
+- **实现**：
+  - **官方固定几何**：固定层 `position: fixed`、`zIndex = zIndexBase + 10 = 10`（官方 DOM 读数确认为 10，不是 1010）、固定 y = `offsetTop`（bottom 模式 = 视口底 − offsetBottom）、包裹宽度 = 父宽（block）、高度 = 内容高。
+  - **固定判定修正**：由「scrollY >= offsetTop」改为官方语义「元素页面锚点 Top − scrollY < offsetTop」（底部：Top+高−scrollY > 视口高−offsetBottom）；新增 `Top` 页面锚点与 `Width` 包裹宽配置。
+  - **滚动跟随**：窗口新增滚动观察通道 `Window.AddScrollHandler`（wheel 滚动与 ScrollToRect/ScrollToTop 均通知）；Affix 订阅滚动 → 重建 → 固定态切换并触发 `onChange`；内容承载 `Affix(props, children...)`（单个内容盒按视口偏移摆放）。
+- **spec**：4 分区 10 用例、2 夹具（af#0 基本固定 / af#1 回调漂移）、minElements 2；差异 DIFF-001..004（target 自定义滚动容器/classNames/resize 精确重算等）。
+- **性能**：mount 0.076ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：固定判定/几何单点 `AffixAffixed`/`AffixFixedTop`；滚动观察复用窗口单一通道（不新建事件系统）；内容承载走既有 AbsoluteBox/SizedBox。
+- **根因与修复层**：缺口=固定判定模型错误、zIndex 误标 1010、无内容承载、无实时滚动（组件层 `affix_*` 修复；窗口层补 `AddScrollHandler` 观察通道，非示例绕）。
+- **方案取舍**：target 自定义滚动容器（DIFF-002）维持挂账；classNames（DIFF-003）；resize 后精确重算（DIFF-004）；示例用页面锚点 Top 近似包裹文档位置。
+- **完美形态四象限**：逻辑 单测（示例 drift guard）+ facts（固定态/几何/zIndex）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题 3-4 行 0 红 0 unmatched U；交互 10 例（滚动跨阈值 onChange、bottom 规则）U；动画：无。
+- **验收证据**：`go build ./examples/...` 绿；全窗 headless 回归 **88 窗 build_fail=0/run_fail=0/skipped=1/pass=true**（窗口滚动通道为共享件）；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题 0 红 0 unmatched；officialrect red=0（unmatched=9 报告面）；api-audit 3 implemented/1 diff/red=0；coverage PASS（4 分区 10 用例 apiRows=4）；`go test ./ui/kit ./examples/kit/affix` 绿。
+- **评估（转 🟩）：是**——真实缺口清零；余为声明差异（target 滚动容器/classNames/resize 重算）。
+- **提交**：本提交（`[组件] Affix 收口：官方固定几何 + 窗口滚动跟随 + 内容承载（🟨→🟩）`）。
