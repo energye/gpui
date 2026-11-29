@@ -400,7 +400,10 @@
       "lineBorderRadius": "100",
       "lineHeight": "medium 8/small 6",
       "circleDiameter": "medium 120/small 80",
-      "strokeWidth": "6%"
+      "strokeWidth": "6%",
+      "lineContainerHeight": "max(bar, fontSize)（indicator line-height:1 → 文本高=fontSize；14·12）",
+      "circleTextFontSize": "d×0.15+6（官方 Circle.tsx；120→24·80→18·20→9）",
+      "circleStroke": "strokeWidth 6% → 轨道圆 rail 直径 = d×0.94（120→112.8）"
     },
     "interactionRules": "纯展示：line 轨道+填充条（steps 分段）+右侧信息；circle/dashboard 圆弧+中心信息；无交互",
     "demoCoverage": "line/steps/circle/exception 全实现",

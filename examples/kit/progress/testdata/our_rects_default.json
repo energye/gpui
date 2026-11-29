@@ -1,0 +1,72 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 602.4285714285714,
+    "w": 1152,
+    "h": 622.7142857142857,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明classNamesRecord\u003c[SemanticDOM](#semantic-dom), string\u003e | (in-用于自定义组件内部各语义化结构的 class，支持对象或函数formatfunction(percent, successPercent)(percent) =\u003e percent + %内容的模板函数percentnumber0百分比railColorstring-未完成的分段的颜色showInfobooleantrue是否显示进度数值或状态图标statusstring-状态，可选：`success` `exception` `normal` `activestrokeColorstring-进度条的色彩strokeLinecapround | butt | square，区别详见 [stroke-linecap](https:round进度条的样式stylesRecord\u003c[SemanticDOM](#semantic-dom), CSSProperties-用于自定义组件内部各语义化结构的行内 style，支持对象或函数success{ percent: number, strokeColor: string }-成功进度条相关配置trailColorstring-未完成的分段的颜色。已废弃，请使用 `railColor`typestringline类型，可选 `line` `circle` `dashboard`sizenumber | \\[number | string, number] | { width: num\"medium\"进度条的尺寸stepsnumber-进度条总共步数rounding(step: number) =\u003e numberMath.round用于四舍五入数值的函数percentPosition{ align: string; type: string }{ align: \\\"end\\\", type: \\\"outer\\\" }进度数值位置，传入对象，`align` 表示数值的水平位置，`type` 表示数值在进度strokeWidthnumber6圆形进度条线的宽度，单位是进度条画布宽度的百分比gapDegreenumber75仪表盘进度条缺口角度，可取值 0 ~ 295gapPlacementtop | bottom | start | endbottom仪表盘进度条缺口位置gapPositiontop | bottom | left | rightbottom仪表盘进度条缺口位置，请使用 `gapPlacement` 替换"
+  },
+  "pr#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 400,
+    "h": 14,
+    "text": ""
+  },
+  "pr#1": {
+    "x": 24,
+    "y": 289,
+    "w": 400,
+    "h": 14,
+    "text": ""
+  },
+  "pr#2": {
+    "x": 24,
+    "y": 374.7142857142857,
+    "w": 120,
+    "h": 120,
+    "text": ""
+  },
+  "pr#3": {
+    "x": 24,
+    "y": 566.4285714285714,
+    "w": 400,
+    "h": 14,
+    "text": ""
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 400,
+    "h": 63.71428571428572,
+    "text": "线形官方 line：30% 线形。"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 239.28571428571428,
+    "w": 400,
+    "h": 63.71428571428572,
+    "text": "分段官方 steps：5 段 50%。"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 325,
+    "w": 126.69873046875,
+    "h": 169.71428571428572,
+    "text": "环形官方 circle：环形 75%。"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 516.7142857142858,
+    "w": 400,
+    "h": 63.714285714285666,
+    "text": "状态官方 exception：异常态红条。"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 1029.2626953125,
+    "h": 107.57142857142856,
+    "text": "说明· 进度条（对齐 antd Progress 6.5.1：line/circle/dashboard + 分段 + status）· 几何官方 prepareComponentToken verbatim（defaultColor=colorInfo、remainingColor=colorFillSecondary、lineBorderRadius=100、circleTextColor=colorText、line 高 medium 8/small 6）· 实例模式：line 轨道+填充条（steps 分段）+ 右侧信息；circle/dashboard 圆弧+中心信息· 未实现：渐变/active 动效(DIFF-001)/classNames(DIFF-002)/自定义 format 函数(DIFF-003)"
+  }
+}

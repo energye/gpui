@@ -3479,3 +3479,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/kit/watermark` + `./scripts/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；印平铺 golden（含图片印 463==官方 backgroundSize）+ 默认值 golden 全绿；officialrect red=0（unmatched=39 报告面）；api-audit red=0（16 implemented+3 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/watermark` 绿。
 - **评估（转 🟩）：是**——canvas 组件官方 truth（useClips 算法+默认值+图片印 font-无关 tile）golden 对齐；字印字体度量差异为跨引擎通用声明。
 - **提交**：本提交（`[组件] Watermark 收口：useClips/默认值 golden + 图片印 tile 463 官方 backgroundSize + read_demo 增补读数（🟨→🟩）`）。
+
+### 组件轮：Progress 收口（🟨→🟩，第六十一个）（F5 反馈，2026-11-29）
+
+- **实现**：
+  - **线容器高 22→14·12**：官方 `.ant-progress-indicator { line-height: 1 }` → 文本高=fontSize(14)，容器 = max(bar8, fontSize)=14（compact fontSize12→12）。此前用 `fontSize×lineHeight(1.571)=22`，行偏高一档。修 `in.h = max(FontSize, barHeight)` + 文本 `LineMult:1`（紧凑=12）。
+  - **圆圈内百分比字号 14→d×0.15+6**：官方 `Circle.tsx: circleStyle.fontSize = width*0.15+6`（120→24、80→18、60→15、20→9）。此前固定用 FontSize(14)，环中心百分比明显偏小。改按直径算，文本 `LineMult:1`。
+  - 其余几何已对：线 bar 8/6（controlHeight 档）、轨道 colorFillSecondary / 填充 colorInfo、圆角 100、圈径 120/80、stroke 6%（轨道圆 112.8）、圈字色 colorText。
+- **spec**：facts 不变（percent/lineHeight/circleDiameter 未变）；benchmark 几何注记线容器高/圈字号/圈 stroke；fp 因几何变化重基线。
+- **性能**：mount 0.01ms 量级 / 稳态 0 帧（静态窗）。
+- **冗余复盘**：几何/颜色单点 `ResolveProgress` + 绘制 `paintLine`/`paintCircle`；圈字号单点 `d*0.15+6`；文本行高 LineMult 复用既有 prim.TextStyle。无重复副本。
+- **根因与修复层**：缺口=线容器行高误乘 lineHeight、圆圈百分比字号写死。组件层 `progress_render.go` 修复（能力所在层）。
+- **方案取舍**：文本用 `prim.TextStyle.LineMult:1` 复现官方 line-height:1（既有原语，不新造）；圈字号按官方 Circle.tsx 公式。
+- **完美形态四象限**：API 16 implemented/4 diff U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 9 行 0 红 0 unmatched U；交互（status/steps/dashboard 切换/信息文本）U；动画 active 挂 DIFF。
+- **未做（如实标注）**：渐变线（gradient-line）/active 动效（DIFF-001）/classNames（DIFF-002）/percentPosition（DIFF-003）/info-position 精确档。
+- **验收证据**：`go build ./examples/kit/progress` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 9 行 0 红 0 unmatched（线/轨高 8、圆角 100、填充 colorInfo、轨道 colorFillSecondary、圈径 120、圈轨 112.8、圈字号 24）；officialrect red=0（unmatched=98 报告面）；api-audit red=0（16 implemented+4 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/progress` 绿。
+- **评估（转 🟩）：是**——线/圈几何、颜色、圈字号对齐官方读数；余为既有声明差异。
+- **提交**：本提交（`[组件] Progress 收口：线容器高 line-height1/圈字号 d×0.15+6 + 官方四主题读数（🟨→🟩）`）。

@@ -1,0 +1,70 @@
+{
+ "checks": [
+  {
+   "name": "线高",
+   "card": "进度条",
+   "cls_contains": "ant-progress-track",
+   "dim": "h",
+   "expect": 8
+  },
+  {
+   "name": "轨道高",
+   "card": "进度条",
+   "cls_contains": "ant-progress-rail",
+   "dim": "h",
+   "expect": 8
+  },
+  {
+   "name": "线圆角",
+   "card": "进度条",
+   "cls_contains": "ant-progress-track",
+   "prop": "borderTopLeftRadius",
+   "expect": 100
+  },
+  {
+   "name": "填充色",
+   "card": "进度条",
+   "cls_contains": "ant-progress-track",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(22, 119, 255)"
+  },
+  {
+   "name": "轨道色",
+   "card": "进度条",
+   "cls_contains": "ant-progress-rail",
+   "prop": "backgroundColor",
+   "expect_text": "rgba(0, 0, 0, 0.06)"
+  },
+  {
+   "name": "容器高",
+   "card": "进度条",
+   "cls_contains": "ant-progress-body",
+   "dim": "h",
+   "expect": 14
+  },
+  {
+   "name": "圈径",
+   "card": "进度圈",
+   "tag": "svg",
+   "cls_contains": "ant-progress-circle",
+   "dim": "w",
+   "expect": 120
+  },
+  {
+   "name": "圈轨径",
+   "card": "进度圈",
+   "tag": "circle",
+   "cls_contains": "ant-progress-circle-rail",
+   "dim": "w",
+   "expect": 112.8
+  },
+  {
+   "name": "圈字号",
+   "card": "进度圈",
+   "tag": "svg",
+   "cls_contains": "ant-progress-circle",
+   "prop": "fontSize",
+   "expect": 24
+  }
+ ]
+}

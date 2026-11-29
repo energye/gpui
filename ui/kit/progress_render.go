@@ -56,7 +56,7 @@ func (in *ProgressInstance) refresh() {
 		in.w = 400
 		in.h = lh
 		if ProgressShowInfo(in.props) {
-			in.h = in.r.FontSize * in.ctx.Theme.LineHeight
+			in.h = in.r.FontSize // 官方 indicator line-height:1 → 文本高=fontSize
 			if in.h < lh {
 				in.h = lh
 			}
@@ -157,9 +157,9 @@ func (in *ProgressInstance) paintLine(pc *rendering.PaintContext, size rendering
 			rendering.FillRoundRect(pc, 0, by, sw, lh, radius, sc.R, sc.G, sc.B, sc.A)
 		}
 	}
-	// 信息文本（右侧）。
+	// 信息文本（右侧，行高 1 → 文本高=fontSize）。
 	if showInfo {
-		in.paintText(pc, ProgressText(in.props), barW+8, size.Height/2, r.FontSize, r.CircleTextColor)
+		in.paintText(pc, ProgressText(in.props), barW+8, (size.Height-r.FontSize)/2, r.FontSize, r.CircleTextColor)
 	}
 }
 
@@ -217,10 +217,10 @@ func (in *ProgressInstance) paintCircle(pc *rendering.PaintContext, size renderi
 	}
 	// 中心信息文本。
 	if ProgressShowInfo(in.props) {
+		fs := d*0.15 + 6 // 官方 Circle.tsx: fontSize = width*0.15+6（120→24；80→18；20→9）
 		txt := ProgressText(in.props)
-		tw := in.measure(txt)
-		th := r.FontSize * in.ctx.Theme.LineHeight
-		in.paintText(pc, txt, cx-tw/2, cy-th/2, r.FontSize, r.CircleTextColor)
+		tw := in.measureAt(txt, fs)
+		in.paintText(pc, txt, cx-tw/2, cy-fs/2, fs, r.CircleTextColor)
 	}
 }
 
@@ -228,8 +228,17 @@ func (in *ProgressInstance) paintText(pc *rendering.PaintContext, text string, x
 	if text == "" {
 		return
 	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	// 官方 progress indicator line-height:1（文本高=fontSize）。
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400, LineMult: 1}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	pc.PaintChildAt(lbl, x, y)
+}
+
+func (in *ProgressInstance) measureAt(text string, fontSize float64) float64 {
+	if text == "" {
+		return 0
+	}
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	return probe.MeasureWidth(text)
 }
 
 func (in *ProgressInstance) measure(text string) float64 {

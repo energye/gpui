@@ -1734,3 +1734,10 @@
 | 工具 | `scripts/browserbase/read_demo.mjs` | 采集 props 增 `backgroundSize`/`backgroundPosition`（加法，空值不影响既有） | 官方印块 size 可读 |
 | kit 测试 | `ui/kit/watermark_test.go` | +`TestComputeWatermarkTile_OfficialImageDemo`（130×30 rotate-22 gap100 → 463×176 == 官方 image demo backgroundSize 463） | 图片印 font-无关 tile 官方对齐 |
 | 示例 | `examples/kit/watermark` | `official_dom_*.json` 四主题（含 backgroundSize 读数）；our_rects_default | canvas 印无 DOM rect，truth=算法 golden + backgroundSize |
+
+## 2026-11-29 修订（Progress 收口：线容器 line-height1 / 圈字号公式）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/progress_render.go` | 线容器高=max(bar,fontSize)（indicator line-height:1，14·12）+ 文本 `LineMult:1`；圆圈百分比字号=d×0.15+6（官方 Circle.tsx） | 官方 line-height/圈字 verbatim |
+| 示例 | `examples/kit/progress` | benchmark 几何注记（线容器高/圈字号/圈 stroke）；`official_dom_*.json`+`officialcheck_*.json` 四主题各 9 行 | 四主题读数 0 红 0 unmatched |
