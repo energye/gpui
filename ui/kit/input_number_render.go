@@ -29,6 +29,9 @@ type InputNumberInstance struct {
 	r            InputNumberResolved
 	value        float64
 	lastNotified float64
+	// strValue is the exact decimal authority in StringMode (float path unused).
+	strValue     string
+	lastStr      string
 	box          *textinput.Box
 	region       *behavior.InteractiveRegion
 	face         *rendering.RenderBox
@@ -40,6 +43,17 @@ type InputNumberInstance struct {
 func BuildInputNumber(ctx ScopeCtx, p InputNumberProps) *InputNumberInstance {
 	c := ctx.Normalize()
 	in := &InputNumberInstance{props: p, ctx: c, r: ResolveInputNumber(c.Theme, p)}
+	if p.StringMode {
+		switch {
+		case p.ValueStrSet:
+			in.strValue = p.ValueStr
+		case p.DefaultStrSet:
+			in.strValue = p.DefaultValueStr
+		}
+		in.lastStr = in.strValue
+		in.refresh()
+		return in
+	}
 	if p.ValueSet {
 		in.value = p.Value
 	} else {
@@ -52,6 +66,22 @@ func BuildInputNumber(ctx ScopeCtx, p InputNumberProps) *InputNumberInstance {
 
 // Value reports the live value.
 func (in *InputNumberInstance) Value() float64 { return in.value }
+
+// ValueStr reports the exact decimal string in StringMode (the displayed value).
+func (in *InputNumberInstance) ValueStr() string {
+	if in.props.StringMode {
+		return in.strValue
+	}
+	return inNumStr(in.value)
+}
+
+// displayText returns the editor text for the current value.
+func (in *InputNumberInstance) displayText() string {
+	if in.props.StringMode {
+		return FormatInputNumberStr(in.props, in.strValue)
+	}
+	return FormatInputNumber(in.props, in.value)
+}
 
 // width returns the control width (90 default or explicit).
 func (in *InputNumberInstance) width() float64 {
@@ -86,7 +116,7 @@ func (in *InputNumberInstance) refresh() {
 	in.face.SetDebugName("input-number-" + in.props.TrackID)
 
 	ed := textinput.New()
-	ed.SetTextSimple(FormatInputNumber(in.props, in.value))
+	ed.SetTextSimple(in.displayText())
 	handleW := 0.0
 	spinner := in.spinnerMode()
 	if in.controlsShown() && !spinner {
@@ -192,6 +222,25 @@ func (in *InputNumberInstance) handleWheel(ev input.PointerEvent) bool {
 
 // commitText parses typed text (official parser/DecimalSeparator) and commits.
 func (in *InputNumberInstance) commitText(s string) {
+	if in.props.StringMode {
+		if _, ok := inParseRat(s); !ok {
+			return
+		}
+		if in.props.ChangeOnBlur {
+			in.strValue = s // 输入暂存，失焦再钳制/规范化并回调
+			in.repaintShell()
+			return
+		}
+		in.strValue = inNumClampRound(in.props, s)
+		if in.strValue != in.lastStr {
+			in.lastStr = in.strValue
+			if in.props.OnChangeStr != nil {
+				in.props.OnChangeStr(in.strValue)
+			}
+		}
+		in.repaintShell()
+		return
+	}
 	v, ok := ParseInputNumber(in.props, s)
 	if !ok {
 		return
@@ -215,6 +264,30 @@ func (in *InputNumberInstance) commitText(s string) {
 // clamp/format on blur and fire onChange once when the value changed).
 func (in *InputNumberInstance) onFocusChange(on bool) {
 	if on || !in.props.ChangeOnBlur {
+		return
+	}
+	if in.props.StringMode {
+		text := ""
+		if ed := in.box.Editor(); ed != nil {
+			text = ed.Text()
+		}
+		cur := in.strValue
+		if _, ok := inParseRat(text); ok {
+			cur = inNumClampRound(in.props, text)
+		} else {
+			cur = inNumClampRound(in.props, cur)
+		}
+		in.strValue = cur
+		if ed := in.box.Editor(); ed != nil {
+			ed.SetTextSimple(FormatInputNumberStr(in.props, cur))
+		}
+		if cur != in.lastStr {
+			if in.props.OnChangeStr != nil {
+				in.props.OnChangeStr(cur)
+			}
+		}
+		in.lastStr = cur
+		in.repaintShell()
 		return
 	}
 	text := ""
@@ -276,6 +349,10 @@ func (in *InputNumberInstance) onTapAt(x, y float64) {
 
 // stepBy adds delta, clamps, and fires onChange/onStep.
 func (in *InputNumberInstance) stepBy(delta float64, emitter string) {
+	if in.props.StringMode {
+		in.setStrValue(inNumStepStr(in.props, in.strValue, delta))
+		return
+	}
 	next := InputNumberClamp(in.props, in.value+delta)
 	in.setValue(next)
 	typ := "up"
@@ -286,6 +363,22 @@ func (in *InputNumberInstance) stepBy(delta float64, emitter string) {
 		in.props.OnStep(next, int(delta), typ)
 	}
 	_ = emitter
+}
+
+// setStrValue commits an exact decimal string (StringMode), refreshing the
+// editor text (uncontrolled) and notifying OnChangeStr.
+func (in *InputNumberInstance) setStrValue(s string) {
+	in.strValue = s
+	if !in.props.ValueStrSet {
+		if ed := in.box.Editor(); ed != nil {
+			ed.SetTextSimple(FormatInputNumberStr(in.props, s))
+		}
+	}
+	if in.props.OnChangeStr != nil {
+		in.props.OnChangeStr(s)
+	}
+	in.lastStr = s
+	in.repaintShell()
 }
 
 func (in *InputNumberInstance) setValue(v float64) {

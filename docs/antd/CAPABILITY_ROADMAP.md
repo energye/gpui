@@ -20,7 +20,7 @@
 | FloatButton.Group 菜单/受控 open 绝对浮层 + hover 触发 | FloatButton.Group（menu/controlled） | ⬜ 未建（当前 open 列表 in-flow 展开布局；官方 absolute overlay；hover trigger 无指针进入展开） | group open 不撑布局 + hover 展开 + 受控一致 |
 | FloatButton.BackTop 可见性/滚动宿主 | FloatButton.BackTop | 🟡 部分（visibilityHeight/ScrollToTop 消费；target 宿主链路缺） | scroll<visibility 隐藏 + target 回顶 |
 | Input 家族剩余（Search enterButton 附加按钮/compact 边框/loading spinner、跨组件 compact/tooltip demos、advance-count、addon/align） | Input 家族（search/compact/tooltip/advance-count/align/addon） | ✔ 已建(2026-11-29)：advance-count(片1)+Space.Compact 边框合并(片2)+Search enterButton 真按钮/按钮 loading(片3)+无按钮 loading 真 spinner 转圈(片4, reduced-motion 冻结)；align=跨组件组合展示窗(各控件窗覆盖，非 Input 单件 API) | 官方对应 demo 1:1 + 收工门 |
-| InputNumber stringMode 高精度字符串 | InputNumber（API 无 demo） | ⬜ 未建（float64 值面；stringMode 字符串高精度未做） | stringMode 值/回调 string 1:1 + 受影响组件重认证 |
+| InputNumber stringMode 高精度字符串 | InputNumber（API 无 demo） | ✔ 已建（2026-11-29）：`StringMode`/`ValueStr`/`OnChangeStr`，big.Rat 承载，步进/钳制/精度十进制无 float 漂移；真窗 0.1+0.2=0.3 实证 + 单测；InputNumber 转 🟩 | 已验收 |
 | 浮层内容控件插槽（Popover content/title 的 ReactNode 等价 Widget 槽） | Popover（control/hover-with-click demo）；后续 Dropdown/Menu 自定义内容 | ⬜ 未建（当前 Content/Title 为字符串文本等价；无 Widget 内容槽，交互内容不进浮层） | 内容 Widget 槽 + 浮层内命中/关闭链路 + 受影响组件 V9 |
 | Popconfirm 异步关闭/promise 与 ReactNode icon 槽 | Popconfirm（async/promise/icon 自定义组件 demo）；未来确认类浮层 | ⬜ 未建（同步 OnConfirm/OnCancel 后立即关闭；icon 为图标名+颜色，非 ReactNode） | onConfirm 可返回 Promise/保留 open + icon Widget 槽 + 受影响组件 V9 |
 | Select 能力余项（弹层绝对定位/flip、虚拟滚动、optgroup/custom render/hide-selected/label-in-value/token、搜索选项高亮/IME） | Select（big-data/placement/optgroup/custom-* 等 demo） | ⬜ 未建（搜索输入/键盘/过滤、prefix/suffix 已接；弹层仍 in-flow） | 官方对应 demo 1:1 + 受影响窗重认证 |

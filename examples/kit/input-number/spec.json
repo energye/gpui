@@ -1488,6 +1488,7 @@
         "精度",
         "范围",
         "禁用",
+        "高精度字符串",
         "功能 API 表",
         "形态变体",
         "自定义状态",
@@ -1904,6 +1905,53 @@
                 "kind": "fact",
                 "expr": "fact:inm#6.disabled",
                 "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "高精度字符串",
+        "cases": [
+          {
+            "name": "INM-str1 精确十进制初值",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm.str.initial",
+                "expect": "0.1",
+                "note": "stringMode ValueStr 精确字符串（非 float）"
+              }
+            ]
+          },
+          {
+            "name": "INM-str2 步进无漂移（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "inm#str"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "inm#str",
+                  "frac": [
+                    0.95,
+                    0.3
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:inm.str",
+                "expect": "0.3",
+                "note": "0.1 + step0.2 = 0.3（float 会得 0.30000000000000004）"
               }
             ]
           }

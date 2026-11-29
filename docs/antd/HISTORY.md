@@ -3772,3 +3772,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：input 4 主题 official_dom + officialcheck 映射（现仅 default official_dom 在，家族几何此前 officialrect 对账；随 4 主题读数扩面 follow-up）；addon/bordered 废弃→Space.Compact、classNames(C11)、OTP formatter、Form.Item(F5)。
 - **验收证据**：input 四主题 `-spec-auto` failed=0、`--audit` failed=0（含 SL-spin 0.002）、`-fp` Δ=0（reduced motion）；coverage PASS、api-audit red=0（34）；`go test ./ui/kit -run TestInput` 绿；改 Input 专属文件+窗+spec。
 - **提交**：本提交（`[组件] Input 片4：无按钮 loading 真 spinner 转圈 + align 定性（⛔→🟩）`）。
+
+### 能力轮：InputNumber stringMode 高精度字符串收口（⛔→🟩，2026-11-29）
+
+- **真源/现象**：官方 InputNumber `stringMode`（API 无 demo）：value/onChange 用字符串承载高精度/大数，步进/钳制/精度走十进制避免 float64 往返误差（如 0.1+0.2 应为 0.3 而非 0.30000000000000004）。现状纯 float64 值面。
+- **实现（InputNumber 专属 `input_number_props.go`/`render.go`/新增 `input_number_string.go`）**：`InputNumberProps` 增 `StringMode`/`ValueStr`/`ValueStrSet`/`DefaultValueStr`/`DefaultStrSet`/`OnChangeStr`；`InputNumberInstance.strValue` 为字符串权威；十进制助手（big.Rat）：`inNumStepStr`(精确加步)/`inNumClampRound`(钳 min/max + round half-away 精度)/`inRatFmt`/`FormatInputNumberStr`。`commitText`/`onFocusChange`(changeOnBlur)/`stepBy`/`setStrValue` 分 stringMode 支路（非 StringMode 走原 float 路径，零回归）。窗新增「高精度字符串」卡（inm#str：0.1，step 0.2）。
+- **spec**：新增分区「高精度字符串」+ INM-str1（headless `ValueStr`=="0.1" 精确）+ INM-str2（真窗点步进器 → `inm.str`=="0.3"，float 会得 0.30000000000000004）。
+- **冗余复盘**：十进制单点（big.Rat helpers 一个文件，步进/钳制/精度共用，无第二份）；`strValue` 复用既有编辑框显示链（displayText 统一）；非 stringMode 完全走原 float 路径（未改语义）。
+- **根因与修复层**：stringMode 缺=值面只有 float64 → 补精确十进制值面在 InputNumber 组件层（能力所在层），非示例绕。
+- **方案取舍**：用 `math/big.Rat` 精确十进制（+/- 与钳制无损，精度 round half-away）而非手写浮点修补/引第三方 mini-decimal——标准库、无依赖、可测。
+- **完美形态四象限**：API（StringMode/ValueStr/OnChangeStr）U；视觉（显示 string 精度）U；交互（步进/键入/失焦 + 回调 string）U；动态 无。
+- **未做（如实标注）**：stringMode 下自定义 Formatter/Parser（float 签名）不混用；onStep 在 stringMode 不回调（float 签名，声明）；input-number 4 主题 official_dom+officialcheck 映射 follow-up（现 default official_dom 在）。
+- **验收证据**：单测 `TestInputNumberStringModeDecimal`/`TestInputNumberStringModeInstance`（0.1+0.2=0.3、1.005@2=1.01、clamp、大数保真、实例步进/键入）；inm 四主题 `-spec-auto`/`--audit` failed=0、`-fp` Δ=0、coverage PASS、api-audit red=0（25）。
+- **提交**：本提交（`[组件] InputNumber stringMode 高精度字符串收口（⛔→🟩）`）。

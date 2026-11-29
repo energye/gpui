@@ -49,7 +49,8 @@ const (
 	inmSt    = "自定义状态"
 	inmPs    = "前缀/后缀"
 	inmFmt   = "格式化展示"
-	inmKey   = "键盘行为"
+	inmKey    = "键盘行为"
+	inmString = "高精度字符串"
 	inmSpin  = "拨轮"
 	inmWheel = "鼠标滚轮"
 	inmFocus = "聚焦"
@@ -62,6 +63,7 @@ var (
 	inmKeyLive   float64 = 3  // inm#20 活值（键盘 ↑/↓ 改写）
 	inmWheelLive float64 = 3  // inm#23 活值（滚轮改写）
 	inmEnterN    int          // inm#20 Enter 回调次数
+	inmStrLive   string       // inm#str stringMode 活值（精确十进制）
 )
 
 type inmFixture struct {
@@ -205,6 +207,15 @@ func inmFixtures() []inmFixture {
 	f24.DefaultValue = 3
 	f24.Width = 200
 
+	// stringMode：精确十进制字符串（0.1 + step 0.2 = 0.3，无 float 漂移）。
+	f25 := def
+	f25.TrackID = "inm#str"
+	f25.StringMode = true
+	f25.DefaultStrSet, f25.DefaultValueStr = true, "0.1"
+	f25.Step, f25.StepSet = 0.2, true
+	f25.Width = 160
+	f25.OnChangeStr = func(v string) { inmStrLive = v }
+
 	return []inmFixture{
 		{ID: "inm#0", Demo: inmBasic, Props: f0},
 		{ID: "inm#1", Demo: inmCtrl, Props: f1},
@@ -231,6 +242,7 @@ func inmFixtures() []inmFixture {
 		{ID: "inm#22", Demo: inmSpin, Props: f22},
 		{ID: "inm#23", Demo: inmWheel, Props: f23},
 		{ID: "inm#24", Demo: inmFocus, Props: f24},
+		{ID: "inm#str", Demo: inmString, Props: f25},
 	}
 }
 
@@ -287,6 +299,11 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out["inm#23.value"] = inmWheelLive
 	out["inm.enter_count"] = float64(inmEnterN)
 	out["inm.change_count"] = float64(inmChangeN)
+	out["inm.str"] = inmStrLive
+	smp := kit.DefaultInputNumberProps()
+	smp.StringMode = true
+	smp.DefaultStrSet, smp.DefaultValueStr = true, "0.1"
+	out["inm.str.initial"] = kit.BuildInputNumber(kit.DefaultScopeCtx().WithTheme(tokens), smp).ValueStr()
 	return out
 }
 
@@ -335,6 +352,7 @@ func inmPageMeta() doc.Meta {
 			{Title: inmSpin, Note: "官方 spinner：左右 action 拨轮。", Build: func(ctx kit.BuildContext) kit.Widget { return inmCol(inmSpin) }},
 			{Title: inmWheel, Note: "官方 change-on-wheel：滚轮步进（消费滚轮不滚页）。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmWheel) }},
 			{Title: inmFocus, Note: "官方 focus：输入框聚焦。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmFocus) }},
+			{Title: inmString, Note: "stringMode：精确十进制字符串步进（0.1+0.2=0.3 无 float 漂移；官方 API 无 demo）。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmString) }},
 		},
 		API: inputNumberAPITable(),
 	}

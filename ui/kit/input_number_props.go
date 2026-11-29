@@ -18,6 +18,16 @@ type InputNumberProps struct {
 	ValueSet     bool
 	DefaultValue float64
 	DefaultSet   bool
+	// StringMode carries the value as an exact decimal string instead of
+	// float64 (official stringMode): large / high-precision numbers keep their
+	// digits and step/clamp/precision run on decimal strings (no float round-
+	// trip). When StringMode is on, ValueStr/ValueStrSet/DefaultValueStr and
+	// OnChangeStr take over; OnChange(float64) is not used.
+	StringMode    bool
+	ValueStr      string
+	ValueStrSet   bool
+	DefaultValueStr string
+	DefaultStrSet bool
 	Min          float64
 	MinSet       bool
 	Max          float64
@@ -54,6 +64,8 @@ type InputNumberProps struct {
 	DecimalSeparator string
 	Width            float64
 	OnChange         func(float64)
+	// OnChangeStr receives the exact decimal string in StringMode.
+	OnChangeStr      func(string)
 	OnStep           func(float64, int, string) // value, offset, emitter
 	OnPressEnter     func()                     // official onPressEnter
 	TrackID          string
