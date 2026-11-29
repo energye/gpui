@@ -62,3 +62,22 @@ func TestLocaleRegisterOverride(t *testing.T) {
 		t.Fatalf("partial table must fall back, got %q", got)
 	}
 }
+
+// TestLocaleText_TagNormalization pins the underscore↔hyphen tag unification:
+// bug was LocaleText("en_US",...) falling back to Chinese; now both forms and
+// custom registered underscore languages resolve identically.
+func TestLocaleText_TagNormalization(t *testing.T) {
+	if a, b := LocaleText("en_US", "Empty.description"), LocaleText("en-US", "Empty.description"); a != b || b != "No data" {
+		t.Fatalf("en_US/en-US = %q / %q, want both \"No data\"", a, b)
+	}
+	if LocaleText("zh_CN", "Empty.description") != "暂无数据" || LocaleText("zh-CN", "Empty.description") != "暂无数据" {
+		t.Fatal("zh underscore/hyphen mismatch")
+	}
+	if got := LocaleText("en_US", "Pagination.totalText", "total", 10); got != "Total 10 items" {
+		t.Fatalf("en_US totalText = %q, want \"Total 10 items\"", got)
+	}
+	RegisterLocale("xx_YY", LocaleTable{"T.k": "sehr"})
+	if LocaleText("xx_YY", "T.k") != "sehr" || LocaleText("xx-YY", "T.k") != "sehr" {
+		t.Fatal("custom underscore/hyphen lookup mismatch")
+	}
+}

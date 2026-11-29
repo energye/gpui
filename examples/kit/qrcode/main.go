@@ -151,7 +151,7 @@ func main() {
 	resolved := kit.ResolveQRCode(baseCtx.Theme, "", "")
 	resolvedSkin := kit.ResolveQRCode(skinCtx.Theme, "", "")
 	edge := kit.ResolveQRCodeSize(props)
-	lay := kit.ComputeQRCodeLayout(edge, true, 40, 40, iconQR.HasIcon())
+	lay := kit.ComputeQRCodeLayout(edge, kit.ResolveQRCodePadding(true), true, 40, 40, iconQR.HasIcon())
 	matrix := qr.Matrix()
 	white := theme.Hex("#ffffff")
 	img := rasterizeQRCode(matrix, 0, resolved.Module, white, 4)

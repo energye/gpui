@@ -3618,3 +3618,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/kit/locale` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；coverage PASS。
 - **评估（转 🟩）：是**——文案表基座（LocaleText/RegisterLocale/zh/en 镜像）经 text 断言全绿 + ui/kit 基座已建；基座面按 F0 先例挂账。
 - **提交**：本提交（`[组件] Locale 新建收口：文案表基座窗（zh/en/自定义）（⬜→🟩）`）。
+
+### 缺陷修复轮：Locale 语言标签口径统一 + QRCode 示例调用方签名（2026-11-29）
+
+- **现象/复现（动手修门槛·实测）**：探针 `LocaleText("en_US","Empty.description")` 返回 `"暂无数据"`（应为 `"No data"`）、`LocaleText("en_US","Pagination.totalText")` 返回 `"共 10 条记录"`（应 `"Total 10 items"`）；而 `LocaleText("en-US")` 正确。根因：`LocaleText/RegisterLocale` 用精确 `lang` 查表，表注册键是连字符 `zh-CN/en-US`，用户按 antd 习惯传下划线 `zh_CN/en_US` → 落 zh-CN 兜底返回中文；`zh_CN` 恰好兜底成中文而"看起来正常"，掩盖了 `en_US` 的英文丢失。
+- **修复层（能力所在层）**：`ui/kit/locale.go` 增 `normalizeLocale`（下划线→连字符、空→zh-CN），在 `LocaleText`（查表+兜底）与 `RegisterLocale`（存键）边界归一化——两套标签统一到内部连字符形，antd 常用下划线标签也能命中。属基座边界修复，非示例绕。
+- **附带真回归（本轮发现并修）**：`build ./examples/...` 暴露 `examples/kit/qrcode`（G 能力窗，非 roster `qr-code`）仍调旧 5 参 `ComputeQRCodeLayout`——QRCode 轮改签名（加 pad 参数）时漏改此调用方；本轮补 `kit.ResolveQRCodePadding(true)`（=12，与原行为一致）→ 该窗渲染不变。
+- **无回归验证（关键）**：`LocaleText` 归一化对现网所有调用方是 **no-op**（ctx 默认 locale=`zh-CN`、窗口设 `en-US` 均为连字符）→ 抽查 transfer/pagination/list/empty/select 四主题 default `-fp check` 全 Δ=0；`go build ./examples/...` 全绿；`ui/kit` Locale 单测（含新 `TestLocaleText_TagNormalization`）绿。
+- **冗余复盘**：归一化单点 `normalizeLocale`（LocaleText/RegisterLocale 共用），无第二份；date/time/color picker 内部 locale 自洽（date engine 前缀判 `z` 落 `zh_CN`、picker 比 `zh_CN` 对得上），不改。
+- **根因与修复层**：现象=下划线标签落中文；根因=查表无归一化；修在 locale 基座边界（能力所在层）。
+- **方案取舍**：选"边界归一化两套标签都认"而非"把表改成下划线"（后者会再撞 date engine 的连字符/其它），更稳；内部规范形=连字符（对齐 app 默认 `zh-CN` 与表）。
+- **完美形态四象限**：API `LocaleText/RegisterLocale` 标签健壮性 U；视觉（no-op Δ=0）；交互 无；动画 无。
+- **验收证据**：`go build ./examples/...` 绿；抽查 transfer/pagination/list/empty/select `-fp check` Δ=0；`go test ./ui/kit -run Locale` 绿。
+- **提交**：本提交（`[组件] Locale 标签口径统一（下划线↔连字符）+ 修 QRCode G 窗调用方签名`）。

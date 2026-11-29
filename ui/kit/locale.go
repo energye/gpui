@@ -35,7 +35,22 @@ var (
 func RegisterLocale(lang string, table LocaleTable) {
 	localeMu.Lock()
 	defer localeMu.Unlock()
-	localeTables[lang] = table
+	localeTables[normalizeLocale(lang)] = table
+}
+
+// normalizeLocale canonicalizes a language tag to the internal form: antd
+// users idiomatically pass underscore tags ("zh_CN"/"en_US") while components
+// and the builtin tables use hyphen ("zh-CN"/"en-US") — accept BOTH by mapping
+// underscore → hyphen and empty → zh-CN. Without this, LocaleText("en_US")
+// would miss the en-US table and silently fall back to Chinese.
+func normalizeLocale(lang string) string {
+	if lang == "" {
+		return "zh-CN"
+	}
+	if strings.IndexByte(lang, '_') >= 0 {
+		return strings.ReplaceAll(lang, "_", "-")
+	}
+	return lang
 }
 
 // builtinZhCN mirrors the antd zh_CN component copy the kit consumes.
@@ -91,9 +106,7 @@ func init() {
 // with placeholder substitution: lang table → zh-CN fallback → key itself
 // (缺表兜底, 不吞错误：未注册键返回 key 让缺失可见可断言).
 func LocaleText(lang string, key string, args ...any) string {
-	if lang == "" {
-		lang = "zh-CN"
-	}
+	lang = normalizeLocale(lang)
 	localeMu.RLock()
 	table := localeTables[lang]
 	fallback := localeTables["zh-CN"]
