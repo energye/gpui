@@ -19,7 +19,7 @@
 | boxShadow 多层 elevation（FloatButton / 浮层卡片） | FloatButton 等 elevation 面 | ⬜ 未建（官方 3 层 boxShadow，当前组件未画） | 3 层 shadow 数值 1:1 + 受影响组件重认证 |
 | FloatButton.Group 菜单/受控 open 绝对浮层 + hover 触发 | FloatButton.Group（menu/controlled） | ⬜ 未建（当前 open 列表 in-flow 展开布局；官方 absolute overlay；hover trigger 无指针进入展开） | group open 不撑布局 + hover 展开 + 受控一致 |
 | FloatButton.BackTop 可见性/滚动宿主 | FloatButton.BackTop | 🟡 部分（visibilityHeight/ScrollToTop 消费；target 宿主链路缺） | scroll<visibility 隐藏 + target 回顶 |
-| Input 家族剩余（Search enterButton 附加按钮/compact 边框/loading spinner、跨组件 compact/tooltip demos、advance-count runes2 strategy、addon/align） | Input 家族（search/compact/tooltip/advance-count/align/addon） | ⬜ 未建（Search 仅宽度占位无附加按钮；compact/tooltip 属跨组件；OTP formatter 已接） | 官方对应 demo 1:1 + 收工门 |
+| Input 家族剩余（Search enterButton 附加按钮/compact 边框/loading spinner、跨组件 compact/tooltip demos、advance-count、addon/align） | Input 家族（search/compact/tooltip/advance-count/align/addon） | 🟡 部分：advance-count 策略/格式化/超额已建(2026-11-29)；余 Search enterButton 真按钮 / compact(Space.Compact 边框合并) / loading(Ticker) / align(textinput 轴) | 官方对应 demo 1:1 + 收工门 |
 | InputNumber stringMode 高精度字符串 | InputNumber（API 无 demo） | ⬜ 未建（float64 值面；stringMode 字符串高精度未做） | stringMode 值/回调 string 1:1 + 受影响组件重认证 |
 | 浮层内容控件插槽（Popover content/title 的 ReactNode 等价 Widget 槽） | Popover（control/hover-with-click demo）；后续 Dropdown/Menu 自定义内容 | ⬜ 未建（当前 Content/Title 为字符串文本等价；无 Widget 内容槽，交互内容不进浮层） | 内容 Widget 槽 + 浮层内命中/关闭链路 + 受影响组件 V9 |
 | Popconfirm 异步关闭/promise 与 ReactNode icon 槽 | Popconfirm（async/promise/icon 自定义组件 demo）；未来确认类浮层 | ⬜ 未建（同步 OnConfirm/OnCancel 后立即关闭；icon 为图标名+颜色，非 ReactNode） | onConfirm 可返回 Promise/保留 open + icon Widget 槽 + 受影响组件 V9 |

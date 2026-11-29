@@ -44,6 +44,12 @@ const (
 type InputCountConfig struct {
 	Max       int
 	ShowCount bool
+	// Strategy counts the value (official `count.strategy`): nil = count runes.
+	// e.g. count by whitespace-separated words, or CJK-aware rules.
+	Strategy func(value string) int
+	// Formatter renders the count label (official count.formatter); nil = the
+	// default "count" / "count / max" text.
+	Formatter func(count, max int) string
 }
 
 // InputStyles is the typed semantic override (官方 InputSemanticType).

@@ -3719,3 +3719,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：italic 逐 run（render/text 斜体轴 DIFF-005）/操作符 chrome 图标 copy/edit（DIFF-002/013）/ellipsis tooltip（DIFF-009）/copyable 定制/classNames（DIFF-012）/prefix·suffix ReactNode（DIFF-001）。
 - **验收证据**：四主题 `-spec-auto` failed=0、`--audit` failed=0（真窗 mark colorRatio 0.2143）；四主题 `-fp` Δ=0（重基线）；api-audit red=0（54 implemented）；coverage PASS；officialcheck(default, --ours) 0 红 0 unmatched；`go build ./examples/...` 绿；全窗 headless regression 绿；单测 `TestTypographySegmentRuns`/`TestRichRunInlineChrome` 绿。
 - **提交**：本提交（`[组件+引擎] Typography 富子节点回填：Segments 内联混排 + 块子节点 + record 路 chrome parity（⛔→🟩）`）。
+
+### 能力轮（Input 片 1）：advance-count 计数策略/格式化/超额（2026-11-29）
+
+- **现象/真源（动手修门槛）**：Input ⛔ 能力前置含「advance-count runes2 strategy」（官方 advance-count demo=自定义计数策略 + formatter + 超 max 标红不截断）。现状 `inputCountText` 仅按 rune 数、`count/max` 文本、无 strategy/formatter、超 max 不变色。
+- **实现（Input 专属文件 `input_props.go`/`input_render.go`）**：`InputCountConfig` 增 `Strategy func(value) int`（默认 rune 数）与 `Formatter func(count,max) string`；抽 `inputCountValue`/`inputCountMax`/`inputCountText`/`inputCountExceeded`；`Count.Formatter` 覆盖默认文本；超 max 时计数标 `ColorError`（不截断）。零值默认=旧行为（runes + count/max + 不变色）→ 存量窗视觉零变。
+- **验收（headless 实证）**：`TestInputCountStrategyFormatterExceed`（默认 rune / MaxLength count·max / 自定义策略按词计 / 自定义 formatter / exceed true·false）；Input 窗 `-spec-auto` default failed=0、`-fp check` default Δ=0。
+- **冗余复盘**：复用既有 `inputCountText` 计数绘制与 `paintCountText`；未新增绘制路径；strategy/formatter 为纯函数注入（类型化，非 ReactNode 抄名）。
+- **根因与修复层**：capability=计数策略/格式化/超额未接 → 补在 Input 组件层（`ui/kit/input_*`，能力所在层），非示例绕。
+- **方案取舍**：`Strategy`/`Formatter` 采函数类型化注入（对齐 CountConfig 语义、去 web 无对应物）；不做 runes2 第三方库移植（默认 rune 数已等官方默认）。
+- **完美形态四象限**：API（CountConfig.Strategy/Formatter）U；视觉（count/count-max/超额红，零值零变）U；交互（键入实时计数）U（headless 纯函数）；动画 无。
+- **未做（如实标注，Input 仍 ⛔）**：Search enterButton 真附加按钮 / compact 边框合并（Space.Compact 容器）/ loading spinner（Ticker）/ align（textinput 对齐轴）——下一片。
+- **验收证据**：`go test ./ui/kit`（含新测）绿；input 窗 `-spec-auto`/`-fp` 绿；改动全落 Input 专属文件，按「组件专属文件」只跑该组件门禁。
+- **提交**：本提交（`[组件] Input 能力片1：advance-count 计数策略/格式化/超额`）。

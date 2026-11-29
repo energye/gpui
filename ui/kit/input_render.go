@@ -232,7 +232,11 @@ func (in *InputInstance) paintShell(pc *rendering.PaintContext, size rendering.S
 			if in.props.Multiline {
 				cy = h - r.PadBlock - (r.FontSize-2)/2
 			}
-			in.paintCountText(pc, txt, w-r.PadInline, cy, r.FontSize-2, r.PlaceholderColor)
+			col := r.PlaceholderColor
+			if inputCountExceeded(in.props, in.Text()) {
+				col = in.ctx.Theme.ColorError // 超 max 标红（不截断）
+			}
+			in.paintCountText(pc, txt, w-r.PadInline, cy, r.FontSize-2, col)
 		}
 	}
 }
@@ -275,19 +279,44 @@ func (in *InputInstance) paintCountText(pc *rendering.PaintContext, text string,
 	pc.PaintChildAt(lbl, rightX-tw, cy-th/2)
 }
 
-// inputCountText builds the count label (official showCount: count [/maxLength]).
-func inputCountText(p InputProps, text string) string {
-	n := len([]rune(text))
+// inputCountValue counts the value by the configured strategy (nil = runes).
+func inputCountValue(p InputProps, text string) int {
+	if p.Count != nil && p.Count.Strategy != nil {
+		return p.Count.Strategy(text)
+	}
+	return len([]rune(text))
+}
+
+// inputCountMax is the count ceiling (Count.Max wins over MaxLength).
+func inputCountMax(p InputProps) int {
 	if p.Count != nil && p.Count.Max > 0 {
-		return itoaInt(n) + " / " + itoaInt(p.Count.Max)
+		return p.Count.Max
 	}
-	if p.MaxLength > 0 {
-		return itoaInt(n) + " / " + itoaInt(p.MaxLength)
+	return p.MaxLength
+}
+
+// inputCountText builds the count label (official showCount: count [/max],
+// with Count.Formatter overriding the default text).
+func inputCountText(p InputProps, text string) string {
+	if !p.ShowCount && p.Count == nil {
+		return ""
 	}
-	if p.ShowCount {
-		return itoaInt(n)
+	n := inputCountValue(p, text)
+	max := inputCountMax(p)
+	if p.Count != nil && p.Count.Formatter != nil {
+		return p.Count.Formatter(n, max)
 	}
-	return ""
+	if max > 0 {
+		return itoaInt(n) + " / " + itoaInt(max)
+	}
+	return itoaInt(n)
+}
+
+// inputCountExceeded reports whether the count is over the ceiling (exceed →
+// official marks the count in the error color; text is never truncated).
+func inputCountExceeded(p InputProps, text string) bool {
+	max := inputCountMax(p)
+	return max > 0 && inputCountValue(p, text) > max
 }
 
 func (in *InputInstance) repaintShell() {
