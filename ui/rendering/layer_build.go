@@ -425,6 +425,7 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 		if len(kids) == 0 {
 			addLeafPicture(b, n, wire)
 		}
+		addOverlayPicture(b, n, wire)
 		b.Pop()
 		return
 	}
@@ -436,6 +437,7 @@ func appendNodeInner(n RenderObject, b *scene.LayerBuilder, wire *buildWire, bde
 	for _, ch := range kids {
 		appendNode(ch, b, wire, bdepth, st, clip, ox+off.X, oy+off.Y)
 	}
+	addOverlayPicture(b, n, wire)
 	b.Pop()
 }
 
@@ -473,6 +475,31 @@ func addOwnContent(b *scene.LayerBuilder, n RenderObject, wire *buildWire) {
 			onPaint(pc, sz)
 		})
 	}
+}
+
+// addOverlayPicture appends a node's post-child overlay paint as its OWN
+// picture layer AFTER the child layers, so it composites on top and enters the
+// frame packet (present + retained snapshot). Mirrors the viewport scrollbar
+// overlay: the recording is always fresh (no reuse key) because overlay paint
+// typically animates; NeedsPaint drives the texture re-record. No-op for nodes
+// without OverlayPaint (or when it returns nil, e.g. reduced-motion hides it).
+func addOverlayPicture(b *scene.LayerBuilder, n RenderObject, wire *buildWire) {
+	if n == nil || b == nil {
+		return
+	}
+	h, ok := n.(OverlayPainter)
+	if !ok || h == nil {
+		return
+	}
+	paint := h.OverlayPaint()
+	if paint == nil {
+		return
+	}
+	sz := n.Size()
+	pl := b.AddPicture(n.NeedsPaint())
+	pl.SetRecording(recordLayerContent(sz, wire, func(pc *PaintContext, s Size) {
+		paint(pc, s)
+	}))
 }
 
 // addOwnPicture adds a PictureLayer holding n's own content and binds n's

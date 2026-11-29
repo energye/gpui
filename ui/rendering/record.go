@@ -43,6 +43,20 @@ type Volatile interface {
 	Volatile() bool
 }
 
+// OverlayPainter marks a node whose OWN paint draws AFTER its children (a
+// post-child overlay: BorderBeam's traveling light, decorative rings/glows on
+// top of wrapped content). The retained layer build decomposes a node into
+// "own content" (painted UNDER children — see addOwnContent) + child layers.
+// A post-child overlay cannot be expressed that way, so a node that draws on
+// top of its children exposes the overlay here: appendNodeInner appends the
+// returned painter as its OWN picture layer AFTER the child layers, so it
+// composites on top and is captured into the frame packet (present + retained
+// snapshot) — the same pattern as the viewport scrollbar overlay. Returning
+// nil hides the overlay (e.g. reduced-motion).
+type OverlayPainter interface {
+	OverlayPaint() func(pc *PaintContext, sz Size)
+}
+
 // Compile-time coverage for the engine's node family. A new type missing
 // here is caught by record_coverage_test, which parses the package source.
 var (

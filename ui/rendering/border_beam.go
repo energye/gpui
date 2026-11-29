@@ -100,6 +100,20 @@ func (b *RenderBorderBeam) SetVisible(v bool) {
 // Volatile: the beam animates every frame; a baked recording would freeze it.
 func (b *RenderBorderBeam) Volatile() bool { return true }
 
+// OverlayPaint exposes the beam as a post-child overlay for the retained layer
+// build (the beam draws ON TOP of the wrapped child, which the "own content
+// under children" decomposition cannot express). The build appends it as a
+// picture layer after the child layers so present + retained snapshot capture
+// it. nil under reduced-motion (beam hidden).
+func (b *RenderBorderBeam) OverlayPaint() func(pc *PaintContext, sz Size) {
+	if b == nil || !b.Visible {
+		return nil
+	}
+	return func(pc *PaintContext, sz Size) {
+		b.paintBeamSized(pc, sz.Width, sz.Height)
+	}
+}
+
 // Layout sizes to the child (proxy semantics).
 func (b *RenderBorderBeam) Layout(c Constraints) Size {
 	if sz, ok := b.LayoutSkipIfClean(c); ok {
@@ -155,7 +169,12 @@ type perimeterPoint struct {
 
 // paintBeam draws the gradient comet along the rounded-rect ring centerline.
 func (b *RenderBorderBeam) paintBeam(pc *PaintContext) {
-	w, h := b.size.Width, b.size.Height
+	b.paintBeamSized(pc, b.size.Width, b.size.Height)
+}
+
+// paintBeamSized draws the beam for an explicit box size (live Paint uses the
+// node size; the retained overlay picture passes the layer-local size).
+func (b *RenderBorderBeam) paintBeamSized(pc *PaintContext, w, h float64) {
 	lw := b.LineWidth
 	if lw <= 0 {
 		lw = 1

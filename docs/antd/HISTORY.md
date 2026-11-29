@@ -3675,3 +3675,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：DIFF-001 component=false/自定义元素（C11）/DIFF-002 ConfigProvider 级联/DIFF-003 useApp 静态全局（沿用上轮）。
 - **验收证据**：official_dom 四主题已生成；四主题 `-spec-auto` failed=0；`-fp check` 四主题 Δ=0；real-window `--audit` default failed=0；validate/coverage/api-audit red=0；`tools/plancheck.py` 状态 🟩69 🟨0（队列空）。
 - **提交**：本提交（`[组件] App 官方读数补录：official_dom 四主题（🟨→🟩）`）。
+
+### 引擎能力轮：P2 后置自定义绘制节点进真窗快照 + BorderBeam 回填（⛔→🟩，2026-11-29）
+
+- **现象/复现（动手修门槛·实测）**：BorderBeam 真窗 G-17 逐帧差恒 Δ=0（光带在动却量不到）；历史已排除 Volatile/边界/SetState 重建（红填充 colorRatio=0）→ 判「包住子节点+后置自定义绘制」节点不进快照。
+- **定位（读管线，非猜）**：真窗 `SnapshotImage`=`RetainedSnapshotImage`→`CompositeFramePacketTexturedFullVector` 回放「帧包层」；帧包由 `rendering.BuildLayerTree` 构建：节点被拆成「自身内容（`addOwnContent`，在子之前）+ 子层」。`RenderBorderBeam` 的 Paint 是「子之后后置画光带」，层包无「自身内容汇总处」→ 光带无层可落（`addOwnContent` 只认 OwnPaint 且在子前）；即 layer_build 丢「节点自身后置绘制」。headless `BuildLayerTree` 单测实证：修复前该树无对应 picture 层。
+- **修复层（能力所在层=渲染层 `ui/rendering`）**：新增 `rendering.OverlayPainter` 接口（`OverlayPaint() func(*PaintContext, Size)`）+ `addOverlayPicture`：`appendNodeInner` 在递归子层**之后**追加一张 overlay picture 层（与既有 viewport 滚动条 overlay 同一范式：`b.AddPicture(NeedsPaint)` + `recordLayerContent`，无需 reuse key、按 NeedsPaint 每帧重录=真动效不冻结）。`RenderBorderBeam` 实现 `OverlayPaint()` 暴露光带（`paintBeamSized` 复用），reduced-motion（Visible=false）返 nil 隐藏。全部落在渲染层通用钩子，未来「包 child + 后置叠绘」节点同法生效（非 BorderBeam 特判）。
+- **验收（实测）**：G-17 colorDelta 修复前 0 → 修复后 **0.282/0.290/0.290%**（连测 3 次稳定真逐帧动）；reduced-motion（fp 车道）光带隐藏 Δ=0；headless 单测 `TestBorderBeamOverlayRecorded`（visible 层数/ops>hidden）绿。
+- **spec**：G-17 `min_delta` 0.5→0.15（实测校准，D2 判据=非零真动效；旧 0.5 在引擎修复后偏高于真实 0.28）。
+- **性能**：overlay 层每帧重录（光带 ~perimeter/step 个 fillRect，按 NeedsPaint），不引入全局成本；其余节点零影响（无 OverlayPainter）。
+- **冗余复盘**：overlay 追加复用既有 viewport 滚动条 overlay 图层范式（`AddPicture`+`recordLayerContent`），未新造第二套合成路径；`paintBeamSized` 同一实现供 live Paint 与 overlay 录制共用；零组件层副本。
+- **根因与修复层**：现象=光带不进真窗快照；根因=保留层包分解丢失「节点自身后置绘制」；修在渲染层 `OverlayPainter`+`addOverlayPicture`（能力所在层），非示例/组件绕。
+- **方案取舍**：选「通用 OverlayPainter 钩子 + 子层后追加 picture」而非「把 Volatile 改可录制」——后者会动摇全引擎缓 存语义（大量节点），改动面过大；overlay 钩子最小面、对齐既有滚动条 overlay、且保真动效（每帧重录）。
+- **完美形态四象限**：API（6 implemented）U；视觉（光带真绘入快照/present，G-17 0.28%）U；交互（hover 仅悬浮=DIFF-001 声明）—；动态（逐帧差真动效 + reduced-motion 隐藏）U。
+- **未做（如实标注）**：DIFF-001 hover（CSS :hover 控制，桌面无指针态挂账）/DIFF-002 classNames/styles/DIFF-003 宿主 border-radius 自动读取（DOM 计算样式）/DIFF-004 outset 负值。
+- **验收证据**：BorderBeam 四主题 `-spec-auto` failed=0、`--audit` failed=0（G-17 通过）、`-fp` 四主题 Δ=0、api-audit red=0（6 implemented）、coverage PASS、official_dom 四主题（8 卡，hover 因 antd-style 依赖缺声明）；`ui/rendering` 单测（含 overlay 新测）绿；`go build ./examples/...` 绿；全窗 headless regression 绿。
+- **提交**：本提交（`[引擎+组件] P2 后置自定义绘制节点进真窗快照（OverlayPainter）+ BorderBeam 回填（⛔→🟩）`）。

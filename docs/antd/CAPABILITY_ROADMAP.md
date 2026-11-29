@@ -13,7 +13,7 @@
 | 能力 / 主题 | 影响范围 | 状态（含证据） | 验收判据 |
 | --- | --- | --- | --- |
 | 全局 ctx 接线（size / variant / disabled / locale 被组件消费） | ConfigProvider 端到端 + 各输入/展示组件 | 🟡 **Input/picker 触发器族 size·variant·disabled 已接（2026-11-25）**：Input/Select/InputNumber/AutoComplete/Mentions/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker 十控件 + Input 子件 TextArea/Search/Password/OTP（Group 为布局壳 N/A）经共享 `inputScope`（`ui/kit/input_scope.go` 单实现）消费 ctx，`ctx.Size()`/`ScopeCtx().Variant` 已收敛到该单点。剩余：其他组件 ctx 接线；locale 已接 Empty/List/Transfer + Pagination showTotal + Select 空态（官方 renderEmpty 等价，2026-11-25）；Button/Switch/Radio(button-style) 尺寸已接 `scopeSize` | 每受影响组件 V9 四主题 + ConfigProvider 组合窗 |
-| 自定义绘制/动效节点进「真窗快照合成」 | BorderBeam 及未来动效/装饰叠加类 | ⛔ 该节点实测：真窗 SnapshotImage 不含其绘制（无条件红填充 colorRatio=0；动效 G-17 Δ=0；Volatile/边界/SetState 均无效） | 隔离环境定位修复 + G-17 可判真动效 |
+| 自定义绘制/动效节点进「真窗快照合成」 | BorderBeam 及未来动效/装饰叠加类 | ✔ **已修（2026-11-29）**：根因=保留层包只记录「自身内容在子之前」+子层，包住子节点+子之后后置自定义绘制的节点（BorderBeam 光带）不进帧包→present/RetainedSnapshot 缺失。修=`rendering.OverlayPainter` 钩子（appendNodeInner 子层后追加 overlay picture 层，同 viewport 滚动条 overlay 范式）。BorderBeam G-17 光带 Δ=0.282–0.290%（修复前 0）、reduced-motion 隐藏、overlay 层头less 单测；全窗回归绿 | 已验收（BorderBeam 🟩） |
 | 官方对账工具 domtruth / typegen / seqgen / officialcheck | 全库「与官方一致」的自动化对账 | 🟡 部分：`officialcheck` v0 已建（`spectools officialcheck`，rect 尺寸层 + 映射驱动，AutoComplete 首目标 0 红/0 unmatched；已扩 7 个弹层组件触发框高=32 均 0 红）；domtruth/typegen/seqgen 仍 ⬜ 未建 | 补 CSS 值层/结构树层/坐标归一 rect 层 + 其余组件映射 |
 | Typography 富子节点/容器（Paragraph children：strong/code/link 内联混排 + ul/blockquote/pre + Typography wrapper） | Typography（basic/table demo）；未来富文本组件 | ⬜ 未建（官方读数 5 个容器包装元素无对应；窗内独立 chip/link/段落近似，内容文本可比面 0 unmatched） | 官方 basic/table demo 嵌套结构 1:1（内联 span 测量/布局 + 块子节点）；解除后 Typography 回补 🟩 |
 | boxShadow 多层 elevation（FloatButton / 浮层卡片） | FloatButton 等 elevation 面 | ⬜ 未建（官方 3 层 boxShadow，当前组件未画） | 3 层 shadow 数值 1:1 + 受影响组件重认证 |
@@ -105,11 +105,12 @@
 - 验收：Alert/Timeline officialrect 高度差归零；示例不再手算高度；全窗回归绿。
 - **结果（2026-11-26）**：根因两层——`RenderFlex` flex 子项无交叉轴预测量（交叉=0）；Alert 边框不占尺寸、Timeline 未用官方行距。已修：flex 预测量 + `RenderBox.MinContentH` + Alert 边框 + Timeline minHeight 48。实测 40/97.14/192=官方；officialcheck 映射 0 红；示例只定宽；V9 四主题+fp 重基线+全窗回归绿。残留：Timeline v6 head-span 内部结构未追平（外高已对齐）。
 
-### P2 ② 动效/自定义绘制节点真窗快照（引擎）
+### P2 ② 动效/自定义绘制节点真窗快照（引擎）✔ 已修（2026-11-29）
 - 证据：BorderBeam 该节点实测快照不含其绘制（红填充 ratio=0；动效 Δ=0）。
 - 参照：Flutter `RenderProxyBox/RenderCustomPaint` + `RenderRepaintBoundary.toImage()`（快照须含节点自身绘制）。
 - 步骤：隔离环境最小复现 → 读 layer_build/present/snapshot 管线定位（录制回放是否漏 live/custom paint）→ 对齐 Flutter 让动效/叠加节点进快照（Volatile 也进，或补 toImage 等价）。
 - 影响/门禁：core → 全窗回归（隔离环境）；验收：BorderBeam G-17 可判 + reduced-motion 隐藏 + fp 冻结；28 窗 fp 不回归。
+- **结果（2026-11-29）**：根因=保留层包只表达「自身内容（子之前）+子层」，`RenderBorderBeam` 的「子之后后置自定义绘制（光带）」无层可落→帧包缺失（headless 单测证实 overlay 修复后多一张 picture 层且 ops>0）。修复=引擎 `rendering.OverlayPainter` 接口 + `addOverlayPicture`（appendNodeInner 子层后追加 overlay picture，同 viewport 滚动条 overlay 范式）；`RenderBorderBeam.OverlayPaint()` 暴露光带、reduced-motion 返 nil。实测 G-17 Δ=0.282–0.290%（修复前 0）、reduced-motion 隐藏、16 窗 fp 不回归（引擎改动仅作用于 OverlayPainter 节点=BorderBeam）。BorderBeam 转 🟩。
 
 ### P3 ④ 功能挂账（逐能力一轮）
 - wave：Flutter InkWell/InkResponse ripple → kit ripple overlay。
