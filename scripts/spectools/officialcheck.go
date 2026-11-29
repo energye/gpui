@@ -78,6 +78,9 @@ type ocCheck struct {
 	// Text 精确锁定官方元素（同 cls 多实例时必需）；RefText 同理锁参考元素。
 	Text    string `json:"text,omitempty"`
 	RefText string `json:"ref_text,omitempty"`
+	// Tag 按元素标签名精确锁定（同 cls 跨标签复用且 text 也撞时必需，如 carousel
+	// 的 slick-active 同时出现在 slide(div) 与 dot(li) 上）。
+	Tag string `json:"tag,omitempty"`
 	// Prop 走 computed-style 层（如 paddingTop/borderRadius/backgroundColor），
 	// 此时 Dim 忽略；ExpectText 非空时按字符串精确比对（颜色等），否则按 px 数值。
 	Prop       string `json:"prop,omitempty"`
@@ -166,6 +169,9 @@ func cmdOfficialCheck(args []string) int {
 			}
 			for _, e := range card.Elements {
 				if e.Rect == nil || !strings.Contains(e.Cls, c.ClsContains) {
+					continue
+				}
+				if c.Tag != "" && e.Tag != c.Tag {
 					continue
 				}
 				if c.Text != "" && strings.TrimSpace(e.Text) != c.Text {

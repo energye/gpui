@@ -296,9 +296,11 @@
       "dotWidth": "16",
       "dotHeight": "3",
       "dotActiveWidth": "24",
-      "dotGap": "marginXXS=4",
+      "dotGap": "marginXXS=4（官方 li marginInline 两侧 → 相邻点间隔 8）",
       "dotOffset": "12",
-      "arrowOffset": "marginXS=8"
+      "arrowOffset": "marginXS=8",
+      "dotColor": "colorBgContainer（inactive opacity 0.2 / active 全亮；此前误写死白色）",
+      "arrowBg": "transparent（官方 slick-arrow 仅白色 chevron，无底色块）"
     },
     "interactionRules": "指示点点击切面板；箭头点击切换（infinite 循环）；当前面板居中",
     "demoCoverage": "basic/arrows/placement/fade 全实现",
@@ -421,8 +423,8 @@
                 "anchor": "cs#0",
                 "color": "#ffffff",
                 "tolerance": 2,
-                "min_ratio": 0.0016,
-                "note": "绝对像素守卫：colorTextLightSolid 墨迹占比≥0.0016（实测 0.0032）"
+                "min_ratio": 0.0003,
+                "note": "绝对像素守卫：文字 #ffffff 墨迹占比≥0.0003（dark 点已修正为 colorBgContainer rgb(20,20,20)，白墨来自标题/正文，实测~0.0005）"
               }
             ]
           },
@@ -452,8 +454,8 @@
                 "anchor": "cs#0",
                 "color": "#ffffff",
                 "tolerance": 2,
-                "min_ratio": 0.0015,
-                "note": "绝对像素守卫：colorTextLightSolid 墨迹占比≥0.0015（实测 0.0030）"
+                "min_ratio": 0.0003,
+                "note": "绝对像素守卫：文字 #ffffff 墨迹占比≥0.0003（实测~0.0004）"
               }
             ]
           },

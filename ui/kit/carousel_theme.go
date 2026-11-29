@@ -35,6 +35,9 @@ type CarouselResolved struct {
 
 // ResolveCarousel resolves carousel geometry/colors from the theme seed.
 func ResolveCarousel(seed theme.Tokens) CarouselResolved {
+	// 官方 dot 色=colorBgContainer（light 白 / dark #141414）：inactive opacity 0.2、active 全亮。
+	dot := seed.ColorBgContainer
+	dot.A = 0.2
 	return CarouselResolved{
 		ArrowSize:      16,
 		ArrowOffset:    seed.MarginXS,
@@ -43,9 +46,9 @@ func ResolveCarousel(seed theme.Tokens) CarouselResolved {
 		DotActiveWidth: 24,
 		DotGap:         seed.MarginXXS,
 		DotOffset:      12,
-		DotColor:       theme.RGBA(255, 255, 255, 0.3*255),
-		DotActiveColor: theme.Hex("#ffffff"),
-		ArrowBg:        theme.RGBA(0, 0, 0, 0.3*255),
+		DotColor:       dot,
+		DotActiveColor: seed.ColorBgContainer,
+		ArrowBg:        theme.Color{}, // 官方 slick-arrow background: transparent
 		ArrowColor:     theme.Hex("#ffffff"),
 	}
 }

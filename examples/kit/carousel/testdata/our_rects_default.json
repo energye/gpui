@@ -1,0 +1,72 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 1240.4285714285716,
+    "w": 1152,
+    "h": 513.5714285714284,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明arrowsbooleanfalse是否显示箭头autoplayboolean | { dotDuration?: boolean }false是否自动切换，如果为 object 可以指定 `dotDuration` 来展示指示点进autoplaySpeednumber3000自动切换的间隔（毫秒）adaptiveHeightbooleanfalse高度自适应dotPlacementstringbottom面板指示点位置，可选 `top` `bottom` `start` `end`dotPositionstringbottom面板指示点位置，可选 `top` `bottom` `left` `right` `stdotsboolean | { className?: string }true是否显示面板指示点，如果为 `object` 则可以指定 `dotsClass`draggablebooleanfalse是否启用拖拽切换fadebooleanfalse使用渐变切换动效infinitebooleantrue是否无限循环切换（实现方式是复制两份 children 元素，如果子元素有副作用则可能会speednumber500切换动效的时间（毫秒）easingstringlinear动画效果effectscrollx | fadescrollx动画效果函数afterChange(current: number) =\u003e void-切换面板的回调beforeChange(current: number, next: number) =\u003e void-切换面板的回调waitForAnimatebooleanfalse是否等待切换动画"
+  },
+  "cs#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 480,
+    "h": 200,
+    "text": ""
+  },
+  "cs#1": {
+    "x": 24,
+    "y": 475,
+    "w": 480,
+    "h": 200,
+    "text": ""
+  },
+  "cs#2": {
+    "x": 24,
+    "y": 746.7142857142857,
+    "w": 480,
+    "h": 200,
+    "text": ""
+  },
+  "cs#3": {
+    "x": 24,
+    "y": 1018.4285714285713,
+    "w": 480,
+    "h": 200,
+    "text": ""
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 480,
+    "h": 249.71428571428572,
+    "text": "基本官方 basic：4 面板 + 底部指示点。"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 425.2857142857143,
+    "w": 480,
+    "h": 249.71428571428572,
+    "text": "带箭头官方 arrows：左右箭头。"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 697,
+    "w": 480,
+    "h": 249.71428571428578,
+    "text": "顶部指示点官方 placement：顶部指示点。"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 968.7142857142857,
+    "w": 480,
+    "h": 249.71428571428567,
+    "text": "渐变官方 fade：渐变切换（静态画当前面板）。"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 990.57470703125,
+    "h": 107.57142857142856,
+    "text": "说明· 走马灯（对齐 antd Carousel 6.5.1：当前面板 + 指示点 + 箭头 + 切换）· 几何官方 prepareComponentToken verbatim（arrowSize=16、dotWidth=16/dotHeight=3/dotActiveWidth=24、dotGap=marginXXS=4、dotOffset=12、arrowOffset=marginXS=8）· 实例模式：当前面板居中 + 指示点（bottom/top）+ 箭头点击切换（infinite 循环）· 未实现：切换动效 fade/scrollx(DIFF-001)/autoplay 定时(DIFF-002)/draggable(DIFF-003)"
+  }
+}

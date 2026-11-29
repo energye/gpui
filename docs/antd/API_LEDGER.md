@@ -1701,3 +1701,12 @@
 | kit | `ui/kit/collapse_theme.go` | `CollapseResolved` 拆 HeaderPadT/R/B/L（medium 12·16·12·16、small 8·12·8·8、large 16·24·16·16）+ FontSize/LineHeight 随 size（large→fontSizeLG/lineHeightLG）+ IconGapStart(0·4·8)/IconGapEnd(marginSM) | 官方 prepareComponentToken verbatim |
 | kit | `ui/kit/collapse_render.go` | 图标/标题位置用 resolve 内距；容器底 fillAlter 圆角 8 + 外边框 + 项底分隔线 + 内容白底+顶线；箭头改 `prim.PaintAntdIcon(right/down)` chevron | 官方几何/结构 |
 | 示例 | `examples/kit/collapse` | benchmark 几何更新（头高 46/38/57.1、4 值内距）；`official_dom_*.json` + `officialcheck_*.json` 四主题各 10 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Carousel 收口：点间隔/点色/箭头 + officialcheck tag 过滤）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/carousel_theme.go` | DotColor=colorBgContainer@0.2 / DotActiveColor=colorBgContainer；ArrowBg 透明（此前 0.3 黑/纯白写死） | 官方 slick-dots/slick-arrow verbatim |
+| kit | `ui/kit/carousel_render.go` | 点间隔 2×dotGap（marginInline 两侧）；箭头改 `prim.PaintAntdIcon(left/right)` 白 chevron | 官方几何/结构 |
+| 工具 | `scripts/spectools/officialcheck.go` | `ocCheck` 增可选 `Tag`（按元素标签名精确隔离；空=不过滤，向后兼容） | 同 cls 跨标签复用隔离 |
+| 示例 | `examples/kit/carousel` | `P-INK dark/dark-compact` min_ratio→0.0003；benchmark 注记；`official_dom_*.json`+`officialcheck_*.json` 四主题各 7 行 | 四主题读数 0 红 0 unmatched |

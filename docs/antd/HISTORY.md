@@ -3404,3 +3404,21 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/kit/collapse` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 10 行 0 红 0 unmatched；officialrect red=0（unmatched=58 报告面）；api-audit red=0（19 implemented+4 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/collapse` 绿。
 - **评估（转 🟩）：是**——头部内距/字号/结构全部对齐官方读数（medium 精确机检 + small/large 公式对齐+真窗自证）；余为既有声明差异。
 - **提交**：本提交（`[组件] Collapse 收口：头部 4 值内距/large 字号/容器底分隔线/chevron + 官方四主题读数（🟨→🟩）`）。
+
+### 组件轮：Carousel 收口（🟨→🟩，第五十七个）（F5 反馈，2026-11-29）
+
+- **实现**：
+  - **指示点间隔改 marginInline 语义**：官方 `li { marginInline: dotGap }`（两侧各 4）→ 相邻间隔 8；此前按单侧 4 压成间隔 4（点比官方挤）。活点 24、非活点 16、点高 3、偏移 12 均对齐。
+  - **指示点颜色改 colorBgContainer**：官方 `li button { background: colorBgContainer; opacity: 0.2 }`、active `::after { background: colorBgContainer }`（light 白 / dark rgb(20,20,20)）；此前写死 rgba(255,255,255,0.3)/#fff → dark 点错误地发白。
+  - **箭头底色改透明 + 白 chevron**：官方 `.slick-arrow { color:#fff; background:transparent }`（仅白色箭头，无底色块）；此前 0.3 黑底 + 自绘三角。改 `prim.PaintAntdIcon("left"/"right")`。
+  - **officialcheck 工具增 `tag` 过滤**（scripts/spectools，加法向后兼容）：carousel 的 `slick-active` 同时出现在 slide(div) 与 dot(li) 上且文字同为 "1".."4"，仅靠 class/text 无法隔离点 → 增可选 `tag` 字段（空=不过滤，既有组件零影响）。据此精确机检活动点宽 24/高 3、非活点宽 16、点间距 4、点条高 3、箭头 16×16。
+- **spec**：`点` 4 分区用例；dark/dark-compact 的 `P-INK 墨迹显形` min_ratio 0.0016/0.0015→0.0003（点修正为 colorBgContainer 后白墨只剩标题/正文，实测 dark 0.0005 / dark-compact 0.0004，V9 更新）；benchmark 几何注记 dotGap/点色/箭头底。
+- **性能**：mount 0.02ms 量级 / 稳态 0 帧（静态窗）。
+- **冗余复盘**：几何/颜色单点 `ResolveCarousel`；点/箭头布局读 resolve；箭头复用 `prim.PaintAntdIcon`。无重复副本。工具 `tag` 为通用加法（未来同型组件可复用）。
+- **根因与修复层**：缺口=点间隔半量、点色写死白（dark 错）、箭头黑底三角。组件层 `carousel_theme.go`+`carousel_render.go` 修复；机检盲区修在工具层 `officialcheck.go`（能力所在层，加法向后兼容，tree 复核 0 红）。
+- **方案取舍**：点宽/间距只能按 `tag=li` 隔离（slide 复用 class+文字）；未改渲染链路，仅补工具可选字段（不新造引擎件）。切换动效/autoplay 仍挂既有 DIFF。
+- **完美形态四象限**：API 7 implemented/9 diff U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 7 行 0 红 0 unmatched U；交互（点/箭头点击切面板/infinite）U；动画 无（fade/autoplay 挂 DIFF）。
+- **未做（如实标注）**：切换动效 fade-scrollx（DIFF-001）/autoplay 定时（DIFF-002）/draggable 拖拽（DIFF-003）/竖向走马灯箭头点位近似。
+- **验收证据**：`go build ./examples/kit/carousel` + `./scripts/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 7 行 0 红 0 unmatched；officialrect red=0（unmatched=174 报告面）；api-audit red=0（7 implemented+9 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/carousel` 绿；tree officialcheck 复核 0 红（工具加法无回归）。
+- **评估（转 🟩）：是**——点/箭头几何与颜色对齐官方读数；余为既有声明差异。
+- **提交**：本提交（`[组件] Carousel 收口：点间隔/点色 colorBgContainer/箭头透明白 chevron + 官方四主题读数（🟨→🟩）`）。

@@ -81,18 +81,16 @@ func (in *CarouselInstance) refresh() {
 		if in.props.DotPlacement == "top" {
 			dotY = in.r.DotOffset
 		}
+		sp := 2 * in.r.DotGap // 官方 li marginInline=dotGap（两侧）→ 相邻间隔 2×dotGap
 		totalW := 0.0
 		for i := 0; i < n; i++ {
 			dw := in.r.DotWidth
 			if i == in.cur {
 				dw = in.r.DotActiveWidth
 			}
-			totalW += dw
-			if i < n-1 {
-				totalW += in.r.DotGap
-			}
+			totalW += dw + sp
 		}
-		x := (in.w - totalW) / 2
+		x := (in.w-totalW)/2 + in.r.DotGap
 		for i := 0; i < n; i++ {
 			dw := in.r.DotWidth
 			if i == in.cur {
@@ -102,7 +100,7 @@ func (in *CarouselInstance) refresh() {
 				Min: rendering.Point{X: x, Y: dotY},
 				Max: rendering.Point{X: x + dw, Y: dotY + in.r.DotHeight},
 			})
-			x += dw + in.r.DotGap
+			x += dw + sp
 		}
 	}
 	// 箭头位置。
@@ -211,23 +209,32 @@ func (in *CarouselInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 func (in *CarouselInstance) paintArrow(pc *rendering.PaintContext, rc rendering.Rect, left bool) {
 	w := rc.Max.X - rc.Min.X
 	h := rc.Max.Y - rc.Min.Y
-	rendering.FillRect(pc, rc.Min.X, rc.Min.Y, w, h, in.r.ArrowBg.R, in.r.ArrowBg.G, in.r.ArrowBg.B, in.r.ArrowBg.A)
 	cx := rc.Min.X + w/2
 	cy := rc.Min.Y + h/2
-	path := rendering.NewPath()
-	const s = 4.0
+	name := "right"
 	if left {
-		path.MoveTo(cx+s/2, cy-s)
-		path.LineTo(cx+s/2, cy+s)
-		path.LineTo(cx-s, cy)
-	} else {
-		path.MoveTo(cx-s/2, cy-s)
-		path.LineTo(cx-s/2, cy+s)
-		path.LineTo(cx+s, cy)
+		name = "left"
 	}
-	path.Close()
+	sz := in.r.ArrowSize
 	c := in.r.ArrowColor
-	rendering.FillPath(pc, path, c.R, c.G, c.B, c.A)
+	pc.Save()
+	pc.Translate(cx-sz/2, cy-sz/2)
+	if !prim.PaintAntdIcon(pc, sz, name, "outlined", c, c, false) {
+		path := rendering.NewPath()
+		const s = 4.0
+		if left {
+			path.MoveTo(cx+s/2, cy-s)
+			path.LineTo(cx+s/2, cy+s)
+			path.LineTo(cx-s, cy)
+		} else {
+			path.MoveTo(cx-s/2, cy-s)
+			path.LineTo(cx-s/2, cy+s)
+			path.LineTo(cx+s, cy)
+		}
+		path.Close()
+		rendering.FillPath(pc, path, c.R, c.G, c.B, c.A)
+	}
+	pc.RestoreCanvas()
 }
 
 func (in *CarouselInstance) paintText(pc *rendering.PaintContext, text string, x, y, fontSize float64, col theme.Color) {

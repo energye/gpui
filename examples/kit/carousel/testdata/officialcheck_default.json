@@ -1,0 +1,61 @@
+{
+ "checks": [
+  {
+   "name": "活动点宽",
+   "card": "基本",
+   "tag": "li",
+   "cls_contains": "slick-active",
+   "text": "1",
+   "dim": "w",
+   "expect": 24
+  },
+  {
+   "name": "活动点高",
+   "card": "基本",
+   "tag": "li",
+   "cls_contains": "slick-active",
+   "text": "1",
+   "dim": "h",
+   "expect": 3
+  },
+  {
+   "name": "非活动点宽",
+   "card": "基本",
+   "tag": "li",
+   "cls_contains": "",
+   "text": "2",
+   "dim": "w",
+   "expect": 16
+  },
+  {
+   "name": "点间距",
+   "card": "基本",
+   "tag": "li",
+   "cls_contains": "slick-active",
+   "text": "1",
+   "prop": "marginRight",
+   "expect": 4
+  },
+  {
+   "name": "点条高",
+   "card": "基本",
+   "cls_contains": "slick-dots",
+   "dim": "h",
+   "expect": 3
+  },
+  {
+   "name": "箭头宽",
+   "card": "切换箭头",
+   "cls_contains": "slick-arrow",
+   "dim": "w",
+   "expect": 16
+  },
+  {
+   "name": "箭头高",
+   "card": "切换箭头",
+   "cls_contains": "slick-arrow",
+   "dim": "h",
+   "expect": 16
+  }
+ ]
+}
