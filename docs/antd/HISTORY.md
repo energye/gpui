@@ -3758,3 +3758,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（enterButton 图标/文字、loading）U；视觉（Input+按钮贴边一条边）U；交互（按钮点击/Enter 触发 onSearch）U；动态（按钮 loading 转圈）U。
 - **未做（如实标注，Input 仍 ⛔）**：无 enterButton 的 Input.Search 纯 loading 仍是静态图标（真 Ticker 转圈挂账·动效）；align（文本对齐——textinput 对齐轴）——下一片。
 - **提交**：本提交（`[组件] Input 片3：Search enterButton 真附加按钮 + loading`）。
+
+### 能力轮（Input 片 4）：无按钮 loading 真 spinner 转圈 + align 定性（⛔→🟩，2026-11-29）
+
+- **真源/现象**：官方 `search-input-loading` 期望 `<Search loading>` 有**旋转 spinner**；现状仅静态 `LoadingOutlined` 图标。官方 `align.tsx` 实为**跨组件组合展示**（AutoComplete/Cascader/DatePicker/Input/InputNumber/Mentions/Select/TimePicker/TreeSelect/Typography 等窄宽并排对眼神），**无 Input `align` API**——不属 Input 单件能力（组合验证窗另类，各控件窗已覆盖）。
+- **实现（Input 专属 `input_props.go`/`input_render.go`/`input_family.go` + 窗）**：`InputProps.Spin`；`InputInstance.spinPhase` + `SetSpinPhase`；`paintShell` 画旋转 glyph（`PaintContext.RotateAbout(phase·2π, cx, cy)` 绕中心旋转，record/paint 同源 paintShell 走录制→快照一致）；`InputSearchState` 在「非 enterButton 且 loading」起 `searchSpinTicker`（~0.83s/圈，`AddTicker`，脱离即 `RemoveTicker`），**仅在 `Motion.MotionEnabled()` 时真转**；reduced-motion/静态车道保留静态 spinner（fp 稳定）——input fp 车道置 `MotionConfig{ReducedMotion:true}`。
+- **spec**：搜索框 loading 分区 + SL-spin（真窗 24 帧 colorDelta **实测 0.002** ≥0.0008，证 spinner 真逐帧转；静态版 0）。
+- **四象限**：API（Spin/spinPhase）U；视觉（旋转 spinner）U；交互（loading 态）U；动态（逐帧差真转 + reduced-motion 冻结）U。
+- **冗余复盘**：旋转复用 `PaintContext.RotateAbout`+既有 icon glyph（未新造 spinner 绘制）；ticker 复用窗口 AddTicker/RemoveTicker（同 BorderBeam ticker 范式）；enterButton loading 复用 Button spinner（片3）；无第二份 spinner。
+- **根因与修复层**：loading 静态根因=无 ticker 驱动旋转 → 在 Input 组件层补 spinner phase+ticker（能力所在层），reduced-motion 冻结对齐动效池；align 无 Input API=定性为组合展示窗，非缺口。
+- **方案取舍**：spinner 用「旋转 icon glyph + ticker」而非嵌入 RenderSpinner 节点（图标即 loading 语义，改动面小、record/paint 一致）；动效门控 MotionEnabled 保证 fp 确定性（同 BorderBeam）。
+- **完美形态四象限**：API（Spin）U；视觉/交互/动态 U（上）。
+- **未做（如实标注）**：input 4 主题 official_dom + officialcheck 映射（现仅 default official_dom 在，家族几何此前 officialrect 对账；随 4 主题读数扩面 follow-up）；addon/bordered 废弃→Space.Compact、classNames(C11)、OTP formatter、Form.Item(F5)。
+- **验收证据**：input 四主题 `-spec-auto` failed=0、`--audit` failed=0（含 SL-spin 0.002）、`-fp` Δ=0（reduced motion）；coverage PASS、api-audit red=0（34）；`go test ./ui/kit -run TestInput` 绿；改 Input 专属文件+窗+spec。
+- **提交**：本提交（`[组件] Input 片4：无按钮 loading 真 spinner 转圈 + align 定性（⛔→🟩）`）。

@@ -563,7 +563,8 @@ func main() {
 }
 
 func fpRunInput(mode, fpPath, themeName string) {
-	cfg := kit.AppConfig{Name: "kit-input-fp", Theme: uitest.ThemeTokens(themeName)}
+	cfg := kit.AppConfig{Name: "kit-input-fp", Theme: uitest.ThemeTokens(themeName),
+		Motion: kit.MotionConfig{Enabled: true, ReducedMotion: true}}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{

@@ -4090,6 +4090,27 @@
                 "min": 1
               }
             ]
+          },
+          {
+            "name": "SL-spin loading spinner 真转圈（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sl#0"
+            },
+            "when": [
+              {
+                "waitFor": "frames:24"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "sl#0",
+                "min_delta": 0.0008,
+                "note": "实测 0.002（spinner 逐帧旋转真动效）；静态图标版 0"
+              }
+            ]
           }
         ]
       },

@@ -73,6 +73,9 @@ type InputProps struct {
 	AllowClear   bool
 	Prefix       string // 前缀图标名（禁图资产：图标名等价）
 	Suffix       string // 后缀图标名
+	// Spin draws a rotating loading spinner at the suffix position (Search
+	// loading); the owning state drives spinPhase via a ticker.
+	Spin      bool
 	ShowCount    bool
 	MaxLength    int
 	Count        *InputCountConfig

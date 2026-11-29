@@ -14,6 +14,7 @@ package kit
 // textinput.Box 编辑内核 + 前后缀/清除/计数叠放；焦点走窗口 FocusManager）。
 
 import (
+	"math"
 	"strings"
 
 	"github.com/energye/gpui/ui/input"
@@ -35,6 +36,18 @@ type InputInstance struct {
 	face   *rendering.RenderBox
 	canvas *rendering.AbsoluteBox
 	outer  rendering.RenderObject
+	// spinPhase rotates the loading spinner (Search loading), driven by a ticker
+	// in the owning state (official loading spinner spins).
+	spinPhase float64
+}
+
+// SetSpinPhase advances the loading spinner rotation (radians = phase·2π).
+func (in *InputInstance) SetSpinPhase(p float64) {
+	if in == nil {
+		return
+	}
+	in.spinPhase = p
+	in.repaintShell()
 }
 
 // BuildInput constructs one Input render subtree.
@@ -211,8 +224,12 @@ func (in *InputInstance) paintShell(pc *rendering.PaintContext, size rendering.S
 		th := r.FontSize * in.ctx.Theme.LineHeight
 		pc.PaintChildAt(lbl, cx, cyAffix-th/2)
 	}
-	// 后缀（右侧；图标或文本）。
-	if in.props.Suffix != "" {
+	// 后缀（右侧）：loading 旋转 spinner / 图标或文本。
+	if in.props.Spin {
+		edge := r.ClearIconSize
+		cx := w - r.PadInline - edge/2
+		in.paintGlyphSpin(pc, "LoadingOutlined", cx, cyAffix, edge, in.spinPhase, r.PlaceholderColor)
+	} else if in.props.Suffix != "" {
 		in.paintAffix(pc, in.props.Suffix, w-r.PadInline, cyAffix, r.ClearIconSize, r.PlaceholderColor, r.TextColor, false)
 	}
 	// 清除图标（allowClear + 有值：右缘，后缀左侧）。
@@ -257,6 +274,17 @@ func (in *InputInstance) paintGlyph(pc *rendering.PaintContext, name string, x, 
 	spec := prim.IconPaintSpec{Name: name, Theme: iconPaintTheme(name), Main: col}
 	pc.Save()
 	pc.Translate(x, cy-edge/2)
+	prim.PaintIconGlyph(pc, rendering.Size{Width: edge, Height: edge}, edge, spec)
+	pc.RestoreCanvas()
+}
+
+// paintGlyphSpin draws a glyph rotated about its center (cx, cy) by phase·2π
+// — the loading spinner spin.
+func (in *InputInstance) paintGlyphSpin(pc *rendering.PaintContext, name string, cx, cy, edge, phase float64, col theme.Color) {
+	spec := prim.IconPaintSpec{Name: name, Theme: iconPaintTheme(name), Main: col}
+	pc.Save()
+	pc.RotateAbout(phase*2*math.Pi, cx, cy)
+	pc.Translate(cx-edge/2, cy-edge/2)
 	prim.PaintIconGlyph(pc, rendering.Size{Width: edge, Height: edge}, edge, spec)
 	pc.RestoreCanvas()
 }

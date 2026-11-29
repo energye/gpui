@@ -100,6 +100,9 @@ type inputSearchState struct {
 	// liveSearch mirrors the input text for the enterButton tap/Enter (the
 	// declarative Input widget has no instance handle to read).
 	liveSearch string
+	// spin ticker drives the loading spinner rotation (no-enterButton loading).
+	spinTicker *searchSpinTicker
+	spinPhase  float64
 }
 
 func (s *inputSearchState) DidUpdateWidget(old, next Widget) {
@@ -118,12 +121,23 @@ func (s *inputSearchState) Build(ctx BuildContext) Widget {
 	// enterButton：真附加按钮，走 Space.Compact 拼（输入框 borderless，组外框+拼缝
 	// 只一条边；loading 由按钮 spinner 承担）。
 	if p.EnterButtonSet {
+		s.stopSpin(ctx)
 		return s.buildEnterButton(ip)
 	}
-	// 非 enterButton：单框 + 搜索/加载图标后缀 + 回车搜索（沿用实例路径）。
-	ip.Suffix = "SearchOutlined"
+	// 非 enterButton：单框 + 搜索图标后缀 + 回车搜索（沿用实例路径）。loading 时
+	// 后缀换成旋转 spinner（ticker 驱动真实转圈）。
 	if p.Loading {
-		ip.Suffix = "LoadingOutlined"
+		ip.Spin = true
+		ip.Suffix = ""
+		// 真转圈仅在有动效时；reduced-motion/静态车道保留静态 spinner（fp 稳定）。
+		if ctx.ScopeCtx().Motion.MotionEnabled() {
+			s.startSpin(ctx)
+		} else {
+			s.stopSpin(ctx)
+		}
+	} else {
+		s.stopSpin(ctx)
+		ip.Suffix = "SearchOutlined"
 	}
 	ip.OnPressEnter = func() {
 		if p.OnSearch != nil {
@@ -143,7 +157,56 @@ func (s *inputSearchState) Build(ctx BuildContext) Widget {
 	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
 }
 
-func (s *inputSearchState) Dispose() { s.inst = nil }
+func (s *inputSearchState) Dispose() {
+	if s.spinTicker != nil {
+		if c := s.Context(); c != nil && c.Window() != nil {
+			c.Window().RemoveTicker(s.spinTicker)
+		}
+		s.spinTicker = nil
+	}
+	s.inst = nil
+}
+
+// startSpin/stopSpin own the loading spinner rotation ticker.
+func (s *inputSearchState) startSpin(ctx BuildContext) {
+	if s.spinTicker != nil {
+		return
+	}
+	w := ctx.Window()
+	if w == nil {
+		return
+	}
+	s.spinTicker = &searchSpinTicker{st: s}
+	w.AddTicker(s.spinTicker)
+}
+
+func (s *inputSearchState) stopSpin(ctx BuildContext) {
+	if s.spinTicker == nil {
+		return
+	}
+	if w := ctx.Window(); w != nil {
+		w.RemoveTicker(s.spinTicker)
+	}
+	s.spinTicker = nil
+}
+
+// searchSpinTicker advances the search loading spinner (~0.83s per revolution).
+type searchSpinTicker struct{ st *inputSearchState }
+
+func (t *searchSpinTicker) Tick(dt float64) bool {
+	s := t.st
+	if s == nil || s.inst == nil {
+		return false
+	}
+	s.spinPhase += dt * 1.2
+	if s.spinPhase >= 1 {
+		s.spinPhase -= float64(int(s.spinPhase))
+	}
+	s.inst.SetSpinPhase(s.spinPhase)
+	return true
+}
+
+func (t *searchSpinTicker) WantsFrame() bool { return true }
 
 // InputPassword builds one Input.Password.
 func InputPassword(props InputPasswordProps) Widget { return inputPasswordWidget{props: props} }
