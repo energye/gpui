@@ -3496,3 +3496,21 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/kit/progress` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 9 行 0 红 0 unmatched（线/轨高 8、圆角 100、填充 colorInfo、轨道 colorFillSecondary、圈径 120、圈轨 112.8、圈字号 24）；officialrect red=0（unmatched=98 报告面）；api-audit red=0（16 implemented+4 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/progress` 绿。
 - **评估（转 🟩）：是**——线/圈几何、颜色、圈字号对齐官方读数；余为既有声明差异。
 - **提交**：本提交（`[组件] Progress 收口：线容器高 line-height1/圈字号 d×0.15+6 + 官方四主题读数（🟨→🟩）`）。
+
+### 组件轮：Masonry 收口（🟨→🟩，第六十二个）（F5 布局，2026-11-29）
+
+- **实现/验证**：
+  - **basic demo 对齐官方配置**：官方 basic 为 4 列 / gap 16 / 容器 1136（列宽 colW=(1136−16×3)/4=272）；本窗原为 3 列/900（列宽 289.3，非官方配置）。改 msRow basic + msBasicProps → 4 列·16·1136，列宽 272 == 官方。spec 事实同步（cols 3→4、height 538→422、用例名 3列→4列，V9）。
+  - **列布局算法 antd verbatim golden**：`MasonryLayout`（colW 公式、最短列分配同高取首列、gapY 累计、高度=各列最大减尾 gap）+ `MasonryColumns`（固定列/断点列 fallback）+ item.column 显式强制——由 `masonry_test.go` 逐项钉死（colW(320,3,10)=100、最短列列序、列高、响应式 breakpoint、显式列）。
+  - **官方读数对账**：raw 官方 JSON 采集 `.ant-masonry`(1136) / `.ant-masonry-item`(272) 四主题恒定；我方渲染列宽 272 一致（真窗 rect ms-basic#item-N w=272）。
+- **声明差异（内容自动测量）**：官方 Masonry 项高由内容经 ResizeObserver 自动测量（basic 项高 150/50/90/70/253.6… 非整数=内容测得）；本 kit 走**显式 item.Height**（无自动测高，fresh 为显式重排语义）→ 项绝对 y 位置随高度内容差异（非同一输入，不逐 px 比对）；列宽/容器/列布局算法对齐官方。
+- **spec**：basic 事实 cols 4/height 422（demo 对齐官方后）；benchmark 注记列宽公式(272)与项高自动测量差异；fp 因 3→4 列重基线。
+- **性能**：mount 3.40ms/批量100 11.92ms（本轮无引擎改动，沿用）。
+- **冗余复盘**：列布局单点 `MasonryLayout`；列数单点 `MasonryColumns`；断点/显式列共用同一函数；无重复副本；纯 Widget 组合无新引擎节点。
+- **根因与修复层**：缺口=demo 配置非官方（3列/900）+ 官方读数未验。修在示例配置（对齐官方 demo）+ 补官方 JSON 对账；列布局算法本已 antd-verbatim（golden 已在）。
+- **方案取舍**：项高自动测量（ResizeObserver/内容测得）未建=声明差异（kit 走显式高度，符合"显式项高+fresh 重排"设计）；不追项 px 位置（内容不同输入）。
+- **完美形态四象限**：API 10 implemented/3 diff U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 2 行 0 红 0 unmatched（列宽 272/容器 1136）+ 列布局 golden U；交互（dynamic 新增/断点切列/fresh 重排）U；动画 无。
+- **未做（如实标注）**：内容自动测高/ResizeObserver（DIFF auto-measure）/C11 语义样式/项高度动画。
+- **验收证据**：`go build ./examples/kit/masonry` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 2 行 0 红 0 unmatched；列布局 golden 单测绿；officialrect red=0（unmatched=196 报告面）；api-audit red=0（10 implemented+3 diff）；coverage PASS；`go test ./ui/kit ./examples/kit/masonry` 绿。
+- **评估（转 🟩）：是**——列布局算法 antd-verbatim golden + 列宽/容器官方 JSON 对账；项高内容自动测量为声明差异（kit 显式高度设计）。
+- **提交**：本提交（`[组件] Masonry 收口：basic 对齐官方 4列/1136 + 列布局 golden + 官方列宽读数（🟨→🟩）`）。

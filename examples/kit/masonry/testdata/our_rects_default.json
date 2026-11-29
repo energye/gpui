@@ -1,0 +1,387 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 2958.1428571428573,
+    "w": 1152,
+    "h": 431.7142857142858,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明classNamesRecord\u003c[SemanticDOM](#semantic-dom), string\u003e | (info: { prop-用于自定义组件内部各语义化结构的 class，支持对象或函数columns`number | { xs?: number; sm?: number; md?: number }``3`列数，可以是固定值或响应式配置fresh`boolean``false`是否持续监听子项尺寸变化gutter[Gap](#gap) | \\[[Gap](#gap), [Gap](#gap)\\]`0`间距，可以是固定值、响应式配置或水平垂直间距配置items[MasonryItem](#masonryitem)[]-瀑布流项itemRender`(item: MasonryItem) =\u003e React.ReactNode`-自定义项渲染stylesRecord\u003c[SemanticDOM](#semantic-dom), CSSProperties\u003e | ((info-语义化结构 style，支持对象和函数形式onLayoutChange`({ key: React.Key; column: number }[]) =\u003e void`-列排序回调children`React.ReactNode`-自定义展示内容，相对 `itemRender` 具有更高优先级column`number`-自定义所在列data`T`-自定义存储数据height`number`-高度key`string` | `number`-唯一标识"
+  },
+  "ms-basic": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 1136,
+    "h": 421.99999999999994,
+    "text": "Item 1Item 2Item 3Item 4Item 5Item 6Item 7Item 8Item 9Item 10Item 11Item 12"
+  },
+  "ms-basic#item-1": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 272,
+    "h": 120,
+    "text": "Item 1"
+  },
+  "ms-basic#item-10": {
+    "x": 888,
+    "y": 425.2857142857143,
+    "w": 272,
+    "h": 60,
+    "text": "Item 10"
+  },
+  "ms-basic#item-11": {
+    "x": 312,
+    "y": 465.2857142857143,
+    "w": 272,
+    "h": 159.99999999999994,
+    "text": "Item 11"
+  },
+  "ms-basic#item-12": {
+    "x": 600,
+    "y": 485.2857142857143,
+    "w": 272,
+    "h": 94.99999999999994,
+    "text": "Item 12"
+  },
+  "ms-basic#item-2": {
+    "x": 312,
+    "y": 203.28571428571428,
+    "w": 272,
+    "h": 90,
+    "text": "Item 2"
+  },
+  "ms-basic#item-3": {
+    "x": 600,
+    "y": 203.28571428571428,
+    "w": 272,
+    "h": 150,
+    "text": "Item 3"
+  },
+  "ms-basic#item-4": {
+    "x": 888,
+    "y": 203.28571428571428,
+    "w": 272,
+    "h": 80,
+    "text": "Item 4"
+  },
+  "ms-basic#item-5": {
+    "x": 888,
+    "y": 299.2857142857143,
+    "w": 272,
+    "h": 110,
+    "text": "Item 5"
+  },
+  "ms-basic#item-6": {
+    "x": 312,
+    "y": 309.2857142857143,
+    "w": 272,
+    "h": 140,
+    "text": "Item 6"
+  },
+  "ms-basic#item-7": {
+    "x": 24,
+    "y": 339.2857142857143,
+    "w": 272,
+    "h": 70,
+    "text": "Item 7"
+  },
+  "ms-basic#item-8": {
+    "x": 600,
+    "y": 369.2857142857143,
+    "w": 272,
+    "h": 100,
+    "text": "Item 8"
+  },
+  "ms-basic#item-9": {
+    "x": 24,
+    "y": 425.2857142857143,
+    "w": 272,
+    "h": 129.99999999999994,
+    "text": "Item 9"
+  },
+  "ms-dyn": {
+    "x": 24,
+    "y": 2154.4285714285716,
+    "w": 900,
+    "h": 306,
+    "text": "Dyn 1Dyn 2Dyn 3Dyn 4Dyn 5Dyn 6Dyn 7"
+  },
+  "ms-dyn#add": {
+    "x": 24,
+    "y": 2122.4285714285716,
+    "w": 77.1845703125,
+    "h": 24,
+    "text": "Add item"
+  },
+  "ms-dyn#item-1": {
+    "x": 24,
+    "y": 2154.4285714285716,
+    "w": 289.3333333333333,
+    "h": 120,
+    "text": "Dyn 1"
+  },
+  "ms-dyn#item-2": {
+    "x": 329.3333333333333,
+    "y": 2154.4285714285716,
+    "w": 289.3333333333333,
+    "h": 90,
+    "text": "Dyn 2"
+  },
+  "ms-dyn#item-3": {
+    "x": 634.6666666666666,
+    "y": 2154.4285714285716,
+    "w": 289.33333333333337,
+    "h": 150,
+    "text": "Dyn 3"
+  },
+  "ms-dyn#item-4": {
+    "x": 329.3333333333333,
+    "y": 2260.4285714285716,
+    "w": 289.3333333333333,
+    "h": 80,
+    "text": "Dyn 4"
+  },
+  "ms-dyn#item-5": {
+    "x": 24,
+    "y": 2290.4285714285716,
+    "w": 289.3333333333333,
+    "h": 110,
+    "text": "Dyn 5"
+  },
+  "ms-dyn#item-6": {
+    "x": 634.6666666666666,
+    "y": 2320.4285714285716,
+    "w": 289.33333333333337,
+    "h": 140,
+    "text": "Dyn 6"
+  },
+  "ms-dyn#item-7": {
+    "x": 329.3333333333333,
+    "y": 2356.4285714285716,
+    "w": 289.3333333333333,
+    "h": 70,
+    "text": "Dyn 7"
+  },
+  "ms-fresh": {
+    "x": 24,
+    "y": 2532.1428571428573,
+    "w": 600,
+    "h": 404,
+    "text": "Fresh 1Fresh 2Fresh 3Fresh 4Fresh 5Fresh 6"
+  },
+  "ms-fresh#item-1": {
+    "x": 24,
+    "y": 2532.1428571428573,
+    "w": 294,
+    "h": 120,
+    "text": "Fresh 1"
+  },
+  "ms-fresh#item-2": {
+    "x": 330,
+    "y": 2532.1428571428573,
+    "w": 294,
+    "h": 90,
+    "text": "Fresh 2"
+  },
+  "ms-fresh#item-3": {
+    "x": 330,
+    "y": 2634.1428571428573,
+    "w": 294,
+    "h": 150,
+    "text": "Fresh 3"
+  },
+  "ms-fresh#item-4": {
+    "x": 24,
+    "y": 2664.1428571428573,
+    "w": 294,
+    "h": 80,
+    "text": "Fresh 4"
+  },
+  "ms-fresh#item-5": {
+    "x": 24,
+    "y": 2756.1428571428573,
+    "w": 294,
+    "h": 110,
+    "text": "Fresh 5"
+  },
+  "ms-fresh#item-6": {
+    "x": 330,
+    "y": 2796.1428571428573,
+    "w": 294,
+    "h": 140,
+    "text": "Fresh 6"
+  },
+  "ms-img": {
+    "x": 24,
+    "y": 1744.7142857142858,
+    "w": 900,
+    "h": 306,
+    "text": ""
+  },
+  "ms-img#item-1": {
+    "x": 24,
+    "y": 1744.7142857142858,
+    "w": 280,
+    "h": 120,
+    "text": ""
+  },
+  "ms-img#item-2": {
+    "x": 329.3333333333333,
+    "y": 1744.7142857142858,
+    "w": 279.99999999999994,
+    "h": 90,
+    "text": ""
+  },
+  "ms-img#item-3": {
+    "x": 634.6666666666666,
+    "y": 1744.7142857142858,
+    "w": 280,
+    "h": 150,
+    "text": ""
+  },
+  "ms-img#item-4": {
+    "x": 329.3333333333333,
+    "y": 1850.7142857142858,
+    "w": 279.99999999999994,
+    "h": 80,
+    "text": ""
+  },
+  "ms-img#item-5": {
+    "x": 24,
+    "y": 1880.7142857142858,
+    "w": 280,
+    "h": 110,
+    "text": ""
+  },
+  "ms-img#item-6": {
+    "x": 634.6666666666666,
+    "y": 1910.7142857142858,
+    "w": 280,
+    "h": 140,
+    "text": ""
+  },
+  "ms-resp": {
+    "x": 24,
+    "y": 728.9999999999999,
+    "w": 900,
+    "h": 944.0000000000001,
+    "text": "Resp 1Resp 2Resp 3Resp 4Resp 5Resp 6Resp 7Resp 8"
+  },
+  "ms-resp#bp-lg": {
+    "x": 106.103515625,
+    "y": 696.9999999999999,
+    "w": 26.7763671875,
+    "h": 24,
+    "text": "lg"
+  },
+  "ms-resp#bp-md": {
+    "x": 61.5791015625,
+    "y": 696.9999999999999,
+    "w": 36.5244140625,
+    "h": 24,
+    "text": "md"
+  },
+  "ms-resp#bp-xs": {
+    "x": 24,
+    "y": 696.9999999999999,
+    "w": 29.5791015625,
+    "h": 24,
+    "text": "xs"
+  },
+  "ms-resp#item-1": {
+    "x": 24,
+    "y": 728.9999999999999,
+    "w": 900,
+    "h": 120,
+    "text": "Resp 1"
+  },
+  "ms-resp#item-2": {
+    "x": 24,
+    "y": 860.9999999999999,
+    "w": 900,
+    "h": 90,
+    "text": "Resp 2"
+  },
+  "ms-resp#item-3": {
+    "x": 24,
+    "y": 962.9999999999999,
+    "w": 900,
+    "h": 150.0000000000001,
+    "text": "Resp 3"
+  },
+  "ms-resp#item-4": {
+    "x": 24,
+    "y": 1125,
+    "w": 900,
+    "h": 80,
+    "text": "Resp 4"
+  },
+  "ms-resp#item-5": {
+    "x": 24,
+    "y": 1217,
+    "w": 900,
+    "h": 110,
+    "text": "Resp 5"
+  },
+  "ms-resp#item-6": {
+    "x": 24,
+    "y": 1339,
+    "w": 900,
+    "h": 140,
+    "text": "Resp 6"
+  },
+  "ms-resp#item-7": {
+    "x": 24,
+    "y": 1491,
+    "w": 900,
+    "h": 70,
+    "text": "Resp 7"
+  },
+  "ms-resp#item-8": {
+    "x": 24,
+    "y": 1573,
+    "w": 900,
+    "h": 100,
+    "text": "Resp 8"
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 1136,
+    "h": 471.71428571428567,
+    "text": "基础用法官方 basic：3 列 12 项最短列分配。Item 1Item 2Item 3Item 4Item 5Item 6Item 7Item 8Item 9Item 10Item 11Item 12"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 647.2857142857142,
+    "w": 1152,
+    "h": 1025.7142857142858,
+    "text": "响应式官方 responsive：断点切换列数（md/lg）。xsmdlgResp 1Resp 2Resp 3Resp 4Resp 5Resp 6Resp 7Resp 8"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 1695,
+    "w": 900,
+    "h": 355.7142857142858,
+    "text": "图片官方 image：图片项（内存缓冲）。"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 2072.714285714286,
+    "w": 900,
+    "h": 387.7142857142858,
+    "text": "动态更新官方 dynamic：按钮新增项（列高重排）。Add itemDyn 1Dyn 2Dyn 3Dyn 4Dyn 5Dyn 6Dyn 7"
+  },
+  "sec-demo-4": {
+    "x": 24,
+    "y": 2482.4285714285716,
+    "w": 600,
+    "h": 453.7142857142858,
+    "text": "持续监听官方 fresh：高度变化后重排（显式高度语义）。Fresh 1Fresh 2Fresh 3Fresh 4Fresh 5Fresh 6"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 490.8857421875,
+    "h": 107.57142857142856,
+    "text": "说明· 瀑布流布局（对齐 antd Masonry 6.5.1：最短列分配 + gutter + 断点列 + onLayoutChange）· 项高度显式（官方自动测量 + ResizeObserver 挂账 DIFF-002）；item.column 可强制列· 纯 Widget 组合（Stack+Positioned），无新引擎节点；列宽 = (width - gapX×(n-1))/n· 未实现：fresh 尺寸监听/classNames/styles（C11）"
+  }
+}

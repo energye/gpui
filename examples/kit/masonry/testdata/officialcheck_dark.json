@@ -1,0 +1,18 @@
+{
+ "checks": [
+  {
+   "name": "容器宽",
+   "card": "基础用法",
+   "cls_contains": "ant-masonry",
+   "dim": "w",
+   "expect": 1136
+  },
+  {
+   "name": "列宽",
+   "card": "基础用法",
+   "cls_contains": "ant-masonry-item",
+   "dim": "w",
+   "expect": 272
+  }
+ ]
+}

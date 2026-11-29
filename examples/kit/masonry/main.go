@@ -139,9 +139,9 @@ func (s *msMountState) Build(ctx kit.BuildContext) kit.Widget {
 
 func msRow(ctx kit.BuildContext, demo string) kit.Widget {
 	p := kit.DefaultMasonryProps()
-	p.Columns = 3
+	p.Columns = 4 // 官方 basic：4 列
 	p.GapX, p.GapY = 16, 16
-	p.Width = 900
+	p.Width = 1136 // 官方 basic 容器宽（colW=(1136-48)/4=272）
 	p.Items = msItems("basic", 12, func(i int, h float64) kit.Widget {
 		return msTile(ctx, fmt.Sprintf("Item %d", i+1), h)
 	})
@@ -237,7 +237,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 }
 
 func msBasicProps(tokens theme.Tokens) kit.MasonryProps {
-	p := kit.DefaultMasonryProps(); p.Columns = 3; p.GapX, p.GapY = 16, 16; p.Width = 900
+	p := kit.DefaultMasonryProps(); p.Columns = 4; p.GapX, p.GapY = 16, 16; p.Width = 1136
 	p.Items = msItems("basic", 12, func(i int, h float64) kit.Widget { return kit.SizedBox(0, h, nil) })
 	return p
 }

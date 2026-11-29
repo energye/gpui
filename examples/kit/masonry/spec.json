@@ -239,9 +239,10 @@
   "benchmark": {
     "stateMatrix": "columns(1/2/3/4/6)×gutter×breakpoint(xs/md/lg)×item高度×theme(4)",
     "geometry": {
-      "columnWidth": "(width - gapX×(n-1))/n",
+      "columnWidth": "(width - gapX×(n-1))/n（官方 basic 1136/4列/16 gap → 272，已官方 JSON 对账）",
       "placement": "最短列（同高取首列）",
-      "height": "各列最大累计高（减尾 gapY）"
+      "height": "各列最大累计高（减尾 gapY）",
+      "itemHeight": "demo 显式高度（官方 demo 由内容自动测量=ResizeObserver；本 kit 走显式高度，自动测高=声明差异）"
     },
     "interactionRules": "无交互；断点切换/新增项重排由宿主状态驱动",
     "demoCoverage": "5/5 官方非 debug（style-class C11；_semantic 工具）",
@@ -286,7 +287,7 @@
               {
                 "kind": "fact",
                 "expr": "fact:ms.basic.columns",
-                "expect": 3
+                "expect": 4
               },
               {
                 "kind": "fact",
@@ -296,7 +297,7 @@
               {
                 "kind": "fact",
                 "expr": "fact:ms.basic.height",
-                "expect": 538
+                "expect": 422
               }
             ]
           },
@@ -391,13 +392,13 @@
         "name": "基础用法",
         "cases": [
           {
-            "name": "MS-b1 3列12项",
+            "name": "MS-b1 4列12项",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:ms.basic.columns",
-                "expect": 3
+                "expect": 4
               },
               {
                 "kind": "fact",
@@ -407,7 +408,7 @@
               {
                 "kind": "fact",
                 "expr": "fact:ms.basic.height",
-                "expect": 538
+                "expect": 422
               }
             ]
           }

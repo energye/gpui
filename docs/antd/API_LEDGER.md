@@ -1741,3 +1741,11 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/progress_render.go` | 线容器高=max(bar,fontSize)（indicator line-height:1，14·12）+ 文本 `LineMult:1`；圆圈百分比字号=d×0.15+6（官方 Circle.tsx） | 官方 line-height/圈字 verbatim |
 | 示例 | `examples/kit/progress` | benchmark 几何注记（线容器高/圈字号/圈 stroke）；`official_dom_*.json`+`officialcheck_*.json` 四主题各 9 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Masonry 收口：basic 对齐官方配置 + 列布局 golden + 官方列宽）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 示例 | `examples/kit/masonry` | basic demo 3列/900 → 官方 4列·16gap·1136（列宽 272）；spec 事实 cols 4/height 422 | 对齐官方 basic demo |
+| 示例 | `examples/kit/masonry/testdata` | `official_dom_*.json`+`officialcheck_*.json` 四主题各 2 行（容器 1136/列宽 272） | 四主题读数 0 红 0 unmatched |
+| 引擎测试 | `ui/kit/masonry_test.go` | 列布局算法（colW 公式/最短列/断点列/显式列）golden（既有） | antd verbatim |
