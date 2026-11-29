@@ -1,0 +1,339 @@
+{
+  "specVersion": 2,
+  "component": "app",
+  "behaviorPrefix": "APP",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/app/index.zh-CN.md#api",
+      "style": "components/app/style/index.ts",
+      "demos": [
+        "basic",
+        "config"
+      ],
+      "semantic": "components/app/demo/_semantic.tsx",
+      "tests": "components/app/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "component",
+      "type": "ComponentType | false",
+      "default": "div",
+      "since": "5.11.0",
+      "table": "App",
+      "parent": "app",
+      "desc": "设置渲染元素，为 `false` 则不创建 DOM 节点",
+      "kit": "diff:DIFF-001"
+    },
+    {
+      "name": "message",
+      "type": "[MessageConfig](/components/message-cn/#messageconfig)",
+      "default": "-",
+      "since": "5.3.0",
+      "table": "App",
+      "parent": "app",
+      "desc": "App 内 Message 的全局配置",
+      "kit": "Props.MessageMax"
+    },
+    {
+      "name": "notification",
+      "type": "[NotificationConfig](/components/notification-cn/#notificationconfig)",
+      "default": "-",
+      "since": "5.3.0",
+      "table": "App",
+      "parent": "app",
+      "desc": "App 内 Notification 的全局配置",
+      "kit": "Props.NotificationPlacement"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "demos": [
+    {
+      "id": "basic",
+      "file": "demo/basic.tsx",
+      "has_md": true
+    },
+    {
+      "id": "config",
+      "file": "demo/config.tsx",
+      "has_md": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": ".ant-app",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "color",
+          "value": "colorText"
+        },
+        {
+          "key": "fontSize",
+          "value": ""
+        },
+        {
+          "key": "lineHeight",
+          "value": ""
+        },
+        {
+          "key": "fontFamily",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "selector": ".ant-app.ant-app-rtl",
+      "file": "index.ts",
+      "line": 2,
+      "css": [
+        {
+          "key": "direction",
+          "value": "'rtl'"
+        }
+      ]
+    }
+  ],
+  "tokens": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [
+    {
+      "file": "__tests__/a11y.test.ts",
+      "title": "(helper 套件: accessibilityDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo-extend.test.ts",
+      "title": "(helper 套件: extendTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/demo.test.ts",
+      "title": "(helper 套件: demoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/image.test.ts",
+      "title": "(helper 套件: imageDemoTest)",
+      "expects": 0,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "single",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should work as message and notification config configured in app",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should be a merged config configured in nested app",
+      "expects": 4,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should respect config from props in priority",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should respect notification placement config from props in priority",
+      "expects": 3,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support className",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "support style",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should work by default",
+      "expects": 2,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "replace",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should warn if component is false and cssVarCls is not empty",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "should warn if component is false and ref is not empty",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    },
+    {
+      "file": "__tests__/index.test.tsx",
+      "title": "App should support Ref",
+      "expects": 1,
+      "mapped": "⟦回填⟧"
+    }
+  ],
+  "a11y": [],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "component=false / 自定义渲染元素",
+      "official": "component 可设任意元素或不建节点",
+      "kit": "wrapper 恒为布局盒子；不建节点由 caller 不包 AppShell 表达",
+      "why": "平台/C11（桌面无 DOM 元素替换语义）"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "ConfigProvider 级联 theme/locale/size",
+      "official": "App message/notification 全局配置随 ConfigProvider",
+      "kit": "caller 直传 AppProps",
+      "why": "依赖 ConfigProvider 级联（F6 后续接线）"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "useApp 静态全局",
+      "official": "App.useApp 全局可用",
+      "kit": "AppController 仅在 App 子树内有效；静态实例由各自 stack/host 承载",
+      "why": "平台（无 React Context 全局）"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "message(开/多/封顶)×notification(topRight/bottomLeft)×modal(warning)×theme(4)",
+    "geometry": {
+      "wrapper": ".ant-app 仅 color=colorText，无自身几何（wrapper）",
+      "message": "复用 Message 顶部居中",
+      "notification": "角位 placement 定位",
+      "modal": "复用 Modal 居中"
+    },
+    "interactionRules": "App.useApp()→AppController（子树按钮回调）；message 顶部居中 / notification 角位 / modal 居中",
+    "demoCoverage": "2/2 官方非 debug（basic/config）",
+    "fixtures": "2 组（basic 三按钮 / config maxCount+placement）",
+    "performance": "mount 量级（复用 Message/Notification/Modal 实例，无新增每帧成本）",
+    "gaps": [
+      "component 自定义元素 DIFF-001",
+      "ConfigProvider 级联 DIFF-002",
+      "useApp 静态全局 DIFF-003"
+    ]
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "基本用法",
+        "Hooks 配置"
+      ],
+      "apiRows": 6,
+      "minElements": 2
+    },
+    "sections": [
+      {
+        "name": "基本用法",
+        "cases": [
+          {
+            "name": "APP-b1 useApp 三触发（message/modal/notification）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:app.basic.msg",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:app.basic.modal",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:app.basic.notif",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Hooks 配置",
+        "cases": [
+          {
+            "name": "APP-c1 message maxCount=1 封顶",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:app.config.msg",
+                "expect": 1,
+                "note": "连开 2 条 maxCount=1 → 可见 1"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "component 自定义元素 DIFF-001",
+      "ConfigProvider 级联 DIFF-002",
+      "useApp 静态全局 DIFF-003"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/kit/app_props.go",
+      "ui/kit/app_component.go"
+    ],
+    "window": "app",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

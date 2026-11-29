@@ -1771,3 +1771,11 @@
 | --- | --- | --- | --- |
 | 示例 | `examples/kit/config-provider` | `official_dom_*.json` 四主题（theme/size/locale demo 记录）；provider 无自身几何 → 官方读数按子组件归属 | 基础设施 facts+golden 车道 |
 | kit | `ui/kit/config_provider.go`/`config_provider_test.go` | cascade 六项（theme/locale/size/direction/disabled/variant）+ 嵌套隔离单测（既有，本轮零改动） | scope 级联为真值 |
+
+## 2026-11-29 修订（App 新建：AppShell 外壳 + useApp 控制器）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/app_props.go` | +`AppProps`（Child/Width/Height/MessageMax/NotificationPlacement/Controller/TrackID） | 官方 App 配置面（message/notification/component） |
+| kit | `ui/kit/app_component.go` | +`App` 组件（名 `AppShell`，避运行时 App 冲突）/`AppInstance`/`AppController`（useApp 等价） | 外壳 + message/notification/modal 子树实例 |
+| 示例 | `examples/kit/app` | 新建窗：2 官方 demo（basic/config）+ API 表 + 四主题双车道/fp | ⬜→🟩 |

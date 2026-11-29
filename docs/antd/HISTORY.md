@@ -3566,3 +3566,23 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/kit/config-provider` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` Δ 小 ✓；`TestConfigProviderSubtreeAndNesting` 绿；officialrect red=0（unmatched=388 报告面）；api-audit red=0；coverage PASS；`go test ./ui/kit` 绿。
 - **评估（转 🟩）：是**——provider 级联经单测（六项+嵌套）+ 窗 facts 全绿，size 级联与官方 size demo（Input 24）一致；provider 无自身几何，子组件像素归子组件（Input ⛔ 紧凑高差已记观察）。
 - **提交**：本提交（`[组件] ConfigProvider 收口：cascade 单测+facts（provider facts-golden 车道）🟨→🟩`）。
+
+### 组件轮：App 新建闭环（⬜→🟩，第六十六个）（F6 基座，2026-11-29）
+
+- **对标（官方 App 六源）**：api 3（component/message/notification）+ useApp 返回 3 项（message/notification/modal）；demo 2（basic/config）；tokens 0；selector `.ant-app { color: colorText }`（App 自身无几何=外壳）。
+- **实现（新建组件）**：
+  - **命名冲突处理**：antd 组件名 `App` 与 kit 运行时类型 `App`（`NewApp`→`*App`）冲突 → 组件名 **`AppShell`**（语义等价 antd `<App>`），props `AppProps`、实例 `AppInstance`、控制器 `AppController`。
+  - **AppInstance**：持 `MessageHostInstance` + `NotificationHostInstance` + modal 列表；`ShowMessage/ShowNotification/ShowModal` 动态开合 + `requestWake` 触发重建；`MessageCount/NotificationCount/ModalCount` 事实面。
+  - **AppController = useApp() 等价**：`Message/Notification/Modal` + 糖 `Success/Info/Warning`；子树按钮回调驱动（kit 无 React Context，用 controller 显式传子树，同 TransferController 范式）。
+  - **AppShell widget**：stateful 包 AppInstance；Build 组合 `SizedBox(W,H,Stack(子内容, 定位 message 顶部居中, 定位 notification 角位 placement, Modal(open) 居中))`；复用已实现 Message/Notification 实例与 Modal 组件，无重复画法。
+  - **配置**：message `maxCount`（NoticeQueueProps.MaxCount）、notification `placement`（角位 x/y 由 placement 计算），对应官方 basic/config 两 demo。
+- **spec**：v2 由 ingest(六源)+specgen 骨架 → 补 case（基本用法/APP-b1 useApp 三触发、Hooks 配置/APP-c1 maxCount 封顶）、differences(DIFF-001..003)、implementation(kitFiles app_props+app_component)、performance 四阈值；api 3 行三态标注（component→DIFF-001、message→Props.MessageMax、notification→Props.NotificationPlacement）。
+- **验证**：四主题 `-spec-auto` failed=0（controller→message/modal/notification count + maxCount=1 封顶）；四主题 `--audit` failed=0；四主题 `-fp` Δ=0；api-audit red=0（2 implemented+1 diff）；coverage PASS；go test ./ui/kit -run App 绿。
+- **冗余复盘**：message/notification/modal 全复用各自已实现实例/组件，无第二份画法；App 只做外壳 + 分组 + 控制器；无新增引擎节点。
+- **根因与修复层**：⬜空目录 → 从零新建（新组件七步）；命名冲突修在组件命名层（AppShell）。
+- **方案取舍**：App 为 provider（wrapper 无几何）→ 走 facts-golden 车道（同 ConfigProvider/F0），官方读数按子组件归属（Message/Notification/Modal 各自 🟩 已对账），不并入 provider；`component=false`/自定义元素=C11 平台差异；ConfigProvider 级联/useApp 静态全局=DIFF。
+- **完美形态四象限**：API 3（component DIFF-001 / message·notification implemented）；视觉 wrapper `.ant-app color=colorText`（无自身几何，子通知组件各归其标）；交互 AppController 三触发 + 角位/maxCount 配置 U；动画 无。
+- **未做（如实标注）**：component 自定义元素/不建节点（DIFF-001 C11）/ConfigProvider 级联（DIFF-002）/useApp 静态全局（DIFF-003）/notification 动作按钮与进度条（复用 Notification 组件能力，App 层未加糖）。
+- **验收证据**：`go build ./examples/kit/app` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；api-audit red=0（2 implemented+1 diff）；coverage PASS；`go test ./ui/kit -run App` 绿。
+- **评估（转 🟩）：是**——App 外壳 + useApp 控制器三触发经 facts 全绿，子通知组件复用各自 🟩 实现；余为声明差异（C11/级联/静态全局）。
+- **提交**：本提交（`[组件] App 新建收口：AppShell 外壳 + useApp 控制器（⬜→🟩）`）。
