@@ -176,11 +176,8 @@ func (in *TreeInstance) selectNode(key string) {
 			in.selected = append(in.selected, key)
 		}
 	} else {
-		if len(in.selected) == 1 && in.selected[0] == key {
-			in.selected = nil
-		} else {
-			in.selected = []string{key}
-		}
+		// 官方单选默认不因再次点击取消（需 allowDeselect）。
+		in.selected = []string{key}
 	}
 	if in.props.OnSelect != nil {
 		in.props.OnSelect(append([]string(nil), in.selected...))
@@ -218,14 +215,16 @@ func (in *TreeInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 		selected := treeContainsStr(in.selected, row.node.Key)
 		// 选中底：blockNode 铺满整行，否则仅内容宽（缩进处起算）。
 		if selected {
-			cw := size.Width - indent
-			if !in.props.BlockNode {
-				cw = r.SwitcherSize + r.SwitcherGap + r.CheckboxSize + r.NodePadInline*2 + in.measureTitle(row.node.Title)
-				if in.props.Checkable {
-					cw = r.SwitcherSize + r.SwitcherGap + r.CheckboxSize + r.SwitcherGap + r.NodePadInline*2 + in.measureTitle(row.node.Title)
-				}
+			// 官方选中底只覆盖内容区（从 switcher/checkbox 之后起，不含它们）。
+			sx := indent + r.SwitcherSize + r.SwitcherGap
+			if in.props.Checkable {
+				sx += r.CheckboxSize + r.SwitcherGap
 			}
-			rendering.FillRoundRect(pc, indent, row.y, cw, row.h, r.Radius, r.NodeSelectBg.R, r.NodeSelectBg.G, r.NodeSelectBg.B, r.NodeSelectBg.A)
+			cw := r.NodePadInline*2 + in.measureTitle(row.node.Title)
+			if in.props.BlockNode {
+				cw = size.Width - sx
+			}
+			rendering.FillRoundRect(pc, sx, row.y, cw, row.h, r.Radius, r.NodeSelectBg.R, r.NodeSelectBg.G, r.NodeSelectBg.B, r.NodeSelectBg.A)
 		}
 		// showLine：连接线（左侧竖线 + 半横线）。
 		if in.props.ShowLine {
@@ -263,21 +262,31 @@ func (in *TreeInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	}
 }
 
-// paintSwitcher draws the expand/collapse triangle.
+// paintSwitcher draws the official 10px caret glyph.
 func (in *TreeInstance) paintSwitcher(pc *rendering.PaintContext, cx, cy float64, open bool, col theme.Color) {
-	path := rendering.NewPath()
-	const s = 4.0
+	name := "caret-right"
 	if open {
-		path.MoveTo(cx-s, cy-s/2)
-		path.LineTo(cx+s, cy-s/2)
-		path.LineTo(cx, cy+s)
-	} else {
-		path.MoveTo(cx-s/2, cy-s)
-		path.LineTo(cx-s/2, cy+s)
-		path.LineTo(cx+s, cy)
+		name = "caret-down"
 	}
-	path.Close()
-	rendering.FillPath(pc, path, col.R, col.G, col.B, col.A*0.75)
+	const sz = 10.0
+	pc.Save()
+	pc.Translate(cx-sz/2, cy-sz/2)
+	if !prim.PaintAntdIcon(pc, sz, name, "filled", col, col, false) {
+		path := rendering.NewPath()
+		const s = 4.0
+		if open {
+			path.MoveTo(cx-s, cy-s/2)
+			path.LineTo(cx+s, cy-s/2)
+			path.LineTo(cx, cy+s)
+		} else {
+			path.MoveTo(cx-s/2, cy-s)
+			path.LineTo(cx-s/2, cy+s)
+			path.LineTo(cx+s, cy)
+		}
+		path.Close()
+		rendering.FillPath(pc, path, col.R, col.G, col.B, col.A*0.75)
+	}
+	pc.RestoreCanvas()
 }
 
 // paintCheckbox draws the checkbox box + check/half marks.
@@ -315,7 +324,7 @@ func (in *TreeInstance) paintText(pc *rendering.PaintContext, text string, x, cy
 	}
 	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, x, cy - th/2)
+	pc.PaintChildAt(lbl, x, cy-th/2)
 }
 
 // measureTitle measures a node title width for non-block selected background.
@@ -386,8 +395,8 @@ func treeNodeSelectable(n TreeNode) bool {
 
 // treeNodeKey / treeNodeKids / treeNodeCheckDisabled are TreeNode accessors
 // feeding the shared generic tree algorithms (tree_algo.go).
-func treeNodeKey(n TreeNode) string        { return n.Key }
-func treeNodeKids(n TreeNode) []TreeNode   { return n.Children }
+func treeNodeKey(n TreeNode) string         { return n.Key }
+func treeNodeKids(n TreeNode) []TreeNode    { return n.Children }
 func treeNodeCheckDisabled(n TreeNode) bool { return n.DisableCheckbox }
 
 // treeAllKeys returns every expandable key (defaultExpandAll).

@@ -36,10 +36,18 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	trBasic   = "基本"
-	trCtrl    = "受控"
-	trBlock   = "块级节点"
-	trLine    = "连接线"
+	trBasic = "基本"
+	trCtrl  = "受控"
+	trBlock = "块级节点"
+	trLine  = "连接线"
+)
+
+var (
+	trSelectLast  string
+	trSelectCount int
+	trExpandLast  string
+	trExpandCount int
+	trCheckCount  int
 )
 
 type treeFixture struct {
@@ -72,6 +80,9 @@ func treeFixtures() []treeFixture {
 	f0.DefaultSelectedKeys = []string{"0-0-1"}
 	f0.DefaultCheckedKeys = []string{"0-0-0", "0-0-1"}
 	f0.TreeData = treeData()
+	f0.OnSelect = func(keys []string) { trSelectCount++; trSelectLast = joinTreeKeys(keys) }
+	f0.OnExpand = func(keys []string) { trExpandCount++; trExpandLast = joinTreeKeys(keys) }
+	f0.OnCheck = func(keys []string) { trCheckCount++ }
 
 	f1 := def
 	f1.TrackID = "tr#1"
@@ -103,6 +114,17 @@ func treeFixtures() []treeFixture {
 	}
 }
 
+func joinTreeKeys(keys []string) string {
+	out := ""
+	for i, k := range keys {
+		if i > 0 {
+			out += ","
+		}
+		out += k
+	}
+	return out
+}
+
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
 	for i, f := range treeFixtures() {
@@ -118,6 +140,21 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"width"] = w
 		out[id+"height"] = h
 	}
+	r := kit.ResolveTree(tokens)
+	out["tr.geo.row_h"] = r.TitleHeight
+	out["tr.geo.row_full"] = r.TitleHeight + r.RowGap
+	out["tr.geo.indent"] = r.IndentSize
+	out["tr.geo.switcher"] = r.SwitcherSize
+	out["tr.geo.switcher_gap"] = r.SwitcherGap
+	out["tr.geo.checkbox"] = r.CheckboxSize
+	out["tr.geo.pad"] = r.NodePadInline
+	out["tr.geo.radius"] = r.Radius
+	out["tr.geo.select_bg"] = r.NodeSelectBg
+	out["tr.select_last"] = trSelectLast
+	out["tr.select_count"] = float64(trSelectCount)
+	out["tr.expand_last"] = trExpandLast
+	out["tr.expand_count"] = float64(trExpandCount)
+	out["tr.check_count"] = float64(trCheckCount)
 	return out
 }
 

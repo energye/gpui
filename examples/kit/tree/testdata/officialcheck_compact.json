@@ -1,0 +1,83 @@
+{
+ "checks": [
+  {
+   "name": "节点高",
+   "card": "基本",
+   "cls_contains": "ant-tree-treenode-switcher-open",
+   "text": "parent 1",
+   "dim": "h",
+   "expect": 21
+  },
+  {
+   "name": "缩进单元宽",
+   "card": "基本",
+   "cls_contains": "ant-tree-indent-unit",
+   "prop": "width",
+   "expect": 21.0
+  },
+  {
+   "name": "展开器宽",
+   "card": "基本",
+   "cls_contains": "ant-tree-switcher",
+   "prop": "width",
+   "expect": 21.0
+  },
+  {
+   "name": "展开器右距",
+   "card": "基本",
+   "cls_contains": "ant-tree-switcher",
+   "prop": "marginRight",
+   "expect": 3.5
+  },
+  {
+   "name": "复选框宽",
+   "card": "基本",
+   "cls_contains": "ant-tree-checkbox",
+   "prop": "width",
+   "expect": 14.0
+  },
+  {
+   "name": "复选框右距",
+   "card": "基本",
+   "cls_contains": "ant-tree-checkbox",
+   "prop": "marginRight",
+   "expect": 3.5
+  },
+  {
+   "name": "内容内距左",
+   "card": "基本",
+   "cls_contains": "ant-tree-node-content-wrapper",
+   "prop": "paddingLeft",
+   "expect": 4.0
+  },
+  {
+   "name": "内容圆角",
+   "card": "基本",
+   "cls_contains": "ant-tree-node-content-wrapper",
+   "prop": "borderTopLeftRadius",
+   "expect": 6.0
+  },
+  {
+   "name": "选中底",
+   "card": "基本",
+   "cls_contains": "ant-tree-node-selected",
+   "prop": "backgroundColor",
+   "expect_text": "rgb(230, 244, 255)"
+  },
+  {
+   "name": "标题字号",
+   "card": "基本",
+   "cls_contains": "ant-tree-title",
+   "prop": "fontSize",
+   "expect": 12.0
+  },
+  {
+   "name": "禁用文字色",
+   "card": "基本",
+   "cls_contains": "ant-tree-node-content-wrapper-open",
+   "text": "parent 1-0",
+   "prop": "color",
+   "expect_text": "rgba(0, 0, 0, 0.25)"
+  }
+ ]
+}

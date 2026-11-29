@@ -3348,3 +3348,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 8 行 0 红 0 unmatched；officialrect red=0（unmatched=56 报告面）；api-audit red=0；coverage PASS（4 分区 6 用例 apiRows=32）；`go test ./ui/kit ./examples/kit/list` 绿；本轮仅动组件专属文件与示例。
 - **评估（转 🟩）：是**——真实缺口清零；余为声明差异（renderItem/拖拽/虚拟/classNames/头像）。
 - **提交**：本提交（`[组件] List 收口：条目 47·37/内距/边框圆角几何（🟨→🟩）`）。
+
+### 组件轮：Tree 收口（🟨→🟩，第五十四个）（F5 树形件，2026-11-29）
+
+- **实现**：
+  - **官方几何核对**：节点行 24（compact 21）+ 行距 4（间距 28/23）、缩进 24（21）、展开器 24（21）+ 右距 4（3.5）、复选框 16（14）+ 右距 4（3.5）、内容内距 8（4）、圆角 6、标题 14（12）；选中底 `controlItemBgActive`（#e6f4ff / dark #15325b）；禁用文字 0.25。
+  - **选中底修正**：从内容区起画（不含展开器/复选框），blockNode 时才铺满行；此前从缩进起、把展开器/复选框也罩进选中底。
+  - **展开器图标**：改官方 `caret-down/caret-right` filled 10px（原自绘三角）。
+  - **单选行为修正**：再次点击已选节点不再取消选中（官方需 allowDeselect）；新增展开/点选真窗用例。
+- **spec**：6 分区 15 用例（新增 default/compact 几何 + 点选/折叠交互）；差异维持既有挂账。
+- **性能**：mount 0.087ms / 稳态 0 帧（静态窗，临时探针用后即删）。
+- **冗余复盘**：几何/颜色单点 `ResolveTree`；交互路由单点 `onTapAt`；图标复用 `PaintAntdIcon`。
+- **根因与修复层**：缺口=选中底范围错误、展开器自绘三角、单选重复点击会取消（组件层 `tree_render.go` 修复）。
+- **方案取舍**：拖拽/异步加载/虚拟滚动等官方 demo 依赖能力维持既有差异挂账；本轮不改。
+- **完美形态四象限**：逻辑 单测（tree 系列）U；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题各 11 行 0 红 0 unmatched U；交互 15 例（点选、折叠、勾选联动）U；动画：无。
+- **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；officialcheck 四主题各 11 行 0 红 0 unmatched；officialrect red=0（unmatched=25 报告面）；api-audit red=0；coverage PASS（6 分区 15 用例 apiRows=51）；`go test ./ui/kit ./examples/kit/tree` 绿。
+- **评估（转 🟩）：是**——真实缺口清零；余为既有声明差异。
+- **提交**：本提交（`[组件] Tree 收口：选中底/展开器/单选行为 + 官方四主题读数（🟨→🟩）`）。

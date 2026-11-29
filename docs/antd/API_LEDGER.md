@@ -1678,3 +1678,10 @@
 | kit | `ui/kit/list_theme.go` | +`SplitLine`/`Radius`；内距按尺寸与 bordered 解析（12·0 / bordered 24 / sm 8·16 / lg 16·24）；条目高 = 内距×2 + 行高 + 分割线（+ 描述行）；header 44→47（含线） | 官方读数 |
 | kit | `ui/kit/list_render.go` | 去条目/表头/页脚额外 8 缩进；header 字号 14；footer 高不含分割线；bordered 根边框圆角 8 | 官方几何 |
 | 示例 | `examples/kit/list` | 2 官方卡（简单列表 / 基础列表）；facts 覆盖内距/行高/圆角/颜色；`official_dom_*.json` + `officialcheck_*.json` 四主题各 8 行 | 四主题读数 0 红 0 unmatched |
+
+## 2026-11-29 修订（Tree 收口：选中底/展开器几何）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tree_render.go` | 选中底从内容区起（不含 switcher/checkbox；blockNode 才铺满行）；展开器改官方 10px caret 矢量；单选重复点击不再取消选中 | 官方几何/行为 |
+| 示例 | `examples/kit/tree` | facts +geo.row_h/row_full/indent/switcher/switcher_gap/checkbox/pad/radius/select_bg + 展开/点选计数；spec 新增 default/compact 几何与点选/折叠真窗用例；`official_dom_*.json` + `officialcheck_*.json` 四主题各 11 行 | 四主题读数 0 红 0 unmatched |

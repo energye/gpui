@@ -66,7 +66,7 @@
    "#ffffff",
    "#ffffff",
    "#f9f9f9",
-   "#fcfcfc",
+   "#fdfdfd",
    "#e8ecf3",
    "#fefefe",
    "#ffffff",
@@ -98,8 +98,8 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#f9fcfd",
-   "#dee8f4",
+   "#fefefe",
+   "#e0e9f4",
    "#f7fafc",
    "#ffffff",
    "#ffffff",
@@ -162,7 +162,7 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#fdfdfd",
+   "#fefefe",
    "#f6f6f6",
    "#fcfcfc",
    "#ffffff",
@@ -194,7 +194,7 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#fcfcfc",
+   "#fdfdfd",
    "#f2f2f2",
    "#fefefe",
    "#ffffff",
@@ -226,7 +226,7 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#fdfdfd",
+   "#fefefe",
    "#f4f4f4",
    "#fcfcfc",
    "#ffffff",
@@ -264,7 +264,7 @@
   {
    "start": 5,
    "end": 254,
-   "ratio": 0.00887985229803673
+   "ratio": 0.008854624433332129
   },
   {
    "start": 265,
@@ -289,7 +289,7 @@
   {
    "start": 317,
    "end": 339,
-   "ratio": 0.11044904788335164
+   "ratio": 0.07212097883224487
   },
   {
    "start": 349,
@@ -314,17 +314,17 @@
   {
    "start": 450,
    "end": 460,
-   "ratio": 0.028517252604166668
+   "ratio": 0.026433919270833335
   },
   {
    "start": 478,
    "end": 488,
-   "ratio": 0.025603841145833334
+   "ratio": 0.024900716145833335
   },
   {
    "start": 506,
    "end": 516,
-   "ratio": 0.03314453125
+   "ratio": 0.0312890625
   },
   {
    "start": 552,
@@ -339,12 +339,12 @@
   {
    "start": 605,
    "end": 615,
-   "ratio": 0.028517252604166668
+   "ratio": 0.026433919270833335
   },
   {
    "start": 633,
    "end": 643,
-   "ratio": 0.025841471354166666
+   "ratio": 0.02422688802083333
   },
   {
    "start": 660,
@@ -369,7 +369,7 @@
   {
    "start": 717,
    "end": 727,
-   "ratio": 0.03253580729166666
+   "ratio": 0.030452473958333334
   },
   {
    "start": 744,

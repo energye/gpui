@@ -867,6 +867,152 @@
                 "expect": 1
               }
             ]
+          },
+          {
+            "name": "TR-geo 官方几何（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.geo.row_h",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.geo.row_full",
+                "expect": 28
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.geo.indent",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.geo.switcher",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.geo.switcher_gap",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.geo.checkbox",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.geo.pad",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.geo.radius",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.geo.select_bg",
+                "expect": "token:controlItemBgActive"
+              }
+            ]
+          },
+          {
+            "name": "TR-geo 官方几何（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.geo.row_h",
+                "expect": 21
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.geo.row_full",
+                "expect": 23
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.geo.pad",
+                "expect": 4
+              }
+            ]
+          },
+          {
+            "name": "TR-c1 点选节点",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "tr#0"
+              },
+              {
+                "waitFor": "frames:1"
+              },
+              {
+                "click": {
+                  "anchor": "tr#0",
+                  "frac": [
+                    0.344,
+                    0.738
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.select_last",
+                "expect": "0-0-1"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.select_count",
+                "expect": 1
+              }
+            ]
+          },
+          {
+            "name": "TR-c2 点展开器折叠",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "tr#0"
+              },
+              {
+                "waitFor": "frames:1"
+              },
+              {
+                "click": {
+                  "anchor": "tr#0",
+                  "frac": [
+                    0.0375,
+                    0.0714
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.expand_count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.expand_last",
+                "expect": "0-0-0,0-0-1"
+              }
+            ]
           }
         ]
       },
