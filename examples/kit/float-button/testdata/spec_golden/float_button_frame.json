@@ -66,7 +66,7 @@
    "#ffffff",
    "#ffffff",
    "#f9f9f9",
-   "#f9f9f9",
+   "#f8f8f8",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -82,7 +82,7 @@
    "#ffffff",
    "#ffffff",
    "#f9f9f9",
-   "#f2f2f2",
+   "#f1f1f1",
    "#fcfcfc",
    "#fefefe",
    "#ffffff",
@@ -97,8 +97,8 @@
    "#ffffff",
    "#ffffff",
    "#ffffff",
-   "#fdfdfd",
-   "#bad5fc",
+   "#fbfbfb",
+   "#b9d5fb",
    "#f5f5f5",
    "#fdfdfd",
    "#ffffff",
@@ -114,8 +114,8 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#eff2f6",
-   "#ffffff",
+   "#eef1f5",
+   "#fefefe",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -146,8 +146,8 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#d1e2f9",
-   "#e0edff",
+   "#d0e0f8",
+   "#dfecfd",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -178,9 +178,9 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#f2f2f2",
+   "#f0f0f0",
+   "#f4f4f4",
    "#f6f6f6",
-   "#f7f7f7",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -210,9 +210,9 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#f7eeee",
-   "#e8eef7",
    "#f7eded",
+   "#e8eef6",
+   "#f6eded",
    "#fcfbfb",
    "#fbfbfb",
    "#ffffff",
@@ -226,9 +226,9 @@
    "#ffffff",
    "#ffffff",
    "#fdfdfd",
-   "#ffffff",
-   "#faefef",
-   "#faf0f0",
+   "#fefefe",
+   "#f8eded",
+   "#f8efef",
    "#fffefe",
    "#ffffff",
    "#ffffff",
@@ -243,8 +243,8 @@
    "#ffffff",
    "#fdfdfd",
    "#ffffff",
-   "#fefefe",
-   "#fbfbfb",
+   "#fdfdfd",
+   "#f9f9f9",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -263,13 +263,8 @@
  "ink_bands": [
   {
    "start": 5,
-   "end": 254,
-   "ratio": 0.0050045006968185216
-  },
-  {
-   "start": 269,
    "end": 282,
-   "ratio": 0.017195027669270835
+   "ratio": 0.017201639811217175
   },
   {
    "start": 295,
@@ -279,7 +274,7 @@
   {
    "start": 316,
    "end": 356,
-   "ratio": 0.01814616106377495
+   "ratio": 0.019040529553358283
   },
   {
    "start": 380,
@@ -294,7 +289,7 @@
   {
    "start": 427,
    "end": 467,
-   "ratio": 0.043745529025294064
+   "ratio": 0.04395548996279407
   },
   {
    "start": 492,
@@ -333,13 +328,8 @@
   },
   {
    "start": 693,
-   "end": 694,
-   "ratio": 0.005
-  },
-  {
-   "start": 695,
    "end": 705,
-   "ratio": 0.013828125
+   "ratio": 0.015878906249999998
   },
   {
    "start": 718,
@@ -347,14 +337,19 @@
    "ratio": 0.009166524279862644
   },
   {
-   "start": 755,
-   "end": 756,
+   "start": 753,
+   "end": 754,
    "ratio": 0.006666666666666667
   },
   {
-   "start": 759,
+   "start": 755,
+   "end": 757,
+   "ratio": 0.006666666666666667
+  },
+  {
+   "start": 758,
    "end": 761,
-   "ratio": 0.01
+   "ratio": 0.010833333333333334
   },
   {
    "start": 777,

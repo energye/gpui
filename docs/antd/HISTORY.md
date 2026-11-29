@@ -3785,3 +3785,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：stringMode 下自定义 Formatter/Parser（float 签名）不混用；onStep 在 stringMode 不回调（float 签名，声明）；input-number 4 主题 official_dom+officialcheck 映射 follow-up（现 default official_dom 在）。
 - **验收证据**：单测 `TestInputNumberStringModeDecimal`/`TestInputNumberStringModeInstance`（0.1+0.2=0.3、1.005@2=1.01、clamp、大数保真、实例步进/键入）；inm 四主题 `-spec-auto`/`--audit` failed=0、`-fp` Δ=0、coverage PASS、api-audit red=0（25）。
 - **提交**：本提交（`[组件] InputNumber stringMode 高精度字符串收口（⛔→🟩）`）。
+
+### 能力轮：FloatButton 收口（⛔→🟩，最后一个 ⛔ 清空，2026-11-30）
+
+- **真源/现象**：FloatButton ⛔ 余项=3 层 boxShadow（官方 `boxShadowSecondary` 未画）/Group 菜单 open 绝对浮层（当前 in-flow 展开撑布局）+ hover 触发/tooltip（复用 Tooltip）/BackTop 可见性（滚<visibilityHeight 隐藏）。官方 addon 等无（float button tooltip=包 Tooltip）。
+- **实现（FloatButton 专属 `float_button_*.go` + 窗）**：①paint 前绘 `boxShadowSecondary` 三层近似（`DrawRoundRectShadow`×3，elevation 8/4/14 + alpha .08/.12/.05，底覆盖重叠）；②Group 菜单 open → `Stack(trigger, Positioned(items)…)`：trigger 作唯一非定位子决定 Stack 尺寸、子项 Positioned 出流（不撑布局；RenderStack.HitTest 子偏移先于 bounds，浮层外扩可点）；hover 触发用 `GestureBox.OnState` 进出开合 + `setOpen`（受控只回调）；③tooltip：`FloatButton` 有 `Tooltip` 时包 `Tooltip` 组件（F4 出流气泡）；④BackTop：`AddScrollHandler` 订阅页滚 + `FloatButtonBackTopVisible`（滚<visibilityHeight 隐藏，Dispose 退订）+ 点击 `Window.ScrollToTop`。
+- **spec**：受控模式 + FB-ct2（open 组高≈40，证绝对浮层不撑布局）；回到顶部 + FB-bt2（`fb.bt.vis.low`=false/`high`=true 阈值）；fb#0 加 tooltip。
+- **验收**：四主题 `-spec-auto`/`--audit` failed=0、`-fp` Δ=0（重基线：backtop 显示/组浮层/tooltip 基态变化）、coverage PASS、api-audit red=0（18 implemented）、official_dom(default) 在。
+- **冗余复盘**：shadow 复用 Card 同款 `DrawRoundRectShadow`；浮层复用 `Stack`/`Positioned`（RenderStack，非第二套 overlay）；tooltip 复用 Tooltip 组件；backtop 复用 `AddScrollHandler`（Affix 同范式）；无第二份实现。
+- **根因与修复层**：三项能力缺失=组件未画 shadow / open 用 in-flow / 无滚订阅 → 均在 FloatButton 组件层补（能力所在层），非示例绕。
+- **方案取舍**：Group 出流采 `Stack+Positioned`（组件内绝对浮层）而非 F4 PopupHost——无需锚点/注册表接线，且 RenderStack 天然支持外扩命中；shadow 采 Impeller spot 三层近似（CSS boxShadow 无逐层 blur/offset 精确映射，声明近似）；tooltip 复用 Tooltip 而非自绘。
+- **完美形态四象限**：API（Tooltip 新增；group/backtop 消费既有）U；视觉（3 层阴影/浮层/可见性）U；交互（click/hover 开合/回顶/tooltip）U；动态（菜单 open/close 动效挂 DIFF-动效池）。
+- **未做（如实标注）**：菜单 open/close 过渡动效（motion 池）；boxShadow Impeller 近似非逐层像素 1:1（声明的近似）；classNames；float-button 4 主题 official + officialcheck 映射 follow-up（default official_dom 在）。
+- **提交**：本提交（`[组件] FloatButton 收口：shadow/绝对浮层/hover/tooltip/backtop 可见性（⛔→🟩）`）。

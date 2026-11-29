@@ -13,7 +13,14 @@ package kit
 // float_button_state.go — FloatButton 声明式 Widget（Flutter W1-W7）。
 
 // FloatButton builds one antd FloatButton（声明式入口）.
-func FloatButton(props FloatButtonProps) Widget { return floatButtonWidget{props: props} }
+func FloatButton(props FloatButtonProps) Widget {
+	base := Widget(floatButtonWidget{props: props})
+	if props.Tooltip != "" {
+		// 官方 tooltip：悬停气泡，复用 Tooltip 组件（F4 出流）。
+		return Tooltip(TooltipProps{Title: props.Tooltip, Child: base})
+	}
+	return base
+}
 
 type floatButtonWidget struct{ props FloatButtonProps }
 

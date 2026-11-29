@@ -74,6 +74,7 @@ func fbFixtures() []fbFixture {
 	// 基本
 	f0 := def
 	f0.TrackID = "fb#0"
+	f0.Tooltip = "float button tooltip"
 	f0.OnClick = func() { fbClickCount++ }
 
 	// 类型 primary
@@ -191,6 +192,9 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	}
 	out["fb.click_count"] = float64(fbClickCount)
 	out["fb.open_count"] = float64(fbOpenCount)
+	btd := kit.DefaultFloatButtonBackTopProps()
+	out["fb.bt.vis.low"] = kit.FloatButtonBackTopVisible(btd, 0)
+	out["fb.bt.vis.high"] = kit.FloatButtonBackTopVisible(btd, 500)
 	return out
 }
 
@@ -373,6 +377,7 @@ func fbCtrlCard() kit.Widget {
 
 func fbBackCard() kit.Widget {
 	b := kit.DefaultFloatButtonBackTopProps()
+	b.VisibilityHeight = 0 // 静态展示显示按钮；真可见性逻辑由 facts/单测验证
 	b.TrackID = "bt#0"
 	b.OnClick = func() { fbClickCount++ }
 	return kit.TrackedRect("bt#0", kit.FloatButtonBackTop(b))

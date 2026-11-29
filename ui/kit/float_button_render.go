@@ -144,6 +144,12 @@ func (in *FloatButtonInstance) paint(pc *rendering.PaintContext, size rendering.
 		fg = r.HoverFg
 	}
 
+	// 官方 boxShadowSecondary 三层 elevation（Impeller spot 近似：三层不同
+	// elevation + alpha 叠加，画在底之前，底覆盖重叠区）。
+	rendering.DrawRoundRectShadow(pc, 0, 0, w, h, r.Radius, 8, 0, 0, 0, 0.08)
+	rendering.DrawRoundRectShadow(pc, 0, 0, w, h, r.Radius, 4, 0, 0, 0, 0.12)
+	rendering.DrawRoundRectShadow(pc, 0, 0, w, h, r.Radius, 14, 0, 0, 0, 0.05)
+
 	// 底（圆/方）+ 1px border-box（default 有边框，primary 透明）。
 	bw := r.BorderWidth
 	if bw > 0 && r.BorderColor.A > 0 {

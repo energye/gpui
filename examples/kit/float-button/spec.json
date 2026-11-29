@@ -1272,6 +1272,18 @@
                 "min": 1
               }
             ]
+          },
+          {
+            "name": "FB-ct2 open 绝对浮层不撑布局",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "grp-ctrl-circle",
+                "h_max": 48,
+                "note": "open 时组高≈触发框40（Stack+Positioned 出流，不撑开布局；旧 in-flow 展开会更高）"
+              }
+            ]
           }
         ]
       },
@@ -1286,6 +1298,23 @@
                 "kind": "exists",
                 "anchor": "bt#0",
                 "min": 1
+              }
+            ]
+          },
+          {
+            "name": "FB-bt2 可见性阈值",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fb.bt.vis.low",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fb.bt.vis.high",
+                "expect": true,
+                "note": "scroll≥visibilityHeight(400) 才可见"
               }
             ]
           }

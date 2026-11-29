@@ -61,6 +61,9 @@ type FloatButtonProps struct {
 	Icon      string // 图标名（禁图资产：图标名等价面）
 	Content   string // 文字内容（shape=square 时显示）
 	Disabled  bool
+	// Tooltip shows a hover tooltip with this text (official tooltip; composited
+	// via the Tooltip component).
+	Tooltip   string
 	Badge     *FloatButtonBadge
 	OnClick   func()
 	AriaLabel string
