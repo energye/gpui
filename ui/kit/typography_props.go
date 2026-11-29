@@ -112,10 +112,34 @@ type TypographyEllipsis struct {
 	OnEllipsis func(ellipsis bool)
 }
 
+// TypographySegment is one inline fragment of a rich paragraph (desktop
+// equivalent of antd's nested `<Text>` children inside a `<Paragraph>`): a run
+// of text carrying its own style (strong/underline/delete/code/mark/keyboard)
+// and optional semantic type color. Multiple segments lay out inline, wrapping
+// as one paragraph.
+type TypographySegment struct {
+	Text string
+	// Strong renders a heavier weight cut (fontWeightStrong 600).
+	Strong bool
+	// Underline / Delete add decoration lines.
+	Underline bool
+	Delete    bool
+	// Code / Mark / Keyboard render inline chip chrome (code: gray bg+border;
+	// mark: highlight bg; keyboard: key-cap bg + bottom band).
+	Code     bool
+	Mark     bool
+	Keyboard bool
+	// Type overrides the semantic color for this segment ("" = inherit).
+	Type TypographyType
+}
+
 // TypographyProps is the immutable per-call configuration (Widget facet).
 type TypographyProps struct {
 	Kind  TypographyKind
 	Value string
+	// Segments, when non-empty, render a rich inline paragraph from these
+	// fragments instead of the plain Value string (children equivalence).
+	Segments []TypographySegment
 	// MaxWidth clamps wrap/ellipsis width (0 = unbounded).
 	MaxWidth float64
 	// Level picks the Title size step 1..5 (Title only; default 1).

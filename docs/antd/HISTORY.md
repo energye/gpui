@@ -3705,3 +3705,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注，下一片）**：组件层 `TypographyProps.Segments` 内联编排（strong/code/mark/kbd/underline/delete/type → 逐 run 组装）+ 块子节点 ul/blockquote/pre 组合 + 窗 basic 卡重建 + 四主题/官方读数收口；italic（render/text 轴，DIFF-005）。
 - **验收证据**：`ui/rendering` 全包绿（含新 `TestRichRunInlineChrome`）；`go build ./examples/...` 绿；全窗 headless regression 绿（core 改动，仅 conditional chrome 分支，其余零影响）。
 - **提交**：本提交（`[引擎] RichText 逐 run 内联 chrome（code/mark/kbd）——Typography 富子节点前置`）。
+
+### 缺口补齐轮：Typography 富子节点回填（⛔→🟩，2026-11-29）
+
+- **对标（官方 typography basic demo verbatim）**：`<Paragraph>` 内联子节点=strong(粗=fontWeightStrong600)/code/kbd/mark 行内 chip；块子节点 `<ul><li><Link>` / `<blockquote>` / `<pre>`；Link=colorLink+underline。italic 仅出现在 text demo（整段 `<Text italic>`，非内联）。
+- **实现（引擎续 + 组件层）**：①**引擎 record 路 parity 修**（关键）：上一片只给 paintRuns 加了内联 chrome；真窗用 retained record 路（`recordRunsInto`）另走一套 → 真窗 mark colorRatio=0（同 BorderBeam 的 paint/record 分叉陷阱）。抽 `paintRunChromeDC(dc,...)` 供 paintRuns 与 recordRunsInto 共用（同一绝对坐标/圆角/底带）→ 真窗 colorRatio 0.2143。②**组件 Segments**：`TypographyProps.Segments []TypographySegment`（strong/underline/delete/code/mark/keyboard/type）；`BuildTypography`/`applyResolved` 经 `typographySegmentRuns` 组装为 `RenderText.SetRuns`（strong→`prim.DeriveFace(…,WeightSemibold)`；code→ChipBg+边框+radius 3+0.85em；kbd→KbdBg+底带2px+0.85em；mark→MarkBg；type→resolveSegmentColor）。③**块子节点**：`TypographyList`(ul 项目符号+链接项)/`TypographyQuote`(左 4px colorBorder 边)/`TypographyCodeBlock`(fillAlter+radius6+内距) 组件层组合（C4 白名单组合）。④窗新增「富文本子节点」卡：内联混排段落 + ul(链接) + blockquote + pre + mark 焦点样本。
+- **spec**：新增分区「富文本子节点」4 用例（rich1 内联文本 Sketch/Esc/确定/更好的用户体验；rich2 块子节点 list/quote/pre 存在 + 列表项文本；rich3 真窗 mark 金底 colorRatio 实测 0.2143 ≥0.12）；DIFF-006/007 收敛为已实现（余 italic 逐 run=DIFF-005 渲染轴、JSX 字面嵌套=组合等价）。
+- **K9/机器面**：officialcheck 之前凭「无 --ours」误报 19 unmatched——auto 映射为 anchor 模式，须带 `--ours our_rects_default.json`（重生成 our_rects 后 0 红 0 unmatched）。
+- **冗余复盘**：engine chrome 绘制单点 `paintRunChromeDC`（paint/record 共用，无双份）；组件复用 `RenderText.SetRuns`/`ParagraphBuilder`（未新造富文本）；块子节点复用 Text/Row/Column/Padding/DecoratedBox 白名单件；`TypographySegment` 类型化面（非 ReactNode 抄名）。
+- **根因与修复层**：①真窗 chrome 缺失根因=paint/record 分叉（recordRunsInto 未同步）→ 共用 helper 修在渲染层；②内联混排/块子节点缺失=组件缺编排能力 → `Segments`+块组件补在 `ui/kit`（能力所在层），非示例绕。
+- **方案取舍**：块子节点采 `TypographyList/Quote/CodeBlock` 组合（C4 Flutter 哲学：组合原语）而非改造 Paragraph 内联布局装块——后者破坏行内流引擎；italic 逐 run 仍走 render/text 轴（DIFF-005），不强在组件层伪造。
+- **完美形态四象限**：API（54 implemented；Segments 类型化 + 块组件）U；视觉（内联 chip 真绘 colorRatio 0.214、块子节点几何；四主题 `--audit`/`-fp` 绿 + officialcheck 0/0）U；交互（列表链接点击回调）U；动画 无（本组件无动效）。
+- **未做（如实标注）**：italic 逐 run（render/text 斜体轴 DIFF-005）/操作符 chrome 图标 copy/edit（DIFF-002/013）/ellipsis tooltip（DIFF-009）/copyable 定制/classNames（DIFF-012）/prefix·suffix ReactNode（DIFF-001）。
+- **验收证据**：四主题 `-spec-auto` failed=0、`--audit` failed=0（真窗 mark colorRatio 0.2143）；四主题 `-fp` Δ=0（重基线）；api-audit red=0（54 implemented）；coverage PASS；officialcheck(default, --ours) 0 红 0 unmatched；`go build ./examples/...` 绿；全窗 headless regression 绿；单测 `TestTypographySegmentRuns`/`TestRichRunInlineChrome` 绿。
+- **提交**：本提交（`[组件+引擎] Typography 富子节点回填：Segments 内联混排 + 块子节点 + record 路 chrome parity（⛔→🟩）`）。

@@ -1,9 +1,9 @@
 {
   "api-table": {
     "x": 24,
-    "y": 3619.490848214286,
+    "y": 4078.2051339285717,
     "w": 1152,
-    "h": 1877.8571428571418,
+    "h": 1877.8571428571413,
     "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明actionsactions-[Text] 配置操作栏codebooleanfalse[Text] 添加代码样式copyableboolean | copyablefalse[Text] 是否可拷贝，为对象时可进行各种自定义deletebooleanfalse[Text] 添加删除线样式disabledbooleanfalse[Text] 禁用文本editableboolean | editablefalse[Text] 是否可编辑，为对象时可对编辑进行控制ellipsisboolean | Omitfalse[Text] 自动溢出省略，为对象时不能设置省略行数、是否可展开、onExpand 展开事件。不同于 Typography.Paragraph，Text 组件自身不带 100% 宽度样式，因而默认情况下初次缩略后宽度便不再变化。如果需要自适应宽度，请手动配置宽度样式italicbooleanfalse[Text] 是否斜体keyboardbooleanfalse[Text] 添加键盘样式markbooleanfalse[Text] 添加标记样式strongbooleanfalse[Text] 是否加粗type`secondary` | `success` | `warning` | `danger`-[Text] 文本类型underlinebooleanfalse[Text] 添加下划线样式onClick(event) =\u003e void-[Text] 点击 Text 时的回调actionsactions-[Title] 配置操作栏codebooleanfalse[Title] 添加代码样式copyableboolean | copyablefalse[Title] 是否可拷贝，为对象时可进行各种自定义deletebooleanfalse[Title] 添加删除线样式disabledbooleanfalse[Title] 禁用文本editableboolean | editablefalse[Title] 是否可编辑，为对象时可对编辑进行控制ellipsisboolean | ellipsisfalse[Title] 自动溢出省略，为对象时可设置省略行数、是否可展开、添加后缀等italicbooleanfalse[Title] 是否斜体levelnumber: 1, 2, 3, 4, 51[Title] 重要程度，相当于 `h1`、`h2`、`h3`、`h4`、`h5`markbooleanfalse[Title] 添加标记样式type`secondary` | `success` | `warning` | `danger`-[Title] 文本类型underlinebooleanfalse[Title] 添加下划线样式onClick(event) =\u003e void-[Title] 点击 Title 时的回调actionsactions-[Paragraph] 配置操作栏codebooleanfalse[Paragraph] 添加代码样式copyableboolean | copyablefalse[Paragraph] 是否可拷贝，为对象时可进行各种自定义deletebooleanfalse[Paragraph] 添加删除线样式disabledbooleanfalse[Paragraph] 禁用文本editableboolean | editablefalse[Paragraph] 是否可编辑，为对象时可对编辑进行控制ellipsisboolean | ellipsisfalse[Paragraph] 自动溢出省略，为对象时可设置省略行数、是否可展开、添加后缀等italicbooleanfalse[Paragraph] 是否斜体markbooleanfalse[Paragraph] 添加标记样式strongbooleanfalse[Paragraph] 是否加粗type`secondary` | `success` | `warning` | `danger`-[Paragraph] 文本类型underlinebooleanfalse[Paragraph] 添加下划线样式onClick(event) =\u003e void-[Paragraph] 点击 Paragraph 时的回调placement`start` | `end``end`[actions 配置] 设置操作栏相对于文本的位置icon\\[ReactNode, ReactNode]-[copyable 配置] 自定义拷贝图标：\\[默认图标, 拷贝后的图标]textstring-[copyable 配置] 拷贝到剪切板里的文本tooltips\\[ReactNode, ReactNode]\\[`复制`, `复制成功`][copyable 配置] 自定义提示文案，为 false 时隐藏文案onCopyfunction-[copyable 配置] 拷贝成功的回调函数autoSizeboolean | { minRows: number, maxRows: number }-[editable 配置] 自动 resize 文本域editingbooleanfalse[editable 配置] 控制是否是编辑中状态enterIconReactNode``[editable 配置] 在编辑段中自定义'enter'图标（传递'null'将删除图标）iconReactNode\u0026lt;EditOutlined /\u003e[editable 配置] 自定义编辑图标maxLengthnumber-[editable 配置] 编辑中文本域最大长度textstring-[editable 配置] 显式地指定编辑文案，为空时将隐式地使用 childrentooltipReactNode`编辑`[editable 配置] 自定义提示文本，为 false 时关闭triggerTypeArray\u0026lt;`icon`|`text`\u003e\\[`icon`][editable 配置] 编辑模式触发器类型，图标、文本或者两者都设置（不设置图标作为触发器时它会隐藏）onCancelfunction-[editable 配置] 按 ESC 退出编辑状态时触发onChangefunction(value: string)-[editable 配置] 文本域编辑时触发onEndfunction-[editable 配置] 按 ENTER 结束编辑状态时触发onStartfunction-[editable 配置] 进入编辑中状态时触发defaultExpandedboolean-[ellipsis 配置] 默认展开或收起expandableboolean | 'collapsible'-[ellipsis 配置] 是否可展开expandedboolean-[ellipsis 配置] 展开或收起rowsnumber-[ellipsis 配置] 最多显示的行数suffixstring-[ellipsis 配置] 自定义省略内容后缀symbolReactNode | ((expanded: boolean) =\u003e ReactNode)`展开` `收起`[ellipsis 配置] 自定义展开描述文案tooltipReactNode | TooltipProps-[ellipsis 配置] 省略时，展示提示信息onEllipsisfunction(ellipsis)-[ellipsis 配置] 触发省略时的回调onExpandfunction(event, { expanded: boolean })-[ellipsis 配置] 点击展开或收起时的回调"
   },
   "sec-demo-0": {
@@ -19,6 +19,13 @@
     "w": 316.2275390625,
     "h": 265.7142857142858,
     "text": "标题组件展示不同级别的标题。h1. Ant Designh2. Ant Designh3. Ant Designh4. Ant Designh5. Ant Design"
+  },
+  "sec-demo-10": {
+    "x": 24,
+    "y": 3672.490848214286,
+    "w": 1152,
+    "h": 383.7142857142858,
+    "text": "富文本子节点富子节点（children）：段落内联混排（strong/code/mark/keyboard）+ 块级 ul/blockquote/pre（桌面组合等价）。After massive project practice, Ant Design aims to uniform the user interface specs, with Sketch and Axure. Press Esc to exit. 确定 and 更好的用户体验.•Principles•Patterns•Resource DownloadAntV is Ant Group's data visualization solution, refined over years of practice.const x = 1;\nfunction demo() {\n  return x;\n}确定和自然"
   },
   "sec-demo-2": {
     "x": 24,
@@ -45,33 +52,33 @@
     "x": 24,
     "y": 2938.6139508928572,
     "w": 1152,
-    "h": 163.0197544642856,
+    "h": 189.5197544642856,
     "text": "省略号自动省略ellipsis（官方 Switch 演示开关不入窗，静态摆两档）。Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. moreAnt Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team."
   },
   "sec-demo-6": {
     "x": 24,
-    "y": 3123.633705357143,
+    "y": 3150.133705357143,
     "w": 1152,
-    "h": 71.71428571428578,
+    "h": 93.71428571428578,
     "text": "受控省略展开/收起受控省略展开/收起（rows=2 collapsible + copyable）。Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.展开"
   },
   "sec-demo-7": {
     "x": 24,
-    "y": 3217.3479910714286,
+    "y": 3265.8479910714286,
     "w": 1152,
     "h": 67.21428571428578,
     "text": "省略中间省略中间（start + 尾部 suffix 保留）与 head+tail 中间裁切。In the process of internal desktop applications development, many different design specs and implementations would be involved, which might cause designers and developers difficulties and duplication and reduce the efficiency of development."
   },
   "sec-demo-8": {
     "x": 24,
-    "y": 3306.5622767857144,
+    "y": 3355.0622767857144,
     "w": 1152,
-    "h": 67.21428571428578,
+    "h": 71.71428571428578,
     "text": "后缀省略带后缀（rows=1 + expandable + suffix）。To be, or not to be, that is the question: Whether it is nobler in the mind to suffer. The slings and arrows of outrageous fortune Or to take arms against a sea of troubles, And by opposing end them? To die: to sleep; No more; and by a sleep to say we end The heart-ache and the thousand natural shocks That flesh is heir to, 'tis a consummation Devoutly to be wish'd. To die, to sleep To sleep- perchance to dream: ay, there's the rub! For in that sleep of death what dreams may come When we have shuffled off this mortal coil, Must give us pause. There 's the respect That makes calamity of so long life展开--William Shakespeare"
   },
   "sec-demo-9": {
     "x": 24,
-    "y": 3395.7765625,
+    "y": 3448.7765625,
     "w": 1152,
     "h": 201.71428571428578,
     "text": "表格官方 table demo：标题是 Typography，单元格是普通文本。Typography with TablePlanPriceFeaturesBasicFree1GB Storage, Basic SupportPro$9.99/month100GB Storage, Priority SupportEnterpriseContact usUnlimited Storage, 24/7 Support"
@@ -83,86 +90,121 @@
     "h": 107.57142857142856,
     "text": "说明· 文本的基本格式展示与段落排版（对齐 antd Typography）· 四种形态：Text/Title/Paragraph/Link；语义色 type + 装饰 strong/italic/mark/code/keyboard/underline/delete· 省略：单行/多行 rows、可展开 expandable、后缀 suffix、中间省略；可复制 copyable、可编辑 editable 状态机· 未实现：内嵌混排（官方 Paragraph 内嵌 Text，桌面逐行摆盘）、copy/edit/expand 操作符 chrome（状态机经逻辑车道断言）、icon/tooltip 定制、blockquote/pre/ul、italic 渲染面（DIFF）"
   },
+  "typo-rich-list": {
+    "x": 24,
+    "y": 3778.2051339285717,
+    "w": 1152,
+    "h": 78,
+    "text": "•Principles•Patterns•Resource Download"
+  },
+  "typo-rich-mark": {
+    "x": 24,
+    "y": 4034.2051339285717,
+    "w": 70,
+    "h": 22,
+    "text": "确定和自然"
+  },
+  "typo-rich-para": {
+    "x": 24,
+    "y": 3722.2051339285717,
+    "w": 720,
+    "h": 44,
+    "text": "After massive project practice, Ant Design aims to uniform the user interface specs, with Sketch and Axure. Press Esc to exit. 确定 and 更好的用户体验."
+  },
+  "typo-rich-pre": {
+    "x": 24,
+    "y": 3910.2051339285717,
+    "w": 149.6240234375,
+    "h": 112,
+    "text": "const x = 1;\nfunction demo() {\n  return x;\n}"
+  },
+  "typo-rich-quote": {
+    "x": 24,
+    "y": 3868.2051339285717,
+    "w": 555.7783203125,
+    "h": 30,
+    "text": "AntV is Ant Group's data visualization solution, refined over years of practice."
+  },
   "typo-table-basic-features": {
     "x": 146.7734375,
-    "y": 3515.490848214286,
+    "y": 3568.490848214286,
     "w": 222.345703125,
     "h": 22,
     "text": "1GB Storage, Basic Support"
   },
   "typo-table-basic-plan": {
     "x": 24,
-    "y": 3515.490848214286,
+    "y": 3568.490848214286,
     "w": 65.064453125,
     "h": 22,
     "text": "Basic"
   },
   "typo-table-basic-price": {
     "x": 89.064453125,
-    "y": 3515.490848214286,
+    "y": 3568.490848214286,
     "w": 57.708984375,
     "h": 22,
     "text": "Free"
   },
   "typo-table-enterprise-features": {
     "x": 227.1025390625,
-    "y": 3575.490848214286,
+    "y": 3628.490848214286,
     "w": 254.775390625,
     "h": 22,
     "text": "Unlimited Storage, 24/7 Support"
   },
   "typo-table-enterprise-plan": {
     "x": 24,
-    "y": 3575.490848214286,
+    "y": 3628.490848214286,
     "w": 100.0166015625,
     "h": 22,
     "text": "Enterprise"
   },
   "typo-table-enterprise-price": {
     "x": 124.0166015625,
-    "y": 3575.490848214286,
+    "y": 3628.490848214286,
     "w": 103.0859375,
     "h": 22,
     "text": "Contact us"
   },
   "typo-table-head-features": {
     "x": 154.2314453125,
-    "y": 3485.490848214286,
+    "y": 3538.490848214286,
     "w": 97.330078125,
     "h": 22,
     "text": "Features"
   },
   "typo-table-head-plan": {
     "x": 24,
-    "y": 3485.490848214286,
+    "y": 3538.490848214286,
     "w": 62.4736328125,
     "h": 22,
     "text": "Plan"
   },
   "typo-table-head-price": {
     "x": 86.4736328125,
-    "y": 3485.490848214286,
+    "y": 3538.490848214286,
     "w": 67.7578125,
     "h": 22,
     "text": "Price"
   },
   "typo-table-pro-features": {
     "x": 192.4443359375,
-    "y": 3545.490848214286,
+    "y": 3598.490848214286,
     "w": 253.1689453125,
     "h": 22,
     "text": "100GB Storage, Priority Support"
   },
   "typo-table-pro-plan": {
     "x": 24,
-    "y": 3545.490848214286,
+    "y": 3598.490848214286,
     "w": 50.2099609375,
     "h": 22,
     "text": "Pro"
   },
   "typo-table-pro-price": {
     "x": 74.2099609375,
-    "y": 3545.490848214286,
+    "y": 3598.490848214286,
     "w": 118.234375,
     "h": 22,
     "text": "$9.99/month"
@@ -437,33 +479,33 @@
     "x": 24,
     "y": 3022.328236607143,
     "w": 1152,
-    "h": 17.5,
+    "h": 44,
     "text": "Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. Ant Design, a design language for background applications, is refined by Ant UED Team. more"
   },
   "typography#44": {
     "x": 24,
-    "y": 3051.828236607143,
+    "y": 3078.328236607143,
     "w": 200,
     "h": 16.802734375,
     "text": "Ant Design, a design language for background applications, is refined by Ant UED Team."
   },
   "typography#45": {
     "x": 24,
-    "y": 3080.630970982143,
+    "y": 3107.130970982143,
     "w": 211.2,
     "h": 21.002734374999818,
     "text": "Ant Design, a design language for background applications, is refined by Ant UED Team."
   },
   "typography#46": {
     "x": 24,
-    "y": 3173.3479910714286,
+    "y": 3199.8479910714286,
     "w": 1152,
-    "h": 22,
+    "h": 44,
     "text": "Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.Ant Design, a design language for background applications, is refined by Ant UED Team.展开"
   },
   "typography#47": {
     "x": 24,
-    "y": 3267.0622767857144,
+    "y": 3315.5622767857144,
     "w": 1152,
     "h": 17.5,
     "text": "In the process of internal desktop applications development, many different design specs and implementations would be involved, which might cause designers and developers difficulties and duplication and reduce the efficiency of development."
@@ -477,9 +519,9 @@
   },
   "typography#49": {
     "x": 24,
-    "y": 3356.2765625,
+    "y": 3404.7765625,
     "w": 1152,
-    "h": 17.5,
+    "h": 22,
     "text": "To be, or not to be, that is the question: Whether it is nobler in the mind to suffer. The slings and arrows of outrageous fortune Or to take arms against a sea of troubles, And by opposing end them? To die: to sleep; No more; and by a sleep to say we end The heart-ache and the thousand natural shocks That flesh is heir to, 'tis a consummation Devoutly to be wish'd. To die, to sleep To sleep- perchance to dream: ay, there's the rub! For in that sleep of death what dreams may come When we have shuffled off this mortal coil, Must give us pause. There 's the respect That makes calamity of so long life展开--William Shakespeare"
   },
   "typography#5": {
@@ -491,7 +533,7 @@
   },
   "typography#50": {
     "x": 24,
-    "y": 3445.490848214286,
+    "y": 3498.490848214286,
     "w": 253.984375,
     "h": 28,
     "text": "Typography with Table"

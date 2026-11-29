@@ -2129,14 +2129,14 @@
       "item": "Paragraph 内嵌 Text 混排",
       "official": "JSX 内嵌 strong/code/mark",
       "kit": "官方文案逐行拆摆(strong/code/mark 独立实例)",
-      "why": "议题：CAPABILITY 富子节点/RichLabel（未建，不得长期挂账；Typography 转 ⛔）"
+      "why": "已实现（Segments 内联 runs + 逐 run chrome）；余 italic 走 render/text 轴(DIFF-005)"
     },
     {
       "id": "DIFF-007",
-      "item": "blockquote/pre/ul 元素",
+      "item": "blockquote/pre/ul 子节点",
       "official": "官方 basic demo 含引用/代码块/列表",
       "kit": "不入窗(非组件白名单/kit 无 kind)",
-      "why": "议题：CAPABILITY 块级子节点 ul/blockquote/pre（未建，不得长期挂账；Typography 转 ⛔）"
+      "why": "桌面组合等价（TypographyList/Quote/CodeBlock），非 JSX 字面子节点嵌套"
     },
     {
       "id": "DIFF-008",
@@ -2223,6 +2223,7 @@
         "省略中间",
         "后缀",
         "表格",
+        "富文本子节点",
         "功能 API 表"
       ],
       "apiRows": 66,
@@ -3333,6 +3334,89 @@
                 "kind": "text",
                 "anchor": "typo-table-enterprise-features",
                 "substr": "Unlimited Storage, 24/7 Support"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "富文本子节点",
+        "cases": [
+          {
+            "name": "TYP-rich1 内联混排文本",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "typo-rich-para",
+                "substr": "Sketch",
+                "note": "内联 code 段文本进渲染"
+              },
+              {
+                "kind": "text",
+                "anchor": "typo-rich-para",
+                "substr": "Esc",
+                "note": "内联 keyboard 段"
+              },
+              {
+                "kind": "text",
+                "anchor": "typo-rich-para",
+                "substr": "确定",
+                "note": "内联 mark 段"
+              },
+              {
+                "kind": "text",
+                "anchor": "typo-rich-para",
+                "substr": "更好的用户体验",
+                "note": "内联 strong 段"
+              }
+            ]
+          },
+          {
+            "name": "TYP-rich2 块级子节点",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "typo-rich-list",
+                "h_min": 1,
+                "note": "ul 列表块"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "typo-rich-quote",
+                "h_min": 1,
+                "note": "blockquote 块"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "typo-rich-pre",
+                "h_min": 1,
+                "note": "pre 代码块"
+              },
+              {
+                "kind": "text",
+                "anchor": "typo-rich-list",
+                "substr": "Principles",
+                "note": "列表项链接文本"
+              }
+            ]
+          },
+          {
+            "name": "TYP-rich3 内联 mark 底实绘",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "typo-rich-mark"
+            },
+            "then": [
+              {
+                "kind": "colorRatio",
+                "anchor": "typo-rich-mark",
+                "color": "#ffe58f",
+                "tolerance": 6,
+                "min_ratio": 0.12,
+                "note": "实测 0.2143（逐 run mark 金底真绘入帧）；修复 record 路前 0"
               }
             ]
           }

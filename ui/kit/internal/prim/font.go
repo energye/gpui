@@ -14,9 +14,18 @@ const (
 	WeightRegular = text.WeightRegular
 	// WeightMedium is 500.
 	WeightMedium = text.WeightMedium
+	// WeightSemibold is 600 (antd fontWeightStrong, used by Typography strong/title).
+	WeightSemibold = text.FontWeight(600)
 	// WeightBold is 700.
 	WeightBold = text.WeightBold
 )
+
+// DeriveFace returns face at size points carrying weight w (single derivation
+// entry; 0 weight keeps the source grade). Product widgets build per-run bold
+// faces through this facade instead of importing render/text directly.
+func DeriveFace(face Face, size float64, w FontWeight) Face {
+	return text.DeriveFace(face, size, w)
+}
 
 // LoadSystemFace loads the default UI font chain at the given point size.
 // Returns nil when no system font is available (text stays invisible rather

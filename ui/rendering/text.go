@@ -1747,6 +1747,39 @@ func cullRangeForWindow(glyphs []text.ShapedGlyph, loX, hiX float64) (start, end
 	return start, end
 }
 
+// paintRunChromeDC draws one rich run's inline chrome (bg + border + thicker
+// bottom band) at absolute coords. Shared by the live paintRuns and the retained
+// recordRunsInto so the present and the retained snapshot are identical.
+func paintRunChromeDC(dc render.Canvas, ax, ay, w, h float64, sp displaySpan) {
+	if dc == nil || w <= 0 || h <= 0 {
+		return
+	}
+	round := func() {
+		if sp.Radius > 0 {
+			dc.DrawRoundedRectangle(ax, ay, w, h, sp.Radius)
+		} else {
+			dc.DrawRectangle(ax, ay, w, h)
+		}
+	}
+	if sp.BgA > 0 {
+		dc.SetRGBA(sp.BgR, sp.BgG, sp.BgB, sp.BgA)
+		round()
+		_ = dc.Fill()
+	}
+	if sp.BorderA > 0 && sp.BorderWidth > 0 {
+		dc.SetRGBA(sp.BorderR, sp.BorderG, sp.BorderB, sp.BorderA)
+		dc.SetLineWidth(sp.BorderWidth)
+		round()
+		_ = dc.Stroke()
+	}
+	if sp.BorderA > 0 && sp.BorderBottomWidth > sp.BorderWidth {
+		bw := sp.BorderBottomWidth
+		dc.SetRGBA(sp.BorderR, sp.BorderG, sp.BorderB, sp.BorderA)
+		dc.DrawRectangle(ax, ay+h-bw, w, bw)
+		_ = dc.Fill()
+	}
+}
+
 func (t *RenderText) paintRuns(pc *PaintContext) {
 	defer italicSkew(pc.DC, t)()
 	lines := t.layoutRunLines()
@@ -1809,15 +1842,8 @@ func (t *RenderText) paintRuns(pc *PaintContext) {
 				by := lineTop + (ln.Height-glyphH)/2 - sp.PadTop
 				bw := sp.Width + 2*sp.PadInline
 				bh := glyphH + sp.PadTop + sp.PadBottom
-				if sp.BgA > 0 {
-					FillRoundRect(pc, bx, by, bw, bh, sp.Radius, sp.BgR, sp.BgG, sp.BgB, sp.BgA)
-				}
-				if sp.BorderA > 0 && sp.BorderWidth > 0 {
-					StrokeRectBorder(pc, bx, by, bw, bh, sp.Radius, sp.BorderWidth, sp.BorderR, sp.BorderG, sp.BorderB, sp.BorderA)
-				}
-				if sp.BorderA > 0 && sp.BorderBottomWidth > sp.BorderWidth {
-					FillRoundRect(pc, bx, by+bh-sp.BorderBottomWidth, bw, sp.BorderBottomWidth, sp.Radius, sp.BorderR, sp.BorderG, sp.BorderB, sp.BorderA)
-				}
+				ax, ay := pc.Abs(bx, by)
+				paintRunChromeDC(pc.DC, ax, ay, bw, bh, sp)
 			}
 			// Prefer span face at span size; fall back to parent effective face.
 			var face text.Face

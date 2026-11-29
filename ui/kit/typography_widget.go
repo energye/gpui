@@ -11,8 +11,10 @@
 package kit
 
 import (
+	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
 )
 
 // BuildTypography is the sole construction entry: build → bind → attach.
@@ -25,6 +27,13 @@ func BuildTypography(ctx scope.Ctx, p TypographyProps) (*TypographyInstance, *sc
 	res := ResolveTypography(c.Theme, p, disabled)
 
 	label := rendering.NewRenderText(p.Value)
+	if len(p.Segments) > 0 {
+		base := p.Face
+		if base == nil {
+			base = c.Face
+		}
+		label.SetRuns(typographySegmentRuns(p.Segments, res, base, c.Theme))
+	}
 	if p.MaxWidth > 0 {
 		label.SetMaxWidth(p.MaxWidth)
 	}
@@ -89,4 +98,80 @@ func BuildTypographyParagraph(ctx scope.Ctx, p TypographyProps) (*TypographyInst
 func BuildTypographyLink(ctx scope.Ctx, p TypographyProps) (*TypographyInstance, *scope.WidgetNode) {
 	p.Kind = TypographyLink
 	return BuildTypography(ctx, p)
+}
+
+// typographySegmentRuns builds rich inline runs (strong/code/mark/keyboard/
+// decoration/type) for a Paragraph's Segments (children equivalence). Each run
+// carries its own face (bold via weight), color, decoration and inline chrome;
+// the line wraps as one paragraph in the rich-text engine.
+func typographySegmentRuns(segs []TypographySegment, res ResolvedTypography, base Face, seed theme.Tokens) []rendering.TextRun {
+	size := res.FontSize
+	if size <= 0 {
+		size = 14
+	}
+	out := make([]rendering.TextRun, 0, len(segs))
+	for _, s := range segs {
+		if s.Text == "" {
+			continue
+		}
+		r := rendering.TextRun{Text: s.Text, Face: base, FontSize: size}
+		col := res.Color
+		if s.Type != "" {
+			col = resolveSegmentColor(seed, s.Type, res.Color)
+		}
+		r.R, r.G, r.B, r.A = col.R, col.G, col.B, col.A
+		if r.A == 0 {
+			r.A = 1
+		}
+		if s.Strong {
+			r.Face = prim.DeriveFace(base, size, prim.WeightSemibold)
+		}
+		if s.Underline {
+			r.Decoration |= prim.DecorationUnderline
+		}
+		if s.Delete {
+			r.Decoration |= prim.DecorationLineThrough
+		}
+		switch {
+		case s.Code:
+			r.FontSize = size * 0.85
+			r.Face = prim.DeriveFace(base, r.FontSize, 0)
+			r.BgR, r.BgG, r.BgB, r.BgA = res.ChipBg.R, res.ChipBg.G, res.ChipBg.B, res.ChipBg.A
+			r.BorderR, r.BorderG, r.BorderB, r.BorderA = res.ChipBorder.R, res.ChipBorder.G, res.ChipBorder.B, res.ChipBorder.A
+			r.BorderWidth = 1
+			r.Radius = res.ChipRadius
+			r.PadInline, r.PadTop, r.PadBottom = size*0.4, size*0.2, size*0.1
+		case s.Keyboard:
+			r.FontSize = size * 0.85
+			r.Face = prim.DeriveFace(base, r.FontSize, 0)
+			r.BgR, r.BgG, r.BgB, r.BgA = res.KbdBg.R, res.KbdBg.G, res.KbdBg.B, res.KbdBg.A
+			r.BorderR, r.BorderG, r.BorderB, r.BorderA = res.ChipBorder.R, res.ChipBorder.G, res.ChipBorder.B, res.ChipBorder.A
+			r.BorderBottomWidth = 2
+			r.Radius = res.ChipRadius
+			r.PadInline, r.PadTop, r.PadBottom = size*0.4, size*0.15, size*0.1
+		case s.Mark:
+			r.BgR, r.BgG, r.BgB, r.BgA = res.MarkBg.R, res.MarkBg.G, res.MarkBg.B, res.MarkBg.A
+			r.Radius = res.ChipRadius
+			r.PadInline = 1
+		}
+		out = append(out, r)
+	}
+	return out
+}
+
+// resolveSegmentColor maps a segment's semantic type to its token color
+// (mirrors ResolveTypography's type switch; "" keeps fallback).
+func resolveSegmentColor(seed theme.Tokens, t TypographyType, fallback theme.Color) theme.Color {
+	switch t {
+	case TypographyTypeSecondary:
+		return seed.ColorTextDescription
+	case TypographyTypeSuccess:
+		return seed.ColorSuccess
+	case TypographyTypeWarning:
+		return seed.ColorWarning
+	case TypographyTypeDanger:
+		return seed.ColorError
+	default:
+		return fallback
+	}
 }

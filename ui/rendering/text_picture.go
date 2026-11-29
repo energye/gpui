@@ -379,6 +379,16 @@ func recordRunsInto(dc render.Canvas, t *RenderText, ox, oy float64) {
 			if sp.Text == "" {
 				continue
 			}
+			// Inline chrome (code/mark/kbd chip) — identical to paintRuns so the
+			// retained recording and the live frame match.
+			if sp.BgA > 0 || sp.BorderA > 0 || sp.BorderBottomWidth > 0 {
+				glyphH := maxAscent + maxDescent
+				bx := ox + sp.X - sp.PadInline
+				by := oy + lineTop + (ln.Height-glyphH)/2 - sp.PadTop
+				bw := sp.Width + 2*sp.PadInline
+				bh := glyphH + sp.PadTop + sp.PadBottom
+				paintRunChromeDC(dc, bx, by, bw, bh, sp)
+			}
 			face := sp.Face
 			if face == nil {
 				face = t.effectiveFace()

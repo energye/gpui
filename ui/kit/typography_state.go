@@ -183,8 +183,9 @@ func (in *TypographyInstance) Update(ctx scope.Ctx, next TypographyProps) {
 	relay := in.relay
 	in.mu.Unlock()
 
-	// Content change: mutate the text node (render-level SetText marks).
-	if old.Value != next.Value {
+	// Content change: mutate the text node (render-level SetText marks). Rich
+	// Segments rebuild via applyResolved instead (SetText would drop the runs).
+	if old.Value != next.Value && len(next.Segments) == 0 {
 		in.node.SetText(next.Value)
 	}
 	in.applyResolved(relay, next, in.ctx)
@@ -216,6 +217,15 @@ func (in *TypographyInstance) applyResolved(relay scope.DirtyRelay, p Typography
 	in.node.SetItalic(p.Italic)
 	in.node.SetColor(st.Color.R, st.Color.G, st.Color.B, st.Color.A)
 	in.node.SetDecoration(res.Decoration)
+	// Rich inline paragraph: (re)build per-segment runs from the live props so
+	// style/type/chrome changes on update are reflected (children equivalent).
+	if len(p.Segments) > 0 {
+		base := p.Face
+		if base == nil {
+			base = ctx.Face
+		}
+		in.node.SetRuns(typographySegmentRuns(p.Segments, res, base, ctx.Theme))
+	}
 	if relay != nil {
 		relay.MarkStateDirty(typographyStateCopied) // paint-class look sync
 	}

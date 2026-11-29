@@ -53,6 +53,7 @@ const (
 	cardMiddle   = "省略中间"
 	cardSuffix   = "后缀"
 	cardTable    = "表格"
+	cardRich     = "富文本子节点"
 )
 
 // ---- 实例定位（fixtures 单源，窗渲染与审计共用） ----
@@ -515,6 +516,9 @@ func typographyMeta() doc.Meta {
 			{Title: cardTable, Note: "官方 table demo：标题是 Typography，单元格是普通文本。", Build: func(ctx kit.BuildContext) kit.Widget {
 				return kit.ColumnSpacing(12, instanceColumn(cardTable), typographyTable())
 			}},
+			{Title: cardRich, Note: "富子节点（children）：段落内联混排（strong/code/mark/keyboard）+ 块级 ul/blockquote/pre（桌面组合等价）。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return typographyRichCard()
+			}},
 		},
 		API: typographyAPITable(),
 	}
@@ -715,4 +719,55 @@ func fpRunTypo(mode, fpPath, themeName string) {
 		fmt.Fprintln(os.Stderr, "typography fp: run:", err)
 		os.Exit(1)
 	}
+}
+
+// tpRichPara builds a rich inline paragraph (children equivalence): a mix of
+// plain text + strong/code/keyboard/mark segments laid out as one paragraph.
+func tpRichPara() kit.TypographyProps {
+	p := kit.DefaultTypographyProps()
+	p.Kind = kit.TypographyParagraph
+	p.MaxWidth = contentW
+	p.Segments = []kit.TypographySegment{
+		{Text: "After massive project practice, Ant Design aims to "},
+		{Text: "uniform the user interface specs", Strong: true},
+		{Text: ", with "},
+		{Text: "Sketch", Code: true},
+		{Text: " and "},
+		{Text: "Axure", Code: true},
+		{Text: ". Press "},
+		{Text: "Esc", Keyboard: true},
+		{Text: " to exit. "},
+		{Text: "确定", Mark: true},
+		{Text: " and "},
+		{Text: "更好的用户体验", Strong: true},
+		{Text: "."},
+	}
+	return p
+}
+
+// typographyRichCard renders the rich-children demo: an inline mixed paragraph
+// + block children (ul via TypographyList, blockquote via TypographyQuote,
+// pre via TypographyCodeBlock) — desktop composition of <ul>/<blockquote>/<pre>.
+func typographyRichCard() kit.Widget {
+	para := kit.TrackedRect("typo-rich-para", kit.Typography(tpRichPara()))
+	list := kit.TrackedRect("typo-rich-list", kit.TypographyList(
+		kit.Typography(tpLink("Principles")),
+		kit.Typography(tpLink("Patterns")),
+		kit.Typography(tpLink("Resource Download")),
+	))
+	quote := kit.TrackedRect("typo-rich-quote", kit.TypographyQuote(
+		kit.Typography(tpPara("AntV is Ant Group's data visualization solution, refined over years of practice."))))
+	pre := kit.TrackedRect("typo-rich-pre", kit.TypographyCodeBlock("const x = 1;\nfunction demo() {\n  return x;\n}"))
+	mark := kit.TrackedRect("typo-rich-mark", kit.Typography(tpRichMarkPara()))
+	return kit.ColumnSpacing(12, para, list, quote, pre, mark)
+}
+
+// tpRichMarkPara is a focused inline mark chip (gold #ffe58f bg) so a real-window
+// colorRatio can prove the per-run chrome actually paints on screen.
+func tpRichMarkPara() kit.TypographyProps {
+	p := kit.DefaultTypographyProps()
+	p.Kind = kit.TypographyParagraph
+	p.MaxWidth = 240
+	p.Segments = []kit.TypographySegment{{Text: "确定和自然", Mark: true, Strong: true}}
+	return p
 }
