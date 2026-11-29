@@ -3662,3 +3662,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：入场动效（DIFF-001 动效池）/自定义渲染插槽 optionRender·tagRender·labelRender·popupRender·fieldNames·maxTagPlaceholder（DIFF-005 C11-B·组合 Widget 承载）/自定义 loading·选中图标（DIFF-004）/IME 组字（DIFF-007 平台）/classNames（DIFF-003）。
 - **验收证据**：`go build ./examples/...` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` Δ=0（重基线）；officialcheck 四主题各 2 行 0 红 0 unmatched；api-audit red=0（35 implemented）；coverage PASS（17 分区 37 用例 apiRows=79）；`go test ./ui/kit` 绿（含 select_features_test 8 项）。
 - **提交**：本提交（`[组件] Select 缺口收口：optgroup/虚拟滚动/label-in-value/token/active/placement/onClear（🟡→🟩）`）。
+
+### 待复核转绿轮：App 官方读数补录（🟨→🟩，2026-11-29，provider 无几何按 ConfigProvider 先例）
+
+- **现象/复现（动手修门槛·实测）**：`tools/plancheck.py` 报「状态 🟩69 🟨1」、队列=App——App 行虽标 🟩，但 `examples/kit/app/testdata/` 缺 `official_dom*.json`，roster R72 `req=doc+spec+win+official` 的 `official` 项未满足 → plancheck 判 🟨（待复核）。属「缺官方读数证据」，非功能缺陷。
+- **对标（官方 App 六源）**：官方 App demo 2（basic/config）；静态 DOM=`.ant-app` 外壳（wrapper，无自身固定几何，仅 color=colorText 继承）+ 子 `.ant-space`/`.ant-btn`（basic 3 钮、config 2 钮，钮高 controlHeight=32）。
+- **修复层（产物补录，非改代码）**：`spectools styletruth --component app --demos basic,config` 生成 `official_dom_{default,dark,compact,dark-compact}.json` 四主题——卡=「基本用法」「Hooks 配置」，逐元素捕获 `.ant-app` 外壳 rect + 三/二按钮 rect（与我校 AppShell 两卡结构一致：basic 3 钮、config 2 钮）。App 为 provider/wrapper 无自身几何，按 ConfigProvider 先例以 official_dom（provider 官方读数）满足 `official` 要求；子组件几何归 Message/Notification/Modal/Button 各自 🟩 对账，不并入 provider。
+- **冗余复盘**：复用既有 styletruth/browserbase 读数管线；未新增组件代码/引擎能力；official_dom 由工具生成，零手写数值。
+- **根因与修复层**：根因=`official` 产物缺失（文档/产物层）；补 official_dom 四主题（产物层），非示例/组件绕。
+- **方案取舍**：App provider 无几何 → 采「official_dom 存在即满足 official（同 ConfigProvider）」而非造 provider 专属 officialcheck mapping（无 provider 自有 rect 可对账）；子组件读数各归其组件，避免重复对账。
+- **完美形态四象限**：API（2 implemented+1 diff）U；视觉（App 外壳无自身几何；四主题 `-spec-auto`/`--audit`/`-fp` 全绿）U；交互（控制器三触发 facts）U；动画 无。
+- **未做（如实标注）**：DIFF-001 component=false/自定义元素（C11）/DIFF-002 ConfigProvider 级联/DIFF-003 useApp 静态全局（沿用上轮）。
+- **验收证据**：official_dom 四主题已生成；四主题 `-spec-auto` failed=0；`-fp check` 四主题 Δ=0；real-window `--audit` default failed=0；validate/coverage/api-audit red=0；`tools/plancheck.py` 状态 🟩69 🟨0（队列空）。
+- **提交**：本提交（`[组件] App 官方读数补录：official_dom 四主题（🟨→🟩）`）。
