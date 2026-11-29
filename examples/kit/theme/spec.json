@@ -1,0 +1,279 @@
+{
+  "specVersion": 2,
+  "component": "theme",
+  "behaviorPrefix": "THEME",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "components/theme/interface/seeds.ts",
+      "style": "components/theme/themes/seed.ts",
+      "demos": [
+        "algorithm",
+        "seed",
+        "tokens"
+      ],
+      "semantic": "",
+      "tests": "components/theme/__tests__"
+    }
+  },
+  "api": [
+    {
+      "name": "defaultAlgorithm",
+      "type": "(seed) => Tokens",
+      "default": "-",
+      "table": "theme",
+      "parent": "",
+      "desc": "默认主题算法：Seed → 全量 Token 派生",
+      "kit": "theme.DefaultAlgorithm"
+    },
+    {
+      "name": "darkAlgorithm",
+      "type": "(seed, base) => Tokens",
+      "default": "-",
+      "table": "theme",
+      "parent": "",
+      "desc": "暗色算法",
+      "kit": "theme.DarkAlgorithm"
+    },
+    {
+      "name": "compactAlgorithm",
+      "type": "(seed, base) => Tokens",
+      "default": "-",
+      "table": "theme",
+      "parent": "",
+      "desc": "紧凑算法",
+      "kit": "theme.CompactAlgorithm"
+    },
+    {
+      "name": "useToken",
+      "type": "() => Tokens",
+      "default": "-",
+      "table": "theme",
+      "parent": "",
+      "desc": "读取当前 Token 集",
+      "kit": "theme.DefaultTokens"
+    },
+    {
+      "name": "Seed",
+      "type": "struct",
+      "default": "-",
+      "table": "theme",
+      "parent": "",
+      "desc": "设计变量（ColorPrimary/BorderRadius/FontSize 等）",
+      "kit": "theme.Seed"
+    }
+  ],
+  "semanticDom": [
+    "root"
+  ],
+  "demos": [
+    {
+      "id": "algorithm",
+      "file": "-"
+    },
+    {
+      "id": "seed",
+      "file": "-"
+    },
+    {
+      "id": "tokens",
+      "file": "-"
+    }
+  ],
+  "selectors": [],
+  "tokens": [],
+  "tokenDefaults": [],
+  "unitless": [],
+  "styleFns": [],
+  "tests": [],
+  "a11y": [],
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "item": "组件级 token override（ConfigProvider components:{Button:{...}}）",
+      "official": "按组件覆盖 token",
+      "kit": "暂只支持 Seed 级 + 整 Tokens 覆盖",
+      "why": "组件级 token 表未建（后续）"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "CSS 变量动态主题 / 主题包（cssVar/theme bundle）",
+      "official": "CSS 变量运行时切换",
+      "kit": "Tokens 直供（编译期派生）",
+      "why": "平台（桌面无 CSS 变量级联）"
+    },
+    {
+      "id": "DIFF-003",
+      "item": "useToken 全局（无 ctx）",
+      "official": "theme.useToken 全局",
+      "kit": "需 ctx.Theme()",
+      "why": "平台（无 React Context 全局）"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "api-audit 机械面无 props 文件（基座）",
+      "official": "-",
+      "kit": "Theme 为 Seed+算法函数，无 *_props.go",
+      "why": "基座 facts+golden 车道；api-audit 组件 props 面不适用（同 F0 DIFF-002 挂账）"
+    }
+  ],
+  "benchmark": {
+    "stateMatrix": "algorithm(default/dark/compact)×seed(默认/自定义主色)×theme(4)",
+    "geometry": "基座无自身几何（Token 系统）；换肤=ConfigProvider 注入 Tokens",
+    "interactionRules": "Seed→算法→Tokens 派生；ConfigProvider theme 换肤；useToken=ctx.Theme()",
+    "demoCoverage": "基座（算法/自定义 seed/Token 读数）",
+    "fixtures": "3 demo",
+    "performance": "无逐帧成本（Token 结构体读取）",
+    "gaps": [
+      "组件级 token DIFF-001",
+      "CSS 变量 DIFF-002",
+      "useToken 全局 DIFF-003"
+    ]
+  },
+  "case": {
+    "structure": {
+      "sections": [
+        "主题算法",
+        "自定义主色",
+        "Token 读数"
+      ],
+      "apiRows": 5,
+      "minElements": 1
+    },
+    "sections": [
+      {
+        "name": "主题算法",
+        "cases": [
+          {
+            "name": "TH-a1 三算法 Token",
+            "theme": "",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:theme.default.control_height",
+                "expect": 32
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:theme.default.radius",
+                "expect": 6
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:theme.dark.bg_r",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:theme.dark.bg_g",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:theme.dark.bg_b",
+                "expect": 20
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:theme.compact.control_height",
+                "expect": 28
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义主色",
+        "cases": [
+          {
+            "name": "TH-s1 seed 主色派生",
+            "theme": "",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:theme.custom.primary_r",
+                "expect": 114
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:theme.custom.primary_g",
+                "expect": 46
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:theme.custom.primary_b",
+                "expect": 209
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Token 读数",
+        "cases": [
+          {
+            "name": "TH-t1 当前主题 Token",
+            "theme": "",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:theme.default.primary_r",
+                "expect": 22
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:theme.default.primary_g",
+                "expect": 119
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:theme.default.primary_b",
+                "expect": 255
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "p1": [],
+    "skip": [
+      "组件级 token DIFF-001",
+      "CSS 变量 DIFF-002",
+      "useToken 全局 DIFF-003"
+    ]
+  },
+  "implementation": {
+    "depends": [],
+    "kitFiles": [
+      "ui/theme/algorithm.go",
+      "ui/theme/seed.go",
+      "ui/theme/tokens.go"
+    ],
+    "window": "theme",
+    "state": "spec"
+  },
+  "performance": [
+    {
+      "metric": "mount_ms",
+      "op": "<=",
+      "value": 50
+    },
+    {
+      "metric": "steady_frame_ms",
+      "op": "<=",
+      "value": 2
+    },
+    {
+      "metric": "invalidation_ms",
+      "op": "<=",
+      "value": 16
+    },
+    {
+      "metric": "batch_100",
+      "op": "<=",
+      "value": 100
+    }
+  ]
+}

@@ -1779,3 +1779,10 @@
 | kit | `ui/kit/app_props.go` | +`AppProps`（Child/Width/Height/MessageMax/NotificationPlacement/Controller/TrackID） | 官方 App 配置面（message/notification/component） |
 | kit | `ui/kit/app_component.go` | +`App` 组件（名 `AppShell`，避运行时 App 冲突）/`AppInstance`/`AppController`（useApp 等价） | 外壳 + message/notification/modal 子树实例 |
 | 示例 | `examples/kit/app` | 新建窗：2 官方 demo（basic/config）+ API 表 + 四主题双车道/fp | ⬜→🟩 |
+
+## 2026-11-29 修订（Theme 新建：换肤基座窗）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 示例 | `examples/kit/theme` | 新建窗：主题算法/自定义主色/Token 读数 3 demo + API 表 + 四主题双车道/fp | ⬜→🟩（基座 facts-golden 车道） |
+| 说明 | `ui/theme` | Seed/default·dark·compact 算法/Tokens（既有，F0-1 golden）；本窗仅演示 + spec | 基座 API 已在 ui/theme |

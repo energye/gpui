@@ -3586,3 +3586,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/kit/app` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；api-audit red=0（2 implemented+1 diff）；coverage PASS；`go test ./ui/kit -run App` 绿。
 - **评估（转 🟩）：是**——App 外壳 + useApp 控制器三触发经 facts 全绿，子通知组件复用各自 🟩 实现；余为声明差异（C11/级联/静态全局）。
 - **提交**：本提交（`[组件] App 新建收口：AppShell 外壳 + useApp 控制器（⬜→🟩）`）。
+
+### 组件轮：Theme 新建闭环（⬜→🟩，第六十七个）（F6 基座，2026-11-29）
+
+- **对标（antd theme）**：Seed → default/dark/compact 算法 → Tokens；ui/theme 已 F0-1 四套主题×130 token golden 对齐官方（seed_ant_test）；本基座补 **演示窗 + spec + 门禁**。
+- **实现（新建基座窗）**：
+  - **窗**：3 demo——①主题算法（default/dark/compact 三种 Tokens 经 ConfigProvider 注入并列，tokenSample 读 ctx.Theme() 随主题变色）；②自定义主色（Seed.ColorPrimary=#722ed1 → DefaultAlgorithm 全量派生）；③Token 读数（colorPrimary/controlHeight/borderRadius/fontSize 文本表）。
+  - **换肤机制**：复用 ConfigProvider（theme 注入 Tokens，等价 antd ConfigProvider theme）；useToken 等价 = ctx.Theme()。
+- **spec**：v2（antd.sources=theme seed/算法；api=default/dark/compactAlgorithm+useToken+Seed 函数面；case=主题算法/自定义主色/Token 读数；differences DIFF-001..004）。颜色 facts 用 0..255 通道取整（数值事实；字符串事实 audit 不认）。
+- **验证**：四主题 `-spec-auto` failed=0（controlHeight 32/28、radius 6、dark bg 通道 20/20/20、custom primary 114/46/209、default primary 22/119/255）；四主题 `--audit` failed=0；四主题 `-fp` Δ=0；coverage PASS；ui/theme golden（seed_ant/algorithm）绿。
+- **冗余复盘**：换肤全复用 ConfigProvider + ui/theme（无第二套 Token/算法）；窗只做演示摆位；无新增引擎节点。
+- **根因与修复层**：⬜空目录 → 新建基座窗（七步）；无组件代码新写（Token 系统已建）。
+- **方案取舍**：基座无自身视觉/无 props → facts-golden 车道（同 F0）；api-audit 机械面需 `*_props.go`，Theme 为函数/Seed 无 props → DIFF-004 挂账（同 F0 DIFF-002 先例）；颜色事实用通道数值（字符串事实工具不比对）。
+- **完美形态四象限**：API（算法/Seed/useToken 函数面）；视觉（基座无自身几何；换肤=ConfigProvider 注入）；交互（算法/自定义主色/Token 读数）U；动画 无。
+- **未做（如实标注）**：组件级 token override（DIFF-001）/CSS 变量动态主题（DIFF-002）/useToken 全局（DIFF-003）/api-audit 无 props（DIFF-004）。
+- **验收证据**：`go build ./examples/kit/theme` 绿；四主题 `-spec-auto` failed=0；四主题 `--audit` failed=0；四主题 `-fp check` red=0；coverage PASS；`go test ./ui/theme`（golden）绿；api-audit：基座无 props → DIFF-004 挂账（同 F0）。
+- **评估（转 🟩）：是**——换肤基座（算法/Seed/Token）经 facts 全绿 + ui/theme golden 对账官方；api-audit 基座面按 F0 先例挂账。
+- **提交**：本提交（`[组件] Theme 新建收口：换肤基座窗（算法/Seed/Token）⬜→🟩`）。
