@@ -49,6 +49,7 @@ const (
 	inSearch   = "搜索框"
 	inPassword = "密码框"
 	inOTP      = "一次性密码框"
+	inCompact  = "紧凑模式"
 )
 
 var (
@@ -278,6 +279,7 @@ func inPageMeta() doc.Meta {
 			{Title: "聚焦", Note: "官方 focus：输入框聚焦态。", Build: func(ctx kit.BuildContext) kit.Widget { return inFocusCard() }},
 			{Title: inPassword, Note: "官方 password-input：密码框。", Build: func(ctx kit.BuildContext) kit.Widget { return inPasswordCard() }},
 			{Title: inOTP, Note: "官方 otp：一次性密码框。", Build: func(ctx kit.BuildContext) kit.Widget { return inOTPCard() }},
+			{Title: inCompact, Note: "官方 compact-style：Space.Compact 贴边拼（相邻边框合并成一条、首尾圆角、等高）。", Build: func(ctx kit.BuildContext) kit.Widget { return inCompactCard() }},
 		},
 		API: inputAPITable(),
 	}
@@ -563,4 +565,21 @@ func fpRunInput(mode, fpPath, themeName string) {
 		fmt.Fprintln(os.Stderr, "input fp: run:", err)
 		os.Exit(1)
 	}
+}
+
+// inCompactCard renders the compact-style demo: borderless Inputs composed by
+// Space.Compact (edge to edge; the group frame + 1px dividers merge borders).
+func inCompactCard() kit.Widget {
+	mk := func(id string, w float64) kit.Widget {
+		p := kit.DefaultInputProps()
+		p.TrackID = id
+		p.Width = w
+		p.Variant = kit.InputVariantBorderless
+		p.VariantSet = true
+		p.Placeholder = id
+		return kit.TrackedRect(id, kit.Input(p))
+	}
+	return kit.TrackedRect("compact#0", kit.SpaceCompact(
+		mk("cp#0", 120), mk("cp#1", 120), mk("cp#2", 120),
+	))
 }

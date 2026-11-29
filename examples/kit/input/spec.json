@@ -3371,6 +3371,7 @@
         "聚焦",
         "密码框",
         "一次性密码框",
+        "紧凑模式",
         "功能 API 表"
       ],
       "apiRows": 53,
@@ -4215,6 +4216,41 @@
                 "kind": "exists",
                 "anchor": "otp#6",
                 "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "紧凑模式",
+        "cases": [
+          {
+            "name": "CMP-c1 贴边拼（组宽=成员和、边框合并）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "compact#0",
+                "w_min": 359.5,
+                "w_max": 360.5,
+                "h_min": 31.5,
+                "h_max": 32.5,
+                "note": "3×120 贴边无间隙=组宽 360、高 32（Space.Compact 边框合并）"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "cp#0",
+                "in_view": true
+              },
+              {
+                "kind": "geometry",
+                "anchor": "cp#1",
+                "in_view": true
+              },
+              {
+                "kind": "geometry",
+                "anchor": "cp#2",
+                "in_view": true
               }
             ]
           }

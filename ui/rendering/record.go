@@ -72,6 +72,7 @@ var (
 	_ Recordable = (*RenderColorFilter)(nil)
 	_ Recordable = (*RenderImageFilter)(nil)
 	_ Recordable = (*RenderTransform)(nil)
+	_ Recordable = (*RenderCompactBox)(nil)
 
 	_ Volatile = (*RenderSpinner)(nil)
 	_ Volatile = (*RenderVideo)(nil)

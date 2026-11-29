@@ -3732,3 +3732,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注，Input 仍 ⛔）**：Search enterButton 真附加按钮 / compact 边框合并（Space.Compact 容器）/ loading spinner（Ticker）/ align（textinput 对齐轴）——下一片。
 - **验收证据**：`go test ./ui/kit`（含新测）绿；input 窗 `-spec-auto`/`-fp` 绿；改动全落 Input 专属文件，按「组件专属文件」只跑该组件门禁。
 - **提交**：本提交（`[组件] Input 能力片1：advance-count 计数策略/格式化/超额`）。
+
+### 能力轮（Input 片 2）：Space.Compact 紧凑容器（边框合并）（2026-11-29）
+
+- **真源/现象**：官方 compact-style demo = 相邻控件贴边拼、相邻边框合并成一条（不双线）、首尾圆角、等高；官方明确 addonBefore/After 已废弃、一律 `Space.Compact` 拼。现状无紧凑容器。
+- **实现（渲染层 `ui/rendering/compact_box.go` + kit `space_compact.go`）**：新增 `RenderCompactBox`——Layout 子级贴边（offset 累加、gap 0、高=最高成员）；`Bg` 走 `OwnPaint`（子层之下），外框（圆角 colorBorder）+ 内部 1px 分隔线（colorSplit，落在成员右缘）走 `OverlayPaint`（子层之上，复用 BorderBeam 的 `OverlayPainter` 进 present/快照）；`Record` 等价；`HitTest` 委托子级。`kit.SpaceCompact(children...)` 组装（theme 取 radius/border/split/bg）。窗新增「紧凑模式」卡（3 个 borderless Input 拼一组）。
+- **spec**：新增分区「紧凑模式」+ CMP-c1（组宽精确=成员和 3×120=360、高 32、三成员 in_view——证明贴边无间隙/边框合并）。
+- **验收**：`TestRenderCompactBoxLayout`（offset 0/100/160、size 200×32、分隔线 [100,160]）；`TestRecordCoverage`（新类型 Recordable 登记）绿；input 窗四主题 `-spec-auto` failed=0、`-fp` Δ=0、`--audit` default failed=0；coverage PASS、api-audit red=0。
+- **冗余复盘**：外框/分隔线复用上轮 `OverlayPainter`（与 BorderBeam 同机制，非第二套）；容器 Layout/Paint/Record 复用 AbsoluteBox 惯例；`FillRoundRect`/canvas 复用；无第二份紧凑实现。
+- **根因与修复层**：compact 边框合并能力缺 → 通用紧凑容器建在渲染层（能力所在层）+ kit 组合；非示例负 margin 绕。
+- **方案取舍**：采「专用 RenderCompactBox + OverlayPainter 帧上叠」而非「负 margin 叠边/DecoratedBox 边框」——后者圆角/命中/边框在子下不可控。成员要求 borderless（容器帧唯一边框）。
+- **完美形态四象限**：API（SpaceCompact）U；视觉（组宽=成员和、边框合并、首尾圆角）U；交互（成员命中委托）U；动态 无。
+- **未做（如实标注，Input 仍 ⛔）**：Search enterButton 真附加按钮 / loading spinner（Ticker）/ align（textinput 对齐轴）——下一片。
+- **提交**：本提交（`[引擎+组件] Input 片2：Space.Compact 紧凑容器（边框合并）`）。
