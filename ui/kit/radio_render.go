@@ -33,6 +33,12 @@ type RadioInstance struct {
 
 	box    *rendering.RenderBox  // 状态解析油漆（圆盒+圆点 / 按钮面）
 	label  *rendering.RenderText // 文案（SetColor 活态）
+	labelX float64               // 文案 x 起点（RTL 镜像）
+	labelY float64
+	circleY float64
+	iconX  float64
+	iconY  float64
+	iconEdge float64
 	region *behavior.InteractiveRegion
 	outer  rendering.RenderObject
 }
@@ -92,18 +98,22 @@ func (in *RadioInstance) refresh() {
 	}
 
 	var w, h float64
+	in.labelX, in.labelY, in.circleY, in.iconX, in.iconY, in.iconEdge = 0, 0, 0, 0, 0, 0
 	if p.Button {
 		w, h = radioButtonSize(seed, in.ctx.Face, r, p.Label)
+		if in.label != nil {
+			in.labelX = r.BtnPadInline
+			in.labelY = (h - seed.FontSize*seed.LineHeight) / 2
+		}
 	} else {
-		w, h = radioWrapSize(seed, in.ctx.Face, r, p.Label)
+		lay := resolveRadioLayout(seed, in.ctx.Face, r, p.Label, p.Icon, in.rtl())
+		w, h = lay.W, lay.H
+		in.labelX, in.labelY = lay.LabelX, lay.LabelY
+		in.circleY, in.iconX, in.iconY, in.iconEdge = lay.CircleY, lay.IconX, lay.IconY, lay.IconEdge
 	}
 	canvas := rendering.NewAbsoluteBox(w, h)
 	if in.label != nil {
-		if p.Button {
-			canvas.Place(in.label, r.BtnPadInline, (h-r.BtnTextFontSize*seed.LineHeight)/2)
-		} else {
-			canvas.Place(in.label, r.RadioSize+r.LabelPad, (h-seed.FontSize*seed.LineHeight)/2)
-		}
+		canvas.Place(in.label, in.labelX, in.labelY)
 	}
 	in.box = prim.NewCustomPaint(w, h, in.paintBox, true, canvas)
 	in.box.SetDebugName("radio-box-" + p.TrackID)
@@ -139,6 +149,18 @@ func (in *RadioInstance) FocusNode() *focus.FocusNode {
 	return in.region.Ctl().FocusNode()
 }
 
+// rtl reports the inline base direction.
+func (in *RadioInstance) rtl() bool { return in.ctx.Dir == ScopeDirRTL }
+
+// circleOffset reports the radio circle x origin (RTL puts it at the right
+// edge of the wrapper).
+func (in *RadioInstance) circleOffset(width float64) float64 {
+	if in.rtl() {
+		return width - in.r.RadioSize
+	}
+	return 0
+}
+
 // keyDown routes keys: Space toggles this radio (native radio activation);
 // arrows go to the group router (roving selection).
 func (in *RadioInstance) keyDown(e focus.KeyEvent) bool {
@@ -171,7 +193,7 @@ func (in *RadioInstance) paintBox(pc *rendering.PaintContext, size rendering.Siz
 
 	// 圆盒：未选 container/colorBorder（hover 边 primary）；已选
 	// radioBgColor=colorPrimary 底 + colorPrimary 边（hover bg primaryHover
-	// + 边透明）；失效 containerDisabled/colorBorder。
+	// + 边透明）；失效 containerDisabled/colorBorder。RTL 圆盒贴右缘。
 	bg := r.BoxBg
 	border := r.BoxBorder
 	if in.props.Disabled {
@@ -186,9 +208,11 @@ func (in *RadioInstance) paintBox(pc *rendering.PaintContext, size rendering.Siz
 	} else if hover {
 		border = r.BoxBorderChecked
 	}
-	rendering.FillCircle(pc, r.RadioSize/2, r.RadioSize/2, r.RadioSize/2, bg.R, bg.G, bg.B, bg.A)
+	x0 := in.circleOffset(size.Width)
+	cx, cy := x0+r.RadioSize/2, in.circleY+r.RadioSize/2
+	rendering.FillCircle(pc, cx, cy, r.RadioSize/2, bg.R, bg.G, bg.B, bg.A)
 	if border.A > 0 {
-		rendering.StrokeCircle(pc, r.RadioSize/2, r.RadioSize/2, (r.RadioSize-r.LineWidth)/2,
+		rendering.StrokeCircle(pc, cx, cy, (r.RadioSize-r.LineWidth)/2,
 			r.LineWidth, border.R, border.G, border.B, border.A)
 	}
 	// 圆点：checked 实心 radioColor=colorWhite；失效 dotColorDisabled。
@@ -197,7 +221,16 @@ func (in *RadioInstance) paintBox(pc *rendering.PaintContext, size rendering.Siz
 		if in.props.Disabled {
 			c = r.DotColorDisabled
 		}
-		rendering.FillCircle(pc, r.RadioSize/2, r.RadioSize/2, r.DotSize/2, c.R, c.G, c.B, c.A)
+		rendering.FillCircle(pc, cx, cy, r.DotSize/2, c.R, c.G, c.B, c.A)
+	}
+	// 组合 label 图标：18px antd glyph，纵排于文案上方、水平居中。
+	if in.props.Icon != "" && in.iconEdge > 0 {
+		c := r.LabelColor
+		if in.props.Disabled {
+			c = r.LabelColorDisabled
+		}
+		PaintAffix(pc, in.ctx.Theme, in.ctx.Face, in.props.Icon,
+			in.iconX, in.iconY+in.iconEdge/2, in.iconEdge, in.iconEdge, c, c, true)
 	}
 }
 
@@ -247,6 +280,10 @@ func (in *RadioInstance) paintButton(pc *rendering.PaintContext, size rendering.
 		rad = [4]float64{r.BtnRadius, 0, 0, r.BtnRadius}
 	} else if in.props.BtnLast {
 		rad = [4]float64{0, r.BtnRadius, r.BtnRadius, 0}
+	}
+	if in.rtl() {
+		// RTL：首项在右（右角圆）、末项在左（左角圆）。
+		rad[0], rad[1], rad[2], rad[3] = rad[1], rad[0], rad[3], rad[2]
 	}
 	if bg.A > 0 {
 		rendering.FillRRectRadii(pc, 0, 0, size.Width, size.Height, rad, bg.R, bg.G, bg.B, bg.A)
@@ -309,7 +346,7 @@ func (in *RadioInstance) Size() (float64, float64) {
 	if in.props.Button {
 		return radioButtonSize(in.ctx.Theme, in.ctx.Face, in.r, in.props.Label)
 	}
-	return radioWrapSize(in.ctx.Theme, in.ctx.Face, in.r, in.props.Label)
+	return radioWrapSize(in.ctx.Theme, in.ctx.Face, in.r, in.props.Label, in.props.Icon)
 }
 
 // updateProps swaps props and refreshes.

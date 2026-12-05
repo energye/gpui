@@ -1429,25 +1429,11 @@
       "why": "能力增量"
     },
     {
-      "id": "DIFF-002",
-      "item": "children/option label 图标组合 face",
-      "official": "任意 ReactNode（Flex icon+文字组合）",
-      "kit": "Label 文本等价（单选组合卡文本镜像）；组合 face 挂账",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-005",
       "item": "classNames/styles 剩余面+className/style/title/id 行",
       "official": "root/wrapper/button-wrapper 任意覆盖",
       "kit": "类型化最小面（DotColor/LabelColor）；剩余挂账",
       "why": "C11"
-    },
-    {
-      "id": "DIFF-006",
-      "item": "RTL direction",
-      "official": "-rtl 镜像",
-      "kit": "挂账",
-      "why": "方向系统"
     },
     {
       "id": "DIFF-007",
@@ -1514,13 +1500,11 @@
       "button": "高 controlHeight 三档 40/32/24 + paddingInline=padding-lineWidth=15（small=paddingXS-lineWidth）+ 位次圆角（首圆左/尾圆右/中方角）"
     },
     "interactionRules": "单选恒真回调（已选中重复点击不回调）；Group selectOption 单值换选；受控 Value 不落库；键盘 Tab 进入（roving tab stop=选中项/首个可选项）、组内方向键移动选中（失效跳过/循环/RTL 镜像）、Space 选中、点击聚焦；disabled 无交互区",
-    "demoCoverage": "7/17 official 非 debug（badge/radiogroup-more/radiogroup-with-name/radiogroup-block DIFF-011；component-token F6；wireframe DIFF-013；style-class C11；debug×2 不入窗）",
+    "demoCoverage": "7/17 official 非 debug（radiogroup 的 icon+文字 label 用 RadioOption.Icon 纵排组合等价；badge/radiogroup-more/radiogroup-with-name/radiogroup-block DIFF-011；component-token F6；wireframe DIFF-013；style-class C11；debug×2 不入窗）",
     "fixtures": "16 radio 见 main.go rdFixtures（单源，漂移守卫）",
     "gaps": [
       "wave DIFF-001",
-      "图标组合 DIFF-002",
       "classNames 剩余面 DIFF-005",
-      "RTL DIFF-006",
       "焦点回调 DIFF-007",
       "Group name DIFF-008",
       "vertical DIFF-009",

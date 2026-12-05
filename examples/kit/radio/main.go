@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Radio 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// wave（DIFF-001）/children 图标组合（DIFF-002）/classNames 剩余面（DIFF-005）/RTL（DIFF-006）/
+// wave（DIFF-001）/classNames 剩余面（DIFF-005）/RTL 视觉镜像（DIFF-006）已实现/
 // 焦点回调（DIFF-007）/Group name（DIFF-008）/vertical（DIFF-009）/
 // 相邻按钮 -1px 边框折叠（DIFF-010）/block+badge（DIFF-011）挂账。
 //
@@ -73,8 +73,8 @@ var rdCitiesBDis = []kit.RadioOption{
 var rdPlain = []kit.RadioOption{{Label: "Apple", Value: "Apple"}, {Label: "Pear", Value: "Pear"}, {Label: "Orange", Value: "Orange"}}
 var rdPlainDis = []kit.RadioOption{{Label: "Apple", Value: "Apple"}, {Label: "Pear", Value: "Pear"}, {Label: "Orange", Value: "Orange", Disabled: true}}
 var rdCharts = []kit.RadioOption{
-	{Label: "LineChart", Value: "1"}, {Label: "DotChart", Value: "2"},
-	{Label: "BarChart", Value: "3"}, {Label: "PieChart", Value: "4"},
+	{Label: "LineChart", Value: "1", Icon: "line-chart"}, {Label: "DotChart", Value: "2", Icon: "dot-chart"},
+	{Label: "BarChart", Value: "3", Icon: "bar-chart"}, {Label: "PieChart", Value: "4", Icon: "pie-chart"},
 }
 
 type rdFixture struct {
@@ -100,7 +100,7 @@ func rdFixtures() []rdFixture {
 			DefaultValue: "a", OptionType: "button", OnChange: func(string) {}}},
 		{ID: "rd#5", Demo: rdSize, Group: &kit.RadioGroupProps{TrackID: "rd#5", Options: rdCities,
 			DefaultValue: "a", OptionType: "button", Size: kit.RadioSizeSmall, OnChange: func(string) {}}},
-		// 单选组合：官方 radiogroup（icon+文字 label → 文本镜像，挂账 DIFF-002；
+		// 单选组合：官方 radiogroup（icon+文字 label 纵排组合，RadionOption.Icon；
 		// 受控 value=1）。
 		{ID: "rd#6", Demo: rdGroup, Group: &kit.RadioGroupProps{TrackID: "rd#6", Options: rdCharts,
 			Value: rdVal6, ValueSet: true, OnChange: func(v string) { rdVal6 = v; rdRebuild() }}},
@@ -205,13 +205,13 @@ func radioPageMeta() doc.Meta {
 			"单选框（对齐 antd Radio 6.5.1：单选恒真回调、Group 单值、Radio.Button 三档面、outline/solid）",
 			"几何官方 prepareComponentToken verbatim：radioSize=fontSizeLG=16、dotSize=radioSize-(4+lineWidth)×2=6、按钮面高 40/32/24",
 			"实例模式：圆盒/圆点/按钮面（位次圆角）读活态零重建；相邻边框 -1px 折叠挂账 DIFF-010",
-			"未实现：wave/children 图标组合/vertical/block/wireframe",
+			"未实现：wave/vertical/block/wireframe",
 		},
 		Demos: []doc.Demo{
 			{Title: rdBasic, Note: "官方 basic：单框+onChange。", Build: func(ctx kit.BuildContext) kit.Widget { return rdRow(rdBasic) }},
 			{Title: rdDis, Note: "官方 disabled：未选/已选两失效行；Toggle 按钮跨组件不入窗。", Build: func(ctx kit.BuildContext) kit.Widget { return rdRow(rdDis) }},
 			{Title: rdSize, Note: "官方 size：按钮组 large/medium/small 三档。", Build: func(ctx kit.BuildContext) kit.Widget { return rdCol(rdSize) }},
-			{Title: rdGroup, Note: "官方 radiogroup：受控单值（icon+文字 label → 文本镜像挂账 DIFF-002）。", Build: func(ctx kit.BuildContext) kit.Widget { return rdCol(rdGroup) }},
+			{Title: rdGroup, Note: "官方 radiogroup：受控单值（icon+文字 label 纵排组合）。", Build: func(ctx kit.BuildContext) kit.Widget { return rdCol(rdGroup) }},
 			{Title: rdOption, Note: "官方 radiogroup-options：plain/带失效项/button 形态四组。", Build: func(ctx kit.BuildContext) kit.Widget { return rdCol(rdOption) }},
 			{Title: rdBtn, Note: "官方 radiobutton：plain/b 失效/整组失效。", Build: func(ctx kit.BuildContext) kit.Widget { return rdCol(rdBtn) }},
 			{Title: rdSolid, Note: "官方 radiobutton-solid：solid 选中 primary 底白字。", Build: func(ctx kit.BuildContext) kit.Widget { return rdCol(rdSolid) }},
@@ -247,6 +247,7 @@ func main() {
 	auditReal := flag.Bool("audit", false, "real-window audit (JSON)")
 	fpMode := flag.String("fp", "", "fingerprint lane: baseline|check|restyle")
 	themeName := flag.String("theme", "default", "theme lane")
+	dirName := flag.String("dir", "", "direction lane: rtl")
 	flag.Parse()
 	specPath := filepath.Join("examples", "kit", "radio", "spec.json")
 
@@ -281,6 +282,10 @@ func main() {
 	}
 
 	cfg := kit.AppConfig{Name: "kit-radio", Theme: uitest.ThemeTokens(*themeName)}
+	if *dirName == "rtl" {
+		cfg.Dir = kit.ScopeDirRTL
+		os.Setenv("GPUI_AUDIT_DIR", "rtl")
+	}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{

@@ -187,3 +187,45 @@ func TestRadioGroup_KeyboardNav(t *testing.T) {
 		t.Fatal("unknown key must not be consumed")
 	}
 }
+
+// RTL 镜像：圆盒贴右缘、文案贴左缘（官方 wrapper direction:rtl）。
+func TestRadioInstance_RTLMirror(t *testing.T) {
+	c := DefaultScopeCtx().WithDir(ScopeDirRTL)
+	in := BuildRadio(c, RadioProps{Label: "Radio"}, RadioGroupProps{})
+	w, _ := in.Size()
+	r := ResolveRadio(theme.DefaultTokens(), RadioProps{})
+	if in.circleOffset(w) != w-r.RadioSize {
+		t.Fatalf("rtl circle x = %v want %v", in.circleOffset(w), w-r.RadioSize)
+	}
+	if in.labelX != r.LabelPad {
+		t.Fatalf("rtl label x = %v want %v", in.labelX, r.LabelPad)
+	}
+	// LTR 对照：圆盒贴左缘、文案在圆盒后。
+	l := BuildRadio(DefaultScopeCtx(), RadioProps{Label: "Radio"}, RadioGroupProps{})
+	if l.circleOffset(w) != 0 || l.labelX != r.RadioSize+r.LabelPad {
+		t.Fatalf("ltr = %v/%v", l.circleOffset(w), l.labelX)
+	}
+}
+
+// icon+文字组合 label：纵排几何（icon 18 + gap 8 + 文本行），圆盒底边对齐
+// icon 底边（官方 Flex(vertical) baseline 语义近似）。
+func TestRadioLayout_IconLabel(t *testing.T) {
+	seed := theme.DefaultTokens()
+	r := ResolveRadio(seed, RadioProps{})
+	lay := resolveRadioLayout(seed, nil, r, "LineChart", "line-chart", false)
+	lineH := seed.FontSize * seed.LineHeight
+	if lay.H != RadioIconEdge+seed.MarginXS+lineH {
+		t.Fatalf("icon block h = %v want %v", lay.H, RadioIconEdge+seed.MarginXS+lineH)
+	}
+	if lay.CircleY != RadioIconEdge-r.RadioSize {
+		t.Fatalf("circle y = %v", lay.CircleY)
+	}
+	if lay.LabelY != RadioIconEdge+seed.MarginXS {
+		t.Fatalf("label y = %v", lay.LabelY)
+	}
+	// 无 icon 保持原几何。
+	plain := resolveRadioLayout(seed, nil, r, "Radio", "", false)
+	if plain.H != lineH || plain.CircleY != 0 {
+		t.Fatalf("plain = %v/%v", plain.H, plain.CircleY)
+	}
+}

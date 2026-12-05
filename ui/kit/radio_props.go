@@ -42,6 +42,10 @@ type RadioProps struct {
 	AutoFocus bool
 	// Label is the official children face（文本等价）.
 	Label string
+	// Icon is the desktop equivalent of an icon+text children block（官方
+	// radiogroup demo 的 Flex(vertical, gap small) 组合）：icon 名（antd
+	// 图标名，如 line-chart）纵排于文案上方、居中对齐。
+	Icon string
 	// Value is the group option key.
 	Value string
 	// Button renders the Radio.Button face（官方 Radio.Button 子件 → 开关）.
@@ -76,6 +80,9 @@ type RadioOption struct {
 	Label    string
 	Value    string
 	Disabled bool
+	// Icon renders an icon above the label（官方 radiogroup demo 组合
+	// label 的桌面等价；18px 图标 + marginXS 间距）。
+	Icon string
 }
 
 // RadioGroupProps configures one antd Radio.Group（官方 API；name/

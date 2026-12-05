@@ -164,6 +164,7 @@ func (s *radioGroupState) Build(ctx BuildContext) Widget {
 			CheckedSet: true,
 			Disabled:   s.props.Disabled || o.Disabled,
 			Label:      o.Label,
+			Icon:       o.Icon,
 			Value:      o.Value,
 			Button:     asButton,
 			BtnFirst:   i == 0,
@@ -187,7 +188,7 @@ func (s *radioGroupState) Build(ctx BuildContext) Widget {
 			face = ResolveRadioButtonFace(seed, gp, p)
 			w, h = radioButtonSize(seed, ctx.Face(), face, o.Label)
 		} else {
-			w, h = radioWrapSize(seed, ctx.Face(), face, o.Label)
+			w, h = radioWrapSize(seed, ctx.Face(), face, o.Label, o.Icon)
 		}
 		items = append(items, TrackedRect(s.props.TrackID+"opt"+itoaKit(i), SizedBox(w, h, Radio(p))))
 	}

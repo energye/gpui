@@ -135,12 +135,26 @@ func ResolveRadioButtonFace(seed theme.Tokens, group RadioGroupProps, p RadioPro
 	return r
 }
 
-// radioWrapSize reports the wrapper edges（官方 inline-flex baseline：
-// 文本行盒与盒 16 取大；无文案=盒高）.
-func radioWrapSize(seed theme.Tokens, face Face, r ResolvedRadio, label string) (float64, float64) {
+// RadioIconEdge is the official demo label icon size (fontSize 18).
+const RadioIconEdge = 18
+
+// RadioLayout is one wrapper's resolved geometry（文案/圆盒/图标落位）.
+type RadioLayout struct {
+	W, H     float64
+	LabelX   float64
+	LabelY   float64
+	CircleY  float64
+	IconX    float64
+	IconY    float64
+	IconEdge float64
+}
+
+// resolveRadioLayout computes the wrapper geometry: 官方 inline-flex
+// baseline——文本行盒与盒 16 取大；icon+text 组合纵排（icon 18 + marginXS
+// gap + 文本），圆盒底边对齐 icon 底边（baseline 语义近似）.
+func resolveRadioLayout(seed theme.Tokens, face Face, r ResolvedRadio, label, icon string, rtl bool) RadioLayout {
 	lineH := seed.FontSize * seed.LineHeight
-	w := r.RadioSize
-	h := r.RadioSize
+	textW := 0.0
 	if label != "" {
 		lb := prim.NewLabel(prim.LabelProps{
 			Text:  label,
@@ -148,12 +162,54 @@ func radioWrapSize(seed theme.Tokens, face Face, r ResolvedRadio, label string) 
 			Seed:  seed,
 			Face:  face,
 		})
-		w += r.LabelPad*2 + lb.MeasureWidth(label)
-		if lineH > h {
-			h = lineH
+		textW = lb.MeasureWidth(label)
+	}
+	colW := textW
+	iconEdge, gap := 0.0, 0.0
+	if icon != "" {
+		iconEdge = RadioIconEdge
+		gap = seed.MarginXS
+		if iconEdge > colW {
+			colW = iconEdge
 		}
 	}
-	return w, h
+	lay := RadioLayout{
+		W:     r.RadioSize + r.LabelPad*2 + colW,
+		H:     r.RadioSize,
+		LabelX: r.RadioSize + r.LabelPad,
+		LabelY: (r.RadioSize - lineH) / 2,
+	}
+	if rtl {
+		lay.LabelX = r.LabelPad
+	}
+	if label != "" && lineH > lay.H {
+		lay.H = lineH
+		lay.LabelY = (lay.H - lineH) / 2
+	}
+	if icon != "" {
+		// 组合块高 = icon + gap + 文本行；圆盒底边对齐 icon 底边。
+		blockH := iconEdge
+		if label != "" {
+			blockH += gap + lineH
+		}
+		if blockH > lay.H {
+			lay.H = blockH
+		}
+		lay.CircleY = iconEdge - r.RadioSize
+		lay.IconX = lay.LabelX + (colW-iconEdge)/2
+		lay.IconY = 0
+		if label != "" {
+			lay.LabelY = iconEdge + gap
+		}
+	}
+	return lay
+}
+
+// radioWrapSize reports the wrapper edges（官方 inline-flex baseline：
+// 文本行盒与盒 16 取大；icon+text 组合纵排）.
+func radioWrapSize(seed theme.Tokens, face Face, r ResolvedRadio, label, icon string) (float64, float64) {
+	lay := resolveRadioLayout(seed, face, r, label, icon, false)
+	return lay.W, lay.H
 }
 
 // RadioButtonSize reports one button face edges（官方 inline-block：

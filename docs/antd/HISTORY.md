@@ -3824,3 +3824,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（AutoFocus；键盘为行为面）U；视觉 不变（focus ring 仅键盘聚焦态）U；交互（Tab/Space/方向键/点击聚焦）U；动态 无（wave 仍 DIFF-001）。
 - **未做（如实标注）**：onFocus/onBlur/ref focus() 回调（DIFF-007，下一片）；RTL 视觉镜像布局（DIFF-006，片 3）；vertical/block（DIFF-009/011）；children 图标组合（DIFF-002）；radio 四主题 officialcheck 映射（现 default official_dom 在）。
 - **提交**：本提交（`[组件] Radio 片1：键盘导航/autoFocus/点击聚焦`）。
+
+### 能力轮（Radio 片 2）：label 图标组合 + RTL 视觉镜像（2026-12-05）
+
+- **真源/现象**：官方 radiogroup demo 的 option label 是 `<Flex gap="small" vertical>`（18px 图标 + marginXS + 文本）纵排；RTL 下 wrapper `direction:rtl`（圆盒在右、文案在左、按钮组首项右角圆/末项左角圆）。现状 label 仅纯文本、圆盒固定左侧。
+- **实现（Radio 专属）**：①`RadioProps.Icon`/`RadioOption.Icon`（桌面等价，官方 ReactNode 组合面声明 C11-B 等价）；`resolveRadioLayout` 统一几何：组合块高 = icon 18 + gap 8 + 文本行，列宽 = max(icon,文本)，圆盒底边对齐 icon 底边（baseline 语义近似）；`paintBox` 用 `PaintAffix` 画 18px 图标纵排于文案上方、水平居中；②RTL：圆盒贴右缘（`circleOffset`）、文案起点贴左缘、按钮组圆角镜像、组行序由既有 `RowSpacing(ctx.Dir())` RTL 反射承担；③示例 `-dir rtl` 车道（AppConfig.Dir=rtl）与 rdCharts 配官方图标名。
+- **spec**：删 DIFF-002（图标组合已实现）与 DIFF-006（RTL 视觉镜像已实现）；gaps/interactionRules/demoCoverage 同步；新增单测 `TestRadioLayout_IconLabel`、`TestRadioInstance_RTLMirror`。
+- **验收证据**：四主题 `-fp`（重基线：icon 增高/组合块，ink bands 15/28/16/28 重生成）`-fp check` Δ=0、真窗 `--audit` 四主题 failed=0、`-spec-auto` 四主题 failed=0、RTL 车道真窗 failed=0；`api-audit` red=0、coverage PASS、`go test ./ui/kit -run TestRadio` 绿。
+- **冗余复盘**：图标绘制复用 `PaintAffix`（Input/InputNumber 同款 affix 面，非第二份图标实现）；RTL 行序复用 `RowSpacing` 既有 direction 反射；几何单源 `resolveRadioLayout`（refresh/Size/组摆位三处共用），无第二份布局实现。
+- **根因与修复层**：label 仅文本 + 无 RTL 镜像 = 组件渲染面缺组合与镜像能力 → 在 Radio 组件层补几何/绘制（能力所在层），非示例绕。
+- **方案取舍**：ReactNode 任意节点不可桌面 1:1，采「类型化 Icon+Label 纵排组合」等价（DEV_MODE C11-B 口径），不造渲染函数；圆盒对齐采 baseline 近似（icon 底边）而非垂直居中——与官方 inline-flex align-items:baseline 对齐语义一致（SVG baseline=底边）。
+- **完美形态四象限**：API（Icon 组合面）U；视觉（组合块几何、图标入画、RTL 镜像）U；交互（镜像后命中区同构）U；动态 无（wave 仍 DIFF-001）。
+- **未做（如实标注）**：onFocus/onBlur/ref focus()（DIFF-007）；vertical/block（DIFF-009/011）；-1px 边框折叠（DIFF-010）；四主题 officialcheck 映射。
+- **提交**：本提交（`[组件] Radio 片2：label 图标组合/RTL 视觉镜像`）。
