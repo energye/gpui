@@ -3876,3 +3876,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API 无新增；视觉（RTL 把手/文字/图标镜像）U；交互（RTL 命中区不变）U；动态（spinner 跟随把手）U。
 - **未做（如实标注）**：press inner 文字微移（DIFF-007）、wave（DIFF-001）、classNames 剩余面（DIFF-005 C11）。
 - **提交**：本提交（`[组件] Switch 片3：RTL 镜像`）。
+
+### 能力轮（Slider 片 1）：键盘步进 + autoFocus（2026-12-05）
+
+- **真源/现象**：官方 Slider `keyboard`（默认 true）——方向键 ±step、PageUp/Down ±10step、Home/End 端点，每步 onChange+onChangeComplete；点击聚焦、autoFocus。现状无焦点节点，键盘/聚焦全缺（DIFF-008）。
+- **实现（Slider 专属）**：`SliderProps.AutoFocus` + `Keyboard`/`KeyboardSet`（默认 true，`KeyboardEnabled()`）；region 加 `Focusable`/TabIndex 0/`keyDown`（±step 吸附钳制、Page ±10step、Home/End、keyboard=false 不消费、disabled 不消费）、OnActivate nil；点击 onTapAt 先 RequestFocus；sliderState 焦点注册/换节点沿用焦点（同 Radio/Switch/Input 范式）；每步触发 onChangeComplete。
+- **spec**：api keyboard 标注改 `SliderProps.Keyboard`；删 DIFF-008 与 gaps 同步；interactionRules 补键盘语义；新增单测 `TestSlider_KeyboardStep`。
+- **验收证据**：四主题 `--audit` failed=0、`-spec-auto` failed=0、`-fp check` Δ=0；`api-audit` red=0（12 implemented）、coverage PASS。
+- **冗余复盘**：焦点注册/换节点沿用既有范式；吸附复用 `SliderSnap` 同一 step 口径（键盘与拖动同源）；无第二份步进实现。
+- **根因与修复层**：键盘缺失根因=Slider 从未注册焦点节点 → 在 Slider 组件层补注册+键路由（能力所在层）。
+- **方案取舍**：PageUp/Down 取 10×step（rc-slider 惯例）；键盘步进同样回调 onChangeComplete（官方 keyup 语义）；keyboard 默认 true 用 Set 位区分零值。
+- **完美形态四象限**：API（Keyboard/AutoFocus）U；视觉 不变；交互（键盘/点击聚焦）U；动态 无（hover 过渡仍 DIFF-002）。
+- **未做（如实标注）**：range 双值（DIFF-003）、vertical/orientation（DIFF-004）、marks（DIFF-005）、reverse/draggableTrack/editable（DIFF-006）、tooltip 值提示（DIFF-001）、hover 过渡（DIFF-002）、classNames 剩余（DIFF-007）。
+- **提交**：本提交（`[组件] Slider 片1：键盘步进/autoFocus`）。

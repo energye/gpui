@@ -10,6 +10,8 @@
 
 package kit
 
+import "github.com/energye/gpui/ui/focus"
+
 // Slider builds one antd Slider（render 实例模式）.
 func Slider(props SliderProps) Widget { return sliderWidget{props: props} }
 
@@ -19,8 +21,10 @@ func (w sliderWidget) CreateState() State { return &sliderState{props: w.props} 
 
 type sliderState struct {
 	StateBase
-	props SliderProps
-	inst  *SliderInstance
+	props       SliderProps
+	inst        *SliderInstance
+	node        *focus.FocusNode
+	autoFocused bool
 }
 
 func (s *sliderState) DidUpdateWidget(old, next Widget) {
@@ -35,7 +39,50 @@ func (s *sliderState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.registerFocus(ctx)
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
-func (s *sliderState) Dispose() { s.inst = nil }
+func (s *sliderState) registerFocus(ctx BuildContext) {
+	n := s.inst.FocusNode()
+	if n == nil {
+		return
+	}
+	w := ctx.Window()
+	if w == nil {
+		return
+	}
+	mgr := w.FocusManager()
+	if mgr == nil {
+		return
+	}
+	if n == s.node {
+		if s.props.AutoFocus && !s.autoFocused {
+			s.autoFocused = true
+			n.RequestFocus()
+		}
+		return
+	}
+	hadFocus := s.node != nil && s.node.HasFocus()
+	if s.node != nil {
+		mgr.Unregister(s.node)
+	}
+	mgr.Register(n)
+	if hadFocus || (s.props.AutoFocus && !s.autoFocused) {
+		s.autoFocused = true
+		n.RequestFocus()
+	}
+	s.node = n
+}
+
+func (s *sliderState) Dispose() {
+	if s.node != nil {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			if mgr := ctx.Window().FocusManager(); mgr != nil {
+				mgr.Unregister(s.node)
+			}
+		}
+	}
+	s.node = nil
+	s.inst = nil
+}

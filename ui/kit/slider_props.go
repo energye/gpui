@@ -31,6 +31,12 @@ type SliderProps struct {
 	Dots bool
 	// Disabled blocks interaction（官方 disabled-handle demo 面）.
 	Disabled bool
+	// AutoFocus requests keyboard focus when mounted (official autoFocus).
+	AutoFocus bool
+	// Keyboard enables arrow/page/home/end stepping (official keyboard;
+	// default true via KeyboardSet=false).
+	Keyboard    bool
+	KeyboardSet bool
 	// Width 显式轨道宽（官方 width 100% 桌面数值等价）.
 	Width float64
 	// OnChange fires on drag/click（官方 onChange(value)）.
@@ -50,4 +56,12 @@ type SliderStyles struct {
 }
 
 // DefaultSliderProps returns official defaults.
-func DefaultSliderProps() SliderProps { return SliderProps{Min: 0, Max: 100, Step: 1} }
+func DefaultSliderProps() SliderProps { return SliderProps{Min: 0, Max: 100, Step: 1, Keyboard: true} }
+
+// KeyboardEnabled reports the official keyboard default-true semantics.
+func (p SliderProps) KeyboardEnabled() bool {
+	if p.KeyboardSet {
+		return p.Keyboard
+	}
+	return true
+}

@@ -13,6 +13,7 @@ package kit
 import (
 	"testing"
 
+	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -124,5 +125,40 @@ func TestSliderInstance_Semantics(t *testing.T) {
 	in3 := BuildSlider(c, SliderProps{Width: 200, Disabled: true, OnChange: func(v float64) { changes = append(changes, v) }})
 	if in3.region != nil {
 		t.Fatalf("disabled slider must not build region")
+	}
+}
+
+// 键盘步进：箭头 ±step、Page ±10step、Home/End 端点；keyboard=false 不消费。
+func TestSlider_KeyboardStep(t *testing.T) {
+	var changes []float64
+	var afters []float64
+	in := BuildSlider(DefaultScopeCtx(), SliderProps{Min: 0, Max: 100, Step: 5, DefaultValue: 50,
+		OnChange: func(v float64) { changes = append(changes, v) },
+		OnAfterChange: func(v float64) { afters = append(afters, v) }})
+	if !in.keyDown(focus.KeyEvent{KeyCode: 0xFF53, Pressed: true}) || in.Value() != 55 {
+		t.Fatalf("right = %v", in.Value())
+	}
+	if !in.keyDown(focus.KeyEvent{KeyCode: 0xFF51, Pressed: true}) || in.Value() != 50 {
+		t.Fatalf("left = %v", in.Value())
+	}
+	in.keyDown(focus.KeyEvent{KeyCode: 0xFF55, Pressed: true}) // PageUp +50
+	if in.Value() != 100 {
+		t.Fatalf("pageup clamp = %v", in.Value())
+	}
+	in.keyDown(focus.KeyEvent{KeyCode: 0xFF50, Pressed: true})
+	if in.Value() != 0 {
+		t.Fatalf("home = %v", in.Value())
+	}
+	in.keyDown(focus.KeyEvent{KeyCode: 0xFF57, Pressed: true})
+	if in.Value() != 100 {
+		t.Fatalf("end = %v", in.Value())
+	}
+	if len(changes) != len(afters) {
+		t.Fatalf("onChange %d vs onChangeComplete %d", len(changes), len(afters))
+	}
+	// keyboard=false 不消费。
+	off := BuildSlider(DefaultScopeCtx(), SliderProps{Keyboard: false, KeyboardSet: true})
+	if off.keyDown(focus.KeyEvent{KeyCode: 0xFF53, Pressed: true}) {
+		t.Fatal("keyboard=false must not consume")
 	}
 }

@@ -15,6 +15,9 @@ package kit
 // 活态，拖动吸附零重建；tooltip 浮层挂账 F4）。
 
 import (
+	"math"
+
+	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
@@ -73,13 +76,18 @@ func (in *SliderInstance) refresh() {
 	outer := rendering.RenderObject(in.track)
 	if !p.Disabled {
 		in.region = behavior.NewInteractiveRegion(behavior.InteractiveConfig{
-			Label: p.TrackID, Disabled: false,
+			Label: p.TrackID, Disabled: false, Focusable: true,
 		}, in.track)
 		in.region.SetDebugName("slider-" + p.TrackID)
 		in.region.OnTapAt = in.onTapAt
 		in.region.OnDragMove = in.onDragMove
 		in.region.OnDragEnd = in.onDragEnd
 		outer = in.region
+		if node := in.FocusNode(); node != nil {
+			node.TabIndex = 0
+			node.OnKey = in.keyDown
+			node.OnActivate = nil
+		}
 	}
 	in.outer = outer
 }
@@ -153,8 +161,70 @@ func (in *SliderInstance) paintTrack(pc *rendering.PaintContext, size rendering.
 		handleCol.R, handleCol.G, handleCol.B, handleCol.A)
 }
 
+// FocusNode exposes the keyboard focus node（窗口焦点注册用）.
+func (in *SliderInstance) FocusNode() *focus.FocusNode {
+	if in == nil || in.region == nil {
+		return nil
+	}
+	return in.region.Ctl().FocusNode()
+}
+
+// keyDown implements official keyboard stepping: arrows ±step, PageUp/Down
+// ±10·step, Home/End to bounds（keyboard=false 时不消费）.
+func (in *SliderInstance) keyDown(e focus.KeyEvent) bool {
+	if in == nil || !e.Pressed || in.props.Disabled || !in.props.KeyboardEnabled() {
+		return false
+	}
+	step := in.props.Step
+	if step <= 0 {
+		step = 1
+	}
+	delta := 0.0
+	switch e.KeyCode {
+	case 0xFF51, 0xFF54: // Left / Down
+		delta = -step
+	case 0xFF53, 0xFF52: // Right / Up
+		delta = step
+	case 0xFF55: // PageUp
+		delta = step * 10
+	case 0xFF56: // PageDown
+		delta = -step * 10
+	case 0xFF50: // Home
+		in.setValue(in.minN)
+		in.afterKeyboard()
+		return true
+	case 0xFF57: // End
+		in.setValue(in.maxN)
+		in.afterKeyboard()
+		return true
+	default:
+		return false
+	}
+	next := in.Value() + delta
+	next = in.minN + math.Round((next-in.minN)/step)*step
+	if next < in.minN {
+		next = in.minN
+	}
+	if next > in.maxN {
+		next = in.maxN
+	}
+	in.setValue(next)
+	in.afterKeyboard()
+	return true
+}
+
+// afterKeyboard fires onChangeComplete for one keyboard step.
+func (in *SliderInstance) afterKeyboard() {
+	if in.props.OnAfterChange != nil {
+		in.props.OnAfterChange(in.Value())
+	}
+}
+
 // onTapAt 跳转吸附（点击轨道 → handle 中心对位 x → snap）.
 func (in *SliderInstance) onTapAt(x, y float64) {
+	if n := in.FocusNode(); n != nil {
+		n.RequestFocus()
+	}
 	next := in.r.SliderSnap(x, in.minN, in.maxN, in.props.Step)
 	in.dragged = false
 	in.setValue(next)

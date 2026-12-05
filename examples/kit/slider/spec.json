@@ -64,7 +64,7 @@
       "table": "API",
       "parent": "",
       "desc": "支持使用键盘操作 handler",
-      "kit": "diff:DIFF-008"
+      "kit": "SliderProps.Keyboard"
     },
     {
       "name": "dots",
@@ -1565,13 +1565,6 @@
       "official": "root/rail/track/handle/dots/track 任意覆盖",
       "kit": "类型化最小面（TrackColor/HandleColor）；剩余挂账",
       "why": "C11"
-    },
-    {
-      "id": "DIFF-008",
-      "item": "keyboard/autoFocus",
-      "official": "方向键步进/自动聚焦",
-      "kit": "挂账（同 Switch DIFF-008 口径）",
-      "why": "能力增量"
     }
   ],
   "benchmark": {
@@ -1582,7 +1575,7 @@
       "dot": "8px Fixed",
       "marginPart": "(controlHeight-controlSize)/2=11"
     },
-    "interactionRules": "OnTapAt 点击跳转+OnDragMove 拖动吸附（step 取整）+OnDragEnd 收尾一次；受控不落库；disabled 无交互区",
+    "interactionRules": "OnTapAt 点击跳转+OnDragMove 拖动吸附（step 取整）+OnDragEnd 收尾一次；键盘（keyboard 默认 true）：←/↓ −step、→/↑ +step、PageUp/Down ±10step、Home/End 端点，每步 onChange+onChangeComplete；点击聚焦；autoFocus；受控不落库；disabled 无交互区",
     "demoCoverage": "4/15 official 非 debug（range/vertical/marks/multiple/reverse/tip-formatter/draggableTrack/editable/icon-slider/input-number 挂账；component-token F6；style-class C11）",
     "fixtures": "4 slider 见 main.go slFixtures（单源，漂移守卫）",
     "gaps": [
@@ -1592,8 +1585,7 @@
       "vertical DIFF-004",
       "marks DIFF-005",
       "reverse 系 DIFF-006",
-      "classNames 剩余面 DIFF-007",
-      "键盘 DIFF-008"
+      "classNames 剩余面 DIFF-007"
     ]
   },
   "case": {
