@@ -3889,3 +3889,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（Keyboard/AutoFocus）U；视觉 不变；交互（键盘/点击聚焦）U；动态 无（hover 过渡仍 DIFF-002）。
 - **未做（如实标注）**：range 双值（DIFF-003）、vertical/orientation（DIFF-004）、marks（DIFF-005）、reverse/draggableTrack/editable（DIFF-006）、tooltip 值提示（DIFF-001）、hover 过渡（DIFF-002）、classNames 剩余（DIFF-007）。
 - **提交**：本提交（`[组件] Slider 片1：键盘步进/autoFocus`）。
+
+### 能力轮（Slider 片 2）：vertical/orientation 纵向（2026-12-05）
+
+- **真源/现象**：官方 `vertical`/`orientation`（orientation 优先）——纵向轨道、min 在底端、handle/轨道/dots 沿纵轴；现状仅水平（DIFF-004）。
+- **实现（Slider 专属）**：`SliderProps.Vertical`/`Orientation` + `IsVertical()`（orientation 优先）；paint 尺寸交换（宽=RootH、高=轨道长），新增 `paintTrackVertical`（轨/active 段由底端起、handle 圆心、dots 纵排）；命中轴 `axisPos`（vertical = length−y）供 tap/drag 共用；Size 交换；窗新增 sl#4（vertical）/sl#5（orientation=vertical+dots）。
+- **spec**：api vertical/orientation 标注改实现字段；删 DIFF-004 与 gaps 同步；interactionRules 补纵向；新增单测 `TestSlider_VerticalGeometry`（尺寸交换/轴换算/orientation 优先）。
+- **验收证据**：四主题 `--audit` failed=0、`-spec-auto` failed=0、`-fp`（重基线：新增纵向件）check Δ=0；`api-audit` red=0（14 implemented）、coverage PASS。
+- **冗余复盘**：纵向复用同一 ResolvedSlider（HandleSize/RailSize/Snap/HandleX 单源）；命中复用 `SliderSnap`（仅轴坐标换算）；颜色/状态读活态逻辑与水平同源，无第二套主题解析。
+- **根因与修复层**：纵向缺失根因=几何/命中硬编码水平轴 → 在 Slider 组件层按 orientation 分支（能力所在层）。
+- **方案取舍**：显式纵向绘制分支而非旋转画布——旋转会让轨道圆角/半线宽在物理像素下错位，且坐标换算更隐晦；`axisPos` 单点承担命中换算，拖拽/点击同源。
+- **完美形态四象限**：API（Vertical/Orientation）U；视觉（纵向轨/段/handle/dots）U；交互（纵向 tap/drag 轴换算）U；动态 无。
+- **未做（如实标注）**：range 双值（DIFF-003）、marks（DIFF-005）、reverse/draggableTrack/editable（DIFF-006）、tooltip 值提示（DIFF-001）、hover 过渡（DIFF-002）、classNames 剩余（DIFF-007）。
+- **提交**：本提交（`[组件] Slider 片2：vertical/orientation 纵向`）。

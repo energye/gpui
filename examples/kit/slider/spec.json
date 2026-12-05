@@ -118,7 +118,7 @@
       "table": "API",
       "parent": "",
       "desc": "排列方向",
-      "kit": "diff:DIFF-004"
+      "kit": "SliderProps.Orientation"
     },
     {
       "name": "range",
@@ -181,7 +181,7 @@
       "table": "API",
       "parent": "",
       "desc": "值为 true 时，Slider 为垂直方向。与 `orientation` 同时存在，以 `orientation` 优先",
-      "kit": "diff:DIFF-004"
+      "kit": "SliderProps.Vertical"
     },
     {
       "name": "onChangeComplete",
@@ -1539,13 +1539,6 @@
       "why": "能力增量"
     },
     {
-      "id": "DIFF-004",
-      "item": "vertical/orientation 纵向",
-      "official": "纵排滑轨",
-      "kit": "挂账",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-005",
       "item": "marks 刻度标签",
       "official": "marks 值标签+included 分段",
@@ -1582,7 +1575,6 @@
       "tooltip DIFF-001",
       "hover 过渡 DIFF-002",
       "range DIFF-003",
-      "vertical DIFF-004",
       "marks DIFF-005",
       "reverse 系 DIFF-006",
       "classNames 剩余面 DIFF-007"

@@ -70,7 +70,11 @@ func (in *SliderInstance) pressedActive() bool {
 func (in *SliderInstance) refresh() {
 	p := in.props
 	r := in.r
-	in.track = prim.NewCustomPaint(r.Width, r.RootH, in.paintTrack, true, nil)
+	pw, ph := r.Width, r.RootH
+	if p.IsVertical() {
+		pw, ph = r.RootH, r.Width
+	}
+	in.track = prim.NewCustomPaint(pw, ph, in.paintTrack, true, nil)
 	in.track.SetDebugName("slider-track-" + p.TrackID)
 
 	outer := rendering.RenderObject(in.track)
@@ -102,6 +106,10 @@ func (in *SliderInstance) paintTrack(pc *rendering.PaintContext, size rendering.
 	pressed := in.pressedActive()
 	v := in.Value()
 
+	if in.props.IsVertical() {
+		in.paintTrackVertical(pc, size)
+		return
+	}
 	// rail（hover colorFillSecondary）。
 	railBg := r.RailBg
 	if hover && !in.props.Disabled {
@@ -220,19 +228,92 @@ func (in *SliderInstance) afterKeyboard() {
 	}
 }
 
+// paintTrackVertical draws the vertical rail/track/handle/dots (官方
+// orientation vertical：min 在底端).
+func (in *SliderInstance) paintTrackVertical(pc *rendering.PaintContext, size rendering.Size) {
+	r := in.r
+	hover := in.hoverActive()
+	pressed := in.pressedActive()
+	v := in.Value()
+	length := size.Height
+
+	railBg := r.RailBg
+	if hover && !in.props.Disabled {
+		railBg = r.RailBgHover
+	}
+	railX := (size.Width - r.RailSize) / 2
+	rendering.FillRoundRect(pc, railX, 0, r.RailSize, length, r.RailSize/2,
+		railBg.R, railBg.G, railBg.B, railBg.A)
+
+	trackBg := r.TrackBg
+	if hover && !in.props.Disabled {
+		trackBg = r.TrackBgHover
+	}
+	if in.props.Disabled {
+		trackBg = r.TrackBgDisabled
+	}
+	off := r.SliderHandleX(v, in.minN, in.maxN)
+	cy := length - (off + r.HandleSize/2)
+	if trackH := length - cy; trackH > 0 {
+		rendering.FillRoundRect(pc, railX, cy, r.RailSize, trackH, r.RailSize/2,
+			trackBg.R, trackBg.G, trackBg.B, trackBg.A)
+	}
+
+	if in.props.Dots && in.props.Step > 0 {
+		for sv := in.minN; sv <= in.maxN+1e-9; sv += in.props.Step {
+			dy := length - (r.SliderHandleX(sv, in.minN, in.maxN) + r.HandleSize/2)
+			dx := size.Width / 2
+			active := sv <= v+1e-9
+			border := r.DotBorderColor
+			if active {
+				border = r.DotActiveBorder
+			}
+			rendering.FillCircle(pc, dx, dy, r.DotSize/2, 1, 1, 1, 1)
+			rendering.StrokeCircle(pc, dx, dy, r.DotSize/2, 1, border.R, border.G, border.B, border.A)
+		}
+	}
+
+	hsize := r.HandleSize
+	lw := r.HandleLineWidth
+	handleCol := r.HandleColor
+	if in.props.Disabled {
+		handleCol = r.HandleDisabledC
+	} else if pressed || in.dragged {
+		handleCol = r.HandleActiveCol
+	} else if hover {
+		handleCol = r.TrackBgHover
+		lw = r.HandleLineWidthHover
+	}
+	if hover && !in.props.Disabled {
+		hsize = r.HandleSizeHover
+	}
+	cx := size.Width / 2
+	rendering.FillCircle(pc, cx, cy, hsize/2, 1, 1, 1, 1)
+	rendering.StrokeCircle(pc, cx, cy, hsize/2-lw/2, lw,
+		handleCol.R, handleCol.G, handleCol.B, handleCol.A)
+}
+
+// axisPos maps a hit point into the inline axis（vertical 从底端起算）.
+func (in *SliderInstance) axisPos(x, y float64) float64 {
+	if in.props.IsVertical() {
+		return in.r.Width - y
+	}
+	return x
+}
+
 // onTapAt 跳转吸附（点击轨道 → handle 中心对位 x → snap）.
 func (in *SliderInstance) onTapAt(x, y float64) {
 	if n := in.FocusNode(); n != nil {
 		n.RequestFocus()
 	}
-	next := in.r.SliderSnap(x, in.minN, in.maxN, in.props.Step)
+	next := in.r.SliderSnap(in.axisPos(x, y), in.minN, in.maxN, in.props.Step)
 	in.dragged = false
 	in.setValue(next)
 }
 
 // onDragMove 拖动吸附（press-drag 期间连续 move → snap）.
 func (in *SliderInstance) onDragMove(x, y float64) {
-	next := in.r.SliderSnap(x, in.minN, in.maxN, in.props.Step)
+	next := in.r.SliderSnap(in.axisPos(x, y), in.minN, in.maxN, in.props.Step)
 	in.dragged = true
 	in.setValue(next)
 }
@@ -272,7 +353,12 @@ func (in *SliderInstance) Outer() rendering.RenderObject {
 }
 
 // Size reports the track edges.
-func (in *SliderInstance) Size() (float64, float64) { return in.r.Width, in.r.RootH }
+func (in *SliderInstance) Size() (float64, float64) {
+	if in.props.IsVertical() {
+		return in.r.RootH, in.r.Width
+	}
+	return in.r.Width, in.r.RootH
+}
 
 // updateProps swaps props and refreshes.
 func (in *SliderInstance) updateProps(p SliderProps) {

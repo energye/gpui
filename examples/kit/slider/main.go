@@ -38,10 +38,11 @@ const windowW, windowH = 1200, 800
 
 // 官方 demo h3 标题 verbatim（读数卡名）。
 const (
-	slBasic  = "基本"
-	slEvent  = "事件"
-	slTip    = "控制 ToolTip 的显示"
-	slHandle = "禁用指定滑块"
+	slBasic    = "基本"
+	slEvent    = "事件"
+	slTip      = "控制 ToolTip 的显示"
+	slHandle   = "禁用指定滑块"
+	slVertical = "垂直"
 )
 
 var slWidth = 320.0
@@ -85,6 +86,11 @@ func slFixtures() []slFixture {
 		// 禁用指定滑块：官方 disabled-handle（单值失效件；range 件挂账）。
 		{ID: "sl#3", Demo: slHandle, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
 			DefaultValue: 30, Disabled: true}},
+		// 垂直：官方 vertical（min 在底端；orientation 优先）。
+		{ID: "sl#4", Demo: slVertical, Props: kit.SliderProps{Width: 200, Min: 0, Max: 100, Step: 1,
+			Vertical: true, DefaultValue: 70, OnChange: func(float64) {}}},
+		{ID: "sl#5", Demo: slVertical, Props: kit.SliderProps{Width: 160, Min: 0, Max: 100, Step: 10,
+			Orientation: "vertical", DefaultValue: 40, Dots: true, OnChange: func(float64) {}}},
 	}
 }
 
@@ -166,9 +172,21 @@ func sliderPageMeta() doc.Meta {
 			{Title: slEvent, Note: "官方 event：step 10 吸附件。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slEvent) }},
 			{Title: slTip, Note: "官方 show-tooltip：tooltip 浮层挂账 DIFF-001。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slTip) }},
 			{Title: slHandle, Note: "官方 disabled-handle：单值失效件（range 件挂账）。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slHandle) }},
+			{Title: slVertical, Note: "官方 vertical：纵向轨道（orientation 优先），min 在底端。", Build: func(ctx kit.BuildContext) kit.Widget { return slCol(slVertical) }},
 		},
 		API: sliderAPITable(),
 	}
+}
+
+func slCol(demo string) kit.Widget {
+	var items []kit.Widget
+	for _, f := range slFixtures() {
+		if f.Demo != demo {
+			continue
+		}
+		items = append(items, kit.TrackedRect(f.ID, kit.Slider(f.Props)))
+	}
+	return kit.RowSpacing(24, items...)
 }
 
 func slRow(demo string) kit.Widget {

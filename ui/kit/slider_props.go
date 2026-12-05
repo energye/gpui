@@ -37,8 +37,13 @@ type SliderProps struct {
 	// default true via KeyboardSet=false).
 	Keyboard    bool
 	KeyboardSet bool
-	// Width 显式轨道宽（官方 width 100% 桌面数值等价）.
+	// Width 显式轨道宽（官方 width 100% 桌面数值等价；vertical 时为轨道长）.
 	Width float64
+	// Vertical renders the track vertically（官方 vertical；orientation 优先）.
+	Vertical bool
+	// Orientation is "horizontal" | "vertical"（官方 orientation，优先于
+	// Vertical）.
+	Orientation string
 	// OnChange fires on drag/click（官方 onChange(value)）.
 	OnChange func(value float64)
 	// OnAfterChange fires on drag end（官方 onChangeComplete/afterChange）.
@@ -57,6 +62,14 @@ type SliderStyles struct {
 
 // DefaultSliderProps returns official defaults.
 func DefaultSliderProps() SliderProps { return SliderProps{Min: 0, Max: 100, Step: 1, Keyboard: true} }
+
+// IsVertical reports the official orientation precedence（orientation 优先）.
+func (p SliderProps) IsVertical() bool {
+	if p.Orientation != "" {
+		return p.Orientation == "vertical"
+	}
+	return p.Vertical
+}
 
 // KeyboardEnabled reports the official keyboard default-true semantics.
 func (p SliderProps) KeyboardEnabled() bool {

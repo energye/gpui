@@ -162,3 +162,21 @@ func TestSlider_KeyboardStep(t *testing.T) {
 		t.Fatal("keyboard=false must not consume")
 	}
 }
+
+// 纵向：尺寸交换（宽=RootH、高=轨道长）、轴坐标从底端起算、orientation 优先。
+func TestSlider_VerticalGeometry(t *testing.T) {
+	in := BuildSlider(DefaultScopeCtx(), SliderProps{Width: 200, Vertical: true})
+	w, h := in.Size()
+	if w != in.r.RootH || h != 200 {
+		t.Fatalf("vertical size = %v×%v", w, h)
+	}
+	if got := in.axisPos(0, 50); got != 150 {
+		t.Fatalf("vertical axis = %v want 150", got)
+	}
+	if !(SliderProps{Orientation: "vertical", Vertical: false}).IsVertical() {
+		t.Fatal("orientation must take precedence")
+	}
+	if (SliderProps{Orientation: "horizontal", Vertical: true}).IsVertical() {
+		t.Fatal("orientation horizontal must win")
+	}
+}
