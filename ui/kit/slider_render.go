@@ -17,6 +17,8 @@ package kit
 import (
 	"fmt"
 	"math"
+	"sort"
+	"time"
 
 	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
@@ -38,8 +40,16 @@ type SliderInstance struct {
 	region  *behavior.InteractiveRegion
 	outer   rendering.RenderObject
 	dragged bool // 本次 press 已拖动（up 时 onAfterChange 语义）
-	// range：活动 handle（0/1；键盘与拖拽作用对象）。
+	// range：活动 handle（键盘与拖拽作用对象；N 元时取最近/首个启用项）。
 	activeHandle int
+	// editable double-click 检测。
+	lastTap     time.Time
+	lastTapAxis float64
+	// draggableTrack 整段拖拽。
+	segDrag      [2]int
+	segDragSet   bool
+	segDragStart float64
+	segDragVals  [2]float64
 	// marks 排序键（渲染与吸附共用）。
 	markKeys []float64
 	// tooltip 状态。
@@ -91,19 +101,17 @@ func (in *SliderInstance) initialValues() []float64 {
 	return []float64{in.clampValue(in.props.DefaultValue)}
 }
 
-// normalizeRange 归一化范围值到 [min,max] 升序二元组（缺省 [min,max]）。
+// normalizeRange 归一化范围值为升序 N 元（缺省 [min,max]；editable 保留 N）。
 func (in *SliderInstance) normalizeRange(raw []float64) []float64 {
-	a, b := in.minN, in.maxN
-	if len(raw) >= 2 {
-		a, b = raw[0], raw[1]
-	} else if len(raw) == 1 {
-		a = raw[0]
+	if len(raw) == 0 {
+		return []float64{in.minN, in.maxN}
 	}
-	a, b = in.clampValue(a), in.clampValue(b)
-	if a > b {
-		a, b = b, a
+	out := make([]float64, len(raw))
+	for i, v := range raw {
+		out[i] = in.clampValue(v)
 	}
-	return []float64{a, b}
+	sort.Float64s(out)
+	return out
 }
 
 // clampValue clamps one value into [min,max] and snaps to the step/marks.
@@ -298,7 +306,7 @@ func (in *SliderInstance) paintTrack(pc *rendering.PaintContext, size rendering.
 	rendering.FillRoundRect(pc, ox, railY, r.Width, r.RailSize, r.RailSize/2,
 		railBg.R, railBg.G, railBg.B, railBg.A)
 
-	// track 填充段：单值 0..v；range [v1,v2]（included=false + marks 不画）。
+	// track 填充段：单值 起端..v；range 首末 handle 之间（included=false + marks 不画）。
 	if in.trackFillVisible() {
 		trackBg := r.TrackBg
 		if hover && !in.props.Disabled {
@@ -307,9 +315,9 @@ func (in *SliderInstance) paintTrack(pc *rendering.PaintContext, size rendering.
 		if in.props.Disabled {
 			trackBg = r.TrackBgDisabled
 		}
-		fx0, fx1 := in.fillSpan()
+		fx0, fx1 := in.fillPixels(true)
 		if fx1 > fx0+1e-9 {
-			rendering.FillRoundRect(pc, ox+fx0, railY, fx1-fx0, r.RailSize, r.RailSize/2,
+			rendering.FillRoundRect(pc, fx0, railY, fx1-fx0, r.RailSize, r.RailSize/2,
 				trackBg.R, trackBg.G, trackBg.B, trackBg.A)
 		}
 	}
@@ -317,17 +325,17 @@ func (in *SliderInstance) paintTrack(pc *rendering.PaintContext, size rendering.
 	// dots（step 刻度）。
 	if in.props.Dots && in.props.Step > 0 {
 		for sv := in.minN; sv <= in.maxN+1e-9; sv += in.props.Step {
-			dx := ox + r.SliderHandleX(sv, in.minN, in.maxN) + r.HandleSize/2
+			dx := in.pxOf(r.SliderHandleX(sv, in.minN, in.maxN))
 			in.paintDot(pc, dx, coreMidY, in.dotActive(sv))
 		}
 	}
 
 	// marks（轨道下方标签，无 tick——官方 mark 仅文本）。
-	in.paintMarksHorizontal(pc, ox, oy, size)
+	in.paintMarksHorizontal(pc, oy, size)
 
 	// handles。
 	for i := 0; i < len(in.values); i++ {
-		hx := ox + r.SliderHandleX(in.ValueAt(i), in.minN, in.maxN)
+		hx := in.pxOf(in.offOf(i))
 		in.paintHandle(pc, hx, oy+r.RootH/2, i, hover, pressed)
 	}
 }
@@ -341,23 +349,12 @@ func (in *SliderInstance) trackFillVisible() bool {
 	return true
 }
 
-// fillSpan returns the active fill span [x0,x1] in track-local axis coords.
-func (in *SliderInstance) fillSpan() (float64, float64) {
-	r := in.r
-	if !in.props.Range {
-		return 0, r.SliderHandleX(in.ValueAt(0), in.minN, in.maxN) + r.HandleSize/2
-	}
-	x0 := r.SliderHandleX(in.ValueAt(0), in.minN, in.maxN) + r.HandleSize/2
-	x1 := r.SliderHandleX(in.ValueAt(1), in.minN, in.maxN) + r.HandleSize/2
-	return x0, x1
-}
-
 // dotActive reports whether a dot value is inside the active span.
 func (in *SliderInstance) dotActive(v float64) bool {
 	if !in.props.Range {
 		return v <= in.ValueAt(0)+1e-9
 	}
-	return v >= in.ValueAt(0)-1e-9 && v <= in.ValueAt(1)+1e-9
+	return v >= in.ValueAt(0)-1e-9 && v <= in.ValueAt(len(in.values)-1)+1e-9
 }
 
 // paintDot draws one step dot.
@@ -392,7 +389,7 @@ func (in *SliderInstance) paintHandle(pc *rendering.PaintContext, hx, cy float64
 	if hover && !in.props.Disabled {
 		hsize = r.HandleSizeHover
 	}
-	cx := hx + r.HandleSize/2
+	cx := hx // hx 已是 handle 中心（pxOf/pyOf 已含 HandleSize/2）
 	rendering.FillCircle(pc, cx, cy, hsize/2, 1, 1, 1, 1)
 	rendering.StrokeCircle(pc, cx, cy, hsize/2-lw/2, lw,
 		handleCol.R, handleCol.G, handleCol.B, handleCol.A)
@@ -400,7 +397,7 @@ func (in *SliderInstance) paintHandle(pc *rendering.PaintContext, hx, cy float64
 
 // paintMarksHorizontal draws mark labels below the track（官方 mark-text：
 // 居中于 mark 位置，colorTextDescription / active colorText）。
-func (in *SliderInstance) paintMarksHorizontal(pc *rendering.PaintContext, ox, oy float64, size rendering.Size) {
+func (in *SliderInstance) paintMarksHorizontal(pc *rendering.PaintContext, oy float64, size rendering.Size) {
 	if len(in.markKeys) == 0 {
 		return
 	}
@@ -411,7 +408,7 @@ func (in *SliderInstance) paintMarksHorizontal(pc *rendering.PaintContext, ox, o
 		if label == "" {
 			continue
 		}
-		mx := ox + r.SliderHandleX(mv, in.minN, in.maxN) + r.HandleSize/2
+		mx := in.pxOf(r.SliderHandleX(mv, in.minN, in.maxN))
 		col := r.MarkTextColor
 		if in.dotActive(mv) {
 			col = r.MarkTextActiveColor
@@ -469,13 +466,20 @@ func (in *SliderInstance) keyDown(e focus.KeyEvent) bool {
 		return false
 	}
 	next = in.minN + math.Round((next-in.minN)/step)*step
-	// range 不交叉：handle0 上界 handle1，handle1 下界 handle0。
+	// range 不交叉：handle i 夹在相邻 handle 之间。
 	if in.props.Range {
-		if i == 0 && next > in.ValueAt(1) {
-			next = in.ValueAt(1)
+		lo, hi := in.minN, in.maxN
+		if i > 0 {
+			lo = math.Max(lo, in.ValueAt(i-1))
 		}
-		if i == 1 && next < in.ValueAt(0) {
-			next = in.ValueAt(0)
+		if i < len(in.values)-1 {
+			hi = math.Min(hi, in.ValueAt(i+1))
+		}
+		if next < lo {
+			next = lo
+		}
+		if next > hi {
+			next = hi
 		}
 	}
 	if next < in.minN {
@@ -527,9 +531,7 @@ func (in *SliderInstance) paintTrackVertical(pc *rendering.PaintContext, size re
 		if in.props.Disabled {
 			trackBg = r.TrackBgDisabled
 		}
-		fx0, fx1 := in.fillSpan()
-		// 纵向：值越大越靠上，故填充段 y = [length-fx1, length-fx0]。
-		y0, y1 := length-fx1, length-fx0
+		y0, y1 := in.fillPixels(false)
 		if y1 > y0+1e-9 {
 			rendering.FillRoundRect(pc, railX, y0, r.RailSize, y1-y0, r.RailSize/2,
 				trackBg.R, trackBg.G, trackBg.B, trackBg.A)
@@ -538,7 +540,7 @@ func (in *SliderInstance) paintTrackVertical(pc *rendering.PaintContext, size re
 
 	if in.props.Dots && in.props.Step > 0 {
 		for sv := in.minN; sv <= in.maxN+1e-9; sv += in.props.Step {
-			dy := length - (r.SliderHandleX(sv, in.minN, in.maxN) + r.HandleSize/2)
+			dy := in.pyOf(r.SliderHandleX(sv, in.minN, in.maxN))
 			in.paintDot(pc, r.RootH/2, dy, in.dotActive(sv))
 		}
 	}
@@ -546,9 +548,8 @@ func (in *SliderInstance) paintTrackVertical(pc *rendering.PaintContext, size re
 	in.paintMarksVertical(pc, length)
 
 	for i := 0; i < len(in.values); i++ {
-		off := r.SliderHandleX(in.ValueAt(i), in.minN, in.maxN)
-		cy := length - (off + r.HandleSize/2)
-		in.paintHandle(pc, r.RootH/2-r.HandleSize/2, cy, i, hover, pressed)
+		cy := in.pyOf(in.offOf(i))
+		in.paintHandle(pc, r.RootH/2, cy, i, hover, pressed)
 	}
 }
 
@@ -564,7 +565,7 @@ func (in *SliderInstance) paintMarksVertical(pc *rendering.PaintContext, length 
 		if label == "" {
 			continue
 		}
-		my := length - (r.SliderHandleX(mv, in.minN, in.maxN) + r.HandleSize/2)
+		my := in.pyOf(r.SliderHandleX(mv, in.minN, in.maxN))
 		col := r.MarkTextColor
 		if in.dotActive(mv) {
 			col = r.MarkTextActiveColor
@@ -580,13 +581,70 @@ func (in *SliderInstance) paintMarksVertical(pc *rendering.PaintContext, length 
 	}
 }
 
-// axisPos maps a hit point into the inline axis（vertical 从底端起算；扣掉
-// 标签区偏移）。
+// axisPos maps a hit point into the inline axis coordinate measured from the
+// min end（reverse 翻转起端：horizontal 从右起、vertical 从顶起）。
 func (in *SliderInstance) axisPos(x, y float64) float64 {
 	if in.props.IsVertical() {
+		if in.r.Reverse {
+			return y
+		}
 		return in.r.Width - y
 	}
+	if in.r.Reverse {
+		return in.r.Width - x
+	}
 	return x
+}
+
+// offOf returns the min-end-relative offset of handle i（0 at min）。
+func (in *SliderInstance) offOf(i int) float64 {
+	return in.r.SliderHandleX(in.ValueAt(i), in.minN, in.maxN)
+}
+
+// pxOf maps a min-end offset to the horizontal handle-center x.
+func (in *SliderInstance) pxOf(off float64) float64 {
+	if in.r.Reverse {
+		return in.r.Width - (off + in.r.HandleSize/2)
+	}
+	return off + in.r.HandleSize/2
+}
+
+// pyOf maps a min-end offset to the vertical handle-center y.
+func (in *SliderInstance) pyOf(off float64) float64 {
+	if in.r.Reverse {
+		return off + in.r.HandleSize/2
+	}
+	return in.r.Width - (off + in.r.HandleSize/2)
+}
+
+// fillPixels returns the active fill span along the axis in pixel coords
+// (horizontal=x, vertical=y)，升序。单值=从起端到 handle；range=首末 handle 之间。
+func (in *SliderInstance) fillPixels(horizontal bool) (float64, float64) {
+	last := len(in.values) - 1
+	if !in.props.Range {
+		if horizontal {
+			c := in.pxOf(in.offOf(0))
+			if in.r.Reverse {
+				return c, in.r.Width
+			}
+			return 0, c
+		}
+		c := in.pyOf(in.offOf(0))
+		if in.r.Reverse {
+			return 0, c
+		}
+		return c, in.r.Width
+	}
+	var a, b float64
+	if horizontal {
+		a, b = in.pxOf(in.offOf(0)), in.pxOf(in.offOf(last))
+	} else {
+		a, b = in.pyOf(in.offOf(0)), in.pyOf(in.offOf(last))
+	}
+	if a > b {
+		a, b = b, a
+	}
+	return a, b
 }
 
 // snapAxis snaps one raw axis coordinate to a value（step 或 marks 吸附）。
@@ -601,28 +659,143 @@ func (in *SliderInstance) snapAxis(axis float64) float64 {
 	return in.r.SliderSnap(axis, in.minN, in.maxN, 0)
 }
 
-// nearestHandle returns the handle index nearest to value v（range 点击/拖拽
-// 目标判定；单值恒 0）。
+// nearestHandle returns the enabled handle index nearest to value v（单值恒 0）.
 func (in *SliderInstance) nearestHandle(v float64) int {
 	if !in.props.Range {
 		return 0
 	}
-	if math.Abs(v-in.ValueAt(0)) <= math.Abs(v-in.ValueAt(1)) {
-		return 0
+	best, bestD := 0, math.Abs(v-in.ValueAt(0))
+	for i := 1; i < len(in.values); i++ {
+		if in.props.DisabledAt(i) {
+			continue
+		}
+		if d := math.Abs(v - in.ValueAt(i)); d < bestD {
+			best, bestD = i, d
+		}
 	}
-	return 1
+	return best
 }
 
-// onTapAt 点击：range 移动最近 handle，单值移动唯一 handle。
+// segmentAtAxis returns the segment [i,i+1] whose span contains the axis
+// offset（draggableTrack 整段拖拽判定）；-1=不在段内。
+func (in *SliderInstance) segmentAtAxis(axis float64) int {
+	if len(in.values) < 2 || !in.props.DraggableTrack() {
+		return -1
+	}
+	off := axis - in.r.HandleSize/2
+	for i := 0; i < len(in.values)-1; i++ {
+		if in.props.DisabledAt(i) || in.props.DisabledAt(i+1) {
+			continue // 含失效 handle 的段不可整段拖拽
+		}
+		a, b := in.offOf(i), in.offOf(i+1)
+		// 仅 handle 之间的开口段可整段拖拽（不含 handle 自身命中区）。
+		if off > a+in.r.HandleSize/2 && off < b-in.r.HandleSize/2 {
+			return i
+		}
+	}
+	return -1
+}
+
+// doubleClick performs editable add/remove at the snapped value（handle 上→删、
+// 轨道上→加）。
+func (in *SliderInstance) doubleClick(axis float64) {
+	v := in.snapAxis(axis)
+	eps := in.props.Step * 0.5
+	if in.props.Step <= 0 {
+		eps = 0.5
+	}
+	for i := range in.values {
+		if math.Abs(in.ValueAt(i)-v) <= eps {
+			if len(in.values) > in.props.MinCount() {
+				in.removeHandle(i)
+			}
+			return
+		}
+	}
+	if in.props.MaxCount() <= 0 || len(in.values) < in.props.MaxCount() {
+		in.addHandle(v)
+	}
+}
+
+// addHandle inserts a handle (clamped, 去重, 升序)，受 maxCount 上限。
+func (in *SliderInstance) addHandle(v float64) {
+	if in.props.MaxCount() > 0 && len(in.values) >= in.props.MaxCount() {
+		return
+	}
+	v = in.clampValue(v)
+	vals := make([]float64, len(in.values), len(in.values)+1)
+	for i := range in.values {
+		vals[i] = in.ValueAt(i)
+	}
+	for _, ov := range vals {
+		if math.Abs(ov-v) < 1e-9 {
+			return // 已存在同值 handle
+		}
+	}
+	vals = append(vals, v)
+	sort.Float64s(vals)
+	in.commitRange(vals)
+}
+
+// removeHandle 移除第 i 个 handle，受 minCount 下限。
+func (in *SliderInstance) removeHandle(i int) {
+	if i < 0 || i >= len(in.values) {
+		return
+	}
+	if len(in.values) <= in.props.MinCount() {
+		return
+	}
+	vals := make([]float64, 0, len(in.values)-1)
+	for k := range in.values {
+		if k != i {
+			vals = append(vals, in.ValueAt(k))
+		}
+	}
+	in.commitRange(vals)
+}
+
+// commitRange 提交新的 N 元范围值（非受控落库 + 回调）。
+func (in *SliderInstance) commitRange(vals []float64) {
+	if !in.props.RangeValueSet {
+		in.values = vals
+	}
+	if in.props.OnRangeChange != nil {
+		in.props.OnRangeChange(append([]float64{}, vals...))
+	}
+	if in.activeHandle >= len(vals) {
+		in.activeHandle = 0
+	}
+	in.repaintState()
+}
+
+// onTapAt 点击：editable 时 double-click 增删；否则 range 移动最近 handle。
 func (in *SliderInstance) onTapAt(x, y float64) {
 	if n := in.FocusNode(); n != nil {
 		n.RequestFocus()
 	}
-	next := in.snapAxis(in.axisPos(x, y))
+	axis := in.axisPos(x, y)
+	now := time.Now()
+	if in.props.EditableEnabled() && !in.dragged &&
+		now.Sub(in.lastTap) < doubleClickWindow && math.Abs(axis-in.lastTapAxis) < doubleClickAxisEps {
+		in.doubleClick(axis)
+		in.lastTap = time.Time{}
+		in.lastTapAxis = 0
+		return
+	}
+	in.lastTap = now
+	in.lastTapAxis = axis
+	next := in.snapAxis(axis)
 	in.dragged = false
 	if in.props.Range {
-		in.activeHandle = in.nearestHandle(next)
-		in.setValueAt(in.activeHandle, next)
+		i := in.nearestHandle(next)
+		if in.props.EditableEnabled() && !in.nearHandleAxis(axis, i) {
+			// editable：单击空轨道不移动（等待可能的双击增删）。
+			in.tipHover = true
+			in.syncTooltipNow()
+			return
+		}
+		in.activeHandle = i
+		in.setValueAt(i, next)
 	} else {
 		in.setValueAt(0, next)
 	}
@@ -630,20 +803,90 @@ func (in *SliderInstance) onTapAt(x, y float64) {
 	in.syncTooltipNow()
 }
 
-// onDragMove 拖动：range 锁定活动 handle（首帧按最近判定）后连续吸附。
+// handleCenterAxis returns handle i's center in the same axis coordinate as
+// axisPos（horizontal=x, vertical=y-from-min-end）。
+func (in *SliderInstance) handleCenterAxis(i int) float64 {
+	off := in.offOf(i)
+	if in.props.IsVertical() {
+		y := in.pyOf(off)
+		if in.r.Reverse {
+			return y
+		}
+		return in.r.Width - y
+	}
+	x := in.pxOf(off)
+	if in.r.Reverse {
+		return in.r.Width - x
+	}
+	return x
+}
+
+// nearHandleAxis reports whether axis is within one handle diameter of handle i.
+func (in *SliderInstance) nearHandleAxis(axis float64, i int) bool {
+	return math.Abs(axis-in.handleCenterAxis(i)) <= in.r.HandleSize
+}
+
+// onDragMove 拖动：draggableTrack 整段平移；否则 range 锁定活动 handle。
 func (in *SliderInstance) onDragMove(x, y float64) {
-	next := in.snapAxis(in.axisPos(x, y))
+	axis := in.axisPos(x, y)
+	next := in.snapAxis(axis)
 	if in.props.Range && !in.dragged {
-		in.activeHandle = in.nearestHandle(next)
+		if in.props.DraggableTrack() {
+			if seg := in.segmentAtAxis(axis); seg >= 0 {
+				in.segDrag = [2]int{seg, seg + 1}
+				in.segDragSet = true
+				in.segDragStart = axis
+				in.segDragVals = [2]float64{in.ValueAt(seg), in.ValueAt(seg + 1)}
+			} else {
+				in.activeHandle = in.nearestHandle(next)
+			}
+		} else {
+			in.activeHandle = in.nearestHandle(next)
+		}
 	}
 	in.dragged = true
-	in.setValueAt(in.activeHandle, next)
+	if in.segDragSet {
+		in.translateSegment(axis)
+	} else {
+		in.setValueAt(in.activeHandle, next)
+	}
 	in.tipHover = true
 	in.syncTooltipNow()
 }
 
+// translateSegment 整段平移 draggableTrack 段（两 endpoint 同向、保序、不越邻）。
+func (in *SliderInstance) translateSegment(axis float64) {
+	delta := in.snapAxis(axis) - in.snapAxis(in.segDragStart)
+	a, b := in.segDragVals[0]+delta, in.segDragVals[1]+delta
+	lo, hi := in.minN, in.maxN
+	if in.segDrag[0] > 0 {
+		lo = math.Max(lo, in.ValueAt(in.segDrag[0]-1))
+	}
+	if in.segDrag[1] < len(in.values)-1 {
+		hi = math.Min(hi, in.ValueAt(in.segDrag[1]+1))
+	}
+	if a < lo {
+		a = lo
+	}
+	if b > hi {
+		b = hi
+	}
+	if a > b {
+		a, b = b, a
+	}
+	vals := make([]float64, len(in.values))
+	for k := range in.values {
+		vals[k] = in.ValueAt(k)
+	}
+	vals[in.segDrag[0]] = a
+	vals[in.segDrag[1]] = b
+	sort.Float64s(vals)
+	in.commitRange(vals)
+}
+
 // onDragEnd 收尾（官方 onChangeComplete）。
 func (in *SliderInstance) onDragEnd() {
+	in.segDragSet = false
 	if in.props.Range {
 		if in.props.OnRangeAfterChange != nil {
 			in.props.OnRangeAfterChange(in.RangeValues())
@@ -663,28 +906,33 @@ func (in *SliderInstance) onRegionState() {
 	in.repaintState()
 }
 
-// setValueAt commits one handle value（range 保持升序、钳制交叉）。
+// setValueAt commits one handle value（range N 元保持升序、钳制交叉）。
 func (in *SliderInstance) setValueAt(i int, next float64) {
 	if in.props.Range {
-		if i < 0 || i > 1 {
+		if i < 0 || i >= len(in.values) {
 			i = 0
 		}
-		vals := []float64{in.ValueAt(0), in.ValueAt(1)}
+		if in.props.DisabledAt(i) {
+			return // 失效 handle 不可移动
+		}
+		vals := make([]float64, len(in.values))
+		for k := range in.values {
+			vals[k] = in.ValueAt(k)
+		}
 		vals[i] = next
-		if vals[0] > vals[1] {
-			vals[0], vals[1] = vals[1], vals[0]
-			// 交叉后活动 handle 跟随被拖值。
-			if i == 0 {
-				in.activeHandle = 1
-			} else {
-				in.activeHandle = 0
+		sort.Float64s(vals)
+		// 活动 handle 跟随被拖值（排序后重定位）。
+		for k, v := range vals {
+			if math.Abs(v-next) < 1e-9 {
+				in.activeHandle = k
+				break
 			}
 		}
 		if !in.props.RangeValueSet {
 			in.values = vals
 		}
 		if in.props.OnRangeChange != nil {
-			in.props.OnRangeChange([]float64{vals[0], vals[1]})
+			in.props.OnRangeChange(vals)
 		}
 		in.repaintState()
 		return
@@ -697,6 +945,12 @@ func (in *SliderInstance) setValueAt(i int, next float64) {
 	}
 	in.repaintState()
 }
+
+// 双击/拖拽判定常量。
+const (
+	doubleClickWindow    = 400 * time.Millisecond
+	doubleClickAxisEps   = 4.0
+)
 
 // repaintState repaints paint-only faces on state flip.
 func (in *SliderInstance) repaintState() {
@@ -890,8 +1144,6 @@ func (in *SliderInstance) updateProps(p SliderProps) {
 	if p.Range {
 		if p.RangeValueSet {
 			in.values = in.normalizeRange(p.RangeValue)
-		} else if len(in.values) != 2 {
-			in.values = in.normalizeRange(in.values)
 		} else {
 			in.values = in.normalizeRange(in.values)
 		}
@@ -904,7 +1156,18 @@ func (in *SliderInstance) updateProps(p SliderProps) {
 			in.values = []float64{in.clampValue(in.values[0])}
 		}
 	}
-	if in.activeHandle >= len(in.values) {
+	// 活动 handle 落在启用项。
+	if p.Range {
+		if in.activeHandle < 0 || in.activeHandle >= len(in.values) || p.DisabledAt(in.activeHandle) {
+			in.activeHandle = 0
+			for i := range in.values {
+				if !p.DisabledAt(i) {
+					in.activeHandle = i
+					break
+				}
+			}
+		}
+	} else {
 		in.activeHandle = 0
 	}
 	in.refresh()

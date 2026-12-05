@@ -45,6 +45,9 @@ const (
 	slVertical = "垂直"
 	slMarks    = "刻度标记"
 	slTipFmt   = "自定义 Tooltip"
+	slReverse  = "反向"
+	slDraggable = "范围可拖拽"
+	slEditable = "动态增减节点"
 )
 
 // 官方 mark demo 的刻度（值→文案 verbatim）。
@@ -59,6 +62,9 @@ var (
 	slDisabled = false   // 禁用卡联动开关（官方 Switch 跨组件不入窗——B-case 直接对失效件断言）
 	slLive0    float64
 	slLiveTip  float64
+	slLiveRev  float64
+	slLiveR16  []float64 // sl#16 draggableTrack live range
+	slLiveR17  []float64 // sl#17 editable live range
 	slWin      *kit.Window
 )
 
@@ -118,6 +124,26 @@ func slFixtures() []slFixture {
 				Formatter: func(v float64) string { return fmt.Sprintf("%.0f%%", v) }}}},
 		{ID: "sl#13", Demo: slTipFmt, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
 			DefaultValue: 30, Tooltip: kit.SliderTooltipProps{FormatterSet: true}}},
+		// 反向：官方 reverse（单值+双值）。
+		{ID: "sl#14", Demo: slReverse, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
+			DefaultValue: 30, Reverse: true, OnChange: func(v float64) { slLiveRev = v }}},
+		{ID: "sl#15", Demo: slReverse, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
+			Range: true, DefaultRangeValue: []float64{20, 50}, Reverse: true, OnRangeChange: func([]float64) {}}},
+		// 范围可拖拽：官方 draggableTrack（整段平移）。
+		{ID: "sl#16", Demo: slDraggable, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
+			Range: true, DefaultRangeValue: []float64{20, 50},
+			RangeOpts: kit.RangeOptions{DraggableTrack: true}, OnRangeChange: func(v []float64) { slLiveR16 = v }}},
+		// 动态增减节点：官方 editable（minCount 1/maxCount 5，初始 2 节点）。
+		{ID: "sl#17", Demo: slEditable, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
+			TrackID: "sl#17", Range: true, DefaultRangeValue: []float64{20, 80},
+			RangeOpts:     kit.RangeOptions{Editable: true, MinCount: 1, MaxCount: 5},
+			OnRangeChange: func(v []float64) { slLiveR17 = v }}},
+		// 逐 handle 失效：官方 disabled-handle（3 handle、中间失效、draggableTrack）。
+		{ID: "sl#18", Demo: slDraggable, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
+			Range: true, DefaultRangeValue: []float64{20, 50, 80},
+			DisabledHandles: []bool{false, true, false},
+			RangeOpts:       kit.RangeOptions{DraggableTrack: true, MinCount: 2, MaxCount: 5},
+			OnRangeChange:   func([]float64) {}}},
 	}
 }
 
@@ -148,14 +174,44 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"marks"] = float64(len(f.Props.Marks))
 		out[id+"included"] = f.Props.IncludedEnabled()
 		out[id+"tooltip_enabled"] = !(f.Props.Tooltip.FormatterSet && f.Props.Tooltip.Formatter == nil) && !f.Props.Disabled
+		out[id+"reverse"] = f.Props.Reverse
+		out[id+"draggable"] = f.Props.DraggableTrack()
+		out[id+"editable"] = f.Props.EditableEnabled()
+		if f.Props.Range {
+			out[id+"handles"] = float64(len(kit.SliderRangeValues(f.Props)))
+		} else {
+			out[id+"handles"] = 1.0
+		}
+		out[id+"disabled_handles"] = float64(countTrue(f.Props.DisabledHandles))
 	}
 	out["sl#0.value"] = slLive0
+	out["sl#14.value"] = slLiveRev
+	out["sl#16.live_range"] = fmtFloats(slLiveR16)
+	out["sl#17.live_range"] = fmtFloats(slLiveR17)
+	if len(slLiveR16) == 2 {
+		out["sl#16.span"] = slLiveR16[1] - slLiveR16[0]
+		out["sl#16.moved"] = slLiveR16[0] > 20+1e-9 && slLiveR16[1] > 50+1e-9
+	} else {
+		out["sl#16.span"] = -1.0
+		out["sl#16.moved"] = false
+	}
+	out["sl#17.handles_live"] = float64(len(slLiveR17))
 	out["sl#2.value"] = slLiveTip
 	out["sl.changes"] = fmtFloats(slChanges)
 	out["sl.change_count"] = float64(len(slChanges))
 	out["sl.after_count"] = float64(len(slAfters))
 	out["sl.tip_count"] = float64(slTipCount)
 	return out
+}
+
+func countTrue(bs []bool) int {
+	n := 0
+	for _, b := range bs {
+		if b {
+			n++
+		}
+	}
+	return n
 }
 
 func fmtFloats(vs []float64) string {
@@ -200,7 +256,7 @@ func sliderPageMeta() doc.Meta {
 			"滑动输入条（对齐 antd Slider 6.5.1：单值/range 双值、horizontal/vertical、marks 刻度、tooltip 值气泡、dots）",
 			"几何官方 prepareComponentToken verbatim：handleSize=controlHeightLG/4=10（hover 16）、railSize=4、dotSize=8、rootH=12、handleLineWidth=2（hover 2.5）",
 			"实例模式：rail/track/handle/dots/marks 全 paint 面读活态零重建；range 双值/vertical 纵向/marks 刻度/tooltip 值气泡（F4 PopupHost）",
-			"未实现：reverse/draggableTrack/editable/minCount/maxCount（range 对象子项）",
+			"未实现：multiple 渐变轨道/icon-slider/input-number 联动（组合/其它线）",
 		},
 		Demos: []doc.Demo{
 			{Title: slBasic, Note: "官方 basic：单值件 + range 双值件。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slBasic) }},
@@ -210,6 +266,9 @@ func sliderPageMeta() doc.Meta {
 			{Title: slVertical, Note: "官方 vertical：纵向轨道（orientation 优先），min 在底端。", Build: func(ctx kit.BuildContext) kit.Widget { return slCol(slVertical) }},
 			{Title: slMarks, Note: "官方 mark：刻度标签（included 单/双值、included=false、step=null 吸附）。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slMarks) }},
 			{Title: slTipFmt, Note: "官方 tip-formatter：tooltip formatter 常显 / formatter:null 关闭。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slTipFmt) }},
+			{Title: slReverse, Note: "官方 reverse：反向坐标轴（单值 + 双值）。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slReverse) }},
+			{Title: slDraggable, Note: "官方 draggableTrack/disabled-handle：整段拖拽 + 逐 handle 失效。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slDraggable) }},
+			{Title: slEditable, Note: "官方 editable：双击轨道增节点/双击 handle 删节点（minCount 1/maxCount 5）。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slEditable) }},
 		},
 		API: sliderAPITable(),
 	}

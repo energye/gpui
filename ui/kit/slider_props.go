@@ -17,10 +17,10 @@ import (
 	"github.com/energye/gpui/ui/theme"
 )
 
-// SliderProps configures one antd Slider（官方 API：单值/range 双值、
-// horizontal/vertical、marks 刻度、tooltip 值气泡、dots；reverse/
-// draggableTrack/editable/multiple 渐变/icon-slider/input-number 联动挂账；
-// 官方 width 100% → 桌面显式 Width 数值等价）.
+// SliderProps configures one antd Slider（官方 API：单值/range（可多 handle）、
+// horizontal/vertical、marks 刻度、tooltip 值气泡、dots、reverse、
+// draggableTrack/editable/minCount/maxCount；multiple 渐变/icon-slider/
+// input-number 联动挂账；官方 width 100% → 桌面显式 Width 数值等价）.
 type SliderProps struct {
 	// Min/Max 取值范围（官方默认 0/100）.
 	Min float64
@@ -32,18 +32,24 @@ type SliderProps struct {
 	ValueSet bool
 	// DefaultValue 非受控初值（单值模式）.
 	DefaultValue float64
-	// Range 双值模式（官方 range:true；range 对象子项 draggableTrack/
-	// editable/minCount/maxCount 挂账 DIFF-006）.
+	// Range 范围模式（官方 range:true 或 range 对象）.
 	Range bool
-	// RangeValue 三态受控范围值（range 模式，[v1,v2]；乱序自动排序、钳制）.
+	// RangeValue 三态受控范围值（range 模式，升序 N 元；乱序自动排序、钳制）.
 	RangeValue    []float64
 	RangeValueSet bool
-	// DefaultRangeValue 非受控范围初值（缺省 [min,max]）.
+	// DefaultRangeValue 非受控范围初值（缺省 [min,max]；editable 可 N 元）.
 	DefaultRangeValue []float64
+	// Reverse 反向坐标轴（官方 reverse：max 在起始端）.
+	Reverse bool
+	// RangeOpts range 对象子项（官方 range={{...}}；仅 range 模式生效）.
+	RangeOpts RangeOptions
 	// Dots 显示步进刻度点.
 	Dots bool
-	// Disabled blocks interaction（官方 disabled-handle demo 面）.
+	// Disabled 整组失效（官方 disabled）。
 	Disabled bool
+	// DisabledHandles 逐 handle 失效（官方 disabled=boolean[]，range 模式
+	// 按索引对齐；任一 handle 失效则 editable 自动停用）。
+	DisabledHandles []bool
 	// AutoFocus requests keyboard focus when mounted (official autoFocus).
 	AutoFocus bool
 	// Keyboard enables arrow/page/home/end stepping (official keyboard;
@@ -128,6 +134,60 @@ func (p SliderProps) IncludedEnabled() bool {
 	}
 	return true
 }
+
+// RangeOptions mirrors the official range object（range={{...}} 子项）.
+type RangeOptions struct {
+	// DraggableTrack 是否整段拖拽（官方 draggableTrack；仅 range 模式）。
+	DraggableTrack bool
+	// Editable 动态增减节点（官方 editable；与 DraggableTrack 互斥）。
+	Editable bool
+	// MinCount 最小节点数（官方 minCount，editable 下限；默认 0）。
+	MinCount int
+	// MaxCount 最大节点数（官方 maxCount，editable 上限；<=0=不限）。
+	MaxCount int
+}
+
+// DraggableTrack reports whether the range track segment is draggable.
+func (p SliderProps) DraggableTrack() bool { return p.Range && p.RangeOpts.DraggableTrack }
+
+// EditableEnabled reports whether handle add/remove via double-click is on
+// （官方 editable；draggableTrack 或任一 handle 失效时自动停用）.
+func (p SliderProps) EditableEnabled() bool {
+	if !p.Range || !p.RangeOpts.Editable || p.Disabled {
+		return false
+	}
+	if p.RangeOpts.DraggableTrack {
+		return false // 官方：editable 不能与 draggableTrack 同用
+	}
+	for _, d := range p.DisabledHandles {
+		if d {
+			return false // 任一 handle 失效 → editable 自动停用
+		}
+	}
+	return true
+}
+
+// DisabledAt reports whether handle i is disabled（整体或逐 handle 数组）.
+func (p SliderProps) DisabledAt(i int) bool {
+	if p.Disabled {
+		return true
+	}
+	if len(p.DisabledHandles) > i && p.DisabledHandles[i] {
+		return true
+	}
+	return false
+}
+
+// MinCount returns the editable minimum handle count（默认 0）.
+func (p SliderProps) MinCount() int {
+	if p.RangeOpts.MinCount > 0 {
+		return p.RangeOpts.MinCount
+	}
+	return 0
+}
+
+// MaxCount returns the editable maximum handle count（<=0 表示不限）.
+func (p SliderProps) MaxCount() int { return p.RangeOpts.MaxCount }
 
 // SliderTooltipFormatter returns the value bubble text（官方 formatter 缺省=
 // 数值字面量）。

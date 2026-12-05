@@ -290,3 +290,91 @@ func TestSlider_Tooltip(t *testing.T) {
 		t.Fatal("idle tooltip must hide")
 	}
 }
+
+// reverse：反向坐标轴（min 在右端；点击左端=最大值）。
+func TestSlider_ReverseAxis(t *testing.T) {
+	in := BuildSlider(DefaultScopeCtx(), SliderProps{Width: 200, Min: 0, Max: 100, Step: 1,
+		DefaultValue: 30, Reverse: true, OnChange: func(float64) {}})
+	// 左端 x=0 → axis=200（max 侧）→ 值 100。
+	in.onTapAt(0, 6)
+	if in.Value() != 100 {
+		t.Fatalf("reverse left tap = %v want 100", in.Value())
+	}
+	// 右端 x=200 → axis=0（min 侧）→ 值 0。
+	in.onTapAt(200, 6)
+	if in.Value() != 0 {
+		t.Fatalf("reverse right tap = %v want 0", in.Value())
+	}
+	// handle 中心轴坐标随 reverse 镜像（用全新实例，值仍为 30）。
+	fresh := BuildSlider(DefaultScopeCtx(), SliderProps{Width: 200, Min: 0, Max: 100, Step: 1,
+		DefaultValue: 30, Reverse: true})
+	off := fresh.r.SliderHandleX(30, 0, 100)
+	// 轴坐标（从 min 端起）= off+H/2；点击该轴坐标应得回 30。
+	if got := fresh.handleCenterAxis(0); got != off+fresh.r.HandleSize/2 {
+		t.Fatalf("reverse handle axis = %v want %v", got, off+fresh.r.HandleSize/2)
+	}
+}
+
+// draggableTrack：在段内按下拖动 → 两 handle 平移、跨度保持。
+func TestSlider_DraggableTrack(t *testing.T) {
+	var last []float64
+	in := BuildSlider(DefaultScopeCtx(), SliderProps{Width: 200, Min: 0, Max: 100, Step: 1,
+		Range: true, DefaultRangeValue: []float64{20, 50},
+		RangeOpts:     RangeOptions{DraggableTrack: true},
+		OnRangeChange: func(v []float64) { last = append([]float64{}, v...) }})
+	xAt := func(v float64) float64 { return in.pxOf(in.r.SliderHandleX(v, 0, 100)) }
+	in.onDragMove(xAt(35), 6) // 段内按下起拖（首帧 delta 0）
+	in.onDragMove(xAt(50), 6) // 右移 15 → [35,65]
+	got := in.RangeValues()
+	if len(got) != 2 || got[0] != 35 || got[1] != 65 {
+		t.Fatalf("draggable translate = %v want [35 65] (last=%v)", got, last)
+	}
+	in.onDragEnd()
+	if len(last) == 0 || last[len(last)-1] != 65 {
+		t.Fatalf("draggable onChange last = %v", last)
+	}
+}
+
+// editable：双击空轨道加 handle、双击 handle 删；minCount/maxCount 限幅。
+func TestSlider_Editable(t *testing.T) {
+	var last []float64
+	in := BuildSlider(DefaultScopeCtx(), SliderProps{Width: 200, Min: 0, Max: 100, Step: 1,
+		Range: true, DefaultRangeValue: []float64{20, 80},
+		RangeOpts:     RangeOptions{Editable: true, MinCount: 1, MaxCount: 5},
+		OnRangeChange: func(v []float64) { last = append([]float64{}, v...) }})
+	xAt := func(v float64) float64 { return in.pxOf(in.r.SliderHandleX(v, 0, 100)) }
+	// 双击空轨道 → 加 50。
+	in.onTapAt(xAt(50), 6)
+	in.onTapAt(xAt(50), 6)
+	if got := in.RangeValues(); len(got) != 3 || got[1] != 50 {
+		t.Fatalf("editable add = %v want [20 50 80] (last=%v)", got, last)
+	}
+	// 双击 handle 50 → 删。
+	in.onTapAt(xAt(50), 6)
+	in.onTapAt(xAt(50), 6)
+	if got := in.RangeValues(); len(got) != 2 {
+		t.Fatalf("editable remove = %v want 2 handles", got)
+	}
+	// maxCount=2 时加被限。
+	lim := BuildSlider(DefaultScopeCtx(), SliderProps{Width: 200, Min: 0, Max: 100, Step: 1,
+		Range: true, DefaultRangeValue: []float64{20, 80},
+		RangeOpts: RangeOptions{Editable: true, MinCount: 1, MaxCount: 2}})
+	lim.onTapAt(lim.pxOf(lim.r.SliderHandleX(50, 0, 100)), 6)
+	lim.onTapAt(lim.pxOf(lim.r.SliderHandleX(50, 0, 100)), 6)
+	if got := lim.RangeValues(); len(got) != 2 {
+		t.Fatalf("maxCount=2 must block add, got %v", got)
+	}
+	// minCount=2 时删被限。
+	minl := BuildSlider(DefaultScopeCtx(), SliderProps{Width: 200, Min: 0, Max: 100, Step: 1,
+		Range: true, DefaultRangeValue: []float64{20, 80},
+		RangeOpts: RangeOptions{Editable: true, MinCount: 2, MaxCount: 5}})
+	minl.onTapAt(minl.pxOf(minl.r.SliderHandleX(20, 0, 100)), 6)
+	minl.onTapAt(minl.pxOf(minl.r.SliderHandleX(20, 0, 100)), 6)
+	if got := minl.RangeValues(); len(got) != 2 {
+		t.Fatalf("minCount=2 must block remove, got %v", got)
+	}
+	// editable 与 draggableTrack 互斥（官方）。
+	if (SliderProps{Range: true, RangeOpts: RangeOptions{Editable: true, DraggableTrack: true}}).EditableEnabled() {
+		t.Fatal("editable+draggableTrack must be disabled")
+	}
+}

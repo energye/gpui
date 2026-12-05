@@ -48,6 +48,7 @@ type ResolvedSlider struct {
 	DotBorderColor  theme.Color
 	DotActiveBorder theme.Color
 	Width           float64
+	Reverse         bool
 	// marks：标签 colorTextDescription/active colorText，fontSize 14；
 	// 标签与轨道间距 4（官方 mark 定位 + 读数近似）。
 	MarkTextColor       theme.Color
@@ -86,6 +87,7 @@ func ResolveSlider(seed theme.Tokens, p SliderProps) ResolvedSlider {
 		DotBorderColor:       seed.ColorBorderSecondary,
 		DotActiveBorder:      seed.ColorPrimaryBorder,
 		Width:                p.Width,
+		Reverse:              p.Reverse,
 		MarkTextColor:        seed.ColorTextDescription,
 		MarkTextActiveColor:  seed.ColorText,
 		MarkFontSize:         seed.FontSize,
@@ -162,8 +164,9 @@ func (r ResolvedSlider) SliderSnap(x float64, min, max, step float64) float64 {
 	return v
 }
 
-// SliderRangeValues resolves the initial range pair from props（受控读
-// RangeValue；非受控读 DefaultRangeValue；缺省 [min,max]，升序钳制）。
+// SliderRangeValues resolves the initial range values from props（受控读
+// RangeValue；非受控读 DefaultRangeValue；缺省 [min,max]；N 元升序钳制——
+// editable 可多于两个 handle）。
 func SliderRangeValues(p SliderProps) []float64 {
 	min, max := SliderRange(p)
 	var raw []float64
@@ -171,12 +174,6 @@ func SliderRangeValues(p SliderProps) []float64 {
 		raw = p.RangeValue
 	} else {
 		raw = p.DefaultRangeValue
-	}
-	a, b := min, max
-	if len(raw) >= 2 {
-		a, b = raw[0], raw[1]
-	} else if len(raw) == 1 {
-		a = raw[0]
 	}
 	clamp := func(v float64) float64 {
 		if v < min {
@@ -187,11 +184,15 @@ func SliderRangeValues(p SliderProps) []float64 {
 		}
 		return v
 	}
-	a, b = clamp(a), clamp(b)
-	if a > b {
-		a, b = b, a
+	if len(raw) == 0 {
+		return []float64{min, max}
 	}
-	return []float64{a, b}
+	out := make([]float64, len(raw))
+	for i, v := range raw {
+		out[i] = clamp(v)
+	}
+	sort.Float64s(out)
+	return out
 }
 
 // SliderMarkValues returns the mark keys in ascending order（官方 marks

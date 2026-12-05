@@ -3915,3 +3915,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（Range/RangeValue/Marks/Included/Tooltip/OnRangeChange）U；视觉（中段填充、刻度标签、值气泡）U；交互（range 最近 handle、marks 吸附、tooltip 触发）U；动态 无（hover 过渡仍 DIFF-002）。
 - **未做（如实标注）**：reverse/draggableTrack/editable/minCount/maxCount（DIFF-006）、hover handle 过渡动效（DIFF-002）、classNames/styles 剩余面（DIFF-007）、tooltip 平台面 getPopupContainer/autoAdjustOverflow（DIFF-001 C11-B）、multiple 渐变轨道/icon-slider/input-number 联动（组合/其它线）。
 - **提交**：本提交（`[组件] Slider 片3：range 双值/tooltip 值气泡/marks 刻度`）。
+
+### 能力轮（Slider 片 4）：reverse/draggableTrack/editable/minCount/maxCount（2026-12-05）
+
+- **真源/现象**：官方 range 对象子项——`reverse`（反向坐标轴）、`draggableTrack`（整段拖拽）、`editable`（双击增减节点，minCount/maxCount 限幅，与 draggableTrack 互斥）、`disabled=boolean[]`（逐 handle 失效）与多 handle（editable/demo 用 3 handle）。现状固定双 handle、无反向/整段拖拽/增删（DIFF-006）。
+- **实现（Slider 专属）**：①值模型泛化为升序 N 元（`values []float64`）；`RangeOptions{DraggableTrack,Editable,MinCount,MaxCount}` + `Reverse` + `DisabledHandles []bool`；②`ResolvedSlider.Reverse` + `pxOf/pyOf/axisPos/fillPixels/handleCenterAxis` 反向感知（横向从右起、纵向从顶起），handle/dots/marks/填充统一走映射；③draggableTrack：按开口段（不含 handle 命中区）整段平移、两端同向保序不越邻；editable：单击仅 handle 移动、双击（≤400ms 同轴）空轨道增节点/handle 删节点，minCount/maxCount 限幅、与 draggableTrack 互斥、任一 handle 失效自动停用；④逐 handle 失效：不可移动、含失效段的段不整段拖拽；⑤键盘 N 元：活动 handle 夹在相邻 handle 之间。
+- **spec**：api reverse/draggableTrack/editable/minCount/maxCount 标注改实现字段，删 DIFF-006；新增分区「反向」（SL-rv1/rv2 真窗点击→值 91）、「范围可拖拽」（SL-dt1、SL-dh1 逐 handle 失效、SL-dt2 真窗整段拖拽 moved+span=30）、「动态增减节点」（SL-ed1、SL-ed2 真窗双击加节点 handles=3）；窗新增 sl#14..sl#18。
+- **验收证据**：单测 `TestSlider_ReverseAxis`/`TestSlider_DraggableTrack`/`TestSlider_Editable`（含 min/max 限幅、互斥）；四主题 `--audit` failed=0（含反向点击 91/整段拖拽/双击加节点）、`-spec-auto` failed=0、`-fp`（重基线：新增 5 件）check Δ=0；`api-audit` red=0（26 implemented）、coverage PASS。
+- **冗余复盘**：反向/整段/增删全部落在既有 `values` 模型与 `pxOf/pyOf/axisPos/fillPixels` 单一映射层（未新造第二套几何）；整段拖拽复用 `commitRange`+`snapAxis`；增删复用 `normalizeRange`+`clampValue`；失效复用 `DisabledAt`（单/逐 handle 统一）。
+- **根因与修复层**：range 子项缺失根因=固定双 handle 值模型 + 无反向映射 + 无增删/整段操作 → 在 Slider 组件层泛化值模型与几何映射（能力所在层），非示例绕。
+- **方案取舍**：值模型用 N 元升序 slice（editable 可多 handle、单值仍 len1），反向在几何映射层单点处理（paint/交互/键盘同源）；整段拖拽按「开口段」判定（handle 命中区归 handle 拖动）；editable 单击空轨道不移动（避免与双击增删冲突），双击判定用 400ms/4px 窗。
+- **完美形态四象限**：API（Reverse/RangeOptions/DisabledHandles）U；视觉（反向轴、逐 handle 失效、多 handle）U；交互（整段拖拽、双击增删、相邻钳制）U；动态 无（hover 过渡仍 DIFF-002）。
+- **未做（如实标注）**：hover handle 过渡动效（DIFF-002）、classNames/styles 剩余面（DIFF-007）、tooltip 平台面 getPopupContainer/autoAdjustOverflow（DIFF-001）、multiple 渐变轨道/icon-slider/input-number 联动（组合/其它线）。
+- **提交**：本提交（`[组件] Slider 片4：reverse/draggableTrack/editable/minCount/maxCount`）。
