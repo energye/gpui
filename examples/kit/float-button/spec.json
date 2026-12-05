@@ -70,7 +70,7 @@
       "table": "共同的 API",
       "parent": "共同的 api",
       "desc": "气泡卡片的内容",
-      "kit": "diff:DIFF-001"
+      "kit": "FloatButtonProps.Tooltip"
     },
     {
       "name": "type",
@@ -680,13 +680,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "tooltip 浮层",
-      "official": "tooltip 悬停显示气泡",
-      "kit": "只存文案，浮层挂 F4",
-      "why": "依赖 F4 浮层"
-    },
-    {
       "id": "DIFF-002",
       "item": "draggable 拖拽",
       "official": "第三方 dnd-kit 拖动定位",
@@ -746,7 +739,6 @@
     "demoCoverage": "basic/type/shape/content/tooltip/badge/group/group-menu/placement/controlled/back-top 全实现",
     "fixtures": "fb#0 default / fb#1 primary / fb#2 square / fb#3 content / fb#4 badge count / fb#5 badge dot / fb#6 disabled / grp#0 普通组 / grp#1 菜单 / bt#0 BackTop",
     "gaps": [
-      "tooltip(DIFF-001)",
       "draggable(DIFF-002)",
       "classNames(DIFF-003)",
       "href(DIFF-004)",
@@ -1344,7 +1336,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "tooltip F4 DIFF-001",
       "draggable 第三方 DIFF-002",
       "classNames C11 DIFF-003",
       "href DIFF-004",

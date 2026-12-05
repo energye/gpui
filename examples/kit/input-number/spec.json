@@ -258,7 +258,7 @@
       "table": "API",
       "parent": "",
       "desc": "字符值模式，开启后支持高精度小数。同时 `onChange` 将返回 string 类型",
-      "kit": "diff:DIFF-007"
+      "kit": "InputNumberProps.StringMode"
     },
     {
       "name": "mode",
@@ -1413,9 +1413,9 @@
     {
       "id": "DIFF-002",
       "item": "addonBefore/After",
-      "official": "前后置标签",
-      "kit": "deprecated→Space.Compact（F5）",
-      "why": "官方废弃"
+      "official": "已废弃但仍渲染（Compact+SpaceAddon 前后置标签）",
+      "kit": "无对应字段，由外部 Space.Compact 组合替代",
+      "why": "官方 deprecated 但保留渲染；1:1 字面缺口，待补 addon 字段（C 类）"
     },
     {
       "id": "DIFF-003",
@@ -1425,25 +1425,11 @@
       "why": "桌面无 CSS class"
     },
     {
-      "id": "DIFF-004",
-      "item": "changeOnBlur",
-      "official": "失焦触发 onChange",
-      "kit": "焦点回写挂账",
-      "why": "焦点回写 P1"
-    },
-    {
       "id": "DIFF-006",
       "item": "formatter info 参数",
       "official": "formatter(value,{userTyping,input}) / parser(string)",
       "kit": "Formatter(value) / Parser(string) 已接；userTyping/input 无桌面对应",
       "why": "C11-B：web 输入态 info 参数"
-    },
-    {
-      "id": "DIFF-007",
-      "item": "stringMode",
-      "official": "高精度 string 值",
-      "kit": "float64 值",
-      "why": "stringMode P1"
     }
   ],
   "benchmark": {
@@ -1465,10 +1451,8 @@
       "Form.Item(DIFF-001)",
       "addon(DIFF-002)",
       "classNames(DIFF-003)",
-      "changeOnBlur(DIFF-004)",
       "键盘滚轮(DIFF-005)",
       "formatter函数(DIFF-006)",
-      "stringMode(DIFF-007)",
       "spinner(DIFF-008)"
     ],
     "perf": {
@@ -2259,10 +2243,8 @@
       "Form.Item F5",
       "addon deprecated",
       "classNames C11",
-      "changeOnBlur",
       "键盘滚轮",
       "formatter函数",
-      "stringMode",
       "spinner",
       "style-class/_semantic 工具不入窗"
     ]

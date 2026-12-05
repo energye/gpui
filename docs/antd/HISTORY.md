@@ -3798,3 +3798,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（Tooltip 新增；group/backtop 消费既有）U；视觉（3 层阴影/浮层/可见性）U；交互（click/hover 开合/回顶/tooltip）U；动态（菜单 open/close 动效挂 DIFF-动效池）。
 - **未做（如实标注）**：菜单 open/close 过渡动效（motion 池）；boxShadow Impeller 近似非逐层像素 1:1（声明的近似）；classNames；float-button 4 主题 official + officialcheck 映射 follow-up（default official_dom 在）。
 - **提交**：本提交（`[组件] FloatButton 收口：shadow/绝对浮层/hover/tooltip/backtop 可见性（⛔→🟩）`）。
+
+### 台账纠错轮：三条已实现差异去假账（2026-12-05）
+
+- **轮次类型**：基准升级（台账对账，无源码能力改动）。
+- **现象/真源**：`spectools api-audit` 对全组件跑出 4 条 `spec.differences` 仍把「已实现功能」标成 DIFF——InputNumber `stringMode`(DIFF-007)/`changeOnBlur`(DIFF-004) 已在 e316d614 与焦点回写落地并有单测，FloatButton `tooltip`(DIFF-001) 已在 01080e1d 复用 Tooltip 落地，Typography `Paragraph 内嵌 Text 混排`(DIFF-006) 已在 21769b6f 用 Segments 内联 runs 落地；Select 复核后 `virtual/placement/optgroup` 台账已正常（无过期项）。
+- **修正内容（spec.json 台账，无代码）**：①input-number：`stringMode` 标注改 `InputNumberProps.StringMode`、删 DIFF-007；`changeOnBlur` 删不再引用的 DIFF-004（api 行本已指实现）；DIFF-002 addon 表述改为「官方 deprecated 但仍渲染，kit 无字段=1:1 字面缺口（C 类待补）」；gaps/notes 同步去陈旧行。②float-button：`tooltip` 改 `FloatButtonProps.Tooltip`、删 DIFF-001 及 gaps/notes 引用。③typography：DIFF-006 kit 改为「Segments 内联 runs 已实现（strong/code/mark 同段混排 + 逐 run chrome）」，gaps/notes 去掉已回填项；italic 仍如实挂 DIFF-005。
+- **验收证据**：`api-audit` 三组件 red=0 且状态翻转——input-number implemented 25→26、diff 6→5（stringMode/changeOnBlur=implemented）；float-button implemented 18→19、diff 7→6（tooltip=implemented）；typography implemented 54/diff 9 不变（DIFF-006 为非 API 条目）。`coverage` 三组件 PASS（missing 0）。`plancheck` 🟩74/⛔0、`dockey` OK、`roundgate` OK。
+- **冗余复盘**：仅删/改 spec 台账条目，无新增实现、无第二份能力；Select 复核确认无需改动，避免为「凑动作」制造无意义差异项。
+- **根因与修复层**：根因=能力落地时 spec.differences 未同步（台账滞后于代码），修复落在台账真源 spec.json；不在代码层做任何「让审计变绿」的绕行。
+- **方案取舍**：采用「api 行指向实现字段 + 删除过期 DIFF」而非「保留 DIFF 并在 why 里注已实现」——DIFF 语义=未闭合差异，已实现仍留 DIFF 会持续掩盖真实 1:1 缺口；未顺带重构 select DIFF-005 粗颗粒（该表把 loading/showArrow/maxTagTextLength/filterSort 等真实缺口归入平台差异，已记入 C backlog 另行收口，避免台账轮混入功能面改动）。
+- **完美形态四象限**：本轮为台账口径修正，四象限实现面不变（input-number/float-button/typography 四主题双车道/官方读数基线均在上一轮已绿）。
+- **未做（如实标注）**：select DIFF-005 颗粒度收敛（真实功能缺口显式登记）归 C backlog；InputNumber addonBefore/After（官方 deprecated 但仍渲染）作为 C 类字面缺口待补。
+- **提交**：本提交（`[台账] 去假账：stringMode/changeOnBlur/tooltip/内嵌混排 DIFF 同步`）。

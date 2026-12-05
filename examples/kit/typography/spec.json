@@ -2128,8 +2128,8 @@
       "id": "DIFF-006",
       "item": "Paragraph 内嵌 Text 混排",
       "official": "JSX 内嵌 strong/code/mark",
-      "kit": "官方文案逐行拆摆(strong/code/mark 独立实例)",
-      "why": "已实现（Segments 内联 runs + 逐 run chrome）；余 italic 走 render/text 轴(DIFF-005)"
+      "kit": "Segments 内联 runs 已实现（strong/code/mark 同段混排 + 逐 run chrome）",
+      "why": "已实现，与官方 JSX 内嵌等价；余 italic 走 render/text 轴(DIFF-005)"
     },
     {
       "id": "DIFF-007",
@@ -2195,7 +2195,6 @@
     "gaps": [
       "italic 渲染面(render/text AxisItalic 轴接线,渲染线工单 DIFF-005)",
       "操作符 chrome(copy/edit/expand 图标)待组件线 DIFF-002",
-      "内嵌混排待 RichLabel 面 DIFF-006",
       "数值指纹基线自动生成(Step 8.5 工具链)落地后 golden.baseline 回填",
       "rtl/dark 主题维度待独立轮"
     ],
@@ -3839,8 +3838,7 @@
   "notes": {
     "p1": [
       "操作符 chrome 图标面(DIFF-002)",
-      "italic 渲染面(渲染线工单 DIFF-005)",
-      "内嵌混排 RichLabel(DIFF-006)"
+      "italic 渲染面(渲染线工单 DIFF-005)"
     ],
     "skip": [
       "hover/press/focus 反馈: 展示组件官方样式无规则",
