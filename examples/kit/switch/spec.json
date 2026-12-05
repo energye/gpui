@@ -92,7 +92,7 @@
       "table": "API",
       "parent": "",
       "desc": "自动聚焦",
-      "kit": "diff:DIFF-004"
+      "kit": "SwitchProps.AutoFocus"
     },
     {
       "name": "onChange",
@@ -1027,13 +1027,6 @@
       "why": "能力增量"
     },
     {
-      "id": "DIFF-004",
-      "item": "autoFocus",
-      "official": "挂载后自动聚焦",
-      "kit": "挂账（F0-4 焦点环机制已建，接线另轮）",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-005",
       "item": "classNames/styles 剩余面",
       "official": "root/content/indicator 三节点任意覆盖",
@@ -1053,13 +1046,6 @@
       "official": "active 时 inner margin ±2×trackPadding",
       "kit": "按压把手 -30% 拉伸已实现；inner 微移挂账",
       "why": "能力增量"
-    },
-    {
-      "id": "DIFF-008",
-      "item": "键盘空格切换",
-      "official": "button 元素空格/回车切换",
-      "kit": "挂账（同 Button 交互面口径）",
-      "why": "能力增量"
     }
   ],
   "benchmark": {
@@ -1076,10 +1062,8 @@
       "wave DIFF-001",
       "children 图标组合 DIFF-002",
       "spin 旋转 DIFF-003",
-      "autoFocus DIFF-004",
       "classNames 剩余面 DIFF-005",
-      "RTL DIFF-006",
-      "键盘切换 DIFF-008"
+      "RTL DIFF-006"
     ]
   },
   "case": {

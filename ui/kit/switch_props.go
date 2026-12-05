@@ -35,6 +35,8 @@ type SwitchProps struct {
 	UncheckedChildren string
 	// Disabled blocks toggle and paints the muted face.
 	Disabled bool
+	// AutoFocus requests keyboard focus when mounted (official autoFocus).
+	AutoFocus bool
 	// Loading shows the spinner in handle and blocks toggle（官方
 	// mergedDisabled=disabled||loading；spin 旋转动效挂账 DIFF-003——
 	// 静态油漆同 Skeleton active DIFF-005 口径）.

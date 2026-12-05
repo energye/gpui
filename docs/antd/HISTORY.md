@@ -3837,3 +3837,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（Icon 组合面）U；视觉（组合块几何、图标入画、RTL 镜像）U；交互（镜像后命中区同构）U；动态 无（wave 仍 DIFF-001）。
 - **未做（如实标注）**：onFocus/onBlur/ref focus()（DIFF-007）；vertical/block（DIFF-009/011）；-1px 边框折叠（DIFF-010）；四主题 officialcheck 映射。
 - **提交**：本提交（`[组件] Radio 片2：label 图标组合/RTL 视觉镜像`）。
+
+### 能力轮（Switch 片 1）：键盘切换 + autoFocus（2026-12-05）
+
+- **真源/现象**：官方 Switch 是 button 元素——Space/Enter 切换、点击聚焦、autoFocus；现状无焦点节点注册，键盘不可用（DIFF-008/004）。
+- **实现（Switch 专属）**：`SwitchProps.AutoFocus`；region 加 `Focusable: !Loading` 与 TabIndex（loading 为 -1），`keyDown` Space/Enter 切换（disabled/loading 吞键不切换）、`OnActivate` 置 nil；点击 toggle 先 RequestFocus；switchState 负责窗口焦点注册/换节点沿用焦点（同 Radio/Input 范式）。
+- **spec**：api autoFocus 标注改 `SwitchProps.AutoFocus`；删 DIFF-004/008 与 gaps 同步；main.go 未实现清单更新。
+- **验收证据**：单测 `TestSwitch_KeyboardToggle`（Space/Enter 翻转、loading 吞键）；四主题 `--audit` failed=0、`-spec-auto` failed=0、`-fp check` Δ 过阈；`api-audit` red=0（13 implemented）、coverage PASS。
+- **冗余复盘**：焦点注册/换节点沿用 Radio/Input 既有范式；键盘语义复用 focus.KeyEvent；无第二份键盘实现；未新造渲染件。
+- **根因与修复层**：键盘缺失根因=Switch 从未注册焦点节点 → 在 Switch 组件层补注册+键路由（能力所在层）。
+- **方案取舍**：Space/Enter 均切换（官方 button 语义），loading 走 mergedDisabled 吞键；autoFocus 在首次注册节点后 RequestFocus（换节点沿袭焦点）。
+- **完美形态四象限**：API（AutoFocus；键盘为行为面）U；视觉 不变；交互（Space/Enter/点击聚焦）U；动态 无。
+- **未做（如实标注）**：checkedChildren 图标组合（DIFF-002）、loading spin 旋转（DIFF-003）、RTL（DIFF-006）、press inner 微移（DIFF-007）、wave（DIFF-001）。
+- **提交**：本提交（`[组件] Switch 片1：键盘切换/autoFocus`）。

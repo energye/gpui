@@ -13,6 +13,7 @@ package kit
 import (
 	"testing"
 
+	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -168,5 +169,21 @@ func TestSwitchInstance_ToggleSemantics(t *testing.T) {
 	in3.toggle()
 	if in3.Checked() || len(onChange) != len(onChange) {
 		t.Fatalf("loading toggle must be suppressed")
+	}
+}
+
+// 键盘语义：Space/Enter 切换（官方 button）；loading/disabled 吞键不切换。
+func TestSwitch_KeyboardToggle(t *testing.T) {
+	var got []bool
+	in := BuildSwitch(DefaultScopeCtx(), SwitchProps{OnChange: func(v bool) { got = append(got, v) }})
+	if !in.keyDown(focus.KeyEvent{KeyCode: focus.KeySpace, Pressed: true}) || !in.Checked() || len(got) != 1 {
+		t.Fatalf("space toggle = %v %v", in.Checked(), got)
+	}
+	if !in.keyDown(focus.KeyEvent{KeyCode: focus.KeyEnter, Pressed: true}) || in.Checked() || len(got) != 2 {
+		t.Fatalf("enter toggle = %v %v", in.Checked(), got)
+	}
+	load := BuildSwitch(DefaultScopeCtx(), SwitchProps{Loading: true, OnChange: func(v bool) { got = append(got, v) }})
+	if !load.keyDown(focus.KeyEvent{KeyCode: focus.KeySpace, Pressed: true}) || load.Checked() || len(got) != 2 {
+		t.Fatalf("loading must swallow key, checked=%v", load.Checked())
 	}
 }

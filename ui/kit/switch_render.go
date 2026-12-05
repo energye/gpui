@@ -15,6 +15,7 @@ package kit
 // checked|value 别名按官方 useControlledState 语义合并）。
 
 import (
+	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
@@ -125,12 +126,20 @@ func (in *SwitchInstance) refresh() {
 	outer := rendering.RenderObject(in.track)
 	if !p.Disabled {
 		in.region = behavior.NewInteractiveRegion(behavior.InteractiveConfig{
-			Label: p.TrackID, Loading: p.Loading,
+			Label: p.TrackID, Loading: p.Loading, Focusable: !p.Loading,
 		}, in.track)
 		in.region.SetDebugName("switch-" + p.TrackID)
 		in.region.OnTap = in.toggle
 		in.region.OnStateChange = in.repaintState
 		outer = in.region
+		if node := in.FocusNode(); node != nil {
+			node.TabIndex = 0
+			if p.Loading {
+				node.TabIndex = -1
+			}
+			node.OnKey = in.keyDown
+			node.OnActivate = nil // 激活走 keyDown（官方 button 的 Space/Enter）
+		}
 	}
 	in.outer = outer
 	in.reposition()
@@ -252,11 +261,39 @@ func (in *SwitchInstance) paintTrack(pc *rendering.PaintContext, size rendering.
 		r.HandleBg.R, r.HandleBg.G, r.HandleBg.B, r.HandleBg.A*alpha)
 }
 
+// FocusNode exposes the keyboard focus node（窗口焦点注册用）.
+func (in *SwitchInstance) FocusNode() *focus.FocusNode {
+	if in == nil || in.region == nil {
+		return nil
+	}
+	return in.region.Ctl().FocusNode()
+}
+
+// keyDown activates on Space/Enter（官方 button 元素键盘语义）.
+func (in *SwitchInstance) keyDown(e focus.KeyEvent) bool {
+	if in == nil || !e.Pressed {
+		return false
+	}
+	switch e.KeyCode {
+	case focus.KeySpace, focus.KeyEnter, focus.KeyEnterASCII:
+		if in.muted() {
+			return true // 禁用/加载中吞键，不切换
+		}
+		in.toggle()
+		return true
+	}
+	return false
+}
+
 // toggle flips checked and fires the callbacks（官方 changeHandler：
 // setChecked + onChange；受控只回调不落库；loading 抑制激活）.
 func (in *SwitchInstance) toggle() {
 	if in.props.Loading {
 		return
+	}
+	// 官方 button：指针点击同样聚焦。
+	if n := in.FocusNode(); n != nil {
+		n.RequestFocus()
 	}
 	next := !in.Checked()
 	if !in.props.CheckedSet {
