@@ -3902,3 +3902,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（Vertical/Orientation）U；视觉（纵向轨/段/handle/dots）U；交互（纵向 tap/drag 轴换算）U；动态 无。
 - **未做（如实标注）**：range 双值（DIFF-003）、marks（DIFF-005）、reverse/draggableTrack/editable（DIFF-006）、tooltip 值提示（DIFF-001）、hover 过渡（DIFF-002）、classNames 剩余（DIFF-007）。
 - **提交**：本提交（`[组件] Slider 片2：vertical/orientation 纵向`）。
+
+### 能力轮（Slider 片 3）：range 双值 + tooltip 值气泡 + marks 刻度（2026-12-05）
+
+- **真源/现象**：官方 `range`（双 handle + 中段填充）、`marks`（刻度标签 + included 分段 + step=null 吸附到 marks 键）、`tooltip`（值气泡，悬停/聚焦/拖动显示，formatter 文案、formatter:null 关闭、open 锁定）。现状单值、无刻度、无值提示（DIFF-001/003/005）。
+- **实现（Slider 专属）**：①值模型改 `values []float64`（单值 len1 / range len2 升序钳制）；`RangeValue/DefaultRangeValue/OnRangeChange/OnRangeAfterChange`；range 交互（点击/拖拽移动最近 handle、首帧锁定活动 handle、交叉自动换位保序、键盘作用活动 handle 且不越过另一 handle）；②`Marks map[float64]string` + `Included`（默认 true；marks+included=false 隐藏填充）+ `SliderSnapToMarks`（step<=0 时吸附到 mark 键/min/max）；轨道下方（横向）/右侧（纵向）画标签（colorTextDescription / active colorText），盒高/宽随标签区扩展；③`Tooltip SliderTooltipProps{Open,DefaultOpen,Placement,Formatter}`：值气泡走 F4 PopupHost，锚到 handle 的页面 rect（首帧布局后 Post 登记，避免 build 期 track 未布局 AbsRenderRect=0），hover/focus/drag 触发，formatter 文案；窗根叠 `kit.PopupHost{}` 出流。④range 拖拽/键盘收尾回调 OnRangeAfterChange。
+- **spec**：新增分区「刻度标记」（SL-m1）+「自定义 Tooltip」（SL-tf1 formatter / SL-tf2 气泡出流可见，真窗 exists `sl#12.slider-tip`）+ 事件区 SL-r1 range 面；删 DIFF-003/005，DIFF-001 收窄为 tooltip 平台面（getPopupContainer/autoAdjustOverflow），DIFF-006 收编 range 对象子项；窗新增 sl#6..sl#13（range/marks/tooltip），TrackID 用于稳定气泡 id。
+- **验收证据**：单测 `TestSlider_RangeDualValue`/`TestSlider_Marks`/`TestSlider_Tooltip`；四主题 `--audit` failed=0、`-spec-auto` failed=0、`-fp`（重基线：range/marks/气泡入画）check Δ=0；`api-audit` red=0（21 implemented）、coverage PASS；气泡真窗 TrackedRect `sl#12.slider-tip` 47×34 可定位。
+- **冗余复盘**：气泡复用 `ResolveTooltip` 配色 + `PopupRegistry`/`PopupHost`/`overlay.Resolve`（与 Tooltip 同机制，非第二套浮层）；marks 吸附单函数 `SliderSnapToMarks`（键盘/点击/拖拽共用）；range 值与单值共用 `SliderHandleX/SliderSnap` 轴换算；marks 标签几何与 dots 共用 axis 映射。
+- **根因与修复层**：range/marks/tooltip 缺失根因=值模型单值、无刻度渲染、无浮层接线 → 均在 Slider 组件层补齐（能力所在层）；tooltip 首帧锚点错位的根因=build 期新 track 未布局（AbsRenderRect=0），修法=布局后 Post 登记（非示例绕）。
+- **方案取舍**：tooltip 走 F4 PopupHost 出流（与 Tooltip/Popover 一致，避免 in-tree 裁剪/撑高）；marks 标签在轨道下方/右侧（官方 with-marks 读法），盒尺寸随标签区扩展；range 交叉自动换位保序（官方 handle 不越界语义）。
+- **完美形态四象限**：API（Range/RangeValue/Marks/Included/Tooltip/OnRangeChange）U；视觉（中段填充、刻度标签、值气泡）U；交互（range 最近 handle、marks 吸附、tooltip 触发）U；动态 无（hover 过渡仍 DIFF-002）。
+- **未做（如实标注）**：reverse/draggableTrack/editable/minCount/maxCount（DIFF-006）、hover handle 过渡动效（DIFF-002）、classNames/styles 剩余面（DIFF-007）、tooltip 平台面 getPopupContainer/autoAdjustOverflow（DIFF-001 C11-B）、multiple 渐变轨道/icon-slider/input-number 联动（组合/其它线）。
+- **提交**：本提交（`[组件] Slider 片3：range 双值/tooltip 值气泡/marks 刻度`）。

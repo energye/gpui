@@ -180,3 +180,113 @@ func TestSlider_VerticalGeometry(t *testing.T) {
 		t.Fatal("orientation horizontal must win")
 	}
 }
+
+// range 双值：默认 [min,max]、归一排序、tap 移动最近 handle、拖拽锁定、升序保持。
+func TestSlider_RangeDualValue(t *testing.T) {
+	c := DefaultScopeCtx()
+	var ranges [][]float64
+	var after [][]float64
+	in := BuildSlider(c, SliderProps{Width: 200, Min: 0, Max: 100, Step: 1, Range: true,
+		DefaultRangeValue: []float64{20, 50},
+		OnRangeChange:      func(v []float64) { ranges = append(ranges, append([]float64{}, v...)) },
+		OnRangeAfterChange: func(v []float64) { after = append(after, append([]float64{}, v...)) }})
+	rv := in.RangeValues()
+	if len(rv) != 2 || rv[0] != 20 || rv[1] != 50 {
+		t.Fatalf("range init = %v want [20 50]", rv)
+	}
+	// 点击靠近低位 handle（x 对应 ~20）→ 移动 handle0。
+	in.onTapAt(in.r.SliderHandleX(20, 0, 100)+in.r.HandleSize/2, 6)
+	if got := in.RangeValues(); got[0] != 20 {
+		t.Fatalf("tap near low = %v", got)
+	}
+	// 拖到高位（~80）→ 若锁 handle0 且越过 50 则交叉换位，值升序保持。
+	in.onDragMove(in.r.SliderHandleX(80, 0, 100)+in.r.HandleSize/2, 6)
+	got := in.RangeValues()
+	if got[0] > got[1] {
+		t.Fatalf("range must stay sorted, got %v", got)
+	}
+	in.onDragEnd()
+	if len(after) != 1 || len(after[0]) != 2 {
+		t.Fatalf("range onChangeComplete = %v", after)
+	}
+	// 受控不落库。
+	in2 := BuildSlider(c, SliderProps{Width: 200, Range: true, RangeValue: []float64{10, 40}, RangeValueSet: true,
+		OnRangeChange: func(v []float64) { ranges = append(ranges, v) }})
+	in2.onTapAt(in.r.SliderHandleX(90, 0, 100)+in.r.HandleSize/2, 6)
+	if got := in2.RangeValues(); got[0] != 10 || got[1] != 40 {
+		t.Fatalf("controlled range must not commit, got %v", got)
+	}
+	// 缺省 range 初值 = [min,max]。
+	in3 := BuildSlider(c, SliderProps{Width: 200, Range: true})
+	if got := in3.RangeValues(); got[0] != 0 || got[1] != 100 {
+		t.Fatalf("default range = %v want [0 100]", got)
+	}
+}
+
+// marks：升序键、step=null 吸附到 mark 键、included=false 隐藏填充。
+func TestSlider_Marks(t *testing.T) {
+	c := DefaultScopeCtx()
+	marks := map[float64]string{0: "0°C", 26: "26°C", 37: "37°C", 100: "100°C"}
+	keys := SliderMarkValues(marks)
+	if len(keys) != 4 || keys[0] != 0 || keys[1] != 26 || keys[2] != 37 || keys[3] != 100 {
+		t.Fatalf("mark keys = %v", keys)
+	}
+	// step<=0 + marks：吸附到最近 mark（含 min/max）。
+	in := BuildSlider(c, SliderProps{Width: 200, Min: 0, Max: 100, Marks: marks, DefaultValue: 37})
+	if got := in.snapAxis(in.r.SliderHandleX(30, 0, 100) + in.r.HandleSize/2); got != 26 && got != 37 {
+		t.Fatalf("mark snap = %v want 26/37", got)
+	}
+	if got := in.snapAxis(in.r.SliderHandleX(50, 0, 100) + in.r.HandleSize/2); got != 37 {
+		t.Fatalf("mark snap mid = %v want 37", got)
+	}
+	// included 默认 true；显式 false 隐藏填充。
+	if !(SliderProps{}).IncludedEnabled() {
+		t.Fatal("included default must be true")
+	}
+	if (SliderProps{Included: false, IncludedSet: true}).IncludedEnabled() {
+		t.Fatal("included=false must be honored")
+	}
+	off := BuildSlider(c, SliderProps{Width: 200, Marks: marks, Included: false, IncludedSet: true, DefaultValue: 37})
+	if off.trackFillVisible() {
+		t.Fatal("included=false + marks must hide track fill")
+	}
+	on := BuildSlider(c, SliderProps{Width: 200, Marks: marks, DefaultValue: 37})
+	if !on.trackFillVisible() {
+		t.Fatal("included default must show track fill")
+	}
+	// marks 标签区：box 高 = RootH + 标签区。
+	if _, h := on.Size(); h <= on.r.RootH {
+		t.Fatalf("marks box height = %v must exceed rootH %v", h, on.r.RootH)
+	}
+}
+
+// tooltip：formatter 文案、formatter:null 关闭、lockOpen 常显。
+func TestSlider_Tooltip(t *testing.T) {
+	c := DefaultScopeCtx()
+	in := BuildSlider(c, SliderProps{Width: 200, Min: 0, Max: 100, DefaultValue: 30,
+		Tooltip: SliderTooltipProps{Formatter: func(v float64) string { return "30%" }, FormatterSet: true}})
+	if !in.tooltipEnabled() {
+		t.Fatal("tooltip must be enabled")
+	}
+	if got := SliderTooltipFormatter(in.props.Tooltip, 30); got != "30%" {
+		t.Fatalf("formatter = %v", got)
+	}
+	// 默认数值文案。
+	if got := SliderTooltipFormatter(SliderTooltipProps{}, 30); got != "30" {
+		t.Fatalf("default formatter = %v want 30", got)
+	}
+	// formatter:null 关闭。
+	off := BuildSlider(c, SliderProps{Width: 200, Tooltip: SliderTooltipProps{FormatterSet: true}})
+	if off.tooltipEnabled() {
+		t.Fatal("formatter:null must disable tooltip")
+	}
+	// lockOpen 常显（tipShouldShow 与 hover 无关）。
+	lock := BuildSlider(c, SliderProps{Width: 200, Tooltip: SliderTooltipProps{Open: true, OpenSet: true}})
+	if !lock.tipShouldShow() {
+		t.Fatal("lockOpen must show tooltip")
+	}
+	plain := BuildSlider(c, SliderProps{Width: 200})
+	if plain.tipShouldShow() {
+		t.Fatal("idle tooltip must hide")
+	}
+}

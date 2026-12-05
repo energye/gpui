@@ -82,7 +82,7 @@
       "table": "API",
       "parent": "",
       "desc": "`marks` 不为空对象时有效，值为 true 时表示值为包含关系，false 表示并列",
-      "kit": "diff:DIFF-005"
+      "kit": "SliderProps.Included"
     },
     {
       "name": "marks",
@@ -91,7 +91,7 @@
       "table": "API",
       "parent": "",
       "desc": "刻度标记，key 的类型必须为 `number` 且取值在闭区间 \\[min, max] 内，每个标签可以单独设置样式",
-      "kit": "diff:DIFF-005"
+      "kit": "SliderProps.Marks"
     },
     {
       "name": "max",
@@ -127,7 +127,7 @@
       "table": "API",
       "parent": "",
       "desc": "双滑块模式",
-      "kit": "diff:DIFF-003"
+      "kit": "SliderProps.Range"
     },
     {
       "name": "reverse",
@@ -163,7 +163,7 @@
       "table": "API",
       "parent": "",
       "desc": "设置 Tooltip 相关属性",
-      "kit": "diff:DIFF-001"
+      "kit": "SliderProps.Tooltip"
     },
     {
       "name": "value",
@@ -262,7 +262,7 @@
       "table": "range",
       "parent": "",
       "desc": "配置 `editable` 时，最小节点数量",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-006"
     },
     {
       "name": "maxCount",
@@ -271,7 +271,7 @@
       "table": "range",
       "parent": "",
       "desc": "配置 `editable` 时，最大节点数量",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-006"
     },
     {
       "name": "autoAdjustOverflow",
@@ -289,7 +289,7 @@
       "table": "tooltip",
       "parent": "",
       "desc": "值为 true 时，Tooltip 将会始终显示；否则始终不显示，哪怕在拖拽及移入时",
-      "kit": "diff:DIFF-001"
+      "kit": "SliderProps.Tooltip.Open"
     },
     {
       "name": "placement",
@@ -298,7 +298,7 @@
       "table": "tooltip",
       "parent": "",
       "desc": "设置 Tooltip 展示位置。参考 [Tooltip](/components/tooltip-cn)",
-      "kit": "diff:DIFF-001"
+      "kit": "SliderProps.Tooltip.Placement"
     },
     {
       "name": "getPopupContainer",
@@ -316,7 +316,7 @@
       "table": "tooltip",
       "parent": "",
       "desc": "Slider 会把当前值传给 `formatter`，并在 Tooltip 中显示 `formatter` 的返回值，若为 null，则隐藏 Tooltip",
-      "kit": "diff:DIFF-001"
+      "kit": "SliderProps.Tooltip.Formatter"
     }
   ],
   "semanticDom": [
@@ -1519,10 +1519,10 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "tooltip 值提示浮层",
-      "official": "rc-tooltip 常显/拖动显",
-      "kit": "挂账（F4 浮层整面）",
-      "why": "依赖 F4"
+      "item": "tooltip 平台面（getPopupContainer/autoAdjustOverflow）",
+      "official": "浮层宿主容器 / 视口自适应",
+      "kit": "PopupHost 出流（窗口级，宿主容器无桌面等价）；视口 flip/shift 由 overlay.Resolve 承担",
+      "why": "C11-B：portal/DOM 容器无桌面对应；气泡本面已实现"
     },
     {
       "id": "DIFF-002",
@@ -1532,24 +1532,10 @@
       "why": "能力增量"
     },
     {
-      "id": "DIFF-003",
-      "item": "range 双值滑块",
-      "official": "range 两 handle+双 track",
-      "kit": "挂账",
-      "why": "能力增量"
-    },
-    {
-      "id": "DIFF-005",
-      "item": "marks 刻度标签",
-      "official": "marks 值标签+included 分段",
-      "kit": "挂账",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-006",
-      "item": "reverse/draggableTrack/editable",
-      "official": "反向/整轨拖动/编辑",
-      "kit": "挂账",
+      "item": "reverse/draggableTrack/editable/minCount/maxCount",
+      "official": "反向轨/整轨拖动/编辑增删 handle/range 对象子项",
+      "kit": "挂账（range 双值本体已实现；对象子项为交互增量）",
       "why": "能力增量"
     },
     {
@@ -1568,14 +1554,12 @@
       "dot": "8px Fixed",
       "marginPart": "(controlHeight-controlSize)/2=11"
     },
-    "interactionRules": "OnTapAt 点击跳转+OnDragMove 拖动吸附（step 取整）+OnDragEnd 收尾一次；键盘（keyboard 默认 true）：←/↓ −step、→/↑ +step、PageUp/Down ±10step、Home/End 端点，每步 onChange+onChangeComplete；点击聚焦；autoFocus；受控不落库；disabled 无交互区",
-    "demoCoverage": "4/15 official 非 debug（range/vertical/marks/multiple/reverse/tip-formatter/draggableTrack/editable/icon-slider/input-number 挂账；component-token F6；style-class C11）",
-    "fixtures": "4 slider 见 main.go slFixtures（单源，漂移守卫）",
+    "interactionRules": "单值/range 双值：OnTapAt 点击跳转（range 移动最近 handle）+OnDragMove 拖动吸附（step 或 marks 吸附）+OnDragEnd 收尾一次；range 升序保持、不交叉；键盘（keyboard 默认 true）：←/↓ −step、→/↑ +step、PageUp/Down ±10step、Home/End 端点（range 作用活动 handle 且不越过另一 handle）；点击聚焦；autoFocus；tooltip 值气泡（悬停/聚焦/拖动显示，formatter 文案，formatter:null 关闭）；included=false+marks 隐藏填充；受控不落库；disabled 无交互区",
+    "demoCoverage": "8/15 official 非 debug（basic 含 range 双值、event、show-tooltip、disabled-handle、vertical、mark 四变体、tip-formatter 已实现；multiple 渐变/reverse/draggableTrack/editable/icon-slider/input-number 挂账；component-token F6；style-class C11）",
+    "fixtures": "14 slider 见 main.go slFixtures（单源，漂移守卫）",
     "gaps": [
-      "tooltip DIFF-001",
+      "tooltip 平台面 DIFF-001",
       "hover 过渡 DIFF-002",
-      "range DIFF-003",
-      "marks DIFF-005",
       "reverse 系 DIFF-006",
       "classNames 剩余面 DIFF-007"
     ]
@@ -1588,6 +1572,8 @@
         "事件",
         "控制 ToolTip 的显示",
         "禁用指定滑块",
+        "刻度标记",
+        "自定义 Tooltip",
         "功能 API 表"
       ],
       "apiRows": 32,
@@ -1858,6 +1844,23 @@
                 "expect": 30
               }
             ]
+          },
+          {
+            "name": "SL-r1 range 双值面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#7.is_range",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#7.range_value",
+                "expect": "20,50",
+                "note": "range 初值 [20,50] 升序"
+              }
+            ]
           }
         ]
       },
@@ -1900,6 +1903,72 @@
                 "expr": "fact:sl#3.handle_disabled",
                 "expect": "rgba(191,191,191,1)",
                 "note": "colorTextDisabled(rgba(0,0,0,.25)) onBackground container → 0.75 实测钉值 rgba(191,191,191,1)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "刻度标记",
+        "cases": [
+          {
+            "name": "SL-m1 marks 面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#8.marks",
+                "expect": 4,
+                "note": "官方 mark demo 四刻度"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#9.is_range",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#10.included",
+                "expect": false,
+                "note": "included=false 隐藏填充段"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义 Tooltip",
+        "cases": [
+          {
+            "name": "SL-tf1 tooltip formatter",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#12.tooltip_enabled",
+                "expect": true,
+                "note": "formatter 常显（lockOpen）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#13.tooltip_enabled",
+                "expect": false,
+                "note": "formatter:null 关闭气泡"
+              }
+            ]
+          },
+          {
+            "name": "SL-tf2 值气泡出流可见（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sl#12"
+            },
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "sl#12.slider-tip",
+                "note": "lockOpen 气泡经 PopupHost 出流登记，TrackedRect 可定位"
               }
             ]
           }

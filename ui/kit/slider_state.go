@@ -21,10 +21,11 @@ func (w sliderWidget) CreateState() State { return &sliderState{props: w.props} 
 
 type sliderState struct {
 	StateBase
-	props       SliderProps
-	inst        *SliderInstance
-	node        *focus.FocusNode
-	autoFocused bool
+	props        SliderProps
+	inst         *SliderInstance
+	node         *focus.FocusNode
+	autoFocused  bool
+	retryPending bool
 }
 
 func (s *sliderState) DidUpdateWidget(old, next Widget) {
@@ -40,6 +41,20 @@ func (s *sliderState) Build(ctx BuildContext) Widget {
 		s.inst.updateProps(s.props)
 	}
 	s.registerFocus(ctx)
+	// tooltip 值气泡：窗口 popup 注册（与 Tooltip 同机制）。首帧 build 时 track
+	// 尚未布局（AbsRenderRect=0），lockOpen/defaultOpen 需在首帧布局后 Post 一次
+	// 再登记；hover/focus/drag 在事件期（已布局）由实例直接同步。
+	if w := ctx.Window(); w != nil {
+		s.inst.onChanged = func() { s.SetState(func() {}) }
+		s.inst.SetWindow(w)
+		if s.inst.tipShouldShow() && !s.inst.tipAnchored && !s.retryPending {
+			s.retryPending = true
+			w.Post(func() {
+				s.retryPending = false
+				s.inst.syncTooltipNow()
+			})
+		}
+	}
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
@@ -76,6 +91,9 @@ func (s *sliderState) registerFocus(ctx BuildContext) {
 }
 
 func (s *sliderState) Dispose() {
+	if s.inst != nil {
+		s.inst.ClearPopup()
+	}
 	if s.node != nil {
 		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
 			if mgr := ctx.Window().FocusManager(); mgr != nil {

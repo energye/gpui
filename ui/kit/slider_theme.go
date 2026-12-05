@@ -10,7 +10,12 @@
 
 package kit
 
-import "github.com/energye/gpui/ui/theme"
+import (
+	"math"
+	"sort"
+
+	"github.com/energye/gpui/ui/theme"
+)
 
 // ResolvedSlider is the theme-resolved Slider face（官方
 // slider/style/index.ts prepareComponentToken verbatim）.
@@ -43,6 +48,20 @@ type ResolvedSlider struct {
 	DotBorderColor  theme.Color
 	DotActiveBorder theme.Color
 	Width           float64
+	// marks：标签 colorTextDescription/active colorText，fontSize 14；
+	// 标签与轨道间距 4（官方 mark 定位 + 读数近似）。
+	MarkTextColor       theme.Color
+	MarkTextActiveColor theme.Color
+	MarkFontSize        float64
+	MarkGap             float64
+	// tooltip 气泡（复用官方 Tooltip 面：colorBgSpotlight 底 / colorTextLightSolid
+	// 字 / 圆角 6 / 内距 8·4 / 字号 14）.
+	TipBg     theme.Color
+	TipFg     theme.Color
+	TipRadius float64
+	TipPadH   float64
+	TipPadV   float64
+	TipFont   float64
 }
 
 // ResolveSlider merges props > theme seed（官方值源；FastColor onBackground
@@ -67,7 +86,15 @@ func ResolveSlider(seed theme.Tokens, p SliderProps) ResolvedSlider {
 		DotBorderColor:       seed.ColorBorderSecondary,
 		DotActiveBorder:      seed.ColorPrimaryBorder,
 		Width:                p.Width,
+		MarkTextColor:        seed.ColorTextDescription,
+		MarkTextActiveColor:  seed.ColorText,
+		MarkFontSize:         seed.FontSize,
+		MarkGap:              4,
 	}
+	// tooltip 气泡复用官方 Tooltip 面（同一 token 解析，避免第二份配色）。
+	tt := ResolveTooltip(seed, TooltipProps{})
+	r.TipBg, r.TipFg = tt.Bg, tt.Fg
+	r.TipRadius, r.TipPadH, r.TipPadV, r.TipFont = tt.Radius, tt.PadH, tt.PadV, tt.FontSize
 	// 官方默认 min 0/max 100（props 零值 Max 归一化——字面量构造时未设
 	// Max 的窗口/facts 与 DefaultSliderProps 同语义）。
 	if p.Max == 0 {
@@ -133,6 +160,79 @@ func (r ResolvedSlider) SliderSnap(x float64, min, max, step float64) float64 {
 		v = max
 	}
 	return v
+}
+
+// SliderRangeValues resolves the initial range pair from props（受控读
+// RangeValue；非受控读 DefaultRangeValue；缺省 [min,max]，升序钳制）。
+func SliderRangeValues(p SliderProps) []float64 {
+	min, max := SliderRange(p)
+	var raw []float64
+	if p.RangeValueSet {
+		raw = p.RangeValue
+	} else {
+		raw = p.DefaultRangeValue
+	}
+	a, b := min, max
+	if len(raw) >= 2 {
+		a, b = raw[0], raw[1]
+	} else if len(raw) == 1 {
+		a = raw[0]
+	}
+	clamp := func(v float64) float64 {
+		if v < min {
+			return min
+		}
+		if v > max {
+			return max
+		}
+		return v
+	}
+	a, b = clamp(a), clamp(b)
+	if a > b {
+		a, b = b, a
+	}
+	return []float64{a, b}
+}
+
+// SliderMarkValues returns the mark keys in ascending order（官方 marks
+// 键顺序渲染）。
+func SliderMarkValues(marks map[float64]string) []float64 {
+	if len(marks) == 0 {
+		return nil
+	}
+	out := make([]float64, 0, len(marks))
+	for k := range marks {
+		out = append(out, k)
+	}
+	sort.Float64s(out)
+	return out
+}
+
+// SliderSnapToMarks 吸附到最近的 mark 键（官方 step=null + marks：可选值仅
+// marks/min/max）。
+func SliderSnapToMarks(v float64, marks []float64, min, max float64) float64 {
+	if len(marks) == 0 {
+		if v < min {
+			return min
+		}
+		if v > max {
+			return max
+		}
+		return v
+	}
+	best, bestD := marks[0], math.Abs(v-marks[0])
+	for _, m := range marks[1:] {
+		if d := math.Abs(v - m); d < bestD {
+			best, bestD = m, d
+		}
+	}
+	if math.Abs(v-min) < bestD {
+		best = min
+	}
+	if math.Abs(v-max) < math.Abs(v-best) {
+		best = max
+	}
+	return best
 }
 
 // SliderHandleX 反算 handle 中心 x（paint 摆位）.

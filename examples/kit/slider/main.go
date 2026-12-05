@@ -43,7 +43,12 @@ const (
 	slTip      = "控制 ToolTip 的显示"
 	slHandle   = "禁用指定滑块"
 	slVertical = "垂直"
+	slMarks    = "刻度标记"
+	slTipFmt   = "自定义 Tooltip"
 )
+
+// 官方 mark demo 的刻度（值→文案 verbatim）。
+var slMarkSet = map[float64]string{0: "0°C", 26: "26°C", 37: "37°C", 100: "100°C"}
 
 var slWidth = 320.0
 
@@ -71,7 +76,7 @@ type slFixture struct {
 
 func slFixtures() []slFixture {
 	return []slFixture{
-		// 基本：官方 basic 单值件（range 件挂账 DIFF-003 不入窗）。
+		// 基本：官方 basic 单值件 + range 双值件（[20,50]）。
 		{ID: "sl#0", Demo: slBasic, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
 			DefaultValue:  30,
 			OnChange:      func(v float64) { slChanges = append(slChanges, v); slLive0 = v },
@@ -79,11 +84,11 @@ func slFixtures() []slFixture {
 		// 事件：官方 event（onChange/onChangeComplete；step 10 吸附件）。
 		{ID: "sl#1", Demo: slEvent, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 10,
 			DefaultValue: 30, OnChange: func(float64) {}}},
-		// 控制 ToolTip 的显示：官方 show-tooltip（tooltip 浮层挂账 DIFF-001）。
+		// 控制 ToolTip 的显示：官方 show-tooltip（值气泡走 F4 PopupHost）。
 		{ID: "sl#2", Demo: slTip, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
 			DefaultValue: 30,
 			OnChange:     func(v float64) { slTipCount++; slLiveTip = v }}},
-		// 禁用指定滑块：官方 disabled-handle（单值失效件；range 件挂账）。
+		// 禁用指定滑块：官方 disabled-handle（单值失效件）。
 		{ID: "sl#3", Demo: slHandle, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
 			DefaultValue: 30, Disabled: true}},
 		// 垂直：官方 vertical（min 在底端；orientation 优先）。
@@ -91,6 +96,28 @@ func slFixtures() []slFixture {
 			Vertical: true, DefaultValue: 70, OnChange: func(float64) {}}},
 		{ID: "sl#5", Demo: slVertical, Props: kit.SliderProps{Width: 160, Min: 0, Max: 100, Step: 10,
 			Orientation: "vertical", DefaultValue: 40, Dots: true, OnChange: func(float64) {}}},
+		// range 双值：官方 basic range（[20,50]）+ step 10 双值。
+		{ID: "sl#6", Demo: slBasic, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
+			Range: true, DefaultRangeValue: []float64{20, 50},
+			OnRangeChange: func([]float64) {}}},
+		{ID: "sl#7", Demo: slEvent, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 10,
+			Range: true, DefaultRangeValue: []float64{20, 50}, OnRangeChange: func([]float64) {}}},
+		// 刻度标记：官方 mark（included=true 单值/双值、included=false、step=null）。
+		{ID: "sl#8", Demo: slMarks, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
+			Marks: slMarkSet, DefaultValue: 37, OnChange: func(float64) {}}},
+		{ID: "sl#9", Demo: slMarks, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
+			Marks: slMarkSet, Range: true, DefaultRangeValue: []float64{26, 37}, OnRangeChange: func([]float64) {}}},
+		{ID: "sl#10", Demo: slMarks, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100,
+			Marks: slMarkSet, Included: false, IncludedSet: true, DefaultValue: 37, OnChange: func(float64) {}}},
+		{ID: "sl#11", Demo: slMarks, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100,
+			Marks: slMarkSet, DefaultValue: 37, OnChange: func(float64) {}}}, // step=null + marks 吸附
+		// 自定义 tooltip：formatter 常显（lockOpen）+ formatter:null 关闭。
+		{ID: "sl#12", Demo: slTipFmt, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
+			TrackID: "sl#12", DefaultValue: 30,
+			Tooltip: kit.SliderTooltipProps{Open: true, OpenSet: true, FormatterSet: true,
+				Formatter: func(v float64) string { return fmt.Sprintf("%.0f%%", v) }}}},
+		{ID: "sl#13", Demo: slTipFmt, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
+			DefaultValue: 30, Tooltip: kit.SliderTooltipProps{FormatterSet: true}}},
 	}
 }
 
@@ -116,6 +143,11 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"default_value"] = f.Props.DefaultValue
 		min, max := kit.SliderRange(f.Props)
 		out[id+"handle_x"] = r.SliderHandleX(f.Props.DefaultValue, min, max)
+		out[id+"is_range"] = f.Props.Range
+		out[id+"range_value"] = fmtFloats(kit.SliderRangeValues(f.Props))
+		out[id+"marks"] = float64(len(f.Props.Marks))
+		out[id+"included"] = f.Props.IncludedEnabled()
+		out[id+"tooltip_enabled"] = !(f.Props.Tooltip.FormatterSet && f.Props.Tooltip.Formatter == nil) && !f.Props.Disabled
 	}
 	out["sl#0.value"] = slLive0
 	out["sl#2.value"] = slLiveTip
@@ -156,23 +188,28 @@ func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(e
 
 type sliderPage struct{}
 
-func (sliderPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(sliderPageMeta()) }
+func (sliderPage) Build(ctx kit.BuildContext) kit.Widget {
+	// F4：页面根叠全窗 PopupHost，tooltip 值气泡出流到这里。
+	return kit.Stack(doc.Page(sliderPageMeta()), kit.PopupHost{})
+}
 
 func sliderPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "slider", Title: "Slider 滑动输入条",
 		What: []string{
-			"滑动输入条（对齐 antd Slider 6.5.1 单轨横向基础面：min/max/step 吸附/dots/disabled）",
+			"滑动输入条（对齐 antd Slider 6.5.1：单值/range 双值、horizontal/vertical、marks 刻度、tooltip 值气泡、dots）",
 			"几何官方 prepareComponentToken verbatim：handleSize=controlHeightLG/4=10（hover 16）、railSize=4、dotSize=8、rootH=12、handleLineWidth=2（hover 2.5）",
-			"实例模式：rail/track/handle/dots 全 paint 面读活态零重建；OnTapAt 点击跳转+OnDragMove 拖动吸附+OnDragEnd 收尾三通道",
-			"未实现：range 双值/vertical/marks/tooltip 浮层/reverse/draggableTrack/editable",
+			"实例模式：rail/track/handle/dots/marks 全 paint 面读活态零重建；range 双值/vertical 纵向/marks 刻度/tooltip 值气泡（F4 PopupHost）",
+			"未实现：reverse/draggableTrack/editable/minCount/maxCount（range 对象子项）",
 		},
 		Demos: []doc.Demo{
-			{Title: slBasic, Note: "官方 basic：单值件（range 件挂账 DIFF-003）。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slBasic) }},
+			{Title: slBasic, Note: "官方 basic：单值件 + range 双值件。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slBasic) }},
 			{Title: slEvent, Note: "官方 event：step 10 吸附件。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slEvent) }},
-			{Title: slTip, Note: "官方 show-tooltip：tooltip 浮层挂账 DIFF-001。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slTip) }},
-			{Title: slHandle, Note: "官方 disabled-handle：单值失效件（range 件挂账）。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slHandle) }},
+			{Title: slTip, Note: "官方 show-tooltip：值气泡（F4 PopupHost，悬停/聚焦/拖动显示）。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slTip) }},
+			{Title: slHandle, Note: "官方 disabled-handle：单值失效件。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slHandle) }},
 			{Title: slVertical, Note: "官方 vertical：纵向轨道（orientation 优先），min 在底端。", Build: func(ctx kit.BuildContext) kit.Widget { return slCol(slVertical) }},
+			{Title: slMarks, Note: "官方 mark：刻度标签（included 单/双值、included=false、step=null 吸附）。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slMarks) }},
+			{Title: slTipFmt, Note: "官方 tip-formatter：tooltip formatter 常显 / formatter:null 关闭。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slTipFmt) }},
 		},
 		API: sliderAPITable(),
 	}
@@ -195,7 +232,8 @@ func slRow(demo string) kit.Widget {
 		if f.Demo != demo {
 			continue
 		}
-		items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(slWidth, 12, kit.Slider(f.Props))))
+		// 不强制高度：marks 需要标签区，slider 自身 Size() 给出完整盒高。
+		items = append(items, kit.TrackedRect(f.ID, kit.Slider(f.Props)))
 	}
 	return kit.ColumnSpacing(32, items...)
 }
