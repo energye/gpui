@@ -37,3 +37,14 @@
 | K14 | **compact 主题 small 尺寸 22 vs 我方 21（1px）**：官方 compact 读数 `ant-picker-small` 高 22（tp），我方 `ResolveInput` compact small=21（medium 28 ✓ / large 35 ✓ / font12 ✓ / suffix12 ✓）。属主题令牌/取整链，非组件几何；暂不入 officialcheck 硬门（compact/dark-compact 的 small 行已剔除并注明），待全局令牌校准轮处理。 | official_dom_compact.json（tp）=22；themeprobe：compact small=21 | 主题/令牌线（ui/theme 校准） | 🟩 结案（2026-11-27）：根因=选择器 small 高度按"内容行高+上下 1px"取整（compact 20+2=22、default 22+2=24），此前误用 controlHeightSM（compact=21）。修复在 `ResolveDatePicker`（Date/Time/Range 共用），四主题单测 24/24/22/22；TimePicker compact small 硬门行恢复为 22 并通过。 |
 | K15 | **ColorPicker 触发框几何整体校准（compact 高 29 vs 我方 28，且触发框宽误取面板宽 234）**：官方 `&-trigger` 不是 Input 几何——色块按尺寸档取 controlHeightSM/XS/LG（24/16/32 default；21/14/28 compact），外加 `2*paddingXXS`（内边距 paddingXXS-lineWidth=3 + 边框 1）；触发框宽 inline-flex 自适应（无色块外文本时=色块+2*paddingXXS=29/32/40；showText 时 +marginXS+文本+marginInlineEnd）。我方旧实现直接用 ResolveInput(Height)=28 且默认 Width=234（面板宽误当触发框宽）。**修复**：`ResolveColorPicker` 按档算 TriggerBlock/Height/PadBlock/PadInline；`ColorPickerProps.Width` 改 0=自适应（内容宽 + minWidth 兜底）；文本起点=色块后 marginXS。 | 单测 `TestColorPickerTriggerSizePerTheme`（四主题 32/24/40、29/22/36 全过）+`TestColorPickerTriggerAutoWidth`；officialcheck 四主题各 8 行 0 红 0 unmatched（basic 32/29 + small/large h+w + 色块 + 禁用/预设）；真窗 cp#0 rect 24×32→32×32、compact 29 | 组件层（color_picker_theme/render） | 🟩 结案（2026-11-27） |
 | K16 | **审计测量层弹层锚点双重滚动换算（K9 同族，2026-11-27 定位并修）**：audit 的 `EvalContext`/`resolvePoint` 把所有 TrackedRect 统一按 `PageScrollY` 从页面坐标换算到窗口坐标；但 PopupHost 层的 TrackedRect 在渲染树上已是**窗口坐标**（弹层绘制在窗口空间）→ 弹层锚被多减一次滚动。证据：CP 渐变卡需滚动 81.6px，popup 实际放 y=450，审计读数 368.4，面板内点击落点 y 偏 81.6（点开层外→弹层关闭/无动作）。**根因修复（测量契约）**：`kit.MarkTrackedWindowSpace/TrackedWindowSpace` 标记窗口空间 id（PopupHost 包 TrackedRect 时打标），audit 两处换算跳过这些 id；页面节点不受影响。 | 修复前 CP-g3 新增 stop 无效果；修复后四主题真窗渐变插件用例（展开/新增/拖动/删除/预设/清除）全过；popup 几何读数 450=渲染放置值 | 断言机器线（uitest）+ 组件测量层（kit.TrackedRect/PopupHost） | 🟩 已修（2026-11-27） |
+
+## 7. 真窗反馈专项（人工真窗发现的问题 · 台账先行，本轮不入账实操）
+
+> 定位：**记录「人工在真窗上真实用手感发现、但自动化门禁没挡住」的问题**；与 §4.5 跨线问题区分——本区只收「组件外观/功能/行为/扩展配置 与 antd 官方不一致」的真窗现象。方法归 `COMPONENT_1TO1_VERIFY.md`（四面：demo/API/视觉/交互/动效 对官方真值）；流程：现象 → 先红用例 → 修根因(能力所在层) → V9 重认证 → 提交。
+> 状态图例：🟡待处理 / 🟠复现中 / 🟢已修待认证 / 🟩已认证 / ⛔阻塞(依赖 X)。
+
+| # | 组件/窗口 | 现象(看到什么) | 操作/复现 | 期望(官方) | 稳定/主题 | 归位(层) | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (待录入) | | | | | | | |
+
+> 录入格式说明：一条一句话，必填「组件/窗口」「现象」「操作」「期望」「是否稳定+主题」；归位与状态由组件线判定。
