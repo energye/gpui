@@ -10,7 +10,10 @@
 
 package kit
 
-import "github.com/energye/gpui/ui/theme"
+import (
+	"github.com/energye/gpui/ui/focus"
+	"github.com/energye/gpui/ui/theme"
+)
 
 // Radio group button styles.
 const (
@@ -26,7 +29,7 @@ const (
 )
 
 // RadioProps configures one antd Radio（官方 API Radio/Radio.Button 面；
-// autoFocus/name/键盘切换挂账；children ReactNode → Label 文本等价）.
+// name 表单面挂账；children ReactNode → Label 文本等价）.
 type RadioProps struct {
 	// Checked 三态受控值（Group 内由 Group 单值驱动）.
 	Checked    bool
@@ -35,6 +38,8 @@ type RadioProps struct {
 	DefaultChecked bool
 	// Disabled blocks toggle.
 	Disabled bool
+	// AutoFocus requests keyboard focus when mounted (official autoFocus).
+	AutoFocus bool
 	// Label is the official children face（文本等价）.
 	Label string
 	// Value is the group option key.
@@ -49,6 +54,13 @@ type RadioProps struct {
 	OnChange func(checked bool)
 	Styles   RadioStyles
 	TrackID  string
+
+	// tabStop marks the group's roving tab stop (checked option, else first
+	// enabled). onNode hands the focus node to the group, and onKey is the
+	// group's arrow-key router. Standalone radios leave them zero.
+	tabStop bool
+	onNode  func(value string, n *focus.FocusNode)
+	onKey   func(e focus.KeyEvent) bool
 }
 
 // RadioStyles typed semantic overrides（C11 最小面；剩余面挂账 C11）.

@@ -1,0 +1,513 @@
+{
+  "api-table": {
+    "x": 24,
+    "y": 1213.571428571429,
+    "w": 1152,
+    "h": 595.4285714285713,
+    "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明checkedbooleanfalse[Radio] 受控选中defaultCheckedbooleanfalse[Radio] 非受控初值disabledbooleanfalse[Radio] 失效（containerDisabled 底/textDisabled 圆点）valueany-[Radio] 该 radio 的值（Group 单值比较键）onChangefunction(e)-[Radio] 选中回调（桌面等价 checked）autoFocusbooleanfalse[Radio] 自动聚焦（挂账 DIFF-004）classNames/stylesRecord\u003cSemanticDOM, ...\u003e-[Radio] 语义类名/样式（类型化 DotColor/LabelColor；剩余挂账 DIFF-005）optionsstring[] | number[] | Option[]-[Group] 选项（桌面结构体 Label/Value/Disabled）value/defaultValue (Group)any-[Group] 受控/非受控单值onChange (Group)function(e)-[Group] 单值变化回调disabled (Group)booleanfalse[Group] 整组失效optionType'default' | 'button'default[Group] options 直出形态（button=Radio.Button 面）buttonStyle'outline' | 'solid'outline[Group] 按钮面选中消费（outline=container 底/primary 字；solid=primary 底/白字）size'large' | 'medium' | 'small'medium[Group] 按钮面档（40/32/24 + radiusLG/Radius/RadiusSM）namestring-[Group] 原生 name（挂账 DIFF-008）orientation/vertical'horizontal' | 'vertical' / booleanhorizontal[Group] 纵向布局面（挂账 DIFF-009）blockbooleanfalse[Group] flex 铺满面（挂账 DIFF-011）OptionType 选项字段label/value/disabled/className/style/title/id/onChange/required-[CheckboxOptionType] 选项字段（桌面 Label/Value/Disabled；web 面挂账 DIFF-005）blur()/focus()/nativeElementref 方法-[ref] 焦点方法（挂账 DIFF-007）/DOM 节点（web 专属）"
+  },
+  "rd#0": {
+    "x": 24,
+    "y": 203.28571428571428,
+    "w": 71.3408203125,
+    "h": 22,
+    "text": "Radio"
+  },
+  "rd#1": {
+    "x": 24,
+    "y": 297,
+    "w": 92.8193359375,
+    "h": 22,
+    "text": "Disabled"
+  },
+  "rd#10": {
+    "x": 24,
+    "y": 808.1428571428571,
+    "w": 1152,
+    "h": 32,
+    "text": "ApplePearOrange"
+  },
+  "rd#10opt0": {
+    "x": 24,
+    "y": 808.1428571428571,
+    "w": 69.853515625,
+    "h": 32,
+    "text": "Apple"
+  },
+  "rd#10opt1": {
+    "x": 93.853515625,
+    "y": 808.1428571428571,
+    "w": 60.8916015625,
+    "h": 32,
+    "text": "Pear"
+  },
+  "rd#10opt2": {
+    "x": 154.7451171875,
+    "y": 808.1428571428571,
+    "w": 81.7275390625,
+    "h": 32,
+    "text": "Orange"
+  },
+  "rd#11": {
+    "x": 24,
+    "y": 911.8571428571429,
+    "w": 1152,
+    "h": 32,
+    "text": "HangzhouShanghaiBeijingChengdu"
+  },
+  "rd#11opt0": {
+    "x": 24,
+    "y": 911.8571428571429,
+    "w": 100.5263671875,
+    "h": 32,
+    "text": "Hangzhou"
+  },
+  "rd#11opt1": {
+    "x": 124.5263671875,
+    "y": 911.8571428571429,
+    "w": 95.4404296875,
+    "h": 32,
+    "text": "Shanghai"
+  },
+  "rd#11opt2": {
+    "x": 219.966796875,
+    "y": 911.8571428571429,
+    "w": 77.646484375,
+    "h": 32,
+    "text": "Beijing"
+  },
+  "rd#11opt3": {
+    "x": 297.61328125,
+    "y": 911.8571428571429,
+    "w": 92.78125,
+    "h": 32,
+    "text": "Chengdu"
+  },
+  "rd#12": {
+    "x": 24,
+    "y": 959.8571428571429,
+    "w": 1152,
+    "h": 32,
+    "text": "HangzhouShanghaiBeijingChengdu"
+  },
+  "rd#12opt0": {
+    "x": 24,
+    "y": 959.8571428571429,
+    "w": 100.5263671875,
+    "h": 32,
+    "text": "Hangzhou"
+  },
+  "rd#12opt1": {
+    "x": 124.5263671875,
+    "y": 959.8571428571429,
+    "w": 95.4404296875,
+    "h": 32,
+    "text": "Shanghai"
+  },
+  "rd#12opt2": {
+    "x": 219.966796875,
+    "y": 959.8571428571429,
+    "w": 77.646484375,
+    "h": 32,
+    "text": "Beijing"
+  },
+  "rd#12opt3": {
+    "x": 297.61328125,
+    "y": 959.8571428571429,
+    "w": 92.78125,
+    "h": 32,
+    "text": "Chengdu"
+  },
+  "rd#13": {
+    "x": 24,
+    "y": 1007.8571428571429,
+    "w": 1152,
+    "h": 32,
+    "text": "HangzhouShanghaiBeijingChengdu"
+  },
+  "rd#13opt0": {
+    "x": 24,
+    "y": 1007.8571428571429,
+    "w": 100.5263671875,
+    "h": 32,
+    "text": "Hangzhou"
+  },
+  "rd#13opt1": {
+    "x": 124.5263671875,
+    "y": 1007.8571428571429,
+    "w": 95.4404296875,
+    "h": 32,
+    "text": "Shanghai"
+  },
+  "rd#13opt2": {
+    "x": 219.966796875,
+    "y": 1007.8571428571429,
+    "w": 77.646484375,
+    "h": 32,
+    "text": "Beijing"
+  },
+  "rd#13opt3": {
+    "x": 297.61328125,
+    "y": 1007.8571428571429,
+    "w": 92.78125,
+    "h": 32,
+    "text": "Chengdu"
+  },
+  "rd#14": {
+    "x": 24,
+    "y": 1111.571428571429,
+    "w": 1152,
+    "h": 32,
+    "text": "HangzhouShanghaiBeijingChengdu"
+  },
+  "rd#14opt0": {
+    "x": 24,
+    "y": 1111.571428571429,
+    "w": 100.5263671875,
+    "h": 32,
+    "text": "Hangzhou"
+  },
+  "rd#14opt1": {
+    "x": 124.5263671875,
+    "y": 1111.571428571429,
+    "w": 95.4404296875,
+    "h": 32,
+    "text": "Shanghai"
+  },
+  "rd#14opt2": {
+    "x": 219.966796875,
+    "y": 1111.571428571429,
+    "w": 77.646484375,
+    "h": 32,
+    "text": "Beijing"
+  },
+  "rd#14opt3": {
+    "x": 297.61328125,
+    "y": 1111.571428571429,
+    "w": 92.78125,
+    "h": 32,
+    "text": "Chengdu"
+  },
+  "rd#15": {
+    "x": 24,
+    "y": 1159.571428571429,
+    "w": 1152,
+    "h": 32,
+    "text": "HangzhouShanghaiBeijingChengdu"
+  },
+  "rd#15opt0": {
+    "x": 24,
+    "y": 1159.571428571429,
+    "w": 100.5263671875,
+    "h": 32,
+    "text": "Hangzhou"
+  },
+  "rd#15opt1": {
+    "x": 124.5263671875,
+    "y": 1159.571428571429,
+    "w": 95.4404296875,
+    "h": 32,
+    "text": "Shanghai"
+  },
+  "rd#15opt2": {
+    "x": 219.966796875,
+    "y": 1159.571428571429,
+    "w": 77.646484375,
+    "h": 32,
+    "text": "Beijing"
+  },
+  "rd#15opt3": {
+    "x": 297.61328125,
+    "y": 1159.571428571429,
+    "w": 92.78125,
+    "h": 32,
+    "text": "Chengdu"
+  },
+  "rd#2": {
+    "x": 124.8193359375,
+    "y": 297,
+    "w": 92.8193359375,
+    "h": 22,
+    "text": "Disabled"
+  },
+  "rd#3": {
+    "x": 24,
+    "y": 390.7142857142857,
+    "w": 1152,
+    "h": 40,
+    "text": "HangzhouShanghaiBeijingChengdu"
+  },
+  "rd#3opt0": {
+    "x": 24,
+    "y": 390.7142857142857,
+    "w": 110.6015625,
+    "h": 40,
+    "text": "Hangzhou"
+  },
+  "rd#3opt1": {
+    "x": 134.6015625,
+    "y": 390.7142857142857,
+    "w": 104.7890625,
+    "h": 40,
+    "text": "Shanghai"
+  },
+  "rd#3opt2": {
+    "x": 239.390625,
+    "y": 390.7142857142857,
+    "w": 84.453125,
+    "h": 40,
+    "text": "Beijing"
+  },
+  "rd#3opt3": {
+    "x": 323.84375,
+    "y": 390.7142857142857,
+    "w": 101.75,
+    "h": 40,
+    "text": "Chengdu"
+  },
+  "rd#4": {
+    "x": 24,
+    "y": 446.7142857142857,
+    "w": 1152,
+    "h": 32,
+    "text": "HangzhouShanghaiBeijingChengdu"
+  },
+  "rd#4opt0": {
+    "x": 24,
+    "y": 446.7142857142857,
+    "w": 100.5263671875,
+    "h": 32,
+    "text": "Hangzhou"
+  },
+  "rd#4opt1": {
+    "x": 124.5263671875,
+    "y": 446.7142857142857,
+    "w": 95.4404296875,
+    "h": 32,
+    "text": "Shanghai"
+  },
+  "rd#4opt2": {
+    "x": 219.966796875,
+    "y": 446.7142857142857,
+    "w": 77.646484375,
+    "h": 32,
+    "text": "Beijing"
+  },
+  "rd#4opt3": {
+    "x": 297.61328125,
+    "y": 446.7142857142857,
+    "w": 92.78125,
+    "h": 32,
+    "text": "Chengdu"
+  },
+  "rd#5": {
+    "x": 24,
+    "y": 494.7142857142857,
+    "w": 1152,
+    "h": 24.000000000000057,
+    "text": "HangzhouShanghaiBeijingChengdu"
+  },
+  "rd#5opt0": {
+    "x": 24,
+    "y": 494.7142857142857,
+    "w": 84.5263671875,
+    "h": 24.000000000000057,
+    "text": "Hangzhou"
+  },
+  "rd#5opt1": {
+    "x": 108.5263671875,
+    "y": 494.7142857142857,
+    "w": 79.4404296875,
+    "h": 24.000000000000057,
+    "text": "Shanghai"
+  },
+  "rd#5opt2": {
+    "x": 187.966796875,
+    "y": 494.7142857142857,
+    "w": 61.646484375,
+    "h": 24.000000000000057,
+    "text": "Beijing"
+  },
+  "rd#5opt3": {
+    "x": 249.61328125,
+    "y": 494.7142857142857,
+    "w": 76.78125,
+    "h": 24.000000000000057,
+    "text": "Chengdu"
+  },
+  "rd#6": {
+    "x": 24,
+    "y": 590.4285714285714,
+    "w": 1152,
+    "h": 22,
+    "text": "LineChartDotChartBarChartPieChart"
+  },
+  "rd#6opt0": {
+    "x": 24,
+    "y": 590.4285714285714,
+    "w": 99.6484375,
+    "h": 22,
+    "text": "LineChart"
+  },
+  "rd#6opt1": {
+    "x": 131.6484375,
+    "y": 590.4285714285714,
+    "w": 95.3076171875,
+    "h": 22,
+    "text": "DotChart"
+  },
+  "rd#6opt2": {
+    "x": 234.9560546875,
+    "y": 590.4285714285714,
+    "w": 94.412109375,
+    "h": 22,
+    "text": "BarChart"
+  },
+  "rd#6opt3": {
+    "x": 337.3681640625,
+    "y": 590.4285714285714,
+    "w": 91.1103515625,
+    "h": 22,
+    "text": "PieChart"
+  },
+  "rd#7": {
+    "x": 24,
+    "y": 684.1428571428571,
+    "w": 1152,
+    "h": 22,
+    "text": "ApplePearOrange"
+  },
+  "rd#7opt0": {
+    "x": 24,
+    "y": 684.1428571428571,
+    "w": 71.853515625,
+    "h": 22,
+    "text": "Apple"
+  },
+  "rd#7opt1": {
+    "x": 103.853515625,
+    "y": 684.1428571428571,
+    "w": 62.8916015625,
+    "h": 22,
+    "text": "Pear"
+  },
+  "rd#7opt2": {
+    "x": 174.7451171875,
+    "y": 684.1428571428571,
+    "w": 83.7275390625,
+    "h": 22,
+    "text": "Orange"
+  },
+  "rd#8": {
+    "x": 24,
+    "y": 722.1428571428571,
+    "w": 1152,
+    "h": 22,
+    "text": "ApplePearOrange"
+  },
+  "rd#8opt0": {
+    "x": 24,
+    "y": 722.1428571428571,
+    "w": 71.853515625,
+    "h": 22,
+    "text": "Apple"
+  },
+  "rd#8opt1": {
+    "x": 103.853515625,
+    "y": 722.1428571428571,
+    "w": 62.8916015625,
+    "h": 22,
+    "text": "Pear"
+  },
+  "rd#8opt2": {
+    "x": 174.7451171875,
+    "y": 722.1428571428571,
+    "w": 83.7275390625,
+    "h": 22,
+    "text": "Orange"
+  },
+  "rd#9": {
+    "x": 24,
+    "y": 760.1428571428571,
+    "w": 1152,
+    "h": 32,
+    "text": "ApplePearOrange"
+  },
+  "rd#9opt0": {
+    "x": 24,
+    "y": 760.1428571428571,
+    "w": 69.853515625,
+    "h": 32,
+    "text": "Apple"
+  },
+  "rd#9opt1": {
+    "x": 93.853515625,
+    "y": 760.1428571428571,
+    "w": 60.8916015625,
+    "h": 32,
+    "text": "Pear"
+  },
+  "rd#9opt2": {
+    "x": 154.7451171875,
+    "y": 760.1428571428571,
+    "w": 81.7275390625,
+    "h": 32,
+    "text": "Orange"
+  },
+  "sec-demo-0": {
+    "x": 24,
+    "y": 153.57142857142856,
+    "w": 1152,
+    "h": 71.71428571428572,
+    "text": "基本官方 basic：单框+onChange。Radio"
+  },
+  "sec-demo-1": {
+    "x": 24,
+    "y": 247.28571428571428,
+    "w": 1152,
+    "h": 71.71428571428572,
+    "text": "不可用官方 disabled：未选/已选两失效行；Toggle 按钮跨组件不入窗。DisabledDisabled"
+  },
+  "sec-demo-2": {
+    "x": 24,
+    "y": 341,
+    "w": 1152,
+    "h": 177.71428571428578,
+    "text": "大小官方 size：按钮组 large/medium/small 三档。HangzhouShanghaiBeijingChengduHangzhouShanghaiBeijingChengduHangzhouShanghaiBeijingChengdu"
+  },
+  "sec-demo-3": {
+    "x": 24,
+    "y": 540.7142857142858,
+    "w": 1152,
+    "h": 71.71428571428578,
+    "text": "单选组合官方 radiogroup：受控单值（icon+文字 label → 文本镜像挂账 DIFF-002）。LineChartDotChartBarChartPieChart"
+  },
+  "sec-demo-4": {
+    "x": 24,
+    "y": 634.4285714285714,
+    "w": 1152,
+    "h": 205.71428571428567,
+    "text": "Radio.Group 组合 - 配置方式官方 radiogroup-options：plain/带失效项/button 形态四组。ApplePearOrangeApplePearOrangeApplePearOrangeApplePearOrange"
+  },
+  "sec-demo-5": {
+    "x": 24,
+    "y": 862.1428571428572,
+    "w": 1152,
+    "h": 177.71428571428567,
+    "text": "按钮样式官方 radiobutton：plain/b 失效/整组失效。HangzhouShanghaiBeijingChengduHangzhouShanghaiBeijingChengduHangzhouShanghaiBeijingChengdu"
+  },
+  "sec-demo-6": {
+    "x": 24,
+    "y": 1061.8571428571431,
+    "w": 1152,
+    "h": 129.71428571428578,
+    "text": "填底的按钮样式官方 radiobutton-solid：solid 选中 primary 底白字。HangzhouShanghaiBeijingChengduHangzhouShanghaiBeijingChengdu"
+  },
+  "sec-what": {
+    "x": 24,
+    "y": 24,
+    "w": 731.0595703125,
+    "h": 107.57142857142856,
+    "text": "说明· 单选框（对齐 antd Radio 6.5.1：单选恒真回调、Group 单值、Radio.Button 三档面、outline/solid）· 几何官方 prepareComponentToken verbatim：radioSize=fontSizeLG=16、dotSize=radioSize-(4+lineWidth)×2=6、按钮面高 40/32/24· 实例模式：圆盒/圆点/按钮面（位次圆角）读活态零重建；相邻边框 -1px 折叠挂账 DIFF-010· 未实现：wave/children 图标组合/键盘/autoFocus/vertical/block/wireframe"
+  }
+}

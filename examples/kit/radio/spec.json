@@ -1436,20 +1436,6 @@
       "why": "能力增量"
     },
     {
-      "id": "DIFF-003",
-      "item": "键盘方向键/空格切换",
-      "official": "radio 组方向键移动+空格选中",
-      "kit": "挂账（同 Switch DIFF-008 口径）",
-      "why": "能力增量"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "autoFocus",
-      "official": "挂载后自动聚焦",
-      "kit": "挂账",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-005",
       "item": "classNames/styles 剩余面+className/style/title/id 行",
       "official": "root/wrapper/button-wrapper 任意覆盖",
@@ -1527,14 +1513,12 @@
       "wrapper": "inline-flex baseline + marginInlineEnd=marginXS=8 + 文案 paddingXS 两侧",
       "button": "高 controlHeight 三档 40/32/24 + paddingInline=padding-lineWidth=15（small=paddingXS-lineWidth）+ 位次圆角（首圆左/尾圆右/中方角）"
     },
-    "interactionRules": "单选恒真回调（已选中重复点击不回调）；Group selectOption 单值换选；受控 Value 不落库；disabled 无交互区",
+    "interactionRules": "单选恒真回调（已选中重复点击不回调）；Group selectOption 单值换选；受控 Value 不落库；键盘 Tab 进入（roving tab stop=选中项/首个可选项）、组内方向键移动选中（失效跳过/循环/RTL 镜像）、Space 选中、点击聚焦；disabled 无交互区",
     "demoCoverage": "7/17 official 非 debug（badge/radiogroup-more/radiogroup-with-name/radiogroup-block DIFF-011；component-token F6；wireframe DIFF-013；style-class C11；debug×2 不入窗）",
     "fixtures": "16 radio 见 main.go rdFixtures（单源，漂移守卫）",
     "gaps": [
       "wave DIFF-001",
       "图标组合 DIFF-002",
-      "键盘 DIFF-003",
-      "autoFocus DIFF-004",
       "classNames 剩余面 DIFF-005",
       "RTL DIFF-006",
       "焦点回调 DIFF-007",
@@ -1580,6 +1564,31 @@
       {
         "name": "基本",
         "cases": [
+          {
+            "name": "RD-kb2 Tab+Space 选中",
+            "mode": "real-window",
+            "when": [
+              {
+                "key": "Tab"
+              },
+              {
+                "key": "space"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd#0.checked",
+                "expect": true,
+                "note": "官方键盘：Tab 聚焦 radio，Space 选中"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd.tap_count",
+                "expect": 1
+              }
+            ]
+          },
           {
             "name": "P-INK 墨迹显形（default）",
             "theme": "default",
@@ -1896,6 +1905,35 @@
                 "expr": "fact:rd.group6_vals",
                 "expect": "2",
                 "note": "selectOption 单值换选+受控联动"
+              }
+            ]
+          },
+          {
+            "name": "RD-kb1 键盘方向键切换",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "rd#6"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "rd#6opt1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "key": "ArrowRight"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd.group6_vals",
+                "expect": "3",
+                "note": "点击聚焦已选项（B-rd3 后值=2）后方向键选中下一项"
               }
             ]
           }

@@ -3811,3 +3811,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：本轮为台账口径修正，四象限实现面不变（input-number/float-button/typography 四主题双车道/官方读数基线均在上一轮已绿）。
 - **未做（如实标注）**：select DIFF-005 颗粒度收敛（真实功能缺口显式登记）归 C backlog；InputNumber addonBefore/After（官方 deprecated 但仍渲染）作为 C 类字面缺口待补。
 - **提交**：本提交（`[台账] 去假账：stringMode/changeOnBlur/tooltip/内嵌混排 DIFF 同步`）。
+
+### 能力轮（Radio 片 1）：键盘导航 + autoFocus + 点击聚焦（2026-12-05）
+
+- **真源/现象**：官方 Radio 是原生 input[type=radio]——Tab 进入组（roving tab stop=选中项，无选中=首个可选项）、方向键在组内移动并选中（跳过 disabled、循环）、Space 选中、指针点击也聚焦；现状全部缺失（radio 无焦点节点注册，Tab/方向键/Space 均无响应，DIFF-003/004）。
+- **实现（Radio 专属 `radio_props.go`/`radio_render.go`/`radio_state.go`）**：①`RadioProps.AutoFocus` + 组内接线字段（tabStop/onNode/onKey）；②RadioInstance 区加 `Focusable`，节点 TabIndex 按 roving 规则 0/-1，`keyDown` 处理 Space 选中、方向键转组路由，`OnActivate` 置 nil（原生：Space 选中、Enter 不选中）；③点击 toggle 先 RequestFocus（官方 input 点击聚焦）；④radioState 负责窗口焦点注册/换节点沿用焦点（同 Input 范式），组内节点经 onNode 汇入 map；⑤radioGroupState 方向键路由：Left/Up 前移、Right/Down 后移、disabled 跳过、循环、RTL 左右镜像（`BehaviorArrowPrevNext` 语义）；非受控 selectOption 补 SetState 驱动重绘。⑥`uitest/run.go` keyByName 增加 `space` 名称（审计注入用）。
+- **spec**：新增 RD-kb2（Tab+Space 选中 rd#0，事实 checked=true+回调 1）+ RD-kb1（点击聚焦已选项后 ArrowRight 选中组内下一项，受控值 1→2→3 链）；differences 删 DIFF-003/004、gaps/interactionRules 同步。
+- **验收证据**：单测 `TestRadioGroup_KeyboardNav`（跳过失效/循环/上下/RTL/未识别键不消费）；四主题 `-spec-auto` failed=0、真窗 `--audit` failed=0（default skipped=3，dark/compact/dark-compact skipped=10）、`-fp check` 四主题 Δ=0；`api-audit` red=0（17 implemented）、coverage PASS；`go build ./examples/...` 全绿；`go test ./ui/kit -run TestRadio` 绿。
+- **冗余复盘**：焦点注册/换节点沿用 Input 既有范式；方向键/镜像复用 `kit.BehaviorArrowPrevNext`（非新造）；点击聚焦复用 InteractiveRegion 焦点节点；组导航不新增渲染件；无第二份键盘实现。
+- **根因与修复层**：键盘缺失根因=radio 从未注册焦点节点且节点无 OnKey → 在 Radio 组件层补注册+键路由（能力所在层），非示例绕。
+- **方案取舍**：roving tab stop 由组按「选中项优先/首个可选项」下发（原生同 name radio 语义），而非全项可 Tab；Space/Enter 区分按原生（Space 选中、Enter 不选中）；RTL 只镜像水平方向（上下不动，浏览器原生行为）。`uitest` 仅加键名映射（测试注入工具，不改运行时/窗口行为），按工具线改动处理并跑全示例构建 sanity。
+- **完美形态四象限**：API（AutoFocus；键盘为行为面）U；视觉 不变（focus ring 仅键盘聚焦态）U；交互（Tab/Space/方向键/点击聚焦）U；动态 无（wave 仍 DIFF-001）。
+- **未做（如实标注）**：onFocus/onBlur/ref focus() 回调（DIFF-007，下一片）；RTL 视觉镜像布局（DIFF-006，片 3）；vertical/block（DIFF-009/011）；children 图标组合（DIFF-002）；radio 四主题 officialcheck 映射（现 default official_dom 在）。
+- **提交**：本提交（`[组件] Radio 片1：键盘导航/autoFocus/点击聚焦`）。

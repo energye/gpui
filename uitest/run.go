@@ -733,7 +733,7 @@ func keyByName(s string) input.Key {
 		return input.KeyPageUp
 	case "pagedown":
 		return input.KeyPageDown
-	case " ":
+	case " ", "space":
 		return input.KeySpace
 	}
 	if len(s) == 1 {

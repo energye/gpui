@@ -15,6 +15,7 @@ package kit
 // 组内首尾圆角与相邻边框折叠由 Group 摆位层消费。
 
 import (
+	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
@@ -110,14 +111,48 @@ func (in *RadioInstance) refresh() {
 	outer := rendering.RenderObject(in.box)
 	if !p.Disabled {
 		in.region = behavior.NewInteractiveRegion(behavior.InteractiveConfig{
-			Label: p.TrackID, Disabled: false,
+			Label: p.TrackID, Disabled: false, Focusable: true,
 		}, in.box)
 		in.region.SetDebugName("radio-" + p.TrackID)
 		in.region.OnTap = in.toggle
 		in.region.OnStateChange = in.repaintState
 		outer = in.region
+		if node := in.FocusNode(); node != nil {
+			// 组内 roving tab stop：只选中项（无选中=首个可选项）进 Tab 序；
+			// 独立 radio 恒为 tab stop（官方原生 input）。
+			node.TabIndex = -1
+			if p.tabStop || p.onKey == nil {
+				node.TabIndex = 0
+			}
+			node.OnKey = in.keyDown
+			node.OnActivate = nil // 激活走 keyDown 的 Space（官方 Space 选中，Enter 不选中）
+		}
 	}
 	in.outer = outer
+}
+
+// FocusNode exposes the keyboard focus node（窗口焦点注册/组内导航用）.
+func (in *RadioInstance) FocusNode() *focus.FocusNode {
+	if in == nil || in.region == nil {
+		return nil
+	}
+	return in.region.Ctl().FocusNode()
+}
+
+// keyDown routes keys: Space toggles this radio (native radio activation);
+// arrows go to the group router (roving selection).
+func (in *RadioInstance) keyDown(e focus.KeyEvent) bool {
+	if in == nil {
+		return false
+	}
+	if e.Pressed && e.KeyCode == focus.KeySpace && !in.props.Disabled {
+		in.toggle()
+		return true
+	}
+	if in.props.onKey != nil {
+		return in.props.onKey(e)
+	}
+	return false
 }
 
 // paintBox draws the circle+dot or button face per live state（官方
@@ -231,6 +266,10 @@ func (in *RadioInstance) paintButton(pc *rendering.PaintContext, size rendering.
 // toggle selects this radio and fires the callbacks（官方 changeHandler：
 // 单选恒真——next 恒 true；受控/Group 只回调不落库）.
 func (in *RadioInstance) toggle() {
+	// 官方原生 input：指针点击同样聚焦（再点已选项也聚焦）。
+	if n := in.FocusNode(); n != nil {
+		n.RequestFocus()
+	}
 	if in.Checked() {
 		return // 单选已选中：重复点击不重复回调（rc 语义）
 	}

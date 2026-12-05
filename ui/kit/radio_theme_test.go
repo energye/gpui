@@ -13,6 +13,8 @@ package kit
 import (
 	"testing"
 
+	"github.com/energye/gpui/ui/focus"
+	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -138,5 +140,50 @@ func TestRadioButtonPositionRadii(t *testing.T) {
 	last := ResolveRadioButtonFace(seed, RadioGroupProps{}, RadioProps{Button: true, BtnLast: true})
 	if first.BtnRadius != seed.Radius || mid.BtnRadius != 0 || last.BtnRadius != seed.Radius {
 		t.Fatalf("position radii = %v/%v/%v", first.BtnRadius, mid.BtnRadius, last.BtnRadius)
+	}
+}
+
+// 键盘组导航：方向键在可选项间移动并选中（跳过失效项、循环），RTL 左右互换。
+func TestRadioGroup_KeyboardNav(t *testing.T) {
+	opts := []RadioOption{{Value: "a"}, {Value: "b"}, {Value: "c", Disabled: true}, {Value: "d"}}
+	st := &radioGroupState{props: RadioGroupProps{Options: opts, DefaultValue: "a"}}
+	st.value = "a"
+	var focused []string
+	st.focusFn = func(v string) { focused = append(focused, v) }
+
+	right := func() bool {
+		return st.keyHandler(st.groupValue())(focus.KeyEvent{KeyCode: 0xFF53, Pressed: true})
+	}
+	left := func() bool {
+		return st.keyHandler(st.groupValue())(focus.KeyEvent{KeyCode: 0xFF51, Pressed: true})
+	}
+
+	if !right() || st.groupValue() != "b" || focused[len(focused)-1] != "b" {
+		t.Fatalf("right → %q focus %v", st.groupValue(), focused)
+	}
+	if !right() || st.groupValue() != "d" {
+		t.Fatalf("right must skip disabled c, got %q", st.groupValue())
+	}
+	if !right() || st.groupValue() != "a" {
+		t.Fatalf("right must wrap to a, got %q", st.groupValue())
+	}
+	if !left() || st.groupValue() != "d" {
+		t.Fatalf("left must wrap to d, got %q", st.groupValue())
+	}
+	// 上下同样前/后移（原生 radio 组语义）。
+	if !st.keyHandler("a")(focus.KeyEvent{KeyCode: 0xFF54, Pressed: true}) || st.groupValue() != "b" {
+		t.Fatalf("down must move next, got %q", st.groupValue())
+	}
+	if !st.keyHandler("b")(focus.KeyEvent{KeyCode: 0xFF52, Pressed: true}) || st.groupValue() != "a" {
+		t.Fatalf("up must move prev, got %q", st.groupValue())
+	}
+	// RTL：ArrowLeft = next（水平方向镜像）。
+	st.dir = scope.DirRTL
+	if !left() || st.groupValue() != "b" {
+		t.Fatalf("rtl left must move next, got %q", st.groupValue())
+	}
+	// 未识别键不消费。
+	if st.keyHandler("a")(focus.KeyEvent{KeyCode: 'x', Pressed: true}) {
+		t.Fatal("unknown key must not be consumed")
 	}
 }
