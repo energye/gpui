@@ -3928,3 +3928,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（Reverse/RangeOptions/DisabledHandles）U；视觉（反向轴、逐 handle 失效、多 handle）U；交互（整段拖拽、双击增删、相邻钳制）U；动态 无（hover 过渡仍 DIFF-002）。
 - **未做（如实标注）**：hover handle 过渡动效（DIFF-002）、classNames/styles 剩余面（DIFF-007）、tooltip 平台面 getPopupContainer/autoAdjustOverflow（DIFF-001）、multiple 渐变轨道/icon-slider/input-number 联动（组合/其它线）。
 - **提交**：本提交（`[组件] Slider 片4：reverse/draggableTrack/editable/minCount/maxCount`）。
+
+### 收口轮（Slider）：hover handle 放大过渡动效（DIFF-002，2026-12-05）
+
+- **真源/现象**：官方 handle `::after` hover/focus 时 width/height/box-shadow/outline 走 `transition: ... motionDurationMid`（10→12 + 轮廓 6px），当前为静态放大、无过渡。
+- **实现（Slider 专属）**：①`ResolvedSlider` 增 `HandleOutlineHover`（colorPrimary alpha .2）+ `withAlpha`；②实例 `hoverProgress/hoverTarget/onAnimChange`：`setHoverTarget` 在 hover/focus/拖动/点击翻转目标位、disabled 不放大；`advanceHover(dt)` 按 `motionDurationMid` 推进进度并吸附（motion 关/reduced 直接吸附）；③`paintHandle` 用 `sliderLerp` 插值 10→12 与边框 2→2.5，hover/focus/active 时叠加 6px 轮廓（仅该态绘制）；④`sliderState` 启停 `sliderHoverTicker`（进度未到目标位持续，到位自停）。
+- **spec**：删 DIFF-002 与 gaps；基本区新增 SL-hv1（真窗 hover→waitFor frames:3→colorDelta anchor sl#0 min_delta=0.0005，实测 Δ=5.673，证 hover 放大逐帧变化）。
+- **验收证据**：单测 `TestSlider_HoverTransition`（推进/吸附/disabled 冻结/reduced 吸附）；四主题 `--audit` failed=0（含 SL-hv1）、`-spec-auto` failed=0、`-fp`（基线不变：静态态轮廓不画，Δ=0）；`api-audit` red=0、coverage PASS。
+- **冗余复盘**：过渡复用既有 `motionSeconds(MotionDurationMid)` 时长与 tag/switch 的 ticker 启停范式；轮廓/放大在 `paintHandle` 单一插值点；未新造动效引擎或第二份几何。
+- **根因与修复层**：hover 过渡缺失根因=静态 hover 放大、无逐帧进度 → 在 Slider 组件层补进度推进与 paint 插值（能力所在层），非示例绕。
+- **方案取舍**：一程 0→1 过渡（非循环），到位即停（不持续重绘，符合 retained 静态窗）；动效门控 motion/reduced（fp 车道稳定）；轮廓仅在 hover/focus/active 态绘制（修正一处初版非 hover 态误画轮廓的回归）。
+- **完美形态四象限**：API 无新增；视觉（hover/focus 10→12 过渡 + 6px 轮廓）U；交互（hover/focus/拖动触发、移动回缩）U；动态（motionDurationMid 逐帧差）U。
+- **未做（如实标注）**：classNames/styles 剩余面（DIFF-007）、tooltip 平台面 getPopupContainer/autoAdjustOverflow（DIFF-001）、multiple 渐变/icon-slider/input-number 联动（组合/其它线）。
+- **提交**：本提交（`[组件] Slider 收口：hover handle 放大过渡动效`）。

@@ -24,13 +24,16 @@ type ResolvedSlider struct {
 	// controlHeightSM/2）；RailSize=4（官方 Fixed）；DotSize=8.
 	HandleSize      float64
 	HandleSizeHover float64
-	RailSize        float64
+	// HandleLineWidth / HandleLineWidthHover 官方 hover/focus 边框 2→2.5。
+	HandleLineWidth      float64
+	HandleLineWidthHover float64
+	// HandleOutlineHover 官方 hover/focus outline 6px solid handleActiveOutlineColor
+	// （colorPrimary alpha .2）。
+	HandleOutlineHover theme.Color
+	RailSize            float64
 	DotSize         float64
 	// RootH=12（官方 horizontal slider root：rail 4+上下各 4）.
 	RootH float64
-	// HandleLineWidth=2（lineWidth+1）；hover 2.5（+1.5）.
-	HandleLineWidth      float64
-	HandleLineWidthHover float64
 	// railBg=colorFillTertiary/hover colorFillSecondary；
 	// trackBg=colorPrimaryBorder/hover colorPrimaryBorderHover；
 	// handle 边框=trackBg（active colorPrimary）；
@@ -76,7 +79,8 @@ func ResolveSlider(seed theme.Tokens, p SliderProps) ResolvedSlider {
 		RootH:                12,
 		HandleLineWidth:      seed.LineWidth + 1,
 		HandleLineWidthHover: seed.LineWidth + 1.5,
-		RailBg:               seed.ColorFillTertiary,
+		HandleOutlineHover:  withAlpha(seed.ColorPrimary, 0.2),
+		RailBg:              seed.ColorFillTertiary,
 		RailBgHover:          seed.ColorFillSecondary,
 		TrackBg:              seed.ColorPrimaryBorder,
 		TrackBgHover:         seed.ColorPrimaryBorderHover,
@@ -133,6 +137,12 @@ func colorTextDisabledOnBackground(seed theme.Tokens) theme.Color {
 		B: fg.B*a + bg.B*(1-a),
 		A: 1,
 	}
+}
+
+// withAlpha returns a color with a multiplied alpha channel.
+func withAlpha(c theme.Color, alpha float64) theme.Color {
+	c.A *= alpha
+	return c
 }
 
 // SliderSnap 把轨道局部 x 吸附到 step 值（官方 rc-slider 语义：handle 中心

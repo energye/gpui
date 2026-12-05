@@ -26,6 +26,7 @@ import (
 	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
 )
 
 // SliderInstance owns one mounted Slider render tree.
@@ -55,6 +56,10 @@ type SliderInstance struct {
 	// tooltip 状态。
 	tipHover bool
 	tipFocus bool
+	// hover/focus handle 放大过渡（DIFF-002）进度 0..1 + 目标位。
+	hoverProgress float64
+	hoverTarget   bool
+	onAnimChange   func() // 触发 sliderState 启停过渡 ticker
 	tipFace     *rendering.RenderBox
 	tipText     string
 	tipW        float64
@@ -216,6 +221,7 @@ func (in *SliderInstance) refresh() {
 			node.OnActivate = nil
 			node.OnFocusChange = func(focused bool) {
 				in.tipFocus = focused
+				in.setHoverTarget(focused)
 				in.syncTooltipNow()
 			}
 		}
@@ -368,32 +374,44 @@ func (in *SliderInstance) paintDot(pc *rendering.PaintContext, x, y float64, act
 	rendering.StrokeCircle(pc, x, y, r.DotSize/2, 1, border.R, border.G, border.B, border.A)
 }
 
-// paintHandle draws handle i（白底圆+边框；hover 放大；拖动/active colorPrimary）。
+// paintHandle draws handle i（白底圆+边框；hover/focus/active 放大+轮廓，
+// hover 放大走过渡动效进度 hoverProgress）。
 func (in *SliderInstance) paintHandle(pc *rendering.PaintContext, hx, cy float64, i int, hover, pressed bool) {
 	r := in.r
-	hsize := r.HandleSize
-	lw := r.HandleLineWidth
-	handleCol := r.HandleColor
+	p := in.hoverProgress
+	hoverFace := hover || in.tipFocus
 	active := pressed || in.dragged
 	if in.props.Range {
 		active = active && i == in.activeHandle
 	}
+	hsize := r.HandleSize
+	lw := r.HandleLineWidth
+	if hoverFace || active {
+		hsize = sliderLerp(r.HandleSize, r.HandleSizeHover, p)
+		if hoverFace {
+			lw = sliderLerp(r.HandleLineWidth, r.HandleLineWidthHover, p)
+		}
+	}
+	handleCol := r.HandleColor
+	outline := theme.Color{}
 	if in.props.Disabled {
 		handleCol = r.HandleDisabledC
-	} else if active {
+	} else if active || hoverFace {
 		handleCol = r.HandleActiveCol
-	} else if hover {
-		handleCol = r.TrackBgHover
-		lw = r.HandleLineWidthHover
-	}
-	if hover && !in.props.Disabled {
-		hsize = r.HandleSizeHover
+		outline = r.HandleOutlineHover
 	}
 	cx := hx // hx 已是 handle 中心（pxOf/pyOf 已含 HandleSize/2）
 	rendering.FillCircle(pc, cx, cy, hsize/2, 1, 1, 1, 1)
 	rendering.StrokeCircle(pc, cx, cy, hsize/2-lw/2, lw,
 		handleCol.R, handleCol.G, handleCol.B, handleCol.A)
+	if outline.A > 0 {
+		rendering.StrokeCircle(pc, cx, cy, hsize/2, 6,
+			outline.R, outline.G, outline.B, outline.A)
+	}
 }
+
+// sliderLerp linear interpolation between two values.
+func sliderLerp(a, b, t float64) float64 { return a + (b-a)*t }
 
 // paintMarksHorizontal draws mark labels below the track（官方 mark-text：
 // 居中于 mark 位置，colorTextDescription / active colorText）。
@@ -794,12 +812,13 @@ func (in *SliderInstance) onTapAt(x, y float64) {
 			in.syncTooltipNow()
 			return
 		}
-		in.activeHandle = i
+	in.activeHandle = i
 		in.setValueAt(i, next)
 	} else {
 		in.setValueAt(0, next)
 	}
 	in.tipHover = true
+	in.setHoverTarget(true)
 	in.syncTooltipNow()
 }
 
@@ -851,6 +870,7 @@ func (in *SliderInstance) onDragMove(x, y float64) {
 		in.setValueAt(in.activeHandle, next)
 	}
 	in.tipHover = true
+	in.setHoverTarget(true)
 	in.syncTooltipNow()
 }
 
@@ -895,6 +915,7 @@ func (in *SliderInstance) onDragEnd() {
 		in.props.OnAfterChange(in.Value())
 	}
 	in.dragged = false
+	in.setHoverTarget(in.hoverActive())
 	in.repaintState()
 	in.syncTooltipNow()
 }
@@ -902,8 +923,64 @@ func (in *SliderInstance) onDragEnd() {
 // onRegionState reacts to hover flips（tooltip 悬停显示/隐藏）。
 func (in *SliderInstance) onRegionState() {
 	in.tipHover = in.hoverActive()
+	in.setHoverTarget(in.hoverActive())
 	in.syncTooltipNow()
 	in.repaintState()
+}
+
+// setHoverTarget flips the handle-enlarge transition target and nudges the
+// animation ticker（disabled 不放大、无过渡）。
+func (in *SliderInstance) setHoverTarget(want bool) {
+	if in.props.Disabled {
+		want = false
+	}
+	if in.hoverTarget == want {
+		return
+	}
+	in.hoverTarget = want
+	if in.onAnimChange != nil {
+		in.onAnimChange()
+	}
+}
+
+// hoverSettled reports whether the transition progress already reached target.
+func (in *SliderInstance) hoverSettled() bool {
+	if in.hoverTarget {
+		return in.hoverProgress >= 1
+	}
+	return in.hoverProgress <= 0
+}
+
+// advanceHover runs one transition step toward hoverTarget（hover/focus 放大
+// 过渡，motionDurationMid；未动效/reduced-motion 直接吸附）。返回是否仍需继续。
+func (in *SliderInstance) advanceHover(dt float64) bool {
+	motion := in.ctx.Motion
+	if !motion.MotionEnabled() || motion.ReducedMotion {
+		in.hoverProgress = 0
+		if in.hoverTarget {
+			in.hoverProgress = 1
+		}
+		return false
+	}
+	dur := motionSeconds(in.ctx.Theme.MotionDurationMid)
+	if dur <= 0 {
+		dur = 0.2
+	}
+	step := dt / dur
+	if in.hoverTarget {
+		in.hoverProgress += step
+		if in.hoverProgress >= 1 {
+			in.hoverProgress = 1
+			return false
+		}
+	} else {
+		in.hoverProgress -= step
+		if in.hoverProgress <= 0 {
+			in.hoverProgress = 0
+			return false
+		}
+	}
+	return true
 }
 
 // setValueAt commits one handle value（range N 元保持升序、钳制交叉）。

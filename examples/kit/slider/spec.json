@@ -1525,13 +1525,6 @@
       "why": "C11-B：portal/DOM 容器无桌面对应；气泡本面已实现"
     },
     {
-      "id": "DIFF-002",
-      "item": "hover handle 放大过渡动效",
-      "official": "handleSize 10→12 过渡 motionDurationMid",
-      "kit": "静态 hover 面（12px+2.5 边）已实现；过渡动效挂账",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-007",
       "item": "classNames/styles 剩余面",
       "official": "root/rail/track/handle/dots/track 任意覆盖",
@@ -1552,7 +1545,6 @@
     "fixtures": "19 slider 见 main.go slFixtures（单源，漂移守卫）",
     "gaps": [
       "tooltip 平台面 DIFF-001",
-      "hover 过渡 DIFF-002",
       "classNames 剩余面 DIFF-007"
     ]
   },
@@ -1791,6 +1783,36 @@
                 "expr": "fact:sl.after_count",
                 "expect": 2,
                 "note": "累计：B-sl1 tap 的 mouseup 1 次 + 本次拖动鼠标松开收尾 1 次 = 2（官方 onChangeComplete 语义，按鼠标松开计一次）"
+              }
+            ]
+          },
+          {
+            "name": "SL-hv1 hover 放大过渡（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sl#0"
+            },
+            "when": [
+              {
+                "hover": {
+                  "anchor": "sl#0",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "sl#0",
+                "min_delta": 0.0005,
+                "note": "hover handle 10→12 过渡逐帧像素变化（motionDurationMid 0.2s）"
               }
             ]
           },

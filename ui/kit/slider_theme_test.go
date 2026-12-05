@@ -378,3 +378,44 @@ func TestSlider_Editable(t *testing.T) {
 		t.Fatal("editable+draggableTrack must be disabled")
 	}
 }
+
+// hover handle 放大过渡：目标翻转后进度推进并吸附；disabled/reduced-motion 冻结。
+func TestSlider_HoverTransition(t *testing.T) {
+	in := BuildSlider(DefaultScopeCtx(), SliderProps{Width: 200, DefaultValue: 30})
+	if !in.hoverSettled() {
+		t.Fatal("idle must be settled at progress 0")
+	}
+	in.setHoverTarget(true)
+	for i := 0; i < 60; i++ {
+		in.advanceHover(0.05)
+	}
+	if in.hoverProgress < 1 {
+		t.Fatalf("hover progress = %v want 1", in.hoverProgress)
+	}
+	if !in.hoverSettled() {
+		t.Fatal("hover must settle at progress 1")
+	}
+	in.setHoverTarget(false)
+	for i := 0; i < 60; i++ {
+		in.advanceHover(0.05)
+	}
+	if in.hoverProgress > 0 {
+		t.Fatalf("hover-out progress = %v want 0", in.hoverProgress)
+	}
+	// disabled 不放大。
+	d := BuildSlider(DefaultScopeCtx(), SliderProps{Width: 200, Disabled: true})
+	d.setHoverTarget(true)
+	if d.hoverTarget {
+		t.Fatal("disabled must not enlarge handle")
+	}
+	// reduced-motion 直接吸附（不逐步推进）。
+	r := BuildSlider(DefaultScopeCtx().WithMotion(ScopeMotionConfig{Enabled: true, ReducedMotion: true}),
+		SliderProps{Width: 200, DefaultValue: 30})
+	r.setHoverTarget(true)
+	if r.advanceHover(0.05) {
+		t.Fatal("reduced-motion must snap, not animate")
+	}
+	if r.hoverProgress != 1 {
+		t.Fatalf("reduced-motion progress = %v want 1", r.hoverProgress)
+	}
+}
