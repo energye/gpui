@@ -202,3 +202,16 @@ func TestSwitchIconContentWidth(t *testing.T) {
 		t.Fatalf("icon-only width = %v < minWidth", only)
 	}
 }
+
+// RTL：inline 镜像（把手 insetInlineStart 语义由 mirrorX 承担）。
+func TestSwitch_RTLMirror(t *testing.T) {
+	c := DefaultScopeCtx().WithDir(ScopeDirRTL)
+	in := BuildSwitch(c, SwitchProps{})
+	if got := in.mirrorX(100, 10, 20); got != 70 {
+		t.Fatalf("rtl mirror = %v want 70", got)
+	}
+	ltr := BuildSwitch(DefaultScopeCtx(), SwitchProps{})
+	if got := ltr.mirrorX(100, 10, 20); got != 10 {
+		t.Fatalf("ltr mirror = %v want 10", got)
+	}
+}

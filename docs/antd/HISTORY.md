@@ -3863,3 +3863,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（CheckedIcon/UncheckedIcon）U；视觉（组合块 18?12px 图标+4 gap、滑块居中）U；交互（loading 阻断不变）U；动态（spinner 逐帧旋转真动效）U。
 - **未做（如实标注）**：RTL 镜像（DIFF-006）、press inner 文字微移（DIFF-007）、wave（DIFF-001）、classNames 剩余面（DIFF-005 C11）。
 - **提交**：本提交（`[组件] Switch 片2：loading spin 真转圈/children 图标组合`）。
+
+### 能力轮（Switch 片 3）：RTL 镜像（2026-12-05）
+
+- **真源/现象**：官方 `-rtl direction:rtl`——把手用 `insetInlineStart`（未选贴右/已选贴左）、inner 文字与图标 inline 起止互换、按压拉伸方向镜像。现状全 LTR 硬摆位（DIFF-006）。
+- **实现（Switch 专属）**：`rtl()`（ctx.Dir）+ `mirrorX(width,x,span)`；paintTrack 把手（含按压 30% 拉伸）按 RTL 贴右/贴左反置；placeChildren 的 loading spinner 跟随把手；layoutTexts 整块镜像且 RTL 下图标落于块尾（视觉在文案右侧，官方 flex direction rtl）。示例加 `-dir rtl` 车道。
+- **spec**：删 DIFF-006 与 gaps 同步；main.go 注释/未实现清单更新；新增单测 `TestSwitch_RTLMirror`。
+- **验收证据**：RTL 车道真窗 `--audit` failed=0；LTR default `--audit`/`-fp check` 复跑 0 回归；`api-audit` red=0、coverage PASS。
+- **冗余复盘**：镜像复用 `mirrorX` 单函数（把手/文字/图标三处共用）；RTL 判定复用 ctx.Dir 语义（与 Radio/ColorPicker 同口径），无第二套方向系统。
+- **根因与修复层**：RTL 缺失根因=把手/文字硬摆 LTR → 在 Switch 组件层引入方向镜像（能力所在层）。
+- **方案取舍**：按官方 logical inset 语义在组件内显式镜像（非依赖 flex 容器翻转）——track 是自绘节点，方向必须在绘制层显式消费；图标+文字块整块镜像保持「图标在 inline 首」语义。
+- **完美形态四象限**：API 无新增；视觉（RTL 把手/文字/图标镜像）U；交互（RTL 命中区不变）U；动态（spinner 跟随把手）U。
+- **未做（如实标注）**：press inner 文字微移（DIFF-007）、wave（DIFF-001）、classNames 剩余面（DIFF-005 C11）。
+- **提交**：本提交（`[组件] Switch 片3：RTL 镜像`）。

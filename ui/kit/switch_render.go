@@ -76,6 +76,17 @@ func (in *SwitchInstance) pressedActive() bool {
 // muted reports the disabled/loading merged face（官方 mergedDisabled）.
 func (in *SwitchInstance) muted() bool { return in.props.Disabled || in.props.Loading }
 
+// rtl reports the inline base direction（官方 -rtl direction:rtl）.
+func (in *SwitchInstance) rtl() bool { return in.ctx.Dir == ScopeDirRTL }
+
+// mirrorX mirrors one inline span inside width for RTL.
+func (in *SwitchInstance) mirrorX(width, x, span float64) float64 {
+	if in.rtl() {
+		return width - x - span
+	}
+	return x
+}
+
 // switchWidth computes the track width（官方 inline-block minWidth 语义：
 // max(trackMinWidth, 文本行+innerMin/MaxMargin 收缩宽）——与
 // MeasureSwitchTrackWidth 单一来源（窗/facts 同款）.
@@ -169,9 +180,14 @@ func (in *SwitchInstance) refresh() {
 func (in *SwitchInstance) placeChildren(canvas *rendering.AbsoluteBox, w float64) {
 	r := in.r
 	if in.spin != nil {
-		// loading 图标居中于把手（把手不因 toggle 移动）。
+		// loading 图标居中于把手（把手不因 toggle 移动；RTL 把手贴右）。
 		hx := r.TrackPadding
-		if in.Checked() {
+		if in.rtl() {
+			hx = w - r.TrackPadding - r.Handle
+			if in.Checked() {
+				hx = r.TrackPadding
+			}
+		} else if in.Checked() {
 			hx = w - r.TrackPadding - r.Handle
 		}
 		canvas.Place(in.spin.Outer, hx+(r.Handle-r.LoadingIconSize)/2, (r.Height-r.LoadingIconSize)/2)
@@ -228,11 +244,25 @@ func (in *SwitchInstance) layoutTexts(canvas *rendering.AbsoluteBox) {
 		} else {
 			x = r.MinMargin
 		}
+		x = in.mirrorX(switchWidth(in), x, contentW)
 		if row.icon != nil {
-			canvas.Place(row.icon.Outer, x, (r.Height-r.TextFontSize)/2)
+			// RTL：图标仍在文案前（inline 方向反转后为右侧）——整块镜像后
+			// 图标落于块尾侧，文案贴块首侧。
+			ix := x
+			tx := x + iw + gap
+			if in.rtl() && row.t != nil && row.s != "" {
+				ix = x + tw + gap
+				tx = x
+			}
+			canvas.Place(row.icon.Outer, ix, (r.Height-r.TextFontSize)/2)
+			if row.t != nil && row.s != "" {
+				canvas.Place(row.t, tx, 0)
+				row.t.MarkNeedsPaint()
+			}
+			continue
 		}
 		if row.t != nil && row.s != "" {
-			canvas.Place(row.t, x+iw+gap, 0)
+			canvas.Place(row.t, x, 0)
 			row.t.MarkNeedsPaint()
 		}
 	}
@@ -278,13 +308,25 @@ func (in *SwitchInstance) paintTrack(pc *rendering.PaintContext, size rendering.
 	// 把手：未选贴左、已选贴右；按压向 End 侧拉伸 30%（官方
 	// switchHandleActiveInset='-30%'）。
 	hw := r.Handle
+	// 官方把手用 insetInlineStart：RTL 下未选贴右、已选贴左。
 	hx := r.TrackPadding
-	if checked {
+	if in.rtl() {
+		hx = size.Width - r.TrackPadding - hw
+		if checked {
+			hx = r.TrackPadding
+		}
+	} else if checked {
 		hx = size.Width - r.TrackPadding - hw
 	}
 	if pressed {
 		hw = r.Handle * 1.3
-		if checked {
+		if in.rtl() {
+			if checked {
+				hx = r.TrackPadding
+			} else {
+				hx = size.Width - r.TrackPadding - hw
+			}
+		} else if checked {
 			hx = size.Width - r.TrackPadding - hw
 		} else {
 			hx = r.TrackPadding

@@ -193,6 +193,7 @@ func main() {
 	auditReal := flag.Bool("audit", false, "real-window audit (JSON)")
 	fpMode := flag.String("fp", "", "fingerprint lane: baseline|check|restyle")
 	themeName := flag.String("theme", "default", "theme lane")
+	dirName := flag.String("dir", "", "direction lane: rtl")
 	flag.Parse()
 	specPath := filepath.Join("examples", "kit", "switch", "spec.json")
 
@@ -227,6 +228,10 @@ func main() {
 	}
 
 	cfg := kit.AppConfig{Name: "kit-switch", Theme: uitest.ThemeTokens(*themeName)}
+	if *dirName == "rtl" {
+		cfg.Dir = kit.ScopeDirRTL
+		os.Setenv("GPUI_AUDIT_DIR", "rtl")
+	}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
