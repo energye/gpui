@@ -112,17 +112,33 @@ func ResolveSwitch(seed theme.Tokens, p SwitchProps) ResolvedSwitch {
 func MeasureSwitchTrackWidth(seed theme.Tokens, face Face, p SwitchProps) float64 {
 	r := ResolveSwitch(seed, p)
 	w := r.MinWidth
-	for _, s := range []string{p.CheckedChildren, p.UncheckedChildren} {
-		if s == "" {
+	for _, row := range []struct {
+		s    string
+		icon string
+	}{
+		{p.CheckedChildren, p.CheckedIcon},
+		{p.UncheckedChildren, p.UncheckedIcon},
+	} {
+		if row.s == "" && row.icon == "" {
 			continue
 		}
-		tw := prim.NewLabel(prim.LabelProps{
-			Text:  s,
-			Style: prim.TextStyle{FontSize: r.TextFontSize, Weight: 400, LineMult: r.Height / r.TextFontSize},
-			Seed:  seed,
-			Face:  face,
-		}).MeasureWidth(s)
-		if need := tw + r.MinMargin + r.MaxMargin; need > w {
+		tw := 0.0
+		if row.s != "" {
+			tw = prim.NewLabel(prim.LabelProps{
+				Text:  row.s,
+				Style: prim.TextStyle{FontSize: r.TextFontSize, Weight: 400, LineMult: r.Height / r.TextFontSize},
+				Seed:  seed,
+				Face:  face,
+			}).MeasureWidth(row.s)
+		}
+		iw := 0.0
+		if row.icon != "" {
+			iw = r.TextFontSize
+			if tw > 0 {
+				iw += switchIconGap
+			}
+		}
+		if need := iw + tw + r.MinMargin + r.MaxMargin; need > w {
 			w = need
 		}
 	}

@@ -3850,3 +3850,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（AutoFocus；键盘为行为面）U；视觉 不变；交互（Space/Enter/点击聚焦）U；动态 无。
 - **未做（如实标注）**：checkedChildren 图标组合（DIFF-002）、loading spin 旋转（DIFF-003）、RTL（DIFF-006）、press inner 微移（DIFF-007）、wave（DIFF-001）。
 - **提交**：本提交（`[组件] Switch 片1：键盘切换/autoFocus`）。
+
+### 能力轮（Switch 片 2）：loading spin 真转圈 + checkedChildren 图标组合（2026-12-05）
+
+- **真源/现象**：官方 loading 是 LoadingOutlined spin:true 真旋转（anticon-spin）；text demo 后两行是 icon-only（Check/Close）与 icon+文字（Smile Happy / Frown Sad，Flex gap=4）组合 children。现状 spinner 静态、children 仅文本（DIFF-003/002）。
+- **实现（Switch 专属）**：①spin：`SwitchInstance.spinPhase` + `AdvanceSpin(dt)`（`IconPhaseAfter` + `IconBox.SyncIconTransform` 外层 transform，glyph 不重录），switchState 起 `switchSpinTicker`（`AddTicker`/`RemoveTicker`，仅 Loading && MotionEnabled && !ReducedMotion 真转；fp 车道 reduced-motion 冻结静态）；②图标：`SwitchProps.CheckedIcon/UncheckedIcon`，refresh 建 `IconBox`（TextColor、edge=TextFontSize），`layoutTexts` 按 icon+gap4+text 整块滑块居中（无文字=icon-only），`MeasureSwitchTrackWidth` 同步组合宽；窗新增 sw#9（icon-only）/sw#10（icon+Happy/Sad）。
+- **spec**：加载中分区新增 SW-spin 真窗 24 帧 colorDelta（实测 5.867 ≫ 0.0008，证真转）；删 DIFF-002/003 与 gaps/notes 同步；新增单测 `TestSwitchIconContentWidth`。
+- **验收证据**：四主题 `--audit` failed=0、`-spec-auto` failed=0、`-fp`（重基线）check Δ 过阈；`api-audit` red=0（13 implemented）、coverage PASS。
+- **冗余复盘**：spin 复用 `IconBox`+`IconPhaseAfter`+Icon 组件 ticker 范式（未新造旋转绘制）；图标复用 `BuildIconBox`（Icon 组件同款）；宽度单源 `MeasureSwitchTrackWidth`（窗/facts/实例共用），无第二份测量。
+- **根因与修复层**：静态 spinner=无 ticker 驱动旋转；children 组合缺=仅文本测量/摆放 → 均在 Switch 组件层补（能力所在层）。
+- **方案取舍**：spin 用「外层 transform 相位」而非重录 glyph（同 Icon/BorderBeam 性能约定）；reduced-motion 冻结保证指纹确定性；组合为 icon+text 类型化等价（ReactNode 任意组合不可桌面 1:1，C11-B 口径）。
+- **完美形态四象限**：API（CheckedIcon/UncheckedIcon）U；视觉（组合块 18?12px 图标+4 gap、滑块居中）U；交互（loading 阻断不变）U；动态（spinner 逐帧旋转真动效）U。
+- **未做（如实标注）**：RTL 镜像（DIFF-006）、press inner 文字微移（DIFF-007）、wave（DIFF-001）、classNames 剩余面（DIFF-005 C11）。
+- **提交**：本提交（`[组件] Switch 片2：loading spin 真转圈/children 图标组合`）。

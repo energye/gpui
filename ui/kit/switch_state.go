@@ -10,7 +10,10 @@
 
 package kit
 
-import "github.com/energye/gpui/ui/focus"
+import (
+	"github.com/energye/gpui/ui/focus"
+	"github.com/energye/gpui/ui/scheduler"
+)
 
 // Switch builds one antd Switch（render 实例模式）.
 func Switch(props SwitchProps) Widget { return switchWidget{props: props} }
@@ -23,8 +26,9 @@ type switchState struct {
 	StateBase
 	props      SwitchProps
 	inst       *SwitchInstance
-	node       *focus.FocusNode
+	node        *focus.FocusNode
 	autoFocused bool
+	ticker      *switchSpinTicker
 }
 
 func (s *switchState) DidUpdateWidget(old, next Widget) {
@@ -47,7 +51,41 @@ func (s *switchState) Build(ctx BuildContext) Widget {
 		s.inst.updateProps(p)
 	}
 	s.registerFocus(ctx)
+	s.syncSpinTicker(ctx, p)
 	return renderObjectWidget{ro: s.inst.Outer()}
+}
+
+// syncSpinTicker runs the loading spinner only while loading and motion is
+// enabled (reduced-motion keeps the static glyph, fingerprint lane stable).
+func (s *switchState) syncSpinTicker(ctx BuildContext, p SwitchProps) {
+	motion := ctx.ScopeCtx().Motion
+	run := p.Loading && motion.MotionEnabled() && !motion.ReducedMotion && ctx.Window() != nil
+	if run && s.ticker == nil {
+		s.ticker = &switchSpinTicker{state: s}
+		ctx.Window().AddTicker(s.ticker)
+	}
+	if !run && s.ticker != nil {
+		if w := ctx.Window(); w != nil {
+			w.RemoveTicker(s.ticker)
+		}
+		s.ticker = nil
+	}
+}
+
+// switchSpinTicker supplies the frame scheduler with the spin accumulator.
+type switchSpinTicker struct{ state *switchState }
+
+var _ scheduler.Ticker = (*switchSpinTicker)(nil)
+
+func (t *switchSpinTicker) Tick(dt float64) bool {
+	if t == nil || t.state == nil || t.state.inst == nil {
+		return false
+	}
+	t.state.inst.AdvanceSpin(dt); return true
+}
+
+func (t *switchSpinTicker) WantsFrame() bool {
+	return t != nil && t.state != nil && t.state.props.Loading
 }
 
 // registerFocus wires the keyboard node with the window ring; the region
@@ -91,6 +129,12 @@ func (s *switchState) registerFocus(ctx BuildContext) {
 }
 
 func (s *switchState) Dispose() {
+	if s.ticker != nil {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(s.ticker)
+		}
+		s.ticker = nil
+	}
 	if s.node != nil {
 		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
 			if mgr := ctx.Window().FocusManager(); mgr != nil {

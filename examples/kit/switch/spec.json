@@ -46,7 +46,7 @@
       "default": "-",
       "table": "API",
       "parent": "",
-      "desc": "打开态内容（文本等价；图标/组合 diff:DIFF-002）",
+      "desc": "打开态内容（文本等价；图标/组合用 CheckedIcon 表达）",
       "kit": "SwitchProps.CheckedChildren"
     },
     {
@@ -82,7 +82,7 @@
       "default": "false",
       "table": "API",
       "parent": "",
-      "desc": "加载中（mergedDisabled；把手 spinner）（spin 旋转 diff:DIFF-003）",
+      "desc": "加载中（mergedDisabled；把手 spinner 真转圈，reduced-motion 冻结）",
       "kit": "SwitchProps.Loading"
     },
     {
@@ -1013,20 +1013,6 @@
       "why": "能力增量"
     },
     {
-      "id": "DIFF-002",
-      "item": "checkedChildren/unCheckedChildren 图标与 ReactNode 组合 face",
-      "official": "任意 ReactNode（图标/图标+文字 Flex 组合）",
-      "kit": "文本等价已实现（On/Off、1/0）；图标与组合 face 挂账",
-      "why": "能力增量"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "loading spin 旋转动效",
-      "official": "LoadingOutlined spin:true（anticon-spin 读数实证）",
-      "kit": "spinner 静态油漆（同 Skeleton active 静态油漆口径；Badge ticker 机制可复用）",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-005",
       "item": "classNames/styles 剩余面",
       "official": "root/content/indicator 三节点任意覆盖",
@@ -1060,8 +1046,6 @@
     "fixtures": "9 switch 见 main.go swFixtures（单源，漂移守卫）",
     "gaps": [
       "wave DIFF-001",
-      "children 图标组合 DIFF-002",
-      "spin 旋转 DIFF-003",
       "classNames 剩余面 DIFF-005",
       "RTL DIFF-006"
     ]
@@ -1626,6 +1610,27 @@
         "name": "加载中",
         "cases": [
           {
+            "name": "SW-spin loading spinner 真转圈",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "sw#7"
+            },
+            "when": [
+              {
+                "waitFor": "frames:24"
+              }
+            ],
+            "then": [
+              {
+                "kind": "colorDelta",
+                "anchor": "sw#7",
+                "min_delta": 0.0008,
+                "note": "LoadingOutlined 逐帧旋转（reduced-motion 冻结静态）"
+              }
+            ]
+          },
+          {
             "name": "SW-l1 loading 面",
             "theme": "default",
             "then": [
@@ -1708,8 +1713,6 @@
       "component-token F6",
       "style-class/_semantic C11 工具 demo 不入窗",
       "wave 动效 DIFF-001",
-      "checkedChildren 图标/组合 face DIFF-002",
-      "loading spin 旋转 DIFF-003",
       "G-06 装饰不进 Tab",
       "G-16 resize 独立轮"
     ]

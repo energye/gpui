@@ -33,6 +33,11 @@ type SwitchProps struct {
 	CheckedChildren string
 	// UncheckedChildren 关闭态文案.
 	UncheckedChildren string
+	// CheckedIcon/UncheckedIcon are the desktop equivalents of an icon (or
+	// icon+text) children block（官方 text demo 的 CheckOutlined / Smile+Happy
+	// 组合）：antd 图标名，图标在文案前、间距 4（官方 Flex gap={4}）.
+	CheckedIcon   string
+	UncheckedIcon string
 	// Disabled blocks toggle and paints the muted face.
 	Disabled bool
 	// AutoFocus requests keyboard focus when mounted (official autoFocus).

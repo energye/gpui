@@ -32,7 +32,10 @@ type SwitchInstance struct {
 	track   *rendering.RenderBox  // 状态解析油漆（轨道底+把手+按压拉伸+阴影）
 	textOn  *rendering.RenderText // checkedChildren（白字活摆位）
 	textOff *rendering.RenderText // unCheckedChildren
-	spin    *IconBox              // loading 图标（官方 LoadingOutlined spin:true）
+	iconOn  *IconBox              // checkedChildren 图标（组合 face）
+	iconOff *IconBox              // unCheckedChildren 图标
+	spin     *IconBox              // loading 图标（官方 LoadingOutlined spin:true）
+	spinPhase float64             // ticker 累积相位（0..1）
 	region  *behavior.InteractiveRegion
 	outer   rendering.RenderObject
 }
@@ -108,6 +111,22 @@ func (in *SwitchInstance) refresh() {
 	} else {
 		in.textOff = nil
 	}
+	in.iconOn, in.iconOff = nil, nil
+	for _, row := range []struct {
+		name   string
+		key    string
+		holder **IconBox
+	}{
+		{p.CheckedIcon, "switch-icon-on", &in.iconOn},
+		{p.UncheckedIcon, "switch-icon-off", &in.iconOff},
+	} {
+		if row.name == "" {
+			continue
+		}
+		ip := IconProps{Name: row.name, Variant: "outlined"}
+		ip.Color, ip.ColorSet = colorString(r.TextColor), true
+		*row.holder = BuildIconBox(in.ctx, ip, r.TextFontSize, row.key)
+	}
 
 	w := switchWidth(in)
 	canvas := rendering.NewAbsoluteBox(w, r.Height)
@@ -160,9 +179,12 @@ func (in *SwitchInstance) placeChildren(canvas *rendering.AbsoluteBox, w float64
 	in.layoutTexts(canvas)
 }
 
+// switchIconGap is the official Flex gap={4} between icon and text.
+const switchIconGap = 4
+
 // layoutTexts swaps the visible text row（官方 checked/unchecked 行滑块语义
 // 静态面：活动行 flex 居中于空侧内容盒，非活动行藏于把手侧被 overflow
-// hidden 裁掉；SetOffset 直写必须补 MarkNeedsPaint——MoveTo 契约）.
+// hidden 裁掉；icon+text 组合按 icon+gap+text 整块居中）.
 func (in *SwitchInstance) layoutTexts(canvas *rendering.AbsoluteBox) {
 	if canvas == nil {
 		return
@@ -170,17 +192,29 @@ func (in *SwitchInstance) layoutTexts(canvas *rendering.AbsoluteBox) {
 	r := in.r
 	checked := in.Checked()
 	for _, row := range []struct {
-		t  *rendering.RenderText
-		s  string
-		on bool
+		t    *rendering.RenderText
+		icon *IconBox
+		s    string
+		on   bool
 	}{
-		{in.textOn, in.props.CheckedChildren, true},
-		{in.textOff, in.props.UncheckedChildren, false},
+		{in.textOn, in.iconOn, in.props.CheckedChildren, true},
+		{in.textOff, in.iconOff, in.props.UncheckedChildren, false},
 	} {
-		if row.t == nil || row.s == "" {
+		if (row.t == nil || row.s == "") && row.icon == nil {
 			continue
 		}
-		tw := row.t.MeasureWidth(row.s)
+		tw := 0.0
+		if row.t != nil && row.s != "" {
+			tw = row.t.MeasureWidth(row.s)
+		}
+		iw, gap := 0.0, 0.0
+		if row.icon != nil {
+			iw = r.TextFontSize
+			if tw > 0 {
+				gap = switchIconGap
+			}
+		}
+		contentW := iw + gap + tw
 		active := row.on == checked
 		var x float64
 		if active {
@@ -188,16 +222,19 @@ func (in *SwitchInstance) layoutTexts(canvas *rendering.AbsoluteBox) {
 			if !checked {
 				start = r.MaxMargin
 			}
-			x = start + (r.MaxMargin-r.MinMargin-tw)/2
+			x = start + (r.MaxMargin-r.MinMargin-contentW)/2
+		} else if checked {
+			x = r.MaxMargin - contentW
 		} else {
-			if checked {
-				x = r.MaxMargin - tw
-			} else {
-				x = r.MinMargin
-			}
+			x = r.MinMargin
 		}
-		canvas.Place(row.t, x, 0)
-		row.t.MarkNeedsPaint()
+		if row.icon != nil {
+			canvas.Place(row.icon.Outer, x, (r.Height-r.TextFontSize)/2)
+		}
+		if row.t != nil && row.s != "" {
+			canvas.Place(row.t, x+iw+gap, 0)
+			row.t.MarkNeedsPaint()
+		}
 	}
 }
 
@@ -259,6 +296,16 @@ func (in *SwitchInstance) paintTrack(pc *rendering.PaintContext, size rendering.
 	}
 	rendering.FillRoundRect(pc, hx, r.TrackPadding, hw, r.Handle, hw/2,
 		r.HandleBg.R, r.HandleBg.G, r.HandleBg.B, r.HandleBg.A*alpha)
+}
+
+// AdvanceSpin rotates the loading glyph one tick (outer transform only).
+func (in *SwitchInstance) AdvanceSpin(dt float64) {
+	if in == nil || in.spin == nil {
+		return
+	}
+	in.spinPhase = IconPhaseAfter(in.spinPhase, dt)
+	in.spin.SyncIconTransform(in.spinPhase)
+	in.spin.Outer.MarkNeedsPaint()
 }
 
 // FocusNode exposes the keyboard focus node（窗口焦点注册用）.

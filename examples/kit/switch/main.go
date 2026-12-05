@@ -10,8 +10,8 @@
 
 // Switch 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
 // wave 动效（DIFF-001）/checkedChildren 图标与组合 face（DIFF-002）/loading
-// spin 旋转（DIFF-003）/classNames+styles 剩余面（DIFF-005 C11）/RTL
-// （DIFF-006）/按压 inner 微移（DIFF-007）挂账。
+// classNames+styles 剩余面（DIFF-005 C11）/RTL（DIFF-006）/按压 inner 微移
+// （DIFF-007）挂账。
 //
 //	go run ./examples/kit/switch [-spec-auto|--audit|-fp baseline|check|restyle] [-theme ...]
 
@@ -70,7 +70,7 @@ func swFixtures() []swFixture {
 		// 官方 index.test 受控语义镜像：checked 只回调不落库。
 		{ID: "sw#1", Demo: swBasic, Props: kit.SwitchProps{Checked: true, CheckedSet: true,
 			OnChange: func(bool) { swControlledCount++ }}},
-		// 文字和图标：官方 text 前两行（On/Off、1/0）；图标/组合行挂账 DIFF-002。
+		// 文字和图标：官方 text 四行（On/Off、1/0、icon-only、icon+文字）。
 		{ID: "sw#2", Demo: swText, Props: kit.SwitchProps{CheckedChildren: "On",
 			UncheckedChildren: "Off", DefaultChecked: true,
 			OnChange: func(v bool) { swLive2 = v }}},
@@ -86,6 +86,12 @@ func swFixtures() []swFixture {
 		{ID: "sw#7", Demo: swLoading, Props: kit.SwitchProps{Loading: true, DefaultChecked: true,
 			OnChange: func(bool) { swLoadingCount++ }}},
 		{ID: "sw#8", Demo: swLoading, Props: kit.SwitchProps{Size: kit.SwitchSizeSmall, Loading: true}},
+		// 文字和图标 3/4：官方 text 后两行（icon-only Check/Close、icon+文字
+		// Smile Happy / Frown Sad）。
+		{ID: "sw#9", Demo: swText, Props: kit.SwitchProps{CheckedIcon: "check", UncheckedIcon: "close",
+			DefaultChecked: true}},
+		{ID: "sw#10", Demo: swText, Props: kit.SwitchProps{CheckedChildren: "Happy", UncheckedChildren: "Sad",
+			CheckedIcon: "smile", UncheckedIcon: "frown", DefaultChecked: true}},
 	}
 }
 
@@ -155,14 +161,14 @@ func switchPageMeta() doc.Meta {
 			"开关（对齐 antd Switch 6.5.1：受控/非受控切换、small 档、disabled/loading 态）",
 			"几何全对齐官方 prepareComponentToken：trackHeight=fontSize×lineHeight=22、handle=18、minWidth=44、innerMin/Max=9/24",
 			"五态实例模式：轨道底/把手位/按压拉伸 30%/文字摆位读活态零重建",
-			"未实现：wave 动效/checkedChildren 图标组合/loading spin 旋转/classNames 剩余面/RTL",
+			"未实现：wave 动效/classNames 剩余面/RTL",
 		},
 		Demos: []doc.Demo{
 			{Title: swBasic, Note: "官方 basic：非受控翻转+onChange；受控行只回调不落库（index.test 语义镜像）。", Build: func(ctx kit.BuildContext) kit.Widget { return swRow(swBasic) }},
 			{Title: swText, Note: "官方 text：文字开关（On/Off、1/0）；图标与图标+文字组合行挂账 DIFF-002。", Build: func(ctx kit.BuildContext) kit.Widget { return swRow(swText) }},
 			{Title: swSize, Note: "官方 size：medium 22 高 / small 16 高。", Build: func(ctx kit.BuildContext) kit.Widget { return swRow(swSize) }},
 			{Title: swDisable, Note: "官方 disabled：失效态整体 opacity 0.65；Toggle 联动按钮跨组件不入窗。", Build: func(ctx kit.BuildContext) kit.Widget { return swRow(swDisable) }},
-			{Title: swLoading, Note: "官方 loading：把手 spinner+阻断切换；旋转动效挂账 DIFF-003。", Build: func(ctx kit.BuildContext) kit.Widget { return swRow(swLoading) }},
+			{Title: swLoading, Note: "官方 loading：把手 spinner 真转圈（reduced-motion 冻结）+阻断切换。", Build: func(ctx kit.BuildContext) kit.Widget { return swRow(swLoading) }},
 		},
 		API: switchAPITable(),
 	}

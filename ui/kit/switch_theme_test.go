@@ -187,3 +187,18 @@ func TestSwitch_KeyboardToggle(t *testing.T) {
 		t.Fatalf("loading must swallow key, checked=%v", load.Checked())
 	}
 }
+
+// 组合 face 宽度：icon+文字 = icon edge + gap 4 + 文本（官方 Flex gap={4}）。
+func TestSwitchIconContentWidth(t *testing.T) {
+	seed := theme.DefaultTokens()
+	base := MeasureSwitchTrackWidth(seed, nil, SwitchProps{CheckedChildren: "Happy"})
+	withIcon := MeasureSwitchTrackWidth(seed, nil, SwitchProps{CheckedChildren: "Happy", CheckedIcon: "smile"})
+	r := ResolveSwitch(seed, SwitchProps{})
+	if diff := withIcon - base; diff != r.TextFontSize+switchIconGap {
+		t.Fatalf("icon width delta = %v want %v", diff, r.TextFontSize+switchIconGap)
+	}
+	only := MeasureSwitchTrackWidth(seed, nil, SwitchProps{CheckedIcon: "check"})
+	if only < r.MinWidth {
+		t.Fatalf("icon-only width = %v < minWidth", only)
+	}
+}
