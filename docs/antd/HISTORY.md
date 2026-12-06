@@ -4149,6 +4149,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：style-class/classNames（DIFF-006/002 C11）、styles 任意 CSSProperties（DIFF-003）、extra Button 组件窗边界（DIFF-004）。
 - **提交**：本提交（`[组件] Result componentToken Styles 等价面`）。
 
+### 组合窗轮（Button×Empty/Result，2026-12-06）
+
+- **真源/现象**：官方 Empty customize 的 footer 是 Button、Result error 的 extra 是两个 Button（默认/主按钮）；单件组件窗按「一窗一种」纪律不能引入 Button，Empty/Result DIFF-004 一直挂"组件窗边界"（能力 Footer/Extra Widget 已实现但组合演示缺失）。
+- **实现**：新建 `examples/kit/composition-empty-result/`（组合验证窗独立类别，不占单件白名单）：①Empty×Button 卡——Empty（simple 图+description+styles.image.height=60）Footer 放 `Button`「Create Now」，TrackedRect `cper-empty-btn`；②Result×Button 卡——Error 状态 Title/SubTitle + Extra Row 双 Button「Go Back」(default/outlined)/「Back Home」(primary)，TrackedRect 两按钮；③3 行组合契约 API 表；④facts 暴露 footer/extra 存在与各自点击计数。
+- **spec**：structure 4 分区（说明/Empty×Button/Result×Button/功能 API 表）、apiRows=3；用例含按钮几何 32 高与真窗点击（CPER-E2/E1、CPER-R2/R1），API 表三行 text 断言；四主题审计+fp 基线。
+- **验收证据**：四主题 `-spec-auto` failed=0、四主题 `--audit` failed=0（CPER-E2 empty.clicks=1、CPER-R2 go/home 各 1）、四主题 `-fp check` Δ=0、coverage PASS、lint findings=0；Empty/Result spec 删 DIFF-004、PROGRESS/API_LEDGER 同步。
+- **冗余复盘**：全部由既有 Button/Empty/Result 公开 API 组合，无新组件能力/无示例内行为实现；window 基建复制既有 composition 模板（doc.Page+facts+fp 三车道），不新建框架。
+- **根因与修复层**：根因=单件窗白名单禁止他组件，组合演示无处落地；修复按「组合验证窗独立类别」新建窗承载（窗口层），组件层零改动。
+- **方案取舍**：组合窗只管摆位/点击/断言，不为演示给 Empty/Result 加按钮专用 API；Button 命中由 Button 自身 region 负责，父组件不写事件转发。
+- **完美形态四象限**：API 无新增；视觉（官方 footer/extra 按钮组合）U；交互（各按钮独立命中）U；动态无。
+- **未做（如实标注）**：Empty styles.filter（C11）、Result style-class（C11）、Empty 外源 URL（平台）、Message/Notification 静态方法/thenable/classNames 维持声明差异。
+- **提交**：本提交（`[组件] Button×Empty/Result 组合验证窗`）。
+
+
 
 
 

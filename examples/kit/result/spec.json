@@ -550,13 +550,6 @@
       "why": "C11"
     },
     {
-      "id": "DIFF-004",
-      "item": "extra 按钮",
-      "official": "Button 组件",
-      "kit": "Button 已建（F2 已收口）；组件真窗一窗一种边界不引他组件，Extra Widget 通道已实现，extraMargin 语义保真",
-      "why": "窗口边界（非能力依赖）"
-    },
-    {
       "id": "DIFF-006",
       "item": "style-class demo",
       "official": "classNames 对象/函数",
@@ -577,7 +570,6 @@
     "demoCoverage": "8/11 official（error 官方读数 antd-style 依赖不入 styletruth 但入窗；_semantic 工具不入窗；component-token F6/style-class C11 挂账）",
     "fixtures": "8 result 见 main.go resultFixtures（单源，漂移守卫）",
     "gaps": [
-      "extra Button 组件窗边界（Extra Widget 已实现）",
       "style-class classNames C11",
       "RTL"
     ],

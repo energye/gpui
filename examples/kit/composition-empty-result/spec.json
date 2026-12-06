@@ -1,0 +1,141 @@
+{
+  "specVersion": 2,
+  "component": "composition-empty-result",
+  "behaviorPrefix": "CPER",
+  "antd": {
+    "version": "6.5.1",
+    "sources": {
+      "api": "composition：Button×Empty/Result 组合验证窗（官方 Empty customize footer Button / Result error extra Buttons）",
+      "style": "—",
+      "demos": [
+        "empty/customize",
+        "result/error"
+      ],
+      "semantic": "—",
+      "tests": "—"
+    }
+  },
+  "api": [
+    {
+      "name": "组合契约：Empty footer Button",
+      "type": "行为",
+      "default": "—",
+      "table": "契约",
+      "parent": "",
+      "desc": "Empty footer 槽承载 Button，按钮独立命中且不改变 Empty 状态",
+      "kit": "—"
+    },
+    {
+      "name": "组合契约：Result extra Buttons",
+      "type": "行为",
+      "default": "—",
+      "table": "契约",
+      "parent": "",
+      "desc": "Result extra 槽内多个 Button 组合排位，间距 marginXS=8",
+      "kit": "—"
+    },
+    {
+      "name": "组合契约：点击不外溢",
+      "type": "行为",
+      "default": "—",
+      "table": "契约",
+      "parent": "",
+      "desc": "按钮点击只触发自身 OnTap，不穿透到父组件",
+      "kit": "—"
+    }
+  ],
+  "benchmark": {
+    "demoCoverage": "2 组合卡：Empty×Button（customize footer）/ Result×Button（error extra 双按钮）"
+  },
+  "differences": [],
+  "case": {
+    "structure": {
+      "sections": [
+        "说明",
+        "Empty×Button（官方 customize）",
+        "Result×Button（官方 error extra）",
+        "功能 API 表"
+      ],
+      "apiRows": 3,
+      "minElements": 4
+    },
+    "sections": [
+      {
+        "name": "说明",
+        "cases": [
+          {
+            "name": "CPER-01 组合存在",
+            "then": [
+              { "kind": "exists", "anchor": "cper-empty", "min": 1 },
+              { "kind": "exists", "anchor": "cper-result", "min": 1 },
+              { "kind": "fact", "expr": "fact:cper.empty.has_footer", "expect": true },
+              { "kind": "fact", "expr": "fact:cper.result.extra_count", "expect": 2 }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Empty×Button（官方 customize）",
+        "cases": [
+          {
+            "name": "CPER-E1 footer Button 几何",
+            "theme": "default",
+            "then": [
+              { "kind": "geometry", "anchor": "cper-empty-btn", "w_min": 60, "h_min": 31, "h_max": 33, "note": "controlHeight=32" }
+            ]
+          },
+          {
+            "name": "CPER-E2 footer Button 点击",
+            "mode": "real-window",
+            "theme": "default",
+            "when": [
+              { "click": { "anchor": "cper-empty-btn", "frac": [0.5, 0.5] } }
+            ],
+            "then": [
+              { "kind": "fact", "expr": "fact:cper.empty.clicks", "expect": 1, "note": "Button 自身 OnTap 命中 1 次（不穿透 Empty）" }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Result×Button（官方 error extra）",
+        "cases": [
+          {
+            "name": "CPER-R1 extra 双按钮几何",
+            "theme": "default",
+            "then": [
+              { "kind": "geometry", "anchor": "cper-result-go", "w_min": 60, "h_min": 31, "h_max": 33 },
+              { "kind": "geometry", "anchor": "cper-result-home", "w_min": 70, "h_min": 31, "h_max": 33 }
+            ]
+          },
+          {
+            "name": "CPER-R2 extra 双按钮点击",
+            "mode": "real-window",
+            "theme": "default",
+            "when": [
+              { "click": { "anchor": "cper-result-go", "frac": [0.5, 0.5] } },
+              { "click": { "anchor": "cper-result-home", "frac": [0.5, 0.5] } }
+            ],
+            "then": [
+              { "kind": "fact", "expr": "fact:cper.result.go_clicks", "expect": 1 },
+              { "kind": "fact", "expr": "fact:cper.result.home_clicks", "expect": 1 }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "功能 API 表",
+        "cases": [
+          {
+            "name": "CPER-API 三行契约入表",
+            "then": [
+              { "kind": "text", "anchor": "api-table", "substr": "组合契约：Empty footer Button" },
+              { "kind": "text", "anchor": "api-table", "substr": "组合契约：Result extra Buttons" },
+              { "kind": "text", "anchor": "api-table", "substr": "组合契约：点击不外溢" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -385,13 +385,6 @@
       "official": "任意 CSSProperties",
       "kit": "类型化最小面（root bg/radius、image height、description color、footer marginTop）",
       "why": "C11"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "footer 按钮",
-      "official": "Button 组件",
-      "kit": "Button 已建（F2 已收口）；组件真窗一窗一种边界不引他组件，Footer Widget 通道已实现，语义 marginTop 16 保真",
-      "why": "窗口边界（非能力依赖）"
     }
   ],
   "benchmark": {
@@ -407,7 +400,6 @@
     "gaps": [
       "外源 URL 拉取（平台；SrcBuf 图像已实现）",
       "styles.filter",
-      "footer Button 组件窗边界（Footer Widget 已实现）",
       "RTL"
     ],
     "performance": {

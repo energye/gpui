@@ -1819,3 +1819,9 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/result_props.go` / `result_theme.go` | `ResultStyles` +`TitleFontSize/SubTitleFontSize/IconFontSize/ExtraMarginTop` | 官方 Result ComponentToken 四项（titleFontSize/subtitleFontSize/iconFontSize/extraMargin）的 Styles 等价映射 |
 | 示例 | `examples/kit/result` | 新增「组件 Token」卡（30/16/48/8）+ facts | component-token demo 单件窗等价覆盖（DIFF-005 清零） |
+
+## 2026-12-06 修订（Button×Empty/Result 组合验证窗）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 示例 | `examples/kit/composition-empty-result` | 新建组合验证窗：Empty footer Button（customize）+ Result extra 双按钮（error）+ 3 行组合契约 | 组合窗独立类别；真窗点击各 1 次、按钮高 32、四主题双车道+fp+lint 0；Empty/Result DIFF-004 清零 |

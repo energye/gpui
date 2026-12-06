@@ -55,7 +55,7 @@ done < "$P"
 
 
 # 7) 文档覆盖（白名单豁免 infra/demo/别名目录）：组件须有产品文档 + PROGRESS 行
-WL="anim-image color-model date-engine f0-content f0-decor f0-interact f0-layout f0-motion f0-scope f0-theme hello modal-host notice-queue qrcode spin_min tour-mask upload-semantics composition"
+WL="anim-image color-model date-engine f0-content f0-decor f0-interact f0-layout f0-motion f0-scope f0-theme hello modal-host notice-queue qrcode spin_min tour-mask upload-semantics composition composition-empty-result"
 is_wl(){ for w in $WL; do [ "$w" = "$1" ] && return 0; done; return 1; }
 for s in examples/kit/*/spec.json; do
   d=$(basename "$(dirname "$s")")
