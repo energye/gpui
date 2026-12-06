@@ -3941,3 +3941,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API 无新增；视觉（hover/focus 10→12 过渡 + 6px 轮廓）U；交互（hover/focus/拖动触发、移动回缩）U；动态（motionDurationMid 逐帧差）U。
 - **未做（如实标注）**：classNames/styles 剩余面（DIFF-007）、tooltip 平台面 getPopupContainer/autoAdjustOverflow（DIFF-001）、multiple 渐变/icon-slider/input-number 联动（组合/其它线）。
 - **提交**：本提交（`[组件] Slider 收口：hover handle 放大过渡动效`）。
+
+### 能力轮（Input/InputNumber 收口）：addon/bordered/clear 命中（2026-12-06）
+
+- **真源/现象**：官方 Input 的 `addonBefore/After`、`bordered`（均 deprecated 但仍渲染）与 `allowClear` 清除图标点击清除，此前挂账（DIFF-002/003/004）；InputNumber 的 `addonBefore/After` 同挂账（DIFF-002）。
+- **实现（组件层）**：①`InputProps`/`InputNumberProps` 增 `AddonBefore/AddonAfter`；`InputProps` 增 `Bordered/BorderedSet`；②`InputResolveVariant` 调整优先级——显式 variant 优先，`bordered=false` 或带 addon → borderless（覆盖默认 outlined，紧凑拼边框由 Space.Compact 合并）；③addon 经既有 `Space.Compact`（`buildInputAddon` 无边框文本盒，高=输入框高、宽=文本+2·paddingInline、文本居中）贴边拼，输入框自动 borderless；④InputNumber addon 同样经 `SpaceCompact` 拼，paint 侧 variant 解析带入 addon；⑤clear 图标悬停高亮（`hoverClearIcon` 用 region 命中点，colorIcon=colorText）+ 现有 onTapAt 清除命中区。
+- **spec**：Input api addonBefore/addonAfter/bordered 标注改实现字段，删 DIFF-002/003/004；新增分区「前后置标签」（IN-addon1 前后置标签面 + IN-bordered1 bordered=false，断言 addon 文本与 variant=borderless）；InputNumber api addonBefore/addonAfter 改实现字段，删 DIFF-002，新增分区「前后置标签」（INM-addon1）。窗新增 in#16(addon)/in#17(bordered) 与 inm#26(addon)。
+- **验收证据**：单测 `TestInputResolveVariant_BorderedAddon`；Input/InputNumber 四主题 `--audit` failed=0、`-spec-auto` failed=0、`-fp`（重基线：新增 addon 卡）check Δ=0；`api-audit` red=0（Input 37 implemented / InputNumber 28 implemented）、coverage PASS。
+- **冗余复盘**：addon 复用既有 `Space.Compact`/`RenderCompactBox`（同 Search enterButton 拼法，非第二套紧凑容器）；addon 文本盒与 Input 前后缀 affix 复用 `prim.NewLabel`+`paintAffix` 同款文本绘制；variant 解析单函数 `InputResolveVariant`（Input/InputNumber/paint 共用），无第二份。
+- **根因与修复层**：addon/bordered/clear 缺失根因=未实现该 deprecated 仍渲染的字段与命中区 → 在 Input/InputNumber 组件层补字段与紧凑拼（能力所在层），非示例绕。
+- **方案取舍**：addon 采「Space.Compact 拼 + 输入框 borderless」而非自绘 addon 边框——复用既有紧凑容器的边框合并语义（官方弃用 addon、推荐 Space.Compact，语义一致）；bordered 采「映射 variant=borderless」而非新造样式，与 variant 同源。
+- **完美形态四象限**：API（AddonBefore/After/Bordered）U；视觉（紧凑拼、addon 文本盒、clear 悬停）U；交互（clear 点击清除、addon 贴边拼）U；动态 无。
+- **未做（如实标注）**：Input classNames/styles(C11)、OTP formatter、Form.Item(F5)、web 专属（id/type/iconRender 等 C11-B）；InputNumber classNames(C11)、键盘滚轮/spinner/formatter 等既有挂账。
+- **提交**：本提交（`[组件] Input/InputNumber 收口：addon/bordered/clear 命中`）。

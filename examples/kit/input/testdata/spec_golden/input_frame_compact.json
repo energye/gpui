@@ -37,11 +37,11 @@
    "#efefef",
    "#ebebeb",
    "#e4e4e4",
-   "#e9e9e9",
-   "#e8e8e8",
-   "#e7e7e7",
-   "#e9e9e9",
-   "#ededed",
+   "#ebebeb",
+   "#eeeeee",
+   "#f2f2f2",
+   "#f3f3f3",
+   "#f3f3f3",
    "#f7f7f7",
    "#ffffff",
    "#ffffff",
@@ -263,8 +263,8 @@
  "ink_bands": [
   {
    "start": 5,
-   "end": 148,
-   "ratio": 0.005002037821524193
+   "end": 144,
+   "ratio": 0.005017795973028346
   },
   {
    "start": 162,

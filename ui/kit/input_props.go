@@ -70,7 +70,15 @@ type InputProps struct {
 	VariantSet   bool
 	Status       InputStatus
 	Disabled     bool
-	AllowClear   bool
+	// Bordered deprecated→variant（官方 bordered=false=borderless）。BorderedSet
+	// 区分未设置与显式 false。
+	Bordered    bool
+	BorderedSet bool
+	AllowClear  bool
+	// AddonBefore/AddonAfter deprecated→Space.Compact（官方仍渲染：与输入框
+	// 贴边拼、共享边框；桌面用 Space.Compact 等价复用，文本等价）。
+	AddonBefore string
+	AddonAfter  string
 	Prefix       string // 前缀图标名（禁图资产：图标名等价）
 	Suffix       string // 后缀图标名
 	// Spin draws a rotating loading spinner at the suffix position (Search
@@ -102,10 +110,17 @@ func DefaultInputProps() InputProps {
 	}
 }
 
-// InputResolveVariant returns the effective variant (VariantSet / bordered).
+// InputResolveVariant returns the effective variant（显式 variant 优先；
+// bordered=false 或带 addon（Space.Compact 拼）覆盖默认 outlined → borderless）。
 func InputResolveVariant(p InputProps) InputVariant {
 	if p.VariantSet && p.Variant != "" {
 		return p.Variant
+	}
+	if p.BorderedSet && !p.Bordered {
+		return InputVariantBorderless
+	}
+	if p.AddonBefore != "" || p.AddonAfter != "" {
+		return InputVariantBorderless // 紧凑拼：边框由 Space.Compact 合并
 	}
 	if p.Variant != "" {
 		return p.Variant

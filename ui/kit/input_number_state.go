@@ -60,7 +60,20 @@ func (s *inputNumberState) Build(ctx BuildContext) Widget {
 		}
 	}
 	w, h := s.inst.Size()
-	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
+	instRO := renderObjectWidget{ro: s.inst.Outer()}
+	// addon（官方 deprecated 但仍渲染）：Space.Compact 贴边拼、共享边框。
+	if p.AddonBefore != "" || p.AddonAfter != "" {
+		kids := []Widget{}
+		if p.AddonBefore != "" {
+			kids = append(kids, buildInputAddon(ctx, p.AddonBefore, h))
+		}
+		kids = append(kids, instRO)
+		if p.AddonAfter != "" {
+			kids = append(kids, buildInputAddon(ctx, p.AddonAfter, h))
+		}
+		return SpaceCompact(kids...)
+	}
+	return SizedBox(w, h, instRO)
 }
 
 func (s *inputNumberState) Dispose() {

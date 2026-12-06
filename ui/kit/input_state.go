@@ -15,6 +15,8 @@ package kit
 
 import (
 	"github.com/energye/gpui/ui/focus"
+	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/rendering"
 )
 
 // Input builds one antd Input（声明式入口）.
@@ -82,7 +84,39 @@ func (s *inputState) Build(ctx BuildContext) Widget {
 		}
 	}
 	w, h := s.inst.Size()
-	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
+	instRO := renderObjectWidget{ro: s.inst.Outer()}
+	// addon（官方 deprecated 但仍渲染）：用 Space.Compact 把 addon 与输入框
+	// 贴边拼、共享边框（边框由紧凑容器合并；输入框自动 borderless）。
+	if p.AddonBefore != "" || p.AddonAfter != "" {
+		kids := []Widget{}
+		if p.AddonBefore != "" {
+			kids = append(kids, buildInputAddon(ctx, p.AddonBefore, h))
+		}
+		kids = append(kids, instRO)
+		if p.AddonAfter != "" {
+			kids = append(kids, buildInputAddon(ctx, p.AddonAfter, h))
+		}
+		return SpaceCompact(kids...)
+	}
+	return SizedBox(w, h, instRO)
+}
+
+// buildInputAddon renders one deprecated addon label（贴边拼成员：无边框、
+// 文本居中、宽=文本+2·paddingInline、高=输入框高）。
+func buildInputAddon(ctx BuildContext, text string, height float64) Widget {
+	r := ResolveInput(ctx.Theme(), InputProps{})
+	pad := r.PadInline
+	lbl := prim.NewLabel(prim.LabelProps{
+		Text:  text,
+		Style: prim.TextStyle{FontSize: r.FontSize, Color: r.TextColor, HasColor: true, Weight: 400},
+		Seed:  ctx.Theme(),
+		Face:  ctx.Face(),
+	})
+	w := lbl.MeasureWidth(text) + pad*2
+	box := prim.NewCustomPaint(w, height, func(pc *rendering.PaintContext, size rendering.Size) {
+		pc.PaintChildAt(lbl, pad, (height-r.FontSize*ctx.Theme().LineHeight)/2)
+	}, true, nil)
+	return renderObjectWidget{ro: box}
 }
 
 func (s *inputState) Dispose() {

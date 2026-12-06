@@ -54,6 +54,7 @@ const (
 	inmSpin  = "拨轮"
 	inmWheel = "鼠标滚轮"
 	inmFocus = "聚焦"
+	inmAddon = "前后置标签"
 )
 
 var (
@@ -216,6 +217,12 @@ func inmFixtures() []inmFixture {
 	f25.Width = 160
 	f25.OnChangeStr = func(v string) { inmStrLive = v }
 
+	// 前后置标签（addon，官方 deprecated 但仍渲染）：Space.Compact 贴边拼。
+	f26 := kit.DefaultInputNumberProps()
+	f26.AddonBefore = "元"
+	f26.AddonAfter = "个"
+	f26.TrackID = "inm#26"
+
 	return []inmFixture{
 		{ID: "inm#0", Demo: inmBasic, Props: f0},
 		{ID: "inm#1", Demo: inmCtrl, Props: f1},
@@ -243,6 +250,7 @@ func inmFixtures() []inmFixture {
 		{ID: "inm#23", Demo: inmWheel, Props: f23},
 		{ID: "inm#24", Demo: inmFocus, Props: f24},
 		{ID: "inm#str", Demo: inmString, Props: f25},
+		{ID: "inm#26", Demo: inmAddon, Props: f26},
 	}
 }
 
@@ -284,6 +292,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"status"] = string(f.Props.Status)
 		out[id+"prefix"] = f.Props.Prefix
 		out[id+"suffix"] = f.Props.Suffix
+		out[id+"addon_before"] = f.Props.AddonBefore
+		out[id+"addon_after"] = f.Props.AddonAfter
 		out[id+"mode"] = f.Props.Mode
 		out[id+"keyboard"] = f.Props.Keyboard
 		out[id+"change_on_wheel"] = f.Props.ChangeOnWheel
@@ -353,6 +363,7 @@ func inmPageMeta() doc.Meta {
 			{Title: inmWheel, Note: "官方 change-on-wheel：滚轮步进（消费滚轮不滚页）。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmWheel) }},
 			{Title: inmFocus, Note: "官方 focus：输入框聚焦。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmFocus) }},
 			{Title: inmString, Note: "stringMode：精确十进制字符串步进（0.1+0.2=0.3 无 float 漂移；官方 API 无 demo）。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmString) }},
+			{Title: inmAddon, Note: "官方 addon（deprecated 仍渲染）：前后置标签经 Space.Compact 贴边拼、共享边框。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmAddon) }},
 		},
 		API: inputNumberAPITable(),
 	}

@@ -165,6 +165,15 @@ func (in *InputInstance) onTapAt(x, y float64) {
 	}
 }
 
+// hoverClearIcon reports whether the pointer is over the clear-icon box.
+func (in *InputInstance) hoverClearIcon(w, cx, cy, size float64) bool {
+	if in.region == nil {
+		return false
+	}
+	hx, hy := in.region.HitPoint()
+	return hx >= cx-1 && hx <= cx+size+1 && hy >= cy-size/2-1 && hy <= cy+size/2+1
+}
+
 // paintShell draws bg + border + focus ring + affix/clear/count per live state.
 func (in *InputInstance) paintShell(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
@@ -232,14 +241,18 @@ func (in *InputInstance) paintShell(pc *rendering.PaintContext, size rendering.S
 	} else if in.props.Suffix != "" {
 		in.paintAffix(pc, in.props.Suffix, w-r.PadInline, cyAffix, r.ClearIconSize, r.PlaceholderColor, r.TextColor, false)
 	}
-	// 清除图标（allowClear + 有值：右缘，后缀左侧）。
+	// 清除图标（allowClear + 有值：右缘，后缀左侧；悬停高亮 colorIcon）。
 	if in.props.AllowClear && in.Text() != "" && !in.props.Disabled {
 		cx := w - r.PadInline - r.ClearIconSize
 		if in.props.Suffix != "" {
 			cx -= r.ClearIconSize + r.AffixPadding
 		}
 		cy := cyAffix
-		in.paintGlyph(pc, "CloseCircleFilled", cx, cy, r.ClearIconSize-2, r.PlaceholderColor)
+		col := r.PlaceholderColor
+		if in.hoverClearIcon(w, cx, cy, r.ClearIconSize) {
+			col = in.ctx.Theme.ColorText // 官方 clear 图标 hover colorIcon（默认=colorText）
+		}
+		in.paintGlyph(pc, "CloseCircleFilled", cx, cy, r.ClearIconSize-2, col)
 	}
 	// 计数（showCount/count：右缘小字；多行贴底）。
 	if in.props.ShowCount || in.props.Count != nil {

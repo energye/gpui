@@ -403,7 +403,8 @@ func (in *InputNumberInstance) paintShell(pc *rendering.PaintContext, size rende
 	}
 	r := in.r
 	w, h := size.Width, size.Height
-	variant := InputResolveVariant(InputProps{Variant: in.props.Variant, VariantSet: in.props.VariantSet})
+	variant := InputResolveVariant(InputProps{Variant: in.props.Variant, VariantSet: in.props.VariantSet,
+		AddonBefore: in.props.AddonBefore, AddonAfter: in.props.AddonAfter})
 
 	if r.Bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, w, h, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)

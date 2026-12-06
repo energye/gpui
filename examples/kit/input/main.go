@@ -50,6 +50,7 @@ const (
 	inPassword = "密码框"
 	inOTP      = "一次性密码框"
 	inCompact  = "紧凑模式"
+	inAddon    = "前后置标签"
 )
 
 var (
@@ -166,6 +167,18 @@ func inFixtures() []inFixture {
 	f15.Disabled = true
 	f15.TrackID = "in#15"
 
+	// 前后置标签（addon，官方 deprecated 但仍渲染）：Space.Compact 贴边拼。
+	f16 := def
+	f16.AddonBefore = "￥"
+	f16.AddonAfter = "元"
+	f16.TrackID = "in#16"
+
+	// bordered=false（官方 deprecated→variant=borderless）。
+	f17 := def
+	f17.Bordered = false
+	f17.BorderedSet = true
+	f17.TrackID = "in#17"
+
 	return []inFixture{
 		{ID: "in#0", Demo: inBasic, Props: f0},
 		{ID: "in#1", Demo: inSize, Props: f1},
@@ -183,6 +196,8 @@ func inFixtures() []inFixture {
 		{ID: "in#13", Demo: inVariant, Props: f13},
 		{ID: "in#14", Demo: inAffix, Props: f14},
 		{ID: "in#15", Demo: inAffix, Props: f15},
+		{ID: "in#16", Demo: inAddon, Props: f16},
+		{ID: "in#17", Demo: inVariant, Props: f17},
 	}
 }
 
@@ -207,6 +222,9 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"allow_clear"] = f.Props.AllowClear
 		out[id+"prefix"] = f.Props.Prefix
 		out[id+"suffix"] = f.Props.Suffix
+		out[id+"addon_before"] = f.Props.AddonBefore
+		out[id+"addon_after"] = f.Props.AddonAfter
+		out[id+"bordered"] = f.Props.BorderedSet && !f.Props.Bordered
 	}
 	out["ta.allow_clear"] = true
 	out["ta.max_length"] = 6.0
@@ -265,7 +283,7 @@ func inPageMeta() doc.Meta {
 			"输入框（对齐 antd Input 6.5.1：Input/TextArea/Search/Password/OTP 家族）",
 			"几何官方 initComponentToken verbatim：paddingBlock=round((controlHeight-fontSize×lineHeight)/2)-lineWidth、paddingInline=paddingSM-lineWidth=11、radius 6/4/8",
 			"实例模式：外壳 paint 面画边框/底/焦点环 + 内嵌 textinput.Box 编辑内核 + 前后缀/清除/计数；焦点走窗口 FocusManager",
-			"未实现：Form.Item(F5)/addon(deprecated)/bordered(deprecated)/classNames(C11)/OTP formatter",
+			"未实现：Form.Item(F5)/classNames(C11)/OTP formatter",
 		},
 		Demos: []doc.Demo{
 			{Title: inBasic, Note: "官方 basic：默认 outlined。", Build: func(ctx kit.BuildContext) kit.Widget { return inRow(inBasic) }},
@@ -283,6 +301,7 @@ func inPageMeta() doc.Meta {
 			{Title: inPassword, Note: "官方 password-input：密码框。", Build: func(ctx kit.BuildContext) kit.Widget { return inPasswordCard() }},
 			{Title: inOTP, Note: "官方 otp：一次性密码框。", Build: func(ctx kit.BuildContext) kit.Widget { return inOTPCard() }},
 			{Title: inCompact, Note: "官方 compact-style：Space.Compact 贴边拼（相邻边框合并成一条、首尾圆角、等高）。", Build: func(ctx kit.BuildContext) kit.Widget { return inCompactCard() }},
+			{Title: inAddon, Note: "官方 addon（deprecated 仍渲染）：前后置标签经 Space.Compact 贴边拼、共享边框；输入框自动 borderless。", Build: func(ctx kit.BuildContext) kit.Widget { return inRow(inAddon) }},
 		},
 		API: inputAPITable(),
 	}

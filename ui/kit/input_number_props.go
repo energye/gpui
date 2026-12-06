@@ -18,6 +18,10 @@ type InputNumberProps struct {
 	ValueSet     bool
 	DefaultValue float64
 	DefaultSet   bool
+	// AddonBefore/AddonAfter deprecated→Space.Compact（官方仍渲染：与数字框
+	// 贴边拼、共享边框；桌面用 Space.Compact 等价复用，文本等价）。
+	AddonBefore string
+	AddonAfter  string
 	// StringMode carries the value as an exact decimal string instead of
 	// float64 (official stringMode): large / high-precision numbers keep their
 	// digits and step/clamp/precision run on decimal strings (no float round-

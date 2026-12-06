@@ -37,3 +37,23 @@ func TestOTPFormat(t *testing.T) {
 		t.Fatalf("custom formatter = %q", got)
 	}
 }
+
+// bordered/addon 变体解析：bordered=false 或带 addon → borderless；显式 variant 优先。
+func TestInputResolveVariant_BorderedAddon(t *testing.T) {
+	if got := InputResolveVariant(InputProps{}); got != InputVariantOutlined {
+		t.Fatalf("default variant = %v", got)
+	}
+	if got := InputResolveVariant(InputProps{Bordered: false, BorderedSet: true}); got != InputVariantBorderless {
+		t.Fatalf("bordered=false = %v want borderless", got)
+	}
+	if got := InputResolveVariant(InputProps{AddonBefore: "元"}); got != InputVariantBorderless {
+		t.Fatalf("addon = %v want borderless", got)
+	}
+	if got := InputResolveVariant(InputProps{AddonAfter: "个"}); got != InputVariantBorderless {
+		t.Fatalf("addonAfter = %v want borderless", got)
+	}
+	// 显式 variant 优先于 addon 强制。
+	if got := InputResolveVariant(InputProps{Variant: InputVariantFilled, VariantSet: true, AddonBefore: "元"}); got != InputVariantFilled {
+		t.Fatalf("explicit variant = %v want filled", got)
+	}
+}

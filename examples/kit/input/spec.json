@@ -34,7 +34,7 @@
       "table": "Input",
       "parent": "input",
       "desc": "带标签的 input，设置后置标签，请使用 Space.Compact 替换",
-      "kit": "diff:DIFF-002"
+      "kit": "InputProps.AddonAfter"
     },
     {
       "name": "addonBefore",
@@ -44,7 +44,7 @@
       "table": "Input",
       "parent": "input",
       "desc": "带标签的 input，设置前置标签，请使用 Space.Compact 替换",
-      "kit": "diff:DIFF-002"
+      "kit": "InputProps.AddonBefore"
     },
     {
       "name": "allowClear",
@@ -65,7 +65,7 @@
       "table": "Input",
       "parent": "input",
       "desc": "是否有边框, 请使用 `variant` 替换",
-      "kit": "diff:DIFF-003"
+      "kit": "InputProps.Bordered"
     },
     {
       "name": "classNames",
@@ -3280,27 +3280,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-002",
-      "item": "addonBefore/After",
-      "official": "前后置标签",
-      "kit": "deprecated→Space.Compact；未实现（DIFF）",
-      "why": "官方已废弃，Space.Compact 归 F5"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "bordered",
-      "official": "bordered=false",
-      "kit": "deprecated→variant=borderless",
-      "why": "用 variant 替代"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "clear 图标点击清除",
-      "official": "allowClear 点击清除图标",
-      "kit": "AllowClear 字段；图标点击区域挂账",
-      "why": "清除图标精确命中区 P1"
-    },
-    {
       "id": "DIFF-005",
       "item": "classNames/styles",
       "official": "语义 class/style",
@@ -3338,9 +3317,6 @@
     "fixtures": "in#0 基本 / in#1 large / in#2 small / in#3 prefix-suffix / in#4 allowClear / in#5 status-error / in#6 filled / in#7 disabled / ta#0 textarea / se#0 search / pw#0 password / otp#0 OTP",
     "gaps": [
       "Form.Item(DIFF-001)",
-      "addon(DIFF-002)",
-      "bordered(DIFF-003)",
-      "clear 图标命中(DIFF-004)",
       "classNames(DIFF-005)",
       "web 专属(DIFF-006)",
       "OTP formatter(DIFF-007)"
@@ -3372,6 +3348,7 @@
         "密码框",
         "一次性密码框",
         "紧凑模式",
+        "前后置标签",
         "功能 API 表"
       ],
       "apiRows": 53,
@@ -4314,6 +4291,50 @@
                 "kind": "geometry",
                 "anchor": "cp#2",
                 "in_view": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "前后置标签",
+        "cases": [
+          {
+            "name": "IN-addon1 前后置标签面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:in#16.addon_before",
+                "expect": "￥"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#16.addon_after",
+                "expect": "元"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#16.variant",
+                "expect": "borderless",
+                "note": "addon 拼→输入框 borderless"
+              }
+            ]
+          },
+          {
+            "name": "IN-bordered1 bordered=false",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:in#17.bordered",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:in#17.variant",
+                "expect": "borderless",
+                "note": "bordered=false→borderless"
               }
             ]
           }
