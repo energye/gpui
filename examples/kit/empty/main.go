@@ -9,8 +9,8 @@
 //----------------------------------------
 
 // Empty 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// 外源 image URL（customize）/styles.filter（grayscale）/footer Button（F2）/
-// ConfigProvider renderEmpty（F6）挂账；_semantic 工具 demo 不入窗。
+// 自定义图走 SrcBuf 内存缓冲（程序生成，禁图纪律）；styles.filter/footer Button
+// 组件窗边界/ConfigProvider renderEmpty（CP 面）挂账；_semantic 工具 demo 不入窗。
 //
 //	go run ./examples/kit/empty [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/energye/gpui/examples/internal/doc"
+	"github.com/energye/gpui/render"
 	_ "github.com/energye/gpui/render/gpu"
 	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit"
@@ -50,6 +51,27 @@ type emptyFixture struct {
 	Props kit.EmptyProps
 }
 
+// gradientBuf 程序生成渐变缓冲（禁图资产：运行时构造，非文件/非外源 URL）。
+func gradientBuf(w, h int, r1, g1, b1, r2, g2, b2 float64) *render.ImageBuf {
+	buf, err := render.NewImageBuf(w, h, render.FormatRGBA8)
+	if err != nil {
+		return nil
+	}
+	data := buf.Data()
+	stride := buf.Stride()
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			t := float64(x) / float64(w-1)
+			off := y*stride + x*4
+			data[off] = byte((r1 + (r2-r1)*t) * 255)
+			data[off+1] = byte((g1 + (g2-g1)*t) * 255)
+			data[off+2] = byte((b1 + (b2-b1)*t) * 255)
+			data[off+3] = 255
+		}
+	}
+	return buf
+}
+
 func emptyFixtures() []emptyFixture {
 	h60 := 60.0
 	rad8 := 8.0
@@ -61,10 +83,10 @@ func emptyFixtures() []emptyFixture {
 		{Demo: emptyDesc, Props: kit.EmptyProps{DescriptionSet: true}},
 		{Demo: emptySimple, Props: kit.EmptyProps{Image: kit.EmptyImageSimple}},
 		{Demo: emptyCustomize, Props: kit.EmptyProps{
-			Image:       kit.EmptyImageSimple, // 官方外源 URL 挂账 DIFF-003，自定义图面用内置矢量等价
+			SrcBuf:      gradientBuf(184, 60, 0.25, 0.55, 1, 0.75, 0.25, 0.55), // 官方外源 URL → 内存 ImageBuf 等价
 			Description: "Customize Description",
 			Styles:      kit.EmptyStyles{ImageHeight: &h60},
-			Footer:      kit.Text("Create Now"), // Button 形态待 F2（DIFF-005），语义面保真
+			Footer:      kit.Text("Create Now"),
 		}},
 		{Demo: emptyStyleClass, Props: kit.EmptyProps{
 			Image:       kit.EmptyImageSimple,
@@ -97,6 +119,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[fmt.Sprintf("empty#%d.img_margin_bottom", i)] = r.ImageMarginBottom
 		out[fmt.Sprintf("empty#%d.footer_margin_top", i)] = r.FooterMarginTop
 		out[fmt.Sprintf("empty#%d.img_opacity", i)] = r.ImgOpacity
+		out[fmt.Sprintf("empty#%d.has_src", i)] = f.Props.SrcBuf != nil
 		out[fmt.Sprintf("empty#%d.has_desc", i)] = r.HasDescription
 		out[fmt.Sprintf("empty#%d.desc_text", i)] = r.DescText
 		out[fmt.Sprintf("empty#%d.desc_color", i)] = r.DescColor
@@ -131,8 +154,8 @@ func emptyPageMeta() doc.Meta {
 		What: []string{
 			"空状态占位（对齐 antd Empty 6.5.1：内置 PRESENTED_IMAGE_DEFAULT/SIMPLE 矢量插图）",
 			"description 显式无描述/locale 默认文案；-normal 变体（simple 图：marginBlock 40 + 图高 40）",
-			"styles 类型化（root bg/radius、image height、description color、footer marginTop）",
-			"未实现：外源 image URL（禁图资产 DIFF-003）/styles.filter（DIFF-004）/footer Button（F2）/ConfigProvider renderEmpty（F6）",
+			"customize 图片：官方 URL → SrcBuf 内存 ImageBuf 等价（程序生成图案，禁图资产）；styles 类型化（root bg/radius、image height、description color、footer marginTop）",
+			"声明差异：styles.filter（C11）/footer Button（组件窗边界）/ConfigProvider renderEmpty（CP 面）",
 		},
 		Demos: []doc.Demo{
 			{Title: emptyBasic, Note: "官方 basic：默认插图+locale 描述。", Build: func(ctx kit.BuildContext) kit.Widget { return emptyCol(emptyBasic) }},

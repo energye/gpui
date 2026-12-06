@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "name": "verify:empty#0 默认图高（官方 100）",
+      "card": "基本",
+      "cls_contains": "ant-empty-image",
+      "dim": "h",
+      "expect": 100,
+      "tol": 0.75
+    },
+    {
+      "name": "verify:empty#0 描述行高（官方 22）",
+      "card": "基本",
+      "cls_contains": "ant-empty-description",
+      "dim": "h",
+      "expect": 22,
+      "tol": 0.75
+    },
+    {
+      "name": "verify:empty#3 自定义图高（官方 60）",
+      "card": "自定义",
+      "cls_contains": "ant-empty-image",
+      "dim": "h",
+      "expect": 60,
+      "tol": 0.75
+    }
+  ]
+}

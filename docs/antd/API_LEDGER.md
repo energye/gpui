@@ -1805,3 +1805,10 @@
 | kit | `ui/kit/notification_state.go` / `notification_render.go` | `NotificationHostInstance.HasTimed/HasProgress/MarkProgressPaint` + 宿主 ticker | duration 自动关闭 + ShowProgress 进度条逐帧重绘 |
 | kit | `ui/kit/message_render.go` / `notification_render.go` | `MessageHostInstance.Animating/advanceAnim`、`NotificationHostInstance.Animating/advanceAnim` | message-fade / notification-fade 进入离开相位（motionDurationMid；reduced-motion 瞬时） |
 | 工具 | `uitest/audit/template.go` | +`overlay-countdown` 模板 | 浮层计数出现→等待→归零（自动关闭末端证据，duration 未接线必红） |
+
+## 2026-12-06 修订（Empty SrcBuf 自定义图片）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/empty_props.go` / `empty_widget.go` | `EmptyProps` +`SrcBuf *render.ImageBuf` | 官方 image URL 的桌面等价（内存 ImageBuf/RenderImage，无网络/文件；覆盖内置矢量） |
+| 示例 | `examples/kit/empty` | customize 卡改用程序生成渐变 SrcBuf + fact has_src | 禁图纪律下验证自定义图片末端（真窗审计+官方读数 3 项 0 红） |

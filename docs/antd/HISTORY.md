@@ -4123,6 +4123,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：classNames/styles/CP 组合窗边界继续冻结（DIFF-012/013/014）。
 - **提交**：本提交（`[组件] Divider 任意 ratio rail 精度`）。
 
+### 能力轮（Empty 自定义图片 SrcBuf，2026-12-06）
+
+- **真源/现象**：官方 Empty `image` 支持 ReactNode | string（customize demo 用远程 SVG URL 覆盖内置图，styles.image.height=60）；kit 仅有内置矢量枚举，customize 卡用「内置矢量+高度覆盖」近似，DIFF-002 挂账"外源 URL"。
+- **实现（Empty 组件层）**：`EmptyProps.SrcBuf *render.ImageBuf`（与 Avatar/Image 同口径的内存图片通道，无网络拉取、无文件）；为空时仍走内置矢量，非空时用 `rendering.NewRenderImage(r.ImgW,r.ImgH)` + `SetImage` 绘制，尺寸吃 `styles.image.height`；customize 卡改用程序生成渐变缓冲演示（禁图资产纪律：运行时生成，不落文件）。
+- **spec**：DIFF-002 口径改「URL 拉取平台边界；SrcBuf 图像能力等价已实现」；gaps 同步；新增 fact `empty#3.has_src=true` + `img_h=60` 用例；新增 `officialcheck_default.json`（默认图高 100/描述 22/自定义图高 60）3 项。
+- **验收证据**：四主题 `-spec-auto` failed=0、四主题 `--audit` failed=0、四主题 `-fp check` Δ=0（customize 图面变化已重生成基线）、api-audit red=0（5 implemented/3 diff）、coverage PASS、officialcheck red=0/unmatched=0。
+- **冗余复盘**：复用 `render.ImageBuf` + `RenderImage`（Avatar/Image 既有通道），不新增解码/网络/缓存逻辑；矢量分支原样保留，无第二套图片渲染。
+- **根因与修复层**：根因=Empty 图片面只接内置枚举，未消费桌面等价图片通道；修复在 Empty props/render 层（能力所在层），示例仅造内存图案验证末端。
+- **方案取舍**：不做 URL 网络拉取（平台/安全边界），以 SrcBuf 内存缓冲等价；演示用程序生成渐变而非提交图片资产（禁图纪律）。
+- **完美形态四象限**：API（+SrcBuf）U；视觉（自定义图按 styles 高度）U；交互（无变化）U；动态（无变化）。
+- **未做（如实标注）**：styles.filter/任意 CSSProperties（C11）、footer Button（组件窗边界）、ConfigProvider renderEmpty（CP 消费面）、外源 URL 拉取（平台）。
+- **提交**：本提交（`[组件] Empty 自定义图片 SrcBuf`）。
+
+
 
 
 

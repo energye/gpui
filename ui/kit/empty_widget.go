@@ -40,15 +40,26 @@ func (s *emptyState) Build(ctx BuildContext) Widget {
 	r := ResolveEmpty(seed, p, ctx.ScopeCtx().Locale)
 	pal := emptyPaletteFor(seed)
 
-	// 插图：内置矢量 painter（无位图资产）。
-	variant := p.Image
-	img := CustomPaint(r.ImgW, r.ImgH, func(pc *rendering.PaintContext, size rendering.Size) {
-		if variant == EmptyImageSimple {
-			paintEmptySimple(pc, size, pal)
-		} else {
-			paintEmptyDefault(pc, size, pal)
+	// 插图：SrcBuf 自定义图（RenderImage，官方 image URL 等价）；否则内置
+	// 矢量 painter（无位图资产）。
+	var img Widget
+	if p.SrcBuf != nil {
+		im := rendering.NewRenderImage(r.ImgW, r.ImgH)
+		im.SetImage(p.SrcBuf)
+		if p.TrackID != "" {
+			im.SetDebugName("empty-image-" + p.TrackID)
 		}
-	}, false, nil)
+		img = renderObjectWidget{ro: im}
+	} else {
+		variant := p.Image
+		img = CustomPaint(r.ImgW, r.ImgH, func(pc *rendering.PaintContext, size rendering.Size) {
+			if variant == EmptyImageSimple {
+				paintEmptySimple(pc, size, pal)
+			} else {
+				paintEmptyDefault(pc, size, pal)
+			}
+		}, false, nil)
+	}
 
 	// root：textAlign center（横向居中）+ 收缩高度；image marginBottom
 	// marginXS；description colorTextDescription；footer marginTop margin；

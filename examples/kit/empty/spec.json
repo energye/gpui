@@ -376,8 +376,8 @@
       "id": "DIFF-002",
       "item": "外源 image URL（customize demo 远程 svg）",
       "official": "<img src> 走图片资产",
-      "kit": "禁图资产挂账（SrcBuf 通道随 Avatar 轮已建可后补）；窗内自定义图面用内置矢量+styles.image 高度覆盖等价演示",
-      "why": "平台纪律"
+      "kit": "官方 URL 拉取 → 内存 render.ImageBuf（SrcBuf）等价：组件已实现，customize 窗用程序生成渐变图案演示（禁图资产，无网络/文件）",
+      "why": "平台边界（URL 拉取），图像能力等价"
     },
     {
       "id": "DIFF-003",
@@ -405,7 +405,7 @@
     "demoCoverage": "5/7 official 非 debug（config-provider 属组合窗边界（CP 已收口）；_semantic 语义工具不入窗）",
     "fixtures": "5 empty 见 main.go emptyFixtures（单源，漂移守卫）",
     "gaps": [
-      "外源 image URL",
+      "外源 URL 拉取（平台；SrcBuf 图像已实现）",
       "styles.filter",
       "footer Button 组件窗边界（Footer Widget 已实现）",
       "RTL"
@@ -674,6 +674,24 @@
               }
             ],
             "theme": "default"
+          },
+          {
+            "name": "EMP-src1 SrcBuf 自定义图",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:empty#3.has_src",
+                "expect": true,
+                "note": "官方 customize image URL → SrcBuf 等价已接通"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:empty#3.img_h",
+                "expect": 60,
+                "note": "styles.image.height=60"
+              }
+            ]
           }
         ]
       },

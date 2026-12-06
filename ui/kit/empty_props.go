@@ -10,7 +10,10 @@
 
 package kit
 
-import "github.com/energye/gpui/ui/theme"
+import (
+	"github.com/energye/gpui/render"
+	"github.com/energye/gpui/ui/theme"
+)
 
 // Empty image variants（官方 Empty.PRESENTED_IMAGE_*：内置矢量插图，非位图
 // 资产）。外源 image URL（customize demo 的远程 svg）挂账 DIFF-003——禁图
@@ -29,15 +32,18 @@ const (
 type EmptyProps struct {
 	// Image picks the built-in vector illustration: "" = default（184×152），
 	// "simple" = PRESENTED_IMAGE_SIMPLE（64×41 + root -normal 变体）。
-	Image       string
+	Image string
+	// SrcBuf 自定义图片（官方 image URL 的桌面等价：内存 ImageBuf，无网络
+	// 拉取；非 nil 时覆盖 Image 内置矢量）。
+	SrcBuf      *render.ImageBuf
 	Description string
 	// DescriptionSet marks the official `description={false}` face（显式无
 	// 描述区）；未置位且 Description 为空走 locale 默认文案（暂无数据）。
 	DescriptionSet bool
 	// Footer renders the children（footer 语义，marginTop margin）。按钮类
 	// 内容待 F2 Button（C12 挂账）。
-	Footer Widget
-	Styles EmptyStyles
+	Footer  Widget
+	Styles  EmptyStyles
 	TrackID string
 }
 
