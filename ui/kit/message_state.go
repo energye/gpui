@@ -13,6 +13,8 @@ package kit
 // message_state.go — MessageHost 声明式 Widget（Flutter W1-W7）。渲染顶部居中
 // toast 列表；OpenMessage/MessageSuccess 等控制动词走 Core。
 
+import "github.com/energye/gpui/ui/scheduler"
+
 // MessageHost builds one Message host（声明式入口）.
 func MessageHost(props NoticeQueueProps) Widget { return messageHostWidget{props: props} }
 
@@ -36,6 +38,7 @@ type messageHostState struct {
 	props   NoticeQueueProps
 	initial []MessageProps
 	inst    *MessageHostInstance
+	ticker  *messageHostTicker
 }
 
 func (s *messageHostState) DidUpdateWidget(old, next Widget) {
@@ -53,11 +56,60 @@ func (s *messageHostState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.syncTicker(ctx)
 	if w := ctx.Window(); w != nil {
-		w.SetOverlayCount("message", s.inst.Count())
+		band := s.props.OverlayBand
+		if band == "" {
+			band = "message"
+		}
+		w.SetOverlayCount(band, s.inst.Count())
 	}
 	ww, hh := s.inst.Size()
 	return SizedBox(ww, hh, renderObjectWidget{ro: s.inst.Outer()})
 }
 
-func (s *messageHostState) Dispose() { s.inst = nil }
+// syncTicker 启停 duration 时钟：存在限时消息期间持续推进 Core.Tick。
+func (s *messageHostState) syncTicker(ctx BuildContext) {
+	w := ctx.Window()
+	if w == nil || s.inst == nil {
+		return
+	}
+	want := s.inst.HasTimed()
+	if want && s.ticker == nil {
+		s.ticker = &messageHostTicker{state: s}
+		w.AddTicker(s.ticker)
+	}
+	if !want && s.ticker != nil {
+		w.RemoveTicker(s.ticker)
+		s.ticker = nil
+	}
+}
+
+// messageHostTicker drives the NoticeQueue clock (duration auto-close).
+type messageHostTicker struct{ state *messageHostState }
+
+var _ scheduler.Ticker = (*messageHostTicker)(nil)
+
+func (t *messageHostTicker) Tick(dt float64) bool {
+	s := t.state
+	if s == nil || s.inst == nil {
+		return false
+	}
+	before := s.inst.Count()
+	s.inst.core.Tick(dt)
+	if s.inst.Count() != before {
+		s.inst.RefreshForFacts()
+		s.SetState(func() {})
+	}
+	return s.inst.HasTimed()
+}
+
+func (s *messageHostState) Dispose() {
+	if s.ticker != nil {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(s.ticker)
+		}
+		s.ticker = nil
+	}
+	s.inst = nil
+}

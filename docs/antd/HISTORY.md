@@ -4046,3 +4046,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：classNames（DIFF-003 C11）、name radio（DIFF-004 桌面无 input）、custom Node label（DIFF-005 文本+图标名等价）。
 - **提交**：本提交（`[组件] Segmented 垂直/键盘/tooltip/thumb 动效`）。
 
+### 能力轮（Message/Notification duration 时钟，2026-12-06）
+
+- **真源/现象**：官方 message/notification 的 `duration` 到点自动关闭（message 默认 3s、notification 默认 4.5s），notification `showProgress` 进度条随剩余时间收缩。现状 `NoticeQueueInstance.Tick(dt)` 已实现但**无任何宿主调用方**——真实窗内 duration 永不递减、进度条静止、消息永不自动消失（示例 What 声称"自动关闭"与实际不符，属隐藏假绿）。
+- **实现（组件宿主层）**：①`NoticeQueueProps.OverlayBand`（默认 message/notification，示例按 fixture 设 `message:msg#0` 等独立带，避免多宿主同带互相覆盖）；②`messageHostState`/`notificationHostState` 增加 `syncTicker` + 宿主 ticker：存在限时条目时每帧 `core.Tick(dt)`，计数变化时 `refresh()+SetState` 重建（overlay 计数同步刷新）；③notification `HasProgress/MarkProgressPaint`：ShowProgress 卡片每帧只标脏 paint，`Remaining/Duration` 实时驱动进度条宽度；④无宿主时 ticker 自动移除（Duration=0 的常驻 loading 不跑空转）；⑤Dispose 移除 ticker。
+- **spec/工具**：`uitest/audit/template.go` 新增 `overlay-countdown`（出现 N→等待 ms→归零）；message 加 `MSG-d1`（band message:msg#0，3→0，3300ms）、notification 加 `NT-d1`（band notification:nt#0，1→0，4800ms），均为 real-window 末端证据。
+- **验收证据**：真窗 default 实证 message overlay 3→0、notification 1→0（模板两条断言全绿）；两组件四主题 `-spec-auto` failed=0、四主题 `--audit` failed=0、四主题 `-fp check` Δ=0、api-audit red=0（message 10 implemented/11 diff、notification 20/23）、coverage PASS、officialcheck 8/13 行 0 红 0 unmatched。
+- **冗余复盘**：复用既有 `NoticeQueueInstance.Tick` 与 `SetOverlayCount` 机制，不新建定时器/队列；宿主 ticker 复用 Tag/Slider ticker 范式；OverlayBand 仅参数化既有计数口，默认值保持原行为（旧窗口零改动）。
+- **根因与修复层**：根因=G2 内核 Tick 未接宿主生命周期（静态渲染层假绿）；修复落在 Message/Notification 宿主状态层（能力所在层），未改 Core 语义、未在示例绕。
+- **方案取舍**：ticker 以"存在 Duration>0 条目"为启停条件（不常驻空转）；进度条只标脏不重建布局（保留 retained 零逐帧成本，仅 ShowProgress 卡片付出重绘）；OverlayBand 为多宿主测试而设，不影响单宿主默认带。
+- **完美形态四象限**：API（+OverlayBand，其余复用）U；视觉（进度条随 Remaining 收缩）U；交互（duration 到点自动关闭）U；动态（真实时钟推进 + ticker 自停）U。
+- **未做（如实标注）**：进入/离开动效（DIFF-004 仍挂瞬现）；PauseOnHover/点击/关闭命中（消息与卡片交互面未接线，仍为真实缺口待专项）；静态方法/thenable（DIFF-001/002 G2 声明面）。
+- **提交**：本提交（`[组件] Message/Notification duration 时钟 + OverlayBand`）。
+
+

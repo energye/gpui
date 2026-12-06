@@ -102,7 +102,10 @@ type NoticeQueueNotificationConfig struct {
 
 // NoticeQueueProps configures the shared message/notification host.
 type NoticeQueueProps struct {
-	ZIndexBase            int
+	ZIndexBase int
+	// OverlayBand 窗口 overlay 计数带名（默认 message / notification；多宿主窗口
+	// 用独立带名避免同带互相覆盖）。
+	OverlayBand           string
 	MessageTop            float64
 	MessageTopSet         bool
 	MessageDuration       float64

@@ -22,13 +22,13 @@ import (
 
 // MessageHostInstance owns one mounted Message host render tree.
 type MessageHostInstance struct {
-	core   *NoticeQueueInstance
-	props  NoticeQueueProps
-	ctx    ScopeCtx
-	face   *rendering.RenderBox
-	outer  rendering.RenderObject
-	chrome MessageChrome
-	widths []float64
+	core    *NoticeQueueInstance
+	props   NoticeQueueProps
+	ctx     ScopeCtx
+	face    *rendering.RenderBox
+	outer   rendering.RenderObject
+	chrome  MessageChrome
+	widths  []float64
 	canvasW float64
 	canvasH float64
 }
@@ -71,6 +71,19 @@ func (in *MessageHostInstance) RefreshForFacts() { in.refresh() }
 
 // Count reports the live message count.
 func (in *MessageHostInstance) Count() int { return len(in.core.Messages()) }
+
+// HasTimed reports whether any message still needs the duration clock.
+func (in *MessageHostInstance) HasTimed() bool {
+	if in == nil {
+		return false
+	}
+	for _, m := range in.core.Messages() {
+		if m.Duration > 0 {
+			return true
+		}
+	}
+	return false
+}
 
 // Widths reports each toast width (oldest-first, matching Messages order).
 func (in *MessageHostInstance) Widths() []float64 {
@@ -186,4 +199,3 @@ func (in *MessageHostInstance) updateProps(p NoticeQueueProps) {
 	in.core.Update(in.ctx, p)
 	in.refresh()
 }
-

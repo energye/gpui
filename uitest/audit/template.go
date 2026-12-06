@@ -57,6 +57,8 @@ func expandTemplate(ref TemplateRef) ([]step, error) {
 		return expandSelectOpenClose(ref)
 	case "scroll-roundtrip":
 		return expandScrollRoundtrip(ref)
+	case "overlay-countdown":
+		return expandOverlayCountdown(ref)
 	}
 	return nil, fmt.Errorf("unknown template %q", ref.Name)
 }
@@ -147,6 +149,21 @@ func expandScrollRoundtrip(ref TemplateRef) ([]step, error) {
 }
 
 func minDeltaPtr(v float64) *float64 { return &v }
+
+// expandOverlayCountdown: 浮层计数初始=N(出现证据)→等待 ms→归零（自动关闭
+// 末端证据；duration/定时器未接线时第二步必红）。
+func expandOverlayCountdown(ref TemplateRef) ([]step, error) {
+	band := param(ref.Params, "band", "popup")
+	ms := param(ref.Params, "ms", "300")
+	count := 1
+	fmt.Sscanf(param(ref.Params, "count", "1"), "%d", &count)
+	zero := 0
+	return []step{
+		{assertion: &specprobe.AssertionV2{Kind: "overlay", Band: band, Count: &count}, label: "overlay-countdown: 出现"},
+		{op: &Op{WaitFor: "ms:" + ms}, label: "overlay-countdown: 等待自动关闭"},
+		{assertion: &specprobe.AssertionV2{Kind: "overlay", Band: band, Count: &zero}, label: "overlay-countdown: 归零"},
+	}, nil
+}
 
 func parseFloat(s string) float64 {
 	var v float64

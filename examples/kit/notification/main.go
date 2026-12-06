@@ -158,7 +158,9 @@ func ntCard(demo string) kit.Widget {
 		if f.Demo != demo {
 			continue
 		}
-		host := kit.TrackedRect(f.ID, kit.NotificationStack(kit.DefaultNoticeQueueProps(), []kit.NotificationProps{f.Props}))
+		props := kit.DefaultNoticeQueueProps()
+		props.OverlayBand = "notification:" + f.ID
+		host := kit.TrackedRect(f.ID, kit.NotificationStack(props, []kit.NotificationProps{f.Props}))
 		return kit.Row(kit.SizedBox(contentW-384, 1, nil), host)
 	}
 	return kit.SizedBox(0, 0, nil)

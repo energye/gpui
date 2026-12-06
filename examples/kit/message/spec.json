@@ -448,6 +448,21 @@
         "name": "其他提示类型",
         "cases": [
           {
+            "name": "MSG-d1 duration 自动关闭（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "then": [
+              {
+                "template": "overlay-countdown",
+                "params": {
+                  "band": "message:msg#0",
+                  "count": "3",
+                  "ms": "3300"
+                }
+              }
+            ]
+          },
+          {
             "name": "P-INK 提示底色（default）",
             "theme": "default",
             "then": [

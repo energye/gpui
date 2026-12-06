@@ -12,6 +12,8 @@ package kit
 
 // notification_state.go — NotificationHost 声明式 Widget（Flutter W1-W7）。
 
+import "github.com/energye/gpui/ui/scheduler"
+
 // NotificationHost builds one Notification host（声明式入口）.
 func NotificationHost(props NoticeQueueProps) Widget { return notificationHostWidget{props: props} }
 
@@ -35,6 +37,7 @@ type notificationHostState struct {
 	props   NoticeQueueProps
 	initial []NotificationProps
 	inst    *NotificationHostInstance
+	ticker  *notificationHostTicker
 }
 
 func (s *notificationHostState) DidUpdateWidget(old, next Widget) {
@@ -52,11 +55,62 @@ func (s *notificationHostState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.syncTicker(ctx)
 	if w := ctx.Window(); w != nil {
-		w.SetOverlayCount("notification", s.inst.Count())
+		band := s.props.OverlayBand
+		if band == "" {
+			band = "notification"
+		}
+		w.SetOverlayCount(band, s.inst.Count())
 	}
 	ww, hh := s.inst.Size()
 	return SizedBox(ww, hh, renderObjectWidget{ro: s.inst.Outer()})
 }
 
-func (s *notificationHostState) Dispose() { s.inst = nil }
+// syncTicker 启停 duration 时钟：限时卡片/进度条期间持续推进 Core.Tick。
+func (s *notificationHostState) syncTicker(ctx BuildContext) {
+	w := ctx.Window()
+	if w == nil || s.inst == nil {
+		return
+	}
+	want := s.inst.HasTimed()
+	if want && s.ticker == nil {
+		s.ticker = &notificationHostTicker{state: s}
+		w.AddTicker(s.ticker)
+	}
+	if !want && s.ticker != nil {
+		w.RemoveTicker(s.ticker)
+		s.ticker = nil
+	}
+}
+
+// notificationHostTicker drives the NoticeQueue clock + live progress repaint.
+type notificationHostTicker struct{ state *notificationHostState }
+
+var _ scheduler.Ticker = (*notificationHostTicker)(nil)
+
+func (t *notificationHostTicker) Tick(dt float64) bool {
+	s := t.state
+	if s == nil || s.inst == nil {
+		return false
+	}
+	before := s.inst.Count()
+	s.inst.core.Tick(dt)
+	if s.inst.Count() != before {
+		s.inst.refresh()
+		s.SetState(func() {})
+	} else if s.inst.HasProgress() {
+		s.inst.MarkProgressPaint()
+	}
+	return s.inst.HasTimed()
+}
+
+func (s *notificationHostState) Dispose() {
+	if s.ticker != nil {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(s.ticker)
+		}
+		s.ticker = nil
+	}
+	s.inst = nil
+}

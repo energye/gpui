@@ -25,22 +25,22 @@ import (
 
 // NotificationHostInstance owns one mounted Notification host render tree.
 type NotificationHostInstance struct {
-	core   *NoticeQueueInstance
-	props  NoticeQueueProps
-	ctx    ScopeCtx
-	face   *rendering.RenderBox
-	outer  rendering.RenderObject
-	chrome NotificationChrome
-	cards  []notificationCardLayout
+	core    *NoticeQueueInstance
+	props   NoticeQueueProps
+	ctx     ScopeCtx
+	face    *rendering.RenderBox
+	outer   rendering.RenderObject
+	chrome  NotificationChrome
+	cards   []notificationCardLayout
 	canvasH float64
 }
 
 type notificationCardLayout struct {
-	entry     *NoticeQueueNotificationEntry
-	title     []string
-	desc      []string
-	height    float64
-	iconOn    bool
+	entry  *NoticeQueueNotificationEntry
+	title  []string
+	desc   []string
+	height float64
+	iconOn bool
 }
 
 // BuildNotificationHost constructs one Notification host render subtree.
@@ -57,6 +57,39 @@ func (in *NotificationHostInstance) Core() *NoticeQueueInstance { return in.core
 
 // Count reports the live notification count.
 func (in *NotificationHostInstance) Count() int { return len(in.core.Notifications()) }
+
+// HasTimed reports whether any card still needs the duration clock.
+func (in *NotificationHostInstance) HasTimed() bool {
+	if in == nil {
+		return false
+	}
+	for _, n := range in.core.Notifications() {
+		if n.Duration > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// HasProgress reports whether any live card paints the duration progress bar.
+func (in *NotificationHostInstance) HasProgress() bool {
+	if in == nil {
+		return false
+	}
+	for _, n := range in.core.Notifications() {
+		if n.ShowProgress {
+			return true
+		}
+	}
+	return false
+}
+
+// MarkProgressPaint repaints the host face so Remaining-driven progress moves.
+func (in *NotificationHostInstance) MarkProgressPaint() {
+	if in != nil && in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+}
 
 // OpenCard enqueues one notification from NotificationProps (consumes fields).
 func (in *NotificationHostInstance) OpenCard(p NotificationProps) *NoticeQueueNotificationHandle {

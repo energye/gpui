@@ -788,6 +788,21 @@
         "name": "自定义按钮",
         "cases": [
           {
+            "name": "NT-d1 duration 自动关闭（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "then": [
+              {
+                "template": "overlay-countdown",
+                "params": {
+                  "band": "notification:nt#0",
+                  "count": "1",
+                  "ms": "4800"
+                }
+              }
+            ]
+          },
+          {
             "name": "P-INK 卡片底色（default）",
             "theme": "default",
             "then": [

@@ -133,7 +133,9 @@ func msgCard(demo string) kit.Widget {
 		if f.Demo != demo {
 			continue
 		}
-		return kit.TrackedRect(f.ID, kit.MessageStack(kit.DefaultNoticeQueueProps(), f.Messages))
+		props := kit.DefaultNoticeQueueProps()
+		props.OverlayBand = "message:" + f.ID
+		return kit.TrackedRect(f.ID, kit.MessageStack(props, f.Messages))
 	}
 	return kit.SizedBox(0, 0, nil)
 }
