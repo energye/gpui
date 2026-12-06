@@ -4239,6 +4239,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：DatePicker/TimePicker 因锚点时序未启用 Motion（动效差异仍挂）；Modal/Drawer/Tooltip/Popover/Popconfirm 各自独立动效已另轮完成；其余 classNames/styles 等冻结。
 - **提交**：本提交（`[组件] PopupHost slide-up（Dropdown/Menu/Select/Cascader/TreeSelect）`）。
 
+### 能力轮（Checkbox 键盘/autoFocus，2026-12-07）
+
+- **真源/现象**：官方 Checkbox 原生 input 支持 Tab 入组、Space 切换、autoFocus；kit 无焦点节点（DIFF-003/004 挂账）。
+- **实现**：CheckboxProps AutoFocus；region Focusable + node.TabIndex0/OnKey=Space toggle；paintBox 加 focus ring（lineWidthFocus/colorPrimaryBorder）；state 注册焦点/换节点沿用焦点（Rate/Switch 范式）。
+- **spec**：删 Checkbox DIFF-003/004 与 gaps/notes；单测 `TestCheckboxKeyboardSpace`。
+- **验收**：四主题 `-spec-auto`/`--audit`/`-fp check` 全绿、api-audit red=0、coverage PASS。
+- **冗余复盘**：复用焦点注册范式与已有 Checkbox toggle，无新状态机。
+- **根因与修复层**：根因=无焦点节点；修复在 Checkbox 实例/状态层。
+- **方案取舍**：Space 切换、Enter 不切换（原生 checkbox）；autoFocus 只请求一次。
+- **完美形态四象限**：API（AutoFocus）U；视觉（focus ring）U；交互（键盘）U；动态无。
+- **未做（如实标注）**：Group name/Grid span/::after 绘面等其余差异。
+- **提交**：本提交（`[组件] Checkbox 键盘/autoFocus`）。
+
+
 
 
 

@@ -953,20 +953,6 @@
       "why": "能力增量"
     },
     {
-      "id": "DIFF-003",
-      "item": "键盘空格切换",
-      "official": "input 元素空格切换",
-      "kit": "挂账（同 Switch DIFF-008 口径）",
-      "why": "能力增量"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "autoFocus",
-      "official": "挂载后自动聚焦",
-      "kit": "挂账",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-005",
       "item": "classNames/styles 剩余面+className/style/title 行",
       "official": "root/icon/label 三节点任意覆盖",
@@ -1023,8 +1009,6 @@
     "fixtures": "11 checkbox 见 main.go cbFixtures（单源，漂移守卫）",
     "gaps": [
       "children 组合 DIFF-002",
-      "键盘 DIFF-003",
-      "autoFocus DIFF-004",
       "classNames 剩余面 DIFF-005",
       "RTL DIFF-006",
       "onFocus/onBlur DIFF-007",

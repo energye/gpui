@@ -1863,3 +1863,9 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/popup_host.go` / `popup_motion.go` | `PopupEntry` +`Motion`；PopupHost enter/leave 相位 + ghost + ticker；`popupFadeWidget` | 官方下拉 slide-up（opacity+8px 上滑，motionDurationMid）；离场 ghost 保留但不再登记 TrackedRect |
 | 组件 | dropdown/menu/select/cascader/tree-select/auto-complete/mentions | PopupEntry 设 `Motion:"slide-up"` | Dropdown/Menu/Select/Cascader/TreeSelect 动效差异清零；Date/Time 因锚点时序未启用 |
+
+## 2026-12-07 修订（Checkbox 键盘/autoFocus）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/checkbox_props.go` | `CheckboxProps` +`AutoFocus bool` | 官方 autoFocus；Tab 入组、Space 切换、focus ring（lineWidthFocus+colorPrimaryBorder） |

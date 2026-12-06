@@ -10,7 +10,10 @@
 
 package kit
 
-import "github.com/energye/gpui/ui/scheduler"
+import (
+	"github.com/energye/gpui/ui/focus"
+	"github.com/energye/gpui/ui/scheduler"
+)
 
 // Checkbox builds one antd Checkbox（render 实例模式）.
 func Checkbox(props CheckboxProps) Widget { return checkboxWidget{props: props} }
@@ -21,9 +24,11 @@ func (w checkboxWidget) CreateState() State { return &checkboxState{props: w.pro
 
 type checkboxState struct {
 	StateBase
-	props  CheckboxProps
-	inst   *CheckboxInstance
-	ticker *checkboxWaveTicker
+	props       CheckboxProps
+	inst        *CheckboxInstance
+	ticker      *checkboxWaveTicker
+	node        *focus.FocusNode
+	autoFocused bool
 }
 
 func (s *checkboxState) DidUpdateWidget(old, next Widget) {
@@ -40,6 +45,7 @@ func (s *checkboxState) Build(ctx BuildContext) Widget {
 	}
 	s.inst.onWaveStart = func() { s.syncWaveTicker(ctx) }
 	s.syncWaveTicker(ctx)
+	s.registerFocus(ctx)
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
@@ -79,7 +85,47 @@ func (t *checkboxWaveTicker) Tick(dt float64) bool {
 	return true
 }
 
+func (s *checkboxState) registerFocus(ctx BuildContext) {
+	n := s.inst.FocusNode()
+	if n == nil {
+		return
+	}
+	w := ctx.Window()
+	if w == nil {
+		return
+	}
+	mgr := w.FocusManager()
+	if mgr == nil {
+		return
+	}
+	if n == s.node {
+		if s.props.AutoFocus && !s.autoFocused {
+			s.autoFocused = true
+			n.RequestFocus()
+		}
+		return
+	}
+	hadFocus := s.node != nil && s.node.HasFocus()
+	if s.node != nil {
+		mgr.Unregister(s.node)
+	}
+	mgr.Register(n)
+	if hadFocus || (s.props.AutoFocus && !s.autoFocused) {
+		s.autoFocused = true
+		n.RequestFocus()
+	}
+	s.node = n
+}
+
 func (s *checkboxState) Dispose() {
+	if s.node != nil {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			if mgr := ctx.Window().FocusManager(); mgr != nil {
+				mgr.Unregister(s.node)
+			}
+		}
+	}
+	s.node = nil
 	if s.ticker != nil {
 		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
 			ctx.Window().RemoveTicker(s.ticker)

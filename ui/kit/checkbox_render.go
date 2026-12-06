@@ -14,6 +14,7 @@ package kit
 // 解析油漆——盒底/边框/勾笔/半选方块/文案色读活态，hover/toggle 零重建）。
 
 import (
+	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
@@ -91,14 +92,39 @@ func (in *CheckboxInstance) refresh() {
 	outer := rendering.RenderObject(in.box)
 	if !p.Disabled {
 		in.region = behavior.NewInteractiveRegion(behavior.InteractiveConfig{
-			Label: p.TrackID, Disabled: false,
+			Label: p.TrackID, Disabled: false, Focusable: true,
 		}, in.box)
 		in.region.SetDebugName("checkbox-" + p.TrackID)
 		in.region.OnTap = in.toggle
 		in.region.OnStateChange = in.repaintState
+		if node := in.FocusNode(); node != nil {
+			node.TabIndex = 0
+			node.OnKey = in.keyDown
+			node.OnActivate = nil
+		}
 		outer = in.region
 	}
 	in.outer = outer
+}
+
+// FocusNode exposes the keyboard focus node.
+func (in *CheckboxInstance) FocusNode() *focus.FocusNode {
+	if in == nil || in.region == nil {
+		return nil
+	}
+	return in.region.Ctl().FocusNode()
+}
+
+// keyDown toggles on Space（官方原生 checkbox 键盘语义）.
+func (in *CheckboxInstance) keyDown(e focus.KeyEvent) bool {
+	if in == nil || !e.Pressed || in.props.Disabled {
+		return false
+	}
+	if e.KeyCode != 0x0020 { // Space
+		return false
+	}
+	in.toggle()
+	return true
 }
 
 // paintBox draws the box + checkmark/indeterminate per live state（官方
@@ -143,6 +169,11 @@ func (in *CheckboxInstance) paintBox(pc *rendering.PaintContext, size rendering.
 	if border.A > 0 {
 		rendering.StrokeRectBorder(pc, 0, 0, r.Size, r.Size, radius, r.LineWidth,
 			border.R, border.G, border.B, border.A)
+	}
+	if n := in.FocusNode(); n != nil && n.HasFocus() {
+		fc := in.ctx.Theme.ColorPrimaryBorder
+		rendering.StrokeRoundRect(pc, -1, -1, r.Size+2, r.Size+2, radius+1,
+			in.ctx.Theme.LineWidthFocus, fc.R, fc.G, fc.B, fc.A)
 	}
 
 	// 勾笔/半选方块（官方 ::after；失效色 colorTextDisabled）。

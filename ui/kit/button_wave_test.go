@@ -10,7 +10,11 @@
 
 package kit
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/energye/gpui/ui/focus"
+)
 
 // TestButtonWaveStartsAndSettles pins the post-tap ripple lifecycle and the
 // text/link suppression rule（官方 Wave：box-shadow 0→6px / opacity .2→0 / 2s）.
@@ -100,5 +104,17 @@ func TestCheckboxRadioSwitchWave(t *testing.T) {
 	sw2.startWave()
 	if sw2.waveRunning() {
 		t.Fatal("disabled switch must not ripple")
+	}
+}
+
+// TestCheckboxKeyboardSpace pins native checkbox Space toggling.
+func TestCheckboxKeyboardSpace(t *testing.T) {
+	cb := BuildCheckbox(DefaultScopeCtx(), DefaultCheckboxProps())
+	ev := focus.KeyEvent{KeyCode: 0x0020, Pressed: true}
+	if !cb.keyDown(ev) || !cb.Checked() {
+		t.Fatal("space must toggle the checkbox")
+	}
+	if !cb.keyDown(ev) || cb.Checked() {
+		t.Fatal("space must toggle back")
 	}
 }

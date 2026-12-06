@@ -24,6 +24,8 @@ type CheckboxProps struct {
 	Indeterminate bool
 	// Disabled blocks toggle and paints the disabled face.
 	Disabled bool
+	// AutoFocus requests keyboard focus at mount（官方 autoFocus）.
+	AutoFocus bool
 	// Label is the official children face（文本等价）.
 	Label string
 	// Value is the group option key.
