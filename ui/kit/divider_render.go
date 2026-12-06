@@ -79,6 +79,7 @@ func buildDividerWithText(ctx scope.Ctx, p DividerProps, res DividerResolved) re
 		HasColor: true,
 		LineMult: res.TitleLineHeight,
 		Weight:   res.TitleWeight,
+		Italic:   res.TitleItalic,
 	}
 	label := prim.NewLabel(prim.LabelProps{
 		Text:     res.Title,

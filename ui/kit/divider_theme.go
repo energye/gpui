@@ -171,6 +171,9 @@ func ResolveDivider(seed theme.Tokens, p DividerProps) DividerResolved {
 	if p.Styles.Root.Height != nil {
 		r.VerticalHeight = *p.Styles.Root.Height
 	}
+	if p.Styles.Root.Margin != nil {
+		r.MarginBlock = *p.Styles.Root.Margin
+	}
 	return r
 }
 

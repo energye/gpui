@@ -8,7 +8,7 @@
 **1:1 产品验收（度量 / 状态机 / P0·P1 / 用例 / Go API）→ [§6](#6-11-产品需求增量gpui-验收规格)**。手写对齐 [Button §6](./button.md#6-11-产品需求增量gpui-验收规格)。
 ---
 
-> **本章状态（2026-11-24 已实现标绿）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件**已实现并 v2 验收标绿**（第四十二个 🟩，F4 第九件）——实现为**声明式** `NotificationHost(props)`（复用 G2 消息队列，`examples/kit/notification/spec.json` v2 三块为验收真源）；旧 v1 时代的实现/验收描述一律作废不执行。挂账差异见 spec.json `differences` DIFF-001..004。
+> **本章状态（2026-11-24 已实现标绿）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件**已实现并 v2 验收标绿**（第四十二个 🟩，F4 第九件）——实现为**声明式** `NotificationHost(props)`（复用 G2 消息队列，`examples/kit/notification/spec.json` v2 三块为验收真源）；旧 v1 时代的实现/验收描述一律作废不执行。挂账差异见 spec.json `differences` DIFF-001/003（静态方法 G2/classNames；thenable-destroy 已实现 Handle.Done/Then/Destroy，动效 DIFF-004 已补）。
 
 ## 1. 控件外观
 ### 1.1 基础形态

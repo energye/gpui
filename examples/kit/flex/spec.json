@@ -172,13 +172,6 @@
       "official": "component 自定义元素/flex CSS 简写",
       "kit": "固定 div 语义",
       "why": "桌面无自定义元素类型；flex 简写归引擎 flex 份额"
-    },
-    {
-      "id": "DIFF-002",
-      "item": "inline",
-      "official": "inline-flex",
-      "kit": "块级布局（桌面无 inline 流；未消费的 Inline 空字段已删，C9）",
-      "why": "桌面布局无 inline 流"
     }
   ],
   "benchmark": {
@@ -192,8 +185,7 @@
     "demoCoverage": "basic/align/gap/wrap 全实现",
     "fixtures": "fx#0 基本 / fx#1 对齐 / fx#2 间隙 / fx#3 换行",
     "gaps": [
-      "component/flex 简写(DIFF-001)",
-      "inline(DIFF-002)"
+      "component/flex 简写(DIFF-001)"
     ],
     "perf": {
       "mount_ms": 0.07,
@@ -212,8 +204,7 @@
   "notes": {
     "p1": [],
     "skip": [
-      "component/flex 简写 DIFF-001",
-      "inline DIFF-002"
+      "component/flex 简写 DIFF-001"
     ]
   },
   "performance": [

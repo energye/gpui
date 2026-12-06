@@ -4175,6 +4175,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：任意 CSSProperties/filter 其他函数（C11）、外源 URL 拉取（平台）、footer Button（已由组合窗覆盖）。
 - **提交**：本提交（`[组件] Empty styles.image.filter`）。
 
+### 能力轮（Divider italic/margin + thenable/inline 去账，2026-12-06）
+
+- **真源/现象**：官方 Divider style-class `styles.content.fontStyle=italic`，kit 侧 `TitleItalic` 已 resolve 但 `prim.TextStyle` 没有 Italic、渲染时丢弃（DIFF-013）；组件 Token 的 margin 没有 Styles 等价入口（DIFF-014）。Message/Notification 的 thenable 实际已由 `Handle.Done/Then/Destroy` 实现却仍挂 DIFF-002；Flex `inline` 在官方 `FlexProps` 中不存在（台账假账）。
+- **实现**：①共享文字层：`prim.TextStyle` +`Italic bool`（Merge 覆盖 + `NewLabel` → `RenderText.SetItalic`，复用引擎已有 synthetic oblique，无新绘制）；Divider 标题 TextStyle 透传 `res.TitleItalic`；②`DividerStyleOverride` +`Margin *float64`，Resolve 覆盖 `MarginBlock`；组件 Token fixture 加 margin=8 + content italic，新增 facts `title.italic`/`root.margin_block`；③spec/文档：删 Divider DIFF-013/014，删 Message/Notification thenable DIFF-002、Flex inline DIFF-002（含 gaps/notes/产品文档头/进度文案）。
+- **验收证据**：Divider 单测 + 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0、api-audit red=0（11 implemented/1 diff）、coverage PASS；**全示例 `go build ./examples/...` exit=0**；**全窗 headless regression 92 windows pass（build_fail=0/run_fail=0）**；**全窗真窗 regression（Xephyr :99 隔离，Mesa 功能级）92 windows build_fail=0：76 个业务窗 74 pass，`menu` 首跑 flake 复跑 0 失败，`config-provider` 为 HEAD 归档同样存在的存量红（K17 入册，与本轮无关）；16 个 infra/legacy 目录无 `-audit` 通道（exit=2/超时，非本轮改动）**；Message/Notification/Flex spec validate/coverage/api-audit red=0。
+- **冗余复盘**：Italic 直接复用 RenderText 既有 synthetic oblique 与 TextStyle merge 单一通道，不新增文本节点；Margin 复用 Divider resolve 单入口；去账仅删重复/不存在项，无代码。
+- **根因与修复层**：斜体缺口根因=共享 prim 文字样式未透传 Italic（修在能力所在共享层，符合全量回归门槛）；margin 在 Divider 样式解析层；thenable/inline 属台账重复/误记，修在 spec/文档真源层。
+- **方案取舍**：Italic 用 bool 单向覆盖（styles 只开不关，语义足够）；不引入任意 CSS/自定义元素；`inline` 删除而非继续保留死字段；全窗真窗回归用 Xephyr Mesa 只作功能/布局判定（硬件性能口径不适用）。
+- **完美形态四象限**：API（`prim.TextStyle.Italic`/`DividerStyleOverride.Margin`）U；视觉（标题斜体）U；交互/动态无变化；台账（thenable/inline）U。
+- **未做（如实标注）**：classNames/任意 CSSProperties（C11）、Flex component 自定义元素、Message/Notification 静态全局方法形态、外源 URL 拉取（平台）继续冻结；K17 ConfigProvider Select 空态存量红待独立定位。
+- **提交**：本提交（`[组件] Divider 斜体/margin + thenable/inline 去账`）。
+
+
 
 
 

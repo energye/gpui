@@ -72,6 +72,7 @@ type DividerStyleOverride struct {
 	ContentSize   *float64
 	ContentItalic *bool
 	ContentMargin *float64
+	Margin        *float64 // 官方 token margin（水平分割线上下间距）等价覆盖
 }
 
 // DividerStyles groups the root/rail/content semantic overrides.

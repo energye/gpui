@@ -659,13 +659,6 @@
       "why": "命令式静态方法归 G2 队列"
     },
     {
-      "id": "DIFF-002",
-      "item": "thenable/destroy",
-      "official": "notification.destroy(key)/promise",
-      "kit": "Handle.Destroy() 通道（G2）",
-      "why": "销毁/ promise 用 Handle 等价"
-    },
-    {
       "id": "DIFF-003",
       "item": "classNames/styles",
       "official": "语义 class",
@@ -685,7 +678,6 @@
     "fixtures": "nt#0 基本 / nt#1 图标 / nt#2 左上 / nt#3 进度条 / nt#4 带按钮",
     "gaps": [
       "静态方法(DIFF-001)",
-      "thenable/destroy(DIFF-002)",
       "classNames(DIFF-003)"
     ],
     "perf": {
@@ -710,7 +702,6 @@
     "p1": [],
     "skip": [
       "静态方法 DIFF-001",
-      "thenable/destroy DIFF-002",
       "classNames DIFF-003",
       "P-INK 豁免：浮层内容由宿主浮层坐标绘制、登记矩形（页面占位 1px）内无稳定像素；存在性由 overlay 计数+指纹基线守"
     ]

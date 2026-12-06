@@ -319,13 +319,6 @@
       "why": "命令式静态方法归 G2 队列语义；声明式面等价"
     },
     {
-      "id": "DIFF-002",
-      "item": "thenable/promise 接口",
-      "official": "message[level]().then()",
-      "kit": "Handle.Done() 通道（G2）",
-      "why": "Promise 语义用 Done channel 等价"
-    },
-    {
       "id": "DIFF-003",
       "item": "classNames/styles",
       "official": "语义 class",
@@ -345,7 +338,6 @@
     "fixtures": "msg#0 成功 / msg#1 错误 / msg#2 警告 / msg#3 loading / msg#4 堆叠",
     "gaps": [
       "静态方法(DIFF-001)",
-      "thenable(DIFF-002)",
       "classNames(DIFF-003)"
     ],
     "perf": {
@@ -370,7 +362,6 @@
     "p1": [],
     "skip": [
       "静态方法 DIFF-001",
-      "thenable DIFF-002",
       "classNames DIFF-003",
       "P-INK 豁免：浮层内容由宿主浮层坐标绘制、登记矩形（页面占位 1px）内无稳定像素；存在性由 overlay 计数+指纹基线守"
     ]

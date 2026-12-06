@@ -877,20 +877,6 @@
       "official": "Record<SemanticDOM,string> class",
       "kit": "无对应 props（原照抄字段已删，C11）；语义结构样式经类型化 DividerStyles 直出",
       "why": "Flutter 语义无 CSS class 对应物——禁止在 Go 侧造 CSS/DOM 对应物（DEV_MODE C11）"
-    },
-    {
-      "id": "DIFF-013",
-      "item": "styles Object 例 content 覆盖参数",
-      "official": "content fontStyle italic",
-      "kit": "content 颜色覆盖（italic 渲染面缺 DIFF-005 的摆盘等价）",
-      "why": "摆盘参数自由度：styles.content 覆盖生效语义已验（我方 title.color 蓝生效），官方参数含 italic 无桌面渲染面"
-    },
-    {
-      "id": "DIFF-014",
-      "item": "component-token margin token",
-      "official": "ConfigProvider token margin=24",
-      "kit": "Component token 经 ConfigProvider theme.Tokens 直供（F6 已收口）；margin=24 为默认档等价，单件窗不引 CP",
-      "why": "组合窗边界（非能力依赖）"
     }
   ],
   "benchmark": {
@@ -1500,6 +1486,18 @@
                 "expr": "fact:divider#30.root.margin_block",
                 "expect": "token:margin",
                 "note": "⟦源码落定⟧ 官方 token margin=24 档走 ConfigProvider（已收口，组合窗边界）；单件窗 fact 走默认档"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#28.title.italic",
+                "expect": true,
+                "note": "官方 styles.content.fontStyle=italic（prim Italic 透传）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:divider#28.root.margin_block",
+                "expect": 8,
+                "note": "官方 token margin 经 Styles.Margin 等价覆盖"
               }
             ]
           }

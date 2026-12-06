@@ -1826,3 +1826,11 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | 示例 | `examples/kit/composition-empty-result` | 新建组合验证窗：Empty footer Button（customize）+ Result extra 双按钮（error）+ 3 行组合契约 | 组合窗独立类别；真窗点击各 1 次、按钮高 32、四主题双车道+fp+lint 0；Empty/Result DIFF-004 清零 |
+
+## 2026-12-06 修订（Divider italic/margin + thenable/inline 去账）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/internal/prim/content.go` | `TextStyle` +`Italic bool`（Merge/NewLabel → RenderText.SetItalic） | 共享文字层斜体透传；Divider styles.content.italic 消费 |
+| kit | `ui/kit/divider_props.go` / `divider_theme.go` / `divider_render.go` | `DividerStyleOverride` +`Margin *float64`；标题 `Italic` 入 render | 官方 token margin 与 styles.content.fontStyle italic 等价映射（DIFF-013/014 清零） |
+| 台账 | message/notification/flex spec | 删 thenable(DIFF-002)/inline(DIFF-002) | Handle.Done/Then/Destroy 已实现；官方 Flex 无 inline prop（去假账，无 API 变更） |

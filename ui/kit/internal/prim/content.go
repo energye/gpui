@@ -41,6 +41,8 @@ type TextStyle struct {
 	Weight text.FontWeight
 	// Family optionally selects a named font family (code blocks).
 	Family string
+	// Italic requests synthetic oblique（Divider styles.content.italic 等）.
+	Italic bool
 }
 
 // Merge overlays child over parent: set child fields win, unset fields
@@ -62,6 +64,9 @@ func (c TextStyle) Merge(parent TextStyle) TextStyle {
 	}
 	if c.Family != "" {
 		out.Family = c.Family
+	}
+	if c.Italic {
+		out.Italic = true
 	}
 	return out
 }
@@ -171,6 +176,9 @@ func NewLabel(p LabelProps) *rendering.RenderText {
 	}
 	if st.Family != "" {
 		_ = t.SetFontFamily(st.Family)
+	}
+	if st.Italic {
+		t.SetItalic(true)
 	}
 	if p.ApproxW > 0 {
 		t.ApproxCharW = p.ApproxW

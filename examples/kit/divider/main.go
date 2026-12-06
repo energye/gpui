@@ -65,6 +65,8 @@ func dividerFixtures() []dividerFixture {
 	blue := theme.Hex("#1677ff")
 	w2 := 2.0
 	w5 := 5.0
+	m8 := 8.0
+	italic := true
 	opacity := 0.85
 	smallOpacity := 0.6
 	smallBg := theme.Hex("#fafafa")
@@ -119,7 +121,8 @@ func dividerFixtures() []dividerFixture {
 			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{
 				Background: &smallBg, LineColor: &smallBorder, Opacity: &smallOpacity}}}},
 		{Card: cardComponentTok, Props: kit.DividerProps{Children: "Text",
-			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &blue, LineWidth: &w5}}}},
+			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &blue, LineWidth: &w5, Margin: &m8},
+				Content: kit.DividerStyleOverride{ContentItalic: &italic}}}},
 		{Card: cardComponentTok, Props: kit.DividerProps{Children: "Left Text", TitlePlacement: kit.DividerTitleStart,
 			Styles: kit.DividerStyles{Root: kit.DividerStyleOverride{LineColor: &blue, LineWidth: &w5}}}},
 		{Card: cardComponentTok, Props: kit.DividerProps{Children: "Right Text", TitlePlacement: kit.DividerTitleEnd,
@@ -195,6 +198,7 @@ func dividerFacts(tokens theme.Tokens, props kit.DividerProps) map[string]any {
 		"vertical.height":        res.VerticalHeight,
 		"title.fontSize":         res.TitleFontSize,
 		"title.weight":           float64(res.TitleWeight),
+		"title.italic":           res.TitleItalic,
 		"title.color":            res.TitleColor,
 	}
 }
@@ -246,7 +250,7 @@ func dividerMeta() doc.Meta {
 			"区分内容，对文字/段落/章节做视觉切分（对齐 antd Divider）",
 			"水平/垂直两种方向；solid/dashed/dotted 三种变体",
 			"带文字（titlePlacement center/start/end）、plain 正文样式、size 三档间距",
-			"styles 语义化自定义（classNames 为 web CSS 钩子，桌面等价经类型化 styles，DIFF-012）；组件 Token 经 ConfigProvider 定制（桌面走 Styles 等价映射，token 注入待 F6）",
+			"styles 语义化自定义（classNames 为 web CSS 钩子，桌面等价经类型化 styles，DIFF-012）；样式/组件 Token 桌面经类型化 Styles 等价映射（margin/lineWidth/colorSplit/content italic）",
 			"未实现：children 富节点（桌面文本等价，见 spec DIFF-001）、RTL 真窗镜像断言待接线",
 		},
 		Demos: []doc.Demo{
@@ -282,7 +286,7 @@ func dividerMeta() doc.Meta {
 			{Title: cardStyleClass, Note: "通过 styles 传入对象/函数可以自定义分割线的语义化结构样式（classNames 为 web CSS 钩子，桌面语义等价经类型化 styles，DIFF-012）。", Build: func(ctx kit.BuildContext) kit.Widget {
 				return styleClassDemo(ctx.Theme())
 			}},
-			{Title: cardComponentTok, Note: "通过 ConfigProvider 定制组件 Token（margin/lineWidth/colorSplit/textPaddingInline/orientationMargin）；桌面以 Styles 等价映射渲染，token 注入待 F6。", Build: func(ctx kit.BuildContext) kit.Widget {
+			{Title: cardComponentTok, Note: "官方组件 Token（margin/lineWidth/colorSplit/textPaddingInline/orientationMargin）桌面以 Styles 等价映射渲染（含 margin/italic）。", Build: func(ctx kit.BuildContext) kit.Widget {
 				return componentTokenDemo(ctx.Theme())
 			}},
 		},
