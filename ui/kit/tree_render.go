@@ -33,6 +33,11 @@ type TreeInstance struct {
 	outer    rendering.RenderObject
 	rows     []treeRow
 	h        float64
+	// 拖拽重排活态。
+	dragging bool
+	dragKey  string
+	dropRow  int
+	dropPos  int // -1 前 / 0 内 / 1 后
 }
 
 type treeRow struct {
@@ -118,6 +123,8 @@ func (in *TreeInstance) refresh() {
 	in.face.SetDebugName("tree-" + in.props.TrackID)
 	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID, Disabled: in.props.Disabled}, in.face)
 	reg.OnTapAt = in.onTapAt
+	reg.OnDragMove = in.onDragMove
+	reg.OnDragEnd = in.onDragEnd
 	in.region = reg
 	in.outer = reg
 }
@@ -203,6 +210,85 @@ func (in *TreeInstance) toggleCheck(key string) {
 	in.repaint()
 }
 
+// rowAtY returns the row index at a list-local y (-1 = none).
+func (in *TreeInstance) rowAtY(y float64) int {
+	for i := range in.rows {
+		row := in.rows[i]
+		if y >= row.y && y < row.y+row.h {
+			return i
+		}
+	}
+	return -1
+}
+
+// onDragMove tracks a draggable node over its drop target.
+func (in *TreeInstance) onDragMove(x, y float64) {
+	if !in.props.Draggable {
+		return
+	}
+	idx := in.rowAtY(y)
+	if idx < 0 {
+		return
+	}
+	if !in.dragging {
+		in.dragging = true
+		in.dragKey = in.rows[idx].node.Key
+		if in.props.OnDragStart != nil {
+			in.props.OnDragStart(in.dragKey)
+		}
+	}
+	if idx != in.dropRow {
+		if in.props.OnDragLeave != nil && in.dropRow >= 0 && in.dropRow < len(in.rows) {
+			in.props.OnDragLeave(in.dragKey, in.rows[in.dropRow].node.Key)
+		}
+		in.dropRow = idx
+		if in.props.OnDragEnter != nil {
+			in.props.OnDragEnter(in.dragKey, in.rows[idx].node.Key)
+		}
+	}
+	if in.props.OnDragOver != nil {
+		in.props.OnDragOver(in.dragKey, in.rows[idx].node.Key)
+	}
+	row := in.rows[idx]
+	if y < row.y+row.h*0.25 {
+		in.dropPos = -1
+	} else if y > row.y+row.h*0.75 {
+		in.dropPos = 1
+	} else {
+		in.dropPos = 0
+	}
+	in.repaint()
+}
+
+// onDragEnd commits the drop.
+func (in *TreeInstance) onDragEnd() {
+	if in.dragging && in.dragKey != "" && in.dropRow >= 0 && in.dropRow < len(in.rows) {
+		dropKey := in.rows[in.dropRow].node.Key
+		allowed := true
+		if in.props.AllowDrop != nil {
+			allowed = in.props.AllowDrop(in.rows[in.dropRow].node, in.rows[in.dropRow].node, in.dropPos)
+			// 重新按 drag/drop 节点求 AllowDrop（用拖拽节点实体）。
+			for _, r := range in.rows {
+				if r.node.Key == in.dragKey {
+					allowed = in.props.AllowDrop(r.node, in.rows[in.dropRow].node, in.dropPos)
+					break
+				}
+			}
+		}
+		if allowed && dropKey != in.dragKey && in.props.OnDrop != nil {
+			in.props.OnDrop(in.dragKey, dropKey, in.dropPos)
+		}
+	}
+	if in.dragging && in.props.OnDragEnd != nil {
+		in.props.OnDragEnd(in.dragKey)
+	}
+	in.dragging = false
+	in.dragKey = ""
+	in.dropRow = -1
+	in.dropPos = 0
+	in.repaint()
+}
+
 // paint draws tree rows.
 func (in *TreeInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
@@ -260,6 +346,18 @@ func (in *TreeInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 		}
 		in.paintText(pc, row.node.Title, x+r.NodePadInline, row.y+row.h/2, in.ctx.Theme.FontSize, col)
 	}
+	// 拖拽落点指示线。
+	if in.dragging && in.dropRow >= 0 && in.dropRow < len(in.rows) {
+		row := in.rows[in.dropRow]
+		iy := row.y
+		if in.dropPos > 0 {
+			iy = row.y + row.h
+		} else if in.dropPos == 0 {
+			iy = row.y + row.h/2
+		}
+		ic := in.ctx.Theme.ColorPrimary
+		rendering.FillRect(pc, 0, iy-1, size.Width, 2, ic.R, ic.G, ic.B, ic.A)
+	}
 }
 
 // paintSwitcher draws the official 10px caret glyph.
@@ -267,6 +365,9 @@ func (in *TreeInstance) paintSwitcher(pc *rendering.PaintContext, cx, cy float64
 	name := "caret-right"
 	if open {
 		name = "caret-down"
+	}
+	if in.props.SwitcherIcon != "" {
+		name = in.props.SwitcherIcon
 	}
 	const sz = 10.0
 	pc.Save()

@@ -54,7 +54,21 @@ type TreeProps struct {
 	OnSelect            func(selectedKeys []string)
 	OnCheck             func(checkedKeys []string)
 	OnExpand            func(expandedKeys []string)
-	TrackID             string
+	// Draggable 节点可拖拽重排（官方 draggable）。
+	Draggable bool
+	// AllowDrop 落点是否允许（官方 allowDrop：drag/drop 节点 + 位置 -1/0/1）。
+	AllowDrop func(dragNode, dropNode TreeNode, dropPosition int) bool
+	// OnDrop 落点回调（dragKey→dropKey，dropPosition -1 前 / 0 内 / 1 后）。
+	OnDrop func(dragKey, dropKey string, dropPosition int)
+	// OnDragStart/OnDragEnter/OnDragOver/OnDragLeave/OnDragEnd 拖拽事件（键名）。
+	OnDragStart func(dragKey string)
+	OnDragEnter func(dragKey, dropKey string)
+	OnDragOver  func(dragKey, dropKey string)
+	OnDragLeave func(dragKey, dropKey string)
+	OnDragEnd   func(dragKey string)
+	// SwitcherIcon 自定义展开图标名（官方 switcherIcon；空=caret）。
+	SwitcherIcon string
+	TrackID      string
 }
 
 // DefaultTreeProps returns antd 6.5.1 aligned defaults.

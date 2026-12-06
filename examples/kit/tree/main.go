@@ -40,6 +40,7 @@ const (
 	trCtrl  = "受控"
 	trBlock = "块级节点"
 	trLine  = "连接线"
+	trDrag  = "拖拽/自定义图标"
 )
 
 var (
@@ -48,6 +49,7 @@ var (
 	trExpandLast  string
 	trExpandCount int
 	trCheckCount  int
+	trDropLive    string
 )
 
 type treeFixture struct {
@@ -106,11 +108,20 @@ func treeFixtures() []treeFixture {
 	f3.DefaultExpandAll = true
 	f3.TreeData = treeData()
 
+	f4 := def
+	f4.TrackID = "tr#4"
+	f4.Draggable = true
+	f4.SwitcherIcon = "plus-square"
+	f4.DefaultExpandAll = true
+	f4.TreeData = treeData()
+	f4.OnDrop = func(from, to string, pos int) { trDropLive = from + ">" + to }
+
 	return []treeFixture{
 		{ID: "tr#0", Demo: trBasic, Props: f0},
 		{ID: "tr#1", Demo: trCtrl, Props: f1},
 		{ID: "tr#2", Demo: trBlock, Props: f2},
 		{ID: "tr#3", Demo: trLine, Props: f3},
+		{ID: "tr#4", Demo: trDrag, Props: f4},
 	}
 }
 
@@ -127,6 +138,7 @@ func joinTreeKeys(keys []string) string {
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	out["tr.drop"] = trDropLive
 	for i, f := range treeFixtures() {
 		id := fmt.Sprintf("tr#%d.", i)
 		out[id+"checkable"] = f.Props.Checkable
@@ -186,13 +198,14 @@ func trPageMeta() doc.Meta {
 			"树形控件（对齐 antd Tree 6.5.1：展开/选中/勾选 + 父子联动 + 块级节点 + 连接线）",
 			"几何官方 initComponentToken verbatim（titleHeight/switcherSize/indentSize=controlHeightSM=24、node-content paddingInline=paddingXS=8、radius=borderRadius=6、行间距 paddingXS/2=4）",
 			"实例模式：展平可见行 + 缩进缩排；switcher 展开/checkbox 勾选（父子联动，checkStrictly 关）/节点选中三通道命中",
-			"未实现：拖拽/虚拟滚动(DIFF-001)/异步 loadData(DIFF-002)/classNames(DIFF-003)/动效(DIFF-004)",
+			"已实现：拖拽(draggable/allowDrop/onDrop)/switcherIcon；未实现：虚拟滚动(DIFF-001)/异步 loadData·titleRender·fieldNames(DIFF-002)/classNames(DIFF-003)/动效(DIFF-004)",
 		},
 		Demos: []doc.Demo{
 			{Title: trBasic, Note: "官方 basic：checkable + 默认展开/选中/勾选。", Build: func(ctx kit.BuildContext) kit.Widget { return trRow(trBasic) }},
 			{Title: trCtrl, Note: "官方 basic-controlled：受控展开/选中。", Build: func(ctx kit.BuildContext) kit.Widget { return trRow(trCtrl) }},
 			{Title: trBlock, Note: "官方 block-node：块级节点 + 全展开。", Build: func(ctx kit.BuildContext) kit.Widget { return trRow(trBlock) }},
 			{Title: trLine, Note: "官方 line：连接线 + 全展开。", Build: func(ctx kit.BuildContext) kit.Widget { return trRow(trLine) }},
+			{Title: trDrag, Note: "官方 draggable/switcherIcon：节点拖拽重排（allowDrop/onDrop）+ 自定义展开图标。", Build: func(ctx kit.BuildContext) kit.Widget { return trRow(trDrag) }},
 		},
 		API: treeAPITable(),
 	}

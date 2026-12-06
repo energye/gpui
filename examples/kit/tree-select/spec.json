@@ -218,7 +218,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "最多显示多少个 tag，响应式模式会对性能产生损耗",
-      "kit": "Props.MaxTagCount"
+      "kit": "TreeSelectProps.MaxTagCount"
     },
     {
       "name": "maxTagPlaceholder",
@@ -227,7 +227,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "隐藏 tag 时显示的内容",
-      "kit": "diff:DIFF-001"
+      "kit": "TreeSelectProps.MaxTagPlaceholder"
     },
     {
       "name": "maxTagTextLength",
@@ -236,7 +236,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "最大显示的 tag 文本长度",
-      "kit": "diff:DIFF-001"
+      "kit": "TreeSelectProps.MaxTagTextLength"
     },
     {
       "name": "multiple",
@@ -795,9 +795,9 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "虚拟滚动/受控加载/滚动回调/部分多选阈值",
-      "official": "virtual/treeLoadedKeys/onPopupScroll/maxCount/maxTagPlaceholder/maxTagTextLength",
-      "kit": "未实现",
+      "item": "虚拟滚动/受控加载/滚动回调",
+      "official": "virtual/treeLoadedKeys/onPopupScroll/maxCount",
+      "kit": "未实现（maxTagTextLength/maxTagPlaceholder 已实现）",
       "why": "虚拟滚动与受控 loadedKeys 独立小件（搜索/异步/空态已实现）"
     },
     {
@@ -834,7 +834,7 @@
     "demoCoverage": "basic/checkable/multiple/treeDefaultExpandAll/showSearch/async/notFound 全实现",
     "fixtures": "ts#0 基本 / ts#1 勾选 / ts#2 多选 / ts#3 全展开 / ts#5 搜索 / ts#6 空态 + ts#7 异步宿主",
     "gaps": [
-      "虚拟滚动/受控 loadedKeys(DIFF-001)",
+      "虚拟滚动/受控加载(DIFF-001)",
       "classNames/portal(DIFF-002)",
       "自定义渲染(DIFF-003)",
       "动效(DIFF-004)"

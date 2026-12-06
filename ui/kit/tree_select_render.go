@@ -14,6 +14,8 @@ package kit
 // 触发框复用 Input 几何；下拉复用 Tree 展平/缩进/展开/勾选语义。
 
 import (
+	"strings"
+
 	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
@@ -716,11 +718,18 @@ func (in *TreeSelectInstance) tagBoxes(maxX float64) []tsTagBox {
 	cx := in.contentX()
 	var out []tsTagBox
 	for _, l := range labels {
-		tw := float64(len([]rune(l)))*in.r.FontSize*0.6 + in.r.AffixPadding*2
+		disp := l
+		if in.props.MaxTagTextLength > 0 {
+			rs := []rune(l)
+			if len(rs) > in.props.MaxTagTextLength {
+				disp = string(rs[:in.props.MaxTagTextLength]) + "..."
+			}
+		}
+		tw := float64(len([]rune(disp)))*in.r.FontSize*0.6 + in.r.AffixPadding*2
 		if cx+tw > maxX {
 			break
 		}
-		out = append(out, tsTagBox{label: l, x: cx, w: tw})
+		out = append(out, tsTagBox{label: disp, x: cx, w: tw})
 		cx += tw + in.r.AffixPadding
 	}
 	return out
@@ -742,7 +751,11 @@ func (in *TreeSelectInstance) paintTags(pc *rendering.PaintContext, h, maxX floa
 			last := boxes[len(boxes)-1]
 			cx = last.x + last.w + in.r.AffixPadding
 		}
-		in.paintText(pc, "+"+itoaInt(total-len(boxes)), cx, h/2, in.r.FontSize, in.r.PlaceholderColor)
+		overflow := "+" + itoaInt(total-len(boxes))
+		if in.props.MaxTagPlaceholder != "" {
+			overflow = strings.ReplaceAll(in.props.MaxTagPlaceholder, "${count}", itoaInt(total-len(boxes)))
+		}
+		in.paintText(pc, overflow, cx, h/2, in.r.FontSize, in.r.PlaceholderColor)
 	}
 }
 

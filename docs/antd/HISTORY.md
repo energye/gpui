@@ -3993,3 +3993,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：Image API（preview 配置族）U；视觉（mask/缩放旋转图/工具栏/组切换）U；交互（点击开/Esc 关/缩放旋转拖动/前后切换）U；动态 无。Upload API（DragSorting/OnReorder）U；视觉（列表重排）U；交互（拖拽落位重排）U；动态 无。
 - **未做（如实标注）**：Upload 预览浮层（DIFF-001）/裁剪/OSS 直传；Image 外源 URL/渐进动画（DIFF-001/004）。
 - **提交**：本提交（`[组件] Image preview 全家桶 / Upload 拖拽排序`）。
+
+### 能力轮（Tree 拖拽/自定义图标 + TreeSelect 多选阈值，2026-12-06）
+
+- **真源/现象**：官方 Tree `draggable`（节点拖拽重排：allowDrop/onDragStart/Enter/Over/Leave/End/onDrop）与 `switcherIcon`（自定义展开图标）挂账（DIFF-001/002）；官方 TreeSelect `maxTagTextLength`（单 tag 文本截断）/`maxTagPlaceholder`（溢出占位）挂账（DIFF-001）。
+- **实现（组件层）**：①Tree：`TreeProps.Draggable/AllowDrop/OnDrop/OnDragStart/OnDragEnter/OnDragOver/OnDragLeave/OnDragEnd`，region `OnDragMove/OnDragEnd` 跟踪 dragKey→dropRow/dropPos（前/内/后），paint 画落点指示线；`TreeProps.SwitcherIcon` 自定义展开图标名（默认 caret）；②TreeSelect：`TreeSelectProps.MaxTagTextLength`（tag 文本超长截断加 "..."）与 `MaxTagPlaceholder`（溢出文案，支持 `${count}`）接入 tagBoxes/paintTags。
+- **spec**：Tree api draggable/allowDrop/onDrag*/switcherIcon 标注改实现字段，DIFF-001 收窄为虚拟滚动、DIFF-002 收窄为异步/自定义渲染/字段映射，新增分区「拖拽/自定义图标」（事实 tr.drop）；TreeSelect api maxTagTextLength/maxTagPlaceholder/maxTagCount 标注改实现字段，DIFF-001 收窄为虚拟滚动/受控加载/滚动回调。
+- **验收证据**：单测 `TestTreeDraggable`（drag a→b OnDrop + 非 draggable 不触发）；Tree 四主题 `--audit`/`-spec-auto` failed=0、`-fp`（重基线：新增拖拽卡）Δ=0、api-audit red=0（34 implemented）、coverage PASS；TreeSelect 四主题 `--audit`/`-spec-auto` failed=0、`-fp` Δ=0、api-audit red=0（39 implemented）、coverage PASS。
+- **冗余复盘**：Tree 拖拽复用既有 region OnDragMove/OnDragEnd（同 Slider/Table/Upload 范式），落点指示复用 `ColorPrimary` 填充；switcherIcon 复用既有 `paintSwitcher` glyph 名；TreeSelect 阈值复用既有 tagBoxes/paintTags（未新造 tag 布局）。
+- **根因与修复层**：拖拽/图标/多选阈值缺失根因=对应配置面未接 → 在 Tree/TreeSelect 组件层补（能力所在层），非示例绕。
+- **方案取舍**：Tree 拖拽用 region 拖拽通道 + 落点指示线（前/内/后按行内 25%/75% 分区），非自造拖拽幽灵层；TreeSelect tag 截断按字符数（桌面文本等价）。
+- **完美形态四象限**：Tree API（Draggable/AllowDrop/OnDrop/OnDrag*/SwitcherIcon）U；视觉（自定义图标/落点指示）U；交互（拖拽重排）U；动态 无（展开动效 DIFF-004）。TreeSelect API（MaxTagTextLength/MaxTagPlaceholder）U；视觉（tag 截断/溢出文案）U；交互（多选 tag）U；动态 无。
+- **未做（如实标注）**：Tree 虚拟滚动/height（DIFF-001）、loadData/titleRender/fieldNames/onRightClick/isLeaf（DIFF-002）、classNames（DIFF-003）、动效（DIFF-004）；TreeSelect 虚拟滚动/受控加载/滚动回调（DIFF-001）、classNames/portal（DIFF-002）、自定义渲染（DIFF-003）、动效（DIFF-004）。
+- **提交**：本提交（`[组件] Tree 拖拽/自定义图标 + TreeSelect 多选阈值`）。

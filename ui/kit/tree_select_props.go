@@ -60,6 +60,8 @@ type TreeSelectProps struct {
 	ShowCheckedStrategy     string // SHOW_ALL | SHOW_PARENT | SHOW_CHILD
 	ListHeight              float64
 	MaxTagCount             int
+	MaxTagTextLength        int // 单个 tag 文本最大字符数（超出截断加 "..."）
+	MaxTagPlaceholder       string // 溢出 tag 占位文案（空="+N"）
 	AutoClearSearchValue    bool
 	AutoClearSearchValueSet bool
 	Open                    bool
