@@ -42,6 +42,7 @@ const (
 	imageFallback    = "容错处理"
 	imagePlaceholder = "渐进加载"
 	imageCustom      = "自定义尺寸"
+	imagePreview     = "预览"
 )
 
 // gradientBuf 程序生成一张横向渐变缓冲（禁图资产：运行时构造非文件）。
@@ -81,6 +82,8 @@ func grayBuf(w, h int) *render.ImageBuf {
 	return buf
 }
 
+var imgPreviewOpen bool
+
 type imageFixture struct {
 	ID    string
 	Demo  string
@@ -104,6 +107,27 @@ func imageFixtures() []imageFixture {
 		{Demo: imageCustom, Props: kit.ImageProps{
 			SrcBuf: gradientBuf(120, 90, 0.2, 0.8, 0.4, 0.1, 0.5, 0.8),
 			Styles: kit.ImageStyles{Radius: &rad8}, Alt: "radius"}},
+		// 预览：单图点击打开浮层（mask+缩放/旋转/关闭工具栏）。
+		{Demo: imagePreview, Props: kit.ImageProps{
+			SrcBuf:  gradientBuf(200, 135, 0.4, 0.6, 1, 0.1, 0.3, 0.7),
+			Alt:     "preview",
+			Preview: true,
+			PreviewCfg: kit.ImagePreviewConfig{
+				ScaleStep: 0.5, MinScale: 1, MaxScale: 5,
+				OnOpenChange: func(open bool) { imgPreviewOpen = open },
+			}}},
+		// PreviewGroup：三图前后切换 + 计数。
+		{Demo: imagePreview, Props: kit.ImageProps{
+			SrcBuf:       gradientBuf(200, 135, 0.4, 0.6, 1, 0.1, 0.3, 0.7),
+			Alt:          "group",
+			Preview:      true,
+			PreviewItems: []*render.ImageBuf{
+				gradientBuf(200, 135, 1, 0.8, 0.2, 1, 0.3, 0.1),
+				gradientBuf(200, 135, 0.2, 0.8, 0.4, 0.1, 0.5, 0.8),
+				gradientBuf(200, 135, 0.6, 0.2, 0.9, 0.2, 0.1, 0.6),
+			},
+			PreviewCfg: kit.ImagePreviewConfig{ScaleStep: 0.5, MinScale: 1, MaxScale: 5,
+				OnOpenChange: func(open bool) { imgPreviewOpen = open }}}},
 	}
 	for i := range fx {
 		fx[i].ID = fmt.Sprintf("img#%d", i)
@@ -113,6 +137,7 @@ func imageFixtures() []imageFixture {
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	out["img.preview.open"] = imgPreviewOpen
 	for i, f := range imageFixtures() {
 		r := kit.ResolveImage(tokens, f.Props)
 		out[fmt.Sprintf("img#%d.w", i)] = r.W
@@ -143,7 +168,10 @@ func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(e
 
 type imagePage struct{}
 
-func (imagePage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(imagePageMeta()) }
+func (imagePage) Build(ctx kit.BuildContext) kit.Widget {
+	// F4：页面根叠全窗 PopupHost，Image preview 浮层出流到这里。
+	return kit.Stack(doc.Page(imagePageMeta()), kit.PopupHost{})
+}
 
 func imagePageMeta() doc.Meta {
 	return doc.Meta{
@@ -152,13 +180,14 @@ func imagePageMeta() doc.Meta {
 			"图片容器（对齐 antd Image 6.5.1 基础面：src 缓冲/fallback 回退链/placeholder 垫层/显式尺寸/alt）",
 			"src 走 SrcBuf 内存缓冲（程序生成图案演示——禁图资产纪律，外源 URL 挂账）",
 			"error→fallback 回退链（onError 语义）；placeholder 垫在图下层",
-			"未实现：preview 全家桶（F4 Modal/浮层）/PreviewGroup（F4）/外源 URL（图像通道）",
+			"已实现：preview 浮层/PreviewGroup（F4 PopupHost 全窗出流）；未实现：外源 URL（图像通道）、渐进动画",
 		},
 		Demos: []doc.Demo{
 			{Title: imageBasic, Note: "官方 basic：200 宽渐变缓冲。", Build: func(ctx kit.BuildContext) kit.Widget { return imageCol(imageBasic) }},
 			{Title: imageFallback, Note: "官方 fallback：error→fallback 缓冲。", Build: func(ctx kit.BuildContext) kit.Widget { return imageCol(imageFallback) }},
 			{Title: imagePlaceholder, Note: "官方 placeholder：垫层直出。", Build: func(ctx kit.BuildContext) kit.Widget { return imageCol(imagePlaceholder) }},
 			{Title: imageCustom, Note: "官方基础：显式尺寸/圆角。", Build: func(ctx kit.BuildContext) kit.Widget { return imageCol(imageCustom) }},
+			{Title: imagePreview, Note: "官方 preview/PreviewGroup：点击浮层预览（mask+缩放/旋转/关闭工具栏+多图前后切换/计数）。", Build: func(ctx kit.BuildContext) kit.Widget { return imageCol(imagePreview) }},
 		},
 		API: imageAPITable(),
 	}

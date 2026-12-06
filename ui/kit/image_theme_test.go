@@ -66,3 +66,40 @@ func TestResolveImage_FallbackAndRadius(t *testing.T) {
 		t.Fatalf("default radius = %v", r.Radius)
 	}
 }
+
+// preview 控制：打开/关闭、缩放步进与钳制、旋转 90°。
+func TestImagePreviewControls(t *testing.T) {
+	s := &imageState{props: ImageProps{Preview: true}}
+	s.scale = 1
+	s.openPreview()
+	if !s.open {
+		t.Fatal("openPreview must open")
+	}
+	s.zoomBy(1)
+	if s.scale != 1.5 {
+		t.Fatalf("zoom in scale = %v want 1.5", s.scale)
+	}
+	s.rotateBy(90)
+	if s.rotate != 90 {
+		t.Fatalf("rotate = %v want 90", s.rotate)
+	}
+	s.closePreview()
+	if s.open {
+		t.Fatal("closePreview must close")
+	}
+	// 缩放钳制 [min,max]。
+	s2 := &imageState{props: ImageProps{Preview: true, PreviewCfg: ImagePreviewConfig{ScaleStep: 0.5, MinScale: 1, MaxScale: 2}}}
+	s2.scale = 1
+	for i := 0; i < 10; i++ {
+		s2.zoomBy(1)
+	}
+	if s2.scale != 2 {
+		t.Fatalf("maxScale clamp = %v want 2", s2.scale)
+	}
+	for i := 0; i < 10; i++ {
+		s2.zoomBy(-1)
+	}
+	if s2.scale != 1 {
+		t.Fatalf("minScale clamp = %v want 1", s2.scale)
+	}
+}

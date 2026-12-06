@@ -46,7 +46,10 @@ const (
 	upAvatar = "用户头像"
 	upIcons  = "自定义显示 icon"
 	upAccept = "只上传 png 图片"
+	upSort   = "拖拽排序"
 )
+
+var upSortLive string
 
 type upFixture struct {
 	ID    string
@@ -64,7 +67,7 @@ type upLive struct {
 	beforeN  int
 }
 
-var upLives [11]upLive
+var upLives [12]upLive
 
 func localFiles(names ...string) []kit.UploadLocalFile {
 	out := make([]kit.UploadLocalFile, 0, len(names))
@@ -190,14 +193,26 @@ func upFixtures() []upFixture {
 	accept.Accept = ".png"
 	accept.Picker = pickerOf("bad.pdf", "ok.png")
 
+	// 拖拽排序：三行文本列表可拖拽重排。
+	sortp := kit.DefaultUploadProps()
+	sortp.AriaLabel = "up#11"
+	sortp.DragSorting = true
+	sortp.Picker = pickerOf("new.txt")
+	sortp.DefaultFileList = []kit.UploadFile{
+		{UID: "1", Name: "a.txt", Status: kit.UploadStatusDone},
+		{UID: "2", Name: "b.txt", Status: kit.UploadStatusDone},
+		{UID: "3", Name: "c.txt", Status: kit.UploadStatusDone},
+	}
+	sortp.OnReorder = func(from, to int) { upSortLive = fmt.Sprintf("%d>%d", from, to) }
+
 	props := []kit.UploadProps{
-		basic, filed, max1, max3, drag, wall, circle, avatarEmpty, avatarFilled, icons, accept,
+		basic, filed, max1, max3, drag, wall, circle, avatarEmpty, avatarFilled, icons, accept, sortp,
 	}
 	for i := range props {
 		wireLive(i, &props[i])
 	}
 	demos := []string{
-		upBasic, upFiled, upMax, upMax, upDrag, upWall, upCircle, upAvatar, upAvatar, upIcons, upAccept,
+		upBasic, upFiled, upMax, upMax, upDrag, upWall, upCircle, upAvatar, upAvatar, upIcons, upAccept, upSort,
 	}
 	out := make([]upFixture, 0, len(props))
 	for i := range props {
@@ -223,6 +238,7 @@ func joinStatuses(files []kit.UploadFile) string {
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	out["up.sort_reorder"] = upSortLive
 	for i, f := range upFixtures() {
 		id := fmt.Sprintf("up#%d.", i)
 		r := kit.ResolveUploadPaint(tokens, f.Props)
@@ -263,7 +279,10 @@ func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(e
 
 type upPage struct{}
 
-func (upPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(upPageMeta()) }
+func (upPage) Build(ctx kit.BuildContext) kit.Widget {
+	// F4：页面根叠全窗 PopupHost，上传预览浮层出流到这里。
+	return kit.Stack(doc.Page(upPageMeta()), kit.PopupHost{})
+}
 
 func upPageMeta() doc.Meta {
 	return doc.Meta{
@@ -272,7 +291,7 @@ func upPageMeta() doc.Meta {
 			"上传（对齐 antd Upload 6.5.1：按钮触发 + text/picture/picture-card/picture-circle 列表 + 拖拽区）",
 			"几何官方 DOM：触发按钮高 32（pad 16 + 图标 14 + 间距 8）、行距 30、照片墙单元 102（缩略 84、gap 8）、拖拽区高 187",
 			"交互：触发选择（宿主 Picker 注入）/ 行与卡片预览与移除（悬停动作）/ maxCount 裁剪 / accept 过滤 / 头像有图隐藏触发",
-			"未实现：预览图与缩略图资产（禁图色块占位）/web 宿主（拖入/Paste 事件）/拖拽排序裁剪/OSS 直传",
+			"已实现：拖拽排序（内置重排）；未实现：预览浮层（禁图色块占位）/web 宿主（拖入/Paste 事件）/裁剪/OSS 直传",
 		},
 		Demos: []doc.Demo{
 			{Title: upBasic, Note: "官方 basic：按钮触发 + 文本列表。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upBasic) }},
@@ -284,6 +303,7 @@ func upPageMeta() doc.Meta {
 			{Title: upAvatar, Note: "官方 avatar：有图时隐藏触发（Max 1）。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upAvatar) }},
 			{Title: upIcons, Note: "官方 file-type：按扩展名渲染 file/picture 图标。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upIcons) }},
 			{Title: upAccept, Note: "官方 accept：只接收 .png（picker 混入 pdf 被过滤）。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upAccept) }},
+			{Title: upSort, Note: "官方 drag-sorting：文本列表拖拽重排（内置列表重排 + OnReorder）。", Build: func(ctx kit.BuildContext) kit.Widget { return upRow(upSort) }},
 		},
 		API: uploadAPITable(),
 	}

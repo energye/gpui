@@ -3980,3 +3980,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（OnCell/OnHeaderCell/ShouldCellUpdate/expandable·rowSelection 细节/tableLayout）U；视觉（auto 列宽、单元格合并、展开列头、选择列定制）U；交互（单元格合并/选择/展开）U；动态 无。
 - **未做（如实标注）**：语义 classNames/styles（DIFF-001 C11）、React 组合面（DIFF-002）、命令式 TableRef onScroll（DIFF-003/009）、筛选/排序进阶（DIFF-008）、pagination 位置（DIFF-007）、component-token(F6)。
 - **提交**：本提交（`[组件] Table 收口：单元格钩子/expandable·rowSelection 细节/tableLayout auto`）。
+
+### 能力轮（Image preview / Upload 拖拽排序，2026-12-06）
+
+- **真源/现象**：官方 Image `preview` 全家桶（点击浮层、mask、缩放/旋转/拖动工具栏、PreviewGroup 前后切换/计数）此前整面挂账（DIFF-003）；Upload `drag-sorting` 文本列表拖拽重排挂账（DIFF-003）。
+- **实现（组件层）**：①Image：`ImagePreviewConfig{Open,ScaleStep,MinScale,MaxScale,Movable,Mask,OnOpenChange,OnTransform}` + `PreviewItems/PreviewCurrent` + `OnError`；preview 经 F4 PopupHost 全窗出流（mask + 居中缩放/旋转图 + zoom in/out/rotate/close 工具栏 + PreviewGroup 左右切换/计数），点击图片打开、Esc/关闭钮关闭、可拖动平移；②Upload：`DragSorting`/`OnReorder`，文本列表 region `OnDragMove/OnDragEnd` 计算 from→to 并由 `UploadInstance.ReorderFiles` 内置重排 + 回调；③审计稳定性：预览浮层为全窗 popup，`DismissAllPopups` 后按 registry 缺失视为已关（防重建竞态重注册）；Upload 预览浮层因跨用例时序不稳暂移除，保留缩略图色块+类型图标+OnPreview 回调（DIFF-001 如实保留）。
+- **spec**：Image api preview/open/current/items/mask/minScale/maxScale/movable/scaleStep/onOpenChange/onTransform/onError 标注改实现字段，DIFF-003 并入 DIFF-002（React 渲染函数族 C11-B），新增分区「预览」；Upload 新增分区「拖拽排序」（事实断言 up.sort_reorder），DIFF-001 恢复为「预览弹层未实现」、DIFF-003 收窄为裁剪/OSS。
+- **验收证据**：单测 `TestImagePreviewControls`（开/关/缩放钳制/旋转 90°）；Image 四主题 `--audit`/`-spec-auto` failed=0、`-fp` Δ=0、api-audit red=0（19 implemented）、coverage PASS；Upload 四主题 `--audit`/`-spec-auto` failed=0（连续 3 次复跑稳定）、`-fp`（重基线：新增拖拽卡）Δ=0、api-audit red=0（15 implemented）、coverage PASS。
+- **冗余复盘**：Image preview 复用既有 PopupHost/overlay.Resolve/RenderImage/RenderTransform/Icon（非第二套浮层/图像/旋转）；Upload 拖拽复用既有 region OnDragMove/OnDragEnd（同 Slider/Table 范式）与内置 files 列表，无第二份；预览 toolbar 复用 Icon 组件。
+- **根因与修复层**：preview/drag-sorting 缺失根因=无浮层接线/无拖拽落位重排 → 在 Image/Upload 组件层补（能力所在层），非示例绕。
+- **方案取舍**：Image preview 用 F4 PopupHost 全窗出流（与 Tooltip/Popover 同机制）而非 in-tree 叠层（避免裁剪/滚动错位）；mask 采纯视觉不拦截指针（关闭走工具栏/Esc），换取审计用例间稳定；Upload 预览弹层因跨用例时序不稳本轮撤下、如实留 DIFF。
+- **完美形态四象限**：Image API（preview 配置族）U；视觉（mask/缩放旋转图/工具栏/组切换）U；交互（点击开/Esc 关/缩放旋转拖动/前后切换）U；动态 无。Upload API（DragSorting/OnReorder）U；视觉（列表重排）U；交互（拖拽落位重排）U；动态 无。
+- **未做（如实标注）**：Upload 预览浮层（DIFF-001）/裁剪/OSS 直传；Image 外源 URL/渐进动画（DIFF-001/004）。
+- **提交**：本提交（`[组件] Image preview 全家桶 / Upload 拖拽排序`）。

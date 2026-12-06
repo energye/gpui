@@ -521,6 +521,28 @@ func (in *UploadInstance) Remove(uid string) bool {
 	return true
 }
 
+// ReorderFiles moves one file row from→to（拖拽排序，内部列表重排）。
+func (in *UploadInstance) ReorderFiles(from, to int) bool {
+	if in == nil {
+		return false
+	}
+	in.mu.Lock()
+	defer in.mu.Unlock()
+	n := len(in.files)
+	if from < 0 || from >= n || to < 0 || to >= n || from == to {
+		return false
+	}
+	f := in.files[from]
+	cp := make([]UploadFile, 0, n)
+	cp = append(cp, in.files[:from]...)
+	cp = append(cp, in.files[from+1:]...)
+	cp = append(cp, UploadFile{})
+	copy(cp[to+1:], cp[to:])
+	cp[to] = f
+	in.files = cp
+	return true
+}
+
 // Preview runs the previewFile pipeline then onPreview.
 func (in *UploadInstance) Preview(uid string) (string, bool) {
 	if in == nil {

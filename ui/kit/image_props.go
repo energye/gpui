@@ -27,10 +27,49 @@ type ImageProps struct {
 	Alt string
 	// Placeholder renders under the image while not ready（官方 placeholder）.
 	Placeholder Widget
-	// Preview 面挂账（官方 preview bool 默认 true：点击浮层预览待 F4）.
+	// Preview 预览开关（官方 preview；默认 true，点击图片打开浮层预览）.
 	Preview bool
-	Styles  ImageStyles
-	TrackID string
+	// PreviewCfg 预览浮层配置（官方 preview 对象）。
+	PreviewCfg ImagePreviewConfig
+	// OnError 图片加载失败回调（官方 onError）。
+	OnError func(err error)
+	// PreviewItems 预览组（官方 PreviewGroup items；非空时预览多图，带前后
+	// 切换与计数）。
+	PreviewItems []*render.ImageBuf
+	// PreviewCurrent 预览当前索引（受控/初值）。
+	PreviewCurrent    int
+	PreviewCurrentSet bool
+	Styles            ImageStyles
+	TrackID           string
+}
+
+// ImagePreviewConfig configures the preview overlay（官方 preview 对象）.
+type ImagePreviewConfig struct {
+	// Open 受控打开（官方 preview.open）。
+	Open    bool
+	OpenSet bool
+	// ScaleStep 缩放步长（默认 0.5）。
+	ScaleStep float64
+	// MinScale/MaxScale 缩放范围（默认 1/50）。
+	MinScale float64
+	MaxScale float64
+	// Movable 可拖动（官方 movable，默认 true）。
+	Movable    bool
+	MovableSet bool
+	// Mask 蒙层（默认 true）。
+	Mask    bool
+	MaskSet bool
+	// OnOpenChange 打开/关���回调。
+	OnOpenChange func(open bool)
+	// OnTransform 缩放/旋转/拖动回调（官方 onTransform）。
+	OnTransform func(ImageTransform)
+}
+
+// ImageTransform is one preview transform snapshot（官方 onTransform）.
+type ImageTransform struct {
+	X, Y   float64
+	Scale  float64
+	Rotate float64
 }
 
 // ImageStyles typed semantic overrides（C11 styles 类型化最小面）.

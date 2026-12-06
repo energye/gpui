@@ -2660,10 +2660,10 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "文件预览图/缩略图",
-      "official": "picture 缩略图/预览浮层",
-      "kit": "禁图资产：缩略图色块 + 文件类型图标；预览仅 OnPreview 回调（无预览弹层/图片）",
-      "why": "UI 组件全程禁图（用户硬规）"
+      "item": "预览弹层",
+      "official": "点击图片预览浮层（大图/缩放/旋转）",
+      "kit": "缩略图色块+文件类型图标已实现；预览仅 OnPreview 回调（无预览浮层）",
+      "why": "禁图资产纪律；预览浮层待图像通道"
     },
     {
       "id": "DIFF-002",
@@ -2674,9 +2674,9 @@
     },
     {
       "id": "DIFF-003",
-      "item": "拖拽排序/裁剪/OSS 直传",
+      "item": "裁剪/OSS 直传",
       "official": "drag-sorting/crop/aliyun-oss",
-      "kit": "挂账",
+      "kit": "挂账（拖拽排序已实现）",
       "why": "第三方依赖 P1"
     },
     {
@@ -2700,9 +2700,9 @@
     "demoCoverage": "basic/fileList/max-count/drag/picture-card/picture-circle/disabled/pastable/directory 全实现",
     "fixtures": "up#0 点击上传 / up#1 文件列表 / up#2 限制数量 / up#3 picture max / up#4 拖拽 / up#5 照片墙 / up#6 圆形墙 / up#7 头像空 / up#8 头像有图 / up#9 自定义 icon / up#10 png only",
     "gaps": [
-      "预览图(DIFF-001)",
+      "预览弹层(DIFF-001)",
       "web 专属/宿主(DIFF-002)",
-      "拖拽排序/裁剪(DIFF-003)",
+      "裁剪/OSS(DIFF-003)",
       "locale(DIFF-004)"
     ],
     "perf": {
@@ -2726,6 +2726,7 @@
         "用户头像",
         "自定义显示 icon",
         "只上传 png 图片",
+        "拖拽排序",
         "功能 API 表"
       ],
       "apiRows": 52,
@@ -3408,6 +3409,23 @@
                 "expr": "fact:up#0.live_added",
                 "expect": "picked.txt",
                 "note": "RTL：按钮镜像到右端"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "拖拽排序",
+        "cases": [
+          {
+            "name": "UP-sort1 拖拽排序面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:up.sort_reorder",
+                "expect": "",
+                "note": "初始未发生拖拽重排"
               }
             ]
           }

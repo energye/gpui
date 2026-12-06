@@ -127,6 +127,10 @@ type UploadProps struct {
 	PreviewFile     func(local UploadLocalFile) (string, bool)
 	Picker          UploadFilePicker
 	PasteProvider   func() []UploadLocalFile
+	// DragSorting 拖拽排序（官方 drag-sorting：文本列表拖拽行重排）。
+	DragSorting bool
+	// OnReorder 行拖拽落位（from→to 索引；配合 DragSorting）。
+	OnReorder func(from, to int)
 }
 
 // DefaultUploadProps returns antd 6.5.1 aligned defaults.

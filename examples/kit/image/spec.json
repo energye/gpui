@@ -93,7 +93,7 @@
       "table": "API",
       "parent": "",
       "desc": "预览",
-      "kit": "diff:DIFF-003"
+      "kit": "ImageProps.Preview"
     },
     {
       "name": "classNames",
@@ -120,7 +120,7 @@
       "table": "API",
       "parent": "",
       "desc": "失败回调",
-      "kit": "diff:DIFF-003"
+      "kit": "ImageProps.OnError"
     },
     {
       "name": "Preview 面族",
@@ -129,7 +129,7 @@
       "table": "Preview",
       "parent": "",
       "desc": "预览浮层全量面",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "PreviewGroup 面族",
@@ -138,7 +138,7 @@
       "table": "PreviewGroup",
       "parent": "",
       "desc": "预览分组",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "actionsRender",
@@ -147,7 +147,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "closeIcon",
@@ -156,7 +156,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "cover",
@@ -165,7 +165,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "current",
@@ -174,7 +174,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "ImageProps.PreviewCurrent"
     },
     {
       "name": "destroyOnClose",
@@ -183,7 +183,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "focusTrap",
@@ -192,7 +192,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "forceRender",
@@ -201,7 +201,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "getContainer",
@@ -210,7 +210,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "imageRender",
@@ -219,7 +219,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "items",
@@ -228,7 +228,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "ImageProps.PreviewItems"
     },
     {
       "name": "mask",
@@ -237,7 +237,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "ImagePreviewConfig.Mask"
     },
     {
       "name": "maskClassName",
@@ -246,7 +246,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "maxScale",
@@ -255,7 +255,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "ImagePreviewConfig.MaxScale"
     },
     {
       "name": "minScale",
@@ -264,7 +264,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "ImagePreviewConfig.MinScale"
     },
     {
       "name": "movable",
@@ -273,7 +273,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "ImagePreviewConfig.Movable"
     },
     {
       "name": "onChange",
@@ -282,7 +282,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "onOpenChange",
@@ -291,7 +291,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "ImagePreviewConfig.OnOpenChange"
     },
     {
       "name": "onTransform",
@@ -300,7 +300,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "ImagePreviewConfig.OnTransform"
     },
     {
       "name": "onVisibleChange",
@@ -309,7 +309,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "open",
@@ -318,7 +318,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "ImagePreviewConfig.Open"
     },
     {
       "name": "percent",
@@ -327,7 +327,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "progress",
@@ -336,7 +336,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "render",
@@ -345,7 +345,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "rootClassName",
@@ -354,7 +354,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "scaleStep",
@@ -363,7 +363,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "ImagePreviewConfig.ScaleStep"
     },
     {
       "name": "toolbarRender",
@@ -372,7 +372,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "visible",
@@ -381,7 +381,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     },
     {
       "name": "countRender",
@@ -390,7 +390,7 @@
       "table": "PreviewGroup",
       "parent": "",
       "desc": "计数渲染",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-002"
     }
   ],
   "semanticDom": [
@@ -1617,17 +1617,10 @@
     },
     {
       "id": "DIFF-002",
-      "item": "classNames/外源 URL",
-      "official": "语义类名钩子+URL src",
-      "kit": "C11 不入面；URL→SrcBuf 类型化等价",
-      "why": "C11"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "preview 全家桶（Preview/PreviewGroup/onError 回调/浮层蒙层缩放旋转）",
-      "official": "Modal 浮层交互",
-      "kit": "待 F4 Modal/浮层（C12 挂账整面回填）",
-      "why": "依赖未建"
+      "item": "classNames / React 渲染函数族",
+      "official": "语义类名 + actionsRender/closeIcon/imageRender/toolbarRender/render/cover/countRender/destroyOnClose/focusTrap/forceRender/maskClassName/getContainer/percent/progress/rootClassName/visible/onVisibleChange/onChange",
+      "kit": "C11 不入面；React 渲染函数无桌面等价（类型化 props 承载）",
+      "why": "C11-B：web 纯机制/React 渲染函数"
     },
     {
       "id": "DIFF-004",
@@ -1648,8 +1641,6 @@
     "fixtures": "5 image 见 main.go imageFixtures（单源，漂移守卫；缓冲程序生成）",
     "gaps": [
       "外源 URL",
-      "preview 全家桶 F4",
-      "PreviewGroup",
       "渐进动画",
       "component-token F6",
       "style-class C11",
@@ -1674,6 +1665,7 @@
         "容错处理",
         "渐进加载",
         "自定义尺寸",
+        "预览",
         "功能 API 表"
       ],
       "apiRows": 40,
@@ -1897,6 +1889,23 @@
                 "kind": "fact",
                 "expr": "fact:img#4.radius",
                 "expect": 8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "预览",
+        "cases": [
+          {
+            "name": "IM-pv1 预览面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:img.preview.open",
+                "expect": false,
+                "note": "初始未打开预览"
               }
             ]
           }

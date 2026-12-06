@@ -37,9 +37,53 @@ type UploadInstanceWidget struct {
 	outer  rendering.RenderObject
 	// hover 是当前悬停的文件/卡片下标（-1 = 无）；动作图标仅悬停可见。
 	hover int
+
 	// onChanged rebuilds the owning widget state after file add/remove so the
 	// declarative host re-renders the new list size.
 	onChanged func()
+	// 拖拽排序活态（文本列表）。
+	dragFrom, dragRow int
+	dragging          bool
+}
+
+// rowAt maps a list-local y to a file row index (-1 = none).
+func (in *UploadInstanceWidget) rowAt(y float64) int {
+	files := in.core.FileList()
+	if in.isCardList() || in.props.Type == UploadTypeDrag {
+		return -1
+	}
+	row := int((y - in.r.Height) / in.r.RowPitch)
+	if row < 0 || row >= len(files) {
+		return -1
+	}
+	return row
+}
+
+// onDragMove tracks a drag-sorting row translation.
+func (in *UploadInstanceWidget) onDragMove(x, y float64) {
+	if !in.props.DragSorting || !in.props.ShowUploadList {
+		return
+	}
+	if !in.dragging {
+		in.dragFrom = in.rowAt(y)
+		in.dragging = true
+	}
+	in.dragRow = in.rowAt(y)
+}
+
+// onDragEnd commits the drag-sorting reorder.
+func (in *UploadInstanceWidget) onDragEnd() {
+	if in.dragging && in.props.DragSorting && in.dragFrom >= 0 && in.dragRow >= 0 && in.dragFrom != in.dragRow {
+		if in.core.ReorderFiles(in.dragFrom, in.dragRow) {
+			in.refresh()
+			in.notifyChanged()
+		}
+		if in.props.OnReorder != nil {
+			in.props.OnReorder(in.dragFrom, in.dragRow)
+		}
+	}
+	in.dragging = false
+	in.dragFrom, in.dragRow = -1, -1
 }
 
 // UploadPaintResolved carries Upload paint geometry (官方 6.5.1 DOM 读数).
@@ -229,6 +273,8 @@ func (in *UploadInstanceWidget) refresh() {
 		}, in.canvas)
 		reg.SetDebugName("upload-" + in.props.AriaLabel)
 		reg.OnTapAt = in.onTapAt
+		reg.OnDragMove = in.onDragMove
+		reg.OnDragEnd = in.onDragEnd
 		in.region = reg
 		outer = reg
 	}
