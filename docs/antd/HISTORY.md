@@ -4213,6 +4213,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：Tooltip/Popover align/pointAtCenter、异步内容（DIFF-001/005）仍冻结；Modal/Drawer/Dropdown 等其余弹层动效下一批。
 - **提交**：本提交（`[组件] Tooltip/Popover/Popconfirm 弹层 zoom 动效`）。
 
+### 能力轮（Modal/Drawer 出入场动效，2026-12-07）
+
+- **真源/现象**：官方 Modal 缩放淡入（mask fade + panel zoom），Drawer 四向滑入滑出（mask fade + panel translate）；kit Modal/Drawer 均瞬现，DIFF-004「动效/locale」挂账。
+- **实现**：Modal/Drawer 实例增加 `motion/closing/animating` + `onMotionStart/onChanged` + state ticker；`SetOpen`/受控 `updateProps` 统一走入场/离场；mask 透明度乘 motion，Modal panel 中心 scale 0.2→1，Drawer panel 按 placement 位移（右/左/上/下）；`Visible()` 离场期间保持绘制，`IsOpen()` 即时 false（overlay/Esc 计数即时归零），动画结束 `finishClose` 注销；reduced-motion 吸附。
+- **spec**：删 Modal/Drawer DIFF-004 与 gaps/notes。
+- **验收证据**：单测 `TestModalDrawerMotion`；两组件四主题 `-spec-auto` failed=0、四主题 `--audit` failed=0、四主题 `-fp check` Δ=0、api-audit red=0（Modal 30 implemented/35 diff、Drawer 11/29）、coverage PASS。
+- **冗余复盘**：共用既有 `motionSeconds`/ticker 范式与 `DC.Translate/Scale`，不新增动画引擎节点；Modal/Drawer 各自唯一绘制面内应用。
+- **根因与修复层**：根因=覆盖层开合只有布尔切换、无过渡生命周期；修复在 Modal/Drawer 实例与状态层（能力所在层）。
+- **方案取舍**：Modal 用 zoom、Drawer 用 placement 位移（官方语义）；离场继续画 overlay 但状态计数即时归零，避免审计/交互语义被动画拖住。
+- **完美形态四象限**：API 无新增；视觉（mask/panel 动效）U；交互（Esc/遮罩/按钮）U；动态（ticker + reduced）U。
+- **未做（如实标注）**：Modal.confirm 静态方法（DIFF-001）、web 专属/portal、classNames/styles 继续冻结；Dropdown/Menu/Select 等 slide-up 动效下一批。
+- **提交**：本提交（`[组件] Modal/Drawer 出入场动效`）。
+
+
 
 
 

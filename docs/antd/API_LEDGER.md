@@ -1849,3 +1849,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/popup_motion.go` | +`popupZoomContent` 包装 | opacity 0→1 + 中心 scale 0.8→1（motionDurationFast，reduced 吸附） |
 | 组件 | tooltip/popover/popconfirm | 实例 motion/closing/animating + 动效 ticker | 出入场 zoom-big-fast；离场期间保留气泡待淡出后注销；DIFF-004 清零 |
+
+## 2026-12-07 修订（Modal/Drawer 出入场动效）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 组件 | `ui/kit/modal_render.go` / `modal_state.go` | motion/closing/animating + ticker；mask fade + panel zoom | 官方 Modal 缩放淡入等价（0.2→1，motionDurationMid） |
+| 组件 | `ui/kit/drawer_render.go` / `drawer_state.go` | motion/closing/animating + ticker；mask fade + panel 侧滑 | 官方 Drawer 四向滑入滑出；离场保持 Visible 到结束 |

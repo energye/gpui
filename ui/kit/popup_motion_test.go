@@ -73,3 +73,33 @@ func TestTooltipPopoverPopconfirmMotion(t *testing.T) {
 		t.Fatal("reduced-motion tooltip must snap open")
 	}
 }
+
+// TestModalDrawerMotion pins mask/panel enter-leave lifecycle for overlay
+// dialogs (closing keeps Visible true until the animation finishes).
+func TestModalDrawerMotion(t *testing.T) {
+	ctx := DefaultScopeCtx().WithMotion(ScopeMotionConfig{Enabled: true})
+	mp := DefaultModalProps()
+	mp.Open, mp.OpenSet = true, true
+	mp.ViewportW, mp.ViewportH = 1200, 800
+	m := BuildModal(ctx, mp)
+	m.SetOpen(false)
+	if !m.motionRunning() || !m.closing || !m.Visible() || m.IsOpen() {
+		t.Fatalf("modal close state: anim=%v closing=%v visible=%v open=%v", m.motionRunning(), m.closing, m.Visible(), m.IsOpen())
+	}
+	m.advanceMotion(0.4)
+	if m.Visible() || m.motionRunning() {
+		t.Fatal("modal must hide after leave motion")
+	}
+	dp := DefaultDrawerProps()
+	dp.Open, dp.OpenSet = true, true
+	dp.ViewportW, dp.ViewportH = 1200, 800
+	d := BuildDrawer(ctx, dp)
+	d.SetOpen(false)
+	if !d.motionRunning() || !d.Visible() || d.IsOpen() {
+		t.Fatal("drawer close must keep visible while animating")
+	}
+	d.advanceMotion(0.4)
+	if d.Visible() {
+		t.Fatal("drawer must hide after leave motion")
+	}
+}

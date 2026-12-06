@@ -12,7 +12,10 @@ package kit
 
 // drawer_state.go — Drawer 声明式 Widget（Flutter W1-W7）。
 
-import "github.com/energye/gpui/ui/input"
+import (
+	"github.com/energye/gpui/ui/input"
+	"github.com/energye/gpui/ui/scheduler"
+)
 
 // Drawer builds one antd Drawer（声明式入口）.
 func Drawer(props DrawerProps) Widget { return drawerWidget{props: props} }
@@ -23,9 +26,10 @@ func (w drawerWidget) CreateState() State { return &drawerState{props: w.props} 
 
 type drawerState struct {
 	StateBase
-	props     DrawerProps
-	inst      *DrawerInstance
-	removeKey func()
+	props        DrawerProps
+	inst         *DrawerInstance
+	removeKey    func()
+	motionTicker *drawerMotionTicker
 }
 
 func (s *drawerState) DidUpdateWidget(old, next Widget) {
@@ -40,6 +44,9 @@ func (s *drawerState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.inst.onMotionStart = func() { s.syncMotionTicker(ctx) }
+	s.inst.onChanged = func() { s.SetState(func() {}) }
+	s.syncMotionTicker(ctx)
 	if w := ctx.Window(); w != nil {
 		n := 0
 		if s.inst.IsOpen() {
@@ -48,10 +55,46 @@ func (s *drawerState) Build(ctx BuildContext) Widget {
 		w.SetOverlayCount("drawer", n)
 		s.syncKeyHandler(w)
 	}
-	if !s.inst.IsOpen() {
+	if !s.inst.Visible() {
 		return SizedBox(0, 0, nil)
 	}
 	return renderObjectWidget{ro: s.inst.Outer()}
+}
+
+// syncMotionTicker 启停 drawer 出入场动效 ticker.
+func (s *drawerState) syncMotionTicker(ctx BuildContext) {
+	w := ctx.Window()
+	if w == nil || s.inst == nil {
+		return
+	}
+	want := s.inst.motionRunning()
+	if want && s.motionTicker == nil {
+		s.motionTicker = &drawerMotionTicker{state: s}
+		w.AddTicker(s.motionTicker)
+	}
+	if !want && s.motionTicker != nil {
+		w.RemoveTicker(s.motionTicker)
+		s.motionTicker = nil
+	}
+}
+
+type drawerMotionTicker struct{ state *drawerState }
+
+var _ scheduler.Ticker = (*drawerMotionTicker)(nil)
+
+func (t *drawerMotionTicker) Tick(dt float64) bool {
+	s := t.state
+	if s == nil || s.inst == nil {
+		return false
+	}
+	if !s.inst.advanceMotion(dt) {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(t)
+			s.motionTicker = nil
+		}
+		return false
+	}
+	return true
 }
 
 // syncKeyHandler keeps one window escape interceptor while the drawer is open.
@@ -66,6 +109,12 @@ func (s *drawerState) syncKeyHandler(w *Window) {
 }
 
 func (s *drawerState) Dispose() {
+	if s.motionTicker != nil {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(s.motionTicker)
+		}
+		s.motionTicker = nil
+	}
 	if s.removeKey != nil {
 		s.removeKey()
 		s.removeKey = nil

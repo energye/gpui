@@ -35,12 +35,18 @@ type ModalInstance struct {
 	region *behavior.InteractiveRegion
 	face   *rendering.RenderBox
 	outer  rendering.RenderObject
+	// 入场/离场：mask 淡入淡出 + panel zoom（motionDurationMid）.
+	motion        float64
+	closing       bool
+	animating     bool
+	onMotionStart func()
+	onChanged     func()
 }
 
 // BuildModal constructs one Modal render subtree.
 func BuildModal(ctx ScopeCtx, p ModalProps) *ModalInstance {
 	c := ctx.Normalize()
-	in := &ModalInstance{props: p, ctx: c}
+	in := &ModalInstance{props: p, ctx: c, motion: 1}
 	if p.OpenSet {
 		in.open = p.Open
 	}
@@ -49,16 +55,103 @@ func BuildModal(ctx ScopeCtx, p ModalProps) *ModalInstance {
 }
 
 // IsOpen reports the modal state.
-func (in *ModalInstance) IsOpen() bool { return in.open }
+func (in *ModalInstance) IsOpen() bool { return in.open && !in.closing }
+
+// Visible reports whether the overlay must still be painted（closing ghost）.
+func (in *ModalInstance) Visible() bool { return in.open }
 
 // SetOpen flips the modal.
 func (in *ModalInstance) SetOpen(o bool) {
-	was := in.open
-	in.open = o
-	if was && !o && in.props.AfterClose != nil {
+	if o {
+		if in.open && !in.closing {
+			return
+		}
+		in.open = true
+		in.closing = false
+		in.motion = 1
+		in.animating = false
+		if in.motionOn() {
+			in.motion = 0
+			in.animating = true
+			if in.onMotionStart != nil {
+				in.onMotionStart()
+			}
+		}
+	} else {
+		if !in.open || in.closing {
+			return
+		}
+		if in.motionOn() {
+			in.closing = true
+			in.animating = true
+			if in.onMotionStart != nil {
+				in.onMotionStart()
+			}
+		} else {
+			in.finishClose()
+			return
+		}
+	}
+	in.refresh()
+}
+
+// finishClose removes the overlay after the leave animation.
+func (in *ModalInstance) finishClose() {
+	in.open = false
+	in.closing = false
+	in.motion = 0
+	in.animating = false
+	if in.props.AfterClose != nil {
 		in.props.AfterClose()
 	}
 	in.refresh()
+	if in.onChanged != nil {
+		in.onChanged()
+	}
+}
+
+func (in *ModalInstance) motionOn() bool {
+	return in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
+}
+
+// advanceMotion steps mask fade + panel zoom.
+func (in *ModalInstance) advanceMotion(dt float64) bool {
+	if !in.motionOn() {
+		in.motion = 1
+		in.animating = false
+		if in.closing {
+			in.finishClose()
+		}
+		return false
+	}
+	dur := motionSeconds(in.ctx.Theme.MotionDurationMid)
+	if dur <= 0 {
+		dur = 0.2
+	}
+	step := dt / dur
+	if in.closing {
+		in.motion -= step
+		if in.motion <= 0 {
+			in.finishClose()
+			return false
+		}
+	} else if in.motion < 1 {
+		in.motion += step
+		if in.motion > 1 {
+			in.motion = 1
+		}
+	}
+	if in.motion >= 1 && !in.closing {
+		in.animating = false
+	}
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	return in.motionRunning()
+}
+
+func (in *ModalInstance) motionRunning() bool {
+	return in.animating && in.motionOn()
 }
 
 // PanelRect reports the panel geometry (facts).
@@ -181,11 +274,24 @@ func (in *ModalInstance) paint(pc *rendering.PaintContext, size rendering.Size) 
 		return
 	}
 	ch := in.chrome
+	motion := in.motion
+	if motion <= 0 {
+		return
+	}
 	if in.props.Mask {
 		m := ch.Mask
-		rendering.FillRect(pc, 0, 0, size.Width, size.Height, m.R, m.G, m.B, m.A)
+		rendering.FillRect(pc, 0, 0, size.Width, size.Height, m.R, m.G, m.B, m.A*motion)
 	}
 	p := in.layout
+	if motion < 1 && p.W > 0 && p.H > 0 {
+		cx, cy := p.X+p.W/2, p.Y+p.H/2
+		sc := 0.2 + 0.8*motion
+		pc.DC.Push()
+		pc.DC.Translate(cx, cy)
+		pc.DC.Scale(sc, sc)
+		pc.DC.Translate(-cx, -cy)
+		defer pc.DC.Pop()
+	}
 	if p.W > 0 && p.H > 0 {
 		bg := ch.PanelBg
 		rendering.FillRoundRect(pc, p.X, p.Y, p.W, p.H, ch.Radius, bg.R, bg.G, bg.B, bg.A)
@@ -257,7 +363,11 @@ func (in *ModalInstance) Outer() rendering.RenderObject {
 func (in *ModalInstance) updateProps(p ModalProps) {
 	in.props = p
 	if p.OpenSet {
-		in.open = p.Open
+		if p.Open && !in.open {
+			in.SetOpen(true)
+		} else if !p.Open && in.open && !in.closing {
+			in.SetOpen(false)
+		}
 	}
 	in.refresh()
 }

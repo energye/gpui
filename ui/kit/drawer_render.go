@@ -47,12 +47,18 @@ type DrawerInstance struct {
 	region *behavior.InteractiveRegion
 	face   *rendering.RenderBox
 	outer  rendering.RenderObject
+	// 入场/离场：mask 淡入淡出 + 面板侧滑（motionDurationMid）.
+	motion        float64
+	closing       bool
+	animating     bool
+	onMotionStart func()
+	onChanged     func()
 }
 
 // BuildDrawer constructs one Drawer render subtree.
 func BuildDrawer(ctx ScopeCtx, p DrawerProps) *DrawerInstance {
 	c := ctx.Normalize()
-	in := &DrawerInstance{props: p, ctx: c}
+	in := &DrawerInstance{props: p, ctx: c, motion: 1}
 	if p.OpenSet {
 		in.open = p.Open
 	}
@@ -61,13 +67,44 @@ func BuildDrawer(ctx ScopeCtx, p DrawerProps) *DrawerInstance {
 }
 
 // IsOpen reports the drawer state.
-func (in *DrawerInstance) IsOpen() bool { return in.open }
+func (in *DrawerInstance) IsOpen() bool { return in.open && !in.closing }
+
+// Visible reports whether the overlay must still be painted.
+func (in *DrawerInstance) Visible() bool { return in.open }
 
 // SetOpen flips the drawer.
 func (in *DrawerInstance) SetOpen(o bool) {
-	was := in.open
-	in.open = o
-	if was != o && in.props.AfterOpenChange != nil {
+	if o {
+		if in.open && !in.closing {
+			return
+		}
+		in.open = true
+		in.closing = false
+		in.motion = 1
+		in.animating = false
+		if in.motionOn() {
+			in.motion = 0
+			in.animating = true
+			if in.onMotionStart != nil {
+				in.onMotionStart()
+			}
+		}
+	} else {
+		if !in.open || in.closing {
+			return
+		}
+		if in.motionOn() {
+			in.closing = true
+			in.animating = true
+			if in.onMotionStart != nil {
+				in.onMotionStart()
+			}
+		} else {
+			in.finishClose()
+			return
+		}
+	}
+	if in.props.AfterOpenChange != nil {
 		in.props.AfterOpenChange(o)
 	}
 	in.refresh()
@@ -97,6 +134,61 @@ func (in *DrawerInstance) HandleKey(ev input.KeyEvent) bool {
 		return in.CloseByKeyboard()
 	}
 	return false
+}
+
+// finishClose removes the overlay after leave animation.
+func (in *DrawerInstance) finishClose() {
+	in.open = false
+	in.closing = false
+	in.motion = 0
+	in.animating = false
+	in.refresh()
+	if in.onChanged != nil {
+		in.onChanged()
+	}
+}
+
+func (in *DrawerInstance) motionOn() bool {
+	return in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
+}
+
+func (in *DrawerInstance) advanceMotion(dt float64) bool {
+	if !in.motionOn() {
+		in.motion = 1
+		in.animating = false
+		if in.closing {
+			in.finishClose()
+		}
+		return false
+	}
+	dur := motionSeconds(in.ctx.Theme.MotionDurationMid)
+	if dur <= 0 {
+		dur = 0.2
+	}
+	step := dt / dur
+	if in.closing {
+		in.motion -= step
+		if in.motion <= 0 {
+			in.finishClose()
+			return false
+		}
+	} else if in.motion < 1 {
+		in.motion += step
+		if in.motion > 1 {
+			in.motion = 1
+		}
+	}
+	if in.motion >= 1 && !in.closing {
+		in.animating = false
+	}
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	return in.motionRunning()
+}
+
+func (in *DrawerInstance) motionRunning() bool {
+	return in.animating && in.motionOn()
 }
 
 // PanelRect reports the panel geometry (facts).
@@ -197,14 +289,34 @@ func (in *DrawerInstance) paint(pc *rendering.PaintContext, size rendering.Size)
 		return
 	}
 	ch := in.chrome
+	motion := in.motion
+	if motion <= 0 {
+		return
+	}
 	if in.props.Mask {
 		m := ch.Mask
-		rendering.FillRect(pc, 0, 0, size.Width, size.Height, m.R, m.G, m.B, m.A)
+		rendering.FillRect(pc, 0, 0, size.Width, size.Height, m.R, m.G, m.B, m.A*motion)
 	}
 	p := in.layout
 	bg := ch.PanelBg
 	pw := p.Panel.Max.X - p.Panel.Min.X
 	ph := p.Panel.Max.Y - p.Panel.Min.Y
+	if motion < 1 && pw > 0 && ph > 0 {
+		var dx, dy float64
+		switch in.props.Placement {
+		case DrawerLeft:
+			dx = -(1 - motion) * pw
+		case DrawerTop:
+			dy = -(1 - motion) * ph
+		case DrawerBottom:
+			dy = (1 - motion) * ph
+		default:
+			dx = (1 - motion) * pw
+		}
+		pc.DC.Push()
+		pc.DC.Translate(dx, dy)
+		defer pc.DC.Pop()
+	}
 	if pw > 0 && ph > 0 {
 		rendering.FillRect(pc, p.Panel.Min.X, p.Panel.Min.Y, pw, ph, bg.R, bg.G, bg.B, bg.A)
 	}
@@ -268,7 +380,11 @@ func (in *DrawerInstance) Outer() rendering.RenderObject {
 func (in *DrawerInstance) updateProps(p DrawerProps) {
 	in.props = p
 	if p.OpenSet {
-		in.open = p.Open
+		if p.Open && !in.open {
+			in.SetOpen(true)
+		} else if !p.Open && in.open && !in.closing {
+			in.SetOpen(false)
+		}
 	}
 	in.refresh()
 }

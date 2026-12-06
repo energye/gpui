@@ -940,13 +940,6 @@
       "official": "语义 class",
       "kit": "无 CSS class（C11）",
       "why": "桌面无 CSS class"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "动效/locale",
-      "official": "缩放淡入",
-      "kit": "瞬现",
-      "why": "动效 P1"
     }
   ],
   "benchmark": {
@@ -963,8 +956,7 @@
     "gaps": [
       "confirm 静态(DIFF-001)",
       "web 专属(DIFF-002)",
-      "classNames(DIFF-003)",
-      "动效(DIFF-004)"
+      "classNames(DIFF-003)"
     ],
     "perf": {
       "mount_ms": 5.04,
@@ -989,8 +981,7 @@
     "skip": [
       "confirm 静态 DIFF-001",
       "web 专属 DIFF-002",
-      "classNames DIFF-003",
-      "动效 DIFF-004"
+      "classNames DIFF-003"
     ]
   },
   "performance": [
