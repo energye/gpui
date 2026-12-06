@@ -1812,6 +1812,7 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/empty_props.go` / `empty_widget.go` | `EmptyProps` +`SrcBuf *render.ImageBuf` | 官方 image URL 的桌面等价（内存 ImageBuf/RenderImage，无网络/文件；覆盖内置矢量） |
 | 示例 | `examples/kit/empty` | customize 卡改用程序生成渐变 SrcBuf + fact has_src | 禁图纪律下验证自定义图片末端（真窗审计+官方读数 3 项 0 红） |
+| kit | `ui/kit/empty_props.go` / `empty_widget.go` | `EmptyStyles` +`ImageGrayscale/ImageHueRotate` | 官方 style-class `styles.image.filter` grayscale/hue-rotate 类型化（RenderColorFilter 矩阵） |
 
 ## 2026-12-06 修订（Result component token Styles 等价面）
 

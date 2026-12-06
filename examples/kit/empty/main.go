@@ -78,6 +78,8 @@ func emptyFixtures() []emptyFixture {
 	bg := theme.Hex("#f5f5f5")
 	dc := theme.Hex("#1890ff")
 	fm16 := 16.0
+	gray := 1.0
+	hue := 180.0
 	fx := []emptyFixture{
 		{Demo: emptyBasic, Props: kit.EmptyProps{}},
 		{Demo: emptyDesc, Props: kit.EmptyProps{DescriptionSet: true}},
@@ -94,10 +96,16 @@ func emptyFixtures() []emptyFixture {
 			Styles: kit.EmptyStyles{
 				RootBg:           &bg,
 				RootRadius:       &rad8,
+				ImageGrayscale:   &gray,
 				DescriptionColor: &dc,
 				FooterMarginTop:  &fm16,
 			},
 			Footer: kit.Text("Create Now"),
+		}},
+		{Demo: emptyStyleClass, Props: kit.EmptyProps{
+			Image:       kit.EmptyImageSimple,
+			Description: "Hue Rotate",
+			Styles:      kit.EmptyStyles{ImageHueRotate: &hue},
 		}},
 	}
 	for i := range fx {
@@ -120,6 +128,12 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[fmt.Sprintf("empty#%d.footer_margin_top", i)] = r.FooterMarginTop
 		out[fmt.Sprintf("empty#%d.img_opacity", i)] = r.ImgOpacity
 		out[fmt.Sprintf("empty#%d.has_src", i)] = f.Props.SrcBuf != nil
+		if f.Props.Styles.ImageGrayscale != nil {
+			out[fmt.Sprintf("empty#%d.grayscale", i)] = *f.Props.Styles.ImageGrayscale
+		}
+		if f.Props.Styles.ImageHueRotate != nil {
+			out[fmt.Sprintf("empty#%d.hue_rotate", i)] = *f.Props.Styles.ImageHueRotate
+		}
 		out[fmt.Sprintf("empty#%d.has_desc", i)] = r.HasDescription
 		out[fmt.Sprintf("empty#%d.desc_text", i)] = r.DescText
 		out[fmt.Sprintf("empty#%d.desc_color", i)] = r.DescColor

@@ -50,9 +50,13 @@ type EmptyProps struct {
 // EmptyStyles typed semantic overrides（C11 styles root/image/description/
 // footer 类型化等价；官方 CSSProperties 任意面的剩余维度挂账 DIFF-004）.
 type EmptyStyles struct {
-	RootBg           *theme.Color
-	RootRadius       *float64
-	ImageHeight      *float64 // 官方 styles.image.height（customize demo 60）
+	RootBg      *theme.Color
+	RootRadius  *float64
+	ImageHeight *float64 // 官方 styles.image.height（customize demo 60）
+	// ImageGrayscale 官方 styles.image.filter: grayscale(0..1)（style-class
+	// demo grayscale(100%)）；ImageHueRotate 为 hue-rotate 角度（180deg）。
+	ImageGrayscale   *float64
+	ImageHueRotate   *float64
 	DescriptionColor *theme.Color
 	FooterMarginTop  *float64
 }

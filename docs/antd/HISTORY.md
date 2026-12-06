@@ -4162,6 +4162,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：Empty styles.filter（C11）、Result style-class（C11）、Empty 外源 URL（平台）、Message/Notification 静态方法/thenable/classNames 维持声明差异。
 - **提交**：本提交（`[组件] Button×Empty/Result 组合验证窗`）。
 
+### 能力轮（Empty styles.image.filter，2026-12-06）
+
+- **真源/现象**：官方 Empty style-class demo `styles.image.filter` 用 `grayscale(100%)` 与 `hue-rotate(180deg)`（另有任意 CSSProperties 面）；kit EmptyStyles 只到 height/color，无图片滤镜。
+- **实现（Empty 组件层）**：`EmptyStyles.ImageGrayscale *float64`（0..1，CSS 灰度矩阵）/`ImageHueRotate *float64`（deg，CSS hue-rotate 矩阵）；empty_widget 把图片 RO（SrcBuf RenderImage 或内置矢量 CustomPaint）按序包 `RenderColorFilter`（复用 rendering 既有 4×5 颜色矩阵节点，不新增渲染能力）；style-class 卡补 grayscale 与 hue-rotate 两个实例。
+- **spec**：DIFF-003 口径改「filter grayscale/hue-rotate 已类型化，其余任意 CSSProperties C11」；gaps 去 styles.filter；新增 fact empty#4.grayscale=1 / empty#5.hue_rotate=180。
+- **验收证据**：四主题 `-spec-auto` failed=0、四主题 `--audit` failed=0、四主题 `-fp check` Δ=0（新实例已重基线）、api-audit red=0（5 implemented/3 diff）、coverage PASS、officialcheck 0 红 0 unmatched。
+- **冗余复盘**：滤镜复用 `rendering.NewRenderColorFilter`（既有 ColorFiltered 节点），仅按 CSS 公式构造矩阵；不修改图片绘制/不新增 filter 节点类型。
+- **根因与修复层**：根因=EmptyStyles 未映射 styles.image.filter；修复在 Empty props/render 层（能力所在层）。
+- **方案取舍**：类型化 grayscale/hue-rotate 两维（官方 demo 实际使用），不开放任意 CSS string（C11/安全边界）；矩阵按 CSS滤镜规范计算。
+- **完美形态四象限**：API（+2 Styles 字段）U；视觉（灰度/色相旋转）U；交互/动态无变化。
+- **未做（如实标注）**：任意 CSSProperties/filter 其他函数（C11）、外源 URL 拉取（平台）、footer Button（已由组合窗覆盖）。
+- **提交**：本提交（`[组件] Empty styles.image.filter`）。
+
+
 
 
 
