@@ -889,8 +889,8 @@
       "id": "DIFF-014",
       "item": "component-token margin token",
       "official": "ConfigProvider token margin=24",
-      "kit": "Styles 等价映射未含 margin token（fact 16 默认档）",
-      "why": "ConfigProvider token 注入待 F6；线宽/线色 token 已映射并绿"
+      "kit": "Component token 经 ConfigProvider theme.Tokens 直供（F6 已收口）；margin=24 为默认档等价，单件窗不引 CP",
+      "why": "组合窗边界（非能力依赖）"
     }
   ],
   "benchmark": {
@@ -902,12 +902,12 @@
       "textPaddingInline": "1em(16)"
     },
     "interactionRules": "非交互组件:无 hover/press/focus/disabled/loading;G-03/04/05/06/09 不适用(官方 API 无此面)",
-    "demoCoverage": "9/9 official 非 debug demo(component-token 以 Styles 等价映射渲染,ConfigProvider token 注入待 F6)",
+    "demoCoverage": "9/9 official 非 debug demo(component-token 以 Styles 等价映射渲染,Component token 走 CP theme 直供（组合窗边界）)",
     "fixtures": "33 实例见 examples/kit/divider/main.go dividerFixtures(单源表,audit 漂移守卫=锚计数==表长)",
     "gaps": [
       "rtl 维度待真窗镜像断言(阶段 2 真窗接线后补)",
       "dark/compact 主题待 seed 派生(独立轮)",
-      "ConfigProvider token 注入待 F6",
+      "Component token 组合窗边界（CP 已收口，默认 margin 等价）",
       "字重渲染像素断言:引擎层已有真切黄金值(render/text/system_family_test.go);窗级 600 标题墨量对比断言待评估原语(脆弱,暂不加)"
     ],
     "performance": {
@@ -1499,7 +1499,7 @@
                 "kind": "fact",
                 "expr": "fact:divider#30.root.margin_block",
                 "expect": "token:margin",
-                "note": "⟦源码落定⟧ 官方 token margin=24 档走 ConfigProvider,待 F6 接入后本断言切 token 通道 token 化（主题泛化，G-08 四象限）"
+                "note": "⟦源码落定⟧ 官方 token margin=24 档走 ConfigProvider（已收口，组合窗边界）；单件窗 fact 走默认档"
               }
             ]
           }

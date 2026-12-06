@@ -59,7 +59,6 @@ type FlexProps struct {
 	Gap         FlexGapSize
 	GapPx       float64 // 显式数值 gap（Gap=="" 时生效）
 	GapPxSet    bool
-	Inline      bool
 	Width       float64
 	TrackID     string
 }

@@ -390,15 +390,8 @@
       "id": "DIFF-004",
       "item": "footer 按钮",
       "official": "Button 组件",
-      "kit": "待 F2 Button（C12 挂账）；语义面（marginTop 16）保真",
-      "why": "依赖未建"
-    },
-    {
-      "id": "DIFF-005",
-      "item": "ConfigProvider renderEmpty",
-      "official": "CP 上下文注入空态",
-      "kit": "待 F6 ConfigProvider",
-      "why": "依赖未建"
+      "kit": "Button 已建（F2 已收口）；组件真窗一窗一种边界不引他组件，Footer Widget 通道已实现，语义 marginTop 16 保真",
+      "why": "窗口边界（非能力依赖）"
     }
   ],
   "benchmark": {
@@ -409,13 +402,12 @@
       "spacing": "image marginBottom marginXS 8；footer marginTop margin 16"
     },
     "interactionRules": "静态占位无交互；插图矢量直绘（fill token onBackground 实色化）",
-    "demoCoverage": "5/7 official 非 debug（config-provider 待 F6；_semantic 语义工具不入窗）",
+    "demoCoverage": "5/7 official 非 debug（config-provider 属组合窗边界（CP 已收口）；_semantic 语义工具不入窗）",
     "fixtures": "5 empty 见 main.go emptyFixtures（单源，漂移守卫）",
     "gaps": [
       "外源 image URL",
       "styles.filter",
-      "footer Button 待 F2",
-      "ConfigProvider 待 F6",
+      "footer Button 组件窗边界（Footer Widget 已实现）",
       "RTL"
     ],
     "performance": {
@@ -735,7 +727,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "config-provider demo 待 F6 整卡挂账",
       "_semantic 语义工具 demo 不入窗（前例口径）",
       "G-06 装饰不进 Tab",
       "G-16 resize 独立轮"

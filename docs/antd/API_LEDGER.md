@@ -326,7 +326,7 @@
 | --- | --- | --- | --- |
 | 引擎 | `ui/rendering`（flex.go） | +FlexJustify 枚举（Start/Center/End/SpaceBetween/SpaceAround/SpaceEvenly）+RenderFlex.Justify/Wrap 字段 +layoutWrap 多行流式布局 +ComputeFlexLayout justify 参数 | CSS justify-content + flex-wrap: wrap 引擎级实现；默认 Start/无 wrap=历史行为（向后兼容，现有 flex 测试零改动仍绿）；+7 条单测 |
 | prim | `ui/kit/internal/prim`（layout.go） | +FlexLayoutJustify/NewFlexBoxJustify | justify+wrap 的 kit 入口 |
-| kit | `ui/kit`（flex_props/flex_widget 新） | Flex 公开 API | +`Flex(props, children...)`（声明式布局容器）；`FlexProps`（Vertical/Orientation/Wrap/Justify·JustifySet/Align·AlignSet/Gap/GapPx·GapPxSet/Inline/Width/TrackID）；`FlexJustify`/`FlexAlign`/`FlexGapSize` 常量；`ResolveFlexGap`（small=paddingXS/medium=padding/large=paddingLG）/`FlexIsVertical` |
+| kit | `ui/kit`（flex_props/flex_widget 新） | Flex 公开 API | +`Flex(props, children...)`（声明式布局容器）；`FlexProps`（Vertical/Orientation/Wrap/Justify·JustifySet/Align·AlignSet/Gap/GapPx·GapPxSet/Width/TrackID）；`FlexJustify`/`FlexAlign`/`FlexGapSize` 常量；`ResolveFlexGap`（small=paddingXS/medium=padding/large=paddingLG）/`FlexIsVertical` |
 | kit 示例 | `examples/kit/flex`（新） | doc.Page 窗 + spec v2 + fp 车道 | 第四十七个 🟩；4 官方 demo（基本/对齐/间隙/换行）；api 8 逐名；coverage PASS（token 4） |
 
 ## 2026-11-24 修订（TreeSelect v2 新组件闭环轮——第四十六个 🟩，F3 树选择件）

@@ -177,7 +177,7 @@
       "id": "DIFF-002",
       "item": "inline",
       "official": "inline-flex",
-      "kit": "块级布局",
+      "kit": "块级布局（桌面无 inline 流；未消费的 Inline 空字段已删，C9）",
       "why": "桌面布局无 inline 流"
     }
   ],

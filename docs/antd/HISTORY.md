@@ -4072,5 +4072,18 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：classNames/styles/target/href 仍为 C11/平台声明差异（DIFF-001..004）。
 - **提交**：本提交（`[组件] Tag 退出宽度折叠`）。
 
+### 差异口径复核轮（Empty/Result/Flex/Divider，2026-12-06）
+
+- **真源/现象**：批 B「去假账」复核剩余小组件 `spec.differences`：Empty DIFF-004/005 写"待 F2 Button / 待 F6 ConfigProvider"，Result DIFF-004/005 同；但 Button（F2）与 ConfigProvider（F6）均已收口绿，依赖描述过期；Flex `FlexProps.Inline` 为无消费死字段（C9 props-shell），而 DIFF-002 只应记录平台边界。
+- **实现/修订**：①Empty DIFF-005（renderEmpty）删除——官方 Empty 本体不消费 renderEmpty，属 ConfigProvider/其他空态消费面，不是 Empty 差距；DIFF-004 改为"Footer Widget 已实现，组件真窗一窗一种边界不引 Button"；benchmark gaps/notes 同步。②Result DIFF-004 改"Extra Widget 已实现，组件窗边界"；DIFF-005 改"CP 已收口（theme.Tokens 直供），component-token 需 CP×Result 组合窗"；gaps/notes 同步。③Flex：删除未消费的 `FlexProps.Inline` 字段与 API_LEDGER 记账，DIFF-002 注明桌面无 inline 流（禁止虚字段）。④Divider DIFF-014 改"Component token 经 CP theme 直供已收口，组合窗边界；margin=24 默认档等价"。
+- **验收证据**：Flex 四主题 `-spec-auto` failed=0、api-audit red=0（6 implemented/2 diff）、coverage PASS；Empty/Result/Divider/Flex `spectools validate` OK、coverage PASS；无视觉实现变更（仅 spec/字段清理），未重跑真窗（上一轮四主题证据继续有效）。
+- **冗余复盘**：只改差异台账与一个死字段，不新增能力副本；跨组件依赖统一指向已收口的 Button/ConfigProvider，不再保留"待 F2/F6"旧账。
+- **根因与修复层**：根因=差异表按历史依赖写成待建，组件与依赖收口后未回填口径；修复在 spec/PROGRESS/API_LEDGER 文档层（真源所在层）。
+- **方案取舍**：组件真窗"一窗一种"边界与组合窗类别口径不放宽——能力已实现（Footer/Extra Widget、CP theme 直供），只把演示归属写清；不为去账而破坏窗口纪律。
+- **完美形态四象限**：API（删死字段 Inline，其余无新增）U；视觉/交互/动态无变化（组件已绿）。
+- **未做（如实标注）**：Empty 外源图片（禁图纪律）、各组件 classNames/styles 剩余 CSS 面（C11）、Divider 任意 ratio 量化（引擎 FlexBox int 权重模型）、Flex component/inline（平台边界）继续按声明差异冻结。
+- **提交**：本提交（`[组件] 差异口径复核：Empty/Result/Flex/Divider`）。
+
+
 
 
