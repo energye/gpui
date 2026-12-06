@@ -1800,5 +1800,7 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/notice_queue_props.go` | `NoticeQueueProps` +`OverlayBand string` | 多宿主窗口独立 overlay 计数带（默认按 message/notification，示例按 fixture 设置） |
 | kit | `ui/kit/message_state.go` / `message_render.go` | `MessageHostInstance.HasTimed` + 宿主 ticker | duration 自动关闭真正推进 Core.Tick（此前仅静态渲染） |
+| kit | `ui/kit/message_props.go` / `message_render.go` | `MessageProps` +`OnClick func()`；宿主 InteractiveRegion 命中 | 官方 onClick：点 toast 只回调不关闭；keyed toast 悬停 pauseOnHover |
+| kit | `ui/kit/notification_props.go` / `notification_render.go` | `NotificationProps` +`OnClick func()`；宿主命中区（close/action/card） | 关闭按钮→ClickNotificationClose、操作按钮→ClickNotificationAction、卡片→ClickNotification；keyed 悬停冻结 |
 | kit | `ui/kit/notification_state.go` / `notification_render.go` | `NotificationHostInstance.HasTimed/HasProgress/MarkProgressPaint` + 宿主 ticker | duration 自动关闭 + ShowProgress 进度条逐帧重绘 |
 | 工具 | `uitest/audit/template.go` | +`overlay-countdown` 模板 | 浮层计数出现→等待→归零（自动关闭末端证据，duration 未接线必红） |

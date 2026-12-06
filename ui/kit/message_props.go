@@ -32,6 +32,8 @@ type MessageProps struct {
 	PauseOnHoverSet bool
 	// OnClose fires when the toast closes.
 	OnClose func(content string)
+	// OnClick fires when the toast is clicked（官方 onClick）.
+	OnClick func()
 	// MaxCount caps the visible toast stack (0 = unlimited).
 	MaxCount int
 	// Width overrides the toast width (0 = 360 default).

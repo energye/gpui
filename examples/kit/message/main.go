@@ -41,6 +41,8 @@ const (
 	msgLoading = "加载中"
 )
 
+var msgClickCount int
+
 type msgStack struct {
 	ID       string
 	Demo     string
@@ -55,7 +57,8 @@ func msgFixtures() []msgStack {
 			{Content: "This is a warning message", Type: kit.NoticeQueueMessageWarning, Duration: 3, DurationSet: true},
 		}},
 		{ID: "msg#1", Demo: msgLoading, Messages: []kit.MessageProps{
-			{Content: "Action in progress..", Type: kit.NoticeQueueMessageLoading, Duration: 0, DurationSet: true},
+			{Content: "Action in progress..", Type: kit.NoticeQueueMessageLoading, Duration: 0, DurationSet: true,
+				OnClick: func() { msgClickCount++ }},
 		}},
 	}
 }
@@ -87,6 +90,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 			out[fmt.Sprintf("%sw%d", id, j)] = w
 		}
 	}
+	out["msg.click_count"] = float64(msgClickCount)
 	return out
 }
 

@@ -14,23 +14,24 @@ package kit
 
 // NotificationProps configures one Notification card (corner toast).
 type NotificationProps struct {
-	Title       string
-	Description string
-	Type        NoticeQueueNotificationType
-	Duration    float64
-	DurationSet bool
-	Key         string
-	Placement   NoticeQueuePlacement
-	PlacementSet bool
-	Closable    bool
-	ClosableSet bool
-	ShowProgress bool
-	PauseOnHover bool
+	Title           string
+	Description     string
+	Type            NoticeQueueNotificationType
+	Duration        float64
+	DurationSet     bool
+	Key             string
+	Placement       NoticeQueuePlacement
+	PlacementSet    bool
+	Closable        bool
+	ClosableSet     bool
+	ShowProgress    bool
+	PauseOnHover    bool
 	PauseOnHoverSet bool
-	IconName    string
-	Actions     []NoticeQueueAction
-	OnClose     func()
-	Width       float64
+	IconName        string
+	Actions         []NoticeQueueAction
+	OnClick         func()
+	OnClose         func()
+	Width           float64
 }
 
 // DefaultNotificationProps returns antd 6.5.1 aligned defaults.

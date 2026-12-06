@@ -55,6 +55,7 @@ func (s *notificationHostState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.inst.onChanged = func() { s.SetState(func() {}) }
 	s.syncTicker(ctx)
 	if w := ctx.Window(); w != nil {
 		band := s.props.OverlayBand

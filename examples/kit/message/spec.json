@@ -628,6 +628,30 @@
         "name": "加载中",
         "cases": [
           {
+            "name": "MSG-c1 点击回调（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "when": [
+              {
+                "click": {
+                  "anchor": "msg#1",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:msg.click_count",
+                "expect": 1,
+                "note": "官方 onClick：点击 toast 只回调不关闭"
+              }
+            ]
+          },
+          {
             "name": "MSG-l1 持续提示（default）",
             "theme": "default",
             "then": [

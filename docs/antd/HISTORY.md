@@ -4084,6 +4084,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：Empty 外源图片（禁图纪律）、各组件 classNames/styles 剩余 CSS 面（C11）、Divider 任意 ratio 量化（引擎 FlexBox int 权重模型）、Flex component/inline（平台边界）继续按声明差异冻结。
 - **提交**：本提交（`[组件] 差异口径复核：Empty/Result/Flex/Divider`）。
 
+### 交互轮（Message/Notification 点击/关闭/悬停命中，2026-12-06）
+
+- **真源/现象**：官方 Message toast 支持 onClick（只回调不关闭），Notification 卡片支持 onClick/actions/close 且关闭按钮应移除卡片、pauseOnHover 冻结倒计时；现状宿主是纯 CustomPaint 面，没有任何 InteractiveRegion——点击/关闭/悬停全部落空，duration 之外交互全断（隐藏缺口）。
+- **实现（组件宿主层）**：①Message/Notification host 统一包一层 InteractiveRegion（Label=host，OnTapAt/OnHoverPoint/OnStateChange）；②Message `rowIndexAt(y)` 反查 toast → `Core.ClickMessage`；keyed toast hover → `SetMessageHovered`；③Notification `notificationCardLayout` 预计算 card-local `closeRect`/`actionRects`（paint 与命中同源，防两套几何漂移），`cardAt(y)` 反查卡片后按 close→action→card 优先级分发 `ClickNotificationClose/ClickNotificationAction/ClickNotification`；`onChanged` 触发 SetState 让 overlay 计数即时刷新；④`MessageProps.OnClick`/`NotificationProps.OnClick` 补字段并映射 Core config（C9 消费链完整）；⑤keyed 卡片 hover 冻结 pauseOnHover。
+- **spec**：message 新增 `MSG-c1`（点 msg#1 → fact msg.click_count=1）；notification 新增 `NT-c1`（点 nt#0 关闭钮 frac[0.92,0.18] → overlay notification:nt#0 count=0，NT-d1 改用 nt#1 带避免互相清场）。
+- **验收证据**：单测 `TestMessageHostClickHit`/`TestNotificationHostCloseHit`；四主题 `-spec-auto` failed=0、四主题 `--audit` failed=0（MSG-c1 fact=1、NT-c1 overlay=0）、四主题 `-fp check` Δ=0、api-audit red=0、coverage PASS、officialcheck 0 红 0 unmatched。
+- **冗余复盘**：命中区复用 InteractiveRegion（与 Tag/Button 同范式），卡片/动作/关闭几何复用 `notificationCardLayout` 单一来源（paint 与 hit 共用），不新建坐标表；OnClick 直接补进既有 props→config 映射链。
+- **根因与修复层**：根因=宿主只有绘制面、没有指针路由；修复落在 Message/Notification 宿主渲染层（能力所在层），示例只加回调事实，无示例绕。
+- **方案取舍**：点击优先级 close > action > card（官方 DOM 按钮阻止冒泡语义）；关闭即刻移除（无退出动效，DIFF-004 仍挂）；hover 冻结仅 keyed 条目（Core 既有 key 语义，不伪造 key）。
+- **完美形态四象限**：API（+OnClick 两字段）U；视觉 无变化；交互（点击/关闭/悬停）U；动态（overlay 计数即时同步）U。
+- **未做（如实标注）**：进入/离开动效（DIFF-004 瞬现）、静态方法/thenable（DIFF-001/002 G2 声明面）、notification Esc 关闭/键盘焦点（待后续）、未 keyed 条目 pauseOnHover（Core 按 key 语义限制）。
+- **提交**：本提交（`[组件] Message/Notification 点击/关闭/悬停命中`）。
+
+
 
 
 

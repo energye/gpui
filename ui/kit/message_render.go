@@ -16,21 +16,25 @@ package kit
 // 图标 fontSizeLG + marginXS 间距、相邻 toast 间距 margin（16/8）、新版在顶。
 
 import (
+	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
 )
 
 // MessageHostInstance owns one mounted Message host render tree.
 type MessageHostInstance struct {
-	core    *NoticeQueueInstance
-	props   NoticeQueueProps
-	ctx     ScopeCtx
-	face    *rendering.RenderBox
-	outer   rendering.RenderObject
-	chrome  MessageChrome
-	widths  []float64
-	canvasW float64
-	canvasH float64
+	core     *NoticeQueueInstance
+	props    NoticeQueueProps
+	ctx      ScopeCtx
+	face     *rendering.RenderBox
+	outer    rendering.RenderObject
+	region   *behavior.InteractiveRegion
+	chrome   MessageChrome
+	widths   []float64
+	canvasW  float64
+	canvasH  float64
+	hoverKey string
 }
 
 // BuildMessageHost constructs one Message host render subtree.
@@ -60,6 +64,9 @@ func (in *MessageHostInstance) OpenToast(p MessageProps) *NoticeQueueMessageHand
 	}
 	if p.OnClose != nil {
 		cfg.OnClose = func() { p.OnClose(p.Content) }
+	}
+	if p.OnClick != nil {
+		cfg.OnClick = p.OnClick
 	}
 	h := in.core.OpenMessage(cfg)
 	in.refresh()
@@ -123,7 +130,18 @@ func (in *MessageHostInstance) refresh() {
 	}
 	in.face = prim.NewCustomPaint(in.canvasW, in.canvasH, in.paint, true, nil)
 	in.face.SetDebugName("message-host")
-	in.outer = in.face
+	in.region = behavior.NewInteractiveRegion(behavior.InteractiveConfig{
+		Label:        "message-host",
+		OnHoverPoint: in.onHoverPoint,
+	}, in.face)
+	in.region.SetDebugName("message-host-region")
+	in.region.OnTapAt = in.onTapAt
+	in.region.OnStateChange = func() {
+		if !in.region.States().Has(scope.StateHover) {
+			in.clearHover()
+		}
+	}
+	in.outer = in.region
 }
 
 // paint draws the top-centered toast stack (newest on top, antd order).
@@ -149,6 +167,56 @@ func (in *MessageHostInstance) paint(pc *rendering.PaintContext, size rendering.
 		}
 		tx := iconX + ch.IconSize + ch.Gap
 		in.paintText(pc, m.Content, tx, y+(ch.RowH-ch.LineH)/2)
+	}
+}
+
+// rowIndexAt maps a host-local y to a message index (-1 miss).
+func (in *MessageHostInstance) rowIndexAt(y float64) int {
+	step := in.chrome.RowH + in.chrome.StackGap
+	if step <= 0 {
+		return -1
+	}
+	k := int(y / step)
+	if y-float64(k)*step > in.chrome.RowH {
+		return -1
+	}
+	msgs := in.core.Messages()
+	if k < 0 || k >= len(msgs) {
+		return -1
+	}
+	return len(msgs) - 1 - k
+}
+
+// onTapAt dispatches a toast click to Core（官方 onClick：只回调不关闭）.
+func (in *MessageHostInstance) onTapAt(x, y float64) {
+	i := in.rowIndexAt(y)
+	if i < 0 {
+		return
+	}
+	in.core.ClickMessage(in.core.Messages()[i].ID)
+}
+
+// onHoverPoint freezes/resumes the hovered keyed toast（pauseOnHover）.
+func (in *MessageHostInstance) onHoverPoint(x, y float64) {
+	key := ""
+	if i := in.rowIndexAt(y); i >= 0 {
+		key = in.core.Messages()[i].Key
+	}
+	if key == in.hoverKey {
+		return
+	}
+	in.clearHover()
+	in.hoverKey = key
+	if key != "" {
+		in.core.SetMessageHovered(key, true)
+	}
+}
+
+// clearHover resumes the previously hovered toast.
+func (in *MessageHostInstance) clearHover() {
+	if in.hoverKey != "" {
+		in.core.SetMessageHovered(in.hoverKey, false)
+		in.hoverKey = ""
 	}
 }
 

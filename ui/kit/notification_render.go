@@ -18,29 +18,36 @@ package kit
 import (
 	"strings"
 
+	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 )
 
 // NotificationHostInstance owns one mounted Notification host render tree.
 type NotificationHostInstance struct {
-	core    *NoticeQueueInstance
-	props   NoticeQueueProps
-	ctx     ScopeCtx
-	face    *rendering.RenderBox
-	outer   rendering.RenderObject
-	chrome  NotificationChrome
-	cards   []notificationCardLayout
-	canvasH float64
+	core      *NoticeQueueInstance
+	props     NoticeQueueProps
+	ctx       ScopeCtx
+	face      *rendering.RenderBox
+	outer     rendering.RenderObject
+	region    *behavior.InteractiveRegion
+	chrome    NotificationChrome
+	cards     []notificationCardLayout
+	canvasH   float64
+	hoverKey  string
+	onChanged func()
 }
 
 type notificationCardLayout struct {
-	entry  *NoticeQueueNotificationEntry
-	title  []string
-	desc   []string
-	height float64
-	iconOn bool
+	entry       *NoticeQueueNotificationEntry
+	title       []string
+	desc        []string
+	height      float64
+	iconOn      bool
+	closeRect   rendering.Rect   // card-local
+	actionRects []rendering.Rect // card-local, in action order
 }
 
 // BuildNotificationHost constructs one Notification host render subtree.
@@ -113,6 +120,9 @@ func (in *NotificationHostInstance) OpenCard(p NotificationProps) *NoticeQueueNo
 	if p.OnClose != nil {
 		cfg.OnClose = p.OnClose
 	}
+	if p.OnClick != nil {
+		cfg.OnClick = p.OnClick
+	}
 	h := in.core.OpenNotification(cfg)
 	in.refresh()
 	return h
@@ -166,6 +176,26 @@ func (in *NotificationHostInstance) refresh() {
 			h += ch.SectionGap + ch.ActionH
 		}
 		lay.height = h
+		if len(n.Actions) > 0 {
+			sectionRight := ch.Width - ch.PadH
+			ay := h - ch.PadV - ch.ActionH
+			total := 0.0
+			widths := make([]float64, len(n.Actions))
+			for ai, a := range n.Actions {
+				widths[ai] = in.measure(a.Label, ch.ActionFont, 400) + ch.ActionPad*2
+				total += widths[ai]
+			}
+			total += float64(len(n.Actions)-1) * ch.ActionGap
+			ax := sectionRight - total
+			lay.actionRects = make([]rendering.Rect, len(n.Actions))
+			for ai, w := range widths {
+				lay.actionRects[ai] = rendering.NewRect(ax, ay, w, ch.ActionH)
+				ax += w + ch.ActionGap
+			}
+		}
+		if n.Closable {
+			lay.closeRect = rendering.NewRect(ch.Width-ch.PadH-ch.CloseSize, ch.PadV, ch.CloseSize, ch.CloseSize)
+		}
 		in.cards[i] = lay
 	}
 	in.canvasH = 1
@@ -178,7 +208,18 @@ func (in *NotificationHostInstance) refresh() {
 	}
 	in.face = prim.NewCustomPaint(ch.Width, in.canvasH, in.paint, true, nil)
 	in.face.SetDebugName("notification-host")
-	in.outer = in.face
+	in.region = behavior.NewInteractiveRegion(behavior.InteractiveConfig{
+		Label:        "notification-host",
+		OnHoverPoint: in.onHoverPoint,
+	}, in.face)
+	in.region.SetDebugName("notification-host-region")
+	in.region.OnTapAt = in.onTapAt
+	in.region.OnStateChange = func() {
+		if !in.region.States().Has(scope.StateHover) {
+			in.clearHover()
+		}
+	}
+	in.outer = in.region
 }
 
 // wrapNotificationText breaks text into measured lines at maxW (std wrap).
@@ -247,29 +288,21 @@ func (in *NotificationHostInstance) paintCard(pc *rendering.PaintContext, lay no
 		}
 	}
 	if len(n.Actions) > 0 {
-		sectionRight := ch.Width - ch.PadH
-		ay := y + lay.height - ch.PadV - ch.ActionH
-		total := 0.0
-		widths := make([]float64, len(n.Actions))
 		for i, a := range n.Actions {
-			widths[i] = in.measure(a.Label, ch.ActionFont, 400) + ch.ActionPad*2
-			total += widths[i]
-		}
-		total += float64(len(n.Actions)-1) * ch.ActionGap
-		ax := sectionRight - total
-		for i, a := range n.Actions {
-			w := widths[i]
+			rc := lay.actionRects[i]
+			ay := y + rc.Min.Y
 			if a.Primary {
-				rendering.FillRoundRect(pc, ax, ay, w, ch.ActionH, ch.ActionR, ch.Primary.R, ch.Primary.G, ch.Primary.B, ch.Primary.A)
-				in.paintText(pc, a.Label, ax+ch.ActionPad, ay+(ch.ActionH-ch.ActionFont*in.ctx.Theme.LineHeight)/2, ch.ActionFont, ch.ActionFont*in.ctx.Theme.LineHeight, ch.OnPrimary, 400)
+				rendering.FillRoundRect(pc, rc.Min.X, ay, rc.Max.X-rc.Min.X, rc.Max.Y-rc.Min.Y, ch.ActionR, ch.Primary.R, ch.Primary.G, ch.Primary.B, ch.Primary.A)
+				in.paintText(pc, a.Label, rc.Min.X+ch.ActionPad, ay+(ch.ActionH-ch.ActionFont*in.ctx.Theme.LineHeight)/2, ch.ActionFont, ch.ActionFont*in.ctx.Theme.LineHeight, ch.OnPrimary, 400)
 			} else {
-				in.paintText(pc, a.Label, ax+ch.ActionPad, ay+(ch.ActionH-ch.ActionFont*in.ctx.Theme.LineHeight)/2, ch.ActionFont, ch.ActionFont*in.ctx.Theme.LineHeight, ch.Primary, 400)
+				in.paintText(pc, a.Label, rc.Min.X+ch.ActionPad, ay+(ch.ActionH-ch.ActionFont*in.ctx.Theme.LineHeight)/2, ch.ActionFont, ch.ActionFont*in.ctx.Theme.LineHeight, ch.Primary, 400)
 			}
-			ax += w + ch.ActionGap
 		}
 	}
 	if closable {
-		rc := rendering.Rect{Min: rendering.Point{X: ch.Width - ch.PadH - ch.CloseSize, Y: y + ch.PadV}, Max: rendering.Point{X: ch.Width - ch.PadH, Y: y + ch.PadV + ch.CloseSize}}
+		rc := lay.closeRect
+		rc.Min.Y += y
+		rc.Max.Y += y
 		in.paintClose(pc, rc, ch)
 	}
 	if n.ShowProgress {
@@ -285,6 +318,74 @@ func (in *NotificationHostInstance) paintCard(pc *rendering.PaintContext, lay no
 		inset := ch.Radius
 		w := (ch.Width - inset*2) * ratio
 		rendering.FillRect(pc, inset, y+lay.height-ch.ProgressH, w, ch.ProgressH, ch.Progress.R, ch.Progress.G, ch.Progress.B, ch.Progress.A)
+	}
+}
+
+// cardAt maps host-local y to a card index + card-local y offset.
+func (in *NotificationHostInstance) cardAt(y float64) (int, float64) {
+	yy := 0.0
+	for k := 0; k < len(in.cards); k++ {
+		idx := len(in.cards) - 1 - k
+		h := in.cards[idx].height
+		if y >= yy && y < yy+h {
+			return idx, y - yy
+		}
+		yy += h + in.chrome.StackGap
+	}
+	return -1, 0
+}
+
+func pointInRect(r rendering.Rect, x, y float64) bool {
+	return x >= r.Min.X && x < r.Max.X && y >= r.Min.Y && y < r.Max.Y
+}
+
+// onTapAt dispatches close/action/card clicks to Core.
+func (in *NotificationHostInstance) onTapAt(x, y float64) {
+	idx, cy := in.cardAt(y)
+	if idx < 0 {
+		return
+	}
+	lay := in.cards[idx]
+	n := lay.entry
+	if n.Closable && pointInRect(lay.closeRect, x, cy) {
+		if in.core.ClickNotificationClose(n.ID) {
+			in.refresh()
+			if in.onChanged != nil {
+				in.onChanged()
+			}
+		}
+		return
+	}
+	for ai, rc := range lay.actionRects {
+		if pointInRect(rc, x, cy) {
+			in.core.ClickNotificationAction(n.ID, ai)
+			return
+		}
+	}
+	in.core.ClickNotification(n.ID)
+}
+
+// onHoverPoint freezes/resumes the hovered keyed card（pauseOnHover）.
+func (in *NotificationHostInstance) onHoverPoint(x, y float64) {
+	key := ""
+	if idx, _ := in.cardAt(y); idx >= 0 {
+		key = in.cards[idx].entry.Key
+	}
+	if key == in.hoverKey {
+		return
+	}
+	in.clearHover()
+	in.hoverKey = key
+	if key != "" {
+		in.core.SetNotificationHovered(key, true)
+	}
+}
+
+// clearHover resumes the previously hovered card.
+func (in *NotificationHostInstance) clearHover() {
+	if in.hoverKey != "" {
+		in.core.SetNotificationHovered(in.hoverKey, false)
+		in.hoverKey = ""
 	}
 }
 

@@ -788,6 +788,30 @@
         "name": "自定义按钮",
         "cases": [
           {
+            "name": "NT-c1 关闭按钮命中（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "when": [
+              {
+                "click": {
+                  "anchor": "nt#0",
+                  "frac": [
+                    0.92,
+                    0.18
+                  ]
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "overlay",
+                "band": "notification:nt#0",
+                "count": 0,
+                "note": "点卡片右上关闭钮 → Core.ClickNotificationClose → 卡片移除"
+              }
+            ]
+          },
+          {
             "name": "NT-d1 duration 自动关闭（真窗）",
             "mode": "real-window",
             "theme": "default",
@@ -795,7 +819,7 @@
               {
                 "template": "overlay-countdown",
                 "params": {
-                  "band": "notification:nt#0",
+                  "band": "notification:nt#1",
                   "count": "1",
                   "ms": "4800"
                 }
