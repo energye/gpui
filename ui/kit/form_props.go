@@ -20,7 +20,7 @@ type FormCol struct {
 	Offset int
 }
 
-// FormRule mirrors官方 Rule 的核心规则集（同步 validator；异步 DIFF-002）.
+// FormRule mirrors官方 Rule 的核心规则集（同步 validator + 异步 DIFF-002）。
 type FormRule struct {
 	Required   bool
 	Type       string // "" | string | number | integer | boolean | array | email | url
@@ -33,6 +33,9 @@ type FormRule struct {
 	Message    string
 	// Validator 自定义同步校验（返回 nil = 通过）。
 	Validator func(value any, values map[string]any) error
+	// AsyncValidator 自定义异步校验（官方 Promise validator 等价）：done 回调
+	// 携带结果（nil=通过）。存在时该字段进入 validating 态，结果返回后回写。
+	AsyncValidator func(value any, values map[string]any, done func(err error))
 	// WarningOnly 只告警不阻塞提交（P1）。
 	WarningOnly bool
 }
@@ -88,6 +91,9 @@ type FormProps struct {
 	InitialValues map[string]any
 	// ValidateTrigger onChange（默认）| onBlur | onSubmit.
 	ValidateTrigger string
+	// ValidateDebounce 防抖校验延迟（ms；>0 时字段变更校验延迟该时长，
+	// 官方 validateDebounce 等价）。
+	ValidateDebounce int
 	// ValidateMessages 文案模板覆盖（nil = 默认中文）。
 	ValidateMessages *FormValidateMessages
 	// Name 表单名（事件回调透传语义）。
@@ -243,4 +249,23 @@ type FormFieldError struct {
 // FormErrorListProps renders the errors block（Form.ErrorList）.
 type FormErrorListProps struct {
 	Errors []string
+}
+
+// FormProviderInfo is one form-change/finish event delivered to Form.Provider.
+type FormProviderInfo struct {
+	// Name 表单名（FormProps.Name）。
+	Name string
+	// Values 触发时的全表单值（onFormChange 仅该表单值；onFormFinish 全值）。
+	Values map[string]any
+}
+
+// FormProviderProps configures Form.Provider（多表单事件总线，DIFF-003）.
+type FormProviderProps struct {
+	// OnFormChange 任一子表单值变更时回调（官方 onFormChange）。
+	OnFormChange func(info FormProviderInfo)
+	// OnFormFinish 任一子表单校验通过并提交时回调（官方 onFormFinish）。
+	OnFormFinish func(info FormProviderInfo)
+	// Children 被聚合的表单 builder。
+	Children func() []Widget
+	TrackID    string
 }

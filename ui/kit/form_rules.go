@@ -136,14 +136,20 @@ func formHasRequired(rules []FormRule) bool {
 }
 
 // validateFormRules runs the rules in order. first=true stops at the first
-// failed rule (Form.Item validateFirst); warnings never block.
+// failed rule (Form.Item validateFirst); warnings never block. Async
+// validators are collected into asyncFn（返回首个异步错误，nil=通过）；
+// 异步校验由调用方驱动 done 回调。
 func validateFormRules(label string, value any, rules []FormRule, values map[string]any,
-	first bool, msgs FormValidateMessages) (errors, warnings []string) {
+	first bool, msgs FormValidateMessages) (errors, warnings []string, asyncFn func() error) {
 	// 空值：只有 required/whitespace/validator 规则参与（官方 async-validator 语义）。
 	empty := formIsEmpty(value)
+	var asyncRules []FormRule
 	for _, r := range rules {
-		if empty && !r.Required && r.Validator == nil {
+		if empty && !r.Required && r.Validator == nil && r.AsyncValidator == nil {
 			continue
+		}
+		if r.AsyncValidator != nil {
+			asyncRules = append(asyncRules, r)
 		}
 		msg := ""
 		switch {
@@ -206,10 +212,28 @@ func validateFormRules(label string, value any, rules []FormRule, values map[str
 		}
 		errors = append(errors, msg)
 		if first {
-			return errors, warnings
+			break
 		}
 	}
-	return errors, warnings
+	// 异步校验器：按序执行，首个错误即返回（与同步 first 语义一致）。
+	if len(asyncRules) > 0 {
+		asyncFn = func() error {
+			for _, r := range asyncRules {
+				var err error
+				done := make(chan error, 1)
+				r.AsyncValidator(value, values, func(e error) { done <- e })
+				err = <-done
+				if err != nil {
+					if msg := r.Message; msg != "" {
+						return fmt.Errorf("%s", msg)
+					}
+					return err
+				}
+			}
+			return nil
+		}
+	}
+	return errors, warnings, asyncFn
 }
 
 func isBlankString(v any) bool {

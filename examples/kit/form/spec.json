@@ -554,7 +554,7 @@
       "table": "Form.Item",
       "parent": "form.item",
       "desc": "设置防抖，延迟毫秒数后进行校验",
-      "kit": "diff:DIFF-008"
+      "kit": "FormProps.ValidateDebounce"
     },
     {
       "name": "validateStatus",
@@ -685,7 +685,7 @@
       "table": "Form.Provider",
       "parent": "form.provider",
       "desc": "子表单字段更新时触发",
-      "kit": "diff:DIFF-003"
+      "kit": "FormProviderProps.OnFormChange"
     },
     {
       "name": "onFormFinish",
@@ -694,7 +694,7 @@
       "table": "Form.Provider",
       "parent": "form.provider",
       "desc": "子表单提交时触发",
-      "kit": "diff:DIFF-003"
+      "kit": "FormProviderProps.OnFormFinish"
     },
     {
       "name": "defaultField",
@@ -2931,20 +2931,6 @@
       "why": "Go 显式 props 语义"
     },
     {
-      "id": "DIFF-002",
-      "item": "异步 validator / normalize 异步",
-      "official": "Promise 校验与异步转换",
-      "kit": "同步 validator + 同步 normalize",
-      "why": "单线程状态机（异步后续接线）"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "Form.Provider 多表单事件总线",
-      "official": "Provider 聚合子表单事件",
-      "kit": "待继承上下文（F6 ConfigProvider）",
-      "why": "依赖未建"
-    },
-    {
       "id": "DIFF-004",
       "item": "fields 受控 / preserve 精细",
       "official": "外部 store 全量受控与未注册字段取值",
@@ -2971,13 +2957,6 @@
       "official": "渲染优化与值转换钩子",
       "kit": "全量重组+normalize；其余钩子挂账",
       "why": "C11/渲染优化"
-    },
-    {
-      "id": "DIFF-008",
-      "item": "validateDebounce/parallel",
-      "official": "防抖与并行校验",
-      "kit": "同步串行；防抖/并行挂账",
-      "why": "分期"
     },
     {
       "id": "DIFF-009",
@@ -3023,13 +3002,10 @@
     "fixtures": "9 组联调 form（12 FormInstance）：basic/method/layout(3)/disabled/variant(4)/required(3)/size(3)/timing(2)/list",
     "performance": "mount 9.00ms / batch100 17ms（0.17ms/实例）/ 稳态 0 帧（静态窗）/ 失效重绘=表单局部重建",
     "gaps": [
-      "异步校验 DIFF-002",
-      "Provider DIFF-003",
       "fields 受控 DIFF-004",
       "scrollToFirstError DIFF-005",
       "feedback 图标 DIFF-006",
       "shouldUpdate 等钩子 DIFF-007",
-      "debounce/parallel DIFF-008",
       "classNames/styles DIFF-009",
       "ConfigProvider DIFF-010",
       "List 拖拽 DIFF-012"
@@ -3048,6 +3024,7 @@
         "表单尺寸",
         "校验时机",
         "动态增减",
+        "异步校验/防抖/Provider",
         "功能 API 表"
       ],
       "apiRows": 75,
@@ -3847,6 +3824,29 @@
         ]
       },
       {
+        "name": "异步校验/防抖/Provider",
+        "cases": [
+          {
+            "name": "FM-async1 异步/防抖/Provider",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.async.debounce_ms",
+                "expect": 300,
+                "note": "validateDebounce 300ms"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.async.err",
+                "expect": "",
+                "note": "初始无异步错误"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "name": "功能 API 表",
         "cases": [
           {
@@ -3882,7 +3882,8 @@
       "ui/kit/form_rules.go",
       "ui/kit/form_model.go",
       "ui/kit/form_layout.go",
-      "ui/kit/form_state.go"
+      "ui/kit/form_state.go",
+      "ui/kit/form_provider.go"
     ],
     "window": "form",
     "state": "spec"

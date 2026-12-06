@@ -3954,3 +3954,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（AddonBefore/After/Bordered）U；视觉（紧凑拼、addon 文本盒、clear 悬停）U；交互（clear 点击清除、addon 贴边拼）U；动态 无。
 - **未做（如实标注）**：Input classNames/styles(C11)、OTP formatter、Form.Item(F5)、web 专属（id/type/iconRender 等 C11-B）；InputNumber classNames(C11)、键盘滚轮/spinner/formatter 等既有挂账。
 - **提交**：本提交（`[组件] Input/InputNumber 收口：addon/bordered/clear 命中`）。
+
+### 能力轮（Form 收口）：异步 validator / validateDebounce / Form.Provider（2026-12-06）
+
+- **真源/现象**：官方 Form 的异步校验（validator/normalize 可返回 Promise）、`validateDebounce` 防抖校验、`Form.Provider` 多表单事件聚合（onFormChange/onFormFinish），此前挂账（DIFF-002/003/008）。
+- **实现（Form 组件层）**：①异步校验：`FormRule.AsyncValidator(value, values, done)`；`validateFormRules` 增返回 asyncFn（按序首错即停），`validateEntry` 遇异步置 `validating` 态+唤醒重绘，done 回写后经 `m.post`（UI 线程投递）清态并重绘；②防抖：`FormProps.ValidateDebounce`（ms），`setFieldValue` 到期前走 `scheduleDebouncedValidate`（`time.AfterFunc` 重置定时器，到期 UI 线程重跑本字段+依赖字段校验），Dispose 停表；③Form.Provider：`form_provider.go` 构建期栈 `formProviderStack`，Provider 压栈、子表单 Build 时 `currentFormProvider` 注册，`ensure` 把 onValues/onFinish 包装为「自身回调 + Provider 聚合」，官方事件总线等价。
+- **spec**：api validateDebounce/onFormChange/onFormFinish 标注改实现字段（FormProps.ValidateDebounce / FormProviderProps.*）；删 DIFF-002/003/008 与 gaps；kitFiles 增 `form_provider.go`；新增分区「异步校验/防抖/Provider」（FM-async1 事实断言 debounce=300/初始无异步错误）；窗新增 fmAsyncForm（异步字段、防抖表单、Provider 包裹两提交表单）。
+- **验收证据**：单测 `TestFormAsyncValidator`（validating 态→done 回写清态+错误）、`TestFormValidateDebounce`（到期前不校验/到期后校验）、`TestFormProviderStack`；四主题 `--audit` failed=0、`-spec-auto` failed=0、`-fp`（重基线：新增异步卡）check Δ=0；`api-audit` red=0（54 implemented）、coverage PASS。
+- **冗余复盘**：异步复用既有 `validateFormRules`（同步规则不动，仅追加 async 收集）；防抖复用既有 `validateEntry/validateDependents`（仅时序延迟）；Provider 复用构建期栈（类 ConfigProvider 级联思路，非第二套事件机制）；wake/post 复用 StateBase.SetState 的 UI 线程约束。
+- **根因与修复层**：异步/防抖/Provider 缺失根因=校验只做同步串行、无事件总线 → 在 Form 组件层补 async 通道、防抖定时器与构建期聚合（能力所在层），非示例绕。
+- **方案取舍**：异步校验用「done 回调 + 构建期 goroutine + UI 线程 post 回写」而非阻塞等待（不卡 UI 线程，validating 态可反馈）；防抖用 `time.AfterFunc` 重置（单字段一定时器，Dispose 清理）；Provider 用构建期栈而非改基座（避免 Window/ctx 改动触发全窗回归）。
+- **完美形态四象限**：API（AsyncValidator/ValidateDebounce/FormProvider）U；视觉（validating 态、防抖表单、Provider 聚合）U；交互（异步回写、防抖触发、Provider 事件）U；动态 无（hasFeedback 动效仍 DIFF-006）。
+- **未做（如实标注）**：fields 受控/preserve 精细（DIFF-004）、scrollToFirstError/scrollToField（DIFF-005）、feedbackIcons/hasFeedback 动效（DIFF-006）、shouldUpdate 等渲染钩子（DIFF-007）、classNames/styles（DIFF-009 C11）、ConfigProvider 级联（DIFF-010）、component/tooltip/htmlFor（DIFF-011）、Form.List 拖拽（DIFF-012）。
+- **提交**：本提交（`[组件] Form 收口：异步 validator/validateDebounce/Form.Provider`）。

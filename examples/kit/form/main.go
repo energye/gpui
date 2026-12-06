@@ -46,6 +46,7 @@ const (
 	fmSize     = "表单尺寸"
 	fmTiming   = "校验时机"
 	fmListDemo = "动态增减"
+	fmAsync    = "异步校验/防抖/Provider"
 )
 
 var (
@@ -105,6 +106,86 @@ func fmBtn(title, id string, primary bool, onTap func()) kit.Widget {
 	p.OnTap = onTap
 	p.TrackID = id
 	return kit.TrackedRect(id, kit.Button(p))
+}
+
+var (
+	fmAsyncErr     string // 异步校验结果（fm-async）
+	fmDebounceMs   float64
+	fmProviderEvents int  // Form.Provider 聚合事件计数
+)
+
+// fmAsyncForm 演示异步 validator、validateDebounce 与 Form.Provider。
+func fmAsyncForm() kit.Widget {
+	fmDebounceMs = 300
+	asyncInst := &kit.FormInstance{}
+	asyncForm := kit.Form(kit.FormProps{
+		Controller: asyncInst, Width: 600,
+		Children: func(f *kit.FormInstance) []kit.Widget {
+			return []kit.Widget{
+				kit.FormItem(kit.FormItemProps{
+					Form: f, Name: []string{"user"}, Label: "Async",
+					Rules: []kit.FormRule{{AsyncValidator: func(v any, _ map[string]any, done func(error)) {
+						sv, _ := v.(string)
+						go func() {
+							if sv == "bad" {
+								fmAsyncErr = "异步校验失败"
+								done(fmt.Errorf("异步校验失败"))
+							} else {
+								fmAsyncErr = ""
+								done(nil)
+							}
+						}()
+					}}},
+					Children: func(st kit.FormFieldState) kit.Widget {
+						return fmInput(st, "输入 bad 触发异步失败", "fm-async-user")
+					},
+				}),
+			}
+		},
+	})
+	debounceInst := &kit.FormInstance{}
+	debounceForm := kit.Form(kit.FormProps{
+		Controller: debounceInst, Width: 600, ValidateDebounce: 300,
+		Children: func(f *kit.FormInstance) []kit.Widget {
+			return []kit.Widget{
+				kit.FormItem(kit.FormItemProps{
+					Form: f, Name: []string{"mail"}, Label: "Debounce",
+					Rules: []kit.FormRule{{Required: true, Message: "必填"}},
+					Children: func(st kit.FormFieldState) kit.Widget {
+						return fmInput(st, "防抖校验（300ms）", "fm-debounce-mail")
+					},
+				}),
+			}
+		},
+	})
+	provider := kit.FormProvider(kit.FormProviderProps{
+		OnFormChange: func(kit.FormProviderInfo) { fmProviderEvents++ },
+		OnFormFinish: func(kit.FormProviderInfo) { fmProviderEvents++ },
+		Children: func() []kit.Widget {
+			var kids []kit.Widget
+			for i := 0; i < 2; i++ {
+				inst := &kit.FormInstance{}
+				kids = append(kids, kit.Form(kit.FormProps{
+					Controller: inst, Width: 600, Name: fmt.Sprintf("p%d", i),
+					Children: func(f *kit.FormInstance) []kit.Widget {
+						return []kit.Widget{
+							kit.FormItem(kit.FormItemProps{
+								Form: f, Name: []string{"n"}, Label: fmt.Sprintf("P%d", i),
+								Children: func(st kit.FormFieldState) kit.Widget {
+									return fmInput(st, "provider 表单", fmt.Sprintf("fm-prov%d-n", i))
+								},
+							}),
+							kit.FormItem(kit.FormItemProps{Form: f, Children: func(kit.FormFieldState) kit.Widget {
+								return fmBtn("Submit", fmt.Sprintf("fm-prov%d-submit", i), true, func() { f.Submit() })
+							}}),
+						}
+					},
+				}))
+			}
+			return kids
+		},
+	})
+	return kit.TrackedRect("fm-async", kit.ColumnSpacing(16, asyncForm, debounceForm, provider))
 }
 
 func fmBasicForm() kit.Widget {
@@ -419,6 +500,10 @@ func fmListForm() kit.Widget {
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
+	out["fm.async.err"] = fmAsyncErr
+	out["fm.async.debounce_ms"] = fmDebounceMs
+	out["fm.provider.events"] = float64(fmProviderEvents)
+
 	out["fm.basic.user"] = fmStr(fmBasicInst.GetFieldValue([]string{"username"}))
 	out["fm.basic.pass"] = fmStr(fmBasicInst.GetFieldValue([]string{"password"}))
 	out["fm.basic.errors"] = len(fmBasicInst.ErrorFields())
@@ -478,7 +563,7 @@ func fmPageMeta() doc.Meta {
 			"表单（对齐 antd Form 6.5.1：数据域、校验状态机、布局三段式）",
 			"字段绑定为显式 builder(FieldState)（React clone-child 语义挂 DIFF）；Input 家族作 Item 载荷",
 			"度量官方 prepareComponentToken verbatim（label 高=controlHeight 32、项距 marginLG 24、冒号 2/8、错误距 4/字号 12）",
-			"未实现：异步/并行校验、fields 受控、scrollToFirstError、Form.Provider、hasFeedback 动效（见 PROGRESS DIFF）",
+			"已实现：异步 validator/防抖/Form.Provider；未实现：fields 受控、scrollToFirstError、hasFeedback 动效（见 PROGRESS DIFF）",
 		},
 		Demos: []doc.Demo{
 			{Title: fmBasic, Note: "官方 basic：两字段 + 提交/重置，onChange 默认校验。", Build: func(ctx kit.BuildContext) kit.Widget { return fmBasicForm() }},
@@ -490,6 +575,7 @@ func fmPageMeta() doc.Meta {
 			{Title: fmSize, Note: "官方 表单尺寸：small/middle/large。", Build: func(ctx kit.BuildContext) kit.Widget { return fmSizeForms() }},
 			{Title: fmTiming, Note: "官方 校验时机：onChange 键入即验 vs onBlur 失焦才验。", Build: func(ctx kit.BuildContext) kit.Widget { return fmTimingForms() }},
 			{Title: fmListDemo, Note: "官方 动态增减：Form.List add/remove（可提交数组）。", Build: func(ctx kit.BuildContext) kit.Widget { return fmListForm() }},
+			{Title: fmAsync, Note: "异步 validator（validating 态回写）+ validateDebounce 防抖 + Form.Provider 聚合事件。", Build: func(ctx kit.BuildContext) kit.Widget { return fmAsyncForm() }},
 		},
 		API: formAPITable(),
 	}

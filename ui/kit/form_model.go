@@ -14,6 +14,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // form_model.go — Form 数据域/校验状态机 + FormInstance 公开方法。
@@ -86,6 +87,9 @@ type formModel struct {
 	width     float64
 	formName  string
 	wake      func()
+	post      func(func()) // 异步校验完成回调的 UI 线程投递（SetState 须在 UI 线程）
+	debounceMs int
+	debounceTimer *time.Timer
 	mounted   bool
 	regSeq    int64
 	onValues  func(changedValues, allValues map[string]any)
@@ -354,7 +358,11 @@ func (m *formModel) setFieldValue(name []string, v any, silent bool) {
 	m.values[key] = v
 	if !silent {
 		if e != nil && formTriggerOn(e.trigger, "onChange") {
-			m.validateEntry(e)
+			if m.debounceMs > 0 {
+				m.scheduleDebouncedValidate(e)
+			} else {
+				m.validateEntry(e)
+			}
 		}
 		m.validateDependents(name)
 		m.notify([][]string{name})
@@ -362,6 +370,25 @@ func (m *formModel) setFieldValue(name []string, v any, silent bool) {
 	if m.wake != nil {
 		m.wake()
 	}
+}
+
+// scheduleDebouncedValidate 防抖触发字段校验（官方 validateDebounce）：
+// 重置定时器，到期后在 UI 线程重跑本字段与依赖字段校验。
+func (m *formModel) scheduleDebouncedValidate(e *formFieldEntry) {
+	if m.debounceTimer != nil {
+		m.debounceTimer.Stop()
+	}
+	m.debounceTimer = time.AfterFunc(time.Duration(m.debounceMs)*time.Millisecond, func() {
+		run := func() {
+			m.validateEntry(e)
+			m.validateDependents(e.name)
+		}
+		if m.post != nil {
+			m.post(run)
+		} else {
+			run()
+		}
+	})
 }
 
 func (m *formModel) blurField(name []string) {
@@ -418,10 +445,50 @@ func (m *formModel) validateEntry(e *formFieldEntry) {
 		value = m.values[e.key]
 	}
 	values := formNestValues(m.values)
-	errs, warns := validateFormRules(label, value, e.rules, values, e.validateFirst, m.msgs)
+	errs, warns, asyncFn := validateFormRules(label, value, e.rules, values, e.validateFirst, m.msgs)
 	e.errors = errs
 	e.warnings = warns
+	if asyncFn != nil {
+		// 异步校验：先置 validating 态并重绘（反馈图标），结果返回后回写。
+		e.validating = true
+		m.wakeNow()
+		go func() {
+			err := asyncFn()
+			if err != nil {
+				msg := err.Error()
+				found := false
+				for _, x := range e.errors {
+					if x == msg {
+						found = true
+						break
+					}
+				}
+				if !found {
+					e.errors = append(e.errors, msg)
+				}
+			}
+			e.validating = false
+			m.wakePost()
+		}()
+		return
+	}
 	e.validating = false
+}
+
+// wakeNow 同步唤醒重绘（UI 线程调用）。
+func (m *formModel) wakeNow() {
+	if m.wake != nil {
+		m.wake()
+	}
+}
+
+// wakePost 异步唤醒：有 post 投递到 UI 线程，否则直接唤醒。
+func (m *formModel) wakePost() {
+	if m.post != nil {
+		m.post(m.wakeNow)
+		return
+	}
+	m.wakeNow()
 }
 
 func (m *formModel) validateAll() []FormFieldError {

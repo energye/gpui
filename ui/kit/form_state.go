@@ -160,6 +160,9 @@ func (s *formState) ensure(ctx BuildContext) {
 			}
 		}
 		m.wake = func() { s.SetState(func() {}) }
+		if w := ctx.Window(); w != nil {
+			m.post = w.Post
+		}
 		s.ready = true
 	}
 	m := s.inst.m
@@ -167,6 +170,11 @@ func (s *formState) ensure(ctx BuildContext) {
 	m.width = FormWidth(p)
 	m.trigger = FormValidateTrigger(p)
 	m.preserve = FormPreserve(p)
+	m.debounceMs = p.ValidateDebounce
+	if p.ValidateDebounce > 0 && m.debounceTimer != nil {
+		m.debounceTimer.Stop()
+		m.debounceTimer = nil
+	}
 	m.formName = p.Name
 	m.msgs = DefaultFormValidateMessages()
 	if p.ValidateMessages != nil {
@@ -176,6 +184,28 @@ func (s *formState) ensure(ctx BuildContext) {
 	m.onFields = p.OnFieldsChange
 	m.onFinish = p.OnFinish
 	m.onFail = p.OnFinishFailed
+	// Form.Provider 聚合：当前构建栈顶有 Provider 时，把值变更/提交事件
+	// 一并投递给 Provider（保留表单自身回调）。
+	if reg := currentFormProvider(); reg != nil {
+		name := m.formName
+		prevValues, prevFinish := m.onValues, m.onFinish
+		m.onValues = func(changed, all map[string]any) {
+			if prevValues != nil {
+				prevValues(changed, all)
+			}
+			if reg.onChange != nil {
+				reg.onChange(FormProviderInfo{Name: name, Values: all})
+			}
+		}
+		m.onFinish = func(values map[string]any) {
+			if prevFinish != nil {
+				prevFinish(values)
+			}
+			if reg.onFinish != nil {
+				reg.onFinish(FormProviderInfo{Name: name, Values: values})
+			}
+		}
+	}
 }
 
 func formOverlayMessages(dst *FormValidateMessages, src FormValidateMessages) {
@@ -225,6 +255,10 @@ func (s *formState) Build(ctx BuildContext) Widget {
 
 func (s *formState) Dispose() {
 	if s.inst != nil && s.inst.m != nil {
+		if s.inst.m.debounceTimer != nil {
+			s.inst.m.debounceTimer.Stop()
+			s.inst.m.debounceTimer = nil
+		}
 		s.inst.m.wake = nil
 		s.inst.m.mounted = false
 	}

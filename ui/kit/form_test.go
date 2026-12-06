@@ -13,6 +13,7 @@ package kit
 import (
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
@@ -54,39 +55,39 @@ func TestValidateFormRules(t *testing.T) {
 	msgs := DefaultFormValidateMessages()
 	min2, max5 := 2.0, 5.0
 
-	if errs, _ := validateFormRules("Name", "", []FormRule{{Required: true}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "必选字段") {
+	if errs, _, _ := validateFormRules("Name", "", []FormRule{{Required: true}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "必选字段") {
 		t.Fatalf("required errors = %v", errs)
 	}
-	if errs, _ := validateFormRules("Mail", "a@b", []FormRule{{Type: "email"}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "email") {
+	if errs, _, _ := validateFormRules("Mail", "a@b", []FormRule{{Type: "email"}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "email") {
 		t.Fatalf("email errors = %v", errs)
 	}
-	if errs, _ := validateFormRules("Age", 1.0, []FormRule{{Type: "number", Min: &min2}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "不能小于 2") {
+	if errs, _, _ := validateFormRules("Age", 1.0, []FormRule{{Type: "number", Min: &min2}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "不能小于 2") {
 		t.Fatalf("number min errors = %v", errs)
 	}
-	if errs, _ := validateFormRules("Nick", "a", []FormRule{{Min: &min2}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "至少 2 个字符") {
+	if errs, _, _ := validateFormRules("Nick", "a", []FormRule{{Min: &min2}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "至少 2 个字符") {
 		t.Fatalf("string min errors = %v", errs)
 	}
-	if errs, _ := validateFormRules("Range", 9.0, []FormRule{{Type: "number", Min: &min2, Max: &max5}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "必须在 2 到 5 之间") {
+	if errs, _, _ := validateFormRules("Range", 9.0, []FormRule{{Type: "number", Min: &min2, Max: &max5}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "必须在 2 到 5 之间") {
 		t.Fatalf("number range errors = %v", errs)
 	}
-	if errs, _ := validateFormRules("Code", "abc", []FormRule{{Pattern: "^[0-9]+$"}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "模式") {
+	if errs, _, _ := validateFormRules("Code", "abc", []FormRule{{Pattern: "^[0-9]+$"}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "模式") {
 		t.Fatalf("pattern errors = %v", errs)
 	}
-	if errs, _ := validateFormRules("Color", "green", []FormRule{{Enum: []string{"red", "blue"}}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "red,blue") {
+	if errs, _, _ := validateFormRules("Color", "green", []FormRule{{Enum: []string{"red", "blue"}}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "red,blue") {
 		t.Fatalf("enum errors = %v", errs)
 	}
-	if errs, _ := validateFormRules("Blank", "   ", []FormRule{{Whitespace: true}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "空白") {
+	if errs, _, _ := validateFormRules("Blank", "   ", []FormRule{{Whitespace: true}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "空白") {
 		t.Fatalf("whitespace errors = %v", errs)
 	}
 	verr := errors.New("自定义失败")
-	if errs, _ := validateFormRules("X", "v", []FormRule{{Validator: func(any, map[string]any) error { return verr }}}, nil, false, msgs); len(errs) != 1 || errs[0] != "自定义失败" {
+	if errs, _, _ := validateFormRules("X", "v", []FormRule{{Validator: func(any, map[string]any) error { return verr }}}, nil, false, msgs); len(errs) != 1 || errs[0] != "自定义失败" {
 		t.Fatalf("validator errors = %v", errs)
 	}
-	errs, warns := validateFormRules("W", "", []FormRule{{Required: true, WarningOnly: true}}, nil, false, msgs)
+	errs, warns, _ := validateFormRules("W", "", []FormRule{{Required: true, WarningOnly: true}}, nil, false, msgs)
 	if len(errs) != 0 || len(warns) != 1 {
 		t.Fatalf("warningOnly = %v/%v, want 0 errors 1 warning", errs, warns)
 	}
-	if errs, _ := validateFormRules("F", "", []FormRule{{Required: true}, {Min: &min2}}, nil, true, msgs); len(errs) != 1 {
+	if errs, _, _ := validateFormRules("F", "", []FormRule{{Required: true}, {Min: &min2}}, nil, true, msgs); len(errs) != 1 {
 		t.Fatalf("validateFirst errors = %v", errs)
 	}
 }
@@ -200,3 +201,69 @@ func TestFormItem_HorizontalLayout(t *testing.T) {
 }
 
 var _ = rendering.Size{}
+// 异步校验：validating 态进入，done 回调返回后回写错误并退出 validating。
+func TestFormAsyncValidator(t *testing.T) {
+	m := newFormModel()
+	e := &formFieldEntry{
+		name: []string{"a"}, key: "a", label: "A",
+		rules: []FormRule{{AsyncValidator: func(_ any, _ map[string]any, done func(error)) {
+			done(errors.New("async 失败")) // 同步完成（异步回写仍走 validating→done 通道）
+		}}},
+	}
+	m.fields["a"] = e
+	m.order = []string{"a"}
+	m.wake = func() {}
+	m.validateEntry(e)
+	if !e.validating {
+		t.Fatal("async must enter validating state")
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for e.validating && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
+	if e.validating {
+		t.Fatal("async must clear validating after done")
+	}
+	if len(e.errors) != 1 || !contains(e.errors[0], "async 失败") {
+		t.Fatalf("async errors = %v", e.errors)
+	}
+}
+
+// validateDebounce：字段变更后校验延迟触发（到期前不校验，到期后校验）。
+func TestFormValidateDebounce(t *testing.T) {
+	m := newFormModel()
+	m.debounceMs = 40
+	m.wake = func() {}
+	e := &formFieldEntry{name: []string{"a"}, key: "a", label: "A",
+		rules: []FormRule{{Required: true}}}
+	e.trigger = "onChange"
+	m.fields["a"] = e
+	m.order = []string{"a"}
+	m.setFieldValue([]string{"a"}, "", false)
+	if len(e.errors) != 0 {
+		t.Fatal("debounce must delay validation")
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for len(e.errors) == 0 && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
+	if len(e.errors) != 1 {
+		t.Fatalf("debounce should validate after delay, errors = %v", e.errors)
+	}
+}
+
+// Form.Provider 栈：push/pop 与 currentFormProvider 语义。
+func TestFormProviderStack(t *testing.T) {
+	if currentFormProvider() != nil {
+		t.Fatal("empty stack must be nil")
+	}
+	r := &formProviderReg{onChange: func(FormProviderInfo) {}}
+	pushFormProvider(r)
+	if currentFormProvider() != r {
+		t.Fatal("pushed reg must be current")
+	}
+	popFormProvider()
+	if currentFormProvider() != nil {
+		t.Fatal("pop must clear")
+	}
+}
