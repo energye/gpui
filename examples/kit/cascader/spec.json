@@ -752,13 +752,6 @@
       "official": "displayRender/tagRender/optionRender/onClear",
       "kit": "部分实现",
       "why": "自定义渲染独立小件"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "展开动效/locale",
-      "official": "展开过渡",
-      "kit": "瞬现（无展开过渡）；locale 文案未接主题 locale（空态默认 'No data'）",
-      "why": "动效 P1；locale 接线挂账"
     }
   ],
   "benchmark": {
@@ -778,8 +771,7 @@
     "gaps": [
       "多选/搜索/异步(DIFF-001)",
       "classNames/portal(DIFF-002)",
-      "自定义渲染(DIFF-003)",
-      "动效(DIFF-004)"
+      "自定义渲染(DIFF-003)"
     ],
     "perf": {
       "mount_ms": 0.12,
@@ -805,8 +797,7 @@
     "skip": [
       "多选/搜索/异步 DIFF-001",
       "classNames/portal DIFF-002",
-      "自定义渲染 DIFF-003",
-      "动效 DIFF-004"
+      "自定义渲染 DIFF-003"
     ]
   },
   "performance": [

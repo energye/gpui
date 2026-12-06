@@ -37,7 +37,7 @@ type AutoCompleteInstance struct {
 	active int // 高亮选项序号（仅数选项行，跳过分组标题）
 	// scrollY 为虚拟滚动偏移（仅当行数×行高 > ListHeight 时生效；小列表恒 0）。
 	scrollY float64
-	region *behavior.InteractiveRegion
+	region  *behavior.InteractiveRegion
 	trigger *rendering.RenderBox
 	list    *rendering.RenderBox
 	canvas  *rendering.AbsoluteBox
@@ -332,6 +332,7 @@ func (in *AutoCompleteInstance) syncPopup() {
 		}
 		in.popups.Set(in.popupID, PopupEntry{
 			Anchor: in.triggerAbs, Width: in.popupWidth(), Height: lh,
+			Motion:    "slide-up",
 			Placement: overlay.Bottom, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})

@@ -353,13 +353,6 @@
       "official": "语义 class/style",
       "kit": "无 CSS class（C11）",
       "why": "桌面无 CSS class"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "动效/locale",
-      "official": "淡入淡出",
-      "kit": "瞬现；enter/leave delay 已托管",
-      "why": "动效 P1"
     }
   ],
   "benchmark": {
@@ -376,8 +369,7 @@
     "gaps": [
       "子菜单/extra(DIFF-001)",
       "web 专属/contextMenu(DIFF-002)",
-      "classNames(DIFF-003)",
-      "动效/locale(DIFF-004)"
+      "classNames(DIFF-003)"
     ],
     "perf": {
       "mount_ms": 0.14,
@@ -404,8 +396,7 @@
     "skip": [
       "子菜单/extra DIFF-001",
       "web 专属/contextMenu DIFF-002",
-      "classNames DIFF-003",
-      "动效/locale DIFF-004"
+      "classNames DIFF-003"
     ]
   },
   "performance": [

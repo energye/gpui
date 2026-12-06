@@ -34,7 +34,7 @@ type DropdownInstance struct {
 	face   *rendering.RenderBox
 	region *behavior.InteractiveRegion
 	// triggerRO is the laid-out trigger render object (anchor source).
-	triggerRO rendering.RenderObject
+	triggerRO    rendering.RenderObject
 	menuW, menuH float64
 	contentW     float64
 	icons        []*rendering.RenderBox
@@ -169,6 +169,7 @@ func (in *DropdownInstance) syncPopup() {
 	content := GestureBox(renderObjectWidget{ro: in.face}, GestureProps{Label: in.popupID, OnTapAt: in.onTapAt})
 	in.popups.Set(in.popupID, PopupEntry{
 		Anchor: anchor, Width: in.menuW, Height: in.menuH,
+		Motion:    "slide-up",
 		Placement: place, Gap: in.r.Gap, Content: content, OnDismiss: in.dismiss,
 		OnHoverInside: in.cancelDelay,
 	})

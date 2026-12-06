@@ -35,3 +35,25 @@ func popupZoomContent(face *rendering.RenderBox, progress float64) Widget {
 	op := prim.NewOpacity(progress, tr)
 	return renderObjectWidget{ro: op}
 }
+
+// popupFadeWidget applies enter/leave opacity to one popup child; the slide
+// displacement is applied by popupLayer placement.
+type popupFadeWidget struct {
+	child    Widget
+	progress float64
+}
+
+func (w popupFadeWidget) childWidget() Widget { return w.child }
+
+func (w popupFadeWidget) renderWithChild(ctx BuildContext, child rendering.RenderObject) rendering.RenderObject {
+	if child == nil {
+		return nil
+	}
+	if w.progress >= 1 {
+		return child
+	}
+	if w.progress < 0 {
+		w.progress = 0
+	}
+	return prim.NewOpacity(w.progress, child)
+}

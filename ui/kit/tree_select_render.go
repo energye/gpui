@@ -915,6 +915,7 @@ func (in *TreeSelectInstance) syncPopup() {
 	if in.open && in.list != nil {
 		in.popups.Set(in.popupID, PopupEntry{
 			Anchor: in.triggerAbs, Width: in.width(), Height: in.listH,
+			Motion:    "slide-up",
 			Placement: overlay.Bottom, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})

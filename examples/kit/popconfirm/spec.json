@@ -880,7 +880,7 @@
                 "waitFor": "frames:2"
               },
               {
-                "waitFor": "ms:150"
+                "waitFor": "ms:300"
               }
             ],
             "then": [
@@ -918,7 +918,7 @@
                 "waitFor": "frames:2"
               },
               {
-                "waitFor": "ms:150"
+                "waitFor": "ms:300"
               }
             ],
             "then": [

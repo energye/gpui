@@ -1856,3 +1856,10 @@
 | --- | --- | --- | --- |
 | 组件 | `ui/kit/modal_render.go` / `modal_state.go` | motion/closing/animating + ticker；mask fade + panel zoom | 官方 Modal 缩放淡入等价（0.2→1，motionDurationMid） |
 | 组件 | `ui/kit/drawer_render.go` / `drawer_state.go` | motion/closing/animating + ticker；mask fade + panel 侧滑 | 官方 Drawer 四向滑入滑出；离场保持 Visible 到结束 |
+
+## 2026-12-07 修订（PopupHost slide-up 动效）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/popup_host.go` / `popup_motion.go` | `PopupEntry` +`Motion`；PopupHost enter/leave 相位 + ghost + ticker；`popupFadeWidget` | 官方下拉 slide-up（opacity+8px 上滑，motionDurationMid）；离场 ghost 保留但不再登记 TrackedRect |
+| 组件 | dropdown/menu/select/cascader/tree-select/auto-complete/mentions | PopupEntry 设 `Motion:"slide-up"` | Dropdown/Menu/Select/Cascader/TreeSelect 动效差异清零；Date/Time 因锚点时序未启用 |

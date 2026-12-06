@@ -1073,13 +1073,6 @@
       "why": "桌面无 CSS class"
     },
     {
-      "id": "DIFF-004",
-      "item": "动效/locale",
-      "official": "展开/浮层动效 + 多语言",
-      "kit": "瞬现；locale 默认 zh（文案由调用方传入）",
-      "why": "动效 P1"
-    },
-    {
       "id": "DIFF-005",
       "item": "item 渲染面",
       "official": "label 为 ReactNode（链接/extra/自定义）+ item.title/危险项等",
@@ -1103,7 +1096,6 @@
       "水平 overflow/折叠(DIFF-001)",
       "web 专属(DIFF-002)",
       "classNames(DIFF-003)",
-      "动效/locale(DIFF-004)",
       "item 渲染面 extra/href(DIFF-005)"
     ],
     "perf": {
@@ -1131,7 +1123,6 @@
       "水平 overflow/折叠 DIFF-001",
       "web 专属 DIFF-002",
       "classNames DIFF-003",
-      "动效/locale DIFF-004",
       "item 渲染面 extra/href DIFF-005"
     ]
   },

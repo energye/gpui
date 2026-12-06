@@ -4456,6 +4456,9 @@
               },
               {
                 "waitFor": "frames:2"
+              },
+              {
+                "waitFor": "frames:2"
               }
             ],
             "then": [
@@ -4504,6 +4507,9 @@
                 }
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "waitFor": "frames:3"
               },
               {
@@ -4519,6 +4525,9 @@
                 "waitFor": "frames:2"
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "click": {
                   "anchor": "rp-popup-rp#0",
                   "frac": [
@@ -4526,6 +4535,9 @@
                     0.448
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:2"
@@ -4578,6 +4590,9 @@
                 }
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "waitFor": "frames:3"
               },
               {
@@ -4588,6 +4603,9 @@
                     0.448
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:2"
@@ -4642,6 +4660,9 @@
                 "waitFor": "frames:2"
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "typeText": "2026-10-01"
               },
               {
@@ -4658,6 +4679,9 @@
                     0.5
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:2"
@@ -4720,6 +4744,9 @@
                 }
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "waitFor": "frames:3"
               },
               {
@@ -4732,6 +4759,9 @@
                 }
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "waitFor": "frames:3"
               },
               {
@@ -4742,6 +4772,9 @@
                     0.565
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:3"
@@ -4791,6 +4824,9 @@
                 "waitFor": "frames:2"
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "click": {
                   "anchor": "dp-popup-dp#10",
                   "frac": [
@@ -4798,6 +4834,9 @@
                     0.565
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:2"
@@ -4843,6 +4882,9 @@
                 "waitFor": "frames:2"
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "click": {
                   "anchor": "dp-popup-dp#11",
                   "frac": [
@@ -4855,6 +4897,9 @@
                 "waitFor": "frames:2"
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "click": {
                   "anchor": "dp-popup-dp#11",
                   "frac": [
@@ -4862,6 +4907,9 @@
                     0.958
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:2"
@@ -4906,6 +4954,9 @@
                 }
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "waitFor": "frames:3"
               },
               {
@@ -4916,6 +4967,9 @@
                     0.201
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:2"
@@ -4953,6 +5007,9 @@
                 }
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "waitFor": "frames:3"
               },
               {
@@ -4963,6 +5020,9 @@
                     0.565
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:2"
@@ -5010,6 +5070,9 @@
                     0.4
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:2"
@@ -5156,6 +5219,9 @@
                     0.4
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               }
             ],
             "then": [
@@ -5205,6 +5271,9 @@
                     0.5
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               }
             ],
             "then": [
@@ -5234,6 +5303,9 @@
                 }
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "click": {
                   "anchor": "dp-popup-dp#6",
                   "frac": [
@@ -5241,6 +5313,9 @@
                     0.565
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               }
             ],
             "then": [
@@ -5284,6 +5359,9 @@
                 "waitFor": "frames:2"
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "click": {
                   "anchor": "dp-popup-dp#6",
                   "frac": [
@@ -5291,6 +5369,9 @@
                     0.06
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:3"
@@ -5436,6 +5517,9 @@
                 "waitFor": "frames:2"
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "click": {
                   "anchor": "dp-popup-dp#7",
                   "frac": [
@@ -5443,6 +5527,9 @@
                     0.674
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:2"
@@ -5489,6 +5576,9 @@
                 "waitFor": "frames:2"
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "click": {
                   "anchor": "dp-popup-dp#0",
                   "frac": [
@@ -5496,6 +5586,9 @@
                     0.065
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:2"
@@ -5537,6 +5630,9 @@
                     0.4
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:2"
@@ -5595,6 +5691,9 @@
                 }
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "waitFor": "frames:3"
               },
               {
@@ -5605,6 +5704,9 @@
                     0.065
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:3"
@@ -5648,6 +5750,9 @@
                 }
               },
               {
+                "waitFor": "frames:2"
+              },
+              {
                 "waitFor": "frames:3"
               },
               {
@@ -5658,6 +5763,9 @@
                     0.565
                   ]
                 }
+              },
+              {
+                "waitFor": "frames:2"
               },
               {
                 "waitFor": "frames:3"

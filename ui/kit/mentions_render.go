@@ -42,12 +42,12 @@ type MentionsInstance struct {
 	// change (not only the open transition).
 	searchActive bool
 	lastSearchQ  string
-	region *behavior.InteractiveRegion
-	trigger *rendering.RenderBox
-	list    *rendering.RenderBox
-	canvas  *rendering.AbsoluteBox
-	outer   rendering.RenderObject
-	onChanged func()
+	region       *behavior.InteractiveRegion
+	trigger      *rendering.RenderBox
+	list         *rendering.RenderBox
+	canvas       *rendering.AbsoluteBox
+	outer        rendering.RenderObject
+	onChanged    func()
 	// F4 out-of-flow popup: registry handle + id + trigger absolute anchor.
 	popups     *PopupRegistry
 	popupID    string
@@ -632,7 +632,7 @@ func (in *MentionsInstance) paintText(pc *rendering.PaintContext, text string, x
 		Text:  text,
 		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
 		Seed:  in.ctx.Theme,
-		Face: in.ctx.Face,
+		Face:  in.ctx.Face,
 	})
 	th := fontSize * in.ctx.Theme.LineHeight
 	pc.PaintChildAt(lbl, x, cy-th/2)

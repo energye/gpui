@@ -44,23 +44,23 @@ type selRow struct {
 
 // SelectInstance owns one mounted Select render tree.
 type SelectInstance struct {
-	props   SelectProps
-	ctx     ScopeCtx
-	r       SelectResolved
-	live    []string // 非受控活值
-	open    bool
-	search  string // 搜索过滤文本
-	input   *textinput.Box
+	props  SelectProps
+	ctx    ScopeCtx
+	r      SelectResolved
+	live   []string // 非受控活值
+	open   bool
+	search string // 搜索过滤文本
+	input  *textinput.Box
 	// inputSyncing guards programmatic editor.SetTextSimple so mirroring the
 	// search text during refresh/close does not re-enter onSearchText (which
 	// would reopen a closing dropdown).
 	inputSyncing bool
 	// rows = flattened option/group list (optgroup); navSel/navRowY index the
 	// selectable (non-disabled, non-group) rows for keyboard navigation.
-	rows     []selRow
-	navSel   []SelectOption
-	navRowY  []float64
-	contentH float64 // total dropdown content height
+	rows      []selRow
+	navSel    []SelectOption
+	navRowY   []float64
+	contentH  float64 // total dropdown content height
 	scrollTop float64 // virtual-scroll offset
 	// active is the keyboard-highlight index into navSel (-1 = none).
 	active  int
@@ -138,6 +138,7 @@ func (in *SelectInstance) syncPopup() {
 	if in.open && in.list != nil {
 		in.popups.Set(in.popupID, PopupEntry{
 			Anchor: in.triggerAbs, Width: in.width(), Height: in.listH,
+			Motion:    "slide-up",
 			Placement: selectPlacement(in.props.Placement), Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})

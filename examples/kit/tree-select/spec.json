@@ -813,13 +813,6 @@
       "official": "fieldNames/tagRender/titleRender/switcherIcon",
       "kit": "部分实现",
       "why": "自定义渲染独立小件"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "动效",
-      "official": "展开过渡",
-      "kit": "瞬现",
-      "why": "动效 P1（locale/notFoundContent 已接线）"
     }
   ],
   "benchmark": {
@@ -836,8 +829,7 @@
     "gaps": [
       "虚拟滚动/受控加载(DIFF-001)",
       "classNames/portal(DIFF-002)",
-      "自定义渲染(DIFF-003)",
-      "动效(DIFF-004)"
+      "自定义渲染(DIFF-003)"
     ],
     "perf": {
       "mount_ms": 0.14,
@@ -866,8 +858,7 @@
     "skip": [
       "虚拟滚动/受控加载 DIFF-001",
       "classNames/portal DIFF-002",
-      "自定义渲染 DIFF-003",
-      "动效 DIFF-004"
+      "自定义渲染 DIFF-003"
     ]
   },
   "performance": [

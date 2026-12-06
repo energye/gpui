@@ -25,6 +25,7 @@ package kit
 import (
 	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/scheduler"
 )
 
 // PopupEntry describes one floating popup placed relative to an anchor rect in
@@ -36,9 +37,11 @@ type PopupEntry struct {
 	Anchor        rendering.Rect
 	Width, Height float64
 	Placement     overlay.Placement
+	// Motion 入场/离场动效预设（空=瞬现；slide-up=官方下拉上滑淡入）.
+	Motion string
 	// Gap is the popup-to-anchor offset（0 = overlay 默认 12）。
-	Gap float64
-	Content       Widget
+	Gap     float64
+	Content Widget
 	// OnDismiss closes the owning dropdown (outside-click). Window calls it when
 	// a pointer-down lands outside both the popup bounds and the trigger anchor.
 	OnDismiss func()
@@ -65,6 +68,26 @@ type popupHostState struct {
 	StateBase
 	props PopupHost
 	reg   *PopupRegistry
+
+	phases    map[string]float64
+	prev      map[string]PopupEntry
+	ghosts    []popupGhost
+	ticker    *popupHostTicker
+	motionDur float64
+	motionOn  bool
+}
+
+// popupGhost is one leaving popup kept for the exit animation（no TrackedRect）.
+type popupGhost struct {
+	entry    PopupEntry
+	progress float64
+}
+
+// popupMotionItem is one rendered popup with its motion progress.
+type popupMotionItem struct {
+	entry    PopupEntry
+	progress float64
+	ghost    bool
 }
 
 func (s *popupHostState) Build(ctx BuildContext) Widget {
@@ -86,33 +109,146 @@ func (s *popupHostState) Build(ctx BuildContext) Widget {
 			}
 		}
 	}
+	// 动效时钟参数（主题 motionDurationMid）.
+	s.motionOn = ctx.ScopeCtx().Motion.MotionEnabled() && !ctx.ScopeCtx().Motion.ReducedMotion
+	s.motionDur = motionSeconds(ctx.Theme().MotionDurationMid)
+	if s.motionDur <= 0 {
+		s.motionDur = 0.2
+	}
+	if s.phases == nil {
+		s.phases = map[string]float64{}
+		s.prev = map[string]PopupEntry{}
+	}
+	// 新条目起步 phase=0（无 Motion 的条目直接 1）；消失条目转 ghost.
+	newPrev := make(map[string]PopupEntry, len(entries))
+	var items []popupMotionItem
+	for _, e := range entries {
+		if e.ID == "" {
+			items = append(items, popupMotionItem{entry: e, progress: 1})
+			continue
+		}
+		newPrev[e.ID] = e
+		p, ok := s.phases[e.ID]
+		if !ok {
+			p = 1
+			if e.Motion != "" && s.motionOn {
+				p = 0
+			}
+			s.phases[e.ID] = p
+		}
+		items = append(items, popupMotionItem{entry: e, progress: p})
+	}
+	for id, old := range s.prev {
+		if _, ok := newPrev[id]; ok {
+			continue
+		}
+		if old.Motion != "" && s.motionOn {
+			p := s.phases[id]
+			if p <= 0 {
+				p = 1
+			}
+			s.ghosts = append(s.ghosts, popupGhost{entry: old, progress: p})
+		}
+		delete(s.phases, id)
+	}
+	s.prev = newPrev
+	for i := range s.ghosts {
+		items = append(items, popupMotionItem{entry: s.ghosts[i].entry, progress: s.ghosts[i].progress, ghost: true})
+	}
+	// Ticker 启停：存在未完成 enter/leave 时持续.
+	active := false
+	for _, it := range items {
+		if it.entry.Motion != "" && it.progress < 1 {
+			active = true
+			break
+		}
+	}
+	if active && s.ticker == nil && ctx.Window() != nil {
+		s.ticker = &popupHostTicker{state: s}
+		ctx.Window().AddTicker(s.ticker)
+	}
+	if !active && s.ticker != nil {
+		if w := ctx.Window(); w != nil {
+			w.RemoveTicker(s.ticker)
+		}
+		s.ticker = nil
+	}
 	scroll := 0.0
 	if w := ctx.Window(); w != nil {
 		scroll = w.PageScrollY()
 	}
-	return popupLayer{entries: entries, vw: vw, vh: vh, scroll: scroll}
+	return popupLayer{items: items, vw: vw, vh: vh, scroll: scroll}
+}
+
+// popupHostTicker advances popup enter/leave phases.
+type popupHostTicker struct{ state *popupHostState }
+
+var _ scheduler.Ticker = (*popupHostTicker)(nil)
+
+func (t *popupHostTicker) Tick(dt float64) bool {
+	s := t.state
+	if s == nil {
+		return false
+	}
+	step := dt / s.motionDur
+	active := false
+	for id, p := range s.phases {
+		if p < 1 {
+			p += step
+			if p >= 1 {
+				p = 1
+			}
+			s.phases[id] = p
+		}
+		if p < 1 {
+			active = true
+		}
+	}
+	if len(s.ghosts) > 0 {
+		kept := s.ghosts[:0]
+		for _, g := range s.ghosts {
+			g.progress -= step
+			if g.progress > 0 {
+				kept = append(kept, g)
+				active = true
+			}
+		}
+		s.ghosts = kept
+	}
+	if active {
+		s.SetState(func() {})
+		return true
+	}
+	if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+		ctx.Window().RemoveTicker(t)
+	}
+	s.ticker = nil
+	s.SetState(func() {})
+	return false
 }
 
 // popupLayer composes the entries into a full-window pass-through AbsoluteBox.
 type popupLayer struct {
-	entries []PopupEntry
-	vw, vh  float64
+	items  []popupMotionItem
+	vw, vh float64
 	// scroll is the page scroll offset at build time: entry anchors are page
 	// coords, this layer paints in window coords (K9).
 	scroll float64
 }
 
 func (l popupLayer) childWidgets() []Widget {
-	out := make([]Widget, 0, len(l.entries))
-	for _, e := range l.entries {
-		c := e.Content
+	out := make([]Widget, 0, len(l.items))
+	for _, it := range l.items {
+		c := it.entry.Content
 		if c == nil {
 			c = SizedBox(0, 0, nil)
 		}
-		// 让审计（TrackedRects）能定位出流弹层的真实屏幕矩形。
-		if e.ID != "" {
-			c = TrackedRect(e.ID, c)
-			MarkTrackedWindowSpace(e.ID) // 弹层是窗口坐标：审计不做页面滚动换算
+		if it.entry.ID != "" && !it.ghost {
+			c = TrackedRect(it.entry.ID, c)
+			MarkTrackedWindowSpace(it.entry.ID)
+		}
+		if it.entry.Motion != "" && it.progress < 1 {
+			c = popupFadeWidget{child: c, progress: it.progress}
 		}
 		out = append(out, c)
 	}
@@ -123,13 +259,17 @@ func (l popupLayer) renderWithChildren(ctx BuildContext, children []rendering.Re
 	box := rendering.NewAbsoluteBox(l.vw, l.vh)
 	box.Passthrough = true
 	box.SetDebugName("popup-host")
-	for i, e := range l.entries {
+	for i, it := range l.items {
 		if i >= len(children) || children[i] == nil {
 			continue
 		}
+		e := it.entry
 		anchor := popupAnchorWindow(e.Anchor, l.scroll)
 		res := overlay.Resolve(anchor, e.Width, e.Height, e.Placement,
 			&overlay.ResolveOptions{ViewportW: l.vw, ViewportH: l.vh, Flip: true, Shift: true})
+		if e.Motion == "slide-up" && it.progress < 1 {
+			res.Y -= (1 - it.progress) * 8
+		}
 		box.Place(children[i], res.X, res.Y)
 	}
 	return box

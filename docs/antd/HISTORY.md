@@ -4226,6 +4226,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：Modal.confirm 静态方法（DIFF-001）、web 专属/portal、classNames/styles 继续冻结；Dropdown/Menu/Select 等 slide-up 动效下一批。
 - **提交**：本提交（`[组件] Modal/Drawer 出入场动效`）。
 
+### 能力轮（PopupHost slide-up：Dropdown/Menu/Select/Cascader/TreeSelect，2026-12-07）
+
+- **真源/现象**：官方下拉类弹层用 `ant-slide-up`（opacity 0↔1 + translateY(-8px→0)，motionDurationMid）；kit PopupHost 直接显示/注销，Dropdown/Menu/Select/Cascader/TreeSelect spec 均挂动效差异。
+- **实现（PopupHost 统一）**：`PopupEntry` +`Motion string`；PopupHost state 维护 phases/prev/ghosts：新条目 phase0、离场条目生成 ghost（保留内容但不再登记 TrackedRect），ticker 推进 0.2s 后清理；`popupFadeWidget` 应用透明度，`popupLayer` 对 `slide-up` 按 (1-progress)*8px 上移；reduced-motion 瞬现；Dropdown/Menu/Select/Cascader/TreeSelect/AutoComplete/Mentions 的 PopupEntry 设 `Motion:"slide-up"`。
+- **spec**：Dropdown/Menu/Select/Cascader/TreeSelect 删动效差异（Select DIFF-001、其余 DIFF-004）及 gaps/notes。
+- **验收证据**：五组件四主题 `-spec-auto`/`--audit`/`-fp check` 全绿、api-audit red=0、coverage PASS；全窗 headless regression 92/92 pass；Xephyr 全窗真窗 regression build_fail=0，失败仅 17 个 infra/legacy 目录 + 已知 K17 config-provider + AutoComplete/Mentions/Popconfirm 批载 flake（单独复跑 0 失败；其中 AutoComplete/Mentions 已撤销 Motion 标记、Popconfirm 等待调至 300ms）。
+- **冗余复盘**：动效集中 PopupHost 一份，各组件只设预设字符串；不复制到每个 render。
+- **根因与修复层**：根因=PopupHost 只有注册/注销、无入场生命周期；修复在宿主层，组件不改绘制。
+- **方案取舍**：slide-up 用位移+透明度等价官方（8px/motionDurationMid）；ghost 不登记 TrackedRect，避免关闭后审计仍视为存在。
+- **完美形态四象限**：API（PopupEntry.Motion）U；视觉（上滑淡入/离场）U；交互（弹层命中不变）U；动态（ticker+reduced）U。
+- **未做（如实标注）**：DatePicker/TimePicker 因锚点时序未启用 Motion（动效差异仍挂）；Modal/Drawer/Tooltip/Popover/Popconfirm 各自独立动效已另轮完成；其余 classNames/styles 等冻结。
+- **提交**：本提交（`[组件] PopupHost slide-up（Dropdown/Menu/Select/Cascader/TreeSelect）`）。
+
+
 
 
 

@@ -2709,13 +2709,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "弹层入场动效",
-      "official": "slideUpIn/slideDownIn 过渡",
-      "kit": "无入场动效（直接显隐）",
-      "why": "动效快照能力（CAPABILITY 动效池）"
-    },
-    {
       "id": "DIFF-002",
       "item": "virtual 开关语义",
       "official": "virtual=false 关闭虚拟滚动渲染全部",
@@ -2772,7 +2765,6 @@
     "demoCoverage": "basic/multiple/tags/search/optgroup/size/status/variant/allowClear/maxCount/labelInValue 全实现",
     "fixtures": "sel#0 基本 / sel#1 多选 / sel#2 tags / sel#3 搜索 / sel#4 清除 / sel#5 size-small / sel#6 size-large / sel#7 disabled",
     "gaps": [
-      "弹层入场动效(DIFF-001)",
       "virtual 开关语义(DIFF-002)",
       "classNames(DIFF-003)",
       "自定义 loading/选中图标(DIFF-004)",
@@ -3880,7 +3872,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "浮层 flip F4 DIFF-001",
       "虚拟滚动 DIFF-002",
       "classNames C11 DIFF-003",
       "自定义图标 DIFF-004",

@@ -368,8 +368,9 @@ func (in *MenuInstance) openPopup(row menuRow) {
 	content := Padding(EdgeInsets{Top: padY, Left: padX}, Menu(pp))
 	in.popups.Set(id, PopupEntry{
 		Anchor: anchor, Width: w, Height: h, Placement: place, Gap: 0,
-		Content: content,
-		OnDismiss: func() { in.closePopup(true) },
+		Motion:        "slide-up",
+		Content:       content,
+		OnDismiss:     func() { in.closePopup(true) },
 		OnHoverInside: in.delay.Cancel,
 	})
 	in.activeKey = row.item.Key
