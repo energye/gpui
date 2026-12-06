@@ -4006,3 +4006,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：Tree API（Draggable/AllowDrop/OnDrop/OnDrag*/SwitcherIcon）U；视觉（自定义图标/落点指示）U；交互（拖拽重排）U；动态 无（展开动效 DIFF-004）。TreeSelect API（MaxTagTextLength/MaxTagPlaceholder）U；视觉（tag 截断/溢出文案）U；交互（多选 tag）U；动态 无。
 - **未做（如实标注）**：Tree 虚拟滚动/height（DIFF-001）、loadData/titleRender/fieldNames/onRightClick/isLeaf（DIFF-002）、classNames（DIFF-003）、动效（DIFF-004）；TreeSelect 虚拟滚动/受控加载/滚动回调（DIFF-001）、classNames/portal（DIFF-002）、自定义渲染（DIFF-003）、动效（DIFF-004）。
 - **提交**：本提交（`[组件] Tree 拖拽/自定义图标 + TreeSelect 多选阈值`）。
+
+### 能力轮（Pagination size changer / quick jumper，2026-12-06）
+
+- **真源/现象**：官方 Pagination `showSizeChanger`（每页条数切换）/`showQuickJumper`（跳至 [N] 页输入）/`totalBoundaryShowSizeChanger`（总数超阈值自动显示 size changer）此前挂账（DIFF-001/002）。
+- **实现（Pagination 专属）**：①size changer 复用既有 sizeChip（循环 PageSizeOptions + onShowSizeChange/onChange），补 `PaginationShowSizeChanger`（显式 show 或 `Total > TotalBoundaryShowSizeChanger`）；②quick jumper 嵌入 `textinput.Box`（"跳至 [input] 页"，键入回车/变更解析页码 → gotoPage），paginationState 注册其焦点节点；③paint 画"跳至/页"标签，region OnPointerForward 转发指针给输入框。
+- **spec**：api showSizeChanger/showQuickJumper/totalBoundaryShowSizeChanger 标注改实现字段，删 DIFF-001/002 与 gaps；新增分区「size changer/quick jumper」（事实 pg.size_live）；窗新增 pg#2 卡。
+- **验收证据**：单测 `TestPagination_SizeChangerQuickJumper`（阈值判定/切页/切条数）；四主题 `--audit`/`-spec-auto` failed=0、`-fp`（重基线：新增卡）Δ=0、api-audit red=0（18 implemented）、coverage PASS。
+- **冗余复盘**：size changer 复用既有 sizeChip/cyclePageSize；quick jumper 复用既有 textinput.Box 编辑内核（同 Input 范式）与 gotoPage，未新造输入/分页逻辑。
+- **根因与修复层**：size changer 代码已有但未接阈值/未入台账，quick jumper 缺失 → 在 Pagination 组件层补（能力所在层），非示例绕。
+- **方案取舍**：size changer 用 chip 循环（桌面无 Select 下拉，声明为等价近似）；quick jumper 用内嵌 textinput.Box + 变更即提交（官方 Enter/失焦提交的桌面等价）。
+- **完美形态四象限**：API（ShowSizeChanger/ShowQuickJumper/TotalBoundaryShowSizeChanger）U；视觉（条数 chip/跳至输入）U；交互（切条数/跳页）U；动态 无。
+- **未做（如实标注）**：classNames/itemRender/responsive/showTitle（DIFF-003 C11）。
+- **提交**：本提交（`[组件] Pagination size changer/quick jumper`）。

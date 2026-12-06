@@ -14,9 +14,14 @@ package kit
 // 页码计算：当前页 ±1，首末页常显，中间用省略号。点击项命中区切页。
 
 import (
+	"strconv"
+	"strings"
+
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/textinput"
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -31,7 +36,12 @@ type PaginationInstance struct {
 	outer    rendering.RenderObject
 	items    []paginationItem
 	sizeChip rendering.Rect
-	w, h     float64
+	// quick jumper（跳至 [input] 页）。
+	jumper        *textinput.Box
+	jumperRect    rendering.Rect
+	jumperLabelX  float64
+	jumperSuffixX float64
+	w, h          float64
 }
 
 type paginationItem struct {
@@ -146,12 +156,42 @@ func (in *PaginationInstance) refresh() {
 		x += size + in.r.ItemGap
 	}
 	// pageSizeOptions + showSizeChanger：末尾追加每页条数切换 chip。
-	if in.props.ShowSizeChanger && len(in.props.PageSizeOptions) > 0 {
+	if PaginationShowSizeChanger(in.props) && len(in.props.PageSizeOptions) > 0 {
 		chipW := size * 2
 		in.sizeChip = rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + chipW, Y: size}}
 		x += chipW
 	} else {
 		in.sizeChip = rendering.Rect{}
+	}
+	// quick jumper：跳至 [input] 页。
+	in.jumper = nil
+	in.jumperRect = rendering.Rect{}
+	in.jumperLabelX, in.jumperSuffixX = 0, 0
+	if in.props.ShowQuickJumper {
+		const inputW = 44.0
+		labelW := in.measureText("跳至") + in.r.ItemGap
+		in.jumperLabelX = x + in.measureText("跳至")/2
+		x += labelW
+		jh := size - 2
+		if jh < 16 {
+			jh = 16
+		}
+		jy := (size - jh) / 2
+		in.jumperRect = rendering.Rect{Min: rendering.Point{X: x, Y: jy}, Max: rendering.Point{X: x + inputW, Y: jy + jh}}
+		x += inputW + in.r.ItemGap
+		in.jumperSuffixX = x + in.measureText("页")/2
+		x += in.measureText("页")
+		ed := textinput.New()
+		ed.OnChange = func() {
+			s := strings.TrimSpace(ed.Text())
+			if n, err := strconv.Atoi(s); err == nil && n >= 1 {
+				in.gotoPage(n)
+			}
+		}
+		in.jumper = textinput.NewInputBox(ed, inputW, jh, in.r.FontSize)
+		in.jumper.SetOwnChrome(true)
+		in.jumper.SetFace(in.ctx.Face)
+		in.jumper.SetTextColor(in.r.Text.R, in.r.Text.G, in.r.Text.B, in.r.Text.A)
 	}
 	if len(in.items) > 0 || in.props.ShowTotal {
 		x -= in.r.ItemGap
@@ -162,10 +202,34 @@ func (in *PaginationInstance) refresh() {
 	in.w = x
 	in.face = prim.NewCustomPaint(in.w, in.h, in.paint, true, nil)
 	in.face.SetDebugName("pagination-" + in.props.TrackID)
-	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID, Disabled: in.props.Disabled}, in.face)
+	canvas := rendering.NewAbsoluteBox(in.w, in.h)
+	canvas.Place(in.face, 0, 0)
+	if in.jumper != nil {
+		canvas.Place(in.jumper, in.jumperRect.Min.X, in.jumperRect.Min.Y)
+	}
+	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID, Disabled: in.props.Disabled}, canvas)
 	reg.OnTapAt = in.onTapAt
+	reg.OnPointerForward = func(ev input.PointerEvent) {
+		if in.jumper != nil {
+			in.jumper.OnPointer(ev)
+		}
+	}
 	in.region = reg
 	in.outer = reg
+}
+
+// measureText measures one label width with the pagination face.
+func (in *PaginationInstance) measureText(s string) float64 {
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	return probe.MeasureWidth(s)
+}
+
+// JumperFocusNode exposes the quick-jumper focus node for window registration.
+func (in *PaginationInstance) JumperFocusNode() any {
+	if in == nil || in.jumper == nil {
+		return nil
+	}
+	return in.jumper.FocusNode()
 }
 
 // showTotalWidth measures the "共 N 条" prefix (showTotal).
@@ -309,6 +373,10 @@ func (in *PaginationInstance) paint(pc *rendering.PaintContext, size rendering.S
 		rendering.StrokeRoundRect(pc, rc.Min.X, rc.Min.Y, w, in.h, r.Radius, 1, r.Border.R, r.Border.G, r.Border.B, r.Border.A)
 		txt := itoaInt(PaginationPageSize(in.props)) + " 条/页"
 		in.paintText(pc, txt, rc.Min.X+w/2, r.FontSize, r.Text)
+	}
+	if in.jumper != nil {
+		in.paintText(pc, "跳至", in.jumperLabelX, r.FontSize, r.Text)
+		in.paintText(pc, "页", in.jumperSuffixX, r.FontSize, r.Text)
 	}
 }
 

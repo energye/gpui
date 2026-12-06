@@ -36,13 +36,15 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	pgBasic = "基本"
-	pgMany  = "更多"
+	pgBasic   = "基本"
+	pgMany    = "更多"
+	pgChanger = "size changer/quick jumper"
 )
 
 var (
 	pgLastPage    int
 	pgChangeCount int
+	pgSizeLive    int
 )
 
 type pgFixture struct {
@@ -66,9 +68,19 @@ func pgFixtures() []pgFixture {
 	f1.Current = 6
 	f1.OnChange = func(page, size int) { pgLastPage = page; pgChangeCount++ }
 
+	f2 := def
+	f2.TrackID = "pg#2"
+	f2.Total = 500
+	f2.ShowSizeChanger = true
+	f2.ShowQuickJumper = true
+	f2.ShowTotal = true
+	f2.OnChange = func(page, size int) { pgLastPage = page; pgChangeCount++ }
+	f2.OnShowSizeChange = func(cur, size int) { pgSizeLive = size }
+
 	return []pgFixture{
 		{ID: "pg#0", Demo: pgBasic, Props: f0},
 		{ID: "pg#1", Demo: pgMany, Props: f1},
+		{ID: "pg#2", Demo: pgChanger, Props: f2},
 	}
 }
 
@@ -88,6 +100,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"border"] = r.Border
 	}
 	out["pg.last_page"] = float64(pgLastPage)
+	out["pg.size_live"] = float64(pgSizeLive)
 	out["pg.change_count"] = float64(pgChangeCount)
 	return out
 }
@@ -125,6 +138,7 @@ func pgPageMeta() doc.Meta {
 		Demos: []doc.Demo{
 			{Title: pgBasic, Note: "官方 basic：total 50 五页。", Build: func(ctx kit.BuildContext) kit.Widget { return pgRow(pgBasic) }},
 			{Title: pgMany, Note: "官方 more：total 500 当前第 6 页省略号。", Build: func(ctx kit.BuildContext) kit.Widget { return pgRow(pgMany) }},
+			{Title: pgChanger, Note: "官方 size changer/quick jumper：每页条数切换 chip + 跳至 [N] 页输入 + 总数。", Build: func(ctx kit.BuildContext) kit.Widget { return pgRow(pgChanger) }},
 		},
 		API: paginationAPITable(),
 	}

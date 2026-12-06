@@ -24,7 +24,10 @@ type PaginationProps struct {
 	Size            string // large | medium | small
 	Simple          bool
 	ShowSizeChanger bool
-	ShowQuickJumper bool
+	// TotalBoundaryShowSizeChanger >0 时：Total 超过该值自动显示 size changer
+	// （官方 totalBoundaryShowSizeChanger；0=仅显式 ShowSizeChanger 开启）。
+	TotalBoundaryShowSizeChanger int
+	ShowQuickJumper             bool
 	ShowTotal       bool
 	ShowLessItems   bool
 	HideOnSinglePage bool
@@ -44,6 +47,14 @@ func DefaultPaginationProps() PaginationProps {
 		DefaultPageSize: 10,
 		PageSizeOptions: []int{10, 20, 50, 100},
 	}
+}
+
+// PaginationShowSizeChanger reports whether the size changer shows.
+func PaginationShowSizeChanger(p PaginationProps) bool {
+	if p.ShowSizeChanger {
+		return true
+	}
+	return p.TotalBoundaryShowSizeChanger > 0 && p.Total > p.TotalBoundaryShowSizeChanger
 }
 
 // PaginationCurrent resolves the current page (controlled wins).

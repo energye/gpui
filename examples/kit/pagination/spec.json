@@ -138,7 +138,7 @@
       "table": "API",
       "parent": "",
       "desc": "是否可以快速跳转至某页",
-      "kit": "diff:DIFF-002"
+      "kit": "PaginationProps.ShowQuickJumper"
     },
     {
       "name": "showSizeChanger",
@@ -147,7 +147,7 @@
       "table": "API",
       "parent": "",
       "desc": "是否展示 `pageSize` 切换器",
-      "kit": "diff:DIFF-001"
+      "kit": "PaginationProps.ShowSizeChanger"
     },
     {
       "name": "showTitle",
@@ -210,7 +210,7 @@
       "table": "API",
       "parent": "",
       "desc": "当 `total` 大于该值时，`showSizeChanger` 默认为 true",
-      "kit": "diff:DIFF-001"
+      "kit": "PaginationProps.TotalBoundaryShowSizeChanger"
     },
     {
       "name": "onChange",
@@ -458,20 +458,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "size changer",
-      "official": "showSizeChanger",
-      "kit": "未实现",
-      "why": "每页条数切换器（Select 浮层）独立小件"
-    },
-    {
-      "id": "DIFF-002",
-      "item": "quick jumper",
-      "official": "showQuickJumper",
-      "kit": "未实现",
-      "why": "快速跳页输入框独立小件"
-    },
-    {
       "id": "DIFF-003",
       "item": "classNames/itemRender/responsive",
       "official": "语义 class/自定义渲染",
@@ -493,8 +479,6 @@
     "demoCoverage": "basic/more/mini/disabled 全实现",
     "fixtures": "pg#0 基本 / pg#1 多页 / pg#2 小尺寸 / pg#3 禁用",
     "gaps": [
-      "size changer(DIFF-001)",
-      "quick jumper(DIFF-002)",
       "classNames/itemRender(DIFF-003)"
     ],
     "perf": {
@@ -549,6 +533,7 @@
         "说明",
         "基本",
         "更多",
+        "size changer/quick jumper",
         "功能 API 表"
       ],
       "apiRows": 23,
@@ -701,6 +686,23 @@
                 "kind": "fact",
                 "expr": "fact:pg#1.current",
                 "expect": 6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "size changer/quick jumper",
+        "cases": [
+          {
+            "name": "PG-c1 size changer/quick jumper 面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pg.size_live",
+                "expect": 0,
+                "note": "初始未切换每页条数"
               }
             ]
           }
