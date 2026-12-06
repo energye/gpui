@@ -209,14 +209,17 @@ func parseDividerMargin(s string, fontSize float64) (px, ratio float64, isRatio,
 	return v * unit, 0, false, true
 }
 
+// flexOfRatio maps a rail ratio onto integer flex weights. 1/10000 granularity
+// keeps arbitrary orientationMargin ratios visually exact (default 0.05 uses
+// the explicit 1:19 branch elsewhere and stays byte-exact).
 func flexOfRatio(r float64) int {
 	if r <= 0 {
 		return 0
 	}
 	if r >= 1 {
-		return 20
+		return 10000
 	}
-	n := int(r*20 + 0.5)
+	n := int(r*10000 + 0.5)
 	if n < 1 {
 		n = 1
 	}

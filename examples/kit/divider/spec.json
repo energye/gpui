@@ -868,8 +868,8 @@
       "id": "DIFF-003",
       "item": "with-text rail 宽度口径",
       "official": "rail width=容器百分比(calc)精确;文字压缩时 flex 收缩",
-      "kit": "flex 权重按剩余空间分配;0.05 默认精确(flex 1:19),任意 ratio 以 20 格量化(±2.5% 容器宽)",
-      "why": "kit FlexBox 权重模型;默认档与官方视觉一致"
+      "kit": "flex 权重按剩余空间分配;0.05 默认精确(flex 1:19),任意 ratio 以 1/10000 权重近似(±0.005% 容器宽)",
+      "why": "kit FlexBox 整数权重模型（万分之一粒度，视觉等价）"
     },
     {
       "id": "DIFF-012",

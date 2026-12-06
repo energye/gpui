@@ -88,7 +88,7 @@ func TestResolveDividerPlacementAndMargins(t *testing.T) {
 	}
 	p.OrientationMargin = "10%"
 	r = ResolveDivider(seed, p)
-	if r.RailStartFlex != 2 || r.RailEndFlex != 18 {
+	if r.RailStartFlex != 1000 || r.RailEndFlex != 9000 {
 		t.Fatalf("percent rails = %d/%d", r.RailStartFlex, r.RailEndFlex)
 	}
 

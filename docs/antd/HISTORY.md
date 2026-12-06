@@ -4110,6 +4110,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：静态方法/thenable（DIFF-001/002 G2 声明面）、classNames（DIFF-003 C11）；未 keyed 条目 pauseOnHover（Core 按 key 语义）。
 - **提交**：本提交（`[组件] Message/Notification 进入离开动效（DIFF-004）`）。
 
+### 精度轮（Divider 任意 ratio rail，2026-12-06）
+
+- **真源/现象**：官方 with-text rail 宽度=`calc(ratio*100%)` 精确；kit FlexBox 为整数权重，原 `flexOfRatio` 以 20 格量化，任意 orientationMargin 比例误差可达 ±2.5% 容器宽（DIFF-003）。
+- **实现**：`flexOfRatio` 粒度 20→10000（r*10000 四舍五入，最小 1），默认 0.05 仍走显式 1:19 分支保持不变；任意比例误差降到 ±0.005% 容器宽，视觉等价。
+- **spec**：DIFF-003 口径改「1/10000 权重近似（±0.005%）」；单测 percent rails 期望 2/18→1000/9000。
+- **验收证据**：`go test ./ui/kit -run TestDivider` 全绿；divider 四主题 `-spec-auto` failed=0（窗内无任意 ratio fixture，默认视觉零变化，未重跑真窗/fp）。
+- **冗余复盘**：只改既有 `flexOfRatio` 粒度常量，不引入新布局节点或第二套比例逻辑。
+- **根因与修复层**：根因=整数 Flex 权重分辨率不足；修复在 Divider 主题解析层（比例→权重唯一入口）。
+- **方案取舍**：不把引擎 FlexItem.Flex 改 float（跨组件高风险），万分之一权重已使误差低于像素可测；默认档保持既有精确分支避免任何视觉回归。
+- **完美形态四象限**：API 无变化；视觉（任意比例）U；交互/动态无变化。
+- **未做（如实标注）**：classNames/styles/CP 组合窗边界继续冻结（DIFF-012/013/014）。
+- **提交**：本提交（`[组件] Divider 任意 ratio rail 精度`）。
+
+
 
 
 
