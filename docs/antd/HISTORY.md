@@ -4032,3 +4032,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（Keyboard/AutoFocus）U；视觉（RTL 镜像）U；交互（键盘/点击）U；动态 无（hover 预览/scale 仍 DIFF-002）。
 - **未做（如实标注）**：tooltips（DIFF-001）、hover 星预览+scale（DIFF-002）、onFocus/onBlur/onKeyDown 回调（DIFF-003）、character 函数闭包（DIFF-004）、classNames 剩余（DIFF-005）、icon 行盒微差（DIFF-007）。
 - **提交**：本提交（`[组件] Rate 键盘/RTL/autoFocus`）。
+
+### 能力轮（Segmented 垂直/键盘/tooltip/动效，2026-12-06）
+
+- **真源/现象**：spec 挂 DIFF-001（option.tooltip 浮层）与 DIFF-002（thumb transform+width 过渡）；product doc §390 要求 vertical 列排布、§427 要求键盘单选组（Tab 入组、←→/↑↓ 移动并选中）、hover 三 token（itemHoverBg/itemHoverColor/itemActiveBg）官方样式已声明。现状：vertical 仅 facts 标记、渲染仍横向；block 的 `SetWidth` 无调用方，360 盒内仍按内容宽左排；无焦点节点、无 hover 态、无 tooltip。
+- **实现（Segmented 专属）**：①vertical：measureItems 列排布（item 高=labelHeight、track 高=n×28+2×2、宽=max item 宽），paint/hit/thumb 全走 item.y；`orientation` 优先于 `vertical`。②RTL：flex-row 视觉顺序镜像（x'=total-(x+w)），命中点同步。③键盘：region Focusable+TabIndex0，`keyDown` 水平 ←→/垂直 ↑↓ 跳过 disabled 环绕并选中，Enter/Space 激活，focus ring=lineWidthFocus solid colorPrimaryBorder（官方 genFocusOutline，offset 1）。④hover/active：itemHoverBg/itemHoverColor，按下 itemActiveBg。⑤tooltip：option.Tooltip 悬停经 PopupHost 注册 `<TrackID>.tip`（ResolveTooltip 气泡+caret，离开/外点关闭）。⑥thumb 动效：from/to 插值 + `segEaseInOut`（cubic-bezier 0.645,0.045,0.355,1）+ motionDurationSlow，ticker 由 segmentedState 启停，reduced-motion 直接吸附；block 由 `segmentedBlockBox.Layout` 从父约束取宽调 SetWidth（不再死宽）。⑦图标间距：官方 `&-icon + *` 仅对后继 label 生效，icon-only 宽度=icon+2×padH（垂直官方 40×60，修正前算出 46）。
+- **spec**：删 DIFF-001/DIFF-002 与对应 gaps/notes；api tooltip 标注改 `SegmentedOption.Tooltip`（16 implemented+3 diff）；structure 新增「配置 tooltip」分区（hover 真窗断言 PopupRegistry 单条 `sg#16.tip`）；垂直分区加 SG-v2 几何（官方 DOM 读数 40×60）；「基本」加 G-11 动效收尾用例隔离 thumb 0.3s 过渡与 G-12 静置判定；新增 `officialcheck_default.json`（垂直 40×60、icon-only 76）3 项 0 红 0 unmatched。
+- **验收证据**：单测 `TestSegmentedVerticalLayout/RTLMirror/ThumbMotion/Keyboard`；四主题 `-spec-auto` failed=0、四主题 `--audit` failed=0（含 SG-v2 46→40×60、SG-tip1 tooltip open=1）、四主题 `-fp check` Δ=0、api-audit red=0（16 implemented+3 diff）、coverage PASS、officialcheck red=0/unmatched=0。
+- **冗余复盘**：thumb 动效复用既有 ticker+`motionSeconds` 范式（Slider/Tag 同款）；tooltip 复用 PopupHost/ResolveTooltip/PopupArrowBox 与 Slider tip 注册口径，不新建浮层系统；键盘焦点复用 Rate/Radio 焦点注册范式；`SetWidth` 从死字段变为 block 布局真实入口（旧内容宽分支删除），无第二份宽度逻辑。
+- **根因与修复层**：vertical/键盘/hover/tooltip/动效缺失根因=实例只有 tap 通道与单帧绘制；修复全部落在 `ui/kit/segmented_*` 组件层（能力所在层），示例只加 fixture/事实读取，无示例绕。
+- **方案取舍**：thumb 不采用「常驻 DOM 元素」而用画布插值矩形（本组件单 paint 面架构，等价视觉）；tooltip 采用字符串短提示（官方 TooltipProps 完整面仍挂 DIFF 之外文档差异）；icon 间距按官方相邻选择器语义修正，不按「图标必带 gap」近似。
+- **完美形态四象限**：API（复用现有字段，无新增公开面）U；视觉（vertical/RTL/hover/focus/thumb 动效）U；交互（键盘/点击/tooltip）U；动态（motionDurationSlow 过渡 + reduced-motion）U。
+- **未做（如实标注）**：classNames（DIFF-003 C11）、name radio（DIFF-004 桌面无 input）、custom Node label（DIFF-005 文本+图标名等价）。
+- **提交**：本提交（`[组件] Segmented 垂直/键盘/tooltip/thumb 动效`）。
+

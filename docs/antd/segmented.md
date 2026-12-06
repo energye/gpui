@@ -8,7 +8,7 @@
 **1:1 产品验收（度量 / 状态机 / P0·P1 / 用例 / Go API）→ [§6](#6-11-产品需求增量gpui-验收规格)**。手写对齐 [Button §6](./button.md#6-11-产品需求增量gpui-验收规格)。
 ---
 
-> **本章状态（2026-11-23 已实现标绿）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件**已实现并 v2 验收标绿**（第二十三个 🟩，F2 第七件）——实现为**声明式** `Segmented(props) Widget`（`examples/kit/segmented/spec.json` v2 三块为验收真源）；旧 v1 时代的实现/验收描述一律作废不执行。挂账差异见 spec.json `differences` DIFF-001..005（tooltip F4/thumb 滑动动效/classNames C11/name radio/custom Node label）。
+> **本章状态（2026-11-23 已实现标绿；2026-12-06 能力轮补齐 vertical/RTL/键盘/hover/tooltip/thumb 动效）**：本文件为**产品真值参考**（外观/行为/配置规格，来源 antd 6.5.1）。组件**已实现并 v2 验收标绿**（第二十三个 🟩，F2 第七件）——实现为**声明式** `Segmented(props) Widget`（`examples/kit/segmented/spec.json` v2 三块为验收真源）；旧 v1 时代的实现/验收描述一律作废不执行。挂账差异见 spec.json `differences` DIFF-003..005（classNames C11/name radio/custom Node label）。
 
 ## 1. 控件外观
 ### 1.1 基础形态

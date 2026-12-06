@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "name": "verify:sg#11 垂直宽（官方 40）",
+      "card": "垂直方向",
+      "cls_contains": "ant-segmented-vertical",
+      "dim": "w",
+      "expect": 40,
+      "tol": 0.6
+    },
+    {
+      "name": "verify:sg#11 垂直高（官方 60）",
+      "card": "垂直方向",
+      "cls_contains": "ant-segmented-vertical",
+      "dim": "h",
+      "expect": 60,
+      "tol": 0.6
+    },
+    {
+      "name": "verify:sg#13 只设置图标宽（官方 76）",
+      "card": "只设置图标",
+      "cls_contains": "ant-segmented ",
+      "dim": "w",
+      "expect": 76,
+      "tol": 0.6
+    }
+  ]
+}

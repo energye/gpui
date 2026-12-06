@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/energye/gpui/examples/internal/doc"
@@ -50,6 +51,7 @@ const (
 	sgIcon     = "设置图标"
 	sgIconOnly = "只设置图标"
 	sgName     = "配合 name 使用"
+	sgTooltip  = "配置 tooltip"
 	sgStyle    = "自定义语义结构的样式和类"
 )
 
@@ -192,6 +194,15 @@ func sgFixtures() []sgFixture {
 	f15.Styles = kit.SegmentedStyles{RootRadius: &pad}
 	f15.TrackID = "sg#15"
 
+	// 配置 tooltip（官网 docs 用例：options[].tooltip）
+	f16 := kit.DefaultSegmentedProps()
+	f16.Options = []kit.SegmentedOption{
+		{Label: "Daily", Value: "Daily", Tooltip: "Daily 提示"},
+		{Label: "Weekly", Value: "Weekly", Tooltip: "Weekly 提示"},
+		{Label: "Monthly", Value: "Monthly"},
+	}
+	f16.TrackID = "sg#16"
+
 	return []sgFixture{
 		{ID: "sg#0", Demo: sgBasic, Props: f0},
 		{ID: "sg#1", Demo: sgBlock, Width: 360, Props: f1},
@@ -209,6 +220,7 @@ func sgFixtures() []sgFixture {
 		{ID: "sg#13", Demo: sgIconOnly, Props: f13},
 		{ID: "sg#14", Demo: sgName, Props: f14},
 		{ID: "sg#15", Demo: sgStyle, Props: f15},
+		{ID: "sg#16", Demo: sgTooltip, Props: f16},
 	}
 }
 
@@ -235,6 +247,9 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"shape"] = string(f.Props.Shape)
 		out[id+"vertical"] = kit.SegmentedIsVertical(f.Props)
 		out[id+"option_count"] = float64(len(f.Props.Options))
+		if len(f.Props.Options) > 0 {
+			out[id+"option0_tooltip"] = f.Props.Options[0].Tooltip
+		}
 		// 实例活值 + 选中索引
 		if inst := kit.BuildSegmented(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"selected_index"] = float64(inst.SelectedIndex())
@@ -245,6 +260,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out["sg.basic_value"] = fmt.Sprint(sgLiveBasic)
 	// 活值镜像（真窗点击改写全局，facts 读活态）。
 	out["sg#0.value"] = fmt.Sprint(sgLiveBasic)
+	out["sg.tooltip_open"] = false
+	out["sg.tooltip_count"] = 0.0
 	return out
 }
 
@@ -260,7 +277,20 @@ type realController struct {
 	tokens theme.Tokens
 }
 
-func (c realController) Facts() map[string]any               { return namespacedFacts(c.tokens) }
+func (c realController) Facts() map[string]any {
+	out := namespacedFacts(c.tokens)
+	if c.win != nil {
+		n := 0
+		for _, e := range c.win.Popups().Entries() {
+			if strings.HasPrefix(e.ID, "sg#16.tip") {
+				n++
+			}
+		}
+		out["sg.tooltip_open"] = n > 0
+		out["sg.tooltip_count"] = float64(n)
+	}
+	return out
+}
 func (c realController) ScrollY() float64                    { return c.win.PageScrollY() }
 func (c realController) InjectPointer(ev input.PointerEvent) { c.win.InjectPointer(ev) }
 func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(ev) }
@@ -276,7 +306,8 @@ func sgPageMeta() doc.Meta {
 			"分段控制器（对齐 antd Segmented 6.5.1：options/value/defaultValue/onChange/disabled/size/block/orientation/shape/icon）",
 			"几何官方 genSegmentedStyle verbatim：trackPadding=lineWidthBold=2、labelHeight=controlHeight-2×2（28/20/36）、padH=controlPaddingHorizontal-lineWidth（11/7）、圆角阶梯 6/4/8·4/2/6",
 			"实例模式：单 region + OnTapAt 命中点反查点击项 → 切换选中；track/thumb/item 文字全 paint 面读活态零重建",
-			"未实现：tooltip 浮层(F4)/thumb 滑动动效/classNames(C11)/name radio/custom Node label",
+			"能力：vertical 列排布/RTL 镜像/键盘单选组（Tab 入组，←→↑↓ 移动选中）/hover 态/option.tooltip 浮层/thumb 滑动动效（motionDurationSlow+motionEaseInOut）",
+			"未实现：classNames(C11)/name radio（桌面无 input）/custom Node label（文本+图标名等价）",
 		},
 		Demos: []doc.Demo{
 			{Title: sgBasic, Note: "官方 basic：5 项文本选项。", Build: func(ctx kit.BuildContext) kit.Widget { return sgRow(sgBasic) }},
@@ -291,6 +322,7 @@ func sgPageMeta() doc.Meta {
 			{Title: sgIcon, Note: "官方 with-icon：label + icon。", Build: func(ctx kit.BuildContext) kit.Widget { return sgRow(sgIcon) }},
 			{Title: sgIconOnly, Note: "官方 icon-only：仅图标。", Build: func(ctx kit.BuildContext) kit.Widget { return sgRow(sgIconOnly) }},
 			{Title: sgName, Note: "官方 with-name：name=group（无 input，语义挂账）。", Build: func(ctx kit.BuildContext) kit.Widget { return sgRow(sgName) }},
+			{Title: sgTooltip, Note: "option.tooltip：悬停显示 Tooltip（F4 PopupHost）。", Build: func(ctx kit.BuildContext) kit.Widget { return sgRow(sgTooltip) }},
 			{Title: sgStyle, Note: "官方 style-class：styles root 覆盖。", Build: func(ctx kit.BuildContext) kit.Widget { return sgRow(sgStyle) }},
 		},
 		API: segmentedAPITable(),
@@ -364,7 +396,7 @@ func main() {
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit segmented — 13 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit segmented — 13 official demos + tooltip + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, sgPage{})
 	if err != nil {
@@ -418,7 +450,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F2-segmented", "ok": true, "demos": 13, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F2-segmented", "ok": true, "demos": 14, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

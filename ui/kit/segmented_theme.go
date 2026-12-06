@@ -20,15 +20,15 @@ import (
 // SegmentedResolved carries the resolved geometry + colors for one Segmented.
 type SegmentedResolved struct {
 	// 几何（官方 genSegmentedStyle 尺寸档）。
-	TrackPadding  float64 // lineWidthBold=2
-	LabelHeight   float64 // controlHeight - 2*trackPadding（28/20/36）
-	PadH          float64 // segmentedPaddingHorizontal（11/7/11）
-	FontSize      float64 // 14/14/16
-	TrackRadius   float64 // 6/4/8
-	ItemRadius    float64 // 4/2/6
-	IconGap       float64 // marginSM/2 = 6
-	OuterHeight   float64 // controlHeight（32/24/40）
-	IconSize      float64 // fontSize（图标=字号）
+	TrackPadding float64 // lineWidthBold=2
+	LabelHeight  float64 // controlHeight - 2*trackPadding（28/20/36）
+	PadH         float64 // segmentedPaddingHorizontal（11/7/11）
+	FontSize     float64 // 14/14/16
+	TrackRadius  float64 // 6/4/8
+	ItemRadius   float64 // 4/2/6
+	IconGap      float64 // marginSM/2 = 6
+	OuterHeight  float64 // controlHeight（32/24/40）
+	IconSize     float64 // fontSize（图标=字号）
 
 	// 颜色（官方 prepareComponentToken verbatim）。
 	TrackBg           theme.Color // colorBgLayout
@@ -44,16 +44,16 @@ type SegmentedResolved struct {
 // ResolveSegmented resolves geometry + colors from seed + props.
 func ResolveSegmented(seed theme.Tokens, props SegmentedProps) SegmentedResolved {
 	r := SegmentedResolved{
-		TrackPadding: seed.LineWidthBold, // lineWidthBold=2
-		IconGap:      seed.MarginSM / 2,  // marginSM/2=6
-		TrackBg:      seed.ColorBgLayout,
-		ItemColor:    seed.ColorTextLabel,
-		ItemHoverColor: seed.ColorText,
-		ItemHoverBg:    seed.ColorFillSecondary,
-		ItemActiveBg:   seed.ColorFill,
-		ItemSelectedBg: seed.ColorBgElevated,
+		TrackPadding:      seed.LineWidthBold, // lineWidthBold=2
+		IconGap:           seed.MarginSM / 2,  // marginSM/2=6
+		TrackBg:           seed.ColorBgLayout,
+		ItemColor:         seed.ColorTextLabel,
+		ItemHoverColor:    seed.ColorText,
+		ItemHoverBg:       seed.ColorFillSecondary,
+		ItemActiveBg:      seed.ColorFill,
+		ItemSelectedBg:    seed.ColorBgElevated,
 		ItemSelectedColor: seed.ColorText,
-		DisabledColor:  seed.ColorTextDisabled,
+		DisabledColor:     seed.ColorTextDisabled,
 	}
 	tp2 := r.TrackPadding * 2
 	switch props.Size {
@@ -110,11 +110,14 @@ func ResolveSegmented(seed theme.Tokens, props SegmentedProps) SegmentedResolved
 }
 
 // SegmentedItemWidth measures one item's intrinsic width（label 文本宽 + 2×padH
-// + 可选 icon+gap）。文本宽由调用方传入（字体度量在 paint 层）。
+// + 可选 icon；icon 后间距 marginSM/2 只对后继 label 生效，官方 &-icon + *）.
 func SegmentedItemWidth(r SegmentedResolved, labelW float64, hasIcon bool) float64 {
 	w := labelW + 2*r.PadH
 	if hasIcon {
-		w += r.IconSize + r.IconGap
+		w += r.IconSize
+		if labelW > 0 {
+			w += r.IconGap
+		}
 	}
 	return w
 }

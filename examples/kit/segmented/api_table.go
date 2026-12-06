@@ -33,7 +33,7 @@ func segmentedAPITable() []doc.APIRow {
 		{Name: "disabled", Type: "boolean", Default: "false", Desc: "[ItemType] 分段项禁用"},
 		{Name: "icon", Type: "ReactNode", Default: "-", Desc: "[ItemType] 分段项图标（图标名等价）"},
 		{Name: "label", Type: "ReactNode", Default: "-", Desc: "[ItemType] 分段项文本"},
-		{Name: "tooltip", Type: "string | TooltipProps", Default: "-", Desc: "[ItemType] 工具提示（F4 浮层 DIFF-001）"},
+		{Name: "tooltip", Type: "string | TooltipProps", Default: "-", Desc: "[ItemType] 工具提示（悬停浮层，字符串文案）"},
 		{Name: "value", Type: "string | number", Default: "-", Desc: "[ItemType] 分段项的值"},
 	}
 }
