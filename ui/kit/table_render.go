@@ -11,6 +11,8 @@
 package kit
 
 import (
+	"strings"
+
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
@@ -247,12 +249,53 @@ func (s *tableState) headerCell(ctx BuildContext, r TableResolved, l tableLeaf, 
 		bg = r.SortActiveBg
 	}
 	var parts []Widget
+	hdrTitle := func(s string) Widget {
+		return Padding(EdgeInsets{Left: r.CellPadInline, Right: r.CellPadInline},
+			Text(s, TextSize(r.FontSize), TextColor(r.HeaderColor), TextWeight(600)))
+	}
 	if l.selCol {
-		checked, indeterminate := s.headerSelectState()
-		cb := Checkbox(CheckboxProps{Checked: checked, CheckedSet: true, Indeterminate: indeterminate,
-			OnChange: func(v bool) { s.toggleAll(v) }})
-		parts = append(parts, Center(cb))
-	} else if l.expandCol || l.dragCol {
+		var trigger Widget
+		if p.RowSelection != nil && p.RowSelection.HideSelectAll {
+			if p.RowSelection.ColumnTitle != "" {
+				trigger = hdrTitle(p.RowSelection.ColumnTitle)
+			} else {
+				trigger = SizedBox(w, h, nil)
+			}
+		} else {
+			checked, indeterminate := s.headerSelectState()
+			cb := Checkbox(CheckboxProps{Checked: checked, CheckedSet: true, Indeterminate: indeterminate,
+				OnChange: func(v bool) { s.toggleAll(v) }})
+			row := []Widget{Center(cb)}
+			if p.RowSelection != nil && p.RowSelection.ColumnTitle != "" {
+				row = append([]Widget{hdrTitle(p.RowSelection.ColumnTitle)}, row...)
+			}
+			trigger = Column(row...)
+		}
+		// selections 自定义选择菜单项：以 Popover 承载。
+		if p.RowSelection != nil && len(p.RowSelection.Selections) > 0 {
+			labels := make([]string, 0, len(p.RowSelection.Selections))
+			for _, sel := range p.RowSelection.Selections {
+				labels = append(labels, sel.Label)
+			}
+			trigger = Popover(PopoverProps{
+				Title:   "选择",
+				Content: strings.Join(labels, "\n"),
+				Trigger: "click",
+				Child:   trigger,
+			})
+		}
+		parts = append(parts, trigger)
+	} else if l.expandCol {
+		title := ""
+		if p.Expandable != nil {
+			title = p.Expandable.ColumnTitle
+		}
+		if title != "" {
+			parts = append(parts, hdrTitle(title))
+		} else {
+			parts = append(parts, SizedBox(w, h, nil))
+		}
+	} else if l.dragCol {
 		parts = append(parts, SizedBox(w, h, nil))
 	} else {
 		titleW := w - 2*r.CellPadInline
@@ -285,7 +328,25 @@ func (s *tableState) headerCell(ctx BuildContext, r TableResolved, l tableLeaf, 
 			icons = append(icons, fi)
 		}
 		content := RowSpacing(4, append([]Widget{title}, icons...)...)
-		parts = append(parts, Padding(EdgeInsets{Left: r.CellPadInline, Right: r.CellPadInline},
+		align := l.col.Align
+		if l.col.OnHeaderCell != nil {
+			if m := l.col.OnHeaderCell(); m.Align != "" {
+				align = m.Align
+			}
+		}
+		pad := EdgeInsets{Left: r.CellPadInline, Right: r.CellPadInline}
+		if align == "right" || align == "center" {
+			tw := formMeasureText(ctx, l.col.Title, r.FontSize)
+			avail := w - 2*r.CellPadInline
+			if tw < avail {
+				if align == "right" {
+					pad.Left = r.CellPadInline + (avail - tw)
+				} else {
+					pad.Left = r.CellPadInline + (avail-tw)/2
+				}
+			}
+		}
+		parts = append(parts, Padding(pad,
 			RowMin(append([]Widget{}, content)...)))
 		_ = titleW
 	}
@@ -438,6 +499,10 @@ func (s *tableRowState) Build(ctx BuildContext) Widget {
 		bg = r.RowHoverBg
 	case rv.Expanded:
 		bg = r.RowExpandedBg
+		if t.props.Expandable != nil && t.props.Expandable.ExpandedRowClassName != nil &&
+			t.props.Expandable.ExpandedRowClassName(rv.Data) != "" {
+			bg = r.RowExpandedBg // 类名钩子：桌面等价为展开行底色
+		}
 	}
 	content := t.rowContent(ctx, r, rv, bg)
 	gesture := GestureProps{Label: "row-" + rv.Key, OnState: func(st WidgetState) {
@@ -509,7 +574,11 @@ func (s *tableState) rowContent(ctx BuildContext, r TableResolved, rv tableRowVi
 		extra := s.props.Expandable.ExpandedExtraHeight
 		cell := SizedBox(s.model.contentW, extra, Padding(EdgeInsets{Left: r.CellPadInline, Right: r.CellPadInline, Top: 8, Bottom: 8},
 			s.props.Expandable.ExpandedRowRender(rv.Data, rv.Index)))
-		items = append(items, Positioned(0, r.RowExtent, cell))
+		offset := r.RowExtent
+		if s.props.Expandable.ExpandedRowOffset > 0 {
+			offset = s.props.Expandable.ExpandedRowOffset
+		}
+		items = append(items, Positioned(0, offset, cell))
 	}
 	stack := Stack(items...)
 	// frozen overlays（含同底色，盖住居中内容）。
@@ -607,7 +676,9 @@ func (s *tableState) bodyCell(ctx BuildContext, r TableResolved, l tableLeaf, rv
 	// data cell
 	value := tablePathGet(rv.Display, l.col.DataIndex)
 	var content Widget
-	if l.col.Render != nil {
+	if l.col.ShouldCellUpdate != nil && !l.col.ShouldCellUpdate(value, rv.Display, l.col) {
+		content = SizedBox(0, 0, nil) // 跳过内容更新
+	} else if l.col.Render != nil {
 		content = l.col.Render(value, rv.Display, rv.Index)
 	} else {
 		opts := []TextOption{TextSize(r.FontSize), TextColor(r.TextColor)}
@@ -619,7 +690,11 @@ func (s *tableState) bodyCell(ctx BuildContext, r TableResolved, l tableLeaf, rv
 	// tree switcher + indent in first data column
 	if rv.Level > 0 || rv.HasChildren && s.props.Expandable == nil {
 		if l.key == s.firstDataKey() {
-			indent := float64(rv.Level) * r.TreeIndent
+			indentStep := r.TreeIndent
+			if p.Expandable != nil && p.Expandable.IndentSize > 0 {
+				indentStep = p.Expandable.IndentSize
+			}
+			indent := float64(rv.Level) * indentStep
 			var kids []Widget
 			if indent > 0 {
 				kids = append(kids, SizedBox(indent, 0, nil))
@@ -638,6 +713,11 @@ func (s *tableState) bodyCell(ctx BuildContext, r TableResolved, l tableLeaf, rv
 		}
 	}
 	align := l.col.Align
+	if l.col.OnCell != nil {
+		if m := l.col.OnCell(rv.Display, rv.Index); m.Align != "" {
+			align = m.Align
+		}
+	}
 	wrapper := Padding(EdgeInsets{Left: r.CellPadInline, Right: r.CellPadInline}, content)
 	if align == "right" || align == "center" {
 		// 用测量宽度做靠右/居中垫片（文本节点仍为真字）。

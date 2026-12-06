@@ -501,3 +501,56 @@ func (s *tbQuickFilterState) Build(ctx kit.BuildContext) kit.Widget {
 	}
 	return kit.ColumnSpacing(4, rows...)
 }
+
+func tbDemosHooks() []tbDemoDef {
+	return []tbDemoDef{
+		{ID: "auto", Title: "auto 布局", Note: "tableLayout=auto：列宽按内容测量（表头+行文本），非均分。", Build: func(ctx kit.BuildContext, refresh func()) kit.Widget {
+			p := kit.DefaultTableProps()
+			p.TrackID = "tb-auto"
+			p.Controller = tbController("auto")
+			p.Width = 600
+			p.TableLayout = "auto"
+			p.Columns = []kit.TableColumn{
+				{Key: "a", DataIndex: "a", Title: "A"},
+				{Key: "b", DataIndex: "b", Title: "B"},
+			}
+			p.Rows = []map[string]any{
+				{"a": "short", "b": "a-much-longer-value"},
+				{"a": "x", "b": "y"},
+			}
+			return tbTracked("auto", kit.Table(p))
+		}},
+		{ID: "hooks", Title: "单元格钩子", Note: "onCell colSpan 合并两列 + onHeaderCell 表头对齐。", Build: func(ctx kit.BuildContext, refresh func()) kit.Widget {
+			p := kit.DefaultTableProps()
+			p.TrackID = "tb-hooks"
+			p.Controller = tbController("hooks")
+			p.Width = 600
+			p.Columns = []kit.TableColumn{
+				{Key: "a", DataIndex: "a", Title: "A",
+					OnCell: func(row map[string]any, _ int) kit.TableCellMods {
+						return kit.TableCellMods{ColSpan: 2}
+					},
+					OnHeaderCell: func() kit.TableCellMods { return kit.TableCellMods{Align: "right"} }},
+				{Key: "b", DataIndex: "b", Title: "B"},
+			}
+			p.Rows = []map[string]any{{"a": "合并", "b": "被覆盖"}}
+			return tbTracked("hooks", kit.Table(p))
+		}},
+		{ID: "selexp", Title: "选择/展开细节", Note: "hideSelectAll 隐藏全选 + expandable indentSize/columnTitle。", Build: func(ctx kit.BuildContext, refresh func()) kit.Widget {
+			p := kit.DefaultTableProps()
+			p.TrackID = "tb-selexp"
+			p.Controller = tbController("selexp")
+			p.Width = 600
+			p.RowSelection = &kit.TableRowSelection{HideSelectAll: true, ColumnTitle: "选"}
+			p.Expandable = &kit.TableExpandable{
+				ChildrenColumnName: "children", IndentSize: 32, ColumnTitle: "展",
+				ExpandedRowRender: func(row map[string]any, _ int) kit.Widget {
+					return kit.Text("展开内容")
+				},
+			}
+			p.Columns = []kit.TableColumn{{Key: "name", DataIndex: "name", Title: "Name"}}
+			p.Rows = []map[string]any{{"name": "Row1"}}
+			return tbTracked("selexp", kit.Table(p))
+		}},
+	}
+}

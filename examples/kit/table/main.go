@@ -61,6 +61,7 @@ func tbDemos() []tbDemoDef {
 	out = append(out, tbDemosBasic()...)
 	out = append(out, tbDemosSelect()...)
 	out = append(out, tbDemosFixed()...)
+	out = append(out, tbDemosHooks()...)
 	return out
 }
 
@@ -79,7 +80,7 @@ func tbPageMeta(ctx kit.BuildContext) doc.Meta {
 			"表格（对齐 antd Table 6.5.1：列/排序/筛选/选择/展开/树/合并/汇总/固定列/固定头/虚拟滚动）",
 			"几何官方 prepareComponentToken verbatim（headerBg=fillAlter、行高=cellPaddingBlock×2+行盒 22、选择列宽=controlHeight、headerSplit=borderSecondary）",
 			"组合行 + 双轴滚动视口 + ScrollSticky（固定列/页面固定表头）；单元格复用 Checkbox/Input/Button/Pagination/Empty/Spin",
-			"未实现：语义 classNames/styles(C11)、component-token(F6)、自定义省略 tooltip 浮层、拖拽幽灵层（见 PROGRESS DIFF）",
+			"已实现：单元格钩子(onCell/onHeaderCell)、expandable/rowSelection 细节、tableLayout auto；未实现：语义 classNames/styles(C11)、component-token(F6)、自定义省略 tooltip 浮层、拖拽幽灵层",
 		},
 		Demos: cards,
 		API:   tableAPITable(),

@@ -68,8 +68,28 @@ type TableColumn struct {
 	// ColSpan/RowSpan 单元格合并（官方 onCell 等价，按行返回）.
 	ColSpan func(row map[string]any, index int) int
 	RowSpan func(row map[string]any, index int) int
+	// ShouldCellUpdate 单元格是否需重建（官方 shouldCellUpdate；返回 false=
+	// 跳过该格内容更新，复用上帧）。
+	ShouldCellUpdate func(value any, row map[string]any, col TableColumn) bool
+	// OnCell 单元格级渲染控制（官方 onCell 等价：返回列合并/对齐等修饰）。
+	OnCell func(row map[string]any, index int) TableCellMods
+	// OnHeaderCell 表头单元格修饰（官方 onHeaderCell 等价）。
+	OnHeaderCell func() TableCellMods
 	// Children 列分组（官方 ColumnGroup）.
 	Children []TableColumn
+}
+
+// TableCellMods 单元格级修饰（官方 onCell/onHeaderCell 返回值等价）。
+type TableCellMods struct {
+	ColSpan int
+	RowSpan int
+	Align   string
+}
+
+// TableSelection 自定义选择菜单项（官方 selections）。
+type TableSelection struct {
+	Label string
+	Value string
 }
 
 // TableRowSelection configures row selection（官方 rowSelection）.
@@ -84,6 +104,17 @@ type TableRowSelection struct {
 	PreserveSelectedRowKeys bool
 	// RenderCell custom checkbox column render（官方 renderCell）.
 	RenderCell func(checked bool, row map[string]any, index int) Widget
+	// HideSelectAll 隐藏全选（官方 hideSelectAll）.
+	HideSelectAll bool
+	// CheckStrictly 父子选择独立（官方 checkStrictly；树表）。
+	CheckStrictly bool
+	// 选择列定制（官方 columnTitle/columnWidth/fixed/align）.
+	ColumnTitle  string
+	ColumnWidth  float64
+	ColumnFixed  string
+	Align        string
+	// Selections 自定义选择菜单项（官方 selections）。
+	Selections []TableSelection
 	OnChange   func(keys []string, rows []map[string]any)
 	OnSelect   func(row map[string]any, selected bool, rows []map[string]any)
 	OnSelectAll func(selected bool, rows []map[string]any, changed []map[string]any)
@@ -110,6 +141,15 @@ type TableExpandable struct {
 	ExpandIcon func(expanded bool, row map[string]any, toggle func()) Widget
 	// ExpandedExtraHeight 展开内容高度（桌面虚拟列表必需的显式度量；官方自动测高）。
 	ExpandedExtraHeight float64
+	// 展开列定制（官方 childrenColumnName/indentSize/expandedRowOffset/
+	// expandedRowClassName/columnTitle/columnWidth/fixed）.
+	ChildrenColumnName   string
+	IndentSize           float64
+	ExpandedRowOffset    float64
+	ExpandedRowClassName func(row map[string]any) string
+	ColumnTitle          string
+	ColumnWidth          float64
+	ColumnFixed          string
 	OnExpand    func(expanded bool, row map[string]any)
 	OnExpandedRowsChange func(keys []string)
 }

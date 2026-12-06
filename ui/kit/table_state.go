@@ -69,7 +69,7 @@ func (s *tableState) Build(ctx BuildContext) Widget {
 		s.props.Controller.state = s
 	}
 	r := ResolveTable(ctx.Theme(), s.props)
-	s.buildModel(r)
+	s.buildModel(ctx.ScopeCtx(), r)
 	return s.buildTable(ctx, r)
 }
 

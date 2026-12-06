@@ -18,6 +18,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -144,7 +145,8 @@ func tableResponsiveOK(resp []string, breakpoint string) bool {
 }
 
 // buildLayout flattens grouped columns into leaves + computes widths.
-func (s *tableState) buildLayout(r TableResolved) ([]tableLeaf, int, float64, bool, bool, bool) {
+// ctx 供 auto 布局测量列内容宽（fixed 布局不测量）。
+func (s *tableState) buildLayout(ctx ScopeCtx, r TableResolved) ([]tableLeaf, int, float64, bool, bool, bool) {
 	p := s.props
 	showHeader := TableShowHeader(p)
 	expandCol := p.Expandable != nil && p.Expandable.ExpandedRowRender != nil
@@ -153,11 +155,25 @@ func (s *tableState) buildLayout(r TableResolved) ([]tableLeaf, int, float64, bo
 	}
 	selCol := p.RowSelection != nil
 	leaves := make([]tableLeaf, 0, len(p.Columns)+2)
+	selW, selFixed := r.SelectionW, ""
+	if p.RowSelection != nil {
+		if p.RowSelection.ColumnWidth > 0 {
+			selW = p.RowSelection.ColumnWidth
+		}
+		selFixed = p.RowSelection.ColumnFixed
+	}
 	if selCol {
-		leaves = append(leaves, tableLeaf{key: "__selection__", width: r.SelectionW, selCol: true})
+		leaves = append(leaves, tableLeaf{key: "__selection__", width: selW, selCol: true, fixed: selFixed})
+	}
+	expW, expFixed := r.SelectionW, ""
+	if p.Expandable != nil {
+		if p.Expandable.ColumnWidth > 0 {
+			expW = p.Expandable.ColumnWidth
+		}
+		expFixed = p.Expandable.ColumnFixed
 	}
 	if expandCol {
-		leaves = append(leaves, tableLeaf{key: "__expand__", width: r.SelectionW, expandCol: true})
+		leaves = append(leaves, tableLeaf{key: "__expand__", width: expW, expandCol: true, fixed: expFixed})
 	}
 	if p.DragSorting {
 		leaves = append(leaves, tableLeaf{key: "__drag__", width: 40, dragCol: true})
@@ -186,6 +202,7 @@ func (s *tableState) buildLayout(r TableResolved) ([]tableLeaf, int, float64, bo
 	if totalW <= 0 {
 		totalW = FormWidthOfTable(p)
 	}
+	autoLayout := p.TableLayout == "auto"
 	explicit := 0.0
 	auto := 0
 	for i := range leaves {
@@ -195,6 +212,12 @@ func (s *tableState) buildLayout(r TableResolved) ([]tableLeaf, int, float64, bo
 		}
 		if leaves[i].col.Width > 0 {
 			leaves[i].width = leaves[i].col.Width
+			explicit += leaves[i].width
+			continue
+		}
+		// auto 布局：测量列内容宽（表头标题 + 各行单元格文本）作为列宽。
+		if autoLayout && leaves[i].col.Key != "" {
+			leaves[i].width = tableAutoColWidth(ctx, r, leaves[i].col, p.Rows)
 			explicit += leaves[i].width
 			continue
 		}
@@ -230,6 +253,41 @@ func (s *tableState) buildLayout(r TableResolved) ([]tableLeaf, int, float64, bo
 		}
 	}
 	return leaves, headerRows, contentW, showHeader, expandCol, selCol
+}
+
+// tableAutoColWidth 测量一列的内容宽（表头标题 + 各行单元格文本），取最大
+// 并加内距、兜底最小宽（官方 tableLayout=auto 等价）。
+func tableAutoColWidth(ctx ScopeCtx, r TableResolved, col TableColumn, rows []map[string]any) float64 {
+	face := ctx.Face
+	seed := ctx.Theme
+	measure := func(s string) float64 {
+		if s == "" {
+			return 0
+		}
+		lbl := prim.NewLabel(prim.LabelProps{
+			Text:  s,
+			Style: prim.TextStyle{FontSize: r.FontSize, Weight: 400},
+			Seed:  seed,
+			Face:  face,
+		})
+		return lbl.MeasureWidth(s)
+	}
+	w := measure(col.Title)
+	for _, row := range rows {
+		v := tablePathGet(row, col.DataIndex)
+		if tw := measure(tableValueString(v)); tw > w {
+			w = tw
+		}
+	}
+	minW := col.MinWidth
+	if minW <= 0 {
+		minW = 40
+	}
+	need := w + 2*r.CellPadInline
+	if need < minW {
+		need = minW
+	}
+	return need
 }
 
 // FormWidthOfTable resolves the table width（默认 900）.
@@ -476,6 +534,10 @@ func (s *tableState) toggleAll(selected bool) {
 		if cb := p.RowSelection.GetCheckboxProps; cb != nil && cb(rv.Data).Disabled {
 			continue
 		}
+		// checkStrictly：树表全选跳过父行（父子选择独立）。
+		if p.RowSelection.CheckStrictly && rv.HasChildren {
+			continue
+		}
 		if !controlled {
 			if selected {
 				s.selected[rv.Key] = true
@@ -556,12 +618,21 @@ func (s *tableState) toggleExpand(row map[string]any, idx int, expanded bool) {
 	s.requestWake()
 }
 
+// expandChildrenName resolves the tree-children field name（官方
+// childrenColumnName，默认 "children"）。
+func expandChildrenName(p TableProps) string {
+	if p.Expandable != nil && p.Expandable.ChildrenColumnName != "" {
+		return p.Expandable.ChildrenColumnName
+	}
+	return "children"
+}
+
 // tableHasChildren reports row children.
-func tableRowChildren(row map[string]any) []map[string]any {
-	if v, ok := row["children"].([]map[string]any); ok {
+func tableRowChildren(row map[string]any, name string) []map[string]any {
+	if v, ok := row[name].([]map[string]any); ok {
 		return v
 	}
-	if v, ok := row["children"].([]any); ok {
+	if v, ok := row[name].([]any); ok {
 		out := make([]map[string]any, 0, len(v))
 		for _, x := range v {
 			if m, ok := x.(map[string]any); ok {
@@ -574,9 +645,9 @@ func tableRowChildren(row map[string]any) []map[string]any {
 }
 
 // buildModel runs the pipeline.
-func (s *tableState) buildModel(r TableResolved) {
+func (s *tableState) buildModel(ctx ScopeCtx, r TableResolved) {
 	p := s.props
-	leaves, headerRows, contentW, showHeader, expandCol, selCol := s.buildLayout(r)
+	leaves, headerRows, contentW, showHeader, expandCol, selCol := s.buildLayout(ctx, r)
 	s.model = tableModel{
 		leaves: leaves, headerRows: headerRows, contentW: contentW,
 		showHeader: showHeader, expandColOn: expandCol, selColOn: selCol,
@@ -609,11 +680,11 @@ func (s *tableState) buildModel(r TableResolved) {
 			var mark func(rows []map[string]any)
 			mark = func(rows []map[string]any) {
 				for i, row := range rows {
-					if len(tableRowChildren(row)) == 0 {
+					if len(tableRowChildren(row, expandChildrenName(p))) == 0 {
 						continue
 					}
 					s.expanded[tableRowKeyFn(p)(row, i)] = true
-					mark(tableRowChildren(row))
+					mark(tableRowChildren(row, expandChildrenName(p)))
 				}
 			}
 			mark(p.Rows)
@@ -645,7 +716,7 @@ func (s *tableState) buildModel(r TableResolved) {
 			if !s.rowPassesFilters(display) {
 				continue
 			}
-			children := tableRowChildren(row)
+			children := tableRowChildren(row, expandChildrenName(p))
 			expandableRow := len(children) > 0
 			if !expandableRow && p.Expandable != nil && p.Expandable.ExpandedRowRender != nil {
 				if p.Expandable.RowExpandable == nil || p.Expandable.RowExpandable(row) {
@@ -767,24 +838,36 @@ func (s *tableState) buildModel(r TableResolved) {
 	for i := range visible {
 		for j := range leaves {
 			l := leaves[j]
-			if l.selCol || l.expandCol || l.dragCol || l.col.ColSpan == nil && l.col.RowSpan == nil {
+			if l.selCol || l.expandCol || l.dragCol {
 				continue
 			}
-			if l.col.ColSpan != nil {
+			// 单元格修饰：OnCell 优先，回退 ColSpan/RowSpan 函数。
+			colSpan, rowSpan := 1, 1
+			if l.col.OnCell != nil {
+				m := l.col.OnCell(visible[i].Display, i)
+				colSpan, rowSpan = m.ColSpan, m.RowSpan
+			}
+			if colSpan <= 1 && l.col.ColSpan != nil {
 				if n := l.col.ColSpan(visible[i].Display, i); n > 1 {
-					spans[i][j].ColSpan = n
-					for k := 1; k < n && j+k < len(leaves); k++ {
-						spans[i][j+k].Covered = true
-					}
+					colSpan = n
 				}
 			}
-			if l.col.RowSpan != nil {
+			if rowSpan <= 1 && l.col.RowSpan != nil {
 				if n := l.col.RowSpan(visible[i].Display, i); n > 1 {
-					spans[i][j].RowSpan = n
-					for k := 1; k < n && i+k < len(visible); k++ {
-						if j < len(spans[i+k]) {
-							spans[i+k][j].Covered = true
-						}
+					rowSpan = n
+				}
+			}
+			spans[i][j].ColSpan = colSpan
+			spans[i][j].RowSpan = rowSpan
+			if colSpan > 1 {
+				for k := 1; k < colSpan && j+k < len(leaves); k++ {
+					spans[i][j+k].Covered = true
+				}
+			}
+			if rowSpan > 1 {
+				for k := 1; k < rowSpan && i+k < len(visible); k++ {
+					if j < len(spans[i+k]) {
+						spans[i+k][j].Covered = true
 					}
 				}
 			}

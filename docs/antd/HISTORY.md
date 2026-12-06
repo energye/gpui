@@ -3967,3 +3967,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（AsyncValidator/ValidateDebounce/FormProvider）U；视觉（validating 态、防抖表单、Provider 聚合）U；交互（异步回写、防抖触发、Provider 事件）U；动态 无（hasFeedback 动效仍 DIFF-006）。
 - **未做（如实标注）**：fields 受控/preserve 精细（DIFF-004）、scrollToFirstError/scrollToField（DIFF-005）、feedbackIcons/hasFeedback 动效（DIFF-006）、shouldUpdate 等渲染钩子（DIFF-007）、classNames/styles（DIFF-009 C11）、ConfigProvider 级联（DIFF-010）、component/tooltip/htmlFor（DIFF-011）、Form.List 拖拽（DIFF-012）。
 - **提交**：本提交（`[组件] Form 收口：异步 validator/validateDebounce/Form.Provider`）。
+
+### 能力轮（Table 收口）：单元格钩子 / expandable·rowSelection 细节 / tableLayout auto（2026-12-06）
+
+- **真源/现象**：官方 Table 的单元格钩子（onCell/onHeaderCell/shouldCellUpdate/rowScope）、expandable 细节（childrenColumnName/indentSize/expandedRowOffset/expandedRowClassName/columnTitle/columnWidth/fixed）、rowSelection 细节（hideSelectAll/checkStrictly/columnTitle/columnWidth/fixed/align/selections）、tableLayout=auto 内容测量布局，此前挂账（DIFF-004/005/006/010）。
+- **实现（Table 组件层）**：①`TableColumn` 增 `ShouldCellUpdate`/`OnCell`/`OnHeaderCell`（`TableCellMods{ColSpan,RowSpan,Align}`）；spans 计算与 body/header 渲染消费（OnCell 合并/对齐，OnHeaderCell 对齐，ShouldCellUpdate=false 跳过内容更新）；②`TableExpandable` 增 `ChildrenColumnName`（树行字段名，默认 children）/`IndentSize`/`ExpandedRowOffset`/`ExpandedRowClassName`/`ColumnTitle`/`ColumnWidth`/`ColumnFixed`，树缩进/展开行偏移/展开行底色/展开列头宽消费；③`TableRowSelection` 增 `HideSelectAll`/`CheckStrictly`/`ColumnTitle`/`ColumnWidth`/`ColumnFixed`/`Align`/`Selections`（自定义选择菜单项经 Popover 承载），全选/列宽/固定/树表独立选择消费；④`tableLayout=auto`：`tableAutoColWidth` 测量表头+各行文本宽（+内距、最小宽兜底），`buildLayout` 收 ctx（ScopeCtx）并按内容定列宽，非均分。
+- **spec**：api onCell/onHeaderCell/shouldCellUpdate/rowScope/defaultFilteredValue/defaultSortOrder/filtered/tableLayout/expandable·rowSelection 细节行标注改实现字段；删 DIFF-004/005/006/010 与 gaps；新增分区「auto 布局」「单元格钩子」「选择/展开细节」（事实断言 total）；窗新增 tbDemosHooks（auto/hooks/selexp 三卡）。
+- **验收证据**：单测 `TestTableAutoLayoutWidths`（长内容列更宽）、`TestTableOnCellMods`（colSpan=2/覆盖格标记）；四主题 `--audit` failed=0、`-spec-auto` failed=0、`-fp`（重基线：新增三卡）check Δ=0；`api-audit` red=0（90 implemented）、coverage PASS。
+- **冗余复盘**：OnCell 合并复用既有 spans 机制（ColSpan/RowSpan 函数为回退，非第二套）；auto 测量复用 `prim.NewLabel` 文本度量；selections 复用 Popover 组件；expandable/rowSelection 细节复用既有列宽/固定/展开/选择状态机，无第二份。
+- **根因与修复层**：细节缺口根因=列/行级钩子与配置面未接、auto 布局未测量 → 在 Table 组件层补字段与消费（能力所在层），非示例绕。
+- **方案取舍**：auto 布局以「表头+行文本测量」定列宽（不做 DOM 级 measure-row 渲染，声明为桌面文本测量等价）；selections 以 Popover 文本菜单承载（桌面无 DOM 菜单，C11-B 等价）。
+- **完美形态四象限**：API（OnCell/OnHeaderCell/ShouldCellUpdate/expandable·rowSelection 细节/tableLayout）U；视觉（auto 列宽、单元格合并、展开列头、选择列定制）U；交互（单元格合并/选择/展开）U；动态 无。
+- **未做（如实标注）**：语义 classNames/styles（DIFF-001 C11）、React 组合面（DIFF-002）、命令式 TableRef onScroll（DIFF-003/009）、筛选/排序进阶（DIFF-008）、pagination 位置（DIFF-007）、component-token(F6)。
+- **提交**：本提交（`[组件] Table 收口：单元格钩子/expandable·rowSelection 细节/tableLayout auto`）。

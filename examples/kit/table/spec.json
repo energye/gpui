@@ -295,7 +295,7 @@
       "table": "Table",
       "parent": "table",
       "desc": "表格元素的 [table-layout](https://developer.mozilla.org/zh-CN/docs/Web/CSS/table-layout) 属性，设为 `fixed` 表示内容不会影响列的布局",
-      "kit": "diff:DIFF-010"
+      "kit": "TableProps.TableLayout"
     },
     {
       "name": "title",
@@ -414,7 +414,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "默认筛选值",
-      "kit": "diff:DIFF-004"
+      "kit": "TableColumn.FilteredValue"
     },
     {
       "name": "filterResetToDefaultFilteredValue",
@@ -423,7 +423,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "点击重置按钮的时候，是否恢复默认筛选值",
-      "kit": "diff:DIFF-004"
+      "kit": "TableColumn.FilteredValue"
     },
     {
       "name": "defaultSortOrder",
@@ -432,7 +432,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "默认排序顺序",
-      "kit": "diff:DIFF-004"
+      "kit": "TableColumn.SortOrder"
     },
     {
       "name": "ellipsis",
@@ -460,7 +460,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "标识数据是否经过过滤，筛选图标会高亮",
-      "kit": "diff:DIFF-004"
+      "kit": "TableColumn.FilteredValue"
     },
     {
       "name": "filteredValue",
@@ -554,7 +554,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "React 需要的 key，如果已经设置了唯一的 `dataIndex`，可以忽略这个属性",
-      "kit": "TableColumn.Key"
+      "kit": "TableSelection.Value"
     },
     {
       "name": "render",
@@ -583,7 +583,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "设置列范围",
-      "kit": "diff:DIFF-004"
+      "kit": "TableColumn.OnCell"
     },
     {
       "name": "shouldCellUpdate",
@@ -593,7 +593,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "自定义单元格渲染时机",
-      "kit": "diff:DIFF-004"
+      "kit": "TableColumn.ShouldCellUpdate"
     },
     {
       "name": "showSorterTooltip",
@@ -687,7 +687,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "设置单元格属性",
-      "kit": "diff:DIFF-004"
+      "kit": "TableRowSelection.RenderCell"
     },
     {
       "name": "onFilter",
@@ -705,7 +705,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "设置头部单元格属性",
-      "kit": "diff:DIFF-004"
+      "kit": "TableColumn.OnHeaderCell"
     },
     {
       "name": "title",
@@ -742,7 +742,7 @@
       "table": "expandable",
       "parent": "expandable",
       "desc": "指定树形结构的列名",
-      "kit": "diff:DIFF-005"
+      "kit": "TableExpandable.ChildrenColumnName"
     },
     {
       "name": "columnTitle",
@@ -752,7 +752,7 @@
       "table": "expandable",
       "parent": "expandable",
       "desc": "自定义展开列表头",
-      "kit": "diff:DIFF-005"
+      "kit": "TableRowSelection.ColumnTitle"
     },
     {
       "name": "columnWidth",
@@ -761,7 +761,7 @@
       "table": "expandable",
       "parent": "expandable",
       "desc": "自定义展开列宽度",
-      "kit": "diff:DIFF-005"
+      "kit": "TableRowSelection.ColumnWidth"
     },
     {
       "name": "defaultExpandAllRows",
@@ -789,7 +789,7 @@
       "table": "expandable",
       "parent": "expandable",
       "desc": "展开行的 className",
-      "kit": "diff:DIFF-005"
+      "kit": "TableExpandable.ExpandedRowClassName"
     },
     {
       "name": "expandedRowKeys",
@@ -835,7 +835,7 @@
       "table": "expandable",
       "parent": "expandable",
       "desc": "控制展开图标是否固定，可选 `true` `'left'` `'right'`",
-      "kit": "diff:DIFF-005"
+      "kit": "TableRowSelection.ColumnFixed"
     },
     {
       "name": "indentSize",
@@ -844,7 +844,7 @@
       "table": "expandable",
       "parent": "expandable",
       "desc": "展示树形数据时，每层缩进的宽度，以 px 为单位",
-      "kit": "diff:DIFF-005"
+      "kit": "TableExpandable.IndentSize"
     },
     {
       "name": "rowExpandable",
@@ -892,7 +892,7 @@
       "table": "expandable",
       "parent": "expandable",
       "desc": "废弃：展开行的偏移列数，设置后会强制将其前面的列设为固定列。请改用 `Table.EXPAND_COLUMN` 并通过列顺序控制位置",
-      "kit": "diff:DIFF-005"
+      "kit": "TableExpandable.ExpandedRowOffset"
     },
     {
       "name": "align",
@@ -902,7 +902,7 @@
       "table": "rowSelection",
       "parent": "rowselection",
       "desc": "设置选择列的对齐方式",
-      "kit": "diff:DIFF-006"
+      "kit": "TableRowSelection.Align"
     },
     {
       "name": "checkStrictly",
@@ -912,7 +912,7 @@
       "table": "rowSelection",
       "parent": "rowselection",
       "desc": "checkable 状态下节点选择完全受控（父子数据选中状态不再关联）",
-      "kit": "diff:DIFF-006"
+      "kit": "TableRowSelection.CheckStrictly"
     },
     {
       "name": "columnTitle",
@@ -921,7 +921,7 @@
       "table": "rowSelection",
       "parent": "rowselection",
       "desc": "自定义列表选择框标题",
-      "kit": "diff:DIFF-006"
+      "kit": "TableRowSelection.ColumnTitle"
     },
     {
       "name": "columnWidth",
@@ -930,7 +930,7 @@
       "table": "rowSelection",
       "parent": "rowselection",
       "desc": "自定义列表选择框宽度",
-      "kit": "diff:DIFF-006"
+      "kit": "TableRowSelection.ColumnWidth"
     },
     {
       "name": "fixed",
@@ -939,7 +939,7 @@
       "table": "rowSelection",
       "parent": "rowselection",
       "desc": "把选择框列固定在左边",
-      "kit": "diff:DIFF-006"
+      "kit": "TableRowSelection.ColumnFixed"
     },
     {
       "name": "getCheckboxProps",
@@ -957,7 +957,7 @@
       "table": "rowSelection",
       "parent": "rowselection",
       "desc": "标题选择框的默认属性配置",
-      "kit": "diff:DIFF-006"
+      "kit": "TableRowSelection.GetCheckboxProps"
     },
     {
       "name": "hideSelectAll",
@@ -967,7 +967,7 @@
       "table": "rowSelection",
       "parent": "rowselection",
       "desc": "隐藏全选勾选框与自定义选择项",
-      "kit": "diff:DIFF-006"
+      "kit": "TableRowSelection.HideSelectAll"
     },
     {
       "name": "preserveSelectedRowKeys",
@@ -1014,7 +1014,7 @@
       "table": "rowSelection",
       "parent": "rowselection",
       "desc": "自定义选择项 [配置项](#selection), 设为 `true` 时使用默认选择项",
-      "kit": "diff:DIFF-006"
+      "kit": "TableRowSelection.Selections"
     },
     {
       "name": "type",
@@ -1033,7 +1033,7 @@
       "table": "rowSelection",
       "parent": "rowselection",
       "desc": "设置单元格属性，用法与 Column 的 `onCell` 相同",
-      "kit": "diff:DIFF-006"
+      "kit": "TableRowSelection.RenderCell"
     },
     {
       "name": "onChange",
@@ -1088,7 +1088,7 @@
       "table": "selection",
       "parent": "selection",
       "desc": "React 需要的 key，建议设置",
-      "kit": "diff:DIFF-006"
+      "kit": "TableSelection.Value"
     },
     {
       "name": "text",
@@ -1097,7 +1097,7 @@
       "table": "selection",
       "parent": "selection",
       "desc": "选择项显示的文字",
-      "kit": "diff:DIFF-006"
+      "kit": "TableSelection.Label"
     },
     {
       "name": "onSelect",
@@ -1106,7 +1106,7 @@
       "table": "selection",
       "parent": "selection",
       "desc": "选择项点击回调",
-      "kit": "diff:DIFF-006"
+      "kit": "TableRowSelection.OnSelect"
     }
   ],
   "semanticDom": [
@@ -4559,27 +4559,6 @@
       "why": "平台语义"
     },
     {
-      "id": "DIFF-004",
-      "item": "单元格钩子与默认受控（defaultFilteredValue/defaultSortOrder/filtered/shouldCellUpdate/onCell/onHeaderCell/rowScope）",
-      "official": "单元格级渲染控制",
-      "kit": "ColSpan/RowSpan 类型化替代；默认值挂账",
-      "why": "渲染优化"
-    },
-    {
-      "id": "DIFF-005",
-      "item": "expandable 细节（childrenColumnName/columnTitle/columnWidth/fixed/indentSize/expandedRowOffset/expandedRowClassName）",
-      "official": "展开列定制",
-      "kit": "默认 children/24px 缩进；其余挂账",
-      "why": "分期"
-    },
-    {
-      "id": "DIFF-006",
-      "item": "rowSelection/selections 细节（align/columnTitle/columnWidth/fixed/checkStrictly/getTitleCheckboxProps/hideSelectAll/selections/onCell）",
-      "official": "选择列定制与自定义选择菜单",
-      "kit": "checkbox/radio 基础面；菜单族挂账",
-      "why": "分期"
-    },
-    {
       "id": "DIFF-007",
       "item": "pagination placement/position",
       "official": "分页位置",
@@ -4599,13 +4578,6 @@
       "official": "原生节点句柄",
       "kit": "无 DOM 对应物",
       "why": "平台语义"
-    },
-    {
-      "id": "DIFF-010",
-      "item": "tableLayout auto 测量",
-      "official": "auto 布局测量行",
-      "kit": "固定列宽；measure-row-render 卡以显式宽度演示",
-      "why": "分期"
     }
   ],
   "benchmark": {
@@ -4626,11 +4598,8 @@
       "component-token F6",
       "React 组合面",
       "表 ref",
-      "单元格钩子",
-      "展开/选择细节",
       "分页位置",
-      "筛选进阶",
-      "auto 布局"
+      "筛选进阶"
     ]
   },
   "case": {
@@ -4683,6 +4652,9 @@
         "自定义单元格省略提示",
         "动态控制表格属性",
         "响应式",
+        "auto 布局",
+        "单元格钩子",
+        "选择/展开细节",
         "功能 API 表"
       ],
       "apiRows": 112,
@@ -6457,6 +6429,54 @@
             "given": {
               "scrollTo": "tb-responsive#bp-md"
             }
+          }
+        ]
+      },
+      {
+        "name": "auto 布局",
+        "cases": [
+          {
+            "name": "TB-auto1 auto 布局面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.auto.total",
+                "expect": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "单元格钩子",
+        "cases": [
+          {
+            "name": "TB-hooks1 单元格钩子面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.hooks.total",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "选择/展开细节",
+        "cases": [
+          {
+            "name": "TB-selexp1 选择/展开细节面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.selexp.total",
+                "expect": 1
+              }
+            ]
           }
         ]
       },
