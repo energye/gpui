@@ -64,6 +64,16 @@ func (s *tagState) Build(ctx BuildContext) Widget {
 		s.inst.updateProps(s.props)
 	}
 	s.syncTicker(ctx)
+	if s.closing {
+		// 官方退出：width→0 + scale→0（0.2s）。外层 SizedBox 收缩驱动兄弟回流，
+		// 组件内部 clip 裁掉右缘内容。
+		w, h := s.inst.Size()
+		w *= 1 - s.phase
+		if w < 0 {
+			w = 0
+		}
+		return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
+	}
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
@@ -131,6 +141,9 @@ func (t *tagTicker) Tick(dt float64) bool {
 			s.inst.SetAnim(1, false)
 		} else {
 			s.inst.SetAnim(s.phase, s.closing)
+			if s.closing {
+				s.SetState(func() {}) // 宽度折叠走布局：每帧重建收缩盒
+			}
 			active = true
 		}
 	}

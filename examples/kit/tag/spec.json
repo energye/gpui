@@ -1419,13 +1419,6 @@
       "official": "<a href> 浏览器导航",
       "kit": "TagProps.Href 标记链接态 + OnLinkClick 回调（桌面无导航）",
       "why": "平台边界（Button.href 同口径）"
-    },
-    {
-      "id": "DIFF-005",
-      "item": "退出动画 width 折叠",
-      "official": "exit opacity→0 width→0 scale→0（0.2s）",
-      "kit": "opacity→0 + scale→0（transform 层 paint-only；width 折叠≈scale 视觉等价）",
-      "why": "桌面 transform 语义"
     }
   ],
   "benchmark": {
@@ -2299,7 +2292,7 @@
                 "kind": "colorDelta",
                 "anchor": "tag#83",
                 "min_delta": 0.3,
-                "note": "exit opacity/scale 0.2s（DIFF-005）"
+                "note": "exit opacity/scale/width 0.2s"
               }
             ]
           },
@@ -2320,6 +2313,38 @@
                 "kind": "fact",
                 "expr": "fact:demo.closed.anim-tag1",
                 "expect": true
+              }
+            ]
+          },
+          {
+            "name": "TAG-a3 退出宽度折叠（真窗）",
+            "mode": "real-window",
+            "theme": "default",
+            "given": {
+              "scrollTo": "tag#85"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "close#85",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "ms:70"
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "tag#85",
+                "w_max": 50,
+                "h_min": 18,
+                "h_max": 22,
+                "note": "官方退出 width→0：0.2s 中段宽度已小于原宽（≈57）；塌缩失效则仍≈57 红"
               }
             ]
           }

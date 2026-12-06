@@ -4059,4 +4059,18 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：进入/离开动效（DIFF-004 仍挂瞬现）；PauseOnHover/点击/关闭命中（消息与卡片交互面未接线，仍为真实缺口待专项）；静态方法/thenable（DIFF-001/002 G2 声明面）。
 - **提交**：本提交（`[组件] Message/Notification duration 时钟 + OverlayBand`）。
 
+### 能力轮（Tag 退出宽度折叠，2026-12-06）
+
+- **真源/现象**：官方 Tag 关闭退出 `opacity→0 + width→0 + scale→0`（motionDurationMid 0.2s，rc-motion 展开/收起）；现状仅 opacity+scale（transform 层 paint-only），布局宽度不变、兄弟标签不回流，DIFF-005 如实挂账。
+- **实现（Tag 专属）**：tagState.Build 在 closing 时返回 `SizedBox(inst.Width()×(1−phase), h, tagRoot)`，TightChild 逼根区宽度随之收缩（clip 裁右缘、文字不重排）；tagTicker 在 closing 阶段每帧 `SetState` 驱动布局回流（仅 0.2s，静置零成本）；scale/opacity 仍保留（官方三量同退）。
+- **spec**：删 DIFF-005 与对应注记；「添加动画」新增 TAG-a3：点击 close#85 → wait 70ms → geometry w_max=50（原宽≈57，塌缩失效必红）。
+- **验收证据**：四主题 `-spec-auto` failed=0、四主题 `--audit` failed=0（TAG-a3 实测 34.1×22 mid-anim）、四主题 `-fp check` Δ≤1 红=0、api-audit red=0（23 implemented+4 diff）、coverage PASS、officialcheck（--ours）red=0/unmatched=0。
+- **冗余复盘**：复用既有 tagState phase/ticker 与 SetAnim，不引入第二套动画时钟；宽度收缩用标准 SizedBox+TightChild 布局通道，未手写布局算法。
+- **根因与修复层**：根因=退出只有 paint 变换、没有布局宽度动画；修复落在 Tag 组件状态/布局层（能力所在层），示例无绕行。
+- **方案取舍**：宽度收缩驱动兄弟回流（官方 DOM inline-flex 语义），内容裁切不做文本重排（官方 overflow hidden 等价）；动画期间每帧重建仅限 closing 0.2s，不牺牲静置 retained。
+- **完美形态四象限**：API 无新增；视觉（width/scale/opacity 三量同退）U；交互（关闭链不变）U；动态（0.2s 布局动画 + 结束移除）U。
+- **未做（如实标注）**：classNames/styles/target/href 仍为 C11/平台声明差异（DIFF-001..004）。
+- **提交**：本提交（`[组件] Tag 退出宽度折叠`）。
+
+
 
