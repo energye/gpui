@@ -4097,6 +4097,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：进入/离开动效（DIFF-004 瞬现）、静态方法/thenable（DIFF-001/002 G2 声明面）、notification Esc 关闭/键盘焦点（待后续）、未 keyed 条目 pauseOnHover（Core 按 key 语义限制）。
 - **提交**：本提交（`[组件] Message/Notification 点击/关闭/悬停命中`）。
 
+### 动效轮（Message/Notification DIFF-004 进入/离开，2026-12-06）
+
+- **真源**：官方 message `getMotion` = `message-fade`（fadeIn/fadeOut opacity 0↔1，initMotion 时长 motionDurationMid、linear）；notification = `notification-fade` + placement transform（`notificationMotionOffset=64`，topRight/bottomRight x+64、left x−64、top y−64、bottom y+64），duration 同为 motionDurationMid。
+- **实现（宿主渲染层，Core 不改）**：①Message：`phases map[id]progress` + `ghosts`（移除条目快照在旧槽位淡出）；paint 用 `fadeAlpha` 缩放 bg/icon/text alpha；`advanceAnim(dt)` 推进并清 ghost；②Notification：同相位机制 + `notificationMotionOffset(placement, 1-alpha)` 在 paintCard 里 `DC.Push/Translate`（入场从 64px 外滑入、离场滑出）；标题/描述/操作/关闭/进度条全部按 alpha 淡出；③宿主 ticker 启停条件改为 `HasTimed() || Animating()`，reduced-motion 时 `Animating()=false` 并吸附；④种子初始栈 `settleAnim()` 直接置满（演示窗静态基线稳定，入场动效只对用户触发的新消息）。
+- **spec**：message/notification 删除 DIFF-004 与 gaps/notes 对应项（DIFF-001..003 保留）。
+- **验收证据**：单测 `TestMessageHostFadeMotion`/`TestNotificationHostFadeMotion`（进入相位 0→1、移除生成 ghost→清空、reduced-motion 吸附）；两组件四主题 `-spec-auto` failed=0、四主题 `--audit` failed=0、四主题 `-fp check` Δ=0、api-audit red=0、coverage PASS、officialcheck 0 红 0 unmatched。
+- **冗余复盘**：复用 motionSeconds/MotionConfig 与宿主动画相位（Tag/Segmented 同范式）；ghost 只存条目快照，不复制队列逻辑；placement 位移直接映射官方单 token（64），无第二套 motion 参数表。
+- **根因与修复层**：根因=宿主只画静态帧、没有进入/离开生命周期（假绿"动效 P1"一直未落）；修复在 Message/Notification 宿主渲染层，Core 语义与示例结构不动。
+- **方案取舍**：fade 用线性 alpha（官方 initMotion timing linear）；notification 位移按 placement 单值 64（官方 token）；种子栈不入场以避免演示基线抖动——用户新开消息仍完整播入场。
+- **完美形态四象限**：API（+Animating/advanceAnim 查询口）U；视觉（fade + 64px 位移）U；交互（无回归）U；动态（进入/离开 + reduced-motion）U。
+- **未做（如实标注）**：静态方法/thenable（DIFF-001/002 G2 声明面）、classNames（DIFF-003 C11）；未 keyed 条目 pauseOnHover（Core 按 key 语义）。
+- **提交**：本提交（`[组件] Message/Notification 进入离开动效（DIFF-004）`）。
+
+
 
 
 

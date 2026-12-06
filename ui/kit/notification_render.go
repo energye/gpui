@@ -38,6 +38,20 @@ type NotificationHostInstance struct {
 	canvasH   float64
 	hoverKey  string
 	onChanged func()
+
+	// 进入/离开 fade + placement 位移（官方 notification-fade / motionOffset 64）。
+	phases map[uint64]float64
+	live   map[uint64]notificationCardLayout
+	order  []uint64
+	ghosts []notificationGhost
+}
+
+// notificationGhost is one leaving card fading/sliding at its old slot.
+type notificationGhost struct {
+	lay    notificationCardLayout
+	k      int
+	phase  float64
+	startA float64
 }
 
 type notificationCardLayout struct {
@@ -53,7 +67,7 @@ type notificationCardLayout struct {
 // BuildNotificationHost constructs one Notification host render subtree.
 func BuildNotificationHost(ctx ScopeCtx, p NoticeQueueProps) *NotificationHostInstance {
 	c := ctx.Normalize()
-	in := &NotificationHostInstance{props: p, ctx: c}
+	in := &NotificationHostInstance{props: p, ctx: c, phases: map[uint64]float64{}, live: map[uint64]notificationCardLayout{}}
 	in.core = BuildNoticeQueue(c, p)
 	in.refresh()
 	return in
@@ -198,6 +212,36 @@ func (in *NotificationHostInstance) refresh() {
 		}
 		in.cards[i] = lay
 	}
+	// 进入/离开相位同步：新卡 phase=0；消失卡转 ghost 淡出（placement 位移）。
+	newLive := make(map[uint64]notificationCardLayout, len(in.cards))
+	newOrder := make([]uint64, len(in.cards))
+	for i := range in.cards {
+		lay := in.cards[i]
+		id := lay.entry.ID
+		newOrder[i] = id
+		newLive[id] = lay
+		if _, ok := in.phases[id]; !ok {
+			in.phases[id] = 0
+		}
+	}
+	if len(in.live) > 0 {
+		for i, id := range in.order {
+			if _, ok := newLive[id]; ok {
+				continue
+			}
+			if lay, ok := in.live[id]; ok {
+				alpha := in.phases[id]
+				if alpha <= 0 {
+					alpha = 1
+				}
+				in.ghosts = append(in.ghosts, notificationGhost{lay: lay,
+					k: len(in.order) - 1 - i, phase: 0, startA: alpha})
+			}
+			delete(in.phases, id)
+		}
+	}
+	in.live = newLive
+	in.order = newOrder
 	in.canvasH = 1
 	if len(in.cards) > 0 {
 		in.canvasH = 0
@@ -255,27 +299,47 @@ func (in *NotificationHostInstance) paint(pc *rendering.PaintContext, size rende
 	y := 0.0
 	for k := 0; k < len(in.cards); k++ {
 		lay := in.cards[len(in.cards)-1-k]
-		in.paintCard(pc, lay, y, ch)
+		in.paintCard(pc, lay, y, ch, in.fadeAlpha(lay.entry.ID))
 		y += lay.height + ch.StackGap
+	}
+	for _, g := range in.ghosts {
+		y := float64(g.k) * (ch.StackGap + g.lay.height)
+		alpha := g.startA * (1 - g.phase)
+		if alpha < 0 {
+			alpha = 0
+		}
+		in.paintCard(pc, g.lay, y, ch, alpha)
 	}
 }
 
-func (in *NotificationHostInstance) paintCard(pc *rendering.PaintContext, lay notificationCardLayout, y float64, ch NotificationChrome) {
+func (in *NotificationHostInstance) paintCard(pc *rendering.PaintContext, lay notificationCardLayout, y float64, ch NotificationChrome, alpha float64) {
+	if alpha <= 0 {
+		return
+	}
 	n := lay.entry
-	rendering.FillRoundRect(pc, 0, y, ch.Width, lay.height, ch.Radius, ch.Bg.R, ch.Bg.G, ch.Bg.B, ch.Bg.A)
+	// 官方 notificationMotionOffset=64：右/左出，上/下入（离场反向）。
+	if alpha < 1 {
+		dx, dy := notificationMotionOffset(n.Placement, 1-alpha)
+		if dx != 0 || dy != 0 {
+			pc.DC.Push()
+			pc.DC.Translate(dx, dy)
+			defer pc.DC.Pop()
+		}
+	}
+	rendering.FillRoundRect(pc, 0, y, ch.Width, lay.height, ch.Radius, ch.Bg.R, ch.Bg.G, ch.Bg.B, ch.Bg.A*alpha)
 	closable := n.Closable
 	contentX := ch.PadH
 	if lay.iconOn {
 		col := NoticeQueueNotificationIconBg(in.ctx.Theme, n.Type)
 		name := notificationIconName(n)
 		if !prim.PaintAntdIcon(pc, ch.IconSize, name, "outlined", col, col, false) {
-			rendering.FillCircle(pc, contentX+ch.IconSize/2, y+ch.PadV+ch.IconSize/2, ch.IconSize/2, col.R, col.G, col.B, col.A)
+			rendering.FillCircle(pc, contentX+ch.IconSize/2, y+ch.PadV+ch.IconSize/2, ch.IconSize/2, col.R, col.G, col.B, col.A*alpha)
 		}
 		contentX += ch.IconSize + ch.IconGap
 	}
 	cy := y + ch.PadV
 	for _, line := range lay.title {
-		in.paintText(pc, line, contentX, cy, ch.TitleFont, ch.TitleLine, ch.Title, 600)
+		in.paintText(pc, line, contentX, cy, ch.TitleFont, ch.TitleLine, ch.Title, 600, alpha)
 		cy += ch.TitleLine
 	}
 	if len(lay.desc) > 0 {
@@ -283,7 +347,7 @@ func (in *NotificationHostInstance) paintCard(pc *rendering.PaintContext, lay no
 			cy += ch.SectionGap
 		}
 		for _, line := range lay.desc {
-			in.paintText(pc, line, contentX, cy, ch.DescFont, ch.DescLine, ch.Desc, 400)
+			in.paintText(pc, line, contentX, cy, ch.DescFont, ch.DescLine, ch.Desc, 400, alpha)
 			cy += ch.DescLine
 		}
 	}
@@ -292,10 +356,10 @@ func (in *NotificationHostInstance) paintCard(pc *rendering.PaintContext, lay no
 			rc := lay.actionRects[i]
 			ay := y + rc.Min.Y
 			if a.Primary {
-				rendering.FillRoundRect(pc, rc.Min.X, ay, rc.Max.X-rc.Min.X, rc.Max.Y-rc.Min.Y, ch.ActionR, ch.Primary.R, ch.Primary.G, ch.Primary.B, ch.Primary.A)
-				in.paintText(pc, a.Label, rc.Min.X+ch.ActionPad, ay+(ch.ActionH-ch.ActionFont*in.ctx.Theme.LineHeight)/2, ch.ActionFont, ch.ActionFont*in.ctx.Theme.LineHeight, ch.OnPrimary, 400)
+				rendering.FillRoundRect(pc, rc.Min.X, ay, rc.Max.X-rc.Min.X, rc.Max.Y-rc.Min.Y, ch.ActionR, ch.Primary.R, ch.Primary.G, ch.Primary.B, ch.Primary.A*alpha)
+				in.paintText(pc, a.Label, rc.Min.X+ch.ActionPad, ay+(ch.ActionH-ch.ActionFont*in.ctx.Theme.LineHeight)/2, ch.ActionFont, ch.ActionFont*in.ctx.Theme.LineHeight, ch.OnPrimary, 400, alpha)
 			} else {
-				in.paintText(pc, a.Label, rc.Min.X+ch.ActionPad, ay+(ch.ActionH-ch.ActionFont*in.ctx.Theme.LineHeight)/2, ch.ActionFont, ch.ActionFont*in.ctx.Theme.LineHeight, ch.Primary, 400)
+				in.paintText(pc, a.Label, rc.Min.X+ch.ActionPad, ay+(ch.ActionH-ch.ActionFont*in.ctx.Theme.LineHeight)/2, ch.ActionFont, ch.ActionFont*in.ctx.Theme.LineHeight, ch.Primary, 400, alpha)
 			}
 		}
 	}
@@ -303,7 +367,7 @@ func (in *NotificationHostInstance) paintCard(pc *rendering.PaintContext, lay no
 		rc := lay.closeRect
 		rc.Min.Y += y
 		rc.Max.Y += y
-		in.paintClose(pc, rc, ch)
+		in.paintClose(pc, rc, ch, alpha)
 	}
 	if n.ShowProgress {
 		ratio := 1.0
@@ -317,8 +381,90 @@ func (in *NotificationHostInstance) paintCard(pc *rendering.PaintContext, lay no
 		}
 		inset := ch.Radius
 		w := (ch.Width - inset*2) * ratio
-		rendering.FillRect(pc, inset, y+lay.height-ch.ProgressH, w, ch.ProgressH, ch.Progress.R, ch.Progress.G, ch.Progress.B, ch.Progress.A)
+		col := ch.Progress
+		rendering.FillRect(pc, inset, y+lay.height-ch.ProgressH, w, ch.ProgressH, col.R, col.G, col.B, col.A*alpha)
 	}
+}
+
+// motionOn reports the global motion gate (reduced-motion = instant).
+func (in *NotificationHostInstance) motionOn() bool {
+	return in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
+}
+
+// fadeAlpha returns the live card opacity (motion off = 1).
+func (in *NotificationHostInstance) fadeAlpha(id uint64) float64 {
+	if !in.motionOn() {
+		return 1
+	}
+	if p, ok := in.phases[id]; ok {
+		return p
+	}
+	return 1
+}
+
+// settleAnim marks all current cards as fully entered（种子初始栈不播入场）.
+func (in *NotificationHostInstance) settleAnim() {
+	for id := range in.phases {
+		in.phases[id] = 1
+	}
+	in.ghosts = nil
+}
+
+// Animating reports whether any enter/leave fade is still in flight.
+func (in *NotificationHostInstance) Animating() bool {
+	if !in.motionOn() {
+		return false
+	}
+	for _, p := range in.phases {
+		if p < 1 {
+			return true
+		}
+	}
+	return len(in.ghosts) > 0
+}
+
+// advanceAnim steps enter/leave fades（官方 notification-fade motionDurationMid）.
+func (in *NotificationHostInstance) advanceAnim(dt float64) bool {
+	if !in.motionOn() {
+		for id := range in.phases {
+			in.phases[id] = 1
+		}
+		in.ghosts = nil
+		return false
+	}
+	dur := motionSeconds(in.ctx.Theme.MotionDurationMid)
+	if dur <= 0 {
+		dur = 0.2
+	}
+	step := dt / dur
+	active := false
+	for id, p := range in.phases {
+		if p < 1 {
+			p += step
+			if p >= 1 {
+				p = 1
+			}
+			in.phases[id] = p
+		}
+		if p < 1 {
+			active = true
+		}
+	}
+	if len(in.ghosts) > 0 {
+		kept := in.ghosts[:0]
+		for _, g := range in.ghosts {
+			g.phase += step
+			if g.phase < 1 {
+				kept = append(kept, g)
+				active = true
+			}
+		}
+		in.ghosts = kept
+	}
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	return active
 }
 
 // cardAt maps host-local y to a card index + card-local y offset.
@@ -406,19 +552,38 @@ func notificationIconName(n *NoticeQueueNotificationEntry) string {
 	}
 }
 
-func (in *NotificationHostInstance) paintText(pc *rendering.PaintContext, text string, x, y, fontSize, lineHeight float64, col theme.Color, weight int) {
+// notificationMotionOffset maps placement onto the official enter/leave
+// transform (motionOffset=64; t=0 fully entered, t=1 leave end).
+func notificationMotionOffset(p NoticeQueuePlacement, t float64) (float64, float64) {
+	d := 64 * t
+	switch p {
+	case NoticeQueuePlacementTopLeft, NoticeQueuePlacementBottomLeft:
+		return -d, 0
+	case NoticeQueuePlacementTop:
+		return 0, -d
+	case NoticeQueuePlacementBottom:
+		return 0, d
+	default: // topRight / bottomRight / 未设置
+		return d, 0
+	}
+}
+
+// paintText draws one text line with fade alpha.
+func (in *NotificationHostInstance) paintText(pc *rendering.PaintContext, text string, x, y, fontSize, lineHeight float64, col theme.Color, weight int, alpha float64) {
 	if text == "" {
 		return
 	}
+	col.A *= alpha
 	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: prim.FontWeight(weight)}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	pc.PaintChildAt(lbl, x, y+(lineHeight-fontSize*in.ctx.Theme.LineHeight)/2)
 }
 
-func (in *NotificationHostInstance) paintClose(pc *rendering.PaintContext, rc rendering.Rect, ch NotificationChrome) {
+func (in *NotificationHostInstance) paintClose(pc *rendering.PaintContext, rc rendering.Rect, ch NotificationChrome, alpha float64) {
 	cx := (rc.Min.X + rc.Max.X) / 2
 	cy := (rc.Min.Y + rc.Max.Y) / 2
 	half := ch.CloseSize * 0.3
 	col := ch.Icon
+	col.A *= alpha
 	rendering.StrokeLine(pc, cx-half, cy-half, cx+half, cy+half, 1, col.R, col.G, col.B, col.A)
 	rendering.StrokeLine(pc, cx+half, cy-half, cx-half, cy+half, 1, col.R, col.G, col.B, col.A)
 }

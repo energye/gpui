@@ -30,7 +30,71 @@ func TestNotificationHostCloseHit(t *testing.T) {
 	}
 }
 
-// TestMessageHostClickHit pins toast click dispatch through Core.ClickMessage.
+// TestMessageHostFadeMotion pins enter/leave fade phases: new toast starts
+// transparent, advances to opaque, removal leaves a fading ghost.
+func TestMessageHostFadeMotion(t *testing.T) {
+	ctx := DefaultScopeCtx().WithMotion(ScopeMotionConfig{Enabled: true})
+	in := BuildMessageHost(ctx, DefaultNoticeQueueProps())
+	in.OpenToast(MessageProps{Content: "x", Duration: 0, DurationSet: true})
+	if !in.Animating() {
+		t.Fatal("new toast must start the enter fade")
+	}
+	in.advanceAnim(0.1)
+	if !in.Animating() {
+		t.Fatal("fade must still be in flight at 0.1s")
+	}
+	in.advanceAnim(0.2)
+	if in.Animating() {
+		t.Fatal("fade must settle after motionDurationMid")
+	}
+	if got := in.fadeAlpha(in.order[0]); got != 1 {
+		t.Fatalf("settled alpha = %v, want 1", got)
+	}
+	in.core.closeMessage(in.order[0])
+	in.refresh()
+	if !in.Animating() || len(in.ghosts) != 1 {
+		t.Fatalf("leave must create a ghost: anim=%v ghosts=%d", in.Animating(), len(in.ghosts))
+	}
+	in.advanceAnim(0.3)
+	if in.Animating() || len(in.ghosts) != 0 {
+		t.Fatalf("ghost must clear after fade: anim=%v ghosts=%d", in.Animating(), len(in.ghosts))
+	}
+}
+
+// TestNotificationHostFadeMotion pins the same fade state machine for cards.
+func TestNotificationHostFadeMotion(t *testing.T) {
+	ctx := DefaultScopeCtx().WithMotion(ScopeMotionConfig{Enabled: true})
+	in := BuildNotificationHost(ctx, DefaultNoticeQueueProps())
+	closable := true
+	in.OpenCard(NotificationProps{Title: "T", Closable: closable, ClosableSet: true})
+	if !in.Animating() {
+		t.Fatal("new card must start the enter fade")
+	}
+	in.advanceAnim(0.3)
+	if in.Animating() {
+		t.Fatal("card fade must settle")
+	}
+	id := in.order[0]
+	if !in.core.ClickNotificationClose(id) {
+		t.Fatal("close must succeed")
+	}
+	in.refresh()
+	if !in.Animating() || len(in.ghosts) != 1 {
+		t.Fatalf("leave must create a ghost: anim=%v ghosts=%d", in.Animating(), len(in.ghosts))
+	}
+	in.advanceAnim(0.3)
+	if in.Animating() || len(in.ghosts) != 0 {
+		t.Fatalf("ghost must clear: anim=%v ghosts=%d", in.Animating(), len(in.ghosts))
+	}
+	// 减少动效：直接吸附。
+	rm := DefaultScopeCtx().WithMotion(ScopeMotionConfig{Enabled: true, ReducedMotion: true})
+	in2 := BuildNotificationHost(rm, DefaultNoticeQueueProps())
+	in2.OpenCard(NotificationProps{Title: "T"})
+	if in2.Animating() {
+		t.Fatal("reduced-motion must not animate")
+	}
+}
+
 func TestMessageHostClickHit(t *testing.T) {
 	in := BuildMessageHost(DefaultScopeCtx(), DefaultNoticeQueueProps())
 	clicks := 0

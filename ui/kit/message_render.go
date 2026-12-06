@@ -35,12 +35,33 @@ type MessageHostInstance struct {
 	canvasW  float64
 	canvasH  float64
 	hoverKey string
+
+	// 进入/离开 fade（官方 message-fade：opacity 0↔1，motionDurationMid）。
+	phases map[uint64]float64
+	live   map[uint64]msgSnap
+	order  []uint64
+	ghosts []msgGhost
+}
+
+// msgSnap is one live toast's paint data (ghost source at removal).
+type msgSnap struct {
+	entry NoticeQueueMessageEntry
+	width float64
+}
+
+// msgGhost is one leaving toast fading out at its old stack slot.
+type msgGhost struct {
+	entry  NoticeQueueMessageEntry
+	width  float64
+	k      int
+	phase  float64
+	startA float64
 }
 
 // BuildMessageHost constructs one Message host render subtree.
 func BuildMessageHost(ctx ScopeCtx, p NoticeQueueProps) *MessageHostInstance {
 	c := ctx.Normalize()
-	in := &MessageHostInstance{props: p, ctx: c}
+	in := &MessageHostInstance{props: p, ctx: c, phases: map[uint64]float64{}, live: map[uint64]msgSnap{}}
 	in.core = BuildNoticeQueue(c, p)
 	in.refresh()
 	return in
@@ -122,6 +143,34 @@ func (in *MessageHostInstance) refresh() {
 			maxW = w
 		}
 	}
+	// 进入/离开相位同步：新条目 phase=0；消失条目转 ghost 淡出。
+	newLive := make(map[uint64]msgSnap, len(msgs))
+	newOrder := make([]uint64, len(msgs))
+	for i, m := range msgs {
+		newOrder[i] = m.ID
+		newLive[m.ID] = msgSnap{entry: *m, width: in.widths[i]}
+		if _, ok := in.phases[m.ID]; !ok {
+			in.phases[m.ID] = 0
+		}
+	}
+	if len(in.live) > 0 {
+		for i, id := range in.order {
+			if _, ok := newLive[id]; ok {
+				continue
+			}
+			if snap, ok := in.live[id]; ok {
+				alpha := in.phases[id]
+				if alpha <= 0 {
+					alpha = 1
+				}
+				in.ghosts = append(in.ghosts, msgGhost{entry: snap.entry, width: snap.width,
+					k: len(in.order) - 1 - i, phase: 0, startA: alpha})
+			}
+			delete(in.phases, id)
+		}
+	}
+	in.live = newLive
+	in.order = newOrder
 	in.canvasW = maxW
 	n := len(msgs)
 	in.canvasH = 1
@@ -155,19 +204,117 @@ func (in *MessageHostInstance) paint(pc *rendering.PaintContext, size rendering.
 		i := len(msgs) - 1 - k
 		m := msgs[i]
 		y := float64(k) * (ch.RowH + ch.StackGap)
-		w := in.widths[i]
-		x := (size.Width - w) / 2
-		rendering.FillRoundRect(pc, x, y, w, ch.RowH, ch.Radius, ch.Bg.R, ch.Bg.G, ch.Bg.B, ch.Bg.A)
-		col := NoticeQueueMessageIconBg(in.ctx.Theme, m.Type)
-		iconX := x + ch.PadH
-		iconY := y + (ch.RowH-ch.IconSize)/2
-		name := messageIconName(m)
-		if !prim.PaintAntdIcon(pc, ch.IconSize, name, "outlined", col, col, false) {
-			rendering.FillCircle(pc, iconX+ch.IconSize/2, iconY+ch.IconSize/2, ch.IconSize/2, col.R, col.G, col.B, col.A)
-		}
-		tx := iconX + ch.IconSize + ch.Gap
-		in.paintText(pc, m.Content, tx, y+(ch.RowH-ch.LineH)/2)
+		in.paintRow(pc, m, in.widths[i], y, in.fadeAlpha(m.ID), size.Width)
 	}
+	for _, g := range in.ghosts {
+		y := float64(g.k) * (ch.RowH + ch.StackGap)
+		alpha := g.startA * (1 - g.phase)
+		if alpha < 0 {
+			alpha = 0
+		}
+		e := g.entry
+		in.paintRow(pc, &e, g.width, y, alpha, size.Width)
+	}
+}
+
+// paintRow draws one toast（含 ghost）with fade alpha.
+func (in *MessageHostInstance) paintRow(pc *rendering.PaintContext, m *NoticeQueueMessageEntry, w, y, alpha, canvasW float64) {
+	if alpha <= 0 {
+		return
+	}
+	ch := in.chrome
+	x := (canvasW - w) / 2
+	rendering.FillRoundRect(pc, x, y, w, ch.RowH, ch.Radius, ch.Bg.R, ch.Bg.G, ch.Bg.B, ch.Bg.A*alpha)
+	col := NoticeQueueMessageIconBg(in.ctx.Theme, m.Type)
+	iconX := x + ch.PadH
+	iconY := y + (ch.RowH-ch.IconSize)/2
+	name := messageIconName(m)
+	if !prim.PaintAntdIcon(pc, ch.IconSize, name, "outlined", col, col, false) {
+		rendering.FillCircle(pc, iconX+ch.IconSize/2, iconY+ch.IconSize/2, ch.IconSize/2, col.R, col.G, col.B, col.A*alpha)
+	}
+	tx := iconX + ch.IconSize + ch.Gap
+	in.paintText(pc, m.Content, tx, y+(ch.RowH-ch.LineH)/2, alpha)
+}
+
+// motionOn reports the global motion gate (reduced-motion = instant).
+func (in *MessageHostInstance) motionOn() bool {
+	return in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
+}
+
+// fadeAlpha returns the live toast opacity (motion off = 1).
+func (in *MessageHostInstance) fadeAlpha(id uint64) float64 {
+	if !in.motionOn() {
+		return 1
+	}
+	if p, ok := in.phases[id]; ok {
+		return p
+	}
+	return 1
+}
+
+// settleAnim marks all current entries as fully entered（种子初始栈不播入场）.
+func (in *MessageHostInstance) settleAnim() {
+	for id := range in.phases {
+		in.phases[id] = 1
+	}
+	in.ghosts = nil
+}
+
+// Animating reports whether any enter/leave fade is still in flight.
+func (in *MessageHostInstance) Animating() bool {
+	if !in.motionOn() {
+		return false
+	}
+	for _, p := range in.phases {
+		if p < 1 {
+			return true
+		}
+	}
+	return len(in.ghosts) > 0
+}
+
+// advanceAnim steps enter/leave fades（官方 message-fade motionDurationMid）.
+func (in *MessageHostInstance) advanceAnim(dt float64) bool {
+	if !in.motionOn() {
+		for id := range in.phases {
+			in.phases[id] = 1
+		}
+		in.ghosts = nil
+		return false
+	}
+	dur := motionSeconds(in.ctx.Theme.MotionDurationMid)
+	if dur <= 0 {
+		dur = 0.2
+	}
+	step := dt / dur
+	active := false
+	for id, p := range in.phases {
+		if p < 1 {
+			p += step
+			if p >= 1 {
+				p = 1
+			}
+			in.phases[id] = p
+		}
+		if p < 1 {
+			active = true
+		}
+	}
+	if len(in.ghosts) > 0 {
+		kept := in.ghosts[:0]
+		for _, g := range in.ghosts {
+			g.phase += step
+			if g.phase < 1 {
+				kept = append(kept, g)
+				active = true
+			}
+		}
+		in.ghosts = kept
+	}
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	return active
 }
 
 // rowIndexAt maps a host-local y to a message index (-1 miss).
@@ -239,12 +386,14 @@ func messageIconName(m *NoticeQueueMessageEntry) string {
 	}
 }
 
-func (in *MessageHostInstance) paintText(pc *rendering.PaintContext, text string, x, y float64) {
+func (in *MessageHostInstance) paintText(pc *rendering.PaintContext, text string, x, y, alpha float64) {
 	if text == "" {
 		return
 	}
 	ch := in.chrome
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: ch.FontSize, Color: ch.Text, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	col := ch.Text
+	col.A *= alpha
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: ch.FontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	pc.PaintChildAt(lbl, x, y)
 }
 

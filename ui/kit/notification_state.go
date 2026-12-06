@@ -52,6 +52,7 @@ func (s *notificationHostState) Build(ctx BuildContext) Widget {
 		for _, c := range s.initial {
 			s.inst.OpenCard(c)
 		}
+		s.inst.settleAnim() // 种子栈按已入场展示（入场动效仅用户触发）
 	} else {
 		s.inst.updateProps(s.props)
 	}
@@ -74,7 +75,7 @@ func (s *notificationHostState) syncTicker(ctx BuildContext) {
 	if w == nil || s.inst == nil {
 		return
 	}
-	want := s.inst.HasTimed()
+	want := s.inst.HasTimed() || s.inst.Animating()
 	if want && s.ticker == nil {
 		s.ticker = &notificationHostTicker{state: s}
 		w.AddTicker(s.ticker)
@@ -103,7 +104,8 @@ func (t *notificationHostTicker) Tick(dt float64) bool {
 	} else if s.inst.HasProgress() {
 		s.inst.MarkProgressPaint()
 	}
-	return s.inst.HasTimed()
+	s.inst.advanceAnim(dt)
+	return s.inst.HasTimed() || s.inst.Animating()
 }
 
 func (s *notificationHostState) Dispose() {

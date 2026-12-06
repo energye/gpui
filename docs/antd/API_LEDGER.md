@@ -1803,4 +1803,5 @@
 | kit | `ui/kit/message_props.go` / `message_render.go` | `MessageProps` +`OnClick func()`；宿主 InteractiveRegion 命中 | 官方 onClick：点 toast 只回调不关闭；keyed toast 悬停 pauseOnHover |
 | kit | `ui/kit/notification_props.go` / `notification_render.go` | `NotificationProps` +`OnClick func()`；宿主命中区（close/action/card） | 关闭按钮→ClickNotificationClose、操作按钮→ClickNotificationAction、卡片→ClickNotification；keyed 悬停冻结 |
 | kit | `ui/kit/notification_state.go` / `notification_render.go` | `NotificationHostInstance.HasTimed/HasProgress/MarkProgressPaint` + 宿主 ticker | duration 自动关闭 + ShowProgress 进度条逐帧重绘 |
+| kit | `ui/kit/message_render.go` / `notification_render.go` | `MessageHostInstance.Animating/advanceAnim`、`NotificationHostInstance.Animating/advanceAnim` | message-fade / notification-fade 进入离开相位（motionDurationMid；reduced-motion 瞬时） |
 | 工具 | `uitest/audit/template.go` | +`overlay-countdown` 模板 | 浮层计数出现→等待→归零（自动关闭末端证据，duration 未接线必红） |

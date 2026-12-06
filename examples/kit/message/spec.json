@@ -331,13 +331,6 @@
       "official": "语义 class",
       "kit": "无 CSS class（C11）",
       "why": "桌面无 CSS class"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "动效/locale",
-      "official": "滑入淡出",
-      "kit": "瞬现",
-      "why": "动效 P1"
     }
   ],
   "benchmark": {
@@ -353,8 +346,7 @@
     "gaps": [
       "静态方法(DIFF-001)",
       "thenable(DIFF-002)",
-      "classNames(DIFF-003)",
-      "动效(DIFF-004)"
+      "classNames(DIFF-003)"
     ],
     "perf": {
       "mount_ms": 3.02,
@@ -380,7 +372,6 @@
       "静态方法 DIFF-001",
       "thenable DIFF-002",
       "classNames DIFF-003",
-      "动效 DIFF-004",
       "P-INK 豁免：浮层内容由宿主浮层坐标绘制、登记矩形（页面占位 1px）内无稳定像素；存在性由 overlay 计数+指纹基线守"
     ]
   },

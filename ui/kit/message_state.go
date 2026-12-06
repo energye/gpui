@@ -53,6 +53,7 @@ func (s *messageHostState) Build(ctx BuildContext) Widget {
 		for _, m := range s.initial {
 			s.inst.OpenToast(m)
 		}
+		s.inst.settleAnim() // 种子栈按已入场展示（入场动效仅用户触发）
 	} else {
 		s.inst.updateProps(s.props)
 	}
@@ -74,7 +75,7 @@ func (s *messageHostState) syncTicker(ctx BuildContext) {
 	if w == nil || s.inst == nil {
 		return
 	}
-	want := s.inst.HasTimed()
+	want := s.inst.HasTimed() || s.inst.Animating()
 	if want && s.ticker == nil {
 		s.ticker = &messageHostTicker{state: s}
 		w.AddTicker(s.ticker)
@@ -101,7 +102,8 @@ func (t *messageHostTicker) Tick(dt float64) bool {
 		s.inst.RefreshForFacts()
 		s.SetState(func() {})
 	}
-	return s.inst.HasTimed()
+	s.inst.advanceAnim(dt)
+	return s.inst.HasTimed() || s.inst.Animating()
 }
 
 func (s *messageHostState) Dispose() {
