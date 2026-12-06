@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Radio 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// wave（DIFF-001）/classNames 剩余面（DIFF-005）/RTL 视觉镜像（DIFF-006）已实现/
+// wave 已实现/classNames 剩余面（DIFF-005）/RTL 视觉镜像（DIFF-006）已实现/
 // 焦点回调（DIFF-007）/Group name（DIFF-008）/vertical（DIFF-009）/
 // 相邻按钮 -1px 边框折叠（DIFF-010）/block+badge（DIFF-011）挂账。
 //
@@ -205,7 +205,7 @@ func radioPageMeta() doc.Meta {
 			"单选框（对齐 antd Radio 6.5.1：单选恒真回调、Group 单值、Radio.Button 三档面、outline/solid）",
 			"几何官方 prepareComponentToken verbatim：radioSize=fontSizeLG=16、dotSize=radioSize-(4+lineWidth)×2=6、按钮面高 40/32/24",
 			"实例模式：圆盒/圆点/按钮面（位次圆角）读活态零重建；相邻边框 -1px 折叠挂账 DIFF-010",
-			"未实现：wave/vertical/block/wireframe",
+			"未实现：vertical/block/wireframe；wave 波纹已实现",
 		},
 		Demos: []doc.Demo{
 			{Title: rdBasic, Note: "官方 basic：单框+onChange。", Build: func(ctx kit.BuildContext) kit.Widget { return rdRow(rdBasic) }},

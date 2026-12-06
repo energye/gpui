@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Checkbox 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// wave（DIFF-001）/children 图标组合（DIFF-002）/键盘切换（DIFF-003）/
+// wave 已实现/children 图标组合（DIFF-002）/键盘切换（DIFF-003）/
 // autoFocus（DIFF-004）/classNames 剩余面（DIFF-005）/RTL（DIFF-006）/
 // onFocus/onBlur（DIFF-007）/Group name（DIFF-008）挂账。
 //
@@ -209,7 +209,7 @@ func checkboxPageMeta() doc.Meta {
 			"多选框（对齐 antd Checkbox 6.5.1：checked/defaultChecked/indeterminate/disabled + Group 值列表）",
 			"几何全对齐官方 genCheckboxStyle：box=controlInteractiveSize=16、radius=borderRadiusSM=4、勾笔 lineWidthBold 白、半选方块 fontSizeLG/2=8",
 			"实例模式：盒底/边框/勾笔/半选方块/文案色读活态零重建；Group 值列表 toggleOption",
-			"未实现：wave/children 图标组合/键盘切换/autoFocus/onFocus/onBlur/Group name/Grid span 布局面",
+			"未实现：children 图标组合/键盘切换/autoFocus/onFocus/onBlur/Group name/Grid span 布局面；wave 波纹已实现",
 		},
 		Demos: []doc.Demo{
 			{Title: cbBasic, Note: "官方 basic：单框+onChange。", Build: func(ctx kit.BuildContext) kit.Widget { return cbRow(cbBasic) }},

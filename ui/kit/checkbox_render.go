@@ -28,16 +28,18 @@ type CheckboxInstance struct {
 	r       ResolvedCheckbox
 	checked bool // 非受控活态（受控/Group 时读 props.Checked）
 
-	box    *rendering.RenderBox  // 状态解析油漆（盒底+边框+勾笔+半选方块）
-	label  *rendering.RenderText // 文案（SetColor 活态）
-	region *behavior.InteractiveRegion
-	outer  rendering.RenderObject
+	box         *rendering.RenderBox  // 状态解析油漆（盒底+边框+勾笔+半选方块）
+	label       *rendering.RenderText // 文案（SetColor 活态）
+	region      *behavior.InteractiveRegion
+	outer       rendering.RenderObject
+	wave        *wavePaint
+	onWaveStart func()
 }
 
 // BuildCheckbox constructs one checkbox render subtree.
 func BuildCheckbox(ctx ScopeCtx, p CheckboxProps) *CheckboxInstance {
 	c := ctx.Normalize()
-	in := &CheckboxInstance{props: p, ctx: c, r: ResolveCheckbox(c.Theme, p)}
+	in := &CheckboxInstance{props: p, ctx: c, r: ResolveCheckbox(c.Theme, p), wave: &wavePaint{}}
 	in.checked = p.DefaultChecked
 	in.refresh()
 	return in
@@ -71,7 +73,7 @@ func (in *CheckboxInstance) refresh() {
 			Text:  p.Label,
 			Style: prim.TextStyle{FontSize: r.TextFontSize, Color: color, HasColor: true, Weight: 400, LineMult: seed.LineHeight},
 			Seed:  seed,
-			Face: in.ctx.Face,
+			Face:  in.ctx.Face,
 		})
 		in.label.SetDebugName("checkbox-label-" + p.TrackID)
 	} else {
@@ -115,6 +117,9 @@ func (in *CheckboxInstance) paintBox(pc *rendering.PaintContext, size rendering.
 	bg := r.BoxBg
 	border := r.BoxBorder
 	radius := r.Radius
+	if in.wave != nil {
+		in.wave.Paint(pc, 0, 0, r.Size, r.Size, radius)
+	}
 	if in.props.Disabled {
 		// 失效盒：containerDisabled 底 + colorBorder 边（勾笔/方块走 disabled 色）。
 		bg = r.BoxBgDisabled
@@ -169,11 +174,42 @@ func (in *CheckboxInstance) toggle() {
 	if !in.props.CheckedSet {
 		in.checked = next
 	}
+	in.startWave()
 	if in.props.OnChange != nil {
 		in.props.OnChange(next)
 	}
 	in.repaintState()
 }
+
+// startWave begins the post-tap ripple around the checkbox box.
+func (in *CheckboxInstance) startWave() {
+	if in.wave == nil {
+		return
+	}
+	r := in.r
+	bg, border := r.BoxBg, r.BoxBorder
+	if in.props.Indeterminate {
+		border = r.BoxBorder
+	} else if in.Checked() {
+		bg, border = r.BoxBgChecked, r.BoxBgChecked
+	}
+	cfg := BehaviorWaveConfig{Enabled: true, HasBorder: border.A > 0, Disabled: in.props.Disabled}
+	if in.wave.Start(in.ctx.Motion, cfg, border, bg) && in.onWaveStart != nil {
+		in.onWaveStart()
+	}
+}
+
+// advanceWave steps the ripple; paints the box while active.
+func (in *CheckboxInstance) advanceWave(dt float64) bool {
+	live := in.wave != nil && in.wave.Tick(dt)
+	if in.box != nil {
+		in.box.MarkNeedsPaint()
+	}
+	return live
+}
+
+// waveRunning reports an active ripple.
+func (in *CheckboxInstance) waveRunning() bool { return in.wave != nil && in.wave.Running() }
 
 // repaintState repaints paint-only faces on hover/active flip.
 func (in *CheckboxInstance) repaintState() {

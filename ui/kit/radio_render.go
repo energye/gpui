@@ -31,23 +31,25 @@ type RadioInstance struct {
 	r       ResolvedRadio
 	checked bool // 非受控活态（受控/Group 时读 props.Checked）
 
-	box    *rendering.RenderBox  // 状态解析油漆（圆盒+圆点 / 按钮面）
-	label  *rendering.RenderText // 文案（SetColor 活态）
-	labelX float64               // 文案 x 起点（RTL 镜像）
-	labelY float64
-	circleY float64
-	iconX  float64
-	iconY  float64
-	iconEdge float64
-	region *behavior.InteractiveRegion
-	outer  rendering.RenderObject
+	box         *rendering.RenderBox  // 状态解析油漆（圆盒+圆点 / 按钮面）
+	label       *rendering.RenderText // 文案（SetColor 活态）
+	labelX      float64               // 文案 x 起点（RTL 镜像）
+	labelY      float64
+	circleY     float64
+	iconX       float64
+	iconY       float64
+	iconEdge    float64
+	region      *behavior.InteractiveRegion
+	outer       rendering.RenderObject
+	wave        *wavePaint
+	onWaveStart func()
 }
 
 // BuildRadio constructs one radio render subtree（grp 供 Button 面消费；
 // 独立 Radio 传零值）.
 func BuildRadio(ctx ScopeCtx, p RadioProps, grp RadioGroupProps) *RadioInstance {
 	c := ctx.Normalize()
-	in := &RadioInstance{props: p, grp: grp, ctx: c}
+	in := &RadioInstance{props: p, grp: grp, ctx: c, wave: &wavePaint{}}
 	if p.Button {
 		in.r = ResolveRadioButtonFace(c.Theme, grp, p)
 	} else {
@@ -90,7 +92,7 @@ func (in *RadioInstance) refresh() {
 			Text:  p.Label,
 			Style: prim.TextStyle{FontSize: font, Color: color, HasColor: true, Weight: 400, LineMult: seed.LineHeight},
 			Seed:  seed,
-			Face: in.ctx.Face,
+			Face:  in.ctx.Face,
 		})
 		in.label.SetDebugName("radio-label-" + p.TrackID)
 	} else {
@@ -209,6 +211,9 @@ func (in *RadioInstance) paintBox(pc *rendering.PaintContext, size rendering.Siz
 		border = r.BoxBorderChecked
 	}
 	x0 := in.circleOffset(size.Width)
+	if in.wave != nil {
+		in.wave.Paint(pc, x0, in.circleY, r.RadioSize, r.RadioSize, r.RadioSize/2)
+	}
 	cx, cy := x0+r.RadioSize/2, in.circleY+r.RadioSize/2
 	rendering.FillCircle(pc, cx, cy, r.RadioSize/2, bg.R, bg.G, bg.B, bg.A)
 	if border.A > 0 {
@@ -238,6 +243,9 @@ func (in *RadioInstance) paintBox(pc *rendering.PaintContext, size rendering.Siz
 // + disabled/checked-disabled 面）.
 func (in *RadioInstance) paintButton(pc *rendering.PaintContext, size rendering.Size, checked, hover bool) {
 	r := in.r
+	if in.wave != nil {
+		in.wave.Paint(pc, 0, 0, size.Width, size.Height, r.BtnRadius)
+	}
 	bg := r.BtnBg
 	color := r.BtnColor
 	border := r.BtnBorder
@@ -307,6 +315,7 @@ func (in *RadioInstance) toggle() {
 	if n := in.FocusNode(); n != nil {
 		n.RequestFocus()
 	}
+	in.startWave()
 	if in.Checked() {
 		return // 单选已选中：重复点击不重复回调（rc 语义）
 	}
@@ -318,6 +327,46 @@ func (in *RadioInstance) toggle() {
 	}
 	in.repaintState()
 }
+
+// startWave begins the post-tap ripple（box 面绕圆盒，Button 面绕整段）.
+func (in *RadioInstance) startWave() {
+	if in.wave == nil {
+		return
+	}
+	r := in.r
+	var bg, border theme.Color
+	if in.props.Button {
+		bg, border = r.BtnBg, r.BtnBorder
+		if in.Checked() {
+			if r.Solid {
+				bg, border = r.BtnSolidCheckedBg, r.BtnSolidCheckedBg
+			} else {
+				bg, border = r.BtnCheckedBg, r.BtnCheckedColor
+			}
+		}
+	} else {
+		bg, border = r.BoxBg, r.BoxBorder
+		if in.Checked() {
+			bg, border = r.BoxBgChecked, r.BoxBorderChecked
+		}
+	}
+	cfg := BehaviorWaveConfig{Enabled: true, HasBorder: border.A > 0, Disabled: in.props.Disabled}
+	if in.wave.Start(in.ctx.Motion, cfg, border, bg) && in.onWaveStart != nil {
+		in.onWaveStart()
+	}
+}
+
+// advanceWave steps the ripple; paints the box while active.
+func (in *RadioInstance) advanceWave(dt float64) bool {
+	live := in.wave != nil && in.wave.Tick(dt)
+	if in.box != nil {
+		in.box.MarkNeedsPaint()
+	}
+	return live
+}
+
+// waveRunning reports an active ripple.
+func (in *RadioInstance) waveRunning() bool { return in.wave != nil && in.wave.Running() }
 
 // repaintState repaints paint-only faces on hover/active flip.
 func (in *RadioInstance) repaintState() {

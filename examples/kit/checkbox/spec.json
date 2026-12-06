@@ -946,13 +946,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "wave 点击动效",
-      "official": "Wave 包装点击涟漪",
-      "kit": "挂账（同 Switch DIFF-001）",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-002",
       "item": "children ReactNode 组合 face",
       "official": "任意 ReactNode（图标/链接组合）",
@@ -1029,7 +1022,6 @@
     "demoCoverage": "6/12 official 非 debug（custom-line-width/debug×3 debug 不入窗；style-class C11；_semantic 工具）",
     "fixtures": "11 checkbox 见 main.go cbFixtures（单源，漂移守卫）",
     "gaps": [
-      "wave DIFF-001",
       "children 组合 DIFF-002",
       "键盘 DIFF-003",
       "autoFocus DIFF-004",
@@ -1634,7 +1626,6 @@
     "skip": [
       "component-token F6",
       "style-class/_semantic/debug/custom-line-width 不入窗",
-      "wave DIFF-001",
       "children 组合 DIFF-002",
       "G-06 装饰不进 Tab",
       "G-16 resize 独立轮"

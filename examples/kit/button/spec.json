@@ -215,7 +215,7 @@
       "table": "wave",
       "parent": "",
       "desc": "点击波纹动效",
-      "kit": "diff:DIFF-007"
+      "kit": "ButtonProps.Wave"
     },
     {
       "name": "iconPosition",
@@ -1196,13 +1196,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "点击波纹 wave 动效",
-      "official": "wave 管理器全局波纹",
-      "kit": "挂账另轮（动效通道）",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-002",
       "item": "classNames",
       "official": "语义 CSS 类名钩子",
@@ -1260,7 +1253,6 @@
       "preset 20 色",
       "href",
       "Group",
-      "wave",
       "linear-gradient",
       "loading delay",
       "component-token F6",
@@ -1750,7 +1742,6 @@
       "style-class C11",
       "_semantic/系统 debug demo 不入窗",
       "Group legacy DIFF-006",
-      "wave DIFF-007",
       "G-06 装饰不进 Tab",
       "G-16 resize 独立轮"
     ]

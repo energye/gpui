@@ -29,21 +29,23 @@ type SwitchInstance struct {
 	r       ResolvedSwitch
 	checked bool // 非受控活态（受控时读 props.Checked）
 
-	track   *rendering.RenderBox  // 状态解析油漆（轨道底+把手+按压拉伸+阴影）
-	textOn  *rendering.RenderText // checkedChildren（白字活摆位）
-	textOff *rendering.RenderText // unCheckedChildren
-	iconOn  *IconBox              // checkedChildren 图标（组合 face）
-	iconOff *IconBox              // unCheckedChildren 图标
-	spin     *IconBox              // loading 图标（官方 LoadingOutlined spin:true）
-	spinPhase float64             // ticker 累积相位（0..1）
-	region  *behavior.InteractiveRegion
-	outer   rendering.RenderObject
+	track       *rendering.RenderBox  // 状态解析油漆（轨道底+把手+按压拉伸+阴影）
+	textOn      *rendering.RenderText // checkedChildren（白字活摆位）
+	textOff     *rendering.RenderText // unCheckedChildren
+	iconOn      *IconBox              // checkedChildren 图标（组合 face）
+	iconOff     *IconBox              // unCheckedChildren 图标
+	spin        *IconBox              // loading 图标（官方 LoadingOutlined spin:true）
+	spinPhase   float64               // ticker 累积相位（0..1）
+	region      *behavior.InteractiveRegion
+	outer       rendering.RenderObject
+	wave        *wavePaint
+	onWaveStart func()
 }
 
 // BuildSwitch constructs one switch render subtree.
 func BuildSwitch(ctx ScopeCtx, p SwitchProps) *SwitchInstance {
 	c := ctx.Normalize()
-	in := &SwitchInstance{props: p, ctx: c, r: ResolveSwitch(c.Theme, p)}
+	in := &SwitchInstance{props: p, ctx: c, r: ResolveSwitch(c.Theme, p), wave: &wavePaint{}}
 	// 受控初值：checked|value 别名合并（官方 useControlledState：
 	// checkedProp ?? value）；否则取 defaultChecked|defaultValue。
 	if p.CheckedSet {
@@ -105,7 +107,7 @@ func (in *SwitchInstance) refresh() {
 			Text:  p.CheckedChildren,
 			Style: prim.TextStyle{FontSize: r.TextFontSize, Color: r.TextColor, HasColor: true, Weight: 400, LineMult: r.Height / r.TextFontSize},
 			Seed:  seed,
-			Face: in.ctx.Face,
+			Face:  in.ctx.Face,
 		})
 		in.textOn.SetDebugName("switch-text-on")
 	} else {
@@ -116,7 +118,7 @@ func (in *SwitchInstance) refresh() {
 			Text:  p.UncheckedChildren,
 			Style: prim.TextStyle{FontSize: r.TextFontSize, Color: r.TextColor, HasColor: true, Weight: 400, LineMult: r.Height / r.TextFontSize},
 			Seed:  seed,
-			Face: in.ctx.Face,
+			Face:  in.ctx.Face,
 		})
 		in.textOff.SetDebugName("switch-text-off")
 	} else {
@@ -287,6 +289,31 @@ func (in *SwitchInstance) trackChild() *rendering.AbsoluteBox {
 	return nil
 }
 
+// startWave begins the post-tap ripple around the switch track.
+func (in *SwitchInstance) startWave() {
+	if in.wave == nil {
+		return
+	}
+	r := in.r
+	bg := r.switchTrackColor(in.Checked(), false, in.props.Disabled, in.props.Loading)
+	cfg := BehaviorWaveConfig{Enabled: true, HasBorder: false, Disabled: in.props.Disabled, Loading: in.props.Loading}
+	if in.wave.Start(in.ctx.Motion, cfg, r.TrackBg, bg) && in.onWaveStart != nil {
+		in.onWaveStart()
+	}
+}
+
+// advanceWave steps the ripple; paints the track while active.
+func (in *SwitchInstance) advanceWave(dt float64) bool {
+	live := in.wave != nil && in.wave.Tick(dt)
+	if in.track != nil {
+		in.track.MarkNeedsPaint()
+	}
+	return live
+}
+
+// waveRunning reports an active ripple.
+func (in *SwitchInstance) waveRunning() bool { return in.wave != nil && in.wave.Running() }
+
 // paintTrack draws the track pill + handle per live state（官方 genSwitchStyle
 // + genSwitchHandleStyle：底色四态/handle 白圆+阴影/按压 inset 拉伸）.
 func (in *SwitchInstance) paintTrack(pc *rendering.PaintContext, size rendering.Size) {
@@ -300,6 +327,9 @@ func (in *SwitchInstance) paintTrack(pc *rendering.PaintContext, size rendering.
 	alpha := r.switchAlpha(in.props.Disabled, in.props.Loading)
 
 	bg := r.switchTrackColor(checked, hover, in.props.Disabled, in.props.Loading)
+	if in.wave != nil {
+		in.wave.Paint(pc, 0, 0, size.Width, size.Height, size.Height/2)
+	}
 	if bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, size.Height/2,
 			bg.R, bg.G, bg.B, bg.A*alpha)
@@ -384,6 +414,7 @@ func (in *SwitchInstance) toggle() {
 	if n := in.FocusNode(); n != nil {
 		n.RequestFocus()
 	}
+	in.startWave()
 	next := !in.Checked()
 	if !in.props.CheckedSet {
 		in.checked = next

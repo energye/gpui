@@ -4187,6 +4187,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：classNames/任意 CSSProperties（C11）、Flex component 自定义元素、Message/Notification 静态全局方法形态、外源 URL 拉取（平台）继续冻结；K17 ConfigProvider Select 空态存量红待独立定位。
 - **提交**：本提交（`[组件] Divider 斜体/margin + thenable/inline 去账`）。
 
+### 能力轮（wave 点击波纹群：Button/Checkbox/Radio/Switch，2026-12-07）
+
+- **真源/现象**：官方 `_util/wave` 对 Button/Checkbox/Radio/Switch 统一包 Wave——box-shadow `0 0 0 0→6px currentcolor`、opacity `.2→0`、2s（motionEaseOutCirc），颜色取 border/background；`behavior.Wave` 早已实现但**零消费者**，四组件 spec 均挂 DIFF-001「wave 点击动效」。
+- **实现**：①新增共享 `ui/kit/wave_paint.go`（wavePaint：Start/Tick/Running/Paint，`StrokeRoundRect` 外扩环）；②Button：OnTap 启动 + paintBg 先画环；`ButtonProps.Wave *bool` 类型化开关（nil=默认开）；Checkbox：盒目标；Radio：圆盒目标/Radio.Button 整段目标；Switch：轨道目标；③各组件 state 增加独立 wave ticker（运行即启、2s 自停），disabled/loading/text-link/reduced-motion 全部抑制。
+- **spec**：四组件删 wave DIFF-001 与 gaps/notes；Button api `wave` 标注改 `ButtonProps.Wave`；示例 What/注释同步。
+- **验收证据**：单测 `TestButtonWaveStartsAndSettles`/`TestCheckboxRadioSwitchWave`（生命周期/开关/禁用/reduced）；四组件四主题 `-spec-auto` failed=0、四主题 `--audit` failed=0、四主题 `-fp check` Δ≤3 红=0（示例文案已重基线）、api-audit red=0（Button 16 implemented/9 diff；Checkbox 11/9；Radio 17/12；Switch 13/1）、coverage PASS；全示例 build + 全窗 headless regression 92/92 pass；Xephyr 真窗全窗 regression build_fail=0：21 失败 = 16 infra/legacy（无真窗 audit 通道）+ 已知 K17 config-provider + notification/cascader/menu 批载 flake（单独复跑 0 失败）。
+- **冗余复盘**：Wave 复用既有 `behavior.Wave` 时钟/衰减与共享 wavePaint 绘制，不新建 ripple 状态机；四组件只接事件/paint 两点，尺寸/圆角取各自 resolved 值。
+- **根因与修复层**：根因=动效能力已建但组件未接线（能力层空转）；修复在组件事件/绘制层 + 共享 wavePaint，示例零行为实现。
+- **方案取舍**：Wave 用 box-shadow 等价的外扩环（6px spread，2s fade），不做 click 坐标扩散（官方同一元素级 wave）；Button 增加 per-button `Wave` 开关（官方全局配置的桌面类型化等价）。
+- **完美形态四象限**：API（ButtonProps.Wave）U；视觉（波纹环）U；交互（点击触发/抑制）U；动态（2s ticker 自停）U。
+- **未做（如实标注）**：ConfigProvider 全局 wave 配置面（showEffect/triggerType）仍属平台/C11；其余差异按池继续。
+- **提交**：本提交（`[组件] wave 波纹群（Button/Checkbox/Radio/Switch）`）。
+
+
 
 
 

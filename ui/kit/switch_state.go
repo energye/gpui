@@ -24,11 +24,12 @@ func (w switchWidget) CreateState() State { return &switchState{props: w.props} 
 
 type switchState struct {
 	StateBase
-	props      SwitchProps
-	inst       *SwitchInstance
+	props       SwitchProps
+	inst        *SwitchInstance
 	node        *focus.FocusNode
 	autoFocused bool
 	ticker      *switchSpinTicker
+	waveTicker  *switchWaveTicker
 }
 
 func (s *switchState) DidUpdateWidget(old, next Widget) {
@@ -51,8 +52,46 @@ func (s *switchState) Build(ctx BuildContext) Widget {
 		s.inst.updateProps(p)
 	}
 	s.registerFocus(ctx)
+	s.inst.onWaveStart = func() { s.syncWaveTicker(ctx) }
+	s.syncWaveTicker(ctx)
 	s.syncSpinTicker(ctx, p)
 	return renderObjectWidget{ro: s.inst.Outer()}
+}
+
+// syncWaveTicker 启停 wave 波纹 ticker.
+func (s *switchState) syncWaveTicker(ctx BuildContext) {
+	w := ctx.Window()
+	if w == nil || s.inst == nil {
+		return
+	}
+	want := s.inst.waveRunning()
+	if want && s.waveTicker == nil {
+		s.waveTicker = &switchWaveTicker{state: s}
+		w.AddTicker(s.waveTicker)
+	}
+	if !want && s.waveTicker != nil {
+		w.RemoveTicker(s.waveTicker)
+		s.waveTicker = nil
+	}
+}
+
+type switchWaveTicker struct{ state *switchState }
+
+var _ scheduler.Ticker = (*switchWaveTicker)(nil)
+
+func (t *switchWaveTicker) Tick(dt float64) bool {
+	s := t.state
+	if s == nil || s.inst == nil {
+		return false
+	}
+	if !s.inst.advanceWave(dt) {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(t)
+			s.waveTicker = nil
+		}
+		return false
+	}
+	return true
 }
 
 // syncSpinTicker runs the loading spinner only while loading and motion is
@@ -81,7 +120,8 @@ func (t *switchSpinTicker) Tick(dt float64) bool {
 	if t == nil || t.state == nil || t.state.inst == nil {
 		return false
 	}
-	t.state.inst.AdvanceSpin(dt); return true
+	t.state.inst.AdvanceSpin(dt)
+	return true
 }
 
 func (t *switchSpinTicker) WantsFrame() bool {
@@ -134,6 +174,12 @@ func (s *switchState) Dispose() {
 			ctx.Window().RemoveTicker(s.ticker)
 		}
 		s.ticker = nil
+	}
+	if s.waveTicker != nil {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(s.waveTicker)
+		}
+		s.waveTicker = nil
 	}
 	if s.node != nil {
 		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {

@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Button 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// preset 20 色（DIFF-004 色阶基建）/href 链接（DIFF-006）/wave 动效
+// preset 20 色（DIFF-004 色阶基建）/href 链接（DIFF-006）；wave 已实现
 // （DIFF-007）/Group（legacy 挂账）/component-token（F6）/style-class（C11）挂账。
 //
 //	go run ./examples/kit/button [-spec-auto|--audit|-fp baseline|check] [-theme ...]
@@ -37,13 +37,13 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	btnPreset    = "预设色彩"
-	btnBasic     = "语法糖"
-	btnGhost     = "幽灵按钮"
-	btnDanger    = "危险按钮"
-	btnDisabled  = "不可用状态"
-	btnLoading   = "加载中状态"
-	btnSize      = "尺寸"
+	btnPreset   = "预设色彩"
+	btnBasic    = "语法糖"
+	btnGhost    = "幽灵按钮"
+	btnDanger   = "危险按钮"
+	btnDisabled = "不可用状态"
+	btnLoading  = "加载中状态"
+	btnSize     = "尺寸"
 )
 
 var btnTapCount int
@@ -131,7 +131,7 @@ func buttonPageMeta() doc.Meta {
 			"按钮（对齐 antd Button 6.5.1：primary/default/danger × solid/outlined/dashed/filled/text/link）",
 			"五态面（rest/hover/active/disabled/loading）状态解析油漆零重建；size 三档（32/24/40）",
 			"block/ghost/icon/autoInsertSpace/loading spin；preset 20 色挂账（色阶基建另轮）",
-			"未实现：href 链接/Dangerous legacy 别名外/preset 色/Group（legacy）/wave 动效",
+			"未实现：href 链接/Dangerous legacy 别名外/preset 色/Group（legacy）；wave 波纹已实现（behavior.Wave）",
 		},
 		Demos: []doc.Demo{
 			{Title: btnBasic, Note: "官方 basic：五变体。", Build: func(ctx kit.BuildContext) kit.Widget { return btnCol(btnBasic) }},

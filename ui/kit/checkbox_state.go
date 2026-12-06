@@ -10,6 +10,8 @@
 
 package kit
 
+import "github.com/energye/gpui/ui/scheduler"
+
 // Checkbox builds one antd Checkbox（render 实例模式）.
 func Checkbox(props CheckboxProps) Widget { return checkboxWidget{props: props} }
 
@@ -19,8 +21,9 @@ func (w checkboxWidget) CreateState() State { return &checkboxState{props: w.pro
 
 type checkboxState struct {
 	StateBase
-	props CheckboxProps
-	inst  *CheckboxInstance
+	props  CheckboxProps
+	inst   *CheckboxInstance
+	ticker *checkboxWaveTicker
 }
 
 func (s *checkboxState) DidUpdateWidget(old, next Widget) {
@@ -35,10 +38,56 @@ func (s *checkboxState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.inst.onWaveStart = func() { s.syncWaveTicker(ctx) }
+	s.syncWaveTicker(ctx)
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
-func (s *checkboxState) Dispose() { s.inst = nil }
+// syncWaveTicker 启停 wave 波纹 ticker.
+func (s *checkboxState) syncWaveTicker(ctx BuildContext) {
+	w := ctx.Window()
+	if w == nil || s.inst == nil {
+		return
+	}
+	want := s.inst.waveRunning()
+	if want && s.ticker == nil {
+		s.ticker = &checkboxWaveTicker{state: s}
+		w.AddTicker(s.ticker)
+	}
+	if !want && s.ticker != nil {
+		w.RemoveTicker(s.ticker)
+		s.ticker = nil
+	}
+}
+
+type checkboxWaveTicker struct{ state *checkboxState }
+
+var _ scheduler.Ticker = (*checkboxWaveTicker)(nil)
+
+func (t *checkboxWaveTicker) Tick(dt float64) bool {
+	s := t.state
+	if s == nil || s.inst == nil {
+		return false
+	}
+	if !s.inst.advanceWave(dt) {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(t)
+			s.ticker = nil
+		}
+		return false
+	}
+	return true
+}
+
+func (s *checkboxState) Dispose() {
+	if s.ticker != nil {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(s.ticker)
+		}
+		s.ticker = nil
+	}
+	s.inst = nil
+}
 
 // ---- Checkbox.Group（官方 Group：值列表 toggleOption；受控 Value 真值） ----
 

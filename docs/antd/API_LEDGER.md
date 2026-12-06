@@ -1834,3 +1834,11 @@
 | kit | `ui/kit/internal/prim/content.go` | `TextStyle` +`Italic bool`（Merge/NewLabel → RenderText.SetItalic） | 共享文字层斜体透传；Divider styles.content.italic 消费 |
 | kit | `ui/kit/divider_props.go` / `divider_theme.go` / `divider_render.go` | `DividerStyleOverride` +`Margin *float64`；标题 `Italic` 入 render | 官方 token margin 与 styles.content.fontStyle italic 等价映射（DIFF-013/014 清零） |
 | 台账 | message/notification/flex spec | 删 thenable(DIFF-002)/inline(DIFF-002) | Handle.Done/Then/Destroy 已实现；官方 Flex 无 inline prop（去假账，无 API 变更） |
+
+## 2026-12-06 修订（wave 波纹能力回填）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/wave_paint.go` | +`wavePaint` 共享绘制器 | antd Wave box-shadow 0→6px/opacity .2→0/2s；Button/Checkbox/Radio/Switch 复用 |
+| kit | `ui/kit/button_props.go` | `ButtonProps` +`Wave *bool` | 官方全局 wave 配置的桌面类型化开关（nil=默认开） |
+| 组件 | button/checkbox/radio/switch | wave 接入（OnTap 后启动 + state ticker） | DIFF-001 清零；单测 `TestButtonWaveStartsAndSettles`/`TestCheckboxRadioSwitchWave` |

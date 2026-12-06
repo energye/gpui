@@ -1422,13 +1422,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "wave 点击动效",
-      "official": "Wave 包装点击涟漪",
-      "kit": "挂账（同 Switch DIFF-001）",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-005",
       "item": "classNames/styles 剩余面+className/style/title/id 行",
       "official": "root/wrapper/button-wrapper 任意覆盖",
@@ -1503,7 +1496,6 @@
     "demoCoverage": "7/17 official 非 debug（radiogroup 的 icon+文字 label 用 RadioOption.Icon 纵排组合等价；badge/radiogroup-more/radiogroup-with-name/radiogroup-block DIFF-011；component-token F6；wireframe DIFF-013；style-class C11；debug×2 不入窗）",
     "fixtures": "16 radio 见 main.go rdFixtures（单源，漂移守卫）",
     "gaps": [
-      "wave DIFF-001",
       "classNames 剩余面 DIFF-005",
       "焦点回调 DIFF-007",
       "Group name DIFF-008",
@@ -2094,7 +2086,6 @@
       "component-token F6",
       "wireframe DIFF-013",
       "style-class/_semantic/debug×2/badge/radiogroup-more/radiogroup-with-name/radiogroup-block 不入窗",
-      "wave DIFF-001",
       "G-06 装饰不进 Tab",
       "G-16 resize 独立轮"
     ]

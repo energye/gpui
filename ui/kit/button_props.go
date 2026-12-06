@@ -24,9 +24,9 @@ const (
 
 // Button colors（主色三件 + preset 色挂账 DIFF-004）.
 const (
-	ButtonColorDefault  = "default"
-	ButtonColorPrimary  = "primary"
-	ButtonColorDanger   = "danger"
+	ButtonColorDefault   = "default"
+	ButtonColorPrimary   = "primary"
+	ButtonColorDanger    = "danger"
 	ButtonColorDangerous = "dangerous" // legacy 别名同 danger
 )
 
@@ -55,6 +55,8 @@ type ButtonProps struct {
 	Loading bool
 	// Block stretches to the container width.
 	Block bool
+	// Wave 点击波纹开关（nil=默认开；官方全局 wave 配置的桌面类型化面）.
+	Wave *bool
 	// Ghost 透明底（outlined/dashed 文字/边框走 ghost 面）.
 	Ghost bool
 	// Icon 自定义图标名（官方 icon ReactNode → 图标名）.
@@ -65,8 +67,8 @@ type ButtonProps struct {
 	AutoInsertSpace    bool
 	AutoInsertSpaceSet bool
 	// Shape: 圆形/圆角（官方 circle/round 挂账 DIFF-006）.
-	OnTap func()
-	Styles ButtonStyles
+	OnTap   func()
+	Styles  ButtonStyles
 	TrackID string
 }
 
@@ -77,4 +79,6 @@ type ButtonStyles struct {
 }
 
 // DefaultButtonProps returns official defaults (primary solid).
-func DefaultButtonProps() ButtonProps { return ButtonProps{Color: ButtonColorPrimary, Variant: ButtonVariantSolid} }
+func DefaultButtonProps() ButtonProps {
+	return ButtonProps{Color: ButtonColorPrimary, Variant: ButtonVariantSolid}
+}

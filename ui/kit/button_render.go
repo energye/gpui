@@ -40,12 +40,15 @@ type ButtonInstance struct {
 	icon   *rendering.RenderTransform // 图标（spec 活态选择）
 	region *behavior.InteractiveRegion
 	outer  rendering.RenderObject
+	wave   *wavePaint
+	// onWaveStart notifies the state ticker driver.
+	onWaveStart func()
 }
 
 // BuildButton constructs one button render subtree.
 func BuildButton(ctx ScopeCtx, p ButtonProps) *ButtonInstance {
 	c := ctx.Normalize()
-	in := &ButtonInstance{props: p, ctx: c, r: ResolveButton(c.Theme, p)}
+	in := &ButtonInstance{props: p, ctx: c, r: ResolveButton(c.Theme, p), wave: &wavePaint{}}
 	in.refresh()
 	return in
 }
@@ -160,6 +163,7 @@ func (in *ButtonInstance) refresh() {
 		}, in.bg)
 		in.region.SetDebugName("button-" + p.TrackID)
 		in.region.OnTap = func() {
+			in.startWave()
 			if p.OnTap != nil && !p.Loading {
 				p.OnTap()
 			}
@@ -221,6 +225,9 @@ func (in *ButtonInstance) paintBg(pc *rendering.PaintContext, size rendering.Siz
 	}
 	f := in.faceNow()
 	r := in.r
+	if in.wave != nil {
+		in.wave.Paint(pc, 0, 0, size.Width, size.Height, r.Radius)
+	}
 	if f.Bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.Radius, f.Bg.R, f.Bg.G, f.Bg.B, f.Bg.A)
 	}
@@ -228,6 +235,40 @@ func (in *ButtonInstance) paintBg(pc *rendering.PaintContext, size rendering.Siz
 		rendering.StrokeRectBorder(pc, 0, 0, size.Width, size.Height, r.Radius, in.ctx.Theme.LineWidth, f.Border.R, f.Border.G, f.Border.B, f.Border.A)
 	}
 }
+
+// startWave begins the post-tap ripple（text/link/disabled/loading suppressed）.
+func (in *ButtonInstance) startWave() {
+	if in.wave == nil {
+		return
+	}
+	if in.props.Wave != nil && !*in.props.Wave {
+		return
+	}
+	f := in.faceNow()
+	isTextLink := in.props.Variant == ButtonVariantText || in.props.Variant == ButtonVariantLink
+	cfg := BehaviorWaveConfig{
+		Enabled:    true,
+		HasBorder:  f.Border.A > 0,
+		IsTextLink: isTextLink,
+		Disabled:   in.props.Disabled,
+		Loading:    in.props.Loading,
+	}
+	if in.wave.Start(in.ctx.Motion, cfg, f.Border, f.Bg) && in.onWaveStart != nil {
+		in.onWaveStart()
+	}
+}
+
+// advanceWave steps the ripple; paints bg while active.
+func (in *ButtonInstance) advanceWave(dt float64) bool {
+	live := in.wave != nil && in.wave.Tick(dt)
+	if in.bg != nil {
+		in.bg.MarkNeedsPaint()
+	}
+	return live
+}
+
+// waveRunning reports an active ripple.
+func (in *ButtonInstance) waveRunning() bool { return in.wave != nil && in.wave.Running() }
 
 // repaintState repaints paint-only faces on hover/active flip.
 func (in *ButtonInstance) repaintState() {

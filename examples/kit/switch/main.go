@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Switch 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// wave 动效（DIFF-001）/checkedChildren 图标与组合 face（DIFF-002）/loading
+// wave 已实现/checkedChildren 图标与组合 face（DIFF-002）/loading
 // classNames+styles 剩余面（DIFF-005 C11）/RTL（DIFF-006）/按压 inner 微移
 // （DIFF-007）挂账。
 //
@@ -161,7 +161,7 @@ func switchPageMeta() doc.Meta {
 			"开关（对齐 antd Switch 6.5.1：受控/非受控切换、small 档、disabled/loading 态）",
 			"几何全对齐官方 prepareComponentToken：trackHeight=fontSize×lineHeight=22、handle=18、minWidth=44、innerMin/Max=9/24",
 			"五态实例模式：轨道底/把手位/按压拉伸 30%/文字摆位读活态零重建",
-			"未实现：wave 动效/classNames 剩余面/RTL",
+			"未实现：classNames 剩余面；wave 波纹已实现",
 		},
 		Demos: []doc.Demo{
 			{Title: swBasic, Note: "官方 basic：非受控翻转+onChange；受控行只回调不落库（index.test 语义镜像）。", Build: func(ctx kit.BuildContext) kit.Widget { return swRow(swBasic) }},

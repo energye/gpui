@@ -13,6 +13,7 @@ package kit
 import (
 	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/kit/internal/scope"
+	"github.com/energye/gpui/ui/scheduler"
 )
 
 // Radio builds one antd Radio（render 实例模式）.
@@ -24,10 +25,11 @@ func (w radioWidget) CreateState() State { return &radioState{props: w.props} }
 
 type radioState struct {
 	StateBase
-	props      RadioProps
-	inst       *RadioInstance
-	node       *focus.FocusNode
+	props       RadioProps
+	inst        *RadioInstance
+	node        *focus.FocusNode
 	autoFocused bool
+	ticker      *radioWaveTicker
 }
 
 func (s *radioState) DidUpdateWidget(old, next Widget) {
@@ -42,8 +44,46 @@ func (s *radioState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props, RadioGroupProps{})
 	}
+	s.inst.onWaveStart = func() { s.syncWaveTicker(ctx) }
+	s.syncWaveTicker(ctx)
 	s.registerFocus(ctx)
 	return renderObjectWidget{ro: s.inst.Outer()}
+}
+
+// syncWaveTicker 启停 wave 波纹 ticker.
+func (s *radioState) syncWaveTicker(ctx BuildContext) {
+	w := ctx.Window()
+	if w == nil || s.inst == nil {
+		return
+	}
+	want := s.inst.waveRunning()
+	if want && s.ticker == nil {
+		s.ticker = &radioWaveTicker{state: s}
+		w.AddTicker(s.ticker)
+	}
+	if !want && s.ticker != nil {
+		w.RemoveTicker(s.ticker)
+		s.ticker = nil
+	}
+}
+
+type radioWaveTicker struct{ state *radioState }
+
+var _ scheduler.Ticker = (*radioWaveTicker)(nil)
+
+func (t *radioWaveTicker) Tick(dt float64) bool {
+	s := t.state
+	if s == nil || s.inst == nil {
+		return false
+	}
+	if !s.inst.advanceWave(dt) {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(t)
+			s.ticker = nil
+		}
+		return false
+	}
+	return true
 }
 
 // registerFocus wires the radio's keyboard node with the window focus ring
@@ -91,6 +131,12 @@ func (s *radioState) Dispose() {
 				mgr.Unregister(s.node)
 			}
 		}
+	}
+	if s.ticker != nil {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(s.ticker)
+		}
+		s.ticker = nil
 	}
 	s.node = nil
 	s.inst = nil
