@@ -15,6 +15,9 @@ package kit
 // toggle 零重建；hover 星预览/scale 动效挂账 DIFF）。
 
 import (
+	"math"
+
+	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
@@ -63,12 +66,17 @@ func (in *RateInstance) refresh() {
 	r := in.r
 	canvas := rendering.NewAbsoluteBox(r.Width, r.Height)
 	in.stars = make([]rateStarFace, 0, r.Count)
+	pitch := r.StarSize + r.Gap
 	for i := 0; i < r.Count; i++ {
 		face := in.buildStar(i)
-		canvas.Place(face.bg, float64(i)*(r.StarSize+r.Gap), 0)
-		canvas.Place(face.active, float64(i)*(r.StarSize+r.Gap), 0)
+		sx := float64(i) * pitch
+		if in.rtl() {
+			sx = r.Width - r.StarSize - float64(i)*pitch
+		}
+		canvas.Place(face.bg, sx, 0)
+		canvas.Place(face.active, sx, 0)
 		if face.halfAct != nil {
-			canvas.Place(face.halfAct, float64(i)*(r.StarSize+r.Gap), 0)
+			canvas.Place(face.halfAct, sx, 0)
 		}
 		in.stars = append(in.stars, face)
 	}
@@ -78,11 +86,16 @@ func (in *RateInstance) refresh() {
 	outer := rendering.RenderObject(in.tracked)
 	if !p.Disabled {
 		in.region = behavior.NewInteractiveRegion(behavior.InteractiveConfig{
-			Label: p.TrackID, Disabled: false,
+			Label: p.TrackID, Disabled: false, Focusable: true,
 		}, in.tracked)
 		in.region.SetDebugName("rate-" + p.TrackID)
 		in.region.OnTap = in.toggle
 		outer = in.region
+		if node := in.FocusNode(); node != nil {
+			node.TabIndex = 0
+			node.OnKey = in.keyDown
+			node.OnActivate = nil
+		}
 	}
 	in.outer = outer
 	in.syncFaces()
@@ -157,6 +170,50 @@ func (in *RateInstance) syncFaces() {
 	}
 }
 
+// rtl reports the inline base direction.
+func (in *RateInstance) rtl() bool { return in.ctx.Dir == ScopeDirRTL }
+
+// FocusNode exposes the keyboard focus node.
+func (in *RateInstance) FocusNode() *focus.FocusNode {
+	if in == nil || in.region == nil {
+		return nil
+	}
+	return in.region.Ctl().FocusNode()
+}
+
+// keyDown steps the rating with arrows（Home/End 端点；官方 rc-rate 键盘语义）.
+func (in *RateInstance) keyDown(e focus.KeyEvent) bool {
+	if in == nil || !e.Pressed || in.props.Disabled || !RateKeyboardEnabled(in.props) {
+		return false
+	}
+	step := 1.0
+	if in.props.AllowHalf {
+		step = 0.5
+	}
+	next := in.Value()
+	switch e.KeyCode {
+	case 0xFF51, 0xFF54: // Left / Down
+		next -= step
+	case 0xFF53, 0xFF52: // Right / Up
+		next += step
+	case 0xFF50: // Home
+		next = 0
+	case 0xFF57: // End
+		next = float64(in.r.Count)
+	default:
+		return false
+	}
+	if next < 0 {
+		next = 0
+	}
+	if next > float64(in.r.Count) {
+		next = float64(in.r.Count)
+	}
+	next = math.Round(next*2) / 2
+	in.setValue(next)
+	return true
+}
+
 // toggle selects from the tap point（OnTapAt 通道：region 命中点 →
 // RateStarStep 半区/整星解析；allowClear 点击已选值清零——rc-rate 语义）.
 func (in *RateInstance) toggle() {
@@ -166,6 +223,9 @@ func (in *RateInstance) toggle() {
 	x, _ := in.region.HitPoint()
 	if x < 0 {
 		return
+	}
+	if in.rtl() {
+		x = in.r.Width - x
 	}
 	next := in.r.RateStarStep(x, in.props.AllowHalf)
 	clear := true

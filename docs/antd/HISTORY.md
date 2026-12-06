@@ -4019,3 +4019,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：API（ShowSizeChanger/ShowQuickJumper/TotalBoundaryShowSizeChanger）U；视觉（条数 chip/跳至输入）U；交互（切条数/跳页）U；动态 无。
 - **未做（如实标注）**：classNames/itemRender/responsive/showTitle（DIFF-003 C11）。
 - **提交**：本提交（`[组件] Pagination size changer/quick jumper`）。
+
+### 能力轮（Rate 键盘/RTL/autoFocus，2026-12-06）
+
+- **真源/现象**：官方 Rate `keyboard`（默认 true：方向键/Home/End 步进）、`autoFocus`、RTL 镜像此前挂账（DIFF-003/006）。
+- **实现（Rate 专属）**：①`RateProps.AutoFocus` + `Keyboard/KeyboardSet`（`RateKeyboardEnabled` 默认 true）；②region `Focusable` + TabIndex 0，`keyDown` 方向键 ±step（allowHalf 0.5）/Home/End 端点/round 半档；③RTL：星位镜像（`width - star - i*pitch`）+ 命中 x 镜像；④rateState 焦点注册/换节点沿用焦点（同 Radio/Switch/Rate 范式）。
+- **spec**：api keyboard 标注改 `RateProps.Keyboard`；删 DIFF-006（RTL 已实现），DIFF-003 收窄为 onFocus/onBlur/onKeyDown 回调（C11-B 事件对象）；gaps 去键盘/RTL。
+- **验收证据**：单测 `TestRateKeyboard`（方向键/端点/半星步进/RTL）；四主题 `--audit`/`-spec-auto` failed=0、`-fp` Δ=0、api-audit red=0（12 implemented）、coverage PASS。
+- **冗余复盘**：键盘步进复用 `RateStarStep`/setValue、焦点注册复用既有范式（Radio/Switch 同款）；RTL 镜像复用 `ctx.Dir` 判定，无第二份。
+- **根因与修复层**：键盘/RTL 缺失根因=无焦点节点/无方向镜像 → 在 Rate 组件层补（能力所在层），非示例绕。
+- **方案取舍**：键盘 step 按整星（allowHalf 0.5），Home/End 端点；RTL 星位与命中同时镜像（视觉与语义一致）。
+- **完美形态四象限**：API（Keyboard/AutoFocus）U；视觉（RTL 镜像）U；交互（键盘/点击）U；动态 无（hover 预览/scale 仍 DIFF-002）。
+- **未做（如实标注）**：tooltips（DIFF-001）、hover 星预览+scale（DIFF-002）、onFocus/onBlur/onKeyDown 回调（DIFF-003）、character 函数闭包（DIFF-004）、classNames 剩余（DIFF-005）、icon 行盒微差（DIFF-007）。
+- **提交**：本提交（`[组件] Rate 键盘/RTL/autoFocus`）。

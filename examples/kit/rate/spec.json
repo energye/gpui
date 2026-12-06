@@ -84,7 +84,7 @@
       "table": "API",
       "parent": "",
       "desc": "支持使用键盘操作",
-      "kit": "diff:DIFF-003"
+      "kit": "RateProps.Keyboard"
     },
     {
       "name": "size",
@@ -531,10 +531,10 @@
     },
     {
       "id": "DIFF-003",
-      "item": "keyboard/autoFocus/onFocus/onBlur/onKeyDown",
-      "official": "键盘左右改值/空格清除",
-      "kit": "挂账（同 Switch DIFF-008 口径）",
-      "why": "能力增量"
+      "item": "onFocus/onBlur/onKeyDown 回调",
+      "official": "焦点与键盘事件回调（KeyboardEvent）",
+      "kit": "键盘步进已实现；焦点/键盘回调未接（桌面事件对象差异）",
+      "why": "C11-B：React 事件对象无桌面等价"
     },
     {
       "id": "DIFF-004",
@@ -549,13 +549,6 @@
       "official": "root/star 任意覆盖",
       "kit": "类型化最小面（StarColor/StarBg）；剩余挂账",
       "why": "C11"
-    },
-    {
-      "id": "DIFF-006",
-      "item": "RTL direction",
-      "official": "-rtl 镜像",
-      "kit": "挂账",
-      "why": "方向系统"
     },
     {
       "id": "DIFF-007",
@@ -579,10 +572,8 @@
     "gaps": [
       "tooltips DIFF-001",
       "hover 预览 DIFF-002",
-      "键盘 DIFF-003",
       "character 函数形态 DIFF-004",
-      "classNames 剩余面 DIFF-005",
-      "RTL DIFF-006"
+      "classNames 剩余面 DIFF-005"
     ]
   },
   "case": {

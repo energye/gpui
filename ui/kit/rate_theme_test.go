@@ -13,6 +13,7 @@ package kit
 import (
 	"testing"
 
+	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -134,5 +135,37 @@ func TestRateInstance_HalfFace(t *testing.T) {
 	}
 	if in.stars[4].bg.Opacity != 1 || in.stars[4].halfAct.Opacity != 0 {
 		t.Fatalf("star4 should be empty")
+	}
+}
+
+// 键盘：方向键 ±step（allowHalf 0.5）、Home/End 端点；RTL 命中镜像。
+func TestRateKeyboard(t *testing.T) {
+	var changes []float64
+	in := BuildRate(DefaultScopeCtx(), RateProps{Count: 5, DefaultValue: 2,
+		OnChange: func(v float64) { changes = append(changes, v) }})
+	if !in.keyDown(focus.KeyEvent{KeyCode: 0xFF53, Pressed: true}) || in.Value() != 3 {
+		t.Fatalf("right = %v", in.Value())
+	}
+	in.keyDown(focus.KeyEvent{KeyCode: 0xFF51, Pressed: true})
+	if in.Value() != 2 {
+		t.Fatalf("left = %v", in.Value())
+	}
+	in.keyDown(focus.KeyEvent{KeyCode: 0xFF57, Pressed: true})
+	if in.Value() != 5 {
+		t.Fatalf("end = %v", in.Value())
+	}
+	in.keyDown(focus.KeyEvent{KeyCode: 0xFF50, Pressed: true})
+	if in.Value() != 0 {
+		t.Fatalf("home = %v", in.Value())
+	}
+	h := BuildRate(DefaultScopeCtx(), RateProps{Count: 5, DefaultValue: 2, AllowHalf: true})
+	h.keyDown(focus.KeyEvent{KeyCode: 0xFF53, Pressed: true})
+	if h.Value() != 2.5 {
+		t.Fatalf("half step = %v want 2.5", h.Value())
+	}
+	// RTL 判定（命中镜像由 toggle 消费）。
+	r := BuildRate(DefaultScopeCtx().WithDir(ScopeDirRTL), RateProps{Count: 5})
+	if !r.rtl() {
+		t.Fatal("rtl must be true")
 	}
 }

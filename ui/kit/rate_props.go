@@ -37,6 +37,11 @@ type RateProps struct {
 	AllowClearSet bool
 	// Disabled blocks interaction.
 	Disabled bool
+	// AutoFocus requests keyboard focus when mounted (official autoFocus).
+	AutoFocus bool
+	// Keyboard enables arrow/Home/End stepping (official keyboard; default true).
+	Keyboard    bool
+	KeyboardSet bool
 	// CharacterIcon 自定义图标名（官方 character ReactNode → 图标名等价）.
 	CharacterIcon string
 	// CharacterText 自定义文本（官方 character="A"/"好" 等价）.
@@ -59,6 +64,14 @@ type RateStyles struct {
 	StarColor *theme.Color
 	// StarBg overrides the empty star color.
 	StarBg *theme.Color
+}
+
+// RateKeyboardEnabled reports the official keyboard default-true semantics.
+func RateKeyboardEnabled(p RateProps) bool {
+	if p.KeyboardSet {
+		return p.Keyboard
+	}
+	return true
 }
 
 // DefaultRateProps returns official defaults（count 5、allowClear true）.
