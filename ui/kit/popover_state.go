@@ -16,6 +16,7 @@ package kit
 import (
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/scheduler"
 )
 
 // Popover builds one antd Popover（声明式入口）.
@@ -30,6 +31,7 @@ type popoverState struct {
 	props        PopoverProps
 	inst         *PopoverInstance
 	retryPending bool
+	motionTicker *popoverMotionTicker
 }
 
 func (s *popoverState) DidUpdateWidget(old, next Widget) {
@@ -45,6 +47,8 @@ func (s *popoverState) Build(ctx BuildContext) Widget {
 		s.inst.updateProps(s.props)
 	}
 	s.inst.onChanged = func() { s.SetState(func() {}) }
+	s.inst.onMotionStart = func() { s.syncMotionTicker(ctx) }
+	s.syncMotionTicker(ctx)
 
 	child := s.props.Child
 	if child == nil {
@@ -77,7 +81,48 @@ func (s *popoverState) Build(ctx BuildContext) Widget {
 	return popoverTriggerWidget{child: child, inst: s.inst}
 }
 
+func (s *popoverState) syncMotionTicker(ctx BuildContext) {
+	w := ctx.Window()
+	if w == nil || s.inst == nil {
+		return
+	}
+	want := s.inst.motionRunning()
+	if want && s.motionTicker == nil {
+		s.motionTicker = &popoverMotionTicker{state: s}
+		w.AddTicker(s.motionTicker)
+	}
+	if !want && s.motionTicker != nil {
+		w.RemoveTicker(s.motionTicker)
+		s.motionTicker = nil
+	}
+}
+
+type popoverMotionTicker struct{ state *popoverState }
+
+var _ scheduler.Ticker = (*popoverMotionTicker)(nil)
+
+func (t *popoverMotionTicker) Tick(dt float64) bool {
+	s := t.state
+	if s == nil || s.inst == nil {
+		return false
+	}
+	if !s.inst.advanceMotion(dt) {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(t)
+			s.motionTicker = nil
+		}
+		return false
+	}
+	return true
+}
+
 func (s *popoverState) Dispose() {
+	if s.motionTicker != nil {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(s.motionTicker)
+		}
+		s.motionTicker = nil
+	}
 	if s.inst != nil {
 		s.inst.cancelDelay()
 		if s.inst.popups != nil {

@@ -45,13 +45,18 @@ type TooltipInstance struct {
 	anchorCx, anchorCy float64 // trigger center
 	popupID            string
 
-	popups                 *PopupRegistry
-	viewportW, viewportH   float64
-	scroll                 float64
-	onChanged              func()
+	popups               *PopupRegistry
+	viewportW, viewportH float64
+	scroll               float64
+	onChanged            func()
 	// delay 托管 mouseEnterDelay/mouseLeaveDelay（共享 hoverDelay）。
 	win   *Window
 	delay hoverDelay
+	// 入场/离场动效（官方 zoom-big-fast：opacity 0→1 + scale .8→1，motionDurationFast）.
+	motion        float64
+	closing       bool
+	animating     bool
+	onMotionStart func()
 }
 
 // BuildTooltip constructs one Tooltip instance（trigger 由 widget 层包裹）.
@@ -67,12 +72,13 @@ func BuildTooltip(ctx ScopeCtx, p TooltipProps) *TooltipInstance {
 	} else {
 		in.open = p.DefaultOpen && p.Title != ""
 	}
+	in.motion = 1
 	in.refresh()
 	return in
 }
 
 // IsOpen reports the bubble state.
-func (in *TooltipInstance) IsOpen() bool { return in.open }
+func (in *TooltipInstance) IsOpen() bool { return in.open && !in.closing }
 
 // SetOpen flips the bubble (controlled props only fire the callback).
 func (in *TooltipInstance) SetOpen(o bool) {
@@ -206,14 +212,104 @@ func (in *TooltipInstance) setOpenInternal(o bool) {
 	if in.open == o {
 		return
 	}
-	in.open = o
-	if in.props.OnOpenChange != nil {
-		in.props.OnOpenChange(o)
+	if o {
+		in.open = true
+		in.closing = false
+		in.motion = 1
+		in.animating = false
+		if in.motionOn() {
+			in.motion = 0
+			in.animating = true
+		}
+		if in.props.OnOpenChange != nil {
+			in.props.OnOpenChange(true)
+		}
+		in.syncPopup()
+		if in.onMotionStart != nil {
+			in.onMotionStart()
+		}
+	} else {
+		if in.motionOn() {
+			in.closing = true
+			in.animating = true
+			if in.motion <= 0 {
+				in.motion = 1
+			}
+			if in.onMotionStart != nil {
+				in.onMotionStart()
+			}
+		} else {
+			in.finishClose()
+		}
 	}
-	in.syncPopup()
 	if in.onChanged != nil {
 		in.onChanged()
 	}
+}
+
+// finishClose removes the bubble after the leave fade.
+func (in *TooltipInstance) finishClose() {
+	in.open = false
+	in.closing = false
+	in.motion = 0
+	in.animating = false
+	in.syncPopup()
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
+	}
+	if in.onChanged != nil {
+		in.onChanged()
+	}
+}
+
+// motionOn reports the global motion gate.
+func (in *TooltipInstance) motionOn() bool {
+	return in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
+}
+
+// advanceMotion steps the zoom/fade（官方 zoom-big-fast ~0.1s）.
+func (in *TooltipInstance) advanceMotion(dt float64) bool {
+	if !in.motionOn() {
+		in.motion = 1
+		in.animating = false
+		if in.closing {
+			in.finishClose()
+		}
+		return false
+	}
+	dur := motionSeconds(in.ctx.Theme.MotionDurationFast)
+	if dur <= 0 {
+		dur = 0.1
+	}
+	step := dt / dur
+	active := false
+	if in.closing {
+		in.motion -= step
+		if in.motion <= 0 {
+			in.motion = 0
+			in.finishClose()
+			return false
+		}
+		active = true
+	} else if in.motion < 1 {
+		in.motion += step
+		if in.motion > 1 {
+			in.motion = 1
+		}
+		if in.motion >= 1 {
+			in.animating = false
+		}
+		active = in.motion < 1
+	}
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	return active
+}
+
+// motionRunning reports an active enter/leave transition.
+func (in *TooltipInstance) motionRunning() bool {
+	return in.animating && in.motionOn()
 }
 
 // paintBubble draws the bubble bg + optional arrow + title text.
@@ -221,25 +317,40 @@ func (in *TooltipInstance) paintBubble(pc *rendering.PaintContext, size renderin
 	if pc == nil || pc.DC == nil {
 		return
 	}
+	p := in.motion
+	if p <= 0 {
+		return
+	}
+	if p < 1 {
+		cx, cy := size.Width/2, size.Height/2
+		s := 0.8 + 0.2*p
+		pc.DC.Push()
+		pc.DC.Translate(cx, cy)
+		pc.DC.Scale(s, s)
+		pc.DC.Translate(-cx, -cy)
+		defer pc.DC.Pop()
+	}
 	r := in.r
 	if r.Bg.A > 0 {
-		rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
+		rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A*p)
 	}
 	if TooltipArrowVisible(in.props) {
-		in.paintArrow(pc)
+		in.paintArrow(pc, p)
 	}
+	col := r.Fg
+	col.A *= p
 	lbl := prim.NewLabel(prim.LabelProps{
-		Text:  in.props.Title,
-		Style: prim.TextStyle{FontSize: r.FontSize, Color: r.Fg, HasColor: true, Weight: 400},
+		Text:     in.props.Title,
+		Style:    prim.TextStyle{FontSize: r.FontSize, Color: col, HasColor: true, Weight: 400},
 		MaxWidth: size.Width - r.PadH*2,
-		Seed:  in.ctx.Theme,
-		Face:  in.ctx.Face,
+		Seed:     in.ctx.Theme,
+		Face:     in.ctx.Face,
 	})
 	pc.PaintChildAt(lbl, r.PadH, r.PadV)
 }
 
 // paintArrow draws the 16×16 diamond caret at the bubble edge facing the anchor.
-func (in *TooltipInstance) paintArrow(pc *rendering.PaintContext) {
+func (in *TooltipInstance) paintArrow(pc *rendering.PaintContext, alpha float64) {
 	x, y := PopupArrowBox(in.actual, in.bubbleW, in.bubbleH, in.anchorCx, in.anchorCy, in.originX, in.originY, in.r.ArrowSize)
 	b := in.r.ArrowSize
 	half := b / 2
@@ -250,7 +361,7 @@ func (in *TooltipInstance) paintArrow(pc *rendering.PaintContext) {
 	path.LineTo(x, y+half)
 	path.Close()
 	col := in.r.Bg
-	rendering.FillPath(pc, path, col.R, col.G, col.B, col.A)
+	rendering.FillPath(pc, path, col.R, col.G, col.B, col.A*alpha)
 }
 
 // tooltipOverlayPlacement maps the public placement onto overlay.Placement.

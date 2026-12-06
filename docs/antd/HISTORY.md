@@ -4200,6 +4200,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：ConfigProvider 全局 wave 配置面（showEffect/triggerType）仍属平台/C11；其余差异按池继续。
 - **提交**：本提交（`[组件] wave 波纹群（Button/Checkbox/Radio/Switch）`）。
 
+### 能力轮（弹层 zoom 动效：Tooltip/Popover/Popconfirm，2026-12-07）
+
+- **真源/现象**：官方 Tooltip/Popover/Popconfirm 使用 `zoom-big-fast` 动效（opacity 0↔1 + scale 0.8↔1，motionDurationFast）；三组件均瞬现（Tooltip 甚至延迟字段读取但未托管动效，Popover delay 已托管、动效未做，Popconfirm 瞬现），spec DIFF-004 挂账。
+- **实现（共享）**：新增 `ui/kit/popup_motion.go` `popupZoomContent`（opacity + 中心 scale 包装）；三实例增加 `motion/closing/animating` + `onMotionStart` + ticker：打开从 0→1、关闭从 1→0 且**离场期间保留 PopupEntry**，动画结束注销；`IsOpen()` 在 closing 期间返回 false（overlay/审计计数即时归零）；reduced-motion 直接吸附；Popover/Popconfirm 每帧 `syncPopup` 更新内容包装。
+- **spec/用例**：删三组件 DIFF-004 与 gaps/notes；Popconfirm PC-o1/PC-c2 增加 `waitFor ms:150`（等离场结束再断言 registry fact）。
+- **验收证据**：单测 `TestTooltipPopoverPopconfirmMotion`（开关/关闭/离场保持/reduced）；三组件四主题 `-spec-auto` failed=0、四主题 `--audit` failed=0、四主题 `-fp check` Δ=0、api-audit red=0、coverage PASS。
+- **冗余复盘**：zoom 包装复用 RenderOpacity+RenderTransform（既有节点），三组件共用 `popupZoomContent`；无第二套气泡动效实现。
+- **根因与修复层**：根因=气泡弹出/关闭只有注册/注销、无入场生命周期；修复在 Popup 实例状态/内容包装层（能力所在层），宿主 PopupHost 不改。
+- **方案取舍**：zoom-big-fast 以 opacity+中心 scale 等价（无位移）；离场保留条目避免气泡瞬间消失，审计 overlay 以 IsOpen 即时归零保持门禁语义。
+- **完美形态四象限**：API 无新增；视觉（缩放入场/淡出）U；交互（hover/click 关闭不回归）U；动态（ticker + reduced）U。
+- **未做（如实标注）**：Tooltip/Popover align/pointAtCenter、异步内容（DIFF-001/005）仍冻结；Modal/Drawer/Dropdown 等其余弹层动效下一批。
+- **提交**：本提交（`[组件] Tooltip/Popover/Popconfirm 弹层 zoom 动效`）。
+
+
 
 
 

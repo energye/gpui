@@ -408,13 +408,6 @@
       "why": "桌面无 CSS class"
     },
     {
-      "id": "DIFF-004",
-      "item": "动效/delay/locale",
-      "official": "淡入淡出 + enter/leave delay 精确定时 + 多语言",
-      "kit": "enter/leave delay 已托管；淡入动效未做；locale 默认 zh",
-      "why": "动效 P1"
-    },
-    {
       "id": "DIFF-005",
       "item": "内容控件插槽",
       "official": "content/title 为 ReactNode（从浮层内关闭/悬停点击窗口 demo）",
@@ -441,7 +434,6 @@
       "align/pointAtCenter(DIFF-001)",
       "web 专属(DIFF-002)",
       "classNames(DIFF-003)",
-      "动效/locale(DIFF-004)",
       "内容控件插槽(DIFF-005)"
     ],
     "perf": {
@@ -471,7 +463,6 @@
       "align/pointAtCenter DIFF-001",
       "web 专属 DIFF-002",
       "classNames DIFF-003",
-      "动效/locale DIFF-004",
       "内容控件插槽 DIFF-005"
     ]
   },

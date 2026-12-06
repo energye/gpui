@@ -1842,3 +1842,10 @@
 | kit | `ui/kit/wave_paint.go` | +`wavePaint` 共享绘制器 | antd Wave box-shadow 0→6px/opacity .2→0/2s；Button/Checkbox/Radio/Switch 复用 |
 | kit | `ui/kit/button_props.go` | `ButtonProps` +`Wave *bool` | 官方全局 wave 配置的桌面类型化开关（nil=默认开） |
 | 组件 | button/checkbox/radio/switch | wave 接入（OnTap 后启动 + state ticker） | DIFF-001 清零；单测 `TestButtonWaveStartsAndSettles`/`TestCheckboxRadioSwitchWave` |
+
+## 2026-12-07 修订（弹层 zoom 动效：Tooltip/Popover/Popconfirm）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/popup_motion.go` | +`popupZoomContent` 包装 | opacity 0→1 + 中心 scale 0.8→1（motionDurationFast，reduced 吸附） |
+| 组件 | tooltip/popover/popconfirm | 实例 motion/closing/animating + 动效 ticker | 出入场 zoom-big-fast；离场期间保留气泡待淡出后注销；DIFF-004 清零 |

@@ -825,13 +825,6 @@
       "official": "语义 class/style",
       "kit": "无 CSS class（C11）",
       "why": "桌面无 CSS class"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "动效/delay/locale",
-      "official": "淡入淡出 + mouseEnter/LeaveDelay 精确定时 + 多语言",
-      "kit": "瞬现（延时字段读取但未托管定时）；locale 默认 zh（zh/en 表已备）",
-      "why": "动效与宿主定时 P1"
     }
   ],
   "benchmark": {
@@ -852,8 +845,7 @@
     "gaps": [
       "align/pointAtCenter(DIFF-001)",
       "web 专属(DIFF-002)",
-      "classNames(DIFF-003)",
-      "动效/delay/locale(DIFF-004)"
+      "classNames(DIFF-003)"
     ],
     "perf": {
       "mount_ms": 0.09,
@@ -1456,8 +1448,7 @@
     "skip": [
       "align/pointAtCenter DIFF-001",
       "web 专属 DIFF-002",
-      "classNames DIFF-003",
-      "动效/delay/locale DIFF-004"
+      "classNames DIFF-003"
     ]
   },
   "implementation": {

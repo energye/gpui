@@ -17,6 +17,7 @@ import (
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/scheduler"
 )
 
 // Popconfirm builds one antd Popconfirm（声明式入口）.
@@ -31,6 +32,7 @@ type popconfirmState struct {
 	props        PopconfirmProps
 	inst         *PopconfirmInstance
 	retryPending bool
+	motionTicker *popconfirmMotionTicker
 }
 
 func (s *popconfirmState) DidUpdateWidget(old, next Widget) {
@@ -46,6 +48,8 @@ func (s *popconfirmState) Build(ctx BuildContext) Widget {
 		s.inst.updateProps(s.props)
 	}
 	s.inst.onChanged = func() { s.SetState(func() {}) }
+	s.inst.onMotionStart = func() { s.syncMotionTicker(ctx) }
+	s.syncMotionTicker(ctx)
 
 	child := s.props.Child
 	if child == nil {
@@ -78,7 +82,48 @@ func (s *popconfirmState) Build(ctx BuildContext) Widget {
 	return popconfirmTriggerWidget{child: child, inst: s.inst}
 }
 
+func (s *popconfirmState) syncMotionTicker(ctx BuildContext) {
+	w := ctx.Window()
+	if w == nil || s.inst == nil {
+		return
+	}
+	want := s.inst.motionRunning()
+	if want && s.motionTicker == nil {
+		s.motionTicker = &popconfirmMotionTicker{state: s}
+		w.AddTicker(s.motionTicker)
+	}
+	if !want && s.motionTicker != nil {
+		w.RemoveTicker(s.motionTicker)
+		s.motionTicker = nil
+	}
+}
+
+type popconfirmMotionTicker struct{ state *popconfirmState }
+
+var _ scheduler.Ticker = (*popconfirmMotionTicker)(nil)
+
+func (t *popconfirmMotionTicker) Tick(dt float64) bool {
+	s := t.state
+	if s == nil || s.inst == nil {
+		return false
+	}
+	if !s.inst.advanceMotion(dt) {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(t)
+			s.motionTicker = nil
+		}
+		return false
+	}
+	return true
+}
+
 func (s *popconfirmState) Dispose() {
+	if s.motionTicker != nil {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(s.motionTicker)
+		}
+		s.motionTicker = nil
+	}
 	if s.inst != nil && s.inst.popups != nil {
 		s.inst.popups.Clear(s.inst.popupID)
 	}

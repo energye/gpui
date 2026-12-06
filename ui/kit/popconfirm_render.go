@@ -17,11 +17,11 @@ package kit
 import (
 	"fmt"
 
+	"github.com/energye/gpui/render/text"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
-	"github.com/energye/gpui/render/text"
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -34,12 +34,12 @@ type PopconfirmInstance struct {
 	face   *rendering.RenderBox
 	region *behavior.InteractiveRegion
 	// triggerRO is the laid-out trigger render object (anchor source).
-	triggerRO rendering.RenderObject
+	triggerRO        rendering.RenderObject
 	bubbleW, bubbleH float64
 	// 按钮区几何（paint + 命中共用，局部坐标）。
 	cancelRect, okRect rendering.Rect
 	okText, cancelText string
-	icon     *rendering.RenderBox
+	icon               *rendering.RenderBox
 
 	actual             overlay.Placement
 	originX, originY   float64
@@ -51,6 +51,11 @@ type PopconfirmInstance struct {
 	scroll               float64
 	onChanged            func()
 	win                  *Window
+	// 入场/离场 zoom-big-fast（opacity+scale；motionDurationFast）.
+	motion        float64
+	closing       bool
+	animating     bool
+	onMotionStart func()
 }
 
 // BuildPopconfirm constructs one Popconfirm instance（trigger 由 widget 层包裹）.
@@ -66,12 +71,13 @@ func BuildPopconfirm(ctx ScopeCtx, p PopconfirmProps) *PopconfirmInstance {
 	} else {
 		in.open = p.DefaultOpen
 	}
+	in.motion = 1
 	in.refresh()
 	return in
 }
 
 // IsOpen reports the bubble state.
-func (in *PopconfirmInstance) IsOpen() bool { return in.open }
+func (in *PopconfirmInstance) IsOpen() bool { return in.open && !in.closing }
 
 // SetOpen flips the bubble (controlled props only fire the callback).
 func (in *PopconfirmInstance) SetOpen(o bool) {
@@ -196,17 +202,93 @@ func (in *PopconfirmInstance) dismiss() {
 
 // setOpenInternal flips open once, syncing the popup registration.
 func (in *PopconfirmInstance) setOpenInternal(o bool) {
-	if in.open == o {
+	if in.open == o && !in.closing {
 		return
 	}
-	in.open = o
-	if in.props.OnOpenChange != nil {
-		in.props.OnOpenChange(o)
+	if o {
+		in.open = true
+		in.closing = false
+		in.motion = 1
+		in.animating = false
+		if in.motionOn() {
+			in.motion = 0
+			in.animating = true
+		}
+		if in.props.OnOpenChange != nil {
+			in.props.OnOpenChange(true)
+		}
+		in.syncPopup()
+		if in.onMotionStart != nil {
+			in.onMotionStart()
+		}
+	} else if in.motionOn() {
+		in.closing = true
+		in.animating = true
+		if in.motion <= 0 {
+			in.motion = 1
+		}
+		if in.onMotionStart != nil {
+			in.onMotionStart()
+		}
+	} else {
+		in.finishClose()
 	}
-	in.syncPopup()
 	if in.onChanged != nil {
 		in.onChanged()
 	}
+}
+
+func (in *PopconfirmInstance) finishClose() {
+	in.open = false
+	in.closing = false
+	in.motion = 0
+	in.animating = false
+	in.syncPopup()
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
+	}
+	if in.onChanged != nil {
+		in.onChanged()
+	}
+}
+
+func (in *PopconfirmInstance) motionOn() bool {
+	return in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
+}
+
+func (in *PopconfirmInstance) advanceMotion(dt float64) bool {
+	if !in.motionOn() {
+		in.motion = 1
+		in.animating = false
+		if in.closing {
+			in.finishClose()
+		}
+		return false
+	}
+	dur := motionSeconds(in.ctx.Theme.MotionDurationFast)
+	if dur <= 0 {
+		dur = 0.1
+	}
+	step := dt / dur
+	if in.closing {
+		in.motion -= step
+		if in.motion <= 0 {
+			in.motion = 0
+			in.finishClose()
+			return false
+		}
+	} else if in.motion < 1 {
+		in.motion += step
+		if in.motion > 1 {
+			in.motion = 1
+		}
+	}
+	in.syncPopup()
+	return in.motionRunning()
+}
+
+func (in *PopconfirmInstance) motionRunning() bool {
+	return in.animating && in.motionOn()
 }
 
 // onTapAt routes confirm/cancel button clicks (bubble-local coords).

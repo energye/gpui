@@ -34,7 +34,7 @@ type PopoverInstance struct {
 	face   *rendering.RenderBox
 	region *behavior.InteractiveRegion
 	// triggerRO is the laid-out trigger render object (anchor source).
-	triggerRO rendering.RenderObject
+	triggerRO        rendering.RenderObject
 	bubbleW, bubbleH float64
 	contentLines     []string
 
@@ -49,6 +49,11 @@ type PopoverInstance struct {
 	onChanged            func()
 	win                  *Window
 	delay                hoverDelay
+	// 入场/离场 zoom-big-fast（opacity+scale；motionDurationFast）.
+	motion        float64
+	closing       bool
+	animating     bool
+	onMotionStart func()
 }
 
 // BuildPopover constructs one Popover instance（trigger 由 widget 层包裹）.
@@ -64,12 +69,13 @@ func BuildPopover(ctx ScopeCtx, p PopoverProps) *PopoverInstance {
 	} else {
 		in.open = p.DefaultOpen
 	}
+	in.motion = 1
 	in.refresh()
 	return in
 }
 
 // IsOpen reports the bubble state.
-func (in *PopoverInstance) IsOpen() bool { return in.open }
+func (in *PopoverInstance) IsOpen() bool { return in.open && !in.closing }
 
 // SetOpen flips the bubble (controlled props only fire the callback).
 func (in *PopoverInstance) SetOpen(o bool) {
@@ -158,7 +164,7 @@ func (in *PopoverInstance) syncPopup() {
 	in.anchorCy = (win.Min.Y + win.Max.Y) / 2
 	in.popups.Set(in.popupID, PopupEntry{
 		Anchor: anchor, Width: in.bubbleW, Height: in.bubbleH,
-		Placement: place, Content: renderObjectWidget{ro: in.face},
+		Placement: place, Content: popupZoomContent(in.face, in.motion),
 		OnDismiss: in.dismiss,
 	})
 }
@@ -203,17 +209,94 @@ func (in *PopoverInstance) SetWindow(w *Window) {
 
 // setOpenInternal flips open once, syncing the popup registration.
 func (in *PopoverInstance) setOpenInternal(o bool) {
-	if in.open == o {
+	if in.open == o && !in.closing {
 		return
 	}
-	in.open = o
-	if in.props.OnOpenChange != nil {
-		in.props.OnOpenChange(o)
+	if o {
+		in.open = true
+		in.closing = false
+		in.motion = 1
+		in.animating = false
+		if in.motionOn() {
+			in.motion = 0
+			in.animating = true
+		}
+		if in.props.OnOpenChange != nil {
+			in.props.OnOpenChange(true)
+		}
+		in.syncPopup()
+		if in.onMotionStart != nil {
+			in.onMotionStart()
+		}
+	} else if in.motionOn() {
+		in.closing = true
+		in.animating = true
+		if in.motion <= 0 {
+			in.motion = 1
+		}
+		if in.onMotionStart != nil {
+			in.onMotionStart()
+		}
+	} else {
+		in.finishClose()
 	}
-	in.syncPopup()
 	if in.onChanged != nil {
 		in.onChanged()
 	}
+}
+
+func (in *PopoverInstance) finishClose() {
+	in.open = false
+	in.closing = false
+	in.motion = 0
+	in.animating = false
+	in.syncPopup()
+	if in.props.OnOpenChange != nil {
+		in.props.OnOpenChange(false)
+	}
+	if in.onChanged != nil {
+		in.onChanged()
+	}
+}
+
+func (in *PopoverInstance) motionOn() bool {
+	return in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
+}
+
+// advanceMotion steps the zoom/fade; refreshes the popup content each frame.
+func (in *PopoverInstance) advanceMotion(dt float64) bool {
+	if !in.motionOn() {
+		in.motion = 1
+		in.animating = false
+		if in.closing {
+			in.finishClose()
+		}
+		return false
+	}
+	dur := motionSeconds(in.ctx.Theme.MotionDurationFast)
+	if dur <= 0 {
+		dur = 0.1
+	}
+	step := dt / dur
+	if in.closing {
+		in.motion -= step
+		if in.motion <= 0 {
+			in.motion = 0
+			in.finishClose()
+			return false
+		}
+	} else if in.motion < 1 {
+		in.motion += step
+		if in.motion > 1 {
+			in.motion = 1
+		}
+	}
+	in.syncPopup()
+	return in.motionRunning()
+}
+
+func (in *PopoverInstance) motionRunning() bool {
+	return in.animating && in.motionOn()
 }
 
 // paintBubble draws bg + title + optional divider + content lines.

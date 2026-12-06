@@ -438,13 +438,6 @@
       "why": "桌面无 CSS class"
     },
     {
-      "id": "DIFF-004",
-      "item": "动效/locale",
-      "official": "淡入淡出 + 多语言",
-      "kit": "瞬现；locale 已接 zh/en 默认文案（确定/取消、OK/Cancel）",
-      "why": "动效 P1"
-    },
-    {
       "id": "DIFF-005",
       "item": "异步关闭/promise 与内容控件",
       "official": "async onConfirm(open?) / promise 返回、icon 传 ReactNode 组件",
@@ -469,7 +462,6 @@
       "align/pointAtCenter(DIFF-001)",
       "web 专属(DIFF-002)",
       "classNames(DIFF-003)",
-      "动效/locale(DIFF-004)",
       "异步关闭/内容控件(DIFF-005)"
     ],
     "perf": {
@@ -499,7 +491,6 @@
       "align/pointAtCenter DIFF-001",
       "web 专属 DIFF-002",
       "classNames DIFF-003",
-      "动效/locale DIFF-004",
       "异步关闭/内容控件 DIFF-005"
     ]
   },
@@ -887,6 +878,9 @@
               },
               {
                 "waitFor": "frames:2"
+              },
+              {
+                "waitFor": "ms:150"
               }
             ],
             "then": [
@@ -922,6 +916,9 @@
               },
               {
                 "waitFor": "frames:2"
+              },
+              {
+                "waitFor": "ms:150"
               }
             ],
             "then": [
