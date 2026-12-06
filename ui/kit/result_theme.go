@@ -26,17 +26,17 @@ type ResolvedResult struct {
 	SubTitleFontSize float64 // fontSize
 	IconFontSize     float64 // fontSizeHeading3×3=72
 
-	RootPadV, RootPadH       float64 // paddingLG×2=32 / paddingXL=48
-	IconMarginBottom         float64 // paddingLG=24
-	TitleMarginBlock         float64 // marginXS=8
-	BodyMarginTop            float64 // paddingLG=24
-	BodyPadV, BodyPadH       float64 // paddingLG=24 / padding×2.5=40
-	ExtraMarginTop           float64 // extraMargin `paddingLG 0 0 0`=24
-	ExtraItemGap             float64 // paddingXS=8（extra 子项间距）
+	RootPadV, RootPadH float64 // paddingLG×2=32 / paddingXL=48
+	IconMarginBottom   float64 // paddingLG=24
+	TitleMarginBlock   float64 // marginXS=8
+	BodyMarginTop      float64 // paddingLG=24
+	BodyPadV, BodyPadH float64 // paddingLG=24 / padding×2.5=40
+	ExtraMarginTop     float64 // extraMargin `paddingLG 0 0 0`=24
+	ExtraItemGap       float64 // paddingXS=8（extra 子项间距）
 
-	ImageW, ImageH   float64 // 插画等比绘制面（官方 image token 250×295 内缩）
-	HasTitle         bool
-	HasSubTitle      bool
+	ImageW, ImageH float64 // 插画等比绘制面（官方 image token 250×295 内缩）
+	HasTitle       bool
+	HasSubTitle    bool
 }
 
 // ResolveResult merges props > theme seed.
@@ -89,6 +89,18 @@ func ResolveResult(seed theme.Tokens, p ResultProps) ResolvedResult {
 	}
 	if p.Styles.IconColor != nil {
 		r.IconColor = *p.Styles.IconColor
+	}
+	if p.Styles.TitleFontSize != nil {
+		r.TitleFontSize = *p.Styles.TitleFontSize
+	}
+	if p.Styles.SubTitleFontSize != nil {
+		r.SubTitleFontSize = *p.Styles.SubTitleFontSize
+	}
+	if p.Styles.IconFontSize != nil {
+		r.IconFontSize = *p.Styles.IconFontSize
+	}
+	if p.Styles.ExtraMarginTop != nil {
+		r.ExtraMarginTop = *p.Styles.ExtraMarginTop
 	}
 	r.HasTitle = p.Title != ""
 	r.HasSubTitle = p.SubTitle != ""

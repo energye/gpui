@@ -1812,3 +1812,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/empty_props.go` / `empty_widget.go` | `EmptyProps` +`SrcBuf *render.ImageBuf` | 官方 image URL 的桌面等价（内存 ImageBuf/RenderImage，无网络/文件；覆盖内置矢量） |
 | 示例 | `examples/kit/empty` | customize 卡改用程序生成渐变 SrcBuf + fact has_src | 禁图纪律下验证自定义图片末端（真窗审计+官方读数 3 项 0 红） |
+
+## 2026-12-06 修订（Result component token Styles 等价面）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/result_props.go` / `result_theme.go` | `ResultStyles` +`TitleFontSize/SubTitleFontSize/IconFontSize/ExtraMarginTop` | 官方 Result ComponentToken 四项（titleFontSize/subtitleFontSize/iconFontSize/extraMargin）的 Styles 等价映射 |
+| 示例 | `examples/kit/result` | 新增「组件 Token」卡（30/16/48/8）+ facts | component-token demo 单件窗等价覆盖（DIFF-005 清零） |

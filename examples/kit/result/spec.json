@@ -557,13 +557,6 @@
       "why": "窗口边界（非能力依赖）"
     },
     {
-      "id": "DIFF-005",
-      "item": "component-token demo",
-      "official": "ConfigProvider 组件 token 覆盖",
-      "kit": "ConfigProvider 已建（F6 收口，theme.Tokens 直供）；component-token 演示需 CP×Result 组合窗，单件窗不入",
-      "why": "组合窗边界（非能力依赖）"
-    },
-    {
       "id": "DIFF-006",
       "item": "style-class demo",
       "official": "classNames 对象/函数",
@@ -585,7 +578,6 @@
     "fixtures": "8 result 见 main.go resultFixtures（单源，漂移守卫）",
     "gaps": [
       "extra Button 组件窗边界（Extra Widget 已实现）",
-      "component-token 组合窗边界（CP 已收口）",
       "style-class classNames C11",
       "RTL"
     ],
@@ -612,6 +604,7 @@
         "404",
         "500",
         "自定义 icon",
+        "组件 Token",
         "功能 API 表"
       ],
       "apiRows": 9,
@@ -964,6 +957,38 @@
         ]
       },
       {
+        "name": "组件 Token",
+        "cases": [
+          {
+            "name": "RES-ct1 Styles 等价映射",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:result#8.title_font",
+                "expect": 30
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#8.subtitle_font",
+                "expect": 16
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#8.icon_font",
+                "expect": 48
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:result#8.extra_margin",
+                "expect": 8,
+                "note": "官方 componentToken extraMargin=8"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "name": "功能 API 表",
         "cases": [
           {
@@ -988,7 +1013,6 @@
     "p1": [],
     "skip": [
       "_semantic 语义工具 demo 不入窗（前例口径）",
-      "component-token demo 组合窗边界（CP 已收口）",
       "style-class demo classNames 面 C11 挂账（DIFF-006）",
       "G-06 装饰不进 Tab",
       "G-16 resize 独立轮"

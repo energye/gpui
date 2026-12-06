@@ -39,6 +39,12 @@ type ResultProps struct {
 // ResultStyles typed semantic overrides（C11 styles 类型化最小面）.
 type ResultStyles struct {
 	IconColor *theme.Color
+	// 官方 component token 等价面（componentToken demo）：标题/副标题/图标
+	// 字号与 extra 外间距。
+	TitleFontSize    *float64
+	SubTitleFontSize *float64
+	IconFontSize     *float64
+	ExtraMarginTop   *float64
 }
 
 // DefaultResultProps returns official defaults (status info).

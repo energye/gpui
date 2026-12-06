@@ -46,6 +46,7 @@ const (
 	result404        = "404"
 	result500        = "500"
 	resultCustomIcon = "自定义 icon"
+	resultToken      = "组件 Token"
 )
 
 type resultFixture struct {
@@ -103,6 +104,16 @@ func resultFixtures() []resultFixture {
 			Extra:  kit.Text("Next"),
 		}},
 	}
+	tf, sf, ifs, em := 30.0, 16.0, 48.0, 8.0
+	fx = append(fx, resultFixture{Demo: resultToken, Props: kit.ResultProps{
+		Status:   kit.ResultStatusSuccess,
+		Title:    "Custom Token Result",
+		SubTitle: "titleFontSize=30 / subtitleFontSize=16 / iconFontSize=48 / extraMargin=8",
+		Extra:    kit.Text("Go Console"),
+		Styles: kit.ResultStyles{
+			TitleFontSize: &tf, SubTitleFontSize: &sf, IconFontSize: &ifs, ExtraMarginTop: &em,
+		},
+	}})
 	for i := range fx {
 		fx[i].ID = fmt.Sprintf("result#%d", i)
 	}
@@ -118,6 +129,10 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[fmt.Sprintf("result#%d.icon_name", i)] = r.IconName
 		out[fmt.Sprintf("result#%d.icon_color", i)] = r.IconColor
 		out[fmt.Sprintf("result#%d.title_color", i)] = r.TitleColor
+		out[fmt.Sprintf("result#%d.title_font", i)] = r.TitleFontSize
+		out[fmt.Sprintf("result#%d.subtitle_font", i)] = r.SubTitleFontSize
+		out[fmt.Sprintf("result#%d.icon_font", i)] = r.IconFontSize
+		out[fmt.Sprintf("result#%d.extra_margin", i)] = r.ExtraMarginTop
 		out[fmt.Sprintf("result#%d.icon_font_size", i)] = r.IconFontSize
 		out[fmt.Sprintf("result#%d.title_font_size", i)] = r.TitleFontSize
 		out[fmt.Sprintf("result#%d.title_line_height", i)] = r.TitleLineHeight
@@ -173,6 +188,7 @@ func resultPageMeta() doc.Meta {
 			{Title: result403, Note: "官方 403：内置插画。", Build: func(ctx kit.BuildContext) kit.Widget { return resultCol(result403) }},
 			{Title: result500, Note: "官方 500：内置插画。", Build: func(ctx kit.BuildContext) kit.Widget { return resultCol(result500) }},
 			{Title: resultCustomIcon, Note: "官方 customIcon：icon 覆盖。", Build: func(ctx kit.BuildContext) kit.Widget { return resultCol(resultCustomIcon) }},
+			{Title: resultToken, Note: "官方 componentToken：Title/Subtitle/Icon 字号与 extra 间距经 ResultStyles 等价覆盖。", Build: func(ctx kit.BuildContext) kit.Widget { return resultCol(resultToken) }},
 		},
 		API: resultAPITable(),
 	}

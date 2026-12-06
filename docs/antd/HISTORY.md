@@ -4136,6 +4136,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：styles.filter/任意 CSSProperties（C11）、footer Button（组件窗边界）、ConfigProvider renderEmpty（CP 消费面）、外源 URL 拉取（平台）。
 - **提交**：本提交（`[组件] Empty 自定义图片 SrcBuf`）。
 
+### 能力轮（Result componentToken Styles 等价面，2026-12-06）
+
+- **真源/现象**：官方 Result ComponentToken 四项——`titleFontSize`(fontSizeHeading3=24)、`subtitleFontSize`(14)、`iconFontSize`(heading3×3=72)、`extraMargin`(paddingLG 0 0 0=24)；官方 componentToken demo 经 ConfigProvider 覆盖；kit 仅有 IconColor 一个样式面，DIFF-005 挂"组合窗边界"。
+- **实现（Result 组件层）**：`ResultStyles` 增加 `TitleFontSize/SubTitleFontSize/IconFontSize/ExtraMarginTop`（指针覆盖语义），`ResolveResult` 逐项消费；标题/副标题/图标/extra 间距全部走 resolved 值。官方 componentToken demo 以「组件 Token」卡等价演示（30/16/48/8），无需跨组件 CP 包装。
+- **spec**：删 DIFF-005 与 gaps/notes 项；structure 新增「组件 Token」分区；新增 `RES-ct1`（result#8 title_font=30/subtitle_font=16/icon_font=48/extra_margin=8）。
+- **验收证据**：四主题 `-spec-auto` failed=0、四主题 `--audit` failed=0、四主题 `-fp check` Δ=0（新卡已重生成基线）、api-audit red=0（6 implemented/2 diff）、coverage PASS。
+- **冗余复盘**：复用 ResultStyles 既有指针覆盖模式与 ResolveResult 单入口，不新建 token 表；组件 Token 卡复用 resultCol/fixture 管线。
+- **根因与修复层**：根因=ComponentToken 四项未映射到桌面样式面；修复在 Result props/theme 层（能力所在层），非示例绕过。
+- **方案取舍**：以类型化 Styles 等价官方 CP component token（项目既有 Divider/Empty 口径），避免在单件窗引入 ConfigProvider；数值与官方 prepareComponentToken 一致。
+- **完美形态四象限**：API（+4 Styles 字段）U；视觉（字号/间距可覆盖）U；交互/动态无变化。
+- **未做（如实标注）**：style-class/classNames（DIFF-006/002 C11）、styles 任意 CSSProperties（DIFF-003）、extra Button 组件窗边界（DIFF-004）。
+- **提交**：本提交（`[组件] Result componentToken Styles 等价面`）。
+
+
 
 
 
