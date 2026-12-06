@@ -332,7 +332,6 @@ func (in *AutoCompleteInstance) syncPopup() {
 		}
 		in.popups.Set(in.popupID, PopupEntry{
 			Anchor: in.triggerAbs, Width: in.popupWidth(), Height: lh,
-			Motion:    "slide-up",
 			Placement: overlay.Bottom, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})

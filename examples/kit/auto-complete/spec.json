@@ -657,20 +657,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "下拉浮层定位/flip",
-      "official": "rc-select 浮层定位",
-      "kit": "已实现：PopupHost 出流 + overlay.Resolve（placement/Bottom + 竖直 flip/shift）；真窗 below/above+in_view 几何断言",
-      "why": "F4 数据录入弹层宿主落地（2026-11-26）"
-    },
-    {
-      "id": "DIFF-002",
-      "item": "虚拟滚动",
-      "official": "virtual 大列表",
-      "kit": "已实现：按 scrollY 窗口化渲染 + 滚轮偏移钳制（ListHeight）；单测锁钳制区间",
-      "why": "虚拟滚动落地（2026-11-26）；virtual=false 的 a11y 模拟节点属 DIFF-003"
-    },
-    {
       "id": "DIFF-003",
       "item": "classNames/styles/dropdownStyle 等 web 机制面",
       "official": "语义 class / 行内样式 map / DOM 节点（含 virtual 的 a11y 模拟元素）",
@@ -704,7 +690,6 @@
     "demoCoverage": "basic/options/non-case-sensitive/allowClear/status/variant/certain-category/uncertain-category/custom(TextArea 多行) 全实现；style-class(C11-B)/render-panel(内部 debug 面板)/AutoComplete-and-Select(组合窗) 按规则不验收",
     "fixtures": "ac#0 基本 / ac#1 options / ac#2 不区分大小写 / ac#3 清除 / ac#4 disabled / ac#11 确定类目(分组+Extra) / 不确定类目=动态 onSearch 演示",
     "gaps": [
-      "classNames/styles/virtual a11y 节点等 web 机制面(DIFF-003，平台)",
       "富文本 Node label/optionRender/dataSource 弃用别名(DIFF-004；可读内容以文本+Extra 等价，popupRender 已以 PopupRender 实现)",
       "IME 组合(DIFF-005；宿主/编辑器能力，键盘导航已实现)"
     ],
@@ -1445,7 +1430,6 @@
     "p1": [],
     "skip": [
       "自定义渲染面（富文本 label/optionRender）DIFF-004",
-      "classNames/styles/virtual 机制面 DIFF-003",
       "IME 宿主承载 DIFF-005"
     ]
   },

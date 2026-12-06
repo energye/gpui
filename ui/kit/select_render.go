@@ -644,8 +644,14 @@ func (in *SelectInstance) paintTrigger(pc *rendering.PaintContext, size renderin
 	if in.props.AllowClear && len(vals) > 0 && !in.props.Disabled {
 		in.paintGlyph(pc, "CloseCircleFilled", arrowX-r.ClearIconSize-r.AffixPadding, h/2, r.ClearIconSize-2, r.PlaceholderColor)
 	}
-	// 箭头 / 自定义 suffixIcon（右侧）。
-	if in.props.SuffixIcon != "" {
+	// loading / 自定义 suffixIcon / 默认箭头（右侧）。
+	if in.props.Loading {
+		name := in.props.LoadingIcon
+		if name == "" {
+			name = "loading"
+		}
+		in.paintGlyph(pc, name, arrowX, h/2, in.ctx.Theme.FontSizeIcon, r.PlaceholderColor)
+	} else if in.props.SuffixIcon != "" {
 		in.paintGlyph(pc, in.props.SuffixIcon, arrowX, h/2, in.ctx.Theme.FontSizeIcon, r.PlaceholderColor)
 	} else {
 		in.paintGlyph(pc, "DownOutlined", arrowX, h/2, in.ctx.Theme.FontSizeIcon, r.PlaceholderColor)
@@ -713,6 +719,10 @@ func (in *SelectInstance) paintList(pc *rendering.PaintContext, size rendering.S
 			col = r.DisabledColor
 		}
 		in.paintText(pc, row.opt.Label, r.PadInline, oy+h/2, r.OptionFontSize, col)
+		if selected && in.props.MenuItemSelectedIcon != "" {
+			edge := in.ctx.Theme.FontSizeIcon
+			in.paintGlyph(pc, in.props.MenuItemSelectedIcon, w-r.PadInline-edge, oy+h/2, edge, r.TextColor)
+		}
 	}
 }
 

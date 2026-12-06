@@ -4252,6 +4252,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：Group name/Grid span/::after 绘面等其余差异。
 - **提交**：本提交（`[组件] Checkbox 键盘/autoFocus`）。
 
+### 能力轮（Select/AutoComplete 虚拟滚动去账 + Select loading/选中图标，2026-12-07）
+
+- **真源/现象**：Select 源码已有 `Virtual/VirtualSet` 窗口化（big-data 1000 选项）且 AutoComplete 已有 scrollY 窗口化+钳制；两 spec 仍挂 virtual/浮层定位差异（假账）。Select 的 loading/loadingIcon/menuItemSelectedIcon 则真的未接（API 行误标 DIFF-005）。
+- **实现**：SelectProps +Loading/LoadingIcon/MenuItemSelectedIcon；suffix loading 图标、下拉选中行图标（paintGlyph）；API 标注改对应字段。AutoComplete/Select 删除已实现差异（AutoComplete DIFF-001/002，Select DIFF-002/004）。
+- **验收**：Select 四主题 `-spec-auto`/`--audit`/`-fp check` 全绿、api-audit red=0（38 implemented/41 diff）、coverage PASS；AutoComplete 四主题全绿、api-audit red=0（32/9）、coverage PASS。
+- **冗余复盘**：虚拟滚动复用既有窗口化实现，未新增第二套；loading/selected 图标复用 paintGlyph/icon name 通道。
+- **根因与修复层**：假账=实现已存在但 spec 未回填；缺 API=Select Props/绘制层未接，修在组件层。
+- **方案取舍**：loading 仅显示图标不阻塞（官方 loading 同时禁用交互，桌面保持现有 disabled 逻辑）；选中图标按 icon name 直绘。
+- **完美形态四象限**：API（3 字段）U；视觉（loading/选中图标）U；交互（virtual 窗口化）U；动态无。
+- **未做（如实标注）**：AutoComplete per-option optionRender/IME 组合、Select notFoundContent 富节点等继续挂。
+- **提交**：本提交（`[组件] Select loading/选中图标 + 虚拟滚动去账`）。
+
+
 
 
 

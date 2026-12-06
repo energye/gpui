@@ -1869,3 +1869,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/checkbox_props.go` | `CheckboxProps` +`AutoFocus bool` | 官方 autoFocus；Tab 入组、Space 切换、focus ring（lineWidthFocus+colorPrimaryBorder） |
+
+## 2026-12-07 修订（Select loading/选中图标 + 虚拟滚动去账）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/select_props.go` / `select_render.go` | `SelectProps` +`Loading/LoadingIcon/MenuItemSelectedIcon` | 后缀 loading 图标、下拉选中行图标；虚拟滚动开关语义原已实现（去 DIFF-002 假账） |
+| 台账 | `examples/kit/auto-complete/spec.json` | 删 DIFF-001/002（浮层定位/虚拟滚动均已在源码实现） | 去假账，无代码改动 |

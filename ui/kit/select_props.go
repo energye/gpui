@@ -72,6 +72,13 @@ type SelectProps struct {
 	ShowSearch   bool
 	// SuffixIcon replaces the default arrow icon (official suffixIcon).
 	SuffixIcon string
+	// Loading shows a loading icon in the suffix and blocks opening (official loading).
+	Loading bool
+	// LoadingIcon replaces the default loading icon name (official loadingIcon).
+	LoadingIcon string
+	// MenuItemSelectedIcon shows an icon on selected dropdown rows (official
+	// menuItemSelectedIcon; icon name).
+	MenuItemSelectedIcon string
 	// OnSearch fires with the live search text (official onSearch).
 	OnSearch func(string)
 	// NotFoundContent overrides the empty dropdown content (official
@@ -102,14 +109,14 @@ type SelectProps struct {
 	OnPopupScroll func()
 	// Virtual disables windowed rendering when VirtualSet && !Virtual
 	// (official virtual; default true).
-	Virtual    bool
-	VirtualSet bool
-	OnChange           func([]string)
-	OnSelect           func(string)
-	OnDeselect         func(string)
-	OnClear            func()
-	OnOpenChange       func(bool)
-	TrackID            string
+	Virtual      bool
+	VirtualSet   bool
+	OnChange     func([]string)
+	OnSelect     func(string)
+	OnDeselect   func(string)
+	OnClear      func()
+	OnOpenChange func(bool)
+	TrackID      string
 }
 
 // DefaultSelectProps returns antd 6.5.1 aligned defaults.
