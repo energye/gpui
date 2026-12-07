@@ -4289,6 +4289,29 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：其余组件业务差异按能力池继续；虚拟列表只抽数学，不强行统一各行模型。
 - **提交**：本提交（`[组件] 弹层/Message/Notification/Wave ticker + VirtualRange 收敛`）。
 
+### 能力轮（Tree/TreeSelect 虚拟滚动与异步加载，2026-12-07）
+
+- **实现**：Tree Height/Virtual 视口（VirtualRange 窗口绘制/滚轮钳制/命中换算）+ LoadData/LoadedKeys/OnLoad/IsLeaf；TreeSelect scrollY 虚拟列表 + Virtual/OnPopupScroll/LoadedKeys/OnLoad；两处复用 VirtualRange。
+- **spec/验收**：Tree 删 DIFF-001、DIFF-002 收窄；TreeSelect DIFF-001 收窄为 maxCount；单测 TestTreeVirtualScrollAndLoad/TestTreeSelectVirtualScroll；两组件四主题全绿、api-audit red=0、coverage PASS。
+- **冗余复盘**：窗口几何复用 VirtualRange，无第二套。
+- **根因与修复层**：树渲染全量行/无滚动视口与异步字段未消费，修在 Tree/TreeSelect props/render 层。
+- **方案取舍**：虚拟滚动只裁窗口保留行缩进；loadData loadingKey 等宿主回填后清除。
+- **完美形态四象限**：API（Tree 6+TreeSelect 5 字段）U；视觉（视口裁剪/loading）U；交互（滚轮/异步展开）U；动态（加载态）U。
+- **未做（如实标注）**：Tree 自定义渲染/字段扩展、TreeSelect maxCount。
+- **提交**：本提交（`[组件] Tree/TreeSelect 虚拟滚动与异步加载`）。
+
+### 能力轮（Tree fieldNames/titleRender/switcherLoadingIcon，2026-12-07）
+
+- **实现**：TreeProps +TreeDataRaw/TreeFieldNames/FieldNames/TitleRender(string 文本等价)/SwitcherLoadingIcon；raw map 归一化；标题/加载态 switcher 消费；DIFF-002 收窄为 filterTreeNode/expandAction/onDoubleClick/onRightClick/isLeaf。
+- **验收**：TestTreeFieldNamesTitleRender；Tree 四主题门禁绿、api-audit red=0、coverage PASS。
+- **冗余复盘**：复用 TreeNode 归一化/标题绘制路径。
+- **根因与修复层**：字段/标题/加载图标未消费，修在 Tree props/render 层。
+- **方案取舍**：titleRender 文本等价，不引入 widget 行模型；TreeDataRaw 仅在 TreeData 为空时生效。
+- **完美形态四象限**：API（3 字段+raw）U；视觉（自定义标题/加载图标）U；交互/动态 U。
+- **未做（如实标注）**：交互回调/字段扩展继续挂 DIFF-002。
+- **提交**：本提交（`[组件] Tree fieldNames/titleRender/switcherLoadingIcon`）。
+
+
 
 
 
