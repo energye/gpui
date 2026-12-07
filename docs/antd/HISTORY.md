@@ -4383,3 +4383,16 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；`go test ./examples/kit/...`（含 WGPU/LD 环境）全绿；全窗 headless 92 窗 build_fail=0/run_fail=0（跳过 1=f0-theme）；全窗真窗 regression（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=17：75 业务窗全 pass，17 = 16 个 infra/legacy 无 audit 通道 + K17 config-provider 存量红（menu 本轮未 flake）。
 - **未做（如实标注）**：typed wrapper 残留（scopeProps/Dispose/dismiss 一行调用）与业务特化弹层关闭保持；全组件官方读数本轮不重跑（无公开 API/几何变化）。
 - **提交**：本提交（`[组件] 收敛：弹层开合样板 + scopeProps + Mount/Dispose/itoa`）。
+
+### 文档轮：组件挂账旧账清理（2026-12-07）
+
+- **实现**：按源码逐项核对并清理已落地却仍挂账的条目——Typography `italic` 渲染面（props+SetItalic 已实现）、数值指纹基线自动生成（`-fp baseline/check` 已落地）、TextArea 未建（`InputTextArea` 已建）；Message/Notification/Modal 的 G1/G2 静态宿主（`AppController.Message/Notification/Modal/Success/Info/Warning` 已建）从 gaps/notes 移除；Select `search IME/fieldNames/maxTagPlaceholder` 误挂收窄为 `custom option render/hideSelected`，IME 标注宿主承载；Cascader gap 从“多选/搜索/异步”改为“展开/hover 边界配置”。
+- **能力图校正（`docs/antd/CAPABILITY_ROADMAP.md`）**：Select 弹层/虚拟滚动/optgroup/labelInValue/token/搜索/placement 标为已实现（余 custom render/hideSelected）；Select ShowSearch 标已建；静态方法宿主标已建；AutoComplete 旧 `🟢` 符号校正；Popover 内容插槽精确为“触发区 Child 已有、Content/Title 仍字符串”；官方对账覆盖更新为 50 组件/167 份映射；P0 的 Cascader/TreeSelect/DatePicker/TimePicker/F4 Select/Mentions 旧“余项”加 2026-12-07 校正；P3 wave/异步校验/静态方法标已落地；废止“全局挂账池汇总”，改为 spec differences/gaps 为唯一真源。
+- **PROGRESS 当前态**：`挂账池余量 = wave/href/RTL/异步校验/拖拽` 废止，改为“行级 74/74 🟩；未清零项在 spec/能力图/ISSUES（K17/K18/RENDER-001）”。
+- **冗余复盘**：无代码与公开 API 变化；删除的是“已落地仍记账”的重复条目，保留真实未做项（Typography 操作符 chrome/RTL、Popover Content/Title 控件槽、Popconfirm 异步/promise、Select custom render/hideSelected、平台 C11-B 等）。
+- **根因与修复层**：根因=能力落地轮的派生账未回写 spec/能力图/进度；修复在文档真源层，不改示例/代码。
+- **方案取舍**：不批量“把所有 DIFF 判绿”，只删除源码已证落地的项并精确标注部分实现；无法用源码证实的差异保留。
+- **完美形态四象限**：文档一致性 U（spec/能力图/进度同源）；代码/视觉/交互/动态零变化；六组件 `validate`/`api-audit red=0`/`coverage PASS` U。
+- **验收证据**：Typography/Select/Cascader/Message/Notification/Modal 六 spec `validate` OK、`api-audit red=0`、`coverage PASS`；全库声明差异 333→332、gaps 283→277（只删已落地和重复 gap，不删真实差异）；`roundgate`/`dockey`/`plancheck` 全绿。
+- **未做（如实标注）**：其余 83 个组件的差异未逐条源码复核；只清本轮已证实的旧账。
+- **提交**：本提交（`[文档] 清理组件挂账旧账：spec/能力图/进度同步源码`）。

@@ -2118,13 +2118,6 @@
       "why": "与官方渲染结果一致(链路验证)"
     },
     {
-      "id": "DIFF-005",
-      "item": "italic 渲染面",
-      "official": "font-style italic",
-      "kit": "props 已声明无渲染面(render/text AxisItalic 轴待接线,渲染线工单)",
-      "why": "底层能力缺口如实暴露,不在组件层绕"
-    },
-    {
       "id": "DIFF-007",
       "item": "blockquote/pre/ul 子节点",
       "official": "官方 basic demo 含引用/代码块/列表",
@@ -2143,7 +2136,7 @@
       "item": "ellipsis tooltip",
       "official": "省略时 Tooltip 提示",
       "kit": "省略态未接 Tooltip 提示（Tooltip 组件已落地，接线挂账）",
-      "why": "依赖组件未建"
+      "why": "Tooltip 已建；省略态 tooltip 接线未做"
     },
     {
       "id": "DIFF-010",
@@ -2186,9 +2179,7 @@
     "demoCoverage": "10/10 official 非 debug demo(basic 走读裁剪 Divider/blockquote/pre=DIFF-007;editable/copyable 摆子集=DIFF-002/010)",
     "fixtures": "57 实例见 examples/kit/typography/main.go typographyFixtures(单源表,audit 漂移守卫=锚计数==表长)",
     "gaps": [
-      "italic 渲染面(render/text AxisItalic 轴接线,渲染线工单 DIFF-005)",
       "操作符 chrome(copy/edit/expand 图标)待组件线 DIFF-002",
-      "数值指纹基线自动生成(Step 8.5 工具链)落地后 golden.baseline 回填",
       "rtl/dark 主题维度待独立轮"
     ],
     "performance": {
@@ -3830,13 +3821,12 @@
   },
   "notes": {
     "p1": [
-      "操作符 chrome 图标面(DIFF-002)",
-      "italic 渲染面(渲染线工单 DIFF-005)"
+      "操作符 chrome 图标面(DIFF-002)"
     ],
     "skip": [
       "hover/press/focus 反馈: 展示组件官方样式无规则",
       "editable/copyable 图标交互: 操作符 chrome 未实现(DIFF-002),状态机经 kit 单测+逻辑车道",
-      "editable 操作符交互：textarea 输入件未建（F3）——状态机✓/编辑态渲染待回填（C12 分期），窗内不摆虚假交互件"
+      "editable 操作符交互：TextArea 已建；操作符 chrome/编辑态渲染随 DIFF-002 批次，窗内不摆虚假交互件"
     ]
   }
 }

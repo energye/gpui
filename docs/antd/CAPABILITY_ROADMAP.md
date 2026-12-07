@@ -12,22 +12,22 @@
 
 | 能力 / 主题 | 影响范围 | 状态（含证据） | 验收判据 |
 | --- | --- | --- | --- |
-| 全局 ctx 接线（size / variant / disabled / locale 被组件消费） | ConfigProvider 端到端 + 各输入/展示组件 | 🟡 **Input/picker 触发器族 size·variant·disabled 已接（2026-11-25）**：Input/Select/InputNumber/AutoComplete/Mentions/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker 十控件 + Input 子件 TextArea/Search/Password/OTP（Group 为布局壳 N/A）经共享 `inputScope`（`ui/kit/input_scope.go` 单实现）消费 ctx，`ctx.Size()`/`ScopeCtx().Variant` 已收敛到该单点。剩余：其他组件 ctx 接线；locale 已接 Empty/List/Transfer + Pagination showTotal + Select 空态（官方 renderEmpty 等价，2026-11-25）；Button/Switch/Radio(button-style) 尺寸已接 `scopeSize` | 每受影响组件 V9 四主题 + ConfigProvider 组合窗 |
+| 全局 ctx 接线（size / variant / disabled / locale 被组件消费） | ConfigProvider 端到端 + 各输入/展示组件 | 🟡 **Input/picker 触发器族 size·variant·disabled 已接（2026-11-25）**：Input/Select/InputNumber/AutoComplete/Mentions/Cascader/TreeSelect/DatePicker/TimePicker/ColorPicker 十控件 + Input 子件 TextArea/Search/Password/OTP（Group 为布局壳 N/A）经共享 `inputScope`+`scopeInputProps`（`ui/kit/input_scope.go` 单实现）消费 ctx，`ctx.Size()`/`ScopeCtx().Variant` 已收敛到该单点。剩余：其他组件 ctx 接线；locale 已接 Empty/List/Transfer + Pagination showTotal + Select 空态（官方 renderEmpty 等价，2026-11-25）；Button/Switch/Radio(button-style) 尺寸已接 `scopeSize` | 每受影响组件 V9 四主题 + ConfigProvider 组合窗 |
 | 自定义绘制/动效节点进「真窗快照合成」 | BorderBeam 及未来动效/装饰叠加类 | ✔ **已修（2026-11-29）**：根因=保留层包只记录「自身内容在子之前」+子层，包住子节点+子之后后置自定义绘制的节点（BorderBeam 光带）不进帧包→present/RetainedSnapshot 缺失。修=`rendering.OverlayPainter` 钩子（appendNodeInner 子层后追加 overlay picture 层，同 viewport 滚动条 overlay 范式）。BorderBeam G-17 光带 Δ=0.282–0.290%（修复前 0）、reduced-motion 隐藏、overlay 层头less 单测；全窗回归绿 | 已验收（BorderBeam 🟩） |
-| 官方对账工具 domtruth / typegen / seqgen / officialcheck | 全库「与官方一致」的自动化对账 | 🟡 部分：`officialcheck` v0 已建（`spectools officialcheck`，rect 尺寸层 + 映射驱动，AutoComplete 首目标 0 红/0 unmatched；已扩 7 个弹层组件触发框高=32 均 0 红）；domtruth/typegen/seqgen 仍 ⬜ 未建 | 补 CSS 值层/结构树层/坐标归一 rect 层 + 其余组件映射 |
+| 官方对账工具 domtruth / typegen / seqgen / officialcheck | 全库「与官方一致」的自动化对账 | 🟡 部分（2026-12-07 校正）：`officialcheck` 已覆盖 50 个组件/167 份四主题映射（`examples/kit/*/testdata/officialcheck_*.json`），`officialrect` 全组件 triage；domtruth/typegen/seqgen 仍 ⬜ 未建；CSS 值层/结构树层/全属性 strict 未补齐 | 补 CSS 值层/结构树层/坐标归一 rect 层 + 其余组件映射 |
 | Typography 富子节点/容器（Paragraph children：strong/code/link 内联混排 + ul/blockquote/pre + Typography wrapper） | Typography（basic/table demo）；未来富文本组件 | ✔ **已建（2026-11-29）**：引擎 rich-text 逐 run 内联 chrome（TextRun.Bg/Pad/Radius/Border→paint+record 双路）+ strong 权重；组件 `Segments` 内联混排（strong/code/mark/keyboard/underline·delete/type）+ 块子节点 `TypographyList/Quote/CodeBlock`。真窗 mark 金底 colorRatio 0.2143 实证逐 run chrome 入帧；四主题+fp+officialcheck 0 红 0 unmatched；Typography 转 🟩 | 已验收（Typography 🟩） |
 | boxShadow 多层 elevation（FloatButton / 浮层卡片） | FloatButton 等 elevation 面 | ✔ 已建（2026-11-30）：FloatButton 3 层 boxShadowSecondary 近似（DrawRoundRectShadow×3）；Card 已有 elevation；FloatButton 转 🟩 | 已验收 |
 | FloatButton.Group 菜单/受控 open 绝对浮层 + hover 触发 | FloatButton.Group（menu/controlled） | ✔ 已建（2026-11-30）：open 子项 Stack+Positioned 出流（不撑布局，RenderStack 命中按偏移先于 bounds）；hover 触发 GestureBox OnState 出入开合；click/受控一致 | 已验收（FB-ct2 组高≈40 实证） |
 | FloatButton.BackTop 可见性/滚动宿主 | FloatButton.BackTop | ✔ 已建（2026-11-30）：AddScrollHandler 订阅页滚，`FloatButtonBackTopVisible` 滚<visibilityHeight 隐藏；点击 ScrollToTop；FB-bt2 阈值 facts | 已验收 |
 | Input 家族剩余（Search enterButton 附加按钮/compact 边框/loading spinner、跨组件 compact/tooltip demos、advance-count、addon/align） | Input 家族（search/compact/tooltip/advance-count/align/addon） | ✔ 已建(2026-11-29)：advance-count(片1)+Space.Compact 边框合并(片2)+Search enterButton 真按钮/按钮 loading(片3)+无按钮 loading 真 spinner 转圈(片4, reduced-motion 冻结)；align=跨组件组合展示窗(各控件窗覆盖，非 Input 单件 API) | 官方对应 demo 1:1 + 收工门 |
 | InputNumber stringMode 高精度字符串 | InputNumber（API 无 demo） | ✔ 已建（2026-11-29）：`StringMode`/`ValueStr`/`OnChangeStr`，big.Rat 承载，步进/钳制/精度十进制无 float 漂移；真窗 0.1+0.2=0.3 实证 + 单测；InputNumber 转 🟩 | 已验收 |
-| 浮层内容控件插槽（Popover content/title 的 ReactNode 等价 Widget 槽） | Popover（control/hover-with-click demo）；后续 Dropdown/Menu 自定义内容 | ⬜ 未建（当前 Content/Title 为字符串文本等价；无 Widget 内容槽，交互内容不进浮层） | 内容 Widget 槽 + 浮层内命中/关闭链路 + 受影响组件 V9 |
+| 浮层内容控件插槽（Popover content/title 的 ReactNode 等价 Widget 槽） | Popover（control/hover-with-click demo）；后续 Dropdown/Menu 自定义内容 | 🟡 部分（2026-12-07 校正）：触发区已有 `Child Widget`；Content/Title 仍为字符串文本，内容/标题 Widget 槽未建 | 内容 Widget 槽 + 浮层内命中/关闭链路 + 受影响组件 V9 |
 | Popconfirm 异步关闭/promise 与 ReactNode icon 槽 | Popconfirm（async/promise/icon 自定义组件 demo）；未来确认类浮层 | ⬜ 未建（同步 OnConfirm/OnCancel 后立即关闭；icon 为图标名+颜色，非 ReactNode） | onConfirm 可返回 Promise/保留 open + icon Widget 槽 + 受影响组件 V9 |
-| Select 能力余项（弹层绝对定位/flip、虚拟滚动、optgroup/custom render/hide-selected/label-in-value/token、搜索选项高亮/IME） | Select（big-data/placement/optgroup/custom-* 等 demo） | ⬜ 未建（搜索输入/键盘/过滤、prefix/suffix 已接；弹层仍 in-flow） | 官方对应 demo 1:1 + 受影响窗重认证 |
-| AutoComplete 余项（富文本 label / optionRender / IME） | AutoComplete | 🟢 已收口（2026-11-27）：overlay flip（PopupHost 出流）+ 虚拟滚动 + onFocus/onBlur/onInputKeyDown/popupRender（Widget 插槽）已实现，四主题双车道+fp+officialcheck 全绿，转 🟩；余为已声明差异（DIFF-003 平台机制 / DIFF-004 富文本 Node label 文本+Extra 等价、optionRender 宿主插槽、dataSource 官方弃用 / DIFF-005 IME 宿主） | 官方读数 0 红/0 unmatched + 🟩 行维护；optionRender 若后续组件需要则随 Widget 插槽能力轮补 |
-| 挂账池：wave 动效 / href / RTL / 异步校验 / 拖拽交互 | 多组件功能差异（分散 DIFF） | 🟡 未清（见「当前态」行挂账池） | 逐条 DIFF 清 + 受影响组件重认证 |
-| Select 搜索输入（ShowSearch 真键入/过滤/方向键/IME） | Select（search 卡）、组合窗 | ⬜ 未建（`in.search` 无写入点；窗内 search 卡为静态触发框，DIFF-007 已如实声明） | 键入过滤真生效 + 方向键导航 + 空态联动（0 红/0 unmatched） |
-| 静态方法宿主 message / modal / notification（G1/G2） | App、ConfigProvider.holderRender | ⬜ 依赖 G1/G2 未建 | 依赖就绪后回补 + 组合窗 |
+| Select 能力余项（弹层绝对定位/flip、虚拟滚动、optgroup/custom render/hide-selected/label-in-value/token、搜索选项高亮/IME） | Select（big-data/placement/optgroup/custom-* 等 demo） | 🟡 大部分（2026-12-07 校正）：PopupHost 出流+flip/shift、虚拟滚动、optgroup、labelInValue/token、搜索输入/高亮、清除、placement 已实现；剩余 custom option render + hideSelected（源码无字段），IME 宿主承载 | 官方对应 demo 1:1 + 受影响窗重认证 |
+| AutoComplete 余项（富文本 label / optionRender / IME） | AutoComplete | ✔ 已收口（2026-11-27）：overlay flip（PopupHost 出流）+ 虚拟滚动 + onFocus/onBlur/onInputKeyDown/popupRender（Widget 插槽）已实现，四主题双车道+fp+officialcheck 全绿，转 🟩；余为已声明差异（DIFF-003 平台机制 / DIFF-004 富文本 Node label 文本+Extra 等价、optionRender 宿主插槽、dataSource 官方弃用 / DIFF-005 IME 宿主） | 官方读数 0 红/0 unmatched + 🟩 行维护；optionRender 若后续组件需要则随 Widget 插槽能力轮补 |
+| 挂账真源（原 wave/href/RTL/异步/拖拽汇总已废止） | 多组件功能差异（分散 DIFF） | —（2026-12-07 废止汇总）：wave 已落地；不再维护全局挂账池，逐项以各组件 `spec.json` 的 differences/gaps 为唯一真源；href/RTL/拖拽/异步校验按组件 DIFF 各自跟踪 | 逐条 DIFF 清 + 受影响组件重认证 |
+| Select 搜索输入（ShowSearch 真键入/过滤/方向键/IME） | Select（search 卡）、组合窗 | ✔ 已建（2026-12-07 校正）：ShowSearch 真键入/过滤/↑↓/Enter/active 高亮；IME 组字宿主承载 | 键入过滤真生效 + 方向键导航 + 空态联动（0 红/0 unmatched） |
+| 静态方法宿主 message / modal / notification（G1/G2） | App、ConfigProvider.holderRender | ✔ 已建（2026-12-07 校正）：AppController.Message/Notification/Modal/Success/Info/Warning；holderRender 已接线 | 依赖就绪后回补 + 组合窗 |
 
 
 ## 解决路线（标准方案 + 排序，2026-11-25）
@@ -44,13 +44,13 @@
 
 **Mentions 收口（2026-11-27）**：@ 触发建议 + 实时过滤 + 键盘 ↑↓/Enter 插入/Esc + 触发框聚焦 + 选后替换 token 已落组件层；补 filterOption/validateSearch/notFoundContent（Empty SIMPLE 面板）/loading（async 行）/onFocus·onBlur·onPopupScroll/静态 MentionsGetMentions；官方 4 卡（size/status/variant/async）进窗 + 官方 form demo 落组合验证窗（Form×Mentions，getMentions 校验）；余 DIFF-003 平台 / DIFF-006 autoSize / DIFF-007 prefix 数组 / DIFF-008 onResize / DIFF-009 loading 静态圆弧+async 资产。
 
-**Cascader 运行期交互（2026-11-25）**：点击开合/展开列/选中 onChanged→SetState 重建已修复并真窗四主题验证（ca#4 点击后 rect 184×104 证弹层挂载）；官方读数 8 demo 生成（trigger 184×32/尺寸档对上）。余 multiple/search/lazy 异步/placement/overlay flip(F4)/custom-render·dropdown·trigger/style-class 待回填。
+**Cascader 运行期交互（2026-11-25）**：点击开合/展开列/选中 onChanged→SetState 重建已修复并真窗四主题验证（ca#4 点击后 rect 184×104 证弹层挂载）；官方读数 8 demo 生成（trigger 184×32/尺寸档对上）。余 →〔2026-12-07 校正：multiple/search/lazy 已实现（`cascader_render.go` Multiple/ShowSearch/LoadData）；剩余 placement/custom-render/style-class。〕
 
-**TreeSelect 运行期交互（2026-11-25）**：点击开合/展开 switcher/勾选/单选关闭 onChanged→SetState 重建已修复并真窗四主题验证；官方读数 9 demo 生成（trigger 32 对上）。余 showSearch 搜索/lazy 异步/placement/overlay flip(F4)/custom-render·trigger/style-class 待回填。
+**TreeSelect 运行期交互（2026-11-25）**：点击开合/展开 switcher/勾选/单选关闭 onChanged→SetState 重建已修复并真窗四主题验证；官方读数 9 demo 生成（trigger 32 对上）。余 →〔2026-12-07 校正：showSearch/lazy/虚拟滚动/出流 flip 已实现；剩余 maxCount/placement/custom-render/style-class。〕
 
-**DatePicker 运行期交互（2026-11-25）**：开合/选日期 onChanged→SetState 重建已修复并真窗四主题验证（B-dp1 加几何证明面板挂载）；官方读数 9 demo 生成（trigger 32 对上）。余 RangePicker/时间/多面板/月份导航/placement/overlay flip(F4)/locale 待回填。
+**DatePicker 运行期交互（2026-11-25）**：开合/选日期 onChanged→SetState 重建已修复并真窗四主题验证（B-dp1 加几何证明面板挂载）；官方读数 9 demo 生成（trigger 32 对上）。余 →〔2026-12-07 校正：RangePicker/showTime/presets/multiple/mode/月份导航/locale 已实现；剩余 web-only/CSS 声明差异。〕
 
-**TimePicker 运行期交互（2026-11-25）**：开合 onChanged→SetState 重建已修复并真窗四主题验证（B-tp1 加几何证明面板挂载）；官方读数 8 demo 生成（trigger 32/40 对上）。余 RangePicker/disabledTime/changeOnScroll/coloredPopup/placement/overlay flip(F4)/locale 待回填。
+**TimePicker 运行期交互（2026-11-25）**：开合 onChanged→SetState 重建已修复并真窗四主题验证（B-tp1 加几何证明面板挂载）；官方读数 8 demo 生成（trigger 32/40 对上）。余 →〔2026-12-07 校正：Range/disabledTime/changeOnScroll/order/locale 已实现；剩余 web-only/CSS 声明差异。〕
 
 **ColorPicker 收口（2026-11-28）**：渐变 stop 编辑器（点条新增/拖手柄/拖出删除）+ 面板 operation（mode Segmented 单色/渐变 + 清除）+ 颜色文本输入（HEX/RGB/HSB/alpha，键入/步进/失焦提交）+ format 点击循环 + RTL 镜像 + onChangeComplete；官方读数四主题 0 红；余 取色器吸管（平台）/Color 方法表/web 专属/面板绘制近似为声明差异。
 
@@ -82,10 +82,10 @@
 - **影响面/门禁**：触基座（overlay 使用面）+ 8 个组件 + uitest → **全示例 build + 全窗回归（仅隔离环境）+ 受影响组件 V9 重认证（含已绿 Tooltip/Popover/Dropdown/Menu/Modal/Drawer/Message 共用面）+ fp 全量重基线**。
 - **风险**：出流裁剪/命中/滚动跟随（弹层需随触发框滚动重定位）/多弹层 z 序/审计改造，跨面大。**须独立能力轮 + 分组件迁移（先 1 个代表件 Select）+ 每步回归**，禁止在一个尾巴批次里一把梭。
 - **验收**：每组件弹层 flip 真窗断言（底部空间不足→翻到触发上方，相对 Y<0）+ 视口内不裁剪 + outside/Esc 关 + 官方 placement/flip demo 读数对账。
-- **进展（2026-11-26 第 1 步 foundation + 第 2 步基座 + 第 3 步首个组件）**：`kit.PopupHost`（全窗 in-tree 宿主，多子 renderWithChildren + `overlay.Resolve` placement/flip/shift）+ `kit.PopupEntry` + `kit.ResolvePopupPlacement` + `rendering.AbsoluteBox.Passthrough` + `kit.PopupRegistry`（`Window.Popups()`）已建并单测；**AutoComplete 已迁出流**（页根 `Stack(doc.Page, PopupHost)`，触发框 paint 回填绝对锚点，开/关/过滤事件里 `Set/Clear` 登记弹层，`Size()` 只算 trigger；B-ac1 断言 `popup_count==1`/`popup.h==96` 证弹层真登记出流；四主题 headless/真窗 failed=0、fp Δ=0、全回归 87 窗 0 失败）= 首个 F4 出流弹层组件样板。**已迁 6/8**：AutoComplete + TimePicker + DatePicker + ColorPicker + Cascader + TreeSelect（面板出流可翻转，`popup_count`/`popup.h` 真窗断言）；Cascader/TreeSelect 弹层出流后 P-INK 由「弹层文字色」重校为「触发框 colorBorder」（V9）。**剩余（下一步）**：Mentions/Select 照模板迁移 + 滚动跟随重定位 + 多弹层 z 序 + 其余 placement 方向（当前 Bottom+竖直 flip）。**纠错（2026-11-26）**：真窗断言暴露弹层假绿（锚点滚动错位/无外点关/审计 CloseOverlays no-op/default-open 不渲染），已在 AutoComplete + TimePicker + DatePicker + ColorPicker + Cascader + TreeSelect 全部修全（6/6）——布局后锚点捕获（AbsRenderRect）+ 外点关闭（window.dismissOutsidePopups）+ 每用例清残留（DismissAllPopups）+ 弹层 TrackedRect 审计定位 + 真窗几何 `below+size+in_view` 断言；Cascader/TreeSelect default-open 静态开卡改关闭（出流只在交互时登记）。flip-above 真窗 above 断言已补（AutoComplete 滚动贴底→弹层翻上方+in_view）。**Mentions 也已迁出流**（第 7 个数据录入弹层，B-men1 真窗几何 below+in_view）。 **Tooltip/Popover/Popconfirm/Dropdown/Menu 已迁出流（2026-11-28）**：12 向 placement + flip/shift（Dropdown 偏移 4、Menu 下开/右开间隙 0）+ 箭头/延时/气泡内命中 + 指针移入弹层保持，四主题读数 0 红。F4 弹层族（非数据录入）迁移完成；数据录入族剩 Select/Mentions（另列）。
+- **进展（2026-11-26 第 1 步 foundation + 第 2 步基座 + 第 3 步首个组件）**：`kit.PopupHost`（全窗 in-tree 宿主，多子 renderWithChildren + `overlay.Resolve` placement/flip/shift）+ `kit.PopupEntry` + `kit.ResolvePopupPlacement` + `rendering.AbsoluteBox.Passthrough` + `kit.PopupRegistry`（`Window.Popups()`）已建并单测；**AutoComplete 已迁出流**（页根 `Stack(doc.Page, PopupHost)`，触发框 paint 回填绝对锚点，开/关/过滤事件里 `Set/Clear` 登记弹层，`Size()` 只算 trigger；B-ac1 断言 `popup_count==1`/`popup.h==96` 证弹层真登记出流；四主题 headless/真窗 failed=0、fp Δ=0、全回归 87 窗 0 失败）= 首个 F4 出流弹层组件样板。**已迁 6/8**：AutoComplete + TimePicker + DatePicker + ColorPicker + Cascader + TreeSelect（面板出流可翻转，`popup_count`/`popup.h` 真窗断言）；Cascader/TreeSelect 弹层出流后 P-INK 由「弹层文字色」重校为「触发框 colorBorder」（V9）。**剩余（下一步）**：Mentions/Select 照模板迁移 + 滚动跟随重定位 + 多弹层 z 序 + 其余 placement 方向（当前 Bottom+竖直 flip）。**纠错（2026-11-26）**：真窗断言暴露弹层假绿（锚点滚动错位/无外点关/审计 CloseOverlays no-op/default-open 不渲染），已在 AutoComplete + TimePicker + DatePicker + ColorPicker + Cascader + TreeSelect 全部修全（6/6）——布局后锚点捕获（AbsRenderRect）+ 外点关闭（window.dismissOutsidePopups）+ 每用例清残留（DismissAllPopups）+ 弹层 TrackedRect 审计定位 + 真窗几何 `below+size+in_view` 断言；Cascader/TreeSelect default-open 静态开卡改关闭（出流只在交互时登记）。flip-above 真窗 above 断言已补（AutoComplete 滚动贴底→弹层翻上方+in_view）。**Mentions 也已迁出流**（第 7 个数据录入弹层，B-men1 真窗几何 below+in_view）。 **Tooltip/Popover/Popconfirm/Dropdown/Menu 已迁出流（2026-11-28）**：12 向 placement + flip/shift（Dropdown 偏移 4、Menu 下开/右开间隙 0）+ 箭头/延时/气泡内命中 + 指针移入弹层保持，四主题读数 0 红。F4 弹层族（非数据录入）迁移完成；数据录入族剩 Select/Mentions（另列）。〔2026-12-07 校正：Select/Mentions 已迁出流，F4 数据录入族全完成。〕
 
 ### P1 ③ 官方对账工具（domtruth/typegen/seqgen + 每轮 officialcheck）
-- 现状：`ingest/specgen/validate/coverage/styletruth/browserbase` 已有；domtruth/typegen/seqgen 未建。**2026-11-26 落地 `officialrect`（全组件 triage：尺寸 h/间距硬判 + 宽度 info）与 `officialcheck` v2（anchor 直比 + dx 间距 + text 精确选择）：33 组件 triage、10 组件 37 条检查 0 红；triage 候选 8 条待定性。**
+- 现状：`ingest/specgen/validate/coverage/styletruth/browserbase` 已有；domtruth/typegen/seqgen 未建。**2026-11-26 落地 `officialrect`（全组件 triage：尺寸 h/间距硬判 + 宽度 info）与 `officialcheck` v2（anchor 直比 + dx 间距 + text 精确选择）：33 组件 triage、10 组件 37 条检查 0 红；triage 候选 8 条待定性。〔2026-12-07 校正：officialcheck 映射已覆盖 50 组件/167 份四主题文件；officialrect 全组件 triage；domtruth/typegen/seqgen 仍缺。〕**
 - 步骤：① domtruth：官方 `__snapshots__`→结构断言；② typegen：`.d.ts`→Props 核对；③ seqgen：官方 tests→when[]；④ 新门 `officialcheck`：styletruth(computed/token)+browserbase(rect)+domtruth(struct) 与我方 Resolve/TrackedRects/节点树逐条 diff。
 - 验收：每个 🟩 组件 officialcheck 0 红；每轮/大改基线强制跑。
 - 过渡（officialcheck CSS/struct 层未补齐前）：按 [COMPONENT_1TO1_VERIFY.md](./COMPONENT_1TO1_VERIFY.md) 模板逐组件跑 `styletruth`/`browserbase`，结果 **0 红/0 unmatched** 才算收工；未跑的 🟩 按 PROGRESS 口径提示计「待复核」。**已落地**：`spectools officialcheck` v0（rect 尺寸层）——读 `official_dom_<theme>.json` + 每组件 `officialcheck_<theme>.json` 映射，逐条比对官方 rect 尺寸 vs 我方声明值，出 checked/matched/unmatched/red/ok 判定（AutoComplete 首目标 0 红）。
@@ -113,12 +113,12 @@
 - **结果（2026-11-29）**：根因=保留层包只表达「自身内容（子之前）+子层」，`RenderBorderBeam` 的「子之后后置自定义绘制（光带）」无层可落→帧包缺失（headless 单测证实 overlay 修复后多一张 picture 层且 ops>0）。修复=引擎 `rendering.OverlayPainter` 接口 + `addOverlayPicture`（appendNodeInner 子层后追加 overlay picture，同 viewport 滚动条 overlay 范式）；`RenderBorderBeam.OverlayPaint()` 暴露光带、reduced-motion 返 nil。实测 G-17 Δ=0.282–0.290%（修复前 0）、reduced-motion 隐藏、16 窗 fp 不回归（引擎改动仅作用于 OverlayPainter 节点=BorderBeam）。BorderBeam 转 🟩。
 
 ### P3 ④ 功能挂账（逐能力一轮）
-- wave：Flutter InkWell/InkResponse ripple → kit ripple overlay。
+- wave ✔ 已落地（2026-12-07：Button/Checkbox/Radio/Switch 复用 wavePaint）。
 - href：桌面无 `<a>` → 宿主打开 URL 回调（平台映射）。
 - RTL：Flutter Directionality/TextDirection → 扩到全部布局/绘制 + 文本 bidi。
-- 异步校验：antd Form Promise validator → 异步校验状态机（validating/error）。
+- 异步校验 ✔ 已落地（Form AsyncValidator + validating 态，2026-12-07 校正）。
 - 拖拽：Flutter Draggable/DragTarget → `ui/rendering` 拖放原语（Table 独立 pan 先例）。
-- 静态方法：G1/G2（程序化 message/modal/notification 宿主）→ App、ConfigProvider.holderRender。
+- 静态方法 ✔ 已落地（2026-12-07：AppController.Message/Notification/Modal/Success/Info/Warning）。
 - 每条：单能力轮 + Flutter 源码核对 + 影响面 + 受影响组件 V9 + 组合/真窗验收，清对应 DIFF。
 
 ### C11-A 功能化（伴随上述，缩小 differences）

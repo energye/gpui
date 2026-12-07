@@ -769,7 +769,7 @@
     "demoCoverage": "basic/default-value/disabled-option/change-on-select 全实现",
     "fixtures": "ca#0 基本 / ca#1 默认值 / ca#2 禁用 / ca#3 点选每级",
     "gaps": [
-      "多选/搜索/异步(DIFF-001)",
+      "展开/hover 边界配置(DIFF-001；multiple/search/lazy 已实现)",
       "classNames/portal(DIFF-002)",
       "自定义渲染(DIFF-003)"
     ],

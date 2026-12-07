@@ -924,7 +924,7 @@
       "id": "DIFF-001",
       "item": "Modal.confirm 静态方法",
       "official": "Modal.confirm/info/success 命令式",
-      "kit": "声明式 Modal + 宿主 Confirm（G1）",
+      "kit": "已等价：AppController.Modal + Success/Info/Warning（G1 Confirm 宿主已建）",
       "why": "命令式静态方法归 G1 宿主；声明式面等价"
     },
     {
@@ -954,7 +954,6 @@
     "demoCoverage": "basic/footer/width/centered/mask/nested 全实现",
     "fixtures": "md#0 基本 / md#1 宽 / md#2 居中 / md#3 无遮罩 / md#4 无页脚",
     "gaps": [
-      "confirm 静态(DIFF-001)",
       "web 专属(DIFF-002)",
       "classNames(DIFF-003)"
     ],
@@ -979,7 +978,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "confirm 静态 DIFF-001",
       "web 专属 DIFF-002",
       "classNames DIFF-003"
     ]

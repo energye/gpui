@@ -315,7 +315,7 @@
       "id": "DIFF-001",
       "item": "静态方法 message.success 等",
       "official": "message.success/error/info 全局命令式",
-      "kit": "MessageHost 声明式 + Core.MessageSuccess 等控制动词（G2）",
+      "kit": "已等价：AppController.Message + Success/Info/Warning（G2 已建）",
       "why": "命令式静态方法归 G2 队列语义；声明式面等价"
     },
     {
@@ -337,7 +337,6 @@
     "demoCoverage": "info/other/duration/loading/stack 全实现",
     "fixtures": "msg#0 成功 / msg#1 错误 / msg#2 警告 / msg#3 loading / msg#4 堆叠",
     "gaps": [
-      "静态方法(DIFF-001)",
       "classNames(DIFF-003)"
     ],
     "perf": {
@@ -361,7 +360,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "静态方法 DIFF-001",
       "classNames DIFF-003",
       "P-INK 豁免：浮层内容由宿主浮层坐标绘制、登记矩形（页面占位 1px）内无稳定像素；存在性由 overlay 计数+指纹基线守"
     ]

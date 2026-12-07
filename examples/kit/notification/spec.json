@@ -655,7 +655,7 @@
       "id": "DIFF-001",
       "item": "静态方法 notification.success 等",
       "official": "notification.success(config) 全局",
-      "kit": "NotificationHost 声明式 + Core.OpenNotification（G2）",
+      "kit": "已等价：AppController.Notification（Type 控 success/error/info/warning，G2 已建）",
       "why": "命令式静态方法归 G2 队列"
     },
     {
@@ -677,7 +677,6 @@
     "demoCoverage": "basic/with-icon/placement/duration/show-with-progress/with-btn 全实现",
     "fixtures": "nt#0 基本 / nt#1 图标 / nt#2 左上 / nt#3 进度条 / nt#4 带按钮",
     "gaps": [
-      "静态方法(DIFF-001)",
       "classNames(DIFF-003)"
     ],
     "perf": {
@@ -701,7 +700,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "静态方法 DIFF-001",
       "classNames DIFF-003",
       "P-INK 豁免：浮层内容由宿主浮层坐标绘制、登记矩形（页面占位 1px）内无稳定像素；存在性由 overlay 计数+指纹基线守"
     ]

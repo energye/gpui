@@ -2752,8 +2752,7 @@
     "fixtures": "sel#0 基本 / sel#1 多选 / sel#2 tags / sel#3 搜索 / sel#4 清除 / sel#5 size-small / sel#6 size-large / sel#7 disabled",
     "gaps": [
       "classNames(DIFF-003)",
-      "自定义渲染插槽/CSS·fieldNames/maxTagPlaceholder(DIFF-005)",
-      "搜索 IME 组字(DIFF-007)"
+      "自定义 option render / hideSelected / CSS(DIFF-005;其中 IME 宿主承载)"
     ],
     "perf": {
       "mount_ms": 12.42,
