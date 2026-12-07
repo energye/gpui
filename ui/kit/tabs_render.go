@@ -31,6 +31,15 @@ type TabsInstance struct {
 	outer    rendering.RenderObject
 	tabRects map[string]rendering.Rect
 	w, h     float64
+	// 官方 animated：inkBar left/width 滑动（默认开）+ tabPane opacity 交叉
+	// （animated.tabPane 显式开）；同为 motionDurationSlow/default ease。
+	inkFromX, inkFromW float64
+	swechPhase         float64
+	swechAnimating     bool
+	paneOld            string
+	motionOn           bool
+	motionDur          float64
+	onMotionStart      func()
 }
 
 // BuildTabs constructs one Tabs render subtree.
@@ -38,6 +47,7 @@ func BuildTabs(ctx ScopeCtx, p TabsProps) *TabsInstance {
 	c := ctx.Normalize()
 	in := &TabsInstance{props: p, ctx: c, r: ResolveTabs(c.Theme, p), tabRects: map[string]rendering.Rect{}}
 	in.active = TabsActiveKey(p)
+	in.swechPhase = 1
 	in.refresh()
 	return in
 }
@@ -68,6 +78,11 @@ func (in *TabsInstance) barHeight() float64 {
 // refresh rebuilds the paint face + tab rects.
 func (in *TabsInstance) refresh() {
 	in.r = ResolveTabs(in.ctx.Theme, in.props)
+	in.motionOn = in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
+	in.motionDur = motionSeconds(in.ctx.Theme.MotionDurationSlow)
+	if in.motionDur <= 0 {
+		in.motionDur = 0.3
+	}
 	barH := in.barHeight()
 	gutter := TabsGutter(in.props)
 	in.tabRects = map[string]rendering.Rect{}
@@ -133,13 +148,83 @@ func (in *TabsInstance) onTapAt(x, y float64) {
 		if in.props.ActiveKeySet {
 			return // 受控：只回调
 		}
+		oldX, oldW := in.inkCurrent()
+		oldContent := in.contentOf(in.active)
 		in.active = it.Key
 		if in.props.OnChange != nil {
 			in.props.OnChange(it.Key)
 		}
 		in.refresh()
+		in.startSwech(oldX, oldW, oldContent)
 		return
 	}
+}
+
+// contentOf returns one tab's children text.
+func (in *TabsInstance) contentOf(key string) string {
+	for _, it := range in.props.Items {
+		if it.Key == key {
+			return it.Children
+		}
+	}
+	return ""
+}
+
+// inkCurrent returns the interpolated ink rect（未动画=当前 active 标签）.
+func (in *TabsInstance) inkCurrent() (x, w float64) {
+	rc, ok := in.tabRects[in.active]
+	if !ok {
+		return 0, 0
+	}
+	x, w = rc.Min.X, rc.Max.X-rc.Min.X
+	if !in.swechAnimating || !in.motionOn || in.swechPhase >= 1 {
+		return x, w
+	}
+	e := motionEase(in.swechPhase)
+	return in.inkFromX + (x-in.inkFromX)*e, in.inkFromW + (w-in.inkFromW)*e
+}
+
+// startSwech starts inkBar/tabPane transition after active changed.
+func (in *TabsInstance) startSwech(oldX, oldW float64, oldContent string) {
+	ink := TabsInkAnimated(in.props) && in.props.Type != "card" && in.props.Type != "editable-card"
+	pane := TabsPaneAnimated(in.props)
+	if !ink && !pane {
+		in.swechAnimating, in.swechPhase, in.paneOld = false, 1, ""
+		return
+	}
+	in.inkFromX, in.inkFromW, in.paneOld = oldX, oldW, oldContent
+	if !pane {
+		in.paneOld = ""
+	}
+	in.swechPhase, in.swechAnimating = 0, true
+	if !in.motionOn {
+		in.swechPhase, in.swechAnimating = 1, false
+		in.paneOld = ""
+		return
+	}
+	if in.onMotionStart != nil {
+		in.onMotionStart()
+	}
+}
+
+// swechRunning reports an active ink/pane transition.
+func (in *TabsInstance) swechRunning() bool { return in.swechAnimating && in.swechPhase < 1 }
+
+// advanceSwech steps the 0.3s ink/pane transition.
+func (in *TabsInstance) advanceSwech(dt float64) bool {
+	if !in.motionOn {
+		in.swechPhase, in.swechAnimating, in.paneOld = 1, false, ""
+		return false
+	}
+	step := dt / in.motionDur
+	in.swechPhase += step
+	if in.swechPhase >= 1 {
+		in.swechPhase, in.swechAnimating, in.paneOld = 1, false, ""
+	}
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	return in.swechRunning()
 }
 
 // paint draws the tab bar + active panel.
@@ -200,12 +285,24 @@ func (in *TabsInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 		if it.Closable {
 			in.paintText(pc, "×", tx+tw+4, barY+barH/2-r.TitleFontSize/2, r.TitleFontSize, col)
 		}
-		// line 类型：选中标签下 ink bar。
-		if !cardType && selected {
-			rendering.FillRect(pc, rc.Min.X, barY+barH-r.InkBarHeight, w, r.InkBarHeight, r.InkBarColor.R, r.InkBarColor.G, r.InkBarColor.B, r.InkBarColor.A)
+	}
+	// line 类型 ink bar（切页 left/width 滑动；静态=当前标签）。
+	if !cardType {
+		if ix, iw := in.inkCurrent(); iw > 0 {
+			rendering.FillRect(pc, ix, barY+barH-r.InkBarHeight, iw, r.InkBarHeight, r.InkBarColor.R, r.InkBarColor.G, r.InkBarColor.B, r.InkBarColor.A)
 		}
 	}
-	// 内容面板（当前 active；官方无底色，随页面背景）。
+	// 内容面板（animated.tabPane 时新旧面板 opacity 交叉）。
+	if TabsPaneAnimated(in.props) && in.swechAnimating && in.paneOld != "" {
+		e := motionEase(in.swechPhase)
+		oldCol := r.ItemColor
+		oldCol.A *= 1 - e
+		in.paintText(pc, in.paneOld, 0, contentY, in.ctx.Theme.FontSize, oldCol)
+		newCol := r.ItemColor
+		newCol.A *= e
+		in.paintText(pc, in.contentOf(in.active), 0, contentY, in.ctx.Theme.FontSize, newCol)
+		return
+	}
 	for _, it := range in.props.Items {
 		if it.Key != in.active {
 			continue
@@ -238,9 +335,15 @@ func (in *TabsInstance) Outer() rendering.RenderObject {
 
 // updateProps swaps props and refreshes.
 func (in *TabsInstance) updateProps(p TabsProps) {
+	oldX, oldW := in.inkCurrent()
+	oldContent := in.contentOf(in.active)
+	oldActive := in.active
 	in.props = p
 	if p.ActiveKeySet {
 		in.active = p.ActiveKey
 	}
 	in.refresh()
+	if in.active != oldActive {
+		in.startSwech(oldX, oldW, oldContent)
+	}
 }

@@ -48,7 +48,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "是否使用动画切换 Tabs",
-      "kit": "diff:DIFF-001"
+      "kit": "TabsProps.Animated"
     },
     {
       "name": "centered",
@@ -672,13 +672,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "切换动效",
-      "official": "animated inkBar/tabPane 滑动",
-      "kit": "瞬切",
-      "why": "滑动动效 P1"
-    },
-    {
       "id": "DIFF-002",
       "item": "editable-card 增删",
       "official": "type=editable-card addIcon/removeIcon/onEdit",
@@ -706,7 +699,6 @@
     "demoCoverage": "basic/card/centered/disabled 全实现",
     "fixtures": "tb#0 基本 / tb#1 卡片 / tb#2 居中 / tb#3 禁用",
     "gaps": [
-      "切换动效(DIFF-001)",
       "editable-card 增删(DIFF-002)",
       "overflow/placement/自定义 bar(DIFF-003)"
     ],
@@ -729,7 +721,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "切换动效 DIFF-001",
       "editable-card 增删 DIFF-002",
       "overflow/placement DIFF-003"
     ]

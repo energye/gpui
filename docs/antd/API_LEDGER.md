@@ -1891,3 +1891,10 @@
 | kit | `ui/kit/tree_props.go` / `tree_render.go` | `TreeProps` +`TreeDataRaw/FieldNames/TreeFieldNames`、`TitleRender func(TreeNode)string`、`SwitcherLoadingIcon string` | fieldNames raw map 归一化、titleRender 文本等价、异步加载图标名；DIFF-002 仅剩交互回调/字段扩展 |
 | kit | `ui/kit/tree_props.go` / `tree_render.go` | `TreeProps` +`FilterTreeNode func(TreeNode) bool`/`ExpandAction string`/`OnDoubleClick`/`OnRightClick func(TreeNode)`/`OnScroll func(float64)` | 过滤节点高亮（colorPrimary + fontWeightStrong；disabled 不染）+ click/doubleClick 展开动作 + 双击/右键回调 + 滚动回调；`treeHasSwitcher` 单点供 Tree/TreeSelect 共用，无第二套 |
 | kit | `ui/kit/tree_props.go` / `tree_render.go` / `tree_state.go` | `TreeProps` +`Motion *bool`；`TreeInstance` 展开/收起过渡（enter/leave 相位 + ghost 行 + `advanceMotion`）；`treeState` motion ticker | 官方 CSSMotion collapse：height+opacity、motionDurationMid、appear=false；`motion=false`/reduced-motion 瞬现；复用 `segEaseInOut` 官方缓动，无第二套状态机 |
+
+## 2026-12-07 修订（Tabs animated / Rate onHoverChange）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tabs_props.go` / `tabs_render.go` / `tabs_state.go` | `TabsProps` +`Animated *TabsAnimated`；`TabsAnimated`（Disabled/InkBar·InkBarSet/TabPane）；`TabsInkAnimated`/`TabsPaneAnimated` | 官方 `animated` 默认 `{inkBar:true,tabPane:false}`；inkBar left/width motionDurationSlow 滑动 + tabPane opacity 交叉（显式开）；reduced-motion 瞬切 |
+| kit | `ui/kit/rate_props.go` / `rate_render.go` / `rate_state.go` | `RateProps` +`OnHoverChange func(value float64)` | 官方 onHoverChange：hover 预览值回调（离开=0）；配合 hover 星预览 + 1.1 scale |

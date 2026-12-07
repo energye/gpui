@@ -4466,3 +4466,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/collapse` 绿；四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0；api-audit red=0（19 implemented+4 diff）；coverage PASS；全库 differences 326 / gaps 271；DIFF_BACKLOG 去重待办 204、真实缺口 172。
 - **未做（如实标注）**：custom icon/extra 渲染（DIFF-002）、classNames（DIFF-003）仍保留；审计 reduced 冻结未采用（四主题直接通过）。
 - **提交**：本提交（`[组件] Collapse 展开过渡动效`）。
+
+### 动效轮：Tabs 切换过渡（2026-12-07）
+
+- **实现**：官方 `animated` 双通道——默认 `{inkBar:true,tabPane:false}`；inkBar 在切页时 `left/width` 0.3s（motionDurationSlow、default ease）滑动，静态仍画当前标签下 ink；显式 `animated.tabPane` 时新/旧面板 opacity 0↔1 交叉（同 0.3s ease）。新增 `TabsAnimated` typed 配置面（Disabled / InikBar+Set / TabPane），点击与受控 activeKey 变化都走同一 `startSwech`；`reduced-motion` 瞬切。
+- **冗余复盘**：复用 `motionEase` 与 `kitMotionTicker`；ink 目标直接取既有 tabRects（测量单源），pane 复用既有文本绘制；未新增动画引擎/第二套标签几何。
+- **根因与修复层**：DIFF-001 根因=切页瞬切（无 ink 位置插值/pane 交叉相位）；修复在 `tabs_render.go`/`tabs_state.go`/`tabs_props.go`，未在示例层绕。
+- **方案取舍**：inkBar 只对 line 类型；card 无 ink；tabPane 仅显式开启（官方默认 false）；pane 动画用文本 opacity 交叉（Tabs 内容面唯一形态）；动画不改布局，只需 MarkNeedsPaint。
+- **完美形态四象限**：逻辑 单测 U（ink 起止/中段/x 终点宽度、pane old→new 交叉、animated=false/reduced 瞬切）；视觉 Tabs 四主题 `--audit` failed=0 + `-fp` Δ=0 U；交互 既有切页/受控/尺寸/placement 用例 U；动态 0.3s ink/pane 切换 U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tabs` 绿；Tabs 四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0；api-audit red=0（20 implemented+16 diff）；coverage PASS；API_LEDGER 补 TabsAnimated/helpers；全库 differences 325 / gaps 270；DIFF_BACKLOG 去重待办 203、真实缺口 171。
+- **未做（如实标注）**：editable-card 增删（DIFF-002）、overflow 折叠/placement/自定义 bar（DIFF-003）仍保留。
+- **提交**：本提交（`[组件] Tabs 切换过渡动效`）。

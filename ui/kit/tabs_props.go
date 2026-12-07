@@ -23,6 +23,16 @@ type TabItem struct {
 	ForceRender bool
 }
 
+// TabsAnimated mirrors official animated config: nil = {inkBar:true,tabPane:false};
+// Disabled = official animated=false; per-field Set distinguishes explicit false.
+type TabsAnimated struct {
+	Disabled   bool
+	InkBar     bool
+	InkBarSet  bool
+	TabPane    bool
+	TabPaneSet bool
+}
+
 // TabsProps configures one Tabs (official TabsProps).
 type TabsProps struct {
 	Items            []TabItem
@@ -40,6 +50,7 @@ type TabsProps struct {
 	OnChange         func(key string)
 	OnTabClick       func(key string)
 	OnEdit           func(key string, action string)
+	Animated         *TabsAnimated
 	Width            float64
 	ContentHeight    float64
 	TrackID          string
@@ -62,6 +73,28 @@ func TabsGutter(p TabsProps) float64 {
 		return p.TabBarGutter
 	}
 	return 32
+}
+
+// TabsInkAnimated reports official animated.inkBar (default true).
+func TabsInkAnimated(p TabsProps) bool {
+	if p.Animated == nil {
+		return true
+	}
+	if p.Animated.Disabled {
+		return false
+	}
+	if p.Animated.InkBarSet {
+		return p.Animated.InkBar
+	}
+	return true
+}
+
+// TabsPaneAnimated reports official animated.tabPane (default false).
+func TabsPaneAnimated(p TabsProps) bool {
+	if p.Animated == nil || p.Animated.Disabled {
+		return false
+	}
+	return p.Animated.TabPane
 }
 
 // TabsActiveKey resolves the active key (default first item).

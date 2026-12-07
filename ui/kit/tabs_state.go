@@ -21,8 +21,9 @@ func (w tabsWidget) CreateState() State { return &tabsState{props: w.props} }
 
 type tabsState struct {
 	StateBase
-	props TabsProps
-	inst  *TabsInstance
+	props  TabsProps
+	inst   *TabsInstance
+	ticker *kitMotionTicker
 }
 
 func (s *tabsState) DidUpdateWidget(old, next Widget) {
@@ -37,10 +38,24 @@ func (s *tabsState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.inst.onMotionStart = func() {
+		syncKitMotionTicker(ctx, &s.ticker, true, s.advanceMotion)
+	}
+	syncKitMotionTicker(ctx, &s.ticker, s.inst.swechRunning(), s.advanceMotion)
 	if len(s.props.Items) == 0 {
 		return SizedBox(0, 0, nil)
 	}
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
-func (s *tabsState) Dispose() { s.inst = nil }
+func (s *tabsState) advanceMotion(dt float64) bool {
+	return s.inst.advanceSwech(dt)
+}
+
+func (s *tabsState) Dispose() {
+	if s.ticker != nil {
+		removeStateTicker(s.Context(), s.ticker)
+		s.ticker = nil
+	}
+	s.inst = nil
+}

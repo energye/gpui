@@ -178,3 +178,63 @@ func TestCollapseExpandTransition(t *testing.T) {
 		t.Fatalf("reduced-motion must snap: running=%v phase=%v", in2.motionRunning(), in2.bodyPhases["a"])
 	}
 }
+
+// TestTabsSwitchTransition pins ink-bar slide and optional tabPane crossfade.
+func TestTabsSwitchTransition(t *testing.T) {
+	p := DefaultTabsProps()
+	p.Items = []TabItem{{Key: "a", Label: "Alpha", Children: "content-a"}, {Key: "b", Label: "Beta", Children: "content-b"}}
+	in := BuildTabs(DefaultScopeCtx(), p)
+	rb := in.tabRects["b"]
+	in.onTapAt(rb.Min.X+1, in.barHeight()/2)
+	if !in.swechAnimating || in.swechPhase != 0 {
+		t.Fatalf("ink start: anim=%v phase=%v", in.swechAnimating, in.swechPhase)
+	}
+	xa, _ := in.inkCurrent()
+	if math.Abs(xa-in.inkFromX) > 1e-9 {
+		t.Fatalf("ink start x = %v, want from %v", xa, in.inkFromX)
+	}
+	in.advanceSwech(0.15)
+	xm, _ := in.inkCurrent()
+	if xm <= in.inkFromX || xm >= rb.Min.X {
+		t.Fatalf("ink mid x = %v, want (%v,%v)", xm, in.inkFromX, rb.Min.X)
+	}
+	in.advanceSwech(0.3)
+	if in.swechRunning() {
+		t.Fatal("ink transition must settle")
+	}
+	if x, w := in.inkCurrent(); math.Abs(x-rb.Min.X) > 1e-9 || math.Abs(w-(rb.Max.X-rb.Min.X)) > 1e-9 {
+		t.Fatalf("settled ink = %v/%v", x, w)
+	}
+
+	p2 := DefaultTabsProps()
+	p2.Items = p.Items
+	p2.Animated = &TabsAnimated{TabPane: true}
+	in2 := BuildTabs(DefaultScopeCtx(), p2)
+	rb2 := in2.tabRects["b"]
+	in2.onTapAt(rb2.Min.X+1, in2.barHeight()/2)
+	if in2.paneOld != "content-a" || !in2.swechAnimating {
+		t.Fatalf("pane crossfade not started: old=%q anim=%v", in2.paneOld, in2.swechAnimating)
+	}
+	in2.advanceSwech(0.3)
+	if in2.paneOld != "" || in2.swechRunning() {
+		t.Fatalf("pane crossfade must settle: old=%q", in2.paneOld)
+	}
+
+	off := &TabsAnimated{Disabled: true}
+	p3 := DefaultTabsProps()
+	p3.Items = p.Items
+	p3.Animated = off
+	in3 := BuildTabs(DefaultScopeCtx(), p3)
+	rb3 := in3.tabRects["b"]
+	in3.onTapAt(rb3.Min.X+1, in3.barHeight()/2)
+	if in3.swechRunning() {
+		t.Fatal("animated=false must snap")
+	}
+	rm := DefaultScopeCtx().WithMotion(ScopeMotionConfig{Enabled: true, ReducedMotion: true})
+	in4 := BuildTabs(rm, p)
+	rb4 := in4.tabRects["b"]
+	in4.onTapAt(rb4.Min.X+1, in4.barHeight()/2)
+	if in4.swechRunning() {
+		t.Fatal("reduced-motion must snap")
+	}
+}
