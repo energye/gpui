@@ -312,3 +312,13 @@ func TestCarouselSwitchAndAutoplay(t *testing.T) {
 		t.Fatalf("reduced carousel must snap and stop autoplay: anim=%v ticker=%v", ir.animating, ir.needsTicker())
 	}
 }
+
+// TestAlertCloseEase pins the official EaseInOutCirc endpoints used by smooth-closed.
+func TestAlertCloseEase(t *testing.T) {
+	if alertEaseInOutCirc(0) != 0 || alertEaseInOutCirc(1) != 1 {
+		t.Fatalf("alert ease endpoints = %v/%v", alertEaseInOutCirc(0), alertEaseInOutCirc(1))
+	}
+	if p := alertEaseInOutCirc(0.5); p <= 0 || p >= 1 {
+		t.Fatalf("alert ease mid = %v", p)
+	}
+}

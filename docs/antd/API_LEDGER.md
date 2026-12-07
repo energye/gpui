@@ -1898,3 +1898,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/tabs_props.go` / `tabs_render.go` / `tabs_state.go` | `TabsProps` +`Animated *TabsAnimated`；`TabsAnimated`（Disabled/InkBar·InkBarSet/TabPane）；`TabsInkAnimated`/`TabsPaneAnimated` | 官方 `animated` 默认 `{inkBar:true,tabPane:false}`；inkBar left/width motionDurationSlow 滑动 + tabPane opacity 交叉（显式开）；reduced-motion 瞬切 |
 | kit | `ui/kit/rate_props.go` / `rate_render.go` / `rate_state.go` | `RateProps` +`OnHoverChange func(value float64)` | 官方 onHoverChange：hover 预览值回调（离开=0）；配合 hover 星预览 + 1.1 scale |
+
+## 2026-12-07 修订（Alert AfterClose / 高度过渡节点）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/alert_props.go` / `alert_widget.go` | `AlertProps` +`AfterClose func()`；state smooth-closed（height/opacity 相位 + ticker） | 官方 closable.afterClose：关闭动画结束后回调；reduced-motion 即时收尾 |
+| rendering | `ui/rendering/height_transition.go` | +`RenderHeightTransition`（Progress/OffsetTop）、`NewHeightTransition` | 自然布局子内容 + 按 Progress 报高并裁剪；`structuralNode()`，子内容边界为缓存单元 |

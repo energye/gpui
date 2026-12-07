@@ -27,6 +27,11 @@ type alertState struct {
 	StateBase
 	props  AlertProps
 	closed bool
+	// smooth-closed：0→1 关闭相位；透明度/高度按 motionEaseInOutCirc 收起。
+	closing    bool
+	phase      float64
+	afterFired bool
+	ticker     *kitMotionTicker
 }
 
 func (s *alertState) DidUpdateWidget(old, next Widget) {
@@ -35,13 +40,14 @@ func (s *alertState) DidUpdateWidget(old, next Widget) {
 		if s.closed {
 			// 宿主重新挂载（受控数据流）→ 复活。
 			s.closed = false
+			s.afterFired = false
 		}
 	}
 }
 
 func (s *alertState) Build(ctx BuildContext) Widget {
 	if s.closed {
-		return nil // 官方 smooth-closed：关闭即移除
+		return nil
 	}
 	p := s.props
 	seed := ctx.Theme()
@@ -104,11 +110,7 @@ func (s *alertState) Build(ctx BuildContext) Widget {
 		}
 		onClose := p.OnClose
 		cw := Interactive(closeW, func() {
-			s.closed = true
-			if onClose != nil {
-				onClose()
-			}
-			s.SetState(func() {})
+			s.startClose(ctx, onClose)
 		}, false, p.TrackID+"-close")
 		if p.TrackID != "" {
 			// 关闭热区独立锚（audit 点击直达图标中心，无 frac 猜值）。
@@ -134,7 +136,86 @@ func (s *alertState) Build(ctx BuildContext) Widget {
 		spec.Border = r.BorderColor
 		spec.BorderWidth = seed.LineWidth
 	}
-	return DecoratedBox(spec, root)
+	box := Widget(DecoratedBox(spec, root))
+	if s.closing {
+		frac := 1 - alertEaseInOutCirc(s.phase)
+		box = Opacity(clampUnit(frac), alertHeightWidget{progress: frac, offsetTop: padV, child: box})
+	}
+	syncKitMotionTicker(ctx, &s.ticker, s.closing, s.advanceClose)
+	return box
+}
+
+// startClose begins smooth-closed（reduced-motion 直接收尾）.
+func (s *alertState) startClose(ctx BuildContext, onClose func()) {
+	if s.closed || s.closing {
+		return
+	}
+	if onClose != nil {
+		onClose()
+	}
+	motion := ctx.ScopeCtx().Motion.MotionEnabled() && !ctx.ScopeCtx().Motion.ReducedMotion
+	if !motion {
+		s.closed = true
+		s.fireAfterClose()
+		s.SetState(func() {})
+		return
+	}
+	s.closing = true
+	s.phase = 0
+	s.afterFired = false
+	s.SetState(func() {})
+}
+
+// advanceClose steps the collapse/fade（motionDurationSlow/EaseInOutCirc）.
+func (s *alertState) advanceClose(dt float64) bool {
+	ctx := s.Context()
+	dur := 0.3
+	if ctx != nil {
+		if d := motionSeconds(ctx.Theme().MotionDurationSlow); d > 0 {
+			dur = d
+		}
+	}
+	s.phase += dt / dur
+	if s.phase >= 1 {
+		s.phase = 1
+		s.closing = false
+		s.closed = true
+		s.fireAfterClose()
+		s.SetState(func() {})
+		return false
+	}
+	s.SetState(func() {})
+	return true
+}
+
+func (s *alertState) fireAfterClose() {
+	if s.afterFired {
+		return
+	}
+	s.afterFired = true
+	if s.props.AfterClose != nil {
+		s.props.AfterClose()
+	}
+}
+
+// alertEaseInOutCirc = cubic-bezier(0.78, 0.14, 0.15, 0.86)（官方 motionEaseInOutCirc）.
+func alertEaseInOutCirc(p float64) float64 {
+	return cubicBezierY(p, 0.78, 0.14, 0.15, 0.86)
+}
+
+// alertHeightWidget reports Progress×natural content height and clips paint.
+type alertHeightWidget struct {
+	progress  float64
+	offsetTop float64
+	child     Widget
+}
+
+func (w alertHeightWidget) childWidget() Widget { return w.child }
+
+func (w alertHeightWidget) renderWithChild(ctx BuildContext, child rendering.RenderObject) rendering.RenderObject {
+	n := rendering.NewHeightTransition(child, w.progress)
+	n.OffsetTop = w.offsetTop
+	return n
 }
 
 // timelineSectionStretch makes the section eat the main axis（官方 section
@@ -168,4 +249,11 @@ func (w alertRootWidget) renderWithChildren(ctx BuildContext, children []renderi
 		items = append(items, prim.FlexItem{Child: ro, Flex: flex})
 	}
 	return prim.NewFlexBoxItems(true, 0, prim.CrossCenter, ctx.Dir(), items)
+}
+
+func (s *alertState) Dispose() {
+	if s.ticker != nil {
+		removeStateTicker(s.Context(), s.ticker)
+		s.ticker = nil
+	}
 }

@@ -45,8 +45,10 @@ type AlertProps struct {
 	// Action renders the trailing action area（官方 action ReactNode → Widget）.
 	Action Widget
 	Styles AlertStyles
-	// OnClose fires on close click（点击隐藏后触发；afterClose 同步挂账）.
+	// OnClose fires on close click（点击时触发；元素随后做 smooth-closed 收起）.
 	OnClose func()
+	// AfterClose fires on the close animation end（官方 closable.afterClose）.
+	AfterClose func()
 	TrackID string
 }
 

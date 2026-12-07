@@ -11,7 +11,7 @@
 // Alert 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
 // banner/loop-banner（DIFF-005）/error-boundary（DIFF-006）/
 // component-token（F6）/style-class（C11）/_semantic（工具）挂账；
-// smooth-closed 动效挂账（关闭即移除）。
+// smooth-closed：关闭做 max-height/opacity 收起，结束后 AfterClose。
 //
 //	go run ./examples/kit/alert [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -44,7 +44,10 @@ const (
 	alertFilled = "无边框"
 )
 
-var alertCloseCount int
+var (
+	alertCloseCount      int
+	alertAfterCloseCount int
+)
 
 type alertFixture struct {
 	ID    string
@@ -85,10 +88,10 @@ func closableFixtures() []alertFixture {
 	fx := []alertFixture{
 		{Demo: alertIcon, Props: kit.AlertProps{Title: "Closable Alert", Type: kit.AlertTypeInfo,
 			ShowIcon: true, Closable: true, TrackID: "alert-close#0",
-			OnClose: func() { alertCloseCount++ }}},
+			OnClose: func() { alertCloseCount++ }, AfterClose: func() { alertAfterCloseCount++ }}},
 		{Demo: alertIcon, Props: kit.AlertProps{Title: "Close Text Alert", Type: kit.AlertTypeWarning,
 			Closable: true, CloseText: "Close Now", TrackID: "alert-close#1",
-			OnClose: func() { alertCloseCount++ }}},
+			OnClose: func() { alertCloseCount++ }, AfterClose: func() { alertAfterCloseCount++ }}},
 	}
 	for i := range fx {
 		fx[i].ID = fmt.Sprintf("alert-close#%d", i)
@@ -118,6 +121,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[fmt.Sprintf("alert#%d.closable", i)] = f.Props.Closable
 	}
 	out["alert.close_count"] = float64(alertCloseCount)
+	out["alert.after_close_count"] = float64(alertAfterCloseCount)
 	return out
 }
 
@@ -149,7 +153,7 @@ func alertPageMeta() doc.Meta {
 			"警告提示（对齐 antd Alert 6.5.1：success/info/warning/error 四态 × outlined/filled）",
 			"icon 四态 filled 图标 + 自定义；title/description 双段（with-description 大图标+fontSizeLG）",
 			"closable 关闭交互（CloseOutlined/closeText；点击移除+OnClose）",
-			"未实现：banner/loop-banner（DIFF-005）/error-boundary（DIFF-006）/smooth-closed 动效/component-token（F6）",
+			"未实现：banner/loop-banner（DIFF-005）/error-boundary（DIFF-006）/component-token（F6）",
 		},
 		Demos: []doc.Demo{
 			{Title: alertBasic, Note: "官方 basic：四态无图标。", Build: func(ctx kit.BuildContext) kit.Widget { return alertCol(alertBasic) }},

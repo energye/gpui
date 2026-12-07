@@ -4488,3 +4488,15 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/carousel` 绿；Carousel 四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（12 implemented+4 diff）；coverage PASS；全库 differences 325 / gaps 270（DIFF-001/002 重定义为 adaptiveHeight/wait 与 dotDuration 进度）；DIFF_BACKLOG 去重待办 203、真实缺口 171。
 - **未做（如实标注）**：adaptiveHeight/waitForAnimate（DIFF-001）、autoplay dotDuration 指示点进度（DIFF-002）、draggable（DIFF-003）。
 - **提交**：本提交（`[组件] Carousel scrollx/fade 切换 + autoplay`）。
+
+### 动效轮：Alert smooth-closed + afterClose（2026-12-07）
+
+- **实现**：官方 Alert leave CSSMotion —— `max-height→0`、opacity `1→0`、padding-top/bottom 收缩，`motionDurationSlow` + `motionEaseInOutCirc`（cubic-bezier 0.78,0.14,0.15,0.86）；关闭点击走入 `closing` 相位，ticker 逐帧重排并裁剪；收尾置 closed 并触发 `AfterClose`。`OnClose` 保持点击即触发；reduced-motion 直接收尾并触发 AfterClose；宿主重新挂载可复活。
+- **渲染原语**：新增 `rendering.RenderHeightTransition`（自然布局子内容、按 Progress 报高、裁剪绘制、OffsetTop 顶部内距收起近似、`structuralNode()` 子内容边界缓存单元），记录覆盖门禁通过；不是 Alert 专属 hack。
+- **冗余复盘**：复用 `kitMotionTicker` 与共享 `cubicBezierY`；height 过渡抽为通用渲染节点（后续任何 auto-height 收起可复用）；Alert 只保留状态与语义，未复制布局/裁剪算法。
+- **根因与修复层**：DIFF-001/007 根因=关闭即移除、无高度/透明度相位、afterClose 未接线；修复在 `alert_widget.go`/`alert_props.go` + `ui/rendering/height_transition.go`；示例只补 AfterClose 事实。
+- **方案取舍**：height/opacity 同一 EaseInOutCirc 与 durationSlow；padding 收起用 OffsetTop 顶移近似（避免每个 Alert 手工测高）；关闭即触发 OnClose、动画结束触发 AfterClose；初次打开不播动效。
+- **完美形态四象限**：逻辑 单测 U（EaseInOutCirc 端点、高度过渡 0.5/0 尺寸、RecordCoverage）；视觉 Alert 四主题 `--audit` failed=0 + `-fp check` 容差内 0 红 U；交互 closable/closeText 既有 + AfterClose 事实 U；动态 0.3s 高度+透明度收起 U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/alert` 绿，`go test ./ui/rendering -run TestHeightTransition|TestRecordCoverage` 绿（全包 `TestCaretBuild_NoQuadratic` 已知 load-sensitive，单跑通过）；Alert 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` 0 红；api-audit red=0（13 implemented+7 diff）；coverage PASS；API_LEDGER 补 AfterClose/RenderHeightTransition；全库 differences 323 / gaps 269；DIFF_BACKLOG 去重待办 200、真实缺口 168。
+- **未做（如实标注）**：banner/loop-banner、error-boundary、component-token/style-class/RTL 既有声明；padding 收起为顶部偏移近似（非逐属性 CSS 过渡）。
+- **提交**：本提交（`[组件] Alert smooth-closed + AfterClose 动效`）。

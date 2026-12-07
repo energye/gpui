@@ -154,7 +154,7 @@
       "table": "API",
       "parent": "",
       "desc": "关闭动画完成",
-      "kit": "diff:DIFF-007"
+      "kit": "AlertProps.AfterClose"
     },
     {
       "name": "variant",
@@ -789,13 +789,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "smooth-closed 动效",
-      "official": "max-height/opacity 过渡收起",
-      "kit": "关闭即移除（动效回填）",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-002",
       "item": "classNames",
       "official": "语义 CSS 类名钩子",
@@ -829,13 +822,6 @@
       "official": "任意 ReactNode",
       "kit": "图标名类型化；对齐面挂账",
       "why": "C11"
-    },
-    {
-      "id": "DIFF-007",
-      "item": "afterClose",
-      "official": "关闭动画完成回调",
-      "kit": "关闭即移除无动画",
-      "why": "随 DIFF-001"
     }
   ],
   "benchmark": {
@@ -846,13 +832,12 @@
       "icon": "fontSizeIcon=16 / with-description fontSizeHeading3=24 marginSM",
       "title": "fontSize（desc 面 fontSizeLG）"
     },
-    "interactionRules": "closable 点击移除+OnClose（真交互面）；静态其余无交互",
-    "demoCoverage": "4/16 official 非 debug（banner/loop-banner DIFF-005；error-boundary DIFF-004；smooth-closed DIFF-001；component-token F6；style-class C11；custom-icon/custom-title-alignment DIFF-006；action demo 随 Widget 面入窗）",
+    "interactionRules": "closable 点击 max-height/opacity 收起（motionDurationSlow/EaseInOutCirc）后移除，OnClose 点击即触发、AfterClose 收尾触发；静态其余无交互",
+    "demoCoverage": "4/16 official 非 debug（banner/loop-banner DIFF-005；error-boundary DIFF-004；component-token F6；style-class C11；custom-icon/custom-title-alignment DIFF-006；action demo 随 Widget 面入窗）",
     "fixtures": "16 alert 见 main.go alertFixtures+closableFixtures（单源，漂移守卫）",
     "gaps": [
       "banner/loop-banner",
       "error-boundary",
-      "smooth-closed 动效",
       "component-token F6",
       "style-class C11",
       "RTL"
@@ -1205,7 +1190,6 @@
     "skip": [
       "banner/loop-banner DIFF-005",
       "error-boundary DIFF-004",
-      "smooth-closed DIFF-001",
       "component-token F6",
       "style-class C11",
       "custom-icon/custom-title-alignment DIFF-006",

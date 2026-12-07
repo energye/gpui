@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **203 条**：C11-A 待功能化 **32** 条、真实能力缺口 **171** 条（原始条目含 gaps 复述共 286 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **200 条**：C11-A 待功能化 **32** 条、真实能力缺口 **168** 条（原始条目含 gaps 复述共 283 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -47,13 +47,10 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | form | DIFF | DIFF-007 | shouldUpdate/getValueProps/getValueFromEvent/validateStatus/messageVariables/trigger | 数据/受控/高级配置 | 混合：React 渲染优化钩子为永久机制；messageVariables/validateStatus/trigger 可交付 | shouldUpdate 等钩子 DIFF-007 |
 | affix | DIFF | DIFF-001 | 实时滚动联动 | 其他组件能力 | 桌面可实现的能力缺口 | 实时滚动联动(DIFF-001) |
-| alert | DIFF | DIFF-001 | smooth-closed 动效 | 动效/过渡 | 桌面可实现的能力缺口 | — |
 | alert | DIFF | DIFF-005 | banner/loop-banner | 其他组件能力 | 桌面可实现的能力缺口 | — |
-| alert | DIFF | DIFF-007 | afterClose | 动效/过渡 | 桌面可实现的能力缺口 | — |
 | alert | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | alert | GAP | — | banner/loop-banner | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | alert | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
-| alert | GAP | — | smooth-closed 动效 | 动效/过渡 | 桌面可实现的能力缺口 | — |
 | anchor | DIFF | DIFF-001 | 滚动联动高亮 | 其他组件能力 | 桌面可实现的能力缺口 | 滚动联动高亮(DIFF-001) |
 | anchor | DIFF | DIFF-002 | affix 固定 | 其他组件能力 | 桌面可实现的能力缺口 | affix 固定(DIFF-002) |
 | anchor | DIFF | DIFF-003 | horizontal/replace/target | 宿主链接/文件/剪贴板 | horizontal/replace/history 与 target 滚动容器为真实能力 | horizontal/replace/target(DIFF-003) |
@@ -225,7 +222,7 @@
 | table | 5 | 5 | 2 | 0 | 0 | 0 |
 | skeleton | 2 | 5 | 2 | 0 | 0 | 0 |
 | descriptions | 0 | 9 | 3 | 0 | 0 | 0 |
-| alert | 1 | 7 | 3 | 2 | 0 | 0 |
+| alert | 1 | 4 | 3 | 2 | 0 | 0 |
 | timeline | 0 | 8 | 4 | 0 | 0 | 0 |
 | radio | 0 | 7 | 1 | 0 | 0 | 1 |
 | statistic | 0 | 7 | 3 | 0 | 2 | 0 |
