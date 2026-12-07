@@ -237,6 +237,29 @@ func carouselEase(name string, p float64) float64 {
 	}
 }
 
+// dotDurationOn reports the official autoplay.dotDuration progress fill lane.
+func (in *CarouselInstance) dotDurationOn() bool {
+	return in.props.Autoplay && in.props.DotDuration && CarouselDots(in.props) && in.motionOn && !in.autoplayDone
+}
+
+// dotProgress returns the active dot fill fraction (0..1) over autoplaySpeed.
+func (in *CarouselInstance) dotProgress() float64 {
+	if !in.dotDurationOn() {
+		return 0
+	}
+	spd := float64(in.props.AutoplaySpeed) / 1000
+	if spd <= 0 {
+		spd = 3
+	}
+	p := in.autoElapsed / spd
+	if p < 0 {
+		p = 0
+	} else if p > 1 {
+		p = 1
+	}
+	return p
+}
+
 // needsTicker reports transition or autoplay activity.
 func (in *CarouselInstance) needsTicker() bool {
 	if in.animating {
@@ -288,7 +311,7 @@ func (in *CarouselInstance) advanceMotion(dt float64) bool {
 			in.refresh()
 		}
 	}
-	if in.animating && in.face != nil {
+	if (in.animating || in.dotDurationOn()) && in.face != nil {
 		in.face.MarkNeedsPaint()
 	}
 	return in.needsTicker()
@@ -324,11 +347,25 @@ func (in *CarouselInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 	}
 	// 指示点。
 	for i, rc := range in.dotRects {
+		dw := rc.Max.X - rc.Min.X
+		dh := rc.Max.Y - rc.Min.Y
+		if i == in.cur && in.dotDurationOn() {
+			// 官方 li::after：width 0→dotActiveWidth、ease-out、duration=autoplaySpeed；
+			// 底为 20% 透明点色，已走完的部分画全亮点色。
+			base := r.DotActiveColor
+			base.A *= 0.2
+			rendering.FillRoundRect(pc, rc.Min.X, rc.Min.Y, dw, dh, in.r.DotHeight/2, base.R, base.G, base.B, base.A)
+			if p := in.dotProgress(); p > 0 {
+				c := r.DotActiveColor
+				rendering.FillRoundRect(pc, rc.Min.X, rc.Min.Y, dw*p, dh, in.r.DotHeight/2, c.R, c.G, c.B, c.A)
+			}
+			continue
+		}
 		c := r.DotColor
 		if i == in.cur {
 			c = r.DotActiveColor
 		}
-		rendering.FillRoundRect(pc, rc.Min.X, rc.Min.Y, rc.Max.X-rc.Min.X, rc.Max.Y-rc.Min.Y, in.r.DotHeight/2, c.R, c.G, c.B, c.A)
+		rendering.FillRoundRect(pc, rc.Min.X, rc.Min.Y, dw, dh, in.r.DotHeight/2, c.R, c.G, c.B, c.A)
 	}
 	// 箭头。
 	if in.props.Arrows {

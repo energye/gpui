@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Carousel 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// adaptiveHeight/waitForAnimate + dotDuration 进度 + draggable 挂账。
+// adaptiveHeight/waitForAnimate + draggable 挂账。
 //
 //	go run ./examples/kit/carousel [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -40,6 +40,7 @@ const (
 	csArrows  = "带箭头"
 	csTop     = "顶部指示点"
 	csFade    = "渐变"
+	csDot     = "点进度"
 )
 
 type csFixture struct {
@@ -80,11 +81,19 @@ func csFixtures() []csFixture {
 	f3.Effect = "fade"
 	f3.Panels = csPanels()
 
+	f4 := def
+	f4.TrackID = "cs#4"
+	f4.Autoplay = true
+	f4.DotDuration = true
+	f4.AutoplaySpeed = 5000
+	f4.Panels = csPanels()
+
 	return []csFixture{
 		{ID: "cs#0", Demo: csBasic, Props: f0},
 		{ID: "cs#1", Demo: csArrows, Props: f1},
 		{ID: "cs#2", Demo: csTop, Props: f2},
 		{ID: "cs#3", Demo: csFade, Props: f3},
+		{ID: "cs#4", Demo: csDot, Props: f4},
 	}
 }
 
@@ -97,6 +106,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"current"] = inst.Current()
 		out[id+"arrows"] = f.Props.Arrows
 		out[id+"dot_placement"] = f.Props.DotPlacement
+		out[id+"dot_duration"] = f.Props.DotDuration
 	}
 	return out
 }
@@ -129,13 +139,14 @@ func csPageMeta() doc.Meta {
 			"走马灯（对齐 antd Carousel 6.5.1：当前面板 + 指示点 + 箭头 + 切换）",
 			"几何官方 prepareComponentToken verbatim（arrowSize=16、dotWidth=16/dotHeight=3/dotActiveWidth=24、dotGap=marginXXS=4、dotOffset=12、arrowOffset=marginXS=8）",
 			"实例模式：当前面板居中 + 指示点（bottom/top）+ 箭头点击切换（infinite 循环）",
-			"未实现：adaptiveHeight/waitForAnimate(DIFF-001)/dotDuration 进度(DIFF-002)/draggable(DIFF-003)",
+			"dotDuration：autoplay={{dotDuration:true}} 时激活点内进度填充（autoplaySpeed/ease-out）；未实现：adaptiveHeight/waitForAnimate(DIFF-001)/draggable(DIFF-003)",
 		},
 		Demos: []doc.Demo{
 			{Title: csBasic, Note: "官方 basic：4 面板 + 底部指示点。", Build: func(ctx kit.BuildContext) kit.Widget { return csRow(csBasic) }},
 			{Title: csArrows, Note: "官方 arrows：左右箭头。", Build: func(ctx kit.BuildContext) kit.Widget { return csRow(csArrows) }},
 			{Title: csTop, Note: "官方 placement：顶部指示点。", Build: func(ctx kit.BuildContext) kit.Widget { return csRow(csTop) }},
 			{Title: csFade, Note: "官方 fade：渐变切换（静态画当前面板）。", Build: func(ctx kit.BuildContext) kit.Widget { return csRow(csFade) }},
+			{Title: csDot, Note: "官方 dot-duration：autoplay 5s + 激活指示点进度填充。", Build: func(ctx kit.BuildContext) kit.Widget { return csRow(csDot) }},
 		},
 		API: carouselAPITable(),
 	}
@@ -186,10 +197,14 @@ func main() {
 	}
 
 	cfg := kit.AppConfig{Name: "kit-carousel", Theme: uitest.ThemeTokens(*themeName)}
+	if *auditReal {
+		// 动效窗审计：autoplay/点进度相位会扰动帧断言，审计车道 reduced-motion 冻结。
+		cfg.Motion = kit.MotionConfig{Enabled: true, ReducedMotion: true}
+	}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit carousel — 4 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit carousel — 5 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, csPage{})
 	if err != nil {
@@ -248,6 +263,7 @@ func main() {
 
 func fpRunCarousel(mode, fpPath, themeName string) {
 	cfg := kit.AppConfig{Name: "kit-carousel-fp", Theme: uitest.ThemeTokens(themeName)}
+	cfg.Motion = kit.MotionConfig{Enabled: true, ReducedMotion: true} // 指纹车道冻结 autoplay/点进度
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{

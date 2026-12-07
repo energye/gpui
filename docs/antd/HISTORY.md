@@ -4534,3 +4534,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/timeline` 绿；四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（12 implemented+8 diff）；coverage PASS；全库 differences 321 / gaps 269；DIFF_BACKLOG 去重待办 198、真实缺口 166。
 - **未做（如实标注）**：horizontal orientation/titleSpan（DIFF-004）、per-item placement/variant（DIFF-006）保留另轮。
 - **提交**：本提交（`[组件] Timeline pending/loading spin`）。
+
+### 动效轮：Carousel autoplay dotDuration 点进度（2026-12-08）
+
+- **实现**：官方 `autoplay={{dotDuration:true}}`——激活指示点内 `::after` 宽度 0→dotActiveWidth 填充，时长=autoplaySpeed（demo 5000ms）、缓动 ease-out、fill forwards；激活点底为 20% 透明点色，已走完部分画全亮点色（colorBgContainer）；切页/手动切换重置进度，`infinite=false` 到末页停表后显示满格；reduced-motion 冻结为常规激活点（不出现半格）。
+- **冗余复盘**：复用既有 autoplay `autoElapsed` 计时与 `kitMotionTicker`（不新增第二套定时器）；点几何复用 `dotRects` 测量单源；仅新增 `DotDuration` typed 开关与进度绘制。
+- **根因与修复层**：DIFF-002 根因=autoplay 只定时切页、激活点无进度相位；修复在 `ui/kit/carousel_props.go`/`carousel_render.go` + 示例车道冻结，未在示例层绕。
+- **方案取舍**：官方 object 形态按桌面 typed `CarouselProps.DotDuration bool` 承接（与 Autoplay/AutoplaySpeed 平级）；top/bottom 横向点适用，start/end 纵向点本就不在实现面（DIFF-001 邻域）；审计/fp 用 reduced-motion 冻结保证帧稳定，动画由单测 `TestCarouselDotDurationProgress`（2.5s=50%）与像素 `TestCarouselDotDurationRaster`（左半亮/右半 20%）锁形。
+- **完美形态四象限**：逻辑 单测 U（0→50%→满格、reduced 冻结、ticker 保持）；视觉 Carousel 四主题 `--audit` failed=0 + `-fp` 重基线后 check Δ=0 U（新增 CS-d1 facts）；交互 dot/arrow/infinite 既有用例 U；动态 autoplaySpeed 点进度 + 切页重置 U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/carousel` 绿；四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（13 implemented+3 diff）；coverage PASS（api 16/16、demo 7/7、token 7/8、case 7 分区 12 例）；API_LEDGER 补 `CarouselProps.DotDuration`；全库 differences 320 / gaps 269；DIFF_BACKLOG 去重待办 197、真实缺口 165。
+- **未做（如实标注）**：adaptiveHeight/waitForAnimate（DIFF-001）、draggable（DIFF-003）保留。
+- **提交**：本提交（`[组件] Carousel autoplay dotDuration 点进度`）。

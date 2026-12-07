@@ -1913,3 +1913,9 @@
 | kit | `ui/kit/progress_props.go` / `progress_gradient.go` | `ProgressProps` +`StrokeGradient *ProgressGradient`；`ProgressGradient`（From/To/Direction/Stops） | 官方 strokeColor object 双形式（from/to/direction 与百分比多停靠点）；line 沿进度方向线性、circle/dashboard 水平线性（SVG x1=100%→x2=0%） |
 | kit | `ui/kit/progress_render.go` / `progress_state.go` | `ProgressInstance` active 扫光相位（2.4s/motionEaseOutQuint）+ percent 轨道过渡（0.3s/EaseInOutCirc）+ `progressState` ticker | 官方 status=active track:after keyframes（仅 line）+ track transition；环弧角度单位修正（StrokeArc 弧度） |
 | kit | `ui/kit/progress_theme.go` | `ProgressResolved` +`BgContainer` | active 扫光色 = colorBgContainer |
+
+## 2026-12-08 修订（Carousel autoplay dotDuration）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/carousel_props.go` / `carousel_render.go` | `CarouselProps` +`DotDuration bool` | 官方 `autoplay={{dotDuration:true}}`：激活指示点 width 0→dotActiveWidth/ease-out/autoplaySpeed 进度填充；reduced-motion 冻结 |

@@ -25,7 +25,8 @@ type CarouselProps struct {
 	CurrentSet     bool
 	DefaultCurrent int
 	Autoplay       bool
-	AutoplaySpeed  int // ms default 3000
+	AutoplaySpeed  int  // ms default 3000
+	DotDuration    bool // official autoplay={{dotDuration:true}}: active dot progress fill
 	Dots           bool
 	DotsSet        bool
 	DotPlacement   string // top | bottom | start | end

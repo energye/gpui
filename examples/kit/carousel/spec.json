@@ -36,7 +36,7 @@
       "table": "API",
       "parent": "",
       "desc": "是否自动切换，如果为 object 可以指定 `dotDuration` 来展示指示点进度条",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Autoplay · Props.DotDuration"
     },
     {
       "name": "autoplaySpeed",
@@ -275,13 +275,6 @@
       "why": "动画配套配置小件"
     },
     {
-      "id": "DIFF-002",
-      "item": "autoplay dotDuration 指示点进度",
-      "official": "autoplay={dotDuration:true} 点进度条",
-      "kit": "bool autoplay/autoplaySpeed 已实现；dotDuration 对象进度指示未做",
-      "why": "进度指示小件"
-    },
-    {
       "id": "DIFF-003",
       "item": "draggable 拖拽",
       "official": "draggable 拖拽切换",
@@ -290,7 +283,7 @@
     }
   ],
   "benchmark": {
-    "stateMatrix": "current×arrows×dots×dotPlacement×effect(fade/scrollx)×infinite×theme(4)",
+    "stateMatrix": "current×arrows×dots×dotPlacement×effect(fade/scrollx)×infinite×dotDuration×theme(4)",
     "geometry": {
       "arrowSize": "16",
       "dotWidth": "16",
@@ -307,7 +300,6 @@
     "fixtures": "cs#0 基本 / cs#1 带箭头 / cs#2 顶部指示点 / cs#3 渐变",
     "gaps": [
       "adaptiveHeight/waitForAnimate(DIFF-001)",
-      "dotDuration 进度指示(DIFF-002)",
       "draggable(DIFF-003)"
     ],
     "perf": {
@@ -330,7 +322,6 @@
     "p1": [],
     "skip": [
       "adaptiveHeight/waitForAnimate DIFF-001",
-      "dotDuration DIFF-002",
       "draggable DIFF-003"
     ]
   },
@@ -364,6 +355,7 @@
         "带箭头",
         "顶部指示点",
         "渐变",
+        "点进度",
         "功能 API 表"
       ],
       "apiRows": 16,
@@ -520,6 +512,26 @@
                 "kind": "fact",
                 "expr": "fact:cs#3.panels",
                 "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "点进度",
+        "cases": [
+          {
+            "name": "CS-d1 dotDuration",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cs#4.dot_duration",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cs#4.current",
+                "expect": 0
               }
             ]
           }
