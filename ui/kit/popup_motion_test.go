@@ -25,11 +25,11 @@ func TestTooltipPopoverPopconfirmMotion(t *testing.T) {
 		t.Fatal("tooltip open must start motion")
 	}
 	tt.advanceMotion(0.2)
-	if tt.motion < 1 || tt.motionRunning() {
-		t.Fatalf("tooltip enter must settle, motion=%v", tt.motion)
+	if tt.motion.Progress < 1 || tt.motionRunning() {
+		t.Fatalf("tooltip enter must settle, motion=%v", tt.motion.Progress)
 	}
 	tt.SetOpen(false)
-	if !tt.motionRunning() || !tt.closing {
+	if !tt.motionRunning() || !tt.motion.Closing {
 		t.Fatal("tooltip close must start leave motion")
 	}
 	tt.advanceMotion(0.2)
@@ -69,7 +69,7 @@ func TestTooltipPopoverPopconfirmMotion(t *testing.T) {
 	rm := DefaultScopeCtx().WithMotion(ScopeMotionConfig{Enabled: true, ReducedMotion: true})
 	tt2 := BuildTooltip(rm, tp)
 	tt2.SetOpen(true)
-	if tt2.motionRunning() || tt2.motion != 1 {
+	if tt2.motionRunning() || tt2.motion.Progress != 1 {
 		t.Fatal("reduced-motion tooltip must snap open")
 	}
 }
@@ -83,8 +83,8 @@ func TestModalDrawerMotion(t *testing.T) {
 	mp.ViewportW, mp.ViewportH = 1200, 800
 	m := BuildModal(ctx, mp)
 	m.SetOpen(false)
-	if !m.motionRunning() || !m.closing || !m.Visible() || m.IsOpen() {
-		t.Fatalf("modal close state: anim=%v closing=%v visible=%v open=%v", m.motionRunning(), m.closing, m.Visible(), m.IsOpen())
+	if !m.motionRunning() || !m.motion.Closing || !m.Visible() || m.IsOpen() {
+		t.Fatalf("modal close state: anim=%v closing=%v visible=%v open=%v", m.motionRunning(), m.motion.Closing, m.Visible(), m.IsOpen())
 	}
 	m.advanceMotion(0.4)
 	if m.Visible() || m.motionRunning() {

@@ -12,7 +12,6 @@ package kit
 
 import (
 	"github.com/energye/gpui/ui/focus"
-	"github.com/energye/gpui/ui/scheduler"
 )
 
 // Checkbox builds one antd Checkbox（render 实例模式）.
@@ -26,7 +25,7 @@ type checkboxState struct {
 	StateBase
 	props       CheckboxProps
 	inst        *CheckboxInstance
-	ticker      *checkboxWaveTicker
+	ticker      *kitMotionTicker
 	node        *focus.FocusNode
 	autoFocused bool
 }
@@ -51,38 +50,7 @@ func (s *checkboxState) Build(ctx BuildContext) Widget {
 
 // syncWaveTicker 启停 wave 波纹 ticker.
 func (s *checkboxState) syncWaveTicker(ctx BuildContext) {
-	w := ctx.Window()
-	if w == nil || s.inst == nil {
-		return
-	}
-	want := s.inst.waveRunning()
-	if want && s.ticker == nil {
-		s.ticker = &checkboxWaveTicker{state: s}
-		w.AddTicker(s.ticker)
-	}
-	if !want && s.ticker != nil {
-		w.RemoveTicker(s.ticker)
-		s.ticker = nil
-	}
-}
-
-type checkboxWaveTicker struct{ state *checkboxState }
-
-var _ scheduler.Ticker = (*checkboxWaveTicker)(nil)
-
-func (t *checkboxWaveTicker) Tick(dt float64) bool {
-	s := t.state
-	if s == nil || s.inst == nil {
-		return false
-	}
-	if !s.inst.advanceWave(dt) {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(t)
-			s.ticker = nil
-		}
-		return false
-	}
-	return true
+	syncKitMotionTicker(ctx, &s.ticker, s.inst != nil && s.inst.waveRunning(), s.inst.advanceWave)
 }
 
 func (s *checkboxState) registerFocus(ctx BuildContext) {

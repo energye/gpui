@@ -50,9 +50,7 @@ type PopoverInstance struct {
 	win                  *Window
 	delay                hoverDelay
 	// 入场/离场 zoom-big-fast（opacity+scale；motionDurationFast）.
-	motion        float64
-	closing       bool
-	animating     bool
+	motion        popupMotionState
 	onMotionStart func()
 }
 
@@ -69,13 +67,13 @@ func BuildPopover(ctx ScopeCtx, p PopoverProps) *PopoverInstance {
 	} else {
 		in.open = p.DefaultOpen
 	}
-	in.motion = 1
+	in.motion.Progress = 1
 	in.refresh()
 	return in
 }
 
 // IsOpen reports the bubble state.
-func (in *PopoverInstance) IsOpen() bool { return in.open && !in.closing }
+func (in *PopoverInstance) IsOpen() bool { return in.open && !in.motion.Closing }
 
 // SetOpen flips the bubble (controlled props only fire the callback).
 func (in *PopoverInstance) SetOpen(o bool) {
@@ -164,7 +162,7 @@ func (in *PopoverInstance) syncPopup() {
 	in.anchorCy = (win.Min.Y + win.Max.Y) / 2
 	in.popups.Set(in.popupID, PopupEntry{
 		Anchor: anchor, Width: in.bubbleW, Height: in.bubbleH,
-		Placement: place, Content: popupZoomContent(in.face, in.motion),
+		Placement: place, Content: popupZoomContent(in.face, in.motion.Progress),
 		OnDismiss: in.dismiss,
 	})
 }
@@ -209,18 +207,12 @@ func (in *PopoverInstance) SetWindow(w *Window) {
 
 // setOpenInternal flips open once, syncing the popup registration.
 func (in *PopoverInstance) setOpenInternal(o bool) {
-	if in.open == o && !in.closing {
+	if in.open == o && !in.motion.Closing {
 		return
 	}
 	if o {
 		in.open = true
-		in.closing = false
-		in.motion = 1
-		in.animating = false
-		if in.motionOn() {
-			in.motion = 0
-			in.animating = true
-		}
+		in.motion.BeginOpen(in.motionOn())
 		if in.props.OnOpenChange != nil {
 			in.props.OnOpenChange(true)
 		}
@@ -228,12 +220,7 @@ func (in *PopoverInstance) setOpenInternal(o bool) {
 		if in.onMotionStart != nil {
 			in.onMotionStart()
 		}
-	} else if in.motionOn() {
-		in.closing = true
-		in.animating = true
-		if in.motion <= 0 {
-			in.motion = 1
-		}
+	} else if in.motion.BeginClose(in.motionOn()) {
 		if in.onMotionStart != nil {
 			in.onMotionStart()
 		}
@@ -247,9 +234,7 @@ func (in *PopoverInstance) setOpenInternal(o bool) {
 
 func (in *PopoverInstance) finishClose() {
 	in.open = false
-	in.closing = false
-	in.motion = 0
-	in.animating = false
+	in.motion = popupMotionState{}
 	in.syncPopup()
 	if in.props.OnOpenChange != nil {
 		in.props.OnOpenChange(false)
@@ -265,38 +250,24 @@ func (in *PopoverInstance) motionOn() bool {
 
 // advanceMotion steps the zoom/fade; refreshes the popup content each frame.
 func (in *PopoverInstance) advanceMotion(dt float64) bool {
-	if !in.motionOn() {
-		in.motion = 1
-		in.animating = false
-		if in.closing {
-			in.finishClose()
-		}
-		return false
-	}
 	dur := motionSeconds(in.ctx.Theme.MotionDurationFast)
 	if dur <= 0 {
 		dur = 0.1
 	}
-	step := dt / dur
-	if in.closing {
-		in.motion -= step
-		if in.motion <= 0 {
-			in.motion = 0
-			in.finishClose()
-			return false
-		}
-	} else if in.motion < 1 {
-		in.motion += step
-		if in.motion > 1 {
-			in.motion = 1
-		}
+	done := in.motion.Step(dt, dur, in.motionOn())
+	if done && in.motion.Closing {
+		in.finishClose()
+		return false
+	}
+	if in.motion.Progress >= 1 {
+		in.motion.Animating = false
 	}
 	in.syncPopup()
-	return in.motionRunning()
+	return in.motion.Running(in.motionOn())
 }
 
 func (in *PopoverInstance) motionRunning() bool {
-	return in.animating && in.motionOn()
+	return in.motion.Running(in.motionOn())
 }
 
 // paintBubble draws bg + title + optional divider + content lines.

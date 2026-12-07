@@ -30,7 +30,7 @@ type popoverState struct {
 	props        PopoverProps
 	inst         *PopoverInstance
 	retryPending bool
-	motionTicker *popupMotionTicker
+	motionTicker *kitMotionTicker
 }
 
 func (s *popoverState) DidUpdateWidget(old, next Widget) {
@@ -81,7 +81,7 @@ func (s *popoverState) Build(ctx BuildContext) Widget {
 }
 
 func (s *popoverState) syncMotionTicker(ctx BuildContext) {
-	syncPopupMotionTicker(ctx, &s.motionTicker, s.inst.motionRunning(), s.inst.advanceMotion)
+	syncKitMotionTicker(ctx, &s.motionTicker, s.inst.motionRunning(), s.inst.advanceMotion)
 }
 
 func (s *popoverState) Dispose() {

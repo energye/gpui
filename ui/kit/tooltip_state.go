@@ -31,7 +31,7 @@ type tooltipState struct {
 	props        TooltipProps
 	inst         *TooltipInstance
 	retryPending bool
-	motionTicker *popupMotionTicker
+	motionTicker *kitMotionTicker
 }
 
 func (s *tooltipState) DidUpdateWidget(old, next Widget) {
@@ -82,7 +82,7 @@ func (s *tooltipState) Build(ctx BuildContext) Widget {
 }
 
 func (s *tooltipState) syncMotionTicker(ctx BuildContext) {
-	syncPopupMotionTicker(ctx, &s.motionTicker, s.inst.motionRunning(), s.inst.advanceMotion)
+	syncKitMotionTicker(ctx, &s.motionTicker, s.inst.motionRunning(), s.inst.advanceMotion)
 }
 
 func (s *tooltipState) Dispose() {

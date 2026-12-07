@@ -48,9 +48,7 @@ type DrawerInstance struct {
 	face   *rendering.RenderBox
 	outer  rendering.RenderObject
 	// 入场/离场：mask 淡入淡出 + 面板侧滑（motionDurationMid）.
-	motion        float64
-	closing       bool
-	animating     bool
+	motion        popupMotionState
 	onMotionStart func()
 	onChanged     func()
 }
@@ -58,7 +56,7 @@ type DrawerInstance struct {
 // BuildDrawer constructs one Drawer render subtree.
 func BuildDrawer(ctx ScopeCtx, p DrawerProps) *DrawerInstance {
 	c := ctx.Normalize()
-	in := &DrawerInstance{props: p, ctx: c, motion: 1}
+	in := &DrawerInstance{props: p, ctx: c, motion: popupMotionState{Progress: 1}}
 	if p.OpenSet {
 		in.open = p.Open
 	}
@@ -67,7 +65,7 @@ func BuildDrawer(ctx ScopeCtx, p DrawerProps) *DrawerInstance {
 }
 
 // IsOpen reports the drawer state.
-func (in *DrawerInstance) IsOpen() bool { return in.open && !in.closing }
+func (in *DrawerInstance) IsOpen() bool { return in.open && !in.motion.Closing }
 
 // Visible reports whether the overlay must still be painted.
 func (in *DrawerInstance) Visible() bool { return in.open }
@@ -75,27 +73,19 @@ func (in *DrawerInstance) Visible() bool { return in.open }
 // SetOpen flips the drawer.
 func (in *DrawerInstance) SetOpen(o bool) {
 	if o {
-		if in.open && !in.closing {
+		if in.open && !in.motion.Closing {
 			return
 		}
 		in.open = true
-		in.closing = false
-		in.motion = 1
-		in.animating = false
-		if in.motionOn() {
-			in.motion = 0
-			in.animating = true
-			if in.onMotionStart != nil {
-				in.onMotionStart()
-			}
+		in.motion.BeginOpen(in.motionOn())
+		if in.motion.Animating && in.onMotionStart != nil {
+			in.onMotionStart()
 		}
 	} else {
-		if !in.open || in.closing {
+		if !in.open || in.motion.Closing {
 			return
 		}
-		if in.motionOn() {
-			in.closing = true
-			in.animating = true
+		if in.motion.BeginClose(in.motionOn()) {
 			if in.onMotionStart != nil {
 				in.onMotionStart()
 			}
@@ -139,9 +129,7 @@ func (in *DrawerInstance) HandleKey(ev input.KeyEvent) bool {
 // finishClose removes the overlay after leave animation.
 func (in *DrawerInstance) finishClose() {
 	in.open = false
-	in.closing = false
-	in.motion = 0
-	in.animating = false
+	in.motion = popupMotionState{}
 	in.refresh()
 	if in.onChanged != nil {
 		in.onChanged()
@@ -153,42 +141,26 @@ func (in *DrawerInstance) motionOn() bool {
 }
 
 func (in *DrawerInstance) advanceMotion(dt float64) bool {
-	if !in.motionOn() {
-		in.motion = 1
-		in.animating = false
-		if in.closing {
-			in.finishClose()
-		}
-		return false
-	}
 	dur := motionSeconds(in.ctx.Theme.MotionDurationMid)
 	if dur <= 0 {
 		dur = 0.2
 	}
-	step := dt / dur
-	if in.closing {
-		in.motion -= step
-		if in.motion <= 0 {
-			in.finishClose()
-			return false
-		}
-	} else if in.motion < 1 {
-		in.motion += step
-		if in.motion > 1 {
-			in.motion = 1
-		}
+	done := in.motion.Step(dt, dur, in.motionOn())
+	if done && in.motion.Closing {
+		in.finishClose()
+		return false
 	}
-	if in.motion >= 1 && !in.closing {
-		in.animating = false
+	if in.motion.Progress >= 1 {
+		in.motion.Animating = false
 	}
 	if in.face != nil {
 		in.face.MarkNeedsPaint()
 	}
-	return in.motionRunning()
+	return in.motion.Running(in.motionOn())
 }
 
 func (in *DrawerInstance) motionRunning() bool {
-	return in.animating && in.motionOn()
+	return in.motion.Running(in.motionOn())
 }
 
 // PanelRect reports the panel geometry (facts).
@@ -289,7 +261,7 @@ func (in *DrawerInstance) paint(pc *rendering.PaintContext, size rendering.Size)
 		return
 	}
 	ch := in.chrome
-	motion := in.motion
+	motion := in.motion.Progress
 	if motion <= 0 {
 		return
 	}
@@ -382,7 +354,7 @@ func (in *DrawerInstance) updateProps(p DrawerProps) {
 	if p.OpenSet {
 		if p.Open && !in.open {
 			in.SetOpen(true)
-		} else if !p.Open && in.open && !in.closing {
+		} else if !p.Open && in.open && !in.motion.Closing {
 			in.SetOpen(false)
 		}
 	}

@@ -53,9 +53,7 @@ type TooltipInstance struct {
 	win   *Window
 	delay hoverDelay
 	// 入场/离场动效（官方 zoom-big-fast：opacity 0→1 + scale .8→1，motionDurationFast）.
-	motion        float64
-	closing       bool
-	animating     bool
+	motion        popupMotionState
 	onMotionStart func()
 }
 
@@ -72,13 +70,13 @@ func BuildTooltip(ctx ScopeCtx, p TooltipProps) *TooltipInstance {
 	} else {
 		in.open = p.DefaultOpen && p.Title != ""
 	}
-	in.motion = 1
+	in.motion.Progress = 1
 	in.refresh()
 	return in
 }
 
 // IsOpen reports the bubble state.
-func (in *TooltipInstance) IsOpen() bool { return in.open && !in.closing }
+func (in *TooltipInstance) IsOpen() bool { return in.open && !in.motion.Closing }
 
 // SetOpen flips the bubble (controlled props only fire the callback).
 func (in *TooltipInstance) SetOpen(o bool) {
@@ -214,13 +212,7 @@ func (in *TooltipInstance) setOpenInternal(o bool) {
 	}
 	if o {
 		in.open = true
-		in.closing = false
-		in.motion = 1
-		in.animating = false
-		if in.motionOn() {
-			in.motion = 0
-			in.animating = true
-		}
+		in.motion.BeginOpen(in.motionOn())
 		if in.props.OnOpenChange != nil {
 			in.props.OnOpenChange(true)
 		}
@@ -229,12 +221,7 @@ func (in *TooltipInstance) setOpenInternal(o bool) {
 			in.onMotionStart()
 		}
 	} else {
-		if in.motionOn() {
-			in.closing = true
-			in.animating = true
-			if in.motion <= 0 {
-				in.motion = 1
-			}
+		if in.motion.BeginClose(in.motionOn()) {
 			if in.onMotionStart != nil {
 				in.onMotionStart()
 			}
@@ -250,9 +237,7 @@ func (in *TooltipInstance) setOpenInternal(o bool) {
 // finishClose removes the bubble after the leave fade.
 func (in *TooltipInstance) finishClose() {
 	in.open = false
-	in.closing = false
-	in.motion = 0
-	in.animating = false
+	in.motion = popupMotionState{}
 	in.syncPopup()
 	if in.props.OnOpenChange != nil {
 		in.props.OnOpenChange(false)
@@ -269,47 +254,27 @@ func (in *TooltipInstance) motionOn() bool {
 
 // advanceMotion steps the zoom/fade（官方 zoom-big-fast ~0.1s）.
 func (in *TooltipInstance) advanceMotion(dt float64) bool {
-	if !in.motionOn() {
-		in.motion = 1
-		in.animating = false
-		if in.closing {
-			in.finishClose()
-		}
-		return false
-	}
 	dur := motionSeconds(in.ctx.Theme.MotionDurationFast)
 	if dur <= 0 {
 		dur = 0.1
 	}
-	step := dt / dur
-	active := false
-	if in.closing {
-		in.motion -= step
-		if in.motion <= 0 {
-			in.motion = 0
-			in.finishClose()
-			return false
-		}
-		active = true
-	} else if in.motion < 1 {
-		in.motion += step
-		if in.motion > 1 {
-			in.motion = 1
-		}
-		if in.motion >= 1 {
-			in.animating = false
-		}
-		active = in.motion < 1
+	done := in.motion.Step(dt, dur, in.motionOn())
+	if done && in.motion.Closing {
+		in.finishClose()
+		return false
+	}
+	if in.motion.Progress >= 1 {
+		in.motion.Animating = false
 	}
 	if in.face != nil {
 		in.face.MarkNeedsPaint()
 	}
-	return active
+	return in.motion.Running(in.motionOn())
 }
 
 // motionRunning reports an active enter/leave transition.
 func (in *TooltipInstance) motionRunning() bool {
-	return in.animating && in.motionOn()
+	return in.motion.Running(in.motionOn())
 }
 
 // paintBubble draws the bubble bg + optional arrow + title text.
@@ -317,7 +282,7 @@ func (in *TooltipInstance) paintBubble(pc *rendering.PaintContext, size renderin
 	if pc == nil || pc.DC == nil {
 		return
 	}
-	p := in.motion
+	p := in.motion.Progress
 	if p <= 0 {
 		return
 	}

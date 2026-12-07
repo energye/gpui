@@ -31,7 +31,7 @@ type popconfirmState struct {
 	props        PopconfirmProps
 	inst         *PopconfirmInstance
 	retryPending bool
-	motionTicker *popupMotionTicker
+	motionTicker *kitMotionTicker
 }
 
 func (s *popconfirmState) DidUpdateWidget(old, next Widget) {
@@ -82,7 +82,7 @@ func (s *popconfirmState) Build(ctx BuildContext) Widget {
 }
 
 func (s *popconfirmState) syncMotionTicker(ctx BuildContext) {
-	syncPopupMotionTicker(ctx, &s.motionTicker, s.inst.motionRunning(), s.inst.advanceMotion)
+	syncKitMotionTicker(ctx, &s.motionTicker, s.inst.motionRunning(), s.inst.advanceMotion)
 }
 
 func (s *popconfirmState) Dispose() {

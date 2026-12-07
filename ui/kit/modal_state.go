@@ -29,7 +29,7 @@ type modalState struct {
 	props        ModalProps
 	inst         *ModalInstance
 	removeKey    func()
-	motionTicker *popupMotionTicker
+	motionTicker *kitMotionTicker
 }
 
 func (s *modalState) DidUpdateWidget(old, next Widget) {
@@ -63,7 +63,7 @@ func (s *modalState) Build(ctx BuildContext) Widget {
 
 // syncMotionTicker 启停 modal 出入场动效 ticker.
 func (s *modalState) syncMotionTicker(ctx BuildContext) {
-	syncPopupMotionTicker(ctx, &s.motionTicker, s.inst.motionRunning(), s.inst.advanceMotion)
+	syncKitMotionTicker(ctx, &s.motionTicker, s.inst.motionRunning(), s.inst.advanceMotion)
 }
 
 // syncKeyHandler keeps one window escape interceptor while the modal is open.

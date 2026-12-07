@@ -10,8 +10,6 @@
 
 package kit
 
-import "github.com/energye/gpui/ui/scheduler"
-
 // Button builds one antd Button（render 实例模式）.
 func Button(props ButtonProps) Widget { return buttonWidget{props: props} }
 
@@ -23,7 +21,7 @@ type buttonState struct {
 	StateBase
 	props  ButtonProps
 	inst   *ButtonInstance
-	ticker *buttonWaveTicker
+	ticker *kitMotionTicker
 }
 
 func (s *buttonState) DidUpdateWidget(old, next Widget) {
@@ -56,39 +54,7 @@ func (s *buttonState) Build(ctx BuildContext) Widget {
 
 // syncWaveTicker 启停 wave 波纹 ticker（仅在运行时存在）。
 func (s *buttonState) syncWaveTicker(ctx BuildContext) {
-	w := ctx.Window()
-	if w == nil || s.inst == nil {
-		return
-	}
-	want := s.inst.waveRunning()
-	if want && s.ticker == nil {
-		s.ticker = &buttonWaveTicker{state: s}
-		w.AddTicker(s.ticker)
-	}
-	if !want && s.ticker != nil {
-		w.RemoveTicker(s.ticker)
-		s.ticker = nil
-	}
-}
-
-// buttonWaveTicker drives one Button ripple.
-type buttonWaveTicker struct{ state *buttonState }
-
-var _ scheduler.Ticker = (*buttonWaveTicker)(nil)
-
-func (t *buttonWaveTicker) Tick(dt float64) bool {
-	s := t.state
-	if s == nil || s.inst == nil {
-		return false
-	}
-	if !s.inst.advanceWave(dt) {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(t)
-			s.ticker = nil
-		}
-		return false
-	}
-	return true
+	syncKitMotionTicker(ctx, &s.ticker, s.inst != nil && s.inst.waveRunning(), s.inst.advanceWave)
 }
 
 func (s *buttonState) Dispose() {

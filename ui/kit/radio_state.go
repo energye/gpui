@@ -13,7 +13,6 @@ package kit
 import (
 	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/kit/internal/scope"
-	"github.com/energye/gpui/ui/scheduler"
 )
 
 // Radio builds one antd Radio（render 实例模式）.
@@ -29,7 +28,7 @@ type radioState struct {
 	inst        *RadioInstance
 	node        *focus.FocusNode
 	autoFocused bool
-	ticker      *radioWaveTicker
+	ticker      *kitMotionTicker
 }
 
 func (s *radioState) DidUpdateWidget(old, next Widget) {
@@ -52,38 +51,7 @@ func (s *radioState) Build(ctx BuildContext) Widget {
 
 // syncWaveTicker 启停 wave 波纹 ticker.
 func (s *radioState) syncWaveTicker(ctx BuildContext) {
-	w := ctx.Window()
-	if w == nil || s.inst == nil {
-		return
-	}
-	want := s.inst.waveRunning()
-	if want && s.ticker == nil {
-		s.ticker = &radioWaveTicker{state: s}
-		w.AddTicker(s.ticker)
-	}
-	if !want && s.ticker != nil {
-		w.RemoveTicker(s.ticker)
-		s.ticker = nil
-	}
-}
-
-type radioWaveTicker struct{ state *radioState }
-
-var _ scheduler.Ticker = (*radioWaveTicker)(nil)
-
-func (t *radioWaveTicker) Tick(dt float64) bool {
-	s := t.state
-	if s == nil || s.inst == nil {
-		return false
-	}
-	if !s.inst.advanceWave(dt) {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(t)
-			s.ticker = nil
-		}
-		return false
-	}
-	return true
+	syncKitMotionTicker(ctx, &s.ticker, s.inst != nil && s.inst.waveRunning(), s.inst.advanceWave)
 }
 
 // registerFocus wires the radio's keyboard node with the window focus ring

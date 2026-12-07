@@ -12,8 +12,6 @@ package kit
 
 // notification_state.go — NotificationHost 声明式 Widget（Flutter W1-W7）。
 
-import "github.com/energye/gpui/ui/scheduler"
-
 // NotificationHost builds one Notification host（声明式入口）.
 func NotificationHost(props NoticeQueueProps) Widget { return notificationHostWidget{props: props} }
 
@@ -37,7 +35,7 @@ type notificationHostState struct {
 	props   NoticeQueueProps
 	initial []NotificationProps
 	inst    *NotificationHostInstance
-	ticker  *notificationHostTicker
+	ticker  *kitMotionTicker
 }
 
 func (s *notificationHostState) DidUpdateWidget(old, next Widget) {
@@ -71,29 +69,12 @@ func (s *notificationHostState) Build(ctx BuildContext) Widget {
 
 // syncTicker 启停 duration 时钟：限时卡片/进度条期间持续推进 Core.Tick。
 func (s *notificationHostState) syncTicker(ctx BuildContext) {
-	w := ctx.Window()
-	if w == nil || s.inst == nil {
-		return
-	}
-	want := s.inst.HasTimed() || s.inst.Animating()
-	if want && s.ticker == nil {
-		s.ticker = &notificationHostTicker{state: s}
-		w.AddTicker(s.ticker)
-	}
-	if !want && s.ticker != nil {
-		w.RemoveTicker(s.ticker)
-		s.ticker = nil
-	}
+	syncKitMotionTicker(ctx, &s.ticker, s.inst != nil && (s.inst.HasTimed() || s.inst.Animating()), s.advance)
 }
 
-// notificationHostTicker drives the NoticeQueue clock + live progress repaint.
-type notificationHostTicker struct{ state *notificationHostState }
-
-var _ scheduler.Ticker = (*notificationHostTicker)(nil)
-
-func (t *notificationHostTicker) Tick(dt float64) bool {
-	s := t.state
-	if s == nil || s.inst == nil {
+// advance drives the NoticeQueue clock + progress/fade repaint.
+func (s *notificationHostState) advance(dt float64) bool {
+	if s.inst == nil {
 		return false
 	}
 	before := s.inst.Count()

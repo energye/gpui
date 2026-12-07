@@ -29,7 +29,7 @@ type switchState struct {
 	node        *focus.FocusNode
 	autoFocused bool
 	ticker      *switchSpinTicker
-	waveTicker  *switchWaveTicker
+	waveTicker  *kitMotionTicker
 }
 
 func (s *switchState) DidUpdateWidget(old, next Widget) {
@@ -60,38 +60,7 @@ func (s *switchState) Build(ctx BuildContext) Widget {
 
 // syncWaveTicker 启停 wave 波纹 ticker.
 func (s *switchState) syncWaveTicker(ctx BuildContext) {
-	w := ctx.Window()
-	if w == nil || s.inst == nil {
-		return
-	}
-	want := s.inst.waveRunning()
-	if want && s.waveTicker == nil {
-		s.waveTicker = &switchWaveTicker{state: s}
-		w.AddTicker(s.waveTicker)
-	}
-	if !want && s.waveTicker != nil {
-		w.RemoveTicker(s.waveTicker)
-		s.waveTicker = nil
-	}
-}
-
-type switchWaveTicker struct{ state *switchState }
-
-var _ scheduler.Ticker = (*switchWaveTicker)(nil)
-
-func (t *switchWaveTicker) Tick(dt float64) bool {
-	s := t.state
-	if s == nil || s.inst == nil {
-		return false
-	}
-	if !s.inst.advanceWave(dt) {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(t)
-			s.waveTicker = nil
-		}
-		return false
-	}
-	return true
+	syncKitMotionTicker(ctx, &s.waveTicker, s.inst != nil && s.inst.waveRunning(), s.inst.advanceWave)
 }
 
 // syncSpinTicker runs the loading spinner only while loading and motion is

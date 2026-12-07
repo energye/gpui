@@ -13,8 +13,6 @@ package kit
 // message_state.go — MessageHost 声明式 Widget（Flutter W1-W7）。渲染顶部居中
 // toast 列表；OpenMessage/MessageSuccess 等控制动词走 Core。
 
-import "github.com/energye/gpui/ui/scheduler"
-
 // MessageHost builds one Message host（声明式入口）.
 func MessageHost(props NoticeQueueProps) Widget { return messageHostWidget{props: props} }
 
@@ -38,7 +36,7 @@ type messageHostState struct {
 	props   NoticeQueueProps
 	initial []MessageProps
 	inst    *MessageHostInstance
-	ticker  *messageHostTicker
+	ticker  *kitMotionTicker
 }
 
 func (s *messageHostState) DidUpdateWidget(old, next Widget) {
@@ -71,29 +69,12 @@ func (s *messageHostState) Build(ctx BuildContext) Widget {
 
 // syncTicker 启停 duration 时钟：存在限时消息期间持续推进 Core.Tick。
 func (s *messageHostState) syncTicker(ctx BuildContext) {
-	w := ctx.Window()
-	if w == nil || s.inst == nil {
-		return
-	}
-	want := s.inst.HasTimed() || s.inst.Animating()
-	if want && s.ticker == nil {
-		s.ticker = &messageHostTicker{state: s}
-		w.AddTicker(s.ticker)
-	}
-	if !want && s.ticker != nil {
-		w.RemoveTicker(s.ticker)
-		s.ticker = nil
-	}
+	syncKitMotionTicker(ctx, &s.ticker, s.inst != nil && (s.inst.HasTimed() || s.inst.Animating()), s.advance)
 }
 
-// messageHostTicker drives the NoticeQueue clock (duration auto-close).
-type messageHostTicker struct{ state *messageHostState }
-
-var _ scheduler.Ticker = (*messageHostTicker)(nil)
-
-func (t *messageHostTicker) Tick(dt float64) bool {
-	s := t.state
-	if s == nil || s.inst == nil {
+// advance drives the NoticeQueue clock + fade.
+func (s *messageHostState) advance(dt float64) bool {
+	if s.inst == nil {
 		return false
 	}
 	before := s.inst.Count()

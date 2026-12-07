@@ -834,6 +834,9 @@
               },
               {
                 "waitFor": "frames:2"
+              },
+              {
+                "waitFor": "ms:300"
               }
             ],
             "then": [

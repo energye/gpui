@@ -28,7 +28,7 @@ type drawerState struct {
 	props        DrawerProps
 	inst         *DrawerInstance
 	removeKey    func()
-	motionTicker *popupMotionTicker
+	motionTicker *kitMotionTicker
 }
 
 func (s *drawerState) DidUpdateWidget(old, next Widget) {
@@ -62,7 +62,7 @@ func (s *drawerState) Build(ctx BuildContext) Widget {
 
 // syncMotionTicker 启停 drawer 出入场动效 ticker.
 func (s *drawerState) syncMotionTicker(ctx BuildContext) {
-	syncPopupMotionTicker(ctx, &s.motionTicker, s.inst.motionRunning(), s.inst.advanceMotion)
+	syncKitMotionTicker(ctx, &s.motionTicker, s.inst.motionRunning(), s.inst.advanceMotion)
 }
 
 // syncKeyHandler keeps one window escape interceptor while the drawer is open.

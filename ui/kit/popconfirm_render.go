@@ -52,9 +52,7 @@ type PopconfirmInstance struct {
 	onChanged            func()
 	win                  *Window
 	// 入场/离场 zoom-big-fast（opacity+scale；motionDurationFast）.
-	motion        float64
-	closing       bool
-	animating     bool
+	motion        popupMotionState
 	onMotionStart func()
 }
 
@@ -71,13 +69,13 @@ func BuildPopconfirm(ctx ScopeCtx, p PopconfirmProps) *PopconfirmInstance {
 	} else {
 		in.open = p.DefaultOpen
 	}
-	in.motion = 1
+	in.motion.Progress = 1
 	in.refresh()
 	return in
 }
 
 // IsOpen reports the bubble state.
-func (in *PopconfirmInstance) IsOpen() bool { return in.open && !in.closing }
+func (in *PopconfirmInstance) IsOpen() bool { return in.open && !in.motion.Closing }
 
 // SetOpen flips the bubble (controlled props only fire the callback).
 func (in *PopconfirmInstance) SetOpen(o bool) {
@@ -202,18 +200,12 @@ func (in *PopconfirmInstance) dismiss() {
 
 // setOpenInternal flips open once, syncing the popup registration.
 func (in *PopconfirmInstance) setOpenInternal(o bool) {
-	if in.open == o && !in.closing {
+	if in.open == o && !in.motion.Closing {
 		return
 	}
 	if o {
 		in.open = true
-		in.closing = false
-		in.motion = 1
-		in.animating = false
-		if in.motionOn() {
-			in.motion = 0
-			in.animating = true
-		}
+		in.motion.BeginOpen(in.motionOn())
 		if in.props.OnOpenChange != nil {
 			in.props.OnOpenChange(true)
 		}
@@ -221,12 +213,7 @@ func (in *PopconfirmInstance) setOpenInternal(o bool) {
 		if in.onMotionStart != nil {
 			in.onMotionStart()
 		}
-	} else if in.motionOn() {
-		in.closing = true
-		in.animating = true
-		if in.motion <= 0 {
-			in.motion = 1
-		}
+	} else if in.motion.BeginClose(in.motionOn()) {
 		if in.onMotionStart != nil {
 			in.onMotionStart()
 		}
@@ -240,9 +227,7 @@ func (in *PopconfirmInstance) setOpenInternal(o bool) {
 
 func (in *PopconfirmInstance) finishClose() {
 	in.open = false
-	in.closing = false
-	in.motion = 0
-	in.animating = false
+	in.motion = popupMotionState{}
 	in.syncPopup()
 	if in.props.OnOpenChange != nil {
 		in.props.OnOpenChange(false)
@@ -257,38 +242,24 @@ func (in *PopconfirmInstance) motionOn() bool {
 }
 
 func (in *PopconfirmInstance) advanceMotion(dt float64) bool {
-	if !in.motionOn() {
-		in.motion = 1
-		in.animating = false
-		if in.closing {
-			in.finishClose()
-		}
-		return false
-	}
 	dur := motionSeconds(in.ctx.Theme.MotionDurationFast)
 	if dur <= 0 {
 		dur = 0.1
 	}
-	step := dt / dur
-	if in.closing {
-		in.motion -= step
-		if in.motion <= 0 {
-			in.motion = 0
-			in.finishClose()
-			return false
-		}
-	} else if in.motion < 1 {
-		in.motion += step
-		if in.motion > 1 {
-			in.motion = 1
-		}
+	done := in.motion.Step(dt, dur, in.motionOn())
+	if done && in.motion.Closing {
+		in.finishClose()
+		return false
+	}
+	if in.motion.Progress >= 1 {
+		in.motion.Animating = false
 	}
 	in.syncPopup()
-	return in.motionRunning()
+	return in.motion.Running(in.motionOn())
 }
 
 func (in *PopconfirmInstance) motionRunning() bool {
-	return in.animating && in.motionOn()
+	return in.motion.Running(in.motionOn())
 }
 
 // onTapAt routes confirm/cancel button clicks (bubble-local coords).
