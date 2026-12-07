@@ -59,12 +59,12 @@ type SliderInstance struct {
 	// hover/focus handle 放大过渡（DIFF-002）进度 0..1 + 目标位。
 	hoverProgress float64
 	hoverTarget   bool
-	onAnimChange   func() // 触发 sliderState 启停过渡 ticker
-	tipFace     *rendering.RenderBox
-	tipText     string
-	tipW        float64
-	tipH        float64
-	tipAnchored bool // 已用非零锚登记过（避免首帧重试无限循环）
+	onAnimChange  func() // 触发 sliderState 启停过渡 ticker
+	tipFace       *rendering.RenderBox
+	tipText       string
+	tipW          float64
+	tipH          float64
+	tipAnchored   bool // 已用非零锚登记过（避免首帧重试无限循环）
 	// popup 注册（F4，与 Tooltip 同机制）。
 	popups               *PopupRegistry
 	viewportW, viewportH float64
@@ -794,7 +794,7 @@ func (in *SliderInstance) onTapAt(x, y float64) {
 	axis := in.axisPos(x, y)
 	now := time.Now()
 	if in.props.EditableEnabled() && !in.dragged &&
-		now.Sub(in.lastTap) < doubleClickWindow && math.Abs(axis-in.lastTapAxis) < doubleClickAxisEps {
+		now.Sub(in.lastTap) < doubleClickWindow && math.Abs(axis-in.lastTapAxis) < doubleClickSlop {
 		in.doubleClick(axis)
 		in.lastTap = time.Time{}
 		in.lastTapAxis = 0
@@ -812,7 +812,7 @@ func (in *SliderInstance) onTapAt(x, y float64) {
 			in.syncTooltipNow()
 			return
 		}
-	in.activeHandle = i
+		in.activeHandle = i
 		in.setValueAt(i, next)
 	} else {
 		in.setValueAt(0, next)
@@ -1022,12 +1022,6 @@ func (in *SliderInstance) setValueAt(i int, next float64) {
 	}
 	in.repaintState()
 }
-
-// 双击/拖拽判定常量。
-const (
-	doubleClickWindow    = 400 * time.Millisecond
-	doubleClickAxisEps   = 4.0
-)
 
 // repaintState repaints paint-only faces on state flip.
 func (in *SliderInstance) repaintState() {

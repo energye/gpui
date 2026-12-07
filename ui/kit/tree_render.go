@@ -15,6 +15,7 @@ package kit
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
@@ -37,12 +38,14 @@ type TreeInstance struct {
 	rows     []treeRow
 	h        float64
 	// 拖拽重排活态。
-	dragging   bool
-	dragKey    string
-	dropRow    int
-	dropPos    int // -1 前 / 0 内 / 1 后
-	scrollY    float64
-	loadingKey string
+	dragging             bool
+	dragKey              string
+	dropRow              int
+	dropPos              int // -1 前 / 0 内 / 1 后
+	scrollY              float64
+	loadingKey           string
+	lastDown             time.Time
+	lastDownX, lastDownY float64
 }
 
 type treeRow struct {
@@ -114,7 +117,7 @@ func (in *TreeInstance) refresh() {
 	var walk func(nodes []TreeNode, level int)
 	walk = func(nodes []TreeNode, level int) {
 		for _, n := range nodes {
-			hasKid := len(n.Children) > 0 || (in.props.LoadData != nil && !n.IsLeaf)
+			hasKid := treeHasSwitcher(len(n.Children), n.IsLeaf, in.props.LoadData != nil)
 			y := float64(len(in.rows)) * rowFull
 			in.rows = append(in.rows, treeRow{node: n, y: y, h: rh, level: level, hasKid: hasKid})
 			if len(n.Children) > 0 && treeContainsStr(in.expanded, n.Key) {
@@ -141,6 +144,7 @@ func (in *TreeInstance) refresh() {
 	in.face.SetDebugName("tree-" + in.props.TrackID)
 	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID, Disabled: in.props.Disabled, OnWheel: in.onWheel}, in.face)
 	reg.OnTapAt = in.onTapAt
+	reg.OnPointerForward = in.onPointerForward
 	reg.OnDragMove = in.onDragMove
 	reg.OnDragEnd = in.onDragEnd
 	in.region = reg
@@ -169,6 +173,10 @@ func (in *TreeInstance) onTapAt(x, y float64) {
 		if in.props.Checkable && !row.node.DisableCheckbox && x >= cbX && x < cbX+in.r.CheckboxSize {
 			in.toggleCheck(row.node.Key)
 			return
+		}
+		// expandAction=click：标题点击展开（官方默认 false，不改变默认行为）。
+		if in.props.ExpandAction == "click" && row.hasKid {
+			in.toggleExpand(row.node.Key)
 		}
 		// 节点选中。
 		if TreeSelectable(in.props) && treeNodeSelectable(row.node) {
@@ -231,8 +239,52 @@ func (in *TreeInstance) onWheel(ev input.PointerEvent) bool {
 	in.scrollY += ev.ScrollY
 	vr.Offset = in.scrollY
 	in.scrollY = vr.ClampOffset()
+	if in.props.OnScroll != nil {
+		in.props.OnScroll(in.scrollY)
+	}
 	in.face.MarkNeedsPaint()
 	return true
+}
+
+// onPointerForward handles right-click and double-click node callbacks.
+func (in *TreeInstance) onPointerForward(ev input.PointerEvent) {
+	if ev.Kind != input.PointerDown || in.region == nil {
+		return
+	}
+	// router 每次路由前重建 descent 命中点，HitPoint 即本次 region-local 点。
+	x, y := in.region.HitPoint()
+	if x < 0 || y < 0 {
+		return
+	}
+	idx := in.rowAtY(y)
+	if idx < 0 {
+		return
+	}
+	node := in.rows[idx].node
+	if ev.Button == 3 {
+		if in.props.OnRightClick != nil {
+			in.props.OnRightClick(node)
+		}
+		return
+	}
+	if ev.Button != 1 && ev.Button != 0 {
+		return
+	}
+	now := time.Now()
+	if !in.lastDown.IsZero() && now.Sub(in.lastDown) <= doubleClickWindow {
+		dx, dy := x-in.lastDownX, y-in.lastDownY
+		if dx*dx+dy*dy <= doubleClickSlop*doubleClickSlop {
+			if in.props.OnDoubleClick != nil {
+				in.props.OnDoubleClick(node)
+			}
+			if in.props.ExpandAction == "doubleClick" && in.rows[idx].hasKid {
+				in.toggleExpand(node.Key)
+			}
+			in.lastDown = time.Time{}
+			return
+		}
+	}
+	in.lastDown, in.lastDownX, in.lastDownY = now, x, y
 }
 
 // findNode finds one node by key in the full tree data.
@@ -289,6 +341,7 @@ func (in *TreeInstance) toggleCheck(key string) {
 
 // rowAtY returns the row index at a list-local y (-1 = none).
 func (in *TreeInstance) rowAtY(y float64) int {
+	y += in.scrollY
 	for i := range in.rows {
 		row := in.rows[i]
 		if y >= row.y && y < row.y+row.h {
@@ -409,8 +462,12 @@ func (in *TreeInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 			}
 		}
 		col := r.Text
+		weight := 400
 		if row.node.Disabled {
 			col = r.TextDisabled
+		} else if in.props.FilterTreeNode != nil && in.props.FilterTreeNode(row.node) {
+			col = in.ctx.Theme.ColorPrimary
+			weight = 600
 		}
 		// switcher：三角（展开▾/收起▸），无子节点留空。
 		swX := indent + r.SwitcherSize/2
@@ -437,7 +494,7 @@ func (in *TreeInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 			rendering.FillRect(pc, x, row.y+row.h/2-7, 14, 14, col.R, col.G, col.B, col.A*0.7)
 			x += 14 + 6
 		}
-		in.paintText(pc, in.titleOf(row.node), x+r.NodePadInline, row.y+row.h/2, in.ctx.Theme.FontSize, col)
+		in.paintText(pc, in.titleOf(row.node), x+r.NodePadInline, row.y+row.h/2, in.ctx.Theme.FontSize, col, weight)
 	}
 	// 拖拽落点指示线。
 	if in.dragging && in.dropRow >= 0 && in.dropRow < len(in.rows) {
@@ -512,13 +569,20 @@ func (in *TreeInstance) isHalfChecked(node TreeNode) bool {
 	return treeIsHalfChecked(node, in.checked, treeNodeKey, treeNodeKids)
 }
 
-func (in *TreeInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color) {
+func (in *TreeInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color, weight int) {
 	if text == "" {
 		return
 	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: prim.FontWeight(weight)}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	th := fontSize * in.ctx.Theme.LineHeight
 	pc.PaintChildAt(lbl, x, cy-th/2)
+}
+
+func treeHasSwitcher(childCount int, isLeaf bool, hasLoader bool) bool {
+	if isLeaf {
+		return false
+	}
+	return childCount > 0 || hasLoader
 }
 
 func (in *TreeInstance) titleOf(n TreeNode) string {

@@ -328,7 +328,7 @@ func (in *SwitchInstance) paintTrack(pc *rendering.PaintContext, size rendering.
 
 	bg := r.switchTrackColor(checked, hover, in.props.Disabled, in.props.Loading)
 	if in.wave != nil {
-		in.wave.Paint(pc, 0, 0, size.Width, size.Height, size.Height/2)
+		in.wave.Draw(pc, 0, 0, size.Width, size.Height, size.Height/2)
 	}
 	if bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, size.Height/2,

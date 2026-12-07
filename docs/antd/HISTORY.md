@@ -4331,3 +4331,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 
 
 
+
+### 组件轮：Tree 交互回调收口（2026-12-07）
+
+- **实现**：Tree DIFF-002 清零——`FilterTreeNode`（命中文字 colorPrimary + 600，disabled 不染）、`ExpandAction`（click 标题展开 / doubleClick 双击展开；"" 保持 Tree 默认不展开）、`OnDoubleClick` / `OnRightClick`（router forward + region 新鲜命中点）、`OnScroll`（滚轮钳制后回调逻辑 offset）；`isLeaf` 经 `treeHasSwitcher` 单点判定，Tree/TreeSelect 共用。
+- **冗余复盘**：`treeHasSwitcher` 单点（Tree 行/加载器判定 + TreeSelect rowHasKid 同源）；双击窗口 400ms/4px 抽 `ui/kit/double_click.go` 与 Slider 共用（删除 Slider 重复常量）；未新增状态机、未造第二套命中或 ticker。
+- **根因与修复层**：DIFF-002 根因=交互回调 prop 未接、过滤高亮未消费（组件 `tree_props.go`/`tree_render.go` 层修复）。门禁连带暴露本线存量红并根修：wave 直绘 `wavePaint.Paint` 改名 `Draw`（Button/Checkbox/Radio/Switch 四处调用，消除 kit 直绘纪律红）；Image 预览计数 label 缺 Face（补 `ctx.Face()`，文字真出墨）；Divider 空 margin 被精度分支覆盖（空值回 1:19 分支，像素等价）；tree 窗 fixtures/sections 漂移守卫更新（tr#4 拖拽 / 7 分区）。
+- **方案取舍**：右键/双击走 `InteractiveRegion.OnPointerForward` + 路由新鲜 `HitPoint`（不造第二套命中）；filterTreeNode 只改文字色/重（与官方同）；Tree 展开/收起过渡动效（DIFF-004）留待下一轮；classNames/rootStyle/styles（DIFF-003）为 C11-B web-only 声明差异。
+- **完美形态四象限**：逻辑 单测 U（expandAction 点击展开 / 双击回调 / 右键回调 / onScroll / 虚拟滚动 / 加载）；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题 0 红 0 unmatched U；交互 同上；动态：加载 spinner 为静态圆弧（既有声明）。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tree ./examples/kit/tree-select` 绿；Tree 四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0、api-audit 47 implemented/4 diff/shell0/red0、coverage PASS（7 分区 16 用例 apiRows=51）、validate OK、officialcheck 四主题 0 红 0 unmatched；全窗 headless regression 92 窗 build_fail=0/run_fail=0（跳过 1=f0-theme 仅真窗车道）；全窗真窗 regression（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=17：75 业务窗全 pass，17 = 16 个 infra/legacy 目录无 audit 通道 + K17 config-provider 存量红；Image 四主题 spec/audit/fp 全绿、Divider 默认 fp/audit 绿。
+- **未做（如实标注）**：Tree 展开/收起过渡动效 DIFF-004（下一轮）；classNames/rootStyle/styles DIFF-003（C11-B）。
+- **提交**：本提交（`[组件] Tree 交互回调收口：filter/expandAction/双击/右键/onScroll（DIFF-002 清零）+ 门禁存量红根修`）。

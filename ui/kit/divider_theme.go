@@ -115,7 +115,7 @@ func ResolveDivider(seed theme.Tokens, p DividerProps) DividerResolved {
 		case DividerTitleEnd:
 			r.RailStartFlex, r.RailEndFlex = 19, 1
 		}
-		if m, ratio, isRatio, ok := parseDividerMargin(p.OrientationMargin, r.TitleFontSize); ok {
+		if m, ratio, isRatio, ok := parseDividerMargin(p.OrientationMargin, r.TitleFontSize); ok && strings.TrimSpace(p.OrientationMargin) != "" {
 			switch p.EffectiveTitlePlacement() {
 			case DividerTitleStart:
 				if isRatio {

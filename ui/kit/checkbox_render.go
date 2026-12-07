@@ -144,7 +144,7 @@ func (in *CheckboxInstance) paintBox(pc *rendering.PaintContext, size rendering.
 	border := r.BoxBorder
 	radius := r.Radius
 	if in.wave != nil {
-		in.wave.Paint(pc, 0, 0, r.Size, r.Size, radius)
+		in.wave.Draw(pc, 0, 0, r.Size, r.Size, radius)
 	}
 	if in.props.Disabled {
 		// 失效盒：containerDisabled 底 + colorBorder 边（勾笔/方块走 disabled 色）。

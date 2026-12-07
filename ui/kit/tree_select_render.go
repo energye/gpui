@@ -274,10 +274,7 @@ func (in *TreeSelectInstance) buildRows() {
 // rowHasKid reports whether a row shows a switcher (loaded children or an
 // expandable loadData node).
 func (in *TreeSelectInstance) rowHasKid(n TreeSelectNode) bool {
-	if n.IsLeaf {
-		return false
-	}
-	return len(n.Children) > 0 || in.props.LoadData != nil
+	return treeHasSwitcher(len(n.Children), n.IsLeaf, in.props.LoadData != nil)
 }
 
 // matchNode applies the live search text to one node (official

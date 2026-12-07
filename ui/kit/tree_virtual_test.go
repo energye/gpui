@@ -19,8 +19,10 @@ import (
 // TestTreeVirtualScrollAndLoad pins height clipping, wheel clamp and loadData.
 func TestTreeVirtualScrollAndLoad(t *testing.T) {
 	loads := 0
+	scrolled := -1.0
 	p := DefaultTreeProps()
 	p.Height = 60
+	p.OnScroll = func(offset float64) { scrolled = offset }
 	p.TreeData = []TreeNode{{Key: "a", Title: "A"}, {Key: "b", Title: "B", IsLeaf: false}, {Key: "c", Title: "C"}, {Key: "d", Title: "D"}}
 	p.LoadData = func(n TreeNode) { loads++ }
 	in := BuildTree(DefaultScopeCtx(), p)
@@ -37,6 +39,9 @@ func TestTreeVirtualScrollAndLoad(t *testing.T) {
 	}
 	if in.scrollY != max {
 		t.Fatalf("scrollY = %v, want clamp %v", in.scrollY, max)
+	}
+	if scrolled != in.scrollY {
+		t.Fatalf("onScroll = %v, want %v", scrolled, in.scrollY)
 	}
 	// expanding a non-leaf empty node triggers loadData once.
 	in.toggleExpand("b")
@@ -93,5 +98,34 @@ func TestTreeFieldNamesTitleRender(t *testing.T) {
 	}
 	if got := in.titleOf(in.rows[0].node); got != "[Root]" {
 		t.Fatalf("titleRender = %q", got)
+	}
+}
+
+// TestTreeExpandActionAndCallbacks pins expandAction click + double/right callbacks.
+func TestTreeExpandActionAndCallbacks(t *testing.T) {
+	p := DefaultTreeProps()
+	p.ExpandAction = "click"
+	p.TreeData = []TreeNode{{Key: "p", Title: "Parent", Children: []TreeNode{{Key: "c", Title: "Child"}}}}
+	dbl, right := 0, 0
+	p.OnDoubleClick = func(TreeNode) { dbl++ }
+	p.OnRightClick = func(TreeNode) { right++ }
+	in := BuildTree(DefaultScopeCtx(), p)
+	in.onTapAt(100, 10)
+	if !treeContainsStr(in.expanded, "p") {
+		t.Fatal("expandAction=click must expand parent row")
+	}
+	if in.region == nil {
+		t.Fatal("region missing")
+	}
+	in.region.ObserveTapAt(100, 10)
+	in.onPointerForward(input.PointerEvent{Kind: input.PointerDown, Button: 1, X: 100, Y: 10})
+	in.onPointerForward(input.PointerEvent{Kind: input.PointerDown, Button: 1, X: 100, Y: 10})
+	if dbl != 1 {
+		t.Fatalf("double click = %d, want 1", dbl)
+	}
+	in.region.ObserveTapAt(100, 10)
+	in.onPointerForward(input.PointerEvent{Kind: input.PointerDown, Button: 3, X: 100, Y: 10})
+	if right != 1 {
+		t.Fatalf("right click = %d, want 1", right)
 	}
 }

@@ -52,16 +52,17 @@ type imageState struct {
 	StateBase
 	props ImageProps
 	// preview 活态。
-	open     bool
-	scale    float64
-	rotate   int // 90° 步进
-	tx, ty   float64
-	current  int
-	popups   *PopupRegistry
-	popupID  string
-	vw, vh   float64
-	scroll   float64
-	seed     theme.Tokens
+	open      bool
+	scale     float64
+	rotate    int // 90° 步进
+	tx, ty    float64
+	current   int
+	popups    *PopupRegistry
+	popupID   string
+	vw, vh    float64
+	scroll    float64
+	seed      theme.Tokens
+	face      Face
 	removeKey func()
 }
 
@@ -75,6 +76,7 @@ func (s *imageState) Build(ctx BuildContext) Widget {
 	p := s.props
 	seed := ctx.Theme()
 	s.seed = seed
+	s.face = ctx.Face()
 	r := ResolveImage(seed, p)
 	if s.popupID == "" {
 		s.popupID = "image-preview-" + p.TrackID
@@ -335,6 +337,7 @@ func (s *imageState) previewWidget(vw, vh float64) Widget {
 			Text:  formatSliderNumber(float64(s.current+1)) + " / " + formatSliderNumber(float64(len(items))),
 			Style: prim.TextStyle{FontSize: 14, Color: seed.ColorTextLightSolid, HasColor: true, Weight: 400},
 			Seed:  seed,
+			Face:  s.face,
 		})
 		kids = append(kids, Positioned(vw/2-20, vh-40, renderObjectWidget{ro: count}))
 	}

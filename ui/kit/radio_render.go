@@ -212,7 +212,7 @@ func (in *RadioInstance) paintBox(pc *rendering.PaintContext, size rendering.Siz
 	}
 	x0 := in.circleOffset(size.Width)
 	if in.wave != nil {
-		in.wave.Paint(pc, x0, in.circleY, r.RadioSize, r.RadioSize, r.RadioSize/2)
+		in.wave.Draw(pc, x0, in.circleY, r.RadioSize, r.RadioSize, r.RadioSize/2)
 	}
 	cx, cy := x0+r.RadioSize/2, in.circleY+r.RadioSize/2
 	rendering.FillCircle(pc, cx, cy, r.RadioSize/2, bg.R, bg.G, bg.B, bg.A)
@@ -244,7 +244,7 @@ func (in *RadioInstance) paintBox(pc *rendering.PaintContext, size rendering.Siz
 func (in *RadioInstance) paintButton(pc *rendering.PaintContext, size rendering.Size, checked, hover bool) {
 	r := in.r
 	if in.wave != nil {
-		in.wave.Paint(pc, 0, 0, size.Width, size.Height, r.BtnRadius)
+		in.wave.Draw(pc, 0, 0, size.Width, size.Height, r.BtnRadius)
 	}
 	bg := r.BtnBg
 	color := r.BtnColor

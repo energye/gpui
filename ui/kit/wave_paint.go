@@ -58,8 +58,8 @@ func (w *wavePaint) Tick(dt float64) bool {
 // Running reports an active ripple.
 func (w *wavePaint) Running() bool { return w != nil && w.wave != nil && w.wave.IsRunning() }
 
-// Paint draws the outward halo ring（box-shadow 0 0 0 spread color）。
-func (w *wavePaint) Paint(pc *rendering.PaintContext, x, y, width, height, radius float64) {
+// Draw paints the outward halo ring（box-shadow 0 0 0 spread color）。
+func (w *wavePaint) Draw(pc *rendering.PaintContext, x, y, width, height, radius float64) {
 	if w == nil || w.wave == nil || !w.wave.IsRunning() {
 		return
 	}

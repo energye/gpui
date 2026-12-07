@@ -98,7 +98,18 @@ type TreeProps struct {
 	SwitcherLoadingIcon string
 	// TitleRender 自定义节点标题文本（官方 (node)=>ReactNode 的桌面文本等价）.
 	TitleRender func(node TreeNode) string
-	TrackID     string
+	// FilterTreeNode 高亮匹配节点（官方 filterTreeNode；colorPrimary + strong）.
+	FilterTreeNode func(node TreeNode) bool
+	// ExpandAction click | doubleClick；节点标题点击展开（"" = 保持 Tree
+	// 默认不展开；官方 DirectoryTree 默认 click，Tree 无此 prop）.
+	ExpandAction string
+	// OnDoubleClick 节点双击回调（官方 onDoubleClick）.
+	OnDoubleClick func(node TreeNode)
+	// OnRightClick 节点右键回调（官方 onRightClick）.
+	OnRightClick func(node TreeNode)
+	// OnScroll 虚拟滚动回调（官方 onScroll；逻辑像素 offset）.
+	OnScroll func(offset float64)
+	TrackID  string
 }
 
 // DefaultTreeProps returns antd 6.5.1 aligned defaults.

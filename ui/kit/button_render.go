@@ -226,7 +226,7 @@ func (in *ButtonInstance) paintBg(pc *rendering.PaintContext, size rendering.Siz
 	f := in.faceNow()
 	r := in.r
 	if in.wave != nil {
-		in.wave.Paint(pc, 0, 0, size.Width, size.Height, r.Radius)
+		in.wave.Draw(pc, 0, 0, size.Width, size.Height, r.Radius)
 	}
 	if f.Bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.Radius, f.Bg.R, f.Bg.G, f.Bg.B, f.Bg.A)

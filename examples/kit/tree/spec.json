@@ -173,7 +173,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "按需筛选树节点（高亮），返回 true",
-      "kit": "diff:DIFF-002"
+      "kit": "TreeProps.FilterTreeNode"
     },
     {
       "name": "height",
@@ -344,7 +344,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "双击树节点触发",
-      "kit": "diff:DIFF-002"
+      "kit": "TreeProps.OnDoubleClick"
     },
     {
       "name": "onDragEnd",
@@ -425,7 +425,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "响应右键点击",
-      "kit": "diff:DIFF-002"
+      "kit": "TreeProps.OnRightClick"
     },
     {
       "name": "onSelect",
@@ -452,7 +452,7 @@
       "table": "TreeNode props",
       "parent": "treenode props",
       "desc": "设置为叶子节点 (设置了 `loadData` 时有效)。为 `false` 时会强制将其作为父节点",
-      "kit": "diff:DIFF-002"
+      "kit": "TreeNode.IsLeaf"
     },
     {
       "name": "key",
@@ -479,7 +479,7 @@
       "table": "DirectoryTree props",
       "parent": "directorytree props",
       "desc": "目录展开逻辑，可选：false | `click` | `doubleClick`",
-      "kit": "diff:DIFF-002"
+      "kit": "TreeProps.ExpandAction"
     }
   ],
   "semanticDom": [
@@ -667,13 +667,6 @@
       "official": "展开折叠过渡",
       "kit": "瞬现",
       "why": "动效 P1"
-    },
-    {
-      "id": "DIFF-002",
-      "item": "交互回调/字段扩展（filterTreeNode/expandAction/onDoubleClick/onRightClick/isLeaf）",
-      "official": "自定义过滤/展开动作/双击/右键/叶子标记",
-      "kit": "fieldNames/titleRender/switcherLoadingIcon/loadData 已回填；上述回调与 filterTreeNode 未接",
-      "why": "回调/过滤能力待回填"
     }
   ],
   "benchmark": {
@@ -689,11 +682,10 @@
     },
     "interactionRules": "switcher 展开/checkbox 勾选（父子联动，checkStrictly 关）/节点选中三通道命中；disabled 节点忽略",
     "demoCoverage": "basic/basic-controlled/block-node/line 全实现",
-    "fixtures": "tr#0 基本 / tr#1 受控 / tr#2 块级 / tr#3 连接线",
+    "fixtures": "tr#0 基本 / tr#1 受控 / tr#2 块级 / tr#3 连接线 / tr#4 拖拽",
     "gaps": [
       "classNames(DIFF-003)",
-      "动效(DIFF-004)",
-      "交互回调/字段扩展(DIFF-002)"
+      "动效(DIFF-004)"
     ],
     "perf": {
       "mount_ms": 0.09,
