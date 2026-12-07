@@ -147,7 +147,7 @@
       "table": "API",
       "parent": "",
       "desc": "鼠标经过时数值变化的回调",
-      "kit": "diff:DIFF-002"
+      "kit": "RateProps.OnHoverChange"
     },
     {
       "name": "onKeyDown",
@@ -489,7 +489,7 @@
     },
     {
       "key": "starHoverScale",
-      "value": "scale(1.1)（动效面挂账 DIFF-002）"
+      "value": "scale(1.1)（Rate hover 动效）"
     }
   ],
   "unitless": [],
@@ -521,13 +521,6 @@
       "official": "每星 tooltip 提示",
       "kit": "挂账（F4 浮层整面；desc 文字联动已实现）",
       "why": "依赖 F4"
-    },
-    {
-      "id": "DIFF-002",
-      "item": "hover 星预览+scale(1.1) 动效",
-      "official": "hover 星预览亮起+放大动效",
-      "kit": "挂账（region move 坐标通道增量）",
-      "why": "能力增量"
     },
     {
       "id": "DIFF-003",
@@ -571,7 +564,6 @@
     "fixtures": "13 rate 见 main.go rtFixtures（单源，漂移守卫）",
     "gaps": [
       "tooltips DIFF-001",
-      "hover 预览 DIFF-002",
       "character 函数形态 DIFF-004",
       "classNames 剩余面 DIFF-005"
     ]
@@ -1159,7 +1151,6 @@
       "component-token F6",
       "style-class/_semantic 不入窗",
       "tooltips DIFF-001",
-      "hover 预览 DIFF-002",
       "G-06 装饰不进 Tab",
       "G-16 resize 独立轮"
     ]

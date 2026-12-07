@@ -54,8 +54,10 @@ type RateProps struct {
 	Size string
 	// OnChange fires with the new value（官方 onChange(value)）.
 	OnChange func(value float64)
-	Styles   RateStyles
-	TrackID  string
+	// OnHoverChange fires with the hover preview value（官方 onHoverChange；离开=0）.
+	OnHoverChange func(value float64)
+	Styles        RateStyles
+	TrackID       string
 }
 
 // RateStyles typed semantic overrides（C11 最小面；剩余面挂账 C11）.

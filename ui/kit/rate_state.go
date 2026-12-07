@@ -21,10 +21,11 @@ func (w rateWidget) CreateState() State { return &rateState{props: w.props} }
 
 type rateState struct {
 	StateBase
-	props       RateProps
-	inst        *RateInstance
-	node        *focus.FocusNode
-	autoFocused bool
+	props        RateProps
+	inst         *RateInstance
+	node         *focus.FocusNode
+	autoFocused  bool
+	motionTicker *kitMotionTicker
 }
 
 func (s *rateState) DidUpdateWidget(old, next Widget) {
@@ -39,8 +40,15 @@ func (s *rateState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.inst.onMotionStart = func() { s.syncMotionTicker(ctx) }
+	s.syncMotionTicker(ctx)
 	s.registerFocus(ctx)
 	return renderObjectWidget{ro: s.inst.Outer()}
+}
+
+// syncMotionTicker starts/stops the star hover-scale ticker.
+func (s *rateState) syncMotionTicker(ctx BuildContext) {
+	syncKitMotionTicker(ctx, &s.motionTicker, s.inst != nil && s.inst.motionRunning() && ctx.ScopeCtx().Motion.MotionEnabled() && !ctx.ScopeCtx().Motion.ReducedMotion, s.inst.advanceMotion)
 }
 
 func (s *rateState) registerFocus(ctx BuildContext) {
@@ -57,5 +65,9 @@ func (s *rateState) Dispose() {
 		}
 	}
 	s.node = nil
+	if s.motionTicker != nil {
+		removeStateTicker(s.Context(), s.motionTicker)
+		s.motionTicker = nil
+	}
 	s.inst = nil
 }

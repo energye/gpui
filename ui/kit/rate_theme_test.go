@@ -11,6 +11,7 @@
 package kit
 
 import (
+	"math"
 	"testing"
 
 	"github.com/energye/gpui/ui/focus"
@@ -167,5 +168,49 @@ func TestRateKeyboard(t *testing.T) {
 	r := BuildRate(DefaultScopeCtx().WithDir(ScopeDirRTL), RateProps{Count: 5})
 	if !r.rtl() {
 		t.Fatal("rtl must be true")
+	}
+}
+
+// TestRateHoverPreviewAndScale pins hover preview fill, onHoverChange and
+// the 1.1 star scale transition.
+func TestRateHoverPreviewAndScale(t *testing.T) {
+	var hover []float64
+	p := DefaultRateProps()
+	p.OnHoverChange = func(v float64) { hover = append(hover, v) }
+	in := BuildRate(DefaultScopeCtx(), p)
+	pitch := in.r.StarSize + in.r.Gap
+	x := pitch*3 + in.r.StarSize/2
+	in.onHoverPoint(x, in.r.Height/2)
+	if in.hoverVal != 4 {
+		t.Fatalf("hoverVal = %v, want 4", in.hoverVal)
+	}
+	if in.stars[3].scaleTarget != 1.1 || in.stars[0].scaleTarget != 1 {
+		t.Fatalf("scale targets = %v/%v", in.stars[3].scaleTarget, in.stars[0].scaleTarget)
+	}
+	// preview fill: first four stars full, fifth empty.
+	for i := 0; i < 4; i++ {
+		if got := in.stars[i].active.OpacityParams(); got != 1 {
+			t.Fatalf("star %d active opacity = %v, want 1", i, got)
+		}
+	}
+	if got := in.stars[4].bg.OpacityParams(); got != 1 {
+		t.Fatalf("star 4 bg opacity = %v, want 1", got)
+	}
+	if !in.motionRunning() {
+		t.Fatal("scale transition must run")
+	}
+	in.advanceMotion(0.3)
+	if in.motionRunning() {
+		t.Fatal("scale transition must settle")
+	}
+	if got := in.stars[3].scale.SX; math.Abs(got-1.1) > 1e-9 {
+		t.Fatalf("hovered scale = %v, want 1.1", got)
+	}
+	in.clearHover()
+	if in.hoverVal != 0 || in.displayValue() != in.Value() {
+		t.Fatalf("hover must clear: %v/%v", in.hoverVal, in.displayValue())
+	}
+	if len(hover) < 2 || hover[0] != 4 || hover[len(hover)-1] != 0 {
+		t.Fatalf("onHoverChange = %v", hover)
 	}
 }

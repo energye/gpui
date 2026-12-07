@@ -4422,3 +4422,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/float-button` 绿；Skeleton/FloatButton 四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0；api-audit red=0（Skeleton 9 implemented/9 diff；FloatButton 19/6）；coverage PASS；全窗 headless 回归 92 窗 build_fail=0/run_fail=0（跳过 1=f0-theme）；全窗真窗 regression（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=17：75 业务窗全 pass，17 = 16 个 infra/legacy 无 audit 通道 + K17 config-provider 存量红。
 - **未做（如实标注）**：Rate hover/scale、Badge zoom、Collapse/Tabs/Carousel/Alert 动效、Skeleton 独立子组件/children 混合/paragraph.width 数组仍留在 [DIFF_BACKLOG.md](./DIFF_BACKLOG.md)。
 - **提交**：本提交（`[组件] 动效：Skeleton active 脉冲 + FloatButton 菜单过渡`）。
+
+### 动效轮：Rate hover 预览 + 缩放（2026-12-07）
+
+- **实现**：官方 `starHoverScale=scale(1.1)` + `transition: all motionDurationMid` 与 hover 星预览——`InteractiveRegion.OnHoverPoint` 提供局部坐标，`RateStarStep` 解析 hover 值（含 allowHalf 半区、RTL 镜像）；预览值直接驱动三层 opacity（不重建），每星持久 `RenderTransform` 缩放中心 1.1；`OnHoverChange` 公开接线（离开回 0）；reduced-motion 下缩放瞬至目标、无过渡 ticker。
+- **冗余复盘**：复用 `kitMotionTicker` + `motionEase`，未新造 hover 状态机；预览复用既有三层 opacity 活态与 `RateStarStep`；缩放复用 `RenderTransform` 中心变换，无第二套绘制。
+- **根因与修复层**：DIFF-002 根因=region hover 坐标未接、无缩放节点；修在 `rate_render.go`/`rate_state.go`/`rate_props.go`。
+- **方案取舍**：每星组套 `RenderTransform`（中心缩放与 CSS 一致）；静态身份变换引入极小合成 AA 差（Δ≤26 单格），Rate 四主题重基线后 Δ=0；tooltips 浮层仍挂 DIFF-001（需把每星 Tooltip Widget 挂到位，另轮）。
+- **完美形态四象限**：逻辑 单测 U（hover 值/预览填充/1.1 缩放/onHoverChange/reduced-motion）；视觉 Rate 四主题 `--audit` failed=0 + `-fp` 重基线后 Δ=0 U；交互 hover/半星/RTL/键盘既有用例 U；动态 0.2s 星缩放过渡 U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；Rate 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0；api-audit red=0（13 implemented+4 diff）；DIFF_BACKLOG 去掉 hover 条目（去重待办 207，真实缺口 175）；全库 differences 328 / gaps 274。
+- **未做（如实标注）**：tooltips 浮层 DIFF-001；onFocus/onBlur/onKeyDown 回调 DIFF-003；classNames/行盒微差等既有声明。
+- **提交**：本提交（`[组件] Rate hover 星预览 + 1.1 缩放 + onHoverChange`）。

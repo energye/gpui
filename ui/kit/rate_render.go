@@ -20,15 +20,18 @@ import (
 	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 )
 
 // rateStarFace is one star's three-layer faces（bg/active/clip-active）.
 type rateStarFace struct {
-	bg      *rendering.RenderOpacity // 空星层（starBg 色）
-	active  *rendering.RenderOpacity // 满星层（starColor 色）
-	halfAct *rendering.RenderOpacity // 左半 clip 层（allowHalf；nil=整星）
+	bg                                  *rendering.RenderOpacity // 空星层（starBg 色）
+	active                              *rendering.RenderOpacity // 满星层（starColor 色）
+	halfAct                             *rendering.RenderOpacity // 左半 clip 层（allowHalf；nil=整星）
+	scale                               *rendering.RenderTransform
+	scaleStart, scaleTarget, scalePhase float64
 }
 
 // RateInstance owns one mounted Rate render tree.
@@ -41,6 +44,9 @@ type RateInstance struct {
 	region  *behavior.InteractiveRegion
 	tracked *rendering.RenderBox
 	outer   rendering.RenderObject
+	// hover 星预览 + 1.1 缩放（官方 :hover transform，motionDurationMid）。
+	hoverVal      float64
+	onMotionStart func()
 }
 
 // BuildRate constructs one rate render subtree.
@@ -67,17 +73,24 @@ func (in *RateInstance) refresh() {
 	canvas := rendering.NewAbsoluteBox(r.Width, r.Height)
 	in.stars = make([]rateStarFace, 0, r.Count)
 	pitch := r.StarSize + r.Gap
+	in.hoverVal = 0
 	for i := 0; i < r.Count; i++ {
 		face := in.buildStar(i)
 		sx := float64(i) * pitch
 		if in.rtl() {
 			sx = r.Width - r.StarSize - float64(i)*pitch
 		}
-		canvas.Place(face.bg, sx, 0)
-		canvas.Place(face.active, sx, 0)
+		box := rendering.NewAbsoluteBox(r.StarSize, r.StarSize)
+		box.Place(face.bg, 0, 0)
+		box.Place(face.active, 0, 0)
 		if face.halfAct != nil {
-			canvas.Place(face.halfAct, sx, 0)
+			box.Place(face.halfAct, 0, 0)
 		}
+		tr := prim.NewTransformed(0, 1, 1, box)
+		tr.FixedWidth, tr.FixedHeight = r.StarSize, r.StarSize
+		face.scale = tr
+		face.scaleStart, face.scaleTarget, face.scalePhase = 1, 1, 1
+		canvas.Place(tr, sx, 0)
 		in.stars = append(in.stars, face)
 	}
 	in.tracked = prim.NewCustomPaint(r.Width, r.Height, func(pc *rendering.PaintContext, size rendering.Size) {}, true, canvas)
@@ -86,10 +99,15 @@ func (in *RateInstance) refresh() {
 	outer := rendering.RenderObject(in.tracked)
 	if !p.Disabled {
 		in.region = behavior.NewInteractiveRegion(behavior.InteractiveConfig{
-			Label: p.TrackID, Disabled: false, Focusable: true,
+			Label: p.TrackID, Disabled: false, Focusable: true, OnHoverPoint: in.onHoverPoint,
 		}, in.tracked)
 		in.region.SetDebugName("rate-" + p.TrackID)
 		in.region.OnTap = in.toggle
+		in.region.OnStateChange = func() {
+			if !in.region.States().Has(scope.StateHover) {
+				in.clearHover()
+			}
+		}
 		outer = in.region
 		if node := in.FocusNode(); node != nil {
 			node.TabIndex = 0
@@ -126,7 +144,7 @@ func (in *RateInstance) buildStar(index int) rateStarFace {
 			Text:  text,
 			Style: prim.TextStyle{FontSize: size, Color: c, HasColor: true, Weight: 400, LineMult: 1},
 			Seed:  in.ctx.Theme,
-			Face: in.ctx.Face,
+			Face:  in.ctx.Face,
 		})
 		lb.SetDebugName("rate-char")
 		return lb
@@ -155,7 +173,7 @@ func (in *RateInstance) buildStar(index int) rateStarFace {
 
 // syncFaces flips the three-layer opacities per live value（零重建）.
 func (in *RateInstance) syncFaces() {
-	v := in.Value()
+	v := in.displayValue()
 	for i, face := range in.stars {
 		full := v >= float64(i+1)
 		half := !full && in.props.AllowHalf && v >= float64(i)+0.5
@@ -168,6 +186,121 @@ func (in *RateInstance) syncFaces() {
 			face.halfAct.MarkNeedsPaint()
 		}
 	}
+}
+
+// displayValue is the hover preview when present, else the live value.
+func (in *RateInstance) displayValue() float64 {
+	if in.hoverVal > 0 {
+		return in.hoverVal
+	}
+	return in.Value()
+}
+
+// onHoverPoint previews stars under the pointer and scales the hovered star
+// 1.1（官方 :hover transform，motionDurationMid）。
+func (in *RateInstance) onHoverPoint(x, y float64) {
+	if x < 0 || y < 0 || x >= in.r.Width || y >= in.r.Height {
+		in.clearHover()
+		return
+	}
+	if in.rtl() {
+		x = in.r.Width - x
+	}
+	val := in.r.RateStarStep(x, in.props.AllowHalf)
+	if val == in.hoverVal {
+		return
+	}
+	in.hoverVal = val
+	in.applyHoverScale()
+	in.syncFaces()
+	if in.props.OnHoverChange != nil {
+		in.props.OnHoverChange(val)
+	}
+}
+
+// clearHover resets the preview and all star scales to 1.
+func (in *RateInstance) clearHover() {
+	if in.hoverVal == 0 {
+		return
+	}
+	in.hoverVal = 0
+	in.applyHoverScale()
+	in.syncFaces()
+	if in.props.OnHoverChange != nil {
+		in.props.OnHoverChange(0)
+	}
+}
+
+// applyHoverScale targets 1.1 on the hovered star and 1 elsewhere.
+func (in *RateInstance) applyHoverScale() {
+	idx := -1
+	if in.hoverVal > 0 {
+		idx = int(math.Ceil(in.hoverVal)) - 1
+	}
+	for i := range in.stars {
+		target := 1.0
+		if i == idx {
+			target = 1.1
+		}
+		f := &in.stars[i]
+		if f.scale == nil || f.scaleTarget == target {
+			continue
+		}
+		if !in.rateMotionOn() {
+			f.scaleStart, f.scaleTarget, f.scalePhase = target, target, 1
+			f.scale.SetScale(target, target)
+			continue
+		}
+		cur := rateScaleAt(*f)
+		f.scaleStart, f.scaleTarget, f.scalePhase = cur, target, 0
+		f.scale.SetScale(cur, cur)
+	}
+	if in.onMotionStart != nil && in.rateMotionOn() && in.motionRunning() {
+		in.onMotionStart()
+	}
+}
+
+func rateScaleAt(f rateStarFace) float64 {
+	if f.scalePhase >= 1 {
+		return f.scaleTarget
+	}
+	return f.scaleStart + (f.scaleTarget-f.scaleStart)*motionEase(f.scalePhase)
+}
+
+func (in *RateInstance) rateMotionOn() bool {
+	return in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
+}
+
+// motionRunning reports an active star scale transition.
+func (in *RateInstance) motionRunning() bool {
+	for _, f := range in.stars {
+		if f.scalePhase < 1 {
+			return true
+		}
+	}
+	return false
+}
+
+// advanceMotion steps star scale transitions（motionDurationMid）。
+func (in *RateInstance) advanceMotion(dt float64) bool {
+	dur := motionSeconds(in.ctx.Theme.MotionDurationMid)
+	if dur <= 0 {
+		dur = 0.2
+	}
+	step := dt / dur
+	for i := range in.stars {
+		f := &in.stars[i]
+		if f.scalePhase >= 1 || f.scale == nil {
+			continue
+		}
+		f.scalePhase += step
+		if f.scalePhase >= 1 {
+			f.scalePhase = 1
+		}
+		cur := rateScaleAt(*f)
+		f.scale.SetScale(cur, cur)
+	}
+	return in.motionRunning()
 }
 
 // rtl reports the inline base direction.
