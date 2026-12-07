@@ -67,6 +67,15 @@ type FormValidateMessages struct {
 	Pattern    string
 }
 
+// FormFeedbackIcons configures the official feedback icon nodes by status.
+// Empty field = official default icon; names are antd icon names.
+type FormFeedbackIcons struct {
+	Success    string
+	Error      string
+	Warning    string
+	Validating string
+}
+
 // FormProps configures one antd Form（官方 Form API 全文，平台不可映射项挂 DIFF）.
 type FormProps struct {
 	// Layout horizontal（默认）| vertical | inline.
@@ -96,6 +105,8 @@ type FormProps struct {
 	ValidateDebounce int
 	// ValidateMessages 文案模板覆盖（nil = 默认中文）。
 	ValidateMessages *FormValidateMessages
+	// FeedbackIcons 全局反馈图标（官方 feedbackIcons；item 级可覆盖）。
+	FeedbackIcons *FormFeedbackIcons
 	// Name 表单名（事件回调透传语义）。
 	Name string
 	// Preserve 字段卸载后保留值（nil = true）。
@@ -195,6 +206,10 @@ type FormItemProps struct {
 	Help string
 	// Extra 额外说明（错误/帮助下方）。
 	Extra string
+	// HasFeedback 显示校验反馈图标（官方 hasFeedback）。
+	HasFeedback bool
+	// FeedbackIcons item 级反馈图标覆盖（官方 hasFeedback 对象形态）。
+	FeedbackIcons *FormFeedbackIcons
 	// Hidden 隐藏字段（仍注册/校验）。
 	Hidden bool
 	// NoStyle 去chrome（不渲染 label/错误，仅供受控联动）。

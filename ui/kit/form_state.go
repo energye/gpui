@@ -170,6 +170,7 @@ func (s *formState) ensure(ctx BuildContext) {
 	m.width = FormWidth(p)
 	m.trigger = FormValidateTrigger(p)
 	m.preserve = FormPreserve(p)
+	m.feedbackIcons = p.FeedbackIcons
 	m.debounceMs = p.ValidateDebounce
 	if p.ValidateDebounce > 0 && m.debounceTimer != nil {
 		m.debounceTimer.Stop()
@@ -406,6 +407,15 @@ func formItemRender(ctx BuildContext, r FormResolved, p FormItemProps, st FormFi
 		ctrl = p.Children(st)
 	} else {
 		ctrl = SizedBox(0, 0, nil)
+	}
+	if p.HasFeedback {
+		if status := formFeedbackStatus(st); status != "" {
+			icons := p.FeedbackIcons
+			if icons == nil && p.Form != nil && p.Form.m != nil {
+				icons = p.Form.m.feedbackIcons
+			}
+			ctrl = formFeedbackControl(ctx, r, ctrl, wrapperW, status, icons)
+		}
 	}
 	if p.NoStyle {
 		return ctrl

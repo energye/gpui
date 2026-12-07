@@ -86,6 +86,7 @@ type formModel struct {
 	preserve  bool
 	width     float64
 	formName  string
+	feedbackIcons *FormFeedbackIcons
 	wake      func()
 	post      func(func()) // 异步校验完成回调的 UI 线程投递（SetState 须在 UI 线程）
 	debounceMs int

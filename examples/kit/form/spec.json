@@ -122,7 +122,7 @@
       "table": "Form",
       "parent": "form",
       "desc": "当 `Form.Item` 有 `hasFeedback` 属性时可以自定义图标",
-      "kit": "diff:DIFF-006"
+      "kit": "Props.FeedbackIcons"
     },
     {
       "name": "initialValues",
@@ -375,7 +375,7 @@
       "table": "Form.Item",
       "parent": "form.item",
       "desc": "配合 `validateStatus` 属性使用，展示校验状态图标，建议只配合 Input 组件使用 此外，它还可以通过 Icons 属性获取反馈图标。",
-      "kit": "diff:DIFF-006"
+      "kit": "FormItemProps.HasFeedback"
     },
     {
       "name": "help",
@@ -2945,13 +2945,6 @@
       "why": "依赖滚动宿主（P1）"
     },
     {
-      "id": "DIFF-006",
-      "item": "feedbackIcons / hasFeedback 动效",
-      "official": "校验中图标与成功/失败反馈",
-      "kit": "错误/警告文案已实现；图标与 validating ticker 挂账",
-      "why": "分期"
-    },
-    {
       "id": "DIFF-007",
       "item": "shouldUpdate/getValueProps/getValueFromEvent/validateStatus/messageVariables/trigger",
       "official": "渲染优化与值转换钩子",
@@ -3004,7 +2997,6 @@
     "gaps": [
       "fields 受控 DIFF-004",
       "scrollToFirstError DIFF-005",
-      "feedback 图标 DIFF-006",
       "shouldUpdate 等钩子 DIFF-007",
       "classNames/styles DIFF-009",
       "ConfigProvider DIFF-010",
@@ -3025,6 +3017,7 @@
         "校验时机",
         "动态增减",
         "异步校验/防抖/Provider",
+        "反馈图标",
         "功能 API 表"
       ],
       "apiRows": 75,
@@ -3841,6 +3834,45 @@
                 "expr": "fact:fm.async.err",
                 "expect": "",
                 "note": "初始无异步错误"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "反馈图标",
+        "cases": [
+          {
+            "name": "FM-fb1 hasFeedback 异步校验",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "fm-feedback"
+              },
+              {
+                "click": {
+                  "anchor": "fm-feedback-bad",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "ms:900"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.feedback.code",
+                "expect": "bad"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.feedback.errors",
+                "expect": 1
               }
             ]
           }

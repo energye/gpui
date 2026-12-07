@@ -1919,3 +1919,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/carousel_props.go` / `carousel_render.go` | `CarouselProps` +`DotDuration bool` | 官方 `autoplay={{dotDuration:true}}`：激活指示点 width 0→dotActiveWidth/ease-out/autoplaySpeed 进度填充；reduced-motion 冻结 |
+
+## 2026-12-08 修订（Form hasFeedback / feedbackIcons）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/form_props.go` / `form_state.go` / `form_feedback.go` | `FormProps` +`FeedbackIcons *FormFeedbackIcons`；`FormItemProps` +`HasFeedback bool`/`FeedbackIcons *FormFeedbackIcons`；`FormFeedbackIcons`（Success/Error/Warning/Validating 图标名） | 官方 hasFeedback 四态图标 + zoomIn 入场（motionDurationMid/EaseOutBack）+ validating 1s 转圈；全局/Item 级图标名覆盖 |

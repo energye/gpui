@@ -4556,3 +4556,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tour` 绿；四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（22 implemented+4 diff）；coverage PASS（api 26/26、demo 9/10、token 6/9、case 4 分区 12 例）；全库 differences 319 / gaps 269；DIFF_BACKLOG 去重待办 196、真实缺口 164。
 - **未做（如实标注）**：cover 图片/视频（DIFF-001）、classNames（DIFF-002）、getPopupContainer（DIFF-003）保留；locale 已在既有面实现。
 - **提交**：本提交（`[组件] Tour 遮罩洞口过渡`）。
+
+### 动效轮：Form hasFeedback / feedbackIcons（2026-12-08）
+
+- **实现**：官方 Form feedback icon——`Form.Item hasFeedback` 按状态显示 success/error/warning/validating 四态图标（默认 CheckCircleFilled/CloseCircleFilled/ExclamationCircleFilled/LoadingOutlined，颜色 colorSuccess/colorError/colorWarning/colorPrimary）；入场 `zoomIn`：scale .2→1 + opacity 0→1，motionDurationMid + motionEaseOutBack；validating 图标 1s/圈转圈；`Form.feedbackIcons` 全局与 Item 级图标名覆盖（empty=官方默认，非空=自定义 outlined 图标）；状态机 validating > error > warning > (touched→success)。
+- **冗余复盘**：反馈图标为 Form 专属自绘节点（`form_feedback.go`），复用共享 `cubicBezierY`/`kitMotionTicker`/`prim.PaintAntdIcon`；未改共享 Icon/Input，避免把 feedback 塞进每个输入组件；Item 布局复用 `Stack/Positioned` 覆盖在控件右缘，不新造布局容器。
+- **根因与修复层**：DIFF-006 根因=Form 只有错误文案、无 hasFeedback 图标与 validating 相位；修复在 `form_props.go`/`form_model.go`/`form_state.go`/`form_feedback.go` + 示例（10 号反馈 demo、审计/fp reduced-motion 冻结）。
+- **方案取舍**：`feedbackIcons` 以 typed `FormFeedbackIcons` 图标名承接（ReactNode 函数形态平台不可表达）；图标覆盖在控件右缘（官方 DOM 是 suffix 内部节点，桌面无 DOM、以几何等价近似）；success 以 Touched 判定（官方另有 validated 面，当前模型无该字段，按 touched 等价）；动效由 `TestFormFeedbackIconFrame`/`TestFormFeedbackStatus`/`TestFormFeedbackIconSpec` 锁形，真窗 FM-fb1 验证异步 validating→error 链。
+- **完美形态四象限**：逻辑 单测 U（状态优先级/图标规格/zoomIn 端点与中段）；视觉 Form 四主题 `--audit` failed=0 + `-fp` 重基线后 check Δ=0 U；交互 FM-fb1 异步校验真窗用例 U；动态 0.2s zoomIn + 1s validating 转圈 U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/form` 绿；四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（56 implemented+19 diff）；coverage PASS（api 28 spec 63、demo 41/45、token 11/13、case 13 分区 35 例）；API_LEDGER 补 `FormFeedbackIcons`/`FormProps.FeedbackIcons`/`FormItemProps.HasFeedback·FeedbackIcons`；全库 differences 318 / gaps 269；DIFF_BACKLOG 去重待办 195、真实缺口 163。
+- **未做（如实标注）**：fields 受控（DIFF-004）、scrollToFirstError（DIFF-005）、shouldUpdate 等钩子（DIFF-007）保留；feedbackIcons 函数形态/validateStatus 显式覆盖不在本轮。
+- **提交**：本提交（`[组件] Form hasFeedback/feedbackIcons 动效`）。

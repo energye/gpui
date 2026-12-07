@@ -47,6 +47,7 @@ const (
 	fmTiming   = "校验时机"
 	fmListDemo = "动态增减"
 	fmAsync    = "异步校验/防抖/Provider"
+	fmFeedback = "反馈图标"
 )
 
 var (
@@ -62,6 +63,7 @@ var (
 	fmOnInst     = &kit.FormInstance{}
 	fmBlurInst   = &kit.FormInstance{}
 	fmListInst   = &kit.FormInstance{}
+	fmFeedbackInst = &kit.FormInstance{}
 
 	fmMethodMsg = ""
 )
@@ -186,6 +188,53 @@ func fmAsyncForm() kit.Widget {
 		},
 	})
 	return kit.TrackedRect("fm-async", kit.ColumnSpacing(16, asyncForm, debounceForm, provider))
+}
+
+func fmFeedbackForm() kit.Widget {
+	return kit.TrackedRect("fm-feedback", kit.Form(kit.FormProps{
+		Controller: fmFeedbackInst, Width: 600,
+		FeedbackIcons: &kit.FormFeedbackIcons{Success: "smile"},
+		Children: func(f *kit.FormInstance) []kit.Widget {
+			return []kit.Widget{
+				kit.FormItem(kit.FormItemProps{
+					Form: f, Name: []string{"nick"}, Label: "Nickname", HasFeedback: true,
+					Rules: []kit.FormRule{
+						{Required: true, Message: "请输入昵称"},
+						{Min: fmNum(3), Message: "至少 3 个字符"},
+					},
+					Children: func(st kit.FormFieldState) kit.Widget {
+						return fmInput(st, "键入触发校验", "fm-feedback-nick")
+					},
+				}),
+				kit.FormItem(kit.FormItemProps{
+					Form: f, Name: []string{"code"}, Label: "Async code", HasFeedback: true,
+					Rules: []kit.FormRule{{AsyncValidator: func(v any, _ map[string]any, done func(error)) {
+						go func() {
+							time.Sleep(600 * time.Millisecond)
+							if sv, _ := v.(string); sv == "bad" {
+								done(fmt.Errorf("code 不可用"))
+								return
+							}
+							done(nil)
+						}()
+					}}},
+					Children: func(st kit.FormFieldState) kit.Widget {
+						return fmInput(st, "输入 bad 触发 validating→error", "fm-feedback-code")
+					},
+				}),
+				kit.FormItem(kit.FormItemProps{
+					Form: f,
+					Children: func(kit.FormFieldState) kit.Widget {
+						return kit.RowSpacing(12,
+							fmBtn("Type bad", "fm-feedback-bad", false, func() { f.SetFieldValue([]string{"code"}, "bad") }),
+							fmBtn("Type valid", "fm-feedback-ok", false, func() { f.SetFieldValue([]string{"code"}, "ok") }),
+							fmBtn("Reset", "fm-feedback-reset", false, func() { f.ResetFields() }),
+						)
+					},
+				}),
+			}
+		},
+	}))
 }
 
 func fmBasicForm() kit.Widget {
@@ -532,6 +581,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	listVal := fmListInst.GetFieldValue([]string{"users"})
 	out["fm.list.count"] = fmCount(listVal)
 	out["fm.list.first0"] = fmStr(fmListInst.GetFieldValue([]string{"users", "0", "first"}))
+	out["fm.feedback.errors"] = len(fmFeedbackInst.ErrorFields())
+	out["fm.feedback.code"] = fmStr(fmFeedbackInst.GetFieldValue([]string{"code"}))
 	return out
 }
 
@@ -563,7 +614,7 @@ func fmPageMeta() doc.Meta {
 			"表单（对齐 antd Form 6.5.1：数据域、校验状态机、布局三段式）",
 			"字段绑定为显式 builder(FieldState)（React clone-child 语义挂 DIFF）；Input 家族作 Item 载荷",
 			"度量官方 prepareComponentToken verbatim（label 高=controlHeight 32、项距 marginLG 24、冒号 2/8、错误距 4/字号 12）",
-			"已实现：异步 validator/防抖/Form.Provider；未实现：fields 受控、scrollToFirstError、hasFeedback 动效（见 PROGRESS DIFF）",
+			"已实现：异步 validator/防抖/Form.Provider、hasFeedback/feedbackIcons（zoomIn 入场 + validating 转圈）；未实现：fields 受控、scrollToFirstError（见 PROGRESS DIFF）",
 		},
 		Demos: []doc.Demo{
 			{Title: fmBasic, Note: "官方 basic：两字段 + 提交/重置，onChange 默认校验。", Build: func(ctx kit.BuildContext) kit.Widget { return fmBasicForm() }},
@@ -576,6 +627,7 @@ func fmPageMeta() doc.Meta {
 			{Title: fmTiming, Note: "官方 校验时机：onChange 键入即验 vs onBlur 失焦才验。", Build: func(ctx kit.BuildContext) kit.Widget { return fmTimingForms() }},
 			{Title: fmListDemo, Note: "官方 动态增减：Form.List add/remove（可提交数组）。", Build: func(ctx kit.BuildContext) kit.Widget { return fmListForm() }},
 			{Title: fmAsync, Note: "异步 validator（validating 态回写）+ validateDebounce 防抖 + Form.Provider 聚合事件。", Build: func(ctx kit.BuildContext) kit.Widget { return fmAsyncForm() }},
+			{Title: fmFeedback, Note: "官方 hasFeedback：成功/失败图标 zoomIn + 异步 validating 转圈（全局 feedbackIcons 自定义成功图标）。", Build: func(ctx kit.BuildContext) kit.Widget { return fmFeedbackForm() }},
 		},
 		API: formAPITable(),
 	}
@@ -612,10 +664,14 @@ func main() {
 	}
 
 	cfg := kit.AppConfig{Name: "kit-form", Theme: uitest.ThemeTokens(*themeName)}
+	if *auditReal {
+		// 动效窗审计：反馈图标 zoomIn/validating 转圈会扰动帧断言，审计车道 reduced-motion 冻结。
+		cfg.Motion = kit.MotionConfig{Enabled: true, ReducedMotion: true}
+	}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
-		Title: "gpui kit form — 9 official demos + API 表", Width: windowW, Height: windowH,
+		Title: "gpui kit form — 10 official demos + API 表", Width: windowW, Height: windowH,
 		Decorations: true, Resizable: true,
 	}, fmPage{})
 	if err != nil {
@@ -674,6 +730,7 @@ func main() {
 
 func fpRunForm(mode, fpPath, themeName string) {
 	cfg := kit.AppConfig{Name: "kit-form-fp", Theme: uitest.ThemeTokens(themeName)}
+	cfg.Motion = kit.MotionConfig{Enabled: true, ReducedMotion: true} // 指纹车道冻结反馈图标动效
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
