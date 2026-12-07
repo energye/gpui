@@ -203,17 +203,8 @@ func (in *MentionsInstance) refresh() {
 				lh = 250
 			}
 			// 虚拟滚动：scrollY 钳制到 [0, 内容高-可见高]。
-			contentH := float64(len(opts)) * in.r.OptionHeight
-			maxScroll := contentH - lh
-			if maxScroll < 0 {
-				maxScroll = 0
-			}
-			if in.scrollY > maxScroll {
-				in.scrollY = maxScroll
-			}
-			if in.scrollY < 0 {
-				in.scrollY = 0
-			}
+			vr := VirtualRange{Offset: in.scrollY, Viewport: lh, Extent: in.r.OptionHeight, Count: len(opts)}
+			in.scrollY = vr.ClampOffset()
 			in.list = prim.NewCustomPaint(w, lh, in.paintList, true, nil)
 			in.list.SetDebugName("mentions-list-" + in.props.TrackID)
 		} else {
@@ -422,7 +413,7 @@ func (in *MentionsInstance) onPanelTapAt(x, y float64) {
 		return
 	}
 	opts := in.filteredOptions()
-	idx := int((y + in.scrollY) / in.r.OptionHeight)
+	idx := (VirtualRange{Extent: in.r.OptionHeight, Count: len(opts)}).IndexAt(y + in.scrollY)
 	if idx >= 0 && idx < len(opts) && !opts[idx].Disabled {
 		in.selectOption(opts[idx])
 	}
@@ -437,18 +428,13 @@ func (in *MentionsInstance) onListWheel(ev input.PointerEvent) bool {
 	if lh > 250 {
 		lh = 250
 	}
-	contentH := float64(len(in.filteredOptions())) * in.r.OptionHeight
-	maxScroll := contentH - lh
-	if maxScroll <= 0 {
+	vr := VirtualRange{Offset: in.scrollY, Viewport: lh, Extent: in.r.OptionHeight, Count: len(in.filteredOptions())}
+	if vr.ContentHeight() <= lh {
 		return false
 	}
 	in.scrollY += ev.ScrollY
-	if in.scrollY < 0 {
-		in.scrollY = 0
-	}
-	if in.scrollY > maxScroll {
-		in.scrollY = maxScroll
-	}
+	vr.Offset = in.scrollY
+	in.scrollY = vr.ClampOffset()
 	if in.props.OnPopupScroll != nil {
 		in.props.OnPopupScroll(in.scrollY)
 	}

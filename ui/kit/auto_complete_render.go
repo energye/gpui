@@ -277,17 +277,8 @@ func (in *AutoCompleteInstance) refresh() {
 	if in.open {
 		if lh, show := in.popupHeight(); show {
 			// 虚拟滚动：把 scrollY 钳制到 [0, 内容高-可见高]。
-			contentH := float64(len(in.rows())) * in.r.OptionHeight
-			maxScroll := contentH - lh
-			if maxScroll < 0 {
-				maxScroll = 0
-			}
-			if in.scrollY > maxScroll {
-				in.scrollY = maxScroll
-			}
-			if in.scrollY < 0 {
-				in.scrollY = 0
-			}
+			vr := VirtualRange{Offset: in.scrollY, Viewport: lh, Extent: in.r.OptionHeight, Count: len(in.rows())}
+			in.scrollY = vr.ClampOffset()
 			in.list = prim.NewCustomPaint(popW, lh, in.paintList, true, nil)
 			in.list.SetDebugName("autocomplete-list-" + in.props.TrackID)
 		}
@@ -364,7 +355,7 @@ func (in *AutoCompleteInstance) dismiss() {
 
 func (in *AutoCompleteInstance) onListTapAt(x, y float64) {
 	rows := in.rows()
-	idx := int((y + in.scrollY) / in.r.OptionHeight)
+	idx := (VirtualRange{Extent: in.r.OptionHeight, Count: len(in.rows())}).IndexAt(y + in.scrollY)
 	if idx >= 0 && idx < len(rows) && rows[idx].kind == acRowOption && !rows[idx].opt.Disabled {
 		in.selectOption(rows[idx].opt, false)
 	}
@@ -376,18 +367,13 @@ func (in *AutoCompleteInstance) onListWheel(ev input.PointerEvent) bool {
 		return false
 	}
 	lh, show := in.popupHeight()
-	contentH := float64(len(in.rows())) * in.r.OptionHeight
-	maxScroll := contentH - lh
-	if !show || maxScroll <= 0 {
+	vr := VirtualRange{Offset: in.scrollY, Viewport: lh, Extent: in.r.OptionHeight, Count: len(in.rows())}
+	if !show || vr.ContentHeight() <= lh {
 		return false
 	}
 	in.scrollY += ev.ScrollY // 滚轮下滚(ScrollY>0) → 可见区下移
-	if in.scrollY < 0 {
-		in.scrollY = 0
-	}
-	if in.scrollY > maxScroll {
-		in.scrollY = maxScroll
-	}
+	vr.Offset = in.scrollY
+	in.scrollY = vr.ClampOffset()
 	if in.props.OnPopupScroll != nil {
 		in.props.OnPopupScroll(in.scrollY)
 	}

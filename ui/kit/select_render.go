@@ -232,16 +232,8 @@ func (in *SelectInstance) buildRows() {
 
 // clampScroll clamps scrollTop into [0, contentH-listH] after a rebuild.
 func (in *SelectInstance) clampScroll() {
-	max := in.contentH - in.listH
-	if max < 0 {
-		max = 0
-	}
-	if in.scrollTop < 0 {
-		in.scrollTop = 0
-	}
-	if in.scrollTop > max {
-		in.scrollTop = max
-	}
+	r := VirtualRange{Offset: in.scrollTop, Viewport: in.listH, Extent: in.r.OptionHeight, Count: len(in.rows)}
+	in.scrollTop = r.ClampOffset()
 }
 
 // clampActive keeps the keyboard-highlight index valid.
@@ -424,7 +416,7 @@ func (in *SelectInstance) onTapAt(x, y float64) {
 
 // onPanelTapAt routes a click inside the dropdown row area (popup content).
 func (in *SelectInstance) onPanelTapAt(x, y float64) {
-	idx := int((y + in.scrollTop) / in.r.OptionHeight)
+	idx := (VirtualRange{Extent: in.r.OptionHeight, Count: len(in.rows)}).IndexAt(y + in.scrollTop)
 	if idx >= 0 && idx < len(in.rows) && in.rows[idx].kind == selRowOption && !in.rows[idx].opt.Disabled {
 		in.selectOption(in.rows[idx].opt)
 	}
@@ -685,13 +677,10 @@ func (in *SelectInstance) paintList(pc *rendering.PaintContext, size rendering.S
 	useVirtual := !in.props.VirtualSet || in.props.Virtual
 	start, end := 0, len(in.rows)
 	if useVirtual {
-		start = int(in.scrollTop / h)
-		end = int((in.scrollTop+view)/h) + 1
-		if start < 0 {
-			start = 0
-		}
-		if end > len(in.rows) {
-			end = len(in.rows)
+		r := VirtualRange{Offset: in.scrollTop, Viewport: view, Extent: h, Count: len(in.rows)}
+		start, end = r.Bounds(1)
+		if end < start {
+			end = start
 		}
 	}
 	for i := start; i < end; i++ {

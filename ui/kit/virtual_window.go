@@ -16,11 +16,11 @@ package kit
 
 // ScrollWindow carries the live window state for VirtualWindow.
 type ScrollWindow struct {
-	Offset  float64
-	Height  float64
-	Extent  float64
-	Over    int // overscan rows above/below the viewport
-	wake    func()
+	Offset float64
+	Height float64
+	Extent float64
+	Over   int // overscan rows above/below the viewport
+	wake   func()
 }
 
 // NewScrollWindow builds a window controller.
@@ -55,20 +55,8 @@ func (c *ScrollWindow) Range(count int) (int, int) {
 	if c == nil || c.Extent <= 0 || count <= 0 {
 		return 0, 0
 	}
-	first := int(c.Offset / c.Extent)
-	last := first
-	if c.Height > 0 {
-		last = int((c.Offset + c.Height) / c.Extent)
-	}
-	first -= c.Over
-	last += c.Over
-	if first < 0 {
-		first = 0
-	}
-	if last >= count {
-		last = count - 1
-	}
-	return first, last
+	r := VirtualRange{Offset: c.Offset, Viewport: c.Height, Extent: c.Extent, Count: count}
+	return r.Bounds(c.Over)
 }
 
 // Mounted reports the mounted row count（虚拟化证据）.
@@ -78,6 +66,77 @@ func (c *ScrollWindow) Mounted(count int) int {
 		return 0
 	}
 	return last - first + 1
+}
+
+// VirtualRange is the pure geometry shared by custom-paint virtual lists and
+// VirtualWindow/ScrollWindow (no rendering or row model assumptions).
+type VirtualRange struct {
+	Offset   float64
+	Viewport float64
+	Extent   float64
+	Count    int
+}
+
+// ContentHeight returns Count*Extent (negative extents clamp to 0).
+func (v VirtualRange) ContentHeight() float64 {
+	if v.Extent <= 0 || v.Count <= 0 {
+		return 0
+	}
+	return float64(v.Count) * v.Extent
+}
+
+// ClampOffset limits Offset to [0, contentHeight-viewport].
+func (v VirtualRange) ClampOffset() float64 {
+	max := v.ContentHeight() - v.Viewport
+	if max < 0 {
+		max = 0
+	}
+	if v.Offset < 0 {
+		return 0
+	}
+	if v.Offset > max {
+		return max
+	}
+	return v.Offset
+}
+
+// Bounds returns inclusive first/last indexes to render with overscan.
+func (v VirtualRange) Bounds(overscan int) (int, int) {
+	if v.Extent <= 0 || v.Count <= 0 {
+		return 0, -1
+	}
+	if overscan < 0 {
+		overscan = 0
+	}
+	first := int(v.Offset / v.Extent)
+	last := first
+	if v.Viewport > 0 {
+		last = int((v.Offset + v.Viewport) / v.Extent)
+	}
+	first -= overscan
+	last += overscan
+	if first < 0 {
+		first = 0
+	}
+	if last >= v.Count {
+		last = v.Count - 1
+	}
+	if last < first {
+		return 0, -1
+	}
+	return first, last
+}
+
+// IndexAt maps an absolute content-space y to a row index (-1 outside).
+func (v VirtualRange) IndexAt(y float64) int {
+	if v.Extent <= 0 || y < 0 {
+		return -1
+	}
+	i := int(y / v.Extent)
+	if i < 0 || i >= v.Count {
+		return -1
+	}
+	return i
 }
 
 // VirtualWindow mounts only the visible rows of a fixed-extent list.

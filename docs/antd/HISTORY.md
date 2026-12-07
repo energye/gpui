@@ -4277,17 +4277,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：其余 336 条差异按能力池继续清零（动效/虚拟滚动/拖拽/异步/API 平台面等）。
 - **提交**：本提交（`[组件] 源码-文档剩余项同步`）。
 
-### 收敛轮（弹层 motion 状态机 + Message/Notification/Wave ticker 去重，2026-12-07）
+### 收敛轮（弹层 motion 状态机 + Message/Notification/Wave ticker + 虚拟列表窗口，2026-12-07）
 
 - **问题**：审计发现 Tooltip/Popover/Popconfirm/Modal/Drawer 五处各自定义 `xxxMotionTicker` + `syncMotionTicker`，逻辑完全同构（约 100 行重复）；`popup_motion_state.go` 只保留共享 ticker，不再保留死状态类型。
-- **实现**：①`popupMotionState{Progress,Closing,Animating}` + BeginOpen/BeginClose/Step/Running 替换 Tooltip/Popover/Popconfirm/Modal/Drawer 五份实例状态机；②通用 `popupMotionTicker + syncPopupMotionTicker` 替换五份 state ticker；③Message/Notification 宿主 ticker 改复用同一 generic ticker（advance 闭包保留 Core.Tick/进度重绘）；④Button/Checkbox/Radio/Switch 的 wave ticker 同样改复用 generic ticker，删除四份类型与 sync 实现。
-- **验收**：`go build ./examples/...` 绿；全窗 headless regression 92/92 pass；单测 `TestTooltipPopoverPopconfirmMotion`/`TestModalDrawerMotion`/`TestButtonWave...` 绿；全窗真窗回归：92 windows、build_fail=0；仅 16 个 infra/legacy（无真窗 audit 通道）与已知 K17 config-provider 失败，其余业务窗全部 0 失败。
-- **冗余复盘**：ticker 类型 5+2+4→1；实例 enter/leave 状态机 5→1；各组件只保留 `syncPopup/AfterClose/refresh` 业务回调与自己的绘制。
+- **实现**：①`popupMotionState{Progress,Closing,Animating}` + BeginOpen/BeginClose/Step/Running 替换 Tooltip/Popover/Popconfirm/Modal/Drawer 五份实例状态机；②通用 `popupMotionTicker + syncPopupMotionTicker` 替换五份 state ticker；③Message/Notification 宿主 ticker 改复用同一 generic ticker（advance 闭包保留 Core.Tick/进度重绘）；④Button/Checkbox/Radio/Switch 的 wave ticker 同样改复用 generic ticker，删除四份类型与 sync 实现；⑤新增 `VirtualRange` 纯几何 helper（ContentHeight/ClampOffset/Bounds/IndexAt），Select/AutoComplete/Mentions 的 scroll 钳制/窗口起止/命中索引与 `ScrollWindow.Range`（Table VirtualWindow 使用）统一复用。
+- **验收**：`go build ./examples/...` 绿；全窗 headless regression 92/92 pass；相关单测（motion/wave/虚拟滚动）全绿；受影响组件真窗审计 Select/AutoComplete/Mentions/Table 均 0 失败；全窗真窗回归 92 windows、build_fail=0，业务窗除已知 K17 config-provider 与 infra/legacy 外全绿。
+- **冗余复盘**：ticker 类型 5+2+4→1；实例 enter/leave 状态机 5→1；虚拟窗口公式 4 处→1（`VirtualRange`）；各组件只保留业务回调/行高/分组绘制。
 - **根因与修复层**：根因=实现动效时复制了宿主 ticker 模板；修复在共享 `ui/kit` 组件层。
 - **方案取舍**：先抽无行为 ticker 管线（风险最低），实例状态机抽象留下一步，避免一次性大改造成回归。
 - **完美形态四象限**：代码结构 U；API/视觉/交互/动态无变化。
-- **未做（如实标注）**：Select/AutoComplete/Mentions 虚拟列表窗口计算仍未抽共享 helper；其余组件业务差异按能力池继续。
-- **提交**：本提交（`[组件] 弹层 motion 状态机 + Message/Notification/Wave ticker 收敛`）。
+- **未做（如实标注）**：其余组件业务差异按能力池继续；虚拟列表只抽数学，不强行统一各行模型。
+- **提交**：本提交（`[组件] 弹层/Message/Notification/Wave ticker + VirtualRange 收敛`）。
 
 
 
