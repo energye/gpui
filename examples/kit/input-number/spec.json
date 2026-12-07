@@ -1441,11 +1441,9 @@
     "demoCoverage": "basic/size/controls/formatter/precision/status/variant/disabled/prefix/addon 全实现",
     "fixtures": "inm#0 基本 / inm#1 带步进 / inm#2 size-small / inm#3 size-large / inm#4 precision / inm#5 范围 / inm#6 disabled",
     "gaps": [
-      "Form.Item(DIFF-001)",
+      "Form.Item 组合（F5）",
       "classNames(DIFF-003)",
-      "键盘滚轮(DIFF-005)",
-      "formatter函数(DIFF-006)",
-      "spinner(DIFF-008)"
+      "formatter函数(DIFF-006)"
     ],
     "perf": {
       "mount_ms": 3.06,
@@ -2257,9 +2255,7 @@
       "Form.Item F5",
       "addon deprecated",
       "classNames C11",
-      "键盘滚轮",
       "formatter函数",
-      "spinner",
       "style-class/_semantic 工具不入窗"
     ]
   },

@@ -4269,7 +4269,7 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **同步方法**：扫描全部 91 份 `examples/kit/*/spec.json` 的 differences/gaps 与 API `kit` 标注；对 34 条“kit/why 写已实现/已接”的差异逐条对照组件源码 grep（字段、绘制、事件消费）。
 - **确认并删除的假账（源码已实现、纯文档残留）**：Mentions DIFF-001（PopupHost 定位/flip）/DIFF-002（placement）；Button DIFF-004（preset 色阶 `buttonPresetFace/GeneratePalette`）；Upload DIFF-004（locale/RTL 已接）；ColorPicker DIFF-004（locale/RTL 已实现）；Typography DIFF-006（Segments 内联混排已实现）。
 - **保留项（源码核对为部分实现）**：Mentions/Select/Form 的 IME、Button href/Group、Cascader 配置面、ConfigProvider 分期、Tree/TreeSelect 虚拟滚动、Rate tooltips/回调、Tooltip/Popover/Popconfirm align/pointAtCenter 等——kit 文案已写明“已实现部分 + 未做部分”，保留差异属实。
-- **同步结果**：91 份 spec、differences 总数 362→336；涉及的 5 组件 API/coverage 复核 red=0。PROGRESS 的 🟩 仍按“门禁自洽”口径，不代表 strict 差异集清零；本表差异数才是后续清零队列。
+- **同步结果**：91 份 spec、differences 总数 362→336；另修 input/input-number `gaps` 中 4 处已失效 DIFF 引用（DIFF-001/005/008），image/pagination PROGRESS 旧编号文案同步；涉及组件 API/coverage 复核 red=0。PROGRESS 的 🟩 仍按“门禁自洽”口径，不代表 strict 差异集清零；本表差异数才是后续清零队列。
 - **冗余复盘**：只删文档重复项，无代码/能力变动；所有删除项均已用源码路径核对（Mentions popupPlacement、buttonPresetFace、Upload rtl/ResolveUploadLocale、ColorPicker locale/RTL、Typography Segments）。
 - **根因与修复层**：根因=历史差异表未随源码实现回填；修复在 spec 真源层。
 - **方案取舍**：部分实现项不拆成多条假“已实现”差异，保留原差异并明确剩余子项；strict 清零按源码证据逐步推进。
