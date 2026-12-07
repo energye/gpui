@@ -18,6 +18,16 @@ type ProgressSuccess struct {
 	StrokeColor string
 }
 
+// ProgressGradient is the official strokeColor gradient object.
+// Two forms: From/To/Direction (CSS linear-gradient direction string), or
+// Stops keyed by percentage ("0%", "50%", "100%") for multi-stop gradients.
+type ProgressGradient struct {
+	From      string
+	To        string
+	Direction string
+	Stops     map[string]string
+}
+
 // ProgressProps configures one Progress (official ProgressProps).
 type ProgressProps struct {
 	Percent       float64
@@ -25,8 +35,9 @@ type ProgressProps struct {
 	Status        string // success | exception | normal | active
 	ShowInfo      bool
 	ShowInfoSet   bool
-	StrokeColor   string
-	RailColor     string
+	StrokeColor    string
+	StrokeGradient *ProgressGradient // official strokeColor object form
+	RailColor      string
 	TrailColor    string // deprecated alias
 	StrokeLinecap string // round | butt | square
 	Size          string // small | medium | number

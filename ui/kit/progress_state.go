@@ -21,8 +21,9 @@ func (w progressWidget) CreateState() State { return &progressState{props: w.pro
 
 type progressState struct {
 	StateBase
-	props ProgressProps
-	inst  *ProgressInstance
+	props  ProgressProps
+	inst   *ProgressInstance
+	ticker *kitMotionTicker
 }
 
 func (s *progressState) DidUpdateWidget(old, next Widget) {
@@ -37,7 +38,14 @@ func (s *progressState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	syncKitMotionTicker(ctx, &s.ticker, s.inst.motionRunning(), s.inst.advanceMotion)
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
-func (s *progressState) Dispose() { s.inst = nil }
+func (s *progressState) Dispose() {
+	if s.ticker != nil {
+		removeStateTicker(s.Context(), s.ticker)
+		s.ticker = nil
+	}
+	s.inst = nil
+}

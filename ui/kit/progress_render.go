@@ -15,6 +15,8 @@ package kit
 // 圆弧轨道 + 圆弧进度 + 中心信息文本。
 
 import (
+	"math"
+
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
@@ -28,12 +30,19 @@ type ProgressInstance struct {
 	face  *rendering.RenderBox
 	outer rendering.RenderObject
 	w, h  float64
+	// status=active 扫光相位（秒，2.4s 循环）。
+	phase float64
+	// percent 过渡（官方 track transition: all motionDurationSlow motionEaseInOutCirc）。
+	percentFrom float64
+	percentTo   float64
+	percentT    float64 // 0..1，1=已到目标
 }
 
 // BuildProgress constructs one Progress render subtree.
 func BuildProgress(ctx ScopeCtx, p ProgressProps) *ProgressInstance {
 	c := ctx.Normalize()
 	in := &ProgressInstance{props: p, ctx: c, r: ResolveProgress(c.Theme)}
+	in.percentFrom, in.percentTo, in.percentT = p.Percent, p.Percent, 1
 	in.refresh()
 	return in
 }
@@ -104,7 +113,8 @@ func (in *ProgressInstance) paintLine(pc *rendering.PaintContext, size rendering
 	rendering.FillRoundRect(pc, 0, by, barW, lh, radius, railCol.R, railCol.G, railCol.B, railCol.A)
 	// 填充条。
 	fillCol := progressBarColor(r, in.props)
-	pct := in.props.Percent
+	gradStops := progressGradientStops(in.props.StrokeGradient)
+	pct := in.currentPercent()
 	if pct < 0 {
 		pct = 0
 	}
@@ -140,7 +150,20 @@ func (in *ProgressInstance) paintLine(pc *rendering.PaintContext, size rendering
 	} else {
 		fw := barW * pct / 100
 		if fw > 0 {
-			rendering.FillRoundRect(pc, 0, by, fw, lh, radius, fillCol.R, fillCol.G, fillCol.B, fillCol.A)
+			if gradStops != nil {
+				paintLineGradient(pc, 0, by, fw, lh, radius, gradStops, in.props.StrokeGradient.Direction)
+			} else {
+				rendering.FillRoundRect(pc, 0, by, fw, lh, radius, fillCol.R, fillCol.G, fillCol.B, fillCol.A)
+			}
+		}
+		// status=active：官方 track:after 扫光（colorBgContainer，2.4s 无限循环）。
+		if in.props.Status == "active" {
+			if ox, ow, alpha := progressActiveOverlay(in.phase, fw); ow > 0 && alpha > 0 {
+				c := r.BgContainer
+				pc.PushClipRRect(0, by, fw, lh, radius)
+				rendering.FillRoundRect(pc, ox, by, ow, lh, radius, c.R, c.G, c.B, c.A*alpha)
+				pc.PopClip()
+			}
 		}
 	}
 	// success 段：在填充条内叠加成功色段（从 success.Percent 起点）。
@@ -169,30 +192,31 @@ func (in *ProgressInstance) paintCircle(pc *rendering.PaintContext, size renderi
 	stroke := ProgressStrokeWidth(in.props) / 100 * d
 	radius := d/2 - stroke/2
 	cx, cy := d/2, d/2
-	// 起始角：dashboard 顶部缺口，circle 从顶部（-90°）。
-	startAngle := -90.0
-	sweep := 360.0
+	// 起始角：dashboard 顶部缺口，circle 从顶部（-90°）。StrokeArc 吃弧度。
+	startAngle := -math.Pi / 2
+	sweep := 2 * math.Pi
 	if in.props.Type == "dashboard" {
-		gap := ProgressGapDegree(in.props)
+		gap := ProgressGapDegree(in.props) * math.Pi / 180
 		// gapPosition：缺口方向（默认 top）。
-		base := -90.0
+		base := -math.Pi / 2
 		switch in.props.GapPosition {
 		case "bottom":
-			base = 90.0
+			base = math.Pi / 2
 		case "left":
-			base = 180.0
+			base = math.Pi
 		case "right":
-			base = 0.0
+			base = 0
 		}
 		startAngle = base + gap/2
-		sweep = 360 - gap
+		sweep = 2*math.Pi - gap
 	}
 	// 轨道圆弧（灰色）。
 	railCol := r.RemainingColor
 	rendering.StrokeArc(pc, cx, cy, radius, startAngle, startAngle+sweep, stroke, railCol.R, railCol.G, railCol.B, railCol.A)
 	// 进度圆弧。
 	fillCol := progressBarColor(r, in.props)
-	pct := in.props.Percent
+	gradStops := progressGradientStops(in.props.StrokeGradient)
+	pct := in.currentPercent()
 	if pct < 0 {
 		pct = 0
 	}
@@ -202,7 +226,7 @@ func (in *ProgressInstance) paintCircle(pc *rendering.PaintContext, size renderi
 	if in.props.Steps > 0 {
 		n := in.props.Steps
 		segSweep := sweep / float64(n)
-		gapSweep := 2.0
+		gapSweep := 2.0 * math.Pi / 180
 		filled := pct / 100 * float64(n)
 		for i := 0; i < n; i++ {
 			if float64(i) >= filled {
@@ -213,7 +237,11 @@ func (in *ProgressInstance) paintCircle(pc *rendering.PaintContext, size renderi
 			rendering.StrokeArc(pc, cx, cy, radius, a1, a2, stroke, fillCol.R, fillCol.G, fillCol.B, fillCol.A)
 		}
 	} else if pct > 0 {
-		rendering.StrokeArc(pc, cx, cy, radius, startAngle, startAngle+sweep*pct/100, stroke, fillCol.R, fillCol.G, fillCol.B, fillCol.A)
+		if gradStops != nil {
+			paintCircleGradient(pc, cx, cy, radius, d, startAngle, sweep, stroke, pct, gradStops)
+		} else {
+			rendering.StrokeArc(pc, cx, cy, radius, startAngle, startAngle+sweep*pct/100, stroke, fillCol.R, fillCol.G, fillCol.B, fillCol.A)
+		}
 	}
 	// 中心信息文本。
 	if ProgressShowInfo(in.props) {
@@ -249,8 +277,65 @@ func (in *ProgressInstance) Outer() rendering.RenderObject {
 	return in.outer
 }
 
+// motionOn reports whether Progress animations may run (active / percent transition).
+func (in *ProgressInstance) motionOn() bool {
+	return in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
+}
+
+// activeOn reports status=active shimmer (official: line only).
+func (in *ProgressInstance) activeOn() bool {
+	return in.motionOn() && in.props.Status == "active" && in.props.Type != "circle" && in.props.Type != "dashboard"
+}
+
+// motionRunning reports whether the ticker must stay active.
+func (in *ProgressInstance) motionRunning() bool {
+	return in.activeOn() || (in.motionOn() && in.percentT < 1)
+}
+
+// advanceMotion advances the 2.4s active shimmer and the 0.3s percent transition.
+func (in *ProgressInstance) advanceMotion(dt float64) bool {
+	if in.activeOn() {
+		in.phase = math.Mod(in.phase+dt, 2.4)
+	}
+	if in.percentT < 1 {
+		if in.motionOn() {
+			in.percentT += dt / 0.3
+			if in.percentT >= 1 {
+				in.percentT = 1
+				in.percentFrom = in.percentTo
+			}
+		} else {
+			in.percentT = 1
+			in.percentFrom = in.percentTo
+		}
+	}
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	return in.motionRunning()
+}
+
+// currentPercent returns the animated track percent (info text stays on target).
+func (in *ProgressInstance) currentPercent() float64 {
+	if in.percentT >= 1 || !in.motionOn() {
+		return in.percentTo
+	}
+	e := progressEaseInOutCirc(in.percentT)
+	return in.percentFrom + (in.percentTo-in.percentFrom)*e
+}
+
 // updateProps swaps props and refreshes.
 func (in *ProgressInstance) updateProps(p ProgressProps) {
+	if p.Percent != in.percentTo {
+		if in.motionOn() {
+			in.percentFrom = in.currentPercent()
+			in.percentT = 0
+		} else {
+			in.percentFrom = p.Percent
+			in.percentT = 1
+		}
+		in.percentTo = p.Percent
+	}
 	in.props = p
 	in.refresh()
 }

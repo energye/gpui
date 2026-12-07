@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **200 条**：C11-A 待功能化 **32** 条、真实能力缺口 **168** 条（原始条目含 gaps 复述共 283 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **199 条**：C11-A 待功能化 **32** 条、真实能力缺口 **167** 条（原始条目含 gaps 复述共 283 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -146,7 +146,6 @@
 | popconfirm | DIFF | DIFF-001 | 浮层自定义对齐/箭头指向中心 | 其他组件能力 | 桌面可实现的能力缺口 | align/pointAtCenter(DIFF-001) |
 | popconfirm | DIFF | DIFF-005 | 异步关闭/promise 与内容控件 | Widget/渲染槽 | 异步关闭/promise 为真实能力；内容/icon Widget 槽可 C11-A 承接 | 异步关闭/内容控件(DIFF-005) |
 | popover | DIFF | DIFF-001 | 浮层自定义对齐/箭头指向中心 | 其他组件能力 | 桌面可实现的能力缺口 | align/pointAtCenter(DIFF-001) |
-| progress | DIFF | DIFF-001 | 渐变/active 动效 | 动效/过渡 | 桌面可实现的能力缺口 | 渐变/active(DIFF-001) |
 | progress | DIFF | DIFF-003 | percentPosition/gapPlacement | 浮层对齐/placement | 桌面可实现的能力缺口 | percentPosition(DIFF-003) |
 | radio | DIFF | DIFF-007 | onFocus/onBlur/ref focus()/blur() | 焦点/键盘 | 桌面可实现的能力缺口 | 焦点回调 DIFF-007 |
 | radio | DIFF | DIFF-008 | Group name | 数据/受控/高级配置 | 桌面可实现的能力缺口 | Group name DIFF-008 |
@@ -251,7 +250,7 @@
 | popconfirm | 0 | 2 | 1 | 1 | 0 | 0 |
 | result | 0 | 2 | 4 | 0 | 0 | 0 |
 | affix | 1 | 1 | 0 | 0 | 0 | 0 |
-| progress | 0 | 2 | 1 | 0 | 0 | 0 |
+| progress | 0 | 1 | 1 | 0 | 0 | 0 |
 | tree-select | 1 | 1 | 1 | 0 | 0 | 0 |
 | input-number | 0 | 2 | 0 | 0 | 1 | 0 |
 | popover | 1 | 1 | 1 | 1 | 0 | 0 |

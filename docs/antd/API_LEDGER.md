@@ -1905,3 +1905,11 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/alert_props.go` / `alert_widget.go` | `AlertProps` +`AfterClose func()`；state smooth-closed（height/opacity 相位 + ticker） | 官方 closable.afterClose：关闭动画结束后回调；reduced-motion 即时收尾 |
 | rendering | `ui/rendering/height_transition.go` | +`RenderHeightTransition`（Progress/OffsetTop）、`NewHeightTransition` | 自然布局子内容 + 按 Progress 报高并裁剪；`structuralNode()`，子内容边界为缓存单元 |
+
+## 2026-12-07 修订（Progress 渐变/active 动效）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/progress_props.go` / `progress_gradient.go` | `ProgressProps` +`StrokeGradient *ProgressGradient`；`ProgressGradient`（From/To/Direction/Stops） | 官方 strokeColor object 双形式（from/to/direction 与百分比多停靠点）；line 沿进度方向线性、circle/dashboard 水平线性（SVG x1=100%→x2=0%） |
+| kit | `ui/kit/progress_render.go` / `progress_state.go` | `ProgressInstance` active 扫光相位（2.4s/motionEaseOutQuint）+ percent 轨道过渡（0.3s/EaseInOutCirc）+ `progressState` ticker | 官方 status=active track:after keyframes（仅 line）+ track transition；环弧角度单位修正（StrokeArc 弧度） |
+| kit | `ui/kit/progress_theme.go` | `ProgressResolved` +`BgContainer` | active 扫光色 = colorBgContainer |

@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Progress 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// 渐变/active 动效(DIFF-001)/classNames(DIFF-002)/自定义 format 函数(DIFF-003) 挂账。
+// classNames(DIFF-002)/自定义 format 函数(DIFF-003) 挂账。
 //
 //	go run ./examples/kit/progress [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -36,10 +36,11 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	prLine    = "线形"
-	prSteps   = "分段"
-	prCircle  = "环形"
-	prStatus  = "状态"
+	prLine     = "线形"
+	prSteps    = "分段"
+	prCircle   = "环形"
+	prStatus   = "状态"
+	prGradient = "渐变"
 )
 
 type prFixture struct {
@@ -70,11 +71,38 @@ func prFixtures() []prFixture {
 	f3.Percent = 70
 	f3.Status = "exception"
 
+	f4 := def
+	f4.TrackID = "pr#4"
+	f4.Percent = 99.9
+	f4.StrokeGradient = &kit.ProgressGradient{Stops: map[string]string{"0%": "#108ee9", "100%": "#87d068"}}
+
+	f5 := def
+	f5.TrackID = "pr#5"
+	f5.Percent = 50
+	f5.Status = "active"
+	f5.StrokeGradient = &kit.ProgressGradient{From: "#108ee9", To: "#87d068"}
+
+	f6 := def
+	f6.TrackID = "pr#6"
+	f6.Type = "circle"
+	f6.Percent = 90
+	f6.StrokeGradient = &kit.ProgressGradient{Stops: map[string]string{"0%": "#108ee9", "100%": "#87d068"}}
+
+	f7 := def
+	f7.TrackID = "pr#7"
+	f7.Type = "circle"
+	f7.Percent = 93
+	f7.StrokeGradient = &kit.ProgressGradient{Stops: map[string]string{"0%": "#87d068", "50%": "#ffe58f", "100%": "#ffccc7"}}
+
 	return []prFixture{
 		{ID: "pr#0", Demo: prLine, Props: f0},
 		{ID: "pr#1", Demo: prSteps, Props: f1},
 		{ID: "pr#2", Demo: prCircle, Props: f2},
 		{ID: "pr#3", Demo: prStatus, Props: f3},
+		{ID: "pr#4", Demo: prGradient, Props: f4},
+		{ID: "pr#5", Demo: prGradient, Props: f5},
+		{ID: "pr#6", Demo: prGradient, Props: f6},
+		{ID: "pr#7", Demo: prGradient, Props: f7},
 	}
 }
 
@@ -119,13 +147,15 @@ func prPageMeta() doc.Meta {
 			"进度条（对齐 antd Progress 6.5.1：line/circle/dashboard + 分段 + status）",
 			"几何官方 prepareComponentToken verbatim（defaultColor=colorInfo、remainingColor=colorFillSecondary、lineBorderRadius=100、circleTextColor=colorText、line 高 medium 8/small 6）",
 			"实例模式：line 轨道+填充条（steps 分段）+ 右侧信息；circle/dashboard 圆弧+中心信息",
-			"未实现：渐变/active 动效(DIFF-001)/classNames(DIFF-002)/自定义 format 函数(DIFF-003)",
+			"渐变：strokeColor object（from/to/direction 与多停靠点百分比）——line 沿进度方向线性、circle/dashboard 水平线性（SVG x1=100%→x2=0%）；status=active 仅 line 扫光（colorBgContainer，2.4s/motionEaseOutQuint）",
+			"未实现：classNames(DIFF-002)/自定义 format 函数(DIFF-003)",
 		},
 		Demos: []doc.Demo{
 			{Title: prLine, Note: "官方 line：30% 线形。", Build: func(ctx kit.BuildContext) kit.Widget { return prRow(prLine) }},
 			{Title: prSteps, Note: "官方 steps：5 段 50%。", Build: func(ctx kit.BuildContext) kit.Widget { return prRow(prSteps) }},
 			{Title: prCircle, Note: "官方 circle：环形 75%。", Build: func(ctx kit.BuildContext) kit.Widget { return prRow(prCircle) }},
 			{Title: prStatus, Note: "官方 exception：异常态红条。", Build: func(ctx kit.BuildContext) kit.Widget { return prRow(prStatus) }},
+			{Title: prGradient, Note: "官方 gradient-line：双色渐变线 99.9%、active 双色渐变线 50%、环形双色 90%、环形三色 93%。", Build: func(ctx kit.BuildContext) kit.Widget { return prRow(prGradient) }},
 		},
 		API: progressAPITable(),
 	}

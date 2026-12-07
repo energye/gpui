@@ -4500,3 +4500,15 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/alert` 绿，`go test ./ui/rendering -run TestHeightTransition|TestRecordCoverage` 绿（全包 `TestCaretBuild_NoQuadratic` 已知 load-sensitive，单跑通过）；Alert 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` 0 红；api-audit red=0（13 implemented+7 diff）；coverage PASS；API_LEDGER 补 AfterClose/RenderHeightTransition；全库 differences 323 / gaps 269；DIFF_BACKLOG 去重待办 200、真实缺口 168。
 - **未做（如实标注）**：banner/loop-banner、error-boundary、component-token/style-class/RTL 既有声明；padding 收起为顶部偏移近似（非逐属性 CSS 过渡）。
 - **提交**：本提交（`[组件] Alert smooth-closed + AfterClose 动效`）。
+
+### 动效轮：Progress 渐变 + active 扫光 + 环弧角度修正（2026-12-07）
+
+- **实现**：官方 `gradient-line` 双形式——`strokeColor` object 的 from/to/direction 与百分比多停靠点（`0%/50%/100%`）；line 沿进度方向线性填充（to left/to top 反向），circle/dashboard 按 SVG 线性渐变语义（x1=100%→x2=0%，右→左水平取样）用密集弧段近似；`status=active` 仅 line 画官方 `antProgressLTRActive` 扫光（`colorBgContainer` 覆盖 track:after，0%→20% 零宽、20%→100% scaleX 0→1 + opacity .5→0，2.4s/motionEaseOutQuint 无限循环）；percent 变更轨道按官方 `transition: all motionDurationSlow motionEaseInOutCirc` 0.3s 过渡（info 文本即时）。
+- **冗余复盘**：渐变复用 `rendering.FillLinearGradient`（不新写渐变算法）、扫光/过渡复用共享 `cubicBezierY` 与既有 `kitMotionTicker`；Progress 只加相位与停靠点解析，未新增第二套颜色/动画引擎；未改共享层（渐变描边用弧段近似而非给渲染层加新原语）。
+- **渲染原语**：未新增渲染层原语；复用 `rendering.FillLinearGradient`、`PushClipRRect`、`StrokeArc` 与共享 `cubicBezierY`。
+- **根因与修复层**：DIFF-001 根因=strokeColor 只画单色、active 无相位；修复在 `progress_props.go`/`progress_gradient.go`/`progress_render.go`/`progress_state.go`。另发现环弧角度单位根因：`StrokeArc` 契约是弧度，Progress/Spin 存量按角度值传（360 度→360 弧度≈57 圈），环进度实际画成多圈；Progress 已按弧度换算修正，Spin 同根因登记 ISSUES 待修。
+- **方案取舍**：渐变圆环用 1.5° 弧段贴近 SVG 水平线性渐变（渲染层无渐变描边原语，避免改共享层）；active 扫光只在 line、reduced-motion 冻结；percent 过渡仅轨道几何，文本立即更新（官方同语义）；dashboard 缺口角度同样换算弧度。
+- **完美形态四象限**：逻辑 单测 U（stops 排序/边界延伸/中点色、2.4s 扫光相位 x/宽/透明度与周期、percent 0.3s 中段/收尾/reduced 吸附、active 仅 line）；视觉 Progress 四主题 `--audit` failed=0 + `-fp` 重基线后 check Δ≤4 格 U（新增 PR-g1/g2 渐变 colorRatio 断言：线左端 0.625、右端 0.75；环两端 0.0222、三色中段 0.0278）；交互 原有 line/steps/circle/exception + API 表用例 U；动态 2.4s 扫光 + 0.3s percent 过渡 U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/progress` 绿（含像素单测 `TestProgressCircleGradientRaster`/`TestProgressCircleArcPercent`）；Progress 四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（16 implemented+4 diff）；coverage PASS（api 20/20、demo 17/18、token 6/9、case 7 分区 13 例）；API_LEDGER 补 `ProgressGradient`/`StrokeGradient`/`BgContainer`；全库 differences 322 / gaps 269；DIFF_BACKLOG 去重待办 199、真实缺口 167。
+- **未做（如实标注）**：classNames/自定义 format 函数（DIFF-002/003）保留；Spin 百分比环同角度根因另轮修复。
+- **提交**：本提交（`[组件] Progress 渐变/active + 环弧角度修正`）。

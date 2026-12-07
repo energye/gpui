@@ -25,6 +25,7 @@ type ProgressResolved struct {
 	CircleTextColor theme.Color // colorText
 	SuccessColor   theme.Color // colorSuccess
 	ErrorColor     theme.Color // colorError
+	BgContainer    theme.Color // colorBgContainer（active 扫光色）
 	LineBorderRadius float64 // 100
 	LineHeightMedium float64 // 8
 	LineHeightSmall  float64 // 6
@@ -39,6 +40,7 @@ func ResolveProgress(seed theme.Tokens) ProgressResolved {
 		CircleTextColor:  seed.ColorText,
 		SuccessColor:     seed.ColorSuccess,
 		ErrorColor:       seed.ColorError,
+		BgContainer:      seed.ColorBgContainer,
 		LineBorderRadius: 100,
 		LineHeightMedium: 8,
 		LineHeightSmall:  6,

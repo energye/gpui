@@ -371,13 +371,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "渐变/active 动效",
-      "official": "gradient strokeColor/active",
-      "kit": "单色静态",
-      "why": "渐变动画独立小件"
-    },
-    {
       "id": "DIFF-002",
       "item": "classNames/styles",
       "official": "语义 class/行内 style",
@@ -393,7 +386,7 @@
     }
   ],
   "benchmark": {
-    "stateMatrix": "type(line/circle/dashboard)×percent×status(4)×steps×size×theme(4)",
+    "stateMatrix": "type(line/circle/dashboard)×percent×status(4)×steps×size×gradient(0/2/3 停靠点)×theme(4)",
     "geometry": {
       "defaultColor": "colorInfo",
       "remainingColor": "colorFillSecondary",
@@ -405,11 +398,10 @@
       "circleTextFontSize": "d×0.15+6（官方 Circle.tsx；120→24·80→18·20→9）",
       "circleStroke": "strokeWidth 6% → 轨道圆 rail 直径 = d×0.94（120→112.8）"
     },
-    "interactionRules": "纯展示：line 轨道+填充条（steps 分段）+右侧信息；circle/dashboard 圆弧+中心信息；无交互",
-    "demoCoverage": "line/steps/circle/exception 全实现",
-    "fixtures": "pr#0 线形 / pr#1 分段 / pr#2 环形 / pr#3 异常",
+    "interactionRules": "纯展示：line 轨道+填充条（steps 分段）+右侧信息；circle/dashboard 圆弧+中心信息；strokeColor object 渐变（line 沿进度方向、circle/dashboard 水平线性）；status=active 仅 line 扫光（2.4s）；percent 变更轨道 0.3s 过渡；无用户交互",
+    "demoCoverage": "line/steps/circle/exception/gradient-line(双色/多停靠点线+圈)/active 全实现",
+    "fixtures": "pr#0 线形 / pr#1 分段 / pr#2 环形 / pr#3 异常 / pr#4 双色渐变线 / pr#5 active 双色渐变线 / pr#6 双色渐变环 / pr#7 三色渐变环",
     "gaps": [
-      "渐变/active(DIFF-001)",
       "classNames(DIFF-002)",
       "percentPosition(DIFF-003)"
     ],
@@ -424,7 +416,8 @@
       "ui/kit/progress_props.go",
       "ui/kit/progress_theme.go",
       "ui/kit/progress_render.go",
-      "ui/kit/progress_state.go"
+      "ui/kit/progress_state.go",
+      "ui/kit/progress_gradient.go"
     ],
     "window": "progress",
     "state": "spec"
@@ -432,7 +425,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "渐变/active DIFF-001",
       "classNames DIFF-002",
       "percentPosition DIFF-003"
     ]
@@ -467,6 +459,7 @@
         "分段",
         "环形",
         "状态",
+        "渐变",
         "功能 API 表"
       ],
       "apiRows": 20,
@@ -622,6 +615,106 @@
                 "kind": "fact",
                 "expr": "fact:pr#3.status",
                 "expect": "exception"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "渐变",
+        "cases": [
+          {
+            "name": "PR-g1 渐变/active 显形",
+            "theme": "default",
+            "mode": "real-window",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "pr#4"
+              },
+              {
+                "kind": "exists",
+                "anchor": "pr#5"
+              },
+              {
+                "kind": "exists",
+                "anchor": "pr#6"
+              },
+              {
+                "kind": "exists",
+                "anchor": "pr#7"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pr#5.status",
+                "expect": "active"
+              },
+              {
+                "kind": "colorRatio",
+                "anchor": "pr#4",
+                "region": [
+                  0,
+                  0.2,
+                  0.02,
+                  0.6
+                ],
+                "color": "#108ee9",
+                "tolerance": 8,
+                "min_ratio": 0.5,
+                "note": "渐变线左端接近起始色 #108ee9（非单色 #1677ff）"
+              },
+              {
+                "kind": "colorRatio",
+                "anchor": "pr#4",
+                "region": [
+                  0.82,
+                  0.2,
+                  0.03,
+                  0.6
+                ],
+                "color": "#87d068",
+                "tolerance": 12,
+                "min_ratio": 0.3,
+                "note": "渐变线右端接近结束色 #87d068"
+              }
+            ]
+          },
+          {
+            "name": "PR-g2 环形渐变显形",
+            "theme": "default",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "pr#6"
+            },
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "pr#6",
+                "in_view": true
+              },
+              {
+                "kind": "colorRatio",
+                "anchor": "pr#6",
+                "color": "#108ee9",
+                "tolerance": 8,
+                "min_ratio": 0.0005,
+                "note": "环形右半区含起始色（SVG 渐变 x1=100%→x2=0%）"
+              },
+              {
+                "kind": "colorRatio",
+                "anchor": "pr#6",
+                "color": "#87d068",
+                "tolerance": 8,
+                "min_ratio": 0.0005,
+                "note": "环形左半区含结束色"
+              },
+              {
+                "kind": "colorRatio",
+                "anchor": "pr#7",
+                "color": "#ffe58f",
+                "tolerance": 10,
+                "min_ratio": 0.0001,
+                "note": "三停靠点中段色 #ffe58f 存在（非双色插值近似亦可）"
               }
             ]
           }
