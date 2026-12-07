@@ -109,7 +109,9 @@ type TreeProps struct {
 	OnRightClick func(node TreeNode)
 	// OnScroll 虚拟滚动回调（官方 onScroll；逻辑像素 offset）.
 	OnScroll func(offset float64)
-	TrackID  string
+	// Motion 展开/收起过渡开关（官方 motion：nil=默认开，false=瞬现）.
+	Motion  *bool
+	TrackID string
 }
 
 // DefaultTreeProps returns antd 6.5.1 aligned defaults.

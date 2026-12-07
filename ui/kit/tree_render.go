@@ -15,6 +15,7 @@ package kit
 
 import (
 	"fmt"
+	"sort"
 	"time"
 
 	"github.com/energye/gpui/ui/input"
@@ -46,6 +47,15 @@ type TreeInstance struct {
 	loadingKey           string
 	lastDown             time.Time
 	lastDownX, lastDownY float64
+	// 展开/收起过渡（官方 CSSMotion height+opacity）。
+	motionOn      bool
+	motionDur     float64
+	motionSeeded  bool
+	phases        map[string]float64
+	ghosts        map[string]*treeGhostRow
+	ghostRows     []treeRow
+	prevRows      []treeRow
+	onMotionStart func()
 }
 
 type treeRow struct {
@@ -53,13 +63,24 @@ type treeRow struct {
 	y, h   float64
 	level  int
 	hasKid bool
+	alpha  float64
+}
+
+// treeGhostRow is one leaving row kept for the collapse transition（官方
+// CSSMotion height+opacity motionDurationMid）.
+type treeGhostRow struct {
+	row    treeRow
+	phase  float64
+	seq    int
+	anchor string // 前一个仍可见的节点 key；"" = 列表头
 }
 
 // BuildTree constructs one Tree render subtree.
 func BuildTree(ctx ScopeCtx, p TreeProps) *TreeInstance {
 	p = treeNormalizeRawData(p)
 	c := ctx.Normalize()
-	in := &TreeInstance{props: p, ctx: c, r: ResolveTree(c.Theme)}
+	in := &TreeInstance{props: p, ctx: c, r: ResolveTree(c.Theme),
+		phases: map[string]float64{}, ghosts: map[string]*treeGhostRow{}}
 	switch {
 	case p.ExpandedKeysSet:
 		in.expanded = append([]string(nil), p.ExpandedKeys...)
@@ -119,7 +140,7 @@ func (in *TreeInstance) refresh() {
 		for _, n := range nodes {
 			hasKid := treeHasSwitcher(len(n.Children), n.IsLeaf, in.props.LoadData != nil)
 			y := float64(len(in.rows)) * rowFull
-			in.rows = append(in.rows, treeRow{node: n, y: y, h: rh, level: level, hasKid: hasKid})
+			in.rows = append(in.rows, treeRow{node: n, y: y, h: rh, level: level, hasKid: hasKid, alpha: 1})
 			if len(n.Children) > 0 && treeContainsStr(in.expanded, n.Key) {
 				walk(n.Children, level+1)
 			}
@@ -131,15 +152,8 @@ func (in *TreeInstance) refresh() {
 		}
 	}
 	walk(in.props.TreeData, 0)
-	contentH := float64(len(in.rows)) * rowFull
-	in.h = contentH
-	if in.props.Height > 0 {
-		in.h = in.props.Height
-		vr := VirtualRange{Offset: in.scrollY, Viewport: in.h, Extent: rowFull, Count: len(in.rows)}
-		in.scrollY = vr.ClampOffset()
-	} else {
-		in.scrollY = 0
-	}
+	in.syncMotion()
+	in.layoutMotionRows()
 	in.face = prim.NewCustomPaint(in.width(), in.h, in.paint, true, nil)
 	in.face.SetDebugName("tree-" + in.props.TrackID)
 	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID, Disabled: in.props.Disabled, OnWheel: in.onWheel}, in.face)
@@ -149,6 +163,215 @@ func (in *TreeInstance) refresh() {
 	reg.OnDragEnd = in.onDragEnd
 	in.region = reg
 	in.outer = reg
+	if in.motionRunning() && in.onMotionStart != nil {
+		in.onMotionStart()
+	}
+}
+
+// syncMotion diffs the new visible rows against the previous frame and seeds
+// enter/leave phases（官方 CSSMotion collapse：height+opacity, appear 关闭）.
+func (in *TreeInstance) syncMotion() {
+	motion := in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
+	if in.props.Motion != nil && !*in.props.Motion {
+		motion = false
+	}
+	dur := motionSeconds(in.ctx.Theme.MotionDurationMid)
+	if dur <= 0 {
+		dur = 0.2
+	}
+	in.motionOn, in.motionDur = motion, dur
+	if !in.motionSeeded {
+		in.motionSeeded = true
+		in.phases = map[string]float64{}
+		in.ghosts = map[string]*treeGhostRow{}
+		in.prevRows = append([]treeRow(nil), in.rows...)
+		return
+	}
+	cur := make(map[string]bool, len(in.rows))
+	for _, r := range in.rows {
+		cur[r.node.Key] = true
+	}
+	if !motion {
+		in.phases = map[string]float64{}
+		in.ghosts = map[string]*treeGhostRow{}
+		in.prevRows = append([]treeRow(nil), in.rows...)
+		return
+	}
+	// 先撤掉已重新出现的离场行，再为本次消失的可见行建相位。
+	for k := range in.ghosts {
+		if cur[k] {
+			delete(in.ghosts, k)
+		}
+	}
+	prev := make(map[string]bool, len(in.prevRows))
+	for i, old := range in.prevRows {
+		prev[old.node.Key] = true
+		if cur[old.node.Key] {
+			continue
+		}
+		if _, ok := in.ghosts[old.node.Key]; ok {
+			continue
+		}
+		anchor := ""
+		for j := i - 1; j >= 0; j-- {
+			k := in.prevRows[j].node.Key
+			if cur[k] {
+				anchor = k
+				break
+			}
+		}
+		in.ghosts[old.node.Key] = &treeGhostRow{row: old, phase: 0, seq: i, anchor: anchor}
+	}
+	for k := range in.phases {
+		if !cur[k] {
+			delete(in.phases, k)
+		}
+	}
+	for _, r := range in.rows {
+		if !prev[r.node.Key] {
+			if _, ok := in.phases[r.node.Key]; !ok {
+				in.phases[r.node.Key] = 0
+			}
+		}
+	}
+	in.prevRows = append([]treeRow(nil), in.rows...)
+}
+
+// layoutMotionRows lays the visible rows + leaving ghosts out with eased
+// heights/opacity and updates the content height.
+func (in *TreeInstance) layoutMotionRows() {
+	rh := in.r.TitleHeight
+	gap := in.r.RowGap
+	base := make(map[string]bool, len(in.rows))
+	for _, r := range in.rows {
+		base[r.node.Key] = true
+	}
+	ordered := make([]*treeGhostRow, 0, len(in.ghosts))
+	for _, g := range in.ghosts {
+		ordered = append(ordered, g)
+	}
+	sort.Slice(ordered, func(i, j int) bool { return ordered[i].seq < ordered[j].seq })
+	groups := make(map[string][]*treeGhostRow, len(ordered)+1)
+	for _, g := range ordered {
+		anchor := g.anchor
+		if anchor != "" && !base[anchor] {
+			anchor = ""
+		}
+		groups[anchor] = append(groups[anchor], g)
+	}
+	in.ghostRows = in.ghostRows[:0]
+	y := 0.0
+	emitGhost := func(g *treeGhostRow) {
+		p := 1.0
+		if in.motionOn {
+			p = segEaseInOut(g.phase)
+		}
+		row := g.row
+		row.h = rh * (1 - p)
+		row.alpha = 1 - p
+		row.y = y
+		if row.alpha > 0 {
+			in.ghostRows = append(in.ghostRows, row)
+		}
+		y += row.h + gap
+	}
+	for _, g := range groups[""] {
+		emitGhost(g)
+	}
+	for i := range in.rows {
+		row := &in.rows[i]
+		p := 1.0
+		if in.motionOn {
+			if ph, ok := in.phases[row.node.Key]; ok {
+				p = segEaseInOut(ph)
+			}
+		}
+		row.h = rh * p
+		row.alpha = p
+		row.y = y
+		y += row.h + gap
+		for _, g := range groups[row.node.Key] {
+			emitGhost(g)
+		}
+	}
+	if in.props.Height > 0 {
+		in.h = in.props.Height
+	} else {
+		in.h = y
+	}
+	maxOff := y - in.h
+	if maxOff < 0 {
+		maxOff = 0
+	}
+	if in.scrollY > maxOff {
+		in.scrollY = maxOff
+	}
+	if in.scrollY < 0 {
+		in.scrollY = 0
+	}
+}
+
+// motionRunning reports an active expand/collapse transition.
+func (in *TreeInstance) motionRunning() bool {
+	if in == nil || !in.motionOn {
+		return false
+	}
+	for _, p := range in.phases {
+		if p < 1 {
+			return true
+		}
+	}
+	return len(in.ghosts) > 0
+}
+
+// advanceMotion steps the expand/collapse transition（官方 motionDurationMid,
+// motionEaseInOut）；返回是否仍需下一帧.
+func (in *TreeInstance) advanceMotion(dt float64) bool {
+	if in == nil {
+		return false
+	}
+	if !in.motionOn {
+		in.phases = map[string]float64{}
+		in.ghosts = map[string]*treeGhostRow{}
+		in.layoutMotionRows()
+		in.applyFaceSize()
+		return false
+	}
+	dur := in.motionDur
+	if dur <= 0 {
+		dur = 0.2
+	}
+	step := dt / dur
+	for k, p := range in.phases {
+		if p < 1 {
+			p += step
+			if p >= 1 {
+				p = 1
+			}
+			in.phases[k] = p
+		}
+	}
+	for k, g := range in.ghosts {
+		g.phase += step
+		if g.phase >= 1 {
+			delete(in.ghosts, k)
+		}
+	}
+	in.layoutMotionRows()
+	in.applyFaceSize()
+	return in.motionRunning()
+}
+
+// applyFaceSize resizes the paint face to the animated content height.
+func (in *TreeInstance) applyFaceSize() {
+	if in.face == nil {
+		return
+	}
+	if in.face.FixedHeight != in.h {
+		in.face.FixedHeight = in.h
+		in.face.MarkNeedsLayout()
+	}
+	in.face.MarkNeedsPaint()
 }
 
 // onTapAt routes switcher expand / checkbox check / node select.
@@ -426,75 +649,33 @@ func (in *TreeInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	}
 	r := in.r
 	rendering.FillRect(pc, 0, 0, size.Width, size.Height, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
-	start, end := 0, len(in.rows)
-	if in.props.Height > 0 && (!in.props.VirtualSet || in.props.Virtual) {
-		vr := VirtualRange{Offset: in.scrollY, Viewport: in.h, Extent: r.TitleHeight + r.RowGap, Count: len(in.rows)}
-		start, end = vr.Bounds(1)
-	}
-	for i := start; i < end; i++ {
-		row := in.rows[i]
+	drawRow := func(row treeRow) {
 		row.y -= in.scrollY
-		if row.y >= size.Height || row.y+row.h <= 0 {
-			continue
+		if row.h <= 0 || row.y >= size.Height || row.y+row.h <= 0 {
+			return
 		}
-		indent := float64(row.level) * r.IndentSize
-		selected := treeContainsStr(in.selected, row.node.Key)
-		// 选中底：blockNode 铺满整行，否则仅内容宽（缩进处起算）。
-		if selected {
-			// 官方选中底只覆盖内容区（从 switcher/checkbox 之后起，不含它们）。
-			sx := indent + r.SwitcherSize + r.SwitcherGap
-			if in.props.Checkable {
-				sx += r.CheckboxSize + r.SwitcherGap
+		in.paintRow(pc, row, size)
+	}
+	if in.motionRunning() {
+		// 高度逐帧变化，窗口边界按实际布局扫描。
+		for i := range in.rows {
+			if in.rows[i].y-in.scrollY >= size.Height {
+				break
 			}
-			cw := r.NodePadInline*2 + in.measureTitle(in.titleOf(row.node))
-			if in.props.BlockNode {
-				cw = size.Width - sx
-			}
-			rendering.FillRoundRect(pc, sx, row.y, cw, row.h, r.Radius, r.NodeSelectBg.R, r.NodeSelectBg.G, r.NodeSelectBg.B, r.NodeSelectBg.A)
+			drawRow(in.rows[i])
 		}
-		// showLine：连接线（左侧竖线 + 半横线）。
-		if in.props.ShowLine {
-			lineX := indent + r.SwitcherSize/2
-			lineCol := in.ctx.Theme.ColorBorderSecondary
-			rendering.StrokeLine(pc, lineX, row.y, lineX, row.y+row.h, 1, lineCol.R, lineCol.G, lineCol.B, lineCol.A)
-			if row.level > 0 {
-				rendering.StrokeLine(pc, lineX-r.IndentSize/2, row.y+row.h/2, lineX, row.y+row.h/2, 1, lineCol.R, lineCol.G, lineCol.B, lineCol.A)
-			}
+		for _, g := range in.ghostRows {
+			drawRow(g)
 		}
-		col := r.Text
-		weight := 400
-		if row.node.Disabled {
-			col = r.TextDisabled
-		} else if in.props.FilterTreeNode != nil && in.props.FilterTreeNode(row.node) {
-			col = in.ctx.Theme.ColorPrimary
-			weight = 600
+	} else {
+		start, end := 0, len(in.rows)
+		if in.props.Height > 0 && (!in.props.VirtualSet || in.props.Virtual) {
+			vr := VirtualRange{Offset: in.scrollY, Viewport: in.h, Extent: r.TitleHeight + r.RowGap, Count: len(in.rows)}
+			start, end = vr.Bounds(1)
 		}
-		// switcher：三角（展开▾/收起▸），无子节点留空。
-		swX := indent + r.SwitcherSize/2
-		swY := row.y + row.h/2
-		if in.loadingKey == row.node.Key {
-			name := in.props.SwitcherLoadingIcon
-			if name == "" {
-				name = "loading"
-			}
-			PaintAffix(pc, in.ctx.Theme, in.ctx.Face, name, swX-r.SwitcherSize/2, swY-r.SwitcherSize/2, r.SwitcherSize, r.SwitcherSize, col, col, true)
-		} else if row.hasKid {
-			in.paintSwitcher(pc, swX, swY, treeContainsStr(in.expanded, row.node.Key), col)
+		for i := start; i < end; i++ {
+			drawRow(in.rows[i])
 		}
-		// checkbox。
-		x := indent + r.SwitcherSize + r.SwitcherGap
-		if in.props.Checkable {
-			checked := treeContainsStr(in.checked, row.node.Key)
-			half := !in.props.CheckStrictly && in.isHalfChecked(row.node)
-			in.paintCheckbox(pc, x, row.y+(row.h-r.CheckboxSize)/2, checked, half, row.node.Disabled || row.node.DisableCheckbox)
-			x += r.CheckboxSize + r.SwitcherGap
-		}
-		// title。
-		if row.node.Icon && in.props.ShowIcon {
-			rendering.FillRect(pc, x, row.y+row.h/2-7, 14, 14, col.R, col.G, col.B, col.A*0.7)
-			x += 14 + 6
-		}
-		in.paintText(pc, in.titleOf(row.node), x+r.NodePadInline, row.y+row.h/2, in.ctx.Theme.FontSize, col, weight)
 	}
 	// 拖拽落点指示线。
 	if in.dragging && in.dropRow >= 0 && in.dropRow < len(in.rows) {
@@ -508,6 +689,75 @@ func (in *TreeInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 		ic := in.ctx.Theme.ColorPrimary
 		rendering.FillRect(pc, 0, iy-1, size.Width, 2, ic.R, ic.G, ic.B, ic.A)
 	}
+}
+
+// paintRow draws one row（含离开 ghost）at its animated height/opacity.
+// 过渡中内容保持顶对齐并按行高裁剪（官方 CSSMotion overflow hidden）。
+func (in *TreeInstance) paintRow(pc *rendering.PaintContext, row treeRow, size rendering.Size) {
+	r := in.r
+	rh := r.TitleHeight
+	alpha := row.alpha
+	if alpha <= 0 {
+		return
+	}
+	if row.h < rh-0.01 && row.h > 0 {
+		pc.PushClipRect(0, row.y, size.Width, row.h)
+		defer pc.PopClip()
+	}
+	cy := row.y + rh/2
+	indent := float64(row.level) * r.IndentSize
+	selected := treeContainsStr(in.selected, row.node.Key)
+	if selected {
+		sx := indent + r.SwitcherSize + r.SwitcherGap
+		if in.props.Checkable {
+			sx += r.CheckboxSize + r.SwitcherGap
+		}
+		cw := r.NodePadInline*2 + in.measureTitle(in.titleOf(row.node))
+		if in.props.BlockNode {
+			cw = size.Width - sx
+		}
+		bg := r.NodeSelectBg
+		rendering.FillRoundRect(pc, sx, row.y, cw, row.h, r.Radius, bg.R, bg.G, bg.B, bg.A*alpha)
+	}
+	if in.props.ShowLine {
+		lineX := indent + r.SwitcherSize/2
+		lineCol := in.ctx.Theme.ColorBorderSecondary
+		rendering.StrokeLine(pc, lineX, row.y, lineX, row.y+row.h, 1, lineCol.R, lineCol.G, lineCol.B, lineCol.A*alpha)
+		if row.level > 0 {
+			rendering.StrokeLine(pc, lineX-r.IndentSize/2, cy, lineX, cy, 1, lineCol.R, lineCol.G, lineCol.B, lineCol.A*alpha)
+		}
+	}
+	col := r.Text
+	weight := 400
+	if row.node.Disabled {
+		col = r.TextDisabled
+	} else if in.props.FilterTreeNode != nil && in.props.FilterTreeNode(row.node) {
+		col = in.ctx.Theme.ColorPrimary
+		weight = 600
+	}
+	col.A *= alpha
+	swX := indent + r.SwitcherSize/2
+	if in.loadingKey == row.node.Key {
+		name := in.props.SwitcherLoadingIcon
+		if name == "" {
+			name = "loading"
+		}
+		PaintAffix(pc, in.ctx.Theme, in.ctx.Face, name, swX-r.SwitcherSize/2, cy-r.SwitcherSize/2, r.SwitcherSize, r.SwitcherSize, col, col, true)
+	} else if row.hasKid {
+		in.paintSwitcher(pc, swX, cy, treeContainsStr(in.expanded, row.node.Key), col)
+	}
+	x := indent + r.SwitcherSize + r.SwitcherGap
+	if in.props.Checkable {
+		checked := treeContainsStr(in.checked, row.node.Key)
+		half := !in.props.CheckStrictly && in.isHalfChecked(row.node)
+		in.paintCheckbox(pc, x, row.y+(rh-r.CheckboxSize)/2, checked, half, row.node.Disabled || row.node.DisableCheckbox, alpha)
+		x += r.CheckboxSize + r.SwitcherGap
+	}
+	if row.node.Icon && in.props.ShowIcon {
+		rendering.FillRect(pc, x, cy-7, 14, 14, col.R, col.G, col.B, col.A*0.7)
+		x += 14 + 6
+	}
+	in.paintText(pc, in.titleOf(row.node), x+r.NodePadInline, cy, in.ctx.Theme.FontSize, col, weight)
 }
 
 // paintSwitcher draws the official 10px caret glyph.
@@ -541,7 +791,7 @@ func (in *TreeInstance) paintSwitcher(pc *rendering.PaintContext, cx, cy float64
 }
 
 // paintCheckbox draws the checkbox box + check/half marks.
-func (in *TreeInstance) paintCheckbox(pc *rendering.PaintContext, x, y float64, checked, half, disabled bool) {
+func (in *TreeInstance) paintCheckbox(pc *rendering.PaintContext, x, y float64, checked, half, disabled bool, alpha float64) {
 	r := in.r
 	sz := r.CheckboxSize
 	border := in.ctx.Theme.ColorBorder
@@ -552,15 +802,15 @@ func (in *TreeInstance) paintCheckbox(pc *rendering.PaintContext, x, y float64, 
 	if disabled {
 		border = in.ctx.Theme.ColorBorderDisabled
 	}
-	rendering.FillRoundRect(pc, x, y, sz, sz, in.ctx.Theme.RadiusXS, bg.R, bg.G, bg.B, bg.A)
-	rendering.StrokeRoundRect(pc, x, y, sz, sz, in.ctx.Theme.RadiusXS, 1, border.R, border.G, border.B, border.A)
+	rendering.FillRoundRect(pc, x, y, sz, sz, in.ctx.Theme.RadiusXS, bg.R, bg.G, bg.B, bg.A*alpha)
+	rendering.StrokeRoundRect(pc, x, y, sz, sz, in.ctx.Theme.RadiusXS, 1, border.R, border.G, border.B, border.A*alpha)
 	if checked {
 		white := theme.Hex("#ffffff")
-		rendering.StrokeLine(pc, x+3.5, y+sz/2, x+sz/2-0.5, y+sz-4, 1.6, white.R, white.G, white.B, white.A)
-		rendering.StrokeLine(pc, x+sz/2-0.5, y+sz-4, x+sz-3, y+3.5, 1.6, white.R, white.G, white.B, white.A)
+		rendering.StrokeLine(pc, x+3.5, y+sz/2, x+sz/2-0.5, y+sz-4, 1.6, white.R, white.G, white.B, white.A*alpha)
+		rendering.StrokeLine(pc, x+sz/2-0.5, y+sz-4, x+sz-3, y+3.5, 1.6, white.R, white.G, white.B, white.A*alpha)
 	} else if half {
 		white := theme.Hex("#ffffff")
-		rendering.FillRect(pc, x+3, y+sz/2-1, sz-6, 2, white.R, white.G, white.B, white.A)
+		rendering.FillRect(pc, x+3, y+sz/2-1, sz-6, 2, white.R, white.G, white.B, white.A*alpha)
 	}
 }
 

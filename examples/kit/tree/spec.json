@@ -218,7 +218,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "自定义树的动画配置",
-      "kit": "diff:DIFF-004"
+      "kit": "TreeProps.Motion"
     },
     {
       "name": "multiple",
@@ -660,13 +660,6 @@
       "official": "语义 class/行内 style",
       "kit": "无 CSS class（C11）",
       "why": "桌面无 CSS class"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "动效/locale",
-      "official": "展开折叠过渡",
-      "kit": "瞬现",
-      "why": "动效 P1"
     }
   ],
   "benchmark": {
@@ -680,12 +673,11 @@
       "rowGap": "paddingXS/2=4",
       "switcherGap": "(24-16)/2=4"
     },
-    "interactionRules": "switcher 展开/checkbox 勾选（父子联动，checkStrictly 关）/节点选中三通道命中；disabled 节点忽略",
+    "interactionRules": "switcher 展开/checkbox 勾选（父子联动，checkStrictly 关）/节点选中三通道命中；disabled 节点忽略；展开/收起 CSSMotion collapse（height+opacity motionDurationMid，appear=false）",
     "demoCoverage": "basic/basic-controlled/block-node/line 全实现",
     "fixtures": "tr#0 基本 / tr#1 受控 / tr#2 块级 / tr#3 连接线 / tr#4 拖拽",
     "gaps": [
-      "classNames(DIFF-003)",
-      "动效(DIFF-004)"
+      "classNames(DIFF-003)"
     ],
     "perf": {
       "mount_ms": 0.09,
@@ -706,9 +698,7 @@
   "notes": {
     "p1": [],
     "skip": [
-      "拖拽/虚拟 DIFF-001",
-      "classNames DIFF-003",
-      "动效 DIFF-004"
+      "classNames DIFF-003"
     ]
   },
   "performance": [

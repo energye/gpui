@@ -4342,3 +4342,15 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tree ./examples/kit/tree-select` 绿；Tree 四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0、api-audit 47 implemented/4 diff/shell0/red0、coverage PASS（7 分区 16 用例 apiRows=51）、validate OK、officialcheck 四主题 0 红 0 unmatched；全窗 headless regression 92 窗 build_fail=0/run_fail=0（跳过 1=f0-theme 仅真窗车道）；全窗真窗 regression（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=17：75 业务窗全 pass，17 = 16 个 infra/legacy 目录无 audit 通道 + K17 config-provider 存量红；Image 四主题 spec/audit/fp 全绿、Divider 默认 fp/audit 绿。
 - **未做（如实标注）**：Tree 展开/收起过渡动效 DIFF-004（下一轮）；classNames/rootStyle/styles DIFF-003（C11-B）。
 - **提交**：本提交（`[组件] Tree 交互回调收口：filter/expandAction/双击/右键/onScroll（DIFF-002 清零）+ 门禁存量红根修`）。
+
+### 组件轮：Tree 展开/收起动效（DIFF-004 清零，2026-12-07）
+
+- **实现**：官方默认 `initCollapseMotion + motionAppear:false`——展开时新增可见行 height 0→行高、opacity 0→1；收起时离开行 height→0、opacity→0；时长 `motionDurationMid`、缓动 `motionEaseInOut`，内容顶对齐并按行高裁剪（官方 overflow hidden）。新增 `TreeProps.Motion *bool`（nil=默认开、false=瞬现）与 reduced-motion/全局 motion 门；`treeState` 用 `kitMotionTicker` 驱动，交互后经 `onMotionStart` 即时启 ticker。
+- **渲染**：`TreeInstance` 维护 enter 相位 + leave ghost（按前一帧可见序锚定在前一个仍可见行之后），逐帧重排 y/height/alpha 并调整 paint face 高度（虚拟树保持视口高）；`paintRow` 抽出单行绘制，过渡中 `PushClipRect` 裁行内容、所有色值乘行 alpha。
+- **冗余复盘**：缓动直接复用 Segmented 已实现的 `segEaseInOut`（官方 cubic-bezier(0.645,0.045,0.355,1)，未复制第二份）；ticker 复用 `kitMotionTicker`/`syncKitMotionTicker`；未新造动画状态机类。ghost/enter 仅 Tree 所需，保持组件内。
+- **根因与修复层**：DIFF-004 根因=展开/收起仅瞬现、无 CSSMotion 等价相位（组件 `tree_render.go`/`tree_state.go` 层实现；未在示例层绕）。
+- **方案取舍**：高度/透明度双通道按官方 collapse；行间 margin 不参与高度过渡（与 CSS margin 不参与 transition 一致）；动效只发生在可见行增删，初始 defaultExpandAll 不播 appear（官方 motionAppear=false）。classNames/rootStyle/styles（DIFF-003）为 C11-B web-only 声明差异，保持。
+- **完美形态四象限**：逻辑 单测 U（展开中段高度/透明度、收尾、ghost 清理、motion=false/reduced-motion 瞬现）；视觉 四主题 `--audit` failed=0 + `-fp` Δ=0 + officialcheck 四主题 0 红 0 unmatched U；交互 展开/收起 ticker 真窗 U；动态 0.2s height+opacity 过渡 U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tree ./examples/kit/tree-select` 绿；四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0；api-audit 48 implemented/3 diff/absent0/shell0/red0；coverage PASS（7 分区 16 用例 apiRows=51）；validate OK。影响面=Tree/TreeSelect 专属文件（TreeSelect 不建 TreeInstance），按口径只跑组件门禁。
+- **未做（如实标注）**：classNames/rootStyle/styles DIFF-003（C11-B web-only）。
+- **提交**：本提交（`[组件] Tree 展开/收起 CSSMotion collapse（DIFF-004 清零）`）。

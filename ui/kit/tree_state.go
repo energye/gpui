@@ -21,8 +21,9 @@ func (w treeWidget) CreateState() State { return &treeState{props: w.props} }
 
 type treeState struct {
 	StateBase
-	props TreeProps
-	inst  *TreeInstance
+	props        TreeProps
+	inst         *TreeInstance
+	motionTicker *kitMotionTicker
 }
 
 func (s *treeState) DidUpdateWidget(old, next Widget) {
@@ -37,7 +38,22 @@ func (s *treeState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.inst.onMotionStart = func() { s.syncMotionTicker(ctx) }
+	s.syncMotionTicker(ctx)
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
-func (s *treeState) Dispose() { s.inst = nil }
+// syncMotionTicker 启停展开/收起过渡 ticker.
+func (s *treeState) syncMotionTicker(ctx BuildContext) {
+	syncKitMotionTicker(ctx, &s.motionTicker, s.inst != nil && s.inst.motionRunning(), s.inst.advanceMotion)
+}
+
+func (s *treeState) Dispose() {
+	if s.motionTicker != nil {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			ctx.Window().RemoveTicker(s.motionTicker)
+		}
+		s.motionTicker = nil
+	}
+	s.inst = nil
+}

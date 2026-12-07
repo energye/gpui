@@ -129,3 +129,65 @@ func TestTreeExpandActionAndCallbacks(t *testing.T) {
 		t.Fatalf("right click = %d, want 1", right)
 	}
 }
+
+// TestTreeMotionExpandCollapse pins the official CSSMotion collapse
+// (height+opacity motionDurationMid) and the motion=false snap path.
+func TestTreeMotionExpandCollapse(t *testing.T) {
+	p := DefaultTreeProps()
+	p.TreeData = []TreeNode{{Key: "p", Title: "Parent", Children: []TreeNode{
+		{Key: "c1", Title: "Child1"}, {Key: "c2", Title: "Child2"},
+	}}}
+	in := BuildTree(DefaultScopeCtx(), p)
+	in.toggleExpand("p")
+	if !in.motionRunning() {
+		t.Fatal("expand must start a collapse transition")
+	}
+	childH := func() (float64, float64) {
+		for _, r := range in.rows {
+			if r.node.Key == "c1" {
+				return r.h, r.alpha
+			}
+		}
+		t.Fatal("child row missing")
+		return 0, 0
+	}
+	if h, a := childH(); h != 0 || a != 0 {
+		t.Fatalf("entering row = %v/%v, want 0/0", h, a)
+	}
+	in.advanceMotion(0.1)
+	if h, a := childH(); h <= 0 || h >= in.r.TitleHeight || a >= 1 {
+		t.Fatalf("mid row = %v/%v, want partial", h, a)
+	}
+	in.advanceMotion(0.2)
+	if in.motionRunning() {
+		t.Fatal("transition must settle")
+	}
+	if h, a := childH(); h != in.r.TitleHeight || a != 1 {
+		t.Fatalf("settled row = %v/%v", h, a)
+	}
+	in.toggleExpand("p")
+	if !in.motionRunning() || len(in.ghosts) == 0 {
+		t.Fatal("collapse must seed leaving ghosts")
+	}
+	in.advanceMotion(0.5)
+	if in.motionRunning() || len(in.ghosts) != 0 || len(in.rows) != 1 {
+		t.Fatalf("collapse end running=%v ghosts=%d rows=%d", in.motionRunning(), len(in.ghosts), len(in.rows))
+	}
+
+	off := false
+	p2 := DefaultTreeProps()
+	p2.Motion = &off
+	p2.TreeData = p.TreeData
+	in2 := BuildTree(DefaultScopeCtx(), p2)
+	in2.toggleExpand("p")
+	if in2.motionRunning() || len(in2.rows) != 3 {
+		t.Fatalf("motion=false must snap: running=%v rows=%d", in2.motionRunning(), len(in2.rows))
+	}
+
+	reduced := DefaultScopeCtx().WithMotion(ScopeMotionConfig{Enabled: true, ReducedMotion: true})
+	in3 := BuildTree(reduced, p)
+	in3.toggleExpand("p")
+	if in3.motionRunning() || len(in3.rows) != 3 {
+		t.Fatalf("reduced-motion must snap: running=%v rows=%d", in3.motionRunning(), len(in3.rows))
+	}
+}
