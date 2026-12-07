@@ -1137,6 +1137,9 @@
                     0.5
                   ]
                 }
+              },
+              {
+                "waitFor": "ms:400"
               }
             ],
             "then": [
@@ -1144,6 +1147,15 @@
                 "kind": "fact",
                 "expr": "fact:alert.close_count",
                 "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert.after_close_count",
+                "expect": 1
+              },
+              {
+                "kind": "absent",
+                "anchor": "alert-close#0"
               }
             ]
           }
