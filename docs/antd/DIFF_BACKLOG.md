@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **206 条**：C11-A 待功能化 **32** 条、真实能力缺口 **174** 条（原始条目含 gaps 复述共 290 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **205 条**：C11-A 待功能化 **32** 条、真实能力缺口 **173** 条（原始条目含 gaps 复述共 289 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -67,7 +67,6 @@
 | badge | GAP | — | ConfigProvider token 待 F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
 | badge | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | badge | GAP | — | Switch/Input 动态控制待 F2/F3 | 其他组件能力 | 桌面可实现的能力缺口 | — |
-| badge | GAP | — | zoom enter/leave 动画（count 变化）待回填 | 动效/过渡 | 桌面可实现的能力缺口 | — |
 | border-beam | DIFF | DIFF-004 | outset 支持字符串/负值（外扩） | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | breadcrumb | DIFF | DIFF-001 | dropdown menu 下拉 | 拖拽/排序 | 桌面可实现的能力缺口 | dropdown menu(DIFF-001) |
 | button | DIFF | DIFF-005 | component-token | 组件级 token(F6) | component-token 组件级 token 覆盖未建（F6） | — |
@@ -232,7 +231,7 @@
 | timeline | 0 | 8 | 4 | 0 | 0 | 0 |
 | radio | 0 | 7 | 1 | 0 | 0 | 1 |
 | statistic | 0 | 7 | 3 | 0 | 2 | 0 |
-| badge | 3 | 4 | 2 | 0 | 0 | 1 |
+| badge | 3 | 3 | 2 | 0 | 0 | 1 |
 | avatar | 0 | 6 | 0 | 3 | 3 | 0 |
 | card | 0 | 6 | 1 | 0 | 4 | 1 |
 | calendar | 0 | 6 | 3 | 0 | 0 | 2 |

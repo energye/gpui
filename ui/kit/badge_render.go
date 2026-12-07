@@ -177,3 +177,126 @@ func buildProcessingDot(ctx scope.Ctx, p processingDotWidget) *processingDotInst
 	canvas.Place(dot, center-size/2, center-size/2)
 	return &processingDotInstance{outer: canvas, trans: trans, op: op}
 }
+
+// ---- Badge zoom enter/leave（官方 CSSMotion ant-zoom，visible 切换触发） ----
+
+// badgeZoomWidget wraps one indicator and animates show/hide transitions.
+type badgeZoomWidget struct {
+	child   Widget
+	visible bool
+}
+
+func (w badgeZoomWidget) CreateState() State { return &badgeZoomState{props: w} }
+
+type badgeZoomState struct {
+	StateBase
+	props    badgeZoomWidget
+	shown    Widget
+	last     bool
+	seeded   bool
+	motion   popupMotionState
+	motionOn bool
+	dur      float64
+	ticker   *kitMotionTicker
+}
+
+func (s *badgeZoomState) Build(ctx BuildContext) Widget {
+	s.motionOn = ctx.ScopeCtx().Motion.MotionEnabled() && !ctx.ScopeCtx().Motion.ReducedMotion
+	s.dur = motionSeconds(ctx.Theme().MotionDurationSlow)
+	if s.dur <= 0 {
+		s.dur = 0.3
+	}
+	want := s.props.visible
+	if !s.seeded {
+		s.seeded = true
+		s.last = want
+		if want {
+			s.shown = s.props.child
+			s.motion.Progress, s.motion.Animating = 1, false
+		}
+	} else if want != s.last {
+		s.last = want
+		if want {
+			s.shown = s.props.child
+			s.motion.BeginOpen(s.motionOn)
+		} else if !s.motion.BeginClose(s.motionOn) {
+			s.shown = nil
+			s.motion = popupMotionState{}
+		}
+	} else if want {
+		// count change while visible：官方不做 zoom，直接换数字。
+		s.shown = s.props.child
+	}
+	syncKitMotionTicker(ctx, &s.ticker, s.motion.Running(s.motionOn), s.advance)
+	content := s.shown
+	if content == nil {
+		return SizedBox(0, 0, nil)
+	}
+	scale, alpha := 1.0, 1.0
+	if s.motion.Animating && s.motionOn {
+		scale, alpha = badgeZoomFrames(s.motion.Progress, s.motion.Closing)
+	}
+	if scale <= 0 || alpha <= 0 {
+		return SizedBox(0, 0, nil)
+	}
+	return Opacity(alpha, badgeScaleWidget{value: scale, child: content})
+}
+
+func (s *badgeZoomState) advance(dt float64) bool {
+	done := s.motion.Step(dt, s.dur, s.motionOn)
+	if done {
+		s.motion.Animating = false
+		if s.motion.Closing {
+			s.shown = nil
+			s.motion = popupMotionState{}
+		}
+	}
+	s.SetState(func() {})
+	return s.motion.Running(s.motionOn)
+}
+
+func (s *badgeZoomState) Dispose() {
+	if s.ticker != nil {
+		removeStateTicker(s.Context(), s.ticker)
+		s.ticker = nil
+	}
+}
+
+// badgeScaleWidget scales its child about center（CSS transform-origin 50%）。
+type badgeScaleWidget struct {
+	value float64
+	child Widget
+}
+
+func (w badgeScaleWidget) childWidget() Widget { return w.child }
+
+func (w badgeScaleWidget) renderWithChild(ctx BuildContext, child rendering.RenderObject) rendering.RenderObject {
+	return prim.NewTransformed(0, w.value, w.value, child)
+}
+
+// badgeZoomFrames maps the CSSMotion progress onto scale + opacity; enter
+// runs 0→1, leave runs 1→0, both with motionEaseOutBack.
+func badgeZoomFrames(progress float64, closing bool) (scale, alpha float64) {
+	if closing {
+		q := 1 - progress
+		e := badgeEaseOutBack(q)
+		return 1 - e, clampUnit(1 - e)
+	}
+	e := badgeEaseOutBack(progress)
+	return e, clampUnit(e)
+}
+
+// badgeEaseOutBack = cubic-bezier(0.12, 0.4, 0.29, 1.46).
+func badgeEaseOutBack(p float64) float64 {
+	return cubicBezierY(p, 0.12, 0.4, 0.29, 1.46)
+}
+
+func clampUnit(v float64) float64 {
+	if v < 0 {
+		return 0
+	}
+	if v > 1 {
+		return 1
+	}
+	return v
+}

@@ -26,6 +26,9 @@ func (w badgeWidget) CreateState() State { return &badgeState{props: w.props} }
 type badgeState struct {
 	StateBase
 	props BadgeProps
+	// wrapped indicator geometry cached for leave ghost positioning.
+	lastLeft, lastTop, lastW, lastH float64
+	hasLast                         bool
 }
 
 func (s *badgeState) DidUpdateWidget(old, next Widget) {
@@ -40,10 +43,15 @@ func (s *badgeState) Build(ctx BuildContext) Widget {
 	res := ResolveBadge(seed, p)
 
 	if res.Mode == "hidden" {
-		if p.Child != nil {
-			return p.Child
+		z := badgeZoomWidget{visible: false}
+		if p.Child == nil {
+			return z // always mounted so a later 0→n can play enter zoom
 		}
-		return SizedBox(0, 0, nil)
+		left, top := s.lastLeft, s.lastTop
+		if !s.hasLast {
+			left, top = p.ChildW, -p.ChildH/2
+		}
+		return Stack(p.Child, Positioned(left, top, z))
 	}
 
 	// status：点 + 文本横排（独立形态）。
@@ -62,19 +70,22 @@ func (s *badgeState) Build(ctx BuildContext) Widget {
 	}
 
 	ind := badgeIndicator(ctx, res, p)
+	zoom := badgeZoomWidget{child: ind, visible: true}
 	if p.Child == nil {
 		// 独立使用：indicator 行内（无 translate）。
 		if p.Href != "" {
-			return Interactive(ind, p.OnLinkClick, false, p.Title)
+			return Interactive(zoom, p.OnLinkClick, false, p.Title)
 		}
-		return ind
+		return zoom
 	}
 
 	// 包裹形态：Stack(child, indicator@右上角 translate(50%,-50%) + offset)。
 	iw, ih := badgeIndicatorSize(ctx, res, p)
 	left := p.ChildW - iw/2 + p.Offset[0]
 	top := -ih/2 + p.Offset[1]
-	stack := Stack(p.Child, Positioned(left, top, ind))
+	s.lastLeft, s.lastTop, s.lastW, s.lastH = left, top, iw, ih
+	s.hasLast = true
+	stack := Stack(p.Child, Positioned(left, top, zoom))
 	if p.Href != "" {
 		return Interactive(stack, p.OnLinkClick, false, p.Title)
 	}

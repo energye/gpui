@@ -116,3 +116,26 @@ func TestSpinRotation(t *testing.T) {
 		t.Fatal("reduced-motion spin must stay static")
 	}
 }
+
+// TestBadgeZoomFrames pins enter 0→1 / leave 1→0 with EaseOutBack overshoot.
+func TestBadgeZoomFrames(t *testing.T) {
+	if s, a := badgeZoomFrames(0, false); s != 0 || a != 0 {
+		t.Fatalf("enter start = %v/%v", s, a)
+	}
+	if s, a := badgeZoomFrames(1, false); math.Abs(s-1) > 1e-9 || a != 1 {
+		t.Fatalf("enter end = %v/%v", s, a)
+	}
+	if s, a := badgeZoomFrames(0, true); s != 0 || a != 0 {
+		t.Fatalf("leave end = %v/%v", s, a)
+	}
+	if s, a := badgeZoomFrames(1, true); math.Abs(s-1) > 1e-9 || a != 1 {
+		t.Fatalf("leave start = %v/%v", s, a)
+	}
+	// easeOutBack overshoots above 1 before settling; opacity clamps to 1.
+	if s, a := badgeZoomFrames(0.7, false); s <= 1 || a != 1 {
+		t.Fatalf("easeOutBack overshoot = %v/%v", s, a)
+	}
+	if badgeEaseOutBack(0) != 0 || badgeEaseOutBack(1) != 1 {
+		t.Fatalf("ease endpoints = %v/%v", badgeEaseOutBack(0), badgeEaseOutBack(1))
+	}
+}

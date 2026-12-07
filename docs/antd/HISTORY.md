@@ -4444,3 +4444,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/spin` 绿；Spin 四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0；api-audit red=0（7 implemented+4 diff）；coverage PASS；全库 differences 327 / gaps 273；DIFF_BACKLOG 去重待办 206、真实缺口 174。
 - **未做（如实标注）**：包裹 children/自定义 indicator/classNames 既有声明；fullscreen 源码已支持但 spec 仍与包裹语义合挂。
 - **提交**：本提交（`[组件] Spin 四点旋转动效`）。
+
+### 动效轮：Badge 数字进出 zoom（2026-12-07）
+
+- **实现**：官方 CSSMotion `ant-zoom` —— visible 0↔n 时 enter scale(0)→1、leave 1→0，opacity 0↔1，`motionDurationSlow` + `motionEaseOutBack`；包裹形态与独立形态共用中心缩放（包裹的 translate(50%,-50%) 已折算进既有位置）。新增常驻 `badgeZoomWidget` 状态宿主：首次挂载不播 appear（与 motionAppear=false 一致）；可见性不变时的数字替换不播 zoom；离场保留旧 indicator 到动画结束再归零；reduced-motion 瞬切。
+- **冗余复盘**：复用 `popupMotionState` + `kitMotionTicker`、`RenderTransform`、`Opacity` 与共享 `cubicBezierY`（EaseOutBack 只加一个本地 token 求值函数）；未新造动画引擎或第二套 indicator 绘制。
+- **根因与修复层**：gap 根因 = Badge 只有静态 indicator，没有 visible 相位宿主；修复在 `badge_render.go`（badgeZoomWidget/帧函数）与 `badge_state.go`（holder 几何缓存 + hidden/visible 两路挂载）。
+- **方案取舍**：只按官方 zoom 的 visible 切换触发，数字变化本身不 zoom（ScrollNumber 另有滚动语义，未在本轮扩）；包裹/独立形态统一中心 transform；初始 hidden/visible 均不播首挂动画。
+- **完美形态四象限**：逻辑 单测 U（enter/leave 帧函数、EaseOutBack 端点/overshoot、visible 门）；视觉 Badge 四主题 `--audit` failed=0 + `-fp` Δ=0 U；交互 既有 count/dot/status/processing/Ribbon 用例 U；动态 0.3s zoom U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/badge` 绿；Badge 四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0（compact 首跑批载 flake，复跑 0 红）；api-audit red=0（17 implemented+4 diff）；coverage PASS；全库 differences 327 / gaps 272；DIFF_BACKLOG 去重待办 205、真实缺口 173。
+- **未做（如实标注）**：ConfigProvider token、RTL、Switch/Input 动态控制、classNames/包裹组合窗仍留既有声明。
+- **提交**：本提交（`[组件] Badge 数字进出 zoom 动效`）。
