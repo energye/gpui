@@ -118,13 +118,13 @@ func skeletonPageMeta() doc.Meta {
 			"骨架屏（对齐 antd Skeleton 6.5.1：title+paragraph/avatar/round 组合）",
 			"gradientFrom=colorFillContent gradientTo=colorFill；titleHeight=controlHeight/2=16",
 			"官方 defaults：avatar+para title 50% / para only 38% / 末行 61%；rows 2/3",
-			"未实现：Avatar/Button/Input/Image/Element 子组件（DIFF-003）/children 混合（DIFF-004）/active 脉冲 ticker（DIFF-005）",
+			"未实现：Avatar/Button/Input/Image/Element 子组件（DIFF-003）/children 混合（DIFF-004）",
 		},
 		Demos: []doc.Demo{
 			{Title: skelBasic, Note: "官方 basic：title+paragraph 38%。", Build: func(ctx kit.BuildContext) kit.Widget { return skelCol(skelBasic) }},
 			{Title: skelCombo, Note: "官方 complex：avatar 组合三态。", Build: func(ctx kit.BuildContext) kit.Widget { return skelCol(skelCombo) }},
 			{Title: skelRound, Note: "官方 round：圆角。", Build: func(ctx kit.BuildContext) kit.Widget { return skelCol(skelRound) }},
-			{Title: skelActive, Note: "官方 active：脉冲动画（静态帧）。", Build: func(ctx kit.BuildContext) kit.Widget { return skelCol(skelActive) }},
+			{Title: skelActive, Note: "官方 active：400% 背景 1.4s 脉冲（指纹车道 reduced-motion 冻结）。", Build: func(ctx kit.BuildContext) kit.Widget { return skelCol(skelActive) }},
 		},
 		API: skeletonAPITable(),
 	}
@@ -222,7 +222,8 @@ func main() {
 }
 
 func fpRunSkeleton(mode, fpPath, themeName string) {
-	cfg := kit.AppConfig{Name: "kit-skel-fp", Theme: uitest.ThemeTokens(themeName)}
+	cfg := kit.AppConfig{Name: "kit-skel-fp", Theme: uitest.ThemeTokens(themeName),
+		Motion: kit.MotionConfig{Enabled: true, ReducedMotion: true}} // 动效窗：指纹车道 reduced-motion 冻结
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{

@@ -19,8 +19,9 @@ func (w skeletonWidget) CreateState() State { return &skeletonState{props: w.pro
 
 type skeletonState struct {
 	StateBase
-	props SkeletonProps
-	inst  *SkeletonInstance
+	props  SkeletonProps
+	inst   *SkeletonInstance
+	ticker *kitMotionTicker
 }
 
 func (s *skeletonState) DidUpdateWidget(old, next Widget) {
@@ -35,6 +36,7 @@ func (s *skeletonState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	syncKitMotionTicker(ctx, &s.ticker, s.inst.motionRunning() && (s.props.Loading || s.props.Children == nil), s.inst.advanceMotion)
 	// loading=false 且有 children：直出内容面。
 	if !s.props.Loading && s.props.Children != nil {
 		return s.props.Children
@@ -42,4 +44,10 @@ func (s *skeletonState) Build(ctx BuildContext) Widget {
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
-func (s *skeletonState) Dispose() { s.inst = nil }
+func (s *skeletonState) Dispose() {
+	if s.ticker != nil {
+		removeStateTicker(s.Context(), s.ticker)
+		s.ticker = nil
+	}
+	s.inst = nil
+}

@@ -40,7 +40,7 @@
       "table": "API",
       "parent": "",
       "desc": "脉冲动画",
-      "kit": "diff:DIFF-005"
+      "kit": "SkeletonProps.Active"
     },
     {
       "name": "avatar",
@@ -923,13 +923,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "active 脉冲动效",
-      "official": "CSS linear-gradient 90deg 25/37/63% 1.4s 循环",
-      "kit": "静态骨架条底色（gradientFrom 覆盖面已建；ticker 脉冲挂账）",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-002",
       "item": "styles 剩余 CSS 面",
       "official": "任意 CSSProperties",
@@ -951,13 +944,6 @@
       "why": "能力增量"
     },
     {
-      "id": "DIFF-005",
-      "item": "active ticker",
-      "official": "CSS animation 1.4s 循环",
-      "kit": "ticker 相位推进挂账",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-006",
       "item": "paragraph.width 数组面",
       "official": "Array<number|string> 逐行宽",
@@ -975,12 +961,11 @@
       "paragraph 末行": "61%（li:last-child:not(:first):not(:2nd)，即 rows≥3；或 inline width 61% 当 !avatar||!title）",
       "width": "官方 .ant-skeleton width:100%（填满父宽；此前写死 220）"
     },
-    "interactionRules": "静态骨架条无交互面；active 脉冲动效面挂账",
+    "interactionRules": "静态骨架条无交互面；active 400% 背景 1.4s 脉冲（reduced-motion 冻结）",
     "demoCoverage": "4/10 official 非 debug（element 系 DIFF-003；children DIFF-004；style-class C11；_semantic 工具）",
     "fixtures": "6 skeleton 见 main.go skelFixtures（单源，漂移守卫）",
     "gaps": [
       "独立子组件",
-      "active ticker",
       "children 混合",
       "component-token F6",
       "style-class C11",
@@ -1262,7 +1247,6 @@
     "skip": [
       "element 系 DIFF-003",
       "children DIFF-004",
-      "active ticker DIFF-005",
       "component-token F6",
       "style-class C11",
       "_semantic 两 demo 工具不入窗",

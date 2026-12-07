@@ -4408,3 +4408,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：三份文档生成并挂到 README/CAPABILITY_ROADMAP；总数对账 573=307+266、去重 424、白名单 121、待办 212；roundgate/dockey/plancheck 全绿；未改任何 spec/代码。
 - **未做（如实标注）**：83 组件的分类为“规则+人工边界初版”，混合/边界条目尚未逐条源码复议；下一步按待办清单分批核验并回写 spec 标签。
 - **提交**：本提交（`[文档] 83 组件差异四类归一：白名单 + 待办清单`）。
+
+### 动效轮：Skeleton active 脉冲 + FloatButton 菜单动效（2026-12-07）
+
+- **实现**：
+  - **Skeleton active**：官方 `linear-gradient(90deg, from 25%, to 37%, from 63%)` + `background-size:400% 100%` + `background-position 100%→0`、`1.4s`、CSS `ease`、无限循环；用 `kitMotionTicker` 推进 phase，paint 以两段 2-stop 渐变精确拼出三段停顿色并裁剪到骨架条/圆角，`reduced-motion`/`Active=false` 保持静态底色。指纹车道按 BorderBeam 先例 reduced-motion 冻结；窗口说明文案更新后重基线。
+  - **FloatButton.Group 菜单动效**：官方 `list-motion` opacity 0↔1 + placement translate（bottom −size、left +size、right −size、top 无 transform 仅 fade），时长 `motionDurationSlow`，默认 CSS ease；复用 `popupMotionState` + `kitMotionTicker`，首次挂载不播 appear（静态基线），受控/非受控 open 变化都在 Build 检测进入/离场。
+  - **共享缓动**：`motion_ease.go` 提供 `motionEase`（cubic-bezier(0.25,0.1,0.25,1)）与通用 `cubicBezierY`；Segmented 的 `segEaseInOut` 改为复用同一求值器，消除第二套贝塞尔解。
+- **冗余复盘**：两组件复用 `kitMotionTicker`/`popupMotionState`，未新造动画引擎；Skeleton 渐变复用 `rendering.FillLinearGradient`；FloatButton 复用已有 Positioned/Stack 浮层，未新增浮层系统；贝塞尔求值单点。
+- **根因与修复层**：Skeleton DIFF-001/005（active 动效/ticker）与 FloatButton DIFF-007（菜单瞬移）都是组件层未接线，修在 `skeleton_render/state`、`float_button_group` 与共享缓动；未在示例层绕。
+- **方案取舍**：Skeleton 三段渐变用两段 2-stop 拼接（官方色标/位置/时长不变，视觉等价；原生无三 stop 画笔）；FloatButton top 放置按官方未定义 `list-transform-start` 只做 fade；指纹基线只对 Skeleton 重基线（窗口说明文本确实变化）。
+- **完美形态四象限**：逻辑 单测 U（Skeleton active gate/1.4s phase/reduced-motion、FloatButton 四 placement 起始偏移、贝塞尔端点单调）；视觉 两组件四主题 `--audit` failed=0 + `-fp check` Δ=0（Skeleton 重基线后）U；交互 FloatButton 菜单/受控/BackTop 既有用例 U；动态 Skeleton 1.4s 无限脉冲 + FloatButton 0.3s 菜单过渡 U（active 逐帧差未另立 audit 用例，由相位单测+真窗动画覆盖）。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/float-button` 绿；Skeleton/FloatButton 四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0；api-audit red=0（Skeleton 9 implemented/9 diff；FloatButton 19/6）；coverage PASS；全窗 headless 回归 92 窗 build_fail=0/run_fail=0（跳过 1=f0-theme）；全窗真窗 regression（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=17：75 业务窗全 pass，17 = 16 个 infra/legacy 无 audit 通道 + K17 config-provider 存量红。
+- **未做（如实标注）**：Rate hover/scale、Badge zoom、Collapse/Tabs/Carousel/Alert 动效、Skeleton 独立子组件/children 混合/paragraph.width 数组仍留在 [DIFF_BACKLOG.md](./DIFF_BACKLOG.md)。
+- **提交**：本提交（`[组件] 动效：Skeleton active 脉冲 + FloatButton 菜单过渡`）。

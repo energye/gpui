@@ -28,6 +28,15 @@ type floatButtonGroupState struct {
 	StateBase
 	props FloatButtonGroupProps
 	open  bool // 非受控展开态
+
+	// 官方 list-motion：opacity + transform translate(start offset)
+	// motionDurationSlow，默认 CSS ease；首次挂载不播 appear（保持静态基线）。
+	motion    popupMotionState
+	motionOn  bool
+	motionDur float64
+	lastWant  bool
+	seeded    bool
+	ticker    *kitMotionTicker
 }
 
 func (s *floatButtonGroupState) DidUpdateWidget(old, next Widget) {
@@ -63,6 +72,24 @@ func (s *floatButtonGroupState) toggle() {
 
 func (s *floatButtonGroupState) Build(ctx BuildContext) Widget {
 	p := s.props
+	s.motionOn = ctx.ScopeCtx().Motion.MotionEnabled() && !ctx.ScopeCtx().Motion.ReducedMotion
+	s.motionDur = motionSeconds(ctx.Theme().MotionDurationSlow)
+	if s.motionDur <= 0 {
+		s.motionDur = 0.3
+	}
+	want := s.isOpen()
+	if !s.seeded {
+		s.seeded = true
+		s.lastWant = want
+	} else if want != s.lastWant {
+		s.lastWant = want
+		if want {
+			s.motion.BeginOpen(s.motionOn)
+		} else if !s.motion.BeginClose(s.motionOn) {
+			s.motion = popupMotionState{}
+		}
+	}
+	syncKitMotionTicker(ctx, &s.ticker, s.motion.Running(s.motionOn), s.advanceMotion)
 	// 普通组（无 trigger）：纵向堆叠所有子按钮。
 	if !FloatButtonIsMenuMode(p) {
 		items := make([]Widget, 0, len(p.Children))
@@ -105,7 +132,12 @@ func (s *floatButtonGroupState) Build(ctx BuildContext) Widget {
 		})
 	}
 
-	if !s.isOpen() {
+	progress := 1.0
+	if s.motion.Animating && s.motionOn {
+		progress = s.motion.Progress
+	}
+	visible := want || s.motion.Running(s.motionOn)
+	if !visible {
 		return triggerW
 	}
 	// 子项绝对浮层（官方 absolute overlay）：Stack 里 trigger 为非定位子（决定
@@ -115,22 +147,47 @@ func (s *floatButtonGroupState) Build(ctx BuildContext) Widget {
 	step := r.Size + ctx.Theme().Padding
 	kids := make([]Widget, 0, len(p.Children)+1)
 	kids = append(kids, triggerW)
+	eased := 1.0
+	if s.motionOn {
+		eased = motionEase(progress)
+	}
+	alpha := eased
+	delta := floatButtonMotionDelta(p.Placement, r.Size, eased)
 	for i, c := range p.Children {
 		d := float64(i+1) * step
 		var x, y float64
 		switch p.Placement {
 		case FloatButtonPlaceBottom:
-			y = d
+			y = d // 官方 translate(0,-size) start：delta 为 -size
 		case FloatButtonPlaceLeft:
 			x = -d
 		case FloatButtonPlaceRight:
 			x = d
-		default: // top / 空
+		default: // top：官方未定义 list-transform-start → 仅 fade
 			y = -d
 		}
-		kids = append(kids, Positioned(x, y, c))
+		if p.Placement == FloatButtonPlaceLeft || p.Placement == FloatButtonPlaceRight {
+			x += delta
+		} else {
+			y += delta
+		}
+		kids = append(kids, Positioned(x, y, Opacity(alpha, c)))
 	}
 	return Stack(kids...)
+}
+
+// floatButtonMotionDelta is the official list-transform-start offset scaled by
+// remaining progress: bottom -size, left +size, right -size, top none (fade only).
+func floatButtonMotionDelta(place FloatButtonGroupPlacement, size, eased float64) float64 {
+	slide := size * (1 - eased)
+	switch place {
+	case FloatButtonPlaceBottom, FloatButtonPlaceRight:
+		return -slide
+	case FloatButtonPlaceLeft:
+		return slide
+	default:
+		return 0
+	}
 }
 
 // setOpen applies an open change (controlled: callback only; else state).
@@ -149,6 +206,26 @@ func (s *floatButtonGroupState) setOpen(v bool) {
 		s.props.OnOpenChange(v)
 	}
 	s.SetState(func() {})
+}
+
+// advanceMotion steps the menu list enter/leave transition.
+func (s *floatButtonGroupState) advanceMotion(dt float64) bool {
+	done := s.motion.Step(dt, s.motionDur, s.motionOn)
+	if done {
+		s.motion.Animating = false
+		if s.motion.Closing {
+			s.motion = popupMotionState{}
+		}
+	}
+	s.SetState(func() {})
+	return s.motion.Running(s.motionOn)
+}
+
+func (s *floatButtonGroupState) Dispose() {
+	if s.ticker != nil {
+		removeStateTicker(s.Context(), s.ticker)
+		s.ticker = nil
+	}
 }
 
 // FloatButtonBackTop builds one FloatButton.BackTop（声明式入口）.

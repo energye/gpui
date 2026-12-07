@@ -406,28 +406,9 @@ func (in *SegmentedInstance) advanceThumb(dt float64) bool {
 }
 
 // segEaseInOut evaluates cubic-bezier(0.645, 0.045, 0.355, 1)（官方
-// motionEaseInOut）by solving x(t)=p then reading y(t).
+// motionEaseInOut）via the shared bezier evaluator.
 func segEaseInOut(p float64) float64 {
-	if p <= 0 {
-		return 0
-	}
-	if p >= 1 {
-		return 1
-	}
-	bez := func(t, a, b float64) float64 {
-		mt := 1 - t
-		return 3*mt*mt*t*a + 3*mt*t*t*b + t*t*t
-	}
-	lo, hi := 0.0, 1.0
-	for i := 0; i < 24; i++ {
-		mid := (lo + hi) / 2
-		if bez(mid, 0.645, 0.355) < p {
-			lo = mid
-		} else {
-			hi = mid
-		}
-	}
-	return bez((lo+hi)/2, 0.045, 1)
+	return cubicBezierY(p, 0.645, 0.045, 0.355, 1)
 }
 
 // keyDown implements the radio-group semantics: Tab enters once; arrows move

@@ -713,13 +713,6 @@
       "official": "监听自定义滚动元素",
       "kit": "回顶滚动归宿主（示例层驱动）",
       "why": "滚动宿主链路归宿主 API"
-    },
-    {
-      "id": "DIFF-007",
-      "item": "菜单模式弹出动效",
-      "official": "list-motion fade+translate",
-      "kit": "展开瞬移",
-      "why": "动效 P1（motionDurationSlow 过渡）"
     }
   ],
   "benchmark": {
@@ -743,8 +736,7 @@
       "classNames(DIFF-003)",
       "href(DIFF-004)",
       "htmlType(DIFF-005)",
-      "BackTop target(DIFF-006)",
-      "菜单动效(DIFF-007)"
+      "BackTop target(DIFF-006)"
     ],
     "perf": {
       "mount_ms": 5.26,
@@ -1341,7 +1333,6 @@
       "href DIFF-004",
       "htmlType DIFF-005",
       "BackTop target DIFF-006",
-      "菜单动效 DIFF-007",
       "style-class/_semantic 工具不入窗"
     ]
   },

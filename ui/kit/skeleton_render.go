@@ -14,8 +14,11 @@ package kit
 //相位 W3；active 脉冲动画 ticker 推进 gradient 偏移）。
 
 import (
+	"math"
+
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
 )
 
 // SkeletonInstance owns one mounted Skeleton render tree.
@@ -23,7 +26,10 @@ type SkeletonInstance struct {
 	props SkeletonProps
 	ctx   ScopeCtx
 	r     ResolvedSkeleton
+	face  *rendering.RenderBox
 	outer rendering.RenderObject
+	// 官方 active 脉冲：background-position 100%→0，400% 背景宽，1.4s eae。
+	phase float64
 }
 
 // BuildSkeleton constructs one skeleton render subtree.
@@ -40,6 +46,7 @@ func (in *SkeletonInstance) refresh() {
 	box := prim.NewCustomPaint(0, in.skeletonHeight(), in.paint, true, nil)
 	box.FillParent = true // 官方 .ant-skeleton width:100%（填满父宽）
 	box.SetDebugName("skeleton-" + in.props.TrackID)
+	in.face = box
 	in.outer = box
 }
 
@@ -53,13 +60,12 @@ func (in *SkeletonInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 	if W <= 0 {
 		return
 	}
-	from := r.GradientFrom
 	descX := 0.0
 	if r.HasAvatar {
 		if r.AvatarSquare {
-			rendering.FillRoundRect(pc, 0, 0, r.AvatarSize, r.AvatarSize, r.BlockRadius, from.R, from.G, from.B, from.A)
+			in.paintShape(pc, 0, 0, r.AvatarSize, r.AvatarSize, r.BlockRadius, false)
 		} else {
-			rendering.FillCircle(pc, r.AvatarSize/2, r.AvatarSize/2, r.AvatarSize/2, from.R, from.G, from.B, from.A)
+			in.paintShape(pc, 0, 0, r.AvatarSize, r.AvatarSize, r.AvatarSize/2, true)
 		}
 		descX = r.AvatarSize + 16 // 官方 header paddingInlineEnd=padding
 	}
@@ -73,7 +79,7 @@ func (in *SkeletonInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 		if r.TitleWidthPct > 0 {
 			tw = contentW * r.TitleWidthPct / 100
 		}
-		rendering.FillRoundRect(pc, descX, y, tw, r.TitleHeight, r.BlockRadius, from.R, from.G, from.B, from.A)
+		in.paintShape(pc, descX, y, tw, r.TitleHeight, r.BlockRadius, false)
 		y += r.TitleHeight
 		if r.HasParagraph {
 			if r.HasAvatar {
@@ -89,10 +95,81 @@ func (in *SkeletonInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 			if i == r.ParaRows-1 && r.ParaLastPct > 0 {
 				w = contentW * r.ParaLastPct / 100
 			}
-			rendering.FillRoundRect(pc, descX, y, w, r.ParaLiHeight, r.BlockRadius, from.R, from.G, from.B, from.A)
+			in.paintShape(pc, descX, y, w, r.ParaLiHeight, r.BlockRadius, false)
 			y += r.ParaLiHeight + r.ParaRowGap
 		}
 	}
+}
+
+// paintShape fills one skeleton block; active pulse draws the official
+// 400% background gradient sweeping 100%→0 over 1.4s with CSS ease.
+func (in *SkeletonInstance) paintShape(pc *rendering.PaintContext, x, y, w, h, radius float64, circle bool) {
+	if w <= 0 || h <= 0 {
+		return
+	}
+	from, to := in.r.GradientFrom, in.r.GradientTo
+	if !in.pulseOn() {
+		if circle {
+			rendering.FillCircle(pc, x+w/2, y+h/2, w/2, from.R, from.G, from.B, from.A)
+		} else {
+			rendering.FillRoundRect(pc, x, y, w, h, radius, from.R, from.G, from.B, from.A)
+		}
+		return
+	}
+	clipR := radius
+	if circle {
+		clipR = w / 2
+	}
+	pc.PushClipRRect(x, y, w, h, clipR)
+	defer pc.PopClip()
+	if circle {
+		rendering.FillCircle(pc, x+w/2, y+h/2, w/2, from.R, from.G, from.B, from.A)
+	} else {
+		rendering.FillRoundRect(pc, x, y, w, h, radius, from.R, from.G, from.B, from.A)
+	}
+	// 官方 background-size:400% 100%；bright stop 37%（=1.48w），两侧 25%/63%。
+	bgLeft := -3 * w * (1 - motionEase(in.phase))
+	xL, xM, xR := bgLeft+w, bgLeft+1.48*w, bgLeft+2.52*w
+	paintSeg := func(x0, x1 float64, c0, c1 theme.Color) {
+		s0, s1 := x0, x1
+		if s0 < x {
+			s0 = x
+		}
+		if s1 > x+w {
+			s1 = x + w
+		}
+		if s1 <= s0 {
+			return
+		}
+		rendering.FillLinearGradient(pc, s0, y, s1-s0, h, x0, y, x1, y,
+			c0.R, c0.G, c0.B, c0.A, c1.R, c1.G, c1.B, c1.A)
+	}
+	paintSeg(xL, xM, from, to)
+	paintSeg(xM, xR, to, from)
+}
+
+// pulseOn reports the active infinite pulse gate（reduced-motion = static）.
+func (in *SkeletonInstance) pulseOn() bool {
+	return in.props.Active && in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
+}
+
+// motionRunning reports whether the active pulse needs the frame ticker.
+func (in *SkeletonInstance) motionRunning() bool { return in.pulseOn() }
+
+// advanceMotion advances the 1.4s background-position cycle.
+func (in *SkeletonInstance) advanceMotion(dt float64) bool {
+	if !in.pulseOn() {
+		in.phase = 0
+		if in.face != nil {
+			in.face.MarkNeedsPaint()
+		}
+		return false
+	}
+	in.phase = math.Mod(in.phase+dt/1.4, 1)
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	return true
 }
 
 // skeletonHeight computes the painted content extent (matches paint()).

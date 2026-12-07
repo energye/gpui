@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **212 条**：C11-A 待功能化 **32** 条、真实能力缺口 **180** 条（原始条目含 gaps 复述共 299 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **208 条**：C11-A 待功能化 **32** 条、真实能力缺口 **176** 条（原始条目含 gaps 复述共 294 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -118,7 +118,6 @@
 | dropdown | DIFF | DIFF-001 | 子菜单/嵌套与额外节点 | 其他组件能力 | 桌面可实现的能力缺口 | 子菜单/extra(DIFF-001) |
 | empty | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | flex | DIFF | DIFF-001 | component/flex 简写 | 响应式/布局 | 桌面可实现的能力缺口 | component/flex 简写(DIFF-001) |
-| float-button | DIFF | DIFF-007 | 菜单模式弹出动效 | 动效/过渡 | 桌面可实现的能力缺口 | 菜单动效(DIFF-007) |
 | form | DIFF | DIFF-004 | fields 受控 / preserve 精细 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | fields 受控 DIFF-004 |
 | form | DIFF | DIFF-005 | scrollToFirstError/scrollToField | 数据/受控/高级配置 | 桌面可实现的能力缺口 | scrollToFirstError DIFF-005 |
 | form | DIFF | DIFF-006 | feedbackIcons / hasFeedback 动效 | 动效/过渡 | 桌面可实现的能力缺口 | feedback 图标 DIFF-006 |
@@ -167,12 +166,9 @@
 | rate | DIFF | DIFF-007 | icon inline 行盒高度微差 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | result | DIFF | DIFF-001 | 404/403/500 插画 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | result | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
-| skeleton | DIFF | DIFF-001 | active 脉冲动效 | 动效/过渡 | 桌面可实现的能力缺口 | — |
 | skeleton | DIFF | DIFF-003 | 独立骨架子组件 | 其他组件能力 | 桌面可实现的能力缺口 | — |
-| skeleton | DIFF | DIFF-005 | active ticker | 动效/过渡 | 桌面可实现的能力缺口 | — |
 | skeleton | DIFF | DIFF-006 | paragraph.width 数组面 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | skeleton | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
-| skeleton | GAP | — | active ticker | 动效/过渡 | 桌面可实现的能力缺口 | — |
 | skeleton | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
 | skeleton | GAP | — | 独立子组件 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | slider | DIFF | DIFF-001 | tooltip 平台面（getPopupContainer/autoAdjustOverflow） | 组件专属能力 | autoAdjustOverflow 可交付；getPopupContainer 平台 | tooltip 平台面 DIFF-001 |
@@ -232,7 +228,7 @@
 | --- | --- | --- | --- | --- | --- |
 | button | 1 | 9 | 3 | 0 | 0 | 0 |
 | table | 5 | 5 | 2 | 0 | 0 | 0 |
-| skeleton | 2 | 8 | 2 | 0 | 0 | 0 |
+| skeleton | 2 | 5 | 2 | 0 | 0 | 0 |
 | descriptions | 0 | 9 | 3 | 0 | 0 | 0 |
 | alert | 1 | 7 | 3 | 2 | 0 | 0 |
 | timeline | 0 | 8 | 4 | 0 | 0 | 0 |
@@ -252,7 +248,7 @@
 | anchor | 0 | 3 | 0 | 0 | 0 | 0 |
 | splitter | 0 | 3 | 0 | 0 | 0 | 0 |
 | tabs | 0 | 3 | 0 | 0 | 0 | 0 |
-| float-button | 2 | 1 | 1 | 2 | 0 | 0 |
+| float-button | 2 | 0 | 1 | 2 | 0 | 0 |
 | config-provider | 1 | 2 | 4 | 0 | 0 | 2 |
 | list | 1 | 2 | 1 | 0 | 0 | 0 |
 | spin | 0 | 3 | 1 | 0 | 0 | 0 |
