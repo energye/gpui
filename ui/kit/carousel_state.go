@@ -21,8 +21,9 @@ func (w carouselWidget) CreateState() State { return &carouselState{props: w.pro
 
 type carouselState struct {
 	StateBase
-	props CarouselProps
-	inst  *CarouselInstance
+	props  CarouselProps
+	inst   *CarouselInstance
+	ticker *kitMotionTicker
 }
 
 func (s *carouselState) DidUpdateWidget(old, next Widget) {
@@ -37,10 +38,24 @@ func (s *carouselState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.inst.onMotionStart = func() {
+		syncKitMotionTicker(ctx, &s.ticker, true, s.advanceMotion)
+	}
+	syncKitMotionTicker(ctx, &s.ticker, s.inst.needsTicker(), s.advanceMotion)
 	if len(s.props.Panels) == 0 {
 		return SizedBox(0, 0, nil)
 	}
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
-func (s *carouselState) Dispose() { s.inst = nil }
+func (s *carouselState) advanceMotion(dt float64) bool {
+	return s.inst.advanceMotion(dt)
+}
+
+func (s *carouselState) Dispose() {
+	if s.ticker != nil {
+		removeStateTicker(s.Context(), s.ticker)
+		s.ticker = nil
+	}
+	s.inst = nil
+}

@@ -238,3 +238,77 @@ func TestTabsSwitchTransition(t *testing.T) {
 		t.Fatal("reduced-motion must snap")
 	}
 }
+
+// TestCarouselSwitchAndAutoplay pins scrollx/fade transitions + autoplay clock.
+func TestCarouselSwitchAndAutoplay(t *testing.T) {
+	p := DefaultCarouselProps()
+	p.Panels = []CarouselPanel{{Title: "A", Body: "a"}, {Title: "B", Body: "b"}}
+	in := BuildCarousel(DefaultScopeCtx(), p)
+	in.gotoSlide(1)
+	if !in.animating || in.phaze != 0 || in.prevIdx != 0 || in.cur != 1 {
+		t.Fatalf("scrollx start: anim=%v phase=%v prev=%d cur=%d", in.animating, in.phaze, in.prevIdx, in.cur)
+	}
+	in.advanceMotion(0.25)
+	if in.phaze <= 0 || in.phaze >= 1 {
+		t.Fatalf("scrollx mid phase = %v", in.phaze)
+	}
+	in.advanceMotion(0.3)
+	if in.animating || in.phaze != 1 {
+		t.Fatalf("scrollx settle: anim=%v phase=%v", in.animating, in.phaze)
+	}
+
+	pf := DefaultCarouselProps()
+	pf.Panels = p.Panels
+	pf.Fade = true
+	inf := BuildCarousel(DefaultScopeCtx(), pf)
+	inf.gotoSlide(1)
+	if !inf.animating || !inf.carouselFade() {
+		t.Fatal("fade transition must start")
+	}
+	inf.advanceMotion(0.5)
+	if inf.animating {
+		t.Fatal("fade transition must settle")
+	}
+
+	pa := DefaultCarouselProps()
+	pa.Panels = p.Panels
+	pa.Autoplay = true
+	pa.AutoplaySpeed = 1000
+	ia := BuildCarousel(DefaultScopeCtx(), pa)
+	if !ia.needsTicker() {
+		t.Fatal("autoplay must keep the ticker alive")
+	}
+	ia.advanceMotion(1.0)
+	if ia.cur != 1 || !ia.animating {
+		t.Fatalf("autoplay advance: cur=%d anim=%v", ia.cur, ia.animating)
+	}
+	ia.advanceMotion(0.5)
+	if ia.animating {
+		t.Fatal("autoplay transition must settle")
+	}
+
+	pna := pa
+	pna.Infinite = false
+	pna.InfiniteSet = true
+	ina := BuildCarousel(DefaultScopeCtx(), pna)
+	ina.gotoSlide(1)
+	ina.advanceMotion(0.5) // settle switch
+	ina.advanceMotion(1.0) // autoplay hits last -> done
+	ina.advanceMotion(1.0)
+	if !ina.autoplayDone || ina.needsTicker() {
+		t.Fatalf("non-infinite autoplay at end: done=%v ticker=%v", ina.autoplayDone, ina.needsTicker())
+	}
+
+	if got := carouselEase("linear", 0.37); got != 0.37 {
+		t.Fatalf("linear ease = %v", got)
+	}
+	if carouselEase("ease-in", 0) != 0 || carouselEase("ease-in", 1) != 1 {
+		t.Fatal("ease-in endpoints")
+	}
+	rm := DefaultScopeCtx().WithMotion(ScopeMotionConfig{Enabled: true, ReducedMotion: true})
+	ir := BuildCarousel(rm, pa)
+	ir.gotoSlide(1)
+	if ir.animating || ir.needsTicker() {
+		t.Fatalf("reduced carousel must snap and stop autoplay: anim=%v ticker=%v", ir.animating, ir.needsTicker())
+	}
+}

@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Carousel 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// 切换动效 fade/scrollx(DIFF-001)/autoplay 定时(DIFF-002)/draggable(DIFF-003) 挂账。
+// adaptiveHeight/waitForAnimate + dotDuration 进度 + draggable 挂账。
 //
 //	go run ./examples/kit/carousel [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -129,7 +129,7 @@ func csPageMeta() doc.Meta {
 			"走马灯（对齐 antd Carousel 6.5.1：当前面板 + 指示点 + 箭头 + 切换）",
 			"几何官方 prepareComponentToken verbatim（arrowSize=16、dotWidth=16/dotHeight=3/dotActiveWidth=24、dotGap=marginXXS=4、dotOffset=12、arrowOffset=marginXS=8）",
 			"实例模式：当前面板居中 + 指示点（bottom/top）+ 箭头点击切换（infinite 循环）",
-			"未实现：切换动效 fade/scrollx(DIFF-001)/autoplay 定时(DIFF-002)/draggable(DIFF-003)",
+			"未实现：adaptiveHeight/waitForAnimate(DIFF-001)/dotDuration 进度(DIFF-002)/draggable(DIFF-003)",
 		},
 		Demos: []doc.Demo{
 			{Title: csBasic, Note: "官方 basic：4 面板 + 底部指示点。", Build: func(ctx kit.BuildContext) kit.Widget { return csRow(csBasic) }},

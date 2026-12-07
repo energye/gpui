@@ -90,8 +90,8 @@
 | card | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | card | GAP | — | loading Skeleton 待 F5 | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | card | GAP | — | tabs 待 F5 | 焦点/键盘 | 桌面可实现的能力缺口 | — |
-| carousel | DIFF | DIFF-001 | 切换动效 fade/scrollx | 动效/过渡 | 桌面可实现的能力缺口 | 切换动效(DIFF-001) |
-| carousel | DIFF | DIFF-002 | autoplay 定时 | 动效/过渡 | 桌面可实现的能力缺口 | autoplay(DIFF-002) |
+| carousel | DIFF | DIFF-001 | adaptiveHeight / waitForAnimate 配置 | 其他组件能力 | 动画配套配置小件（scrollx/fade/speed/easing 已实现） | adaptiveHeight/waitForAnimate(DIFF-001) |
+| carousel | DIFF | DIFF-002 | autoplay dotDuration 指示点进度 | 动效/过渡 | bool autoplay/autoplaySpeed 已实现；dotDuration 对象进度未做 | dotDuration(DIFF-002) |
 | checkbox | DIFF | DIFF-006 | RTL direction | 其他组件能力 | 桌面可实现的能力缺口 | RTL DIFF-006 |
 | checkbox | DIFF | DIFF-007 | onBlur/onFocus/blur()/focus()/nativeElement/名称（ref 焦点与 DOM 面） | 焦点/键盘 | 焦点/blur 回调可交付；nativeElement/ref 部分平台 | onFocus/onBlur DIFF-007 |
 | checkbox | DIFF | DIFF-008 | Group name | 数据/受控/高级配置 | 桌面可实现的能力缺口 | Group name DIFF-008 |

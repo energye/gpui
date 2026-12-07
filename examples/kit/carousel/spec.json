@@ -45,7 +45,7 @@
       "table": "API",
       "parent": "",
       "desc": "自动切换的间隔（毫秒）",
-      "kit": "diff:DIFF-002"
+      "kit": "CarouselProps.AutoplaySpeed"
     },
     {
       "name": "adaptiveHeight",
@@ -99,7 +99,7 @@
       "table": "API",
       "parent": "",
       "desc": "使用渐变切换动效",
-      "kit": "diff:DIFF-001"
+      "kit": "CarouselProps.Fade"
     },
     {
       "name": "infinite",
@@ -117,7 +117,7 @@
       "table": "API",
       "parent": "",
       "desc": "切换动效的时间（毫秒）",
-      "kit": "diff:DIFF-001"
+      "kit": "CarouselProps.Speed"
     },
     {
       "name": "easing",
@@ -126,7 +126,7 @@
       "table": "API",
       "parent": "",
       "desc": "动画效果",
-      "kit": "diff:DIFF-001"
+      "kit": "CarouselProps.Easing"
     },
     {
       "name": "effect",
@@ -135,7 +135,7 @@
       "table": "API",
       "parent": "",
       "desc": "动画效果函数",
-      "kit": "diff:DIFF-001"
+      "kit": "CarouselProps.Effect"
     },
     {
       "name": "afterChange",
@@ -269,17 +269,17 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "切换动效 fade/scrollx",
-      "official": "effect fade/scrollx + speed/easing",
-      "kit": "瞬切",
-      "why": "滑动/淡入动效 P1"
+      "item": "adaptiveHeight / waitForAnimate 配置",
+      "official": "adaptiveHeight/waitForAnimate 动画配套开关",
+      "kit": "固定内容高；waitForAnimate 未开放（autoplay 本身等过渡完成）",
+      "why": "动画配套配置小件"
     },
     {
       "id": "DIFF-002",
-      "item": "autoplay 定时",
-      "official": "autoplay/autoplaySpeed 定时器",
-      "kit": "未实现",
-      "why": "定时切换独立小件"
+      "item": "autoplay dotDuration 指示点进度",
+      "official": "autoplay={dotDuration:true} 点进度条",
+      "kit": "bool autoplay/autoplaySpeed 已实现；dotDuration 对象进度指示未做",
+      "why": "进度指示小件"
     },
     {
       "id": "DIFF-003",
@@ -302,12 +302,12 @@
       "dotColor": "colorBgContainer（inactive opacity 0.2 / active 全亮；此前误写死白色）",
       "arrowBg": "transparent（官方 slick-arrow 仅白色 chevron，无底色块）"
     },
-    "interactionRules": "指示点点击切面板；箭头点击切换（infinite 循环）；当前面板居中",
+    "interactionRules": "指示点点击切面板；箭头点击切换（infinite 循环）；当前面板居中；scrollx/fade speed/easing 过渡；autoplay/autoplaySpeed 定时（reduced-motion 停表）",
     "demoCoverage": "basic/arrows/placement/fade 全实现",
     "fixtures": "cs#0 基本 / cs#1 带箭头 / cs#2 顶部指示点 / cs#3 渐变",
     "gaps": [
-      "切换动效(DIFF-001)",
-      "autoplay(DIFF-002)",
+      "adaptiveHeight/waitForAnimate(DIFF-001)",
+      "dotDuration 进度指示(DIFF-002)",
       "draggable(DIFF-003)"
     ],
     "perf": {
@@ -329,8 +329,8 @@
   "notes": {
     "p1": [],
     "skip": [
-      "切换动效 DIFF-001",
-      "autoplay DIFF-002",
+      "adaptiveHeight/waitForAnimate DIFF-001",
+      "dotDuration DIFF-002",
       "draggable DIFF-003"
     ]
   },

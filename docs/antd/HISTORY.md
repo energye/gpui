@@ -4477,3 +4477,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tabs` 绿；Tabs 四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0；api-audit red=0（20 implemented+16 diff）；coverage PASS；API_LEDGER 补 TabsAnimated/helpers；全库 differences 325 / gaps 270；DIFF_BACKLOG 去重待办 203、真实缺口 171。
 - **未做（如实标注）**：editable-card 增删（DIFF-002）、overflow 折叠/placement/自定义 bar（DIFF-003）仍保留。
 - **提交**：本提交（`[组件] Tabs 切换过渡动效`）。
+
+### 动效轮：Carousel scrollx/fade 切换 + autoplay（2026-12-07）
+
+- **实现**：官方 `effect=scrollx`（旧面板平移出、新面板平移入，`speed`ms、`easing` 字符串）与 `effect=fade/fade=true`（旧/新面板 opacity 交叉，同 speed/easing）；`autoplay`+`autoplaySpeed` 用同一 `kitMotionTicker` 定时切页，`infinite` 边界收口（非循环到末页停表），手动切页重置定时。`easing` 支持 linear/ease/ease-in/ease-out/ease-in-out（未知值回退 linear），全部走共享 `cubicBezierY`。
+- **冗余复盘**：复用 `motionEase`/`cubicBezierY`、既有面板绘制与 dotRects；未新造动画引擎/第二套 Carousel 几何；autoplay 与过渡共用一个 ticker，空闲帧不重绘。
+- **根因与修复层**：DIFF-001 切换动效/DIFF-002 autoplay 定时根因=切页瞬切、无定时器；修复在 `carousel_render.go`/`carousel_state.go`，示例层只更新说明。
+- **方案取舍**：autoplay 受 motion 门（reduced-motion 停表）以保审计/指纹稳定；`adaptiveHeight`/`waitForAnimate`/`dotDuration` 进度/`draggable` 保留声明差异；DIFF-002 收窄为 dotDuration 指示点进度条（bool autoplay 与间隔已实现）。
+- **完美形态四象限**：逻辑 单测 U（scrollx 起止/中段相位、fade、autoplay 到点切页、非循环末页停表、linear/ease-in、reduced 停表）；视觉 Carousel 四主题 `--audit` failed=0 + `-fp check` Δ≤24 容差内 U；交互 dot/arrow/infinite 既有用例 U；动态 speed 切换 + autoplaySpeed 定时 U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/carousel` 绿；Carousel 四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（12 implemented+4 diff）；coverage PASS；全库 differences 325 / gaps 270（DIFF-001/002 重定义为 adaptiveHeight/wait 与 dotDuration 进度）；DIFF_BACKLOG 去重待办 203、真实缺口 171。
+- **未做（如实标注）**：adaptiveHeight/waitForAnimate（DIFF-001）、autoplay dotDuration 指示点进度（DIFF-002）、draggable（DIFF-003）。
+- **提交**：本提交（`[组件] Carousel scrollx/fade 切换 + autoplay`）。

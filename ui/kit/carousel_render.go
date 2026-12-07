@@ -35,6 +35,16 @@ type CarouselInstance struct {
 	prevRect rendering.Rect
 	nextRect rendering.Rect
 	w, h     float64
+	// 官方 scrollx/fade 过渡 + autoplay 定时（同一 ticker）。
+	prevIdx       int
+	phaze         float64
+	transitionDir float64
+	animating     bool
+	autoElapsed   float64
+	autoplayDone  bool
+	motionOn      bool
+	motionDur     float64
+	onMotionStart func()
 }
 
 // BuildCarousel constructs one Carousel render subtree.
@@ -42,6 +52,8 @@ func BuildCarousel(ctx ScopeCtx, p CarouselProps) *CarouselInstance {
 	c := ctx.Normalize()
 	in := &CarouselInstance{props: p, ctx: c, r: ResolveCarousel(c.Theme)}
 	in.cur = CarouselCurrent(p)
+	in.prevIdx = in.cur
+	in.phaze = 1
 	in.refresh()
 	return in
 }
@@ -72,6 +84,11 @@ func (in *CarouselInstance) height() float64 {
 // refresh rebuilds the paint face + hit rects.
 func (in *CarouselInstance) refresh() {
 	in.r = ResolveCarousel(in.ctx.Theme)
+	in.motionOn = in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
+	in.motionDur = float64(in.props.Speed) / 1000
+	if in.motionDur <= 0 {
+		in.motionDur = 0.5
+	}
 	in.w, in.h = in.width(), in.height()
 	// 指示点位置。
 	in.dotRects = in.dotRects[:0]
@@ -155,8 +172,9 @@ func (in *CarouselInstance) gotoSlide(idx int) {
 	if idx == in.cur {
 		return
 	}
+	old := in.cur
 	if in.props.BeforeChange != nil {
-		in.props.BeforeChange(in.cur, idx)
+		in.props.BeforeChange(old, idx)
 	}
 	if !in.props.CurrentSet {
 		in.cur = idx
@@ -164,7 +182,116 @@ func (in *CarouselInstance) gotoSlide(idx int) {
 	if in.props.OnChange != nil {
 		in.props.OnChange(idx)
 	}
+	in.prevIdx = old
+	in.autoElapsed = 0
+	in.autoplayDone = false
+	dir := 1.0
+	if idx < old {
+		dir = -1
+	}
+	if !in.props.CurrentSet {
+		in.startTransition(old, idx, dir)
+	}
 	in.refresh()
+}
+
+// carouselFade reports fade effect (effect=fade or legacy fade=true).
+func (in *CarouselInstance) carouselFade() bool {
+	return in.props.Fade || in.props.Effect == "fade"
+}
+
+// startTransition starts scrollx/fade from old to next（controlled target may lag）.
+func (in *CarouselInstance) startTransition(old, next int, dir float64) {
+	if !in.motionOn || old == next || len(in.props.Panels) == 0 {
+		in.phaze = 1
+		in.animating = false
+		return
+	}
+	in.phaze = 0
+	in.transitionDir = dir
+	in.animating = true
+	if in.onMotionStart != nil {
+		in.onMotionStart()
+	}
+}
+
+// carouselEase consumes official easing string（linear/ease/ease-in/out/in-out）.
+func carouselEase(name string, p float64) float64 {
+	if p <= 0 {
+		return 0
+	}
+	if p >= 1 {
+		return 1
+	}
+	switch name {
+	case "ease":
+		return motionEase(p)
+	case "ease-in":
+		return cubicBezierY(p, 0.42, 0, 1, 1)
+	case "ease-out":
+		return cubicBezierY(p, 0, 0, 0.58, 1)
+	case "ease-in-out":
+		return cubicBezierY(p, 0.42, 0, 0.58, 1)
+	default: // linear / 未支持值
+		return p
+	}
+}
+
+// needsTicker reports transition or autoplay activity.
+func (in *CarouselInstance) needsTicker() bool {
+	if in.animating {
+		return true
+	}
+	if !in.props.Autoplay || len(in.props.Panels) < 2 || in.autoplayDone {
+		return false
+	}
+	return in.motionOn
+}
+
+// advanceMotion steps transition and autoplay（autoplaySpeed 默认 3000ms）.
+func (in *CarouselInstance) advanceMotion(dt float64) bool {
+	if in.animating {
+		in.phaze += dt / in.motionDur
+		if in.phaze >= 1 {
+			in.phaze = 1
+			in.animating = false
+		}
+	}
+	if in.props.Autoplay && len(in.props.Panels) > 1 && !in.autoplayDone && in.motionOn {
+		spd := float64(in.props.AutoplaySpeed) / 1000
+		if spd <= 0 {
+			spd = 3
+		}
+		in.autoElapsed += dt
+		if in.autoElapsed >= spd && !in.animating {
+			in.autoElapsed = 0
+			n := len(in.props.Panels)
+			next := in.cur + 1
+			if next >= n {
+				if CarouselInfinite(in.props) {
+					next = 0
+				} else {
+					in.autoplayDone = true
+					return in.needsTicker()
+				}
+			}
+			old := in.cur
+			if in.props.BeforeChange != nil {
+				in.props.BeforeChange(old, next)
+			}
+			in.cur = next
+			in.prevIdx = old
+			if in.props.OnChange != nil {
+				in.props.OnChange(next)
+			}
+			in.startTransition(old, next, 1)
+			in.refresh()
+		}
+	}
+	if in.animating && in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	return in.needsTicker()
 }
 
 // paint draws the current panel + dots + arrows.
@@ -176,20 +303,24 @@ func (in *CarouselInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 	// 面板底（当前面板）。
 	bg := in.ctx.Theme.ColorBgSpotlight
 	rendering.FillRect(pc, 0, 0, size.Width, size.Height, bg.R, bg.G, bg.B, bg.A)
-	// 当前面板内容（居中标题+正文）。
-	if in.cur >= 0 && in.cur < len(in.props.Panels) {
-		p := in.props.Panels[in.cur]
-		white := theme.Hex("#ffffff")
-		if p.Title != "" {
-			tw := in.measure(p.Title, in.ctx.Theme.FontSizeLG)
-			in.paintText(pc, p.Title, (size.Width-tw)/2, size.Height/2-in.ctx.Theme.FontSizeLG, in.ctx.Theme.FontSizeLG, white)
+	// 面板内容：静态只画当前；过渡时按 effect 交叉/平移。
+	if in.animating && in.prevIdx >= 0 && in.prevIdx < len(in.props.Panels) && in.cur >= 0 && in.cur < len(in.props.Panels) {
+		e := carouselEase(in.props.Easing, in.phaze)
+		pc.PushClipRect(0, 0, size.Width, size.Height)
+		if in.carouselFade() {
+			in.paintPanel(pc, in.props.Panels[in.prevIdx], 0, size, 1-e)
+			in.paintPanel(pc, in.props.Panels[in.cur], 0, size, e)
+		} else {
+			dir := in.transitionDir
+			if dir == 0 {
+				dir = 1
+			}
+			in.paintPanel(pc, in.props.Panels[in.prevIdx], -dir*e*size.Width, size, 1)
+			in.paintPanel(pc, in.props.Panels[in.cur], dir*(1-e)*size.Width, size, 1)
 		}
-		if p.Body != "" {
-			tw := in.measure(p.Body, r.ArrowSize/2)
-			_ = tw
-			bw := in.measure(p.Body, in.ctx.Theme.FontSize)
-			in.paintText(pc, p.Body, (size.Width-bw)/2, size.Height/2+4, in.ctx.Theme.FontSize, white)
-		}
+		pc.PopClip()
+	} else if in.cur >= 0 && in.cur < len(in.props.Panels) {
+		in.paintPanel(pc, in.props.Panels[in.cur], 0, size, 1)
 	}
 	// 指示点。
 	for i, rc := range in.dotRects {
@@ -203,6 +334,23 @@ func (in *CarouselInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 	if in.props.Arrows {
 		in.paintArrow(pc, in.prevRect, true)
 		in.paintArrow(pc, in.nextRect, false)
+	}
+}
+
+// paintPanel draws one centered title/body with horizontal offset + opacity.
+func (in *CarouselInstance) paintPanel(pc *rendering.PaintContext, p CarouselPanel, offset float64, size rendering.Size, alpha float64) {
+	if alpha <= 0 {
+		return
+	}
+	white := theme.Hex("#ffffff")
+	white.A *= alpha
+	if p.Title != "" {
+		tw := in.measure(p.Title, in.ctx.Theme.FontSizeLG)
+		in.paintText(pc, p.Title, (size.Width-tw)/2+offset, size.Height/2-in.ctx.Theme.FontSizeLG, in.ctx.Theme.FontSizeLG, white)
+	}
+	if p.Body != "" {
+		bw := in.measure(p.Body, in.ctx.Theme.FontSize)
+		in.paintText(pc, p.Body, (size.Width-bw)/2+offset, size.Height/2+4, in.ctx.Theme.FontSize, white)
 	}
 }
 
@@ -255,9 +403,21 @@ func (in *CarouselInstance) Outer() rendering.RenderObject {
 
 // updateProps swaps props and refreshes.
 func (in *CarouselInstance) updateProps(p CarouselProps) {
+	old := in.cur
 	in.props = p
 	if p.CurrentSet {
 		in.cur = p.Current
+	}
+	if in.cur != old {
+		in.prevIdx = old
+		in.autoElapsed = 0
+		in.autoplayDone = false
+		in.startTransition(old, in.cur, func() float64 {
+			if in.cur < old {
+				return -1
+			}
+			return 1
+		}())
 	}
 	in.refresh()
 }
