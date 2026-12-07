@@ -911,11 +911,7 @@ func (in *CascaderInstance) paintSpinner(pc *rendering.PaintContext, cx, cy floa
 
 // paintIcon draws a named icon glyph centered vertically at cy, left at x.
 func (in *CascaderInstance) paintIcon(pc *rendering.PaintContext, name string, x, cy, edge float64, col theme.Color) {
-	spec := prim.IconPaintSpec{Name: name, Theme: iconPaintTheme(name), Main: col}
-	pc.Save()
-	pc.Translate(x, cy-edge/2)
-	prim.PaintIconGlyph(pc, rendering.Size{Width: edge, Height: edge}, edge, spec)
-	pc.RestoreCanvas()
+	paintKitGlyph(pc, name, x, cy, edge, iconPaintTheme(name), col)
 }
 
 func (in *CascaderInstance) repaint() {

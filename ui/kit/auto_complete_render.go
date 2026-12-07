@@ -634,17 +634,7 @@ func textWidth(s string, fontSize float64) float64 {
 }
 
 func (in *AutoCompleteInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color) {
-	if text == "" {
-		return
-	}
-	lbl := prim.NewLabel(prim.LabelProps{
-		Text:  text,
-		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
-		Seed:  in.ctx.Theme,
-		Face:  in.ctx.Face,
-	})
-	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, x, cy-th/2)
+	paintKitTextCentered(pc, in.ctx, text, x, cy, fontSize, col)
 }
 
 func (in *AutoCompleteInstance) paintGlyph(pc *rendering.PaintContext, x, cy, edge float64, col theme.Color) {

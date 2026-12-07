@@ -47,17 +47,17 @@ func TestMessageHostFadeMotion(t *testing.T) {
 	if in.Animating() {
 		t.Fatal("fade must settle after motionDurationMid")
 	}
-	if got := in.fadeAlpha(in.order[0]); got != 1 {
+	if got := in.fadeAlpha(in.stack.Order()[0]); got != 1 {
 		t.Fatalf("settled alpha = %v, want 1", got)
 	}
-	in.core.closeMessage(in.order[0])
+	in.core.closeMessage(in.stack.Order()[0])
 	in.refresh()
-	if !in.Animating() || len(in.ghosts) != 1 {
-		t.Fatalf("leave must create a ghost: anim=%v ghosts=%d", in.Animating(), len(in.ghosts))
+	if !in.Animating() || in.stack.GhostCount() != 1 {
+		t.Fatalf("leave must create a ghost: anim=%v ghosts=%d", in.Animating(), in.stack.GhostCount())
 	}
 	in.advanceAnim(0.3)
-	if in.Animating() || len(in.ghosts) != 0 {
-		t.Fatalf("ghost must clear after fade: anim=%v ghosts=%d", in.Animating(), len(in.ghosts))
+	if in.Animating() || in.stack.GhostCount() != 0 {
+		t.Fatalf("ghost must clear after fade: anim=%v ghosts=%d", in.Animating(), in.stack.GhostCount())
 	}
 }
 
@@ -74,17 +74,17 @@ func TestNotificationHostFadeMotion(t *testing.T) {
 	if in.Animating() {
 		t.Fatal("card fade must settle")
 	}
-	id := in.order[0]
+	id := in.stack.Order()[0]
 	if !in.core.ClickNotificationClose(id) {
 		t.Fatal("close must succeed")
 	}
 	in.refresh()
-	if !in.Animating() || len(in.ghosts) != 1 {
-		t.Fatalf("leave must create a ghost: anim=%v ghosts=%d", in.Animating(), len(in.ghosts))
+	if !in.Animating() || in.stack.GhostCount() != 1 {
+		t.Fatalf("leave must create a ghost: anim=%v ghosts=%d", in.Animating(), in.stack.GhostCount())
 	}
 	in.advanceAnim(0.3)
-	if in.Animating() || len(in.ghosts) != 0 {
-		t.Fatalf("ghost must clear: anim=%v ghosts=%d", in.Animating(), len(in.ghosts))
+	if in.Animating() || in.stack.GhostCount() != 0 {
+		t.Fatalf("ghost must clear: anim=%v ghosts=%d", in.Animating(), in.stack.GhostCount())
 	}
 	// 减少动效：直接吸附。
 	rm := DefaultScopeCtx().WithMotion(ScopeMotionConfig{Enabled: true, ReducedMotion: true})

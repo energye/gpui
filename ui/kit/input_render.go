@@ -284,11 +284,7 @@ func iconPaintTheme(name string) string {
 
 // paintGlyph draws a real antd glyph (official icon paths via prim).
 func (in *InputInstance) paintGlyph(pc *rendering.PaintContext, name string, x, cy, edge float64, col theme.Color) {
-	spec := prim.IconPaintSpec{Name: name, Theme: iconPaintTheme(name), Main: col}
-	pc.Save()
-	pc.Translate(x, cy-edge/2)
-	prim.PaintIconGlyph(pc, rendering.Size{Width: edge, Height: edge}, edge, spec)
-	pc.RestoreCanvas()
+	paintKitGlyph(pc, name, x, cy, edge, iconPaintTheme(name), col)
 }
 
 // paintGlyphSpin draws a glyph rotated about its center (cx, cy) by phase·2π

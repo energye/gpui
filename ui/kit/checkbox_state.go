@@ -54,34 +54,7 @@ func (s *checkboxState) syncWaveTicker(ctx BuildContext) {
 }
 
 func (s *checkboxState) registerFocus(ctx BuildContext) {
-	n := s.inst.FocusNode()
-	if n == nil {
-		return
-	}
-	w := ctx.Window()
-	if w == nil {
-		return
-	}
-	mgr := w.FocusManager()
-	if mgr == nil {
-		return
-	}
-	if n == s.node {
-		if s.props.AutoFocus && !s.autoFocused {
-			s.autoFocused = true
-			n.RequestFocus()
-		}
-		return
-	}
-	hadFocus := s.node != nil && s.node.HasFocus()
-	if s.node != nil {
-		mgr.Unregister(s.node)
-	}
-	mgr.Register(n)
-	if hadFocus || (s.props.AutoFocus && !s.autoFocused) {
-		s.autoFocused = true
-		n.RequestFocus()
-	}
+	n, _ := syncFocusRegistration(ctx, s.inst.FocusNode(), s.node, false, false)
 	s.node = n
 }
 

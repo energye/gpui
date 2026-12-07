@@ -44,35 +44,8 @@ func (s *rateState) Build(ctx BuildContext) Widget {
 }
 
 func (s *rateState) registerFocus(ctx BuildContext) {
-	n := s.inst.FocusNode()
-	if n == nil {
-		return
-	}
-	w := ctx.Window()
-	if w == nil {
-		return
-	}
-	mgr := w.FocusManager()
-	if mgr == nil {
-		return
-	}
-	if n == s.node {
-		if s.props.AutoFocus && !s.autoFocused {
-			s.autoFocused = true
-			n.RequestFocus()
-		}
-		return
-	}
-	hadFocus := s.node != nil && s.node.HasFocus()
-	if s.node != nil {
-		mgr.Unregister(s.node)
-	}
-	mgr.Register(n)
-	if hadFocus || (s.props.AutoFocus && !s.autoFocused) {
-		s.autoFocused = true
-		n.RequestFocus()
-	}
-	s.node = n
+	n, focused := syncFocusRegistration(ctx, s.inst.FocusNode(), s.node, s.props.AutoFocus, s.autoFocused)
+	s.node, s.autoFocused = n, focused
 }
 
 func (s *rateState) Dispose() {

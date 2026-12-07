@@ -4354,3 +4354,17 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tree ./examples/kit/tree-select` 绿；四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0；api-audit 48 implemented/3 diff/absent0/shell0/red0；coverage PASS（7 分区 16 用例 apiRows=51）；validate OK。影响面=Tree/TreeSelect 专属文件（TreeSelect 不建 TreeInstance），按口径只跑组件门禁。
 - **未做（如实标注）**：classNames/rootStyle/styles DIFF-003（C11-B web-only）。
 - **提交**：本提交（`[组件] Tree 展开/收起 CSSMotion collapse（DIFF-004 清零）`）。
+
+### 收敛轮：通知栈淡出骨架 + 文本/图标/测宽/焦点样板（2026-12-07）
+
+- **实现**：
+  - `ui/kit/notice_fade.go` 泛型 `noticeFadeStack[T]`（phases/live/order/ghosts + Sync/FadeAlpha/Settle/Animating/Advance/Ghosts）：MessageHost/NotificationHost 各自删除相位表、ghost 类型与 advanceAnim 副本（每宿主约 100 行），只保留 payload 绘制；顺带修正 reduced-motion 下外部关闭仍残留 ghost、以及离场中重入未取消 ghost 的边界。
+  - `ui/kit/text_paint.go`：`paintKitText/paintKitTextCentered/paintKitGlyph/measureKitText` 四个共享入口；替换 18 份 paintText/paintLabel、6 份图标绘制、11 份 measure 的同构 body（保留组件一行 wrapper，不改数百处调用点）。
+  - `ui/kit/focus_sync.go`：`syncFocusRegistration` 统一 FocusNode 迁移/焦点保持/autoFocus；Checkbox/Slider/Rate/Switch/Radio/Segmented 六份 registerFocus 收敛为一次调用。
+- **冗余复盘**：AST body 哈希复核——paintText/paintLabel 同构副本 16→0、paintGlyph/paintIcon 6→0、measure 同构 body→0、registerFocus（3 份逐字 + 3 份变体）→1、通知淡出栈 2→1；公开 API 零变化。刻意不合：`syncPopup/SetOpen/dismiss`（anchor/placement/内容差异大）与带 weight/alpha/lineHeight 的特化 paintText。
+- **根因与修复层**：根因=各组件按同一模板复制 prim 绘制调用、测量探针与焦点注册样板；修复统一落在共享 `ui/kit` 层，组件调用语义不变。
+- **方案取舍**：保留组件一行 wrapper 而非全局改调用点（后续组件继续复用入口）；measure 对空文本统一返回 0；焦点 helper 统一 n==nil 时注销旧节点（Switch 既有语义，其余组件补齐一致行为）。
+- **完美形态四象限**：逻辑 单测 U（noticeFadeStack 相位/ghost/重入/motion-off + 全 kit 套件）；视觉 30 个受影响组件四主题 `-fp check`：117 车道 Δ=0，仅 Upload dark/compact/dark-compact 3 条为存量红（K18，回退本轮改动同值，非本轮）；交互/动态 行为不变（helper 仅搬绘制/注册调用）。API 面零变化。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；全窗 headless regression 92 窗 build_fail=0/run_fail=0（跳过 1=f0-theme 仅真窗车道）；全窗真窗 regression（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=18：74 业务窗全 pass，18 = 16 个 infra/legacy 无 audit 通道 + K17 config-provider 存量红 + menu 批载 flake（单独复跑 failed=0）；代表组件 Message/Notification/Upload/Collapse/Tabs/Checkbox 各四主题 `--audit` failed=0（Upload 四主题 audit/spec 绿，fp 存量红 K18）。
+- **未做（如实标注）**：scopeProps×10、Mount×7、Dispose×5、弹层 SetOpen/dismiss/finishClose 样板留下一批。
+- **提交**：本提交（`[组件] 收敛：通知栈淡出骨架 + 文本/图标/测宽/焦点共享样板`）。

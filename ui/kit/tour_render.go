@@ -199,8 +199,7 @@ func (in *TourInstance) effectiveGap() TourGap {
 }
 
 func (in *TourInstance) measure(text string, size float64, weight int) float64 {
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: size, Weight: prim.FontWeight(weight)}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	return probe.MeasureWidth(text)
+	return measureKitText(in.ctx, text, size, weight)
 }
 
 // measurePanel resolves the content-driven panel size.
@@ -516,4 +515,3 @@ func maxInt(a, b int) int {
 	}
 	return b
 }
-

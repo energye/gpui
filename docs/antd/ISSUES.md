@@ -39,6 +39,7 @@
 | K16 | **审计测量层弹层锚点双重滚动换算（K9 同族，2026-11-27 定位并修）**：audit 的 `EvalContext`/`resolvePoint` 把所有 TrackedRect 统一按 `PageScrollY` 从页面坐标换算到窗口坐标；但 PopupHost 层的 TrackedRect 在渲染树上已是**窗口坐标**（弹层绘制在窗口空间）→ 弹层锚被多减一次滚动。证据：CP 渐变卡需滚动 81.6px，popup 实际放 y=450，审计读数 368.4，面板内点击落点 y 偏 81.6（点开层外→弹层关闭/无动作）。**根因修复（测量契约）**：`kit.MarkTrackedWindowSpace/TrackedWindowSpace` 标记窗口空间 id（PopupHost 包 TrackedRect 时打标），audit 两处换算跳过这些 id；页面节点不受影响。 | 修复前 CP-g3 新增 stop 无效果；修复后四主题真窗渐变插件用例（展开/新增/拖动/删除/预设/清除）全过；popup 几何读数 450=渲染放置值 | 断言机器线（uitest）+ 组件测量层（kit.TrackedRect/PopupHost） | 🟩 已修（2026-11-27） |
 
 | K17 | **ConfigProvider 审计 `CTX-locale Select 空态文案=en(No data)` 存量红（2026-12-06 全窗回归发现）**：点击 `cc-locale-select` 后 text 断言取到空串（弹层未开或空态未绘）。HEAD 归档（73945673）隔离复跑同样红，与本轮 prim Italic/Divider 改动无关；Transfer 空态同用例通过。 | 失败报告 /tmp/cp_desktop.log、/tmp/cp_head.log；config-provider --audit default failed=1 | 组件/审计线（Select 弹层空态） | 🟡待定位（存量，不归本轮） |
+| K18 | **Upload 指纹 dark 车道存量红（2026-12-07 收敛轮发现）**：`upload -fp check` default Δ=0，dark/compact/dark-compact 稳定 `color grid max cell Δ=30 > 24`（连跑 2 次一致）；在同一工作区回退本轮 upload wrapper 改动后仍 Δ30，判定为存量基线/绘制漂移，与本轮共享 helper 收敛无关。四主题 `--audit`/`-spec-auto` 均 failed=0，`-fp` 基线 2026-12-06 17:47 生成。待定位漂移像素来源后再决定修绘制或重基线，不先行重基线捂盖子。 | `upload -fp check -theme dark`=Δ30；回退 upload_kit_widget 改动同值 | 组件/基线线（Upload） | 🟡待定位（存量） |
 
 ## 7. 真窗反馈专项（人工真窗发现的问题 · 台账先行，本轮不入账实操）
 

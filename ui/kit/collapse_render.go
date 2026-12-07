@@ -215,19 +215,11 @@ func (in *CollapseInstance) paintArrow(pc *rendering.PaintContext, cx, cy float6
 }
 
 func (in *CollapseInstance) paintText(pc *rendering.PaintContext, text string, x, y, fontSize float64, col theme.Color) {
-	if text == "" {
-		return
-	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	pc.PaintChildAt(lbl, x, y)
+	paintKitText(pc, in.ctx, text, x, y, fontSize, col)
 }
 
 func (in *CollapseInstance) measure(text string) float64 {
-	if text == "" {
-		return 0
-	}
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	return probe.MeasureWidth(text)
+	return measureKitText(in.ctx, text, in.r.FontSize, 400)
 }
 
 // Outer returns the render root.

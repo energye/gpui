@@ -234,19 +234,11 @@ func (in *ProgressInstance) paintText(pc *rendering.PaintContext, text string, x
 }
 
 func (in *ProgressInstance) measureAt(text string, fontSize float64) float64 {
-	if text == "" {
-		return 0
-	}
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	return probe.MeasureWidth(text)
+	return measureKitText(in.ctx, text, fontSize, 400)
 }
 
 func (in *ProgressInstance) measure(text string) float64 {
-	if text == "" {
-		return 0
-	}
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	return probe.MeasureWidth(text)
+	return measureKitText(in.ctx, text, in.r.FontSize, 400)
 }
 
 // Outer returns the render root.

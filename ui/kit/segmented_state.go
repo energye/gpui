@@ -62,29 +62,7 @@ func (s *segmentedState) Build(ctx BuildContext) Widget {
 }
 
 func (s *segmentedState) registerFocus(ctx BuildContext) {
-	n := s.inst.FocusNode()
-	if n == nil {
-		return
-	}
-	w := ctx.Window()
-	if w == nil {
-		return
-	}
-	mgr := w.FocusManager()
-	if mgr == nil {
-		return
-	}
-	if n == s.node {
-		return
-	}
-	hadFocus := s.node != nil && s.node.HasFocus()
-	if s.node != nil {
-		mgr.Unregister(s.node)
-	}
-	mgr.Register(n)
-	if hadFocus {
-		n.RequestFocus()
-	}
+	n, _ := syncFocusRegistration(ctx, s.inst.FocusNode(), s.node, false, false)
 	s.node = n
 }
 

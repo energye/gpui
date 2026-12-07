@@ -198,19 +198,11 @@ func (in *ListInstance) paintItem(pc *rendering.PaintContext, it ListItem, x, y,
 func rowsOf(n, col int) int { return (n + col - 1) / col }
 
 func (in *ListInstance) paintText(pc *rendering.PaintContext, text string, x, y, fontSize float64, col theme.Color) {
-	if text == "" {
-		return
-	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	pc.PaintChildAt(lbl, x, y)
+	paintKitText(pc, in.ctx, text, x, y, fontSize, col)
 }
 
 func (in *ListInstance) measure(text string, fontSize float64) float64 {
-	if text == "" {
-		return 0
-	}
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	return probe.MeasureWidth(text)
+	return measureKitText(in.ctx, text, fontSize, 400)
 }
 
 // Outer returns the render root.

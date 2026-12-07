@@ -37,10 +37,7 @@ type MessageHostInstance struct {
 	hoverKey string
 
 	// 进入/离开 fade（官方 message-fade：opacity 0↔1，motionDurationMid）。
-	phases map[uint64]float64
-	live   map[uint64]msgSnap
-	order  []uint64
-	ghosts []msgGhost
+	stack noticeFadeStack[msgSnap]
 }
 
 // msgSnap is one live toast's paint data (ghost source at removal).
@@ -49,19 +46,10 @@ type msgSnap struct {
 	width float64
 }
 
-// msgGhost is one leaving toast fading out at its old stack slot.
-type msgGhost struct {
-	entry  NoticeQueueMessageEntry
-	width  float64
-	k      int
-	phase  float64
-	startA float64
-}
-
 // BuildMessageHost constructs one Message host render subtree.
 func BuildMessageHost(ctx ScopeCtx, p NoticeQueueProps) *MessageHostInstance {
 	c := ctx.Normalize()
-	in := &MessageHostInstance{props: p, ctx: c, phases: map[uint64]float64{}, live: map[uint64]msgSnap{}}
+	in := &MessageHostInstance{props: p, ctx: c}
 	in.core = BuildNoticeQueue(c, p)
 	in.refresh()
 	return in
@@ -127,8 +115,7 @@ func (in *MessageHostInstance) RowHeight() float64 { return in.chrome.RowH }
 func (in *MessageHostInstance) StackGap() float64 { return in.chrome.StackGap }
 
 func (in *MessageHostInstance) measure(text string) float64 {
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.chrome.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	return probe.MeasureWidth(text)
+	return measureKitText(in.ctx, text, in.chrome.FontSize, 400)
 }
 
 func (in *MessageHostInstance) refresh() {
@@ -143,34 +130,13 @@ func (in *MessageHostInstance) refresh() {
 			maxW = w
 		}
 	}
-	// 进入/离开相位同步：新条目 phase=0；消失条目转 ghost 淡出。
 	newLive := make(map[uint64]msgSnap, len(msgs))
 	newOrder := make([]uint64, len(msgs))
 	for i, m := range msgs {
 		newOrder[i] = m.ID
 		newLive[m.ID] = msgSnap{entry: *m, width: in.widths[i]}
-		if _, ok := in.phases[m.ID]; !ok {
-			in.phases[m.ID] = 0
-		}
 	}
-	if len(in.live) > 0 {
-		for i, id := range in.order {
-			if _, ok := newLive[id]; ok {
-				continue
-			}
-			if snap, ok := in.live[id]; ok {
-				alpha := in.phases[id]
-				if alpha <= 0 {
-					alpha = 1
-				}
-				in.ghosts = append(in.ghosts, msgGhost{entry: snap.entry, width: snap.width,
-					k: len(in.order) - 1 - i, phase: 0, startA: alpha})
-			}
-			delete(in.phases, id)
-		}
-	}
-	in.live = newLive
-	in.order = newOrder
+	in.stack.Sync(newLive, newOrder, in.motionOn())
 	in.canvasW = maxW
 	n := len(msgs)
 	in.canvasH = 1
@@ -206,14 +172,14 @@ func (in *MessageHostInstance) paint(pc *rendering.PaintContext, size rendering.
 		y := float64(k) * (ch.RowH + ch.StackGap)
 		in.paintRow(pc, m, in.widths[i], y, in.fadeAlpha(m.ID), size.Width)
 	}
-	for _, g := range in.ghosts {
-		y := float64(g.k) * (ch.RowH + ch.StackGap)
+	for _, g := range in.stack.Ghosts() {
+		y := float64(g.slot) * (ch.RowH + ch.StackGap)
 		alpha := g.startA * (1 - g.phase)
 		if alpha < 0 {
 			alpha = 0
 		}
-		e := g.entry
-		in.paintRow(pc, &e, g.width, y, alpha, size.Width)
+		e := g.data.entry
+		in.paintRow(pc, &e, g.data.width, y, alpha, size.Width)
 	}
 }
 
@@ -243,74 +209,23 @@ func (in *MessageHostInstance) motionOn() bool {
 
 // fadeAlpha returns the live toast opacity (motion off = 1).
 func (in *MessageHostInstance) fadeAlpha(id uint64) float64 {
-	if !in.motionOn() {
-		return 1
-	}
-	if p, ok := in.phases[id]; ok {
-		return p
-	}
-	return 1
+	return in.stack.FadeAlpha(id, in.motionOn())
 }
 
 // settleAnim marks all current entries as fully entered（种子初始栈不播入场）.
 func (in *MessageHostInstance) settleAnim() {
-	for id := range in.phases {
-		in.phases[id] = 1
-	}
-	in.ghosts = nil
+	in.stack.Settle()
 }
 
 // Animating reports whether any enter/leave fade is still in flight.
 func (in *MessageHostInstance) Animating() bool {
-	if !in.motionOn() {
-		return false
-	}
-	for _, p := range in.phases {
-		if p < 1 {
-			return true
-		}
-	}
-	return len(in.ghosts) > 0
+	return in.stack.Animating(in.motionOn())
 }
 
 // advanceAnim steps enter/leave fades（官方 message-fade motionDurationMid）.
 func (in *MessageHostInstance) advanceAnim(dt float64) bool {
-	if !in.motionOn() {
-		for id := range in.phases {
-			in.phases[id] = 1
-		}
-		in.ghosts = nil
-		return false
-	}
 	dur := motionSeconds(in.ctx.Theme.MotionDurationMid)
-	if dur <= 0 {
-		dur = 0.2
-	}
-	step := dt / dur
-	active := false
-	for id, p := range in.phases {
-		if p < 1 {
-			p += step
-			if p >= 1 {
-				p = 1
-			}
-			in.phases[id] = p
-		}
-		if p < 1 {
-			active = true
-		}
-	}
-	if len(in.ghosts) > 0 {
-		kept := in.ghosts[:0]
-		for _, g := range in.ghosts {
-			g.phase += step
-			if g.phase < 1 {
-				kept = append(kept, g)
-				active = true
-			}
-		}
-		in.ghosts = kept
-	}
+	active := in.stack.Advance(dt, dur, in.motionOn())
 	if in.face != nil {
 		in.face.MarkNeedsPaint()
 	}

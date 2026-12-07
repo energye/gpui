@@ -196,11 +196,7 @@ func (in *FloatButtonInstance) paint(pc *rendering.PaintContext, size rendering.
 
 // paintIcon draws the real antd glyph (official 848-icon paths via prim).
 func (in *FloatButtonInstance) paintIcon(pc *rendering.PaintContext, name string, cx, cy, edge float64, col theme.Color) {
-	spec := prim.IconPaintSpec{Name: name, Theme: "outlined", Main: col}
-	pc.Save()
-	pc.Translate(cx-edge/2, cy-edge/2)
-	prim.PaintIconGlyph(pc, rendering.Size{Width: edge, Height: edge}, edge, spec)
-	pc.RestoreCanvas()
+	paintKitGlyph(pc, name, cx-edge/2, cy, edge, "outlined", col)
 }
 
 // paintContent draws the wrapped content block centered at top.

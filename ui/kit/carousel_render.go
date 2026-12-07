@@ -31,10 +31,10 @@ type CarouselInstance struct {
 	face   *rendering.RenderBox
 	outer  rendering.RenderObject
 	// 命中区。
-	dotRects   []rendering.Rect
-	prevRect   rendering.Rect
-	nextRect   rendering.Rect
-	w, h       float64
+	dotRects []rendering.Rect
+	prevRect rendering.Rect
+	nextRect rendering.Rect
+	w, h     float64
 }
 
 // BuildCarousel constructs one Carousel render subtree.
@@ -238,19 +238,11 @@ func (in *CarouselInstance) paintArrow(pc *rendering.PaintContext, rc rendering.
 }
 
 func (in *CarouselInstance) paintText(pc *rendering.PaintContext, text string, x, y, fontSize float64, col theme.Color) {
-	if text == "" {
-		return
-	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	pc.PaintChildAt(lbl, x, y)
+	paintKitText(pc, in.ctx, text, x, y, fontSize, col)
 }
 
 func (in *CarouselInstance) measure(text string, fontSize float64) float64 {
-	if text == "" {
-		return 0
-	}
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	return probe.MeasureWidth(text)
+	return measureKitText(in.ctx, text, fontSize, 400)
 }
 
 // Outer returns the render root.

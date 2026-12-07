@@ -293,11 +293,7 @@ func (in *DropdownInstance) paintArrow(pc *rendering.PaintContext) {
 }
 
 func (in *DropdownInstance) paintText(pc *rendering.PaintContext, text string, x, y, fontSize float64, col theme.Color) {
-	if text == "" {
-		return
-	}
-	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	pc.PaintChildAt(lbl, x, y)
+	paintKitText(pc, in.ctx, text, x, y, fontSize, col)
 }
 
 // DropdownArrowVisible resolves whether the caret shows（arrow 默认 false）.

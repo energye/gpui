@@ -100,41 +100,8 @@ func (t *switchSpinTicker) WantsFrame() bool {
 // registerFocus wires the keyboard node with the window ring; the region
 // rebuilds on prop refresh, so carry focus across node identity changes.
 func (s *switchState) registerFocus(ctx BuildContext) {
-	n := s.inst.FocusNode()
-	if n == nil {
-		if s.node != nil {
-			if w := ctx.Window(); w != nil && w.FocusManager() != nil {
-				w.FocusManager().Unregister(s.node)
-			}
-			s.node = nil
-		}
-		return
-	}
-	w := ctx.Window()
-	if w == nil {
-		return
-	}
-	mgr := w.FocusManager()
-	if mgr == nil {
-		return
-	}
-	if n == s.node {
-		if s.props.AutoFocus && !s.autoFocused {
-			s.autoFocused = true
-			n.RequestFocus()
-		}
-		return
-	}
-	hadFocus := s.node != nil && s.node.HasFocus()
-	if s.node != nil {
-		mgr.Unregister(s.node)
-	}
-	mgr.Register(n)
-	if hadFocus || (s.props.AutoFocus && !s.autoFocused) {
-		s.autoFocused = true
-		n.RequestFocus()
-	}
-	s.node = n
+	n, focused := syncFocusRegistration(ctx, s.inst.FocusNode(), s.node, s.props.AutoFocus, s.autoFocused)
+	s.node, s.autoFocused = n, focused
 }
 
 func (s *switchState) Dispose() {

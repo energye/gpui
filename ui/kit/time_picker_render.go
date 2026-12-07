@@ -683,17 +683,7 @@ func (in *TimePickerInstance) unitDisabled(dis DateEngineDisabledTime, col, v in
 }
 
 func (in *TimePickerInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color) {
-	if text == "" {
-		return
-	}
-	lbl := prim.NewLabel(prim.LabelProps{
-		Text:  text,
-		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
-		Seed:  in.ctx.Theme,
-		Face:  in.ctx.Face,
-	})
-	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, x, cy-th/2)
+	paintKitTextCentered(pc, in.ctx, text, x, cy, fontSize, col)
 }
 
 func (in *TimePickerInstance) label(text string, fontSize float64, col theme.Color) *rendering.RenderText {
@@ -714,11 +704,7 @@ func (in *TimePickerInstance) measureText(text string, fontSize float64) float64
 
 // paintIcon draws a named icon glyph centered vertically at cy, left at x.
 func (in *TimePickerInstance) paintIcon(pc *rendering.PaintContext, name string, x, cy, edge float64, col theme.Color) {
-	spec := prim.IconPaintSpec{Name: name, Theme: iconPaintTheme(name), Main: col}
-	pc.Save()
-	pc.Translate(x, cy-edge/2)
-	prim.PaintIconGlyph(pc, rendering.Size{Width: edge, Height: edge}, edge, spec)
-	pc.RestoreCanvas()
+	paintKitGlyph(pc, name, x, cy, edge, iconPaintTheme(name), col)
 }
 
 func (in *TimePickerInstance) repaint() {

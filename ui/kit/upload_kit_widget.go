@@ -702,17 +702,7 @@ func (in *UploadInstanceWidget) paintCenteredIn(pc *rendering.PaintContext, text
 }
 
 func (in *UploadInstanceWidget) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color) {
-	if text == "" {
-		return
-	}
-	lbl := prim.NewLabel(prim.LabelProps{
-		Text:  text,
-		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
-		Seed:  in.ctx.Theme,
-		Face:  in.ctx.Face,
-	})
-	th := fontSize * in.ctx.Theme.LineHeight
-	pc.PaintChildAt(lbl, x, cy-th/2)
+	paintKitTextCentered(pc, in.ctx, text, x, cy, fontSize, col)
 }
 
 // Outer returns the render root.
