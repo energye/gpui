@@ -15,7 +15,6 @@ package kit
 
 import (
 	"github.com/energye/gpui/ui/input"
-	"github.com/energye/gpui/ui/scheduler"
 )
 
 // Modal builds one antd Modal（声明式入口）.
@@ -30,7 +29,7 @@ type modalState struct {
 	props        ModalProps
 	inst         *ModalInstance
 	removeKey    func()
-	motionTicker *modalMotionTicker
+	motionTicker *popupMotionTicker
 }
 
 func (s *modalState) DidUpdateWidget(old, next Widget) {
@@ -64,38 +63,7 @@ func (s *modalState) Build(ctx BuildContext) Widget {
 
 // syncMotionTicker 启停 modal 出入场动效 ticker.
 func (s *modalState) syncMotionTicker(ctx BuildContext) {
-	w := ctx.Window()
-	if w == nil || s.inst == nil {
-		return
-	}
-	want := s.inst.motionRunning()
-	if want && s.motionTicker == nil {
-		s.motionTicker = &modalMotionTicker{state: s}
-		w.AddTicker(s.motionTicker)
-	}
-	if !want && s.motionTicker != nil {
-		w.RemoveTicker(s.motionTicker)
-		s.motionTicker = nil
-	}
-}
-
-type modalMotionTicker struct{ state *modalState }
-
-var _ scheduler.Ticker = (*modalMotionTicker)(nil)
-
-func (t *modalMotionTicker) Tick(dt float64) bool {
-	s := t.state
-	if s == nil || s.inst == nil {
-		return false
-	}
-	if !s.inst.advanceMotion(dt) {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(t)
-			s.motionTicker = nil
-		}
-		return false
-	}
-	return true
+	syncPopupMotionTicker(ctx, &s.motionTicker, s.inst.motionRunning(), s.inst.advanceMotion)
 }
 
 // syncKeyHandler keeps one window escape interceptor while the modal is open.

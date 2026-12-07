@@ -4277,6 +4277,19 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：其余 336 条差异按能力池继续清零（动效/虚拟滚动/拖拽/异步/API 平台面等）。
 - **提交**：本提交（`[组件] 源码-文档剩余项同步`）。
 
+### 收敛轮（弹层 motion ticker 去重，2026-12-07）
+
+- **问题**：审计发现 Tooltip/Popover/Popconfirm/Modal/Drawer 五处各自定义 `xxxMotionTicker` + `syncMotionTicker`，逻辑完全同构（约 100 行重复）；`popup_motion_state.go` 只保留共享 ticker，不再保留死状态类型。
+- **实现**：新增 `popupMotionTicker`（ctx/advance/onStop 闭包）+ `syncPopupMotionTicker`；五组件 state 改为单一 `*popupMotionTicker`，删除各自 ticker 类型及重复 sync 实现；实例绘制/回调/时序不变。
+- **验收**：`go build ./examples/...` 绿；全窗 headless regression 92/92 pass；单测 `TestTooltipPopoverPopconfirmMotion`/`TestModalDrawerMotion`/`TestButtonWave...` 绿；全窗真窗回归：92 windows、build_fail=0；仅 16 个 infra/legacy（无真窗 audit 通道）与已知 K17 config-provider 失败，其余业务窗全部 0 失败。
+- **冗余复盘**：这是本轮首个冗余收敛，ticker 类型 5→1、sync 函数体 5→1；实例 enter/leave 状态机仍在各组件（下一步抽 `popupMotionState`）。
+- **根因与修复层**：根因=实现动效时复制了宿主 ticker 模板；修复在共享 `ui/kit` 组件层。
+- **方案取舍**：先抽无行为 ticker 管线（风险最低），实例状态机抽象留下一步，避免一次性大改造成回归。
+- **完美形态四象限**：代码结构 U；API/视觉/交互/动态无变化。
+- **未做（如实标注）**：实例 motion 状态机仍重复（Tooltip/Popover/Popconfirm/Modal/Drawer）；Message/Notification 宿主 ticker、Wave 四组件 ticker、Select/AutoComplete/Mentions 虚拟列表计算仍待收敛。
+- **提交**：本提交（`[组件] 弹层 motion ticker 收敛`）。
+
+
 
 
 

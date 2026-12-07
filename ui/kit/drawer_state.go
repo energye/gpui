@@ -14,7 +14,6 @@ package kit
 
 import (
 	"github.com/energye/gpui/ui/input"
-	"github.com/energye/gpui/ui/scheduler"
 )
 
 // Drawer builds one antd Drawer（声明式入口）.
@@ -29,7 +28,7 @@ type drawerState struct {
 	props        DrawerProps
 	inst         *DrawerInstance
 	removeKey    func()
-	motionTicker *drawerMotionTicker
+	motionTicker *popupMotionTicker
 }
 
 func (s *drawerState) DidUpdateWidget(old, next Widget) {
@@ -63,38 +62,7 @@ func (s *drawerState) Build(ctx BuildContext) Widget {
 
 // syncMotionTicker 启停 drawer 出入场动效 ticker.
 func (s *drawerState) syncMotionTicker(ctx BuildContext) {
-	w := ctx.Window()
-	if w == nil || s.inst == nil {
-		return
-	}
-	want := s.inst.motionRunning()
-	if want && s.motionTicker == nil {
-		s.motionTicker = &drawerMotionTicker{state: s}
-		w.AddTicker(s.motionTicker)
-	}
-	if !want && s.motionTicker != nil {
-		w.RemoveTicker(s.motionTicker)
-		s.motionTicker = nil
-	}
-}
-
-type drawerMotionTicker struct{ state *drawerState }
-
-var _ scheduler.Ticker = (*drawerMotionTicker)(nil)
-
-func (t *drawerMotionTicker) Tick(dt float64) bool {
-	s := t.state
-	if s == nil || s.inst == nil {
-		return false
-	}
-	if !s.inst.advanceMotion(dt) {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(t)
-			s.motionTicker = nil
-		}
-		return false
-	}
-	return true
+	syncPopupMotionTicker(ctx, &s.motionTicker, s.inst.motionRunning(), s.inst.advanceMotion)
 }
 
 // syncKeyHandler keeps one window escape interceptor while the drawer is open.
