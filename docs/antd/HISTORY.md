@@ -4433,3 +4433,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；Rate 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0；api-audit red=0（13 implemented+4 diff）；DIFF_BACKLOG 去掉 hover 条目（去重待办 207，真实缺口 175）；全库 differences 328 / gaps 274。
 - **未做（如实标注）**：tooltips 浮层 DIFF-001；onFocus/onBlur/onKeyDown 回调 DIFF-003；classNames/行盒微差等既有声明。
 - **提交**：本提交（`[组件] Rate hover 星预览 + 1.1 缩放 + onHoverChange`）。
+
+### 动效轮：Spin 四点旋转（2026-12-07）
+
+- **实现**：官方 dot 容器 `rotate(45deg)→rotate(405deg)`、1.2s/圈 linear infinite；逐点 opacity 0.3↔1、1s alternate、延迟 0/0.4/0.8/1.2s。`SpinInstance` 用 `kitMotionTicker` 推进 1.2s 相位，paintDots 以 `RotateAbout` 旋转四点 + `spinDotAlpha` 复刻延迟交替透明度；percent（Progress 环）/reduced-motion/非 spinning 保持静态帧。
+- **冗余复盘**：复用 `kitMotionTicker` 与既有 `paintDots` 四点几何；未新增动画引擎/第二套 spinner 绘制；opacity 公式单函数。
+- **根因与修复层**：DIFF-001 根因=无 rotation ticker（静态弧帧），修在 `spin_render.go`/`spin_state.go`；未改示例行为。
+- **方案取舍**：审计/fp 车道 reduced-motion 冻结（旋转相位会扰动 ink/帧断言，与 BorderBeam 同口径），普通真窗无 audit 参数时呈现旋转；percent 环按官方不旋转。
+- **完美形态四象限**：逻辑 单测 U（1.2s 相位/0.3↔1 alternate/percent/reduced gates）；视觉 Spin 四主题 `--audit` failed=0 + `-fp` 重基线后 Δ=0 U；交互 既有 spinning/size/percent 用例 U；动态 1.2s 旋转 + 1s 点透明度 U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/spin` 绿；Spin 四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0；api-audit red=0（7 implemented+4 diff）；coverage PASS；全库 differences 327 / gaps 273；DIFF_BACKLOG 去重待办 206、真实缺口 174。
+- **未做（如实标注）**：包裹 children/自定义 indicator/classNames 既有声明；fullscreen 源码已支持但 spec 仍与包裹语义合挂。
+- **提交**：本提交（`[组件] Spin 四点旋转动效`）。

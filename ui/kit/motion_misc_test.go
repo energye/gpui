@@ -82,3 +82,37 @@ func TestFloatButtonGroupMotionDelta(t *testing.T) {
 		}
 	}
 }
+
+// TestSpinRotation pins the 1.2s rotation cycle, dot opacity alternate and gates.
+func TestSpinRotation(t *testing.T) {
+	in := BuildSpin(DefaultScopeCtx(), DefaultSpinProps())
+	if !in.motionRunning() {
+		t.Fatal("spinning dot must animate")
+	}
+	in.advanceMotion(0.6)
+	if math.Abs(in.phase-0.6) > 1e-9 {
+		t.Fatalf("phase = %v, want 0.6", in.phase)
+	}
+	in.advanceMotion(0.6)
+	if math.Abs(in.phase) > 1e-9 {
+		t.Fatalf("phase wrap = %v, want 0", in.phase)
+	}
+	if got := spinDotAlpha(0, 0); math.Abs(got-0.3) > 1e-9 {
+		t.Fatalf("alpha t0 = %v", got)
+	}
+	if got := spinDotAlpha(1, 0); math.Abs(got-1) > 1e-9 {
+		t.Fatalf("alpha t1 = %v", got)
+	}
+	if got := spinDotAlpha(1.4, 0); math.Abs(got-0.72) > 1e-9 {
+		t.Fatalf("alpha alternate = %v", got)
+	}
+	p := DefaultSpinProps()
+	p.PercentSet = true
+	if pct := BuildSpin(DefaultScopeCtx(), p); pct.motionRunning() {
+		t.Fatal("percent spinner must stay static")
+	}
+	rm := DefaultScopeCtx().WithMotion(ScopeMotionConfig{Enabled: true, ReducedMotion: true})
+	if red := BuildSpin(rm, DefaultSpinProps()); red.motionRunning() {
+		t.Fatal("reduced-motion spin must stay static")
+	}
+}

@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **207 条**：C11-A 待功能化 **32** 条、真实能力缺口 **175** 条（原始条目含 gaps 复述共 292 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **206 条**：C11-A 待功能化 **32** 条、真实能力缺口 **174** 条（原始条目含 gaps 复述共 290 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -172,7 +172,6 @@
 | skeleton | GAP | — | 独立子组件 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | slider | DIFF | DIFF-001 | tooltip 平台面（getPopupContainer/autoAdjustOverflow） | 组件专属能力 | autoAdjustOverflow 可交付；getPopupContainer 平台 | tooltip 平台面 DIFF-001 |
 | space | DIFF | DIFF-002 | compact 系/direction 别名 | 其他组件能力 | 桌面可实现的能力缺口 | compact/direction(DIFF-002) |
-| spin | DIFF | DIFF-001 | 转圈动画 | 动效/过渡 | 桌面可实现的能力缺口 | 转圈动画(DIFF-001) |
 | spin | DIFF | DIFF-002 | 包裹内容/fullscreen | 其他组件能力 | 桌面可实现的能力缺口 | 包裹/fullscreen(DIFF-002) |
 | spin | DIFF | DIFF-003 | custom indicator | 其他组件能力 | 桌面可实现的能力缺口 | custom indicator(DIFF-003) |
 | splitter | DIFF | DIFF-001 | collapsible 折叠 | 其他组件能力 | 桌面可实现的能力缺口 | collapsible(DIFF-001) |
@@ -250,7 +249,7 @@
 | float-button | 2 | 0 | 1 | 2 | 0 | 0 |
 | config-provider | 1 | 2 | 4 | 0 | 0 | 2 |
 | list | 1 | 2 | 1 | 0 | 0 | 0 |
-| spin | 0 | 3 | 1 | 0 | 0 | 0 |
+| spin | 0 | 2 | 1 | 0 | 0 | 0 |
 | steps | 1 | 2 | 0 | 0 | 0 | 0 |
 | mentions | 0 | 3 | 2 | 2 | 0 | 0 |
 | icon | 0 | 2 | 1 | 4 | 2 | 1 |

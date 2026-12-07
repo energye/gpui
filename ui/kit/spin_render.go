@@ -31,6 +31,8 @@ type SpinInstance struct {
 	outer   rendering.RenderObject
 	w, h    float64
 	shownAt time.Time // delay 计时起点
+	// 官方旋转：45° 起始的 dot 容器 1.2s/圈线性；四点 opacity 1s alternate。
+	phase float64
 }
 
 // BuildSpin constructs one Spin render subtree.
@@ -127,10 +129,59 @@ func (in *SpinInstance) paintDots(pc *rendering.PaintContext, cx, cy, dot float6
 	rr := item / 2 * 0.75 // 官方 dot-item transform scale(0.75)
 	d := (dot/2 - item/2) * math.Sqrt2
 	pts := [4][2]float64{{cx, cy - d}, {cx + d, cy}, {cx, cy + d}, {cx - d, cy}}
-	ops := [4]float64{1.0, 0.7, 0.4, 0.3} // 官方逐点 opacity 走 0.3→1→0.3；静止帧取一瞬（首点峰值=实色主色）
+	ops := [4]float64{1.0, 0.7, 0.4, 0.3} // 静止帧：官方动画的一瞬（首点峰值=实色主色）
+	delays := [4]float64{0, 0.4, 0.8, 1.2}
+	if in.motionOn() {
+		ops = [4]float64{}
+		for i := range ops {
+			ops[i] = spinDotAlpha(in.phase, delays[i])
+		}
+		pc.Save()
+		pc.RotateAbout(2*math.Pi*in.phase/1.2, cx, cy)
+	}
 	for i := 0; i < 4; i++ {
 		rendering.FillRoundRect(pc, pts[i][0]-rr, pts[i][1]-rr, 2*rr, 2*rr, rr, col.R, col.G, col.B, col.A*ops[i])
 	}
+	if in.motionOn() {
+		pc.RestoreCanvas()
+	}
+}
+
+// spinDotAlpha mirrors the official 1s alternate 0.3↔1 opacity keyframes
+// with per-dot delays（0/0.4/0.8/1.2s）.
+func spinDotAlpha(t, delay float64) float64 {
+	local := t - delay
+	if local < 0 {
+		return 0.3
+	}
+	cyc := math.Mod(local, 2)
+	if cyc <= 1 {
+		return 0.3 + 0.7*cyc
+	}
+	return 0.3 + 0.7*(2-cyc)
+}
+
+// motionOn reports the spin animation gate（percent/disabled/reduced = static）.
+func (in *SpinInstance) motionOn() bool {
+	return SpinIsSpinning(in.props) && !in.props.PercentSet && in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
+}
+
+// motionRunning reports whether the rotation ticker must stay active.
+func (in *SpinInstance) motionRunning() bool { return in.motionOn() }
+
+// advanceMotion advances the 1.2s rotation; delay keeps phase at 0 until shown.
+func (in *SpinInstance) advanceMotion(dt float64) bool {
+	if !in.motionRunning() {
+		in.phase = 0
+		return false
+	}
+	if in.delayElapsed() {
+		in.phase = math.Mod(in.phase+dt, 1.2)
+	}
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	return true
 }
 
 // paintProgress draws the circular percent progress ring（官方 percent 环形进度）。

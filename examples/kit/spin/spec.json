@@ -226,13 +226,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "转圈动画",
-      "official": "旋转 keyframes",
-      "kit": "静态弧帧",
-      "why": "动效 P1"
-    },
-    {
       "id": "DIFF-002",
       "item": "包裹内容/fullscreen",
       "official": "包裹 children + fullscreen 遮罩",
@@ -269,7 +262,6 @@
     "demoCoverage": "basic/tip/size/percent 全实现",
     "fixtures": "sp#0 基本 / sp#1 带描述 / sp#2 尺寸 / sp#3 百分比",
     "gaps": [
-      "转圈动画(DIFF-001)",
       "包裹/fullscreen(DIFF-002)",
       "custom indicator(DIFF-003)",
       "classNames(DIFF-004)"
@@ -293,7 +285,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "转圈动画 DIFF-001",
       "包裹/fullscreen DIFF-002",
       "custom indicator DIFF-003",
       "classNames DIFF-004"

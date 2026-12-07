@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Spin 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// 转圈动画(DIFF-001)/包裹内容+fullscreen(DIFF-002)/custom indicator(DIFF-003)/classNames(DIFF-004) 挂账。
+// 包裹内容(DIFF-002)/custom indicator(DIFF-003)/classNames(DIFF-004) 挂账。
 //
 //	go run ./examples/kit/spin [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -36,10 +36,10 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	spBasic  = "基本"
-	spTip    = "带描述"
-	spSize   = "尺寸"
-	spPct    = "百分比"
+	spBasic = "基本"
+	spTip   = "带描述"
+	spSize  = "尺寸"
+	spPct   = "百分比"
 )
 
 type spFixture struct {
@@ -115,7 +115,7 @@ func spPageMeta() doc.Meta {
 			"加载指示器（对齐 antd Spin 6.5.1：旋转环 + 描述 + percent + 尺寸）",
 			"几何官方 prepareComponentToken verbatim（dotSize=controlHeightLG/2=20/dotSizeSM=controlHeightLG*0.35=14/dotSizeLG=controlHeight=32、spinDotDefault=colorTextDescription）",
 			"实例模式：圆弧环（静态表示 spinner 一帧）+ 描述文本 + percent；spinning=false 不渲染",
-			"未实现：转圈动画(DIFF-001)/包裹内容+fullscreen(DIFF-002)/custom indicator(DIFF-003)/classNames(DIFF-004)",
+			"未实现：包裹内容(DIFF-002)/custom indicator(DIFF-003)/classNames(DIFF-004)",
 		},
 		Demos: []doc.Demo{
 			{Title: spBasic, Note: "官方 basic：默认 spinner。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spBasic) }},
@@ -172,6 +172,11 @@ func main() {
 	}
 
 	cfg := kit.AppConfig{Name: "kit-spin", Theme: uitest.ThemeTokens(*themeName)}
+	if *auditReal {
+		// 动效窗审计：旋转相位会扰动 ink/帧断言，审计车道 reduced-motion 冻结；
+		// 动效本身由单测 + 普通真窗（无 audit 参数）观察。
+		cfg.Motion = kit.MotionConfig{Enabled: true, ReducedMotion: true}
+	}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
@@ -233,7 +238,8 @@ func main() {
 }
 
 func fpRunSpin(mode, fpPath, themeName string) {
-	cfg := kit.AppConfig{Name: "kit-spin-fp", Theme: uitest.ThemeTokens(themeName)}
+	cfg := kit.AppConfig{Name: "kit-spin-fp", Theme: uitest.ThemeTokens(themeName),
+		Motion: kit.MotionConfig{Enabled: true, ReducedMotion: true}} // 动效窗：指纹车道 reduced-motion 冻结
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{

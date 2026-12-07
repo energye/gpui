@@ -21,8 +21,9 @@ func (w spinWidget) CreateState() State { return &spinState{props: w.props} }
 
 type spinState struct {
 	StateBase
-	props SpinProps
-	inst  *SpinInstance
+	props  SpinProps
+	inst   *SpinInstance
+	ticker *kitMotionTicker
 }
 
 func (s *spinState) DidUpdateWidget(old, next Widget) {
@@ -37,10 +38,17 @@ func (s *spinState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	syncKitMotionTicker(ctx, &s.ticker, s.inst.motionRunning(), s.inst.advanceMotion)
 	if !s.inst.IsSpinning() {
 		return SizedBox(0, 0, nil)
 	}
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
-func (s *spinState) Dispose() { s.inst = nil }
+func (s *spinState) Dispose() {
+	if s.ticker != nil {
+		removeStateTicker(s.Context(), s.ticker)
+		s.ticker = nil
+	}
+	s.inst = nil
+}
