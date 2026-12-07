@@ -4512,3 +4512,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/progress` 绿（含像素单测 `TestProgressCircleGradientRaster`/`TestProgressCircleArcPercent`）；Progress 四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（16 implemented+4 diff）；coverage PASS（api 20/20、demo 17/18、token 6/9、case 7 分区 13 例）；API_LEDGER 补 `ProgressGradient`/`StrokeGradient`/`BgContainer`；全库 differences 322 / gaps 269；DIFF_BACKLOG 去重待办 199、真实缺口 167。
 - **未做（如实标注）**：classNames/自定义 format 函数（DIFF-002/003）保留；Spin 百分比环同角度根因另轮修复。
 - **提交**：本提交（`[组件] Progress 渐变/active + 环弧角度修正`）。
+
+### 修复轮：Spin 百分比环角度单位（2026-12-07）
+
+- **实现**：`spin_render.go` `paintProgress` 的轨道 `0..360`、填充 `-90..-90+360*frac` 改为弧度 `0..2π`、`-π/2..-π/2+2π*frac`；默认四点旋转符不受影响。
+- **冗余复盘**：只改角度换算，无新绘制路径/第二套环算法；`StrokeArc` 与 `percent` 文本原消费链不变。
+- **根因与修复层**：根因=渲染契约 `StrokeArc`/`DrawArc` 吃弧度，组件按度传值（360 度≈57 圈），与 Progress 同根因（K19）；修复在 `ui/kit/spin_render.go`。
+- **方案取舍**：按弧度直传（不新增度制包装），与 cascader/mentions/tree_select 既有弧度用法统一；像素单测锁 25% 上右 1/4 + 底部轨道。
+- **完美形态四象限**：逻辑 单测 U（`TestSpinPercentArcRaster` 25% 形状 + `TestSpinRotation` 既有相位）；视觉 Spin 四主题 `--audit` failed=0 + `-fp check` Δ≤1 格 U；交互 percent 静态（官方）U；动态 四点旋转既有 U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/spin` 绿；四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（7 implemented+4 diff）；coverage PASS。
+- **未做（如实标注）**：无新增差异；percent 环渐变/尾部样式不在 Spin API 面。
+- **提交**：本提交（`[组件] Spin 百分比环弧度修正`）。

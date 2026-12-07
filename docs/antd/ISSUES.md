@@ -41,6 +41,8 @@
 | K17 | **ConfigProvider 审计 `CTX-locale Select 空态文案=en(No data)` 存量红（2026-12-06 全窗回归发现）**：点击 `cc-locale-select` 后 text 断言取到空串（弹层未开或空态未绘）。HEAD 归档（73945673）隔离复跑同样红，与本轮 prim Italic/Divider 改动无关；Transfer 空态同用例通过。 | 失败报告 /tmp/cp_desktop.log、/tmp/cp_head.log；config-provider --audit default failed=1 | 组件/审计线（Select 弹层空态） | 🟡待定位（存量，不归本轮） |
 | K18 | **Upload 指纹四主题存量红（2026-12-07 收敛轮发现）**：`upload -fp check` 四主题稳定红：default `Δ=39 > 24`、dark `Δ=30 > 24`、compact/dark-compact 同红（各自连跑 2 次一致）；在 commit `0b1c0419` 归档工作树复跑 default 仍 Δ39，判定为存量基线/绘制漂移，与本轮共享 helper 收敛无关。四主题 `--audit`/`-spec-auto` 均 failed=0，`-fp` 基线 2026-12-06 17:47 生成。待定位漂移像素来源后再决定修绘制或重基线，不先行重基线捂盖子。 | `upload -fp check -theme dark`=Δ30；回退 upload_kit_widget 改动同值 | 组件/基线线（Upload） | 🟡待定位（存量） |
 
+| K19 | **Spin 百分比环角度单位错（2026-12-07 Progress 渐变轮连带发现）**：`StrokeArc` 契约角度=弧度，`ui/kit/spin_render.go` `paintProgress` 传 `0,360` 与 `-90,-90+360*frac`（按度），360 弧度≈57 圈 → 环轨道恒满环、percent 填充恒整圈。Progress 同根因已在本轮修正；Spin 修复为 `0,2π` 与 `-π/2,-π/2+2π*frac`。 | 单测 `TestSpinPercentArcRaster`（25% 上右 1/4 主色、底部 20% 透明轨道）修复前必红 | 组件层（spin_render.go） | 🟩 已修（2026-12-07） |
+
 ## 7. 真窗反馈专项（人工真窗发现的问题 · 台账先行，本轮不入账实操）
 
 > 定位：**记录「人工在真窗上真实用手感发现、但自动化门禁没挡住」的问题**；与 §4.5 跨线问题区分——本区只收「组件外观/功能/行为/扩展配置 与 antd 官方不一致」的真窗现象。方法归 `COMPONENT_1TO1_VERIFY.md`（四面：demo/API/视觉/交互/动效 对官方真值）；流程：现象 → 先红用例 → 修根因(能力所在层) → V9 重认证 → 提交。

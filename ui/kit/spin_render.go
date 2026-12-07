@@ -191,7 +191,7 @@ func (in *SpinInstance) paintProgress(pc *rendering.PaintContext, cx, cy, dot fl
 		stroke = 2
 	}
 	radius := dot/2 - stroke/2
-	rendering.StrokeArc(pc, cx, cy, radius, 0, 360, stroke, col.R, col.G, col.B, col.A*0.2)
+	rendering.StrokeArc(pc, cx, cy, radius, 0, 2*math.Pi, stroke, col.R, col.G, col.B, col.A*0.2)
 	frac := percent / 100
 	if frac < 0 {
 		frac = 0
@@ -199,7 +199,7 @@ func (in *SpinInstance) paintProgress(pc *rendering.PaintContext, cx, cy, dot fl
 		frac = 1
 	}
 	if frac > 0 {
-		rendering.StrokeArc(pc, cx, cy, radius, -90, -90+360*frac, stroke, col.R, col.G, col.B, col.A)
+		rendering.StrokeArc(pc, cx, cy, radius, -math.Pi/2, -math.Pi/2+2*math.Pi*frac, stroke, col.R, col.G, col.B, col.A)
 	}
 	txt := itoaInt(int(percent+0.5)) + "%"
 	tw := in.measure(txt)
