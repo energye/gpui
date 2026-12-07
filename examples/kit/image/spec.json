@@ -1621,13 +1621,6 @@
       "official": "语义类名 + actionsRender/closeIcon/imageRender/toolbarRender/render/cover/countRender/destroyOnClose/focusTrap/forceRender/maskClassName/getContainer/percent/progress/rootClassName/visible/onVisibleChange/onChange",
       "kit": "C11 不入面；React 渲染函数无桌面等价（类型化 props 承载）",
       "why": "C11-B：web 纯机制/React 渲染函数"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "渐进加载动画",
-      "official": "低清→高清渐变",
-      "kit": "placeholder 垫层面已建；渐进动画挂账",
-      "why": "能力增量"
     }
   ],
   "benchmark": {
@@ -1641,7 +1634,6 @@
     "fixtures": "7 image 见 main.go imageFixtures（单源，漂移守卫；缓冲程序生成）",
     "gaps": [
       "外源 URL",
-      "渐进动画",
       "component-token F6",
       "style-class C11",
       "RTL"
@@ -1669,7 +1661,7 @@
         "功能 API 表"
       ],
       "apiRows": 40,
-      "minElements": 7
+      "minElements": 11
     },
     "sections": [
       {
@@ -1865,6 +1857,28 @@
                 "expect": true
               }
             ]
+          },
+          {
+            "name": "I-p2 水彩墨水占位",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "img#3"
+              },
+              {
+                "kind": "exists",
+                "anchor": "img#4"
+              },
+              {
+                "kind": "exists",
+                "anchor": "img#5"
+              },
+              {
+                "kind": "exists",
+                "anchor": "img#6"
+              }
+            ]
           }
         ]
       },
@@ -1877,17 +1891,17 @@
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:img#3.w",
+                "expr": "fact:img#7.w",
                 "expect": 100
               },
               {
                 "kind": "fact",
-                "expr": "fact:img#3.h",
+                "expr": "fact:img#7.h",
                 "expect": 75
               },
               {
                 "kind": "fact",
-                "expr": "fact:img#4.radius",
+                "expr": "fact:img#8.radius",
                 "expect": 8
               }
             ]

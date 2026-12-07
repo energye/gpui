@@ -1925,3 +1925,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/form_props.go` / `form_state.go` / `form_feedback.go` | `FormProps` +`FeedbackIcons *FormFeedbackIcons`；`FormItemProps` +`HasFeedback bool`/`FeedbackIcons *FormFeedbackIcons`；`FormFeedbackIcons`（Success/Error/Warning/Validating 图标名） | 官方 hasFeedback 四态图标 + zoomIn 入场（motionDurationMid/EaseOutBack）+ validating 1s 转圈；全局/Item 级图标名覆盖 |
+
+## 2026-12-08 修订（Image 渐进加载水彩墨水占位）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/image_props.go` / `image_progress.go` / `image_widget.go` | `ImageProps` +`PlaceholderProgress *ImageProgressConfig`；`ImageProgressConfig`（Percent/PercentSet/Text） | 官方 placeholder={{progress:true|{percent,render}}}：5 墨团 inkFlow1/2/3（3s 基频、负延迟错相、blur 40px）+ 6px 渐变进度轨流光；reduced-motion 冻结 |

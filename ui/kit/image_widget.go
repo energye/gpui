@@ -78,6 +78,16 @@ func (s *imageState) Build(ctx BuildContext) Widget {
 	s.seed = seed
 	s.face = ctx.Face()
 	r := ResolveImage(seed, p)
+	if p.PlaceholderProgress != nil {
+		w, h := r.W, r.H
+		if w <= 0 {
+			w = 200
+		}
+		if h <= 0 {
+			h = 200
+		}
+		return imageProgressWidget{Props: *p.PlaceholderProgress, W: w, H: h, TrackID: p.TrackID}
+	}
 	if s.popupID == "" {
 		s.popupID = "image-preview-" + p.TrackID
 	}

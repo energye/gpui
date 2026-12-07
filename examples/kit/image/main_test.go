@@ -22,8 +22,8 @@ import (
 // TestImageFixtures_DriftGuard 守卫窗/spec/facts 三方同源.
 func TestImageFixtures_DriftGuard(t *testing.T) {
 	fx := imageFixtures()
-	if len(fx) != 7 {
-		t.Fatalf("fixtures = %d want 7", len(fx))
+	if len(fx) != 11 {
+		t.Fatalf("fixtures = %d want 11", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "img#"+itoa(i) {

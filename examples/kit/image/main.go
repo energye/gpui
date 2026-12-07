@@ -101,6 +101,18 @@ func imageFixtures() []imageFixture {
 			SrcBuf:      gradientBuf(200, 135, 0.9, 0.9, 0.9, 0.7, 0.7, 0.7),
 			Alt:         "placeholder",
 			Placeholder: kit.Text("加载中", kit.TextSize(14))}},
+		{Demo: imagePlaceholder, Props: kit.ImageProps{
+			Width: 200, Height: 200, Alt: "ink-loading",
+			PlaceholderProgress: &kit.ImageProgressConfig{}}},
+		{Demo: imagePlaceholder, Props: kit.ImageProps{
+			Width: 200, Height: 200, Alt: "ink-text",
+			PlaceholderProgress: &kit.ImageProgressConfig{Text: "loading..."}}},
+		{Demo: imagePlaceholder, Props: kit.ImageProps{
+			Width: 200, Height: 200, Alt: "ink-50",
+			PlaceholderProgress: &kit.ImageProgressConfig{Percent: 50, PercentSet: true}}},
+		{Demo: imagePlaceholder, Props: kit.ImageProps{
+			Width: 200, Height: 200, Alt: "ink-75",
+			PlaceholderProgress: &kit.ImageProgressConfig{Percent: 75, PercentSet: true, Text: "Generating 75%"}}},
 		{Demo: imageCustom, Props: kit.ImageProps{
 			SrcBuf: gradientBuf(120, 90, 1, 0.8, 0.2, 1, 0.3, 0.1),
 			Width:  100, Height: 75, Alt: "custom"}},
@@ -180,12 +192,12 @@ func imagePageMeta() doc.Meta {
 			"图片容器（对齐 antd Image 6.5.1 基础面：src 缓冲/fallback 回退链/placeholder 垫层/显式尺寸/alt）",
 			"src 走 SrcBuf 内存缓冲（程序生成图案演示——禁图资产纪律，外源 URL 挂账）",
 			"error→fallback 回退链（onError 语义）；placeholder 垫在图下层",
-			"已实现：preview 浮层/PreviewGroup（F4 PopupHost 全窗出流）；未实现：外源 URL（图像通道）、渐进动画",
+			"已实现：preview 浮层/PreviewGroup（F4 PopupHost 全窗出流）、渐进加载水彩墨水占位（inkFlow1/2/3 + 进度轨流光，reduced-motion 冻结）；未实现：外源 URL（图像通道）",
 		},
 		Demos: []doc.Demo{
 			{Title: imageBasic, Note: "官方 basic：200 宽渐变缓冲。", Build: func(ctx kit.BuildContext) kit.Widget { return imageCol(imageBasic) }},
 			{Title: imageFallback, Note: "官方 fallback：error→fallback 缓冲。", Build: func(ctx kit.BuildContext) kit.Widget { return imageCol(imageFallback) }},
-			{Title: imagePlaceholder, Note: "官方 placeholder：垫层直出。", Build: func(ctx kit.BuildContext) kit.Widget { return imageCol(imagePlaceholder) }},
+			{Title: imagePlaceholder, Note: "官方 placeholder：垫层直出 + 水彩墨水加载（ink 全屏/自定义文案/50%/75% 进度）。", Build: func(ctx kit.BuildContext) kit.Widget { return imageCol(imagePlaceholder) }},
 			{Title: imageCustom, Note: "官方基础：显式尺寸/圆角。", Build: func(ctx kit.BuildContext) kit.Widget { return imageCol(imageCustom) }},
 			{Title: imagePreview, Note: "官方 preview/PreviewGroup：点击浮层预览（mask+缩放/旋转/关闭工具栏+多图前后切换/计数）。", Build: func(ctx kit.BuildContext) kit.Widget { return imageCol(imagePreview) }},
 		},
@@ -248,6 +260,10 @@ func main() {
 	}
 
 	cfg := kit.AppConfig{Name: "kit-image", Theme: uitest.ThemeTokens(*themeName)}
+	if *auditReal {
+		// 动效窗审计：水彩墨水/流光相位会扰动帧断言，审计车道 reduced-motion 冻结。
+		cfg.Motion = kit.MotionConfig{Enabled: true, ReducedMotion: true}
+	}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
@@ -310,6 +326,7 @@ func main() {
 
 func fpRunImage(mode, fpPath, themeName string) {
 	cfg := kit.AppConfig{Name: "kit-image-fp", Theme: uitest.ThemeTokens(themeName)}
+	cfg.Motion = kit.MotionConfig{Enabled: true, ReducedMotion: true} // 指纹车道冻结墨水相位
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{

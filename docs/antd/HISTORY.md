@@ -4567,3 +4567,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/form` 绿；四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（56 implemented+19 diff）；coverage PASS（api 28 spec 63、demo 41/45、token 11/13、case 13 分区 35 例）；API_LEDGER 补 `FormFeedbackIcons`/`FormProps.FeedbackIcons`/`FormItemProps.HasFeedback·FeedbackIcons`；全库 differences 318 / gaps 269；DIFF_BACKLOG 去重待办 195、真实缺口 163。
 - **未做（如实标注）**：fields 受控（DIFF-004）、scrollToFirstError（DIFF-005）、shouldUpdate 等钩子（DIFF-007）保留；feedbackIcons 函数形态/validateStatus 显式覆盖不在本轮。
 - **提交**：本提交（`[组件] Form hasFeedback/feedbackIcons 动效`）。
+
+### 动效轮：Image 渐进加载水彩墨水占位（2026-12-08）
+
+- **实现**：官方 `placeholder={{progress:true|{percent,render}}}` 水彩墨水加载——150% 墨层画布上 5 个径向渐变墨团按 `inkFlow1/2/3` 循环（3s 基频，5 墨团 3/5/3.5/4.5/5.5s + 负延迟错相，transform/opacity 0%↔50%↔100%），外层 `RenderImageFilter` blur(40px) 近似官方 filter:blur(35–45px)；进度模式画 6px 全宽轨道（白 50%）+ 官方 4 段蓝紫渐变填充 + 3s 流光带，百分比/自定义文案居中；`PercentSet=false` 只出墨水动画，`Text` 承接官方 render 文案；reduced-motion 冻结相位。
+- **冗余复盘**：复用 `cubicBezierY`/`kitMotionTicker`、`paintLineGradient` 渐变填充与 `measureKitText/paintKitText`；没有新增渲染层原语（墨团走既有径向渐变 + 子树 blur 节点），也没有第二套进度条实现。
+- **根因与修复层**：DIFF-004 根因=placeholder 只支持静态 Widget，无官方 progress 配置/水墨动画；修复在 `image_props.go`/`image_progress.go`/`image_widget.go` + 示例（4 卡渐进加载）与审计/指纹 reduced-motion 冻结。
+- **方案取舍**：typed `ImageProgressConfig` 承接 boolean/percent/render 三形态（render 函数降级为 `Text` 字符串）；墨团 blur 用 `RenderImageFilter(40)` 子树近似（不新增逐元素滤镜原语）；轨道流光为同相位 3s 白带；官方 ink 的 CSS 多层 `::before/::after` 五元素以五墨团单层绘制等价。
+- **完美形态四象限**：逻辑 单测 U（inkFlowPhase 值域/5 墨团、像素墨量≥2000、轨道渐变像素≥50、0 vs 0.75s 帧差≥500）；视觉 Image 四主题 `--audit` failed=0 + `-fp` 重基线后 check Δ=0 U；交互 既有 preview/PreviewGroup/fallback 用例 U；动态 3s 墨团流动 + 3s 轨道流光 U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/image` 绿；四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（19 implemented+21 diff）；coverage PASS（api 38/40、demo 17/18、token 6/8、case 7 分区 15 例）；API_LEDGER 补 `ImageProgressConfig`/`PlaceholderProgress`；全库 differences 317 / gaps 268；DIFF_BACKLOG 去重待办 193、真实缺口 161。
+- **未做（如实标注）**：外源 URL（图像通道）、classNames/React 渲染函数族（DIFF-002）、component-token/style-class/RTL 保留；墨团 blur 为统一 40px 近似官方按层 35–45px。
+- **提交**：本提交（`[组件] Image 渐进加载水彩墨水占位`）。

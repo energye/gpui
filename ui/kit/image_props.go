@@ -27,6 +27,9 @@ type ImageProps struct {
 	Alt string
 	// Placeholder renders under the image while not ready（官方 placeholder）.
 	Placeholder Widget
+	// PlaceholderProgress renders the official watercolor-ink progress
+	// placeholder（官方 placeholder={{progress:true|{percent,render}}}）.
+	PlaceholderProgress *ImageProgressConfig
 	// Preview 预览开关（官方 preview；默认 true，点击图片打开浮层预览）.
 	Preview bool
 	// PreviewCfg 预览浮层配置（官方 preview 对象）。
@@ -41,6 +44,15 @@ type ImageProps struct {
 	PreviewCurrentSet bool
 	Styles            ImageStyles
 	TrackID           string
+}
+
+// ImageProgressConfig configures the official watercolor ink placeholder.
+// PercentSet shows the progress rail + N%; Text replaces the indicator text
+// (typed equivalent of the official render function).
+type ImageProgressConfig struct {
+	Percent    float64
+	PercentSet bool
+	Text       string
 }
 
 // ImagePreviewConfig configures the preview overlay（官方 preview 对象）.
