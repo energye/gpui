@@ -4523,3 +4523,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/spin` 绿；四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（7 implemented+4 diff）；coverage PASS。
 - **未做（如实标注）**：无新增差异；percent 环渐变/尾部样式不在 Spin API 面。
 - **提交**：本提交（`[组件] Spin 百分比环弧度修正`）。
+
+### 动效轮：Timeline pending/loading spin（2026-12-07）
+
+- **实现**：官方 `item.loading` 与 legacy `pending` 默认 `LoadingOutlined` 持续旋转——`timeline_widget.go` buildDot 对 pending/loading 图标设 `Spin:true`（Icon state 自持 ticker，motion 门控/reduced-motion 冻结）；`PendingDot`/自定义 Dot 仅当图标名=loading 时旋转，普通自定义图标保持静态；审计与指纹车道设 reduced-motion 冻结 spinner 相位。
+- **冗余复盘**：复用 `Icon` 既有 spin ticker 与 `IconSpins` 门控，未在 Timeline 新造旋转实现或第二条 ticker；只补 Spin 标记与车道冻结。
+- **根因与修复层**：DIFF-001 根因=Timeline 把 loading 图标当静态 Icon 绘制（`ip.Spin` 未置位，spec 却声明动效等价）；修复在 `ui/kit/timeline_widget.go` + 示例车道配置。
+- **方案取舍**：自定义 Dot 不自动旋转（官方 loading 仅在缺省图标时接管）；pendingDot=loading 视为旋转符；审计/fp 冻结保证帧稳定，动画由单测 `TestTimelineLoadingSpin` + 普通真窗观察。
+- **完美形态四象限**：逻辑 单测 U（loading/pending/pendingDot=loading 旋转、custom dot 静态）；视觉 Timeline 四主题 `--audit` failed=0 + `-fp check` Δ=0 U；交互 既有 pending/reverse/mode 用例 U；动态 1s/圈 spinner（Icon 共享实现）U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/timeline` 绿；四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（12 implemented+8 diff）；coverage PASS；全库 differences 321 / gaps 269；DIFF_BACKLOG 去重待办 198、真实缺口 166。
+- **未做（如实标注）**：horizontal orientation/titleSpan（DIFF-004）、per-item placement/variant（DIFF-006）保留另轮。
+- **提交**：本提交（`[组件] Timeline pending/loading spin`）。

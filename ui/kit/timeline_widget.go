@@ -150,19 +150,25 @@ func (w timelineItemWidget) flexes() []int {
 // buildDot returns the dot face（预设圆点 / 自定义图标 / loading spin）.
 func (w timelineItemWidget) buildDot() Widget {
 	if w.pending && w.pendingDot == "" {
-		ip := IconProps{Name: "loading", Variant: "outlined"}
+		ip := IconProps{Name: "loading", Variant: "outlined", Spin: true}
+		ip.Size, ip.SizeSet = w.r.PendingIconSize, true
+		ip.Color, ip.ColorSet = colorString(w.seed.ColorPrimary), true
+		return Icon(ip)
+	}
+	if w.pending && w.pendingDot != "" {
+		ip := IconProps{Name: w.pendingDot, Variant: "outlined", Spin: w.pendingDot == "loading"}
 		ip.Size, ip.SizeSet = w.r.PendingIconSize, true
 		ip.Color, ip.ColorSet = colorString(w.seed.ColorPrimary), true
 		return Icon(ip)
 	}
 	if w.item.Dot != "" {
-		ip := IconProps{Name: w.item.Dot, Variant: "outlined"}
+		ip := IconProps{Name: w.item.Dot, Variant: "outlined", Spin: w.item.Dot == "loading"}
 		ip.Size, ip.SizeSet = w.r.PendingIconSize, true
 		ip.Color, ip.ColorSet = colorString(TimelineItemColor(w.seed, w.item.Color)), true
 		return Icon(ip)
 	}
 	if w.item.Loading {
-		ip := IconProps{Name: "loading", Variant: "outlined"}
+		ip := IconProps{Name: "loading", Variant: "outlined", Spin: true}
 		ip.Size, ip.SizeSet = w.r.PendingIconSize, true
 		ip.Color, ip.ColorSet = colorString(w.seed.ColorPrimary), true
 		return Icon(ip)

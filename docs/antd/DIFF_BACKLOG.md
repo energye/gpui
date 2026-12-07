@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **199 条**：C11-A 待功能化 **32** 条、真实能力缺口 **167** 条（原始条目含 gaps 复述共 283 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **198 条**：C11-A 待功能化 **32** 条、真实能力缺口 **166** 条（原始条目含 gaps 复述共 283 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -193,7 +193,6 @@
 | tag | GAP | — | 动态添加 Input 部分待 F3 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | tag | GAP | — | 拖拽排序（draggable demo）依赖拖拽能力未建（C12 待回填） | 拖拽/排序 | 桌面可实现的能力缺口 | — |
 | theme | DIFF | DIFF-001 | 组件级 token override（ConfigProvider components:{Button:{...}}） | 组件级 token(F6) | 桌面可实现的能力缺口 | 组件级 token DIFF-001 |
-| timeline | DIFF | DIFF-001 | pending spin | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | timeline | DIFF | DIFF-004 | horizontal orientation/titleSpan | 数据/受控/高级配置 | 桌面可实现的能力缺口 | — |
 | timeline | DIFF | DIFF-006 | placement/position/variant per-item | A11y | 桌面可实现的能力缺口 | — |
 | timeline | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
@@ -222,7 +221,7 @@
 | skeleton | 2 | 5 | 2 | 0 | 0 | 0 |
 | descriptions | 0 | 9 | 3 | 0 | 0 | 0 |
 | alert | 1 | 4 | 3 | 2 | 0 | 0 |
-| timeline | 0 | 8 | 4 | 0 | 0 | 0 |
+| timeline | 0 | 7 | 4 | 0 | 0 | 0 |
 | radio | 0 | 7 | 1 | 0 | 0 | 1 |
 | statistic | 0 | 7 | 3 | 0 | 2 | 0 |
 | badge | 3 | 3 | 2 | 0 | 0 | 1 |
