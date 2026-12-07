@@ -14,6 +14,7 @@ package kit
 // switcher 展开 + checkable 勾选（父子联动，checkStrictly 关闭联动）。
 
 import (
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
@@ -34,10 +35,12 @@ type TreeInstance struct {
 	rows     []treeRow
 	h        float64
 	// 拖拽重排活态。
-	dragging bool
-	dragKey  string
-	dropRow  int
-	dropPos  int // -1 前 / 0 内 / 1 后
+	dragging   bool
+	dragKey    string
+	dropRow    int
+	dropPos    int // -1 前 / 0 内 / 1 后
+	scrollY    float64
+	loadingKey string
 }
 
 type treeRow struct {
@@ -108,20 +111,32 @@ func (in *TreeInstance) refresh() {
 	var walk func(nodes []TreeNode, level int)
 	walk = func(nodes []TreeNode, level int) {
 		for _, n := range nodes {
-			hasKid := len(n.Children) > 0
+			hasKid := len(n.Children) > 0 || (in.props.LoadData != nil && !n.IsLeaf)
 			y := float64(len(in.rows)) * rowFull
 			in.rows = append(in.rows, treeRow{node: n, y: y, h: rh, level: level, hasKid: hasKid})
-			if hasKid && treeContainsStr(in.expanded, n.Key) {
+			if len(n.Children) > 0 && treeContainsStr(in.expanded, n.Key) {
 				walk(n.Children, level+1)
 			}
 		}
 	}
+	if in.loadingKey != "" {
+		if n := in.findNode(in.loadingKey); n != nil && len(n.Children) > 0 {
+			in.loadingKey = ""
+		}
+	}
 	walk(in.props.TreeData, 0)
-	in.h = float64(len(in.rows)) * rowFull
-
+	contentH := float64(len(in.rows)) * rowFull
+	in.h = contentH
+	if in.props.Height > 0 {
+		in.h = in.props.Height
+		vr := VirtualRange{Offset: in.scrollY, Viewport: in.h, Extent: rowFull, Count: len(in.rows)}
+		in.scrollY = vr.ClampOffset()
+	} else {
+		in.scrollY = 0
+	}
 	in.face = prim.NewCustomPaint(in.width(), in.h, in.paint, true, nil)
 	in.face.SetDebugName("tree-" + in.props.TrackID)
-	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID, Disabled: in.props.Disabled}, in.face)
+	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID, Disabled: in.props.Disabled, OnWheel: in.onWheel}, in.face)
 	reg.OnTapAt = in.onTapAt
 	reg.OnDragMove = in.onDragMove
 	reg.OnDragEnd = in.onDragEnd
@@ -131,6 +146,7 @@ func (in *TreeInstance) refresh() {
 
 // onTapAt routes switcher expand / checkbox check / node select.
 func (in *TreeInstance) onTapAt(x, y float64) {
+	y += in.scrollY
 	for _, row := range in.rows {
 		if y < row.y || y >= row.y+row.h {
 			continue
@@ -160,6 +176,10 @@ func (in *TreeInstance) onTapAt(x, y float64) {
 }
 
 func (in *TreeInstance) toggleExpand(key string) {
+	if n := in.findNode(key); n != nil && len(n.Children) == 0 && in.props.LoadData != nil && !n.IsLeaf && !treeContainsStr(in.props.LoadedKeys, key) {
+		in.beginLoad(*n)
+		return
+	}
 	if treeContainsStr(in.expanded, key) {
 		in.expanded = treeRemoveStr(in.expanded, key)
 	} else {
@@ -173,6 +193,60 @@ func (in *TreeInstance) toggleExpand(key string) {
 		in.props.OnExpand(append([]string(nil), in.expanded...))
 	}
 	in.refresh()
+}
+
+// beginLoad requests lazy children and keeps the node expanded while loading.
+func (in *TreeInstance) beginLoad(n TreeNode) {
+	if in.loadingKey != "" || in.props.LoadData == nil {
+		return
+	}
+	in.loadingKey = n.Key
+	if !treeContainsStr(in.expanded, n.Key) {
+		in.expanded = append(in.expanded, n.Key)
+	}
+	in.refresh()
+	in.props.LoadData(n)
+	if in.props.OnLoad != nil {
+		keys := append([]string(nil), in.props.LoadedKeys...)
+		if !treeContainsStr(keys, n.Key) {
+			keys = append(keys, n.Key)
+		}
+		in.props.OnLoad(keys)
+	}
+}
+
+// onWheel scrolls the virtual tree viewport.
+func (in *TreeInstance) onWheel(ev input.PointerEvent) bool {
+	if in.props.Height <= 0 || ev.ScrollY == 0 {
+		return false
+	}
+	rowFull := in.r.TitleHeight + in.r.RowGap
+	vr := VirtualRange{Offset: in.scrollY, Viewport: in.h, Extent: rowFull, Count: len(in.rows)}
+	if vr.ContentHeight() <= in.h {
+		return false
+	}
+	in.scrollY += ev.ScrollY
+	vr.Offset = in.scrollY
+	in.scrollY = vr.ClampOffset()
+	in.face.MarkNeedsPaint()
+	return true
+}
+
+// findNode finds one node by key in the full tree data.
+func (in *TreeInstance) findNode(key string) *TreeNode {
+	var find func(ns []TreeNode) *TreeNode
+	find = func(ns []TreeNode) *TreeNode {
+		for i := range ns {
+			if ns[i].Key == key {
+				return &ns[i]
+			}
+			if n := find(ns[i].Children); n != nil {
+				return n
+			}
+		}
+		return nil
+	}
+	return find(in.props.TreeData)
 }
 
 func (in *TreeInstance) selectNode(key string) {
@@ -296,7 +370,17 @@ func (in *TreeInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	}
 	r := in.r
 	rendering.FillRect(pc, 0, 0, size.Width, size.Height, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
-	for _, row := range in.rows {
+	start, end := 0, len(in.rows)
+	if in.props.Height > 0 && (!in.props.VirtualSet || in.props.Virtual) {
+		vr := VirtualRange{Offset: in.scrollY, Viewport: in.h, Extent: r.TitleHeight + r.RowGap, Count: len(in.rows)}
+		start, end = vr.Bounds(1)
+	}
+	for i := start; i < end; i++ {
+		row := in.rows[i]
+		row.y -= in.scrollY
+		if row.y >= size.Height || row.y+row.h <= 0 {
+			continue
+		}
 		indent := float64(row.level) * r.IndentSize
 		selected := treeContainsStr(in.selected, row.node.Key)
 		// 选中底：blockNode 铺满整行，否则仅内容宽（缩进处起算）。

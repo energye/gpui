@@ -182,7 +182,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "设置虚拟滚动容器高度，设置后内部节点不再支持横向滚动",
-      "kit": "diff:DIFF-001"
+      "kit": "TreeProps.Height"
     },
     {
       "name": "icon",
@@ -200,7 +200,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "异步加载数据",
-      "kit": "diff:DIFF-002"
+      "kit": "TreeProps.LoadData"
     },
     {
       "name": "loadedKeys",
@@ -209,7 +209,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "（受控）已经加载的节点，需要配合 `loadData` 使用",
-      "kit": "diff:DIFF-002"
+      "kit": "TreeProps.LoadedKeys"
     },
     {
       "name": "motion",
@@ -326,7 +326,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "设置 false 时关闭虚拟滚动",
-      "kit": "diff:DIFF-001"
+      "kit": "TreeProps.Virtual"
     },
     {
       "name": "onCheck",
@@ -416,7 +416,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "节点加载完毕时触发",
-      "kit": "diff:DIFF-002"
+      "kit": "TreeProps.OnLoad"
     },
     {
       "name": "onRightClick",
@@ -655,17 +655,10 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "虚拟滚动/height",
-      "official": "virtual/height 虚拟滚动",
-      "kit": "未实现（拖拽已实现）",
-      "why": "拖拽第三方+虚拟滚动独立小件"
-    },
-    {
       "id": "DIFF-002",
-      "item": "异步/自定义渲染/字段映射",
+      "item": "自定义渲染/字段映射（异步 loadData 已实现）",
       "official": "loadData/titleRender/fieldNames",
-      "kit": "未实现（switcherIcon 已实现）",
+      "kit": "loadData/loadedKeys/onLoad 已实现；fieldNames/titleRender/switcherLoadingIcon 挂账",
       "why": "异步加载+自定义节点渲染独立小件"
     },
     {
@@ -698,7 +691,6 @@
     "demoCoverage": "basic/basic-controlled/block-node/line 全实现",
     "fixtures": "tr#0 基本 / tr#1 受控 / tr#2 块级 / tr#3 连接线",
     "gaps": [
-      "虚拟滚动(DIFF-001)",
       "异步/自定义渲染/字段映射(DIFF-002)",
       "classNames(DIFF-003)",
       "动效(DIFF-004)"

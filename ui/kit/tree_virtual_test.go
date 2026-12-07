@@ -1,0 +1,79 @@
+//----------------------------------------
+//
+// Copyright yanghy. All Rights Reserved.
+//
+// Licensed under Apache License Version 2.0, January 2004
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+//----------------------------------------
+
+package kit
+
+import (
+	"testing"
+
+	"github.com/energye/gpui/ui/input"
+)
+
+// TestTreeVirtualScrollAndLoad pins height clipping, wheel clamp and loadData.
+func TestTreeVirtualScrollAndLoad(t *testing.T) {
+	loads := 0
+	p := DefaultTreeProps()
+	p.Height = 60
+	p.TreeData = []TreeNode{{Key: "a", Title: "A"}, {Key: "b", Title: "B", IsLeaf: false}, {Key: "c", Title: "C"}, {Key: "d", Title: "D"}}
+	p.LoadData = func(n TreeNode) { loads++ }
+	in := BuildTree(DefaultScopeCtx(), p)
+	if _, h := in.Size(); h != 60 {
+		t.Fatalf("tree viewport height = %v, want 60", h)
+	}
+	// wheel scrolls within [0, contentHeight-viewport].
+	if !in.onWheel(input.PointerEvent{Kind: input.PointerScroll, ScrollY: 10000}) {
+		t.Fatal("wheel must be consumed while scrollable")
+	}
+	max := float64(len(in.rows))*(in.r.TitleHeight+in.r.RowGap) - 60
+	if max < 0 {
+		max = 0
+	}
+	if in.scrollY != max {
+		t.Fatalf("scrollY = %v, want clamp %v", in.scrollY, max)
+	}
+	// expanding a non-leaf empty node triggers loadData once.
+	in.toggleExpand("b")
+	if loads != 1 || in.loadingKey != "b" {
+		t.Fatalf("loadData calls=%d loading=%q", loads, in.loadingKey)
+	}
+	// host appends children → refresh clears loading.
+	p.TreeData[1].Children = []TreeNode{{Key: "b1", Title: "B1"}}
+	in.updateProps(p)
+	if in.loadingKey != "" {
+		t.Fatal("loading must clear after children arrive")
+	}
+}
+
+// TestTreeSelectVirtualScroll pins list height clipping + wheel clamp.
+func TestTreeSelectVirtualScroll(t *testing.T) {
+	p := DefaultTreeSelectProps()
+	p.Open, p.OpenSet = true, true
+	p.ListHeight = 50
+	p.TreeData = []TreeSelectNode{
+		{Value: "a", Title: "A"}, {Value: "b", Title: "B"},
+		{Value: "c", Title: "C"}, {Value: "d", Title: "D"},
+	}
+	in := BuildTreeSelect(DefaultScopeCtx(), p)
+	// listH is capped to ListHeight.
+	if in.listH != 50 {
+		t.Fatalf("list height = %v, want 50", in.listH)
+	}
+	if !in.onListWheel(input.PointerEvent{Kind: input.PointerScroll, ScrollY: 10000}) {
+		t.Fatal("wheel must be consumed while scrollable")
+	}
+	rowFull := in.r.Tree.TitleHeight + in.r.Tree.RowGap
+	max := float64(len(in.rows))*rowFull - 50
+	if max < 0 {
+		max = 0
+	}
+	if in.scrollY != max {
+		t.Fatalf("scrollY = %v, want clamp %v", in.scrollY, max)
+	}
+}

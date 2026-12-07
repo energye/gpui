@@ -479,7 +479,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "（受控）已经加载的节点，需要配合 `loadData` 使用",
-      "kit": "diff:DIFF-001"
+      "kit": "TreeSelectProps.LoadedKeys"
     },
     {
       "name": "treeNodeFilterProp",
@@ -533,7 +533,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "设置 false 时关闭虚拟滚动",
-      "kit": "diff:DIFF-001"
+      "kit": "TreeSelectProps.Virtual"
     },
     {
       "name": "onChange",
@@ -578,7 +578,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "下拉列表滚动时的回调",
-      "kit": "diff:DIFF-001"
+      "kit": "TreeSelectProps.OnPopupScroll"
     },
     {
       "name": "onSearch",
@@ -795,10 +795,10 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "虚拟滚动/受控加载/滚动回调",
-      "official": "virtual/treeLoadedKeys/onPopupScroll/maxCount",
-      "kit": "未实现（maxTagTextLength/maxTagPlaceholder 已实现）",
-      "why": "虚拟滚动与受控 loadedKeys 独立小件（搜索/异步/空态已实现）"
+      "item": "maxCount 聚合限制",
+      "official": "maxCount 折叠为 +N 标签",
+      "kit": "virtual/loadedKeys/onPopupScroll 已实现；maxCount 聚合未做",
+      "why": "maxCount 聚合待后续"
     },
     {
       "id": "DIFF-002",
@@ -827,7 +827,6 @@
     "demoCoverage": "basic/checkable/multiple/treeDefaultExpandAll/showSearch/async/notFound 全实现",
     "fixtures": "ts#0 基本 / ts#1 勾选 / ts#2 多选 / ts#3 全展开 / ts#5 搜索 / ts#6 空态 + ts#7 异步宿主",
     "gaps": [
-      "虚拟滚动/受控加载(DIFF-001)",
       "classNames/portal(DIFF-002)",
       "自定义渲染(DIFF-003)"
     ],

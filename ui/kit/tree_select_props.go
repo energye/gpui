@@ -59,8 +59,18 @@ type TreeSelectProps struct {
 	NotFoundContentSet      bool
 	ShowCheckedStrategy     string // SHOW_ALL | SHOW_PARENT | SHOW_CHILD
 	ListHeight              float64
+	// Virtual 虚拟滚动开关（默认 true；false 时全量绘制）.
+	Virtual    bool
+	VirtualSet bool
+	// OnPopupScroll 滚动回调（官方 onPopupScroll；逻辑像素 offset）.
+	OnPopupScroll func(offset float64)
+	// LoadedKeys 受控已加载节点（官方 loadedKeys）.
+	LoadedKeys    []string
+	LoadedKeysSet bool
+	// OnLoad 节点加载完成回调（官方 onLoad；keys 为加载完成后的集合）.
+	OnLoad                  func(keys []string)
 	MaxTagCount             int
-	MaxTagTextLength        int // 单个 tag 文本最大字符数（超出截断加 "..."）
+	MaxTagTextLength        int    // 单个 tag 文本最大字符数（超出截断加 "..."）
 	MaxTagPlaceholder       string // 溢出 tag 占位文案（空="+N"）
 	AutoClearSearchValue    bool
 	AutoClearSearchValueSet bool

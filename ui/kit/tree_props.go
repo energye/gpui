@@ -24,6 +24,8 @@ type TreeNode struct {
 	Selectable      bool
 	SelectableSet   bool
 	Icon            bool // desktop: reserve icon band
+	// IsLeaf marks a leaf for loadData（false 且 children 空 = 可异步展开）.
+	IsLeaf bool
 }
 
 // TreeProps configures one Tree (official TreeProps).
@@ -51,9 +53,21 @@ type TreeProps struct {
 	AutoExpandParent    bool
 	Disabled            bool
 	Width               float64
-	OnSelect            func(selectedKeys []string)
-	OnCheck             func(checkedKeys []string)
-	OnExpand            func(expandedKeys []string)
+	// Height >0 开启视口高度（官方 height；配合 Virtual 默认 true）.
+	Height float64
+	// Virtual 虚拟滚动开关（默认 true，仅 Height>0 生效）.
+	Virtual    bool
+	VirtualSet bool
+	// LoadData 异步加载子节点（官方 loadData）.
+	LoadData func(node TreeNode)
+	// LoadedKeys 受控已加载节点（官方 loadedKeys）.
+	LoadedKeys    []string
+	LoadedKeysSet bool
+	// OnLoad 节点加载完成回调（官方 onLoad）.
+	OnLoad   func(keys []string)
+	OnSelect func(selectedKeys []string)
+	OnCheck  func(checkedKeys []string)
+	OnExpand func(expandedKeys []string)
 	// Draggable 节点可拖拽重排（官方 draggable）。
 	Draggable bool
 	// AllowDrop 落点是否允许（官方 allowDrop：drag/drop 节点 + 位置 -1/0/1）。

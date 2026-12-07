@@ -43,6 +43,7 @@ type TreeSelectInstance struct {
 	// loadingKey is the node value whose children are being fetched (official
 	// loadData). Cleared once the host appends children and updateProps runs.
 	loadingKey string
+	scrollY    float64
 	region     *behavior.InteractiveRegion
 	trigger    *rendering.RenderBox
 	list       *rendering.RenderBox
@@ -197,6 +198,8 @@ func (in *TreeSelectInstance) refresh() {
 				in.listH = in.r.ListHeight
 			}
 		}
+		vr := VirtualRange{Offset: in.scrollY, Viewport: in.listH, Extent: in.r.Tree.TitleHeight + in.r.Tree.RowGap, Count: len(in.rows)}
+		in.scrollY = vr.ClampOffset()
 		in.list = prim.NewCustomPaint(w, in.listH, in.paintList, true, nil)
 		in.list.SetDebugName("tree-select-list-" + in.props.TrackID)
 	}
@@ -343,7 +346,8 @@ func (in *TreeSelectInstance) onTapAt(x, y float64) {
 // window PopupHost; receives local panel coords, origin = list top-left).
 func (in *TreeSelectInstance) onPanelTapAt(x, y float64) {
 	rowFull := in.r.Tree.TitleHeight + in.r.Tree.RowGap
-	idx := int(y / rowFull)
+	vr := VirtualRange{Offset: in.scrollY, Viewport: in.listH, Extent: rowFull, Count: len(in.rows)}
+	idx := vr.IndexAt(y + in.scrollY)
 	if idx < 0 || idx >= len(in.rows) {
 		return
 	}
@@ -383,7 +387,7 @@ func (in *TreeSelectInstance) onPanelTapAt(x, y float64) {
 
 // beginLoad requests lazy children for one node and shows a loading spinner.
 func (in *TreeSelectInstance) beginLoad(n TreeSelectNode) {
-	if in.loadingKey != "" || in.props.LoadData == nil {
+	if in.loadingKey != "" || in.props.LoadData == nil || treeContainsStr(in.props.LoadedKeys, n.Value) {
 		return
 	}
 	in.loadingKey = n.Value
@@ -393,6 +397,13 @@ func (in *TreeSelectInstance) beginLoad(n TreeSelectNode) {
 	in.refresh()
 	in.notifyChanged()
 	in.props.LoadData(n)
+	if in.props.OnLoad != nil {
+		keys := append([]string(nil), in.props.LoadedKeys...)
+		if !treeContainsStr(keys, n.Value) {
+			keys = append(keys, n.Value)
+		}
+		in.props.OnLoad(keys)
+	}
 }
 
 func (in *TreeSelectInstance) toggleCheck(key string) {
@@ -795,10 +806,18 @@ func (in *TreeSelectInstance) paintList(pc *rendering.PaintContext, size renderi
 		}
 		return
 	}
-	for _, row := range in.rows {
-		if row.y >= size.Height {
-			break
+	start, end := 0, len(in.rows)
+	if !in.props.VirtualSet || in.props.Virtual {
+		vr := VirtualRange{Offset: in.scrollY, Viewport: size.Height, Extent: r.TitleHeight + r.RowGap, Count: len(in.rows)}
+		start, end = vr.Bounds(1)
+	}
+	for i := start; i < end; i++ {
+		row := in.rows[i]
+		rowY := row.y - in.scrollY
+		if rowY >= size.Height || rowY+row.h <= 0 {
+			continue
 		}
+		row.y = rowY
 		indent := float64(row.level) * r.IndentSize
 		selected := treeContainsStr(in.live, row.node.Value)
 		if selected {
@@ -926,7 +945,28 @@ func (in *TreeSelectInstance) syncPopup() {
 
 func (in *TreeSelectInstance) popupContent() Widget {
 	return GestureBox(renderObjectWidget{ro: in.list},
-		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt})
+		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt, OnWheel: in.onListWheel})
+}
+
+// onListWheel scrolls the virtual tree list.
+func (in *TreeSelectInstance) onListWheel(ev input.PointerEvent) bool {
+	if !in.open || in.list == nil {
+		return false
+	}
+	rowFull := in.r.Tree.TitleHeight + in.r.Tree.RowGap
+	vr := VirtualRange{Offset: in.scrollY, Viewport: in.listH, Extent: rowFull, Count: len(in.rows)}
+	if vr.ContentHeight() <= in.listH {
+		return false
+	}
+	in.scrollY += ev.ScrollY
+	vr.Offset = in.scrollY
+	in.scrollY = vr.ClampOffset()
+	if in.props.OnPopupScroll != nil {
+		in.props.OnPopupScroll(in.scrollY)
+	}
+	in.refresh()
+	in.notifyChanged()
+	return true
 }
 
 // dismiss closes the dropdown on outside-click.

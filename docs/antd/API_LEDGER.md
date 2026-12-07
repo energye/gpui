@@ -1876,3 +1876,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/select_props.go` / `select_render.go` | `SelectProps` +`Loading/LoadingIcon/MenuItemSelectedIcon` | 后缀 loading 图标、下拉选中行图标；虚拟滚动开关语义原已实现（去 DIFF-002 假账） |
 | 台账 | `examples/kit/auto-complete/spec.json` | 删 DIFF-001/002（浮层定位/虚拟滚动均已在源码实现） | 去假账，无代码改动 |
+
+## 2026-12-07 修订（Tree/TreeSelect 虚拟滚动与异步加载）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tree_props.go` / `tree_render.go` | `TreeProps` +`Height/Virtual·VirtualSet/LoadData/LoadedKeys·LoadedKeysSet/OnLoad`；`TreeNode.IsLeaf` | 视口虚拟滚动（VirtualRange）+ loadData 异步展开/加载态 |
+| kit | `ui/kit/tree_select_props.go` / `tree_select_render.go` | +`Virtual/VirtualSet/OnPopupScroll/LoadedKeys·Set/OnLoad`；scrollY 虚拟列表 | 下拉虚拟滚动 + 受控 loadedKeys/滚动回调；maxCount 聚合保留差异 |
