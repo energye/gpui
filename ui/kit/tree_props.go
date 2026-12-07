@@ -15,6 +15,14 @@ package kit
 
 // TreeNode is one tree data node (official TreeDataNode:
 // {key, title, children, disabled, disableCheckbox, selectable}).
+// TreeFieldNames maps raw tree data object fields (official fieldNames).
+type TreeFieldNames struct {
+	Title    string
+	Key      string
+	Children string
+	Disabled string
+}
+
 type TreeNode struct {
 	Key             string
 	Title           string
@@ -30,7 +38,11 @@ type TreeNode struct {
 
 // TreeProps configures one Tree (official TreeProps).
 type TreeProps struct {
-	TreeData            []TreeNode
+	TreeData []TreeNode
+	// TreeDataRaw 原始 map 数据（配合 FieldNames；若 TreeData 非空则优先 TreeData）.
+	TreeDataRaw []map[string]any
+	// FieldNames 自定义 raw 数据的 title/key/children/disabled 字段名.
+	FieldNames          TreeFieldNames
 	Checkable           bool
 	CheckStrictly       bool
 	Selectable          bool
@@ -82,7 +94,11 @@ type TreeProps struct {
 	OnDragEnd   func(dragKey string)
 	// SwitcherIcon 自定义展开图标名（官方 switcherIcon；空=caret）。
 	SwitcherIcon string
-	TrackID      string
+	// SwitcherLoadingIcon 异步加载图标名（官方 switcherLoadingIcon；空=loading）.
+	SwitcherLoadingIcon string
+	// TitleRender 自定义节点标题文本（官方 (node)=>ReactNode 的桌面文本等价）.
+	TitleRender func(node TreeNode) string
+	TrackID     string
 }
 
 // DefaultTreeProps returns antd 6.5.1 aligned defaults.

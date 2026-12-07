@@ -1883,3 +1883,9 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/tree_props.go` / `tree_render.go` | `TreeProps` +`Height/Virtual·VirtualSet/LoadData/LoadedKeys·LoadedKeysSet/OnLoad`；`TreeNode.IsLeaf` | 视口虚拟滚动（VirtualRange）+ loadData 异步展开/加载态 |
 | kit | `ui/kit/tree_select_props.go` / `tree_select_render.go` | +`Virtual/VirtualSet/OnPopupScroll/LoadedKeys·Set/OnLoad`；scrollY 虚拟列表 | 下拉虚拟滚动 + 受控 loadedKeys/滚动回调；maxCount 聚合保留差异 |
+
+## 2026-12-07 修订（Tree fieldNames/titleRender/switcherLoadingIcon）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tree_props.go` / `tree_render.go` | `TreeProps` +`TreeDataRaw/FieldNames/TreeFieldNames`、`TitleRender func(TreeNode)string`、`SwitcherLoadingIcon string` | fieldNames raw map 归一化、titleRender 文本等价、异步加载图标名；DIFF-002 仅剩交互回调/字段扩展 |

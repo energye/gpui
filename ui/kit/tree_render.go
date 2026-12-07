@@ -14,6 +14,8 @@ package kit
 // switcher 展开 + checkable 勾选（父子联动，checkStrictly 关闭联动）。
 
 import (
+	"fmt"
+
 	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
@@ -52,6 +54,7 @@ type treeRow struct {
 
 // BuildTree constructs one Tree render subtree.
 func BuildTree(ctx ScopeCtx, p TreeProps) *TreeInstance {
+	p = treeNormalizeRawData(p)
 	c := ctx.Normalize()
 	in := &TreeInstance{props: p, ctx: c, r: ResolveTree(c.Theme)}
 	switch {
@@ -390,7 +393,7 @@ func (in *TreeInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 			if in.props.Checkable {
 				sx += r.CheckboxSize + r.SwitcherGap
 			}
-			cw := r.NodePadInline*2 + in.measureTitle(row.node.Title)
+			cw := r.NodePadInline*2 + in.measureTitle(in.titleOf(row.node))
 			if in.props.BlockNode {
 				cw = size.Width - sx
 			}
@@ -412,7 +415,13 @@ func (in *TreeInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 		// switcher：三角（展开▾/收起▸），无子节点留空。
 		swX := indent + r.SwitcherSize/2
 		swY := row.y + row.h/2
-		if row.hasKid {
+		if in.loadingKey == row.node.Key {
+			name := in.props.SwitcherLoadingIcon
+			if name == "" {
+				name = "loading"
+			}
+			PaintAffix(pc, in.ctx.Theme, in.ctx.Face, name, swX-r.SwitcherSize/2, swY-r.SwitcherSize/2, r.SwitcherSize, r.SwitcherSize, col, col, true)
+		} else if row.hasKid {
 			in.paintSwitcher(pc, swX, swY, treeContainsStr(in.expanded, row.node.Key), col)
 		}
 		// checkbox。
@@ -428,7 +437,7 @@ func (in *TreeInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 			rendering.FillRect(pc, x, row.y+row.h/2-7, 14, 14, col.R, col.G, col.B, col.A*0.7)
 			x += 14 + 6
 		}
-		in.paintText(pc, row.node.Title, x+r.NodePadInline, row.y+row.h/2, in.ctx.Theme.FontSize, col)
+		in.paintText(pc, in.titleOf(row.node), x+r.NodePadInline, row.y+row.h/2, in.ctx.Theme.FontSize, col)
 	}
 	// 拖拽落点指示线。
 	if in.dragging && in.dropRow >= 0 && in.dropRow < len(in.rows) {
@@ -512,6 +521,64 @@ func (in *TreeInstance) paintText(pc *rendering.PaintContext, text string, x, cy
 	pc.PaintChildAt(lbl, x, cy-th/2)
 }
 
+func (in *TreeInstance) titleOf(n TreeNode) string {
+	if in.props.TitleRender != nil {
+		return in.props.TitleRender(n)
+	}
+	return n.Title
+}
+
+// treeNormalizeRawData converts TreeDataRaw with FieldNames into TreeNode tree.
+func treeNormalizeRawData(p TreeProps) TreeProps {
+	if len(p.TreeData) > 0 || len(p.TreeDataRaw) == 0 {
+		return p
+	}
+	fn := p.FieldNames
+	if fn.Title == "" {
+		fn.Title = "title"
+	}
+	if fn.Key == "" {
+		fn.Key = "key"
+	}
+	if fn.Children == "" {
+		fn.Children = "children"
+	}
+	if fn.Disabled == "" {
+		fn.Disabled = "disabled"
+	}
+	var convert func(items []map[string]any, level int) []TreeNode
+	convert = func(items []map[string]any, level int) []TreeNode {
+		out := make([]TreeNode, 0, len(items))
+		for _, m := range items {
+			n := TreeNode{}
+			if v, ok := m[fn.Title]; ok {
+				n.Title = fmt.Sprint(v)
+			}
+			if v, ok := m[fn.Key]; ok {
+				n.Key = fmt.Sprint(v)
+			}
+			if v, ok := m[fn.Disabled]; ok {
+				n.Disabled, _ = v.(bool)
+			}
+			if raw, ok := m[fn.Children].([]any); ok {
+				children := make([]map[string]any, 0, len(raw))
+				for _, c := range raw {
+					if cm, ok := c.(map[string]any); ok {
+						children = append(children, cm)
+					}
+				}
+				n.Children = convert(children, level+1)
+			} else if raw, ok := m[fn.Children].([]map[string]any); ok {
+				n.Children = convert(raw, level+1)
+			}
+			out = append(out, n)
+		}
+		return out
+	}
+	p.TreeData = convert(p.TreeDataRaw, 0)
+	return p
+}
+
 // measureTitle measures a node title width for non-block selected background.
 func (in *TreeInstance) measureTitle(text string) float64 {
 	if text == "" {
@@ -537,6 +604,7 @@ func (in *TreeInstance) Outer() rendering.RenderObject {
 
 // updateProps swaps props and refreshes.
 func (in *TreeInstance) updateProps(p TreeProps) {
+	p = treeNormalizeRawData(p)
 	in.props = p
 	if p.ExpandedKeysSet {
 		in.expanded = append([]string(nil), p.ExpandedKeys...)

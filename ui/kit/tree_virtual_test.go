@@ -77,3 +77,21 @@ func TestTreeSelectVirtualScroll(t *testing.T) {
 		t.Fatalf("scrollY = %v, want clamp %v", in.scrollY, max)
 	}
 }
+
+// TestTreeFieldNamesTitleRender pins raw map field mapping and titleRender.
+func TestTreeFieldNamesTitleRender(t *testing.T) {
+	p := DefaultTreeProps()
+	p.TreeDataRaw = []map[string]any{
+		{"label": "Root", "id": "r", "kids": []any{map[string]any{"label": "Leaf", "id": "l"}}},
+	}
+	p.FieldNames = TreeFieldNames{Title: "label", Key: "id", Children: "kids"}
+	p.DefaultExpandAll = true
+	p.TitleRender = func(n TreeNode) string { return "[" + n.Title + "]" }
+	in := BuildTree(DefaultScopeCtx(), p)
+	if len(in.rows) != 2 || in.rows[0].node.Key != "r" || in.rows[1].node.Key != "l" {
+		t.Fatalf("fieldNames rows = %+v", in.rows)
+	}
+	if got := in.titleOf(in.rows[0].node); got != "[Root]" {
+		t.Fatalf("titleRender = %q", got)
+	}
+}

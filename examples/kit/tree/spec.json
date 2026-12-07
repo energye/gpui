@@ -164,7 +164,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "自定义节点 title、key、children 的字段",
-      "kit": "diff:DIFF-002"
+      "kit": "TreeProps.FieldNames/TreeDataRaw"
     },
     {
       "name": "filterTreeNode",
@@ -299,7 +299,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "自定义树节点的加载图标",
-      "kit": "diff:DIFF-002"
+      "kit": "TreeProps.SwitcherLoadingIcon"
     },
     {
       "name": "titleRender",
@@ -308,7 +308,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "自定义渲染节点",
-      "kit": "diff:DIFF-002"
+      "kit": "TreeProps.TitleRender"
     },
     {
       "name": "treeData",
@@ -655,13 +655,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-002",
-      "item": "自定义渲染/字段映射（异步 loadData 已实现）",
-      "official": "loadData/titleRender/fieldNames",
-      "kit": "loadData/loadedKeys/onLoad 已实现；fieldNames/titleRender/switcherLoadingIcon 挂账",
-      "why": "异步加载+自定义节点渲染独立小件"
-    },
-    {
       "id": "DIFF-003",
       "item": "classNames/styles",
       "official": "语义 class/行内 style",
@@ -674,6 +667,13 @@
       "official": "展开折叠过渡",
       "kit": "瞬现",
       "why": "动效 P1"
+    },
+    {
+      "id": "DIFF-002",
+      "item": "交互回调/字段扩展（filterTreeNode/expandAction/onDoubleClick/onRightClick/isLeaf）",
+      "official": "自定义过滤/展开动作/双击/右键/叶子标记",
+      "kit": "fieldNames/titleRender/switcherLoadingIcon/loadData 已回填；上述回调与 filterTreeNode 未接",
+      "why": "回调/过滤能力待回填"
     }
   ],
   "benchmark": {
@@ -691,9 +691,9 @@
     "demoCoverage": "basic/basic-controlled/block-node/line 全实现",
     "fixtures": "tr#0 基本 / tr#1 受控 / tr#2 块级 / tr#3 连接线",
     "gaps": [
-      "异步/自定义渲染/字段映射(DIFF-002)",
       "classNames(DIFF-003)",
-      "动效(DIFF-004)"
+      "动效(DIFF-004)",
+      "交互回调/字段扩展(DIFF-002)"
     ],
     "perf": {
       "mount_ms": 0.09,
@@ -715,7 +715,6 @@
     "p1": [],
     "skip": [
       "拖拽/虚拟 DIFF-001",
-      "异步/自定义 DIFF-002",
       "classNames DIFF-003",
       "动效 DIFF-004"
     ]
