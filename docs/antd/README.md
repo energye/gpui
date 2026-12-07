@@ -12,6 +12,7 @@
 | 组件状态（干到哪了） | [PROGRESS.md](./PROGRESS.md) | 每组件一行状态（仅此） |
 | API 实现面台账 | [API_LEDGER.md](./API_LEDGER.md) | 公开 API 逐条记账/三态 |
 | 能力前置 / 阻塞 / 解决路线 | [CAPABILITY_ROADMAP.md](./CAPABILITY_ROADMAP.md) | 缺什么能力、卡在哪、怎么解、排序 |
+| 差异四类归一分账 | [DIFF_TRIAGE.md](./DIFF_TRIAGE.md) / [DIFF_WHITELIST.md](./DIFF_WHITELIST.md) / [DIFF_BACKLOG.md](./DIFF_BACKLOG.md) | 白名单（C11-B/平台）/待办（C11-A/真实缺口）/方法 |
 | 跨线问题 | [ISSUES.md](./ISSUES.md) | 非本线问题登记与回填 |
 | 历史（轮次记录/修订） | [HISTORY.md](./HISTORY.md) | 演进（只追加，不写进规则/状态） |
 | 术语/符号/口径 | [GLOSSARY.md](./GLOSSARY.md) | 状态符号、1:1 口径、DIFF、C11-A/B |
