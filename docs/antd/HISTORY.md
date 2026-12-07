@@ -4455,3 +4455,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/badge` 绿；Badge 四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` Δ=0（compact 首跑批载 flake，复跑 0 红）；api-audit red=0（17 implemented+4 diff）；coverage PASS；全库 differences 327 / gaps 272；DIFF_BACKLOG 去重待办 205、真实缺口 173。
 - **未做（如实标注）**：ConfigProvider token、RTL、Switch/Input 动态控制、classNames/包裹组合窗仍留既有声明。
 - **提交**：本提交（`[组件] Badge 数字进出 zoom 动效`）。
+
+### 动效轮：Collapse 展开过渡（2026-12-07）
+
+- **实现**：官方 Collapse body CSSMotion —— height 0↔真实、opacity 0↔1，`motionDurationMid` + `motionEaseInOut`，overflow 裁剪；header chevron `transform` 旋转 90°，`motionDurationSlow` + 默认 CSS ease。`CollapseInstance` 增 body/arrow 双击相位（初次挂载 seed 为当前 active，不播 appear）；ticker 逐帧重排 headerRects/body 高度并重建 face，展开中下方面板随高度平滑移动；reduced-motion 直接吸附。
+- **冗余复盘**：复用 `kitMotionTicker`、`segEaseInOut`（body）与 `motionEase`（arrow）；尾部只新增相位表与布局读取，不新造动画引擎；forceRender/DestroyOnHidden 语义仍在 bodyAnim 单点消费（桌面无 DOM，隐藏内容不绘制）。
+- **根因与修复层**：DIFF-001 根因=展开/收起瞬现、无 height/opacity 相位；修复在 `ui/kit/collapse_render.go` 与 `collapse_state.go`，未在示例层绕。
+- **方案取舍**：body 过渡用平铺行高度累计（headerRects 同步重算，命中/滚动一致）；箭头用 right glyph 旋转到 down（settled 用 down glyph 保持旧像素），top/bottom 位置不变；初次挂载不播 appear；审计交互如遇时序不稳可按动效窗口径 reduced-motion 冻结。
+- **完美形态四象限**：逻辑 单测 U（初挂不播/关闭中段高度/收尾/展开/reduced 吸附 + forceRender 消费）；视觉 Collapse 四主题 `--audit` failed=0 + `-fp` 重基线后 Δ=0 U；交互 header 切换/手风琴既有用例 U；动态 0.2s 高度+透明度 / 0.3s 箭头旋转 U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/collapse` 绿；四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0；api-audit red=0（19 implemented+4 diff）；coverage PASS；全库 differences 326 / gaps 271；DIFF_BACKLOG 去重待办 204、真实缺口 172。
+- **未做（如实标注）**：custom icon/extra 渲染（DIFF-002）、classNames（DIFF-003）仍保留；审计 reduced 冻结未采用（四主题直接通过）。
+- **提交**：本提交（`[组件] Collapse 展开过渡动效`）。

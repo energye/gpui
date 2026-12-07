@@ -139,3 +139,42 @@ func TestBadgeZoomFrames(t *testing.T) {
 		t.Fatalf("ease endpoints = %v/%v", badgeEaseOutBack(0), badgeEaseOutBack(1))
 	}
 }
+
+// TestCollapseExpandTransition pins body height/opacity + arrow progress.
+func TestCollapseExpandTransition(t *testing.T) {
+	p := DefaultCollapseProps()
+	p.Items = []CollapseItem{{Key: "a", Label: "A", Children: "body"}}
+	p.DefaultActiveKey = []string{"a"}
+	in := BuildCollapse(DefaultScopeCtx(), p)
+	if in.motionRunning() {
+		t.Fatal("initial mount must not play appear motion")
+	}
+	full := in.h
+	in.onTapAt(10, 10) // collapse header
+	if !in.motionRunning() || in.bodyPhases["a"] != 1 {
+		t.Fatalf("collapse start: running=%v phase=%v", in.motionRunning(), in.bodyPhases["a"])
+	}
+	in.advanceMotion(0.1)
+	if ph := in.bodyPhases["a"]; ph <= 0 || ph >= 1 {
+		t.Fatalf("mid body phase = %v", ph)
+	}
+	if in.h <= 0 || in.h >= full {
+		t.Fatalf("mid height = %v, want (0,%v)", in.h, full)
+	}
+	in.advanceMotion(0.3)
+	if in.motionRunning() || in.bodyPhases["a"] != 0 || in.h >= full {
+		t.Fatalf("collapsed: running=%v phase=%v h=%v", in.motionRunning(), in.bodyPhases["a"], in.h)
+	}
+	in.onTapAt(10, 10) // expand
+	in.advanceMotion(0.5)
+	if in.motionRunning() || in.bodyPhases["a"] != 1 || in.h != full {
+		t.Fatalf("expanded: running=%v phase=%v h=%v want %v", in.motionRunning(), in.bodyPhases["a"], in.h, full)
+	}
+
+	rm := DefaultScopeCtx().WithMotion(ScopeMotionConfig{Enabled: true, ReducedMotion: true})
+	in2 := BuildCollapse(rm, p)
+	in2.onTapAt(10, 10)
+	if in2.motionRunning() || in2.bodyPhases["a"] != 0 {
+		t.Fatalf("reduced-motion must snap: running=%v phase=%v", in2.motionRunning(), in2.bodyPhases["a"])
+	}
+}

@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **205 条**：C11-A 待功能化 **32** 条、真实能力缺口 **173** 条（原始条目含 gaps 复述共 289 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **204 条**：C11-A 待功能化 **32** 条、真实能力缺口 **172** 条（原始条目含 gaps 复述共 288 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -96,7 +96,6 @@
 | checkbox | DIFF | DIFF-007 | onBlur/onFocus/blur()/focus()/nativeElement/名称（ref 焦点与 DOM 面） | 焦点/键盘 | 焦点/blur 回调可交付；nativeElement/ref 部分平台 | onFocus/onBlur DIFF-007 |
 | checkbox | DIFF | DIFF-008 | Group name | 数据/受控/高级配置 | 桌面可实现的能力缺口 | Group name DIFF-008 |
 | checkbox | DIFF | DIFF-009 | 勾笔 ::after 旋转 L 形绘面 | 其他组件能力 | 桌面可实现的能力缺口 | ::after 绘面 DIFF-009 |
-| collapse | DIFF | DIFF-001 | 展开动画 | 动效/过渡 | 桌面可实现的能力缺口 | 展开动画(DIFF-001) |
 | color-picker | DIFF | DIFF-007 | 面板绘制近似 | 其他组件能力 | 面板绘制近似属视觉能力 | — |
 | color-picker | DIFF | DIFF-008 | format 选择器 | 组件专属能力 | format 选择器为可感知下拉能力 | — |
 | config-provider | DIFF | DIFF-004 | virtual（列表虚拟滚动开关） | 虚拟滚动 | 桌面可实现的能力缺口 | — |
@@ -268,7 +267,7 @@
 | carousel | 0 | 2 | 0 | 1 | 0 | 0 |
 | upload | 1 | 1 | 0 | 1 | 0 | 0 |
 | color-picker | 0 | 2 | 0 | 2 | 0 | 1 |
-| collapse | 1 | 1 | 1 | 0 | 0 | 0 |
+| collapse | 1 | 0 | 1 | 0 | 0 | 0 |
 | dropdown | 0 | 1 | 1 | 1 | 0 | 0 |
 | masonry | 0 | 1 | 2 | 0 | 0 | 0 |
 | drawer | 0 | 1 | 1 | 1 | 0 | 0 |

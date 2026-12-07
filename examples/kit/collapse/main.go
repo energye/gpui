@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Collapse 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// 展开动画(DIFF-001)/extra 渲染/custom icon(DIFF-002)/classNames(DIFF-003) 挂账。
+// extra 渲染/custom icon(DIFF-002)/classNames(DIFF-003) 挂账。
 //
 //	go run ./examples/kit/collapse [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -130,7 +130,7 @@ func clPageMeta() doc.Meta {
 			"折叠面板（对齐 antd Collapse 6.5.1：header + body，展开/收起 + 手风琴 + ghost + 尺寸）",
 			"几何官方 prepareComponentToken verbatim（headerPadding=paddingSM·padding、headerBg=colorFillAlter、contentPadding=padding·16、contentBg=colorBgContainer、borderRadius=borderRadiusLG=8）",
 			"实例模式：header 点击切换 active（手风琴互斥）；展开项画 body；expandIconPlacement start/end",
-			"未实现：展开动画(DIFF-001)/custom icon+extra 渲染(DIFF-002)/classNames(DIFF-003)",
+			"未实现：custom icon+extra 渲染(DIFF-002)/classNames(DIFF-003)",
 		},
 		Demos: []doc.Demo{
 			{Title: clBasic, Note: "官方 basic：3 面板首项展开。", Build: func(ctx kit.BuildContext) kit.Widget { return clRow(clBasic) }},

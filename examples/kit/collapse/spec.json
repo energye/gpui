@@ -381,13 +381,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "展开动画",
-      "official": "高度过渡",
-      "kit": "瞬现",
-      "why": "动效 P1"
-    },
-    {
       "id": "DIFF-002",
       "item": "custom icon/extra 渲染",
       "official": "expandIcon/extra ReactNode",
@@ -417,7 +410,6 @@
     "demoCoverage": "basic/accordion/ghost/size 全实现",
     "fixtures": "cl#0 基本 / cl#1 手风琴 / cl#2 幽灵 / cl#3 小尺寸",
     "gaps": [
-      "展开动画(DIFF-001)",
       "custom icon/extra(DIFF-002)",
       "classNames(DIFF-003)"
     ],
@@ -440,7 +432,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "展开动画 DIFF-001",
       "custom icon/extra DIFF-002",
       "classNames DIFF-003"
     ]

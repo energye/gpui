@@ -21,8 +21,9 @@ func (w collapseWidget) CreateState() State { return &collapseState{props: w.pro
 
 type collapseState struct {
 	StateBase
-	props CollapseProps
-	inst  *CollapseInstance
+	props  CollapseProps
+	inst   *CollapseInstance
+	ticker *kitMotionTicker
 }
 
 func (s *collapseState) DidUpdateWidget(old, next Widget) {
@@ -37,10 +38,27 @@ func (s *collapseState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.inst.onMotionStart = func() {
+		syncKitMotionTicker(ctx, &s.ticker, true, s.advanceMotion)
+	}
+	syncKitMotionTicker(ctx, &s.ticker, s.inst.motionRunning(), s.advanceMotion)
 	if len(s.props.Items) == 0 {
 		return SizedBox(0, 0, nil)
 	}
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
-func (s *collapseState) Dispose() { s.inst = nil }
+// advanceMotion steps the body/arrow transition and re-layouts the face.
+func (s *collapseState) advanceMotion(dt float64) bool {
+	active := s.inst.advanceMotion(dt)
+	s.SetState(func() {})
+	return active
+}
+
+func (s *collapseState) Dispose() {
+	if s.ticker != nil {
+		removeStateTicker(s.Context(), s.ticker)
+		s.ticker = nil
+	}
+	s.inst = nil
+}
