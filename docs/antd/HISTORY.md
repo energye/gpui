@@ -4364,7 +4364,22 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **冗余复盘**：AST body 哈希复核——paintText/paintLabel 同构副本 16→0、paintGlyph/paintIcon 6→0、measure 同构 body→0、registerFocus（3 份逐字 + 3 份变体）→1、通知淡出栈 2→1；公开 API 零变化。刻意不合：`syncPopup/SetOpen/dismiss`（anchor/placement/内容差异大）与带 weight/alpha/lineHeight 的特化 paintText。
 - **根因与修复层**：根因=各组件按同一模板复制 prim 绘制调用、测量探针与焦点注册样板；修复统一落在共享 `ui/kit` 层，组件调用语义不变。
 - **方案取舍**：保留组件一行 wrapper 而非全局改调用点（后续组件继续复用入口）；measure 对空文本统一返回 0；焦点 helper 统一 n==nil 时注销旧节点（Switch 既有语义，其余组件补齐一致行为）。
-- **完美形态四象限**：逻辑 单测 U（noticeFadeStack 相位/ghost/重入/motion-off + 全 kit 套件）；视觉 30 个受影响组件四主题 `-fp check`：117 车道 Δ=0，仅 Upload dark/compact/dark-compact 3 条为存量红（K18，回退本轮改动同值，非本轮）；交互/动态 行为不变（helper 仅搬绘制/注册调用）。API 面零变化。
+- **完美形态四象限**：逻辑 单测 U（noticeFadeStack 相位/ghost/重入/motion-off + 全 kit 套件）；视觉 30 个受影响组件四主题 `-fp check`：116 车道 Δ=0，仅 Upload 四主题 4 条为存量红（K18；default Δ=39、dark Δ=30、compact/dark-compact 同红，旧提交归档同值，非本轮）；交互/动态 行为不变（helper 仅搬绘制/注册调用）。API 面零变化。
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；全窗 headless regression 92 窗 build_fail=0/run_fail=0（跳过 1=f0-theme 仅真窗车道）；全窗真窗 regression（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=18：74 业务窗全 pass，18 = 16 个 infra/legacy 无 audit 通道 + K17 config-provider 存量红 + menu 批载 flake（单独复跑 failed=0）；代表组件 Message/Notification/Upload/Collapse/Tabs/Checkbox 各四主题 `--audit` failed=0（Upload 四主题 audit/spec 绿，fp 存量红 K18）。
 - **未做（如实标注）**：scopeProps×10、Mount×7、Dispose×5、弹层 SetOpen/dismiss/finishClose 样板留下一批。
 - **提交**：本提交（`[组件] 收敛：通知栈淡出骨架 + 文本/图标/测宽/焦点共享样板`）。
+
+### 收敛轮：弹层开合样板 + scopeProps + Mount/Dispose/itoa（2026-12-07）
+
+- **实现**：
+  - 弹层：[popup_control.go](file:///home/yanghy/app/projects/gogpu/gpui/ui/kit/popup_control.go) 四入口——`setControlledPopupOpen`（Tooltip/Popover/Popconfirm/Dropdown 受控 SetOpen；dismiss 统一归 `SetOpen(false)`）、`setAnimatedPopupOpen`（Modal/Drawer 同构开合骨架，差异仅 AfterOpenChange/AfterClose）、`dismissPopupState`（DatePicker/AutoComplete/TreeSelect/ColorPicker/TimePicker/TimePickerRange/DatePickerRange 立即关闭，业务前置/后置保留）、`finishPopupWithSync`（Tooltip/Popover/Popconfirm 收尾）。
+  - 输入族：[input_scope.go](file:///home/yanghy/app/projects/gogpu/gpui/ui/kit/input_scope.go) +`scopeInputProps` 单点承接 size/variant/variantSet/disabled cascade；Input/InputNumber/Select/Cascader/Mentions/DatePicker/TimePicker/TreeSelect/AutoComplete/ColorPicker 十处 `scopeProps` 从三段赋值改为一次调用。
+  - 状态样板：[state_shared.go](file:///home/yanghy/app/projects/gogpu/gpui/ui/kit/state_shared.go) `mountStateLocked`（TourMask/Upload/DateEngine/ModalHost/ColorModel/NoticeQueue/IconCard 七处 Mount）与 `removeStateTicker`（Button/Message/Notification/QRCode/Badge 五处 Dispose）；三份手写整数转换 `itoaDateEngine/itoaTour/itoa` 删除，改 `strconv.Itoa/FormatUint`。
+- **冗余复盘**：AST body 哈希复核——SetOpen 10 份→4 调用形态、dismiss 14 份→1 立即关闭入口+3 业务特化+2 动画关闭、finishClose 5 份→3 调用（Modal/Drawer 特化）、Mount 7→1、Dispose 5→1、itoa 3→0（标准库）、scopeProps 10 处适配→1 逻辑入口（留一行 typed adapter）。公开 API 零变化。
+- **根因与修复层**：根因=同一生命周期模板按组件复制；修复落在共享 `ui/kit` 层，组件只保留业务前置/后置差异。
+- **方案取舍**：不做万能“弹层 close”接口——保留 Select 清搜索/输入、Mentions/Cascader 自带 close、TimeRange `setInputTexts` 等业务特化；回调式 helper 换取零接口扩张；typed scopeProps adapter 保留（Go 无法对 struct 字段做泛型约束）。
+- **完美形态四象限**：逻辑 全 kit 单测 + 全示例测试 U；视觉 22 个受影响组件四主题 `-fp check`：82 车道 Δ=0 + Badge dark/dark-compact 批载 flake 复跑 0 红（结果 84/88），Upload 四主题 4 条为存量红（K18，0b1c0419 归档复跑同值）；交互 弹层/输入族 12 组件四主题 `--audit` 48 车道全过；动态 行为不变。
+- **连带根修（旧轮遗留门禁红，非本批引入）**：上轮巡检发现 `go test ./examples/kit/...` 在 HEAD 上多包红后根修——10 个漂移守卫与 spec 同步（upload fixtures 12/分区 12、empty 6、image 7+minElements 7、input 18、input-number 27+`inm#str`、pagination 3、result 9、select 29/17、slider 19/11+facts 下界、switch 11+minElements 11、table 49）；auto-complete/select 测试补 `namespacedFacts(…, nil)` 签名；12 个 spec `coverage` 复核全 PASS。tag 的 `TestTagScrollSurvivesRebuild` 需 WGPU/LD 环境（补环境后随全示例测试通过）。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；`go test ./examples/kit/...`（含 WGPU/LD 环境）全绿；全窗 headless 92 窗 build_fail=0/run_fail=0（跳过 1=f0-theme）；全窗真窗 regression（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=17：75 业务窗全 pass，17 = 16 个 infra/legacy 无 audit 通道 + K17 config-provider 存量红（menu 本轮未 flake）。
+- **未做（如实标注）**：typed wrapper 残留（scopeProps/Dispose/dismiss 一行调用）与业务特化弹层关闭保持；全组件官方读数本轮不重跑（无公开 API/几何变化）。
+- **提交**：本提交（`[组件] 收敛：弹层开合样板 + scopeProps + Mount/Dispose/itoa`）。

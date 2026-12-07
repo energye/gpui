@@ -3314,7 +3314,7 @@
     },
     "interactionRules": "焦点走 FocusManager（编辑内核 textinput.Box）；allowClear 清除；onPressEnter 回车；status 边框红/黄",
     "demoCoverage": "basic/size/presuffix/addon/allowClear/search-input/password-input/textarea/otp/status/variant/show-count 全实现",
-    "fixtures": "in#0 基本 / in#1 large / in#2 small / in#3 prefix-suffix / in#4 allowClear / in#5 status-error / in#6 filled / in#7 disabled / ta#0 textarea / se#0 search / pw#0 password / otp#0 OTP",
+    "fixtures": "18 input 见 main.go inputFixtures（单源，漂移守卫）",
     "gaps": [
       "Form.Item 组合（F5）",
       "classNames(DIFF-005)",

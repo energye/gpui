@@ -40,10 +40,10 @@ func (s *inputState) DidUpdateWidget(old, next Widget) {
 }
 
 // scopeProps applies ConfigProvider subtree overrides with
-//「显式 props > ctx > 组件默认」precedence (size / variant / disabled).
+// 「显式 props > ctx > 组件默认」precedence (size / variant / disabled).
 func (s *inputState) scopeProps(ctx BuildContext) InputProps {
 	p := s.props
-	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	scopeInputProps(ctx, &p.Size, &p.Variant, &p.VariantSet, &p.Disabled)
 	return p
 }
 

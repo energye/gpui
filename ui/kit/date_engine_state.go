@@ -85,10 +85,7 @@ func (in *DateEngineInstance) Mount(ctx scope.Ctx) {
 	if in == nil {
 		return
 	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	in.ctx = ctx.Normalize()
-	in.mounted = true
+	mountStateLocked(ctx, &in.mu, &in.ctx, &in.mounted)
 }
 
 // Update swaps props/ctx snapshots.

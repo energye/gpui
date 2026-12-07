@@ -38,7 +38,7 @@ func (s *inputNumberState) DidUpdateWidget(old, next Widget) {
 
 func (s *inputNumberState) scopeProps(ctx BuildContext) InputNumberProps {
 	p := s.props
-	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	scopeInputProps(ctx, &p.Size, &p.Variant, &p.VariantSet, &p.Disabled)
 	return p
 }
 

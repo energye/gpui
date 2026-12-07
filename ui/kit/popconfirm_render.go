@@ -79,13 +79,7 @@ func (in *PopconfirmInstance) IsOpen() bool { return in.open && !in.motion.Closi
 
 // SetOpen flips the bubble (controlled props only fire the callback).
 func (in *PopconfirmInstance) SetOpen(o bool) {
-	if in.props.OpenSet {
-		if in.props.OnOpenChange != nil {
-			in.props.OnOpenChange(o)
-		}
-		return
-	}
-	in.setOpenInternal(o)
+	setControlledPopupOpen(o, in.props.OpenSet, in.props.OnOpenChange, nil, in.setOpenInternal)
 }
 
 // toggle flips on trigger.
@@ -188,15 +182,7 @@ func (in *PopconfirmInstance) syncPopup() {
 }
 
 // dismiss closes the bubble (outside click via window popup hook).
-func (in *PopconfirmInstance) dismiss() {
-	if in.props.OpenSet {
-		if in.props.OnOpenChange != nil {
-			in.props.OnOpenChange(false)
-		}
-		return
-	}
-	in.setOpenInternal(false)
-}
+func (in *PopconfirmInstance) dismiss() { in.SetOpen(false) }
 
 // setOpenInternal flips open once, syncing the popup registration.
 func (in *PopconfirmInstance) setOpenInternal(o bool) {
@@ -226,15 +212,7 @@ func (in *PopconfirmInstance) setOpenInternal(o bool) {
 }
 
 func (in *PopconfirmInstance) finishClose() {
-	in.open = false
-	in.motion = popupMotionState{}
-	in.syncPopup()
-	if in.props.OnOpenChange != nil {
-		in.props.OnOpenChange(false)
-	}
-	if in.onChanged != nil {
-		in.onChanged()
-	}
+	finishPopupWithSync(&in.open, &in.motion, in.syncPopup, in.props.OnOpenChange, in.onChanged)
 }
 
 func (in *PopconfirmInstance) motionOn() bool {

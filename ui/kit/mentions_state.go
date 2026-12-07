@@ -38,7 +38,7 @@ func (s *mentionsState) DidUpdateWidget(old, next Widget) {
 
 func (s *mentionsState) scopeProps(ctx BuildContext) MentionsProps {
 	p := s.props
-	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	scopeInputProps(ctx, &p.Size, &p.Variant, &p.VariantSet, &p.Disabled)
 	return p
 }
 

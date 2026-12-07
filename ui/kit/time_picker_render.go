@@ -757,12 +757,7 @@ func (in *TimePickerInstance) dismiss() {
 	if TimePickerNeedConfirm(in.props) {
 		in.value, in.hasVal = in.committed, in.committedHas
 	}
-	in.open = false
-	if in.props.OnOpenChange != nil {
-		in.props.OnOpenChange(false)
-	}
-	in.refresh()
-	in.notifyChanged()
+	dismissPopupState(&in.open, in.props.OnOpenChange, in.refresh, in.notifyChanged)
 }
 
 // Outer returns the render root.

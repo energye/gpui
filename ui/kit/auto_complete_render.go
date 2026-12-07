@@ -342,15 +342,7 @@ func (in *AutoCompleteInstance) popupContent() Widget {
 
 // dismiss closes the popup on outside-click (window pointer hook).
 func (in *AutoCompleteInstance) dismiss() {
-	if !in.open {
-		return
-	}
-	in.open = false
-	if in.props.OnOpenChange != nil {
-		in.props.OnOpenChange(false)
-	}
-	in.refresh()
-	in.notifyChanged()
+	dismissPopupState(&in.open, in.props.OnOpenChange, in.refresh, in.notifyChanged)
 }
 
 func (in *AutoCompleteInstance) onListTapAt(x, y float64) {

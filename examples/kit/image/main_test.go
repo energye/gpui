@@ -22,8 +22,8 @@ import (
 // TestImageFixtures_DriftGuard 守卫窗/spec/facts 三方同源.
 func TestImageFixtures_DriftGuard(t *testing.T) {
 	fx := imageFixtures()
-	if len(fx) != 5 {
-		t.Fatalf("fixtures = %d want 5", len(fx))
+	if len(fx) != 7 {
+		t.Fatalf("fixtures = %d want 7", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "img#"+itoa(i) {
@@ -46,8 +46,8 @@ func TestImageFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 6 {
-		t.Fatalf("spec sections = %d want 6", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 7 {
+		t.Fatalf("spec sections = %d want 7", len(spec.Case.Structure.Sections))
 	}
 	if spec.Case.Structure.APIRows != 40 {
 		t.Fatalf("apiRows = %d want 40", spec.Case.Structure.APIRows)

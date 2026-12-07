@@ -60,29 +60,7 @@ func (in *ModalInstance) Visible() bool { return in.open }
 
 // SetOpen flips the modal.
 func (in *ModalInstance) SetOpen(o bool) {
-	if o {
-		if in.open && !in.motion.Closing {
-			return
-		}
-		in.open = true
-		in.motion.BeginOpen(in.motionOn())
-		if in.motion.Animating && in.onMotionStart != nil {
-			in.onMotionStart()
-		}
-	} else {
-		if !in.open || in.motion.Closing {
-			return
-		}
-		if in.motion.BeginClose(in.motionOn()) {
-			if in.onMotionStart != nil {
-				in.onMotionStart()
-			}
-		} else {
-			in.finishClose()
-			return
-		}
-	}
-	in.refresh()
+	setAnimatedPopupOpen(o, &in.open, &in.motion, in.motionOn(), in.onMotionStart, in.finishClose, nil, in.refresh)
 }
 
 // finishClose removes the overlay after the leave animation.

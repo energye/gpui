@@ -10,6 +10,8 @@
 
 package kit
 
+import "strconv"
+
 // DateEngineCell is one panel unit.
 type DateEngineCell struct {
 	Date     DateEngineDate
@@ -63,7 +65,7 @@ func MonthDateEngineCells(in *DateEngineInstance, year, month int) [6][7]DateEng
 				Date:    d,
 				InView:  d.Month == month,
 				IsToday: d.SameDay(today),
-				Label:   itoaDateEngine(d.Day),
+				Label:   strconv.Itoa(d.Day),
 			}
 			if in != nil {
 				cell.Disabled = in.IsDisabledDate(d)
@@ -155,18 +157,4 @@ func ClampDateEnginePanel(gen DateEngineGenerateConfig, d DateEngineDate, minD, 
 		}
 	}
 	return d
-}
-
-func itoaDateEngine(v int) string {
-	if v == 0 {
-		return "0"
-	}
-	var b [32]byte
-	i := len(b)
-	for v > 0 {
-		i--
-		b[i] = byte('0' + v%10)
-		v /= 10
-	}
-	return string(b[i:])
 }

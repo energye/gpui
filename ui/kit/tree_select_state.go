@@ -34,7 +34,7 @@ func (s *treeSelectState) DidUpdateWidget(old, next Widget) {
 
 func (s *treeSelectState) scopeProps(ctx BuildContext) TreeSelectProps {
 	p := s.props
-	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	scopeInputProps(ctx, &p.Size, &p.Variant, &p.VariantSet, &p.Disabled)
 	return p
 }
 

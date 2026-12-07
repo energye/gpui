@@ -2691,7 +2691,7 @@
     },
     "interactionRules": "触发区点击宿主取文件；文件行移除图标点击删除；拖拽区 DropFiles",
     "demoCoverage": "basic/fileList/max-count/drag/picture-card/picture-circle/disabled/pastable/directory 全实现",
-    "fixtures": "up#0 点击上传 / up#1 文件列表 / up#2 限制数量 / up#3 picture max / up#4 拖拽 / up#5 照片墙 / up#6 圆形墙 / up#7 头像空 / up#8 头像有图 / up#9 自定义 icon / up#10 png only",
+    "fixtures": "up#0 点击上传 / up#1 文件列表 / up#2 限制数量 / up#3 picture max / up#4 拖拽 / up#5 照片墙 / up#6 圆形墙 / up#7 头像空 / up#8 头像有图 / up#9 自定义 icon / up#10 png only / up#11 拖拽排序",
     "gaps": [
       "预览弹层(DIFF-001)",
       "web 专属/宿主(DIFF-002)",

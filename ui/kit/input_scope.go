@@ -45,3 +45,9 @@ func scopeSize(ctx BuildContext, explicit string) string {
 	}
 	return string(ctx.Size())
 }
+
+// scopeInputProps applies ConfigProvider size/variant/disabled cascade onto
+// one component props set（Input/Select/日期类共用的同一入口）.
+func scopeInputProps(ctx BuildContext, size *InputSize, variant *InputVariant, variantSet, disabled *bool) {
+	*size, *variant, *variantSet, *disabled = inputScope(ctx, *size, *variant, *variantSet, *disabled)
+}

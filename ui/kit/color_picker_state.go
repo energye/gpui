@@ -37,7 +37,7 @@ func (s *colorPickerState) DidUpdateWidget(old, next Widget) {
 
 func (s *colorPickerState) scopeProps(ctx BuildContext) ColorPickerProps {
 	p := s.props
-	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	scopeInputProps(ctx, &p.Size, &p.Variant, &p.VariantSet, &p.Disabled)
 	return p
 }
 

@@ -34,7 +34,7 @@ func (s *datePickerState) DidUpdateWidget(old, next Widget) {
 
 func (s *datePickerState) scopeProps(ctx BuildContext) DatePickerProps {
 	p := s.props
-	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	scopeInputProps(ctx, &p.Size, &p.Variant, &p.VariantSet, &p.Disabled)
 	return p
 }
 

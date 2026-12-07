@@ -568,7 +568,7 @@
     },
     "interactionRules": "静态反馈页无交互；icon 色=status 色（success/error/info/warning）",
     "demoCoverage": "8/11 official（error 官方读数 antd-style 依赖不入 styletruth 但入窗；_semantic 工具不入窗；component-token F6/style-class C11 挂账）",
-    "fixtures": "8 result 见 main.go resultFixtures（单源，漂移守卫）",
+    "fixtures": "9 result 见 main.go resultFixtures（单源，漂移守卫）",
     "gaps": [
       "style-class classNames C11",
       "RTL"

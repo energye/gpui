@@ -40,7 +40,7 @@ func TestAutoCompleteFixtures_DriftGuard(t *testing.T) {
 	if spec.Case.Structure.APIRows != 41 {
 		t.Fatalf("apiRows = %d want 41", spec.Case.Structure.APIRows)
 	}
-	facts := namespacedFacts(uitest.ThemeTokens("default"))
+	facts := namespacedFacts(uitest.ThemeTokens("default"), nil)
 	n := 0
 	for k := range facts {
 		if len(k) > 3 && k[:3] == "ac#" {

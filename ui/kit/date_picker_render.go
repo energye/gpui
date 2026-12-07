@@ -842,15 +842,7 @@ func (in *DatePickerInstance) popupContent() Widget {
 
 // dismiss closes the panel on outside-click.
 func (in *DatePickerInstance) dismiss() {
-	if !in.open {
-		return
-	}
-	in.open = false
-	if in.props.OnOpenChange != nil {
-		in.props.OnOpenChange(false)
-	}
-	in.refresh()
-	in.notifyChanged()
+	dismissPopupState(&in.open, in.props.OnOpenChange, in.refresh, in.notifyChanged)
 }
 
 // centerTimeScroll aligns showTime columns to the pending value.

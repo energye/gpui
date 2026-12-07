@@ -22,8 +22,8 @@ import (
 // TestSwitchFixtures_DriftGuard 守卫窗/spec/facts 三方同源.
 func TestSwitchFixtures_DriftGuard(t *testing.T) {
 	fx := swFixtures()
-	if len(fx) != 9 {
-		t.Fatalf("fixtures = %d want 9", len(fx))
+	if len(fx) != 11 {
+		t.Fatalf("fixtures = %d want 11", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "sw#"+itoa(i) {

@@ -525,12 +525,7 @@ func (in *TimePickerRangeInstance) dismiss() {
 	if TimePickerRangeNeedConfirm(in.props) {
 		in.value = in.committed
 	}
-	in.open = false
-	if in.props.OnOpenChange != nil {
-		in.props.OnOpenChange(false)
-	}
-	in.refresh()
-	in.notifyChanged()
+	dismissPopupState(&in.open, in.props.OnOpenChange, in.refresh, in.notifyChanged)
 	in.setInputTexts()
 }
 

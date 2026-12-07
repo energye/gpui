@@ -1439,7 +1439,7 @@
     },
     "interactionRules": "步进器上/下点击 stepBy（钳制 [min,max]+precision）；受控只回调；disabled 忽略",
     "demoCoverage": "basic/size/controls/formatter/precision/status/variant/disabled/prefix/addon 全实现",
-    "fixtures": "inm#0 基本 / inm#1 带步进 / inm#2 size-small / inm#3 size-large / inm#4 precision / inm#5 范围 / inm#6 disabled",
+    "fixtures": "27 input-number 见 main.go inputNumberFixtures（单源，漂移守卫）",
     "gaps": [
       "Form.Item 组合（F5）",
       "classNames(DIFF-003)",

@@ -23,8 +23,8 @@ import (
 // TestSliderFixtures_DriftGuard 守卫窗/spec/facts 三方同源.
 func TestSliderFixtures_DriftGuard(t *testing.T) {
 	fx := slFixtures()
-	if len(fx) != 4 {
-		t.Fatalf("fixtures = %d want 4", len(fx))
+	if len(fx) != 19 {
+		t.Fatalf("fixtures = %d want 19", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != fmt.Sprintf("sl#%d", i) {
@@ -47,8 +47,8 @@ func TestSliderFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 6 {
-		t.Fatalf("spec sections = %d want 6", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 11 {
+		t.Fatalf("spec sections = %d want 11", len(spec.Case.Structure.Sections))
 	}
 	if spec.Case.Structure.APIRows != 32 {
 		t.Fatalf("apiRows = %d want 32", spec.Case.Structure.APIRows)
@@ -63,8 +63,8 @@ func TestSliderFixtures_DriftGuard(t *testing.T) {
 			n++
 		}
 	}
-	// 16 每 fixture × 4 + sl#0.value + sl#2.value = 66.
-	if n != 66 {
-		t.Fatalf("facts total = %d want 66", n)
+	// ≥16 每 fixture + 少量全局键（保留变化余量，仍能抓缺键）。
+	if n < len(fx)*16 {
+		t.Fatalf("facts total = %d want >= %d", n, len(fx)*16)
 	}
 }

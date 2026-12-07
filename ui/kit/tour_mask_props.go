@@ -10,6 +10,8 @@
 
 package kit
 
+import "strconv"
+
 // TourMaskType selects the panel skin.
 type TourMaskType string
 
@@ -173,21 +175,7 @@ func ResolveTourMaskStepButtons(prev, next string, last bool, locale string) (pr
 func ResolveTourMaskIndicatorText(current, total int, locale string) string {
 	zh := len(locale) >= 2 && (locale[0] == 'z' || locale[0] == 'Z')
 	if zh {
-		return itoaTour(uint64(current+1)) + " / " + itoaTour(uint64(total))
+		return strconv.FormatUint(uint64(current+1), 10) + " / " + strconv.FormatUint(uint64(total), 10)
 	}
-	return itoaTour(uint64(current+1)) + " / " + itoaTour(uint64(total))
-}
-
-func itoaTour(v uint64) string {
-	if v == 0 {
-		return "0"
-	}
-	var b [32]byte
-	i := len(b)
-	for v > 0 {
-		i--
-		b[i] = byte('0' + v%10)
-		v /= 10
-	}
-	return string(b[i:])
+	return strconv.FormatUint(uint64(current+1), 10) + " / " + strconv.FormatUint(uint64(total), 10)
 }

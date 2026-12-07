@@ -11,6 +11,7 @@
 package kit
 
 import (
+	"strconv"
 	"sync"
 
 	"github.com/energye/gpui/ui/kit/internal/scope"
@@ -218,10 +219,7 @@ func (in *NoticeQueueInstance) Mount(ctx scope.Ctx) {
 	if in == nil {
 		return
 	}
-	in.mu.Lock()
-	defer in.mu.Unlock()
-	in.ctx = ctx.Normalize()
-	in.mounted = true
+	mountStateLocked(ctx, &in.mu, &in.ctx, &in.mounted)
 }
 
 // Update swaps props/ctx snapshots.
@@ -444,7 +442,7 @@ func (in *NoticeQueueInstance) OpenMessage(cfg NoticeQueueMessageConfig) *Notice
 	key := cfg.Key
 	if key == "" {
 		// Auto key keeps handles addressable without colliding updates.
-		key = string(rune('m')) + itoa(id)
+		key = string(rune('m')) + strconv.FormatUint(id, 10)
 	}
 	e := &NoticeQueueMessageEntry{
 		ID:           id,
@@ -550,7 +548,7 @@ func (in *NoticeQueueInstance) OpenNotification(cfg NoticeQueueNotificationConfi
 	dur := resolveNotificationDuration(in.props, cfg)
 	key := cfg.Key
 	if key == "" {
-		key = string(rune('n')) + itoa(id)
+		key = string(rune('n')) + strconv.FormatUint(id, 10)
 	}
 	e := &NoticeQueueNotificationEntry{
 		ID:           id,
@@ -618,20 +616,6 @@ func (in *NoticeQueueInstance) NotifyError(title, desc string) *NoticeQueueNotif
 	cfg.Type = NoticeQueueNotificationError
 	cfg.Title, cfg.Description = title, desc
 	return in.OpenNotification(cfg)
-}
-
-func itoa(v uint64) string {
-	if v == 0 {
-		return "0"
-	}
-	var b [32]byte
-	i := len(b)
-	for v > 0 {
-		i--
-		b[i] = byte('0' + v%10)
-		v /= 10
-	}
-	return string(b[i:])
 }
 
 func (in *NoticeQueueInstance) closeMessage(id uint64) {

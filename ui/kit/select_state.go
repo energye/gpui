@@ -36,7 +36,7 @@ func (s *selectState) DidUpdateWidget(old, next Widget) {
 
 func (s *selectState) scopeProps(ctx BuildContext) SelectProps {
 	p := s.props
-	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	scopeInputProps(ctx, &p.Size, &p.Variant, &p.VariantSet, &p.Disabled)
 	return p
 }
 

@@ -34,7 +34,7 @@ func (s *cascaderState) DidUpdateWidget(old, next Widget) {
 
 func (s *cascaderState) scopeProps(ctx BuildContext) CascaderProps {
 	p := s.props
-	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	scopeInputProps(ctx, &p.Size, &p.Variant, &p.VariantSet, &p.Disabled)
 	return p
 }
 

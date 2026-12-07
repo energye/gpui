@@ -77,14 +77,7 @@ func (in *PopoverInstance) IsOpen() bool { return in.open && !in.motion.Closing 
 
 // SetOpen flips the bubble (controlled props only fire the callback).
 func (in *PopoverInstance) SetOpen(o bool) {
-	in.cancelDelay()
-	if in.props.OpenSet {
-		if in.props.OnOpenChange != nil {
-			in.props.OnOpenChange(o)
-		}
-		return
-	}
-	in.setOpenInternal(o)
+	setControlledPopupOpen(o, in.props.OpenSet, in.props.OnOpenChange, in.cancelDelay, in.setOpenInternal)
 }
 
 // toggle flips on trigger.
@@ -168,16 +161,7 @@ func (in *PopoverInstance) syncPopup() {
 }
 
 // dismiss closes the bubble (outside click via window popup hook).
-func (in *PopoverInstance) dismiss() {
-	in.cancelDelay()
-	if in.props.OpenSet {
-		if in.props.OnOpenChange != nil {
-			in.props.OnOpenChange(false)
-		}
-		return
-	}
-	in.setOpenInternal(false)
-}
+func (in *PopoverInstance) dismiss() { in.SetOpen(false) }
 
 // onHoverChange reacts to region hover flips (hover trigger, 延时托管).
 func (in *PopoverInstance) onHoverChange() {
@@ -233,15 +217,7 @@ func (in *PopoverInstance) setOpenInternal(o bool) {
 }
 
 func (in *PopoverInstance) finishClose() {
-	in.open = false
-	in.motion = popupMotionState{}
-	in.syncPopup()
-	if in.props.OnOpenChange != nil {
-		in.props.OnOpenChange(false)
-	}
-	if in.onChanged != nil {
-		in.onChanged()
-	}
+	finishPopupWithSync(&in.open, &in.motion, in.syncPopup, in.props.OnOpenChange, in.onChanged)
 }
 
 func (in *PopoverInstance) motionOn() bool {

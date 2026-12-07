@@ -477,7 +477,7 @@
     },
     "interactionRules": "页码计算（首末页+当前±窗口+省略号）；点击项命中区切页（受控只回调）；prev/next 边界禁用",
     "demoCoverage": "basic/more/mini/disabled 全实现",
-    "fixtures": "pg#0 基本 / pg#1 多页 / pg#2 小尺寸 / pg#3 禁用",
+    "fixtures": "pg#0 基本 / pg#1 多页 / pg#2 小尺寸",
     "gaps": [
       "classNames/itemRender(DIFF-003)"
     ],

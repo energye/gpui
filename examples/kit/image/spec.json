@@ -1638,7 +1638,7 @@
     },
     "interactionRules": "静态图片无交互面（preview 挂账 F4）",
     "demoCoverage": "3/18 official 非 debug（preview 系 8 demo F4 挂账；component-token F6；style-class C11；_semantic 工具；imageRender/nested/toolbarRender/coverPlacement 随 preview 面）",
-    "fixtures": "5 image 见 main.go imageFixtures（单源，漂移守卫；缓冲程序生成）",
+    "fixtures": "7 image 见 main.go imageFixtures（单源，漂移守卫；缓冲程序生成）",
     "gaps": [
       "外源 URL",
       "渐进动画",
@@ -1669,7 +1669,7 @@
         "功能 API 表"
       ],
       "apiRows": 40,
-      "minElements": 5
+      "minElements": 7
     },
     "sections": [
       {

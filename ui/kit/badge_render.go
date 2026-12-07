@@ -126,9 +126,7 @@ func (s *processingDotState) DidUpdateWidget(old, next Widget) {
 
 func (s *processingDotState) Dispose() {
 	if s.ticker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.ticker)
-		}
+		removeStateTicker(s.Context(), s.ticker)
 		s.ticker = nil
 	}
 	s.inst = nil

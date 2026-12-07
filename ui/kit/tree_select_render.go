@@ -959,15 +959,7 @@ func (in *TreeSelectInstance) onListWheel(ev input.PointerEvent) bool {
 
 // dismiss closes the dropdown on outside-click.
 func (in *TreeSelectInstance) dismiss() {
-	if !in.open {
-		return
-	}
-	in.open = false
-	if in.props.OnOpenChange != nil {
-		in.props.OnOpenChange(false)
-	}
-	in.refresh()
-	in.notifyChanged()
+	dismissPopupState(&in.open, in.props.OnOpenChange, in.refresh, in.notifyChanged)
 }
 
 // Outer returns the render root.

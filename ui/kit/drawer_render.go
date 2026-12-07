@@ -72,32 +72,7 @@ func (in *DrawerInstance) Visible() bool { return in.open }
 
 // SetOpen flips the drawer.
 func (in *DrawerInstance) SetOpen(o bool) {
-	if o {
-		if in.open && !in.motion.Closing {
-			return
-		}
-		in.open = true
-		in.motion.BeginOpen(in.motionOn())
-		if in.motion.Animating && in.onMotionStart != nil {
-			in.onMotionStart()
-		}
-	} else {
-		if !in.open || in.motion.Closing {
-			return
-		}
-		if in.motion.BeginClose(in.motionOn()) {
-			if in.onMotionStart != nil {
-				in.onMotionStart()
-			}
-		} else {
-			in.finishClose()
-			return
-		}
-	}
-	if in.props.AfterOpenChange != nil {
-		in.props.AfterOpenChange(o)
-	}
-	in.refresh()
+	setAnimatedPopupOpen(o, &in.open, &in.motion, in.motionOn(), in.onMotionStart, in.finishClose, in.props.AfterOpenChange, in.refresh)
 }
 
 // CloseByKeyboard fires onClose when the keyboard option is on.

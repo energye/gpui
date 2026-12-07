@@ -59,9 +59,7 @@ func (s *buttonState) syncWaveTicker(ctx BuildContext) {
 
 func (s *buttonState) Dispose() {
 	if s.ticker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.ticker)
-		}
+		removeStateTicker(s.Context(), s.ticker)
 		s.ticker = nil
 	}
 	s.inst = nil

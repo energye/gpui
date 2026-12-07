@@ -34,7 +34,7 @@ func (s *timePickerState) DidUpdateWidget(old, next Widget) {
 
 func (s *timePickerState) scopeProps(ctx BuildContext) TimePickerProps {
 	p := s.props
-	p.Size, p.Variant, p.VariantSet, p.Disabled = inputScope(ctx, p.Size, p.Variant, p.VariantSet, p.Disabled)
+	scopeInputProps(ctx, &p.Size, &p.Variant, &p.VariantSet, &p.Disabled)
 	return p
 }
 

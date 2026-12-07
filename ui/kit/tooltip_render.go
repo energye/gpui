@@ -80,14 +80,7 @@ func (in *TooltipInstance) IsOpen() bool { return in.open && !in.motion.Closing 
 
 // SetOpen flips the bubble (controlled props only fire the callback).
 func (in *TooltipInstance) SetOpen(o bool) {
-	in.cancelDelay()
-	if in.props.OpenSet {
-		if in.props.OnOpenChange != nil {
-			in.props.OnOpenChange(o)
-		}
-		return
-	}
-	in.setOpenInternal(o)
+	setControlledPopupOpen(o, in.props.OpenSet, in.props.OnOpenChange, in.cancelDelay, in.setOpenInternal)
 }
 
 // toggle flips on trigger (click trigger).
@@ -162,16 +155,7 @@ func (in *TooltipInstance) syncPopup() {
 }
 
 // dismiss closes the bubble (outside click via window popup hook).
-func (in *TooltipInstance) dismiss() {
-	in.cancelDelay()
-	if in.props.OpenSet {
-		if in.props.OnOpenChange != nil {
-			in.props.OnOpenChange(false)
-		}
-		return
-	}
-	in.setOpenInternal(false)
-}
+func (in *TooltipInstance) dismiss() { in.SetOpen(false) }
 
 // onHoverChange reacts to region hover flips (hover trigger, 延时托管).
 func (in *TooltipInstance) onHoverChange() {
@@ -236,15 +220,7 @@ func (in *TooltipInstance) setOpenInternal(o bool) {
 
 // finishClose removes the bubble after the leave fade.
 func (in *TooltipInstance) finishClose() {
-	in.open = false
-	in.motion = popupMotionState{}
-	in.syncPopup()
-	if in.props.OnOpenChange != nil {
-		in.props.OnOpenChange(false)
-	}
-	if in.onChanged != nil {
-		in.onChanged()
-	}
+	finishPopupWithSync(&in.open, &in.motion, in.syncPopup, in.props.OnOpenChange, in.onChanged)
 }
 
 // motionOn reports the global motion gate.

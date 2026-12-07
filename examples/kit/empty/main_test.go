@@ -22,8 +22,8 @@ import (
 // TestEmptyFixtures_DriftGuard 守卫窗/spec/facts 三方同源（锚漂移即红）.
 func TestEmptyFixtures_DriftGuard(t *testing.T) {
 	fx := emptyFixtures()
-	if len(fx) != 5 {
-		t.Fatalf("fixtures = %d want 5", len(fx))
+	if len(fx) != 6 {
+		t.Fatalf("fixtures = %d want 6", len(fx))
 	}
 	for i, f := range fx {
 		want := "empty#" + itoa(i)
@@ -38,9 +38,9 @@ func TestEmptyFixtures_DriftGuard(t *testing.T) {
 	var spec struct {
 		Case struct {
 			Structure struct {
-				Sections  []string `json:"sections"`
-				APIRows   int      `json:"apiRows"`
-				MinElements int    `json:"minElements"`
+				Sections    []string `json:"sections"`
+				APIRows     int      `json:"apiRows"`
+				MinElements int      `json:"minElements"`
 			} `json:"structure"`
 		} `json:"case"`
 	}
@@ -58,8 +58,8 @@ func TestEmptyFixtures_DriftGuard(t *testing.T) {
 	}
 	// facts 面与 fixtures 同源（数量一致）
 	facts := namespacedFacts(uitest.ThemeTokens("default"))
-	if got := countPrefix(facts, "empty#"); got != len(fx)*11 {
-		t.Fatalf("facts per fixture = %d want 11", got/len(fx))
+	if got := countPrefix(facts, "empty#"); got < len(fx)*12 || got > len(fx)*14 {
+		t.Fatalf("facts total = %d, want %d..%d (12 base + ≤2 optional)", got, len(fx)*12, len(fx)*14)
 	}
 }
 

@@ -72,14 +72,7 @@ func (in *DropdownInstance) IsOpen() bool { return in.open }
 
 // SetOpen flips the menu (controlled props only fire the callback).
 func (in *DropdownInstance) SetOpen(o bool) {
-	in.cancelDelay()
-	if in.props.OpenSet {
-		if in.props.OnOpenChange != nil {
-			in.props.OnOpenChange(o)
-		}
-		return
-	}
-	in.setOpenInternal(o)
+	setControlledPopupOpen(o, in.props.OpenSet, in.props.OnOpenChange, in.cancelDelay, in.setOpenInternal)
 }
 
 func (in *DropdownInstance) toggle() { in.SetOpen(!in.open) }
@@ -176,16 +169,7 @@ func (in *DropdownInstance) syncPopup() {
 }
 
 // dismiss closes the menu (outside click via window popup hook).
-func (in *DropdownInstance) dismiss() {
-	in.cancelDelay()
-	if in.props.OpenSet {
-		if in.props.OnOpenChange != nil {
-			in.props.OnOpenChange(false)
-		}
-		return
-	}
-	in.setOpenInternal(false)
-}
+func (in *DropdownInstance) dismiss() { in.SetOpen(false) }
 
 // onHoverChange reacts to region hover flips (hover trigger, 延时托管).
 func (in *DropdownInstance) onHoverChange() {

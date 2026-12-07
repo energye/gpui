@@ -89,9 +89,7 @@ func (s *messageHostState) advance(dt float64) bool {
 
 func (s *messageHostState) Dispose() {
 	if s.ticker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.ticker)
-		}
+		removeStateTicker(s.Context(), s.ticker)
 		s.ticker = nil
 	}
 	s.inst = nil

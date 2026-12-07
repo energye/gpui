@@ -11,6 +11,7 @@
 package kit
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/energye/gpui/ui/kit/internal/scope"
@@ -112,17 +113,17 @@ func (l DateEngineLocaleText) MonthByName(s string) int {
 func (l DateEngineLocaleText) PanelTitle(mode DateEngineMode, year, month int) string {
 	switch mode {
 	case DateEngineModeMonth:
-		return itoaDateEngine(year)
+		return strconv.Itoa(year)
 	case DateEngineModeYear:
-		return itoaDateEngine(DecadeStartOf(year)) + "-" + itoaDateEngine(DecadeStartOf(year)+9)
+		return strconv.Itoa(DecadeStartOf(year)) + "-" + strconv.Itoa(DecadeStartOf(year)+9)
 	case DateEngineModeDecade:
-		return itoaDateEngine(CenturyStartOf(year)) + "-" + itoaDateEngine(CenturyStartOf(year)+99)
+		return strconv.Itoa(CenturyStartOf(year)) + "-" + strconv.Itoa(CenturyStartOf(year)+99)
 	default:
 		m := l.FullMonth(month)
 		if l.MonthBeforeYear {
-			return m + " " + itoaDateEngine(year)
+			return m + " " + strconv.Itoa(year)
 		}
-		return itoaDateEngine(year) + " " + m
+		return strconv.Itoa(year) + " " + m
 	}
 }
 
