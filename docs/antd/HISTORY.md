@@ -4545,3 +4545,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/carousel` 绿；四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（13 implemented+3 diff）；coverage PASS（api 16/16、demo 7/7、token 7/8、case 7 分区 12 例）；API_LEDGER 补 `CarouselProps.DotDuration`；全库 differences 320 / gaps 269；DIFF_BACKLOG 去重待办 197、真实缺口 165。
 - **未做（如实标注）**：adaptiveHeight/waitForAnimate（DIFF-001）、draggable（DIFF-003）保留。
 - **提交**：本提交（`[组件] Carousel autoplay dotDuration 点进度`）。
+
+### 动效轮：Tour 遮罩洞口过渡（2026-12-08）
+
+- **实现**：官方 `placeholder-animated`——洞口 SVG rect 的 x/y/width/height/rx 走 `transition: all motionDurationSlow`（0.3s，CSS 默认 ease）；切步/换目标时从当前洞口平滑过渡到新目标，首次打开/重开瞬现（官方新 SVG rect 不播 transition），reduced-motion 直接吸附。面板触发位置仍按目标即时对齐（官方 Trigger 无入场 motion，卡片瞬现）。
+- **冗余复盘**：复用 Tour 既有 `refresh` 几何单源与共享 `motionEase`/`kitMotionTicker`；只记录 shownHole 相位并插值，未复制洞口计算或新增动画引擎；`HoleRect()` facts 仍返回目标值，动画只影响绘制。
+- **根因与修复层**：DIFF-004 根因=切步时洞口直接换坐标（瞬现），无 CSS transition 等价；修复在 `ui/kit/tour_render.go`/`tour_state.go` + 示例车道冻结。
+- **方案取舍**：只对遮罩洞做过渡（官方唯一 transition 面）；卡片/箭头不动画（官方 Trigger 无 motion）；审计/fp reduced-motion 冻结保证帧稳定，过渡由 `TestTourHoleTransition`（中点介于起止、收尾吸附、ticker 停止）与 `TestTourHoleReducedSnap` 锁形。
+- **完美形态四象限**：逻辑 单测 U（起止/中点/收尾/reduced 吸附）；视觉 Tour 四主题 `--audit` failed=0 + `-fp check` Δ=0 U；交互 既有 next/pre/close/遮罩点击用例 U；动态 0.3s 洞口过渡 U。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tour` 绿；四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（22 implemented+4 diff）；coverage PASS（api 26/26、demo 9/10、token 6/9、case 4 分区 12 例）；全库 differences 319 / gaps 269；DIFF_BACKLOG 去重待办 196、真实缺口 164。
+- **未做（如实标注）**：cover 图片/视频（DIFF-001）、classNames（DIFF-002）、getPopupContainer（DIFF-003）保留；locale 已在既有面实现。
+- **提交**：本提交（`[组件] Tour 遮罩洞口过渡`）。

@@ -1072,13 +1072,6 @@
       "official": "DOM 容器挂载",
       "kit": "无 DOM portal",
       "why": "桌面无 DOM"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "动效/locale",
-      "official": "遮罩+卡片过渡动画",
-      "kit": "瞬现",
-      "why": "动效 P1"
     }
   ],
   "benchmark": {
@@ -1090,14 +1083,13 @@
       "indicator": "6px dot",
       "closeBtn": "22"
     },
-    "interactionRules": "close/prev/next/indicator 点击分区；hole 穿透（disabledInteraction=false）；遮罩外点击关闭；SetOverlayCount tour",
+    "interactionRules": "close/prev/next/indicator 点击分区；hole 穿透（disabledInteraction=false）；洞口 x/y/w/h/rx 走 motionDurationSlow/CSS ease 过渡；遮罩外点击关闭；SetOverlayCount tour",
     "demoCoverage": "basic/primary/non-modal/placement 全实现；gap/indicator/actions-render 覆盖于 props",
     "fixtures": "tr#0 基本 / tr#1 主色 / tr#2 无遮罩 / tr#3 右侧放置",
     "gaps": [
       "cover 图片(DIFF-001)",
       "classNames(DIFF-002)",
-      "getPopupContainer(DIFF-003)",
-      "动效(DIFF-004)"
+      "getPopupContainer(DIFF-003)"
     ],
     "perf": {
       "mount_ms": 0.09,

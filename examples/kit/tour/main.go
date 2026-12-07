@@ -234,6 +234,10 @@ func main() {
 	}
 
 	cfg := kit.AppConfig{Name: "kit-tour", Theme: uitest.ThemeTokens(*themeName)}
+	if *auditReal {
+		// 动效窗审计：洞口过渡相位会扰动帧断言，审计车道 reduced-motion 冻结。
+		cfg.Motion = kit.MotionConfig{Enabled: true, ReducedMotion: true}
+	}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
@@ -296,6 +300,7 @@ func main() {
 
 func fpRunTour(mode, fpPath, themeName string) {
 	cfg := kit.AppConfig{Name: "kit-tour-fp", Theme: uitest.ThemeTokens(themeName)}
+	cfg.Motion = kit.MotionConfig{Enabled: true, ReducedMotion: true} // 指纹车道冻结洞口过渡
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{

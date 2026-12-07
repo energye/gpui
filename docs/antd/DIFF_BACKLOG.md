@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **197 条**：C11-A 待功能化 **32** 条、真实能力缺口 **165** 条（原始条目含 gaps 复述共 283 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **196 条**：C11-A 待功能化 **32** 条、真实能力缺口 **164** 条（原始条目含 gaps 复述共 283 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -200,7 +200,6 @@
 | timeline | GAP | — | per-item placement/variant | A11y | 桌面可实现的能力缺口 | — |
 | timeline | GAP | — | titleSpan | 响应式/布局 | 桌面可实现的能力缺口 | — |
 | tooltip | DIFF | DIFF-001 | 浮层自定义对齐/箭头指向中心 | 其他组件能力 | 桌面可实现的能力缺口 | align/pointAtCenter(DIFF-001) |
-| tour | DIFF | DIFF-004 | 动效/locale | 动效/过渡 | tour 动效/文案为可交付能力 | 动效(DIFF-004) |
 | tour-mask | DIFF | DIFF-001 | 渲染树集成 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | transfer | DIFF | DIFF-002 | deprecated 别名 operations / selectionsIcon 自定义下拉图标 | Widget/渲染槽 | deprecated 别名可删；selectionsIcon 自定义下拉图标为真实能力 | — |
 | transfer | DIFF | DIFF-003 | tree-transfer 树形穿梭 | 组件专属能力 | 桌面可实现的能力缺口 | tree-transfer DIFF-003 |
@@ -270,7 +269,7 @@
 | pagination | 0 | 1 | 0 | 0 | 0 | 0 |
 | auto-complete | 1 | 0 | 1 | 1 | 0 | 0 |
 | theme | 0 | 1 | 2 | 0 | 1 | 0 |
-| tour | 0 | 1 | 1 | 1 | 1 | 0 |
+| tour | 0 | 0 | 1 | 1 | 1 | 0 |
 | notice-queue | 0 | 1 | 0 | 0 | 5 | 0 |
 | app | 0 | 1 | 2 | 0 | 0 | 0 |
 | border-beam | 0 | 1 | 2 | 1 | 1 | 0 |

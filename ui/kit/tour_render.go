@@ -43,6 +43,15 @@ type TourInstance struct {
 	chrome     TourChrome
 	hole       TourMaskHoleRect
 	panel      TourMaskPanelRect
+	// 官方 placeholder-animated：洞口 SVG rect 的 x/y/width/height/rx 走
+	// `transition: all motionDurationSlow`（CSS 默认 ease）。
+	shownHole  TourMaskHoleRect
+	holeFrom   TourMaskHoleRect
+	holeT      float64
+	holeAnim   bool
+	holeInit   bool
+	motionOn   bool
+	onMotionStart func()
 	descLines  []string
 	headerH    float64
 	footerH    float64
@@ -94,8 +103,12 @@ func (in *TourInstance) IsOpen() bool { return in.open }
 
 // SetOpen flips the tour visibility.
 func (in *TourInstance) SetOpen(o bool) {
+	was := in.open
 	in.open = o
 	in.host.SetOpen(o)
+	if o && !was {
+		in.holeInit = false // 官方重开是新 SVG rect：瞬现不播 transition
+	}
 	in.refresh()
 }
 
@@ -243,12 +256,75 @@ func (in *TourInstance) measurePanel(step TourStepProps, prevText, nextText stri
 	return w, h
 }
 
+// syncHoleMotion seeds or starts the official placeholder transition.
+func (in *TourInstance) syncHoleMotion() {
+	if !in.open || !in.motionOn {
+		in.shownHole = in.hole
+		in.holeInit = true
+		in.holeAnim = false
+		return
+	}
+	if !in.holeInit {
+		in.shownHole = in.hole
+		in.holeInit = true
+		in.holeAnim = false
+		return
+	}
+	if tourHoleEqual(in.shownHole, in.hole) {
+		in.holeAnim = false
+		return
+	}
+	in.holeFrom = in.shownHole
+	in.holeT = 0
+	in.holeAnim = true
+	if in.onMotionStart != nil {
+		in.onMotionStart()
+	}
+}
+
+func tourHoleEqual(a, b TourMaskHoleRect) bool {
+	return a.X == b.X && a.Y == b.Y && a.W == b.W && a.H == b.H && a.Radius == b.Radius
+}
+
+func tourLerp(a, b, t float64) float64 { return a + (b-a)*t }
+
+// motionRunning reports the hole transition ticker state.
+func (in *TourInstance) motionRunning() bool { return in.holeAnim }
+
+// advanceMotion steps the hole transition (motionDurationSlow=0.3s, CSS ease).
+func (in *TourInstance) advanceMotion(dt float64) bool {
+	if !in.holeAnim {
+		return false
+	}
+	in.holeT += dt / 0.3
+	if in.holeT >= 1 {
+		in.holeT = 1
+		in.holeAnim = false
+		in.shownHole = in.hole
+	} else {
+		e := motionEase(in.holeT)
+		in.shownHole = TourMaskHoleRect{
+			X:      tourLerp(in.holeFrom.X, in.hole.X, e),
+			Y:      tourLerp(in.holeFrom.Y, in.hole.Y, e),
+			W:      tourLerp(in.holeFrom.W, in.hole.W, e),
+			H:      tourLerp(in.holeFrom.H, in.hole.H, e),
+			Radius: tourLerp(in.holeFrom.Radius, in.hole.Radius, e),
+		}
+	}
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	return in.holeAnim
+}
+
 // refresh recomputes geometry and rebuilds the overlay face.
 func (in *TourInstance) refresh() {
 	in.chrome = ResolveTourChrome(in.ctx.Theme)
 	step, _ := in.effectiveStep()
+	in.motionOn = in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
 	gap := TourMaskGap{OffsetX: in.effectiveGap().OffsetX, OffsetY: in.effectiveGap().OffsetY, Radius: in.effectiveGap().Radius}
 	in.hole = ComputeTourMaskHole(step.Target, gap)
+	in.syncHoleMotion()
 	prevText, nextText := ResolveTourMaskStepButtons(step.PrevButtonProps.Children, step.NextButtonProps.Children, in.current >= len(in.steps)-1, in.props.Locale)
 	w, h := in.measurePanel(step, prevText, nextText)
 	in.panel = ComputeTourPanelFit(in.props.ViewportW, in.props.ViewportH, in.hole, step.Target, in.effectivePlacement(), ResolveTourMaskZ(TourToMaskProps(in.props)), w, h, in.chrome.PanelGap)
@@ -363,8 +439,9 @@ func (in *TourInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	if in.effectiveMask() {
 		m := TourMaskMaskColor(in.ctx.Theme, TourToMaskProps(in.props))
 		if !in.holeEmpty() {
+			h := in.shownHole
 			rendering.FillDRRect(pc, 0, 0, size.Width, size.Height, 0,
-				in.hole.X, in.hole.Y, in.hole.W, in.hole.H, in.hole.Radius, m.R, m.G, m.B, m.A)
+				h.X, h.Y, h.W, h.H, h.Radius, m.R, m.G, m.B, m.A)
 		} else {
 			rendering.FillRect(pc, 0, 0, size.Width, size.Height, m.R, m.G, m.B, m.A)
 		}

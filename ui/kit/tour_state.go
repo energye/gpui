@@ -22,8 +22,9 @@ func (w tourWidget) CreateState() State { return &tourState{props: w.props} }
 
 type tourState struct {
 	StateBase
-	props TourProps
-	inst  *TourInstance
+	props  TourProps
+	inst   *TourInstance
+	ticker *kitMotionTicker
 }
 
 func (s *tourState) DidUpdateWidget(old, next Widget) {
@@ -38,6 +39,10 @@ func (s *tourState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.inst.onMotionStart = func() {
+		syncKitMotionTicker(ctx, &s.ticker, true, s.inst.advanceMotion)
+	}
+	syncKitMotionTicker(ctx, &s.ticker, s.inst.motionRunning(), s.inst.advanceMotion)
 	if w := ctx.Window(); w != nil {
 		n := 0
 		if s.inst.IsOpen() {
@@ -51,4 +56,10 @@ func (s *tourState) Build(ctx BuildContext) Widget {
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
-func (s *tourState) Dispose() { s.inst = nil }
+func (s *tourState) Dispose() {
+	if s.ticker != nil {
+		removeStateTicker(s.Context(), s.ticker)
+		s.ticker = nil
+	}
+	s.inst = nil
+}
