@@ -2125,13 +2125,6 @@
       "why": "底层能力缺口如实暴露,不在组件层绕"
     },
     {
-      "id": "DIFF-006",
-      "item": "Paragraph 内嵌 Text 混排",
-      "official": "JSX 内嵌 strong/code/mark",
-      "kit": "Segments 内联 runs 已实现（strong/code/mark 同段混排 + 逐 run chrome）",
-      "why": "已实现，与官方 JSX 内嵌等价；余 italic 走 render/text 轴(DIFF-005)"
-    },
-    {
       "id": "DIFF-007",
       "item": "blockquote/pre/ul 子节点",
       "official": "官方 basic demo 含引用/代码块/列表",

@@ -2678,13 +2678,6 @@
       "official": "drag-sorting/crop/aliyun-oss",
       "kit": "挂账（拖拽排序已实现）",
       "why": "第三方依赖 P1"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "locale/RTL",
-      "official": "多语言",
-      "kit": "locale 已接（按钮/拖拽文案 zh/en）；RTL 已实现（按钮/行动作/卡片网格镜像）",
-      "why": "locale P1"
     }
   ],
   "benchmark": {
@@ -2702,8 +2695,7 @@
     "gaps": [
       "预览弹层(DIFF-001)",
       "web 专属/宿主(DIFF-002)",
-      "裁剪/OSS(DIFF-003)",
-      "locale(DIFF-004)"
+      "裁剪/OSS(DIFF-003)"
     ],
     "perf": {
       "mount_ms": 0.31,
@@ -3457,8 +3449,7 @@
     "skip": [
       "预览图 DIFF-001",
       "web 专属/宿主 DIFF-002",
-      "拖拽排序/裁剪 DIFF-003",
-      "locale DIFF-004"
+      "拖拽排序/裁剪 DIFF-003"
     ]
   },
   "implementation": {

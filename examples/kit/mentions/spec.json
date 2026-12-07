@@ -794,20 +794,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "下拉浮层定位/flip",
-      "official": "rc-mentions 弹层定位",
-      "kit": "已实现：PopupHost 出流 + overlay.Resolve（Bottom + flip/shift）；真窗 below/above+in_view 几何断言",
-      "why": "F4 数据录入弹层宿主落地（2026-11-26）"
-    },
-    {
-      "id": "DIFF-002",
-      "item": "placement 弹出位置",
-      "official": "placement top|bottom",
-      "kit": "已实现：placement → overlay.Placement（top 真窗 above 断言）",
-      "why": "随 PopupHost 落地"
-    },
-    {
       "id": "DIFF-003",
       "item": "classNames/styles/getPopupContainer 等 web 机制面",
       "official": "语义 class / 行内样式 / 挂载父节点",

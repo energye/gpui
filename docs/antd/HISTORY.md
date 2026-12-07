@@ -4264,6 +4264,20 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **未做（如实标注）**：AutoComplete per-option optionRender/IME 组合、Select notFoundContent 富节点等继续挂。
 - **提交**：本提交（`[组件] Select loading/选中图标 + 虚拟滚动去账`）。
 
+### 台账同步轮（源码 vs 文档剩余项核对，2026-12-07）
+
+- **同步方法**：扫描全部 91 份 `examples/kit/*/spec.json` 的 differences/gaps 与 API `kit` 标注；对 34 条“kit/why 写已实现/已接”的差异逐条对照组件源码 grep（字段、绘制、事件消费）。
+- **确认并删除的假账（源码已实现、纯文档残留）**：Mentions DIFF-001（PopupHost 定位/flip）/DIFF-002（placement）；Button DIFF-004（preset 色阶 `buttonPresetFace/GeneratePalette`）；Upload DIFF-004（locale/RTL 已接）；ColorPicker DIFF-004（locale/RTL 已实现）；Typography DIFF-006（Segments 内联混排已实现）。
+- **保留项（源码核对为部分实现）**：Mentions/Select/Form 的 IME、Button href/Group、Cascader 配置面、ConfigProvider 分期、Tree/TreeSelect 虚拟滚动、Rate tooltips/回调、Tooltip/Popover/Popconfirm align/pointAtCenter 等——kit 文案已写明“已实现部分 + 未做部分”，保留差异属实。
+- **同步结果**：91 份 spec、differences 总数 362→336；涉及的 5 组件 API/coverage 复核 red=0。PROGRESS 的 🟩 仍按“门禁自洽”口径，不代表 strict 差异集清零；本表差异数才是后续清零队列。
+- **冗余复盘**：只删文档重复项，无代码/能力变动；所有删除项均已用源码路径核对（Mentions popupPlacement、buttonPresetFace、Upload rtl/ResolveUploadLocale、ColorPicker locale/RTL、Typography Segments）。
+- **根因与修复层**：根因=历史差异表未随源码实现回填；修复在 spec 真源层。
+- **方案取舍**：部分实现项不拆成多条假“已实现”差异，保留原差异并明确剩余子项；strict 清零按源码证据逐步推进。
+- **完美形态四象限**：文档一致性 U；代码/视觉/交互无变化。
+- **未做（如实标注）**：其余 336 条差异按能力池继续清零（动效/虚拟滚动/拖拽/异步/API 平台面等）。
+- **提交**：本提交（`[组件] 源码-文档剩余项同步`）。
+
+
 
 
 

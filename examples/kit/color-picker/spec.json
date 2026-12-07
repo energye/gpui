@@ -2268,13 +2268,6 @@
       "why": "桌面无 DOM；面板定位已随 F4 落地（2026-11-26）"
     },
     {
-      "id": "DIFF-004",
-      "item": "locale/RTL",
-      "official": "多语言",
-      "kit": "locale 覆盖已实现（预设/清除/单色/渐变色文案，zh/en）；RTL 已实现（触发框/面板/输入行镜像）",
-      "why": "locale 仅 zh/en 覆盖（其余语言未接）；RTL 已落地"
-    },
-    {
       "id": "DIFF-007",
       "item": "面板绘制近似",
       "official": "饱和度/明度双轴渐变块、透明度棋盘格底、slider 手柄 hover/focus 缩放环",
@@ -2305,8 +2298,7 @@
     "gaps": [
       "取色器/渐变(DIFF-001)",
       "Color 方法(DIFF-002)",
-      "web 专属/浮层(DIFF-003)",
-      "locale(DIFF-004)"
+      "web 专属/浮层(DIFF-003)"
     ],
     "perf": {
       "mount_ms": 5.07,
@@ -3711,8 +3703,7 @@
     "skip": [
       "取色器/渐变 DIFF-001",
       "Color 方法 DIFF-002",
-      "web 专属/浮层 DIFF-003",
-      "locale DIFF-004"
+      "web 专属/浮层 DIFF-003"
     ]
   },
   "implementation": {

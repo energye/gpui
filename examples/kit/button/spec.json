@@ -1210,13 +1210,6 @@
       "why": "C11"
     },
     {
-      "id": "DIFF-004",
-      "item": "preset 色阶基建",
-      "official": "PresetColors 13 色阶（generateColorPalettes 1..10 映射+Hover=pal[5]/Active=pal[7]）",
-      "kit": "✅已接入（GeneratePalette 同一算法源：base=pal[5]/hover=pal[4]/active=pal[6]/light 系=pal[0]/[1]/[2]）",
-      "why": "已实现"
-    },
-    {
       "id": "DIFF-005",
       "item": "component-token",
       "official": "ConfigProvider token 覆盖",
@@ -1737,7 +1730,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "color-variant/style/linear-gradient preset 面挂账 DIFF-004",
       "component-token F5/F6",
       "style-class C11",
       "_semantic/系统 debug demo 不入窗",
