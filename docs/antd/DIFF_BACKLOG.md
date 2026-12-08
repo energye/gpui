@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **143 条**：C11-A 待功能化 **24** 条、真实能力缺口 **119** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **142 条**：C11-A 待功能化 **24** 条、真实能力缺口 **118** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -135,13 +135,10 @@
 | tag | GAP | — | 动态添加 Input 部分待 F3 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | tag | GAP | — | 拖拽排序（draggable demo）依赖拖拽能力未建（C12 待回填） | 拖拽/排序 | 桌面可实现的能力缺口 | — |
 | theme | DIFF | DIFF-001 | 组件级 token override（ConfigProvider components:{Button:{...}}） | 组件级 token(F6) | 桌面可实现的能力缺口 | 组件级 token DIFF-001 |
-| timeline | DIFF | DIFF-004 | horizontal orientation/titleSpan | 数据/受控/高级配置 | 桌面可实现的能力缺口 | — |
-| timeline | DIFF | DIFF-006 | placement/position/variant per-item | A11y | 桌面可实现的能力缺口 | — |
+| timeline | DIFF | DIFF-006 | variant（filled|outlined） | A11y | dot 四色/自定义 icon 已建；variant filled 形态挂账 | variant DIFF-006 |
 | timeline | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | timeline | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
-| timeline | GAP | — | horizontal orientation | 数据/受控/高级配置 | 桌面可实现的能力缺口 | — |
-| timeline | GAP | — | per-item placement/variant | A11y | 桌面可实现的能力缺口 | — |
-| timeline | GAP | — | titleSpan | 响应式/布局 | 桌面可实现的能力缺口 | — |
+| timeline | GAP | — | variant | A11y | 桌面可实现的能力缺口 | — |
 | tour-mask | DIFF | DIFF-001 | 渲染树集成 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | transfer | DIFF | DIFF-002 | deprecated 别名 operations / selectionsIcon 自定义下拉图标 | Widget/渲染槽 | deprecated 别名可删；selectionsIcon 自定义下拉图标为真实能力 | — |
 | transfer | DIFF | DIFF-003 | tree-transfer 树形穿梭 | 组件专属能力 | 桌面可实现的能力缺口 | tree-transfer DIFF-003 |
@@ -161,7 +158,7 @@
 | skeleton | 0 | 5 | 2 | 0 | 0 | 0 |
 | descriptions | 0 | 5 | 3 | 0 | 0 | 0 |
 | alert | 1 | 4 | 3 | 2 | 0 | 0 |
-| timeline | 0 | 7 | 4 | 0 | 0 | 0 |
+| timeline | 0 | 6 | 4 | 0 | 0 | 0 |
 | radio | 0 | 5 | 1 | 0 | 0 | 1 |
 | statistic | 0 | 4 | 3 | 0 | 2 | 0 |
 | badge | 1 | 3 | 2 | 0 | 0 | 1 |

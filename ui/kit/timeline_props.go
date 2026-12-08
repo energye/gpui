@@ -30,6 +30,8 @@ const (
 // 挂账 DIFF-004）.
 type TimelineItem struct {
 	Color string // blue (default) | red | green | gray
+	// Title is the item title (official items[].title; Label is the legacy alias).
+	Title string
 	// Content is the node face.
 	Content string
 	// ContentWidget renders rich content（优先于 Content）.
@@ -40,12 +42,25 @@ type TimelineItem struct {
 	Label string
 	// Loading spins the dot（官方 item loading）.
 	Loading bool
+	// Placement explicit start|end (official items[].placement).
+	Placement string
+	// Position is the deprecated alias of Placement.
+	Position string
 }
 
 // TimelineProps configures one antd Timeline（官方 API 9 行；horizontal
 // orientation 与 titleSpan 挂账 DIFF）.
 type TimelineProps struct {
 	Mode string // start (default) | alternate | end
+	// Orientation: vertical (default) | horizontal.
+	Orientation string
+	// TitleSpan is the dot-center offset in px (official titleSpan number;
+	// vertical only). 0=unset -> default geometry.
+	TitleSpan float64
+	// TitleSpanPercent is the percentage form (e.g. "25%"; vertical only).
+	TitleSpanPercent string
+	// Width is the host-measured width for horizontal layout / percent span.
+	Width float64
 	// Pending appends a trailing node（官方 pending ReactNode → 文本）.
 	Pending string
 	// PendingDot overrides the pending icon（默认 loading spinning）.

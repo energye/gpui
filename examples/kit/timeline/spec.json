@@ -82,7 +82,7 @@
       "table": "API",
       "parent": "",
       "desc": "方向",
-      "kit": "diff:DIFF-004"
+      "kit": "TimelineProps.Orientation"
     },
     {
       "name": "titleSpan",
@@ -91,7 +91,7 @@
       "table": "API",
       "parent": "",
       "desc": "标题跨度",
-      "kit": "diff:DIFF-004"
+      "kit": "TimelineProps.TitleSpan + TitleSpanPercent"
     },
     {
       "name": "classNames",
@@ -181,7 +181,7 @@
       "table": "Items",
       "parent": "",
       "desc": "交替显式位置",
-      "kit": "diff:DIFF-006"
+      "kit": "TimelineItem.Placement"
     },
     {
       "name": "position",
@@ -190,7 +190,7 @@
       "table": "Items",
       "parent": "",
       "desc": "legacy 位置",
-      "kit": "diff:DIFF-006"
+      "kit": "TimelineItem.Position"
     },
     {
       "name": "title",
@@ -199,7 +199,7 @@
       "table": "Items",
       "parent": "",
       "desc": "horizontal 标题",
-      "kit": "diff:DIFF-004"
+      "kit": "TimelineItem.Title"
     },
     {
       "name": "variant",
@@ -690,13 +690,6 @@
       "why": "C11"
     },
     {
-      "id": "DIFF-004",
-      "item": "horizontal orientation/titleSpan",
-      "official": "横向时间轴（v6 新面）",
-      "kit": "挂账另轮（横向交错布局体量另立）",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-005",
       "item": "styles",
       "official": "任意 CSSProperties",
@@ -705,10 +698,10 @@
     },
     {
       "id": "DIFF-006",
-      "item": "placement/position/variant per-item",
-      "official": "显式位置与点形态",
-      "kit": "奇偶交替已建；显式 per-item 位置与形态挂账",
-      "why": "能力增量"
+      "item": "variant（filled|outlined）",
+      "official": "Steps 风格变体",
+      "kit": "dot 四色/自定义 icon 已建；variant filled 形态挂账",
+      "why": "Steps variant 样式面待接"
     }
   ],
   "benchmark": {
@@ -723,12 +716,10 @@
     "demoCoverage": "5/16 official 非 debug（horizontal 两 demo DIFF-004；component-token F6；style-class C11；_semantic 两 demo 工具；title/title-span/variant per-item 挂账 DIFF-006）",
     "fixtures": "5 timeline 见 main.go tlFixtures（单源，漂移守卫）",
     "gaps": [
-      "horizontal orientation",
-      "titleSpan",
-      "per-item placement/variant",
       "component-token F6",
       "style-class C11",
-      "RTL"
+      "RTL",
+      "variant filled DIFF-006"
     ],
     "performance": {
       "thresholds": "DEV_MODE §11.1",
@@ -750,10 +741,13 @@
         "自定义时间轴点",
         "另一侧时间轴点",
         "等待及排序",
+        "水平方向",
+        "标题跨度",
+        "自定义位置",
         "功能 API 表"
       ],
       "apiRows": 20,
-      "minElements": 5
+      "minElements": 8
     },
     "sections": [
       {
@@ -995,6 +989,65 @@
                 "kind": "fact",
                 "expr": "fact:tl#4.pending",
                 "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "水平方向",
+        "cases": [
+          {
+            "name": "TL-h1 horizontal 布局",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tl#5.orientation",
+                "expect": "horizontal"
+              },
+              {
+                "kind": "geometry",
+                "anchor": "tl-horizontal#horizontal",
+                "w_min": 500,
+                "h_min": 60
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "标题跨度",
+        "cases": [
+          {
+            "name": "TL-ts1 titleSpan 100px",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tl#6.title_span",
+                "expect": 100
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义位置",
+        "cases": [
+          {
+            "name": "TL-p1 per-item placement",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tl#7.placement_0",
+                "expect": "end"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tl#7.placement_1",
+                "expect": "start"
               }
             ]
           }

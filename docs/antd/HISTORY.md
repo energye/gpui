@@ -4765,3 +4765,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/calendar` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 144→143（C11-A 24 / 真实 119），Calendar DIFF-007 清。
 - **未做（如实标注）**：Home/End 键、RTL 方向键镜像（方向键仍按 LTR）、Year 面板焦点 ring 的月格进入/退出 Tab 细节；Calendar locale/dayjs 名称表 DIFF-003 保留。
 - **提交**：本提交（`[组件] W3 Calendar：键盘/焦点导航`）。
+
+### W3 Timeline 片：horizontal/titleSpan/per-item placement（2026-12-08）
+
+- **实现**：`TimelineProps.Orientation`（vertical 默认/horizontal）+ `Width`；horizontal 走独立 `buildTimelineHorizontal`：等宽 cell 横排，rail 分段（首项从 cell 中心起、末项到 cell 中心止）、dot 居中，mode start 内容在轨道下/end 在上/alternate 按 placement 上下交错。`TitleSpan`（px）/`TitleSpanPercent`（×Width）按官方只作用垂直：dot 中心距，head 列宽 span+dot/2，dot/rail 按 span 偏移，内容从 head 后开始。`TimelineItem.Title`（Label 为 legacy 别名）；per-item `Placement`/`Position`（start/end，left/right 归一）覆盖 mode 与 alternate 奇偶，vertical 非交替也按 placement 决定 head/content 侧。
+- **冗余复盘**：复用既有 dot/rail/content 单元与四色 token；horizontal 只新增一种排布函数，不另造 dot 面；placement 复用一个解析函数，vertical/horizontal/alternate 共用；titleSpan 复用 head 列与 dot 定位，不新增第二套网格。
+- **根因与修复层**：根因=Timeline 只有垂直 start/end/alternate 硬编码，title/placement 字段无消费者；修复在 Timeline props/widget 组件层，未在示例层绕。
+- **方案取舍**：horizontal 用等宽 cell + 固定 above/below band（官方仍为 Steps complexities；typed 简化但三 mode/placement 可感）；titleSpan 保持官方“仅垂直”口径（horizontal 不消费）；per-item variant 仍是 Steps 样式面，DIFF-006 收窄保留；vertical 默认无 titleSpan 时 head 宽/偏移保持旧几何，避免存量回归。
+- **完美形态四象限**：逻辑 单测 U（`TestTimelineItemPlacement`、`TestTimelineTitleSpan`、`TestTimelineHorizontalLayout` TrackedRect 宽高）；视觉 Timeline 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 静态时间轴，无新增交互；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/timeline` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 143→142（C11-A 24 / 真实 118），Timeline DIFF-004 清、DIFF-006 收窄为 variant。
+- **未做（如实标注）**：variant filled|outlined（DIFF-006 保留）；horizontal 自定义 dot 图标与 title/pending 的官方 Steps 包裹几何为 typed 简化；horizontal titleSpan 不消费（官方同）。
+- **提交**：本提交（`[组件] W3 Timeline：horizontal/titleSpan/per-item placement`）。

@@ -22,8 +22,8 @@ import (
 // TestTimelineFixtures_DriftGuard 守卫窗/spec/facts 三方同源.
 func TestTimelineFixtures_DriftGuard(t *testing.T) {
 	fx := tlFixtures()
-	if len(fx) != 5 {
-		t.Fatalf("fixtures = %d want 5", len(fx))
+	if len(fx) != 8 {
+		t.Fatalf("fixtures = %d want 8", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "tl#"+itoa(i) {
@@ -46,8 +46,8 @@ func TestTimelineFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 7 {
-		t.Fatalf("spec sections = %d want 7", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 10 {
+		t.Fatalf("spec sections = %d want 10", len(spec.Case.Structure.Sections))
 	}
 	if spec.Case.Structure.APIRows != 20 {
 		t.Fatalf("apiRows = %d want 20", spec.Case.Structure.APIRows)
@@ -62,8 +62,8 @@ func TestTimelineFixtures_DriftGuard(t *testing.T) {
 			n++
 		}
 	}
-	if n != len(fx)*9 {
-		t.Fatalf("facts total = %d want %d", n, len(fx)*9)
+	if n != len(fx)*13 {
+		t.Fatalf("facts total = %d want %d", n, len(fx)*13)
 	}
 }
 

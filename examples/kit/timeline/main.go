@@ -37,11 +37,14 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	tlBasic     = "基本用法"
-	tlAlternate = "交替展现"
-	tlCustom    = "自定义时间轴点"
-	tlEnd       = "另一侧时间轴点"
-	tlPending   = "等待及排序"
+	tlBasic      = "基本用法"
+	tlAlternate  = "交替展现"
+	tlCustom     = "自定义时间轴点"
+	tlEnd        = "另一侧时间轴点"
+	tlPending    = "等待及排序"
+	tlHorizontal = "水平方向"
+	tlTitleSpan  = "标题跨度"
+	tlPlacement  = "自定义位置"
 )
 
 type tlFixture struct {
@@ -79,6 +82,20 @@ func tlFixtures() []tlFixture {
 			{Content: "Solve initial network problems 2015-09-01"},
 			{Content: "Technical testing 2015-09-01"},
 		}}},
+		{Demo: tlHorizontal, Props: kit.TimelineProps{TrackID: "tl-horizontal", Orientation: "horizontal", Width: 560, Items: []kit.TimelineItem{
+			{Content: "Init"}, {Content: "Start"}, {Content: "Pending"}, {Content: "Complete"},
+		}}},
+		{Demo: tlTitleSpan, Props: kit.TimelineProps{TrackID: "tl-title-span", TitleSpan: 100, Width: 600, Items: []kit.TimelineItem{
+			{Title: "05:10", Content: "Create a services"},
+			{Title: "09:03", Content: "Solve initial network problems"},
+			{Content: "Technical testing"},
+			{Title: "11:28", Content: "Network problems being solved"},
+		}}},
+		{Demo: tlPlacement, Props: kit.TimelineProps{TrackID: "tl-placement", Mode: kit.TimelineModeAlternate, Items: []kit.TimelineItem{
+			{Content: "Explicit end", Label: "2026-12-01", Placement: "end"},
+			{Content: "Explicit start", Label: "2026-12-02", Position: "start"},
+			{Content: "Parity odd", Label: "2026-12-03"},
+		}}},
 	}
 	for i := range fx {
 		fx[i].ID = fmt.Sprintf("tl#%d", i)
@@ -103,6 +120,21 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[fmt.Sprintf("tl#%d.mode", i)] = mode
 		out[fmt.Sprintf("tl#%d.pending", i)] = f.Props.Pending != ""
 		out[fmt.Sprintf("tl#%d.items", i)] = len(f.Props.Items)
+		orientation := f.Props.Orientation
+		if orientation == "" {
+			orientation = "vertical"
+		}
+		out[fmt.Sprintf("tl#%d.orientation", i)] = orientation
+		out[fmt.Sprintf("tl#%d.title_span", i)] = f.Props.TitleSpan
+		p0, p1 := "", ""
+		if len(f.Props.Items) > 0 {
+			p0 = kit.TimelineItemPlacement(f.Props, f.Props.Items[0], 0)
+		}
+		if len(f.Props.Items) > 1 {
+			p1 = kit.TimelineItemPlacement(f.Props, f.Props.Items[1], 1)
+		}
+		out[fmt.Sprintf("tl#%d.placement_0", i)] = p0
+		out[fmt.Sprintf("tl#%d.placement_1", i)] = p1
 	}
 	return out
 }

@@ -2042,3 +2042,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/calendar_widget.go` / `calendar_props.go` / `calendar_theme.go` | 日历根注册 `focus.FocusNode`（单节点 roving focus，Tab 可达）；`calendarKeyNavigate` 纯函数；`CalendarCellInfo` +`Focused bool`；`CalendarResolved` +`FocusWidth/FocusColor`（scope.ResolveFocusRing）；`CalendarController.FocusedDay()` | Month 面板：←/→ 日、↑/↓ 周、PageUp/PageDown 月、Enter/Space 选中；Year 面板：←/→ 月、↑/↓ 3 月、PageUp/PageDown 年、Enter 选中；焦点跨月/年时更新 panel；焦点格画 focus ring；点击日期格请求焦点 |
+
+## 2026-12-08 修订（W3 Timeline：horizontal/titleSpan/per-item placement）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/timeline_props.go` / `timeline_widget.go` | `TimelineProps` +`Orientation`/`TitleSpan`/`TitleSpanPercent`/`Width`；`TimelineItem` +`Title`/`Placement`/`Position`；+`TimelineItemPlacement`/`timelineTitleSpan`/`buildTimelineHorizontal` | Orientation horizontal 独立横向轨道布局（同侧 start/end、alternate 上下交错，rail 分段首尾半格+dot 居中）；titleSpan 按官方仅作用垂直（dot 中心距 px / 百分比×宿主宽）；per-item placement/position 覆盖 mode/奇偶，legacy position left/right 归一 start/end |
