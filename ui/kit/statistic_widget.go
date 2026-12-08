@@ -118,17 +118,17 @@ func (s *statisticTimerState) Build(ctx BuildContext) Widget {
 		Styles: StatisticStyles{ValueColor: p.Styles.ValueColor, TitleColor: p.Styles.TitleColor},
 	})
 
-	running := true
-	if p.RunningSet && !p.Running {
-		running = false
-	}
-	if p.Type == StatisticTypeCountdown && running && !s.finished {
+	if statisticTimerNeedsTicker(p, s.finished) {
 		if s.ticker == nil {
-			s.ticker = &statisticTicker{state: s}
-			ctx.Window().AddTicker(s.ticker)
+			if w := ctx.Window(); w != nil {
+				s.ticker = &statisticTicker{state: s}
+				w.AddTicker(s.ticker)
+			}
 		}
 	} else if s.ticker != nil {
-		ctx.Window().RemoveTicker(s.ticker)
+		if w := ctx.Window(); w != nil {
+			w.RemoveTicker(s.ticker)
+		}
 		s.ticker = nil
 	}
 
@@ -161,6 +161,19 @@ func (s *statisticTimerState) Dispose() {
 		}
 		s.ticker = nil
 	}
+}
+
+// statisticTimerNeedsTicker reports whether the wall progression runs:
+// countdown/countup both need the ticker; RunningSet=false freezes; a finished
+// countdown stops.
+func statisticTimerNeedsTicker(p StatisticTimerProps, finished bool) bool {
+	if p.RunningSet && !p.Running {
+		return false
+	}
+	if p.Type != StatisticTypeCountup && finished {
+		return false
+	}
+	return true
 }
 
 // statisticTicker drives the timer wall progression（dt 累计，1s 粒度回调）.

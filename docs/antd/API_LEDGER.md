@@ -2023,3 +2023,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/descriptions_props.go` / `descriptions_theme.go` / `descriptions_widget.go` | `DescriptionsItem` +`SpanFilled bool`/`SpanMap map[string]int`/`LabelStyle *DescriptionsItemLabelStyle`；+`DescriptionsItemLabelStyle{Color,Bg}`；`descriptionsItemSpan`/`descriptionsRowSpans`；`splitDescriptionsRows(items,column,screens)` | 官方 span='filled'（填满当前行并换行）与 span 断点对象（MatchScreenInt）；行内 span clamp/末项补满按官方 useRow；item.labelStyle 类型化单项字色/底色覆盖 |
+
+## 2026-12-08 修订（W3 Statistic：countup 启动路径）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/statistic_widget.go` | +`statisticTimerNeedsTicker(p,finished)`；Build 对 countdown/countup 统一启动 ticker（RunningSet=false 冻结、countdown finished 停止），headless 无窗口时安全跳过 | 修复 countup 只有 Tick 语义、Build 启动条件只认 countdown 的缺口；Timer 实时推进两类型均可用 |

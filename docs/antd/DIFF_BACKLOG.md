@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **145 条**：C11-A 待功能化 **24** 条、真实能力缺口 **121** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **144 条**：C11-A 待功能化 **24** 条、真实能力缺口 **120** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -120,7 +120,6 @@
 | spin | DIFF | DIFF-003 | custom indicator | 其他组件能力 | 桌面可实现的能力缺口 | custom indicator(DIFF-003) |
 | splitter | DIFF | DIFF-001 | collapsible 折叠 | 其他组件能力 | 桌面可实现的能力缺口 | collapsible(DIFF-001) |
 | splitter | DIFF | DIFF-003 | classNames/draggerIcon/doubleClick | typed styles/token | classNames 永久；draggerIcon/doubleClick 为真实能力 | classNames/draggerIcon(DIFF-003) |
-| statistic | DIFF | DIFF-001 | Timer 实时推进 | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | statistic | DIFF | DIFF-003 | loading Skeleton | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | statistic | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | statistic | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
@@ -166,7 +165,7 @@
 | alert | 1 | 4 | 3 | 2 | 0 | 0 |
 | timeline | 0 | 7 | 4 | 0 | 0 | 0 |
 | radio | 0 | 5 | 1 | 0 | 0 | 1 |
-| statistic | 0 | 5 | 3 | 0 | 2 | 0 |
+| statistic | 0 | 4 | 3 | 0 | 2 | 0 |
 | badge | 1 | 3 | 2 | 0 | 0 | 1 |
 | avatar | 0 | 4 | 0 | 3 | 3 | 0 |
 | card | 0 | 6 | 1 | 0 | 4 | 1 |

@@ -4732,3 +4732,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/descriptions` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 147→145（C11-A 24 / 真实 121），DIFF-003/006 清。
 - **未做（如实标注）**：global styles 剩余 CSS（DIFF-005）、RTL/component-token GAP 保留；per-item contentStyle 不做（item.labelStyle 仅 label 面）。
 - **提交**：本提交（`[组件] W3 Descriptions：span filled/响应式 + item labelStyle`）。
+
+### W3 Statistic 片：countup 启动路径（2026-12-08）
+
+- **实现**：抽出 `statisticTimerNeedsTicker(p,finished)`：RunningSet=false 冻结、countdown 到点停止、其余（含 countup）启动；Build 在 countdown/countup 两类型都注册 ticker，且 headless（Window=nil）安全跳过。Tick 的 countup dt 累加路径原已存在，本轮补启动/停止门。
+- **冗余复盘**：复用既有 statisticTicker/Tick dt 累计与 1s 粒度 OnChange，无第二套计时器；countdown/countup 共用同一 ticker，仅方向不同。
+- **根因与修复层**：根因=Build 启动条件写死 `Type==countdown`，countup 永远不挂 ticker；修复在 Statistic 组件 state 层，未在示例层绕。
+- **方案取舍**：不新增 countup 专用 ticker；无窗口环境不启动（headless 静态），RunningSet=false 仍冻结演示；OnFinish 只对 countdown 语义保留。
+- **完美形态四象限**：逻辑 单测 U（`TestStatisticTimerNeedsTicker`、`TestStatisticTimerCountupTicks`）；视觉 Statistic 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0（无可见变化）；交互 既有 countdown/格式用例 U；动态 countup dt 推进单测覆盖。
+- **验收证据**：`go test ./ui/kit` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 145→144（C11-A 24 / 真实 120），Statistic DIFF-001 清。
+- **未做（如实标注）**：loading Skeleton（DIFF-003）、valueStyle 剩余 CSS（DIFF-005）保持；示例窗仍用冻结计时演示（静态指纹口径），真窗实时推进由宿主 Running=true 驱动。
+- **提交**：本提交（`[组件] W3 Statistic：countup 启动路径`）。

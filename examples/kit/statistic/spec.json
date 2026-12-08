@@ -443,13 +443,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "Timer 实时推进",
-      "official": "每秒 wall-clock 重渲染",
-      "kit": "ticker dt 累计推进（同 tag 动画调度）；窗内 RunningSet=false 冻结演示；headless 静止",
-      "why": "桌面调度等价"
-    },
-    {
       "id": "DIFF-002",
       "item": "classNames",
       "official": "语义 CSS 类名钩子",
