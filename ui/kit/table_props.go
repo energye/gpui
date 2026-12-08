@@ -34,7 +34,7 @@ type TableColumn struct {
 	// Align left | center | right.
 	Align string
 	// Ellipsis 单行省略（官方 ellipsis）.
-	Ellipsis           bool
+	Ellipsis              bool
 	EllipsisCustomTooltip bool // DIFF: 自定义省略提示 builder 未接（挂差异）
 	// Fixed left | right（固定列）.
 	Fixed string
@@ -94,9 +94,9 @@ type TableSelection struct {
 
 // TableRowSelection configures row selection（官方 rowSelection）.
 type TableRowSelection struct {
-	Type              string // checkbox（默认）| radio
-	SelectedRowKeys   []string
-	SelectedRowKeysSet bool
+	Type                   string // checkbox（默认）| radio
+	SelectedRowKeys        []string
+	SelectedRowKeysSet     bool
 	DefaultSelectedRowKeys []string
 	// GetCheckboxProps 行勾选可用性（官方 getCheckboxProps）.
 	GetCheckboxProps func(row map[string]any) TableCheckboxProps
@@ -109,14 +109,14 @@ type TableRowSelection struct {
 	// CheckStrictly 父子选择独立（官方 checkStrictly；树表）。
 	CheckStrictly bool
 	// 选择列定制（官方 columnTitle/columnWidth/fixed/align）.
-	ColumnTitle  string
-	ColumnWidth  float64
-	ColumnFixed  string
-	Align        string
+	ColumnTitle string
+	ColumnWidth float64
+	ColumnFixed string
+	Align       string
 	// Selections 自定义选择菜单项（官方 selections）。
-	Selections []TableSelection
-	OnChange   func(keys []string, rows []map[string]any)
-	OnSelect   func(row map[string]any, selected bool, rows []map[string]any)
+	Selections  []TableSelection
+	OnChange    func(keys []string, rows []map[string]any)
+	OnSelect    func(row map[string]any, selected bool, rows []map[string]any)
 	OnSelectAll func(selected bool, rows []map[string]any, changed []map[string]any)
 }
 
@@ -127,11 +127,11 @@ type TableCheckboxProps struct {
 
 // TableExpandable configures expandable rows（官方 expandable）.
 type TableExpandable struct {
-	ExpandedRowKeys    []string
-	ExpandedRowKeysSet bool
-	DefaultExpandAllRows bool
+	ExpandedRowKeys        []string
+	ExpandedRowKeysSet     bool
+	DefaultExpandAllRows   bool
 	DefaultExpandedRowKeys []string
-	ExpandedRowRender  func(row map[string]any, index int) Widget
+	ExpandedRowRender      func(row map[string]any, index int) Widget
 	// RowExpandable 行是否可展开（官方 rowExpandable）.
 	RowExpandable func(row map[string]any) bool
 	// ExpandedRowByClick 行点击展开（官方 expandRowByClick）.
@@ -150,7 +150,7 @@ type TableExpandable struct {
 	ColumnTitle          string
 	ColumnWidth          float64
 	ColumnFixed          string
-	OnExpand    func(expanded bool, row map[string]any)
+	OnExpand             func(expanded bool, row map[string]any)
 	OnExpandedRowsChange func(keys []string)
 }
 
@@ -163,7 +163,10 @@ type TableScroll struct {
 
 // TablePagination configures the footer pagination（官方 pagination；false = 不显示）.
 type TablePagination struct {
-	Enabled  bool
+	Enabled bool
+	// Position lists pagination placements (official pagination.position, at
+	// most two: one top + one bottom). Empty defaults bottomRight.
+	Position []string
 	Current  int
 	PageSize int
 	// PageSizeOptions 每页条数选项.
@@ -175,21 +178,36 @@ type TablePagination struct {
 	OnChange        func(page, pageSize int)
 }
 
+// Table pagination placements (official topLeft/topCenter/topRight/bottom*).
+const (
+	TablePaginationTopLeft      = "topLeft"
+	TablePaginationTopCenter    = "topCenter"
+	TablePaginationTopRight     = "topRight"
+	TablePaginationBottomLeft   = "bottomLeft"
+	TablePaginationBottomCenter = "bottomCenter"
+	TablePaginationBottomRight  = "bottomRight"
+	TablePaginationTopStart     = "topStart"
+	TablePaginationTopEnd       = "topEnd"
+	TablePaginationBottomStart  = "bottomStart"
+	TablePaginationBottomEnd    = "bottomEnd"
+	TablePaginationNone         = "none"
+)
+
 // TableProps configures one antd Table（官方 112 行 API 面的桌面类型化子集）.
 type TableProps struct {
-	Columns     []TableColumn
-	Rows        []map[string]any
-	RowKey      func(row map[string]any) string
+	Columns      []TableColumn
+	Rows         []map[string]any
+	RowKey       func(row map[string]any) string
 	RowClassName func(row map[string]any, index int) string
-	OnRow       func(row map[string]any, index int) TableRowHandlers
-	Bordered    bool
+	OnRow        func(row map[string]any, index int) TableRowHandlers
+	Bordered     bool
 	// Size default | middle | small（官方 size）.
-	Size      string
-	Loading   bool
-	Title     string
-	Footer    string
+	Size    string
+	Loading bool
+	Title   string
+	Footer  string
 	// ShowHeader 是否显示表头（默认 true）.
-	ShowHeader   *bool
+	ShowHeader *bool
 	// Sticky 页面滚动固定表头（官方 sticky）.
 	Sticky bool
 	// StickyOffset header sticky offset（官方 sticky.offsetHeader? typed minimal）.
@@ -221,7 +239,7 @@ type TableProps struct {
 	// Controller 外部表格实例（facts/方法调用；可选）.
 	Controller *TableController
 	// Width 表格宽度（自动高度布局与栅格宽度基准；默认 900）.
-	Width float64
+	Width   float64
 	TrackID string
 }
 

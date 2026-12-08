@@ -34,12 +34,19 @@ func (s *tableState) buildTable(ctx BuildContext, r TableResolved) Widget {
 	headerW := s.headerSection(ctx, r, width)
 	bodyW := s.bodySection(ctx, r, width)
 	var kids []Widget
+	topPag, bottomPag := "", ""
+	if p.Pagination != nil && p.Pagination.Enabled {
+		topPag, bottomPag = tablePaginationPlacements(p.Pagination.Position)
+	}
 	titleH := 0.0
 	if p.Title != "" {
 		titleH = 44
 		kids = append(kids, SizedBox(width, titleH,
 			Padding(EdgeInsets{Left: 16, Right: 16, Top: 12, Bottom: 8},
 				Text(p.Title, TextSize(r.FontSize), TextColor(r.TextColor), TextWeight(600)))))
+	}
+	if topPag != "" {
+		kids = append(kids, s.tablePaginationWidget(p, width, topPag))
 	}
 	if headerW != nil {
 		kids = append(kids, headerW)
@@ -59,18 +66,8 @@ func (s *tableState) buildTable(ctx BuildContext, r TableResolved) Widget {
 			Padding(EdgeInsets{Left: 16, Right: 16, Top: 12, Bottom: 12},
 				Text(p.Footer, TextSize(r.FontSize), TextColor(r.TextColor)))))
 	}
-	if p.Pagination != nil && p.Pagination.Enabled {
-		pp := DefaultPaginationProps()
-		pp.Total = s.model.totalRows
-		pp.Current, pp.CurrentSet = s.currentPage(), true
-		pp.PageSize, pp.PageSizeSet = s.pageSize(), true
-		pp.ShowSizeChanger = p.Pagination.ShowSizeChanger
-		pp.ShowQuickJumper = p.Pagination.ShowQuickJumper
-		pp.ShowTotal = p.Pagination.ShowTotal
-		pp.OnChange = func(page, size int) { s.setPage(page, size) }
-		kids = append(kids, SizedBox(width, 0,
-			Padding(EdgeInsets{Left: 16, Right: 16, Top: 16, Bottom: 16},
-				RowMin(SizedBox(width-32, 0, pp2wrap(pp))))))
+	if bottomPag != "" {
+		kids = append(kids, s.tablePaginationWidget(p, width, bottomPag))
 	}
 	col := Column(kids...)
 	var root Widget = SizedBox(width, 0, func() Widget {
@@ -912,3 +909,59 @@ func (s *tableFilterMenuState) Build(ctx BuildContext) Widget {
 }
 
 var _ = theme.RGBA
+
+// tablePaginationPlacements resolves top/bottom placements (official
+// pagination.position supports at most one top + one bottom; empty defaults
+// bottomRight; "none" hides; invalid falls back bottomRight).
+func tablePaginationPlacements(position []string) (top, bottom string) {
+	if len(position) == 0 {
+		return "", TablePaginationBottomRight
+	}
+	invalid := false
+	for _, pos := range position {
+		switch pos {
+		case TablePaginationTopLeft, TablePaginationTopStart:
+			top = TablePaginationTopLeft
+		case TablePaginationTopCenter:
+			top = TablePaginationTopCenter
+		case TablePaginationTopRight, TablePaginationTopEnd:
+			top = TablePaginationTopRight
+		case TablePaginationBottomLeft, TablePaginationBottomStart:
+			bottom = TablePaginationBottomLeft
+		case TablePaginationBottomCenter:
+			bottom = TablePaginationBottomCenter
+		case TablePaginationBottomRight, TablePaginationBottomEnd:
+			bottom = TablePaginationBottomRight
+		case TablePaginationNone:
+		default:
+			invalid = true
+		}
+	}
+	if invalid && top == "" && bottom == "" {
+		bottom = TablePaginationBottomRight
+	}
+	return
+}
+
+func tablePaginationJustify(pos string) FlexJustify {
+	switch pos {
+	case TablePaginationTopCenter, TablePaginationBottomCenter:
+		return FlexJustifyCenter
+	case TablePaginationTopRight, TablePaginationBottomRight:
+		return FlexJustifyEnd
+	}
+	return FlexJustifyStart
+}
+
+func (s *tableState) tablePaginationWidget(p TableProps, width float64, pos string) Widget {
+	pp := DefaultPaginationProps()
+	pp.Total = s.model.totalRows
+	pp.Current, pp.CurrentSet = s.currentPage(), true
+	pp.PageSize, pp.PageSizeSet = s.pageSize(), true
+	pp.ShowSizeChanger = p.Pagination.ShowSizeChanger
+	pp.ShowQuickJumper = p.Pagination.ShowQuickJumper
+	pp.ShowTotal = p.Pagination.ShowTotal
+	pp.OnChange = func(page, size int) { s.setPage(page, size) }
+	return SizedBox(width, 0, Padding(EdgeInsets{Left: 16, Right: 16, Top: 16, Bottom: 16},
+		Flex(FlexProps{Justify: tablePaginationJustify(pos), Width: width - 32}, pp2wrap(pp))))
+}

@@ -12,8 +12,8 @@ import (
 
 func TestTableDemos_DriftGuard(t *testing.T) {
 	demos := tbDemos()
-	if len(demos) != 49 {
-		t.Fatalf("demos = %d want 49", len(demos))
+	if len(demos) != 50 {
+		t.Fatalf("demos = %d want 50", len(demos))
 	}
 	seen := map[string]bool{}
 	for _, d := range demos {

@@ -4699,3 +4699,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/button` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 154→150（C11-A 24 / 真实 126），spec differences/gaps 同步清 Button Group/loading delay/linear-gradient。
 - **未做（如实标注）**：href 宿主打开 URL typed 回调、htmlType/prefixCls 平台面继续挂 DIFF-006；Button Group 的 style/className C11 面不做；渐变不覆盖 hover 透明度过渡动画（静态切换）。
 - **提交**：本提交（`[组件] W3 Button：Group/loading delay/linear-gradient`）。
+
+### W3 Table 片：分页多位置（2026-12-08）
+
+- **实现**：`TablePagination.Position []string` 支持 topLeft/topCenter/topRight 与 bottomLeft/bottomCenter/bottomRight、none（placement 的 topStart/topEnd/bottomStart/bottomEnd 同义映射）；空默认 bottomRight；非法仅回退 bottomRight。分页节点抽为 `tablePaginationWidget`，top 位置插在标题后/表头前，bottom 在页脚后；水平对齐经 `Flex(FlexProps{Justify})`（left=start/center/right=end）。旧固定左页脚改为官方默认 bottomRight。
+- **冗余复盘**：分页渲染仍复用 `Pagination` 组件，只新增位置解析/对齐包装；未复制分页控件；Flex 对齐复用既有 Flex，无新布局原语。
+- **根因与修复层**：根因=Table 只有固定页脚行、无 pagination.position 消费；修复在 Table 组件文件（props/render），未在示例层绕。
+- **方案取舍**：`Position` 用字符串切片对齐官方（最多一上一下）；将 placement 与 position 两个官方 API 标注都映射到同一 typed 字段（旧 placement 别名）；默认 bottomRight 是官方口径，既有示例指纹需重基线；不做分页 DOM 双份同步（top/bottom 各自独立 Pagination 实例，页码状态共享）。
+- **完美形态四象限**：逻辑 单测 U（`TestTablePaginationPlacements`/`TestTablePaginationJustify`）；视觉 Table 四主题 `-spec-auto`/`--audit`（dark 一次 K20 交互 flake，三连跑 2 过；单窗重跑通过）、指纹基线重建后 `-fp check` Δ=0；交互 分页点击/条数切换复用既有用例，top/bottom 双实例都走同一 setPage；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；四主题 headless/审计/指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 150→149（C11-A 24 / 真实 125），Table DIFF-007 pagination placement/position 清。
+- **未做（如实标注）**：分页 top/bottom 同时显示时各自独立渲染（官方亦如此）；invalid position 的开发期 warning 不做（桌面无 console 告警面）；Table 其余 DIFF-003/008/009 保留。
+- **提交**：本提交（`[组件] W3 Table：分页多位置`）。

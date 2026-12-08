@@ -2005,3 +2005,9 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/button_props.go` / `button_group.go` | +`ButtonGroupProps{Size,Children}` / `ButtonGroup(props)`；`ButtonProps` +`LoadingDelayMS int`；`ButtonStyles` +`Gradient *ButtonGradient`；+`ButtonGradient{From,To}` | 官方 Button.Group（已废弃到 Space.Compact）：SpaceCompact 拼边 + ConfigProvider 级联 large/small；loading.delay 毫秒定时；linear-gradient demo 的 typed 135deg 渐变面 |
 | kit | `ui/kit/button_state.go` / `button_render.go` | loading delay 定时器（Window.Post 回 UI 线程，Loading=false 复位/Dispose 停表）；rest 态渐变填充（hover/pressed/disabled 回退实色面） | 行为面：延迟到点才出 spinner；渐变只在非 hover/pressed/disabled 显示（对齐官方 ::before opacity） |
+
+## 2026-12-08 修订（W3 Table：分页多位置）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/table_props.go` / `table_render.go` | `TablePagination` +`Position []string`；常量 `TablePaginationTopLeft/TopCenter/TopRight/BottomLeft/BottomCenter/BottomRight/TopStart/TopEnd/BottomStart/BottomEnd/None`；`tablePaginationPlacements`/`tablePaginationJustify`/`tablePaginationWidget` | 官方 pagination.position/placement 多位置（position Left/Right 与 placement Start/End 同义）：最多一上一下，none 隐藏，非法回退 bottomRight；对齐 left/center/right 经 Flex.Justify；空=bottomRight |

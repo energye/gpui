@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **150 条**：C11-A 待功能化 **24** 条、真实能力缺口 **126** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **149 条**：C11-A 待功能化 **24** 条、真实能力缺口 **125** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -135,10 +135,8 @@
 | steps | DIFF | DIFF-001 | inline/navigation/panel 类型 | 其他组件能力 | 桌面可实现的能力缺口 | inline/navigation/panel(DIFF-001) |
 | steps | DIFF | DIFF-002 | maxCount 聚合 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | maxCount(DIFF-002) |
 | switch | DIFF | DIFF-007 | 按压 inner 文字微移面 | 其他组件能力 | 桌面可实现的能力缺口 | — |
-| table | DIFF | DIFF-007 | pagination placement/position | 数据/受控/高级配置 | 桌面可实现的能力缺口 | — |
 | table | DIFF | DIFF-008 | 筛选/排序进阶（filterMode/filterSearch/filterOnClose/filterDropdownProps/showSorterTooltip） | 数据/受控/高级配置 | 桌面可实现的能力缺口 | — |
 | table | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
-| table | GAP | — | 分页位置 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | table | GAP | — | 筛选进阶 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | tabs | DIFF | DIFF-002 | editable-card 增删 | 焦点/键盘 | 桌面可实现的能力缺口 | editable-card 增删(DIFF-002) |
 | tabs | DIFF | DIFF-003 | overflow 折叠/placement/自定义 bar | 浮层对齐/placement | 桌面可实现的能力缺口 | overflow/placement/自定义 bar(DIFF-003) |
@@ -169,7 +167,7 @@
 | 组件 | C11-A | 真实缺口 | C11-B | 平台 | 非组件/待删 |
 | --- | --- | --- | --- | --- | --- |
 | button | 1 | 4 | 3 | 0 | 0 | 0 |
-| table | 5 | 5 | 2 | 0 | 0 | 0 |
+| table | 5 | 4 | 2 | 0 | 0 | 0 |
 | skeleton | 0 | 5 | 2 | 0 | 0 | 0 |
 | descriptions | 0 | 7 | 3 | 0 | 0 | 0 |
 | alert | 1 | 4 | 3 | 2 | 0 | 0 |

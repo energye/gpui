@@ -135,6 +135,19 @@ func tbDemosBasic() []tbDemoDef {
 			p.Pagination = &kit.TablePagination{Enabled: true, PageSize: 2, PageSizeOptions: []int{2, 5, 10}, ShowSizeChanger: true}
 			return tbTracked("pagination", kit.Table(p))
 		}},
+		{ID: "pagination-position", Title: "分页多位置", Note: "官方 pagination.position：topLeft + bottomRight 同页双分页。", Build: func(ctx kit.BuildContext, refresh func()) kit.Widget {
+			p := kit.DefaultTableProps()
+			p.TrackID = "tb-pagination-position"
+			p.Controller = tbController("pagination-position")
+			p.Width = 600
+			p.Columns = tbBaseColumns()
+			p.Rows = tbManyRows(7)
+			p.Pagination = &kit.TablePagination{
+				Enabled: true, PageSize: 2,
+				Position: []string{kit.TablePaginationTopLeft, kit.TablePaginationBottomRight},
+			}
+			return tbTracked("pagination-position", kit.Table(p))
+		}},
 		{ID: "summary", Title: "总结栏", Note: "官方 summary：底行汇总（年龄合计）。", Build: func(ctx kit.BuildContext, refresh func()) kit.Widget {
 			p := kit.DefaultTableProps()
 			p.TrackID = "tb-summary"

@@ -723,7 +723,7 @@
       "table": "pagination",
       "parent": "pagination",
       "desc": "指定分页显示的位置， 取值为`topStart` | `topCenter` | `topEnd` |`bottomStart` | `bottomCenter` | `bottomEnd`| `none`",
-      "kit": "diff:DIFF-007"
+      "kit": "TablePagination.Position"
     },
     {
       "name": "position",
@@ -733,7 +733,7 @@
       "table": "pagination",
       "parent": "pagination",
       "desc": "指定分页显示的位置， 取值为`topLeft` | `topCenter` | `topRight` |`bottomLeft` | `bottomCenter` | `bottomRight` | `none`，请使用 `placement` 替换",
-      "kit": "diff:DIFF-007"
+      "kit": "TablePagination.Position"
     },
     {
       "name": "childrenColumnName",
@@ -4559,13 +4559,6 @@
       "why": "平台语义"
     },
     {
-      "id": "DIFF-007",
-      "item": "pagination placement/position",
-      "official": "分页位置",
-      "kit": "固定页脚行",
-      "why": "分期"
-    },
-    {
       "id": "DIFF-008",
       "item": "筛选/排序进阶（filterMode/filterSearch/filterOnClose/filterDropdownProps/showSorterTooltip）",
       "official": "树形/搜索筛选与提示",
@@ -4598,7 +4591,6 @@
       "component-token F6",
       "React 组合面",
       "表 ref",
-      "分页位置",
       "筛选进阶"
     ]
   },
@@ -4616,6 +4608,7 @@
         "自定义空状态",
         "自动高度",
         "分页设置",
+        "分页多位置",
         "总结栏",
         "单元格自动省略",
         "树形数据省略",
@@ -5124,6 +5117,22 @@
                 "kind": "fact",
                 "expr": "fact:tb.pagination.keys",
                 "expect": "1,2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "分页多位置",
+        "cases": [
+          {
+            "name": "TB-pp1 topLeft+bottomRight",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "tb-pagination-position",
+                "substr": "1"
               }
             ]
           }
