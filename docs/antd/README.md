@@ -13,6 +13,7 @@
 | API 实现面台账 | [API_LEDGER.md](./API_LEDGER.md) | 公开 API 逐条记账/三态 |
 | 能力前置 / 阻塞 / 解决路线 | [CAPABILITY_ROADMAP.md](./CAPABILITY_ROADMAP.md) | 缺什么能力、卡在哪、怎么解、排序 |
 | 差异四类归一分账 | [DIFF_TRIAGE.md](./DIFF_TRIAGE.md) / [DIFF_WHITELIST.md](./DIFF_WHITELIST.md) / [DIFF_BACKLOG.md](./DIFF_BACKLOG.md) | 白名单（C11-B/平台）/待办（C11-A/真实缺口）/方法 |
+| 差异清零执行计划（工作包/顺序/反冗余） | [COMPONENT_DIFF_CLEAR_PLAN.md](./COMPONENT_DIFF_CLEAR_PLAN.md) | 剩余差异怎么分批做、先后顺序、哪些复用/去账 |
 | 跨线问题 | [ISSUES.md](./ISSUES.md) | 非本线问题登记与回填 |
 | 历史（轮次记录/修订） | [HISTORY.md](./HISTORY.md) | 演进（只追加，不写进规则/状态） |
 | 术语/符号/口径 | [GLOSSARY.md](./GLOSSARY.md) | 状态符号、1:1 口径、DIFF、C11-A/B |
@@ -41,6 +42,7 @@
 | 某组件机器规格/用例 | spec.json |
 | 组件外观/功能（产品真值） | docs/antd/&lt;comp&gt;.md |
 | 缺什么能力/卡在哪/怎么解 | CAPABILITY_ROADMAP |
+| 剩余差异下一步怎么排/如何避免重复实现 | COMPONENT_DIFF_CLEAR_PLAN |
 | 别线问题 | ISSUES |
 | 历史演进 | HISTORY |
 | 术语/状态符号/DIFF | GLOSSARY |

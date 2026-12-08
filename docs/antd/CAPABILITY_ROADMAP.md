@@ -32,6 +32,21 @@
 | 静态方法宿主 message / modal / notification（G1/G2） | App、ConfigProvider.holderRender | ✔ 已建（2026-12-07 校正）：AppController.Message/Notification/Modal/Success/Info/Warning；holderRender 已接线 | 依赖就绪后回补 + 组合窗 |
 
 
+
+### 2026-12-08 差异清零共享能力立项（7 项，执行计划见 [COMPONENT_DIFF_CLEAR_PLAN.md](./COMPONENT_DIFF_CLEAR_PLAN.md)）
+
+> 状态真源在本表；工作包/顺序/复用边界见执行计划。均为「一次建设、多组件复用」，禁止组件内重复实现。
+
+| 能力 | 影响范围 | 状态（含证据） | 验收判据 |
+| --- | --- | --- | --- |
+| A1 component-token（F6）覆盖框架 | button/badge/alert/table/descriptions/statistic/calendar/skeleton/timeline/image/icon/theme/avatar | ⬜ 未建：`ui/theme/tokens.go:65-71` 仅全局 Tokens；`config_provider_props.go:22-24` 无 components | 组件级 token 覆盖单测 + ConfigProvider 组合窗 + 受影响组件四主题门禁 |
+| A2 ConfigProvider 级联契约补齐 | ConfigProvider/Form/PopupHost/虚拟列表/target 容器 | ⬜ 部分字段有定义零消费：`config_provider.go:31-69`；`PopupContainer/TargetContainer/PopupMatchWidth/PopupOverflow/RenderEmpty` | provider 字段消费链单测 + 组合窗 + 全窗回归 |
+| A3 统一 locale 语言包 | locale/calendar/config-provider/DateEngine/ColorPicker | ⬜ 仅 zh/en 扁平表：`locale.go:26-125` | 语言包表驱动单测 + locale 组合窗 |
+| A4 响应式断点观察器 | layout/avatar/descriptions/pagination | ⬜ 仅断点表 `grid_props.go:31-66`；`internal/util/util.go:11-14` responsiveObserver 未移植 | 断点单测 + 窗口尺寸变化真窗断言 |
+| A5 Sortable 拖拽内核 | tag/form list/list | ⬜ 仅拖拽回调 `interactive_region.go:64-77`；Table/Upload/Tree 各写一份 | 拖拽单测 + 三组件真窗交互 |
+| A6 Popup align/pointAtCenter 共享扩展 | tooltip/popover/popconfirm | ⬜ `overlay/placement.go:43-61,211-313` 已有箭头计算；`popup_chrome.go:23-81` 固定重算 | 四向 align/点对齐单测 + 三组件真窗 |
+| A7 ImagePreviewOverlay 抽取 | image/upload | ⬜ `image_widget.go:25-26,193-357` 已有预览；Upload 仅 `onPreview` 回调 | Image/Upload 共用预览单测 + 真窗 |
+
 ## 解决路线（标准方案 + 排序，2026-11-25）
 
 > 口径：趋近零差异。以下为每个能力前置的标准做法（参照 Flutter/Skia/antd），落地前须先读对应上游源码核对（upstream-standard-verify），并走「缺口补齐/全局校准」单列轮 + 受影响组件 V9。
