@@ -92,7 +92,7 @@
       "table": "Radio.Group",
       "parent": "",
       "desc": "将 RadioGroup 宽度调整为其父宽度的选项",
-      "kit": "diff:DIFF-011"
+      "kit": "RadioGroupProps.Block"
     },
     {
       "name": "buttonStyle",
@@ -164,7 +164,7 @@
       "table": "Radio.Group",
       "parent": "",
       "desc": "排列方向",
-      "kit": "diff:DIFF-009"
+      "kit": "RadioGroupProps.Orientation"
     },
     {
       "name": "size",
@@ -200,7 +200,7 @@
       "table": "Radio.Group",
       "parent": "",
       "desc": "值为 true，Radio Group 为垂直方向。与 `orientation` 同时存在，以 `orientation` 优先",
-      "kit": "diff:DIFF-009"
+      "kit": "RadioGroupProps.Vertical"
     },
     {
       "name": "onChange",
@@ -1443,25 +1443,11 @@
       "why": "能力增量"
     },
     {
-      "id": "DIFF-009",
-      "item": "orientation/vertical 纵向布局面",
-      "official": "Radio.Group vertical 纵排+按钮纵排圆角",
-      "kit": "挂账",
-      "why": "能力增量"
-    },
-    {
-      "id": "DIFF-010",
-      "item": "相邻按钮边框 -1px 折叠",
-      "official": "marginInlineEnd: -lineWidth 相邻重叠",
-      "kit": "桌面无负距（1px 双边缝近似；组内位次圆角已实现）",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-011",
-      "item": "Group block/badge 内嵌面",
+      "item": "Group badge 内嵌面",
       "official": "-block flex 铺满+badge 包裹纵排",
-      "kit": "挂账",
-      "why": "能力增量"
+      "kit": "block 布局已实现（orientation/vertical + block 铺满）；badge 内嵌面挂账",
+      "why": "badge 组合面待接"
     },
     {
       "id": "DIFF-012",
@@ -1500,7 +1486,6 @@
       "焦点回调 DIFF-007",
       "Group name DIFF-008",
       "vertical DIFF-009",
-      "-1px 边框折叠 DIFF-010",
       "block/badge DIFF-011",
       "wireframe DIFF-013"
     ]
@@ -1516,10 +1501,11 @@
         "配置方式",
         "按钮样式",
         "填底的按钮样式",
+        "纵向/block 布局",
         "功能 API 表"
       ],
       "apiRows": 29,
-      "minElements": 16
+      "minElements": 18
     },
     "sections": [
       {
@@ -2054,6 +2040,32 @@
                 "expr": "fact:rd#14.btn_checked_bg",
                 "expect": "token:colorPrimary",
                 "note": "solid checked bg=colorPrimary"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "纵向/block 布局",
+        "cases": [
+          {
+            "name": "R-r1 orientation vertical + block",
+            "theme": "",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:rd#16.vertical",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#16.block",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:rd#17.vertical",
+                "expect": true
               }
             ]
           }

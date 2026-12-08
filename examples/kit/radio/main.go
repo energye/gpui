@@ -39,13 +39,14 @@ const windowW, windowH = 1200, 800
 
 // 官方 demo h3 标题 verbatim（读数卡名）。
 const (
-	rdBasic  = "基本"
-	rdDis    = "不可用"
-	rdSize   = "大小"
-	rdGroup  = "单选组合"
-	rdOption = "Radio.Group 组合 - 配置方式"
-	rdBtn    = "按钮样式"
-	rdSolid  = "填底的按钮样式"
+	rdBasic    = "基本"
+	rdDis      = "不可用"
+	rdSize     = "大小"
+	rdGroup    = "单选组合"
+	rdOption   = "Radio.Group 组合 - 配置方式"
+	rdBtn      = "按钮样式"
+	rdSolid    = "填底的按钮样式"
+	rdVertical = "纵向/block 布局"
 )
 
 var (
@@ -125,6 +126,11 @@ func rdFixtures() []rdFixture {
 			DefaultValue: "a", OptionType: "button", ButtonStyle: kit.RadioStyleSolid, OnChange: func(string) {}}},
 		{ID: "rd#15", Demo: rdSolid, Group: &kit.RadioGroupProps{TrackID: "rd#15", Options: rdCitiesBDis,
 			DefaultValue: "c", OptionType: "button", ButtonStyle: kit.RadioStyleSolid, OnChange: func(string) {}}},
+		// 纵向/block：orientation=vertical（vertical 别名同义）+ block 铺满。
+		{ID: "rd#16", Demo: rdVertical, Group: &kit.RadioGroupProps{TrackID: "rd#16", Options: rdPlain,
+			Orientation: "vertical", Block: true, Width: 360, OnChange: func(string) {}}},
+		{ID: "rd#17", Demo: rdVertical, Group: &kit.RadioGroupProps{TrackID: "rd#17", Options: rdPlain,
+			Vertical: true, OnChange: func(string) {}}},
 	}
 }
 
@@ -151,6 +157,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 			}
 			out[id+"disabled"] = g.Disabled
 			out[id+"options"] = float64(len(g.Options))
+			out[id+"vertical"] = kit.RadioGroupVertical(g)
+			out[id+"block"] = g.Block
 			continue
 		}
 		r := kit.ResolveRadio(tokens, f.Props)
@@ -215,6 +223,7 @@ func radioPageMeta() doc.Meta {
 			{Title: rdOption, Note: "官方 radiogroup-options：plain/带失效项/button 形态四组。", Build: func(ctx kit.BuildContext) kit.Widget { return rdCol(rdOption) }},
 			{Title: rdBtn, Note: "官方 radiobutton：plain/b 失效/整组失效。", Build: func(ctx kit.BuildContext) kit.Widget { return rdCol(rdBtn) }},
 			{Title: rdSolid, Note: "官方 radiobutton-solid：solid 选中 primary 底白字。", Build: func(ctx kit.BuildContext) kit.Widget { return rdCol(rdSolid) }},
+			{Title: rdVertical, Note: "官方 orientation/vertical：纵向布局 + block 铺满（360 宽）与 vertical 别名。", Build: func(ctx kit.BuildContext) kit.Widget { return rdCol(rdVertical) }},
 		},
 		API: radioAPITable(),
 	}

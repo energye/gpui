@@ -4710,3 +4710,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；四主题 headless/审计/指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 150→149（C11-A 24 / 真实 125），Table DIFF-007 pagination placement/position 清。
 - **未做（如实标注）**：分页 top/bottom 同时显示时各自独立渲染（官方亦如此）；invalid position 的开发期 warning 不做（桌面无 console 告警面）；Table 其余 DIFF-003/008/009 保留。
 - **提交**：本提交（`[组件] W3 Table：分页多位置`）。
+
+### W3 Radio 片：纵向/block + 相邻边框 -1px（2026-12-08）
+
+- **实现**：`RadioGroupProps.Orientation`（horizontal 默认/vertical）与 deprecated `Vertical` 别名（显式 horizontal 优先）；`Block` + `Width` 让每项按宿主宽铺满（纵向 Column）；`Radio.Button` 组相邻间距改 -1px（官方 marginInlineStart:-1 等价），相邻双边框叠成 1px。
+- **冗余复盘**：纵向复用 Column/Row 布局；block 复用 SizedBox 定宽；-1px 只改布局间距、仍由现有 Radio.Button 绘制单侧圆角/边框，无新边框折叠算法；未引入第二套 Radio 组状态。
+- **根因与修复层**：根因=Group 只 Row 横排、按钮组双边框各画 1px；修复在 radio state/props 组件专属层，未在示例层绕。
+- **方案取舍**：`Vertical` 保留为 typed 别名（非 visual 双轨，统一走 RadioGroupVertical）；`Block` 需要宿主宽度，用 `Width` 显式传入（0=内容宽，不做自动测量）；-1px 负间距只作用于按钮组，plain 组仍 marginXS；选项级 required（仅 web input 属性）不伪造渲染面，DIFF-014 保留。
+- **完美形态四象限**：逻辑 单测 U（`TestRadioGroupVertical`/`TestRadioGroupSpacing` + 既有 toggle/focus 用例）；视觉 Radio 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 纵向/block 点击与 roving focus 复用既有状态机；动态 无新增动效。
+- **验收证据**：`go test ./ui/kit ./examples/kit/radio` 绿；四主题双车道+指纹 0 红；api-audit red=0（orientation/vertical/block 标注）、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 149→147（C11-A 24 / 真实 123），Radio DIFF-009/010 清，DIFF-011 收窄为 badge。
+- **未做（如实标注）**：badge 内嵌面 DIFF-011 余项；Group name DIFF-008、焦点回调 DIFF-007、wireframe DIFF-013、选项级 required/属性列头 DIFF-014 保留；block 不做父宽自动测量（需宿主给 Width）。
+- **提交**：本提交（`[组件] W3 Radio：纵向/block + 相邻边框折叠`）。

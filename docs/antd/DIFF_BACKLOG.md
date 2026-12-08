@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **149 条**：C11-A 待功能化 **24** 条、真实能力缺口 **125** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **147 条**：C11-A 待功能化 **24** 条、真实能力缺口 **123** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -109,9 +109,7 @@
 | progress | DIFF | DIFF-003 | percentPosition/gapPlacement | 浮层对齐/placement | 桌面可实现的能力缺口 | percentPosition(DIFF-003) |
 | radio | DIFF | DIFF-007 | onFocus/onBlur/ref focus()/blur() | 焦点/键盘 | 桌面可实现的能力缺口 | 焦点回调 DIFF-007 |
 | radio | DIFF | DIFF-008 | Group name | 数据/受控/高级配置 | 桌面可实现的能力缺口 | Group name DIFF-008 |
-| radio | DIFF | DIFF-009 | orientation/vertical 纵向布局面 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | vertical DIFF-009 |
-| radio | DIFF | DIFF-010 | 相邻按钮边框 -1px 折叠 | 其他组件能力 | 相邻边框 -1px 折叠属可感知布局差 | -1px 边框折叠 DIFF-010 |
-| radio | DIFF | DIFF-011 | Group block/badge 内嵌面 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | block/badge DIFF-011 |
+| radio | DIFF | DIFF-011 | Group badge 内嵌面 | 数据/受控/高级配置 | block 布局已实现（orientation/vertical+block 铺满），badge 组合面待接 | badge 内嵌面(DIFF-011) |
 | radio | DIFF | DIFF-013 | wireframe | 其他组件能力 | 桌面可实现的能力缺口 | wireframe DIFF-013 |
 | radio | DIFF | DIFF-014 | OptionType onChange/required/属性列头（选项级 web 回调面） | 数据/受控/高级配置 | 桌面可实现的能力缺口 | — |
 | rate | DIFF | DIFF-001 | tooltips 浮层 | 组件专属能力 | 桌面可实现的能力缺口 | tooltips DIFF-001 |
@@ -172,7 +170,7 @@
 | descriptions | 0 | 7 | 3 | 0 | 0 | 0 |
 | alert | 1 | 4 | 3 | 2 | 0 | 0 |
 | timeline | 0 | 7 | 4 | 0 | 0 | 0 |
-| radio | 0 | 7 | 1 | 0 | 0 | 1 |
+| radio | 0 | 5 | 1 | 0 | 0 | 1 |
 | statistic | 0 | 5 | 3 | 0 | 2 | 0 |
 | badge | 1 | 3 | 2 | 0 | 0 | 1 |
 | avatar | 0 | 4 | 0 | 3 | 3 | 0 |

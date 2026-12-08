@@ -103,6 +103,14 @@ type RadioGroupProps struct {
 	OptionType string
 	// Size: large | medium | small（Radio.Button 面高/圆角档）.
 	Size string
+	// Orientation: horizontal (default) | vertical（官方 orientation）.
+	Orientation string
+	// Vertical is the deprecated alias of orientation=vertical.
+	Vertical bool
+	// Block makes each option a block-level row (official block).
+	Block bool
+	// Width is the host-measured group width for block rows (0=content width).
+	Width float64
 	// OnChange fires with the selected value（官方 onChange(e)）.
 	OnChange func(value string)
 	TrackID  string

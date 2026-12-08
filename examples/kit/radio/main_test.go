@@ -22,8 +22,8 @@ import (
 // TestRadioFixtures_DriftGuard 守卫窗/spec/facts 三方同源.
 func TestRadioFixtures_DriftGuard(t *testing.T) {
 	fx := rdFixtures()
-	if len(fx) != 16 {
-		t.Fatalf("fixtures = %d want 16", len(fx))
+	if len(fx) != 18 {
+		t.Fatalf("fixtures = %d want 18", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "rd#"+itoa(i) {
@@ -46,8 +46,8 @@ func TestRadioFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 9 {
-		t.Fatalf("spec sections = %d want 9", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 10 {
+		t.Fatalf("spec sections = %d want 10", len(spec.Case.Structure.Sections))
 	}
 	if spec.Case.Structure.APIRows != 29 {
 		t.Fatalf("apiRows = %d want 29", spec.Case.Structure.APIRows)
@@ -62,8 +62,8 @@ func TestRadioFixtures_DriftGuard(t *testing.T) {
 			n++
 		}
 	}
-	if n != 137 {
-		t.Fatalf("facts total = %d want 137", n)
+	if n != 175 {
+		t.Fatalf("facts total = %d want 175", n)
 	}
 }
 

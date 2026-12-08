@@ -180,12 +180,38 @@ func (s *radioGroupState) Build(ctx BuildContext) Widget {
 		}
 		items = append(items, TrackedRect(s.props.TrackID+"opt"+itoaKit(i), SizedBox(w, h, Radio(p))))
 	}
-	spacing := 0.0
-	if !asButton {
-		// 相邻 wrapper 右距 marginXS（末项 0——RowSpacing 近似桌面等价）。
-		spacing = ResolveRadio(ctx.Theme(), RadioProps{}).WrapperMarginEnd
+	vertical := RadioGroupVertical(s.props)
+	if vertical {
+		if s.props.Block {
+			for i := range items {
+				items[i] = SizedBox(s.props.Width, 0, items[i])
+			}
+		}
+		return ColumnSpacing(0, items...)
 	}
+	spacing := radioGroupSpacing(s.props, asButton, ResolveRadio(ctx.Theme(), RadioProps{}).WrapperMarginEnd)
 	return RowSpacing(spacing, items...)
+}
+
+// RadioGroupVertical resolves orientation: explicit horizontal wins over the
+// deprecated vertical alias; unset defaults horizontal.
+func RadioGroupVertical(p RadioGroupProps) bool {
+	if p.Orientation != "" {
+		return p.Orientation == "vertical"
+	}
+	return p.Vertical
+}
+
+// radioGroupSpacing is the adjacent spacing; Radio.Button rows collapse the
+// 1px double border with a -1px negative gap (official marginInlineStart -1).
+func radioGroupSpacing(p RadioGroupProps, asButton bool, marginXS float64) float64 {
+	if asButton {
+		return -1
+	}
+	if RadioGroupVertical(p) {
+		return 0
+	}
+	return marginXS
 }
 
 // selectOption sets the single value and fires onChange（官方 toggleOption）.

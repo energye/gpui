@@ -2011,3 +2011,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/table_props.go` / `table_render.go` | `TablePagination` +`Position []string`；常量 `TablePaginationTopLeft/TopCenter/TopRight/BottomLeft/BottomCenter/BottomRight/TopStart/TopEnd/BottomStart/BottomEnd/None`；`tablePaginationPlacements`/`tablePaginationJustify`/`tablePaginationWidget` | 官方 pagination.position/placement 多位置（position Left/Right 与 placement Start/End 同义）：最多一上一下，none 隐藏，非法回退 bottomRight；对齐 left/center/right 经 Flex.Justify；空=bottomRight |
+
+## 2026-12-08 修订（W3 Radio：纵向/block + 相邻边框折叠）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/radio_props.go` / `radio_state.go` | `RadioGroupProps` +`Orientation string`/`Vertical bool`/`Block bool`/`Width float64`；+`RadioGroupVertical(p)`（导出）；`radioGroupSpacing` | orientation=vertical（vertical 为 deprecated 别名，显式 horizontal 优先）；Block 时块级行按 Width 铺满；Radio.Button 相邻间距 -1px 折叠双边缝（官方 marginInlineStart:-1） |
