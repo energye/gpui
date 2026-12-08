@@ -39,22 +39,34 @@ type ResolvedButton struct {
 
 // ResolveButton merges props > theme seed（color→三元组 + variant 消费矩阵）.
 func ResolveButton(seed theme.Tokens, p ButtonProps) ResolvedButton {
-	height, fontSize, padH := seed.ControlHeight, seed.FontSize,
-		seed.PaddingContentHorizontal-seed.LineWidth
+	height := seed.ControlHeight
+	fontSize := theme.ComponentTokenNumber(seed, "Button", "contentFontSize", seed.FontSize)
+	fontSizeSM := theme.ComponentTokenNumber(seed, "Button", "contentFontSizeSM", seed.FontSize)
+	fontSizeLG := theme.ComponentTokenNumber(seed, "Button", "contentFontSizeLG", seed.FontSizeLG)
+	padH := theme.ComponentTokenNumber(seed, "Button", "paddingInline", seed.PaddingContentHorizontal-seed.LineWidth)
+	padHSM := theme.ComponentTokenNumber(seed, "Button", "paddingInlineSM", 8-seed.LineWidth)
+	padHLG := theme.ComponentTokenNumber(seed, "Button", "paddingInlineLG", seed.PaddingContentHorizontal-seed.LineWidth)
 	// 官方 button borderRadius：medium=borderRadius(6)、large=borderRadiusLG(8)、small=borderRadiusSM(4)。
 	radius := seed.Radius
 	switch p.Size {
 	case ButtonSizeSmall:
-		height, fontSize = seed.ControlHeightSM, seed.FontSize
-		padH = 8 - seed.LineWidth
+		height, fontSize, padH = seed.ControlHeightSM, fontSizeSM, padHSM
 		radius = seed.RadiusSM
 	case ButtonSizeLarge:
-		height, fontSize = seed.ControlHeightLG, seed.FontSizeLG
+		height, fontSize, padH = seed.ControlHeightLG, fontSizeLG, padHLG
 		radius = seed.RadiusLG
+	}
+	fontWeight := theme.ComponentTokenNumber(seed, "Button", "fontWeight", 400)
+	iconGap := theme.ComponentTokenNumber(seed, "Button", "iconGap", seed.MarginXS)
+	iconSize := theme.ComponentTokenNumber(seed, "Button", "onlyIconSize", fontSize)
+	if p.Size == ButtonSizeSmall {
+		iconSize = theme.ComponentTokenNumber(seed, "Button", "onlyIconSizeSM", iconSize)
+	} else if p.Size == ButtonSizeLarge {
+		iconSize = theme.ComponentTokenNumber(seed, "Button", "onlyIconSizeLG", iconSize)
 	}
 	r := ResolvedButton{
 		Height: height, PadH: padH, Radius: radius, FontSize: fontSize,
-		FontWeight: 400, IconGap: seed.MarginXS, IconSize: fontSize,
+		FontWeight: fontWeight, IconGap: iconGap, IconSize: iconSize,
 		HasTitle: p.Title != "", IconOnly: p.Title == "" && p.Icon != "",
 		Loading: p.Loading,
 	}
@@ -100,8 +112,54 @@ func ResolveButton(seed theme.Tokens, p ButtonProps) ResolvedButton {
 	if p.Styles.Color != nil {
 		face.Text = *p.Styles.Color
 	}
+	face = applyButtonTokenColors(seed, color, p.Variant, p.Ghost, face)
 	r.Face = face
 	return r
+}
+
+// applyButtonTokenColors consumes official Button component-token color fields.
+func applyButtonTokenColors(seed theme.Tokens, color, variant string, ghost bool, face buttonFace) buttonFace {
+	get := func(key string, def theme.Color) theme.Color {
+		return theme.ComponentTokenColor(seed, "Button", key, def)
+	}
+	if ghost {
+		face.Bg = get("ghostBg", face.Bg)
+		face.HoverBg = get("ghostBg", face.HoverBg)
+		face.ActiveBg = get("ghostBg", face.ActiveBg)
+		if color == ButtonColorDefault {
+			face.Text = get("defaultGhostColor", face.Text)
+			face.HoverText = get("defaultGhostColor", face.HoverText)
+			face.ActiveText = get("defaultGhostColor", face.ActiveText)
+			face.Border = get("defaultGhostBorderColor", face.Border)
+			face.HoverBorder = get("defaultGhostBorderColor", face.HoverBorder)
+			face.ActiveBorder = get("defaultGhostBorderColor", face.ActiveBorder)
+		}
+	}
+	switch color {
+	case ButtonColorDefault:
+		face.Text = get("defaultColor", face.Text)
+		face.Bg = get("defaultBg", face.Bg)
+		face.Border = get("defaultBorderColor", face.Border)
+		face.HoverBg = get("defaultHoverBg", face.HoverBg)
+		face.HoverText = get("defaultHoverColor", face.HoverText)
+		face.HoverBorder = get("defaultHoverBorderColor", face.HoverBorder)
+		face.ActiveBg = get("defaultActiveBg", face.ActiveBg)
+		face.ActiveText = get("defaultActiveColor", face.ActiveText)
+		face.ActiveBorder = get("defaultActiveBorderColor", face.ActiveBorder)
+	case ButtonColorPrimary:
+		face.Text = get("primaryColor", face.Text)
+	case ButtonColorDanger, ButtonColorDangerous:
+		face.Text = get("dangerColor", face.Text)
+	}
+	switch variant {
+	case ButtonVariantSolid:
+		face.Text = get("solidTextColor", face.Text)
+	case ButtonVariantText:
+		face.Text = get("textTextColor", face.Text)
+		face.HoverText = get("textTextHoverColor", face.HoverText)
+		face.ActiveText = get("textTextActiveColor", face.ActiveText)
+	}
+	return face
 }
 
 // buttonFaceFor builds the per color×variant paint face（官方 variant.ts

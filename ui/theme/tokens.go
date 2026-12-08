@@ -286,6 +286,11 @@ type Tokens struct {
 	BoxShadowSecondary  string
 	BoxShadowTertiary   string
 	BoxShadowCard       string
+
+	// Components carries per-component token overrides (ConfigProvider
+	// theme.components). Pointer keeps Tokens comparable; resolve helpers live
+	// in component_tokens.go.
+	Components *ComponentTokenSet
 }
 
 // Space returns n × Spacing.

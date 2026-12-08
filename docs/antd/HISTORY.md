@@ -4611,3 +4611,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tooltip ./examples/kit/popover ./examples/kit/popconfirm` 绿；四主题 `-spec-auto`/`--audit` 三组件全绿；api-audit red=0；coverage PASS；headless 全窗 92 窗 build_fail=0/run_fail=0；全窗真窗 92 窗基线与已知红一致，Table 审计随机 flake 登记 K20（单窗 3 连跑 0/0/2，非 A6 相关），input/color-picker 单窗复跑通过。DIFF_BACKLOG 163→160（C11-A 24 / 真实 136）；spec differences 296→293、gaps 247→244。
 - **未做（如实标注）**：A1/A2/A3/A4/A5/A7 未开工；Table audit flake 进 K20 待机器线定位；Popup align 自定义仍归 DIFF-002 web 面。
 - **提交**：本提交（`[组件] A6 Popup arrow.pointAtCenter 共享能力`）。
+
+### 共享能力轮 A1：component-token 覆盖框架 + Button pilot（2026-12-08）
+
+- **实现**：`theme` 增 `Tokens.Components *ComponentTokenSet`、`WithComponentTokens` 合并（父 set 不突变）、`LookupComponentToken` 与 `ComponentTokenNumber/Color/String` helper；`ConfigProviderProps.Components` 接 `theme.components` 层级并在 `ProvideScope` 合并；Button `ResolveButton` 首批消费 contentFontSize/SM/LG、paddingInline/SM/LG、fontWeight、iconGap、onlyIconSize/SM/LG、default/primary/danger/solid/text/ghost 色组 token，默认值与官方 prepareComponentToken 对齐（修正 paddingInlineLG=paddingContentHorizontal-lineWidth）。其余组件按各自组件 token 行后续接入，框架不复制。
+- **冗余复盘**：token 合并/解析只在 `ui/theme/component_tokens.go` 一处；组件 Resolve 只声明读取键与默认值，没有第二套 token 系统；ConfigProvider 通过已有 scope.Theme 继承链传递，不另造 context。
+- **根因与修复层**：F6 根因=只有整包 Tokens 覆盖，无组件级 token 通道；修复在 theme 共享层 + ConfigProvider + Button 消费，未在示例层绕。
+- **方案取舍**：组件 token 以字符串 map 承载（数字/颜色/字符串），保持 `Tokens` 可比较（指针字段）并避免 theme 依赖具体组件类型；Button 为 pilot，其余组件 token 声明按 backlog 各自接入；`paddingInlineLG` 默认修正为官方 `paddingContentHorizontal-lineWidth`（不是 `paddingContentHorizontalLG-lineWidth`）。
+- **完美形态四象限**：逻辑 单测 U（`TestComponentTokensMergeAndLookup`、`TestButtonComponentTokens`、`TestConfigProviderComponentTokensScope`）；视觉 Button 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0；交互 既有 Button 用例 U；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/theme ./ui/kit ./examples/kit/button` 绿；Button 四主题双车道 + 指纹 0 红；api-audit red=0；全窗 headless 92 窗 build_fail=0/run_fail=0；全窗真窗 92 窗基线与已知红一致，仅 Cascader 随机 flake（单窗复跑通过），Table 复跑通过；DIFF_BACKLOG 维持 160（C11-A 24 / 真实 136），spec differences 293 / gaps 244。
+- **未做（如实标注）**：A1 仅框架 + Button pilot；Badge/Alert/Table/Descriptions/Statistic/Calendar/Skeleton/Timeline/Image/Icon/Theme/Avatar 的组件 token 字段接入仍按各自 backlog 行继续；Cascader 全窗偶发 flake 已在 K20 家族观察，单窗正常。
+- **提交**：本提交（`[组件] A1 component-token 覆盖框架 + Button pilot`）。

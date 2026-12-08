@@ -23,6 +23,10 @@ type ConfigProviderProps struct {
 	// 在 gpui 用已派生 Tokens 直供，暗色/紧凑/品牌由调用方派生）.
 	Theme *theme.Tokens
 
+	// Components 组件级 token 覆盖（官方 theme.components:
+	// map[组件名]map[token名]字符串值，数字/颜色/字符串由组件 Resolve 解析）.
+	Components map[string]map[string]string
+
 	// ComponentSize 全局控件尺寸档.
 	Size    SizeType
 	SizeSet bool

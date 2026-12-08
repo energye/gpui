@@ -28,7 +28,7 @@
 
 | ID | 共享能力 | 缺口（源码事实） | 复用消费者（台账行） | 建设落点 | 验收 |
 | --- | --- | --- | --- | --- | --- |
-| A1 | component-token（F6）覆盖框架 | `ui/theme/tokens.go:65-71` 仅全局 Tokens；`config_provider_props.go:22-24` 只收整包 Tokens，无 `components:{...}` | button、badge、alert、table、descriptions、statistic、calendar、skeleton、timeline、image、icon、theme、avatar 等约 14 行 | `ui/theme` 增组件 token 表/解析；`ConfigProviderProps` 增组件级覆盖；各 `ResolveX(seed,props)` 接入 | 组件级 token 覆盖单测 + ConfigProvider 组合窗 + 受影响组件四主题门禁 |
+| A1 | component-token（F6）覆盖框架 | `ui/theme/tokens.go:65-71` 仅全局 Tokens；`config_provider_props.go:22-24` 只收整包 Tokens，无 `components:{...}` | button、badge、alert、table、descriptions、statistic、calendar、skeleton、timeline、image、icon、theme、avatar 等约 14 行 | **🟡 框架已完成（2026-12-08）：`theme.ComponentTokenSet` + ConfigProvider `Components` + helper；Button pilot 已接入；其余组件按各自 token 行接入** | 框架单测 + Button token 单测；其余组件接入后补四主题门禁 |
 | A2 | ConfigProvider 级联契约补齐 | `config_provider.go:31-69` 已注入 scope；`PopupContainer/TargetContainer/PopupMatchWidth/PopupOverflow/RenderEmpty` 有字段无消费者；Form/Virtual/Warning/AutoInsertSpace 未接 | config-provider DIFF-004/005/009、form DIFF-010；affix/BackTop target、PopupHost 容器消费者 | `ui/kit/config_provider*.go` + `internal/scope` + `popup_host`/表单/虚拟列表接线 | provider 各字段有消费链单测；ConfigProvider 组合窗；全窗回归（共享层） |
 | A3 | 统一 locale 语言包 | `locale.go:26-125` 仅 zh/en 扁平表；DateEngine/ColorPicker 私有文案表 | locale DIFF-001/002、calendar DIFF-003、config-provider locale 部分 | `ui/kit/locale.go` + DateEngine/ColorPicker 私有表并入；支持注册表/深合并 | 语言包表驱动单测 + locale 组合窗 + 四主题 |
 | A4 | 响应式断点观察器 | 仅 `grid_props.go:31-66` 断点表；`internal/util/util.go:11-14` 注明 responsiveObserver 未移植；Layout/Masonry/Steps/Table 各自 ad hoc | layout DIFF-001、avatar DIFF-007、descriptions DIFF-004、pagination DIFF-003（responsive） | `ui/kit/internal/behavior`（或 shared）统一断点表 + 尺寸观察 + `Window.OnResize` 接线 | 断点单测 + 改变窗口尺寸真窗断言 |
@@ -142,7 +142,7 @@
 
 | 工作包 | 项数 | 状态 |
 | --- | ---: | --- |
-| A1–A7 共享能力 | 7 | 🟡 进行中（A6 已完成；A1/A2/A3/A4/A5/A7 未开工） |
+| A1–A7 共享能力 | 7 | 🟡 进行中（A6 完成；A1 框架+Button pilot 完成、其余组件 token 接入待做；A2/A3/A4/A5/A7 未开工） |
 | B1 大组件专属 | 约 18 | ⬜ 未开工 |
 | B2 小组件专属 | 约 25+ | ⬜ 未开工 |
 | C 接线复用 | 10 类 | ⬜ 未开工 |

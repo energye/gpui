@@ -33,6 +33,9 @@ func (w configProviderWidget) ProvideScope(parent scope.Ctx) scope.Ctx {
 	if p.Theme != nil {
 		parent.Theme = *p.Theme
 	}
+	if len(p.Components) > 0 {
+		parent.Theme = parent.Theme.WithComponentTokens(p.Components)
+	}
 	if p.SizeSet {
 		parent.Size = p.Size
 	}

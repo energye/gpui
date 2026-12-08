@@ -1938,3 +1938,11 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/tooltip_props.go` / `popover_props.go` / `popconfirm_props.go` | `TooltipProps`/`PopoverProps` +`ArrowPointAtCenter bool`；`PopconfirmProps` +`Arrow bool`/`ArrowSet bool`/`ArrowPointAtCenter bool` | 官方 arrow 的显示开关与 `{pointAtCenter:true}`：角位箭头指向锚点中心；默认保持固定 12/8 内缩 |
 | kit | `ui/kit/popup_chrome.go` | +`PopupArrowBoxPoint(...)`，`PopupArrowBox` 改为其默认 false 包装 | 共享箭头盒定位单点，Tooltip/Popover/Popconfirm 统一消费 |
+
+## 2026-12-08 修订（A1 component-token 共享覆盖框架）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| theme | `ui/theme/component_tokens.go` / `tokens.go` | `Tokens` +`Components *ComponentTokenSet`；`ComponentTokenSet`；`Tokens.WithComponentTokens`/`LookupComponentToken`；`ComponentTokenNumber/Color/String` | 官方 `theme.components` 的共享覆盖框架：map[组件名]map[token名]字符串值，数字/颜色/字符串 helper 解析并回退官方默认 |
+| kit | `ui/kit/config_provider_props.go` / `config_provider.go` | `ConfigProviderProps` +`Components map[string]map[string]string` | provider 子树叶合并组件级 token 覆盖，不突变父 Tokens |
+| kit | `ui/kit/button_theme.go` | `ResolveButton` 消费 Button 组件 token（contentFontSize/SM/LG、paddingInline/SM/LG、fontWeight、iconGap、onlyIconSize/SM/LG、default/primary/danger/solid/text/ghost 色组） | 首批 pilot；默认值与官方 prepareComponentToken 对齐（paddingInlineLG 修正为 paddingContentHorizontal-lineWidth） |
