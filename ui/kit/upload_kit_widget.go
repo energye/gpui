@@ -41,9 +41,8 @@ type UploadInstanceWidget struct {
 	// onChanged rebuilds the owning widget state after file add/remove so the
 	// declarative host re-renders the new list size.
 	onChanged func()
-	// 拖拽排序活态（文本列表）。
-	dragFrom, dragRow int
-	dragging          bool
+	// 拖拽排序活态（共享 behavior.Sortable 索引内核）。
+	sortable behavior.Sortable
 }
 
 // rowAt maps a list-local y to a file row index (-1 = none).
@@ -64,26 +63,29 @@ func (in *UploadInstanceWidget) onDragMove(x, y float64) {
 	if !in.props.DragSorting || !in.props.ShowUploadList {
 		return
 	}
-	if !in.dragging {
-		in.dragFrom = in.rowAt(y)
-		in.dragging = true
+	row := in.rowAt(y)
+	if row < 0 {
+		return
 	}
-	in.dragRow = in.rowAt(y)
+	if !in.sortable.Active {
+		in.sortable.Start(row)
+	}
+	in.sortable.Update(row, len(in.core.FileList()))
 }
 
 // onDragEnd commits the drag-sorting reorder.
 func (in *UploadInstanceWidget) onDragEnd() {
-	if in.dragging && in.props.DragSorting && in.dragFrom >= 0 && in.dragRow >= 0 && in.dragFrom != in.dragRow {
-		if in.core.ReorderFiles(in.dragFrom, in.dragRow) {
+	from, to, moved := in.sortable.End()
+	if moved && in.props.DragSorting {
+		if in.core.ReorderFiles(from, to) {
 			in.refresh()
 			in.notifyChanged()
 		}
 		if in.props.OnReorder != nil {
-			in.props.OnReorder(in.dragFrom, in.dragRow)
+			in.props.OnReorder(from, to)
 		}
 	}
-	in.dragging = false
-	in.dragFrom, in.dragRow = -1, -1
+	in.sortable.Cancel()
 }
 
 // UploadPaintResolved carries Upload paint geometry (官方 6.5.1 DOM 读数).

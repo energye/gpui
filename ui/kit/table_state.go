@@ -10,7 +10,10 @@
 
 package kit
 
-import "github.com/energye/gpui/ui/rendering"
+import (
+	"github.com/energye/gpui/ui/kit/internal/behavior"
+	"github.com/energye/gpui/ui/rendering"
+)
 
 // table_state.go — Table 声明式 Widget 的 state（管道状态 + 控制器接线）。
 
@@ -25,21 +28,21 @@ type tableState struct {
 	StateBase
 	props TableProps
 
-	sort        map[string]*tableSortEntry
-	sortSeq     int
-	filters     map[string][]string
-	page        int
-	pageSizeVal int
-	selected    map[string]bool
+	sort          map[string]*tableSortEntry
+	sortSeq       int
+	filters       map[string][]string
+	page          int
+	pageSizeVal   int
+	selected      map[string]bool
 	selectedOrder []string
-	expanded    map[string]bool
-	edits       map[string]map[string]any
-	selInit     bool
-	expandInit  bool
+	expanded      map[string]bool
+	edits         map[string]map[string]any
+	selInit       bool
+	expandInit    bool
 
 	openFilter    string
 	headerScrollX float64
-	dragRow       int
+	sortable      behavior.Sortable
 
 	model   tableModel
 	wake    func()
@@ -61,7 +64,7 @@ func (s *tableState) Build(ctx BuildContext) Widget {
 	s.wake = func() { s.SetState(func() {}) }
 	if !s.mounted {
 		s.page = 1
-		s.dragRow = -1
+		s.sortable.Cancel()
 		s.mounted = true
 	}
 	s.ctrl.state = s

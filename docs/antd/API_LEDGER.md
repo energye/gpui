@@ -1982,3 +1982,12 @@
 | kit | `ui/kit/descriptions_props.go` / `descriptions_widget.go` | `DescriptionsProps` +`ColumnMap map[string]int`/`Screens`；+`DescriptionsColumn(p)`/`DescriptionsDefaultColumnMap` | 官方 `column: Record<Breakpoint>`：显式 Column → 用户 map → 官方默认 map（xxxl4/xxl3/xl3/lg3/md3/sm2/xs1） |
 | kit | `ui/kit/pagination_props.go` | `PaginationProps` +`Responsive bool`/`Screens`/`SizeSet`；+`PaginationSize(p)` | 官方 responsive：未显式尺寸且 xs→small（item 24） |
 | kit | `ui/kit/layout_props.go` / `layout_widget.go` | `SiderProps` +`Screens ScreenMap`；+`SiderBreakpointCollapsed(p)`/`SiderInstance.Width()`；`OnBreakpoint(broken)` 在断点结果变化时派发 | 官方 `breakpoint` 的 max-width 自动收拢；用户 trigger 开关不被逐帧覆盖（断点结果变化才重施/回调） |
+
+## 2026-12-08 修订（A5 Sortable 拖拽内核）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| behavior | `ui/kit/internal/behavior/sortable.go` | `Sortable`（From/To/Active）；`Start/Update/UpdateBy/End/Cancel`；`SortableMove[T](items,from,to)` | 共享拖拽索引内核：from→to 跟踪、按 item 单位换算、clamp 到 [0,count)、End 一次提交；数据重排泛型 helper 返回新切片不改源 |
+| kit | `ui/kit/upload_kit_widget.go` | Upload 文本列表拖拽改走 `behavior.Sortable`（rowAt→Start/Update，End→ReorderFiles+OnReorder） | 移除私有 dragFrom/dragRow/dragging 三字段 |
+| kit | `ui/kit/table_state.go` / `table_render.go` | Table 行拖拽（OnDragDelta→Start+UpdateBy(rowExtent)）与列拖拽（dragColumnTo→Start+Update，dropColumn→End）走共享内核 | 行/列两套索引计算收敛，删除私有 dragRow 状态 |
+| kit | `ui/kit/tree_render.go` | Tree 拖拽行索引经共享内核跟踪（Start/Update，End/Cancel 收尾） | 节点 key/dropPos 语义保留在组件层 |

@@ -654,20 +654,17 @@ func (s *tableState) bodyCell(ctx BuildContext, r TableResolved, l tableLeaf, rv
 				Label:       "drag-" + rv.Key,
 				DragCapture: true,
 				OnDragDelta: func(dx, dy float64) {
-					target := rv.Index + int(dy/r.RowExtent)
-					if target < 0 {
-						target = 0
+					if !s.sortable.Active {
+						s.sortable.Start(rv.Index)
 					}
-					if target >= len(s.model.rows) {
-						target = len(s.model.rows) - 1
-					}
-					s.dragRow = target
+					s.sortable.UpdateBy(dy, r.RowExtent, len(s.model.rows))
 				},
 				OnDragEnd: func() {
-					if s.props.OnRowDrag != nil && s.dragRow >= 0 {
-						s.props.OnRowDrag(rv.Index, s.dragRow)
+					from, to, moved := s.sortable.End()
+					if moved && s.props.OnRowDrag != nil {
+						s.props.OnRowDrag(from, to)
 					}
-					s.dragRow = -1
+					s.sortable.Cancel()
 				},
 			})
 		decor := tableCellDecor(theme.RGBA(0, 0, 0, 0), r.BorderColor, p.Bordered)
@@ -757,6 +754,15 @@ func boolPtr(v bool) *bool { return &v }
 
 // ---- column drag ----
 
+func (s *tableState) columnIndex(l tableLeaf) int {
+	for i, leaf := range s.model.leaves {
+		if leaf.key == l.key {
+			return i
+		}
+	}
+	return -1
+}
+
 func (s *tableState) dragColumnTo(l tableLeaf, x float64) {
 	target := 0
 	acc := 0.0
@@ -771,24 +777,20 @@ func (s *tableState) dragColumnTo(l tableLeaf, x float64) {
 		acc += leaf.width
 		target = i
 	}
-	s.dragRow = target
+	if !s.sortable.Active {
+		if from := s.columnIndex(l); from >= 0 {
+			s.sortable.Start(from)
+		}
+	}
+	s.sortable.Update(target, len(s.model.leaves))
 }
 
 func (s *tableState) dropColumn(l tableLeaf) {
-	if s.props.OnColumnDrag == nil {
-		return
+	from, to, moved := s.sortable.End()
+	if moved && s.props.OnColumnDrag != nil {
+		s.props.OnColumnDrag(from, to)
 	}
-	from := -1
-	for i, leaf := range s.model.leaves {
-		if leaf.key == l.key {
-			from = i
-			break
-		}
-	}
-	if from >= 0 {
-		s.props.OnColumnDrag(from, s.dragRow)
-	}
-	s.dragRow = -1
+	s.sortable.Cancel()
 }
 
 // ---- filter overlay ----

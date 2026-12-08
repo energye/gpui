@@ -39,6 +39,7 @@ type TreeInstance struct {
 	rows     []treeRow
 	h        float64
 	// 拖拽重排活态。
+	sortable             behavior.Sortable
 	dragging             bool
 	dragKey              string
 	dropRow              int
@@ -585,11 +586,13 @@ func (in *TreeInstance) onDragMove(x, y float64) {
 	}
 	if !in.dragging {
 		in.dragging = true
+		in.sortable.Start(idx)
 		in.dragKey = in.rows[idx].node.Key
 		if in.props.OnDragStart != nil {
 			in.props.OnDragStart(in.dragKey)
 		}
 	}
+	in.sortable.Update(idx, len(in.rows))
 	if idx != in.dropRow {
 		if in.props.OnDragLeave != nil && in.dropRow >= 0 && in.dropRow < len(in.rows) {
 			in.props.OnDragLeave(in.dragKey, in.rows[in.dropRow].node.Key)
@@ -635,6 +638,8 @@ func (in *TreeInstance) onDragEnd() {
 	if in.dragging && in.props.OnDragEnd != nil {
 		in.props.OnDragEnd(in.dragKey)
 	}
+	in.sortable.End()
+	in.sortable.Cancel()
 	in.dragging = false
 	in.dragKey = ""
 	in.dropRow = -1
