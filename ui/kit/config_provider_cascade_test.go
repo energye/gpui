@@ -30,7 +30,7 @@ func TestFormPropsFromScope(t *testing.T) {
 
 func TestFormEnglishValidateMessages(t *testing.T) {
 	m := DefaultFormValidateMessagesEn()
-	if m.Required != "'${name}' is required" || m.StringMin == "" {
+	if m.Required != "Please enter ${name}" || m.StringMin == "" {
 		t.Fatalf("english messages=%+v", m)
 	}
 }

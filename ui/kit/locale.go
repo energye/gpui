@@ -18,6 +18,7 @@ package kit
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 	"sync"
 )
@@ -31,11 +32,22 @@ var (
 	localeTables = map[string]LocaleTable{}
 )
 
-// RegisterLocale registers/overrides a language table (thread-safe).
+// RegisterLocale registers/overrides a language table (thread-safe). Keys are
+// deep-merged into an existing pack: overriding one key keeps the rest of the
+// builtin official copy (antd ConfigProvider locale merge semantics).
 func RegisterLocale(lang string, table LocaleTable) {
 	localeMu.Lock()
 	defer localeMu.Unlock()
-	localeTables[normalizeLocale(lang)] = table
+	lang = normalizeLocale(lang)
+	src := localeTables[lang]
+	dst := make(LocaleTable, len(src)+len(table))
+	for k, v := range src {
+		dst[k] = v
+	}
+	for k, v := range table {
+		dst[k] = v
+	}
+	localeTables[lang] = dst
 }
 
 // normalizeLocale canonicalizes a language tag to the internal form: antd
@@ -73,6 +85,7 @@ var builtinZhCN = LocaleTable{
 	"Upload.dragText":            "点击或拖拽文件到此区域上传",
 	"Upload.dragHint":            "支持单个或批量上传。",
 	"Upload.uploadButton":        "上传",
+	"ColorPicker.presets":        "预设",
 }
 
 // builtinEnUS mirrors the antd en_US counterparts for switching tests.
@@ -95,11 +108,62 @@ var builtinEnUS = LocaleTable{
 	"Upload.dragText":            "Click or drag file to this area to upload",
 	"Upload.dragHint":            "Support for a single or bulk upload.",
 	"Upload.uploadButton":        "Upload",
+	"ColorPicker.presets":        "Presets",
 }
 
+var builtinLocales []string
+
 func init() {
-	RegisterLocale("zh-CN", builtinZhCN)
-	RegisterLocale("en-US", builtinEnUS)
+	for lang, table := range builtinLocaleData() {
+		localeTables[lang] = table
+	}
+	overlayLocaleTable("zh-CN", builtinZhCN)
+	overlayLocaleTable("en-US", builtinEnUS)
+	builtinLocales = make([]string, 0, len(localeTables))
+	for lang := range localeTables {
+		builtinLocales = append(builtinLocales, lang)
+	}
+	sort.Strings(builtinLocales)
+}
+
+// overlayLocaleTable merges kit-specific keys into an official pack without
+// dropping the remaining official keys.
+func overlayLocaleTable(lang string, table LocaleTable) {
+	dst := localeTables[lang]
+	if dst == nil {
+		dst = LocaleTable{}
+		localeTables[lang] = dst
+	}
+	for k, v := range table {
+		dst[k] = v
+	}
+}
+
+// BuiltinLocaleLanguages returns the shipped official tags only (sorted,
+// unaffected by RegisterLocale).
+func BuiltinLocaleLanguages() []string {
+	return append([]string(nil), builtinLocales...)
+}
+
+// LocaleLanguages returns the registered tags, sorted (builtin packs + custom).
+func LocaleLanguages() []string {
+	localeMu.RLock()
+	defer localeMu.RUnlock()
+	out := make([]string, 0, len(localeTables))
+	for lang := range localeTables {
+		out = append(out, lang)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// localeRawText looks up one key in the language's own pack without falling
+// back to another language (optional keys must not import foreign copy).
+func localeRawText(lang, key string) (string, bool) {
+	localeMu.RLock()
+	defer localeMu.RUnlock()
+	text, ok := localeTables[normalizeLocale(lang)][key]
+	return text, ok
 }
 
 // LocaleText resolves one key for the language tag (scope.Ctx.Locale field)

@@ -26,7 +26,7 @@ type FormFieldState struct {
 	Errors []string
 	Warn   []string
 	// Touched reports whether the field was changed/blurred (error visibility).
-	Touched   bool
+	Touched    bool
 	Validating bool
 	Required   bool
 
@@ -198,10 +198,7 @@ func (s *formState) ensure(ctx BuildContext) {
 		m.debounceTimer = nil
 	}
 	m.formName = p.Name
-	m.msgs = DefaultFormValidateMessages()
-	if strings.HasPrefix(strings.ToLower(ctx.ScopeCtx().Locale), "en") {
-		m.msgs = DefaultFormValidateMessagesEn()
-	}
+	m.msgs = FormValidateMessagesForLocale(ctx.ScopeCtx().Locale)
 	if p.ValidateMessages != nil {
 		formOverlayMessages(&m.msgs, *p.ValidateMessages)
 	}

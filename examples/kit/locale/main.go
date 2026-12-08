@@ -39,6 +39,7 @@ const (
 	lcZh     = "中文文案"
 	lcEn     = "English 文案"
 	lcCustom = "注册自定义语言"
+	lcPacks  = "官方全量语言包"
 )
 
 var lcKeys = []string{"Modal.okText", "Modal.cancelText", "Empty.description", "Pagination.nextText", "Transfer.searchPlaceholder"}
@@ -53,10 +54,22 @@ func lcCard(ctx kit.BuildContext, anchor, lang string) kit.Widget {
 		kit.ColumnSpacing(4, lines...))))
 }
 
+func lcPacksCard(ctx kit.BuildContext) kit.Widget {
+	t := ctx.Theme()
+	langs := kit.BuiltinLocaleLanguages()
+	lines := []kit.Widget{kit.Text(fmt.Sprintf("内置语言包 = %d", len(langs)), kit.TextSize(t.FontSize), kit.TextColor(t.ColorText))}
+	for _, lang := range []string{"ja-JP", "fr-FR", "de-DE"} {
+		lines = append(lines, kit.Text(lang+" Modal.cancelText = "+kit.LocaleText(lang, "Modal.cancelText"), kit.TextSize(t.FontSize), kit.TextColor(t.ColorText)))
+		lines = append(lines, kit.Text(lang+" Empty.description = "+kit.LocaleText(lang, "Empty.description"), kit.TextSize(t.FontSize), kit.TextColor(t.ColorText)))
+	}
+	return kit.TrackedRect("locale-packs", kit.Padding(kit.EdgeInsetsAll(10), kit.DecoratedBox(kit.PrimDecorSpec{Bg: t.ColorBgContainer, Border: t.ColorBorder, BorderWidth: 1, Radius: t.Radius},
+		kit.ColumnSpacing(4, lines...))))
+}
+
 func lcCustomCard(ctx kit.BuildContext) kit.Widget {
 	// 注册一门自定义语言（演示 RegisterLocale）。
 	kit.RegisterLocale("xx-XX", kit.LocaleTable{
-		"Modal.okText":     "Sehr gut",
+		"Modal.okText":      "Sehr gut",
 		"Empty.description": "Keine Daten",
 	})
 	t := ctx.Theme()
@@ -95,12 +108,13 @@ func lcPageMeta() doc.Meta {
 		What: []string{
 			"文案表基座（对齐 antd locale 6.5.1：组件内置文案走 LocaleText，逐条镜像 zh_CN/en_US）",
 			"kit.LocaleText(lang,key,args...)：表→zh-CN 兜底→key 原文（缺失可见）；RegisterLocale 注册/覆盖语言",
-			"本窗演示 zh-CN/en-US 文案切换 + 注册自定义语言",
-			"未实现：全量 50+ antd 语言包、Form validateMessages 全表、locale 深合并（见 spec differences）",
+			"内置 72 个官方 antd 语言包（locale_data.json，go:embed）；本窗演示 zh/en/ja/fr/de 切换 + 注册自定义语言",
+			"Form validateMessages 从同一语言包读取（类型/长度/区间/模式全表，${label}→${name}）",
 		},
 		Demos: []doc.Demo{
 			{Title: lcZh, Note: "zh-CN：Modal/Empty/Pagination/Transfer 内置文案（镜像 antd zh_CN）。", Build: func(ctx kit.BuildContext) kit.Widget { return lcCard(ctx, "locale-zh", "zh-CN") }},
 			{Title: lcEn, Note: "en-US：对应英文文案（镜像 antd en_US）。", Build: func(ctx kit.BuildContext) kit.Widget { return lcCard(ctx, "locale-en", "en-US") }},
+			{Title: lcPacks, Note: "官方全量语言包：72 个内置 tag 直接经 LocaleText 解析（ja/fr/de 抽样）。", Build: func(ctx kit.BuildContext) kit.Widget { return lcPacksCard(ctx) }},
 			{Title: lcCustom, Note: "RegisterLocale：注册自定义语言 xx-XX 后 LocaleText 生效。", Build: func(ctx kit.BuildContext) kit.Widget { return lcCustomCard(ctx) }},
 		},
 		API: localeAPITable(),
@@ -194,7 +208,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F6-locale", "ok": true, "demos": 3, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F6-locale", "ok": true, "demos": 4, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

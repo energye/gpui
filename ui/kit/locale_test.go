@@ -27,9 +27,12 @@ func TestLocaleSwitchAndFallback(t *testing.T) {
 	if got := LocaleText("en-US", "Modal.okText"); got != "OK" {
 		t.Fatalf("en-US Modal.okText = %q, want OK", got)
 	}
-	// 未注册语言 → zh-CN 兜底。
-	if got := LocaleText("fr-FR", "Modal.cancelText"); got != "取消" {
+	// 未注册语言 → zh-CN 兜底；fr-FR 已是官方内置包，另行断言。
+	if got := LocaleText("zz-ZZ", "Modal.cancelText"); got != "取消" {
 		t.Fatalf("unregistered lang must fall back zh-CN, got %q", got)
+	}
+	if got := LocaleText("fr-FR", "Modal.cancelText"); got == "" || got == "Modal.cancelText" {
+		t.Fatalf("official fr-FR pack missing Modal.cancelText, got %q", got)
 	}
 	// 未注册键 → key 原样（缺失可见可断言）。
 	if got := LocaleText("zh-CN", "Nope.key"); got != "Nope.key" {
@@ -49,6 +52,35 @@ func TestLocalePlaceholder(t *testing.T) {
 	got = LocaleText("en-US", "Pagination.totalText", "total", 42)
 	if got != "Total 42 items" {
 		t.Fatalf("en placeholder = %q, want Total 42 items", got)
+	}
+}
+
+// TestLocaleOfficialPacksPresent pins the full antd language pack ingestion:
+// every builtin tag resolves core Modal/Form copy instead of echoing the key.
+func TestLocaleOfficialPacksPresent(t *testing.T) {
+	langs := BuiltinLocaleLanguages()
+	if len(langs) != 72 {
+		t.Fatalf("builtin languages = %d, want 72 official antd packs", len(langs))
+	}
+	if custom := LocaleLanguages(); len(custom) < len(langs) {
+		t.Fatalf("registered languages %d < builtin %d", len(custom), len(langs))
+	}
+	seen := map[string]bool{}
+	for _, lang := range langs {
+		seen[lang] = true
+	}
+	for _, want := range []string{"zh-CN", "en-US", "fr-FR", "ja-JP", "ru-RU", "de-DE"} {
+		if !seen[want] {
+			t.Fatalf("missing official locale %s in %v", want, langs)
+		}
+	}
+	for _, lang := range langs {
+		if got := LocaleText(lang, "Modal.okText"); got == "Modal.okText" || got == "" {
+			t.Fatalf("%s Modal.okText unresolved: %q", lang, got)
+		}
+		if got := LocaleText(lang, "Form.defaultValidateMessages.required"); got == "Form.defaultValidateMessages.required" || got == "" {
+			t.Fatalf("%s Form required unresolved: %q", lang, got)
+		}
 	}
 }
 
@@ -79,5 +111,17 @@ func TestLocaleText_TagNormalization(t *testing.T) {
 	RegisterLocale("xx_YY", LocaleTable{"T.k": "sehr"})
 	if LocaleText("xx_YY", "T.k") != "sehr" || LocaleText("xx-YY", "T.k") != "sehr" {
 		t.Fatal("custom underscore/hyphen lookup mismatch")
+	}
+}
+
+// TestLocaleRegisterDeepMerge pins antd locale merge semantics: overriding one
+// key on a builtin language keeps the remaining official copy.
+func TestLocaleRegisterDeepMerge(t *testing.T) {
+	RegisterLocale("de-DE", LocaleTable{"Modal.okText": "Ja"})
+	if got := LocaleText("de-DE", "Modal.okText"); got != "Ja" {
+		t.Fatalf("override = %q, want Ja", got)
+	}
+	if got := LocaleText("de-DE", "Empty.description"); got != "Keine Daten" {
+		t.Fatalf("unrelated official key lost after partial register: %q", got)
 	}
 }

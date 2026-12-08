@@ -2959,13 +2959,6 @@
       "why": "C11"
     },
     {
-      "id": "DIFF-010",
-      "item": "ConfigProvider form 默认级联",
-      "official": "全局 size/variant/disabled/validateMessages",
-      "kit": "随 F6 ConfigProvider",
-      "why": "依赖未建"
-    },
-    {
       "id": "DIFF-011",
       "item": "component/tooltip/htmlFor/clearOnDestroy",
       "official": "自定义容器/标签提示/表单名语义/销毁清理",
@@ -2999,7 +2992,6 @@
       "scrollToFirstError DIFF-005",
       "shouldUpdate 等钩子 DIFF-007",
       "classNames/styles DIFF-009",
-      "ConfigProvider DIFF-010",
       "List 拖拽 DIFF-012"
     ]
   },

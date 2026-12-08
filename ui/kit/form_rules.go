@@ -20,62 +20,117 @@ import (
 
 // form_rules.go — 校验规则执行 + 默认中文文案（官方 validateMessages 镜像）。
 
-// DefaultFormValidateMessages mirrors antd zh_CN Form.validateMessages.
+// DefaultFormValidateMessages returns the antd zh_CN Form.validateMessages
+// copy (official builtin language pack).
 func DefaultFormValidateMessages() FormValidateMessages {
-	return FormValidateMessages{
-		Required:    "'${name}' 是必选字段",
-		Enum:        "'${name}' 必须是 [${enum}] 中的一个",
-		Whitespace:  "'${name}' 不能为空白字符",
-		TypeString:  "'${name}' 不是有效的 ${type}",
-		TypeNumber:  "'${name}' 不是有效的 ${type}",
-		TypeInteger: "'${name}' 不是有效的 ${type}",
-		TypeBoolean: "'${name}' 不是有效的 ${type}",
-		TypeArray:   "'${name}' 不是有效的 ${type}",
-		TypeEmail:   "'${name}' 不是有效的 ${type}",
-		TypeURL:     "'${name}' 不是有效的 ${type}",
-		StringLen:   "'${name}' 长度必须为 ${len}",
-		StringMin:   "'${name}' 至少 ${min} 个字符",
-		StringMax:   "'${name}' 至多 ${max} 个字符",
-		StringRange: "'${name}' 长度必须在 ${min} 到 ${max} 个字符之间",
-		NumberLen:   "'${name}' 必须等于 ${len}",
-		NumberMin:   "'${name}' 不能小于 ${min}",
-		NumberMax:   "'${name}' 不能大于 ${max}",
-		NumberRange: "'${name}' 必须在 ${min} 到 ${max} 之间",
-		ArrayLen:    "'${name}' 长度必须为 ${len}",
-		ArrayMin:    "'${name}' 至少 ${min} 项",
-		ArrayMax:    "'${name}' 至多 ${max} 项",
-		ArrayRange:  "'${name}' 项数必须在 ${min} 到 ${max} 之间",
-		Pattern:     "'${name}' 与模式 ${pattern} 不匹配",
-	}
+	return FormValidateMessagesForLocale("zh-CN")
 }
 
-// DefaultFormValidateMessagesEn mirrors antd en_US Form.validateMessages.
+// DefaultFormValidateMessagesEn returns the antd en_US copy.
 func DefaultFormValidateMessagesEn() FormValidateMessages {
-	return FormValidateMessages{
-		Required:    "'${name}' is required",
-		Enum:        "'${name}' must be one of [${enum}]",
-		Whitespace:  "'${name}' cannot be empty",
-		TypeString:  "'${name}' is not a valid ${type}",
-		TypeNumber:  "'${name}' is not a valid ${type}",
-		TypeInteger: "'${name}' is not a valid ${type}",
-		TypeBoolean: "'${name}' is not a valid ${type}",
-		TypeArray:   "'${name}' is not a valid ${type}",
-		TypeEmail:   "'${name}' is not a valid ${type}",
-		TypeURL:     "'${name}' is not a valid ${type}",
-		StringLen:   "'${name}' must be exactly ${len} characters",
-		StringMin:   "'${name}' must be at least ${min} characters",
-		StringMax:   "'${name}' cannot be longer than ${max} characters",
-		StringRange: "'${name}' must be between ${min} and ${max} characters",
-		NumberLen:   "'${name}' must be exactly ${len}",
-		NumberMin:   "'${name}' cannot be less than ${min}",
-		NumberMax:   "'${name}' cannot be greater than ${max}",
-		NumberRange: "'${name}' must be between ${min} and ${max}",
-		ArrayLen:    "'${name}' must be exactly ${len} items",
-		ArrayMin:    "'${name}' must be at least ${min} items",
-		ArrayMax:    "'${name}' cannot be more than ${max} items",
-		ArrayRange:  "'${name}' must be between ${min} and ${max} items",
-		Pattern:     "'${name}' does not match pattern ${pattern}",
+	return FormValidateMessagesForLocale("en-US")
+}
+
+// FormValidateMessagesForLocale reads the official Form.validateMessages tree
+// from the builtin locale packs, mapping antd's nested keys
+// (types.string/string.len/…) onto FormValidateMessages fields and `${label}`
+// onto the kit's `${name}` placeholder. Missing keys fall back zh-CN.
+func FormValidateMessagesForLocale(lang string) FormValidateMessages {
+	read := func(key string) string {
+		k := "Form.defaultValidateMessages." + key
+		v := LocaleText(lang, k)
+		if v == k {
+			return ""
+		}
+		return strings.ReplaceAll(v, "${label}", "${name}")
 	}
+	pick := func(keys ...string) string {
+		for _, key := range keys {
+			if v := read(key); v != "" {
+				return v
+			}
+		}
+		return ""
+	}
+	m := FormValidateMessages{
+		Required:    pick("required"),
+		Enum:        pick("enum"),
+		Whitespace:  pick("whitespace"),
+		TypeString:  pick("types.string"),
+		TypeNumber:  pick("types.number"),
+		TypeInteger: pick("types.integer"),
+		TypeBoolean: pick("types.boolean"),
+		TypeArray:   pick("types.array"),
+		TypeEmail:   pick("types.email"),
+		TypeURL:     pick("types.url"),
+		StringLen:   pick("string.len"),
+		StringMin:   pick("string.min"),
+		StringMax:   pick("string.max"),
+		StringRange: pick("string.range"),
+		NumberLen:   pick("number.len"),
+		NumberMin:   pick("number.min"),
+		NumberMax:   pick("number.max"),
+		NumberRange: pick("number.range"),
+		ArrayLen:    pick("array.len"),
+		ArrayMin:    pick("array.min"),
+		ArrayMax:    pick("array.max"),
+		ArrayRange:  pick("array.range"),
+		Pattern:     pick("pattern.mismatch"),
+	}
+	fallback := FormValidateMessages{
+		Required:    "请输入${name}",
+		Enum:        "${name}必须是其中一个[${enum}]",
+		Whitespace:  "${name}不能为空字符",
+		TypeString:  "${name}不是一个有效的${type}",
+		TypeNumber:  "${name}不是一个有效的${type}",
+		TypeInteger: "${name}不是一个有效的${type}",
+		TypeBoolean: "${name}不是一个有效的${type}",
+		TypeArray:   "${name}不是一个有效的${type}",
+		TypeEmail:   "${name}不是一个有效的${type}",
+		TypeURL:     "${name}不是一个有效的${type}",
+		StringLen:   "${name}须为${len}个字符",
+		StringMin:   "${name}最少${min}个字符",
+		StringMax:   "${name}最多${max}个字符",
+		StringRange: "${name}须在${min}-${max}字符之间",
+		NumberLen:   "${name}必须等于${len}",
+		NumberMin:   "${name}最小值为${min}",
+		NumberMax:   "${name}最大值为${max}",
+		NumberRange: "${name}须在${min}-${max}之间",
+		ArrayLen:    "须为${len}个${name}",
+		ArrayMin:    "最少${min}个${name}",
+		ArrayMax:    "最多${max}个${name}",
+		ArrayRange:  "${name}数量须在${min}-${max}之间",
+		Pattern:     "${name}与模式不匹配${pattern}",
+	}
+	overlay := func(p *string, v string) {
+		if *p == "" {
+			*p = v
+		}
+	}
+	overlay(&m.Required, fallback.Required)
+	overlay(&m.Enum, fallback.Enum)
+	overlay(&m.Whitespace, fallback.Whitespace)
+	overlay(&m.TypeString, fallback.TypeString)
+	overlay(&m.TypeNumber, fallback.TypeNumber)
+	overlay(&m.TypeInteger, fallback.TypeInteger)
+	overlay(&m.TypeBoolean, fallback.TypeBoolean)
+	overlay(&m.TypeArray, fallback.TypeArray)
+	overlay(&m.TypeEmail, fallback.TypeEmail)
+	overlay(&m.TypeURL, fallback.TypeURL)
+	overlay(&m.StringLen, fallback.StringLen)
+	overlay(&m.StringMin, fallback.StringMin)
+	overlay(&m.StringMax, fallback.StringMax)
+	overlay(&m.StringRange, fallback.StringRange)
+	overlay(&m.NumberLen, fallback.NumberLen)
+	overlay(&m.NumberMin, fallback.NumberMin)
+	overlay(&m.NumberMax, fallback.NumberMax)
+	overlay(&m.NumberRange, fallback.NumberRange)
+	overlay(&m.ArrayLen, fallback.ArrayLen)
+	overlay(&m.ArrayMin, fallback.ArrayMin)
+	overlay(&m.ArrayMax, fallback.ArrayMax)
+	overlay(&m.ArrayRange, fallback.ArrayRange)
+	overlay(&m.Pattern, fallback.Pattern)
+	return m
 }
 
 var (

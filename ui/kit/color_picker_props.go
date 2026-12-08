@@ -10,6 +10,8 @@
 
 package kit
 
+import "strings"
+
 // color_picker_props.go — ColorPicker 配置面（官方 ColorPickerProps）。
 
 // ColorPickerFormat selects the value text format.
@@ -99,20 +101,17 @@ type ColorPickerLocaleText struct {
 	GradientColor string
 }
 
-// ResolveColorPickerLocale returns en defaults with zh-CN overrides.
+// ResolveColorPickerLocale pulls copy from the unified locale packs; "Presets"
+// is a kit section title (official panel exposes no such locale key).
 func ResolveColorPickerLocale(locale string) ColorPickerLocaleText {
-	l := ColorPickerLocaleText{
-		Locale: "en_US", Presets: "Presets", Clear: "Clear",
-		SingleColor: "Single", GradientColor: "Gradient",
+	lang := normalizeLocale(locale)
+	return ColorPickerLocaleText{
+		Locale:        strings.ReplaceAll(lang, "-", "_"),
+		Presets:       LocaleText(lang, "ColorPicker.presets"),
+		Clear:         LocaleText(lang, "DatePicker.lang.clear"),
+		SingleColor:   LocaleText(lang, "ColorPicker.singleColor"),
+		GradientColor: LocaleText(lang, "ColorPicker.gradientColor"),
 	}
-	if len(locale) >= 2 && (locale[0] == 'z' || locale[0] == 'Z') {
-		l.Locale = "zh_CN"
-		l.Presets = "预设"
-		l.Clear = "清除"
-		l.SingleColor = "单色"
-		l.GradientColor = "渐变色"
-	}
-	return l
 }
 
 // ColorPickerNextFormat cycles HEX→HSB→RGB (官方 format 下拉的选项集合；

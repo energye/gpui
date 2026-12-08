@@ -1485,7 +1485,7 @@
       "id": "DIFF-009",
       "item": "componentSize / locale / variant / popupMatchSelectWidth / popupOverflow / renderEmpty / getPopup(Container)·getTargetContainer（部分消费者已接线）",
       "official": "全局尺寸/语言/外观/浮层/空态下发到消费者组件",
-      "kit": "size/locale/variant 已接；popupMatchWidth/popupOverflow 已接 AutoComplete/Select 首批，PopupContainer/TargetContainer/renderEmpty 余项",
+      "kit": "size/locale/variant 已接（locale=72 官方语言包）；popupMatchWidth/popupOverflow 已接 AutoComplete/Select，PopupContainer/TargetContainer/renderEmpty 余项",
       "why": "待接线"
     }
   ],

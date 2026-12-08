@@ -55,19 +55,19 @@ func TestValidateFormRules(t *testing.T) {
 	msgs := DefaultFormValidateMessages()
 	min2, max5 := 2.0, 5.0
 
-	if errs, _, _ := validateFormRules("Name", "", []FormRule{{Required: true}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "必选字段") {
+	if errs, _, _ := validateFormRules("Name", "", []FormRule{{Required: true}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "请输入") {
 		t.Fatalf("required errors = %v", errs)
 	}
 	if errs, _, _ := validateFormRules("Mail", "a@b", []FormRule{{Type: "email"}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "email") {
 		t.Fatalf("email errors = %v", errs)
 	}
-	if errs, _, _ := validateFormRules("Age", 1.0, []FormRule{{Type: "number", Min: &min2}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "不能小于 2") {
+	if errs, _, _ := validateFormRules("Age", 1.0, []FormRule{{Type: "number", Min: &min2}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "最小值为2") {
 		t.Fatalf("number min errors = %v", errs)
 	}
-	if errs, _, _ := validateFormRules("Nick", "a", []FormRule{{Min: &min2}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "至少 2 个字符") {
+	if errs, _, _ := validateFormRules("Nick", "a", []FormRule{{Min: &min2}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "最少2个字符") {
 		t.Fatalf("string min errors = %v", errs)
 	}
-	if errs, _, _ := validateFormRules("Range", 9.0, []FormRule{{Type: "number", Min: &min2, Max: &max5}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "必须在 2 到 5 之间") {
+	if errs, _, _ := validateFormRules("Range", 9.0, []FormRule{{Type: "number", Min: &min2, Max: &max5}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "须在2-5之间") {
 		t.Fatalf("number range errors = %v", errs)
 	}
 	if errs, _, _ := validateFormRules("Code", "abc", []FormRule{{Pattern: "^[0-9]+$"}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "模式") {
@@ -76,7 +76,7 @@ func TestValidateFormRules(t *testing.T) {
 	if errs, _, _ := validateFormRules("Color", "green", []FormRule{{Enum: []string{"red", "blue"}}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "red,blue") {
 		t.Fatalf("enum errors = %v", errs)
 	}
-	if errs, _, _ := validateFormRules("Blank", "   ", []FormRule{{Whitespace: true}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "空白") {
+	if errs, _, _ := validateFormRules("Blank", "   ", []FormRule{{Whitespace: true}}, nil, false, msgs); len(errs) != 1 || !contains(errs[0], "空字符") {
 		t.Fatalf("whitespace errors = %v", errs)
 	}
 	verr := errors.New("自定义失败")
@@ -201,6 +201,7 @@ func TestFormItem_HorizontalLayout(t *testing.T) {
 }
 
 var _ = rendering.Size{}
+
 // 异步校验：validating 态进入，done 回调返回后回写错误并退出 validating。
 func TestFormAsyncValidator(t *testing.T) {
 	m := newFormModel()

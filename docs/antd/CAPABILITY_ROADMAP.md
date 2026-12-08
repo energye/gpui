@@ -39,12 +39,12 @@
 
 | 能力 | 影响范围 | 状态（含证据） | 验收判据 |
 | --- | --- | --- | --- |
-| A1 component-token（F6）覆盖框架 | button/badge/alert/table/descriptions/statistic/calendar/skeleton/timeline/image/icon/theme/avatar | ⬜ 未建：`ui/theme/tokens.go:65-71` 仅全局 Tokens；`config_provider_props.go:22-24` 无 components | 组件级 token 覆盖单测 + ConfigProvider 组合窗 + 受影响组件四主题门禁 |
-| A2 ConfigProvider 级联契约补齐 | ConfigProvider/Form/PopupHost/虚拟列表/target 容器 | ⬜ 部分字段有定义零消费：`config_provider.go:31-69`；`PopupContainer/TargetContainer/PopupMatchWidth/PopupOverflow/RenderEmpty` | provider 字段消费链单测 + 组合窗 + 全窗回归 |
-| A3 统一 locale 语言包 | locale/calendar/config-provider/DateEngine/ColorPicker | ⬜ 仅 zh/en 扁平表：`locale.go:26-125` | 语言包表驱动单测 + locale 组合窗 |
+| A1 component-token（F6）覆盖框架 | button/badge/alert/table/descriptions/statistic/calendar/skeleton/timeline/image/icon/theme/avatar | 🟡 框架已建（`ui/theme/component_tokens.go`：ComponentTokenSet/WithComponentTokens/Lookup+Number/Color/String）+ Button 首个消费者（contentFontSize/paddingInline/fontWeight/iconGap/onlyIconSize/色组，指纹 Δ=0）；其余组件随各自主力轮接线 | 组件级 token 覆盖单测 + ConfigProvider 组合窗 + 受影响组件四主题门禁 |
+| A2 ConfigProvider 级联契约补齐 | ConfigProvider/Form/PopupHost/虚拟列表/target 容器 | 🟡 首批已接：Components token 下发、Virtual→Select/Tree/TreeSelect、PopupMatchWidth/PopupOverflow→Select/AutoComplete、Form size/variant/disabled/validateMessages 级联；余项 Cascader/TreeSelect/DatePicker/TimePicker 的 PopupMatchWidth、TargetContainer/PopupContainer 类型化挂载点、renderEmpty 全消费 | provider 字段消费链单测 + 组合窗 + 全窗回归 |
+| A3 统一 locale 语言包 | locale/calendar/config-provider/DateEngine/ColorPicker | 🟩 72 个官方 antd 语言包（`ui/kit/locale_data.json` go:embed，203 键/en）；Form.defaultValidateMessages 全表映射 `${label}`→`${name}`；DateEngine/ColorPicker 私有表改读统一表；单测覆盖全 tag+占位替换，locale 窗四主题审计/指纹绿 | 语言包表驱动单测 + locale 组合窗 |
 | A4 响应式断点观察器 | layout/avatar/descriptions/pagination | ⬜ 仅断点表 `grid_props.go:31-66`；`internal/util/util.go:11-14` responsiveObserver 未移植 | 断点单测 + 窗口尺寸变化真窗断言 |
 | A5 Sortable 拖拽内核 | tag/form list/list | ⬜ 仅拖拽回调 `interactive_region.go:64-77`；Table/Upload/Tree 各写一份 | 拖拽单测 + 三组件真窗交互 |
-| A6 Popup align/pointAtCenter 共享扩展 | tooltip/popover/popconfirm | ⬜ `overlay/placement.go:43-61,211-313` 已有箭头计算；`popup_chrome.go:23-81` 固定重算 | 四向 align/点对齐单测 + 三组件真窗 |
+| A6 Popup align/pointAtCenter 共享扩展 | tooltip/popover/popconfirm | 🟩 已收口：`PopupArrowBoxPoint` 共享（对齐/点对齐，pointAtCenter 指向锚点中心）；Tooltip/Popover/Popconfirm 属性+paint 消费，单测+三组件四主题审计/指纹+全窗回归绿 | 四向 align/点对齐单测 + 三组件真窗 |
 | A7 ImagePreviewOverlay 抽取 | image/upload | ⬜ `image_widget.go:25-26,193-357` 已有预览；Upload 仅 `onPreview` 回调 | Image/Upload 共用预览单测 + 真窗 |
 
 ## 解决路线（标准方案 + 排序，2026-11-25）

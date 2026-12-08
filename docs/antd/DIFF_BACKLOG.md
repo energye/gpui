@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **160 条**：C11-A 待功能化 **24** 条、真实能力缺口 **136** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **157 条**：C11-A 待功能化 **24** 条、真实能力缺口 **133** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -92,7 +92,6 @@
 | dropdown | DIFF | DIFF-001 | 子菜单/嵌套与额外节点 | 其他组件能力 | 桌面可实现的能力缺口 | 子菜单/extra(DIFF-001) |
 | form | DIFF | DIFF-004 | fields 受控 / preserve 精细 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | fields 受控 DIFF-004 |
 | form | DIFF | DIFF-005 | scrollToFirstError/scrollToField | 数据/受控/高级配置 | 桌面可实现的能力缺口 | scrollToFirstError DIFF-005 |
-| form | DIFF | DIFF-010 | ConfigProvider form 默认级联 | 其他组件能力 | 桌面可实现的能力缺口 | ConfigProvider DIFF-010 |
 | form | DIFF | DIFF-012 | Form.List 拖拽排序 | 拖拽/排序 | 桌面可实现的能力缺口 | List 拖拽 DIFF-012 |
 | grid | DIFF | DIFF-001 | push/pull 相对位移 | 响应式/布局 | 桌面可实现的能力缺口 | push/pull(DIFF-001) |
 | icon | GAP | — | ConfigProvider token 注入待 F6 | 组件级 token(F6) | 组件级 token 注入能力（F6） | — |
@@ -105,8 +104,6 @@
 | layout | DIFF | DIFF-003 | 自定义 trigger/zero-width | 其他组件能力 | 桌面可实现的能力缺口 | 自定义 trigger(DIFF-003) |
 | list | DIFF | DIFF-002 | drag-sorting 拖拽排序 | 拖拽/排序 | 桌面可实现的能力缺口 | drag-sorting(DIFF-002) |
 | list | DIFF | DIFF-003 | pagination/虚拟滚动/响应式 | 虚拟滚动 | 桌面可实现的能力缺口 | pagination/虚拟/响应式(DIFF-003) |
-| locale | DIFF | DIFF-001 | 全量 50+ antd 语言包 | 其他组件能力 | 桌面可实现的能力缺口 | 全量语言包 DIFF-001 |
-| locale | DIFF | DIFF-002 | Form validateMessages 全表 / locale 深合并 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | 深合并 DIFF-002 |
 | masonry | DIFF | DIFF-002 | fresh 尺寸监听 / 自动高度测量 | 其他组件能力 | 尺寸监听/自动高度测量属布局能力 | fresh 监听 DIFF-002 |
 | mentions | DIFF | DIFF-006 | autoSize 自适应高度 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | autoSize 自适应高度(DIFF-006) |
 | mentions | DIFF | DIFF-007 | prefix 数组（string[]） | 数据/受控/高级配置 | 桌面可实现的能力缺口 | prefix 数组(DIFF-007) |
@@ -192,7 +189,7 @@
 | calendar | 0 | 3 | 3 | 0 | 0 | 2 |
 | checkbox | 2 | 3 | 1 | 0 | 0 | 0 |
 | tag | 0 | 4 | 3 | 0 | 0 | 0 |
-| form | 0 | 5 | 1 | 1 | 0 | 1 |
+| form | 0 | 4 | 1 | 1 | 0 | 1 |
 | image | 1 | 2 | 1 | 0 | 2 | 0 |
 | divider | 1 | 0 | 1 | 0 | 3 | 0 |
 | rate | 0 | 2 | 1 | 0 | 0 | 1 |
@@ -207,7 +204,7 @@
 | steps | 1 | 2 | 0 | 0 | 0 | 0 |
 | mentions | 0 | 3 | 2 | 2 | 0 | 0 |
 | icon | 0 | 1 | 1 | 4 | 2 | 1 |
-| locale | 0 | 2 | 0 | 0 | 1 | 0 |
+| locale | 0 | 0 | 0 | 0 | 1 | 0 |
 | popconfirm | 0 | 1 | 1 | 1 | 0 | 0 |
 | result | 0 | 0 | 4 | 0 | 0 | 0 |
 | affix | 1 | 0 | 0 | 0 | 0 | 0 |

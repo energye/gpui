@@ -13,7 +13,8 @@ Locale 无自身可视形态（基座）。它把组件内置文案（按钮「�
 ## 2. 功能
 
 - **文案解析 `LocaleText(lang, key, args...)`**：dotted key（如 `Modal.okText`）→ 语言表 → `zh-CN` 兜底 → key 原文（缺失可见可断言）；支持 `{placeholder}` 替换（如 `Pagination.totalText` = `共 {total} 条记录`）。
-- **注册语言 `RegisterLocale(lang, table)`**：注册/覆盖一门语言的 `LocaleTable`（线程安全）。
+- **注册语言 `RegisterLocale(lang, table)`**：注册/覆盖一门语言的 `LocaleTable`（线程安全，深合并：覆盖单键保留官方其余键）。
+- **已注册列表**：`BuiltinLocaleLanguages()`（内置 72 官方 tag）/`LocaleLanguages()`（含自定义）。
 - **内置语言**：`zh-CN`（镜像 antd `zh_CN.ts`）、`en-US`（镜像 `en_US.ts`）覆盖 kit 消费的组件文案（Modal/Popconfirm/Empty/Pagination/Table/Transfer/Upload 等）。
 - **读取入口**：组件经 `ctx.Locale()` 取语言标签，`LocaleText` 解析文案。
 
@@ -23,7 +24,9 @@ Locale 无自身可视形态（基座）。它把组件内置文案（按钮「�
 | --- | --- | --- |
 | LocaleText | (lang, key, args...) => string | 解析组件内置文案：表→zh-CN 兜底→key 原文；`{placeholder}` 替换 |
 | RegisterLocale | (lang, table) | 注册/覆盖一门语言的文案表（线程安全） |
-| LocaleTable | map[string]string | dotted key → 文案；镜像 antd zh_CN/en_US |
+| LocaleTable | map[string]string | dotted key → 文案；内置 72 官方语言包 |
+| BuiltinLocaleLanguages | () => []string | 内置官方语言 tag（72，排序） |
+| LocaleLanguages | () => []string | 已注册语言 tag（含 RegisterLocale 自定义，排序） |
 
 ## 5. 参考链接
 
@@ -33,7 +36,7 @@ Locale 无自身可视形态（基座）。它把组件内置文案（按钮「�
 
 ## 6. 1:1 验收规格
 
-- **文案层**：内置 zh_CN/en_US 逐条镜像 antd locale（组件内置文案写死即缺陷，走 `LocaleText`）。
-- **窗**：`examples/kit/locale`（zh-CN / en-US 文案 + 注册自定义语言）+ spec v2 文本断言（`text` 子串：确定/OK/No data/Next Page/Sehr gut）。
+- **文案层**：内置语言包取自 antd locale 6.5.1（组件内置文案写死即缺陷，走 `LocaleText`）。
+- **窗**：`examples/kit/locale`（zh-CN / en-US / ja-JP / fr-FR / de-DE 抽样 + 注册自定义语言）+ spec v2 文本断言（`text` 子串：确定/OK/No data/Next Page/キャンセル/Aucune donnée/Sehr gut）。
 - **机器门**：四主题 `-spec-auto`/`--audit` failed=0 + `-fp` Δ=0 + coverage PASS；基座无 props → api-audit 机械面按 F0 先例挂账（DIFF-003）。
-- **明确差异**：全量 50+ 语言包（DIFF-001）/Form validateMessages 深合并（DIFF-002）/api-audit 无 props（DIFF-003）。
+- **明确差异**：api-audit 无 props（DIFF-003）；calendar 周起始/dayjs 月日名表仍为 P1（见 calendar DIFF-003）。
