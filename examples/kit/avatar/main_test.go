@@ -19,8 +19,8 @@ import (
 
 func TestAvatarFixtures_DriftGuard(t *testing.T) {
 	fx := avatarFixtures()
-	if len(fx) != 19 { // 10+5+1+1+2
-		t.Fatalf("avatar fixtures = %d, want 19", len(fx))
+	if len(fx) != 20 { // 10+5+2+1+2
+		t.Fatalf("avatar fixtures = %d, want 20", len(fx))
 	}
 	for i, f := range fx {
 		if want := fmt.Sprintf("avatar#%d", i); f.ID != want {

@@ -785,13 +785,6 @@
       "official": "URL 图片",
       "kit": "SrcBuf ImageBuf（禁图纪律无图片资产，窗演示挂账）",
       "why": "平台纪律"
-    },
-    {
-      "id": "DIFF-007",
-      "item": "responsive 断点尺寸",
-      "official": "size={xs:24...xxl:100} 断点对象",
-      "kit": "桌面固定尺寸（无断点系统）",
-      "why": "平台边界"
     }
   ],
   "benchmark": {
@@ -1115,13 +1108,18 @@
         "name": "响应式尺寸",
         "cases": [
           {
-            "name": "AV-r1 三档",
+            "name": "AV-r1 断点尺寸（xl=80 / xs=24）",
             "theme": "default",
             "then": [
               {
                 "kind": "fact",
                 "expr": "fact:avatar#16.size",
                 "expect": 80
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:avatar#17.size",
+                "expect": 24
               }
             ]
           }
@@ -1166,12 +1164,12 @@
             "then": [
               {
                 "kind": "fact",
-                "expr": "fact:avatar#17.size",
+                "expr": "fact:avatar#18.size",
                 "expect": 64
               },
               {
                 "kind": "fact",
-                "expr": "fact:avatar#18.size",
+                "expr": "fact:avatar#19.size",
                 "expect": 48
               }
             ]

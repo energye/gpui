@@ -37,6 +37,10 @@ func avatarContainerSize(seed theme.Tokens, p AvatarProps) (size, iconSize, radi
 		// square radius stays base borderRadius token（官方 class 不随数值尺寸变）.
 		return p.SizeNum, 18 * p.SizeNum / 32, seed.Radius
 	}
+	if size, ok := MatchScreen(p.Screens, p.SizeMap); ok && size > 0 {
+		// responsive ScreenSizeMap: official icon/text font size = size/2.
+		return size, size / 2, seed.Radius
+	}
 	switch p.Size {
 	case "large":
 		return seed.ControlHeightLG, seed.FontSizeHeading3, seed.RadiusLG
@@ -62,8 +66,12 @@ func ResolveAvatar(seed theme.Tokens, p AvatarProps) ResolvedAvatar {
 	if gap <= 0 {
 		gap = 4
 	}
+	fontSize := seed.FontSize
+	if mapSize, ok := MatchScreen(p.Screens, p.SizeMap); ok && mapSize > 0 {
+		fontSize = mapSize / 2
+	}
 	r := ResolvedAvatar{
-		Shape: shape, Size: size, FontSize: seed.FontSize, IconSize: iconSize,
+		Shape: shape, Size: size, FontSize: fontSize, IconSize: iconSize,
 		Radius: radius, Bg: seed.ColorTextPlaceholder, TextColor: theme.Hex("#ffffff"),
 		Gap: gap, ResponsiveScale: 1,
 	}

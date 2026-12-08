@@ -76,8 +76,10 @@ func avatarFixtures() []avatarFixture {
 	// 自动调整字符大小（官方 dynamic：large gap4 U bg#f56a00；Button 它件不入窗）
 	dynBg := theme.Hex("#f56a00")
 	add(cardDynamic, kit.AvatarProps{Children: "U", Size: "large", Gap: 4, Styles: kit.AvatarStyles{Bg: &dynBg}})
-	// 响应式尺寸（官方 responsive：断点尺寸对象→桌面固定 64，DIFF-007）
-	add(cardResponsive, kit.AvatarProps{Icon: "ant-design", SizeNum: 80}) // 官方 1200 视口 xl=80（DIFF-007 断点）
+	// 响应式尺寸（官方 size={xs:24,...,xl:80} 断点对象；Screens 由视口宽度算）
+	respSize := kit.ScreenSizeMap{"xs": 24, "sm": 24, "md": 32, "lg": 40, "xl": 80}
+	add(cardResponsive, kit.AvatarProps{Icon: "ant-design", SizeMap: respSize, Screens: kit.ScreensOf(1280)}) // xl=80
+	add(cardResponsive, kit.AvatarProps{Icon: "ant-design", SizeMap: respSize, Screens: kit.ScreensOf(500)})  // xs=24
 	// 组件 Token（自定义尺寸，ConfigProvider 待 F6）
 	add(cardCompToken, kit.AvatarProps{Icon: "user", SizeNum: 64})
 	add(cardCompToken, kit.AvatarProps{Children: "U", SizeNum: 48})

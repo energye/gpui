@@ -36,9 +36,10 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	pgBasic   = "基本"
-	pgMany    = "更多"
-	pgChanger = "size changer/quick jumper"
+	pgBasic      = "基本"
+	pgMany       = "更多"
+	pgChanger    = "size changer/quick jumper"
+	pgResponsive = "响应式"
 )
 
 var (
@@ -77,10 +78,17 @@ func pgFixtures() []pgFixture {
 	f2.OnChange = func(page, size int) { pgLastPage = page; pgChangeCount++ }
 	f2.OnShowSizeChange = func(cur, size int) { pgSizeLive = size }
 
+	f3 := def
+	f3.TrackID = "pg#3"
+	f3.Total = 50
+	f3.Responsive = true
+	f3.Screens = kit.ScreensOf(500)
+
 	return []pgFixture{
 		{ID: "pg#0", Demo: pgBasic, Props: f0},
 		{ID: "pg#1", Demo: pgMany, Props: f1},
 		{ID: "pg#2", Demo: pgChanger, Props: f2},
+		{ID: "pg#3", Demo: pgResponsive, Props: f3},
 	}
 }
 
@@ -92,7 +100,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		inst := kit.BuildPagination(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
 		out[id+"page_count"] = float64(inst.PageCount())
 		out[id+"current"] = float64(inst.Current())
-		out[id+"item_size"] = r.ItemSize
+		out[id+"item_size"] = kit.PaginationItemSize(f.Props, r.ItemSize, r.ItemSizeSM, r.ItemSizeLG)
 		out[id+"gap"] = r.ItemGap
 		out[id+"radius"] = r.Radius
 		out[id+"active_color"] = r.ItemActiveColor
@@ -133,12 +141,13 @@ func pgPageMeta() doc.Meta {
 			"分页器（对齐 antd Pagination 6.5.1：页码列表 + prev/next 图标 + 省略号 + 尺寸）",
 			"官方几何：itemSize=controlHeight 32（small 24 / large 40，compact 28）、项间距 marginXS 8（compact 4）、圆角 6、页码项白底+选中主色描边、prev/next 无边框图标（12px）、激活文字 colorPrimary",
 			"实例模式：页码计算（首末页常显 + 当前页±窗口 + 省略号）；点击项命中区切页（受控只回调）",
-			"未实现：size changer(DIFF-001)/quick jumper(DIFF-002)/classNames(DIFF-003)/simple 输入框(DIFF-004)",
+			"响应式：xs 视口且未显式尺寸→small 档（item 24）；size changer/quick jumper 已实现；余 classNames(DIFF-003)/simple 输入框(DIFF-004)",
 		},
 		Demos: []doc.Demo{
 			{Title: pgBasic, Note: "官方 basic：total 50 五页。", Build: func(ctx kit.BuildContext) kit.Widget { return pgRow(pgBasic) }},
 			{Title: pgMany, Note: "官方 more：total 500 当前第 6 页省略号。", Build: func(ctx kit.BuildContext) kit.Widget { return pgRow(pgMany) }},
 			{Title: pgChanger, Note: "官方 size changer/quick jumper：每页条数切换 chip + 跳至 [N] 页输入 + 总数。", Build: func(ctx kit.BuildContext) kit.Widget { return pgRow(pgChanger) }},
+			{Title: pgResponsive, Note: "官方 responsive：500px 视口未设尺寸→small（item 24）。", Build: func(ctx kit.BuildContext) kit.Widget { return pgRow(pgResponsive) }},
 		},
 		API: paginationAPITable(),
 	}

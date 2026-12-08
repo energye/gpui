@@ -42,10 +42,14 @@ type DescriptionsProps struct {
 	Title    string
 	Extra    Widget
 	Bordered bool
-	// Column 每行列数（默认 3）.
+	// Column 每行列数（默认 3；>0 恒优先于 ColumnMap）.
 	Column int
-	Layout string // horizontal (default) | vertical
-	Size   string // large (default) | medium | small
+	// ColumnMap 响应式列数（官方 column: Partial<Record<Breakpoint,number>>）.
+	ColumnMap map[string]int
+	// Screens 视口断点图（Window.Screens 或 ScreensOf(width)）.
+	Screens ScreenMap
+	Layout  string // horizontal (default) | vertical
+	Size    string // large (default) | medium | small
 	// Colon renders the ":" suffix after labels（默认 true；bordered 恒无）.
 	Colon    bool
 	ColonSet bool
@@ -67,3 +71,24 @@ type DescriptionsStyles struct {
 // DefaultDescriptionsProps returns official defaults (column 3, horizontal,
 // large, colon on).
 func DefaultDescriptionsProps() DescriptionsProps { return DescriptionsProps{} }
+
+// DescriptionsDefaultColumnMap is the official DEFAULT_COLUMN_MAP fallback
+// used when a column map has no active breakpoint.
+var DescriptionsDefaultColumnMap = map[string]int{
+	"xxxl": 4, "xxl": 3, "xl": 3, "lg": 3, "md": 3, "sm": 2, "xs": 1,
+}
+
+// DescriptionsColumn resolves the effective column count: explicit Column,
+// then the responsive ColumnMap, then the official default breakpoint map.
+func DescriptionsColumn(p DescriptionsProps) int {
+	if p.Column > 0 {
+		return p.Column
+	}
+	if n, ok := MatchScreenInt(p.Screens, p.ColumnMap); ok && n > 0 {
+		return n
+	}
+	if n, ok := MatchScreenInt(p.Screens, DescriptionsDefaultColumnMap); ok && n > 0 {
+		return n
+	}
+	return 3
+}

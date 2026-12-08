@@ -20,6 +20,11 @@ type AvatarProps struct {
 	Shape   string  // circle (default) | square
 	Size    string  // large | medium (default) | small
 	SizeNum float64 // custom number size (>0 wins over Size)
+	// SizeMap responsive numeric size per breakpoint (official ScreenSizeMap);
+	// resolved against Screens, number SizeNum still wins.
+	SizeMap ScreenSizeMap
+	// Screens is the viewport breakpoint map (Window.Screens or ScreensOf(width)).
+	Screens ScreenMap
 	// SrcBuf decoded image（官方 src URL 的桌面等价：内存 ImageBuf，
 	// 禁图纪律不产生图片文件；DIFF）。
 	SrcBuf    *render.ImageBuf

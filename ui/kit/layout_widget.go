@@ -131,6 +131,7 @@ type siderBodyWidget struct {
 func (w siderBodyWidget) childWidgets() []Widget { return w.children }
 
 func (w siderBodyWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
+	w.props.Screens = screensFor(ctx, w.props.Screens)
 	if w.st.inst == nil {
 		w.st.inst = BuildSider(ctx.ScopeCtx(), w.props, children...)
 		w.st.inst.SetOnChange(func() { w.st.SetState(func() {}) })
@@ -146,10 +147,15 @@ type SiderInstance struct {
 	ctx       ScopeCtx
 	collapsed bool
 	children  []rendering.RenderObject
-	trigger   rendering.Rect
-	region    *behavior.InteractiveRegion
-	outer     rendering.RenderObject
-	onChange  func()
+	// responsive collapse memory: re-apply only when the breakpoint result
+	// changes, so a user toggle is not overwritten on every rebuild.
+	respSet    bool
+	respActive bool
+	respPoint  Breakpoint
+	trigger    rendering.Rect
+	region     *behavior.InteractiveRegion
+	outer      rendering.RenderObject
+	onChange   func()
 }
 
 // BuildSider constructs one interactive sider (trigger click toggles collapse).
@@ -160,8 +166,45 @@ func BuildSider(ctx ScopeCtx, p SiderProps, children ...rendering.RenderObject) 
 	if p.CollapsedSet {
 		in.collapsed = p.Collapsed
 	}
+	in.applyResponsive()
 	in.refresh()
 	return in
+}
+
+// SiderBreakpointCollapsed reports whether the breakpoint puts the sider in
+// the collapsed state (official max-width media query).
+func SiderBreakpointCollapsed(p SiderProps) bool {
+	if p.Breakpoint == "" || p.Screens == nil {
+		return false
+	}
+	bp := Breakpoint(p.Breakpoint)
+	if !BreakpointValid(bp) {
+		return false
+	}
+	if bp == BreakpointXS {
+		return p.Screens[string(BreakpointXS)]
+	}
+	// width below this breakpoint's min means auto-collapse.
+	return !p.Screens[string(bp)]
+}
+
+// applyResponsive re-applies the breakpoint collapse only when the resolved
+// state or breakpoint changes (user trigger toggles survive rebuilds).
+func (in *SiderInstance) applyResponsive() {
+	if in.props.Breakpoint == "" || in.props.Screens == nil {
+		return
+	}
+	active := SiderBreakpointCollapsed(in.props)
+	bp := Breakpoint(in.props.Breakpoint)
+	if !in.respSet || in.respActive != active || in.respPoint != bp {
+		in.collapsed = active
+		in.respSet = true
+		in.respActive = active
+		in.respPoint = bp
+		if in.props.OnBreakpoint != nil {
+			in.props.OnBreakpoint(active)
+		}
+	}
 }
 
 // SetOnChange installs the rebuild callback fired after a trigger toggle.
@@ -176,11 +219,14 @@ func (in *SiderInstance) Update(ctx ScopeCtx, p SiderProps, children []rendering
 	if p.CollapsedSet {
 		in.collapsed = p.Collapsed
 	}
+	in.applyResponsive()
 	in.refresh()
 }
 
 // Collapsed reports the live collapsed state.
 func (in *SiderInstance) Collapsed() bool { return in.collapsed }
+
+func (in *SiderInstance) Width() float64 { return in.width() }
 
 func (in *SiderInstance) width() float64 {
 	wid := in.props.Width

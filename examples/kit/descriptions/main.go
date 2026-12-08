@@ -43,6 +43,7 @@ const (
 	descVerticalBorder = "垂直带边框的"
 	descSize           = "自定义尺寸"
 	descStyle          = "自定义 label & wrapper 样式"
+	descResponsive     = "响应式列数"
 )
 
 type descFixture struct {
@@ -73,11 +74,17 @@ func descFixtures() []descFixture {
 		{Demo: descSize, Props: kit.DescriptionsProps{Title: "Custom Size (small)", Size: kit.DescriptionsSizeSmall, Items: descItems()}},
 		{Demo: descStyle, Props: kit.DescriptionsProps{Title: "Custom Styles", Bordered: true,
 			Styles: kit.DescriptionsStyles{LabelBg: &red, ContentBg: &green}, Items: descItems()}},
+		{Demo: descResponsive, Props: kit.DescriptionsProps{Title: "Responsive xs", ColumnMap: descColumnMap(), Screens: kit.ScreensOf(500), Items: descItems()}},
+		{Demo: descResponsive, Props: kit.DescriptionsProps{Title: "Responsive lg", ColumnMap: descColumnMap(), Screens: kit.ScreensOf(1100), Items: descItems()}},
 	}
 	for i := range fx {
 		fx[i].ID = fmt.Sprintf("desc#%d", i)
 	}
 	return fx
+}
+
+func descColumnMap() map[string]int {
+	return map[string]int{"xs": 1, "sm": 2, "md": 3, "lg": 4}
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
@@ -100,6 +107,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[fmt.Sprintf("desc#%d.colon", i)] = r.Colon
 		out[fmt.Sprintf("desc#%d.bordered", i)] = r.Bordered
 		out[fmt.Sprintf("desc#%d.vertical", i)] = r.Vertical
+		out[fmt.Sprintf("desc#%d.column", i)] = kit.DescriptionsColumn(f.Props)
 	}
 	return out
 }
@@ -134,7 +142,7 @@ func descriptionsPageMeta() doc.Meta {
 			"描述列表（对齐 antd Descriptions 6.5.1：column/span/bordered/vertical/colon/size 三档/extra）",
 			"label colorFillAlter 底+colorTextTertiary；bordered 网格 colorSplit 边框+label 列 colorTextSecondary；colon : 后缀 marginInline 2/8",
 			"titleMarginBottom=fontSizeSM×lineHeightSM；itemPadding padding=16；size medium 8/small 4",
-			"未实现：responsive 断点列数（DIFF）/component-token（F6）/style-class（C11）/_semantic（工具）",
+			"响应式列数：ColumnMap 按 Screens 断点解析（xs=1 / lg=4）；component-token（F6）/style-class（C11）/_semantic（工具）待接",
 		},
 		Demos: []doc.Demo{
 			{Title: descBasic, Note: "官方 basic：column 3 默认 5 项。", Build: func(ctx kit.BuildContext) kit.Widget { return descCol(descBasic) }},
@@ -143,6 +151,7 @@ func descriptionsPageMeta() doc.Meta {
 			{Title: descVerticalBorder, Note: "官方 vertical-border：上下布局网格。", Build: func(ctx kit.BuildContext) kit.Widget { return descCol(descVerticalBorder) }},
 			{Title: descSize, Note: "官方 size：medium/small 两态。", Build: func(ctx kit.BuildContext) kit.Widget { return descCol(descSize) }},
 			{Title: descStyle, Note: "官方 style：labelStyle/contentStyle 类型化等价。", Build: func(ctx kit.BuildContext) kit.Widget { return descCol(descStyle) }},
+			{Title: descResponsive, Note: "官方 responsive：xs 500 视口 column=1，lg 1100 视口 column=4。", Build: func(ctx kit.BuildContext) kit.Widget { return descCol(descResponsive) }},
 		},
 		API: descriptionsAPITable(),
 	}
@@ -155,10 +164,7 @@ func descCol(demo string) kit.Widget {
 			continue
 		}
 		r := kit.ResolveDescriptions(uitest.ThemeTokens("default"), f.Props)
-		column := f.Props.Column
-		if column <= 0 {
-			column = 3
-		}
+		column := kit.DescriptionsColumn(f.Props)
 		n := len(f.Props.Items)
 		lines := (n + column - 1) / column
 		h := 0

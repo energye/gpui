@@ -459,10 +459,10 @@
   "differences": [
     {
       "id": "DIFF-003",
-      "item": "classNames/itemRender/responsive",
+      "item": "classNames/itemRender",
       "official": "语义 class/自定义渲染",
-      "kit": "无 CSS class（C11）",
-      "why": "桌面无 CSS class；itemRender/responsive 独立"
+      "kit": "无 CSS class（C11）；responsive 已实现（xs→small）",
+      "why": "桌面无 CSS class；itemRender 类型化面待接"
     }
   ],
   "benchmark": {
@@ -534,7 +534,8 @@
         "基本",
         "更多",
         "size changer/quick jumper",
-        "功能 API 表"
+        "功能 API 表",
+        "响应式"
       ],
       "apiRows": 23,
       "minElements": 2
@@ -722,6 +723,43 @@
                 "kind": "geometry",
                 "anchor": "api-table",
                 "in_view": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "响应式",
+        "cases": [
+          {
+            "name": "PG-r1 xs 视口 small 档（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pg#3.item_size",
+                "expect": 24
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pg#0.item_size",
+                "expect": 32
+              }
+            ]
+          },
+          {
+            "name": "PG-r1c xs 视口 small 档（compact）",
+            "theme": "compact",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pg#3.item_size",
+                "expect": 21
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pg#0.item_size",
+                "expect": 28
               }
             ]
           }

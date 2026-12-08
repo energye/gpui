@@ -35,6 +35,7 @@ func (s *paginationState) DidUpdateWidget(old, next Widget) {
 }
 
 func (s *paginationState) Build(ctx BuildContext) Widget {
+	s.props.Screens = screensFor(ctx, s.props.Screens)
 	if s.inst == nil {
 		s.inst = BuildPagination(ctx.ScopeCtx(), s.props)
 	} else {

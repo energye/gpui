@@ -31,7 +31,7 @@
 | A1 | component-token（F6）覆盖框架 | `ui/theme/tokens.go:65-71` 仅全局 Tokens；`config_provider_props.go:22-24` 只收整包 Tokens，无 `components:{...}` | button、badge、alert、table、descriptions、statistic、calendar、skeleton、timeline、image、icon、theme、avatar 等约 14 行 | **🟡 框架已完成（2026-12-08）：`theme.ComponentTokenSet` + ConfigProvider `Components` + helper；Button pilot 已接入；其余组件按各自 token 行接入** | 框架单测 + Button token 单测；其余组件接入后补四主题门禁 |
 | A2 | ConfigProvider 级联契约补齐 | `config_provider.go:31-69` 已注入 scope；`PopupContainer/TargetContainer/PopupMatchWidth/PopupOverflow/RenderEmpty` 有字段无消费者；Form/Virtual/Warning/AutoInsertSpace 未接 | config-provider DIFF-004/005/009、form DIFF-010；affix/BackTop target、PopupHost 容器消费者 | `ui/kit/config_provider*.go` + `internal/scope` + `popup_host`/表单/虚拟列表接线 | provider 各字段有消费链单测；ConfigProvider 组合窗；全窗回归（共享层） |
 | A3 | 统一 locale 语言包 ✅收口 2026-12-08 | `locale.go:26-125` 仅 zh/en 扁平表；DateEngine/ColorPicker 私有文案表 | locale DIFF-001/002、calendar DIFF-003、config-provider locale 部分 | `ui/kit/locale.go` + DateEngine/ColorPicker 私有表并入；支持注册表/深合并；官方 72 语言包 go:embed（`locale_data.json`） | 语言包表驱动单测 + locale 组合窗 + 四主题 |
-| A4 | 响应式断点观察器 | 仅 `grid_props.go:31-66` 断点表；`internal/util/util.go:11-14` 注明 responsiveObserver 未移植；Layout/Masonry/Steps/Table 各自 ad hoc | layout DIFF-001、avatar DIFF-007、descriptions DIFF-004、pagination DIFF-003（responsive） | `ui/kit/internal/behavior`（或 shared）统一断点表 + 尺寸观察 + `Window.OnResize` 接线 | 断点单测 + 改变窗口尺寸真窗断言 |
+| A4 | 响应式断点观察器 ✅收口 2026-12-08 | 仅 `grid_props.go:31-66` 断点表；`internal/util/util.go:11-14` 注明 responsiveObserver 未移植；Layout/Masonry/Steps/Table 各自 ad hoc | layout DIFF-001、avatar DIFF-007、descriptions DIFF-004、pagination DIFF-003（responsive） | `ui/kit/responsive.go` 统一断点/ScreenMap/MatchScreen + `Window.Screens/Breakpoint` + 断点跨越重建；Avatar/Descriptions/Pagination/Sider 消费 | 断点单测 + 组件断点档真窗 |
 | A5 | Sortable 拖拽内核 | 只有拖拽回调 `interactive_region.go:64-77`；Table/Upload/Tree 各写一份重排逻辑 | tag draggable、form DIFF-012、list DIFF-002 | 共享 `behavior.Sortable`（索引/占位/自动滚动/数据重排）；现有三份实现收敛 | 拖拽单测 + 三组件真窗交互用例 |
 | A6 | Popup align / pointAtCenter 共享扩展 | `overlay/placement.go:43-61,211-313` 已算箭头；`popup_chrome.go:23-81` 固定重算，Tooltip/Popover/Popconfirm 丢弃 Resolved 箭头 | tooltip DIFF-001、popover DIFF-001、popconfirm DIFF-001（3 行同义） | **🟩 已在 `PopupArrowBoxPoint` 统一实现 pointAtCenter，Tooltip/Popover/Popconfirm 加 typed 字段并消费；align 归 DIFF-002 web 面** | 单测 `TestPopupArrowPointAtCenter` + Tooltip TT-a4 真窗 |
 | A7 | ImagePreviewOverlay 抽取 | `image_widget.go:25-26,193-357` 已有完整预览；Upload 只有 `onPreview` 回调 | Upload 预览组合（原 upload DIFF-001 已归非组件演示，预览壳复用） | 抽 `ImagePreviewOverlay`（Image 与 Upload 共用）；Upload 只接文件数据 | Image/Upload 预览共用单测 + 真窗 |
@@ -142,7 +142,7 @@
 
 | 工作包 | 项数 | 状态 |
 | --- | ---: | --- |
-| A1–A7 共享能力 | 7 | 🟡 进行中（A3/A6 完成；A1 框架+Button pilot；A2 Virtual + PopupMatchWidth/Overflow + Form 级联首批；A4/A5/A7 未开工） |
+| A1–A7 共享能力 | 7 | 🟡 进行中（A3/A4/A6 完成；A1 框架+Button pilot；A2 Virtual + PopupMatchWidth/Overflow + Form 级联首批；A5/A7 未开工） |
 | B1 大组件专属 | 约 18 | ⬜ 未开工 |
 | B2 小组件专属 | 约 25+ | ⬜ 未开工 |
 | C 接线复用 | 10 类 | ⬜ 未开工 |

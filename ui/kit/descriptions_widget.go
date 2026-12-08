@@ -39,12 +39,10 @@ func (s *descriptionsState) DidUpdateWidget(old, next Widget) {
 
 func (s *descriptionsState) Build(ctx BuildContext) Widget {
 	p := s.props
+	p.Screens = screensFor(ctx, p.Screens)
 	seed := ctx.Theme()
 	r := ResolveDescriptions(seed, p)
-	column := p.Column
-	if column <= 0 {
-		column = 3
-	}
+	column := DescriptionsColumn(p)
 
 	var items []Widget
 	// header（title + extra；flex center marginBottom titleMarginBottom）

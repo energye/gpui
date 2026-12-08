@@ -47,6 +47,7 @@ type Window struct {
 
 	onCloseRequested func() bool
 	onResize         func(width, height float64)
+	resizeWidth      float64
 	onScale          func(scale float64)
 	onKey            func(input.KeyEvent)
 	// keyHandlers are overlay key interceptors (topmost last). A handler
@@ -267,8 +268,19 @@ func (w *Window) handleResize(width, height float64) {
 	// until the compositor unstretches against stale content (black flash).
 	// The render root re-layouts against the host size at the next frame.
 	w.mu.Lock()
+	prevWidth := w.resizeWidth
+	w.resizeWidth = width
 	fn := w.onResize
 	w.mu.Unlock()
+	// Breakpoint crossing is the desktop equivalent of the official
+	// responsiveObserver dispatch: rebuild subscribed component read paths once
+	// per breakpoint change (not every pixel of resize).
+	if prevWidth > 0 || width > 0 {
+		if BreakpointOf(prevWidth) != BreakpointOf(width) && w.app != nil {
+			ctx, face := w.app.context()
+			w.applyScopePreservingScroll(ctx, face)
+		}
+	}
 	if fn != nil {
 		fn(width, height)
 	}
@@ -900,6 +912,33 @@ func (w *Window) Size() (width, height int) {
 		return 0, 0
 	}
 	return w.aw.Size()
+}
+
+// ScreenWidth returns the live client width: the last resize width when the
+// resize callback has fired, else the host size.
+func (w *Window) ScreenWidth() float64 {
+	if w == nil {
+		return 0
+	}
+	w.mu.Lock()
+	resized := w.resizeWidth
+	w.mu.Unlock()
+	if resized > 0 {
+		return resized
+	}
+	width, _ := w.Size()
+	return float64(width)
+}
+
+// Screens returns the responsive breakpoint map for the current client width.
+// Resize rebuilds are driven by the breakpoint-crossing callback.
+func (w *Window) Screens() ScreenMap {
+	return ScreensOf(w.ScreenWidth())
+}
+
+// Breakpoint returns the largest responsive breakpoint the window satisfies.
+func (w *Window) Breakpoint() Breakpoint {
+	return BreakpointOf(w.ScreenWidth())
 }
 
 // SetPosition moves the window (X11).

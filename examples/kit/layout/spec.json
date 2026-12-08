@@ -37,7 +37,7 @@
       "table": "Layout.Sider",
       "parent": "layout.sider",
       "desc": "触发响应式布局的[断点](/components/grid-cn#col)",
-      "kit": "diff:DIFF-001"
+      "kit": "SiderProps.Breakpoint + SiderProps.Screens"
     },
     {
       "name": "classNames",
@@ -145,7 +145,7 @@
       "table": "Layout.Sider",
       "parent": "layout.sider",
       "desc": "触发响应式布局[断点](/components/grid-cn#api)时的回调",
-      "kit": "diff:DIFF-001"
+      "kit": "SiderProps.OnBreakpoint"
     },
     {
       "name": "onCollapse",
@@ -357,13 +357,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "响应式 breakpoint",
-      "official": "breakpoint/onBreakpoint",
-      "kit": "固定宽",
-      "why": "桌面固定尺寸无 CSS 断点"
-    },
-    {
       "id": "DIFF-002",
       "item": "classNames/styles",
       "official": "语义 class/行内 style",
@@ -393,7 +386,6 @@
     "demoCoverage": "basic/side/light/collapsible 全实现",
     "fixtures": "ly#0 基本 / ly#1 深色侧栏 / ly#2 浅色侧栏 / ly#3 可收起",
     "gaps": [
-      "响应式 breakpoint(DIFF-001)",
       "classNames/styles(DIFF-002)",
       "自定义 trigger(DIFF-003)"
     ],
@@ -417,7 +409,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "响应式 DIFF-001",
       "classNames/styles DIFF-002",
       "自定义 trigger DIFF-003"
     ]
@@ -449,6 +440,7 @@
       "sections": [
         "说明",
         "基本结构",
+        "响应式收拢",
         "侧边布局",
         "功能 API 表"
       ],
@@ -602,6 +594,37 @@
                 "kind": "fact",
                 "expr": "fact:ly#0.footer_h",
                 "expect": 43.75
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "响应式收拢",
+        "cases": [
+          {
+            "name": "LY-r1 md 断点自动收拢",
+            "theme": "",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ly#2.sider_collapsed",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#2.sider_live_width",
+                "expect": 80
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#1.sider_collapsed",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#1.sider_live_width",
+                "expect": 200
               }
             ]
           }

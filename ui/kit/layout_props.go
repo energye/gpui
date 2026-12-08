@@ -21,21 +21,24 @@ type LayoutProps struct {
 
 // SiderProps configures the collapsible side panel (official Sider).
 type SiderProps struct {
-	Width               float64 // default 200
-	CollapsedWidth      float64 // default 80
-	Collapsed           bool
-	CollapsedSet        bool
-	DefaultCollapsed    bool
-	Collapsible         bool
-	ReverseArrow        bool
-	Theme               string // light | dark (default dark)
-	Trigger             bool   // show built-in trigger
-	TriggerSet          bool
-	Breakpoint          string
+	Width            float64 // default 200
+	CollapsedWidth   float64 // default 80
+	Collapsed        bool
+	CollapsedSet     bool
+	DefaultCollapsed bool
+	Collapsible      bool
+	ReverseArrow     bool
+	Theme            string // light | dark (default dark)
+	Trigger          bool   // show built-in trigger
+	TriggerSet       bool
+	Breakpoint       string
+	// Screens 视口断点图（Window.Screens 或 ScreensOf(width)）；与 Breakpoint
+	// 组合实现官方 `max-width: dimensionMaxMap[breakpoint]` 自动收拢。
+	Screens               ScreenMap
 	ZeroWidthTriggerStyle bool
-	OnCollapse          func(collapsed bool)
-	OnBreakpoint        func(broken bool)
-	TrackID             string
+	OnCollapse            func(collapsed bool)
+	OnBreakpoint          func(broken bool)
+	TrackID               string
 }
 
 // HeaderProps configures the top bar (official Layout.Header).

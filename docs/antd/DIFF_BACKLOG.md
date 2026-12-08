@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **157 条**：C11-A 待功能化 **24** 条、真实能力缺口 **133** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **154 条**：C11-A 待功能化 **24** 条、真实能力缺口 **130** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -46,7 +46,6 @@
 | anchor | DIFF | DIFF-002 | affix 固定 | 其他组件能力 | 桌面可实现的能力缺口 | affix 固定(DIFF-002) |
 | anchor | DIFF | DIFF-003 | horizontal/replace/target | 宿主链接/文件/剪贴板 | horizontal/replace/history 与 target 滚动容器为真实能力 | horizontal/replace/target(DIFF-003) |
 | avatar | DIFF | DIFF-005 | maxPopover | 组件专属能力 | 桌面可实现的能力缺口 | — |
-| avatar | DIFF | DIFF-007 | responsive 断点尺寸 | 响应式/布局 | 响应式断点可映射窗口尺寸（若产品需要） | — |
 | avatar | GAP | — | ConfigProvider 待 F6 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | avatar | GAP | — | Group maxPopover 待 F4 | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | avatar | GAP | — | fallback onError 触发待图像通道 | 其他组件能力 | 桌面可实现的能力缺口 | — |
@@ -81,7 +80,6 @@
 | config-provider | DIFF | DIFF-004 | virtual（列表虚拟滚动开关） | 虚拟滚动 | 桌面可实现的能力缺口 | — |
 | config-provider | DIFF | DIFF-009 | componentSize / locale / variant / popupMatchSelectWidth / popupOverflow / renderEmpty / getPopup(Container)·getTargetContainer（部分消费者已接线） | A11y | 组件级 ctx/token 消费接线未全（F6/接线） | — |
 | descriptions | DIFF | DIFF-003 | span=filled/ScreenSize | 响应式/布局 | 桌面可实现的能力缺口 | — |
-| descriptions | DIFF | DIFF-004 | responsive 断点列数 | 响应式/布局 | 桌面可实现的能力缺口 | — |
 | descriptions | DIFF | DIFF-006 | item.labelStyle | typed styles/token | 桌面可实现的能力缺口 | — |
 | descriptions | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | descriptions | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
@@ -100,7 +98,6 @@
 | input | DIFF | DIFF-007 | OTP 函数分隔符/裁剪 | 其他组件能力 | OTP 分隔符/裁剪为可感知格式化能力 | OTP formatter(DIFF-007) |
 | input-number | DIFF | DIFF-003 | classNames/bordered | typed styles/token | classNames 永久；bordered 为可感知形态 | classNames(DIFF-003) |
 | input-number | DIFF | DIFF-006 | formatter info 参数 | 数据/受控/高级配置 | formatter info 参数为可感知格式化能力 | formatter函数(DIFF-006) |
-| layout | DIFF | DIFF-001 | 响应式 breakpoint | 响应式/布局 | 桌面可实现的能力缺口 | 响应式 breakpoint(DIFF-001) |
 | layout | DIFF | DIFF-003 | 自定义 trigger/zero-width | 其他组件能力 | 桌面可实现的能力缺口 | 自定义 trigger(DIFF-003) |
 | list | DIFF | DIFF-002 | drag-sorting 拖拽排序 | 拖拽/排序 | 桌面可实现的能力缺口 | drag-sorting(DIFF-002) |
 | list | DIFF | DIFF-003 | pagination/虚拟滚动/响应式 | 虚拟滚动 | 桌面可实现的能力缺口 | pagination/虚拟/响应式(DIFF-003) |
@@ -111,7 +108,7 @@
 | menu | DIFF | DIFF-001 | 水平 overflow/折叠 | 组件专属能力 | 桌面可实现的能力缺口 | 水平 overflow/折叠(DIFF-001) |
 | modal-host | DIFF | DIFF-001 | 渲染树集成 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | notice-queue | DIFF | DIFF-001 | 渲染树集成 | 其他组件能力 | 桌面可实现的能力缺口 | — |
-| pagination | DIFF | DIFF-003 | classNames/itemRender/responsive | Widget/渲染槽 | classNames 永久；itemRender 插槽与 responsiv 为真实能力 | classNames/itemRender(DIFF-003) |
+| pagination | DIFF | DIFF-003 | classNames/itemRender | Widget/渲染槽 | classNames 永久；itemRender 插槽为真实能力（responsive 已实现） | classNames/itemRender(DIFF-003) |
 | popconfirm | DIFF | DIFF-005 | 异步关闭/promise 与内容控件 | Widget/渲染槽 | 异步关闭/promise 为真实能力；内容/icon Widget 槽可 C11-A 承接 | 异步关闭/内容控件(DIFF-005) |
 | progress | DIFF | DIFF-003 | percentPosition/gapPlacement | 浮层对齐/placement | 桌面可实现的能力缺口 | percentPosition(DIFF-003) |
 | radio | DIFF | DIFF-007 | onFocus/onBlur/ref focus()/blur() | 焦点/键盘 | 桌面可实现的能力缺口 | 焦点回调 DIFF-007 |
@@ -178,13 +175,13 @@
 | button | 1 | 8 | 3 | 0 | 0 | 0 |
 | table | 5 | 5 | 2 | 0 | 0 | 0 |
 | skeleton | 0 | 5 | 2 | 0 | 0 | 0 |
-| descriptions | 0 | 8 | 3 | 0 | 0 | 0 |
+| descriptions | 0 | 7 | 3 | 0 | 0 | 0 |
 | alert | 1 | 4 | 3 | 2 | 0 | 0 |
 | timeline | 0 | 7 | 4 | 0 | 0 | 0 |
 | radio | 0 | 7 | 1 | 0 | 0 | 1 |
 | statistic | 0 | 5 | 3 | 0 | 2 | 0 |
 | badge | 1 | 3 | 2 | 0 | 0 | 1 |
-| avatar | 0 | 5 | 0 | 3 | 3 | 0 |
+| avatar | 0 | 4 | 0 | 3 | 3 | 0 |
 | card | 0 | 6 | 1 | 0 | 4 | 1 |
 | calendar | 0 | 3 | 3 | 0 | 0 | 2 |
 | checkbox | 2 | 3 | 1 | 0 | 0 | 0 |
@@ -216,7 +213,7 @@
 | watermark | 0 | 2 | 0 | 1 | 1 | 0 |
 | breadcrumb | 1 | 1 | 1 | 0 | 0 | 0 |
 | menu | 1 | 1 | 1 | 1 | 0 | 0 |
-| layout | 0 | 2 | 1 | 0 | 0 | 0 |
+| layout | 0 | 1 | 1 | 0 | 0 | 0 |
 | carousel | 0 | 1 | 0 | 1 | 0 | 0 |
 | upload | 0 | 1 | 0 | 1 | 0 | 0 |
 | color-picker | 0 | 2 | 0 | 2 | 0 | 1 |

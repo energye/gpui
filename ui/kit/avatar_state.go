@@ -37,6 +37,7 @@ func (s *avatarState) DidUpdateWidget(old, next Widget) {
 
 func (s *avatarState) Build(ctx BuildContext) Widget {
 	p := s.props
+	p.Screens = screensFor(ctx, p.Screens)
 	seed := ctx.Theme()
 	res := ResolveAvatar(seed, p)
 

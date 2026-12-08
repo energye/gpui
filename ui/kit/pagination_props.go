@@ -22,21 +22,26 @@ type PaginationProps struct {
 	PageSizeSet     bool
 	DefaultPageSize int
 	Size            string // large | medium | small
+	SizeSet         bool   // 显式尺寸（区分默认 sentinel medium）
+	// Responsive 在 xs 断点且未显式尺寸时切 small（官方 responsive）。
+	Responsive bool
+	// Screens 视口断点图（Window.Screens 或 ScreensOf(width)）。
+	Screens         ScreenMap
 	Simple          bool
 	ShowSizeChanger bool
 	// TotalBoundaryShowSizeChanger >0 时：Total 超过该值自动显示 size changer
 	// （官方 totalBoundaryShowSizeChanger；0=仅显式 ShowSizeChanger 开启）。
 	TotalBoundaryShowSizeChanger int
-	ShowQuickJumper             bool
-	ShowTotal       bool
-	ShowLessItems   bool
-	HideOnSinglePage bool
-	Disabled        bool
-	PageSizeOptions []int
-	Align           string // start | center | end
-	OnChange        func(page, pageSize int)
-	OnShowSizeChange func(current, size int)
-	TrackID         string
+	ShowQuickJumper              bool
+	ShowTotal                    bool
+	ShowLessItems                bool
+	HideOnSinglePage             bool
+	Disabled                     bool
+	PageSizeOptions              []int
+	Align                        string // start | center | end
+	OnChange                     func(page, pageSize int)
+	OnShowSizeChange             func(current, size int)
+	TrackID                      string
 }
 
 // DefaultPaginationProps returns antd 6.5.1 aligned defaults.
@@ -94,9 +99,29 @@ func PaginationPageCount(p PaginationProps) int {
 	return n
 }
 
+// PaginationSize resolves the effective size tier. DefaultPaginationProps
+// stores "medium" as a sentinel; unless the caller passed a size explicitly,
+// responsive + xs resolves small (official isSmall rule).
+func PaginationSize(p PaginationProps) string {
+	size := p.Size
+	if size == "" || (size == "medium" && !p.SizeSet) {
+		if p.Responsive && p.Screens["xs"] {
+			return "small"
+		}
+		return "medium"
+	}
+	if size == "small" {
+		return "small"
+	}
+	if size == "large" {
+		return "large"
+	}
+	return "medium"
+}
+
 // PaginationItemSize resolves the item edge (itemSize=controlHeight etc).
 func PaginationItemSize(p PaginationProps, medium, small, large float64) float64 {
-	switch p.Size {
+	switch PaginationSize(p) {
 	case "small":
 		return small
 	case "large":

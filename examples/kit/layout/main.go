@@ -36,8 +36,9 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	lyBasic = "基本结构"
-	lySide  = "侧边布局"
+	lyBasic      = "基本结构"
+	lySide       = "侧边布局"
+	lyResponsive = "响应式收拢"
 )
 
 var lyCollapseCount int
@@ -57,9 +58,16 @@ func lyFixtures() []lyFixture {
 	sd.TrackID = "ly#1.sider"
 	sd.OnCollapse = func(bool) { lyCollapseCount++ }
 
+	sd2 := kit.DefaultSiderProps()
+	sd2.Collapsible = true
+	sd2.Breakpoint = "md"
+	sd2.Screens = kit.ScreensOf(700)
+	sd2.TrackID = "ly#2.sider"
+
 	f0 := lyFixture{ID: "ly#0", Demo: lyBasic, Props: def}
 	f1 := lyFixture{ID: "ly#1", Demo: lySide, Props: kit.LayoutProps{HasSider: true}, Sider: sd, UseSider: true}
-	return []lyFixture{f0, f1}
+	f2 := lyFixture{ID: "ly#2", Demo: lyResponsive, Props: kit.LayoutProps{HasSider: true}, Sider: sd2, UseSider: true}
+	return []lyFixture{f0, f1, f2}
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
@@ -81,6 +89,12 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"sider_width"] = kit.DefaultSiderProps().Width
 		out[id+"sider_collapsed_width"] = kit.DefaultSiderProps().CollapsedWidth
 		out[id+"sider_theme"] = kit.SiderTheme(f.Sider)
+		out[id+"sider_collapsed"] = false
+		if f.UseSider {
+			inst := kit.BuildSider(kit.DefaultScopeCtx().WithTheme(tokens), f.Sider)
+			out[id+"sider_collapsed"] = inst.Collapsed()
+			out[id+"sider_live_width"] = inst.Width()
+		}
 	}
 	out["ly.collapse_count"] = float64(lyCollapseCount)
 	return out
@@ -114,11 +128,12 @@ func lyPageMeta() doc.Meta {
 			"布局骨架（对齐 antd Layout 6.5.1：Layout/Header/Sider/Content/Footer）",
 			"几何官方 prepareComponentToken verbatim：headerHeight=controlHeight×2（64/56）、headerPadding 0 paddingInline（50/43.75）、headerBg/siderBg=#001529、bodyBg/footerBg=colorBgLayout（#f5f5f5 / dark #000）、footerPadding controlHeightSM paddingInline（24·50 / 21·43.75）、triggerHeight=controlHeightLG+marginXXS×2（48/43）、triggerBg=#002140",
 			"Sider 宽 200/收起 80，可收起时底部触发条点击切换；Layout 含 Sider 时横向排",
-			"未实现：响应式 breakpoint(DIFF-001)/classNames/styles(DIFF-002)/自定义 trigger 节点(DIFF-003)",
+			"响应式 breakpoint：Sider Breakpoint+Screens（md 断点 700px 视口自动收拢 80）；classNames/styles(DIFF-002)/自定义 trigger 节点(DIFF-003) 待接",
 		},
 		Demos: []doc.Demo{
 			{Title: lyBasic, Note: "官方 basic：Header/Content/Footer 骨架。", Build: func(ctx kit.BuildContext) kit.Widget { return lyRow(lyBasic) }},
 			{Title: lySide, Note: "官方 side：Sider + 内层 Header/Content/Footer。", Build: func(ctx kit.BuildContext) kit.Widget { return lyRow(lySide) }},
+			{Title: lyResponsive, Note: "官方 responsive：md 断点 + 700px 视口→Sider 自动收拢至 80。", Build: func(ctx kit.BuildContext) kit.Widget { return lyRow(lyResponsive) }},
 		},
 		API: layoutAPITable(),
 	}

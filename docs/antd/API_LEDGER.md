@@ -1971,3 +1971,14 @@
 | kit | `ui/kit/locale.go` / `locale_data.go` / `locale_data.json` | 内置 72 个官方 antd 语言包（go:embed，扁平 dotted key，en-US 203 键）；+`BuiltinLocaleLanguages()` 返回内置 72 tag；+`LocaleLanguages()` 返回已注册 tag（含自定义） | 生成来源 `antd/es/locale/*.js`（6.5.1）；zh/en 的 kit 专属键覆盖在官方表之上，不丢其余官方键；`LocaleText` 查询语义不变（本语言→zh-CN→key） |
 | kit | `ui/kit/form_rules.go` / `form_state.go` | +`FormValidateMessagesForLocale(lang)`；`DefaultFormValidateMessages`/`En` 改为语言包读取；Form 校验文案按 `ctx.Locale` 取 `Form.defaultValidateMessages.*` 全表 | `${label}` 映射 `${name}`；缺失键回退 zh-CN 官方文案；覆盖 required/enum/whitespace/types/string/number/array/pattern |
 | kit | `ui/kit/date_engine_theme.go` / `color_picker_props.go` | `ResolveDateEngineLocale`/`ResolveColorPickerLocale` 改读统一语言包（DatePicker.lang/TimePicker/ColorPicker） | 日期占位/今天/确定/清除/时间占位随语言；周/月名数组仅当语言包自带时覆盖，否则保留内建 zh/en 表；ColorPicker Presets 为 kit 专属键 |
+
+## 2026-12-08 修订（A4 响应式断点共享面）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/responsive.go` | `Breakpoint` 常量（xxxl..xs）；`ScreenMap`/`ScreenSizeMap`；`ResponsiveArray`/`BreakpointMin`/`BreakpointMax`/`BreakpointValid`；`ScreensOf(width)`/`BreakpointOf(width)`/`BreakpointBelow(width,bp)`；`MatchScreen`/`MatchScreenInt` | 官方 `_util/responsiveObserver` 的桌面等价：宽度→断点图，最大命中优先；`xs` 为上限断点（<576） |
+| kit | `ui/kit/window.go` | +`Window.ScreenWidth()`/`Window.Screens()`/`Window.Breakpoint()`；resize 跨断点单次重建（非逐像素，ScreenWidth 优先最后 resize 宽） | 替代 matchMedia 订阅：断点跨越时重建读断点的组件，同断点内只重排 |
+| kit | `ui/kit/avatar_props.go` / `avatar_theme.go` | `AvatarProps` +`SizeMap ScreenSizeMap`/`Screens ScreenMap` | 官方 `size={xs:24,...}`：命中尺寸 → 容器/图标=size/2/文字=size/2；显式 SizeNum 优先 |
+| kit | `ui/kit/descriptions_props.go` / `descriptions_widget.go` | `DescriptionsProps` +`ColumnMap map[string]int`/`Screens`；+`DescriptionsColumn(p)`/`DescriptionsDefaultColumnMap` | 官方 `column: Record<Breakpoint>`：显式 Column → 用户 map → 官方默认 map（xxxl4/xxl3/xl3/lg3/md3/sm2/xs1） |
+| kit | `ui/kit/pagination_props.go` | `PaginationProps` +`Responsive bool`/`Screens`/`SizeSet`；+`PaginationSize(p)` | 官方 responsive：未显式尺寸且 xs→small（item 24） |
+| kit | `ui/kit/layout_props.go` / `layout_widget.go` | `SiderProps` +`Screens ScreenMap`；+`SiderBreakpointCollapsed(p)`/`SiderInstance.Width()`；`OnBreakpoint(broken)` 在断点结果变化时派发 | 官方 `breakpoint` 的 max-width 自动收拢；用户 trigger 开关不被逐帧覆盖（断点结果变化才重施/回调） |

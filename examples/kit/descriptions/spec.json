@@ -953,13 +953,6 @@
       "why": "能力增量"
     },
     {
-      "id": "DIFF-004",
-      "item": "responsive 断点列数",
-      "official": "column Record<Breakpoint>",
-      "kit": "桌面固定列（断点系统挂账同 Avatar DIFF-007）",
-      "why": "断点未建"
-    },
-    {
       "id": "DIFF-005",
       "item": "labelStyle/contentStyle 剩余 CSS 面",
       "official": "任意 CSSProperties",
@@ -975,7 +968,7 @@
     }
   ],
   "benchmark": {
-    "stateMatrix": "bordered×vertical×size(3)×colon×column×span×styles×theme(4)",
+    "stateMatrix": "bordered×vertical×size(3)×colon×column(含断点)×span×styles×theme(4)",
     "geometry": {
       "title": "fontSizeLG=16 fontWeightStrong + marginBottom fontSizeSM×lineHeightSM",
       "label": "fontSize=14 colorTextTertiary（bordered 列 colorTextSecondary+colorFillAlter 底）",
@@ -983,11 +976,10 @@
       "bordered cell": "padding/paddingLG=16/24（medium 8/24 small 4/16）",
       "row": "非 bordered paddingBottom padding=16+paddingEnd 16（末列 0）"
     },
-    "interactionRules": "静态描述列表无交互；colon : 拼进 label run（基线等价）",
-    "demoCoverage": "6/14 official（block/padding/text/jsx 同面不重复入窗；responsive DIFF-004；component-token F6；style-class C11；_semantic 工具）",
-    "fixtures": "7 descriptions 见 main.go descFixtures（单源，漂移守卫）",
+    "interactionRules": "静态描述列表无交互；column 断点经 ColumnMap×ScreenMap 解析；colon : 拼进 label run（基线等价）",
+    "demoCoverage": "7/14 official（block/padding/text/jsx 同面不重复入窗；responsive 已实现；component-token F6；style-class C11；_semantic 工具）",
+    "fixtures": "9 descriptions 见 main.go descFixtures（单源，漂移守卫）",
     "gaps": [
-      "responsive 断点",
       "span filled",
       "per-item 样式",
       "component-token F6",
@@ -1015,10 +1007,11 @@
         "垂直带边框的",
         "自定义尺寸",
         "自定义 label & wrapper 样式",
+        "响应式列数",
         "功能 API 表"
       ],
       "apiRows": 16,
-      "minElements": 7
+      "minElements": 9
     },
     "sections": [
       {
@@ -1343,6 +1336,27 @@
         ]
       },
       {
+        "name": "响应式列数",
+        "cases": [
+          {
+            "name": "D-r1 断点列数（xs=1 / lg=4）",
+            "theme": "",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:desc#7.column",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:desc#8.column",
+                "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
         "name": "功能 API 表",
         "cases": [
           {
@@ -1367,7 +1381,6 @@
     "p1": [],
     "skip": [
       "block/padding/text/jsx demo 同面不重复入窗",
-      "responsive 断点 DIFF-004",
       "component-token F6",
       "style-class C11",
       "_semantic 工具不入窗",
