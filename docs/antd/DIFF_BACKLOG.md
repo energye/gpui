@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **163 条**：C11-A 待功能化 **24** 条、真实能力缺口 **139** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **160 条**：C11-A 待功能化 **24** 条、真实能力缺口 **136** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -115,9 +115,7 @@
 | modal-host | DIFF | DIFF-001 | 渲染树集成 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | notice-queue | DIFF | DIFF-001 | 渲染树集成 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | pagination | DIFF | DIFF-003 | classNames/itemRender/responsive | Widget/渲染槽 | classNames 永久；itemRender 插槽与 responsiv 为真实能力 | classNames/itemRender(DIFF-003) |
-| popconfirm | DIFF | DIFF-001 | 浮层自定义对齐/箭头指向中心 | 其他组件能力 | 桌面可实现的能力缺口 | align/pointAtCenter(DIFF-001) |
 | popconfirm | DIFF | DIFF-005 | 异步关闭/promise 与内容控件 | Widget/渲染槽 | 异步关闭/promise 为真实能力；内容/icon Widget 槽可 C11-A 承接 | 异步关闭/内容控件(DIFF-005) |
-| popover | DIFF | DIFF-001 | 浮层自定义对齐/箭头指向中心 | 其他组件能力 | 桌面可实现的能力缺口 | align/pointAtCenter(DIFF-001) |
 | progress | DIFF | DIFF-003 | percentPosition/gapPlacement | 浮层对齐/placement | 桌面可实现的能力缺口 | percentPosition(DIFF-003) |
 | radio | DIFF | DIFF-007 | onFocus/onBlur/ref focus()/blur() | 焦点/键盘 | 桌面可实现的能力缺口 | 焦点回调 DIFF-007 |
 | radio | DIFF | DIFF-008 | Group name | 数据/受控/高级配置 | 桌面可实现的能力缺口 | Group name DIFF-008 |
@@ -166,7 +164,6 @@
 | timeline | GAP | — | horizontal orientation | 数据/受控/高级配置 | 桌面可实现的能力缺口 | — |
 | timeline | GAP | — | per-item placement/variant | A11y | 桌面可实现的能力缺口 | — |
 | timeline | GAP | — | titleSpan | 响应式/布局 | 桌面可实现的能力缺口 | — |
-| tooltip | DIFF | DIFF-001 | 浮层自定义对齐/箭头指向中心 | 其他组件能力 | 桌面可实现的能力缺口 | align/pointAtCenter(DIFF-001) |
 | tour-mask | DIFF | DIFF-001 | 渲染树集成 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | transfer | DIFF | DIFF-002 | deprecated 别名 operations / selectionsIcon 自定义下拉图标 | Widget/渲染槽 | deprecated 别名可删；selectionsIcon 自定义下拉图标为真实能力 | — |
 | transfer | DIFF | DIFF-003 | tree-transfer 树形穿梭 | 组件专属能力 | 桌面可实现的能力缺口 | tree-transfer DIFF-003 |
@@ -211,13 +208,13 @@
 | mentions | 0 | 3 | 2 | 2 | 0 | 0 |
 | icon | 0 | 1 | 1 | 4 | 2 | 1 |
 | locale | 0 | 2 | 0 | 0 | 1 | 0 |
-| popconfirm | 0 | 2 | 1 | 1 | 0 | 0 |
+| popconfirm | 0 | 1 | 1 | 1 | 0 | 0 |
 | result | 0 | 0 | 4 | 0 | 0 | 0 |
 | affix | 1 | 0 | 0 | 0 | 0 | 0 |
 | progress | 0 | 1 | 1 | 0 | 0 | 0 |
 | tree-select | 1 | 1 | 1 | 0 | 0 | 0 |
 | input-number | 0 | 2 | 0 | 0 | 1 | 0 |
-| popover | 1 | 1 | 1 | 1 | 0 | 0 |
+| popover | 1 | 0 | 1 | 1 | 0 | 0 |
 | grid | 0 | 1 | 1 | 0 | 0 | 0 |
 | watermark | 0 | 2 | 0 | 1 | 1 | 0 |
 | breadcrumb | 1 | 1 | 1 | 0 | 0 | 0 |
@@ -242,7 +239,7 @@
 | border-beam | 0 | 1 | 2 | 1 | 1 | 0 |
 | modal-host | 0 | 1 | 0 | 0 | 5 | 0 |
 | slider | 0 | 1 | 1 | 0 | 0 | 0 |
-| tooltip | 0 | 1 | 1 | 1 | 0 | 0 |
+| tooltip | 0 | 0 | 1 | 1 | 0 | 0 |
 | tour-mask | 0 | 1 | 0 | 0 | 5 | 0 |
 | input | 0 | 1 | 1 | 1 | 1 | 0 |
 | empty | 0 | 0 | 2 | 2 | 0 | 0 |

@@ -43,6 +43,8 @@
 
 | K19 | **Spin 百分比环角度单位错（2026-12-07 Progress 渐变轮连带发现）**：`StrokeArc` 契约角度=弧度，`ui/kit/spin_render.go` `paintProgress` 传 `0,360` 与 `-90,-90+360*frac`（按度），360 弧度≈57 圈 → 环轨道恒满环、percent 填充恒整圈。Progress 同根因已在本轮修正；Spin 修复为 `0,2π` 与 `-π/2,-π/2+2π*frac`。 | 单测 `TestSpinPercentArcRaster`（25% 上右 1/4 主色、底部 20% 透明轨道）修复前必红 | 组件层（spin_render.go） | 🟩 已修（2026-12-07） |
 
+| K20 | **Table 真窗 audit 随机 flake（2026-12-08 A6 全窗回归发现）**：`TB-tree-expand`/`TB-drag-first`/`TB-sel2`/`TB-edit-row` 在不同轮次随机失败（单窗干净 Xephyr 3 连跑：0/0/2 失败；两轮全窗分别 table/input、table 等偶发）。失败不固定于同一用例，A6 仅改 popup 箭头共享函数（默认路径不变），与 Table 代码无交集；疑 audit 交互用例间的焦点/指针/滚动状态残留。 | `table -audit` 单窗 3 连跑失败集不同；全窗两次均仅随机窗失败，单窗复跑可过 | 断言机器线（uitest 交互状态）+ Table 审计用例 | 🟡待定位（存量 flake，不归 A6） |
+
 ## 7. 真窗反馈专项（人工真窗发现的问题 · 台账先行，本轮不入账实操）
 
 > 定位：**记录「人工在真窗上真实用手感发现、但自动化门禁没挡住」的问题**；与 §4.5 跨线问题区分——本区只收「组件外观/功能/行为/扩展配置 与 antd 官方不一致」的真窗现象。方法归 `COMPONENT_1TO1_VERIFY.md`（四面：demo/API/视觉/交互/动效 对官方真值）；流程：现象 → 先红用例 → 修根因(能力所在层) → V9 重认证 → 提交。

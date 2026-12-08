@@ -36,6 +36,7 @@ type TooltipProps struct {
 	Placement    TooltipPlacement
 	Arrow        bool
 	ArrowSet     bool
+	ArrowPointAtCenter bool // 官方 arrow={{pointAtCenter:true}}
 	Color        string // 背景色覆盖
 	Open         bool
 	OpenSet      bool

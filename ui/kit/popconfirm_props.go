@@ -27,6 +27,9 @@ type PopconfirmProps struct {
 	NoIcon      bool   // 隐藏图标（官方 icon={null}）
 	Disabled    bool
 	Placement   TooltipPlacement
+	Arrow       bool
+	ArrowSet    bool
+	ArrowPointAtCenter bool
 	Open        bool
 	OpenSet     bool
 	DefaultOpen bool
@@ -48,6 +51,7 @@ func DefaultPopconfirmProps() PopconfirmProps {
 		ShowCancel: true,
 		Icon:       "exclamation-circle",
 		Placement:  TooltipTop,
+		Arrow:      true,
 		Trigger:    "click",
 	}
 }
@@ -58,6 +62,14 @@ func ResolvePopconfirmLocale(lang string) (ok, cancel string) {
 }
 
 // PopconfirmShowCancel resolves whether the cancel button shows.
+// PopconfirmArrowVisible resolves whether the caret shows（arrow 默认 true）.
+func PopconfirmArrowVisible(p PopconfirmProps) bool {
+	if p.ArrowSet {
+		return p.Arrow
+	}
+	return true
+}
+
 func PopconfirmShowCancel(p PopconfirmProps) bool {
 	if p.ShowCancelSet {
 		return p.ShowCancel

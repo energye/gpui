@@ -19,6 +19,7 @@ type PopoverProps struct {
 	Placement TooltipPlacement
 	Arrow     bool
 	ArrowSet  bool
+	ArrowPointAtCenter bool // 官方 arrow={{pointAtCenter:true}}
 	Color     string
 	Wireframe bool // wireframe 主题：title 底分隔线
 	Open      bool

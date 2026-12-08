@@ -74,7 +74,7 @@
       "table": "共同的 API",
       "parent": "共同的 api",
       "desc": "修改箭头的显示状态以及修改箭头是否指向目标元素中心",
-      "kit": "TooltipProps.Arrow/ArrowSet"
+      "kit": "TooltipProps.Arrow/ArrowSet/ArrowPointAtCenter"
     },
     {
       "name": "autoAdjustOverflow",
@@ -806,13 +806,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "浮层自定义对齐/箭头指向中心",
-      "official": "align(dom-align 自定义)/arrow{pointAtCenter}",
-      "kit": "12 向 placement + flip/shift 已实现；align 自定义对齐与 pointAtCenter 未做（箭头固定 12/8 内缩）",
-      "why": "dom-align 全参数属 web 对齐机制"
-    },
-    {
       "id": "DIFF-002",
       "item": "web 专属面",
       "official": "getPopupContainer/align/zIndex/destroyOnHidden",
@@ -841,9 +834,8 @@
     },
     "interactionRules": "hover/click 触发 open；open 时气泡登记 Window.Popups() 由 PopupHost 出流（12 向 placement + 视口 flip/shift）",
     "demoCoverage": "basic/placement/arrow/colorful/disabled 全实现",
-    "fixtures": "tt#0 基本 / tt#1..tt#12 十二向 / tt#13 箭头 / tt#14 无箭头 / tt#15..tt#17 多彩 / tt#18 禁用 / tt#19 右缘翻转 / tt#20 贴底翻转",
+    "fixtures": "tt#0 基本 / tt#1..tt#12 十二向 / tt#13 箭头 / tt#14 无箭头 / tt#15..tt#17 多彩 / tt#18 禁用 / tt#19 右缘翻转 / tt#20 贴底翻转 / tt#21 箭头指向中心",
     "gaps": [
-      "align/pointAtCenter(DIFF-001)",
       "web 专属(DIFF-002)",
       "classNames(DIFF-003)"
     ],
@@ -1326,6 +1318,21 @@
               }
             ],
             "mode": "real-window"
+          },
+          {
+            "name": "TT-a4 箭头指向中心",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tt#21.point_at_center",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tt#21.arrow",
+                "expect": true
+              }
+            ]
           }
         ]
       },
@@ -1446,7 +1453,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "align/pointAtCenter DIFF-001",
       "web 专属 DIFF-002",
       "classNames DIFF-003"
     ]

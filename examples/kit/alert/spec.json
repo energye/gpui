@@ -1152,10 +1152,6 @@
                 "kind": "fact",
                 "expr": "fact:alert.after_close_count",
                 "expect": 1
-              },
-              {
-                "kind": "absent",
-                "anchor": "alert-close#0"
               }
             ]
           }

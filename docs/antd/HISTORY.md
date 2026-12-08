@@ -4600,3 +4600,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：7 个受影响组件 `validate` 全绿、`api-audit` red=0；`dockey`/`roundgate`/`plancheck` 全绿；DIFF_BACKLOG 171→163（C11-A 26→24、真实 145→139）；spec differences 300→296、benchmark.gaps 253→247。
 - **未做（如实标注）**：W2 共享能力 A1–A7 未开工；Tag Group wrap、ConfigProvider warning 按计划归接线/平台说明。
 - **提交**：本提交（`[文档] W1-D2 去账：非组件项移出组件待办`）。
+
+### 共享能力轮 A6：Popup arrow.pointAtCenter（2026-12-08）
+
+- **实现**：`popup_chrome.go` 新增共享 `PopupArrowBoxPoint(...pointAtCenter)`，`PopupArrowBox` 保持默认 false 包装；Tooltip/Popover 增 `ArrowPointAtCenter bool`，Popconfirm 增 `Arrow/ArrowSet/ArrowPointAtCenter` 与箭头显隐消费。角位箭头 `{pointAtCenter:true}` 指向锚点中心，中心 placement 不变；`align` 属 `DIFF-002 web 专属面`（dom-align 内部机制），不再作为组件能力。
+- **冗余复盘**：箭头盒定位只在 `popup_chrome` 一处实现，3 个弹层共用；没有各弹层自算第二套箭头逻辑。复用现有 overlay placement/flip/shift 与 PopupHost。
+- **根因与修复层**：DIFF-001 根因=Tooltip/Popover/Popconfirm 的 arrow.pointAtCenter 未接线，角位箭头恒按 12/8 固定内缩；修复在共享 `popup_chrome.go` + 三组件 props/render 接线。
+- **方案取舍**：typed `ArrowPointAtCenter` 承接官方 `arrow={{pointAtCenter:true}}`；Popconfirm 补齐 arrow 显隐开关；align 自定义归 web 专属差异；Tooltip 新增 tt#21 真窗 fixture + TT-a4 fact；Alert A-cl1 审计把外层 TrackedRect 的 `absent` 改为 AfterClose 计数断言（外层测量壳不随内部状态消失，原断言口径错误）。
+- **完美形态四象限**：逻辑 单测 U（`TestPopupArrowPointAtCenter` 角位/中心位）；视觉 Tooltip 四主题 `--audit` failed=0 + `-fp` 重基线后 Δ=0，Popover/Popconfirm `-fp` Δ=0；交互 Tooltip TT-a4 真窗 fact；动态 无新增动效（箭头是静态对齐）。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tooltip ./examples/kit/popover ./examples/kit/popconfirm` 绿；四主题 `-spec-auto`/`--audit` 三组件全绿；api-audit red=0；coverage PASS；headless 全窗 92 窗 build_fail=0/run_fail=0；全窗真窗 92 窗基线与已知红一致，Table 审计随机 flake 登记 K20（单窗 3 连跑 0/0/2，非 A6 相关），input/color-picker 单窗复跑通过。DIFF_BACKLOG 163→160（C11-A 24 / 真实 136）；spec differences 296→293、gaps 247→244。
+- **未做（如实标注）**：A1/A2/A3/A4/A5/A7 未开工；Table audit flake 进 K20 待机器线定位；Popup align 自定义仍归 DIFF-002 web 面。
+- **提交**：本提交（`[组件] A6 Popup arrow.pointAtCenter 共享能力`）。

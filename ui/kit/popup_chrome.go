@@ -21,6 +21,12 @@ import (
 // 官方 DOM 读数：主边盒贴气泡边凸出 box（顶/底）、角位水平 12 / 垂直 8 内缩、
 // 居中位对齐触发中心并夹在气泡内。
 func PopupArrowBox(actual overlay.Placement, ow, oh, anchorCx, anchorCy, originX, originY, box float64) (x, y float64) {
+	return PopupArrowBoxPoint(actual, ow, oh, anchorCx, anchorCy, originX, originY, box, false)
+}
+
+// PopupArrowBoxPoint is PopupArrowBox with official arrow.pointAtCenter:
+// corner arrows aim at the anchor center instead of pinning to 12/8 insets.
+func PopupArrowBoxPoint(actual overlay.Placement, ow, oh, anchorCx, anchorCy, originX, originY, box float64, pointAtCenter bool) (x, y float64) {
 	cx := anchorCx - originX
 	cy := anchorCy - originY
 	clampF := func(v, lo, hi float64) float64 {
@@ -40,9 +46,17 @@ func PopupArrowBox(actual overlay.Placement, ow, oh, anchorCx, anchorCy, originX
 		y = oh
 		switch actual {
 		case overlay.TopLeft:
-			x = 12
+			if pointAtCenter {
+				x = clampF(cx-box/2, 12, ow-box-12)
+			} else {
+				x = 12
+			}
 		case overlay.TopRight:
-			x = ow - box - 12
+			if pointAtCenter {
+				x = clampF(cx-box/2, 12, ow-box-12)
+			} else {
+				x = ow - box - 12
+			}
 		default:
 			x = clampF(cx-box/2, 12, ow-box-12)
 		}
@@ -50,9 +64,17 @@ func PopupArrowBox(actual overlay.Placement, ow, oh, anchorCx, anchorCy, originX
 		y = -box
 		switch actual {
 		case overlay.BottomLeft:
-			x = 12
+			if pointAtCenter {
+				x = clampF(cx-box/2, 12, ow-box-12)
+			} else {
+				x = 12
+			}
 		case overlay.BottomRight:
-			x = ow - box - 12
+			if pointAtCenter {
+				x = clampF(cx-box/2, 12, ow-box-12)
+			} else {
+				x = ow - box - 12
+			}
 		default:
 			x = clampF(cx-box/2, 12, ow-box-12)
 		}
@@ -60,9 +82,17 @@ func PopupArrowBox(actual overlay.Placement, ow, oh, anchorCx, anchorCy, originX
 		x = ow
 		switch actual {
 		case overlay.LeftTop:
-			y = 8
+			if pointAtCenter {
+				y = clampF(cy-box/2, 8, oh-box-8)
+			} else {
+				y = 8
+			}
 		case overlay.LeftBottom:
-			y = oh - box - 8
+			if pointAtCenter {
+				y = clampF(cy-box/2, 8, oh-box-8)
+			} else {
+				y = oh - box - 8
+			}
 		default:
 			y = clampF(cy-box/2, 8, oh-box-8)
 		}
@@ -70,9 +100,17 @@ func PopupArrowBox(actual overlay.Placement, ow, oh, anchorCx, anchorCy, originX
 		x = -box
 		switch actual {
 		case overlay.RightTop:
-			y = 8
+			if pointAtCenter {
+				y = clampF(cy-box/2, 8, oh-box-8)
+			} else {
+				y = 8
+			}
 		case overlay.RightBottom:
-			y = oh - box - 8
+			if pointAtCenter {
+				y = clampF(cy-box/2, 8, oh-box-8)
+			} else {
+				y = oh - box - 8
+			}
 		default:
 			y = clampF(cy-box/2, 8, oh-box-8)
 		}

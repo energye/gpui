@@ -1931,3 +1931,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/image_props.go` / `image_progress.go` / `image_widget.go` | `ImageProps` +`PlaceholderProgress *ImageProgressConfig`；`ImageProgressConfig`（Percent/PercentSet/Text） | 官方 placeholder={{progress:true|{percent,render}}}：5 墨团 inkFlow1/2/3（3s 基频、负延迟错相、blur 40px）+ 6px 渐变进度轨流光；reduced-motion 冻结 |
+
+## 2026-12-08 修订（A6 Popup pointAtCenter）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tooltip_props.go` / `popover_props.go` / `popconfirm_props.go` | `TooltipProps`/`PopoverProps` +`ArrowPointAtCenter bool`；`PopconfirmProps` +`Arrow bool`/`ArrowSet bool`/`ArrowPointAtCenter bool` | 官方 arrow 的显示开关与 `{pointAtCenter:true}`：角位箭头指向锚点中心；默认保持固定 12/8 内缩 |
+| kit | `ui/kit/popup_chrome.go` | +`PopupArrowBoxPoint(...)`，`PopupArrowBox` 改为其默认 false 包装 | 共享箭头盒定位单点，Tooltip/Popover/Popconfirm 统一消费 |

@@ -72,7 +72,7 @@
       "table": "API",
       "parent": "",
       "desc": "修改箭头的显示状态以及修改箭头是否指向目标元素中心",
-      "kit": "PopoverProps.Arrow/ArrowSet"
+      "kit": "PopoverProps.Arrow/ArrowSet/ArrowPointAtCenter"
     },
     {
       "name": "autoAdjustOverflow",
@@ -387,13 +387,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "浮层自定义对齐/箭头指向中心",
-      "official": "align(dom-align)/arrow.pointAtCenter",
-      "kit": "12 向 placement + flip/shift 已实现；align 自定义与 pointAtCenter 未做",
-      "why": "dom-align 全参数属 web 对齐机制"
-    },
-    {
       "id": "DIFF-002",
       "item": "web 专属面",
       "official": "getPopupContainer/align/zIndex",
@@ -431,7 +424,6 @@
     "demoCoverage": "basic/placement/arrow/wireframe 列窗；triggerType/control/hover-with-click 依赖 Button 内容/触发（组合窗范畴）",
     "fixtures": "pop#0 基本 / pop#1..pop#12 十二向 / pop#13 箭头 / pop#14 无箭头 / pop#15 线框（常显面板） / pop#16 右缘翻转 / pop#17 贴底翻转",
     "gaps": [
-      "align/pointAtCenter(DIFF-001)",
       "web 专属(DIFF-002)",
       "classNames(DIFF-003)",
       "内容控件插槽(DIFF-005)"
@@ -460,7 +452,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "align/pointAtCenter DIFF-001",
       "web 专属 DIFF-002",
       "classNames DIFF-003",
       "内容控件插槽 DIFF-005"

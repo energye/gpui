@@ -11,8 +11,8 @@ import (
 
 func TestTooltipFixtures_DriftGuard(t *testing.T) {
 	fx := ttFixtures()
-	if len(fx) != 21 {
-		t.Fatalf("fixtures = %d want 21", len(fx))
+	if len(fx) != 22 {
+		t.Fatalf("fixtures = %d want 22", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "tt#"+itoa(i) {

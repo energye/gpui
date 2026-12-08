@@ -119,6 +119,12 @@ func ttFixtures() []ttFixture {
 	flipB.Placement = kit.TooltipBottom
 	add("tt#20", ttPlace, "FlipB", flipB)
 
+	point := def
+	point.Title = "prompt text"
+	point.Placement = kit.TooltipTopLeft
+	point.ArrowPointAtCenter = true
+	add("tt#21", ttArrow, "PointAtCenter", point)
+
 	return out
 }
 
@@ -147,6 +153,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"fg"] = r.Fg
 		out[id+"placement"] = string(kit.TooltipPlacementOf(f.Props))
 		out[id+"arrow"] = kit.TooltipArrowVisible(f.Props)
+		out[id+"point_at_center"] = f.Props.ArrowPointAtCenter
 		out[id+"color"] = f.Props.Color
 		out[id+"title"] = f.Props.Title
 		if inst := kit.BuildTooltip(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {

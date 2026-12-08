@@ -292,7 +292,7 @@ func (in *TooltipInstance) paintBubble(pc *rendering.PaintContext, size renderin
 
 // paintArrow draws the 16×16 diamond caret at the bubble edge facing the anchor.
 func (in *TooltipInstance) paintArrow(pc *rendering.PaintContext, alpha float64) {
-	x, y := PopupArrowBox(in.actual, in.bubbleW, in.bubbleH, in.anchorCx, in.anchorCy, in.originX, in.originY, in.r.ArrowSize)
+	x, y := PopupArrowBoxPoint(in.actual, in.bubbleW, in.bubbleH, in.anchorCx, in.anchorCy, in.originX, in.originY, in.r.ArrowSize, in.props.ArrowPointAtCenter)
 	b := in.r.ArrowSize
 	half := b / 2
 	path := rendering.NewPath()

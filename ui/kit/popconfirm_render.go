@@ -266,7 +266,9 @@ func (in *PopconfirmInstance) paintBubble(pc *rendering.PaintContext, size rende
 	if r.Bg.A > 0 {
 		rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.Radius, r.Bg.R, r.Bg.G, r.Bg.B, r.Bg.A)
 	}
-	in.paintArrow(pc)
+	if PopconfirmArrowVisible(in.props) {
+		in.paintArrow(pc)
+	}
 	lineH := r.FontSize * r.LineHeight
 	if in.icon != nil {
 		pc.PaintChildAt(in.icon, r.Pad, r.Pad)
@@ -296,7 +298,7 @@ func (in *PopconfirmInstance) paintBubble(pc *rendering.PaintContext, size rende
 
 // paintArrow draws the 16×16 diamond caret at the bubble edge facing the anchor.
 func (in *PopconfirmInstance) paintArrow(pc *rendering.PaintContext) {
-	x, y := PopupArrowBox(in.actual, in.bubbleW, in.bubbleH, in.anchorCx, in.anchorCy, in.originX, in.originY, in.r.ArrowSize)
+	x, y := PopupArrowBoxPoint(in.actual, in.bubbleW, in.bubbleH, in.anchorCx, in.anchorCy, in.originX, in.originY, in.r.ArrowSize, in.props.ArrowPointAtCenter)
 	b := in.r.ArrowSize
 	half := b / 2
 	path := rendering.NewPath()
