@@ -22,8 +22,8 @@ import (
 // TestCheckboxFixtures_DriftGuard 守卫窗/spec/facts 三方同源.
 func TestCheckboxFixtures_DriftGuard(t *testing.T) {
 	fx := cbFixtures()
-	if len(fx) != 11 {
-		t.Fatalf("fixtures = %d want 11", len(fx))
+	if len(fx) != 13 {
+		t.Fatalf("fixtures = %d want 13", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "cb#"+itoa(i) {
@@ -46,8 +46,8 @@ func TestCheckboxFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 8 {
-		t.Fatalf("spec sections = %d want 8", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 9 {
+		t.Fatalf("spec sections = %d want 9", len(spec.Case.Structure.Sections))
 	}
 	if spec.Case.Structure.APIRows != 22 {
 		t.Fatalf("apiRows = %d want 22", spec.Case.Structure.APIRows)
@@ -62,8 +62,8 @@ func TestCheckboxFixtures_DriftGuard(t *testing.T) {
 			n++
 		}
 	}
-	if n != 126 {
-		t.Fatalf("facts total = %d want 126", n)
+	if n != 148 {
+		t.Fatalf("facts total = %d want 148", n)
 	}
 }
 

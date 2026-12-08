@@ -2066,3 +2066,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/alert_props.go` / `alert_widget.go` | `AlertProps` +`TitleWidget Widget`/`IconWidget Widget`/`SuccessIcon`/`InfoIcon`/`WarningIcon`/`ErrorIcon`/`CloseIcon Widget`；`AlertStyles` +`RootAlign`/`IconMarginTop`/`ActionMarginTop`/`CloseMarginTop`；root flex 对齐可配 | TitleWidget 覆盖 Title（rich message）；IconWidget 覆盖 Icon 且 ShowIcon=false 也渲染（官方 custom-icon）；per-type icon 槽；CloseIcon 非 nil 即可关闭；custom-title-alignment 的 root/icon/action/close 对齐用 typed styles |
+
+## 2026-12-08 修订（W4 Checkbox：children 组合 + Group Grid span）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/checkbox_props.go` / `checkbox_state.go` | `CheckboxProps` +`Children Widget`（rich children，点击子区域 toggle）；`CheckboxOption` +`LabelWidget Widget`；`CheckboxGroupProps` +`Children []CheckboxGroupChild`/`Width float64`；+`CheckboxGroupChild{Span,Value,Build(checked,onChange)}` | 官方 children ReactNode 槽：Checkbox 子区组合 + Group option LabelWidget；Group typed children 按 24 栅格 span 布局（Build 注入组 checked/onChange），锚 `TrackIDchild<i>` |

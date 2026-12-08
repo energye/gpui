@@ -37,15 +37,33 @@ func (s *checkboxState) DidUpdateWidget(old, next Widget) {
 }
 
 func (s *checkboxState) Build(ctx BuildContext) Widget {
+	p := s.props
+	if p.Children != nil {
+		// The instance paints only the box; the rich child renders beside it and
+		// owns the remaining width.
+		p.Label = ""
+	}
 	if s.inst == nil {
-		s.inst = BuildCheckbox(ctx.ScopeCtx(), s.props)
+		s.inst = BuildCheckbox(ctx.ScopeCtx(), p)
 	} else {
-		s.inst.updateProps(s.props)
+		s.inst.updateProps(p)
 	}
 	s.inst.onWaveStart = func() { s.syncWaveTicker(ctx) }
 	s.syncWaveTicker(ctx)
 	s.registerFocus(ctx)
-	return renderObjectWidget{ro: s.inst.Outer()}
+	outer := Widget(renderObjectWidget{ro: s.inst.Outer()})
+	if s.props.Children != nil {
+		inst := s.inst
+		child := GestureBox(s.props.Children, GestureProps{Label: "checkbox-child", OnTap: func() {
+			inst.toggle()
+			if n := inst.FocusNode(); n != nil {
+				n.RequestFocus()
+			}
+		}})
+		pad := ResolveCheckbox(ctx.Theme(), s.props).LabelPad
+		return RowSpacing(pad, outer, child)
+	}
+	return outer
 }
 
 // syncWaveTicker 启停 wave 波纹 ticker.
@@ -136,9 +154,61 @@ func (s *checkboxGroupState) Build(ctx BuildContext) Widget {
 			s.toggleOption(o.Value, next)
 		}
 		w, h := checkboxWrapSize(seed, ctx.Face(), ResolveCheckbox(seed, p), o.Label)
-		items = append(items, TrackedRect(s.props.TrackID+"opt"+itoaKit(i), SizedBox(w, h, Checkbox(p))))
+		var optionW Widget = SizedBox(w, h, Checkbox(p))
+		if o.LabelWidget != nil {
+			p.Label = ""
+			p.Children = o.LabelWidget
+			optionW = Checkbox(p)
+		}
+		items = append(items, TrackedRect(s.props.TrackID+"opt"+itoaKit(i), optionW))
 	}
-	return RowSpacing(gap, items...)
+	if len(s.props.Children) == 0 {
+		return RowSpacing(gap, items...)
+	}
+	// Typed group children with 24-grid spans.
+	var childRows []Widget
+	var row []Widget
+	used := 0
+	width := s.props.Width
+	flush := func() {
+		if len(row) > 0 {
+			childRows = append(childRows, RowSpacing(gap, row...))
+			row, used = nil, 0
+		}
+	}
+	for ci, ch := range s.props.Children {
+		ci, ch := ci, ch
+		span := ch.Span
+		if span <= 0 || span > 24 {
+			span = 24
+		}
+		if used+span > 24 {
+			flush()
+		}
+		var cw Widget
+		if width > 0 {
+			cw = SizedBox(width*float64(span)/24, 0, ch.Build(checked[ch.Value], func(next bool) {
+				s.toggleOption(ch.Value, next)
+			}))
+		} else {
+			cw = ch.Build(checked[ch.Value], func(next bool) {
+				s.toggleOption(ch.Value, next)
+			})
+		}
+		if s.props.TrackID != "" {
+			cw = TrackedRect(s.props.TrackID+"child"+itoaKit(ci), cw)
+		}
+		row = append(row, cw)
+		used += span
+		if used == 24 {
+			flush()
+		}
+	}
+	flush()
+	if len(items) > 0 {
+		childRows = append([]Widget{RowSpacing(gap, items...)}, childRows...)
+	}
+	return ColumnSpacing(gap, childRows...)
 }
 
 // toggleOption flips one option value and fires onChange（官方 toggleOption）.

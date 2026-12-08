@@ -4809,3 +4809,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/alert` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 140→139（C11-A 24→23 / 真实 116），Alert DIFF-006 清。
 - **未做（如实标注）**：banner/loop-banner（DIFF-005）、error-boundary demo（DIFF-004）保留；per-type icon 仅 Widget 槽，不做官方 ReactNode 的 false 关闭值。
 - **提交**：本提交（`[组件] W4 Alert：custom title/icon + 对齐 styles`）。
+
+### W4 Checkbox 片：children 组合 + Group Grid span（2026-12-08）
+
+- **实现**：`CheckboxProps.Children Widget`（Label 置空，子区由 GestureBox 接管点击并 toggle+requestFocus）；`CheckboxOption.LabelWidget` rich option label；`CheckboxGroupProps.Children []CheckboxGroupChild{Span,Value,Build(checked,onChange)}` + `Width`，按 24 栅格 span 累计换行（8/8/8 三列），Build 注入组 checked 与 toggleOption，锚 `TrackIDchild<i>`。布局 demo 改为 A-E 8 span 三列。
+- **冗余复盘**：children 区复用 CheckboxInstance.toggle 与现有 label pad/Row，不另造控制面；Group span 布局复用既有 RowSpacing/ColumnSpacing，不引入新 Grid 引擎；option LabelWidget 复用 Checkbox children 路径。
+- **根因与修复层**：根因=children 只有文本 Label，Group 只能 Options 且无 span 布局；修复在 Checkbox props/state 组件层，未在示例层绕。
+- **方案取舍**：Group children 用 Build(checked,onChange) typed 注入（不是任意 React 子节点 clone），Span 限 1..24、默认24；Width=0 时按内容宽不在宿主测量；LabelWidget 在组 option 内走同一个 Checkbox Children 组件面。
+- **完美形态四象限**：逻辑 单测 U（`TestCheckboxChildrenWidget`、`TestCheckboxOptionLabelWidget`、`TestCheckboxGroupChildrenGridSpans` 断言同排/宽）；视觉 Checkbox 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 子区/选项点击复用 toggle；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/checkbox` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 139→137（C11-A 23→21 / 真实 116），Checkbox DIFF-002/010 清。
+- **未做（如实标注）**：Group name（DIFF-008）、RTL（DIFF-006）、焦点回调/原生元素（DIFF-007）、classNames 剩余（DIFF-005）保留；Group 任意 Row/Col 子节点以 typed Build 注入替代，非 React clone。
+- **提交**：本提交（`[组件] W4 Checkbox：children 组合 + Group Grid span`）。

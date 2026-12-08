@@ -40,12 +40,13 @@ const windowW, windowH = 1200, 800
 
 // 官方 demo h3 标题 verbatim（读数卡名）。
 const (
-	cbBasic  = "基本用法"
-	cbAll    = "全选"
-	cbCtrl   = "受控的 Checkbox"
-	cbDis    = "不可用"
-	cbGroup  = "Checkbox 组"
-	cbLayout = "布局"
+	cbBasic    = "基本用法"
+	cbAll      = "全选"
+	cbCtrl     = "受控的 Checkbox"
+	cbDis      = "不可用"
+	cbGroup    = "Checkbox 组"
+	cbLayout   = "布局"
+	cbChildren = "children 组合"
 )
 
 var (
@@ -131,12 +132,29 @@ func cbFixtures() []cbFixture {
 				Disabled: true, OnChange: func([]string) {}}},
 		// 布局：官方 layout（A-E 行摆位；Grid span 布局面挂账 DIFF-010）。
 		{ID: "cb#10", Demo: cbLayout,
-			Group: &kit.CheckboxGroupProps{TrackID: "cb#10",
-				Options:  []kit.CheckboxOption{{Value: "A"}, {Value: "B"}, {Value: "C"}, {Value: "D"}, {Value: "E"}},
+			Group: &kit.CheckboxGroupProps{TrackID: "cb#10", Width: 600,
+				Children: []kit.CheckboxGroupChild{
+					{Span: 8, Value: "A", Build: cbSpanCheckbox("A")},
+					{Span: 8, Value: "B", Build: cbSpanCheckbox("B")},
+					{Span: 8, Value: "C", Build: cbSpanCheckbox("C")},
+					{Span: 8, Value: "D", Build: cbSpanCheckbox("D")},
+					{Span: 8, Value: "E", Build: cbSpanCheckbox("E")},
+				},
 				OnChange: func([]string) {}}},
+		{ID: "cb#11", Demo: cbChildren, Props: kit.CheckboxProps{DefaultChecked: true,
+			Children: kit.Text("Rich children face"), TrackID: "cb#11"}},
+		{ID: "cb#12", Demo: cbChildren, Group: &kit.CheckboxGroupProps{TrackID: "cb#12",
+			Options:  []kit.CheckboxOption{{Value: "Apple", LabelWidget: kit.Text("Rich option label")}},
+			OnChange: func([]string) {}}},
 	}
 	// 组 fixture 活值引用（非受控组活值在组 state 内；facts 走回调镜像）。
 	return all
+}
+
+func cbSpanCheckbox(label string) func(bool, func(bool)) kit.Widget {
+	return func(checked bool, onChange func(bool)) kit.Widget {
+		return kit.Checkbox(kit.CheckboxProps{Checked: checked, CheckedSet: true, Label: label, OnChange: onChange})
+	}
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
@@ -151,7 +169,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 			out[id+"line_width"] = r.LineWidth
 			out[id+"group_gap"] = r.GroupGap
 			out[id+"disabled"] = g.Disabled
-			out[id+"options"] = float64(len(g.Options))
+			out[id+"options"] = float64(len(g.Options) + len(g.Children))
 			continue
 		}
 		r := kit.ResolveCheckbox(tokens, f.Props)
@@ -217,7 +235,8 @@ func checkboxPageMeta() doc.Meta {
 			{Title: cbCtrl, Note: "官方 controller：受控 checked/disabled+联动文案；联动按钮跨组件不入窗。", Build: func(ctx kit.BuildContext) kit.Widget { return cbRow(cbCtrl) }},
 			{Title: cbDis, Note: "官方 disabled：未选/半选/已选三失效行。", Build: func(ctx kit.BuildContext) kit.Widget { return cbRow(cbDis) }},
 			{Title: cbGroup, Note: "官方 group：plain/对象 options/disabled 组。", Build: func(ctx kit.BuildContext) kit.Widget { return cbGroupCard(cbGroup) }},
-			{Title: cbLayout, Note: "官方 layout：A-E 行摆位（Grid span 挂账 DIFF-010）。", Build: func(ctx kit.BuildContext) kit.Widget { return cbGroupCard(cbLayout) }},
+			{Title: cbLayout, Note: "官方 layout：A-E 按 8/8/8 三列 Grid span 摆位。", Build: func(ctx kit.BuildContext) kit.Widget { return cbGroupCard(cbLayout) }},
+			{Title: cbChildren, Note: "children 组合：Checkbox Children Widget 槽 + Group option LabelWidget。", Build: func(ctx kit.BuildContext) kit.Widget { return cbChildrenCard() }},
 		},
 		API: checkboxAPITable(),
 	}
@@ -249,6 +268,21 @@ func cbAllCard() kit.Widget {
 	// 官方 Divider 分隔：基础 DecoratedBox 1px 线等价（跨组件不入窗）。
 	sep := kit.DecoratedBox(kit.PrimDecorSpec{FixedW: 320, FixedH: 1, Bg: uitest.ThemeTokens("default").ColorSplit}, nil)
 	return kit.ColumnSpacing(12, items[0], sep, items[1])
+}
+
+func cbChildrenCard() kit.Widget {
+	var items []kit.Widget
+	for _, f := range cbFixtures() {
+		if f.Demo != cbChildren {
+			continue
+		}
+		w := kit.Widget(kit.Checkbox(f.Props))
+		if f.Group != nil {
+			w = kit.CheckboxGroup(*f.Group)
+		}
+		items = append(items, kit.TrackedRect(f.ID, w))
+	}
+	return kit.ColumnSpacing(16, items...)
 }
 
 func cbGroupCard(demo string) kit.Widget {

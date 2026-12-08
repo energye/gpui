@@ -28,6 +28,9 @@ type CheckboxProps struct {
 	AutoFocus bool
 	// Label is the official children face（文本等价）.
 	Label string
+	// Children renders a rich children face (official children ReactNode;
+	// wins over Label; the child area toggles the checkbox on tap).
+	Children Widget
 	// Value is the group option key.
 	Value string
 	// OnChange fires on toggle（官方 onChange(e.target.checked)）.
@@ -50,9 +53,20 @@ type CheckboxStyles struct {
 // CheckboxOption is one Checkbox.Group option（官方 string|number|option
 // 三态 → 桌面结构体；string 等价 Label=Value）.
 type CheckboxOption struct {
-	Label    string
-	Value    string
-	Disabled bool
+	Label string
+	// LabelWidget renders a rich option label (wins over Label).
+	LabelWidget Widget
+	Value       string
+	Disabled    bool
+}
+
+// CheckboxGroupChild is one typed Group child (official Checkbox.Group children
+// with embedded Grid columns): Span is the 24-grid span; Build receives the
+// group checked state and toggle callback.
+type CheckboxGroupChild struct {
+	Span  int
+	Value string
+	Build func(checked bool, onChange func(bool)) Widget
 }
 
 // CheckboxGroupProps configures one antd Checkbox.Group（官方 API；
@@ -65,6 +79,11 @@ type CheckboxGroupProps struct {
 	ValueSet bool
 	// DefaultCheckedValues 非受控初值.
 	DefaultCheckedValues []string
+	// Children typed group children with Grid spans (official children +
+	// Row/Col span composition).
+	Children []CheckboxGroupChild
+	// Width host width for span layout (0=auto content width).
+	Width float64
 	// Disabled 整组失效.
 	Disabled bool
 	// OnChange fires on toggle（官方 onChange(checkedValues)）.
