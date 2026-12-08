@@ -937,13 +937,6 @@
       "why": "能力增量"
     },
     {
-      "id": "DIFF-004",
-      "item": "children 混合",
-      "official": "loading=false 直出 children",
-      "kit": "Children Widget face 已建；混合切换挂账",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-006",
       "item": "paragraph.width 数组面",
       "official": "Array<number|string> 逐行宽",
@@ -966,7 +959,6 @@
     "fixtures": "6 skeleton 见 main.go skelFixtures（单源，漂移守卫）",
     "gaps": [
       "独立子组件",
-      "children 混合",
       "component-token F6",
       "style-class C11",
       "RTL"

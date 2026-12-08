@@ -210,13 +210,6 @@
       "why": "平台/C11（桌面无 DOM 元素替换语义）"
     },
     {
-      "id": "DIFF-002",
-      "item": "ConfigProvider 级联 theme/locale/size",
-      "official": "App message/notification 全局配置随 ConfigProvider",
-      "kit": "caller 直传 AppProps",
-      "why": "依赖 ConfigProvider 级联（F6 后续接线）"
-    },
-    {
       "id": "DIFF-003",
       "item": "useApp 静态全局",
       "official": "App.useApp 全局可用",
@@ -238,7 +231,6 @@
     "performance": "mount 量级（复用 Message/Notification/Modal 实例，无新增每帧成本）",
     "gaps": [
       "component 自定义元素 DIFF-001",
-      "ConfigProvider 级联 DIFF-002",
       "useApp 静态全局 DIFF-003"
     ]
   },

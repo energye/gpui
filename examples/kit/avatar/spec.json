@@ -809,8 +809,7 @@
       "src 图像窗演示（禁图资产）",
       "Group maxPopover 待 F4",
       "ConfigProvider 待 F6",
-      "fallback onError 触发待图像通道",
-      "RTL"
+      "fallback onError 触发待图像通道"
     ],
     "performance": {
       "thresholds": "DEV_MODE §11.1",

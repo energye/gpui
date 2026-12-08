@@ -858,20 +858,6 @@
       "why": "桌面文本渲染等价;富节点由组合 Widget 承载"
     },
     {
-      "id": "DIFF-002",
-      "item": "dotted 画法",
-      "official": "浏览器 border-style:dotted(圆点串,点径=lineWidth)",
-      "kit": "rendering 圆点序列(点径=lineWidth、等径间隙,rule.go 2026-11-20)",
-      "why": "已按浏览器视觉对齐;非 CSS 引擎原生"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "with-text rail 宽度口径",
-      "official": "rail width=容器百分比(calc)精确;文字压缩时 flex 收缩",
-      "kit": "flex 权重按剩余空间分配;0.05 默认精确(flex 1:19),任意 ratio 以 1/10000 权重近似(±0.005% 容器宽)",
-      "why": "kit FlexBox 整数权重模型（万分之一粒度，视觉等价）"
-    },
-    {
       "id": "DIFF-012",
       "item": "classNames（web CSS 钩子）",
       "official": "Record<SemanticDOM,string> class",

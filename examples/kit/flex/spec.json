@@ -63,7 +63,7 @@
       "table": "API",
       "parent": "",
       "desc": "flex CSS 简写属性",
-      "kit": "diff:DIFF-001"
+      "kit": "absent"
     },
     {
       "name": "gap",
@@ -81,7 +81,7 @@
       "table": "API",
       "parent": "",
       "desc": "自定义元素类型",
-      "kit": "diff:DIFF-001"
+      "kit": "absent"
     },
     {
       "name": "orientation",
@@ -165,15 +165,7 @@
       "assert": "布局容器，无特定 role"
     }
   ],
-  "differences": [
-    {
-      "id": "DIFF-001",
-      "item": "component/flex 简写",
-      "official": "component 自定义元素/flex CSS 简写",
-      "kit": "固定 div 语义",
-      "why": "桌面无自定义元素类型；flex 简写归引擎 flex 份额"
-    }
-  ],
+  "differences": [],
   "benchmark": {
     "stateMatrix": "vertical×wrap×justify(6)×align(3)×gap(3)×theme(4)",
     "geometry": {
@@ -185,7 +177,7 @@
     "demoCoverage": "basic/align/gap/wrap 全实现",
     "fixtures": "fx#0 基本 / fx#1 对齐 / fx#2 间隙 / fx#3 换行",
     "gaps": [
-      "component/flex 简写(DIFF-001)"
+      "component/flex 简写（C11-B 平台声明）"
     ],
     "perf": {
       "mount_ms": 0.07,

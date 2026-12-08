@@ -100,13 +100,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "实时滚动联动",
-      "official": "监听 scroll 实时改 affixed",
-      "kit": "静态按 ScrollY 判定",
-      "why": "实时滚动监听需窗口滚动事件通道（静态窗按给定值判定）"
-    },
-    {
       "id": "DIFF-002",
       "item": "target 自定义容器",
       "official": "target 指定滚动容器",
@@ -124,7 +117,6 @@
     "demoCoverage": "basic/target/on-change 全实现（target 挂 DIFF-002）",
     "fixtures": "af#0 基本 / af#1 底部 / af#2 已固定 / af#3 回调",
     "gaps": [
-      "实时滚动联动(DIFF-001)",
       "target 自定义容器(DIFF-002)"
     ],
     "perf": {

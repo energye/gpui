@@ -398,8 +398,7 @@
     "demoCoverage": "5/7 official 非 debug（config-provider 属组合窗边界（CP 已收口）；_semantic 语义工具不入窗）",
     "fixtures": "6 empty 见 main.go emptyFixtures（单源，漂移守卫）",
     "gaps": [
-      "外源 URL 拉取（平台；SrcBuf 图像已实现）",
-      "RTL"
+      "外源 URL 拉取（平台；SrcBuf 图像已实现）"
     ],
     "performance": {
       "thresholds": "DEV_MODE §11.1",

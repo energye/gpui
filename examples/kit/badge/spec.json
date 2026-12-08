@@ -1641,20 +1641,6 @@
       "why": "C11 语义等价"
     },
     {
-      "id": "DIFF-003",
-      "item": "href 导航",
-      "official": "<a> 导航",
-      "kit": "OnLinkClick 回调（桌面无导航）",
-      "why": "平台边界"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "包裹件",
-      "official": "Avatar/Card 等任意组件",
-      "kit": "Child Widget + 显式 ChildW/H（官方自动测量；窗用白名单占位，组合验证窗另案）",
-      "why": "一窗一种白名单 + 桌面显式尺寸"
-    },
-    {
       "id": "DIFF-005",
       "item": "count ReactNode",
       "official": "任意节点",
@@ -1675,7 +1661,6 @@
     "gaps": [
       "Switch/Input 动态控制待 F2/F3",
       "ConfigProvider token 待 F6",
-      "包裹件自动测量（显式 ChildW/H 等价）",
       "RTL"
     ],
     "performance": {

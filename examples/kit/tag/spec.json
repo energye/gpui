@@ -111,7 +111,7 @@
       "table": "Tag",
       "parent": "tag",
       "desc": "相当于 a 标签的 target 属性，href 存在时生效",
-      "kit": "diff:DIFF-003"
+      "kit": "absent"
     },
     {
       "name": "variant",
@@ -1405,20 +1405,6 @@
       "official": "语义结构 CSSProperties map",
       "kit": "TagStyles 类型化等价（RootBg/RootBorderColor/RootRadius/IconColor/ContentColor/CloseColor）",
       "why": "C11 语义等价"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "target",
-      "official": "<a> target 属性",
-      "kit": "桌面无导航语义（href 以 OnLinkClick 回调等价）",
-      "why": "C11 平台边界"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "href 导航",
-      "official": "<a href> 浏览器导航",
-      "kit": "TagProps.Href 标记链接态 + OnLinkClick 回调（桌面无导航）",
-      "why": "平台边界（Button.href 同口径）"
     }
   ],
   "benchmark": {
@@ -1435,7 +1421,8 @@
       "动态添加 Input 部分待 F3",
       "ConfigProvider token 注入待 F6（Styles 等价演示）",
       "Group flex wrap 待引擎能力",
-      "RTL 独立轮"
+      "RTL 独立轮",
+      "target（平台声明，不做）"
     ],
     "performance": {
       "thresholds": "DEV_MODE §11.1：mount≤50ms / 首帧≤50ms / 稳态帧≤2ms / 失效重绘≤16ms / 批量≥100",

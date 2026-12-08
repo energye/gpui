@@ -529,13 +529,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "404/403/500 插画",
-      "official": "内联 SVG 组件（noFound/serverError/unauthorized.tsx）",
-      "kit": "官方 tsx verbatim 机械化提取矢量直绘（result_illustrations.go，实色产品插画）",
-      "why": "矢量直绘"
-    },
-    {
       "id": "DIFF-002",
       "item": "classNames",
       "official": "语义 CSS 类名钩子",
@@ -570,8 +563,7 @@
     "demoCoverage": "8/11 official（error 官方读数 antd-style 依赖不入 styletruth 但入窗；_semantic 工具不入窗；component-token F6/style-class C11 挂账）",
     "fixtures": "9 result 见 main.go resultFixtures（单源，漂移守卫）",
     "gaps": [
-      "style-class classNames C11",
-      "RTL"
+      "style-class classNames C11"
     ],
     "performance": {
       "thresholds": "DEV_MODE §11.1",

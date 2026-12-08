@@ -939,13 +939,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "table fixed 布局",
-      "official": "HTML table tableLayout fixed",
-      "kit": "等分 flex 行（span 占 flex 份）——像素等价",
-      "why": "桌面布局等价"
-    },
-    {
       "id": "DIFF-002",
       "item": "classNames",
       "official": "语义 CSS 类名钩子",

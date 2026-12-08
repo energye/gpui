@@ -542,13 +542,6 @@
       "official": "root/star 任意覆盖",
       "kit": "类型化最小面（StarColor/StarBg）；剩余挂账",
       "why": "C11"
-    },
-    {
-      "id": "DIFF-007",
-      "item": "icon inline 行盒高度微差",
-      "official": "anticon inline line-box（large root h 25.88=25×1.035）",
-      "kit": "glyph 桌面整高 25（行盒语义归 K1 家族已知边界）",
-      "why": "能力增量"
     }
   ],
   "benchmark": {

@@ -4578,3 +4578,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/image` 绿；四主题 `-spec-auto` failed=0、`--audit` failed=0、`-fp check` 0 红；api-audit red=0（19 implemented+21 diff）；coverage PASS（api 38/40、demo 17/18、token 6/8、case 7 分区 15 例）；API_LEDGER 补 `ImageProgressConfig`/`PlaceholderProgress`；全库 differences 317 / gaps 268；DIFF_BACKLOG 去重待办 193、真实缺口 161。
 - **未做（如实标注）**：外源 URL（图像通道）、classNames/React 渲染函数族（DIFF-002）、component-token/style-class/RTL 保留；墨团 blur 为统一 40px 近似官方按层 35–45px。
 - **提交**：本提交（`[组件] Image 渐进加载水彩墨水占位`）。
+
+### W1 去账轮：22 条假账/误分类清理（2026-12-08）
+
+- **去账动作**：按源码核验结果从 `DIFF_BACKLOG` 删除 22 条（18 条已完成假账 + 4 条误分类）；从 17 个组件 `spec.differences` 删除对应条目（共 17 条）；清理/改写相关 `benchmark.gaps`；`tag target`、`flex component/flex` 的 API 标注改为 `absent` 并在 gaps 保留平台声明；误分类 3 条（tag target、rate icon inline、flex component/flex）增补进 `DIFF_WHITELIST`（C11-B 86 / 平台 38，总 124）。
+- **冗余复盘**：本轮不动代码、不新建能力；去账项已逐条对过源码（字段+消费链），删除的是已实现或平台/CSS 机制，不会影响真实缺口清单。
+- **根因与修复层**：根因是历史轮次把“已实现但 spec 未回收”的差异和“平台/CSS 机制”混在待办台账中；修复在文档真源层（DIFF_BACKLOG/DIFF_WHITELIST/DIFF_TRIAGE/执行计划），未改组件实现。
+- **方案取舍**：已实现项直接删差异；平台/CSS 机制移白名单；混合项（calendar component-token/style-class）拆分，F6 共享项保留、style-class 归 C11-B，不把共享能力误删。
+- **完美形态四象限**：逻辑 文档/API 三态对账 red=0 U；视觉 无渲染改动 U；交互 无行为改动 U；动态 无动效改动 U。
+- **验收证据**：17 个受影响组件 `spectools validate` 全绿、`api-audit` red=0；`dockey`/`roundgate`/`plancheck` 全绿；DIFF_BACKLOG 193→171（C11-A 32→26、真实 161→145）；spec differences 317→300、benchmark.gaps 264→253。
+- **未做（如实标注）**：W1-D2 的非组件项（农历、CountUp、QrCode Popover、Upload 预览组合等）尚未清理，按计划下一批处理；共享能力 A1–A7 未开工。
+- **提交**：本提交（`[文档] W1 去账：22 条假账/误分类清理`）。

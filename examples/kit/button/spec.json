@@ -1243,7 +1243,6 @@
     "demoCoverage": "6/23 official 非 debug（color-variant/style/linear-gradient/multiple 随 preset/样式面挂账；banner 系列 debug 不入窗；_semantic 工具）",
     "fixtures": "15 button 见 main.go btnFixtures（单源，漂移守卫）",
     "gaps": [
-      "preset 20 色",
       "href",
       "Group",
       "linear-gradient",

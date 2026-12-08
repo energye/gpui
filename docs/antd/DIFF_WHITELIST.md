@@ -2,7 +2,7 @@
 
 > 地位：**差异处置白名单真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（已清理的 typography/select/cascader/message/notification/modal 六个组件除外，余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，待办见 [DIFF_BACKLOG.md](./DIFF_BACKLOG.md)。
 
-本表共 **121 条去重条目**（原始差异/gaps 复述另有 149 条别名，记录在条目行的“关联 gaps”列）：C11-B **84** 条、平台不可做 **37** 条。白名单表示**不排开发**：C11-B 不在 Go 侧造 CSS/DOM；平台项只保留桌面无浏览器运行时的依据。若其中某项的用户可感知能力可由 typed API 承接，它应在 [DIFF_BACKLOG.md](./DIFF_BACKLOG.md) 的 C11-A 待办中出现。
+本表共 **124 条去重条目**（原始差异/gaps 复述另有 149 条别名，记录在条目行的“关联 gaps”列）：C11-B **86** 条、平台不可做 **38** 条（2026-12-08 W1 去账增补 3 条误分类）。白名单表示**不排开发**：C11-B 不在 Go 侧造 CSS/DOM；平台项只保留桌面无浏览器运行时的依据。若其中某项的用户可感知能力可由 typed API 承接，它应在 [DIFF_BACKLOG.md](./DIFF_BACKLOG.md) 的 C11-A 待办中出现。
 
 ## C11-B（web/CSS/DOM 纯机制，永久）
 
@@ -93,6 +93,9 @@
 | tree | DIFF | DIFF-003 | classNames/styles | — | web CSS/class 纯机制，桌面无 CSS/DOM 对应物 | classNames(DIFF-003) |
 | tree-select | DIFF | DIFF-002 | classNames/styles/portal/placement | — | web CSS/class 纯机制，桌面无 CSS/DOM 对应物 | classNames/portal(DIFF-002) |
 
+| flex | DIFF | DIFF-001 | component/flex 简写 | — | 自定义 DOM 元素/CSS flex 简写，桌面无对应；布局走 Widget 组合/Flex 份额 | — |
+| rate | DIFF | DIFF-007 | icon inline 行盒高度微差 | — | web CSS inline line-box 机制，桌面无行盒语义 | — |
+
 ## 平台不可做（桌面无浏览器运行时）
 
 | 组件 | 类型 | 编号 | 条目 | 方面 | 判据 | 关联 gaps/备注 |
@@ -136,3 +139,4 @@
 | watermark | DIFF | DIFF-001 | inherit / portal 传导（Modal、Drawer） | — | portal/inherit DOM 传导无桌面对应 | portal/inherit 传导 DIFF-001 |
 
 > 平台项说明：能力本身若可感知且能由宿主 typed API（打开链接/剪贴板/文件选择/图像源/焦点/浮层容器）承接，不因“平台”二字放弃；对应动作放在待办 C11-A。
+| tag | DIFF | DIFF-003 | target | — | 浏览器 <a target> 导航语义无桌面运行时对应；href 已由 OnLinkClick typed 回调承接 | — |

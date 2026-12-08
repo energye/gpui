@@ -1216,13 +1216,6 @@
       "why": "映射（§6.7）"
     },
     {
-      "id": "DIFF-006",
-      "item": "component-token / style-class 演示",
-      "official": "token 换肤 / 语义 class",
-      "kit": "F6 token 演示 / C11 class 不入窗",
-      "why": "F6/C11"
-    },
-    {
       "id": "DIFF-007",
       "item": "键盘导航/焦点（G-06）",
       "official": "方向键/Enter 选日、focus ring",
@@ -1251,7 +1244,6 @@
     "gaps": [
       "classNames/styles（C11）",
       "component-token（F6）",
-      "style-class（C11）",
       "农历算法（业务注入）"
     ]
   },

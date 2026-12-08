@@ -981,13 +981,6 @@
       "why": "能力增量"
     },
     {
-      "id": "DIFF-009",
-      "item": "勾笔 ::after 旋转 L 形绘面",
-      "official": "border L rotate(45deg)（w=5/14s h=8/14s）",
-      "kit": "视觉等价折线两段（比例锚定 ::after 几何；transform 面挂账）",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-010",
       "item": "Group children 内嵌 Grid span 布局面",
       "official": "Row/Col span 网格",
@@ -1013,7 +1006,6 @@
       "RTL DIFF-006",
       "onFocus/onBlur DIFF-007",
       "Group name DIFF-008",
-      "::after 绘面 DIFF-009",
       "Grid span DIFF-010"
     ]
   },

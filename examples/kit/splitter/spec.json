@@ -331,13 +331,6 @@
       "why": "折叠动画+图标独立小件"
     },
     {
-      "id": "DIFF-002",
-      "item": "lazy 延迟渲染",
-      "official": "lazy 延迟渲染",
-      "kit": "即时渲染",
-      "why": "延迟渲染独立小件"
-    },
-    {
       "id": "DIFF-003",
       "item": "classNames/draggerIcon/doubleClick",
       "official": "语义 class/自定义图标/双击",
@@ -358,7 +351,6 @@
     "fixtures": "sl#0 基本 / sl#1 垂直 / sl#2 阈值 / sl#3 三面板",
     "gaps": [
       "collapsible(DIFF-001)",
-      "lazy(DIFF-002)",
       "classNames/draggerIcon(DIFF-003)"
     ],
     "perf": {

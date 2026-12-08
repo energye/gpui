@@ -275,13 +275,6 @@
       "why": "相对 transform 位移独立小件"
     },
     {
-      "id": "DIFF-002",
-      "item": "响应式对象写法",
-      "official": "xs/sm/... 可传对象",
-      "kit": "仅数字 span",
-      "why": "对象写法+断点对象独立小件（数字断点已实现）"
-    },
-    {
       "id": "DIFF-003",
       "item": "classNames/styles",
       "official": "语义 class/行内 style",
@@ -300,7 +293,6 @@
     "fixtures": "gr#0 基本 / gr#1 间隔 / gr#2 偏移 / gr#3 对齐",
     "gaps": [
       "push/pull(DIFF-001)",
-      "响应式对象(DIFF-002)",
       "classNames(DIFF-003)"
     ],
     "perf": {
