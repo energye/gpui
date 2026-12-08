@@ -164,7 +164,7 @@
       "table": "API",
       "parent": "",
       "desc": "设置 `false` 时关闭虚拟滚动",
-      "kit": "diff:DIFF-004"
+      "kit": "Props.Virtual"
     },
     {
       "name": "warning",
@@ -1450,7 +1450,7 @@
       "id": "DIFF-004",
       "item": "virtual（列表虚拟滚动开关）",
       "official": "组件级虚拟滚动",
-      "kit": "未做（各组件按需虚拟）",
+      "kit": "Select/Tree/TreeSelect 已接 scope.Virtual；Table/List/Cascader 等未接",
       "why": "分期"
     },
     {

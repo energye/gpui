@@ -63,6 +63,9 @@ func (w configProviderWidget) ProvideScope(parent scope.Ctx) scope.Ctx {
 	if p.PopupOverflowSet {
 		parent.PopupOverflow = p.PopupOverflow
 	}
+	if p.Virtual != nil {
+		parent.Virtual = *p.Virtual
+	}
 	if p.RenderEmpty != nil {
 		parent.RenderEmpty = p.RenderEmpty
 	}

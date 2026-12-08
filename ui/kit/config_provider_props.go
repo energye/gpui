@@ -57,6 +57,9 @@ type ConfigProviderProps struct {
 	PopupOverflow    ScopeOverflowMode
 	PopupOverflowSet bool
 
+	// Virtual 列表虚拟滚动全局开关（官方 virtual；nil=不改，默认 true）.
+	Virtual *bool
+
 	// RenderEmpty 空态渲染；HolderRender 静态方法承载（message/modal）。
 	RenderEmpty  ScopeEmptyFn
 	HolderRender ScopeHolderFn

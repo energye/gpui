@@ -123,6 +123,9 @@ type Ctx struct {
 	PopupMatchWidth *bool
 	// PopupOverflow selects the popup overflow behavior.
 	PopupOverflow OverflowMode
+	// Virtual enables windowed rendering for list-like components
+	// (ConfigProvider virtual; default true).
+	Virtual bool
 	// RenderEmpty renders the empty placeholder for a component.
 	RenderEmpty EmptyFn
 	// HolderRender renders static-call holder content.
@@ -150,6 +153,7 @@ func DefaultCtx() Ctx {
 		TargetContainer: "",
 		PopupMatchWidth: nil,
 		PopupOverflow:   OverflowViewport,
+		Virtual:         true,
 		RenderEmpty:     DefaultRenderEmpty,
 		HolderRender:    DefaultHolderRender,
 		Variant:         VariantOutlined,
@@ -257,6 +261,12 @@ func (c Ctx) WithPopupMatchWidth(match *bool) Ctx {
 // WithPopupOverflow returns a copy with the overflow mode replaced.
 func (c Ctx) WithPopupOverflow(mode OverflowMode) Ctx {
 	c.PopupOverflow = mode
+	return c
+}
+
+// WithVirtual returns a copy with the global virtual-scroll switch replaced.
+func (c Ctx) WithVirtual(v bool) Ctx {
+	c.Virtual = v
 	return c
 }
 

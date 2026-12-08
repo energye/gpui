@@ -4622,3 +4622,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/theme ./ui/kit ./examples/kit/button` 绿；Button 四主题双车道 + 指纹 0 红；api-audit red=0；全窗 headless 92 窗 build_fail=0/run_fail=0；全窗真窗 92 窗基线与已知红一致，仅 Cascader 随机 flake（单窗复跑通过），Table 复跑通过；DIFF_BACKLOG 维持 160（C11-A 24 / 真实 136），spec differences 293 / gaps 244。
 - **未做（如实标注）**：A1 仅框架 + Button pilot；Badge/Alert/Table/Descriptions/Statistic/Calendar/Skeleton/Timeline/Image/Icon/Theme/Avatar 的组件 token 字段接入仍按各自 backlog 行继续；Cascader 全窗偶发 flake 已在 K20 家族观察，单窗正常。
 - **提交**：本提交（`[组件] A1 component-token 覆盖框架 + Button pilot`）。
+
+### 共享能力轮 A2：ConfigProvider Virtual 级联首批（2026-12-08）
+
+- **实现**：`scope.Ctx` 新增 `Virtual bool`（默认 true）与 `WithVirtual`；`ConfigProviderProps.Virtual *bool` 经 `ProvideScope` 下发；Select/Tree/TreeSelect 的虚拟滚动默认改为继承 `ctx.Virtual`，显式 `VirtualSet` 仍优先（组件 prop > provider）。
+- **冗余复盘**：复用既有 `scope.Ctx`/`ConfigProvider` 继承链与三组件 `VirtualRange` 实现；没有新增第二套虚拟滚动引擎或 provider context；Virtual 只有 scope 字段一处定义。
+- **根因与修复层**：ConfigProvider DIFF-004 根因=`Virtual` 只有组件局部开关，provider 字段无 scope 传递与消费者；修复在 `internal/scope/ctx.go` + ConfigProvider props/ProvideScope + 三组件消费，未在示例层绕。
+- **方案取舍**：首批覆盖 Select/Tree/TreeSelect；Table/List/Cascader 等仍按各自虚拟滚动能力后续接入（Table 的 Virtual 默认由 Scroll 配置决定，未强行改默认）；A2 其余字段（PopupMatchWidth/PopupOverflow/TargetContainer/Form 级联）留后续切片。
+- **完美形态四象限**：逻辑 单测 U（`TestConfigProviderVirtualScope` 默认 true/嵌套 false→true/父不突变）；视觉 Select/Tree/TreeSelect 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0；交互 既有虚拟滚动/展开/搜索用例 U；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/select ./examples/kit/tree ./examples/kit/tree-select` 绿；全窗 headless 92 窗 build_fail=0/run_fail=0；全窗真窗 92 窗失败集与基线完全一致（18 个存量窗，无新增），run_fail=17；api-audit red=0；DIFF_BACKLOG 维持 160（C11-A 24 / 真实 136），spec differences 293 / gaps 244。
+- **未做（如实标注）**：A2 其余字段（PopupMatchWidth/PopupOverflow/PopupContainer/TargetContainer/Form 级联）未接；ConfigProvider DIFF-004 仍保留（组件级虚拟滚动覆盖面未全）。
+- **提交**：本提交（`[组件] A2 ConfigProvider Virtual 级联首批`）。

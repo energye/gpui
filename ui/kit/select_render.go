@@ -674,7 +674,10 @@ func (in *SelectInstance) paintList(pc *rendering.PaintContext, size rendering.S
 	if in.active >= 0 && in.active < len(in.navSel) {
 		activeVal = in.navSel[in.active].Value
 	}
-	useVirtual := !in.props.VirtualSet || in.props.Virtual
+	useVirtual := in.ctx.Virtual
+	if in.props.VirtualSet {
+		useVirtual = in.props.Virtual
+	}
 	start, end := 0, len(in.rows)
 	if useVirtual {
 		r := VirtualRange{Offset: in.scrollTop, Viewport: view, Extent: h, Count: len(in.rows)}

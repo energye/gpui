@@ -804,7 +804,11 @@ func (in *TreeSelectInstance) paintList(pc *rendering.PaintContext, size renderi
 		return
 	}
 	start, end := 0, len(in.rows)
-	if !in.props.VirtualSet || in.props.Virtual {
+	virtual := in.ctx.Virtual
+	if in.props.VirtualSet {
+		virtual = in.props.Virtual
+	}
+	if virtual {
 		vr := VirtualRange{Offset: in.scrollY, Viewport: size.Height, Extent: r.TitleHeight + r.RowGap, Count: len(in.rows)}
 		start, end = vr.Bounds(1)
 	}

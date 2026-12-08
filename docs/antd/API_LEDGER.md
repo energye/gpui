@@ -1946,3 +1946,11 @@
 | theme | `ui/theme/component_tokens.go` / `tokens.go` | `Tokens` +`Components *ComponentTokenSet`；`ComponentTokenSet`；`Tokens.WithComponentTokens`/`LookupComponentToken`；`ComponentTokenNumber/Color/String` | 官方 `theme.components` 的共享覆盖框架：map[组件名]map[token名]字符串值，数字/颜色/字符串 helper 解析并回退官方默认 |
 | kit | `ui/kit/config_provider_props.go` / `config_provider.go` | `ConfigProviderProps` +`Components map[string]map[string]string` | provider 子树叶合并组件级 token 覆盖，不突变父 Tokens |
 | kit | `ui/kit/button_theme.go` | `ResolveButton` 消费 Button 组件 token（contentFontSize/SM/LG、paddingInline/SM/LG、fontWeight、iconGap、onlyIconSize/SM/LG、default/primary/danger/solid/text/ghost 色组） | 首批 pilot；默认值与官方 prepareComponentToken 对齐（paddingInlineLG 修正为 paddingContentHorizontal-lineWidth） |
+
+## 2026-12-08 修订（A2 ConfigProvider Virtual 级联首批）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/internal/scope/ctx.go` | `Ctx` +`Virtual bool`（默认 true）、`WithVirtual` | ConfigProvider virtual 全局开关进 scope 继承链 |
+| kit | `ui/kit/config_provider_props.go` / `config_provider.go` | `ConfigProviderProps` +`Virtual *bool` | provider 设置 virtual 默认；nil=不改 |
+| kit | `ui/kit/select_render.go` / `tree_render.go` / `tree_select_render.go` | 组件虚拟滚动默认继承 `ctx.Virtual`；显式 `VirtualSet` 仍优先 | Select/Tree/TreeSelect 首批消费；其余组件分批接入 |
