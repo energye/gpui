@@ -10,6 +10,8 @@
 
 package kit
 
+import "time"
+
 // Button builds one antd Button（render 实例模式）.
 func Button(props ButtonProps) Widget { return buttonWidget{props: props} }
 
@@ -22,6 +24,11 @@ type buttonState struct {
 	props  ButtonProps
 	inst   *ButtonInstance
 	ticker *kitMotionTicker
+	// loading delay (official loading.delay): spinner appears after the timer
+	// fires once; false resets both timer and shown state.
+	loadingShown        bool
+	loadingDelayStarted bool
+	loadingTimer        *time.Timer
 }
 
 func (s *buttonState) DidUpdateWidget(old, next Widget) {
@@ -41,6 +48,7 @@ func (s *buttonState) scopeProps(ctx BuildContext) ButtonProps {
 
 func (s *buttonState) Build(ctx BuildContext) Widget {
 	p := s.scopeProps(ctx)
+	p.Loading = s.syncLoading(p)
 	if s.inst == nil {
 		s.inst = BuildButton(ctx.ScopeCtx(), p)
 		s.inst.onWaveStart = func() { s.syncWaveTicker(ctx) }
@@ -52,6 +60,35 @@ func (s *buttonState) Build(ctx BuildContext) Widget {
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
+// syncLoading resolves the delayed loading state.
+func (s *buttonState) syncLoading(p ButtonProps) bool {
+	if p.LoadingDelayMS > 0 && p.Loading {
+		if !s.loadingDelayStarted && !s.loadingShown {
+			s.loadingDelayStarted = true
+			var win *Window
+			if c := s.Context(); c != nil {
+				win = c.Window()
+			}
+			s.loadingTimer = time.AfterFunc(time.Duration(p.LoadingDelayMS)*time.Millisecond, func() {
+				if win == nil {
+					return
+				}
+				win.Post(func() {
+					s.SetState(func() { s.loadingShown = true })
+				})
+			})
+		}
+		return s.loadingShown
+	}
+	if s.loadingTimer != nil {
+		s.loadingTimer.Stop()
+		s.loadingTimer = nil
+	}
+	s.loadingDelayStarted = false
+	s.loadingShown = p.Loading
+	return p.Loading
+}
+
 // syncWaveTicker 启停 wave 波纹 ticker（仅在运行时存在）。
 func (s *buttonState) syncWaveTicker(ctx BuildContext) {
 	syncKitMotionTicker(ctx, &s.ticker, s.inst != nil && s.inst.waveRunning(), s.inst.advanceWave)
@@ -61,6 +98,10 @@ func (s *buttonState) Dispose() {
 	if s.ticker != nil {
 		removeStateTicker(s.Context(), s.ticker)
 		s.ticker = nil
+	}
+	if s.loadingTimer != nil {
+		s.loadingTimer.Stop()
+		s.loadingTimer = nil
 	}
 	s.inst = nil
 }

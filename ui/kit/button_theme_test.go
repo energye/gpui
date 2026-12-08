@@ -13,6 +13,7 @@ package kit
 import (
 	"testing"
 
+	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -160,5 +161,53 @@ func TestResolveButton_PresetColors(t *testing.T) {
 		if pr.Face.Bg.A == 0 {
 			t.Fatalf("preset %s solid bg empty", c)
 		}
+	}
+}
+
+// buttonGroupSizeProbe records the cascaded scope size inside Button.Group.
+type buttonGroupSizeProbe struct{ got *SizeType }
+
+func (p buttonGroupSizeProbe) Build(ctx BuildContext) Widget {
+	*p.got = ctx.Size()
+	return boxWidget{1, 1}
+}
+
+func TestButtonGroupSizeCascade(t *testing.T) {
+	var got SizeType
+	group := ButtonGroup(ButtonGroupProps{
+		Size:     ButtonSizeLarge,
+		Children: []Widget{buttonGroupSizeProbe{got: &got}},
+	})
+	tree := newElementTree(scope.DefaultCtx(), group)
+	_ = tree.RenderObject()
+	if got != ScopeSizeLarge {
+		t.Fatalf("group large cascade = %q, want large", got)
+	}
+	// middle/default must not force a size on children.
+	var mid SizeType
+	midTree := newElementTree(scope.DefaultCtx(), ButtonGroup(ButtonGroupProps{
+		Children: []Widget{buttonGroupSizeProbe{got: &mid}},
+	}))
+	_ = midTree.RenderObject()
+	if mid != ScopeSizeMedium {
+		t.Fatalf("group default cascade = %q, want medium", mid)
+	}
+}
+
+func TestButtonLoadingDelay(t *testing.T) {
+	s := &buttonState{}
+	p := ButtonProps{Loading: true, LoadingDelayMS: 30}
+	if s.syncLoading(p) {
+		t.Fatal("delayed loading must not show before timer")
+	}
+	s.loadingShown = true
+	if !s.syncLoading(p) {
+		t.Fatal("shown loading must stay after timer")
+	}
+	if s.syncLoading(ButtonProps{Loading: false}) {
+		t.Fatal("loading false must reset")
+	}
+	if s.loadingShown || s.loadingDelayStarted {
+		t.Fatalf("loading state = %+v, want reset", s)
 	}
 }

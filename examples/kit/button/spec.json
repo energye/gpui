@@ -89,7 +89,7 @@
       "table": "API",
       "parent": "",
       "desc": "加载",
-      "kit": "ButtonProps.Loading"
+      "kit": "ButtonProps.Loading + LoadingDelayMS"
     },
     {
       "name": "block",
@@ -1218,17 +1218,10 @@
     },
     {
       "id": "DIFF-006",
-      "item": "href/Group/danger legacy/loading delay/htmlType/prefixCls",
+      "item": "href/htmlType/prefixCls/danger legacy",
       "official": "a 标签/按钮组/延迟加载",
-      "kit": "挂账（href 渲染面/Group legacy/delay 计时）",
-      "why": "能力增量"
-    },
-    {
-      "id": "DIFF-007",
-      "item": "linear-gradient 主按钮渐变",
-      "official": "linear-gradient 底",
-      "kit": "挂账（渐变面）",
-      "why": "能力增量"
+      "kit": "href 宿主打开 URL typed 回调；htmlType/prefixCls 平台/C11；danger legacy 别名映射 danger",
+      "why": "平台/宿主面"
     }
   ],
   "benchmark": {
@@ -1244,9 +1237,6 @@
     "fixtures": "15 button 见 main.go btnFixtures（单源，漂移守卫）",
     "gaps": [
       "href",
-      "Group",
-      "linear-gradient",
-      "loading delay",
       "component-token F6",
       "style-class C11",
       "RTL"
@@ -1273,6 +1263,8 @@
         "加载中状态",
         "尺寸",
         "预设色彩",
+        "Group 尺寸级联",
+        "linear-gradient 渐变",
         "功能 API 表"
       ],
       "apiRows": 26,
@@ -1706,6 +1698,43 @@
         ]
       },
       {
+        "name": "Group 尺寸级联",
+        "cases": [
+          {
+            "name": "BT-g1 Group large 级联",
+            "theme": "",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "btn-group",
+                "substr": "Large A"
+              },
+              {
+                "kind": "text",
+                "anchor": "btn-group",
+                "substr": "Large B"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "linear-gradient 渐变",
+        "cases": [
+          {
+            "name": "BT-lg1 渐变主按钮",
+            "theme": "",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "btn-gradient",
+                "substr": "Gradient Button"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "name": "功能 API 表",
         "cases": [
           {
@@ -1856,6 +1885,14 @@
     {
       "id": "wave",
       "file": "demo/wave.tsx"
+    },
+    {
+      "id": "group",
+      "file": "-"
+    },
+    {
+      "id": "linear-gradient",
+      "file": "-"
     }
   ]
 }

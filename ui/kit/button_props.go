@@ -51,8 +51,11 @@ type ButtonProps struct {
 	Size string
 	// Disabled blocks taps and paints the disabled face.
 	Disabled bool
-	// Loading shows the spinner and blocks taps（delay 挂账 DIFF-006）.
+	// Loading shows the spinner and blocks taps.
 	Loading bool
+	// LoadingDelayMS delays the spinner start (official loading.delay ms;
+	// 0=立即). Timer fires once then Loading stays rendered until false.
+	LoadingDelayMS int
 	// Block stretches to the container width.
 	Block bool
 	// Wave 点击波纹开关（nil=默认开；官方全局 wave 配置的桌面类型化面）.
@@ -76,6 +79,22 @@ type ButtonProps struct {
 type ButtonStyles struct {
 	Bg    *theme.Color
 	Color *theme.Color
+	// Gradient paints the rest-state background as a two-stop linear
+	// gradient (官方 linear-gradient demo 的 typed 等价面).
+	Gradient *ButtonGradient
+}
+
+// ButtonGradient is one two-stop linear gradient (135deg).
+type ButtonGradient struct {
+	From theme.Color
+	To   theme.Color
+}
+
+// ButtonGroupProps configures Button.Group (official Group deprecated to
+// Space.Compact; size cascades to children through ConfigProvider).
+type ButtonGroupProps struct {
+	Size     string
+	Children []Widget
 }
 
 // DefaultButtonProps returns official defaults (primary solid).

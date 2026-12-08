@@ -549,7 +549,7 @@ import { Button } from 'antd';
 | `disabled` | 禁用底+禁用字；无 hover 变化 |
 | `loading` | 前导（或替换 icon）旋转指示；文字可保留 |
 
-**渐变按钮（官方 demo linear-gradient）**：属 **P1**——允许业务 `Style` 覆盖背景；不强制内置渐变 API。
+**渐变按钮（官方 demo linear-gradient）**：属 **P1 已实现**——`ButtonStyles.Gradient{From,To}` typed 渐变面（rest 态 135deg 两停渐变，hover/pressed/disabled 回退实色）。
 
 **波纹 wave**：属 **P1**——点完才散开的影子（影子 0 长到 6，0.4 秒散完，2 秒褪干净，一开始两成深），
 颜色跟边框走、边框没有才跟底色；字按钮链按钮没波纹，转圈灰关波纹省动效都没波纹。
@@ -575,9 +575,9 @@ import { Button } from 'antd';
 | `href` / `target` | **近似**：桌面可映射为打开 URL 回调，非 `<a>` 导航 | P1 |
 | `htmlType` submit/reset | **近似**：由上层 Form 解释，Button 抛事件即可 | P1 |
 | 点击波纹 wave | **近似**或 P1 不做 | P1 |
-| 渐变预设 | **Style 覆盖**，非必做 API | P1 |
+| 渐变预设 | **已实现** typed `ButtonStyles.Gradient` | P1 |
 | PresetColors 全色板 | **P1 必做** | P1 |
-| `loading.delay` / 自定义 loading 图标 | **P1 必做** | P1 |
+| `loading.delay` / 自定义 loading 图标 | loading.delay 已实现（`LoadingDelayMS`）；自定义 loading 图标仍 P1 | P1 |
 | Semantic `classNames`/`styles` | 映射为 kit 语义样式钩子 / `Style` | P1 |
 | ConfigProvider 全局 button 默认 | 随 ConfigProvider 能力 | P1 |
 
@@ -617,7 +617,7 @@ import { Button } from 'antd';
 | 示例 | 范围 | 原因 |
 | --- | --- | --- |
 | 语法糖/尺寸/禁用/loading/图标/图标位置/多个按钮组合/幽灵/危险/Block/颜色与变体 | P0 | 主路径行为 + gallery 必备 |
-| 渐变按钮 | P1 | 渐变内置 API（P0 允许 Style 覆盖） |
+| 渐变按钮 | P1 | 已实现 typed 渐变 API（`ButtonStyles.Gradient`） |
 | 自定义按钮波纹 | P1 | wave 动效 P1必做 |
 | 移除两个汉字之间的空格 | P1 | `autoInsertSpace` P1必做 |
 | 自定义禁用样式背景 | P1 | 禁用样式覆盖深度 |
@@ -728,7 +728,7 @@ import { Button } from 'antd';
 | BTN-22 | L4 | 与 ant.design 并排 | 指纹基线对账记录（必验） |
 | BTN-23 | L1 | 仅图标无 label | 必须设 AriaLabel 否则测试失败 |
 | BTN-24 | L2 | disabled 外观 | 禁用色，无 hover 高亮 |
-| BTN-25 | P1 | loading delay | 延迟后才显示 spinner |
+| BTN-25 | P1 | loading delay | 延迟后才显示 spinner（`LoadingDelayMS` 定时器已实现） |
 | BTN-26 | P1 | autoInsertSpace | 「确定」两字视觉间距 |
 | BTN-27 | P1 | wave 关闭 | Config/reduced-motion 下无波纹 |
 

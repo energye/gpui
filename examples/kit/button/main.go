@@ -44,6 +44,8 @@ const (
 	btnDisabled = "不可用状态"
 	btnLoading  = "加载中状态"
 	btnSize     = "尺寸"
+	btnGroup    = "Group 尺寸级联"
+	btnGradient = "linear-gradient 渐变"
 )
 
 var btnTapCount int
@@ -141,9 +143,31 @@ func buttonPageMeta() doc.Meta {
 			{Title: btnLoading, Note: "官方 loading：spin+阻断。", Build: func(ctx kit.BuildContext) kit.Widget { return btnCol(btnLoading) }},
 			{Title: btnSize, Note: "官方 size：三档。", Build: func(ctx kit.BuildContext) kit.Widget { return btnCol(btnSize) }},
 			{Title: btnPreset, Note: "官方 preset：金色阶/紫描边/品红填充/火山文字。", Build: func(ctx kit.BuildContext) kit.Widget { return btnCol(btnPreset) }},
+			{Title: btnGroup, Note: "Group：尺寸经 ConfigProvider 下发（large），子按钮不显式设尺寸。", Build: func(ctx kit.BuildContext) kit.Widget { return btnGroupDemo() }},
+			{Title: btnGradient, Note: "linear-gradient：主按钮 rest 态 135deg #6253e1→#04befe。", Build: func(ctx kit.BuildContext) kit.Widget { return btnGradientDemo() }},
 		},
 		API: buttonAPITable(),
 	}
+}
+
+func btnGroupDemo() kit.Widget {
+	return kit.TrackedRect("btn-group", kit.ButtonGroup(kit.ButtonGroupProps{
+		Size: kit.ButtonSizeLarge,
+		Children: []kit.Widget{
+			kit.Button(kit.ButtonProps{Title: "Large A", TrackID: "btn-group-a"}),
+			kit.Button(kit.ButtonProps{Title: "Large B", TrackID: "btn-group-b"}),
+			kit.Button(kit.ButtonProps{Title: "Large C", TrackID: "btn-group-c"}),
+		},
+	}))
+}
+
+func btnGradientDemo() kit.Widget {
+	grad := &kit.ButtonGradient{From: theme.Hex("#6253e1"), To: theme.Hex("#04befe")}
+	return kit.TrackedRect("btn-gradient", kit.Button(kit.ButtonProps{
+		Color: kit.ButtonColorPrimary, Variant: kit.ButtonVariantSolid, Size: kit.ButtonSizeLarge,
+		Title: "Gradient Button", TrackID: "btn-gradient-0",
+		Styles: kit.ButtonStyles{Gradient: grad},
+	}))
 }
 
 func btnCol(demo string) kit.Widget {

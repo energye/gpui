@@ -228,7 +228,15 @@ func (in *ButtonInstance) paintBg(pc *rendering.PaintContext, size rendering.Siz
 	if in.wave != nil {
 		in.wave.Draw(pc, 0, 0, size.Width, size.Height, r.Radius)
 	}
-	if f.Bg.A > 0 {
+	grad := in.props.Styles.Gradient
+	switch {
+	case grad != nil && !in.props.Disabled && !in.hoverActive() && !in.pressedActive():
+		// 135deg two-stop gradient paints the rest-state background.
+		rendering.FillLinearGradient(pc, 0, 0, size.Width, size.Height,
+			0, size.Height, size.Width, 0,
+			grad.From.R, grad.From.G, grad.From.B, grad.From.A,
+			grad.To.R, grad.To.G, grad.To.B, grad.To.A)
+	case f.Bg.A > 0:
 		rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.Radius, f.Bg.R, f.Bg.G, f.Bg.B, f.Bg.A)
 	}
 	if f.Border.A > 0 {

@@ -4688,3 +4688,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go test ./ui/kit` 绿；Image 四主题 -spec-auto/--audit failed=0、-fp check Δ=0；全窗 headless 92/92、全窗真窗 92 窗 build_fail=0/run_fail=18（17 个已知基线 + date-picker K20 偶发失败，单窗 2 连跑 failed=0，modal-host 超时 NOTE），image 本窗 PASS；DIFF_BACKLOG 维持 154（A7 为共享抽取，无差异行可清）。
 - **未做（如实标注）**：Upload 真预览宿主未接线（无位图数据通道，禁图纪律下不伪造）；Image 预览浮层仍经 F4 PopupHost 全窗挂载，Renderer portal 差异不变。
 - **提交**：本提交（`[组件] A7 ImagePreviewOverlay 抽取`）。
+
+### W3 Button 片：Group/loading delay/linear-gradient（2026-12-08）
+
+- **实现**：`ButtonGroup`（官方 deprecated Button.Group → Space.Compact 等价）：SpaceCompact 拼边 + ConfigProvider Size 级联（large/small，middle 走默认）；`ButtonProps.LoadingDelayMS` 经定时器延迟 spinner（Window.Post 回 UI 线程，Loading=false 复位、Dispose 停表）；`ButtonStyles.Gradient{From,To}` 在 rest 态以 135deg 渐变绘制，hover/pressed/disabled 回退实色面（对齐官方 linear-gradient demo 的 ::before/hover 隐藏语义）。
+- **冗余复盘**：Group 不另写拼边/边框折叠，直接复用 SpaceCompact；尺寸级联复用 ConfigProvider scope；loading 定时器沿用组件状态+Window.Post 模式，无新调度器；渐变复用 `rendering.FillLinearGradient`，无自写渐变算法。
+- **根因与修复层**：根因=Group/loading.delay/渐变三面只有挂账无消费；修复在 Button 组件专属文件 + 既有共享件复用，未在示例层绕。
+- **方案取舍**：Group size 只接受 large/small 级联（middle 即默认，减少无意义 scope 覆盖）；loading delay 是单次延迟（到点显示直到 Loading=false），不实现官方 effect 重挂载细节；渐变是 typed styles 面（官方 demo 的 CSS class 等价），hover 隐藏而非透明度渐变动画；href/htmlType/prefixCls 仍平台/C11。
+- **完美形态四象限**：逻辑 单测 U（`TestButtonGroupSizeCascade`、`TestButtonLoadingDelay`、既有 `TestResolveButton_*`）；视觉 Button 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 既有 hover/disabled/点击用例 U，Group 子按钮可点；动态 loading spinner 既有动效，delay 行为单测覆盖。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/button` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 154→150（C11-A 24 / 真实 126），spec differences/gaps 同步清 Button Group/loading delay/linear-gradient。
+- **未做（如实标注）**：href 宿主打开 URL typed 回调、htmlType/prefixCls 平台面继续挂 DIFF-006；Button Group 的 style/className C11 面不做；渐变不覆盖 hover 透明度过渡动画（静态切换）。
+- **提交**：本提交（`[组件] W3 Button：Group/loading delay/linear-gradient`）。
