@@ -46,23 +46,27 @@ const (
 	fmSize     = "表单尺寸"
 	fmTiming   = "校验时机"
 	fmListDemo = "动态增减"
+	fmListDrag = "Form.List 拖拽排序"
+	fmScroll   = "滚动到首个错误"
 	fmAsync    = "异步校验/防抖/Provider"
 	fmFeedback = "反馈图标"
 )
 
 var (
-	fmBasicInst  = &kit.FormInstance{}
-	fmMethodInst = &kit.FormInstance{}
-	fmHLayInst   = &kit.FormInstance{}
-	fmVLayInst   = &kit.FormInstance{}
-	fmILayInst   = &kit.FormInstance{}
-	fmDisInst    = &kit.FormInstance{}
-	fmVarInsts   = [4]*kit.FormInstance{{}, {}, {}, {}}
-	fmReqInsts   = [3]*kit.FormInstance{{}, {}, {}}
-	fmSizeInsts  = [3]*kit.FormInstance{{}, {}, {}}
-	fmOnInst     = &kit.FormInstance{}
-	fmBlurInst   = &kit.FormInstance{}
-	fmListInst   = &kit.FormInstance{}
+	fmBasicInst    = &kit.FormInstance{}
+	fmMethodInst   = &kit.FormInstance{}
+	fmHLayInst     = &kit.FormInstance{}
+	fmVLayInst     = &kit.FormInstance{}
+	fmILayInst     = &kit.FormInstance{}
+	fmDisInst      = &kit.FormInstance{}
+	fmVarInsts     = [4]*kit.FormInstance{{}, {}, {}, {}}
+	fmReqInsts     = [3]*kit.FormInstance{{}, {}, {}}
+	fmSizeInsts    = [3]*kit.FormInstance{{}, {}, {}}
+	fmOnInst       = &kit.FormInstance{}
+	fmBlurInst     = &kit.FormInstance{}
+	fmListInst     = &kit.FormInstance{}
+	fmListDragInst = &kit.FormInstance{}
+	fmScrollInst   = &kit.FormInstance{}
 	fmFeedbackInst = &kit.FormInstance{}
 
 	fmMethodMsg = ""
@@ -111,9 +115,9 @@ func fmBtn(title, id string, primary bool, onTap func()) kit.Widget {
 }
 
 var (
-	fmAsyncErr     string // 异步校验结果（fm-async）
-	fmDebounceMs   float64
-	fmProviderEvents int  // Form.Provider 聚合事件计数
+	fmAsyncErr       string // 异步校验结果（fm-async）
+	fmDebounceMs     float64
+	fmProviderEvents int // Form.Provider 聚合事件计数
 )
 
 // fmAsyncForm 演示异步 validator、validateDebounce 与 Form.Provider。
@@ -547,6 +551,59 @@ func fmListForm() kit.Widget {
 	}))
 }
 
+func fmListDragForm() kit.Widget {
+	return kit.TrackedRect("fm-list-drag", kit.Form(kit.FormProps{
+		Controller: fmListDragInst, Width: 420,
+		Children: func(f *kit.FormInstance) []kit.Widget {
+			return []kit.Widget{kit.FormList(kit.FormListProps{
+				Form: f, Name: []string{"members"}, TrackID: "fm-list-drag-list",
+				DragSorting: true, DragRowHeight: 40,
+				InitialValue: []any{
+					map[string]any{"name": "Alice"},
+					map[string]any{"name": "Bob"},
+				},
+				Children: func(fields []kit.FormListField, op kit.FormListOperation) kit.Widget {
+					var rows []kit.Widget
+					for _, fd := range fields {
+						idx := fd.Index
+						row := []kit.Widget{}
+						if fd.DragHandle != nil {
+							row = append(row, kit.Center(fd.DragHandle()))
+						}
+						row = append(row, kit.SizedBox(200, 0, kit.FormItem(kit.FormItemProps{
+							Form: f, Name: fd.Path("name"), Label: "Name", Layout: "vertical",
+							Children: func(st kit.FormFieldState) kit.Widget {
+								return fmInput(st, "name", "fm-drag-name-"+fmt.Sprint(idx))
+							},
+						})))
+						rows = append(rows, kit.RowSpacing(12, row...))
+					}
+					return kit.ColumnSpacing(8, rows...)
+				},
+			})}
+		},
+	}))
+}
+
+func fmScrollForm() kit.Widget {
+	return kit.TrackedRect("fm-scroll", kit.Form(kit.FormProps{
+		Controller: fmScrollInst, Width: 420, TrackID: "fm-scroll-form", ScrollToFirstError: true,
+		Children: func(f *kit.FormInstance) []kit.Widget {
+			return []kit.Widget{
+				kit.FormItem(kit.FormItemProps{
+					Form: f, Name: []string{"user"}, Label: "User",
+					Rules: []kit.FormRule{{Required: true, Message: "user 必填"}},
+					Children: func(st kit.FormFieldState) kit.Widget {
+						return fmInput(st, "user", "fm-scroll-user")
+					},
+				}),
+				kit.SizedBox(0, 700, nil),
+				fmBtn("Submit", "fm-scroll-submit", true, func() { f.Submit() }),
+			}
+		},
+	}))
+}
+
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
 	out["fm.async.err"] = fmAsyncErr
@@ -581,6 +638,10 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	listVal := fmListInst.GetFieldValue([]string{"users"})
 	out["fm.list.count"] = fmCount(listVal)
 	out["fm.list.first0"] = fmStr(fmListInst.GetFieldValue([]string{"users", "0", "first"}))
+	out["fm.listdrag.count"] = fmCount(fmListDragInst.GetFieldValue([]string{"members"}))
+	out["fm.listdrag.first0"] = fmStr(fmListDragInst.GetFieldValue([]string{"members", "0", "name"}))
+	out["fm.scroll.errors"] = len(fmScrollInst.ErrorFields())
+	out["fm.scroll.scrolled"] = float64(fmScrollInst.ScrollCount())
 	out["fm.feedback.errors"] = len(fmFeedbackInst.ErrorFields())
 	out["fm.feedback.code"] = fmStr(fmFeedbackInst.GetFieldValue([]string{"code"}))
 	return out
@@ -614,7 +675,7 @@ func fmPageMeta() doc.Meta {
 			"表单（对齐 antd Form 6.5.1：数据域、校验状态机、布局三段式）",
 			"字段绑定为显式 builder(FieldState)（React clone-child 语义挂 DIFF）；Input 家族作 Item 载荷",
 			"度量官方 prepareComponentToken verbatim（label 高=controlHeight 32、项距 marginLG 24、冒号 2/8、错误距 4/字号 12）",
-			"已实现：异步 validator/防抖/Form.Provider、hasFeedback/feedbackIcons（zoomIn 入场 + validating 转圈）；未实现：fields 受控、scrollToFirstError（见 PROGRESS DIFF）",
+			"已实现：异步 validator/防抖/Form.Provider、hasFeedback/feedbackIcons、scrollToFirstError/ScrollToField、Form.List 拖拽排序；未实现：fields 全受控（DIFF-004）",
 		},
 		Demos: []doc.Demo{
 			{Title: fmBasic, Note: "官方 basic：两字段 + 提交/重置，onChange 默认校验。", Build: func(ctx kit.BuildContext) kit.Widget { return fmBasicForm() }},
@@ -626,6 +687,8 @@ func fmPageMeta() doc.Meta {
 			{Title: fmSize, Note: "官方 表单尺寸：small/middle/large。", Build: func(ctx kit.BuildContext) kit.Widget { return fmSizeForms() }},
 			{Title: fmTiming, Note: "官方 校验时机：onChange 键入即验 vs onBlur 失焦才验。", Build: func(ctx kit.BuildContext) kit.Widget { return fmTimingForms() }},
 			{Title: fmListDemo, Note: "官方 动态增减：Form.List add/remove（可提交数组）。", Build: func(ctx kit.BuildContext) kit.Widget { return fmListForm() }},
+			{Title: fmListDrag, Note: "官方 dynamic-form-items-drag-sorting：Form.List 行拖拽手柄（A5 Sortable）。", Build: func(ctx kit.BuildContext) kit.Widget { return fmListDragForm() }},
+			{Title: fmScroll, Note: "官方 scrollToFirstError：提交失败滚动到首个错误字段（Tall spacer 制造视口外）。", Build: func(ctx kit.BuildContext) kit.Widget { return fmScrollForm() }},
 			{Title: fmAsync, Note: "异步 validator（validating 态回写）+ validateDebounce 防抖 + Form.Provider 聚合事件。", Build: func(ctx kit.BuildContext) kit.Widget { return fmAsyncForm() }},
 			{Title: fmFeedback, Note: "官方 hasFeedback：成功/失败图标 zoomIn + 异步 validating 转圈（全局 feedbackIcons 自定义成功图标）。", Build: func(ctx kit.BuildContext) kit.Widget { return fmFeedbackForm() }},
 		},

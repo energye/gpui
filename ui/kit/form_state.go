@@ -13,6 +13,9 @@ package kit
 import (
 	"strconv"
 	"strings"
+
+	"github.com/energye/gpui/ui/kit/internal/behavior"
+	"github.com/energye/gpui/ui/theme"
 )
 
 // form_state.go — Form / Form.Item / Form.List / Form.ErrorList 声明式
@@ -198,6 +201,9 @@ func (s *formState) ensure(ctx BuildContext) {
 		m.debounceTimer = nil
 	}
 	m.formName = p.Name
+	m.rootID = p.TrackID
+	m.scrollToFirstError = p.ScrollToFirstError
+	m.window = ctx.Window()
 	m.msgs = FormValidateMessagesForLocale(ctx.ScopeCtx().Locale)
 	if p.ValidateMessages != nil {
 		formOverlayMessages(&m.msgs, *p.ValidateMessages)
@@ -489,6 +495,13 @@ func formItemRender(ctx BuildContext, r FormResolved, p FormItemProps, st FormFi
 	if layout != "inline" {
 		body = Padding(EdgeInsets{Bottom: r.ItemMarginBottom}, body)
 	}
+	if p.Form != nil && p.Form.m != nil && len(p.Name) > 0 {
+		anchor := p.TrackID
+		if anchor == "" {
+			anchor = formFieldAnchor(p.Form.m, p.Name)
+		}
+		return TrackedRect(anchor, body)
+	}
 	return body
 }
 
@@ -503,7 +516,8 @@ func (w formListWidget) CreateState() State { return &formListState{props: w.pro
 
 type formListState struct {
 	StateBase
-	props FormListProps
+	props    FormListProps
+	sortable behavior.Sortable
 }
 
 func (s *formListState) DidUpdateWidget(old, next Widget) {
@@ -544,9 +558,11 @@ func (s *formListState) Build(ctx BuildContext) Widget {
 	}
 	arr, _ := m.values[key].([]any)
 	fields := make([]FormListField, 0, len(arr))
+	count := len(arr)
+	seed := ctx.Theme()
 	for i := range arr {
 		idx := i
-		fields = append(fields, FormListField{
+		fd := FormListField{
 			Index: idx,
 			Key:   key + formPathSep + strconv.Itoa(idx),
 			Path: func(parts ...string) []string {
@@ -555,7 +571,13 @@ func (s *formListState) Build(ctx BuildContext) Widget {
 				full = append(full, parts...)
 				return full
 			},
-		})
+		}
+		if p.DragSorting {
+			fd.DragHandle = func() Widget {
+				return s.dragHandle(idx, count, seed)
+			}
+		}
+		fields = append(fields, fd)
 	}
 	op := FormListOperation{
 		Add: func(defaultValue any) {
@@ -635,6 +657,33 @@ func (s *formListState) listRemove(index int) {
 	s.wake()
 }
 
+// dragHandle builds one row handle backed by the shared Sortable kernel.
+func (s *formListState) dragHandle(index, count int, seed theme.Tokens) Widget {
+	pitch := s.props.DragRowHeight
+	if pitch <= 0 {
+		pitch = 40
+	}
+	anchor := s.props.TrackID
+	if anchor == "" {
+		anchor = "form-list"
+	}
+	return TrackedRect(anchor+"#drag-"+strconv.Itoa(index), GestureBox(Icon(IconProps{Name: "holder", Size: 12, Color: colorString(seed.ColorTextTertiary), ColorSet: true}),
+		GestureProps{Label: "form-list-drag", DragCapture: true,
+			OnDragDelta: func(dx, dy float64) {
+				if !s.sortable.Active {
+					s.sortable.Start(index)
+				}
+				s.sortable.UpdateBy(dy, pitch, count)
+			},
+			OnDragEnd: func() {
+				from, to, moved := s.sortable.End()
+				s.sortable.Cancel()
+				if moved {
+					s.listMove(from, to)
+				}
+			}}))
+}
+
 func (s *formListState) listMove(from, to int) {
 	arr, key, ok := s.currentArray()
 	if !ok || from < 0 || to < 0 || from >= len(arr) || to >= len(arr) || from == to {
@@ -691,3 +740,11 @@ func FormErrorList(props FormErrorListProps) Widget {
 
 // FormErrorsText joins errors with newlines（与 FormItem 展示口径一致）.
 func FormErrorsText(errs []string) string { return strings.Join(errs, "\n") }
+
+// ScrollToField scrolls the window to one tracked field anchor.
+func (f *FormInstance) ScrollToField(name []string) bool {
+	if f == nil || f.m == nil || f.m.window == nil {
+		return false
+	}
+	return f.m.window.ScrollToTracked(formFieldAnchor(f.m, name), 8)
+}

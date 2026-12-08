@@ -438,6 +438,22 @@ func (w *Window) ScrollToRect(r rendering.Rect, margin float64) bool {
 	return true
 }
 
+// ScrollToTracked scrolls to one tracked rect id (TrackedRect registry).
+func (w *Window) ScrollToTracked(id string, margin float64) bool {
+	if w == nil || id == "" {
+		return false
+	}
+	root := w.RootNode()
+	if root == nil {
+		return false
+	}
+	rect, ok := TrackedRects(root)[id]
+	if !ok {
+		return false
+	}
+	return w.ScrollToRect(rect, margin)
+}
+
 // ScrollToTop scrolls the page back to the top (FloatButton.BackTop semantic;
 // durationMs is the host animation budget — this drives an instant jump since
 // the scroll host owns the eased animation).

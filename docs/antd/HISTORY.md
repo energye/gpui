@@ -4776,3 +4776,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/timeline` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 143→142（C11-A 24 / 真实 118），Timeline DIFF-004 清、DIFF-006 收窄为 variant。
 - **未做（如实标注）**：variant filled|outlined（DIFF-006 保留）；horizontal 自定义 dot 图标与 title/pending 的官方 Steps 包裹几何为 typed 简化；horizontal titleSpan 不消费（官方同）。
 - **提交**：本提交（`[组件] W3 Timeline：horizontal/titleSpan/per-item placement`）。
+
+### W3 Form 片：scrollToFirstError + Form.List 拖拽（2026-12-08）
+
+- **实现**：`FormProps.ScrollToFirstError`；`FormInstance.ScrollToField(name)` 经 `Window.ScrollToTracked`；`formScrollTicker` 在提交失败后等一帧 layout（最多 4 帧）再滚动，字段锚由 FormItem 自动 `TrackedRect`（`rootID#formPathKey(name)`）登记。`Form.List` 增 `DragSorting`/`DragRowHeight`，每行 `DragHandle()` 复用 A5 `behavior.Sortable`：DragCapture 手柄 Start/UpdateBy(dy,pitch,count)，End→`listMove(from,to)`，手柄锚 `TrackID#drag-index`。
+- **冗余复盘**：滚动复用现有 Window.ScrollToRect/TrackedRects，不新增滚动宿主；字段锚复用 TrackedRect 注册；拖拽复用 `behavior.Sortable` 内核与 Form.List 既有 `listMove`/`formRemapList`，无第二套重排。
+- **根因与修复层**：根因=错误只有字符串列表无字段锚/滚动消费；Form.List 只有 add/remove/move 操作无拖拽手势；修复在 Form props/model/state + Window 共享滚动接口（单文件 Window 变更只增只读查询），未在示例层绕。
+- **方案取舍**：滚动等一帧（提交失败后错误文案/布局先落定），最多 4 帧后放弃；锚点 id 使用 root TrackID + dotted field path（多表单需各自 TrackID）；拖拽为行手柄直拖（无占位/自动滚动/键盘拖拽，后者 P1）；pitch 由 `DragRowHeight` 显式给（未做自动行高测量）。
+- **完美形态四象限**：逻辑 单测 U（`TestFormScrollToField`：TrackedRect 锚 + Submit ticker 滚动；`TestFormListDragHandleAndMove`：手柄构建 + listMove 顺序）；视觉 Form 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 真窗 FRM-sc1 提交失败滚动（scrollCount=1，scroll 归零）+ FRM-dr2 拖拽首行→次行（first0 Bob）；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 142→140（C11-A 24 / 真实 116），Form DIFF-005/012 清。
+- **未做（如实标注）**：fields 全受控/preserve 精细（DIFF-004）保留；拖拽无占位符/focus 跟随/自动滚动；scrollToFirstError 最多 4 帧重试、无开发期 warning。
+- **提交**：本提交（`[组件] W3 Form：scrollToFirstError + Form.List 拖拽`）。

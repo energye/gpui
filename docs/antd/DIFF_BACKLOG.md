@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **142 条**：C11-A 待功能化 **24** 条、真实能力缺口 **118** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **140 条**：C11-A 待功能化 **24** 条、真实能力缺口 **116** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -79,8 +79,6 @@
 | drawer | DIFF | DIFF-001 | 多级抽屉/resizable | 拖拽/排序 | 桌面可实现的能力缺口 | 多级/拖拽(DIFF-001) |
 | dropdown | DIFF | DIFF-001 | 子菜单/嵌套与额外节点 | 其他组件能力 | 桌面可实现的能力缺口 | 子菜单/extra(DIFF-001) |
 | form | DIFF | DIFF-004 | fields 受控 / preserve 精细 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | fields 受控 DIFF-004 |
-| form | DIFF | DIFF-005 | scrollToFirstError/scrollToField | 数据/受控/高级配置 | 桌面可实现的能力缺口 | scrollToFirstError DIFF-005 |
-| form | DIFF | DIFF-012 | Form.List 拖拽排序 | 拖拽/排序 | 桌面可实现的能力缺口 | List 拖拽 DIFF-012 |
 | grid | DIFF | DIFF-001 | push/pull 相对位移 | 响应式/布局 | 桌面可实现的能力缺口 | push/pull(DIFF-001) |
 | icon | GAP | — | ConfigProvider token 注入待 F6 | 组件级 token(F6) | 组件级 token 注入能力（F6） | — |
 | image | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
@@ -167,7 +165,7 @@
 | calendar | 0 | 2 | 3 | 0 | 0 | 2 |
 | checkbox | 2 | 3 | 1 | 0 | 0 | 0 |
 | tag | 0 | 4 | 3 | 0 | 0 | 0 |
-| form | 0 | 4 | 1 | 1 | 0 | 1 |
+| form | 0 | 2 | 1 | 1 | 0 | 1 |
 | image | 1 | 2 | 1 | 0 | 2 | 0 |
 | divider | 1 | 0 | 1 | 0 | 3 | 0 |
 | rate | 0 | 2 | 1 | 0 | 0 | 1 |

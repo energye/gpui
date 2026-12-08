@@ -76,27 +76,33 @@ type formFieldEntry struct {
 }
 
 type formModel struct {
-	fields    map[string]*formFieldEntry
-	order     []string
-	values    map[string]any
-	initial   map[string]any
-	resolved  FormResolved
-	msgs      FormValidateMessages
-	trigger   string
-	preserve  bool
-	width     float64
-	formName  string
+	fields        map[string]*formFieldEntry
+	order         []string
+	values        map[string]any
+	initial       map[string]any
+	resolved      FormResolved
+	msgs          FormValidateMessages
+	trigger       string
+	preserve      bool
+	width         float64
+	formName      string
 	feedbackIcons *FormFeedbackIcons
-	wake      func()
-	post      func(func()) // 异步校验完成回调的 UI 线程投递（SetState 须在 UI 线程）
-	debounceMs int
+	wake          func()
+	post          func(func()) // 异步校验完成回调的 UI 线程投递（SetState 须在 UI 线程）
+	debounceMs    int
 	debounceTimer *time.Timer
-	mounted   bool
-	regSeq    int64
-	onValues  func(changedValues, allValues map[string]any)
-	onFields  func(changedNames [][]string, allValues map[string]any)
-	onFinish  func(values map[string]any)
-	onFail    func(values map[string]any, errors []FormFieldError)
+	mounted       bool
+	regSeq        int64
+	onValues      func(changedValues, allValues map[string]any)
+	onFields      func(changedNames [][]string, allValues map[string]any)
+	onFinish      func(values map[string]any)
+	onFail        func(values map[string]any, errors []FormFieldError)
+	// scroll-to-first-error（官方 scrollToFirstError）.
+	scrollToFirstError bool
+	window             *Window
+	rootID             string
+	scrollTicker       *formScrollTicker
+	scrollCount        int
 }
 
 // FormInstance is the form handle（外部通过 FormProps.Controller 或
@@ -272,6 +278,14 @@ func (f *FormInstance) Submit() {
 			f.m.onFinish(values)
 		}
 		return
+	}
+	if f.m.scrollToFirstError && len(errs) > 0 {
+		first := append([]string{}, errs[0].Name...)
+		if f.m.post != nil {
+			f.m.post(func() { f.scheduleScrollToField(first) })
+		} else {
+			f.scheduleScrollToField(first)
+		}
 	}
 	if f.m.onFail != nil {
 		f.m.onFail(values, errs)
@@ -640,3 +654,61 @@ func (m *formModel) formRemapList(listKey string, arr []any, oldToNew map[int]in
 	m.values[listKey] = append([]any{}, arr...)
 }
 
+// ScrollCount reports how many scroll-to-first-error runs succeeded.
+func (f *FormInstance) ScrollCount() int {
+	if f == nil || f.m == nil {
+		return 0
+	}
+	return f.m.scrollCount
+}
+
+// formFieldAnchor resolves the tracked rect id for one field.
+func formFieldAnchor(m *formModel, name []string) string {
+	if m == nil || len(name) == 0 {
+		return ""
+	}
+	root := m.rootID
+	if root == "" {
+		root = "form"
+	}
+	return root + "#" + formPathKey(name)
+}
+
+// scheduleScrollToField arms a frame ticker: scrolling waits one layout so the
+// freshly built error rows and field rects are settled.
+func (f *FormInstance) scheduleScrollToField(name []string) {
+	m := f.m
+	if m == nil || m.window == nil {
+		return
+	}
+	if m.scrollTicker != nil {
+		m.window.RemoveTicker(m.scrollTicker)
+	}
+	t := &formScrollTicker{f: f, name: append([]string{}, name...)}
+	m.scrollTicker = t
+	m.window.AddTicker(t)
+	m.window.Invalidate()
+}
+
+type formScrollTicker struct {
+	f     *FormInstance
+	name  []string
+	tries int
+}
+
+func (t *formScrollTicker) Tick(dt float64) bool {
+	if t == nil || t.f == nil || t.f.m == nil || t.f.m.window == nil {
+		return false
+	}
+	t.tries++
+	if t.f.ScrollToField(t.name) {
+		t.f.m.scrollCount++
+		t.f.m.scrollTicker = nil
+		return false
+	}
+	if t.tries >= 4 {
+		t.f.m.scrollTicker = nil
+		return false
+	}
+	return true
+}

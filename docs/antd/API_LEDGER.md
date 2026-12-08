@@ -2048,3 +2048,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/timeline_props.go` / `timeline_widget.go` | `TimelineProps` +`Orientation`/`TitleSpan`/`TitleSpanPercent`/`Width`；`TimelineItem` +`Title`/`Placement`/`Position`；+`TimelineItemPlacement`/`timelineTitleSpan`/`buildTimelineHorizontal` | Orientation horizontal 独立横向轨道布局（同侧 start/end、alternate 上下交错，rail 分段首尾半格+dot 居中）；titleSpan 按官方仅作用垂直（dot 中心距 px / 百分比×宿主宽）；per-item placement/position 覆盖 mode/奇偶，legacy position left/right 归一 start/end |
+
+## 2026-12-08 修订（W3 Form：scrollToFirstError + Form.List 拖拽）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/form_props.go` / `form_model.go` / `form_state.go` / `window.go` | `FormProps` +`ScrollToFirstError bool`；`FormInstance.ScrollToField(name) bool`/`ScrollCount()`；`formScrollTicker`（一帧等待 layout 后 `formFieldAnchor`+`Window.ScrollToTracked`，最多 4 帧）；`FormItem` 自动 `TrackedRect` 字段锚；`Window.ScrollToTracked(id,margin)`；`FormListProps` +`DragSorting`/`DragRowHeight`；`FormListField` +`DragHandle func() Widget` | 提交失败滚动到首错（field anchor ID = root TrackID#fieldPath）；Form.List 行拖拽手柄复用 A5 `behavior.Sortable`（Start/UpdateBy/End→listMove），锚点 `TrackID#drag-<index>` |

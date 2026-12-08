@@ -42,29 +42,29 @@ type FormRule struct {
 
 // FormValidateMessages carries文案模板 overrides（默认中文，官方 locale 镜像）.
 type FormValidateMessages struct {
-	Required   string
-	Enum       string
-	Whitespace string
-	TypeString string
-	TypeNumber string
+	Required    string
+	Enum        string
+	Whitespace  string
+	TypeString  string
+	TypeNumber  string
 	TypeInteger string
 	TypeBoolean string
-	TypeArray  string
-	TypeEmail  string
-	TypeURL    string
-	StringLen  string
-	StringMin  string
-	StringMax  string
+	TypeArray   string
+	TypeEmail   string
+	TypeURL     string
+	StringLen   string
+	StringMin   string
+	StringMax   string
 	StringRange string
-	NumberLen  string
-	NumberMin  string
-	NumberMax  string
+	NumberLen   string
+	NumberMin   string
+	NumberMax   string
 	NumberRange string
-	ArrayLen   string
-	ArrayMin   string
-	ArrayMax   string
-	ArrayRange string
-	Pattern    string
+	ArrayLen    string
+	ArrayMin    string
+	ArrayMax    string
+	ArrayRange  string
+	Pattern     string
 }
 
 // FormFeedbackIcons configures the official feedback icon nodes by status.
@@ -109,6 +109,8 @@ type FormProps struct {
 	FeedbackIcons *FormFeedbackIcons
 	// Name 表单名（事件回调透传语义）。
 	Name string
+	// ScrollToFirstError 提交失败时滚动到首个错误字段（官方 scrollToFirstError）。
+	ScrollToFirstError bool
 	// Preserve 字段卸载后保留值（nil = true）。
 	Preserve *bool
 	// Controller 外部表单实例（可选；Nil = 内部创建并经 Children 下发）。
@@ -236,7 +238,11 @@ type FormListProps struct {
 	InitialValue []any
 	Rules        []FormRule
 	Children     func(fields []FormListField, op FormListOperation) Widget
-	TrackID      string
+	// DragSorting 开启 Form.List 行拖拽排序（官方 drag-sorting）.
+	DragSorting bool
+	// DragRowHeight 拖拽行高（用于 dy→index 换算；默认 40）.
+	DragRowHeight float64
+	TrackID       string
 }
 
 // FormListField is one list entry.
@@ -245,6 +251,8 @@ type FormListField struct {
 	Key   string
 	// Path 返回该行下子字段的完整路径（如 Path("name")）。
 	Path func(parts ...string) []string
+	// DragHandle returns the row drag handle when DragSorting is on.
+	DragHandle func() Widget
 }
 
 // FormListOperation mirrors官方 operation.
@@ -282,5 +290,5 @@ type FormProviderProps struct {
 	OnFormFinish func(info FormProviderInfo)
 	// Children 被聚合的表单 builder。
 	Children func() []Widget
-	TrackID    string
+	TrackID  string
 }

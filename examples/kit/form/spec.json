@@ -207,7 +207,7 @@
       "table": "Form",
       "parent": "form",
       "desc": "提交失败自动滚动到第一个错误字段",
-      "kit": "diff:DIFF-005"
+      "kit": "FormProps.ScrollToFirstError + formScrollTicker"
     },
     {
       "name": "size",
@@ -739,7 +739,7 @@
       "table": "FormInstance",
       "parent": "forminstance",
       "desc": "滚动到字段",
-      "kit": "diff:DIFF-005"
+      "kit": "FormInstance.ScrollToField"
     },
     {
       "name": "setFields",
@@ -997,6 +997,10 @@
       "id": "without-form-create",
       "file": "demo/without-form-create.tsx",
       "has_md": true
+    },
+    {
+      "id": "scroll-to-first-error",
+      "file": "-"
     }
   ],
   "selectors": [
@@ -2938,13 +2942,6 @@
       "why": "复杂度/分期"
     },
     {
-      "id": "DIFF-005",
-      "item": "scrollToFirstError/scrollToField",
-      "official": "真滚动宿主 + 焦点定位",
-      "kit": "待真窗滚动宿主接线",
-      "why": "依赖滚动宿主（P1）"
-    },
-    {
       "id": "DIFF-007",
       "item": "shouldUpdate/getValueProps/getValueFromEvent/validateStatus/messageVariables/trigger",
       "official": "渲染优化与值转换钩子",
@@ -2964,13 +2961,6 @@
       "official": "自定义容器/标签提示/表单名语义/销毁清理",
       "kit": "挂账",
       "why": "平台/分期"
-    },
-    {
-      "id": "DIFF-012",
-      "item": "Form.List 拖拽排序",
-      "official": "move + 拖拽宿主 demo",
-      "kit": "move/add/remove 已实现；拖拽交互挂账",
-      "why": "依赖拖拽宿主"
     }
   ],
   "benchmark": {
@@ -2989,10 +2979,8 @@
     "performance": "mount 9.00ms / batch100 17ms（0.17ms/实例）/ 稳态 0 帧（静态窗）/ 失效重绘=表单局部重建",
     "gaps": [
       "fields 受控 DIFF-004",
-      "scrollToFirstError DIFF-005",
       "shouldUpdate 等钩子 DIFF-007",
-      "classNames/styles DIFF-009",
-      "List 拖拽 DIFF-012"
+      "classNames/styles DIFF-009"
     ]
   },
   "case": {
@@ -3010,6 +2998,8 @@
         "动态增减",
         "异步校验/防抖/Provider",
         "反馈图标",
+        "Form.List 拖拽排序",
+        "滚动到首个错误",
         "功能 API 表"
       ],
       "apiRows": 75,
@@ -3867,6 +3857,99 @@
                 "expect": 1
               }
             ]
+          }
+        ]
+      },
+      {
+        "name": "Form.List 拖拽排序",
+        "cases": [
+          {
+            "name": "FRM-dr1 初始 2 行",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.listdrag.count",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.listdrag.first0",
+                "expect": "Alice"
+              }
+            ]
+          },
+          {
+            "name": "FRM-dr2 拖拽首行→第二行",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "fm-list-drag-list#drag-0"
+            },
+            "when": [
+              {
+                "drag": {
+                  "from": {
+                    "anchor": "fm-list-drag-list#drag-0",
+                    "frac": [
+                      0.5,
+                      0.5
+                    ]
+                  },
+                  "to": {
+                    "anchor": "fm-list-drag-list#drag-1",
+                    "frac": [
+                      0.5,
+                      0.5
+                    ]
+                  }
+                }
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.listdrag.first0",
+                "expect": "Bob"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "滚动到首个错误",
+        "cases": [
+          {
+            "name": "FRM-sc1 提交失败滚动",
+            "mode": "real-window",
+            "when": [
+              {
+                "click": {
+                  "anchor": "fm-scroll-submit",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.scroll.errors",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.scroll.scrolled",
+                "expect": 1
+              }
+            ],
+            "given": {
+              "scrollTo": "fm-scroll-submit"
+            }
           }
         ]
       },
