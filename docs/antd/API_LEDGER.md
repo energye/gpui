@@ -2036,3 +2036,9 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/table_props.go` / `table_render.go` | `TableColumn` +`FilterMode`/`FilterSearch`/`FilterSearchFunc`/`FilterOnClose`/`ShowSorterTooltip`/`SorterTooltipTarget`；`TableFilter` +`Children`；`TableProps` +`ShowSorterTooltip`/`SorterTooltipTarget`；+`tableFilterMode`/`tableFilterOnClose`/`tableSorterTooltip`/`tableSorterTooltipText` | 组件默认筛选面板：filterMode menu/tree（tree 组+叶子勾选、搜索过滤）、filterSearch search box（自定义 SearchFunc）、filterOnClose 关闭时提交；表头 sorter tooltip（locale triggerAsc/triggerDesc/cancelSort；列覆盖 table；默认 true） |
 | 说明 | — | filterDropdownProps | Coverable DropdownProps 全覆盖仍挂 DIFF-008；full-header tooltip 触发面落 sorter icon（桌面 hover 区无 pointer-events:none） |
+
+## 2026-12-08 修订（W3 Calendar：键盘/焦点导航）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/calendar_widget.go` / `calendar_props.go` / `calendar_theme.go` | 日历根注册 `focus.FocusNode`（单节点 roving focus，Tab 可达）；`calendarKeyNavigate` 纯函数；`CalendarCellInfo` +`Focused bool`；`CalendarResolved` +`FocusWidth/FocusColor`（scope.ResolveFocusRing）；`CalendarController.FocusedDay()` | Month 面板：←/→ 日、↑/↓ 周、PageUp/PageDown 月、Enter/Space 选中；Year 面板：←/→ 月、↑/↓ 3 月、PageUp/PageDown 年、Enter 选中；焦点跨月/年时更新 panel；焦点格画 focus ring；点击日期格请求焦点 |

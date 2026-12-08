@@ -28,6 +28,8 @@ type CalendarCellInfo struct {
 	InView   bool
 	IsToday  bool
 	Selected bool
+	// Focused reports whether this cell holds the keyboard focus ring.
+	Focused bool
 }
 
 // CalendarSelectInfo carries the selection source（官方 SelectInfo）.
@@ -204,6 +206,18 @@ func (c *CalendarController) LastSource() string {
 		return ""
 	}
 	return c.state.lastSource
+}
+
+// FocusedDay reports the keyboard-focused date as YYYYMMDD.
+func (c *CalendarController) FocusedDay() int {
+	if c == nil || c.state == nil {
+		return 0
+	}
+	d := c.state.focused
+	if d.Year == 0 {
+		return 0
+	}
+	return d.Year*10000 + d.Month*100 + d.Day
 }
 
 // SelectedDay reports the selected date as a flat integer YYYYMMDD.

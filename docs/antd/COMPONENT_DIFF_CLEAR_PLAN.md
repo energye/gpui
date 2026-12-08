@@ -143,7 +143,7 @@
 | 工作包 | 项数 | 状态 |
 | --- | ---: | --- |
 | A1–A7 共享能力 | 7 | 🟡 进行中（A3/A4/A6/A7 完成；A5 内核+三组件收敛；A1 框架+Button pilot；A2 Virtual + PopupMatchWidth/Overflow + Form 级联首批） |
-| B1 大组件专属 | 约 18 | 🟡 进行中（2026-12-08 Button 片 Group/loading delay/linear-gradient；Table 片分页多位置 + 筛选 tree/search/onClose/sorter tooltip（filterDropdownProps 余）；Radio 片 orientation/vertical+block+-1px 折叠；Descriptions 片 span filled/响应式 span/item labelStyle；Statistic 片 countup 启动路径；余 Table 筛选进阶/Calendar/Timeline/Form） |
+| B1 大组件专属 | 约 18 | 🟡 进行中（2026-12-08 Button 片 Group/loading delay/linear-gradient；Table 片分页多位置 + 筛选 tree/search/onClose/sorter tooltip（filterDropdownProps 余）；Radio 片 orientation/vertical+block+-1px 折叠；Descriptions 片 span filled/响应式 span/item labelStyle；Statistic 片 countup 启动路径；Calendar 片键盘焦点导航；余 Timeline/Form） |
 | B2 小组件专属 | 约 25+ | ⬜ 未开工 |
 | C 接线复用 | 10 类 | ⬜ 未开工 |
 | D1 假账/误分类去账 | 22 行 | 🟩 已完成（2026-12-08：backlog 193→171；spec differences 已删；误分类 3 条并入白名单） |

@@ -4754,3 +4754,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/table` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 维持 144（DIFF-008 收窄为 filterDropdownProps + full-header tooltip 命中面）。
 - **未做（如实标注）**：filterDropdownProps（Coverable DropdownProps）全覆盖；tree 模式父级半选为 selected>0&&<all 近似（无官方 data tree node 全语义）；full-header tooltip 命中面近似 sorter icon；filterDropdown 自定义面板的 filterOnClose 自行管理。
 - **提交**：本提交（`[组件] W3 Table：筛选/排序进阶`）。
+
+### W3 Calendar 片：键盘/焦点导航（2026-12-08）
+
+- **实现**：Calendar 根注册单个 `focus.FocusNode`（roving focus，Tab 可达），`OnKey` 走纯函数 `calendarKeyNavigate`：Month 面板 ←/→ ±1 日、↑/↓ ±7 日、PageUp/PageDown ±1 月、Enter/Space 选中；Year 面板 ←/→ ±1 月、↑/↓ ±3 月、PageUp/PageDown ±12 月、Enter 选中该月。焦点跨月/年时同步 `panel` 并派发 OnPanelChange；日期格/月格画 focus ring（`scope.ResolveFocusRing` 的 width/color），点击格先 requestFocus；开放 `CalendarController.FocusedDay()` 与窗 facts `cal.<id>.focusedday` 供真窗断言。
+- **冗余复盘**：焦点注册复用 `focus.FocusNode` + `syncFocusRegistration`（与 Checkbox/Input 同一套）；ring 复用 `scope.ResolveFocusRing`；无第二套键盘状态机；日历格仍复用 G4 日期矩阵/单元状态。
+- **根因与修复层**：根因=Calendar 无焦点节点、只有指针命中；修复在 Calendar state/theme/props 组件专属层，未在示例层绕。
+- **方案取舍**：单节点 roving focus（非每格 FocusNode）：日历格是 paint 单元，单节点 + focused 日期语义更接近官方 roving tabindex；焦点跨月只移动 panel 不选中日期，Enter/Space 才落值；Year 面板 ↑/↓ 用 3 月步进对齐 3×4 网格；Home/End 未接（P1 余项）。
+- **完美形态四象限**：逻辑 单测 U（`TestCalendarKeyNavigateMonth`、`TestCalendarKeyNavigateCrossMonth`、`TestCalendarKeyNavigateYearPanel`）；视觉 Calendar 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 真窗 CAL-k1：点击日期格聚焦 → ArrowRight/ArrowDown → Enter，focused/selday 均 20191123；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/calendar` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 144→143（C11-A 24 / 真实 119），Calendar DIFF-007 清。
+- **未做（如实标注）**：Home/End 键、RTL 方向键镜像（方向键仍按 LTR）、Year 面板焦点 ring 的月格进入/退出 Tab 细节；Calendar locale/dayjs 名称表 DIFF-003 保留。
+- **提交**：本提交（`[组件] W3 Calendar：键盘/焦点导航`）。

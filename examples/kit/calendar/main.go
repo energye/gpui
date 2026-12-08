@@ -45,6 +45,7 @@ const (
 	calWeek     = "周数"
 	calCustomHd = "自定义头部"
 	calDisabled = "禁用"
+	calKeyboard = "键盘导航"
 )
 
 var calCtl = map[string]*kit.CalendarController{}
@@ -83,6 +84,11 @@ func calDemos() []calDemoDef {
 		{ID: "basic", Title: calBasic, Note: "官方 basic：全屏月视图，选中 2019-11-04。", Build: func(ctx kit.BuildContext) kit.Widget {
 			p := calBase("basic", 620)
 			return kit.TrackedRect("cal-basic", kit.Calendar(p))
+		}},
+		{ID: "keyboard", Title: calKeyboard, Note: "键盘导航：方向键移动焦点格，Enter/Space 选中。", Build: func(ctx kit.BuildContext) kit.Widget {
+			p := calBase("keyboard", 620)
+			p.DefaultValue = calDate(2019, 11, 15)
+			return kit.TrackedRect("cal-keyboard", kit.Calendar(p))
 		}},
 		{ID: "notice-calendar", Title: calNotice, Note: "官方 notice-calendar：cellRender 在指定日追加事项。", Build: func(ctx kit.BuildContext) kit.Widget {
 			p := calBase("notice-calendar", 620)
@@ -227,6 +233,7 @@ func namespacedFacts() map[string]any {
 	out := map[string]any{}
 	for id, c := range calCtl {
 		out["cal."+id+".selday"] = c.SelectedDay()
+		out["cal."+id+".focusedday"] = c.FocusedDay()
 		out["cal."+id+".panelyear"] = c.PanelYear()
 		out["cal."+id+".panelmonth"] = c.PanelMonth()
 		out["cal."+id+".selcount"] = c.SelectCount()

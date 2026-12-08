@@ -1207,13 +1207,6 @@
       "official": "Select + Radio.Button 模式切换",
       "kit": "近似 kit Select + Segmented",
       "why": "平台近似（§6.7）"
-    },
-    {
-      "id": "DIFF-007",
-      "item": "键盘导航/焦点（G-06）",
-      "official": "方向键/Enter 选日、focus ring",
-      "kit": "日历格无键盘导航（仅指针命中）；驱动亦无键盘注入",
-      "why": "平台/分期"
     }
   ],
   "benchmark": {
@@ -1244,6 +1237,7 @@
       "sections": [
         "说明",
         "基本",
+        "键盘导航",
         "通知事项日历",
         "跨日期事件",
         "卡片模式",
@@ -1713,6 +1707,51 @@
                 "kind": "fact",
                 "expr": "fact:cal.basic.cellpad",
                 "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "键盘导航",
+        "cases": [
+          {
+            "name": "CAL-k1 方向键移动焦点 + Enter 选中",
+            "theme": "",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "cal-keyboard#d-2-4"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "cal-keyboard#d-2-4",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "key": "ArrowRight"
+              },
+              {
+                "key": "ArrowDown"
+              },
+              {
+                "key": "Enter"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cal.keyboard.focusedday",
+                "expect": 20191123
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:cal.keyboard.selday",
+                "expect": 20191123
               }
             ]
           }

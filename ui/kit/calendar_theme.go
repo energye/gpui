@@ -14,6 +14,7 @@ package kit
 // prepareComponentToken + genCalendarStyles verbatim）。
 
 import (
+	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -57,6 +58,8 @@ type CalendarResolved struct {
 	TodayColor    theme.Color // colorPrimary
 	SelectedText  theme.Color // colorPrimary（选中日期值）
 	Split         theme.Color // colorSplit
+	FocusWidth    float64     // focus ring width（官方 lineWidthFocus）
+	FocusColor    theme.Color // focus ring color
 	BorderColor   theme.Color // colorBorderSecondary（卡片边框）
 
 	LineWidth     float64
@@ -83,6 +86,7 @@ func ResolveCalendar(seed theme.Tokens, p CalendarProps) CalendarResolved {
 	miniContentH := 256.0
 	miniCellH := (miniContentH - seed.ControlHeightSM*0.75) / 6
 
+	fr := scope.ResolveFocusRing(seed)
 	r := CalendarResolved{
 		Width:      w,
 		Fullscreen: full,
@@ -117,6 +121,8 @@ func ResolveCalendar(seed theme.Tokens, p CalendarProps) CalendarResolved {
 		SelectedText:  seed.ColorPrimary,
 		Split:         seed.ColorSplit,
 		BorderColor:   seed.ColorBorderSecondary,
+		FocusWidth:    fr.Width,
+		FocusColor:    fr.Color,
 
 		LineWidth:     seed.LineWidth,
 		LineWidthBold: seed.LineWidthBold,

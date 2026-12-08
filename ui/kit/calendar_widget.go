@@ -18,6 +18,8 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/energye/gpui/ui/focus"
+	"github.com/energye/gpui/ui/input"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -41,6 +43,13 @@ type calendarState struct {
 
 	selectCount, changeCount, panelChangeCount int
 	lastSource                                 string
+
+	// keyboard/focus（单节点 roving focus）。
+	node           *focus.FocusNode
+	registeredNode *focus.FocusNode
+	autoFocused    bool
+	focused        DateEngineDate
+	focusInited    bool
 
 	res  CalendarResolved
 	ctrl CalendarController
@@ -99,6 +108,7 @@ func (s *calendarState) displayValue() DateEngineDate {
 func (s *calendarState) Build(ctx BuildContext) Widget {
 	s.ensure()
 	s.wake = func() { s.SetState(func() {}) }
+	s.setupFocus(ctx)
 	s.ctrl.state = s
 	if s.props.Controller != nil {
 		s.props.Controller.state = s
@@ -304,6 +314,10 @@ func (s *calendarState) selectDateWithSource(d DateEngineDate, source string) {
 	if CalendarIsDisabled(s.props, d) {
 		return
 	}
+	s.requestFocus()
+	if s.node != nil && s.node.HasFocus() {
+		s.focused, s.focusInited = d, true
+	}
 	old := s.displayValue()
 	if !s.props.ValueSet {
 		s.value, s.hasVal = d, true
@@ -342,6 +356,10 @@ func (s *calendarState) selectMonthCell(d DateEngineDate) {
 	}
 	if CalendarIsDisabled(s.props, nd) {
 		return
+	}
+	s.requestFocus()
+	if s.node != nil && s.node.HasFocus() {
+		s.focused, s.focusInited = nd, true
 	}
 	if !s.props.ValueSet {
 		s.value, s.hasVal = nd, true
@@ -400,7 +418,142 @@ func (s *calendarState) setMode(m CalendarMode) {
 }
 
 // Dispose clears the controller wiring（视图卸载）.
-func (s *calendarState) Dispose() { s.wake = nil }
+func (s *calendarState) setupFocus(ctx BuildContext) {
+	if s.node == nil {
+		s.node = focus.NewFocusNode("calendar-" + s.props.TrackID)
+		s.node.OnKey = s.onKey
+		s.node.OnFocusChange = func(focused bool) {
+			if focused {
+				s.focused = s.displayValue()
+				s.focusInited = true
+			}
+			s.SetState(func() {})
+		}
+	}
+	n, _ := syncFocusRegistration(ctx, s.node, s.registeredNode, false, s.autoFocused)
+	s.registeredNode = n
+}
+
+func (s *calendarState) requestFocus() {
+	if s.node != nil {
+		s.node.RequestFocus()
+	}
+}
+
+func (s *calendarState) focusVisible() bool {
+	return s.node != nil && s.node.HasFocus() && !s.props.Disabled && !s.props.Loading
+}
+
+// onKey navigates the focused cell（Left/Right 日、Up/Down 周、PageUp/Down 月；
+// Month mode Left/Right 月、Up/Down 3 月、PageUp/Down 年；Enter/Space 选中）.
+func (s *calendarState) onKey(e focus.KeyEvent) bool {
+	ie := inputKeyFromFocus(e)
+	if !ie.Pressed || s.props.Disabled || s.props.Loading || s.node == nil || !s.node.HasFocus() {
+		return false
+	}
+	if !s.focusInited {
+		s.focused = s.displayValue()
+		s.focusInited = true
+	}
+	next, consumed, selectIt := calendarKeyNavigate(s.mode, s.focused, ie.Key)
+	if !consumed {
+		return false
+	}
+	s.focused = next
+	crossing := next.Year != s.panel.Year || next.Month != s.panel.Month
+	if crossing {
+		s.panel = s.panelStart(next, s.mode)
+		s.panelChangeCount++
+		if s.props.OnPanelChange != nil {
+			s.props.OnPanelChange(next, s.mode)
+		}
+	}
+	if selectIt {
+		if s.mode == CalendarModeYear {
+			s.selectMonthCell(next)
+		} else {
+			s.selectDateWithSource(next, "date")
+		}
+	}
+	s.requestWake()
+	return true
+}
+
+// calendarKeyNavigate resolves one keyboard step (pure; unit-testable).
+func calendarKeyNavigate(mode CalendarMode, focused DateEngineDate, key input.Key) (DateEngineDate, bool, bool) {
+	gen := DefaultDateEngineGenerateConfig()
+	d := focused
+	switch mode {
+	case CalendarModeYear:
+		switch key {
+		case input.KeyArrowLeft:
+			d = calendarAddMonths(d, -1)
+		case input.KeyArrowRight:
+			d = calendarAddMonths(d, 1)
+		case input.KeyArrowUp:
+			d = calendarAddMonths(d, -3)
+		case input.KeyArrowDown:
+			d = calendarAddMonths(d, 3)
+		case input.KeyPageUp:
+			d = calendarAddMonths(d, -12)
+		case input.KeyPageDown:
+			d = calendarAddMonths(d, 12)
+		case input.KeyEnter, input.KeySpace:
+			return d, true, true
+		default:
+			return d, false, false
+		}
+		d.Day = 1
+		return d, true, false
+	}
+	switch key {
+	case input.KeyArrowLeft:
+		d = gen.AddDays(d, -1)
+	case input.KeyArrowRight:
+		d = gen.AddDays(d, 1)
+	case input.KeyArrowUp:
+		d = gen.AddDays(d, -7)
+	case input.KeyArrowDown:
+		d = gen.AddDays(d, 7)
+	case input.KeyPageUp:
+		d = calendarAddMonths(d, -1)
+	case input.KeyPageDown:
+		d = calendarAddMonths(d, 1)
+	case input.KeyEnter, input.KeySpace:
+		return d, true, true
+	default:
+		return d, false, false
+	}
+	return d, true, false
+}
+
+func calendarAddMonths(d DateEngineDate, delta int) DateEngineDate {
+	gen := DefaultDateEngineGenerateConfig()
+	m := d.Month - 1 + delta
+	d.Year += m / 12
+	d.Month = m%12 + 1
+	if d.Month < 1 {
+		d.Month += 12
+		d.Year--
+	}
+	if dim := gen.DaysInMonth(d.Year, d.Month); d.Day > dim {
+		d.Day = dim
+	}
+	return d
+}
+
+func (s *calendarState) Dispose() {
+	if s.registeredNode != nil {
+		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
+			if mgr := ctx.Window().FocusManager(); mgr != nil {
+				mgr.Unregister(s.registeredNode)
+			}
+		}
+	}
+	s.node = nil
+	s.registeredNode = nil
+	s.wake = nil
+}
 
 // ---- 单元格 ----
 
@@ -437,7 +590,8 @@ func (s *calendarDateCellState) Build(ctx BuildContext) Widget {
 	sel := t.hasVal && t.displayValue().SameDay(w.d)
 	today := w.d.SameDay(w.today)
 	dis := CalendarIsDisabled(t.props, w.d) || t.props.Disabled || t.props.Loading
-	info := CalendarCellInfo{Type: "date", InView: w.inView, IsToday: today, Selected: sel}
+	focused := t.focusVisible() && t.focused.SameDay(w.d)
+	info := CalendarCellInfo{Type: "date", InView: w.inView, IsToday: today, Selected: sel, Focused: focused}
 	anchor := fmt.Sprintf("#d-%d-%d", w.row, w.col)
 
 	if t.props.FullCellRender != nil {
@@ -458,6 +612,9 @@ func (s *calendarDateCellState) Build(ctx BuildContext) Widget {
 	bw := r.LineWidthBold
 	if today || sel {
 		border = r.TodayColor
+	}
+	if focused {
+		border, bw = r.FocusColor, r.FocusWidth
 	}
 
 	dayColor := r.Text
@@ -534,7 +691,8 @@ func (s *calendarMonthCellState) Build(ctx BuildContext) Widget {
 	sel := t.hasVal && cur.Year == w.year && cur.Month == w.month
 	isToday := w.isToday
 	dis := t.props.Disabled || t.props.Loading
-	info := CalendarCellInfo{Type: "month", InView: true, IsToday: isToday, Selected: sel}
+	focused := t.focusVisible() && t.focused.Year == w.year && t.focused.Month == w.month
+	info := CalendarCellInfo{Type: "month", InView: true, IsToday: isToday, Selected: sel, Focused: focused}
 	anchor := fmt.Sprintf("#m-%d-%d", w.row, w.col)
 
 	if t.props.FullCellRender != nil {
@@ -555,6 +713,9 @@ func (s *calendarMonthCellState) Build(ctx BuildContext) Widget {
 	if isToday && !sel {
 		border = r.TodayColor
 		bw = r.LineWidth
+	}
+	if focused {
+		border, bw = r.FocusColor, r.FocusWidth
 	}
 	col := r.Text
 	if sel {
