@@ -877,7 +877,6 @@
     "demoCoverage": "9/9 official 非 debug demo(component-token 以 Styles 等价映射渲染,Component token 走 CP theme 直供（组合窗边界）)",
     "fixtures": "33 实例见 examples/kit/divider/main.go dividerFixtures(单源表,audit 漂移守卫=锚计数==表长)",
     "gaps": [
-      "rtl 维度待真窗镜像断言(阶段 2 真窗接线后补)",
       "dark/compact 主题待 seed 派生(独立轮)",
       "Component token 组合窗边界（CP 已收口，默认 margin 等价）",
       "字重渲染像素断言:引擎层已有真切黄金值(render/text/system_family_test.go);窗级 600 标题墨量对比断言待评估原语(脆弱,暂不加)"

@@ -2659,13 +2659,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "预览弹层",
-      "official": "点击图片预览浮层（大图/缩放/旋转）",
-      "kit": "缩略图色块+文件类型图标已实现；预览仅 OnPreview 回调（无预览浮层）",
-      "why": "禁图资产纪律；预览浮层待图像通道"
-    },
-    {
       "id": "DIFF-002",
       "item": "web 专属/宿主文件交互",
       "official": "action/headers/data/method/withCredentials/真实文件选择",
@@ -2693,7 +2686,6 @@
     "demoCoverage": "basic/fileList/max-count/drag/picture-card/picture-circle/disabled/pastable/directory 全实现",
     "fixtures": "up#0 点击上传 / up#1 文件列表 / up#2 限制数量 / up#3 picture max / up#4 拖拽 / up#5 照片墙 / up#6 圆形墙 / up#7 头像空 / up#8 头像有图 / up#9 自定义 icon / up#10 png only / up#11 拖拽排序",
     "gaps": [
-      "预览弹层(DIFF-001)",
       "web 专属/宿主(DIFF-002)",
       "裁剪/OSS(DIFF-003)"
     ],

@@ -34,7 +34,7 @@
 | A4 | 响应式断点观察器 | 仅 `grid_props.go:31-66` 断点表；`internal/util/util.go:11-14` 注明 responsiveObserver 未移植；Layout/Masonry/Steps/Table 各自 ad hoc | layout DIFF-001、avatar DIFF-007、descriptions DIFF-004、pagination DIFF-003（responsive） | `ui/kit/internal/behavior`（或 shared）统一断点表 + 尺寸观察 + `Window.OnResize` 接线 | 断点单测 + 改变窗口尺寸真窗断言 |
 | A5 | Sortable 拖拽内核 | 只有拖拽回调 `interactive_region.go:64-77`；Table/Upload/Tree 各写一份重排逻辑 | tag draggable、form DIFF-012、list DIFF-002 | 共享 `behavior.Sortable`（索引/占位/自动滚动/数据重排）；现有三份实现收敛 | 拖拽单测 + 三组件真窗交互用例 |
 | A6 | Popup align / pointAtCenter 共享扩展 | `overlay/placement.go:43-61,211-313` 已算箭头；`popup_chrome.go:23-81` 固定重算，Tooltip/Popover/Popconfirm 丢弃 Resolved 箭头 | tooltip DIFF-001、popover DIFF-001、popconfirm DIFF-001（3 行同义） | `ui/overlay.ResolveOptions` + `popup_chrome.PopupArrowBox` 统一消费；3 个弹层加 typed align | 弹层四向 align/点对齐单测 + 三组件真窗 |
-| A7 | ImagePreviewOverlay 抽取 | `image_widget.go:25-26,193-357` 已有完整预览；Upload 只有 `onPreview` 回调 | upload DIFF-001 | 抽 `ImagePreviewOverlay`（Image 与 Upload 共用）；Upload 只接文件数据 | Image/Upload 预览共用单测 + 真窗 |
+| A7 | ImagePreviewOverlay 抽取 | `image_widget.go:25-26,193-357` 已有完整预览；Upload 只有 `onPreview` 回调 | Upload 预览组合（原 upload DIFF-001 已归非组件演示，预览壳复用） | 抽 `ImagePreviewOverlay`（Image 与 Upload 共用）；Upload 只接文件数据 | Image/Upload 预览共用单测 + 真窗 |
 
 ## 4. 工作包 B：组件专属 API 缺口（真缺，组件内实现）
 
@@ -147,5 +147,5 @@
 | B2 小组件专属 | 约 25+ | ⬜ 未开工 |
 | C 接线复用 | 10 类 | ⬜ 未开工 |
 | D1 假账/误分类去账 | 22 行 | 🟩 已完成（2026-12-08：backlog 193→171；spec differences 已删；误分类 3 条并入白名单） |
-| D2 追加非组件项剔除 | 7 类 | ⬜ 未开工 |
+| D2 追加非组件项剔除 | 7 类 | 🟩 已完成（2026-12-08：农历/CountUp/QrCode Popover/Upload 预览/icon-divider RTL 断言已移出组件待办；Tag Group wrap 改归 Flex.Wrap 接线） |
 | W5 全库复核 | 1 | ⬜ 未开工 |

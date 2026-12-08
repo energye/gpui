@@ -412,7 +412,6 @@
     "demoCoverage": "5/5 official demo（basic/two-tone/custom/iconfont/scriptUrl；iconfont/scriptUrl 网络源以离线 Register 等价=DIFF-001）+ 图标目录扩展卡（842 目录图标，注册表 848，官方 icon 总览页形态）",
     "fixtures": "20 demo 实例 + 842 目录卡（注册表 848，CopyrightCircle/DollarCircle 6 变体不入目录=官方总览页口径）见 examples/kit/icon/main.go iconFixtures/catalogFixtures（单源表，audit 漂移守卫=锚计数==表长）",
     "gaps": [
-      "rtl 维度待真窗镜像断言（独立轮）",
       "dark/compact 组件级用例待回填（主题算法已建，G-08 随本轮回填 headless 面）",
       "ConfigProvider token 注入待 F6",
       "iconfont/scriptUrl 官方在线 demo 读数对账依赖外网字体（离线等价断言覆盖，官方侧 DOM 对账仅 basic/two-tone/custom）"

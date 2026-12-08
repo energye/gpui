@@ -17,7 +17,7 @@
 
 - 原始条目 **556** = differences **298** + gaps **258**；其中 **144** 条 gap 是对某个 DIFF 的复述（已在白名单/待办行的“关联 gaps”列），去重后 **412** 条。
 - 去重后：C11-B **84**、平台不可做 **37**、C11-A 待功能化 **32**、真实能力缺口 **168**、非组件项 **77**、已等价/待删 **14**。
-- **2026-12-08 W1 去账后当前口径**：待办 **171** 条（C11-A **26** + 真实缺口 **145**），见 [DIFF_BACKLOG.md](./DIFF_BACKLOG.md)；本节其余数字为 2026-12-07 初版基线，后续以 BACKLOG 实时计数为准。
+- **2026-12-08 W1 去账后当前口径**：待办 **163** 条（C11-A **24** + 真实缺口 **139**），见 [DIFF_BACKLOG.md](./DIFF_BACKLOG.md)；本节其余数字为 2026-12-07 初版基线，后续以 BACKLOG 实时计数为准。
 - 说明：真实缺口条目含跨组件重复（RTL/component-token/响应式等），不等于独立功能数；本轮为**规则+人工边界初版**，混合项已在判据注明永久子项。
 
 ## 3. 附：非组件能力项（77 条去重）
@@ -103,6 +103,18 @@
 | upload-semantics | DIFF | DIFF-002 | api-audit 函数消费链挂账 | 非组件能力项（窗标准/测试基建/资产纪律） |
 | upload-semantics | GAP | — | 像素面挂账 | 非组件能力项（测试/基建/覆盖） |
 | watermark | DIFF | DIFF-004 | image 外源 URL | 非组件能力项（窗标准/测试基建/资产纪律） |
+
+
+### 2026-12-08 D2 增补：非组件能力项（从组件待办移出）
+
+| 组件 | 类型 | 编号 | 条目 | 判据 |
+| --- | --- | --- | --- | --- |
+| calendar | DIFF | DIFF-005 | 内置农历算法 | 官方 demo 第三方 `lunar-typescript`，组件只提供 cellRender/fullCellRender 业务注入 |
+| statistic | DIFF | DIFF-004 | animated demo 第三方 CountUp | 官方 demo 第三方 `react-countup`，非组件 API |
+| qr-code | DIFF | DIFF-002 | Popover 容器 | 官方 demo 组合 Popover + QRCode，归组合窗 |
+| upload | DIFF | DIFF-001 | 预览弹层 | 官方 demo 组合 Image preview；Upload 只保留 onPreview 回调，预览壳复用 ImagePreviewOverlay |
+| icon | GAP | — | rtl 维度真窗镜像断言 | 测试覆盖项，不是组件能力 |
+| divider | GAP | — | rtl 维度真窗镜像断言 | 测试覆盖项，不是组件能力 |
 
 ## 4. 附：已等价/弃用（14 条去重，建议删账）
 

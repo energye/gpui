@@ -1209,13 +1209,6 @@
       "why": "平台近似（§6.7）"
     },
     {
-      "id": "DIFF-005",
-      "item": "内置农历算法",
-      "official": "lunar demo 展示农历",
-      "kit": "业务 fullCellRender/cellRender 注入（kit 不内置）",
-      "why": "映射（§6.7）"
-    },
-    {
       "id": "DIFF-007",
       "item": "键盘导航/焦点（G-06）",
       "official": "方向键/Enter 选日、focus ring",
@@ -1243,8 +1236,7 @@
     "performance": "mount 目标 ≤50ms / 稳态帧 ≤2ms / 失效重绘 ≤16ms / 批量 100 ≤100ms",
     "gaps": [
       "classNames/styles（C11）",
-      "component-token（F6）",
-      "农历算法（业务注入）"
+      "component-token（F6）"
     ]
   },
   "case": {

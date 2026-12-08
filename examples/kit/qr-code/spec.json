@@ -589,13 +589,6 @@
       "why": "桌面无 DOM canvas/svg；导出归宿主 API（qr-code.md §6.7）"
     },
     {
-      "id": "DIFF-002",
-      "item": "Popover 容器",
-      "official": "Popover content 内嵌 borderless QRCode",
-      "kit": "borderless 内容已实现；Popover 容器挂 F4",
-      "why": "依赖 F4 浮层"
-    },
-    {
       "id": "DIFF-003",
       "item": "classNames 语义类名",
       "official": "root/cover 语义 class 钩子",
@@ -635,7 +628,6 @@
     "fixtures": "qr#0 基本(160 bordered M) / qr#1 icon(H) / qr#2 loading / qr#3 expired+refresh / qr#4 scanned / qr#5 svg标签 / qr#6 size200 / qr#7 customColor / qr#8 errorLevel L / qr#9 borderless",
     "gaps": [
       "download(DIFF-001)",
-      "Popover容器(DIFF-002)",
       "classNames(DIFF-003)",
       "HTTP icon(DIFF-004)",
       "SVG序列化(DIFF-005)"

@@ -4589,3 +4589,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：17 个受影响组件 `spectools validate` 全绿、`api-audit` red=0；`dockey`/`roundgate`/`plancheck` 全绿；DIFF_BACKLOG 193→171（C11-A 32→26、真实 161→145）；spec differences 317→300、benchmark.gaps 264→253。
 - **未做（如实标注）**：W1-D2 的非组件项（农历、CountUp、QrCode Popover、Upload 预览组合等）尚未清理，按计划下一批处理；共享能力 A1–A7 未开工。
 - **提交**：本提交（`[文档] W1 去账：22 条假账/误分类清理`）。
+
+### W1-D2 去账轮：非组件项移出组件待办（2026-12-08）
+
+- **去账动作**：从 `DIFF_BACKLOG` 移除 8 行（calendar 农历 ×2、statistic CountUp ×2、qr-code Popover、upload 预览弹层、icon/divider RTL 断言各 1）；对应 spec 删除 4 条 differences（calendar DIFF-005、statistic DIFF-004、qr-code DIFF-002、upload DIFF-001）并清理 6 条 gaps；`DIFF_TRIAGE` 增补“D2 非组件能力项”表；Tag `Group flex wrap` 改写为“Group wrap（复用 Flex.Wrap 接线）”，保留为接线项。
+- **冗余复盘**：不动组件代码；农历/CountUp 为第三方 demo，QrCode Popover/Upload 预览为官方 demo 组合，icon/divider RTL 为测试断言；不把 demo/测试写成组件能力，避免后续重复实现。
+- **根因与修复层**：根因=历史 spec 把官方 demo 组合/第三方库/测试断言登记成组件差异；修复在 DIFF_BACKLOG/DIFF_TRIAGE/执行计划与 7 个组件 spec 的差异真源。
+- **方案取舍**：Upload 预览壳仍由 A7 `ImagePreviewOverlay` 承接（共享能力），不删除预览本身；Tag Group wrap 保留为组件接线项，因为用户可见；ConfigProvider warning 仍属 web 开发提示，不单列能力。
+- **完美形态四象限**：逻辑 文档/API 三态 red=0 U；视觉/交互/动态 无代码改动 U。
+- **验收证据**：7 个受影响组件 `validate` 全绿、`api-audit` red=0；`dockey`/`roundgate`/`plancheck` 全绿；DIFF_BACKLOG 171→163（C11-A 26→24、真实 145→139）；spec differences 300→296、benchmark.gaps 253→247。
+- **未做（如实标注）**：W2 共享能力 A1–A7 未开工；Tag Group wrap、ConfigProvider warning 按计划归接线/平台说明。
+- **提交**：本提交（`[文档] W1-D2 去账：非组件项移出组件待办`）。

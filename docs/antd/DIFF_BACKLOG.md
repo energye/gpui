@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **171 条**：C11-A 待功能化 **26** 条、真实能力缺口 **145** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1 去账 22 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **163 条**：C11-A 待功能化 **24** 条、真实能力缺口 **139** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -25,7 +25,6 @@
 | list | DIFF | DIFF-001 | renderItem 自定义渲染 | Widget/渲染槽 | web 渲染表达可功能化为 Widget/typed 面 | renderItem(DIFF-001) |
 | menu | DIFF | DIFF-005 | item 渲染面 | 其他组件能力 | web 渲染表达可功能化为 Widget/typed 面 | item 渲染面 extra/href(DIFF-005) |
 | popover | DIFF | DIFF-005 | 内容控件插槽 | Widget/渲染槽 | web 渲染表达可功能化为 Widget/typed 面 | 内容控件插槽(DIFF-005) |
-| qr-code | DIFF | DIFF-002 | Popover 容器 | 组件专属能力 | Popover 容器转 typed Popup/Widget | Popover容器(DIFF-002) |
 | steps | DIFF | DIFF-003 | classNames/iconRender | Widget/渲染槽 | classNames 永久；iconRender 应转 Widget 插槽 | classNames/iconRender(DIFF-003) |
 | table | DIFF | DIFF-002 | React 组合面（columnDefaults/components/onHeaderRow/getPopupContainer/locale/column） | Widget/渲染槽 | React column/components 组合面转 Widget/typed 面 | — |
 | table | DIFF | DIFF-003 | 命令式/滚动联动 API（TableRef nativeElement/scrollTo/onScroll/scrollToFirstRowOnChange/Table sortDirections） | 组件专属能力 | 命令滚动 API 可转 typed ScrollTo/OnScroll；nativeElement 部分平台 | — |
@@ -33,7 +32,6 @@
 | table | GAP | — | React 组合面 | 其他组件能力 | Widget/typed 组合面 | — |
 | table | GAP | — | 表 ref | 其他组件能力 | typed 滚动/引用面；nativeElement 平台 | — |
 | tree-select | DIFF | DIFF-003 | 自定义渲染/图标/字段映射 | Widget/渲染槽 | web 渲染表达可功能化为 Widget/typed 面 | 自定义渲染(DIFF-003) |
-| upload | DIFF | DIFF-001 | 预览弹层 | 组件专属能力 | 预览弹层可转 PopupHost/Widget 面；禁图资产另列 | 预览弹层(DIFF-001) |
 
 ## 真实能力缺口（桌面可交付）
 
@@ -66,10 +64,8 @@
 | button | GAP | — | linear-gradient | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | button | GAP | — | loading delay | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | calendar | DIFF | DIFF-003 | 完整 locale 文案 / 周起始可配 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | — |
-| calendar | DIFF | DIFF-005 | 内置农历算法 | 组件专属能力 | 内置农历算法为可交付能力（或业务注入） | — |
 | calendar | DIFF | DIFF-007 | 键盘导航/焦点（G-06） | 焦点/键盘 | 键盘导航可交付 | — |
 | calendar | GAP | — | component-token（F6） | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
-| calendar | GAP | — | 农历算法（业务注入） | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | card | DIFF | DIFF-005 | loading | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | card | DIFF | DIFF-006 | tabs 系列 | 焦点/键盘 | 桌面可实现的能力缺口 | — |
 | card | DIFF | DIFF-007 | hoverable 阴影 | 其他组件能力 | 桌面可实现的能力缺口 | — |
@@ -92,7 +88,6 @@
 | descriptions | GAP | — | per-item 样式 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | descriptions | GAP | — | responsive 断点 | 响应式/布局 | 桌面可实现的能力缺口 | — |
 | descriptions | GAP | — | span filled | 响应式/布局 | 桌面可实现的能力缺口 | — |
-| divider | GAP | — | rtl 维度待真窗镜像断言(阶段 2 真窗接线后补) | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | drawer | DIFF | DIFF-001 | 多级抽屉/resizable | 拖拽/排序 | 桌面可实现的能力缺口 | 多级/拖拽(DIFF-001) |
 | dropdown | DIFF | DIFF-001 | 子菜单/嵌套与额外节点 | 其他组件能力 | 桌面可实现的能力缺口 | 子菜单/extra(DIFF-001) |
 | form | DIFF | DIFF-004 | fields 受控 / preserve 精细 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | fields 受控 DIFF-004 |
@@ -101,7 +96,6 @@
 | form | DIFF | DIFF-012 | Form.List 拖拽排序 | 拖拽/排序 | 桌面可实现的能力缺口 | List 拖拽 DIFF-012 |
 | grid | DIFF | DIFF-001 | push/pull 相对位移 | 响应式/布局 | 桌面可实现的能力缺口 | push/pull(DIFF-001) |
 | icon | GAP | — | ConfigProvider token 注入待 F6 | 组件级 token(F6) | 组件级 token 注入能力（F6） | — |
-| icon | GAP | — | rtl 维度待真窗镜像断言（独立轮） | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | image | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | image | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
 | input | DIFF | DIFF-007 | OTP 函数分隔符/裁剪 | 其他组件能力 | OTP 分隔符/裁剪为可感知格式化能力 | OTP formatter(DIFF-007) |
@@ -147,9 +141,7 @@
 | splitter | DIFF | DIFF-003 | classNames/draggerIcon/doubleClick | typed styles/token | classNames 永久；draggerIcon/doubleClick 为真实能力 | classNames/draggerIcon(DIFF-003) |
 | statistic | DIFF | DIFF-001 | Timer 实时推进 | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | statistic | DIFF | DIFF-003 | loading Skeleton | 组件专属能力 | 桌面可实现的能力缺口 | — |
-| statistic | DIFF | DIFF-004 | animated demo 第三方 CountUp | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | statistic | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
-| statistic | GAP | — | animated CountUp 第三方 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | statistic | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
 | statistic | GAP | — | loading Skeleton F5 | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | steps | DIFF | DIFF-001 | inline/navigation/panel 类型 | 其他组件能力 | 桌面可实现的能力缺口 | inline/navigation/panel(DIFF-001) |
@@ -162,7 +154,7 @@
 | table | GAP | — | 筛选进阶 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | tabs | DIFF | DIFF-002 | editable-card 增删 | 焦点/键盘 | 桌面可实现的能力缺口 | editable-card 增删(DIFF-002) |
 | tabs | DIFF | DIFF-003 | overflow 折叠/placement/自定义 bar | 浮层对齐/placement | 桌面可实现的能力缺口 | overflow/placement/自定义 bar(DIFF-003) |
-| tag | GAP | — | Group flex wrap 待引擎能力 | 其他组件能力 | 桌面可实现的能力缺口 | — |
+| tag | GAP | — | Group wrap（复用 Flex.Wrap 接线） | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | tag | GAP | — | RTL 独立轮 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | tag | GAP | — | 动态添加 Input 部分待 F3 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | tag | GAP | — | 拖拽排序（draggable demo）依赖拖拽能力未建（C12 待回填） | 拖拽/排序 | 桌面可实现的能力缺口 | — |
@@ -196,16 +188,16 @@
 | alert | 1 | 4 | 3 | 2 | 0 | 0 |
 | timeline | 0 | 7 | 4 | 0 | 0 | 0 |
 | radio | 0 | 7 | 1 | 0 | 0 | 1 |
-| statistic | 0 | 7 | 3 | 0 | 2 | 0 |
+| statistic | 0 | 5 | 3 | 0 | 2 | 0 |
 | badge | 1 | 3 | 2 | 0 | 0 | 1 |
 | avatar | 0 | 5 | 0 | 3 | 3 | 0 |
 | card | 0 | 6 | 1 | 0 | 4 | 1 |
-| calendar | 0 | 5 | 3 | 0 | 0 | 2 |
+| calendar | 0 | 3 | 3 | 0 | 0 | 2 |
 | checkbox | 2 | 3 | 1 | 0 | 0 | 0 |
 | tag | 0 | 4 | 3 | 0 | 0 | 0 |
 | form | 0 | 5 | 1 | 1 | 0 | 1 |
 | image | 1 | 2 | 1 | 0 | 2 | 0 |
-| divider | 1 | 1 | 1 | 0 | 3 | 0 |
+| divider | 1 | 0 | 1 | 0 | 3 | 0 |
 | rate | 0 | 2 | 1 | 0 | 0 | 1 |
 | transfer | 0 | 4 | 2 | 0 | 0 | 1 |
 | anchor | 0 | 3 | 0 | 0 | 0 | 0 |
@@ -217,7 +209,7 @@
 | spin | 0 | 2 | 1 | 0 | 0 | 0 |
 | steps | 1 | 2 | 0 | 0 | 0 | 0 |
 | mentions | 0 | 3 | 2 | 2 | 0 | 0 |
-| icon | 0 | 2 | 1 | 4 | 2 | 1 |
+| icon | 0 | 1 | 1 | 4 | 2 | 1 |
 | locale | 0 | 2 | 0 | 0 | 1 | 0 |
 | popconfirm | 0 | 2 | 1 | 1 | 0 | 0 |
 | result | 0 | 0 | 4 | 0 | 0 | 0 |
@@ -232,14 +224,14 @@
 | menu | 1 | 1 | 1 | 1 | 0 | 0 |
 | layout | 0 | 2 | 1 | 0 | 0 | 0 |
 | carousel | 0 | 1 | 0 | 1 | 0 | 0 |
-| upload | 1 | 1 | 0 | 1 | 0 | 0 |
+| upload | 0 | 1 | 0 | 1 | 0 | 0 |
 | color-picker | 0 | 2 | 0 | 2 | 0 | 1 |
 | collapse | 1 | 0 | 1 | 0 | 0 | 0 |
 | dropdown | 0 | 1 | 1 | 1 | 0 | 0 |
 | masonry | 0 | 1 | 2 | 0 | 0 | 0 |
 | drawer | 0 | 1 | 1 | 1 | 0 | 0 |
 | flex | 0 | 0 | 0 | 0 | 0 | 0 |
-| qr-code | 1 | 0 | 1 | 2 | 1 | 0 |
+| qr-code | 0 | 0 | 1 | 2 | 1 | 0 |
 | switch | 0 | 1 | 1 | 0 | 0 | 0 |
 | pagination | 0 | 1 | 0 | 0 | 0 | 0 |
 | auto-complete | 1 | 0 | 1 | 1 | 0 | 0 |
