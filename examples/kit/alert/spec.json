@@ -82,7 +82,7 @@
       "table": "API",
       "parent": "",
       "desc": "success 图标",
-      "kit": "diff:DIFF-006"
+      "kit": "AlertProps.SuccessIcon"
     },
     {
       "name": "infoIcon",
@@ -91,7 +91,7 @@
       "table": "API",
       "parent": "",
       "desc": "info 图标",
-      "kit": "diff:DIFF-006"
+      "kit": "AlertProps.InfoIcon"
     },
     {
       "name": "warningIcon",
@@ -100,7 +100,7 @@
       "table": "API",
       "parent": "",
       "desc": "warning 图标",
-      "kit": "diff:DIFF-006"
+      "kit": "AlertProps.WarningIcon"
     },
     {
       "name": "errorIcon",
@@ -109,7 +109,7 @@
       "table": "API",
       "parent": "",
       "desc": "error 图标",
-      "kit": "diff:DIFF-006"
+      "kit": "AlertProps.ErrorIcon"
     },
     {
       "name": "closable",
@@ -127,7 +127,7 @@
       "table": "API",
       "parent": "",
       "desc": "关闭图标",
-      "kit": "diff:DIFF-006"
+      "kit": "AlertProps.CloseIcon"
     },
     {
       "name": "closeText",
@@ -815,13 +815,6 @@
       "official": "顶部横幅模式+循环滚动",
       "kit": "挂账另轮（loop 依赖滚动动画）",
       "why": "能力增量"
-    },
-    {
-      "id": "DIFF-006",
-      "item": "custom-title-alignment/icon 自定义 ReactNode",
-      "official": "任意 ReactNode",
-      "kit": "图标名类型化；对齐面挂账",
-      "why": "C11"
     }
   ],
   "benchmark": {
@@ -861,10 +854,11 @@
         "含有辅助性文字介绍",
         "图标",
         "无边框",
+        "自定义标题/图标与对齐",
         "功能 API 表"
       ],
       "apiRows": 20,
-      "minElements": 16
+      "minElements": 19
     },
     "sections": [
       {
@@ -1167,6 +1161,43 @@
                 "kind": "fact",
                 "expr": "fact:alert#13.type",
                 "expect": "info"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义标题/图标与对齐",
+        "cases": [
+          {
+            "name": "AL-cu1 custom icon/title",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "alert-custom#0",
+                "substr": "Custom icon"
+              },
+              {
+                "kind": "text",
+                "anchor": "alert-custom#1",
+                "substr": "Rich Title"
+              }
+            ]
+          },
+          {
+            "name": "AL-cu2 alignment styles",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "alert-custom#2",
+                "substr": "Long alert title"
+              },
+              {
+                "kind": "text",
+                "anchor": "alert-custom#2",
+                "substr": "Action"
               }
             ]
           }

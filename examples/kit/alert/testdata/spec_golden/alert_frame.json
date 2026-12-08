@@ -40,9 +40,9 @@
    "#eeeeee",
    "#ededed",
    "#f5f5f5",
-   "#f4f4f4",
-   "#f5f5f5",
-   "#f8f8f8",
+   "#f6f6f6",
+   "#fcfcfc",
+   "#ffffff",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -97,7 +97,7 @@
    "#ffffff",
    "#ffffff",
    "#ffffff",
-   "#f9f9f9",
+   "#fcfcfc",
    "#f8f5e8",
    "#f6f2e0",
    "#fffbe8",
@@ -263,8 +263,8 @@
  "ink_bands": [
   {
    "start": 5,
-   "end": 300,
-   "ratio": 0.03587565104163418
+   "end": 296,
+   "ratio": 0.49401041667390777
   },
   {
    "start": 308,

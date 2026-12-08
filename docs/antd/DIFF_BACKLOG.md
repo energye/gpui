@@ -2,14 +2,13 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **140 条**：C11-A 待功能化 **24** 条、真实能力缺口 **116** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **139 条**：C11-A 待功能化 **23** 条、真实能力缺口 **116** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
 | 组件 | 类型 | 编号 | 条目 | 方面 | 判据 | 关联 gaps/备注 |
 | --- | --- | --- | --- | --- | --- | --- |
 | affix | DIFF | DIFF-002 | target 自定义容器 | 组件专属能力 | target 滚动容器可转 typed 容器/宿主滚动接口 | target 自定义容器(DIFF-002) |
-| alert | DIFF | DIFF-006 | custom-title-alignment/icon 自定义 ReactNode | Widget/渲染槽 | web 渲染表达可功能化为 Widget/typed 面 | — |
 | auto-complete | DIFF | DIFF-004 | 自定义渲染面（children 任意元素/optionRender/富文本 label/dataSource） | Widget/渲染槽 | web 渲染表达可功能化为 Widget/typed 面 | 富文本 Node label/optionRender/dataSource 弃用别名(DIFF-004；可读内容以文本+Extra 等价，popupRender 已以 PopupRender 实现) |
 | badge | DIFF | DIFF-005 | count ReactNode | Widget/渲染槽 | count ReactNode 可转 Count widget/icon typed 面 | — |
 | breadcrumb | DIFF | DIFF-002 | itemRender/params 路由 | Widget/渲染槽 | itemRender 转 Widget 插槽；params 路由按需 typed | itemRender/params(DIFF-002) |
@@ -155,7 +154,7 @@
 | table | 5 | 4 | 2 | 0 | 0 | 0 |
 | skeleton | 0 | 5 | 2 | 0 | 0 | 0 |
 | descriptions | 0 | 5 | 3 | 0 | 0 | 0 |
-| alert | 1 | 4 | 3 | 2 | 0 | 0 |
+| alert | 0 | 4 | 3 | 2 | 0 | 0 |
 | timeline | 0 | 6 | 4 | 0 | 0 | 0 |
 | radio | 0 | 5 | 1 | 0 | 0 | 1 |
 | statistic | 0 | 4 | 3 | 0 | 2 | 0 |

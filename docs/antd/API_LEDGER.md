@@ -2060,3 +2060,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/form_props.go` / `form_model.go` / `form_state.go` | +`FormFieldData`（Name/Value/ValueSet/Touched/Validating/Errors/Warnings）；`FormProps` +`Fields []FormFieldData`/`FieldsSet bool`；`FormItemProps` +`Preserve *bool`；`FormInstance` +`SetFields`/`GetFieldsValuePreserve`；`OnFieldsChange` 改 `func(changed, all []FormFieldData)`；`formFieldsSignature` 仅 props 变化时应用受控 store；`GetFieldsValue` 只含注册字段 | fields 受控 store（redux 等价）：store value/touched/errors 入表单，校验/变更平铺 FieldData 回传；preserve item override Form（false 删除、true 保留）；getFieldsValue(true) 等价面含未注册保留值 |
+
+## 2026-12-08 修订（W4 Alert：custom title/icon + 对齐 styles）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/alert_props.go` / `alert_widget.go` | `AlertProps` +`TitleWidget Widget`/`IconWidget Widget`/`SuccessIcon`/`InfoIcon`/`WarningIcon`/`ErrorIcon`/`CloseIcon Widget`；`AlertStyles` +`RootAlign`/`IconMarginTop`/`ActionMarginTop`/`CloseMarginTop`；root flex 对齐可配 | TitleWidget 覆盖 Title（rich message）；IconWidget 覆盖 Icon 且 ShowIcon=false 也渲染（官方 custom-icon）；per-type icon 槽；CloseIcon 非 nil 即可关闭；custom-title-alignment 的 root/icon/action/close 对齐用 typed styles |

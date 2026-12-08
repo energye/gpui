@@ -42,6 +42,7 @@ const (
 	alertDesc   = "含有辅助性文字介绍"
 	alertIcon   = "图标"
 	alertFilled = "无边框"
+	alertCustom = "自定义标题/图标与对齐"
 )
 
 var (
@@ -99,8 +100,29 @@ func closableFixtures() []alertFixture {
 	return fx
 }
 
+func customFixtures() []alertFixture {
+	return []alertFixture{
+		{ID: "alert-custom#0", Demo: alertCustom, Props: kit.AlertProps{
+			Type: kit.AlertTypeSuccess, Title: "Custom icon",
+			IconWidget: kit.Icon(kit.IconProps{Name: "smile", Variant: "outlined", Size: 14, SizeSet: true}),
+		}},
+		{ID: "alert-custom#1", Demo: alertCustom, Props: kit.AlertProps{
+			Type: kit.AlertTypeInfo, Title: "Plain title ignored",
+			TitleWidget: kit.Text("Rich Title", kit.TextWeight(600)),
+		}},
+		{ID: "alert-custom#2", Demo: alertCustom, Props: kit.AlertProps{
+			Type: kit.AlertTypeWarning, ShowIcon: true, Closable: true,
+			Title:       "Long alert title wraps when the container is narrow enough.",
+			Description: "Alignment styles: root flex-start, icon/close margin-top.",
+			Styles:      kit.AlertStyles{RootAlign: "flex-start", IconMarginTop: 4, CloseMarginTop: 5, ActionMarginTop: 2},
+			Action:      kit.Text("Action"),
+			CloseIcon:   kit.Icon(kit.IconProps{Name: "close-circle", Variant: "outlined", Size: 12, SizeSet: true}),
+		}},
+	}
+}
+
 func allFixtures() []alertFixture {
-	return append(alertFixtures(), closableFixtures()...)
+	return append(append(alertFixtures(), closableFixtures()...), customFixtures()...)
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
@@ -160,6 +182,7 @@ func alertPageMeta() doc.Meta {
 			{Title: alertDesc, Note: "官方 description：四态带描述。", Build: func(ctx kit.BuildContext) kit.Widget { return alertCol(alertDesc) }},
 			{Title: alertIcon, Note: "官方 icon/closable：图标+关闭交互。", Build: func(ctx kit.BuildContext) kit.Widget { return alertCol(alertIcon) }},
 			{Title: alertFilled, Note: "官方 filled：填充变体。", Build: func(ctx kit.BuildContext) kit.Widget { return alertCol(alertFilled) }},
+			{Title: alertCustom, Note: "官方 custom-icon/custom-title-alignment：TitleWidget/IconWidget 槽 + root/icon/close/action 对齐 typed styles。", Build: func(ctx kit.BuildContext) kit.Widget { return alertCol(alertCustom) }},
 		},
 		API: alertAPITable(),
 	}

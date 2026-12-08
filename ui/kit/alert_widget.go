@@ -55,28 +55,52 @@ func (s *alertState) Build(ctx BuildContext) Widget {
 
 	sectionIndex := -1
 	var items []Widget
-	// icon（showIcon）
-	if p.ShowIcon {
-		ip := IconProps{Name: r.IconName, Variant: "filled"}
-		size := r.IconSize
-		if r.HasDescription {
-			size = r.DescIconSize
+	// icon（showIcon；IconWidget renders regardless like official custom icon demo）
+	if p.IconWidget != nil || p.ShowIcon {
+		var iconW Widget
+		typedIcon := p.SuccessIcon
+		switch p.Type {
+		case AlertTypeInfo:
+			typedIcon = p.InfoIcon
+		case AlertTypeWarning:
+			typedIcon = p.WarningIcon
+		case AlertTypeError:
+			typedIcon = p.ErrorIcon
 		}
-		ip.Size, ip.SizeSet = size, true
-		ip.Color, ip.ColorSet = colorString(r.IconColor), true
-		padEnd := r.IconMarginEnd
-		items = append(items, Padding(EdgeInsets{Right: padEnd}, Icon(ip)))
+		if p.IconWidget != nil {
+			iconW = p.IconWidget
+		} else if typedIcon != nil {
+			iconW = typedIcon
+		} else {
+			ip := IconProps{Name: r.IconName, Variant: "filled"}
+			size := r.IconSize
+			if r.HasDescription {
+				size = r.DescIconSize
+			}
+			ip.Size, ip.SizeSet = size, true
+			ip.Color, ip.ColorSet = colorString(r.IconColor), true
+			iconW = Icon(ip)
+		}
+		iconW = Padding(EdgeInsets{Right: r.IconMarginEnd, Top: p.Styles.IconMarginTop}, iconW)
+		items = append(items, iconW)
 	}
 	// section（title + description）
 	section := []Widget{}
-	if p.Title != "" {
-		tw := []TextOption{TextColor(r.TitleColor)}
-		if r.HasDescription {
-			tw = append(tw, TextSize(r.TitleFontSize))
-			section = append(section, Padding(EdgeInsets{Bottom: seed.MarginXS},
-				Text(p.Title, tw...)))
+	if p.TitleWidget != nil || p.Title != "" {
+		var titleW Widget
+		if p.TitleWidget != nil {
+			titleW = p.TitleWidget
 		} else {
-			section = append(section, Text(p.Title, tw...))
+			tw := []TextOption{TextColor(r.TitleColor)}
+			if r.HasDescription {
+				tw = append(tw, TextSize(r.TitleFontSize))
+			}
+			titleW = Text(p.Title, tw...)
+		}
+		if r.HasDescription {
+			section = append(section, Padding(EdgeInsets{Bottom: seed.MarginXS}, titleW))
+		} else {
+			section = append(section, titleW)
 		}
 	}
 	if p.Description != "" {
@@ -95,12 +119,14 @@ func (s *alertState) Build(ctx BuildContext) Widget {
 	}
 	// actions
 	if p.Action != nil {
-		items = append(items, Padding(EdgeInsets{Left: seed.MarginXS}, p.Action))
+		items = append(items, Padding(EdgeInsets{Left: seed.MarginXS, Top: p.Styles.ActionMarginTop}, p.Action))
 	}
 	// close（closable：CloseOutlined 图标或 closeText 文本）
-	if p.Closable {
+	if p.Closable || p.CloseIcon != nil {
 		var closeW Widget
-		if p.CloseText != "" {
+		if p.CloseIcon != nil {
+			closeW = p.CloseIcon
+		} else if p.CloseText != "" {
 			closeW = Text(p.CloseText, TextSize(r.DescFontSize), TextColor(seed.ColorTextTertiary))
 		} else {
 			ip := IconProps{Name: "close", Variant: "outlined"}
@@ -116,10 +142,14 @@ func (s *alertState) Build(ctx BuildContext) Widget {
 			// 关闭热区独立锚（audit 点击直达图标中心，无 frac 猜值）。
 			cw = TrackedRect(p.TrackID+"-close-icon", cw)
 		}
-		items = append(items, Padding(EdgeInsets{Left: seed.MarginXS}, cw))
+		items = append(items, Padding(EdgeInsets{Left: seed.MarginXS, Top: p.Styles.CloseMarginTop}, cw))
 	}
 
-	var root Widget = alertRootWidget{children: items, sectionAt: sectionIndex}
+	align := prim.CrossCenter
+	if p.Styles.RootAlign == "flex-start" {
+		align = prim.CrossStart
+	}
+	root := Widget(alertRootWidget{children: items, sectionAt: sectionIndex, align: align})
 	padV, padH := r.PadV, r.PadH
 	if r.HasDescription {
 		padV, padH = r.WithDescPadV, r.WithDescPadH
@@ -235,6 +265,7 @@ func (w alertSectionWidget) renderWithChild(ctx BuildContext, child rendering.Re
 type alertRootWidget struct {
 	children  []Widget
 	sectionAt int
+	align     prim.CrossAlign
 }
 
 func (w alertRootWidget) childWidgets() []Widget { return w.children }
@@ -248,7 +279,7 @@ func (w alertRootWidget) renderWithChildren(ctx BuildContext, children []renderi
 		}
 		items = append(items, prim.FlexItem{Child: ro, Flex: flex})
 	}
-	return prim.NewFlexBoxItems(true, 0, prim.CrossCenter, ctx.Dir(), items)
+	return prim.NewFlexBoxItems(true, 0, w.align, ctx.Dir(), items)
 }
 
 func (s *alertState) Dispose() {

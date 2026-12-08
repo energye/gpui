@@ -22,12 +22,14 @@ import (
 // TestAlertFixtures_DriftGuard 守卫窗/spec/facts 三方同源.
 func TestAlertFixtures_DriftGuard(t *testing.T) {
 	fx := allFixtures()
-	if len(fx) != 16 {
-		t.Fatalf("fixtures = %d want 16", len(fx))
+	if len(fx) != 19 {
+		t.Fatalf("fixtures = %d want 19", len(fx))
 	}
 	for i, f := range fx {
 		want := "alert#" + itoa(i)
-		if i >= 14 {
+		if i >= 16 {
+			want = "alert-custom#" + itoa(i-16)
+		} else if i >= 14 {
 			want = "alert-close#" + itoa(i-14)
 		}
 		if f.ID != want {
@@ -50,8 +52,8 @@ func TestAlertFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 6 {
-		t.Fatalf("spec sections = %d want 6", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 7 {
+		t.Fatalf("spec sections = %d want 7", len(spec.Case.Structure.Sections))
 	}
 	if spec.Case.Structure.APIRows != 20 {
 		t.Fatalf("apiRows = %d want 20", spec.Case.Structure.APIRows)

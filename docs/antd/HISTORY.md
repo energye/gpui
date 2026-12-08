@@ -4798,3 +4798,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 维持 140（C11-A 24 / 真实 116；Form DIFF-004 改为 defaultField）。
 - **未做（如实标注）**：Rule.defaultField 数组子规则默认值（DIFF-004）；fields 受控下父级同步重渲染是宿主责任（示例用 SetFields + global store）；preserve 不区分 list 子路径精细语义（按 key 字面保留）。
 - **提交**：本提交（`[组件] W3 Form：fields 受控 / preserve 精细`）。
+
+### W4 Alert 片：custom title/icon + 对齐 styles（2026-12-08）
+
+- **实现**：Alert `TitleWidget`/`IconWidget`/per-type `SuccessIcon/InfoIcon/WarningIcon/ErrorIcon`/`CloseIcon` Widget 槽；`AlertStyles.RootAlign`（flex-start|center）与 `IconMarginTop/ActionMarginTop/CloseMarginTop` typed 对齐 styles；root flex cross 对齐由硬编码 center 改为可配。IconWidget 在 ShowIcon=false 下仍渲染（官方 custom-icon demo）；CloseIcon 存在即视为 closable。
+- **冗余复盘**：title/icon 槽复用现有 section/icon paint 位置与 Padding，不另造布局；per-type icon 复用单一 icon 节点选择；对齐只改 flex CrossAlign 与 Padding top，无新样式系统。
+- **根因与修复层**：根因=Title/Icon 只有字符串/图标名，custom-title-alignment 无 typed 对齐入口；修复在 Alert props/widget 组件层，未在示例层绕。
+- **方案取舍**：官方 `icon={{success...}}` 对象拆成 typed per-type 字段；TitleWidget 用 Widget 覆盖字符串（非 any）；CloseIcon 不支持显式 false（nil=默认，存在=自定义）；loop-banner 仍 DIFF-005。
+- **完美形态四象限**：逻辑 单测 U（既有 Alert 组件测试 + build）；视觉 Alert 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 custom close 复用 closable 路径；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/alert` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 140→139（C11-A 24→23 / 真实 116），Alert DIFF-006 清。
+- **未做（如实标注）**：banner/loop-banner（DIFF-005）、error-boundary demo（DIFF-004）保留；per-type icon 仅 Widget 槽，不做官方 ReactNode 的 false 关闭值。
+- **提交**：本提交（`[组件] W4 Alert：custom title/icon + 对齐 styles`）。
