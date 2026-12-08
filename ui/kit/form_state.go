@@ -135,8 +135,29 @@ func (s *formState) DidUpdateWidget(old, next Widget) {
 	}
 }
 
+// formPropsFromScope fills unset Form props from ConfigProvider scope.
+func formPropsFromScope(p FormProps, c ScopeCtx) FormProps {
+	if p.Size == "" {
+		switch c.Size {
+		case ScopeSizeSmall:
+			p.Size = "small"
+		case ScopeSizeLarge:
+			p.Size = "large"
+		default:
+			p.Size = "middle"
+		}
+	}
+	if p.Variant == "" {
+		p.Variant = string(c.Variant)
+	}
+	if c.Disabled {
+		p.Disabled = true
+	}
+	return p
+}
+
 func (s *formState) ensure(ctx BuildContext) {
-	p := s.props
+	p := formPropsFromScope(s.props, ctx.ScopeCtx())
 	r := ResolveForm(ctx.Theme(), p)
 	r.RequiredMark = FormRequiredMark(p)
 	r.LabelWrap = p.LabelWrap
@@ -178,6 +199,9 @@ func (s *formState) ensure(ctx BuildContext) {
 	}
 	m.formName = p.Name
 	m.msgs = DefaultFormValidateMessages()
+	if strings.HasPrefix(strings.ToLower(ctx.ScopeCtx().Locale), "en") {
+		m.msgs = DefaultFormValidateMessagesEn()
+	}
 	if p.ValidateMessages != nil {
 		formOverlayMessages(&m.msgs, *p.ValidateMessages)
 	}

@@ -40,9 +40,20 @@ type (
 	ScopeCtx = scope.Ctx
 	// ScopeAspect names one subscribable Ctx field group.
 	ScopeAspect = scope.Aspect
-	// ScopeFocusRing is the library-wide keyboard focus outline.
+// ScopeFocusRing is the library-wide keyboard focus outline.
 	ScopeFocusRing = scope.FocusRing
 )
+
+func ScopePopupMatchWidth(ctx ScopeCtx, def bool) bool {
+	if ctx.PopupMatchWidth != nil {
+		return *ctx.PopupMatchWidth
+	}
+	return def
+}
+
+func ScopePopupOverflowScroll(ctx ScopeCtx) bool {
+	return ctx.PopupOverflow == ScopeOverflowScroll
+}
 
 const (
 	// ScopeSizeSmall is the compact tier.

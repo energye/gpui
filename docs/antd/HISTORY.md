@@ -4633,3 +4633,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/select ./examples/kit/tree ./examples/kit/tree-select` 绿；全窗 headless 92 窗 build_fail=0/run_fail=0；全窗真窗 92 窗失败集与基线完全一致（18 个存量窗，无新增），run_fail=17；api-audit red=0；DIFF_BACKLOG 维持 160（C11-A 24 / 真实 136），spec differences 293 / gaps 244。
 - **未做（如实标注）**：A2 其余字段（PopupMatchWidth/PopupOverflow/PopupContainer/TargetContainer/Form 级联）未接；ConfigProvider DIFF-004 仍保留（组件级虚拟滚动覆盖面未全）。
 - **提交**：本提交（`[组件] A2 ConfigProvider Virtual 级联首批`）。
+
+### 共享能力轮 A2：PopupMatchWidth/PopupOverflow + Form 级联（2026-12-08）
+
+- **实现**：scope 增 `ScopePopupMatchWidth`/`ScopePopupOverflowScroll` helper；`PopupEntry` 增 `Overflow`，PopupHost 在 `popupOverflow=scroll` 时关闭 viewport flip/shift；AutoComplete/Select 的 `popupWidth()` 支持 `popupMatchWidth=false` 内容宽（测量选项文本），其余下拉 Entry 带 Overflow；Form `formPropsFromScope` 继承 provider size/variant/disabled，locale=en 时使用 `DefaultFormValidateMessagesEn`，显式 Form props 优先。
+- **冗余复盘**：popup 宽度/overflow 只在既有 popup host/entry 和组件已有宽度计算上接线，没有新增第二套弹层定位；Form 只加一层 props 合并 helper，校验消息复用现有 `FormValidateMessages` 表，没有复制解析器。
+- **根因与修复层**：ConfigProvider DIFF-009/005 根因=popup 字段与 Form 级联只有 scope 定义无消费；修复在 scope helper + PopupHost/Select/AutoComplete + Form state，未在示例层绕。
+- **方案取舍**：PopupMatchWidth 首批接 AutoComplete/Select，其余下拉保留组件默认待接；PopupOverflow 以 entry 字段实现，默认零值=viewport 保持旧行为；Form locale 先接中/英文默认校验文案，完整语言包归 A3；TargetContainer/PopupContainer 仍未接。
+- **完美形态四象限**：逻辑 单测 U（`TestFormPropsFromScope`、`TestFormEnglishValidateMessages`、`TestPopupMatchWidthScope`）；视觉 Select/AutoComplete/Form 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0；交互 既有 Select/AutoComplete/Form 用例 U；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/select ./examples/kit/auto-complete ./examples/kit/form` 绿；全窗 headless 92 窗 build_fail=0/run_fail=0；全窗真窗 92 窗失败集与基线一致（18 个存量窗，无新增）；api-audit red=0；DIFF_BACKLOG 维持 160（C11-A 24 / 真实 136），spec differences 293 / gaps 244。
+- **未做（如实标注）**：PopupMatchWidth 仅 AutoComplete/Select；PopupOverflow 仅首批下拉 entry；TargetContainer/PopupContainer/renderEmpty 余项与 A3 完整 locale 未接。
+- **提交**：本提交（`[组件] A2 PopupMatchWidth/Overflow + Form 级联`）。

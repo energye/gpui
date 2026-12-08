@@ -163,7 +163,7 @@ func (in *DropdownInstance) syncPopup() {
 	in.popups.Set(in.popupID, PopupEntry{
 		Anchor: anchor, Width: in.menuW, Height: in.menuH,
 		Motion:    "slide-up",
-		Placement: place, Gap: in.r.Gap, Content: content, OnDismiss: in.dismiss,
+		Placement: place, Gap: in.r.Gap, Overflow: in.ctx.PopupOverflow, Content: content, OnDismiss: in.dismiss,
 		OnHoverInside: in.cancelDelay,
 	})
 }

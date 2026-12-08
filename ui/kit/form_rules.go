@@ -49,6 +49,35 @@ func DefaultFormValidateMessages() FormValidateMessages {
 	}
 }
 
+// DefaultFormValidateMessagesEn mirrors antd en_US Form.validateMessages.
+func DefaultFormValidateMessagesEn() FormValidateMessages {
+	return FormValidateMessages{
+		Required:    "'${name}' is required",
+		Enum:        "'${name}' must be one of [${enum}]",
+		Whitespace:  "'${name}' cannot be empty",
+		TypeString:  "'${name}' is not a valid ${type}",
+		TypeNumber:  "'${name}' is not a valid ${type}",
+		TypeInteger: "'${name}' is not a valid ${type}",
+		TypeBoolean: "'${name}' is not a valid ${type}",
+		TypeArray:   "'${name}' is not a valid ${type}",
+		TypeEmail:   "'${name}' is not a valid ${type}",
+		TypeURL:     "'${name}' is not a valid ${type}",
+		StringLen:   "'${name}' must be exactly ${len} characters",
+		StringMin:   "'${name}' must be at least ${min} characters",
+		StringMax:   "'${name}' cannot be longer than ${max} characters",
+		StringRange: "'${name}' must be between ${min} and ${max} characters",
+		NumberLen:   "'${name}' must be exactly ${len}",
+		NumberMin:   "'${name}' cannot be less than ${min}",
+		NumberMax:   "'${name}' cannot be greater than ${max}",
+		NumberRange: "'${name}' must be between ${min} and ${max}",
+		ArrayLen:    "'${name}' must be exactly ${len} items",
+		ArrayMin:    "'${name}' must be at least ${min} items",
+		ArrayMax:    "'${name}' cannot be more than ${max} items",
+		ArrayRange:  "'${name}' must be between ${min} and ${max} items",
+		Pattern:     "'${name}' does not match pattern ${pattern}",
+	}
+}
+
 var (
 	formEmailRE = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
 	formURLRE   = regexp.MustCompile(`^(https?|ftp)://[^\s/$.?#].[^\s]*$`)

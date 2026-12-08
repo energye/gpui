@@ -543,7 +543,7 @@ func (in *TimePickerRangeInstance) syncPopup() {
 	if in.open && in.panel != nil {
 		in.popups.Set(in.popupID, PopupEntry{
 			Anchor: in.triggerAbs, Width: in.blockWidth() * 2, Height: in.panelHeight() + in.extraFooterHeight(),
-			Placement: overlay.Bottom, Content: in.popupContent(),
+			Placement: overlay.Bottom, Overflow: in.ctx.PopupOverflow, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})
 	} else {

@@ -552,7 +552,7 @@ func (in *CascaderInstance) syncPopup() {
 		in.popups.Set(in.popupID, PopupEntry{
 			Anchor: in.triggerAbs, Width: lw, Height: lh,
 			Motion:    "slide-up",
-			Placement: overlay.Bottom, Content: in.popupContent(),
+			Placement: overlay.Bottom, Overflow: in.ctx.PopupOverflow, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})
 	} else {

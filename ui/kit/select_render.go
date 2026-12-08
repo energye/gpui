@@ -137,9 +137,9 @@ func (in *SelectInstance) syncPopup() {
 	}
 	if in.open && in.list != nil {
 		in.popups.Set(in.popupID, PopupEntry{
-			Anchor: in.triggerAbs, Width: in.width(), Height: in.listH,
+			Anchor: in.triggerAbs, Width: in.popupWidth(), Height: in.listH,
 			Motion:    "slide-up",
-			Placement: selectPlacement(in.props.Placement), Content: in.popupContent(),
+			Placement: selectPlacement(in.props.Placement), Overflow: in.ctx.PopupOverflow, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})
 	} else {
@@ -284,6 +284,37 @@ func (in *SelectInstance) onWheel(ev input.PointerEvent) bool {
 }
 
 // width returns the trigger width.
+func (in *SelectInstance) popupWidth() float64 {
+	w := in.width()
+	if !ScopePopupMatchWidth(in.ctx, true) {
+		if cw := in.contentPopupWidth(); cw > 0 {
+			w = cw
+		}
+	}
+	return w
+}
+
+// contentPopupWidth measures the natural option width when popupMatchWidth=false.
+func (in *SelectInstance) contentPopupWidth() float64 {
+	maxW := 0.0
+	for _, row := range in.rows {
+		text := row.label
+		fs := in.r.GroupTitleFontSize
+		if row.kind == selRowOption {
+			text = row.opt.Label
+			fs = in.r.OptionFontSize
+		}
+		tw := measureKitText(in.ctx, text, fs, 400) + in.r.PadInline*2 + in.r.ShowArrowPad
+		if tw > maxW {
+			maxW = tw
+		}
+	}
+	if maxW < 120 {
+		maxW = 120
+	}
+	return maxW
+}
+
 func (in *SelectInstance) width() float64 {
 	if in.props.Width > 0 {
 		return in.props.Width
@@ -363,7 +394,7 @@ func (in *SelectInstance) refresh() {
 			in.contentH = 0
 			in.listH = in.emptyHeight()
 			if in.listH > 0 {
-				in.list = in.buildEmptyList(w, in.listH)
+				in.list = in.buildEmptyList(in.popupWidth(), in.listH)
 				in.list.SetDebugName("select-empty-" + in.props.TrackID)
 			}
 		} else {
@@ -372,7 +403,7 @@ func (in *SelectInstance) refresh() {
 				view = in.r.ListHeight
 			}
 			in.listH = view
-			in.list = prim.NewCustomPaint(w, view, in.paintList, true, nil)
+			in.list = prim.NewCustomPaint(in.popupWidth(), view, in.paintList, true, nil)
 			in.list.SetDebugName("select-list-" + in.props.TrackID)
 		}
 	}

@@ -1954,3 +1954,12 @@
 | kit | `ui/kit/internal/scope/ctx.go` | `Ctx` +`Virtual bool`（默认 true）、`WithVirtual` | ConfigProvider virtual 全局开关进 scope 继承链 |
 | kit | `ui/kit/config_provider_props.go` / `config_provider.go` | `ConfigProviderProps` +`Virtual *bool` | provider 设置 virtual 默认；nil=不改 |
 | kit | `ui/kit/select_render.go` / `tree_render.go` / `tree_select_render.go` | 组件虚拟滚动默认继承 `ctx.Virtual`；显式 `VirtualSet` 仍优先 | Select/Tree/TreeSelect 首批消费；其余组件分批接入 |
+
+## 2026-12-08 修订（A2 PopupMatchWidth/PopupOverflow + Form scope 级联）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/scope.go` | +`ScopePopupMatchWidth(ctx, def)`、`ScopePopupOverflowScroll(ctx)` | ConfigProvider popup 字段的共享解析 helper |
+| kit | `ui/kit/popup_host.go` | `PopupEntry` +`Overflow ScopeOverflowMode`；PopupHost Resolve 按 scroll 关闭 flip/shift | popupOverflow=scroll 语义共享消费 |
+| kit | `ui/kit/auto_complete_render.go` / `select_render.go` | `popupWidth()` 支持 `popupMatchWidth=false` 内容宽；PopupEntry 带 Overflow | Select/AutoComplete 首批；其余下拉组件按同 helper 接入 |
+| kit | `ui/kit/form_state.go` / `form_rules.go` | `formPropsFromScope`（size/variant/disabled）；`DefaultFormValidateMessagesEn`；locale=en 切英文校验文案 | Form 级联首批；Form 显式 props 优先 |

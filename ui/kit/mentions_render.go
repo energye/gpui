@@ -260,7 +260,7 @@ func (in *MentionsInstance) syncPopup() {
 	if in.open && in.list != nil {
 		in.popups.Set(in.popupID, PopupEntry{
 			Anchor: in.triggerAbs, Width: in.width(), Height: in.popupHeight(),
-			Placement: in.popupPlacement(), Content: in.popupContent(), OnDismiss: in.dismiss,
+			Placement: in.popupPlacement(), Overflow: in.ctx.PopupOverflow, Content: in.popupContent(), OnDismiss: in.dismiss,
 		})
 	} else {
 		in.popups.Clear(in.popupID)

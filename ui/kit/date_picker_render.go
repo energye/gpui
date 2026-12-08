@@ -827,7 +827,7 @@ func (in *DatePickerInstance) syncPopup() {
 		pw, ph := in.panelSize()
 		in.popups.Set(in.popupID, PopupEntry{
 			Anchor: in.triggerAbs, Width: pw, Height: ph,
-			Placement: overlay.Bottom, Content: in.popupContent(),
+			Placement: overlay.Bottom, Overflow: in.ctx.PopupOverflow, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})
 	} else {

@@ -802,7 +802,7 @@ func (in *DatePickerRangeInstance) syncPopup() {
 	if in.open && in.panel != nil {
 		in.popups.Set(in.popupID, PopupEntry{
 			Anchor: in.triggerAbs, Width: in.r.PanelWidth*2 + in.presetsPad(), Height: in.panelHeight(),
-			Placement: overlay.Bottom, Content: in.popupContent(),
+			Placement: overlay.Bottom, Overflow: in.ctx.PopupOverflow, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})
 	} else {

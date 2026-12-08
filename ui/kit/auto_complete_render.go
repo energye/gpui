@@ -116,10 +116,34 @@ func (in *AutoCompleteInstance) width() float64 {
 
 func (in *AutoCompleteInstance) popupWidth() float64 {
 	w := in.width()
+	if !ScopePopupMatchWidth(in.ctx, true) {
+		if cw := in.contentPopupWidth(); cw > 0 {
+			w = cw
+		}
+	}
 	if in.props.PopupWidth > w {
 		w = in.props.PopupWidth
 	}
 	return w
+}
+
+// contentPopupWidth measures the natural option width when popupMatchWidth=false.
+func (in *AutoCompleteInstance) contentPopupWidth() float64 {
+	maxW := 0.0
+	for _, row := range in.rows() {
+		text := row.title
+		if row.kind == acRowOption {
+			text = row.opt.Label
+		}
+		tw := measureKitText(in.ctx, text, in.r.OptionFontSize, 400) + in.r.PadInline*2
+		if tw > maxW {
+			maxW = tw
+		}
+	}
+	if maxW < 120 {
+		maxW = 120
+	}
+	return maxW
 }
 
 // triggerH is the trigger height: TextArea-style custom height in MultiLine
@@ -323,7 +347,7 @@ func (in *AutoCompleteInstance) syncPopup() {
 		}
 		in.popups.Set(in.popupID, PopupEntry{
 			Anchor: in.triggerAbs, Width: in.popupWidth(), Height: lh,
-			Placement: overlay.Bottom, Content: in.popupContent(),
+			Placement: overlay.Bottom, Overflow: in.ctx.PopupOverflow, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
 		})
 	} else {

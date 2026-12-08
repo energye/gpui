@@ -37,6 +37,8 @@ type PopupEntry struct {
 	Anchor        rendering.Rect
 	Width, Height float64
 	Placement     overlay.Placement
+	// Overflow selects the popup overflow behavior (viewport flip/shift vs scroll).
+	Overflow ScopeOverflowMode
 	// Motion 入场/离场动效预设（空=瞬现；slide-up=官方下拉上滑淡入）.
 	Motion string
 	// Gap is the popup-to-anchor offset（0 = overlay 默认 12）。
@@ -265,8 +267,9 @@ func (l popupLayer) renderWithChildren(ctx BuildContext, children []rendering.Re
 		}
 		e := it.entry
 		anchor := popupAnchorWindow(e.Anchor, l.scroll)
+		flip := e.Overflow != ScopeOverflowScroll
 		res := overlay.Resolve(anchor, e.Width, e.Height, e.Placement,
-			&overlay.ResolveOptions{ViewportW: l.vw, ViewportH: l.vh, Flip: true, Shift: true})
+			&overlay.ResolveOptions{ViewportW: l.vw, ViewportH: l.vh, Flip: flip, Shift: flip})
 		if e.Motion == "slide-up" && it.progress < 1 {
 			res.Y -= (1 - it.progress) * 8
 		}
