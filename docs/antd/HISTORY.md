@@ -4787,3 +4787,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 142→140（C11-A 24 / 真实 116），Form DIFF-005/012 清。
 - **未做（如实标注）**：fields 全受控/preserve 精细（DIFF-004）保留；拖拽无占位符/focus 跟随/自动滚动；scrollToFirstError 最多 4 帧重试、无开发期 warning。
 - **提交**：本提交（`[组件] W3 Form：scrollToFirstError + Form.List 拖拽`）。
+
+### W3 Form 片：fields 受控 / preserve 精细（2026-12-08）
+
+- **实现**：新增 `FormFieldData`（Name/Value/ValueSet/Touched/Validating/Errors/Warnings）；`FormProps.Fields/FieldsSet` 受控 store：ensure 仅在 `formFieldsSignature` 变化时把 value/metadata 应用到 model，避免父级旧快照覆盖本地 `SetFields`；`FormItemProps.Preserve *bool` item 覆盖 Form preserve（false 卸载删除、true 保留）；`FormInstance.SetFields/GetFieldsValuePreserve`；`GetFieldsValue` 只返回注册字段，preserve 未注册值走 `GetFieldsValuePreserve`（official getFieldsValue(true) 等价）；`OnFieldsChange` 改平铺 `FieldData[]`（changed/all，含 preserve 未注册值），`SetFields` 后同步 notify。
+- **冗余复盘**：复用现有 model values/order/entry 状态与 notify 管线；不另建外部 store 镜像；preserve 只改 unregister 判定；FieldData 快照复用 formPathParts/formNestValues，无第二套值仓。
+- **根因与修复层**：根因=官方 fields 受控只有 API 行、无 value/metadata 输入与平铺回传；Form.Item preserve 无字段级覆盖；GetFieldsValue 无法区分 preserve 值；修复在 Form props/model/state 组件专属层。
+- **方案取舍**：`FieldsSet` 显式区分 nil/空受控；签名按 props 快照去重，本地 SetFields 结果不被 stale props 覆盖（React 父级 state 更新等价的桌面化）；`OnFieldsChange` 破坏性改为 FieldData[]（仓库内无旧调用方）；defaultField 数组子规则仍挂 DIFF-004（本片不含）。
+- **完美形态四象限**：逻辑 单测 U（`TestFormFieldsControlled`、`TestFormPreserveRegisteredVsAll`、`TestFormItemPreserveOverridesForm`、`TestFormOnFieldsChangeFlatData`）；视觉 Form 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 真窗 FRM-fd2 SetFields 回写（username/email store 值、setcount=1、changed=1）；动态 无。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 维持 140（C11-A 24 / 真实 116；Form DIFF-004 改为 defaultField）。
+- **未做（如实标注）**：Rule.defaultField 数组子规则默认值（DIFF-004）；fields 受控下父级同步重渲染是宿主责任（示例用 SetFields + global store）；preserve 不区分 list 子路径精细语义（按 key 字面保留）。
+- **提交**：本提交（`[组件] W3 Form：fields 受控 / preserve 精细`）。

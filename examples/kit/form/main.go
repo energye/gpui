@@ -48,6 +48,7 @@ const (
 	fmListDemo = "动态增减"
 	fmListDrag = "Form.List 拖拽排序"
 	fmScroll   = "滚动到首个错误"
+	fmFields   = "fields 受控 / preserve"
 	fmAsync    = "异步校验/防抖/Provider"
 	fmFeedback = "反馈图标"
 )
@@ -67,7 +68,14 @@ var (
 	fmListInst     = &kit.FormInstance{}
 	fmListDragInst = &kit.FormInstance{}
 	fmScrollInst   = &kit.FormInstance{}
-	fmFeedbackInst = &kit.FormInstance{}
+	fmFieldsInst   = &kit.FormInstance{}
+	fmFieldsState  = []kit.FormFieldData{
+		{Name: []string{"username"}, Value: "Ant Design", ValueSet: true},
+		{Name: []string{"profile", "email"}, Value: "antd@example.com", ValueSet: true},
+	}
+	fmFieldsChange   int
+	fmFieldsSetCount int
+	fmFeedbackInst   = &kit.FormInstance{}
 
 	fmMethodMsg = ""
 )
@@ -604,6 +612,60 @@ func fmScrollForm() kit.Widget {
 	}))
 }
 
+func fmFieldsStateValue(parts ...string) string {
+	for _, fd := range fmFieldsState {
+		if len(fd.Name) != len(parts) {
+			continue
+		}
+		ok := true
+		for i := range parts {
+			if fd.Name[i] != parts[i] {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			return fmStr(fd.Value)
+		}
+	}
+	return ""
+}
+
+func fmFieldsForm() kit.Widget {
+	return kit.TrackedRect("fm-fields", kit.Form(kit.FormProps{
+		Controller: fmFieldsInst, Width: 420, Name: "global_state",
+		Fields: fmFieldsState, FieldsSet: true,
+		OnFieldsChange: func(changed, all []kit.FormFieldData) {
+			fmFieldsChange++
+			fmFieldsState = all
+		},
+		Children: func(f *kit.FormInstance) []kit.Widget {
+			return []kit.Widget{
+				kit.FormItem(kit.FormItemProps{
+					Form: f, Name: []string{"username"}, Label: "Username",
+					Rules: []kit.FormRule{{Required: true, Message: "Username is required"}},
+					Children: func(st kit.FormFieldState) kit.Widget {
+						return fmInput(st, "Username", "fm-fields-username")
+					},
+				}),
+				kit.FormItem(kit.FormItemProps{
+					Form: f, Name: []string{"profile", "email"}, Label: "Email",
+					Children: func(st kit.FormFieldState) kit.Widget {
+						return fmInput(st, "Email", "fm-fields-email")
+					},
+				}),
+				fmBtn("Set Fields", "fm-fields-set", false, func() {
+					fmFieldsSetCount++
+					fmFieldsInst.SetFields([]kit.FormFieldData{
+						{Name: []string{"username"}, Value: "Controlled", ValueSet: true},
+						{Name: []string{"profile", "email"}, Value: "store@example.com", ValueSet: true},
+					})
+				}),
+			}
+		},
+	}))
+}
+
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
 	out["fm.async.err"] = fmAsyncErr
@@ -642,6 +704,13 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out["fm.listdrag.first0"] = fmStr(fmListDragInst.GetFieldValue([]string{"members", "0", "name"}))
 	out["fm.scroll.errors"] = len(fmScrollInst.ErrorFields())
 	out["fm.scroll.scrolled"] = float64(fmScrollInst.ScrollCount())
+	out["fm.fields.count"] = len(fmFieldsState)
+	out["fm.fields.username"] = fmStr(fmFieldsInst.GetFieldValue([]string{"username"}))
+	out["fm.fields.email"] = fmStr(fmFieldsInst.GetFieldValue([]string{"profile", "email"}))
+	out["fm.fields.changed"] = float64(fmFieldsChange)
+	out["fm.fields.setcount"] = float64(fmFieldsSetCount)
+	out["fm.fields.store_user"] = fmFieldsStateValue("username")
+	out["fm.fields.store_email"] = fmFieldsStateValue("profile", "email")
 	out["fm.feedback.errors"] = len(fmFeedbackInst.ErrorFields())
 	out["fm.feedback.code"] = fmStr(fmFeedbackInst.GetFieldValue([]string{"code"}))
 	return out
@@ -689,6 +758,7 @@ func fmPageMeta() doc.Meta {
 			{Title: fmListDemo, Note: "官方 动态增减：Form.List add/remove（可提交数组）。", Build: func(ctx kit.BuildContext) kit.Widget { return fmListForm() }},
 			{Title: fmListDrag, Note: "官方 dynamic-form-items-drag-sorting：Form.List 行拖拽手柄（A5 Sortable）。", Build: func(ctx kit.BuildContext) kit.Widget { return fmListDragForm() }},
 			{Title: fmScroll, Note: "官方 scrollToFirstError：提交失败滚动到首个错误字段（Tall spacer 制造视口外）。", Build: func(ctx kit.BuildContext) kit.Widget { return fmScrollForm() }},
+			{Title: fmFields, Note: "官方 global-state：fields 受控 store（FieldData[]）+ OnFieldsChange 平铺回传；preserve 未注册值可读。", Build: func(ctx kit.BuildContext) kit.Widget { return fmFieldsForm() }},
 			{Title: fmAsync, Note: "异步 validator（validating 态回写）+ validateDebounce 防抖 + Form.Provider 聚合事件。", Build: func(ctx kit.BuildContext) kit.Widget { return fmAsyncForm() }},
 			{Title: fmFeedback, Note: "官方 hasFeedback：成功/失败图标 zoomIn + 异步 validating 转圈（全局 feedbackIcons 自定义成功图标）。", Build: func(ctx kit.BuildContext) kit.Widget { return fmFeedbackForm() }},
 		},

@@ -201,6 +201,21 @@ func (s *formState) ensure(ctx BuildContext) {
 		m.debounceTimer = nil
 	}
 	m.formName = p.Name
+	sig := formFieldsSignature(p.Fields)
+	if p.FieldsSet && sig != m.controlledSig {
+		m.controlledFields = map[string]FormFieldData{}
+		for _, fd := range p.Fields {
+			key := formPathKey(fd.Name)
+			m.controlledFields[key] = fd
+			if fd.ValueSet {
+				m.values[key] = fd.Value
+			}
+		}
+		m.controlledSig = sig
+	} else if !p.FieldsSet {
+		m.controlledFields = map[string]FormFieldData{}
+		m.controlledSig = ""
+	}
 	m.rootID = p.TrackID
 	m.scrollToFirstError = p.ScrollToFirstError
 	m.window = ctx.Window()

@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **140 条**：C11-A 待功能化 **24** 条、真实能力缺口 **116** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **140 条**：C11-A 待功能化 **24** 条、真实能力缺口 **116** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -37,6 +37,7 @@
 
 | 组件 | 类型 | 编号 | 条目 | 方面 | 判据 | 关联 gaps/备注 |
 | --- | --- | --- | --- | --- | --- | --- |
+| form | DIFF | DIFF-004 | defaultField（array 子规则默认值） | 数据/受控/高级配置 | fields 受控\/preserve 已实现；defaultField 挂账 | defaultField DIFF-004 |
 | form | DIFF | DIFF-007 | shouldUpdate/getValueProps/getValueFromEvent/validateStatus/messageVariables/trigger | 数据/受控/高级配置 | 混合：React 渲染优化钩子为永久机制；messageVariables/validateStatus/trigger 可交付 | shouldUpdate 等钩子 DIFF-007 |
 | alert | DIFF | DIFF-005 | banner/loop-banner | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | alert | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
@@ -78,7 +79,6 @@
 | descriptions | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
 | drawer | DIFF | DIFF-001 | 多级抽屉/resizable | 拖拽/排序 | 桌面可实现的能力缺口 | 多级/拖拽(DIFF-001) |
 | dropdown | DIFF | DIFF-001 | 子菜单/嵌套与额外节点 | 其他组件能力 | 桌面可实现的能力缺口 | 子菜单/extra(DIFF-001) |
-| form | DIFF | DIFF-004 | fields 受控 / preserve 精细 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | fields 受控 DIFF-004 |
 | grid | DIFF | DIFF-001 | push/pull 相对位移 | 响应式/布局 | 桌面可实现的能力缺口 | push/pull(DIFF-001) |
 | icon | GAP | — | ConfigProvider token 注入待 F6 | 组件级 token(F6) | 组件级 token 注入能力（F6） | — |
 | image | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |

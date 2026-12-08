@@ -103,7 +103,7 @@
       "table": "Form",
       "parent": "form",
       "desc": "通过状态管理（如 redux）控制表单字段，如非强需求不推荐使用。查看[示例](#form-demo-global-state)",
-      "kit": "diff:DIFF-004"
+      "kit": "FormProps.Fields + FieldsSet"
     },
     {
       "name": "form",
@@ -488,7 +488,7 @@
       "table": "Form.Item",
       "parent": "form.item",
       "desc": "当字段被删除时保留字段值",
-      "kit": "diff:DIFF-004"
+      "kit": "FormItemProps.Preserve"
     },
     {
       "name": "required",
@@ -748,7 +748,7 @@
       "table": "FormInstance",
       "parent": "forminstance",
       "desc": "批量设置字段",
-      "kit": "diff:DIFF-004"
+      "kit": "FormInstance.SetFields"
     },
     {
       "name": "type",
@@ -2935,13 +2935,6 @@
       "why": "Go 显式 props 语义"
     },
     {
-      "id": "DIFF-004",
-      "item": "fields 受控 / preserve 精细",
-      "official": "外部 store 全量受控与未注册字段取值",
-      "kit": "实例内 store；preserve 卸载保留简化",
-      "why": "复杂度/分期"
-    },
-    {
       "id": "DIFF-007",
       "item": "shouldUpdate/getValueProps/getValueFromEvent/validateStatus/messageVariables/trigger",
       "official": "渲染优化与值转换钩子",
@@ -2961,6 +2954,13 @@
       "official": "自定义容器/标签提示/表单名语义/销毁清理",
       "kit": "挂账",
       "why": "平台/分期"
+    },
+    {
+      "id": "DIFF-004",
+      "item": "defaultField（array 子规则默认值）",
+      "official": "Rule.defaultField 数组元素默认校验规则",
+      "kit": "fields 受控/preserve 已实现；defaultField 挂账",
+      "why": "数组子规则默认值待接"
     }
   ],
   "benchmark": {
@@ -2978,9 +2978,9 @@
     "fixtures": "9 组联调 form（12 FormInstance）：basic/method/layout(3)/disabled/variant(4)/required(3)/size(3)/timing(2)/list",
     "performance": "mount 9.00ms / batch100 17ms（0.17ms/实例）/ 稳态 0 帧（静态窗）/ 失效重绘=表单局部重建",
     "gaps": [
-      "fields 受控 DIFF-004",
       "shouldUpdate 等钩子 DIFF-007",
-      "classNames/styles DIFF-009"
+      "classNames/styles DIFF-009",
+      "defaultField DIFF-004"
     ]
   },
   "case": {
@@ -3000,6 +3000,7 @@
         "反馈图标",
         "Form.List 拖拽排序",
         "滚动到首个错误",
+        "fields 受控 / preserve",
         "功能 API 表"
       ],
       "apiRows": 75,
@@ -3950,6 +3951,80 @@
             "given": {
               "scrollTo": "fm-scroll-submit"
             }
+          }
+        ]
+      },
+      {
+        "name": "fields 受控 / preserve",
+        "cases": [
+          {
+            "name": "FRM-fd1 受控初始值",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.fields.count",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.fields.username",
+                "expect": "Ant Design"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.fields.email",
+                "expect": "antd@example.com"
+              }
+            ]
+          },
+          {
+            "name": "FRM-fd2 SetFields 受控回写",
+            "mode": "real-window",
+            "given": {
+              "scrollTo": "fm-fields-set"
+            },
+            "when": [
+              {
+                "click": {
+                  "anchor": "fm-fields-set",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:fm.fields.username",
+                "expect": "Controlled"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.fields.email",
+                "expect": "store@example.com"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.fields.setcount",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.fields.changed",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:fm.fields.store_user",
+                "expect": "Controlled"
+              }
+            ]
           }
         ]
       },

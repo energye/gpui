@@ -76,6 +76,18 @@ type FormFeedbackIcons struct {
 	Validating string
 }
 
+// FormFieldData is one flat field record (official FieldData): value plus
+// touched/validating/errors/warnings snapshots for controlled stores.
+type FormFieldData struct {
+	Name       []string
+	Value      any
+	ValueSet   bool
+	Touched    bool
+	Validating bool
+	Errors     []string
+	Warnings   []string
+}
+
 // FormProps configures one antd Form（官方 Form API 全文，平台不可映射项挂 DIFF）.
 type FormProps struct {
 	// Layout horizontal（默认）| vertical | inline.
@@ -111,6 +123,9 @@ type FormProps struct {
 	Name string
 	// ScrollToFirstError 提交失败时滚动到首个错误字段（官方 scrollToFirstError）。
 	ScrollToFirstError bool
+	// Fields controlled field store (official fields; nil = uncontrolled).
+	Fields    []FormFieldData
+	FieldsSet bool
 	// Preserve 字段卸载后保留值（nil = true）。
 	Preserve *bool
 	// Controller 外部表单实例（可选；Nil = 内部创建并经 Children 下发）。
@@ -122,7 +137,7 @@ type FormProps struct {
 	Width float64
 	// Hooks.
 	OnValuesChange func(changedValues, allValues map[string]any)
-	OnFieldsChange func(changedNames [][]string, allValues map[string]any)
+	OnFieldsChange func(changed []FormFieldData, all []FormFieldData)
 	OnFinish       func(values map[string]any)
 	OnFinishFailed func(values map[string]any, errors []FormFieldError)
 	TrackID        string
@@ -212,6 +227,8 @@ type FormItemProps struct {
 	HasFeedback bool
 	// FeedbackIcons item 级反馈图标覆盖（官方 hasFeedback 对象形态）。
 	FeedbackIcons *FormFeedbackIcons
+	// Preserve 字段卸载后保留值（nil = 继承 Form.preserve）。
+	Preserve *bool
 	// Hidden 隐藏字段（仍注册/校验）。
 	Hidden bool
 	// NoStyle 去chrome（不渲染 label/错误，仅供受控联动）。

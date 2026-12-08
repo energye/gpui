@@ -2054,3 +2054,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/form_props.go` / `form_model.go` / `form_state.go` / `window.go` | `FormProps` +`ScrollToFirstError bool`；`FormInstance.ScrollToField(name) bool`/`ScrollCount()`；`formScrollTicker`（一帧等待 layout 后 `formFieldAnchor`+`Window.ScrollToTracked`，最多 4 帧）；`FormItem` 自动 `TrackedRect` 字段锚；`Window.ScrollToTracked(id,margin)`；`FormListProps` +`DragSorting`/`DragRowHeight`；`FormListField` +`DragHandle func() Widget` | 提交失败滚动到首错（field anchor ID = root TrackID#fieldPath）；Form.List 行拖拽手柄复用 A5 `behavior.Sortable`（Start/UpdateBy/End→listMove），锚点 `TrackID#drag-<index>` |
+
+## 2026-12-08 修订（W3 Form：fields 受控 / preserve 精细）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/form_props.go` / `form_model.go` / `form_state.go` | +`FormFieldData`（Name/Value/ValueSet/Touched/Validating/Errors/Warnings）；`FormProps` +`Fields []FormFieldData`/`FieldsSet bool`；`FormItemProps` +`Preserve *bool`；`FormInstance` +`SetFields`/`GetFieldsValuePreserve`；`OnFieldsChange` 改 `func(changed, all []FormFieldData)`；`formFieldsSignature` 仅 props 变化时应用受控 store；`GetFieldsValue` 只含注册字段 | fields 受控 store（redux 等价）：store value/touched/errors 入表单，校验/变更平铺 FieldData 回传；preserve item override Form（false 删除、true 保留）；getFieldsValue(true) 等价面含未注册保留值 |

@@ -11,6 +11,7 @@
 package kit
 
 import (
+	"fmt"
 	"sort"
 	"strconv"
 	"strings"
@@ -94,7 +95,7 @@ type formModel struct {
 	mounted       bool
 	regSeq        int64
 	onValues      func(changedValues, allValues map[string]any)
-	onFields      func(changedNames [][]string, allValues map[string]any)
+	onFields      func(changed []FormFieldData, all []FormFieldData)
 	onFinish      func(values map[string]any)
 	onFail        func(values map[string]any, errors []FormFieldError)
 	// scroll-to-first-error（官方 scrollToFirstError）.
@@ -103,6 +104,8 @@ type formModel struct {
 	rootID             string
 	scrollTicker       *formScrollTicker
 	scrollCount        int
+	controlledFields   map[string]FormFieldData
+	controlledSig      string
 }
 
 // FormInstance is the form handle（外部通过 FormProps.Controller 或
@@ -133,12 +136,50 @@ func (f *FormInstance) GetFieldValue(name []string) any {
 	return f.m.values[formPathKey(name)]
 }
 
-// GetFieldsValue returns all registered values as a nested map.
+// GetFieldsValue returns registered fields as a nested map (unregistered
+// preserved values are excluded; use GetFieldsValuePreserve for them).
 func (f *FormInstance) GetFieldsValue() map[string]any {
 	if f == nil || f.m == nil {
 		return map[string]any{}
 	}
+	return formNestValuesKeys(f.m.values, f.m.order)
+}
+
+// GetFieldsValuePreserve returns all values including unregistered preserved
+// fields (official getFieldsValue(true)).
+func (f *FormInstance) GetFieldsValuePreserve() map[string]any {
+	if f == nil || f.m == nil {
+		return map[string]any{}
+	}
 	return formNestValues(f.m.values)
+}
+
+// SetFields applies a controlled FieldData store (official setFields).
+func (f *FormInstance) SetFields(fields []FormFieldData) {
+	if f == nil || f.m == nil {
+		return
+	}
+	m := f.m
+	if m.controlledFields == nil {
+		m.controlledFields = map[string]FormFieldData{}
+	}
+	names := make([][]string, 0, len(fields))
+	for _, fd := range fields {
+		key := formPathKey(fd.Name)
+		m.controlledFields[key] = fd
+		if fd.ValueSet {
+			m.values[key] = fd.Value
+		}
+		if e := m.fields[key]; e != nil {
+			e.touched = fd.Touched
+			e.validating = fd.Validating
+			e.errors = append([]string{}, fd.Errors...)
+			e.warnings = append([]string{}, fd.Warnings...)
+		}
+		names = append(names, append([]string{}, fd.Name...))
+	}
+	m.notify(names)
+	m.wake()
 }
 
 // SetFieldValue writes one value（触发 onChange 校验与依赖重验）.
@@ -315,7 +356,20 @@ func (f *FormInstance) register(p FormItemProps) *formFieldEntry {
 	e.valueProp = p.ValuePropName
 	e.validateFirst = p.ValidateFirst
 	e.normalize = p.Normalize
-	e.preserve = m.preserve
+	if p.Preserve != nil {
+		e.preserve = *p.Preserve
+	} else {
+		e.preserve = m.preserve
+	}
+	if cd, ok := m.controlledFields[key]; ok {
+		if cd.ValueSet {
+			m.values[key] = cd.Value
+		}
+		e.touched = cd.Touched
+		e.validating = cd.Validating
+		e.errors = append([]string{}, cd.Errors...)
+		e.warnings = append([]string{}, cd.Warnings...)
+	}
 	if p.ValuePropName == "" {
 		e.valueProp = "value"
 	}
@@ -358,7 +412,7 @@ func (f *FormInstance) unregister(name []string) {
 			break
 		}
 	}
-	if !e.preserve && !m.preserve {
+	if !e.preserve {
 		delete(m.values, key)
 	}
 }
@@ -530,10 +584,18 @@ func (m *formModel) validateAll() []FormFieldError {
 }
 
 func (m *formModel) notify(changedNames [][]string) {
-	if m.onFields != nil && changedNames != nil {
-		m.onFields(changedNames, formNestValues(m.values))
+	if changedNames == nil {
+		changedNames = make([][]string, 0, len(m.order))
+		for _, key := range m.order {
+			changedNames = append(changedNames, formPathParts(key))
+		}
 	}
-	if m.onValues != nil && changedNames != nil {
+	if m.onFields != nil {
+		all := m.formFieldDataAll()
+		changed := m.formFieldData(changedNames)
+		m.onFields(changed, all)
+	}
+	if m.onValues != nil {
 		changed := map[string]any{}
 		for _, name := range changedNames {
 			k := formPathKey(name)
@@ -541,6 +603,55 @@ func (m *formModel) notify(changedNames [][]string) {
 		}
 		m.onValues(formNestValues(changed), formNestValues(m.values))
 	}
+}
+
+// formFieldsSignature canonicalizes a controlled FieldData store so props are
+// re-applied only when they actually change (a state-local SetFields result is
+// not overwritten by a stale parent snapshot).
+func formFieldsSignature(fields []FormFieldData) string {
+	var b strings.Builder
+	for _, fd := range fields {
+		b.WriteString(fmt.Sprintf("%v|%v|%v|%v|%v|%v;", fd.Name, fd.ValueSet, fd.Value, fd.Touched, fd.Validating, append(append([]string{}, fd.Errors...), fd.Warnings...)))
+	}
+	return b.String()
+}
+
+// formFieldData snapshots the named fields（official FieldData[]）.
+func (m *formModel) formFieldData(names [][]string) []FormFieldData {
+	out := make([]FormFieldData, 0, len(names))
+	for _, name := range names {
+		key := formPathKey(name)
+		fd := FormFieldData{Name: append([]string{}, name...), ValueSet: true, Value: m.values[key]}
+		if e := m.fields[key]; e != nil {
+			fd.Touched, fd.Validating = e.touched, e.validating
+			fd.Errors = append([]string{}, e.errors...)
+			fd.Warnings = append([]string{}, e.warnings...)
+		}
+		out = append(out, fd)
+	}
+	return out
+}
+
+// formFieldDataAll snapshots registered fields in order（changedFields 之外的
+// allFields 面，含 preserve 未注册值）.
+func (m *formModel) formFieldDataAll() []FormFieldData {
+	names := make([][]string, 0, len(m.order))
+	for _, key := range m.order {
+		names = append(names, formPathParts(key))
+	}
+	out := m.formFieldData(names)
+	// append unregistered preserved values (sorted keys).
+	var rest []string
+	for k := range m.values {
+		if _, ok := m.fields[k]; !ok {
+			rest = append(rest, k)
+		}
+	}
+	sort.Strings(rest)
+	for _, k := range rest {
+		out = append(out, FormFieldData{Name: formPathParts(k), ValueSet: true, Value: m.values[k]})
+	}
+	return out
 }
 
 // ---- 值嵌套/扁平工具 ----
@@ -560,6 +671,16 @@ func formFlattenInto(dst map[string]any, path []string, v any) {
 			dst[formPathKey(path)] = v
 		}
 	}
+}
+
+func formNestValuesKeys(flat map[string]any, keys []string) map[string]any {
+	subset := map[string]any{}
+	for _, k := range keys {
+		if v, ok := flat[k]; ok {
+			subset[k] = v
+		}
+	}
+	return formNestValues(subset)
 }
 
 func formNestValues(flat map[string]any) map[string]any {
