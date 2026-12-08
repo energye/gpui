@@ -4743,3 +4743,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go test ./ui/kit` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 145→144（C11-A 24 / 真实 120），Statistic DIFF-001 清。
 - **未做（如实标注）**：loading Skeleton（DIFF-003）、valueStyle 剩余 CSS（DIFF-005）保持；示例窗仍用冻结计时演示（静态指纹口径），真窗实时推进由宿主 Running=true 驱动。
 - **提交**：本提交（`[组件] W3 Statistic：countup 启动路径`）。
+
+### W3 Table 片：筛选/排序进阶（2026-12-08）
+
+- **实现**：`TableColumn.FilterMode`（menu 默认/tree）、`FilterSearch` + `FilterSearchFunc`、`FilterOnClose`（默认 true：关闭筛选面板时提交当前勾选；false 丢弃）；`TableFilter.Children` 树形筛选子项。组件默认筛选面板重写：tree 模式按组渲染（父节点勾选全选叶子，支持 indeterminate）、搜索框按 Text/Value 或自定义 func 过滤，tree 组在无匹配叶子时隐藏；filterOnClose 通过 tableState.filterClose 与默认菜单 CloseCommit 接线。`ShowSorterTooltip`（table 级 + column 级覆盖，默认 true）与 `SorterTooltipTarget`（默认 full-header / sorter-icon）落到表头排序 icon Tooltip，文案走 locale `Table.triggerAsc/triggerDesc/cancelSort`。
+- **冗余复盘**：tree/search 筛选从 demos2 的两份私有实现（tbTreeFilter/tbSearchFilter）收敛进 Table 默认菜单，删除示例层副本；tooltip 复用 F4 Tooltip 组件与 locale 表，无第二套浮层/文案表；filterOnClose 复用默认菜单状态与 tableState，无新调度。
+- **根因与修复层**：根因=组件默认筛选面板只有平铺勾选列表且关闭不提交；demo 各自补 tree/search；修复在 Table 组件 props/render 默认菜单层，示例只声明字段，未在示例层绕。
+- **方案取舍**：filterMode=tree 用 `TableFilter.Children` 组+叶子（父 Value 非空时可勾选全选叶子）而非官方数据树节点全语义（父级 indeterminate/半选按 selected 数量近似）；filterSearch 只做布尔开关 + 可选 func，不做「搜索值受控/关闭后清空」全部别名；filterOnClose 只接默认菜单（自定义 FilterDropdown 自行管理）；showSorterTooltip 触发面落 sorter icon（桌面 hover 区无 pointer-events:none，整表头包裹会吞排序点击），full-header target 的命中面为近似；filterDropdownProps 全覆盖仍挂 DIFF-008。
+- **完美形态四象限**：逻辑 单测 U（`TestTableFilterModeAndOnClose`、`TestTableFilterSearchMatch`、`TestTableFilterTreeLeavesAndChecked`、`TestTableSorterTooltip`、`TestTableSorterTooltipText`）；视觉 Table 四主题 `-spec-auto`/`--audit` failed=0（dark 一次 K20 flake 三连跑 2 过）、`-fp check` 0 红（default/dark Δ≤18 在门限内）；交互 表头排序点击仍可命中（tooltip 仅挂 icon，不吞点击）、筛选图标开合/勾选/OK/Reset；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/table` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 维持 144（DIFF-008 收窄为 filterDropdownProps + full-header tooltip 命中面）。
+- **未做（如实标注）**：filterDropdownProps（Coverable DropdownProps）全覆盖；tree 模式父级半选为 selected>0&&<all 近似（无官方 data tree node 全语义）；full-header tooltip 命中面近似 sorter icon；filterDropdown 自定义面板的 filterOnClose 自行管理。
+- **提交**：本提交（`[组件] W3 Table：筛选/排序进阶`）。

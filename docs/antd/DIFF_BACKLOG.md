@@ -127,9 +127,8 @@
 | steps | DIFF | DIFF-001 | inline/navigation/panel 类型 | 其他组件能力 | 桌面可实现的能力缺口 | inline/navigation/panel(DIFF-001) |
 | steps | DIFF | DIFF-002 | maxCount 聚合 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | maxCount(DIFF-002) |
 | switch | DIFF | DIFF-007 | 按压 inner 文字微移面 | 其他组件能力 | 桌面可实现的能力缺口 | — |
-| table | DIFF | DIFF-008 | 筛选/排序进阶（filterMode/filterSearch/filterOnClose/filterDropdownProps/showSorterTooltip） | 数据/受控/高级配置 | 桌面可实现的能力缺口 | — |
+| table | DIFF | DIFF-008 | filterDropdownProps（Coverable DropdownProps）+ showSorterTooltip full-header 命中面 | 数据/受控/高级配置 | filterMode/filterSearch/filterOnClose/showSorterTooltip 已实现；filterDropdownProps 全覆盖与 full-header tooltip 命中面近似 | filterDropdownProps + full-header tooltip |
 | table | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
-| table | GAP | — | 筛选进阶 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | tabs | DIFF | DIFF-002 | editable-card 增删 | 焦点/键盘 | 桌面可实现的能力缺口 | editable-card 增删(DIFF-002) |
 | tabs | DIFF | DIFF-003 | overflow 折叠/placement/自定义 bar | 浮层对齐/placement | 桌面可实现的能力缺口 | overflow/placement/自定义 bar(DIFF-003) |
 | tag | GAP | — | Group wrap（复用 Flex.Wrap 接线） | 其他组件能力 | 桌面可实现的能力缺口 | — |

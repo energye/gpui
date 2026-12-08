@@ -12,7 +12,6 @@ package main
 
 import (
 	"fmt"
-	"strconv"
 	"time"
 
 	"github.com/energye/gpui/ui/kit"
@@ -94,14 +93,14 @@ func tbDemosSelect() []tbDemoDef {
 			p.Controller = tbController("filter-in-tree")
 			p.Width = 600
 			cols := tbBaseColumns()
-			cols[2].Filters = []kit.TableFilter{ // address
-				{Text: "New York", Value: "New York No. 1 Lake Park"},
-				{Text: "London", Value: "London No. 1 Lake Park"},
-				{Text: "Sydney", Value: "Sydney No. 1 Lake Park"},
+			cols[2].Filters = []kit.TableFilter{{ // tree mode：Cities 组 + 叶子勾选
+				Text: "Cities", Children: []kit.TableFilter{
+					{Text: "New York", Value: "New York No. 1 Lake Park"},
+					{Text: "London", Value: "London No. 1 Lake Park"},
+					{Text: "Sydney", Value: "Sydney No. 1 Lake Park"},
+				}},
 			}
-			cols[2].FilterDropdown = func(st kit.TableFilterState) kit.Widget {
-				return tbTreeFilter{st: st}
-			}
+			cols[2].FilterMode = "tree"
 			p.Columns = cols
 			p.Rows = tbUserRows()
 			return tbTracked("filter-in-tree", kit.Table(p))
@@ -113,9 +112,9 @@ func tbDemosSelect() []tbDemoDef {
 			p.Width = 600
 			cols := tbBaseColumns()
 			cols[0].Filters = []kit.TableFilter{{Text: "John Brown", Value: "John Brown"}, {Text: "Jim Green", Value: "Jim Green"}, {Text: "Joe Black", Value: "Joe Black"}}
-			cols[0].FilterDropdown = func(st kit.TableFilterState) kit.Widget {
-				return tbSearchFilter{st: st}
-			}
+			cols[0].FilterSearch = true
+			closeOnPick := false
+			cols[0].FilterOnClose = &closeOnPick
 			p.Columns = cols
 			p.Rows = tbUserRows()
 			return tbTracked("filter-search", kit.Table(p))
@@ -145,6 +144,7 @@ func tbDemosSelect() []tbDemoDef {
 			p.Controller = tbController("multiple-sorter")
 			p.Width = 600
 			cols := tbBaseColumns()
+			cols[0].SorterTooltipTarget = "sorter-icon"
 			cols[0].Sorter = func(a, b map[string]any) int {
 				as, bs := fmt.Sprint(a["name"]), fmt.Sprint(b["name"])
 				if as < bs {
@@ -249,133 +249,3 @@ var tbAjaxState = &struct {
 	loading bool
 	rows    []map[string]any
 }{loading: true}
-
-// tbTreeFilter renders a nested-tree filter panel（示例层面板组合）。
-type tbTreeFilter struct{ st kit.TableFilterState }
-
-func (w tbTreeFilter) CreateState() kit.State { return &tbTreeFilterState{st: w.st} }
-
-type tbTreeFilterState struct {
-	kit.StateBase
-	st     kit.TableFilterState
-	values map[string]bool
-}
-
-func (s *tbTreeFilterState) Build(ctx kit.BuildContext) kit.Widget {
-	if s.values == nil {
-		s.values = map[string]bool{}
-		for _, v := range s.st.Values {
-			s.values[v] = true
-		}
-	}
-	mk := func(group string, kids []kit.TableFilter) []kit.Widget {
-		out := []kit.Widget{kit.Text(group, kit.TextSize(12), kit.TextWeight(600))}
-		for _, f := range kids {
-			val := f.Value
-			out = append(out, kit.Padding(kit.EdgeInsets{Left: 16}, kit.Checkbox(kit.CheckboxProps{
-				Checked: s.values[val], CheckedSet: true, Label: f.Text,
-				OnChange: func(v bool) {
-					if v {
-						s.values[val] = true
-					} else {
-						delete(s.values, val)
-					}
-					s.SetState(func() {})
-				},
-			})))
-		}
-		return out
-	}
-	kids := mk("Cities", s.st.Column.Filters)
-	ok := kit.Button(kit.ButtonProps{Title: "OK", Size: kit.ButtonSizeSmall, Color: kit.ButtonColorPrimary, Variant: kit.ButtonVariantSolid,
-		OnTap: func() {
-			var vals []string
-			for k := range s.values {
-				vals = append(vals, k)
-			}
-			s.st.SetValues(vals)
-			s.st.Confirm()
-		}})
-	return kit.ColumnSpacing(6, kids[0], kit.ColumnSpacing(2, kids[1:]...), kit.RowMin(ok))
-}
-
-// tbSearchFilter renders a searchable filter panel（示例层面板组合）。
-type tbSearchFilter struct{ st kit.TableFilterState }
-
-func (w tbSearchFilter) CreateState() kit.State { return &tbSearchFilterState{st: w.st} }
-
-type tbSearchFilterState struct {
-	kit.StateBase
-	st     kit.TableFilterState
-	query  string
-	values map[string]bool
-}
-
-func (s *tbSearchFilterState) Build(ctx kit.BuildContext) kit.Widget {
-	if s.values == nil {
-		s.values = map[string]bool{}
-		for _, v := range s.st.Values {
-			s.values[v] = true
-		}
-	}
-	search := kit.Input(kit.InputProps{Value: s.query, ValueSet: true, Placeholder: "Search name", Width: 200,
-		OnChange: func(v string) { s.query = v; s.SetState(func() {}) }})
-	var opts []kit.Widget
-	for _, f := range s.st.Column.Filters {
-		if s.query != "" && !containsFold(f.Text, s.query) {
-			continue
-		}
-		val := f.Value
-		opts = append(opts, kit.Checkbox(kit.CheckboxProps{Checked: s.values[val], CheckedSet: true, Label: f.Text,
-			OnChange: func(v bool) {
-				if v {
-					s.values[val] = true
-				} else {
-					delete(s.values, val)
-				}
-				s.SetState(func() {})
-			}}))
-	}
-	ok := kit.Button(kit.ButtonProps{Title: "OK", Size: kit.ButtonSizeSmall, Color: kit.ButtonColorPrimary, Variant: kit.ButtonVariantSolid,
-		OnTap: func() {
-			var vals []string
-			for k := range s.values {
-				vals = append(vals, k)
-			}
-			s.st.SetValues(vals)
-			s.st.Confirm()
-		}})
-	return kit.ColumnSpacing(6, search, kit.ColumnSpacingMin(2, opts...), kit.RowMin(ok))
-}
-
-func containsFold(s, q string) bool {
-	if q == "" {
-		return true
-	}
-	ls, lq := []rune(s), []rune(q)
-	if len(lq) > len(ls) {
-		return false
-	}
-	for i := 0; i+len(lq) <= len(ls); i++ {
-		ok := true
-		for j := range lq {
-			a, b := ls[i+j], lq[j]
-			if a >= 'A' && a <= 'Z' {
-				a += 'a' - 'A'
-			}
-			if b >= 'A' && b <= 'Z' {
-				b += 'a' - 'A'
-			}
-			if a != b {
-				ok = false
-				break
-			}
-		}
-		if ok {
-			return true
-		}
-	}
-	return false
-}
-
-var _ = strconv.Itoa

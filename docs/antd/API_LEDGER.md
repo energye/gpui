@@ -2029,3 +2029,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/statistic_widget.go` | +`statisticTimerNeedsTicker(p,finished)`；Build 对 countdown/countup 统一启动 ticker（RunningSet=false 冻结、countdown finished 停止），headless 无窗口时安全跳过 | 修复 countup 只有 Tick 语义、Build 启动条件只认 countdown 的缺口；Timer 实时推进两类型均可用 |
+
+## 2026-12-08 修订（W3 Table：筛选/排序进阶）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/table_props.go` / `table_render.go` | `TableColumn` +`FilterMode`/`FilterSearch`/`FilterSearchFunc`/`FilterOnClose`/`ShowSorterTooltip`/`SorterTooltipTarget`；`TableFilter` +`Children`；`TableProps` +`ShowSorterTooltip`/`SorterTooltipTarget`；+`tableFilterMode`/`tableFilterOnClose`/`tableSorterTooltip`/`tableSorterTooltipText` | 组件默认筛选面板：filterMode menu/tree（tree 组+叶子勾选、搜索过滤）、filterSearch search box（自定义 SearchFunc）、filterOnClose 关闭时提交；表头 sorter tooltip（locale triggerAsc/triggerDesc/cancelSort；列覆盖 table；默认 true） |
+| 说明 | — | filterDropdownProps | Coverable DropdownProps 全覆盖仍挂 DIFF-008；full-header tooltip 触发面落 sorter icon（桌面 hover 区无 pointer-events:none） |

@@ -240,7 +240,7 @@
       "table": "Table",
       "parent": "table",
       "desc": "表头是否显示下一次排序的 tooltip 提示。当参数类型为对象时，将被设置为 Tooltip 的属性",
-      "kit": "diff:DIFF-008"
+      "kit": "TableProps.ShowSorterTooltip"
     },
     {
       "name": "size",
@@ -488,7 +488,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "是否在筛选菜单关闭时触发筛选",
-      "kit": "diff:DIFF-008"
+      "kit": "TableColumn.FilterOnClose"
     },
     {
       "name": "filterMultiple",
@@ -507,7 +507,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "指定筛选菜单的用户界面",
-      "kit": "diff:DIFF-008"
+      "kit": "TableColumn.FilterMode"
     },
     {
       "name": "filterSearch",
@@ -517,7 +517,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "筛选菜单项是否可搜索",
-      "kit": "diff:DIFF-008"
+      "kit": "TableColumn.FilterSearch + FilterSearchFunc"
     },
     {
       "name": "filters",
@@ -603,7 +603,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "表头显示下一次排序的 tooltip 提示, 覆盖 table 中 `showSorterTooltip`",
-      "kit": "diff:DIFF-008"
+      "kit": "TableColumn.ShowSorterTooltip"
     },
     {
       "name": "sortDirections",
@@ -4560,10 +4560,10 @@
     },
     {
       "id": "DIFF-008",
-      "item": "筛选/排序进阶（filterMode/filterSearch/filterOnClose/filterDropdownProps/showSorterTooltip）",
+      "item": "filterDropdownProps（Coverable DropdownProps）+ showSorterTooltip full-header 命中面",
       "official": "树形/搜索筛选与提示",
-      "kit": "自定义 FilterDropdown 组合等价；其余挂账",
-      "why": "分期"
+      "kit": "filterMode/filterSearch/filterOnClose/showSorterTooltip 已实现（组件默认 tree/search/onClose + sorter icon tooltip）；filterDropdownProps 全覆盖与 full-header 命中面近似挂账",
+      "why": "DropDownProps 全面覆盖 + 桌面 hover 区无 pointer-events:none"
     },
     {
       "id": "DIFF-009",
@@ -4590,8 +4590,7 @@
       "语义样式 C11",
       "component-token F6",
       "React 组合面",
-      "表 ref",
-      "筛选进阶"
+      "表 ref"
     ]
   },
   "case": {

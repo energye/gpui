@@ -41,6 +41,7 @@ type tableState struct {
 	expandInit    bool
 
 	openFilter    string
+	filterClose   func()
 	headerScrollX float64
 	sortable      behavior.Sortable
 

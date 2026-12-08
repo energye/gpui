@@ -246,6 +246,7 @@ func (s *tableState) headerCell(ctx BuildContext, r TableResolved, l tableLeaf, 
 		bg = r.SortActiveBg
 	}
 	var parts []Widget
+	showTip, _ := tableSorterTooltip(p, l.col)
 	hdrTitle := func(s string) Widget {
 		return Padding(EdgeInsets{Left: r.CellPadInline, Right: r.CellPadInline},
 			Text(s, TextSize(r.FontSize), TextColor(r.HeaderColor), TextWeight(600)))
@@ -302,7 +303,15 @@ func (s *tableState) headerCell(ctx BuildContext, r TableResolved, l tableLeaf, 
 		}
 		var icons []Widget
 		if l.col.Sorter != nil || sortActive != "" {
-			icons = append(icons, s.sortIcons(r, l.col.SortIcon, sortActive))
+			si := s.sortIcons(r, l.col.SortIcon, sortActive)
+			if l.col.Sorter != nil && showTip {
+				// Tooltip attaches to the sorter icon area: our hover region
+				// wins the tap arena, so wrapping the whole header would eat
+				// the sort click (desktop hit-testing has no pointer-events:none).
+				si = Tooltip(TooltipProps{Title: tableSorterTooltipText(ctx.Locale(), l.col, sortActive),
+					Placement: TooltipTop, Child: si, TrackID: p.TrackID + "-sort-tip-" + l.key})
+			}
+			icons = append(icons, si)
 		}
 		if len(l.col.Filters) > 0 {
 			iconName := l.col.FilterIcon
@@ -316,9 +325,14 @@ func (s *tableState) headerCell(ctx BuildContext, r TableResolved, l tableLeaf, 
 			fi := tbAnchor(s.props.TrackID, "#filter-"+l.key, GestureBox(Icon(IconProps{Name: iconName, Size: 12, Color: colorString(col), ColorSet: true}),
 				GestureProps{Label: "filter-" + l.key, OnTap: func() {
 					if s.openFilter == l.key {
-						s.openFilter = ""
+						if s.filterClose != nil {
+							s.filterClose()
+						} else {
+							s.openFilter = ""
+						}
 					} else {
 						s.openFilter = l.key
+						s.filterClose = nil
 					}
 					s.requestWake()
 				}}))
@@ -814,24 +828,36 @@ func (s *tableState) filterOverlay(ctx BuildContext, r TableResolved, width, tit
 	}
 	y := titleH + s.model.headerH
 	col := leaf.col
+	mode := tableFilterMode(col)
+	onClose := tableFilterOnClose(col)
 	st := TableFilterState{
-		Column:  &col,
-		TrackID: s.props.TrackID,
-		Values:  append([]string{}, s.filterValues(*leaf)...),
+		Column:     &col,
+		TrackID:    s.props.TrackID,
+		Values:     append([]string{}, s.filterValues(*leaf)...),
+		Mode:       mode,
+		Search:     col.FilterSearch,
+		SearchFunc: col.FilterSearchFunc,
+		OnClose:    onClose,
 		SetValues: func(vals []string) {
 			s.setFilterValues(leaf.key, vals)
 		},
+		SetCloseCommit: func(commit func()) {
+			s.filterClose = commit
+		},
 		Confirm: func() {
 			s.openFilter = ""
+			s.filterClose = nil
 			s.requestWake()
 		},
 		Clear: func() {
 			s.setFilterValues(leaf.key, nil)
 			s.openFilter = ""
+			s.filterClose = nil
 			s.requestWake()
 		},
 		Close: func() {
 			s.openFilter = ""
+			s.filterClose = nil
 			s.requestWake()
 		},
 	}
@@ -855,6 +881,7 @@ type tableFilterMenuState struct {
 	StateBase
 	st     TableFilterState
 	values map[string]bool
+	query  string
 }
 
 func (s *tableFilterMenuState) Build(ctx BuildContext) Widget {
@@ -864,48 +891,166 @@ func (s *tableFilterMenuState) Build(ctx BuildContext) Widget {
 			s.values[v] = true
 		}
 	}
-	var rows []Widget
-	for _, f := range s.st.Column.Filters {
-		val := f.Value
-		checked := s.values[val]
-		cb := Checkbox(CheckboxProps{Checked: checked, CheckedSet: true, Label: f.Text,
-			OnChange: func(v bool) {
-				if s.st.Column.FilterMultiple == nil || *s.st.Column.FilterMultiple {
-					if v {
-						s.values[val] = true
-					} else {
-						delete(s.values, val)
-					}
-				} else {
-					for k := range s.values {
-						delete(s.values, k)
-					}
-					if v {
-						s.values[val] = true
-					}
-				}
-				s.SetState(func() {})
-			}})
-		rows = append(rows, RowMin(Padding(EdgeInsetsAll(4), tbAnchor(s.st.TrackID, "#fopt-"+s.st.Column.Key+"-"+val, cb))))
+	commitClose := func() {
+		if s.st.OnClose {
+			s.st.SetValues(s.checkedValues())
+		}
+		s.st.Close()
 	}
-	ok := tbAnchor(s.st.TrackID, "#fok-"+s.st.Column.Key, Button(ButtonProps{Title: "OK", Color: ButtonColorPrimary, Variant: ButtonVariantSolid, Size: ButtonSizeSmall,
-		OnTap: func() {
-			vals := make([]string, 0, len(s.values))
-			for k := range s.values {
-				vals = append(vals, k)
+	s.st.SetCloseCommit(commitClose)
+	var menu []Widget
+	if s.st.Search {
+		menu = append(menu, Input(InputProps{
+			Value: s.query, ValueSet: true, Placeholder: LocaleText(ctx.Locale(), "Table.filterSearchPlaceholder"),
+			Width: 190,
+			OnChange: func(v string) {
+				s.query = v
+				s.SetState(func() {})
+			},
+		}))
+	}
+	if s.st.Mode == "tree" {
+		menu = append(menu, s.treeRows(ctx, s.st.Column.Filters, 0)...)
+	} else {
+		for _, f := range s.st.Column.Filters {
+			f := f
+			if !s.matchFilter(f) {
+				continue
 			}
-			s.st.SetValues(vals)
+			menu = append(menu, s.filterCheckbox(f, 0))
+		}
+	}
+	ok := tbAnchor(s.st.TrackID, "#fok-"+s.st.Column.Key, Button(ButtonProps{Title: LocaleText(ctx.Locale(), "Table.filterConfirm"), Color: ButtonColorPrimary, Variant: ButtonVariantSolid, Size: ButtonSizeSmall,
+		OnTap: func() {
+			s.st.SetValues(s.checkedValues())
 			s.st.Confirm()
 		}}))
-	reset := Button(ButtonProps{Title: "Reset", Color: ButtonColorDefault, Variant: ButtonVariantOutlined, Size: ButtonSizeSmall,
+	reset := Button(ButtonProps{Title: LocaleText(ctx.Locale(), "Table.filterReset"), Color: ButtonColorDefault, Variant: ButtonVariantOutlined, Size: ButtonSizeSmall,
 		OnTap: func() {
 			s.values = map[string]bool{}
+			s.query = ""
 			s.st.SetValues(nil)
 			s.st.Confirm()
 		}})
-	body := ColumnSpacingMin(4, rows...)
+	body := ColumnSpacingMin(4, menu...)
 	return ColumnSpacing(8, body,
 		RowMin(SizedBox(8, 0, nil), ok, SizedBox(8, 0, nil), reset))
+}
+
+func (s *tableFilterMenuState) checkedValues() []string {
+	vals := make([]string, 0, len(s.values))
+	for k := range s.values {
+		vals = append(vals, k)
+	}
+	return vals
+}
+
+func (s *tableFilterMenuState) matchFilter(f TableFilter) bool {
+	if s.query == "" {
+		return true
+	}
+	if s.st.SearchFunc != nil {
+		return s.st.SearchFunc(s.query, f)
+	}
+	return containsFold(f.Text, s.query) || containsFold(f.Value, s.query)
+}
+
+func (s *tableFilterMenuState) filterCheckbox(f TableFilter, depth int) Widget {
+	val := f.Value
+	cb := Checkbox(CheckboxProps{Checked: s.values[val], CheckedSet: true, Label: f.Text,
+		OnChange: func(v bool) {
+			if s.st.Column.FilterMultiple == nil || *s.st.Column.FilterMultiple {
+				if v {
+					s.values[val] = true
+				} else {
+					delete(s.values, val)
+				}
+			} else {
+				s.values = map[string]bool{}
+				if v {
+					s.values[val] = true
+				}
+			}
+			s.SetState(func() {})
+		}})
+	if depth > 0 {
+		return Padding(EdgeInsets{Left: float64(depth) * 16}, cb)
+	}
+	return cb
+}
+
+func (s *tableFilterMenuState) treeRows(ctx BuildContext, filters []TableFilter, depth int) []Widget {
+	var rows []Widget
+	for _, f := range filters {
+		f := f
+		if len(f.Children) > 0 {
+			leaves := tableFilterLeaves(f.Children)
+			visible := false
+			for _, leaf := range leaves {
+				if s.matchFilter(leaf) {
+					visible = true
+					break
+				}
+			}
+			if !visible {
+				continue
+			}
+			group := Padding(EdgeInsets{Left: float64(depth) * 16},
+				Text(f.Text, TextSize(12), TextWeight(600)))
+			rows = append(rows, group)
+			if f.Value != "" {
+				rows = append(rows, s.treeParentCheckbox(f, leaves, depth))
+			}
+			rows = append(rows, s.treeRows(ctx, f.Children, depth+1)...)
+			continue
+		}
+		if !s.matchFilter(f) {
+			continue
+		}
+		rows = append(rows, s.filterCheckbox(f, depth))
+	}
+	return rows
+}
+
+func (s *tableFilterMenuState) treeParentCheckbox(f TableFilter, leaves []TableFilter, depth int) Widget {
+	checked := len(leaves) > 0
+	selected := 0
+	for _, leaf := range leaves {
+		if s.values[leaf.Value] {
+			selected++
+		}
+	}
+	if selected == 0 {
+		checked = false
+	}
+	indeterminate := selected > 0 && selected < len(leaves)
+	cb := Checkbox(CheckboxProps{Checked: checked, CheckedSet: true, Indeterminate: indeterminate, Label: f.Text,
+		OnChange: func(v bool) {
+			for _, leaf := range leaves {
+				if v {
+					s.values[leaf.Value] = true
+				} else {
+					delete(s.values, leaf.Value)
+				}
+			}
+			s.SetState(func() {})
+		}})
+	if depth > 0 {
+		return Padding(EdgeInsets{Left: float64(depth) * 16}, cb)
+	}
+	return cb
+}
+
+func tableFilterLeaves(filters []TableFilter) []TableFilter {
+	var leaves []TableFilter
+	for _, f := range filters {
+		if len(f.Children) > 0 {
+			leaves = append(leaves, tableFilterLeaves(f.Children)...)
+			continue
+		}
+		leaves = append(leaves, f)
+	}
+	return leaves
 }
 
 var _ = theme.RGBA
@@ -964,4 +1109,55 @@ func (s *tableState) tablePaginationWidget(p TableProps, width float64, pos stri
 	pp.OnChange = func(page, size int) { s.setPage(page, size) }
 	return SizedBox(width, 0, Padding(EdgeInsets{Left: 16, Right: 16, Top: 16, Bottom: 16},
 		Flex(FlexProps{Justify: tablePaginationJustify(pos), Width: width - 32}, pp2wrap(pp))))
+}
+
+// tableSorterTooltip resolves showSorterTooltip (column overrides table;
+// default true, target full-header).
+func tableSorterTooltip(p TableProps, col TableColumn) (show bool, target string) {
+	show, target = true, "full-header"
+	if p.ShowSorterTooltip != nil {
+		show = *p.ShowSorterTooltip
+	}
+	if col.ShowSorterTooltip != nil {
+		show = *col.ShowSorterTooltip
+	}
+	if p.SorterTooltipTarget != "" {
+		target = p.SorterTooltipTarget
+	}
+	if col.SorterTooltipTarget != "" {
+		target = col.SorterTooltipTarget
+	}
+	return
+}
+
+// tableSorterTooltipText returns the next-action copy（官方 triggerAsc/
+// triggerDesc/cancelSort locale）.
+func tableSorterTooltipText(locale string, col TableColumn, current string) string {
+	dirs := col.SortDirections
+	if len(dirs) == 0 {
+		dirs = []string{"ascend", "descend"}
+	}
+	next := ""
+	switch current {
+	case "":
+		next = dirs[0]
+	default:
+		idx := -1
+		for i, d := range dirs {
+			if d == current {
+				idx = i
+				break
+			}
+		}
+		if idx >= 0 && idx+1 < len(dirs) {
+			next = dirs[idx+1]
+		}
+	}
+	switch next {
+	case "ascend":
+		return LocaleText(locale, "Table.triggerAsc")
+	case "descend":
+		return LocaleText(locale, "Table.triggerDesc")
+	}
+	return LocaleText(locale, "Table.cancelSort")
 }

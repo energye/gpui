@@ -17,6 +17,8 @@ package kit
 type TableFilter struct {
 	Text  string
 	Value string
+	// Children 树形筛选子项（官方 filterMode=tree 的层级面）.
+	Children []TableFilter
 }
 
 // TableColumn configures one column（官方 Column）.
@@ -61,6 +63,18 @@ type TableColumn struct {
 	FilterMultiple *bool
 	// OnFilter 行过滤函数（官方 onFilter）.
 	OnFilter func(value any, row map[string]any) bool
+	// FilterMode: menu (default) | tree（官方 filterMode）.
+	FilterMode string
+	// FilterSearch 筛选面板带搜索框（官方 filterSearch）.
+	FilterSearch bool
+	// FilterSearchFunc 自定义搜索匹配（官方 filterSearch function 等价）.
+	FilterSearchFunc func(input string, filter TableFilter) bool
+	// FilterOnClose 关闭面板时应用当前勾选（官方 filterOnClose；nil=默认 true）.
+	FilterOnClose *bool
+	// ShowSorterTooltip 表头排序 tooltip（官方 showSorterTooltip；nil=默认 true）.
+	ShowSorterTooltip *bool
+	// SorterTooltipTarget: full-header (default) | sorter-icon.
+	SorterTooltipTarget string
 	// FilterDropdown 自定义筛选面板（官方 filterDropdown；nil = 默认勾选列表）.
 	FilterDropdown func(fs TableFilterState) Widget
 	// FilterIcon 自定义筛选图标名（官方 filterIcon；空=filter）.
@@ -215,6 +229,10 @@ type TableProps struct {
 	RowSelection *TableRowSelection
 	Expandable   *TableExpandable
 	Pagination   *TablePagination
+	// ShowSorterTooltip 表头级排序提示开关（列级覆盖）.
+	ShowSorterTooltip *bool
+	// SorterTooltipTarget: full-header (default) | sorter-icon.
+	SorterTooltipTarget string
 	// Summary renders the summary row（官方 summary）.
 	Summary func(rows []map[string]any) Widget
 	// EmptyWidget 自定义空态（官方 locale.emptyText）.
@@ -272,6 +290,17 @@ type TableFilterState struct {
 	Confirm   func()
 	Clear     func()
 	Close     func()
+	// Mode menu|tree（官方 filterMode）.
+	Mode string
+	// Search 筛选面板带搜索框（官方 filterSearch）.
+	Search bool
+	// SearchFunc 自定义搜索匹配（官方 filterSearch function 等价）.
+	SearchFunc func(input string, filter TableFilter) bool
+	// OnClose 关闭时应用当前勾选（官方 filterOnClose，默认 true）.
+	OnClose bool
+	// SetCloseCommit lets the default menu install its commit-on-close hook
+	// into the owning table (custom dropdowns may leave it nil).
+	SetCloseCommit func(commit func())
 }
 
 // DefaultTableProps returns antd 6.5.1 aligned defaults.
@@ -287,4 +316,20 @@ func TableRowHoverable(p TableProps) bool {
 // TableShowHeader resolves the header visibility (default true).
 func TableShowHeader(p TableProps) bool {
 	return p.ShowHeader == nil || *p.ShowHeader
+}
+
+// tableFilterMode resolves filterMode (default menu).
+func tableFilterMode(col TableColumn) string {
+	if col.FilterMode == "" {
+		return "menu"
+	}
+	return col.FilterMode
+}
+
+// tableFilterOnClose resolves filterOnClose (default true).
+func tableFilterOnClose(col TableColumn) bool {
+	if col.FilterOnClose != nil {
+		return *col.FilterOnClose
+	}
+	return true
 }
