@@ -1991,3 +1991,10 @@
 | kit | `ui/kit/upload_kit_widget.go` | Upload 文本列表拖拽改走 `behavior.Sortable`（rowAt→Start/Update，End→ReorderFiles+OnReorder） | 移除私有 dragFrom/dragRow/dragging 三字段 |
 | kit | `ui/kit/table_state.go` / `table_render.go` | Table 行拖拽（OnDragDelta→Start+UpdateBy(rowExtent)）与列拖拽（dragColumnTo→Start+Update，dropColumn→End）走共享内核 | 行/列两套索引计算收敛，删除私有 dragRow 状态 |
 | kit | `ui/kit/tree_render.go` | Tree 拖拽行索引经共享内核跟踪（Start/Update，End/Cancel 收尾） | 节点 key/dropPos 语义保留在组件层 |
+
+## 2026-12-08 修订（A7 ImagePreviewOverlay 共享壳）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/image_preview_overlay.go` | +`ImagePreviewOverlayProps`/`ImagePreviewOverlay(props)` 共享无状态预览壳（mask + 居中缩放/旋转图 + 工具栏 + PreviewGroup 左右切换/计数） | 状态（open/current/scale/rotate/tx/ty）留在调用方；壳只渲染快照并上报 Close/Zoom/Rotate/Step/Drag 动词 |
+| kit | `ui/kit/image_widget.go` | Image 预览改为委托共享壳，删除内联 mask/图片/工具栏/组导航与私有 toolBtn | 行为/几何不变；Upload 因禁图纪律无位图通道，仅保留 OnPreview 回调，壳可复用 |

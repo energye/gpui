@@ -45,7 +45,7 @@
 | A4 响应式断点观察器 | layout/avatar/descriptions/pagination | 🟩 已收口：`responsive.go` Breakpoint/ScreenMap/ScreensOf/MatchScreen/MatchScreenInt/BreakpointBelow；`Window.Screens/Breakpoint` + 断点跨越单次重建（替代 media query）；Avatar SizeMap、Descriptions ColumnMap、Pagination responsive、Sider Breakpoint 消费 | 断点单测 + 窗口尺寸变化真窗断言 |
 | A5 Sortable 拖拽内核 | tag/form list/list | 🟡 内核已建：`behavior.Sortable`（Start/Update/UpdateBy/End/Cancel + SortableMove 泛型重排）+ Table 行/列、Upload、Tree 三处索引收敛；Tag/Form List/List 的拖拽 demo 接线待 W3/W4 | 拖拽单测 + 三组件真窗交互 |
 | A6 Popup align/pointAtCenter 共享扩展 | tooltip/popover/popconfirm | 🟩 已收口：`PopupArrowBoxPoint` 共享（对齐/点对齐，pointAtCenter 指向锚点中心）；Tooltip/Popover/Popconfirm 属性+paint 消费，单测+三组件四主题审计/指纹+全窗回归绿 | 四向 align/点对齐单测 + 三组件真窗 |
-| A7 ImagePreviewOverlay 抽取 | image/upload | ⬜ `image_widget.go:25-26,193-357` 已有预览；Upload 仅 `onPreview` 回调 | Image/Upload 共用预览单测 + 真窗 |
+| A7 ImagePreviewOverlay 抽取 | image/upload | 🟩 已抽成 `ImagePreviewOverlay` 无状态共享壳，Image 已委托（几何/行为不变）；Upload 禁图纪律无位图通道，仅保留 OnPreview 回调 | Image/Upload 共用预览单测 + 真窗 |
 
 ## 解决路线（标准方案 + 排序，2026-11-25）
 

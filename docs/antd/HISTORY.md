@@ -4677,3 +4677,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./ui/kit/internal/behavior` 绿；Table/Upload/Tree 四主题 `-spec-auto` 全绿；全窗 headless 92 窗 build_fail=0/run_fail=0；全窗真窗（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=17，失败集与已知基线完全一致（6 个 f0-* / anim-image / color-model / date-engine / hello / notice-queue / qrcode / spin_min / tour-mask / upload-semantics / config-provider K17）+ modal-host 超时 NOTE；Table/Upload/Tree 三窗全 PASS，无新增；DIFF_BACKLOG 维持 154（C11-A 24 / 真实 130；Tag/Form/List 拖拽差异仍挂）。
 - **未做（如实标注）**：Tag draggable、Form.List 拖拽、List drag-sorting（及 grid drag）尚未接 Sortable（W3/W4 接线项，对应 DIFF 保留）；占位/自动滚动视觉未抽象（当前无消费者）；Table 列拖拽无独立自动化真窗用例。
 - **提交**：本提交（`[组件] A5 Sortable 拖拽内核 + Table/Upload/Tree 收敛`）。
+
+### 共享能力轮 A7：ImagePreviewOverlay 抽取（2026-12-08）
+
+- **实现**：新增 `ui/kit/image_preview_overlay.go`：`ImagePreviewOverlayProps` + `ImagePreviewOverlay(props)` 无状态共享壳（mask + 居中缩放/旋转图 + 工具栏 + PreviewGroup 左右切换/计数），只渲染快照并上报 Close/Zoom/Rotate/Step/Drag 动词；Image 的 `previewWidget` 改为委托共享壳，删除内联 mask/图片/工具栏/组导航与私有 toolBtn，状态（open/current/scale/rotate/tx/ty）仍归 Image 实例。Upload 因禁图纪律无位图通道，只保留 `OnPreview` 回调，壳可由宿主复用。
+- **冗余复盘**：预览浮层绘制只有 `ImagePreviewOverlay` 一份；Image 只保留状态机与几何快照参数；Upload 不另造图片预览副本（回调语义保留）；未改 F4 PopupHost 出流路径。
+- **根因与修复层**：根因=完整预览壳内联在 Image 组件文件，Upload/后续宿主无法复用；修复落在 kit 共享组件文件 + Image 委托，未在示例层绕。
+- **方案取舍**：壳保持无状态（受控快照），避免把 Image 的 open/current/transform 状态搬进共享件造成多实例耦合；Upload 不伪造位图数据（禁图纪律），只保留回调；几何公式/工具栏位置保持原样，不改视觉。
+- **完美形态四象限**：逻辑 单测 U（`TestImagePreviewOverlaySharedShell` 构建多图快照并 Layout；既有 `TestImagePreviewControls` 缩放/旋转/开关通过）；视觉 Image 四主题 `-spec-auto`/`--audit`/`-fp` 应保持 0 红；交互 既有预览点击/缩放/旋转/组切换用例 U；动态 无新增动效。
+- **验收证据**：`go test ./ui/kit` 绿；Image 四主题 -spec-auto/--audit failed=0、-fp check Δ=0；全窗 headless 92/92、全窗真窗 92 窗 build_fail=0/run_fail=18（17 个已知基线 + date-picker K20 偶发失败，单窗 2 连跑 failed=0，modal-host 超时 NOTE），image 本窗 PASS；DIFF_BACKLOG 维持 154（A7 为共享抽取，无差异行可清）。
+- **未做（如实标注）**：Upload 真预览宿主未接线（无位图数据通道，禁图纪律下不伪造）；Image 预览浮层仍经 F4 PopupHost 全窗挂载，Renderer portal 差异不变。
+- **提交**：本提交（`[组件] A7 ImagePreviewOverlay 抽取`）。

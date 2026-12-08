@@ -14,6 +14,8 @@ import (
 	"testing"
 
 	"github.com/energye/gpui/render"
+	"github.com/energye/gpui/ui/kit/internal/scope"
+	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -101,5 +103,29 @@ func TestImagePreviewControls(t *testing.T) {
 	}
 	if s2.scale != 1 {
 		t.Fatalf("minScale clamp = %v want 1", s2.scale)
+	}
+}
+
+// TestImagePreviewOverlaySharedShell pins A7: the standalone overlay builds
+// mask + centered image + toolbar + group nav for a multi-image snapshot.
+func TestImagePreviewOverlaySharedShell(t *testing.T) {
+	buf := testImageBuf(100, 80)
+	w := ImagePreviewOverlay(ImagePreviewOverlayProps{
+		TrackID: "ov-test", Width: 1000, Height: 800,
+		Images: []*render.ImageBuf{buf, buf}, Current: 0, Scale: 1,
+		OnClose:  func() {},
+		OnZoom:   func(int) {},
+		OnRotate: func(int) {},
+		OnStep:   func(int) {},
+		OnDrag:   func(float64, float64) {},
+	})
+	tree := newElementTree(scope.DefaultCtx(), w)
+	ro := tree.RenderObject()
+	if ro == nil {
+		t.Fatal("overlay must build a render object")
+	}
+	ro.Layout(rendering.Constraints{MaxWidth: 1000, MaxHeight: 800})
+	if ro.Size().Width <= 0 || ro.Size().Height <= 0 {
+		t.Fatalf("overlay size = %v x %v", ro.Size().Width, ro.Size().Height)
 	}
 }

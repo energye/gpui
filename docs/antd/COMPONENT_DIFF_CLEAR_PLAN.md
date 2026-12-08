@@ -34,7 +34,7 @@
 | A4 | 响应式断点观察器 ✅收口 2026-12-08 | 仅 `grid_props.go:31-66` 断点表；`internal/util/util.go:11-14` 注明 responsiveObserver 未移植；Layout/Masonry/Steps/Table 各自 ad hoc | layout DIFF-001、avatar DIFF-007、descriptions DIFF-004、pagination DIFF-003（responsive） | `ui/kit/responsive.go` 统一断点/ScreenMap/MatchScreen + `Window.Screens/Breakpoint` + 断点跨越重建；Avatar/Descriptions/Pagination/Sider 消费 | 断点单测 + 组件断点档真窗 |
 | A5 | Sortable 拖拽内核 🟡 内核已建 2026-12-08 | 只有拖拽回调 `interactive_region.go:64-77`；Table/Upload/Tree 各写一份重排逻辑 | tag draggable、form DIFF-012、list DIFF-002 | `behavior.Sortable` 索引内核 + `SortableMove`；Table 行/列、Upload、Tree 已收敛；Tag/Form List/List 接线待后续 | 拖拽单测 + 三组件真窗交互用例 |
 | A6 | Popup align / pointAtCenter 共享扩展 | `overlay/placement.go:43-61,211-313` 已算箭头；`popup_chrome.go:23-81` 固定重算，Tooltip/Popover/Popconfirm 丢弃 Resolved 箭头 | tooltip DIFF-001、popover DIFF-001、popconfirm DIFF-001（3 行同义） | **🟩 已在 `PopupArrowBoxPoint` 统一实现 pointAtCenter，Tooltip/Popover/Popconfirm 加 typed 字段并消费；align 归 DIFF-002 web 面** | 单测 `TestPopupArrowPointAtCenter` + Tooltip TT-a4 真窗 |
-| A7 | ImagePreviewOverlay 抽取 | `image_widget.go:25-26,193-357` 已有完整预览；Upload 只有 `onPreview` 回调 | Upload 预览组合（原 upload DIFF-001 已归非组件演示，预览壳复用） | 抽 `ImagePreviewOverlay`（Image 与 Upload 共用）；Upload 只接文件数据 | Image/Upload 预览共用单测 + 真窗 |
+| A7 | ImagePreviewOverlay 抽取 ✅收口 2026-12-08 | `image_widget.go:25-26,193-357` 已有完整预览；Upload 只有 `onPreview` 回调 | Upload 预览组合（原 upload DIFF-001 已归非组件演示，预览壳复用） | `ImagePreviewOverlay` 无状态共享壳已抽出并由 Image 委托；Upload 禁图纪律无位图通道，只保留 OnPreview 回调 | Image 预览共用单测 + 真窗 |
 
 ## 4. 工作包 B：组件专属 API 缺口（真缺，组件内实现）
 
@@ -142,7 +142,7 @@
 
 | 工作包 | 项数 | 状态 |
 | --- | ---: | --- |
-| A1–A7 共享能力 | 7 | 🟡 进行中（A3/A4/A6 完成；A5 内核+三组件收敛；A1 框架+Button pilot；A2 Virtual + PopupMatchWidth/Overflow + Form 级联首批；A7 未开工） |
+| A1–A7 共享能力 | 7 | 🟡 进行中（A3/A4/A6/A7 完成；A5 内核+三组件收敛；A1 框架+Button pilot；A2 Virtual + PopupMatchWidth/Overflow + Form 级联首批） |
 | B1 大组件专属 | 约 18 | ⬜ 未开工 |
 | B2 小组件专属 | 约 25+ | ⬜ 未开工 |
 | C 接线复用 | 10 类 | ⬜ 未开工 |

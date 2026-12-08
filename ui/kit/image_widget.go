@@ -12,11 +12,8 @@ package kit
 
 import (
 	"fmt"
-	"math"
-
 	"github.com/energye/gpui/render"
 	"github.com/energye/gpui/ui/input"
-	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
@@ -249,115 +246,38 @@ func (s *imageState) syncPopup() {
 	})
 }
 
-// previewWidget builds the full-window overlay: mask + centered scaled/rotated
-// image + toolbar + group nav/count.
+// previewWidget delegates the shared full-window overlay (A7 extraction);
+// transform/open state stays in this Image instance.
 func (s *imageState) previewWidget(vw, vh float64) Widget {
-	seed := s.seed
-	if s.props.SrcBuf == nil && len(s.props.PreviewItems) == 0 {
+	items := s.previewItems()
+	if s.props.SrcBuf == nil && len(items) == 0 {
 		return SizedBox(vw, vh, nil)
 	}
-	cfg := s.props.PreviewCfg
-	maskCol := seed.ColorBgMask
-	if cfg.MaskSet && !cfg.Mask {
-		maskCol = theme.Color{}
-	}
-	var mask Widget = SizedBox(vw, vh, nil)
-	if maskCol.A > 0 {
-		mc := maskCol
-		mp := prim.NewCustomPaint(vw, vh, func(pc *rendering.PaintContext, size rendering.Size) {
-			rendering.FillRect(pc, 0, 0, size.Width, size.Height, mc.R, mc.G, mc.B, mc.A)
-		}, true, nil)
-		_ = mp
-		mask = renderObjectWidget{ro: mp} // 纯视觉蒙层（不拦截指针，关闭走工具栏/Esc）
-	}
-
-	// 当前图（组内切换）。
-	items := s.previewItems()
 	if s.current < 0 {
 		s.current = 0
 	}
 	if s.current >= len(items) {
 		s.current = len(items) - 1
 	}
-	var buf *render.ImageBuf
-	if len(items) > 0 {
-		buf = items[s.current]
-	}
-	var img Widget = SizedBox(0, 0, nil)
-	imgW, imgH := 0.0, 0.0
-	if buf != nil {
-		bw, bh := float64(buf.Width()), float64(buf.Height())
-		if bw > 0 && bh > 0 {
-			fit := math.Min(vw*0.8/bw, vh*0.8/bh)
-			if fit > 1 {
-				fit = 1
-			}
-			imgW = bw * fit * s.scale
-			imgH = bh * fit * s.scale
-			im := rendering.NewRenderImage(imgW, imgH)
-			im.SetImage(buf)
-			var ro rendering.RenderObject = im
-			if s.rotate%360 != 0 {
-				tr := rendering.NewRenderTransform(ro)
-				tr.SetRotation(float64(s.rotate) * math.Pi / 180)
-				tr.FixedWidth, tr.FixedHeight = imgW, imgH
-				ro = tr
-			}
-			img = renderObjectWidget{ro: ro}
-			movable := true
-			if cfg.MovableSet {
-				movable = cfg.Movable
-			}
-			if movable {
-				img = GestureBox(img, GestureProps{Label: "image-drag-" + s.props.TrackID,
-					OnDragDelta: func(dx, dy float64) {
-						s.tx += dx
-						s.ty += dy
-						s.emitTransform()
-						s.syncPopup()
-						s.SetState(func() {})
-					}})
-			}
-		}
-	}
-
-	// 工具栏（右上）：放大/缩小/左转/右转/关闭。
-	tool := RowSpacing(8,
-		s.toolBtn("zoom-out", func() { s.zoomBy(-1) }),
-		s.toolBtn("zoom-in", func() { s.zoomBy(1) }),
-		s.toolBtn("rotate-left", func() { s.rotateBy(-90) }),
-		s.toolBtn("rotate-right", func() { s.rotateBy(90) }),
-		s.toolBtn("close", s.closePreview),
-	)
-
-	kids := []Widget{
-		mask,
-		Positioned(vw/2-imgW/2+s.tx, vh/2-imgH/2+s.ty, img),
-		Positioned(vw-190, 16, tool),
-	}
-	// PreviewGroup：左右切换 + 计数。
-	if len(items) > 1 {
-		if s.current > 0 {
-			kids = append(kids, Positioned(16, vh/2-16, s.toolBtn("left", func() { s.step(-1) })))
-		}
-		if s.current < len(items)-1 {
-			kids = append(kids, Positioned(vw-48, vh/2-16, s.toolBtn("right", func() { s.step(1) })))
-		}
-		count := prim.NewLabel(prim.LabelProps{
-			Text:  formatSliderNumber(float64(s.current+1)) + " / " + formatSliderNumber(float64(len(items))),
-			Style: prim.TextStyle{FontSize: 14, Color: seed.ColorTextLightSolid, HasColor: true, Weight: 400},
-			Seed:  seed,
-			Face:  s.face,
-		})
-		kids = append(kids, Positioned(vw/2-20, vh-40, renderObjectWidget{ro: count}))
-	}
-	return Stack(kids...)
-}
-
-// toolBtn renders one preview toolbar icon button.
-func (s *imageState) toolBtn(icon string, onTap func()) Widget {
-	return GestureBox(Icon(IconProps{Name: icon, Size: 18, Color: colorString(s.seed.ColorTextLightSolid), ColorSet: true}),
-		GestureProps{Label: "image-tool-" + icon, OnTap: onTap})
+	cfg := s.props.PreviewCfg
+	return ImagePreviewOverlay(ImagePreviewOverlayProps{
+		TrackID: s.props.TrackID, Width: vw, Height: vh,
+		Images: items, Current: s.current, Scale: s.scale, Rotate: s.rotate,
+		OffsetX: s.tx, OffsetY: s.ty,
+		Mask: cfg.Mask, MaskSet: cfg.MaskSet,
+		Movable: cfg.Movable, MovableSet: cfg.MovableSet,
+		OnClose:  s.closePreview,
+		OnZoom:   s.zoomBy,
+		OnRotate: s.rotateBy,
+		OnStep:   s.step,
+		OnDrag: func(dx, dy float64) {
+			s.tx += dx
+			s.ty += dy
+			s.emitTransform()
+			s.syncPopup()
+			s.SetState(func() {})
+		},
+	})
 }
 
 func (s *imageState) zoomBy(dir int) {
