@@ -64,7 +64,7 @@ func (s *descriptionsState) Build(ctx BuildContext) Widget {
 		items = append(items, Padding(EdgeInsets{Bottom: r.TitleMarginBottom}, h))
 	}
 
-	rows := splitDescriptionsRows(p.Items, column)
+	rows := splitDescriptionsRows(p.Items, column, p.Screens)
 	for ri, row := range rows {
 		last := ri == len(rows)-1
 		if r.Vertical {
@@ -91,15 +91,20 @@ func (s *descriptionsState) rowWidgets(row []int, column int, labelRow, last boo
 	var cellWidgets []Widget
 	var flexes []int
 	p := s.props
-	for _, idx := range row {
+	spans := descriptionsRowSpans(row, p.Items, column, p.Screens)
+	for ri, idx := range row {
 		it := p.Items[idx]
-		span := it.Span
-		if span <= 0 {
-			span = 1
-		}
+		span := spans[ri]
 		if labelRow {
+			labelColor := colorFor(r, true)
+			if it.LabelStyle != nil && it.LabelStyle.Color != nil {
+				labelColor = *it.LabelStyle.Color
+			}
 			w := Text(descriptionsColonLabel(it.Label, r), TextSize(r.FontSize),
-				TextColor(colorFor(r, true)))
+				TextColor(labelColor))
+			if it.LabelStyle != nil && it.LabelStyle.Bg != nil {
+				w = DecoratedBox(PrimDecorSpec{Bg: *it.LabelStyle.Bg}, w)
+			}
 			cellWidgets = append(cellWidgets, descriptionsCell(w, true, last, r))
 			flexes = append(flexes, span)
 		} else {

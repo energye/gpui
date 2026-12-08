@@ -107,7 +107,7 @@ func ResolveDescriptions(seed theme.Tokens, p DescriptionsProps) ResolvedDescrip
 
 // splitDescriptionsRows lays items into rows of `column` cells（span 占位
 // 累计；span>column 按 column 处理——官方 span 语义）.
-func splitDescriptionsRows(items []DescriptionsItem, column int) [][]int {
+func splitDescriptionsRows(items []DescriptionsItem, column int, screens ScreenMap) [][]int {
 	if column < 1 {
 		column = 1
 	}
@@ -115,20 +115,19 @@ func splitDescriptionsRows(items []DescriptionsItem, column int) [][]int {
 	var cur []int
 	filled := 0
 	for i := range items {
-		span := items[i].Span
-		if span <= 0 {
-			span = 1
+		span := descriptionsItemSpan(items[i], screens)
+		if items[i].SpanFilled {
+			span = column - filled
+			if span <= 0 {
+				span = 1
+			}
 		}
 		if span > column {
 			span = column
 		}
-		if filled+span > column {
-			rows = append(rows, cur)
-			cur, filled = nil, 0
-		}
 		cur = append(cur, i)
 		filled += span
-		if filled == column {
+		if items[i].SpanFilled || filled >= column {
 			rows = append(rows, cur)
 			cur, filled = nil, 0
 		}
@@ -137,6 +136,46 @@ func splitDescriptionsRows(items []DescriptionsItem, column int) [][]int {
 		rows = append(rows, cur)
 	}
 	return rows
+}
+
+// descriptionsItemSpan resolves one item span: explicit Span wins; responsive
+// SpanMap matched by Screens; default 1.
+func descriptionsItemSpan(it DescriptionsItem, screens ScreenMap) int {
+	if it.Span > 0 {
+		return it.Span
+	}
+	if n, ok := MatchScreenInt(screens, it.SpanMap); ok && n > 0 {
+		return n
+	}
+	return 1
+}
+
+// descriptionsRowSpans resolves effective spans for one visual row: clamp to
+// remaining columns, filled takes the remainder, last item expands to fill.
+func descriptionsRowSpans(row []int, items []DescriptionsItem, column int, screens ScreenMap) []int {
+	spans := make([]int, len(row))
+	used := 0
+	for i, idx := range row {
+		it := items[idx]
+		var span int
+		if it.SpanFilled {
+			span = column - used
+		} else {
+			span = descriptionsItemSpan(it, screens)
+		}
+		if span <= 0 {
+			span = 1
+		}
+		if span > column-used {
+			span = column - used
+		}
+		spans[i] = span
+		used += span
+	}
+	if used < column && len(spans) > 0 {
+		spans[len(spans)-1] += column - used
+	}
+	return spans
 }
 
 // descriptionsColonLabel returns "label:" text（官方 label::after ":" top

@@ -44,6 +44,8 @@ const (
 	descSize           = "自定义尺寸"
 	descStyle          = "自定义 label & wrapper 样式"
 	descResponsive     = "响应式列数"
+	descSpan           = "span filled / 响应式 span"
+	descLabelStyle     = "item labelStyle"
 )
 
 type descFixture struct {
@@ -76,11 +78,39 @@ func descFixtures() []descFixture {
 			Styles: kit.DescriptionsStyles{LabelBg: &red, ContentBg: &green}, Items: descItems()}},
 		{Demo: descResponsive, Props: kit.DescriptionsProps{Title: "Responsive xs", ColumnMap: descColumnMap(), Screens: kit.ScreensOf(500), Items: descItems()}},
 		{Demo: descResponsive, Props: kit.DescriptionsProps{Title: "Responsive lg", ColumnMap: descColumnMap(), Screens: kit.ScreensOf(1100), Items: descItems()}},
+		{Demo: descSpan, Props: kit.DescriptionsProps{Title: "span filled", Bordered: true, Items: descSpanItems()}},
+		{Demo: descSpan, Props: kit.DescriptionsProps{Title: "responsive span", Bordered: true, Screens: kit.ScreensOf(1100), Items: descSpanMapItems()}},
+		{Demo: descLabelStyle, Props: kit.DescriptionsProps{Title: "item labelStyle", Bordered: true, Items: descLabelStyleItems()}},
 	}
 	for i := range fx {
 		fx[i].ID = fmt.Sprintf("desc#%d", i)
 	}
 	return fx
+}
+
+func descSpanItems() []kit.DescriptionsItem {
+	return []kit.DescriptionsItem{
+		{Label: "Normal", Content: "1"},
+		{Label: "Filled", Content: "fills rest"},
+		{Label: "Next", Content: "3"},
+	}
+}
+
+func descSpanMapItems() []kit.DescriptionsItem {
+	return []kit.DescriptionsItem{
+		{Label: "Responsive", Content: "xs1/lg2", SpanMap: map[string]int{"xs": 1, "lg": 2}},
+		{Label: "Normal", Content: "2"},
+		{Label: "Tail", Content: "3"},
+	}
+}
+
+func descLabelStyleItems() []kit.DescriptionsItem {
+	bg := theme.Hex("#fff1f0")
+	col := theme.Hex("#cf1322")
+	return []kit.DescriptionsItem{
+		{Label: "Warning", Content: "red label", LabelStyle: &kit.DescriptionsItemLabelStyle{Bg: &bg, Color: &col}},
+		{Label: "Normal", Content: "default label"},
+	}
 }
 
 func descColumnMap() map[string]int {
@@ -152,6 +182,8 @@ func descriptionsPageMeta() doc.Meta {
 			{Title: descSize, Note: "官方 size：medium/small 两态。", Build: func(ctx kit.BuildContext) kit.Widget { return descCol(descSize) }},
 			{Title: descStyle, Note: "官方 style：labelStyle/contentStyle 类型化等价。", Build: func(ctx kit.BuildContext) kit.Widget { return descCol(descStyle) }},
 			{Title: descResponsive, Note: "官方 responsive：xs 500 视口 column=1，lg 1100 视口 column=4。", Build: func(ctx kit.BuildContext) kit.Widget { return descCol(descResponsive) }},
+			{Title: descSpan, Note: "官方 span：filled 填满当前行剩余列；span 对象按断点取值（lg=2）。", Build: func(ctx kit.BuildContext) kit.Widget { return descCol(descSpan) }},
+			{Title: descLabelStyle, Note: "官方 item.labelStyle：单项 label 红字/红底覆盖。", Build: func(ctx kit.BuildContext) kit.Widget { return descCol(descLabelStyle) }},
 		},
 		API: descriptionsAPITable(),
 	}

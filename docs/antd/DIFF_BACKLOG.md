@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **147 条**：C11-A 待功能化 **24** 条、真实能力缺口 **123** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **145 条**：C11-A 待功能化 **24** 条、真实能力缺口 **121** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -75,13 +75,8 @@
 | color-picker | DIFF | DIFF-008 | format 选择器 | 组件专属能力 | format 选择器为可感知下拉能力 | — |
 | config-provider | DIFF | DIFF-004 | virtual（列表虚拟滚动开关） | 虚拟滚动 | 桌面可实现的能力缺口 | — |
 | config-provider | DIFF | DIFF-009 | componentSize / locale / variant / popupMatchSelectWidth / popupOverflow / renderEmpty / getPopup(Container)·getTargetContainer（部分消费者已接线） | A11y | 组件级 ctx/token 消费接线未全（F6/接线） | — |
-| descriptions | DIFF | DIFF-003 | span=filled/ScreenSize | 响应式/布局 | 桌面可实现的能力缺口 | — |
-| descriptions | DIFF | DIFF-006 | item.labelStyle | typed styles/token | 桌面可实现的能力缺口 | — |
 | descriptions | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | descriptions | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
-| descriptions | GAP | — | per-item 样式 | 其他组件能力 | 桌面可实现的能力缺口 | — |
-| descriptions | GAP | — | responsive 断点 | 响应式/布局 | 桌面可实现的能力缺口 | — |
-| descriptions | GAP | — | span filled | 响应式/布局 | 桌面可实现的能力缺口 | — |
 | drawer | DIFF | DIFF-001 | 多级抽屉/resizable | 拖拽/排序 | 桌面可实现的能力缺口 | 多级/拖拽(DIFF-001) |
 | dropdown | DIFF | DIFF-001 | 子菜单/嵌套与额外节点 | 其他组件能力 | 桌面可实现的能力缺口 | 子菜单/extra(DIFF-001) |
 | form | DIFF | DIFF-004 | fields 受控 / preserve 精细 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | fields 受控 DIFF-004 |
@@ -167,7 +162,7 @@
 | button | 1 | 4 | 3 | 0 | 0 | 0 |
 | table | 5 | 4 | 2 | 0 | 0 | 0 |
 | skeleton | 0 | 5 | 2 | 0 | 0 | 0 |
-| descriptions | 0 | 7 | 3 | 0 | 0 | 0 |
+| descriptions | 0 | 5 | 3 | 0 | 0 | 0 |
 | alert | 1 | 4 | 3 | 2 | 0 | 0 |
 | timeline | 0 | 7 | 4 | 0 | 0 | 0 |
 | radio | 0 | 5 | 1 | 0 | 0 | 1 |

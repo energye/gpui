@@ -946,25 +946,11 @@
       "why": "C11"
     },
     {
-      "id": "DIFF-003",
-      "item": "span=filled/ScreenSize",
-      "official": "跨全部剩余列",
-      "kit": "span 数值面已建；filled 挂账",
-      "why": "能力增量"
-    },
-    {
       "id": "DIFF-005",
       "item": "labelStyle/contentStyle 剩余 CSS 面",
       "official": "任意 CSSProperties",
       "kit": "类型化最小面（LabelBg/ContentBg/LabelColor/ContentColor）",
       "why": "C11"
-    },
-    {
-      "id": "DIFF-006",
-      "item": "item.labelStyle",
-      "official": "per-item 样式",
-      "kit": "全局 Styles 面已建；per-item 挂账",
-      "why": "能力增量"
     }
   ],
   "benchmark": {
@@ -978,10 +964,8 @@
     },
     "interactionRules": "静态描述列表无交互；column 断点经 ColumnMap×ScreenMap 解析；colon : 拼进 label run（基线等价）",
     "demoCoverage": "7/14 official（block/padding/text/jsx 同面不重复入窗；responsive 已实现；component-token F6；style-class C11；_semantic 工具）",
-    "fixtures": "9 descriptions 见 main.go descFixtures（单源，漂移守卫）",
+    "fixtures": "12 descriptions 见 main.go descFixtures（单源，漂移守卫）",
     "gaps": [
-      "span filled",
-      "per-item 样式",
       "component-token F6",
       "style-class C11",
       "RTL"
@@ -1008,10 +992,12 @@
         "自定义尺寸",
         "自定义 label & wrapper 样式",
         "响应式列数",
+        "span filled / 响应式 span",
+        "item labelStyle",
         "功能 API 表"
       ],
       "apiRows": 16,
-      "minElements": 9
+      "minElements": 12
     },
     "sections": [
       {
@@ -1351,6 +1337,43 @@
                 "kind": "fact",
                 "expr": "fact:desc#8.column",
                 "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "span filled / 响应式 span",
+        "cases": [
+          {
+            "name": "D-sp1 filled + span map",
+            "theme": "",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "desc#9",
+                "substr": "fills rest"
+              },
+              {
+                "kind": "text",
+                "anchor": "desc#10",
+                "substr": "xs1/lg2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "item labelStyle",
+        "cases": [
+          {
+            "name": "D-ls1 单项 label 覆盖",
+            "theme": "",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "desc#11",
+                "substr": "red label"
               }
             ]
           }

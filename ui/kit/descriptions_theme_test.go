@@ -21,7 +21,7 @@ func TestSplitDescriptionsRows(t *testing.T) {
 	for i := range items {
 		items[i] = DescriptionsItem{Label: "l", Content: "c"}
 	}
-	rows := splitDescriptionsRows(items, 3)
+	rows := splitDescriptionsRows(items, 3, nil)
 	if len(rows) != 2 || len(rows[0]) != 3 || len(rows[1]) != 2 {
 		t.Fatalf("rows = %v", rows)
 	}
@@ -31,10 +31,13 @@ func TestSplitDescriptionsRows(t *testing.T) {
 		{Label: "b", Content: "2", Span: 3},
 		{Label: "c", Content: "3"},
 	}
-	rows2 := splitDescriptionsRows(items2, 3)
-	// span=column 独占一行：[a] / [b span3] / [c]。
-	if len(rows2) != 3 || len(rows2[0]) != 1 || len(rows2[1]) != 1 || len(rows2[2]) != 1 {
+	rows2 := splitDescriptionsRows(items2, 3, nil)
+	// 官方 useRow：span 溢出时该项并入当前行并 clamp 到剩余列 → [a,b(clamp2)] / [c]。
+	if len(rows2) != 2 || len(rows2[0]) != 2 || len(rows2[1]) != 1 {
 		t.Fatalf("span rows = %v", rows2)
+	}
+	if spans := descriptionsRowSpans(rows2[0], items2, 3, nil); spans[1] != 2 {
+		t.Fatalf("overflow span clamp = %v, want 2", spans)
 	}
 	// span 2 + span 1 装满一行。
 	items3 := []DescriptionsItem{
@@ -42,9 +45,36 @@ func TestSplitDescriptionsRows(t *testing.T) {
 		{Label: "b", Content: "2"},
 		{Label: "c", Content: "3"},
 	}
-	rows3 := splitDescriptionsRows(items3, 3)
+	rows3 := splitDescriptionsRows(items3, 3, nil)
 	if len(rows3) != 2 || len(rows3[0]) != 2 {
 		t.Fatalf("mixed rows = %v", rows3)
+	}
+}
+
+func TestDescriptionsSpanFilledAndScreen(t *testing.T) {
+	items := []DescriptionsItem{
+		{Label: "a", Content: "1"},
+		{Label: "b", Content: "2", SpanFilled: true},
+		{Label: "c", Content: "3", SpanMap: map[string]int{"xs": 1, "lg": 2}},
+		{Label: "d", Content: "4"},
+	}
+	rows := splitDescriptionsRows(items, 3, nil)
+	if len(rows) != 2 || len(rows[0]) != 2 || len(rows[1]) != 2 {
+		t.Fatalf("filled rows = %v", rows)
+	}
+	spans := descriptionsRowSpans(rows[0], items, 3, nil)
+	if spans[0] != 1 || spans[1] != 2 {
+		t.Fatalf("filled spans = %v, want 1/2", spans)
+	}
+	// responsive span: lg screens pick 2.
+	wide := ScreensOf(1100)
+	spans = descriptionsRowSpans(rows[1], items, 3, wide)
+	if spans[0] != 2 || spans[1] != 1 {
+		t.Fatalf("screen spans = %v, want 2/1", spans)
+	}
+	narrow := descriptionsRowSpans(rows[1], items, 3, ScreensOf(500))
+	if narrow[0] != 1 || narrow[1] != 2 {
+		t.Fatalf("narrow spans = %v, want 1/2", narrow)
 	}
 }
 

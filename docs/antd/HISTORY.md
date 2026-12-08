@@ -4721,3 +4721,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go test ./ui/kit ./examples/kit/radio` 绿；四主题双车道+指纹 0 红；api-audit red=0（orientation/vertical/block 标注）、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 149→147（C11-A 24 / 真实 123），Radio DIFF-009/010 清，DIFF-011 收窄为 badge。
 - **未做（如实标注）**：badge 内嵌面 DIFF-011 余项；Group name DIFF-008、焦点回调 DIFF-007、wireframe DIFF-013、选项级 required/属性列头 DIFF-014 保留；block 不做父宽自动测量（需宿主给 Width）。
 - **提交**：本提交（`[组件] W3 Radio：纵向/block + 相邻边框折叠`）。
+
+### W3 Descriptions 片：span filled/响应式 + item labelStyle（2026-12-08）
+
+- **实现**：`DescriptionsItem.SpanFilled`（官方 span='filled'：填满当前行剩余列后换行）、`SpanMap`（官方 span 断点对象，经 `MatchScreenInt` 取当前 screens 值）；行布局改为官方 useRow 语义（溢出项并入当前行并 clamp 到剩余列、每行末项补满）；`Item.LabelStyle{Color,Bg}` 单项 label 字色/底色覆盖。
+- **冗余复盘**：span 解析复用 A4 `MatchScreenInt`/ScreenMap；行分配仍复用 descriptions 自身行/等分 flex，无第二套网格；per-item 样式复用 Text/DecoratedBox，无新样式系统。
+- **根因与修复层**：根因=span 只有 int、无 filled/断点对象，行分配是旧简化版（溢出另起行）；修复在 Descriptions 组件文件，未在示例层绕。
+- **方案取舍**：filled 用独立 bool（官方 union 的 Go typed 拆字段）；span 断点对象走组件 Screens（A4 契约）；溢出按官方“并入当前行+clamp”而非旧“另起行”（行为变更已用单测钉住）；labelStyle 只做 label Color/Bg（typed 最小面），contentStyle/per-item CSS 仍在 DIFF-005。
+- **完美形态四象限**：逻辑 单测 U（`TestDescriptionsSpanFilledAndScreen` + 更新 `TestSplitDescriptionsRows` 官方 overflow 语义）；视觉 Descriptions 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 静态列表无新增交互；动态 无。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/descriptions` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 147→145（C11-A 24 / 真实 121），DIFF-003/006 清。
+- **未做（如实标注）**：global styles 剩余 CSS（DIFF-005）、RTL/component-token GAP 保留；per-item contentStyle 不做（item.labelStyle 仅 label 面）。
+- **提交**：本提交（`[组件] W3 Descriptions：span filled/响应式 + item labelStyle`）。

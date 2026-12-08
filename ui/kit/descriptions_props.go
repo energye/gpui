@@ -34,6 +34,20 @@ type DescriptionsItem struct {
 	ContentWidget Widget
 	// Span 占列数（默认 1；跨列等分剩余宽）.
 	Span int
+	// SpanFilled is official span='filled': fills the remaining columns of the
+	// current row and ends the row.
+	SpanFilled bool
+	// SpanMap is the responsive span per breakpoint (official span object).
+	SpanMap map[string]int
+	// LabelStyle overrides this item's label color/background (official
+	// item.labelStyle typed minimal face).
+	LabelStyle *DescriptionsItemLabelStyle
+}
+
+// DescriptionsItemLabelStyle is the per-item label typed style.
+type DescriptionsItemLabelStyle struct {
+	Color *theme.Color
+	Bg    *theme.Color
 }
 
 // DescriptionsProps configures one antd Descriptions（官方 API 12 行；响应式
