@@ -2134,3 +2134,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/mentions_props.go` / `mentions_render.go` | `MentionsProps` +`AutoSize bool`/`MinRows int`/`MaxRows int`/`Prefixes []string`；+`MentionsPrefixes`；`MentionsInstance.Height/autoRows`；mentionQuery 返回实际前缀 | autoSize 按文本行数/换行测量并 min/max 钳制；prefix string[] 驱动触发/过滤/OnSearch/OnSelect |
+
+## 2026-12-09 修订（W4 Pagination：itemRender 渲染槽）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/pagination_props.go` / `pagination_state.go` / `pagination_render.go` | `PaginationProps` +`ItemRender PaginationItemRender`；`PaginationItemType`（page/prev/next）；`PaginationInstance.SetCustomItems`；state 透明 Positioned overlay | itemRender Widget 槽替换 page/prev/next；nil 保留内置；点击走底层分页命中 |

@@ -83,7 +83,7 @@
 | menu | DIFF | DIFF-001 | 水平 overflow/折叠 | 组件专属能力 | 桌面可实现的能力缺口 | 水平 overflow/折叠(DIFF-001) |
 | modal-host | DIFF | DIFF-001 | 渲染树集成 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | notice-queue | DIFF | DIFF-001 | 渲染树集成 | 其他组件能力 | 桌面可实现的能力缺口 | — |
-| pagination | DIFF | DIFF-003 | classNames/itemRender | Widget/渲染槽 | classNames 永久；itemRender 插槽为真实能力（responsive 已实现） | classNames/itemRender(DIFF-003) |
+| pagination | DIFF | DIFF-003 | classNames | Widget/渲染槽 | classNames 永久 C11（responsive 已实现；itemRender 已接） | classNames(DIFF-003) |
 | popconfirm | DIFF | DIFF-005 | 异步关闭/promise 与内容控件 | Widget/渲染槽 | 异步关闭/promise 为真实能力；内容/icon Widget 槽可 C11-A 承接 | 异步关闭/内容控件(DIFF-005) |
 | progress | DIFF | DIFF-003 | percentPosition/gapPlacement | 浮层对齐/placement | 桌面可实现的能力缺口 | percentPosition(DIFF-003) |
 | radio | DIFF | DIFF-007 | onFocus/onBlur/ref focus()/blur() | 焦点/键盘 | 桌面可实现的能力缺口 | 焦点回调 DIFF-007 |

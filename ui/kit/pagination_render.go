@@ -27,15 +27,16 @@ import (
 
 // PaginationInstance owns one mounted Pagination render tree.
 type PaginationInstance struct {
-	props    PaginationProps
-	ctx      ScopeCtx
-	r        PaginationResolved
-	current  int
-	region   *behavior.InteractiveRegion
-	face     *rendering.RenderBox
-	outer    rendering.RenderObject
-	items    []paginationItem
-	sizeChip rendering.Rect
+	props       PaginationProps
+	ctx         ScopeCtx
+	r           PaginationResolved
+	current     int
+	region      *behavior.InteractiveRegion
+	face        *rendering.RenderBox
+	outer       rendering.RenderObject
+	items       []paginationItem
+	customItems []bool
+	sizeChip    rendering.Rect
 	// quick jumper（跳至 [input] 页）。
 	jumper        *textinput.Box
 	jumperRect    rendering.Rect
@@ -71,6 +72,15 @@ func (in *PaginationInstance) PageCount() int { return PaginationPageCount(in.pr
 // Size reports the pagination edges.
 func (in *PaginationInstance) Size() (float64, float64) { return in.w, in.h }
 
+// SetCustomItems marks which built-in items are replaced by ItemRender
+// overlays (paint skips those items; nil = all built-in).
+func (in *PaginationInstance) SetCustomItems(custom []bool) {
+	in.customItems = custom
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+}
+
 // buildItems computes the visible page items.
 func (in *PaginationInstance) buildItems() []paginationItem {
 	pages := PaginationPageCount(in.props)
@@ -84,13 +94,13 @@ func (in *PaginationInstance) buildItems() []paginationItem {
 	// simple 模式：只画 prev + "cur / pages" + next。
 	if in.props.Simple {
 		return []paginationItem{
-			{label: "‹", kind: "prev", disabled: cur <= 1},
+			{label: "‹", kind: "prev", page: cur - 1, disabled: cur <= 1},
 			{label: itoaInt(cur) + " / " + itoaInt(pages), kind: "page", page: cur, active: true},
-			{label: "›", kind: "next", disabled: cur >= pages},
+			{label: "›", kind: "next", page: cur + 1, disabled: cur >= pages},
 		}
 	}
 	var items []paginationItem
-	items = append(items, paginationItem{label: "‹", kind: "prev", disabled: cur <= 1})
+	items = append(items, paginationItem{label: "‹", kind: "prev", page: cur - 1, disabled: cur <= 1})
 	addPage := func(pg int, active bool) {
 		items = append(items, paginationItem{label: itoaInt(pg), page: pg, kind: "page", active: active})
 	}
@@ -127,7 +137,7 @@ func (in *PaginationInstance) buildItems() []paginationItem {
 		}
 		addPage(pages, cur == pages)
 	}
-	items = append(items, paginationItem{label: "›", kind: "next", disabled: cur >= pages})
+	items = append(items, paginationItem{label: "›", kind: "next", page: cur + 1, disabled: cur >= pages})
 	return items
 }
 
@@ -327,7 +337,10 @@ func (in *PaginationInstance) paint(pc *rendering.PaintContext, size rendering.S
 		tw := probe.MeasureWidth(txt)
 		in.paintText(pc, txt, tw/2, r.FontSize, r.Text)
 	}
-	for _, it := range in.items {
+	for i, it := range in.items {
+		if i < len(in.customItems) && in.customItems[i] {
+			continue
+		}
 		rc := it.rect
 		w := rc.Max.X - rc.Min.X
 		switch it.kind {

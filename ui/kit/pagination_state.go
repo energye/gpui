@@ -56,7 +56,48 @@ func (s *paginationState) Build(ctx BuildContext) Widget {
 	if s.inst.PageCount() == 0 || (s.props.HideOnSinglePage && s.inst.PageCount() <= 1) {
 		return SizedBox(0, 0, nil)
 	}
-	return renderObjectWidget{ro: s.inst.Outer()}
+	custom := make([]bool, len(s.inst.items))
+	var overlays []Widget
+	if s.props.ItemRender != nil {
+		for i, it := range s.inst.items {
+			typ, ok := paginationItemRenderType(it.kind)
+			if !ok {
+				continue
+			}
+			w := s.props.ItemRender(it.page, typ, paginationOriginalWidget(it))
+			if w == nil {
+				continue
+			}
+			custom[i] = true
+			overlays = append(overlays, Positioned(it.rect.Min.X, it.rect.Min.Y,
+				hitTransparentWidget{child: SizedBox(it.rect.Max.X-it.rect.Min.X, it.rect.Max.Y-it.rect.Min.Y, w)}))
+		}
+	}
+	s.inst.SetCustomItems(custom)
+	if len(overlays) == 0 {
+		return renderObjectWidget{ro: s.inst.Outer()}
+	}
+	w, h := s.inst.Size()
+	layers := make([]Widget, 0, len(overlays)+1)
+	layers = append(layers, renderObjectWidget{ro: s.inst.Outer()})
+	layers = append(layers, overlays...)
+	return SizedBox(w, h, Stack(layers...))
+}
+
+func paginationItemRenderType(kind string) (PaginationItemType, bool) {
+	switch kind {
+	case "page":
+		return PaginationItemPage, true
+	case "prev":
+		return PaginationItemPrev, true
+	case "next":
+		return PaginationItemNext, true
+	}
+	return "", false
+}
+
+func paginationOriginalWidget(it paginationItem) Widget {
+	return Text(it.label)
 }
 
 func (s *paginationState) Dispose() {

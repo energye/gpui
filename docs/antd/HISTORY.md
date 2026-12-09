@@ -4930,3 +4930,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/mentions` 绿；四主题双车道+指纹 0 红；api-audit 22 implemented/9 diff/red=0；coverage PASS（12 分区 cases=30 apiRows=31）；validate OK；DIFF_BACKLOG 129→127（C11-A 19 / 真实 110→108），Mentions DIFF-006/007 清。
 - **未做（如实标注）**：classNames/styles/IME 平台面（DIFF-003/004/005）保留；autoSize 以 Build 时文本行数测量，不是 DOM textarea 的实时测量；async loading 动效/资产（DIFF-009）保留。
 - **提交**：本提交（`[组件] W4 Mentions：autoSize + prefix 数组`）。
+
+### W4 Pagination 片：itemRender 渲染槽（2026-12-09）
+
+- **实现**：`PaginationProps.ItemRender func(page int, itemType PaginationItemType, original Widget) Widget` + `PaginationItemType`（page/prev/next）；`PaginationItemRender` 返回 Widget 时 state 以 `Positioned` 透明覆盖层替换对应项，返回 nil 保留内置绘制；`PaginationInstance.SetCustomItems` 让 paint 跳过被替换项；prev/next 传入当前相邻页码。示例新增 `pg#4` Prev/Next 自定义文字卡，点击仍由底层分页项命中切页。
+- **冗余复盘**：自定义项只叠在既有 `paginationItem` 几何上，复用页码计算/命中/切页状态机；不重写 pagination 绘制；透明 overlay 复用 `hitTransparentWidget`，无需新交互节点。
+- **根因与修复层**：根因=`itemRender` 只有 API 行，无 Widget 槽/覆盖链；修复在 pagination props/state/render 组件层；`classNames` 保持 C11 收窄（DIFF-003），responsive 已是 A4 能力。
+- **方案取舍**：Go 用 typed `ItemRender`（page/type/original Widget）替代 ReactNode；返回 nil = 保留内置项（桌面 fallback 约定，非官方 null 隐藏）；自定义项固定占原 item 矩形，文字内容在槽内排版；透明 overlay 不吞基础点击。
+- **完美形态四象限**：逻辑 既有 Pagination 单测全绿 + `PG-ir1` facts；视觉 Pagination 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 PG-ir2 点击自定义 Prev 回调 page=5；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/pagination` 绿；四主题双车道+指纹 0 红；api-audit 19 implemented/4 diff/red=0；coverage PASS（7 分区 cases=12 apiRows=23）；validate OK；DIFF_BACKLOG 127 维持（Pagination DIFF-003 收窄为 classNames C11）。
+- **未做（如实标注）**：classNames（C11）保留；itemRender 的自定义项尺寸固定为原页码项矩形，不支持任意 CSS/自动宽度；official null 语义映射为 nil→内置 fallback。
+- **提交**：本提交（`[组件] W4 Pagination：itemRender 渲染槽`）。

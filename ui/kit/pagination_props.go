@@ -12,6 +12,20 @@ package kit
 
 // pagination_props.go — Pagination 配置面（官方 PaginationProps）。
 
+// PaginationItemType identifies one item passed to ItemRender.
+type PaginationItemType string
+
+const (
+	PaginationItemPage PaginationItemType = "page"
+	PaginationItemPrev PaginationItemType = "prev"
+	PaginationItemNext PaginationItemType = "next"
+)
+
+// PaginationItemRender customizes one pagination item（official itemRender:
+// (page, type, originalElement) => ReactNode）. Returning nil keeps the
+// built-in item (desktop typed convention; official null hides it).
+type PaginationItemRender func(page int, itemType PaginationItemType, original Widget) Widget
+
 // PaginationProps configures one Pagination (official PaginationProps).
 type PaginationProps struct {
 	Total           int
@@ -39,9 +53,11 @@ type PaginationProps struct {
 	Disabled                     bool
 	PageSizeOptions              []int
 	Align                        string // start | center | end
-	OnChange                     func(page, pageSize int)
-	OnShowSizeChange             func(current, size int)
-	TrackID                      string
+	// ItemRender customizes page/prev/next item content（Widget slot）.
+	ItemRender       PaginationItemRender
+	OnChange         func(page, pageSize int)
+	OnShowSizeChange func(current, size int)
+	TrackID          string
 }
 
 // DefaultPaginationProps returns antd 6.5.1 aligned defaults.
