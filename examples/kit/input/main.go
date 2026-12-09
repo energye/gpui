@@ -10,7 +10,7 @@
 
 // Input 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
 // Form.Item(DIFF-001)/addon(DIFF-002)/bordered(DIFF-003)/clear 图标命中(DIFF-004)/
-// classNames(C11 DIFF-005)/web 专属(DIFF-006) 挂账；OTP formatter 已接。
+// classNames(C11 DIFF-005)/web 专属(DIFF-006) 挂账；OTP formatter/函数分隔符/裁剪已接。
 //
 //	go run ./examples/kit/input [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -251,6 +251,9 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out["otp#3.mask"] = true
 	out["otp#4.separator"] = "/"
 	out["otp#5.disabled"] = true
+	out["otp#7.sep_func"] = true
+	out["otp#7.sep_count"] = 3.0
+	out["otp#8.crop_len"] = 6.0
 	out["in.change_count"] = float64(inChangeCount)
 	return out
 }
@@ -478,6 +481,18 @@ func inOTPCard() kit.Widget {
 	p6 := otp("otp#6")
 	p6.DefaultValue = "abcd"
 	p6.Formatter = strings.ToUpper
+	p7 := otp("otp#7")
+	p7.Length = 4
+	p7.SeparatorRender = func(i int) kit.Widget {
+		col := theme.Hex("#1677ff")
+		if i&1 == 1 {
+			col = theme.Hex("#ff4d4f")
+		}
+		return kit.TrackedRect(fmt.Sprintf("otp#7-sep#%d", i),
+			kit.Text("—", kit.TextSize(14), kit.TextColor(col)))
+	}
+	p8 := otp("otp#8")
+	p8.DefaultValue = "EXCEED-RANGE" // 长度 6：初始值按 rune 裁剪为 EXCEED
 	return kit.ColumnSpacing(12,
 		kit.TrackedRect("otp#0", kit.InputOTP(otp("otp#0"))),
 		kit.TrackedRect("otp#1", kit.InputOTP(p1)),
@@ -486,6 +501,8 @@ func inOTPCard() kit.Widget {
 		kit.TrackedRect("otp#4", kit.InputOTP(p4)),
 		kit.TrackedRect("otp#5", kit.InputOTP(p5)),
 		kit.TrackedRect("otp#6", kit.InputOTP(p6)),
+		kit.TrackedRect("otp#7", kit.InputOTP(p7)),
+		kit.TrackedRect("otp#8", kit.InputOTP(p8)),
 	)
 }
 

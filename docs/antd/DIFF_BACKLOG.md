@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **133 条**：C11-A 待功能化 **19** 条、真实能力缺口 **114** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条，Drawer 多级/resizable 收口 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **132 条**：C11-A 待功能化 **19** 条、真实能力缺口 **113** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条，Drawer 多级/resizable 收口 1 条，Input OTP 函数分隔符/裁剪收口 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -77,7 +77,6 @@
 | icon | GAP | — | ConfigProvider token 注入待 F6 | 组件级 token(F6) | 组件级 token 注入能力（F6） | — |
 | image | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | image | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
-| input | DIFF | DIFF-007 | OTP 函数分隔符/裁剪 | 其他组件能力 | OTP 分隔符/裁剪为可感知格式化能力 | OTP formatter(DIFF-007) |
 | input-number | DIFF | DIFF-003 | classNames/bordered | typed styles/token | classNames 永久；bordered 为可感知形态 | classNames(DIFF-003) |
 | input-number | DIFF | DIFF-006 | formatter info 参数 | 数据/受控/高级配置 | formatter info 参数为可感知格式化能力 | formatter函数(DIFF-006) |
 | layout | DIFF | DIFF-003 | 自定义 trigger/zero-width | 其他组件能力 | 桌面可实现的能力缺口 | 自定义 trigger(DIFF-003) |
@@ -207,7 +206,7 @@
 | slider | 0 | 1 | 1 | 0 | 0 | 0 |
 | tooltip | 0 | 0 | 1 | 1 | 0 | 0 |
 | tour-mask | 0 | 1 | 0 | 0 | 5 | 0 |
-| input | 0 | 1 | 1 | 1 | 1 | 0 |
+| input | 0 | 0 | 1 | 1 | 1 | 0 |
 | empty | 0 | 0 | 2 | 2 | 0 | 0 |
 | space | 0 | 1 | 1 | 0 | 0 | 0 |
 | f0-interact | 0 | 0 | 0 | 0 | 3 | 0 |

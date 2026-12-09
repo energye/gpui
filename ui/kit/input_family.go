@@ -13,6 +13,8 @@ package kit
 // input_family.go — Input 家族子组件：TextArea / Search / Password / OTP / Group
 // （声明式 Widget，复用 Input 外壳 + textinput 内核）。
 
+import "strings"
+
 // InputTextArea builds one Input.TextArea.
 func InputTextArea(props InputTextAreaProps) Widget { return inputTextAreaWidget{props: props} }
 
@@ -270,6 +272,13 @@ func (w inputOTPWidget) CreateState() State { return &inputOTPState{props: w.pro
 type inputOTPState struct {
 	StateBase
 	props InputOTPProps
+	// cells is the live per-cell text (official valueCells): kept across
+	// rebuilds so sequential edits and paste distribution share one store.
+	cells           []string
+	cellsInit       bool
+	appliedValue    string
+	appliedValueSet bool
+	appliedLength   int
 }
 
 func (s *inputOTPState) DidUpdateWidget(old, next Widget) {
@@ -280,31 +289,24 @@ func (s *inputOTPState) DidUpdateWidget(old, next Widget) {
 
 func (s *inputOTPState) Build(ctx BuildContext) Widget {
 	p := s.props
-	n := p.Length
-	if n <= 0 {
-		n = 6
-	}
+	n := otpLength(p)
 	seed := ctx.Theme()
 	// ConfigProvider ctx：OTP 有 Size/Variant（无 VariantSet 位），显式值优先，否则随 ctx；
 	// 每格方形宽随解析后高度保持一致。
 	sz, vr, _, dis := inputScope(ctx, p.Size, p.Variant, p.Variant != "", p.Disabled)
 	r := ResolveInput(seed, InputProps{Size: sz, Variant: vr, Disabled: dis})
-	// 每格一个单字符 Input；separator 在指定索引后插分隔文本。
-	digits := make([]string, n)
 	initial := p.Value
 	if !p.ValueSet {
 		initial = p.DefaultValue
 	}
-	initial = otpFormat(p, initial)
-	for i := 0; i < n && i < len(initial); i++ {
-		digits[i] = string(initial[i])
-	}
+	s.syncCells(p, n, initial)
+	digits := s.cells
 	// mask：每格显示掩码字符（不改原始值）。
 	display := func(i int) string {
-		if p.Mask && digits[i] != "" {
+		if p.Mask && otpCellAt(digits, i) != "" {
 			return "•"
 		}
-		return digits[i]
+		return otpCellAt(digits, i)
 	}
 	var boxes []Widget
 	for i := 0; i < n; i++ {
@@ -317,31 +319,163 @@ func (s *inputOTPState) Build(ctx BuildContext) Widget {
 		ip.Value = display(i)
 		ip.ValueSet = true
 		idx := i
-		ip.OnChange = func(v string) {
-			if len([]rune(v)) > 1 {
-				v = string([]rune(v)[:1])
-			}
-			v = otpFormat(p, v)
-			digits[idx] = v
-			if p.OnInput != nil {
-				p.OnInput(append([]string(nil), digits...))
-			}
-			// 满格触发 onChange（官方语义）。
-			full := ""
-			for _, d := range digits {
-				full += d
-			}
-			full = otpFormat(p, full)
-			if len([]rune(full)) == n && p.OnChange != nil {
-				p.OnChange(full)
-			}
-		}
+		ip.OnChange = func(v string) { s.applyOTPInput(idx, v) }
 		boxes = append(boxes, Input(ip))
-		if p.Separator != "" && i < n-1 && (i+1)%3 == 0 {
-			boxes = append(boxes, Text(p.Separator, TextSize(r.FontSize)))
+		if i < n-1 {
+			if sep := otpSeparator(p, i, r.FontSize); sep != nil {
+				boxes = append(boxes, sep)
+			}
 		}
 	}
 	return RowSpacing(seed.PaddingXS, boxes...)
+}
+
+// syncCells seeds the live store from props, re-seeding on controlled value,
+// length, or first build changes; local edits survive same-prop rebuilds.
+func (s *inputOTPState) syncCells(p InputOTPProps, n int, initial string) {
+	if !s.cellsInit || s.appliedLength != n ||
+		(p.ValueSet && (!s.appliedValueSet || s.appliedValue != p.Value)) {
+		s.cells = otpCells(p, initial, n)
+		s.cellsInit = true
+		s.appliedLength = n
+	}
+	s.appliedValue = p.Value
+	s.appliedValueSet = p.ValueSet
+}
+
+// applyOTPInput mirrors official patchValue: a multi-char input (paste)
+// spreads across the following cells, then the joined value is formatted and
+// cropped to length.
+func (s *inputOTPState) applyOTPInput(index int, txt string) {
+	p := s.props
+	n := otpLength(p)
+	before := append([]string(nil), s.cells...)
+	next := otpPatchCells(p, s.cells, index, txt, n)
+	s.cells = next
+	s.SetState(func() {})
+	if p.OnInput != nil {
+		p.OnInput(otpTrimCells(next))
+	}
+	if otpCellsFull(next, n) && otpCellsChanged(before, next, n) && p.OnChange != nil {
+		p.OnChange(strings.Join(next[:n], ""))
+	}
+}
+
+// otpLength resolves the cell count (official length default 6).
+func otpLength(p InputOTPProps) int {
+	if p.Length > 0 {
+		return p.Length
+	}
+	return 6
+}
+
+// otpCells formats and rune-crops an initial value into n cells.
+func otpCells(p InputOTPProps, value string, n int) []string {
+	runes := []rune(otpFormat(p, value))
+	cells := make([]string, n)
+	for i := 0; i < n && i < len(runes); i++ {
+		cells[i] = string(runes[i])
+	}
+	return cells
+}
+
+// otpPatchCells reproduces official patchValue: fill through index, append
+// multi-char input, crop to length, trim trailing blanks, then apply the
+// formatter over the space-padded joined value.
+func otpPatchCells(p InputOTPProps, cells []string, index int, txt string, n int) []string {
+	next := make([]string, n)
+	copy(next, cells)
+	runes := []rune(txt)
+	if len(runes) <= 1 {
+		if index < n {
+			next[index] = txt
+		}
+	} else {
+		head := append([]string(nil), next[:index]...)
+		for _, r := range runes {
+			head = append(head, string(r))
+		}
+		next = head
+	}
+	if len(next) > n {
+		next = next[:n]
+	}
+	next = otpTrimCells(next)
+	joined := make([]rune, 0, len(next))
+	for _, c := range next {
+		if c == "" {
+			joined = append(joined, ' ')
+			continue
+		}
+		joined = append(joined, []rune(c)...)
+	}
+	formatted := []rune(otpFormat(p, string(joined)))
+	out := make([]string, 0, len(formatted))
+	for i, c := range formatted {
+		if c == ' ' && (i >= len(next) || next[i] == "") {
+			if i < len(next) {
+				out = append(out, next[i])
+			} else {
+				out = append(out, "")
+			}
+			continue
+		}
+		out = append(out, string(c))
+	}
+	if len(out) > n {
+		out = out[:n]
+	}
+	return out
+}
+
+func otpCellAt(cells []string, i int) string {
+	if i < 0 || i >= len(cells) {
+		return ""
+	}
+	return cells[i]
+}
+
+func otpTrimCells(cells []string) []string {
+	for len(cells) > 0 && cells[len(cells)-1] == "" {
+		cells = cells[:len(cells)-1]
+	}
+	return cells
+}
+
+func otpCellsFull(cells []string, n int) bool {
+	if len(cells) < n {
+		return false
+	}
+	for i := 0; i < n; i++ {
+		if cells[i] == "" {
+			return false
+		}
+	}
+	return true
+}
+
+func otpCellsChanged(before, after []string, n int) bool {
+	for i := 0; i < n; i++ {
+		if otpCellAt(before, i) != otpCellAt(after, i) {
+			return true
+		}
+	}
+	return false
+}
+
+// otpSeparator resolves the separator node after cell index (official
+// ReactNode/function: function wins, then static Widget, then text).
+func otpSeparator(p InputOTPProps, index int, fontSize float64) Widget {
+	if p.SeparatorRender != nil {
+		return p.SeparatorRender(index)
+	}
+	if p.SeparatorWidget != nil {
+		return p.SeparatorWidget
+	}
+	if p.Separator != "" {
+		return Text(p.Separator, TextSize(fontSize))
+	}
+	return nil
 }
 
 // otpFormat applies the official OTP formatter (identity when unset).

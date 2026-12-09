@@ -79,14 +79,14 @@ type InputProps struct {
 	// 贴边拼、共享边框；桌面用 Space.Compact 等价复用，文本等价）。
 	AddonBefore string
 	AddonAfter  string
-	Prefix       string // 前缀图标名（禁图资产：图标名等价）
-	Suffix       string // 后缀图标名
+	Prefix      string // 前缀图标名（禁图资产：图标名等价）
+	Suffix      string // 后缀图标名
 	// Spin draws a rotating loading spinner at the suffix position (Search
 	// loading); the owning state drives spinPhase via a ticker.
 	Spin      bool
-	ShowCount    bool
-	MaxLength    int
-	Count        *InputCountConfig
+	ShowCount bool
+	MaxLength int
+	Count     *InputCountConfig
 	// Multiline top-aligns affixes/clear/count for TextArea hosts (official
 	// textarea affix wrapper positions controls at the top/bottom edges).
 	Multiline    bool
@@ -182,7 +182,15 @@ type InputOTPProps struct {
 	Variant      InputVariant
 	Disabled     bool
 	Mask         bool
-	Separator    string
+	// Separator is the static text separator rendered after every cell
+	// (official ReactNode string form).
+	Separator string
+	// SeparatorWidget is a custom static node separator（official ReactNode）.
+	SeparatorWidget Widget
+	// SeparatorRender builds a per-index separator（official function form）;
+	// called with the index of the cell on its left. Takes precedence over
+	// SeparatorWidget/Separator when non-nil.
+	SeparatorRender func(index int) Widget
 	// Formatter transforms each entered/initial character (official otp
 	// formatter; e.g. strings.ToUpper). Empty = identity.
 	Formatter func(string) string

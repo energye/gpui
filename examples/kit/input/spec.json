@@ -417,7 +417,7 @@
       "table": "Input.OTP",
       "parent": "input.otp",
       "desc": "分隔符，在指定索引的输入框后渲染分隔符",
-      "kit": "InputOTPProps.Separator"
+      "kit": "InputOTPProps.Separator/SeparatorWidget/SeparatorRender"
     },
     {
       "name": "mask",
@@ -3292,13 +3292,6 @@
       "official": "id/type/htmlType/iconRender/autoComplete",
       "kit": "无 DOM 属性",
       "why": "桌面无 DOM input"
-    },
-    {
-      "id": "DIFF-007",
-      "item": "OTP 函数分隔符/裁剪",
-      "official": "separator ReactNode/function；超出裁剪(React)",
-      "kit": "formatter 已接；string separator；函数分隔符/裁剪无桌面对应",
-      "why": "C11-B：ReactNode/function 机制"
     }
   ],
   "benchmark": {
@@ -4255,6 +4248,37 @@
               {
                 "kind": "exists",
                 "anchor": "otp#6",
+                "min": 1
+              }
+            ]
+          },
+          {
+            "name": "IN-otp4 函数分隔符/裁剪",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "count",
+                "anchor": "otp#7-sep",
+                "min": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:otp#7.sep_func",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:otp#7.sep_count",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:otp#8.crop_len",
+                "expect": 6
+              },
+              {
+                "kind": "exists",
+                "anchor": "otp#8",
                 "min": 1
               }
             ]

@@ -4875,3 +4875,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/drawer` 绿；四主题双车道+指纹 0 红；api-audit 16 implemented/24 diff/red=0；coverage PASS（5 分区 17 用例 apiRows=40）；validate OK；共享钩子全窗门禁：headless 92 窗 build_fail=0/run_fail=0，真窗回归（Xephyr :99 + `GPUI_REGRESSION_ISOLATED=1`）92 窗 build_fail=0、Drawer PASS，run_fail=17 全为既有基线红（6 f0-*/anim-image/color-model/date-engine/hello/notice-queue/qrcode/spin_min/tour-mask/upload-semantics/config-provider；modal-host 已知 180s timeout NOTE）；DIFF_BACKLOG 134→133（C11-A 19 / 真实 115→114），Drawer DIFF-001 清。
 - **未做（如实标注）**：getContainer/focusable/zIndex/loading/maskClosable 旧行仍归 DIFF-002 web/宿主面；classNames/styles（DIFF-003）；push 自动嵌套检测（需 React 树 context，桌面声明式由宿主置位）；resizable 不支持 push 与拖拽同时作用时的相对量修正（push 仅偏移面板、手柄仍贴面板内缘）；PushDistance 仅数值（不支持 CSS 字符串距离），min 固定 0（官方仅有 maxSize）。
 - **提交**：本提交（`[组件] W4 Drawer：多级 push + resizable`）。
+
+### W4 Input 片：OTP 函数分隔符 + 裁剪（2026-12-09）
+
+- **实现**：`InputOTPProps` +`SeparatorWidget Widget`、`SeparatorRender func(index int) Widget`；分隔符改为每个格间渲染（index 0..length-2，官方 function separator 语义，function 优先于 static Widget/文本）；OTP 改持 live `cells` 状态，官方 `patchValue` 语义——多字符粘贴按格铺开、按 rune 裁到 `length`、尾部空格裁剪后回传 `OnInput`、满格且确有变化才触发 `OnChange`；初始 `value/defaultValue` 也按 formatter+runes 裁剪。示例 OTP 卡补 p7 函数分隔符（索引交替蓝/红，3 个 tracked separator）与 p8 `EXCEED-RANGE` 初始裁剪。
+- **冗余复盘**：复用既有 OTP 的每格 Input 外壳、RowSpacing gap 与 formatter；不新增输入内核/第二套 OTP 状态机；separator 只是 Widget 槽，不复制文本绘制；裁剪逻辑收在 `otpPatchCells` 单一函数。
+- **根因与修复层**：根因=OTP 只有 string separator 且每 3 格插入（官方每格间），输入单元格多字符被截成 1 字符、局部 digits 不持久，初始值按 byte 而非 rune 裁剪；修复在 `ui/kit/input_family.go` / `input_props.go` 组件专属层，未在示例层绕。
+- **方案取舍**：官方 ReactNode|function 映射为 `SeparatorWidget`/`SeparatorRender func(index) Widget`（Go 无 ReactNode）；function 优先、返回 nil 时该间隔无 separator；裁剪按 rune 计数，`OnInput` 保留官方稀疏数组语义（去尾部空串），OTP 焦点自动后移/选区不在本项差异范围。
+- **完美形态四象限**：逻辑 单测 U（`TestOTPCellsCrop`/`TestOTPPatchCellsPasteAndFormatter`/`TestOTPStateCallbacksAndCrop`/`TestOTPSeparatorFunctionIndex`）；视觉 Input 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 IN-otp4 函数分隔符 tracked count=3 + p8 裁剪；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/input` 绿；四主题双车道+指纹 0 红；api-audit 37 implemented/16 diff/red=0；coverage PASS（18 分区 apiRows=53）；validate OK；DIFF_BACKLOG 133→132（C11-A 19 / 真实 114→113），Input DIFF-007 清。
+- **未做（如实标注）**：OTP 焦点自动后移/方向键/选区同步未在本项扩展（既有路径保持）；classNames/styles（DIFF-005）与 web/宿主面（DIFF-006）保留；mask 仍为 bool 显示（官方 string mask 未扩展）。
+- **提交**：本提交（`[组件] W4 Input：OTP 函数分隔符 + 裁剪`）。

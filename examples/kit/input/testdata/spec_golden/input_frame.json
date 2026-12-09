@@ -49,7 +49,7 @@
    "#ffffff",
    "#ffffff",
    "#ffffff",
-   "#f9f9f9",
+   "#fafafa",
    "#e6e6e6",
    "#f8f8f8",
    "#fefefe",
@@ -263,8 +263,8 @@
  "ink_bands": [
   {
    "start": 5,
-   "end": 142,
-   "ratio": 0.005002224498243533
+   "end": 140,
+   "ratio": 0.005008897992974128
   },
   {
    "start": 157,

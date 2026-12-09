@@ -2103,3 +2103,10 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/drawer_props.go` / `drawer_render.go` / `drawer_theme.go` | `DrawerProps` +`Resizable bool`/`MaxSize float64`/`OnResizeStart func()`/`OnResize func(size float64)`/`OnResizeEnd func()`；+`Push bool`/`PushDistance float64`；+`DrawerPushDistance(p)`；`DrawerLayout` +`Dragger rendering.Rect`；`DrawerInstance.Size()`；`DrawerChrome` +`DraggerSize`/`Primary`；实例 live size + `layoutProps`/`relayout` + 拖拽手柄悬停/拖动绘制 | resizable 内缘 4px 手柄（right/left/top/bottom），拖动实时改宽/高+maxSize 钳制；push 父面板按官方 wrapper translate 内移（默认 180）；多级两级独立开合/命中 |
 | kit | `ui/kit/internal/behavior/interactive_region.go` | `InteractiveRegion.OnDragStart(x,y)`（Down 区域局部点，手柄起始判定） | 拖拽起始回调，不影响既有 OnDragMove/OnDragEnd 通道 |
+
+## 2026-12-09 修订（W4 Input：OTP 函数分隔符 + 裁剪）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/input_props.go` / `input_family.go` | `InputOTPProps` +`SeparatorWidget Widget`/`SeparatorRender func(index int) Widget`；OTP state live `cells` + `otpPatchCells`/`otpCells`/`otpSeparator`/`otpLength`；`InputOTP` 分隔符每格间渲染、函数按 index 调用 | 官方 OTP `separator` ReactNode/function 的 Go 等价（function 优先）；多字符粘贴按格铺开、按 rune 裁到 length，初始 value/defaultValue 同样裁剪；`OnInput` 稀疏数组、满格变化才 `OnChange` |
+| 示例 | `examples/kit/input/main.go` / `spec.json` | OTP 卡新增 p7 函数分隔符（tracked `otp#7-sep#i`）与 p8 超长初始值裁剪；spec `IN-otp4` | 函数分隔符 3 个索引（length=4）；裁剪演示 `EXCEED-RANGE`→`EXCEED` |
