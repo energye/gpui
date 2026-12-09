@@ -62,8 +62,8 @@ func TestSwitchFixtures_DriftGuard(t *testing.T) {
 			n++
 		}
 	}
-	if n != len(fx)*21+2 {
-		t.Fatalf("facts total = %d want %d", n, len(fx)*21+2)
+	if n != len(fx)*22+2 {
+		t.Fatalf("facts total = %d want %d", n, len(fx)*22+2)
 	}
 }
 

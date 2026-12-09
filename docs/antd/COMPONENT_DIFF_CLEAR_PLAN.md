@@ -71,7 +71,7 @@
 - Mentions：autoSize、prefix 数组 ✅ 2026-12-09（AutoSize/MinRows/MaxRows + Prefixes string[]；DIFF-006/007 清）
 - Pagination：classNames/itemRender/responsive ✅ 2026-12-09（itemRender Widget 槽；responsive A4；classNames C11 收窄）
 - Slider：tooltip 平台面 typed 配置 ✅ 2026-12-09（autoAdjustOverflow 已接；getPopupContainer 平台差异）
-- Switch：按压 inner 文字微移
+- Switch：按压 inner 文字微移 ✅ 2026-12-10（默认 4 / small 2，活动行按压位移）
 - Spin：custom indicator、包裹内容 child ✅ 2026-12-09（Indicator/Children 已接；fullscreen 近似保留）
 - Splitter：collapsible、draggerIcon/doubleClick ✅ 2026-12-09（两侧折叠/恢复、Widget 图标、300ms 双击）
 - Transfer：tree-transfer 组合（复用 Tree）、onScroll、selectionsIcon ✅ 2026-12-09（PanelRender+Tree 示例、OnScroll、SelectionsIcon）

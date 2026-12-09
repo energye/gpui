@@ -215,3 +215,16 @@ func TestSwitch_RTLMirror(t *testing.T) {
 		t.Fatalf("ltr mirror = %v want 10", got)
 	}
 }
+
+// TestSwitchPressShift pins the official :active inner micro-shift values.
+func TestSwitchPressShift(t *testing.T) {
+	seed := theme.DefaultTokens()
+	p := DefaultSwitchProps()
+	if got := ResolveSwitch(seed, p).PressShift; got != 4 {
+		t.Fatalf("medium press shift = %v want trackPadding*2=4", got)
+	}
+	p.Size = SwitchSizeSmall
+	if got := ResolveSwitch(seed, p).PressShift; got != seed.MarginXXS/2 {
+		t.Fatalf("small press shift = %v want marginXXS/2=%v", got, seed.MarginXXS/2)
+	}
+}

@@ -2213,3 +2213,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/tabs_props.go` / `tabs_render.go` / `tabs_theme.go` | `TabsProps` +`AddIcon`/`RemoveIcon`；`TabItem` +`ClosableSet`/`CloseIcon`；`TabsInstance` closeRects/addRect/closeRegions/addRegion + CloseCount/AddFrac/CloseFrac | nav-add 40×40 + tab-remove 热点；OnEdit add/remove 接通；cardGutter=2、colorBorderSecondary |
+
+## 2026-12-10 修订（W4 Switch：按压 inner 文字微移）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/switch_theme.go` / `switch_render.go` | `ResolvedSwitch` +`PressShift float64` | 官方 :active inner margin：默认 4 / small 2；文字活动行按压微移 |

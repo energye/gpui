@@ -10,8 +10,8 @@
 
 // Switch 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
 // wave 已实现/checkedChildren 图标与组合 face（DIFF-002）/loading
-// classNames+styles 剩余面（DIFF-005 C11）/RTL（DIFF-006）/按压 inner 微移
-// （DIFF-007）挂账。
+// classNames+styles 剩余面（DIFF-005 C11）/RTL（DIFF-006）挂账；按压 inner
+// 微移已接（官方 active margin ±trackPadding*2 / small ±marginXXS/2）。
 //
 //	go run ./examples/kit/switch [-spec-auto|--audit|-fp baseline|check|restyle] [-theme ...]
 
@@ -121,6 +121,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"handle_bg"] = r.HandleBg
 		out[id+"loading_icon_size"] = r.LoadingIconSize
 		out[id+"disabled_opacity"] = r.DisabledOpacity
+		out[id+"press_shift"] = r.PressShift
 	}
 	out["sw#0.checked"] = swLive0
 	out["sw#2.checked"] = swLive2
@@ -160,8 +161,8 @@ func switchPageMeta() doc.Meta {
 		What: []string{
 			"开关（对齐 antd Switch 6.5.1：受控/非受控切换、small 档、disabled/loading 态）",
 			"几何全对齐官方 prepareComponentToken：trackHeight=fontSize×lineHeight=22、handle=18、minWidth=44、innerMin/Max=9/24",
-			"五态实例模式：轨道底/把手位/按压拉伸 30%/文字摆位读活态零重建",
-			"未实现：classNames 剩余面；wave 波纹已实现",
+			"五态实例模式：轨道底/把手位/按压拉伸 30%/按压 inner 文字微移（4/2）/文字摆位读活态零重建",
+			"未实现：classNames 剩余面（C11）；wave 波纹与按压 inner 微移已实现",
 		},
 		Demos: []doc.Demo{
 			{Title: swBasic, Note: "官方 basic：非受控翻转+onChange；受控行只回调不落库（index.test 语义镜像）。", Build: func(ctx kit.BuildContext) kit.Widget { return swRow(swBasic) }},

@@ -5073,3 +5073,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tabs` 绿；四主题 `-spec-auto`/`--audit`/`-fp check` 全绿；officialcheck 四主题各 10 行 0 红 0 unmatched；api-audit 25 implemented/11 diff/red=0；coverage PASS（5 分区 9 用例 apiRows=36）；validate OK；DIFF_BACKLOG 119→118（C11-A 19 / 真实 100→99），Tabs DIFF-002 清。
 - **未做（如实标注）**：overflow 折叠/placement/自定义 bar（DIFF-003）；classNames/styles 平台面保留。
 - **提交**：本提交（`[组件] W4 Tabs：editable-card 增删`）。
+
+### W4 Switch 片：按压 inner 文字微移（2026-12-10）
+
+- **实现**：`ResolvedSwitch` +`PressShift`（默认 trackPadding×2=4、small marginXXS/2=2）；`layoutTexts` 活动行在 `:active`（pressed 且非 muted）时 checked 左移/未选右移，`repaintState` 同步重摆位；示例 facts 增 `press_shift`，SW-b1/SW-s1 断言 4/2。
+- **冗余复盘**：复用既有五态 region 的 pressed 状态与文字摆位函数，不新建渲染节点、不复制状态机；仅一处位移分支。
+- **根因与修复层**：根因=文字行只按 checked 态摆位，无官方 `:active` inner margin 微移；修复在 `switch_render.go`/`switch_theme.go` 组件层。
+- **方案取舍**：按压位移按官方两条规则分档（默认 trackPadding×2、small marginXXS/2）；只作用于活动行，非活动行仍藏于把手侧。
+- **完美形态四象限**：逻辑 `TestSwitchPressShift`；视觉四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ≤3；交互既有 B-sw1/3/4/5 翻转/禁用/loading 用例保持；动态 spinner/wave 不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/switch` 绿；四主题 `-spec-auto`/`--audit` failed=0；`-fp` 四主题重建后 check 0 红（存量基线自 12-07 后累积差异一并刷新，非本片引入——移除本片代码仍 Δ39 复现）；api-audit 13 implemented/1 diff/red=0；coverage PASS；validate OK；DIFF_BACKLOG 118→117（C11-A 19 / 真实 99→98），Switch DIFF-007 清。
+- **未做（如实标注）**：classNames/styles 剩余面（DIFF-005 C11）；RTL DIFF-006 保留。
+- **提交**：本提交（`[组件] W4 Switch：按压 inner 文字微移`）。

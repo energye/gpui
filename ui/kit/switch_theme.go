@@ -42,6 +42,9 @@ type ResolvedSwitch struct {
 	MinMargin float64
 	MaxMargin float64
 	Small     bool
+	// PressShift is the official :active inner micro-shift: default
+	// trackPadding*2 (4), small marginXXS/2 (2).
+	PressShift float64
 	// 五态底色：未选 quaternary/悬停 tertiary；已选 primary/悬停 primaryHover.
 	TrackBg             theme.Color
 	TrackBgHover        theme.Color
@@ -100,9 +103,11 @@ func ResolveSwitch(seed theme.Tokens, p SwitchProps) ResolvedSwitch {
 		r.Height, r.MinWidth, r.Handle = r.TrackHeightSM, r.TrackMinWidthSM, r.HandleSizeSM
 		r.MinMargin, r.MaxMargin = r.InnerMinMarginSM, r.InnerMaxMarginSM
 		r.LoadingIconSize = seed.FontSizeIcon * 0.75
+		r.PressShift = seed.MarginXXS / 2
 	} else {
 		r.Height, r.MinWidth, r.Handle = r.TrackHeight, r.TrackMinWidth, r.HandleSize
 		r.MinMargin, r.MaxMargin = r.InnerMinMargin, r.InnerMaxMargin
+		r.PressShift = r.TrackPadding * 2
 	}
 	return r
 }

@@ -1011,13 +1011,6 @@
       "official": "root/content/indicator 三节点任意覆盖",
       "kit": "类型化最小面（styles.root.background→TrackBg）；content/indicator 挂账",
       "why": "C11"
-    },
-    {
-      "id": "DIFF-007",
-      "item": "按压 inner 文字微移面",
-      "official": "active 时 inner margin ±2×trackPadding",
-      "kit": "按压把手 -30% 拉伸已实现；inner 微移挂账",
-      "why": "能力增量"
     }
   ],
   "benchmark": {
@@ -1177,6 +1170,12 @@
                 "kind": "fact",
                 "expr": "fact:sw#0.handle_bg",
                 "expect": "token:colorWhite"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#0.press_shift",
+                "expect": 4,
+                "note": "active inner margin=tracePadding*2"
               }
             ]
           },
@@ -1463,6 +1462,12 @@
                 "kind": "fact",
                 "expr": "fact:sw#5.max_margin",
                 "expect": 18
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sw#5.press_shift",
+                "expect": 2,
+                "note": "small active margin=marginXXS/2"
               }
             ]
           },

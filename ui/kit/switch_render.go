@@ -246,6 +246,13 @@ func (in *SwitchInstance) layoutTexts(canvas *rendering.AbsoluteBox) {
 		} else {
 			x = r.MinMargin
 		}
+		if active && in.pressedActive() && !in.muted() {
+			if checked {
+				x -= r.PressShift
+			} else {
+				x += r.PressShift
+			}
+		}
 		x = in.mirrorX(switchWidth(in), x, contentW)
 		if row.icon != nil {
 			// RTL：图标仍在文案前（inline 方向反转后为右侧）——整块镜像后
@@ -429,11 +436,13 @@ func (in *SwitchInstance) toggle() {
 	in.repaintState()
 }
 
-// repaintState repaints paint-only faces on hover/active flip.
+// repaintState repaints paint-only faces and re-seats the inner text row on
+// hover/active flip（官方 :active inner margin 微移）.
 func (in *SwitchInstance) repaintState() {
 	if in.track != nil {
 		in.track.MarkNeedsPaint()
 	}
+	in.reposition()
 }
 
 // Outer returns the render root.
