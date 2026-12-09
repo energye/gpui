@@ -2201,3 +2201,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/tooltip_props.go` / `tooltip_render.go` / `tooltip_state.go` | `TooltipProps` +`ContentWidget Widget`/`IconWidget Widget`；+`TooltipHasContent`；`SetContentSize`/`popupContentWidget`；state detached measure | 自定义内容/图标进入气泡并按尺寸布局；无槽保持原 face 直出 |
+
+## 2026-12-09 修订（W4 Dropdown：子菜单/嵌套/额外节点）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/dropdown_props.go` / `dropdown_render.go` | `DropdownMenuItem` +`Children []DropdownMenuItem`/`Extra string`；`DropdownInstance` submenu face/subPopupID/onMenuHover/onSubTap | 一级子菜单 Right popup、extra 右对齐文本；根/子菜单共用 paintItems |

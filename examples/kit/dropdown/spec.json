@@ -334,13 +334,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "子菜单/嵌套与额外节点",
-      "official": "Menu SubMenu 多级嵌套 + item extra 右侧节点",
-      "kit": "单层菜单；子菜单/extra 挂账",
-      "why": "依赖 Menu 子菜单能力（P1）"
-    },
-    {
       "id": "DIFF-002",
       "item": "web 专属/contextMenu",
       "official": "popupRender/getPopupContainer/destroyOnHidden/contextMenu 右键",
@@ -428,6 +421,7 @@
         "基本",
         "弹出位置",
         "箭头",
+        "子菜单/额外节点",
         "功能 API 表"
       ],
       "apiRows": 17,
@@ -1089,6 +1083,64 @@
               }
             ],
             "mode": "real-window"
+          }
+        ]
+      },
+      {
+        "name": "子菜单/额外节点",
+        "cases": [
+          {
+            "name": "DD-sb1 子菜单/extra 面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dd#17.has_submenu",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dd#17.has_extra",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "DD-sb2 悬停子菜单出流",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "dd#17"
+              },
+              {
+                "hover": {
+                  "anchor": "dd#17"
+                }
+              },
+              {
+                "waitFor": "ms:250"
+              },
+              {
+                "hover": {
+                  "anchor": "dd#17.popup",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "dd#17.popup.sub",
+                "min": 1
+              }
+            ]
           }
         ]
       },

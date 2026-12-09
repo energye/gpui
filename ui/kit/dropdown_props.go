@@ -20,24 +20,28 @@ type DropdownMenuItem struct {
 	Disabled bool
 	Danger   bool // 危险项（colorError 文字）
 	Divider  bool // 分隔线
+	// Children makes this item a submenu（官方 Menu SubMenu 嵌套）.
+	Children []DropdownMenuItem
+	// Extra is the right-aligned extra node text（官方 item.extra 的文本等价）.
+	Extra string
 }
 
 // DropdownProps configures one Dropdown.
 type DropdownProps struct {
-	Items      []DropdownMenuItem
-	Arrow      bool
-	ArrowSet   bool
-	Disabled   bool
-	Placement  TooltipPlacement
-	Trigger    string // click | hover | contextMenu（默认 hover）
-	Open       bool
-	OpenSet    bool
-	Child      Widget
-	OnClick    func(DropdownMenuItem)
-	OnOpenChange func(bool)
+	Items           []DropdownMenuItem
+	Arrow           bool
+	ArrowSet        bool
+	Disabled        bool
+	Placement       TooltipPlacement
+	Trigger         string // click | hover | contextMenu（默认 hover）
+	Open            bool
+	OpenSet         bool
+	Child           Widget
+	OnClick         func(DropdownMenuItem)
+	OnOpenChange    func(bool)
 	MouseEnterDelay float64
 	MouseLeaveDelay float64
-	TrackID    string
+	TrackID         string
 }
 
 // DefaultDropdownProps returns antd 6.5.1 aligned defaults.

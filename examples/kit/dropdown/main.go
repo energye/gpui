@@ -40,13 +40,14 @@ const (
 	ddBasic = "基本"
 	ddPlace = "弹出位置"
 	ddArrow = "箭头"
+	ddSub   = "子菜单/额外节点"
 )
 
 var (
-	ddWin      *kit.Window
-	ddLive0    bool
-	ddClicked  string
-	ddClicks   int
+	ddWin     *kit.Window
+	ddLive0   bool
+	ddClicked string
+	ddClicks  int
 )
 
 type ddFixture struct {
@@ -131,6 +132,16 @@ func ddFixtures() []ddFixture {
 	flipB.Child = kit.Text("FlipB", kit.TextSize(14))
 	add("dd#16", ddPlace, "FlipB", flipB)
 
+	sub := def
+	sub.Items = []kit.DropdownMenuItem{
+		{Key: "1", Label: "1st menu item", Extra: "⌘K"},
+		{Key: "sub", Label: "Submenu", Children: []kit.DropdownMenuItem{{Key: "s1", Label: "Sub item 1"}, {Key: "s2", Label: "Sub item 2", Disabled: true}}},
+		{Key: "2", Label: "2nd menu item"},
+	}
+	sub.OnOpenChange = func(o bool) { ddLive0 = o }
+	sub.OnClick = func(it kit.DropdownMenuItem) { ddClicked = it.Key; ddClicks++ }
+	add("dd#17", ddSub, "Submenu", sub)
+
 	return out
 }
 
@@ -178,6 +189,17 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"placement"] = string(f.Props.Placement)
 		out[id+"arrow"] = kit.DropdownArrowVisible(f.Props)
 		out[id+"item_count"] = float64(len(f.Props.Items))
+		hasSub, hasExtra := false, false
+		for _, it := range f.Props.Items {
+			if len(it.Children) > 0 {
+				hasSub = true
+			}
+			if it.Extra != "" {
+				hasExtra = true
+			}
+		}
+		out[id+"has_submenu"] = hasSub
+		out[id+"has_extra"] = hasExtra
 		if inst := kit.BuildDropdown(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
 			w, h := inst.MenuSize()
@@ -225,12 +247,13 @@ func ddPageMeta() doc.Meta {
 			"下拉菜单（对齐 antd Dropdown 6.5.1：菜单列表 + 图标/禁用/危险项 + placement 12 向 + arrow）",
 			"几何官方读数：菜单 padding=4、radius=8、bg=colorBgElevated；菜单项高 controlHeight（32/28）、纵向内距 5/4、横向 12、圆角 4；图标 fontSizeSM（12/10）+盒宽 2、图标间距 marginXS（8/4）；菜单与触发区偏移 4；箭头 16×16",
 			"菜单走 F4 PopupHost 出流：12 向 placement + 视口 flip/shift；菜单项命中在气泡内容内路由",
-			"未实现（声明差异）：子菜单/嵌套、额外节点 extra、contextMenu 右键、popupRender/destroyOnHidden、classNames/styles、动效",
+			"子菜单/嵌套：item.Children（一级子菜单弹层）；额外节点：item.Extra 右侧文本；contextMenu/popupRender/classNames/动效保留",
 		},
 		Demos: []doc.Demo{
 			{Title: ddBasic, Note: "官方 basic：4 项（含图标禁用/禁用/危险项）。", Build: func(ctx kit.BuildContext) kit.Widget { return ddRow(ddBasic) }},
 			{Title: ddPlace, Note: "官方 placement：12 个方向。", Build: func(ctx kit.BuildContext) kit.Widget { return ddRow(ddPlace) }},
 			{Title: ddArrow, Note: "官方 arrow：带箭头菜单。", Build: func(ctx kit.BuildContext) kit.Widget { return ddRow(ddArrow) }},
+			{Title: ddSub, Note: "子菜单/额外节点：Submenu 嵌套 + item.Extra 右侧文本。", Build: func(ctx kit.BuildContext) kit.Widget { return ddRow(ddSub) }},
 		},
 		API: dropdownAPITable(),
 	}

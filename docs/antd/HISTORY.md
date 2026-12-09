@@ -5051,3 +5051,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tooltip` 绿；四主题双车道+指纹 0 红；api-audit 11 implemented/14 diff/red=0；coverage PASS（8 分区 cases=24 apiRows=25）；validate OK；DIFF_BACKLOG 120 维持（Tooltip 无独立内容差异台账）。
 - **未做（如实标注）**：title 函数/任意嵌套 ReactNode 仅 Widget slot；web 专属/classNames/动效·locale 保留。
 - **提交**：本提交（`[组件] W4 Tooltip：Content/Icon Widget 槽`）。
+
+### W4 Dropdown 片：子菜单/嵌套/额外节点（2026-12-09）
+
+- **实现**：`DropdownMenuItem` +`Children []DropdownMenuItem`/`Extra string`；菜单项绘制右侧 extra 文本与子菜单 chevron；`DropdownInstance` 增一级子菜单 PopupEntry（`<popup>.sub`，Right placement），`onMenuHover` 按项打开/关闭，`onSubTap` 选择子项；示例 dd#17 Submenu + Extra。
+- **冗余复盘**：子菜单复用现有菜单项绘制/命中/PopupHost registry，不复制 Menu 组件树；extra 只是菜单项右侧文本，不新建节点；根菜单与子菜单共用 `paintItems`。
+- **根因与修复层**：根因=Items 只有单层字段，菜单绘制/命中无 Children/Extra 分支；修复在 dropdown props/render 组件层，未在示例拼假子菜单。
+- **方案取舍**：仅实现一级子菜单（Children 递归数据保留，视觉嵌套后续可扩）；extra 为文本等价（官方 ReactNode 的桌面最小面）；子菜单 popup 用 Right placement/Gap0，父菜单关闭时同步清理；contextMenu/popupRender 保留。
+- **完美形态四象限**：逻辑 既有 Dropdown 测试 + `DD-sb1` facts；视觉 Dropdown 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 DD-sb2 悬停子菜单出流 `dd#17.popup.sub`；动态 slide-up 入场保持。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/dropdown` 绿；四主题双车道+指纹 0 红；api-audit 7 implemented/10 diff/red=0；coverage PASS（6 分区 cases=24 apiRows=17）；validate OK；DIFF_BACKLOG 120→119（C11-A 19 / 真实 101→100），Dropdown DIFF-001 清。
+- **未做（如实标注）**：多级嵌套超过一级、extra 任意 Widget/ReactNode、contextMenu/popupRender、classNames/动效/locale 保留。
+- **提交**：本提交（`[组件] W4 Dropdown：子菜单/嵌套/额外节点`）。

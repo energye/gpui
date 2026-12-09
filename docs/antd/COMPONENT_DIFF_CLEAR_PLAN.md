@@ -60,7 +60,7 @@
 - Menu：item Widget/Extra 渲染槽
 - Steps：iconRender
 - Drawer：多级/resizable ✅ 2026-12-09（push 位移 + 内缘拖拽手柄/maxSize/回调；DIFF-001 清）
-- Dropdown：子菜单/嵌套/额外节点
+- Dropdown：子菜单/嵌套/额外节点 ✅ 2026-12-09（一级子菜单 + extra 文本）
 - Tabs：editable-card 增删、overflow/placement/自定义 bar
 - Upload：裁剪、OSS 直传（业务接入）
 - Watermark：onRemove、zIndex

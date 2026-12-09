@@ -38,6 +38,10 @@ type DropdownInstance struct {
 	menuW, menuH float64
 	contentW     float64
 	icons        []*rendering.RenderBox
+	subFace      *rendering.RenderBox
+	subW, subH   float64
+	subIndex     int
+	subPopupID   string
 
 	actual             overlay.Placement
 	originX, originY   float64
@@ -57,6 +61,7 @@ func BuildDropdown(ctx ScopeCtx, p DropdownProps) *DropdownInstance {
 	c := ctx.Normalize()
 	in := &DropdownInstance{props: p, ctx: c, r: ResolveDropdown(c.Theme, p)}
 	in.popupID = p.TrackID + ".popup"
+	in.subPopupID = in.popupID + ".sub"
 	if p.TrackID == "" {
 		in.popupID = fmt.Sprintf("dropdown-popup-%p", in)
 	}
@@ -104,6 +109,24 @@ func (in *DropdownInstance) measureMenu() {
 			in.icons[i] = prim.NewCustomPaint(r.IconSize, r.IconSize, func(pc *rendering.PaintContext, size rendering.Size) {
 				prim.PaintAntdIcon(pc, size.Width, glyph, th, col, col, false)
 			}, true, nil)
+		}
+		if w > maxText {
+			maxText = w
+		}
+	}
+	for _, it := range in.props.Items {
+		if it.Divider {
+			continue
+		}
+		w := probe.MeasureWidth(it.Label)
+		if it.Icon != "" {
+			w += r.IconW + r.IconGap
+		}
+		if it.Extra != "" {
+			w += probe.MeasureWidth(it.Extra) + r.ItemPadH*2
+		}
+		if len(it.Children) > 0 {
+			w += r.FontSize // submenu arrow reserve
 		}
 		if w > maxText {
 			maxText = w
@@ -159,13 +182,98 @@ func (in *DropdownInstance) syncPopup() {
 	in.originX, in.originY = res.X, res.Y
 	in.anchorCx = (win.Min.X + win.Max.X) / 2
 	in.anchorCy = (win.Min.Y + win.Max.Y) / 2
-	content := GestureBox(renderObjectWidget{ro: in.face}, GestureProps{Label: in.popupID, OnTapAt: in.onTapAt})
+	content := GestureBox(renderObjectWidget{ro: in.face}, GestureProps{Label: in.popupID, OnTapAt: in.onTapAt, OnHoverPoint: in.onMenuHover})
 	in.popups.Set(in.popupID, PopupEntry{
 		Anchor: anchor, Width: in.menuW, Height: in.menuH,
 		Motion:    "slide-up",
 		Placement: place, Gap: in.r.Gap, Overflow: in.ctx.PopupOverflow, Content: content, OnDismiss: in.dismiss,
 		OnHoverInside: in.cancelDelay,
 	})
+	in.syncSubPopup()
+}
+
+// onMenuHover opens the submenu under the hovered item.
+func (in *DropdownInstance) onMenuHover(x, y float64) {
+	idx := int((y - in.r.Pad) / in.r.ItemH)
+	if idx < 0 || idx >= len(in.props.Items) || len(in.props.Items[idx].Children) == 0 {
+		if in.subIndex >= 0 {
+			in.subIndex = -1
+			in.subFace = nil
+			if in.popups != nil {
+				in.popups.Clear(in.subPopupID)
+			}
+		}
+		return
+	}
+	if idx == in.subIndex {
+		return
+	}
+	in.subIndex = idx
+	in.buildSubFace(in.props.Items[idx].Children)
+	in.syncSubPopup()
+}
+
+// buildSubFace lays out a one-level submenu（nested children recurse visually
+// as one more level through the same render path）.
+func (in *DropdownInstance) buildSubFace(items []DropdownMenuItem) {
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	maxText := 0.0
+	for _, it := range items {
+		if it.Divider {
+			continue
+		}
+		w := probe.MeasureWidth(it.Label)
+		if it.Extra != "" {
+			w += probe.MeasureWidth(it.Extra) + in.r.ItemPadH*2
+		}
+		if len(it.Children) > 0 {
+			w += in.r.FontSize
+		}
+		if w > maxText {
+			maxText = w
+		}
+	}
+	in.subW = maxText + in.r.ItemPadH*2 + in.r.Pad*2
+	in.subH = in.r.Pad*2 + float64(len(items))*in.r.ItemH
+	if in.subH < in.r.Pad*2+in.r.ItemH {
+		in.subH = in.r.Pad*2 + in.r.ItemH
+	}
+	in.subFace = prim.NewCustomPaint(in.subW, in.subH, func(pc *rendering.PaintContext, size rendering.Size) {
+		in.paintItems(pc, size, items)
+	}, true, nil)
+	in.subFace.SetDebugName("dropdown-sub-" + in.props.TrackID)
+}
+
+// syncSubPopup registers/clears the submenu popup.
+func (in *DropdownInstance) syncSubPopup() {
+	if in.popups == nil {
+		return
+	}
+	if !in.open || in.subIndex < 0 || in.subFace == nil || in.subIndex >= len(in.props.Items) {
+		in.popups.Clear(in.subPopupID)
+		return
+	}
+	anchor := in.originX + in.menuW
+	y := in.originY + in.scroll + in.r.Pad + float64(in.subIndex)*in.r.ItemH
+	if anchor <= 0 {
+		return
+	}
+	subAnchor := rendering.Rect{Min: rendering.Point{X: anchor, Y: y}, Max: rendering.Point{X: anchor + 1, Y: y + in.r.ItemH}}
+	content := GestureBox(renderObjectWidget{ro: in.subFace}, GestureProps{Label: in.subPopupID, OnTapAt: func(x, y float64) { in.onSubTap(x, y) }})
+	in.popups.Set(in.subPopupID, PopupEntry{Anchor: subAnchor, Width: in.subW, Height: in.subH,
+		Placement: overlay.Right, Gap: 0, Overflow: in.ctx.PopupOverflow, Content: content, OnDismiss: in.dismiss})
+}
+
+func (in *DropdownInstance) onSubTap(x, y float64) {
+	idx := int((y - in.r.Pad) / in.r.ItemH)
+	items := in.props.Items[in.subIndex].Children
+	if idx < 0 || idx >= len(items) || items[idx].Divider || items[idx].Disabled {
+		return
+	}
+	if in.props.OnClick != nil {
+		in.props.OnClick(items[idx])
+	}
+	in.SetOpen(false)
 }
 
 // dismiss closes the menu (outside click via window popup hook).
@@ -225,6 +333,12 @@ func (in *DropdownInstance) onTapAt(x, y float64) {
 	if it.Divider || it.Disabled {
 		return
 	}
+	if len(it.Children) > 0 {
+		in.subIndex = idx
+		in.buildSubFace(it.Children)
+		in.syncSubPopup()
+		return
+	}
 	if in.props.OnClick != nil {
 		in.props.OnClick(it)
 	}
@@ -243,21 +357,34 @@ func (in *DropdownInstance) paintMenu(pc *rendering.PaintContext, size rendering
 	if DropdownArrowVisible(in.props) {
 		in.paintArrow(pc)
 	}
-	for i, it := range in.props.Items {
+	in.paintItems(pc, size, in.props.Items)
+}
+
+// paintItems draws one menu list（shared by root menu and submenus）.
+func (in *DropdownInstance) paintItems(pc *rendering.PaintContext, size rendering.Size, items []DropdownMenuItem) {
+	r := in.r
+	for i, it := range items {
 		y := r.Pad + float64(i)*r.ItemH
 		if it.Divider {
 			rendering.FillRect(pc, r.Pad, y+r.ItemH/2, size.Width-r.Pad*2, 1, r.SplitColor.R, r.SplitColor.G, r.SplitColor.B, r.SplitColor.A)
 			continue
 		}
 		x := r.Pad + r.ItemPadH
-		if it.Icon != "" {
-			if i < len(in.icons) && in.icons[i] != nil {
-				pc.PaintChildAt(in.icons[i], x, y+(r.ItemH-r.IconSize)/2)
-			}
+		if it.Icon != "" && i < len(in.icons) && in.icons[i] != nil {
+			pc.PaintChildAt(in.icons[i], x, y+(r.ItemH-r.IconSize)/2)
 			x += r.IconW + r.IconGap
 		}
 		col := in.itemColor(it)
 		in.paintText(pc, it.Label, x, y+r.ItemPadV, r.FontSize, col)
+		if it.Extra != "" {
+			ew := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face}).MeasureWidth(it.Extra)
+			in.paintText(pc, it.Extra, size.Width-r.Pad-r.ItemPadH-ew, y+r.ItemPadV, r.FontSize, r.DisabledColor)
+		}
+		if len(it.Children) > 0 {
+			ax := size.Width - r.Pad - r.ItemPadH - r.FontSize
+			albl := prim.NewLabel(prim.LabelProps{Text: "›", Style: prim.TextStyle{FontSize: r.FontSize, Color: col, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+			pc.PaintChildAt(albl, ax, y+r.ItemPadV)
+		}
 	}
 }
 
