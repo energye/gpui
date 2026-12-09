@@ -2273,13 +2273,6 @@
       "official": "饱和度/明度双轴渐变块、透明度棋盘格底、slider 手柄 hover/focus 缩放环",
       "kit": "饱和度块=纯色相+左半白覆盖近似、透明度条无棋盘格、手柄仅 active 主色环（无 hover/focus 缩放）",
       "why": "绘制近似（交互与数值语义一致），视觉精细度如实声明"
-    },
-    {
-      "id": "DIFF-008",
-      "item": "format 选择器",
-      "official": "面板 format 下拉 Select（HEX/HSB/RGB）",
-      "kit": "点击 format 文本循环 HEX→HSB→RGB（无下拉弹层）；onFormatChange 回调同官方",
-      "why": "下拉弹层与弹层内嵌套选择器未实现，循环为等价控制动词"
     }
   ],
   "benchmark": {
@@ -3415,7 +3408,7 @@
             ]
           },
           {
-            "name": "CP-i2 format 选择循环",
+            "name": "CP-i2 format 下拉选择",
             "mode": "real-window",
             "given": {
               "scrollTo": "cp#0"
@@ -3450,7 +3443,7 @@
                   "anchor": "cp-popup-cp#0",
                   "frac": [
                     0.059829,
-                    0.926174
+                    0.88
                   ]
                 }
               },
@@ -3462,8 +3455,8 @@
               {
                 "kind": "fact",
                 "expr": "fact:cp#0.live_format",
-                "expect": "rgb",
-                "note": "HEX→HSB→RGB 循环"
+                "expect": "hsb",
+                "note": "format 下拉选择 HSB"
               }
             ]
           },

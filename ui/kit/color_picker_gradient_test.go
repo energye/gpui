@@ -366,12 +366,19 @@ func TestColorPickerFormatCycle(t *testing.T) {
 	}
 	fx, fy, _, _ := in.formatRect()
 	in.onPanelTapAt(fx+2, fy+2)
-	if in.effectiveFormat() != ColorPickerHsb {
-		t.Fatalf("after click = %v want hsb", in.effectiveFormat())
+	if !in.formatOpen {
+		t.Fatal("format selector click should open dropdown")
+	}
+	opts := in.formatDropdownRects()
+	in.onPanelTapAt(opts[1].X+2, opts[1].Y+2)
+	if in.effectiveFormat() != ColorPickerHsb || in.formatOpen {
+		t.Fatalf("after select = %v open=%v want hsb/closed", in.effectiveFormat(), in.formatOpen)
 	}
 	in.onPanelTapAt(fx+2, fy+2)
+	opts = in.formatDropdownRects()
+	in.onPanelTapAt(opts[2].X+2, opts[2].Y+2)
 	if in.effectiveFormat() != ColorPickerRgb {
-		t.Fatalf("after 2nd click = %v want rgb", in.effectiveFormat())
+		t.Fatalf("after 2nd select = %v want rgb", in.effectiveFormat())
 	}
 	if len(got) != 2 || got[0] != ColorPickerHsb || got[1] != ColorPickerRgb {
 		t.Fatalf("OnFormatChange = %v", got)

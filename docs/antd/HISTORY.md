@@ -4996,3 +4996,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/progress` 绿；四主题双车道+指纹 0 红；api-audit 18 implemented/2 diff/red=0；coverage PASS（9 分区 cases=15 apiRows=20）；validate OK；DIFF_BACKLOG 124→123（C11-A 19 / 真实 105→104），Progress DIFF-003 清。
 - **未做（如实标注）**：classNames/styles（DIFF-002）保留 C11；inner 文本 bright/对比色判定未做；size 元组/对象形态未扩展。
 - **提交**：本提交（`[组件] W4 Progress：percentPosition + gapPlacement`）。
+
+### W4 ColorPicker 片：format 选择器下拉（2026-12-09）
+
+- **实现**：ColorPicker 面板 format 控件从“点击循环”改为官方下拉菜单：`formatOpen` 状态、`formatOptions`（HEX/HSB/RGB）、下拉项绘制/命中、选中后 `setFormat` 关闭并触发 `OnFormatChange`；面板高度随下拉展开扩展；`FormatOpen/FormatRect` 暴露事实；补 format 单测为下拉选择。
+- **冗余复盘**：复用现有 `formatRect`/输入行布局与面板绘制，只把触发动作从 cycle 改为 open menu；`cycleFormat` 保留为兼容控制，不新增第二套格式状态；无新组件。
+- **根因与修复层**：根因=format 只有点击循环占位、无下拉选项命中；修复在 `color_picker_input.go`/`color_picker_render.go` 组件层，未在示例层绕。
+- **方案取舍**：下拉为面板内绘制/命中（非 PopupHost 子弹层，避免嵌套 popup 坐标）；选项固定 HEX/HSB/RGB 顺序；面板高度按 `formatOpen` 增加选项高度；`cycleFormat` 兼容旧调用。
+- **完美形态四象限**：逻辑 单测 U（`TestColorPickerFormatCycle` 改为打开/选项/回调）；视觉 ColorPicker 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 CP-i2 打开下拉选 HSB 后 live_format=hsb；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/color-picker` 绿；四主题双车道+指纹 0 红；api-audit 17 implemented/17 diff/red=0；coverage PASS（10 分区 cases=39 apiRows=34）；validate OK；DIFF_BACKLOG 123→122（C11-A 19 / 真实 104→103），ColorPicker DIFF-008 清。
+- **未做（如实标注）**：面板绘制近似（DIFF-007）保留；EyeDropper/Color 方法表/web 专属等平台差异不变；下拉为面板内菜单，不引入独立嵌套 PopupHost。
+- **提交**：本提交（`[组件] W4 ColorPicker：format 选择器下拉`）。

@@ -44,6 +44,7 @@ type ColorPickerInstance struct {
 	modeOverride string
 	// formatState: 面板 format 选择（""=props.Format/默认 hex）。
 	formatState ColorPickerFormat
+	formatOpen  bool
 	// 面板输入区：canvas 上叠放的键入编辑器（官方 ColorInput）。
 	panelCanvas *rendering.AbsoluteBox
 	inputs      map[string]*typedInput
@@ -461,12 +462,23 @@ func (in *ColorPickerInstance) onPanelTapAt(x, y float64) {
 		return
 	}
 	// 颜色输入行：format 循环 / 字段聚焦 / 数字步进器。
+	// format 下拉：打开时优先命中选项（官方 Select dropdown）。
+	if !in.props.DisabledFormat && in.formatOpen {
+		for _, f := range in.formatDropdownRects() {
+			if x >= f.X && x <= f.X+f.W && y >= f.Y && y <= f.Y+f.H {
+				in.setFormat(ColorPickerFormat(f.Kind))
+				return
+			}
+		}
+		in.formatOpen = false
+		in.refresh()
+	}
 	iy := in.panelInputTop()
 	if y >= iy && y <= iy+in.r.InputRowH {
 		if !in.props.DisabledFormat {
 			fx, fy, fw, fh := in.formatRect()
 			if x >= fx && x <= fx+fw && y >= fy && y <= fy+fh {
-				in.cycleFormat()
+				in.toggleFormat()
 				return
 			}
 		}
@@ -811,6 +823,32 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 				break
 			}
 			rendering.FillRoundRect(pc, in.mxBox(px, r.PresetColorSize, size.Width), py0, r.PresetColorSize, r.PresetColorSize, r.RadiusSM, float64(pr)/255, float64(pg)/255, float64(pb)/255, pa)
+		}
+	}
+	// format 下拉菜单（打开时覆盖在输入区下方，保证最后绘制在最上层）。
+	if in.formatOpen && !in.props.DisabledFormat {
+		opts := in.formatDropdownRects()
+		if len(opts) > 0 {
+			rx := opts[0].X
+			ry := opts[0].Y
+			rw := opts[0].W
+			rh := float64(len(opts))*opts[0].H + 4
+			rendering.FillRoundRect(pc, in.mxBox(rx, rw, size.Width), ry, rw, rh, 4, r.Bg.R, r.Bg.G, r.Bg.B, 1)
+			rendering.StrokeRectBorder(pc, in.mxBox(rx, rw, size.Width), ry, rw, rh, 4, 1, r.InputBorder.R, r.InputBorder.G, r.InputBorder.B, r.InputBorder.A)
+			for _, opt := range opts {
+				col := r.TextColor
+				if string(in.effectiveFormat()) == opt.Kind {
+					col = r.TextColor
+				}
+				label := strings.ToUpper(opt.Kind)
+				lw := measureLabel(in.ctx, label, r.InputFont, col)
+				dx := in.mxBox(opt.X, opt.W, size.Width)
+				lx := dx + (opt.W-lw)/2
+				if in.rtl() {
+					lx = dx + (opt.W-lw)/2
+				}
+				in.paintText(pc, label, lx, opt.Y+opt.H/2, r.InputFont, col)
+			}
 		}
 	}
 }

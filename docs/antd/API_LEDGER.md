@@ -2171,3 +2171,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/progress_props.go` / `progress_render.go` | +`ProgressPercentPosition{Align,Type}`；`ProgressProps` +`PercentPosition`/`GapPlacement`；+`ProgressPercentPositionResolved`/`ProgressGapPlacement`；line paint 信息位置分支；dashboard gap 方向 | percentPosition inner/outer×start/center/end；gapPlacement top/bottom/start/end（默认 bottom，旧 gapPosition 兼容） |
+
+## 2026-12-09 修订（W4 ColorPicker：format 选择器下拉）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/color_picker_input.go` / `color_picker_render.go` | ColorPicker 面板 +formatOpen/formatOptions/formatDropdownRects/toggleFormat/setFormat；`FormatOpen/FormatRect` 事实；panelHeight 随下拉扩展 | format 下拉 HEX/HSB/RGB 选择、OnFormatChange；旧 cycleFormat 兼容 |

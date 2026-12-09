@@ -138,15 +138,60 @@ func (in *ColorPickerInstance) setMode(m string) {
 	}
 }
 
-// cycleFormat steps HEX→HSB→RGB (官方 format 下拉的选项循环，见 DIFF-008).
-func (in *ColorPickerInstance) cycleFormat() {
-	next := ColorPickerNextFormat(in.effectiveFormat())
-	in.formatState = next
+// formatOptions returns the official format menu order.
+func (in *ColorPickerInstance) formatOptions() []ColorPickerFormat {
+	return []ColorPickerFormat{ColorPickerHex, ColorPickerHsb, ColorPickerRgb}
+}
+
+// FormatOpen reports whether the format menu is open (facts).
+func (in *ColorPickerInstance) FormatOpen() bool { return in.formatOpen }
+
+// FormatRect reports the selector rect in panel-local coordinates (facts).
+func (in *ColorPickerInstance) FormatRect() (x, y, w, h float64) { return in.formatRect() }
+
+// formatDropdownRects lays out the open format menu（LTR panel space）.
+func (in *ColorPickerInstance) formatDropdownRects() []cpInputField {
+	fx, fy, fw, fh := in.formatRect()
+	const optionH = 24.0
+	out := make([]cpInputField, 0, 3)
+	y := fy + fh + 2
+	for i, f := range in.formatOptions() {
+		out = append(out, cpInputField{Kind: string(f), X: fx, Y: y + float64(i)*optionH, W: fw, H: optionH})
+	}
+	return out
+}
+
+func (in *ColorPickerInstance) formatDropdownHeight() float64 {
+	return float64(len(in.formatOptions()))*24 + 4
+}
+
+// toggleFormat opens/closes the format menu（官方 Select trigger）.
+func (in *ColorPickerInstance) toggleFormat() {
+	in.formatOpen = !in.formatOpen
+	in.refresh()
+	in.notifyChanged()
+}
+
+// setFormat selects one format and closes the menu.
+func (in *ColorPickerInstance) setFormat(f ColorPickerFormat) {
+	in.formatOpen = false
+	if f == in.effectiveFormat() {
+		in.refresh()
+		in.notifyChanged()
+		return
+	}
+	in.formatState = f
 	if in.props.OnFormatChange != nil {
-		in.props.OnFormatChange(next)
+		in.props.OnFormatChange(f)
 	}
 	in.refresh()
 	in.notifyChanged()
+}
+
+// cycleFormat is kept as a compatibility control（tests/demo old path）；the
+// visual surface uses the dropdown menu above.
+func (in *ColorPickerInstance) cycleFormat() {
+	in.setFormat(ColorPickerNextFormat(in.effectiveFormat()))
 }
 
 // displayStops returns the gradient ramp shown in the panel: stored stops, or
@@ -213,6 +258,9 @@ func (in *ColorPickerInstance) panelHeight() float64 {
 	}
 	if len(in.props.GradientPresets) > 0 {
 		h += in.r.PresetColorSize + 8
+	}
+	if in.formatOpen {
+		h += in.formatDropdownHeight()
 	}
 	return h
 }
