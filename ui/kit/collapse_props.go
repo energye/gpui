@@ -14,34 +14,39 @@ package kit
 
 // CollapseItem is one panel (official ItemType: key/label/children/extra/showArrow/forceRender).
 type CollapseItem struct {
-	Key         string
-	Label       string
-	Children    string
-	Extra       string
-	ShowArrow   bool
+	Key      string
+	Label    string
+	Children string
+	Extra    string
+	// ExtraWidget renders a rich header extra (official extra ReactNode; wins over Extra).
+	ExtraWidget  Widget
+	ShowArrow    bool
 	ShowArrowSet bool
-	ForceRender bool
-	Collapsible string // header | icon | disabled
+	ForceRender  bool
+	Collapsible  string // header | icon | disabled
 }
 
 // CollapseProps configures one Collapse (official CollapseProps).
 type CollapseProps struct {
-	Items             []CollapseItem
-	ActiveKey         []string
-	ActiveKeySet      bool
-	DefaultActiveKey  []string
-	Accordion         bool
-	Bordered          bool
-	BorderedSet       bool
-	Collapsible       string // header | icon | disabled
-	Ghost             bool
-	Size              string // large | medium | small
+	Items               []CollapseItem
+	ActiveKey           []string
+	ActiveKeySet        bool
+	DefaultActiveKey    []string
+	Accordion           bool
+	Bordered            bool
+	BorderedSet         bool
+	Collapsible         string // header | icon | disabled
+	Ghost               bool
+	Size                string // large | medium | small
 	ExpandIconPlacement string // start | end
-	DestroyOnHidden   bool
+	// ExpandIcon renders a custom expand/collapse icon (official expandIcon;
+	// active reflects the panel state). nil = built-in chevron.
+	ExpandIcon           func(active bool) Widget
+	DestroyOnHidden      bool
 	DestroyInactivePanel bool // deprecated alias for DestroyOnHidden
-	OnChange          func(keys []string)
-	Width             float64
-	TrackID           string
+	OnChange             func(keys []string)
+	Width                float64
+	TrackID              string
 }
 
 // DefaultCollapseProps returns antd 6.5.1 aligned defaults (bordered=true).

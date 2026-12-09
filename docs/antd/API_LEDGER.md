@@ -2072,3 +2072,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/checkbox_props.go` / `checkbox_state.go` | `CheckboxProps` +`Children Widget`（rich children，点击子区域 toggle）；`CheckboxOption` +`LabelWidget Widget`；`CheckboxGroupProps` +`Children []CheckboxGroupChild`/`Width float64`；+`CheckboxGroupChild{Span,Value,Build(checked,onChange)}` | 官方 children ReactNode 槽：Checkbox 子区组合 + Group option LabelWidget；Group typed children 按 24 栅格 span 布局（Build 注入组 checked/onChange），锚 `TrackIDchild<i>` |
+
+## 2026-12-08 修订（W4 Collapse：custom expandIcon/extra）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/collapse_props.go` / `collapse_state.go` / `collapse_render.go` | `CollapseProps` +`ExpandIcon func(active bool) Widget`；`CollapseItem` +`ExtraWidget Widget` | custom expand icon 以状态层 overlay 叠在自绘 header 上（hitTransparent，不吞点击），active 驱动图标；默认箭头停绘；ExtraWidget 右对齐 overlay；锚 `TrackID#icon-<key>`/`#extra-<key>` |

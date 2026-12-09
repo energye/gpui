@@ -4820,3 +4820,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/checkbox` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 139→137（C11-A 23→21 / 真实 116），Checkbox DIFF-002/010 清。
 - **未做（如实标注）**：Group name（DIFF-008）、RTL（DIFF-006）、焦点回调/原生元素（DIFF-007）、classNames 剩余（DIFF-005）保留；Group 任意 Row/Col 子节点以 typed Build 注入替代，非 React clone。
 - **提交**：本提交（`[组件] W4 Checkbox：children 组合 + Group Grid span`）。
+
+### W4 Collapse 片：custom expandIcon/extra（2026-12-08）
+
+- **实现**：`CollapseProps.ExpandIcon func(active bool) Widget`，state 在自绘面板上叠 `Positioned` icon overlay（`hitTransparentWidget` 设 SetHitTransparent，header 点击仍命中），默认 chevron 在 custom 时停绘；`CollapseItem.ExtraWidget` 右对齐叠加（Flex JustifyEnd + padding padR），Extra 文本在 widget 存在时不绘制；锚 `TrackID#icon-<key>`/`#extra-<key>`。
+- **冗余复盘**：不复刻 header 布局，只叠 Widget 槽；默认箭头/文本/extra 仍由原自绘路径；overlay 复用 TrackedRect/Positioned/Stack 与 HitTransparent 共享机制，无新浮层。
+- **根因与修复层**：根因=expandIcon/extra 只有内置箭头/文本，无 Widget 槽；修复在 Collapse props/state/render 组件层，未在示例层绕。
+- **方案取舍**：ExpandIcon 取 `active bool`（官方函数参数的 typed 最小面）；custom icon 放 `IconSize` 方框居中（超大图标溢出按原尺寸）；ExtraWidget 右对齐整行 overlay（宽=组件宽）；overlay 不吃命中。
+- **完美形态四象限**：逻辑 单测 U（`TestCollapseCustomExpandIconAndExtra` 锚/尺寸）；视觉 Collapse 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 header 点击仍可折叠（hitTransparent）；动态 既有 body/arrow 过渡不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/collapse` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 137→136（C11-A 21→20 / 真实 116），Collapse DIFF-002 清。
+- **未做（如实标注）**：classNames/styles（DIFF-003 保留）；ExpandIcon 只支持函数形态（不支持直接 Widget，无 active 参数时可为常量函数）；extra 文本与 Widget 不能同时叠加（Widget 优先）。
+- **提交**：本提交（`[组件] W4 Collapse：custom expandIcon/extra`）。

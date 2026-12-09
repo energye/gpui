@@ -40,6 +40,7 @@ const (
 	clAccordion = "手风琴"
 	clGhost     = "幽灵"
 	clSize      = "小尺寸"
+	clCustom    = "自定义展开图标"
 )
 
 func clItems() []kit.CollapseItem {
@@ -80,11 +81,28 @@ func clFixtures() []clFixture {
 	f3.DefaultActiveKey = []string{"1"}
 	f3.Items = clItems()
 
+	f4 := def
+	f4.TrackID = "cl#4"
+	f4.DefaultActiveKey = []string{"1"}
+	f4.Items = clItems()
+	for i := range f4.Items {
+		if i == 0 {
+			f4.Items[i].ExtraWidget = kit.Text("custom extra")
+		}
+	}
+	f4.ExpandIcon = func(active bool) kit.Widget {
+		if active {
+			return kit.Text("−")
+		}
+		return kit.Text("+")
+	}
+
 	return []clFixture{
 		{ID: "cl#0", Demo: clBasic, Props: f0},
 		{ID: "cl#1", Demo: clAccordion, Props: f1},
 		{ID: "cl#2", Demo: clGhost, Props: f2},
 		{ID: "cl#3", Demo: clSize, Props: f3},
+		{ID: "cl#4", Demo: clCustom, Props: f4},
 	}
 }
 
@@ -137,6 +155,7 @@ func clPageMeta() doc.Meta {
 			{Title: clAccordion, Note: "官方 accordion：手风琴互斥。", Build: func(ctx kit.BuildContext) kit.Widget { return clRow(clAccordion) }},
 			{Title: clGhost, Note: "官方 ghost：透明无边框。", Build: func(ctx kit.BuildContext) kit.Widget { return clRow(clGhost) }},
 			{Title: clSize, Note: "官方 size：small 小尺寸。", Build: func(ctx kit.BuildContext) kit.Widget { return clRow(clSize) }},
+			{Title: clCustom, Note: "官方 custom-icon/extra：ExpandIcon Widget 函数 + ExtraWidget。", Build: func(ctx kit.BuildContext) kit.Widget { return clRow(clCustom) }},
 		},
 		API: collapseAPITable(),
 	}

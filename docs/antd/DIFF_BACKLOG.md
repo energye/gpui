@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **137 条**：C11-A 待功能化 **21** 条、真实能力缺口 **116** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **136 条**：C11-A 待功能化 **20** 条、真实能力缺口 **116** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -13,7 +13,6 @@
 | badge | DIFF | DIFF-005 | count ReactNode | Widget/渲染槽 | count ReactNode 可转 Count widget/icon typed 面 | — |
 | breadcrumb | DIFF | DIFF-002 | itemRender/params 路由 | Widget/渲染槽 | itemRender 转 Widget 插槽；params 路由按需 typed | itemRender/params(DIFF-002) |
 | button | GAP | — | href | 宿主链接/文件/剪贴板 | 桌面可映射宿主打开 URL typed 回调 | — |
-| collapse | DIFF | DIFF-002 | custom icon/extra 渲染 | Widget/渲染槽 | web 渲染表达可功能化为 Widget/typed 面 | custom icon/extra(DIFF-002) |
 | config-provider | DIFF | DIFF-005 | warning / autoInsertSpaceInButton | typed styles/token | autoInsertSpace 可感知；warning 为开发期 web 提示 | — |
 | divider | DIFF | DIFF-001 | children 类型 | Widget/渲染槽 | web 渲染表达可功能化为 Widget/typed 面 | — |
 | float-button | DIFF | DIFF-004 | href/target 链接 | 宿主链接/文件/剪贴板 | 浏览器链接语义可映射为宿主 typed 打开 URL 接口 | href(DIFF-004) |
@@ -193,7 +192,7 @@
 | carousel | 0 | 1 | 0 | 1 | 0 | 0 |
 | upload | 0 | 1 | 0 | 1 | 0 | 0 |
 | color-picker | 0 | 2 | 0 | 2 | 0 | 1 |
-| collapse | 1 | 0 | 1 | 0 | 0 | 0 |
+| collapse | 0 | 0 | 1 | 0 | 0 | 0 |
 | dropdown | 0 | 1 | 1 | 1 | 0 | 0 |
 | masonry | 0 | 1 | 2 | 0 | 0 | 0 |
 | drawer | 0 | 1 | 1 | 1 | 0 | 0 |

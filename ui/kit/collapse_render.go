@@ -282,12 +282,12 @@ func (in *CollapseInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 			iconX = r.HeaderPadL + r.IconGapStart
 			titleX = iconX + r.IconSize + r.IconGapEnd
 		}
-		if !(it.ShowArrowSet && !it.ShowArrow) {
+		if !(it.ShowArrowSet && !it.ShowArrow) && in.props.ExpandIcon == nil {
 			in.paintArrow(pc, iconX+r.IconSize/2, y+headerH/2, in.arrowPhases[it.Key], r.IconColor)
 		}
 		in.paintText(pc, it.Label, titleX, y+headerH/2-r.FontSize*r.LineHeight/2, r.FontSize, r.Text)
 		// extra（右上，抵 padR）。
-		if it.Extra != "" {
+		if it.Extra != "" && it.ExtraWidget == nil {
 			ex := size.Width - r.HeaderPadR - in.measure(it.Extra)
 			in.paintText(pc, it.Extra, ex, y+headerH/2-r.FontSize*r.LineHeight/2, r.FontSize, r.IconColor)
 		}

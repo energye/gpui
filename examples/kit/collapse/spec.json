@@ -103,7 +103,7 @@
       "table": "Collapse",
       "parent": "collapse",
       "desc": "自定义切换图标",
-      "kit": "diff:DIFF-002"
+      "kit": "CollapseProps.ExpandIcon"
     },
     {
       "name": "expandIconPlacement",
@@ -184,7 +184,7 @@
       "table": "ItemType",
       "parent": "itemtype",
       "desc": "自定义渲染每个面板右上角的内容",
-      "kit": "CollapseItem.Extra"
+      "kit": "CollapseItem.Extra + ExtraWidget"
     },
     {
       "name": "forceRender",
@@ -381,13 +381,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-002",
-      "item": "custom icon/extra 渲染",
-      "official": "expandIcon/extra ReactNode",
-      "kit": "内置箭头+文本",
-      "why": "自定义渲染独立小件"
-    },
-    {
       "id": "DIFF-003",
       "item": "classNames/styles",
       "official": "语义 class/行内 style",
@@ -410,7 +403,6 @@
     "demoCoverage": "basic/accordion/ghost/size 全实现",
     "fixtures": "cl#0 基本 / cl#1 手风琴 / cl#2 幽灵 / cl#3 小尺寸",
     "gaps": [
-      "custom icon/extra(DIFF-002)",
       "classNames(DIFF-003)"
     ],
     "perf": {
@@ -466,6 +458,7 @@
         "手风琴",
         "幽灵",
         "小尺寸",
+        "自定义展开图标",
         "功能 API 表"
       ],
       "apiRows": 23,
@@ -616,6 +609,22 @@
                 "kind": "fact",
                 "expr": "fact:cl#3.size",
                 "expect": "small"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义展开图标",
+        "cases": [
+          {
+            "name": "CL-cu1 custom icon/extra",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "cl#4",
+                "substr": "custom extra"
               }
             ]
           }

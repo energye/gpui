@@ -10,6 +10,8 @@
 
 package kit
 
+import "github.com/energye/gpui/ui/rendering"
+
 // collapse_state.go — Collapse 声明式 Widget（Flutter W1-W7）。
 
 // Collapse builds one antd Collapse（声明式入口）.
@@ -45,7 +47,67 @@ func (s *collapseState) Build(ctx BuildContext) Widget {
 	if len(s.props.Items) == 0 {
 		return SizedBox(0, 0, nil)
 	}
-	return renderObjectWidget{ro: s.inst.Outer()}
+	inst := s.inst
+	if s.props.ExpandIcon == nil && !collapseHasExtraWidget(s.props) {
+		return renderObjectWidget{ro: inst.Outer()}
+	}
+	overlays := []Widget{renderObjectWidget{ro: inst.Outer()}}
+	for _, it := range s.props.Items {
+		rc, ok := inst.headerRects[it.Key]
+		if !ok {
+			continue
+		}
+		headerH := rc.Size().Height
+		showArrow := !(it.ShowArrowSet && !it.ShowArrow)
+		active := CollapseHasKey(inst.active, it.Key)
+		if s.props.ExpandIcon != nil && showArrow {
+			iconX := inst.r.HeaderPadL + inst.r.IconGapStart
+			if s.props.ExpandIconPlacement == "end" {
+				iconX = inst.w - inst.r.HeaderPadR - inst.r.IconSize
+			}
+			w := s.props.ExpandIcon(active)
+			iconOverlay := Widget(hitTransparentWidget{child: SizedBox(inst.r.IconSize, inst.r.IconSize, Center(w))})
+			if s.props.TrackID != "" {
+				iconOverlay = TrackedRect(s.props.TrackID+"#icon-"+it.Key, iconOverlay)
+			}
+			overlays = append(overlays, Positioned(iconX, rc.Min.Y+(headerH-inst.r.IconSize)/2, iconOverlay))
+		}
+		if it.ExtraWidget != nil {
+			extra := Flex(FlexProps{Justify: FlexJustifyEnd, Align: FlexAlignCenter, AlignSet: true, Width: inst.w},
+				Padding(EdgeInsets{Right: inst.r.HeaderPadR}, it.ExtraWidget))
+			extraOverlay := Widget(hitTransparentWidget{child: SizedBox(inst.w, headerH, extra)})
+			if s.props.TrackID != "" {
+				extraOverlay = TrackedRect(s.props.TrackID+"#extra-"+it.Key, extraOverlay)
+			}
+			overlays = append(overlays, Positioned(0, rc.Min.Y, extraOverlay))
+		}
+	}
+	return Stack(overlays...)
+}
+
+func collapseHasExtraWidget(p CollapseProps) bool {
+	for _, it := range p.Items {
+		if it.ExtraWidget != nil {
+			return true
+		}
+	}
+	return false
+}
+
+// hitTransparentWidget marks the produced render object as paint-only.
+type hitTransparentWidget struct{ child Widget }
+
+func (w hitTransparentWidget) childWidgets() []Widget { return []Widget{w.child} }
+
+func (w hitTransparentWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
+	if len(children) == 0 {
+		return nil
+	}
+	ro := children[0]
+	if ht, ok := ro.(interface{ SetHitTransparent(bool) }); ok {
+		ht.SetHitTransparent(true)
+	}
+	return ro
 }
 
 // advanceMotion steps the body/arrow transition and re-layouts the face.
