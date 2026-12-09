@@ -142,3 +142,9 @@ func (in *WatermarkInstance) LineCount() int { return len(in.r.Lines) }
 
 // HasImage reports whether the image branch resolved.
 func (in *WatermarkInstance) HasImage() bool { return in.r.ImageBased }
+
+// ZIndex reports the resolved stacking value.
+func (in *WatermarkInstance) ZIndex() float64 { return in.r.ZIndex }
+
+// MarkBelow reports whether the mark layer sits beneath children (zIndex<0).
+func (in *WatermarkInstance) MarkBelow() bool { return in.r.MarkBelow }

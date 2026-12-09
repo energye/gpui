@@ -64,7 +64,7 @@
       "table": "Watermark",
       "parent": "watermark",
       "desc": "追加的水印元素的 z-index",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.ZIndex"
     },
     {
       "name": "image",
@@ -375,13 +375,6 @@
       "why": "C11"
     },
     {
-      "id": "DIFF-003",
-      "item": "zIndex",
-      "official": "印元素 z-index（堆叠序）",
-      "kit": "C11：桌面画序=Stack 叠放（印层恒在 children 之上）",
-      "why": "C11"
-    },
-    {
       "id": "DIFF-004",
       "item": "image 外源 URL",
       "official": "string URL（建议 2x/3x，支持 base64），加载失败回落 content",
@@ -405,7 +398,6 @@
     "gaps": [
       "portal/inherit 传导 DIFF-001",
       "onRemove DIFF-002",
-      "zIndex DIFF-003",
       "外源 URL DIFF-004"
     ]
   },
@@ -417,6 +409,7 @@
         "多行水印",
         "图片水印",
         "自定义配置",
+        "zIndex 负值",
         "功能 API 表"
       ],
       "apiRows": 19,
@@ -718,6 +711,35 @@
                 "kind": "fact",
                 "expr": "fact:wm#3.tile_w",
                 "expect": 377
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "zIndex 负值",
+        "cases": [
+          {
+            "name": "WM-z1 负值印层沉底",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:wm#4.zindex",
+                "expect": -1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:wm#4.mark_below",
+                "expect": true
+              },
+              {
+                "kind": "colorRatio",
+                "anchor": "wm#4",
+                "color": "token:colorFillAlter",
+                "tolerance": 3,
+                "min_ratio": 0.95,
+                "note": "不透明内容块完全盖住印层（负 zIndex）"
               }
             ]
           }

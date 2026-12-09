@@ -50,6 +50,8 @@ type WatermarkResolved struct {
 	MarkH      float64
 	BoxW, BoxH float64
 	ImageBased bool
+	ZIndex     float64
+	MarkBelow  bool
 	ImageBuf   *render.ImageBuf
 	Seed       theme.Tokens
 	Tile       WatermarkTile
@@ -112,9 +114,11 @@ func watermarkWeight(f WatermarkFont) int {
 func ResolveWatermark(seed theme.Tokens, p WatermarkProps, face Face) WatermarkResolved {
 	r := WatermarkResolved{
 		RotateDeg: WatermarkRotate(p),
+		ZIndex:    WatermarkZIndex(p, seed),
 		Seed:      seed,
 		ImageBuf:  p.Image,
 	}
+	r.MarkBelow = r.ZIndex < 0
 	r.GapX, r.GapY = WatermarkGap(p)[0], WatermarkGap(p)[1]
 	r.OffX, r.OffY = WatermarkOffset(p)[0], WatermarkOffset(p)[1]
 	r.BoxW, r.BoxH = WatermarkBox(p)

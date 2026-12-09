@@ -69,6 +69,11 @@ type WatermarkProps struct {
 	Image *render.ImageBuf
 	// Font 全局文字样式（每行 font 覆盖其上）.
 	Font WatermarkFont
+	// ZIndex mirrors official zIndex (default zIndexPopupBase-1). Desktop
+	// equivalent: negative values seat the mark layer beneath children;
+	// positive/zero keeps the default above-content layer.
+	ZIndex    float64
+	ZIndexSet bool
 	// Child 被覆盖的内容区.
 	Child Widget
 	// ChildW/ChildH 容器显式尺寸（官方 div 包裹自动撑满；桌面显式尺寸
@@ -103,6 +108,14 @@ func WatermarkOffset(p WatermarkProps) [2]float64 {
 	}
 	g := WatermarkGap(p)
 	return [2]float64{g[0] / 2, g[1] / 2}
+}
+
+// WatermarkZIndex resolves the official zIndex default (zIndexPopupBase-1).
+func WatermarkZIndex(p WatermarkProps, seed theme.Tokens) float64 {
+	if p.ZIndexSet {
+		return p.ZIndex
+	}
+	return seed.ZIndexPopupBase - 1
 }
 
 // WatermarkBox resolves the explicit container box (default 400×200).

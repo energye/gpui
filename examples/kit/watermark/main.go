@@ -41,6 +41,7 @@ const (
 	wmMulti  = "多行水印"
 	wmImage  = "图片水印"
 	wmCustom = "自定义配置"
+	wmZIndex = "zIndex 负值"
 )
 
 // wmGradientBuf builds an in-memory image (禁图资产纪律：程序生成，无外源 URL).
@@ -114,11 +115,20 @@ func wmFixtures(seed theme.Tokens) []wmFixture {
 	f3.Child = wmPanel(seed, 200)
 	f3.ChildW, f3.ChildH = 400, 200
 
+	// zIndex 负值：印层沉到不透明内容块之下（官方 z-index<0 的桌面等价）。
+	f4 := def
+	f4.TrackID = "wm#4"
+	f4.Content = "Under Mark"
+	f4.ZIndex, f4.ZIndexSet = -1, true
+	f4.Child = wmPanel(seed, 160)
+	f4.ChildW, f4.ChildH = 400, 160
+
 	return []wmFixture{
 		{ID: "wm#0", Demo: wmBasic, Props: f0},
 		{ID: "wm#1", Demo: wmMulti, Props: f1},
 		{ID: "wm#2", Demo: wmImage, Props: f2},
 		{ID: "wm#3", Demo: wmCustom, Props: f3},
+		{ID: "wm#4", Demo: wmZIndex, Props: f4},
 	}
 }
 
@@ -143,6 +153,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"off_y"] = oy
 		out[id+"lines"] = inst.LineCount()
 		out[id+"has_image"] = inst.HasImage()
+		out[id+"zindex"] = inst.ZIndex()
+		out[id+"mark_below"] = inst.MarkBelow()
 	}
 	return out
 }
@@ -175,13 +187,15 @@ func wmPageMeta(ctx kit.BuildContext) doc.Meta {
 			"水印装饰层（对齐 antd Watermark 6.5.1：单行/多行/图片印，rotate/-22、gap 100/100、offset=gap/2）",
 			"印平铺数学官方 useClips verbatim（旋转包围盒 + 一页三枚交错 + backgroundSize 向下取整）",
 			"印层叠在内容之上但不吃命中（HitTransparent，等价 pointer-events:none）；每行按 textAlign 锚在印中线",
-			"未实现：portal/inherit 传导(DIFF-001)/onRemove DOM 观察(DIFF-002)/zIndex 叠序(DIFF-003)",
+			"zIndex：负值印层沉到内容之下（官方 z-index<0 的桌面等价；正/零保持内容之上）",
+			"未实现：portal/inherit 传导(DIFF-001)/onRemove DOM 观察(DIFF-002 平台机制)",
 		},
 		Demos: []doc.Demo{
 			{Title: wmBasic, Note: "官方 basic：单行 content「Ant Design」。", Build: func(ctx kit.BuildContext) kit.Widget { return wmRow(ctx, wmBasic) }},
 			{Title: wmMulti, Note: "官方 multi-line：两行 + per-line font。", Build: func(ctx kit.BuildContext) kit.Widget { return wmRow(ctx, wmMulti) }},
 			{Title: wmImage, Note: "官方 image：图片印 130×30（内存缓冲等价）。", Build: func(ctx kit.BuildContext) kit.Widget { return wmRow(ctx, wmImage) }},
 			{Title: wmCustom, Note: "官方 custom：字色/字号/粗细/对齐 + rotate/gap/offset。", Build: func(ctx kit.BuildContext) kit.Widget { return wmRow(ctx, wmCustom) }},
+			{Title: wmZIndex, Note: "zIndex=-1：印层沉到不透明内容块之下（不可见）。", Build: func(ctx kit.BuildContext) kit.Widget { return wmRow(ctx, wmZIndex) }},
 		},
 		API: watermarkAPITable(),
 	}

@@ -5084,3 +5084,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/switch` 绿；四主题 `-spec-auto`/`--audit` failed=0；`-fp` 四主题重建后 check 0 红（存量基线自 12-07 后累积差异一并刷新，非本片引入——移除本片代码仍 Δ39 复现）；api-audit 13 implemented/1 diff/red=0；coverage PASS；validate OK；DIFF_BACKLOG 118→117（C11-A 19 / 真实 99→98），Switch DIFF-007 清。
 - **未做（如实标注）**：classNames/styles 剩余面（DIFF-005 C11）；RTL DIFF-006 保留。
 - **提交**：本提交（`[组件] W4 Switch：按压 inner 文字微移`）。
+
+### W4 Watermark 片：zIndex 负值叠层（2026-12-10）
+
+- **实现**：`WatermarkProps` +`ZIndex`/`ZIndexSet`；`WatermarkZIndex` 默认 `zIndexPopupBase-1`，`ResolveWatermark` 产出 `MarkBelow`，`watermark_state` 在负值时把印层 Stack 沉到内容之下（正/零保持内容之上）；示例 wm#4（zIndex=-1 + 不透明内容块）+ `WM-z1` 用例（fact zindex/mark_below + colorRatio colorFillAlter ≥0.95 证明印层被盖住）。
+- **冗余复盘**：复用现有 Stack/PositionedSize 与 Watermark 分辨率管线，不新增渲染节点；仅顺序切换 + 两个派生字段。
+- **根因与修复层**：根因=印层恒定叠在 children 之上，zIndex 只有 API 行无消费；修复在 `watermark_props/theme/state` 组件层。
+- **方案取舍**：官方 zIndex 是相对页面堆叠；桌面等价=`zIndex<0` 时下沉到内容层之下（正/零默认在上），与官方负值被内容遮住的可观察结果一致；`onRemove/MutationObserver` 保留为平台 C11（无 DOM 变更可观察物）。
+- **完美形态四象限**：逻辑 `WM-z1` facts；视觉四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 colorRatio 覆盖“负值不可见”；动态无新增。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/watermark` 绿；四主题双车道+指纹全绿；api-audit 17 implemented/2 diff/red=0；coverage PASS（7 分区 10 用例 apiRows=18）；validate OK；DIFF_BACKLOG 117→116（C11-A 19 / 真实 98→97），Watermark DIFF-003 清。
+- **未做（如实标注）**：onRemove/MutationObserver 平台 C11（DIFF-002）；portal/inherit 传导（DIFF-001）；外源 URL（DIFF-004）。
+- **提交**：本提交（`[组件] W4 Watermark：zIndex 负值叠层`）。

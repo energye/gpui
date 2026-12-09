@@ -63,7 +63,7 @@
 - Dropdown：子菜单/嵌套/额外节点 ✅ 2026-12-09（一级子菜单 + extra 文本）
 - Tabs：editable-card 增删 ✅ 2026-12-10（加号/关闭热点 + OnEdit + closeIcon/removeIcon/addIcon/hideAdd；overflow/placement/自定义 bar 留 DIFF-003）
 - Upload：裁剪、OSS 直传（业务接入）
-- Watermark：onRemove、zIndex
+- Watermark：onRemove、zIndex ✅ 2026-12-10（zIndex 负值下沉已接；onRemove/MutationObserver 归平台 C11）
 - Input：OTP 函数分隔符/裁剪 ✅ 2026-12-09（SeparatorRender/SeparatorWidget + 粘贴/初始值 rune 裁剪；DIFF-007 清）
 - InputNumber：bordered/classNames、formatter info 参数 🟡 2026-12-09（bordered/formatter info 已接；classNames C11 余）
 - Layout：responsive breakpoint、custom trigger/zero-width ✅ 2026-12-09（响应式沿 A4；TriggerWidget/零宽浮动 trigger 已接；DIFF-003 清，classNames C11 余）

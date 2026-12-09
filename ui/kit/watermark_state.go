@@ -41,9 +41,13 @@ func (s *watermarkState) Build(ctx BuildContext) Widget {
 	if content == nil {
 		content = SizedBox(boxW, boxH, nil)
 	}
-	stack := Stack(
-		SizedBox(boxW, boxH, content),
-		PositionedSize(0, 0, boxW, boxH, mark),
-	)
+	child := SizedBox(boxW, boxH, content)
+	layer := PositionedSize(0, 0, boxW, boxH, mark)
+	var stack Widget
+	if res.MarkBelow {
+		stack = Stack(layer, child)
+	} else {
+		stack = Stack(child, layer)
+	}
 	return ClipRRect(0, stack)
 }

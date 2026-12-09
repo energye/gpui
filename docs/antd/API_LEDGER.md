@@ -2219,3 +2219,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/switch_theme.go` / `switch_render.go` | `ResolvedSwitch` +`PressShift float64` | 官方 :active inner margin：默认 4 / small 2；文字活动行按压微移 |
+
+## 2026-12-10 修订（W4 Watermark：zIndex 负值叠层）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/watermark_props.go` / `watermark_theme.go` / `watermark_state.go` | `WatermarkProps` +`ZIndex`/`ZIndexSet`；`WatermarkZIndex`；`WatermarkResolved` +`ZIndex`/`MarkBelow`；`WatermarkInstance` ZIndex/MarkBelow | 负值印层沉到内容之下，正/零保持默认上层 |
