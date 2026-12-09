@@ -4842,3 +4842,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/list` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 136→134（C11-A 20→19 / 真实 116→115），List DIFF-001/003 清。
 - **未做（如实标注）**：drag-sorting（DIFF-002）、classNames（DIFF-004）、头像图片（DIFF-005）保留；virtual+renderItem 组合、header/footer 虚拟滚动未做。
 - **提交**：本提交（`[组件] W4 List：renderItem/pagination/虚拟/响应式`）。
+
+### W4 Steps 片：iconRender（2026-12-08）
+
+- **实现**：`StepsProps.IconRender(item,index,status) Widget`，state 按 `IconRect` 在实例图标位置叠 HitTransparent Widget（状态为 StepsItemStatus），默认 paintIcon 在 custom 时停绘；锚 `TrackID#icustom<i>`；步骤点击仍由实例 region 命中。
+- **冗余复盘**：只叠 Widget 槽，复用 IconRect 的现有布局几何与 hitTransparentWidget；默认编号/勾/圆圈绘制路径不变。
+- **根因与修复层**：根因=Steps 图标只有编号/勾/内置状态面，无 iconRender 消费；修复在 Steps props/render/state 组件层，未在示例层绕。
+- **方案取舍**：iconRender 回调带 StepsItem/index/status typed 参数（官方 oriNode/info 的本地化）；custom 图标限制在图标尺寸方框内；无 hover/click 单独逻辑（步骤行点击统一）。
+- **完美形态四象限**：逻辑 单测 U（`TestStepsIconRenderOverlay` 锚/尺寸）；视觉 Steps 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 步骤点击复用 onTapAt；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/steps` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 维持 134（Steps DIFF-003 收窄 classNames）。
+- **未做（如实标注）**：inline/navigation/panel（DIFF-001）、maxCount（DIFF-002）、classNames（DIFF-003 余）保留。
+- **提交**：本提交（`[组件] W4 Steps：iconRender`）。

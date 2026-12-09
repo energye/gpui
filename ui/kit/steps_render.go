@@ -44,6 +44,22 @@ func BuildSteps(ctx ScopeCtx, p StepsProps) *StepsInstance {
 // StepCount reports the item count (facts).
 func (in *StepsInstance) StepCount() int { return len(in.props.Items) }
 
+// IconRect returns one step icon rect in steps-local coordinates.
+func (in *StepsInstance) IconRect(index int) (x, y, w, h float64) {
+	if index < 0 || index >= len(in.itemRects) {
+		return 0, 0, 0, 0
+	}
+	iconSize := in.r.IconSize
+	if in.props.Size == "small" {
+		iconSize = in.r.IconSizeSM
+	}
+	rc := in.itemRects[index]
+	if StepsIsVertical(in.props) || (in.props.Responsive && in.props.Width > 0 && in.props.Width < 532) {
+		return 0, rc.Min.Y, iconSize, iconSize
+	}
+	return rc.Min.X, 0, iconSize, iconSize
+}
+
 // Current reports the live current step.
 func (in *StepsInstance) Current() int { return in.props.Current }
 
@@ -181,7 +197,9 @@ func (in *StepsInstance) paintHorizontal(pc *rendering.PaintContext, size render
 			}
 			rendering.FillRect(pc, itemX+iconSize, cy-r.RailWidth/2, itemW-iconSize, r.RailWidth, railCol.R, railCol.G, railCol.B, railCol.A)
 		}
-		in.paintIcon(pc, iconCX, cy, iconSize, i, st, it)
+		if in.props.IconRender == nil {
+			in.paintIcon(pc, iconCX, cy, iconSize, i, st, it)
+		}
 		if titleVert {
 			in.paintText(pc, it.Title, itemX, iconSize+2, r.TitleFontSize, in.titleColor(st))
 			y := iconSize + 2 + r.TitleLine
@@ -268,7 +286,9 @@ func (in *StepsInstance) paintVertical(pc *rendering.PaintContext, size renderin
 			}
 			rendering.FillRect(pc, iconCX-1, cy+iconSize/2, 2, itemH-iconSize, railCol.R, railCol.G, railCol.B, railCol.A)
 		}
-		in.paintIcon(pc, iconCX, cy, iconSize, i, st, it)
+		if in.props.IconRender == nil {
+			in.paintIcon(pc, iconCX, cy, iconSize, i, st, it)
+		}
 		in.paintText(pc, it.Title, iconCX+iconSize/2+8, cy-r.IconFontSize/2, r.IconFontSize, r.TitleColor)
 		if it.Description != "" {
 			in.paintText(pc, it.Description, iconCX+iconSize/2+8, cy+r.IconFontSize/2, r.IconFontSize, r.DescColor)

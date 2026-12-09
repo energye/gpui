@@ -36,23 +36,25 @@ type StepsItem struct {
 
 // StepsProps configures one Steps (official StepsProps).
 type StepsProps struct {
-	Items         []StepsItem
-	Current       int
-	CurrentSet    bool
-	Initial       int
-	Status        StepsStatus
-	StatusSet     bool
-	Orientation   string // horizontal | vertical
-	Type          string // default | dot | inline | navigation | panel
-	Size          string // medium | small
+	Items          []StepsItem
+	Current        int
+	CurrentSet     bool
+	Initial        int
+	Status         StepsStatus
+	StatusSet      bool
+	Orientation    string // horizontal | vertical
+	Type           string // default | dot | inline | navigation | panel
+	Size           string // medium | small
 	TitlePlacement string // horizontal | vertical
-	Percent       float64
-	PercentSet    bool
-	MaxCount      int
-	Responsive    bool
-	Width         float64 // 宿主宽度（responsive <532 转垂直）
-	OnChange      func(current int)
-	TrackID       string
+	Percent        float64
+	PercentSet     bool
+	MaxCount       int
+	Responsive     bool
+	Width          float64 // 宿主宽度（responsive <532 转垂直）
+	// IconRender renders one step icon（official iconRender；nil=内置编号/勾/圆圈）.
+	IconRender func(item StepsItem, index int, status StepsStatus) Widget
+	OnChange   func(current int)
+	TrackID    string
 }
 
 // DefaultStepsProps returns antd 6.5.1 aligned defaults.

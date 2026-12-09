@@ -40,7 +40,20 @@ func (s *stepsState) Build(ctx BuildContext) Widget {
 	if len(s.props.Items) == 0 {
 		return SizedBox(0, 0, nil)
 	}
-	return renderObjectWidget{ro: s.inst.Outer()}
+	if s.props.IconRender == nil {
+		return renderObjectWidget{ro: s.inst.Outer()}
+	}
+	overlays := []Widget{renderObjectWidget{ro: s.inst.Outer()}}
+	for i, it := range s.props.Items {
+		x, y, w, h := s.inst.IconRect(i)
+		status := StepsItemStatus(s.props, i)
+		icon := Widget(hitTransparentWidget{child: SizedBox(w, h, Center(s.props.IconRender(it, i, status)))})
+		if s.props.TrackID != "" {
+			icon = TrackedRect(s.props.TrackID+"#icustom"+itoaKit(i), icon)
+		}
+		overlays = append(overlays, Positioned(x, y, icon))
+	}
+	return Stack(overlays...)
 }
 
 func (s *stepsState) Dispose() { s.inst = nil }

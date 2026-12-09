@@ -36,8 +36,9 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	stBasic = "基本用法"
-	stError = "步骤运行错误"
+	stBasic  = "基本用法"
+	stError  = "步骤运行错误"
+	stCustom = "自定义图标"
 )
 
 var (
@@ -80,9 +81,23 @@ func stFixtures() []stFixture {
 	f1.Items = stItems()
 	f1.OnChange = func(cur int) { stClicked = cur; stChangeCount++ }
 
+	f2 := def
+	f2.TrackID = "st#2"
+	f2.CurrentSet = true
+	f2.Current = 1
+	f2.Width = 1152
+	f2.Items = stItems()
+	f2.IconRender = func(item kit.StepsItem, index int, status kit.StepsStatus) kit.Widget {
+		if status == kit.StepsFinish {
+			return kit.Text("✓")
+		}
+		return kit.Text("★")
+	}
+
 	return []stFixture{
 		{ID: "st#0", Demo: stBasic, Props: f0},
 		{ID: "st#1", Demo: stError, Props: f1},
+		{ID: "st#2", Demo: stCustom, Props: f2},
 	}
 }
 
@@ -135,11 +150,12 @@ func stPageMeta() doc.Meta {
 			"步骤条（对齐 antd Steps 6.5.1：图标 + 标题/副标题 + 描述 + 连接线，水平/垂直）",
 			"官方几何：图标 32（small 24）圆形无描边、标题 16/24、副标题 14/22（左距 8）、描述 14/22、rail 1px colorSplit、完成底 colorPrimaryBg + 主色勾、进行中底主色 + 白色序号、等待底 colorFillQuaternary + 文字 0.65",
 			"有描述时容器高 = 图标 + 22（54/48）；描述在图标下方、颜色按状态（进行中正文色，其余描述色）",
-			"未实现：outlined/navigation/panel 变体(DIFF-001)/maxCount 省略(DIFF-002)/clickable hover(DIFF-003)/icon 自定义节点(DIFF-004)",
+			"已实现 iconRender 自定义图标；余 outlined/navigation/panel 变体(DIFF-001)/maxCount 省略(DIFF-002)",
 		},
 		Demos: []doc.Demo{
 			{Title: stBasic, Note: "官方 simple：3 步，当前第 2 步。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stBasic) }},
 			{Title: stError, Note: "官方 error：当前步运行错误。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stError) }},
+			{Title: stCustom, Note: "官方 iconRender：自定义步骤图标（finish ✓ / 其它 ★）。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stCustom) }},
 		},
 		API: stepsAPITable(),
 	}

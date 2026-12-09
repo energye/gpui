@@ -2084,3 +2084,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/list_props.go` / `list_render.go` / `list_state.go` | `ListProps` +`RenderItem func(item,index) Widget`/`RowKey`/`Pagination *ListPagination`/`Virtual`/`Height`/`GridColumnMap`/`Screens`/`XS..XXXL`/`Controller`；+`ListPagination{Current,PageSize,ShowTotal,ShowSizeChanger,Position,Align,OnChange}`；+`ListController`；`ListInstance.ItemRect/ScrollOffset`；`ListGridColumn` | renderItem Widget overlay（行锚 TrackID#item<key>）；分页组合复用 Pagination（position top/bottom、align）；Virtual 自绘窗口（ScrollY+VirtualRange 只画可见行，wheel 滚动）；响应式列显式字段/Map 经 MatchScreenInt |
+
+## 2026-12-08 修订（W4 Steps：iconRender）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/steps_props.go` / `steps_render.go` / `steps_state.go` | `StepsProps` +`IconRender func(item StepsItem,index int,status StepsStatus) Widget`；`StepsInstance.IconRect(index)` | iconRender Widget 以 HitTransparent overlay 覆盖内置步骤图标（状态注入），默认 paintIcon 停绘；锚 `TrackID#icustom<i>`；步骤点击保留 |

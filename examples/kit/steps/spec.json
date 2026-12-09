@@ -56,7 +56,7 @@
       "table": "Steps",
       "parent": "steps",
       "desc": "自定义渲染图标，请优先使用 `items.icon`",
-      "kit": "diff:DIFF-003"
+      "kit": "StepsProps.IconRender"
     },
     {
       "name": "initial",
@@ -516,10 +516,10 @@
     },
     {
       "id": "DIFF-003",
-      "item": "classNames/iconRender",
+      "item": "classNames",
       "official": "语义 class/自定义图标",
-      "kit": "无 CSS class（C11）",
-      "why": "桌面无 CSS class"
+      "kit": "无 CSS class（C11）；iconRender 已实现",
+      "why": "C11"
     }
   ],
   "benchmark": {
@@ -591,6 +591,7 @@
         "说明",
         "基本用法",
         "步骤运行错误",
+        "自定义图标",
         "功能 API 表"
       ],
       "apiRows": 25,
@@ -806,6 +807,22 @@
                 "kind": "fact",
                 "expr": "fact:st#1.status",
                 "expect": "error"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义图标",
+        "cases": [
+          {
+            "name": "ST-i1 iconRender",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "st#2",
+                "substr": "★"
               }
             ]
           }

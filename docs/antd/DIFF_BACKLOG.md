@@ -20,7 +20,7 @@
 | image | DIFF | DIFF-002 | classNames / React 渲染函数族 | Widget/渲染槽 | React 渲染函数族可转 Widget/typed 插槽；classNames 永久 | — |
 | menu | DIFF | DIFF-005 | item 渲染面 | 其他组件能力 | web 渲染表达可功能化为 Widget/typed 面 | item 渲染面 extra/href(DIFF-005) |
 | popover | DIFF | DIFF-005 | 内容控件插槽 | Widget/渲染槽 | web 渲染表达可功能化为 Widget/typed 面 | 内容控件插槽(DIFF-005) |
-| steps | DIFF | DIFF-003 | classNames/iconRender | Widget/渲染槽 | classNames 永久；iconRender 应转 Widget 插槽 | classNames/iconRender(DIFF-003) |
+| steps | DIFF | DIFF-003 | classNames | Widget/渲染槽 | 无 CSS class（C11）；iconRender 已实现 | classNames DIFF-003 |
 | table | DIFF | DIFF-002 | React 组合面（columnDefaults/components/onHeaderRow/getPopupContainer/locale/column） | Widget/渲染槽 | React column/components 组合面转 Widget/typed 面 | — |
 | table | DIFF | DIFF-003 | 命令式/滚动联动 API（TableRef nativeElement/scrollTo/onScroll/scrollToFirstRowOnChange/Table sortDirections） | 组件专属能力 | 命令滚动 API 可转 typed ScrollTo/OnScroll；nativeElement 部分平台 | — |
 | table | DIFF | DIFF-009 | Table ref（nativeElement/scrollTo） | 组件专属能力 | Table ref 可转 typed 滚动词；nativeElement 平台 | — |
