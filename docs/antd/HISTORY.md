@@ -4897,3 +4897,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/input-number` 绿；四主题双车道+指纹 0 红；api-audit 29 implemented/2 diff/red=0；coverage PASS（18 分区 apiRows=31）；validate OK；DIFF_BACKLOG 132→131（C11-A 19 / 真实 113→112），InputNumber DIFF-006 清、DIFF-003 收窄为 classNames。
 - **未做（如实标注）**：classNames 仍为 C11 永久项；stringMode 的 formatter/parser 不扩展 string 值 info 面；classNames 的函数形态与 styles 语义覆盖保持挂账。
 - **提交**：本提交（`[组件] W4 InputNumber：bordered + formatter info`）。
+
+### W4 Layout 片：自定义 trigger + 零宽 trigger（2026-12-09）
+
+- **实现**：`SiderProps` +`TriggerWidget Widget`（官方 trigger ReactNode；state 用独立 element tree 挂载，释放时 Unmount）与 `ZeroWidthTriggerStyle *SiderZeroWidthTriggerStyle`（typed top/width/height/bg/color/radius）；`collapsedWidth==0` 时渲染官方零宽浮动 trigger（40×40、top=headerHeight、贴 Sider 外缘，底 bg=siderBg、圆角 radiusLG），可收起/断点 below 时仍显示，点击切换；`SiderInstance.TriggerRect/ZeroWidth` 暴露几何；trigger 区 TrackNode 供真窗锚点（facts 实例不复用 TrackID，避免覆盖真树）。
+- **冗余复盘**：响应式断点沿用 A4 的 `Screens/MatchScreen` 与既有 Sider collapse 状态机，不新建 observer；custom trigger 复用 Sider 底部 trigger 结构，只替换内容/零宽位置；零宽 root 用 RenderBox + ManualLayout 子节点保持 40×40，不复制第二套 Sider。
+- **根因与修复层**：根因=trigger 只有内置 arrow 文案、zeroWidthTriggerStyle 是未消费 bool、collapsedWidth=0 无零宽浮动 node；修复在 Layout/Sider props + layout_widget 组件层，示例只做布局让位（零宽内容透明/左让位），未在示例层实现 trigger 行为。
+- **方案取舍**：官方 trigger=null 用 `TriggerSet+Trigger=false` 表达；自定义 trigger 以 Widget slot（非 ReactNode 任意元素）；zeroWidthTriggerStyle 取 typed CSS 子集（未覆盖任意 CSS 属性）；零宽 Sider logical width≈0，浮动 trigger 由布局引擎 overflow 绘制（示例以透明 Content+左让位保证 z 序等价）。
+- **完美形态四象限**：逻辑 单测 U（`TestSiderZeroWidthTrigger`/`TestSiderBottomTriggerAndCustomNode`）；视觉 Layout 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 LY-t1 自定义 trigger tracked 节点、LY-z1 零宽 40×40 + colorRatio 0.8638；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/layout` 绿；四主题双车道+指纹 0 红；api-audit 13 implemented/2 diff/red=0；coverage PASS（6 分区 cases=15 apiRows=15）；validate OK；DIFF_BACKLOG 131→130（C11-A 19 / 真实 112→111），Layout DIFF-003 清。
+- **未做（如实标注）**：classNames/styles（DIFF-002）保留 C11；零宽 trigger 的任意 CSSProperties 只实现 typed 子集；Sider 右侧布局的 reverseArrow/零宽位置为几何近似（示例左侧默认）。
+- **提交**：本提交（`[组件] W4 Layout：自定义 trigger + 零宽 trigger`）。

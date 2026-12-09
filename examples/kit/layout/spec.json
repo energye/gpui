@@ -118,7 +118,7 @@
       "table": "Layout.Sider",
       "parent": "layout.sider",
       "desc": "自定义 trigger，设置为 null 时隐藏 trigger",
-      "kit": "diff:DIFF-003"
+      "kit": "SiderProps.Trigger/TriggerSet/TriggerWidget"
     },
     {
       "name": "width",
@@ -136,7 +136,7 @@
       "table": "Layout.Sider",
       "parent": "layout.sider",
       "desc": "指定当 `collapsedWidth` 为 0 时出现的特殊 trigger 的样式",
-      "kit": "diff:DIFF-003"
+      "kit": "SiderProps.ZeroWidthTriggerStyle"
     },
     {
       "name": "onBreakpoint",
@@ -362,13 +362,6 @@
       "official": "语义 class/行内 style",
       "kit": "无 CSS class（C11）",
       "why": "桌面无 CSS class"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "自定义 trigger/zero-width",
-      "official": "trigger/zeroWidthTriggerStyle",
-      "kit": "内置 trigger 占位",
-      "why": "自定义 trigger 渲染独立小件"
     }
   ],
   "benchmark": {
@@ -442,6 +435,7 @@
         "基本结构",
         "响应式收拢",
         "侧边布局",
+        "自定义触发器/零宽",
         "功能 API 表"
       ],
       "apiRows": 15,
@@ -716,6 +710,103 @@
                 "kind": "fact",
                 "expr": "fact:ly.collapse_count",
                 "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义触发器/零宽",
+        "cases": [
+          {
+            "name": "LY-t1 自定义 trigger 节点",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ly#3.trigger_custom",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#3.zero_width",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#3.trigger_w",
+                "expect": 200
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#3.trigger_h",
+                "expect": 48
+              },
+              {
+                "kind": "exists",
+                "anchor": "ly#3.trigger-node",
+                "min": 1
+              }
+            ]
+          },
+          {
+            "name": "LY-z1 零宽浮动 trigger",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ly#4.zero_width",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#4.sider_collapsed",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#4.sider_live_width",
+                "expect": 0
+              },
+              {
+                "kind": "exists",
+                "anchor": "ly#4.sider.zero-trigger",
+                "min": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#4.trigger_x",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#4.trigger_y",
+                "expect": 64
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#4.trigger_w",
+                "expect": 40
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ly#4.trigger_h",
+                "expect": 40
+              },
+              {
+                "kind": "colorRatio",
+                "anchor": "ly#4.sider.zero-trigger",
+                "color": "#001529",
+                "tolerance": 2,
+                "min_ratio": 0.5
+              }
+            ],
+            "when": [
+              {
+                "scrollTo": "ly#4.sider.zero-trigger"
+              },
+              {
+                "waitFor": "frames:2"
               }
             ]
           }

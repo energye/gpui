@@ -34,24 +34,31 @@ type LayoutResolved struct {
 	TriggerHeight float64 // controlHeightLG + marginXXS*2
 	TriggerBg     theme.Color
 	TriggerColor  theme.Color
+	// ZeroTriggerWidth/Height: controlHeightLG（官方 zeroTrigger token）.
+	ZeroTriggerWidth  float64
+	ZeroTriggerHeight float64
+	ZeroTriggerRadius float64
 }
 
 // ResolveLayout resolves layout chrome from the theme seed.
 func ResolveLayout(seed theme.Tokens) LayoutResolved {
 	padInline := seed.ControlHeightLG * 1.25
 	return LayoutResolved{
-		HeaderHeight:  seed.ControlHeight * 2,
-		HeaderPadding: padInline,
-		HeaderBg:      theme.Hex("#001529"),
-		HeaderColor:   seed.ColorText,
-		SiderBg:       theme.Hex("#001529"),
-		SiderLightBg:  seed.ColorBgContainer,
-		BodyBg:        seed.ColorBgLayout,
-		FooterBg:      seed.ColorBgLayout,
-		FooterPadV:    seed.ControlHeightSM,
-		FooterPadH:    padInline,
-		TriggerHeight: seed.ControlHeightLG + seed.MarginXXS*2,
-		TriggerBg:     theme.Hex("#002140"),
-		TriggerColor:  seed.ColorTextLightSolid,
+		HeaderHeight:      seed.ControlHeight * 2,
+		HeaderPadding:     padInline,
+		HeaderBg:          theme.Hex("#001529"),
+		HeaderColor:       seed.ColorText,
+		SiderBg:           theme.Hex("#001529"),
+		SiderLightBg:      seed.ColorBgContainer,
+		BodyBg:            seed.ColorBgLayout,
+		FooterBg:          seed.ColorBgLayout,
+		FooterPadV:        seed.ControlHeightSM,
+		FooterPadH:        padInline,
+		TriggerHeight:     seed.ControlHeightLG + seed.MarginXXS*2,
+		TriggerBg:         theme.Hex("#002140"),
+		TriggerColor:      seed.ColorTextLightSolid,
+		ZeroTriggerWidth:  seed.ControlHeightLG,
+		ZeroTriggerHeight: seed.ControlHeightLG,
+		ZeroTriggerRadius: seed.RadiusLG,
 	}
 }

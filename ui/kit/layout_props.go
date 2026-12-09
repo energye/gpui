@@ -13,6 +13,8 @@ package kit
 // layout_props.go — Layout 配置面（官方 Layout/Sider）。声明式布局骨架：
 // Layout(children...) 含 Header/Content/Footer/Sider。
 
+import "github.com/energye/gpui/ui/theme"
+
 // LayoutProps configures the Layout root (official Layout).
 type LayoutProps struct {
 	HasSider bool
@@ -29,16 +31,31 @@ type SiderProps struct {
 	Collapsible      bool
 	ReverseArrow     bool
 	Theme            string // light | dark (default dark)
-	Trigger          bool   // show built-in trigger
+	Trigger          bool   // show built-in trigger (false + set = hide)
 	TriggerSet       bool
-	Breakpoint       string
+	// TriggerWidget is a custom trigger node（official trigger ReactNode）;
+	// rendered in the bottom trigger band or zero-width floating trigger.
+	TriggerWidget Widget
+	Breakpoint    string
 	// Screens 视口断点图（Window.Screens 或 ScreensOf(width)）；与 Breakpoint
 	// 组合实现官方 `max-width: dimensionMaxMap[breakpoint]` 自动收拢。
-	Screens               ScreenMap
-	ZeroWidthTriggerStyle bool
+	Screens ScreenMap
+	// ZeroWidthTriggerStyle is the typed equivalent of official
+	// zeroWidthTriggerStyle (CSSProperties) for the collapsedWidth==0 trigger.
+	ZeroWidthTriggerStyle *SiderZeroWidthTriggerStyle
 	OnCollapse            func(collapsed bool)
 	OnBreakpoint          func(broken bool)
 	TrackID               string
+}
+
+// SiderZeroWidthTriggerStyle overrides the zero-width trigger geometry/colors.
+type SiderZeroWidthTriggerStyle struct {
+	Top        *float64
+	Width      *float64
+	Height     *float64
+	Background *theme.Color
+	Color      *theme.Color
+	Radius     *float64
 }
 
 // HeaderProps configures the top bar (official Layout.Header).

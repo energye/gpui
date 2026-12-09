@@ -18,6 +18,7 @@ import (
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
 )
 
 // Layout is the page layout root (vertical column).
@@ -102,9 +103,10 @@ func (w siderWidget) CreateState() State { return &siderState{props: w.props, ch
 
 type siderState struct {
 	StateBase
-	props    SiderProps
-	children []Widget
-	inst     *SiderInstance
+	props       SiderProps
+	children    []Widget
+	inst        *SiderInstance
+	triggerTree *elementTree
 }
 
 func (s *siderState) DidUpdateWidget(old, next Widget) {
@@ -118,7 +120,13 @@ func (s *siderState) Build(ctx BuildContext) Widget {
 	return siderBodyWidget{st: s, props: s.props, children: s.children}
 }
 
-func (s *siderState) Dispose() { s.inst = nil }
+func (s *siderState) Dispose() {
+	if s.triggerTree != nil {
+		s.triggerTree.Unmount()
+		s.triggerTree = nil
+	}
+	s.inst = nil
+}
 
 // siderBodyWidget renders the sider through SiderInstance; the instance keeps
 // collapse state and reports trigger clicks back into the State.
@@ -132,13 +140,34 @@ func (w siderBodyWidget) childWidgets() []Widget { return w.children }
 
 func (w siderBodyWidget) renderWithChildren(ctx BuildContext, children []rendering.RenderObject) rendering.RenderObject {
 	w.props.Screens = screensFor(ctx, w.props.Screens)
+	triggerRO := w.st.buildTrigger(ctx)
 	if w.st.inst == nil {
 		w.st.inst = BuildSider(ctx.ScopeCtx(), w.props, children...)
 		w.st.inst.SetOnChange(func() { w.st.SetState(func() {}) })
 	} else {
 		w.st.inst.Update(ctx.ScopeCtx(), w.props, children)
 	}
+	w.st.inst.SetTriggerRO(triggerRO)
 	return w.st.inst.Outer()
+}
+
+// buildTrigger mounts the custom trigger Widget in its own small element tree
+// (official trigger ReactNode); nil Widget releases the previous tree.
+func (s *siderState) buildTrigger(ctx BuildContext) rendering.RenderObject {
+	if s.props.TriggerWidget == nil {
+		if s.triggerTree != nil {
+			s.triggerTree.Unmount()
+			s.triggerTree = nil
+		}
+		return nil
+	}
+	if s.triggerTree == nil {
+		s.triggerTree = newElementTreeFor(ctx.ScopeCtx(), ctx.Face(), ctx.Window(), ctx.App(), s.props.TriggerWidget)
+	} else {
+		s.triggerTree.SetCtx(ctx.ScopeCtx())
+		s.triggerTree.SetRoot(s.props.TriggerWidget)
+	}
+	return s.triggerTree.RenderObject()
 }
 
 // SiderInstance owns one collapsible sider with a clickable trigger.
@@ -152,6 +181,8 @@ type SiderInstance struct {
 	respSet    bool
 	respActive bool
 	respPoint  Breakpoint
+	zeroWidth  bool
+	triggerRO  rendering.RenderObject
 	trigger    rendering.Rect
 	region     *behavior.InteractiveRegion
 	outer      rendering.RenderObject
@@ -210,6 +241,21 @@ func (in *SiderInstance) applyResponsive() {
 // SetOnChange installs the rebuild callback fired after a trigger toggle.
 func (in *SiderInstance) SetOnChange(fn func()) { in.onChange = fn }
 
+// SetTriggerRO attaches the mounted custom trigger node (nil = built-in).
+func (in *SiderInstance) SetTriggerRO(ro rendering.RenderObject) {
+	if in.triggerRO == ro {
+		return
+	}
+	in.triggerRO = ro
+	in.refresh()
+}
+
+// TriggerRect reports the rendered trigger geometry (zero/bottom band).
+func (in *SiderInstance) TriggerRect() rendering.Rect { return in.trigger }
+
+// ZeroWidth reports whether the special collapsedWidth==0 trigger is active.
+func (in *SiderInstance) ZeroWidth() bool { return in.zeroWidth }
+
 // Update swaps props/children (external updates do not reset collapse state
 // unless the caller drives it explicitly).
 func (in *SiderInstance) Update(ctx ScopeCtx, p SiderProps, children []rendering.RenderObject) {
@@ -235,8 +281,8 @@ func (in *SiderInstance) width() float64 {
 	}
 	if in.collapsed {
 		wid = in.props.CollapsedWidth
-		if wid <= 0 {
-			wid = 80
+		if wid < 0 {
+			wid = 0
 		}
 	}
 	return wid
@@ -246,7 +292,8 @@ func (in *SiderInstance) refresh() {
 	r := ResolveLayout(in.ctx.Theme)
 	wid := in.width()
 	bg := r.SiderBg
-	if SiderTheme(in.props) == "light" {
+	light := SiderTheme(in.props) == "light"
+	if light {
 		bg = r.SiderLightBg
 	}
 	childItems := make([]prim.FlexItem, 0, len(in.children))
@@ -255,37 +302,124 @@ func (in *SiderInstance) refresh() {
 	}
 	content := prim.NewFlexBoxJustify(false, 0, prim.CrossStretch, rendering.FlexJustifyStart, false, in.ctx.Dir, childItems)
 	items := []prim.FlexItem{{Child: content, Flex: 1}}
+	tracked := in.props.TrackID != ""
+	if tracked {
+		UntrackNode(in.props.TrackID + ".zero-trigger")
+		UntrackNode(in.props.TrackID + ".trigger")
+	}
 	in.trigger = rendering.Rect{}
 	showTrigger := in.props.Collapsible
 	if in.props.TriggerSet {
 		showTrigger = in.props.Trigger
 	}
-	if showTrigger {
-		trigH := r.TriggerHeight
-		arrow := "«"
-		if in.collapsed {
-			arrow = "»"
+	zeroWidth := in.props.CollapsedWidth == 0
+	below := SiderBreakpointCollapsed(in.props)
+	if !showTrigger && below && zeroWidth {
+		showTrigger = true
+	}
+	in.zeroWidth = zeroWidth && showTrigger
+	if in.zeroWidth {
+		zw, zh := r.ZeroTriggerWidth, r.ZeroTriggerHeight
+		top := r.HeaderHeight
+		zBg, zColor := bg, r.TriggerColor
+		if light {
+			zColor = r.HeaderColor
 		}
-		if in.props.ReverseArrow {
-			if in.collapsed {
-				arrow = "«"
-			} else {
-				arrow = "»"
+		radius := r.ZeroTriggerRadius
+		if st := in.props.ZeroWidthTriggerStyle; st != nil {
+			if st.Top != nil {
+				top = *st.Top
+			}
+			if st.Width != nil {
+				zw = *st.Width
+			}
+			if st.Height != nil {
+				zh = *st.Height
+			}
+			if st.Background != nil {
+				zBg = *st.Background
+			}
+			if st.Color != nil {
+				zColor = *st.Color
+			}
+			if st.Radius != nil {
+				radius = *st.Radius
 			}
 		}
-		lbl := prim.NewLabel(prim.LabelProps{Text: arrow, Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Color: r.TriggerColor, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-		tw := lbl.MeasureWidth(arrow)
-		lbl.SetOffset(rendering.Point{X: wid/2 - tw/2, Y: trigH/2 - in.ctx.Theme.FontSize*in.ctx.Theme.LineHeight/2})
-		tb := prim.NewDecoratedBox(0, 0, prim.DecorSpec{Bg: r.TriggerBg, FixedW: wid, FixedH: trigH}, lbl)
-		tb.SetDebugName("layout-trigger-" + in.props.TrackID)
-		reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID + ".trigger"}, tb)
+		zx := wid
+		if in.props.ReverseArrow {
+			zx = -zw
+		}
+		in.trigger = rectXYWH(zx, top, zw, zh)
+		node := in.triggerNode(zw, zh, zBg, zColor, radius, zeroWidthLabel())
+		reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID + ".zero-trigger"}, node)
 		reg.OnTapAt = func(x, y float64) { in.toggle() }
+		if tracked {
+			TrackNode(in.props.TrackID+".zero-trigger", reg)
+		}
+		col := prim.NewFlexBoxJustify(false, 0, prim.CrossStretch, rendering.FlexJustifyStart, false, in.ctx.Dir, items)
+		layoutW := wid
+		if layoutW <= 0 {
+			layoutW = 0.01 // 0-width sider still needs a layout slot; trigger overflows outside
+		}
+		// RenderBox (not AbsoluteBox) skips ManualLayout children, so the
+		// floating trigger keeps its 40x40 size even in a near-zero slot.
+		root := rendering.NewRenderBox()
+		root.FixedWidth = layoutW
+		if wid > 0 {
+			root.AddChild(prim.NewDecoratedBox(0, 0, prim.DecorSpec{Bg: bg, FixedW: wid}, col))
+		}
+		_ = reg.Layout(rendering.Tight(zw, zh))
+		reg.SetManualLayout(true)
+		reg.SetOffset(rendering.Point{X: zx, Y: top})
+		root.AddChild(reg)
+		in.region = reg
+		in.outer = root
+		return
+	}
+	if showTrigger {
+		trigH := r.TriggerHeight
+		in.trigger = rectXYWH(0, 0, wid, trigH)
+		node := in.triggerNode(wid, trigH, r.TriggerBg, r.TriggerColor, 0, "")
+		reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID + ".trigger"}, node)
+		reg.OnTapAt = func(x, y float64) { in.toggle() }
+		if tracked {
+			TrackNode(in.props.TrackID+".trigger", reg)
+		}
 		in.region = reg
 		items = append(items, prim.FlexItem{Child: reg})
 	}
 	col := prim.NewFlexBoxJustify(false, 0, prim.CrossStretch, rendering.FlexJustifyStart, false, in.ctx.Dir, items)
 	in.outer = prim.NewDecoratedBox(0, 0, prim.DecorSpec{Bg: bg, FixedW: wid}, col)
 }
+
+// triggerNode builds the trigger chrome; custom Widget is centered, otherwise
+// the official arrow/bars label is painted as a label child.
+func (in *SiderInstance) triggerNode(w, h float64, bg, color theme.Color, radius float64, zeroLabel string) rendering.RenderObject {
+	if in.triggerRO != nil {
+		return prim.NewDecoratedBox(0, 0, prim.DecorSpec{Bg: bg, FixedW: w, FixedH: h, Radius: radius},
+			prim.NewSizedBox(w, h, prim.Center(in.triggerRO)))
+	}
+	arrow := "«"
+	if in.collapsed {
+		arrow = "»"
+	}
+	if zeroLabel != "" {
+		arrow = zeroLabel
+	}
+	if in.props.ReverseArrow {
+		if in.collapsed {
+			arrow = "«"
+		} else {
+			arrow = "»"
+		}
+	}
+	lbl := prim.NewLabel(prim.LabelProps{Text: arrow, Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Color: color, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	return prim.NewDecoratedBox(0, 0, prim.DecorSpec{Bg: bg, FixedW: w, FixedH: h, Radius: radius},
+		prim.NewSizedBox(w, h, prim.Center(lbl)))
+}
+
+func zeroWidthLabel() string { return "≡" }
 
 func (in *SiderInstance) toggle() {
 	in.collapsed = !in.collapsed

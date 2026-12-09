@@ -2116,3 +2116,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/input_number_props.go` / `input_number_theme.go` / `input_number_render.go` | `InputNumberProps` +`Bordered bool`/`BorderedSet bool`；+`InputNumberFormatterInfo{UserTyping,Input}`；`Formatter` 改 `func(float64, InputNumberFormatterInfo) string`；+`FormatInputNumberInfo`；实例 `typing/inputText` 传入 formatter | 官方 bordered 弃用别名（false→borderless，显式 variant 优先）；formatter info 覆盖展示/失焦/步进路径；classNames 保持 C11 |
+
+## 2026-12-09 修订（W4 Layout：自定义 trigger + 零宽 trigger）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/layout_props.go` / `layout_theme.go` / `layout_widget.go` | `SiderProps` +`TriggerWidget Widget`/`ZeroWidthTriggerStyle *SiderZeroWidthTriggerStyle`；+`SiderZeroWidthTriggerStyle{Top,Width,Height,Background,Color,Radius}`；`LayoutResolved` +`ZeroTriggerWidth/Height/Radius`；`SiderInstance.TriggerRect/ZeroWidth`；`state` 持有 custom trigger element tree；零宽 trigger TrackNode | `collapsedWidth==0` 零宽浮动 trigger（40×40/top header/贴边/点击切换）；custom Widget trigger 在底部/零宽浮层渲染；断点 below 仍显示 |
