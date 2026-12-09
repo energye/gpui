@@ -26,18 +26,18 @@ type TransferItem struct {
 
 // TransferLocale carries官方 locale 文案（默认 zh）.
 type TransferLocale struct {
-	ItemUnit        string
-	ItemsUnit       string
+	ItemUnit          string
+	ItemsUnit         string
 	SearchPlaceholder string
-	NotFoundContent string
+	NotFoundContent   string
 }
 
 // TransferPanelState is handed to PanelRender（官方 children render props）.
 type TransferPanelState struct {
-	Direction string // left | right
-	Items     []TransferItem
-	Selected  []string
-	Disabled  bool
+	Direction       string // left | right
+	Items           []TransferItem
+	Selected        []string
+	Disabled        bool
 	OnItemSelect    func(key string, selected bool)
 	OnItemSelectAll func(keys []string, selected bool)
 }
@@ -46,14 +46,14 @@ type TransferPanelState struct {
 type TransferProps struct {
 	DataSource []TransferItem
 	// TargetKeys 受控右侧键（Set=true 时受控）.
-	TargetKeys    []string
-	TargetKeysSet bool
+	TargetKeys        []string
+	TargetKeysSet     bool
 	DefaultTargetKeys []string
 	// SelectedKeys 受控选中键（两侧合并集合）.
 	SelectedKeys    []string
 	SelectedKeysSet bool
 	// Actions 操作按钮文案（默认 [">","<"]）.
-	Actions []string
+	Actions  []string
 	Disabled bool
 	// Titles 两栏标题（默认空）.
 	Titles [2]string
@@ -70,10 +70,12 @@ type TransferProps struct {
 	ShowSelectAll *bool
 	// SelectAllLabels 自定义全选标题文案（左/右；空=默认文案）.
 	SelectAllLabels [2]string
+	// SelectionsIcon 自定义全选下拉图标（官方 selectionsIcon）.
+	SelectionsIcon Widget
 	// OneWay 单向样式（仅左→右）.
 	OneWay bool
 	// Status error | warning（面板边框语义色）.
-	Status  string
+	Status string
 	// Pagination 分页面板（列表宽 listWidthLG）.
 	Pagination      bool
 	PageSize        int
@@ -88,6 +90,9 @@ type TransferProps struct {
 	OnChange       func(nextTargetKeys []string, direction string, moveKeys []string)
 	OnSelectChange func(leftSelected, rightSelected []string)
 	OnSearch       func(direction, value string)
+	// OnScroll fires when one panel list scrolls（official onScroll；offset 为
+	// 逻辑像素滚动偏移）.
+	OnScroll func(direction string, offset float64)
 	// Controller 事实面.
 	Controller *TransferController
 	TrackID    string

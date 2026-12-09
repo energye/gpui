@@ -11,8 +11,8 @@ import (
 )
 
 func TestTransferDemos_DriftGuard(t *testing.T) {
-	if len(trDemos()) != 10 {
-		t.Fatalf("demos = %d want 10", len(trDemos()))
+	if len(trDemos()) != 11 {
+		t.Fatalf("demos = %d want 11", len(trDemos()))
 	}
 	raw, err := os.ReadFile(filepath.Join("spec.json"))
 	if err != nil {
@@ -26,7 +26,7 @@ func TestTransferDemos_DriftGuard(t *testing.T) {
 			} `json:"structure"`
 		} `json:"case"`
 	}
-	if json.Unmarshal(raw, &spec) != nil || len(spec.Case.Structure.Sections) != 12 || spec.Case.Structure.APIRows < 32 {
+	if json.Unmarshal(raw, &spec) != nil || len(spec.Case.Structure.Sections) != 13 || spec.Case.Structure.APIRows < 32 {
 		t.Fatalf("spec drift: %+v", spec.Case.Structure)
 	}
 	_, release := kit.HeadlessTreeWithTheme(trPage{}, uitest.ThemeTokens("default"), windowW, 9000)

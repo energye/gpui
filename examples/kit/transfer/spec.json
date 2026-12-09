@@ -73,7 +73,7 @@
       "table": "Transfer",
       "parent": "transfer",
       "desc": "自定义下拉菜单图标",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.SelectionsIcon"
     },
     {
       "name": "filterOption",
@@ -252,7 +252,7 @@
       "table": "Transfer",
       "parent": "transfer",
       "desc": "选项列表滚动时的回调函数",
-      "kit": "diff:DIFF-004"
+      "kit": "Props.OnScroll"
     },
     {
       "name": "onSearch",
@@ -1283,24 +1283,10 @@
     },
     {
       "id": "DIFF-002",
-      "item": "deprecated 别名 operations / selectionsIcon 自定义下拉图标",
-      "official": "旧别名与下拉菜单图标",
-      "kit": "actions 类型化替代；图标挂账",
-      "why": "C11/deprecated"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "tree-transfer 树形穿梭",
-      "official": "树数据两栏 + 节点级禁用/勾选映射",
-      "kit": "面板 PanelRender 已具备；树形语义另案",
-      "why": "依赖/分期"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "onScroll 列表滚动回调",
-      "official": "滚动事件透出",
-      "kit": "内部滚动视口，无回调",
-      "why": "平台语义"
+      "item": "deprecated operations 别名",
+      "official": "operations 旧别名",
+      "kit": "actions 类型化替代；selectionsIcon 已接",
+      "why": "deprecated 别名"
     }
   ],
   "benchmark": {
@@ -1341,6 +1327,7 @@
         "校验状态",
         "高级",
         "大数据",
+        "树穿梭",
         "表格穿梭",
         "功能 API 表"
       ],
@@ -1607,6 +1594,11 @@
                 "kind": "text",
                 "anchor": "tr-custom-select-all-labels",
                 "substr": "全选左侧"
+              },
+              {
+                "kind": "exists",
+                "anchor": "tr-custom-select-all-labels.icon",
+                "min": 1
               }
             ]
           }
@@ -1701,6 +1693,64 @@
                 "kind": "fact",
                 "expr": "fact:tr.large-data.mounted",
                 "expect": 7
+              }
+            ]
+          },
+          {
+            "name": "TR-d2 onScroll 回调",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "tr-large-data"
+              },
+              {
+                "wheel": {
+                  "dy": 300,
+                  "target": {
+                    "anchor": "tr-large-data",
+                    "frac": [
+                      0.1,
+                      0.8
+                    ]
+                  }
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.scroll_dir",
+                "expect": "left|right"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.scroll_moved",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "树穿梭",
+        "cases": [
+          {
+            "name": "TR-tree1 PanelRender 树",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tr.tree-transfer.left",
+                "expect": 7
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tr.tree-transfer.right",
+                "expect": 0
               }
             ]
           }

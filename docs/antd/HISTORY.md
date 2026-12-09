@@ -4974,3 +4974,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/splitter` 绿；四主题双车道+指纹 0 红；api-audit 16 implemented/4 diff/red=0；coverage PASS（6 分区 cases=14 apiRows=20）；validate OK；DIFF_BACKLOG 127 维持（DIFF-001 收窄 collapsibleIcon、DIFF-003 收窄 classNames）。
 - **未做（如实标注）**：collapsibleIcon 自定义折叠图标（DIFF-001 余）、classNames/styles（DIFF-003 C11）、lazy 延迟渲染/拖动预览线保留。
 - **提交**：本提交（`[组件] W4 Splitter：collapsible/draggerIcon/doubleClick`）。
+
+### W4 Transfer 片：tree-transfer/onScroll/selectionsIcon（2026-12-09）
+
+- **实现**：`TransferProps` +`SelectionsIcon Widget`（头部替代默认下拉箭头）与 `OnScroll func(direction string, offset float64)`（列表滚动回调）；示例新增 tree-transfer（PanelRender 左侧复用 Tree、树节点勾选映射到 onItemSelect，右侧自绘目标列表）；selectionsIcon 锚点 + onScroll 事实/真窗用例。
+- **冗余复盘**：tree-transfer 复用既有 PanelRender/Tree，不新增 Tree 数据协议或第二套转移状态机；selectionsIcon 仅替换 header 图标；onScroll 接在既有 ScrollViewBoth 回调上，不另建滚动监听。
+- **根因与修复层**：根因=Transfer 无 selectionsIcon 字段、列表滚动无回调、tree-transfer 仅是差异说明；修复在 transfer props/render/示例组件层，未在示例伪造 tree 状态。
+- **方案取舍**：selectionsIcon 为 Widget slot（官方 ReactNode）；onScroll 以逻辑偏移代替 DOM 事件对象；tree-transfer 采用官方组合模式（PanelRender+Tree），不做内置 Tree 转移 API；`TransferItem.Children` 保留数据面。
+- **完美形态四象限**：逻辑 既有 Transfer 测试 + tree/scroll facts；视觉 Transfer 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 TR-d2 wheel 触发 onScroll moved、tree 左/右键事实；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/transfer` 绿；四主题双车道+指纹 0 红；api-audit 27 implemented/5 diff/red=0；coverage PASS（13 分区 cases=23 apiRows=32）；validate OK；DIFF_BACKLOG 126→124（C11-A 19 / 真实 107→105），Transfer DIFF-003/004 清、DIFF-002 收窄 deprecated operations。
+- **未做（如实标注）**：deprecated operations 别名仍不新增（DIFF-002）；classNames/styles（DIFF-001）保留 C11；tree-transfer 依赖示例组合，未做内置 TreeTransfer 子组件。
+- **提交**：本提交（`[组件] W4 Transfer：tree-transfer/onScroll/selectionsIcon`）。

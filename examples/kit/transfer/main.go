@@ -44,10 +44,15 @@ const (
 	trStatus     = "校验状态"
 	trAdvanced   = "高级"
 	trLarge      = "大数据"
+	trTree       = "树穿梭"
 	trTable      = "表格穿梭"
 )
 
-var trCtl = map[string]*kit.TransferController{}
+var (
+	trCtl          = map[string]*kit.TransferController{}
+	trScrollDir    string
+	trScrollOffset float64
+)
 
 func trProps(id string) kit.TransferProps {
 	p := kit.DefaultTransferProps()
@@ -122,6 +127,7 @@ func trDemos() []trDemoDef {
 			p.DataSource = trData(10)
 			p.DefaultTargetKeys = []string{"8", "9", "10"}
 			p.SelectAllLabels = [2]string{"全选左侧", "全选右侧"}
+			p.SelectionsIcon = kit.TrackedRect("tr-custom-select-all-labels.icon", kit.Text("v", kit.TextSize(14)))
 			return kit.TrackedRect("tr-custom-select-all-labels", kit.Transfer(p))
 		}},
 		{ID: "oneWay", Title: trOneWay, Note: "官方 oneWay：仅左→右，无回退按钮。", Build: func(ctx kit.BuildContext) kit.Widget {
@@ -163,7 +169,71 @@ func trDemos() []trDemoDef {
 			p.DataSource = trData(1000)
 			p.DefaultTargetKeys = trTargetsOver10()
 			p.Titles = [2]string{"Source", "Target"}
+			p.OnScroll = func(dir string, offset float64) { trScrollDir, trScrollOffset = dir, offset }
 			return kit.TrackedRect("tr-large-data", kit.Transfer(p))
+		}},
+		{ID: "tree-transfer", Title: trTree, Note: "官方 tree-transfer：PanelRender 左侧复用 Tree，树形勾选映射。", Build: func(ctx kit.BuildContext) kit.Widget {
+			p := trProps("tree-transfer")
+			p.DataSource = trTreeItems()
+			p.Width = 900
+			p.ShowSelectAll = boolFalse()
+			p.Titles = [2]string{"Tree Source", "Target"}
+			p.PanelRender = func(ps kit.TransferPanelState) kit.Widget {
+				if ps.Direction == "left" {
+					target := map[string]bool{}
+					if c := trCtl["tree-transfer"]; c != nil {
+						for _, k := range c.TargetKeys() {
+							target[k] = true
+						}
+					}
+					nodes := trTreeNodes(target)
+					checked := append([]string{}, ps.Selected...)
+					for k := range target {
+						checked = append(checked, k)
+					}
+					tp := kit.DefaultTreeProps()
+					tp.TreeData = nodes
+					tp.Width = 390
+					tp.Checkable = true
+					tp.CheckStrictly = true
+					tp.DefaultExpandAll = true
+					tp.CheckedKeysSet = true
+					tp.CheckedKeys = checked
+					tp.OnCheck = func(keys []string) {
+						prev := map[string]bool{}
+						for _, k := range ps.Selected {
+							prev[k] = true
+						}
+						next := map[string]bool{}
+						for _, k := range keys {
+							next[k] = true
+						}
+						for k := range prev {
+							if !next[k] {
+								ps.OnItemSelect(k, false)
+							}
+						}
+						for k := range next {
+							if !prev[k] {
+								ps.OnItemSelect(k, true)
+							}
+						}
+					}
+					return kit.Tree(tp)
+				}
+				var rows []kit.Widget
+				for _, it := range ps.Items {
+					it := it
+					checked := trContains(ps.Selected, it.Key)
+					rows = append(rows, kit.GestureBox(kit.RowMin(
+						kit.Checkbox(kit.CheckboxProps{Checked: checked, CheckedSet: true, OnChange: func(v bool) { ps.OnItemSelect(it.Key, v) }}),
+						kit.SizedBox(8, 0, nil),
+						kit.Text(it.Title, kit.TextSize(14)),
+					), kit.GestureProps{OnTap: func() { ps.OnItemSelect(it.Key, !checked) }}))
+				}
+				return kit.ColumnSpacing(4, rows...)
+			}
+			return kit.TrackedRect("tr-tree-transfer", kit.Transfer(p))
 		}},
 		{ID: "table-transfer", Title: trTable, Note: "官方 table-transfer：PanelRender 复用 Table。", Build: func(ctx kit.BuildContext) kit.Widget {
 			p := trProps("table-transfer")
@@ -211,6 +281,51 @@ func trDemos() []trDemoDef {
 	}
 }
 
+func boolFalse() *bool { v := false; return &v }
+
+func trContains(keys []string, key string) bool {
+	for _, k := range keys {
+		if k == key {
+			return true
+		}
+	}
+	return false
+}
+
+func trTreeNodes(target map[string]bool) []kit.TreeNode {
+	nodes := []kit.TreeNode{
+		{Key: "0-0", Title: "0-0"},
+		{Key: "0-1", Title: "0-1", Children: []kit.TreeNode{{Key: "0-1-0", Title: "0-1-0"}, {Key: "0-1-1", Title: "0-1-1"}}},
+		{Key: "0-2", Title: "0-2"},
+		{Key: "0-3", Title: "0-3"},
+		{Key: "0-4", Title: "0-4"},
+	}
+	var mark func([]kit.TreeNode) []kit.TreeNode
+	mark = func(in []kit.TreeNode) []kit.TreeNode {
+		out := make([]kit.TreeNode, len(in))
+		for i, n := range in {
+			n.Disabled = target[n.Key]
+			n.Children = mark(n.Children)
+			out[i] = n
+		}
+		return out
+	}
+	return mark(nodes)
+}
+
+func trTreeItems() []kit.TransferItem {
+	var out []kit.TransferItem
+	var walk func(nodes []kit.TreeNode)
+	walk = func(nodes []kit.TreeNode) {
+		for _, n := range nodes {
+			out = append(out, kit.TransferItem{Key: n.Key, Title: n.Title})
+			walk(n.Children)
+		}
+	}
+	walk(trTreeNodes(nil))
+	return out
+}
+
 func trTagOf(key string) string {
 	n := 0
 	for _, r := range key {
@@ -252,6 +367,9 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out["tr."+id+".moved"] = c.MoveCount()
 		out["tr."+id+".mounted"] = c.MountedRows("left")
 	}
+	out["tr.scroll_dir"] = trScrollDir
+	out["tr.scroll_offset"] = trScrollOffset
+	out["tr.scroll_moved"] = trScrollOffset != 0
 	return out
 }
 

@@ -479,6 +479,9 @@ func (s *transferState) panel(ctx BuildContext, r TransferResolved, dir string, 
 		var list Widget
 		list = SizedBox(contentW, contentH, ScrollViewBoth(content, contentH, func(x, y float64) {
 			win.SetOffset(y)
+			if p.OnScroll != nil {
+				p.OnScroll(dir, y)
+			}
 		}, nil))
 		if len(items) == 0 {
 			list = SizedBox(contentW, contentH, Center(Text(TransferLocaleResolved(p, ctx.Locale()).NotFoundContent, TextSize(seed.FontSizeSM), TextColor(r.DescColor))))
@@ -536,7 +539,10 @@ func (s *transferState) buildHeader(ctx BuildContext, r TransferResolved, dir, t
 		cb := tbAnchor(p.TrackID, "#all-"+dir, Checkbox(CheckboxProps{Checked: all, CheckedSet: true, Indeterminate: ind, Disabled: p.Disabled,
 			OnChange: func(v bool) { s.toggleAll(dir, v) }}))
 		add(cb, 16)
-		dd := Icon(IconProps{Name: "down", Variant: "outlined", Size: seed.FontSizeIcon, SizeSet: true, Color: colorString(r.Text), ColorSet: true, Decorative: true})
+		var dd Widget = Icon(IconProps{Name: "down", Variant: "outlined", Size: seed.FontSizeIcon, SizeSet: true, Color: colorString(r.Text), ColorSet: true, Decorative: true})
+		if p.SelectionsIcon != nil {
+			dd = SizedBox(seed.FontSizeIcon, seed.FontSizeIcon, p.SelectionsIcon)
+		}
 		add(dd, seed.FontSizeIcon)
 	}
 	countText := Text(label, TextSize(seed.FontSize), TextColor(r.CountColor))
@@ -634,7 +640,6 @@ func (s *transferItemState) Build(ctx BuildContext) Widget {
 		t.toggleSelect(w.dir, it.Key, !checked)
 	}}))
 }
-
 
 // Dispose clears window controllers（视图卸载）.
 func (s *transferState) Dispose() {

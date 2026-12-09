@@ -2158,3 +2158,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/splitter_props.go` / `splitter_render.go` / `splitter_state.go` | `SplitterPanel` +`CollapsibleStart/CollapsibleEnd`；`SplitterProps` +`DraggerIcon Widget`/`OnCollapse`/`OnDraggerDoubleClick`；`SplitterInstance` collapse zones/collapseAt；state 每 bar draggerIcon element tree | 折叠/恢复与 onCollapse；自定义拖拽图标；300ms 双击回调 |
+
+## 2026-12-09 修订（W4 Transfer：tree-transfer/onScroll/selectionsIcon）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/transfer_props.go` / `transfer_render.go` | `TransferProps` +`SelectionsIcon Widget`/`OnScroll func(direction,offset)`；header 自定义图标；ScrollViewBoth 回调接 OnScroll | selectionsIcon 下拉图标；列表滚动回调；tree-transfer 采用 PanelRender+Tree 示例 |
+| 示例 | `examples/kit/transfer/main.go` | tree-transfer 卡（Tree 树形勾选映射）、custom-select-all selectionsIcon、large-data onScroll | 组合窗复用 Tree；TR-tree1/TR-d2 验证 |
