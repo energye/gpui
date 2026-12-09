@@ -270,7 +270,7 @@
       "table": "MenuItemType",
       "parent": "menuitemtype",
       "desc": "额外节点",
-      "kit": "diff:DIFF-002"
+      "kit": "MenuItem.ExtraWidget"
     },
     {
       "name": "icon",
@@ -279,7 +279,7 @@
       "table": "MenuItemType",
       "parent": "menuitemtype",
       "desc": "菜单图标",
-      "kit": "diff:DIFF-002"
+      "kit": "MenuItem.Icon"
     },
     {
       "name": "key",
@@ -297,7 +297,7 @@
       "table": "MenuItemType",
       "parent": "menuitemtype",
       "desc": "菜单项标题",
-      "kit": "diff:DIFF-002"
+      "kit": "MenuItem.LabelWidget"
     },
     {
       "name": "title",
@@ -333,7 +333,7 @@
       "table": "SubMenuType",
       "parent": "submenutype",
       "desc": "菜单图标",
-      "kit": "diff:DIFF-002"
+      "kit": "MenuItem.Icon"
     },
     {
       "name": "key",
@@ -351,7 +351,7 @@
       "table": "SubMenuType",
       "parent": "submenutype",
       "desc": "菜单项标题",
-      "kit": "diff:DIFF-002"
+      "kit": "MenuItem.LabelWidget"
     },
     {
       "name": "popupClassName",
@@ -414,7 +414,7 @@
       "table": "MenuItemGroupType",
       "parent": "menuitemgrouptype",
       "desc": "分组标题",
-      "kit": "diff:DIFF-002"
+      "kit": "MenuItem.LabelWidget"
     },
     {
       "name": "dashed",
@@ -1074,10 +1074,10 @@
     },
     {
       "id": "DIFF-005",
-      "item": "item 渲染面",
+      "item": "href",
       "official": "label 为 ReactNode（链接/extra/自定义）+ item.title/危险项等",
-      "kit": "label 为文本；href/extra 未建（链接以文本等价）",
-      "why": "ReactNode 渲染属 web 机制；extra/href 能力登记 CAPABILITY_ROADMAP"
+      "kit": "label/extra Widget 已实现；href 平台链接面挂账",
+      "why": "宿主打开 URL"
     }
   ],
   "benchmark": {
@@ -1155,6 +1155,7 @@
         "顶部导航",
         "内嵌菜单",
         "垂直菜单",
+        "item 渲染槽",
         "功能 API 表"
       ],
       "apiRows": 45,
@@ -1656,6 +1657,27 @@
               }
             ],
             "mode": "real-window"
+          }
+        ]
+      },
+      {
+        "name": "item 渲染槽",
+        "cases": [
+          {
+            "name": "MN-iw1 Label/Extra Widget",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "mn#3",
+                "substr": "Rich label"
+              },
+              {
+                "kind": "text",
+                "anchor": "mn#3",
+                "substr": "EXTRA"
+              }
+            ]
           }
         ]
       },

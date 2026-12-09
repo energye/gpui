@@ -2090,3 +2090,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/steps_props.go` / `steps_render.go` / `steps_state.go` | `StepsProps` +`IconRender func(item StepsItem,index int,status StepsStatus) Widget`；`StepsInstance.IconRect(index)` | iconRender Widget 以 HitTransparent overlay 覆盖内置步骤图标（状态注入），默认 paintIcon 停绘；锚 `TrackID#icustom<i>`；步骤点击保留 |
+
+## 2026-12-08 修订（W4 Menu：item Label/Extra Widget 槽）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/menu_props.go` / `menu_render.go` / `menu_state.go` | `MenuItem` +`LabelWidget Widget`/`ExtraWidget Widget` | label 槽覆盖文本绘制（hitTransparent 保留菜单选择），extra 槽右对齐 overlay；锚 `TrackID#label-<key>`/`#extra-<key>`；子菜单/分组递归检测 |

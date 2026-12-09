@@ -18,7 +18,7 @@
 | float-button | DIFF | DIFF-004 | href/target 链接 | 宿主链接/文件/剪贴板 | 浏览器链接语义可映射为宿主 typed 打开 URL 接口 | href(DIFF-004) |
 | float-button | DIFF | DIFF-006 | BackTop target 滚动宿主 | 组件专属能力 | BackTop 滚动宿主可转 typed 容器/回顶接口 | BackTop target(DIFF-006) |
 | image | DIFF | DIFF-002 | classNames / React 渲染函数族 | Widget/渲染槽 | React 渲染函数族可转 Widget/typed 插槽；classNames 永久 | — |
-| menu | DIFF | DIFF-005 | item 渲染面 | 其他组件能力 | web 渲染表达可功能化为 Widget/typed 面 | item 渲染面 extra/href(DIFF-005) |
+| menu | DIFF | DIFF-005 | href | 宿主链接/文件/剪贴板 | 宿主打开 URL typed 回调 | href(DIFF-005) |
 | popover | DIFF | DIFF-005 | 内容控件插槽 | Widget/渲染槽 | web 渲染表达可功能化为 Widget/typed 面 | 内容控件插槽(DIFF-005) |
 | steps | DIFF | DIFF-003 | classNames | Widget/渲染槽 | 无 CSS class（C11）；iconRender 已实现 | classNames DIFF-003 |
 | table | DIFF | DIFF-002 | React 组合面（columnDefaults/components/onHeaderRow/getPopupContainer/locale/column） | Widget/渲染槽 | React column/components 组合面转 Widget/typed 面 | — |

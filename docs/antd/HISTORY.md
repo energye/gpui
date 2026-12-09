@@ -4853,3 +4853,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/steps` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 维持 134（Steps DIFF-003 收窄 classNames）。
 - **未做（如实标注）**：inline/navigation/panel（DIFF-001）、maxCount（DIFF-002）、classNames（DIFF-003 余）保留。
 - **提交**：本提交（`[组件] W4 Steps：iconRender`）。
+
+### W4 Menu 片：item Label/Extra Widget 槽（2026-12-08）
+
+- **实现**：`MenuItem.LabelWidget`（覆盖 Label 绘制，state 叠 hitTransparent Widget，菜单行选择不受影响）、`ExtraWidget`（行右对齐 hitTransparent overlay）；锚 `TrackID#label-<key>`/`#extra-<key>`；递归检测子菜单/分组内的 Widget 槽。
+- **冗余复盘**：只叠 Widget 槽，复用 menuRow 现有几何与 hitTransparentWidget；默认文本/图标 paint 路径不变，无新菜单布局。
+- **根因与修复层**：根因=item label/extra 仅文本，无 Widget 渲染槽；修复在 Menu props/render/state 组件层，未在示例层绕。
+- **方案取舍**：label/extra 槽 hitTransparent（视觉/装饰面，菜单选择优先；槽内独立交互不支持）；href 仍平台宿主面；子菜单浮层中的 item 槽同路径生效。
+- **完美形态四象限**：逻辑 单测 U（`TestMenuItemLabelExtraWidget` 锚/尺寸）；视觉 Menu 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 行点击选择不变；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/menu` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 维持 134（Menu DIFF-005 收窄 href）。
+- **未做（如实标注）**：href（宿主打开 URL）、水平 overflow/折叠（DIFF-001）、classNames/styles（DIFF-003）保留；槽内独立交互不接（hitTransparent）。
+- **提交**：本提交（`[组件] W4 Menu：item Label/Extra Widget 槽`）。

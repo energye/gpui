@@ -33,35 +33,40 @@ const (
 
 // MenuItem is one menu entry (官方 ItemType 子集).
 type MenuItem struct {
-	Kind     MenuItemKind
-	Key      string
-	Label    string
-	Icon     string
-	Disabled bool
-	Children []MenuItem // SubMenu/Group 子项
+	Kind  MenuItemKind
+	Key   string
+	Label string
+	// LabelWidget renders a rich label node (official label ReactNode; wins
+	// over Label; kept hit-transparent so menu selection still works).
+	LabelWidget Widget
+	// ExtraWidget renders a trailing extra node (official extra ReactNode).
+	ExtraWidget Widget
+	Icon        string
+	Disabled    bool
+	Children    []MenuItem // SubMenu/Group 子项
 }
 
 // MenuProps configures one Menu.
 type MenuProps struct {
-	Items            []MenuItem
-	Mode             MenuMode
-	Theme            string // light | dark
-	Selectable       bool
-	SelectableSet    bool
-	Multiple         bool
-	SelectedKeys     []string
-	SelectedSet      bool
+	Items               []MenuItem
+	Mode                MenuMode
+	Theme               string // light | dark
+	Selectable          bool
+	SelectableSet       bool
+	Multiple            bool
+	SelectedKeys        []string
+	SelectedSet         bool
 	DefaultSelectedKeys []string
-	OpenKeys         []string
-	OpenSet          bool
-	DefaultOpenKeys  []string
-	InlineIndent     int
-	Width            float64
-	Popup            bool // 子菜单浮层内的纵向菜单（浮层内距/圆角/缩进口径）
-	OnClick          func(MenuItem)
-	OnSelect         func([]string)
-	OnOpenChange     func([]string)
-	TrackID          string
+	OpenKeys            []string
+	OpenSet             bool
+	DefaultOpenKeys     []string
+	InlineIndent        int
+	Width               float64
+	Popup               bool // 子菜单浮层内的纵向菜单（浮层内距/圆角/缩进口径）
+	OnClick             func(MenuItem)
+	OnSelect            func([]string)
+	OnOpenChange        func([]string)
+	TrackID             string
 }
 
 // DefaultMenuProps returns antd 6.5.1 aligned defaults.

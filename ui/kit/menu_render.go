@@ -456,7 +456,9 @@ func (in *MenuInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 			x += r.IconSize + r.IconGap
 		}
 		col := in.itemColor(row)
-		in.paintText(pc, row.item.Label, x, row.y+(row.h-r.FontSize*r.LineHeight)/2, r.FontSize, col)
+		if row.item.LabelWidget == nil {
+			in.paintText(pc, row.item.Label, x, row.y+(row.h-r.FontSize*r.LineHeight)/2, r.FontSize, col)
+		}
 		if row.isParent && in.props.Mode != MenuModeHorizontal {
 			in.paintChevron(pc, row.x+row.w-14, row.y+row.h/2, col)
 		}

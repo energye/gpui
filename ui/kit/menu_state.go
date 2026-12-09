@@ -55,7 +55,51 @@ func (s *menuState) Build(ctx BuildContext) Widget {
 		}
 		w.SetOverlayCount("popup", n)
 	}
-	return menuWrapWidget{child: renderObjectWidget{ro: s.inst.outer}, inst: s.inst}
+	base := Widget(menuWrapWidget{child: renderObjectWidget{ro: s.inst.outer}, inst: s.inst})
+	if !menuHasItemWidgets(s.props.Items) {
+		return base
+	}
+	overlays := []Widget{base}
+	for _, row := range s.inst.rows {
+		if row.kind == MenuItemKindDivider {
+			continue
+		}
+		r := s.inst.r
+		x := row.x + row.padH
+		if row.item.Icon != "" {
+			x += r.IconSize + r.IconGap
+		}
+		right := row.x + row.w - row.padH
+		if row.item.LabelWidget != nil {
+			lab := Widget(hitTransparentWidget{child: SizedBox(right-x, row.h,
+				Flex(FlexProps{Justify: FlexJustifyStart, Align: FlexAlignCenter, AlignSet: true, Width: right - x}, row.item.LabelWidget))})
+			if s.props.TrackID != "" {
+				lab = TrackedRect(s.props.TrackID+"#label-"+row.item.Key, lab)
+			}
+			overlays = append(overlays, Positioned(x, row.y, lab))
+		}
+		if row.item.ExtraWidget != nil {
+			ex := Widget(hitTransparentWidget{child: SizedBox(row.w, row.h,
+				Padding(EdgeInsets{Right: row.padH}, Flex(FlexProps{Justify: FlexJustifyEnd, Align: FlexAlignCenter, AlignSet: true, Width: row.w - row.padH}, row.item.ExtraWidget)))})
+			if s.props.TrackID != "" {
+				ex = TrackedRect(s.props.TrackID+"#extra-"+row.item.Key, ex)
+			}
+			overlays = append(overlays, Positioned(row.x, row.y, ex))
+		}
+	}
+	return Stack(overlays...)
+}
+
+func menuHasItemWidgets(items []MenuItem) bool {
+	for _, it := range items {
+		if it.LabelWidget != nil || it.ExtraWidget != nil {
+			return true
+		}
+		if menuHasItemWidgets(it.Children) {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *menuState) Dispose() {

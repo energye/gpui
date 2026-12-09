@@ -41,6 +41,7 @@ const (
 	mnHorizontal = "顶部导航"
 	mnInline     = "内嵌菜单"
 	mnVertical   = "垂直菜单"
+	mnItemWidget = "item 渲染槽"
 )
 
 var (
@@ -142,10 +143,20 @@ func mnFixtures() []mnFixture {
 	vert.OnOpenChange = func(keys []string) { mnOpen[vert.TrackID] = strings.Join(keys, ",") }
 	vert.OnClick = func(it kit.MenuItem) { mnClicked = it.Key }
 
+	itemW := def
+	itemW.TrackID = "mn#3"
+	itemW.Width = 260
+	itemW.Items = []kit.MenuItem{
+		{Key: "rich", Label: "Plain", LabelWidget: kit.Text("Rich label", kit.TextWeight(600)), ExtraWidget: kit.Text("EXTRA")},
+		{Key: "extra", Label: "Item with extra", ExtraWidget: kit.Text("⌘K")},
+		{Key: "normal", Label: "Normal item"},
+	}
+
 	return []mnFixture{
 		{ID: "mn#0", Demo: mnHorizontal, Props: hor},
 		{ID: "mn#1", Demo: mnInline, Props: inline},
 		{ID: "mn#2", Demo: mnVertical, Props: vert},
+		{ID: "mn#3", Demo: mnItemWidget, Props: itemW},
 	}
 }
 
@@ -225,12 +236,13 @@ func mnPageMeta() doc.Meta {
 			"导航菜单（对齐 antd Menu 6.5.1：顶部导航/内嵌/垂直 + SubMenu/分组/分隔线/选中）",
 			"几何官方读数：纵向/内嵌行高 40、外边距 4、圆角 8、图标 14+间距 10；内嵌缩进 24（标题 24/组标题 8+24×depth/组内条目 24+24×depth）；组标题高 38；顶部导航行高 46、左右内距 16、选中下划线 2px primary",
 			"子菜单浮层（顶部导航下开/垂直右开）：朝向侧 padding 8、内层圆角 8、组标题 38（8/16）、条目高 40/外边距 4/左内距 28/圆角 4；间隙 0",
-			"未实现（声明差异）：折叠 overflowedIndicator、水平 overflow 收纳、classNames/styles、展开动画、完整 item 渲染面（extra/href）",
+			"已实现 item 渲染槽 LabelWidget/ExtraWidget；未实现（声明差异）：折叠 overflowedIndicator、水平 overflow 收纳、classNames/styles、展开动画、href",
 		},
 		Demos: []doc.Demo{
 			{Title: mnHorizontal, Note: "官方 horizontal：顶部导航 + 子菜单浮层。", Build: func(ctx kit.BuildContext) kit.Widget { return mnRow(mnHorizontal) }},
 			{Title: mnInline, Note: "官方 inline：内嵌子菜单就地展开。", Build: func(ctx kit.BuildContext) kit.Widget { return mnRow(mnInline) }},
 			{Title: mnVertical, Note: "官方 vertical：垂直菜单 + 子菜单浮层。", Build: func(ctx kit.BuildContext) kit.Widget { return mnRow(mnVertical) }},
+			{Title: mnItemWidget, Note: "官方 item 渲染面：LabelWidget/ExtraWidget 槽（hitTransparent 保留菜单选择）。", Build: func(ctx kit.BuildContext) kit.Widget { return mnRow(mnItemWidget) }},
 		},
 		API: menuAPITable(),
 	}
