@@ -30,13 +30,17 @@ type InputNumberInstance struct {
 	value        float64
 	lastNotified float64
 	// strValue is the exact decimal authority in StringMode (float path unused).
-	strValue     string
-	lastStr      string
-	box          *textinput.Box
-	region       *behavior.InteractiveRegion
-	face         *rendering.RenderBox
-	canvas       *rendering.AbsoluteBox
-	outer        rendering.RenderObject
+	strValue string
+	lastStr  string
+	// typing/inputText carry the official formatter info while the editor is
+	// being typed (userTyping=true, input=the raw editor text).
+	typing    bool
+	inputText string
+	box       *textinput.Box
+	region    *behavior.InteractiveRegion
+	face      *rendering.RenderBox
+	canvas    *rendering.AbsoluteBox
+	outer     rendering.RenderObject
 }
 
 // BuildInputNumber constructs one InputNumber render subtree.
@@ -80,7 +84,7 @@ func (in *InputNumberInstance) displayText() string {
 	if in.props.StringMode {
 		return FormatInputNumberStr(in.props, in.strValue)
 	}
-	return FormatInputNumber(in.props, in.value)
+	return FormatInputNumberInfo(in.props, in.value, InputNumberFormatterInfo{UserTyping: in.typing, Input: in.inputText})
 }
 
 // width returns the control width (90 default or explicit).
@@ -222,6 +226,8 @@ func (in *InputNumberInstance) handleWheel(ev input.PointerEvent) bool {
 
 // commitText parses typed text (official parser/DecimalSeparator) and commits.
 func (in *InputNumberInstance) commitText(s string) {
+	in.inputText = s
+	in.typing = true
 	if in.props.StringMode {
 		if _, ok := inParseRat(s); !ok {
 			return
@@ -278,6 +284,7 @@ func (in *InputNumberInstance) onFocusChange(on bool) {
 			cur = inNumClampRound(in.props, cur)
 		}
 		in.strValue = cur
+		in.typing = false
 		if ed := in.box.Editor(); ed != nil {
 			ed.SetTextSimple(FormatInputNumberStr(in.props, cur))
 		}
@@ -300,8 +307,10 @@ func (in *InputNumberInstance) onFocusChange(on bool) {
 	}
 	v = InputNumberClamp(in.props, v)
 	in.value = v
+	formatInfo := InputNumberFormatterInfo{UserTyping: false, Input: in.inputText}
+	in.typing = false
 	if ed := in.box.Editor(); ed != nil {
-		ed.SetTextSimple(FormatInputNumber(in.props, v))
+		ed.SetTextSimple(FormatInputNumberInfo(in.props, v, formatInfo))
 	}
 	if in.props.OnChange != nil && v != in.lastNotified {
 		in.props.OnChange(v)
@@ -369,6 +378,7 @@ func (in *InputNumberInstance) stepBy(delta float64, emitter string) {
 // editor text (uncontrolled) and notifying OnChangeStr.
 func (in *InputNumberInstance) setStrValue(s string) {
 	in.strValue = s
+	in.typing = false
 	if !in.props.ValueStrSet {
 		if ed := in.box.Editor(); ed != nil {
 			ed.SetTextSimple(FormatInputNumberStr(in.props, s))
@@ -383,10 +393,11 @@ func (in *InputNumberInstance) setStrValue(s string) {
 
 func (in *InputNumberInstance) setValue(v float64) {
 	in.value = v
+	in.typing = false
 	if !in.props.ValueSet {
 		// 非受控：写活值并刷新编辑框文本。
 		if ed := in.box.Editor(); ed != nil {
-			ed.SetTextSimple(FormatInputNumber(in.props, v))
+			ed.SetTextSimple(FormatInputNumberInfo(in.props, v, InputNumberFormatterInfo{UserTyping: false, Input: in.inputText}))
 		}
 	}
 	if in.props.OnChange != nil {
@@ -404,6 +415,7 @@ func (in *InputNumberInstance) paintShell(pc *rendering.PaintContext, size rende
 	r := in.r
 	w, h := size.Width, size.Height
 	variant := InputResolveVariant(InputProps{Variant: in.props.Variant, VariantSet: in.props.VariantSet,
+		Bordered: in.props.Bordered, BorderedSet: in.props.BorderedSet,
 		AddonBefore: in.props.AddonBefore, AddonAfter: in.props.AddonAfter})
 
 	if r.Bg.A > 0 {
@@ -496,6 +508,7 @@ func (in *InputNumberInstance) FocusNode() any {
 
 // updateProps swaps props and refreshes.
 func (in *InputNumberInstance) updateProps(p InputNumberProps) {
+	in.typing = false
 	in.props = p
 	if p.ValueSet {
 		in.value = p.Value

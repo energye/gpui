@@ -9,8 +9,7 @@
 //----------------------------------------
 
 // InputNumber 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// Form.Item(DIFF-001)/addon(DIFF-002)/classNames(DIFF-003)/changeOnBlur(DIFF-004)/
-// 键盘滚轮(DIFF-005)/formatter 函数(DIFF-006)/stringMode(DIFF-007)/spinner(DIFF-008) 挂账。
+// classNames(DIFF-003) 为 C11 永久项；bordered/formatter info/changeOnBlur/键盘滚轮/stringMode/spinner 已接。
 //
 //	go run ./examples/kit/input-number [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -39,22 +38,22 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	inmBasic = "基本"
-	inmCtrl  = "步进器"
-	inmSize  = "三种大小"
-	inmPrec  = "精度"
-	inmRange = "范围"
-	inmDis   = "禁用"
-	inmVar   = "形态变体"
-	inmSt    = "自定义状态"
-	inmPs    = "前缀/后缀"
-	inmFmt   = "格式化展示"
+	inmBasic  = "基本"
+	inmCtrl   = "步进器"
+	inmSize   = "三种大小"
+	inmPrec   = "精度"
+	inmRange  = "范围"
+	inmDis    = "禁用"
+	inmVar    = "形态变体"
+	inmSt     = "自定义状态"
+	inmPs     = "前缀/后缀"
+	inmFmt    = "格式化展示"
 	inmKey    = "键盘行为"
 	inmString = "高精度字符串"
-	inmSpin  = "拨轮"
-	inmWheel = "鼠标滚轮"
-	inmFocus = "聚焦"
-	inmAddon = "前后置标签"
+	inmSpin   = "拨轮"
+	inmWheel  = "鼠标滚轮"
+	inmFocus  = "聚焦"
+	inmAddon  = "前后置标签"
 )
 
 var (
@@ -171,7 +170,12 @@ func inmFixtures() []inmFixture {
 	f19.DefaultValue = 100
 	f19.Min, f19.MinSet = 0, true
 	f19.Max, f19.MaxSet = 100, true
-	f19.Formatter = func(v float64) string { return strconv.FormatFloat(v, 'f', 0, 64) + "%" }
+	f19.Formatter = func(v float64, info kit.InputNumberFormatterInfo) string {
+		if info.UserTyping {
+			return info.Input // 输入中回显原始文本，正式展示再走格式化
+		}
+		return strconv.FormatFloat(v, 'f', 0, 64) + "%"
+	}
 	f19.Parser = func(s string) float64 {
 		v, _ := strconv.ParseFloat(strings.TrimSpace(strings.ReplaceAll(s, "%", "")), 64)
 		return v
@@ -223,6 +227,13 @@ func inmFixtures() []inmFixture {
 	f26.AddonAfter = "个"
 	f26.TrackID = "inm#26"
 
+	// bordered 弃用别名：BorderedSet=true + Bordered=false → borderless。
+	f27 := def
+	f27.TrackID = "inm#27"
+	f27.Width = 200
+	f27.Bordered = false
+	f27.BorderedSet = true
+
 	return []inmFixture{
 		{ID: "inm#0", Demo: inmBasic, Props: f0},
 		{ID: "inm#1", Demo: inmCtrl, Props: f1},
@@ -251,10 +262,14 @@ func inmFixtures() []inmFixture {
 		{ID: "inm#24", Demo: inmFocus, Props: f24},
 		{ID: "inm#str", Demo: inmString, Props: f25},
 		{ID: "inm#26", Demo: inmAddon, Props: f26},
+		{ID: "inm#27", Demo: inmVar, Props: f27},
 	}
 }
 
-func formatUSD(v float64) string {
+func formatUSD(v float64, info kit.InputNumberFormatterInfo) string {
+	if info.UserTyping {
+		return info.Input
+	}
 	s := strconv.FormatFloat(v, 'f', 0, 64)
 	var b strings.Builder
 	for i, r := range s {
@@ -288,7 +303,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"precision"] = float64(f.Props.Precision)
 		out[id+"min"] = f.Props.Min
 		out[id+"max"] = f.Props.Max
-		out[id+"variant"] = string(kit.InputResolveVariant(kit.InputProps{Variant: f.Props.Variant, VariantSet: f.Props.VariantSet}))
+		out[id+"variant"] = string(kit.InputResolveVariant(kit.InputProps{Variant: f.Props.Variant, VariantSet: f.Props.VariantSet,
+			Bordered: f.Props.Bordered, BorderedSet: f.Props.BorderedSet}))
 		out[id+"status"] = string(f.Props.Status)
 		out[id+"prefix"] = f.Props.Prefix
 		out[id+"suffix"] = f.Props.Suffix
@@ -298,6 +314,12 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"keyboard"] = f.Props.Keyboard
 		out[id+"change_on_wheel"] = f.Props.ChangeOnWheel
 		out[id+"change_on_blur"] = f.Props.ChangeOnBlur
+		out[id+"bordered"] = f.Props.Bordered
+		out[id+"formatter"] = f.Props.Formatter != nil
+		if f.Props.Formatter != nil {
+			out[id+"formatter_typing"] = kit.FormatInputNumberInfo(f.Props, 0,
+				kit.InputNumberFormatterInfo{UserTyping: true, Input: "TYPING"})
+		}
 		// 活值（步进器点击改写）。
 		if inst := kit.BuildInputNumber(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"value"] = inst.Value()
@@ -345,7 +367,7 @@ func inmPageMeta() doc.Meta {
 			"数字输入框（对齐 antd InputNumber 6.5.1：step/min/max/precision/controls/formatter）",
 			"几何官方 prepareComponentToken verbatim：controlWidth=90、handleWidth=controlHeightSM-lineWidth×2=22、handleFontSize=fontSize/2=7、handleBg=colorBgContainer、handleHoverColor=colorPrimary",
 			"实例模式：外壳 paint 面 + 内嵌编辑内核 + 右侧上下步进器（点击 stepBy 钳制 [min,max]+precision）",
-			"未实现：Form.Item(F5)/addon(deprecated)/changeOnBlur/键盘滚轮/formatter 函数/stringMode/spinner",
+			"classNames 为 C11 永久项；bordered/formatter info/changeOnBlur/键盘滚轮/stringMode/spinner 已接",
 		},
 		Demos: []doc.Demo{
 			{Title: inmBasic, Note: "官方 basic：默认数字框。", Build: func(ctx kit.BuildContext) kit.Widget { return inmRow(inmBasic) }},

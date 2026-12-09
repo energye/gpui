@@ -38,6 +38,7 @@ func ResolveInputNumber(seed theme.Tokens, props InputNumberProps) InputNumberRe
 	// 复用 Input 几何（size/variant 一致）。
 	base := ResolveInput(seed, InputProps{
 		Size: props.Size, Variant: props.Variant, VariantSet: props.VariantSet,
+		Bordered: props.Bordered, BorderedSet: props.BorderedSet,
 		Status: props.Status, Disabled: props.Disabled,
 	})
 	r := InputNumberResolved{
@@ -64,8 +65,14 @@ func roundToPrecision(v float64, n int) float64 {
 
 // FormatInputNumber formats v to a display string (precision / separator).
 func FormatInputNumber(p InputNumberProps, v float64) string {
+	return FormatInputNumberInfo(p, v, InputNumberFormatterInfo{})
+}
+
+// FormatInputNumberInfo formats with the official formatter info
+// ({userTyping,input}); the formatter receives the live edit state.
+func FormatInputNumberInfo(p InputNumberProps, v float64, info InputNumberFormatterInfo) string {
 	if p.Formatter != nil {
-		return p.Formatter(v)
+		return p.Formatter(v, info)
 	}
 	if p.PrecisionSet && p.Precision > 0 {
 		return formatFixed(v, p.Precision, p.DecimalSeparator)

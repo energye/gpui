@@ -4886,3 +4886,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/input` 绿；四主题双车道+指纹 0 红；api-audit 37 implemented/16 diff/red=0；coverage PASS（18 分区 apiRows=53）；validate OK；DIFF_BACKLOG 133→132（C11-A 19 / 真实 114→113），Input DIFF-007 清。
 - **未做（如实标注）**：OTP 焦点自动后移/方向键/选区同步未在本项扩展（既有路径保持）；classNames/styles（DIFF-005）与 web/宿主面（DIFF-006）保留；mask 仍为 bool 显示（官方 string mask 未扩展）。
 - **提交**：本提交（`[组件] W4 Input：OTP 函数分隔符 + 裁剪`）。
+
+### W4 InputNumber 片：bordered/classNames + formatter info（2026-12-09）
+
+- **实现**：`InputNumberProps` +`Bordered/BorderedSet`（官方弃用别名，显式 false→borderless；`ResolveInputNumber`/`paintShell` 均消费）；`InputNumberFormatterInfo{UserTyping bool, Input string}`，`Formatter` 改为官方 `func(value float64, info)` 签名，新增 `FormatInputNumberInfo`（默认 `FormatInputNumber` 走空 info）；实例记录 typing/inputText，展示/失焦/步进路径把 live 编辑态传给 formatter。示例 f18/f19 formatter 使用 info，f27 演示 bordered=false→borderless。
+- **冗余复盘**：bordered 复用 `InputResolveVariant`（Input 已有别名解析），不新建 variant 分支；formatter info 复用唯一 `FormatInputNumber` 格式化链，只增加 info 参数，不建第二套 formatter；classNames 仍按既有 C11 判定保留。
+- **根因与修复层**：根因=bordered 只有差异挂账无字段/消费链；formatter 只有 value，缺官方 `userTyping/input` 上下文；修复在 InputNumber props/theme/render 组件专属层，未在示例层绕。
+- **方案取舍**：classNames 是 web CSS class，桌面无对应物，保留 C11（DIFF-003 收窄为 classNames）；`Formatter` 按接口全量切换制破坏性改签名（仓库内调用点一次改完）；formatter info 在失焦/步进按官方 false + 上次输入文本传入，typing 中保留原始编辑文本，不强行改写光标文本。
+- **完美形态四象限**：逻辑 单测 U（`TestInputNumberBorderedAlias`/`TestInputNumberFormatterInfo`）；视觉 InputNumber 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 f27 bounded 变体事实 borderless、f18/f19 formatter_typing=TYPING；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/input-number` 绿；四主题双车道+指纹 0 红；api-audit 29 implemented/2 diff/red=0；coverage PASS（18 分区 apiRows=31）；validate OK；DIFF_BACKLOG 132→131（C11-A 19 / 真实 113→112），InputNumber DIFF-006 清、DIFF-003 收窄为 classNames。
+- **未做（如实标注）**：classNames 仍为 C11 永久项；stringMode 的 formatter/parser 不扩展 string 值 info 面；classNames 的函数形态与 styles 语义覆盖保持挂账。
+- **提交**：本提交（`[组件] W4 InputNumber：bordered + formatter info`）。

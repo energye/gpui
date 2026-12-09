@@ -2110,3 +2110,9 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/input_props.go` / `input_family.go` | `InputOTPProps` +`SeparatorWidget Widget`/`SeparatorRender func(index int) Widget`；OTP state live `cells` + `otpPatchCells`/`otpCells`/`otpSeparator`/`otpLength`；`InputOTP` 分隔符每格间渲染、函数按 index 调用 | 官方 OTP `separator` ReactNode/function 的 Go 等价（function 优先）；多字符粘贴按格铺开、按 rune 裁到 length，初始 value/defaultValue 同样裁剪；`OnInput` 稀疏数组、满格变化才 `OnChange` |
 | 示例 | `examples/kit/input/main.go` / `spec.json` | OTP 卡新增 p7 函数分隔符（tracked `otp#7-sep#i`）与 p8 超长初始值裁剪；spec `IN-otp4` | 函数分隔符 3 个索引（length=4）；裁剪演示 `EXCEED-RANGE`→`EXCEED` |
+
+## 2026-12-09 修订（W4 InputNumber：bordered/classNames + formatter info）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/input_number_props.go` / `input_number_theme.go` / `input_number_render.go` | `InputNumberProps` +`Bordered bool`/`BorderedSet bool`；+`InputNumberFormatterInfo{UserTyping,Input}`；`Formatter` 改 `func(float64, InputNumberFormatterInfo) string`；+`FormatInputNumberInfo`；实例 `typing/inputText` 传入 formatter | 官方 bordered 弃用别名（false→borderless，显式 variant 优先）；formatter info 覆盖展示/失焦/步进路径；classNames 保持 C11 |

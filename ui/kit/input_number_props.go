@@ -12,6 +12,12 @@ package kit
 
 // input_number_props.go — InputNumber 配置面（官方 InputNumberProps）。
 
+// InputNumberFormatterInfo mirrors the official formatter info argument.
+type InputNumberFormatterInfo struct {
+	UserTyping bool
+	Input      string
+}
+
 // InputNumberProps configures one InputNumber.
 type InputNumberProps struct {
 	Value        float64
@@ -27,21 +33,21 @@ type InputNumberProps struct {
 	// digits and step/clamp/precision run on decimal strings (no float round-
 	// trip). When StringMode is on, ValueStr/ValueStrSet/DefaultValueStr and
 	// OnChangeStr take over; OnChange(float64) is not used.
-	StringMode    bool
-	ValueStr      string
-	ValueStrSet   bool
+	StringMode      bool
+	ValueStr        string
+	ValueStrSet     bool
 	DefaultValueStr string
-	DefaultStrSet bool
-	Min          float64
-	MinSet       bool
-	Max          float64
-	MaxSet       bool
-	Step         float64
-	StepSet      bool
-	Precision    int
-	PrecisionSet bool
-	Controls     bool
-	ControlsSet  bool
+	DefaultStrSet   bool
+	Min             float64
+	MinSet          bool
+	Max             float64
+	MaxSet          bool
+	Step            float64
+	StepSet         bool
+	Precision       int
+	PrecisionSet    bool
+	Controls        bool
+	ControlsSet     bool
 	// Keyboard enables ↑/↓ step while focused (official keyboard, default true).
 	Keyboard bool
 	// ChangeOnWheel steps with the mouse wheel over the input (official
@@ -53,15 +59,20 @@ type InputNumberProps struct {
 	ChangeOnBlur bool
 	// Mode selects the official spinner visual mode ("spinner"; empty=default).
 	Mode string
-	// Formatter/Parser mirror the official formatter/parser (display/parse).
-	Formatter        func(float64) string
-	Parser           func(string) float64
-	Disabled         bool
-	ReadOnly         bool
-	Placeholder      string
-	Size             InputSize
-	Variant          InputVariant
-	VariantSet       bool
+	// FormatterParser mirror the official formatter/parser (display/parse);
+	// Formatter receives the userTyping/input info (official formatter info).
+	Formatter   func(float64, InputNumberFormatterInfo) string
+	Parser      func(string) float64
+	Disabled    bool
+	ReadOnly    bool
+	Placeholder string
+	Size        InputSize
+	Variant     InputVariant
+	VariantSet  bool
+	// Bordered is the deprecated official alias; BorderedSet distinguishes
+	// unset from explicit false (false → borderless variant).
+	Bordered         bool
+	BorderedSet      bool
 	Status           InputStatus
 	Prefix           string
 	Suffix           string
@@ -69,10 +80,10 @@ type InputNumberProps struct {
 	Width            float64
 	OnChange         func(float64)
 	// OnChangeStr receives the exact decimal string in StringMode.
-	OnChangeStr      func(string)
-	OnStep           func(float64, int, string) // value, offset, emitter
-	OnPressEnter     func()                     // official onPressEnter
-	TrackID          string
+	OnChangeStr  func(string)
+	OnStep       func(float64, int, string) // value, offset, emitter
+	OnPressEnter func()                     // official onPressEnter
+	TrackID      string
 }
 
 // DefaultInputNumberProps returns antd 6.5.1 aligned defaults.

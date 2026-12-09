@@ -131,7 +131,7 @@
       "table": "API",
       "parent": "",
       "desc": "指定输入框展示值的格式",
-      "kit": "InputNumberProps.Formatter"
+      "kit": "InputNumberProps.Formatter/InputNumberFormatterInfo"
     },
     {
       "name": "keyboard",
@@ -328,7 +328,7 @@
       "table": "API",
       "parent": "",
       "desc": "是否带边框，请使用 `variant` 替代",
-      "kit": "diff:DIFF-003"
+      "kit": "InputNumberProps.Bordered/BorderedSet"
     }
   ],
   "semanticDom": [
@@ -1412,17 +1412,10 @@
   "differences": [
     {
       "id": "DIFF-003",
-      "item": "classNames/bordered",
-      "official": "语义 class/bordered",
-      "kit": "styles 类型化；classNames C11",
-      "why": "桌面无 CSS class"
-    },
-    {
-      "id": "DIFF-006",
-      "item": "formatter info 参数",
-      "official": "formatter(value,{userTyping,input}) / parser(string)",
-      "kit": "Formatter(value) / Parser(string) 已接；userTyping/input 无桌面对应",
-      "why": "C11-B：web 输入态 info 参数"
+      "item": "classNames",
+      "official": "语义 class",
+      "kit": "classNames C11（桌面无 CSS class）；bordered 已接",
+      "why": "C11-B：web CSS class"
     }
   ],
   "benchmark": {
@@ -1997,6 +1990,16 @@
                 "kind": "fact",
                 "expr": "fact:inm#10.variant",
                 "expect": "underlined"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#27.variant",
+                "expect": "borderless"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#27.bordered",
+                "expect": false
               }
             ]
           }
@@ -2072,6 +2075,16 @@
                 "kind": "fact",
                 "expr": "fact:inm#19.display",
                 "expect": "100%"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#18.formatter_typing",
+                "expect": "TYPING"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:inm#19.formatter_typing",
+                "expect": "TYPING"
               }
             ]
           }

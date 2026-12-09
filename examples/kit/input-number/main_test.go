@@ -11,8 +11,8 @@ import (
 
 func TestInputNumberFixtures_DriftGuard(t *testing.T) {
 	fx := inmFixtures()
-	if len(fx) != 27 {
-		t.Fatalf("fixtures = %d want 27", len(fx))
+	if len(fx) != 28 {
+		t.Fatalf("fixtures = %d want 28", len(fx))
 	}
 	for i, f := range fx {
 		want := "inm#" + itoa(i)
