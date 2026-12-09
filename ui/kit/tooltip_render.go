@@ -38,7 +38,9 @@ type TooltipInstance struct {
 	// triggerRO is the laid-out trigger render object (anchor source).
 	triggerRO rendering.RenderObject
 	// bubble geometry (官方 DOM 读数口径).
-	bubbleW, bubbleH float64
+	bubbleW, bubbleH         float64
+	contentW, contentH       float64
+	iconWidgetW, iconWidgetH float64
 	// placement snapshot at registration (window coords).
 	actual             overlay.Placement
 	originX, originY   float64 // bubble origin
@@ -66,9 +68,9 @@ func BuildTooltip(ctx ScopeCtx, p TooltipProps) *TooltipInstance {
 		in.popupID = fmt.Sprintf("tooltip-popup-%p", in)
 	}
 	if p.OpenSet {
-		in.open = p.Open && p.Title != ""
+		in.open = p.Open && TooltipHasContent(p)
 	} else {
-		in.open = p.DefaultOpen && p.Title != ""
+		in.open = p.DefaultOpen && TooltipHasContent(p)
 	}
 	in.motion.Progress = 1
 	in.refresh()
@@ -105,21 +107,40 @@ func (in *TooltipInstance) measureBubble() {
 		Face:  in.ctx.Face,
 	})
 	tw := probe.MeasureWidth(in.props.Title)
-	lines := 1
-	if inner > 0 && tw > inner {
-		lines = int(math.Ceil(tw / inner))
+	contentH := float64(1) * in.r.FontSize * in.ctx.Theme.LineHeight
+	if in.props.ContentWidget != nil {
+		tw = in.contentW
+		contentH = in.contentH
+	} else if inner > 0 && tw > inner {
+		lines := int(math.Ceil(tw / inner))
 		tw = inner
+		contentH = float64(lines) * in.r.FontSize * in.ctx.Theme.LineHeight
 	}
-	contentH := float64(lines) * in.r.FontSize * in.ctx.Theme.LineHeight
+	iconW, iconH := 0.0, 0.0
+	if in.props.IconWidget != nil {
+		iconW, iconH = in.iconWidgetW, in.iconWidgetH
+		if iconW <= 0 {
+			iconW = in.r.FontSize
+		}
+		if iconH <= 0 {
+			iconH = in.r.FontSize
+		}
+		if iconW > 0 {
+			iconW += in.ctx.Theme.MarginXS
+		}
+	}
+	if iconH > contentH {
+		contentH = iconH
+	}
 	h := contentH + in.r.PadV*2
 	if h < in.r.MinHeight {
 		h = in.r.MinHeight
 	}
-	if in.props.Title == "" {
+	if !TooltipHasContent(in.props) {
 		in.bubbleW, in.bubbleH = 0, 0
 		return
 	}
-	in.bubbleW = tw + in.r.PadH*2
+	in.bubbleW = tw + iconW + in.r.PadH*2
 	in.bubbleH = h
 }
 
@@ -149,7 +170,7 @@ func (in *TooltipInstance) syncPopup() {
 	in.anchorCy = (win.Min.Y + win.Max.Y) / 2
 	in.popups.Set(in.popupID, PopupEntry{
 		Anchor: anchor, Width: in.bubbleW, Height: in.bubbleH,
-		Placement: place, Content: renderObjectWidget{ro: in.face},
+		Placement: place, Content: in.popupContentWidget(),
 		OnDismiss: in.dismiss,
 	})
 }
@@ -167,7 +188,7 @@ func (in *TooltipInstance) onHoverChange() {
 
 // scheduleOpen arms the enter/leave delay on the window ticker.
 func (in *TooltipInstance) scheduleOpen(open bool) {
-	if open && in.props.Title == "" {
+	if open && !TooltipHasContent(in.props) {
 		return
 	}
 	d := in.props.MouseEnterDelay
@@ -188,7 +209,7 @@ func (in *TooltipInstance) SetWindow(w *Window) {
 
 // setOpenInternal flips open once, syncing the popup registration.
 func (in *TooltipInstance) setOpenInternal(o bool) {
-	if in.props.Title == "" {
+	if !TooltipHasContent(in.props) {
 		o = false
 	}
 	if in.open == o {
@@ -278,6 +299,9 @@ func (in *TooltipInstance) paintBubble(pc *rendering.PaintContext, size renderin
 	if TooltipArrowVisible(in.props) {
 		in.paintArrow(pc, p)
 	}
+	if in.props.ContentWidget != nil {
+		return
+	}
 	col := r.Fg
 	col.A *= p
 	lbl := prim.NewLabel(prim.LabelProps{
@@ -288,6 +312,44 @@ func (in *TooltipInstance) paintBubble(pc *rendering.PaintContext, size renderin
 		Face:     in.ctx.Face,
 	})
 	pc.PaintChildAt(lbl, r.PadH, r.PadV)
+}
+
+// SetContentSize feeds measured custom content/icon extents into bubble math.
+func (in *TooltipInstance) SetContentSize(contentW, contentH, iconW, iconH float64) {
+	if in.contentW == contentW && in.contentH == contentH && in.iconWidgetW == iconW && in.iconWidgetH == iconH {
+		return
+	}
+	in.contentW, in.contentH = contentW, contentH
+	in.iconWidgetW, in.iconWidgetH = iconW, iconH
+	in.measureBubble()
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	in.syncPopup()
+}
+
+// popupContentWidget composes the painted bubble with optional slots.
+func (in *TooltipInstance) popupContentWidget() Widget {
+	base := renderObjectWidget{ro: in.face}
+	var layers []Widget
+	if in.props.IconWidget != nil {
+		w, h := in.iconWidgetW, in.iconWidgetH
+		if w <= 0 {
+			w, h = in.r.FontSize, in.r.FontSize
+		}
+		layers = append(layers, PositionedSize(in.r.PadH, in.r.PadV, w, h, in.props.IconWidget))
+	}
+	if in.props.ContentWidget != nil {
+		x := in.r.PadH
+		if in.props.IconWidget != nil {
+			x += in.iconWidgetW + in.ctx.Theme.MarginXS
+		}
+		layers = append(layers, PositionedSize(x, in.r.PadV, in.contentW, in.contentH, in.props.ContentWidget))
+	}
+	if len(layers) == 0 {
+		return base
+	}
+	return Stack(append([]Widget{base}, layers...)...)
 }
 
 // paintArrow draws the 16×16 diamond caret at the bubble edge facing the anchor.

@@ -29,7 +29,7 @@
       "table": "API",
       "parent": "",
       "desc": "提示文字",
-      "kit": "TooltipProps.Title"
+      "kit": "TooltipProps.Title/ContentWidget"
     },
     {
       "name": "color",
@@ -856,6 +856,7 @@
         "箭头展示",
         "多彩文字提示",
         "禁用",
+        "内容控件",
         "功能 API 表"
       ],
       "apiRows": 25,
@@ -1425,6 +1426,41 @@
               }
             ],
             "mode": "real-window"
+          }
+        ]
+      },
+      {
+        "name": "内容控件",
+        "cases": [
+          {
+            "name": "TT-cw1 Content/Icon Widget",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "tt#22"
+              },
+              {
+                "hover": {
+                  "anchor": "tt#22"
+                }
+              },
+              {
+                "waitFor": "ms:250"
+              }
+            ],
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "tt#22.content",
+                "min": 1
+              },
+              {
+                "kind": "exists",
+                "anchor": "tt#22.icon",
+                "min": 1
+              }
+            ]
           }
         ]
       },

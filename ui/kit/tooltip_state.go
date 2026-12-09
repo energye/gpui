@@ -46,6 +46,7 @@ func (s *tooltipState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	s.measureWidgets(ctx)
 	s.inst.onChanged = func() { s.SetState(func() {}) }
 	s.inst.onMotionStart = func() { s.syncMotionTicker(ctx) }
 	s.syncMotionTicker(ctx)
@@ -79,6 +80,28 @@ func (s *tooltipState) Build(ctx BuildContext) Widget {
 	}
 
 	return tooltipTriggerWidget{child: child, inst: s.inst}
+}
+
+func (s *tooltipState) measureWidgets(ctx BuildContext) {
+	cw, ch, iw, ih := 0.0, 0.0, 0.0, 0.0
+	if s.props.ContentWidget != nil {
+		cw, ch = measureTooltipWidget(ctx, s.props.ContentWidget)
+	}
+	if s.props.IconWidget != nil {
+		iw, ih = measureTooltipWidget(ctx, s.props.IconWidget)
+	}
+	s.inst.SetContentSize(cw, ch, iw, ih)
+}
+
+func measureTooltipWidget(ctx BuildContext, w Widget) (float64, float64) {
+	tree := newElementTreeFor(ctx.ScopeCtx(), ctx.Face(), nil, nil, SizedBox(0, 0, w))
+	defer tree.Unmount()
+	ro := tree.RenderObject()
+	if ro == nil {
+		return 0, 0
+	}
+	sz := ro.Layout(rendering.Constraints{MinWidth: 0, MaxWidth: 400, MinHeight: 0, MaxHeight: rendering.Unbounded})
+	return sz.Width, sz.Height
 }
 
 func (s *tooltipState) syncMotionTicker(ctx BuildContext) {

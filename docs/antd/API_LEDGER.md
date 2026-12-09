@@ -2195,3 +2195,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/popconfirm_props.go` / `popconfirm_render.go` / `popconfirm_state.go` | `PopconfirmProps` +`ContentWidget Widget`/`IconWidget Widget`；`SetWidgetSizes`/`popupContentWidget`；state detached measure | Content 覆盖消息区、Icon 替换内置图标；无槽保持原 face 直出 |
+
+## 2026-12-09 修订（W4 Tooltip：Content/Icon Widget 槽）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tooltip_props.go` / `tooltip_render.go` / `tooltip_state.go` | `TooltipProps` +`ContentWidget Widget`/`IconWidget Widget`；+`TooltipHasContent`；`SetContentSize`/`popupContentWidget`；state detached measure | 自定义内容/图标进入气泡并按尺寸布局；无槽保持原 face 直出 |

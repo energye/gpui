@@ -42,6 +42,7 @@ const (
 	ttArrow   = "箭头展示"
 	ttColor   = "多彩文字提示"
 	ttDisable = "禁用"
+	ttContent = "内容控件"
 )
 
 var (
@@ -125,6 +126,11 @@ func ttFixtures() []ttFixture {
 	point.ArrowPointAtCenter = true
 	add("tt#21", ttArrow, "PointAtCenter", point)
 
+	content := def
+	content.ContentWidget = kit.TrackedRect("tt#22.content", kit.Text("custom content", kit.TextSize(14)))
+	content.IconWidget = kit.TrackedRect("tt#22.icon", kit.Text("i", kit.TextSize(14)))
+	add("tt#22", ttContent, "Widget", content)
+
 	return out
 }
 
@@ -156,6 +162,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"point_at_center"] = f.Props.ArrowPointAtCenter
 		out[id+"color"] = f.Props.Color
 		out[id+"title"] = f.Props.Title
+		out[id+"content_widget"] = f.Props.ContentWidget != nil
+		out[id+"icon_widget"] = f.Props.IconWidget != nil
 		if inst := kit.BuildTooltip(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
 			w, h := inst.BubbleSize()
@@ -207,6 +215,7 @@ func ttPageMeta() doc.Meta {
 			{Title: ttArrow, Note: "官方 arrow：无箭头。", Build: func(ctx kit.BuildContext) kit.Widget { return ttRow(ttArrow) }},
 			{Title: ttColor, Note: "官方 colorful：自定义底色（文字按亮度自适应）。", Build: func(ctx kit.BuildContext) kit.Widget { return ttRow(ttColor) }},
 			{Title: ttDisable, Note: "官方 disabled：空 title 不出气泡。", Build: func(ctx kit.BuildContext) kit.Widget { return ttRow(ttDisable) }},
+			{Title: ttContent, Note: "内容控件：ContentWidget/IconWidget Widget 槽。", Build: func(ctx kit.BuildContext) kit.Widget { return ttRow(ttContent) }},
 		},
 		API: tooltipAPITable(),
 	}

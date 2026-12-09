@@ -5040,3 +5040,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/popconfirm` 绿；四主题双车道+指纹 0 红；api-audit 15 implemented/19 diff/red=0；coverage PASS（6 分区 cases=22 apiRows=34）；validate OK；DIFF_BACKLOG 120 维持（DIFF-005 收窄为异步 promise loading）。
 - **未做（如实标注）**：异步 onConfirm Promise/loading 态（DIFF-005 余）、classNames/styles、web 专属/align/locale 保留；ContentWidget 为 Widget 静态槽，函数闭包形态不扩展。
 - **提交**：本提交（`[组件] W4 Popconfirm：Content/Icon Widget 槽`）。
+
+### W4 Tooltip 片：Content/Icon Widget 槽（2026-12-09）
+
+- **实现**：`TooltipProps` +`ContentWidget Widget`/`IconWidget Widget`；`TooltipHasContent` 允许无 Title 的自定义内容开泡；`measureBubble` 按内容/图标测量尺寸，`popupContentWidget` 用 Stack 叠加 Icon/Content，无槽保持原 face 直出；state detached measure；示例 tt#22 + `TT-cw1` 真窗。
+- **冗余复盘**：复用 Tooltip 既有气泡面/PopupHost/placement/延时，不新建浮层；ContentWidget 仅替换 title 文本，IconWidget 仅加前置图标；测量树只做尺寸。
+- **根因与修复层**：根因=title 只有字符串、无 Widget 槽且空 Title 不允许开泡；修复在 tooltip props/render/state 组件层。
+- **方案取舍**：ContentWidget 为 Widget 静态槽（官方 ReactNode），IconWidget 作为桌面前置图标扩展；ContentWidget 优先于 Title 文本；无槽路径保持原 face 直出。
+- **完美形态四象限**：逻辑 单测 `TestTooltipContentIconWidgets`（内容树/气泡尺寸）；视觉 Tooltip 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 TT-cw1 悬停内容/图标锚点；动态 zoom 动效保持。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tooltip` 绿；四主题双车道+指纹 0 红；api-audit 11 implemented/14 diff/red=0；coverage PASS（8 分区 cases=24 apiRows=25）；validate OK；DIFF_BACKLOG 120 维持（Tooltip 无独立内容差异台账）。
+- **未做（如实标注）**：title 函数/任意嵌套 ReactNode 仅 Widget slot；web 专属/classNames/动效·locale 保留。
+- **提交**：本提交（`[组件] W4 Tooltip：Content/Icon Widget 槽`）。

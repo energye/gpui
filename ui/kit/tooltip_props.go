@@ -32,21 +32,25 @@ const (
 
 // TooltipProps configures one Tooltip.
 type TooltipProps struct {
-	Title        string // 提示文字（禁图资产：文本气泡）
-	Placement    TooltipPlacement
-	Arrow        bool
-	ArrowSet     bool
-	ArrowPointAtCenter bool // 官方 arrow={{pointAtCenter:true}}
-	Color        string // 背景色覆盖
-	Open         bool
-	OpenSet      bool
-	DefaultOpen  bool
-	Trigger      string // hover | focus | click（默认 hover）
-	MouseEnterDelay float64
-	MouseLeaveDelay float64
-	Child        Widget // 触发内容（必填）
-	OnOpenChange func(bool)
-	TrackID      string
+	Title string // 提示文字（禁图资产：文本气泡）
+	// ContentWidget is a custom content node（official title ReactNode）.
+	ContentWidget Widget
+	// IconWidget is an optional leading icon node（desktop slot extension）.
+	IconWidget         Widget
+	Placement          TooltipPlacement
+	Arrow              bool
+	ArrowSet           bool
+	ArrowPointAtCenter bool   // 官方 arrow={{pointAtCenter:true}}
+	Color              string // 背景色覆盖
+	Open               bool
+	OpenSet            bool
+	DefaultOpen        bool
+	Trigger            string // hover | focus | click（默认 hover）
+	MouseEnterDelay    float64
+	MouseLeaveDelay    float64
+	Child              Widget // 触发内容（必填）
+	OnOpenChange       func(bool)
+	TrackID            string
 }
 
 // DefaultTooltipProps returns antd 6.5.1 aligned defaults.
@@ -58,6 +62,11 @@ func DefaultTooltipProps() TooltipProps {
 		MouseEnterDelay: 0.1,
 		MouseLeaveDelay: 0.1,
 	}
+}
+
+// TooltipHasContent reports whether the bubble has visible content.
+func TooltipHasContent(p TooltipProps) bool {
+	return p.Title != "" || p.ContentWidget != nil
 }
 
 // TooltipPlacementOf resolves the effective placement.
