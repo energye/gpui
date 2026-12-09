@@ -17,28 +17,33 @@ package kit
 type PopconfirmProps struct {
 	Title       string
 	Description string
-	OkText      string
-	CancelText  string
-	OkType      string // primary（默认）
-	ShowCancel  bool
-	ShowCancelSet bool
-	Icon        string // 图标名（antd 图标名，空=默认 ExclamationCircleFilled）
-	IconColor   string // 图标色（空=colorWarning）
-	NoIcon      bool   // 隐藏图标（官方 icon={null}）
-	Disabled    bool
-	Placement   TooltipPlacement
-	Arrow       bool
-	ArrowSet    bool
+	// ContentWidget replaces title/description message area（official
+	// title/description ReactNode；桌面 Widget 槽）.
+	ContentWidget Widget
+	// IconWidget replaces the built-in icon（official icon ReactNode）.
+	IconWidget         Widget
+	OkText             string
+	CancelText         string
+	OkType             string // primary（默认）
+	ShowCancel         bool
+	ShowCancelSet      bool
+	Icon               string // 图标名（antd 图标名，空=默认 ExclamationCircleFilled）
+	IconColor          string // 图标色（空=colorWarning）
+	NoIcon             bool   // 隐藏图标（官方 icon={null}）
+	Disabled           bool
+	Placement          TooltipPlacement
+	Arrow              bool
+	ArrowSet           bool
 	ArrowPointAtCenter bool
-	Open        bool
-	OpenSet     bool
-	DefaultOpen bool
-	Trigger     string
-	Child       Widget
-	OnConfirm   func()
-	OnCancel    func()
-	OnOpenChange func(bool)
-	TrackID     string
+	Open               bool
+	OpenSet            bool
+	DefaultOpen        bool
+	Trigger            string
+	Child              Widget
+	OnConfirm          func()
+	OnCancel           func()
+	OnOpenChange       func(bool)
+	TrackID            string
 }
 
 // DefaultPopconfirmProps returns antd 6.5.1 aligned defaults.

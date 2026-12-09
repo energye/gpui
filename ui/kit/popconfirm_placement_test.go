@@ -67,3 +67,27 @@ func TestPopconfirmLocaleDefaults(t *testing.T) {
 		t.Fatalf("en labels = %v/%v", ok, cancel)
 	}
 }
+
+// Content/Icon Widget 槽进入气泡内容树并按测量尺寸参与布局。
+func TestPopconfirmContentIconWidgets(t *testing.T) {
+	p := DefaultPopconfirmProps()
+	p.TrackID = "popc-test"
+	p.Open = true
+	p.OpenSet = true
+	p.ContentWidget = TrackedRect("popc-content-node", Text("custom content"))
+	p.IconWidget = TrackedRect("popc-icon-node", Text("icon"))
+	in := BuildPopconfirm(DefaultScopeCtx(), p)
+	in.SetWidgetSizes(120, 20, 24, 24)
+	ro, release := HeadlessTree(in.popupContentWidget(), 400, 300)
+	defer release()
+	rects := TrackedRects(ro)
+	if _, ok := rects["popc-content-node"]; !ok {
+		t.Fatal("content widget missing")
+	}
+	if _, ok := rects["popc-icon-node"]; !ok {
+		t.Fatal("icon widget missing")
+	}
+	if w, h := in.BubbleSize(); w < 120 || h < 20 {
+		t.Fatalf("bubble size = %vx%v", w, h)
+	}
+}

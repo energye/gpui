@@ -2189,3 +2189,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/popover_props.go` / `popover_render.go` / `popover_state.go` | `PopoverProps` +`ContentWidget Widget`；`PopoverInstance.SetContentSize/contentRect/popupContentWidget`；state detached measure | 自定义内容 Widget 参与气泡尺寸并嵌入 content 区域；Content 文本仍兼容 |
+
+## 2026-12-09 修订（W4 Popconfirm：Content/Icon Widget 槽）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/popconfirm_props.go` / `popconfirm_render.go` / `popconfirm_state.go` | `PopconfirmProps` +`ContentWidget Widget`/`IconWidget Widget`；`SetWidgetSizes`/`popupContentWidget`；state detached measure | Content 覆盖消息区、Icon 替换内置图标；无槽保持原 face 直出 |

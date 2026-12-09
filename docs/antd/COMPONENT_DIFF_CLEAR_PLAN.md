@@ -78,7 +78,7 @@
 - Progress：percentPosition/gapPlacement ✅ 2026-12-09（line 数值位置 + dashboard 缺口位置）
 - ColorPicker：format 选择器下拉 ✅ 2026-12-09（面板内 HEX/HSB/RGB 下拉 + OnFormatChange）
 - Rate：tooltips 浮层（复用 PopupHost）✅ 2026-12-09（每星 Tooltips 文本经 PopupHost 出流）
-- Popover/Popconfirm/Tooltip：content/icon Widget 槽与 align（align 归 A6）🟡 2026-12-09（Popover ContentWidget 已接；Popconfirm/Tooltip 余）
+- Popover/Popconfirm/Tooltip：content/icon Widget 槽与 align（align 归 A6）🟡 2026-12-09（Popover ContentWidget、Popconfirm Content/Icon 已接；Tooltip 余）
 - qr-code：Popover 为 demo 组合，不要做组件 API
 
 ## 5. 工作包 C：已有能力直接复用/接线（禁止新造）

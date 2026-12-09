@@ -54,7 +54,7 @@
       "table": "API",
       "parent": "",
       "desc": "自定义弹出气泡 Icon 图标",
-      "kit": "PopconfirmProps.Icon"
+      "kit": "PopconfirmProps.Icon/IconWidget"
     },
     {
       "name": "okButtonProps",
@@ -99,7 +99,7 @@
       "table": "API",
       "parent": "",
       "desc": "确认框标题",
-      "kit": "PopconfirmProps.Title"
+      "kit": "PopconfirmProps.Title/ContentWidget"
     },
     {
       "name": "description",
@@ -108,7 +108,7 @@
       "table": "API",
       "parent": "",
       "desc": "确认内容的详细描述",
-      "kit": "PopconfirmProps.Description"
+      "kit": "PopconfirmProps.Description/ContentWidget"
     },
     {
       "name": "onCancel",
@@ -432,10 +432,10 @@
     },
     {
       "id": "DIFF-005",
-      "item": "异步关闭/promise 与内容控件",
-      "official": "async onConfirm(open?) / promise 返回、icon 传 ReactNode 组件",
-      "kit": "同步回调（OnConfirm/OnCancel 后立即关闭）；icon 为图标名 + 颜色；异步 loading 态未建",
-      "why": "异步宿主/Promise 属 web 机制；ReactNode icon 槽登记 CAPABILITY_ROADMAP"
+      "item": "异步关闭/promise",
+      "official": "onConfirm 可返回 Promise 并保持 opening/loading",
+      "kit": "内容/Icon Widget 已接；Promise 异步 loading 未建",
+      "why": "异步宿主/Promise 属 web 机制"
     }
   ],
   "benchmark": {
@@ -514,6 +514,7 @@
         "基本",
         "位置",
         "自定义 Icon 图标",
+        "内容控件",
         "功能 API 表"
       ],
       "apiRows": 34,
@@ -1132,6 +1133,27 @@
               }
             ],
             "mode": "real-window"
+          }
+        ]
+      },
+      {
+        "name": "内容控件",
+        "cases": [
+          {
+            "name": "PC-cw1 Content/Icon Widget",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:popc#16.content_widget",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:popc#16.icon_widget",
+                "expect": true
+              }
+            ]
           }
         ]
       },

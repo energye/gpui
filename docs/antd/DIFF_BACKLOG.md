@@ -82,7 +82,7 @@
 | modal-host | DIFF | DIFF-001 | 渲染树集成 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | notice-queue | DIFF | DIFF-001 | 渲染树集成 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | pagination | DIFF | DIFF-003 | classNames | Widget/渲染槽 | classNames 永久 C11（responsive 已实现；itemRender 已接） | classNames(DIFF-003) |
-| popconfirm | DIFF | DIFF-005 | 异步关闭/promise 与内容控件 | Widget/渲染槽 | 异步关闭/promise 为真实能力；内容/icon Widget 槽可 C11-A 承接 | 异步关闭/内容控件(DIFF-005) |
+| popconfirm | DIFF | DIFF-005 | 异步关闭/promise | Widget/渲染槽 | 内容/Icon Widget 已接；异步 Promise/loading 待接 | 异步关闭(DIFF-005) |
 | radio | DIFF | DIFF-007 | onFocus/onBlur/ref focus()/blur() | 焦点/键盘 | 桌面可实现的能力缺口 | 焦点回调 DIFF-007 |
 | radio | DIFF | DIFF-008 | Group name | 数据/受控/高级配置 | 桌面可实现的能力缺口 | Group name DIFF-008 |
 | radio | DIFF | DIFF-011 | Group badge 内嵌面 | 数据/受控/高级配置 | block 布局已实现（orientation/vertical+block 铺满），badge 组合面待接 | badge 内嵌面(DIFF-011) |

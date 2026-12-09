@@ -37,9 +37,10 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	pcBasic = "基本"
-	pcPlace = "位置"
-	pcIcon  = "自定义 Icon 图标"
+	pcBasic   = "基本"
+	pcPlace   = "位置"
+	pcIcon    = "自定义 Icon 图标"
+	pcContent = "内容控件"
 )
 
 var (
@@ -120,6 +121,12 @@ func pcFixtures() []pcFixture {
 	flipB.Placement = kit.TooltipBottom
 	add("popc#15", pcPlace, "FlipB", flipB)
 
+	content := def
+	content.Title = "Custom content"
+	content.ContentWidget = kit.TrackedRect("popc#16.content", kit.Text("Custom content", kit.TextSize(14)))
+	content.IconWidget = kit.TrackedRect("popc#16.icon", kit.Text("!", kit.TextSize(14)))
+	add("popc#16", pcContent, "Widget", content)
+
 	return out
 }
 
@@ -174,6 +181,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"version_text"] = okText + "/" + cancelText
 		out[id+"title"] = f.Props.Title
 		out[id+"no_icon"] = f.Props.NoIcon
+		out[id+"content_widget"] = f.Props.ContentWidget != nil
+		out[id+"icon_widget"] = f.Props.IconWidget != nil
 		if inst := kit.BuildPopconfirm(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
 			w, h := inst.BubbleSize()
@@ -221,12 +230,13 @@ func pcPageMeta() doc.Meta {
 			"气泡确认框（对齐 antd Popconfirm 6.5.1：图标 + title + description + 取消/确认 + placement 12 向）",
 			"几何官方读数：容器复用 Popover（内距 12、圆角 8）；图标块 fontSize+marginXS（22/16）×fontHeight（22/20）、色 colorWarning；description 间距 marginXXS=4；按钮高 controlHeightSM（24/21）、圆角 4、内边距 7、间距 marginXS（8/4）；箭头 16×16、距触发区 12",
 			"气泡走 F4 PopupHost 出流：12 向 placement + 视口 flip/shift；按钮命中在气泡内容内路由",
-			"未实现（声明差异）：异步关闭/promise 加载态、动态 icon 组件、align/pointAtCenter、locale 多语言（默认 zh）",
+			"内容控件：ContentWidget/IconWidget Widget 槽；异步关闭/promise 加载态、align/pointAtCenter、locale 多语言保留",
 		},
 		Demos: []doc.Demo{
 			{Title: pcBasic, Note: "官方 basic：点击展开 → 确认/取消。", Build: func(ctx kit.BuildContext) kit.Widget { return pcRow(pcBasic) }},
 			{Title: pcPlace, Note: "官方 placement：12 个方向。", Build: func(ctx kit.BuildContext) kit.Widget { return pcRow(pcPlace) }},
 			{Title: pcIcon, Note: "官方 icon：自定义图标（红色 QuestionCircleOutlined）。", Build: func(ctx kit.BuildContext) kit.Widget { return pcRow(pcIcon) }},
+			{Title: pcContent, Note: "内容控件：ContentWidget/IconWidget Widget 槽。", Build: func(ctx kit.BuildContext) kit.Widget { return pcRow(pcContent) }},
 		},
 		API: popconfirmAPITable(),
 	}

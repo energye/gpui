@@ -37,9 +37,11 @@ type PopconfirmInstance struct {
 	triggerRO        rendering.RenderObject
 	bubbleW, bubbleH float64
 	// 按钮区几何（paint + 命中共用，局部坐标）。
-	cancelRect, okRect rendering.Rect
-	okText, cancelText string
-	icon               *rendering.RenderBox
+	cancelRect, okRect       rendering.Rect
+	okText, cancelText       string
+	icon                     *rendering.RenderBox
+	contentW, contentH       float64
+	iconWidgetW, iconWidgetH float64
 
 	actual             overlay.Placement
 	originX, originY   float64
@@ -96,7 +98,7 @@ func (in *PopconfirmInstance) refresh() {
 		in.cancelText = in.props.CancelText
 	}
 	in.measureBubble()
-	if !in.props.NoIcon {
+	if !in.props.NoIcon && in.props.IconWidget == nil {
 		glyph, th := PopconfirmIconName(in.props.Icon)
 		iconColor := in.r.IconColor
 		in.icon = prim.NewCustomPaint(in.r.FontSize, in.r.FontSize, func(pc *rendering.PaintContext, size rendering.Size) {
@@ -132,11 +134,27 @@ func (in *PopconfirmInstance) measureBubble() {
 	if btnW > inner {
 		inner = btnW
 	}
-	in.bubbleW = inner + in.r.Pad*2
+	iconW := in.r.IconW
+	if in.props.IconWidget != nil && in.iconWidgetW > iconW {
+		iconW = in.iconWidgetW
+	}
+	if in.props.IconWidget != nil && iconW > 0 {
+		inner = iconW + textW
+	}
 	msgH := lineH
-	if in.props.Description != "" {
+	if in.props.ContentWidget != nil {
+		if in.contentW > textW {
+			textW = in.contentW
+			if btnW > textW {
+				textW = btnW - in.r.IconW
+			}
+		}
+		inner = iconW + textW
+		msgH = in.contentH
+	} else if in.props.Description != "" {
 		msgH += in.r.DescGap + lineH
 	}
+	in.bubbleW = inner + in.r.Pad*2
 	in.bubbleH = in.r.Pad*2 + msgH + in.r.MsgGap + in.r.BtnH
 
 	by := in.r.Pad + msgH + in.r.MsgGap
@@ -174,11 +192,53 @@ func (in *PopconfirmInstance) syncPopup() {
 	in.originX, in.originY = res.X, res.Y
 	in.anchorCx = (win.Min.X + win.Max.X) / 2
 	in.anchorCy = (win.Min.Y + win.Max.Y) / 2
-	content := GestureBox(renderObjectWidget{ro: in.face}, GestureProps{Label: in.popupID, OnTapAt: in.onTapAt})
+	content := GestureBox(in.popupContentWidget(), GestureProps{Label: in.popupID, OnTapAt: in.onTapAt})
 	in.popups.Set(in.popupID, PopupEntry{
 		Anchor: anchor, Width: in.bubbleW, Height: in.bubbleH,
 		Placement: place, Content: content, OnDismiss: in.dismiss,
 	})
+}
+
+// SetWidgetSizes feeds measured custom content/icon extents into bubble math.
+func (in *PopconfirmInstance) SetWidgetSizes(contentW, contentH, iconW, iconH float64) {
+	if in.contentW == contentW && in.contentH == contentH && in.iconWidgetW == iconW && in.iconWidgetH == iconH {
+		return
+	}
+	in.contentW, in.contentH = contentW, contentH
+	in.iconWidgetW, in.iconWidgetH = iconW, iconH
+	in.measureBubble()
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	in.syncPopup()
+}
+
+// popupContentWidget composes the painted bubble with custom slots.
+func (in *PopconfirmInstance) popupContentWidget() Widget {
+	var base Widget = renderObjectWidget{ro: in.face}
+	if in.props.IconWidget != nil || in.props.ContentWidget != nil {
+		base = popupZoomContent(in.face, in.motion.Progress)
+	}
+	var layers []Widget
+	if in.props.IconWidget != nil {
+		x, y := in.r.Pad, in.r.Pad
+		w, h := in.iconWidgetW, in.iconWidgetH
+		if w <= 0 {
+			w, h = in.r.IconW, in.r.IconH
+		}
+		layers = append(layers, PositionedSize(x, y, w, h, in.props.IconWidget))
+	}
+	if in.props.ContentWidget != nil {
+		x := in.r.Pad + in.r.IconW
+		if in.iconWidgetW > in.r.IconW {
+			x = in.r.Pad + in.iconWidgetW
+		}
+		layers = append(layers, PositionedSize(x, in.r.Pad, in.contentW, in.contentH, in.props.ContentWidget))
+	}
+	if len(layers) == 0 {
+		return base
+	}
+	return Stack(append([]Widget{base}, layers...)...)
 }
 
 // dismiss closes the bubble (outside click via window popup hook).
@@ -274,6 +334,9 @@ func (in *PopconfirmInstance) paintBubble(pc *rendering.PaintContext, size rende
 		pc.PaintChildAt(in.icon, r.Pad, r.Pad)
 	}
 	x := r.Pad + r.IconW
+	if in.props.ContentWidget != nil {
+		return
+	}
 	if in.props.Title != "" {
 		weight := text.FontWeight(400)
 		if in.props.Description != "" {
