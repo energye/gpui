@@ -2207,3 +2207,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/dropdown_props.go` / `dropdown_render.go` | `DropdownMenuItem` +`Children []DropdownMenuItem`/`Extra string`；`DropdownInstance` submenu face/subPopupID/onMenuHover/onSubTap | 一级子菜单 Right popup、extra 右对齐文本；根/子菜单共用 paintItems |
+
+## 2026-12-10 修订（W4 Tabs：editable-card 增删）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tabs_props.go` / `tabs_render.go` / `tabs_theme.go` | `TabsProps` +`AddIcon`/`RemoveIcon`；`TabItem` +`ClosableSet`/`CloseIcon`；`TabsInstance` closeRects/addRect/closeRegions/addRegion + CloseCount/AddFrac/CloseFrac | nav-add 40×40 + tab-remove 热点；OnEdit add/remove 接通；cardGutter=2、colorBorderSecondary |

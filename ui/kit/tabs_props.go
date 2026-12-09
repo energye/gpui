@@ -14,12 +14,18 @@ package kit
 
 // TabItem is one tab (official TabItemType: key/label/children/disabled/icon/closable/forceRender).
 type TabItem struct {
-	Key         string
-	Label       string
-	Children    string
-	Disabled    bool
-	Icon        bool
-	Closable    bool
+	Key      string
+	Label    string
+	Children string
+	Disabled bool
+	Icon     bool
+	Closable bool
+	// ClosableSet distinguishes explicit closable=false（官方 default true in
+	// editable-card）.
+	ClosableSet bool
+	// CloseIcon: "" = default CloseOutlined (or TabsProps.RemoveIcon); an
+	// antd icon name or literal text（官方 closeIcon）.
+	CloseIcon   string
 	ForceRender bool
 }
 
@@ -47,13 +53,19 @@ type TabsProps struct {
 	TabBarGutterSet  bool
 	DestroyOnHidden  bool
 	HideAdd          bool
-	OnChange         func(key string)
-	OnTabClick       func(key string)
-	OnEdit           func(key string, action string)
-	Animated         *TabsAnimated
-	Width            float64
-	ContentHeight    float64
-	TrackID          string
+	// AddIcon: "" = default PlusOutlined; an antd icon name or literal text
+	// （官方 addIcon）.
+	AddIcon string
+	// RemoveIcon: "" = default CloseOutlined; an antd icon name or literal
+	// text（官方 removeIcon）.
+	RemoveIcon    string
+	OnChange      func(key string)
+	OnTabClick    func(key string)
+	OnEdit        func(key string, action string)
+	Animated      *TabsAnimated
+	Width         float64
+	ContentHeight float64
+	TrackID       string
 }
 
 // DefaultTabsProps returns antd 6.5.1 aligned defaults.

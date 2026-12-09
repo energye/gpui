@@ -16,6 +16,7 @@ package kit
 import (
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -28,9 +29,15 @@ type TabsInstance struct {
 	active   string
 	region   *behavior.InteractiveRegion
 	face     *rendering.RenderBox
+	canvas   *rendering.AbsoluteBox
 	outer    rendering.RenderObject
 	tabRects map[string]rendering.Rect
-	w, h     float64
+	// editable-card 增删：关闭热点按 key、加号按钮一个（官方 nav-add）。
+	closeRects   map[string]rendering.Rect
+	addRect      rendering.Rect
+	closeRegions map[string]*behavior.InteractiveRegion
+	addRegion    *behavior.InteractiveRegion
+	w, h         float64
 	// 官方 animated：inkBar left/width 滑动（默认开）+ tabPane opacity 交叉
 	// （animated.tabPane 显式开）；同为 motionDurationSlow/default ease。
 	inkFromX, inkFromW float64
@@ -58,6 +65,26 @@ func (in *TabsInstance) ActiveKey() string { return in.active }
 // TabCount reports the tab count (facts).
 func (in *TabsInstance) TabCount() int { return len(in.props.Items) }
 
+// CloseCount reports visible close hot zones (editable-card facts).
+func (in *TabsInstance) CloseCount() int { return len(in.closeRects) }
+
+// AddFrac returns the nav-add center as a fraction of the tabs box.
+func (in *TabsInstance) AddFrac() (x, y float64, ok bool) {
+	if in == nil || in.addRect.Max.X <= in.addRect.Min.X || in.w <= 0 || in.h <= 0 {
+		return 0, 0, false
+	}
+	return (in.addRect.Min.X + in.addRect.Max.X) / 2 / in.w, in.barHeight() / 2 / in.h, true
+}
+
+// CloseFrac returns one close hit center as a fraction of the tabs box.
+func (in *TabsInstance) CloseFrac(key string) (x, y float64, ok bool) {
+	rc, hit := in.closeRects[key]
+	if !hit || in.w <= 0 || in.h <= 0 {
+		return 0, 0, false
+	}
+	return (rc.Min.X + rc.Max.X) / 2 / in.w, (rc.Min.Y + rc.Max.Y) / 2 / in.h, true
+}
+
 // Size reports the tabs edges.
 func (in *TabsInstance) Size() (float64, float64) { return in.w, in.h }
 
@@ -84,11 +111,17 @@ func (in *TabsInstance) refresh() {
 		in.motionDur = 0.3
 	}
 	barH := in.barHeight()
+	editable := in.props.Type == "editable-card"
+	cardType := in.props.Type == "card" || editable
 	gutter := TabsGutter(in.props)
+	if cardType {
+		gutter = in.r.CardGutter
+	}
 	in.tabRects = map[string]rendering.Rect{}
-	x := 0.0
+	in.closeRects = map[string]rendering.Rect{}
+	in.closeRegions = map[string]*behavior.InteractiveRegion{}
+	in.addRegion = nil
 	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.TitleFontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	cardType := in.props.Type == "card" || in.props.Type == "editable-card"
 	padH := 0.0
 	if cardType {
 		padH = in.r.CardPadH
@@ -97,25 +130,27 @@ func (in *TabsInstance) refresh() {
 	totalW := 0.0
 	for _, it := range in.props.Items {
 		totalW += probe.MeasureWidth(it.Label) + padH*2 + gutter
+		if it.Icon {
+			totalW += in.r.TitleFontSize + 4
+		}
+		if editable && tabsTabClosable(in.props, it) {
+			totalW += in.closeSlotWidth(it)
+		}
 	}
 	if len(in.props.Items) > 0 {
 		totalW -= gutter
 	}
-	if in.props.Centered && totalW < in.width() {
-		x = (in.width() - totalW) / 2
+	if editable && !in.props.HideAdd {
+		if len(in.props.Items) > 0 {
+			totalW += gutter
+		}
+		totalW += in.r.CardHeight
 	}
-	for _, it := range in.props.Items {
-		tw := probe.MeasureWidth(it.Label) + padH*2
-		// icon：标签前图标占位。
-		if it.Icon {
-			tw += in.r.TitleFontSize + 4
-		}
-		// closable：标签后关闭按钮占位。
-		if it.Closable {
-			tw += in.r.TitleFontSize
-		}
-		in.tabRects[it.Key] = rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + tw, Y: barH}}
-		x += tw + gutter
+	if in.props.Centered && totalW < in.width() {
+		x := (in.width() - totalW) / 2
+		in.layoutItems(x, barH, padH, gutter, editable, probe)
+	} else {
+		in.layoutItems(0, barH, padH, gutter, editable, probe)
 	}
 	in.w = in.width()
 	bodyH := in.props.ContentHeight
@@ -126,11 +161,190 @@ func (in *TabsInstance) refresh() {
 	in.h = barH + in.r.NavGap + bodyH
 	in.face = prim.NewCustomPaint(in.w, in.h, in.paint, true, nil)
 	in.face.SetDebugName("tabs-" + in.props.TrackID)
-	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID}, in.face)
+	in.canvas = rendering.NewAbsoluteBox(in.w, in.h)
+	in.canvas.Place(in.face, 0, 0)
+	barY := 0.0
+	if in.props.TabPlacement == "bottom" {
+		barY = in.h - barH
+	}
+	// editable-card：每个关闭热点 + 加号按钮（官方 tab-remove / nav-add）。
+	if editable {
+		for _, it := range in.props.Items {
+			rc, ok := in.closeRects[it.Key]
+			if !ok {
+				continue
+			}
+			content, _ := in.closeContent(it)
+			reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{
+				Disabled: it.Disabled,
+				Label:    "remove",
+				Role:     "button",
+			}, content)
+			key := it.Key
+			reg.SetDebugName("tabs-close-" + key)
+			reg.OnTap = func() { in.emitEdit(key, "remove") }
+			reg.OnStateChange = func() { content.MarkNeedsPaint() }
+			in.closeRegions[key] = reg
+			in.canvas.Place(reg, rc.Min.X, barY+rc.Min.Y)
+		}
+		if in.addRegion = in.buildAddRegion(barH); in.addRegion != nil {
+			in.canvas.Place(in.addRegion, in.addRect.Min.X, barY)
+		}
+	}
+	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID}, in.canvas)
 	reg.OnTapAt = in.onTapAt
 	in.region = reg
 	in.outer = reg
 }
+
+// layoutItems fills tabRects/closeRects/addRect（shared by centered/left）.
+func (in *TabsInstance) layoutItems(x, barH, padH, gutter float64, editable bool, probe *rendering.RenderText) {
+	in.addRect = rendering.Rect{}
+	for _, it := range in.props.Items {
+		tw := probe.MeasureWidth(it.Label) + padH*2
+		if it.Icon {
+			tw += in.r.TitleFontSize + 4
+		}
+		closeW := 0.0
+		if editable && tabsTabClosable(in.props, it) {
+			closeW = in.closeSlotWidth(it)
+			tw += closeW
+		}
+		rc := rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + tw, Y: barH}}
+		in.tabRects[it.Key] = rc
+		if closeW > 0 {
+			glyph, gw := in.closeGlyphSize(it)
+			_ = glyph
+			cx := rc.Min.X + padH + probe.MeasureWidth(it.Label)
+			if it.Icon {
+				cx += in.r.TitleFontSize + 4
+			}
+			cx += in.r.InnerGap
+			cy := (barH - gw) / 2
+			in.closeRects[it.Key] = rendering.Rect{Min: rendering.Point{X: cx, Y: cy}, Max: rendering.Point{X: cx + gw, Y: cy + gw}}
+		}
+		x += tw + gutter
+	}
+	if editable && !in.props.HideAdd {
+		w := in.r.CardHeight
+		in.addRect = rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + w, Y: barH}}
+	}
+}
+
+// tabsTabClosable resolves official editable-card closable (default true).
+func tabsTabClosable(p TabsProps, it TabItem) bool {
+	if p.Type != "editable-card" {
+		return false
+	}
+	if it.ClosableSet {
+		return it.Closable
+	}
+	return true
+}
+
+// closeSlotWidth is the label→tab-edge slot（marginXS + glyph - marginXXS）.
+func (in *TabsInstance) closeSlotWidth(it TabItem) float64 {
+	_, gw := in.closeGlyphSize(it)
+	return in.r.InnerGap + gw - in.r.CloseOverhang
+}
+
+// closeGlyphSize resolves the close glyph edge (icon box or literal width).
+func (in *TabsInstance) closeGlyphSize(it TabItem) (string, float64) {
+	name := it.CloseIcon
+	if name == "" {
+		name = in.props.RemoveIcon
+	}
+	if name == "" {
+		name = "close"
+	}
+	if isIconName(name) {
+		return name, in.r.FontSizeSM
+	}
+	return name, in.measure(name, in.r.FontSizeSM)
+}
+
+// closeContent builds the close renderable（icon name or literal text）.
+func (in *TabsInstance) closeContent(it TabItem) (rendering.RenderObject, float64) {
+	name, size := in.closeGlyphSize(it)
+	key := it.Key
+	colorFn := func() theme.Color {
+		if it.Disabled {
+			return in.ctx.Theme.ColorTextDisabled
+		}
+		if reg := in.closeRegions[key]; reg != nil && reg.States().Has(scope.StateHover) {
+			return in.r.TextHeading
+		}
+		return in.r.IconColor
+	}
+	if isIconName(name) {
+		return tagIconPaint(in.ctx, name, size, colorFn), size
+	}
+	lbl := prim.NewLabel(prim.LabelProps{
+		Text:  name,
+		Style: prim.TextStyle{FontSize: size, Color: colorFn(), HasColor: true, Weight: 400, LineMult: in.ctx.Theme.LineHeightSM},
+		Seed:  in.ctx.Theme,
+		Face:  in.ctx.Face,
+	})
+	return lbl, lbl.MeasureWidth(name)
+}
+
+// buildAddRegion builds the official nav-add button（border + plus/text）.
+func (in *TabsInstance) buildAddRegion(barH float64) *behavior.InteractiveRegion {
+	if in.addRect.Max.X <= in.addRect.Min.X {
+		return nil
+	}
+	w := in.addRect.Max.X - in.addRect.Min.X
+	name := in.props.AddIcon
+	if name == "" {
+		name = "plus"
+	}
+	iconSize := in.r.TitleFontSize
+	colorFn := func() theme.Color {
+		if reg := in.addRegion; reg != nil && reg.States().Has(scope.StateHover) {
+			return in.r.ItemHoverColor
+		}
+		return in.r.ItemColor
+	}
+	bg := prim.NewCustomPaint(w, barH, func(pc *rendering.PaintContext, size rendering.Size) {
+		b := in.r.CardBorder
+		rendering.StrokeRectBorder(pc, 0, 0, size.Width, size.Height, 0, 1, b.R, b.G, b.B, b.A)
+	}, true, nil)
+	canvas := rendering.NewAbsoluteBox(w, barH)
+	canvas.Place(bg, 0, 0)
+	var content rendering.RenderObject
+	if isIconName(name) {
+		box := tagIconPaint(in.ctx, name, iconSize, colorFn)
+		canvas.Place(box, (w-iconSize)/2, (barH-iconSize)/2)
+		content = box
+	} else {
+		lbl := prim.NewLabel(prim.LabelProps{
+			Text:  name,
+			Style: prim.TextStyle{FontSize: iconSize, Color: colorFn(), HasColor: true, Weight: 400, LineMult: in.ctx.Theme.LineHeight},
+			Seed:  in.ctx.Theme,
+			Face:  in.ctx.Face,
+		})
+		lw := lbl.MeasureWidth(name)
+		canvas.Place(lbl, (w-lw)/2, (barH-iconSize*in.ctx.Theme.LineHeight)/2)
+		content = lbl
+	}
+	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: "add", Role: "button"}, canvas)
+	reg.SetDebugName("tabs-add")
+	reg.OnTap = func() { in.emitEdit("", "add") }
+	reg.OnStateChange = func() {
+		bg.MarkNeedsPaint()
+		content.MarkNeedsPaint()
+	}
+	return reg
+}
+
+func (in *TabsInstance) emitEdit(key, action string) {
+	if in.props.OnEdit != nil {
+		in.props.OnEdit(key, action)
+	}
+}
+
+func (in *TabsInstance) closeAnchor(key string) string { return in.props.TrackID + ".close." + key }
+func (in *TabsInstance) addAnchor() string             { return in.props.TrackID + ".add" }
 
 // onTapAt routes a tab click to switch active.
 func (in *TabsInstance) onTapAt(x, y float64) {
@@ -279,12 +493,7 @@ func (in *TabsInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 			rendering.FillRect(pc, tx, barY+barH/2-r.TitleFontSize/2, r.TitleFontSize, r.TitleFontSize, col.R, col.G, col.B, col.A*0.7)
 			tx += r.TitleFontSize + 4
 		}
-		tw := in.measure(it.Label, r.TitleFontSize)
 		in.paintText(pc, it.Label, tx, barY+barH/2-r.TitleFontSize/2, r.TitleFontSize, col)
-		// closable：标签后关闭按钮占位。
-		if it.Closable {
-			in.paintText(pc, "×", tx+tw+4, barY+barH/2-r.TitleFontSize/2, r.TitleFontSize, col)
-		}
 	}
 	// line 类型 ink bar（切页 left/width 滑动；静态=当前标签）。
 	if !cardType {

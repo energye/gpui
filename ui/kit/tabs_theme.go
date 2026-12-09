@@ -21,41 +21,55 @@ import (
 
 // TabsResolved carries tabs geometry + colors.
 type TabsResolved struct {
-	Gutter        float64 // horizontalItemGutter = 32
-	ItemPadV      float64 // paddingSM
-	CardHeight    float64 // controlHeightLG = 40
-	CardPadH      float64 // padding = 16
-	InkBarHeight  float64 // 2
-	NavGap        float64 // horizontalMargin 下距 = margin（16/8）
-	ItemColor     theme.Color
-	ItemSelColor  theme.Color
-	ItemHoverColor theme.Color
-	InkBarColor   theme.Color
-	CardBg        theme.Color
-	CardBorder    theme.Color
-	ContentBg     theme.Color
-	TitleFontSize float64
-	FontSizeLG    float64
+	Gutter          float64 // horizontalItemGutter = 32
+	ItemPadV        float64 // paddingSM
+	CardHeight      float64 // controlHeightLG = 40
+	CardPadH        float64 // padding = 16
+	CardGutter      float64 // marginXXS / 2 = 2（官方 cardGutter）
+	InnerGap        float64 // marginXS = 8（tab-remove marginInlineStart）
+	CloseOverhang   float64 // marginXXS = 4（tab-remove marginInlineEnd -4）
+	FontSizeSM      float64 // fontSizeSM = 12（tab-remove 图标字号）
+	InkBarHeight    float64 // 2
+	NavGap          float64 // horizontalMargin 下距 = margin（16/8）
+	ItemColor       theme.Color
+	ItemSelColor    theme.Color
+	ItemHoverColor  theme.Color
+	ItemActiveColor theme.Color
+	IconColor       theme.Color
+	TextHeading     theme.Color
+	InkBarColor     theme.Color
+	CardBg          theme.Color
+	CardBorder      theme.Color
+	ContentBg       theme.Color
+	TitleFontSize   float64
+	FontSizeLG      float64
 }
 
 // ResolveTabs resolves tabs geometry/colors from seed + props.
 func ResolveTabs(seed theme.Tokens, p TabsProps) TabsResolved {
 	r := TabsResolved{
-		Gutter:        32,
-		ItemPadV:      seed.PaddingSM,
-		CardHeight:    seed.ControlHeightLG,
-		CardPadH:      seed.Padding,
-		InkBarHeight:  2,
-		NavGap:        seed.Margin,
-		ItemColor:     seed.ColorText,
-		ItemSelColor:  seed.ColorPrimary,
-		ItemHoverColor: seed.ColorPrimaryHover,
-		InkBarColor:   seed.ColorPrimary,
-		CardBg:        seed.ColorFillAlter,
-		CardBorder:    seed.ColorBorder,
-		ContentBg:     seed.ColorBgContainer,
-		TitleFontSize: seed.FontSize,
-		FontSizeLG:    seed.FontSizeLG,
+		Gutter:          32,
+		ItemPadV:        seed.PaddingSM,
+		CardHeight:      seed.ControlHeightLG,
+		CardPadH:        seed.Padding,
+		CardGutter:      seed.MarginXXS / 2,
+		InnerGap:        seed.MarginXS,
+		CloseOverhang:   seed.MarginXXS,
+		FontSizeSM:      seed.FontSizeSM,
+		InkBarHeight:    2,
+		NavGap:          seed.Margin,
+		ItemColor:       seed.ColorText,
+		ItemSelColor:    seed.ColorPrimary,
+		ItemHoverColor:  seed.ColorPrimaryHover,
+		ItemActiveColor: seed.ColorPrimaryActive,
+		IconColor:       seed.ColorTextTertiary,
+		TextHeading:     seed.ColorTextHeading,
+		InkBarColor:     seed.ColorPrimary,
+		CardBg:          seed.ColorFillAlter,
+		CardBorder:      seed.ColorBorderSecondary,
+		ContentBg:       seed.ColorBgContainer,
+		TitleFontSize:   seed.FontSize,
+		FontSizeLG:      seed.FontSizeLG,
 	}
 	switch p.Size {
 	case "small":

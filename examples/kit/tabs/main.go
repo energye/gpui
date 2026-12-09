@@ -36,13 +36,23 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	tbBasic = "基本"
-	tbCard  = "卡片式页签"
+	tbBasic    = "基本"
+	tbCard     = "卡片式页签"
+	tbEditable = "可编辑卡片"
 )
 
 var (
 	tbLastKey     string
 	tbChangeCount int
+	tbEditItems   = []kit.TabItem{
+		{Key: "1", Label: "Tab 1", Children: "Content of Tab 1"},
+		{Key: "2", Label: "Tab 2", Children: "Content of Tab 2"},
+		{Key: "3", Label: "Tab 3", Children: "Content of Tab 3", Closable: false, ClosableSet: true},
+	}
+	tbEditActive  = "1"
+	tbEditAdds    int
+	tbEditRemoves int
+	tbEditRefresh func()
 )
 
 func tbItems() []kit.TabItem {
@@ -74,10 +84,76 @@ func tbFixtures() []tbFixture {
 	f1.Items = tbItems()
 	f1.OnChange = func(key string) { tbLastKey = key; tbChangeCount++ }
 
+	f2 := def
+	f2.TrackID = "tb#2"
+	f2.Type = "editable-card"
+	f2.Items = append([]kit.TabItem(nil), tbEditItems...)
+	f2.ActiveKey = tbEditActive
+	f2.ActiveKeySet = true
+	f2.OnChange = func(key string) {
+		tbEditActive = key
+		if tbEditRefresh != nil {
+			tbEditRefresh()
+		}
+	}
+	f2.OnEdit = tbEdit
+
 	return []tbFixture{
 		{ID: "tb#0", Demo: tbBasic, Props: f0},
 		{ID: "tb#1", Demo: tbCard, Props: f1},
+		{ID: "tb#2", Demo: tbEditable, Props: f2},
 	}
+}
+
+// tbEdit mirrors the official editable-card demo: append on add, remove the
+// target and re-point active to the previous (or first) remaining tab.
+func tbEdit(key, action string) {
+	switch action {
+	case "add":
+		n := len(tbEditItems) + 1
+		next := kit.TabItem{Key: fmt.Sprintf("new%d", n), Label: "New Tab", Children: "Content of new Tab"}
+		tbEditItems = append(tbEditItems, next)
+		tbEditActive = next.Key
+		tbEditAdds++
+	case "remove":
+		idx := -1
+		for i, it := range tbEditItems {
+			if it.Key == key {
+				idx = i
+				break
+			}
+		}
+		if idx < 0 {
+			return
+		}
+		tbEditItems = append(tbEditItems[:idx], tbEditItems[idx+1:]...)
+		tbEditRemoves++
+		if tbEditActive == key {
+			switch {
+			case len(tbEditItems) == 0:
+				tbEditActive = ""
+			case idx > 0:
+				tbEditActive = tbEditItems[idx-1].Key
+			default:
+				tbEditActive = tbEditItems[0].Key
+			}
+		}
+	}
+	if tbEditRefresh != nil {
+		tbEditRefresh()
+	}
+}
+
+// tbEditableMount keeps the editable-card demo stateful across add/remove.
+type tbEditableMount struct{}
+
+func (tbEditableMount) CreateState() kit.State { return &tbEditableState{} }
+
+type tbEditableState struct{ kit.StateBase }
+
+func (s *tbEditableState) Build(ctx kit.BuildContext) kit.Widget {
+	tbEditRefresh = func() { s.SetState(func() {}) }
+	return tbRow(tbEditable)
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
@@ -101,9 +177,26 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"height"] = barH + r.NavGap + r.TitleFontSize*tokens.LineHeight
 		out[id+"title_font"] = r.TitleFontSize
 		out[id+"ink_h"] = r.InkBarHeight
+		out[id+"editable"] = f.Props.Type == "editable-card"
+		out[id+"add_visible"] = f.Props.Type == "editable-card" && !f.Props.HideAdd
+		if f.Props.Type == "editable-card" {
+			out[id+"close_count"] = float64(inst.CloseCount())
+			if x, y, ok := inst.AddFrac(); ok {
+				out[id+"add_frac_x"] = x
+				out[id+"add_frac_y"] = y
+			}
+			if x, y, ok := inst.CloseFrac("1"); ok {
+				out[id+"close1_frac_x"] = x
+				out[id+"close1_frac_y"] = y
+			}
+		}
 	}
 	out["tb.last_key"] = tbLastKey
 	out["tb.change_count"] = float64(tbChangeCount)
+	out["tb.edit_adds"] = float64(tbEditAdds)
+	out["tb.edit_removes"] = float64(tbEditRemoves)
+	out["tb.edit_active"] = tbEditActive
+	out["tb.edit_items"] = float64(len(tbEditItems))
 	return out
 }
 
@@ -132,14 +225,16 @@ func tbPageMeta() doc.Meta {
 	return doc.Meta{
 		ID: "tabs", Title: "Tabs 标签页",
 		What: []string{
-			"标签页（对齐 antd Tabs 6.5.1：line/card 标签栏 + ink 指示条 + 内容面板）",
-			"官方几何：line 标签内距 12·0（高 46，compact 36）、标签间距 gutter 32、ink 2px 主色、栏底 1px colorSplit、栏下 16 再晒内容、标签 14/22（compact 12/20）",
+			"标签页（对齐 antd Tabs 6.5.1：line/card/editable-card 标签栏 + ink 指示条 + 内容面板）",
+			"官方几何：line 标签内距 12·0（高 46，compact 36）、标签间距 gutter 32、ink 2px 主色、栏底 1px colorSplit、栏下 16 再晒内容、标签 14/22（compact 12/20）；卡片间距 cardGutter 2、加号按钮 40×40（compact 32/large 48）",
 			"实例模式：点击标签切 active（受控只回调）；line/card 两型；内容面板无底色随页面背景",
-			"未实现：editable-card(DIFF-001)/滑动动画(DIFF-002)/more 操作(DIFF-003)/icon 真实图标(DIFF-004)/placement start-end(DIFF-005)",
+			"可编辑卡片：加号新增 / 关闭删除（官方 nav-add 40×40、tab-remove marginXS 8 负尾距 4、closable 默认 true 可显式关）",
+			"未实现：overflow 折叠/placement 自定义 bar(DIFF-003)",
 		},
 		Demos: []doc.Demo{
 			{Title: tbBasic, Note: "官方 basic：3 个 line 标签。", Build: func(ctx kit.BuildContext) kit.Widget { return tbRow(tbBasic) }},
 			{Title: tbCard, Note: "官方 card：卡片式页签。", Build: func(ctx kit.BuildContext) kit.Widget { return tbRow(tbCard) }},
+			{Title: tbEditable, Note: "官方 editable-card：加号新增、关闭删除（Tab 3 不可关闭）。", Build: func(ctx kit.BuildContext) kit.Widget { return tbEditableMount{} }},
 		},
 		API: tabsAPITable(),
 	}

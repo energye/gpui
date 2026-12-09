@@ -61,7 +61,7 @@
 - Steps：iconRender
 - Drawer：多级/resizable ✅ 2026-12-09（push 位移 + 内缘拖拽手柄/maxSize/回调；DIFF-001 清）
 - Dropdown：子菜单/嵌套/额外节点 ✅ 2026-12-09（一级子菜单 + extra 文本）
-- Tabs：editable-card 增删、overflow/placement/自定义 bar
+- Tabs：editable-card 增删 ✅ 2026-12-10（加号/关闭热点 + OnEdit + closeIcon/removeIcon/addIcon/hideAdd；overflow/placement/自定义 bar 留 DIFF-003）
 - Upload：裁剪、OSS 直传（业务接入）
 - Watermark：onRemove、zIndex
 - Input：OTP 函数分隔符/裁剪 ✅ 2026-12-09（SeparatorRender/SeparatorWidget + 粘贴/初始值 rune 裁剪；DIFF-007 清）

@@ -5062,3 +5062,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/dropdown` 绿；四主题双车道+指纹 0 红；api-audit 7 implemented/10 diff/red=0；coverage PASS（6 分区 cases=24 apiRows=17）；validate OK；DIFF_BACKLOG 120→119（C11-A 19 / 真实 101→100），Dropdown DIFF-001 清。
 - **未做（如实标注）**：多级嵌套超过一级、extra 任意 Widget/ReactNode、contextMenu/popupRender、classNames/动效/locale 保留。
 - **提交**：本提交（`[组件] W4 Dropdown：子菜单/嵌套/额外节点`）。
+
+### W4 Tabs 片：editable-card 增删（2026-12-10）
+
+- **实现**：`TabsProps` +`AddIcon`/`RemoveIcon`（""=官方 PlusOutlined/CloseOutlined；antd 图标名或字面文本）；`TabItem` +`ClosableSet`（editable-card 默认 closable=true，可显式 false）/`CloseIcon`；`tabs_render` 增 nav-add（40×40，compact 32/large 48、cardGutter 2、1px colorBorderSecondary）与每标签 tab-remove 热点（marginXS 8、负尾距 4、fontSizeSM 12、hover colorTextHeading），点击经 `OnEdit(key,"remove")` / `OnEdit("","add")`；示例 tb#2 状态化增删（Tab 3 不可关闭）+ TB-e1/e2 用例；顺带把 card/editable 标签间距从 32 校正为官方 cardGutter=2、卡边框色校正 colorBorderSecondary。
+- **冗余复盘**：关闭/加号热点复用 `behavior.InteractiveRegion` 嵌套命中（Tag 同款），图标复用 `tagIconPaint`/`isIconName`，未新增渲染节点/未复制图标绘制；nav-add 只组合既有 prim 自绘。
+- **根因与修复层**：根因=TabItem/TabsProps 仅有字段面，无渲染/命中消费链（editable-card 被当作 card 画，无加号/关闭）；修复落在 `ui/kit/tabs_*` 组件层，示例只做状态与回调，不实现组件行为。
+- **方案取舍**：官方 ReactNode 图标以桌面字符串图标名/字面文本等价（同 Tag 惯例）；`closeIcon=null/false` 的隐藏语义由 ClosableSet=false 表达；overflow 折叠/placement/自定义 bar 仍挂 DIFF-003。
+- **完美形态四象限**：逻辑 `TestTabsEditableLayout/OnEdit/HideAddAndCustomGlyphs`（默认 closable/显式 false/加号宽度/回调）；视觉 Tabs 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 TB-e2 点击 tb#2 加号→4 项、再点第 1 项关闭→3 项（edits 1/1）；动态既有 ink/pane 动效不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tabs` 绿；四主题 `-spec-auto`/`--audit`/`-fp check` 全绿；officialcheck 四主题各 10 行 0 红 0 unmatched；api-audit 25 implemented/11 diff/red=0；coverage PASS（5 分区 9 用例 apiRows=36）；validate OK；DIFF_BACKLOG 119→118（C11-A 19 / 真实 100→99），Tabs DIFF-002 清。
+- **未做（如实标注）**：overflow 折叠/placement/自定义 bar（DIFF-003）；classNames/styles 平台面保留。
+- **提交**：本提交（`[组件] W4 Tabs：editable-card 增删`）。

@@ -11,8 +11,8 @@ import (
 
 func TestTabsFixtures_DriftGuard(t *testing.T) {
 	fx := tbFixtures()
-	if len(fx) != 2 {
-		t.Fatalf("fixtures = %d want 2", len(fx))
+	if len(fx) != 3 {
+		t.Fatalf("fixtures = %d want 3", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "tb#"+itoa(i) {
@@ -34,8 +34,8 @@ func TestTabsFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 4 {
-		t.Fatalf("sections = %d want 4", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 5 {
+		t.Fatalf("sections = %d want 5", len(spec.Case.Structure.Sections))
 	}
 	facts := namespacedFacts(uitest.ThemeTokens("default"))
 	n := 0

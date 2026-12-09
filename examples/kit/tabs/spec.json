@@ -39,7 +39,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "自定义添加按钮，设置 `type=\"editable-card\"` 时有效",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.AddIcon"
     },
     {
       "name": "animated",
@@ -84,7 +84,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "是否隐藏加号图标，在 `type=\"editable-card\"` 时有效",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.HideAdd"
     },
     {
       "name": "indicator",
@@ -120,7 +120,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "自定义删除按钮，设置 `type=\"editable-card\"` 时有效",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.RemoveIcon"
     },
     {
       "name": "popupClassName",
@@ -246,7 +246,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "新增和删除页签的回调，在 `type=\"editable-card\"` 时有效",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.OnEdit"
     },
     {
       "name": "onTabClick",
@@ -273,7 +273,7 @@
       "table": "TabItemType",
       "parent": "tabitemtype",
       "desc": "自定义关闭图标，在 `type=\"editable-card\"` 时有效。5.7.0：设置为 `null` 或 `false` 时隐藏关闭按钮",
-      "kit": "diff:DIFF-002"
+      "kit": "TabItem.CloseIcon"
     },
     {
       "name": "disabled",
@@ -672,13 +672,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-002",
-      "item": "editable-card 增删",
-      "official": "type=editable-card addIcon/removeIcon/onEdit",
-      "kit": "card 类型实现",
-      "why": "可编辑卡片增删独立小件"
-    },
-    {
       "id": "DIFF-003",
       "item": "overflow 折叠/placement/自定义 bar",
       "official": "more/placement/renderTabBar/tabBarExtraContent",
@@ -699,7 +692,6 @@
     "demoCoverage": "basic/card/centered/disabled 全实现",
     "fixtures": "tb#0 基本 / tb#1 卡片 / tb#2 居中 / tb#3 禁用",
     "gaps": [
-      "editable-card 增删(DIFF-002)",
       "overflow/placement/自定义 bar(DIFF-003)"
     ],
     "perf": {
@@ -721,7 +713,6 @@
   "notes": {
     "p1": [],
     "skip": [
-      "editable-card 增删 DIFF-002",
       "overflow/placement DIFF-003"
     ]
   },
@@ -753,6 +744,7 @@
         "说明",
         "基本",
         "卡片式页签",
+        "可编辑卡片",
         "功能 API 表"
       ],
       "apiRows": 36,
@@ -925,6 +917,96 @@
                 "kind": "fact",
                 "expr": "fact:tb#1.tabs",
                 "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "可编辑卡片",
+        "cases": [
+          {
+            "name": "TB-e1 editable 面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb#2.type",
+                "expect": "editable-card"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#2.tabs",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#2.close_count",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#2.add_visible",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "TB-e2 加号新增/关闭删除",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "tb#2"
+              },
+              {
+                "waitFor": "frames:1"
+              },
+              {
+                "click": {
+                  "anchor": "tb#2",
+                  "frac": [
+                    0.2339409722222222,
+                    0.11363636363636363
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              },
+              {
+                "click": {
+                  "anchor": "tb#2",
+                  "frac": [
+                    0.05946180555555555,
+                    0.11363636363636363
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb.edit_adds",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.edit_removes",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#2.tabs",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb.edit_active",
+                "expect": "new4"
               }
             ]
           }
