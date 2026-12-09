@@ -98,7 +98,7 @@
 | skeleton | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | skeleton | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
 | skeleton | GAP | — | 独立子组件 | 其他组件能力 | 桌面可实现的能力缺口 | — |
-| slider | DIFF | DIFF-001 | tooltip 平台面（getPopupContainer/autoAdjustOverflow） | 组件专属能力 | autoAdjustOverflow 可交付；getPopupContainer 平台 | tooltip 平台面 DIFF-001 |
+| slider | DIFF | DIFF-001 | tooltip getPopupContainer | 组件专属能力 | 桌面无 DOM 挂载点；autoAdjustOverflow 已接 | tooltip 平台面 DIFF-001 |
 | space | DIFF | DIFF-002 | compact 系/direction 别名 | 其他组件能力 | 桌面可实现的能力缺口 | compact/direction(DIFF-002) |
 | spin | DIFF | DIFF-002 | 包裹内容/fullscreen | 其他组件能力 | 桌面可实现的能力缺口 | 包裹/fullscreen(DIFF-002) |
 | spin | DIFF | DIFF-003 | custom indicator | 其他组件能力 | 桌面可实现的能力缺口 | custom indicator(DIFF-003) |

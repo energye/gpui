@@ -280,7 +280,7 @@
       "table": "tooltip",
       "parent": "",
       "desc": "是否自动调整弹出位置",
-      "kit": "diff:DIFF-001"
+      "kit": "SliderProps.Tooltip.AutoAdjustOverflow/AutoAdjustOverflowSet"
     },
     {
       "name": "open",
@@ -1519,10 +1519,10 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "tooltip 平台面（getPopupContainer/autoAdjustOverflow）",
-      "official": "浮层宿主容器 / 视口自适应",
-      "kit": "PopupHost 出流（窗口级，宿主容器无桌面等价）；视口 flip/shift 由 overlay.Resolve 承担",
-      "why": "C11-B：portal/DOM 容器无桌面对应；气泡本面已实现"
+      "item": "tooltip getPopupContainer",
+      "official": "getPopupContainer",
+      "kit": "桌面无 DOM 挂载点；autoAdjustOverflow 已接",
+      "why": "平台语义（DOM 容器）"
     },
     {
       "id": "DIFF-007",
@@ -1971,6 +1971,16 @@
                 "expr": "fact:sl#13.tooltip_enabled",
                 "expect": false,
                 "note": "formatter:null 关闭气泡"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#12.tooltip_auto_adjust",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl#13.tooltip_auto_adjust",
+                "expect": true
               }
             ]
           },

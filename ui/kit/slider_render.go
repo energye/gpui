@@ -1142,9 +1142,13 @@ func (in *SliderInstance) syncTooltipNow() {
 	}
 	place := in.tipPlacement()
 	in.tipAnchored = true
+	overflow := ScopeOverflowViewport
+	if !SliderTooltipAutoAdjust(in.props.Tooltip) {
+		overflow = ScopeOverflowScroll // 不翻转/平移，保留官方 autoAdjustOverflow=false 的原始 placement
+	}
 	in.popups.Set(in.popupID, PopupEntry{
 		Anchor: anchor, Width: in.tipW, Height: in.tipH,
-		Placement: place, Content: renderObjectWidget{ro: in.tipFace},
+		Placement: place, Overflow: overflow, Content: renderObjectWidget{ro: in.tipFace},
 		OnDismiss: in.dismissTip,
 	})
 }

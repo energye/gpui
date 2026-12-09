@@ -2140,3 +2140,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/pagination_props.go` / `pagination_state.go` / `pagination_render.go` | `PaginationProps` +`ItemRender PaginationItemRender`；`PaginationItemType`（page/prev/next）；`PaginationInstance.SetCustomItems`；state 透明 Positioned overlay | itemRender Widget 槽替换 page/prev/next；nil 保留内置；点击走底层分页命中 |
+
+## 2026-12-09 修订（W4 Slider：tooltip autoAdjustOverflow）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/slider_props.go` / `slider_render.go` | `SliderTooltipProps` +`AutoAdjustOverflow`/`AutoAdjustOverflowSet`；+`SliderTooltipAutoAdjust`；`syncTooltipNow` 设置 PopupEntry Overflow | 官方 autoAdjustOverflow 默认 true；false 时保留 placement、不做 viewport flip/shift；getPopupContainer 保持平台差异 |

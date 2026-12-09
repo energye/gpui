@@ -4941,3 +4941,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/pagination` 绿；四主题双车道+指纹 0 红；api-audit 19 implemented/4 diff/red=0；coverage PASS（7 分区 cases=12 apiRows=23）；validate OK；DIFF_BACKLOG 127 维持（Pagination DIFF-003 收窄为 classNames C11）。
 - **未做（如实标注）**：classNames（C11）保留；itemRender 的自定义项尺寸固定为原页码项矩形，不支持任意 CSS/自动宽度；official null 语义映射为 nil→内置 fallback。
 - **提交**：本提交（`[组件] W4 Pagination：itemRender 渲染槽`）。
+
+### W4 Slider 片：tooltip autoAdjustOverflow（2026-12-09）
+
+- **实现**：`SliderTooltipProps` +`AutoAdjustOverflow`/`AutoAdjustOverflowSet`（官方默认 true，显式 false 关闭翻转/平移）；`syncTooltipNow` 按该值设置 `PopupEntry.Overflow`（viewport 翻转/平移 vs scroll 原位置）；示例 sl#12 显式关闭并输出 `tooltip_auto_adjust` 事实，补单测 `TestSliderTooltipAutoAdjust`。
+- **冗余复盘**：autoAdjust 只复用 F4 PopupHost 的既有 `Overflow` 开关，不复制 Tooltip 定位算法；tooltip 气泡绘制/PopupRegistry 路径不变；无新节点。
+- **根因与修复层**：根因=`autoAdjustOverflow` 只有 API 行，Slider tooltip 的 PopupEntry 恒走默认翻转；修复在 Slider props/render 组件层，`getPopupContainer` 保持平台差异（DIFF-001 收窄）。
+- **方案取舍**：用 `Set` 区分未设置与显式 false（默认 true）；关闭时 `Overflow=Scroll` 保留原始 placement、不做 viewport flip/shift；getPopupContainer 桌面无 DOM 挂载点仍保留。
+- **完美形态四象限**：逻辑 单测 U（`TestSliderTooltipAutoAdjust`）；视觉 Slider 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 SL-tf1 auto_adjust false/true 事实；动态 tooltip 显隐路径不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/slider` 绿；四主题双车道+指纹 0 红；api-audit 27 implemented/5 diff/red=0；coverage PASS（11 分区 cases=26 apiRows=32）；validate OK；DIFF_BACKLOG 127 维持（Slider DIFF-001 收窄为 getPopupContainer 平台面）。
+- **未做（如实标注）**：tooltip.getPopupContainer（DOM 容器）保持平台差异；tooltip 任意 CSS 属性/其他平台面不在本片。
+- **提交**：本提交（`[组件] W4 Slider：tooltip autoAdjustOverflow`）。

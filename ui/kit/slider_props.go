@@ -98,6 +98,9 @@ type SliderTooltipProps struct {
 	Formatter func(value float64) string
 	// FormatterSet 区分"未设置"与显式 nil（官方 formatter:null 关闭气泡）。
 	FormatterSet bool
+	// AutoAdjustOverflow 自动翻转/平移气泡避免视口溢出（官方默认 true）。
+	AutoAdjustOverflow    bool
+	AutoAdjustOverflowSet bool
 }
 
 // SliderStyles typed semantic overrides（C11 最小面；剩余面挂账 C11）.
@@ -188,6 +191,15 @@ func (p SliderProps) MinCount() int {
 
 // MaxCount returns the editable maximum handle count（<=0 表示不限）.
 func (p SliderProps) MaxCount() int { return p.RangeOpts.MaxCount }
+
+// SliderTooltipAutoAdjust reports the official autoAdjustOverflow default-true
+// semantics（Set 区分未设置与显式 false）.
+func SliderTooltipAutoAdjust(t SliderTooltipProps) bool {
+	if t.AutoAdjustOverflowSet {
+		return t.AutoAdjustOverflow
+	}
+	return true
+}
 
 // SliderTooltipFormatter returns the value bubble text（官方 formatter 缺省=
 // 数值字面量）。

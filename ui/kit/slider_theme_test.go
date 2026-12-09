@@ -133,7 +133,7 @@ func TestSlider_KeyboardStep(t *testing.T) {
 	var changes []float64
 	var afters []float64
 	in := BuildSlider(DefaultScopeCtx(), SliderProps{Min: 0, Max: 100, Step: 5, DefaultValue: 50,
-		OnChange: func(v float64) { changes = append(changes, v) },
+		OnChange:      func(v float64) { changes = append(changes, v) },
 		OnAfterChange: func(v float64) { afters = append(afters, v) }})
 	if !in.keyDown(focus.KeyEvent{KeyCode: 0xFF53, Pressed: true}) || in.Value() != 55 {
 		t.Fatalf("right = %v", in.Value())
@@ -187,7 +187,7 @@ func TestSlider_RangeDualValue(t *testing.T) {
 	var ranges [][]float64
 	var after [][]float64
 	in := BuildSlider(c, SliderProps{Width: 200, Min: 0, Max: 100, Step: 1, Range: true,
-		DefaultRangeValue: []float64{20, 50},
+		DefaultRangeValue:  []float64{20, 50},
 		OnRangeChange:      func(v []float64) { ranges = append(ranges, append([]float64{}, v...)) },
 		OnRangeAfterChange: func(v []float64) { after = append(after, append([]float64{}, v...)) }})
 	rv := in.RangeValues()
@@ -417,5 +417,15 @@ func TestSlider_HoverTransition(t *testing.T) {
 	}
 	if r.hoverProgress != 1 {
 		t.Fatalf("reduced-motion progress = %v want 1", r.hoverProgress)
+	}
+}
+
+// tooltip.autoAdjustOverflow：官方默认 true；显式 false 关闭翻转/平移。
+func TestSliderTooltipAutoAdjust(t *testing.T) {
+	if !SliderTooltipAutoAdjust(SliderTooltipProps{}) {
+		t.Fatal("default autoAdjustOverflow = false want true")
+	}
+	if SliderTooltipAutoAdjust(SliderTooltipProps{AutoAdjustOverflow: false, AutoAdjustOverflowSet: true}) {
+		t.Fatal("explicit autoAdjustOverflow=false ignored")
 	}
 }

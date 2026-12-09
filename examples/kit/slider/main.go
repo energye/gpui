@@ -38,16 +38,16 @@ const windowW, windowH = 1200, 800
 
 // 官方 demo h3 标题 verbatim（读数卡名）。
 const (
-	slBasic    = "基本"
-	slEvent    = "事件"
-	slTip      = "控制 ToolTip 的显示"
-	slHandle   = "禁用指定滑块"
-	slVertical = "垂直"
-	slMarks    = "刻度标记"
-	slTipFmt   = "自定义 Tooltip"
-	slReverse  = "反向"
+	slBasic     = "基本"
+	slEvent     = "事件"
+	slTip       = "控制 ToolTip 的显示"
+	slHandle    = "禁用指定滑块"
+	slVertical  = "垂直"
+	slMarks     = "刻度标记"
+	slTipFmt    = "自定义 Tooltip"
+	slReverse   = "反向"
 	slDraggable = "范围可拖拽"
-	slEditable = "动态增减节点"
+	slEditable  = "动态增减节点"
 )
 
 // 官方 mark demo 的刻度（值→文案 verbatim）。
@@ -121,6 +121,7 @@ func slFixtures() []slFixture {
 		{ID: "sl#12", Demo: slTipFmt, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
 			TrackID: "sl#12", DefaultValue: 30,
 			Tooltip: kit.SliderTooltipProps{Open: true, OpenSet: true, FormatterSet: true,
+				AutoAdjustOverflow: false, AutoAdjustOverflowSet: true,
 				Formatter: func(v float64) string { return fmt.Sprintf("%.0f%%", v) }}}},
 		{ID: "sl#13", Demo: slTipFmt, Props: kit.SliderProps{Width: slWidth, Min: 0, Max: 100, Step: 1,
 			DefaultValue: 30, Tooltip: kit.SliderTooltipProps{FormatterSet: true}}},
@@ -174,6 +175,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"marks"] = float64(len(f.Props.Marks))
 		out[id+"included"] = f.Props.IncludedEnabled()
 		out[id+"tooltip_enabled"] = !(f.Props.Tooltip.FormatterSet && f.Props.Tooltip.Formatter == nil) && !f.Props.Disabled
+		out[id+"tooltip_auto_adjust"] = kit.SliderTooltipAutoAdjust(f.Props.Tooltip)
 		out[id+"reverse"] = f.Props.Reverse
 		out[id+"draggable"] = f.Props.DraggableTrack()
 		out[id+"editable"] = f.Props.EditableEnabled()

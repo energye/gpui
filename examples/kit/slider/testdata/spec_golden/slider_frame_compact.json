@@ -35,12 +35,12 @@
    "#ffffff",
    "#f9f9f9",
    "#efefef",
-   "#eaeaea",
-   "#e8e8e8",
-   "#eaeaea",
-   "#e7e7e7",
    "#e9e9e9",
-   "#f1f1f1",
+   "#e8e8e8",
+   "#ebebeb",
+   "#e5e5e5",
+   "#eeeeee",
+   "#f4f4f4",
    "#f3f3f3",
    "#f4f4f4",
    "#f6f6f6",
@@ -243,7 +243,7 @@
    "#ffffff",
    "#fdfdfd",
    "#f4faff",
-   "#cdcdcd",
+   "#ffffff",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -349,7 +349,7 @@
   {
    "start": 733,
    "end": 800,
-   "ratio": 0.032551055581546674
+   "ratio": 0.0067190035214541866
   }
  ],
  "ink_tolerance": 24
