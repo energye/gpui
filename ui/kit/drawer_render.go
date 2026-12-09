@@ -32,6 +32,7 @@ type DrawerLayout struct {
 	Title   rendering.Rect
 	Body    rendering.Rect
 	Footer  rendering.Rect
+	Dragger rendering.Rect
 	HasHead bool
 	HasFoot bool
 }
@@ -47,6 +48,16 @@ type DrawerInstance struct {
 	region *behavior.InteractiveRegion
 	face   *rendering.RenderBox
 	outer  rendering.RenderObject
+	// size is the live edge length: seeded from props and rewritten by the
+	// resize drag (uncontrolled currentSize, rc-drawer useDrag semantics).
+	size        float64
+	lastSize    float64
+	lastSizeSet bool
+	resizing    bool
+	dragStartX  float64
+	dragStartY  float64
+	dragStartSz float64
+	hoverHandle bool
 	// 入场/离场：mask 淡入淡出 + 面板侧滑（motionDurationMid）.
 	motion        popupMotionState
 	onMotionStart func()
@@ -56,7 +67,8 @@ type DrawerInstance struct {
 // BuildDrawer constructs one Drawer render subtree.
 func BuildDrawer(ctx ScopeCtx, p DrawerProps) *DrawerInstance {
 	c := ctx.Normalize()
-	in := &DrawerInstance{props: p, ctx: c, motion: popupMotionState{Progress: 1}}
+	in := &DrawerInstance{props: p, ctx: c, motion: popupMotionState{Progress: 1},
+		size: DrawerSize(p), lastSize: p.Size, lastSizeSet: p.SizeSet}
 	if p.OpenSet {
 		in.open = p.Open
 	}
@@ -144,21 +156,120 @@ func (in *DrawerInstance) PanelRect() rendering.Rect { return in.layout.Panel }
 // Layout reports the full drawer layout (facts).
 func (in *DrawerInstance) Layout() DrawerLayout { return in.layout }
 
+// Size reports the live edge length (facts).
+func (in *DrawerInstance) Size() float64 { return in.size }
+
+// layoutProps folds the live resized length into the declarative props.
+func (in *DrawerInstance) layoutProps() DrawerProps {
+	p := in.props
+	p.Size = in.size
+	p.SizeSet = true
+	return p
+}
+
 // refresh rebuilds the overlay face + panel geometry.
 func (in *DrawerInstance) refresh() {
 	in.chrome = ResolveDrawerChrome(in.ctx.Theme)
+	in.hoverHandle = false
 	in.lines = splitDrawerLines(in.props.Content)
-	in.layout = ComputeDrawerLayout(in.props, in.chrome)
+	in.layout = ComputeDrawerLayout(in.layoutProps(), in.chrome)
 	in.face = prim.NewCustomPaint(in.props.ViewportW, in.props.ViewportH, in.paint, true, nil)
 	in.face.SetDebugName("drawer-" + in.props.TrackID)
 	outer := rendering.RenderObject(in.face)
 	if in.open {
-		reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID}, in.face)
+		reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{
+			Label:        in.props.TrackID,
+			DragCapture:  in.props.Resizable,
+			OnHoverPoint: in.onHoverPoint,
+		}, in.face)
 		reg.OnTapAt = in.onTapAt
+		reg.OnDragStart = in.onDragStart
+		reg.OnDragMove = in.onDragMove
+		reg.OnDragEnd = in.onDragEnd
 		in.region = reg
 		outer = reg
 	}
 	in.outer = outer
+}
+
+// relayout recomputes panel geometry after a resize step without rebuilding
+// the face (the gesture region must survive an active drag).
+func (in *DrawerInstance) relayout() {
+	in.layout = ComputeDrawerLayout(in.layoutProps(), in.chrome)
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+}
+
+func (in *DrawerInstance) onDragStart(x, y float64) {
+	if !in.props.Resizable || !rectContains(in.layout.Dragger, x, y) {
+		return
+	}
+	in.resizing = true
+	in.dragStartX, in.dragStartY = x, y
+	in.dragStartSz = in.size
+	if in.props.OnResizeStart != nil {
+		in.props.OnResizeStart()
+	}
+}
+
+func (in *DrawerInstance) onDragMove(x, y float64) {
+	if !in.resizing {
+		return
+	}
+	var delta float64
+	switch in.props.Placement {
+	case DrawerLeft:
+		delta = x - in.dragStartX
+	case DrawerTop:
+		delta = y - in.dragStartY
+	case DrawerBottom:
+		delta = in.dragStartY - y
+	default:
+		delta = in.dragStartX - x
+	}
+	size := in.dragStartSz + delta
+	if size < 0 {
+		size = 0
+	}
+	if in.props.MaxSize > 0 && size > in.props.MaxSize {
+		size = in.props.MaxSize
+	}
+	if size == in.size {
+		return
+	}
+	in.size = size
+	in.relayout()
+	if in.props.OnResize != nil {
+		in.props.OnResize(size)
+	}
+}
+
+func (in *DrawerInstance) onDragEnd() {
+	if !in.resizing {
+		return
+	}
+	in.resizing = false
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	if in.props.OnResizeEnd != nil {
+		in.props.OnResizeEnd()
+	}
+}
+
+func (in *DrawerInstance) onHoverPoint(x, y float64) {
+	if !in.props.Resizable {
+		return
+	}
+	hover := rectContains(in.layout.Dragger, x, y)
+	if hover == in.hoverHandle {
+		return
+	}
+	in.hoverHandle = hover
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
 }
 
 // ComputeDrawerLayout resolves the side panel and its bands.
@@ -173,6 +284,23 @@ func ComputeDrawerLayout(p DrawerProps, ch DrawerChrome) DrawerLayout {
 		panel = rendering.Rect{Min: rendering.Point{X: 0, Y: 0}, Max: rendering.Point{X: W, Y: size}}
 	case DrawerBottom:
 		panel = rendering.Rect{Min: rendering.Point{X: 0, Y: H - size}, Max: rendering.Point{X: W, Y: H}}
+	}
+	if push := DrawerPushDistance(p); push > 0 {
+		var dx, dy float64
+		switch p.Placement {
+		case DrawerLeft:
+			dx = push
+		case DrawerTop:
+			dy = push
+		case DrawerBottom:
+			dy = -push
+		default:
+			dx = -push
+		}
+		panel.Min.X += dx
+		panel.Max.X += dx
+		panel.Min.Y += dy
+		panel.Max.Y += dy
 	}
 	lay := DrawerLayout{Panel: panel}
 	lay.HasHead = p.Title != "" || p.Closable || p.Extra != ""
@@ -193,6 +321,18 @@ func ComputeDrawerLayout(p DrawerProps, ch DrawerChrome) DrawerLayout {
 		lay.Footer = rectXYWH(panel.Min.X, panel.Max.Y-footH, panel.Max.X-panel.Min.X, footH)
 	}
 	lay.Body = rectXYWH(panel.Min.X, top, panel.Max.X-panel.Min.X, panel.Max.Y-top-footH)
+	if p.Resizable {
+		switch p.Placement {
+		case DrawerLeft:
+			lay.Dragger = rectXYWH(panel.Max.X-ch.DraggerSize, panel.Min.Y, ch.DraggerSize, panel.Max.Y-panel.Min.Y)
+		case DrawerTop:
+			lay.Dragger = rectXYWH(panel.Min.X, panel.Max.Y-ch.DraggerSize, panel.Max.X-panel.Min.X, ch.DraggerSize)
+		case DrawerBottom:
+			lay.Dragger = rectXYWH(panel.Min.X, panel.Min.Y, panel.Max.X-panel.Min.X, ch.DraggerSize)
+		default:
+			lay.Dragger = rectXYWH(panel.Min.X, panel.Min.Y, ch.DraggerSize, panel.Max.Y-panel.Min.Y)
+		}
+	}
 	return lay
 }
 
@@ -291,6 +431,16 @@ func (in *DrawerInstance) paint(pc *rendering.PaintContext, size rendering.Size)
 		rendering.FillRect(pc, p.Footer.Min.X, p.Footer.Min.Y, p.Footer.Max.X-p.Footer.Min.X, ch.BorderWidth, b.R, b.G, b.B, b.A)
 		in.paintText(pc, in.props.Footer, p.Footer.Min.X+ch.FooterPadInline, p.Footer.Min.Y+ch.FooterPadBlock, ch.FontSize, ch.LineHeight, ch.Body, 400)
 	}
+	if in.props.Resizable && (in.resizing || in.hoverHandle) {
+		alpha := 0.2
+		if in.resizing {
+			alpha = 0.3
+		}
+		c := ch.Primary
+		rendering.FillRect(pc, p.Dragger.Min.X, p.Dragger.Min.Y,
+			p.Dragger.Max.X-p.Dragger.Min.X, p.Dragger.Max.Y-p.Dragger.Min.Y,
+			c.R, c.G, c.B, alpha)
+	}
 }
 
 func (in *DrawerInstance) measure(fontSize float64, weight int) func(string) float64 {
@@ -325,6 +475,10 @@ func (in *DrawerInstance) Outer() rendering.RenderObject {
 
 // updateProps swaps props and refreshes.
 func (in *DrawerInstance) updateProps(p DrawerProps) {
+	if in.lastSizeSet != p.SizeSet || in.lastSize != p.Size {
+		in.size = DrawerSize(p)
+	}
+	in.lastSizeSet, in.lastSize = p.SizeSet, p.Size
 	in.props = p
 	if p.OpenSet {
 		if p.Open && !in.open {

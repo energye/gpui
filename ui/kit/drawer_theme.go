@@ -27,8 +27,9 @@ type DrawerChrome struct {
 	FooterPadBlock      float64 // paddingXS
 	FooterPadInline     float64 // padding
 	BorderWidth         float64 // lineWidth
+	DraggerSize         float64 // draggerSize（拖拽手柄 4）
 
-	PanelBg, Mask, Title, Body, Icon, Border theme.Color
+	PanelBg, Mask, Title, Body, Icon, Border, Primary theme.Color
 }
 
 // ResolveDrawerChrome maps the official token chain onto Drawer geometry.
@@ -44,11 +45,13 @@ func ResolveDrawerChrome(seed theme.Tokens) DrawerChrome {
 		FooterPadBlock:  seed.PaddingXS,
 		FooterPadInline: seed.Padding,
 		BorderWidth:     seed.LineWidth,
+		DraggerSize:     4,
 		PanelBg:         seed.ColorBgElevated,
 		Mask:            seed.ColorBgMask,
 		Title:           seed.ColorTextHeading,
 		Body:            seed.ColorText,
 		Icon:            seed.ColorTextTertiary,
 		Border:          seed.ColorSplit,
+		Primary:         seed.ColorPrimary,
 	}
 }

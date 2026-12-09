@@ -4864,3 +4864,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/menu` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 维持 134（Menu DIFF-005 收窄 href）。
 - **未做（如实标注）**：href（宿主打开 URL）、水平 overflow/折叠（DIFF-001）、classNames/styles（DIFF-003）保留；槽内独立交互不接（hitTransparent）。
 - **提交**：本提交（`[组件] W4 Menu：item Label/Extra Widget 槽`）。
+
+### W4 Drawer 片：多级 push + resizable（2026-12-09）
+
+- **实现**：`DrawerProps` +`Resizable`/`MaxSize`/`OnResizeStart`/`OnResize(size)`/`OnResizeEnd`；实例持 live `size`（props 变化才重置，拖拽结果不被默认 Size 覆盖），`DrawerLayout.Dragger` 按官方内缘 4px 定位（right 左缘/left 右缘/top 下缘/bottom 上缘），悬停/拖动以 colorPrimary 0.2/0.3 实绘，拖拽 `maxSize` 钳制、min 0，回调齐发。`DrawerProps` +`Push`/`PushDistance`：父面板按官方 wrapper translate 语义内移（right/top 向里、left/bottom 反向，默认 180），两级抽屉独立开合与命中。共享 `behavior.InteractiveRegion` 增可选 `OnDragStart(x,y)`（Down 局部点，手柄判定用）。
+- **冗余复盘**：拖拽复用 InteractiveRegion 既有 pressed/OnDragMove/OnDragEnd 通道，只加一个起始点钩子；不新建 Splitter 式第二套拖拽；push 只改面板几何，不复制遮罩/面板绘制；多级用现有 Drawer 叠放，不另造 DrawerGroup/宿主管线。
+- **根因与修复层**：根因=resizable/maxSize/push 只有 API 表行与 DIFF 挂账（字段空壳），面板无 live 尺寸与手柄命中；修复在 Drawer props/render 组件层与 InteractiveRegion 共享钩子，未在示例层绕。
+- **方案取舍**：官方 `resizable` 的 bool|config 合并为显式字段（Config 回调平铺）；push 的“子级自动推父”在声明式平铺模型里需宿主在子级打开时置父级 `Push`（与官方 React 嵌套 context 的差异如实声明）；maxSize 官方钳制、min 固定 0；height/width 旧别名归 size 语义。
+- **完美形态四象限**：逻辑 单测 U（`TestDrawerResizableDraggerGeometry`/`TestDrawerResizeDragClampsAndCallbacks`/`TestDrawerMultiLevelPushOffset`/`TestDrawerMultiLevelIndependentClose`）；视觉 Drawer 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 真窗 DW-r1 拖拽 8 步 498px（maxSize 600/colorRatio 0.4269）、DW-m2 子级遮罩只回子级；动态 既有侧滑/淡入动效不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/drawer` 绿；四主题双车道+指纹 0 红；api-audit 16 implemented/24 diff/red=0；coverage PASS（5 分区 17 用例 apiRows=40）；validate OK；共享钩子全窗门禁：headless 92 窗 build_fail=0/run_fail=0，真窗回归（Xephyr :99 + `GPUI_REGRESSION_ISOLATED=1`）92 窗 build_fail=0、Drawer PASS，run_fail=17 全为既有基线红（6 f0-*/anim-image/color-model/date-engine/hello/notice-queue/qrcode/spin_min/tour-mask/upload-semantics/config-provider；modal-host 已知 180s timeout NOTE）；DIFF_BACKLOG 134→133（C11-A 19 / 真实 115→114），Drawer DIFF-001 清。
+- **未做（如实标注）**：getContainer/focusable/zIndex/loading/maskClosable 旧行仍归 DIFF-002 web/宿主面；classNames/styles（DIFF-003）；push 自动嵌套检测（需 React 树 context，桌面声明式由宿主置位）；resizable 不支持 push 与拖拽同时作用时的相对量修正（push 仅偏移面板、手柄仍贴面板内缘）；PushDistance 仅数值（不支持 CSS 字符串距离），min 固定 0（官方仅有 maxSize）。
+- **提交**：本提交（`[组件] W4 Drawer：多级 push + resizable`）。

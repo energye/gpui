@@ -61,6 +61,10 @@ type InteractiveRegion struct {
 	// same arena-winning tap——组合面控件按命中坐标解析语义（Rate 半区命中/
 	// Slider 吸附），比 OnTap 多带坐标的通道。
 	OnTapAt func(x, y float64)
+	// OnDragStart fires once on Down with the region-LOCAL press point
+	// （拖拽起始语义：手柄类控件据此判定本次 press 是否落在拖拽区，
+	// 与 OnDragMove 的绝对点配合完成相对位移计算）.
+	OnDragStart func(x, y float64)
 	// OnDragMove fires with the region-LOCAL point on each Move while
 	// pressed（press-drag 语义——Slider 拖动吸附/后续画布选区共用；up/cancel
 	// 后不再触发，配合 OnDragEnd 收尾）。
@@ -227,6 +231,9 @@ func (r *InteractiveRegion) OnPointer(ev input.PointerEvent) {
 		if r.hitLocal(ev) {
 			r.ctl.SetPressed(true)
 			r.downX, r.downY = ev.X, ev.Y
+			if r.OnDragStart != nil {
+				r.OnDragStart(r.hitX, r.hitY)
+			}
 		}
 	case input.PointerUp:
 		wasPressed := r.ctl.States().Has(scope.StatePressed)

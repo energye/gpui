@@ -2096,3 +2096,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/menu_props.go` / `menu_render.go` / `menu_state.go` | `MenuItem` +`LabelWidget Widget`/`ExtraWidget Widget` | label 槽覆盖文本绘制（hitTransparent 保留菜单选择），extra 槽右对齐 overlay；锚 `TrackID#label-<key>`/`#extra-<key>`；子菜单/分组递归检测 |
+
+## 2026-12-09 修订（W4 Drawer：多级 push + resizable）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/drawer_props.go` / `drawer_render.go` / `drawer_theme.go` | `DrawerProps` +`Resizable bool`/`MaxSize float64`/`OnResizeStart func()`/`OnResize func(size float64)`/`OnResizeEnd func()`；+`Push bool`/`PushDistance float64`；+`DrawerPushDistance(p)`；`DrawerLayout` +`Dragger rendering.Rect`；`DrawerInstance.Size()`；`DrawerChrome` +`DraggerSize`/`Primary`；实例 live size + `layoutProps`/`relayout` + 拖拽手柄悬停/拖动绘制 | resizable 内缘 4px 手柄（right/left/top/bottom），拖动实时改宽/高+maxSize 钳制；push 父面板按官方 wrapper translate 内移（默认 180）；多级两级独立开合/命中 |
+| kit | `ui/kit/internal/behavior/interactive_region.go` | `InteractiveRegion.OnDragStart(x,y)`（Down 区域局部点，手柄起始判定） | 拖拽起始回调，不影响既有 OnDragMove/OnDragEnd 通道 |

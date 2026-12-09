@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Drawer 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// 多级/拖拽(DIFF-001)/web 专属(DIFF-002)/classNames(DIFF-003)/动效(DIFF-004) 挂账。
+// resizable + 多级 push（DIFF-001 已清）；web 专属(DIFF-002)/classNames(DIFF-003) 挂账。
 //
 //	go run ./examples/kit/drawer [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -23,6 +23,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"math"
 
 	"github.com/energye/gpui/examples/internal/doc"
 	_ "github.com/energye/gpui/render/gpu"
@@ -41,13 +43,24 @@ const windowW, windowH = 1200, 800
 const contentW = windowW - 48
 
 const (
-	dwBasic = "基础抽屉"
-	dwSize  = "自定义尺寸"
+	dwBasic  = "基础抽屉"
+	dwSize   = "自定义尺寸"
+	dwMulti  = "多级抽屉"
+	dwResize = "可调整大小"
 )
 
 const dwBody = "Some contents...\nSome contents...\nSome contents..."
 
-var dwCloseCount int
+var (
+	dwCloseCount int
+	// resizable / multi-level audit evidence (package vars updated by the
+	// mounted instance; facts rebuild fixtures, so live state rides here).
+	dwResizeCount      int
+	dwResizeStartCount int
+	dwResizeEndCount   int
+	dwResizeSize       float64
+	dwChildCloseCount  int
+)
 
 type dwFixture struct {
 	ID    string
@@ -77,9 +90,56 @@ func dwFixtures() []dwFixture {
 	f1.SizeSet = true
 	f1.OnClose = func() { dwCloseCount++ }
 
+	f2 := def
+	f2.TrackID = "dw#2"
+	f2.Open = true
+	f2.OpenSet = true
+	f2.Title = "Resizable Drawer"
+	f2.Content = "Drag the edge to resize the drawer"
+	f2.Resizable = true
+	f2.MaxSize = 600
+	f2.Keyboard = false
+	f2.KeyboardSet = true
+	f2.OnResizeStart = func() { dwResizeStartCount++ }
+	f2.OnResize = func(size float64) {
+		dwResizeCount++
+		dwResizeSize = math.Round(size*100) / 100
+	}
+	f2.OnResizeEnd = func() { dwResizeEndCount++ }
+
+	// 多级：parent 520 被 child 320 推开 180（官方 push 默认距离）。
+	f3 := def
+	f3.TrackID = "dw#3"
+	f3.Open = true
+	f3.OpenSet = true
+	f3.Title = "Multi-level drawer"
+	f3.Content = "Two-level drawer opens above"
+	f3.Size = 520
+	f3.SizeSet = true
+	f3.Closable = false
+	f3.Keyboard = false
+	f3.KeyboardSet = true
+	f3.Push = true
+
+	f4 := def
+	f4.TrackID = "dw#4"
+	f4.Open = true
+	f4.OpenSet = true
+	f4.Title = "Two-level Drawer"
+	f4.Content = "This is two-level drawer"
+	f4.Size = 320
+	f4.SizeSet = true
+	f4.Closable = false
+	f4.Keyboard = false
+	f4.KeyboardSet = true
+	f4.OnClose = func() { dwChildCloseCount++ }
+
 	return []dwFixture{
 		{ID: "dw#0", Demo: dwBasic, Props: f0},
 		{ID: "dw#1", Demo: dwSize, Props: f1},
+		{ID: "dw#2", Demo: dwResize, Props: f2},
+		{ID: "dw#3", Demo: dwMulti, Props: f3},
+		{ID: "dw#4", Demo: dwMulti, Props: f4},
 	}
 }
 
@@ -91,7 +151,11 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		inst := kit.BuildDrawer(kit.DefaultScopeCtx().WithTheme(tokens), f.Props)
 		lay := inst.Layout()
 		panel := lay.Panel
-		out[id+"size"] = kit.DrawerSize(f.Props)
+		size := kit.DrawerSize(f.Props)
+		if f.ID == "dw#2" && dwResizeSize > 0 {
+			size = dwResizeSize
+		}
+		out[id+"size"] = size
 		out[id+"placement"] = string(f.Props.Placement)
 		out[id+"mask"] = f.Props.Mask
 		out[id+"is_open"] = inst.IsOpen()
@@ -99,6 +163,9 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"panel_y"] = panel.Min.Y
 		out[id+"panel_w"] = panel.Max.X - panel.Min.X
 		out[id+"panel_h"] = panel.Max.Y - panel.Min.Y
+		out[id+"push"] = f.Props.Push
+		out[id+"dragger_w"] = lay.Dragger.Max.X - lay.Dragger.Min.X
+		out[id+"dragger_h"] = lay.Dragger.Max.Y - lay.Dragger.Min.Y
 		out[id+"header_h"] = lay.Header.Max.Y - lay.Header.Min.Y
 		out[id+"pad_block"] = ch.PadBlock
 		out[id+"pad_inline"] = ch.PadInline
@@ -110,6 +177,11 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"lines"] = float64(len(strings.Split(f.Props.Content, "\n")))
 	}
 	out["dw.close_count"] = float64(dwCloseCount)
+	out["dw.resize_count"] = float64(dwResizeCount)
+	out["dw.resize_start"] = float64(dwResizeStartCount)
+	out["dw.resize_end"] = float64(dwResizeEndCount)
+	out["dw.resized_size"] = dwResizeSize
+	out["dw.child_close_count"] = float64(dwChildCloseCount)
 	return out
 }
 
@@ -141,17 +213,30 @@ func dwPageMeta() doc.Meta {
 			"抽屉（对齐 antd Drawer 6.5.1：遮罩 + 侧边面板 right/left/top/bottom + header/body/footer）",
 			"几何官方 style verbatim：默认 378、header padding 16/24 + 下边线 1（高 57）、关闭按钮 fontSizeLG+paddingXS=24、body padding 24、footer padding 8/16",
 			"面板贴视口边缘；onClose/关闭叉/遮罩/Esc 只回调（开合由使用方控制）",
-			"未实现：多级/拖拽/web 专属 portal/classNames/动效",
+			"resizable：面板内缘 4px 拖拽手柄（悬停/拖动 colorPrimary 0.2/0.3），maxSize 钳制，onResizeStart/onResize/onResizeEnd 回调",
+			"多级 push：子抽屉打开时父面板按 push 距离（默认 180）内移，两级独立开合与命中",
+			"未实现：web 专属 portal（getContainer/focusable）/classNames",
 		},
 		Demos: []doc.Demo{
 			{Title: dwBasic, Note: "官方 basic-right：右侧抽屉，标题 + 三段正文。", Build: func(ctx kit.BuildContext) kit.Widget { return dwRow(dwBasic) }},
 			{Title: dwSize, Note: "官方 size：大号抽屉 736。", Build: func(ctx kit.BuildContext) kit.Widget { return dwRow(dwSize) }},
+			{Title: dwMulti, Note: "官方 multi-level：父 520 被二级 320 推开 180，两级同时可见。", Build: func(ctx kit.BuildContext) kit.Widget { return dwRow(dwMulti) }},
+			{Title: dwResize, Note: "官方 resizable：拖动面板内缘改宽，maxSize 600。", Build: func(ctx kit.BuildContext) kit.Widget { return dwRow(dwResize) }},
 		},
 		API: drawerAPITable(),
 	}
 }
 
 func dwRow(demo string) kit.Widget {
+	if demo == dwMulti {
+		var layers []kit.Widget
+		for _, f := range dwFixtures() {
+			if f.Demo == dwMulti {
+				layers = append(layers, kit.TrackedRect(f.ID, kit.Drawer(f.Props)))
+			}
+		}
+		return kit.Stack(layers...)
+	}
 	var items []kit.Widget
 	for _, f := range dwFixtures() {
 		if f.Demo != demo {
@@ -252,7 +337,7 @@ func main() {
 		}
 		return
 	}
-	raw, _ := json.Marshal(map[string]any{"ability": "F4-drawer", "ok": true, "demos": 2, "spec": "v2"})
+	raw, _ := json.Marshal(map[string]any{"ability": "F4-drawer", "ok": true, "demos": 4, "spec": "v2"})
 	fmt.Println(string(raw))
 }
 

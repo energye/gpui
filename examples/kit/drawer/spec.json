@@ -180,7 +180,7 @@
       "table": "API",
       "parent": "",
       "desc": "高度，在 `placement` 为 `top` 或 `bottom` 时使用，请使用 `size` 替换",
-      "kit": "diff:DIFF-002"
+      "kit": "DrawerProps.Size/SizeSet"
     },
     {
       "name": "keyboard",
@@ -234,7 +234,7 @@
       "table": "API",
       "parent": "",
       "desc": "可拖拽的最大尺寸（宽度或高度，取决于 `placement`）",
-      "kit": "diff:DIFF-002"
+      "kit": "DrawerProps.MaxSize"
     },
     {
       "name": "open",
@@ -261,7 +261,7 @@
       "table": "API",
       "parent": "",
       "desc": "用于设置多层 Drawer 的推动行为",
-      "kit": "diff:DIFF-002"
+      "kit": "DrawerProps.Push/PushDistance"
     },
     {
       "name": "resizable",
@@ -270,7 +270,7 @@
       "table": "API",
       "parent": "",
       "desc": "是否启用拖拽改变尺寸",
-      "kit": "diff:DIFF-002"
+      "kit": "DrawerProps.Resizable"
     },
     {
       "name": "rootStyle",
@@ -324,7 +324,7 @@
       "table": "API",
       "parent": "",
       "desc": "宽度，请使用 `size` 替换",
-      "kit": "diff:DIFF-002"
+      "kit": "DrawerProps.Size/SizeSet"
     },
     {
       "name": "zIndex",
@@ -526,13 +526,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "多级抽屉/resizable",
-      "official": "nested/resizable 拖拽",
-      "kit": "挂账",
-      "why": "多级/拖拽 P1"
-    },
-    {
       "id": "DIFF-002",
       "item": "web 专属/portal",
       "official": "getContainer/focusable",
@@ -618,10 +611,11 @@
         "说明",
         "基础抽屉",
         "自定义尺寸",
+        "多级/可调整大小",
         "功能 API 表"
       ],
       "apiRows": 40,
-      "minElements": 2
+      "minElements": 5
     },
     "sections": [
       {
@@ -950,6 +944,161 @@
                 "kind": "fact",
                 "expr": "fact:dw#1.header_h",
                 "expect": 39
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "多级/可调整大小",
+        "cases": [
+          {
+            "name": "DW-m1 两级面板几何（default）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dw#3.panel_x",
+                "expect": 452
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#3.panel_w",
+                "expect": 520
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#3.panel_h",
+                "expect": 800
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#3.push",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#3.is_open",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#4.panel_x",
+                "expect": 832
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#4.panel_w",
+                "expect": 320
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#4.is_open",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "DW-m2 子级遮罩只回子级",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "dw#4"
+              },
+              {
+                "click": {
+                  "anchor": "dw#4",
+                  "frac": [
+                    0.1736,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dw.child_close_count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#3.is_open",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#4.is_open",
+                "expect": true
+              }
+            ]
+          },
+          {
+            "name": "DW-r1 拖拽调宽 498（maxSize 600）",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "dw#2"
+              },
+              {
+                "drag": {
+                  "from": {
+                    "anchor": "dw#2",
+                    "frac": [
+                      0.6736111111,
+                      0.5
+                    ]
+                  },
+                  "to": {
+                    "anchor": "dw#2",
+                    "frac": [
+                      0.5694444444,
+                      0.5
+                    ]
+                  }
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:dw.resize_start",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw.resize_end",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw.resize_count",
+                "expect": 8
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw.resized_size",
+                "expect": 498
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:dw#2.size",
+                "expect": 498
+              },
+              {
+                "kind": "colorRatio",
+                "anchor": "dw#2",
+                "color": "#ffffff",
+                "tolerance": 2,
+                "min_ratio": 0.4
               }
             ]
           }
