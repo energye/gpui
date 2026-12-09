@@ -2177,3 +2177,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/color_picker_input.go` / `color_picker_render.go` | ColorPicker 面板 +formatOpen/formatOptions/formatDropdownRects/toggleFormat/setFormat；`FormatOpen/FormatRect` 事实；panelHeight 随下拉扩展 | format 下拉 HEX/HSB/RGB 选择、OnFormatChange；旧 cycleFormat 兼容 |
+
+## 2026-12-09 修订（W4 Rate：tooltips 浮层）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/rate_props.go` / `rate_render.go` / `rate_state.go` | `RateProps` +`Tooltips []string`；RateInstance tooltip face/PopupRegistry/SetWindow/updateTooltip/clearTooltip；state 窗口接线 | 每星 tooltip 经 PopupHost 出流，悬停/切换/离开同步 |

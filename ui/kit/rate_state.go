@@ -43,6 +43,9 @@ func (s *rateState) Build(ctx BuildContext) Widget {
 	s.inst.onMotionStart = func() { s.syncMotionTicker(ctx) }
 	s.syncMotionTicker(ctx)
 	s.registerFocus(ctx)
+	if w := ctx.Window(); w != nil {
+		s.inst.SetWindow(w)
+	}
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
@@ -68,6 +71,9 @@ func (s *rateState) Dispose() {
 	if s.motionTicker != nil {
 		removeStateTicker(s.Context(), s.motionTicker)
 		s.motionTicker = nil
+	}
+	if s.inst != nil {
+		s.inst.ClearPopup()
 	}
 	s.inst = nil
 }

@@ -5007,3 +5007,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/color-picker` 绿；四主题双车道+指纹 0 红；api-audit 17 implemented/17 diff/red=0；coverage PASS（10 分区 cases=39 apiRows=34）；validate OK；DIFF_BACKLOG 123→122（C11-A 19 / 真实 104→103），ColorPicker DIFF-008 清。
 - **未做（如实标注）**：面板绘制近似（DIFF-007）保留；EyeDropper/Color 方法表/web 专属等平台差异不变；下拉为面板内菜单，不引入独立嵌套 PopupHost。
 - **提交**：本提交（`[组件] W4 ColorPicker：format 选择器下拉`）。
+
+### W4 Rate 片：tooltips 浮层（2026-12-09）
+
+- **实现**：`RateProps.Tooltips []string`；Rate 悬停星通过 `PopupHost` 注册每星 tooltip（`rate-tip-<TrackID>`），`SetWindow` 接 PopupRegistry，tooltip face 复用 Tooltip token 几何/配色，离开/切换星自动清除；示例 rt#8 补 5 档 tooltip 文案，新增 `RT-t2` 真窗悬停存在性用例。
+- **冗余复盘**：tooltip 浮层复用 PopupHost/PopupRegistry 与 ResolveTooltip，不在 Rate 内复制气泡宿主；hover 预览/scale 通道复用既有 OnHoverPoint，不新增交互节点。
+- **根因与修复层**：根因=tooltips 只有 API 行、无每星浮层注册；修复在 rate_props/render/state 组件层，示例仅补文案和 PopupHost 根。
+- **方案取舍**：Tooltips 用 `[]string`（官方 string[] 形态；TooltipProps 对象/任意 title 渲染未扩展）；tooltip placement 固定 top（官方默认）；tooltip 锚点为星格矩形，随 RTL 镜像。
+- **完美形态四象限**：逻辑 既有 Rate 测试 + `RT-t2` exists；视觉 Rate 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 RT-t2 悬停第 3 星出现 rate-tip 浮层；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/rate` 绿；四主题双车道+指纹 0 红；api-audit 14 implemented/3 diff/red=0；coverage PASS（10 分区 cases=24 apiRows=17）；validate OK；DIFF_BACKLOG 122→121（C11-A 19 / 真实 103→102），Rate DIFF-001 清。
+- **未做（如实标注）**：焦点/键盘回调（DIFF-003）、character 函数形态（DIFF-004）、classNames/styles 剩余面（DIFF-005）保留；TooltipProps 对象/自定义 title 仅字符串数组。
+- **提交**：本提交（`[组件] W4 Rate：tooltips 浮层`）。

@@ -52,6 +52,8 @@ type RateProps struct {
 	CharacterTextsByIndex map[int]string
 	// Size: medium (default) | small | large.
 	Size string
+	// Tooltips per-star text（官方 tooltips string[]；空项不弹）.
+	Tooltips []string
 	// OnChange fires with the new value（官方 onChange(value)）.
 	OnChange func(value float64)
 	// OnHoverChange fires with the hover preview value（官方 onHoverChange；离开=0）.

@@ -91,7 +91,7 @@ func rtFixtures() []rtFixture {
 		{ID: "rt#7", Demo: rtSize, Props: kit.RateProps{Count: 5, AllowClear: true, AllowClearSet: true, Size: kit.RateSizeSmall}},
 		// 文案展现：官方 text（tooltips 浮层挂账 F4；desc 文字联动）。
 		{ID: "rt#8", Demo: rtText, Props: kit.RateProps{Count: 5, AllowClear: true, AllowClearSet: true,
-			Value: rtTextVal, ValueSet: true,
+			TrackID: "rt#8", Value: rtTextVal, ValueSet: true, Tooltips: rtDesc,
 			OnChange: func(v float64) { rtTextVal = v; rtRebuild() }}},
 		// 其他字符：官方 character（HeartOutlined icon/文本"好" → icon 名/文本等价）。
 		{ID: "rt#9", Demo: rtChar, Props: kit.RateProps{Count: 5, AllowClear: true, AllowClearSet: true,
@@ -152,7 +152,9 @@ func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(e
 
 type ratePage struct{}
 
-func (ratePage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(ratePageMeta()) }
+func (ratePage) Build(ctx kit.BuildContext) kit.Widget {
+	return kit.Stack(doc.Page(ratePageMeta()), kit.PopupHost{})
+}
 
 func ratePageMeta() doc.Meta {
 	return doc.Meta{
@@ -161,7 +163,7 @@ func ratePageMeta() doc.Meta {
 			"评分（对齐 antd Rate 6.5.1：count 5/allowHalf 半星/allowClear/disabled/三档尺寸/自定义字符）",
 			"几何官方 prepareComponentToken verbatim：starSize=controlHeight×0.625=20（15/25 三档）、starColor=yellow6、starBg=colorFillContent",
 			"实例模式：三层 opacity 活态（empty=bg 层/full=active 层/half=左半 clip active 层）零重建；OnTapAt 命中点通道解析半区命中",
-			"未实现：tooltips 浮层/hover 星预览+scale 动效/键盘面/character 函数形态",
+			"tooltips 浮层：每星 Tooltips 文本经 PopupHost 悬浮显示；hover 星预览+scale、键盘、character 函数形态已接",
 		},
 		Demos: []doc.Demo{
 			{Title: rtBasic, Note: "官方 basic：默认五星。", Build: func(ctx kit.BuildContext) kit.Widget { return rtRow(rtBasic) }},
@@ -169,7 +171,7 @@ func ratePageMeta() doc.Meta {
 			{Title: rtClear, Note: "官方 clear：allowClear true/false 对照（说明文本为静态文字）。", Build: func(ctx kit.BuildContext) kit.Widget { return rtClearCard() }},
 			{Title: rtDis, Note: "官方 disabled：只读 defaultValue 2。", Build: func(ctx kit.BuildContext) kit.Widget { return rtRow(rtDis) }},
 			{Title: rtSize, Note: "官方 size：large/medium/small 三档。", Build: func(ctx kit.BuildContext) kit.Widget { return rtCol(rtSize) }},
-			{Title: rtText, Note: "官方 text：tooltips 浮层挂账 F4；desc 文字联动。", Build: func(ctx kit.BuildContext) kit.Widget { return rtTextCard() }},
+			{Title: rtText, Note: "官方 text：tooltips 浮层 + desc 文字联动。", Build: func(ctx kit.BuildContext) kit.Widget { return rtTextCard() }},
 			{Title: rtChar, Note: "官方 character：icon 名/文本自定义字符。", Build: func(ctx kit.BuildContext) kit.Widget { return rtCol(rtChar) }},
 			{Title: rtCharFn, Note: "官方 character-function：per-index 数字文本/customIcons 图标。", Build: func(ctx kit.BuildContext) kit.Widget { return rtCol(rtCharFn) }},
 		},

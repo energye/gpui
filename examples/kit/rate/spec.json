@@ -102,7 +102,7 @@
       "table": "API",
       "parent": "",
       "desc": "自定义每项的提示信息",
-      "kit": "diff:DIFF-001"
+      "kit": "RateProps.Tooltips"
     },
     {
       "name": "value",
@@ -515,13 +515,6 @@
     }
   ],
   "differences": [
-    {
-      "id": "DIFF-001",
-      "item": "tooltips 浮层",
-      "official": "每星 tooltip 提示",
-      "kit": "挂账（F4 浮层整面；desc 文字联动已实现）",
-      "why": "依赖 F4"
-    },
     {
       "id": "DIFF-003",
       "item": "onFocus/onBlur/onKeyDown 回调",
@@ -1066,6 +1059,35 @@
                 "kind": "fact",
                 "expr": "fact:rt.text_desc",
                 "expect": "wonderful"
+              }
+            ]
+          },
+          {
+            "name": "RT-t2 tooltip 浮层",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "rt#8"
+              },
+              {
+                "hover": {
+                  "anchor": "rt#8",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "rate-tip-rt#8",
+                "min": 1
               }
             ]
           }

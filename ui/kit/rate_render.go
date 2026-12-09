@@ -21,6 +21,7 @@ import (
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
+	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -47,12 +48,21 @@ type RateInstance struct {
 	// hover 星预览 + 1.1 缩放（官方 :hover transform，motionDurationMid）。
 	hoverVal      float64
 	onMotionStart func()
+	// tooltip 浮层（F4 PopupHost；按星文本）。
+	popups               *PopupRegistry
+	popupID              string
+	tipFace              *rendering.RenderBox
+	tipText              string
+	tipW                 float64
+	tipH                 float64
+	tooltipStar          int
+	viewportW, viewportH float64
 }
 
 // BuildRate constructs one rate render subtree.
 func BuildRate(ctx ScopeCtx, p RateProps) *RateInstance {
 	c := ctx.Normalize()
-	in := &RateInstance{props: p, ctx: c, r: ResolveRate(c.Theme, p)}
+	in := &RateInstance{props: p, ctx: c, r: ResolveRate(c.Theme, p), tooltipStar: -1, popupID: "rate-tip-" + p.TrackID}
 	in.value = p.DefaultValue
 	in.refresh()
 	return in
@@ -213,6 +223,7 @@ func (in *RateInstance) onHoverPoint(x, y float64) {
 	in.hoverVal = val
 	in.applyHoverScale()
 	in.syncFaces()
+	in.updateTooltip(x, y)
 	if in.props.OnHoverChange != nil {
 		in.props.OnHoverChange(val)
 	}
@@ -226,6 +237,7 @@ func (in *RateInstance) clearHover() {
 	in.hoverVal = 0
 	in.applyHoverScale()
 	in.syncFaces()
+	in.clearTooltip()
 	if in.props.OnHoverChange != nil {
 		in.props.OnHoverChange(0)
 	}
@@ -382,6 +394,79 @@ func (in *RateInstance) setValue(next float64) {
 	}
 	in.syncFaces()
 }
+
+// SetWindow wires the popup registry/viewport for per-star tooltips.
+func (in *RateInstance) SetWindow(w *Window) {
+	if w == nil {
+		return
+	}
+	in.popups = w.Popups()
+	if a, b := w.Size(); a > 0 && b > 0 {
+		in.viewportW, in.viewportH = float64(a), float64(b)
+	}
+}
+
+// updateTooltip opens the matching tooltip for the hovered star.
+func (in *RateInstance) updateTooltip(x, y float64) {
+	idx := int(math.Ceil(in.hoverVal)) - 1
+	if idx < 0 || idx >= len(in.props.Tooltips) || in.props.Tooltips[idx] == "" {
+		in.clearTooltip()
+		return
+	}
+	in.tooltipStar = idx
+	in.tipText = in.props.Tooltips[idx]
+	in.buildTipFace()
+	in.syncTooltip()
+}
+
+func (in *RateInstance) buildTipFace() {
+	if in.tipText == "" {
+		in.tipFace = nil
+		return
+	}
+	tt := ResolveTooltip(in.ctx.Theme, TooltipProps{})
+	lbl := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: tt.FontSize, Color: tt.Fg, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	in.tipW = lbl.MeasureWidth(in.tipText) + tt.PadH*2
+	in.tipH = tt.FontSize*in.ctx.Theme.LineHeight + tt.PadV*2
+	in.tipFace = prim.NewCustomPaint(in.tipW, in.tipH, func(pc *rendering.PaintContext, size rendering.Size) {
+		if pc == nil || pc.DC == nil {
+			return
+		}
+		rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, tt.Radius, tt.Bg.R, tt.Bg.G, tt.Bg.B, tt.Bg.A)
+		text := prim.NewLabel(prim.LabelProps{Text: in.tipText, Style: prim.TextStyle{FontSize: tt.FontSize, Color: tt.Fg, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+		pc.PaintChildAt(text, tt.PadH, tt.PadV)
+	}, true, nil)
+	in.tipFace.SetDebugName("rate-tip-face-" + in.props.TrackID)
+}
+
+func (in *RateInstance) syncTooltip() {
+	if in.popups == nil || in.tipFace == nil || in.tooltipStar < 0 {
+		return
+	}
+	base := AbsRenderRect(in.tracked)
+	pitch := in.r.StarSize + in.r.Gap
+	sx := float64(in.tooltipStar) * pitch
+	if in.rtl() {
+		sx = in.r.Width - in.r.StarSize - float64(in.tooltipStar)*pitch
+	}
+	anchor := rendering.NewRect(base.Min.X+sx, base.Min.Y, in.r.StarSize, in.r.StarSize)
+	in.popups.Set(in.popupID, PopupEntry{
+		Anchor: anchor, Width: in.tipW, Height: in.tipH, Placement: overlay.Top,
+		Content: renderObjectWidget{ro: in.tipFace},
+	})
+}
+
+func (in *RateInstance) clearTooltip() {
+	in.tooltipStar = -1
+	in.tipText = ""
+	in.tipFace = nil
+	if in.popups != nil {
+		in.popups.Clear(in.popupID)
+	}
+}
+
+// ClearPopup unregisters the tooltip on dispose.
+func (in *RateInstance) ClearPopup() { in.clearTooltip() }
 
 // Outer returns the render root.
 func (in *RateInstance) Outer() rendering.RenderObject {
