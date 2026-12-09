@@ -11,8 +11,8 @@ import (
 
 func TestProgressFixtures_DriftGuard(t *testing.T) {
 	fx := prFixtures()
-	if len(fx) != 8 {
-		t.Fatalf("fixtures = %d want 8", len(fx))
+	if len(fx) != 12 {
+		t.Fatalf("fixtures = %d want 12", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "pr#"+itoa(i) {
@@ -34,7 +34,7 @@ func TestProgressFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 7 {
+	if len(spec.Case.Structure.Sections) != 9 {
 		t.Fatalf("sections = %d want 7", len(spec.Case.Structure.Sections))
 	}
 	facts := namespacedFacts(uitest.ThemeTokens("default"))

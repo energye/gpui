@@ -4985,3 +4985,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/transfer` 绿；四主题双车道+指纹 0 红；api-audit 27 implemented/5 diff/red=0；coverage PASS（13 分区 cases=23 apiRows=32）；validate OK；DIFF_BACKLOG 126→124（C11-A 19 / 真实 107→105），Transfer DIFF-003/004 清、DIFF-002 收窄 deprecated operations。
 - **未做（如实标注）**：deprecated operations 别名仍不新增（DIFF-002）；classNames/styles（DIFF-001）保留 C11；tree-transfer 依赖示例组合，未做内置 TreeTransfer 子组件。
 - **提交**：本提交（`[组件] W4 Transfer：tree-transfer/onScroll/selectionsIcon`）。
+
+### W4 Progress 片：percentPosition + gapPlacement（2026-12-09）
+
+- **实现**：`ProgressProps` +`PercentPosition *ProgressPercentPosition{Align,Type}`（line 数值 start/center/end × inner/outer，默认 end/outer）；+`GapPlacement`（dashboard top/bottom/start/end，默认 bottom；旧 GapPosition 兼容）；line paint 支持 outer start/end 预留信息宽、outer center 下方信息、inner 轨道内文本；refresh 高度按 center outer 扩展。示例新增 info-position / dashboard 卡，补事实。
+- **冗余复盘**：只改 line 绘制坐标/信息分支与 dashboard gap 选择，不建第二套 Progress 渲染；gapPlacement 复用原有圆弧起始角逻辑；无新节点。
+- **根因与修复层**：根因=percentPosition 只有 API 行，line 信息固定右侧；dashboard gap 默认/新字段未接；修复在 progress props/render 组件层，未在示例用固定布局绕过。
+- **方案取舍**：Go typed `PercentPosition` 对象替代官方对象；`gapPlacement` 新字段优先、`gapPosition` 兼容；line inner 文本为轨道内白色对齐（桌面近似，未做官方 bright 判定）；默认 gap 改为官方 bottom。
+- **完美形态四象限**：逻辑 既有 Progress 测试 + `PR-i1`/`PR-gp1` facts；视觉 Progress 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 纯展示，信息/缺口位置事实；动态 既有 active/percent 动效不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/progress` 绿；四主题双车道+指纹 0 红；api-audit 18 implemented/2 diff/red=0；coverage PASS（9 分区 cases=15 apiRows=20）；validate OK；DIFF_BACKLOG 124→123（C11-A 19 / 真实 105→104），Progress DIFF-003 清。
+- **未做（如实标注）**：classNames/styles（DIFF-002）保留 C11；inner 文本 bright/对比色判定未做；size 元组/对象形态未扩展。
+- **提交**：本提交（`[组件] W4 Progress：percentPosition + gapPlacement`）。

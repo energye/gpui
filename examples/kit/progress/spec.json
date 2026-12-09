@@ -164,7 +164,7 @@
       "table": "`type=\"line\"`",
       "parent": "`type=\"line\"`",
       "desc": "进度数值位置，传入对象，`align` 表示数值的水平位置，`type` 表示数值在进度条内部还是外部",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.PercentPosition"
     },
     {
       "name": "strokeWidth",
@@ -191,7 +191,7 @@
       "table": "`type=\"dashboard\"`",
       "parent": "`type=\"dashboard\"`",
       "desc": "仪表盘进度条缺口位置",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.GapPlacement"
     },
     {
       "name": "gapPosition",
@@ -376,13 +376,6 @@
       "official": "语义 class/行内 style",
       "kit": "无 CSS class（C11）",
       "why": "桌面无 CSS class"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "percentPosition/gapPlacement",
-      "official": "信息/缺口位置配置",
-      "kit": "固定居中/顶部",
-      "why": "位置配置独立小件"
     }
   ],
   "benchmark": {
@@ -460,6 +453,8 @@
         "环形",
         "状态",
         "渐变",
+        "信息位置",
+        "仪表盘",
         "功能 API 表"
       ],
       "apiRows": 20,
@@ -715,6 +710,58 @@
                 "tolerance": 10,
                 "min_ratio": 0.0001,
                 "note": "三停靠点中段色 #ffe58f 存在（非双色插值近似亦可）"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "信息位置",
+        "cases": [
+          {
+            "name": "PR-i1 percentPosition",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pr#8.info_align",
+                "expect": "center"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pr#8.info_type",
+                "expect": "inner"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pr#9.info_align",
+                "expect": "start"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pr#9.info_type",
+                "expect": "outer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "仪表盘",
+        "cases": [
+          {
+            "name": "PR-gp1 gapPlacement",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pr#10.gap_placement",
+                "expect": "bottom"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:pr#11.gap_placement",
+                "expect": "top"
               }
             ]
           }

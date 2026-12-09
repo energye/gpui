@@ -18,6 +18,13 @@ type ProgressSuccess struct {
 	StrokeColor string
 }
 
+// ProgressPercentPosition sets the line info alignment and whether it is
+// inside or outside the track（official percentPosition object）.
+type ProgressPercentPosition struct {
+	Align string // start | center | end
+	Type  string // inner | outer
+}
+
 // ProgressGradient is the official strokeColor gradient object.
 // Two forms: From/To/Direction (CSS linear-gradient direction string), or
 // Stops keyed by percentage ("0%", "50%", "100%") for multi-stop gradients.
@@ -30,30 +37,32 @@ type ProgressGradient struct {
 
 // ProgressProps configures one Progress (official ProgressProps).
 type ProgressProps struct {
-	Percent       float64
-	Type          string // line | circle | dashboard
-	Status        string // success | exception | normal | active
-	ShowInfo      bool
-	ShowInfoSet   bool
-	StrokeColor    string
-	StrokeGradient *ProgressGradient // official strokeColor object form
-	RailColor      string
-	TrailColor    string // deprecated alias
-	StrokeLinecap string // round | butt | square
-	Size          string // small | medium | number
-	SizePx        float64
-	SizePxSet     bool
-	Format        func(percent float64) string
-	Success       *ProgressSuccess
+	Percent         float64
+	Type            string // line | circle | dashboard
+	Status          string // success | exception | normal | active
+	ShowInfo        bool
+	ShowInfoSet     bool
+	StrokeColor     string
+	StrokeGradient  *ProgressGradient // official strokeColor object form
+	RailColor       string
+	TrailColor      string // deprecated alias
+	StrokeLinecap   string // round | butt | square
+	Size            string // small | medium | number
+	SizePx          float64
+	SizePxSet       bool
+	Format          func(percent float64) string
+	PercentPosition *ProgressPercentPosition
+	Success         *ProgressSuccess
 	// line steps
-	Steps         int
-	Rounding      func(step int) int
+	Steps    int
+	Rounding func(step int) int
 	// circle/dashboard
-	StrokeWidth   float64
-	GapDegree     float64
-	GapDegreeSet  bool
-	GapPosition   string
-	TrackID       string
+	StrokeWidth  float64
+	GapDegree    float64
+	GapDegreeSet bool
+	GapPlacement string
+	GapPosition  string
+	TrackID      string
 }
 
 // DefaultProgressProps returns antd 6.5.1 aligned defaults.
@@ -72,6 +81,37 @@ func ProgressShowInfo(p ProgressProps) bool {
 		return p.ShowInfo
 	}
 	return true
+}
+
+// ProgressPercentPositionResolved returns the official percentPosition
+// defaults（align=end, type=outer）.
+func ProgressPercentPositionResolved(p ProgressProps) (align, typ string) {
+	align, typ = "end", "outer"
+	if p.PercentPosition == nil {
+		return
+	}
+	if p.PercentPosition.Align != "" {
+		align = p.PercentPosition.Align
+	}
+	if p.PercentPosition.Type != "" {
+		typ = p.PercentPosition.Type
+	}
+	if typ != "inner" {
+		typ = "outer"
+	}
+	return
+}
+
+// ProgressGapPlacement returns the dashboard gap side（new gapPlacement wins;
+// deprecated gapPosition aliases are accepted; default bottom）.
+func ProgressGapPlacement(p ProgressProps) string {
+	if p.GapPlacement != "" {
+		return p.GapPlacement
+	}
+	if p.GapPosition != "" {
+		return p.GapPosition
+	}
+	return "bottom"
 }
 
 // ProgressText returns the displayed info text (official format default: percent + "%").

@@ -69,6 +69,9 @@ func (in *ProgressInstance) refresh() {
 			if in.h < lh {
 				in.h = lh
 			}
+			if a, t := ProgressPercentPositionResolved(in.props); t == "outer" && a == "center" {
+				in.h = lh + 8 + in.r.FontSize // body column：bar + marginXXS + info
+			}
 		}
 	}
 	in.face = prim.NewCustomPaint(in.w, in.h, in.paint, true, nil)
@@ -93,12 +96,22 @@ func (in *ProgressInstance) paintLine(pc *rendering.PaintContext, size rendering
 	r := in.r
 	lh := ProgressLineHeight(in.props, r.LineHeightMedium, r.LineHeightSmall)
 	showInfo := ProgressShowInfo(in.props)
+	align, infoType := ProgressPercentPositionResolved(in.props)
 	infoW := 0.0
-	if showInfo {
+	if showInfo && infoType == "outer" && align != "center" {
 		infoW = in.measure(ProgressText(in.props)) + 8
+	}
+	barX := 0.0
+	if showInfo && infoType == "outer" && align == "start" {
+		barX = infoW
 	}
 	barW := size.Width - infoW
 	by := (size.Height - lh) / 2
+	if infoType == "outer" && align == "center" {
+		by = 0
+	}
+	pc.Save()
+	pc.Translate(barX, 0)
 	// 轨道。
 	railCol := r.RemainingColor
 	if in.props.RailColor != "" {
@@ -180,9 +193,30 @@ func (in *ProgressInstance) paintLine(pc *rendering.PaintContext, size rendering
 			rendering.FillRoundRect(pc, 0, by, sw, lh, radius, sc.R, sc.G, sc.B, sc.A)
 		}
 	}
-	// 信息文本（右侧，行高 1 → 文本高=fontSize）。
+	pc.RestoreCanvas()
+	// 信息文本（percentPosition：outer start/center/end，inner 轨道内）。
 	if showInfo {
-		in.paintText(pc, ProgressText(in.props), barW+8, (size.Height-r.FontSize)/2, r.FontSize, r.CircleTextColor)
+		txt := ProgressText(in.props)
+		tw := in.measure(txt)
+		if infoType == "inner" {
+			tx := barX + 4
+			if align == "center" {
+				tx = barX + (barW-tw)/2
+			} else if align == "end" {
+				tx = barX + barW - tw - 4
+			}
+			in.paintText(pc, txt, tx, by+(lh-r.FontSize)/2, r.FontSize, r.BgContainer)
+		} else {
+			tx := barX + barW + 8
+			ty := (size.Height - r.FontSize) / 2
+			if align == "start" {
+				tx = 0
+			} else if align == "center" {
+				tx = (size.Width - tw) / 2
+				ty = lh + 8
+			}
+			in.paintText(pc, txt, tx, ty, r.FontSize, r.CircleTextColor)
+		}
 	}
 }
 
@@ -197,14 +231,14 @@ func (in *ProgressInstance) paintCircle(pc *rendering.PaintContext, size renderi
 	sweep := 2 * math.Pi
 	if in.props.Type == "dashboard" {
 		gap := ProgressGapDegree(in.props) * math.Pi / 180
-		// gapPosition：缺口方向（默认 top）。
-		base := -math.Pi / 2
-		switch in.props.GapPosition {
-		case "bottom":
-			base = math.Pi / 2
-		case "left":
+		// gapPlacement：缺口方向（新版优先；旧 gapPosition 兼容；默认 bottom）。
+		base := math.Pi / 2
+		switch ProgressGapPlacement(in.props) {
+		case "top":
+			base = -math.Pi / 2
+		case "left", "start":
 			base = math.Pi
-		case "right":
+		case "right", "end":
 			base = 0
 		}
 		startAngle = base + gap/2

@@ -41,6 +41,8 @@ const (
 	prCircle   = "环形"
 	prStatus   = "状态"
 	prGradient = "渐变"
+	prInfo     = "信息位置"
+	prDash     = "仪表盘"
 )
 
 type prFixture struct {
@@ -94,6 +96,28 @@ func prFixtures() []prFixture {
 	f7.Percent = 93
 	f7.StrokeGradient = &kit.ProgressGradient{Stops: map[string]string{"0%": "#87d068", "50%": "#ffe58f", "100%": "#ffccc7"}}
 
+	f8 := def
+	f8.TrackID = "pr#8"
+	f8.Percent = 60
+	f8.PercentPosition = &kit.ProgressPercentPosition{Align: "center", Type: "inner"}
+
+	f9 := def
+	f9.TrackID = "pr#9"
+	f9.Percent = 60
+	f9.PercentPosition = &kit.ProgressPercentPosition{Align: "start", Type: "outer"}
+
+	f10 := def
+	f10.TrackID = "pr#10"
+	f10.Type = "dashboard"
+	f10.Percent = 75
+	f10.GapPlacement = "bottom"
+
+	f11 := def
+	f11.TrackID = "pr#11"
+	f11.Type = "dashboard"
+	f11.Percent = 75
+	f11.GapPlacement = "top"
+
 	return []prFixture{
 		{ID: "pr#0", Demo: prLine, Props: f0},
 		{ID: "pr#1", Demo: prSteps, Props: f1},
@@ -103,6 +127,10 @@ func prFixtures() []prFixture {
 		{ID: "pr#5", Demo: prGradient, Props: f5},
 		{ID: "pr#6", Demo: prGradient, Props: f6},
 		{ID: "pr#7", Demo: prGradient, Props: f7},
+		{ID: "pr#8", Demo: prInfo, Props: f8},
+		{ID: "pr#9", Demo: prInfo, Props: f9},
+		{ID: "pr#10", Demo: prDash, Props: f10},
+		{ID: "pr#11", Demo: prDash, Props: f11},
 	}
 }
 
@@ -115,6 +143,10 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"type"] = f.Props.Type
 		out[id+"status"] = f.Props.Status
 		out[id+"steps"] = f.Props.Steps
+		align, typ := kit.ProgressPercentPositionResolved(f.Props)
+		out[id+"info_align"] = align
+		out[id+"info_type"] = typ
+		out[id+"gap_placement"] = kit.ProgressGapPlacement(f.Props)
 	}
 	return out
 }
@@ -148,7 +180,7 @@ func prPageMeta() doc.Meta {
 			"几何官方 prepareComponentToken verbatim（defaultColor=colorInfo、remainingColor=colorFillSecondary、lineBorderRadius=100、circleTextColor=colorText、line 高 medium 8/small 6）",
 			"实例模式：line 轨道+填充条（steps 分段）+ 右侧信息；circle/dashboard 圆弧+中心信息",
 			"渐变：strokeColor object（from/to/direction 与多停靠点百分比）——line 沿进度方向线性、circle/dashboard 水平线性（SVG x1=100%→x2=0%）；status=active 仅 line 扫光（colorBgContainer，2.4s/motionEaseOutQuint）",
-			"未实现：classNames(DIFF-002)/自定义 format 函数(DIFF-003)",
+			"信息位置：line percentPosition（align/start/center/end，inner/outer）；仪表盘 gapPlacement（top/bottom/start/end，默认 bottom）；classNames 保留 C11",
 		},
 		Demos: []doc.Demo{
 			{Title: prLine, Note: "官方 line：30% 线形。", Build: func(ctx kit.BuildContext) kit.Widget { return prRow(prLine) }},
@@ -156,6 +188,8 @@ func prPageMeta() doc.Meta {
 			{Title: prCircle, Note: "官方 circle：环形 75%。", Build: func(ctx kit.BuildContext) kit.Widget { return prRow(prCircle) }},
 			{Title: prStatus, Note: "官方 exception：异常态红条。", Build: func(ctx kit.BuildContext) kit.Widget { return prRow(prStatus) }},
 			{Title: prGradient, Note: "官方 gradient-line：双色渐变线 99.9%、active 双色渐变线 50%、环形双色 90%、环形三色 93%。", Build: func(ctx kit.BuildContext) kit.Widget { return prRow(prGradient) }},
+			{Title: prInfo, Note: "官方 info-position：inner center / outer start。", Build: func(ctx kit.BuildContext) kit.Widget { return prRow(prInfo) }},
+			{Title: prDash, Note: "官方 dashboard：gapPlacement bottom/top。", Build: func(ctx kit.BuildContext) kit.Widget { return prRow(prDash) }},
 		},
 		API: progressAPITable(),
 	}
