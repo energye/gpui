@@ -14,6 +14,8 @@ package kit
 // 网格列。itemLayout vertical 时 title 与 description 上下排。
 
 import (
+	"github.com/energye/gpui/ui/input"
+	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
@@ -27,6 +29,10 @@ type ListInstance struct {
 	face  *rendering.RenderBox
 	outer rendering.RenderObject
 	w, h  float64
+	// virtual window state.
+	scrollY   float64
+	contentH  float64
+	viewportH float64
 }
 
 // BuildList constructs one List render subtree.
@@ -59,10 +65,7 @@ func (in *ListInstance) refresh() {
 		h += in.r.ItemHeight
 	}
 	// 网格列：column>1 时行高按每行 ceil(n/col) 计。
-	col := in.props.GridColumn
-	if col <= 0 {
-		col = 1
-	}
+	col := ListGridColumn(in.props)
 	rows := (len(in.props.Items) + col - 1) / col
 	h += float64(rows) * in.r.ItemHeight
 	if len(in.props.Items) == 0 {
@@ -78,10 +81,45 @@ func (in *ListInstance) refresh() {
 	if in.props.LoadMore != "" {
 		h += in.r.ItemHeight
 	}
-	in.h = h
+	in.contentH = h
+	in.viewportH = 0
+	if in.props.Virtual && in.props.Height > 0 {
+		in.viewportH = in.props.Height
+		in.h = in.viewportH
+		if max := in.contentH - in.viewportH; in.scrollY > max {
+			in.scrollY = max
+		}
+		if in.scrollY < 0 {
+			in.scrollY = 0
+		}
+	}
 	in.face = prim.NewCustomPaint(in.w, in.h, in.paint, true, nil)
 	in.face.SetDebugName("list-" + in.props.TrackID)
-	in.outer = in.face
+	if in.viewportH > 0 {
+		reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID,
+			OnWheel: func(ev input.PointerEvent) bool {
+				next := in.scrollY + ev.ScrollY
+				max := in.contentH - in.viewportH
+				if max < 0 {
+					max = 0
+				}
+				if next < 0 {
+					next = 0
+				}
+				if next > max {
+					next = max
+				}
+				if next == in.scrollY {
+					return false
+				}
+				in.scrollY = next
+				in.face.MarkNeedsPaint()
+				return true
+			}}, in.face)
+		in.outer = reg
+	} else {
+		in.outer = in.face
+	}
 }
 
 // paint draws header + items + footer.
@@ -111,28 +149,34 @@ func (in *ListInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 		}
 	}
 	// items。
-	col := in.props.GridColumn
-	if col <= 0 {
-		col = 1
-	}
+	col := ListGridColumn(in.props)
 	// gutter：网格列间距。
 	gutter := in.props.GridGutter
 	cellW := (size.Width - gutter*float64(col-1)) / float64(col)
 	itemH := r.ItemHeight
+	start, end := 0, len(in.props.Items)-1
+	if in.viewportH > 0 {
+		vr := VirtualRange{Offset: in.scrollY, Viewport: in.viewportH, Extent: itemH, Count: len(in.props.Items)}
+		start, end = vr.Bounds(2)
+		y = -in.scrollY
+	}
 	if len(in.props.Items) == 0 {
 		in.paintText(pc, ListEmptyText(in.props, in.ctx.Locale), r.ItemPadH, y+itemH/2-r.FontSize/2, r.FontSize, r.DescColor)
 		y += itemH
 	}
-	for i, it := range in.props.Items {
+	for i := start; i <= end; i++ {
+		it := in.props.Items[i]
 		cx := float64(i%col) * (cellW + gutter)
 		cy := y + float64(i/col)*itemH
-		in.paintItem(pc, it, cx, cy, cellW, itemH)
+		if in.props.RenderItem == nil {
+			in.paintItem(pc, it, cx, cy, cellW, itemH)
+		}
 		// 分割线（非网格时逐项）。
 		if col == 1 && ListSplit(in.props) && i < len(in.props.Items)-1 {
 			rendering.FillRect(pc, 0, cy+itemH-1, size.Width, 1, r.Split.R, r.Split.G, r.Split.B, r.Split.A)
 		}
 	}
-	if len(in.props.Items) > 0 {
+	if len(in.props.Items) > 0 && in.viewportH == 0 {
 		y += float64(rowsOf(len(in.props.Items), col)) * itemH
 	}
 	// loadMore。
@@ -196,6 +240,30 @@ func (in *ListInstance) paintItem(pc *rendering.PaintContext, it ListItem, x, y,
 }
 
 func rowsOf(n, col int) int { return (n + col - 1) / col }
+
+// ItemRect returns one item cell rect in list-local coordinates.
+func (in *ListInstance) ItemRect(index int) (x, y, w, h float64) {
+	if index < 0 || index >= len(in.props.Items) {
+		return 0, 0, 0, 0
+	}
+	r := in.r
+	headerH := 0.0
+	if in.props.Header != "" {
+		headerH = r.ItemHeight
+	}
+	col := ListGridColumn(in.props)
+	gutter := in.props.GridGutter
+	w = (in.width() - gutter*float64(col-1)) / float64(col)
+	y = headerH + float64(index/col)*r.ItemHeight
+	if in.viewportH > 0 {
+		y -= in.scrollY
+	}
+	x = float64(index%col) * (w + gutter)
+	return
+}
+
+// ScrollOffset reports the virtual scroll offset.
+func (in *ListInstance) ScrollOffset() float64 { return in.scrollY }
 
 func (in *ListInstance) paintText(pc *rendering.PaintContext, text string, x, y, fontSize float64, col theme.Color) {
 	paintKitText(pc, in.ctx, text, x, y, fontSize, col)

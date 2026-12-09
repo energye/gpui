@@ -4831,3 +4831,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/collapse` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 137→136（C11-A 21→20 / 真实 116），Collapse DIFF-002 清。
 - **未做（如实标注）**：classNames/styles（DIFF-003 保留）；ExpandIcon 只支持函数形态（不支持直接 Widget，无 active 参数时可为常量函数）；extra 文本与 Widget 不能同时叠加（Widget 优先）。
 - **提交**：本提交（`[组件] W4 Collapse：custom expandIcon/extra`）。
+
+### W4 List 片：renderItem/pagination/虚拟/响应式（2026-12-08）
+
+- **实现**：`ListProps.RenderItem`（state 层按 ItemRect 叠 Widget 行，行锚 `TrackID#item<key>`，`RowKey` 可自定义 key）；`ListPagination` 由 List state 切页切片并组合 `Pagination`（Position top/bottom、Align）；`Virtual`+`Height` 自定义绘制窗口（`VirtualRange.Bounds(2)` 只画可见行、wheel 更新 scrollY、`ListController.ScrollOffset`）；`GridColumnMap`/`Screens` + 显式 XS..XXXL 走 `ListGridColumn`。
+- **冗余复盘**：分页复用 Pagination 组件，无新分页控件；虚拟窗口复用 `VirtualRange` 共享几何；renderItem 只叠 Widget，不重写默认行绘制；响应式复用 A4 ScreenMap/MatchScreenInt。
+- **根因与修复层**：根因=List 仅固定网格自绘、无 renderItem/分页/虚拟/断点消费；修复在 List props/render/state 组件层，未在示例层绕。
+- **方案取舍**：renderItem 与 virtual 不组合（virtual 仅默认行绘制路径）；Virtual 只支持纯纵向无 header/footer 列表；分页在 state 层切片（实例不持有页状态）；响应式列显式字段优先 Map；RowKey 仅影响行锚不参与数据 diff。
+- **完美形态四象限**：逻辑 单测 U（`TestListGridColumnResponsive`、`TestListRenderItemAndPagination`、`TestListVirtualHeight`）；视觉 List 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 分页点击/ wheel 虚拟滚动复用既有 Pagination/滚动路径；动态 无新增动效。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/list` 绿；四主题双车道+指纹 0 红；api-audit red=0、coverage PASS、validate OK；全窗 headless 92 窗 build_fail=0/run_fail=0；DIFF_BACKLOG 136→134（C11-A 20→19 / 真实 116→115），List DIFF-001/003 清。
+- **未做（如实标注）**：drag-sorting（DIFF-002）、classNames（DIFF-004）、头像图片（DIFF-005）保留；virtual+renderItem 组合、header/footer 虚拟滚动未做。
+- **提交**：本提交（`[组件] W4 List：renderItem/pagination/虚拟/响应式`）。

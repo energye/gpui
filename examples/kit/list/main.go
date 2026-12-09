@@ -36,8 +36,11 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	lsSimple = "简单列表"
-	lsBasic  = "基础列表"
+	lsSimple     = "简单列表"
+	lsBasic      = "基础列表"
+	lsCustom     = "自定义渲染与分页"
+	lsVirtual    = "虚拟列表"
+	lsResponsive = "响应式网格"
 )
 
 type lsFixture struct {
@@ -45,6 +48,8 @@ type lsFixture struct {
 	Demo  string
 	Props kit.ListProps
 }
+
+var lsCtlByID = map[string]*kit.ListController{}
 
 func lsFixtures() []lsFixture {
 	def := kit.DefaultListProps()
@@ -68,9 +73,49 @@ func lsFixtures() []lsFixture {
 		{Title: "Ant Design Title 3", Description: "Ant Design, a design language for background applications."},
 	}
 
+	f2 := def
+	f2.TrackID = "ls#2"
+	f2.Width = 420
+	f2.Items = []kit.ListItem{{Title: "Ant Design Title 1"}, {Title: "Ant Design Title 2"}, {Title: "Ant Design Title 3"}, {Title: "Ant Design Title 4"}, {Title: "Ant Design Title 5"}}
+	f2.RenderItem = func(item kit.ListItem, index int) kit.Widget {
+		return kit.Text("★ "+item.Title, kit.TextColor(theme.Hex("#1677ff")))
+	}
+	f2.Pagination = &kit.ListPagination{PageSize: 2}
+	f2.Controller = &kit.ListController{}
+	lsCtlByID["ls#2"] = f2.Controller
+
+	f3 := def
+	f3.TrackID = "ls#3"
+	f3.Width = 420
+	f3.Virtual = true
+	f3.Height = 120
+	for i := 0; i < 50; i++ {
+		f3.Items = append(f3.Items, kit.ListItem{Title: fmt.Sprintf("Virtual row %d", i)})
+	}
+	f3.Controller = &kit.ListController{}
+	lsCtlByID["ls#3"] = f3.Controller
+
+	f4 := def
+	f4.TrackID = "ls#4"
+	f4.Width = 420
+	f4.GridColumnMap = map[string]int{"xs": 1, "md": 2, "lg": 4}
+	f4.Screens = kit.ScreensOf(1000)
+	f4.Items = []kit.ListItem{{Title: "Grid A"}, {Title: "Grid B"}, {Title: "Grid C"}, {Title: "Grid D"}}
+
+	f5 := def
+	f5.TrackID = "ls#5"
+	f5.Width = 420
+	f5.GridColumnMap = map[string]int{"xs": 1, "md": 2, "lg": 4}
+	f5.Screens = kit.ScreensOf(500)
+	f5.Items = []kit.ListItem{{Title: "Grid A"}, {Title: "Grid B"}}
+
 	return []lsFixture{
 		{ID: "ls#0", Demo: lsSimple, Props: f0},
 		{ID: "ls#1", Demo: lsBasic, Props: f1},
+		{ID: "ls#2", Demo: lsCustom, Props: f2},
+		{ID: "ls#3", Demo: lsVirtual, Props: f3},
+		{ID: "ls#4", Demo: lsResponsive, Props: f4},
+		{ID: "ls#5", Demo: lsResponsive, Props: f5},
 	}
 }
 
@@ -89,6 +134,25 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"radius"] = r.Radius
 		out[id+"border"] = r.Border
 		out[id+"split_color"] = r.Split
+		out[id+"grid_cols"] = kit.ListGridColumn(f.Props)
+		page, pageSize, total, scroll := 0, 0, len(f.Props.Items), 0.0
+		if f.Props.Pagination != nil {
+			page = f.Props.Pagination.Current
+			if page <= 0 {
+				page = 1
+			}
+			pageSize = f.Props.Pagination.PageSize
+			if pageSize <= 0 {
+				pageSize = 10
+			}
+		}
+		if c := lsCtlByID[f.ID]; c != nil && c.Total() > 0 {
+			page, pageSize, total = c.Page(), c.PageSize(), c.Total()
+		}
+		if c := lsCtlByID[f.ID]; c != nil {
+			scroll = c.ScrollOffset()
+		}
+		out[id+"page"], out[id+"page_size"], out[id+"total"], out[id+"scroll"] = page, pageSize, total, scroll
 	}
 	return out
 }
@@ -121,11 +185,14 @@ func lsPageMeta() doc.Meta {
 			"列表（对齐 antd List 6.5.1：header + items + footer，分割线/边框/尺寸/网格）",
 			"官方几何：条目 padding 12·0（bordered 24；sm 8·16）、条目高 = 内距×2 + 行高 + 1px 分割线（47/37）、header 高含分割线（47）、footer 不含（46）、bordered 根边框 1px colorBorder + 圆角 8、分割线 colorSplit",
 			"实例模式：header + items（横向/竖直 itemLayout + avatar/extra）+ footer + loadMore + 空态；分割线/边框/网格列",
-			"未实现：renderItem 自定义渲染(DIFF-001)/drag-sorting(DIFF-002)/virtual-list(DIFF-003)/classNames(DIFF-004)/头像图片(DIFF-005)",
+			"已实现：renderItem/pagination/virtual-list/响应式 GridColumnMap；余 drag-sorting(DIFF-002)/classNames(DIFF-004)/头像图片(DIFF-005)",
 		},
 		Demos: []doc.Demo{
 			{Title: lsSimple, Note: "官方 simple：bordered + header/footer + 纯文本项。", Build: func(ctx kit.BuildContext) kit.Widget { return lsRow(lsSimple) }},
 			{Title: lsBasic, Note: "官方 basic：无边框 + 标题/描述两项内容。", Build: func(ctx kit.BuildContext) kit.Widget { return lsRow(lsBasic) }},
+			{Title: lsCustom, Note: "官方 renderItem/pagination：自定义行 Widget + 每页 2 条分页。", Build: func(ctx kit.BuildContext) kit.Widget { return lsRow(lsCustom) }},
+			{Title: lsVirtual, Note: "官方 virtual-list：50 行只画视口 120px 窗口。", Build: func(ctx kit.BuildContext) kit.Widget { return lsRow(lsVirtual) }},
+			{Title: lsResponsive, Note: "官方 responsive：lg 4 列 / xs 1 列 GridColumnMap。", Build: func(ctx kit.BuildContext) kit.Widget { return lsRow(lsResponsive) }},
 		},
 		API: listAPITable(),
 	}

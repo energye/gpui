@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **136 条**：C11-A 待功能化 **20** 条、真实能力缺口 **116** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **134 条**：C11-A 待功能化 **19** 条、真实能力缺口 **115** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -18,7 +18,6 @@
 | float-button | DIFF | DIFF-004 | href/target 链接 | 宿主链接/文件/剪贴板 | 浏览器链接语义可映射为宿主 typed 打开 URL 接口 | href(DIFF-004) |
 | float-button | DIFF | DIFF-006 | BackTop target 滚动宿主 | 组件专属能力 | BackTop 滚动宿主可转 typed 容器/回顶接口 | BackTop target(DIFF-006) |
 | image | DIFF | DIFF-002 | classNames / React 渲染函数族 | Widget/渲染槽 | React 渲染函数族可转 Widget/typed 插槽；classNames 永久 | — |
-| list | DIFF | DIFF-001 | renderItem 自定义渲染 | Widget/渲染槽 | web 渲染表达可功能化为 Widget/typed 面 | renderItem(DIFF-001) |
 | menu | DIFF | DIFF-005 | item 渲染面 | 其他组件能力 | web 渲染表达可功能化为 Widget/typed 面 | item 渲染面 extra/href(DIFF-005) |
 | popover | DIFF | DIFF-005 | 内容控件插槽 | Widget/渲染槽 | web 渲染表达可功能化为 Widget/typed 面 | 内容控件插槽(DIFF-005) |
 | steps | DIFF | DIFF-003 | classNames/iconRender | Widget/渲染槽 | classNames 永久；iconRender 应转 Widget 插槽 | classNames/iconRender(DIFF-003) |
@@ -84,7 +83,6 @@
 | input-number | DIFF | DIFF-006 | formatter info 参数 | 数据/受控/高级配置 | formatter info 参数为可感知格式化能力 | formatter函数(DIFF-006) |
 | layout | DIFF | DIFF-003 | 自定义 trigger/zero-width | 其他组件能力 | 桌面可实现的能力缺口 | 自定义 trigger(DIFF-003) |
 | list | DIFF | DIFF-002 | drag-sorting 拖拽排序 | 拖拽/排序 | 桌面可实现的能力缺口 | drag-sorting(DIFF-002) |
-| list | DIFF | DIFF-003 | pagination/虚拟滚动/响应式 | 虚拟滚动 | 桌面可实现的能力缺口 | pagination/虚拟/响应式(DIFF-003) |
 | masonry | DIFF | DIFF-002 | fresh 尺寸监听 / 自动高度测量 | 其他组件能力 | 尺寸监听/自动高度测量属布局能力 | fresh 监听 DIFF-002 |
 | mentions | DIFF | DIFF-006 | autoSize 自适应高度 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | autoSize 自适应高度(DIFF-006) |
 | mentions | DIFF | DIFF-007 | prefix 数组（string[]） | 数据/受控/高级配置 | 桌面可实现的能力缺口 | prefix 数组(DIFF-007) |
@@ -171,7 +169,7 @@
 | tabs | 0 | 2 | 0 | 0 | 0 | 0 |
 | float-button | 2 | 0 | 1 | 2 | 0 | 0 |
 | config-provider | 1 | 2 | 4 | 0 | 0 | 2 |
-| list | 1 | 2 | 1 | 0 | 0 | 0 |
+| list | 0 | 1 | 1 | 0 | 0 | 0 |
 | spin | 0 | 2 | 1 | 0 | 0 | 0 |
 | steps | 1 | 2 | 0 | 0 | 0 | 0 |
 | mentions | 0 | 3 | 2 | 2 | 0 | 0 |

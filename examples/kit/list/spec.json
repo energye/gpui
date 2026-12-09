@@ -110,7 +110,7 @@
       "table": "List",
       "parent": "list",
       "desc": "对应的 `pagination` 配置，设置 false 不显示",
-      "kit": "diff:DIFF-003"
+      "kit": "ListProps.Pagination"
     },
     {
       "name": "renderItem",
@@ -119,7 +119,7 @@
       "table": "List",
       "parent": "list",
       "desc": "当使用 dataSource 时，可以用 `renderItem` 自定义渲染列表项",
-      "kit": "diff:DIFF-001"
+      "kit": "ListProps.RenderItem"
     },
     {
       "name": "rowKey",
@@ -128,7 +128,7 @@
       "table": "List",
       "parent": "list",
       "desc": "当 `renderItem` 自定义渲染列表项有效时，自定义每一行的 `key` 的获取方式",
-      "kit": "diff:DIFF-001"
+      "kit": "ListProps.RowKey"
     },
     {
       "name": "size",
@@ -155,7 +155,7 @@
       "table": "pagination",
       "parent": "pagination",
       "desc": "指定分页显示的位置",
-      "kit": "diff:DIFF-003"
+      "kit": "ListPagination.Position"
     },
     {
       "name": "align",
@@ -164,7 +164,7 @@
       "table": "pagination",
       "parent": "pagination",
       "desc": "指定分页对齐的位置",
-      "kit": "diff:DIFF-003"
+      "kit": "ListPagination.Align"
     },
     {
       "name": "column",
@@ -191,7 +191,7 @@
       "table": "List grid props",
       "parent": "list grid props",
       "desc": "`<576px` 展示的列数",
-      "kit": "diff:DIFF-003"
+      "kit": "ListProps.XS"
     },
     {
       "name": "sm",
@@ -200,7 +200,7 @@
       "table": "List grid props",
       "parent": "list grid props",
       "desc": "`≥576px` 展示的列数",
-      "kit": "diff:DIFF-003"
+      "kit": "ListProps.SM"
     },
     {
       "name": "md",
@@ -209,7 +209,7 @@
       "table": "List grid props",
       "parent": "list grid props",
       "desc": "`≥768px` 展示的列数",
-      "kit": "diff:DIFF-003"
+      "kit": "ListProps.MD"
     },
     {
       "name": "lg",
@@ -218,7 +218,7 @@
       "table": "List grid props",
       "parent": "list grid props",
       "desc": "`≥992px` 展示的列数",
-      "kit": "diff:DIFF-003"
+      "kit": "ListProps.LG"
     },
     {
       "name": "xl",
@@ -227,7 +227,7 @@
       "table": "List grid props",
       "parent": "list grid props",
       "desc": "`≥1200px` 展示的列数",
-      "kit": "diff:DIFF-003"
+      "kit": "ListProps.XL"
     },
     {
       "name": "xxl",
@@ -236,7 +236,7 @@
       "table": "List grid props",
       "parent": "list grid props",
       "desc": "`≥1600px` 展示的列数",
-      "kit": "diff:DIFF-003"
+      "kit": "ListProps.XXL"
     },
     {
       "name": "xxxl",
@@ -245,7 +245,7 @@
       "table": "List grid props",
       "parent": "list grid props",
       "desc": "`≥1920px` 展示的列数",
-      "kit": "diff:DIFF-003"
+      "kit": "ListProps.XXXL"
     },
     {
       "name": "actions",
@@ -495,25 +495,11 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "renderItem 自定义渲染",
-      "official": "renderItem/rowKey 自定义",
-      "kit": "内置 title/desc 渲染",
-      "why": "自定义渲染独立小件"
-    },
-    {
       "id": "DIFF-002",
       "item": "drag-sorting 拖拽排序",
       "official": "drag-sorting 拖拽",
       "kit": "未实现",
       "why": "拖拽排序独立小件"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "pagination/虚拟滚动/响应式",
-      "official": "pagination/virtual/响应式列",
-      "kit": "固定网格",
-      "why": "分页+虚拟+响应式独立小件"
     },
     {
       "id": "DIFF-004",
@@ -593,6 +579,9 @@
         "说明",
         "简单列表",
         "基础列表",
+        "自定义渲染与分页",
+        "虚拟列表",
+        "响应式网格",
         "功能 API 表"
       ],
       "apiRows": 32,
@@ -723,6 +712,79 @@
                 "kind": "fact",
                 "expr": "fact:ls#1.split",
                 "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义渲染与分页",
+        "cases": [
+          {
+            "name": "LS-r1 renderItem+pagination",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "text",
+                "anchor": "ls#2",
+                "substr": "★ Ant Design Title 1"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#2.total",
+                "expect": 5
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#2.page_size",
+                "expect": 2
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#2.page",
+                "expect": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "虚拟列表",
+        "cases": [
+          {
+            "name": "LS-v1 virtual window",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ls#3.total",
+                "expect": 50
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#3.scroll",
+                "expect": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "响应式网格",
+        "cases": [
+          {
+            "name": "LS-g1 responsive grid",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ls#4.grid_cols",
+                "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:ls#5.grid_cols",
+                "expect": 1
               }
             ]
           }

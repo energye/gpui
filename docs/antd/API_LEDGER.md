@@ -2078,3 +2078,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/collapse_props.go` / `collapse_state.go` / `collapse_render.go` | `CollapseProps` +`ExpandIcon func(active bool) Widget`；`CollapseItem` +`ExtraWidget Widget` | custom expand icon 以状态层 overlay 叠在自绘 header 上（hitTransparent，不吞点击），active 驱动图标；默认箭头停绘；ExtraWidget 右对齐 overlay；锚 `TrackID#icon-<key>`/`#extra-<key>` |
+
+## 2026-12-08 修订（W4 List：renderItem/pagination/虚拟/响应式）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/list_props.go` / `list_render.go` / `list_state.go` | `ListProps` +`RenderItem func(item,index) Widget`/`RowKey`/`Pagination *ListPagination`/`Virtual`/`Height`/`GridColumnMap`/`Screens`/`XS..XXXL`/`Controller`；+`ListPagination{Current,PageSize,ShowTotal,ShowSizeChanger,Position,Align,OnChange}`；+`ListController`；`ListInstance.ItemRect/ScrollOffset`；`ListGridColumn` | renderItem Widget overlay（行锚 TrackID#item<key>）；分页组合复用 Pagination（position top/bottom、align）；Virtual 自绘窗口（ScrollY+VirtualRange 只画可见行，wheel 滚动）；响应式列显式字段/Map 经 MatchScreenInt |

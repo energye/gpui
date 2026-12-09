@@ -11,8 +11,8 @@ import (
 
 func TestListFixtures_DriftGuard(t *testing.T) {
 	fx := lsFixtures()
-	if len(fx) != 2 {
-		t.Fatalf("fixtures = %d want 2", len(fx))
+	if len(fx) != 6 {
+		t.Fatalf("fixtures = %d want 6", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "ls#"+itoa(i) {
@@ -34,8 +34,8 @@ func TestListFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 4 {
-		t.Fatalf("sections = %d want 4", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 7 {
+		t.Fatalf("sections = %d want 7", len(spec.Case.Structure.Sections))
 	}
 	facts := namespacedFacts(uitest.ThemeTokens("default"))
 	n := 0
