@@ -16,26 +16,34 @@ import "strings"
 
 // MentionsProps configures one Mentions.
 type MentionsProps struct {
-	Options       []SelectOption
-	Value         string
-	ValueSet      bool
-	DefaultValue  string
-	Placeholder   string
-	Size          InputSize
-	Variant       InputVariant
-	VariantSet    bool
-	Status        InputStatus
-	Disabled      bool
+	Options      []SelectOption
+	Value        string
+	ValueSet     bool
+	DefaultValue string
+	Placeholder  string
+	Size         InputSize
+	Variant      InputVariant
+	VariantSet   bool
+	Status       InputStatus
+	Disabled     bool
 	// ReadOnly 只读：可聚焦/选中，但不可编辑、不出 @ 建议（官方 readonly）。
-	ReadOnly      bool
-	AllowClear    bool
-	Prefix        string // 触发关键字，默认 @
-	Split         string // 选中前后分隔符，默认空格
+	ReadOnly   bool
+	AllowClear bool
+	// Prefix 单触发关键字（官方 prefix string 形态；默认 @）。
+	Prefix string
+	// Prefixes 多个触发关键字（官方 prefix string[] 形态）；非空时覆盖 Prefix。
+	Prefixes []string
+	Split    string // 选中前后分隔符，默认空格
 	// Placement 弹层方向（官方 placement）：bottom(默认)/top/bottomLeft/topLeft/
 	// bottomRight/topRight/left/right；空=bottom。
-	Placement     string
-	Rows          int
-	Width         float64
+	Placement string
+	Rows      int
+	// AutoSize enables content-height growth (official autoSize true/object);
+	// MinRows/MaxRows clamp the measured line count (0 = defaults 2/6).
+	AutoSize bool
+	MinRows  int
+	MaxRows  int
+	Width    float64
 	// Loading shows the async-loading row instead of suggestions (official
 	// async demo `loading`; rc-mentions silent: Enter does not select).
 	Loading bool
@@ -51,16 +59,16 @@ type MentionsProps struct {
 	NotFoundContentSet bool
 	// ValidateSearch decides whether typed text starts a mention search
 	// (official validateSearch; default = text does not contain split).
-	ValidateSearch   func(text, split string) bool
-	OnChange         func(string)
-	OnSearch         func(string, string)
-	OnSelect         func(SelectOption, string)
-	OnClear          func()
-	OnOpenChange     func(bool)
-	OnFocus          func()
-	OnBlur           func()
-	OnPopupScroll    func(offset float64)
-	TrackID          string
+	ValidateSearch func(text, split string) bool
+	OnChange       func(string)
+	OnSearch       func(string, string)
+	OnSelect       func(SelectOption, string)
+	OnClear        func()
+	OnOpenChange   func(bool)
+	OnFocus        func()
+	OnBlur         func()
+	OnPopupScroll  func(offset float64)
+	TrackID        string
 }
 
 // DefaultMentionsProps returns antd 6.5.1 aligned defaults.
@@ -71,17 +79,34 @@ func DefaultMentionsProps() MentionsProps {
 		Prefix:  "@",
 		Split:   " ",
 		Rows:    3,
+		MinRows: 2,
+		MaxRows: 6,
 		Width:   240,
 	}
 }
 
-// MentionsPrefix returns the effective trigger prefix.
-func MentionsPrefix(p MentionsProps) string {
-	if p.Prefix != "" {
-		return p.Prefix
+// MentionsPrefixes returns the effective trigger prefix list (official
+// prefix string | string[]): Prefixes wins, then Prefix, then "@".
+func MentionsPrefixes(p MentionsProps) []string {
+	if len(p.Prefixes) > 0 {
+		out := make([]string, 0, len(p.Prefixes))
+		for _, prefix := range p.Prefixes {
+			if prefix != "" {
+				out = append(out, prefix)
+			}
+		}
+		if len(out) > 0 {
+			return out
+		}
 	}
-	return "@"
+	if p.Prefix != "" {
+		return []string{p.Prefix}
+	}
+	return []string{"@"}
 }
+
+// MentionsPrefix returns the first effective trigger prefix（单前缀兼容口）.
+func MentionsPrefix(p MentionsProps) string { return MentionsPrefixes(p)[0] }
 
 // MentionsSplit returns the effective split separator.
 func MentionsSplit(p MentionsProps) string {

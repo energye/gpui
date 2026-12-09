@@ -4919,3 +4919,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/masonry` 绿；四主题双车道+指纹 0 红；api-audit 11 implemented/2 diff/red=0；coverage PASS（7 分区 cases=17 apiRows=13）；validate OK；DIFF_BACKLOG 130→129（C11-A 19 / 真实 111→110），Masonry DIFF-002 清。
 - **未做（如实标注）**：classNames/styles（DIFF-001）保留 C11；Fresh 为 Build 驱动重测，不是 DOM ResizeObserver 的异步像素观察；自动测量使用独立测量树，stateful item 的测量/实树状态不共享。
 - **提交**：本提交（`[组件] W4 Masonry：自动测高 + Fresh 重测`）。
+
+### W4 Mentions 片：autoSize + prefix 数组（2026-12-09）
+
+- **实现**：`MentionsProps` +`AutoSize/MinRows/MaxRows`（内容行数/换行测量，min/max 钳制，Box 高度同步）；`Prefixes []string`（官方 string[]，`MentionsPrefixes` 返回有效数组，`MentionsPrefix` 取首个兼容）；触发/过滤/OnSearch/OnSelect 改用实际命中的前缀。示例 f1 改双前缀 `["@","#"]`，f2 改 autoSize（4 行默认，高度 96），补单测 `TestMentionsPrefixArray`/`TestMentionsAutoSizeHeight`。
+- **冗余复盘**：autoSize 复用现有 `MentionsInstance.height()` + textinput 行数读取，不新建 textarea；prefix 数组复用 `MentionsGetMentions` 已有 []string 面，只统一触发查询；高度更新在既有 refresh/canvas 路径，不新增节点。
+- **根因与修复层**：根因=Rows 固定高、Prefix 单 string；官方 autoSize 内容高与 string[] prefix 没有 typed 入口；修复在 Mentions props/render 组件层，未在示例用固定 Rows/单前缀绕过。
+- **方案取舍**：autoSize 以文本布局 LineCount 优先、换行数兜底（桌面无 DOM measure）；`AutoSize` 是 bool+Min/MaxRows typed 组合（官方 true|object）；`Prefixes` 非空覆盖 `Prefix`，`MentionsPrefix` 保留首个兼容口。
+- **完美形态四象限**：逻辑 单测 U（`TestMentionsPrefixArray`/`TestMentionsAutoSizeHeight`）；视觉 Mentions 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 B-men2 `#` 触发并插入 `1 `、MEN-p1 prefix_count=2、MEN-m1 autoSize height=96；动态 autoSize 随文本行数重排。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/mentions` 绿；四主题双车道+指纹 0 红；api-audit 22 implemented/9 diff/red=0；coverage PASS（12 分区 cases=30 apiRows=31）；validate OK；DIFF_BACKLOG 129→127（C11-A 19 / 真实 110→108），Mentions DIFF-006/007 清。
+- **未做（如实标注）**：classNames/styles/IME 平台面（DIFF-003/004/005）保留；autoSize 以 Build 时文本行数测量，不是 DOM textarea 的实时测量；async loading 动效/资产（DIFF-009）保留。
+- **提交**：本提交（`[组件] W4 Mentions：autoSize + prefix 数组`）。

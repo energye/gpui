@@ -60,6 +60,11 @@ type MentionsInstance struct {
 func BuildMentions(ctx ScopeCtx, p MentionsProps) *MentionsInstance {
 	c := ctx.Normalize()
 	in := &MentionsInstance{props: p, ctx: c, active: -1, popupID: "men-popup-" + p.TrackID}
+	if p.ValueSet {
+		in.search = p.Value
+	} else if p.DefaultValue != "" {
+		in.search = p.DefaultValue
+	}
 	in.r = ResolveSelect(c.Theme, SelectProps{Size: p.Size, Variant: p.Variant, VariantSet: p.VariantSet, Status: p.Status})
 	in.refresh()
 	return in
@@ -83,29 +88,63 @@ func (in *MentionsInstance) height() float64 {
 	if rows <= 0 {
 		rows = 3
 	}
+	if in.props.AutoSize {
+		rows = in.autoRows()
+		minRows := in.props.MinRows
+		if minRows <= 0 {
+			minRows = 2
+		}
+		if rows < minRows {
+			rows = minRows
+		}
+		if in.props.MaxRows > 0 && rows > in.props.MaxRows {
+			rows = in.props.MaxRows
+		}
+	}
 	return float64(rows)*in.r.FontSize*in.ctx.Theme.LineHeight + in.r.PadBlock*2
 }
+
+// autoRows resolves the content line count for autoSize (layout line count
+// when available, newline fallback before the first layout).
+func (in *MentionsInstance) autoRows() int {
+	if in.box != nil {
+		if lay := in.box.TextLayout(); lay != nil && lay.LineCount() > 0 {
+			return lay.LineCount()
+		}
+	}
+	if in.search == "" {
+		return 1
+	}
+	return strings.Count(in.search, "\n") + 1
+}
+
+// Height reports the current trigger height (facts/tests).
+func (in *MentionsInstance) Height() float64 { return in.height() }
 
 // mentionQuery reports whether the caret sits in an active mention token and,
 // if so, the text typed after the prefix (used to filter suggestions).
 // Official validateSearch(text, split) decides validity; default = the text
 // after the prefix does not contain the split separator yet.
-func (in *MentionsInstance) mentionQuery(txt string) (bool, string) {
-	prefix := MentionsPrefix(in.props)
-	idx := strings.LastIndex(txt, prefix)
-	if idx < 0 {
-		return false, ""
+func (in *MentionsInstance) mentionQuery(txt string) (bool, string, string) {
+	bestIdx, hitPrefix := -1, ""
+	for _, prefix := range MentionsPrefixes(in.props) {
+		if idx := strings.LastIndex(txt, prefix); idx > bestIdx || (idx == bestIdx && len(prefix) > len(hitPrefix)) {
+			bestIdx, hitPrefix = idx, prefix
+		}
 	}
-	after := txt[idx+len(prefix):]
+	if bestIdx < 0 {
+		return false, "", ""
+	}
+	after := txt[bestIdx+len(hitPrefix):]
 	split := MentionsSplit(in.props)
 	valid := !strings.Contains(after, split)
 	if in.props.ValidateSearch != nil {
 		valid = in.props.ValidateSearch(after, split)
 	}
 	if !valid {
-		return false, ""
+		return false, "", ""
 	}
-	return true, after
+	return true, after, hitPrefix
 }
 
 // filteredOptions returns suggestions matching the active mention query.
@@ -118,7 +157,7 @@ func (in *MentionsInstance) filteredOptions() []SelectOption {
 	if !in.open {
 		return in.props.Options
 	}
-	_, q := in.mentionQuery(in.search)
+	_, q, _ := in.mentionQuery(in.search)
 	if q == "" {
 		return in.props.Options
 	}
@@ -188,6 +227,8 @@ func (in *MentionsInstance) refresh() {
 			in.search = in.props.Value
 			in.ed.SetTextSimple(in.search)
 		}
+		in.box.FixedWidth = w - in.r.PadInline*2
+		in.box.FixedHeight = h - in.r.PadBlock*2
 	}
 
 	if in.ed != nil {
@@ -316,13 +357,13 @@ func (in *MentionsInstance) onTextChanged(txt string) {
 	if in.props.OnChange != nil {
 		in.props.OnChange(txt)
 	}
-	active, q := in.mentionQuery(txt)
+	active, q, prefix := in.mentionQuery(txt)
 	if active {
 		if !in.searchActive || q != in.lastSearchQ {
 			in.searchActive = true
 			in.lastSearchQ = q
 			if in.props.OnSearch != nil {
-				in.props.OnSearch(q, MentionsPrefix(in.props))
+				in.props.OnSearch(q, prefix)
 			}
 		}
 	} else {
@@ -465,7 +506,10 @@ func (in *MentionsInstance) selectOption(o SelectOption) {
 	if !in.open {
 		return
 	}
-	prefix := MentionsPrefix(in.props)
+	active, _, prefix := in.mentionQuery(in.search)
+	if !active {
+		return
+	}
 	split := MentionsSplit(in.props)
 	txt := in.search
 	idx := strings.LastIndex(txt, prefix)

@@ -2128,3 +2128,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/masonry_props.go` / `masonry_widget.go` | `MasonryItem.Height`/`MasonryChild.Height` 文档改为 0=自动测高；`MasonryState.measured` 缓存；`measureItem` 独立 element tree 测自然高；`Fresh` 每次 Build 重测 | 自动高度测量 + Fresh 重排；显式 Height 优先；无新引擎节点 |
+
+## 2026-12-09 修订（W4 Mentions：autoSize + prefix 数组）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/mentions_props.go` / `mentions_render.go` | `MentionsProps` +`AutoSize bool`/`MinRows int`/`MaxRows int`/`Prefixes []string`；+`MentionsPrefixes`；`MentionsInstance.Height/autoRows`；mentionQuery 返回实际前缀 | autoSize 按文本行数/换行测量并 min/max 钳制；prefix string[] 驱动触发/过滤/OnSearch/OnSelect |

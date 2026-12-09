@@ -68,7 +68,7 @@
 - InputNumber：bordered/classNames、formatter info 参数 🟡 2026-12-09（bordered/formatter info 已接；classNames C11 余）
 - Layout：responsive breakpoint、custom trigger/zero-width ✅ 2026-12-09（响应式沿 A4；TriggerWidget/零宽浮动 trigger 已接；DIFF-003 清，classNames C11 余）
 - Masonry：fresh 尺寸监听/自动高度测量 ✅ 2026-12-09（Height=0 自动测高 + Fresh Build 重测；DIFF-002 清）
-- Mentions：autoSize、prefix 数组
+- Mentions：autoSize、prefix 数组 ✅ 2026-12-09（AutoSize/MinRows/MaxRows + Prefixes string[]；DIFF-006/007 清）
 - Pagination：classNames/itemRender/responsive
 - Slider：tooltip 平台面 typed 配置
 - Switch：按压 inner 文字微移
@@ -144,7 +144,7 @@
 | --- | ---: | --- |
 | A1–A7 共享能力 | 7 | 🟡 进行中（A3/A4/A6/A7 完成；A5 内核+三组件收敛；A1 框架+Button pilot；A2 Virtual + PopupMatchWidth/Overflow + Form 级联首批） |
 | B1 大组件专属 | 约 18 | 🟩 本阶段片全部落地（2026-12-08 Button 片 Group/loading delay/linear-gradient；Table 片分页多位置 + 筛选 tree/search/onClose/sorter tooltip（filterDropdownProps 余）；Radio 片 orientation/vertical+block+-1px 折叠；Descriptions 片 span filled/响应式 span/item labelStyle；Statistic 片 countup 启动路径；Calendar 片键盘焦点导航；Timeline 片 horizontal/titleSpan/placement（variant 余）；Form 片 scrollToFirstError/List drag + fields 受控（defaultField 余）） |
-| B2 小组件专属 | 约 25+ | 🟡 进行中（2026-12-08 W4 Alert custom title/icon + 对齐 styles；Checkbox children/Group span；Collapse custom expandIcon/extra；List renderItem/分页/虚拟/响应式；Steps iconRender；Menu item Label/Extra Widget；Drawer 多级/resizable（2026-12-09）；Input OTP 函数分隔符/裁剪（2026-12-09）；InputNumber bordered/formatter info（2026-12-09）；Layout 自定义 trigger/零宽（2026-12-09）；Masonry 自动测高/Fresh（2026-12-09）；余 W4 其余项…） |
+| B2 小组件专属 | 约 25+ | 🟡 进行中（2026-12-08 W4 Alert custom title/icon + 对齐 styles；Checkbox children/Group span；Collapse custom expandIcon/extra；List renderItem/分页/虚拟/响应式；Steps iconRender；Menu item Label/Extra Widget；Drawer 多级/resizable（2026-12-09）；Input OTP 函数分隔符/裁剪（2026-12-09）；InputNumber bordered/formatter info（2026-12-09）；Layout 自定义 trigger/零宽（2026-12-09）；Masonry 自动测高/Fresh（2026-12-09）；Mentions autoSize/prefix 数组（2026-12-09）；余 W4 其余项…） |
 | C 接线复用 | 10 类 | ⬜ 未开工 |
 | D1 假账/误分类去账 | 22 行 | 🟩 已完成（2026-12-08：backlog 193→171；spec differences 已删；误分类 3 条并入白名单） |
 | D2 追加非组件项剔除 | 7 类 | 🟩 已完成（2026-12-08：农历/CountUp/QrCode Popover/Upload 预览/icon-divider RTL 断言已移出组件待办；Tag Group wrap 改归 Flex.Wrap 接线） |

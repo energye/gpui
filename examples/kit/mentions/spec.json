@@ -39,7 +39,7 @@
       "table": "Mentions",
       "parent": "mentions",
       "desc": "自适应内容高度，可设置为 true | false 或对象：{ minRows: 2, maxRows: 6 }",
-      "kit": "diff:DIFF-006"
+      "kit": "MentionsProps.AutoSize/MinRows/MaxRows"
     },
     {
       "name": "classNames",
@@ -102,7 +102,7 @@
       "table": "Mentions",
       "parent": "mentions",
       "desc": "设置触发关键字",
-      "kit": "MentionsProps.Prefix"
+      "kit": "MentionsProps.Prefix/Prefixes"
     },
     {
       "name": "split",
@@ -813,20 +813,6 @@
       "official": "option 节点级 class/style/label/key",
       "kit": "映射为 SelectOption（Label/Value/Disabled）；className/style 挂 C11；label 富文本节点降为文本（同 Segmented DIFF-005 口径）",
       "why": "Option 是数据源结构，非组件 props"
-    },
-    {
-      "id": "DIFF-006",
-      "item": "autoSize 自适应高度",
-      "official": "autoSize true|{minRows,maxRows} 按内容增高",
-      "kit": "当前以 Rows 定高（多行卡 ≈ 官方 autoSize 视觉）；按内容/换行自适应未接文本测量",
-      "why": "能力增量（待编辑器换行测量接线）"
-    },
-    {
-      "id": "DIFF-007",
-      "item": "prefix 数组（string[]）",
-      "official": "prefix: string | string[]",
-      "kit": "单前缀字符串已支持（prefix 卡）；多前缀数组未支持",
-      "why": "能力增量（getLastMeasureIndex 多前缀扫描）"
     },
     {
       "id": "DIFF-008",
@@ -1554,6 +1540,11 @@
                 "expr": "fact:men#1.option_count",
                 "expect": 3,
                 "note": "自定义前缀卡 3 选项"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#1.prefix_count",
+                "expect": 2
               }
             ]
           }
@@ -1570,6 +1561,16 @@
                 "kind": "fact",
                 "expr": "fact:men#2.rows",
                 "expect": 4
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#2.auto_size",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:men#2.mentions_height",
+                "expect": 96
               }
             ]
           }

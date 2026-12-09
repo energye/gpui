@@ -56,10 +56,10 @@ func TestMentionsValidateSearch(t *testing.T) {
 	p.Options = []SelectOption{{Label: "afc163", Value: "afc163"}}
 	in := BuildMentions(DefaultScopeCtx(), p)
 
-	if ok, q := in.mentionQuery("@afc"); !ok || q != "afc" {
+	if ok, q, _ := in.mentionQuery("@afc"); !ok || q != "afc" {
 		t.Fatalf("默认 token 中 query = %v %q", ok, q)
 	}
-	if ok, _ := in.mentionQuery("@afc more"); ok {
+	if ok, _, _ := in.mentionQuery("@afc more"); ok {
 		t.Fatal("默认 split 出现应结束 token")
 	}
 
@@ -67,11 +67,11 @@ func TestMentionsValidateSearch(t *testing.T) {
 	in = BuildMentions(DefaultScopeCtx(), p)
 	in.open = true
 	in.search = "@stop"
-	if ok, _ := in.mentionQuery(in.search); ok {
+	if ok, _, _ := in.mentionQuery(in.search); ok {
 		t.Fatal("自定义 validateSearch 拒绝时应结束 token")
 	}
 	in.search = "@keep"
-	if ok, q := in.mentionQuery(in.search); !ok || q != "keep" {
+	if ok, q, _ := in.mentionQuery(in.search); !ok || q != "keep" {
 		t.Fatalf("自定义 validateSearch 通过时应保持 token，got %v %q", ok, q)
 	}
 }
@@ -147,5 +147,48 @@ func TestMentionsGetMentions(t *testing.T) {
 	}
 	if n := len(MentionsGetMentions("@ only prefix", nil, " ")); n != 0 {
 		t.Fatalf("空 value 不计数，got %d", n)
+	}
+}
+
+// Prefix 数组：多个触发关键字都能打开建议；OnSearch 回传实际命中的前缀。
+func TestMentionsPrefixArray(t *testing.T) {
+	p := DefaultMentionsProps()
+	p.TrackID = "pa"
+	p.Prefixes = []string{"@", "#"}
+	p.Options = []SelectOption{{Label: "v1", Value: "v1"}}
+	var searched string
+	p.OnSearch = func(_, prefix string) { searched = prefix }
+	in := BuildMentions(DefaultScopeCtx(), p)
+	if got := MentionsPrefixes(p); len(got) != 2 || got[0] != "@" || got[1] != "#" {
+		t.Fatalf("prefixes = %v", got)
+	}
+	ok, q, prefix := in.mentionQuery("#v")
+	if !ok || q != "v" || prefix != "#" {
+		t.Fatalf("hash query = %v %q %q", ok, q, prefix)
+	}
+	in.onTextChanged("#v")
+	if searched != "#" {
+		t.Fatalf("onSearch prefix = %q want #", searched)
+	}
+}
+
+// autoSize：默认值多行 → 高度按行数增高；maxRows 钳制且不低于 minRows。
+func TestMentionsAutoSizeHeight(t *testing.T) {
+	base := DefaultMentionsProps()
+	base.TrackID = "as0"
+	base.DefaultValue = "1\n2\n3\n4"
+	in := BuildMentions(DefaultScopeCtx(), base)
+	plain := in.Height()
+	base.AutoSize = true
+	base.MinRows, base.MaxRows = 2, 6
+	in = BuildMentions(DefaultScopeCtx(), base)
+	auto := in.Height()
+	if auto <= plain {
+		t.Fatalf("autoSize height = %v, plain = %v want higher", auto, plain)
+	}
+	base.DefaultValue = "1\n2\n3\n4\n5\n6\n7\n8"
+	in = BuildMentions(DefaultScopeCtx(), base)
+	if got := in.Height(); got != 140 {
+		t.Fatalf("maxRows clamp height = %v want 140", got)
 	}
 }

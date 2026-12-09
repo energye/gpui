@@ -300,7 +300,7 @@ slider         v2     32/32    15/16     13/21     10      PASS(🟩)    ✓(官
 
 **组件范围/顺序（唯一范围源）**：§7.1 roster 列出全部 74 行交付项（71 官方组件 + Util/Theme/Locale 基座）与 2 个官方别名；本节不再维护重复组件清单（旧分期表的组件名清单已并入 roster，历史演进见 HISTORY）。
 
-**差异清零执行队列（2026-12-08 立项）**：剩余差异（源码核验后、经 W1/D2/A3/A4/W3/W4 去账的 129 条）按 [COMPONENT_DIFF_CLEAR_PLAN.md](./COMPONENT_DIFF_CLEAR_PLAN.md) 执行——先 W1 去账，再 W2 共享能力 7 项，再 W3/W4 组件专属与接线，最后 W5 全库复核；本文件不重复工作包明细。
+**差异清零执行队列（2026-12-08 立项）**：剩余差异（源码核验后、经 W1/D2/A3/A4/W3/W4 去账的 127 条）按 [COMPONENT_DIFF_CLEAR_PLAN.md](./COMPONENT_DIFF_CLEAR_PLAN.md) 执行——先 W1 去账，再 W2 共享能力 7 项，再 W3/W4 组件专属与接线，最后 W5 全库复核；本文件不重复工作包明细。
 
 **完成队列（单组件串行，机器生成）**：
 1. 先收口所有 `🟡` WIP（当前 ConfigProvider locale 余项）。

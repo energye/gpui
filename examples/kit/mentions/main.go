@@ -10,7 +10,7 @@
 
 // Mentions 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
 // 官方回调（onFocus/onBlur/onPopupScroll）、filterOption/validateSearch/notFoundContent/
-// loading（异步加载）已实现；classNames(C11-B)/autoSize 能力增量/多前缀数组 挂账。
+// loading（异步加载）已实现；autoSize 自适应/多前缀数组已接；classNames(C11-B) 挂账。
 //
 //	go run ./examples/kit/mentions [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -51,13 +51,13 @@ const (
 )
 
 var (
-	menWin       *kit.Window
-	menLive0     bool
-	menLive0Text string
-	menLive1Text string
-	menLive5Text string
-	menFocusFired bool
-	menBlurFired  bool
+	menWin          *kit.Window
+	menLive0        bool
+	menLive0Text    string
+	menLive1Text    string
+	menLive5Text    string
+	menFocusFired   bool
+	menBlurFired    bool
 	menAsyncLoading bool
 	menAsyncUsers   int
 )
@@ -90,13 +90,16 @@ func menFixtures() []menFixture {
 	f1 := def
 	f1.TrackID = "men#1"
 	f1.Options = menOptions("1", "2", "3")
-	f1.Prefix = "#"
+	f1.Prefixes = []string{"@", "#"}
 	f1.OnChange = func(s string) { menLive1Text = s }
 
 	f2 := def
 	f2.TrackID = "men#2"
 	f2.Options = menOptions("a", "b", "c")
 	f2.Rows = 4
+	f2.AutoSize = true
+	f2.MinRows, f2.MaxRows = 2, 6
+	f2.DefaultValue = "1\n2\n3\n4"
 
 	f3 := def
 	f3.TrackID = "men#3"
@@ -201,6 +204,7 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	for i, f := range menFixtures() {
 		id := fmt.Sprintf("men#%d.", i)
 		out[id+"prefix"] = kit.MentionsPrefix(f.Props)
+		out[id+"prefix_count"] = float64(len(kit.MentionsPrefixes(f.Props)))
 		out[id+"split"] = kit.MentionsSplit(f.Props)
 		out[id+"rows"] = float64(f.Props.Rows)
 		out[id+"size"] = string(f.Props.Size)
@@ -215,6 +219,8 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		out[id+"height"] = r.Height
 		if inst := kit.BuildMentions(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
+			out[id+"mentions_height"] = inst.Height()
+			out[id+"auto_size"] = f.Props.AutoSize
 		}
 	}
 	out["men#0.is_open"] = menLive0
@@ -237,7 +243,7 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 }
 
 // ---- 异步加载（官方 async）：宿主 onSearch 触发模拟请求（帧计时 600ms 完成，
-	// 无网络/图片资产），loading 期间组件显示加载行。 ----
+// 无网络/图片资产），loading 期间组件显示加载行。 ----
 
 var menAsyncCandidates = []string{"afc163", "zombieJ", "yesmeck", "chris", "lucy"}
 
@@ -374,7 +380,7 @@ func menPageMeta() doc.Meta {
 			"实例模式：多行输入内核 textinput.Box + @ 触发建议下拉叠层；选后拼接 prefix+name+split",
 			"弹层出流 PopupHost（placement/flip）+ 虚拟滚动 + notFound（Empty SIMPLE）+ async loading 行",
 			"回调：onSearch/onSelect/onClear/onFocus/onBlur/onPopupScroll；filterOption/validateSearch 可定制",
-			"差异：classNames/styles(C11-B)、autoSize 自适应高度（能力增量）、prefix 数组（单前缀已支持）、IME 宿主",
+			"差异：classNames/styles(C11-B)、autoSize 自适应高度（真内容行数/换行测量）、prefix 数组（string[] 触发）、IME 宿主",
 		},
 		Demos: []doc.Demo{
 			{Title: menBasic, Note: "官方 basic：@ 提及。", Build: func(ctx kit.BuildContext) kit.Widget { return menRow(menBasic) }},
