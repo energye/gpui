@@ -36,17 +36,18 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	msBasic     = "基础用法"
+	msBasic      = "基础用法"
 	msResponsive = "响应式"
-	msImage     = "图片"
-	msDynamic   = "动态更新"
-	msFresh     = "持续监听"
+	msImage      = "图片"
+	msDynamic    = "动态更新"
+	msFresh      = "持续监听"
 )
 
 var (
 	msDynamicCount = 6
 	msRespBreak    = "lg"
 	msLayoutSig    = ""
+	msFreshGrow    bool
 	msPlacements   = map[string][]kit.MasonryPlacement{}
 )
 
@@ -109,17 +110,23 @@ func msPageMeta(ctx kit.BuildContext) doc.Meta {
 			"未实现：fresh 尺寸监听/classNames/styles（C11）",
 		},
 		Demos: []doc.Demo{
-			{Title: msBasic, Note: "官方 basic：3 列 12 项最短列分配。", Build: func(ctx kit.BuildContext) kit.Widget { return msMount{fn: func(ctx kit.BuildContext, refresh func()) kit.Widget { return msRow(ctx, msBasic) }} }},
+			{Title: msBasic, Note: "官方 basic：3 列 12 项最短列分配。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return msMount{fn: func(ctx kit.BuildContext, refresh func()) kit.Widget { return msRow(ctx, msBasic) }}
+			}},
 			{Title: msResponsive, Note: "官方 responsive：断点切换列数（md/lg）。", Build: func(ctx kit.BuildContext) kit.Widget { return msMount{fn: msResp} }},
-			{Title: msImage, Note: "官方 image：图片项（内存缓冲）。", Build: func(ctx kit.BuildContext) kit.Widget { return msMount{fn: func(ctx kit.BuildContext, refresh func()) kit.Widget { return msImg(ctx) }} }},
+			{Title: msImage, Note: "官方 image：图片项（内存缓冲）。", Build: func(ctx kit.BuildContext) kit.Widget {
+				return msMount{fn: func(ctx kit.BuildContext, refresh func()) kit.Widget { return msImg(ctx) }}
+			}},
 			{Title: msDynamic, Note: "官方 dynamic：按钮新增项（列高重排）。", Build: func(ctx kit.BuildContext) kit.Widget { return msMount{fn: msDyn} }},
-			{Title: msFresh, Note: "官方 fresh：高度变化后重排（显式高度语义）。", Build: func(ctx kit.BuildContext) kit.Widget { return msMount{fn: func(ctx kit.BuildContext, refresh func()) kit.Widget { return msFreshCard(ctx) }} }},
+			{Title: msFresh, Note: "官方 fresh：自动测高 + 点击增高后重新测量重排。", Build: func(ctx kit.BuildContext) kit.Widget { return msMount{fn: msFreshDemo} }},
 		},
 		API: masonryAPITable(),
 	}
 }
 
-type msMount struct{ fn func(ctx kit.BuildContext, refresh func()) kit.Widget }
+type msMount struct {
+	fn func(ctx kit.BuildContext, refresh func()) kit.Widget
+}
 
 func (m msMount) CreateState() kit.State { return &msMountState{m: m} }
 
@@ -168,7 +175,6 @@ func msResp(ctx kit.BuildContext, refresh func()) kit.Widget {
 
 var msRefresh func() = func() {}
 
-
 func msImg(ctx kit.BuildContext) kit.Widget {
 	p := kit.DefaultMasonryProps()
 	p.Columns = 3
@@ -200,15 +206,30 @@ func msDyn(ctx kit.BuildContext, refresh func()) kit.Widget {
 	return kit.ColumnSpacing(8, kit.RowMin(btn), kit.TrackedRect("ms-dyn", kit.Masonry(p)))
 }
 
-func msFreshCard(ctx kit.BuildContext) kit.Widget {
+func msFreshDemo(ctx kit.BuildContext, refresh func()) kit.Widget {
 	p := kit.DefaultMasonryProps()
 	p.Columns = 2
 	p.GapX, p.GapY = 12, 12
 	p.Width = 600
 	p.Fresh = true
-	p.Items = msItems("fresh", 6, func(i int, h float64) kit.Widget { return msTile(ctx, fmt.Sprintf("Fresh %d", i+1), h) })
+	hs := msHeights(6)
+	if msFreshGrow {
+		hs[0] += 60
+	}
+	items := make([]kit.MasonryItem, 0, len(hs))
+	for i, h := range hs {
+		i, h := i, h
+		items = append(items, kit.MasonryItem{Key: fmt.Sprintf("fresh-%d", i+1),
+			Render: func(it kit.MasonryItem) kit.Widget {
+				// 内容高度显式，但 MasonryItem.Height=0 → 走自动测量链。
+				return kit.SizedBox(0, h, kit.TrackedRect("ms-fresh#item-"+itoa(i+1), msTile(ctx, fmt.Sprintf("Fresh %d", i+1), h)))
+			}})
+	}
+	p.Items = items
 	p.OnLayoutChange = func(ps []kit.MasonryPlacement) { msPlacements["fresh"] = ps }
-	return kit.TrackedRect("ms-fresh", kit.Masonry(p))
+	grow := kit.TrackedRect("ms-fresh#grow", kit.Button(kit.ButtonProps{Title: "Grow item 1", Size: kit.ButtonSizeSmall, Variant: kit.ButtonVariantOutlined,
+		OnTap: func() { msFreshGrow = !msFreshGrow; refresh() }}))
+	return kit.ColumnSpacing(8, kit.RowMin(grow), kit.TrackedRect("ms-fresh", kit.Masonry(p)))
 }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
@@ -237,33 +258,58 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 }
 
 func msBasicProps(tokens theme.Tokens) kit.MasonryProps {
-	p := kit.DefaultMasonryProps(); p.Columns = 4; p.GapX, p.GapY = 16, 16; p.Width = 1136
+	p := kit.DefaultMasonryProps()
+	p.Columns = 4
+	p.GapX, p.GapY = 16, 16
+	p.Width = 1136
 	p.Items = msItems("basic", 12, func(i int, h float64) kit.Widget { return kit.SizedBox(0, h, nil) })
 	return p
 }
 func msRespProps() kit.MasonryProps {
-	p := kit.DefaultMasonryProps(); p.ResponsiveColumns = map[string]int{"xs": 1, "sm": 2, "md": 3, "lg": 4}; p.Breakpoint = msRespBreak; p.GapX, p.GapY = 12, 12; p.Width = 900
+	p := kit.DefaultMasonryProps()
+	p.ResponsiveColumns = map[string]int{"xs": 1, "sm": 2, "md": 3, "lg": 4}
+	p.Breakpoint = msRespBreak
+	p.GapX, p.GapY = 12, 12
+	p.Width = 900
 	p.Items = msItems("resp", 8, func(i int, h float64) kit.Widget { return kit.SizedBox(0, h, nil) })
 	return p
 }
 func msImgProps() kit.MasonryProps {
-	p := kit.DefaultMasonryProps(); p.Columns = 3; p.GapX, p.GapY = 16, 16; p.Width = 900
+	p := kit.DefaultMasonryProps()
+	p.Columns = 3
+	p.GapX, p.GapY = 16, 16
+	p.Width = 900
 	p.Items = msItems("img", 6, func(i int, h float64) kit.Widget { return kit.SizedBox(0, h, nil) })
 	return p
 }
 func msDynProps() kit.MasonryProps {
-	p := kit.DefaultMasonryProps(); p.Columns = 3; p.GapX, p.GapY = 16, 16; p.Width = 900
+	p := kit.DefaultMasonryProps()
+	p.Columns = 3
+	p.GapX, p.GapY = 16, 16
+	p.Width = 900
 	p.Items = msItems("dyn", msDynamicCount, func(i int, h float64) kit.Widget { return kit.SizedBox(0, h, nil) })
 	return p
 }
 func msFreshProps() kit.MasonryProps {
-	p := kit.DefaultMasonryProps(); p.Columns = 2; p.GapX, p.GapY = 12, 12; p.Width = 600; p.Fresh = true
-	p.Items = msItems("fresh", 6, func(i int, h float64) kit.Widget { return kit.SizedBox(0, h, nil) })
+	p := kit.DefaultMasonryProps()
+	p.Columns = 2
+	p.GapX, p.GapY = 12, 12
+	p.Width = 600
+	p.Fresh = true
+	hs := msHeights(6)
+	if msFreshGrow {
+		hs[0] += 60
+	}
+	items := make([]kit.MasonryItem, 0, len(hs))
+	for i, h := range hs {
+		items = append(items, kit.MasonryItem{Key: fmt.Sprintf("fresh-%d", i+1), Height: h})
+	}
+	p.Items = items
 	return p
 }
 
 type headlessController struct {
-	tokens theme.Tokens
+	tokens  theme.Tokens
 	refresh func()
 }
 

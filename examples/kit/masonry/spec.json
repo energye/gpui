@@ -47,7 +47,7 @@
       "table": "Masonry",
       "parent": "masonry",
       "desc": "是否持续监听子项尺寸变化",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Fresh"
     },
     {
       "name": "gutter",
@@ -227,13 +227,6 @@
       "official": "CSS 类/行内样式钩子",
       "kit": "C11 不入面",
       "why": "C11"
-    },
-    {
-      "id": "DIFF-002",
-      "item": "fresh 尺寸监听 / 自动高度测量",
-      "official": "ResizeObserver 持续监听子项高度",
-      "kit": "项高度显式（高度字段）；fresh 语义保留不做监听",
-      "why": "平台语义/分期"
     }
   ],
   "benchmark": {
@@ -563,6 +556,40 @@
                 "kind": "fact",
                 "expr": "fact:ms.fresh.height",
                 "expect": 404
+              }
+            ]
+          },
+          {
+            "name": "MS-f2 点击增高重排",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "ms-fresh#grow"
+              },
+              {
+                "click": {
+                  "anchor": "ms-fresh#grow",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:3"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:ms.fresh.height",
+                "expect": 424
+              },
+              {
+                "kind": "exists",
+                "anchor": "ms-fresh#item-1",
+                "min": 1
               }
             ]
           }

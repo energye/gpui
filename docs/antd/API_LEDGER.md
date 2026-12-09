@@ -2122,3 +2122,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/layout_props.go` / `layout_theme.go` / `layout_widget.go` | `SiderProps` +`TriggerWidget Widget`/`ZeroWidthTriggerStyle *SiderZeroWidthTriggerStyle`；+`SiderZeroWidthTriggerStyle{Top,Width,Height,Background,Color,Radius}`；`LayoutResolved` +`ZeroTriggerWidth/Height/Radius`；`SiderInstance.TriggerRect/ZeroWidth`；`state` 持有 custom trigger element tree；零宽 trigger TrackNode | `collapsedWidth==0` 零宽浮动 trigger（40×40/top header/贴边/点击切换）；custom Widget trigger 在底部/零宽浮层渲染；断点 below 仍显示 |
+
+## 2026-12-09 修订（W4 Masonry：自动高度测量 + Fresh 重测）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/masonry_props.go` / `masonry_widget.go` | `MasonryItem.Height`/`MasonryChild.Height` 文档改为 0=自动测高；`MasonryState.measured` 缓存；`measureItem` 独立 element tree 测自然高；`Fresh` 每次 Build 重测 | 自动高度测量 + Fresh 重排；显式 Height 优先；无新引擎节点 |

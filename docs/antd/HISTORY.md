@@ -4908,3 +4908,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/layout` 绿；四主题双车道+指纹 0 红；api-audit 13 implemented/2 diff/red=0；coverage PASS（6 分区 cases=15 apiRows=15）；validate OK；DIFF_BACKLOG 131→130（C11-A 19 / 真实 112→111），Layout DIFF-003 清。
 - **未做（如实标注）**：classNames/styles（DIFF-002）保留 C11；零宽 trigger 的任意 CSSProperties 只实现 typed 子集；Sider 右侧布局的 reverseArrow/零宽位置为几何近似（示例左侧默认）。
 - **提交**：本提交（`[组件] W4 Layout：自定义 trigger + 零宽 trigger`）。
+
+### W4 Masonry 片：自动高度测量 + Fresh 重测（2026-12-09）
+
+- **实现**：`MasonryItem.Height`/`MasonryChild.Height` 0 时按 `Render/ItemRender` 内容自动测量（独立 element tree，按列宽约束 layout 取自然高）；`Fresh=true` 每次 Build 重新测量，`fresh=false` 使用首次测量缓存；示例 fresh 卡改为自动测高 + “Grow item 1”按钮，增高后重排（404→424）。
+- **冗余复盘**：测高复用 `MasonryLayout` 最短列算法与现有 Stack/Positioned 渲染，不新增引擎节点；`Fresh` 复用组件的 Build 生命周期，不另建 observer/ticker；单测直接复用 `HeadlessTree` 布局。
+- **根因与修复层**：根因=高度只接受显式字段，`Fresh` 是未消费字段；官方需要内容测量与 fresh 重测；修复在 `masonry_props.go` / `masonry_widget.go` 组件层，未在示例层用固定高度绕过（fresh 示例 Height=0）。
+- **方案取舍**：桌面无 DOM ResizeObserver，`Fresh` 以“每次 Build 重测”实现等价、宿主需在内容变化时触发布局重建；自动测量用 detached element tree（stateful itemRender 的测量树与实树状态分离，仅用于尺寸）；显式 Height 优先、不进入测量。
+- **完美形态四象限**：逻辑 单测 U（`TestMasonryAutoHeightMeasurement`/`TestMasonryFreshReMeasure`）；视觉 Masonry 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 MS-f2 点击 Grow 后高度 404→424；动态 fresh 重排。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/masonry` 绿；四主题双车道+指纹 0 红；api-audit 11 implemented/2 diff/red=0；coverage PASS（7 分区 cases=17 apiRows=13）；validate OK；DIFF_BACKLOG 130→129（C11-A 19 / 真实 111→110），Masonry DIFF-002 清。
+- **未做（如实标注）**：classNames/styles（DIFF-001）保留 C11；Fresh 为 Build 驱动重测，不是 DOM ResizeObserver 的异步像素观察；自动测量使用独立测量树，stateful item 的测量/实树状态不共享。
+- **提交**：本提交（`[组件] W4 Masonry：自动测高 + Fresh 重测`）。

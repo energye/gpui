@@ -1,6 +1,10 @@
 package kit
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/energye/gpui/ui/rendering"
+)
 
 // TestMasonryLayout_ShortestColumn pins waterfall placement: items go to the
 // currently shortest column and onLayoutChange placement matches.
@@ -59,5 +63,64 @@ func TestMasonry_ExplicitColumn(t *testing.T) {
 	pls, _ := MasonryLayout(items, 3, 0, 0, 300)
 	if pls[0].Column != 2 {
 		t.Fatalf("forced column = %d, want 2 (1-based→0-based)", pls[0].Column)
+	}
+}
+
+// 自动测高：Height=0 的项按 itemRender 实际内容高度参与最短列布局。
+func TestMasonryAutoHeightMeasurement(t *testing.T) {
+	var got []MasonryPlacement
+	p := DefaultMasonryProps()
+	p.Columns = 2
+	p.GapY = 10
+	p.Width = 300
+	p.Items = []MasonryItem{
+		{Key: "a", Render: func(MasonryItem) Widget { return SizedBox(0, 70, nil) }},
+		{Key: "b", Render: func(MasonryItem) Widget { return SizedBox(0, 40, nil) }},
+	}
+	p.OnLayoutChange = func(ps []MasonryPlacement) { got = append([]MasonryPlacement(nil), ps...) }
+	root, release := HeadlessTree(Masonry(p), 400, 1000)
+	defer release()
+	if root == nil || len(got) != 2 {
+		t.Fatalf("placements = %d root=%v", len(got), root != nil)
+	}
+	if got[0].H != 70 || got[1].H != 40 {
+		t.Fatalf("auto heights = %v/%v want 70/40", got[0].H, got[1].H)
+	}
+}
+
+// Fresh=true 时内容高度变化触发重新测量；false 使用首次测高缓存。
+func TestMasonryFreshReMeasure(t *testing.T) {
+	grow := false
+	var got []MasonryPlacement
+	p := DefaultMasonryProps()
+	p.Columns = 1
+	p.Width = 200
+	p.Fresh = true
+	p.Items = []MasonryItem{{Key: "a", Render: func(MasonryItem) Widget {
+		h := 40.0
+		if grow {
+			h = 120
+		}
+		return SizedBox(0, h, nil)
+	}}}
+	p.OnLayoutChange = func(ps []MasonryPlacement) { got = append([]MasonryPlacement(nil), ps...) }
+	tree := newElementTree(DefaultScopeCtx(), Masonry(p))
+	defer tree.Unmount()
+	layout := func() {
+		ro := tree.RenderObject()
+		if ro == nil {
+			t.Fatal("nil masonry root")
+		}
+		ro.Layout(rendering.Constraints{MinWidth: 0, MaxWidth: 200, MinHeight: 0, MaxHeight: 1000})
+	}
+	layout()
+	if len(got) != 1 || got[0].H != 40 {
+		t.Fatalf("initial auto height = %#v want 40", got)
+	}
+	grow = true
+	tree.SetRoot(Masonry(p))
+	layout()
+	if len(got) != 1 || got[0].H != 120 {
+		t.Fatalf("fresh auto height = %#v want 120", got)
 	}
 }

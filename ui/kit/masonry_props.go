@@ -15,9 +15,9 @@ package kit
 
 // MasonryItem is one waterfall entry（官方 MasonryItem）.
 type MasonryItem struct {
-	Key    string
-	Data   any
-	// Height 项高度（官方 MasonryItem.height）.
+	Key  string
+	Data any
+	// Height 项高度（官方 MasonryItem.height）；0 时按 Render 内容自动测量.
 	Height float64
 	// Column 强制所在列（官方 MasonryItem.column；0 = 自动最短列）.
 	Column int
@@ -49,12 +49,13 @@ type MasonryProps struct {
 	ItemRender func(item MasonryItem) Widget
 	// Children 自定义内容（官方 children 优先；与 Items 同时给时 Children 追加为无高度项）.
 	Children []MasonryChild
-	// Fresh 持续监听子项尺寸变化（官方 fresh；桌面显式高度下仅语义保留）.
+	// Fresh 持续监听子项尺寸变化（官方 fresh）：true 时每次 Build 重新测高，
+	// 供内容高度变化（如交互/资源加载）后的重排；false 使用首次测量缓存.
 	Fresh bool
 	// OnLayoutChange 布局回调（官方 onLayoutChange）.
 	OnLayoutChange func(placements []MasonryPlacement)
 	// Width 瀑布流宽度（栅格列宽基准；默认 900）.
-	Width float64
+	Width   float64
 	TrackID string
 }
 
