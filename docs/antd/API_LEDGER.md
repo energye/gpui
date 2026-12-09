@@ -2152,3 +2152,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/spin_props.go` / `spin_state.go` | `SpinProps` +`Indicator Widget`/`Children []Widget`；spinState 包裹内容 Stack+Center | 自定义指示符替代内置 spinner；children spin 时居中叠层、不 spin 时仅内容；fullscreen 近似面保留 |
+
+## 2026-12-09 修订（W4 Splitter：collapsible/draggerIcon/doubleClick）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/splitter_props.go` / `splitter_render.go` / `splitter_state.go` | `SplitterPanel` +`CollapsibleStart/CollapsibleEnd`；`SplitterProps` +`DraggerIcon Widget`/`OnCollapse`/`OnDraggerDoubleClick`；`SplitterInstance` collapse zones/collapseAt；state 每 bar draggerIcon element tree | 折叠/恢复与 onCollapse；自定义拖拽图标；300ms 双击回调 |

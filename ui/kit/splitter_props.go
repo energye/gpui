@@ -19,7 +19,11 @@ type SplitterPanel struct {
 	MaxPct         float64
 	Resizable      bool
 	ResizableSet   bool
-	Collapsible    bool
+	// Collapsible enables collapse at both sides（official boolean form）.
+	Collapsible bool
+	// CollapsibleStart/End select one side（official object form）.
+	CollapsibleStart bool
+	CollapsibleEnd   bool
 }
 
 // SplitterProps configures one Splitter (official SplitterProps).
@@ -27,15 +31,21 @@ type SplitterProps struct {
 	Panels          []SplitterPanel
 	Orientation     string // horizontal | vertical
 	Vertical        bool
-	Collapsible     bool
+	Collapsible     bool // globally enable both panel sides（official collapsible 的桌面等价控制）
 	Lazy            bool
 	DestroyOnHidden bool
-	OnResize        func(sizes []float64)
-	OnResizeEnd     func(sizes []float64)
-	OnResizeStart   func(sizes []float64)
-	Width           float64
-	Height          float64
-	TrackID         string
+	// DraggerIcon is a custom node painted on each drag bar（official draggerIcon）.
+	DraggerIcon   Widget
+	OnResize      func(sizes []float64)
+	OnResizeEnd   func(sizes []float64)
+	OnResizeStart func(sizes []float64)
+	// OnCollapse fires after a collapse-bar click（official onCollapse）.
+	OnCollapse func(collapsed []bool, sizes []float64)
+	// OnDraggerDoubleClick fires on double-click of a drag bar（official callback）.
+	OnDraggerDoubleClick func(index int)
+	Width                float64
+	Height               float64
+	TrackID              string
 }
 
 // DefaultSplitterProps returns antd 6.5.1 aligned defaults.
@@ -91,4 +101,13 @@ func SplitterPanelResizable(p SplitterPanel) bool {
 		return p.Resizable
 	}
 	return true
+}
+
+// SplitterPanelCollapsible resolves the two collapse sides (official boolean
+// collapsible expands to both start/end; object form selects sides).
+func SplitterPanelCollapsible(p SplitterPanel, global bool) (start, end bool) {
+	if p.Collapsible || global {
+		return true, true
+	}
+	return p.CollapsibleStart, p.CollapsibleEnd
 }

@@ -73,7 +73,7 @@
 - Slider：tooltip 平台面 typed 配置 ✅ 2026-12-09（autoAdjustOverflow 已接；getPopupContainer 平台差异）
 - Switch：按压 inner 文字微移
 - Spin：custom indicator、包裹内容 child ✅ 2026-12-09（Indicator/Children 已接；fullscreen 近似保留）
-- Splitter：collapsible、draggerIcon/doubleClick
+- Splitter：collapsible、draggerIcon/doubleClick ✅ 2026-12-09（两侧折叠/恢复、Widget 图标、300ms 双击）
 - Transfer：tree-transfer 组合（复用 Tree）、onScroll、selectionsIcon
 - Progress：percentPosition
 - ColorPicker：format 选择器下拉
@@ -144,7 +144,7 @@
 | --- | ---: | --- |
 | A1–A7 共享能力 | 7 | 🟡 进行中（A3/A4/A6/A7 完成；A5 内核+三组件收敛；A1 框架+Button pilot；A2 Virtual + PopupMatchWidth/Overflow + Form 级联首批） |
 | B1 大组件专属 | 约 18 | 🟩 本阶段片全部落地（2026-12-08 Button 片 Group/loading delay/linear-gradient；Table 片分页多位置 + 筛选 tree/search/onClose/sorter tooltip（filterDropdownProps 余）；Radio 片 orientation/vertical+block+-1px 折叠；Descriptions 片 span filled/响应式 span/item labelStyle；Statistic 片 countup 启动路径；Calendar 片键盘焦点导航；Timeline 片 horizontal/titleSpan/placement（variant 余）；Form 片 scrollToFirstError/List drag + fields 受控（defaultField 余）） |
-| B2 小组件专属 | 约 25+ | 🟡 进行中（2026-12-08 W4 Alert custom title/icon + 对齐 styles；Checkbox children/Group span；Collapse custom expandIcon/extra；List renderItem/分页/虚拟/响应式；Steps iconRender；Menu item Label/Extra Widget；Drawer 多级/resizable（2026-12-09）；Input OTP 函数分隔符/裁剪（2026-12-09）；InputNumber bordered/formatter info（2026-12-09）；Layout 自定义 trigger/零宽（2026-12-09）；Masonry 自动测高/Fresh（2026-12-09）；Mentions autoSize/prefix 数组（2026-12-09）；Pagination itemRender（2026-12-09）；Slider tooltip autoAdjustOverflow（2026-12-09）；Spin custom indicator/包裹内容（2026-12-09）；余 W4 其余项…） |
+| B2 小组件专属 | 约 25+ | 🟡 进行中（2026-12-08 W4 Alert custom title/icon + 对齐 styles；Checkbox children/Group span；Collapse custom expandIcon/extra；List renderItem/分页/虚拟/响应式；Steps iconRender；Menu item Label/Extra Widget；Drawer 多级/resizable（2026-12-09）；Input OTP 函数分隔符/裁剪（2026-12-09）；InputNumber bordered/formatter info（2026-12-09）；Layout 自定义 trigger/零宽（2026-12-09）；Masonry 自动测高/Fresh（2026-12-09）；Mentions autoSize/prefix 数组（2026-12-09）；Pagination itemRender（2026-12-09）；Slider tooltip autoAdjustOverflow（2026-12-09）；Spin custom indicator/包裹内容（2026-12-09）；Splitter collapsible/draggerIcon/doubleClick（2026-12-09）；余 W4 其余项…） |
 | C 接线复用 | 10 类 | ⬜ 未开工 |
 | D1 假账/误分类去账 | 22 行 | 🟩 已完成（2026-12-08：backlog 193→171；spec differences 已删；误分类 3 条并入白名单） |
 | D2 追加非组件项剔除 | 7 类 | 🟩 已完成（2026-12-08：农历/CountUp/QrCode Popover/Upload 预览/icon-divider RTL 断言已移出组件待办；Tag Group wrap 改归 Flex.Wrap 接线） |

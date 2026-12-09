@@ -14,6 +14,8 @@ package kit
 // 面板间画拖拽条；拖拽条 OnDragMove 调整相邻面板尺寸。
 
 import (
+	"time"
+
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
@@ -35,8 +37,19 @@ type SplitterInstance struct {
 	dragging  int
 	lazyReady bool
 	// 拖拽条命中区。
-	barRects []rendering.Rect
-	w, h     float64
+	barRects      []rendering.Rect
+	collapseZones []SplitterCollapseZone
+	collapseCache map[int]float64
+	lastTapBar    int
+	lastTapAt     time.Time
+	w, h          float64
+}
+
+// SplitterCollapseZone is one collapsible bar hit area (facts/audit).
+type SplitterCollapseZone struct {
+	Index int
+	Side  string // start | end
+	Rect  rendering.Rect
 }
 
 // BuildSplitter constructs one Splitter render subtree.
@@ -63,6 +76,11 @@ func (in *SplitterInstance) Update(ctx ScopeCtx, p SplitterProps, children []ren
 
 // Sizes reports the live panel sizes (facts).
 func (in *SplitterInstance) Sizes() []float64 { return append([]float64(nil), in.sizes...) }
+
+// BarRects reports the drag-bar hit areas (draggerIcon overlay).
+func (in *SplitterInstance) BarRects() []rendering.Rect {
+	return append([]rendering.Rect(nil), in.barRects...)
+}
 
 // Size reports the splitter edges.
 func (in *SplitterInstance) Size() (float64, float64) { return in.w, in.h }
@@ -92,6 +110,7 @@ func (in *SplitterInstance) refresh() {
 		total = in.h
 	}
 	in.barRects = in.barRects[:0]
+	in.collapseZones = in.collapseZones[:0]
 	pos := 0.0
 	for i := 0; i < len(in.sizes)-1; i++ {
 		pos += total * in.sizes[i] / 100
@@ -100,6 +119,24 @@ func (in *SplitterInstance) refresh() {
 			in.barRects = append(in.barRects, rendering.Rect{Min: rendering.Point{X: 0, Y: pos - half}, Max: rendering.Point{X: in.w, Y: pos + half}})
 		} else {
 			in.barRects = append(in.barRects, rendering.Rect{Min: rendering.Point{X: pos - half, Y: 0}, Max: rendering.Point{X: pos + half, Y: in.h}})
+		}
+		startColl, endColl := SplitterPanelCollapsible(in.props.Panels[i], in.props.Collapsible)
+		if i+1 < len(in.props.Panels) {
+			nextStart, _ := SplitterPanelCollapsible(in.props.Panels[i+1], in.props.Collapsible)
+			endColl = endColl || nextStart
+		}
+		zoneHalf := in.r.DraggableSize / 2
+		mid := in.h / 2
+		if vertical {
+			mid = in.w / 2
+		}
+		if startColl {
+			in.collapseZones = append(in.collapseZones, SplitterCollapseZone{Index: i, Side: "start",
+				Rect: rendering.Rect{Min: rendering.Point{X: pos - zoneHalf, Y: mid - zoneHalf}, Max: rendering.Point{X: pos, Y: mid + zoneHalf}}})
+		}
+		if endColl {
+			in.collapseZones = append(in.collapseZones, SplitterCollapseZone{Index: i, Side: "end",
+				Rect: rendering.Rect{Min: rendering.Point{X: pos, Y: mid - zoneHalf}, Max: rendering.Point{X: pos + zoneHalf, Y: mid + zoneHalf}}})
 		}
 	}
 
@@ -120,6 +157,7 @@ func (in *SplitterInstance) refresh() {
 		reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID}, in.canvas)
 		reg.OnDragMove = in.onDragMove
 		reg.OnDragEnd = in.onDragEnd
+		reg.OnTapAt = in.onTapAt
 		in.region = reg
 		in.outer = reg
 	}
@@ -167,6 +205,76 @@ func (in *SplitterInstance) layoutContent() {
 		p += extent
 	}
 	in.face.MarkNeedsPaint()
+}
+
+// CollapseZones reports the current collapse hit areas (facts).
+func (in *SplitterInstance) CollapseZones() []SplitterCollapseZone {
+	return append([]SplitterCollapseZone(nil), in.collapseZones...)
+}
+
+// onTapAt routes collapse-bar clicks and dragger double-clicks.
+func (in *SplitterInstance) onTapAt(x, y float64) {
+	for _, z := range in.collapseZones {
+		if rectContains(z.Rect, x, y) {
+			in.collapseAt(z.Index, z.Side)
+			return
+		}
+	}
+	if in.props.OnDraggerDoubleClick == nil {
+		return
+	}
+	bar := in.nearestBarTol(x, y, in.r.DraggableSize)
+	if bar < 0 {
+		return
+	}
+	now := time.Now()
+	if !in.lastTapAt.IsZero() && in.lastTapBar == bar && now.Sub(in.lastTapAt) < 300*time.Millisecond {
+		in.lastTapAt = time.Time{}
+		in.lastTapBar = -1
+		in.props.OnDraggerDoubleClick(bar)
+		return
+	}
+	in.lastTapAt, in.lastTapBar = now, bar
+}
+
+// collapseAt collapses/restores one side of bar index（official onCollapse）.
+func (in *SplitterInstance) collapseAt(index int, side string) {
+	if index < 0 || index >= len(in.sizes)-1 {
+		return
+	}
+	target, other := index, index+1
+	if side == "end" {
+		target, other = index+1, index
+	}
+	if in.collapseCache == nil {
+		in.collapseCache = map[int]float64{}
+	}
+	if in.sizes[target] > 0 {
+		in.collapseCache[target] = in.sizes[target]
+		in.sizes[other] += in.sizes[target]
+		in.sizes[target] = 0
+	} else {
+		restore := in.collapseCache[target]
+		if restore <= 0 || restore > in.sizes[other] {
+			restore = in.sizes[other] / 2
+		}
+		in.sizes[target] = restore
+		in.sizes[other] -= restore
+	}
+	in.layoutContent()
+	if in.props.OnResize != nil {
+		in.props.OnResize(append([]float64(nil), in.sizes...))
+	}
+	if in.props.OnResizeEnd != nil {
+		in.props.OnResizeEnd(append([]float64(nil), in.sizes...))
+	}
+	if in.props.OnCollapse != nil {
+		collapsed := make([]bool, len(in.sizes))
+		for i, sz := range in.sizes {
+			collapsed[i] = sz == 0
+		}
+		in.props.OnCollapse(collapsed, append([]float64(nil), in.sizes...))
+	}
 }
 
 // onDragMove adjusts adjacent panels when dragging a bar.
@@ -294,6 +402,16 @@ func (in *SplitterInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 			cy := size.Height / 2
 			rendering.FillRect(pc, pos-halfBar, cy-halfHandle, r.BarSize, r.DraggableSize, r.HandleColor.R, r.HandleColor.G, r.HandleColor.B, r.HandleColor.A)
 		}
+	}
+	for _, z := range in.collapseZones {
+		glyph := "‹"
+		if z.Side == "end" {
+			glyph = "›"
+		}
+		cx := (z.Rect.Min.X + z.Rect.Max.X) / 2
+		cy := (z.Rect.Min.Y + z.Rect.Max.Y) / 2
+		lbl := prim.NewLabel(prim.LabelProps{Text: glyph, Style: prim.TextStyle{FontSize: in.ctx.Theme.FontSize, Color: r.LineHover, HasColor: true, Weight: 600}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+		pc.PaintChildAt(lbl, cx-in.ctx.Theme.FontSize/4, cy-in.ctx.Theme.FontSize*0.65)
 	}
 }
 

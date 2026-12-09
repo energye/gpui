@@ -101,8 +101,8 @@
 | slider | DIFF | DIFF-001 | tooltip getPopupContainer | 组件专属能力 | 桌面无 DOM 挂载点；autoAdjustOverflow 已接 | tooltip 平台面 DIFF-001 |
 | space | DIFF | DIFF-002 | compact 系/direction 别名 | 其他组件能力 | 桌面可实现的能力缺口 | compact/direction(DIFF-002) |
 | spin | DIFF | DIFF-002 | fullscreen 全屏遮罩 | 其他组件能力 | 窗口级遮罩/宿主尺寸；children 已接 | fullscreen(DIFF-002) |
-| splitter | DIFF | DIFF-001 | collapsible 折叠 | 其他组件能力 | 桌面可实现的能力缺口 | collapsible(DIFF-001) |
-| splitter | DIFF | DIFF-003 | classNames/draggerIcon/doubleClick | typed styles/token | classNames 永久；draggerIcon/doubleClick 为真实能力 | classNames/draggerIcon(DIFF-003) |
+| splitter | DIFF | DIFF-001 | collapsibleIcon 自定义折叠图标 | 其他组件能力 | 折叠/onCollapse 已接；自定义图标渲染槽待接 | collapsibleIcon(DIFF-001) |
+| splitter | DIFF | DIFF-003 | classNames | typed styles/token | classNames 永久；draggerIcon/doubleClick 已接 | classNames(DIFF-003) |
 | statistic | DIFF | DIFF-003 | loading Skeleton | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | statistic | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | statistic | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |

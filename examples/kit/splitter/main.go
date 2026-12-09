@@ -36,14 +36,19 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	slBasic    = "基本用法"
-	slVertical = "垂直方向"
+	slBasic       = "基本用法"
+	slVertical    = "垂直方向"
+	slCollapsible = "可折叠"
+	slDragger     = "自定义拖拽/双击"
 )
 
 var (
 	slResizeCount    int
 	slResizeEndCount int
 	slLastSizes      []float64
+	slCollapseCount  int
+	slCollapseSizes  []float64
+	slDoubleClick    int
 )
 
 type slFixture struct {
@@ -72,9 +77,27 @@ func slFixtures() []slFixture {
 	f1.OnResize = func(sizes []float64) { slResizeCount++; slLastSizes = append([]float64(nil), sizes...) }
 	f1.OnResizeEnd = func(sizes []float64) { slResizeEndCount++; slLastSizes = append([]float64(nil), sizes...) }
 
+	f2 := def
+	f2.TrackID = "sl#2"
+	f2.Width, f2.Height = 1152, 200
+	f2.Panels = []kit.SplitterPanel{{DefaultSizePct: 50, Collapsible: true}, {Collapsible: true}}
+	f2.OnCollapse = func(collapsed []bool, sizes []float64) {
+		slCollapseCount++
+		slCollapseSizes = append([]float64(nil), sizes...)
+	}
+
+	f3 := def
+	f3.TrackID = "sl#3"
+	f3.Width, f3.Height = 1152, 200
+	f3.Panels = []kit.SplitterPanel{{DefaultSizePct: 50}, {}}
+	f3.DraggerIcon = kit.TrackedRect("sl#3.dragger-icon", kit.Text("⋮", kit.TextSize(14)))
+	f3.OnDraggerDoubleClick = func(int) { slDoubleClick++ }
+
 	return []slFixture{
 		{ID: "sl#0", Demo: slBasic, Props: f0},
 		{ID: "sl#1", Demo: slVertical, Props: f1},
+		{ID: "sl#2", Demo: slCollapsible, Props: f2},
+		{ID: "sl#3", Demo: slDragger, Props: f3},
 	}
 }
 
@@ -93,6 +116,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"draggable"] = r.DraggableSize
 		out[id+"line_color"] = r.LineColor
 		out[id+"handle_color"] = r.HandleColor
+		out[id+"collapse_zones"] = float64(len(inst.CollapseZones()))
+		out[id+"dragger_icon"] = f.Props.DraggerIcon != nil
 	}
 	out["sl.resize_count"] = float64(slResizeCount)
 	out["sl.resize_end_count"] = float64(slResizeEndCount)
@@ -101,6 +126,12 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		first = slLastSizes[0]
 	}
 	out["sl.first_size_after"] = first
+	out["sl.collapse_count"] = float64(slCollapseCount)
+	out["sl.double_click_count"] = float64(slDoubleClick)
+	out["sl.collapse_first"] = -1.0
+	if len(slCollapseSizes) > 0 {
+		out["sl.collapse_first"] = slCollapseSizes[0]
+	}
 	return out
 }
 
@@ -132,11 +163,13 @@ func slPageMeta() doc.Meta {
 			"分隔面板（对齐 antd Splitter 6.5.1：可拖拽调整面板大小 + 水平/垂直 + min/max 阈值）",
 			"官方几何：splitBarSize=2（分隔线）、splitTriggerSize=6（拖拽柄）、splitBarDraggableSize=20（手柄长度）；线色 controlItemBgHover（hover/active 用 controlItemBgActive）、手柄 colorFill、拖动预览 colorPrimary",
 			"面板内容按 Panels 顺序承载 children；拖拽条命中区内拖动调整相邻面板（min/max 钳制），OnResize/Start/End 回调",
-			"未实现：collapsible 折叠(DIFF-001)/lazy 延迟渲染(DIFF-002)/draggerIcon(DIFF-003)/拖动预览线(DIFF-004)",
+			"collapsible 折叠、draggerIcon 自定义拖拽图标、onDraggerDoubleClick 已接；lazy 延迟渲染/拖动预览线/classNames 保留",
 		},
 		Demos: []doc.Demo{
 			{Title: slBasic, Note: "官方 size：两面板 40% / 60%，min 20 max 70。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slBasic, ctx) }},
 			{Title: slVertical, Note: "官方 vertical：垂直两面板 50/50。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slVertical, ctx) }},
+			{Title: slCollapsible, Note: "collapsible：点击 bar 两侧折叠/恢复，OnCollapse 回调。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slCollapsible, ctx) }},
+			{Title: slDragger, Note: "draggerIcon：自定义拖拽图标；双击 bar 触发 OnDraggerDoubleClick。", Build: func(ctx kit.BuildContext) kit.Widget { return slRow(slDragger, ctx) }},
 		},
 		API: splitterAPITable(),
 	}

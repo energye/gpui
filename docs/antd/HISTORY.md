@@ -4963,3 +4963,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/spin` 绿；四主题双车道+指纹 0 红；api-audit 7 implemented/4 diff/red=0；coverage PASS（8 分区 cases=13 apiRows=11）；validate OK；DIFF_BACKLOG 127→126（C11-A 19 / 真实 108→107），Spin DIFF-003 清、DIFF-002 收窄为 fullscreen。
 - **未做（如实标注）**：fullscreen 仍为固定 400×300 遮罩近似（DIFF-002）；fullscreen 的窗口级 DOM 遮罩/任意宿主尺寸未扩展；classNames/styles（DIFF-004）保留 C11。
 - **提交**：本提交（`[组件] W4 Spin：custom indicator + 包裹内容`）。
+
+### W4 Splitter 片：collapsible/draggerIcon/doubleClick（2026-12-09）
+
+- **实现**：`SplitterPanel` +`CollapsibleStart/CollapsibleEnd`（`Collapsible` 保持两侧）；`SplitterProps` +`DraggerIcon Widget`、`OnCollapse(collapsed,sizes)`、`OnDraggerDoubleClick(index)`；`SplitterInstance` 增 collapse 命中区（左右 chevron）、`collapseAt` 缓存恢复、双击 300ms 判定；`draggerIcon` 由 state 为每条 bar 挂独立 element tree/透明 overlay；示例 sl#2 可折叠、sl#3 自定义拖拽/双击。
+- **冗余复盘**：折叠复用现有 sizes/layoutContent/OnResize 链，不新建面板布局；draggerIcon 只叠图标树，不复制 bar 绘制；双击复用 InteractiveRegion OnTapAt，不改拖拽通道。
+- **根因与修复层**：根因=Collapsible 字段无行为、bar 无 collapse hit/图标/双击；修复在 Splitter props/render/state 组件层，未在示例用假按钮绕过。
+- **方案取舍**：`Collapsible` 布尔映射官方 boolean 两侧；start/end 用显式字段；折叠区为 bar 中心左右各半的 20×20 hit；`draggerIcon` 为 Widget slot（每 bar 独立树）；`onDraggerDoubleClick` 300ms 窗口内同 bar 第二次 tap 触发。
+- **完美形态四象限**：逻辑 既有 Splitter 测试 + `SL-col1`/`SL-drag1` facts；视觉 Splitter 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 SL-col2 点击 start 收拢 sizes[0]=0、SL-drag2 双击回调=1；动态 无新增动效（折叠即时）。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/splitter` 绿；四主题双车道+指纹 0 红；api-audit 16 implemented/4 diff/red=0；coverage PASS（6 分区 cases=14 apiRows=20）；validate OK；DIFF_BACKLOG 127 维持（DIFF-001 收窄 collapsibleIcon、DIFF-003 收窄 classNames）。
+- **未做（如实标注）**：collapsibleIcon 自定义折叠图标（DIFF-001 余）、classNames/styles（DIFF-003 C11）、lazy 延迟渲染/拖动预览线保留。
+- **提交**：本提交（`[组件] W4 Splitter：collapsible/draggerIcon/doubleClick`）。

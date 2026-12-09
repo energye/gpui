@@ -38,7 +38,7 @@
       "table": "Splitter",
       "parent": "splitter",
       "desc": "`motion` 是否开启折叠动画，`icon` 自定义折叠图标",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.Collapsible"
     },
     {
       "name": "collapsibleIcon",
@@ -65,7 +65,7 @@
       "table": "Splitter",
       "parent": "splitter",
       "desc": "拖拽图标",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.DraggerIcon"
     },
     {
       "name": "layout",
@@ -92,7 +92,7 @@
       "table": "Splitter",
       "parent": "splitter",
       "desc": "展开-收起时回调",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.OnCollapse"
     },
     {
       "name": "orientation",
@@ -128,7 +128,7 @@
       "table": "Splitter",
       "parent": "splitter",
       "desc": "双击拖拽条回调",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.OnDraggerDoubleClick"
     },
     {
       "name": "onResize",
@@ -325,17 +325,17 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "collapsible 折叠",
-      "official": "collapsible/onCollapse 快速折叠",
-      "kit": "未实现",
-      "why": "折叠动画+图标独立小件"
+      "item": "collapsibleIcon 自定义折叠图标",
+      "official": "collapsible.icon start/end ReactNode",
+      "kit": "折叠/OnCollapse 已接；自定义折叠图标未接",
+      "why": "自定义折叠图标渲染槽"
     },
     {
       "id": "DIFF-003",
-      "item": "classNames/draggerIcon/doubleClick",
-      "official": "语义 class/自定义图标/双击",
-      "kit": "无 CSS class（C11）",
-      "why": "桌面无 CSS class；自定义图标独立"
+      "item": "classNames",
+      "official": "语义 class",
+      "kit": "无 CSS class（C11）；draggerIcon/doubleClick 已接",
+      "why": "桌面无 CSS class"
     }
   ],
   "benchmark": {
@@ -405,6 +405,8 @@
         "说明",
         "基本用法",
         "垂直方向",
+        "可折叠",
+        "自定义拖拽/双击",
         "功能 API 表"
       ],
       "apiRows": 20,
@@ -605,6 +607,118 @@
                 "kind": "fact",
                 "expr": "fact:sl#1.panels",
                 "expect": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "可折叠",
+        "cases": [
+          {
+            "name": "SL-col1 collapsible 面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#2.collapse_zones",
+                "expect": 2
+              }
+            ]
+          },
+          {
+            "name": "SL-col2 点击 start 折叠",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "sl#2"
+              },
+              {
+                "click": {
+                  "anchor": "sl#2",
+                  "frac": [
+                    0.4956,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl.collapse_count",
+                "expect": 1
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:sl.collapse_first",
+                "expect": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义拖拽/双击",
+        "cases": [
+          {
+            "name": "SL-drag1 draggerIcon/双击",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl#3.dragger_icon",
+                "expect": true
+              },
+              {
+                "kind": "exists",
+                "anchor": "sl#3.dragger-icon",
+                "min": 1
+              }
+            ]
+          },
+          {
+            "name": "SL-drag2 双击回调",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "sl#3"
+              },
+              {
+                "click": {
+                  "anchor": "sl#3",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:1"
+              },
+              {
+                "click": {
+                  "anchor": "sl#3",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:sl.double_click_count",
+                "expect": 1
               }
             ]
           }
