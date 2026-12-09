@@ -39,10 +39,35 @@ func (s *spinState) Build(ctx BuildContext) Widget {
 		s.inst.updateProps(s.props)
 	}
 	syncKitMotionTicker(ctx, &s.ticker, s.inst.motionRunning(), s.inst.advanceMotion)
-	if !s.inst.IsSpinning() {
+	spinning := s.inst.IsSpinning()
+	child := spinChildrenWidget(s.props.Children)
+	if !spinning {
+		if child != nil {
+			return child
+		}
 		return SizedBox(0, 0, nil)
 	}
-	return renderObjectWidget{ro: s.inst.Outer()}
+	var indicator Widget = renderObjectWidget{ro: s.inst.Outer()}
+	if s.props.Indicator != nil {
+		indicator = s.props.Indicator
+	}
+	if child == nil && s.props.Indicator == nil {
+		return renderObjectWidget{ro: s.inst.Outer()}
+	}
+	// 包裹内容/自定义 indicator：都走同一 Stack 居中槽；Spin 实例的
+	// face 仍作为 indicator 的默认实现。
+	layers := []Widget{Center(indicator)}
+	if child != nil {
+		layers = append([]Widget{Center(child)}, layers...)
+	}
+	return Stack(layers...)
+}
+
+func spinChildrenWidget(children []Widget) Widget {
+	if len(children) == 0 {
+		return nil
+	}
+	return ColumnSpacing(0, children...)
 }
 
 func (s *spinState) Dispose() {

@@ -36,10 +36,12 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	spBasic = "基本"
-	spTip   = "带描述"
-	spSize  = "尺寸"
-	spPct   = "百分比"
+	spBasic  = "基本"
+	spTip    = "带描述"
+	spSize   = "尺寸"
+	spPct    = "百分比"
+	spNested = "包裹内容"
+	spCustom = "自定义指示符"
 )
 
 type spFixture struct {
@@ -67,11 +69,23 @@ func spFixtures() []spFixture {
 	f3.Percent = 50
 	f3.PercentSet = true
 
+	f4 := def
+	f4.TrackID = "sp#4"
+	f4.Children = []kit.Widget{kit.TrackedRect("sp#4.child",
+		kit.SizedBox(360, 120, kit.DecoratedBox(kit.PrimDecorSpec{Bg: kit.DefaultScopeCtx().Theme.ColorFillAlter},
+			kit.Center(kit.Text("Content", kit.TextSize(14))))))}
+
+	f5 := def
+	f5.TrackID = "sp#5"
+	f5.Indicator = kit.TrackedRect("sp#5.indicator", kit.Text("Loading…", kit.TextSize(14)))
+
 	return []spFixture{
 		{ID: "sp#0", Demo: spBasic, Props: f0},
 		{ID: "sp#1", Demo: spTip, Props: f1},
 		{ID: "sp#2", Demo: spSize, Props: f2},
 		{ID: "sp#3", Demo: spPct, Props: f3},
+		{ID: "sp#4", Demo: spNested, Props: f4},
+		{ID: "sp#5", Demo: spCustom, Props: f5},
 	}
 }
 
@@ -83,6 +97,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"spinning"] = inst.IsSpinning()
 		out[id+"size"] = f.Props.Size
 		out[id+"percent"] = f.Props.Percent
+		out[id+"has_children"] = len(f.Props.Children) > 0
+		out[id+"custom_indicator"] = f.Props.Indicator != nil
 	}
 	return out
 }
@@ -115,13 +131,15 @@ func spPageMeta() doc.Meta {
 			"加载指示器（对齐 antd Spin 6.5.1：旋转环 + 描述 + percent + 尺寸）",
 			"几何官方 prepareComponentToken verbatim（dotSize=controlHeightLG/2=20/dotSizeSM=controlHeightLG*0.35=14/dotSizeLG=controlHeight=32、spinDotDefault=colorTextDescription）",
 			"实例模式：圆弧环（静态表示 spinner 一帧）+ 描述文本 + percent；spinning=false 不渲染",
-			"未实现：包裹内容(DIFF-002)/custom indicator(DIFF-003)/classNames(DIFF-004)",
+			"包裹内容：Children 由 Spin 居中承载 spinner；custom indicator：Indicator Widget 槽；classNames(DIFF-004) 保留 C11",
 		},
 		Demos: []doc.Demo{
 			{Title: spBasic, Note: "官方 basic：默认 spinner。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spBasic) }},
 			{Title: spTip, Note: "官方 tip：带描述。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spTip) }},
 			{Title: spSize, Note: "官方 size：large 大号。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spSize) }},
 			{Title: spPct, Note: "官方 percent：50% 进度。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spPct) }},
+			{Title: spNested, Note: "包裹内容：Spin 覆盖在 Content 上，spinner 居中。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spNested) }},
+			{Title: spCustom, Note: "custom indicator：Indicator Widget 槽替代内置 spinner。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spCustom) }},
 		},
 		API: spinAPITable(),
 	}

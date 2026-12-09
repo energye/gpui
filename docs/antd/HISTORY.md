@@ -4952,3 +4952,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/slider` 绿；四主题双车道+指纹 0 红；api-audit 27 implemented/5 diff/red=0；coverage PASS（11 分区 cases=26 apiRows=32）；validate OK；DIFF_BACKLOG 127 维持（Slider DIFF-001 收窄为 getPopupContainer 平台面）。
 - **未做（如实标注）**：tooltip.getPopupContainer（DOM 容器）保持平台差异；tooltip 任意 CSS 属性/其他平台面不在本片。
 - **提交**：本提交（`[组件] W4 Slider：tooltip autoAdjustOverflow`）。
+
+### W4 Spin 片：custom indicator + 包裹内容（2026-12-09）
+
+- **实现**：`SpinProps` +`Indicator Widget`（替代内置 spinner，任意自定义指示符）与 `Children []Widget`（包裹内容，spin 时叠加居中，不 spin 时只显示内容）；`spinState.Build` 走 Stack/Center 组合，保留既有 SpinInstance face 作为默认 indicator；示例 sp#4 包裹内容 + sp#5 自定义指示符。
+- **冗余复盘**：Indicator 复用 Spin 既有 face/动画实例作为默认实现，不复制 spinner 绘制；Children 只做状态层 Stack 包裹，不改实例布局；自定义指示符不新建 spinner 节点。
+- **根因与修复层**：根因=Spin 只有独立 spinner、无 children/indicator 输入，`Indicator bool` 是空壳；修复在 `spin_props.go`/`spin_state.go` 组件层，未在示例层包装绕过。
+- **方案取舍**：Go 用 `Widget` 静态槽（官方 ReactNode）映射 Indicator；Children 用 `[]Widget`（单 child ReactNode 的桌面等价）；包裹内容采用 Stack+Center，尺寸随内容/父宽；fullscreen 仍保留既有近似面（DIFF-002 收窄）。
+- **完美形态四象限**：逻辑 既有 Spin 单测 + `SP-n1`/`SP-i1` 事实；视觉 Spin 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 自定义指示符/包裹内容锚点可见；动态 既有转圈动画不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/spin` 绿；四主题双车道+指纹 0 红；api-audit 7 implemented/4 diff/red=0；coverage PASS（8 分区 cases=13 apiRows=11）；validate OK；DIFF_BACKLOG 127→126（C11-A 19 / 真实 108→107），Spin DIFF-003 清、DIFF-002 收窄为 fullscreen。
+- **未做（如实标注）**：fullscreen 仍为固定 400×300 遮罩近似（DIFF-002）；fullscreen 的窗口级 DOM 遮罩/任意宿主尺寸未扩展；classNames/styles（DIFF-004）保留 C11。
+- **提交**：本提交（`[组件] W4 Spin：custom indicator + 包裹内容`）。

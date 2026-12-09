@@ -11,8 +11,8 @@ import (
 
 func TestSpinFixtures_DriftGuard(t *testing.T) {
 	fx := spFixtures()
-	if len(fx) != 4 {
-		t.Fatalf("fixtures = %d want 4", len(fx))
+	if len(fx) != 6 {
+		t.Fatalf("fixtures = %d want 8", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "sp#"+itoa(i) {
@@ -34,8 +34,8 @@ func TestSpinFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 6 {
-		t.Fatalf("sections = %d want 6", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 8 {
+		t.Fatalf("sections = %d want 8", len(spec.Case.Structure.Sections))
 	}
 	facts := namespacedFacts(uitest.ThemeTokens("default"))
 	n := 0

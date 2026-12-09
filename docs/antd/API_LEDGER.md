@@ -2146,3 +2146,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/slider_props.go` / `slider_render.go` | `SliderTooltipProps` +`AutoAdjustOverflow`/`AutoAdjustOverflowSet`；+`SliderTooltipAutoAdjust`；`syncTooltipNow` 设置 PopupEntry Overflow | 官方 autoAdjustOverflow 默认 true；false 时保留 placement、不做 viewport flip/shift；getPopupContainer 保持平台差异 |
+
+## 2026-12-09 修订（W4 Spin：custom indicator + 包裹内容）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/spin_props.go` / `spin_state.go` | `SpinProps` +`Indicator Widget`/`Children []Widget`；spinState 包裹内容 Stack+Center | 自定义指示符替代内置 spinner；children spin 时居中叠层、不 spin 时仅内容；fullscreen 近似面保留 |

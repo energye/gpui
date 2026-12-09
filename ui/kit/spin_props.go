@@ -23,8 +23,11 @@ type SpinProps struct {
 	PercentSet  bool
 	Fullscreen  bool
 	Delay       int // ms
-	Indicator   bool // desktop: reserve custom indicator
-	TrackID     string
+	// Indicator is a custom spinner node（official indicator ReactNode）.
+	Indicator Widget
+	// Children wraps content under the spinner（official children）.
+	Children []Widget
+	TrackID  string
 }
 
 // DefaultSpinProps returns antd 6.5.1 aligned defaults (spinning=true).
