@@ -53,16 +53,16 @@
 
 ### B2 小组件专属（按组件）
 
-- Alert：custom title Widget 槽（Action 已有 Widget）
-- Checkbox：children Widget 组合槽、Group children + Grid span 布局
-- Collapse：custom expandIcon
-- List：renderItem typed 槽、pagination/虚拟滚动/响应式
-- Menu：item Widget/Extra 渲染槽
-- Steps：iconRender
+- Alert：custom title Widget 槽（Action 已有 Widget）✅ 2026-12-08
+- Checkbox：children Widget 组合槽、Group children + Grid span 布局 ✅ 2026-12-08
+- Collapse：custom expandIcon ✅ 2026-12-08
+- List：renderItem typed 槽、pagination/虚拟滚动/响应式 ✅ 2026-12-08
+- Menu：item Widget/Extra 渲染槽 ✅ 2026-12-08
+- Steps：iconRender ✅ 2026-12-08
 - Drawer：多级/resizable ✅ 2026-12-09（push 位移 + 内缘拖拽手柄/maxSize/回调；DIFF-001 清）
 - Dropdown：子菜单/嵌套/额外节点 ✅ 2026-12-09（一级子菜单 + extra 文本）
 - Tabs：editable-card 增删 ✅ 2026-12-10（加号/关闭热点 + OnEdit + closeIcon/removeIcon/addIcon/hideAdd；overflow/placement/自定义 bar 留 DIFF-003）
-- Upload：裁剪、OSS 直传（业务接入）
+- Upload：裁剪、OSS 直传（业务接入）✅ 2026-12-10 去账（官方 demo 用 antd-img-crop / ali-oss 第三方与业务组合，不做组件 API）
 - Watermark：onRemove、zIndex ✅ 2026-12-10（zIndex 负值下沉已接；onRemove/MutationObserver 归平台 C11）
 - Input：OTP 函数分隔符/裁剪 ✅ 2026-12-09（SeparatorRender/SeparatorWidget + 粘贴/初始值 rune 裁剪；DIFF-007 清）
 - InputNumber：bordered/classNames、formatter info 参数 🟡 2026-12-09（bordered/formatter info 已接；classNames C11 余）
@@ -78,7 +78,7 @@
 - Progress：percentPosition/gapPlacement ✅ 2026-12-09（line 数值位置 + dashboard 缺口位置）
 - ColorPicker：format 选择器下拉 ✅ 2026-12-09（面板内 HEX/HSB/RGB 下拉 + OnFormatChange）
 - Rate：tooltips 浮层（复用 PopupHost）✅ 2026-12-09（每星 Tooltips 文本经 PopupHost 出流）
-- Popover/Popconfirm/Tooltip：content/icon Widget 槽与 align（align 归 A6）🟡 2026-12-09（Popover ContentWidget、Popconfirm Content/Icon、Tooltip Content/Icon 已接）
+- Popover/Popconfirm/Tooltip：content/icon Widget 槽与 align（align 归 A6）✅ 2026-12-09（Popover ContentWidget、Popconfirm Content/Icon、Tooltip Content/Icon 已接；align 归 A6 完成）
 - qr-code：Popover 为 demo 组合，不要做组件 API
 
 ## 5. 工作包 C：已有能力直接复用/接线（禁止新造）

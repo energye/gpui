@@ -2664,13 +2664,6 @@
       "official": "action/headers/data/method/withCredentials/真实文件选择",
       "kit": "Picker/PasteProvider 宿主注入；文件列表语义已接",
       "why": "桌面文件系统归宿主；web 专属面"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "裁剪/OSS 直传",
-      "official": "drag-sorting/crop/aliyun-oss",
-      "kit": "挂账（拖拽排序已实现）",
-      "why": "第三方依赖 P1"
     }
   ],
   "benchmark": {
@@ -2686,8 +2679,7 @@
     "demoCoverage": "basic/fileList/max-count/drag/picture-card/picture-circle/disabled/pastable/directory 全实现",
     "fixtures": "up#0 点击上传 / up#1 文件列表 / up#2 限制数量 / up#3 picture max / up#4 拖拽 / up#5 照片墙 / up#6 圆形墙 / up#7 头像空 / up#8 头像有图 / up#9 自定义 icon / up#10 png only / up#11 拖拽排序",
     "gaps": [
-      "web 专属/宿主(DIFF-002)",
-      "裁剪/OSS(DIFF-003)"
+      "web 专属/宿主(DIFF-002)"
     ],
     "perf": {
       "mount_ms": 0.31,
@@ -3440,8 +3432,7 @@
     "p1": [],
     "skip": [
       "预览图 DIFF-001",
-      "web 专属/宿主 DIFF-002",
-      "拖拽排序/裁剪 DIFF-003"
+      "web 专属/宿主 DIFF-002"
     ]
   },
   "implementation": {

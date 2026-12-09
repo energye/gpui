@@ -5095,3 +5095,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/watermark` 绿；四主题双车道+指纹全绿；api-audit 17 implemented/2 diff/red=0；coverage PASS（7 分区 10 用例 apiRows=18）；validate OK；DIFF_BACKLOG 117→116（C11-A 19 / 真实 98→97），Watermark DIFF-003 清。
 - **未做（如实标注）**：onRemove/MutationObserver 平台 C11（DIFF-002）；portal/inherit 传导（DIFF-001）；外源 URL（DIFF-004）。
 - **提交**：本提交（`[组件] W4 Watermark：zIndex 负值叠层`）。
+
+### W4 B2 清单归位：Upload 裁剪/OSS 去账（2026-12-10）
+
+- **实现**：不改组件代码；B2 清单前批已完成项（Alert custom title/Checkbox/Collapse/List/Menu/Steps）补 ✅ 2026-12-08 标记；Upload 裁剪/OSS 从组件待办去账——官方 crop demo 用第三方 `antd-img-crop`、OSS demo 用 `ali-oss`，属第三方/业务组合，不做组件 API；spec 删 DIFF-003/gaps/skip，DIFF_BACKLOG 去行。
+- **冗余复盘**：核对组件确有消费链（Alert TitleWidget、Collapse ExpandIcon、Steps IconRender、List RenderItem、Menu ExtraWidget），不是假完成标注。
+- **根因与修复层**：根因=清单维护滞后于已落地能力 + 第三方 demo 被误记为组件能力；修复在文档真源与 spec 差异面，无代码层改动。
+- **方案取舍**：按 D2 口径「官方 demo 用第三方库 → 非组件项」处理 Upload；保留 beforeUpload/customRequest 等业务注入点供应用层接裁剪/OSS。
+- **完美形态四象限**：逻辑 spec validate/coverage/api-audit red=0；视觉/交互/动态无组件改动，Upload 既有四主题门禁不变。
+- **验收证据**：Upload validate OK、coverage PASS、api-audit 15 implemented/37 diff/red=0；DIFF_BACKLOG 116→115（C11-A 19 / 真实 97→96），Upload DIFF-003 清。
+- **未做**：无代码面。
+- **提交**：本提交（`[文档] W4 B2 清单归位：Upload 裁剪/OSS 去账`）。
