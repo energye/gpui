@@ -14,23 +14,26 @@ package kit
 
 // PopoverProps configures one Popover.
 type PopoverProps struct {
-	Title     string
-	Content   string // 卡片内容（禁图资产：文本等价）
-	Placement TooltipPlacement
-	Arrow     bool
-	ArrowSet  bool
+	Title   string
+	Content string // 卡片内容（禁图资产：文本等价）
+	// ContentWidget is a custom content node（official content ReactNode）；
+	// when set it replaces Content text in the card body.
+	ContentWidget      Widget
+	Placement          TooltipPlacement
+	Arrow              bool
+	ArrowSet           bool
 	ArrowPointAtCenter bool // 官方 arrow={{pointAtCenter:true}}
-	Color     string
-	Wireframe bool // wireframe 主题：title 底分隔线
-	Open      bool
-	OpenSet   bool
-	DefaultOpen bool
-	Trigger   string
-	MouseEnterDelay float64
-	MouseLeaveDelay float64
-	Child     Widget
-	OnOpenChange func(bool)
-	TrackID   string
+	Color              string
+	Wireframe          bool // wireframe 主题：title 底分隔线
+	Open               bool
+	OpenSet            bool
+	DefaultOpen        bool
+	Trigger            string
+	MouseEnterDelay    float64
+	MouseLeaveDelay    float64
+	Child              Widget
+	OnOpenChange       func(bool)
+	TrackID            string
 }
 
 // DefaultPopoverProps returns antd 6.5.1 aligned defaults.

@@ -34,9 +34,10 @@ type PopoverInstance struct {
 	face   *rendering.RenderBox
 	region *behavior.InteractiveRegion
 	// triggerRO is the laid-out trigger render object (anchor source).
-	triggerRO        rendering.RenderObject
-	bubbleW, bubbleH float64
-	contentLines     []string
+	triggerRO          rendering.RenderObject
+	bubbleW, bubbleH   float64
+	contentLines       []string
+	contentW, contentH float64
 
 	actual             overlay.Placement
 	originX, originY   float64
@@ -112,13 +113,20 @@ func (in *PopoverInstance) measureBubble() {
 	}
 	lineH := in.r.ContentFontSize * in.r.LineHeight
 	lines := float64(len(in.contentLines))
+	contentH := lines * lineH
+	if in.props.ContentWidget != nil {
+		if in.contentW > inner {
+			inner = in.contentW
+		}
+		contentH = in.contentH
+	}
 	if in.props.Wireframe {
 		titleH := 0.0
 		if in.props.Title != "" {
 			titleH = in.r.TitlePadTop + lineH + in.r.TitlePadBottom + in.r.BorderWidth
 		}
 		in.bubbleW = inner + in.r.TitlePadH*2
-		in.bubbleH = titleH + in.r.ContentPadV*2 + lines*lineH
+		in.bubbleH = titleH + in.r.ContentPadV*2 + contentH
 		return
 	}
 	titleH := 0.0
@@ -126,7 +134,7 @@ func (in *PopoverInstance) measureBubble() {
 		titleH = lineH + in.r.TitleMarginBottom
 	}
 	in.bubbleW = inner + in.r.InnerPadding*2
-	in.bubbleH = in.r.InnerPadding*2 + titleH + lines*lineH
+	in.bubbleH = in.r.InnerPadding*2 + titleH + contentH
 }
 
 // syncPopup registers/clears the out-of-flow bubble in the window PopupRegistry.
@@ -155,9 +163,50 @@ func (in *PopoverInstance) syncPopup() {
 	in.anchorCy = (win.Min.Y + win.Max.Y) / 2
 	in.popups.Set(in.popupID, PopupEntry{
 		Anchor: anchor, Width: in.bubbleW, Height: in.bubbleH,
-		Placement: place, Content: popupZoomContent(in.face, in.motion.Progress),
+		Placement: place, Content: in.popupContentWidget(),
 		OnDismiss: in.dismiss,
 	})
+}
+
+// SetContentSize feeds the measured custom content extent into bubble math.
+func (in *PopoverInstance) SetContentSize(w, h float64) {
+	if w == in.contentW && h == in.contentH {
+		return
+	}
+	in.contentW, in.contentH = w, h
+	in.measureBubble()
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	in.syncPopup()
+}
+
+// contentRect returns the card body area in bubble-local coordinates.
+func (in *PopoverInstance) contentRect() (x, y, w, h float64) {
+	r := in.r
+	lineH := r.ContentFontSize * r.LineHeight
+	if in.props.Wireframe {
+		titleH := 0.0
+		if in.props.Title != "" {
+			titleH = r.TitlePadTop + lineH + r.TitlePadBottom + r.BorderWidth
+		}
+		return r.ContentPadH, titleH + r.ContentPadV, in.bubbleW - r.ContentPadH*2, in.bubbleH - titleH - r.ContentPadV*2
+	}
+	titleH := 0.0
+	if in.props.Title != "" {
+		titleH = lineH + r.TitleMarginBottom
+	}
+	return r.InnerPadding, r.InnerPadding + titleH, in.bubbleW - r.InnerPadding*2, in.bubbleH - r.InnerPadding*2 - titleH
+}
+
+// popupContentWidget composes the painted card with an optional content slot.
+func (in *PopoverInstance) popupContentWidget() Widget {
+	base := popupZoomContent(in.face, in.motion.Progress)
+	if in.props.ContentWidget == nil {
+		return base
+	}
+	x, y, w, h := in.contentRect()
+	return Stack(base, PositionedSize(x, y, w, h, in.props.ContentWidget))
 }
 
 // dismiss closes the bubble (outside click via window popup hook).
@@ -277,6 +326,9 @@ func (in *PopoverInstance) paintBubble(pc *rendering.PaintContext, size renderin
 			titleH += r.BorderWidth
 		}
 		y := titleH + r.ContentPadV
+		if in.props.ContentWidget != nil {
+			return
+		}
 		for _, ln := range in.contentLines {
 			lbl := prim.NewLabel(prim.LabelProps{
 				Text:  ln,
@@ -297,6 +349,9 @@ func (in *PopoverInstance) paintBubble(pc *rendering.PaintContext, size renderin
 		})
 		pc.PaintChildAt(lbl, r.InnerPadding, y)
 		y += lineH + r.TitleMarginBottom
+	}
+	if in.props.ContentWidget != nil {
+		return
 	}
 	for _, ln := range in.contentLines {
 		lbl := prim.NewLabel(prim.LabelProps{

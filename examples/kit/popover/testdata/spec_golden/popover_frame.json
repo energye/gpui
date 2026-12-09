@@ -34,14 +34,14 @@
    "#f4f4f4",
    "#f8f8f8",
    "#f9f9f9",
-   "#f4f4f4",
-   "#ececec",
-   "#ebebeb",
+   "#f3f3f3",
    "#ededed",
-   "#f0f0f0",
+   "#ececec",
+   "#efefef",
    "#eeeeee",
    "#f0f0f0",
-   "#fefefe",
+   "#f6f6f6",
+   "#ffffff",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -113,7 +113,7 @@
    "#ffffff",
    "#ffffff",
    "#ffffff",
-   "#f9f9f9",
+   "#fafafa",
    "#fdfdfd",
    "#fbfbfb",
    "#fdfdfd",
@@ -263,8 +263,13 @@
  "ink_bands": [
   {
    "start": 5,
+   "end": 337,
+   "ratio": 0.005000001950005179
+  },
+  {
+   "start": 349,
    "end": 359,
-   "ratio": 0.026861979166667133
+   "ratio": 0.02662109375
   },
   {
    "start": 395,

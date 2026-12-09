@@ -18,13 +18,13 @@ import (
 
 func TestPopoverGeometryThemes(t *testing.T) {
 	cases := []struct {
-		name    string
-		tokens  theme.Tokens
-		wire    bool
-		wantW   float64
-		wantH   float64
-		margin  float64
-		titlePt float64
+		name     string
+		tokens   theme.Tokens
+		wire     bool
+		wantW    float64
+		wantH    float64
+		margin   float64
+		titlePt  float64
 		contentV float64
 	}{
 		{"default", theme.DefaultTokens(), false, 201, 98, 8, 0, 0},
@@ -64,5 +64,25 @@ func TestPopoverArrowSwitch(t *testing.T) {
 	p.ArrowSet = true
 	if PopoverArrowVisible(p) {
 		t.Fatal("arrow=false should hide")
+	}
+}
+
+// ContentWidget 槽：自定义内容进入气泡内容树，并参与气泡尺寸测量。
+func TestPopoverContentWidget(t *testing.T) {
+	p := DefaultPopoverProps()
+	p.TrackID = "pop-content-test"
+	p.ContentWidget = TrackedRect("pop-content-node", Text("widget"))
+	p.Open = true
+	p.OpenSet = true
+	in := BuildPopover(DefaultScopeCtx(), p)
+	in.SetContentSize(60, 24)
+	ro, release := HeadlessTree(in.popupContentWidget(), 300, 200)
+	defer release()
+	if _, ok := TrackedRects(ro)["pop-content-node"]; !ok {
+		t.Fatal("content widget node missing from popup content tree")
+	}
+	w, h := in.BubbleSize()
+	if w < 60 || h < 24 {
+		t.Fatalf("bubble size = %vx%v, want at least content 60x24", w, h)
 	}
 }

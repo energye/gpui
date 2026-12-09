@@ -2183,3 +2183,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/rate_props.go` / `rate_render.go` / `rate_state.go` | `RateProps` +`Tooltips []string`；RateInstance tooltip face/PopupRegistry/SetWindow/updateTooltip/clearTooltip；state 窗口接线 | 每星 tooltip 经 PopupHost 出流，悬停/切换/离开同步 |
+
+## 2026-12-09 修订（W4 Popover：ContentWidget 插槽）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/popover_props.go` / `popover_render.go` / `popover_state.go` | `PopoverProps` +`ContentWidget Widget`；`PopoverInstance.SetContentSize/contentRect/popupContentWidget`；state detached measure | 自定义内容 Widget 参与气泡尺寸并嵌入 content 区域；Content 文本仍兼容 |

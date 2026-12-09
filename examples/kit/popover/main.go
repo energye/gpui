@@ -37,10 +37,11 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	popBasic = "基本"
-	popPlace = "位置"
-	popArrow = "箭头展示"
-	popWire  = "线框风格"
+	popBasic   = "基本"
+	popPlace   = "位置"
+	popArrow   = "箭头展示"
+	popWire    = "线框风格"
+	popContent = "内容控件"
 )
 
 var popLive0 bool
@@ -124,6 +125,14 @@ func popFixtures() []popFixture {
 	flipB.Child = pick("FlipB")
 	add("pop#17", popPlace, flipB)
 
+	content := def
+	content.Title = "Content widget"
+	content.Trigger = "click"
+	content.ContentWidget = kit.TrackedRect("pop#18.widget",
+		kit.Button(kit.ButtonProps{Title: "Action", Size: kit.ButtonSizeSmall, Variant: kit.ButtonVariantOutlined}))
+	content.Child = pick("Widget")
+	add("pop#18", popContent, content)
+
 	return out
 }
 
@@ -154,6 +163,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"wireframe"] = f.Props.Wireframe
 		out[id+"arrow"] = kit.PopoverArrowVisible(f.Props)
 		out[id+"title"] = f.Props.Title
+		out[id+"content_widget"] = f.Props.ContentWidget != nil
 		if inst := kit.BuildPopover(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
 			w, h := inst.BubbleSize()
@@ -209,13 +219,14 @@ func popPageMeta() doc.Meta {
 			"气泡卡片（对齐 antd Popover 6.5.1：title + content + placement 12 向 + wireframe）",
 			"几何官方读数：普通 innerPadding=12、titleMarginBottom=marginXS（8/4）、radius=8、titleMinWidth=177；线框标题 padding 5/4×16、内容 12×16（compact 4/3×8、8×8）、标题底 1px 分隔线",
 			"气泡走 F4 PopupHost 出流：12 向 placement + 视口 flip/shift；箭头 16×16、距触发区 12",
-			"未实现（声明差异）：内容控件插槽（官方 ReactNode）、淡入动效、align/pointAtCenter、locale",
+			"内容控件：ContentWidget Widget 槽；淡入动效、align/pointAtCenter、locale 待接",
 		},
 		Demos: []doc.Demo{
 			{Title: popBasic, Note: "官方 basic：title + 两行 content。", Build: func(ctx kit.BuildContext) kit.Widget { return popRow(popBasic) }},
 			{Title: popPlace, Note: "官方 placement：12 个方向。", Build: func(ctx kit.BuildContext) kit.Widget { return popRow(popPlace) }},
 			{Title: popArrow, Note: "官方 arrow：无箭头。", Build: func(ctx kit.BuildContext) kit.Widget { return popRow(popArrow) }},
 			{Title: popWire, Note: "官方 wireframe：线框标题分隔线 + 内距。", Build: func(ctx kit.BuildContext) kit.Widget { return popRow(popWire) }},
+			{Title: popContent, Note: "内容控件：ContentWidget Widget 槽（Button）在气泡卡片内渲染。", Build: func(ctx kit.BuildContext) kit.Widget { return popRow(popContent) }},
 		},
 		API: popoverAPITable(),
 	}

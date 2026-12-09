@@ -11,8 +11,8 @@ import (
 
 func TestPopoverFixtures_DriftGuard(t *testing.T) {
 	fx := popFixtures()
-	if len(fx) != 18 {
-		t.Fatalf("fixtures = %d want 18", len(fx))
+	if len(fx) != 19 {
+		t.Fatalf("fixtures = %d want 19", len(fx))
 	}
 	for i, f := range fx {
 		if f.ID != "pop#"+itoa(i) {
@@ -34,8 +34,8 @@ func TestPopoverFixtures_DriftGuard(t *testing.T) {
 	if json.Unmarshal(raw, &spec) != nil {
 		t.Fatalf("parse spec: %v", err)
 	}
-	if len(spec.Case.Structure.Sections) != 6 {
-		t.Fatalf("sections = %d want 6", len(spec.Case.Structure.Sections))
+	if len(spec.Case.Structure.Sections) != 7 {
+		t.Fatalf("sections = %d want 7", len(spec.Case.Structure.Sections))
 	}
 	facts := namespacedFacts(uitest.ThemeTokens("default"))
 	n := 0

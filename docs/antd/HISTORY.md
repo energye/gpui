@@ -5018,3 +5018,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/rate` 绿；四主题双车道+指纹 0 红；api-audit 14 implemented/3 diff/red=0；coverage PASS（10 分区 cases=24 apiRows=17）；validate OK；DIFF_BACKLOG 122→121（C11-A 19 / 真实 103→102），Rate DIFF-001 清。
 - **未做（如实标注）**：焦点/键盘回调（DIFF-003）、character 函数形态（DIFF-004）、classNames/styles 剩余面（DIFF-005）保留；TooltipProps 对象/自定义 title 仅字符串数组。
 - **提交**：本提交（`[组件] W4 Rate：tooltips 浮层`）。
+
+### W4 Popover 片：ContentWidget 插槽（2026-12-09）
+
+- **实现**：`PopoverProps.ContentWidget Widget` 替代 `Content` 文本；`PopoverInstance` 增加 content 尺寸缓存/`SetContentSize`/`contentRect`，气泡按自定义内容宽高扩算；`popupContentWidget` 以 `Stack(base, PositionedSize(content))` 将控件嵌入卡片内容区；`PopoverState.measureContent` 用 detached element tree 测内容尺寸。示例 pop#18 ContentWidget（Button）卡 + 单测 `TestPopoverContentWidget`。
+- **冗余复盘**：复用既有气泡绘制/PopupHost/内容区几何，不新建浮层宿主；ContentWidget 仅替换 Content 文本，不改变 title/placement/arrow；测量树只做尺寸。
+- **根因与修复层**：根因=Content 只接受字符串，无 Widget 插槽/尺寸参与气泡 math；修复在 popover props/render/state 组件层，未在示例层伪造控件。
+- **方案取舍**：ContentWidget 为 Widget 静态槽（官方 ReactNode）；内容尺寸测量上限 MaxWidth=400（超出由 Widget 自身约束），文本 Content 与 Widget 二选一（Widget 优先）；气泡内控件可交互，弹层外点关闭规则不变。
+- **完美形态四象限**：逻辑 单测 U（`TestPopoverContentWidget` 内容树/尺寸）；视觉 Popover 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 pop#18 控件锚点/气泡内容测量；动态 既有 zoom 出入场不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/popover` 绿；四主题双车道+指纹 0 红；api-audit 11 implemented/14 diff/red=0；coverage PASS（7 分区 cases=23 apiRows=25）；validate OK；DIFF_BACKLOG 121→120（C11-A 19 / 真实 102→101），Popover DIFF-005 清。
+- **未做（如实标注）**：Content 的函数形态/任意嵌套节点仅 Widget slot；classNames/styles（DIFF-003）、web 专属（DIFF-002）、locale/align 仍保留。
+- **提交**：本提交（`[组件] W4 Popover：ContentWidget 插槽`）。

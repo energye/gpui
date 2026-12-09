@@ -36,7 +36,7 @@
       "table": "API",
       "parent": "",
       "desc": "卡片内容",
-      "kit": "PopoverProps.Content"
+      "kit": "PopoverProps.Content/ContentWidget"
     },
     {
       "name": "title",
@@ -399,13 +399,6 @@
       "official": "语义 class/style",
       "kit": "无 CSS class（C11）",
       "why": "桌面无 CSS class"
-    },
-    {
-      "id": "DIFF-005",
-      "item": "内容控件插槽",
-      "official": "content/title 为 ReactNode（从浮层内关闭/悬停点击窗口 demo）",
-      "kit": "文本内容等价（Content/Title 字符串）；内容控件插槽未建（依赖它的两个 demo 不列窗）",
-      "why": "ReactNode 渲染属 web 机制；控件插槽能力登记 CAPABILITY_ROADMAP"
     }
   ],
   "benchmark": {
@@ -487,6 +480,7 @@
         "位置",
         "箭头展示",
         "线框风格",
+        "内容控件",
         "功能 API 表"
       ],
       "apiRows": 25,
@@ -1048,6 +1042,23 @@
               }
             ],
             "mode": "real-window"
+          }
+        ]
+      },
+      {
+        "name": "内容控件",
+        "cases": [
+          {
+            "name": "POP-c1 ContentWidget",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:pop#18.content_widget",
+                "expect": true
+              }
+            ],
+            "when": []
           }
         ]
       },
