@@ -72,7 +72,11 @@ func ResolveButton(seed theme.Tokens, p ButtonProps) ResolvedButton {
 	}
 	color := p.Color
 	if color == "" {
-		color = ButtonColorPrimary
+		if p.Danger {
+			color = ButtonColorDanger
+		} else {
+			color = ButtonColorPrimary
+		}
 	}
 	if p.Variant == "" {
 		if color == ButtonColorDefault {

@@ -37,11 +37,13 @@ const (
 	ButtonSizeSmall  = "small"
 )
 
-// ButtonProps configures one antd Button（官方 API 21 行基础面；href 渲染为
-// a 标签挂账 DIFF-006；preset 20 色挂账 DIFF-004——色阶基建另轮）.
+// ButtonProps configures one antd Button（官方 API 21 行基础面；href 已接、
+// htmlType/prefixCls 平台声明；preset 20 色挂账 DIFF-004——色阶基建另轮）.
 type ButtonProps struct {
 	// Color: default | primary | danger（preset 色挂账 DIFF-004）.
 	Color string
+	// Danger is the official legacy boolean alias for color=danger.
+	Danger bool
 	// Variant: solid (color primary 默认) | outlined (color default 默认) |
 	// dashed | filled | text | link.
 	Variant string

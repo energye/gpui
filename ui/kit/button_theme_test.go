@@ -234,3 +234,12 @@ func TestButtonInlineLayoutRTL(t *testing.T) {
 		t.Fatalf("rtl text-only = %v/%v", ix, tx)
 	}
 }
+
+func TestButtonDangerLegacyAlias(t *testing.T) {
+	seed := theme.DefaultTokens()
+	alias := ResolveButton(seed, ButtonProps{Danger: true})
+	explicit := ResolveButton(seed, ButtonProps{Color: ButtonColorDanger})
+	if alias.Face.Bg != explicit.Face.Bg || alias.Face.Text != explicit.Face.Text {
+		t.Fatalf("danger alias face mismatch")
+	}
+}

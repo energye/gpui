@@ -152,7 +152,7 @@
       "table": "API",
       "parent": "",
       "desc": "legacy danger",
-      "kit": "diff:DIFF-006"
+      "kit": "Props.Danger"
     },
     {
       "name": "htmlType",
@@ -161,7 +161,7 @@
       "table": "API",
       "parent": "",
       "desc": "[Button] html 类型",
-      "kit": "diff:DIFF-006"
+      "kit": "absent"
     },
     {
       "name": "onClick",
@@ -197,7 +197,7 @@
       "table": "API",
       "parent": "",
       "desc": "[Button] 类名前缀",
-      "kit": "diff:DIFF-006"
+      "kit": "absent"
     },
     {
       "name": "ConfigProvider componentToken",
@@ -1211,10 +1211,10 @@
     },
     {
       "id": "DIFF-006",
-      "item": "htmlType/prefixCls/danger legacy",
-      "official": "a 标签/按钮组/延迟加载",
-      "kit": "htmlType/prefixCls 平台/C11；danger legacy 别名映射 danger",
-      "why": "平台/宿主面"
+      "item": "htmlType/prefixCls（web 表单/CSS 平台面）",
+      "official": "HTML button type / class prefix",
+      "kit": "平台声明；danger legacy 已接（Props.Danger）",
+      "why": "平台机制"
     }
   ],
   "benchmark": {

@@ -5490,3 +5490,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：theme spec validate/coverage PASS；DIFF_BACKLOG 29→28（C11-A 1 / 真实 28→27）。
 - **未做（如实标注）**：CSS 变量动态主题 DIFF-002、useToken 全局 DIFF-003、api-audit 机械面 DIFF-004 保留。
 - **提交**：本提交（`[文档] Theme 组件级 token 去账`）。
+
+### 真实缺口清障：Button danger legacy（2026-12-14）
+
+- **实现**：ButtonProps +`Danger bool`；ResolveButton 在 Color 为空时 Danger→ColorDanger（显式 Color 优先）；htmlType/prefixCls 归 web 表单/CSS 平台声明，不再计真实缺口。
+- **冗余复盘**：danger 只做 Color 别名映射，复用既有 danger 色面 resolver，不复制配色表。
+- **根因与修复层**：根因=官方 deprecated danger 布尔无入口、台账把平台项混入真实缺口；修复在 `ui/kit/button_props.go/button_theme.go` 与 spec/backlog。
+- **方案取舍**：Danger 仅在未显式 Color 时生效；htmlType/prefixCls 标平台不做。
+- **完美形态四象限**：逻辑 TestButtonDangerLegacyAlias；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；交互/Group/loading 不变；动态状态不变。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 20 implemented/3 diff/2 absent/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）25 行 0 红；DIFF_BACKLOG 28→27（C11-A 1 / 真实 27→26）。
+- **未做（如实标注）**：preset 色阶 DIFF-004、style-class C11 保留。
+- **提交**：本提交（`[组件] Button danger legacy 收口`）。

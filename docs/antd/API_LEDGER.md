@@ -2429,3 +2429,9 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/border_beam_props.go` / `border_beam_theme.go` | BorderBeamProps +OutsetText；borderBeamOutset 解析 number|px-string/负值 | 官方 outset 外扩语义 |
 | rendering | `ui/rendering/border_beam.go` | Outset 负值不再钳 0（向外扩绘制） | 外扩环几何 |
+
+## 2026-12-14 修订（Button danger legacy）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/button_props.go` / `button_theme.go` | ButtonProps +Danger；ResolveButton 空 Color 时 danger→ColorDanger | 官方 danger boolean legacy 别名 |
