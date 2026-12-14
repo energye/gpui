@@ -170,3 +170,14 @@ func TestSkeletonElementSubcomponents(t *testing.T) {
 		t.Fatalf("image base = %vx%v want 96 (imageSizeBase*2)", image.Width, image.Height)
 	}
 }
+
+func TestAlertBannerFace(t *testing.T) {
+	seed := theme.DefaultTokens()
+	r := ResolveAlert(seed, AlertProps{Title: "Warning text", Banner: true})
+	if r.Type != AlertTypeWarning || r.Radius != 0 || r.BorderColor.A != 0 {
+		t.Fatalf("banner face = type %s radius %v border %v", r.Type, r.Radius, r.BorderColor)
+	}
+	if colorString(r.Bg) != colorString(seed.ColorWarningBg) {
+		t.Fatalf("banner bg = %s", colorString(r.Bg))
+	}
+}

@@ -43,6 +43,7 @@ const (
 	alertIcon   = "图标"
 	alertFilled = "无边框"
 	alertCustom = "自定义标题/图标与对齐"
+	alertBanner = "横幅"
 )
 
 var (
@@ -77,6 +78,10 @@ func alertFixtures() []alertFixture {
 		{Demo: alertIcon, Props: kit.AlertProps{Title: "Success Text", Type: kit.AlertTypeSuccess, ShowIcon: true,
 			Description: "Detailed description and advice about successful copywriting."}},
 		{Demo: alertFilled, Props: kit.AlertProps{Title: "Info Text", Type: kit.AlertTypeInfo, Variant: kit.AlertVariantFilled}},
+		{Demo: alertBanner, Props: kit.AlertProps{Title: "Warning text", Banner: true}},
+		{Demo: alertBanner, Props: kit.AlertProps{Title: "Very long warning text warning text text text text text text text", Banner: true, Closable: true}},
+		{Demo: alertBanner, Props: kit.AlertProps{Title: "Warning text without icon", Banner: true, ShowIcon: false, ShowIconSet: true}},
+		{Demo: alertBanner, Props: kit.AlertProps{Title: "Error text", Type: kit.AlertTypeError, Banner: true}},
 	}
 	for i := range fx {
 		fx[i].ID = fmt.Sprintf("alert#%d", i)
@@ -127,20 +132,23 @@ func allFixtures() []alertFixture {
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}
-	for i, f := range allFixtures() {
+	for _, f := range allFixtures() {
 		r := kit.ResolveAlert(tokens, f.Props)
-		out[fmt.Sprintf("alert#%d.type", i)] = r.Type
-		out[fmt.Sprintf("alert#%d.bg", i)] = r.Bg
-		out[fmt.Sprintf("alert#%d.icon_color", i)] = r.IconColor
-		out[fmt.Sprintf("alert#%d.border_color", i)] = r.BorderColor
-		out[fmt.Sprintf("alert#%d.pad_v", i)] = r.PadV
-		out[fmt.Sprintf("alert#%d.pad_h", i)] = r.PadH
-		out[fmt.Sprintf("alert#%d.desc_pad_v", i)] = r.WithDescPadV
-		out[fmt.Sprintf("alert#%d.desc_pad_h", i)] = r.WithDescPadH
-		out[fmt.Sprintf("alert#%d.icon_size", i)] = r.IconSize
-		out[fmt.Sprintf("alert#%d.desc_icon_size", i)] = r.DescIconSize
-		out[fmt.Sprintf("alert#%d.has_desc", i)] = r.HasDescription
-		out[fmt.Sprintf("alert#%d.closable", i)] = f.Props.Closable
+		out[f.ID+".type"] = r.Type
+		out[f.ID+".bg"] = r.Bg
+		out[f.ID+".icon_color"] = r.IconColor
+		out[f.ID+".border_color"] = r.BorderColor
+		out[f.ID+".pad_v"] = r.PadV
+		out[f.ID+".pad_h"] = r.PadH
+		out[f.ID+".desc_pad_v"] = r.WithDescPadV
+		out[f.ID+".desc_pad_h"] = r.WithDescPadH
+		out[f.ID+".icon_size"] = r.IconSize
+		out[f.ID+".desc_icon_size"] = r.DescIconSize
+		out[f.ID+".has_desc"] = r.HasDescription
+		out[f.ID+".closable"] = f.Props.Closable
+		out[f.ID+".banner"] = f.Props.Banner
+		out[f.ID+".radius"] = r.Radius
+		out[f.ID+".show_icon"] = f.Props.ShowIcon || (f.Props.Banner && !f.Props.ShowIconSet)
 	}
 	out["alert.close_count"] = float64(alertCloseCount)
 	out["alert.after_close_count"] = float64(alertAfterCloseCount)
@@ -175,7 +183,7 @@ func alertPageMeta() doc.Meta {
 			"警告提示（对齐 antd Alert 6.5.1：success/info/warning/error 四态 × outlined/filled）",
 			"icon 四态 filled 图标 + 自定义；title/description 双段（with-description 大图标+fontSizeLG）",
 			"closable 关闭交互（CloseOutlined/closeText；点击移除+OnClose）",
-			"未实现：banner/loop-banner（DIFF-005）/error-boundary（DIFF-006）/component-token（F6）",
+			"banner：无边框/圆角 0、默认 warning+图标；loop-banner 为第三方 Marquee 组合演示，不做组件 API；error-boundary/component-token 保留",
 		},
 		Demos: []doc.Demo{
 			{Title: alertBasic, Note: "官方 basic：四态无图标。", Build: func(ctx kit.BuildContext) kit.Widget { return alertCol(alertBasic) }},
@@ -183,6 +191,7 @@ func alertPageMeta() doc.Meta {
 			{Title: alertIcon, Note: "官方 icon/closable：图标+关闭交互。", Build: func(ctx kit.BuildContext) kit.Widget { return alertCol(alertIcon) }},
 			{Title: alertFilled, Note: "官方 filled：填充变体。", Build: func(ctx kit.BuildContext) kit.Widget { return alertCol(alertFilled) }},
 			{Title: alertCustom, Note: "官方 custom-icon/custom-title-alignment：TitleWidget/IconWidget 槽 + root/icon/close/action 对齐 typed styles。", Build: func(ctx kit.BuildContext) kit.Widget { return alertCol(alertCustom) }},
+			{Title: alertBanner, Note: "官方 banner：无边框零圆角、默认 warning+图标、可关闭。", Build: func(ctx kit.BuildContext) kit.Widget { return alertCol(alertBanner) }},
 		},
 		API: alertAPITable(),
 	}

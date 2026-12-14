@@ -181,7 +181,7 @@
       "table": "API",
       "parent": "",
       "desc": "横幅模式",
-      "kit": "diff:DIFF-005"
+      "kit": "Props.Banner"
     },
     {
       "name": "classNames",
@@ -808,13 +808,6 @@
       "official": "React ErrorBoundary 集成",
       "kit": "桌面无 React 边界语义（挂账）",
       "why": "平台差异"
-    },
-    {
-      "id": "DIFF-005",
-      "item": "banner/loop-banner",
-      "official": "顶部横幅模式+循环滚动",
-      "kit": "挂账另轮（loop 依赖滚动动画）",
-      "why": "能力增量"
     }
   ],
   "benchmark": {
@@ -829,10 +822,8 @@
     "demoCoverage": "4/16 official 非 debug（banner/loop-banner DIFF-005；error-boundary DIFF-004；component-token F6；style-class C11；custom-icon/custom-title-alignment DIFF-006；action demo 随 Widget 面入窗）",
     "fixtures": "16 alert 见 main.go alertFixtures+closableFixtures（单源，漂移守卫）",
     "gaps": [
-      "banner/loop-banner",
       "error-boundary",
-      "style-class C11",
-      "RTL"
+      "style-class C11"
     ],
     "performance": {
       "thresholds": "DEV_MODE §11.1",
@@ -854,6 +845,7 @@
         "图标",
         "无边框",
         "自定义标题/图标与对齐",
+        "横幅",
         "功能 API 表"
       ],
       "apiRows": 20,
@@ -1110,7 +1102,7 @@
               },
               {
                 "kind": "fact",
-                "expr": "fact:alert#14.closable",
+                "expr": "fact:alert-close#0.closable",
                 "expect": true
               }
             ]
@@ -1197,6 +1189,47 @@
                 "kind": "text",
                 "anchor": "alert-custom#2",
                 "substr": "Action"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "横幅",
+        "cases": [
+          {
+            "name": "AL-b1 banner 面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:alert#14.banner",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#14.type",
+                "expect": "warning"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#14.radius",
+                "expect": 0
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#14.show_icon",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#16.show_icon",
+                "expect": false
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:alert#17.type",
+                "expect": "error"
               }
             ]
           }

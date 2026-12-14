@@ -2324,3 +2324,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/skeleton_props.go` / `skeleton_theme.go` / `skeleton_render.go` | `ParagraphWidths`；`SkeletonElementProps` + SkeletonAvatar/Button/Input/Image/Node/Element；element fields；RTL 镜像 | 子组件与数组宽度 |
+
+## 2026-12-10 修订（Alert banner/RTL）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/alert_props.go` / `alert_theme.go` / `alert_widget.go` | AlertProps +Banner/ShowIconSet；banner Resolve；RTL 方向感知间距 | 横幅面与 RTL |

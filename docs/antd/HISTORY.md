@@ -5292,3 +5292,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/skeleton` 绿；api-audit 16 implemented/2 diff/red=0；coverage/validate 绿；DIFF_BACKLOG 54→51（C11-A 1 / 真实 53→50）。
 - **未做（如实标注）**：Skeleton.Node 任意装饰图形等价为 children 覆盖；classNames/styles 平台面保留。
 - **提交**：本提交（`[组件] Skeleton 子组件/宽度数组/RTL 收口`）。
+
+### 真实缺口清障：Alert banner/RTL（2026-12-10）
+
+- **实现**：`AlertProps.Banner`/`ShowIconSet`；banner 无边框、圆角 0、未显式 type 默认 warning、未显式 showIcon 默认显示图标；RTL 下 icon/section/action/close 的 inline 间距与 flex 方向镜像（复用 ctx.Dir + 方向感知 padding）；loop-banner 官方用第三方 `react-fast-marquee`，按 D2 归非组件组合。
+- **冗余复盘**：banner 只改 Resolve 与 showIcon 默认，不复制 Alert 绘制；RTL 只在既有 flex/ padding 上翻转。
+- **根因与修复层**：根因=banner 字段缺失、showIcon 无法区分显式 false、inline margin 固定左右；修复在 alert props/theme/widget 与示例。
+- **方案取舍**：loop-banner 不做组件 API；error-boundary/classNames 保留平台差异。
+- **完美形态四象限**：逻辑 TestAlertBannerFace；视觉四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 Δ=0；banner AL-b1 facts（type/radius/show_icon）；动态关闭动效保持。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/alert` 绿；api-audit 19 implemented/1 diff/red=0；coverage/validate 绿；DIFF_BACKLOG 51→49（C11-A 1 / 真实 50→48）。
+- **未做（如实标注）**：loop-banner 第三方组合；error-boundary/classNames 平台面。
+- **提交**：本提交（`[组件] Alert banner/RTL 收口`）。

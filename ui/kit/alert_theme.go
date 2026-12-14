@@ -67,7 +67,11 @@ func ResolveAlert(seed theme.Tokens, p AlertProps) ResolvedAlert {
 		r.Variant = AlertVariantOutlined
 	}
 	if r.Type == "" {
-		r.Type = AlertTypeInfo
+		if p.Banner {
+			r.Type = AlertTypeWarning
+		} else {
+			r.Type = AlertTypeInfo
+		}
 	}
 	switch r.Type {
 	case AlertTypeSuccess:
@@ -84,6 +88,11 @@ func ResolveAlert(seed theme.Tokens, p AlertProps) ResolvedAlert {
 		r.IconName = "close-circle"
 	}
 	if r.Variant == AlertVariantFilled {
+		r.BorderColor = theme.Color{}
+	}
+	if p.Banner {
+		// 官方 alert-banner：marginBottom 0 / border 0 / borderRadius 0。
+		r.Radius = 0
 		r.BorderColor = theme.Color{}
 	}
 	if p.Styles.Bg != nil {

@@ -12,6 +12,7 @@ package kit
 
 import (
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
 )
 
@@ -55,8 +56,19 @@ func (s *alertState) Build(ctx BuildContext) Widget {
 
 	sectionIndex := -1
 	var items []Widget
+	showIcon := p.ShowIcon
+	if p.Banner && !p.ShowIconSet {
+		showIcon = true
+	}
+	rtl := ctx.Dir() == scope.DirRTL
+	inline := func(left, right float64) EdgeInsets {
+		if rtl {
+			return EdgeInsets{Left: right, Right: left}
+		}
+		return EdgeInsets{Left: left, Right: right}
+	}
 	// icon（showIcon；IconWidget renders regardless like official custom icon demo）
-	if p.IconWidget != nil || p.ShowIcon {
+	if p.IconWidget != nil || showIcon {
 		var iconW Widget
 		typedIcon := p.SuccessIcon
 		switch p.Type {
@@ -81,7 +93,7 @@ func (s *alertState) Build(ctx BuildContext) Widget {
 			ip.Color, ip.ColorSet = colorString(r.IconColor), true
 			iconW = Icon(ip)
 		}
-		iconW = Padding(EdgeInsets{Right: r.IconMarginEnd, Top: p.Styles.IconMarginTop}, iconW)
+		iconW = Padding(EdgeInsets{Right: inline(0, r.IconMarginEnd).Right, Left: inline(0, r.IconMarginEnd).Left, Top: p.Styles.IconMarginTop}, iconW)
 		items = append(items, iconW)
 	}
 	// section（title + description）
@@ -114,12 +126,12 @@ func (s *alertState) Build(ctx BuildContext) Widget {
 	}
 	if sectionW != nil {
 		sectionIndex = len(items)
-		items = append(items, Padding(EdgeInsets{Right: seed.MarginXS},
+		items = append(items, Padding(inline(0, seed.MarginXS),
 			timelineSectionStretch(sectionW)))
 	}
 	// actions
 	if p.Action != nil {
-		items = append(items, Padding(EdgeInsets{Left: seed.MarginXS, Top: p.Styles.ActionMarginTop}, p.Action))
+		items = append(items, Padding(EdgeInsets{Left: inline(seed.MarginXS, 0).Left, Right: inline(seed.MarginXS, 0).Right, Top: p.Styles.ActionMarginTop}, p.Action))
 	}
 	// close（closable：CloseOutlined 图标或 closeText 文本）
 	if p.Closable || p.CloseIcon != nil {
@@ -142,7 +154,7 @@ func (s *alertState) Build(ctx BuildContext) Widget {
 			// 关闭热区独立锚（audit 点击直达图标中心，无 frac 猜值）。
 			cw = TrackedRect(p.TrackID+"-close-icon", cw)
 		}
-		items = append(items, Padding(EdgeInsets{Left: seed.MarginXS, Top: p.Styles.CloseMarginTop}, cw))
+		items = append(items, Padding(EdgeInsets{Left: inline(seed.MarginXS, 0).Left, Right: inline(seed.MarginXS, 0).Right, Top: p.Styles.CloseMarginTop}, cw))
 	}
 
 	align := prim.CrossCenter

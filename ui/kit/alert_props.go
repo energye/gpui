@@ -37,6 +37,11 @@ type AlertProps struct {
 	TitleWidget Widget
 	Description string
 	ShowIcon    bool
+	// ShowIconSet distinguishes explicit showIcon=false（banner 默认显示图标）.
+	ShowIconSet bool
+	// Banner renders the borderless/zero-radius banner face（官方 banner）；
+	// 未显式 type 时默认 warning，未显式 showIcon 时默认显示图标.
+	Banner bool
 	// Icon overrides the default type icon（官方 icon ReactNode → 图标名 filled）.
 	Icon string
 	// IconWidget renders a custom icon node (official icon ReactNode; wins over
