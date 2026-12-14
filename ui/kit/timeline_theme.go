@@ -17,6 +17,7 @@ import "github.com/energye/gpui/ui/theme"
 type ResolvedTimeline struct {
 	DotSize           float64     // itemHeadSize=10
 	TailWidth         float64     // lineWidthBold
+	DotBorderWidth    float64     // dotBorderWidth（默认 lineWidthBold）
 	TailColor         theme.Color // colorSplit
 	ItemPaddingBottom float64     // padding×1.25=20
 	ItemMinHeight     float64     // 官方 DOM 计算 minHeight=48（v6 head-span 24×2）
@@ -32,6 +33,7 @@ func ResolveTimeline(seed theme.Tokens, _ TimelineProps) ResolvedTimeline {
 	r := ResolvedTimeline{
 		DotSize:           10, // itemHeadSize（mergeToken 固定值）
 		TailWidth:         seed.LineWidthBold,
+		DotBorderWidth:    seed.LineWidthBold,
 		TailColor:         seed.ColorSplit,
 		ItemPaddingBottom: seed.Padding * 1.25,
 		ItemMinHeight:     48,
@@ -43,6 +45,7 @@ func ResolveTimeline(seed theme.Tokens, _ TimelineProps) ResolvedTimeline {
 	}
 	r.TailColor = theme.ComponentTokenColor(seed, "Timeline", "tailColor", r.TailColor)
 	r.TailWidth = theme.ComponentTokenNumber(seed, "Timeline", "tailWidth", r.TailWidth)
+	r.DotBorderWidth = theme.ComponentTokenNumber(seed, "Timeline", "dotBorderWidth", r.DotBorderWidth)
 	r.DotSize = theme.ComponentTokenNumber(seed, "Timeline", "dotSize", r.DotSize)
 	r.ItemPaddingBottom = theme.ComponentTokenNumber(seed, "Timeline", "itemPaddingBottom", r.ItemPaddingBottom)
 	return r
@@ -61,4 +64,12 @@ func TimelineItemColor(seed theme.Tokens, color string) theme.Color {
 	default:
 		return seed.ColorPrimary
 	}
+}
+
+// TimelineVariant resolves the dot variant (default outlined).
+func TimelineVariant(p TimelineProps) string {
+	if p.Variant == "filled" {
+		return "filled"
+	}
+	return "outlined"
 }

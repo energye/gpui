@@ -5303,3 +5303,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/alert` 绿；api-audit 19 implemented/1 diff/red=0；coverage/validate 绿；DIFF_BACKLOG 51→49（C11-A 1 / 真实 50→48）。
 - **未做（如实标注）**：loop-banner 第三方组合；error-boundary/classNames 平台面。
 - **提交**：本提交（`[组件] Alert banner/RTL 收口`）。
+
+### 真实缺口清障：Timeline variant/RTL（2026-12-10）
+
+- **实现**：`TimelineProps.Variant`（默认 outlined，filled 实心圆 / outlined 圆环用 dotBorderWidth 描边）；`dotBorderWidth` 接 Timeline component token；RTL 下 head dot/rail 在列内镜像、side 内容 padLeft→padRight、horizontal rail 首尾半段镜像。
+- **冗余复盘**：variant 只改 dot CustomPaint，不新建 dot 组件；RTL 复用 ctx.Dir 与既有 flex/offset 镜像。
+- **根因与修复层**：根因=variant 只有 API 行、dot 恒实心，RTL 物理左偏移未翻；修复在 timeline props/theme/widget。
+- **方案取舍**：Timeline 默认 outlined（官方 variant 默认），filled 需显式选择；自定义 icon/loading dot 不受 variant 影响。
+- **完美形态四象限**：逻辑 TestTimelineVariantDots；视觉四主题 `-spec-auto`/`--audit` failed=0、指纹重建 Δ=0；交互/动态保持。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/timeline` 绿；api-audit 18 implemented/2 diff/red=0；coverage/validate 绿；DIFF_BACKLOG 49→47（C11-A 1 / 真实 48→46）。
+- **未做（如实标注）**：classNames/styles C11 平台面保留。
+- **提交**：本提交（`[组件] Timeline variant/RTL 收口`）。

@@ -65,9 +65,11 @@ type TimelineProps struct {
 	Pending string
 	// PendingDot overrides the pending icon（默认 loading spinning）.
 	PendingDot string
-	Reverse    bool
-	Items      []TimelineItem
-	TrackID    string
+	// Variant selects dot form（官方 variant：filled | outlined，默认 outlined）.
+	Variant string
+	Reverse bool
+	Items   []TimelineItem
+	TrackID string
 }
 
 // DefaultTimelineProps returns official defaults (mode start).

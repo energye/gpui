@@ -181,3 +181,17 @@ func TestAlertBannerFace(t *testing.T) {
 		t.Fatalf("banner bg = %s", colorString(r.Bg))
 	}
 }
+
+func TestTimelineVariantDots(t *testing.T) {
+	if got := TimelineVariant(DefaultTimelineProps()); got != "outlined" {
+		t.Fatalf("default variant = %q", got)
+	}
+	p := DefaultTimelineProps()
+	p.Variant = "filled"
+	if got := TimelineVariant(p); got != "filled" {
+		t.Fatalf("filled variant = %q", got)
+	}
+	if r := ResolveTimeline(theme.DefaultTokens(), p); r.DotBorderWidth <= 0 {
+		t.Fatalf("dot border width = %v", r.DotBorderWidth)
+	}
+}

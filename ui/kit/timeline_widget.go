@@ -14,6 +14,7 @@ import (
 	"fmt"
 
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -63,6 +64,8 @@ func (s *timelineState) Build(ctx BuildContext) Widget {
 			last:      i == n-1,
 			index:     i,
 			mode:      p.Mode,
+			variant:   TimelineVariant(p),
+			rtl:       ctx.Dir() == scope.DirRTL,
 			placement: TimelineItemPlacement(p, it, i),
 			titleSpan: spanPx,
 		})
@@ -74,6 +77,8 @@ func (s *timelineState) Build(ctx BuildContext) Widget {
 			last:       true,
 			index:      n,
 			mode:       p.Mode,
+			variant:    TimelineVariant(p),
+			rtl:        ctx.Dir() == scope.DirRTL,
 			placement:  TimelineItemPlacement(p, TimelineItem{}, n),
 			titleSpan:  spanPx,
 			pending:    true,
@@ -91,6 +96,8 @@ type timelineItemWidget struct {
 	last       bool
 	index      int
 	mode       string
+	variant    string
+	rtl        bool
 	placement  string
 	titleSpan  float64
 	pending    bool
@@ -116,12 +123,18 @@ func (w timelineItemWidget) childWidgets() []Widget {
 			dotCenter = span
 		}
 	}
+	dotLeft := dotCenter - dotSize/2
+	railLeft := dotCenter - r.TailWidth/2
+	if w.rtl {
+		dotLeft = headW - dotLeft - dotSize
+		railLeft = headW - railLeft - r.TailWidth
+	}
 	head := timelineHeadWidget{
 		r:        r,
 		dot:      w.buildDot(),
 		hasRail:  hasRail,
-		dotLeft:  dotCenter - dotSize/2,
-		railLeft: dotCenter - r.TailWidth/2,
+		dotLeft:  dotLeft,
+		railLeft: railLeft,
 	}
 	content := w.buildContent()
 	title := w.item.Title
@@ -132,9 +145,9 @@ func (w timelineItemWidget) childWidgets() []Widget {
 	if w.mode == TimelineModeAlternate {
 		if w.placement == TimelineModeEnd {
 			return []Widget{
-				timelineSideWidget{child: content, flex: 1},
+				timelineSideWidget{child: content, flex: 1, rtl: w.rtl},
 				SizedBox(headW, 0, head),
-				timelineSideWidget{child: label, flex: 1},
+				timelineSideWidget{child: label, flex: 1, rtl: w.rtl},
 			}
 		}
 		return []Widget{
@@ -145,9 +158,9 @@ func (w timelineItemWidget) childWidgets() []Widget {
 	}
 	switch w.placement {
 	case TimelineModeEnd:
-		return []Widget{timelineSideWidget{child: content, flex: 1}, SizedBox(headW, 0, head)}
+		return []Widget{timelineSideWidget{child: content, flex: 1, rtl: w.rtl}, SizedBox(headW, 0, head)}
 	default:
-		return []Widget{SizedBox(headW, 0, head), timelineSideWidget{child: content, flex: 1, padLeft: r.ContentGap}}
+		return []Widget{SizedBox(headW, 0, head), timelineSideWidget{child: content, flex: 1, padLeft: r.ContentGap, rtl: w.rtl}}
 	}
 }
 
@@ -252,6 +265,7 @@ func buildTimelineHorizontal(ctx BuildContext, p TimelineProps, r ResolvedTimeli
 	bandH := r.ItemMinHeight
 	railBand := r.PendingIconSize + 8
 	totalH := bandH*2 + railBand
+	rtl := ctx.Dir() == scope.DirRTL
 	var cells []Widget
 	for i, it := range items {
 		placement := TimelineItemPlacement(p, it, i)
@@ -286,13 +300,16 @@ func buildTimelineHorizontal(ctx BuildContext, p TimelineProps, r ResolvedTimeli
 		if it.Dot != "" || it.Loading {
 			dotSize = r.PendingIconSize
 		}
-		dot := timelineItemWidget{item: it, r: r, seed: seed, pending: i >= len(ordered), pendingDot: p.PendingDot}.buildDot()
+		dot := timelineItemWidget{item: it, r: r, seed: seed, pending: i >= len(ordered), pendingDot: p.PendingDot, variant: TimelineVariant(p)}.buildDot()
 		x0, x1 := 0.0, cellW
 		if i == 0 {
 			x0 = cellW / 2
 		}
 		if i == n-1 {
 			x1 = cellW / 2
+		}
+		if rtl {
+			x0, x1 = cellW-x1, cellW-x0
 		}
 		tail := r.TailColor
 		tw := r.TailWidth
@@ -345,11 +362,20 @@ func (w timelineItemWidget) buildDot() Widget {
 	}
 	c := TimelineItemColor(w.seed, w.item.Color)
 	size := w.r.DotSize
+	variant := w.variant
+	if variant == "" {
+		variant = "outlined"
+	}
 	return CustomPaint(size, size, func(pc *rendering.PaintContext, size rendering.Size) {
 		if pc == nil || pc.DC == nil {
 			return
 		}
-		rendering.FillCircle(pc, size.Width/2, size.Height/2, size.Width/2, c.R, c.G, c.B, c.A)
+		if variant == "filled" {
+			rendering.FillCircle(pc, size.Width/2, size.Height/2, size.Width/2, c.R, c.G, c.B, c.A)
+			return
+		}
+		rad := size.Width/2 - w.r.DotBorderWidth/2
+		rendering.StrokeCircle(pc, size.Width/2, size.Height/2, rad, w.r.DotBorderWidth, c.R, c.G, c.B, c.A)
 	}, false, nil)
 }
 
@@ -416,12 +442,16 @@ type timelineSideWidget struct {
 	child   Widget
 	flex    float64
 	padLeft float64
+	rtl     bool
 }
 
 func (w timelineSideWidget) childWidget() Widget { return w.child }
 
 func (w timelineSideWidget) renderWithChild(ctx BuildContext, child rendering.RenderObject) rendering.RenderObject {
 	if w.padLeft > 0 {
+		if w.rtl {
+			return prim.NewPaddingBox(prim.EdgeInsets{Right: w.padLeft}, child)
+		}
 		return prim.NewPaddingBox(prim.EdgeInsets{Left: w.padLeft}, child)
 	}
 	return child

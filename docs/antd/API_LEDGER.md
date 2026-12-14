@@ -2330,3 +2330,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/alert_props.go` / `alert_theme.go` / `alert_widget.go` | AlertProps +Banner/ShowIconSet；banner Resolve；RTL 方向感知间距 | 横幅面与 RTL |
+
+## 2026-12-10 修订（Timeline variant/RTL）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/timeline_props.go` / `timeline_theme.go` / `timeline_widget.go` | TimelineProps +Variant；ResolvedTimeline +DotBorderWidth；RTL 镜像 | outlined 圆环/filled 实心、RTL 布局 |
