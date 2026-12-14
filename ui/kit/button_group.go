@@ -12,12 +12,12 @@ package kit
 // children compose edge-to-edge and the group size cascades as
 // ConfigProvider size (large/small; middle uses the global/component default).
 func ButtonGroup(props ButtonGroupProps) Widget {
-	child := SpaceCompact(props.Children...)
+	size := SpaceSize("")
 	switch props.Size {
 	case ButtonSizeLarge:
-		return ConfigProvider(ConfigProviderProps{Child: child, Size: ScopeSizeLarge, SizeSet: true})
+		size = SpaceSizeLarge
 	case ButtonSizeSmall:
-		return ConfigProvider(ConfigProviderProps{Child: child, Size: ScopeSizeSmall, SizeSet: true})
+		size = SpaceSizeSmall
 	}
-	return child
+	return SpaceCompact(SpaceCompactProps{Size: size}, props.Children...)
 }

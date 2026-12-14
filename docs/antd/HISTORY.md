@@ -5457,3 +5457,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestWatermarkOnRemoveLifecycle` PASS；api-audit 18 implemented/1 diff/red=0；validate/coverage 绿；officialrect watermark 0 红；DIFF_BACKLOG 32→31（C11-A 1 / 真实 31→30）。
 - **未做（如实标注）**：MutationObserver 平台机制、portal/inherit DIFF-001、外源 URL DIFF-004 保留。
 - **提交**：本提交（`[组件] Watermark onRemove 收口`）。
+
+### 真实缺口清障：Space compact 系（2026-12-14）
+
+- **实现**：SpaceProps +`Direction` 废弃别名（Orientation > Direction > Vertical）；新增 `SpaceCompactProps{Direction,Orientation,Vertical,Size,SizePx,Block}` 与 `SpaceCompact(props, children...)`；`RenderCompactBox` +Vertical/RTL/FillWidth（纵向布局与横向分隔线、RTL 反向、block 铺宽）；ButtonGroup/Input addon/InputNumber/Search 统一改用默认 CompactProps。
+- **冗余复盘**：compact 配置全部落在既有 SpaceCompact/RenderCompactBox owner，不新建容器；size 级联复用 ConfigProvider，不复制尺寸逻辑。
+- **根因与修复层**：根因=Space 只有 orientation/vertical、Compact 无 props 且盒子仅横向；修复在 `ui/rendering/compact_box.go`（共享布局）+ `ui/kit/space_props.go/space_compact.go`（组件 API/接线）+ 调用方一次性切换。
+- **方案取舍**：direction 为兼容别名且优先级低于 orientation；Space.Addon 废弃组合面标平台（Input addon 已覆盖等价能力）；block 只拉外框宽，不强制子项拉伸。
+- **完美形态四象四象限**：逻辑 TestRenderCompactBoxVerticalAndRTL/TestSpaceDirectionAliases；视觉 Space 四主题 `-spec-auto`/`--audit`/`-fp check` 绿（说明文案更新后四主题重播种 Δ=0）；交互/级联不变；共享层全示例 build + 全窗 headless regression 92/92。
+- **验收证据**：`go build ./examples/...` 绿；api-audit 13 implemented/2 diff/1 absent/red=0；validate/coverage 绿；officialrect space 0 红；DIFF_BACKLOG 31→30（C11-A 1 / 真实 30→29）。
+- **未做（如实标注）**：classNames/styles DIFF-001、Space.Addon 平台面保留。
+- **提交**：本提交（`[组件+引擎] Space compact 系收口`）。

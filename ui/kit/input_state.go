@@ -96,7 +96,7 @@ func (s *inputState) Build(ctx BuildContext) Widget {
 		if p.AddonAfter != "" {
 			kids = append(kids, buildInputAddon(ctx, p.AddonAfter, h))
 		}
-		return SpaceCompact(kids...)
+		return SpaceCompact(DefaultSpaceCompactProps(), kids...)
 	}
 	return SizedBox(w, h, instRO)
 }

@@ -10,7 +10,11 @@
 
 package rendering
 
-import "github.com/energye/gpui/render"
+import (
+	"math"
+
+	"github.com/energye/gpui/render"
+)
 
 // RenderCompactBox is a horizontal compact container (antd Space.Compact /
 // Input.Group border-collapse): children sit edge to edge (gap 0) at a common
@@ -20,11 +24,16 @@ import "github.com/energye/gpui/render"
 // top of the children AND enter the retained packet (same hook as BorderBeam).
 type RenderCompactBox struct {
 	Base
-	Radius  float64
-	BorderW float64
-	Border  Color
-	Divider Color
-	Bg      Color
+	Radius   float64
+	BorderW  float64
+	Border   Color
+	Divider  Color
+	Bg       Color
+	Vertical bool
+	RTL      bool
+	// FillWidth stretches the outer box to the incoming max width (official
+	// Space.Compact block).
+	FillWidth bool
 }
 
 // NewRenderCompactBox creates an empty compact container.
@@ -44,7 +53,11 @@ func (c *RenderCompactBox) boundaries() []float64 {
 	out := make([]float64, 0, len(kids)-1)
 	for i := 0; i < len(kids)-1; i++ {
 		sz := kids[i].Size()
-		out = append(out, kids[i].Offset().X+sz.Width)
+		if c.Vertical {
+			out = append(out, kids[i].Offset().Y+sz.Height)
+		} else {
+			out = append(out, kids[i].Offset().X+sz.Width)
+		}
 	}
 	return out
 }
@@ -56,16 +69,64 @@ func (c *RenderCompactBox) Layout(cs Constraints) Size {
 		return sz
 	}
 	inner := Constraints{MinWidth: 0, MaxWidth: cs.MaxWidth, MinHeight: 0, MaxHeight: cs.MaxHeight}
+	if c.Vertical {
+		total, maxW := 0.0, 0.0
+		sizes := make([]Size, len(c.children))
+		for i, ch := range c.children {
+			s := ch.Layout(inner)
+			sizes[i] = s
+			total += s.Height
+			if s.Width > maxW {
+				maxW = s.Width
+			}
+		}
+		outW := maxW
+		if c.FillWidth && !math.IsInf(cs.MaxWidth, 1) {
+			outW = cs.MaxWidth
+		}
+		y := 0.0
+		for i, ch := range c.children {
+			x := 0.0
+			if c.RTL && !c.FillWidth {
+				x = outW - sizes[i].Width
+			}
+			ch.SetOffset(Point{X: x, Y: y})
+			y += sizes[i].Height
+		}
+		out := cs.Tighten(Size{Width: outW, Height: total})
+		c.setSize(out)
+		c.RememberConstraints(cs)
+		c.clearLayoutDirty()
+		return out
+	}
 	total, maxH := 0.0, 0.0
-	for _, ch := range c.children {
+	widths := make([]float64, len(c.children))
+	for i, ch := range c.children {
 		s := ch.Layout(inner)
-		ch.SetOffset(Point{X: total, Y: 0})
+		widths[i] = s.Width
 		total += s.Width
 		if s.Height > maxH {
 			maxH = s.Height
 		}
 	}
-	out := cs.Tighten(Size{Width: total, Height: maxH})
+	x := 0.0
+	if c.RTL && !c.FillWidth {
+		x = total
+	}
+	for i, ch := range c.children {
+		if c.RTL && !c.FillWidth {
+			x -= widths[i]
+		}
+		ch.SetOffset(Point{X: x, Y: 0})
+		if !c.RTL || c.FillWidth {
+			x += widths[i]
+		}
+	}
+	outW := total
+	if c.FillWidth && !math.IsInf(cs.MaxWidth, 1) {
+		outW = cs.MaxWidth
+	}
+	out := cs.Tighten(Size{Width: outW, Height: maxH})
 	c.setSize(out)
 	c.RememberConstraints(cs)
 	c.clearLayoutDirty()
@@ -90,7 +151,7 @@ func (c *RenderCompactBox) Paint(pc *PaintContext) {
 		ch.Paint(pc.WithOrigin(pc.OriginX+off.X, pc.OriginY+off.Y))
 	}
 	ax, ay := pc.Abs(0, 0)
-	paintCompactFrame(pc.DC, ax, ay, sz.Width, sz.Height, c.Radius, c.BorderW, c.Border, c.Divider, c.boundaries())
+	paintCompactFrame(pc.DC, ax, ay, sz.Width, sz.Height, c.Radius, c.BorderW, c.Border, c.Divider, c.boundaries(), c.Vertical)
 	c.clearPaintDirty()
 }
 
@@ -121,7 +182,7 @@ func (c *RenderCompactBox) Record(rec render.Canvas, ox, oy, scale float64) {
 		fillRectOn(rec, ox, oy, sz.Width, sz.Height, c.Bg.R, c.Bg.G, c.Bg.B, c.Bg.A)
 	}
 	recordChildrenInto(rec, c, ox, oy, scale)
-	paintCompactFrame(rec, ox, oy, sz.Width, sz.Height, c.Radius, c.BorderW, c.Border, c.Divider, c.boundaries())
+	paintCompactFrame(rec, ox, oy, sz.Width, sz.Height, c.Radius, c.BorderW, c.Border, c.Divider, c.boundaries(), c.Vertical)
 }
 
 // OwnPaint: the background, recorded UNDER the children (layer build).
@@ -139,12 +200,12 @@ func (c *RenderCompactBox) OwnPaint() func(*PaintContext, Size) {
 func (c *RenderCompactBox) OverlayPaint() func(*PaintContext, Size) {
 	return func(pc *PaintContext, sz Size) {
 		ax, ay := pc.Abs(0, 0)
-		paintCompactFrame(pc.DC, ax, ay, sz.Width, sz.Height, c.Radius, c.BorderW, c.Border, c.Divider, c.boundaries())
+		paintCompactFrame(pc.DC, ax, ay, sz.Width, sz.Height, c.Radius, c.BorderW, c.Border, c.Divider, c.boundaries(), c.Vertical)
 	}
 }
 
 // paintCompactFrame strokes the rounded outer frame and 1px internal dividers.
-func paintCompactFrame(dc render.Canvas, ax, ay, w, h, radius, bw float64, border, divider Color, bounds []float64) {
+func paintCompactFrame(dc render.Canvas, ax, ay, w, h, radius, bw float64, border, divider Color, bounds []float64, vertical bool) {
 	if dc == nil {
 		return
 	}
@@ -160,8 +221,12 @@ func paintCompactFrame(dc render.Canvas, ax, ay, w, h, radius, bw float64, borde
 	}
 	if divider.A > 0 {
 		dc.SetRGBA(divider.R, divider.G, divider.B, divider.A)
-		for _, x := range bounds {
-			dc.DrawRectangle(ax+x-0.5, ay, 1, h)
+		for _, b := range bounds {
+			if vertical {
+				dc.DrawRectangle(ax, ay+b-0.5, w, 1)
+			} else {
+				dc.DrawRectangle(ax+b-0.5, ay, 1, h)
+			}
 		}
 		_ = dc.Fill()
 	}

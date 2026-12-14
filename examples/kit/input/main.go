@@ -630,7 +630,7 @@ func inCompactCard() kit.Widget {
 		p.Placeholder = id
 		return kit.TrackedRect(id, kit.Input(p))
 	}
-	return kit.TrackedRect("compact#0", kit.SpaceCompact(
+	return kit.TrackedRect("compact#0", kit.SpaceCompact(kit.DefaultSpaceCompactProps(), 
 		mk("cp#0", 120), mk("cp#1", 120), mk("cp#2", 120),
 	))
 }

@@ -2415,3 +2415,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/watermark_props.go` / `watermark_state.go` | WatermarkProps +OnRemove；Dispose 单次生命周期回调 | 官方 onRemove（MutationObserver 归平台） |
+
+## 2026-12-14 修订（Space compact 系）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| rendering | `ui/rendering/compact_box.go` | CompactBox +Vertical/RTL/FillWidth（布局/分隔线/绘制） | 垂直/方向/块级紧凑拼 |
+| kit | `ui/kit/space_props.go` / `space_compact.go` | SpaceProps +Direction；SpaceCompactProps（Direction/Orientation/Vertical/Size/Block）；SpaceCompact(props,...) | 官方 Space.Compact 配置面与 direction 别名 |

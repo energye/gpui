@@ -28,3 +28,27 @@ func TestRenderCompactBoxLayout(t *testing.T) {
 		t.Fatalf("boundaries = %v want [100 160]", bd)
 	}
 }
+
+func TestRenderCompactBoxVerticalAndRTL(t *testing.T) {
+	v := NewRenderCompactBox()
+	v.Vertical = true
+	v.AddChild(NewRenderColorBox(80, 20, 1, 0, 0, 1))
+	v.AddChild(NewRenderColorBox(60, 30, 0, 1, 0, 1))
+	sz := v.Layout(Constraints{MinWidth: 0, MaxWidth: 500, MinHeight: 0, MaxHeight: 500})
+	if sz.Width != 80 || sz.Height != 50 {
+		t.Fatalf("vertical size = %.0fx%.0f", sz.Width, sz.Height)
+	}
+	if bd := v.boundaries(); len(bd) != 1 || bd[0] != 20 {
+		t.Fatalf("vertical boundaries = %v", bd)
+	}
+	r := NewRenderCompactBox()
+	r.RTL = true
+	c1 := NewRenderColorBox(100, 32, 1, 0, 0, 1)
+	c2 := NewRenderColorBox(60, 32, 0, 1, 0, 1)
+	r.AddChild(c1)
+	r.AddChild(c2)
+	r.Layout(Constraints{MinWidth: 0, MaxWidth: 500, MinHeight: 0, MaxHeight: 500})
+	if c1.Offset().X != 60 || c2.Offset().X != 0 {
+		t.Fatalf("rtl offsets = %.0f,%.0f", c1.Offset().X, c2.Offset().X)
+	}
+}

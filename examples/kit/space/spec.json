@@ -46,7 +46,7 @@
       "table": "Space",
       "parent": "space",
       "desc": "间距方向",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Direction"
     },
     {
       "name": "orientation",
@@ -112,13 +112,49 @@
       "kit": "Props.Wrap"
     },
     {
+      "name": "direction",
+      "type": "`vertical` | `horizontal`",
+      "default": "horizontal",
+      "table": "Space.Compact",
+      "parent": "space compact",
+      "desc": "指定排列方向",
+      "kit": "SpaceCompactProps.Direction"
+    },
+    {
+      "name": "orientation",
+      "type": "`vertical` | `horizontal`",
+      "default": "horizontal",
+      "table": "Space.Compact",
+      "parent": "space compact",
+      "desc": "指定排列方向",
+      "kit": "SpaceCompactProps.Orientation"
+    },
+    {
+      "name": "size",
+      "type": "`Size`",
+      "default": "small",
+      "table": "Space.Compact",
+      "parent": "space compact",
+      "desc": "子组件大小",
+      "kit": "SpaceCompactProps.Size/SizePx"
+    },
+    {
+      "name": "vertical",
+      "type": "boolean",
+      "default": "false",
+      "table": "Space.Compact",
+      "parent": "space compact",
+      "desc": "是否垂直，和 `orientation` 同时配置以 `orientation` 优先",
+      "kit": "SpaceCompactProps.Vertical"
+    },
+    {
       "name": "block",
       "type": "boolean",
       "default": "false",
       "table": "Space.Compact",
       "parent": "space.compact",
       "desc": "将宽度调整为父元素宽度的选项",
-      "kit": "Props.Block"
+      "kit": "SpaceCompactProps.Block"
     },
     {
       "name": "children",
@@ -127,7 +163,7 @@
       "table": "Space.Addon",
       "parent": "space.addon",
       "desc": "自定义内容",
-      "kit": "diff:DIFF-002"
+      "kit": "absent"
     }
   ],
   "semanticDom": [
@@ -261,13 +297,6 @@
       "official": "语义 class/行内 style",
       "kit": "无 CSS class（C11）",
       "why": "桌面无 CSS class"
-    },
-    {
-      "id": "DIFF-002",
-      "item": "compact 系/direction 别名",
-      "official": "Space.Compact/direction",
-      "kit": "未实现",
-      "why": "Compact 组合独立小件；direction 用 orientation"
     }
   ],
   "benchmark": {
@@ -282,7 +311,7 @@
     "fixtures": "sp#0 基本 / sp#1 大小 / sp#2 垂直 / sp#3 分隔符",
     "gaps": [
       "classNames/styles(DIFF-001)",
-      "compact/direction(DIFF-002)"
+      "Space.Addon children（废弃组合面，平台声明）"
     ],
     "perf": {
       "mount_ms": 0.09,
@@ -339,7 +368,7 @@
         "分隔符",
         "功能 API 表"
       ],
-      "apiRows": 12,
+      "apiRows": 16,
       "minElements": 4
     },
     "sections": [

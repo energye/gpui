@@ -21,9 +21,21 @@ import (
 // SpaceCompact composes children edge to edge inside a single rounded frame
 // with 1px dividers between members (border-collapse). Members should render
 // borderless (e.g. Input Variant=borderless) so the frame is the only border.
-func SpaceCompact(children ...Widget) Widget { return spaceCompactWidget{children: children} }
+func SpaceCompact(props SpaceCompactProps, children ...Widget) Widget {
+	var w Widget = spaceCompactWidget{props: props, children: children}
+	switch props.Size {
+	case SpaceSizeLarge:
+		return ConfigProvider(ConfigProviderProps{Child: w, Size: ScopeSizeLarge, SizeSet: true})
+	case SpaceSizeSmall:
+		return ConfigProvider(ConfigProviderProps{Child: w, Size: ScopeSizeSmall, SizeSet: true})
+	}
+	return w
+}
 
-type spaceCompactWidget struct{ children []Widget }
+type spaceCompactWidget struct {
+	props    SpaceCompactProps
+	children []Widget
+}
 
 func (w spaceCompactWidget) childWidgets() []Widget { return w.children }
 
@@ -35,6 +47,9 @@ func (w spaceCompactWidget) renderWithChildren(ctx BuildContext, kids []renderin
 	box.Border = rendering.Color{R: t.ColorBorder.R, G: t.ColorBorder.G, B: t.ColorBorder.B, A: t.ColorBorder.A}
 	box.Divider = rendering.Color{R: t.ColorSplit.R, G: t.ColorSplit.G, B: t.ColorSplit.B, A: t.ColorSplit.A}
 	box.Bg = rendering.Color{R: t.ColorBgContainer.R, G: t.ColorBgContainer.G, B: t.ColorBgContainer.B, A: t.ColorBgContainer.A}
+	box.Vertical = SpaceCompactIsVertical(w.props)
+	box.RTL = ctx.Dir() == ScopeDirRTL
+	box.FillWidth = w.props.Block
 	for _, k := range kids {
 		if k != nil {
 			box.AddChild(k)

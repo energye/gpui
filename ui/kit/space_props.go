@@ -29,6 +29,8 @@ type SpaceProps struct {
 	SizePxSet   bool
 	Vertical    bool
 	Orientation string // horizontal | vertical
+	// Direction is the deprecated alias for orientation（官方 direction）.
+	Direction string
 	Wrap        bool
 	Align       string // start | end | center | baseline
 	Separator   Widget
@@ -58,10 +60,40 @@ func ResolveSpaceGap(p SpaceProps, paddingXS, padding, paddingLG float64) float6
 	}
 }
 
-// SpaceIsVertical resolves vertical from Orientation over Vertical.
+// SpaceIsVertical resolves vertical from Orientation > Direction > Vertical.
 func SpaceIsVertical(p SpaceProps) bool {
 	if p.Orientation != "" {
 		return p.Orientation == "vertical"
+	}
+	if p.Direction != "" {
+		return p.Direction == "vertical"
+	}
+	return p.Vertical
+}
+
+// SpaceCompactProps configures Space.Compact（官方 Space.CompactProps）.
+type SpaceCompactProps struct {
+	Direction   string // deprecated alias for orientation
+	Orientation string // horizontal | vertical
+	Vertical    bool
+	Size        SpaceSize
+	SizePx      float64
+	SizePxSet   bool
+	Block       bool
+}
+
+// DefaultSpaceCompactProps returns the official horizontal default.
+func DefaultSpaceCompactProps() SpaceCompactProps {
+	return SpaceCompactProps{Orientation: "horizontal"}
+}
+
+// SpaceCompactIsVertical resolves the compact direction.
+func SpaceCompactIsVertical(p SpaceCompactProps) bool {
+	if p.Orientation != "" {
+		return p.Orientation == "vertical"
+	}
+	if p.Direction != "" {
+		return p.Direction == "vertical"
 	}
 	return p.Vertical
 }

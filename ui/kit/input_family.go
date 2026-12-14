@@ -567,7 +567,7 @@ func (s *inputSearchState) buildEnterButton(ip InputProps) Widget {
 			s.props.OnSearch(s.liveSearch)
 		}
 	}
-	return SpaceCompact(Input(ip), Button(bp))
+	return SpaceCompact(DefaultSpaceCompactProps(), Input(ip), Button(bp))
 }
 
 // enterButtonSize maps the input size tier to the button size tier.

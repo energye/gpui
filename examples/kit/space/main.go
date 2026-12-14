@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Space 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// classNames/styles(DIFF-001)/compact 系(DIFF-002) 挂账。
+// classNames/styles(DIFF-001) 挂账；Space.Compact 方向/size/block 已接，Space.Addon 平台声明。
 //
 //	go run ./examples/kit/space [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -126,7 +126,7 @@ func spPageMeta() doc.Meta {
 			"间距容器（对齐 antd Space 6.5.1：预设 gap + 分隔符 + 垂直/换行/对齐）",
 			"几何官方 token（small=paddingXS=8、middle=padding=16、large=paddingLG=24）；布局复用引擎 Flex",
 			"实例模式：children 之间插入分隔符，走 Flex 布局（gap/vertical/wrap/align/block 透传）",
-			"未实现：classNames/styles(DIFF-001)/compact 系(DIFF-002)",
+			"已实现：Space.Compact direction/orientation/size/vertical/block；未实现：classNames/styles(DIFF-001)",
 		},
 		Demos: []doc.Demo{
 			{Title: spBasic, Note: "官方 base：默认 small 间距（8）三块。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spBasic, ctx) }},

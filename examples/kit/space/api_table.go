@@ -12,7 +12,7 @@ package main
 
 import "github.com/energye/gpui/examples/internal/doc"
 
-// spaceAPITable 桌面等价功能行（官方 12 去重逐名镜像）。
+// spaceAPITable 桌面等价功能行（官方 16 逐名镜像，Space + Space.Compact + Space.Addon）。
 func spaceAPITable() []doc.APIRow {
 	return []doc.APIRow{
 		{Name: "align", Type: "start | end |center |baseline", Default: "-", Desc: "对齐方式"},
@@ -25,6 +25,10 @@ func spaceAPITable() []doc.APIRow {
 		{Name: "styles", Type: "Record<[SemanticDOM](#semantic-dom), CSSProperties", Default: "-", Desc: "用于自定义组件内部各语义化结构的行内 style，支持对象或函数"},
 		{Name: "vertical", Type: "boolean", Default: "false", Desc: "是否垂直，和 `orientation` 同时配置以 `orientation` 优先"},
 		{Name: "wrap", Type: "boolean", Default: "false", Desc: "是否自动换行，仅在 `horizontal` 时有效"},
+		{Name: "direction (Compact)", Type: "vertical | horizontal", Default: "horizontal", Desc: "[Compact] 排列方向"},
+		{Name: "orientation (Compact)", Type: "vertical | horizontal", Default: "horizontal", Desc: "[Compact] 排列方向（优先）"},
+		{Name: "size (Compact)", Type: "Size", Default: "small", Desc: "[Compact] 子组件大小级联"},
+		{Name: "vertical (Compact)", Type: "boolean", Default: "false", Desc: "[Compact] 是否垂直"},
 		{Name: "block", Type: "boolean", Default: "false", Desc: "将宽度调整为父元素宽度的选项"},
 		{Name: "children", Type: "ReactNode", Default: "-", Desc: "自定义内容"},
 	}
