@@ -41,6 +41,7 @@ type affixState struct {
 	inited       bool
 	removeScroll func()
 	affixed      bool
+	scrollTarget ScrollTarget
 }
 
 func (s *affixState) DidUpdateWidget(old, next Widget) {
@@ -51,17 +52,42 @@ func (s *affixState) DidUpdateWidget(old, next Widget) {
 }
 
 func (s *affixState) Build(ctx BuildContext) Widget {
-	if w := ctx.Window(); w != nil {
-		if s.removeScroll == nil {
-			s.removeScroll = w.AddScrollHandler(func(y float64) {
+	if p := s.props.Target; p != nil {
+		if s.scrollTarget != p {
+			if s.removeScroll != nil {
+				s.removeScroll()
+			}
+			s.scrollTarget = p
+			s.removeScroll = p.AddScrollHandler(func(y float64) {
 				if y != s.lastScroll {
 					s.lastScroll = y
 					s.SetState(func() {})
 				}
 			})
 		}
-		s.props.ScrollY = w.PageScrollY()
+		s.props.ScrollY = p.ScrollY()
+		s.props.ViewportH = p.ViewportH()
 		s.lastScroll = s.props.ScrollY
+	} else {
+		if s.scrollTarget != nil {
+			if s.removeScroll != nil {
+				s.removeScroll()
+				s.removeScroll = nil
+			}
+			s.scrollTarget = nil
+		}
+		if w := ctx.Window(); w != nil {
+			if s.removeScroll == nil {
+				s.removeScroll = w.AddScrollHandler(func(y float64) {
+					if y != s.lastScroll {
+						s.lastScroll = y
+						s.SetState(func() {})
+					}
+				})
+			}
+			s.props.ScrollY = w.PageScrollY()
+			s.lastScroll = s.props.ScrollY
+		}
 	}
 	affixed := AffixAffixed(s.props)
 	if !s.inited {

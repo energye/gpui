@@ -51,6 +51,9 @@ func (w configProviderWidget) ProvideScope(parent scope.Ctx) scope.Ctx {
 	if p.VariantSet {
 		parent.Variant = p.Variant
 	}
+	if p.AutoInsertSpaceInButton != nil {
+		parent.AutoInsertSpaceInButton = p.AutoInsertSpaceInButton
+	}
 	if p.PopupContainer != nil {
 		parent.PopupContainer = *p.PopupContainer
 	}

@@ -42,7 +42,7 @@
       "table": "API",
       "parent": "",
       "desc": "设置 `Affix` 需要监听其滚动事件的元素，值为一个返回对应 DOM 元素的函数",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Target"
     },
     {
       "name": "onChange",
@@ -98,15 +98,7 @@
       "assert": "固定元素，无特定 role"
     }
   ],
-  "differences": [
-    {
-      "id": "DIFF-002",
-      "item": "target 自定义容器",
-      "official": "target 指定滚动容器",
-      "kit": "窗口滚动",
-      "why": "自定义滚动容器独立小件"
-    }
-  ],
+  "differences": [],
   "benchmark": {
     "stateMatrix": "offsetTop×offsetBottom×scrollY(affixed 与否)×theme(4)",
     "geometry": {
@@ -116,9 +108,7 @@
     "interactionRules": "固定态判定：scrollY>=offsetTop 顶部固定 / 底部固定；onChange 回调",
     "demoCoverage": "basic/target/on-change 全实现（target 挂 DIFF-002）",
     "fixtures": "af#0 基本 / af#1 底部 / af#2 已固定 / af#3 回调",
-    "gaps": [
-      "target 自定义容器(DIFF-002)"
-    ],
+    "gaps": [],
     "perf": {
       "mount_ms": 0.01,
       "note": "headless 实测 2026-11-24"

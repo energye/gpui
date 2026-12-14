@@ -185,7 +185,7 @@
       "table": "API",
       "parent": "",
       "desc": "Button 自动空格配置，请使用 `button={{ autoInsertSpace: boolean }}` 替代",
-      "kit": "diff:DIFF-005"
+      "kit": "Props.AutoInsertSpaceInButton"
     },
     {
       "name": "dropdownMatchSelectWidth",
@@ -1455,10 +1455,10 @@
     },
     {
       "id": "DIFF-005",
-      "item": "warning / autoInsertSpaceInButton",
-      "official": "web 警告/按钮汉字间距",
-      "kit": "未做（C11/web 语义）",
-      "why": "C11"
+      "item": "warning",
+      "official": "web 开发期警告聚合",
+      "kit": "web dev warning（桌面无警告通道）",
+      "why": "C11 平台"
     },
     {
       "id": "DIFF-006",
@@ -1489,7 +1489,9 @@
       "why": "待接线"
     }
   ],
-  "benchmark": {},
+  "benchmark": {
+    "gaps": []
+  },
   "case": {
     "structure": {
       "sections": [

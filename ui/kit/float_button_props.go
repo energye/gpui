@@ -108,8 +108,10 @@ func DefaultFloatButtonGroupProps() FloatButtonGroupProps {
 type FloatButtonBackTopProps struct {
 	VisibilityHeight int // 默认 400
 	Duration         int // 默认 450
-	OnClick          func()
-	TrackID          string
+	// Target selects a custom scroll container（官方 target 的 typed 宿主接口）.
+	Target  ScrollTarget
+	OnClick func()
+	TrackID string
 }
 
 // DefaultFloatButtonBackTopProps returns antd 6.5.1 defaults.

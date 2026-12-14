@@ -45,6 +45,9 @@ type ConfigProviderProps struct {
 	// Variant 全局输入外观（outlined/filled/borderless）.
 	Variant    ScopeVariantType
 	VariantSet bool
+	// AutoInsertSpaceInButton 全局按钮相邻 CJK 自动空格（官方
+	// autoInsertSpaceInButton；nil=不改）.
+	AutoInsertSpaceInButton *bool
 
 	// PopupContainer / TargetContainer 浮层/滚动监听挂载点.
 	PopupContainer  *ScopeTargetRef

@@ -16,8 +16,10 @@ package kit
 // TreeSelectNode is one tree-select data node (official treeData:
 // {value, title, children, disabled, isLeaf, disableCheckbox, selectable}).
 type TreeSelectNode struct {
-	Value           string
-	Title           string
+	Value string
+	Title string
+	// Icon is a literal/antd icon name shown before the title when TreeIcon.
+	Icon            string
 	Children        []TreeSelectNode
 	Disabled        bool
 	IsLeaf          bool // 叶子节点（loadData 节点未加载前 isLeaf=false 显示可展开）
@@ -66,6 +68,11 @@ type TreeSelectProps struct {
 	OnPopupScroll func(offset float64)
 	// NodeRender renders one dropdown node title as a Widget（官方 treeTitleRender）.
 	NodeRender func(node TreeSelectNode) Widget
+	// TreeIcon shows node.Icon before the title（官方 treeIcon）.
+	TreeIcon bool
+	// SwitcherIcon replaces the expand arrow with literal text（官方 switcherIcon
+	// 的桌面文本等价）.
+	SwitcherIcon string
 	// LoadedKeys 受控已加载节点（官方 loadedKeys）.
 	LoadedKeys    []string
 	LoadedKeysSet bool

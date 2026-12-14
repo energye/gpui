@@ -244,6 +244,7 @@ type floatButtonBackTopState struct {
 	props        FloatButtonBackTopProps
 	lastScroll   float64
 	removeScroll func()
+	scrollTarget ScrollTarget
 }
 
 func (s *floatButtonBackTopState) DidUpdateWidget(old, next Widget) {
@@ -256,17 +257,41 @@ func (s *floatButtonBackTopState) Build(ctx BuildContext) Widget {
 	p := s.props
 	// 可见性：页滚 < visibilityHeight 隐藏（官方语义）；订阅页滚变化重建。
 	sy := 0.0
-	if w := ctx.Window(); w != nil {
-		if s.removeScroll == nil {
-			s.removeScroll = w.AddScrollHandler(func(y float64) {
+	if target := p.Target; target != nil {
+		if s.scrollTarget != target {
+			if s.removeScroll != nil {
+				s.removeScroll()
+			}
+			s.scrollTarget = target
+			s.removeScroll = target.AddScrollHandler(func(y float64) {
 				if y != s.lastScroll {
 					s.lastScroll = y
 					s.SetState(func() {})
 				}
 			})
 		}
-		sy = w.PageScrollY()
+		sy = target.ScrollY()
 		s.lastScroll = sy
+	} else {
+		if s.scrollTarget != nil {
+			if s.removeScroll != nil {
+				s.removeScroll()
+				s.removeScroll = nil
+			}
+			s.scrollTarget = nil
+		}
+		if w := ctx.Window(); w != nil {
+			if s.removeScroll == nil {
+				s.removeScroll = w.AddScrollHandler(func(y float64) {
+					if y != s.lastScroll {
+						s.lastScroll = y
+						s.SetState(func() {})
+					}
+				})
+			}
+			sy = w.PageScrollY()
+			s.lastScroll = sy
+		}
 	}
 	if !FloatButtonBackTopVisible(p, sy) {
 		return SizedBox(0, 0, nil)
@@ -287,7 +312,9 @@ func (s *floatButtonBackTopState) Build(ctx BuildContext) Widget {
 			onClick()
 		}
 		// 回顶：宿主滚动宿主链路（duration 毫秒动画）——回调携带时长供宿主驱动。
-		if w := ctx.Window(); w != nil {
+		if p.Target != nil {
+			p.Target.ScrollToTop(duration)
+		} else if w := ctx.Window(); w != nil {
 			w.ScrollToTop(duration)
 		}
 	}

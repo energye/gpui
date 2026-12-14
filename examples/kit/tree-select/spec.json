@@ -371,7 +371,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "自定义树节点的展开/折叠图标",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.SwitcherIcon"
     },
     {
       "name": "tagRender",
@@ -461,7 +461,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "是否展示 TreeNode title 前的图标，没有默认样式，如设置为 true，需要自行定义图标相关样式",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.TreeIcon"
     },
     {
       "name": "treeLine",
@@ -811,7 +811,7 @@
       "id": "DIFF-003",
       "item": "自定义渲染/图标/字段映射",
       "official": "fieldNames/tagRender/titleRender/switcherIcon",
-      "kit": "treeTitleRender 已接 Widget 槽；图标/字段映射/其余渲染面保留",
+      "kit": "treeTitleRender/treeIcon/switcherIcon 已接（图标为文本/图标名等价）；fieldNames 以 typed TreeSelectNode 数据映射等价；labelInValue/showArrow/tagRender 等保留",
       "why": "自定义渲染独立小件"
     }
   ],

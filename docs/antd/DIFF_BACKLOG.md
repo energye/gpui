@@ -2,15 +2,12 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **100 条**：C11-A 待功能化 **12** 条、真实能力缺口 **88** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条，Drawer 多级/resizable 收口 1 条，Input OTP 函数分隔符/裁剪收口 1 条，InputNumber formatter info 收口 1 条，Layout 自定义 trigger/零宽收口 1 条，Masonry 自动测高/Fresh 收口 1 条，Mentions autoSize/prefix 数组收口 2 条，Tabs editable-card 收口 1 条，Switch 按压 inner 微移收口 1 条，Watermark zIndex 收口 1 条，Upload 裁剪/OSS 去账 1 条，Tabs overflow/placement/自定义 bar 收口 1 条，Button/FloatButton/Menu 宿主链接收口 3 条，Badge/Divider/Breadcrumb Widget 槽收口 3 条，Card/Statistic loading + Tag wrap 收口 5 条，Tabs→Card 收口 2 条，Image/AutoComplete 渲染槽收口 2 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **97 条**：C11-A 待功能化 **9** 条、真实能力缺口 **88** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条，Drawer 多级/resizable 收口 1 条，Input OTP 函数分隔符/裁剪收口 1 条，InputNumber formatter info 收口 1 条，Layout 自定义 trigger/零宽收口 1 条，Masonry 自动测高/Fresh 收口 1 条，Mentions autoSize/prefix 数组收口 2 条，Tabs editable-card 收口 1 条，Switch 按压 inner 微移收口 1 条，Watermark zIndex 收口 1 条，Upload 裁剪/OSS 去账 1 条，Tabs overflow/placement/自定义 bar 收口 1 条，Button/FloatButton/Menu 宿主链接收口 3 条，Badge/Divider/Breadcrumb Widget 槽收口 3 条，Card/Statistic loading + Tag wrap 收口 5 条，Tabs→Card 收口 2 条，Image/AutoComplete 渲染槽收口 2 条，Affix/BackTop target + ConfigProvider autoInsertSpace 收口 3 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
 | 组件 | 类型 | 编号 | 条目 | 方面 | 判据 | 关联 gaps/备注 |
 | --- | --- | --- | --- | --- | --- | --- |
-| affix | DIFF | DIFF-002 | target 自定义容器 | 组件专属能力 | target 滚动容器可转 typed 容器/宿主滚动接口 | target 自定义容器(DIFF-002) |
-| config-provider | DIFF | DIFF-005 | warning / autoInsertSpaceInButton | typed styles/token | autoInsertSpace 可感知；warning 为开发期 web 提示 | — |
-| float-button | DIFF | DIFF-006 | BackTop target 滚动宿主 | 组件专属能力 | BackTop 滚动宿主可转 typed 容器/回顶接口 | BackTop target(DIFF-006) |
 | steps | DIFF | DIFF-003 | classNames | Widget/渲染槽 | 无 CSS class（C11）；iconRender 已实现 | classNames DIFF-003 |
 | table | DIFF | DIFF-002 | React 组合面（columnDefaults/components/onHeaderRow/getPopupContainer/locale/column） | Widget/渲染槽 | React column/components 组合面转 Widget/typed 面 | — |
 | table | DIFF | DIFF-003 | 命令式/滚动联动 API（TableRef nativeElement/scrollTo/onScroll/scrollToFirstRowOnChange/Table sortDirections） | 组件专属能力 | 命令滚动 API 可转 typed ScrollTo/OnScroll；nativeElement 部分平台 | — |
@@ -133,8 +130,8 @@
 | anchor | 0 | 3 | 0 | 0 | 0 | 0 |
 | splitter | 0 | 2 | 0 | 0 | 0 | 0 |
 | tabs | 1 | 0 | 0 | 0 | 0 | 0 |
-| float-button | 1 | 0 | 1 | 2 | 0 | 0 |
-| config-provider | 1 | 2 | 4 | 0 | 0 | 2 |
+| float-button | 0 | 0 | 1 | 2 | 0 | 0 |
+| config-provider | 0 | 2 | 4 | 1 | 0 | 2 |
 | list | 0 | 1 | 1 | 0 | 0 | 0 |
 | spin | 0 | 1 | 1 | 0 | 0 | 0 |
 | steps | 1 | 2 | 0 | 0 | 0 | 0 |
@@ -143,7 +140,7 @@
 | locale | 0 | 0 | 0 | 0 | 1 | 0 |
 | popconfirm | 0 | 1 | 1 | 1 | 0 | 0 |
 | result | 0 | 0 | 4 | 0 | 0 | 0 |
-| affix | 1 | 0 | 0 | 0 | 0 | 0 |
+| affix | 0 | 0 | 0 | 0 | 0 | 0 |
 | progress | 0 | 0 | 1 | 0 | 0 | 0 |
 | tree-select | 1 | 1 | 1 | 0 | 0 | 0 |
 | input-number | 0 | 1 | 0 | 0 | 1 | 0 |

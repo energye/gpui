@@ -83,6 +83,17 @@ func (in *ButtonInstance) faceNow() buttonFace {
 	return f
 }
 
+// buttonAutoInsertSpace resolves prop > ConfigProvider global > default true.
+func buttonAutoInsertSpace(ctx ScopeCtx, p ButtonProps) bool {
+	if p.AutoInsertSpaceSet {
+		return p.AutoInsertSpace
+	}
+	if ctx.AutoInsertSpaceInButton != nil {
+		return *ctx.AutoInsertSpaceInButton
+	}
+	return true
+}
+
 // refresh rebuilds all paint surfaces（根链身份稳定，只内容重建）.
 func (in *ButtonInstance) refresh() {
 	p := in.props
@@ -91,7 +102,7 @@ func (in *ButtonInstance) refresh() {
 
 	// 内容面。
 	title := p.Title
-	if !p.AutoInsertSpaceSet || p.AutoInsertSpace {
+	if buttonAutoInsertSpace(in.ctx, p) {
 		if runes := []rune(title); len(runes) == 2 && isCJKPair(runes[0], runes[1]) {
 			title = string(runes[0]) + " " + string(runes[1])
 		}
@@ -203,7 +214,7 @@ func buttonWidth(in *ButtonInstance) float64 {
 
 func buttonDisplayTitle(in *ButtonInstance) string {
 	title := in.props.Title
-	if !in.props.AutoInsertSpaceSet || in.props.AutoInsertSpace {
+	if buttonAutoInsertSpace(in.ctx, in.props) {
 		if runes := []rune(title); len(runes) == 2 && isCJKPair(runes[0], runes[1]) {
 			title = string(runes[0]) + " " + string(runes[1])
 		}

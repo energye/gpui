@@ -14,17 +14,19 @@ package kit
 
 // AffixProps configures one Affix (official AffixProps).
 type AffixProps struct {
-	OffsetTop    float64
-	OffsetTopSet bool
-	OffsetBottom float64
+	OffsetTop       float64
+	OffsetTopSet    bool
+	OffsetBottom    float64
 	OffsetBottomSet bool
+	// Target selects a custom scroll container（官方 target 的 typed 宿主接口）.
+	Target      ScrollTarget
 	ScrollY     float64 // 宿主滚动位置（固定态判定）
 	Top         float64 // 包裹元素在文档中的页面 y（固定判定的锚点）
 	Width       float64 // 包裹宽度（官方 block 宽度=父宽）
 	ChildHeight float64 // 被包裹内容高度
 	ViewportH   float64 // 视口高度
-	OnChange     func(affixed bool)
-	TrackID      string
+	OnChange    func(affixed bool)
+	TrackID     string
 }
 
 // DefaultAffixProps returns antd 6.5.1 aligned defaults (offsetTop=0).

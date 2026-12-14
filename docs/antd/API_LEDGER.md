@@ -2270,3 +2270,13 @@
 | kit | `ui/kit/image_props.go` / `image_preview_overlay.go` / `image_widget.go` | `ImagePreviewConfig` +Cover/Actions/CloseIcon/ImageRender；`ImageRenderInfo` | 预览蒙层/工具栏/关闭/图像包裹 |
 | kit | `ui/kit/auto_complete_props.go` / `auto_complete_render.go` / `auto_complete_state.go` | `AutoCompleteProps.OptionRender`；实例 OptionOverlayRects/SetOptionOverlay | 建议行 Widget 槽 |
 | kit | `ui/kit/tree_select_props.go` / `tree_select_render.go` / `tree_select_state.go` | `TreeSelectProps.NodeRender`；实例 NodeOverlayRects/SetNodeOverlay | 树标题行 Widget 槽 |
+
+## 2026-12-10 修订（Affix/BackTop ScrollTarget + ConfigProvider autoInsertSpace）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tree_select_props.go` / `tree_select_render.go` | `TreeSelectProps` +TreeIcon/SwitcherIcon；`TreeSelectNode` +Icon | 节点/展开图标文本等价 |
+| kit | `ui/kit/scroll_target.go` | `ScrollTarget` 接口 | 自定义滚动容器宿主契约 |
+| kit | `ui/kit/affix_props.go` / `affix_state.go` | `AffixProps.Target` | 接入 scroll target 订阅/读数 |
+| kit | `ui/kit/float_button_props.go` / `float_button_group.go` | `FloatButtonBackTopProps.Target` | 接入显隐/回顶目标 |
+| kit | `ui/kit/config_provider_props.go` / `config_provider.go` / `internal/scope/ctx.go` / `button_render.go` | `ConfigProviderProps.AutoInsertSpaceInButton`；Ctx 字段 + Aspect | Button 全局相邻 CJK 空格 |

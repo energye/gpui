@@ -129,3 +129,55 @@ func TestImagePreviewRenderSlots(t *testing.T) {
 		t.Fatalf("image preview slots size = %vx%v", sz.Width, sz.Height)
 	}
 }
+
+type fakeScrollTarget struct {
+	y, h     float64
+	handlers []func(float64)
+	topCalls int
+	yCalls   int
+}
+
+func (f *fakeScrollTarget) ScrollY() float64   { f.yCalls++; return f.y }
+func (f *fakeScrollTarget) ViewportH() float64 { return f.h }
+func (f *fakeScrollTarget) ScrollToTop(int)    { f.topCalls++ }
+func (f *fakeScrollTarget) AddScrollHandler(fn func(float64)) func() {
+	f.handlers = append(f.handlers, fn)
+	i := len(f.handlers) - 1
+	return func() { f.handlers = append(f.handlers[:i], f.handlers[i+1:]...) }
+}
+
+func TestAffixScrollTarget(t *testing.T) {
+	target := &fakeScrollTarget{y: 40, h: 600}
+	tree := newElementTree(DefaultScopeCtx(), Affix(AffixProps{Target: target, OffsetTop: 10}, Text("pin")))
+	if ro := tree.RenderObject(); ro != nil {
+		ro.Layout(rendering.Constraints{MinWidth: 0, MaxWidth: 600, MinHeight: 0, MaxHeight: 300})
+	}
+	if len(target.handlers) == 0 {
+		t.Fatalf("affix did not subscribe to the custom scroll target (scrollY calls=%d)", target.yCalls)
+	}
+	tree.Unmount()
+}
+
+func TestBackTopScrollTarget(t *testing.T) {
+	target := &fakeScrollTarget{y: 500, h: 600}
+	tree := newElementTree(DefaultScopeCtx(), FloatButtonBackTop(FloatButtonBackTopProps{Target: target, VisibilityHeight: 400}))
+	if ro := tree.RenderObject(); ro != nil {
+		ro.Layout(rendering.Constraints{MinWidth: 0, MaxWidth: 600, MinHeight: 0, MaxHeight: 300})
+	}
+	if len(target.handlers) == 0 {
+		t.Fatal("backtop did not subscribe to the custom scroll target")
+	}
+	tree.Unmount()
+}
+
+func TestConfigProviderAutoInsertSpace(t *testing.T) {
+	yes, no := true, false
+	p := DefaultButtonProps()
+	p.Title = "中文"
+	btn := Button(p)
+	on := layoutWidget(t, ConfigProvider(ConfigProviderProps{AutoInsertSpaceInButton: &yes, Child: btn}))
+	off := layoutWidget(t, ConfigProvider(ConfigProviderProps{AutoInsertSpaceInButton: &no, Child: btn}))
+	if on.Width <= off.Width {
+		t.Fatalf("autoInsertSpace width on=%v off=%v want on>off", on.Width, off.Width)
+	}
+}

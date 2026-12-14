@@ -836,7 +836,11 @@ func (in *TreeSelectInstance) paintList(pc *rendering.PaintContext, size renderi
 		case in.loadingKey == row.node.Value:
 			in.paintSpinner(pc, swX, swY)
 		case row.hasKid:
-			in.paintSwitcher(pc, swX, swY, treeContainsStr(in.expanded, row.node.Value), col)
+			if in.props.SwitcherIcon != "" {
+				in.paintText(pc, in.props.SwitcherIcon, swX-in.r.Tree.SwitcherSize/2, swY, in.ctx.Theme.FontSize, col)
+			} else {
+				in.paintSwitcher(pc, swX, swY, treeContainsStr(in.expanded, row.node.Value), col)
+			}
 		}
 		// checkbox。
 		x := indent + r.SwitcherSize + r.SwitcherGap
@@ -847,7 +851,12 @@ func (in *TreeSelectInstance) paintList(pc *rendering.PaintContext, size renderi
 			x += r.CheckboxSize + r.SwitcherGap
 		}
 		if in.props.NodeRender == nil {
-			in.paintText(pc, row.node.Title, x+r.NodePadInline, row.y+row.h/2, in.ctx.Theme.FontSize, col)
+			tx := x + r.NodePadInline
+			if in.props.TreeIcon && row.node.Icon != "" {
+				in.paintText(pc, row.node.Icon, tx, row.y+row.h/2, in.ctx.Theme.FontSize, col)
+				tx += in.ctx.Theme.FontSize + in.r.Tree.SwitcherGap
+			}
+			in.paintText(pc, row.node.Title, tx, row.y+row.h/2, in.ctx.Theme.FontSize, col)
 		}
 	}
 }

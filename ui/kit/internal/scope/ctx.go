@@ -132,6 +132,9 @@ type Ctx struct {
 	HolderRender HolderFn
 	// Variant selects the global input look.
 	Variant VariantType
+	// AutoInsertSpaceInButton inserts a space between two CJK button chars
+	// (ConfigProvider autoInsertSpaceInButton; nil = component default).
+	AutoInsertSpaceInButton *bool
 	// Face is the inherited text face chain (BuildContext.Face). Hand-drawn
 	// labels and measurement probes must use it — a label without a face
 	// paints nothing (nil real font), so every text-building site reads here.
@@ -202,6 +205,8 @@ const (
 	AspectEmpty Aspect = "empty"
 	// AspectVariant subscribes to the global input look.
 	AspectVariant Aspect = "variant"
+	// AspectAutoInsertSpace subscribes to ConfigProvider autoInsertSpaceInButton.
+	AspectAutoInsertSpace Aspect = "autoInsertSpaceInButton"
 )
 
 // WithTheme returns a copy with the token tables replaced.
@@ -292,6 +297,16 @@ func (c Ctx) WithVariant(v VariantType) Ctx {
 // RenderEmpty and HolderRender compare by presence only because
 // function values cannot be compared deeply; swapping either counts
 // as an empty-aspect change.
+func equalBoolPtr(a, b *bool) bool {
+	if (a == nil) != (b == nil) {
+		return false
+	}
+	if a == nil {
+		return true
+	}
+	return *a == *b
+}
+
 func ChangedAspects(before, after Ctx) []Aspect {
 	var out []Aspect
 	if before.Theme != after.Theme {
@@ -324,6 +339,9 @@ func ChangedAspects(before, after Ctx) []Aspect {
 	}
 	if before.Variant != after.Variant {
 		out = append(out, AspectVariant)
+	}
+	if !equalBoolPtr(before.AutoInsertSpaceInButton, after.AutoInsertSpaceInButton) {
+		out = append(out, AspectAutoInsertSpace)
 	}
 	return out
 }

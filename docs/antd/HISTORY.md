@@ -5172,3 +5172,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/{image,auto-complete,tree-select}` 绿；三组件四主题双车道+指纹绿；api-audit Image 24/16、AutoComplete 32/9、TreeSelect 43/28 均 red=0；coverage/validate 绿；DIFF_BACKLOG 102→100（C11-A 14→12 / 真实 88 不变）。
 - **未做（如实标注）**：Image classNames/PreviewGroup/visible 等平台面；TreeSelect 图标/字段映射/其余渲染面。
 - **提交**：本提交（`[组件] C11：Image/AutoComplete/TreeSelect 渲染槽`）。
+
+### C11 小项：Affix/FloatButton BackTop 滚动宿主 + ConfigProvider autoInsertSpace（2026-12-10）
+
+- **实现**：TreeSelect +`TreeIcon`/`SwitcherIcon`（节点图标/展开图标文本等价）与 `TreeSelectNode.Icon`；新增 `ScrollTarget` 宿主接口（ScrollY/ViewportH/AddScrollHandler/ScrollToTop）；`AffixProps.Target`/`FloatButtonBackTopProps.Target` 接自定义滚动容器（handler 生命周期随 target/Dispose 回收）；`ConfigProviderProps.AutoInsertSpaceInButton *bool` 进 scope → Button 解析 prop > provider > 默认 true；scope 新增 `AspectAutoInsertSpace` 变更面。
+- **冗余复盘**：Affix/BackTop 复用同一 ScrollTarget 接口，不复制订阅/回顶逻辑；Button 复用既有 autoInsertSpace 分支，仅改来源解析；ConfigProvider 走既有 scope 级联。
+- **根因与修复层**：根因=Affix/BackTop target 只读窗口、ConfigProvider 无按钮空格全局开关；修复在 props/state/scope/Button 层（共享层，按硬规跑全窗回归）。
+- **方案取舍**：官方 target `()=>HTMLElement` 以 typed `ScrollTarget` 宿主接口等价；`warning` 保持 C11 平台；TreeSelect 图标/字段映射本轮未做。
+- **完美形态四象限**：逻辑 TestAffixScrollTarget/TestBackTopScrollTarget/TestConfigProviderAutoInsertSpace；视觉 Affix/FloatButton/ConfigProvider 四主题 `-spec-auto`/`--audit`（ConfigProvider 存量 K17 Select 空态文案红，非本片）/`-fp check` 绿；动态不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；三组件四主题 headless/审计/指纹；api-audit Affix 4/0、FloatButton 22/3、ConfigProvider 7/14 均 red=0；coverage/validate 绿；全窗 headless 92 窗 build_fail=0/run_fail=0；全窗真窗（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=18：失败集=既有 16 infra/legacy + config-provider K17 Select 空态文案 + Table 单窗复跑 failed=0（K20 flake）；modal-host 180s timeout NOTE 既有；DIFF_BACKLOG 100→97（C11-A 12→9 / 真实 88）。
+- **未做（如实标注）**：TreeSelect fieldNames/labelInValue/showArrow/tagRender、Steps/Tabs classNames 等平台面保留。
+- **提交**：本提交（`[组件] C11：Affix/BackTop ScrollTarget + ConfigProvider autoInsertSpace`）。

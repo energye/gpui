@@ -237,7 +237,7 @@
       "table": "FloatButton.BackTop",
       "parent": "floatbutton.backtop",
       "desc": "设置需要监听其滚动事件的元素",
-      "kit": "diff:DIFF-006"
+      "kit": "FloatButtonBackTopProps.Target"
     },
     {
       "name": "visibilityHeight",
@@ -727,8 +727,7 @@
     "gaps": [
       "draggable(DIFF-002)",
       "classNames(DIFF-003)",
-      "htmlType(DIFF-005)",
-      "BackTop target(DIFF-006)"
+      "htmlType(DIFF-005)"
     ],
     "perf": {
       "mount_ms": 5.26,
