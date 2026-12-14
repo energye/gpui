@@ -63,8 +63,9 @@ func DarkCompactTokens() Tokens {
 
 func defaultMap(seed Seed) Tokens {
 	t := Tokens{
-		FontSize: seed.FontSize,
-		Radius:   seed.BorderRadius,
+		FontSize:  seed.FontSize,
+		Radius:    seed.BorderRadius,
+		Wireframe: seed.Wireframe,
 
 		ColorPrimary: Hex(seed.ColorPrimary),
 		ColorSuccess: Hex(seed.ColorSuccess),

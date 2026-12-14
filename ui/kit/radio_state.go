@@ -116,6 +116,9 @@ func (s *radioGroupState) groupValue() string {
 }
 
 func (s *radioGroupState) Build(ctx BuildContext) Widget {
+	if s.props.Controller != nil {
+		s.props.Controller.state = s
+	}
 	if s.value == "" && !s.props.ValueSet {
 		s.value = s.props.DefaultValue
 	}
@@ -229,10 +232,59 @@ func (s *radioGroupState) selectOption(value string) {
 
 // bindNode records one group member's focus node (roving navigation).
 func (s *radioGroupState) bindNode(value string, n *focus.FocusNode) {
+	if n == nil {
+		if s.nodes != nil {
+			delete(s.nodes, value)
+		}
+		return
+	}
 	if s.nodes == nil {
 		s.nodes = map[string]*focus.FocusNode{}
 	}
 	s.nodes[value] = n
+	if s.props.Name != "" {
+		n.DebugLabel = s.props.Name + "." + value
+	}
+	n.OnFocusChange = func(focused bool) {
+		if focused {
+			if s.props.OnFocus != nil {
+				s.props.OnFocus()
+			}
+		} else if s.props.OnBlur != nil {
+			s.props.OnBlur()
+		}
+	}
+}
+
+// focusGroup focuses the checked option (or the first enabled one).
+func (s *radioGroupState) focusGroup() {
+	val := s.groupValue()
+	for _, opt := range s.props.Options {
+		if opt.Value == val && !opt.Disabled {
+			if n := s.nodes[val]; n != nil {
+				n.RequestFocus()
+			}
+			return
+		}
+	}
+	for _, opt := range s.props.Options {
+		if !opt.Disabled {
+			if n := s.nodes[opt.Value]; n != nil {
+				n.RequestFocus()
+			}
+			return
+		}
+	}
+}
+
+// blurGroup unfocuses whichever member currently owns focus.
+func (s *radioGroupState) blurGroup() {
+	for _, n := range s.nodes {
+		if n != nil && n.HasFocus() {
+			n.Unfocus()
+			return
+		}
+	}
 }
 
 // focusValue moves keyboard focus to the group member with value.

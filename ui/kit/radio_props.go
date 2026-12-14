@@ -111,9 +111,47 @@ type RadioGroupProps struct {
 	Block bool
 	// Width is the host-measured group width for block rows (0=content width).
 	Width float64
+	// Name is the typed group identity（官方 input name 的桌面等价，用于焦点
+	// 语义标签/控制器读回）.
+	Name string
+	// OnFocus/OnBlur fire when any group member gains/loses focus（官方
+	// Radio.Group onFocus/onBlur）.
+	OnFocus func()
+	OnBlur  func()
+	// Controller exposes imperative focus()/blur()（官方 Group ref）.
+	Controller *RadioGroupController
 	// OnChange fires with the selected value（官方 onChange(e)）.
 	OnChange func(value string)
 	TrackID  string
+}
+
+// RadioGroupController is the typed Radio.Group ref（focus/blur/Name）.
+type RadioGroupController struct {
+	state *radioGroupState
+}
+
+// Name reports the configured group identity.
+func (c *RadioGroupController) Name() string {
+	if c == nil || c.state == nil {
+		return ""
+	}
+	return c.state.props.Name
+}
+
+// Focus focuses the group's checked/first option（官方 focus()）.
+func (c *RadioGroupController) Focus() {
+	if c == nil || c.state == nil {
+		return
+	}
+	c.state.focusGroup()
+}
+
+// Blur removes focus from the group（官方 blur()）.
+func (c *RadioGroupController) Blur() {
+	if c == nil || c.state == nil {
+		return
+	}
+	c.state.blurGroup()
 }
 
 // DefaultRadioProps returns official defaults.

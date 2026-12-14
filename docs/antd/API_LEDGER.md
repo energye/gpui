@@ -2305,3 +2305,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/internal/scope/ctx.go` / `config_provider.go` / `empty_widget.go` / `select_render.go` / `list_render.go` | scope.Ctx +RenderEmptySet；Empty/Select/List 读取 Ctx.RenderEmpty | 全局空态回调消费 |
+
+## 2026-12-10 修订（Radio wireframe/focus/name）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| theme | `ui/theme/tokens.go` / `algorithm.go` | `Tokens.Wireframe` | seed wireframe 透传 |
+| kit | `ui/kit/radio_props.go` / `radio_state.go` / `radio_theme.go` | RadioGroupProps +Name/OnFocus/OnBlur/Controller；RadioGroupController Name/Focus/Blur；wireframe 解析 | 组焦点回调/ref、wireframe 面 |

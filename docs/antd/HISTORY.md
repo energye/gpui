@@ -5248,3 +5248,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；`spectools regression --mode headless` 92 窗 build_fail=0/run_fail=0；`--mode real`（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=17：失败集与既有基线完全一致（16 infra/legacy + config-provider K17），无新增 flake；officialrect 27 matched / 2 typography h red（font-env，报告面）/ 370 unmatched width-info（跨引擎字体/容器宽，报告面）。
 - **未做（如实标注）**：剩余 68 条声明差异（C11-A 1：TreeSelect fieldNames/tagRender 等平台面；真实 67）保持公开台账，不隐藏、不伪造清零；officialrect 字体环境宽度差为报告面。
 - **提交**：本提交（`[文档] W5 全库复核收尾`）。
+
+### 真实缺口清障：Radio 专题（2026-12-10）
+
+- **实现**：`Tokens.Wireframe` 从 seed 透传，ResolveRadio wireframe 档（dotPadding 4、dot=colorPrimary、选中盒 colorBgContainer+主色边）；`RadioGroupProps` +Name/OnFocus/OnBlur/Controller，focus 节点 OnFocusChange 绑定组回调、Controller Name/Focus/Blur（ref 语义）；badge 官方 demo 为 Badge×Radio 组合、OptionType onChange/required 为 web 表单属性，按组合/平台归位去账。
+- **冗余复盘**：焦点复用 Radio 既有 roving FocusNode；wireframe 只改 Resolve，不复制 Radio 绘制；Controller 薄封装 state。
+- **根因与修复层**：根因=seed.Wireframe 未进入 Tokens、组焦点无回调/ref、台账把组合 demo/表单属性记为组件缺口；修复在 theme/radio state+props 与 spec/backlog。
+- **方案取舍**：Name 作为 typed 组身份（焦点语义标签/Controller 读回）；badge/option web 面不新增伪 API。
+- **完美形态四象限**：逻辑 TestRadioWireframeToken/TestRadioGroupFocusCallbacksAndController；视觉 Radio 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0；焦点交互回调单测；动态不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/radio` 绿；api-audit 21 implemented/8 diff/red=0；coverage/validate 绿；全窗 headless 92 窗 0 失败；全窗真窗（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=21：既有 17 基线（16 infra/legacy + config-provider K17）+ card/cascader/menu 各 1 次 flake（单窗复跑 failed=0）+ auto-complete P-INK/B-ac1 连续失败（静态指纹 Δ=0、spec-auto facts 绿，判为 audit 取帧/滚动时序，登记 K21，非 Radio 回归）；DIFF_BACKLOG 68→63（C11-A 1 / 真实 67→62）。
+- **未做（如实标注）**：OptionType onChange/required 保持平台差异 DIFF-014；badge 组合窗不入 Radio API。
+- **提交**：本提交（`[组件] Radio 专题：wireframe/focus/name 收口`）。

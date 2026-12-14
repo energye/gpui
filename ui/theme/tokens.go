@@ -88,22 +88,25 @@ type Tokens struct {
 	FontSizeHeading4 float64
 	FontSizeHeading5 float64
 
+	// Wireframe forces the component wireframe look (seed.wireframe).
+	Wireframe bool
+
 	// Spacing unit (logical px); Space(n) = n * Spacing.
 	// Equals Ant sizeXS (8).
 	Spacing float64
 	Radius  float64
 
 	// Seed colors.
-	ColorPrimary    Color
-	ColorSuccess    Color
-	ColorWarning    Color
-	ColorError      Color
-	ColorInfo       Color
-	ColorInfoBg     Color
-	ColorInfoBorder Color
-	ColorLink       Color
+	ColorPrimary        Color
+	ColorSuccess        Color
+	ColorWarning        Color
+	ColorError          Color
+	ColorInfo           Color
+	ColorInfoBg         Color
+	ColorInfoBorder     Color
+	ColorLink           Color
 	ColorTextLightSolid Color
-	ColorWhite      Color
+	ColorWhite          Color
 
 	// Text hierarchy (black base with alpha).
 	ColorText            Color
@@ -135,13 +138,13 @@ type Tokens struct {
 	ColorShadow Color
 	// ColorSplit is the antd alias for divider/split lines
 	// (getAlphaColor(colorBorderSecondary, colorBgContainer)).
-	ColorSplit          Color
-	ColorFill           Color
-	ColorFillContent    Color
-	ColorFillSecondary  Color
-	ColorFillTertiary   Color
-	ColorFillQuaternary Color
-	ColorFillAlter      Color
+	ColorSplit                  Color
+	ColorFill                   Color
+	ColorFillContent            Color
+	ColorFillSecondary          Color
+	ColorFillTertiary           Color
+	ColorFillQuaternary         Color
+	ColorFillAlter              Color
 	ControlItemBgActiveDisabled Color
 	// ControlItemBgHover / ControlItemBgActive are the list-item hover/selected
 	// fills (antd alias.ts:96/97 = colorFillTertiary / colorPrimaryBg);
@@ -197,9 +200,9 @@ type Tokens struct {
 	LineHeightHeading3 float64
 	LineHeightHeading2 float64
 	LineHeightHeading1 float64
-	FontHeight   float64
-	FontHeightSM float64
-	FontHeightLG float64
+	FontHeight         float64
+	FontHeightSM       float64
+	FontHeightLG       float64
 
 	// Spacing scale (sizeUnit 4, sizeStep 4).
 	SizeXXL float64
@@ -229,36 +232,36 @@ type Tokens struct {
 	PaddingXS  float64
 	// Content paddings (alias: paddingContentHorizontal=sizeLG、
 	// paddingContentVerticalSM=sizeXS、Button defaultPadding 消费).
-	PaddingContentHorizontal    float64
-	PaddingContentVerticalSM    float64
-	PaddingContentVertical      float64
-	PaddingContentVerticalLG    float64
-	PaddingContentHorizontalLG  float64
-	PaddingSM  float64
-	Padding    float64
-	PaddingMD  float64
-	PaddingLG  float64
-	PaddingXL  float64
-	MarginXXS  float64
-	MarginXS   float64
-	MarginSM   float64
-	Margin     float64
-	MarginMD   float64
-	MarginLG   float64
-	MarginXL   float64
-	MarginXXL  float64
+	PaddingContentHorizontal   float64
+	PaddingContentVerticalSM   float64
+	PaddingContentVertical     float64
+	PaddingContentVerticalLG   float64
+	PaddingContentHorizontalLG float64
+	PaddingSM                  float64
+	Padding                    float64
+	PaddingMD                  float64
+	PaddingLG                  float64
+	PaddingXL                  float64
+	MarginXXS                  float64
+	MarginXS                   float64
+	MarginSM                   float64
+	Margin                     float64
+	MarginMD                   float64
+	MarginLG                   float64
+	MarginXL                   float64
+	MarginXXL                  float64
 
 	// Lines and interaction.
-	LineWidth              float64
-	LineWidthBold          float64
-	LineWidthFocus         float64
-	ControlOutlineWidth    float64
+	LineWidth           float64
+	LineWidthBold       float64
+	LineWidthFocus      float64
+	ControlOutlineWidth float64
 	// ControlOutline / ColorErrorOutline / ColorWarningOutline are the
 	// focus/active outline ring colors (antd alias.ts getAlphaColor(colorXxxBg,
 	// colorBgContainer)); Input activeShadow uses them.
-	ControlOutline       Color
-	ColorErrorOutline    Color
-	ColorWarningOutline  Color
+	ControlOutline         Color
+	ColorErrorOutline      Color
+	ColorWarningOutline    Color
 	ControlInteractiveSize float64
 	FontWeightStrong       float64
 	FontSizeIcon           float64

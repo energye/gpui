@@ -84,6 +84,15 @@ func ResolveRadio(seed theme.Tokens, p RadioProps) ResolvedRadio {
 	}
 	// dotSize = radioSize - (dotPadding=4 + lineWidth)×2（官方 Fixed value）。
 	r.DotSize = r.RadioSize - (4+seed.LineWidth)*2
+	if seed.Wireframe {
+		// 官方 wireframe：dotPadding 4、radioColor=colorPrimary、
+		// radioBgColor=colorBgContainer（选中盒保持容器底+主色边）。
+		r.DotSize = r.RadioSize - 4*2
+		r.DotColor = seed.ColorPrimary
+		r.BoxBgChecked = seed.ColorBgContainer
+		r.BoxBgCheckedHover = seed.ColorBgContainer
+		r.BoxBorderChecked = seed.ColorPrimary
+	}
 	if p.Styles.DotColor != nil {
 		r.BoxBgChecked = *p.Styles.DotColor
 		r.BoxBorderChecked = *p.Styles.DotColor
@@ -174,8 +183,8 @@ func resolveRadioLayout(seed theme.Tokens, face Face, r ResolvedRadio, label, ic
 		}
 	}
 	lay := RadioLayout{
-		W:     r.RadioSize + r.LabelPad*2 + colW,
-		H:     r.RadioSize,
+		W:      r.RadioSize + r.LabelPad*2 + colW,
+		H:      r.RadioSize,
 		LabelX: r.RadioSize + r.LabelPad,
 		LabelY: (r.RadioSize - lineH) / 2,
 	}

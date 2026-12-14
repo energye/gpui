@@ -137,7 +137,7 @@
       "table": "Radio.Group",
       "parent": "",
       "desc": "RadioGroup 下所有 `input[type=\"radio\"]` 的 `name` 属性。若未设置，则将回退到随机生成的名称",
-      "kit": "diff:DIFF-008"
+      "kit": "RadioGroupProps.Name"
     },
     {
       "name": "options",
@@ -1429,39 +1429,11 @@
       "why": "C11"
     },
     {
-      "id": "DIFF-007",
-      "item": "onFocus/onBlur/ref focus()/blur()",
-      "official": "焦点回调与 ref 方法",
-      "kit": "挂账",
-      "why": "能力增量"
-    },
-    {
-      "id": "DIFF-008",
-      "item": "Group name",
-      "official": "原生 name 表单提交面",
-      "kit": "挂账",
-      "why": "能力增量"
-    },
-    {
-      "id": "DIFF-011",
-      "item": "Group badge 内嵌面",
-      "official": "-block flex 铺满+badge 包裹纵排",
-      "kit": "block 布局已实现（orientation/vertical + block 铺满）；badge 内嵌面挂账",
-      "why": "badge 组合面待接"
-    },
-    {
       "id": "DIFF-012",
       "item": "Radio.Button children 直出形式",
       "official": "<Radio.Button> 子件树",
       "kit": "Options+OptionType=button 桌面等价消费",
       "why": "语义等价"
-    },
-    {
-      "id": "DIFF-013",
-      "item": "wireframe",
-      "official": "ConfigProvider wireframe token（radioColor=primary/radioBgColor=container）",
-      "kit": "挂账（F6）",
-      "why": "F6"
     },
     {
       "id": "DIFF-014",
@@ -1479,15 +1451,11 @@
       "button": "高 controlHeight 三档 40/32/24 + paddingInline=padding-lineWidth=15（small=paddingXS-lineWidth）+ 位次圆角（首圆左/尾圆右/中方角）"
     },
     "interactionRules": "单选恒真回调（已选中重复点击不回调）；Group selectOption 单值换选；受控 Value 不落库；键盘 Tab 进入（roving tab stop=选中项/首个可选项）、组内方向键移动选中（失效跳过/循环/RTL 镜像）、Space 选中、点击聚焦；disabled 无交互区",
-    "demoCoverage": "7/17 official 非 debug（radiogroup 的 icon+文字 label 用 RadioOption.Icon 纵排组合等价；badge/radiogroup-more/radiogroup-with-name/radiogroup-block DIFF-011；component-token F6；wireframe DIFF-013；style-class C11；debug×2 不入窗）",
+    "demoCoverage": "7/17 official 非 debug（radiogroup icon+文字用 RadioOption.Icon；name 接 Controller/焦点语义；wireframe 走 seed.Wireframe；badge 为 Badge×Radio 组合演示；radiogroup-more/block 保留；component-token F6/style-class C11；debug×2 不入窗）",
     "fixtures": "16 radio 见 main.go rdFixtures（单源，漂移守卫）",
     "gaps": [
       "classNames 剩余面 DIFF-005",
-      "焦点回调 DIFF-007",
-      "Group name DIFF-008",
-      "vertical DIFF-009",
-      "block/badge DIFF-011",
-      "wireframe DIFF-013"
+      "vertical DIFF-009"
     ]
   },
   "case": {

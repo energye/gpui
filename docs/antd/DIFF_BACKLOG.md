@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **68 条**：C11-A 待功能化 **1** 条、真实能力缺口 **67** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条，Drawer 多级/resizable 收口 1 条，Input OTP 函数分隔符/裁剪收口 1 条，InputNumber formatter info 收口 1 条，Layout 自定义 trigger/零宽收口 1 条，Masonry 自动测高/Fresh 收口 1 条，Mentions autoSize/prefix 数组收口 2 条，Tabs editable-card 收口 1 条，Switch 按压 inner 微移收口 1 条，Watermark zIndex 收口 1 条，Upload 裁剪/OSS 去账 1 条，Tabs overflow/placement/自定义 bar 收口 1 条，Button/FloatButton/Menu 宿主链接收口 3 条，Badge/Divider/Breadcrumb Widget 槽收口 3 条，Card/Statistic loading + Tag wrap 收口 5 条，Tabs→Card 收口 2 条，Image/AutoComplete 渲染槽收口 2 条，Affix/BackTop target + ConfigProvider autoInsertSpace 收口 3 条，Table 滚动 API/组合面收口 4 条，Steps/Table/Tabs 平台面归位 3 条，A1 component-token 九组件接入 9 条，Button token API 行接线 1 条，A2 ConfigProvider 字段消费收口 2 条，Tag/List 第三方拖拽 demo 去账 2 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **63 条**：C11-A 待功能化 **1** 条、真实能力缺口 **62** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条，Drawer 多级/resizable 收口 1 条，Input OTP 函数分隔符/裁剪收口 1 条，InputNumber formatter info 收口 1 条，Layout 自定义 trigger/零宽收口 1 条，Masonry 自动测高/Fresh 收口 1 条，Mentions autoSize/prefix 数组收口 2 条，Tabs editable-card 收口 1 条，Switch 按压 inner 微移收口 1 条，Watermark zIndex 收口 1 条，Upload 裁剪/OSS 去账 1 条，Tabs overflow/placement/自定义 bar 收口 1 条，Button/FloatButton/Menu 宿主链接收口 3 条，Badge/Divider/Breadcrumb Widget 槽收口 3 条，Card/Statistic loading + Tag wrap 收口 5 条，Tabs→Card 收口 2 条，Image/AutoComplete 渲染槽收口 2 条，Affix/BackTop target + ConfigProvider autoInsertSpace 收口 3 条，Table 滚动 API/组合面收口 4 条，Steps/Table/Tabs 平台面归位 3 条，A1 component-token 九组件接入 9 条，Button token API 行接线 1 条，A2 ConfigProvider 字段消费收口 2 条，Tag/List 第三方拖拽 demo 去账 2 条，Radio wireframe/focus/name/badge/option 面收口 5 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -53,11 +53,6 @@
 | notice-queue | DIFF | DIFF-001 | 渲染树集成 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | pagination | DIFF | DIFF-003 | classNames | Widget/渲染槽 | classNames 永久 C11（responsive 已实现；itemRender 已接） | classNames(DIFF-003) |
 | popconfirm | DIFF | DIFF-005 | 异步关闭/promise | Widget/渲染槽 | 内容/Icon Widget 已接；异步 Promise/loading 待接 | 异步关闭(DIFF-005) |
-| radio | DIFF | DIFF-007 | onFocus/onBlur/ref focus()/blur() | 焦点/键盘 | 桌面可实现的能力缺口 | 焦点回调 DIFF-007 |
-| radio | DIFF | DIFF-008 | Group name | 数据/受控/高级配置 | 桌面可实现的能力缺口 | Group name DIFF-008 |
-| radio | DIFF | DIFF-011 | Group badge 内嵌面 | 数据/受控/高级配置 | block 布局已实现（orientation/vertical+block 铺满），badge 组合面待接 | badge 内嵌面(DIFF-011) |
-| radio | DIFF | DIFF-013 | wireframe | 其他组件能力 | 桌面可实现的能力缺口 | wireframe DIFF-013 |
-| radio | DIFF | DIFF-014 | OptionType onChange/required/属性列头（选项级 web 回调面） | 数据/受控/高级配置 | 桌面可实现的能力缺口 | — |
 | rate | DIFF | DIFF-003 | onFocus/onBlur/onKeyDown 回调 | 焦点/键盘 | 焦点/键盘回调为桌面可交付能力 | — |
 | skeleton | DIFF | DIFF-003 | 独立骨架子组件 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | skeleton | DIFF | DIFF-006 | paragraph.width 数组面 | 其他组件能力 | 桌面可实现的能力缺口 | — |
@@ -93,7 +88,7 @@
 | descriptions | 0 | 1 | 3 | 0 | 0 | 0 |
 | alert | 0 | 3 | 3 | 2 | 0 | 0 |
 | timeline | 0 | 3 | 4 | 0 | 0 | 0 |
-| radio | 0 | 5 | 1 | 0 | 0 | 1 |
+| radio | 0 | 0 | 1 | 0 | 0 | 1 |
 | statistic | 0 | 1 | 3 | 0 | 2 | 0 |
 | badge | 0 | 3 | 2 | 0 | 0 | 1 |
 | avatar | 0 | 4 | 0 | 3 | 3 | 0 |
