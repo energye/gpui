@@ -107,10 +107,12 @@ type TabsProps struct {
 	// OnMoreOpenChange observes the overflow collapse menu open state
 	// (control verb used by windows/facts).
 	OnMoreOpenChange func(open bool)
-	Animated         *TabsAnimated
-	Width            float64
-	ContentHeight    float64
-	TrackID          string
+	// barOnly renders just the tab bar (Card tabs thin adapter).
+	barOnly       bool
+	Animated      *TabsAnimated
+	Width         float64
+	ContentHeight float64
+	TrackID       string
 }
 
 // DefaultTabsProps returns antd 6.5.1 aligned defaults.

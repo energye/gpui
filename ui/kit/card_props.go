@@ -29,13 +29,33 @@ type CardProps struct {
 	Children     string // body 文本
 	Body         Widget // body 自定义内容（优先于 Children）
 	Meta         *CardMetaProps
-	Styles       CardStyles
+	// TabList renders the official Card tabs header（Tabs thin adapter）.
+	TabList []CardTabItem
+	// TabProps passes through Tabs options for the header tabs.
+	TabProps *TabsProps
+	// ActiveTabKey/DefaultActiveTabKey/OnTabChange mirror official Card tabs.
+	ActiveTabKey        string
+	ActiveTabKeySet     bool
+	DefaultActiveTabKey string
+	OnTabChange         func(key string)
+	// TabBarExtraContent is the official tabBarExtraContent ReactNode（Widget 桌面等价）.
+	TabBarExtraContent Widget
+	Styles             CardStyles
 	// W/H 卡盒显式尺寸（官方包裹自动撑满；桌面显式尺寸类型化等价）。
 	W       float64
 	H       float64
 	TrackID string
 	// bodyW/bodyH are measured by cardState for the Widget Body/loading slot.
 	bodyW, bodyH float64
+	// headTabsW/H are measured by cardState for the Card tabs header.
+	headTabsW, headTabsH float64
+}
+
+// CardTabItem is one official Card tabList row (TabItemType + tab).
+type CardTabItem struct {
+	Key      string
+	Tab      string
+	Disabled bool
 }
 
 // CardMetaProps configures Card.Meta（avatar 组合窗另案）.

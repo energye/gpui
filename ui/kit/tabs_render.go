@@ -396,6 +396,11 @@ func (in *TabsInstance) refreshHorizontal() {
 	if in.placement == "bottom" {
 		in.contentY = 0
 	}
+	if in.props.barOnly {
+		in.h = barH
+		in.bodyHv = 0
+		in.contentY = 0
+	}
 }
 
 // layoutHorizontalItems lays out every item（非溢出 path）.
@@ -858,6 +863,9 @@ func (in *TabsInstance) paintBody(pc *rendering.PaintContext, size rendering.Siz
 
 // paintBodyAt draws the active panel content（含 animated.tabPane 交叉）.
 func (in *TabsInstance) paintBodyAt(pc *rendering.PaintContext, x, y float64) {
+	if in.props.barOnly {
+		return
+	}
 	r := in.r
 	if TabsPaneAnimated(in.props) && in.swechAnimating && in.paneOld != "" {
 		e := motionEase(in.swechPhase)

@@ -47,6 +47,7 @@ const (
 	cardMetaDemo   = "支持更多内容配置"
 	cardStyleClass = "自定义语义结构的样式和类"
 	cardCompToken  = "组件 Token"
+	cardTabs       = "带页签"
 )
 
 type cardFixture struct {
@@ -56,6 +57,7 @@ type cardFixture struct {
 }
 
 var demoExtraCount int
+var demoCardTabKey string
 
 func cardFixtures() []cardFixture {
 	var all []cardFixture
@@ -75,6 +77,9 @@ func cardFixtures() []cardFixture {
 	bd := theme.Hex("#1677ff")
 	add(cardCompToken, kit.CardProps{Title: "Card title", Children: "Content", Styles: kit.CardStyles{BorderColor: &bd}})
 	add(cardBasic, kit.CardProps{Title: "Card title", Loading: true, W: 300})
+	add(cardTabs, kit.CardProps{W: 300, TabList: []kit.CardTabItem{
+		{Key: "1", Tab: "Tab 1"}, {Key: "2", Tab: "Tab 2"}, {Key: "3", Tab: "Tab 3"},
+	}, DefaultActiveTabKey: "1", OnTabChange: func(key string) { demoCardTabKey = key }})
 	for i := range all {
 		all[i].ID = fmt.Sprintf("card#%d", i)
 	}
@@ -111,6 +116,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[fmt.Sprintf("card#%d.inner_head_bg", i)] = r.InnerHeadBg
 		out[fmt.Sprintf("card#%d.meta_title_weight", i)] = r.MetaTitleWeight
 		out[fmt.Sprintf("card#%d.loading", i)] = f.Props.Loading
+		out[fmt.Sprintf("card#%d.tab_count", i)] = float64(len(f.Props.TabList))
+		out["card.tab_key"] = demoCardTabKey
 	}
 	for i, g := range gridFixtures() {
 		r := kit.ResolveCardGrid(tokens, g.Props)
@@ -162,6 +169,7 @@ func cardPageMeta() doc.Meta {
 			{Title: cardMetaDemo, Note: "官方 meta：Meta title/description。", Build: func(ctx kit.BuildContext) kit.Widget { return cardCol(cardMetaDemo) }},
 			{Title: cardStyleClass, Note: "官方 style-class：styles 类型化。", Build: func(ctx kit.BuildContext) kit.Widget { return cardCol(cardStyleClass) }},
 			{Title: cardCompToken, Note: "官方 component-token：Styles 等价。", Build: func(ctx kit.BuildContext) kit.Widget { return cardCol(cardCompToken) }},
+			{Title: cardTabs, Note: "官方带页签卡片：tabList 薄适配 Tabs bar（defaultActiveKey/onTabChange）。", Build: func(ctx kit.BuildContext) kit.Widget { return cardCol(cardTabs) }},
 		},
 		API: cardAPITable(),
 	}
@@ -186,6 +194,9 @@ func cardCol(card string) kit.Widget {
 			}
 			if f.Props.Loading {
 				h = 240
+			}
+			if len(f.Props.TabList) > 0 {
+				h = 200
 			}
 			f.Props.W, f.Props.H = 300, h
 			items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(300, h, kit.Card(f.Props))))

@@ -30,6 +30,7 @@ type cardState struct {
 	props    CardProps
 	inst     *CardInstance
 	bodyTree *elementTree
+	tabsTree *elementTree
 }
 
 func (s *cardState) DidUpdateWidget(old, next Widget) {
@@ -40,6 +41,60 @@ func (s *cardState) DidUpdateWidget(old, next Widget) {
 
 func (s *cardState) Build(ctx BuildContext) Widget {
 	p := s.props
+	if len(p.TabList) > 0 {
+		tp := DefaultTabsProps()
+		if p.TabProps != nil {
+			tp = *p.TabProps
+		}
+		tp.Items = make([]TabItem, 0, len(p.TabList))
+		for _, it := range p.TabList {
+			tp.Items = append(tp.Items, TabItem{Key: it.Key, Label: it.Tab, Disabled: it.Disabled})
+		}
+		if tp.Size == "" || p.TabProps == nil {
+			if p.Size == "small" {
+				tp.Size = "small"
+			} else {
+				tp.Size = "large"
+			}
+		}
+		if p.W > 0 {
+			tp.Width = p.W
+		} else if tp.Width <= 0 {
+			tp.Width = 300
+		}
+		tp.barOnly = true
+		if p.TabBarExtraContent != nil {
+			tp.TabBarExtra = &TabsBarExtra{Right: p.TabBarExtraContent}
+		}
+		if p.ActiveTabKeySet {
+			tp.ActiveKey, tp.ActiveKeySet = p.ActiveTabKey, true
+		} else {
+			tp.ActiveKeySet = false
+			tp.DefaultActiveKey = p.DefaultActiveTabKey
+		}
+		tp.OnChange = func(key string) {
+			if p.OnTabChange != nil {
+				p.OnTabChange(key)
+			}
+		}
+		if tp.TrackID == "" && p.TrackID != "" {
+			tp.TrackID = p.TrackID + ".head-tabs"
+		}
+		tabsWidget := Tabs(tp)
+		if s.tabsTree == nil {
+			s.tabsTree = newElementTreeFor(ctx.ScopeCtx(), ctx.Face(), ctx.Window(), ctx.App(), tabsWidget)
+		} else {
+			s.tabsTree.SetCtx(ctx.ScopeCtx())
+			s.tabsTree.SetRoot(tabsWidget)
+		}
+		if ro := s.tabsTree.RenderObject(); ro != nil {
+			sz := ro.Layout(rendering.Constraints{MinWidth: p.W, MaxWidth: p.W, MinHeight: 0, MaxHeight: 200})
+			p.headTabsW, p.headTabsH = sz.Width, sz.Height
+		}
+	} else if s.tabsTree != nil {
+		s.tabsTree.Unmount()
+		s.tabsTree = nil
+	}
 	bodyWidget := p.Body
 	if p.Loading {
 		bodyWidget = Skeleton(SkeletonProps{
@@ -75,25 +130,35 @@ func (s *cardState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(p)
 	}
-	if s.bodyTree == nil {
+	if s.bodyTree == nil && s.tabsTree == nil {
 		return renderObjectWidget{ro: s.inst.Outer()}
 	}
-	ro := s.bodyTree.RenderObject()
-	if ro == nil {
-		return renderObjectWidget{ro: s.inst.Outer()}
+	items := []rendering.StackItem{{Child: s.inst.Outer()}}
+	if s.bodyTree != nil {
+		if ro := s.bodyTree.RenderObject(); ro != nil {
+			rc := s.inst.BodyRect()
+			sz := ro.Layout(rendering.Constraints{MinWidth: rc.Max.X - rc.Min.X, MaxWidth: rc.Max.X - rc.Min.X, MinHeight: 0, MaxHeight: 600})
+			items = append(items, rendering.StackItem{Child: ro, Positioned: true, X: rc.Min.X, Y: rc.Min.Y, Width: rc.Max.X - rc.Min.X, Height: sz.Height})
+		}
 	}
-	rc := s.inst.BodyRect()
-	sz := ro.Layout(rendering.Constraints{MinWidth: rc.Max.X - rc.Min.X, MaxWidth: rc.Max.X - rc.Min.X, MinHeight: 0, MaxHeight: 600})
-	return renderObjectWidget{ro: prim.NewStackBox([]rendering.StackItem{
-		{Child: s.inst.Outer()},
-		{Child: ro, Positioned: true, X: rc.Min.X, Y: rc.Min.Y, Width: rc.Max.X - rc.Min.X, Height: sz.Height},
-	})}
+	if s.tabsTree != nil {
+		if ro := s.tabsTree.RenderObject(); ro != nil {
+			rc := s.inst.HeadTabsRect()
+			sz := ro.Layout(rendering.Constraints{MinWidth: rc.Max.X - rc.Min.X, MaxWidth: rc.Max.X - rc.Min.X, MinHeight: 0, MaxHeight: 200})
+			items = append(items, rendering.StackItem{Child: ro, Positioned: true, X: rc.Min.X, Y: rc.Min.Y, Width: rc.Max.X - rc.Min.X, Height: sz.Height})
+		}
+	}
+	return renderObjectWidget{ro: prim.NewStackBox(items)}
 }
 
 func (s *cardState) Dispose() {
 	if s.bodyTree != nil {
 		s.bodyTree.Unmount()
 		s.bodyTree = nil
+	}
+	if s.tabsTree != nil {
+		s.tabsTree.Unmount()
+		s.tabsTree = nil
 	}
 	s.inst = nil
 }

@@ -49,13 +49,14 @@ type CardInstance struct {
 	res   ResolvedCard
 	w, h  float64
 
-	canvas   *rendering.AbsoluteBox      // 内容根（身份稳定）
-	clip     *rendering.RenderClipRRect  // 圆角裁剪（裁 border AA，同 decor 语义）
-	shadow   *rendering.RenderBox        // 阴影层（clip 外：圆角裁剪会截掉卡外阴影）
-	region   *behavior.InteractiveRegion // hoverable 五态机
-	outer    rendering.RenderObject
-	bg       *rendering.RenderBox // 状态解析背景油漆（fill+border）
-	bodyRect rendering.Rect
+	canvas       *rendering.AbsoluteBox      // 内容根（身份稳定）
+	clip         *rendering.RenderClipRRect  // 圆角裁剪（裁 border AA，同 decor 语义）
+	shadow       *rendering.RenderBox        // 阴影层（clip 外：圆角裁剪会截掉卡外阴影）
+	region       *behavior.InteractiveRegion // hoverable 五态机
+	outer        rendering.RenderObject
+	bg           *rendering.RenderBox // 状态解析背景油漆（fill+border）
+	bodyRect     rendering.Rect
+	headTabsRect rendering.Rect
 
 	kids []rendering.RenderObject // canvas 内容孩子（重建可摘除）
 }
@@ -100,8 +101,11 @@ func (in *CardInstance) refreshContent() {
 	in.place(in.bg, 0, 0)
 
 	y := 0.0
-	// head（title 左 + extra 右，官方 head-wrapper flex align-center 语义）
-	if p.Title != "" || p.Extra != "" || p.Type == "inner" {
+	// Card tabs header（Tabs thin adapter，state 层叠加 bar）。
+	if p.headTabsH > 0 {
+		in.headTabsRect = rendering.Rect{Min: rendering.Point{X: 0, Y: 0}, Max: rendering.Point{X: p.headTabsW, Y: p.headTabsH}}
+		y = p.headTabsH
+	} else if p.Title != "" || p.Extra != "" || p.Type == "inner" {
 		// head 背景：官方 headerBg 组件 token 默认 transparent；inner 覆盖
 		// colorFillAlter；Styles.HeaderBg 类型化覆盖（C11）。
 		headBg := theme.Color{}
@@ -296,6 +300,9 @@ func (in *CardInstance) intrinsicSize() {
 		if p.bodyW > 0 {
 			mw = maxf(mw, p.bodyW)
 		}
+		if p.headTabsW > 0 {
+			mw = maxf(mw, p.headTabsW)
+		}
 		if p.Meta != nil {
 			mw = maxf(mw, measure(p.Meta.Title, r.MetaTitleSize, text.FontWeight(r.MetaTitleWeight)))
 			mw = maxf(mw, measure(p.Meta.Description, seed.FontSize, 0))
@@ -309,7 +316,9 @@ func (in *CardInstance) intrinsicSize() {
 	}
 	if in.h <= 0 {
 		h := 0.0
-		if p.Title != "" || p.Extra != "" || p.Type == "inner" {
+		if p.headTabsH > 0 {
+			h += p.headTabsH
+		} else if p.Title != "" || p.Extra != "" || p.Type == "inner" {
 			h += r.HeaderHeight
 		}
 		bodyPadY := r.BodyPadding
@@ -349,6 +358,9 @@ func intrinsicLines(s string, size, maxW float64,
 
 // BodyRect reports the measured Widget body slot rect (component coords).
 func (in *CardInstance) BodyRect() rendering.Rect { return in.bodyRect }
+
+// HeadTabsRect reports the measured Card tabs header rect.
+func (in *CardInstance) HeadTabsRect() rendering.Rect { return in.headTabsRect }
 
 // Outer returns the render root（shadow 层或 hover region）.
 func (in *CardInstance) Outer() rendering.RenderObject {

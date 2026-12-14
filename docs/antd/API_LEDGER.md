@@ -2255,3 +2255,10 @@
 | kit | `ui/kit/card_props.go` / `card_render.go` / `card_state.go` | CardProps bodyW/bodyH 内部测量字段；CardInstance BodyRect；cardState bodyTree | Widget Body + loading Skeleton 槽 |
 | kit | `ui/kit/statistic_widget.go` | loading 内容接 Skeleton(active, paragraph rows=4) | 官方 Statistic loading |
 | kit | `ui/kit/tag_props.go` / `tag_state.go` | CheckableTagGroupProps +`Wrap`/`MaxWidth` | 官方 Flex.Wrap 等价折行 |
+
+## 2026-12-10 修订（Tabs→Card 薄适配）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/card_props.go` / `card_state.go` / `card_render.go` | `CardTabItem`；`CardProps` +TabList/TabProps/ActiveTabKey/ActiveTabKeySet/DefaultActiveTabKey/OnTabChange/TabBarExtraContent；CardInstance HeadTabsRect；cardState tabsTree | tabList 头部 Tabs 薄适配 |
+| kit | `ui/kit/tabs_props.go` / `tabs_render.go` | `TabsProps` 内部 `barOnly` | 仅画标签栏供 Card 头部复用 |

@@ -5150,3 +5150,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/{card,statistic,tag}` 绿；三组件四主题双车道+指纹绿；api-audit Card 15/11、Statistic 18/3、Tag 23/4 均 red=0；coverage/validate 绿；C 清单核对：Pagination→List、Upload preview、QrCode Popover 已有实现；DIFF_BACKLOG 109→104（C11-A 14 / 真实 95→90）。
 - **未做（如实标注）**：Card tabs 系列（DIFF-006）留待下一片；Tag RTL/动态 Input/拖拽排序保留。
 - **提交**：本提交（`[组件] C 接线：Skeleton→Card/Statistic + Tag Group wrap`）。
+
+### C 接线收尾：Tabs→Card 薄适配（2026-12-10）
+
+- **实现**：`CardProps` +`TabList []CardTabItem`/`TabProps *TabsProps`/`ActiveTabKey(+Set)`/`DefaultActiveTabKey`/`OnTabChange`/`TabBarExtraContent`；`TabsProps` 增内部 `barOnly` 模式只画标签栏；cardState 用 elementTree 构建 Tabs bar、CardInstance 预留 headTabsW/H 并叠加到卡片头部。示例加「带页签」卡（card#12，3 tab、defaultActiveKey/onTabChange），CR-tabs1/2 用例。
+- **冗余复盘**：直接复用 Tabs 组件与 barOnly 渲染，不复制标签栏；Card 只做头部预留与叠加薄适配；未新增 tab 状态机。
+- **根因与修复层**：根因=Card 无 tabList/tabProps 字段与头部 tabs 区；修复在 Card props/state/instance 与 Tabs barOnly 组件层。
+- **方案取舍**：官方 Card `tabList` 的 `tab` 字段以 `CardTabItem` 类型化；`tabProps` 透传 TabsProps；`tabBarExtraContent` 以 Widget 槽接 Tabs.TabBarExtra；Card tabs 只影响头部，body 仍由 Card children/Body 提供（官方同义）。
+- **完美形态四象限**：逻辑 `TestCardTabsAdapter`；视觉 Card 四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 CR-tabs2 点第 2 页签 OnTabChange="2"；动态既有保持。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/card` 绿；Card 四主题双车道+指纹绿；api-audit 21 implemented/5 diff/red=0；coverage/validate 绿；DIFF_BACKLOG 104→102（C11-A 14 / 真实 90→88），Card DIFF-006 清；C 接线复用 10 类全部核对/接通。
+- **未做（如实标注）**：Card hoverable 阴影主层近似 DIFF-007、cover 图像通道、Meta avatar 组合窗保留。
+- **提交**：本提交（`[组件] C 接线收尾：Tabs→Card 薄适配`）。

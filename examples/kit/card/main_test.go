@@ -19,8 +19,8 @@ import (
 
 func TestCardFixtures_DriftGuard(t *testing.T) {
 	fx := cardFixtures()
-	if len(fx) != 12 {
-		t.Fatalf("card fixtures = %d, want 12", len(fx))
+	if len(fx) != 13 {
+		t.Fatalf("card fixtures = %d, want 13", len(fx))
 	}
 	for i, f := range fx {
 		if want := fmt.Sprintf("card#%d", i); f.ID != want {
@@ -30,7 +30,7 @@ func TestCardFixtures_DriftGuard(t *testing.T) {
 	if g := gridFixtures(); len(g) != 3 {
 		t.Fatalf("grid fixtures = %d", len(g))
 	}
-	if s := doc.Sections(cardPageMeta()); len(s) != 12 {
+	if s := doc.Sections(cardPageMeta()); len(s) != 13 {
 		t.Fatalf("sections = %d", len(s))
 	}
 	if rows := cardAPITable(); len(rows) < 24 {

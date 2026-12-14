@@ -44,7 +44,7 @@
       "table": "API",
       "parent": "",
       "desc": "当前激活页签的 key",
-      "kit": "diff:DIFF-006"
+      "kit": "Props.ActiveTabKey/ActiveTabKeySet"
     },
     {
       "name": "bordered",
@@ -102,7 +102,7 @@
       "table": "API",
       "parent": "",
       "desc": "初始化选中页签的 key，如果没有设置 activeTabKey",
-      "kit": "diff:DIFF-006"
+      "kit": "Props.DefaultActiveTabKey"
     },
     {
       "name": "extra",
@@ -158,7 +158,7 @@
       "table": "API",
       "parent": "",
       "desc": "tab bar 上额外的元素",
-      "kit": "diff:DIFF-006"
+      "kit": "Props.TabBarExtraContent"
     },
     {
       "name": "tabList",
@@ -167,7 +167,7 @@
       "table": "API",
       "parent": "",
       "desc": "页签标题列表",
-      "kit": "diff:DIFF-006"
+      "kit": "Props.TabList"
     },
     {
       "name": "tabProps",
@@ -176,7 +176,7 @@
       "table": "API",
       "parent": "",
       "desc": "[Tabs](/components/tabs-cn#tabs)",
-      "kit": "diff:DIFF-006"
+      "kit": "Props.TabProps"
     },
     {
       "name": "title",
@@ -212,7 +212,7 @@
       "table": "API",
       "parent": "",
       "desc": "页签切换的回调",
-      "kit": "diff:DIFF-006"
+      "kit": "Props.OnTabChange"
     },
     {
       "name": "hoverable",
@@ -1437,13 +1437,6 @@
       "why": "窗标准"
     },
     {
-      "id": "DIFF-006",
-      "item": "tabs 系列",
-      "official": "页签卡片",
-      "kit": "待 F5 Tabs（C12 挂账）",
-      "why": "依赖未建"
-    },
-    {
       "id": "DIFF-007",
       "item": "hoverable 阴影",
       "official": "多层 boxShadowCard",
@@ -1460,10 +1453,9 @@
       "grid": "paddingLG=24 / 33.33% 宽"
     },
     "interactionRules": "hoverable hover→cardShadow 阴影（主层近似 DIFF-007）；extra 链接 OnExtraClick；actions 图标 hover 色待交互通道",
-    "demoCoverage": "11/14 official 非 debug（loading 已接；tabs 待 F5；no-body-debug/button-alignment-debug debug 不入窗）",
+    "demoCoverage": "12/14 official 非 debug 全实现（loading/tabs 已接；no-body-debug/button-alignment-debug debug 不入窗）",
     "fixtures": "12 card + 3 grid 见 main.go cardFixtures/gridFixtures（单源，漂移守卫）",
     "gaps": [
-      "tabs 待 F5",
       "cover 图像待图像通道",
       "Meta avatar 组合窗",
       "RTL"
@@ -1493,6 +1485,7 @@
         "支持更多内容配置",
         "自定义语义结构的样式和类",
         "组件 Token",
+        "带页签",
         "功能 API 表"
       ],
       "apiRows": 26,
@@ -1905,6 +1898,54 @@
                 "kind": "fact",
                 "expr": "fact:card#10.border",
                 "expect": "#1677ff"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "带页签",
+        "cases": [
+          {
+            "name": "CR-tabs1 tabList 薄适配",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:card#12.tab_count",
+                "expect": 3
+              }
+            ]
+          },
+          {
+            "name": "CR-tabs2 点页签回调",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "card#12"
+              },
+              {
+                "waitFor": "frames:1"
+              },
+              {
+                "click": {
+                  "anchor": "card#12",
+                  "frac": [
+                    0.282,
+                    0.1225
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:card.tab_key",
+                "expect": "2"
               }
             ]
           }

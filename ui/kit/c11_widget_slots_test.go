@@ -78,3 +78,17 @@ func TestCheckableTagGroupWrap(t *testing.T) {
 		t.Fatalf("tag group wrap = %vx%v want width 120 and multi-row height", sz.Width, sz.Height)
 	}
 }
+
+func TestCardTabsAdapter(t *testing.T) {
+	base := Card(CardProps{Title: "Card", Children: "body", W: 300})
+	tabs := Card(CardProps{Children: "body", W: 300,
+		TabList: []CardTabItem{{Key: "1", Tab: "Tab 1"}, {Key: "2", Tab: "Tab 2"}}})
+	a := layoutWidget(t, base)
+	b := layoutWidget(t, tabs)
+	if b.Height <= 0 || b.Width != 300 {
+		t.Fatalf("tabs card size = %vx%v", b.Width, b.Height)
+	}
+	if b.Height <= a.Height-20 {
+		t.Fatalf("tabs card height %v unexpectedly close to base %v", b.Height, a.Height)
+	}
+}
