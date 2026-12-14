@@ -12,6 +12,7 @@ package kit
 
 import (
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -81,7 +82,8 @@ func (s *badgeState) Build(ctx BuildContext) Widget {
 
 	// 包裹形态：Stack(child, indicator@右上角 translate(50%,-50%) + offset)。
 	iw, ih := badgeIndicatorSize(ctx, res, p)
-	left := p.ChildW - iw/2 + p.Offset[0]
+	rtl := ctx.Dir() == scope.DirRTL
+	left := badgeIndicatorLeft(rtl, p.ChildW, iw, p.Offset[0])
 	top := -ih/2 + p.Offset[1]
 	s.lastLeft, s.lastTop, s.lastW, s.lastH = left, top, iw, ih
 	s.hasLast = true
@@ -90,6 +92,26 @@ func (s *badgeState) Build(ctx BuildContext) Widget {
 		return Interactive(stack, p.OnLinkClick, false, p.Title)
 	}
 	return stack
+}
+
+// badgeIndicatorLeft mirrors translate(50%,-50%) → translate(-50%,-50%) in RTL.
+func badgeIndicatorLeft(rtl bool, childW, iw, offset float64) float64 {
+	if rtl {
+		return -iw/2 - offset
+	}
+	return childW - iw/2 + offset
+}
+
+// ribbonLeft mirrors placement start/end under RTL（方位=物理边反转）.
+func ribbonLeft(rtl bool, childW, ribbonW, offset float64, placement string) float64 {
+	left := childW - ribbonW + offset
+	if placement == "start" {
+		left = -offset
+	}
+	if rtl {
+		return childW - left - ribbonW
+	}
+	return left
 }
 
 // Ribbon builds Badge.Ribbon（缎带 + 折角）。
@@ -114,6 +136,7 @@ func (s *ribbonState) Build(ctx BuildContext) Widget {
 	p := s.props
 	seed := ctx.Theme()
 	res := ResolveRibbon(seed, p)
+	rtl := ctx.Dir() == scope.DirRTL
 
 	label := prim.NewLabel(prim.LabelProps{
 		Text:  p.Text,
@@ -126,14 +149,20 @@ func (s *ribbonState) Build(ctx BuildContext) Widget {
 	corner := prim.NewCustomPaint(res.Offset, res.Offset, func(pc *rendering.PaintContext, sz rendering.Size) {
 		// 折角三角（官方 border trick 等价）。
 		path := rendering.NewPath()
+		mx := func(x float64) float64 {
+			if rtl {
+				return sz.Width - x
+			}
+			return x
+		}
 		if res.Placement == "end" {
-			path.MoveTo(0, 0)
-			path.LineTo(sz.Width, 0)
-			path.LineTo(0, sz.Height)
+			path.MoveTo(mx(0), 0)
+			path.LineTo(mx(sz.Width), 0)
+			path.LineTo(mx(0), sz.Height)
 		} else {
-			path.MoveTo(sz.Width, 0)
-			path.LineTo(sz.Width, sz.Height)
-			path.LineTo(0, 0)
+			path.MoveTo(mx(sz.Width), 0)
+			path.LineTo(mx(sz.Width), sz.Height)
+			path.LineTo(mx(0), 0)
 		}
 		path.Close()
 		cc := res.CornerColor
@@ -149,11 +178,11 @@ func (s *ribbonState) Build(ctx BuildContext) Widget {
 	if res.Placement == "end" {
 		cornerX = rw - res.Offset
 	}
+	if rtl {
+		cornerX = rw - cornerX - res.Offset
+	}
 	ribbonCol := Stack(ribbon, Positioned(cornerX, res.Height, SizedBox(res.Offset, res.Offset, renderObjectWidget{ro: corner})))
 
-	left := p.ChildW - rw + res.Offset
-	if res.Placement == "start" {
-		left = -res.Offset
-	}
+	left := ribbonLeft(rtl, p.ChildW, rw, res.Offset, res.Placement)
 	return Stack(p.Child, Positioned(left, res.Offset, ribbonCol))
 }

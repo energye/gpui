@@ -195,3 +195,24 @@ func TestTimelineVariantDots(t *testing.T) {
 		t.Fatalf("dot border width = %v", r.DotBorderWidth)
 	}
 }
+
+func TestBadgeRTLPositions(t *testing.T) {
+	if got := badgeIndicatorLeft(false, 100, 20, 4); got != 94 {
+		t.Fatalf("LTR indicator left = %v want 94", got)
+	}
+	if got := badgeIndicatorLeft(true, 100, 20, 4); got != -14 {
+		t.Fatalf("RTL indicator left = %v want -14", got)
+	}
+	if got := ribbonLeft(false, 100, 40, 8, "end"); got != 68 {
+		t.Fatalf("LTR ribbon end = %v", got)
+	}
+	if got := ribbonLeft(false, 100, 40, 8, "start"); got != -8 {
+		t.Fatalf("LTR ribbon start = %v", got)
+	}
+	if got := ribbonLeft(true, 100, 40, 8, "end"); got != -8 {
+		t.Fatalf("RTL ribbon end = %v", got)
+	}
+	if got := ribbonLeft(true, 100, 40, 8, "start"); got != 68 {
+		t.Fatalf("RTL ribbon start = %v", got)
+	}
+}

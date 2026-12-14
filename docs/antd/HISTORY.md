@@ -5314,3 +5314,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/timeline` 绿；api-audit 18 implemented/2 diff/red=0；coverage/validate 绿；DIFF_BACKLOG 49→47（C11-A 1 / 真实 48→46）。
 - **未做（如实标注）**：classNames/styles C11 平台面保留。
 - **提交**：本提交（`[组件] Timeline variant/RTL 收口`）。
+
+### 真实缺口清障：Badge RTL/动态控制归位（2026-12-10）
+
+- **实现**：Badge 包裹指示点 RTL 镜像（translate(50%,-50%)→(-50%,-50%)，left=-iw/2-offset）；Ribbon RTL 镜像 placement 物理边与折角三角；`badgeIndicatorLeft`/`ribbonLeft` helper 单测。Switch/Input 动态控制为官方 change demo 的 Badge×Switch/Button/Input 组合验证，归组合窗，不进 Badge API（count/dot 已是声明式响应面）。
+- **冗余复盘**：RTL 只改既有 left/corner 计算与路径镜像，不复制 Badge/Ribbon 绘制。
+- **根因与修复层**：根因=右缘/左缘定位固定物理方向、动态控制被误记为组件缺口；修复在 badge_state 与台账。
+- **方案取舍**：RTL 采用列内镜像；动态 change 保持组合验证口径。
+- **完美形态四象限**：逻辑 TestBadgeRTLPositions；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；交互/动态不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/badge` 绿；api-audit 17 implemented/4 diff/red=0；coverage/validate 绿；DIFF_BACKLOG 47→45（C11-A 1 / 真实 46→44）。
+- **未做（如实标注）**：classNames/styles C11 平台面保留。
+- **提交**：本提交（`[组件] Badge RTL/动态控制归位`）。

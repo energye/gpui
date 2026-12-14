@@ -2336,3 +2336,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/timeline_props.go` / `timeline_theme.go` / `timeline_widget.go` | TimelineProps +Variant；ResolvedTimeline +DotBorderWidth；RTL 镜像 | outlined 圆环/filled 实心、RTL 布局 |
+
+## 2026-12-10 修订（Badge RTL）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/badge_state.go` | badgeIndicatorLeft/ribbonLeft + RTL 镜像 | 指示点与 Ribbon 的 RTL 定位 |

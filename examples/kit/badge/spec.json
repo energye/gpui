@@ -1649,12 +1649,10 @@
       "ribbon": "height=fontHeight 22 / paddingH=paddingXS 8 / radius=borderRadiusSM 4 / offset=marginXS 8 / corner brightness75%"
     },
     "interactionRules": "徽标装饰性非交互（link 除外 OnLinkClick）；processing 脉冲 ring scale0.8→2.4 opacity 0.5→0 / 1.2s ease-in-out；zoom enter/leave 已实现（visible 0↔n，motionDurationSlow easeOutBack）",
-    "demoCoverage": "15/17 official 非 debug demo（ribbon-debug/colorful-with-count-debug 不入窗；动态/独立 Switch/Input 待 F2/F3 静态摆态）",
+    "demoCoverage": "15/17 official 非 debug demo（ribbon-debug/colorful-with-count-debug 不入窗；动态/独立 Switch/Input 待 F2/F3 静态摆态）；RTL 已镜像；change 官方 demo 为 Badge×Switch/Button/Input 组合验证，不入 Badge API",
     "fixtures": "55 badge + 4 ribbon 见 main.go badgeFixtures/ribbonFixtures（单源，漂移守卫）",
     "gaps": [
-      "Switch/Input 动态控制待 F2/F3",
-      "ConfigProvider token 待 F6",
-      "RTL"
+      "ConfigProvider token 待 F6"
     ],
     "performance": {
       "thresholds": "DEV_MODE §11.1",
