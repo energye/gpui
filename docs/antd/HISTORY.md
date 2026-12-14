@@ -5677,3 +5677,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 105 implemented/7 diff/red=0；validate/coverage 绿；officialrect table 0 红；DIFF_BACKLOG 12→11（C11-A 1 / 真实 11→10）。
 - **未做（如实标注）**：classNames/styles C11、components/getPopupContainer/onHeaderRow 平台面保留。
 - **提交**：本提交（`[组件] Table filterDropdownProps 收口`）。
+
+### 真实缺口清障：Form defaultField（2026-12-15）
+
+- **实现**：`FormRule` +`DefaultField *FormRule`；`validateFormRules` 在 Type=array 时对每个元素递归执行 defaultField 子规则（支持 []any/[]string，首错即返回，warning 透传）；spec 将 defaultField 从 FormInstance 误分类纠正为 Rule.array 元素规则。
+- **冗余复盘**：子规则复用同一 validateFormRules 递归实现，不新建校验器；array 长度/类型规则原路径不变。
+- **根因与修复层**：根因=Rule 缺 defaultField 字段与数组元素递归校验；修复在 `ui/kit/form_props.go` / `form_rules.go`。
+- **方案取舍**：defaultField 仅在 Type=array 生效；每元素只取首个错误（FormRule 同步错误面单选），warning 仍收集。
+- **完美形态四象限**：逻辑 TestFormRuleDefaultField（通过/首个越界/[]string）；视觉 Form 四主题 `-spec-auto`/`--audit`/`-fp check` 绿；交互校验时机不变；动态字段/List 不变。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 62 implemented/13 diff/red=0；validate/coverage 绿；officialrect form 0 红；DIFF_BACKLOG 11→10（C11-A 1 / 真实 10→9）。
+- **未做（如实标注）**：shouldUpdate 等 React 钩子 DIFF-007、classNames/styles 保留。
+- **提交**：本提交（`[组件] Form defaultField 收口`）。

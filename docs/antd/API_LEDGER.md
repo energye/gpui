@@ -2526,3 +2526,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/table_props.go` / `table_render.go` | +TableFilterDropdownProps{Placement,DropdownRender}；列级消费；full-header tooltip 包整表头 | 官方筛选下拉属性与全表头排序提示 |
+
+## 2026-12-15 修订（Form defaultField）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/form_props.go` / `form_rules.go` | FormRule +DefaultField；Type=array 时逐元素递归校验（[]any/[]string） | 官方 defaultField 数组元素规则 |

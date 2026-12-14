@@ -698,12 +698,12 @@
     },
     {
       "name": "defaultField",
-      "type": "FieldData[]",
+      "type": "[Rule](#rule)",
       "default": "-",
-      "table": "FormInstance",
-      "parent": "forminstance",
-      "desc": "默认值批量设置（同 setFields）",
-      "kit": "diff:DIFF-004"
+      "table": "Rule",
+      "parent": "rule",
+      "desc": "仅在 type=array 时生效，用于指定数组元素的校验规则",
+      "kit": "FormRule.DefaultField"
     },
     {
       "name": "len",
@@ -2954,13 +2954,6 @@
       "official": "自定义容器/标签提示/表单名语义/销毁清理",
       "kit": "挂账",
       "why": "平台/分期"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "defaultField（array 子规则默认值）",
-      "official": "Rule.defaultField 数组元素默认校验规则",
-      "kit": "fields 受控/preserve 已实现；defaultField 挂账",
-      "why": "数组子规则默认值待接"
     }
   ],
   "benchmark": {
@@ -2979,8 +2972,7 @@
     "performance": "mount 9.00ms / batch100 17ms（0.17ms/实例）/ 稳态 0 帧（静态窗）/ 失效重绘=表单局部重建",
     "gaps": [
       "shouldUpdate 等钩子 DIFF-007",
-      "classNames/styles DIFF-009",
-      "defaultField DIFF-004"
+      "classNames/styles DIFF-009"
     ]
   },
   "case": {

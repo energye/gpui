@@ -287,6 +287,16 @@ func validateFormRules(label string, value any, rules []FormRule, values map[str
 				msg = verr.Error()
 			}
 		}
+		if msg == "" && r.DefaultField != nil && r.Type == "array" {
+			for _, item := range formAnySlice(value) {
+				es, ws, _ := validateFormRules(label, item, []FormRule{*r.DefaultField}, values, true, msgs)
+				warnings = append(warnings, ws...)
+				if len(es) > 0 {
+					msg = es[0]
+					break
+				}
+			}
+		}
 		if msg == "" {
 			continue
 		}
@@ -318,6 +328,20 @@ func validateFormRules(label string, value any, rules []FormRule, values map[str
 		}
 	}
 	return errors, warnings, asyncFn
+}
+
+func formAnySlice(v any) []any {
+	switch arr := v.(type) {
+	case []any:
+		return arr
+	case []string:
+		out := make([]any, len(arr))
+		for i, x := range arr {
+			out[i] = x
+		}
+		return out
+	}
+	return nil
 }
 
 func isBlankString(v any) bool {

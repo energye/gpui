@@ -38,6 +38,8 @@ type FormRule struct {
 	AsyncValidator func(value any, values map[string]any, done func(err error))
 	// WarningOnly 只告警不阻塞提交（P1）。
 	WarningOnly bool
+	// DefaultField is the official array-element rule（仅 Type=array 生效）.
+	DefaultField *FormRule
 }
 
 // FormValidateMessages carries文案模板 overrides（默认中文，官方 locale 镜像）.
