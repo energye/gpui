@@ -93,5 +93,11 @@ func ResolveSkeleton(seed theme.Tokens, p SkeletonProps) ResolvedSkeleton {
 	if p.Styles.Bg != nil {
 		r.GradientFrom = *p.Styles.Bg
 	}
+	r.GradientFrom = theme.ComponentTokenColor(seed, "Skeleton", "gradientFromColor", r.GradientFrom)
+	r.GradientTo = theme.ComponentTokenColor(seed, "Skeleton", "gradientToColor", r.GradientTo)
+	r.TitleHeight = theme.ComponentTokenNumber(seed, "Skeleton", "titleHeight", r.TitleHeight)
+	r.BlockRadius = theme.ComponentTokenNumber(seed, "Skeleton", "blockRadius", r.BlockRadius)
+	r.ParaMarginTop = theme.ComponentTokenNumber(seed, "Skeleton", "paragraphMarginTop", r.ParaMarginTop)
+	r.ParaLiHeight = theme.ComponentTokenNumber(seed, "Skeleton", "paragraphLiHeight", r.ParaLiHeight)
 	return r
 }

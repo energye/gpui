@@ -95,3 +95,31 @@ func ComponentTokenString(t Tokens, component, key, def string) string {
 	}
 	return v
 }
+
+// ComponentTokenPadding resolves a CSS padding shorthand component token
+// ("8px 12px" / "16px 24px" / single value) into vertical/horizontal px.
+func ComponentTokenPadding(t Tokens, component, key string, defV, defH float64) (float64, float64) {
+	v, ok := t.LookupComponentToken(component, key)
+	if !ok {
+		return defV, defH
+	}
+	fields := strings.Fields(strings.ReplaceAll(strings.TrimSpace(v), ",", " "))
+	parse := func(s string) (float64, bool) {
+		s = strings.TrimSuffix(strings.TrimSpace(s), "px")
+		n, err := strconv.ParseFloat(s, 64)
+		return n, err == nil
+	}
+	switch len(fields) {
+	case 1:
+		if n, okN := parse(fields[0]); okN {
+			return n, n
+		}
+	case 2:
+		v1, ok1 := parse(fields[0])
+		v2, ok2 := parse(fields[1])
+		if ok1 && ok2 {
+			return v1, v2
+		}
+	}
+	return defV, defH
+}

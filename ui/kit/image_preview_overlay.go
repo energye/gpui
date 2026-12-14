@@ -161,6 +161,8 @@ func previewToolBtn(seed theme.Tokens, icon string, onTap func()) Widget {
 	if onTap == nil {
 		onTap = func() {}
 	}
-	return GestureBox(Icon(IconProps{Name: icon, Size: 18, Color: colorString(seed.ColorTextLightSolid), ColorSet: true}),
+	size := theme.ComponentTokenNumber(seed, "Image", "previewOperationSize", 18)
+	col := theme.ComponentTokenColor(seed, "Image", "previewOperationColor", seed.ColorTextLightSolid)
+	return GestureBox(Icon(IconProps{Name: icon, Size: size, Color: colorString(col), ColorSet: true}),
 		GestureProps{Label: "image-tool-" + icon, OnTap: onTap})
 }

@@ -29,7 +29,7 @@ type ResolvedTimeline struct {
 
 // ResolveTimeline merges props > theme seed.
 func ResolveTimeline(seed theme.Tokens, _ TimelineProps) ResolvedTimeline {
-	return ResolvedTimeline{
+	r := ResolvedTimeline{
 		DotSize:           10, // itemHeadSize（mergeToken 固定值）
 		TailWidth:         seed.LineWidthBold,
 		TailColor:         seed.ColorSplit,
@@ -41,6 +41,11 @@ func ResolveTimeline(seed theme.Tokens, _ TimelineProps) ResolvedTimeline {
 		LineHeight:        seed.LineHeight,
 		PendingIconSize:   seed.FontSize,
 	}
+	r.TailColor = theme.ComponentTokenColor(seed, "Timeline", "tailColor", r.TailColor)
+	r.TailWidth = theme.ComponentTokenNumber(seed, "Timeline", "tailWidth", r.TailWidth)
+	r.DotSize = theme.ComponentTokenNumber(seed, "Timeline", "dotSize", r.DotSize)
+	r.ItemPaddingBottom = theme.ComponentTokenNumber(seed, "Timeline", "itemPaddingBottom", r.ItemPaddingBottom)
+	return r
 }
 
 // TimelineItemColor maps the preset color to the seed token（官方

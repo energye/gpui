@@ -959,7 +959,6 @@
     "fixtures": "6 skeleton 见 main.go skelFixtures（单源，漂移守卫）",
     "gaps": [
       "独立子组件",
-      "component-token F6",
       "style-class C11",
       "RTL"
     ],

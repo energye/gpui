@@ -2292,3 +2292,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/tree_select_props.go` / `tree_select_render.go` | `TreeSelectProps` +ShowArrow/SuffixIcon | 触发箭头隐藏/替换，reserve 同步 |
+
+## 2026-12-10 修订（A1 component-token 剩余组件接入）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| theme | `ui/theme/component_tokens.go` | `ComponentTokenPadding` | CSS padding 简写 → 纵向/横向 px |
+| kit | alert/calendar/descriptions/skeleton/statistic/table/timeline/image/avatar/badge theme | Resolve 读取 ComponentTokenNumber/Color/Padding | 组件 token 覆盖面 |

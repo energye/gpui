@@ -716,7 +716,6 @@
     "demoCoverage": "5/16 official 非 debug（horizontal 两 demo DIFF-004；component-token F6；style-class C11；_semantic 两 demo 工具；title/title-span/variant per-item 挂账 DIFF-006）",
     "fixtures": "5 timeline 见 main.go tlFixtures（单源，漂移守卫）",
     "gaps": [
-      "component-token F6",
       "style-class C11",
       "RTL",
       "variant filled DIFF-006"

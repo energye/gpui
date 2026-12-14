@@ -81,6 +81,20 @@ func ResolveAvatar(seed theme.Tokens, p AvatarProps) ResolvedAvatar {
 	if p.Styles.Color != nil {
 		r.TextColor = *p.Styles.Color
 	}
+	sizeKey, iconKey, textKey := "containerSize", "iconFontSize", "textFontSize"
+	if p.Size == "large" {
+		sizeKey, iconKey, textKey = "containerSizeLG", "iconFontSizeLG", "textFontSizeLG"
+	} else if p.Size == "small" {
+		sizeKey, iconKey, textKey = "containerSizeSM", "iconFontSizeSM", "textFontSizeSM"
+	}
+	if _, responsive := MatchScreen(p.Screens, p.SizeMap); p.SizeNum <= 0 && !responsive {
+		r.Size = theme.ComponentTokenNumber(seed, "Avatar", sizeKey, r.Size)
+		r.IconSize = theme.ComponentTokenNumber(seed, "Avatar", iconKey, r.IconSize)
+		r.FontSize = theme.ComponentTokenNumber(seed, "Avatar", textKey, r.FontSize)
+	}
+	if r.Shape == "circle" {
+		r.Radius = r.Size / 2
+	}
 	switch {
 	case p.SrcSet:
 		r.Mode = "image"

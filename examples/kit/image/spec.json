@@ -1634,7 +1634,6 @@
     "fixtures": "7 image 见 main.go imageFixtures（单源，漂移守卫；缓冲程序生成）",
     "gaps": [
       "外源 URL",
-      "component-token F6",
       "style-class C11",
       "RTL"
     ],

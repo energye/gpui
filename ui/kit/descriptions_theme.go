@@ -102,6 +102,15 @@ func ResolveDescriptions(seed theme.Tokens, p DescriptionsProps) ResolvedDescrip
 		// 官方 bordered 下 label::after 无 colon（display none）。
 		r.Colon = false
 	}
+	r.LabelBg = theme.ComponentTokenColor(seed, "Descriptions", "labelBg", r.LabelBg)
+	r.LabelColor = theme.ComponentTokenColor(seed, "Descriptions", "labelColor", r.LabelColor)
+	r.TitleColor = theme.ComponentTokenColor(seed, "Descriptions", "titleColor", r.TitleColor)
+	r.ContentColor = theme.ComponentTokenColor(seed, "Descriptions", "contentColor", r.ContentColor)
+	r.TitleMarginBottom = theme.ComponentTokenNumber(seed, "Descriptions", "titleMarginBottom", r.TitleMarginBottom)
+	r.ItemPaddingBottom = theme.ComponentTokenNumber(seed, "Descriptions", "itemPaddingBottom", r.ItemPaddingBottom)
+	r.ItemPaddingEnd = theme.ComponentTokenNumber(seed, "Descriptions", "itemPaddingEnd", r.ItemPaddingEnd)
+	r.ColonMarginLeft = theme.ComponentTokenNumber(seed, "Descriptions", "colonMarginLeft", r.ColonMarginLeft)
+	r.ColonMarginRight = theme.ComponentTokenNumber(seed, "Descriptions", "colonMarginRight", r.ColonMarginRight)
 	return r
 }
 

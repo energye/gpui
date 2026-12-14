@@ -476,7 +476,6 @@
     "demoCoverage": "6/8 official（animated 第三方 CountUp 挂账；component-token F6；style-class C11）",
     "fixtures": "8 statistic 见 main.go statisticFixtures（单源，漂移守卫）",
     "gaps": [
-      "component-token F6",
       "style-class C11",
       "Card 组合另案",
       "RTL"

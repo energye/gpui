@@ -4573,8 +4573,7 @@
     "fixtures": "46 组 demo（独立 TableController）+ 共享 rows/tree/wide 数据",
     "performance": "mount 43.26ms（46 表整窗）/ batch100 22ms（0.22ms/实例）/ 稳态 0 帧（静态窗）/ 虚拟列表挂载 8 行（500 行数据）",
     "gaps": [
-      "语义样式 C11",
-      "component-token F6"
+      "语义样式 C11"
     ]
   },
   "case": {

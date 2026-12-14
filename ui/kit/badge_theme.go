@@ -138,6 +138,19 @@ func ResolveBadge(seed theme.Tokens, p BadgeProps) ResolvedBadge {
 	if p.Styles.IndicatorColor != nil {
 		r.TextColor = *p.Styles.IndicatorColor
 	}
+	heightKey := "indicatorHeight"
+	if p.Size == BadgeSmall {
+		heightKey = "indicatorHeightSM"
+	}
+	r.IndicatorHeight = theme.ComponentTokenNumber(seed, "Badge", heightKey, r.IndicatorHeight)
+	r.DotSize = theme.ComponentTokenNumber(seed, "Badge", "dotSize", r.DotSize)
+	r.StatusSize = theme.ComponentTokenNumber(seed, "Badge", "statusSize", r.StatusSize)
+	fontKey := "textFontSize"
+	if p.Size == BadgeSmall {
+		fontKey = "textFontSizeSM"
+	}
+	r.FontSize = theme.ComponentTokenNumber(seed, "Badge", fontKey, r.FontSize)
+	r.FontWeight = theme.ComponentTokenNumber(seed, "Badge", "textFontWeight", r.FontWeight)
 	return r
 }
 

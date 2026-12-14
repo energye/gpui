@@ -137,6 +137,12 @@ func ResolveCalendar(seed theme.Tokens, p CalendarProps) CalendarResolved {
 		r.Radius = seed.RadiusLG
 		r.RadiusL = seed.RadiusLG
 	}
+	r.YearSelectW = theme.ComponentTokenNumber(seed, "Calendar", "yearControlWidth", r.YearSelectW)
+	r.MonthSelectW = theme.ComponentTokenNumber(seed, "Calendar", "monthControlWidth", r.MonthSelectW)
+	r.MiniContentH = theme.ComponentTokenNumber(seed, "Calendar", "miniContentHeight", r.MiniContentH)
+	r.Bg = theme.ComponentTokenColor(seed, "Calendar", "fullBg", r.Bg)
+	r.PanelBg = theme.ComponentTokenColor(seed, "Calendar", "fullPanelBg", r.PanelBg)
+	r.ItemActiveBg = theme.ComponentTokenColor(seed, "Calendar", "itemActiveBg", r.ItemActiveBg)
 	return r
 }
 

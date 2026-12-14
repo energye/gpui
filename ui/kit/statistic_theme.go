@@ -56,6 +56,8 @@ func ResolveStatistic(seed theme.Tokens, p StatisticProps) ResolvedStatistic {
 	if p.Styles.TitleColor != nil {
 		r.TitleColor = *p.Styles.TitleColor
 	}
+	r.TitleFontSize = theme.ComponentTokenNumber(seed, "Statistic", "titleFontSize", r.TitleFontSize)
+	r.ContentFontSize = theme.ComponentTokenNumber(seed, "Statistic", "contentFontSize", r.ContentFontSize)
 	return r
 }
 

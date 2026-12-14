@@ -99,6 +99,9 @@ func ResolveAlert(seed theme.Tokens, p AlertProps) ResolvedAlert {
 		r.TitleFontSize = seed.FontSizeLG
 		r.IconMarginEnd = seed.MarginSM
 	}
+	r.PadV, r.PadH = theme.ComponentTokenPadding(seed, "Alert", "defaultPadding", r.PadV, r.PadH)
+	r.WithDescPadV, r.WithDescPadH = theme.ComponentTokenPadding(seed, "Alert", "withDescriptionPadding", r.WithDescPadV, r.WithDescPadH)
+	r.DescIconSize = theme.ComponentTokenNumber(seed, "Alert", "withDescriptionIconSize", r.DescIconSize)
 	return r
 }
 

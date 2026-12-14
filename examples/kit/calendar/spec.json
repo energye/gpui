@@ -1228,8 +1228,7 @@
     "fixtures": "8 组 demo（独立 CalendarController；固定 2019-11 避免 real today 影响指纹）",
     "performance": "mount 目标 ≤50ms / 稳态帧 ≤2ms / 失效重绘 ≤16ms / 批量 100 ≤100ms",
     "gaps": [
-      "classNames/styles（C11）",
-      "component-token（F6）"
+      "classNames/styles（C11）"
     ]
   },
   "case": {

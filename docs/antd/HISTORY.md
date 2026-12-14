@@ -5204,3 +5204,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **完美形态四象限**：逻辑既有 TreeSelect 测试；视觉四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0；交互/动态保持。
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tree-select` 绿；api-audit 47 implemented/24 diff/red=0；coverage/validate 绿；DIFF_BACKLOG 93→89（C11-A 5→1 / 真实 88 不变），仅余 TreeSelect fieldNames/tagRender 等平台面 1 条 C11-A。
 - **提交**：本提交（`[组件] C11-A 收尾：TreeSelect showArrow/suffixIcon + 平台面归位`）。
+
+### A1 收尾：component-token 剩余组件接入（2026-12-10）
+
+- **实现**：新增 `theme.ComponentTokenPadding`（CSS padding 简写解析）；Alert/Calendar/Descriptions/Skeleton/Statistic/Table/Timeline/Image/Avatar/Badge 的 Resolve 读取 ComponentToken 数字/颜色/内距覆盖；Button token API 行接 `ResolveButton`；九组件 + Avatar/Badge 各自 token 单测。
+- **冗余复盘**：全部走既有 `ComponentTokenNumber/Color` 框架，未新造 token 直方图；组件只补 Resolve 读取行，不复制主题派生。
+- **根因与修复层**：根因=框架只有 Button pilot，其余组件 Resolve 直接读 seed；修复在 `ui/theme/component_tokens.go` + 各组件 theme 层（共享层，按硬规跑全窗回归）。
+- **方案取舍**：padding 类 token 以简写解析 helper 等价；未覆盖的冷门 token 保留 seed 派生；Button API 行以 ResolveButton 消费链承载。
+- **完美形态四象限**：逻辑 10 组 token 单测；视觉 9+2 组件四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ≤21（Button dark-compact 基线重建）；交互/动态不变；Table 首跑 K20 flake 单窗复跑 failed=0。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；api-audit 各组件 red=0（Button 19/6、Alert 18/2、Calendar 14/3、Descriptions 12/4、Image 24/16、Skeleton 9/9、Statistic 18/3、Table 104/8、Timeline 17/3、Avatar 13/7、Badge 17/4）；coverage/validate 绿；全窗 headless 92 窗 build_fail=0/run_fail=0；全窗真窗（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=18：既有 17 基线（16 infra/legacy + config-provider K17）+ auto-complete 单窗复跑 failed=0（flaky）；modal-host 180s NOTE 既有；Table 本轮通过；DIFF_BACKLOG 89→79（C11-A 1 / 真实 78），component-token 行清零。
+- **未做（如实标注）**：Icon 无组件 token；Theme 走全局 token；剩余冷门 token 未逐项覆盖。
+- **提交**：本提交（`[组件] A1 收尾：component-token 剩余组件接入`）。

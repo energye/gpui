@@ -63,6 +63,10 @@ type TableResolved struct {
 	CheckboxSize    float64
 }
 
+func tableComponentColor(seed theme.Tokens, key string, def theme.Color) theme.Color {
+	return theme.ComponentTokenColor(seed, "Table", key, def)
+}
+
 // tableSolid composites an alias color over the container bg (FastColor onBackground).
 func tableSolid(c, bg theme.Color) theme.Color {
 	a := c.A
@@ -102,6 +106,18 @@ func ResolveTable(seed theme.Tokens, p TableProps) TableResolved {
 	r.FilterMenuBg = seed.ColorBgContainer
 	r.EmptyTextColor = seed.ColorTextDescription
 	r.TextColor = seed.ColorText
+	r.HeaderBg = tableComponentColor(seed, "headerBg", r.HeaderBg)
+	r.HeaderColor = tableComponentColor(seed, "headerColor", r.HeaderColor)
+	r.SortActiveBg = tableComponentColor(seed, "headerSortActiveBg", r.SortActiveBg)
+	r.SortHoverBg = tableComponentColor(seed, "headerSortHoverBg", r.SortHoverBg)
+	r.BodySortBg = tableComponentColor(seed, "bodySortBg", r.BodySortBg)
+	r.RowHoverBg = tableComponentColor(seed, "rowHoverBg", r.RowHoverBg)
+	r.RowSelectedBg = tableComponentColor(seed, "rowSelectedBg", r.RowSelectedBg)
+	r.RowSelectedHoverBg = tableComponentColor(seed, "rowSelectedHoverBg", r.RowSelectedHoverBg)
+	r.RowExpandedBg = tableComponentColor(seed, "rowExpandedBg", r.RowExpandedBg)
+	r.FooterBg = tableComponentColor(seed, "footerBg", r.FooterBg)
+	r.BorderColor = tableComponentColor(seed, "borderColor", r.BorderColor)
+	r.HeaderSplit = tableComponentColor(seed, "headerSplitColor", r.HeaderSplit)
 	switch r.Size {
 	case "middle":
 		r.CellPadBlock, r.CellPadInline = seed.PaddingSM, seed.PaddingXS
