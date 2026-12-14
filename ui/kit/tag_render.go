@@ -20,6 +20,35 @@ import (
 	"github.com/energye/gpui/ui/theme"
 )
 
+// tagInlineLayout holds one tag's inline child anchors.
+type tagInlineLayout struct {
+	icon, label, close float64
+}
+
+// resolveTagInlineLayout mirrors icon/label/close order under RTL（官方
+// direction:rtl 下 close 到最左、icon 到最右）.
+func resolveTagInlineLayout(rtl bool, w, padding, iconW, gap, labelW, closeW, closeMargin float64, hasIcon, closable bool) tagInlineLayout {
+	if rtl {
+		lay := tagInlineLayout{label: padding}
+		if closable {
+			lay.close = padding
+			lay.label += closeW + closeMargin
+		}
+		if hasIcon {
+			lay.icon = lay.label + labelW + gap
+		}
+		return lay
+	}
+	lay := tagInlineLayout{icon: padding, label: padding}
+	if hasIcon {
+		lay.label += iconW + gap
+	}
+	if closable {
+		lay.close = w - padding - closeW
+	}
+	return lay
+}
+
 // tagIconPaint builds one tag icon as a live-color custom paint (color
 // resolves at paint time from colorFn — hover/checked/animation recolor
 // without rebuild). Spin rides an outer transform (SyncIconSpin).
@@ -82,7 +111,6 @@ func BuildTag(ctx scope.Ctx, p TagProps) *TagInstance {
 	})
 	lw := in.label.MeasureWidth(p.Children)
 
-	x := r.PaddingInline
 	var iconW float64
 	if p.Icon != "" {
 		in.iconPaint = tagIconPaint(c, p.Icon, r.IconSize, func() theme.Color {
@@ -129,6 +157,9 @@ func BuildTag(ctx scope.Ctx, p TagProps) *TagInstance {
 	}
 	in.h = r.LineHeightPx + 2*r.BorderWidth
 
+	lay := resolveTagInlineLayout(c.Dir == ScopeDirRTL, in.w, r.PaddingInline,
+		iconW, r.ContentGap, lw, closeW, r.CloseMargin, p.Icon != "", p.Closable)
+
 	in.bg = prim.NewCustomPaint(in.w, in.h, func(pc *rendering.PaintContext, size rendering.Size) {
 		in.mu.Lock()
 		res := in.res
@@ -145,12 +176,11 @@ func BuildTag(ctx scope.Ctx, p TagProps) *TagInstance {
 	canvas := rendering.NewAbsoluteBox(in.w, in.h)
 	canvas.Place(in.bg, 0, 0)
 	if in.iconTrans != nil {
-		canvas.Place(in.iconTrans, x, (in.h-iconW)/2)
-		x += iconW + r.ContentGap
+		canvas.Place(in.iconTrans, lay.icon, (in.h-iconW)/2)
 	}
-	canvas.Place(in.label, x, r.BorderWidth)
+	canvas.Place(in.label, lay.label, r.BorderWidth)
 	if p.Closable {
-		cx := in.w - r.PaddingInline - closeW
+		cx := lay.close
 		var closeChild rendering.RenderObject
 		if in.closePaint != nil {
 			closeChild = in.closePaint

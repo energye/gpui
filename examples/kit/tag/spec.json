@@ -1419,7 +1419,6 @@
     "gaps": [
       "动态添加 Input 部分待 F3",
       "ConfigProvider token 注入待 F6（Styles 等价演示）",
-      "RTL 独立轮",
       "target（平台声明，不做）"
     ],
     "performance": {

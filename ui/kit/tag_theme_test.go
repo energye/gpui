@@ -205,3 +205,14 @@ func TestGroupToggle(t *testing.T) {
 		t.Fatalf("GroupChecked wrong")
 	}
 }
+
+func TestTagInlineLayoutRTL(t *testing.T) {
+	ltr := resolveTagInlineLayout(false, 100, 8, 16, 4, 40, 12, 4, true, true)
+	if ltr.icon != 8 || ltr.label != 28 || ltr.close != 80 {
+		t.Fatalf("ltr layout = %+v", ltr)
+	}
+	rtl := resolveTagInlineLayout(true, 100, 8, 16, 4, 40, 12, 4, true, true)
+	if rtl.close != 8 || rtl.label != 24 || rtl.icon != 68 {
+		t.Fatalf("rtl layout = %+v", rtl)
+	}
+}

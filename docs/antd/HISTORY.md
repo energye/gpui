@@ -5369,3 +5369,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestImagePreviewRTLPositions` PASS；api-audit 24 implemented/16 diff/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）6 行 0 红 0 unmatched；DIFF_BACKLOG 40→39（C11-A 1 / 真实 39→38）。
 - **未做（如实标注）**：外源 URL、style-class C11、preview 面族差异保留。
 - **提交**：本提交（`[组件] Image RTL 收口`）。
+
+### 真实缺口清障：Tag RTL（2026-12-14）
+
+- **实现**：Tag 行内布局随 `ctx.Dir` 重排——`resolveTagInlineLayout`：LTR icon→label→close，RTL close 左置、label 居中随读序、icon 右置；close 热区随新锚点；TagGroup/CheckableTag 容器方向由既有 FlexBox(ctx.Dir) 承担。
+- **冗余复盘**：只抽行内锚点计算并复用到 icon/label/close 三处，不复制 Tag 绘制/关闭状态机。
+- **根因与修复层**：根因=close 固定右缘、icon 固定左缘，RTL 下顺序与边距错误；修复在 `ui/kit/tag_render.go` 组件专属文件。
+- **方案取舍**：RTL 全量镜像行内读序（close 最左），保留动画/关闭回调与尺寸公式；Group wrap 由容器方向处理。
+- **完美形态四象限**：逻辑 TestTagInlineLayoutRTL；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；交互关闭/选中链路不变；动态退出折叠保持。
+- **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestTagInlineLayoutRTL` PASS；api-audit 23 implemented/4 diff/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）355 行 0 红 0 unmatched；DIFF_BACKLOG 39→38（C11-A 1 / 真实 38→37）。
+- **未做（如实标注）**：动态添加 Input 部分待 F3、ConfigProvider token 待 F6、target 平台声明保留。
+- **提交**：本提交（`[组件] Tag RTL 收口`）。

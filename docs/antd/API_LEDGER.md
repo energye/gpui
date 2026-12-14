@@ -2366,3 +2366,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/image_preview_overlay.go` | preview 工具条/前后切换锚点随 ctx.Dir 镜像（imagePreviewToolX/imagePreviewNavX） | 预览浮层 RTL 定位 |
+
+## 2026-12-14 修订（Tag RTL）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tag_render.go` | resolveTagInlineLayout：icon/label/close 随 ctx.Dir 重排（RTL close 左/icon 右） | Tag 行内 RTL 布局 |
