@@ -108,6 +108,9 @@ func ResolveBadge(seed theme.Tokens, p BadgeProps) ResolvedBadge {
 		r.Mode = "status"
 	case p.Dot:
 		r.Mode = "dot"
+	case p.CountWidget != nil:
+		r.Mode = "count"
+		r.MultipleWords = true
 	case p.CountSet:
 		if p.Count == 0 && !p.ShowZero {
 			r.Mode = "hidden"

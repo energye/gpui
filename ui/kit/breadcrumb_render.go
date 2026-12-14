@@ -31,7 +31,10 @@ type BreadcrumbInstance struct {
 	outer  rendering.RenderObject
 	// 每项命中矩形（paint 时按布局累计写入）。
 	itemRects []rendering.Rect
-	w, h      float64
+	// custom itemRender Widget 的预留宽度/命中矩形（state 层测量/组合）.
+	itemW      map[int]float64
+	customRect map[int]rendering.Rect
+	w, h       float64
 }
 
 // BuildBreadcrumb constructs one Breadcrumb render subtree.
@@ -57,8 +60,12 @@ func (in *BreadcrumbInstance) measure() (widths []float64, sepW, h float64) {
 	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	sep := BreadcrumbSeparator(in.props)
 	sepW = probe.MeasureWidth(sep)
-	for _, it := range in.props.Items {
-		widths = append(widths, probe.MeasureWidth(in.itemText(it)))
+	for i, it := range in.props.Items {
+		if w, ok := in.itemW[i]; ok {
+			widths = append(widths, w)
+		} else {
+			widths = append(widths, probe.MeasureWidth(in.itemText(it)))
+		}
 	}
 	h = r.FontSize * in.ctx.Theme.LineHeight
 	return
@@ -77,6 +84,17 @@ func (in *BreadcrumbInstance) refresh() {
 		}
 	}
 	in.w, in.h = total, h
+	in.customRect = map[int]rendering.Rect{}
+	x := 0.0
+	for i, w := range widths {
+		if _, ok := in.props.itemWidget(i); ok {
+			in.customRect[i] = rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + w, Y: h}}
+		}
+		x += w
+		if i < n-1 {
+			x += sepW + in.r.SeparatorMargin*2
+		}
+	}
 	in.face = prim.NewCustomPaint(total, h, in.paint, true, nil)
 	in.face.SetDebugName("breadcrumb-" + in.props.TrackID)
 	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID}, in.face)
@@ -126,7 +144,9 @@ func (in *BreadcrumbInstance) paint(pc *rendering.PaintContext, size rendering.S
 		if i == n-1 {
 			col = r.LastItemColor
 		}
-		in.paintText(pc, in.itemText(it), x, (in.h-r.FontSize*in.ctx.Theme.LineHeight)/2, r.FontSize, col)
+		if _, custom := in.props.itemWidget(i); !custom {
+			in.paintText(pc, in.itemText(it), x, (in.h-r.FontSize*in.ctx.Theme.LineHeight)/2, r.FontSize, col)
+		}
 		in.itemRects = append(in.itemRects, rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + w, Y: in.h}})
 		x += w
 		if i < n-1 {
@@ -134,6 +154,39 @@ func (in *BreadcrumbInstance) paint(pc *rendering.PaintContext, size rendering.S
 			x += sepW + r.SeparatorMargin*2
 		}
 	}
+}
+
+// itemWidget resolves one custom itemRender Widget slot.
+func (p BreadcrumbProps) itemWidget(index int) (Widget, bool) {
+	if p.ItemRenderWidget == nil || index < 0 || index >= len(p.Items) || p.Items[index].IsSeparator {
+		return nil, false
+	}
+	w := p.ItemRenderWidget(p.Items[index], index)
+	return w, w != nil
+}
+
+// SetItemWidgetWidths reserves measured custom item widths.
+func (in *BreadcrumbInstance) SetItemWidgetWidths(widths map[int]float64) {
+	if len(widths) == len(in.itemW) {
+		same := true
+		for k, v := range widths {
+			if in.itemW[k] != v {
+				same = false
+				break
+			}
+		}
+		if same {
+			return
+		}
+	}
+	in.itemW = widths
+	in.refresh()
+}
+
+// ItemWidgetRect reports one custom item slot rect.
+func (in *BreadcrumbInstance) ItemWidgetRect(index int) (rendering.Rect, bool) {
+	rc, ok := in.customRect[index]
+	return rc, ok
 }
 
 // itemText applies itemRender over the raw title (official itemRender).

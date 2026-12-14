@@ -84,7 +84,10 @@ type DividerStyles struct {
 
 // DividerProps is the immutable Divider configuration.
 type DividerProps struct {
-	Children          string
+	Children string
+	// ChildrenWidget renders the official children ReactNode slot（优先于
+	// Children 文本；horizontal 无 title 时生效）.
+	ChildrenWidget    Widget
 	Dashed            bool
 	Orientation       DividerOrientation
 	OrientationMargin string

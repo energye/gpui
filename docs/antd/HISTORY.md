@@ -5128,3 +5128,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；三组件四主题双车道+指纹绿；api-audit Button 18/7、FloatButton 21/4、Menu 20/25 均 red=0；coverage/validate 绿；Menu officialcheck 四主题各 24 行 0 红 0 unmatched（Button/FloatButton 无 officialcheck 配置沿用既有 DOM 基线）；DIFF_BACKLOG 115→112（C11-A 20→17 / 真实 95 不变）。
 - **未做（如实标注）**：Button htmlType/prefixCls/danger legacy、FloatButton BackTop target、Menu 水平 overflow/classNames 等其余声明差异保留。
 - **提交**：本提交（`[组件] C11：Button/FloatButton/Menu 宿主链接回调`）。
+
+### C11 Widget 槽小批：Badge count / Divider children / Breadcrumb itemRender（2026-12-10）
+
+- **实现**：`BadgeProps` +`CountWidget Widget`（count ReactNode 直接进徽标药丸，尺寸按内容测量+padding）；`DividerProps` +`ChildrenWidget Widget`（horizontal 无 title 时走 rich 布局：两段 rail + 自定义 children，几何复用 title padding/rail flex）；`BreadcrumbProps` +`ItemRenderWidget func(item,index) Widget`（state 层 detached tree 测量并 Stack 叠加，实例预留宽度/命中矩形）。单测 `TestBadgeCountWidgetSlot/TestDividerChildrenWidgetSlot/TestBreadcrumbItemRenderWidgetSlot`。
+- **冗余复盘**：Badge 复用现有 `badgeIndicator` Widget 组合；Divider 复用 `buildDividerRail` flex 几何；Breadcrumb 复用 Popover/Splitter 的 elementTree 测量+Stack 组合；未新增绘制节点或第二套测量。
+- **根因与修复层**：根因=三处 ReactNode 面只有文本等价（Badge count 固定数字、Divider children 字符串、Breadcrumb itemRender 返回 string），无 Widget 插槽；修复在各自 props/render/state 组件层。
+- **方案取舍**：Badge CountWidget 优先于 Count/CountIcon；Divider ChildrenWidget 仅 horizontal 无 title 生效（vertical children 官方本就不展示）；Breadcrumb ItemRenderWidget 优先于 ItemRender 字符串，params/react-router 路由仍归平台 C11（DIFF-002 收窄）。
+- **完美形态四象限**：逻辑三个 Widget 槽单测；视觉三组件四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0；交互既有用例保持；动态无新增。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/{badge,divider,breadcrumb}` 绿；三组件四主题双车道+指纹绿；api-audit Badge 17/4、Divider 11/1、Breadcrumb 8/7 均 red=0；coverage/validate 绿；Breadcrumb officialcheck 四主题各 7 行 0 红 0 unmatched（Badge/Divider 无 officialcheck 配置）；DIFF_BACKLOG 112→109（C11-A 17→14 / 真实 95 不变）。
+- **未做（如实标注）**：Badge classNames/styles；Divider classNames；Breadcrumb dropdown menu、params 路由、classNames/styles 保留。
+- **提交**：本提交（`[组件] C11：Badge count / Divider children / Breadcrumb itemRender Widget 槽`）。

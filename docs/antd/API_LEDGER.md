@@ -2239,3 +2239,11 @@
 | kit | `ui/kit/button_props.go` / `button_render.go` | `ButtonProps` +Href/Target/OnLinkClick(url,target) | 点击先 OnTap 后宿主打开 URL |
 | kit | `ui/kit/float_button_props.go` / `float_button_render.go` | `FloatButtonProps` +Href/Target/OnLinkClick(url,target) | 同上 |
 | kit | `ui/kit/menu_props.go` / `menu_render.go` | `MenuItem` +Href；`MenuProps` +OnLinkClick(url) | 选中锚点项触发宿主回调 |
+
+## 2026-12-10 修订（C11 Widget 槽：Badge/Divider/Breadcrumb）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/badge_props.go` / `badge_render.go` / `badge_theme.go` | `BadgeProps` +`CountWidget Widget` | count ReactNode 药丸插槽，测量后定宽 |
+| kit | `ui/kit/divider_props.go` / `divider_widget.go` | `DividerProps` +`ChildrenWidget Widget`；dividerWidget 转 Stateful | children ReactNode 两 rail 布局 |
+| kit | `ui/kit/breadcrumb_props.go` / `breadcrumb_render.go` / `breadcrumb_state.go` | `BreadcrumbProps` +`ItemRenderWidget func(item,index) Widget`；实例 SetItemWidgetWidths/ItemWidgetRect | itemRender Widget 叠加 |

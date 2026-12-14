@@ -24,8 +24,11 @@ const (
 // Child = wrapped content (nil = standalone独立使用); official demos wrap
 // Avatar/Card — 组合验证窗另案，本窗用白名单 DecoratedBox 占位（DIFF）。
 type BadgeProps struct {
-	Count         int
-	CountSet      bool
+	Count    int
+	CountSet bool
+	// CountWidget renders the official count ReactNode slot（优先于
+	// Count/CountIcon 的文本/图标面）.
+	CountWidget   Widget
 	CountIcon     string // custom count icon (e.g. clock-circle)
 	Dot           bool
 	OverflowCount int // 0 → default 99

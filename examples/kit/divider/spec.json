@@ -30,7 +30,7 @@
       "table": "API",
       "parent": "",
       "desc": "嵌套的标题",
-      "kit": "DividerProps.Children"
+      "kit": "Props.ChildrenWidget"
     },
     {
       "name": "classNames",
@@ -850,13 +850,6 @@
     "state": "spec"
   },
   "differences": [
-    {
-      "id": "DIFF-001",
-      "item": "children 类型",
-      "official": "ReactNode(任意节点)",
-      "kit": "string(桌面文本)",
-      "why": "桌面文本渲染等价;富节点由组合 Widget 承载"
-    },
     {
       "id": "DIFF-012",
       "item": "classNames（web CSS 钩子）",

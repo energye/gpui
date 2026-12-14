@@ -15,22 +15,25 @@ package kit
 
 // BreadcrumbItem is one crumb (official ItemType: title/href/path/menu/onClick).
 type BreadcrumbItem struct {
-	Title      string
-	Href       string
-	Path       string
-	OnClick    func()
-	Menu       bool // 有下拉菜单（显示下拉图标）
+	Title       string
+	Href        string
+	Path        string
+	OnClick     func()
+	Menu        bool // 有下拉菜单（显示下拉图标）
 	IsSeparator bool // type=separator 自定义分隔符项
 }
 
 // BreadcrumbProps configures one Breadcrumb (official BreadcrumbProps).
 type BreadcrumbProps struct {
-	Items      []BreadcrumbItem
-	Separator  string
+	Items        []BreadcrumbItem
+	Separator    string
 	SeparatorSet bool
 	DropdownIcon bool // 是否显示下拉图标（有 menu 的项）
-	ItemRender func(item BreadcrumbItem) string
-	TrackID    string
+	ItemRender   func(item BreadcrumbItem) string
+	// ItemRenderWidget is the official itemRender ReactNode slot（优先于
+	// ItemRender 文本；桌面 Widget 等价）.
+	ItemRenderWidget func(item BreadcrumbItem, index int) Widget
+	TrackID          string
 }
 
 // DefaultBreadcrumbProps returns antd 6.5.1 aligned defaults (separator "/").

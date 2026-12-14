@@ -47,7 +47,7 @@
       "table": "Badge",
       "parent": "badge",
       "desc": "展示的数字，大于 overflowCount 时显示为 `${overflowCount}+`，为 0 时隐藏",
-      "kit": "BadgeProps.Count"
+      "kit": "Props.CountWidget"
     },
     {
       "name": "classNames",
@@ -1639,13 +1639,6 @@
       "official": "CSSProperties map",
       "kit": "BadgeStyles 类型化（IndicatorBg/IndicatorColor）",
       "why": "C11 语义等价"
-    },
-    {
-      "id": "DIFF-005",
-      "item": "count ReactNode",
-      "official": "任意节点",
-      "kit": "int + CountIcon（图标名）",
-      "why": "桌面类型化"
     }
   ],
   "benchmark": {

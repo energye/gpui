@@ -36,6 +36,17 @@ func badgeIndicatorSize(ctx BuildContext, res ResolvedBadge, p BadgeProps) (floa
 		return res.StatusSize, res.StatusSize
 	case "count":
 		h := res.IndicatorHeight
+		if p.CountWidget != nil {
+			w, wh := measureBadgeWidget(ctx, p.CountWidget)
+			w += res.PaddingInline * 2
+			if w < h {
+				w = h
+			}
+			if wh > h {
+				h = wh
+			}
+			return w, h
+		}
 		if p.CountIcon != "" {
 			return h, h
 		}
@@ -60,6 +71,14 @@ func badgeIndicatorSize(ctx BuildContext, res ResolvedBadge, p BadgeProps) (floa
 // badgeCountIndicator builds the count pill (text or custom icon).
 func badgeCountIndicator(ctx BuildContext, res ResolvedBadge, p BadgeProps) Widget {
 	h := res.IndicatorHeight
+	if p.CountWidget != nil {
+		w, _ := badgeIndicatorSize(ctx, res, p)
+		return SizedBox(w, h, DecoratedBox(PrimDecorSpec{
+			FixedW: w, FixedH: h,
+			Bg: res.Bg, Radius: res.Radius,
+			Border: res.ShadowColor, BorderWidth: res.ShadowSize,
+		}, Center(p.CountWidget)))
+	}
 	if p.CountIcon != "" {
 		ip := DefaultIconProps(p.CountIcon)
 		ip.Variant = "outlined"
@@ -87,6 +106,21 @@ func badgeIndicator(ctx BuildContext, res ResolvedBadge, p BadgeProps) Widget {
 		return badgeCircle(res.StatusSize, res.Bg, theme.Color{}, 0)
 	}
 	return SizedBox(0, 0, nil)
+}
+
+// measureBadgeWidget measures a count ReactNode slot in a detached tree.
+func measureBadgeWidget(ctx BuildContext, w Widget) (float64, float64) {
+	if w == nil {
+		return 0, 0
+	}
+	tree := newElementTreeFor(ctx.ScopeCtx(), ctx.Face(), nil, nil, w)
+	defer tree.Unmount()
+	ro := tree.RenderObject()
+	if ro == nil {
+		return 0, 0
+	}
+	sz := ro.Layout(rendering.Constraints{MinWidth: 0, MaxWidth: 400, MinHeight: 0, MaxHeight: 200})
+	return sz.Width, sz.Height
 }
 
 // ---- processing 脉冲点（render 级 ticker：ring scale 0.8→2.4 / opacity 0.5→0，1.2s） ----
