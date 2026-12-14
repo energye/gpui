@@ -5523,3 +5523,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run 'TestStepsCollapseMaxCount|TestStepsMaxCount'` PASS；api-audit 22 implemented/3 diff/red=0；validate/coverage 绿；officialrect steps 0 红；DIFF_BACKLOG 26→25（C11-A 1 / 真实 25→24）。
 - **未做（如实标注）**：inline/navigation/panel DIFF-001、classNames DIFF-003 保留。
 - **提交**：本提交（`[组件] Steps maxCount 聚合收口`）。
+
+### 真实缺口清障：Carousel adaptiveHeight/waitForAnimate（2026-12-14）
+
+- **实现**：CarouselProps +`WaitForAnimate`；`gotoSlide` 在动画中按该开关忽略新切换；`AdaptiveHeight` 时高度由 `carouselPanelHeight`（当前面板 title/body 行盒 + 上下留白）计算，替代固定 Height；示例新增「自适应高度」卡（3 面板不同内容，current=1）。
+- **冗余复盘**：高度计算复用既有 text 行盒 token；等待语义挂在既有 animating/gotoSlide 单一入口，不新增状态机。
+- **根因与修复层**：根因=AdaptiveHeight 字段空壳、waitForAnimate 缺失且切换不判动画中；修复在 `ui/kit/carousel_props.go` / `carousel_render.go`。
+- **方案取舍**：自适应高度按文本行盒估算（桌面 typed 面板无任意 DOM 高度）；waitForAnimate 只拦用户/指示点切换，autoplay 原有 !animating 门保持。
+- **完美形态四象限**：逻辑 TestCarouselAdaptiveHeight/TestCarouselWaitForAnimate；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿（新增卡片合法重播种 Δ=0）；交互点/箭头切换不变；动态 autoplay 不变。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 15 implemented/1 diff/red=0；validate/coverage 绿；officialrect carousel 0 红；DIFF_BACKLOG 25→24（C11-A 1 / 真实 24→23）。
+- **未做（如实标注）**：draggable DIFF-003 保留。
+- **提交**：本提交（`[组件] Carousel adaptiveHeight/waitForAnimate 收口`）。

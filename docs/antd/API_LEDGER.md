@@ -2441,3 +2441,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/steps_props.go` / `steps_render.go` / `steps_state.go` | StepsCollapseIndexes/StepsDisplayItems；省略步原点映射、onChange 回原索引、IconRender 按显示项叠加 | 官方 maxCount 折叠聚合 |
+
+## 2026-12-14 修订（Carousel adaptiveHeight/waitForAnimate）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/carousel_props.go` / `carousel_render.go` | CarouselProps +WaitForAnimate；adaptiveHeight 按当前面板行盒算高；动画中按 waitForAnimate 忽略 goto | 官方自适应高度/切换等待 |

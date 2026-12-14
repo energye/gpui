@@ -75,10 +75,33 @@ func (in *CarouselInstance) width() float64 {
 }
 
 func (in *CarouselInstance) height() float64 {
+	if in.props.AdaptiveHeight && len(in.props.Panels) > 0 {
+		cur := in.cur
+		if cur < 0 {
+			cur = 0
+		}
+		if cur >= len(in.props.Panels) {
+			cur = len(in.props.Panels) - 1
+		}
+		return carouselPanelHeight(in.ctx.Theme, in.props.Panels[cur])
+	}
 	if in.props.Height > 0 {
 		return in.props.Height
 	}
 	return 200
+}
+
+// carouselPanelHeight estimates the current slide block height for the
+// official adaptiveHeight lane（title/body 行盒 + 上下留白）.
+func carouselPanelHeight(seed theme.Tokens, panel CarouselPanel) float64 {
+	h := 48.0
+	if panel.Title != "" {
+		h += seed.FontSizeLG * seed.LineHeightLG
+	}
+	if panel.Body != "" {
+		h += seed.FontSize * seed.LineHeight
+	}
+	return h
 }
 
 // refresh rebuilds the paint face + hit rects.
@@ -157,6 +180,9 @@ func (in *CarouselInstance) onTapAt(x, y float64) {
 func (in *CarouselInstance) gotoSlide(idx int) {
 	n := len(in.props.Panels)
 	if n == 0 {
+		return
+	}
+	if in.props.WaitForAnimate && in.animating {
 		return
 	}
 	if CarouselInfinite(in.props) {

@@ -39,6 +39,7 @@ type CarouselProps struct {
 	Speed          int // ms default 500
 	Easing         string
 	AdaptiveHeight bool
+	WaitForAnimate bool
 	Width          float64
 	Height         float64
 	OnChange       func(current int)

@@ -39,8 +39,9 @@ const (
 	csBasic   = "基本"
 	csArrows  = "带箭头"
 	csTop     = "顶部指示点"
-	csFade    = "渐变"
-	csDot     = "点进度"
+	csFade     = "渐变"
+	csDot      = "点进度"
+	csAdaptive = "自适应高度"
 )
 
 type csFixture struct {
@@ -88,12 +89,20 @@ func csFixtures() []csFixture {
 	f4.AutoplaySpeed = 5000
 	f4.Panels = csPanels()
 
+	f5 := def
+	f5.TrackID = "cs#5"
+	f5.AdaptiveHeight = true
+	f5.CurrentSet = true
+	f5.Current = 1
+	f5.Panels = []kit.CarouselPanel{{Title: "1", Body: "Slide 1"}, {Body: "Slide 2 body only"}, {Title: "3", Body: "Slide 3 with a longer body line"}}
+
 	return []csFixture{
 		{ID: "cs#0", Demo: csBasic, Props: f0},
 		{ID: "cs#1", Demo: csArrows, Props: f1},
 		{ID: "cs#2", Demo: csTop, Props: f2},
 		{ID: "cs#3", Demo: csFade, Props: f3},
 		{ID: "cs#4", Demo: csDot, Props: f4},
+		{ID: "cs#5", Demo: csAdaptive, Props: f5},
 	}
 }
 
@@ -139,7 +148,7 @@ func csPageMeta() doc.Meta {
 			"走马灯（对齐 antd Carousel 6.5.1：当前面板 + 指示点 + 箭头 + 切换）",
 			"几何官方 prepareComponentToken verbatim（arrowSize=16、dotWidth=16/dotHeight=3/dotActiveWidth=24、dotGap=marginXXS=4、dotOffset=12、arrowOffset=marginXS=8）",
 			"实例模式：当前面板居中 + 指示点（bottom/top）+ 箭头点击切换（infinite 循环）",
-			"dotDuration：autoplay={{dotDuration:true}} 时激活点内进度填充（autoplaySpeed/ease-out）；未实现：adaptiveHeight/waitForAnimate(DIFF-001)/draggable(DIFF-003)",
+			"dotDuration：autoplay={{dotDuration:true}} 时激活点内进度填充（autoplaySpeed/ease-out）；已实现 adaptiveHeight/waitForAnimate；余 draggable(DIFF-003)",
 		},
 		Demos: []doc.Demo{
 			{Title: csBasic, Note: "官方 basic：4 面板 + 底部指示点。", Build: func(ctx kit.BuildContext) kit.Widget { return csRow(csBasic) }},
@@ -147,6 +156,7 @@ func csPageMeta() doc.Meta {
 			{Title: csTop, Note: "官方 placement：顶部指示点。", Build: func(ctx kit.BuildContext) kit.Widget { return csRow(csTop) }},
 			{Title: csFade, Note: "官方 fade：渐变切换（静态画当前面板）。", Build: func(ctx kit.BuildContext) kit.Widget { return csRow(csFade) }},
 			{Title: csDot, Note: "官方 dot-duration：autoplay 5s + 激活指示点进度填充。", Build: func(ctx kit.BuildContext) kit.Widget { return csRow(csDot) }},
+			{Title: csAdaptive, Note: "官方 adaptiveHeight：高度随当前 slide 内容自适应；waitForAnimate 防切换打断。", Build: func(ctx kit.BuildContext) kit.Widget { return csRow(csAdaptive) }},
 		},
 		API: carouselAPITable(),
 	}

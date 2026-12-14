@@ -54,7 +54,7 @@
       "table": "API",
       "parent": "",
       "desc": "高度自适应",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.AdaptiveHeight"
     },
     {
       "name": "dotPlacement",
@@ -162,7 +162,7 @@
       "table": "API",
       "parent": "",
       "desc": "是否等待切换动画",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.WaitForAnimate"
     }
   ],
   "semanticDom": [
@@ -268,13 +268,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "adaptiveHeight / waitForAnimate 配置",
-      "official": "adaptiveHeight/waitForAnimate 动画配套开关",
-      "kit": "固定内容高；waitForAnimate 未开放（autoplay 本身等过渡完成）",
-      "why": "动画配套配置小件"
-    },
-    {
       "id": "DIFF-003",
       "item": "draggable 拖拽",
       "official": "draggable 拖拽切换",
@@ -299,7 +292,6 @@
     "demoCoverage": "basic/arrows/placement/fade 全实现",
     "fixtures": "cs#0 基本 / cs#1 带箭头 / cs#2 顶部指示点 / cs#3 渐变",
     "gaps": [
-      "adaptiveHeight/waitForAnimate(DIFF-001)",
       "draggable(DIFF-003)"
     ],
     "perf": {
@@ -356,6 +348,7 @@
         "顶部指示点",
         "渐变",
         "点进度",
+        "自适应高度",
         "功能 API 表"
       ],
       "apiRows": 16,
@@ -532,6 +525,22 @@
                 "kind": "fact",
                 "expr": "fact:cs#4.current",
                 "expect": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自适应高度",
+        "cases": [
+          {
+            "name": "G-adaptive 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cs#5",
+                "min": 1,
+                "note": "adaptiveHeight TrackedRect"
               }
             ]
           }
