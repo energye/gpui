@@ -58,3 +58,24 @@ func TestResolveCardGrid(t *testing.T) {
 		t.Fatalf("grid = %+v", g)
 	}
 }
+
+func TestCardRTLPositions(t *testing.T) {
+	if got := cardExtraX(false, 300, 16, 40); got != 244 {
+		t.Fatalf("ltr extra x = %v", got)
+	}
+	if got := cardExtraX(true, 300, 16, 40); got != 16 {
+		t.Fatalf("rtl extra x = %v", got)
+	}
+	if got := cardTextX(false, 300, 16, 200, 60); got != 16 {
+		t.Fatalf("ltr text x = %v", got)
+	}
+	if got := cardTextX(true, 300, 16, 200, 60); got != 224 {
+		t.Fatalf("rtl text x = %v", got)
+	}
+	if got := cardActionX(false, 300, 100, 14, 0); got != 43 {
+		t.Fatalf("ltr action x = %v", got)
+	}
+	if got := cardActionX(true, 300, 100, 14, 0); got != 243 {
+		t.Fatalf("rtl action x = %v", got)
+	}
+}

@@ -212,7 +212,7 @@ func (s *cardGridState) Build(ctx BuildContext) Widget {
 		spec.ShadowDY = 1
 	}
 	grid := DecoratedBox(spec, Padding(EdgeInsetsAll(r.Padding),
-		Text(p.Children, TextSize(seed.FontSize), TextColor(seed.ColorText))))
+		RowSpacing(0, Text(p.Children, TextSize(seed.FontSize), TextColor(seed.ColorText)))))
 	if r.Hoverable {
 		return cardHoverWidget{child: grid, onHover: func(h bool) {
 			if s.hover != h {

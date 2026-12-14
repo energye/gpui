@@ -1457,8 +1457,7 @@
     "fixtures": "12 card + 3 grid 见 main.go cardFixtures/gridFixtures（单源，漂移守卫）",
     "gaps": [
       "cover 图像待图像通道",
-      "Meta avatar 组合窗",
-      "RTL"
+      "Meta avatar 组合窗"
     ],
     "performance": {
       "thresholds": "DEV_MODE §11.1",

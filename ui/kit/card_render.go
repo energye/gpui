@@ -95,6 +95,7 @@ func (in *CardInstance) refreshContent() {
 	in.kids = in.kids[:0]
 	p, r, seed := in.props, in.res, in.ctx.Theme
 	W, H := in.w, in.h
+	rtl := in.ctx.Dir == scope.DirRTL
 
 	in.bg = prim.NewCustomPaint(W, H, in.paintBg, false, nil)
 	in.bg.SetDebugName("card-bg")
@@ -127,6 +128,7 @@ func (in *CardInstance) refreshContent() {
 			extra := in.newLabel(p.Extra, seed.FontSize, 0, r.ExtraColor, 0, false)
 			exw = extra.MeasureWidth(p.Extra)
 			ey := (r.HeaderHeight - seed.FontHeight) / 2
+			ex := cardExtraX(rtl, W, r.HeaderPadding, exw)
 			if p.ExtraHref != "" {
 				er := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: p.TrackID + "-extra"}, extra)
 				er.SetDebugName("interactive-" + p.TrackID + "-extra")
@@ -135,9 +137,9 @@ func (in *CardInstance) refreshContent() {
 						in.props.OnExtraClick()
 					}
 				}
-				in.place(er, W-r.HeaderPadding-exw, ey)
+				in.place(er, ex, ey)
 			} else {
-				in.place(extra, W-r.HeaderPadding-exw, ey)
+				in.place(extra, ex, ey)
 			}
 		}
 		if p.Title != "" {
@@ -145,7 +147,8 @@ func (in *CardInstance) refreshContent() {
 			tw := W - 2*r.HeaderPadding - exw
 			title := in.newLabel(p.Title, r.HeaderFontSize, text.FontWeight(seed.FontWeightStrong),
 				seed.ColorTextHeading, tw, true)
-			in.place(title, r.HeaderPadding, (r.HeaderHeight-r.HeaderFontSize*seed.LineHeightLG)/2)
+			in.place(title, cardTextX(rtl, W, r.HeaderPadding, tw, title.MeasureWidth(p.Title)),
+				(r.HeaderHeight-r.HeaderFontSize*seed.LineHeightLG)/2)
 		}
 		y = r.HeaderHeight
 	}
@@ -166,16 +169,16 @@ func (in *CardInstance) refreshContent() {
 		if p.Meta.Title != "" {
 			mt := in.newLabel(p.Meta.Title, r.MetaTitleSize, text.FontWeight(r.MetaTitleWeight),
 				r.MetaTitleColor, W-2*bodyPadX, true)
-			in.place(mt, bodyPadX, my)
+			in.place(mt, cardTextX(rtl, W, bodyPadX, W-2*bodyPadX, mt.MeasureWidth(p.Meta.Title)), my)
 			my += r.MetaTitleSize*seed.LineHeightLG + seed.MarginXS
 		}
 		if p.Meta.Description != "" {
 			md := in.newLabel(p.Meta.Description, seed.FontSize, 0, r.MetaDescColor, W-2*bodyPadX, false)
-			in.place(md, bodyPadX, my)
+			in.place(md, cardTextX(rtl, W, bodyPadX, W-2*bodyPadX, md.MeasureWidth(p.Meta.Description)), my)
 		}
 	} else if p.Children != "" {
 		body := in.newLabel(p.Children, seed.FontSize, 0, seed.ColorText, W-2*bodyPadX, false)
-		in.place(body, bodyPadX, bodyY)
+		in.place(body, cardTextX(rtl, W, bodyPadX, W-2*bodyPadX, body.MeasureWidth(p.Children)), bodyY)
 	}
 
 	// actions（官方：borderTop + li margin 8px 0 + 均分格 + 竖分隔线 + 图标
@@ -198,7 +201,7 @@ func (in *CardInstance) refreshContent() {
 			ip.Size, ip.SizeSet = seed.FontSize, true
 			ip.Color, ip.ColorSet = colorString(seed.ColorTextTertiary), true
 			box := BuildIconBox(in.ctx, ip, seed.FontSize, "")
-			in.place(box.Outer, float64(i)*cell+(cell-seed.FontSize)/2, icY)
+			in.place(box.Outer, cardActionX(rtl, W, cell, seed.FontSize, i), icY)
 			if i < n-1 {
 				vs := prim.NewDecoratedBox(r.BorderWidth, stripH-r.BorderWidth, PrimDecorSpec{Bg: r.BorderColor}, nil)
 				vs.SetDebugName("card-actions-vsep")
@@ -206,6 +209,33 @@ func (in *CardInstance) refreshContent() {
 			}
 		}
 	}
+}
+
+// cardTextX right-aligns a measured label under RTL（LTR keeps left edge）.
+func cardTextX(rtl bool, containerW, padding, maxW, textW float64) float64 {
+	if textW > maxW {
+		textW = maxW
+	}
+	if rtl {
+		return containerW - padding - textW
+	}
+	return padding
+}
+
+// cardExtraX anchors the header extra at the inline-end edge.
+func cardExtraX(rtl bool, w, padding, extraW float64) float64 {
+	if rtl {
+		return padding
+	}
+	return w - padding - extraW
+}
+
+// cardActionX mirrors the action cells（首个 action 在 RTL 最右）.
+func cardActionX(rtl bool, w, cell, icon float64, i int) float64 {
+	if rtl {
+		return w - float64(i+1)*cell + (cell-icon)/2
+	}
+	return float64(i)*cell + (cell-icon)/2
 }
 
 // place adds child on the canvas at (x, y) and tracks it for rebuild.

@@ -5380,3 +5380,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestTagInlineLayoutRTL` PASS；api-audit 23 implemented/4 diff/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）355 行 0 红 0 unmatched；DIFF_BACKLOG 39→38（C11-A 1 / 真实 38→37）。
 - **未做（如实标注）**：动态添加 Input 部分待 F3、ConfigProvider token 待 F6、target 平台声明保留。
 - **提交**：本提交（`[组件] Tag RTL 收口`）。
+
+### 真实缺口清障：Card RTL（2026-12-14）
+
+- **实现**：Card 手动 AbsoluteBox 摆位随 `ctx.Dir` 镜像——head extra 锚到行内起始边、title 按实测宽右对齐（`cardExtraX`/`cardTextX`）；body/Meta 文案右对齐；actions 图标格从右到左（`cardActionX`，分隔线位置对称不变）；Card.Grid 文本改由 RowSpacing 承载，随方向对齐。
+- **冗余复盘**：只抽三个锚点 helper 并复用现有卡绘制，不复制 head/body/actions；CardGrid 复用 RowSpacing 方向，不新造对齐件。
+- **根因与修复层**：根因=head/body/actions 全是物理左锚点，RTL 下顺序与对齐错误；修复在 `ui/kit/card_render.go` / `card_state.go` 组件专属文件。
+- **方案取舍**：RTL 采用实测文本宽右对齐（不新增文字对齐原语）；动作分隔线因 n 等分对称无需换边；hover 阴影仍按主层近似 DIFF-007 保留。
+- **完美形态四象限**：逻辑 TestCardRTLPositions；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；交互 hover/extra 点击不变；动态 props 更新保持。
+- **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestCardRTLPositions` PASS；api-audit 21 implemented/5 diff/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）22 行 0 红；DIFF_BACKLOG 38→37（C11-A 1 / 真实 37→36）。
+- **未做（如实标注）**：hoverable 多层阴影 DIFF-007（主层近似保留）、cover 图像通道、Meta avatar 组合窗保留。
+- **提交**：本提交（`[组件] Card RTL 收口`）。

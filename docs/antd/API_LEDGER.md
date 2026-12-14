@@ -2372,3 +2372,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/tag_render.go` | resolveTagInlineLayout：icon/label/close 随 ctx.Dir 重排（RTL close 左/icon 右） | Tag 行内 RTL 布局 |
+
+## 2026-12-14 修订（Card RTL）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/card_render.go` / `card_state.go` | cardTextX/cardExtraX/cardActionX 方向感知；CardGrid 文本随 RowSpacing 方向 | head/body/actions/Grid 的 RTL 布局 |
