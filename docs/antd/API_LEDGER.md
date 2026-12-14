@@ -2447,3 +2447,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/carousel_props.go` / `carousel_render.go` | CarouselProps +WaitForAnimate；adaptiveHeight 按当前面板行盒算高；动画中按 waitForAnimate 忽略 goto | 官方自适应高度/切换等待 |
+
+## 2026-12-14 修订（Slider getPopupContainer 去账）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `examples/kit/slider/spec.json` | getPopupContainer → absent 平台声明 | 桌面无 DOM 挂载点，autoAdjustOverflow 已接 |

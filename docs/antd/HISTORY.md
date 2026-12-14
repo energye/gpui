@@ -5534,3 +5534,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 15 implemented/1 diff/red=0；validate/coverage 绿；officialrect carousel 0 红；DIFF_BACKLOG 25→24（C11-A 1 / 真实 24→23）。
 - **未做（如实标注）**：draggable DIFF-003 保留。
 - **提交**：本提交（`[组件] Carousel adaptiveHeight/waitForAnimate 收口`）。
+
+### 台账去账：Slider getPopupContainer（2026-12-14）
+
+- **实现**：无代码——桌面无 DOM 挂载点，`getPopupContainer` 标 absent 平台声明；tooltip 的 autoAdjustOverflow 已接，不计真实能力缺口。
+- **冗余复盘**：不新增挂载点抽象；沿用 Popover/PopupHost 统一出流。
+- **根因与修复层**：根因=平台项混入真实缺口表；修复在 `examples/kit/slider/spec.json` 与 DIFF_BACKLOG。
+- **方案取舍**：平台机制明示不做；classNames/styles DIFF-007 保留 C11。
+- **完美形态四象限**：逻辑/视觉无变化；validate 绿；api-audit red=0；文档门绿。
+- **验收证据**：slider spec validate PASS；api-audit 27 implemented/4 diff/1 absent/red=0；DIFF_BACKLOG 24→23（C11-A 1 / 真实 23→22）。
+- **未做（如实标注）**：classNames/styles 永久 C11 保留。
+- **提交**：本提交（`[文档] Slider getPopupContainer 平台去账`）。

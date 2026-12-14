@@ -307,7 +307,7 @@
       "table": "tooltip",
       "parent": "",
       "desc": "Tooltip 渲染父节点，默认渲染到 body 上",
-      "kit": "diff:DIFF-001"
+      "kit": "absent"
     },
     {
       "name": "formatter",
@@ -1519,10 +1519,10 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "tooltip getPopupContainer",
-      "official": "getPopupContainer",
-      "kit": "桌面无 DOM 挂载点；autoAdjustOverflow 已接",
-      "why": "平台语义（DOM 容器）"
+      "item": "tooltip getPopupContainer（web DOM 挂载点，平台机制）",
+      "official": "Tooltip 挂载容器",
+      "kit": "平台声明；autoAdjustOverflow 已接",
+      "why": "桌面无 DOM 挂载点"
     },
     {
       "id": "DIFF-007",
@@ -1544,7 +1544,7 @@
     "demoCoverage": "11/15 official 非 debug（basic 含 range、event、show-tooltip、disabled-handle、vertical、mark、tip-formatter、reverse、draggableTrack、editable 已实现；multiple 渐变/icon-slider/input-number 挂账；component-token F6；style-class C11）",
     "fixtures": "19 slider 见 main.go slFixtures（单源，漂移守卫）",
     "gaps": [
-      "tooltip 平台面 DIFF-001",
+      "tooltip getPopupContainer（平台机制）",
       "classNames 剩余面 DIFF-007"
     ]
   },
