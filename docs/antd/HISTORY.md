@@ -5688,3 +5688,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 62 implemented/13 diff/red=0；validate/coverage 绿；officialrect form 0 红；DIFF_BACKLOG 11→10（C11-A 1 / 真实 10→9）。
 - **未做（如实标注）**：shouldUpdate 等 React 钩子 DIFF-007、classNames/styles 保留。
 - **提交**：本提交（`[组件] Form defaultField 收口`）。
+
+### 真实缺口清障：ColorPicker 面板绘制（2026-12-15）
+
+- **实现**：饱和度块改官方二维渐变（横向白→透明 `FillLinearGradient`、纵向透明→黑；RTL 镜像）；透明度条先画棋盘格再叠色相 alpha；新增色相/透明度滑块手柄；handler 常态 SM/16 hover 放大，panel Gesture OnState 驱动 panelHover 重绘。
+- **冗余复盘**：全部复用 rendering 既有线性渐变/FillCircle/StrokeCircle，不新增绘制原语；面板布局/输入/预设结构不变。
+- **根因与修复层**：根因=饱和度块纯色相+左半白 0.5 覆盖、透明度无棋盘格、无滑块手柄/hover 态；修复在 `ui/kit/color_picker_render.go`。
+- **方案取舍**：handler hover 用面板 hover 整体缩放（无逐手柄命中 hover 通道）；focus 缩放由 active stop 主色环承担；CP-g2 断言阈值按二维渐变纯色区域改为 ≥1.2%（实测≈1.56%）。
+- **完美形态四象限**：逻辑 TestColorPickerHandlerHoverScale；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿（dark-compact CP-g2 一次 flake 复跑 3/3 绿记档）；交互拖动/点击保持；动态 panelHover 重绘。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 17 implemented/17 diff/red=0；validate/coverage 绿；officialrect color-picker 0 红；DIFF_BACKLOG 10→9（C11-A 1 / 真实 9→8）。
+- **未做（如实标注）**：EyeDropper DIFF-001、Color 方法表 DIFF-002、web 专属/panelRender DIFF-003 保留。
+- **提交**：本提交（`[组件] ColorPicker 面板绘制收口`）。

@@ -2532,3 +2532,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/form_props.go` / `form_rules.go` | FormRule +DefaultField；Type=array 时逐元素递归校验（[]any/[]string） | 官方 defaultField 数组元素规则 |
+
+## 2026-12-15 修订（ColorPicker 面板绘制）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/color_picker_render.go` | 饱和度块横向白→透明/纵向透明→黑双渐变；透明度条棋盘格；色相/透明度手柄；handler hover 缩放 + panelHover | 官方面板视觉 |

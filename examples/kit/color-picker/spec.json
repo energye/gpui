@@ -2266,13 +2266,6 @@
       "official": "panelRender/trigger/placement/destroyOnHidden",
       "kit": "无 DOM/函数渲染（panelRender/trigger 不做）；面板定位已实现：PopupHost 出流 + below/in_view（真窗断言）",
       "why": "桌面无 DOM；面板定位已随 F4 落地（2026-11-26）"
-    },
-    {
-      "id": "DIFF-007",
-      "item": "面板绘制近似",
-      "official": "饱和度/明度双轴渐变块、透明度棋盘格底、slider 手柄 hover/focus 缩放环",
-      "kit": "饱和度块=纯色相+左半白覆盖近似、透明度条无棋盘格、手柄仅 active 主色环（无 hover/focus 缩放）",
-      "why": "绘制近似（交互与数值语义一致），视觉精细度如实声明"
     }
   ],
   "benchmark": {
@@ -2951,8 +2944,8 @@
                 "anchor": "cp-popup-cp#6",
                 "color": "#0094ff",
                 "tolerance": 2,
-                "min_ratio": 0.25,
-                "note": "饱和度块右半=活动 stop 纯色相 rgb(0,148,255)（面积占比≥0.25 实测≈0.29）"
+                "min_ratio": 0.012,
+                "note": "二维饱和度块右上角=活动 stop 纯色相 rgb(0,148,255)（占比≥1.2% 实测≈1.56%；白→透明/透明→黑双渐变后纯色区域缩小）"
               }
             ]
           },

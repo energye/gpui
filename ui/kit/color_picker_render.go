@@ -63,6 +63,8 @@ type ColorPickerInstance struct {
 	// onChanged rebuilds the owning widget state after open toggle so the
 	// declarative host re-renders the new panel size.
 	onChanged func()
+	// panelHover scales the saturation/slider handlers（官方 hover 放大）.
+	panelHover bool
 	// F4 out-of-flow popup: registry handle + id + trigger absolute anchor.
 	popups     *PopupRegistry
 	popupID    string
@@ -389,6 +391,14 @@ func (in *ColorPickerInstance) refresh() {
 	in.outer = outer
 }
 
+// handlerSize returns the handler diameter (hover scales SM→default).
+func (in *ColorPickerInstance) handlerSize() float64 {
+	if in.panelHover {
+		return in.r.HandlerSize
+	}
+	return in.r.HandlerSizeSM
+}
+
 // onTapAt routes trigger: clear icon (allowClear) 或开合面板。
 func (in *ColorPickerInstance) onTapAt(x, y float64) {
 	x = in.ltrX(x, in.width())
@@ -707,14 +717,15 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 			rendering.FillRect(pc, sx, gy, gw/float64(steps)+0.6, gh, float64(rr)/255, float64(gg)/255, float64(bb)/255, aa)
 		}
 		cy := gy + gh/2
+		hs := in.handlerSize()
 		for i, s := range stops {
 			cx := in.mxCenter(in.stopX(s.Percent), size.Width)
 			rr, gg, bb, aa := s.Color.ToRGB()
-			rendering.FillCircle(pc, cx, cy, r.HandlerSizeSM/2, float64(rr)/255, float64(gg)/255, float64(bb)/255, aa)
-			rendering.StrokeCircle(pc, cx, cy, r.HandlerSizeSM/2, 2, r.PanelBg.R, r.PanelBg.G, r.PanelBg.B, 1)
+			rendering.FillCircle(pc, cx, cy, hs/2, float64(rr)/255, float64(gg)/255, float64(bb)/255, aa)
+			rendering.StrokeCircle(pc, cx, cy, hs/2, 2, r.PanelBg.R, r.PanelBg.G, r.PanelBg.B, 1)
 			if i == in.activeStop {
 				pr := in.ctx.Theme.ColorPrimary
-				rendering.StrokeCircle(pc, cx, cy, r.HandlerSizeSM/2+2, 1, pr.R, pr.G, pr.B, 1)
+				rendering.StrokeCircle(pc, cx, cy, hs/2+2, 1, pr.R, pr.G, pr.B, 1)
 			}
 		}
 	}
@@ -723,14 +734,23 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 	// 饱和度-亮度方块（简化：从左白到右纯色相，纵向亮度渐变近似用底色块）。
 	hue, _, _, a := cur.ToHSB()
 	hr, hg, hb := ColorModelHSBToRGB(hue, 1, 1)
-	rendering.FillRoundRect(pc, in.mxBox(8, blockW, size.Width), satTop, blockW, blockW, 0, float64(hr)/255, float64(hg)/255, float64(hb)/255, 1)
-	// 白色→透明覆盖（饱和度方向）。
-	rendering.FillRect(pc, in.mxBox(8, blockW/2, size.Width), satTop, blockW/2, blockW, 1, 1, 1, 0.5)
-	// 选中点（handler）。
-	_, s, b, _ := cur.ToHSB()
-	hx := in.mxCenter(8+s*blockW, size.Width)
+	sx := in.mxBox(8, blockW, size.Width)
+	rendering.FillRoundRect(pc, sx, satTop, blockW, blockW, 0, float64(hr)/255, float64(hg)/255, float64(hb)/255, 1)
+	// 官方饱和度-亮度二维渐变：横向 白→透明，纵向 透明→黑。
+	if in.rtl() {
+		rendering.FillLinearGradient(pc, sx, satTop, blockW, blockW, sx+blockW, satTop, sx, satTop, 1, 1, 1, 1, 1, 1, 1, 0)
+	} else {
+		rendering.FillLinearGradient(pc, sx, satTop, blockW, blockW, sx, satTop, sx+blockW, satTop, 1, 1, 1, 1, 1, 1, 1, 0)
+	}
+	rendering.FillLinearGradient(pc, sx, satTop, blockW, blockW, sx, satTop, sx, satTop+blockW, 0, 0, 0, 0, 0, 0, 0, 1)
+	// 选中点（handler；hover 放大）。
+	_, ss, b, _ := cur.ToHSB()
+	hx := in.mxCenter(8+ss*blockW, size.Width)
 	hy := satTop + (1-b)*blockW
-	rendering.StrokeCircle(pc, hx, hy, r.HandlerSizeSM/2, 2, 1, 1, 1, 1)
+	hs := in.handlerSize()
+	rendering.FillCircle(pc, hx, hy, hs/2, 1, 1, 1, 1)
+	rendering.StrokeCircle(pc, hx, hy, hs/2, 1, 0, 0, 0, 0.35)
+	rendering.StrokeCircle(pc, hx, hy, hs/2+1, 1, 1, 1, 1, 1)
 	// 色相条（下方）。
 	hy0 := satTop + blockW + 8
 	steps := 24
@@ -740,11 +760,30 @@ func (in *ColorPickerInstance) paintPanel(pc *rendering.PaintContext, size rende
 		sx := in.mxBox(8+float64(i)*blockW/float64(steps), blockW/float64(steps)+1, size.Width)
 		rendering.FillRect(pc, sx, hy0, blockW/float64(steps)+1, r.SliderHeight, float64(cr)/255, float64(cg)/255, float64(cb)/255, 1)
 	}
-	// 透明度条（再下方，disabledAlpha 时跳过）。
+	// 色相滑块手柄。
+	hx0 := in.mxCenter(8+hue/360*blockW, size.Width)
+	hs = in.handlerSize()
+	rendering.FillCircle(pc, hx0, hy0+r.SliderHeight/2, hs/2, 1, 1, 1, 1)
+	rendering.StrokeCircle(pc, hx0, hy0+r.SliderHeight/2, hs/2, 1, 0, 0, 0, 0.35)
+	// 透明度条（再下方，disabledAlpha 时跳过）：棋盘格 + 颜色覆盖 + 手柄。
 	if !in.props.DisabledAlpha {
 		ay0 := hy0 + r.SliderHeight + 8
+		ax0 := in.mxBox(8, blockW, size.Width)
+		checker := 6.0
+		for yy := ay0; yy < ay0+r.SliderHeight; yy += checker {
+			for xx := ax0; xx < ax0+blockW; xx += checker {
+				col := 1.0
+				if int((xx-ax0)/checker+((yy-ay0)/checker))%2 == 0 {
+					col = 0.87
+				}
+				rendering.FillRect(pc, xx, yy, math.Min(checker, ax0+blockW-xx), math.Min(checker, ay0+r.SliderHeight-yy), col, col, col, 1)
+			}
+		}
 		cr, cg, cb := ColorModelHSBToRGB(hue, 1, 1)
-		rendering.FillRect(pc, in.mxBox(8, blockW, size.Width), ay0, blockW, r.SliderHeight, float64(cr)/255, float64(cg)/255, float64(cb)/255, a)
+		rendering.FillRect(pc, ax0, ay0, blockW, r.SliderHeight, float64(cr)/255, float64(cg)/255, float64(cb)/255, a)
+		axh := in.mxCenter(8+a*blockW, size.Width)
+		rendering.FillCircle(pc, axh, ay0+r.SliderHeight/2, hs/2, 1, 1, 1, 1)
+		rendering.StrokeCircle(pc, axh, ay0+r.SliderHeight/2, hs/2, 1, 0, 0, 0, 0.35)
 	}
 	// 颜色输入区（官方 ColorInput）：format 选择 + hex/rgb/hsb 输入 + alpha。
 	if !in.props.DisabledFormat {
@@ -963,6 +1002,13 @@ func (in *ColorPickerInstance) popupContent() Widget {
 			OnDragDelta: in.gradDelta,
 			OnDragMove:  in.gradDragMove,
 			OnDragEnd:   in.gradDragEnd,
+			OnState: func(st WidgetState) {
+				h := st.Has(StateHover)
+				if h != in.panelHover {
+					in.panelHover = h
+					in.repaint()
+				}
+			},
 		})
 }
 
