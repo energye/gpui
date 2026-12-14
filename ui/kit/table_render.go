@@ -246,7 +246,8 @@ func (s *tableState) headerCell(ctx BuildContext, r TableResolved, l tableLeaf, 
 		bg = r.SortActiveBg
 	}
 	var parts []Widget
-	showTip, _ := tableSorterTooltip(p, l.col)
+	showTip, tipTarget := tableSorterTooltip(p, l.col)
+	fullHeaderTip := showTip && tipTarget == "full-header" && l.col.Sorter != nil
 	hdrTitle := func(s string) Widget {
 		return Padding(EdgeInsets{Left: r.CellPadInline, Right: r.CellPadInline},
 			Text(s, TextSize(r.FontSize), TextColor(r.HeaderColor), TextWeight(600)))
@@ -304,10 +305,7 @@ func (s *tableState) headerCell(ctx BuildContext, r TableResolved, l tableLeaf, 
 		var icons []Widget
 		if l.col.Sorter != nil || sortActive != "" {
 			si := s.sortIcons(r, l.col.SortIcon, sortActive)
-			if l.col.Sorter != nil && showTip {
-				// Tooltip attaches to the sorter icon area: our hover region
-				// wins the tap arena, so wrapping the whole header would eat
-				// the sort click (desktop hit-testing has no pointer-events:none).
+			if l.col.Sorter != nil && showTip && !fullHeaderTip {
 				si = Tooltip(TooltipProps{Title: tableSorterTooltipText(ctx.Locale(), s.props.Locale, l.col, s.props.SortDirections, sortActive),
 					Placement: TooltipTop, Child: si, TrackID: p.TrackID + "-sort-tip-" + l.key})
 			}
@@ -379,7 +377,12 @@ func (s *tableState) headerCell(ctx BuildContext, r TableResolved, l tableLeaf, 
 		}
 		gesture.OnDragEnd = func() { s.dropColumn(leaf) }
 	}
-	return tbAnchor(p.TrackID, "#th-"+l.key, GestureBox(inner, gesture))
+	cell := Widget(GestureBox(inner, gesture))
+	if fullHeaderTip {
+		cell = Tooltip(TooltipProps{Title: tableSorterTooltipText(ctx.Locale(), s.props.Locale, l.col, s.props.SortDirections, sortActive),
+			Placement: TooltipTop, Trigger: "hover", Child: cell, TrackID: p.TrackID + "-sort-tip-full-" + l.key})
+	}
+	return tbAnchor(p.TrackID, "#th-"+l.key, cell)
 }
 
 func parts2(parts []Widget) Widget {
@@ -825,8 +828,22 @@ func (s *tableState) filterOverlay(ctx BuildContext, r TableResolved, width, tit
 		s.openFilter = ""
 		return nil
 	}
-	x := leaf.x - s.headerScrollX
+	col := leaf.col
+	mode := tableFilterMode(col)
 	menuW := 220.0
+	var fdp *TableFilterDropdownProps
+	placement := "bottomLeft"
+	if leaf.col.FilterDropdownProps != nil {
+		fdp = leaf.col.FilterDropdownProps
+		if fdp.Placement != "" {
+			placement = fdp.Placement
+		}
+	}
+	anchorX := leaf.x - s.headerScrollX
+	x := anchorX
+	if strings.Contains(placement, "Right") {
+		x = anchorX + leaf.width - menuW
+	}
 	if x+menuW > width {
 		x = width - menuW
 	}
@@ -834,8 +851,12 @@ func (s *tableState) filterOverlay(ctx BuildContext, r TableResolved, width, tit
 		x = 0
 	}
 	y := titleH + s.model.headerH
-	col := leaf.col
-	mode := tableFilterMode(col)
+	if strings.HasPrefix(placement, "top") {
+		y -= tableFilterMenuApproxHeight(leaf.col, mode)
+		if y < 0 {
+			y = 0
+		}
+	}
 	onClose := tableFilterOnClose(col)
 	st := TableFilterState{
 		Column:     &col,
@@ -875,9 +896,30 @@ func (s *tableState) filterOverlay(ctx BuildContext, r TableResolved, width, tit
 	} else {
 		menu = tableFilterMenu{st: st}
 	}
+	if fdp != nil && fdp.DropdownRender != nil {
+		menu = fdp.DropdownRender(menu)
+	}
 	return Positioned(x, y, SizedBox(menuW, 0,
 		DecoratedBox(prim.DecorSpec{Bg: r.FilterMenuBg, Border: r.BorderColor, BorderWidth: 1, Radius: r.RadiusSM},
 			Padding(EdgeInsetsAll(8), menu))))
+}
+
+// tableFilterMenuApproxHeight estimates the filter menu height for top
+// placements（menu 在 Stack 内自适应，无桥接高度时可用的保守上界）.
+func tableFilterMenuApproxHeight(col TableColumn, mode string) float64 {
+	h := 16.0 + 32.0 // padding + OK/Reset row
+	if col.FilterSearch {
+		h += 32
+	}
+	n := len(col.Filters)
+	if mode == "tree" {
+		n = len(col.Filters) + 2
+	}
+	h += float64(n) * 32
+	if h < 80 {
+		h = 80
+	}
+	return h
 }
 
 // tableFilterMenu is the default filter dropdown（勾选列表 + OK/Reset）.

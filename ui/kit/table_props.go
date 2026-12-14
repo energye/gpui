@@ -22,6 +22,14 @@ type TableFilter struct {
 }
 
 // TableColumn configures one column（官方 Column）.
+// TableFilterDropdownProps is the typed DropdownProps subset for filters.
+type TableFilterDropdownProps struct {
+	// Placement: bottomLeft(default) | bottomRight | topLeft | topRight.
+	Placement string
+	// DropdownRender wraps the filter menu（官方 DropdownProps.dropdownRender）.
+	DropdownRender func(menu Widget) Widget
+}
+
 type TableColumn struct {
 	Key   string
 	Title string
@@ -77,6 +85,8 @@ type TableColumn struct {
 	SorterTooltipTarget string
 	// FilterDropdown 自定义筛选面板（官方 filterDropdown；nil = 默认勾选列表）.
 	FilterDropdown func(fs TableFilterState) Widget
+	// FilterDropdownProps 筛选下拉属性（官方 filterDropdownProps typed 子集）.
+	FilterDropdownProps *TableFilterDropdownProps
 	// FilterIcon 自定义筛选图标名（官方 filterIcon；空=filter）.
 	FilterIcon string
 	// ColSpan/RowSpan 单元格合并（官方 onCell 等价，按行返回）.

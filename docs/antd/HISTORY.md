@@ -5666,3 +5666,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 22 implemented/9 diff/red=0；validate/coverage 绿；officialrect mentions 0 红；DIFF_BACKLOG 13→12（C11-A 1 / 真实 12→11）。
 - **未做（如实标注）**：async 外部头像/网络资产、classNames C11、autoSize/prefix/onResize 声明项保留。
 - **提交**：本提交（`[组件] Mentions loading 转圈收口`）。
+
+### 真实缺口清障：Table filterDropdownProps（2026-12-15）
+
+- **实现**：新增 `TableFilterDropdownProps{Placement, DropdownRender}` 并经 `TableColumn.FilterDropdownProps` 消费；筛选面板支持 bottomLeft/bottomRight/topLeft/topRight（top 用菜单高度近似上移）与自定义 wrapper；`SorterTooltipTarget=full-header` 时 Tooltip 从排序图标改为包整表头（示例根加 PopupHost 使 tooltip 真出流）。
+- **冗余复盘**：Placement 只改既有 filterOverlay 的锚点计算，DropdownRender 只包既有 menu；full-header 复用 Tooltip 组件，不新建浮层。
+- **根因与修复层**：根因=filterDropdownProps 无字段/无消费、full-header target 被忽略；修复在 `ui/kit/table_props.go` / `table_render.go` + 示例 PopupHost。
+- **方案取舍**：DropdownProps 收窄为 typed Placement/DropdownRender（className/overlayClassName 仍 C11）；top placement 高度用菜单项数保守估算；full-header 整表头 hover region 经验证不吞排序点击。
+- **完美形态四象限**：逻辑 既有 Table filter/sorter 测试；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；交互排序点击/筛选开合通过审计；动态 props 保持。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 105 implemented/7 diff/red=0；validate/coverage 绿；officialrect table 0 红；DIFF_BACKLOG 12→11（C11-A 1 / 真实 11→10）。
+- **未做（如实标注）**：classNames/styles C11、components/getPopupContainer/onHeaderRow 平台面保留。
+- **提交**：本提交（`[组件] Table filterDropdownProps 收口`）。

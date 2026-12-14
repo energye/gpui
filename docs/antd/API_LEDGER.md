@@ -2520,3 +2520,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/mentions_render.go` / `mentions_state.go` | loading spinner phase + advanceLoading；state 绑定 kitMotionTicker | 官方 async loading 真实转圈（reduced-motion 冻结） |
+
+## 2026-12-15 修订（Table filterDropdownProps）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/table_props.go` / `table_render.go` | +TableFilterDropdownProps{Placement,DropdownRender}；列级消费；full-header tooltip 包整表头 | 官方筛选下拉属性与全表头排序提示 |

@@ -114,7 +114,7 @@ func (s *tbDemoMountState) Build(ctx kit.BuildContext) kit.Widget {
 
 type tbPage struct{}
 
-func (tbPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(tbPageMeta(ctx)) }
+func (tbPage) Build(ctx kit.BuildContext) kit.Widget { return kit.Stack(doc.Page(tbPageMeta(ctx)), kit.PopupHost{}) }
 
 func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out := map[string]any{}

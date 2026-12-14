@@ -536,7 +536,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "自定义下拉属性，在 `<5.22.0` 之前可用 `filterDropdownOpen` 和 `onFilterDropdownOpenChange`",
-      "kit": "diff:DIFF-008"
+      "kit": "TableColumn.FilterDropdownProps"
     },
     {
       "name": "fixed",
@@ -4550,13 +4550,6 @@
       "official": "React 组件与容器定制",
       "kit": "columnDefaults/locale 已接 typed 面；components React 组件替换/getPopupContainer/onHeaderRow 平台组合面保留",
       "why": "平台语义"
-    },
-    {
-      "id": "DIFF-008",
-      "item": "filterDropdownProps（Coverable DropdownProps）+ showSorterTooltip full-header 命中面",
-      "official": "树形/搜索筛选与提示",
-      "kit": "filterMode/filterSearch/filterOnClose/showSorterTooltip 已实现（组件默认 tree/search/onClose + sorter icon tooltip）；filterDropdownProps 全覆盖与 full-header 命中面近似挂账",
-      "why": "DropDownProps 全面覆盖 + 桌面 hover 区无 pointer-events:none"
     }
   ],
   "benchmark": {

@@ -408,6 +408,12 @@ func tbDemosFixed() []tbDemoDef {
 			cols[2].FilterDropdown = func(st kit.TableFilterState) kit.Widget {
 				return tbQuickFilter{st: st}
 			}
+			cols[2].FilterDropdownProps = &kit.TableFilterDropdownProps{
+				Placement: "bottomRight",
+				DropdownRender: func(menu kit.Widget) kit.Widget {
+					return kit.Padding(kit.EdgeInsetsAll(4), menu)
+				},
+			}
 			p.Columns = cols
 			p.Rows = tbUserRows()
 			return tbTracked("custom-filter-panel", kit.Table(p))
