@@ -202,6 +202,39 @@ func DrawRoundRectShadow(pc *PaintContext, x, y, w, h, radius, elevation float64
 	pc.DC.DrawShadow(p, render.RGBA{R: r, G: g, B: b, A: a}, elevation, false)
 }
 
+// DrawBoxShadow paints one CSS box-shadow layer (offset/blur/spread, shape
+// only, no occluder). blurRadius follows CSS (sigma = blurRadius/2); spread
+// expands（正值）or shrinks（负值）the rounded-rect silhouette.
+func DrawBoxShadow(pc *PaintContext, x, y, w, h, radius, offsetX, offsetY, blurRadius, spread float64, r, g, b, a float64) {
+	if pc == nil || pc.DC == nil || a <= 0 {
+		return
+	}
+	sx, sy := x-spread, y-spread
+	sw, sh := w+2*spread, h+2*spread
+	if sw <= 0 || sh <= 0 {
+		return
+	}
+	rr := radius + spread
+	if rr < 0 {
+		rr = 0
+	}
+	if maxR := math.Min(sw, sh) / 2; rr > maxR {
+		rr = maxR
+	}
+	ax, ay := pc.Abs(sx, sy)
+	pc.DC.PushLayerIsolated(1)
+	pc.DC.Push()
+	pc.DC.Translate(offsetX, offsetY)
+	pc.DC.SetRGBA(r, g, b, a)
+	pc.DC.DrawRoundedRectangle(ax, ay, sw, sh, rr)
+	_ = pc.DC.Fill()
+	pc.DC.Pop()
+	if sigma := blurRadius / 2; sigma > 0 {
+		pc.DC.ApplyBlur(sigma)
+	}
+	pc.DC.PopLayer()
+}
+
 // ParseSVGPath parses one SVG path-data string ("d" attribute subset:
 // M/L/H/V/Q/q/C/c/S/A/a/Z) into a render.Path — thin forward to
 // render.ParseSVGPath so components embed official vector art verbatim

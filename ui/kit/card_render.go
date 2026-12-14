@@ -21,10 +21,14 @@ import (
 	"github.com/energye/gpui/ui/theme"
 )
 
-// hoverShadowElevation 是 hoverable 阴影的 Flutter elevation（DIFF-007 主层
-// 近似：Impeller spot 模型 lift≈2px / blur≈2.7px，黑 0.64 → 有效 alpha 0.16，
-// 对齐官方 cardShadow 第一层 0 1px 2px -2px rgba(0,0,0,0.16)）。
-const hoverShadowElevation = 2.0
+// cardShadowLayers 是官方 boxShadowCard 三层（offsetY/blur/spread/alpha）.
+var cardShadowLayers = [3]struct {
+	offsetY, blur, spread, alpha float64
+}{
+	{1, 2, -2, 0.16},
+	{3, 6, 0, 0.12},
+	{5, 12, 4, 0.09},
+}
 
 // borderlessShadowElevation 是 borderless 静置影的近似（DIFF-008：官方
 // boxShadowTertiary 0 1px 2px 0 rgba(0,0,0,0.03)，黑 0.12 → 有效 0.03）。
@@ -282,8 +286,10 @@ func (in *CardInstance) paintShadow(pc *rendering.PaintContext, size rendering.S
 	r := in.res
 	switch {
 	case r.Hoverable && in.hoverActive():
-		rendering.DrawRoundRectShadow(pc, 0, 0, size.Width, size.Height, r.Radius,
-			hoverShadowElevation, 0, 0, 0, 0.64)
+		for _, l := range cardShadowLayers {
+			rendering.DrawBoxShadow(pc, 0, 0, size.Width, size.Height, r.Radius,
+				0, l.offsetY, l.blur, l.spread, 0, 0, 0, l.alpha)
+		}
 	case !r.ShowBorder:
 		rendering.DrawRoundRectShadow(pc, 0, 0, size.Width, size.Height, r.Radius,
 			borderlessShadowElevation, 0, 0, 0, 0.12)

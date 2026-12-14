@@ -2501,3 +2501,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/tree_select_props.go` / `tree_select_render.go` | TreeSelectProps +MaxCount；TreeSelectMaxCountActive；selectNode/toggleCheck 超限忽略 | 官方 maxCount 选数上限 |
+
+## 2026-12-14 修订（Card hoverable 三层阴影）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| rendering | `ui/rendering/draw.go` | +DrawBoxShadow（CSS offset/blur/spread 圆角矩形阴影层） | 通用多层 box-shadow 原语 |
+| kit | `ui/kit/card_render.go` / `card_state.go` | hoverable 三层 boxShadowCard；CardGrid hover 同三层 | 官方 hover 阴影 |

@@ -15,7 +15,6 @@ import (
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
-	"github.com/energye/gpui/ui/theme"
 )
 
 // Card builds one antd Card（render 实例模式，摆位与官方几何见 card_render.go）.
@@ -180,6 +179,22 @@ func (w cardHoverWidget) renderWithChild(ctx BuildContext, child rendering.Rende
 	return r
 }
 
+// cardGridShadowWidget paints the official three-layer card shadow under the
+// grid content (auto-sized to the child).
+type cardGridShadowWidget struct{ child Widget }
+
+func (w cardGridShadowWidget) childWidgets() []Widget { return []Widget{w.child} }
+
+func (w cardGridShadowWidget) renderWithChild(ctx BuildContext, child rendering.RenderObject) rendering.RenderObject {
+	box := prim.NewCustomPaint(0, 0, func(pc *rendering.PaintContext, size rendering.Size) {
+		for _, l := range cardShadowLayers {
+			rendering.DrawBoxShadow(pc, 0, 0, size.Width, size.Height, 0, 0, l.offsetY, l.blur, l.spread, 0, 0, 0, l.alpha)
+		}
+	}, true, child)
+	box.SetDebugName("card-grid-shadow")
+	return box
+}
+
 // CardGrid builds Card.Grid（33.33% 网格单元；widget 版已绿，无 flex 行溢出问题）.
 func CardGrid(props CardGridProps) Widget { return cardGridWidget{props: props} }
 
@@ -206,13 +221,11 @@ func (s *cardGridState) Build(ctx BuildContext) Widget {
 	spec := PrimDecorSpec{
 		Bg: seed.ColorBgContainer, Border: r.BorderColor, BorderWidth: r.BorderWidth,
 	}
-	if r.Hoverable && s.hover {
-		// 官方多层 cardShadow ≈ 主层（0 1px 2px -2px rgba(0,0,0,0.16)，DIFF-007）。
-		spec.ShadowColor = theme.RGBA(0, 0, 0, 0.16)
-		spec.ShadowDY = 1
-	}
 	grid := DecoratedBox(spec, Padding(EdgeInsetsAll(r.Padding),
 		RowSpacing(0, Text(p.Children, TextSize(seed.FontSize), TextColor(seed.ColorText)))))
+	if r.Hoverable && s.hover {
+		grid = cardGridShadowWidget{child: grid}
+	}
 	if r.Hoverable {
 		return cardHoverWidget{child: grid, onHover: func(h bool) {
 			if s.hover != h {

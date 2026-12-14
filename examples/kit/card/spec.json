@@ -1435,13 +1435,6 @@
       "official": "Avatar 组件",
       "kit": "组合验证窗另案（一窗一种白名单）",
       "why": "窗标准"
-    },
-    {
-      "id": "DIFF-007",
-      "item": "hoverable 阴影",
-      "official": "多层 boxShadowCard",
-      "kit": "主层近似（0 1px 2px -2px rgba(0,0,0,0.16)）",
-      "why": "桌面单层阴影"
     }
   ],
   "benchmark": {

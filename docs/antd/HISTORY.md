@@ -5633,3 +5633,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 48 implemented/23 diff/red=0；validate/coverage 绿；officialrect tree-select 0 红；DIFF_BACKLOG 16→15（C11-A 1 / 真实 15→14）。
 - **未做（如实标注）**：classNames/portal DIFF-002、自定义渲染 DIFF-003 保留。
 - **提交**：本提交（`[组件] TreeSelect maxCount 收口`）。
+
+### 真实缺口清障：Card hoverable 三层阴影（2026-12-14）
+
+- **实现**：新增 `rendering.DrawBoxShadow`（CSS offset/blur/spread 圆角矩形阴影层，isolated layer + Gaussian blur，sigma=blur/2）；Card hoverable 按官方 boxShadowCard 三层 `0 1px 2px -2px/.16`、`0 3px 6px/0/.12`、`0 5px 12px 4px/.09` 绘制；Card.Grid hover 共用同三层。
+- **冗余复盘**：阴影原语收敛到 rendering 单实现；Card/Grid 只声明层参数，不复制模糊/偏移算法；borderless 静置影沿用既有 DrawRoundRectShadow。
+- **根因与修复层**：根因=只有 Impeller spot 单层近似、无 CSS spread/blur 任意阴影原语；修复在 `ui/rendering/draw.go` + `ui/kit/card_render.go` / `card_state.go`。
+- **方案取舍**：DrawBoxShadow 用 CSS 语义（spread 扩缩路径、blur/2 转 sigma）；不做跨帧 shadow tile 缓存（hover 态少量层，先保正确性）。
+- **完美形态四象限**：逻辑 TestDrawBoxShadow_OffsetBlurSpread（像素扩散/远角透明）+ TestCardShadowLayers（官方层值）；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿（hover 卡静置不触发）；交互 hover 三层叠加；共享层全示例 build + 全窗 headless regression 92/92。
+- **验收证据**：`go build ./examples/...` 绿；api-audit 21 implemented/5 diff/red=0；validate/coverage 绿；officialrect card 0 红；DIFF_BACKLOG 15→14（C11-A 1 / 真实 14→13）。
+- **未做（如实标注）**：cover 图像通道、Meta avatar 组合窗、bodyStyle/classNames 保留。
+- **提交**：本提交（`[组件+引擎] Card hoverable 三层阴影收口`）。
