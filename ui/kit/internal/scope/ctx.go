@@ -128,6 +128,9 @@ type Ctx struct {
 	Virtual bool
 	// RenderEmpty renders the empty placeholder for a component.
 	RenderEmpty EmptyFn
+	// RenderEmptySet marks an explicit ConfigProvider override (function
+	// values compare by presence, so the switch is tracked separately).
+	RenderEmptySet bool
 	// HolderRender renders static-call holder content.
 	HolderRender HolderFn
 	// Variant selects the global input look.
@@ -333,7 +336,7 @@ func ChangedAspects(before, after Ctx) []Aspect {
 		before.PopupOverflow != after.PopupOverflow {
 		out = append(out, AspectPopup)
 	}
-	if (before.RenderEmpty == nil) != (after.RenderEmpty == nil) ||
+	if (before.RenderEmpty == nil) != (after.RenderEmpty == nil) || before.RenderEmptySet != after.RenderEmptySet ||
 		(before.HolderRender == nil) != (after.HolderRender == nil) {
 		out = append(out, AspectEmpty)
 	}

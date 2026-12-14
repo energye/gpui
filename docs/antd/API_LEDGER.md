@@ -2299,3 +2299,9 @@
 | --- | --- | --- | --- |
 | theme | `ui/theme/component_tokens.go` | `ComponentTokenPadding` | CSS padding 简写 → 纵向/横向 px |
 | kit | alert/calendar/descriptions/skeleton/statistic/table/timeline/image/avatar/badge theme | Resolve 读取 ComponentTokenNumber/Color/Padding | 组件 token 覆盖面 |
+
+## 2026-12-10 修订（A2 ConfigProvider RenderEmpty）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/internal/scope/ctx.go` / `config_provider.go` / `empty_widget.go` / `select_render.go` / `list_render.go` | scope.Ctx +RenderEmptySet；Empty/Select/List 读取 Ctx.RenderEmpty | 全局空态回调消费 |

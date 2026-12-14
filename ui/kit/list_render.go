@@ -161,7 +161,11 @@ func (in *ListInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 		y = -in.scrollY
 	}
 	if len(in.props.Items) == 0 {
-		in.paintText(pc, ListEmptyText(in.props, in.ctx.Locale), r.ItemPadH, y+itemH/2-r.FontSize/2, r.FontSize, r.DescColor)
+		emptyText := ListEmptyText(in.props, in.ctx.Locale)
+		if in.ctx.RenderEmptySet && in.ctx.RenderEmpty != nil {
+			emptyText = in.ctx.RenderEmpty("List")
+		}
+		in.paintText(pc, emptyText, r.ItemPadH, y+itemH/2-r.FontSize/2, r.FontSize, r.DescColor)
 		y += itemH
 	}
 	for i := start; i <= end; i++ {

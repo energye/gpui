@@ -5215,3 +5215,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；api-audit 各组件 red=0（Button 19/6、Alert 18/2、Calendar 14/3、Descriptions 12/4、Image 24/16、Skeleton 9/9、Statistic 18/3、Table 104/8、Timeline 17/3、Avatar 13/7、Badge 17/4）；coverage/validate 绿；全窗 headless 92 窗 build_fail=0/run_fail=0；全窗真窗（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=18：既有 17 基线（16 infra/legacy + config-provider K17）+ auto-complete 单窗复跑 failed=0（flaky）；modal-host 180s NOTE 既有；Table 本轮通过；DIFF_BACKLOG 89→79（C11-A 1 / 真实 78），component-token 行清零。
 - **未做（如实标注）**：Icon 无组件 token；Theme 走全局 token；剩余冷门 token 未逐项覆盖。
 - **提交**：本提交（`[组件] A1 收尾：component-token 剩余组件接入`）。
+
+### A2 收尾：ConfigProvider RenderEmpty 消费者接线（2026-12-10）
+
+- **实现**：scope.Ctx +`RenderEmptySet`（函数值只可 presence 比较，显式开关单独标记）；ConfigProvider RenderEmpty 设置该标记；Empty/Select/List 空态读取 `Ctx.RenderEmpty(组件名)`（未覆盖时保持 locale 默认）。PopupMatchWidth/PopupOverflow/Virtual/HolderRender 消费者已核；PopupContainer/TargetContainer 归平台 DOM 挂载（DIFF-002）。
+- **冗余复盘**：空态共享同一 `RenderEmpty` 回调，不复制空态绘制；Select/List 只替换文案来源，Empty 组件内插图/几何不变。
+- **根因与修复层**：根因=RenderEmpty 字段有桥无消费者；修复在 scope/ConfigProvider + Empty/Select/List 文案层（共享层，按硬规跑全窗回归）。
+- **方案取舍**：Container 类 DOM 挂载点保留平台差异；warning 平台；componentSize/locale/variant/popupMatch/overflow/renderEmpty 均已接。
+- **完美形态四象限**：逻辑 TestConfigProviderRenderEmptyCascade；视觉 ConfigProvider/Empty/Select/List 四主题 `-spec-auto`/`--audit`（ConfigProvider K17 Select 空态存量红）/`-fp check` 绿；交互/动态不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；四组件 api-audit red=0（ConfigProvider 11/10、Empty 5/3、Select 38/41、List 30/2）；全窗 headless 92 窗 0 失败；全窗真窗（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=19：既有 17 基线（16 infra/legacy + config-provider K17）+ auto-complete/Table 各 1 次 flake（单窗复跑均 failed=0）；modal-host 180s NOTE 既有；DIFF_BACKLOG 79→77（C11-A 1 / 真实 78→76）。
+- **未做（如实标注）**：PopupContainer/TargetContainer DOM 挂载平台面（DIFF-002）；warning 平台。
+- **提交**：本提交（`[组件] A2 收尾：ConfigProvider RenderEmpty 消费者接线`）。

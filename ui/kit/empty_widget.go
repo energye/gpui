@@ -66,7 +66,11 @@ func (s *emptyState) DidUpdateWidget(old, next Widget) {
 func (s *emptyState) Build(ctx BuildContext) Widget {
 	p := s.props
 	seed := ctx.Theme()
-	r := ResolveEmpty(seed, p, ctx.ScopeCtx().Locale)
+	scopeCtx := ctx.ScopeCtx()
+	r := ResolveEmpty(seed, p, scopeCtx.Locale)
+	if scopeCtx.RenderEmptySet && scopeCtx.RenderEmpty != nil && !p.DescriptionSet && p.Description == "" {
+		r.DescText = scopeCtx.RenderEmpty("Empty")
+	}
 	pal := emptyPaletteFor(seed)
 
 	// 插图：SrcBuf 自定义图（RenderImage，官方 image URL 等价）；否则内置

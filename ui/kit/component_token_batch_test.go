@@ -13,6 +13,7 @@ package kit
 import (
 	"testing"
 
+	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -125,5 +126,13 @@ func TestBadgeComponentTokens(t *testing.T) {
 	p.Size = BadgeSmall
 	if rs := ResolveBadge(seed, p); rs.IndicatorHeight != 14 {
 		t.Fatalf("badge SM height = %v", rs.IndicatorHeight)
+	}
+}
+
+func TestConfigProviderRenderEmptyCascade(t *testing.T) {
+	cp := configProviderWidget{props: ConfigProviderProps{RenderEmpty: func(name string) string { return "empty:" + name }}}
+	ctx := cp.ProvideScope(scope.DefaultCtx())
+	if !ctx.RenderEmptySet || ctx.RenderEmpty("Select") != "empty:Select" {
+		t.Fatalf("renderEmpty cascade = %q set=%v", ctx.RenderEmpty("Select"), ctx.RenderEmptySet)
 	}
 }

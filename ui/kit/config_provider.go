@@ -71,6 +71,7 @@ func (w configProviderWidget) ProvideScope(parent scope.Ctx) scope.Ctx {
 	}
 	if p.RenderEmpty != nil {
 		parent.RenderEmpty = p.RenderEmpty
+		parent.RenderEmptySet = true
 	}
 	if p.HolderRender != nil {
 		parent.HolderRender = p.HolderRender

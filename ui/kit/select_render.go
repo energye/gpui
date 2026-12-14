@@ -779,8 +779,12 @@ func (in *SelectInstance) buildEmptyList(w, h float64) *rendering.RenderBox {
 		}, false, nil)
 		children = append(children, prim.NewPaddingBox(prim.EdgeInsets{Bottom: pad}, img))
 	}
+	emptyText := selectNotFoundText(in.props, in.ctx.Locale)
+	if !in.props.NotFoundContentSet && in.ctx.RenderEmptySet && in.ctx.RenderEmpty != nil {
+		emptyText = in.ctx.RenderEmpty("Select")
+	}
 	lbl := prim.NewLabel(prim.LabelProps{
-		Text:     selectNotFoundText(in.props, in.ctx.Locale),
+		Text:     emptyText,
 		Style:    prim.TextStyle{FontSize: seed.FontSize, Color: seed.ColorTextDescription, HasColor: true, Weight: 400},
 		MaxWidth: w - pad*2,
 		Seed:     seed,
