@@ -2396,3 +2396,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/splitter_props.go` / `splitter_state.go` / `splitter_render.go` | SplitterProps +CollapsibleIcon；SplitterCollapseIcon{Start,End Widget}；自定义折叠图标 element tree 叠层 | 官方 collapsibleIcon 渲染槽 |
+
+## 2026-12-14 修订（Transfer operations 别名）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/transfer_props.go` / `transfer_render.go` | TransferProps +Operations；TransferActions actions||operations 兼容 | 官方 deprecated operations 别名 |

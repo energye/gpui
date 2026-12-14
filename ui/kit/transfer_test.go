@@ -103,3 +103,12 @@ func TestTransferDisabledSkips(t *testing.T) {
 		t.Fatalf("disabled selected count = %d", got)
 	}
 }
+
+func TestTransferOperationsAlias(t *testing.T) {
+	if got := TransferActions(TransferProps{Operations: []string{"A", "B"}}); len(got) != 2 || got[0] != "A" {
+		t.Fatalf("operations alias = %v", got)
+	}
+	if got := TransferActions(TransferProps{Actions: []string{"X"}, Operations: []string{"A"}}); got[0] != "X" {
+		t.Fatalf("actions precedence = %v", got)
+	}
+}

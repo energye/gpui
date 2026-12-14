@@ -5424,3 +5424,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestSplitterCollapseIconSlot` PASS；api-audit 17 implemented/3 diff/red=0；validate/coverage 绿；officialrect splitter 0 红；DIFF_BACKLOG 35→34（C11-A 1 / 真实 34→33）。
 - **未做（如实标注）**：classNames DIFF-003 平台面保留。
 - **提交**：本提交（`[组件] Splitter collapsibleIcon 收口`）。
+
+### 真实缺口清障：Transfer operations 别名（2026-12-14）
+
+- **实现**：TransferProps +`Operations []string`（官方 deprecated operations 别名）；`TransferActions` 按官方 `actions || operations` 语义取文案，render 操作按钮统一走该解析。
+- **冗余复盘**：仅补一个别名字段与解析函数，不复制按钮/转移逻辑；Actions 主面保持不变。
+- **根因与修复层**：根因=官方兼容别名未接、API 行挂 diff；修复在 `ui/kit/transfer_props.go` / `transfer_render.go`。
+- **方案取舍**：actions 非空优先，operations 作 fallback；默认仍为空 → 图标按钮（官方语义）。
+- **完美形态四象限**：逻辑 TestTransferOperationsAlias；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；交互转移/选中不变；动态受控不变。
+- **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestTransferOperationsAlias` PASS；api-audit 28 implemented/4 diff/red=0；validate/coverage 绿；officialrect transfer 0 红；DIFF_BACKLOG 34→33（C11-A 1 / 真实 33→32）。
+- **未做（如实标注）**：tree-transfer DIFF-003、classNames/styles C11 保留。
+- **提交**：本提交（`[组件] Transfer operations 别名收口`）。

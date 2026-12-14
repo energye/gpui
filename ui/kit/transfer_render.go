@@ -339,11 +339,12 @@ func (s *transferState) buildRoot(ctx BuildContext) Widget {
 	right := s.panel(ctx, r, "right", rightW)
 	// 操作按钮（官方 Actions 默认=箭头图标 icon-only 24×24；自定义文案则图标+文字）。
 	var rightLabel, leftLabel string
-	if len(p.Actions) >= 1 {
-		rightLabel = p.Actions[0]
+	actionLabels := TransferActions(p)
+	if len(actionLabels) >= 1 {
+		rightLabel = actionLabels[0]
 	}
-	if len(p.Actions) >= 2 {
-		leftLabel = p.Actions[1]
+	if len(actionLabels) >= 2 {
+		leftLabel = actionLabels[1]
 	}
 	var btns []Widget
 	addBtn := func(icon, label, dir string) {

@@ -131,7 +131,7 @@
       "table": "Transfer",
       "parent": "transfer",
       "desc": "操作文案集合，顺序从上至下。使用 `actions` 代替",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Operations"
     },
     {
       "name": "operationStyle",
@@ -1280,13 +1280,6 @@
       "official": "CSS 类/行内样式钩子",
       "kit": "C11 不入面",
       "why": "C11"
-    },
-    {
-      "id": "DIFF-002",
-      "item": "deprecated operations 别名",
-      "official": "operations 旧别名",
-      "kit": "actions 类型化替代；selectionsIcon 已接",
-      "why": "deprecated 别名"
     }
   ],
   "benchmark": {
@@ -1310,7 +1303,6 @@
     "gaps": [
       "tree-transfer DIFF-003",
       "classNames/styles C11",
-      "deprecated 别名",
       "onScroll"
     ]
   },

@@ -53,8 +53,10 @@ type TransferProps struct {
 	SelectedKeys    []string
 	SelectedKeysSet bool
 	// Actions 操作按钮文案（默认 [">","<"]）.
-	Actions  []string
-	Disabled bool
+	Actions []string
+	// Operations is the deprecated alias for Actions（官方 operations）.
+	Operations []string
+	Disabled   bool
 	// Titles 两栏标题（默认空）.
 	Titles [2]string
 	// ShowSearch 搜索框；SearchPlaceholder 自定义占位.
@@ -106,6 +108,14 @@ func DefaultTransferProps() TransferProps {
 }
 
 func boolTrue() *bool { v := true; return &v }
+
+// TransferActions resolves Actions with the deprecated operations alias.
+func TransferActions(p TransferProps) []string {
+	if len(p.Actions) > 0 {
+		return p.Actions
+	}
+	return p.Operations
+}
 
 // TransferShowSelectAll resolves showSelectAll（default true）.
 func TransferShowSelectAll(p TransferProps) bool {
