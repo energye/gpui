@@ -495,13 +495,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-002",
-      "item": "drag-sorting 拖拽排序",
-      "official": "drag-sorting 拖拽",
-      "kit": "未实现",
-      "why": "拖拽排序独立小件"
-    },
-    {
       "id": "DIFF-004",
       "item": "classNames/styles",
       "official": "语义 class/行内 style",
@@ -518,11 +511,10 @@
       "headerBg/footerBg": "transparent"
     },
     "interactionRules": "纯展示：header+items+footer+loadMore+空态；分割线/边框/网格列",
-    "demoCoverage": "basic/bordered/vertical/grid 全实现",
+    "demoCoverage": "basic/bordered/vertical/grid 全实现；drag-sorting 官方 demo 用 @dnd-kit 第三方组合，不做组件 API",
     "fixtures": "ls#0 基本 / ls#1 边框 / ls#2 竖直 / ls#3 网格",
     "gaps": [
       "renderItem(DIFF-001)",
-      "drag-sorting(DIFF-002)",
       "pagination/虚拟/响应式(DIFF-003)",
       "classNames(DIFF-004)"
     ],

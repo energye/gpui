@@ -5226,3 +5226,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；四组件 api-audit red=0（ConfigProvider 11/10、Empty 5/3、Select 38/41、List 30/2）；全窗 headless 92 窗 0 失败；全窗真窗（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=19：既有 17 基线（16 infra/legacy + config-provider K17）+ auto-complete/Table 各 1 次 flake（单窗复跑均 failed=0）；modal-host 180s NOTE 既有；DIFF_BACKLOG 79→77（C11-A 1 / 真实 78→76）。
 - **未做（如实标注）**：PopupContainer/TargetContainer DOM 挂载平台面（DIFF-002）；warning 平台。
 - **提交**：本提交（`[组件] A2 收尾：ConfigProvider RenderEmpty 消费者接线`）。
+
+### A5 收尾：Sortable 尾巴核对与第三方拖拽去账（2026-12-10）
+
+- **实现**：Form.List 已接 `behavior.Sortable`（dragHandle/UpdateBy/End + listMove + 真窗拖拽示例 `fm-list-drag`，测试 TestFormListDragHandleAndMove）；Tag draggable 与 List drag-sorting 官方 demo 均使用第三方 `@dnd-kit`（非组件 API），按 D2 口径归非组件组合去账。
+- **冗余复盘**：不再为 Tag/List 另造第二套拖拽状态机；内核唯一 owner 仍是 `behavior.Sortable`。
+- **根因与修复层**：根因=旧台账把第三方 demo 误记为组件能力；修复在 spec gaps/backlog/plan，无组件代码改动。
+- **方案取舍**：如后续要 Tag/List 公开排序，可由应用层用 Sortable 组合实现，不进组件 API。
+- **完美形态四象限**：逻辑 Form.List 拖拽测试既有；视觉/交互无组件改动，Tag/List 既有四主题门禁不变。
+- **验收证据**：`go test ./ui/kit` 绿；Tag/List validate OK、api-audit red=0（Tag 23/4、List 30/2）；DIFF_BACKLOG 77→75（C11-A 1 / 真实 76→74），drag-sorting 行清。
+- **未做（如实标注）**：Tag/List 公开排序 API 不新增。
+- **提交**：本提交（`[文档] A5 收尾：Sortable 尾巴核对与第三方拖拽去账`）。

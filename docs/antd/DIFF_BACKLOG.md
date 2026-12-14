@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **77 条**：C11-A 待功能化 **1** 条、真实能力缺口 **76** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条，Drawer 多级/resizable 收口 1 条，Input OTP 函数分隔符/裁剪收口 1 条，InputNumber formatter info 收口 1 条，Layout 自定义 trigger/零宽收口 1 条，Masonry 自动测高/Fresh 收口 1 条，Mentions autoSize/prefix 数组收口 2 条，Tabs editable-card 收口 1 条，Switch 按压 inner 微移收口 1 条，Watermark zIndex 收口 1 条，Upload 裁剪/OSS 去账 1 条，Tabs overflow/placement/自定义 bar 收口 1 条，Button/FloatButton/Menu 宿主链接收口 3 条，Badge/Divider/Breadcrumb Widget 槽收口 3 条，Card/Statistic loading + Tag wrap 收口 5 条，Tabs→Card 收口 2 条，Image/AutoComplete 渲染槽收口 2 条，Affix/BackTop target + ConfigProvider autoInsertSpace 收口 3 条，Table 滚动 API/组合面收口 4 条，Steps/Table/Tabs 平台面归位 3 条，A1 component-token 九组件接入 9 条，Button token API 行接线 1 条，A2 ConfigProvider 字段消费收口 2 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **75 条**：C11-A 待功能化 **1** 条、真实能力缺口 **74** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条，Drawer 多级/resizable 收口 1 条，Input OTP 函数分隔符/裁剪收口 1 条，InputNumber formatter info 收口 1 条，Layout 自定义 trigger/零宽收口 1 条，Masonry 自动测高/Fresh 收口 1 条，Mentions autoSize/prefix 数组收口 2 条，Tabs editable-card 收口 1 条，Switch 按压 inner 微移收口 1 条，Watermark zIndex 收口 1 条，Upload 裁剪/OSS 去账 1 条，Tabs overflow/placement/自定义 bar 收口 1 条，Button/FloatButton/Menu 宿主链接收口 3 条，Badge/Divider/Breadcrumb Widget 槽收口 3 条，Card/Statistic loading + Tag wrap 收口 5 条，Tabs→Card 收口 2 条，Image/AutoComplete 渲染槽收口 2 条，Affix/BackTop target + ConfigProvider autoInsertSpace 收口 3 条，Table 滚动 API/组合面收口 4 条，Steps/Table/Tabs 平台面归位 3 条，A1 component-token 九组件接入 9 条，Button token API 行接线 1 条，A2 ConfigProvider 字段消费收口 2 条，Tag/List 第三方拖拽 demo 去账 2 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -47,7 +47,6 @@
 | icon | GAP | — | ConfigProvider token 注入待 F6 | 组件级 token(F6) | 组件级 token 注入能力（F6） | — |
 | image | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | input-number | DIFF | DIFF-003 | classNames | typed styles/token | classNames 永久；桌面无 CSS class | classNames(DIFF-003) |
-| list | DIFF | DIFF-002 | drag-sorting 拖拽排序 | 拖拽/排序 | 桌面可实现的能力缺口 | drag-sorting(DIFF-002) |
 | mentions | DIFF | DIFF-009 | async loading 指示与官方 async demo 资产 | 组件专属能力 | loading 转圈为可交付动效；async 头像/网络资产另列 | loading 静态圆弧 + async 头像/网络资产(DIFF-009) |
 | menu | DIFF | DIFF-001 | 水平 overflow/折叠 | 组件专属能力 | 桌面可实现的能力缺口 | 水平 overflow/折叠(DIFF-001) |
 | modal-host | DIFF | DIFF-001 | 渲染树集成 | 其他组件能力 | 桌面可实现的能力缺口 | — |
@@ -75,7 +74,6 @@
 | table | DIFF | DIFF-008 | filterDropdownProps（Coverable DropdownProps）+ showSorterTooltip full-header 命中面 | 数据/受控/高级配置 | filterMode/filterSearch/filterOnClose/showSorterTooltip 已实现；filterDropdownProps 全覆盖与 full-header tooltip 命中面近似 | filterDropdownProps + full-header tooltip |
 | tag | GAP | — | RTL 独立轮 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | tag | GAP | — | 动态添加 Input 部分待 F3 | 其他组件能力 | 桌面可实现的能力缺口 | — |
-| tag | GAP | — | 拖拽排序（draggable demo）依赖拖拽能力未建（C12 待回填） | 拖拽/排序 | 桌面可实现的能力缺口 | — |
 | theme | DIFF | DIFF-001 | 组件级 token override（ConfigProvider components:{Button:{...}}） | 组件级 token(F6) | 桌面可实现的能力缺口 | 组件级 token DIFF-001 |
 | timeline | DIFF | DIFF-006 | variant（filled|outlined） | A11y | dot 四色/自定义 icon 已建；variant filled 形态挂账 | variant DIFF-006 |
 | timeline | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
@@ -102,7 +100,7 @@
 | card | 0 | 2 | 1 | 0 | 4 | 1 |
 | calendar | 0 | 1 | 3 | 0 | 0 | 2 |
 | checkbox | 0 | 3 | 1 | 0 | 0 | 0 |
-| tag | 0 | 3 | 3 | 0 | 0 | 0 |
+| tag | 0 | 2 | 3 | 0 | 0 | 0 |
 | form | 0 | 2 | 1 | 1 | 0 | 1 |
 | image | 0 | 1 | 1 | 1 | 2 | 0 |
 | divider | 0 | 0 | 1 | 0 | 3 | 0 |
@@ -113,7 +111,7 @@
 | tabs | 0 | 0 | 0 | 1 | 0 | 0 |
 | float-button | 0 | 0 | 1 | 2 | 0 | 0 |
 | config-provider | 0 | 0 | 4 | 1 | 0 | 2 |
-| list | 0 | 1 | 1 | 0 | 0 | 0 |
+| list | 0 | 0 | 1 | 0 | 0 | 0 |
 | spin | 0 | 1 | 1 | 0 | 0 | 0 |
 | steps | 0 | 2 | 0 | 1 | 0 | 0 |
 | mentions | 0 | 1 | 2 | 2 | 0 | 0 |
