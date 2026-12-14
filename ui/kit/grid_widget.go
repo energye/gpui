@@ -37,17 +37,19 @@ func (w rowWidget) renderWithChildren(ctx BuildContext, children []rendering.Ren
 	// children[i] 与 w.children[i] 同序（element 管线保证），可回读每个 Col 的
 	// span/offset/order 来拼 flex 份额与间隔。
 	type entry struct {
-		ro     rendering.RenderObject
-		span   int
-		offset int
-		order  int
-		flex   float64
+		ro      rendering.RenderObject
+		span    int
+		offset  int
+		order   int
+		push    int
+		pull    int
+		flex    float64
 		flexSet bool
 	}
 	entries := make([]entry, len(children))
 	hasOrder := false
 	for i, ch := range children {
-		span, offset, order := GridColumns, 0, 0
+		span, offset, order, push, pull := GridColumns, 0, 0, 0, 0
 		var flex float64
 		var flexSet bool
 		if cw, ok := w.children[i].(colWidget); ok {
@@ -57,13 +59,15 @@ func (w rowWidget) renderWithChildren(ctx BuildContext, children []rendering.Ren
 			}
 			offset = cw.props.Offset
 			order = cw.props.Order
+			push = cw.props.Push
+			pull = cw.props.Pull
 			flex = cw.props.Flex
 			flexSet = cw.props.FlexSet
 			if cw.props.OrderSet || order != 0 {
 				hasOrder = true
 			}
 		}
-		entries[i] = entry{ro: ch, span: span, offset: offset, order: order, flex: flex, flexSet: flexSet}
+		entries[i] = entry{ro: ch, span: span, offset: offset, order: order, push: push, pull: pull, flex: flex, flexSet: flexSet}
 	}
 	if hasOrder {
 		sort.SliceStable(entries, func(a, b int) bool { return entries[a].order < entries[b].order })
@@ -94,6 +98,11 @@ func (w rowWidget) renderWithChildren(ctx BuildContext, children []rendering.Ren
 			}
 		}
 		child := e.ro
+		if e.push != 0 || e.pull != 0 {
+			tr := rendering.NewRenderTransform(child)
+			tr.SetTranslation(gridPushPullDX(unit, e.push, e.pull), 0)
+			child = tr
+		}
 		if g > 0 || gv > 0 {
 			child = prim.NewPaddingBox(prim.EdgeInsets{Top: gv / 2, Bottom: gv / 2, Left: g / 2, Right: g / 2}, child)
 		}
@@ -102,6 +111,11 @@ func (w rowWidget) renderWithChildren(ctx BuildContext, children []rendering.Ren
 	}
 	f := prim.NewFlexBoxJustify(true, 0, flexCrossAlign(w.props.Align), w.props.Justify, RowWrap(w.props), ctx.Dir(), items)
 	return f
+}
+
+// gridPushPullDX converts push/pull column units to a parent-space offset.
+func gridPushPullDX(unit float64, push, pull int) float64 {
+	return unit * float64(push-pull)
 }
 
 // GridCol is one grid column (antd Col).

@@ -5435,3 +5435,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestTransferOperationsAlias` PASS；api-audit 28 implemented/4 diff/red=0；validate/coverage 绿；officialrect transfer 0 红；DIFF_BACKLOG 34→33（C11-A 1 / 真实 33→32）。
 - **未做（如实标注）**：tree-transfer DIFF-003、classNames/styles C11 保留。
 - **提交**：本提交（`[组件] Transfer operations 别名收口`）。
+
+### 真实缺口清障：Grid push/pull 相对位移（2026-12-14）
+
+- **实现**：`RenderTransform` +`DX/DY`/`SetTranslation`（Paint/Record/HitTest 三路同步，纯 parent-space 平移不改布局）；Grid Col push/pull 经 `gridPushPullDX(unit,push,pull)` 包裹平移，占位仍按 span/flex。
+- **冗余复盘**：平移落在既有 `RenderTransform` owner，不新造位移节点；Grid 只做接线，不复制 Flex/offset 逻辑。
+- **根因与修复层**：根因=push/pull 字段无消费链、渲染层无纯平移原语；修复在 `ui/rendering/transform.go`（共享能力）+ `ui/kit/grid_widget.go`（组件接线）。
+- **方案取舍**：push 向右、pull 向左按 24 栏 unit 换算；不影响后续列流布局（官方 position:relative 语义）；响应式对象写法仍挂 DIFF-002。
+- **完美形态四象限**：逻辑 TestGridPushPullOffset；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿（窗内说明文案同步“已实现”后四主题重播种 Δ=0）；交互无变化；共享层全示例 build + 全窗 headless regression 92/92。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit -run TestGridPushPullOffset` PASS；api-audit 17 implemented/0 diff/red=0；validate/coverage 绿；officialrect grid 0 红；DIFF_BACKLOG 33→32（C11-A 1 / 真实 32→31）。
+- **未做（如实标注）**：响应式对象写法 DIFF-002、classNames DIFF-003、gutter 外缘负边距 DIFF-004 保留。
+- **提交**：本提交（`[组件+引擎] Grid push/pull 相对位移`）。

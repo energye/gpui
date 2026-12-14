@@ -2402,3 +2402,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/transfer_props.go` / `transfer_render.go` | TransferProps +Operations；TransferActions actions||operations 兼容 | 官方 deprecated operations 别名 |
+
+## 2026-12-14 修订（Grid push/pull）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| rendering | `ui/rendering/transform.go` | RenderTransform +DX/DY/SetTranslation（paint/record/hit 同步） | 纯平移渲染能力 |
+| kit | `ui/kit/grid_widget.go` | Col push/pull → gridPushPullDX 平移包裹，不占布局 | 官方 push/pull 相对位移 |

@@ -93,7 +93,7 @@
       "table": "Col",
       "parent": "col",
       "desc": "栅格向左移动格数",
-      "kit": "diff:DIFF-001"
+      "kit": "ColProps.Pull"
     },
     {
       "name": "push",
@@ -102,7 +102,7 @@
       "table": "Col",
       "parent": "col",
       "desc": "栅格向右移动格数",
-      "kit": "diff:DIFF-001"
+      "kit": "ColProps.Push"
     },
     {
       "name": "span",
@@ -268,13 +268,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "push/pull 相对位移",
-      "official": "push/pull inset 位移",
-      "kit": "未实现",
-      "why": "相对 transform 位移独立小件"
-    },
-    {
       "id": "DIFF-003",
       "item": "classNames/styles",
       "official": "语义 class/行内 style",
@@ -292,7 +285,6 @@
     "demoCoverage": "basic/gutter/offset/justify 全实现",
     "fixtures": "gr#0 基本 / gr#1 间隔 / gr#2 偏移 / gr#3 对齐",
     "gaps": [
-      "push/pull(DIFF-001)",
       "classNames(DIFF-003)"
     ],
     "perf": {

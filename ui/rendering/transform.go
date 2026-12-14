@@ -28,6 +28,9 @@ type RenderTransform struct {
 	FixedWidth, FixedHeight float64
 	Rotation                float64
 	SX, SY                  float64 // 0 treated as 1
+	// DX, DY apply a final parent-space translation（CSS position:relative
+	// push/pull semantics；不影响布局占位）.
+	DX, DY float64
 }
 
 // NewRenderTransform wraps children; default scale is 1,1.
@@ -46,6 +49,15 @@ func (t *RenderTransform) SetRotation(rad float64) {
 		return
 	}
 	t.Rotation = rad
+	t.MarkNeedsPaint()
+}
+
+// SetTranslation updates the final parent-space offset (paint-only).
+func (t *RenderTransform) SetTranslation(dx, dy float64) {
+	if t == nil {
+		return
+	}
+	t.DX, t.DY = dx, dy
 	t.MarkNeedsPaint()
 }
 
@@ -118,6 +130,9 @@ func (t *RenderTransform) Record(rec render.Canvas, ox, oy, scale float64) {
 		rec.Scale(sx, sy)
 	}
 	rec.Translate(-cx, -cy)
+	if t.DX != 0 || t.DY != 0 {
+		rec.Translate(t.DX, t.DY)
+	}
 	recordChildrenInto(rec, t, 0, 0, scale)
 	rec.Pop()
 }
@@ -147,6 +162,9 @@ func (t *RenderTransform) Paint(pc *PaintContext) {
 			pc.DC.Scale(sx, sy)
 		}
 		pc.DC.Translate(-cx, -cy)
+		if t.DX != 0 || t.DY != 0 {
+			pc.DC.Translate(t.DX, t.DY)
+		}
 		childPC := &PaintContext{
 			DC:          pc.DC,
 			OriginX:     0,
@@ -198,6 +216,8 @@ func (t *RenderTransform) HitTest(p Point) RenderObject {
 // inverseMapPoint applies the inverse of the paint transform to a parent-local point.
 // Identity (rot=0, scale=1) returns p unchanged.
 func (t *RenderTransform) inverseMapPoint(p Point) Point {
+	p.X -= t.DX
+	p.Y -= t.DY
 	sx, sy := t.effectiveScale()
 	cx := t.size.Width * 0.5
 	cy := t.size.Height * 0.5

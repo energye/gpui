@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Grid 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// push/pull(DIFF-001)/响应式对象写法(DIFF-002)/classNames(DIFF-003) 挂账。
+// 响应式对象写法(DIFF-002)/classNames(DIFF-003) 挂账；push/pull 相对位移已接。
 //
 //	go run ./examples/kit/grid [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -157,7 +157,7 @@ func grPageMeta() doc.Meta {
 			"栅格系统（对齐 antd Grid 6.5.1：24 栏 Row/Col + gutter/offset/order/justify/align + 响应式断点）",
 			"列宽 = span/24 × 行宽；官方 gutter 模型：列内距 gutter/2（内容间距 = gutter，外缘不出血）；offset 以等宽占位列前移；justify/align 复用引擎 Flex",
 			"响应式断点：xs 480 / sm 576 / md 768 / lg 992 / xl 1200 / xxl 1600 / xxxl 1920，命中最大断点生效",
-			"未实现：push/pull 相对位移(DIFF-001)/响应式对象写法(DIFF-002)/classNames(DIFF-003)/gutter 外缘负边距出血(DIFF-004)",
+			"已实现：push/pull 相对位移（RenderTransform 纯平移）；未实现：响应式对象写法(DIFF-002)/classNames(DIFF-003)/gutter 外缘负边距出血(DIFF-004)",
 		},
 		Demos: []doc.Demo{
 			{Title: grBasic, Note: "官方 basic：24/12/8/6 四种栏数。", Build: func(ctx kit.BuildContext) kit.Widget { return grRow(grBasic) }},
